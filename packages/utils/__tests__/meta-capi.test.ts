@@ -8,6 +8,7 @@ import {
   metaCapiContentTypeValues,
   metaCapiCurrencySchema,
   metaCapiEventNameSchema,
+  metaCapiOrderIdSchema,
   metaCapiValueSchema,
   metaPixelStandardEventNames,
 } from "../src/meta-capi"
@@ -126,5 +127,21 @@ describe("capiTestMessagingIdSchema", () => {
     "x".repeat(513),
   ])("rejects %j", (value) => {
     expect(capiTestMessagingIdSchema.safeParse(value).success).toBe(false)
+  })
+})
+
+describe("metaCapiOrderIdSchema", () => {
+  test("trims and keeps a plain order id", () => {
+    expect(metaCapiOrderIdSchema.parse("  ORD-2026/11 #7 ")).toBe(
+      "ORD-2026/11 #7",
+    )
+  })
+
+  test("accepts exactly the maximum length", () => {
+    expect(metaCapiOrderIdSchema.safeParse("x".repeat(200)).success).toBe(true)
+  })
+
+  test.each(["", "   ", "x".repeat(201)])("rejects %j", (value) => {
+    expect(metaCapiOrderIdSchema.safeParse(value).success).toBe(false)
   })
 })

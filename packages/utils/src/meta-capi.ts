@@ -29,6 +29,68 @@ export type HashedCapiUserData = {
 }
 
 /**
+ * The channels with a CAPI integration. Lives here (not in `packages/database`)
+ * so the builder and its UI read the list without importing the database
+ * schema; `packages/database` re-exports it for the `MetaCapiEvent` column.
+ */
+export const metaCapiChannelValues = [
+  "messenger",
+  "instagram",
+  "whatsapp",
+] as const
+export const metaCapiChannelSchema = z.enum(metaCapiChannelValues)
+export type MetaCapiChannel = z.infer<typeof metaCapiChannelSchema>
+
+/** How many distinct hashes one `user_data` field may carry. */
+export const CAPI_USER_DATA_MAX_VALUES = 5
+
+const sha256HexSchema = z.string().regex(/^[a-f0-9]{64}$/)
+
+const hashedValuesSchema = z
+  .array(sha256HexSchema)
+  .min(1)
+  .max(CAPI_USER_DATA_MAX_VALUES)
+  .refine((values) => new Set(values).size === values.length, {
+    message: "Hashes must be distinct",
+  })
+
+/**
+ * The hashed customer identifiers a member-supplied event may store: `em` and
+ * `ph` only, each a list of lowercase SHA-256 hex digests. Rejects plaintext
+ * (a plain email or phone is not 64 hex characters) and any other key.
+ */
+export const hashedCapiUserDataSchema = z.strictObject({
+  em: hashedValuesSchema.optional(),
+  ph: hashedValuesSchema.optional(),
+})
+
+/** What a manual signal asks the sender for; one parser per kind. */
+export const metaCapiManualInputKinds = [
+  "orderValue",
+  "customerIdentifier",
+] as const
+export type MetaCapiManualInputKind = (typeof metaCapiManualInputKinds)[number]
+
+/**
+ * The events a member or agent may send by hand, in display order. Single source
+ * for the signal grid and for the fields each signal requires.
+ */
+export const metaCapiManualSignals = [
+  { eventName: "Purchase", input: "orderValue" },
+  { eventName: "LeadSubmitted", input: "customerIdentifier" },
+  { eventName: "OrderCreated", input: "orderValue" },
+  { eventName: "OrderShipped", input: "orderValue" },
+  { eventName: "OrderDelivered", input: "orderValue" },
+  { eventName: "OrderCanceled", input: "orderValue" },
+  { eventName: "OrderReturned", input: "orderValue" },
+] as const satisfies readonly {
+  eventName: (typeof metaCapiBusinessMessagingEventNames)[number]
+  input: MetaCapiManualInputKind
+}[]
+
+export type MetaCapiManualSignal = (typeof metaCapiManualSignals)[number]
+
+/**
  * One Purchase `custom_data.contents[]` line item. `itemPrice` mirrors
  * Meta's wire `item_price` in camelCase — converted to the wire key at the
  * payload-builder boundary, matching every other camelCase-in/snake_case-out
@@ -173,6 +235,20 @@ export const metaCapiValueSchema = z
     (value) => Number(value) <= Number.MAX_SAFE_INTEGER,
     "Value is too large",
   )
+
+/**
+ * Longest `custom_data.order_id` accepted. Meta documents it only as "the order
+ * ID for this transaction as a string" with no length limit, so this follows
+ * the sibling free-text limit (`contentName`, 200) and fits any real order id.
+ */
+export const META_CAPI_ORDER_ID_MAX_LENGTH = 200
+
+/** Meta CAPI `custom_data.order_id`: a trimmed, non-empty string. */
+export const metaCapiOrderIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(META_CAPI_ORDER_ID_MAX_LENGTH)
 
 /** Meta CAPI `custom_data.currency`: a 3-letter ISO 4217 code, upper-cased. */
 export const metaCapiCurrencySchema = z

@@ -9179,6 +9179,57 @@
         "sessionExpired": "Anslutningen tog för lång tid eller startades i en annan flik. Försök igen.",
         "failed": "Det gick inte att ansluta Conversions API. Försök igen."
       }
+    },
+    "manualSignal": {
+      "title": "Skicka Dataset CAPI-signal",
+      "openLabel": "Skicka Dataset CAPI-signal",
+      "settingsLabel": "Öppna inställningar för Conversions API",
+      "signalLabel": "Signal *",
+      "valueLabel": "Ordervärde (Value) *",
+      "orderIdLabel": "Order-ID (Order ID)",
+      "identifierLabel": "E-post eller telefon",
+      "currencyLabel": "Valuta",
+      "testMode": "Testläget är på: händelser går till Events Manager → Testhändelser, inte till dina annonser.",
+      "loadFailed": "Det gick inte att läsa in Conversions API-status.",
+      "sendFailed": "Signalen kunde inte skickas. Försök igen.",
+      "openAdsTab": "Öppna annonsinställningar",
+      "openErrorLog": "Öppna felloggen",
+      "support": {
+        "unsupportedChannel": "Den här konversationens kanal stöder inte signaler från Metas Conversions API.",
+        "unsupportedLogin": "Det här Instagram-kontot anslöts med Instagram Business Login. Anslut det via Facebook för att skicka signaler."
+      },
+      "connection": {
+        "notConnected": "Conversions API är inte anslutet för den här kanalen. Anslut det på fliken Annonser för att skicka signaler.",
+        "reconnect": "Behörigheterna för Conversions API har gått ut. Anslut det igen på fliken Annonser för att skicka signaler."
+      },
+      "result": {
+        "sending": "Den här signalen skickas fortfarande.",
+        "sent": "Signalen skickades till Meta.",
+        "failed": "Signalen nådde inte Meta.",
+        "unconfirmed": "Meta bekräftade inte signalen.",
+        "alreadyRequested": "Den här signalen har redan begärts."
+      },
+      "failureReason": {
+        "notConnected": "Kanalens Conversions API är inte anslutet.",
+        "noClickId": "Den här kontakten har inget klick på en Click-to-WhatsApp-annons.",
+        "outcomeUnknown": "Leveransen avbröts och kan ha nått Meta. Kontrollera Events Manager innan du skickar igen.",
+        "expired": "Signalen levererades inte inom 7 dagar och togs bort.",
+        "deliveryFailed": "Meta avvisade signalen eller gick inte att nå."
+      },
+      "errors": {
+        "signalNotManual": "Den här signalen kan inte skickas manuellt.",
+        "channelUnsupported": "Den här kanalen stöder inte signaler från Metas Conversions API.",
+        "notConnected": "Conversions API är inte anslutet för den här kanalen.",
+        "reconnectRequired": "Conversions API måste anslutas igen för den här kanalen.",
+        "clickIdMissing": "WhatsApp-signaler kräver ett klick på en Click-to-WhatsApp-annons, vilket den här kontakten saknar.",
+        "valueInvalid": "Ange ett positivt ordervärde, till exempel 19.99.",
+        "currencyInvalid": "Välj en giltig valuta.",
+        "orderIdInvalid": "Order-ID måste vara 1 till 200 tecken långt.",
+        "identifierRequired": "Ange en e-postadress eller ett telefonnummer.",
+        "emailInvalid": "E-postadressen är ogiltig.",
+        "phoneInvalid": "Telefonnumret är ogiltigt för den här arbetsytans land.",
+        "idempotencyKeyConflict": "Den här begäran har redan använts för en annan signal. Ändra ett fält och försök igen."
+      }
     }
   },
   "googleAds": {

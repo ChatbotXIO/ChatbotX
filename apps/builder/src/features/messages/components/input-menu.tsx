@@ -3,7 +3,7 @@ import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { channelTypes } from "@chatbotx.io/utils/channel"
 import { WorkflowIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import type { ReactElement } from "react"
+import type { ReactElement, ReactNode } from "react"
 import { SelectFlowDialog } from "@/features/flows/components/select-flow-dialog"
 import SavedReplyManage from "@/features/saved-replies/saved-reply-manage"
 import type { SavedReplyResource } from "@/features/saved-replies/schema/resource"
@@ -19,6 +19,8 @@ type InputMenuProps = {
   onSelectSavedReply: (savedReply: SavedReplyResource) => void
   /** The inbox the composer sends through; decides which tools it offers. */
   contactInbox?: { channel: string; inboxId: string }
+  /** The Meta CAPI signal button, built by the composer; hidden while a post is selected. */
+  manualCapiSignal?: ReactNode
   bypassThreadControlLock?: boolean
 }
 
@@ -58,6 +60,7 @@ export const InputMenu = ({
   setContent,
   onSelectSavedReply,
   contactInbox,
+  manualCapiSignal,
   bypassThreadControlLock,
 }: InputMenuProps) => {
   const activePost = useChatStore((state) => state.activePost)
@@ -86,6 +89,7 @@ export const InputMenu = ({
           </Button>
         </SendFlowDialogTrigger>
       )}
+      {!activePost && manualCapiSignal}
       {!activePost && canSendProducts && channel.success && contactInbox && (
         <SendProductsDialogTrigger
           bypassThreadControlLock={bypassThreadControlLock}

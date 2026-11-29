@@ -84,6 +84,7 @@ import { magicLinksPublicRouter } from "@/features/magic-links/api/public"
 import { mePublicRouter } from "@/features/me/api/public"
 import { mediaLibraryPublicRouter } from "@/features/media-library/api/public"
 import { messagesPublicRouter } from "@/features/messages/api/public"
+import { metaCapiEventsPublicRouter } from "@/features/meta-conversions/api/public"
 import { miniAppsPublicRouter } from "@/features/mini-apps/api/public"
 import { minigamesPublicRouter } from "@/features/minigames/api/public"
 import { ordersPublicRouter } from "@/features/orders/api/public"
@@ -215,6 +216,7 @@ export const publicRouter = {
   me: mePublicRouter,
   mediaLibrary: mediaLibraryPublicRouter,
   messages: messagesPublicRouter,
+  metaCapiEvents: metaCapiEventsPublicRouter,
   messengerChannels: messengerChannelsPublicRouter,
   messengerPersonas: messengerPersonasPublicRouter,
   messengerTemplates: messengerTemplatesPublicRouter,

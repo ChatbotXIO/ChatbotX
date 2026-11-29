@@ -2636,6 +2636,9 @@ importers:
       '@chatbotx.io/integration-google-calendar':
         specifier: workspace:*
         version: link:../../integrations/google-calendar
+      '@chatbotx.io/integration-meta-conversions':
+        specifier: workspace:*
+        version: link:../../integrations/meta-conversions
       '@chatbotx.io/integration-shopify':
         specifier: workspace:*
         version: link:../../integrations/shopify

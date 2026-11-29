@@ -9237,6 +9237,57 @@
         "sessionExpired": "Kết nối mất quá nhiều thời gian hoặc được bắt đầu ở tab khác. Vui lòng thử lại.",
         "failed": "Không thể kết nối Conversions API. Vui lòng thử lại."
       }
+    },
+    "manualSignal": {
+      "title": "Gửi tín hiệu Dataset CAPI",
+      "openLabel": "Gửi tín hiệu Dataset CAPI",
+      "settingsLabel": "Mở cài đặt Conversions API",
+      "signalLabel": "Tín hiệu *",
+      "valueLabel": "Giá trị đơn hàng (Value) *",
+      "orderIdLabel": "Mã đơn hàng (Order ID)",
+      "identifierLabel": "Email hoặc số điện thoại",
+      "currencyLabel": "Tiền tệ",
+      "testMode": "Chế độ thử nghiệm đang bật: sự kiện được gửi tới Events Manager → Test events, không tính vào quảng cáo của bạn.",
+      "loadFailed": "Không tải được trạng thái Conversions API.",
+      "sendFailed": "Không gửi được tín hiệu. Hãy thử lại.",
+      "openAdsTab": "Mở cài đặt Quảng cáo",
+      "openErrorLog": "Mở Nhật ký lỗi",
+      "support": {
+        "unsupportedChannel": "Kênh của cuộc trò chuyện này không hỗ trợ tín hiệu Meta Conversions API.",
+        "unsupportedLogin": "Tài khoản Instagram này được kết nối bằng Instagram Business Login. Hãy kết nối qua Facebook để gửi tín hiệu."
+      },
+      "connection": {
+        "notConnected": "Conversions API chưa được kết nối cho kênh này. Hãy kết nối trong tab Quảng cáo để gửi tín hiệu.",
+        "reconnect": "Quyền Conversions API đã hết hạn. Hãy kết nối lại trong tab Quảng cáo để gửi tín hiệu."
+      },
+      "result": {
+        "sending": "Tín hiệu này vẫn đang được gửi.",
+        "sent": "Đã gửi tín hiệu tới Meta.",
+        "failed": "Tín hiệu chưa tới được Meta.",
+        "unconfirmed": "Meta chưa xác nhận đã nhận tín hiệu.",
+        "alreadyRequested": "Tín hiệu này đã được yêu cầu trước đó."
+      },
+      "failureReason": {
+        "notConnected": "Conversions API của kênh chưa được kết nối.",
+        "noClickId": "Liên hệ này không có lượt nhấp quảng cáo Click-to-WhatsApp.",
+        "outcomeUnknown": "Việc gửi bị gián đoạn và có thể đã tới Meta. Hãy kiểm tra Events Manager trước khi gửi lại.",
+        "expired": "Tín hiệu không được gửi trong 7 ngày nên đã bị bỏ.",
+        "deliveryFailed": "Meta từ chối tín hiệu hoặc không thể kết nối."
+      },
+      "errors": {
+        "signalNotManual": "Tín hiệu này không thể gửi thủ công.",
+        "channelUnsupported": "Kênh này không hỗ trợ tín hiệu Meta Conversions API.",
+        "notConnected": "Conversions API chưa được kết nối cho kênh này.",
+        "reconnectRequired": "Cần kết nối lại Conversions API cho kênh này.",
+        "clickIdMissing": "Tín hiệu WhatsApp cần lượt nhấp quảng cáo Click-to-WhatsApp, mà liên hệ này không có.",
+        "valueInvalid": "Nhập giá trị đơn hàng lớn hơn 0, ví dụ 19.99.",
+        "currencyInvalid": "Hãy chọn một loại tiền tệ hợp lệ.",
+        "orderIdInvalid": "Mã đơn hàng phải dài từ 1 đến 200 ký tự.",
+        "identifierRequired": "Nhập email hoặc số điện thoại.",
+        "emailInvalid": "Địa chỉ email không hợp lệ.",
+        "phoneInvalid": "Số điện thoại không hợp lệ với quốc gia của không gian làm việc.",
+        "idempotencyKeyConflict": "Yêu cầu này đã được dùng cho một tín hiệu khác. Hãy đổi một trường rồi thử lại."
+      }
     }
   },
   "googleAds": {

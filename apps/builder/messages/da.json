@@ -9179,6 +9179,57 @@
         "sessionExpired": "Forbindelsen tog for lang tid eller blev startet i en anden fane. Prøv igen.",
         "failed": "Conversions API kunne ikke tilsluttes. Prøv igen."
       }
+    },
+    "manualSignal": {
+      "title": "Send Dataset CAPI-signal",
+      "openLabel": "Send Dataset CAPI-signal",
+      "settingsLabel": "Åbn indstillinger for Conversions API",
+      "signalLabel": "Signal *",
+      "valueLabel": "Ordreværdi (Value) *",
+      "orderIdLabel": "Ordre-ID (Order ID)",
+      "identifierLabel": "E-mail eller telefon",
+      "currencyLabel": "Valuta",
+      "testMode": "Testtilstand er slået til: begivenheder går til Events Manager → Testbegivenheder, ikke til dine annoncer.",
+      "loadFailed": "Kunne ikke indlæse status for Conversions API.",
+      "sendFailed": "Signalet kunne ikke sendes. Prøv igen.",
+      "openAdsTab": "Åbn annonceindstillinger",
+      "openErrorLog": "Åbn fejllog",
+      "support": {
+        "unsupportedChannel": "Denne samtales kanal understøtter ikke signaler fra Metas Conversions API.",
+        "unsupportedLogin": "Denne Instagram-konto blev forbundet med Instagram Business Login. Forbind den via Facebook for at sende signaler."
+      },
+      "connection": {
+        "notConnected": "Conversions API er ikke forbundet for denne kanal. Forbind den under fanen Annoncer for at sende signaler.",
+        "reconnect": "Tilladelserne til Conversions API er udløbet. Forbind den igen under fanen Annoncer for at sende signaler."
+      },
+      "result": {
+        "sending": "Dette signal sendes stadig.",
+        "sent": "Signalet er sendt til Meta.",
+        "failed": "Signalet nåede ikke Meta.",
+        "unconfirmed": "Meta har ikke bekræftet signalet.",
+        "alreadyRequested": "Dette signal er allerede blevet anmodet."
+      },
+      "failureReason": {
+        "notConnected": "Kanalens Conversions API er ikke forbundet.",
+        "noClickId": "Denne kontakt har ikke klikket på en Click-to-WhatsApp-annonce.",
+        "outcomeUnknown": "Leveringen blev afbrudt og er muligvis nået til Meta. Tjek Events Manager, før du sender igen.",
+        "expired": "Signalet blev ikke leveret inden for 7 dage og er droppet.",
+        "deliveryFailed": "Meta afviste signalet, eller Meta kunne ikke nås."
+      },
+      "errors": {
+        "signalNotManual": "Dette signal kan ikke sendes manuelt.",
+        "channelUnsupported": "Denne kanal understøtter ikke signaler fra Metas Conversions API.",
+        "notConnected": "Conversions API er ikke forbundet for denne kanal.",
+        "reconnectRequired": "Conversions API skal forbindes igen for denne kanal.",
+        "clickIdMissing": "WhatsApp-signaler kræver et klik på en Click-to-WhatsApp-annonce, som denne kontakt ikke har.",
+        "valueInvalid": "Angiv en positiv ordreværdi, f.eks. 19.99.",
+        "currencyInvalid": "Vælg en gyldig valuta.",
+        "orderIdInvalid": "Ordre-ID'et skal være på 1 til 200 tegn.",
+        "identifierRequired": "Angiv en e-mailadresse eller et telefonnummer.",
+        "emailInvalid": "E-mailadressen er ugyldig.",
+        "phoneInvalid": "Telefonnummeret er ugyldigt for dette arbejdsområdes land.",
+        "idempotencyKeyConflict": "Denne anmodning er allerede brugt til et andet signal. Ret et felt, og prøv igen."
+      }
     }
   },
   "googleAds": {

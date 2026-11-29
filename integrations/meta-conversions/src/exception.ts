@@ -180,3 +180,17 @@ export const rescueMetaConversions = async <T>(
     )
   }
 }
+
+/**
+ * Whether a failed send gave no HTTP answer at all (timeout, dropped
+ * connection, unreadable 2xx body): Meta may or may not have received the event.
+ * An error response (4xx/5xx, in any shape the parser reads) is a definite
+ * "not accepted", and so is an error built without a transport failure behind it.
+ */
+export const isOutcomeUnknownError = (error: unknown): boolean => {
+  if (!(error instanceof MetaConversionsException)) {
+    return false
+  }
+  const origin = error.getOriginError()
+  return origin instanceof Error && !isKyHttpError(origin)
+}

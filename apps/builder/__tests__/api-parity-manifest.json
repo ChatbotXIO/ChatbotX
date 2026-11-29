@@ -365,6 +365,7 @@
     "messages/get-call-transcript.action:getCallTranscriptAction": "covered:messages",
     "messages/list-call-summary-providers.action:listCallSummaryProvidersAction": "covered:messages",
     "messages/send-whatsapp-template.action:sendWhatsappTemplateAction": "covered:messages",
+    "meta-conversions/send-manual-capi-event.action:sendManualCapiEventAction": "covered:meta-conversions",
     "meta-conversions/save-capi-test-event-code.action:saveCapiTestEventCodeAction": "private:no public surface yet (UI-only, not yet audited)",
     "meta-conversions/send-capi-test-event.action:sendCapiTestEventAction": "private:no public surface yet (UI-only, not yet audited)",
     "mini-apps/create-mini-app.action:createMiniAppAction": "covered:mini-apps",

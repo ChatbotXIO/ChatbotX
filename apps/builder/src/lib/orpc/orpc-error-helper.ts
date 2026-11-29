@@ -961,6 +961,67 @@ export const possibleErrorsOnSendingCapiTestEvent = {
   },
 } satisfies ErrorMap
 
+/**
+ * Sending one Meta Conversions API signal by hand (`metaCapiEvents.create`).
+ * The codes and statuses mirror `metaCapiManualErrors` in
+ * `@chatbotx.io/business`, which throws them; a test pins the two together.
+ * The body-level idempotency conflict has its own code because
+ * `idempotencyKeyReused` already means a reused `Idempotency-Key` header.
+ */
+export const possibleErrorsOnSendingMetaCapiEvent = {
+  ...possibleErrorsOnCreatingResource,
+  notFound,
+  metaCapiSignalNotManual: {
+    message: "This event cannot be sent manually",
+    status: 422,
+  },
+  metaCapiChannelUnsupported: {
+    message: "This channel does not support Meta Conversions API events",
+    status: 422,
+  },
+  metaCapiNotConnected: {
+    message: "Meta Conversions API is not connected for this channel",
+    status: 409,
+  },
+  metaCapiReconnectRequired: {
+    message: "Meta Conversions API must be reconnected for this channel",
+    status: 409,
+  },
+  metaCapiClickIdMissing: {
+    message:
+      "WhatsApp events need a click-to-WhatsApp ad click id, which this contact does not have",
+    status: 409,
+  },
+  metaCapiValueInvalid: {
+    message: "A positive value such as 19.99 is required",
+    status: 422,
+  },
+  metaCapiCurrencyInvalid: {
+    message: "Currency must be a valid 3-letter ISO 4217 code such as USD",
+    status: 422,
+  },
+  metaCapiOrderIdInvalid: {
+    message: "The order id must be 1 to 200 characters",
+    status: 422,
+  },
+  metaCapiIdentifierRequired: {
+    message: "An email or a phone number is required",
+    status: 422,
+  },
+  metaCapiEmailInvalid: {
+    message: "The email address is not valid",
+    status: 422,
+  },
+  metaCapiPhoneInvalid: {
+    message: "The phone number is not valid for the workspace country",
+    status: 422,
+  },
+  metaCapiEventIdempotencyKeyConflict: {
+    message: "This idempotency key was already used for a different event",
+    status: 409,
+  },
+} satisfies ErrorMap
+
 /** Syncing WhatsApp routing roles: Meta's lookup can fail (502). */
 export const possibleErrorsOnSyncingRoutingRoles = {
   ...possibleErrorsOnMutatingResource,

@@ -9179,6 +9179,57 @@
         "sessionExpired": "استغرق الاتصال وقتًا طويلًا أو بدأ في علامة تبويب أخرى. يرجى المحاولة مرة أخرى.",
         "failed": "تعذّر ربط Conversions API. يرجى المحاولة مرة أخرى."
       }
+    },
+    "manualSignal": {
+      "title": "إرسال إشارة Dataset CAPI",
+      "openLabel": "إرسال إشارة Dataset CAPI",
+      "settingsLabel": "فتح إعدادات Conversions API",
+      "signalLabel": "الإشارة *",
+      "valueLabel": "قيمة الطلب (Value) *",
+      "orderIdLabel": "معرّف الطلب (Order ID)",
+      "identifierLabel": "البريد الإلكتروني أو الهاتف",
+      "currencyLabel": "العملة",
+      "testMode": "وضع الاختبار مفعّل: تذهب الأحداث إلى Events Manager ← أحداث الاختبار وليس إلى إعلاناتك.",
+      "loadFailed": "تعذّر تحميل حالة Conversions API.",
+      "sendFailed": "تعذّر إرسال الإشارة. حاول مرة أخرى.",
+      "openAdsTab": "فتح إعدادات الإعلانات",
+      "openErrorLog": "فتح سجل الأخطاء",
+      "support": {
+        "unsupportedChannel": "قناة هذه المحادثة لا تدعم إشارات Meta Conversions API.",
+        "unsupportedLogin": "تم ربط حساب Instagram هذا عبر Instagram Business Login. اربطه عبر Facebook لإرسال الإشارات."
+      },
+      "connection": {
+        "notConnected": "واجهة Conversions API غير مربوطة بهذه القناة. اربطها من تبويب الإعلانات لإرسال الإشارات.",
+        "reconnect": "انتهت صلاحية أذونات Conversions API. أعد ربطها من تبويب الإعلانات لإرسال الإشارات."
+      },
+      "result": {
+        "sending": "لا يزال هذا الإشارة قيد الإرسال.",
+        "sent": "تم إرسال الإشارة إلى Meta.",
+        "failed": "لم تصل الإشارة إلى Meta.",
+        "unconfirmed": "لم تؤكد Meta استلام الإشارة.",
+        "alreadyRequested": "تم طلب هذه الإشارة مسبقًا."
+      },
+      "failureReason": {
+        "notConnected": "واجهة Conversions API الخاصة بالقناة غير مربوطة.",
+        "noClickId": "ليس لدى جهة الاتصال هذه نقرة على إعلان Click-to-WhatsApp.",
+        "outcomeUnknown": "انقطع التسليم وربما وصل إلى Meta. تحقق من Events Manager قبل الإرسال مرة أخرى.",
+        "expired": "لم يتم تسليم الإشارة خلال 7 أيام وتم تجاهلها.",
+        "deliveryFailed": "رفضت Meta الإشارة أو تعذّر الوصول إليها."
+      },
+      "errors": {
+        "signalNotManual": "لا يمكن إرسال هذه الإشارة يدويًا.",
+        "channelUnsupported": "هذه القناة لا تدعم إشارات Meta Conversions API.",
+        "notConnected": "واجهة Conversions API غير مربوطة بهذه القناة.",
+        "reconnectRequired": "يجب إعادة ربط Conversions API لهذه القناة.",
+        "clickIdMissing": "تتطلب إشارات WhatsApp نقرة على إعلان Click-to-WhatsApp وهي غير متوفرة لجهة الاتصال هذه.",
+        "valueInvalid": "أدخل قيمة طلب موجبة مثل 19.99.",
+        "currencyInvalid": "اختر عملة صالحة.",
+        "orderIdInvalid": "يجب أن يتكون معرّف الطلب من 1 إلى 200 حرف.",
+        "identifierRequired": "أدخل بريدًا إلكترونيًا أو رقم هاتف.",
+        "emailInvalid": "عنوان البريد الإلكتروني غير صالح.",
+        "phoneInvalid": "رقم الهاتف غير صالح لبلد مساحة العمل هذه.",
+        "idempotencyKeyConflict": "تم استخدام هذا الطلب لإشارة أخرى. غيّر أحد الحقول وحاول مرة أخرى."
+      }
     }
   },
   "googleAds": {

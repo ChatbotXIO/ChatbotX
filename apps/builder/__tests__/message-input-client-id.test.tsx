@@ -141,6 +141,10 @@ vi.mock("@/features/messages/components/file-upload", () => ({
     <input ref={ref} />
   )),
 }))
+vi.mock(
+  "@/features/meta-conversions/components/manual-capi-signal-popover",
+  () => ({ ManualCapiSignalPopover: () => null }),
+)
 vi.mock("@/features/messages/components/input-menu", () => ({
   InputMenu: () => null,
 }))

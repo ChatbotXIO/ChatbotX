@@ -5,10 +5,10 @@ const MESSENGER_TRIGGER_SOURCE_KEY_PATTERN = /^trigger:t1:c1:.+$/
 
 const mocks = vi.hoisted(() => ({
   enqueueIntegrationJob: vi.fn(),
-  findPendingBySourceKey: vi.fn(),
+  findBySourceKey: vi.fn(),
+  metaCapiFinishSending: vi.fn(),
   findWorkspaceEvent: vi.fn(),
   insertIgnoreDuplicate: vi.fn(),
-  metaCapiUpdateCapiStatus: vi.fn(),
   messengerFindByInboxId: vi.fn(),
   messengerFindByInboxIdForWorkspace: vi.fn(),
   instagramFindByInboxId: vi.fn(),
@@ -50,12 +50,15 @@ const mocks = vi.hoisted(() => ({
   invalidateCacheByTags: vi.fn(),
 }))
 
+vi.mock("../src/meta-conversions/delivery", () => ({
+  deliverClaimedMetaCapiEvent: vi.fn(),
+}))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   metaCapiEventRepository: {
-    findPendingBySourceKey: mocks.findPendingBySourceKey,
+    findBySourceKey: mocks.findBySourceKey,
+    finishSending: mocks.metaCapiFinishSending,
     findWorkspaceEvent: mocks.findWorkspaceEvent,
     insertIgnoreDuplicate: mocks.insertIgnoreDuplicate,
-    updateCapiStatus: mocks.metaCapiUpdateCapiStatus,
   },
   integrationMessengerRepository: {
     updateCapiTestEventCode: mocks.messengerUpdateCapiTestEventCode,
@@ -102,6 +105,11 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   },
   enqueueIntegrationJob: mocks.enqueueIntegrationJob,
 }))
+
+// manual-event.ts reads the inbox and the contact inbox; neither is under test here.
+vi.mock("../src/inbox/service", () => ({ inboxService: {} }))
+vi.mock("../src/contact-inbox/service", () => ({ contactInboxService: {} }))
+vi.mock("../src/contact/service", () => ({ contactService: {} }))
 
 vi.mock("../src/integration-messenger/service", () => ({
   messengerIntegrationService: {
@@ -228,12 +236,13 @@ describe("MetaConversionsService", () => {
     mocks.insertIgnoreDuplicate.mockImplementation(
       async (values: Record<string, unknown>) => ({
         id: "event-1",
+        attempt: 0,
         createdAt: new Date("2026-08-10T00:00:00.000Z"),
         updatedAt: new Date("2026-08-10T00:00:00.000Z"),
         ...values,
       }),
     )
-    mocks.findPendingBySourceKey.mockResolvedValue(null)
+    mocks.findBySourceKey.mockResolvedValue(null)
     mocks.decryptObject.mockResolvedValue({ accessToken: "manual-token" })
     mocks.encryptObject.mockResolvedValue({ encrypted: true })
     mocks.messengerClaimCapiScopeCacheRefresh.mockImplementation(
@@ -327,10 +336,11 @@ describe("MetaConversionsService", () => {
 
   test("dedupe: same sourceKey re-enqueues the existing pending row with the same jobId", async () => {
     mocks.insertIgnoreDuplicate.mockResolvedValueOnce(null)
-    mocks.findPendingBySourceKey.mockResolvedValueOnce({
+    mocks.findBySourceKey.mockResolvedValueOnce({
       id: "event-existing",
       workspaceId: "ws-1",
       capiStatus: "pending",
+      attempt: 2,
     })
 
     await expect(
@@ -350,7 +360,7 @@ describe("MetaConversionsService", () => {
       workspaceId: "ws-1",
     })
     expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledTimes(1)
-    expect(mocks.findPendingBySourceKey).toHaveBeenCalledWith({
+    expect(mocks.findBySourceKey).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       channel: "messenger",
       sourceKey: "flow:step-1:ci-1:20260810",
@@ -361,10 +371,35 @@ describe("MetaConversionsService", () => {
         data: {
           metaCapiEventId: "event-existing",
           workspaceId: "ws-1",
+          attempt: 2,
         },
       },
-      { jobId: "meta-capi-send-event-existing" },
+      { jobId: "meta-capi-send-event-existing-a2" },
     )
+  })
+
+  test("dedupe: a same-sourceKey duplicate of an event that already left pending enqueues nothing", async () => {
+    mocks.insertIgnoreDuplicate.mockResolvedValueOnce(null)
+    mocks.findBySourceKey.mockResolvedValueOnce({
+      id: "event-existing",
+      workspaceId: "ws-1",
+      capiStatus: "sending",
+      attempt: 0,
+    })
+
+    await expect(
+      metaConversionsService.enqueueEvent({
+        workspaceId: "ws-1",
+        channel: "messenger",
+        contactInboxId: "ci-1",
+        inboxId: "inbox-1",
+        sourceKey: "flow:step-1:ci-1:20260810",
+        source: "flowStep",
+        occurredAt: new Date("2026-08-10T12:00:00.000Z"),
+      }),
+    ).resolves.toBeNull()
+
+    expect(mocks.enqueueIntegrationJob).not.toHaveBeenCalled()
   })
 
   test("inserts a new event and enqueues one send job", async () => {
@@ -395,7 +430,7 @@ describe("MetaConversionsService", () => {
     expect(mocks.enqueueIntegrationJob).toHaveBeenCalledWith(
       {
         type: "sendMetaCapiEvent",
-        data: { metaCapiEventId: "event-1", workspaceId: "ws-1" },
+        data: { metaCapiEventId: "event-1", workspaceId: "ws-1", attempt: 0 },
       },
       { jobId: "meta-capi-send-event-1" },
     )
@@ -420,6 +455,48 @@ describe("MetaConversionsService", () => {
         currency: "USD",
       }),
     )
+  })
+
+  test("persists a trimmed orderId, and null when none is given", async () => {
+    const base = {
+      workspaceId: "ws-1",
+      channel: "messenger" as const,
+      contactInboxId: "ci-1",
+      inboxId: "inbox-1",
+      sourceKey: "manual:k1",
+      source: "manual" as const,
+      eventName: "OrderShipped",
+    }
+    await metaConversionsService.enqueueEvent({ ...base, orderId: " ORD-1 " })
+    await metaConversionsService.enqueueEvent({
+      ...base,
+      sourceKey: "manual:k2",
+    })
+
+    expect(mocks.insertIgnoreDuplicate).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ orderId: "ORD-1" }),
+    )
+    expect(mocks.insertIgnoreDuplicate).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ orderId: null }),
+    )
+  })
+
+  test("rejects an orderId over 200 characters", async () => {
+    await expect(
+      metaConversionsService.enqueueEvent({
+        workspaceId: "ws-1",
+        channel: "messenger",
+        contactInboxId: "ci-1",
+        inboxId: "inbox-1",
+        sourceKey: "manual:k1",
+        source: "manual",
+        eventName: "OrderShipped",
+        orderId: "x".repeat(201),
+      }),
+    ).rejects.toThrow()
+    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
   })
 
   test("defaults eventName and actionSource on the inserted row when omitted", async () => {
@@ -472,7 +549,7 @@ describe("MetaConversionsService", () => {
 
   test("does not enqueue when an existing event is no longer pending", async () => {
     mocks.insertIgnoreDuplicate.mockResolvedValueOnce(null)
-    mocks.findPendingBySourceKey.mockResolvedValueOnce(null)
+    mocks.findBySourceKey.mockResolvedValueOnce(null)
 
     await metaConversionsService.enqueueEvent({
       workspaceId: "ws-1",
@@ -760,7 +837,7 @@ describe("MetaConversionsService", () => {
     expect(mocks.enqueueIntegrationJob).toHaveBeenCalledWith(
       {
         type: "sendMetaCapiEvent",
-        data: { metaCapiEventId: "event-1", workspaceId: "ws-1" },
+        data: { metaCapiEventId: "event-1", workspaceId: "ws-1", attempt: 0 },
       },
       { jobId: "meta-capi-send-event-1" },
     )
@@ -1880,5 +1957,30 @@ describe("MetaConversionsService", () => {
       expect(instagram).not.toBe(messengerFirst)
       expect(messengerFirst).toMatch(MESSENGER_TRIGGER_SOURCE_KEY_PATTERN)
     })
+  })
+})
+
+describe("MetaConversionsService send lease", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const lease = { id: "evt-1", workspaceId: "ws-1", claimToken: "tok-1" }
+
+  test("finishSending accepts a terminal status", async () => {
+    await metaConversionsService.finishSending({ ...lease, to: "sent" })
+
+    expect(mocks.metaCapiFinishSending).toHaveBeenCalledWith({
+      ...lease,
+      to: "sent",
+    })
+  })
+
+  test.each([
+    "pending",
+    "sending",
+  ] as const)("finishSending rejects %s as a target", (to) => {
+    expect(() =>
+      metaConversionsService.finishSending({ ...lease, to }),
+    ).toThrow()
+    expect(mocks.metaCapiFinishSending).not.toHaveBeenCalled()
   })
 })

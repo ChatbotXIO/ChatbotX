@@ -1,5 +1,8 @@
 import { isCapiScopeRequired } from "./capi-scope-policy"
-import type { MetaConversionsChannel } from "./schema"
+import type {
+  MetaConversionsChannel,
+  MetaConversionsIntegration,
+} from "./schema"
 
 /**
  * What the Conversions API tab shows: manage it (`connected`), connect it
@@ -8,7 +11,13 @@ import type { MetaConversionsChannel } from "./schema"
  * admin to `reconnect`. A dedicated connect stores a token and a dataset
  * together, so it never lapses into `reconnect`.
  */
-export type CapiConnection = "connected" | "reconnect" | "notConnected"
+export const capiConnectionStates = [
+  "connected",
+  "reconnect",
+  "notConnected",
+] as const
+
+export type CapiConnection = (typeof capiConnectionStates)[number]
 
 /**
  * Presence of the dedicated token, never the token itself: callers that only
@@ -45,4 +54,25 @@ export function resolveCapiConnection(
   return row.hasCapiAccessToken || sendsWithChannelToken
     ? "connected"
     : "reconnect"
+}
+
+/**
+ * The connection state of a loaded integration row. Only the *presence* of the
+ * encrypted token is read, so a page can derive the state server-side and pass
+ * plain booleans and ids down to a client component — the ciphertext never
+ * leaves the server.
+ */
+export function resolveIntegrationCapiConnection(
+  channel: MetaConversionsChannel,
+  integration: Pick<
+    MetaConversionsIntegration,
+    "capiDisconnectedAt" | "capiAccessToken" | "datasetId" | "hasCapiScope"
+  >,
+): CapiConnection {
+  return resolveCapiConnection(channel, {
+    capiDisconnectedAt: integration.capiDisconnectedAt,
+    hasCapiAccessToken: Boolean(integration.capiAccessToken),
+    datasetId: integration.datasetId,
+    hasCapiScope: integration.hasCapiScope,
+  })
 }

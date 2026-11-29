@@ -9179,6 +9179,57 @@
         "sessionExpired": "Bağlantı çok uzun sürdü veya başka bir sekmede başlatıldı. Lütfen tekrar deneyin.",
         "failed": "Conversions API bağlanamadı. Lütfen tekrar deneyin."
       }
+    },
+    "manualSignal": {
+      "title": "Dataset CAPI sinyali gönder",
+      "openLabel": "Dataset CAPI sinyali gönder",
+      "settingsLabel": "Conversions API ayarlarını aç",
+      "signalLabel": "Sinyal *",
+      "valueLabel": "Sipariş değeri (Value) *",
+      "orderIdLabel": "Sipariş kimliği (Order ID)",
+      "identifierLabel": "E-posta veya telefon",
+      "currencyLabel": "Para birimi",
+      "testMode": "Test modu açık: olaylar reklamlarınıza değil, Events Manager → Test olayları bölümüne gider.",
+      "loadFailed": "Conversions API durumu yüklenemedi.",
+      "sendFailed": "Sinyal gönderilemedi. Tekrar deneyin.",
+      "openAdsTab": "Reklam ayarlarını aç",
+      "openErrorLog": "Hata günlüğünü aç",
+      "support": {
+        "unsupportedChannel": "Bu görüşmenin kanalı Meta Conversions API sinyallerini desteklemiyor.",
+        "unsupportedLogin": "Bu Instagram hesabı Instagram Business Login ile bağlandı. Sinyal göndermek için Facebook üzerinden bağlayın."
+      },
+      "connection": {
+        "notConnected": "Conversions API bu kanal için bağlı değil. Sinyal göndermek için Reklamlar sekmesinden bağlayın.",
+        "reconnect": "Conversions API izinlerinin süresi doldu. Sinyal göndermek için Reklamlar sekmesinden yeniden bağlayın."
+      },
+      "result": {
+        "sending": "Bu sinyal hâlâ gönderiliyor.",
+        "sent": "Sinyal Meta'ya gönderildi.",
+        "failed": "Sinyal Meta'ya ulaşmadı.",
+        "unconfirmed": "Meta sinyali onaylamadı.",
+        "alreadyRequested": "Bu sinyal zaten istendi."
+      },
+      "failureReason": {
+        "notConnected": "Kanalın Conversions API'si bağlı değil.",
+        "noClickId": "Bu kişinin WhatsApp'a tıkla reklamı tıklaması yok.",
+        "outcomeUnknown": "İletim kesintiye uğradı ve Meta'ya ulaşmış olabilir. Tekrar göndermeden önce Events Manager'ı kontrol edin.",
+        "expired": "Sinyal 7 gün içinde iletilmedi ve bırakıldı.",
+        "deliveryFailed": "Meta sinyali reddetti veya ulaşılamadı."
+      },
+      "errors": {
+        "signalNotManual": "Bu sinyal elle gönderilemez.",
+        "channelUnsupported": "Bu kanal Meta Conversions API sinyallerini desteklemiyor.",
+        "notConnected": "Conversions API bu kanal için bağlı değil.",
+        "reconnectRequired": "Conversions API bu kanal için yeniden bağlanmalı.",
+        "clickIdMissing": "WhatsApp sinyalleri için WhatsApp'a tıkla reklamı tıklaması gerekir; bu kişide yok.",
+        "valueInvalid": "19.99 gibi pozitif bir sipariş değeri girin.",
+        "currencyInvalid": "Geçerli bir para birimi seçin.",
+        "orderIdInvalid": "Sipariş kimliği 1 ile 200 karakter arasında olmalıdır.",
+        "identifierRequired": "Bir e-posta veya telefon numarası girin.",
+        "emailInvalid": "E-posta adresi geçerli değil.",
+        "phoneInvalid": "Telefon numarası bu çalışma alanının ülkesi için geçerli değil.",
+        "idempotencyKeyConflict": "Bu istek başka bir sinyal için zaten kullanıldı. Bir alanı değiştirip tekrar deneyin."
+      }
     }
   },
   "googleAds": {

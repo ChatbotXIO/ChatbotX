@@ -3,10 +3,10 @@ import {
   platformCredentialService,
   workspaceService,
 } from "@chatbotx.io/business"
+import { resolveIntegrationCapiConnection } from "@chatbotx.io/business/meta-conversions/connection-state"
 import { notFound } from "next/navigation"
 import { WhatsappCapiTab } from "@/features/integration-whatsapp/components/whatsapp-capi-tab"
 import { WHATSAPP_OAUTH_CALLBACK_PATH } from "@/features/integration-whatsapp/libs/embedded-signup"
-import { resolveIntegrationCapiConnection } from "@/features/meta-conversions/lib/resolve-integration-capi-connection"
 import { withWorkspaceIdAndIdSchema } from "@/features/workspaces/schema/resource"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { resolveProviderOriginForCredential } from "@/lib/provider-origin"

@@ -9179,6 +9179,57 @@
         "sessionExpired": "Yhdistäminen kesti liian kauan tai se aloitettiin toisessa välilehdessä. Yritä uudelleen.",
         "failed": "Conversions API:a ei voitu yhdistää. Yritä uudelleen."
       }
+    },
+    "manualSignal": {
+      "title": "Lähetä Dataset CAPI -signaali",
+      "openLabel": "Lähetä Dataset CAPI -signaali",
+      "settingsLabel": "Avaa Conversions API -asetukset",
+      "signalLabel": "Signaali *",
+      "valueLabel": "Tilauksen arvo (Value) *",
+      "orderIdLabel": "Tilauksen tunnus (Order ID)",
+      "identifierLabel": "Sähköposti tai puhelin",
+      "currencyLabel": "Valuutta",
+      "testMode": "Testitila on päällä: tapahtumat menevät Events Managerin kohtaan Testitapahtumat, eivät mainoksillesi.",
+      "loadFailed": "Conversions API -tilaa ei voitu ladata.",
+      "sendFailed": "Signaalia ei voitu lähettää. Yritä uudelleen.",
+      "openAdsTab": "Avaa mainosasetukset",
+      "openErrorLog": "Avaa virheloki",
+      "support": {
+        "unsupportedChannel": "Tämän keskustelun kanava ei tue Metan Conversions API -signaaleja.",
+        "unsupportedLogin": "Tämä Instagram-tili yhdistettiin Instagram Business Loginilla. Yhdistä se Facebookin kautta signaalien lähettämiseksi."
+      },
+      "connection": {
+        "notConnected": "Conversions API ei ole yhdistetty tälle kanavalle. Yhdistä se Mainokset-välilehdellä signaalien lähettämiseksi.",
+        "reconnect": "Conversions API -oikeudet ovat vanhentuneet. Yhdistä se uudelleen Mainokset-välilehdellä signaalien lähettämiseksi."
+      },
+      "result": {
+        "sending": "Tätä signaalia lähetetään vielä.",
+        "sent": "Signaali lähetettiin Metalle.",
+        "failed": "Signaali ei tavoittanut Metaa.",
+        "unconfirmed": "Meta ei vahvistanut signaalia.",
+        "alreadyRequested": "Tämä signaali on jo pyydetty."
+      },
+      "failureReason": {
+        "notConnected": "Kanavan Conversions API ei ole yhdistetty.",
+        "noClickId": "Tällä yhteystiedolla ei ole Click-to-WhatsApp-mainoksen napsautusta.",
+        "outcomeUnknown": "Toimitus keskeytyi ja se on saattanut tavoittaa Metan. Tarkista Events Manager ennen uutta lähetystä.",
+        "expired": "Signaalia ei toimitettu 7 päivän kuluessa ja se hylättiin.",
+        "deliveryFailed": "Meta hylkäsi signaalin tai sitä ei tavoitettu."
+      },
+      "errors": {
+        "signalNotManual": "Tätä signaalia ei voi lähettää käsin.",
+        "channelUnsupported": "Tämä kanava ei tue Metan Conversions API -signaaleja.",
+        "notConnected": "Conversions API ei ole yhdistetty tälle kanavalle.",
+        "reconnectRequired": "Conversions API on yhdistettävä uudelleen tälle kanavalle.",
+        "clickIdMissing": "WhatsApp-signaalit vaativat Click-to-WhatsApp-mainoksen napsautuksen, jota tällä yhteystiedolla ei ole.",
+        "valueInvalid": "Anna positiivinen tilausarvo, esimerkiksi 19.99.",
+        "currencyInvalid": "Valitse kelvollinen valuutta.",
+        "orderIdInvalid": "Tilaustunnuksen on oltava 1–200 merkkiä pitkä.",
+        "identifierRequired": "Anna sähköpostiosoite tai puhelinnumero.",
+        "emailInvalid": "Sähköpostiosoite ei kelpaa.",
+        "phoneInvalid": "Puhelinnumero ei kelpaa tämän työtilan maassa.",
+        "idempotencyKeyConflict": "Tätä pyyntöä on jo käytetty toiseen signaaliin. Muuta kenttää ja yritä uudelleen."
+      }
     }
   },
   "googleAds": {

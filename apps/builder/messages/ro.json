@@ -9179,6 +9179,57 @@
         "sessionExpired": "Conectarea a durat prea mult sau a fost pornită într-o altă filă. Încearcă din nou.",
         "failed": "Nu s-a putut conecta Conversions API. Încearcă din nou."
       }
+    },
+    "manualSignal": {
+      "title": "Trimite semnal Dataset CAPI",
+      "openLabel": "Trimite semnal Dataset CAPI",
+      "settingsLabel": "Deschide setările Conversions API",
+      "signalLabel": "Semnal *",
+      "valueLabel": "Valoarea comenzii (Value) *",
+      "orderIdLabel": "ID comandă (Order ID)",
+      "identifierLabel": "E-mail sau telefon",
+      "currencyLabel": "Monedă",
+      "testMode": "Modul de testare este activ: evenimentele ajung în Events Manager → Evenimente de test, nu la reclamele tale.",
+      "loadFailed": "Starea Conversions API nu a putut fi încărcată.",
+      "sendFailed": "Semnalul nu a putut fi trimis. Încearcă din nou.",
+      "openAdsTab": "Deschide setările de reclame",
+      "openErrorLog": "Deschide jurnalul de erori",
+      "support": {
+        "unsupportedChannel": "Canalul acestei conversații nu acceptă semnale Meta Conversions API.",
+        "unsupportedLogin": "Acest cont Instagram a fost conectat cu Instagram Business Login. Conectează-l prin Facebook pentru a trimite semnale."
+      },
+      "connection": {
+        "notConnected": "Conversions API nu este conectat pentru acest canal. Conectează-l în fila Reclame pentru a trimite semnale.",
+        "reconnect": "Permisiunile Conversions API au expirat. Reconectează-l în fila Reclame pentru a trimite semnale."
+      },
+      "result": {
+        "sending": "Acest semnal este încă în curs de trimitere.",
+        "sent": "Semnal trimis către Meta.",
+        "failed": "Semnalul nu a ajuns la Meta.",
+        "unconfirmed": "Meta nu a confirmat semnalul.",
+        "alreadyRequested": "Acest semnal a fost deja solicitat."
+      },
+      "failureReason": {
+        "notConnected": "Conversions API al canalului nu este conectat.",
+        "noClickId": "Acest contact nu are un clic pe o reclamă Click-to-WhatsApp.",
+        "outcomeUnknown": "Livrarea a fost întreruptă și este posibil să fi ajuns la Meta. Verifică Events Manager înainte de a retrimite.",
+        "expired": "Semnalul nu a fost livrat în 7 zile și a fost abandonat.",
+        "deliveryFailed": "Meta a respins semnalul sau nu a putut fi contactată."
+      },
+      "errors": {
+        "signalNotManual": "Acest semnal nu poate fi trimis manual.",
+        "channelUnsupported": "Acest canal nu acceptă semnale Meta Conversions API.",
+        "notConnected": "Conversions API nu este conectat pentru acest canal.",
+        "reconnectRequired": "Conversions API trebuie reconectat pentru acest canal.",
+        "clickIdMissing": "Semnalele WhatsApp necesită un clic pe o reclamă Click-to-WhatsApp, pe care acest contact nu îl are.",
+        "valueInvalid": "Introdu o valoare pozitivă a comenzii, de exemplu 19.99.",
+        "currencyInvalid": "Alege o monedă validă.",
+        "orderIdInvalid": "ID-ul comenzii trebuie să aibă între 1 și 200 de caractere.",
+        "identifierRequired": "Introdu un e-mail sau un număr de telefon.",
+        "emailInvalid": "Adresa de e-mail nu este validă.",
+        "phoneInvalid": "Numărul de telefon nu este valid pentru țara acestui spațiu de lucru.",
+        "idempotencyKeyConflict": "Această cerere a fost deja folosită pentru alt semnal. Modifică un câmp și încearcă din nou."
+      }
     }
   },
   "googleAds": {

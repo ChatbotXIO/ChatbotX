@@ -1,7 +1,7 @@
+import { resolveIntegrationCapiConnection } from "@chatbotx.io/business/meta-conversions/connection-state"
 import { notFound } from "next/navigation"
 import { InstagramCapiTab } from "@/features/integration-instagram/components/instagram-capi-tab"
 import { findIntegrationInstagram } from "@/features/integration-instagram/queries"
-import { resolveIntegrationCapiConnection } from "@/features/meta-conversions/lib/resolve-integration-capi-connection"
 import { withWorkspaceIdAndIdSchema } from "@/features/workspaces/schema/resource"
 
 export default async function InstagramAdsPage(props: {

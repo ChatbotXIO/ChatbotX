@@ -9179,6 +9179,57 @@
         "sessionExpired": "Koneksi memakan waktu terlalu lama atau dimulai di tab lain. Silakan coba lagi.",
         "failed": "Tidak dapat menghubungkan Conversions API. Silakan coba lagi."
       }
+    },
+    "manualSignal": {
+      "title": "Kirim sinyal Dataset CAPI",
+      "openLabel": "Kirim sinyal Dataset CAPI",
+      "settingsLabel": "Buka pengaturan Conversions API",
+      "signalLabel": "Sinyal *",
+      "valueLabel": "Nilai pesanan (Value) *",
+      "orderIdLabel": "ID pesanan (Order ID)",
+      "identifierLabel": "Email atau telepon",
+      "currencyLabel": "Mata uang",
+      "testMode": "Mode uji aktif: peristiwa masuk ke Events Manager → Peristiwa uji, bukan ke iklan Anda.",
+      "loadFailed": "Status Conversions API tidak dapat dimuat.",
+      "sendFailed": "Sinyal tidak dapat dikirim. Coba lagi.",
+      "openAdsTab": "Buka pengaturan Iklan",
+      "openErrorLog": "Buka Log Error",
+      "support": {
+        "unsupportedChannel": "Kanal percakapan ini tidak mendukung sinyal Meta Conversions API.",
+        "unsupportedLogin": "Akun Instagram ini terhubung dengan Instagram Business Login. Hubungkan melalui Facebook untuk mengirim sinyal."
+      },
+      "connection": {
+        "notConnected": "Conversions API belum terhubung untuk kanal ini. Hubungkan di tab Iklan untuk mengirim sinyal.",
+        "reconnect": "Izin Conversions API telah kedaluwarsa. Hubungkan ulang di tab Iklan untuk mengirim sinyal."
+      },
+      "result": {
+        "sending": "Sinyal ini masih dikirim.",
+        "sent": "Sinyal terkirim ke Meta.",
+        "failed": "Sinyal tidak sampai ke Meta.",
+        "unconfirmed": "Meta tidak mengonfirmasi sinyal.",
+        "alreadyRequested": "Sinyal ini sudah pernah diminta."
+      },
+      "failureReason": {
+        "notConnected": "Conversions API kanal belum terhubung.",
+        "noClickId": "Kontak ini tidak memiliki klik iklan Click-to-WhatsApp.",
+        "outcomeUnknown": "Pengiriman terputus dan mungkin sudah sampai ke Meta. Periksa Events Manager sebelum mengirim lagi.",
+        "expired": "Sinyal tidak terkirim dalam 7 hari dan dibuang.",
+        "deliveryFailed": "Meta menolak sinyal atau tidak dapat dihubungi."
+      },
+      "errors": {
+        "signalNotManual": "Sinyal ini tidak dapat dikirim secara manual.",
+        "channelUnsupported": "Kanal ini tidak mendukung sinyal Meta Conversions API.",
+        "notConnected": "Conversions API belum terhubung untuk kanal ini.",
+        "reconnectRequired": "Conversions API harus dihubungkan ulang untuk kanal ini.",
+        "clickIdMissing": "Sinyal WhatsApp memerlukan klik iklan Click-to-WhatsApp, yang tidak dimiliki kontak ini.",
+        "valueInvalid": "Masukkan nilai pesanan positif, misalnya 19.99.",
+        "currencyInvalid": "Pilih mata uang yang valid.",
+        "orderIdInvalid": "ID pesanan harus terdiri dari 1 hingga 200 karakter.",
+        "identifierRequired": "Masukkan email atau nomor telepon.",
+        "emailInvalid": "Alamat email tidak valid.",
+        "phoneInvalid": "Nomor telepon tidak valid untuk negara ruang kerja ini.",
+        "idempotencyKeyConflict": "Permintaan ini sudah dipakai untuk sinyal lain. Ubah satu kolom lalu coba lagi."
+      }
     }
   },
   "googleAds": {

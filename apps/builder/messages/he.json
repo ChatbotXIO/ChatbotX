@@ -9179,6 +9179,57 @@
         "sessionExpired": "החיבור ארך זמן רב מדי או התחיל בלשונית אחרת. נסו שוב.",
         "failed": "לא ניתן היה לחבר את Conversions API. נסו שוב."
       }
+    },
+    "manualSignal": {
+      "title": "שליחת אות Dataset CAPI",
+      "openLabel": "שליחת אות Dataset CAPI",
+      "settingsLabel": "פתיחת הגדרות Conversions API",
+      "signalLabel": "אות *",
+      "valueLabel": "שווי הזמנה (Value) *",
+      "orderIdLabel": "מזהה הזמנה (Order ID)",
+      "identifierLabel": "אימייל או טלפון",
+      "currencyLabel": "מטבע",
+      "testMode": "מצב בדיקה פעיל: האירועים נשלחים אל Events Manager ← אירועי בדיקה ולא אל המודעות שלכם.",
+      "loadFailed": "לא ניתן לטעון את מצב Conversions API.",
+      "sendFailed": "לא ניתן היה לשלוח את האות. נסו שוב.",
+      "openAdsTab": "פתיחת הגדרות מודעות",
+      "openErrorLog": "פתיחת יומן שגיאות",
+      "support": {
+        "unsupportedChannel": "הערוץ של שיחה זו אינו תומך באותות של Meta Conversions API.",
+        "unsupportedLogin": "חשבון האינסטגרם הזה חובר באמצעות Instagram Business Login. חברו אותו דרך פייסבוק כדי לשלוח אותות."
+      },
+      "connection": {
+        "notConnected": "Conversions API אינו מחובר לערוץ זה. חברו אותו בלשונית מודעות כדי לשלוח אותות.",
+        "reconnect": "ההרשאות של Conversions API פגו. חברו אותו מחדש בלשונית מודעות כדי לשלוח אותות."
+      },
+      "result": {
+        "sending": "האות הזה עדיין נשלח.",
+        "sent": "האות נשלח ל-Meta.",
+        "failed": "האות לא הגיע ל-Meta.",
+        "unconfirmed": "Meta לא אישרה את קבלת האות.",
+        "alreadyRequested": "האות הזה כבר התבקש."
+      },
+      "failureReason": {
+        "notConnected": "Conversions API של הערוץ אינו מחובר.",
+        "noClickId": "לאיש הקשר הזה אין הקלקה על מודעת Click-to-WhatsApp.",
+        "outcomeUnknown": "המסירה נקטעה ויתכן שהגיעה ל-Meta. בדקו את Events Manager לפני שליחה חוזרת.",
+        "expired": "האות לא נמסר בתוך 7 ימים ונזרק.",
+        "deliveryFailed": "Meta דחתה את האות או שלא ניתן היה ליצור איתה קשר."
+      },
+      "errors": {
+        "signalNotManual": "לא ניתן לשלוח אות זה ידנית.",
+        "channelUnsupported": "הערוץ הזה אינו תומך באותות של Meta Conversions API.",
+        "notConnected": "Conversions API אינו מחובר לערוץ זה.",
+        "reconnectRequired": "יש לחבר מחדש את Conversions API עבור ערוץ זה.",
+        "clickIdMissing": "אותות WhatsApp דורשים הקלקה על מודעת Click-to-WhatsApp, שאין לאיש הקשר הזה.",
+        "valueInvalid": "הזינו שווי הזמנה חיובי, למשל 19.99.",
+        "currencyInvalid": "בחרו מטבע תקין.",
+        "orderIdInvalid": "מזהה ההזמנה חייב להכיל בין 1 ל-200 תווים.",
+        "identifierRequired": "הזינו אימייל או מספר טלפון.",
+        "emailInvalid": "כתובת האימייל אינה תקינה.",
+        "phoneInvalid": "מספר הטלפון אינו תקין עבור המדינה של סביבת העבודה.",
+        "idempotencyKeyConflict": "הבקשה הזו כבר שימשה לאות אחר. שנו שדה ונסו שוב."
+      }
     }
   },
   "googleAds": {

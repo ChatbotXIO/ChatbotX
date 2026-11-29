@@ -461,7 +461,7 @@ function startIntegrationWorker() {
               return
             }
             case IntegrationJobAction.sendMetaCapiEvent: {
-              await handleSendMetaCapiEvent(job.data.data)
+              await handleSendMetaCapiEvent(job.data.data, job)
               return
             }
             case IntegrationJobAction.sendGoogleAdsConversion: {

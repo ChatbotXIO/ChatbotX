@@ -3391,6 +3391,57 @@
         "sessionExpired": "Qoşulma çox uzun çəkdi və ya başqa sekmədə başladıldı. Zəhmət olmasa yenidən cəhd edin.",
         "failed": "Conversions API qoşula bilmədi. Zəhmət olmasa yenidən cəhd edin."
       }
+    },
+    "manualSignal": {
+      "title": "Dataset CAPI siqnalı göndər",
+      "openLabel": "Dataset CAPI siqnalı göndər",
+      "settingsLabel": "Conversions API ayarlarını aç",
+      "signalLabel": "Siqnal *",
+      "valueLabel": "Sifariş dəyəri (Value) *",
+      "orderIdLabel": "Sifariş ID-si (Order ID)",
+      "identifierLabel": "E-poçt və ya telefon",
+      "currencyLabel": "Valyuta",
+      "testMode": "Test rejimi aktivdir: hadisələr reklamlarınıza deyil, Events Manager → Test hadisələri bölməsinə gedir.",
+      "loadFailed": "Conversions API vəziyyəti yüklənə bilmədi.",
+      "sendFailed": "Siqnal göndərilə bilmədi. Yenidən cəhd edin.",
+      "openAdsTab": "Reklam ayarlarını aç",
+      "openErrorLog": "Xəta jurnalını aç",
+      "support": {
+        "unsupportedChannel": "Bu söhbətin kanalı Meta Conversions API siqnallarını dəstəkləmir.",
+        "unsupportedLogin": "Bu Instagram hesabı Instagram Business Login ilə qoşulub. Siqnal göndərmək üçün onu Facebook vasitəsilə qoşun."
+      },
+      "connection": {
+        "notConnected": "Conversions API bu kanal üçün qoşulmayıb. Siqnal göndərmək üçün Reklamlar tabında qoşun.",
+        "reconnect": "Conversions API icazələrinin müddəti bitib. Siqnal göndərmək üçün Reklamlar tabında yenidən qoşun."
+      },
+      "result": {
+        "sending": "Bu siqnal hələ də göndərilir.",
+        "sent": "Siqnal Meta-ya göndərildi.",
+        "failed": "Siqnal Meta-ya çatmadı.",
+        "unconfirmed": "Meta siqnalın alındığını təsdiqləmədi.",
+        "alreadyRequested": "Bu siqnal artıq sorğulanıb."
+      },
+      "failureReason": {
+        "notConnected": "Kanalın Conversions API-si qoşulmayıb.",
+        "noClickId": "Bu kontaktın Click-to-WhatsApp reklam klikı yoxdur.",
+        "outcomeUnknown": "Çatdırılma yarımçıq qaldı və Meta-ya çatmış ola bilər. Yenidən göndərməzdən əvvəl Events Manager-i yoxlayın.",
+        "expired": "Siqnal 7 gün ərzində çatdırılmadı və atıldı.",
+        "deliveryFailed": "Meta siqnalı rədd etdi və ya ona qoşulmaq mümkün olmadı."
+      },
+      "errors": {
+        "signalNotManual": "Bu siqnal əl ilə göndərilə bilməz.",
+        "channelUnsupported": "Bu kanal Meta Conversions API siqnallarını dəstəkləmir.",
+        "notConnected": "Conversions API bu kanal üçün qoşulmayıb.",
+        "reconnectRequired": "Conversions API bu kanal üçün yenidən qoşulmalıdır.",
+        "clickIdMissing": "WhatsApp siqnalları Click-to-WhatsApp reklam klikı tələb edir, bu kontaktda isə yoxdur.",
+        "valueInvalid": "19.99 kimi müsbət sifariş dəyəri daxil edin.",
+        "currencyInvalid": "Düzgün valyuta seçin.",
+        "orderIdInvalid": "Sifariş ID-si 1 ilə 200 simvol arasında olmalıdır.",
+        "identifierRequired": "E-poçt və ya telefon nömrəsi daxil edin.",
+        "emailInvalid": "E-poçt ünvanı etibarsızdır.",
+        "phoneInvalid": "Telefon nömrəsi bu iş sahəsinin ölkəsi üçün etibarsızdır.",
+        "idempotencyKeyConflict": "Bu sorğu artıq başqa siqnal üçün istifadə olunub. Bir sahəni dəyişib yenidən cəhd edin."
+      }
     }
   },
   "googleAds": {

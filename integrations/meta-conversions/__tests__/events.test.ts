@@ -20,6 +20,28 @@ beforeEach(() => {
 })
 
 describe("Meta Conversions events API", () => {
+  test("passes a caller-supplied timeout to the Graph call and omits it otherwise", async () => {
+    mocks.post.mockResolvedValue({ data: {} })
+    const base = {
+      datasetId: "dataset-1",
+      accessToken: "token-1",
+      event: {
+        eventName: "Purchase" as const,
+        occurredAt: new Date("2026-08-10T10:20:30.000Z"),
+        eventId: "event-1",
+        messagingChannel: "messenger" as const,
+        pageId: "page-1",
+        pageScopedUserId: "psid-1",
+      },
+    }
+
+    await sendConversionEvent({ ...base, timeoutMs: 10_000 })
+    await sendConversionEvent(base)
+
+    expect(mocks.post.mock.calls[0]?.[1]).toMatchObject({ timeout: 10_000 })
+    expect(mocks.post.mock.calls[1]?.[1]).not.toHaveProperty("timeout")
+  })
+
   test("builds the Messenger business messaging payload", async () => {
     mocks.post.mockResolvedValue({ data: { events_received: 1 } })
 

@@ -1046,6 +1046,11 @@ export type IntegrationJobSendMetaCapiEvent = {
   data: {
     metaCapiEventId: string
     workspaceId: string
+    /**
+     * The send generation this job was enqueued for. Absent on jobs queued
+     * before generations existed; those read as generation 0.
+     */
+    attempt?: number
   }
 }
 

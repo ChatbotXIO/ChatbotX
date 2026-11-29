@@ -855,6 +855,15 @@ minigames precedents:
 - *`GET /v1/google-ads/connection` never returns credentials*, only status, the
   conversion consent view and the synced conversion actions.
 
+The scope also covers **manual Meta Conversions API signals**
+(`metaCapiEvents.create` — `POST /v1/contacts/{identifier}/meta-capi-events` — and
+`metaCapiEvents.get` — `GET /v1/meta-capi-events/{id}`;
+`apps/builder/src/features/meta-conversions/api/public.ts`). They are hidden MCP
+tools. `create` is a POST, so a `read_only` token cannot send, and it delivers synchronously
+(returns the final status); `get` is a GET and re-reads the stored outcome. Neither exposes the hashed customer data, the raw Meta error or the author; see
+`docs/ads-conversion-tracking.md` ("Manual signals"). Scope wiring is pinned in
+`apps/builder/__tests__/meta-capi-events-public-scope.test.ts`.
+
 Two invariants specific to this scope:
 
 - **The campaign-lifecycle mutations deliberately omit

@@ -1,10 +1,7 @@
 import {
   type CapiScopeCheckInput,
-  instagramIntegrationService,
-  integrationWhatsappService,
   type MetaConversionsChannel,
   type MetaConversionsIntegrationByChannel,
-  messengerIntegrationService,
   metaConversionsService,
   platformCredentialService,
   resolveCredentialOwnerIdForWorkspace,
@@ -24,8 +21,7 @@ import { debugTokenOrThrow } from "@chatbotx.io/integration-whatsapp/api/auth"
 import { grantedScopesForWaba } from "@chatbotx.io/integration-whatsapp/api/granted-scopes"
 
 /**
- * Shared CAPI dataset resource type + integration resolvers + scope
- * checkers, extracted out of `send-meta-capi-event.ts` (Phase 3) so
+ * Shared CAPI scope checkers, extracted out of `send-meta-capi-event.ts` (Phase 3) so
  * `send-conversion-event.ts`'s messenger/instagram CAPI branch can reuse
  * them instead of duplicating them.
  *
@@ -37,43 +33,6 @@ import { grantedScopesForWaba } from "@chatbotx.io/integration-whatsapp/api/gran
  * `apps/worker`, so a shared module at this layer gets the same "don't
  * duplicate" outcome without the cycle.
  */
-
-const integrationResolvers = {
-  messenger: (input) => messengerIntegrationService.findByIdForWorkspace(input),
-  instagram: (input) => instagramIntegrationService.findByIdForWorkspace(input),
-  whatsapp: (input) => integrationWhatsappService.findByIdForWorkspace(input),
-} satisfies {
-  [TChannel in MetaConversionsChannel]: (input: {
-    id: string
-    workspaceId: string
-  }) => Promise<
-    MetaConversionsIntegrationByChannel[TChannel] | null | undefined
-  >
-}
-
-export async function findEventIntegration<
-  TChannel extends MetaConversionsChannel,
->(
-  channel: TChannel,
-  input: {
-    integrationId: string
-    workspaceId: string
-  },
-): Promise<MetaConversionsIntegrationByChannel[TChannel] | null> {
-  const resolveIntegration = integrationResolvers[channel] as (input: {
-    id: string
-    workspaceId: string
-  }) => Promise<
-    MetaConversionsIntegrationByChannel[TChannel] | null | undefined
-  >
-
-  return (
-    (await resolveIntegration({
-      id: input.integrationId,
-      workspaceId: input.workspaceId,
-    })) ?? null
-  )
-}
 
 type MetaCapiScopeCheckerConfig = {
   credentialType: Extract<

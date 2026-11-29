@@ -12,10 +12,12 @@ import type {
 import { withMetaCapiEventRefinements } from "@chatbotx.io/flow-config"
 import {
   defaultMetaCapiActionSource,
+  hashedCapiUserDataSchema,
   metaCapiActionSourceSchema,
   metaCapiContentTypeSchema,
   metaCapiCurrencySchema,
   metaCapiEventNameSchema,
+  metaCapiOrderIdSchema,
   metaCapiValueSchema,
 } from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
@@ -55,7 +57,14 @@ export const enqueueEventInput = withMetaCapiEventRefinements(
     currency: metaCapiCurrencySchema.optional(),
     contentCategory: z.string().trim().min(1).max(200).optional(),
     contentName: z.string().trim().min(1).max(200).optional(),
+    // Meta `custom_data.order_id`; only a manual event sets it.
+    orderId: metaCapiOrderIdSchema.optional(),
     occurredAt: z.date().optional(),
+    // Hashed `em`/`ph` a member supplied with a manual event; merged with the
+    // contact's own hashes by the worker. Never plaintext.
+    userData: hashedCapiUserDataSchema.optional(),
+    createdById: z.string().min(1).optional(),
+    conversationId: z.string().min(1).optional(),
   }),
 )
 
@@ -66,6 +75,9 @@ export const enqueueEventInput = withMetaCapiEventRefinements(
  * defaults.
  */
 export type EnqueueEventInput = z.input<typeof enqueueEventInput>
+
+/** The validated, defaulted form of `EnqueueEventInput`. */
+export type ParsedEnqueueEventInput = z.output<typeof enqueueEventInput>
 
 export type MetaConversionsChannel = EnqueueEventInput["channel"]
 
@@ -238,16 +250,22 @@ export const saveCapiAccessTokenInput = z.object({
   datasetId: capiDatasetIdSchema,
 })
 
-export const updateCapiStatusInput = z.object({
+export const finishSendingInput = z.object({
   id: z.string().min(1),
   workspaceId: z.string().min(1),
-  from: z.literal("pending"),
-  to: metaCapiStatusSchema.exclude(["pending"]),
+  claimToken: z.string().min(1),
+  to: metaCapiStatusSchema.exclude(["pending", "sending"]),
   capiSentAt: z.date().optional(),
   capiError: z.string().nullable().optional(),
 })
 
-export type UpdateCapiStatusInput = z.infer<typeof updateCapiStatusInput>
+export type FinishSendingInput = z.infer<typeof finishSendingInput>
+
+/** The statuses a claimed event ends in, and the send lease one worker holds on it. */
+export type {
+  MetaCapiFinishStatus,
+  MetaCapiLeaseRef as MetaCapiLease,
+} from "@chatbotx.io/database/repositories"
 
 export type FindWorkspaceEventInput = Pick<
   MetaCapiEventModel,
