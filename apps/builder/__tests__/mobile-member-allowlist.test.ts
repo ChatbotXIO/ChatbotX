@@ -117,6 +117,7 @@ describe("data-bearing mobile routes apply member scoping", () => {
     "features/contacts/api/public/custom-fields.ts",
     "features/contacts/api/public/messages.ts",
     "features/contact-sequences/api/public.ts",
+    "features/contact-notes/api/public.ts",
   ]
 
   test.each(SCOPED_HELPER_FILES)("%s uses the member-scope helpers", (path) => {
