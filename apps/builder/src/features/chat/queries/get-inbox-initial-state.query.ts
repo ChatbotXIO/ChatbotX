@@ -118,6 +118,8 @@ const seedContactState = async (
     seededContact: await getContact(
       { workspaceId, contactId },
       contactPermissionScope,
+      // First paint must not wait on the channel; the panel refetches live.
+      { liveProfiles: false },
     ),
   }
 }

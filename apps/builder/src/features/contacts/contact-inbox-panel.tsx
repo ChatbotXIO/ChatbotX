@@ -67,6 +67,10 @@ export const ContactInboxPanel = ({
         seededContact && seededContact.id === contactId
           ? seededContact
           : undefined,
+      // The seed carries stored profile facts only (first paint never waits
+      // on the channel). Epoch 0 marks it stale so the query refetches on
+      // mount and the live values replace them.
+      initialDataUpdatedAt: 0,
     })
   const { data: contactData = null } = useQuery(contactQueryOptions)
   const queryClient = useQueryClient()

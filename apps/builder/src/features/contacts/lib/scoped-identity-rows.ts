@@ -8,6 +8,7 @@ import {
   UsersIcon,
 } from "lucide-react"
 import type { ContactInboxResource } from "../../contact-inboxes/schema/resource"
+import type { ContactInboxProfile } from "../schema/query"
 import type { ContactEditableField } from "../schema/resource"
 
 type Translate = (key: string) => string
@@ -115,6 +116,28 @@ export const scopedIdentityRowsByChannel: Partial<
 
 const defaultFormat = (value: ScopedIdentityValue): string | null =>
   typeof value === "string" && value.length > 0 ? value : null
+
+/**
+ * The contact inbox with its channel profile facts taken from the contact
+ * read (live, like the profile system fields) once it has answered; until then
+ * the stored values the conversation carries stand in.
+ */
+export const applyContactInboxProfile = (
+  contactInbox: ContactInboxResource | undefined,
+  profiles: readonly ContactInboxProfile[] | undefined,
+): ContactInboxResource | undefined => {
+  const profile = profiles?.find(
+    (candidate) => candidate.contactInboxId === contactInbox?.id,
+  )
+  if (!(contactInbox && profile)) {
+    return contactInbox
+  }
+  return {
+    ...contactInbox,
+    followsBusiness: profile.followsBusiness,
+    followerCount: profile.followerCount,
+  }
+}
 
 export const buildScopedIdentityFields = (
   contactInbox: ContactInboxResource | undefined,

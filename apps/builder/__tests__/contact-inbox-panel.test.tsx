@@ -36,15 +36,18 @@ vi.mock("@/lib/orpc/query", () => ({
           input,
           enabled,
           initialData,
+          initialDataUpdatedAt,
         }: {
           input: { workspaceId: string; contactId: string }
           enabled: boolean
           initialData: unknown
+          initialDataUpdatedAt?: number
         }) => ({
           queryKey: ["get-contact", input.workspaceId, input.contactId],
           queryFn: () => getContactMock(input),
           enabled,
           initialData,
+          initialDataUpdatedAt,
         }),
       },
     },
@@ -340,15 +343,27 @@ describe("ContactInboxPanel", () => {
     })
   }
 
-  test("uses the matching seeded contact without calling getContact", () => {
+  test("renders the matching seeded contact at once, then replaces it with the one getContact returns", async () => {
     seededContact = makeContact("contact-1", "Seeded Jane")
+    getContactMock.mockResolvedValue(makeContact("contact-1", "Live Jane"))
 
     render()
 
-    expect(getContactMock).not.toHaveBeenCalled()
+    // The seed shows before the live read answers.
     expect(
       container.querySelector('[data-testid="contact-detail"]')?.textContent,
     ).toBe("Seeded Jane")
+
+    await vi.waitFor(() => {
+      expect(
+        container.querySelector('[data-testid="contact-detail"]')?.textContent,
+      ).toBe("Live Jane")
+    })
+    expect(getContactMock).toHaveBeenCalledTimes(1)
+    expect(getContactMock).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      contactId: "contact-1",
+    })
   })
 
   test("fetches exactly once when the seeded contact is for another contact", async () => {

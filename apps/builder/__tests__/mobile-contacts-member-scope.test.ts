@@ -111,6 +111,13 @@ vi.mock("@/features/contacts/queries/resolve-contact-avatars", () => ({
   resolveContactAvatars: resolveAvatars,
 }))
 
+const resolveProfiles = vi.hoisted(() =>
+  vi.fn(async (): Promise<unknown[]> => []),
+)
+vi.mock("@chatbotx.io/variables/contact-profile-snapshot", () => ({
+  resolveContactInboxProfileSnapshots: resolveProfiles,
+}))
+
 vi.mock("@chatbotx.io/business/audit", () => ({
   getAuditActor: () => ({ ipAddress: "203.0.113.9", userAgent: "curl/8" }),
 }))
@@ -274,6 +281,7 @@ describe("per-contact routes for a mobile member", () => {
       email: "ada@example.com",
       phoneNumber: "+84123",
       avatar: null,
+      contactInboxes: [],
     })
 
     const result = await findProcedure(
@@ -302,6 +310,7 @@ describe("per-contact routes for a mobile member", () => {
       email: "ada@example.com",
       phoneNumber: "+84123",
       avatar: null,
+      contactInboxes: [],
     })
 
     const result = await findProcedure(
@@ -335,6 +344,8 @@ describe("per-contact routes for a mobile member", () => {
     ).rejects.toThrow("Contact not found")
 
     expect(findPublicContactOrFail).not.toHaveBeenCalled()
+    // An out-of-scope contact never triggers a channel profile read.
+    expect(resolveProfiles).not.toHaveBeenCalled()
     expect(deleteContact).not.toHaveBeenCalled()
     expect(blockAndRecord).not.toHaveBeenCalled()
     expect(unblockAndRecord).not.toHaveBeenCalled()
