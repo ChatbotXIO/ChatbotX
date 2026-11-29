@@ -19,6 +19,15 @@ import type { channelPostComment } from "../schema/management"
 
 export type PostComment = z.infer<typeof channelPostComment>
 
+/** Who wrote a comment: the page's name for a page reply, else the customer's name (or a placeholder). */
+export const commentAuthorName = (
+  comment: PostComment,
+  t: ReturnType<typeof useTranslations>,
+): string =>
+  comment.sender === "page"
+    ? (comment.page?.name ?? "")
+    : (comment.author?.name ?? t("posts.comments.unknownAuthor"))
+
 type CommentSender = PostComment["sender"]
 
 /** How a comment looks by who wrote it; every comment sits on the start side. */
@@ -117,9 +126,7 @@ export const CommentBubble = ({
   const [confirming, setConfirming] = useState(false)
   const avatarClassName = isReply ? "size-6" : "size-8"
   const isPage = comment.sender === "page"
-  const name = isPage
-    ? (comment.page?.name ?? "")
-    : (comment.author?.name ?? t("posts.comments.unknownAuthor"))
+  const name = commentAuthorName(comment, t)
 
   return (
     <MessageBubble

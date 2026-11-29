@@ -6,6 +6,7 @@ import type { PostCommentItem } from "./comments.service"
 import {
   type ChannelPostExportColumn,
   channelCells,
+  type StoredColumnContext,
   storedCells,
   storedEmail,
   storedPhone,
@@ -45,16 +46,8 @@ const EVERY_COMMENT: ExportEntry = { key: null, valueKey: null }
 
 // ── Source `stored`: comments read from the message table ───────────────────
 
-type StoredRowContext = {
-  /** Name of the member the comment's thread is assigned to, when the column is asked for. */
-  assigneeName?: string | null
-  /** The contact's email; `null` when the caller may not see it or the contact has none. */
-  contactEmail: string | null
-  /** Link to the comment's conversation, when the column is asked for. */
-  conversationLink?: string | null
-  /** What the file calls the post (its caption, else its channel id). */
-  postLabel: string
-}
+/** What a stored row reads besides the comment: the column context without the kind (the builder knows it). */
+type StoredRowContext = Omit<StoredColumnContext, "kind">
 
 type StoredRowBuilder = (
   comment: PostCommentItem,
@@ -87,7 +80,7 @@ const STORED_ENTRIES: Record<
 export const createStoredRowBuilder = (
   kind: ChannelPostCommentExportKind,
   columns: readonly ChannelPostExportColumn[],
-  dedupe: ChannelPostExportDedupe = "kindDefault",
+  dedupe: ChannelPostExportDedupe,
 ): StoredRowBuilder => {
   const pickKey = DEDUPE_KEYS[dedupe]
   return (comment, context) => {
@@ -98,13 +91,7 @@ export const createStoredRowBuilder = (
     return {
       at: comment.createdAt,
       key: pickKey(entry),
-      row: storedCells(columns, comment, {
-        assigneeName: context.assigneeName ?? null,
-        contactEmail: context.contactEmail,
-        conversationLink: context.conversationLink ?? null,
-        kind,
-        postLabel: context.postLabel,
-      }),
+      row: storedCells(columns, comment, { ...context, kind }),
     }
   }
 }

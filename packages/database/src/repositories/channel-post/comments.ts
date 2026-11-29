@@ -77,19 +77,17 @@ export type PostCommentThreads = {
  * candidate conversation's contact, so the work is a probe per candidate
  * thread (at most a few ids by the `(contactId, tagId)` primary key of
  * `ContactToTag`) and never grows with how many contacts carry the tag. The ids
- * travel as one bound array parameter. Callers pass at least one tag.
+ * travel as one bound array parameter. Callers pass at least one distinct tag.
  */
-const hasAllTags = (contactId: AnyPgColumn, tagIds: string[]) => {
-  const ids = unique(tagIds)
-  return sql`(
+const hasAllTags = (contactId: AnyPgColumn, tagIds: string[]) =>
+  sql<boolean>`(
     SELECT count(*)
     FROM ${contactsToTagsModel}
     INNER JOIN ${tagModel} ON ${tagModel.id} = ${contactsToTagsModel.tagId}
     WHERE ${contactsToTagsModel.contactId} = ${contactId}
-      AND ${anyOf(contactsToTagsModel.tagId, ids)}
+      AND ${anyOf(contactsToTagsModel.tagId, tagIds)}
       AND ${tagModel.deletedAt} IS NULL
-  ) = ${ids.length}`
-}
+  ) = ${tagIds.length}`
 
 /** Drops a conversation with no post id (never the case for a post thread). */
 const withPostIds = <Row extends { postExternalId: string | null }>(
@@ -193,7 +191,7 @@ export const postCommentRepository = {
       threads: withPostIds(
         rows
           .slice(0, maxThreads)
-          .filter((row) => row.matchesTags)
+          .filter((row) => row.matchesTags === true)
           .map(({ contactId, id, postExternalId }) => ({
             contactId,
             id,

@@ -24,7 +24,11 @@ import { type CommentsCache, withCommentLiked } from "../lib/comment-like-cache"
 import { buildCommentThreads } from "../lib/comment-thread"
 import { capabilityOfChannel } from "../lib/post-capability"
 import type { channelPostCommentCursor } from "../schema/management"
-import { CommentBubble, type PostComment } from "./comment-bubble"
+import {
+  CommentBubble,
+  commentAuthorName,
+  type PostComment,
+} from "./comment-bubble"
 import type { ManagedPost } from "./post-row"
 
 type CommentsCursor = z.infer<typeof channelPostCommentCursor>
@@ -140,10 +144,6 @@ export const PostCommentsDialog = ({
     ),
   )
   const comments = single ? singleComments : mergedComments
-  const commentAuthorName = (comment: PostComment) =>
-    comment.sender === "page"
-      ? (comment.page?.name ?? "")
-      : (comment.author?.name ?? t("posts.comments.unknownAuthor"))
   const items = useMemo(
     () =>
       [...(comments.data?.pages.flatMap((page) => page.items) ?? [])].reverse(),
@@ -387,7 +387,7 @@ export const PostCommentsDialog = ({
                 {replies.length > 0 ? (
                   <ol
                     aria-label={t("posts.comments.repliesTo", {
-                      name: commentAuthorName(comment),
+                      name: commentAuthorName(comment, t),
                     })}
                     className="ms-10 flex flex-col gap-2 border-s ps-3"
                   >
