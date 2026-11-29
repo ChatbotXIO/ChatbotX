@@ -55,6 +55,11 @@ export const MOBILE_MEMBER_ROUTES = [
   "POST /v1/contacts/{identifier}/sequences",
   "DELETE /v1/contacts/{identifier}/sequences",
   "POST /v1/contacts/{identifier}/flows",
+  // Contact notes — scoped through their contact (same as the web inbox).
+  "GET /v1/contacts/{identifier}/notes",
+  "POST /v1/contacts/{identifier}/notes",
+  "PUT /v1/contacts/{identifier}/notes/{noteId}",
+  "DELETE /v1/contacts/{identifier}/notes/{noteId}",
   // Workspace catalogs the inbox needs (names/ids only; gated by contacts access).
   "GET /v1/members",
   "GET /v1/teams",

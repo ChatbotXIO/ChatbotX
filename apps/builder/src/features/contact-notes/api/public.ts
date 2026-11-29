@@ -13,7 +13,10 @@ import {
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
-import { contactIdFor } from "@/lib/public-api/member-scope"
+import {
+  contactIdFor,
+  resolveSenderForCaller,
+} from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("contacts")
@@ -72,7 +75,9 @@ export const contactsNotesPublicRouter = {
       return await contactNoteService.create({
         workspaceId,
         contactId,
-        createdById: null,
+        // A mobile member writes the note as themselves, as the web inbox
+        // does; a workspace token has no person behind it.
+        createdById: resolveSenderForCaller(context)?.id ?? null,
         text: input.text,
       })
     }),
