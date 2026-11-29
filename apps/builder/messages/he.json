@@ -12730,7 +12730,38 @@
       "rowsDone": "רשימת הפוסטים יוצאה.",
       "rowsTruncated": "הרשימה נחתכה בגבול הפוסטים. צמצמו את המסננים כדי לייצא את השאר.",
       "sourceStored": "נתונים שמורים",
-      "sourceChannel": "קריאה מהערוץ"
+      "sourceChannel": "קריאה מהערוץ",
+      "columns": {
+        "commentId": "מזהה תגובה",
+        "createdAt": "נוצר ב",
+        "firstCommentAt": "תגובה ראשונה ב",
+        "post": "פוסט",
+        "customer": "שם השולח",
+        "senderId": "מזהה השולח",
+        "hidden": "מוסתר",
+        "text": "הודעה",
+        "email": "אימייל",
+        "tags": "תגיות",
+        "hasPhone": "יש מספר טלפון",
+        "phone": "מספר טלפון",
+        "conversationLink": "קישור ל-Livechat",
+        "assignee": "מנהל מוקצה"
+      },
+      "dialog": {
+        "description": "בחרו מאיפה לקרוא ומה הקובץ יכיל.",
+        "source": "מקור הנתונים",
+        "columns": "עמודות",
+        "columnsPlaceholder": "בחרו עמודות",
+        "dedupe": "הסרת כפילויות",
+        "dedupePhonesHint": "שורה אחת לכל מספר טלפון.",
+        "dedupeEmailsHint": "שורה אחת לכל כתובת אימייל.",
+        "tags": "תגיות",
+        "tagsHint": "שומר רק תגובות של אנשי קשר שיש להם את כל התגיות שנבחרו.",
+        "tagsMax": "ניתן לבחור עד {max} תגיות.",
+        "tagsLoading": "טוען תגיות...",
+        "noTags": "בסביבת העבודה הזו עדיין אין תגיות.",
+        "submit": "הורדת CSV"
+      }
     },
     "showAllPosts": "הצג גם פוסטים ללא תגובות",
     "noCaption": "ללא טקסט",
@@ -12848,7 +12879,8 @@
       "delete": "מחק תגובה",
       "confirmDelete": "לחצו שוב כדי למחוק",
       "hidden": "מוסתר",
-      "unknownAuthor": "לקוח לא ידוע"
+      "unknownAuthor": "לקוח לא ידוע",
+      "repliesTo": "תגובות ל-{name}"
     },
     "state": {
       "noChannelTitle": "אין ערוץ מחובר",

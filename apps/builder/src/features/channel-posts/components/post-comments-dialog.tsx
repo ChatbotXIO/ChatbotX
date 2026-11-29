@@ -15,15 +15,20 @@ import {
 } from "@tanstack/react-query"
 import { Loader2Icon, PhoneIcon, SearchIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { z } from "zod"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { orpc } from "@/lib/orpc/query"
 import { type CommentsCache, withCommentLiked } from "../lib/comment-like-cache"
+import { buildCommentThreads } from "../lib/comment-thread"
 import { capabilityOfChannel } from "../lib/post-capability"
 import type { channelPostCommentCursor } from "../schema/management"
-import { CommentBubble } from "./comment-bubble"
+import {
+  CommentBubble,
+  commentAuthorName,
+  type PostComment,
+} from "./comment-bubble"
 import type { ManagedPost } from "./post-row"
 
 type CommentsCursor = z.infer<typeof channelPostCommentCursor>
@@ -31,6 +36,31 @@ type CommentsCursor = z.infer<typeof channelPostCommentCursor>
 const COMMENTS_PAGE_SIZE = 30
 
 const SEARCH_DEBOUNCE_MS = 400
+
+const COMMENT_ID_ATTRIBUTE = "data-comment-id"
+
+const findCommentItem = (scroller: HTMLElement, id: string) =>
+  scroller.querySelector<HTMLElement>(
+    `[${COMMENT_ID_ATTRIBUTE}="${CSS.escape(id)}"]`,
+  )
+
+/** The first comment still in view and its distance from the scroller's top. */
+const firstCommentInView = (scroller: HTMLElement | null) => {
+  if (!scroller) {
+    return null
+  }
+  const top = scroller.getBoundingClientRect().top
+  for (const item of Array.from(
+    scroller.querySelectorAll<HTMLElement>(`[${COMMENT_ID_ATTRIBUTE}]`),
+  )) {
+    const rect = item.getBoundingClientRect()
+    const id = item.getAttribute(COMMENT_ID_ATTRIBUTE)
+    if (id && rect.bottom > top) {
+      return { id, offset: rect.top - top }
+    }
+  }
+  return null
+}
 
 /** The cached comment pages a like replaced, put back if the like fails. */
 type LikeContext = { snapshot: [readonly unknown[], unknown][] }
@@ -60,6 +90,9 @@ export const PostCommentsDialog = ({
   const [searchText, setSearchText] = useState("")
   const [phoneOnly, setPhoneOnly] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  // The first comment in view when older comments were requested, and where it sat.
+  const beforeOlder = useRef<{ id: string; offset: number } | null>(null)
   const single = posts.length === 1 ? posts[0] : undefined
   const postsById = useMemo(
     () => new Map(posts.map((post) => [post.id, post])),
@@ -116,6 +149,26 @@ export const PostCommentsDialog = ({
       [...(comments.data?.pages.flatMap((page) => page.items) ?? [])].reverse(),
     [comments.data],
   )
+
+  const threads = useMemo(() => buildCommentThreads(items), [items])
+
+  // Older comments are added above the viewer (and may take replies out from
+  // below): put the comment that was in view back at the same place.
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    const before = beforeOlder.current
+    if (!(scroller && before) || comments.isFetchingNextPage) {
+      return
+    }
+    beforeOlder.current = null
+    const anchor = findCommentItem(scroller, before.id)
+    if (anchor) {
+      scroller.scrollTop +=
+        anchor.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top -
+        before.offset
+    }
+  }, [comments.isFetchingNextPage])
 
   // Land on the newest comment when the first page arrives.
   const firstPageLoaded = comments.data?.pages.length === 1
@@ -192,6 +245,39 @@ export const PostCommentsDialog = ({
     ),
   )
 
+  const renderComment = (comment: PostComment, isReply: boolean) => {
+    const channel = postsById.get(comment.postId)?.channel ?? ""
+    const capability = capabilityOfChannel(channel)
+    return (
+      <CommentBubble
+        canDelete={capability?.commentDelete === true}
+        canLike={capability?.commentLike === true}
+        channel={channel}
+        comment={comment}
+        isReply={isReply}
+        likeDisabled={readOnly}
+        onDelete={(target) =>
+          remove.mutate({
+            commentId: target.id,
+            createdAt: target.createdAt,
+            id: target.postId,
+            workspaceId,
+          })
+        }
+        onLike={(target) =>
+          like.mutate({
+            commentId: target.id,
+            createdAt: target.createdAt,
+            id: target.postId,
+            liked: !target.liked,
+            workspaceId,
+          })
+        }
+        postCaption={single ? null : (captions.get(comment.postId) ?? null)}
+      />
+    )
+  }
+
   return (
     <Dialog
       onOpenChange={(next) => {
@@ -250,12 +336,18 @@ export const PostCommentsDialog = ({
             </Button>
           ) : null}
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-lg bg-muted/60 p-3">
+        <div
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-lg bg-muted/60 p-3 [overflow-anchor:none]"
+          ref={scrollerRef}
+        >
           {comments.hasNextPage ? (
             <div className="flex justify-center">
               <Button
                 disabled={comments.isFetchingNextPage}
-                onClick={() => comments.fetchNextPage()}
+                onClick={() => {
+                  beforeOlder.current = firstCommentInView(scrollerRef.current)
+                  comments.fetchNextPage()
+                }}
                 size="sm"
                 variant="ghost"
               >
@@ -288,41 +380,25 @@ export const PostCommentsDialog = ({
               {t("posts.comments.empty")}
             </p>
           ) : null}
-          {items.map((comment) => {
-            const capability = capabilityOfChannel(
-              postsById.get(comment.postId)?.channel ?? "",
-            )
-            return (
-              <CommentBubble
-                canDelete={capability?.commentDelete === true}
-                canLike={capability?.commentLike === true}
-                channel={postsById.get(comment.postId)?.channel ?? ""}
-                comment={comment}
-                key={comment.id}
-                likeDisabled={readOnly}
-                onDelete={(target) =>
-                  remove.mutate({
-                    commentId: target.id,
-                    createdAt: target.createdAt,
-                    id: target.postId,
-                    workspaceId,
-                  })
-                }
-                onLike={(target) =>
-                  like.mutate({
-                    commentId: target.id,
-                    createdAt: target.createdAt,
-                    id: target.postId,
-                    liked: !target.liked,
-                    workspaceId,
-                  })
-                }
-                postCaption={
-                  single ? null : (captions.get(comment.postId) ?? null)
-                }
-              />
-            )
-          })}
+          <ol className="flex flex-col gap-3">
+            {threads.map(({ comment, replies }) => (
+              <li className="flex flex-col gap-2" key={comment.id}>
+                {renderComment(comment, false)}
+                {replies.length > 0 ? (
+                  <ol
+                    aria-label={t("posts.comments.repliesTo", {
+                      name: commentAuthorName(comment, t),
+                    })}
+                    className="ms-10 flex flex-col gap-2 border-s ps-3"
+                  >
+                    {replies.map((reply) => (
+                      <li key={reply.id}>{renderComment(reply, true)}</li>
+                    ))}
+                  </ol>
+                ) : null}
+              </li>
+            ))}
+          </ol>
           <div ref={bottomRef} />
         </div>
       </DialogContent>

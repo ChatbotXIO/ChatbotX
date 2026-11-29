@@ -519,6 +519,8 @@ export const listPostComments = (props: {
           "id,message,created_time,from{id,name},parent{id},message_tags,is_hidden",
         order: "reverse_chronological",
         filter: "stream",
+        // Graph drops "low quality" comments of a live video by default.
+        live_filter: "no_filter",
         limit: "100",
         ...(after ? { after } : {}),
       },

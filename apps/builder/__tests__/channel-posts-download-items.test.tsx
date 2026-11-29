@@ -31,15 +31,6 @@ vi.mock("@chatbotx.io/ui/components/ui/dropdown-menu", () => ({
       {children}
     </button>
   ),
-  DropdownMenuSub: ({ children }: { children: ReactNode }) => (
-    <section data-sub="">{children}</section>
-  ),
-  DropdownMenuSubContent: ({ children }: { children: ReactNode }) => (
-    <div data-sub-content="">{children}</div>
-  ),
-  DropdownMenuSubTrigger: ({ children }: { children: ReactNode }) => (
-    <span data-sub-trigger="">{children}</span>
-  ),
 }))
 
 type Props = Parameters<typeof PostDownloadItems>[0]
@@ -47,8 +38,7 @@ type Props = Parameters<typeof PostDownloadItems>[0]
 let root: Root | undefined
 let container: HTMLDivElement | undefined
 
-const download = vi.fn()
-const startChannelExport = vi.fn()
+const onOpenDownload = vi.fn()
 
 const render = (overrides: Partial<Props> = {}) => {
   container = document.createElement("div")
@@ -56,10 +46,8 @@ const render = (overrides: Partial<Props> = {}) => {
   root = createRoot(container)
   const props: Props = {
     canViewContactData: true,
-    channelExport: { isBusy: false, start: startChannelExport },
-    post: { channel: "messenger", id: "42" } as Props["post"],
+    onOpenDownload,
     readOnly: false,
-    storedExport: { download, isDownloading: false },
     ...overrides,
   }
   act(() => {
@@ -80,105 +68,42 @@ afterEach(() => {
 })
 
 describe("PostDownloadItems", () => {
-  test("a readable channel offers comments, phones and emails, each with both sources", () => {
+  test("offers comments, phones and emails", () => {
     const view = render()
 
-    const triggers = Array.from(
-      view.querySelectorAll("[data-sub-trigger]"),
-    ).map((node) => node.textContent)
-    expect(triggers).toEqual([
-      "posts.actions.downloadComments",
-      "posts.actions.downloadPhones",
-      "posts.actions.downloadEmails",
-    ])
-    for (const sub of Array.from(view.querySelectorAll("[data-sub-content]"))) {
-      expect(
-        Array.from(sub.querySelectorAll("[data-item]")).map(
-          (n) => n.textContent,
-        ),
-      ).toEqual(["posts.export.sourceStored", "posts.export.sourceChannel"])
-    }
-  })
-
-  test("a member without contact-data permission sees only the comments", () => {
-    const view = render({ canViewContactData: false })
-
-    expect(
-      Array.from(view.querySelectorAll("[data-sub-trigger]")).map(
-        (node) => node.textContent,
-      ),
-    ).toEqual(["posts.actions.downloadComments"])
-  })
-
-  test("each source starts its own download for the post", () => {
-    const view = render()
-    const [storedComments, channelComments, , channelPhones, , channelEmails] =
-      buttons(view)
-
-    act(() => storedComments.click())
-    act(() => channelComments.click())
-    act(() => channelPhones.click())
-    act(() => channelEmails.click())
-
-    expect(download).toHaveBeenCalledExactlyOnceWith("comments", ["42"])
-    expect(startChannelExport.mock.calls).toEqual([
-      ["comments", ["42"]],
-      ["phones", ["42"]],
-      ["emails", ["42"]],
-    ])
-  })
-
-  test("a channel that cannot be read offers the stored download only, as plain items", () => {
-    const view = render({
-      post: { channel: "whatsapp", id: "7" } as Props["post"],
-    })
-
-    expect(view.querySelector("[data-sub]")).toBeNull()
     expect(buttons(view).map((button) => button.textContent)).toEqual([
       "posts.actions.downloadComments",
       "posts.actions.downloadPhones",
       "posts.actions.downloadEmails",
     ])
-    act(() => buttons(view)[2].click())
-    expect(download).toHaveBeenCalledWith("emails", ["7"])
-    expect(startChannelExport).not.toHaveBeenCalled()
   })
 
-  test("an expired workspace disables every source", () => {
+  test("a member without contact-data permission sees only the comments", () => {
+    const view = render({ canViewContactData: false })
+
+    expect(buttons(view).map((button) => button.textContent)).toEqual([
+      "posts.actions.downloadComments",
+    ])
+  })
+
+  test("each item opens the dialog for its kind", () => {
+    const view = render()
+
+    for (const button of buttons(view)) {
+      act(() => button.click())
+    }
+
+    expect(onOpenDownload.mock.calls).toEqual([
+      ["comments"],
+      ["phones"],
+      ["emails"],
+    ])
+  })
+
+  test("an expired workspace disables every item", () => {
     const view = render({ readOnly: true })
 
     expect(buttons(view).every((button) => button.disabled)).toBe(true)
-  })
-
-  test("a running channel export disables only the channel source", () => {
-    const view = render({
-      channelExport: { isBusy: true, start: startChannelExport },
-    })
-
-    const disabledLabels = buttons(view).map(
-      (button) => [button.textContent, button.disabled] as const,
-    )
-    expect(disabledLabels).toEqual([
-      ["posts.export.sourceStored", false],
-      ["posts.export.sourceChannel", true],
-      ["posts.export.sourceStored", false],
-      ["posts.export.sourceChannel", true],
-      ["posts.export.sourceStored", false],
-      ["posts.export.sourceChannel", true],
-    ])
-  })
-
-  test("a stored download in progress disables the stored source", () => {
-    const view = render({ storedExport: { download, isDownloading: true } })
-
-    expect(buttons(view).map((button) => button.disabled)).toEqual([
-      true,
-      false,
-      true,
-      false,
-      true,
-      false,
-    ])
   })
 })
 

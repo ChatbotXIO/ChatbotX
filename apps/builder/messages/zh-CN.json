@@ -12730,7 +12730,38 @@
       "rowsDone": "已导出帖子列表。",
       "rowsTruncated": "列表已在帖子数量上限处截断。请缩小筛选范围以导出其余部分。",
       "sourceStored": "已存储的数据",
-      "sourceChannel": "从渠道读取"
+      "sourceChannel": "从渠道读取",
+      "columns": {
+        "commentId": "评论 ID",
+        "createdAt": "创建时间",
+        "firstCommentAt": "首次评论时间",
+        "post": "帖子",
+        "customer": "发送者姓名",
+        "senderId": "发送者 ID",
+        "hidden": "是否隐藏",
+        "text": "消息",
+        "email": "电子邮件",
+        "tags": "标签",
+        "hasPhone": "是否有电话号码",
+        "phone": "电话号码",
+        "conversationLink": "在线聊天链接",
+        "assignee": "分配的管理员"
+      },
+      "dialog": {
+        "description": "选择读取来源以及文件包含的内容。",
+        "source": "数据来源",
+        "columns": "列",
+        "columnsPlaceholder": "选择列",
+        "dedupe": "移除重复项",
+        "dedupePhonesHint": "每个电话号码一行。",
+        "dedupeEmailsHint": "每个电子邮件地址一行。",
+        "tags": "标签",
+        "tagsHint": "仅保留拥有所有所选标签的联系人的评论。",
+        "tagsMax": "最多选择 {max} 个标签。",
+        "tagsLoading": "正在加载标签...",
+        "noTags": "此工作区还没有标签。",
+        "submit": "下载 CSV"
+      }
     },
     "showAllPosts": "同时显示没有评论的帖子",
     "noCaption": "无文字",
@@ -12848,7 +12879,8 @@
       "delete": "删除评论",
       "confirmDelete": "再次点击以删除",
       "hidden": "已隐藏",
-      "unknownAuthor": "未知客户"
+      "unknownAuthor": "未知客户",
+      "repliesTo": "对 {name} 的回复"
     },
     "state": {
       "noChannelTitle": "尚未连接渠道",

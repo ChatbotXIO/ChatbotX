@@ -12730,7 +12730,38 @@
       "rowsDone": "Julkaisuluettelo vietiin.",
       "rowsTruncated": "Luettelo katkaistiin julkaisurajaan. Rajaa suodattimia viedäksesi loput.",
       "sourceStored": "Tallennetut tiedot",
-      "sourceChannel": "Lue kanavalta"
+      "sourceChannel": "Lue kanavalta",
+      "columns": {
+        "commentId": "Kommentin tunnus",
+        "createdAt": "Luotu",
+        "firstCommentAt": "Ensimmäinen kommentti",
+        "post": "Julkaisu",
+        "customer": "Lähettäjän nimi",
+        "senderId": "Lähettäjän tunnus",
+        "hidden": "On piilotettu",
+        "text": "Viesti",
+        "email": "Sähköposti",
+        "tags": "Tunnisteet",
+        "hasPhone": "Onko puhelinnumeroa",
+        "phone": "Puhelinnumero",
+        "conversationLink": "Livechat-linkki",
+        "assignee": "Määritetty ylläpitäjä"
+      },
+      "dialog": {
+        "description": "Valitse mistä luetaan ja mitä tiedosto sisältää.",
+        "source": "Tietolähde",
+        "columns": "Sarakkeet",
+        "columnsPlaceholder": "Valitse sarakkeet",
+        "dedupe": "Poista kaksoiskappaleet",
+        "dedupePhonesHint": "Yksi rivi puhelinnumeroa kohden.",
+        "dedupeEmailsHint": "Yksi rivi sähköpostiosoitetta kohden.",
+        "tags": "Tunnisteet",
+        "tagsHint": "Säilyttää vain kommentit, joiden kontaktilla on kaikki valitut tunnisteet.",
+        "tagsMax": "Valitse enintään {max} tunnistetta.",
+        "tagsLoading": "Ladataan tunnisteita...",
+        "noTags": "Tässä työtilassa ei ole vielä tunnisteita.",
+        "submit": "Lataa CSV"
+      }
     },
     "showAllPosts": "Näytä myös julkaisut ilman kommentteja",
     "noCaption": "Ei tekstiä",
@@ -12848,7 +12879,8 @@
       "delete": "Poista kommentti",
       "confirmDelete": "Napsauta uudelleen poistaaksesi",
       "hidden": "Piilotettu",
-      "unknownAuthor": "Tuntematon asiakas"
+      "unknownAuthor": "Tuntematon asiakas",
+      "repliesTo": "Vastaukset käyttäjälle {name}"
     },
     "state": {
       "noChannelTitle": "Ei yhdistettyä kanavaa",

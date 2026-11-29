@@ -13,6 +13,7 @@ type QueryOptions = {
 
 const mocks = vi.hoisted(() => ({
   getStatus: vi.fn(),
+  mutate: vi.fn(),
   invalidate: vi.fn(),
   queryOptions: undefined as unknown,
   queryState: {} as { data?: unknown; isError?: boolean },
@@ -34,7 +35,7 @@ vi.mock("sonner", () => ({ toast: mocks.toast }))
 vi.mock("@tanstack/react-query", () => ({
   useMutation: (options: StartOptions) => {
     mocks.startOptions = options
-    return { isPending: false, mutate: vi.fn() }
+    return { isPending: false, mutate: mocks.mutate }
   },
   useQuery: (options: QueryOptions) => {
     mocks.queryOptions = options
@@ -70,8 +71,10 @@ const { useChannelCommentExport } = await import(
 let root: Root | undefined
 let container: HTMLDivElement | undefined
 
+let lastStart: ((...args: never[]) => void) | undefined
+
 const Harness = () => {
-  useChannelCommentExport("ws-1")
+  lastStart = useChannelCommentExport("ws-1").start as typeof lastStart
   return null
 }
 
@@ -108,6 +111,39 @@ afterEach(() => {
   root = undefined
   container = undefined
   vi.clearAllMocks()
+})
+
+describe("useChannelCommentExport - start", () => {
+  test("starts with no options exactly as before", () => {
+    render()
+
+    ;(lastStart as (kind: string, postIds: string[]) => void)("comments", ["1"])
+
+    expect(mocks.mutate).toHaveBeenCalledWith({
+      kind: "comments",
+      options: undefined,
+      postIds: ["1"],
+      workspaceId: "ws-1",
+    })
+  })
+
+  test("sends the options the dialog picked", () => {
+    render()
+    const options = {
+      columns: ["phone"],
+      dedupe: "byValue",
+      headerStyle: "labels",
+    }
+
+    ;(lastStart as (...args: unknown[]) => void)("phones", ["1", "2"], options)
+
+    expect(mocks.mutate).toHaveBeenCalledWith({
+      kind: "phones",
+      options,
+      postIds: ["1", "2"],
+      workspaceId: "ws-1",
+    })
+  })
 })
 
 describe("useChannelCommentExport", () => {

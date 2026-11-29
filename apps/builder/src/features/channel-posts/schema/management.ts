@@ -1,6 +1,7 @@
 import {
   channelPostCommentExportKinds,
   channelPostExportKinds,
+  channelPostExportOptionsSchema,
   MAX_BULK_UPDATE_POSTS,
   MAX_EXPORT_POST_ROWS,
   MAX_EXPORT_ROWS,
@@ -576,6 +577,11 @@ export const exportChannelPostCommentsRequest = z.object({
     .describe(
       "`comments` writes every comment of the posts; `phones` writes one row per customer who left a phone number and needs permission to view phone numbers; `emails` writes one row per distinct email (the contact's, else the first address written in a comment) and needs the same permission; `rows` writes the post list itself, one row per post, for `filters`.",
     ),
+  options: channelPostExportOptionsSchema
+    .optional()
+    .describe(
+      "Optional. Columns, header style (`keys` or translated `labels`), dedupe and a tag filter. Omit it for the export as it has always been. Not allowed for `rows`.",
+    ),
   postIds: z
     .array(channelPostId)
     .min(1)
@@ -615,6 +621,11 @@ export const startChannelPostCommentExportRequest = z.object({
     .enum(channelPostCommentExportKinds)
     .describe(
       "`comments` writes every comment of the posts; `phones` writes one row per customer who left a phone number; `emails` writes one row per distinct email. The channel has no saved phone or email of a customer, so `phones` and `emails` hold only what customers typed in comments (the first value of each comment). `phones` and `emails` need permission to view phone numbers and emails.",
+    ),
+  options: channelPostExportOptionsSchema
+    .optional()
+    .describe(
+      "Optional. Columns, header style (`keys` or translated `labels`), dedupe. `tagIds` is not available when reading from the channel. Omit it for the export as it has always been. Two starts share a running export only when kind, posts and options match.",
     ),
   postIds: z
     .array(channelPostId)

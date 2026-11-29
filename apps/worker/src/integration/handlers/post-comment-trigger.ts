@@ -180,8 +180,8 @@ export type PostCommentTriggerInput = {
  * Fires `contactCommentedOnPost` for a valid comment on a tracked post, and
  * `contactFirstCommentedOnPost` when it is the contact's first on that post.
  *
- * Only a channel that tracks posts reaches this (the caller has a stored post),
- * so Threads and TikTok comments never fire. With no trigger or webhook
+ * Only a channel that tracks posts reaches this (the caller has a stored post and
+ * a recorded outcome); Messenger, Instagram, Threads and TikTok all do. With no trigger or webhook
  * listening, nothing is claimed in Redis. Each event is claimed once per
  * comment and emitter (trigger queue, webhook queue) in Redis: a redelivered webhook or a retried job finds its claim and
  * emits nothing; a failed enqueue gives back only its own emitter's claim. The emit stays out of the page's own comments (ingestion drops

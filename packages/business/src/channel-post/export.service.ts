@@ -7,6 +7,8 @@ import { type CsvCell, toCsvRow } from "@chatbotx.io/utils/csv"
 import { BaseService } from "../base.service"
 import { ChatbotXException, validationException } from "../errors"
 import { messageUsageService } from "../message-usage/service"
+import { resolveTenantSettings } from "../platform/settings"
+import { tagService } from "../tag/service"
 import {
   channelPostCommentsService,
   MAX_COMMENTS_PAGE_SIZE,
@@ -14,7 +16,6 @@ import {
   type PostCommentCursor,
 } from "./comments.service"
 import {
-  CHANNEL_POST_EXPORT_KINDS,
   type ChannelPostCommentExportKind,
   type ChannelPostExportKind,
   forbiddenException,
@@ -22,9 +23,16 @@ import {
   ROWS_HEADER,
 } from "./export-kinds"
 import {
+  assertMayExportColumns,
+  type ChannelPostExportOptions,
+  exportFileName,
+  resolveExportOptions,
+  resolveHeaderRow,
+} from "./export-options"
+import {
+  createStoredRowBuilder,
   type ExportRow,
   keepEarliestRow,
-  STORED_ROW_BUILDERS,
 } from "./export-rows"
 import {
   type ChannelPostManagementItem,
@@ -63,6 +71,13 @@ type BuildExportInput = {
     hasComments?: boolean
   }
   kind: ChannelPostExportKind
+  /**
+   * The header row to write (one translated name per column, resolved by the
+   * caller); the column keys when absent. Comment kinds only.
+   */
+  headerRow?: string[]
+  /** Columns, header style, dedupe and tag filter of a comment kind; none: the unchanged export. */
+  options?: ChannelPostExportOptions
   /** Required for the comment kinds; a `rows` export selects posts by `filters` instead. */
   postIds?: string[]
   search?: string
@@ -97,6 +112,24 @@ const postRow = (post: ChannelPostManagementItem): CsvCell[] => [
 ]
 
 class ChannelPostExportService extends BaseService {
+  /** Every tag filter must be a live tag of the workspace (422 `tagIds`). */
+  private async requireLiveTags(
+    workspaceId: string,
+    tagIds: string[],
+  ): Promise<void> {
+    if (tagIds.length === 0) {
+      return
+    }
+    try {
+      await tagService.requireLiveTags({ tagIds, workspaceId })
+    } catch (error) {
+      if (error instanceof ChatbotXException && error.httpStatusCode === 404) {
+        throw validationException("tagIds", "A tag was not found.")
+      }
+      throw error
+    }
+  }
+
   /**
    * The comments of the given posts as a CSV: every comment (`comments`), or one
    * row per customer who left a phone number (`phones`). Comments are read page
@@ -137,15 +170,24 @@ class ChannelPostExportService extends BaseService {
         `Export between 1 and ${MAX_MERGE_VIEW_POSTS} posts.`,
       )
     }
+    const resolved = resolveExportOptions({
+      kind,
+      options: input.options,
+      source: "stored",
+    })
     if (!mayExportKind(kind, canViewEmailAndPhone)) {
       // Never a partial file: without the permission there is nothing to list.
       throw forbiddenException()
     }
+    assertMayExportColumns(resolved, canViewEmailAndPhone)
+    const header = resolveHeaderRow(resolved.columns, input.headerRow)
+    await this.requireLiveTags(workspaceId, resolved.tagIds)
 
     await messageUsageService.assertRoom(workspaceId)
 
     const startedAt = now()
     const reader = await channelPostCommentsService.openReader({
+      allTagIds: resolved.tagIds,
       canViewEmailAndPhone,
       hasPhone: kind === "phones" ? true : undefined,
       includeAvatars: false,
@@ -163,7 +205,15 @@ class ChannelPostExportService extends BaseService {
 
     const rows: CsvCell[][] = []
     const keyedRows = new Map<string, ExportRow>()
-    const buildRow = STORED_ROW_BUILDERS[kind]
+    const buildRow = createStoredRowBuilder(
+      kind,
+      resolved.columns,
+      resolved.dedupe,
+    )
+    const wantsAssignee = resolved.columns.includes("assignee")
+    const linkBase = resolved.columns.includes("conversationLink")
+      ? `${(await resolveTenantSettings({ workspaceId })).appUrl}/space/${workspaceId}/inbox?conversationId=`
+      : null
     let scanned = 0
     let truncated = false
     let cursor: PostCommentCursor | undefined
@@ -173,6 +223,12 @@ class ChannelPostExportService extends BaseService {
         cursor,
         limit: MAX_COMMENTS_PAGE_SIZE,
       })
+      // One batched read per page, only when the column is asked for.
+      const assignees = wantsAssignee
+        ? await reader.assigneeNames(
+            page.items.map((comment) => comment.conversationId),
+          )
+        : new Map<string, string>()
       for (const comment of page.items) {
         if (scanned >= MAX_EXPORT_ROWS) {
           truncated = true
@@ -180,6 +236,9 @@ class ChannelPostExportService extends BaseService {
         }
         scanned += 1
         const entry = buildRow(comment, {
+          assigneeName: assignees.get(comment.conversationId) ?? null,
+          conversationLink:
+            linkBase === null ? null : `${linkBase}${comment.conversationId}`,
           contactEmail: comment.author
             ? reader.commenterEmail(comment.author.id)
             : null,
@@ -216,14 +275,15 @@ class ChannelPostExportService extends BaseService {
       }
     } while (cursor)
 
-    const dataRows =
-      kind === "comments"
-        ? rows
-        : Array.from(keyedRows.values(), (entry) => entry.row)
-    const header = CHANNEL_POST_EXPORT_KINDS[kind].header
+    const dataRows = [
+      ...rows,
+      ...Array.from(keyedRows.values(), (entry) => entry.row),
+    ]
     const result: ChannelPostExport = {
       csv: [header, ...dataRows].map((row) => toCsvRow(row)).join(""),
-      fileName: `post-${kind}-${new Date().toISOString().slice(0, 10)}.csv`,
+      fileName: resolved.isDefault
+        ? `post-${kind}-${new Date().toISOString().slice(0, 10)}.csv`
+        : exportFileName(reader.posts, kind, new Date()),
       rowCount: dataRows.length,
       // The reader's thread cap hides commenters the loop never sees.
       truncated: truncated || reader.threadsCapped,
@@ -248,6 +308,12 @@ class ChannelPostExportService extends BaseService {
       throw validationException(
         "postIds",
         "A posts-list export is selected by filters, not post ids.",
+      )
+    }
+    if (input.options !== undefined || input.headerRow !== undefined) {
+      throw validationException(
+        "options",
+        "Options apply to the comment exports; a posts-list export has fixed columns.",
       )
     }
     await messageUsageService.assertRoom(workspaceId)

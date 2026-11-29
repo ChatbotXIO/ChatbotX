@@ -12730,7 +12730,38 @@
       "rowsDone": "Elenco dei post esportato.",
       "rowsTruncated": "L'elenco è stato troncato al limite di post. Restringi i filtri per esportare il resto.",
       "sourceStored": "Dati salvati",
-      "sourceChannel": "Leggi dal canale"
+      "sourceChannel": "Leggi dal canale",
+      "columns": {
+        "commentId": "ID commento",
+        "createdAt": "Creato il",
+        "firstCommentAt": "Primo commento il",
+        "post": "Post",
+        "customer": "Nome del mittente",
+        "senderId": "ID del mittente",
+        "hidden": "È nascosto",
+        "text": "Messaggio",
+        "email": "Email",
+        "tags": "Tag",
+        "hasPhone": "Ha un numero di telefono",
+        "phone": "Numero di telefono",
+        "conversationLink": "Link Livechat",
+        "assignee": "Admin assegnato"
+      },
+      "dialog": {
+        "description": "Scegli da dove leggere e cosa contiene il file.",
+        "source": "Origine dei dati",
+        "columns": "Colonne",
+        "columnsPlaceholder": "Seleziona colonne",
+        "dedupe": "Rimuovi duplicati",
+        "dedupePhonesHint": "Una riga per numero di telefono.",
+        "dedupeEmailsHint": "Una riga per indirizzo email.",
+        "tags": "Tag",
+        "tagsHint": "Mantiene solo i commenti dei contatti che hanno tutti i tag selezionati.",
+        "tagsMax": "Scegli fino a {max} tag.",
+        "tagsLoading": "Caricamento dei tag...",
+        "noTags": "Questo spazio di lavoro non ha ancora tag.",
+        "submit": "Scarica CSV"
+      }
     },
     "showAllPosts": "Mostra anche i post senza commenti",
     "noCaption": "Senza testo",
@@ -12848,7 +12879,8 @@
       "delete": "Elimina commento",
       "confirmDelete": "Clicca di nuovo per eliminare",
       "hidden": "Nascosto",
-      "unknownAuthor": "Cliente sconosciuto"
+      "unknownAuthor": "Cliente sconosciuto",
+      "repliesTo": "Risposte a {name}"
     },
     "state": {
       "noChannelTitle": "Nessun canale collegato",

@@ -77,6 +77,8 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     notifyPostFailed: "notifyPostFailed",
     notifyPostNeedsReview: "notifyPostNeedsReview",
   },
+  // Referenced at module scope by packages/business's channel-post export-options.
+  exportChannelPostCommentsDedupes: ["kindDefault", "byValue", "none"],
   PURGE_WORKSPACES_INTERVAL_MINUTES: 30,
 }))
 

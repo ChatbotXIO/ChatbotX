@@ -2,11 +2,15 @@ import {
   CHANNEL_POST_EXPORT_MAX_DISTINCT_VALUES,
   CHANNEL_POST_EXPORT_MAX_ROWS,
   type ExportRow,
+  isDistinctExport,
   keepEarliestRow,
 } from "@chatbotx.io/business"
 import type { UploadWriter } from "@chatbotx.io/filesystem/upload-writer"
 import { toCsvRow } from "@chatbotx.io/utils/csv"
-import type { ExportChannelPostCommentsKind } from "@chatbotx.io/worker-config"
+import type {
+  ExportChannelPostCommentsDedupe,
+  ExportChannelPostCommentsKind,
+} from "@chatbotx.io/worker-config"
 
 /** Where the rows of one export go, and when a ceiling stops it. */
 export type RowSink = {
@@ -98,11 +102,12 @@ const createDistinctSink = (upload: UploadSink): RowSink => {
   }
 }
 
-export const SINK_FACTORIES: Record<
-  ExportChannelPostCommentsKind,
-  (upload: UploadSink) => RowSink
-> = {
-  comments: createStreamingSink,
-  emails: createDistinctSink,
-  phones: createDistinctSink,
-}
+/** The sink of an export: distinct values held in memory, or every comment as it arrives. */
+export const createRowSink = (
+  kind: ExportChannelPostCommentsKind,
+  dedupe: ExportChannelPostCommentsDedupe,
+  upload: UploadSink,
+): RowSink =>
+  isDistinctExport(kind, dedupe)
+    ? createDistinctSink(upload)
+    : createStreamingSink(upload)

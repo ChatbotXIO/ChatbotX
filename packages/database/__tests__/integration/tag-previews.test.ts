@@ -297,6 +297,7 @@ describe.skipIf(!databaseUrl)("tag previews by contact", () => {
         page?: number
         perPage?: number
         contactId?: string
+        excludeNamePrefixes?: readonly string[]
       } = {},
     ) =>
       tagRepository.listOptions(
@@ -333,6 +334,73 @@ describe.skipIf(!databaseUrl)("tag previews by contact", () => {
         "id",
         "name",
       ])
+    })
+
+    test("excludeNamePrefixes hides tags starting with a prefix, case-sensitively, in rows and count", async () => {
+      await createTags(fixture.workspaceId, [
+        "ad_id.111",
+        "ad_id.222",
+        "AD_ID.333",
+        "my ad_id.444",
+        "vip",
+      ])
+
+      const page = await options({
+        excludeNamePrefixes: ["ad_id."],
+        perPage: 2,
+      })
+
+      expect(page.data.map((tag) => tag.name)).toEqual([
+        "AD_ID.333",
+        "my ad_id.444",
+      ])
+      // 5 tags - 2 hidden = 3 -> two pages of 2, not three.
+      expect(page.pageCount).toBe(2)
+      expect(
+        (
+          await options({
+            excludeNamePrefixes: ["ad_id."],
+            page: 2,
+            perPage: 2,
+          })
+        ).data.map((tag) => tag.name),
+      ).toEqual(["vip"])
+    })
+
+    test("excludeNamePrefixes escapes LIKE wildcards in the prefix", async () => {
+      await createTags(fixture.workspaceId, [
+        "adXid.1",
+        "ad_id.1",
+        "100%x",
+        "1000x",
+      ])
+
+      // `_` must not match any character: `adXid.1` stays.
+      expect(
+        (await options({ excludeNamePrefixes: ["ad_id."] })).data.map(
+          (tag) => tag.name,
+        ),
+      ).toEqual(["100%x", "1000x", "adXid.1"])
+      // `%` must not match any suffix: `1000x` stays.
+      expect(
+        (await options({ excludeNamePrefixes: ["100%"] })).data.map(
+          (tag) => tag.name,
+        ),
+      ).toEqual(["1000x", "adXid.1", "ad_id.1"])
+    })
+
+    test("excludeNamePrefixes combines with the name search and ignores empty input", async () => {
+      await createTags(fixture.workspaceId, ["ad_id.1", "ad_id.2", "ad vip"])
+
+      expect(
+        (
+          await options({ name: "ad", excludeNamePrefixes: ["ad_id."] })
+        ).data.map((tag) => tag.name),
+      ).toEqual(["ad vip"])
+      for (const excludeNamePrefixes of [undefined, []]) {
+        const page = await options({ excludeNamePrefixes })
+        expect(page.data).toHaveLength(3)
+      }
     })
 
     test("pages by offset and filters by a name substring, escaping wildcards", async () => {

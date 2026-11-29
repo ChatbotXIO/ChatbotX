@@ -21,6 +21,8 @@ import { isValidTimezone } from "@chatbotx.io/utils/timezone"
 import { z } from "zod"
 import { BaseService } from "../base.service"
 import { notFoundException, validationException } from "../errors"
+import { resolveTenantSettings } from "../platform/settings"
+import { HTTP_URL_RE, toPublicStorageUrl } from "../utils"
 import {
   addDays,
   daysBetween,
@@ -310,10 +312,20 @@ class PostAnalyticsService extends BaseService {
           scope,
           timezone,
         })
+    // `ChannelPost.thumbnail` is a storage path; the page renders a URL.
+    // Tenant settings are only needed when some thumbnail is such a path.
+    const needsStorageUrl = items.some(
+      (item) => item.thumbnail && !HTTP_URL_RE.test(item.thumbnail),
+    )
+    const storageUrl = needsStorageUrl
+      ? (await resolveTenantSettings({ workspaceId: input.workspaceId }))
+          .storageUrl
+      : ""
     return {
       items: items.map((item) => ({
         ...item,
         permalink: toWebAddress(item.permalink),
+        thumbnail: toPublicStorageUrl(item.thumbnail, storageUrl),
       })),
       metric: input.metric,
       range,

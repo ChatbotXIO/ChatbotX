@@ -335,7 +335,9 @@ function startChannelPostExportWorker() {
     queueNames.enum.channelPostExport,
     async (job: Job<ChannelPostExportJobData>) => {
       switch (job.data.type) {
-        case ChannelPostExportJobAction.exportChannelPostComments: {
+        // One handler for both: the second carries the options and header row.
+        case ChannelPostExportJobAction.exportChannelPostComments:
+        case ChannelPostExportJobAction.exportChannelPostCommentsWithOptions: {
           const { type, data } = job.data
           await runGuardedJob(
             data,
@@ -344,7 +346,18 @@ function startChannelPostExportWorker() {
               requestedUserId: data.requestedUserId,
             },
             () => exportChannelPostComments(data),
-            () => failBlockedChannelPostExport(data),
+            async () => {
+              logger.warn(
+                {
+                  fileId: data.fileId,
+                  reason: "failed",
+                  stage: "blockedOwner",
+                  workspaceId: data.workspaceId,
+                },
+                "channelPostExport: the owner is blocked, failing the export",
+              )
+              await failBlockedChannelPostExport(data)
+            },
           )
           return
         }

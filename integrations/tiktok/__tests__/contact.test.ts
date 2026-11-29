@@ -1,0 +1,98 @@
+import { beforeEach, describe, expect, test, vi } from "vitest"
+
+const get = vi.fn()
+
+vi.mock("../src/lib/http-client", () => ({
+  createTiktokBusinessClient: () => ({ get }),
+}))
+
+const { contactHandlers } = await import("../src/handlers/contact")
+
+const ctx = (scopes: string[]) =>
+  ({
+    auth: {
+      metadata: { openId: "biz-1", scopes },
+      tokens: { accessToken: "token" },
+    },
+  }) as never
+
+beforeEach(() => {
+  vi.clearAllMocks()
+})
+
+describe("contactHandlers.getPostDetails", () => {
+  test("without the video.list scope it throws AUTH_FAILED and makes no HTTP call", async () => {
+    await expect(
+      contactHandlers.getPostDetails?.({
+        ctx: ctx([]),
+        data: { postId: "7203946942097902849" },
+      }),
+    ).rejects.toMatchObject({ category: "auth_failed" })
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  test("a found video maps to the neutral details with one filtered call", async () => {
+    get.mockResolvedValueOnce({
+      code: 0,
+      data: {
+        videos: [
+          {
+            caption: "My video",
+            create_time: 1_793_577_600,
+            item_id: "7203946942097902849",
+            share_url: "https://www.tiktok.com/@shop/video/7203946942097902849",
+            thumbnail_url: "https://cdn.example/t.jpg",
+          },
+        ],
+      },
+    })
+
+    await expect(
+      contactHandlers.getPostDetails?.({
+        ctx: ctx(["video.list"]),
+        data: { postId: "7203946942097902849" },
+      }),
+    ).resolves.toEqual({
+      caption: "My video",
+      permalink: "https://www.tiktok.com/@shop/video/7203946942097902849",
+      publishedAt: new Date(1_793_577_600 * 1000),
+      thumbnailUrl: "https://cdn.example/t.jpg",
+    })
+    expect(get).toHaveBeenCalledTimes(1)
+    expect(get).toHaveBeenCalledWith(
+      "business/videos/list/",
+      expect.objectContaining({
+        searchParams: expect.objectContaining({
+          business_id: "biz-1",
+          filters: JSON.stringify({ video_ids: ["7203946942097902849"] }),
+        }),
+      }),
+    )
+  })
+
+  test("a list that ignores the filter is not reported as not found", async () => {
+    get.mockResolvedValueOnce({
+      code: 0,
+      data: { videos: [{ item_id: "another-video" }] },
+    })
+
+    await expect(
+      contactHandlers.getPostDetails?.({
+        ctx: ctx(["video.list"]),
+        data: { postId: "1" },
+      }),
+    ).rejects.toMatchObject({ category: "unknown" })
+  })
+
+  test("a video the account no longer has throws NOT_FOUND", async () => {
+    get.mockResolvedValueOnce({ code: 0, data: { videos: [] } })
+
+    await expect(
+      contactHandlers.getPostDetails?.({
+        ctx: ctx(["video.list"]),
+        data: { postId: "1" },
+      }),
+    ).rejects.toMatchObject({ category: "not_found" })
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+})

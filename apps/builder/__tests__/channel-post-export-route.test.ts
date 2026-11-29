@@ -3,6 +3,8 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
+  exportHeaderLabels: vi.fn(),
+  findWorkspace: vi.fn(),
   assertNotBlocked: vi.fn(),
   build: vi.fn(),
   canView: vi.fn(),
@@ -19,7 +21,29 @@ class FakeChatbotXException extends Error {
   }
 }
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business", async () => {
+  const options = await import(
+    "../../../packages/business/src/channel-post/export-options"
+  )
+  const kinds = await import(
+    "../../../packages/business/src/channel-post/export-kinds"
+  )
+  const columns = await import(
+    "../../../packages/business/src/channel-post/export-columns"
+  )
+  return {
+    channelPostExportColumns: columns.channelPostExportColumns,
+    channelPostExportOptionsSchema: options.channelPostExportOptionsSchema,
+    isChannelPostCommentExportKind: kinds.isChannelPostCommentExportKind,
+    resolveExportOptions: options.resolveExportOptions,
+    workspaceService: { findById: mocks.findWorkspace },
+    ...businessConstants,
+  }
+})
+vi.mock("@/features/channel-posts/lib/export-header-labels", () => ({
+  exportHeaderLabels: mocks.exportHeaderLabels,
+}))
+const businessConstants = {
   MAX_BULK_UPDATE_POSTS: 100,
   MAX_TOPICS_PER_POST: 20,
   MAX_EXPORT_POST_ROWS: 5000,
@@ -29,7 +53,7 @@ vi.mock("@chatbotx.io/business", () => ({
   channelPostCommentExportKinds: ["comments", "phones", "emails"],
   channelPostExportKinds: ["comments", "phones", "emails", "rows"],
   channelPostExportService: { build: mocks.build },
-}))
+}
 vi.mock("@chatbotx.io/business/errors", () => ({
   ChatbotXException: FakeChatbotXException,
 }))
@@ -76,6 +100,8 @@ beforeEach(() => {
   mocks.assertNotBlocked.mockResolvedValue(undefined)
   mocks.canView.mockReturnValue(true)
   mocks.build.mockResolvedValue(file)
+  mocks.findWorkspace.mockResolvedValue({ language: "vi" })
+  mocks.exportHeaderLabels.mockResolvedValue(["Bài viết", "Số điện thoại"])
 })
 
 describe("posts export route", () => {
@@ -151,6 +177,90 @@ describe("posts export route", () => {
       sort: undefined,
       workspaceId: "ws-1",
     })
+  })
+
+  test("without options the service is given none and the file keeps exactly one BOM", async () => {
+    const response = await callRoute("kind=comments&postId=1")
+
+    expect(mocks.build.mock.calls[0]?.[0].options).toBeUndefined()
+    expect(mocks.build.mock.calls[0]?.[0].headerRow).toBeUndefined()
+    const text = Buffer.from(await response.arrayBuffer()).toString("utf8")
+    expect(text.startsWith("\uFEFF")).toBe(true)
+    expect(text.indexOf("\uFEFF", 1)).toBe(-1)
+  })
+
+  test("reads the options from the query string: columns and tagIds repeated, the rest once", async () => {
+    await callRoute(
+      "kind=comments&postId=1&columns=post&columns=phone&dedupe=none&headerStyle=keys&locale=vi&tagIds=7&tagIds=8",
+    )
+
+    expect(mocks.build).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: {
+          columns: ["post", "phone"],
+          dedupe: "none",
+          headerStyle: "keys",
+          locale: "vi",
+          tagIds: ["7", "8"],
+        },
+      }),
+    )
+  })
+
+  test("resolves a translated header server-side in the workspace language when no locale is sent", async () => {
+    await callRoute(
+      "kind=comments&postId=1&columns=post&columns=phone&headerStyle=labels",
+    )
+
+    expect(mocks.exportHeaderLabels).toHaveBeenCalledWith(
+      ["post", "phone"],
+      "vi",
+    )
+    expect(mocks.build).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headerRow: ["Bài viết", "Số điện thoại"],
+        options: expect.objectContaining({ locale: "vi" }),
+      }),
+    )
+  })
+
+  test("an explicit locale wins over the workspace language", async () => {
+    await callRoute(
+      "kind=comments&postId=1&columns=post&columns=phone&headerStyle=labels&locale=en",
+    )
+
+    expect(mocks.exportHeaderLabels).toHaveBeenCalledWith(
+      ["post", "phone"],
+      "en",
+    )
+    expect(mocks.findWorkspace).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "columns=nope",
+    "dedupe=sometimes",
+    "headerStyle=pretty",
+    "locale=xx",
+  ])("rejects a malformed option (%s) with a 400 before building", async (option) => {
+    const response = await callRoute(`kind=comments&postId=1&${option}`)
+
+    expect(response.status).toBe(400)
+    expect(mocks.build).not.toHaveBeenCalled()
+  })
+
+  test("a protected column refused by the service (no permission) is a 403 with its code, not a file", async () => {
+    mocks.canView.mockReturnValue(false)
+    mocks.build.mockRejectedValue(
+      new FakeChatbotXException("forbidden", "FORBIDDEN", 403),
+    )
+
+    const response = await callRoute("kind=comments&postId=1&columns=phone")
+
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toEqual({ code: "FORBIDDEN" })
+    expect(mocks.build).toHaveBeenCalledWith(
+      expect.objectContaining({ canViewEmailAndPhone: false }),
+    )
   })
 
   test("builds the stored emails of a post for a member who may see them", async () => {

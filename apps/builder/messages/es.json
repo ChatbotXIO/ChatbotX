@@ -12730,7 +12730,38 @@
       "rowsDone": "Se exportó la lista de publicaciones.",
       "rowsTruncated": "La lista se cortó en el límite de publicaciones. Acota los filtros para exportar el resto.",
       "sourceStored": "Datos guardados",
-      "sourceChannel": "Leer del canal"
+      "sourceChannel": "Leer del canal",
+      "columns": {
+        "commentId": "ID del comentario",
+        "createdAt": "Creado el",
+        "firstCommentAt": "Primer comentario el",
+        "post": "Publicación",
+        "customer": "Nombre del remitente",
+        "senderId": "ID del remitente",
+        "hidden": "Está oculto",
+        "text": "Mensaje",
+        "email": "Correo electrónico",
+        "tags": "Etiquetas",
+        "hasPhone": "Tiene número de teléfono",
+        "phone": "Número de teléfono",
+        "conversationLink": "Enlace del Livechat",
+        "assignee": "Administrador asignado"
+      },
+      "dialog": {
+        "description": "Elige de dónde leer y qué contiene el archivo.",
+        "source": "Origen de los datos",
+        "columns": "Columnas",
+        "columnsPlaceholder": "Seleccionar columnas",
+        "dedupe": "Quitar duplicados",
+        "dedupePhonesHint": "Una fila por número de teléfono.",
+        "dedupeEmailsHint": "Una fila por dirección de correo.",
+        "tags": "Etiquetas",
+        "tagsHint": "Conserva solo los comentarios de contactos que tienen todas las etiquetas seleccionadas.",
+        "tagsMax": "Elige hasta {max} etiquetas.",
+        "tagsLoading": "Cargando etiquetas...",
+        "noTags": "Este espacio de trabajo aún no tiene etiquetas.",
+        "submit": "Descargar CSV"
+      }
     },
     "showAllPosts": "Mostrar también publicaciones sin comentarios",
     "noCaption": "Sin texto",
@@ -12848,7 +12879,8 @@
       "delete": "Eliminar comentario",
       "confirmDelete": "Haz clic de nuevo para eliminar",
       "hidden": "Oculto",
-      "unknownAuthor": "Cliente desconocido"
+      "unknownAuthor": "Cliente desconocido",
+      "repliesTo": "Respuestas a {name}"
     },
     "state": {
       "noChannelTitle": "Ningún canal conectado",

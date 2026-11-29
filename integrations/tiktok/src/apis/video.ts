@@ -1,6 +1,7 @@
 import {
   ChannelError,
   ChannelErrorCategory,
+  type ChannelPostDetails,
   type ChannelPostListItem,
   type ChannelPostListPage,
   clampPageSize,
@@ -77,9 +78,9 @@ export const listTiktokVideos = (
  * made before the approval does not carry it until its owner re-authorizes, so
  * every caller must treat a rejection as "no details available" rather than an
  * error — a comment conversation has to stay usable without it. The id is
- * re-checked against `item_id` so a backend that ignores `filters` (the
- * parameter is undocumented on this endpoint) yields `null` rather than an
- * unrelated video's caption.
+ * re-checked against `item_id` as a defensive guard, so a response that did
+ * not honor `filters.video_ids` yields `null` rather than an unrelated
+ * video's caption.
  */
 export const findTiktokVideo = async (
   accessToken: string,
@@ -102,6 +103,16 @@ export const findTiktokVideo = async (
 const MANAGED_PAGE_SIZE = 20
 
 const NUMERIC_CURSOR = /^\d+$/
+
+/** Maps a TikTok video into the channel-neutral post description. */
+export const toChannelPostDetails = (
+  video: TiktokVideo,
+): ChannelPostDetails => ({
+  caption: video.caption,
+  permalink: video.share_url,
+  publishedAt: video.create_time ? new Date(video.create_time * 1000) : null,
+  thumbnailUrl: video.thumbnail_url,
+})
 
 // The video list returns the connected user's own public videos; TikTok reports
 // no separate creator, so the author stays `null`.
@@ -164,18 +175,20 @@ export const listManagedVideos = async (props: {
   }
 }
 
-/** One video by id with the listing's fields; throws when the account no longer has it. */
-export const getManagedVideo = async (props: {
+/**
+ * One owned video by id for the callers that need it to exist. Throws before any
+ * network call without the `video.list` grant. The lookup passes the documented
+ * `filters.video_ids` parameter: an empty answer proves the filter was applied
+ * and the video is not there (`NOT_FOUND`); a list without the requested id
+ * means the filter was ignored, which says nothing about the video.
+ */
+const requireVideo = async (props: {
   auth: TiktokAuthValue
   postId: string
-}): Promise<ChannelPostListItem> => {
+}): Promise<TiktokVideo> => {
   const { auth, postId } = props
   assertCanListVideos(auth)
 
-  // The lookup passes an undocumented `filters` parameter. An empty answer
-  // proves the filter was applied and the video is not there; a video list
-  // without the requested id means the filter was ignored, which says nothing
-  // about the video.
   const result = await listTiktokVideos(auth.tokens.accessToken, {
     businessId: auth.metadata.openId,
     filters: { video_ids: [postId] },
@@ -184,7 +197,7 @@ export const getManagedVideo = async (props: {
   const videos = result.videos ?? []
   const video = videos.find((candidate) => candidate.item_id === postId)
   if (video) {
-    return toManagedPostListItem(video)
+    return video
   }
   throw new ChannelError(
     videos.length === 0
@@ -195,3 +208,20 @@ export const getManagedVideo = async (props: {
       : ChannelErrorCategory.UNKNOWN,
   )
 }
+
+/**
+ * Describes the video a comment was left on, for post tracking; the caller
+ * treats every failure as best-effort.
+ */
+export const getTrackedVideoDetails = async (props: {
+  auth: TiktokAuthValue
+  postId: string
+}): Promise<ChannelPostDetails> =>
+  toChannelPostDetails(await requireVideo(props))
+
+/** One video by id with the listing's fields; throws when the account no longer has it. */
+export const getManagedVideo = async (props: {
+  auth: TiktokAuthValue
+  postId: string
+}): Promise<ChannelPostListItem> =>
+  toManagedPostListItem(await requireVideo(props))

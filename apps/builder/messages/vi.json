@@ -12730,7 +12730,38 @@
       "rowsDone": "Đã xuất danh sách bài đăng.",
       "rowsTruncated": "Danh sách bị cắt ở giới hạn bài đăng. Hãy thu hẹp bộ lọc để xuất phần còn lại.",
       "sourceStored": "Dữ liệu đã lưu",
-      "sourceChannel": "Đọc từ kênh"
+      "sourceChannel": "Đọc từ kênh",
+      "columns": {
+        "commentId": "ID bình luận",
+        "createdAt": "Thời gian tạo",
+        "firstCommentAt": "Bình luận đầu tiên lúc",
+        "post": "Bài viết",
+        "customer": "Tên người gửi",
+        "senderId": "ID người gửi",
+        "hidden": "Bị ẩn",
+        "text": "Nội dung",
+        "email": "Email",
+        "tags": "Thẻ",
+        "hasPhone": "Có số điện thoại",
+        "phone": "Số điện thoại",
+        "conversationLink": "Link Livechat",
+        "assignee": "Admin được gán"
+      },
+      "dialog": {
+        "description": "Chọn nguồn dữ liệu và nội dung của tệp.",
+        "source": "Nguồn dữ liệu",
+        "columns": "Cột",
+        "columnsPlaceholder": "Chọn cột",
+        "dedupe": "Loại bỏ trùng lặp",
+        "dedupePhonesHint": "Mỗi số điện thoại một dòng.",
+        "dedupeEmailsHint": "Mỗi địa chỉ email một dòng.",
+        "tags": "Thẻ",
+        "tagsHint": "Chỉ giữ bình luận của khách có đủ tất cả các thẻ đã chọn.",
+        "tagsMax": "Chọn tối đa {max} thẻ.",
+        "tagsLoading": "Đang tải thẻ...",
+        "noTags": "Không gian làm việc này chưa có thẻ nào.",
+        "submit": "Tải xuống CSV"
+      }
     },
     "showAllPosts": "Hiện cả bài viết chưa có bình luận",
     "noCaption": "Không có nội dung",
@@ -12848,7 +12879,8 @@
       "delete": "Xóa bình luận",
       "confirmDelete": "Bấm lần nữa để xóa",
       "hidden": "Đã ẩn",
-      "unknownAuthor": "Khách chưa rõ tên"
+      "unknownAuthor": "Khách chưa rõ tên",
+      "repliesTo": "Phản hồi cho {name}"
     },
     "state": {
       "noChannelTitle": "Chưa kết nối kênh nào",

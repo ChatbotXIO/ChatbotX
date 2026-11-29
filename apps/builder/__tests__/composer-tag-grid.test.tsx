@@ -631,6 +631,35 @@ describe("ComposerTagGrid", () => {
     )
   })
 
+  test("always asks the server to hide the auto ad labels, also while searching", async () => {
+    mocks.listTags.mockResolvedValue({
+      data: [tag("t1", "alpha")],
+      pageCount: 2,
+    })
+    await render()
+    expect(mocks.listTags).toHaveBeenLastCalledWith(
+      expect.objectContaining({ excludeAutoAdLabels: true }),
+      expect.anything(),
+    )
+
+    const input =
+      container.querySelector<HTMLInputElement>("input[type=search]")
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set
+    await act(() => {
+      setter?.call(input, "ad")
+      input?.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await flush()
+
+    expect(mocks.listTags).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "ad", excludeAutoAdLabels: true }),
+      expect.anything(),
+    )
+  })
+
   test("a no-match search says so", async () => {
     mocks.listTags.mockResolvedValueOnce({
       data: [tag("t1", "alpha")],

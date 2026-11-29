@@ -42,7 +42,10 @@ const {
   }
 })
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business", async () => ({
+  ...(await import(
+    "../../../packages/business/src/channel-post/export-options"
+  )),
   MAX_BULK_UPDATE_POSTS: 100,
   MAX_EXPORT_POST_ROWS: 5000,
   MAX_EXPORT_ROWS: 20_000,
@@ -275,6 +278,29 @@ describe("the comment export procedures", () => {
       input,
     )
     expect(result).toEqual({ fileId: "9", status: "pending" })
+  })
+
+  test("passes the options of a channel start on to the operation untouched", async () => {
+    operations.startCommentExport.mockResolvedValue({
+      fileId: "9",
+      status: "pending",
+    })
+    const input = {
+      kind: "comments",
+      options: { columns: ["post", "customer"], dedupe: "none" },
+      postIds: ["1"],
+      workspaceId: "ws-1",
+    }
+
+    await find("/management/exports")?.handler?.({
+      context: context({ emailAndPhone: true }),
+      input,
+    })
+
+    expect(operations.startCommentExport).toHaveBeenLastCalledWith(
+      expect.anything(),
+      input,
+    )
   })
 
   test("the status is read in the member's workspace with the member's permission", async () => {

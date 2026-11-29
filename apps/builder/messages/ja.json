@@ -12730,7 +12730,38 @@
       "rowsDone": "投稿の一覧をエクスポートしました。",
       "rowsTruncated": "投稿数の上限で一覧が途中までになりました。フィルターを絞って残りをエクスポートしてください。",
       "sourceStored": "保存済みデータ",
-      "sourceChannel": "チャネルから読み込む"
+      "sourceChannel": "チャネルから読み込む",
+      "columns": {
+        "commentId": "コメントID",
+        "createdAt": "作成日時",
+        "firstCommentAt": "最初のコメント日時",
+        "post": "投稿",
+        "customer": "送信者名",
+        "senderId": "送信者ID",
+        "hidden": "非表示",
+        "text": "メッセージ",
+        "email": "メールアドレス",
+        "tags": "タグ",
+        "hasPhone": "電話番号あり",
+        "phone": "電話番号",
+        "conversationLink": "ライブチャットのリンク",
+        "assignee": "担当管理者"
+      },
+      "dialog": {
+        "description": "読み取り元とファイルの内容を選択してください。",
+        "source": "データソース",
+        "columns": "列",
+        "columnsPlaceholder": "列を選択",
+        "dedupe": "重複を削除",
+        "dedupePhonesHint": "電話番号ごとに1行。",
+        "dedupeEmailsHint": "メールアドレスごとに1行。",
+        "tags": "タグ",
+        "tagsHint": "選択したすべてのタグを持つ連絡先のコメントのみを残します。",
+        "tagsMax": "タグは最大{max}個まで選択できます。",
+        "tagsLoading": "タグを読み込み中...",
+        "noTags": "このワークスペースにはまだタグがありません。",
+        "submit": "CSVをダウンロード"
+      }
     },
     "showAllPosts": "コメントのない投稿も表示",
     "noCaption": "テキストなし",
@@ -12848,7 +12879,8 @@
       "delete": "コメントを削除",
       "confirmDelete": "もう一度クリックで削除",
       "hidden": "非表示",
-      "unknownAuthor": "不明な顧客"
+      "unknownAuthor": "不明な顧客",
+      "repliesTo": "{name} への返信"
     },
     "state": {
       "noChannelTitle": "接続済みのチャネルがありません",

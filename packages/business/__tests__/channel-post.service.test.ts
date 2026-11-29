@@ -820,3 +820,109 @@ describe("channelPostService.recordWebhookComment", () => {
     expect(mocks.markCommentCounted).not.toHaveBeenCalled()
   })
 })
+
+describe.each([
+  "threads",
+  "tiktok",
+])("channelPostService.resolveForComment on %s", (channel) => {
+  const channelInput = {
+    ...input,
+    channel,
+    fetchDetails: vi.fn(),
+    sourceAccountId: "account-1",
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.findByExternalId.mockResolvedValue(null)
+    mocks.insertBare.mockResolvedValue("post-1")
+    mocks.updateIntegrationIfChanged.mockResolvedValue(false)
+    mocks.claimMetadataRetry.mockResolvedValue(false)
+    mocks.markMetadataAttempt.mockResolvedValue(undefined)
+    mocks.listFilterOptions.mockResolvedValue([])
+    mocks.saveMetadata.mockResolvedValue(undefined)
+    mocks.uploadFileFromUrl.mockResolvedValue({ originPath: "thumbnail.png" })
+    mocks.requestMetricsRefresh.mockResolvedValue({
+      fresh: 0,
+      queued: 1,
+      skipped: 0,
+    })
+  })
+
+  test("a new post is inserted for the channel and its details are fetched exactly once", async () => {
+    channelInput.fetchDetails.mockResolvedValueOnce({
+      caption: "A post",
+      publishedAt: null,
+      thumbnailUrl: null,
+    })
+
+    await expect(
+      channelPostService.resolveForComment(channelInput),
+    ).resolves.toBe("post-1")
+
+    expect(mocks.insertBare).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ channel, workspaceId: "workspace-1" }),
+    )
+    expect(channelInput.fetchDetails).toHaveBeenCalledTimes(1)
+    expect(mocks.saveMetadata).toHaveBeenCalledTimes(1)
+  })
+
+  test("the insert race loser fetches nothing", async () => {
+    mocks.insertBare.mockResolvedValue(null)
+    mocks.findByExternalId.mockResolvedValueOnce(null).mockResolvedValueOnce({
+      id: "post-1",
+      integrationId: "integration-1",
+      metadataFetchedAt: new Date("2026-09-30T00:00:00.000Z"),
+    })
+
+    await channelPostService.resolveForComment(channelInput)
+
+    expect(channelInput.fetchDetails).not.toHaveBeenCalled()
+  })
+
+  test("a redelivered comment on a hydrated post fetches nothing", async () => {
+    mocks.findByExternalId.mockResolvedValue({
+      id: "post-1",
+      integrationId: "integration-1",
+      metadataFetchedAt: new Date("2026-09-30T00:00:00.000Z"),
+    })
+
+    await channelPostService.resolveForComment(channelInput)
+
+    expect(mocks.insertBare).not.toHaveBeenCalled()
+    expect(channelInput.fetchDetails).not.toHaveBeenCalled()
+  })
+
+  test("missing metadata is retried only when the retry interval claim succeeds", async () => {
+    mocks.findByExternalId.mockResolvedValue({
+      id: "post-1",
+      integrationId: "integration-1",
+      metadataFetchedAt: null,
+    })
+
+    await channelPostService.resolveForComment(channelInput)
+    expect(channelInput.fetchDetails).not.toHaveBeenCalled()
+
+    mocks.claimMetadataRetry.mockResolvedValue(true)
+    channelInput.fetchDetails.mockResolvedValueOnce({
+      caption: "A post",
+      publishedAt: null,
+      thumbnailUrl: null,
+    })
+    await channelPostService.resolveForComment(channelInput)
+
+    expect(mocks.claimMetadataRetry).toHaveBeenCalledTimes(2)
+    expect(channelInput.fetchDetails).toHaveBeenCalledTimes(1)
+  })
+
+  test("a failed fetch keeps the bare post and marks the attempt", async () => {
+    channelInput.fetchDetails.mockRejectedValueOnce(new Error("AUTH_FAILED"))
+
+    await expect(
+      channelPostService.resolveForComment(channelInput),
+    ).resolves.toBe("post-1")
+
+    expect(mocks.markMetadataAttempt).toHaveBeenCalledTimes(1)
+    expect(mocks.saveMetadata).not.toHaveBeenCalled()
+  })
+})

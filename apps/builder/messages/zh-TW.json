@@ -12730,7 +12730,38 @@
       "rowsDone": "已匯出貼文清單。",
       "rowsTruncated": "清單已在貼文數量上限處截斷。請縮小篩選範圍以匯出其餘部分。",
       "sourceStored": "已儲存的資料",
-      "sourceChannel": "從頻道讀取"
+      "sourceChannel": "從頻道讀取",
+      "columns": {
+        "commentId": "留言 ID",
+        "createdAt": "建立時間",
+        "firstCommentAt": "首次留言時間",
+        "post": "貼文",
+        "customer": "傳送者姓名",
+        "senderId": "傳送者 ID",
+        "hidden": "是否隱藏",
+        "text": "訊息",
+        "email": "電子郵件",
+        "tags": "標籤",
+        "hasPhone": "是否有電話號碼",
+        "phone": "電話號碼",
+        "conversationLink": "即時聊天連結",
+        "assignee": "指派的管理員"
+      },
+      "dialog": {
+        "description": "選擇讀取來源以及檔案包含的內容。",
+        "source": "資料來源",
+        "columns": "欄位",
+        "columnsPlaceholder": "選擇欄位",
+        "dedupe": "移除重複項",
+        "dedupePhonesHint": "每個電話號碼一列。",
+        "dedupeEmailsHint": "每個電子郵件地址一列。",
+        "tags": "標籤",
+        "tagsHint": "僅保留擁有所有所選標籤的聯絡人的留言。",
+        "tagsMax": "最多選擇 {max} 個標籤。",
+        "tagsLoading": "正在載入標籤...",
+        "noTags": "此工作區還沒有標籤。",
+        "submit": "下載 CSV"
+      }
     },
     "showAllPosts": "同時顯示沒有留言的貼文",
     "noCaption": "無文字",
@@ -12848,7 +12879,8 @@
       "delete": "刪除留言",
       "confirmDelete": "再按一次即可刪除",
       "hidden": "已隱藏",
-      "unknownAuthor": "未知客戶"
+      "unknownAuthor": "未知客戶",
+      "repliesTo": "對 {name} 的回覆"
     },
     "state": {
       "noChannelTitle": "尚未連接管道",

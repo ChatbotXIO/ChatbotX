@@ -12730,7 +12730,38 @@
       "rowsDone": "Lista de publicações exportada.",
       "rowsTruncated": "A lista foi cortada no limite de publicações. Restrinja os filtros para exportar o restante.",
       "sourceStored": "Dados salvos",
-      "sourceChannel": "Ler do canal"
+      "sourceChannel": "Ler do canal",
+      "columns": {
+        "commentId": "ID do comentário",
+        "createdAt": "Criado em",
+        "firstCommentAt": "Primeiro comentário em",
+        "post": "Publicação",
+        "customer": "Nome do remetente",
+        "senderId": "ID do remetente",
+        "hidden": "Está oculto",
+        "text": "Mensagem",
+        "email": "E-mail",
+        "tags": "Tags",
+        "hasPhone": "Tem número de telefone",
+        "phone": "Número de telefone",
+        "conversationLink": "Link do Livechat",
+        "assignee": "Administrador atribuído"
+      },
+      "dialog": {
+        "description": "Escolha de onde ler e o que o arquivo contém.",
+        "source": "Origem dos dados",
+        "columns": "Colunas",
+        "columnsPlaceholder": "Selecionar colunas",
+        "dedupe": "Remover duplicatas",
+        "dedupePhonesHint": "Uma linha por número de telefone.",
+        "dedupeEmailsHint": "Uma linha por endereço de e-mail.",
+        "tags": "Tags",
+        "tagsHint": "Mantém apenas os comentários de contatos que têm todas as tags selecionadas.",
+        "tagsMax": "Escolha até {max} tags.",
+        "tagsLoading": "Carregando tags...",
+        "noTags": "Este espaço de trabalho ainda não tem tags.",
+        "submit": "Baixar CSV"
+      }
     },
     "showAllPosts": "Mostrar também publicações sem comentários",
     "noCaption": "Sem texto",
@@ -12848,7 +12879,8 @@
       "delete": "Excluir comentário",
       "confirmDelete": "Clique novamente para excluir",
       "hidden": "Oculto",
-      "unknownAuthor": "Cliente desconhecido"
+      "unknownAuthor": "Cliente desconhecido",
+      "repliesTo": "Respostas a {name}"
     },
     "state": {
       "noChannelTitle": "Nenhum canal conectado",

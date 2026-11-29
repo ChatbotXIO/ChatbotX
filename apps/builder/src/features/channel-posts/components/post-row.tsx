@@ -25,11 +25,10 @@ import {
 import { useFormatter, useTranslations } from "next-intl"
 import type { z } from "zod"
 import { useClipboard } from "@/hooks/use-clipboard"
-import type { useChannelCommentExport } from "../hooks/use-channel-comment-export"
-import { useDownloadPostsExport } from "../hooks/use-download-posts-export"
 import { useManagedPostActions } from "../hooks/use-managed-post-actions"
 import { capabilityOfChannel } from "../lib/post-capability"
 import { resolvePostTile } from "../lib/post-type-style"
+import type { PostsExportKind } from "../lib/posts-list-input"
 import type { channelPostManagementItem } from "../schema/management"
 import { PostAuthorCell } from "./post-author-label"
 import { PostDownloadItems } from "./post-download-items"
@@ -84,7 +83,7 @@ const Counter = ({
 
 export const PostRow = ({
   canViewPhones,
-  channelExport,
+  onOpenDownload,
   onOpenComments,
   onOpenDetail,
   post,
@@ -92,7 +91,7 @@ export const PostRow = ({
   workspaceId,
 }: {
   canViewPhones: boolean
-  channelExport: ReturnType<typeof useChannelCommentExport>
+  onOpenDownload: (post: ManagedPost, kind: PostsExportKind) => void
   onOpenComments: (post: ManagedPost) => void
   onOpenDetail: (post: ManagedPost) => void
   post: ManagedPost
@@ -103,7 +102,6 @@ export const PostRow = ({
   const format = useFormatter()
   const { handleCopy } = useClipboard()
   const actions = useManagedPostActions(workspaceId)
-  const storedExport = useDownloadPostsExport(workspaceId)
   const capability = capabilityOfChannel(post.channel)
   const settingsEnabled = capability?.commentSettings === true && !readOnly
   const display = resolvePostTile(post)
@@ -291,10 +289,8 @@ export const PostRow = ({
             <DropdownMenuSeparator />
             <PostDownloadItems
               canViewContactData={canViewPhones}
-              channelExport={channelExport}
-              post={post}
+              onOpenDownload={(kind) => onOpenDownload(post, kind)}
               readOnly={readOnly}
-              storedExport={storedExport}
             />
           </DropdownMenuContent>
         </DropdownMenu>

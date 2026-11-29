@@ -46,6 +46,22 @@ export type FileMeta = {
    * its creation.
    */
   heartbeatAt?: string
+  /**
+   * Channel post comment exports given options: what the file selects, kept
+   * with the file so the job, the lock key and a status read agree. Absent on
+   * an export started without options (and on every file written before).
+   */
+  exportOptions?: {
+    columns: string[]
+    dedupe: string
+    /** The header row as written (translated or the keys). */
+    headerRow: string[]
+    headerStyle: string
+    locale?: string
+    /** Digest of the selection; the suffix of the export's start lock key. */
+    lockDigest: string
+    tagIds: string[]
+  }
   /** Export-generic: why the export failed. */
   failureReason?: ExportFailureReason
 }

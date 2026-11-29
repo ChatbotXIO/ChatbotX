@@ -1,21 +1,27 @@
 import {
-  CHANNEL_POST_EXPORT_KINDS,
   CHANNEL_POST_EXPORT_MAX_DURATION_MS,
   CHANNEL_POST_EXPORT_MAX_PAGES_PER_POST,
   CHANNEL_POST_EXPORT_PROGRESS_INTERVAL_MS,
-  CHANNEL_ROW_BUILDERS,
   type ChannelPostExportTarget,
   channelPostCommentExportService,
+  createChannelRowBuilder,
   type ExportRow,
+  resolveChannelExportJobPlan,
 } from "@chatbotx.io/business"
 import { createUpload } from "@chatbotx.io/filesystem/node-upload"
-import { toUploadWriter } from "@chatbotx.io/filesystem/upload-writer"
+import {
+  toUploadWriter,
+  type UploadWriter,
+} from "@chatbotx.io/filesystem/upload-writer"
 import {
   isPostManagementChannel,
   type PostManagementChannel,
 } from "@chatbotx.io/utils/channel"
 import { toCsvRow, UTF8_BOM } from "@chatbotx.io/utils/csv"
-import type { JobExportChannelPostComments } from "@chatbotx.io/worker-config"
+import type {
+  JobExportChannelPostComments,
+  JobExportChannelPostCommentsWithOptions,
+} from "@chatbotx.io/worker-config"
 import { resolvePostIntegration } from "../../channel-post-sync/resolve-post-integration"
 import { isBlockedWorkspace } from "../../lib/is-blocked-workspace"
 import { logger } from "../../lib/logger"
@@ -24,12 +30,21 @@ import {
   classifyExportFailure,
   readWithRateLimitRetry,
 } from "./channel-post-export-errors"
-import { type RowSink, SINK_FACTORIES } from "./channel-post-export-sink"
+import { createRowSink, type RowSink } from "./channel-post-export-sink"
 
-type ExportData = JobExportChannelPostComments["data"]
+/** The job's data: the options and header row are present only on the with-options action. */
+type ExportData = JobExportChannelPostComments["data"] &
+  Partial<
+    Pick<
+      JobExportChannelPostCommentsWithOptions["data"],
+      "headerRow" | "options"
+    >
+  >
 
 /** What the read of all posts shares: the clock, the sink and the progress saved so far. */
 type ReadRun = {
+  /** Builds the row of a read comment (the kind's comments, the columns in order, the dedupe key). */
+  buildRow: ReturnType<typeof createChannelRowBuilder>
   data: ExportData
   /** Epoch ms of the export's wall-time ceiling. */
   deadlineAt: number
@@ -83,7 +98,7 @@ const readPost = async (
   if (!integration.hasChannelHandler("post", "listComments")) {
     throw new ChannelPostExportFailure("notSupported")
   }
-  const buildRow = CHANNEL_ROW_BUILDERS[run.data.kind]
+  const { buildRow } = run
   const rowContext = {
     canViewEmailAndPhone: run.data.canViewEmailAndPhone,
     postLabel: target.label,
@@ -134,13 +149,18 @@ const readPost = async (
   return true
 }
 
-/** The export's row still exists and waits for this run, and its workspace is not blocked. */
-const isStillWanted = async (ids: {
+type NotWanted = "blockedOwner" | "notPending"
+
+/** Why a finished read must not be uploaded; `null` when the file is still wanted. */
+const whyNotWanted = async (ids: {
   fileId: string
   workspaceId: string
-}): Promise<boolean> =>
-  (await channelPostCommentExportService.isPending(ids)) &&
-  !(await isBlockedWorkspace(ids.workspaceId))
+}): Promise<NotWanted | null> => {
+  if (!(await channelPostCommentExportService.isPending(ids))) {
+    return "notPending"
+  }
+  return (await isBlockedWorkspace(ids.workspaceId)) ? "blockedOwner" : null
+}
 
 /**
  * A blocked owner never reads the channel: the file is settled as failed so
@@ -180,6 +200,73 @@ const abortQuietly = async (
   }
 }
 
+/** Where an export was when it ended; logged with a failure. */
+type ExportStage = "setup" | "resolveTargets" | "read" | "finish"
+
+/** The shared state of the read: the clock, the sink and how progress is saved. */
+const createReadRun = (input: {
+  buildRow: ReadRun["buildRow"]
+  data: ExportData
+  deadlineAt: number
+  sink: RowSink
+  startedAt: number
+}): ReadRun => {
+  const { buildRow, data, deadlineAt, sink } = input
+  const remainingMs = () => deadlineAt - Date.now()
+  let progressSavedAt = input.startedAt
+  return {
+    buildRow,
+    data,
+    deadlineAt,
+    isOverTime: () => remainingMs() <= 0,
+    pacing: { pauseMs: null },
+    remainingMs,
+    saveProgress: async () => {
+      if (
+        Date.now() - progressSavedAt <
+        CHANNEL_POST_EXPORT_PROGRESS_INTERVAL_MS
+      ) {
+        return
+      }
+      progressSavedAt = Date.now()
+      const ownsLock = await channelPostCommentExportService.recordProgress({
+        fileId: data.fileId,
+        workspaceId: data.workspaceId,
+        canViewEmailAndPhone: data.canViewEmailAndPhone,
+        kind: data.kind,
+        postIds: data.postIds,
+        rowCount: sink.rowCount(),
+      })
+      if (!ownsLock) {
+        // Another export of the same posts holds the lock now: stop, so the
+        // file is failed and never uploaded or charged next to the other one.
+        throw new ChannelPostExportFailure("failed")
+      }
+    },
+    sink,
+  }
+}
+
+/**
+ * A finished read that must not be uploaded. A blocked owner's file is failed
+ * (so the user sees it and the start lock is freed); one settled or purged
+ * elsewhere only drops the upload. Both are logged with their stage.
+ */
+const settleUnwanted = async (
+  data: ExportData,
+  why: NotWanted,
+): Promise<void> => {
+  const { fileId, workspaceId } = data
+  logger.warn(
+    { fileId, reason: why, stage: "finish", workspaceId },
+    why === "blockedOwner"
+      ? "channelPostExport: the owner is blocked, failing the export"
+      : "channelPostExport: the file was settled elsewhere, dropping the upload",
+  )
+  // A no-op when the row is gone or already settled; frees a blocked owner's file.
+  await failBlockedChannelPostExport(data)
+}
+
 /**
  * Background export of the comments of posts, read from the channel itself
  * (the "Read from channel" download). The posts are read one after another,
@@ -203,49 +290,37 @@ export const exportChannelPostComments = async (
     return
   }
   const startedAt = Date.now()
-  const upload = toUploadWriter(
-    createUpload(data.outputPath, { contentType: "text/csv; charset=utf-8" }),
-  )
-  const sink = SINK_FACTORIES[kind](upload)
-  let progressSavedAt = startedAt
+  const deadlineAt = startedAt + CHANNEL_POST_EXPORT_MAX_DURATION_MS
+  // Everything that can throw runs inside the guarded block, setup included: a
+  // throw there must settle the file as failed (and be logged), never leave it
+  // pending for a status reader to project as failed 30 minutes later.
+  let upload: UploadWriter | null = null
+  let sink: RowSink | null = null
+  let stage: ExportStage = "setup"
   let truncated = false
   let targets: ChannelPostExportTarget[] = []
   let failedAt = 0
 
-  const deadlineAt = startedAt + CHANNEL_POST_EXPORT_MAX_DURATION_MS
-  const remainingMs = () => deadlineAt - Date.now()
-
-  const run: ReadRun = {
-    data,
-    deadlineAt,
-    isOverTime: () => remainingMs() <= 0,
-    pacing: { pauseMs: null },
-    remainingMs,
-    saveProgress: async () => {
-      if (
-        Date.now() - progressSavedAt <
-        CHANNEL_POST_EXPORT_PROGRESS_INTERVAL_MS
-      ) {
-        return
-      }
-      progressSavedAt = Date.now()
-      const ownsLock = await channelPostCommentExportService.recordProgress({
-        ...ids,
-        canViewEmailAndPhone: data.canViewEmailAndPhone,
-        kind,
-        postIds: data.postIds,
-        rowCount: sink.rowCount(),
-      })
-      if (!ownsLock) {
-        // Another export of the same posts holds the lock now: stop, so the
-        // file is failed and never uploaded or charged next to the other one.
-        throw new ChannelPostExportFailure("failed")
-      }
-    },
-    sink,
-  }
-
   try {
+    upload = toUploadWriter(
+      createUpload(data.outputPath, { contentType: "text/csv; charset=utf-8" }),
+    )
+    // Old payloads carry no options: the kind's default columns and keys.
+    const plan = resolveChannelExportJobPlan({
+      headerRow: data.headerRow,
+      kind,
+      options: data.options,
+    })
+    const rowSink = createRowSink(kind, plan.dedupe, upload)
+    sink = rowSink
+    const run = createReadRun({
+      buildRow: createChannelRowBuilder(kind, plan.columns, plan.dedupe),
+      data,
+      deadlineAt,
+      sink: rowSink,
+      startedAt,
+    })
+    stage = "resolveTargets"
     targets = await channelPostCommentExportService.resolveTargets({
       postIds: data.postIds,
       workspaceId,
@@ -253,9 +328,8 @@ export const exportChannelPostComments = async (
     if (targets.length !== data.postIds.length) {
       throw new ChannelPostExportFailure("postNotFound")
     }
-    await upload.write(
-      `${UTF8_BOM}${toCsvRow(CHANNEL_POST_EXPORT_KINDS[kind].header)}`,
-    )
+    await upload.write(`${UTF8_BOM}${toCsvRow(plan.headerRow)}`)
+    stage = "read"
     for (failedAt = 0; failedAt < targets.length; failedAt++) {
       const target = targets[failedAt]
       if (!target) {
@@ -273,33 +347,36 @@ export const exportChannelPostComments = async (
         break
       }
     }
-    await sink.finish()
-    if (!(await isStillWanted(ids))) {
+    stage = "finish"
+    await rowSink.finish()
+    const notWanted = await whyNotWanted(ids)
+    if (notWanted) {
       // The file was purged, settled elsewhere or its owner blocked while this
       // ran: finishing would store an object nothing points at.
       await abortQuietly(upload, fileId)
-      // A no-op when the row is gone or already settled; frees a blocked owner's file.
-      await failBlockedChannelPostExport(data)
+      await settleUnwanted(data, notWanted)
       return
     }
     await upload.finish()
     await channelPostCommentExportService.complete({
       ...ids,
       bytes: upload.bytesWritten(),
-      rowCount: sink.rowCount(),
-      truncated: truncated || sink.truncated(),
+      rowCount: rowSink.rowCount(),
+      truncated: truncated || rowSink.truncated(),
     })
   } catch (error) {
-    await abortQuietly(upload, fileId)
+    if (upload) {
+      await abortQuietly(upload, fileId)
+    }
     const reason = classifyExportFailure(channelOf(targets, failedAt), error)
     logger.warn(
-      { err: error, fileId, reason, workspaceId },
+      { err: error, fileId, reason, stage, workspaceId },
       "channelPostExport: the export failed",
     )
     await channelPostCommentExportService.fail({
       ...ids,
       reason,
-      rowCount: sink.rowCount(),
+      rowCount: sink?.rowCount() ?? 0,
     })
   }
 }

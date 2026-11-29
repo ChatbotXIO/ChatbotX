@@ -12730,7 +12730,38 @@
       "rowsDone": "De lijst met berichten is geëxporteerd.",
       "rowsTruncated": "De lijst is afgekapt bij de berichtlimiet. Verfijn de filters om de rest te exporteren.",
       "sourceStored": "Opgeslagen gegevens",
-      "sourceChannel": "Lezen vanaf het kanaal"
+      "sourceChannel": "Lezen vanaf het kanaal",
+      "columns": {
+        "commentId": "Reactie-ID",
+        "createdAt": "Aangemaakt op",
+        "firstCommentAt": "Eerste reactie op",
+        "post": "Bericht",
+        "customer": "Naam afzender",
+        "senderId": "Afzender-ID",
+        "hidden": "Is verborgen",
+        "text": "Bericht",
+        "email": "E-mail",
+        "tags": "Tags",
+        "hasPhone": "Heeft telefoonnummer",
+        "phone": "Telefoonnummer",
+        "conversationLink": "Livechat-link",
+        "assignee": "Toegewezen beheerder"
+      },
+      "dialog": {
+        "description": "Kies waar gelezen wordt en wat het bestand bevat.",
+        "source": "Gegevensbron",
+        "columns": "Kolommen",
+        "columnsPlaceholder": "Kolommen selecteren",
+        "dedupe": "Dubbele verwijderen",
+        "dedupePhonesHint": "Eén rij per telefoonnummer.",
+        "dedupeEmailsHint": "Eén rij per e-mailadres.",
+        "tags": "Tags",
+        "tagsHint": "Houdt alleen reacties van contacten die alle geselecteerde tags hebben.",
+        "tagsMax": "Kies maximaal {max} tags.",
+        "tagsLoading": "Tags laden...",
+        "noTags": "Deze werkruimte heeft nog geen tags.",
+        "submit": "CSV downloaden"
+      }
     },
     "showAllPosts": "Ook berichten zonder reacties tonen",
     "noCaption": "Geen tekst",
@@ -12848,7 +12879,8 @@
       "delete": "Reactie verwijderen",
       "confirmDelete": "Klik nogmaals om te verwijderen",
       "hidden": "Verborgen",
-      "unknownAuthor": "Onbekende klant"
+      "unknownAuthor": "Onbekende klant",
+      "repliesTo": "Reacties op {name}"
     },
     "state": {
       "noChannelTitle": "Geen kanaal verbonden",

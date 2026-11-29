@@ -656,7 +656,7 @@ caption (Facebook `message`, Instagram `caption`, Threads `text`, TikTok `captio
   (`comment-automation:post-caption:{integrationId}:{postId}`, 10 min) → the channel API
   (`getPostDetails` contact handler for Meta, Threads `getPostDetails` action,
   `tiktokIntegrationService.getPostDetails`) with a 10 s timeout → on failure the caption
-  saved on `ChannelPost` (Facebook/Instagram only). "Unreadable" is cached for 60 s.
+  saved on `ChannelPost` (every channel whose posts are tracked). "Unreadable" is cached for 60 s.
   The 10-minute cache is why an owner who edits `#vip` into a post sees it apply within
   ~10 minutes.
 - **Unreadable caption = not answered** (`postCaptionUnavailable`). TikTok needs the

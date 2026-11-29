@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import { ChatbotXException } from "../src/errors"
 
 const mocks = vi.hoisted(() => ({
   assertRoom: vi.fn(),
+  assigneeNames: vi.fn(),
+  requireLiveTags: vi.fn(),
   commenterEmail: vi.fn(),
   charge: vi.fn(),
   findByIds: vi.fn(),
@@ -19,6 +22,14 @@ vi.mock("../src/channel-post/comments.service", () => ({
 
 vi.mock("../src/channel-post/management.service", () => ({
   channelPostManagementService: { list: mocks.listPosts },
+}))
+
+vi.mock("../src/tag/service", () => ({
+  tagService: { requireLiveTags: mocks.requireLiveTags },
+}))
+
+vi.mock("../src/platform/settings", () => ({
+  resolveTenantSettings: async () => ({ appUrl: "https://app.test" }),
 }))
 
 vi.mock("../src/message-usage/service", () => ({
@@ -77,6 +88,7 @@ beforeEach(() => {
   // page read is recorded on `mergeView` together with what the reader was opened with.
   mocks.commenterEmail.mockReturnValue(null)
   mocks.openReader.mockImplementation(async (readerInput: object) => ({
+    assigneeNames: mocks.assigneeNames,
     commenterEmail: mocks.commenterEmail,
     posts: await mocks.findByIds(),
     preloadCommenters: mocks.preloadCommenters,
@@ -85,6 +97,8 @@ beforeEach(() => {
     threadsCapped: false,
   }))
   mocks.preloadCommenters.mockResolvedValue(undefined)
+  mocks.requireLiveTags.mockResolvedValue([])
+  mocks.assigneeNames.mockResolvedValue(new Map())
   mocks.findByIds.mockResolvedValue([
     { caption: "Flash sale", externalPostId: "ext-1", id: "p1" },
     { caption: null, externalPostId: "ext-2", id: "p2" },
@@ -554,6 +568,7 @@ describe("channelPostExportService.build — cost", () => {
     })
 
     expect(mocks.openReader).toHaveBeenCalledWith({
+      allTagIds: [],
       canViewEmailAndPhone: false,
       hasPhone: undefined,
       includeAvatars: false,
@@ -836,5 +851,214 @@ describe("channelPostExportService.build — rows", () => {
 
     expect(mocks.assertRoom).not.toHaveBeenCalled()
     expect(mocks.charge).not.toHaveBeenCalled()
+  })
+})
+
+const OPTIONS_FILE_NAME = /^post_multiple_comments_\d{14}\.csv$/
+
+describe("channelPostExportService.build - options", () => {
+  test("options that change nothing give the bytes, name and reader call of no options", async () => {
+    const plain = await channelPostExportService.build(base)
+    const same = await channelPostExportService.build({
+      ...base,
+      options: { dedupe: "kindDefault", headerStyle: "keys" },
+    })
+
+    expect(same.csv).toBe(plain.csv)
+    expect(same.fileName).toBe(plain.fileName)
+  })
+
+  test("writes the picked columns in order under the given header row", async () => {
+    const file = await channelPostExportService.build({
+      ...base,
+      headerRow: ["Phone number", "Message"],
+      options: {
+        columns: ["phone", "text"],
+        headerStyle: "labels",
+        locale: "vi",
+      },
+    })
+
+    expect(lines(file.csv)).toEqual([
+      '"Phone number","Message"',
+      '"0901234567","hello"',
+    ])
+    expect(file.fileName).toMatch(OPTIONS_FILE_NAME)
+  })
+
+  test("writes the new comment columns", async () => {
+    mocks.mergeView.mockResolvedValue({
+      items: [
+        comment({
+          author: {
+            ...author("k1", "An", "0901234567"),
+            tags: [{ id: "t", name: "VIP" }],
+          },
+          conversationId: "conv-9",
+        }),
+      ],
+    })
+    mocks.commenterEmail.mockReturnValue("An@Example.com")
+    mocks.assigneeNames.mockResolvedValue(new Map([["conv-9", "Linh"]]))
+
+    const file = await channelPostExportService.build({
+      ...base,
+      options: {
+        columns: [
+          "commentId",
+          "senderId",
+          "email",
+          "tags",
+          "hasPhone",
+          "conversationLink",
+          "assignee",
+        ],
+      },
+    })
+
+    expect(lines(file.csv)[1]).toBe(
+      '"c1","k1","an@example.com","VIP","true","https://app.test/space/ws-1/inbox?conversationId=conv-9","Linh"',
+    )
+    expect(mocks.assigneeNames).toHaveBeenCalledTimes(1)
+  })
+
+  test("reads assignees and builds links only when those columns are picked", async () => {
+    await channelPostExportService.build({
+      ...base,
+      options: { columns: ["post"] },
+    })
+
+    expect(mocks.assigneeNames).not.toHaveBeenCalled()
+  })
+
+  test("a protected column picked without the permission is a 403 before anything is read", async () => {
+    await expect(
+      channelPostExportService.build({
+        ...base,
+        canViewEmailAndPhone: false,
+        options: { columns: ["assignee"] },
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    expect(mocks.openReader).not.toHaveBeenCalled()
+    expect(mocks.assertRoom).not.toHaveBeenCalled()
+  })
+
+  test("formula characters are neutralised in every picked column and in translated headers", async () => {
+    mocks.mergeView.mockResolvedValue({
+      items: [
+        comment({
+          author: author("k1", "=cmd", "+84901234567"),
+          text: "@SUM(1)",
+        }),
+      ],
+    })
+
+    const file = await channelPostExportService.build({
+      ...base,
+      headerRow: ["=Header", "-Name", "+Phone", "@Text"],
+      options: { columns: ["post", "customer", "phone", "text"] },
+    })
+
+    expect(lines(file.csv)).toEqual([
+      '"\'=Header","\'-Name","\'+Phone","\'@Text"',
+      '"Flash sale","\'=cmd","\'+84901234567","\'@SUM(1)"',
+    ])
+  })
+
+  test("a tag filter reaches the reader and is checked against the workspace's live tags", async () => {
+    await channelPostExportService.build({
+      ...base,
+      options: { tagIds: ["7", "7", "8"] },
+    })
+
+    expect(mocks.requireLiveTags).toHaveBeenCalledWith({
+      tagIds: ["7", "8"],
+      workspaceId: "ws-1",
+    })
+    expect(mocks.openReader).toHaveBeenCalledWith(
+      expect.objectContaining({ allTagIds: ["7", "8"] }),
+    )
+  })
+
+  test("a tag that is not a live tag of the workspace is a 422 naming tagIds", async () => {
+    mocks.requireLiveTags.mockRejectedValue(
+      new ChatbotXException("Tag not found", "notFound", 404),
+    )
+
+    await expect(
+      channelPostExportService.build({ ...base, options: { tagIds: ["7"] } }),
+    ).rejects.toMatchObject({ field: "tagIds", httpStatusCode: 422 })
+    expect(mocks.openReader).not.toHaveBeenCalled()
+  })
+
+  test("phones: byValue keeps one row per number, none keeps every comment, kindDefault one per contact", async () => {
+    mocks.mergeView.mockResolvedValue({
+      items: [
+        comment({ author: author("k1", "An", "0901234567"), id: "m1" }),
+        comment({ author: author("k2", "Binh", "0901234567"), id: "m2" }),
+        comment({ author: author("k1", "An", "0901234567"), id: "m3" }),
+      ],
+    })
+    const rowsFor = async (dedupe: "byValue" | "kindDefault" | "none") =>
+      lines(
+        (
+          await channelPostExportService.build({
+            ...base,
+            kind: "phones",
+            options: { columns: ["customer", "phone"], dedupe },
+          })
+        ).csv,
+      ).length - 1
+
+    expect(await rowsFor("kindDefault")).toBe(2)
+    expect(await rowsFor("byValue")).toBe(1)
+    expect(await rowsFor("none")).toBe(3)
+  })
+
+  test("a tag filter that only checked the newest threads flags the file truncated", async () => {
+    mocks.openReader.mockImplementationOnce(async () => ({
+      assigneeNames: mocks.assigneeNames,
+      commenterEmail: mocks.commenterEmail,
+      posts: await mocks.findByIds(),
+      preloadCommenters: mocks.preloadCommenters,
+      readPage: () => mocks.mergeView(),
+      threadsCapped: true,
+    }))
+
+    const file = await channelPostExportService.build({
+      ...base,
+      options: { tagIds: ["7"] },
+    })
+
+    expect(file.truncated).toBe(true)
+  })
+
+  test("comments refuse byValue with a 422 naming dedupe", async () => {
+    await expect(
+      channelPostExportService.build({
+        ...base,
+        options: { dedupe: "byValue" },
+      }),
+    ).rejects.toMatchObject({ field: "dedupe", httpStatusCode: 422 })
+  })
+
+  test("a posts-list export refuses options", async () => {
+    await expect(
+      channelPostExportService.build({
+        canViewEmailAndPhone: true,
+        kind: "rows",
+        options: { columns: ["post"] },
+        workspaceId: "ws-1",
+      }),
+    ).rejects.toMatchObject({ field: "options", httpStatusCode: 422 })
+  })
+
+  test("an options export charges one message, like any other", async () => {
+    await channelPostExportService.build({
+      ...base,
+      options: { columns: ["post"] },
+    })
+
+    expect(mocks.charge).toHaveBeenCalledTimes(1)
   })
 })

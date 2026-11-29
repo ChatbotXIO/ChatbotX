@@ -93,6 +93,8 @@ export type PostCommentItem = {
   author: PostCommentAuthor | null
   /** The channel's own id of the comment. */
   commentId: string | null
+  /** The conversation (the commenter's thread under the post) the comment sits in. */
+  conversationId: string
   createdAt: Date
   /** `true` when the comment is hidden on the channel. */
   hidden: boolean
@@ -125,6 +127,12 @@ export const PHONE_DATA_UNAVAILABLE_MESSAGE =
   "Phone numbers are not available to this caller."
 
 type ReaderInput = {
+  /**
+   * Only the threads of contacts that have every one of these tags (live tags
+   * of the workspace; the caller checked them). A comment whose contact was
+   * deleted has no tags and is left out.
+   */
+  allTagIds?: string[]
   /**
    * May the caller see phone numbers? Without it the phone filter is refused and
    * a text search runs over the text as that caller sees it, numbers masked.
@@ -163,6 +171,11 @@ export type CommentReader = {
    * `preloadCommenters` ran. Never part of a comment's output.
    */
   commenterEmail: (contactId: string) => string | null
+  /**
+   * The assignee's name of each given conversation, one query; conversations
+   * with no assignee are absent. For the export path only.
+   */
+  assigneeNames: (conversationIds: string[]) => Promise<Map<string, string>>
   /**
    * How many comments of these posts carry a phone number, stopping at `limit`
    * (`capped`: the count is then only that lower bound).
@@ -215,7 +228,7 @@ const unique = <Value>(values: Value[]): Value[] => Array.from(new Set(values))
 
 type PostThread = Awaited<
   ReturnType<typeof postCommentRepository.findThreads>
->[number]
+>["threads"][number]
 type PostContactInbox = Awaited<
   ReturnType<typeof postCommentRepository.findContactInboxes>
 >[number]
@@ -232,6 +245,7 @@ type ReaderScope = {
   filter: {
     contactInboxIds: string[]
     conversationIds: string[]
+    excludePageReplies: boolean | undefined
     hasPhone: boolean | undefined
     redactPhones: boolean
     search: string | undefined
@@ -303,6 +317,7 @@ const toCommentItem = (
       avatarByContactId,
     ),
     commentId: comment.sourceId,
+    conversationId: comment.conversationId,
     createdAt: comment.createdAt,
     id: comment.id,
     page:
@@ -363,6 +378,15 @@ class ChannelPostCommentsService extends BaseService {
     let preloaded: Map<string, PostCommenter> | null = null
 
     return {
+      assigneeNames: async (conversationIds) =>
+        new Map(
+          (
+            await postCommentRepository.findAssigneeNames({
+              conversationIds,
+              workspaceId,
+            })
+          ).map((row) => [row.conversationId, row.name]),
+        ),
       commenterEmail: (contactId) =>
         canViewEmailAndPhone
           ? (preloaded?.get(contactId)?.email ?? null)
@@ -468,13 +492,15 @@ class ChannelPostCommentsService extends BaseService {
     postIds: string[],
   ): Promise<ReaderScope> {
     const posts = await this.requirePosts(input.workspaceId, postIds)
-    const threads = await postCommentRepository.findThreads({
-      posts: posts.map((post) => ({
-        externalPostId: post.externalPostId,
-        inboxId: post.inboxId,
-      })),
-      workspaceId: input.workspaceId,
-    })
+    const { candidatesCapped, threads } =
+      await postCommentRepository.findThreads({
+        allTagIds: input.allTagIds,
+        posts: posts.map((post) => ({
+          externalPostId: post.externalPostId,
+          inboxId: post.inboxId,
+        })),
+        workspaceId: input.workspaceId,
+      })
     // How each commenter reaches the posts' inboxes: a comment is read only
     // where its contact inbox is one of these, and belongs to the post of that
     // contact inbox's inbox, so a contact merged across inboxes never mixes them.
@@ -511,6 +537,8 @@ class ChannelPostCommentsService extends BaseService {
       filter: {
         contactInboxIds,
         conversationIds,
+        // A tag filter selects customers: the page's own replies in their threads are no customer comment.
+        excludePageReplies: (input.allTagIds?.length ?? 0) > 0 || undefined,
         hasPhone: input.hasPhone || undefined,
         redactPhones: !input.canViewEmailAndPhone,
         search: input.search,
@@ -521,7 +549,8 @@ class ChannelPostCommentsService extends BaseService {
       threadByConversation,
       threads,
       // At the cap there may be more threads than were returned.
-      threadsCapped: threads.length >= MAX_COMMENT_THREADS_PER_READ,
+      threadsCapped:
+        candidatesCapped || threads.length >= MAX_COMMENT_THREADS_PER_READ,
     }
   }
 

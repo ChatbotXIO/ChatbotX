@@ -33,11 +33,10 @@ import type { ReactNode } from "react"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
 import { PostPerformance } from "@/features/post-analytics/components/post-performance"
 import { useClipboard } from "@/hooks/use-clipboard"
-import type { useChannelCommentExport } from "../hooks/use-channel-comment-export"
-import { useDownloadPostsExport } from "../hooks/use-download-posts-export"
 import { useManagedPostActions } from "../hooks/use-managed-post-actions"
 import { capabilityOfChannel } from "../lib/post-capability"
 import { resolvePostTile } from "../lib/post-type-style"
+import type { PostsExportKind } from "../lib/posts-list-input"
 import { PostAuthorValue } from "./post-author-label"
 import { PostDownloadItems } from "./post-download-items"
 import type { ManagedPost } from "./post-row"
@@ -85,7 +84,7 @@ const InfoRow = ({
 
 type PostDetailBodyProps = {
   canViewPhones: boolean
-  channelExport: ReturnType<typeof useChannelCommentExport>
+  onOpenDownload: (post: ManagedPost, kind: PostsExportKind) => void
   onOpenComments: (post: ManagedPost) => void
   post: ManagedPost
   readOnly: boolean
@@ -94,7 +93,7 @@ type PostDetailBodyProps = {
 
 const PostDetailBody = ({
   canViewPhones,
-  channelExport,
+  onOpenDownload,
   onOpenComments,
   post,
   readOnly,
@@ -104,7 +103,6 @@ const PostDetailBody = ({
   const format = useFormatter()
   const { handleCopy } = useClipboard()
   const actions = useManagedPostActions(workspaceId)
-  const storedExport = useDownloadPostsExport(workspaceId)
 
   const capability = capabilityOfChannel(post.channel)
   const reportsCounts = capability?.counts === true
@@ -376,10 +374,8 @@ const PostDetailBody = ({
             <DropdownMenuContent align="start" className="w-60">
               <PostDownloadItems
                 canViewContactData={canViewPhones}
-                channelExport={channelExport}
-                post={post}
+                onOpenDownload={(kind) => onOpenDownload(post, kind)}
                 readOnly={readOnly}
-                storedExport={storedExport}
               />
             </DropdownMenuContent>
           </DropdownMenu>
@@ -395,7 +391,7 @@ const PostDetailBody = ({
  */
 export const PostDetailSheet = ({
   canViewPhones,
-  channelExport,
+  onOpenDownload,
   onOpenChange,
   onOpenComments,
   post,
@@ -403,7 +399,7 @@ export const PostDetailSheet = ({
   workspaceId,
 }: {
   canViewPhones: boolean
-  channelExport: ReturnType<typeof useChannelCommentExport>
+  onOpenDownload: (post: ManagedPost, kind: PostsExportKind) => void
   onOpenChange: (open: boolean) => void
   onOpenComments: (post: ManagedPost) => void
   post: ManagedPost | null
@@ -415,8 +411,8 @@ export const PostDetailSheet = ({
       {post ? (
         <PostDetailBody
           canViewPhones={canViewPhones}
-          channelExport={channelExport}
           onOpenComments={onOpenComments}
+          onOpenDownload={onOpenDownload}
           post={post}
           readOnly={readOnly}
           workspaceId={workspaceId}

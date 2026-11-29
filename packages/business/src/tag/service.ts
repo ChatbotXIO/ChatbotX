@@ -142,6 +142,8 @@ class TagService extends BaseService {
     page: number
     perPage: number
     contactId?: string | null
+    /** Hide tags whose name starts with any of these (case-sensitive). */
+    excludeNamePrefixes?: readonly string[]
   }) {
     return await tagRepository.listOptions(input)
   }

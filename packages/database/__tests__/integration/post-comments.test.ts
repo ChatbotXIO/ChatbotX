@@ -16,10 +16,10 @@ import {
   PHONE_NUMBER_SQL_PATTERN,
   redactPhoneNumbers,
 } from "@chatbotx.io/utils/has-phone-number"
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
-import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
 import { relations } from "../../src/relations"
 import {
   MAX_COMMENT_THREADS_PER_READ,
@@ -28,9 +28,23 @@ import {
 import { channelPostManagementRepository } from "../../src/repositories/channel-post/management"
 // biome-ignore lint/performance/noNamespaceImport: mirrors the database client schema registration
 import * as schema from "../../src/schema"
+import { ShardedMessageRepository } from "../../src/sharding/message/repository/sharded-message-repository"
 import { realDatabaseUrl } from "./database-url"
 
+// The shard-range lookup of the message repository is cached in Redis; the
+// test reads straight through.
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
+  withCache: (_key: string, factory: () => unknown) => factory(),
+}))
+
 const databaseUrl = realDatabaseUrl()
+
+type FindThreadsInput = Parameters<typeof postCommentRepository.findThreads>[0]
+
+/** The threads of a lookup (its cap flag is read through `postCommentRepository.findThreads` itself). */
+const threadsOf = async (input: FindThreadsInput) =>
+  (await postCommentRepository.findThreads(input)).threads
 
 type Fixture = {
   contactIds: string[]
@@ -56,7 +70,11 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     mergedContactId: string
     mergedConversationId: string
     mergedContactInboxIds: { inboxId: string; id: string }[]
+    vipTagId: string
+    goneTagId: string
   } = {
+    goneTagId: "",
+    vipTagId: "",
     dupContactId: "",
     dupConversationId: "",
     mergedContactId: "",
@@ -152,6 +170,8 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
         },
       ])
       .returning({ id: schema.tagModel.id })
+    extra.vipTagId = vip.id
+    extra.goneTagId = gone.id
     await database.insert(schema.contactsToTagsModel).values([
       { contactId: contacts[0].id, tagId: vip.id },
       { contactId: contacts[0].id, tagId: gone.id },
@@ -320,7 +340,7 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     const keyB = () => ({ externalPostId: postB, inboxId: fixture.inboxId })
 
     test("returns the conversations of the post, in its inbox, most recently active first", async () => {
-      const threads = await postCommentRepository.findThreads({
+      const threads = await threadsOf({
         posts: [keyA()],
         workspaceId: fixture.workspaceId,
       })
@@ -336,7 +356,7 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     })
 
     test("a post of the other inbox that shares the external id gets its own threads", async () => {
-      const threads = await postCommentRepository.findThreads({
+      const threads = await threadsOf({
         posts: [{ externalPostId: postA, inboxId: fixture.otherInboxId }],
         workspaceId: fixture.workspaceId,
       })
@@ -347,7 +367,7 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     })
 
     test("never returns the direct-message conversation or another workspace's thread", async () => {
-      const threads = await postCommentRepository.findThreads({
+      const threads = await threadsOf({
         posts: [keyA(), keyB()],
         workspaceId: fixture.workspaceId,
       })
@@ -359,7 +379,7 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     })
 
     test("merges several posts in one query and tags each thread with its post", async () => {
-      const threads = await postCommentRepository.findThreads({
+      const threads = await threadsOf({
         posts: [keyA(), keyB()],
         workspaceId: fixture.workspaceId,
       })
@@ -376,7 +396,7 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     })
 
     test("a contact with two contact-inbox rows in the inbox still yields one thread", async () => {
-      const threads = await postCommentRepository.findThreads({
+      const threads = await threadsOf({
         posts: [{ externalPostId: postDup, inboxId: fixture.inboxId }],
         workspaceId: fixture.workspaceId,
       })
@@ -393,7 +413,7 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     test("duplicated contact-inbox rows do not use the cap twice", async () => {
       // Every thread of the read counts once towards the cap: the whole fixture
       // of the workspace, asked for at once, has exactly one row per conversation.
-      const threads = await postCommentRepository.findThreads({
+      const threads = await threadsOf({
         posts: [
           { externalPostId: postA, inboxId: fixture.inboxId },
           { externalPostId: postB, inboxId: fixture.inboxId },
@@ -410,14 +430,14 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
     })
 
     test("a contact merged across two inboxes yields one thread, also when both inboxes' posts are asked for", async () => {
-      const both = await postCommentRepository.findThreads({
+      const both = await threadsOf({
         posts: [
           { externalPostId: postMerged, inboxId: fixture.inboxId },
           { externalPostId: postMerged, inboxId: fixture.otherInboxId },
         ],
         workspaceId: fixture.workspaceId,
       })
-      const onlyA = await postCommentRepository.findThreads({
+      const onlyA = await threadsOf({
         posts: [{ externalPostId: postMerged, inboxId: fixture.inboxId }],
         workspaceId: fixture.workspaceId,
       })
@@ -446,6 +466,303 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
       } finally {
         await client.query("RESET enable_seqscan")
       }
+    })
+  })
+
+  describe("findThreads with allTagIds", () => {
+    const keyA = () => ({ externalPostId: postA, inboxId: fixture.inboxId })
+
+    test("keeps only the threads of contacts that have the tag", async () => {
+      const threads = await threadsOf({
+        allTagIds: [extra.vipTagId],
+        posts: [keyA()],
+        workspaceId: fixture.workspaceId,
+      })
+
+      expect(threads.map((thread) => thread.contactId)).toEqual([
+        fixture.contactIds[0],
+      ])
+    })
+
+    test("a contact must have every tag: one missing tag leaves no thread", async () => {
+      const threads = await threadsOf({
+        allTagIds: [extra.vipTagId, extra.goneTagId],
+        posts: [keyA()],
+        workspaceId: fixture.workspaceId,
+      })
+
+      // The second tag is deleted: it never counts, so the contact does not have both.
+      expect(threads).toEqual([])
+    })
+
+    test("two live tags where the contact has only one match nothing; with both they match", async () => {
+      const database = drizzle({ client, relations, schema })
+      const [second] = await database
+        .insert(schema.tagModel)
+        .values({ name: `Second ${suffix}`, workspaceId: fixture.workspaceId })
+        .returning({ id: schema.tagModel.id })
+      const lookup = () =>
+        threadsOf({
+          allTagIds: [extra.vipTagId, second.id],
+          posts: [keyA()],
+          workspaceId: fixture.workspaceId,
+        })
+
+      expect(await lookup()).toEqual([])
+
+      await database.insert(schema.contactsToTagsModel).values({
+        contactId: fixture.contactIds[0] ?? "",
+        tagId: second.id,
+      })
+
+      expect((await lookup()).map((thread) => thread.contactId)).toEqual([
+        fixture.contactIds[0],
+      ])
+
+      // Leave the fixture as other tests expect it.
+      await database
+        .delete(schema.contactsToTagsModel)
+        .where(eq(schema.contactsToTagsModel.tagId, second.id))
+    })
+
+    test("the tag filter checks only the newest candidates: a match beyond the cap is not read and the result says so", async () => {
+      // Post A's candidates, newest first: contact 1 (no tag), contact 0 (VIP).
+      const capped = await postCommentRepository.findThreads({
+        allTagIds: [extra.vipTagId],
+        maxThreads: 1,
+        posts: [keyA()],
+        workspaceId: fixture.workspaceId,
+      })
+      const roomy = await postCommentRepository.findThreads({
+        allTagIds: [extra.vipTagId],
+        maxThreads: 2,
+        posts: [keyA()],
+        workspaceId: fixture.workspaceId,
+      })
+
+      expect(capped).toEqual({ candidatesCapped: true, threads: [] })
+      expect(roomy.candidatesCapped).toBe(false)
+      expect(roomy.threads.map((thread) => thread.contactId)).toEqual([
+        fixture.contactIds[0],
+      ])
+    })
+
+    test("several posts: the filter runs over their merged newest threads and keeps the order", async () => {
+      const threads = await threadsOf({
+        allTagIds: [extra.vipTagId],
+        posts: [keyA(), { externalPostId: postB, inboxId: fixture.inboxId }],
+        workspaceId: fixture.workspaceId,
+      })
+
+      // Contact 0 (VIP) commented on both posts; post B's thread is the newer one.
+      expect(threads.map((thread) => thread.postExternalId)).toEqual([
+        postB,
+        postA,
+      ])
+      expect(new Set(threads.map((thread) => thread.contactId))).toEqual(
+        new Set([fixture.contactIds[0]]),
+      )
+    })
+
+    test("without tags the cap is the plain limit and never reports candidates", async () => {
+      const result = await postCommentRepository.findThreads({
+        maxThreads: 1,
+        posts: [keyA()],
+        workspaceId: fixture.workspaceId,
+      })
+
+      expect(result.candidatesCapped).toBe(false)
+      expect(result.threads.map((thread) => thread.contactId)).toEqual([
+        fixture.contactIds[1],
+      ])
+    })
+
+    test("the matches keep the newest-first order of the unfiltered lookup", async () => {
+      const database = drizzle({ client, relations, schema })
+      await database.insert(schema.contactsToTagsModel).values({
+        contactId: fixture.contactIds[1] ?? "",
+        tagId: extra.vipTagId,
+      })
+      try {
+        const threads = await threadsOf({
+          allTagIds: [extra.vipTagId],
+          posts: [keyA()],
+          workspaceId: fixture.workspaceId,
+        })
+
+        expect(threads.map((thread) => thread.contactId)).toEqual([
+          fixture.contactIds[1],
+          fixture.contactIds[0],
+        ])
+        expect(Object.keys(threads[0] ?? {}).sort()).toEqual([
+          "contactId",
+          "id",
+          "postExternalId",
+        ])
+      } finally {
+        await database
+          .delete(schema.contactsToTagsModel)
+          .where(
+            and(
+              eq(
+                schema.contactsToTagsModel.contactId,
+                fixture.contactIds[1] ?? "",
+              ),
+              eq(schema.contactsToTagsModel.tagId, extra.vipTagId),
+            ),
+          )
+      }
+    })
+
+    test("an unknown tag matches nothing and a repeated tag counts once", async () => {
+      expect(
+        await threadsOf({
+          allTagIds: ["1"],
+          posts: [keyA()],
+          workspaceId: fixture.workspaceId,
+        }),
+      ).toEqual([])
+      expect(
+        (
+          await threadsOf({
+            allTagIds: [extra.vipTagId, extra.vipTagId],
+            posts: [keyA()],
+            workspaceId: fixture.workspaceId,
+          })
+        ).length,
+      ).toBe(1)
+    })
+
+    test("no tag filter returns every thread, as before", async () => {
+      const threads = await threadsOf({
+        allTagIds: [],
+        posts: [keyA()],
+        workspaceId: fixture.workspaceId,
+      })
+
+      expect(threads.length).toBeGreaterThanOrEqual(2)
+    })
+  })
+
+  describe("excludePageReplies on real messages", () => {
+    test("a tagged contact's thread lists the customer's comment only with the flag, both without it", async () => {
+      const database = drizzle({ client, relations, schema })
+      const contactId = fixture.contactIds[0] ?? ""
+      const conversationId = conversationIds[0] ?? ""
+      const [contactInbox] = await database
+        .select({ id: schema.contactInboxModel.id })
+        .from(schema.contactInboxModel)
+        .where(
+          and(
+            eq(schema.contactInboxModel.contactId, contactId),
+            eq(schema.contactInboxModel.inboxId, fixture.inboxId),
+          ),
+        )
+      const base = {
+        contactInboxId: contactInbox?.id ?? "",
+        contentType: "text" as const,
+        conversationId,
+        type: "comment" as const,
+        workspaceId: fixture.workspaceId,
+      }
+      const [incoming, outgoing] = await database
+        .insert(schema.messageModel)
+        .values([
+          {
+            ...base,
+            messageType: "incoming",
+            senderType: "contact",
+            text: "customer comment",
+          },
+          {
+            ...base,
+            messageType: "outgoing",
+            senderType: "user",
+            text: "page reply",
+          },
+        ])
+        .returning({ id: schema.messageModel.id })
+      const shard = {
+        id: "local",
+        shard: { id: "local" },
+        shardId: "local",
+        startTime: new Date(0),
+        endTime: null,
+      }
+      const repository = new ShardedMessageRepository({
+        getShardsForTimeRange: async () => [shard],
+        getWriteShardInfo: async () => null,
+        withShardClientForRead: (
+          _shard: unknown,
+          run: (db: typeof database) => Promise<unknown>,
+        ) => run(database),
+      } as never)
+      const listed = async (excludePageReplies: boolean | undefined) =>
+        (
+          await repository.listComments({
+            filter: {
+              contactInboxIds: [contactInbox?.id ?? ""],
+              conversationIds: [conversationId],
+              excludePageReplies,
+            },
+            pagination: { limit: 10 },
+            workspaceId: fixture.workspaceId,
+          })
+        ).data
+          .map((comment) => comment.id)
+          .sort()
+
+      try {
+        expect(await listed(true)).toEqual([incoming?.id])
+        expect(await listed(undefined)).toEqual(
+          [incoming?.id, outgoing?.id].sort(),
+        )
+      } finally {
+        await database
+          .delete(schema.messageModel)
+          .where(eq(schema.messageModel.conversationId, conversationId))
+      }
+    })
+  })
+
+  describe("findAssigneeNames", () => {
+    test("names the assignee of each conversation in one query and skips unassigned ones", async () => {
+      const database = drizzle({ client, relations, schema })
+      await database
+        .update(schema.userModel)
+        .set({ name: "Linh Admin" })
+        .where(eq(schema.userModel.id, fixture.userId))
+      await database
+        .update(schema.conversationModel)
+        .set({ assignedUserId: fixture.userId })
+        .where(eq(schema.conversationModel.id, conversationIds[0] ?? ""))
+
+      const names = await postCommentRepository.findAssigneeNames({
+        conversationIds: conversationIds.slice(0, 2),
+        workspaceId: fixture.workspaceId,
+      })
+
+      expect(names).toEqual([
+        { conversationId: conversationIds[0], name: "Linh Admin" },
+      ])
+    })
+
+    test("never reads another workspace's conversation", async () => {
+      expect(
+        await postCommentRepository.findAssigneeNames({
+          conversationIds: conversationIds.slice(0, 1),
+          workspaceId: otherWorkspaceId,
+        }),
+      ).toEqual([])
+    })
+
+    test("an empty list reads nothing", async () => {
+      expect(
+        await postCommentRepository.findAssigneeNames({
+          conversationIds: [],
+          workspaceId: fixture.workspaceId,
+        }),
+      ).toEqual([])
     })
   })
 

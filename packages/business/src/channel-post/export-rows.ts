@@ -1,17 +1,23 @@
 import type { ChannelPostComment } from "@chatbotx.io/sdk"
 import type { CsvCell } from "@chatbotx.io/utils/csv"
 import { findEmail } from "@chatbotx.io/utils/find-email"
-import {
-  findPhoneNumber,
-  redactPhoneNumbers,
-} from "@chatbotx.io/utils/has-phone-number"
+import { findPhoneNumber } from "@chatbotx.io/utils/has-phone-number"
 import type { PostCommentItem } from "./comments.service"
+import {
+  type ChannelPostExportColumn,
+  channelCells,
+  type StoredColumnContext,
+  storedCells,
+  storedEmail,
+  storedPhone,
+} from "./export-columns"
 import type { ChannelPostCommentExportKind } from "./export-kinds"
+import type { ChannelPostExportDedupe } from "./export-options"
 
 /**
- * What one comment adds to an export. `key` is the value the kind deduplicates
- * on (`null`: every comment is a row); `at` is when the comment was written, so
- * the row kept for a key is the one of its first comment.
+ * What one comment adds to an export. `key` is the value the export
+ * deduplicates on (`null`: every comment is a row); `at` is when the comment
+ * was written, so the row kept for a key is the one of its first comment.
  */
 export type ExportRow = {
   at: Date | null
@@ -19,34 +25,29 @@ export type ExportRow = {
   row: CsvCell[]
 }
 
+/**
+ * Which comment becomes a row and what it deduplicates on: `key` is what the
+ * kind has always kept one row per, `valueKey` the phone number or email
+ * address itself (`byValue`). Both `null` for a kind that writes every comment.
+ */
+type ExportEntry = { key: string | null; valueKey: string | null }
+
+/** The key a row deduplicates on under `dedupe`. */
+const DEDUPE_KEYS: Record<
+  ChannelPostExportDedupe,
+  (entry: ExportEntry) => string | null
+> = {
+  byValue: (entry) => entry.valueKey,
+  kindDefault: (entry) => entry.key,
+  none: () => null,
+}
+
+const EVERY_COMMENT: ExportEntry = { key: null, valueKey: null }
+
 // ── Source `stored`: comments read from the message table ───────────────────
 
-type StoredRowContext = {
-  /** The contact's email; `null` when the caller may not see it or the contact has none. */
-  contactEmail: string | null
-  /** What the file calls the post (its caption, else its channel id). */
-  postLabel: string
-}
-
-/** The customer's name, or the page's own name for a reply the page sent. */
-const storedCustomer = (comment: PostCommentItem): string =>
-  comment.page?.name ?? comment.author?.name ?? comment.author?.id ?? ""
-
-/** A page reply carries no phone of its own: the contact's number belongs to the customer. */
-const storedContactPhone = (comment: PostCommentItem): string =>
-  comment.sender === "page" ? "" : (comment.author?.phoneNumber ?? "")
-
-/** A comment's contact phone, else the number the customer wrote in the comment. */
-const storedPhone = (comment: PostCommentItem): string =>
-  comment.author?.phoneNumber ?? findPhoneNumber(comment.text ?? "") ?? ""
-
-const storedEmail = (
-  comment: PostCommentItem,
-  context: StoredRowContext,
-): string | null => {
-  const email = context.contactEmail ?? findEmail(comment.text ?? "")
-  return email === null ? null : email.toLowerCase()
-}
+/** What a stored row reads besides the comment: the column context without the kind (the builder knows it). */
+type StoredRowContext = Omit<StoredColumnContext, "kind">
 
 type StoredRowBuilder = (
   comment: PostCommentItem,
@@ -54,51 +55,45 @@ type StoredRowBuilder = (
 ) => ExportRow | null
 
 /** Only a customer's comment counts for contact data: a page reply is not their number or email. */
-export const STORED_ROW_BUILDERS: Record<
+const STORED_ENTRIES: Record<
   ChannelPostCommentExportKind,
-  StoredRowBuilder
+  (comment: PostCommentItem, context: StoredRowContext) => ExportEntry | null
 > = {
-  comments: (comment, { postLabel }) => ({
-    at: comment.createdAt,
-    key: null,
-    row: [
-      comment.createdAt.toISOString(),
-      postLabel,
-      storedCustomer(comment),
-      storedContactPhone(comment),
-      comment.text,
-      comment.hidden ? "true" : "false",
-    ],
-  }),
+  comments: () => EVERY_COMMENT,
   emails: (comment, context) => {
     const email = storedEmail(comment, context)
     if (comment.sender !== "contact" || email === null) {
       return null
     }
+    return { key: email, valueKey: email }
+  },
+  phones: (comment) => {
+    if (comment.sender !== "contact") {
+      return null
+    }
+    const key = comment.author?.id ?? comment.id
+    return { key, valueKey: storedPhone(comment) || key }
+  },
+}
+
+/** The row builder of a stored export: the kind's comments, the columns in order, the dedupe key. */
+export const createStoredRowBuilder = (
+  kind: ChannelPostCommentExportKind,
+  columns: readonly ChannelPostExportColumn[],
+  dedupe: ChannelPostExportDedupe,
+): StoredRowBuilder => {
+  const pickKey = DEDUPE_KEYS[dedupe]
+  return (comment, context) => {
+    const entry = STORED_ENTRIES[kind](comment, context)
+    if (entry === null) {
+      return null
+    }
     return {
       at: comment.createdAt,
-      key: email,
-      row: [
-        storedCustomer(comment),
-        email,
-        comment.createdAt.toISOString(),
-        context.postLabel,
-      ],
+      key: pickKey(entry),
+      row: storedCells(columns, comment, { ...context, kind }),
     }
-  },
-  phones: (comment, { postLabel }) =>
-    comment.sender === "contact"
-      ? {
-          at: comment.createdAt,
-          key: comment.author?.id ?? comment.id,
-          row: [
-            storedCustomer(comment),
-            storedPhone(comment),
-            comment.createdAt.toISOString(),
-            postLabel,
-          ],
-        }
-      : null,
+  }
 }
 
 // ── Source `channel`: comments read from the channel's own API ──────────────
@@ -108,24 +103,6 @@ type ChannelRowContext = {
   canViewEmailAndPhone: boolean
   postLabel: string
 }
-
-const channelCustomer = (comment: ChannelPostComment): string =>
-  comment.author.name ?? comment.author.id ?? ""
-
-/** `true`/`false` when the channel says; blank when it does not (never a guessed "false"). */
-const hiddenCell = (hidden: boolean | null): string => {
-  if (hidden === null) {
-    return ""
-  }
-  return hidden ? "true" : "false"
-}
-
-/** The text as the caller may see it: phone numbers masked without the permission. */
-const channelText = (
-  comment: ChannelPostComment,
-  context: ChannelRowContext,
-): string =>
-  context.canViewEmailAndPhone ? comment.text : redactPhoneNumbers(comment.text)
 
 type ChannelRowBuilder = (
   comment: ChannelPostComment,
@@ -137,59 +114,44 @@ type ChannelRowBuilder = (
  * only what was typed in a comment, and a reply the page's own account wrote
  * is skipped.
  */
-export const CHANNEL_ROW_BUILDERS: Record<
+const CHANNEL_ENTRIES: Record<
   ChannelPostCommentExportKind,
-  ChannelRowBuilder
+  (comment: ChannelPostComment) => ExportEntry | null
 > = {
-  comments: (comment, context) => {
-    const text = channelText(comment, context)
-    return {
-      at: comment.createdAt,
-      key: null,
-      row: [
-        comment.createdAt?.toISOString() ?? "",
-        context.postLabel,
-        channelCustomer(comment),
-        context.canViewEmailAndPhone ? (findPhoneNumber(text) ?? "") : "",
-        text,
-        hiddenCell(comment.hidden),
-      ],
-    }
-  },
-  emails: (comment, context) => {
+  comments: () => EVERY_COMMENT,
+  emails: (comment) => {
     const found = comment.fromOwner === true ? null : findEmail(comment.text)
     if (found === null) {
       return null
     }
     const email = found.toLowerCase()
-    return {
-      at: comment.createdAt,
-      key: email,
-      row: [
-        channelCustomer(comment),
-        email,
-        comment.createdAt?.toISOString() ?? "",
-        context.postLabel,
-      ],
-    }
+    return { key: email, valueKey: email }
   },
-  phones: (comment, context) => {
+  phones: (comment) => {
     const phone =
       comment.fromOwner === true ? null : findPhoneNumber(comment.text)
-    if (phone === null) {
+    return phone === null ? null : { key: phone, valueKey: phone }
+  },
+}
+
+/** The row builder of a channel export: the kind's comments, the columns in order, the dedupe key. */
+export const createChannelRowBuilder = (
+  kind: ChannelPostCommentExportKind,
+  columns: readonly ChannelPostExportColumn[],
+  dedupe: ChannelPostExportDedupe = "kindDefault",
+): ChannelRowBuilder => {
+  const pickKey = DEDUPE_KEYS[dedupe]
+  return (comment, context) => {
+    const entry = CHANNEL_ENTRIES[kind](comment)
+    if (entry === null) {
       return null
     }
     return {
       at: comment.createdAt,
-      key: phone,
-      row: [
-        channelCustomer(comment),
-        phone,
-        comment.createdAt?.toISOString() ?? "",
-        context.postLabel,
-      ],
+      key: pickKey(entry),
+      row: channelCells(columns, comment, { ...context, kind }),
     }
-  },
+  }
 }
 
 /**

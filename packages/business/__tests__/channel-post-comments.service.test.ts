@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   deleteMessage: vi.fn(),
   findByIds: vi.fn(),
   countComments: vi.fn(),
+  findAssigneeNames: vi.fn(),
   findCommenters: vi.fn(),
   findContactInboxes: vi.fn(),
   findContactInbox: vi.fn(),
@@ -37,6 +38,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
       listComments: mocks.listComments,
     }),
   postCommentRepository: {
+    findAssigneeNames: mocks.findAssigneeNames,
     findCommenters: mocks.findCommenters,
     findContactInboxes: mocks.findContactInboxes,
     findThreads: mocks.findThreads,
@@ -126,13 +128,16 @@ beforeEach(() => {
     new Map([["k1", "https://cdn.test/a.png"]]),
   )
   mocks.findByIds.mockResolvedValue([post("p1", "ext-1")])
-  mocks.findThreads.mockResolvedValue([
-    {
-      contactId: "k1",
-      id: "conv-1",
-      postExternalId: "ext-1",
-    },
-  ])
+  mocks.findThreads.mockResolvedValue({
+    candidatesCapped: false,
+    threads: [
+      {
+        contactId: "k1",
+        id: "conv-1",
+        postExternalId: "ext-1",
+      },
+    ],
+  })
   // Every commenter reaches inbox-1 through contact inbox `ci-<n>`.
   mocks.findContactInboxes.mockResolvedValue([
     { contactId: "k1", id: "ci-1", inboxId: "inbox-1" },
@@ -172,6 +177,7 @@ describe("channelPostCommentsService.list", () => {
           tags: [{ id: "t1", name: "VIP" }],
         },
         commentId: "fb-comment-1",
+        conversationId: "conv-1",
         createdAt: new Date("2026-11-22T10:00:00.123Z"),
         hidden: true,
         id: "m1",
@@ -338,7 +344,10 @@ describe("channelPostCommentsService.list", () => {
   })
 
   test("a post nobody commented on answers an empty page without reading messages", async () => {
-    mocks.findThreads.mockResolvedValue([])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [],
+    })
 
     const page = await channelPostCommentsService.list({
       ...base,
@@ -455,18 +464,21 @@ describe("channelPostCommentsService.mergeView", () => {
       post("p1", "ext-1"),
       post("p2", "ext-2"),
     ])
-    mocks.findThreads.mockResolvedValue([
-      {
-        contactId: "k1",
-        id: "conv-1",
-        postExternalId: "ext-1",
-      },
-      {
-        contactId: "k2",
-        id: "conv-2",
-        postExternalId: "ext-2",
-      },
-    ])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [
+        {
+          contactId: "k1",
+          id: "conv-1",
+          postExternalId: "ext-1",
+        },
+        {
+          contactId: "k2",
+          id: "conv-2",
+          postExternalId: "ext-2",
+        },
+      ],
+    })
     mocks.listComments.mockResolvedValue({
       data: [
         comment({ conversationId: "conv-2", id: "m2" }),
@@ -746,18 +758,21 @@ describe("one reader over many pages", () => {
   })
 
   test("looks up only the commenters on the page, not every thread's contact", async () => {
-    mocks.findThreads.mockResolvedValue([
-      {
-        contactId: "k1",
-        id: "conv-1",
-        postExternalId: "ext-1",
-      },
-      {
-        contactId: "k2",
-        id: "conv-2",
-        postExternalId: "ext-1",
-      },
-    ])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [
+        {
+          contactId: "k1",
+          id: "conv-1",
+          postExternalId: "ext-1",
+        },
+        {
+          contactId: "k2",
+          id: "conv-2",
+          postExternalId: "ext-1",
+        },
+      ],
+    })
     stage([{ items: [comment({ conversationId: "conv-2" })] }])
 
     const reader = await channelPostCommentsService.openReader({
@@ -773,18 +788,21 @@ describe("one reader over many pages", () => {
   })
 
   test("preloading looks every commenter up once and the pages then reuse them", async () => {
-    mocks.findThreads.mockResolvedValue([
-      {
-        contactId: "k1",
-        id: "conv-1",
-        postExternalId: "ext-1",
-      },
-      {
-        contactId: "k2",
-        id: "conv-2",
-        postExternalId: "ext-1",
-      },
-    ])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [
+        {
+          contactId: "k1",
+          id: "conv-1",
+          postExternalId: "ext-1",
+        },
+        {
+          contactId: "k2",
+          id: "conv-2",
+          postExternalId: "ext-1",
+        },
+      ],
+    })
     stage([{ items: [comment()] }, { items: [comment({ id: "m2" })] }])
 
     const reader = await channelPostCommentsService.openReader({
@@ -803,7 +821,10 @@ describe("one reader over many pages", () => {
   })
 
   test("a post with no threads reads no messages on any page", async () => {
-    mocks.findThreads.mockResolvedValue([])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [],
+    })
 
     const reader = await channelPostCommentsService.openReader({
       ...base,
@@ -840,9 +861,10 @@ describe("posts that share an external id across inboxes", () => {
   test("each comment is attributed to the post of its own contact inbox's inbox", async () => {
     sharedPosts()
     // One contact merged across both inboxes: one conversation, two contact inboxes.
-    mocks.findThreads.mockResolvedValue([
-      { contactId: "k1", id: "conv-1", postExternalId: "shared" },
-    ])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [{ contactId: "k1", id: "conv-1", postExternalId: "shared" }],
+    })
     mocks.findContactInboxes.mockResolvedValue([
       { contactId: "k1", id: "ci-a", inboxId: "inbox-1" },
       { contactId: "k1", id: "ci-b", inboxId: "inbox-2" },
@@ -882,9 +904,10 @@ describe("posts that share an external id across inboxes", () => {
     mocks.findByIds.mockResolvedValue([
       post("p1", "shared", "messenger", "inbox-1"),
     ])
-    mocks.findThreads.mockResolvedValue([
-      { contactId: "k1", id: "conv-1", postExternalId: "shared" },
-    ])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [{ contactId: "k1", id: "conv-1", postExternalId: "shared" }],
+    })
     // The lookup is asked for inbox-1 only and answers with that inbox's row.
     mocks.findContactInboxes.mockResolvedValue([
       { contactId: "k1", id: "ci-a", inboxId: "inbox-1" },
@@ -1049,7 +1072,10 @@ describe("channelPostCommentsService.countPhoneComments", () => {
   })
 
   test("counts nothing for a post with no threads", async () => {
-    mocks.findThreads.mockResolvedValue([])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [],
+    })
 
     expect(
       await channelPostCommentsService.countPhoneComments({
@@ -1090,7 +1116,10 @@ describe("channelPostCommentsService.countPhoneComments", () => {
     test.each([
       3, 4,
     ])("%i threads (at or over the cap) is reported as capped, with no message count read", async (length) => {
-      mocks.findThreads.mockResolvedValue(threads(length))
+      mocks.findThreads.mockResolvedValue({
+        candidatesCapped: false,
+        threads: threads(length),
+      })
 
       expect(await count()).toMatchObject({ capped: true })
       expect(mocks.countComments).not.toHaveBeenCalled()
@@ -1100,7 +1129,10 @@ describe("channelPostCommentsService.countPhoneComments", () => {
       [3, true],
       [2, false],
     ])("an opened reader over %i threads exposes threadsCapped=%s", async (length, expected) => {
-      mocks.findThreads.mockResolvedValue(threads(length))
+      mocks.findThreads.mockResolvedValue({
+        candidatesCapped: false,
+        threads: threads(length),
+      })
 
       const reader = await channelPostCommentsService.openReader({
         canViewEmailAndPhone: true,
@@ -1114,10 +1146,137 @@ describe("channelPostCommentsService.countPhoneComments", () => {
     })
 
     test("fewer threads than the cap is not capped by the lookup", async () => {
-      mocks.findThreads.mockResolvedValue(threads(2))
+      mocks.findThreads.mockResolvedValue({
+        candidatesCapped: false,
+        threads: threads(2),
+      })
       mocks.countComments.mockResolvedValue({ capped: false, count: 4 })
 
       expect(await count()).toEqual({ capped: false, count: 4 })
     })
+  })
+})
+
+describe("channelPostCommentsService.openReader - export filters", () => {
+  const open = (extra: Record<string, unknown> = {}) =>
+    channelPostCommentsService.openReader({
+      canViewEmailAndPhone: true,
+      includeAvatars: false,
+      postIds: ["p1"],
+      workspaceId: "ws-1",
+      ...extra,
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.findByIds.mockResolvedValue([
+      {
+        caption: null,
+        channel: "messenger",
+        externalPostId: "ext-1",
+        id: "p1",
+        inboxId: "inbox-1",
+        inboxName: "Page",
+      },
+    ])
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [],
+    })
+    mocks.findContactInboxes.mockResolvedValue([])
+  })
+
+  test("passes the tag filter to the thread lookup, so the comments of contacts without every tag are never read", async () => {
+    await open({ allTagIds: ["7", "8"] })
+
+    expect(mocks.findThreads).toHaveBeenCalledWith(
+      expect.objectContaining({ allTagIds: ["7", "8"] }),
+    )
+  })
+
+  test("with a tag filter the comment read leaves out the page's replies; without one it does not", async () => {
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [{ contactId: "k1", id: "conv-1", postExternalId: "ext-1" }],
+    })
+    mocks.findContactInboxes.mockResolvedValue([
+      { contactId: "k1", id: "ci-1", inboxId: "inbox-1" },
+    ])
+    mocks.listComments.mockResolvedValue({ data: [] })
+    mocks.findCommenters.mockResolvedValue([])
+
+    await (await open({ allTagIds: ["7"] })).readPage({ limit: 10 })
+    await (await open()).readPage({ limit: 10 })
+
+    expect(
+      mocks.listComments.mock.calls[0]?.[0].filter.excludePageReplies,
+    ).toBe(true)
+    expect(
+      mocks.listComments.mock.calls[1]?.[0].filter.excludePageReplies,
+    ).toBeUndefined()
+  })
+
+  test("without a tag filter the lookup is unchanged", async () => {
+    await open()
+
+    expect(mocks.findThreads.mock.calls[0]?.[0].allTagIds).toBeUndefined()
+  })
+
+  test("reads the assignees of the given conversations in one query", async () => {
+    mocks.findAssigneeNames.mockResolvedValue([
+      { conversationId: "c1", name: "Linh" },
+    ])
+    const reader = await open()
+
+    const names = await reader.assigneeNames(["c1", "c2"])
+
+    expect(names.get("c1")).toBe("Linh")
+    expect(names.has("c2")).toBe(false)
+    expect(mocks.findAssigneeNames).toHaveBeenCalledTimes(1)
+    expect(mocks.findAssigneeNames).toHaveBeenCalledWith({
+      conversationIds: ["c1", "c2"],
+      workspaceId: "ws-1",
+    })
+  })
+})
+
+describe("channelPostCommentsService.openReader - tag filter cap", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.findByIds.mockResolvedValue([
+      {
+        caption: null,
+        channel: "messenger",
+        externalPostId: "ext-1",
+        id: "p1",
+        inboxId: "inbox-1",
+        inboxName: "Page",
+      },
+    ])
+    mocks.findContactInboxes.mockResolvedValue([])
+  })
+
+  const open = () =>
+    channelPostCommentsService.openReader({
+      allTagIds: ["7"],
+      canViewEmailAndPhone: true,
+      includeAvatars: false,
+      postIds: ["p1"],
+      workspaceId: "ws-1",
+    })
+
+  test("a tag filter that saw only the newest candidates reads as capped, even with few matches", async () => {
+    mocks.findThreads.mockResolvedValue({ candidatesCapped: true, threads: [] })
+
+    expect((await open()).threadsCapped).toBe(true)
+  })
+
+  test("a tag filter over every candidate is not capped", async () => {
+    mocks.findThreads.mockResolvedValue({
+      candidatesCapped: false,
+      threads: [],
+    })
+
+    expect((await open()).threadsCapped).toBe(false)
   })
 })
