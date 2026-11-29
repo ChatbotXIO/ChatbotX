@@ -27,11 +27,10 @@ vi.mock("@chatbotx.io/business", async () => {
   const rows = await import(
     "../../../packages/business/src/channel-post/export-rows"
   )
-  const kinds = await import(
-    "../../../packages/business/src/channel-post/export-kinds"
+  const options = await import(
+    "../../../packages/business/src/channel-post/export-options"
   )
   return {
-    CHANNEL_POST_EXPORT_KINDS: kinds.CHANNEL_POST_EXPORT_KINDS,
     CHANNEL_POST_EXPORT_MAX_DISTINCT_VALUES: 2,
     get CHANNEL_POST_EXPORT_MAX_DURATION_MS() {
       return mocks.maxDurationMs
@@ -39,7 +38,9 @@ vi.mock("@chatbotx.io/business", async () => {
     CHANNEL_POST_EXPORT_MAX_PAGES_PER_POST: 3,
     CHANNEL_POST_EXPORT_MAX_ROWS: 5,
     CHANNEL_POST_EXPORT_PROGRESS_INTERVAL_MS: 5000,
-    CHANNEL_ROW_BUILDERS: rows.CHANNEL_ROW_BUILDERS,
+    createChannelRowBuilder: rows.createChannelRowBuilder,
+    isDistinctExport: options.isDistinctExport,
+    resolveChannelExportJobPlan: options.resolveChannelExportJobPlan,
     channelPostCommentExportService: {
       complete: mocks.complete,
       fail: mocks.fail,
@@ -482,6 +483,31 @@ describe("exportChannelPostComments — settling races", () => {
     expect(mocks.fail).toHaveBeenCalledWith(
       expect.objectContaining({ fileId: "file-1", reason: "failed" }),
     )
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        fileId: "file-1",
+        reason: "blockedOwner",
+        stage: "finish",
+        workspaceId: "ws-1",
+      },
+      "channelPostExport: the owner is blocked, failing the export",
+    )
+  })
+
+  test("a file settled elsewhere is aborted with a warn that names the stage, and is not blamed on the owner", async () => {
+    mocks.isPending.mockResolvedValue(false)
+
+    await exportChannelPostComments(data())
+
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        fileId: "file-1",
+        reason: "notPending",
+        stage: "finish",
+        workspaceId: "ws-1",
+      },
+      "channelPostExport: the file was settled elsewhere, dropping the upload",
+    )
   })
 })
 
@@ -782,6 +808,95 @@ describe("exportChannelPostComments — failures", () => {
     expect(JSON.stringify(mocks.fail.mock.calls)).not.toContain("boom")
   })
 
+  test("a failure logs one structured warn with the file, workspace, reason and the stage it came from", async () => {
+    const error = new Error("boom")
+    mocks.listComments.mockRejectedValue(error)
+
+    await exportChannelPostComments(data())
+
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        err: error,
+        fileId: "file-1",
+        reason: "failed",
+        stage: "read",
+        workspaceId: "ws-1",
+      },
+      "channelPostExport: the export failed",
+    )
+  })
+
+  test("a throw while setting the upload up fails the file with a warn, never leaves it pending", async () => {
+    const error = new Error("s3 down")
+    mocks.createUpload.mockImplementation(() => {
+      throw error
+    })
+
+    await exportChannelPostComments(data())
+
+    expect(mocks.fail).toHaveBeenCalledWith({
+      fileId: "file-1",
+      reason: "failed",
+      rowCount: 0,
+      workspaceId: "ws-1",
+    })
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        err: error,
+        fileId: "file-1",
+        reason: "failed",
+        stage: "setup",
+        workspaceId: "ws-1",
+      },
+      "channelPostExport: the export failed",
+    )
+    expect(mocks.listComments).not.toHaveBeenCalled()
+    expect(mocks.complete).not.toHaveBeenCalled()
+  })
+
+  test("a sink factory that throws after the upload exists aborts it and fails the file once", async () => {
+    // An unknown kind makes SINK_FACTORIES[kind] undefined: calling it throws.
+    await exportChannelPostComments(data({ kind: "unknown-kind" }))
+
+    const upload = mocks.createUpload.mock.results[0]?.value as {
+      stream: PassThrough
+    }
+    expect(upload.stream.destroyed).toBe(true)
+    expect(mocks.fail).toHaveBeenCalledTimes(1)
+    expect(mocks.fail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fileId: "file-1",
+        reason: "failed",
+        rowCount: 0,
+      }),
+    )
+    expect(mocks.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ stage: "setup" }),
+      "channelPostExport: the export failed",
+    )
+  })
+
+  test("a header write that throws aborts the upload and fails the file once", async () => {
+    const upload = mocks.createUpload() as { stream: PassThrough }
+    upload.stream.write = ((_chunk: unknown, cb?: (e?: Error) => void) => {
+      cb?.(new Error("write failed"))
+      return false
+    }) as unknown as PassThrough["write"]
+
+    await exportChannelPostComments(data())
+
+    expect(upload.stream.destroyed).toBe(true)
+    expect(mocks.listComments).not.toHaveBeenCalled()
+    expect(mocks.fail).toHaveBeenCalledTimes(1)
+    expect(mocks.fail).toHaveBeenCalledWith(
+      expect.objectContaining({ fileId: "file-1", reason: "failed" }),
+    )
+    expect(mocks.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ stage: "resolveTargets" }),
+      "channelPostExport: the export failed",
+    )
+  })
+
   test("a post of an unknown channel still ends the file as failed", async () => {
     mocks.resolveTargets.mockResolvedValue([
       { ...target("p1"), channel: "carrier-pigeon" },
@@ -805,5 +920,81 @@ describe("exportChannelPostComments — failures", () => {
       stream: PassThrough
     }
     expect(upload.stream.destroyed).toBe(true)
+  })
+})
+
+describe("exportChannelPostComments — options", () => {
+  const withOptions = (
+    options: { columns: string[]; dedupe: string },
+    headerRow: string[],
+    overrides: Record<string, unknown> = {},
+  ) => data({ headerRow, options, ...overrides })
+
+  test("an old payload without options writes the kind's default header and columns", async () => {
+    await exportChannelPostComments(data())
+
+    expect(csvLines()[0]).toBe(
+      '"createdAt","post","customer","phone","text","hidden"',
+    )
+  })
+
+  test("writes the picked columns under the translated header row", async () => {
+    await exportChannelPostComments(
+      withOptions({ columns: ["post", "text"], dedupe: "kindDefault" }, [
+        "Bài viết",
+        "Nội dung",
+      ]),
+    )
+
+    expect(csvLines()).toEqual(['"Bài viết","Nội dung"', '"Post p1","text 1"'])
+  })
+
+  test("a formula character in a translated header or a picked cell is neutralised", async () => {
+    mocks.listComments.mockResolvedValue({
+      items: [item("1", { text: "=HYPERLINK(1)" })],
+      nextCursor: null,
+    })
+
+    await exportChannelPostComments(
+      withOptions({ columns: ["text"], dedupe: "kindDefault" }, ["=Message"]),
+    )
+
+    expect(csvLines()).toEqual(['"\'=Message"', '"\'=HYPERLINK(1)"'])
+  })
+
+  test("phones dedupe by value keeps one row per number, none keeps every comment", async () => {
+    mocks.listComments.mockResolvedValue({
+      items: [
+        item("1", { text: "call 0901234567" }),
+        item("2", {
+          author: { id: "other", name: "Other" },
+          text: "0901234567",
+        }),
+      ],
+      nextCursor: null,
+    })
+    const rowsFor = async (dedupe: string) => {
+      setupUpload()
+      await exportChannelPostComments(
+        withOptions({ columns: ["customer", "phone"], dedupe }, ["c", "p"], {
+          kind: "phones",
+        }),
+      )
+      return csvLines().length - 1
+    }
+
+    expect(await rowsFor("byValue")).toBe(1)
+    expect(await rowsFor("none")).toBe(2)
+  })
+
+  test("a payload whose columns do not fit its kind fails the file instead of writing a wrong one", async () => {
+    await exportChannelPostComments(
+      withOptions({ columns: ["tags"], dedupe: "kindDefault" }, ["Tags"]),
+    )
+
+    expect(mocks.fail).toHaveBeenCalledWith(
+      expect.objectContaining({ fileId: "file-1", reason: "failed" }),
+    )
+    expect(mocks.complete).not.toHaveBeenCalled()
   })
 })

@@ -12730,7 +12730,38 @@
       "rowsDone": "Yazıların siyahısı ixrac edildi.",
       "rowsTruncated": "Siyahı yazı limitində kəsildi. Qalanını ixrac etmək üçün filtrləri daraldın.",
       "sourceStored": "Saxlanılmış məlumat",
-      "sourceChannel": "Kanaldan oxu"
+      "sourceChannel": "Kanaldan oxu",
+      "columns": {
+        "commentId": "Şərh ID-si",
+        "createdAt": "Yaradılma vaxtı",
+        "firstCommentAt": "İlk şərh vaxtı",
+        "post": "Yazı",
+        "customer": "Göndərənin adı",
+        "senderId": "Göndərən ID-si",
+        "hidden": "Gizlidir",
+        "text": "Mesaj",
+        "email": "E-poçt",
+        "tags": "Teqlər",
+        "hasPhone": "Telefon nömrəsi var",
+        "phone": "Telefon nömrəsi",
+        "conversationLink": "Livechat linki",
+        "assignee": "Təyin olunmuş admin"
+      },
+      "dialog": {
+        "description": "Məlumatın haradan oxunacağını və faylın tərkibini seçin.",
+        "source": "Məlumat mənbəyi",
+        "columns": "Sütunlar",
+        "columnsPlaceholder": "Sütunları seçin",
+        "dedupe": "Təkrarları sil",
+        "dedupePhonesHint": "Hər telefon nömrəsi üçün bir sətir.",
+        "dedupeEmailsHint": "Hər e-poçt ünvanı üçün bir sətir.",
+        "tags": "Etiketlər",
+        "tagsHint": "Yalnız seçilmiş bütün etiketləri olan kontaktların şərhlərini saxlayır.",
+        "tagsMax": "Ən çox {max} etiket seçin.",
+        "tagsLoading": "Etiketlər yüklənir...",
+        "noTags": "Bu iş sahəsində hələ etiket yoxdur.",
+        "submit": "CSV yüklə"
+      }
     },
     "showAllPosts": "Şərhi olmayan paylaşımları da göstər",
     "noCaption": "Mətn yoxdur",
@@ -12848,7 +12879,8 @@
       "delete": "Şərhi sil",
       "confirmDelete": "Silmək üçün yenidən klikləyin",
       "hidden": "Gizlədilib",
-      "unknownAuthor": "Naməlum müştəri"
+      "unknownAuthor": "Naməlum müştəri",
+      "repliesTo": "{name} şərhinə cavablar"
     },
     "state": {
       "noChannelTitle": "Qoşulmuş kanal yoxdur",

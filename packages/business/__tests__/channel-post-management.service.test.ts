@@ -1,4 +1,21 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { POST_CHANNEL_CAPABILITIES } from "@chatbotx.io/utils/channel"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+// Every post channel now supports comment settings, so the guard for a channel
+// that does not is exercised by turning the capability off for one channel.
+const withoutCommentSettings = (channel: "threads" | "tiktok") => {
+  const capability = POST_CHANNEL_CAPABILITIES[channel]
+  const original = capability.commentSettings
+  capability.commentSettings = false
+  return () => {
+    capability.commentSettings = original
+  }
+}
+let restoreCapability: (() => void) | undefined
+afterEach(() => {
+  restoreCapability?.()
+  restoreCapability = undefined
+})
 
 const mocks = vi.hoisted(() => ({
   addToPosts: vi.fn(),
@@ -339,6 +356,7 @@ describe("channelPostManagementService.update", () => {
   })
 
   test("rejects a comment switch on a channel without comment settings", async () => {
+    restoreCapability = withoutCommentSettings("threads")
     mocks.findChannels.mockResolvedValue(["threads"])
 
     await expect(
@@ -352,6 +370,7 @@ describe("channelPostManagementService.update", () => {
   })
 
   test("still allows a topic-only update on a channel without comment settings", async () => {
+    restoreCapability = withoutCommentSettings("tiktok")
     mocks.findChannels.mockResolvedValue(["tiktok"])
 
     await channelPostManagementService.update({
@@ -646,6 +665,7 @@ describe("channelPostManagementService.bulkUpdate", () => {
   })
 
   test("rejects a switch when any selected post lacks comment settings", async () => {
+    restoreCapability = withoutCommentSettings("tiktok")
     mocks.findChannels.mockResolvedValue(["messenger", "tiktok"])
 
     await expect(

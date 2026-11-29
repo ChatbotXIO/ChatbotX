@@ -77,7 +77,7 @@ export type TriggerEventType = z.infer<typeof triggerEventTypes>
 
 /**
  * The two post-comment events. A contact leaving a comment on a post of a
- * channel that tracks them (Messenger and Instagram today) fires
+ * channel that tracks them (Messenger, Instagram, Threads and TikTok) fires
  * `contactCommentedOnPost` for every comment and
  * `contactFirstCommentedOnPost` for the first one of that contact on that post.
  */

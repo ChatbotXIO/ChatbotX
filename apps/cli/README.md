@@ -646,7 +646,7 @@ chatbotx triggers update <id> --conditions <conditions> --actions <actions>
                                                      # pipeline (the Pipelines flow-step actions), and addSequence / removeSequence (sequenceIds from `sequences list`, max 50;
                                                      # they fire no sequence triggers/webhooks); a NEW action that points at a missing record is rejected.
                                                      # One trigger runs at most about 20 times per contact per minute (fixed window); further runs are skipped.
-                                                     # Condition `type`s contactCommentedOnPost / contactFirstCommentedOnPost fire on a Messenger or Instagram post comment (every / the contact's first on that post);
+                                                     # Condition `type`s contactCommentedOnPost / contactFirstCommentedOnPost fire on a Messenger, Instagram, Threads or TikTok post comment (every / the contact's first on that post);
                                                      # optional `sourceId` (inbox, from `inboxes list`) and `value` {scope: any|selected|publishedFromPosts, channelPostIds} (ids from `channel-posts list`).
                                                      # Those runs render {{post.link}} {{post.text}} {{post.published_at}} {{post.page_name}} {{post.id}} {{comment.text}} {{comment.id}} in their actions and flows
 chatbotx triggers settings update <id>               # [--name --active]  name/active only, conditions untouched

@@ -12730,7 +12730,38 @@
       "rowsDone": "Daftar postingan diekspor.",
       "rowsTruncated": "Daftar terpotong pada batas postingan. Persempit filter untuk mengekspor sisanya.",
       "sourceStored": "Data tersimpan",
-      "sourceChannel": "Baca dari kanal"
+      "sourceChannel": "Baca dari kanal",
+      "columns": {
+        "commentId": "ID komentar",
+        "createdAt": "Dibuat pada",
+        "firstCommentAt": "Komentar pertama pada",
+        "post": "Postingan",
+        "customer": "Nama pengirim",
+        "senderId": "ID pengirim",
+        "hidden": "Disembunyikan",
+        "text": "Pesan",
+        "email": "Email",
+        "tags": "Tag",
+        "hasPhone": "Memiliki nomor telepon",
+        "phone": "Nomor telepon",
+        "conversationLink": "Tautan Livechat",
+        "assignee": "Admin yang ditugaskan"
+      },
+      "dialog": {
+        "description": "Pilih sumber pembacaan dan isi berkas.",
+        "source": "Sumber data",
+        "columns": "Kolom",
+        "columnsPlaceholder": "Pilih kolom",
+        "dedupe": "Hapus duplikat",
+        "dedupePhonesHint": "Satu baris per nomor telepon.",
+        "dedupeEmailsHint": "Satu baris per alamat email.",
+        "tags": "Tag",
+        "tagsHint": "Hanya menyimpan komentar kontak yang memiliki semua tag yang dipilih.",
+        "tagsMax": "Pilih hingga {max} tag.",
+        "tagsLoading": "Memuat tag...",
+        "noTags": "Ruang kerja ini belum memiliki tag.",
+        "submit": "Unduh CSV"
+      }
     },
     "showAllPosts": "Tampilkan juga postingan tanpa komentar",
     "noCaption": "Tanpa teks",
@@ -12848,7 +12879,8 @@
       "delete": "Hapus komentar",
       "confirmDelete": "Klik lagi untuk menghapus",
       "hidden": "Disembunyikan",
-      "unknownAuthor": "Pelanggan tidak dikenal"
+      "unknownAuthor": "Pelanggan tidak dikenal",
+      "repliesTo": "Balasan untuk {name}"
     },
     "state": {
       "noChannelTitle": "Belum ada kanal terhubung",

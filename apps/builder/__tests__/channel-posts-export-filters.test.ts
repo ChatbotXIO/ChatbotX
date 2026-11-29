@@ -85,6 +85,20 @@ describe("header export of the Posts page", () => {
     expect(selectExportPosts([])).toEqual({ limited: false, postIds: [] })
   })
 
+  test("adds the options to the per-post export route: columns and tags repeated, the rest once", () => {
+    expect(
+      postsExportUrl("w1", "phones", ["a"], {
+        columns: ["customer", "phone"],
+        dedupe: "byValue",
+        headerStyle: "labels",
+        locale: "vi",
+        tagIds: ["7", "8"],
+      }),
+    ).toBe(
+      "/space/w1/posts/export?kind=phones&postId=a&columns=customer&columns=phone&tagIds=7&tagIds=8&dedupe=byValue&headerStyle=labels&locale=vi",
+    )
+  })
+
   test("builds the per-post export route with every post id", () => {
     expect(postsExportUrl("w1", "comments", ["a", "b"])).toBe(
       "/space/w1/posts/export?kind=comments&postId=a&postId=b",

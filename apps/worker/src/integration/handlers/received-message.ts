@@ -1989,14 +1989,22 @@ export const receiveComment = async (
     })
   }
 
-  if (tiktokIdentityRecheck && tiktokAuthorship !== "unknown") {
-    await settleTiktokRecheck({
-      integrationIdentifier,
-      commentId: commentData.commentId,
-    })
+  // An owner comment has nothing left to do, so its mark ends here. For any
+  // other known author the mark is cleared only after tracking and the
+  // automation enqueue (`settleTiktokRecheckOnce`): a transient failure in
+  // between retries with the mark still set, instead of losing the comment's
+  // post row, triggers and automation for good.
+  const settleTiktokRecheckOnce = async (): Promise<void> => {
+    if (tiktokIdentityRecheck && tiktokAuthorship !== "unknown") {
+      await settleTiktokRecheck({
+        integrationIdentifier,
+        commentId: commentData.commentId,
+      })
+    }
   }
 
   if (tiktokAuthorship === "owner") {
+    await settleTiktokRecheckOnce()
     logger.info(
       { commentId: commentData.commentId, integrationIdentifier },
       "receiveComment: skipping self-authored comment",
@@ -2120,21 +2128,27 @@ export const receiveComment = async (
         sourceAccountId: integrationIdentifier,
         workspaceId: inbox.workspaceId,
       })
-      recordedComment = await contactInboxPostService.recordCommentOutcome({
-        workspaceId: inbox.workspaceId,
-        inboxId: inbox.id,
-        contactInboxId: contactInbox.id,
-        postId,
-        commentedAt: new Date(commentData.createdTime * 1000),
-      })
-      // Right away, before the slow steps below: names this comment the winner.
-      await claimFirstCommentWinnerBestEffort({
-        channelPostId: postId,
-        commentId: commentData.commentId,
-        contactInboxId: contactInbox.id,
-        outcome: recordedComment,
-        workspaceId: inbox.workspaceId,
-      })
+      // An unresolved author might be the account itself. The post is still
+      // resolved above, but tying the commenter to it (the `commentedOnPost`
+      // filter, touchpoints, first-comment winner) waits for the re-check run,
+      // which goes through this same path once the author is known.
+      if (!tiktokAuthorshipUnknown) {
+        recordedComment = await contactInboxPostService.recordCommentOutcome({
+          workspaceId: inbox.workspaceId,
+          inboxId: inbox.id,
+          contactInboxId: contactInbox.id,
+          postId,
+          commentedAt: new Date(commentData.createdTime * 1000),
+        })
+        // Right away, before the slow steps below: names this comment the winner.
+        await claimFirstCommentWinnerBestEffort({
+          channelPostId: postId,
+          commentId: commentData.commentId,
+          contactInboxId: contactInbox.id,
+          outcome: recordedComment,
+          workspaceId: inbox.workspaceId,
+        })
+      }
     }
   }
 
@@ -2333,6 +2347,7 @@ export const receiveComment = async (
 
   const workspace = await workspaceService.findById({ id: inbox.workspaceId })
   if (!workspaceService.isActiveNow(workspace)) {
+    await settleTiktokRecheckOnce()
     return
   }
 
@@ -2441,6 +2456,7 @@ export const receiveComment = async (
       ? { ...jobOptions, attempts: 1 }
       : jobOptions,
   )
+  await settleTiktokRecheckOnce()
 }
 
 // When a commenter edits their comment, sync the new text to the DB

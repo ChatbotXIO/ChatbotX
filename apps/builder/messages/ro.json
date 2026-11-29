@@ -12730,7 +12730,38 @@
       "rowsDone": "Lista de postări a fost exportată.",
       "rowsTruncated": "Lista a fost tăiată la limita de postări. Restrânge filtrele pentru a exporta restul.",
       "sourceStored": "Date salvate",
-      "sourceChannel": "Citește de pe canal"
+      "sourceChannel": "Citește de pe canal",
+      "columns": {
+        "commentId": "ID comentariu",
+        "createdAt": "Creat la",
+        "firstCommentAt": "Primul comentariu la",
+        "post": "Postare",
+        "customer": "Numele expeditorului",
+        "senderId": "ID expeditor",
+        "hidden": "Este ascuns",
+        "text": "Mesaj",
+        "email": "E-mail",
+        "tags": "Etichete",
+        "hasPhone": "Are număr de telefon",
+        "phone": "Număr de telefon",
+        "conversationLink": "Link Livechat",
+        "assignee": "Administrator alocat"
+      },
+      "dialog": {
+        "description": "Alegeți de unde se citește și ce conține fișierul.",
+        "source": "Sursa datelor",
+        "columns": "Coloane",
+        "columnsPlaceholder": "Selectați coloanele",
+        "dedupe": "Elimină duplicatele",
+        "dedupePhonesHint": "Un rând pe număr de telefon.",
+        "dedupeEmailsHint": "Un rând pe adresă de e-mail.",
+        "tags": "Etichete",
+        "tagsHint": "Păstrează doar comentariile contactelor care au toate etichetele selectate.",
+        "tagsMax": "Alegeți cel mult {max} etichete.",
+        "tagsLoading": "Se încarcă etichetele...",
+        "noTags": "Acest spațiu de lucru nu are încă etichete.",
+        "submit": "Descarcă CSV"
+      }
     },
     "showAllPosts": "Arată și postările fără comentarii",
     "noCaption": "Fără text",
@@ -12848,7 +12879,8 @@
       "delete": "Șterge comentariul",
       "confirmDelete": "Apasă din nou pentru a șterge",
       "hidden": "Ascuns",
-      "unknownAuthor": "Client necunoscut"
+      "unknownAuthor": "Client necunoscut",
+      "repliesTo": "Răspunsuri la {name}"
     },
     "state": {
       "noChannelTitle": "Niciun canal conectat",

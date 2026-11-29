@@ -578,6 +578,41 @@ describe("channel post comment export", () => {
     expect(workerState.failBlockedChannelPostExport).not.toHaveBeenCalled()
   })
 
+  test("the with-options action runs the same handler with its options and header row", async () => {
+    workerState.isBlockedWorkspace.mockResolvedValue(false)
+    const withOptions = {
+      type: "exportChannelPostCommentsWithOptions" as const,
+      data: {
+        ...job.data,
+        headerRow: ["Post"],
+        options: { columns: ["post"], dedupe: "kindDefault" },
+      },
+    }
+
+    await processExportJob(withOptions)
+
+    expect(workerState.exportChannelPostComments).toHaveBeenCalledWith(
+      withOptions.data,
+    )
+  })
+
+  test("a blocked owner skips the with-options job too and settles its file", async () => {
+    workerState.isBlockedWorkspace.mockResolvedValue(true)
+    const data = {
+      ...job.data,
+      headerRow: ["Post"],
+      options: { columns: ["post"], dedupe: "kindDefault" },
+    }
+
+    await processExportJob({
+      type: "exportChannelPostCommentsWithOptions",
+      data,
+    })
+
+    expect(workerState.exportChannelPostComments).not.toHaveBeenCalled()
+    expect(workerState.failBlockedChannelPostExport).toHaveBeenCalledWith(data)
+  })
+
   test("a blocked owner skips the job, settles the file and runs nothing", async () => {
     workerState.isBlockedWorkspace.mockResolvedValue(true)
 
@@ -586,6 +621,16 @@ describe("channel post comment export", () => {
     expect(workerState.exportChannelPostComments).not.toHaveBeenCalled()
     expect(workerState.failBlockedChannelPostExport).toHaveBeenCalledWith(
       job.data,
+    )
+    expect(workerState.loggerWarn).toHaveBeenCalledTimes(1)
+    expect(workerState.loggerWarn).toHaveBeenCalledWith(
+      {
+        fileId: job.data.fileId,
+        reason: "failed",
+        stage: "blockedOwner",
+        workspaceId: job.data.workspaceId,
+      },
+      "channelPostExport: the owner is blocked, failing the export",
     )
   })
 })

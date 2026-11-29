@@ -1,5 +1,6 @@
 "use client"
 
+import type { ChannelPostExportOptions } from "@chatbotx.io/business"
 import { useTranslations } from "next-intl"
 import { useCallback, useState } from "react"
 import { toast } from "sonner"
@@ -17,7 +18,12 @@ import { type PostsExportKind, postsExportUrl } from "../lib/posts-list-input"
 export const useDownloadPostsExport = (
   workspaceId: string,
 ): {
-  download: (kind: PostsExportKind, postIds: readonly string[]) => Promise<void>
+  /** Resolves `true` when the file was saved. */
+  download: (
+    kind: PostsExportKind,
+    postIds: readonly string[],
+    options?: ChannelPostExportOptions,
+  ) => Promise<boolean>
   isDownloading: boolean
 } => {
   const t = useTranslations()
@@ -27,17 +33,21 @@ export const useDownloadPostsExport = (
     async (
       kind: PostsExportKind,
       postIds: readonly string[],
-    ): Promise<void> => {
+      options?: ChannelPostExportOptions,
+    ): Promise<boolean> => {
       setIsDownloading(true)
       try {
         const outcome = await downloadPostsExport(
-          postsExportUrl(workspaceId, kind, postIds),
+          postsExportUrl(workspaceId, kind, postIds, options),
         )
         if (outcome.status !== "saved") {
           toast.error(t(EXPORT_FAILURE_MESSAGE_KEYS[outcome.status]))
-        } else if (outcome.truncated) {
+          return false
+        }
+        if (outcome.truncated) {
           toast.warning(t("posts.export.truncated"))
         }
+        return true
       } finally {
         setIsDownloading(false)
       }

@@ -12730,7 +12730,38 @@
       "rowsDone": "Gönderi listesi dışa aktarıldı.",
       "rowsTruncated": "Liste gönderi sınırında kesildi. Kalanını dışa aktarmak için filtreleri daraltın.",
       "sourceStored": "Kayıtlı veriler",
-      "sourceChannel": "Kanaldan oku"
+      "sourceChannel": "Kanaldan oku",
+      "columns": {
+        "commentId": "Yorum kimliği",
+        "createdAt": "Oluşturulma zamanı",
+        "firstCommentAt": "İlk yorum zamanı",
+        "post": "Gönderi",
+        "customer": "Gönderen adı",
+        "senderId": "Gönderen kimliği",
+        "hidden": "Gizli mi",
+        "text": "Mesaj",
+        "email": "E-posta",
+        "tags": "Etiketler",
+        "hasPhone": "Telefon numarası var",
+        "phone": "Telefon numarası",
+        "conversationLink": "Canlı sohbet bağlantısı",
+        "assignee": "Atanan yönetici"
+      },
+      "dialog": {
+        "description": "Verinin nereden okunacağını ve dosyanın içeriğini seçin.",
+        "source": "Veri kaynağı",
+        "columns": "Sütunlar",
+        "columnsPlaceholder": "Sütun seçin",
+        "dedupe": "Yinelenenleri kaldır",
+        "dedupePhonesHint": "Her telefon numarası için bir satır.",
+        "dedupeEmailsHint": "Her e-posta adresi için bir satır.",
+        "tags": "Etiketler",
+        "tagsHint": "Yalnızca seçilen tüm etiketlere sahip kişilerin yorumlarını tutar.",
+        "tagsMax": "En fazla {max} etiket seçin.",
+        "tagsLoading": "Etiketler yükleniyor...",
+        "noTags": "Bu çalışma alanında henüz etiket yok.",
+        "submit": "CSV indir"
+      }
     },
     "showAllPosts": "Yorumsuz gönderileri de göster",
     "noCaption": "Metin yok",
@@ -12848,7 +12879,8 @@
       "delete": "Yorumu sil",
       "confirmDelete": "Silmek için tekrar tıklayın",
       "hidden": "Gizli",
-      "unknownAuthor": "Bilinmeyen müşteri"
+      "unknownAuthor": "Bilinmeyen müşteri",
+      "repliesTo": "{name} kullanıcısına yanıtlar"
     },
     "state": {
       "noChannelTitle": "Bağlı kanal yok",

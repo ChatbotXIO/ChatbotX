@@ -59,6 +59,12 @@ export const listTagOptionsRequest = z.object({
     .describe(
       "When set, each option also says whether this contact has the tag (`applied`).",
     ),
+  excludeAutoAdLabels: z
+    .boolean()
+    .nullish()
+    .describe(
+      "Hide the tags a channel creates per ad (Messenger `ad_id.<AD_ID>`). Used by the Inbox composer grid only.",
+    ),
 })
 export type ListTagOptionsRequest = z.infer<typeof listTagOptionsRequest>
 

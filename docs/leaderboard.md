@@ -31,8 +31,10 @@ deliver:
 - No referral on either: neither channel can carry a `ref` into a chat, so
   their public page hides the share button.
 - No golden-hour bonus or specific-post scope: both need tracked posts
-  (`ChannelPost` with a publish time), which only Messenger and Instagram
-  store (`LEADERBOARD_POST_TRACKING_PLATFORMS`).
+  (`ChannelPost` with a publish time). Leaderboard post-scoped rules stay
+  Messenger and Instagram only (`LEADERBOARD_POST_TRACKING_PLATFORMS`): Threads
+  and TikTok posts are now tracked for the Posts menu, triggers and the contact
+  filter, but not yet for leaderboard rules.
 
 ## Lifecycle
 

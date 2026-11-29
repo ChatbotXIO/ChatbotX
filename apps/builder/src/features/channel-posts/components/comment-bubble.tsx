@@ -21,24 +21,23 @@ export type PostComment = z.infer<typeof channelPostComment>
 
 type CommentSender = PostComment["sender"]
 
-/** How a comment sits in the thread and looks, by who wrote it. */
-const SENDER_STYLE: Record<
-  CommentSender,
-  { bubble: string; variant: "left" | "right" }
-> = {
-  contact: { bubble: "bg-card", variant: "left" },
-  page: { bubble: "bg-primary/10", variant: "right" },
+/** How a comment looks by who wrote it; every comment sits on the start side. */
+const SENDER_STYLE: Record<CommentSender, string> = {
+  contact: "bg-card",
+  page: "bg-primary/10",
 }
 
 /** A round picture with the first letter of `name` while there is none. */
 const InitialAvatar = ({
   avatar,
+  avatarClassName,
   name,
 }: {
   avatar: string | null | undefined
+  avatarClassName: string
   name: string
 }) => (
-  <Avatar aria-hidden="true" className="size-8 shrink-0">
+  <Avatar aria-hidden="true" className={cn("shrink-0", avatarClassName)}>
     {avatar ? <AvatarImage alt="" src={avatar} /> : null}
     <AvatarFallback className="bg-muted font-medium text-xs">
       {name.slice(0, 1).toUpperCase()}
@@ -52,28 +51,42 @@ const InitialAvatar = ({
  * never a contact's picture.
  */
 const CommentAvatar = ({
+  avatarClassName,
   channel,
   comment,
   name,
 }: {
+  avatarClassName: string
   channel: string
   comment: PostComment
   name: string
 }) => {
   if (comment.sender === "contact") {
-    return <InitialAvatar avatar={comment.author?.avatar} name={name} />
+    return (
+      <InitialAvatar
+        avatar={comment.author?.avatar}
+        avatarClassName={avatarClassName}
+        name={name}
+      />
+    )
   }
   const provider = providerOfPostChannel(channel)
   if (provider) {
     return (
       <ProviderAvatar
         avatar={comment.page?.avatar ?? null}
-        className="size-8"
+        className={avatarClassName}
         provider={provider}
       />
     )
   }
-  return <InitialAvatar avatar={comment.page?.avatar} name={name} />
+  return (
+    <InitialAvatar
+      avatar={comment.page?.avatar}
+      avatarClassName={avatarClassName}
+      name={name}
+    />
+  )
 }
 
 export const CommentBubble = ({
@@ -81,6 +94,7 @@ export const CommentBubble = ({
   canLike,
   channel,
   comment,
+  isReply = false,
   likeDisabled,
   onDelete,
   onLike,
@@ -91,6 +105,8 @@ export const CommentBubble = ({
   /** The channel of the comment's post, for the page's brand icon. */
   channel: string
   comment: PostComment
+  /** Shown as a reply under another comment: a smaller picture. */
+  isReply?: boolean
   likeDisabled: boolean
   onDelete: (comment: PostComment) => void
   onLike: (comment: PostComment) => void
@@ -99,7 +115,7 @@ export const CommentBubble = ({
   const t = useTranslations()
   const format = useFormatter()
   const [confirming, setConfirming] = useState(false)
-  const style = SENDER_STYLE[comment.sender]
+  const avatarClassName = isReply ? "size-6" : "size-8"
   const isPage = comment.sender === "page"
   const name = isPage
     ? (comment.page?.name ?? "")
@@ -108,14 +124,20 @@ export const CommentBubble = ({
   return (
     <MessageBubble
       className="group max-w-[90%] items-start"
+      data-comment-id={comment.id}
       data-sender={comment.sender}
-      variant={style.variant}
+      variant="left"
     >
-      <CommentAvatar channel={channel} comment={comment} name={name} />
+      <CommentAvatar
+        avatarClassName={avatarClassName}
+        channel={channel}
+        comment={comment}
+        name={name}
+      />
       <div
         className={cn(
           "min-w-0 space-y-1 rounded-xl border px-3 py-2 text-sm shadow-xs",
-          style.bubble,
+          SENDER_STYLE[comment.sender],
           comment.hidden && "opacity-60",
         )}
       >

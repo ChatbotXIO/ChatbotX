@@ -45,11 +45,11 @@ const pageComment: PostComment = {
 let root: Root | undefined
 let container: HTMLDivElement | undefined
 
-const render = (
+const renderWith = (
   comment: PostComment,
-  canLike = true,
-  channel = "messenger",
+  options: { canLike?: boolean; channel?: string; isReply?: boolean } = {},
 ): HTMLElement => {
+  const { canLike = true, channel = "messenger", isReply = false } = options
   container = document.createElement("div")
   document.body.append(container)
   root = createRoot(container)
@@ -60,6 +60,7 @@ const render = (
         canLike={canLike}
         channel={channel}
         comment={comment}
+        isReply={isReply}
         likeDisabled={false}
         onDelete={vi.fn()}
         onLike={vi.fn()}
@@ -69,6 +70,12 @@ const render = (
   })
   return container
 }
+
+const render = (
+  comment: PostComment,
+  canLike = true,
+  channel = "messenger",
+): HTMLElement => renderWith(comment, { canLike, channel })
 
 afterEach(() => {
   act(() => root?.unmount())
@@ -93,12 +100,15 @@ describe("CommentBubble", () => {
     ).not.toBeNull()
   })
 
-  test("a reply the page sent sits on the right under the page's name, with no customer data and no like", () => {
+  test("a reply the page sent sits on the start side under the page's name, with its own background, no customer data and no like", () => {
     const view = render(pageComment)
     const bubble = view.querySelector('[data-sender="page"]')
 
-    expect(bubble?.className).toContain("flex-row-reverse")
-    expect(bubble?.className).toContain("self-end")
+    expect(bubble?.className).not.toContain("flex-row-reverse")
+    expect(bubble?.className).not.toContain("self-end")
+    expect(bubble?.className).toContain("self-start")
+    expect(view.querySelector(".bg-primary\\/10")).not.toBeNull()
+    expect(view.querySelector(".bg-card")).toBeNull()
     expect(view.textContent).toContain("Shop Page")
     expect(view.textContent).toContain("Ten dollars")
     expect(view.textContent).not.toContain("0901234567")
@@ -107,6 +117,25 @@ describe("CommentBubble", () => {
     expect(
       view.querySelector('[aria-label="posts.comments.delete"]'),
     ).not.toBeNull()
+  })
+
+  test("a reply row uses the smaller avatar", () => {
+    const view = renderWith(pageComment, { isReply: true })
+
+    expect(view.querySelector('[aria-hidden="true"]')?.className).toContain(
+      "size-6",
+    )
+    expect(view.querySelector('[aria-hidden="true"]')?.className).not.toContain(
+      "size-8",
+    )
+  })
+
+  test("a top-level comment uses the regular avatar", () => {
+    const view = render(contactComment)
+
+    expect(view.querySelector('[aria-hidden="true"]')?.className).toContain(
+      "size-8",
+    )
   })
 
   test("a comment whose contact was deleted shows the unknown-author label", () => {

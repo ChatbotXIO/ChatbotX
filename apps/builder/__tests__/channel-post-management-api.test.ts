@@ -68,7 +68,14 @@ const startCommentExport = vi.fn()
 const getCommentExportStatus = vi.fn()
 const assertWorkspaceNotBlocked = vi.fn()
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business", async () => ({
+  ...(await import(
+    "../../../packages/business/src/channel-post/export-options"
+  )),
+  ...(await import("../../../packages/business/src/channel-post/export-kinds")),
+  workspaceService: {
+    findById: vi.fn(async () => ({ language: "vi" })),
+  },
   MAX_BULK_UPDATE_POSTS: 100,
   MAX_EXPORT_POST_ROWS: 5000,
   MAX_EXPORT_ROWS: 20_000,
@@ -106,6 +113,10 @@ vi.mock("@chatbotx.io/channel-registry/channel-post-refresh", () => ({
   refreshChannelPostNow,
 }))
 vi.mock("@/lib/workspace-quota", () => ({ assertWorkspaceNotBlocked }))
+vi.mock("@/features/channel-posts/lib/export-header-labels", () => ({
+  exportHeaderLabels: async (columns: string[]) =>
+    columns.map((column) => `${column}-label`),
+}))
 vi.mock("@/orpc", () => ({ workspaceTokenAuthAPIForScope }))
 
 await import("@/features/channel-posts/api/management-public")
@@ -973,6 +984,43 @@ describe("POST /v1/channel-posts/management/exports", () => {
       workspaceId: "ws-1",
     })
     expect(result).toEqual({ fileId: "9", status: "pending" })
+  })
+
+  test("hands the options to the service; with labels the header row is resolved from the workspace language", async () => {
+    startCommentExport.mockResolvedValue({ fileId: "9", status: "pending" })
+
+    await start({
+      kind: "comments",
+      options: { columns: ["post"], headerStyle: "labels" },
+      postIds: ["1"],
+    })
+
+    // No locale was sent: the workspace language ("vi") is filled in.
+    expect(startCommentExport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: { columns: ["post"], headerStyle: "labels", locale: "vi" },
+      }),
+    )
+    expect(startCommentExport.mock.calls[0]?.[0].headerRow).toEqual([
+      "post-label",
+    ])
+  })
+
+  test("the request accepts options and refuses a malformed one", () => {
+    const parse = (options: unknown) =>
+      startChannelPostCommentExportRequest.safeParse({
+        kind: "comments",
+        options,
+        postIds: ["1"],
+      }).success
+
+    expect(parse({})).toBe(true)
+    expect(parse({ columns: ["post", "phone"], dedupe: "none" })).toBe(true)
+    expect(parse({ columns: ["nope"] })).toBe(false)
+    expect(parse({ headerStyle: "fancy" })).toBe(false)
+    expect(
+      parse({ tagIds: Array.from({ length: 21 }, (_, i) => `${i + 1}`) }),
+    ).toBe(false)
   })
 
   test("returns the running export's id when the same posts are already being read", async () => {

@@ -1,4 +1,7 @@
-import type { ChannelPostCommentExportKind } from "@chatbotx.io/business"
+import type {
+  ChannelPostCommentExportKind,
+  ChannelPostExportOptions,
+} from "@chatbotx.io/business"
 import type { inferParserType } from "nuqs"
 import type { z } from "zod"
 import type {
@@ -111,10 +114,23 @@ export const postsExportUrl = (
   workspaceId: string,
   kind: PostsExportKind,
   postIds: readonly string[],
+  options?: ChannelPostExportOptions,
 ): string => {
   const params = new URLSearchParams({ kind })
   for (const id of postIds) {
     params.append("postId", id)
+  }
+  for (const column of options?.columns ?? []) {
+    params.append("columns", column)
+  }
+  for (const tagId of options?.tagIds ?? []) {
+    params.append("tagIds", tagId)
+  }
+  for (const key of ["dedupe", "headerStyle", "locale"] as const) {
+    const value = options?.[key]
+    if (value !== undefined) {
+      params.set(key, value)
+    }
   }
   return `/space/${workspaceId}/posts/export?${params.toString()}`
 }

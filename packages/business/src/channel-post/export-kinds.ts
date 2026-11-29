@@ -1,30 +1,30 @@
 import { ChatbotXException } from "../errors"
 
-/** The kinds that read the comments of posts. */
-export const channelPostCommentExportKinds = [
-  "comments",
-  "phones",
-  "emails",
-] as const
-export type ChannelPostCommentExportKind =
-  (typeof channelPostCommentExportKinds)[number]
+import {
+  type ChannelPostCommentExportKind as CommentKind,
+  channelPostCommentExportKinds as commentKinds,
+  DEFAULT_EXPORT_COLUMNS,
+} from "./export-columns"
+
+// Defined in export-columns (which this file imports) so the two never import each other.
+export {
+  type ChannelPostCommentExportKind,
+  channelPostCommentExportKinds,
+} from "./export-columns"
 
 /**
  * `comments`, `phones` and `emails` read the comments of the given posts;
  * `rows` writes the post list itself (one row per post) for a set of list
  * filters.
  */
-export const channelPostExportKinds = [
-  ...channelPostCommentExportKinds,
-  "rows",
-] as const
+export const channelPostExportKinds = [...commentKinds, "rows"] as const
 export type ChannelPostExportKind = (typeof channelPostExportKinds)[number]
 
 /** Narrows a stored kind string to a comment kind (from the same list as the type). */
 export const isChannelPostCommentExportKind = (
   kind: string | undefined,
-): kind is ChannelPostCommentExportKind =>
-  (channelPostCommentExportKinds as readonly string[]).includes(kind ?? "")
+): kind is CommentKind =>
+  (commentKinds as readonly string[]).includes(kind ?? "")
 
 type ChannelPostExportKindConfig = {
   header: readonly string[]
@@ -32,16 +32,6 @@ type ChannelPostExportKindConfig = {
   requiresEmailAndPhone: boolean
 }
 
-const COMMENTS_HEADER = [
-  "createdAt",
-  "post",
-  "customer",
-  "phone",
-  "text",
-  "hidden",
-] as const
-const PHONES_HEADER = ["customer", "phone", "firstCommentAt", "post"] as const
-const EMAILS_HEADER = ["customer", "email", "firstCommentAt", "post"] as const
 export const ROWS_HEADER = [
   "publishedAt",
   "channel",
@@ -63,9 +53,18 @@ export const CHANNEL_POST_EXPORT_KINDS: Record<
   ChannelPostExportKind,
   ChannelPostExportKindConfig
 > = {
-  comments: { header: COMMENTS_HEADER, requiresEmailAndPhone: false },
-  emails: { header: EMAILS_HEADER, requiresEmailAndPhone: true },
-  phones: { header: PHONES_HEADER, requiresEmailAndPhone: true },
+  comments: {
+    header: DEFAULT_EXPORT_COLUMNS.comments,
+    requiresEmailAndPhone: false,
+  },
+  emails: {
+    header: DEFAULT_EXPORT_COLUMNS.emails,
+    requiresEmailAndPhone: true,
+  },
+  phones: {
+    header: DEFAULT_EXPORT_COLUMNS.phones,
+    requiresEmailAndPhone: true,
+  },
   rows: { header: ROWS_HEADER, requiresEmailAndPhone: false },
 }
 

@@ -12730,7 +12730,38 @@
       "rowsDone": "Die Beitragsliste wurde exportiert.",
       "rowsTruncated": "Die Liste wurde am Beitragslimit abgeschnitten. Schränke die Filter ein, um den Rest zu exportieren.",
       "sourceStored": "Gespeicherte Daten",
-      "sourceChannel": "Vom Kanal lesen"
+      "sourceChannel": "Vom Kanal lesen",
+      "columns": {
+        "commentId": "Kommentar-ID",
+        "createdAt": "Erstellt am",
+        "firstCommentAt": "Erster Kommentar am",
+        "post": "Beitrag",
+        "customer": "Name des Absenders",
+        "senderId": "Absender-ID",
+        "hidden": "Ist ausgeblendet",
+        "text": "Nachricht",
+        "email": "E-Mail",
+        "tags": "Tags",
+        "hasPhone": "Hat Telefonnummer",
+        "phone": "Telefonnummer",
+        "conversationLink": "Livechat-Link",
+        "assignee": "Zugewiesener Admin"
+      },
+      "dialog": {
+        "description": "Wählen Sie, woher gelesen wird und was die Datei enthält.",
+        "source": "Datenquelle",
+        "columns": "Spalten",
+        "columnsPlaceholder": "Spalten auswählen",
+        "dedupe": "Duplikate entfernen",
+        "dedupePhonesHint": "Eine Zeile pro Telefonnummer.",
+        "dedupeEmailsHint": "Eine Zeile pro E-Mail-Adresse.",
+        "tags": "Tags",
+        "tagsHint": "Behält nur Kommentare von Kontakten, die alle ausgewählten Tags haben.",
+        "tagsMax": "Wählen Sie bis zu {max} Tags.",
+        "tagsLoading": "Tags werden geladen...",
+        "noTags": "Dieser Arbeitsbereich hat noch keine Tags.",
+        "submit": "CSV herunterladen"
+      }
     },
     "showAllPosts": "Auch Beiträge ohne Kommentare anzeigen",
     "noCaption": "Kein Text",
@@ -12848,7 +12879,8 @@
       "delete": "Kommentar löschen",
       "confirmDelete": "Zum Löschen erneut klicken",
       "hidden": "Ausgeblendet",
-      "unknownAuthor": "Unbekannter Kunde"
+      "unknownAuthor": "Unbekannter Kunde",
+      "repliesTo": "Antworten an {name}"
     },
     "state": {
       "noChannelTitle": "Kein Kanal verbunden",

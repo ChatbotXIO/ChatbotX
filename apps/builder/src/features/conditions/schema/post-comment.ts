@@ -51,7 +51,7 @@ const createPostCommentCondition = <T extends PostCommentEventType>(type: T) =>
     type: z
       .literal(type)
       .describe(
-        `Condition type "${type}". Fires for a comment on a Messenger or Instagram post${
+        `Condition type "${type}". Fires for a comment on a Messenger, Instagram, Threads or TikTok post${
           type === triggerEventTypes.enum.contactFirstCommentedOnPost
             ? ", only the first time this contact comments on that post"
             : ", for every comment"

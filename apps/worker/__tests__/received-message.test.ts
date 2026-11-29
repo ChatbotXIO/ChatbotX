@@ -718,8 +718,10 @@ vi.mock("../src/integration/handlers/comment-automation", async () => {
   }
 })
 
+const mockClaimFirstCommentWinner = vi.fn().mockResolvedValue(undefined)
+
 vi.mock("../src/integration/handlers/post-comment-trigger", () => ({
-  claimFirstCommentWinnerBestEffort: vi.fn().mockResolvedValue(undefined),
+  claimFirstCommentWinnerBestEffort: mockClaimFirstCommentWinner,
   emitPostCommentTriggersBestEffort: mockEmitPostCommentTriggers,
 }))
 
@@ -5712,6 +5714,175 @@ describe("contact source taxonomy", () => {
     )
   })
 
+  describe.each([
+    "threads",
+    "tiktok",
+  ] as const)("%s comments go through post tracking", (channel) => {
+    const settings = (
+      overrides: Partial<{ hideComments: boolean; skipComments: boolean }>,
+    ) => ({
+      id: "post-row-1",
+      settings: {
+        hideComments: false,
+        hidePhoneComments: false,
+        skipComments: false,
+        ...overrides,
+      },
+    })
+    const comment = (parentId?: string) => ({
+      integrationType: channel,
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-1",
+        fromId: "commenter-1",
+        fromName: "Commenter",
+        message: "hello",
+        parentId,
+        postId: "post-1",
+        createdTime: 0,
+      },
+    })
+    const hideCalls = () =>
+      mockChatQueueAdd.mock.calls.filter(
+        ([action]) => action === "changeChannelMessageState",
+      )
+
+    beforeEach(() => {
+      vi.mocked(
+        integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+      ).mockResolvedValue({
+        inbox: { ...fakeInbox, channel },
+        integrationRow: fakeIntegrationRow,
+      } as never)
+      mockResolveTiktokCommenterIdentity.mockResolvedValue({
+        displayName: "Commenter",
+        username: "commenter",
+        isOwner: false,
+      })
+    })
+
+    test("resolves the post for the channel and records the workspace-scoped contact row exactly once", async () => {
+      await receiveComment(comment())
+
+      expect(mockResolveChannelPostForComment).toHaveBeenCalledTimes(1)
+      expect(mockResolveChannelPostForComment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          channel,
+          externalPostId: "post-1",
+          workspaceId: "ws-1",
+        }),
+      )
+      expect(mockRecordContactInboxPostComment).toHaveBeenCalledTimes(1)
+      expect(mockRecordContactInboxPostComment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          postId: "post-row-1",
+          workspaceId: "ws-1",
+        }),
+      )
+    })
+
+    test("post details are fetched through the channel's getPostDetails handler", async () => {
+      const details = { caption: "A post", permalink: "https://x.example/p" }
+      mockRunChannelHandler.mockResolvedValue(details)
+      mockResolveChannelPostForComment.mockImplementationOnce(
+        async ({ fetchDetails }) => {
+          await expect(fetchDetails()).resolves.toBe(details)
+          return settings({})
+        },
+      )
+
+      await receiveComment(comment())
+
+      expect(mockRunChannelHandler).toHaveBeenCalledTimes(1)
+      expect(mockRunChannelHandler).toHaveBeenCalledWith(
+        "contact",
+        "getPostDetails",
+        { ctx: { workspaceId: "ws-1" }, data: { postId: "post-1" } },
+      )
+    })
+
+    test("a new comment fires the post-comment triggers once, with the recorded outcome", async () => {
+      await receiveComment(comment())
+
+      expect(mockEmitPostCommentTriggers).toHaveBeenCalledTimes(1)
+      expect(mockEmitPostCommentTriggers).toHaveBeenCalledWith(
+        expect.objectContaining({
+          channelPostId: "post-row-1",
+          outcome: { status: "inserted" },
+        }),
+      )
+    })
+
+    test("a redelivered comment still resolves the outcome of the stored row, never a second insert", async () => {
+      mockRecordContactInboxPostComment.mockResolvedValue({
+        status: "existing",
+        commentedAt: new Date(0),
+      })
+
+      await receiveComment(comment())
+
+      expect(mockRecordContactInboxPostComment).toHaveBeenCalledTimes(1)
+      expect(mockEmitPostCommentTriggers).toHaveBeenCalledWith(
+        expect.objectContaining({
+          outcome: { status: "existing", commentedAt: new Date(0) },
+        }),
+      )
+    })
+
+    test("the webhook counter receives the tracked post id exactly once", async () => {
+      await receiveComment(comment())
+
+      expect(mockRecordWebhookComment).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          channelPostId: "post-row-1",
+          externalPostId: "post-1",
+          workspaceId: "ws-1",
+        }),
+      )
+    })
+
+    test("a post that skips comments marks the conversation read", async () => {
+      mockResolveChannelPostForComment.mockResolvedValue(
+        settings({ skipComments: true }),
+      )
+
+      await receiveComment(comment())
+
+      expect(mockMarkReadBySkippedPost).toHaveBeenCalledTimes(1)
+    })
+
+    test("a post that hides comments queues one hide for a top-level comment", async () => {
+      mockResolveChannelPostForComment.mockResolvedValue(
+        settings({ hideComments: true }),
+      )
+
+      await receiveComment(comment())
+
+      expect(hideCalls()).toHaveLength(1)
+      expect(hideCalls()[0]?.[2]).toMatchObject({
+        jobId: "post-hide-comment-comment-1",
+      })
+    })
+
+    test("a post that hides comments hides a nested reply only where the channel can", async () => {
+      mockResolveChannelPostForComment.mockResolvedValue(
+        settings({ hideComments: true }),
+      )
+
+      mockCreateMessageRepository.mockResolvedValue({
+        createOrUpdate: mockCreateOrUpdate,
+        createOrUpdateWithAttachments: mockCreateOrUpdateWithAttachments,
+        findLastByConversation: mockFindLastByConversation,
+        findBySourceId: vi.fn().mockResolvedValue(null),
+      })
+
+      await receiveComment(comment("parent-comment-1"))
+
+      // Threads can hide top-level replies only; TikTok hides replies too.
+      expect(hideCalls()).toHaveLength(channel === "threads" ? 0 : 1)
+    })
+  })
+
   describe("per-post comment settings", () => {
     const settings = (
       overrides: Partial<{
@@ -6238,7 +6409,7 @@ describe("contact source taxonomy", () => {
       vi.mocked(
         integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
       ).mockResolvedValue({
-        inbox: { ...fakeInbox, channel: "threads" },
+        inbox: { ...fakeInbox, channel: "telegram" },
         integrationRow: fakeIntegrationRow,
       } as never)
 
@@ -6765,6 +6936,120 @@ describe("contact source taxonomy", () => {
         commentData: expect.objectContaining({ commentId: "comment-tiktok-2" }),
       }),
     )
+  })
+
+  describe("TikTok post tracking while the commenter is unresolved", () => {
+    const trackedComment = {
+      integrationType: "tiktok",
+      integrationIdentifier: "inbox-1",
+      commentData: {
+        commentId: "comment-tiktok-track-1",
+        fromId: "+ABc1D2/E0fGhijkl",
+        fromName: "Commenter",
+        message: "hello from tiktok",
+        postId: "video-1",
+        createdTime: 1_783_674_105,
+      },
+    }
+    const hideCalls = () =>
+      mockChatQueueAdd.mock.calls.filter(
+        ([action]) => action === "changeChannelMessageState",
+      )
+
+    beforeEach(() => {
+      vi.mocked(
+        integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+      ).mockResolvedValue({
+        inbox: { ...fakeInbox, channel: "tiktok" },
+        integrationRow: fakeIntegrationRow,
+      } as never)
+    })
+
+    test("an unresolved author writes no contact-post row, no first-comment claim, no triggers and no hide", async () => {
+      mockResolveChannelPostForComment.mockResolvedValue({
+        id: "post-row-1",
+        settings: {
+          hideComments: true,
+          hidePhoneComments: false,
+          skipComments: false,
+        },
+      })
+      mockResolveTiktokCommenterIdentity.mockResolvedValue(undefined)
+
+      await receiveComment(trackedComment)
+
+      // The post itself is still resolved, the commenter is not tied to it.
+      expect(mockResolveChannelPostForComment).toHaveBeenCalledTimes(1)
+      expect(mockRecordContactInboxPostComment).not.toHaveBeenCalled()
+      expect(mockClaimFirstCommentWinner).not.toHaveBeenCalled()
+      expect(mockEmitPostCommentTriggers).not.toHaveBeenCalled()
+      expect(hideCalls()).toHaveLength(0)
+    })
+
+    test("the re-check of a normal commenter records the row once and fires the triggers once with the first-comment outcome", async () => {
+      mockFindTiktokCommentToRecheck.mockResolvedValue(
+        trackedComment.commentData,
+      )
+      mockResolveTiktokCommenterIdentity.mockResolvedValue({
+        displayName: "Commenter",
+        isOwner: false,
+      })
+
+      await receiveComment({
+        ...trackedComment,
+        tiktokIdentityRecheck: { source: "visibility" },
+      })
+
+      expect(mockRecordContactInboxPostComment).toHaveBeenCalledTimes(1)
+      expect(mockClaimFirstCommentWinner).toHaveBeenCalledTimes(1)
+      expect(mockEmitPostCommentTriggers).toHaveBeenCalledTimes(1)
+      expect(mockEmitPostCommentTriggers).toHaveBeenCalledWith(
+        expect.objectContaining({ outcome: { status: "inserted" } }),
+      )
+    })
+
+    test("a tracking failure during the re-check keeps the withheld mark, and the retry completes tracking once", async () => {
+      mockFindTiktokCommentToRecheck.mockResolvedValue(
+        trackedComment.commentData,
+      )
+      mockResolveTiktokCommenterIdentity.mockResolvedValue({
+        displayName: "Commenter",
+        isOwner: false,
+      })
+      mockRecordContactInboxPostComment.mockRejectedValueOnce(
+        new Error("db down"),
+      )
+      const recheck = {
+        ...trackedComment,
+        tiktokIdentityRecheck: { source: "visibility" },
+      }
+
+      await expect(receiveComment(recheck)).rejects.toThrow("db down")
+      expect(mockSettleTiktokRecheck).not.toHaveBeenCalled()
+      expect(mockEmitPostCommentTriggers).not.toHaveBeenCalled()
+
+      await receiveComment(recheck)
+
+      expect(mockRecordContactInboxPostComment).toHaveBeenCalledTimes(2)
+      expect(mockEmitPostCommentTriggers).toHaveBeenCalledTimes(1)
+      expect(mockSettleTiktokRecheck).toHaveBeenCalledTimes(1)
+    })
+
+    test("the re-check of the shop's own comment writes no row and fires nothing", async () => {
+      mockFindTiktokCommentToRecheck.mockResolvedValue(
+        trackedComment.commentData,
+      )
+      mockResolveTiktokCommenterIdentity.mockResolvedValue({ isOwner: true })
+
+      await receiveComment({
+        ...trackedComment,
+        tiktokIdentityRecheck: { source: "visibility" },
+      })
+
+      expect(mockRecordContactInboxPostComment).not.toHaveBeenCalled()
+      expect(mockClaimFirstCommentWinner).not.toHaveBeenCalled()
+      expect(mockEmitPostCommentTriggers).not.toHaveBeenCalled()
+    })
   })
 
   // #1715: once the account's own unique_identifier is known, a lookup that

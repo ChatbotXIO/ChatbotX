@@ -1,5 +1,6 @@
 import {
   type ChannelPostContentType,
+  type ChannelPostDetails,
   type ChannelPostListItem,
   type ChannelPostListPage,
   clampPageSize,
@@ -85,6 +86,17 @@ export const getPostDetails = (
     }),
   )
 }
+
+/** Maps the Threads media node into the channel-neutral post description. */
+export const toChannelPostDetails = (
+  post: ThreadsPostDetails,
+): ChannelPostDetails => ({
+  caption: post.text,
+  mediaType: post.media_type,
+  permalink: post.permalink,
+  publishedAt: post.timestamp ? new Date(post.timestamp) : null,
+  thumbnailUrl: post.thumbnail_url ?? post.media_url,
+})
 
 /** Most posts one Threads page returns. */
 const MAX_PAGE_SIZE = 100

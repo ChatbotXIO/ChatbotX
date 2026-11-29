@@ -45,7 +45,11 @@ import { useExportFilteredComments } from "../hooks/use-export-filtered-comments
 import { useRefreshVisiblePostMetrics } from "../hooks/use-refresh-visible-post-metrics"
 import { useRefreshWhenSyncSettles } from "../hooks/use-refresh-when-sync-settles"
 import { channelsReportLive } from "../lib/post-capability"
-import { listInputFromFilters, MAX_EXPORT_POSTS } from "../lib/posts-list-input"
+import {
+  listInputFromFilters,
+  MAX_EXPORT_POSTS,
+  type PostsExportKind,
+} from "../lib/posts-list-input"
 import {
   effectivePostType,
   postListWaitsForInboxes,
@@ -58,6 +62,7 @@ import type { channelPostManagementCursor } from "../schema/management"
 import { MergePostsDialog } from "./merge-posts-dialog"
 import { PostCommentsDialog } from "./post-comments-dialog"
 import { PostDetailSheet } from "./post-detail-sheet"
+import { PostDownloadDialog } from "./post-download-dialog"
 import { PostFilters } from "./post-filters"
 import {
   type ManagedPost,
@@ -154,6 +159,11 @@ export const PostsView = ({
   const [openedPosts, setOpenedPosts] = useState<ManagedPost[]>([])
   const [mergeOpen, setMergeOpen] = useState(false)
   const [detailPostId, setDetailPostId] = useState<string | null>(null)
+  // The download dialog lives here, not in a menu, which unmounts when it closes.
+  const [downloadRequest, setDownloadRequest] = useState<{
+    kind: PostsExportKind
+    post: ManagedPost
+  } | null>(null)
   // One follower for the whole page: a row, the detail sheet and a page change
   // never start, stop or duplicate it.
   const channelExport = useChannelCommentExport(workspaceId)
@@ -460,10 +470,12 @@ export const PostsView = ({
                     : rows.map((post) => (
                         <PostRow
                           canViewPhones={canViewPhones}
-                          channelExport={channelExport}
                           key={post.id}
                           onOpenComments={(opened) => setOpenedPosts([opened])}
                           onOpenDetail={(opened) => setDetailPostId(opened.id)}
+                          onOpenDownload={(opened, kind) =>
+                            setDownloadRequest({ kind, post: opened })
+                          }
                           post={post}
                           readOnly={readOnly}
                           workspaceId={workspaceId}
@@ -519,15 +531,33 @@ export const PostsView = ({
         open={mergeOpen}
         workspaceId={workspaceId}
       />
+      {downloadRequest ? (
+        <PostDownloadDialog
+          canViewContactData={canViewPhones}
+          channelExport={channelExport}
+          kind={downloadRequest.kind}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDownloadRequest(null)
+            }
+          }}
+          open
+          post={downloadRequest.post}
+          readOnly={readOnly}
+          workspaceId={workspaceId}
+        />
+      ) : null}
       <PostDetailSheet
         canViewPhones={canViewPhones}
-        channelExport={channelExport}
         onOpenChange={(open) => {
           if (!open) {
             setDetailPostId(null)
           }
         }}
         onOpenComments={(opened) => setOpenedPosts([opened])}
+        onOpenDownload={(opened, kind) =>
+          setDownloadRequest({ kind, post: opened })
+        }
         post={detailPost}
         readOnly={readOnly}
         workspaceId={workspaceId}

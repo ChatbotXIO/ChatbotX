@@ -66,7 +66,7 @@ describe("postCommentRepository.findThreads", () => {
       { contactId: "k1", id: "c1", postExternalId: "p1" },
     ])
 
-    const threads = await postCommentRepository.findThreads(
+    const { threads } = await postCommentRepository.findThreads(
       { posts: keys, workspaceId: "ws-1" },
       tx,
     )
@@ -125,7 +125,7 @@ describe("postCommentRepository.findThreads", () => {
         { posts: [], workspaceId: "ws-1" },
         tx,
       ),
-    ).toEqual([])
+    ).toEqual({ candidatesCapped: false, threads: [] })
     expect(select).not.toHaveBeenCalled()
   })
 
@@ -133,10 +133,12 @@ describe("postCommentRepository.findThreads", () => {
     const { tx } = build([{ contactId: "k1", id: "c1", postExternalId: null }])
 
     expect(
-      await postCommentRepository.findThreads(
-        { posts: keys, workspaceId: "ws-1" },
-        tx,
-      ),
+      (
+        await postCommentRepository.findThreads(
+          { posts: keys, workspaceId: "ws-1" },
+          tx,
+        )
+      ).threads,
     ).toEqual([])
   })
 })

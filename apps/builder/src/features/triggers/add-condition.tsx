@@ -284,7 +284,7 @@ export function AddCondition({
         })),
       },
 
-      // Messenger and Instagram comments on a post: every comment, or a
+      // Messenger, Instagram, Threads and TikTok comments on a post: every comment, or a
       // contact's first on a post.
       {
         label: t("posts.title"),

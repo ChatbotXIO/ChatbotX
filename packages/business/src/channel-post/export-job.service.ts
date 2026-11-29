@@ -50,6 +50,16 @@ import {
   isChannelPostCommentExportKind,
   mayExportKind,
 } from "./export-kinds"
+import {
+  assertMayExportColumns,
+  type ChannelPostExportOptions,
+  exportContainsContactData,
+  exportFileName,
+  exportSelectionDigest,
+  type ResolvedChannelPostExportOptions,
+  resolveExportOptions,
+  resolveHeaderRow,
+} from "./export-options"
 
 /** Error code of a start refused because a post's channel cannot be read for its comments. */
 export const COMMENT_EXPORT_UNSUPPORTED_CODE = "commentExportUnsupported"
@@ -112,11 +122,18 @@ export type StartedChannelPostCommentExport = {
  */
 export const channelPostExportLockKey = (input: {
   containsContactData: boolean
+  /**
+   * Digest of the selection of an export given options; absent for an export
+   * given none, which keeps the key it always had.
+   */
+  digest?: string
   kind: ChannelPostCommentExportKind
   postIds: string[]
   workspaceId: string
 }): string =>
-  `channel-post-export:${input.workspaceId}:${input.kind}:${input.containsContactData ? "full" : "masked"}:${[...input.postIds].sort().join(",")}`
+  input.digest === undefined
+    ? `channel-post-export:${input.workspaceId}:${input.kind}:${input.containsContactData ? "full" : "masked"}:${[...input.postIds].sort().join(",")}`
+    : `channel-post-export:v2:${input.workspaceId}:${input.kind}:${input.digest}`
 
 const LOCK_TTL_SECONDS = Math.ceil(
   (CHANNEL_POST_EXPORT_MAX_DURATION_MS + CHANNEL_POST_EXPORT_LOCK_MARGIN_MS) /
@@ -189,6 +206,7 @@ const lockKeyOfFile = (
   }
   return channelPostExportLockKey({
     containsContactData: file.meta?.containsContactData ?? false,
+    digest: file.meta?.exportOptions?.lockDigest,
     kind,
     postIds,
     workspaceId,
@@ -210,7 +228,11 @@ class ChannelPostCommentExportService extends BaseService {
    */
   async start(input: {
     canViewEmailAndPhone: boolean
+    /** One translated name per column, resolved by the caller; the column keys when absent. */
+    headerRow?: string[]
     kind: ChannelPostCommentExportKind
+    /** Columns, header style and dedupe; none: the unchanged export. */
+    options?: ChannelPostExportOptions
     postIds: string[]
     userId: string | null
     workspaceId: string
@@ -223,9 +245,16 @@ class ChannelPostCommentExportService extends BaseService {
         `Export between 1 and ${MAX_MERGE_VIEW_POSTS} posts.`,
       )
     }
+    const resolved = resolveExportOptions({
+      kind,
+      options: input.options,
+      source: "channel",
+    })
     if (!mayExportKind(kind, canViewEmailAndPhone)) {
       throw forbiddenException()
     }
+    assertMayExportColumns(resolved, canViewEmailAndPhone)
+    const headerRow = resolveHeaderRow(resolved.columns, input.headerRow)
 
     const posts = await channelPostRepository.findByIds({
       ids: postIds,
@@ -249,8 +278,30 @@ class ChannelPostCommentExportService extends BaseService {
     }
     await messageUsageService.assertRoom(workspaceId)
 
+    // A default export keeps the lock key and the contact-data snapshot it always had.
+    const containsContactData = resolved.isDefault
+      ? canViewEmailAndPhone
+      : exportContainsContactData(
+          resolved,
+          canViewEmailAndPhone,
+          CHANNEL_POST_EXPORT_KINDS[kind].requiresEmailAndPhone,
+        )
+    const exportOptions = resolved.isDefault
+      ? undefined
+      : {
+          headerRow,
+          lockDigest: await exportSelectionDigest({
+            canViewEmailAndPhone,
+            containsContactData,
+            options: resolved,
+            postIds,
+            source: "channel",
+          }),
+          resolved,
+        }
     const lockKey = channelPostExportLockKey({
-      containsContactData: canViewEmailAndPhone,
+      containsContactData,
+      digest: exportOptions?.lockDigest,
       kind,
       postIds,
       workspaceId,
@@ -268,7 +319,12 @@ class ChannelPostCommentExportService extends BaseService {
     try {
       return await this.createAndEnqueue({
         canViewEmailAndPhone,
+        containsContactData,
+        exportOptions,
         expectedRecords: expectedRecordsOf(posts),
+        fileName: exportOptions
+          ? exportFileName(posts, kind, new Date())
+          : undefined,
         fileId,
         kind,
         postIds,
@@ -276,6 +332,10 @@ class ChannelPostCommentExportService extends BaseService {
         workspaceId,
       })
     } catch (error) {
+      logger.warn(
+        { err: error, fileId, reason: "failed", stage: "enqueue", workspaceId },
+        "channelPostExport: could not enqueue the export",
+      )
       await this.failFile({ fileId, reason: "failed", workspaceId }).catch(
         () => undefined,
       )
@@ -405,6 +465,10 @@ class ChannelPostCommentExportService extends BaseService {
       return false
     }
     if (isStalePending(file)) {
+      logger.warn(
+        { ...input, reason: "failed", stage: "queueExpired" },
+        "channelPostExport: the export waited too long in the queue, failing it",
+      )
       await this.fail({ ...input, reason: "failed" })
       return false
     }
@@ -420,7 +484,7 @@ class ChannelPostCommentExportService extends BaseService {
     }
     if (!(await this.holdLock(file, input.fileId, input.workspaceId))) {
       logger.warn(
-        { fileId: input.fileId },
+        { ...input, reason: "failed", stage: "lockHeld" },
         "channelPostExport: another export holds the start lock, stopping",
       )
       await this.fail({ ...input, reason: "failed" })
@@ -444,21 +508,25 @@ class ChannelPostCommentExportService extends BaseService {
     rowCount: number
     workspaceId: string
   }): Promise<boolean> {
-    await this.patchPendingFile(input, {
+    const file = await this.patchPendingFile(input, {
       meta: {
         heartbeatAt: new Date().toISOString(),
         totalRecords: input.rowCount,
       },
     })
-    return await this.holdLockKey(
+    // A file settled or purged meanwhile: stop, so the run is never charged next to another.
+    if (!file) {
+      return false
+    }
+    const key =
+      lockKeyOfFile(file, input.workspaceId) ??
       channelPostExportLockKey({
         containsContactData: input.canViewEmailAndPhone,
         kind: input.kind,
         postIds: input.postIds,
         workspaceId: input.workspaceId,
-      }),
-      input.fileId,
-    )
+      })
+    return await this.holdLockKey(key, input.fileId)
   }
 
   /** {@link holdLockKey} for the lock of a file row. */
@@ -686,21 +754,46 @@ class ChannelPostCommentExportService extends BaseService {
 
   private async createAndEnqueue(input: {
     canViewEmailAndPhone: boolean
+    containsContactData: boolean
     expectedRecords: number | null
+    exportOptions?: {
+      headerRow: string[]
+      lockDigest: string
+      resolved: ResolvedChannelPostExportOptions
+    }
     fileId: string
+    /** The file name of an export given options; the dated default otherwise. */
+    fileName?: string
     kind: ChannelPostCommentExportKind
     postIds: string[]
     userId: string | null
     workspaceId: string
   }): Promise<StartedChannelPostCommentExport> {
-    const { fileId, kind, postIds, userId, workspaceId } = input
+    const { exportOptions, fileId, kind, postIds, userId, workspaceId } = input
     const outputPath = `workspaces/${workspaceId}/exports/channel-posts/${kind}_${fileId}.csv`
     await fileRepository.create({
       contextType: fileContextTypes.enum.export,
-      fileName: `post-${kind}-${new Date().toISOString().slice(0, 10)}.csv`,
+      fileName:
+        input.fileName ??
+        `post-${kind}-${new Date().toISOString().slice(0, 10)}.csv`,
       id: fileId,
       meta: {
-        containsContactData: input.canViewEmailAndPhone,
+        containsContactData: input.containsContactData,
+        ...(exportOptions
+          ? {
+              exportOptions: {
+                columns: exportOptions.resolved.columns,
+                dedupe: exportOptions.resolved.dedupe,
+                headerRow: exportOptions.headerRow,
+                headerStyle: exportOptions.resolved.headerStyle,
+                ...(exportOptions.resolved.locale
+                  ? { locale: exportOptions.resolved.locale }
+                  : {}),
+                lockDigest: exportOptions.lockDigest,
+                tagIds: exportOptions.resolved.tagIds,
+              },
+            }
+          : {}),
         ...(input.expectedRecords === null
           ? {}
           : { expectedRecords: input.expectedRecords }),
@@ -715,28 +808,45 @@ class ChannelPostCommentExportService extends BaseService {
       userId,
       workspaceId,
     })
+    const data = {
+      canViewEmailAndPhone: input.canViewEmailAndPhone,
+      fileId,
+      kind,
+      outputPath,
+      postIds,
+      requestedUserId: userId ?? undefined,
+      workspaceId,
+    }
     // One attempt: a retry would read everything again; the user can start again.
-    await channelPostExportQueue.add(
-      ChannelPostExportJobAction.exportChannelPostComments,
-      {
-        data: {
-          canViewEmailAndPhone: input.canViewEmailAndPhone,
-          fileId,
-          kind,
-          outputPath,
-          postIds,
-          requestedUserId: userId ?? undefined,
-          workspaceId,
+    const jobOptions = {
+      attempts: 1,
+      jobId: exportChannelPostCommentsJobId(fileId),
+      removeOnComplete: { age: 3600, count: 100 },
+      removeOnFail: { age: 24 * 3600, count: 100 },
+    }
+    if (exportOptions) {
+      await channelPostExportQueue.add(
+        ChannelPostExportJobAction.exportChannelPostCommentsWithOptions,
+        {
+          data: {
+            ...data,
+            headerRow: exportOptions.headerRow,
+            options: {
+              columns: exportOptions.resolved.columns,
+              dedupe: exportOptions.resolved.dedupe,
+            },
+          },
+          type: ChannelPostExportJobAction.exportChannelPostCommentsWithOptions,
         },
-        type: ChannelPostExportJobAction.exportChannelPostComments,
-      },
-      {
-        attempts: 1,
-        jobId: exportChannelPostCommentsJobId(fileId),
-        removeOnComplete: { age: 3600, count: 100 },
-        removeOnFail: { age: 24 * 3600, count: 100 },
-      },
-    )
+        jobOptions,
+      )
+    } else {
+      await channelPostExportQueue.add(
+        ChannelPostExportJobAction.exportChannelPostComments,
+        { data, type: ChannelPostExportJobAction.exportChannelPostComments },
+        jobOptions,
+      )
+    }
     return { fileId, status: fileStatuses.enum.pending }
   }
 }

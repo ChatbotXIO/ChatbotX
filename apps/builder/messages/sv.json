@@ -12730,7 +12730,38 @@
       "rowsDone": "Listan över inlägg exporterades.",
       "rowsTruncated": "Listan kortades vid gränsen för inlägg. Begränsa filtren för att exportera resten.",
       "sourceStored": "Sparad data",
-      "sourceChannel": "Läs från kanalen"
+      "sourceChannel": "Läs från kanalen",
+      "columns": {
+        "commentId": "Kommentars-ID",
+        "createdAt": "Skapad",
+        "firstCommentAt": "Första kommentaren",
+        "post": "Inlägg",
+        "customer": "Avsändarens namn",
+        "senderId": "Avsändar-ID",
+        "hidden": "Är dold",
+        "text": "Meddelande",
+        "email": "E-post",
+        "tags": "Taggar",
+        "hasPhone": "Har telefonnummer",
+        "phone": "Telefonnummer",
+        "conversationLink": "Livechat-länk",
+        "assignee": "Tilldelad admin"
+      },
+      "dialog": {
+        "description": "Välj varifrån det läses och vad filen innehåller.",
+        "source": "Datakälla",
+        "columns": "Kolumner",
+        "columnsPlaceholder": "Välj kolumner",
+        "dedupe": "Ta bort dubbletter",
+        "dedupePhonesHint": "En rad per telefonnummer.",
+        "dedupeEmailsHint": "En rad per e-postadress.",
+        "tags": "Taggar",
+        "tagsHint": "Behåller bara kommentarer från kontakter som har alla valda taggar.",
+        "tagsMax": "Välj upp till {max} taggar.",
+        "tagsLoading": "Laddar taggar...",
+        "noTags": "Den här arbetsytan har inga taggar ännu.",
+        "submit": "Ladda ner CSV"
+      }
     },
     "showAllPosts": "Visa även inlägg utan kommentarer",
     "noCaption": "Ingen text",
@@ -12848,7 +12879,8 @@
       "delete": "Ta bort kommentar",
       "confirmDelete": "Klicka igen för att ta bort",
       "hidden": "Dold",
-      "unknownAuthor": "Okänd kund"
+      "unknownAuthor": "Okänd kund",
+      "repliesTo": "Svar till {name}"
     },
     "state": {
       "noChannelTitle": "Ingen kanal ansluten",

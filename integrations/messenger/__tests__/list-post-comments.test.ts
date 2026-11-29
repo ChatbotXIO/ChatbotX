@@ -87,6 +87,18 @@ describe("messenger listComments", () => {
     })
   })
 
+  test("turns Graph's low-quality filter off, so a live video's comments are all read", async () => {
+    get.mockResolvedValueOnce(answer({ data: [] }))
+
+    await listComments()
+
+    expect(get.mock.calls[0][1].searchParams).toMatchObject({
+      filter: "stream",
+      live_filter: "no_filter",
+      order: "reverse_chronological",
+    })
+  })
+
   test("returns an empty page for a post without comments", async () => {
     get.mockResolvedValueOnce(answer({ data: [] }))
 

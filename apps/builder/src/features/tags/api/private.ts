@@ -1,4 +1,5 @@
 import { tagService } from "@chatbotx.io/business"
+import { autoAdLabelTagPrefixes } from "@chatbotx.io/utils/referral"
 import { requireContactAccessForMember } from "@/features/contacts/permissions"
 import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
@@ -46,7 +47,13 @@ const privateListWorkspaceTagOptionsAPI = authorizedAPI
         contactId: input.contactId,
       })
     }
-    return await tagService.listOptions(input)
+    const { excludeAutoAdLabels, ...options } = input
+    return await tagService.listOptions({
+      ...options,
+      ...(excludeAutoAdLabels
+        ? { excludeNamePrefixes: autoAdLabelTagPrefixes() }
+        : {}),
+    })
   })
 
 // Realtime/UI plumbing (AGENTS.md invariant 23 exemption, like the tag preview

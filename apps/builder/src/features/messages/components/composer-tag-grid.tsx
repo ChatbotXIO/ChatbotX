@@ -140,6 +140,9 @@ export function ComposerTagGrid({
         name: search || undefined,
         // The server says which of this page's tags the contact has.
         contactId: contactId ?? undefined,
+        // Messenger's per-ad labels (`ad_id.<AD_ID>`) are plumbing; only this
+        // grid hides them, the contact panel and other pickers list every tag.
+        excludeAutoAdLabels: true,
       }),
     }),
     // Keep the chips on screen while a new search loads.

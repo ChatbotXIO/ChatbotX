@@ -1,12 +1,19 @@
 import {
+  type ChannelPostCommentExportKind,
+  type ChannelPostExportOptions,
+  type ChannelPostExportSource,
   channelPostCommentExportService,
   channelPostCommentsService,
   channelPostExportService,
   channelPostManagementService,
   channelPostMetricsRefreshService,
   channelPostShareService,
+  isChannelPostCommentExportKind,
+  resolveExportOptions,
+  workspaceService,
 } from "@chatbotx.io/business"
 import { refreshChannelPostNow } from "@chatbotx.io/channel-registry/channel-post-refresh"
+import { resolveLocale } from "@chatbotx.io/utils/ui-locale"
 import type { z } from "zod"
 import { assertWorkspaceNotBlocked } from "@/lib/workspace-quota"
 import type {
@@ -22,6 +29,7 @@ import type {
   startChannelPostCommentExportRequest,
   updateChannelPostManagementRequest,
 } from "../schema/management"
+import { exportHeaderLabels } from "./export-header-labels"
 
 type ListInput = z.output<typeof listChannelPostManagementRequest>
 type UpdateInput = z.output<typeof updateChannelPostManagementRequest>
@@ -50,6 +58,45 @@ export type CommentCaller = {
 type CommentExportCaller = CommentCaller & {
   ownerId: string
   userId: string | null
+}
+
+/** The options of an export and its header row, ready for the service. */
+type PreparedExportOptions = {
+  headerRow?: string[]
+  options?: ChannelPostExportOptions
+}
+
+/**
+ * Checks the options (422) and, for `headerStyle: "labels"`, resolves the
+ * header row from the builder's own messages in the requested locale (default:
+ * the workspace language). Callers send no header text. Without options, or for
+ * a kind the options do not apply to, nothing is resolved and the service
+ * answers as it always did.
+ */
+const prepareExportOptions = async (input: {
+  kind: string
+  options: ChannelPostExportOptions | undefined
+  source: ChannelPostExportSource
+  workspaceId: string
+}): Promise<PreparedExportOptions> => {
+  const { options } = input
+  if (!(options && isChannelPostCommentExportKind(input.kind))) {
+    return { options }
+  }
+  const kind: ChannelPostCommentExportKind = input.kind
+  const resolved = resolveExportOptions({ kind, options, source: input.source })
+  if (resolved.headerStyle !== "labels") {
+    return { options }
+  }
+  const locale =
+    options.locale ??
+    resolveLocale(
+      (await workspaceService.findById({ id: input.workspaceId })).language,
+    )
+  return {
+    headerRow: await exportHeaderLabels(resolved.columns, locale),
+    options: { ...options, locale },
+  }
 }
 
 /**
@@ -206,10 +253,18 @@ export const channelPostManagementOperations = {
    */
   exportComments: async (caller: CommentCaller, input: ExportCommentsInput) => {
     const { sort, ...filters } = input.filters ?? {}
+    const prepared = await prepareExportOptions({
+      kind: input.kind,
+      options: input.options,
+      source: "stored",
+      workspaceId: caller.workspaceId,
+    })
     return await channelPostExportService.build({
       canViewEmailAndPhone: caller.canViewEmailAndPhone,
       filters: input.filters ? filters : undefined,
+      headerRow: prepared.headerRow,
       kind: input.kind,
+      options: prepared.options,
       postIds: input.postIds,
       search: input.search,
       sort,
@@ -228,9 +283,17 @@ export const channelPostManagementOperations = {
     input: StartCommentExportInput,
   ) => {
     await assertWorkspaceNotBlocked(caller.ownerId)
+    const prepared = await prepareExportOptions({
+      kind: input.kind,
+      options: input.options,
+      source: "channel",
+      workspaceId: caller.workspaceId,
+    })
     return await channelPostCommentExportService.start({
       canViewEmailAndPhone: caller.canViewEmailAndPhone,
+      headerRow: prepared.headerRow,
       kind: input.kind,
+      options: prepared.options,
       postIds: input.postIds,
       userId: caller.userId,
       workspaceId: caller.workspaceId,

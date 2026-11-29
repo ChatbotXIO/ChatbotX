@@ -12730,7 +12730,38 @@
       "rowsDone": "Listen over opslag er eksporteret.",
       "rowsTruncated": "Listen blev afkortet ved grænsen for opslag. Indsnævr filtrene for at eksportere resten.",
       "sourceStored": "Gemte data",
-      "sourceChannel": "Læs fra kanalen"
+      "sourceChannel": "Læs fra kanalen",
+      "columns": {
+        "commentId": "Kommentar-ID",
+        "createdAt": "Oprettet",
+        "firstCommentAt": "Første kommentar",
+        "post": "Opslag",
+        "customer": "Afsendernavn",
+        "senderId": "Afsender-ID",
+        "hidden": "Er skjult",
+        "text": "Besked",
+        "email": "E-mail",
+        "tags": "Tags",
+        "hasPhone": "Har telefonnummer",
+        "phone": "Telefonnummer",
+        "conversationLink": "Livechat-link",
+        "assignee": "Tildelt admin"
+      },
+      "dialog": {
+        "description": "Vælg, hvor der læses fra, og hvad filen indeholder.",
+        "source": "Datakilde",
+        "columns": "Kolonner",
+        "columnsPlaceholder": "Vælg kolonner",
+        "dedupe": "Fjern dubletter",
+        "dedupePhonesHint": "Én række pr. telefonnummer.",
+        "dedupeEmailsHint": "Én række pr. e-mailadresse.",
+        "tags": "Tags",
+        "tagsHint": "Beholder kun kommentarer fra kontakter, der har alle de valgte tags.",
+        "tagsMax": "Vælg op til {max} tags.",
+        "tagsLoading": "Indlæser tags...",
+        "noTags": "Dette arbejdsområde har ingen tags endnu.",
+        "submit": "Download CSV"
+      }
     },
     "showAllPosts": "Vis også opslag uden kommentarer",
     "noCaption": "Ingen tekst",
@@ -12848,7 +12879,8 @@
       "delete": "Slet kommentar",
       "confirmDelete": "Klik igen for at slette",
       "hidden": "Skjult",
-      "unknownAuthor": "Ukendt kunde"
+      "unknownAuthor": "Ukendt kunde",
+      "repliesTo": "Svar til {name}"
     },
     "state": {
       "noChannelTitle": "Ingen kanal forbundet",

@@ -12730,7 +12730,38 @@
       "rowsDone": "Exported the list of posts.",
       "rowsTruncated": "The list was cut short at the post limit. Narrow the filters to export the rest.",
       "sourceStored": "Stored data",
-      "sourceChannel": "Read from channel"
+      "sourceChannel": "Read from channel",
+      "columns": {
+        "commentId": "Comment ID",
+        "createdAt": "Created at",
+        "firstCommentAt": "First comment at",
+        "post": "Post",
+        "customer": "Sender name",
+        "senderId": "Sender ID",
+        "hidden": "Is hidden",
+        "text": "Message",
+        "email": "Email",
+        "tags": "Tags",
+        "hasPhone": "Has phone number",
+        "phone": "Phone number",
+        "conversationLink": "Livechat link",
+        "assignee": "Assigned admin"
+      },
+      "dialog": {
+        "description": "Choose where to read from and what the file holds.",
+        "source": "Data source",
+        "columns": "Columns",
+        "columnsPlaceholder": "Select columns",
+        "dedupe": "Remove duplicates",
+        "dedupePhonesHint": "One row per phone number.",
+        "dedupeEmailsHint": "One row per email address.",
+        "tags": "Tags",
+        "tagsHint": "Keeps only comments of contacts that have all the selected tags.",
+        "tagsMax": "Pick up to {max} tags.",
+        "tagsLoading": "Loading tags...",
+        "noTags": "This workspace has no tags yet.",
+        "submit": "Download CSV"
+      }
     },
     "showAllPosts": "Show posts without comments too",
     "noCaption": "No caption",
@@ -12848,7 +12879,8 @@
       "delete": "Delete comment",
       "confirmDelete": "Click again to delete",
       "hidden": "Hidden",
-      "unknownAuthor": "Unknown customer"
+      "unknownAuthor": "Unknown customer",
+      "repliesTo": "Replies to {name}"
     },
     "state": {
       "noChannelTitle": "No channel connected",

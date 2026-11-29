@@ -26,6 +26,18 @@ A workspace tag has a `name` (unique per workspace), an optional `folderId` and 
 Above the Inbox composer, every workspace tag is shown as a chip (infinite query on the private tag list, 50
 per page, with search; collapsed to about three rows, expandable). A dot marks the tags the open contact has.
 
+- **Auto ad labels are hidden here only.** Messenger creates one `ad_id.<AD_ID>` tag per ad a person arrives
+  from, so a workspace can hold thousands. The grid always sends `excludeAutoAdLabels` (also while searching) to
+  `privateListWorkspaceTagOptionsAPI`, which maps it to `autoAdLabelTagPrefixes()` (`@chatbotx.io/utils/referral`,
+  the same `AUTO_AD_LABEL_TAG_PREFIXES` the worker's `sync-ad-labels` writes with) and passes them as
+  `excludeNamePrefixes` to `tagService.listOptions` / `tagRepository.listOptions`. The repository adds one
+  parameterized `name NOT LIKE '<escaped prefix>%'` per prefix to the shared `where`, so rows and `pageCount`
+  agree; matching is case-sensitive (`ad_id.1` hidden, `AD_ID.1` kept) and an empty list hides nothing. The tags
+  stay on the contact: the contact panel, the Tags page and every other picker still list them. A realtime
+  echo for a hidden tag changes nothing in the grid (it only flips `applied` on options already loaded). The
+  flag is UI plumbing and exempt from the public-API rule (like `privateListAppliedTagIdsAPI`); to add a
+  channel's prefix, extend `AUTO_AD_LABEL_TAG_PREFIXES`.
+
 - A click adds or removes the tag through `addContactTagAction` / `removeContactTagAction`. One request per
   tag at a time: clicks during a request only replace the queued intent, which is sent when the request
   settles (`features/messages/lib/tag-toggle-queue.ts`).

@@ -12730,7 +12730,38 @@
       "rowsDone": "Lista de publicações exportada.",
       "rowsTruncated": "A lista foi cortada no limite de publicações. Restrinja os filtros para exportar o resto.",
       "sourceStored": "Dados guardados",
-      "sourceChannel": "Ler do canal"
+      "sourceChannel": "Ler do canal",
+      "columns": {
+        "commentId": "ID do comentário",
+        "createdAt": "Criado em",
+        "firstCommentAt": "Primeiro comentário em",
+        "post": "Publicação",
+        "customer": "Nome do remetente",
+        "senderId": "ID do remetente",
+        "hidden": "Está oculto",
+        "text": "Mensagem",
+        "email": "E-mail",
+        "tags": "Etiquetas",
+        "hasPhone": "Tem número de telefone",
+        "phone": "Número de telefone",
+        "conversationLink": "Ligação do Livechat",
+        "assignee": "Administrador atribuído"
+      },
+      "dialog": {
+        "description": "Escolha de onde ler e o que o ficheiro contém.",
+        "source": "Origem dos dados",
+        "columns": "Colunas",
+        "columnsPlaceholder": "Selecionar colunas",
+        "dedupe": "Remover duplicados",
+        "dedupePhonesHint": "Uma linha por número de telefone.",
+        "dedupeEmailsHint": "Uma linha por endereço de e-mail.",
+        "tags": "Etiquetas",
+        "tagsHint": "Mantém apenas os comentários de contactos que têm todas as etiquetas selecionadas.",
+        "tagsMax": "Escolha até {max} etiquetas.",
+        "tagsLoading": "A carregar etiquetas...",
+        "noTags": "Este espaço de trabalho ainda não tem etiquetas.",
+        "submit": "Transferir CSV"
+      }
     },
     "showAllPosts": "Mostrar também publicações sem comentários",
     "noCaption": "Sem texto",
@@ -12848,7 +12879,8 @@
       "delete": "Eliminar comentário",
       "confirmDelete": "Clique novamente para eliminar",
       "hidden": "Oculto",
-      "unknownAuthor": "Cliente desconhecido"
+      "unknownAuthor": "Cliente desconhecido",
+      "repliesTo": "Respostas a {name}"
     },
     "state": {
       "noChannelTitle": "Nenhum canal ligado",

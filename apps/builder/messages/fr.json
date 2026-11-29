@@ -12730,7 +12730,38 @@
       "rowsDone": "La liste des publications a été exportée.",
       "rowsTruncated": "La liste a été tronquée à la limite de publications. Affinez les filtres pour exporter le reste.",
       "sourceStored": "Données enregistrées",
-      "sourceChannel": "Lire depuis le canal"
+      "sourceChannel": "Lire depuis le canal",
+      "columns": {
+        "commentId": "ID du commentaire",
+        "createdAt": "Créé le",
+        "firstCommentAt": "Premier commentaire le",
+        "post": "Publication",
+        "customer": "Nom de l'expéditeur",
+        "senderId": "ID de l'expéditeur",
+        "hidden": "Est masqué",
+        "text": "Message",
+        "email": "E-mail",
+        "tags": "Tags",
+        "hasPhone": "A un numéro de téléphone",
+        "phone": "Numéro de téléphone",
+        "conversationLink": "Lien Livechat",
+        "assignee": "Administrateur assigné"
+      },
+      "dialog": {
+        "description": "Choisissez la source de lecture et le contenu du fichier.",
+        "source": "Source des données",
+        "columns": "Colonnes",
+        "columnsPlaceholder": "Sélectionner des colonnes",
+        "dedupe": "Supprimer les doublons",
+        "dedupePhonesHint": "Une ligne par numéro de téléphone.",
+        "dedupeEmailsHint": "Une ligne par adresse e-mail.",
+        "tags": "Étiquettes",
+        "tagsHint": "Ne garde que les commentaires des contacts ayant toutes les étiquettes sélectionnées.",
+        "tagsMax": "Choisissez jusqu'à {max} étiquettes.",
+        "tagsLoading": "Chargement des étiquettes...",
+        "noTags": "Cet espace de travail n'a pas encore d'étiquettes.",
+        "submit": "Télécharger le CSV"
+      }
     },
     "showAllPosts": "Afficher aussi les publications sans commentaires",
     "noCaption": "Sans texte",
@@ -12848,7 +12879,8 @@
       "delete": "Supprimer le commentaire",
       "confirmDelete": "Cliquez à nouveau pour supprimer",
       "hidden": "Masqué",
-      "unknownAuthor": "Client inconnu"
+      "unknownAuthor": "Client inconnu",
+      "repliesTo": "Réponses à {name}"
     },
     "state": {
       "noChannelTitle": "Aucun canal connecté",

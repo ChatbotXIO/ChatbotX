@@ -163,6 +163,26 @@ describe("ShardedMessageRepository.listComments", () => {
     expect(where.params).toContain("[0-9][0-9[:space:]().-]{7,}")
   })
 
+  test("excludePageReplies leaves out the comments the page sent; without it nothing is excluded", async () => {
+    const run = async (excludePageReplies: boolean | undefined) => {
+      const client = makeClient([])
+      const { repository } = buildRepository({ a: client })
+      await repository.listComments(
+        query({
+          filter: {
+            contactInboxIds: ["ci1"],
+            conversationIds: ["c1"],
+            excludePageReplies,
+          },
+        }) as never,
+      )
+      return dialect.sqlToQuery(client.chain.where.mock.calls[0][0]).sql
+    }
+
+    expect(await run(true)).toContain(`"Message"."messageType" <> 'outgoing'`)
+    expect(await run(undefined)).not.toContain("messageType")
+  })
+
   test("search is a case-insensitive contains with LIKE wildcards escaped", async () => {
     const client = makeClient([])
     const { repository } = buildRepository({ a: client })

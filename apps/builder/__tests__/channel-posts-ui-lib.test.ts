@@ -95,7 +95,8 @@ describe("post type filters", () => {
 describe("capabilityOfChannel", () => {
   test("returns the capability of a channel with a post list", () => {
     expect(capabilityOfChannel("messenger")?.commentSettings).toBe(true)
-    expect(capabilityOfChannel("threads")?.commentSettings).toBe(false)
+    expect(capabilityOfChannel("threads")?.commentSettings).toBe(true)
+    expect(capabilityOfChannel("tiktok")?.commentSettings).toBe(true)
   })
 
   test("is undefined for a channel without a post list", () => {

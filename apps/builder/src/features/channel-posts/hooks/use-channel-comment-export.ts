@@ -1,5 +1,6 @@
 "use client"
 
+import type { ChannelPostExportOptions } from "@chatbotx.io/business"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useId, useState } from "react"
@@ -142,7 +143,10 @@ export const useChannelCommentExport = (workspaceId: string) => {
 
   return {
     isBusy: start.isPending || fileId !== null,
-    start: (kind: PostsExportKind, postIds: readonly string[]) =>
-      start.mutate({ kind, postIds: [...postIds], workspaceId }),
+    start: (
+      kind: PostsExportKind,
+      postIds: readonly string[],
+      options?: ChannelPostExportOptions,
+    ) => start.mutate({ kind, options, postIds: [...postIds], workspaceId }),
   }
 }

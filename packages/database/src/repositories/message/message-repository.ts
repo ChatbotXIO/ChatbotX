@@ -131,6 +131,8 @@ export interface CommentListFilter {
   contactInboxIds: string[]
   /** The conversations whose comments are listed (one per commenter of a post). */
   conversationIds: string[]
+  /** Leave out the comments the page sent (outgoing messages): only customers' comments. */
+  excludePageReplies?: boolean
   /** Only comments that carry a phone number (the shared phone rule). */
   hasPhone?: boolean
   /**

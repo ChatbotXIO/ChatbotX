@@ -51,8 +51,11 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => ({
 vi.mock("@chatbotx.io/worker-config", () => ({
   ChannelPostExportJobAction: {
     exportChannelPostComments: "exportChannelPostComments",
+    exportChannelPostCommentsWithOptions:
+      "exportChannelPostCommentsWithOptions",
   },
   channelPostExportQueue: { add: mocks.queueAdd },
+  exportChannelPostCommentsDedupes: ["kindDefault", "byValue", "none"],
   exportChannelPostCommentsJobId: (fileId: string) => `export-cpc-${fileId}`,
 }))
 
@@ -515,6 +518,28 @@ describe("channelPostCommentExportService.start", () => {
       "file-1",
     )
   })
+
+  test("a failed enqueue is logged once with the file, workspace, reason and stage", async () => {
+    const error = new Error("redis down")
+    mocks.queueAdd.mockRejectedValue(error)
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      uploadedFile({ status: "pending" }),
+    )
+
+    await expect(start()).rejects.toThrow("redis down")
+
+    expect(mocks.warn).toHaveBeenCalledTimes(1)
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        err: error,
+        fileId: "file-1",
+        reason: "failed",
+        stage: "enqueue",
+        workspaceId: "ws-1",
+      },
+      "channelPostExport: could not enqueue the export",
+    )
+  })
 })
 
 describe("channelPostCommentExportService.getStatus", () => {
@@ -693,6 +718,9 @@ describe("channelPostCommentExportService.getStatus", () => {
       failureReason: "failed",
       status: "failed",
     })
+    // A poll reads and projects; it never logs or writes.
+    expect(mocks.warn).not.toHaveBeenCalled()
+    expect(mocks.updatePending).not.toHaveBeenCalled()
   })
 
   test("a pending file still queued after 40 minutes with no heartbeat reads as pending: it may wait behind running exports", async () => {
@@ -839,6 +867,9 @@ describe("channelPostCommentExportService settling", () => {
   })
 
   test("progress updates the rows read and renews the start lock", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      uploadedFile({ status: "pending" }),
+    )
     await channelPostCommentExportService.recordProgress({
       canViewEmailAndPhone: true,
       fileId: "file-1",
@@ -961,6 +992,15 @@ describe("channelPostCommentExportService settling", () => {
       status: "failed",
     })
     expect(mocks.charge).not.toHaveBeenCalled()
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        fileId: "file-1",
+        reason: "failed",
+        stage: "queueExpired",
+        workspaceId: "ws-1",
+      },
+      "channelPostExport: the export waited too long in the queue, failing it",
+    )
   })
 
   test("beginRun renews the start lock at pickup, a job picked up just before the lock expired keeps it", async () => {
@@ -1005,6 +1045,15 @@ describe("channelPostCommentExportService settling", () => {
       status: "failed",
     })
     expect(mocks.charge).not.toHaveBeenCalled()
+    expect(mocks.warn).toHaveBeenCalledWith(
+      {
+        fileId: "file-1",
+        reason: "failed",
+        stage: "lockHeld",
+        workspaceId: "ws-1",
+      },
+      "channelPostExport: another export holds the start lock, stopping",
+    )
   })
 
   test("beginRun goes on when Redis fails: a blip is not lost ownership", async () => {
@@ -1019,6 +1068,12 @@ describe("channelPostCommentExportService settling", () => {
   })
 
   describe("recordProgress lock ownership", () => {
+    beforeEach(() => {
+      mocks.findByIdForWorkspace.mockResolvedValue(
+        uploadedFile({ status: "pending" }),
+      )
+    })
+
     const progress = () =>
       channelPostCommentExportService.recordProgress({
         canViewEmailAndPhone: true,
@@ -1089,5 +1144,228 @@ describe("channelPostCommentExportService.resolveTargets", () => {
       ["p2", "ext-p2"],
       ["p1", "Caption p1"],
     ])
+  })
+})
+
+const V2_LOCK_KEY = /^channel-post-export:v2:ws-1:comments:[0-9a-f]{64}$/
+const OPTIONS_FILE_NAME = /^post_multiple_comments_\d{14}\.csv$/
+const SINGLE_POST_FILE_NAME = /^post_ext-p1_comments_\d{14}\.csv$/
+const DEFAULT_FILE_NAME = /^post-comments-\d{4}-\d{2}-\d{2}\.csv$/
+
+describe("channelPostCommentExportService.start - options", () => {
+  test("options that change nothing take the unchanged path: same action, key, meta and name", async () => {
+    await start({ options: { headerStyle: "keys", dedupe: "kindDefault" } })
+
+    expect(mocks.claimKey).toHaveBeenCalledWith(
+      "channel-post-export:ws-1:comments:full:p1,p2",
+      "file-1",
+      expect.any(Number),
+    )
+    const [action, payload] = mocks.queueAdd.mock.calls[0] ?? []
+    expect(action).toBe("exportChannelPostComments")
+    expect(payload.data).not.toHaveProperty("options")
+    const [{ fileName, meta }] = mocks.create.mock.calls[0] ?? []
+    expect(meta).not.toHaveProperty("exportOptions")
+    expect(fileName).toMatch(DEFAULT_FILE_NAME)
+  })
+
+  test("an option enqueues the with-options action with the columns, dedupe and header row", async () => {
+    await start({
+      headerRow: ["Phone number", "Post"],
+      kind: "comments",
+      options: {
+        columns: ["phone", "post"],
+        headerStyle: "labels",
+        locale: "vi",
+      },
+    })
+
+    const [action, payload] = mocks.queueAdd.mock.calls[0] ?? []
+    expect(action).toBe("exportChannelPostCommentsWithOptions")
+    expect(payload).toMatchObject({
+      data: {
+        fileId: "file-1",
+        headerRow: ["Phone number", "Post"],
+        options: { columns: ["phone", "post"], dedupe: "kindDefault" },
+        postIds: ["p2", "p1"],
+      },
+      type: "exportChannelPostCommentsWithOptions",
+    })
+  })
+
+  test("keeps the options and the resolved header on the file, with a v1 style name and the v2 lock", async () => {
+    await start({
+      headerRow: ["Phone number"],
+      options: { columns: ["phone"], headerStyle: "labels", locale: "vi" },
+    })
+
+    const [{ fileName, meta }] = mocks.create.mock.calls[0] ?? []
+    expect(fileName).toMatch(OPTIONS_FILE_NAME)
+    expect(meta.exportOptions).toMatchObject({
+      columns: ["phone"],
+      dedupe: "kindDefault",
+      headerRow: ["Phone number"],
+      headerStyle: "labels",
+      locale: "vi",
+      tagIds: [],
+    })
+    expect(meta.containsContactData).toBe(true)
+    expect(mocks.claimKey.mock.calls[0]?.[0]).toMatch(V2_LOCK_KEY)
+    expect(mocks.claimKey.mock.calls[0]?.[0]).toContain(
+      meta.exportOptions.lockDigest,
+    )
+  })
+
+  test("a single post names the file after its external id", async () => {
+    mocks.findPosts.mockResolvedValue([post("p1")])
+
+    await start({ options: { columns: ["post"] }, postIds: ["p1"] })
+
+    expect(mocks.create.mock.calls[0]?.[0].fileName).toMatch(
+      SINGLE_POST_FILE_NAME,
+    )
+  })
+
+  test("the same selection shares a lock key whatever the post order; another column order does not", async () => {
+    const keyOf = async (overrides: Record<string, unknown>) => {
+      mocks.claimKey.mockClear()
+      await start(overrides)
+      return mocks.claimKey.mock.calls[0]?.[0]
+    }
+    const first = await keyOf({
+      options: { columns: ["post", "phone"] },
+      postIds: ["p2", "p1"],
+    })
+    const reordered = await keyOf({
+      options: { columns: ["post", "phone"] },
+      postIds: ["p1", "p2"],
+    })
+    const otherColumns = await keyOf({
+      options: { columns: ["phone", "post"] },
+      postIds: ["p1", "p2"],
+    })
+    const otherDedupe = await keyOf({
+      options: { columns: ["post", "phone"], dedupe: "none" },
+      postIds: ["p1", "p2"],
+    })
+
+    expect(reordered).toBe(first)
+    expect(otherColumns).not.toBe(first)
+    expect(otherDedupe).not.toBe(first)
+  })
+
+  test("the same selection under the two permissions gets different v2 keys, even when the file holds no contact column", async () => {
+    const options = { columns: ["post", "customer"] as const }
+    await start({ options })
+    const permitted = mocks.claimKey.mock.calls[0]?.[0]
+    mocks.claimKey.mockClear()
+    await start({ canViewEmailAndPhone: false, options })
+
+    expect(mocks.claimKey.mock.calls[0]?.[0]).not.toBe(permitted)
+  })
+
+  test("a hasPhone selection holds contact data for a permitted caller", async () => {
+    await start({ options: { columns: ["post", "hasPhone"] } })
+
+    expect(mocks.create.mock.calls[0]?.[0].meta.containsContactData).toBe(true)
+  })
+
+  test("a masked caller and a permitted caller never share a run", async () => {
+    const options = { columns: ["post", "text"] as const }
+    await start({ options })
+    const permitted = mocks.claimKey.mock.calls[0]?.[0]
+    mocks.claimKey.mockClear()
+    await start({ canViewEmailAndPhone: false, options })
+
+    expect(mocks.claimKey.mock.calls[0]?.[0]).not.toBe(permitted)
+  })
+
+  test("a file with no contact column holds no contact data", async () => {
+    await start({ options: { columns: ["post", "customer"] } })
+
+    expect(mocks.create.mock.calls[0]?.[0].meta.containsContactData).toBe(false)
+  })
+
+  test("progress on a file that is no longer pending stops the run", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValue(null)
+
+    await expect(
+      channelPostCommentExportService.recordProgress({
+        canViewEmailAndPhone: true,
+        fileId: "file-1",
+        kind: "comments",
+        postIds: ["p1"],
+        rowCount: 3,
+        workspaceId: "ws-1",
+      }),
+    ).resolves.toBe(false)
+    expect(mocks.renewKeyIfOwner).not.toHaveBeenCalled()
+  })
+
+  test("a file whose recorded digest is in its meta is found under its v2 lock key on progress", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      uploadedFile({
+        meta: {
+          containsContactData: true,
+          exportOptions: {
+            columns: ["post"],
+            dedupe: "kindDefault",
+            headerRow: ["post"],
+            headerStyle: "keys",
+            lockDigest: "abc",
+            tagIds: [],
+          },
+          kind: "comments",
+          sourceIds: ["p1", "p2"],
+        },
+        status: "pending",
+      }),
+    )
+
+    await channelPostCommentExportService.recordProgress({
+      canViewEmailAndPhone: true,
+      fileId: "file-1",
+      kind: "comments",
+      postIds: ["p1", "p2"],
+      rowCount: 3,
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.renewKeyIfOwner).toHaveBeenCalledWith(
+      "channel-post-export:v2:ws-1:comments:abc",
+      "file-1",
+      expect.any(Number),
+    )
+  })
+
+  test("refuses tags on a read from the channel with a 422 naming tagIds", async () => {
+    await expect(start({ options: { tagIds: ["1"] } })).rejects.toMatchObject({
+      field: "tagIds",
+      httpStatusCode: 422,
+    })
+    expect(mocks.create).not.toHaveBeenCalled()
+  })
+
+  test("refuses an unsupported, repeated or empty column with a 422 naming columns", async () => {
+    for (const columns of [["tags"], ["post", "post"], []]) {
+      await expect(start({ options: { columns } })).rejects.toMatchObject({
+        field: "columns",
+        httpStatusCode: 422,
+      })
+    }
+  })
+
+  test("refuses a protected column to a caller without the permission before reading or locking", async () => {
+    await expect(
+      start({ canViewEmailAndPhone: false, options: { columns: ["phone"] } }),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    expect(mocks.findPosts).not.toHaveBeenCalled()
+    expect(mocks.claimKey).not.toHaveBeenCalled()
+  })
+
+  test("a header row that does not fit the columns is refused", async () => {
+    await expect(
+      start({ headerRow: ["a", "b"], options: { columns: ["post"] } }),
+    ).rejects.toMatchObject({ field: "headerRow", httpStatusCode: 422 })
   })
 })
