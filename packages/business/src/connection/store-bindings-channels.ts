@@ -27,6 +27,7 @@ import {
   integrationTelegramModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationVoiceModel,
   integrationWebchatModel,
   integrationWhatsappModel,
   integrationZaloModel,
@@ -383,6 +384,16 @@ export const buildConnectionStoreBindings = (
     // A reconnect's `extraConfig` clears a stale refresh-cron error through
     // `saveAuthByForeignKey`, as the threads binding does.
     configColumns: ["tokenRefreshError"],
+  }),
+  voice: makeChannelBinding({
+    table: integrationVoiceModel,
+    tableName: "IntegrationVoice",
+    identityColumn: "phoneNumber",
+    onDisconnect: "keep_row",
+    duplicateConstraint: "IntegrationVoice_phoneNumber_key",
+    // NOT NULL `provider` and the Twilio restore data come from the
+    // connect call's `extraConfig`, never from the generic credentials path.
+    configColumns: ["provider", "providerNumberId", "previousVoiceConfig"],
   }),
   webchat: makeChannelBinding({
     table: integrationWebchatModel,

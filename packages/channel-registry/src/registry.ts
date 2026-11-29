@@ -36,6 +36,7 @@ import { integration as integrationSmtp } from "@chatbotx.io/integration-smtp"
 import { integration as integrationTelegram } from "@chatbotx.io/integration-telegram"
 import { integration as integrationThreads } from "@chatbotx.io/integration-threads"
 import { integration as integrationTiktok } from "@chatbotx.io/integration-tiktok"
+import { integration as integrationVoice } from "@chatbotx.io/integration-voice"
 import { integration as integrationWebchat } from "@chatbotx.io/integration-webchat"
 import { integration as integrationWhatsapp } from "@chatbotx.io/integration-whatsapp"
 import { integration as integrationZalo } from "@chatbotx.io/integration-zalo"
@@ -79,6 +80,7 @@ export const integrations = {
   telegram: integrationTelegram,
   threads: integrationThreads,
   tiktok: integrationTiktok,
+  voice: integrationVoice,
   webchat: integrationWebchat,
   whatsapp: integrationWhatsapp,
   zalo: integrationZalo,
@@ -223,6 +225,11 @@ export const integrationService = {
         columnName = "inboxId"
         break
       }
+      case "voice": {
+        modelName = "IntegrationVoice"
+        columnName = "inboxId"
+        break
+      }
       default:
         throw new Error(`Unsupported integration: ${integrationType}`)
     }
@@ -280,6 +287,7 @@ export const integrationService = {
       smtp: "IntegrationSmtp",
       telegram: "IntegrationTelegram",
       tiktok: "IntegrationTiktok",
+      voice: "IntegrationVoice",
       webchat: "IntegrationWebchat",
       whatsapp: "IntegrationWhatsapp",
       zalo: "IntegrationZalo",

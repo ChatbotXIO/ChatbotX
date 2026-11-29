@@ -3141,6 +3141,8 @@
       "setMessengerUserPersistentMenu": "ユーザーの固定メニューを設定",
       "enableMessengerComposer": "Messenger入力欄を有効化",
       "disableMessengerComposer": "Messenger入力欄を無効化",
+      "voice": "音声",
+      "voiceHangUp": "通話を終了",
       "setMessengerPersona": "ペルソナを設定",
       "updateMessengerContactData": "連絡先データを更新",
       "sendAudio": "音声を送信",
@@ -3591,6 +3593,9 @@
         "inboxMismatch": "この投稿は別の受信トレイのものです"
       },
       "noMatch": "検索に一致する投稿がありません。"
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4543,6 +4548,35 @@
         "duplicate": "選択が重複しています"
       },
       "progressLabel": "進行状況"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console の Account SID と Auth Token を入力し、接続する番号を選択してください。各番号がそれぞれ Voice の受信箱になります。",
+      "loadNumbers": "番号を読み込む",
+      "numbersLabel": "電話番号",
+      "noNumbers": "この Twilio アカウントに電話番号が見つかりません。",
+      "alreadyConnected": "接続済み",
+      "notVoiceCapable": "この番号は通話を受けられません。",
+      "inUseWarning": "現在 {url} で使用中です。接続すると置き換えられ、切断すると元に戻ります。",
+      "defaultReplyNote": "通話ではデフォルト返信フロー(設定 → 一般)が実行されます。Voice チャネルで作成してください。",
+      "authFailed": "Twilio が Account SID または Auth Token を拒否しました。",
+      "channelHidden": "このワークスペースでは Voice を利用できません。",
+      "phoneNumber": "電話番号",
+      "done": "完了",
+      "status": {
+        "connected": "接続済み",
+        "duplicated": "すでに接続済み",
+        "failed": "失敗"
+      },
+      "trunkNotSupported": "この番号は SIP トランク経由でルーティングされています。接続するには Twilio でトランクから外してください。",
+      "reason": {
+        "notFound": "この Twilio アカウントに番号が見つかりません。",
+        "notVoiceCapable": "この番号は通話を受けられません。",
+        "trunkAttached": "SIP トランク経由でルーティングされています。先に Twilio でトランクから外してください。",
+        "duplicated": "このワークスペースまたは別のワークスペースで接続済みです。",
+        "unknown": "問題が発生しました。もう一度お試しください。"
+      }
     }
   },
   "workspace": {
@@ -4812,6 +4846,7 @@
     },
     "savedReplyTextOrImageRequired": "テキストまたは画像を1枚以上追加してください",
     "imagesNotSupportedOnChannel": "{channel} はこの会話で画像を送信できません",
+    "voiceComposerDisabled": "通話中にメッセージを送信することはできません。",
     "tooManyImagesOnChannel": "{channel} はこの会話で最大 {max} 枚の画像を送信できます",
     "savedReplyImagesRemoved": "ここで送信できない画像を削除しました",
     "onlyImagesAllowed": "追加できるのは画像のみです",

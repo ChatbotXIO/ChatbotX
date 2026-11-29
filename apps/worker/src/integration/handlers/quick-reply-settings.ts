@@ -2,6 +2,7 @@ import { conversationService } from "@chatbotx.io/business"
 import { smartDelayService } from "@chatbotx.io/business/smart-delay"
 import {
   type ConversationAttributes,
+  channelTypes,
   smartDelayTypes,
 } from "@chatbotx.io/database/partials"
 import type { ConversationModel } from "@chatbotx.io/database/types"
@@ -165,6 +166,47 @@ export async function clearQuickReplyChallengeOnTap(props: {
     logger.warn(
       { err: error, conversationId: props.conversation.id },
       "clearQuickReplyChallengeOnTap: failed to clear challenge",
+    )
+  }
+}
+
+/**
+ * On a voice call a menu key and the Get User Data question share one
+ * prompt ("Enter your number, or press 1 to skip"): choosing the menu option
+ * abandons the question. Without this the step challenge stayed pending
+ * after the tap, so the next messages were spoken as if the question still
+ * waited and later input on the call would answer it. Chat channels keep
+ * their challenge (a tapped reply there does not end the question). Compare
+ * and clear on the challenge id, so a newer question is never cleared.
+ * Never throws.
+ */
+export async function clearVoiceStepChallengeOnTap(props: {
+  workspaceId: string
+  channel: string
+  conversation: { id: string; additionalAttributes: unknown }
+}): Promise<void> {
+  if (props.channel !== channelTypes.enum.voice) {
+    return
+  }
+  const challenge = (
+    props.conversation.additionalAttributes as
+      | ConversationAttributes
+      | undefined
+  )?.challenge
+  if (challenge?.type !== "step" || !challenge.data.challengeId) {
+    return
+  }
+  try {
+    await conversationService.consumeChallenge({
+      workspaceId: props.workspaceId,
+      conversationId: props.conversation.id,
+      stepId: challenge.data.stepId,
+      challengeId: challenge.data.challengeId,
+    })
+  } catch (error) {
+    logger.warn(
+      { err: error, conversationId: props.conversation.id },
+      "clearVoiceStepChallengeOnTap: failed to clear challenge",
     )
   }
 }

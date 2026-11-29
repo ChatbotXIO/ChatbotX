@@ -42,6 +42,7 @@ import {
   possibleErrorsOnResendingMessage,
   possibleErrorsOnTranslatedSend,
   productMessageUnresolvable,
+  voiceSendNotSupported,
 } from "@/lib/orpc/orpc-error-helper"
 import {
   assertConversationAccessForCaller,
@@ -268,6 +269,7 @@ export const messagesPublicRouter = {
       [PRODUCT_MESSAGE_UNRESOLVABLE_CODE]: productMessageUnresolvable,
       [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
       [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+      VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
       EMAIL_REPLY_PARENT_NOT_FOUND: emailReplyParentNotFound,
       ...possibleErrorsOnTranslatedSend,
       ...possibleErrorsOnClosedMessagingWindow,

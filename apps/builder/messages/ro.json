@@ -107,6 +107,8 @@
       "setMessengerUserPersistentMenu": "Setează meniul persistent al utilizatorului",
       "enableMessengerComposer": "Activează editorul Messenger",
       "disableMessengerComposer": "Dezactivează editorul Messenger",
+      "voice": "Voce",
+      "voiceHangUp": "Închide apelul",
       "setMessengerPersona": "Setează persona",
       "updateMessengerContactData": "Actualizează datele contactului",
       "sendAudio": "Trimite conținut audio",
@@ -557,6 +559,9 @@
         "inboxMismatch": "Această postare aparține altei căsuțe de mesaje"
       },
       "noMatch": "Nicio postare nu corespunde căutării tale."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4566,6 +4571,35 @@
         "duplicate": "Selecție duplicată"
       },
       "progressLabel": "Progres"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Introdu Account SID și Auth Token din Twilio Console, apoi alege numerele de conectat. Fiecare număr devine propriul inbox Voice.",
+      "loadNumbers": "Încarcă numerele",
+      "numbersLabel": "Numere de telefon",
+      "noNumbers": "Nu s-au găsit numere de telefon în acest cont Twilio.",
+      "alreadyConnected": "Deja conectat",
+      "notVoiceCapable": "Acest număr nu poate primi apeluri.",
+      "inUseWarning": "Folosit în prezent de {url}. Conectarea îl înlocuiește; deconectarea îl restaurează.",
+      "defaultReplyNote": "Apelurile rulează fluxul tău de Răspuns implicit (Setări → General). Construiește-l cu canalul Voice.",
+      "authFailed": "Twilio a respins Account SID sau Auth Token.",
+      "channelHidden": "Voice nu este disponibil pentru acest spațiu de lucru.",
+      "phoneNumber": "Număr de telefon",
+      "done": "Gata",
+      "status": {
+        "connected": "Conectat",
+        "duplicated": "Deja conectat",
+        "failed": "Eșuat"
+      },
+      "trunkNotSupported": "Acest număr este rutat printr-un SIP trunk. Detașează-l de trunk în Twilio pentru a-l conecta.",
+      "reason": {
+        "notFound": "Numărul nu a fost găsit în acest cont Twilio.",
+        "notVoiceCapable": "Acest număr nu poate primi apeluri.",
+        "trunkAttached": "Rutat printr-un SIP trunk. Detașează-l mai întâi de trunk în Twilio.",
+        "duplicated": "Deja conectat în acest spațiu de lucru sau în altul.",
+        "unknown": "Ceva nu a mers bine. Încearcă din nou."
+      }
     }
   },
   "workspace": {
@@ -4835,6 +4869,7 @@
     },
     "savedReplyTextOrImageRequired": "Adaugă text sau cel puțin o imagine",
     "imagesNotSupportedOnChannel": "{channel} nu poate trimite imagini în această conversație",
+    "voiceComposerDisabled": "Nu poți trimite mesaje într-un apel telefonic.",
     "tooManyImagesOnChannel": "{channel} poate trimite cel mult {max} imagine/imagini în această conversație",
     "savedReplyImagesRemoved": "Imaginile care nu pot fi trimise aici au fost eliminate",
     "onlyImagesAllowed": "Se pot adăuga doar imagini",

@@ -3141,6 +3141,8 @@
       "setMessengerUserPersistentMenu": "Imposta menu persistente dell'utente",
       "enableMessengerComposer": "Abilita compositore di Messenger",
       "disableMessengerComposer": "Disabilita compositore di Messenger",
+      "voice": "Voce",
+      "voiceHangUp": "Chiudi chiamata",
       "setMessengerPersona": "Imposta persona",
       "updateMessengerContactData": "Aggiorna dati del contatto",
       "sendAudio": "Invia audio",
@@ -3591,6 +3593,9 @@
         "inboxMismatch": "Questo post appartiene a un'altra casella"
       },
       "noMatch": "Nessun post corrisponde alla tua ricerca."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4566,6 +4571,35 @@
         "duplicate": "Selezione duplicata"
       },
       "progressLabel": "Avanzamento"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Inserisci l'Account SID e l'Auth Token dalla tua Twilio Console, poi scegli i numeri da collegare. Ogni numero diventa una propria casella Voice.",
+      "loadNumbers": "Carica numeri",
+      "numbersLabel": "Numeri di telefono",
+      "noNumbers": "Nessun numero di telefono trovato in questo account Twilio.",
+      "alreadyConnected": "Già collegato",
+      "notVoiceCapable": "Questo numero non può ricevere chiamate.",
+      "inUseWarning": "Attualmente usato da {url}. Il collegamento lo sostituisce; lo scollegamento lo ripristina.",
+      "defaultReplyNote": "Le chiamate eseguono il flusso di Risposta predefinita (Impostazioni → Generale). Crealo con il canale Voice.",
+      "authFailed": "Twilio ha rifiutato l'Account SID o l'Auth Token.",
+      "channelHidden": "Voice non è disponibile per questo workspace.",
+      "phoneNumber": "Numero di telefono",
+      "done": "Fatto",
+      "status": {
+        "connected": "Collegato",
+        "duplicated": "Già collegato",
+        "failed": "Non riuscito"
+      },
+      "trunkNotSupported": "Questo numero è instradato da un SIP trunk. Scollegalo dal trunk in Twilio per collegarlo.",
+      "reason": {
+        "notFound": "Numero non trovato in questo account Twilio.",
+        "notVoiceCapable": "Questo numero non può ricevere chiamate.",
+        "trunkAttached": "Instradato da un SIP trunk. Scollegalo prima dal trunk in Twilio.",
+        "duplicated": "Già collegato in questo o in un altro workspace.",
+        "unknown": "Qualcosa è andato storto. Riprova."
+      }
     }
   },
   "workspace": {
@@ -4835,6 +4869,7 @@
     },
     "savedReplyTextOrImageRequired": "Aggiungi del testo o almeno un'immagine",
     "imagesNotSupportedOnChannel": "{channel} non può inviare immagini in questa conversazione",
+    "voiceComposerDisabled": "Non puoi inviare messaggi in una chiamata telefonica.",
     "tooManyImagesOnChannel": "{channel} può inviare al massimo {max} immagine/i in questa conversazione",
     "savedReplyImagesRemoved": "Le immagini che non possono essere inviate qui sono state rimosse",
     "onlyImagesAllowed": "È possibile aggiungere solo immagini",

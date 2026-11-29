@@ -70,6 +70,7 @@ import { messengerChannelsPublicRouter } from "@/features/integration-messenger/
 import { messengerTemplatesPublicRouter } from "@/features/integration-messenger/message-templates/api/public"
 import { smtpIntegrationsPublicRouter } from "@/features/integration-smtp/api/public"
 import { tiktokChannelsPublicRouter } from "@/features/integration-tiktok/api/public"
+import { voicePublicRouter } from "@/features/integration-voice/api/public"
 import { webchatsPublicRouter } from "@/features/integration-webchat/api/public"
 import { whatsappCallingPublicRouter } from "@/features/integration-whatsapp/calling/api/public"
 import { whatsappFlowsPublicRouter } from "@/features/integration-whatsapp/flows/api/public"
@@ -290,4 +291,5 @@ export const publicRouter = {
   lineChannels: lineChannelsPublicRouter,
   zaloPersonal: zaloPersonalPublicRouter,
   zaloChannels: zaloChannelsPublicRouter,
+  voiceChannels: voicePublicRouter,
 }

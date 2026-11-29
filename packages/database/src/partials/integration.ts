@@ -31,6 +31,7 @@ export const integrationTypes = z.enum([
   "sendGrid",
   "smtp",
   "telegram",
+  "voice",
   "tiktok",
   "webchat",
   "whatsapp",

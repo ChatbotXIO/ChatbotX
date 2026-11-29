@@ -3141,6 +3141,8 @@
       "setMessengerUserPersistentMenu": "Atur Menu Persisten Pengguna",
       "enableMessengerComposer": "Aktifkan Penulis Pesan Messenger",
       "disableMessengerComposer": "Nonaktifkan Penulis Pesan Messenger",
+      "voice": "Suara",
+      "voiceHangUp": "Tutup telepon",
       "setMessengerPersona": "Atur Persona",
       "updateMessengerContactData": "Perbarui Data Kontak",
       "sendAudio": "Kirim Audio",
@@ -3591,6 +3593,9 @@
         "inboxMismatch": "Postingan ini milik kotak masuk lain"
       },
       "noMatch": "Tidak ada postingan yang cocok dengan pencarian Anda."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4566,6 +4571,35 @@
         "duplicate": "Pilihan duplikat"
       },
       "progressLabel": "Progres"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Masukkan Account SID dan Auth Token dari Twilio Console Anda, lalu pilih nomor yang akan dihubungkan. Setiap nomor menjadi kotak masuk Voice tersendiri.",
+      "loadNumbers": "Muat nomor",
+      "numbersLabel": "Nomor telepon",
+      "noNumbers": "Tidak ada nomor telepon di akun Twilio ini.",
+      "alreadyConnected": "Sudah terhubung",
+      "notVoiceCapable": "Nomor ini tidak dapat menerima panggilan.",
+      "inUseWarning": "Saat ini digunakan oleh {url}. Menghubungkan akan menggantinya; memutuskan akan memulihkannya.",
+      "defaultReplyNote": "Panggilan menjalankan alur Balasan Default Anda (Pengaturan → Umum). Buat dengan saluran Voice.",
+      "authFailed": "Twilio menolak Account SID atau Auth Token.",
+      "channelHidden": "Voice tidak tersedia untuk workspace ini.",
+      "phoneNumber": "Nomor telepon",
+      "done": "Selesai",
+      "status": {
+        "connected": "Terhubung",
+        "duplicated": "Sudah terhubung",
+        "failed": "Gagal"
+      },
+      "trunkNotSupported": "Nomor ini dirutekan oleh SIP trunk. Lepaskan dari trunk di Twilio untuk menghubungkannya.",
+      "reason": {
+        "notFound": "Nomor tidak ditemukan di akun Twilio ini.",
+        "notVoiceCapable": "Nomor ini tidak dapat menerima panggilan.",
+        "trunkAttached": "Dirutekan oleh SIP trunk. Lepaskan dari trunk di Twilio terlebih dahulu.",
+        "duplicated": "Sudah terhubung di workspace ini atau workspace lain.",
+        "unknown": "Terjadi kesalahan. Silakan coba lagi."
+      }
     }
   },
   "workspace": {
@@ -4835,6 +4869,7 @@
     },
     "savedReplyTextOrImageRequired": "Tambahkan teks atau setidaknya satu gambar",
     "imagesNotSupportedOnChannel": "{channel} tidak dapat mengirim gambar di percakapan ini",
+    "voiceComposerDisabled": "Anda tidak dapat mengirim pesan ke dalam panggilan telepon.",
     "tooManyImagesOnChannel": "{channel} dapat mengirim maksimal {max} gambar di percakapan ini",
     "savedReplyImagesRemoved": "Gambar yang tidak bisa dikirim di sini telah dihapus",
     "onlyImagesAllowed": "Hanya gambar yang dapat ditambahkan",

@@ -116,6 +116,11 @@ export const INBOUND_WEBHOOK_CHANNEL_SPECS: Record<
     channelUserId: null,
     creationIdentities: ["email"],
   },
+  voice: {
+    inboxIdentifiers: noInboxIdentifiers,
+    channelUserId: null,
+    creationIdentities: ["phone"],
+  },
   api: {
     inboxIdentifiers: noInboxIdentifiers,
     channelUserId: { kind: "apiSourceId", examplePath: "$.contact.id" },

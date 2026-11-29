@@ -1450,6 +1450,35 @@
         "duplicate": "Lựa chọn trùng lặp"
       },
       "progressLabel": "Tiến trình"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Nhập Account SID và Auth Token từ Twilio Console, sau đó chọn các số cần kết nối. Mỗi số trở thành một hộp thư Voice riêng.",
+      "loadNumbers": "Tải danh sách số",
+      "numbersLabel": "Số điện thoại",
+      "noNumbers": "Không tìm thấy số điện thoại nào trong tài khoản Twilio này.",
+      "alreadyConnected": "Đã kết nối",
+      "notVoiceCapable": "Số này không thể nhận cuộc gọi.",
+      "inUseWarning": "Đang được dùng bởi {url}. Kết nối sẽ thay thế; ngắt kết nối sẽ khôi phục.",
+      "defaultReplyNote": "Cuộc gọi chạy luồng Trả lời mặc định (Cài đặt → Chung). Hãy xây dựng luồng với kênh Voice.",
+      "authFailed": "Twilio đã từ chối Account SID hoặc Auth Token.",
+      "channelHidden": "Voice không khả dụng cho không gian làm việc này.",
+      "phoneNumber": "Số điện thoại",
+      "done": "Xong",
+      "status": {
+        "connected": "Đã kết nối",
+        "duplicated": "Đã được kết nối",
+        "failed": "Thất bại"
+      },
+      "trunkNotSupported": "Số này được định tuyến bởi SIP trunk. Hãy gỡ số khỏi trunk trong Twilio để kết nối.",
+      "reason": {
+        "notFound": "Không tìm thấy số này trong tài khoản Twilio.",
+        "notVoiceCapable": "Số này không thể nhận cuộc gọi.",
+        "trunkAttached": "Được định tuyến bởi SIP trunk. Hãy gỡ số khỏi trunk trong Twilio trước.",
+        "duplicated": "Đã được kết nối trong không gian làm việc này hoặc một không gian khác.",
+        "unknown": "Đã xảy ra lỗi. Vui lòng thử lại."
+      }
     }
   },
   "workspace": {
@@ -3342,6 +3371,8 @@
       "setMessengerUserPersistentMenu": "Thiết lập menu cố định người dùng",
       "enableMessengerComposer": "Bật ô nhập tin nhắn Messenger",
       "disableMessengerComposer": "Tắt ô nhập tin nhắn Messenger",
+      "voice": "Giọng nói",
+      "voiceHangUp": "Cúp máy",
       "setMessengerPersona": "Thiết lập cá nhân hoá (Personas)",
       "updateMessengerContactData": "Cập nhật dữ liệu liên hệ",
       "sendAudio": "Gửi âm thanh",
@@ -3790,6 +3821,9 @@
         "inboxMismatch": "Bài đăng này thuộc hộp thư khác"
       },
       "noMatch": "Không có bài đăng nào khớp với tìm kiếm của bạn."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4877,6 +4911,7 @@
     },
     "savedReplyTextOrImageRequired": "Hãy nhập chữ hoặc thêm ít nhất một ảnh",
     "imagesNotSupportedOnChannel": "{channel} không gửi được hình ảnh trong cuộc trò chuyện này",
+    "voiceComposerDisabled": "Bạn không thể gửi tin nhắn trong cuộc gọi điện thoại.",
     "tooManyImagesOnChannel": "{channel} chỉ gửi được tối đa {max} ảnh trong cuộc trò chuyện này",
     "savedReplyImagesRemoved": "Đã bỏ những ảnh không gửi được ở đây",
     "onlyImagesAllowed": "Chỉ được thêm hình ảnh",

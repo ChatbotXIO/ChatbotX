@@ -28,6 +28,7 @@ import {
   type UnarchiveConversationStepSchema,
   type UnassignConversationStepSchema,
   type UnfollowConversationStepSchema,
+  type VoiceHangUpStepSchema,
 } from "@chatbotx.io/flow-config"
 import { resolveContactVariablesDeep } from "@chatbotx.io/variables"
 import { subHours } from "date-fns"
@@ -476,6 +477,38 @@ async function sendReadReceipt(
         channel,
       },
       "stepMarkConversationAsRead: channel receipt failed",
+    )
+  }
+}
+
+/** Ends the live voice call; other channels have nothing to hang up. */
+export async function stepVoiceHangUp({
+  conversation,
+  contactInbox,
+}: ExecuteStepProps<VoiceHangUpStepSchema>): Promise<void> {
+  if (contactInbox.channel !== channelTypes.enum.voice) {
+    return
+  }
+
+  try {
+    const { integration, ctx } =
+      await resolveIntegrationContextFromContactInbox({
+        workspaceId: conversation.workspaceId,
+        contactInbox,
+      })
+
+    await integration.runChannelHandler("conversation", "hangUpCall", {
+      ctx,
+      data: { contact: contactInbox },
+    })
+  } catch (error) {
+    logger.warn(
+      {
+        err: error,
+        workspaceId: conversation.workspaceId,
+        conversationId: conversation.id,
+      },
+      "stepVoiceHangUp: hang up failed",
     )
   }
 }

@@ -73,6 +73,7 @@ import { unfollowConversationStepSchema } from "./steps/unfollow-conversation"
 import { unsubscribeBroadcastStepSchema } from "./steps/unsubscribe-broadcast"
 import { unsubscribeSequenceStepSchema } from "./steps/unsubscribe-sequence"
 import { updateMessengerContactDataStepSchema } from "./steps/update-messenger-contact-data"
+import { voiceHangUpStepSchema } from "./steps/voice-hang-up"
 import {
   zaloPersonalFindUserStepSchema,
   zaloPersonalFriendRequestStepSchema,
@@ -174,6 +175,8 @@ const messengerSteps = [
   updateMessengerContactDataStepSchema,
 ]
 
+const voiceSteps = [voiceHangUpStepSchema]
+
 const googleAdsSteps = [sendGoogleAdsConversionSchema]
 
 const moreOptionsSteps = [findPlacesNearMeStepSchema]
@@ -202,6 +205,7 @@ export const actionSteps = [
   ...aiSteps,
   ...googleSheetStep,
   ...messengerSteps,
+  ...voiceSteps,
   ...googleAdsSteps,
   ...triggerSteps,
   ...moreOptionsSteps,

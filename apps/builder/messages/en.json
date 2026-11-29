@@ -1450,6 +1450,35 @@
         "duplicate": "Duplicate selection"
       },
       "progressLabel": "Progress"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Enter the Account SID and Auth Token from your Twilio Console, then pick the numbers to connect. Each number becomes its own Voice inbox.",
+      "loadNumbers": "Load numbers",
+      "numbersLabel": "Phone numbers",
+      "noNumbers": "No phone numbers found on this Twilio account.",
+      "alreadyConnected": "Already connected",
+      "notVoiceCapable": "This number can't take calls.",
+      "inUseWarning": "Currently used by {url}. Connecting replaces it; disconnecting restores it.",
+      "defaultReplyNote": "Calls run your Default Reply flow (Settings → General). Build it with the Voice channel.",
+      "authFailed": "Twilio rejected the Account SID or Auth Token.",
+      "channelHidden": "Voice is not available for this workspace.",
+      "phoneNumber": "Phone number",
+      "done": "Done",
+      "status": {
+        "connected": "Connected",
+        "duplicated": "Already connected",
+        "failed": "Failed"
+      },
+      "trunkNotSupported": "This number is routed by a SIP trunk. Detach it from the trunk in Twilio to connect it.",
+      "reason": {
+        "notFound": "Number not found on this Twilio account.",
+        "notVoiceCapable": "This number can't take calls.",
+        "trunkAttached": "Routed by a SIP trunk. Detach it from the trunk in Twilio first.",
+        "duplicated": "Already connected in this or another workspace.",
+        "unknown": "Something went wrong. Please try again."
+      }
     }
   },
   "workspace": {
@@ -4034,6 +4063,8 @@
       "setMessengerUserPersistentMenu": "Set User Persistent Menu",
       "enableMessengerComposer": "Enable Messenger Composer",
       "disableMessengerComposer": "Disable Messenger Composer",
+      "voice": "Voice",
+      "voiceHangUp": "Hang up",
       "setMessengerPersona": "Set Persona",
       "updateMessengerContactData": "Update Contact Data",
       "sendAudio": "Send Audio",
@@ -4481,6 +4512,9 @@
         "inboxMismatch": "This post belongs to another inbox"
       },
       "noMatch": "No posts match your search."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -5568,6 +5602,7 @@
     },
     "savedReplyTextOrImageRequired": "Add text or at least one image",
     "imagesNotSupportedOnChannel": "{channel} can't send images in this conversation",
+    "voiceComposerDisabled": "You can't send messages into a phone call.",
     "tooManyImagesOnChannel": "{channel} can send at most {max} image(s) in this conversation",
     "savedReplyImagesRemoved": "Images that can't be sent here were removed",
     "onlyImagesAllowed": "Only images can be added",

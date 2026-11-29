@@ -1408,6 +1408,35 @@
         "duplicate": "Yinelenen seçim"
       },
       "progressLabel": "İlerleme"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console'dan Account SID ve Auth Token bilgilerini girin, ardından bağlanacak numaraları seçin. Her numara kendi Voice gelen kutusu olur.",
+      "loadNumbers": "Numaraları yükle",
+      "numbersLabel": "Telefon numaraları",
+      "noNumbers": "Bu Twilio hesabında telefon numarası bulunamadı.",
+      "alreadyConnected": "Zaten bağlı",
+      "notVoiceCapable": "Bu numara arama alamaz.",
+      "inUseWarning": "Şu anda {url} tarafından kullanılıyor. Bağlamak bunu değiştirir; bağlantıyı kesmek geri yükler.",
+      "defaultReplyNote": "Aramalar Varsayılan Yanıt akışınızı çalıştırır (Ayarlar → Genel). Akışı Voice kanalıyla oluşturun.",
+      "authFailed": "Twilio, Account SID veya Auth Token'ı reddetti.",
+      "channelHidden": "Voice bu çalışma alanı için kullanılamıyor.",
+      "phoneNumber": "Telefon numarası",
+      "done": "Bitti",
+      "status": {
+        "connected": "Bağlandı",
+        "duplicated": "Zaten bağlı",
+        "failed": "Başarısız"
+      },
+      "trunkNotSupported": "Bu numara bir SIP trunk üzerinden yönlendiriliyor. Bağlamak için Twilio'da trunk'tan ayırın.",
+      "reason": {
+        "notFound": "Numara bu Twilio hesabında bulunamadı.",
+        "notVoiceCapable": "Bu numara arama alamaz.",
+        "trunkAttached": "Bir SIP trunk üzerinden yönlendiriliyor. Önce Twilio'da trunk'tan ayırın.",
+        "duplicated": "Bu veya başka bir çalışma alanında zaten bağlı.",
+        "unknown": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+      }
     }
   },
   "workspace": {
@@ -3298,6 +3327,8 @@
       "setMessengerUserPersistentMenu": "Kullanıcı Kalıcı Menüsünü Ayarla",
       "enableMessengerComposer": "Messenger Yazı Alanını Etkinleştir",
       "disableMessengerComposer": "Messenger Yazı Alanını Devre Dışı Bırak",
+      "voice": "Ses",
+      "voiceHangUp": "Aramayı bitir",
       "setMessengerPersona": "Persona Ayarla",
       "updateMessengerContactData": "Kişi Verisini Güncelle",
       "sendAudio": "Ses Gönder",
@@ -3748,6 +3779,9 @@
         "inboxMismatch": "Bu gönderi başka bir gelen kutusuna ait"
       },
       "noMatch": "Aramanızla eşleşen gönderi yok."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4835,6 +4869,7 @@
     },
     "savedReplyTextOrImageRequired": "Metin veya en az bir görsel ekleyin",
     "imagesNotSupportedOnChannel": "{channel} bu konuşmada görsel gönderemez",
+    "voiceComposerDisabled": "Bir telefon görüşmesine mesaj gönderemezsiniz.",
     "tooManyImagesOnChannel": "{channel} bu konuşmada en fazla {max} görsel gönderebilir",
     "savedReplyImagesRemoved": "Burada gönderilemeyen görseller kaldırıldı",
     "onlyImagesAllowed": "Yalnızca görsel eklenebilir",

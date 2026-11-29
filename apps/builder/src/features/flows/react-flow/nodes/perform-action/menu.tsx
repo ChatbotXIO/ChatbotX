@@ -1,3 +1,4 @@
+import { type ChannelType, channelTypes } from "@chatbotx.io/database/partials"
 import { stepTypes } from "@chatbotx.io/flow-config"
 import {
   SiClaude,
@@ -39,6 +40,8 @@ import {
   MessagesSquareIcon,
   OctagonXIcon,
   PackageOpenIcon,
+  PhoneIcon,
+  PhoneOffIcon,
   SaveIcon,
   SaveOffIcon,
   SearchIcon,
@@ -368,7 +371,7 @@ function buildProviderMenus(t: TranslationFn): MenuItem[] {
   }))
 }
 
-export const performActionMenus = (t: TranslationFn): MenuItem[] => [
+const allActionMenus = (t: TranslationFn): MenuItem[] => [
   {
     label: t("flows.actions.inboxActions"),
     icon: MessagesSquareIcon,
@@ -764,3 +767,48 @@ export const performActionMenus = (t: TranslationFn): MenuItem[] => [
   },
   ...buildProviderMenus(t),
 ]
+
+/** Action groups a Voice call may author; every other group is chat-only. */
+const VOICE_ACTION_GROUP_LABEL_KEYS = [
+  "flows.actions.inboxActions",
+  "flows.actions.contactActions",
+  "flows.actions.sequenceActions",
+  "flows.actions.emailActions",
+  "fields.googleSheets.label",
+  "flows.actions.flowActions",
+  "flows.actions.tools",
+  "flows.actions.triggers",
+  "flows.actions.moreOptions",
+] as const
+
+const voiceActionMenus = (t: TranslationFn): MenuItem[] => {
+  const allowed = new Set<string>(
+    VOICE_ACTION_GROUP_LABEL_KEYS.map((key) => t(key)),
+  )
+  const providerLabels = new Set(buildProviderMenus(t).map((m) => m.label))
+  const groups = allActionMenus(t).filter(
+    (item) => allowed.has(item.label) || providerLabels.has(item.label),
+  )
+
+  return [
+    ...groups,
+    {
+      label: t("flows.actions.voice"),
+      icon: PhoneIcon,
+      stepType: null,
+      children: [
+        {
+          label: t("flows.actions.voiceHangUp"),
+          icon: PhoneOffIcon,
+          stepType: stepTypes.enum.voiceHangUp,
+        },
+      ],
+    },
+  ]
+}
+
+export const performActionMenus = (
+  t: TranslationFn,
+  channel?: ChannelType | string | null,
+): MenuItem[] =>
+  channel === channelTypes.enum.voice ? voiceActionMenus(t) : allActionMenus(t)

@@ -97,6 +97,7 @@ export async function processIncomingMessage(
   )
   const routing = await resolveIncomingTextRouting({
     conversation,
+    channel: inboxChannel,
     hasActionableInput: Boolean(
       isFromContact && (message.text || hasAttachment || isLocation),
     ),

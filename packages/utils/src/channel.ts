@@ -29,6 +29,7 @@ export const channelTypes = z.enum([
   "tiktok",
   "line",
   "api",
+  "voice",
 ])
 
 export type ChannelType = z.infer<typeof channelTypes>
@@ -205,6 +206,13 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     order: 11,
     callable: false,
   },
+  voice: {
+    creatable: true,
+    manageable: true,
+    requiresCredential: false,
+    order: 12,
+    callable: false,
+  },
   // Not a real connectable channel — the fallback icon/label for unknown
   // channel strings (see `InboxIcon`'s `isChannelType` guard). Never offered
   // for creation and never given its own settings row.
@@ -212,7 +220,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     creatable: false,
     manageable: false,
     requiresCredential: false,
-    order: 12,
+    order: 13,
     callable: false,
   },
 }

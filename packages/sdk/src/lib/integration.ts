@@ -113,6 +113,25 @@ export type ChannelSendFlowStepProps<IAuth extends AuthValue> = {
      * by the SMTP channel; other channels ignore it.
      */
     emailThread?: Record<string, unknown>
+    /**
+     * True when a Get User Data question waits for this contact's answer at
+     * send time, or is about to be asked by a later step of the same flow
+     * node (its instruction text). Set only for voice, which then hears
+     * speech and keeps whole key sequences while this message is spoken;
+     * other channels never receive it.
+     */
+    awaitingStepAnswer?: boolean
+    /**
+     * With `awaitingStepAnswer`: this message is the question's own prompt
+     * (not its retry message), after which voice waits for the answer.
+     */
+    stepQuestion?: boolean
+    /**
+     * With `awaitingStepAnswer`: this message is text before the question in
+     * the same flow node (its instruction). Voice holds it and speaks it
+     * together with the question.
+     */
+    precedesStepQuestion?: boolean
   }
 }
 export type OutgoingSendResult = {
@@ -174,6 +193,12 @@ export type MessageHandlers<
         commentAnchor?: CommentAnchor
         /** See {@link ChannelSendFlowStepProps}. */
         emailThread?: Record<string, unknown>
+        /** See {@link ChannelSendFlowStepProps}. */
+        awaitingStepAnswer?: boolean
+        /** See {@link ChannelSendFlowStepProps}. */
+        stepQuestion?: boolean
+        /** See {@link ChannelSendFlowStepProps}. */
+        precedesStepQuestion?: boolean
       }
     },
     OutgoingSendResult
@@ -311,6 +336,11 @@ export type ConversationHandlers<IAuth extends AuthValue> = {
         messageSourceId?: string
       }
     },
+    void
+  >
+  /** Ends the live call for a voice contact (voice channel only). */
+  hangUpCall?: Handler<
+    { ctx: Context<IAuth>; data: { contact: OutgoingContact } },
     void
   >
   /**

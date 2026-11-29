@@ -294,6 +294,11 @@ export const router = {
       default: m.integrationWhatsappAPIs,
     })),
   ),
+  voice: lazy(() =>
+    import("@/features/integration-voice/api").then((m) => ({
+      default: m.voiceAPIs,
+    })),
+  ),
   whatsappMessageTemplateAPIs: lazy(() =>
     import("@/features/integration-whatsapp/message-templates/api").then(
       (m) => ({ default: m.whatsappMessageTemplateAPIs }),

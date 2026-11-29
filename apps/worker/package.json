@@ -73,6 +73,7 @@
     "@chatbotx.io/integration-telegram": "workspace:*",
     "@chatbotx.io/integration-threads": "workspace:*",
     "@chatbotx.io/integration-tiktok": "workspace:*",
+    "@chatbotx.io/integration-voice": "workspace:*",
     "@chatbotx.io/integration-webchat": "workspace:*",
     "@chatbotx.io/integration-whatsapp": "workspace:*",
     "@chatbotx.io/integration-zalo": "workspace:*",

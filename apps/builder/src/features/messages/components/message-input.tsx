@@ -677,6 +677,20 @@ export const MessageInput = () => {
       </div>
     ) : null
 
+  // A phone call carries no typed messages: the server refuses them too.
+  if (channel === "voice") {
+    return (
+      <div className="m-3 shrink-0 rounded-xl border pt-2">
+        <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
+          <p className="text-muted-foreground text-sm">
+            {t("messages.voiceComposerDisabled")}
+          </p>
+        </div>
+        {translationSettingsEntry}
+      </div>
+    )
+  }
+
   if (isMetaDmWindowClosed) {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">

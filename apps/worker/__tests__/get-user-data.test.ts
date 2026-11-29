@@ -906,6 +906,7 @@ describe("getUserData — first send (no challenge state)", () => {
               postback: "STEP_INPUT_SKIP|test-id",
             },
           ],
+          stepQuestion: true,
           metadata: {
             type: "broadcast",
             broadcastId: "bc-1",
@@ -2628,6 +2629,9 @@ describe("getUserData — retry asks the question again", () => {
     const [retry, question] = flowJobs()
     expect(retry?.step.text).toBe("Not a valid email")
     expect(retry).not.toHaveProperty("presetQuickReplies")
+    // Only the question is marked; voice listens for the answer after it.
+    expect(retry).not.toHaveProperty("stepQuestion")
+    expect(question?.stepQuestion).toBe(true)
     expect(question?.step.text).toBe("Please enter your email")
     expect(question?.presetQuickReplies).toEqual([
       expect.objectContaining({

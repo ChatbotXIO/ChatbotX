@@ -1870,6 +1870,15 @@ chatbotx zalo-personal proxy set <id> --proxyUrl http://user:pass@203.0.113.7:31
 
 The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.
 
+### `voice-channels`
+
+```bash
+chatbotx voice-channels list
+chatbotx voice-channels twilio-numbers --accountSid <AC...> --authToken <token>   # POST /v1/voice-channels/twilio/numbers; lists the account's numbers
+chatbotx voice-channels twilio --accountSid <AC...> --authToken <token> --numberSids <PN...>   # POST /v1/voice-channels/twilio; one Voice inbox per number
+chatbotx voice-channels delete <id>   # restores the number's previous Twilio Voice URL / TwiML App
+```
+
 ---
 
 ## Known command-name collisions

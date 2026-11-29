@@ -13,6 +13,7 @@ import { LineConnect } from "@/features/integration-line/components/line-connect
 import { TelegramConnect } from "@/features/integration-telegram/components/telegram-connect"
 import { generateThreadsRedirectUri } from "@/features/integration-threads/libs/oauth"
 import { generateTiktokRedirectUri } from "@/features/integration-tiktok/libs/tiktok"
+import { VoiceConnect } from "@/features/integration-voice/components/voice-connect"
 import { SimpleCreateWebchat } from "@/features/integration-webchat/simple-create-webchat"
 import WhatsappCreate from "@/features/integration-whatsapp/components/whatsapp-create"
 import { WHATSAPP_OAUTH_CALLBACK_PATH } from "@/features/integration-whatsapp/libs/embedded-signup"
@@ -101,6 +102,12 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     redirect(
       `/space/${workspaceId}/settings/channels/zaloPersonal?${ZALO_PERSONAL_CONNECT_PARAM}=1`,
     )
+  }
+
+  // Voice connects numbers into an existing workspace (one inbox per number),
+  // so it is offered only once a workspace exists.
+  if (selectedChannel === "voice" && isVisible("voice") && workspaceId) {
+    return <VoiceConnect autoOpen={true} workspaceId={workspaceId} />
   }
 
   if (selectedChannel === "webchat" && isVisible("webchat")) {
@@ -235,10 +242,13 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
       configuredChannels={configuredChannels}
       errorMessageKey={errorMessageKey}
       offeredChannels={
-        // Without a workspace there is nowhere to scan a Zalo account into.
+        // Without a workspace there is nowhere to scan a Zalo account into,
+        // and Voice connects numbers into an existing workspace.
         workspaceId
           ? visibleChannels
-          : visibleChannels.filter((channel) => channel !== "zaloPersonal")
+          : visibleChannels.filter(
+              (channel) => channel !== "zaloPersonal" && channel !== "voice",
+            )
       }
     />
   )

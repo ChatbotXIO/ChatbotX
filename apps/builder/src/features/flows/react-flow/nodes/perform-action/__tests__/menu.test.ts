@@ -107,3 +107,23 @@ describe("perform action More options menu", () => {
     )
   })
 })
+
+describe("perform action Voice group", () => {
+  test("voice actions include Voice -> Hang up and exclude Messenger", () => {
+    const groups = performActionMenus(t, "voice")
+    expect(
+      groups.find((g) => g.label === "flows.actions.voice")?.children,
+    ).toContainEqual(expect.objectContaining({ stepType: "voiceHangUp" }))
+    expect(groups.some((g) => g.label === "flows.actions.messenger")).toBe(
+      false,
+    )
+  })
+
+  test("messenger actions have no Voice group", () => {
+    expect(
+      performActionMenus(t, "messenger").some(
+        (g) => g.label === "flows.actions.voice",
+      ),
+    ).toBe(false)
+  })
+})

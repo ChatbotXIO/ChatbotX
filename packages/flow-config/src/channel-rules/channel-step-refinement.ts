@@ -13,6 +13,7 @@ import {
   CHANNEL_FLOW_POLICIES,
   CHANNEL_POLICY_VERSION,
   getButtonCountLimit,
+  getQuickReplyCountLimit,
   stepSupport,
 } from "./policies"
 import { isTiktokQuickReplyCardTitleTooLong } from "./tiktok-text-rules"
@@ -126,6 +127,15 @@ export const refineStepsByChannel = (
         message,
         params: { capability },
         path: [nodeIndex, "data", "details", "quickReplies", index, "label"],
+      })
+    }
+
+    const quickReplyLimit = getQuickReplyCountLimit(policy)
+    if (quickReplyCount > quickReplyLimit) {
+      ctx.addIssue({
+        code: "custom",
+        message: `The ${channel} channel allows at most ${quickReplyLimit} quick replies`,
+        path: [nodeIndex, "data", "details", "quickReplies"],
       })
     }
 

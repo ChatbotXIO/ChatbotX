@@ -45,6 +45,13 @@ const MEDIA_SUPPORT_BY_CHANNEL = {
     "unsupported",
     "unsupported",
   ],
+  voice: [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+  ],
   webchat: ["full", "full", "full", "full", "full"],
   whatsapp: [
     "full",
@@ -76,6 +83,7 @@ const TEXT_LIMITS = {
   telegram: 4096,
   threads: 500,
   tiktok: 6000,
+  voice: 1000,
   webchat: 6000,
   whatsapp: 4096,
   zalo: 2000,

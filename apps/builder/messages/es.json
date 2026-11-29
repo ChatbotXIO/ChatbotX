@@ -1408,6 +1408,35 @@
         "duplicate": "Selección duplicada"
       },
       "progressLabel": "Progreso"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Introduce el Account SID y el Auth Token de tu Twilio Console y elige los números que quieres conectar. Cada número será su propia bandeja de Voice.",
+      "loadNumbers": "Cargar números",
+      "numbersLabel": "Números de teléfono",
+      "noNumbers": "No se encontraron números de teléfono en esta cuenta de Twilio.",
+      "alreadyConnected": "Ya conectado",
+      "notVoiceCapable": "Este número no puede recibir llamadas.",
+      "inUseWarning": "Actualmente lo usa {url}. Al conectar se reemplaza; al desconectar se restaura.",
+      "defaultReplyNote": "Las llamadas ejecutan tu flujo de Respuesta predeterminada (Ajustes → General). Créalo con el canal Voice.",
+      "authFailed": "Twilio rechazó el Account SID o el Auth Token.",
+      "channelHidden": "Voice no está disponible para este espacio de trabajo.",
+      "phoneNumber": "Número de teléfono",
+      "done": "Listo",
+      "status": {
+        "connected": "Conectado",
+        "duplicated": "Ya conectado",
+        "failed": "Error"
+      },
+      "trunkNotSupported": "Este número se enruta mediante un SIP trunk. Desvincúlalo del trunk en Twilio para conectarlo.",
+      "reason": {
+        "notFound": "No se encontró el número en esta cuenta de Twilio.",
+        "notVoiceCapable": "Este número no puede recibir llamadas.",
+        "trunkAttached": "Enrutado por un SIP trunk. Desvincúlalo primero del trunk en Twilio.",
+        "duplicated": "Ya está conectado en este u otro espacio de trabajo.",
+        "unknown": "Algo salió mal. Inténtalo de nuevo."
+      }
     }
   },
   "workspace": {
@@ -3298,6 +3327,8 @@
       "setMessengerUserPersistentMenu": "Establecer Usuario Persistent Menu",
       "enableMessengerComposer": "Activar Messenger Composer",
       "disableMessengerComposer": "Desactivar Messenger Composer",
+      "voice": "Voz",
+      "voiceHangUp": "Colgar",
       "setMessengerPersona": "Establecer Persona",
       "updateMessengerContactData": "Actualizar Contacto Datos",
       "sendAudio": "Enviar audio",
@@ -3748,6 +3779,9 @@
         "inboxMismatch": "Esta publicación pertenece a otra bandeja de entrada"
       },
       "noMatch": "Ninguna publicación coincide con tu búsqueda."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4835,6 +4869,7 @@
     },
     "savedReplyTextOrImageRequired": "Añade texto o al menos una imagen",
     "imagesNotSupportedOnChannel": "{channel} no puede enviar imágenes en esta conversación",
+    "voiceComposerDisabled": "No puedes enviar mensajes durante una llamada telefónica.",
     "tooManyImagesOnChannel": "{channel} puede enviar como máximo {max} imagen(es) en esta conversación",
     "savedReplyImagesRemoved": "Se quitaron las imágenes que no se pueden enviar aquí",
     "onlyImagesAllowed": "Solo se pueden añadir imágenes",

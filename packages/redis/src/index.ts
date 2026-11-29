@@ -6,6 +6,7 @@ import { distributedLockFactory } from "./distributed-lock"
 import { distributedStoreFactory } from "./distributed-store"
 import { leaderboardStoreFactory } from "./leaderboard-store"
 import { presenceStoreFactory } from "./presence-store"
+import { voiceCallSessionStoreFactory } from "./voice-call-session-store"
 
 export type * from "ioredis"
 export type { BloomFilter, BloomFilterOptions } from "./bloom-filter"
@@ -62,3 +63,18 @@ export type {
 } from "./read-cache"
 export { createReadCache } from "./read-cache"
 export { createRedisConnection } from "./redis-client"
+
+export type {
+  VoiceCallSession,
+  VoiceCallSessionStore,
+  VoiceDeliverResult,
+  VoiceProvider,
+  VoiceQueueItem,
+} from "./voice-call-session-store"
+export {
+  VOICE_HOLD_CAP_MS,
+  voiceCallSessionStoreFactory,
+} from "./voice-call-session-store"
+export const voiceCallSessionStore = voiceCallSessionStoreFactory(
+  cacheConnections.useExisting,
+)

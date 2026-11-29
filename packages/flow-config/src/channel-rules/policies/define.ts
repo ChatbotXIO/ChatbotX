@@ -1,6 +1,7 @@
 import type { ChannelType } from "@chatbotx.io/utils/channel"
 import type { TextFormatStyle } from "@chatbotx.io/utils/text-formatting"
 import type { ButtonStyle, ButtonType } from "../../steps/button"
+import { MAX_QUICK_REPLIES } from "../../steps/send-quick-reply"
 import { type StepType, stepTypes } from "../../steps/step-action"
 import type { ChannelPostShareCapability } from "../channel-post-share-rules"
 import type { ProductMessageCapability } from "../product-message-rules"
@@ -17,7 +18,7 @@ export type StepSupport = (typeof stepSupport)[keyof typeof stepSupport]
 
 type StepExecutionKind = "channel" | "worker"
 
-const stepExecutionKinds = {
+export const stepExecutionKinds = {
   landingPage: "worker",
   chooseChannel: "worker",
   sendText: "channel",
@@ -132,6 +133,7 @@ const stepExecutionKinds = {
   setMessengerUserPersistentMenu: "worker",
   enableMessengerComposer: "worker",
   disableMessengerComposer: "worker",
+  voiceHangUp: "worker",
   setMessengerPersona: "worker",
   updateMessengerContactData: "worker",
   zaloPersonalFindUser: "worker",
@@ -238,6 +240,11 @@ export type ChannelFlowPolicy = {
     buttonLabel: number
     cardTitle?: number
     text: number
+    /**
+     * Quick replies one `sendMessage` node may carry. Optional: a channel
+     * without its own number inherits `MAX_QUICK_REPLIES` (the schema ceiling).
+     */
+    quickReplyCount?: number
     /** Declared only by channels that can deliver `sendViewCatalog`. */
     viewCatalog?: { footer: number; text: number }
     /**
@@ -378,3 +385,11 @@ export const getButtonCountLimit = (
   container === buttonContainers.card
     ? policy.limits.cardButtonCount
     : policy.limits.buttonCount
+
+/**
+ * The one reading of a policy's quick-reply limit: its own `quickReplyCount`,
+ * else the schema ceiling `MAX_QUICK_REPLIES`.
+ */
+export const getQuickReplyCountLimit = (
+  policy: Pick<ChannelFlowPolicy, "limits">,
+): number => policy.limits.quickReplyCount ?? MAX_QUICK_REPLIES

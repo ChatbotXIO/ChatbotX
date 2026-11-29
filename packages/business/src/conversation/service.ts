@@ -449,6 +449,61 @@ class ConversationService extends BaseService {
   }
 
   /**
+   * A voice call ended: settles the conversation's pending Get User Data
+   * question if it was asked before `before` (the call's end, or the next
+   * call's start), so it cannot swallow input from a later call. Reads the
+   * challenge, then compare-and-clears it on its `stepId` + `challengeId`
+   * ({@link consumeChallenge}), so a newer question is never cleared. A
+   * challenge without an id (written before ids existed) is left alone.
+   * Returns whether a challenge was cleared.
+   */
+  async settleStepChallengeStartedBefore(props: {
+    workspaceId: string
+    conversationId: string
+    before: Date
+  }): Promise<boolean> {
+    const conversation = await this.findByUncached({
+      where: { id: props.conversationId, workspaceId: props.workspaceId },
+    })
+    const challenge = (
+      conversation?.additionalAttributes as ConversationAttributes | null
+    )?.challenge
+    if (challenge?.type !== "step" || !challenge.data.challengeId) {
+      return false
+    }
+    const askedAt = new Date(
+      challenge.data.startedAt ?? challenge.data.lastAttemptAt,
+    ).getTime()
+    if (!(askedAt <= props.before.getTime())) {
+      return false
+    }
+    return await this.consumeChallenge({
+      workspaceId: props.workspaceId,
+      conversationId: props.conversationId,
+      stepId: challenge.data.stepId,
+      challengeId: challenge.data.challengeId,
+    })
+  }
+
+  /**
+   * Whether a Get User Data question (`challenge.type === "step"`) is waiting
+   * for the contact's answer. Quick-reply retry challenges do not count.
+   */
+  async hasPendingStepChallenge(props: {
+    conversationId: string
+    workspaceId: string
+  }): Promise<boolean> {
+    const conversation = await this.findByUncached({
+      where: { id: props.conversationId, workspaceId: props.workspaceId },
+    })
+    const attributes = conversation?.additionalAttributes as
+      | ConversationAttributes
+      | null
+      | undefined
+    return attributes?.challenge?.type === "step"
+  }
+
+  /**
    * Compensating write for a failed post-claim side effect: puts a consumed
    * challenge back so the contact can retry, but ONLY while no challenge
    * exists on the conversation. Unconditional restore could overwrite a
