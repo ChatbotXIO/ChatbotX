@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./bot-field-variable": "./src/bot-field-variable.ts",
-    "./bot-field-variable-resolver": "./src/bot-field-variable-resolver.ts"
+    "./bot-field-variable-resolver": "./src/bot-field-variable-resolver.ts",
+    "./contact-profile-snapshot": "./src/contact-profile-snapshot.ts"
   },
   "dependencies": {
     "@chatbotx.io/business": "workspace:*",

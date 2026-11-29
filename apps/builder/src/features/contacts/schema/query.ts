@@ -258,10 +258,17 @@ export const getContactRequest = z.object({
 })
 export type GetContactRequest = z.infer<typeof getContactRequest>
 
+/** A contact inbox's channel profile facts, read live like the profile system fields. */
+export const contactInboxProfileResource = contactInboxResource
+  .pick({ followsBusiness: true, followerCount: true })
+  .extend({ contactInboxId: zodBigintIdAsString() })
+export type ContactInboxProfile = z.infer<typeof contactInboxProfileResource>
+
 export const getContactResponse = contactResource.and(
   z.object({
     tags: z.array(tagResource),
     customFields: z.array(publicContactCustomFieldResource),
+    contactInboxProfiles: z.array(contactInboxProfileResource),
   }),
 )
 export type GetContactResponse = z.infer<typeof getContactResponse>

@@ -184,7 +184,19 @@ const BOOKING_SCHEDULE_URL_RE =
   /^https:\/\/app\.example\.test\/booking\/schedule\?token=.+/
 
 const cache = new Map<string, unknown>()
+// The failure marker is best-effort; an in-memory store keeps it observable.
+const failureMarkers = new Map<string, unknown>()
+const mockClaimKey = vi.hoisted(() => vi.fn(async () => true))
 vi.mock("@chatbotx.io/redis", () => ({
+  distributedStore: {
+    get: vi.fn(async (key: string) => failureMarkers.get(key) ?? null),
+    claimKey: mockClaimKey,
+    releaseKeyIfOwner: vi.fn(async () => true),
+    put: vi.fn((key: string, value: unknown) => {
+      failureMarkers.set(key, value)
+      return Promise.resolve()
+    }),
+  },
   withCache: vi.fn(async (key: string, resolve: () => Promise<unknown>) => {
     if (cache.has(key)) {
       return cache.get(key)
@@ -276,7 +288,9 @@ const createContext = (overrides?: {
 describe("getSystemFieldValue", () => {
   beforeEach(() => {
     cache.clear()
+    failureMarkers.clear()
     vi.clearAllMocks()
+    mockClaimKey.mockResolvedValue(true)
     mockEnsureContactAvatarMirrored.mockResolvedValue(null)
     mockResolveIntegrationContext.mockResolvedValue({
       ctx: { workspaceId: "workspace-1" },
@@ -506,6 +520,23 @@ describe("getSystemFieldValue", () => {
       getSystemFieldValue(context, systemFieldTypes.enum.ig_follow_business),
     ).resolves.toBe("true")
     expect(mockRefreshProfileSnapshot).not.toHaveBeenCalled()
+    // The failure is remembered, so the later reads do not call the provider again.
+    expect(mockGetProfileSnapshot).toHaveBeenCalledTimes(1)
+  })
+
+  test("system fields ignore the contact-read fetch lease and render the live value", async () => {
+    // A lease store that refuses every claim would make a contact read fall
+    // back to stored values; a system field never claims, so it still fetches.
+    mockClaimKey.mockResolvedValue(false)
+    mockGetProfileSnapshot.mockResolvedValue(liveSnapshot)
+
+    await expect(
+      getSystemFieldValue(
+        createContext({ contactInbox: instagramContactInbox() }),
+        systemFieldTypes.enum.ig_followers,
+      ),
+    ).resolves.toBe("123")
+    expect(mockClaimKey).not.toHaveBeenCalled()
   })
 
   test("falls back to the stored columns when the integration cannot be resolved", async () => {

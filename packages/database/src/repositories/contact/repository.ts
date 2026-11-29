@@ -117,7 +117,7 @@ const incomingValueSql = (
 const PUBLIC_CONTACT_RELATIONS = {
   tags: true,
   contactCustomFields: true,
-  contactInboxes: { with: { inbox: true } },
+  contactInboxes: { with: { inbox: true }, orderBy: { id: "asc" } },
   conversation: {
     with: {
       assignedUser: { columns: userColumnsWithoutSecrets },
@@ -242,6 +242,9 @@ export const contactRepository = {
         tags: true,
         contactCustomFields: { with: { customField: true } },
         conversation: true,
+        // Every inbox row, read once: the avatar resolver and the live
+        // profile overlay both work from it, so neither loads them again.
+        contactInboxes: { orderBy: { id: "asc" } },
       },
     })
   },

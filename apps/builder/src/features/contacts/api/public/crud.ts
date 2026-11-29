@@ -22,6 +22,7 @@ import {
   maskContactForCaller,
 } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { withContactInboxProfiles } from "../../lib/contact-inbox-profiles"
 import { resolveContactAvatars } from "../../queries/resolve-contact-avatars"
 import {
   createContactRequest,
@@ -155,7 +156,7 @@ export const contactsCrudPublicRouter = {
       path: "/v1/contacts/{identifier}",
       summary: "Get contact",
       description:
-        "Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result.",
+        "Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result. On channels with profile facts (Instagram), `contactInboxes[].followsBusiness` and `followerCount` are read live from the channel like the `ig_follow_business` / `ig_followers` system fields, falling back to the stored values when the channel fails or is slow.",
       tags: ["Contacts"],
       spec: mcpSpec({
         destructiveHint: false,
@@ -178,12 +179,14 @@ export const contactsCrudPublicRouter = {
         id: contactId,
         workspaceId: context.workspace.id,
       })
-      const [resolved] = await resolveContactAvatars(
-        [contact],
-        context.workspace.id,
-        { publicUrls: true },
-      )
-      return maskContactForCaller(context, resolved)
+      const [[resolved], contactInboxes] = await Promise.all([
+        resolveContactAvatars([contact], context.workspace.id, {
+          publicUrls: true,
+          contactInboxes: contact.contactInboxes,
+        }),
+        withContactInboxProfiles(contact.contactInboxes, context.workspace.id),
+      ])
+      return maskContactForCaller(context, { ...resolved, contactInboxes })
     }),
 
   create: workspaceTokenAuthAPI

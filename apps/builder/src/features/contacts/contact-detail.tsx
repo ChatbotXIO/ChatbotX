@@ -63,7 +63,10 @@ import { MessagingWindowRow } from "./components/messaging-window-row"
 import { EditContactField } from "./edit-contact-field"
 import { resolveSourceIdentity } from "./lib/channel-identity"
 import { toHttpUrl } from "./lib/http-url"
-import { buildScopedIdentityFields } from "./lib/scoped-identity-rows"
+import {
+  applyContactInboxProfile,
+  buildScopedIdentityFields,
+} from "./lib/scoped-identity-rows"
 import { ResetContactCustomFieldsDialog } from "./reset-contact-custom-fields-dialog"
 import type { GetContactResponse } from "./schema/query"
 import type { ContactEditableField } from "./schema/resource"
@@ -545,7 +548,13 @@ export const ContactDetail = ({
             readOnly: true,
           },
           ...buildSourceIdField(activeContactInbox, t),
-          ...buildScopedIdentityFields(activeContactInbox, { t, formatNumber }),
+          ...buildScopedIdentityFields(
+            applyContactInboxProfile(
+              activeContactInbox,
+              contact?.contactInboxProfiles,
+            ),
+            { t, formatNumber },
+          ),
           ...(adSourceUrl
             ? [
                 {

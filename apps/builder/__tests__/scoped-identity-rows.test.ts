@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import type { ContactInboxResource } from "@/features/contact-inboxes/schema/resource"
 import {
+  applyContactInboxProfile,
   buildScopedIdentityFields,
   formatCount,
   formatYesNo,
@@ -129,5 +130,52 @@ describe("buildScopedIdentityFields", () => {
     expect(
       buildScopedIdentityFields(buildInbox({ channel: "bogus" }), context),
     ).toEqual([])
+  })
+})
+
+describe("applyContactInboxProfile", () => {
+  const stored = buildInbox({ followsBusiness: true, followerCount: 5 })
+  const profile = (
+    overrides: Partial<{
+      contactInboxId: string
+      followsBusiness: boolean | null
+      followerCount: number | null
+    }>,
+  ) => ({
+    contactInboxId: "ci-1",
+    followsBusiness: false,
+    followerCount: 0,
+    ...overrides,
+  })
+
+  test("overlays the live facts, false and 0 included", () => {
+    expect(applyContactInboxProfile(stored, [profile({})])).toEqual({
+      ...stored,
+      followsBusiness: false,
+      followerCount: 0,
+    })
+  })
+
+  test("a live null wins over the stored value", () => {
+    expect(
+      applyContactInboxProfile(stored, [
+        profile({ followsBusiness: null, followerCount: null }),
+      ]),
+    ).toMatchObject({ followsBusiness: null, followerCount: null })
+  })
+
+  test("without profiles the contact inbox is unchanged", () => {
+    expect(applyContactInboxProfile(stored, undefined)).toBe(stored)
+    expect(applyContactInboxProfile(stored, [])).toBe(stored)
+  })
+
+  test("an undefined contact inbox stays undefined", () => {
+    expect(applyContactInboxProfile(undefined, [profile({})])).toBeUndefined()
+  })
+
+  test("a profile of another contact inbox leaves it unchanged", () => {
+    expect(
+      applyContactInboxProfile(stored, [profile({ contactInboxId: "ci-9" })]),
+    ).toBe(stored)
   })
 })
