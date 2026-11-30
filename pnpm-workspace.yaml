@@ -52,6 +52,7 @@ catalog:
   react-dom: 19.2.5
   react-hook-form: "^7.74.0"
   remeda: "^2.37.0"
+  tldts: "^7.4.2"
   tsdown: 0.22.3
   tsx: "^4.23.0"
   typescript: "^5"
