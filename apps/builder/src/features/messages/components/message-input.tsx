@@ -1,8 +1,10 @@
 "use client"
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
-import { stepTypes } from "@chatbotx.io/flow-config"
-import { resolveConversationMessagingWindow } from "@chatbotx.io/sdk"
+import {
+  closedSendOptionStepTypes,
+  resolveConversationMessagingWindow,
+} from "@chatbotx.io/sdk"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
@@ -77,12 +79,6 @@ import { InputMenu, SendFlowDialogTrigger } from "./input-menu"
 import { MediaFilePreview } from "./media-file-preview"
 import { SendQueueNotice } from "./send-queue-notice"
 import { ThreadControlLockedComposer } from "./thread-control-locked-composer"
-
-/** Outside the messaging window only a template-first flow can be sent. */
-const TEMPLATE_START_TYPE_BY_CHANNEL: Partial<Record<string, string>> = {
-  whatsapp: stepTypes.enum.sendWaTemplateMessage,
-  messenger: stepTypes.enum.sendMessengerTemplateMessage,
-}
 
 // Media Library selection metadata kept for preview purposes only. The form
 // field only carries `mediaFileIds` (the DB ids sent to the server) — the
@@ -593,10 +589,12 @@ export const MessageInput = () => {
   }, [windowChangesAtMs])
 
   const isMessagingWindowClosed = messagingWindow?.state === "closed"
+  // Outside the window only a template-first flow can be sent, if the channel
+  // allows one (`closedSendOptions`).
+  const [templateStartType] = closedSendOptionStepTypes(
+    messagingWindow.closedSendOptions,
+  )
   // Meta DMs close after the 7-day human-agent window; the copy differs.
-  const templateStartType = channel
-    ? TEMPLATE_START_TYPE_BY_CHANNEL[channel]
-    : undefined
   const isMetaDmWindowClosed =
     isMessagingWindowClosed &&
     (channel === "messenger" || channel === "instagram")

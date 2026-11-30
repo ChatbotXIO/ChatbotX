@@ -2,12 +2,14 @@ import type {
   ContactInboxModel,
   ConversationModel,
 } from "@chatbotx.io/database/types"
-import { type FlowNode, stepTypes } from "@chatbotx.io/flow-config"
-import { resolveConversationMessagingWindow } from "@chatbotx.io/sdk"
+import type { FlowNode } from "@chatbotx.io/flow-config"
+import {
+  closedSendOptionStepTypes,
+  resolveConversationMessagingWindow,
+} from "@chatbotx.io/sdk"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { messagingWindowClosedException } from "../errors"
 import { flowService } from "../flow/service"
-import { flowVersionService } from "../flow-version/service"
 
 interface AssertManualSendWindowOpenProps {
   contactInbox: Pick<ContactInboxModel, "channel" | "lastIncomingMessageAt">
@@ -16,11 +18,6 @@ interface AssertManualSendWindowOpenProps {
   sendFrom: SendFrom | undefined
   workspaceId: string
 }
-
-const TEMPLATE_STEP_TYPES: ReadonlySet<string> = new Set([
-  stepTypes.enum.sendWaTemplateMessage,
-  stepTypes.enum.sendMessengerTemplateMessage,
-])
 
 /**
  * Front gate for a manual (Inbox / API) send: refuses with a 409 before
@@ -36,7 +33,7 @@ export async function assertManualSendWindowOpen(
   if (!isManualSend(props.sendFrom)) {
     return
   }
-  const { state } = resolveConversationMessagingWindow({
+  const { state, closedSendOptions } = resolveConversationMessagingWindow({
     channel: props.contactInbox.channel,
     sourceId: props.conversation.sourceId,
     lastIncomingMessageAt: props.contactInbox.lastIncomingMessageAt,
@@ -44,37 +41,38 @@ export async function assertManualSendWindowOpen(
   if (state !== "closed") {
     return
   }
-  if (await startsWithTemplateStep(props)) {
+  if (
+    await startsWithTemplateStep(
+      props,
+      new Set(closedSendOptionStepTypes(closedSendOptions)),
+    )
+  ) {
     return
   }
   throw messagingWindowClosedException(props.contactInbox.channel)
 }
 
-async function startsWithTemplateStep(props: {
-  input: { flowId?: string; nodeId?: string }
-  workspaceId: string
-}): Promise<boolean> {
+async function startsWithTemplateStep(
+  props: {
+    input: { flowId?: string; nodeId?: string }
+    workspaceId: string
+  },
+  stepTypesAllowed: ReadonlySet<string>,
+): Promise<boolean> {
   const { flowId, nodeId } = props.input
-  if (!flowId) {
+  if (!flowId || stepTypesAllowed.size === 0) {
     return false
   }
-  const flow = await flowService.findActiveById({
-    id: flowId,
+  const nodes = await flowService.findActiveCurrentVersionNodes({
     workspaceId: props.workspaceId,
+    flowId,
   })
-  if (!flow?.currentVersionId) {
-    return false
-  }
-  const version = await flowVersionService.findByIdForWorkspace({
-    versionId: flow.currentVersionId,
-    workspaceId: props.workspaceId,
-  })
-  const node = (version?.nodes as FlowNode[] | undefined)?.find((candidate) =>
+  const node = (nodes as FlowNode[] | undefined)?.find((candidate) =>
     nodeId ? candidate.id === nodeId : candidate.data.isStartNode,
   )
   const firstStep =
     node?.data.details && "steps" in node.data.details
       ? node.data.details.steps[0]
       : undefined
-  return firstStep !== undefined && TEMPLATE_STEP_TYPES.has(firstStep.stepType)
+  return firstStep !== undefined && stepTypesAllowed.has(firstStep.stepType)
 }

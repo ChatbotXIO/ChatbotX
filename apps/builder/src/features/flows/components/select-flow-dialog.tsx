@@ -32,10 +32,7 @@ import {
   isConversationActive,
 } from "@/features/conversations/utils/bot-state"
 import { createMessageAction } from "@/features/messages/actions/create-message.action"
-import {
-  useWhatsappTemplatesForInbox,
-  WhatsappTemplateSendTab,
-} from "@/features/messages/components/whatsapp-template-send-tab"
+import { WhatsappTemplateSendTab } from "@/features/messages/components/whatsapp-template-send-tab"
 import { createMessageRequest } from "@/features/messages/schema/mutation"
 import {
   useFlowNodesSelectOptions,
@@ -60,10 +57,6 @@ export function SelectFlowDialog({
 }) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState(
-    templateStartType ? "template" : "flows",
-  )
-
   const { activeConversationId, conversations, updateConversation } =
     useChatStore((state) => state)
 
@@ -72,35 +65,45 @@ export function SelectFlowDialog({
     [conversations, activeConversationId],
   )
 
-  // The WhatsApp inbox backing this conversation.
-  const whatsappInboxId = useMemo(
-    () =>
-      conversation?.contactInboxes.find((ci) => ci.channel === "whatsapp")
-        ?.inboxId,
-    [conversation],
+  // Only a channel whose policy allows `whatsappTemplate` has a template-send
+  // tab; other template-first channels (Messenger) get the scoped flow lists
+  // alone.
+  // Same contact inbox the composer reads, so dialog and composer agree.
+  const contactInbox = conversation?.contactInboxes[0]
+  const hasTemplateTab =
+    Boolean(templateStartType) &&
+    Boolean(
+      contactInbox?.messagingWindow.closedSendOptions.includes(
+        "whatsappTemplate",
+      ),
+    )
+  const [activeTab, setActiveTab] = useState(
+    hasTemplateTab ? "template" : "flows",
   )
+  // The conversation can change while mounted (no key on the composer): never
+  // show the template tab's value once that tab is gone.
+  const currentTab =
+    !hasTemplateTab && activeTab === "template" ? "flows" : activeTab
 
-  // The template tab lists this inbox's approved templates; its integration id
-  // (derived from those templates) also scopes the Flow/Node tabs — no separate
-  // resolver call, reusing the one query that already works by inbox.
-  const { integrationWhatsappId } = useWhatsappTemplatesForInbox(
-    conversation?.workspaceId ?? "",
-    whatsappInboxId,
-    open && Boolean(templateStartType),
-  )
+  // The WhatsApp inbox backing this conversation. It feeds the template tab
+  // and scopes the flow lists server-side (the service resolves the number's
+  // integration from it), so the conversation carries no integration relation.
+  const whatsappInboxId =
+    contactInbox?.channel === "whatsapp" ? contactInbox.inboxId : undefined
 
-  // In the standby composer (templateStartType set) every tab is scoped to this
-  // conversation's WhatsApp number: only template-first flows of that
-  // integration are sendable while a partner holds the thread, so Flows and
-  // Node are narrowed the same way as Template. The normal composer passes no
-  // scope, so all flows are offered.
+  // In the standby composer (templateStartType set) every tab is scoped to the
+  // sendable template-first flows: only those can go out while a partner holds
+  // the thread, so Flows and Node are narrowed the same way as Template. The
+  // normal composer passes no scope, so all flows are offered.
   const scopedFilter = templateStartType
-    ? { startType: templateStartType, integrationWhatsappId }
+    ? {
+        startType: templateStartType,
+        ...(hasTemplateTab ? { inboxId: whatsappInboxId } : {}),
+      }
     : undefined
-  // Hold the scoped queries until the integration resolves: without it the
-  // backend returns an empty list, so an early fetch only re-runs.
-  const scopedEnabled =
-    open && (!templateStartType || Boolean(integrationWhatsappId))
+  // WhatsApp flows are scoped to the number, so hold the scoped queries until
+  // the inbox id is known: without it the backend returns an empty list.
+  const scopedEnabled = open && (!hasTemplateTab || Boolean(whatsappInboxId))
 
   const flowOptions = useFlowSelectOptions({
     enabled: scopedEnabled,
@@ -194,14 +197,14 @@ export function SelectFlowDialog({
             setActiveTab(value)
             resetFormAndAction()
           }}
-          value={activeTab}
+          value={currentTab}
         >
           <TabsList
             className={`grid w-full ${
-              templateStartType ? "grid-cols-3" : "grid-cols-2"
+              hasTemplateTab ? "grid-cols-3" : "grid-cols-2"
             }`}
           >
-            {templateStartType && (
+            {hasTemplateTab && (
               <TabsTrigger value="template">
                 {t("fields.template.label")}
               </TabsTrigger>
@@ -212,7 +215,7 @@ export function SelectFlowDialog({
 
           {/* The template tab sends a real WhatsApp template (its own form),
               so it stays outside the flow/node picker's form. */}
-          {templateStartType && (
+          {hasTemplateTab && (
             <TabsContent className="mt-4" value="template">
               <WhatsappTemplateSendTab
                 conversationId={conversation?.id ?? ""}
@@ -247,7 +250,7 @@ export function SelectFlowDialog({
                 />
               </TabsContent>
 
-              {activeTab !== "template" && (
+              {currentTab !== "template" && (
                 <div className="flex justify-end gap-2">
                   <DialogClose
                     render={

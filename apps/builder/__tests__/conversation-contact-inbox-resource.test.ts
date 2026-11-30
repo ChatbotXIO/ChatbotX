@@ -15,7 +15,12 @@ const contactInboxPayload = {
   inbox: { name: "Messenger Inbox" },
 }
 
-const messagingWindow = { state: "unknown", changesAt: null, closesAt: null }
+const messagingWindow = {
+  state: "unknown",
+  changesAt: null,
+  closesAt: null,
+  closedSendOptions: [],
+}
 
 describe("contactInboxResource", () => {
   test("carries the Instagram profile facts, including false and 0", () => {

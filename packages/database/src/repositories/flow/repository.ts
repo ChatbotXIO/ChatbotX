@@ -156,6 +156,23 @@ export const flowRepository = {
   },
 
   /**
+   * The published version's nodes of an ACTIVE flow in one query (flow plus
+   * its `flowVersion` relation, nodes column only): `undefined` when the flow
+   * is missing, inactive, or has no published version.
+   */
+  async findActiveCurrentVersionNodes(
+    input: { workspaceId: string; flowId: string },
+    tx: DatabaseClient = db,
+  ) {
+    const flow = await tx.query.flowModel.findFirst({
+      where: { workspaceId: input.workspaceId, id: input.flowId, active: true },
+      columns: { id: true },
+      with: { flowVersion: { columns: { nodes: true } } },
+    })
+    return flow?.flowVersion?.nodes
+  },
+
+  /**
    * Name and published-version nodes of the given flows (a flow without a
    * published version has no nodes). Flows that do not exist in the workspace
    * are absent. Two primary-key lookups, so it costs the number of flows asked

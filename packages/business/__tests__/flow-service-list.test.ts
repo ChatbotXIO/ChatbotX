@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   listWithVersions: vi.fn(),
   count: vi.fn(),
   findIntegration: vi.fn(),
+  findIntegrationByInbox: vi.fn(),
   listTemplateIds: vi.fn(),
 }))
 
@@ -17,6 +18,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
   integrationWhatsappRepository: {
     findByIdForWorkspace: mocks.findIntegration,
+    findWorkspaceIntegrationByInboxId: mocks.findIntegrationByInbox,
   },
   whatsappMessageTemplateRepository: {
     listIdsByIntegration: mocks.listTemplateIds,
@@ -160,5 +162,58 @@ describe("flowService.list", () => {
 
     expect(result.data).toEqual([])
     expect(mocks.findIntegration).not.toHaveBeenCalled()
+  })
+
+  test("resolves the channel from an inbox id", async () => {
+    mocks.listWithVersions.mockResolvedValue([
+      flow("1", true, "t-1"),
+      flow("2", true, "t-2"),
+    ])
+    mocks.findIntegrationByInbox.mockResolvedValue({ id: "42", wabaId: "w" })
+    mocks.listTemplateIds.mockResolvedValue(["t-2"])
+
+    const result = await flowService.list({
+      workspaceId: "ws-1",
+      startType: "sendWaTemplateMessage",
+      inboxId: "7",
+    })
+
+    expect(mocks.findIntegrationByInbox).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      inboxId: "7",
+    })
+    expect(mocks.listTemplateIds).toHaveBeenCalledWith({
+      integrationWhatsappId: "42",
+    })
+    expect(result.data.map((item) => item.id)).toEqual(["2"])
+  })
+
+  test("an inbox outside the workspace or not on WhatsApp matches nothing", async () => {
+    mocks.listWithVersions.mockResolvedValue([flow("1", true, "t-1")])
+    mocks.findIntegrationByInbox.mockResolvedValue(null)
+
+    const result = await flowService.list({
+      workspaceId: "ws-1",
+      startType: "sendWaTemplateMessage",
+      inboxId: "7",
+    })
+
+    expect(result.data).toEqual([])
+    expect(mocks.listTemplateIds).not.toHaveBeenCalled()
+  })
+
+  test("an explicit integration id wins over the inbox id", async () => {
+    mocks.listWithVersions.mockResolvedValue([flow("1", true, "t-1")])
+    mocks.findIntegration.mockResolvedValue({ id: "42" })
+    mocks.listTemplateIds.mockResolvedValue(["t-1"])
+
+    await flowService.list({
+      workspaceId: "ws-1",
+      startType: "sendWaTemplateMessage",
+      integrationWhatsappId: "42",
+      inboxId: "7",
+    })
+
+    expect(mocks.findIntegrationByInbox).not.toHaveBeenCalled()
   })
 })
