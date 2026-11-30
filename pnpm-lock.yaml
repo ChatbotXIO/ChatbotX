@@ -120,6 +120,9 @@ catalogs:
     remeda:
       specifier: ^2.37.0
       version: 2.37.0
+    tldts:
+      specifier: ^7.4.2
+      version: 7.4.2
     tsdown:
       specifier: 0.22.3
       version: 0.22.3
@@ -581,6 +584,9 @@ importers:
       tippy.js:
         specifier: ^6.3.7
         version: 6.3.7
+      tldts:
+        specifier: 'catalog:'
+        version: 7.4.2
       universal-error-normalizer:
         specifier: 'catalog:'
         version: 1.0.0

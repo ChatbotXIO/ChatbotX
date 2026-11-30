@@ -146,6 +146,7 @@
     "sonner": "^2.0.7",
     "stripe": "^22.1.0",
     "tippy.js": "^6.3.7",
+    "tldts": "catalog:",
     "universal-error-normalizer": "catalog:",
     "use-debounce": "^10.1.1",
     "usehooks-ts": "^3.1.1",
