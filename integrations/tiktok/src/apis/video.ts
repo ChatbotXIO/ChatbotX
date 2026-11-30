@@ -4,10 +4,12 @@ import {
   type ChannelPostDetails,
   type ChannelPostListItem,
   type ChannelPostListPage,
+  type ChannelPostMetricsItem,
   clampPageSize,
 } from "@chatbotx.io/sdk"
 import { rescue, throwBusinessApiError } from "../exception"
 import { createTiktokBusinessClient } from "../lib/http-client"
+import { buildTiktokVideoUrl } from "../lib/post-link"
 import { tiktokCanListVideos } from "../lib/scopes"
 import type {
   BusinessApiResponse,
@@ -20,8 +22,8 @@ import type {
  * Public video posts on the connected account, newest first, for the comment
  * automation post picker.
  *
- * Note the plural path segment (`videos`, not `video`) and that a post is keyed
- * by `item_id` here while every comment endpoint calls the same id `video_id`.
+ * A post is keyed by `item_id` here while every comment endpoint calls the
+ * same id `video_id`.
  *
  * `fields` is required in practice: TikTok returns only the fields asked for,
  * so an omitted list yields entries carrying nothing but `item_id`.
@@ -36,7 +38,7 @@ export const listTiktokVideos = (
     filters?: { video_ids: string[] }
   },
 ): Promise<TiktokVideoListResult> =>
-  rescue("business/videos/list", async () => {
+  rescue("business/video/list", async () => {
     const client = createTiktokBusinessClient(accessToken)
     const searchParams: Record<string, string> = {
       business_id: params.businessId,
@@ -48,6 +50,9 @@ export const listTiktokVideos = (
           "share_url",
           "create_time",
           "comments",
+          "likes",
+          "shares",
+          "video_views",
         ],
       ),
     }
@@ -63,10 +68,10 @@ export const listTiktokVideos = (
 
     const response = await client.get<
       BusinessApiResponse<TiktokVideoListResult>
-    >("business/videos/list/", { searchParams })
+    >("business/video/list/", { searchParams })
 
     if (response.code !== 0) {
-      throwBusinessApiError(response, "business/videos/list failed")
+      throwBusinessApiError(response, "business/video/list failed")
     }
     return response.data ?? {}
   })
@@ -96,10 +101,7 @@ export const findTiktokVideo = async (
   )
 }
 
-/**
- * Videos per page. TikTok's documented page limit was not confirmed, so this
- * stays low: a smaller page only costs more requests, never an error.
- */
+/** Videos per page and per metrics batch: TikTok's documented `max_count` ceiling. */
 const MANAGED_PAGE_SIZE = 20
 
 const NUMERIC_CURSOR = /^\d+$/
@@ -107,16 +109,20 @@ const NUMERIC_CURSOR = /^\d+$/
 /** Maps a TikTok video into the channel-neutral post description. */
 export const toChannelPostDetails = (
   video: TiktokVideo,
+  username: string | undefined,
 ): ChannelPostDetails => ({
   caption: video.caption,
-  permalink: video.share_url,
+  permalink: video.share_url ?? buildTiktokVideoUrl(username, video.item_id),
   publishedAt: video.create_time ? new Date(video.create_time * 1000) : null,
   thumbnailUrl: video.thumbnail_url,
 })
 
 // The video list returns the connected user's own public videos; TikTok reports
 // no separate creator, so the author stays `null`.
-const toManagedPostListItem = (video: TiktokVideo): ChannelPostListItem => ({
+const toManagedPostListItem = (
+  video: TiktokVideo,
+  username: string | undefined,
+): ChannelPostListItem => ({
   authorExternalId: null,
   authorName: null,
   caption: video.caption ?? null,
@@ -125,13 +131,14 @@ const toManagedPostListItem = (video: TiktokVideo): ChannelPostListItem => ({
   externalPostId: video.item_id,
   liveStatus: null,
   mediaType: null,
-  permalink: video.share_url ?? null,
+  permalink:
+    video.share_url ?? buildTiktokVideoUrl(username, video.item_id) ?? null,
   publishedAt: video.create_time ? new Date(video.create_time * 1000) : null,
-  // The fields TikTok is asked for carry no like, share or view counts.
-  reactionsCount: null,
-  sharesCount: null,
+  // A count TikTok did not report is unknown (`null`), never zero.
+  reactionsCount: video.likes ?? null,
+  sharesCount: video.shares ?? null,
   thumbnailUrl: video.thumbnail_url ?? null,
-  viewsCount: null,
+  viewsCount: video.video_views ?? null,
 })
 
 const assertCanListVideos = (auth: TiktokAuthValue): void => {
@@ -167,7 +174,9 @@ export const listManagedVideos = async (props: {
   })
 
   return {
-    items: (result.videos ?? []).map(toManagedPostListItem),
+    items: (result.videos ?? []).map((video) =>
+      toManagedPostListItem(video, auth.metadata.username),
+    ),
     nextCursor:
       result.has_more && result.cursor !== undefined
         ? String(result.cursor)
@@ -217,11 +226,51 @@ export const getTrackedVideoDetails = async (props: {
   auth: TiktokAuthValue
   postId: string
 }): Promise<ChannelPostDetails> =>
-  toChannelPostDetails(await requireVideo(props))
+  toChannelPostDetails(await requireVideo(props), props.auth.metadata.username)
 
 /** One video by id with the listing's fields; throws when the account no longer has it. */
 export const getManagedVideo = async (props: {
   auth: TiktokAuthValue
   postId: string
 }): Promise<ChannelPostListItem> =>
-  toManagedPostListItem(await requireVideo(props))
+  toManagedPostListItem(await requireVideo(props), props.auth.metadata.username)
+
+/**
+ * The counts of several videos, `MANAGED_PAGE_SIZE` ids per `business/video/list/` call.
+ * A video TikTok does not answer for (or one it returns without having been
+ * asked for, when the filter is ignored) is absent from the result, so its
+ * stored counts stay. A count TikTok did not report is `null` (unknown). TikTok
+ * counts lag the real ones by 24-48 hours. An auth or API failure is thrown and
+ * ends the batch.
+ */
+export const getVideosMetrics = async (props: {
+  auth: TiktokAuthValue
+  postIds: string[]
+}): Promise<ChannelPostMetricsItem[]> => {
+  const { auth, postIds } = props
+  assertCanListVideos(auth)
+
+  const items: ChannelPostMetricsItem[] = []
+  for (let start = 0; start < postIds.length; start += MANAGED_PAGE_SIZE) {
+    const chunk = postIds.slice(start, start + MANAGED_PAGE_SIZE)
+    const requested = new Set(chunk)
+    const result = await listTiktokVideos(auth.tokens.accessToken, {
+      businessId: auth.metadata.openId,
+      filters: { video_ids: chunk },
+      maxCount: chunk.length,
+    })
+    for (const video of result.videos ?? []) {
+      if (!requested.has(video.item_id)) {
+        continue
+      }
+      items.push({
+        commentsCount: video.comments ?? null,
+        externalPostId: video.item_id,
+        reactionsCount: video.likes ?? null,
+        sharesCount: video.shares ?? null,
+        viewsCount: video.video_views ?? null,
+      })
+    }
+  }
+  return items
+}

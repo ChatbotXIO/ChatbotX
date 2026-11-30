@@ -12,7 +12,12 @@ import {
 } from "@chatbotx.io/business"
 import { INTEGRATION_AUTH_MISSING_CODE } from "@chatbotx.io/channel-registry"
 import { isForeignKeyViolationError } from "@chatbotx.io/database/client"
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import {
+  ChannelError,
+  ChannelErrorCategory,
+  isRateLimited,
+  isTerminalAuthFailure,
+} from "@chatbotx.io/sdk"
 import type { LowJobSyncChannelPosts } from "@chatbotx.io/worker-config"
 import { logger } from "../lib/logger"
 import { resolvePostIntegration } from "./resolve-post-integration"
@@ -31,6 +36,17 @@ type FailureDecision = {
 }
 
 /**
+ * A token the provider rejected again after the SDK refreshed it and retried
+ * the read, or a refresh it refused for good, reaches here as an SDK exception:
+ * a handler cannot map it earlier (an `AuthException` is the SDK's only trigger
+ * for the refresh). The connection needs reconnecting.
+ */
+const toChannelError = (err: unknown): unknown =>
+  err instanceof Error && isTerminalAuthFailure(err)
+    ? new ChannelError(err.message, ChannelErrorCategory.AUTH_FAILED)
+    : err
+
+/**
  * Decides what a failure means for the sync: a rate limit waits without
  * counting against the sync, an error no retry can fix (authorisation,
  * permission, a payload the platform rejects) stops it for a person to fix,
@@ -38,9 +54,10 @@ type FailureDecision = {
  * attempts.
  */
 export const classifyFailure = (
-  err: unknown,
+  failure: unknown,
   attempts: number,
 ): FailureDecision => {
+  const err = toChannelError(failure)
   const message = (err instanceof Error ? err.message : String(err)).slice(
     0,
     MAX_ERROR_LENGTH,
@@ -55,7 +72,7 @@ export const classifyFailure = (
   }
 
   if (err instanceof ChannelError) {
-    if (err.category === ChannelErrorCategory.RATE_LIMITED) {
+    if (isRateLimited(err)) {
       return {
         ...stop,
         countAttempt: false,

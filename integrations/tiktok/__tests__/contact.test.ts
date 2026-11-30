@@ -1,3 +1,4 @@
+import { AuthException } from "@chatbotx.io/sdk"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const get = vi.fn()
@@ -6,12 +7,13 @@ vi.mock("../src/lib/http-client", () => ({
   createTiktokBusinessClient: () => ({ get }),
 }))
 
+const { TiktokAPIException } = await import("../src/exception")
 const { contactHandlers } = await import("../src/handlers/contact")
 
-const ctx = (scopes: string[]) =>
+const ctx = (scopes: string[], username: string | null = "shop") =>
   ({
     auth: {
-      metadata: { openId: "biz-1", scopes },
+      metadata: { openId: "biz-1", scopes, username: username ?? undefined },
       tokens: { accessToken: "token" },
     },
   }) as never
@@ -21,14 +23,26 @@ beforeEach(() => {
 })
 
 describe("contactHandlers.getPostDetails", () => {
-  test("without the video.list scope it throws AUTH_FAILED and makes no HTTP call", async () => {
+  test("without the video.list scope it returns a partial result with the derived link and makes no HTTP call", async () => {
     await expect(
       contactHandlers.getPostDetails?.({
         ctx: ctx([]),
         data: { postId: "7203946942097902849" },
       }),
-    ).rejects.toMatchObject({ category: "auth_failed" })
+    ).resolves.toEqual({
+      partial: true,
+      permalink: "https://www.tiktok.com/@shop/video/7203946942097902849",
+    })
     expect(get).not.toHaveBeenCalled()
+  })
+
+  test("a partial result carries no permalink when the username is unknown", async () => {
+    const result = await contactHandlers.getPostDetails?.({
+      ctx: ctx([], null),
+      data: { postId: "1" },
+    })
+    expect(result).toMatchObject({ partial: true })
+    expect(result?.permalink).toBeUndefined()
   })
 
   test("a found video maps to the neutral details with one filtered call", async () => {
@@ -60,7 +74,7 @@ describe("contactHandlers.getPostDetails", () => {
     })
     expect(get).toHaveBeenCalledTimes(1)
     expect(get).toHaveBeenCalledWith(
-      "business/videos/list/",
+      "business/video/list/",
       expect.objectContaining({
         searchParams: expect.objectContaining({
           business_id: "biz-1",
@@ -81,10 +95,13 @@ describe("contactHandlers.getPostDetails", () => {
         ctx: ctx(["video.list"]),
         data: { postId: "1" },
       }),
-    ).rejects.toMatchObject({ category: "unknown" })
+    ).resolves.toEqual({
+      partial: true,
+      permalink: "https://www.tiktok.com/@shop/video/1",
+    })
   })
 
-  test("a video the account no longer has throws NOT_FOUND", async () => {
+  test("a video the account does not list yet returns a partial result", async () => {
     get.mockResolvedValueOnce({ code: 0, data: { videos: [] } })
 
     await expect(
@@ -92,7 +109,35 @@ describe("contactHandlers.getPostDetails", () => {
         ctx: ctx(["video.list"]),
         data: { postId: "1" },
       }),
-    ).rejects.toMatchObject({ category: "not_found" })
+    ).resolves.toEqual({
+      partial: true,
+      permalink: "https://www.tiktok.com/@shop/video/1",
+    })
     expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  test("a rejected access token is re-thrown so the SDK can refresh and retry", async () => {
+    get.mockResolvedValueOnce({
+      code: 40_105,
+      message: "Access token is incorrect or has been revoked.",
+    })
+
+    await expect(
+      contactHandlers.getPostDetails?.({
+        ctx: ctx(["video.list"]),
+        data: { postId: "1" },
+      }),
+    ).rejects.toBeInstanceOf(AuthException)
+  })
+
+  test("a TikTok business API error is re-thrown, not turned into a partial result", async () => {
+    get.mockResolvedValueOnce({ code: 50_000, message: "internal error" })
+
+    await expect(
+      contactHandlers.getPostDetails?.({
+        ctx: ctx(["video.list"]),
+        data: { postId: "1" },
+      }),
+    ).rejects.toBeInstanceOf(TiktokAPIException)
   })
 })

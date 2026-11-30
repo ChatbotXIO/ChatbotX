@@ -12736,6 +12736,8 @@
   "tagColor": {
     "label": "Warna",
     "choose": "Pilih warna",
+    "none": "Tidak ada",
+    "noneHint": "Tag tanpa warna tidak ditampilkan di atas kolom pesan Kotak Masuk.",
     "presetLabel": "Pilih warna {color}",
     "previewLabel": "Pratinjau warna tema",
     "previewPlaceholder": "Nama tag"
@@ -12748,7 +12750,6 @@
     "collapse": "Tampilkan lebih sedikit",
     "loadMore": "Muat lebih banyak",
     "loadError": "Tidak dapat memuat tag.",
-    "empty": "Belum ada tag. Buat tag di halaman Tag.",
     "noMatch": "Tidak ada tag yang cocok dengan pencarian Anda.",
     "addFailed": "Tidak dapat menambahkan tag \"{name}\".",
     "removeFailed": "Tidak dapat menghapus tag \"{name}\".",
@@ -12945,7 +12946,8 @@
       "comments": "Komentar",
       "reactions": "Reaksi",
       "shares": "Dibagikan",
-      "phones": "Komentar dengan nomor telepon"
+      "phones": "Komentar dengan nomor telepon",
+      "unknown": "Tidak dilaporkan"
     },
     "tabs": {
       "posts": "Postingan",
@@ -13027,6 +13029,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Menghubungkan ulang satu Halaman akan memperbarui semua Halaman dengan login Facebook yang sama.",
       "comingSoon": "Belum tersedia",
+      "noneConnected": "Belum ada akun {network} yang terhubung.",
+      "tiktokInboxHint": "Menghubungkan komentar dan pesan akun. Akun publikasi dikelola secara terpisah.",
+      "addPublishingAccount": "Tambah akun publikasi",
       "connectedAlready": "{count, plural, one {# akun terhubung. Klik untuk menambahkan akun lain.} other {# akun terhubung. Klik untuk menambahkan akun lain.}}",
       "truncated": "Menampilkan {count} halaman pertama.",
       "tiktokTitle": "Akun posting TikTok",
@@ -13076,7 +13081,7 @@
       "title": "Detail postingan",
       "caption": "Teks",
       "metrics": "Interaksi",
-      "metricsUnavailable": "Kanal ini tidak melaporkan angka ini.",
+      "metricsUnavailable": "Angka yang ditampilkan sebagai — belum dilaporkan oleh kanal.",
       "views": "Tayangan",
       "settings": "Pengaturan komentar",
       "settingsHint": "Pengaturan ini berlaku untuk komentar baru pada postingan ini. Komentar yang sudah ada tidak berubah.",

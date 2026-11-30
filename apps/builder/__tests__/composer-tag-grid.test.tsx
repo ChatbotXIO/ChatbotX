@@ -233,11 +233,11 @@ describe("ComposerTagGrid", () => {
     expect(container.querySelector("[aria-busy]")).not.toBeNull()
   })
 
-  test("shows the empty state when the workspace has no tags", async () => {
+  test("renders nothing at all when there are no colored tags", async () => {
     mocks.listTags.mockResolvedValue({ data: [], pageCount: 1 })
     await render()
 
-    expect(container.textContent).toContain("empty")
+    expect(container.innerHTML).toBe("")
   })
 
   test("shows an error state with retry when the tags fail to load", async () => {
@@ -631,14 +631,14 @@ describe("ComposerTagGrid", () => {
     )
   })
 
-  test("always asks the server to hide the auto ad labels, also while searching", async () => {
+  test("always asks the server for colored tags only, also while searching", async () => {
     mocks.listTags.mockResolvedValue({
       data: [tag("t1", "alpha")],
       pageCount: 2,
     })
     await render()
     expect(mocks.listTags).toHaveBeenLastCalledWith(
-      expect.objectContaining({ excludeAutoAdLabels: true }),
+      expect.objectContaining({ coloredOnly: true }),
       expect.anything(),
     )
 
@@ -655,7 +655,7 @@ describe("ComposerTagGrid", () => {
     await flush()
 
     expect(mocks.listTags).toHaveBeenLastCalledWith(
-      expect.objectContaining({ name: "ad", excludeAutoAdLabels: true }),
+      expect.objectContaining({ name: "ad", coloredOnly: true }),
       expect.anything(),
     )
   })

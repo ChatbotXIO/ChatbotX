@@ -24,6 +24,10 @@ import {
   isPostManagementChannel,
   POST_CHANNEL_CAPABILITIES,
 } from "@chatbotx.io/utils/channel"
+import {
+  channelPostMetricBits,
+  hasMetricBit,
+} from "@chatbotx.io/utils/post-metrics"
 import { isValidPostgresTimestampWithOffset } from "@chatbotx.io/utils/postgres-timestamp"
 import { BaseService } from "../base.service"
 import { notFoundException, validationException } from "../errors"
@@ -46,6 +50,17 @@ export type ChannelPostTopicLabel = {
   name: string
 }
 
+/**
+ * Which counts the channel ever reported for a post. A count that is not known
+ * is stored as 0 but must read as "not reported", never as zero.
+ */
+export type ChannelPostMetricsKnown = {
+  comments: boolean
+  reactions: boolean
+  shares: boolean
+  views: boolean
+}
+
 export type ChannelPostManagementItem = {
   authorExternalId: string | null
   authorName: string | null
@@ -63,6 +78,7 @@ export type ChannelPostManagementItem = {
   liveStatus: ChannelPostLiveStatus | null
   mediaType: string | null
   metricsFetchedAt: Date | null
+  metricsKnown: ChannelPostMetricsKnown
   permalink: string | null
   phoneCommentsCount: number
   publishedAt: Date | null
@@ -104,6 +120,18 @@ const isCursorForSort = (
     BigInt(cursor.sortValue) <= MAX_COUNT_SORT_VALUE
   )
 }
+
+const toMetricsKnown = (
+  row: Pick<ChannelPostManagementRow, "metricsKnownMask" | "viewsCount">,
+): ChannelPostMetricsKnown => ({
+  comments: hasMetricBit(row.metricsKnownMask, channelPostMetricBits.comments),
+  reactions: hasMetricBit(
+    row.metricsKnownMask,
+    channelPostMetricBits.reactions,
+  ),
+  shares: hasMetricBit(row.metricsKnownMask, channelPostMetricBits.shares),
+  views: row.viewsCount !== null,
+})
 
 /** `null` stays `null`; a stored value outside the enum (never written by us) reads as `null`. */
 const parseOptional = <Value extends string>(
@@ -459,6 +487,7 @@ class ChannelPostManagementService extends BaseService {
           liveStatus: parseOptional(channelPostLiveStatuses, row.liveStatus),
           mediaType: row.mediaType,
           metricsFetchedAt: row.metricsFetchedAt,
+          metricsKnown: toMetricsKnown(row),
           permalink: row.permalink,
           phoneCommentsCount: row.phoneCommentsCount,
           publishedAt: row.publishedAt,

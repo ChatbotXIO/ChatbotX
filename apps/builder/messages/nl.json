@@ -12736,6 +12736,8 @@
   "tagColor": {
     "label": "Kleur",
     "choose": "Kies een kleur",
+    "none": "Geen",
+    "noneHint": "Tags zonder kleur worden niet getoond boven het berichtveld van de Inbox.",
     "presetLabel": "Kies kleur {color}",
     "previewLabel": "Voorbeeld van themakleur",
     "previewPlaceholder": "Tagnaam"
@@ -12748,7 +12750,6 @@
     "collapse": "Minder tonen",
     "loadMore": "Meer laden",
     "loadError": "Tags konden niet worden geladen.",
-    "empty": "Nog geen tags. Maak tags aan op de pagina Tags.",
     "noMatch": "Geen tags komen overeen met je zoekopdracht.",
     "addFailed": "De tag \"{name}\" kon niet worden toegevoegd.",
     "removeFailed": "De tag \"{name}\" kon niet worden verwijderd.",
@@ -12945,7 +12946,8 @@
       "comments": "Reacties",
       "reactions": "Reacties (emoji)",
       "shares": "Shares",
-      "phones": "Reacties met telefoonnummer"
+      "phones": "Reacties met telefoonnummer",
+      "unknown": "Niet gerapporteerd"
     },
     "tabs": {
       "posts": "Berichten",
@@ -13027,6 +13029,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Als je één Pagina opnieuw verbindt, worden alle Pagina’s van dezelfde Facebook-login bijgewerkt.",
       "comingSoon": "Nog niet beschikbaar",
+      "noneConnected": "Nog geen {network}-account gekoppeld.",
+      "tiktokInboxHint": "Koppelt de reacties en berichten van het account. Publicatieaccounts worden apart beheerd.",
+      "addPublishingAccount": "Publicatieaccount toevoegen",
       "connectedAlready": "{count, plural, one {# account verbonden. Klik om er nog een toe te voegen.} other {# accounts verbonden. Klik om er nog een toe te voegen.}}",
       "truncated": "De eerste {count} pagina's worden getoond.",
       "tiktokTitle": "TikTok-accounts voor publiceren",
@@ -13076,7 +13081,7 @@
       "title": "Berichtdetails",
       "caption": "Tekst",
       "metrics": "Interactie",
-      "metricsUnavailable": "Dit kanaal geeft deze cijfers niet door.",
+      "metricsUnavailable": "Een getal dat als — wordt getoond, is nog niet door het kanaal gerapporteerd.",
       "views": "Weergaven",
       "settings": "Reactie-instellingen",
       "settingsHint": "Deze instellingen gelden voor nieuwe reacties op dit bericht. Bestaande reacties veranderen niet.",

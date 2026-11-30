@@ -4,10 +4,7 @@ import { tagChannelRepository } from "@chatbotx.io/database/repositories"
 import type { AdsConversionChannel } from "@chatbotx.io/database/schema"
 import { emitTagApplied } from "@chatbotx.io/events"
 import type { ChannelLabel, MessageReferral } from "@chatbotx.io/sdk"
-import {
-  AUTO_AD_LABEL_TAG_PREFIXES,
-  PAID_AD_REFERRAL_SOURCE,
-} from "@chatbotx.io/utils/referral"
+import { PAID_AD_REFERRAL_SOURCE } from "@chatbotx.io/utils/referral"
 import { logger } from "../../lib/logger"
 import { applyEvent } from "./inbox_labels/sync"
 import type { ChannelType as LabelChannelType } from "./inbox_labels/types"
@@ -41,7 +38,7 @@ const AD_LABEL_SOURCES: Partial<Record<string, AdLabelSource>> = {
     labelChannel: channelTypes.enum.messenger,
     conversionChannel: channelTypes.enum.messenger,
     referralSource: PAID_AD_REFERRAL_SOURCE.meta,
-    labelPrefix: AUTO_AD_LABEL_TAG_PREFIXES.messenger,
+    labelPrefix: "ad_id.",
   },
 }
 

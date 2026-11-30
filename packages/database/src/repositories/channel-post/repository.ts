@@ -532,6 +532,34 @@ export const channelPostRepository = {
     return updated.length > 0
   },
 
+  /**
+   * Records what a fetch could derive about a post it could not describe (its
+   * link): keeps an existing permalink, stamps the attempt and leaves
+   * `metadataFetchedAt` NULL, so the post still counts as undescribed (the
+   * retry claim, the caption readers and the listing fence all rely on that).
+   * Fenced like `saveMetadata`. Returns whether the row was written.
+   */
+  async savePartialMetadata(
+    input: { id: string; permalink: string | null; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const updated = await tx
+      .update(channelPostModel)
+      .set({
+        metadataAttemptedAt: new Date(),
+        permalink: sql`COALESCE(${channelPostModel.permalink}, ${input.permalink}::text)`,
+      })
+      .where(
+        and(
+          eq(channelPostModel.id, input.id),
+          channelPostScope(input.workspaceId),
+          isNull(channelPostModel.metadataFetchedAt),
+        ),
+      )
+      .returning({ id: channelPostModel.id })
+    return updated.length > 0
+  },
+
   async markMetadataAttempt(
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,

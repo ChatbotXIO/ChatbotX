@@ -4,7 +4,7 @@ A workspace tag has a `name` (unique per workspace), an optional `folderId` and 
 
 ## Color
 
-- `Tag.color` is nullable text, `#RRGGBB` (either case, no alpha). `null` means the default (uncolored) look.
+- `Tag.color` is nullable text, `#RRGGBB` (either case, no alpha). `null` means the default (uncolored) look; new tags start with `null` (the color picker's first swatch, "None", sets or clears it).
   Validation lives in `@chatbotx.io/utils/color` (`hexColorSchema`, `HEX_COLOR_PATTERN`), which also has
   `readableTextColor(hex)`: dark or light text, whichever has the higher WCAG contrast on that background.
   The composer grid paints solid chips with it; the conversation row uses `tintedBadgeStyle(hex)` (same module),
@@ -23,20 +23,15 @@ A workspace tag has a `name` (unique per workspace), an optional `folderId` and 
 
 ## Composer tag grid
 
-Above the Inbox composer, every workspace tag is shown as a chip (infinite query on the private tag list, 50
+Above the Inbox composer, every colored workspace tag is shown as a chip (infinite query on the private tag list, 50
 per page, with search; collapsed to about three rows, expandable). A dot marks the tags the open contact has.
 
-- **Auto ad labels are hidden here only.** Messenger creates one `ad_id.<AD_ID>` tag per ad a person arrives
-  from, so a workspace can hold thousands. The grid always sends `excludeAutoAdLabels` (also while searching) to
-  `privateListWorkspaceTagOptionsAPI`, which maps it to `autoAdLabelTagPrefixes()` (`@chatbotx.io/utils/referral`,
-  the same `AUTO_AD_LABEL_TAG_PREFIXES` the worker's `sync-ad-labels` writes with) and passes them as
-  `excludeNamePrefixes` to `tagService.listOptions` / `tagRepository.listOptions`. The repository adds one
-  parameterized `name NOT LIKE '<escaped prefix>%'` per prefix to the shared `where`, so rows and `pageCount`
-  agree; matching is case-sensitive (`ad_id.1` hidden, `AD_ID.1` kept) and an empty list hides nothing. The tags
-  stay on the contact: the contact panel, the Tags page and every other picker still list them. A realtime
-  echo for a hidden tag changes nothing in the grid (it only flips `applied` on options already loaded). The
-  flag is UI plumbing and exempt from the public-API rule (like `privateListAppliedTagIdsAPI`); to add a
-  channel's prefix, extend `AUTO_AD_LABEL_TAG_PREFIXES`.
+- **Only colored tags are shown.** The grid always sends `coloredOnly: true` (also while searching, and even for
+  a tag the contact has) to `privateListWorkspaceTagOptionsAPI`; `tagRepository.listOptions` adds
+  `color IS NOT NULL` to the shared `where`, so rows and `pageCount` agree. A tag with no color stays on the
+  contact and in the contact panel, the Tags page and every other picker; give it a color to surface it in the
+  grid. The empty state says only colored tags are listed. The flag is UI plumbing and exempt from the
+  public-API rule (like `privateListAppliedTagIdsAPI`); the public `tags.list` is unchanged.
 
 - A click adds or removes the tag through `addContactTagAction` / `removeContactTagAction`. One request per
   tag at a time: clicks during a request only replace the queued intent, which is sent when the request

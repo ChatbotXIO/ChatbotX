@@ -10,6 +10,7 @@ import {
   POST_COMMENT_SENDERS,
 } from "@chatbotx.io/business"
 import {
+  channelPostConnectionStates,
   channelPostContentTypes,
   channelPostLiveStatuses,
   channelPostManagementSorts,
@@ -19,6 +20,7 @@ import {
   fileStatuses,
 } from "@chatbotx.io/database/partials"
 import { zodBigintIdAsString } from "@chatbotx.io/utils"
+import { postManagementChannels } from "@chatbotx.io/utils/channel"
 import {
   CHANNEL_POST_METRICS_BATCH_MAX,
   channelPostRefreshOutcomes,
@@ -76,6 +78,16 @@ export const channelPostManagementItem = z.object({
     ),
   mediaType: z.string().nullable(),
   metricsFetchedAt: z.date().nullable(),
+  metricsKnown: z
+    .object({
+      comments: z.boolean(),
+      reactions: z.boolean(),
+      shares: z.boolean(),
+      views: z.boolean(),
+    })
+    .describe(
+      "Which counts the channel ever reported for this post. A count that is `false` here was never reported (its number is 0 and means unknown, not zero): show it as unknown. Threads reports no comment count of its own; its `comments` becomes true once a comment on the post has been received. TikTok figures can lag 24-48 hours.",
+    ),
   permalink: z.string().nullable(),
   phoneCommentsCount: z.number().int(),
   publishedAt: z.date().nullable(),
@@ -299,6 +311,37 @@ export const channelPostSyncStatusResponse = z.object({
       syncedCount: z.number().int(),
     }),
   ),
+})
+
+export const listChannelPostConnectionsResponse = z.object({
+  items: z
+    .array(
+      z.object({
+        channel: postManagementChannels.describe(
+          "A channel with a post list. Every one is listed, with no inboxes when none is connected.",
+        ),
+        inboxes: z.array(
+          z.object({
+            id: z
+              .string()
+              .describe(
+                "The inbox id: pass it as `inboxIds` to `channelPostManagement.list`.",
+              ),
+            integrationId: z
+              .string()
+              .nullable()
+              .describe(
+                "The channel integration behind the inbox, the target of a reconnect; `null` when the inbox has none.",
+              ),
+            name: z.string(),
+            state: channelPostConnectionStates.describe(
+              "`connected` works; `needsReauthorization` is connected but its authorization was rejected or lacks the permissions posts need, so the owner must reconnect it; `disconnected` is off until it is connected again.",
+            ),
+          }),
+        ),
+      }),
+    )
+    .describe("One entry per post channel, in a fixed order."),
 })
 
 export const refreshChannelPostResponse = z.object({

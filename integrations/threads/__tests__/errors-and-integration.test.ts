@@ -36,11 +36,15 @@ import {
   sanitizeSensitiveText,
 } from "../src/lib/error-sanitizer"
 
+// ky consumes the body into `error.data` before it throws.
 const makeHttpError = (status: number, body: unknown) =>
-  new HTTPError(
-    new Response(JSON.stringify(body), { status }),
-    new Request("https://graph.threads.com/v1.0/me"),
-    {} as never,
+  Object.assign(
+    new HTTPError(
+      new Response(JSON.stringify(body), { status }),
+      new Request("https://graph.threads.com/v1.0/me"),
+      {} as never,
+    ),
+    { data: body },
   )
 
 beforeEach(() => {
@@ -344,6 +348,30 @@ describe("threads exception rescue", () => {
     })
     expect((thrown as Error).message).toContain("[REDACTED]")
     expect((thrown as Error).message).not.toContain("secret")
+  })
+
+  test("reads the code of a ky HTTPError from error.data, not the consumed response", async () => {
+    const error = makeHttpError(400, {
+      error: {
+        message: "Invalid OAuth access token",
+        code: 190,
+        type: "OAuthException",
+      },
+    })
+    await error.response.text()
+
+    const thrown = await rescue("me", () => {
+      throw error
+    }).catch((caught: unknown) => caught)
+
+    expect(thrown).toMatchObject({
+      code: 190,
+      httpStatusCode: 400,
+      type: "OAuthException",
+    })
+    expect(mapToChannelError(thrown).category).toBe(
+      ChannelErrorCategory.AUTH_FAILED,
+    )
   })
 
   test("falls back to the raw HTTPError message when the response body is not JSON", async () => {

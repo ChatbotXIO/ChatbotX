@@ -477,7 +477,7 @@ class TiktokIntegrationService extends BaseService {
    * The video a comment conversation sits on.
    *
    * Unlike the Meta channels, this cannot rely on the API call succeeding. The
-   * caption and thumbnail live behind `business/videos/list/`, and while its
+   * caption and thumbnail live behind `business/video/list/`, and while its
    * `video.list` scope is approved, a connection made before that approval does
    * not carry it until its owner re-authorizes. So the call is attempted only
    * when the connection actually granted the scope, and a failure is never

@@ -139,6 +139,37 @@ describe.skipIf(!databaseUrl)("post sync against a real database", () => {
       expect(rows.rows).toEqual([{ status: "failed" }])
     })
 
+    test("ensureRows on a caller's transaction commits and rolls back with it", async () => {
+      const kept = await createInbox("ensure-tx-kept")
+      const dropped = await createInbox("ensure-tx-dropped")
+      const database = drizzle({ client, relations, schema })
+      const ensure = (
+        id: string,
+        tx: Parameters<typeof channelPostSyncRepository.ensureRows>[1],
+      ) =>
+        channelPostSyncRepository.ensureRows(
+          {
+            inboxes: [{ channel: "messenger", id }],
+            now: new Date(),
+            workspaceId: fixture.workspaceId,
+          },
+          tx,
+        )
+
+      await database.transaction(async (tx) => {
+        await ensure(kept, tx as never)
+      })
+      await expect(
+        database.transaction(async (tx) => {
+          await ensure(dropped, tx as never)
+          throw new Error("rollback")
+        }),
+      ).rejects.toThrow("rollback")
+
+      expect(await syncRow(kept)).toMatchObject({ status: "idle" })
+      expect(await syncRow(dropped)).toBeUndefined()
+    })
+
     test("a refresh takes an idle or failed row once, then the cooldown and the queue refuse it", async () => {
       const inboxId = await createInbox("request")
       const now = new Date()

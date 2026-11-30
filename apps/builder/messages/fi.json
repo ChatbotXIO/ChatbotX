@@ -12736,6 +12736,8 @@
   "tagColor": {
     "label": "Väri",
     "choose": "Valitse väri",
+    "none": "Ei mitään",
+    "noneHint": "Värittömiä tunnisteita ei näytetä saapuneet-viestien kirjoituskentän yläpuolella.",
     "presetLabel": "Valitse väri {color}",
     "previewLabel": "Teemavärin esikatselu",
     "previewPlaceholder": "Tunnisteen nimi"
@@ -12748,7 +12750,6 @@
     "collapse": "Näytä vähemmän",
     "loadMore": "Lataa lisää",
     "loadError": "Tunnisteiden lataus epäonnistui.",
-    "empty": "Ei vielä tunnisteita. Luo tunnisteita Tunnisteet-sivulla.",
     "noMatch": "Mikään tunniste ei vastaa hakua.",
     "addFailed": "Tunnisteen \"{name}\" lisääminen epäonnistui.",
     "removeFailed": "Tunnisteen \"{name}\" poistaminen epäonnistui.",
@@ -12945,7 +12946,8 @@
       "comments": "Kommentit",
       "reactions": "Reaktiot",
       "shares": "Jaot",
-      "phones": "Puhelinnumerolliset kommentit"
+      "phones": "Puhelinnumerolliset kommentit",
+      "unknown": "Ei raportoitu"
     },
     "tabs": {
       "posts": "Julkaisut",
@@ -13027,6 +13029,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Yhden Sivun yhdistäminen uudelleen päivittää kaikki saman Facebook-kirjautumisen Sivut.",
       "comingSoon": "Ei vielä saatavilla",
+      "noneConnected": "Yhtään {network}-tiliä ei ole vielä yhdistetty.",
+      "tiktokInboxHint": "Yhdistää tilin kommentit ja viestit. Julkaisutilejä hallitaan erikseen.",
+      "addPublishingAccount": "Lisää julkaisutili",
       "connectedAlready": "{count, plural, one {# tili yhdistetty. Lisää toinen napsauttamalla.} other {# tiliä yhdistetty. Lisää toinen napsauttamalla.}}",
       "truncated": "Näytetään ensimmäiset {count} sivua.",
       "tiktokTitle": "TikTok-julkaisutilit",
@@ -13076,7 +13081,7 @@
       "title": "Julkaisun tiedot",
       "caption": "Teksti",
       "metrics": "Reaktiot",
-      "metricsUnavailable": "Tämä kanava ei ilmoita näitä lukuja.",
+      "metricsUnavailable": "Kanava ei ole vielä raportoinut lukua, joka näkyy muodossa —.",
       "views": "Katselukerrat",
       "settings": "Kommenttiasetukset",
       "settingsHint": "Asetukset koskevat julkaisun uusia kommentteja. Olemassa olevia kommentteja ei muuteta.",

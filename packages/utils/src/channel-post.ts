@@ -54,6 +54,16 @@ export type ChannelPostRefreshOutcome = z.infer<
   typeof channelPostRefreshOutcomes
 >
 
+/**
+ * Why a single post is re-read in the background. `enrich`: the post was
+ * created from a comment whose inline detail fetch could not describe it, so
+ * the job fills its description (and retries until the channel can).
+ */
+export const channelPostRefreshPurposes = z.enum(["enrich"])
+export type ChannelPostRefreshPurpose = z.infer<
+  typeof channelPostRefreshPurposes
+>
+
 /** A post whose counts were read less than this long ago is not re-read when the Posts page asks for fresh counts. */
 export const CHANNEL_POST_METRICS_STALE_MS = 5 * 60 * 1000
 

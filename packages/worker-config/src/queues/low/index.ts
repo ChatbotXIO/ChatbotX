@@ -1,3 +1,4 @@
+import type { ChannelPostRefreshPurpose } from "@chatbotx.io/utils/channel-post"
 import { Queue } from "bullmq"
 import {
   defaultJobOptions,
@@ -121,6 +122,8 @@ export type LowJobRefreshChannelPost = {
     channelPostId: string
     /** Set when the refresh follows a publish from Posts: the composed post is told once the counts are read. */
     publishedTarget?: { socialPostId: string; targetId: string }
+    /** Absent: the plain refresh (publish follow-up, button). `enrich`: fill a post a comment created, retried until it succeeds. */
+    purpose?: ChannelPostRefreshPurpose
     workspaceId: string
   }
 }

@@ -823,6 +823,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/channel-posts/management/{id}/comments",
   },
   {
+    "method": "GET",
+    "operationId": "channelPostManagement.listConnections",
+    "path": "/v1/channel-posts/management/connections",
+  },
+  {
     "method": "POST",
     "operationId": "channelPostManagement.mergeComments",
     "path": "/v1/channel-posts/management/merge-view",

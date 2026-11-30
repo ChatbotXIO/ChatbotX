@@ -15,7 +15,11 @@ import {
   type SQL,
   sql,
 } from "../../client"
-import { CHANNEL_POST_SYNC_NOT_CONNECTED, inboxStatuses } from "../../partials"
+import {
+  CHANNEL_POST_SYNC_NOT_CONNECTED,
+  CHANNEL_POST_SYNC_REAUTH_CATEGORIES,
+  inboxStatuses,
+} from "../../partials"
 import {
   channelPostModel,
   channelPostSyncModel,
@@ -26,12 +30,7 @@ import {
   integrationTiktokModel,
 } from "../../schema"
 
-/**
- * `ChannelErrorCategory` values of a failure only a person can fix by
- * re-authorising the channel (`auth_failed`, `permission_denied`), and the
- * marker of a row parked because its inbox cannot sync (`notConnected`).
- */
-const REAUTH_ERROR_CATEGORIES = ["auth_failed", "permission_denied"]
+/** The marker of a row parked because its inbox cannot sync (`notConnected`). */
 const NOT_CONNECTED_CATEGORY = CHANNEL_POST_SYNC_NOT_CONNECTED
 
 type EligibilityColumns = {
@@ -67,6 +66,24 @@ const integrationExists = (
     ],
     sql` OR `,
   )})`
+}
+
+/** The id of the inbox's own integration row (the table its channel keeps its auth in), or `NULL` when it has none. */
+const integrationIdOf = (cols: EligibilityColumns) => {
+  const idOf = (
+    channel: string,
+    model: { id: AnyColumn; inboxId: AnyColumn; workspaceId: AnyColumn },
+  ) =>
+    sql`WHEN ${channel} THEN (SELECT ${model.id}::text FROM ${model} WHERE ${model.inboxId} = ${cols.inboxId} AND ${model.workspaceId} = ${cols.workspaceId} LIMIT 1)`
+  return sql<string | null>`(CASE ${cols.channel} ${sql.join(
+    [
+      idOf(postManagementChannels.enum.messenger, integrationMessengerModel),
+      idOf(postManagementChannels.enum.instagram, integrationInstagramModel),
+      idOf(postManagementChannels.enum.threads, integrationThreadsModel),
+      idOf(postManagementChannels.enum.tiktok, integrationTiktokModel),
+    ],
+    sql` `,
+  )} END)`
 }
 
 /**
@@ -142,6 +159,11 @@ export const channelPostSyncRepository = {
       .select({
         channel: inboxModel.channel,
         id: inboxModel.id,
+        integrationId: integrationIdOf({
+          channel: inboxModel.channel,
+          inboxId: inboxModel.id,
+          workspaceId: inboxModel.workspaceId,
+        }),
         name: inboxModel.name,
         status: inboxModel.status,
         // Connected AND has its integration row: only such an inbox can sync.
@@ -602,7 +624,7 @@ export const channelPostSyncRepository = {
             eq(channelPostSyncModel.status, "failed"),
             inArray(
               channelPostSyncModel.lastErrorCategory,
-              REAUTH_ERROR_CATEGORIES,
+              CHANNEL_POST_SYNC_REAUTH_CATEGORIES,
             ),
             rowSyncEligible(
               (integrationUpdatedAt) =>

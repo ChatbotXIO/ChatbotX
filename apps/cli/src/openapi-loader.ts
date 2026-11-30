@@ -293,6 +293,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/channel-posts/management/refresh-metrics":
     "channel-posts:refresh-metrics",
   "GET /v1/channel-posts/management/authors": "channel-posts:list-authors",
+  "GET /v1/channel-posts/management/connections":
+    "channel-posts:list-connections",
   "GET /v1/channel-posts/management/{id}/metrics": "channel-posts:get-metrics",
   "GET /v1/post-analytics/summary": "post-analytics:summary",
   "GET /v1/post-analytics/timeseries": "post-analytics:timeseries",

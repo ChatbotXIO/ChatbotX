@@ -7,6 +7,7 @@ import {
   type Context,
   Integration,
   type IntegrationDefinition,
+  isTerminalAuthFailure,
   type Oauth2AuthValue,
   SdkException,
 } from "../src"
@@ -331,6 +332,46 @@ describe("Integration.ensureFreshAuth", () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  test("records the terminal verdict on the AuthRefreshException: an AuthException or a revoked-token error is terminal, exhausted transient retries are not", async () => {
+    const run = async (
+      failure: Error,
+      isRevoked?: (error: unknown) => boolean,
+    ) => {
+      vi.useFakeTimers()
+      try {
+        const integration = makeIntegration(
+          vi.fn().mockRejectedValue(failure),
+          isRevoked,
+        )
+        const { ctx } = makeContext(
+          baseAuth(new Date(Date.now() + 60 * 1000).toISOString()),
+        )
+        const settled = integration
+          .ensureFreshAuth(ctx)
+          .catch((err: unknown) => err)
+        await vi.advanceTimersByTimeAsync(750)
+        return await settled
+      } finally {
+        vi.useRealTimers()
+      }
+    }
+
+    const revoked = new Error("revoked")
+    const results = [
+      await run(new AuthException("invalid_grant")),
+      await run(revoked, (error) => error === revoked),
+      await run(new Error("network unavailable")),
+    ]
+
+    expect(results.map((r) => (r as AuthRefreshException).isTerminal)).toEqual([
+      true,
+      true,
+      false,
+    ])
+    expect(isTerminalAuthFailure(results[1])).toBe(true)
+    expect(isTerminalAuthFailure(results[2])).toBe(false)
   })
 
   test("does not mark auth offline after exhausting transient refresh retries", async () => {

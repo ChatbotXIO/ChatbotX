@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   findInstagramByInboxIdForWorkspace: vi.fn(),
   findThreadsByInboxIdForWorkspace: vi.fn(),
   threadsRunAction: vi.fn(),
+  messengerRunAction: vi.fn(),
   cacheKeys: [] as string[],
   cacheOptions: [] as Record<string, unknown>[],
 }))
@@ -46,7 +47,10 @@ vi.mock("@chatbotx.io/business/errors", () => ({
 }))
 
 vi.mock("@/integration", () => ({
-  integrations: { threads: { runAction: mocks.threadsRunAction } },
+  integrations: {
+    threads: { runAction: mocks.threadsRunAction },
+    messenger: { runAction: mocks.messengerRunAction },
+  },
 }))
 
 const { getPostDetailsQuery } = await import(
@@ -124,6 +128,40 @@ describe("getPostDetailsQuery", () => {
     })
 
     expect(result.picture).toBe("https://cdn.example.com/thumb.jpg")
+  })
+
+  describe("messenger post link", () => {
+    const resolveMessenger = (raw: Record<string, unknown>) => {
+      mocks.findMessengerByInboxIdForWorkspace.mockResolvedValue({
+        id: "integration-1",
+        auth: { tokens: { accessToken: "token" } },
+      })
+      mocks.messengerRunAction.mockResolvedValue({
+        message: "hello",
+        created_time: "2026-09-01T00:00:00Z",
+        ...raw,
+      })
+      return getPostDetailsQuery({
+        workspaceId: "1",
+        inboxId: "inbox_1",
+        postId: "page_1",
+        channel: "messenger",
+      })
+    }
+
+    test("maps permalink_url to link", async () => {
+      const result = await resolveMessenger({
+        permalink_url: "https://www.facebook.com/page/posts/1",
+      })
+
+      expect(result.link).toBe("https://www.facebook.com/page/posts/1")
+    })
+
+    test("leaves link unset when permalink_url is missing", async () => {
+      const result = await resolveMessenger({})
+
+      expect(result.link).toBeUndefined()
+    })
   })
 
   // The handler only checks that the caller belongs to `workspaceId`; the inbox

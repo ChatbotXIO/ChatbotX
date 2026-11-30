@@ -974,6 +974,7 @@ export class Integration<
     throw new AuthRefreshException(
       `Integration "${this.name}" auth refresh failed after ${attempts} attempt(s).`,
       lastError,
+      isTerminal,
     )
   }
 }

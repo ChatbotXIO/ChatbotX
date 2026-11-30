@@ -2,12 +2,14 @@
 
 import type { SocialProvider } from "@chatbotx.io/database/partials"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
+import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { usePublishDestinations } from "@/features/social-posts/hooks/use-publish-destinations"
+import { orpc } from "@/lib/orpc/query"
 import { usePublishDestinationsRealtimeSync } from "../hooks/use-publish-destinations-realtime-sync"
 import { useRecheckPublishPermissions } from "../hooks/use-recheck-publish-permissions"
-import { toInboxNetworkGroups } from "../lib/connections"
+import { isNetworkShown, toInboxNetworkGroups } from "../lib/connections"
 import {
   ConnectLoadError,
   ConnectNetworkSection,
@@ -16,24 +18,42 @@ import { ConnectResultBanner } from "./connect-result-banner"
 import { TikTokPublishingCard } from "./tiktok-publishing-card"
 
 /**
- * The Posts Connect tab: the connected inboxes of Facebook, Instagram and
- * Threads grouped by network, each showing whether it can publish. Only a super
- * admin reconnects; a blocked workspace is read-only.
+ * The Posts Connect tab: Facebook, Instagram, Threads and TikTok, each with its
+ * inboxes (whether it can publish, or its connection state) and Connect. Only a
+ * super admin connects or reconnects; a blocked workspace is read-only.
+ * The connection states are an extra: when they cannot be read, the publishing
+ * rows still show.
  */
 export const ConnectView = ({
   canManage,
   connectableProviders,
+  creatableProviders,
   readOnly,
   workspaceId,
 }: {
   canManage: boolean
   connectableProviders: SocialProvider[]
+  /** The networks whose channel the channel-visibility policy still lets this workspace create. */
+  creatableProviders: SocialProvider[]
   readOnly: boolean
   workspaceId: string
 }) => {
   const t = useTranslations()
   const destinations = usePublishDestinations(workspaceId)
-  const groups = toInboxNetworkGroups(destinations.data?.items ?? [])
+  const connections = useQuery(
+    orpc.channelPostManagementAPIs.privateListChannelPostConnectionsAPI.queryOptions(
+      { input: { workspaceId } },
+    ),
+  )
+  const canConnect = (provider: SocialProvider) =>
+    canManage && !readOnly && creatableProviders.includes(provider)
+  const groups = toInboxNetworkGroups(
+    destinations.data?.items ?? [],
+    connections.data?.items,
+  ).filter((group) => isNetworkShown(group, canConnect(group.provider)))
+  // The networks are drawn only once both reads settled: before that an empty
+  // list is unknown, not empty.
+  const isSettled = destinations.isSuccess && !connections.isPending
   // Threads documents no way to read granted permissions: nothing to ask for.
   const recheckIds = groups
     .filter((group) => group.provider !== "threads")
@@ -50,7 +70,7 @@ export const ConnectView = ({
       <h1 className="sr-only">{t("posts.connect.title")}</h1>
       <ConnectResultBanner />
 
-      {destinations.isPending ? (
+      {destinations.isPending || connections.isPending ? (
         <ul aria-hidden="true" className="space-y-4">
           {[0, 1].map((index) => (
             <li key={index}>
@@ -62,7 +82,7 @@ export const ConnectView = ({
       {destinations.isError ? (
         <ConnectLoadError onRetry={() => destinations.refetch()} />
       ) : null}
-      {destinations.isSuccess && groups.length === 0 ? (
+      {isSettled && groups.length === 0 ? (
         <div className="space-y-3 rounded-2xl border border-dashed p-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("posts.connect.emptyTitle")}
@@ -75,11 +95,15 @@ export const ConnectView = ({
           </Link>
         </div>
       ) : null}
-      {groups.map((group) => (
+      {(isSettled ? groups : []).map((group) => (
         <ConnectNetworkSection
+          canConnect={canConnect(group.provider)}
           canManage={canManage}
           group={group}
           key={group.provider}
+          onRetryConnections={
+            connections.isError ? () => connections.refetch() : undefined
+          }
           readOnly={readOnly}
           workspaceId={workspaceId}
         />
