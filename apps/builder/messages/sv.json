@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Visa även inlägg utan kommentarer",
     "noCaption": "Ingen text",
+    "untitledPost": "{type} på {network} · {id}",
     "liveNow": "Live",
     "empty": "Inga inlägg matchar filtren.",
     "loadMore": "Ladda fler",

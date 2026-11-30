@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Mostrar también publicaciones sin comentarios",
     "noCaption": "Sin texto",
+    "untitledPost": "{type} de {network} · {id}",
     "liveNow": "En directo",
     "empty": "Ninguna publicación coincide con estos filtros.",
     "loadMore": "Cargar más",

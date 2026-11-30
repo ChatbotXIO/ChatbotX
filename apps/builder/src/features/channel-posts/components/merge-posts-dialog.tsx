@@ -20,6 +20,7 @@ import { useInboxList } from "@/features/inboxes/provider/inbox-hook"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { orpc } from "@/lib/orpc/query"
 import { channelsReportLive } from "../lib/post-capability"
+import { formatPostTitle } from "../lib/post-title"
 import {
   availablePostTypeFilters,
   POST_TYPE_QUERIES,
@@ -208,7 +209,7 @@ export const MergePostsDialog = ({
                 onCheckedChange={() => toggle(post)}
               />
               <span className="min-w-0 flex-1 truncate">
-                {post.caption || t("posts.noCaption")}
+                {formatPostTitle(post, t)}
               </span>
               {post.liveStatus === "live" ? (
                 <span className="shrink-0 rounded bg-red-500 px-1.5 py-0.5 text-white text-xs">

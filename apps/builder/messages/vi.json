@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Hiện cả bài viết chưa có bình luận",
     "noCaption": "Không có nội dung",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "Đang phát trực tiếp",
     "empty": "Không có bài viết nào khớp bộ lọc.",
     "loadMore": "Tải thêm",

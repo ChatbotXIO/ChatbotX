@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Näytä myös julkaisut ilman kommentteja",
     "noCaption": "Ei tekstiä",
+    "untitledPost": "{type} ({network}) · {id}",
     "liveNow": "Suora lähetys",
     "empty": "Mikään julkaisu ei vastaa suodattimia.",
     "loadMore": "Lataa lisää",

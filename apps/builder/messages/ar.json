@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "عرض المنشورات التي بلا تعليقات أيضًا",
     "noCaption": "بلا نص",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "بث مباشر",
     "empty": "لا توجد منشورات تطابق هذه الفلاتر.",
     "loadMore": "تحميل المزيد",

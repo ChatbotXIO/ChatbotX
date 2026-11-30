@@ -4,6 +4,7 @@ import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
+import { formatPostTitle } from "@/features/channel-posts/lib/post-title"
 import { useWorkspaceId } from "@/hooks/routing"
 import { orpc } from "@/lib/orpc/query"
 
@@ -57,7 +58,7 @@ export function ChannelPostSummary({
       </span>
     )
   }
-  const { caption, inboxName, thumbnailUrl } = post.data
+  const { inboxName, thumbnailUrl } = post.data
 
   return (
     <span className="flex w-full items-center gap-2 text-start">
@@ -74,7 +75,7 @@ export function ChannelPostSummary({
       )}
       <span className="flex min-w-0 flex-col">
         <span className="line-clamp-2 text-sm">
-          {caption?.trim() || t("flows.sendChannelPost.noCaption")}
+          {formatPostTitle(post.data, t)}
         </span>
         <span className="truncate text-muted-foreground text-xs">
           {inboxName}

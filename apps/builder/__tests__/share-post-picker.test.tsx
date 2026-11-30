@@ -75,13 +75,15 @@ const postRow = (id: string, caption: string | null) => ({
   caption,
   channel: "messenger",
   contentType: "photo",
+  externalPostId: `ext-${id}`,
+  liveStatus: null,
   permalink: `https://www.facebook.com/page/posts/${id}`,
   publishedAt: new Date("2026-11-01T00:00:00Z"),
   thumbnailUrl: null,
 })
 
 describe("SharePostPicker caption", () => {
-  test("a post without a caption shows the same no-caption label as the step card", () => {
+  test("a post without a caption is labelled by its network, type and id", () => {
     mockUseInfiniteQuery.mockReturnValue({
       ...emptyResult,
       data: {
@@ -98,7 +100,7 @@ describe("SharePostPicker caption", () => {
     })
     mockDebounced.mockReturnValue("")
     const text = render().textContent ?? ""
-    expect(text.split("flows.sendChannelPost.noCaption")).toHaveLength(3)
+    expect(text.split("posts.untitledPost")).toHaveLength(3)
     expect(text).toContain("Summer sale")
     expect(text).not.toContain("—")
   })

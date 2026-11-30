@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Yorumsuz gönderileri de göster",
     "noCaption": "Metin yok",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "Canlı",
     "empty": "Bu filtrelere uyan gönderi yok.",
     "loadMore": "Daha fazla yükle",

@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "同时显示没有评论的帖子",
     "noCaption": "无文字",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "直播中",
     "empty": "没有符合筛选条件的帖子。",
     "loadMore": "加载更多",
