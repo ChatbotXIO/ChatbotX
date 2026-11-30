@@ -401,6 +401,14 @@ export const credentialMissingException = (message: string) =>
  * per-number signup-session claim, which is tracked as a distinct exception
  * code even though both map to the same `sessionExpired` client code.
  */
+/** The connect link was revoked, expired, already used, or bound to another session. */
+export const connectLinkUnavailableException = () =>
+  new ChatbotXException(
+    "This connect link is no longer valid.",
+    "connectLinkUnavailable",
+    410,
+  )
+
 export const connectSessionExpiredException = (
   message: string,
   code:

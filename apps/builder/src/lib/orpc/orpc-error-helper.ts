@@ -1577,6 +1577,32 @@ export const possibleErrorsOnCreatingConnection = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** `POST /v1/workspaces`: the owner's workspace quota, trial or MAC gate refused the create. */
+export const possibleErrorsOnCreatingWorkspace = {
+  businessError,
+  workspaceLimitReached: {
+    message: "Workspace limit reached for this plan",
+    status: 400,
+  },
+  trialExpired: { message: "Trial expired", status: 403 },
+  macLimitReached: {
+    message: "Monthly active contact limit reached",
+    status: 403,
+  },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** `POST /v1/connect-links`: provider not connectable by link, target missing, or the workspace policy refuses it. */
+export const possibleErrorsOnCreatingConnectLink = {
+  businessError,
+  notFound,
+  connectionNotOAuth,
+  connectionNotConfigured,
+  connectionProviderDedicatedOnly,
+  channelHidden,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
 /** `POST /v1/line-channels`: credentials rejected by LINE, channel already connected elsewhere, LINE unavailable. */
 export const possibleErrorsOnConnectingLine = {
   notFound,

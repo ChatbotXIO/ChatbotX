@@ -22,6 +22,10 @@ const tokenIntrospectionSchema = z.object({
       }),
       z.object({ credentialType: z.literal("workspace_token") }),
       z.object({ credentialType: z.literal("mobile") }),
+      z.object({
+        credentialType: z.literal("account_token"),
+        accountScopes: z.array(z.string()),
+      }),
     ])
     .optional(),
 })

@@ -5,7 +5,7 @@ import { hideBin } from "yargs/helpers"
 import packageJson from "../package.json"
 import { collectCliParams, registerActionArgs } from "./command-args"
 import { setConfig } from "./commands/config"
-import type { ConfigOptions } from "./config"
+import type { CliConfig, ConfigOptions } from "./config"
 import { getConfig } from "./config"
 import { executeDynamicCommand } from "./dynamic-executor"
 import { type DynamicTool, loadOpenApiSpecForCli } from "./openapi-loader"
@@ -19,7 +19,7 @@ const buildActionCommandString = (
 }
 
 const buildActionHandler =
-  (tool: DynamicTool, config: { apiKey: string; apiUrl: string }) =>
+  (tool: DynamicTool, config: CliConfig) =>
   async (argv: Record<string, unknown>): Promise<void> => {
     await executeDynamicCommand(tool, collectCliParams(tool, argv), config)
   }
@@ -33,7 +33,7 @@ type GroupEntry = {
 const registerActionsOnCli = (
   groupCli: Argv,
   actions: Record<string, ActionEntry>,
-  config: { apiKey: string; apiUrl: string },
+  config: CliConfig,
 ): void => {
   for (const [actionName, { tool, name }] of Object.entries(actions)) {
     const commandStr = buildActionCommandString(actionName, tool)
@@ -51,7 +51,7 @@ const registerGroupCommand = (
   cli: ReturnType<typeof yargs>,
   groupName: string,
   group: GroupEntry,
-  config: { apiKey: string; apiUrl: string },
+  config: CliConfig,
 ): void => {
   cli.command(groupName, `${groupName} commands`, (groupCli: Argv) => {
     registerActionsOnCli(groupCli, group.actions, config)
@@ -86,6 +86,11 @@ const registerConfigCommand = (cli: ReturnType<typeof yargs>): void => {
               })
               .option("apiUrl", {
                 describe: "ChatbotX API URL",
+                type: "string",
+              })
+              .option("workspace", {
+                describe:
+                  "Workspace id sent as x-workspace-id (account API tokens)",
                 type: "string",
               })
               .option("allowSelfSignedCert", {
@@ -155,6 +160,12 @@ const main = async (): Promise<void> => {
       type: "string",
       global: true,
     })
+    .option("workspace", {
+      describe:
+        "Workspace id sent as x-workspace-id; needed when authenticating with an account API token (global)",
+      type: "string",
+      global: true,
+    })
     .option("allowSelfSignedCert", {
       describe: "Disable TLS cert validation (local dev only)",
       type: "boolean",
@@ -179,10 +190,11 @@ const main = async (): Promise<void> => {
   const configOverrides: ConfigOptions = {
     apiKey: readFlag("apiKey"),
     apiUrl: readFlag("apiUrl"),
+    workspaceId: readFlag("workspace"),
   }
   const forceRefresh = rawArgs.includes("--refresh-spec")
 
-  let config: { apiKey: string; apiUrl: string }
+  let config: CliConfig
   try {
     config = getConfig(configOverrides)
   } catch {

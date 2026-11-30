@@ -1,5 +1,6 @@
 import type { ConversationMemberScope } from "@chatbotx.io/business"
 import type {
+  AccountApiTokenModel,
   WorkspaceApiTokenModel,
   WorkspaceMemberModel,
   WorkspaceModel,
@@ -17,6 +18,12 @@ import type { SessionUser } from "@/lib/auth/utils"
 export type RequestApiToken = Pick<
   WorkspaceApiTokenModel,
   "id" | "workspaceId" | "permission" | "scopes" | "isDefault"
+>
+
+/** Projection of the account API token behind a request (no hash). */
+export type RequestAccountToken = Pick<
+  AccountApiTokenModel,
+  "id" | "userId" | "permission" | "scopes"
 >
 
 /** Verified MCP OAuth identity; set only for an OAuth access token. */
@@ -58,6 +65,11 @@ export type BaseContext = ResponseHeadersPluginContext & {
   apiCredentialId?: string
   /** Set only when an MCP OAuth access token authenticated the request. */
   oauthPrincipal?: RequestOAuthPrincipal
+  /**
+   * Set only when an account API token (`cbx_acc_`) authenticated the
+   * request: the credential's identity for attribution, never its hash.
+   */
+  accountToken?: RequestAccountToken
 }
 
 export const base = os.$context<BaseContext>()

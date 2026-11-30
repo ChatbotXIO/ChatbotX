@@ -3,7 +3,10 @@ import {
   toPublicErrorMessage,
 } from "@chatbotx.io/business/errors"
 import { ModelNotfoundException } from "@chatbotx.io/database/errors"
-import type { WorkspaceApiTokenScope } from "@chatbotx.io/database/partials"
+import type {
+  AccountApiTokenScope,
+  WorkspaceApiTokenScope,
+} from "@chatbotx.io/database/partials"
 import { FlowAuthoringException } from "@chatbotx.io/flow-config"
 import { SdkException } from "@chatbotx.io/sdk"
 import { oo } from "@orpc/openapi"
@@ -17,6 +20,7 @@ import {
   STRUCTURED_ERROR_CODES,
 } from "./lib/orpc/orpc-error-helper"
 import { tokenHasAnyScope } from "./lib/public-api/token-scope"
+import { accountTokenAuthMiddleware } from "./middlewares/account-token-auth"
 import { authMiddleware } from "./middlewares/auth"
 import { channelApiTokenAuthMidddleware } from "./middlewares/channel-api-token-auth"
 import { base } from "./middlewares/context"
@@ -219,6 +223,27 @@ export const workspaceTokenAuthAPIForScope = (
         }
       }),
     )
+    .use(apiIdempotencyMiddleware)
+
+/**
+ * Account-level operations (`/v1/workspaces`): an account API token acting as
+ * its user. Like `workspaceTokenAuthAPIForScope`, every route declares what it
+ * needs; the grant is explicit and never implied by another scope.
+ */
+const requireAccountScope = (scope: AccountApiTokenScope) =>
+  base.middleware(async ({ context, next }) => {
+    if (!context.accountToken?.scopes.includes(scope)) {
+      throw new ORPCError("FORBIDDEN", {
+        message: `Token is not authorized for the '${scope}' scope`,
+      })
+    }
+    return await next()
+  })
+
+export const accountTokenAPIForScope = (scope: AccountApiTokenScope) =>
+  publicAPI
+    .use(accountTokenAuthMiddleware)
+    .use(requireAccountScope(scope))
     .use(apiIdempotencyMiddleware)
 
 export const channelApiTokenAPI = publicAPI

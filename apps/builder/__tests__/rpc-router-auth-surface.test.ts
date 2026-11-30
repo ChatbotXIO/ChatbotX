@@ -28,7 +28,7 @@ const RAW_BASE_ALLOWLIST = new Set([
 ])
 
 const AUTHENTICATED_BASE =
-  /\b(authorizedAPI|workspaceTokenAuthAPIForScope|channelApiTokenAPI|mobileUserAPI|mobileUserPasswordChangeAPI)\b/
+  /\b(accountTokenAPIForScope|authorizedAPI|workspaceTokenAuthAPIForScope|channelApiTokenAPI|mobileUserAPI|mobileUserPasswordChangeAPI)\b/
 
 const PROCEDURE_HANDLER = /\.handler\(/
 
@@ -69,7 +69,10 @@ describe("/rpc router auth surface", () => {
     // test is where that decision gets recorded. The two `mobileUser*` bases
     // sit behind `mobileUserAuthMiddleware` (a verified mobile access JWT) and
     // are mounted only on `/v1/me/*`, never on `/rpc`.
+    // `accountTokenAPIForScope` sits behind `accountTokenAuthMiddleware` (a
+    // verified `cbx_acc_` account token) and is mounted only on `/v1/workspaces`.
     expect(exported.sort()).toEqual([
+      "accountTokenAPIForScope",
       "authorizedAPI",
       "channelApiTokenAPI",
       "mobileUserAPI",

@@ -197,6 +197,7 @@ See **`.agents/rules/git.md`** for the full canonical rules (commit format, bran
 - Messaging scaling runbook: `docs/scaling-messaging.md`
 - Request flow diagrams: `docs/request-workflow.md`
 - White-label tenancy model: `docs/tenancy.md`
+- Connect links, account API tokens (`cbx_acc_`) and the workspaces API (agency onboarding: one private workspace per client by API, a login-free durable OAuth link, exactly-once consume at commit, signed callbacks, retention, product assumptions, acceptance checklist): `docs/connect-links.md`
 - Workspace API tokens (hashing, scopes, `{{api_key}}` default token): `docs/developer/workspace-api-tokens.md`
 - Ads conversion tracking (CTWA/CTM/CTID, rules vs Trigger actions, CAPI, per-click ad touch history): `docs/ads-conversion-tracking.md`
 - Google Ads Click-to-Message conversion tracking (gclid/gbraid capture, Connection-engine OAuth, Data Manager API delivery, dedup, state machine, statistics dashboard, read-only public API, ops runbook): `docs/google-ads-conversion-tracking.md`

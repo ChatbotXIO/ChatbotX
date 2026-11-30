@@ -26,6 +26,7 @@ import {
 } from "@/features/channel-integrations/api/public"
 import { channelPostManagementPublicRouter } from "@/features/channel-posts/api/management-public"
 import { channelPostsPublicRouter } from "@/features/channel-posts/api/public"
+import { connectLinksPublicRouter } from "@/features/connect-links/api/public"
 import {
   connectionProvidersPublicRouter,
   connectionsPublicRouter,
@@ -144,6 +145,7 @@ import { whatsappCallsPublicRouter } from "@/features/whatsapp-calls/api/public"
 import { wooCommercePublicRouter } from "@/features/woocommerce/api/public"
 import { workingHoursPublicRouter } from "@/features/working-hours/api/public"
 import { workspaceMembersPublicRouter } from "@/features/workspace-members/api/public"
+import { workspacesPublicRouter } from "@/features/workspaces/api/account-public"
 import { workspaceSettingsPublicRouter } from "@/features/workspaces/api/public"
 
 export const publicRouter = {
@@ -178,6 +180,7 @@ export const publicRouter = {
   commentAutomations: commentAutomationsPublicRouter,
   connectionProviders: connectionProvidersPublicRouter,
   connections: connectionsPublicRouter,
+  connectLinks: connectLinksPublicRouter,
   connectSessions: connectSessionsPublicRouter,
   contactScans: contactScanPublicRouter,
   contactSyncs: contactSyncPublicRouter,
@@ -282,6 +285,7 @@ export const publicRouter = {
   responseSla: responseSlaPublicRouter,
   workingHours: workingHoursPublicRouter,
   workspaceMembers: workspaceMembersPublicRouter,
+  workspaces: workspacesPublicRouter,
   workspaceSettings: workspaceSettingsPublicRouter,
   lineChannels: lineChannelsPublicRouter,
   zaloPersonal: zaloPersonalPublicRouter,

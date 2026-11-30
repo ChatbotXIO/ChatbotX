@@ -179,6 +179,30 @@ class WorkspaceService extends BaseService {
     )
   }
 
+  /**
+   * Workspaces `ownerId` owns (never merely belongs to), keyset-paged by id.
+   * `tenantId` restricts to one tenant so a white-label host lists only its own.
+   */
+  async listOwnedByUser(props: {
+    ownerId: string
+    tenantId?: string
+    after?: string
+    limit?: number
+  }): Promise<{ data: WorkspaceModel[]; nextCursor: string | null }> {
+    const limit = Math.min(props.limit ?? 50, 100)
+    const rows = await workspaceRepository.listOwnedPage({
+      ownerId: props.ownerId,
+      tenantId: props.tenantId,
+      after: props.after,
+      limit: limit + 1,
+    })
+    const data = rows.slice(0, limit)
+    return {
+      data,
+      nextCursor: rows.length > limit ? (data.at(-1)?.id ?? null) : null,
+    }
+  }
+
   async findActiveByOwner(props: {
     ownerId: string
     tx?: DatabaseClient

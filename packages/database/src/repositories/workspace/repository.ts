@@ -4,6 +4,7 @@ import {
   type DatabaseClient,
   db,
   eq,
+  gt,
   isNull,
   ne,
   notExists,
@@ -189,5 +190,31 @@ export const workspaceRepository = {
       total: rows[0]?.total ?? 0,
       workspaces: rows.map(({ id, name }) => ({ id, name })),
     }
+  },
+
+  /** Owned workspaces, keyset-paged by id (ascending). `after` is the last id of the previous page. */
+  async listOwnedPage(
+    input: {
+      ownerId: string
+      tenantId?: string
+      after?: string
+      limit: number
+    },
+    tx: DatabaseClient = db,
+  ): Promise<WorkspaceModel[]> {
+    return await tx
+      .select()
+      .from(workspaceModel)
+      .where(
+        and(
+          eq(workspaceModel.ownerId, input.ownerId),
+          input.tenantId
+            ? eq(workspaceModel.tenantId, input.tenantId)
+            : undefined,
+          input.after ? gt(workspaceModel.id, input.after) : undefined,
+        ),
+      )
+      .orderBy(asc(workspaceModel.id))
+      .limit(input.limit)
   },
 }

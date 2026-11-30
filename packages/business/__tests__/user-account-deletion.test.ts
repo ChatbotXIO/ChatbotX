@@ -2,6 +2,7 @@ import { db } from "@chatbotx.io/database/client"
 // biome-ignore lint/performance/noNamespaceImport: replaces the imported batch drainer in place
 import * as conversationRepository from "@chatbotx.io/database/repositories"
 import {
+  accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
   contactNoteRepository,
@@ -18,6 +19,7 @@ import {
 } from "@chatbotx.io/database/repositories"
 import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { accountApiTokenService } from "../src/account-api-token/service"
 import { tenantService } from "../src/enterprise/tenant/service"
 import { resourceDeletionLogService } from "../src/resource-deletion-log/service"
 import { userService } from "../src/user/service"
@@ -126,6 +128,8 @@ describe("userService.requestAccountDeletion", () => {
       "revokeAllForUser",
     ).mockResolvedValue()
     vi.spyOn(userDeviceTokenRepository, "deleteByUserId").mockResolvedValue()
+    vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue()
+    vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
     vi.spyOn(oauthAccessTokenRepository, "deleteByUserId").mockResolvedValue(0)
     vi.spyOn(oauthConsentRepository, "deleteByUserId").mockResolvedValue(0)
     vi.spyOn(oauthRefreshTokenRepository, "deleteByUserId").mockResolvedValue(0)
@@ -147,6 +151,15 @@ describe("userService.requestAccountDeletion", () => {
       id: "workspace-1",
       tx: transaction,
     })
+    // Agency credentials die in the same transaction as the request.
+    expect(accountApiTokenRepository.deleteAllForUser).toHaveBeenCalledWith(
+      "user-1",
+      transaction,
+    )
+    // The token-row cache is busted after commit so revocation is immediate.
+    expect(accountApiTokenService.invalidateForUser).toHaveBeenCalledWith(
+      "user-1",
+    )
     expect(mobileRefreshTokenRepository.revokeAllForUser).toHaveBeenCalledWith(
       "user-1",
       expect.any(Date),
@@ -206,6 +219,8 @@ describe("userService.requestAccountDeletion", () => {
       "revokeAllForUser",
     ).mockResolvedValue()
     vi.spyOn(userDeviceTokenRepository, "deleteByUserId").mockResolvedValue()
+    vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue()
+    vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
     vi.spyOn(oauthAccessTokenRepository, "deleteByUserId").mockResolvedValue(0)
     vi.spyOn(oauthConsentRepository, "deleteByUserId").mockResolvedValue(0)
     vi.spyOn(oauthRefreshTokenRepository, "deleteByUserId").mockResolvedValue(0)

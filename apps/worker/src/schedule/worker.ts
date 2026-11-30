@@ -82,6 +82,7 @@ import { scanContactScans } from "./handlers/scan-contact-scans"
 import { scanContactSyncRuns } from "./handlers/scan-contact-sync-runs"
 import { scanSmartDelay } from "./handlers/scan-smart-delay"
 import { scanSocialPostFeeds } from "./handlers/scan-social-post-feeds"
+import { sweepConnectLinksJob } from "./handlers/sweep-connect-links"
 import { sweepStaleWhatsappCalls } from "./handlers/sweep-stale-whatsapp-calls"
 import { syncUserQuota } from "./handlers/sync-user-quota"
 import { teardownExpiredTrial } from "./handlers/teardown-expired-trial"
@@ -245,6 +246,10 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.refreshSocialAccountTokens:
               await refreshSocialAccountTokens()
+              return
+
+            case ScheduleJobData.sweepConnectLinks:
+              await sweepConnectLinksJob()
               return
 
             case ScheduleJobData.pollSmtpInboxes:

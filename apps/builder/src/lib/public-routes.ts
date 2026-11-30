@@ -6,6 +6,8 @@
  */
 export const PUBLIC_ROUTES = [
   "/integrations",
+  // Durable connect links: the link token is the credential; no builder session.
+  "/connect-link",
   "/r",
   "/l",
   "/dynamic-images",

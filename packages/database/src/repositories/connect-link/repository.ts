@@ -1,0 +1,341 @@
+import {
+  and,
+  type DatabaseClient,
+  db,
+  desc,
+  eq,
+  isNull,
+  lt,
+  or,
+  sql,
+} from "../../client"
+import { connectLinkModel } from "../../schema"
+import type { ConnectLinkModel } from "../../types"
+
+/**
+ * A link is claimable while it is neither revoked, consumed nor expired. A
+ * previous session binding is only replaceable when that session is terminal
+ * or gone (`activeSessionId` is cleared by the service on failure).
+ */
+const claimableLink = () =>
+  sql`${connectLinkModel.revokedAt} IS NULL AND ${connectLinkModel.consumedAt} IS NULL AND ${connectLinkModel.expiresAt} > now()`
+
+export const connectLinkRepository = {
+  async insert(
+    values: typeof connectLinkModel.$inferInsert,
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel> {
+    const [row] = await tx.insert(connectLinkModel).values(values).returning()
+    return row
+  },
+
+  async findByTokenHash(
+    input: { tokenHash: string },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel | undefined> {
+    return await tx.query.connectLinkModel.findFirst({
+      where: { tokenHash: input.tokenHash },
+    })
+  },
+
+  async findById(
+    input: { id: string },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel | undefined> {
+    return await tx.query.connectLinkModel.findFirst({
+      where: { id: input.id },
+    })
+  },
+
+  async findByIdForWorkspace(
+    input: { id: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel | undefined> {
+    return await tx.query.connectLinkModel.findFirst({
+      where: { id: input.id, workspaceId: input.workspaceId },
+    })
+  },
+
+  /** Keyset page, newest first. `before` is the last id of the previous page. */
+  async listByWorkspace(
+    input: { workspaceId: string; before?: string; limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel[]> {
+    return await tx
+      .select()
+      .from(connectLinkModel)
+      .where(
+        and(
+          eq(connectLinkModel.workspaceId, input.workspaceId),
+          input.before ? lt(connectLinkModel.id, input.before) : undefined,
+        ),
+      )
+      .orderBy(desc(connectLinkModel.id))
+      .limit(input.limit)
+  },
+
+  /** Revokes a link that is not already revoked. Returns the row, or undefined if nothing changed. */
+  async revoke(
+    input: { id: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel | undefined> {
+    const [row] = await tx
+      .update(connectLinkModel)
+      .set({
+        revokedAt: sql`now()`,
+        activeSessionId: null,
+        activeBrowserNonceHash: null,
+      })
+      .where(
+        and(
+          eq(connectLinkModel.id, input.id),
+          eq(connectLinkModel.workspaceId, input.workspaceId),
+          isNull(connectLinkModel.revokedAt),
+          isNull(connectLinkModel.consumedAt),
+        ),
+      )
+      .returning()
+    return row
+  },
+
+  /**
+   * Atomically binds a session to the link. Succeeds only while the link is
+   * claimable and either unbound or already bound to `replaceSessionId`.
+   */
+  async bindSession(
+    input: {
+      id: string
+      sessionId: string
+      replaceSessionId?: string | null
+      browserNonceHash?: string | null
+    },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel | undefined> {
+    const [row] = await tx
+      .update(connectLinkModel)
+      .set({
+        activeSessionId: input.sessionId,
+        activeBrowserNonceHash: input.browserNonceHash ?? null,
+      })
+      .where(
+        and(
+          eq(connectLinkModel.id, input.id),
+          claimableLink(),
+          input.replaceSessionId
+            ? or(
+                isNull(connectLinkModel.activeSessionId),
+                eq(connectLinkModel.activeSessionId, input.replaceSessionId),
+              )
+            : isNull(connectLinkModel.activeSessionId),
+        ),
+      )
+      .returning()
+    return row
+  },
+
+  /** Clears the binding (denied consent / failed session) so the link stays retryable. */
+  async releaseSession(
+    input: { id: string; sessionId: string },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx
+      .update(connectLinkModel)
+      .set({ activeSessionId: null, activeBrowserNonceHash: null })
+      .where(
+        and(
+          eq(connectLinkModel.id, input.id),
+          eq(connectLinkModel.activeSessionId, input.sessionId),
+          isNull(connectLinkModel.consumedAt),
+        ),
+      )
+  },
+
+  /**
+   * Commit step: consumes the link for its active session and records the
+   * result, only while still claimable. Exactly one caller can win.
+   */
+  async consume(
+    input: {
+      id: string
+      sessionId: string
+      resultConnectionId: string
+      resultInboxId?: string | null
+      resultExternalAccountId?: string | null
+    },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel | undefined> {
+    const [row] = await tx
+      .update(connectLinkModel)
+      .set({
+        consumedAt: sql`now()`,
+        resultConnectionId: input.resultConnectionId,
+        resultInboxId: input.resultInboxId ?? null,
+        resultExternalAccountId: input.resultExternalAccountId ?? null,
+        // Durable event: the delivery is owed from the instant the link is consumed.
+        callbackNextAttemptAt: sql`CASE WHEN ${connectLinkModel.callbackUrl} IS NULL THEN NULL ELSE now() END`,
+      })
+      .where(
+        and(
+          eq(connectLinkModel.id, input.id),
+          eq(connectLinkModel.activeSessionId, input.sessionId),
+          claimableLink(),
+        ),
+      )
+      .returning()
+    return row
+  },
+
+  /** Links past their deadline whose expiry has not been recorded yet. */
+  async listExpiredUnrecorded(
+    input: { limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel[]> {
+    return await tx
+      .select()
+      .from(connectLinkModel)
+      .where(
+        and(
+          isNull(connectLinkModel.expiredRecordedAt),
+          isNull(connectLinkModel.consumedAt),
+          isNull(connectLinkModel.revokedAt),
+          sql`${connectLinkModel.expiresAt} <= now()`,
+        ),
+      )
+      .limit(input.limit)
+  },
+
+  /** Records expiry once; false when another worker already did. */
+  async recordExpiry(
+    input: { id: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const rows = await tx
+      .update(connectLinkModel)
+      .set({
+        expiredRecordedAt: sql`now()`,
+        callbackNextAttemptAt: sql`CASE WHEN ${connectLinkModel.callbackUrl} IS NULL THEN NULL ELSE now() END`,
+      })
+      .where(
+        and(
+          eq(connectLinkModel.id, input.id),
+          isNull(connectLinkModel.expiredRecordedAt),
+        ),
+      )
+      .returning({ id: connectLinkModel.id })
+    return rows.length > 0
+  },
+
+  /**
+   * Claims up to `limit` links owed a callback: rows are locked with SKIP
+   * LOCKED and their next attempt pushed out by `leaseSeconds`, so concurrent
+   * scanners never deliver the same event twice at the same time.
+   */
+  async claimDueCallbacks(
+    input: { limit: number; leaseSeconds: number },
+    tx: DatabaseClient = db,
+  ): Promise<ConnectLinkModel[]> {
+    const result = await tx.execute<Record<string, unknown>>(sql`
+      UPDATE "ConnectLink" SET "callbackNextAttemptAt" = now() + make_interval(secs => ${input.leaseSeconds})
+      WHERE "id" IN (
+        SELECT "id" FROM "ConnectLink"
+        WHERE "callbackUrl" IS NOT NULL
+          AND "callbackDeliveredAt" IS NULL
+          AND "callbackGaveUpAt" IS NULL
+          AND "callbackNextAttemptAt" <= now()
+        ORDER BY "callbackNextAttemptAt"
+        LIMIT ${input.limit}
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING "id"
+    `)
+    const ids = result.rows.map((row) => String(row.id))
+    if (ids.length === 0) {
+      return []
+    }
+    return await tx.query.connectLinkModel.findMany({
+      where: { id: { in: ids } },
+    })
+  },
+
+  async markCallbackDelivered(
+    input: { id: string },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx
+      .update(connectLinkModel)
+      .set({ callbackDeliveredAt: sql`now()` })
+      .where(eq(connectLinkModel.id, input.id))
+  },
+
+  /** Records a failed attempt; gives up (no further retries) once `giveUp` is set. */
+  async recordCallbackFailure(
+    input: { id: string; retryInSeconds: number; giveUp: boolean },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx
+      .update(connectLinkModel)
+      .set({
+        callbackAttempts: sql`${connectLinkModel.callbackAttempts} + 1`,
+        callbackNextAttemptAt: sql`now() + make_interval(secs => ${input.retryInSeconds})`,
+        callbackGaveUpAt: input.giveUp ? sql`now()` : null,
+      })
+      .where(eq(connectLinkModel.id, input.id))
+  },
+
+  /** Deletes finished links older than `olderThanDays`; bounded per call. */
+  async purgeFinished(
+    input: { olderThanDays: number; limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const result = await tx.execute<Record<string, unknown>>(sql`
+      DELETE FROM "ConnectLink" WHERE "id" IN (
+        SELECT "id" FROM "ConnectLink"
+        WHERE COALESCE("consumedAt", "revokedAt", "expiresAt") < now() - make_interval(days => ${input.olderThanDays})
+          AND ("callbackUrl" IS NULL OR "callbackDeliveredAt" IS NOT NULL OR "callbackGaveUpAt" IS NOT NULL)
+        LIMIT ${input.limit}
+      ) RETURNING "id"
+    `)
+    return result.rows.length
+  },
+
+  /** Revokes every still-claimable link a credential issued (e.g. a deleted account token). */
+  async revokeByIssuerCredential(
+    input: { issuerCredentialId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const rows = await tx
+      .update(connectLinkModel)
+      .set({
+        revokedAt: sql`now()`,
+        activeSessionId: null,
+        activeBrowserNonceHash: null,
+      })
+      .where(
+        and(
+          eq(connectLinkModel.issuerCredentialId, input.issuerCredentialId),
+          isNull(connectLinkModel.revokedAt),
+          isNull(connectLinkModel.consumedAt),
+        ),
+      )
+      .returning({ id: connectLinkModel.id })
+    return rows.length
+  },
+
+  /** Pushes the next attempt out so a slow batch cannot lose its claim to another worker. */
+  async extendCallbackLease(
+    input: { id: string; leaseSeconds: number },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx
+      .update(connectLinkModel)
+      .set({
+        callbackNextAttemptAt: sql`now() + make_interval(secs => ${input.leaseSeconds})`,
+      })
+      .where(
+        and(
+          eq(connectLinkModel.id, input.id),
+          isNull(connectLinkModel.callbackDeliveredAt),
+        ),
+      )
+  },
+}

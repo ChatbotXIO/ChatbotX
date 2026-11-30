@@ -246,6 +246,16 @@ per owner), so setup does not wait on connecting a channel. Invited users
 are not given an extra one. When a plan limit blocks creation, `/` falls back
 to the workspace list.
 
+## API-created workspaces
+
+`POST /v1/workspaces` (account API token, scope `workspaces:provision`) calls
+`workspaceService.create` with `hostTenantId` taken from the request host
+(`resolveRequestTenantId`) — never from the body — so a reseller's agency
+provisions into that tenant when it calls the reseller's domain, and into root
+otherwise. Listing is restricted to the host's tenant, and an account token
+acting inside a workspace is refused for a workspace hidden on that host. See
+[connect-links.md](connect-links.md).
+
 ## Default template for new workspaces
 
 A tenant owner can pick one template that is installed into every workspace created

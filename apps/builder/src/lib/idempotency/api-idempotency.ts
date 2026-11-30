@@ -137,13 +137,19 @@ export const claimIdempotencyKey = async ({
  * Redis for 24h nor come back on a replay. The replay still returns the same
  * `connection`, so a retry cannot create a duplicate channel.
  */
-export const redactOneTimeSecret = (output: unknown): unknown =>
-  output !== null &&
-  typeof output === "object" &&
-  "secret" in output &&
-  output.secret != null
+export const redactOneTimeSecret = (output: unknown): unknown => {
+  if (output === null || typeof output !== "object") {
+    return output
+  }
+  // `connectLinks.create`: the link URL is the bearer credential and the
+  // callback secret keys the HMAC; neither may be stored or replayed.
+  if ("callbackSecret" in output && "url" in output) {
+    return { ...output, url: null, callbackSecret: null }
+  }
+  return "secret" in output && output.secret != null
     ? { ...output, secret: null }
     : output
+}
 
 export const completeIdempotencyKey = async ({
   claimId,

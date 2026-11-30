@@ -14,6 +14,7 @@ import {
   userConnectionAuthorizationAad,
 } from "@chatbotx.io/database/partials"
 import {
+  accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
   contactNoteRepository,
@@ -36,6 +37,7 @@ import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
+import { accountApiTokenService } from "../account-api-token/service"
 import { BaseService } from "../base.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
@@ -331,6 +333,7 @@ class UserService extends BaseService {
         tx,
       )
       await userDeviceTokenRepository.deleteByUserId(props.userId, tx)
+      await accountApiTokenRepository.deleteAllForUser(props.userId, tx)
       await oauthAccessTokenRepository.deleteByUserId(props.userId, tx)
       await oauthConsentRepository.deleteByUserId(props.userId, tx)
       await oauthRefreshTokenRepository.deleteByUserId(props.userId, tx)
@@ -352,6 +355,7 @@ class UserService extends BaseService {
       )
     }
 
+    await accountApiTokenService.invalidateForUser(props.userId)
     await Promise.all(
       result.scheduledWorkspaceIds.map(
         async (id) =>

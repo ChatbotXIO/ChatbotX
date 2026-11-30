@@ -1,0 +1,1333 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cf02c981-501b-48b4-a4b1-3728d788e638",
+  "prevIds": [
+    "4d79a895-3fcf-4f6d-bff1-333550dba0cb",
+    "732199cc-782e-4b5a-a3ba-1caa8779ecf7"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AccountApiToken"
+      ],
+      "writes": [
+        "s|tbl|public.AccountApiToken",
+        "n|tbl|public.AccountApiToken",
+        "e|tbl|public.AccountApiToken",
+        "n|rel|public.AccountApiToken",
+        "n|type|public.AccountApiToken",
+        "n|rel|public.AccountApiToken_pkey",
+        "n|rel|public.AccountApiToken_tokenHash_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.WorkspaceApiTokenPermission"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectLink"
+      ],
+      "writes": [
+        "s|tbl|public.ConnectLink",
+        "n|tbl|public.ConnectLink",
+        "e|tbl|public.ConnectLink",
+        "n|rel|public.ConnectLink",
+        "n|type|public.ConnectLink",
+        "n|rel|public.ConnectLink_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ConnectSession",
+        "connectLinkId"
+      ],
+      "writes": [
+        "s|col|public.ConnectSession.connectLinkId",
+        "n|col|public.ConnectSession.connectLinkId",
+        "e|col|public.ConnectSession.connectLinkId"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AccountApiToken",
+        "AccountApiToken_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AccountApiToken_userId_idx",
+        "n|idx|public.AccountApiToken_userId_idx",
+        "e|idx|public.AccountApiToken_userId_idx",
+        "n|rel|public.AccountApiToken_userId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AccountApiToken",
+        "n|sch|public",
+        "n|col|public.AccountApiToken.userId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectLink",
+        "ConnectLink_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConnectLink_workspaceId_idx",
+        "n|idx|public.ConnectLink_workspaceId_idx",
+        "e|idx|public.ConnectLink_workspaceId_idx",
+        "n|rel|public.ConnectLink_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectLink",
+        "ConnectLink_issuerUserId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConnectLink_issuerUserId_idx",
+        "n|idx|public.ConnectLink_issuerUserId_idx",
+        "e|idx|public.ConnectLink_issuerUserId_idx",
+        "n|rel|public.ConnectLink_issuerUserId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.issuerUserId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectLink",
+        "ConnectLink_issuerTokenId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConnectLink_issuerTokenId_idx",
+        "n|idx|public.ConnectLink_issuerTokenId_idx",
+        "e|idx|public.ConnectLink_issuerTokenId_idx",
+        "n|rel|public.ConnectLink_issuerTokenId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.issuerTokenId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectLink",
+        "ConnectLink_expiresAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConnectLink_expiresAt_idx",
+        "n|idx|public.ConnectLink_expiresAt_idx",
+        "e|idx|public.ConnectLink_expiresAt_idx",
+        "n|rel|public.ConnectLink_expiresAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.expiresAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectLink",
+        "ConnectLink_tokenHash_key"
+      ],
+      "writes": [
+        "s|idx|public.ConnectLink_tokenHash_key",
+        "n|idx|public.ConnectLink_tokenHash_key",
+        "e|idx|public.ConnectLink_tokenHash_key",
+        "n|rel|public.ConnectLink_tokenHash_key"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.tokenHash"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectLink",
+        "ConnectLink_callbackNextAttemptAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConnectLink_callbackNextAttemptAt_idx",
+        "n|idx|public.ConnectLink_callbackNextAttemptAt_idx",
+        "e|idx|public.ConnectLink_callbackNextAttemptAt_idx",
+        "n|rel|public.ConnectLink_callbackNextAttemptAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.callbackNextAttemptAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConnectSession",
+        "ConnectSession_connectLinkId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConnectSession_connectLinkId_idx",
+        "n|idx|public.ConnectSession_connectLinkId_idx",
+        "e|idx|public.ConnectSession_connectLinkId_idx",
+        "n|rel|public.ConnectSession_connectLinkId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public",
+        "n|col|public.ConnectSession.connectLinkId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AccountApiToken"
+      ],
+      "writes": [
+        "s|fk|public.AccountApiToken.AccountApiToken_userId_User_id_fkey",
+        "n|fk|public.AccountApiToken.AccountApiToken_userId_User_id_fkey",
+        "e|fk|public.AccountApiToken.AccountApiToken_userId_User_id_fkey",
+        "n|con|public.AccountApiToken.AccountApiToken_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AccountApiToken",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.AccountApiToken.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectLink"
+      ],
+      "writes": [
+        "s|fk|public.ConnectLink.ConnectLink_workspaceId_Workspace_id_fkey",
+        "n|fk|public.ConnectLink.ConnectLink_workspaceId_Workspace_id_fkey",
+        "e|fk|public.ConnectLink.ConnectLink_workspaceId_Workspace_id_fkey",
+        "n|con|public.ConnectLink.ConnectLink_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.ConnectLink.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectLink"
+      ],
+      "writes": [
+        "s|fk|public.ConnectLink.ConnectLink_issuerUserId_User_id_fkey",
+        "n|fk|public.ConnectLink.ConnectLink_issuerUserId_User_id_fkey",
+        "e|fk|public.ConnectLink.ConnectLink_issuerUserId_User_id_fkey",
+        "n|con|public.ConnectLink.ConnectLink_issuerUserId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.ConnectLink.issuerUserId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectLink"
+      ],
+      "writes": [
+        "s|fk|public.ConnectLink.ConnectLink_issuerTokenId_WorkspaceApiToken_id_fkey",
+        "n|fk|public.ConnectLink.ConnectLink_issuerTokenId_WorkspaceApiToken_id_fkey",
+        "e|fk|public.ConnectLink.ConnectLink_issuerTokenId_WorkspaceApiToken_id_fkey",
+        "n|con|public.ConnectLink.ConnectLink_issuerTokenId_WorkspaceApiToken_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|tbl|public.WorkspaceApiToken",
+        "n|sch|public",
+        "n|col|public.ConnectLink.issuerTokenId",
+        "n|col|public.WorkspaceApiToken.id",
+        "e|uniqueness|public.WorkspaceApiToken.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectSession"
+      ],
+      "writes": [
+        "s|fk|public.ConnectSession.ConnectSession_connectLinkId_ConnectLink_id_fkey",
+        "n|fk|public.ConnectSession.ConnectSession_connectLinkId_ConnectLink_id_fkey",
+        "e|fk|public.ConnectSession.ConnectSession_connectLinkId_ConnectLink_id_fkey",
+        "n|con|public.ConnectSession.ConnectSession_connectLinkId_ConnectLink_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public",
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectSession.connectLinkId",
+        "n|col|public.ConnectLink.id",
+        "e|uniqueness|public.ConnectLink.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AccountApiToken",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ConnectLink",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "userId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "permission",
+        "type": "WorkspaceApiTokenPermission",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "tokenHash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "tokenPrefix",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "scopes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "lastUsedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "expiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "provider",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "purpose",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'connect'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "reconnectConnectionId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "tokenHash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "tokenPrefix",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "expiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "revokedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "consumedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "activeSessionId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "activeBrowserNonceHash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "issuerUserId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "issuerTokenId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "issuerCredentialId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "resultConnectionId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "resultInboxId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "resultExternalAccountId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "callbackUrl",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "callbackSecretEncrypted",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "expiredRecordedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "callbackNextAttemptAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "callbackAttempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "callbackDeliveredAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "callbackGaveUpAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectSession",
+        "name": "connectLinkId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "AccountApiToken_userId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_issuerUserId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "issuerUserId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_issuerTokenId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "issuerTokenId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_expiresAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expiresAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_tokenHash_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tokenHash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_callbackNextAttemptAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "callbackNextAttemptAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"callbackDeliveredAt\" IS NULL AND \"callbackGaveUpAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectSession",
+        "name": "ConnectSession_connectLinkId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "connectLinkId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "AccountApiToken_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_issuerUserId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "issuerUserId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_issuerTokenId_WorkspaceApiToken_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "issuerTokenId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "WorkspaceApiToken",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectSession",
+        "name": "ConnectSession_connectLinkId_ConnectLink_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "connectLinkId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ConnectLink",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "AccountApiToken_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AccountApiToken",
+        "name": "AccountApiToken_tokenHash_key",
+        "nameExplicit": true,
+        "columns": [
+          "tokenHash"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_purpose_check",
+        "value": "\"purpose\" IN ('connect', 'reconnect')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_reconnect_requires_target_check",
+        "value": "\"purpose\" <> 'reconnect' OR \"reconnectConnectionId\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

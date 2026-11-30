@@ -14,6 +14,11 @@ export const connectSessionRelations = defineRelationsPart(schema, (r) => ({
       to: r.connectionModel.id,
       optional: true,
     }),
+    connectLink: r.one.connectLinkModel({
+      from: r.connectSessionModel.connectLinkId,
+      to: r.connectLinkModel.id,
+      optional: true,
+    }),
     actorUser: r.one.userModel({
       from: r.connectSessionModel.actorUserId,
       to: r.userModel.id,

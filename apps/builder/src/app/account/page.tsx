@@ -1,10 +1,12 @@
-import { userService } from "@chatbotx.io/business"
+import { accountApiTokenService, userService } from "@chatbotx.io/business"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { ArrowLeftIcon } from "lucide-react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { ProfileForm } from "@/features/account/components/profile-form"
+import { AccountApiTokens } from "@/features/account-api-tokens/components/account-api-tokens"
+import { toAccountApiTokenDto } from "@/features/account-api-tokens/schema/dto"
 import { DeleteAccountDialog } from "@/features/account-deletion/components/delete-account-dialog"
 import { getOwnedWorkspaces } from "@/features/account-deletion/lib/owned-workspaces"
 import { enforcePasswordCurrent } from "@/lib/auth/require-password-current"
@@ -17,8 +19,13 @@ export default async function AccountPage() {
   }
 
   const t = await getTranslations("account")
+  const tTokens = await getTranslations("accountApiTokens")
   const { user } = userAndWorkspaces
   enforcePasswordCurrent(user)
+
+  const accountTokens = (
+    await accountApiTokenService.listTokens({ userId: user.id })
+  ).map(toAccountApiTokenDto)
 
   const ownWorkspaces = getOwnedWorkspaces({
     allWorkspaceMembers: userAndWorkspaces.allWorkspaceMembers,
@@ -69,6 +76,20 @@ export default async function AccountPage() {
                   name: user.name,
                 }}
               />
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div className="space-y-1">
+            <h2 className="font-semibold text-lg">{tTokens("title")}</h2>
+            <p className="text-muted-foreground text-sm">
+              {tTokens("description")}
+            </p>
+          </div>
+          <Card>
+            <CardContent className="pt-6">
+              <AccountApiTokens tokens={accountTokens} />
             </CardContent>
           </Card>
         </section>

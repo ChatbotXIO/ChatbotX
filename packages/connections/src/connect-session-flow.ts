@@ -2,6 +2,7 @@ import {
   type RecordConnectionAuthorizationInput,
   userService,
 } from "@chatbotx.io/business"
+import { connectLinkService } from "@chatbotx.io/business/connect-link"
 import {
   type ConnectSessionActor,
   connectSessionService,
@@ -136,6 +137,7 @@ export const startSession = async (
     platformOwnerId?: string | null
     originHost?: string | null
     returnUrl?: string | null
+    connectLinkId?: string | null
   } & StartSessionTarget &
     ConnectSessionActor,
 ): Promise<{
@@ -166,6 +168,7 @@ export const startSession = async (
     platformOwnerId: input.platformOwnerId,
     originHost: input.originHost,
     returnUrl: input.returnUrl,
+    connectLinkId: input.connectLinkId,
     ...actorRefOf(input),
   })
 
@@ -704,6 +707,16 @@ const completeReconnect = async (input: {
               tx,
               quotaConsumption,
             })
+            if (session.connectLinkId) {
+              await connectLinkService.consumeOrThrow({
+                id: session.connectLinkId,
+                sessionId: session.id,
+                resultConnectionId: connection.id,
+                resultInboxId: connection.inboxId ?? null,
+                resultExternalAccountId: descriptor.sourceId,
+                tx,
+              })
+            }
             const completedSession =
               await connectSessionService.completeReconnect({
                 id: session.id,

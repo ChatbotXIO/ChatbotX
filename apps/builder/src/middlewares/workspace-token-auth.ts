@@ -16,8 +16,17 @@ import type {
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
 import { ORPCError } from "@orpc/server"
+import {
+  authenticateAccountBearer,
+  isAccountTokenCandidate,
+} from "@/lib/account-token/account-token-credential"
+import {
+  type AccountWorkspacePrincipal,
+  resolveAccountWorkspacePrincipal,
+} from "@/lib/account-token/resolve-account-workspace-principal"
 import { logger } from "@/lib/log"
 import { mobileCredentialId } from "@/lib/mobile-auth/mobile-credential-id"
+import { toSessionUser } from "@/lib/mobile-auth/resolve-mobile-principal"
 import {
   type MobileWorkspacePrincipal,
   resolveMobileWorkspacePrincipal,
@@ -105,11 +114,21 @@ export const workspaceTokenAuthMidddleware = base.middleware(
     await assertPreAuthNotRateLimited(context.headers, context.resHeaders)
 
     let mobile: MobileWorkspacePrincipal | undefined
+    let account: AccountWorkspacePrincipal | undefined
     let workspaceTokenAuth:
       | { workspace: WorkspaceModel; apiToken: WorkspaceApiTokenModel }
       | undefined
 
-    if (bearerToken && isMobileAccessTokenCandidate(bearerToken)) {
+    if (bearerToken && isAccountTokenCandidate(bearerToken)) {
+      // Prefix check before any hash lookup: an account token is never a
+      // workspace token, so it must not fall through to that table.
+      account = await resolveAccountWorkspacePrincipal({
+        principal: await authenticateAccountBearer(bearerToken),
+        requestedWorkspaceId,
+        method: procedure["~orpc"].route.method,
+        path: procedure["~orpc"].route.path,
+      })
+    } else if (bearerToken && isMobileAccessTokenCandidate(bearerToken)) {
       mobile = await resolveMobileWorkspacePrincipal({
         bearerToken,
         requestedWorkspaceId,
@@ -160,6 +179,17 @@ export const workspaceTokenAuthMidddleware = base.middleware(
         audit: {
           userId: workspaceTokenAuth.workspace.ownerId,
           source: `api-token:${workspaceTokenAuth.apiToken.id}`,
+        },
+      }
+    } else if (account) {
+      resolved = {
+        workspace: account.workspace,
+        apiToken: account.apiToken,
+        // Attributed to the real issuing user, with the credential id kept
+        // in the source so audit can tell which token acted.
+        audit: {
+          userId: account.user.id,
+          source: `account-token:${account.accountToken.id}`,
         },
       }
     } else if (mobile) {
@@ -297,6 +327,9 @@ export const workspaceTokenAuthMidddleware = base.middleware(
     if (mobile) {
       apiCredentialId = mobileCredentialId(mobile)
     }
+    if (account) {
+      apiCredentialId = account.credentialId
+    }
 
     return await withAuditContext(
       {
@@ -314,6 +347,15 @@ export const workspaceTokenAuthMidddleware = base.middleware(
             apiCredentialId,
             ...(resolved.oauthPrincipal && {
               oauthPrincipal: resolved.oauthPrincipal,
+            }),
+            ...(account && {
+              user: toSessionUser(account.user),
+              accountToken: {
+                id: account.accountToken.id,
+                userId: account.accountToken.userId,
+                permission: account.accountToken.permission,
+                scopes: account.accountToken.scopes,
+              },
             }),
             ...(mobile && {
               user: mobile.user,
