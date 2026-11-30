@@ -1,4 +1,3 @@
-import { contactInboxService } from "@chatbotx.io/business"
 import {
   dynamicImageService,
   getDynamicElementIds,
@@ -61,16 +60,14 @@ export const GET = async (request: NextRequest) => {
     return await redirectToBackground()
   }
 
-  // `userId` is `{{user_id}}` as resolved by the sending channel — the
-  // system field for `ContactInbox.sourceId` (the platform's own id for this
-  // contact), not `Contact.id`. `sourceId` is only unique per
-  // `(inboxId, sourceId)`; this URL carries no inbox/channel to disambiguate
-  // with, so the same external id under a different inbox in this workspace
-  // could in theory match the wrong contact — accepted as a known
-  // limitation of this trigger surface.
-  const contactInbox = await contactInboxService.findLatestBySourceId({
-    sourceId: userId,
+  // `userId` is the URL's `{{user_id}}`, which flows fill with the contact's
+  // own id (`Contact.id`). Older links carry the channel-side id
+  // (`ContactInbox.sourceId`) instead; the service falls back to it. That id
+  // is only unique per `(inboxId, sourceId)` and this URL names no inbox, so
+  // the fallback may in theory match the wrong contact — a known limitation.
+  const contactInbox = await dynamicImageService.resolveContactInbox({
     workspaceId: dynamicImage.workspaceId,
+    userId,
   })
   if (!contactInbox) {
     return await redirectToBackground()
