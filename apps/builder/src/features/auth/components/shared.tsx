@@ -32,6 +32,7 @@ export const AuthHeader = ({ title }: AuthHeaderProps) => {
             height={80}
             priority={true}
             src={logoUrl}
+            unoptimized={true}
             width={271}
           />
         ) : (

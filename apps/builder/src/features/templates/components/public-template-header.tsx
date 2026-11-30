@@ -34,6 +34,7 @@ export async function PublicTemplateHeader({
         height={32}
         priority={true}
         src={logoDarkUrl}
+        unoptimized={true}
         width={108}
       />
       <Image
@@ -42,6 +43,7 @@ export async function PublicTemplateHeader({
         height={32}
         priority={true}
         src={logoLightUrl}
+        unoptimized={true}
         width={108}
       />
     </>
