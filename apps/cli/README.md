@@ -224,6 +224,9 @@ chatbotx contacts filter-fields                      # Field/operator reference 
 chatbotx contacts ad-referrals <identifier>           # Ads the contact came from [--perPage --cursor]
 chatbotx contacts touchpoints <identifier>            # How the contact came in and the tools they took part in, newest first [--perPage --cursor --kinds poll,minigame]
 chatbotx contacts broadcasts list <identifier>        # Broadcasts sent to the contact, newest first [--perPage --cursor --search]
+chatbotx contacts meta-capi-event add <identifier>    --eventName Purchase --value 19.99 [--currency USD --orderId ORD-1 --inboxId --idempotencyKey]
+                                                     # Send a Meta Conversions API signal for the contact (LeadSubmitted: --email or --phone); returns the final status (sent / failed + failureReason); no retry
+chatbotx meta-capi-events get <id>                    # Stored outcome of that event: status, failureReason, sentAt
 
 # Discover IDs accepted by contactFilter.commentedOnPost
 chatbotx channel-posts list                           # [--limit --search --inboxId --cursor]

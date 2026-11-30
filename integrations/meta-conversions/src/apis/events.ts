@@ -110,6 +110,8 @@ type SendConversionEventInput = {
    * reporting, where its full payload is shown.
    */
   testEventCode?: string
+  /** Bounds the Graph call (ms); the client default applies when omitted. */
+  timeoutMs?: number
 }
 
 const conversionEventsResponseSchema = z.object({}).passthrough()
@@ -279,12 +281,14 @@ export const sendConversionEvent = ({
   version = DEFAULT_API_VERSION,
   event,
   testEventCode,
+  timeoutMs,
 }: SendConversionEventInput): Promise<void> =>
   rescueMetaConversions(async () => {
     const response = await metaConversionsGraphClient.post<unknown>(
       `${version}/${datasetId}/events`,
       {
         headers: graphAuthHeaders(accessToken),
+        ...(timeoutMs ? { timeout: timeoutMs } : {}),
         json: {
           data: [buildConversionEventPayload(event)],
           partner_agent: META_CONVERSIONS_PARTNER_AGENT,

@@ -8882,6 +8882,57 @@
         "sessionExpired": "连接耗时过长，或是在另一个标签页中发起的。请重试。",
         "failed": "无法连接 Conversions API。请重试。"
       }
+    },
+    "manualSignal": {
+      "title": "发送 Dataset CAPI 信号",
+      "openLabel": "发送 Dataset CAPI 信号",
+      "settingsLabel": "打开转化 API 设置",
+      "signalLabel": "信号 *",
+      "valueLabel": "订单金额（Value）*",
+      "orderIdLabel": "订单ID（Order ID）",
+      "identifierLabel": "邮箱或手机号",
+      "currencyLabel": "币种",
+      "testMode": "测试模式已开启：事件会发送到事件管理工具 → 测试事件，而不是你的广告。",
+      "loadFailed": "无法加载转化 API 状态。",
+      "sendFailed": "信号发送失败，请重试。",
+      "openAdsTab": "打开广告设置",
+      "openErrorLog": "打开错误日志",
+      "support": {
+        "unsupportedChannel": "此会话的渠道不支持 Meta 转化 API 信号。",
+        "unsupportedLogin": "此 Instagram 账号是通过 Instagram Business Login 连接的。请通过 Facebook 连接后再发送信号。"
+      },
+      "connection": {
+        "notConnected": "此渠道尚未连接转化 API。请在“广告”标签页连接后再发送信号。",
+        "reconnect": "转化 API 权限已过期。请在“广告”标签页重新连接后再发送信号。"
+      },
+      "result": {
+        "sending": "此信号仍在发送中。",
+        "sent": "信号已发送至 Meta。",
+        "failed": "信号未送达 Meta。",
+        "unconfirmed": "Meta 未确认收到该信号。",
+        "alreadyRequested": "此信号已被请求过。"
+      },
+      "failureReason": {
+        "notConnected": "该渠道的转化 API 未连接。",
+        "noClickId": "此联系人没有点击 WhatsApp 广告的记录。",
+        "outcomeUnknown": "投递被中断，可能已送达 Meta。再次发送前请先查看事件管理工具。",
+        "expired": "信号在 7 天内未能投递，已被丢弃。",
+        "deliveryFailed": "Meta 拒绝了该信号，或无法连接到 Meta。"
+      },
+      "errors": {
+        "signalNotManual": "此信号无法手动发送。",
+        "channelUnsupported": "此渠道不支持 Meta 转化 API 信号。",
+        "notConnected": "此渠道尚未连接转化 API。",
+        "reconnectRequired": "此渠道需要重新连接转化 API。",
+        "clickIdMissing": "WhatsApp 信号需要点击 WhatsApp 广告的记录，而此联系人没有。",
+        "valueInvalid": "请输入大于 0 的订单金额，例如 19.99。",
+        "currencyInvalid": "请选择有效的币种。",
+        "orderIdInvalid": "订单 ID 必须为 1 到 200 个字符。",
+        "identifierRequired": "请输入邮箱或手机号。",
+        "emailInvalid": "邮箱地址无效。",
+        "phoneInvalid": "该手机号对此工作区所在国家无效。",
+        "idempotencyKeyConflict": "此请求已用于另一个信号。请修改某个字段后重试。"
+      }
     }
   },
   "googleAds": {

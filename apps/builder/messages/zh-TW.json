@@ -9179,6 +9179,57 @@
         "sessionExpired": "連接耗時過長，或是在另一個分頁中發起的。請重試。",
         "failed": "無法連接 Conversions API。請再試一次。"
       }
+    },
+    "manualSignal": {
+      "title": "傳送 Dataset CAPI 訊號",
+      "openLabel": "傳送 Dataset CAPI 訊號",
+      "settingsLabel": "開啟轉換 API 設定",
+      "signalLabel": "訊號 *",
+      "valueLabel": "訂單金額（Value）*",
+      "orderIdLabel": "訂單ID（Order ID）",
+      "identifierLabel": "電子郵件或電話",
+      "currencyLabel": "幣別",
+      "testMode": "測試模式已開啟：事件會傳送到事件管理工具 → 測試事件，而不是你的廣告。",
+      "loadFailed": "無法載入轉換 API 狀態。",
+      "sendFailed": "訊號傳送失敗，請再試一次。",
+      "openAdsTab": "開啟廣告設定",
+      "openErrorLog": "開啟錯誤記錄",
+      "support": {
+        "unsupportedChannel": "此對話的管道不支援 Meta 轉換 API 訊號。",
+        "unsupportedLogin": "此 Instagram 帳號是透過 Instagram Business Login 連結的。請透過 Facebook 連結後再傳送訊號。"
+      },
+      "connection": {
+        "notConnected": "此管道尚未連結轉換 API。請在「廣告」分頁連結後再傳送訊號。",
+        "reconnect": "轉換 API 權限已過期。請在「廣告」分頁重新連結後再傳送訊號。"
+      },
+      "result": {
+        "sending": "此訊號仍在傳送中。",
+        "sent": "訊號已傳送至 Meta。",
+        "failed": "訊號未送達 Meta。",
+        "unconfirmed": "Meta 未確認收到該訊號。",
+        "alreadyRequested": "此訊號已被要求過。"
+      },
+      "failureReason": {
+        "notConnected": "該管道的轉換 API 尚未連結。",
+        "noClickId": "此聯絡人沒有點擊 WhatsApp 廣告的紀錄。",
+        "outcomeUnknown": "傳送被中斷，可能已送達 Meta。再次傳送前請先查看事件管理工具。",
+        "expired": "訊號在 7 天內未能傳送，已被捨棄。",
+        "deliveryFailed": "Meta 拒絕了該訊號，或無法連線到 Meta。"
+      },
+      "errors": {
+        "signalNotManual": "此訊號無法手動傳送。",
+        "channelUnsupported": "此管道不支援 Meta 轉換 API 訊號。",
+        "notConnected": "此管道尚未連結轉換 API。",
+        "reconnectRequired": "此管道需要重新連結轉換 API。",
+        "clickIdMissing": "WhatsApp 訊號需要點擊 WhatsApp 廣告的紀錄，而此聯絡人沒有。",
+        "valueInvalid": "請輸入大於 0 的訂單金額，例如 19.99。",
+        "currencyInvalid": "請選擇有效的幣別。",
+        "orderIdInvalid": "訂單 ID 必須為 1 到 200 個字元。",
+        "identifierRequired": "請輸入電子郵件或電話。",
+        "emailInvalid": "電子郵件地址無效。",
+        "phoneInvalid": "該電話號碼不適用於此工作區所在的國家。",
+        "idempotencyKeyConflict": "此要求已用於另一個訊號。請修改某個欄位後再試一次。"
+      }
     }
   },
   "googleAds": {

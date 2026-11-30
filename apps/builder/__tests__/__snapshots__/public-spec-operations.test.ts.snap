@@ -2694,6 +2694,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "metaCapiEvents.create",
+    "path": "/v1/contacts/{identifier}/meta-capi-events",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaCapiEvents.get",
+    "path": "/v1/meta-capi-events/{id}",
+  },
+  {
+    "method": "POST",
     "operationId": "miniApps.create",
     "path": "/v1/mini-apps",
   },

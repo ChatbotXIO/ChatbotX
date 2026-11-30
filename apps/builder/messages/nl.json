@@ -9179,6 +9179,57 @@
         "sessionExpired": "De koppeling duurde te lang of is in een ander tabblad gestart. Probeer het opnieuw.",
         "failed": "De Conversions API kon niet worden gekoppeld. Probeer het opnieuw."
       }
+    },
+    "manualSignal": {
+      "title": "Dataset-CAPI-signaal verzenden",
+      "openLabel": "Dataset-CAPI-signaal verzenden",
+      "settingsLabel": "Instellingen van Conversions API openen",
+      "signalLabel": "Signaal *",
+      "valueLabel": "Bestelwaarde (Value) *",
+      "orderIdLabel": "Bestel-ID (Order ID)",
+      "identifierLabel": "E-mail of telefoon",
+      "currencyLabel": "Valuta",
+      "testMode": "Testmodus staat aan: gebeurtenissen gaan naar Events Manager → Testgebeurtenissen, niet naar je advertenties.",
+      "loadFailed": "De status van de Conversions API kon niet worden geladen.",
+      "sendFailed": "Het signaal kon niet worden verzonden. Probeer het opnieuw.",
+      "openAdsTab": "Advertentie-instellingen openen",
+      "openErrorLog": "Foutenlogboek openen",
+      "support": {
+        "unsupportedChannel": "Het kanaal van dit gesprek ondersteunt geen Meta Conversions API-signalen.",
+        "unsupportedLogin": "Dit Instagram-account is gekoppeld met Instagram Business Login. Koppel het via Facebook om signalen te verzenden."
+      },
+      "connection": {
+        "notConnected": "De Conversions API is niet gekoppeld voor dit kanaal. Koppel hem op het tabblad Advertenties om signalen te verzenden.",
+        "reconnect": "De machtigingen van de Conversions API zijn verlopen. Koppel hem opnieuw op het tabblad Advertenties om signalen te verzenden."
+      },
+      "result": {
+        "sending": "Dit signaal wordt nog verzonden.",
+        "sent": "Signaal naar Meta verzonden.",
+        "failed": "Het signaal heeft Meta niet bereikt.",
+        "unconfirmed": "Meta heeft het signaal niet bevestigd.",
+        "alreadyRequested": "Dit signaal is al aangevraagd."
+      },
+      "failureReason": {
+        "notConnected": "De Conversions API van het kanaal is niet gekoppeld.",
+        "noClickId": "Dit contact heeft geen klik op een Click-to-WhatsApp-advertentie.",
+        "outcomeUnknown": "De bezorging is onderbroken en kan Meta hebben bereikt. Controleer Events Manager voordat je opnieuw verzendt.",
+        "expired": "Het signaal is binnen 7 dagen niet bezorgd en is verwijderd.",
+        "deliveryFailed": "Meta heeft het signaal geweigerd of was niet bereikbaar."
+      },
+      "errors": {
+        "signalNotManual": "Dit signaal kan niet handmatig worden verzonden.",
+        "channelUnsupported": "Dit kanaal ondersteunt geen Meta Conversions API-signalen.",
+        "notConnected": "De Conversions API is niet gekoppeld voor dit kanaal.",
+        "reconnectRequired": "De Conversions API moet opnieuw worden gekoppeld voor dit kanaal.",
+        "clickIdMissing": "WhatsApp-signalen hebben een klik op een Click-to-WhatsApp-advertentie nodig, die dit contact niet heeft.",
+        "valueInvalid": "Voer een positieve bestelwaarde in, bijvoorbeeld 19.99.",
+        "currencyInvalid": "Kies een geldige valuta.",
+        "orderIdInvalid": "Het bestel-ID moet 1 tot 200 tekens lang zijn.",
+        "identifierRequired": "Voer een e-mailadres of telefoonnummer in.",
+        "emailInvalid": "Het e-mailadres is ongeldig.",
+        "phoneInvalid": "Het telefoonnummer is ongeldig voor het land van deze workspace.",
+        "idempotencyKeyConflict": "Dit verzoek is al gebruikt voor een ander signaal. Wijzig een veld en probeer het opnieuw."
+      }
     }
   },
   "googleAds": {

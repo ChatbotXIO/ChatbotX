@@ -3391,6 +3391,57 @@
         "sessionExpired": "The connection took too long or was started in another tab. Please try again.",
         "failed": "Could not connect the Conversions API. Please try again."
       }
+    },
+    "manualSignal": {
+      "title": "Send Dataset CAPI signal",
+      "openLabel": "Send Dataset CAPI signal",
+      "settingsLabel": "Open Conversions API settings",
+      "signalLabel": "Signal *",
+      "valueLabel": "Order value (Value) *",
+      "orderIdLabel": "Order ID",
+      "identifierLabel": "Email or phone",
+      "currencyLabel": "Currency",
+      "testMode": "Test mode is on: events go to Events Manager → Test events, not to your ads.",
+      "loadFailed": "Could not load the Conversions API state.",
+      "sendFailed": "The signal could not be sent. Try again.",
+      "openAdsTab": "Open Ads settings",
+      "openErrorLog": "Open Error Log",
+      "support": {
+        "unsupportedChannel": "This conversation's channel does not support Meta Conversions API signals.",
+        "unsupportedLogin": "This Instagram account was connected with Instagram Business Login. Connect it via Facebook to send signals."
+      },
+      "connection": {
+        "notConnected": "Conversions API is not connected for this channel. Connect it in the Ads tab to send signals.",
+        "reconnect": "Conversions API permissions have expired. Reconnect it in the Ads tab to send signals."
+      },
+      "result": {
+        "sending": "This signal is still being sent.",
+        "sent": "Signal sent to Meta.",
+        "failed": "The signal did not reach Meta.",
+        "unconfirmed": "Meta did not confirm the signal.",
+        "alreadyRequested": "This signal was already requested."
+      },
+      "failureReason": {
+        "notConnected": "The channel's Conversions API is not connected.",
+        "noClickId": "This contact has no click-to-WhatsApp ad click.",
+        "outcomeUnknown": "Delivery was interrupted and may have reached Meta. Check Events Manager before sending again.",
+        "expired": "The signal was not delivered within 7 days and was dropped.",
+        "deliveryFailed": "Meta rejected the signal or could not be reached."
+      },
+      "errors": {
+        "signalNotManual": "This signal cannot be sent manually.",
+        "channelUnsupported": "This channel does not support Meta Conversions API signals.",
+        "notConnected": "Conversions API is not connected for this channel.",
+        "reconnectRequired": "Conversions API must be reconnected for this channel.",
+        "clickIdMissing": "WhatsApp signals need a click-to-WhatsApp ad click, which this contact does not have.",
+        "valueInvalid": "Enter a positive order value such as 19.99.",
+        "currencyInvalid": "Choose a valid currency.",
+        "orderIdInvalid": "The order ID must be 1 to 200 characters.",
+        "identifierRequired": "Enter an email or a phone number.",
+        "emailInvalid": "The email address is not valid.",
+        "phoneInvalid": "The phone number is not valid for this workspace's country.",
+        "idempotencyKeyConflict": "This request was already used for a different signal. Change a field and try again."
+      }
     }
   },
   "googleAds": {

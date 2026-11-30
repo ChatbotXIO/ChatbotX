@@ -14,6 +14,7 @@ import { getOriginUrlFromHeader } from "@/lib/domain"
 import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
+import { capiAdsTabPath } from "./capi-ads-tab-path"
 import type { CapiOAuthChannel } from "./capi-connect-result"
 
 type IntegrationRef = { id: string; workspaceId: string }
@@ -22,7 +23,6 @@ type IntegrationRef = { id: string; workspaceId: string }
 type CapiOAuthStrategy = {
   credentialType: "messenger" | "instagramFacebook"
   callbackPath: string
-  adsTabPath: (workspaceId: string, integrationId: string) => string
   /** `null` when the integration is not in the workspace; `supported: false` when it has no Conversions API. */
   findIntegration: (
     ref: IntegrationRef,
@@ -35,8 +35,6 @@ const capiOAuthStrategies = {
   messenger: {
     credentialType: "messenger",
     callbackPath: "/integrations/messenger/callback",
-    adsTabPath: (workspaceId, integrationId) =>
-      `/space/${workspaceId}/messengers/${integrationId}/ads`,
     findIntegration: async (ref) =>
       (await messengerIntegrationService.findByIdForWorkspace(ref))
         ? { supported: true }
@@ -47,8 +45,6 @@ const capiOAuthStrategies = {
   instagram: {
     credentialType: "instagramFacebook",
     callbackPath: "/integrations/instagram-facebook/callback",
-    adsTabPath: (workspaceId, integrationId) =>
-      `/space/${workspaceId}/instagrams/${integrationId}/ads`,
     findIntegration: async (ref) => {
       const integration =
         await instagramIntegrationService.findByIdForWorkspace(ref)
@@ -103,7 +99,7 @@ export async function startMetaCapiOAuth(input: {
     strategy.callbackPath,
   )
   const referer = new URL(
-    strategy.adsTabPath(workspace.id, integrationId),
+    capiAdsTabPath(channel, workspace.id, integrationId),
     await getOriginUrlFromHeader(),
   ).toString()
 

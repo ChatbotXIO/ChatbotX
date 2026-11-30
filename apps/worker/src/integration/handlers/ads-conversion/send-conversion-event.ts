@@ -19,6 +19,7 @@ import {
 } from "@chatbotx.io/business"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import { isCapiScopeRequired } from "@chatbotx.io/business/meta-conversions/capi-scope-policy"
+import { findEventIntegration } from "@chatbotx.io/business/meta-conversions/delivery"
 import type { AdsConversionEventModel } from "@chatbotx.io/database/types"
 import {
   buildDatasetName,
@@ -38,10 +39,7 @@ import type {
 } from "@chatbotx.io/utils/meta-capi"
 import type { AdsConversionJobSendConversionEvent } from "@chatbotx.io/worker-config"
 import { logger } from "../../../lib/logger"
-import {
-  findEventIntegration,
-  refreshScopeCache,
-} from "../meta-conversions/capi-scope-checkers"
+import { refreshScopeCache } from "../meta-conversions/capi-scope-checkers"
 import { sanitizeCapiError } from "../meta-conversions/sanitize-capi-error"
 
 type SendConversionEventData = AdsConversionJobSendConversionEvent["data"]

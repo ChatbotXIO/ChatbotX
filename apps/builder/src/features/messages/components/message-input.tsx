@@ -45,6 +45,7 @@ import { useThreadControl } from "@/features/conversations/hooks/use-thread-cont
 import { InboxIcon } from "@/features/inboxes/components/inbox-icon"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import type { ListFilesResponse } from "@/features/media-library/schema"
+import { ManualCapiSignalPopover } from "@/features/meta-conversions/components/manual-capi-signal-popover"
 import { QuickRepliesPopover } from "@/features/saved-replies/quick-replies-popover"
 import type { SavedReplyResource } from "@/features/saved-replies/schema/resource"
 import { ComposerTargetLanguage } from "@/features/translation/components/composer-target-language"
@@ -624,6 +625,17 @@ export const MessageInput = () => {
     />
   ) : null
 
+  // Signals depend on neither the messaging window (a purchase often lands days
+  // after the last message) nor the thread owner, so the button also shows
+  // wherever the composer is replaced by a notice.
+  const manualCapiSignal = conversation ? (
+    <ManualCapiSignalPopover
+      channels={conversation.contactInboxes.map((inbox) => inbox.channel)}
+      conversationId={conversation.id}
+      workspaceId={conversation.workspaceId}
+    />
+  ) : null
+
   // Another responder owns the WhatsApp thread: replies are paused until an
   // explicit take-over. Placed before the window-closed branches and after
   // every hook, so the form (and its draft) survives the lock.
@@ -644,6 +656,9 @@ export const MessageInput = () => {
           revealOnTakeOver={takeOverOnSend}
           workspaceId={conversation.workspaceId}
         />
+        {manualCapiSignal && (
+          <div className="flex justify-end px-2 pb-2">{manualCapiSignal}</div>
+        )}
       </>
     )
   }
@@ -672,6 +687,7 @@ export const MessageInput = () => {
           <p className="text-muted-foreground text-sm">
             {t("messages.humanAgentWindowExpired")}
           </p>
+          {manualCapiSignal}
         </div>
         {translationSettingsEntry}
       </div>
@@ -695,6 +711,7 @@ export const MessageInput = () => {
               </Button>
             </SendFlowDialogTrigger>
           )}
+          {manualCapiSignal}
         </div>
         {translationSettingsEntry}
       </div>
@@ -866,6 +883,7 @@ export const MessageInput = () => {
                 <InputMenu
                   bypassThreadControlLock={bypassThreadControlLock}
                   contactInbox={conversation?.contactInboxes[0]}
+                  manualCapiSignal={manualCapiSignal}
                   onSelectSavedReply={applySavedReply}
                   setContent={setContent}
                 />

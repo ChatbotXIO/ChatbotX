@@ -9179,6 +9179,57 @@
         "sessionExpired": "接続に時間がかかりすぎたか、別のタブで開始されました。もう一度お試しください。",
         "failed": "Conversions API を接続できませんでした。もう一度お試しください。"
       }
+    },
+    "manualSignal": {
+      "title": "Dataset CAPIシグナルを送信",
+      "openLabel": "Dataset CAPIシグナルを送信",
+      "settingsLabel": "Conversions APIの設定を開く",
+      "signalLabel": "シグナル *",
+      "valueLabel": "注文金額（Value）*",
+      "orderIdLabel": "注文ID（Order ID）",
+      "identifierLabel": "メールまたは電話番号",
+      "currencyLabel": "通貨",
+      "testMode": "テストモードがオンです。イベントは広告ではなく、イベントマネージャ → テストイベントに送られます。",
+      "loadFailed": "Conversions APIの状態を読み込めませんでした。",
+      "sendFailed": "シグナルを送信できませんでした。もう一度お試しください。",
+      "openAdsTab": "広告設定を開く",
+      "openErrorLog": "エラーログを開く",
+      "support": {
+        "unsupportedChannel": "この会話のチャネルはMeta Conversions APIのシグナルに対応していません。",
+        "unsupportedLogin": "このInstagramアカウントはInstagram Business Loginで接続されています。シグナルを送信するにはFacebook経由で接続してください。"
+      },
+      "connection": {
+        "notConnected": "このチャネルではConversions APIが接続されていません。シグナルを送信するには広告タブで接続してください。",
+        "reconnect": "Conversions APIの権限の期限が切れました。シグナルを送信するには広告タブで再接続してください。"
+      },
+      "result": {
+        "sending": "このシグナルはまだ送信中です。",
+        "sent": "シグナルをMetaに送信しました。",
+        "failed": "シグナルはMetaに届きませんでした。",
+        "unconfirmed": "Metaはシグナルを確認しませんでした。",
+        "alreadyRequested": "このシグナルはすでにリクエストされています。"
+      },
+      "failureReason": {
+        "notConnected": "チャネルのConversions APIが接続されていません。",
+        "noClickId": "この連絡先にはClick-to-WhatsApp広告のクリックがありません。",
+        "outcomeUnknown": "配信が中断され、Metaに届いている可能性があります。再送信する前にイベントマネージャを確認してください。",
+        "expired": "シグナルは7日以内に配信されず、破棄されました。",
+        "deliveryFailed": "Metaがシグナルを拒否したか、接続できませんでした。"
+      },
+      "errors": {
+        "signalNotManual": "このシグナルは手動で送信できません。",
+        "channelUnsupported": "このチャネルはMeta Conversions APIのシグナルに対応していません。",
+        "notConnected": "このチャネルではConversions APIが接続されていません。",
+        "reconnectRequired": "このチャネルではConversions APIの再接続が必要です。",
+        "clickIdMissing": "WhatsAppのシグナルにはClick-to-WhatsApp広告のクリックが必要ですが、この連絡先にはありません。",
+        "valueInvalid": "19.99のような正の注文金額を入力してください。",
+        "currencyInvalid": "有効な通貨を選択してください。",
+        "orderIdInvalid": "注文IDは1〜200文字で入力してください。",
+        "identifierRequired": "メールアドレスまたは電話番号を入力してください。",
+        "emailInvalid": "メールアドレスが無効です。",
+        "phoneInvalid": "電話番号がこのワークスペースの国で無効です。",
+        "idempotencyKeyConflict": "このリクエストはすでに別のシグナルに使用されています。項目を変更してもう一度お試しください。"
+      }
     }
   },
   "googleAds": {

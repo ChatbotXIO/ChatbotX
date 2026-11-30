@@ -64,6 +64,14 @@ vi.mock("@/features/messages/components/input-menu", () => ({
   InputMenu: () => null,
   SendFlowDialogTrigger: ({ children }: { children?: unknown }) => children,
 }))
+vi.mock(
+  "@/features/meta-conversions/components/manual-capi-signal-popover",
+  () => ({
+    ManualCapiSignalPopover: ({ channels }: { channels: string[] }) => (
+      <div data-testid="capi-signal">{channels.join(",")}</div>
+    ),
+  }),
+)
 vi.mock("@/features/messages/components/composer-tag-grid", () => ({
   ComposerTagGrid: ({ contactId }: { contactId: string | null }) => (
     <div data-testid="tag-grid">{contactId}</div>
@@ -229,5 +237,24 @@ describe("MessageInput — conversation-routing lock", () => {
     expect(container.querySelector('[data-testid="locked"]')).toBeNull()
     expect(container.textContent).toContain("messagingWindowClosed")
     expect(container.querySelector('[data-testid="tag-grid"]')).not.toBeNull()
+  })
+
+  test("keeps the CAPI signal button under the thread-control lock card", () => {
+    act(() => root.render(<MessageInput />))
+
+    expect(container.querySelector('[data-testid="locked"]')).not.toBeNull()
+    expect(
+      container.querySelector('[data-testid="capi-signal"]'),
+    ).not.toBeNull()
+  })
+
+  test("keeps the CAPI signal button when the messaging window is closed", () => {
+    storeState.activeConversationId = "conv-closed"
+    act(() => root.render(<MessageInput />))
+
+    expect(container.textContent).toContain("messagingWindowClosed")
+    expect(
+      container.querySelector('[data-testid="capi-signal"]')?.textContent,
+    ).toBe("whatsapp")
   })
 })

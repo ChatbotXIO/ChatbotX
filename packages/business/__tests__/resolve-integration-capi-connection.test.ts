@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { resolveIntegrationCapiConnection } from "@/features/meta-conversions/lib/resolve-integration-capi-connection"
+import { resolveIntegrationCapiConnection } from "../src/meta-conversions/connection-state"
 
 const encryptedToken = { v: 1 as const, iv: "iv", text: "text", tag: "tag" }
 

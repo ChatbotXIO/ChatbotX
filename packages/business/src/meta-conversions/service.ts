@@ -7,10 +7,6 @@ import {
   defaultMetaCapiActionSource,
   type MetaCapiActionSource,
 } from "@chatbotx.io/utils/meta-capi"
-import {
-  enqueueIntegrationJob,
-  IntegrationJobAction,
-} from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import { instagramIntegrationService } from "../integration-instagram/service"
 import { messengerIntegrationService } from "../integration-messenger/service"
@@ -34,8 +30,13 @@ import {
   type EnsureDatasetIdInput,
   enqueueEventInput,
   type FindWorkspaceEventInput,
+  type FinishSendingInput,
+  finishSendingInput,
+  type MetaCapiLease,
   type MetaConversionsChannel,
+  type MetaConversionsIntegration,
   type MetaConversionsIntegrationByChannel,
+  type ParsedEnqueueEventInput,
   type ProvisionDatasetNowInput,
   type RefreshCapiScopeCacheInput,
   type SaveCapiAccessTokenInput,
@@ -45,9 +46,8 @@ import {
   saveCapiAccessTokenInput,
   saveCapiTestEventCodeInput,
   saveDatasetIdInput,
-  type UpdateCapiStatusInput,
-  updateCapiStatusInput,
 } from "./schema"
+import { enqueueSend } from "./send-queue"
 import { resolveCapiAccessToken } from "./token"
 
 const META_CAPI_SCOPE_CACHE_TTL_MS = 24 * 60 * 60 * 1000
@@ -112,7 +112,7 @@ const capiSendAdapters = {
   [TChannel in MetaConversionsChannel]: CapiSendAdapter<TChannel>
 }
 
-function sendAdapterFor<TChannel extends MetaConversionsChannel>(
+export function sendAdapterFor<TChannel extends MetaConversionsChannel>(
   channel: TChannel,
 ): CapiSendAdapter<TChannel> {
   return capiSendAdapters[channel] as CapiSendAdapter<TChannel>
@@ -165,7 +165,9 @@ const integrationResolvers = {
   }) => Promise<MetaConversionsIntegrationByChannel[TChannel]>
 }
 
-function resolveIntegrationForChannel<TChannel extends MetaConversionsChannel>(
+export function resolveIntegrationForChannel<
+  TChannel extends MetaConversionsChannel,
+>(
   channel: TChannel,
   input: { inboxId: string; workspaceId: string },
 ): Promise<MetaConversionsIntegrationByChannel[TChannel]> {
@@ -174,22 +176,10 @@ function resolveIntegrationForChannel<TChannel extends MetaConversionsChannel>(
   >
 }
 
-async function enqueueSendMetaCapiEvent(
-  event: Pick<MetaCapiEventModel, "id" | "workspaceId">,
-): Promise<void> {
-  await enqueueIntegrationJob(
-    {
-      type: IntegrationJobAction.sendMetaCapiEvent,
-      data: {
-        metaCapiEventId: event.id,
-        workspaceId: event.workspaceId,
-      },
-    },
-    {
-      jobId: `meta-capi-send-${event.id}`,
-    },
-  )
-}
+/** `event` is the stored row; `duplicate` is true when the `sourceKey` already existed. */
+export type EnqueueForIntegrationResult =
+  | { event: MetaCapiEventModel; duplicate: false }
+  | { event: MetaCapiEventModel | null; duplicate: true }
 
 class MetaConversionsService extends BaseService {
   formatUtcDay(date: Date): string {
@@ -226,13 +216,40 @@ class MetaConversionsService extends BaseService {
     input: EnqueueEventInput,
   ): Promise<MetaCapiEventModel | null> {
     const parsed = enqueueEventInput.parse(input)
-    const occurredAt = parsed.occurredAt ?? new Date()
     const integration = await resolveIntegrationForChannel(parsed.channel, {
       inboxId: parsed.inboxId,
       workspaceId: parsed.workspaceId,
     })
     sendAdapterFor(parsed.channel).assertSupported(integration)
 
+    const { event, duplicate } = await this.enqueueForIntegration(
+      parsed,
+      integration,
+    )
+    if (!duplicate) {
+      return event
+    }
+    // Only an unsent event is re-enqueued; the same generation reuses its job.
+    if (event?.capiStatus === "pending") {
+      await enqueueSend(event, event.attempt)
+    }
+    return null
+  }
+
+  /**
+   * Stores the event and queues its send job, for a caller that already loaded
+   * and checked the integration. A duplicate `sourceKey` stores nothing, queues
+   * nothing and returns the row already there (null when it vanished), so each
+   * caller decides whether to re-queue it.
+   *
+   * With `claimToken` the row is stored already claimed (`sending`) and no job
+   * is queued: the caller delivers it itself, and the sweep never redrives it.
+   */
+  async enqueueForIntegration(
+    parsed: ParsedEnqueueEventInput,
+    integration: MetaConversionsIntegration,
+    claim?: { claimToken: string },
+  ): Promise<EnqueueForIntegrationResult> {
     const inserted = await metaCapiEventRepository.insertIgnoreDuplicate({
       workspaceId: parsed.workspaceId,
       channel: parsed.channel,
@@ -245,30 +262,34 @@ class MetaConversionsService extends BaseService {
       currency: parsed.currency ?? null,
       contentCategory: parsed.contentCategory ?? null,
       contentName: parsed.contentName ?? null,
+      orderId: parsed.orderId ?? null,
       value: parsed.value ?? null,
       source: parsed.source,
       sourceKey: parsed.sourceKey,
-      occurredAt,
-      capiStatus: "pending",
+      occurredAt: parsed.occurredAt ?? new Date(),
+      capiStatus: claim ? "sending" : "pending",
+      claimToken: claim?.claimToken ?? null,
+      claimedAt: claim ? new Date() : null,
       capiSentAt: null,
       capiError: null,
+      userData: parsed.userData ?? null,
+      createdById: parsed.createdById ?? null,
+      conversationId: parsed.conversationId ?? null,
     })
 
     if (inserted) {
-      await enqueueSendMetaCapiEvent(inserted)
-      return inserted
+      if (!claim) {
+        await enqueueSend(inserted, inserted.attempt)
+      }
+      return { event: inserted, duplicate: false }
     }
 
-    const existing = await metaCapiEventRepository.findPendingBySourceKey({
+    const existing = await metaCapiEventRepository.findBySourceKey({
       workspaceId: parsed.workspaceId,
       channel: parsed.channel,
       sourceKey: parsed.sourceKey,
     })
-    if (existing) {
-      await enqueueSendMetaCapiEvent(existing)
-    }
-
-    return null
+    return { event: existing, duplicate: true }
   }
 
   async refreshCapiScopeCache<TChannel extends MetaConversionsChannel>(
@@ -732,10 +753,21 @@ class MetaConversionsService extends BaseService {
     return metaCapiEventRepository.findWorkspaceEvent(input)
   }
 
-  updateCapiStatus(input: UpdateCapiStatusInput) {
-    const parsed = updateCapiStatusInput.parse(input)
+  /** Takes the send lease for the job's generation; null when nothing is claimable. */
+  claimForSending(input: MetaCapiLease & { attempt: number }) {
+    return metaCapiEventRepository.claimForSending(input)
+  }
 
-    return metaCapiEventRepository.updateCapiStatus(parsed)
+  /** Ends a lease; null when the lease was lost, in which case nothing was written. */
+  finishSending(input: FinishSendingInput) {
+    return metaCapiEventRepository.finishSending(
+      finishSendingInput.parse(input),
+    )
+  }
+
+  /** Gives the lease back on the same generation so BullMQ's retry can claim it. */
+  releaseClaim(input: MetaCapiLease) {
+    return metaCapiEventRepository.releaseClaim(input)
   }
 }
 

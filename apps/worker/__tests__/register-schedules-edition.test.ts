@@ -70,6 +70,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     unsubscribeExpiredTrials: "unsubscribeExpiredTrials",
     googleAdsHousekeeping: "googleAdsHousekeeping",
     googleAdsSyncSetups: "googleAdsSyncSetups",
+    metaCapiHousekeeping: "metaCapiHousekeeping",
   },
   scheduleQueue: new FakeQueue(),
 }))
@@ -179,6 +180,17 @@ describe("registerSchedules — edition gating", () => {
     expect(names).toContain("purgeExpiredConnectSessions")
     expect(names).toContain("googleAdsHousekeeping")
     expect(names).toContain("googleAdsSyncSetups")
+    expect(names).toContain("metaCapiHousekeeping")
+  })
+
+  test("the meta capi sweep runs every 10 minutes", async () => {
+    envState.NEXT_PUBLIC_EDITION = "community"
+
+    await registerSchedules()
+
+    expect(upsertedRepeatOptionsFor("metaCapiHousekeeping")?.pattern).toBe(
+      "*/10 * * * *",
+    )
   })
 
   test("google ads crons run every 10 minutes and daily at 03:30", async () => {

@@ -9179,6 +9179,57 @@
         "sessionExpired": "Il collegamento ha richiesto troppo tempo o è stato avviato in un'altra scheda. Riprova.",
         "failed": "Impossibile collegare Conversions API. Riprova."
       }
+    },
+    "manualSignal": {
+      "title": "Invia segnale Dataset CAPI",
+      "openLabel": "Invia segnale Dataset CAPI",
+      "settingsLabel": "Apri le impostazioni dell'API Conversions",
+      "signalLabel": "Segnale *",
+      "valueLabel": "Valore dell'ordine (Value) *",
+      "orderIdLabel": "ID ordine (Order ID)",
+      "identifierLabel": "Email o telefono",
+      "currencyLabel": "Valuta",
+      "testMode": "La modalità di test è attiva: gli eventi vanno in Events Manager → Eventi di test, non ai tuoi annunci.",
+      "loadFailed": "Impossibile caricare lo stato dell'API Conversions.",
+      "sendFailed": "Impossibile inviare il segnale. Riprova.",
+      "openAdsTab": "Apri le impostazioni degli annunci",
+      "openErrorLog": "Apri il registro errori",
+      "support": {
+        "unsupportedChannel": "Il canale di questa conversazione non supporta i segnali dell'API Conversions di Meta.",
+        "unsupportedLogin": "Questo account Instagram è stato collegato con Instagram Business Login. Collegalo tramite Facebook per inviare segnali."
+      },
+      "connection": {
+        "notConnected": "L'API Conversions non è collegata per questo canale. Collegala nella scheda Annunci per inviare segnali.",
+        "reconnect": "I permessi dell'API Conversions sono scaduti. Ricollegala nella scheda Annunci per inviare segnali."
+      },
+      "result": {
+        "sending": "Questo segnale è ancora in corso di invio.",
+        "sent": "Segnale inviato a Meta.",
+        "failed": "Il segnale non ha raggiunto Meta.",
+        "unconfirmed": "Meta non ha confermato il segnale.",
+        "alreadyRequested": "Questo segnale è già stato richiesto."
+      },
+      "failureReason": {
+        "notConnected": "L'API Conversions del canale non è collegata.",
+        "noClickId": "Questo contatto non ha alcun clic su un annuncio Click-to-WhatsApp.",
+        "outcomeUnknown": "La consegna è stata interrotta e potrebbe essere arrivata a Meta. Controlla Events Manager prima di inviare di nuovo.",
+        "expired": "Il segnale non è stato consegnato entro 7 giorni ed è stato scartato.",
+        "deliveryFailed": "Meta ha rifiutato il segnale oppure non è raggiungibile."
+      },
+      "errors": {
+        "signalNotManual": "Questo segnale non può essere inviato manualmente.",
+        "channelUnsupported": "Questo canale non supporta i segnali dell'API Conversions di Meta.",
+        "notConnected": "L'API Conversions non è collegata per questo canale.",
+        "reconnectRequired": "L'API Conversions deve essere ricollegata per questo canale.",
+        "clickIdMissing": "I segnali WhatsApp richiedono un clic su un annuncio Click-to-WhatsApp, che questo contatto non ha.",
+        "valueInvalid": "Inserisci un valore d'ordine positivo, ad esempio 19.99.",
+        "currencyInvalid": "Scegli una valuta valida.",
+        "orderIdInvalid": "L'ID ordine deve contenere da 1 a 200 caratteri.",
+        "identifierRequired": "Inserisci un'email o un numero di telefono.",
+        "emailInvalid": "L'indirizzo email non è valido.",
+        "phoneInvalid": "Il numero di telefono non è valido per il paese di questo workspace.",
+        "idempotencyKeyConflict": "Questa richiesta è già stata usata per un altro segnale. Modifica un campo e riprova."
+      }
     }
   },
   "googleAds": {

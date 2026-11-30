@@ -758,6 +758,18 @@ export const registerSchedules = async () => {
   )
 
   await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.metaCapiHousekeeping,
+    { pattern: "*/10 * * * *" },
+    {
+      name: ScheduleJobData.metaCapiHousekeeping,
+      data: {
+        type: ScheduleJobData.metaCapiHousekeeping,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.googleAdsSyncSetups,
     { pattern: "30 3 * * *" },
     {

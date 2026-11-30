@@ -1,7 +1,7 @@
+import { resolveIntegrationCapiConnection } from "@chatbotx.io/business/meta-conversions/connection-state"
 import { notFound } from "next/navigation"
 import { MessengerCapiTab } from "@/features/integration-messenger/components/messenger-capi-tab"
 import { findIntegrationMessenger } from "@/features/integration-messenger/queries"
-import { resolveIntegrationCapiConnection } from "@/features/meta-conversions/lib/resolve-integration-capi-connection"
 import { withWorkspaceIdAndIdSchema } from "@/features/workspaces/schema/resource"
 
 export default async function MessengerAdsPage(props: {
