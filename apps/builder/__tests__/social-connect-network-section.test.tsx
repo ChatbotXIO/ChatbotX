@@ -63,8 +63,12 @@ describe("ConnectNetworkSection", () => {
     act(() =>
       root.render(
         <ConnectNetworkSection
+          canConnect={
+            (options.canManage ?? true) &&
+            !(options.readOnly ?? false) &&
+            (options.creatable ?? true)
+          }
           canManage={options.canManage ?? true}
-          creatable={options.creatable ?? true}
           group={value}
           readOnly={options.readOnly ?? false}
           workspaceId="7"
@@ -145,8 +149,8 @@ describe("ConnectNetworkSection", () => {
     act(() =>
       root.render(
         <ConnectNetworkSection
+          canConnect
           canManage
-          creatable
           group={group()}
           onRetryConnections={onRetry}
           readOnly={false}

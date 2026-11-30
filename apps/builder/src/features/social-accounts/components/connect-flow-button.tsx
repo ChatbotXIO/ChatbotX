@@ -38,7 +38,7 @@ export const ConnectFlowButton = ({
       <Link
         aria-label={ariaLabel}
         className={buttonVariants({ size: "sm", variant })}
-        href={inboxConnectHref(flow, workspaceId)}
+        href={inboxConnectHref(provider, workspaceId)}
       >
         <PlugZapIcon />
         {label}

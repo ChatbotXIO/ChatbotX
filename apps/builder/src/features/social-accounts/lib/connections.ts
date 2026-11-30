@@ -2,8 +2,11 @@ import type {
   ChannelPostConnectionState,
   SocialProvider,
 } from "@chatbotx.io/database/partials"
-import type { PostManagementChannel } from "@chatbotx.io/utils/channel"
 import type { PublishDestinationState } from "@chatbotx.io/utils/publish-destination"
+import {
+  SOCIAL_PROVIDER_INBOX_CHANNEL,
+  socialProviders,
+} from "@chatbotx.io/utils/social-account"
 import type { z } from "zod"
 import type { listChannelPostConnectionsResponse } from "@/features/channel-posts/schema/management"
 import type {
@@ -23,22 +26,6 @@ export type VisibleDestinationState = Exclude<
   PublishDestinationState,
   "inboxDisconnected"
 >
-
-/** The networks the Connect tab lists, in the order it lists them. */
-export const CONNECT_NETWORKS: readonly SocialProvider[] = [
-  "facebook",
-  "instagram",
-  "threads",
-  "tiktok",
-]
-
-/** The post channel (an inbox's channel) behind each network. */
-export const NETWORK_CHANNELS: Record<SocialProvider, PostManagementChannel> = {
-  facebook: "messenger",
-  instagram: "instagram",
-  threads: "threads",
-  tiktok: "tiktok",
-}
 
 type ConnectionGroups = z.infer<typeof listChannelPostConnectionsResponse>
 
@@ -64,23 +51,21 @@ export type VisibleDestination = PublishDestination & {
 }
 
 /** How a network is connected from the Connect tab: an existing flow, never a new one. */
-export type InboxConnectFlow =
-  | { kind: "href"; channelParam: string }
-  | { kind: "instagramDialog" }
+export type InboxConnectFlow = { kind: "href" } | { kind: "instagramDialog" }
 
 export const INBOX_CONNECT_FLOWS: Record<SocialProvider, InboxConnectFlow> = {
-  facebook: { channelParam: "messenger", kind: "href" },
+  facebook: { kind: "href" },
   instagram: { kind: "instagramDialog" },
-  threads: { channelParam: "threads", kind: "href" },
-  tiktok: { channelParam: "tiktok", kind: "href" },
+  threads: { kind: "href" },
+  tiktok: { kind: "href" },
 }
 
 /** The channel create page of a `href` flow: the same address the channel settings use to add one. */
 export const inboxConnectHref = (
-  flow: Extract<InboxConnectFlow, { kind: "href" }>,
+  provider: SocialProvider,
   workspaceId: string,
 ): string =>
-  `/channels/create?channel=${flow.channelParam}&workspaceId=${workspaceId}`
+  `/channels/create?channel=${SOCIAL_PROVIDER_INBOX_CHANNEL[provider]}&workspaceId=${workspaceId}`
 
 export const isInboxProvider = (
   provider: SocialProvider,
@@ -102,11 +87,12 @@ export const toInboxNetworkGroups = (
   groups: PublishDestinationGroups["items"],
   connections: ConnectionGroups["items"] = [],
 ): InboxNetworkGroup[] =>
-  CONNECT_NETWORKS.map((provider) => {
+  socialProviders.options.map((provider) => {
     const group = groups.find((candidate) => candidate.provider === provider)
     const inboxes =
-      connections.find((entry) => entry.channel === NETWORK_CHANNELS[provider])
-        ?.inboxes ?? []
+      connections.find(
+        (entry) => entry.channel === SOCIAL_PROVIDER_INBOX_CHANNEL[provider],
+      )?.inboxes ?? []
     const needsReauthorization = new Set(
       inboxes
         .filter((inbox) => inbox.state === "needsReauthorization")

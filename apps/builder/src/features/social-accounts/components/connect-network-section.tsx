@@ -18,16 +18,16 @@ import { ConnectPageRow } from "./connect-page-row"
  * workspace is read-only, and a channel the tenant hides is not offered.
  */
 export const ConnectNetworkSection = ({
+  canConnect,
   canManage,
-  creatable,
   group,
   onRetryConnections,
   readOnly,
   workspaceId,
 }: {
+  /** Connect and Reconnect are offered: manage rights, not read-only, and the channel-visibility policy lets this workspace create the channel. */
+  canConnect: boolean
   canManage: boolean
-  /** The channel-visibility policy still lets this workspace create the network's channel. */
-  creatable: boolean
   group: InboxNetworkGroup
   /** Set when the connection states could not be read: an empty list is then unknown, not empty. */
   onRetryConnections?: () => void
@@ -37,7 +37,6 @@ export const ConnectNetworkSection = ({
   const t = useTranslations()
   const { provider } = group
   const headingId = `connect-${provider}`
-  const canConnect = canManage && !readOnly && creatable
   const isEmpty =
     group.destinations.length === 0 && group.connections.length === 0
   const label = PROVIDER_LABELS[provider]

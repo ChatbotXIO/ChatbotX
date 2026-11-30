@@ -180,7 +180,7 @@ describe("connect flows", () => {
   test("Facebook, Threads and TikTok reuse the channel create page", () => {
     const flow = (provider: "facebook" | "threads" | "tiktok") => {
       const entry = INBOX_CONNECT_FLOWS[provider]
-      return entry.kind === "href" ? inboxConnectHref(entry, "7") : null
+      return entry.kind === "href" ? inboxConnectHref(provider, "7") : null
     }
     expect(flow("facebook")).toBe(
       "/channels/create?channel=messenger&workspaceId=7",

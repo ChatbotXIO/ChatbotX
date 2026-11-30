@@ -45,15 +45,12 @@ export const ConnectView = ({
       { input: { workspaceId } },
     ),
   )
+  const canConnect = (provider: SocialProvider) =>
+    canManage && !readOnly && creatableProviders.includes(provider)
   const groups = toInboxNetworkGroups(
     destinations.data?.items ?? [],
     connections.data?.items,
-  ).filter((group) =>
-    isNetworkShown(
-      group,
-      canManage && !readOnly && creatableProviders.includes(group.provider),
-    ),
-  )
+  ).filter((group) => isNetworkShown(group, canConnect(group.provider)))
   // The networks are drawn only once both reads settled: before that an empty
   // list is unknown, not empty.
   const isSettled = destinations.isSuccess && !connections.isPending
@@ -100,8 +97,8 @@ export const ConnectView = ({
       ) : null}
       {(isSettled ? groups : []).map((group) => (
         <ConnectNetworkSection
+          canConnect={canConnect(group.provider)}
           canManage={canManage}
-          creatable={creatableProviders.includes(group.provider)}
           group={group}
           key={group.provider}
           onRetryConnections={

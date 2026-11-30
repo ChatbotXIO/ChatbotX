@@ -6,6 +6,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import { type Job, UnrecoverableError } from "bullmq"
 import { normalizeError } from "universal-error-normalizer"
+import { logJobFailed } from "../lib/create-queue-worker"
 import { logger } from "../lib/logger"
 
 /**
@@ -32,17 +33,16 @@ export function handleLowJobFailed(
   job: Job<LowJobData> | undefined,
   err: Error,
 ): void {
-  if (!job) {
+  if (job && isRoutineEnrichmentFailure(job, err)) {
+    logger.warn(
+      {
+        err: normalizeError(err),
+        jobId: job.id,
+        queue: queueNames.enum.low,
+      },
+      "Post description fill failed",
+    )
     return
   }
-  const fields = {
-    err: normalizeError(err),
-    jobId: job.id,
-    queue: queueNames.enum.low,
-  }
-  if (isRoutineEnrichmentFailure(job, err)) {
-    logger.warn(fields, "Post description fill failed")
-    return
-  }
-  logger.error(fields, "Job has failed")
+  logJobFailed(queueNames.enum.low, job, err)
 }

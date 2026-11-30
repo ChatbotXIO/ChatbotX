@@ -187,7 +187,7 @@ class ChannelPostService extends BaseService {
     // owns the single metadata fetch (D4b), so a viral post fetches once.
     const insertedId = await channelPostRepository.insertBare(input)
     if (insertedId) {
-      await this.afterFirstFetch(input, insertedId)
+      await this.afterMetadataFetch(input, insertedId)
       return { id: insertedId, liveStatus: null, settings: NO_COMMENT_SETTINGS }
     }
 
@@ -204,16 +204,16 @@ class ChannelPostService extends BaseService {
     if (!retriedId) {
       throw new Error("Channel post was not available after insert race")
     }
-    await this.afterFirstFetch(input, retriedId)
+    await this.afterMetadataFetch(input, retriedId)
     return { id: retriedId, liveStatus: null, settings: NO_COMMENT_SETTINGS }
   }
 
   /**
-   * The insert winner's single fetch. A post the fetch could not describe gets
+   * The single metadata fetch of the insert winner or the retry-claim winner. A post the fetch could not describe gets
    * a background fill (which also reads its counts); a described one asks for
    * its counts right away.
    */
-  private async afterFirstFetch(
+  private async afterMetadataFetch(
     input: ResolveForCommentInput,
     id: string,
   ): Promise<void> {
@@ -318,19 +318,7 @@ class ChannelPostService extends BaseService {
       }))
 
     if (shouldFetchMetadata) {
-      const outcome = await this.fetchAndSaveMetadata({
-        ...input,
-        id: existing.id,
-      })
-      if (outcome === ChannelPostMetadataOutcome.saved) {
-        await this.requestFreshCounts(existing.id, input.workspaceId)
-      } else {
-        await this.scheduleEnrichment({
-          channel: input.channel,
-          id: existing.id,
-          workspaceId: input.workspaceId,
-        })
-      }
+      await this.afterMetadataFetch(input, existing.id)
     }
 
     return {
