@@ -92,6 +92,7 @@ describe("listConversations / findConversation last-message sinceTime", () => {
     const sharedContactInbox = {
       id: "ci-1",
       contactId: "contact-1",
+      inbox: { id: "inbox-1" },
       lastMessageAt: new Date("2026-06-10T00:00:00Z"),
     }
     const olderCommentConversation = {
@@ -149,6 +150,7 @@ describe("listConversations / findConversation last-message sinceTime", () => {
         {
           id: "ci-1",
           contactId: "contact-1",
+          inbox: { id: "inbox-1" },
           lastMessageAt: new Date("2026-06-10T00:00:00Z"),
         },
       ],
@@ -392,11 +394,13 @@ describe("listConversations / findConversation attachment count", () => {
       contactInboxes: [
         {
           id: "ci-old",
+          inbox: { id: "inbox-1" },
           channel: "messenger",
           lastMessageAt: new Date("2026-01-01T00:00:00Z"),
         },
         {
           id: "ci-new",
+          inbox: { id: "inbox-1" },
           channel: "instagram",
           lastMessageAt: new Date("2026-02-01T00:00:00Z"),
         },
@@ -435,6 +439,7 @@ describe("listConversations / findConversation attachment count", () => {
         {
           id: "ci-1",
           channel: "messenger",
+          inbox: { id: "inbox-1" },
           lastMessageAt: new Date("2026-01-01T00:00:00Z"),
         },
       ],
@@ -451,6 +456,47 @@ describe("listConversations / findConversation attachment count", () => {
     )
 
     expect(result.data[0]?.contact?.avatar).toBe("avatars/contact-1.png")
+  })
+
+  test("exposes the WhatsApp integration id without leaking the relation into inbox", async () => {
+    const conversation = {
+      id: "conv-1",
+      contactId: "contact-1",
+      lastActivityAt: new Date("2026-01-01T00:00:00Z"),
+      contactInboxes: [
+        {
+          id: "ci-wa",
+          channel: "whatsapp",
+          inbox: { id: "inbox-wa", integrationWhatsapp: { id: "wa-9" } },
+          lastMessageAt: new Date("2026-01-01T00:00:00Z"),
+        },
+        {
+          id: "ci-ms",
+          channel: "messenger",
+          inbox: { id: "inbox-ms" },
+          lastMessageAt: new Date("2026-01-01T00:00:00Z"),
+        },
+      ],
+      contact: null,
+      assignedUser: null,
+      assignedInboxTeam: null,
+      conversationParticipants: [],
+    }
+    mocks.findManyQuery.mockResolvedValue([conversation])
+
+    const result = await listConversations(
+      { workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
+
+    const [whatsapp, messenger] = result.data[0]?.contactInboxes ?? []
+    expect(whatsapp?.integrationWhatsappId).toBe("wa-9")
+    expect(whatsapp?.inbox).not.toHaveProperty("integrationWhatsapp")
+    expect(messenger?.integrationWhatsappId).toBeNull()
+    expect(whatsapp?.messagingWindow.closedSendOptions).toEqual([
+      "whatsappTemplate",
+      "whatsappTemplateFlow",
+    ])
   })
 
   test("returns null for a WhatsApp contact without an avatar or contact inbox", async () => {

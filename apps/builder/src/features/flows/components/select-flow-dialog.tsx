@@ -1,5 +1,6 @@
 "use client"
 
+import { stepTypes } from "@chatbotx.io/flow-config"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -32,10 +33,7 @@ import {
   isConversationActive,
 } from "@/features/conversations/utils/bot-state"
 import { createMessageAction } from "@/features/messages/actions/create-message.action"
-import {
-  useWhatsappTemplatesForInbox,
-  WhatsappTemplateSendTab,
-} from "@/features/messages/components/whatsapp-template-send-tab"
+import { WhatsappTemplateSendTab } from "@/features/messages/components/whatsapp-template-send-tab"
 import { createMessageRequest } from "@/features/messages/schema/mutation"
 import {
   useFlowNodesSelectOptions,
@@ -60,8 +58,12 @@ export function SelectFlowDialog({
 }) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
+  // Only WhatsApp has a template-send tab; other template-first channels
+  // (Messenger) get the scoped flow lists alone.
+  const hasTemplateTab =
+    templateStartType === stepTypes.enum.sendWaTemplateMessage
   const [activeTab, setActiveTab] = useState(
-    templateStartType ? "template" : "flows",
+    hasTemplateTab ? "template" : "flows",
   )
 
   const { activeConversationId, conversations, updateConversation } =
@@ -72,35 +74,31 @@ export function SelectFlowDialog({
     [conversations, activeConversationId],
   )
 
-  // The WhatsApp inbox backing this conversation.
-  const whatsappInboxId = useMemo(
-    () =>
-      conversation?.contactInboxes.find((ci) => ci.channel === "whatsapp")
-        ?.inboxId,
+  // The WhatsApp contact inbox backing this conversation: its inbox id feeds
+  // the template tab, its integration id (served with the conversation) scopes
+  // the flow lists.
+  const whatsappContactInbox = useMemo(
+    () => conversation?.contactInboxes.find((ci) => ci.channel === "whatsapp"),
     [conversation],
   )
+  const whatsappInboxId = whatsappContactInbox?.inboxId
+  const integrationWhatsappId =
+    whatsappContactInbox?.integrationWhatsappId ?? undefined
 
-  // The template tab lists this inbox's approved templates; its integration id
-  // (derived from those templates) also scopes the Flow/Node tabs — no separate
-  // resolver call, reusing the one query that already works by inbox.
-  const { integrationWhatsappId } = useWhatsappTemplatesForInbox(
-    conversation?.workspaceId ?? "",
-    whatsappInboxId,
-    open && Boolean(templateStartType),
-  )
-
-  // In the standby composer (templateStartType set) every tab is scoped to this
-  // conversation's WhatsApp number: only template-first flows of that
-  // integration are sendable while a partner holds the thread, so Flows and
-  // Node are narrowed the same way as Template. The normal composer passes no
-  // scope, so all flows are offered.
+  // In the standby composer (templateStartType set) every tab is scoped to the
+  // sendable template-first flows: only those can go out while a partner holds
+  // the thread, so Flows and Node are narrowed the same way as Template. The
+  // normal composer passes no scope, so all flows are offered.
   const scopedFilter = templateStartType
-    ? { startType: templateStartType, integrationWhatsappId }
+    ? {
+        startType: templateStartType,
+        ...(hasTemplateTab ? { integrationWhatsappId } : {}),
+      }
     : undefined
-  // Hold the scoped queries until the integration resolves: without it the
-  // backend returns an empty list, so an early fetch only re-runs.
+  // WhatsApp flows are scoped to the number, so hold the scoped queries until
+  // the integration id is known: without it the backend returns an empty list.
   const scopedEnabled =
-    open && (!templateStartType || Boolean(integrationWhatsappId))
+    open && (!hasTemplateTab || Boolean(integrationWhatsappId))
 
   const flowOptions = useFlowSelectOptions({
     enabled: scopedEnabled,
@@ -198,10 +196,10 @@ export function SelectFlowDialog({
         >
           <TabsList
             className={`grid w-full ${
-              templateStartType ? "grid-cols-3" : "grid-cols-2"
+              hasTemplateTab ? "grid-cols-3" : "grid-cols-2"
             }`}
           >
-            {templateStartType && (
+            {hasTemplateTab && (
               <TabsTrigger value="template">
                 {t("fields.template.label")}
               </TabsTrigger>
@@ -212,7 +210,7 @@ export function SelectFlowDialog({
 
           {/* The template tab sends a real WhatsApp template (its own form),
               so it stays outside the flow/node picker's form. */}
-          {templateStartType && (
+          {hasTemplateTab && (
             <TabsContent className="mt-4" value="template">
               <WhatsappTemplateSendTab
                 conversationId={conversation?.id ?? ""}

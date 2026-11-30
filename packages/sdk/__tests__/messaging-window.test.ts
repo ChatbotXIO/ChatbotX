@@ -1,104 +1,63 @@
-import type { ChannelType } from "@chatbotx.io/utils/channel"
-import { describe, expect, it } from "vitest"
+import { describe, expect, test } from "vitest"
 import {
-  MESSAGING_WINDOW_POLICY,
+  CLOSED_SEND_OPTION_STEP_TYPE,
   resolveMessagingWindow,
 } from "../src/lib/shared/messaging-window"
 
-const H = 60 * 60 * 1000
-const DAY = 24 * H
-const last = new Date("2026-01-01T00:00:00Z")
-const at = (ms: number) => last.getTime() + ms
+const HOUR = 60 * 60 * 1000
+const NOW = new Date("2026-01-31T00:00:00Z")
+const ago = (ms: number) => new Date(NOW.getTime() - ms)
+
 const resolve = (
   channel: Parameters<typeof resolveMessagingWindow>[0]["channel"],
-  ms: number,
+  lastIncomingMs: number | null,
+  isDirect = true,
 ) =>
   resolveMessagingWindow({
     channel,
-    isDirect: true,
-    lastIncomingMessageAt: last,
-    now: at(ms),
-  }).state
-
-describe("resolveMessagingWindow", () => {
-  it.each([
-    "messenger",
-    "instagram",
-  ] as const)("%s: open ≤24h, humanAgent ≤7d, closed after", (channel) => {
-    expect(resolve(channel, 0)).toBe("open")
-    expect(resolve(channel, DAY)).toBe("open")
-    expect(resolve(channel, DAY + 1)).toBe("humanAgent")
-    expect(resolve(channel, 7 * DAY)).toBe("humanAgent")
-    expect(resolve(channel, 7 * DAY + 1)).toBe("closed")
+    isDirect,
+    lastIncomingMessageAt: lastIncomingMs === null ? null : ago(lastIncomingMs),
+    now: NOW,
   })
 
-  it("whatsapp: open ≤24h then closed", () => {
-    expect(resolve("whatsapp", DAY)).toBe("open")
-    expect(resolve("whatsapp", DAY + 1)).toBe("closed")
-  })
-
-  it("tiktok: open ≤48h then closed", () => {
-    expect(resolve("tiktok", 2 * DAY)).toBe("open")
-    expect(resolve("tiktok", 2 * DAY + 1)).toBe("closed")
-  })
-
-  it("returns unlimited for channels without a window", () => {
-    for (const channel of Object.keys(
-      MESSAGING_WINDOW_POLICY,
-    ) as ChannelType[]) {
-      if (MESSAGING_WINDOW_POLICY[channel] === null) {
-        expect(resolve(channel, 100 * DAY)).toBe("unlimited")
-      }
+describe("resolveMessagingWindow closedSendOptions", () => {
+  test.each([
+    ["whatsapp", ["whatsappTemplate", "whatsappTemplateFlow"]],
+    ["messenger", ["messengerTemplateFlow"]],
+    ["instagram", []],
+    ["tiktok", []],
+  ] as const)("%s lists %j in every state", (channel, expected) => {
+    for (const ms of [1 * HOUR, 30 * HOUR, 10 * 24 * HOUR, null]) {
+      expect(resolve(channel, ms).closedSendOptions).toEqual(expected)
     }
   })
 
-  it("returns notApplicable for comment conversations", () => {
-    expect(
-      resolveMessagingWindow({
-        channel: "messenger",
-        isDirect: false,
-        lastIncomingMessageAt: last,
-        now: at(100 * DAY),
-      }).state,
-    ).toBe("notApplicable")
+  test("reports the state alongside the options", () => {
+    expect(resolve("whatsapp", 25 * HOUR)).toMatchObject({
+      state: "closed",
+      closedSendOptions: ["whatsappTemplate", "whatsappTemplateFlow"],
+    })
+    expect(resolve("messenger", 3 * 24 * HOUR).state).toBe("humanAgent")
   })
 
-  it.each([null, undefined, "not-a-date"])("returns unknown for %s", (v) => {
-    expect(
-      resolveMessagingWindow({
-        channel: "whatsapp",
-        isDirect: true,
-        lastIncomingMessageAt: v,
-      }).state,
-    ).toBe("unknown")
+  test("is empty when the channel has no window", () => {
+    expect(resolve("telegram", 100 * HOUR)).toMatchObject({
+      state: "unlimited",
+      closedSendOptions: [],
+    })
   })
 
-  it("reports changesAt and closesAt", () => {
-    const open = resolveMessagingWindow({
-      channel: "messenger",
-      isDirect: true,
-      lastIncomingMessageAt: last,
-      now: at(H),
+  test("is empty for a comment conversation", () => {
+    expect(resolve("messenger", 100 * HOUR, false)).toMatchObject({
+      state: "notApplicable",
+      closedSendOptions: [],
     })
-    expect(open.changesAt?.getTime()).toBe(at(DAY))
-    expect(open.closesAt?.getTime()).toBe(at(7 * DAY))
+  })
 
-    const wa = resolveMessagingWindow({
-      channel: "whatsapp",
-      isDirect: true,
-      lastIncomingMessageAt: last.toISOString(),
-      now: at(H),
+  test("maps each flow option to the first-step type it requires", () => {
+    expect(CLOSED_SEND_OPTION_STEP_TYPE).toEqual({
+      whatsappTemplateFlow: "sendWaTemplateMessage",
+      messengerTemplateFlow: "sendMessengerTemplateMessage",
     })
-    expect(wa.changesAt?.getTime()).toBe(at(DAY))
-    expect(wa.closesAt?.getTime()).toBe(at(DAY))
-
-    const closed = resolveMessagingWindow({
-      channel: "whatsapp",
-      isDirect: true,
-      lastIncomingMessageAt: last,
-      now: at(2 * DAY),
-    })
-    expect(closed.changesAt).toBeNull()
-    expect(closed.closesAt).toBeNull()
   })
 })

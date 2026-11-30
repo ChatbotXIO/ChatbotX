@@ -161,7 +161,9 @@ type ConversationWithRelations<W extends ConversationWithConfig> =
 
 export type ConversationWithFullRelations = ConversationModel & {
   contact: ContactWithFullRelations | null
-  contactInboxes: (ContactInboxModel & { inbox: InboxModel })[]
+  contactInboxes: (ContactInboxModel & {
+    inbox: InboxModel & { integrationWhatsapp?: { id: string } | null }
+  })[]
   messages: MessageModel[]
   assignedUser: UserModel | null
   assignedInboxTeam: InboxTeamModel | null
@@ -928,7 +930,11 @@ class ConversationService extends BaseService {
         },
         contactInboxes: {
           columns: contactInboxOperationalColumns,
-          with: { inbox: true },
+          with: {
+            inbox: {
+              with: { integrationWhatsapp: { columns: { id: true } } },
+            },
+          },
         },
         messages: true,
         assignedUser: { columns: userColumnsWithoutSecrets },

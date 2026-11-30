@@ -2,8 +2,11 @@ import type {
   ContactInboxModel,
   ConversationModel,
 } from "@chatbotx.io/database/types"
-import { type FlowNode, stepTypes } from "@chatbotx.io/flow-config"
-import { resolveConversationMessagingWindow } from "@chatbotx.io/sdk"
+import type { FlowNode } from "@chatbotx.io/flow-config"
+import {
+  CLOSED_SEND_OPTION_STEP_TYPE,
+  resolveConversationMessagingWindow,
+} from "@chatbotx.io/sdk"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { messagingWindowClosedException } from "../errors"
 import { flowService } from "../flow/service"
@@ -17,10 +20,13 @@ interface AssertManualSendWindowOpenProps {
   workspaceId: string
 }
 
-const TEMPLATE_STEP_TYPES: ReadonlySet<string> = new Set([
-  stepTypes.enum.sendWaTemplateMessage,
-  stepTypes.enum.sendMessengerTemplateMessage,
-])
+/** First-step types a closed window still lets through, per `closedSendOptions`. */
+const allowedStepTypes = (options: readonly string[]): ReadonlySet<string> =>
+  new Set(
+    Object.entries(CLOSED_SEND_OPTION_STEP_TYPE)
+      .filter(([option]) => options.includes(option))
+      .map(([, stepType]) => stepType),
+  )
 
 /**
  * Front gate for a manual (Inbox / API) send: refuses with a 409 before
@@ -36,7 +42,7 @@ export async function assertManualSendWindowOpen(
   if (!isManualSend(props.sendFrom)) {
     return
   }
-  const { state } = resolveConversationMessagingWindow({
+  const { state, closedSendOptions } = resolveConversationMessagingWindow({
     channel: props.contactInbox.channel,
     sourceId: props.conversation.sourceId,
     lastIncomingMessageAt: props.contactInbox.lastIncomingMessageAt,
@@ -44,18 +50,23 @@ export async function assertManualSendWindowOpen(
   if (state !== "closed") {
     return
   }
-  if (await startsWithTemplateStep(props)) {
+  if (
+    await startsWithTemplateStep(props, allowedStepTypes(closedSendOptions))
+  ) {
     return
   }
   throw messagingWindowClosedException(props.contactInbox.channel)
 }
 
-async function startsWithTemplateStep(props: {
-  input: { flowId?: string; nodeId?: string }
-  workspaceId: string
-}): Promise<boolean> {
+async function startsWithTemplateStep(
+  props: {
+    input: { flowId?: string; nodeId?: string }
+    workspaceId: string
+  },
+  stepTypesAllowed: ReadonlySet<string>,
+): Promise<boolean> {
   const { flowId, nodeId } = props.input
-  if (!flowId) {
+  if (!flowId || stepTypesAllowed.size === 0) {
     return false
   }
   const flow = await flowService.findActiveById({
@@ -76,5 +87,5 @@ async function startsWithTemplateStep(props: {
     node?.data.details && "steps" in node.data.details
       ? node.data.details.steps[0]
       : undefined
-  return firstStep !== undefined && TEMPLATE_STEP_TYPES.has(firstStep.stepType)
+  return firstStep !== undefined && stepTypesAllowed.has(firstStep.stepType)
 }

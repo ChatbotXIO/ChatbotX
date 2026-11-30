@@ -1,3 +1,4 @@
+import { stepTypes } from "@chatbotx.io/flow-config"
 import { type ChannelType, channelTypes } from "@chatbotx.io/utils/channel"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { ChannelError } from "../channel-error"
@@ -25,15 +26,33 @@ export type MessagingWindowState =
   /** The contact's last incoming message is unknown. */
   | "unknown"
 
+/** What a manual send may still be once the window is `closed`. */
+export type ClosedSendOption =
+  /** An approved WhatsApp template message. */
+  | "whatsappTemplate"
+  /** A flow whose first step sends a WhatsApp template. */
+  | "whatsappTemplateFlow"
+  /** A flow whose first step sends a Messenger template. */
+  | "messengerTemplateFlow"
+
+/** First-step type a flow needs to qualify for each flow-based option. */
+export const CLOSED_SEND_OPTION_STEP_TYPE = {
+  whatsappTemplateFlow: stepTypes.enum.sendWaTemplateMessage,
+  messengerTemplateFlow: stepTypes.enum.sendMessengerTemplateMessage,
+} as const
+
 export interface MessagingWindow {
   /** Next moment the state changes (open → humanAgent / closed); null if it never does. */
   changesAt: Date | null
+  /** Sends still allowed once closed, whatever the current state; `[]` = none. */
+  closedSendOptions: readonly ClosedSendOption[]
   /** Absolute moment the window closes for good; null if it does not close. */
   closesAt: Date | null
   state: MessagingWindowState
 }
 
 interface ChannelWindowPolicy {
+  closedSendOptions: readonly ClosedSendOption[]
   humanAgentMs?: number
   standardMs: number
 }
@@ -47,15 +66,20 @@ export const MESSAGING_WINDOW_POLICY: Record<
   ChannelWindowPolicy | null
 > = {
   messenger: {
+    closedSendOptions: ["messengerTemplateFlow"],
     standardMs: META_RESPONSE_WINDOW_MS,
     humanAgentMs: META_HUMAN_AGENT_WINDOW_MS,
   },
   instagram: {
+    closedSendOptions: [],
     standardMs: META_RESPONSE_WINDOW_MS,
     humanAgentMs: META_HUMAN_AGENT_WINDOW_MS,
   },
-  whatsapp: { standardMs: META_RESPONSE_WINDOW_MS },
-  tiktok: { standardMs: TIKTOK_REPLY_WINDOW_MS },
+  whatsapp: {
+    closedSendOptions: ["whatsappTemplate", "whatsappTemplateFlow"],
+    standardMs: META_RESPONSE_WINDOW_MS,
+  },
+  tiktok: { closedSendOptions: [], standardMs: TIKTOK_REPLY_WINDOW_MS },
   api: null,
   omnichannel: null,
   webchat: null,
@@ -72,7 +96,11 @@ export const isDirectConversationSource = (
 ): boolean =>
   sourceId === null || sourceId === undefined || sourceId.startsWith("email:")
 
-const NO_CHANGE = { changesAt: null, closesAt: null } as const
+const NO_CHANGE = {
+  changesAt: null,
+  closesAt: null,
+  closedSendOptions: [],
+} as const
 
 export function resolveMessagingWindow(input: {
   channel: ChannelType
@@ -88,9 +116,10 @@ export function resolveMessagingWindow(input: {
   if (!policy) {
     return { state: "unlimited", ...NO_CHANGE }
   }
+  const { closedSendOptions } = policy
   const last = normalizeLastIncomingMessageAt(input.lastIncomingMessageAt)
   if (!last) {
-    return { state: "unknown", ...NO_CHANGE }
+    return { state: "unknown", ...NO_CHANGE, closedSendOptions }
   }
 
   let nowMs = Date.now()
@@ -107,12 +136,22 @@ export function resolveMessagingWindow(input: {
   )
 
   if (elapsedMs <= policy.standardMs) {
-    return { state: "open", changesAt: standardEnd, closesAt: closeEnd }
+    return {
+      state: "open",
+      changesAt: standardEnd,
+      closesAt: closeEnd,
+      closedSendOptions,
+    }
   }
   if (policy.humanAgentMs !== undefined && elapsedMs <= policy.humanAgentMs) {
-    return { state: "humanAgent", changesAt: closeEnd, closesAt: closeEnd }
+    return {
+      state: "humanAgent",
+      changesAt: closeEnd,
+      closesAt: closeEnd,
+      closedSendOptions,
+    }
   }
-  return { state: "closed", ...NO_CHANGE }
+  return { state: "closed", ...NO_CHANGE, closedSendOptions }
 }
 
 /**

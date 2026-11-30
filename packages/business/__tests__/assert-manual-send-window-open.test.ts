@@ -117,4 +117,37 @@ describe("assertManualSendWindowOpen", () => {
       check("whatsapp", 25 * HOUR, { input: { flowId: "f1" } }),
     ).rejects.toMatchObject({ code: "messagingWindowClosed" })
   })
+
+  const flowStartingWith = (stepType: string) => {
+    findActiveById.mockResolvedValue({ currentVersionId: "v1" })
+    findByIdForWorkspace.mockResolvedValue({
+      nodes: [
+        {
+          id: "start",
+          data: { isStartNode: true, details: { steps: [{ stepType }] } },
+        },
+      ],
+    })
+  }
+
+  it("allows a closed Messenger window for a Messenger-template flow", async () => {
+    flowStartingWith("sendMessengerTemplateMessage")
+    await expect(
+      check("messenger", 8 * 24 * HOUR, { input: { flowId: "f1" } }),
+    ).resolves.toBeUndefined()
+  })
+
+  it("rejects a WhatsApp-template flow on a closed Messenger window", async () => {
+    flowStartingWith("sendWaTemplateMessage")
+    await expect(
+      check("messenger", 8 * 24 * HOUR, { input: { flowId: "f1" } }),
+    ).rejects.toMatchObject({ code: "messagingWindowClosed" })
+  })
+
+  it("rejects any flow on a closed Instagram window", async () => {
+    flowStartingWith("sendMessengerTemplateMessage")
+    await expect(
+      check("instagram", 8 * 24 * HOUR, { input: { flowId: "f1" } }),
+    ).rejects.toMatchObject({ code: "messagingWindowClosed" })
+  })
 })
