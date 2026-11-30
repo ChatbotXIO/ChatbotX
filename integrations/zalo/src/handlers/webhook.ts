@@ -10,12 +10,12 @@ import { sha256Hex, timingSafeStringEqual } from "../lib/webhook"
 import type { ZaloConfig } from "../schema/definition"
 import {
   TAG_EVENT_NAMES,
+  ZALO_OA_SEND_EVENT_PREFIX,
   type ZaloWebhookEvent,
   zaloWebhookEventSchema,
 } from "../schema/webhook"
 
 const TAG_EVENT_NAME_SET = new Set<string>(TAG_EVENT_NAMES)
-const ZALO_OA_SEND_EVENT_PREFIX = "oa_send"
 
 /** Zalo sends `timestamp` as epoch milliseconds in a string. */
 const zaloTimestampToIso = (timestamp: string | undefined): string => {

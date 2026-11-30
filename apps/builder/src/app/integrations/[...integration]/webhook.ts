@@ -266,7 +266,11 @@ export const handleWebhook = async (
     return credentialId ? notConfigured() : handleThreadsWebhook(req)
   }
 
-  await logWebhookRequestBody(integrationType, req)
+  await logWebhookRequestBody(
+    integrationType,
+    req,
+    integrations[integrationType as IntegrationKey]?.webhookEcho,
+  )
 
   // Telegram uses per-bot config (not org-level settings)
   if (integrationType === "telegram") {

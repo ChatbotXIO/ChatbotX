@@ -7,6 +7,7 @@ const findIntegrationWhatsappById = vi.fn()
 const markWhatsappWebhookVerified = vi.fn()
 const handleRequest = vi.fn()
 const logWebhookRequestBody = vi.fn()
+const whatsappWebhookEcho = { markers: [], isEchoOnly: () => false }
 const loggerWarn = vi.fn()
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -17,7 +18,9 @@ vi.mock("@chatbotx.io/business", () => ({
 }))
 
 vi.mock("@/integration", () => ({
-  integrations: { whatsapp: { handleRequest } },
+  integrations: {
+    whatsapp: { handleRequest, webhookEcho: whatsappWebhookEcho },
+  },
 }))
 
 vi.mock("@/lib/log", () => ({
@@ -147,6 +150,7 @@ describe("whatsapp manual webhook route — POST", () => {
     expect(logWebhookRequestBody).toHaveBeenCalledWith(
       "whatsapp",
       expect.anything(),
+      whatsappWebhookEcho,
     )
   })
 

@@ -166,6 +166,9 @@ export type TiktokDmMessageContent = z.infer<
 
 // ─── Comment webhook (`comment.update`) ───────────────────────────────────────
 
+/** Echo of a message the business sent through the API. */
+export const TIKTOK_ECHO_EVENT = "im_send_msg"
+
 export const TIKTOK_COMMENT_EVENT = "comment.update"
 
 /**

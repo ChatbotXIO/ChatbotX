@@ -29,6 +29,9 @@ export const META_FIRST_PARTY_ECHO_APP_IDS: ReadonlySet<string> = new Set([
   "26390203743090",
 ])
 
+/** Marketing Messages echoes arrive as `messaging[]` items with this `field`. */
+export const MARKETING_MESSAGE_ECHOES_FIELD = "marketing_message_echoes"
+
 export type MessengerConfig = Oauth2Config & {
   verifyToken?: string
   version: string

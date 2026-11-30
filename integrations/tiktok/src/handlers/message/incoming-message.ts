@@ -10,6 +10,7 @@ import { TiktokException } from "../../exception"
 import { logger } from "../../lib/logger"
 import type { TiktokAuthValue, TiktokDmMessageContent } from "../../schema"
 import {
+  TIKTOK_ECHO_EVENT,
   tiktokDmMessageContentSchema,
   tiktokWebhookEventSchema,
 } from "../../schema"
@@ -78,7 +79,7 @@ export const receiveMessage: MessageHandlers<TiktokAuthValue>["receiveMessage"] 
     const content = messageContent.data
 
     // im_send_msg is an echo: the business sent this message via API
-    const isEcho = event.event === "im_send_msg"
+    const isEcho = event.event === TIKTOK_ECHO_EVENT
 
     const sharedPost =
       content.type === "share_post" ? resolveSharedPost(content) : undefined
