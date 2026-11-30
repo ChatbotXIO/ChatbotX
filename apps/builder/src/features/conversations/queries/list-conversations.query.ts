@@ -52,15 +52,12 @@ const DEFAULT_PER_PAGE = 20
 const resolveContactInboxMessagingWindow = (
   contactInbox: ContactInboxOperationalModel,
   conversationSourceId: string | null,
-) => {
-  const window = resolveConversationMessagingWindow({
+) =>
+  resolveConversationMessagingWindow({
     channel: contactInbox.channel,
     sourceId: conversationSourceId,
     lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
   })
-  // The SDK policy list is readonly; the response resource is a plain array.
-  return { ...window, closedSendOptions: [...window.closedSendOptions] }
-}
 
 const mapConversationContactInbox = (
   contactInbox: ContactInboxOperationalModel & { inbox: InboxModel },

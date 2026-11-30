@@ -71,6 +71,7 @@ export const messagingWindowResource = z.object({
     ),
   closedSendOptions: z
     .array(z.enum(CLOSED_SEND_OPTIONS))
+    .readonly()
     .describe(
       "What a manual send may still be once `state` is `closed`, independent of the current state: `whatsappTemplate` (an approved WhatsApp template via `messages.sendWhatsappTemplate`), `whatsappTemplateFlow` (a flow whose first step sends a WhatsApp template), `messengerTemplateFlow` (a flow whose first step sends a Messenger template). Empty: nothing can be sent once closed. Ignore unknown values.",
     ),

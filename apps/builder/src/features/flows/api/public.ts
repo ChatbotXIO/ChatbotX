@@ -124,7 +124,7 @@ export const flowsPublicRouter = {
           ])
           .optional()
           .describe(
-            "Only flows whose start node, in the draft or the published version, has a step that sends this kind of template message. `sendWaTemplateMessage` also needs `integrationWhatsappId`, otherwise nothing matches.",
+            "Only flows whose start node, in the draft or the published version, has a step that sends this kind of template message. `sendWaTemplateMessage` also needs `integrationWhatsappId` or `inboxId`, otherwise nothing matches.",
           ),
         integrationWhatsappId: zodBigintAsString()
           .optional()

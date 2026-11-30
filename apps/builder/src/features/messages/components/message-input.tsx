@@ -589,12 +589,12 @@ export const MessageInput = () => {
   }, [windowChangesAtMs])
 
   const isMessagingWindowClosed = messagingWindow?.state === "closed"
-  // Meta DMs close after the 7-day human-agent window; the copy differs.
   // Outside the window only a template-first flow can be sent, if the channel
   // allows one (`closedSendOptions`).
   const [templateStartType] = closedSendOptionStepTypes(
     messagingWindow.closedSendOptions,
   )
+  // Meta DMs close after the 7-day human-agent window; the copy differs.
   const isMetaDmWindowClosed =
     isMessagingWindowClosed &&
     (channel === "messenger" || channel === "instagram")

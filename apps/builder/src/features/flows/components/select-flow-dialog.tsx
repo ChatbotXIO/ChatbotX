@@ -68,26 +68,28 @@ export function SelectFlowDialog({
   // Only a channel whose policy allows `whatsappTemplate` has a template-send
   // tab; other template-first channels (Messenger) get the scoped flow lists
   // alone.
+  // Same contact inbox the composer reads, so dialog and composer agree.
+  const contactInbox = conversation?.contactInboxes[0]
   const hasTemplateTab =
     Boolean(templateStartType) &&
     Boolean(
-      conversation?.contactInboxes.some((ci) =>
-        ci.messagingWindow.closedSendOptions.includes("whatsappTemplate"),
+      contactInbox?.messagingWindow.closedSendOptions.includes(
+        "whatsappTemplate",
       ),
     )
   const [activeTab, setActiveTab] = useState(
     hasTemplateTab ? "template" : "flows",
   )
+  // The conversation can change while mounted (no key on the composer): never
+  // show the template tab's value once that tab is gone.
+  const currentTab =
+    !hasTemplateTab && activeTab === "template" ? "flows" : activeTab
 
   // The WhatsApp inbox backing this conversation. It feeds the template tab
   // and scopes the flow lists server-side (the service resolves the number's
   // integration from it), so the conversation carries no integration relation.
-  const whatsappInboxId = useMemo(
-    () =>
-      conversation?.contactInboxes.find((ci) => ci.channel === "whatsapp")
-        ?.inboxId,
-    [conversation],
-  )
+  const whatsappInboxId =
+    contactInbox?.channel === "whatsapp" ? contactInbox.inboxId : undefined
 
   // In the standby composer (templateStartType set) every tab is scoped to the
   // sendable template-first flows: only those can go out while a partner holds
@@ -195,7 +197,7 @@ export function SelectFlowDialog({
             setActiveTab(value)
             resetFormAndAction()
           }}
-          value={activeTab}
+          value={currentTab}
         >
           <TabsList
             className={`grid w-full ${
@@ -248,7 +250,7 @@ export function SelectFlowDialog({
                 />
               </TabsContent>
 
-              {activeTab !== "template" && (
+              {currentTab !== "template" && (
                 <div className="flex justify-end gap-2">
                   <DialogClose
                     render={

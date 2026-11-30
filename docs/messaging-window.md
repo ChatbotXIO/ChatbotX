@@ -81,6 +81,9 @@ returns an empty list). Conversations carry no integration relation.
    (`messages.create`, `contacts.sendMessage`, the Inbox action),
    `contacts.sendFlow` and `contacts.triggerAutoReply`. It is deliberately not
    inside `createOutgoing`, so system sends cannot throw in their own flow.
+   A flow that starts with the other channel's template type (a WhatsApp
+   template flow on Messenger, a Messenger template flow on WhatsApp/Instagram)
+   now gets this 409 up front; before, it was queued and delivered nothing.
 2. **Last line, in the worker** - the window can close while a job waits in the
    queue:
    - Messenger / Instagram: `resolveMessagingPolicy` maps the state to
