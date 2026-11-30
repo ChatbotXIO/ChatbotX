@@ -27,6 +27,7 @@ import type { z } from "zod"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { useManagedPostActions } from "../hooks/use-managed-post-actions"
 import { capabilityOfChannel } from "../lib/post-capability"
+import { formatPostTitle } from "../lib/post-title"
 import { resolvePostTile } from "../lib/post-type-style"
 import type { PostsExportKind } from "../lib/posts-list-input"
 import type { channelPostManagementItem } from "../schema/management"
@@ -109,7 +110,7 @@ export const PostRow = ({
   const capability = capabilityOfChannel(post.channel)
   const settingsEnabled = capability?.commentSettings === true && !readOnly
   const display = resolvePostTile(post)
-  const title = post.caption || t("posts.noCaption")
+  const title = formatPostTitle(post, t)
 
   return (
     <div

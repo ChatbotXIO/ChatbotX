@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Şərhi olmayan paylaşımları da göstər",
     "noCaption": "Mətn yoxdur",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "Canlı yayım",
     "empty": "Bu filtrlərə uyğun paylaşım yoxdur.",
     "loadMore": "Daha çox yüklə",

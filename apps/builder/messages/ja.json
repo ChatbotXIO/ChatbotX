@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "コメントのない投稿も表示",
     "noCaption": "テキストなし",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "ライブ配信中",
     "empty": "条件に一致する投稿はありません。",
     "loadMore": "さらに読み込む",

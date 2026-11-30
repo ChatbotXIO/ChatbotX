@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Auch Beiträge ohne Kommentare anzeigen",
     "noCaption": "Kein Text",
+    "untitledPost": "{type} auf {network} · {id}",
     "liveNow": "Live",
     "empty": "Keine Beiträge entsprechen diesen Filtern.",
     "loadMore": "Mehr laden",

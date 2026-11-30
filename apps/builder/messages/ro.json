@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Arată și postările fără comentarii",
     "noCaption": "Fără text",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "În direct",
     "empty": "Nicio postare nu corespunde filtrelor.",
     "loadMore": "Încarcă mai multe",

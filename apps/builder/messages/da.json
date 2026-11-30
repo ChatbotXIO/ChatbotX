@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Vis også opslag uden kommentarer",
     "noCaption": "Ingen tekst",
+    "untitledPost": "{type} på {network} · {id}",
     "liveNow": "Live",
     "empty": "Ingen opslag matcher disse filtre.",
     "loadMore": "Indlæs mere",

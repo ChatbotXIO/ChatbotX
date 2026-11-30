@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Tampilkan juga postingan tanpa komentar",
     "noCaption": "Tanpa teks",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "Siaran langsung",
     "empty": "Tidak ada postingan yang cocok dengan filter ini.",
     "loadMore": "Muat lebih banyak",

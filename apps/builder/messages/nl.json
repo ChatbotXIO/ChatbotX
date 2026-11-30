@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Ook berichten zonder reacties tonen",
     "noCaption": "Geen tekst",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "Live",
     "empty": "Geen berichten voldoen aan deze filters.",
     "loadMore": "Meer laden",

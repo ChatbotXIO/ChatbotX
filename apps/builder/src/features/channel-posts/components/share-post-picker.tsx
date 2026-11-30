@@ -20,6 +20,7 @@ import {
 import { useWorkspaceId } from "@/hooks/routing"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { orpc } from "@/lib/orpc/query"
+import { formatPostTitle } from "../lib/post-title"
 import type {
   channelPostManagementCursor,
   channelPostManagementItem,
@@ -104,7 +105,7 @@ export function SharePostPicker({
         )
         return {
           id: post.id,
-          message: post.caption?.trim() || t("flows.sendChannelPost.noCaption"),
+          message: formatPostTitle(post, t),
           full_picture: post.thumbnailUrl ?? undefined,
           created_time: (post.publishedAt ?? new Date(0)).toISOString(),
           ...(shareability.shareable

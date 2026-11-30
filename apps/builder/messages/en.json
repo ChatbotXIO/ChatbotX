@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "Show posts without comments too",
     "noCaption": "No caption",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "Live now",
     "empty": "No posts match these filters.",
     "loadMore": "Load more",

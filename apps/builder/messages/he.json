@@ -12817,6 +12817,7 @@
     },
     "showAllPosts": "הצג גם פוסטים ללא תגובות",
     "noCaption": "ללא טקסט",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "שידור חי",
     "empty": "אין פוסטים התואמים למסננים.",
     "loadMore": "טען עוד",
