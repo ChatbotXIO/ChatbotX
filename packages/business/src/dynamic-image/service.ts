@@ -12,7 +12,10 @@ import {
   contactCustomFieldModel,
   dynamicImageModel,
 } from "@chatbotx.io/database/schema"
-import type { DynamicImageModel } from "@chatbotx.io/database/types"
+import type {
+  ContactInboxModel,
+  DynamicImageModel,
+} from "@chatbotx.io/database/types"
 import {
   getPaginationWithDefaults,
   likeContains,
@@ -22,6 +25,7 @@ import { uploader } from "@chatbotx.io/filesystem"
 import { createId } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
 import { contactCustomFieldService } from "../contact-custom-field/service"
+import { contactInboxService } from "../contact-inbox/service"
 import {
   ChatbotXException,
   conflictException,
@@ -40,6 +44,12 @@ import { withTemplateLockedTransaction } from "../template/template-resource-loc
 import { toPublicStorageUrl } from "../utils"
 import { renderDynamicLayer, renderStaticLayer } from "./render"
 
+const DIGITS_RE = /^\d{1,19}$/
+const MAX_BIGINT = BigInt("9223372036854775807")
+
+/** `Contact.id` is a Postgres bigint; anything else can never match one. */
+const isContactId = (value: string): boolean =>
+  DIGITS_RE.test(value) && BigInt(value) <= MAX_BIGINT
 const HTTP_URL_RE = /^https?:\/\//i
 
 // Every save gets its own timestamped background file — never overwrite the
@@ -769,6 +779,32 @@ class DynamicImageService extends BaseService {
         })
       )[0]?.backgroundUrl ?? null
     )
+  }
+
+  /**
+   * Finds the contact a trigger URL's `userId` points at. Flows fill the URL's
+   * `{{user_id}}` with the contact's own id (`Contact.id`), so that is tried
+   * first. Links sent before that change carry the channel-side id
+   * (`ContactInbox.sourceId`) instead, so it stays as the fallback.
+   */
+  async resolveContactInbox(input: {
+    workspaceId: string
+    userId: string
+  }): Promise<ContactInboxModel | undefined> {
+    const { workspaceId, userId } = input
+    if (isContactId(userId)) {
+      const byContactId = await contactInboxService.findRecentByContactId({
+        workspaceId,
+        contactId: userId,
+      })
+      if (byContactId) {
+        return byContactId
+      }
+    }
+    return await contactInboxService.findLatestBySourceId({
+      workspaceId,
+      sourceId: userId,
+    })
   }
 
   /**
