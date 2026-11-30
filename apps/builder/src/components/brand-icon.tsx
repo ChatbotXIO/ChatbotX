@@ -29,6 +29,11 @@ export const BrandIcon = ({
 
   const logoUrl = currentTheme === "dark" ? logoLightUrl : logoDarkUrl
 
+  // Tenant logos are uploads of any size and aspect ratio, sized here by CSS
+  // (`h-8 w-auto`). Through the optimizer, `width` picks the srcset entry, so a
+  // small `width` downscales the logo to a few pixels and the browser upscales
+  // it back blurry. Serve the original file, as the branding settings preview does.
+
   return (
     <>
       {/* Logo - shown when expanded */}
@@ -38,9 +43,10 @@ export const BrandIcon = ({
           className,
           "brand-expanded h-8 w-auto group-data-[collapsible=icon]:hidden",
         )}
-        height={5}
+        height={32}
         src={logoUrl}
-        width={10}
+        unoptimized={true}
+        width={128}
       />
       {/* Icon - shown when collapsed */}
       <Image
@@ -49,10 +55,11 @@ export const BrandIcon = ({
           className,
           "brand-collapsed hidden h-8 w-(--sidebar-width-icon) group-data-[collapsible=icon]:block dark:invert",
         )}
-        height={5}
+        height={32}
         loading="eager"
         src={faviconUrl}
-        width={10}
+        unoptimized={true}
+        width={32}
       />
     </>
   )
