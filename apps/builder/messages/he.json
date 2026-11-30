@@ -3011,7 +3011,8 @@
       "usefulLinks": "קישורים שימושיים",
       "conversionsApi": "אופטימיזציית מודעות",
       "settings": "הגדרות",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "סוכן AI (Meta)"
     },
     "accountHealths": {
       "title": "ניהול חשבון WhatsApp",
@@ -13866,5 +13867,205 @@
     "postId": "מזהה הפוסט",
     "commentText": "טקסט התגובה",
     "commentId": "מזהה התגובה"
+  },
+  "metaBusinessAgent": {
+    "title": "סוכן Meta AI",
+    "adminOnly": "רק מנהלי-על של סביבת העבודה יכולים לשנות זאת.",
+    "done": "סיום",
+    "checkAgain": "בדיקה חוזרת",
+    "note": "כשהסוכן פעיל, Meta AI עונה ראשון לשיחות חדשות. הצוות שלך יכול להשתלט על כל שיחה ב-Inbox. קבצים, אתרים ואפשרויות מתקדמות נשארים ב-<manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "פעיל",
+      "off": "כבוי",
+      "testNumbers": "מספרי בדיקה בלבד",
+      "liveDescription": "עונה ללקוחות במספר הזה. הצוות שלך יכול להשתלט על כל שיחה ב-Inbox.",
+      "offDescription": "הוגדר ונבדק, אך עדיין לא עונה ללקוחות. הפעילו אותו כשאתם מרוצים מהתשובות.",
+      "testNumbersDescription": "עונה למספרי בדיקה בלבד. הפעילו כדי לענות לכל הלקוחות.",
+      "progress": "{done} מתוך 4 הושלמו",
+      "goLive": "הפעלה",
+      "turnOff": "כיבוי"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "תנו ל-Meta AI לענות ללקוחות שלכם",
+        "description": "ה-AI של Meta עונה במספר ה-WhatsApp הזה על סמך פרטי העסק, השאלות הנפוצות וההנחיות שלכם. אפשר לנסות אותו כאן לפני שכל לקוח רואה אותו. הצוות שלכם עדיין יכול להשתלט על שיחות ב-Inbox.",
+        "action": "הגדרה"
+      },
+      "preparing": {
+        "title": "Meta מכינה את הסוכן שלכם…",
+        "description": "זה אורך בדרך כלל פחות מדקה."
+      },
+      "termsRequired": {
+        "title": "אשרו את התנאים של Meta עבור Meta AI",
+        "description": "Meta דורשת שבעל העסק יאשר את התנאים שלה פעם אחת ב-WhatsApp Manager → כלי חשבון → Meta Business Agent. חזרו לכאן בסיום.",
+        "open": "פתיחת WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI אינו זמין עבור המספר הזה",
+        "reason": "Meta מדווחת: “{reason}”",
+        "noReason": "Meta עדיין לא מציעה את Meta AI עבור המספר הזה."
+      },
+      "noAccess": {
+        "title": "אין גישה ל-Meta AI עבור המספר הזה",
+        "description": "בחיבור ה-WhatsApp חסרה הרשאה. חברו מחדש את המספר כדי לתקן.",
+        "action": "חיבור מחדש של WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI אינו זמין בערוץ הזה",
+        "description": "סוכני Meta AI נתמכים כרגע רק במספרי WhatsApp."
+      },
+      "loadFailed": {
+        "title": "לא ניתן לטעון את סוכן Meta AI",
+        "description": "Meta לא ענתה. נסו שוב בעוד רגע."
+      }
+    },
+    "checklist": {
+      "title": "מה הסוכן יודע",
+      "description": "ה-AI של Meta עונה רק על סמך מה שתוסיפו כאן.",
+      "businessInfo": {
+        "title": "פרטי העסק",
+        "empty": "ספרו לסוכן מהו העסק שלכם ומה הוא עושה",
+        "summary": "{count, plural, one {# שדה מולא} other {# שדות מולאו}}"
+      },
+      "faqs": {
+        "title": "שאלות נפוצות",
+        "empty": "הוסיפו את השאלות שלקוחות שואלים הכי הרבה",
+        "summary": "{count, plural, one {# שאלה} other {# שאלות}}"
+      },
+      "instructions": {
+        "title": "הנחיות",
+        "empty": "הנחו את הסוכן איך להתנהג במצב מסוים",
+        "total": "{count, plural, one {# הנחיה} other {# הנחיות}}",
+        "active": "{count} פעילות",
+        "inReview": "{count} בבדיקה",
+        "blocked": "{count} חסומות"
+      },
+      "storeConnection": {
+        "title": "חיבור לחנות",
+        "notConnected": "אופציונלי · אפשרו לסוכן לחפש את המוצרים ושעות הפעילות שלכם",
+        "connecting": "מתחבר…",
+        "connected": "מחובר · מוצרים ושעות פעילות",
+        "failed": "ניסיון החיבור האחרון נכשל",
+        "disconnecting": "מתנתק…"
+      }
+    },
+    "testChat": {
+      "title": "נסו את הסוכן שלכם",
+      "description": "בחינם. לא נשלח ללקוחות לעולם.",
+      "newChat": "שיחה חדשה",
+      "inputLabel": "כתבו הודעה כלקוח",
+      "placeholder": "שאלו כפי שלקוח היה שואל…",
+      "starterHours": "מהן שעות הפעילות שלכם?",
+      "starterReturns": "אפשר להחזיר מוצר?",
+      "handoverMissing": "בשאלה האחרונה הסוכן היה מעביר את השיחה לצוות שלכם: חסר לו מידע.",
+      "handoverOther": "בשאלה האחרונה הסוכן היה מעביר את השיחה לצוות שלכם.",
+      "addBusinessInfo": "הוספה לפרטי העסק",
+      "noReply": "הסוכן בחר שלא לענות: {reason}"
+    },
+    "businessInfo": {
+      "title": "פרטי העסק",
+      "description": "כתבו כמו שהייתם מנחים עובד חדש. השאירו שדה ריק אם הוא לא רלוונטי.",
+      "fields": {
+        "description": "על העסק שלכם",
+        "openingHours": "שעות פעילות",
+        "email": "אימייל ליצירת קשר",
+        "address": "כתובת",
+        "paymentMethods": "אמצעי תשלום",
+        "deliveryAndShipping": "משלוחים והובלה",
+        "returnPolicy": "החזרות והחזרים כספיים",
+        "howToOrder": "איך מזמינים"
+      }
+    },
+    "faqs": {
+      "title": "שאלות נפוצות",
+      "description": "שאלות שלקוחות שואלים לעיתים קרובות, עם התשובה שאתם רוצים שתינתן.",
+      "add": "הוספת שאלה",
+      "question": "שאלה",
+      "answer": "תשובה",
+      "empty": "עדיין אין שאלות.",
+      "savedNote": "נשמר ב-Meta מיד · {count, plural, one {# שאלה} other {# שאלות}}",
+      "contentRejected": "Meta לא קיבלה את התשובה הזאת. הסירו פרטים אישיים כמו מספרי טלפון פרטיים ושמרו שוב.",
+      "editQuestion": "עריכת שאלה",
+      "deleteQuestion": "מחיקת שאלה"
+    },
+    "instructions": {
+      "title": "הנחיות",
+      "description": "הנחו את הסוכן איך להתנהג במצב מסוים. Meta בודקת כל הנחיה לפני שהיא משתמשת בה.",
+      "add": "הוספת הנחיה",
+      "name": "שם",
+      "whenToUse": "מתי ההנחיה חלה?",
+      "body": "מה הסוכן צריך לעשות?",
+      "personalDataHint": "הימנעו ממידע אישי (מספרי טלפון, מספרי זהות). Meta חוסמת הנחיות שמכילות מידע כזה.",
+      "empty": "עדיין אין הנחיות.",
+      "when": "מתי: {text}",
+      "status": {
+        "active": "פעילה",
+        "inReview": "בבדיקה",
+        "blocked": "חסומה"
+      }
+    },
+    "storeConnection": {
+      "title": "חיבור החנות שלכם",
+      "description": "כך Meta AI יוכל לענות על “יש לכם…?”, “כמה עולה…?” ו“אתם פתוחים עכשיו?” עם נתונים בזמן אמת.",
+      "canRead": "Meta AI יכול לקרוא",
+      "readProducts": "מוצרים למכירה: שם, מחיר, מלאי, תמונה, קישור לחנות",
+      "readStore": "שעות פעילות החנות, כתובת, אפשרויות תשלום ומשלוח",
+      "cannotSee": "Meta AI לא יכול לראות",
+      "cannotSeeItems": "הזמנות, אנשי קשר, שיחות או כל דבר אחר בסביבת העבודה שלכם",
+      "disconnectNote": "אפשר להתנתק בכל עת. הגישה נפסקת מיד.",
+      "confirm": "חיבור החנות",
+      "tryAgain": "נסו שוב",
+      "failed": "Meta לא הצליחה להשלים את החיבור. לא שותף שום מידע.",
+      "disconnectTitle": "לנתק את החנות שלכם?",
+      "disconnectDescription": "Meta AI לא יוכל עוד לחפש את המוצרים או שעות הפעילות שלכם. הגישה נפסקת מיד.",
+      "errors": {
+        "invalidAppUrl": "כתובת סביבת העבודה שלכם אינה נגישה מהאינטרנט, ולכן Meta לא יכולה להתחבר אליה.",
+        "nameTaken": "כבר קיים ב-Meta חיבור אחר באותו שם עבור המספר הזה.",
+        "providerRejected": "Meta לא קיבלה את החיבור. לא שותף שום מידע.",
+        "providerUnavailable": "Meta לא ענתה. לא שותף שום מידע. נסו שוב בעוד רגע.",
+        "toolSetupFailed": "Meta לא הצליחה להגדיר את חיפושי החנות. לא שותף שום מידע.",
+        "smokeTestFailed": "החיבור נוצר, אך חיפוש הבדיקה נכשל. לא שותף שום מידע."
+      }
+    },
+    "enable": {
+      "title": "לתת ל-Meta AI לענות ללקוחות?",
+      "description": "Meta AI יענה לשיחות חדשות במספר הזה. שיחות שהצוות שלכם מטפל בהן כרגע יישארו אצלכם.",
+      "descriptionForNumber": "Meta AI יענה לשיחות <strong>חדשות</strong> ב-<phone>{phoneNumber}</phone>. שיחות שהצוות שלכם מטפל בהן כרגע יישארו אצלכם.",
+      "takeOver": "הצוות שלכם יכול להשתלט על כל שיחה ב-Inbox.",
+      "visible": "תראו את השיחות של Meta AI ב-Inbox.",
+      "notVisible": "לא תראו את השיחות של Meta AI ב-Inbox עד שיידרש אדם.",
+      "turnOnVisibility": "הפעלת הנראות ב-Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → החשבון שלכם → Conversation routing",
+      "pauses": "פלואים, מילות מפתח וסוכן ה-AI מושהים בשיחות ש-Meta AI מטפל בהן. שליחות תפוצה עדיין נשלחות.",
+      "billing": "Meta מחייבת את העסק על שיחות AI.",
+      "payment": "Meta דורשת אמצעי תשלום לפני שה-AI יוכל לענות לכולם.",
+      "addBilling": "הוספה ב-Meta Billing",
+      "routing": "בחרו ב-Meta Business Agent כמגיב הראשי עבור המספר הזה.",
+      "review": "Meta עדיין בודקת את הסוכן הזה. נסו שוב כשהבדיקה תסתיים.",
+      "openBusinessSuite": "פתיחת Business Suite",
+      "afterFixing": "אחרי התיקון ב-Meta, לחצו שוב על הפעלה."
+    },
+    "disable": {
+      "title": "לכבות את Meta AI?",
+      "description": "Meta AI מפסיק לענות מיד. שיחות שהוא טיפל בהן חוזרות לבוט שלכם כשהלקוח כותב שוב. אם תפעילו אותו שוב בהמשך, הוא יענה רק לשיחות חדשות.",
+      "newCustomers": "לקוחות חדשים חוזרים אוטומטית לבוט שלכם. פלואים, מילות מפתח וסוכן ה-AI שלכם חוזרים לפעול.",
+      "confirm": "כיבוי"
+    },
+    "errors": {
+      "termsRequired": "אשרו תחילה את התנאים של Meta עבור Meta AI ב-WhatsApp Manager.",
+      "noAccess": "Meta דחתה את החיבור למספר הזה. חברו מחדש את WhatsApp ונסו שוב.",
+      "notSetUp": "הגדירו תחילה את סוכן Meta AI עבור המספר הזה.",
+      "rateLimited": "יותר מדי בקשות. המתינו רגע ונסו שוב.",
+      "unavailable": "Meta לא ענתה. נסו שוב בעוד רגע.",
+      "busy": "שינוי אחר מתבצע כעת. נסו שוב בעוד רגע.",
+      "contentRejected": "Meta לא קיבלה את התוכן הזה. הסירו פרטים אישיים כמו מספרי טלפון פרטיים ושמרו שוב.",
+      "outcomeUnknown": "ייתכן ש-Meta שמרה את השינוי, אך לא ניתן היה לאשר זאת. טענו מחדש ובדקו לפני שתנסו שוב.",
+      "businessInfoReset": "Meta ניקתה את פרטי העסק בזמן הסרת שדה ולא הצליחה לשמור את השאר. יש להזין אותם מחדש.",
+      "conflict": "Meta שינתה זאת באותו זמן. נסו שוב.",
+      "paymentRequired": "Meta דורשת אמצעי תשלום לפני שה-AI יוכל לענות לכולם.",
+      "routingSetupRequired": "בחרו ב-Meta Business Agent כמגיב הראשי עבור המספר הזה בתוך Meta.",
+      "reviewRequired": "Meta עדיין בודקת את הסוכן הזה. נסו שוב כשהבדיקה תסתיים.",
+      "storeEmpty": "הוסיפו תחילה לפחות מוצר אחד לחנות שלכם."
+    }
   }
 }

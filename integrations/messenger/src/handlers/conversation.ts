@@ -373,7 +373,13 @@ const resolveThreadControlEvent = (
       kind: "standbyMessage",
       receivePayload: job.data.body,
       ...(ownerReplayPayload
-        ? { ownerReplayPayload, aiAgentAppId: readBusinessAiAppId() }
+        ? {
+            ownerReplayPayload,
+            aiAgentIdentity: {
+              kind: "appId",
+              appId: readBusinessAiAppId(),
+            },
+          }
         : {}),
     }
   }

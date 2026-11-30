@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Agent (Meta) tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 960px; box-sizing: border-box; background: #f4f4f5; display: flex; flex-direction: column">
+
+<header style="background: #ffffff; border-bottom: 1px solid #e4e4e7; padding: 20px 32px 0 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 36px; height: 36px; border-radius: 10px; background: #dcfce7; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 16px; font-weight: 600">ChatbotX AR</span>
+<span style="font-size: 13px; color: #52525b">+1 555 010 0000 · WhatsApp</span>
+</div>
+</div>
+<nav aria-label="WhatsApp settings" style="display: flex; gap: 24px; font-size: 14px">
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Useful links</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Settings</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Calls</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Message templates</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Flows</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Ecommerce</a>
+<a href="#" style="color: #18181b; font-weight: 600; text-decoration: none; padding-bottom: 10px; border-bottom: 2px solid #18181b">AI Agent (Meta)</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Account health</a>
+</nav>
+</header>
+
+<main style="flex-grow: 1; padding: 28px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start">
+
+<section aria-labelledby="agent-h" style="display: flex; flex-direction: column; gap: 16px">
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px">
+<h1 id="agent-h" style="margin: 0; font-size: 20px; font-weight: 600">Meta AI agent</h1>
+<sc-if value="{{ live }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #166534; background: #dcfce7; border-radius: 999px; padding: 3px 10px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #16a34a"></span>Live</span>
+</sc-if>
+<sc-if value="{{ off }}" hint-placeholder-val="{{ true }}">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 2px 10px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #a1a1aa"></span>Off</span>
+</sc-if>
+</div>
+<p style="margin: 0; font-size: 14px; color: #52525b; max-width: 560px; line-height: 1.5">{{ statusText }}</p>
+</div>
+<sc-if value="{{ off }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ toggle }}" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Go live</button>
+</sc-if>
+<sc-if value="{{ live }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ toggle }}" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #18181b; font-size: 14px; font-weight: 600">Turn off</button>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="flex-grow: 1; height: 6px; background: #f4f4f5; border-radius: 999px; overflow: hidden"><div style="height: 6px; background: #16a34a; border-radius: 999px; width: {{ progressWidth }}"></div></div>
+<span style="font-size: 13px; color: #52525b">{{ doneCount }} of 4 done</span>
+</div>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column">
+<h2 style="margin: 0; padding: 18px 24px 4px 24px; font-size: 15px; font-weight: 600">What the agent knows</h2>
+<p style="margin: 0; padding: 0 24px 12px 24px; font-size: 13px; color: #52525b">Meta's AI answers only from what you add here.</p>
+
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-top: 1px solid #f4f4f5">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16a34a"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 14px; font-weight: 600">Business info</span>
+<span style="font-size: 13px; color: #52525b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Online shoe store · Mon–Sat 8:00–21:00 · COD, card · Ships nationwide in 2–4 days</span>
+</div>
+<button type="button" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 500">Edit</button>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-top: 1px solid #f4f4f5">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16a34a"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">FAQs</span>
+<span style="font-size: 13px; color: #52525b">3 questions</span>
+</div>
+<button type="button" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 500">Manage</button>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-top: 1px solid #f4f4f5">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16a34a"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">Instructions</span>
+<span style="font-size: 13px; color: #52525b">2 instructions · 1 active, 1 in review</span>
+</div>
+<button type="button" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 500">Manage</button>
+</div>
+
+<div style="display: flex; align-items: center; gap: 14px; padding: 16px 24px; border-top: 1px solid #f4f4f5">
+<sc-if value="{{ storeConnected }}" hint-placeholder-val="{{ false }}">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16a34a"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</sc-if>
+<sc-if value="{{ storeMissing }}" hint-placeholder-val="{{ true }}">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#a1a1aa" stroke-width="2"></circle></svg>
+</sc-if>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">Store connection</span>
+<span style="font-size: 13px; color: #52525b">{{ storeText }}</span>
+</div>
+<sc-if value="{{ storeMissing }}" hint-placeholder-val="{{ true }}">
+<button type="button" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 0; background: #1d4ed8; color: #ffffff; font-size: 13px; font-weight: 600">Connect</button>
+</sc-if>
+<sc-if value="{{ storeConnected }}" hint-placeholder-val="{{ false }}">
+<button type="button" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 500">Disconnect</button>
+</sc-if>
+</div>
+</div>
+
+<p style="margin: 0; font-size: 13px; color: #52525b; line-height: 1.5">When live, Meta AI answers new conversations first. Your team can take over any conversation in Inbox. Files, websites and advanced options stay in <a href="#">WhatsApp Manager ↗</a>.</p>
+</section>
+
+<aside aria-labelledby="test-h" style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; height: 820px">
+<div style="padding: 18px 20px; border-bottom: 1px solid #f4f4f5; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 id="test-h" style="margin: 0; font-size: 15px; font-weight: 600">Try your agent</h2>
+<span style="font-size: 12px; color: #52525b">Free. Never sent to customers.</span>
+</div>
+<button type="button" onClick="{{ reset }}" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #e4e4e7; background: #ffffff; font-size: 12px; font-weight: 500; color: #3f3f46">New chat</button>
+</div>
+<div style="flex-grow: 1; padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #fafafa; overflow-y: auto">
+<sc-for list="{{ messages }}" as="m" hint-placeholder-count="3">
+<div style="{{ m.rowStyle }}">
+<div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
+</div>
+</sc-for>
+<div role="note" style="display: flex; gap: 8px; align-items: flex-start; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #78350f; line-height: 1.45">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v.5M12 11v5"></path></svg>
+<span>For the last question the agent would hand over to your team: it's missing information. <a href="#">Add opening hours to Business info</a></span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="2">
+<button type="button" onClick="{{ c.send }}" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-size: 12px; font-weight: 500">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+<form onSubmit="{{ submit }}" style="padding: 14px; border-top: 1px solid #f4f4f5; display: flex; gap: 8px">
+<label for="try-input" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message as a customer</label>
+<input id="try-input" value="{{ draft }}" onChange="{{ onDraft }}" placeholder="Ask like a customer would…" style="flex-grow: 1; height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+<button type="submit" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Send</button>
+</form>
+</aside>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"storeConnected":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { live: false, draft: '', messages: [
+      { from: 'me', text: 'Do you deliver to Rosario?' },
+      { from: 'ai', text: 'Yes! We ship nationwide in 2–4 days. Shipping is free on orders over $50. Would you like help choosing a size?' }
+    ] };
+  }
+  answer(q) {
+    var t = q.toLowerCase();
+    if (t.indexOf('open') >= 0 || t.indexOf('hour') >= 0) return 'We are open Monday to Saturday, 8:00–21:00.';
+    if (t.indexOf('return') >= 0) return 'You can return unworn shoes within 30 days for a full refund.';
+    if (t.indexOf('human') >= 0 || t.indexOf('agent') >= 0) return 'Sure, I am connecting you with our team now.';
+    return 'Thanks for asking! Let me check that for you.';
+  }
+  send(text) {
+    if (!text) return;
+    var next = this.state.messages.concat([{ from: 'me', text: text }, { from: 'ai', text: this.answer(text) }]);
+    this.setState({ messages: next, draft: '' });
+  }
+  renderVals() {
+    var self = this;
+    var store = this.props.storeConnected ?? false;
+    var done = store ? 4 : 3;
+    var live = this.state.live;
+    var mine = 'display: flex; justify-content: flex-end';
+    var theirs = 'display: flex; justify-content: flex-start';
+    var mineB = 'max-width: 78%; background: #18181b; color: #ffffff; padding: 9px 12px; border-radius: 14px 14px 4px 14px; font-size: 14px; line-height: 1.45';
+    var aiB = 'max-width: 78%; background: #ffffff; border: 1px solid #e4e4e7; color: #18181b; padding: 9px 12px; border-radius: 14px 14px 14px 4px; font-size: 14px; line-height: 1.45';
+    return {
+      live: live,
+      off: !live,
+      statusText: live ? 'Answering customers on this number. Your team can take over any conversation in Inbox.' : 'Set up and tested, but not answering customers yet. Go live when you are happy with the answers.',
+      toggle: function () { self.setState({ live: !self.state.live }); },
+      doneCount: done,
+      progressWidth: (done * 25) + '%',
+      storeConnected: store,
+      storeMissing: !store,
+      storeText: store ? 'Connected · products and opening hours' : 'Optional · let the agent look up your products and opening hours',
+      messages: this.state.messages.map(function (m) { return { text: m.text, rowStyle: m.from === 'me' ? mine : theirs, bubbleStyle: m.from === 'me' ? mineB : aiB }; }),
+      chips: ['What are your opening hours?', 'Can I return shoes?'].map(function (l) { return { label: l, send: function () { self.send(l); } }; }),
+      draft: this.state.draft,
+      onDraft: function (e) { self.setState({ draft: e.target.value }); },
+      submit: function (e) { e.preventDefault(); self.send(self.state.draft.trim()); },
+      reset: function () { self.setState({ messages: [] }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

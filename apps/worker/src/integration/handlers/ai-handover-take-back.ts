@@ -1,22 +1,25 @@
-import {
-  aiHandoverSettingsService,
-  threadControlService,
-} from "@chatbotx.io/business"
+import { threadControlService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { requestThreadControlAction } from "@chatbotx.io/channel-registry/thread-control"
+import { threadControlRoles } from "@chatbotx.io/database/partials"
+import { type AiAgentIdentity, ChannelError } from "@chatbotx.io/sdk"
 import {
-  parseAiHandoverChannel,
-  threadControlRoles,
-} from "@chatbotx.io/database/partials"
-import { ChannelError } from "@chatbotx.io/sdk"
-import {
+  type AiHandoverTakeBackData,
+  type AiHandoverTakeBackJobData,
   IntegrationJobAction,
-  type IntegrationJobAiHandoverTakeBack,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
 import { logger } from "../../lib/logger"
+import {
+  parseTakeBackChannel,
+  TAKE_BACK_DUE_CHECKS,
+} from "./ai-agent-take-back-due"
 
-type TakeBackJobData = IntegrationJobAiHandoverTakeBack["data"]
+/** The thread version this app holds the thread at after its take. */
+type TakenThread = { version: string | null }
+
+/** Saves the job's data on the running job (BullMQ `job.updateData`), kept across its retries. */
+type PersistJobData = (data: AiHandoverTakeBackJobData) => Promise<void>
 
 type CurrentThreadState = Awaited<
   ReturnType<typeof threadControlService.resolveCurrentState>
@@ -29,8 +32,8 @@ type EnqueueTakeBackProps = {
   integrationIdentifier: string
   /** The channel's owner-delivery form of the message; absent = cannot replay. */
   ownerReplayPayload: unknown
-  /** The channel's AI-agent app id; absent = the AI cannot be recognised. */
-  aiAgentAppId: string | undefined
+  /** How the channel names its AI agent; absent = the AI cannot be recognised. */
+  aiAgentIdentity: AiAgentIdentity | undefined
   standbyCopy: {
     id: string
     conversationId: string
@@ -49,9 +52,33 @@ type EnqueueTakeBackProps = {
  */
 type TakeBackStage = "take" | "replay"
 
+/** A job queued before `aiAgentIdentity` existed carries the Messenger app id only. */
+const readAiAgentIdentity = (
+  data: AiHandoverTakeBackJobData,
+): AiAgentIdentity =>
+  "aiAgentIdentity" in data
+    ? data.aiAgentIdentity
+    : { kind: "appId", appId: data.aiAgentAppId }
+
+const wasHeldByAiAgent = (
+  current: NonNullable<CurrentThreadState>,
+  identity: AiAgentIdentity,
+): boolean => {
+  switch (identity.kind) {
+    case "appId":
+      return current.previousOwnerAppId === identity.appId
+    case "role":
+      return current.previousOwnerRole === threadControlRoles.enum.ai_agent
+    default: {
+      const _exhaustive: never = identity
+      return _exhaustive
+    }
+  }
+}
+
 const resolveStage = (
   current: CurrentThreadState,
-  aiAgentAppId: string,
+  identity: AiAgentIdentity,
 ): TakeBackStage | null => {
   if (!current) {
     return null
@@ -65,7 +92,7 @@ const resolveStage = (
   const isTakenFromAiAgent =
     current.state === "owned" &&
     current.lastEvent === "taken" &&
-    current.previousOwnerAppId === aiAgentAppId
+    wasHeldByAiAgent(current, identity)
   return isTakenFromAiAgent ? "replay" : null
 }
 
@@ -80,7 +107,19 @@ const TAKE_BACK_JOB_OPTIONS = {
   removeOnFail: true,
 } as const
 
+/**
+ * An unreadable AI-agent state (a Meta error, the 30 s failure marker, a busy
+ * load lock) defers the take-back instead of dropping the customer's message or
+ * taking on a guess: the same job is queued again, after the marker has expired,
+ * up to `MAX_TAKE_BACK_DEFERRALS` times, then it stops with a warning.
+ */
+const TAKE_BACK_RECHECK_DELAY_MS = 45_000
+const MAX_TAKE_BACK_DEFERRALS = 3
+
 const takeBackJobId = (messageId: string): string => `ai-takeback-${messageId}`
+/** One id per message and re-check, so a burst never multiplies the jobs of one message. */
+const recheckJobId = (messageId: string, deferrals: number): string =>
+  `${takeBackJobId(messageId)}-recheck-${deferrals}`
 const replayJobId = (messageId: string): string =>
   `ai-takeback-replay-${messageId}`
 
@@ -101,65 +140,99 @@ export const isPermanentThreadControlFailure = (err: unknown): boolean =>
  * take-back while the Page's AI hand-off is configured but not running and
  * either the AI agent holds the thread (take, then replay) or this app already
  * took it from the AI (replay only, so a burst of messages is all answered).
- * Cheap, cached filters first; the thread row only for a due workspace. The job
- * re-checks the thread. A failure here rethrows with the message already
+ * The thread row is read first and the AI-state check (cached, may reach Meta)
+ * only when the thread is a take or a replay. The job re-checks both. A failure here rethrows with the message already
  * stored, so the standby job retries and queues it again under the same id.
  */
 export async function enqueueAiHandoverTakeBackIfDue(
   props: EnqueueTakeBackProps,
 ): Promise<void> {
-  const { standbyCopy, ownerReplayPayload, aiAgentAppId } = props
-  const channel = parseAiHandoverChannel(props.integrationType)
+  const { standbyCopy, ownerReplayPayload, aiAgentIdentity } = props
+  const channel = parseTakeBackChannel(props.integrationType)
   if (
-    !(channel && ownerReplayPayload && aiAgentAppId) ||
+    !(channel && ownerReplayPayload && aiAgentIdentity) ||
     standbyCopy.messageType !== "incoming"
   ) {
     return
   }
-  // Both stages need the automation configured but NOT running: a take-over by
-  // a human agent also reads as "taken from the AI", and while the automation
-  // runs the AI answers, so a message it received must not be replayed to the
-  // bot. Cached, and only a configured Page goes further.
-  const isTakeBackDue = await aiHandoverSettingsService.isConfiguredAndInactive(
-    {
-      workspaceId: props.workspaceId,
-      inboxId: props.inboxId,
-    },
-  )
-  if (!isTakeBackDue) {
-    return
-  }
+  // The thread row first (an indexed read): most standby messages are not a
+  // take or a replay, and only those are worth the AI-state check, which may
+  // reach Meta.
   const current = await threadControlService.resolveCurrentState({
     workspaceId: props.workspaceId,
     contactInboxId: standbyCopy.contactInboxId,
   })
-  if (!(current && resolveStage(current, aiAgentAppId))) {
+  if (!(current && resolveStage(current, aiAgentIdentity))) {
+    return
+  }
+  // Both stages need the AI agent configured but NOT answering: a take-over by
+  // a human agent also reads as "taken from the AI", and while the AI answers,
+  // a message it received must not be replayed to the bot.
+  const disablement = await TAKE_BACK_DUE_CHECKS[channel]({
+    workspaceId: props.workspaceId,
+    inboxId: props.inboxId,
+  })
+  if (disablement === "notDisabled") {
     return
   }
 
+  const data: AiHandoverTakeBackData = {
+    workspaceId: props.workspaceId,
+    inboxId: props.inboxId,
+    integrationType: props.integrationType,
+    integrationIdentifier: props.integrationIdentifier,
+    contactInboxId: standbyCopy.contactInboxId,
+    conversationId: standbyCopy.conversationId,
+    messageId: standbyCopy.id,
+    aiAgentIdentity,
+    // Rolling deploy: an old consumer reads the app id (see the type).
+    ...(aiAgentIdentity.kind === "appId"
+      ? { aiAgentAppId: aiAgentIdentity.appId }
+      : {}),
+    threadControlUpdatedAt:
+      current.threadControlUpdatedAt?.toISOString() ?? null,
+    ownerReplayPayload,
+  }
+  if (disablement === "unknown") {
+    await deferTakeBack(data)
+    return
+  }
   await integrationQueue.add(
     IntegrationJobAction.aiHandoverTakeBack,
-    {
-      type: IntegrationJobAction.aiHandoverTakeBack,
-      data: {
-        workspaceId: props.workspaceId,
-        inboxId: props.inboxId,
-        integrationType: props.integrationType,
-        integrationIdentifier: props.integrationIdentifier,
-        contactInboxId: standbyCopy.contactInboxId,
-        conversationId: standbyCopy.conversationId,
-        messageId: standbyCopy.id,
-        aiAgentAppId,
-        threadControlUpdatedAt:
-          current.threadControlUpdatedAt?.toISOString() ?? null,
-        ownerReplayPayload,
-      },
-    },
+    { type: IntegrationJobAction.aiHandoverTakeBack, data },
     { ...TAKE_BACK_JOB_OPTIONS, jobId: takeBackJobId(standbyCopy.id) },
   )
 }
 
-const replayAsOwnerDelivery = async (data: TakeBackJobData): Promise<void> => {
+/** Queues the take-back again to ask later, or stops once the re-checks are spent. */
+const deferTakeBack = async (
+  data: AiHandoverTakeBackJobData,
+): Promise<void> => {
+  const deferrals = (data.deferrals ?? 0) + 1
+  if (deferrals > MAX_TAKE_BACK_DEFERRALS) {
+    logger.warn(
+      { contactInboxId: data.contactInboxId, messageId: data.messageId },
+      "AI take-back stopped: the AI agent's state stayed unreadable",
+    )
+    return
+  }
+  await integrationQueue.add(
+    IntegrationJobAction.aiHandoverTakeBack,
+    {
+      type: IntegrationJobAction.aiHandoverTakeBack,
+      data: { ...data, deferrals },
+    },
+    {
+      ...TAKE_BACK_JOB_OPTIONS,
+      jobId: recheckJobId(data.messageId, deferrals),
+      delay: TAKE_BACK_RECHECK_DELAY_MS,
+    },
+  )
+}
+
+const replayAsOwnerDelivery = async (
+  data: AiHandoverTakeBackJobData,
+): Promise<void> => {
   await integrationQueue.add(
     IntegrationJobAction.incomingMessage,
     {
@@ -174,21 +247,27 @@ const replayAsOwnerDelivery = async (data: TakeBackJobData): Promise<void> => {
   )
 }
 
-const readCurrent = (data: TakeBackJobData): Promise<CurrentThreadState> =>
+const readCurrent = (
+  data: AiHandoverTakeBackJobData,
+): Promise<CurrentThreadState> =>
   threadControlService.resolveCurrentState({
     workspaceId: data.workspaceId,
     contactInboxId: data.contactInboxId,
   })
 
 /**
- * Takes the thread at the version the job was queued for. Resolves `true` when
- * this app now holds it. A newer event (the AI handing back, a partner taking
- * over) wins and nothing is taken. A refusal a retry cannot fix resolves
- * `false`, except when a concurrent take of the same burst already got us the
- * thread: then it is ours and the message must still be replayed. A retryable
- * channel error rethrows so the job retries.
+ * Takes the thread at the version the job was queued for. Resolves the thread
+ * version (`threadControlUpdatedAt`, ISO) this app now holds it at, or `null`
+ * when it does not. A newer event (the AI handing back, a partner taking over)
+ * wins and nothing is taken. A refusal a retry cannot fix resolves `null`,
+ * except when a concurrent take of the same burst already got us the thread:
+ * then it is ours and the message must still be replayed. A retryable channel
+ * error rethrows so the job retries.
  */
-const takeThread = async (data: TakeBackJobData): Promise<boolean> => {
+const takeThread = async (
+  data: AiHandoverTakeBackJobData,
+  identity: AiAgentIdentity,
+): Promise<TakenThread | null> => {
   try {
     const snapshot = await requestThreadControlAction({
       workspaceId: data.workspaceId,
@@ -203,48 +282,87 @@ const takeThread = async (data: TakeBackJobData): Promise<boolean> => {
     // Owned through OUR take. An owned snapshot from anything else (the AI
     // handing the thread back between the read and the take, whose hand-back
     // response answers the customer) is a newer event that wins: no replay.
-    return (
-      snapshot.threadControlState === "owned" &&
+    return snapshot.threadControlState === "owned" &&
       snapshot.threadControlLastEvent === "taken"
-    )
+      ? { version: snapshot.threadControlUpdatedAt?.toISOString() ?? null }
+      : null
   } catch (err) {
     if (!isPermanentThreadControlFailure(err)) {
       throw err
     }
-    if (resolveStage(await readCurrent(data), data.aiAgentAppId) === "replay") {
-      return true
+    const current = await readCurrent(data)
+    if (resolveStage(current, identity) === "replay") {
+      return { version: current?.threadControlUpdatedAt?.toISOString() ?? null }
     }
     logger.warn(
       { err, contactInboxId: data.contactInboxId },
       "AI take-back was refused; the AI keeps the thread and the bot stays silent",
     )
-    return false
+    return null
   }
+}
+
+/**
+ * Whether a replay must confirm the AI agent is off first (unless the job
+ * already confirmed this thread version). A role identity (WhatsApp) cannot tell
+ * the AI's hand-back from a human's take by an app id, so EVERY unconfirmed
+ * role-job replay re-checks; a Messenger (appId) replay trusts our own earlier
+ * take unless the job was deferred on an unreadable AI state.
+ */
+const replayNeedsConfirmation = (
+  data: AiHandoverTakeBackJobData,
+  identity: AiAgentIdentity,
+): boolean => identity.kind === "role" || (data.deferrals ?? 0) > 0
+
+/**
+ * Replays the message. A job whose replay needs confirmation first records the
+ * thread version its disable confirmation (or its own take) covers, so its
+ * retry (the enqueue failed) skips the re-check only while the thread is still
+ * at that very version: a later event, such as a human's take, is another
+ * version and is confirmed again.
+ */
+const finishReplay = async (
+  data: AiHandoverTakeBackJobData,
+  identity: AiAgentIdentity,
+  threadVersion: string | null,
+  persistJobData: PersistJobData | undefined,
+): Promise<void> => {
+  if (
+    replayNeedsConfirmation(data, identity) &&
+    threadVersion &&
+    data.confirmedThreadVersion !== threadVersion
+  ) {
+    await persistJobData?.({ ...data, confirmedThreadVersion: threadVersion })
+  }
+  await replayAsOwnerDelivery(data)
 }
 
 /**
  * `aiHandoverTakeBack` job: takes the thread back from the AI agent and has the
  * bot answer the customer's message. The thread is re-read here:
  * - already taken by us from the AI (an earlier message of the burst, or a retry
- *   after the take): replay only, whatever the settings are now; the replay's
- *   one-time promotion claim makes the automation run exactly once;
+ *   after the take): replay only. A job deferred on an unreadable AI state, and
+ *   every WhatsApp role-identity job, first confirms the agent is off again
+ *   unless `confirmedThreadVersion` matches the thread's current version; the
+ *   replay's one-time promotion claim makes the automation run exactly once;
  * - the AI agent still holds it: take it, but only while the AI automation is
  *   still not running, then replay (a newer event wins and nothing is replayed);
  * - anything else: nothing. A thread another app holds is never taken.
  */
 export async function runAiHandoverTakeBack(
-  data: TakeBackJobData,
+  data: AiHandoverTakeBackJobData,
+  /** The running job's saver; absent outside a queue job (nothing to persist). */
+  persistJobData?: PersistJobData,
 ): Promise<void> {
-  if (!parseAiHandoverChannel(data.integrationType)) {
+  const channel = parseTakeBackChannel(data.integrationType)
+  if (!channel) {
     return
   }
-  const stage = resolveStage(await readCurrent(data), data.aiAgentAppId)
+  const current = await readCurrent(data)
+  const identity = readAiAgentIdentity(data)
+  const stage = resolveStage(current, identity)
 
-  if (stage === "replay") {
-    await replayAsOwnerDelivery(data)
-    return
-  }
-  if (stage !== "take") {
+  if (stage === null) {
     logger.info(
       { contactInboxId: data.contactInboxId },
       "AI take-back skipped: the AI agent no longer holds the thread",
@@ -252,20 +370,41 @@ export async function runAiHandoverTakeBack(
     return
   }
 
-  const isTakeBackDue = await aiHandoverSettingsService.isConfiguredAndInactive(
-    {
+  // A take always confirms the AI is off. A Messenger (appId) replay trusts our
+  // own earlier take UNLESS the job was deferred on an unreadable AI state. A
+  // role-identity replay is confirmed first, deferred or not (the due check is
+  // a cached read): unknown defers again (bounded), notDisabled stops. Either skips
+  // the check only while the thread is still at the version this job already
+  // confirmed or took at (`confirmedThreadVersion`).
+  const threadVersion = current?.threadControlUpdatedAt?.toISOString() ?? null
+  const isConfirmedVersion =
+    threadVersion !== null && data.confirmedThreadVersion === threadVersion
+  const needsDisableCheck =
+    stage === "take" ||
+    (replayNeedsConfirmation(data, identity) && !isConfirmedVersion)
+  if (needsDisableCheck) {
+    const disablement = await TAKE_BACK_DUE_CHECKS[channel]({
       workspaceId: data.workspaceId,
       inboxId: data.inboxId,
-    },
-  )
-  if (!isTakeBackDue) {
-    logger.info(
-      { contactInboxId: data.contactInboxId },
-      "AI take-back skipped: the AI automation is running or not configured",
-    )
+    })
+    if (disablement === "unknown") {
+      await deferTakeBack(data)
+      return
+    }
+    if (disablement === "notDisabled") {
+      logger.info(
+        { contactInboxId: data.contactInboxId },
+        "AI take-back skipped: the AI agent is answering or not configured",
+      )
+      return
+    }
+  }
+  if (stage === "replay") {
+    await finishReplay(data, identity, threadVersion, persistJobData)
     return
   }
-  if (await takeThread(data)) {
-    await replayAsOwnerDelivery(data)
+  const taken = await takeThread(data, identity)
+  if (taken) {
+    await finishReplay(data, identity, taken.version, persistJobData)
   }
 }

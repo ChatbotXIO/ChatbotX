@@ -1,8 +1,5 @@
 import { describe, expect, test } from "vitest"
-import {
-  discountedPrice,
-  toShopProduct,
-} from "@/features/webshop/lib/shop-product"
+import { discountedPrice, toShopProduct } from "../src/webshop/product-view"
 
 const row = {
   id: "p1",

@@ -717,6 +717,13 @@ an endpoint's scope.
   `scopes: null` tokens gain the scope automatically; pick it explicitly for
   restricted tokens. No migration: scopes are stored as plain text. `logo` is read back as an absolute URL (uploaded logos are stored as storage paths) and written as an http(s) URL; an external URL is loaded by every member's browser, so set only images you trust. An empty PATCH returns the settings unchanged.
 
+- **Meta AI agent** — scope `integrations`: `/v1/inboxes/{inboxId}/meta-business-agent/*`
+  (status and checklist, business info, FAQs, instructions, store connection,
+  test chat, turn on/off; 18 procedures, MCP confirmation on every write). A
+  `read_only` token reaches only the GETs; `DELETE` (turn off, disconnect the
+  store) works for a full token even when the trial has expired. Contract and
+  error codes: `docs/meta-business-agent.md`.
+
 - **WhatsApp calls, CAPI and templates** — scope `integrations`:
   `GET /v1/whatsapp/calls` (cursor-paginated history of every call of the
   workspace; the recording's storage path is never returned, only

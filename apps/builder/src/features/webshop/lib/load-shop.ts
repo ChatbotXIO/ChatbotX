@@ -1,13 +1,11 @@
 import "server-only"
 
 import { webshopService } from "@chatbotx.io/business"
-import {
-  isExternalStoreSource,
-  type PaymentMethod,
-} from "@chatbotx.io/database/partials"
+import { resolveShopPaymentMethods } from "@chatbotx.io/business/webshop/product-view"
+import { isExternalStoreSource } from "@chatbotx.io/database/partials"
+import { toSafeWebUrl } from "@chatbotx.io/utils/web-url"
 import { cache } from "react"
 import { resolveLocale } from "@/i18n/config"
-import { toSafeWebUrl } from "./safe-url"
 import type { ShopMoneyFormat } from "./shop-money"
 import { resolveShopSession, type ShopSession } from "./shop-session"
 
@@ -15,12 +13,6 @@ type Storefront = Awaited<ReturnType<typeof webshopService.getStorefront>>
 
 /** What every shop page needs from the store, safe to hand to the browser. */
 export type ShopView = ReturnType<typeof toShopView>
-
-/**
- * An external store (Shopify, WooCommerce) takes cash on delivery here and
- * nothing else online.
- */
-const EXTERNAL_STORE_PAYMENT_METHODS: PaymentMethod[] = ["cod"]
 
 const toShopView = (storefront: Storefront) => {
   const { settings } = storefront
@@ -46,9 +38,7 @@ const toShopView = (storefront: Storefront) => {
     productButtons: settings.general.productButtons,
     allowRateOrders: settings.general.allowRateOrders,
     // Only connected providers are ever offered (disconnecting drops them).
-    paymentMethods: isExternalStore
-      ? EXTERNAL_STORE_PAYMENT_METHODS
-      : settings.payments.paymentMethods,
+    paymentMethods: resolveShopPaymentMethods(settings),
     facebookPixelId: settings.general.facebookPixelId,
     checkout: {
       mode: settings.checkout.checkoutMode,

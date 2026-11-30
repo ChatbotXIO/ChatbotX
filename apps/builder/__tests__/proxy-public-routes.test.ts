@@ -20,6 +20,12 @@ describe("isPublicRoute", () => {
     // The sender is an external system; the token in the path is the credential.
     expect(isPublicRoute("/api/hooks/iwh_abc")).toBe(true)
   })
+  test("external-agent calls (/api/external-agent/v1/*) need no session", () => {
+    // Meta's agent authenticates with the issued bearer token, not a cookie.
+    expect(isPublicRoute("/api/external-agent/v1/store")).toBe(true)
+    expect(isPublicRoute("/api/external-agent/v1/products/1")).toBe(true)
+  })
+
   test("/.well-known exposes OAuth discovery without opening /well-known", () => {
     expect(isPublicRoute("/.well-known/oauth-authorization-server")).toBe(true)
     expect(isPublicRoute("/well-known")).toBe(false)

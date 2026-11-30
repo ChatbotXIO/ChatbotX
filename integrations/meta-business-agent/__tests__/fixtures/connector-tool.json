@@ -1,0 +1,17 @@
+{
+  "id": "<id>",
+  "name": "search_products",
+  "description": "Search products by keyword",
+  "request_definition": {
+    "method": "GET",
+    "path": "/get",
+    "query_parameters": {
+      "q": {
+        "type": "string",
+        "description": "Search keyword",
+        "required": true
+      }
+    }
+  },
+  "user_auth_required": false
+}

@@ -1207,6 +1207,32 @@ chatbotx inboxes retry add <inboxId>                      # Retry the latest app
 chatbotx inboxes history list <inboxId>                   # [--page --perPage]
 ```
 
+### `inboxes` Meta AI agent (Meta Business Agent, scope `integrations`)
+
+Meta's AI answering on a WhatsApp number. `<inboxId>` is the inbox id of the channel (`inboxes list`, or `inboxId` on the WhatsApp channel list). The group is `inboxes` because the routes live under `/v1/inboxes/{inboxId}/meta-business-agent`. Writes are confirmed by the MCP server; `read_only` tokens can only use the reads; a trial-expired workspace can still use `enabled delete` and `store-connection delete`. See `docs/meta-business-agent.md`.
+
+```bash
+chatbotx inboxes meta-business-agent list <inboxId>       # Status (notSupported|unavailable|termsRequired|noAccess|notSetUp|off|live|liveForTestNumbers) + setup checklist
+chatbotx inboxes setup add <inboxId>                      # Set the agent up at Meta (idempotent)
+chatbotx inboxes business-info list <inboxId>
+chatbotx inboxes business-info update <inboxId> --description <text> --openingHours <text> --address <text> --email <email> --paymentMethods <text> --deliveryAndShipping <text> --returnPolicy <text> --howToOrder <text>
+                                                          # Send at least one; omitted fields keep their value, "null" clears one
+chatbotx inboxes faqs list <inboxId>
+chatbotx inboxes faq add <inboxId> --question <text> --answer <text>
+chatbotx inboxes faqs update <inboxId> <faqId> --question <text> --answer <text>   # The id can change: use the returned one
+chatbotx inboxes faq delete <inboxId> <faqId>
+chatbotx inboxes instructions list <inboxId>              # reviewStatus: active|inReview|blocked
+chatbotx inboxes instruction add <inboxId> --name <name> --whenToUse <text> --instructions <text>   # name is normalized to a slug
+chatbotx inboxes instructions update <inboxId> <instructionId> --name --whenToUse --instructions
+chatbotx inboxes instruction delete <inboxId> <instructionId>
+chatbotx inboxes store-connection list <inboxId>          # Products/opening-hours connection: notConnected|connecting|connected|failed|disconnecting
+chatbotx inboxes store-connection update <inboxId>        # Connect the store (PUT; needs a visible product; takes tens of seconds)
+chatbotx inboxes store-connection delete <inboxId>        # Disconnect; the token stops working at once
+chatbotx inboxes test-message add <inboxId> --message <text> [--conversationId <id>]   # Try the agent as a customer; 60/hour per inbox
+chatbotx inboxes enabled update <inboxId>                 # Turn the agent on for everyone (PUT)
+chatbotx inboxes enabled delete <inboxId>                 # Turn it off; conversations it held return to the bot on the customer's next message
+```
+
 ### Conversation thread control (scope `inbox`)
 
 ```bash

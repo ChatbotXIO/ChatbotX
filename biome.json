@@ -16,6 +16,7 @@
       "!**/messages/*.d.json.ts",
       "!**/packages/database/drizzle",
       "!**/.turbo",
+      "!**/docs/meta-business-agent/mockups",
       "!**/packages/ui/src/components/data-table",
       "!**/packages/ui/src/components/ui",
       "!**/packages/ui/src/lib",

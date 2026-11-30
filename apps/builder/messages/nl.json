@@ -5444,7 +5444,8 @@
       "usefulLinks": "Nuttige links",
       "conversionsApi": "Advertentie-optimalisatie",
       "settings": "Instellingen",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI-agent (Meta)"
     },
     "accountHealths": {
       "title": "Je WhatsApp-account beheren",
@@ -13866,5 +13867,205 @@
     "postId": "Bericht-ID",
     "commentText": "Reactietekst",
     "commentId": "Reactie-ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI-agent",
+    "adminOnly": "Alleen superbeheerders van de werkruimte kunnen dit wijzigen.",
+    "done": "Klaar",
+    "checkAgain": "Opnieuw controleren",
+    "note": "Zodra de agent live is, beantwoordt Meta AI nieuwe gesprekken als eerste. Je team kan elk gesprek overnemen in Inbox. Bestanden, websites en geavanceerde opties beheer je in <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "Live",
+      "off": "Uit",
+      "testNumbers": "Alleen testnummers",
+      "liveDescription": "Beantwoordt klanten op dit nummer. Je team kan elk gesprek overnemen in Inbox.",
+      "offDescription": "Ingesteld en getest, maar beantwoordt nog geen klanten. Ga live zodra je tevreden bent met de antwoorden.",
+      "testNumbersDescription": "Beantwoordt alleen testnummers. Ga live om alle klanten te beantwoorden.",
+      "progress": "{done} van 4 voltooid",
+      "goLive": "Live zetten",
+      "turnOff": "Uitschakelen"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Laat Meta AI je klanten beantwoorden",
+        "description": "De AI van Meta antwoordt op dit WhatsApp-nummer op basis van je bedrijfsgegevens, veelgestelde vragen en instructies. Je kunt het hier uitproberen voordat een klant het ziet. Je team kan nog steeds overnemen in Inbox.",
+        "action": "Instellen"
+      },
+      "preparing": {
+        "title": "Meta bereidt je agent voor…",
+        "description": "Dit duurt meestal minder dan een minuut."
+      },
+      "termsRequired": {
+        "title": "Accepteer de voorwaarden van Meta voor Meta AI",
+        "description": "Meta vereist dat de bedrijfseigenaar de voorwaarden eenmalig accepteert in WhatsApp Manager → Accounttools → Meta Business Agent. Kom daarna hier terug.",
+        "open": "WhatsApp Manager openen"
+      },
+      "unavailable": {
+        "title": "Meta AI is niet beschikbaar voor dit nummer",
+        "reason": "Meta meldt: “{reason}”",
+        "noReason": "Meta biedt Meta AI nog niet aan voor dit nummer."
+      },
+      "noAccess": {
+        "title": "Meta AI is niet bereikbaar voor dit nummer",
+        "description": "Er ontbreekt een machtiging in de WhatsApp-koppeling. Koppel het nummer opnieuw om dit op te lossen.",
+        "action": "WhatsApp opnieuw koppelen"
+      },
+      "notSupported": {
+        "title": "Meta AI is niet beschikbaar op dit kanaal",
+        "description": "Meta AI-agents worden voorlopig alleen ondersteund op WhatsApp-nummers."
+      },
+      "loadFailed": {
+        "title": "De Meta AI-agent kon niet worden geladen",
+        "description": "Meta reageerde niet. Probeer het zo meteen opnieuw."
+      }
+    },
+    "checklist": {
+      "title": "Wat de agent weet",
+      "description": "De AI van Meta antwoordt alleen op basis van wat je hier toevoegt.",
+      "businessInfo": {
+        "title": "Bedrijfsgegevens",
+        "empty": "Vertel de agent wat je bedrijf is en doet",
+        "summary": "{count, plural, one {# veld ingevuld} other {# velden ingevuld}}"
+      },
+      "faqs": {
+        "title": "Veelgestelde vragen",
+        "empty": "Voeg de vragen toe die klanten het vaakst stellen",
+        "summary": "{count, plural, one {# vraag} other {# vragen}}"
+      },
+      "instructions": {
+        "title": "Instructies",
+        "empty": "Vertel de agent hoe hij zich in een situatie moet gedragen",
+        "total": "{count, plural, one {# instructie} other {# instructies}}",
+        "active": "{count} actief",
+        "inReview": "{count} in beoordeling",
+        "blocked": "{count} geblokkeerd"
+      },
+      "storeConnection": {
+        "title": "Winkelkoppeling",
+        "notConnected": "Optioneel · laat de agent je producten en openingstijden opzoeken",
+        "connecting": "Verbinden…",
+        "connected": "Gekoppeld · producten en openingstijden",
+        "failed": "De laatste verbindingspoging is mislukt",
+        "disconnecting": "Ontkoppelen…"
+      }
+    },
+    "testChat": {
+      "title": "Probeer je agent uit",
+      "description": "Gratis. Wordt nooit naar klanten gestuurd.",
+      "newChat": "Nieuwe chat",
+      "inputLabel": "Stuur een bericht als klant",
+      "placeholder": "Vraag het zoals een klant zou doen…",
+      "starterHours": "Wat zijn jullie openingstijden?",
+      "starterReturns": "Kan ik een product retourneren?",
+      "handoverMissing": "Bij de laatste vraag zou de agent het overdragen aan je team: er ontbreekt informatie.",
+      "handoverOther": "Bij de laatste vraag zou de agent het overdragen aan je team.",
+      "addBusinessInfo": "Toevoegen aan Bedrijfsgegevens",
+      "noReply": "De agent heeft ervoor gekozen niet te antwoorden: {reason}"
+    },
+    "businessInfo": {
+      "title": "Bedrijfsgegevens",
+      "description": "Schrijf het zoals je een nieuwe collega zou inwerken. Laat een veld leeg als het niet van toepassing is.",
+      "fields": {
+        "description": "Over je bedrijf",
+        "openingHours": "Openingstijden",
+        "email": "Contact-e-mailadres",
+        "address": "Adres",
+        "paymentMethods": "Betaalmethoden",
+        "deliveryAndShipping": "Bezorging en verzending",
+        "returnPolicy": "Retouren en terugbetalingen",
+        "howToOrder": "Hoe te bestellen"
+      }
+    },
+    "faqs": {
+      "title": "Veelgestelde vragen",
+      "description": "Vragen die klanten vaak stellen, met het antwoord dat je wilt laten geven.",
+      "add": "Vraag toevoegen",
+      "question": "Vraag",
+      "answer": "Antwoord",
+      "empty": "Nog geen vragen.",
+      "savedNote": "Direct opgeslagen bij Meta · {count, plural, one {# vraag} other {# vragen}}",
+      "contentRejected": "Meta heeft dit antwoord niet geaccepteerd. Verwijder persoonsgegevens zoals privételefoonnummers en sla daarna opnieuw op.",
+      "editQuestion": "Vraag bewerken",
+      "deleteQuestion": "Vraag verwijderen"
+    },
+    "instructions": {
+      "title": "Instructies",
+      "description": "Vertel de agent hoe hij zich in een situatie moet gedragen. Meta beoordeelt elke instructie voordat deze wordt gebruikt.",
+      "add": "Instructie toevoegen",
+      "name": "Naam",
+      "whenToUse": "Wanneer moet deze gelden?",
+      "body": "Wat moet de agent doen?",
+      "personalDataHint": "Vermijd persoonsgegevens (telefoonnummers, id's). Meta blokkeert instructies die deze bevatten.",
+      "empty": "Nog geen instructies.",
+      "when": "Wanneer: {text}",
+      "status": {
+        "active": "Actief",
+        "inReview": "In beoordeling",
+        "blocked": "Geblokkeerd"
+      }
+    },
+    "storeConnection": {
+      "title": "Koppel je winkel",
+      "description": "Meta AI kan dan vragen als “hebben jullie…?”, “hoeveel kost…?” en “zijn jullie nu open?” beantwoorden met actuele gegevens.",
+      "canRead": "Meta AI kan lezen",
+      "readProducts": "Producten in de verkoop: naam, prijs, voorraad, foto, winkellink",
+      "readStore": "Openingstijden, adres, betaal- en bezorgopties van de winkel",
+      "cannotSee": "Meta AI kan niet zien",
+      "cannotSeeItems": "Bestellingen, contacten, gesprekken of iets anders in je werkruimte",
+      "disconnectNote": "Je kunt de koppeling op elk moment verbreken. De toegang stopt direct.",
+      "confirm": "Winkel koppelen",
+      "tryAgain": "Opnieuw proberen",
+      "failed": "Meta kon de verbinding niet voltooien. Er is niets gedeeld.",
+      "disconnectTitle": "Je winkel ontkoppelen?",
+      "disconnectDescription": "Meta AI kan je producten of openingstijden niet meer opzoeken. De toegang stopt direct.",
+      "errors": {
+        "invalidAppUrl": "Het adres van je werkruimte is niet bereikbaar via internet, dus Meta kan er geen verbinding mee maken.",
+        "nameTaken": "Er bestaat in Meta voor dit nummer al een andere verbinding met dezelfde naam.",
+        "providerRejected": "Meta heeft de verbinding niet geaccepteerd. Er is niets gedeeld.",
+        "providerUnavailable": "Meta reageerde niet. Er is niets gedeeld. Probeer het zo meteen opnieuw.",
+        "toolSetupFailed": "Meta kon de winkelopzoekingen niet instellen. Er is niets gedeeld.",
+        "smokeTestFailed": "De verbinding is aangemaakt, maar de testopzoeking is mislukt. Er is niets gedeeld."
+      }
+    },
+    "enable": {
+      "title": "Meta AI klanten laten beantwoorden?",
+      "description": "Meta AI beantwoordt nieuwe gesprekken op dit nummer. Gesprekken waar je team nu mee bezig is, blijven bij jullie.",
+      "descriptionForNumber": "Meta AI beantwoordt <strong>nieuwe</strong> gesprekken op <phone>{phoneNumber}</phone>. Gesprekken waar je team nu mee bezig is, blijven bij jullie.",
+      "takeOver": "Je team kan elk gesprek overnemen in Inbox.",
+      "visible": "Je ziet de gesprekken van Meta AI in Inbox.",
+      "notVisible": "Je ziet de gesprekken van Meta AI pas in Inbox wanneer er een persoon nodig is.",
+      "turnOnVisibility": "Zichtbaarheid inschakelen in Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → je account → Conversation routing",
+      "pauses": "Flows, trefwoorden en de AI-agent worden gepauzeerd in gesprekken die Meta AI afhandelt. Broadcasts worden nog steeds verzonden.",
+      "billing": "Meta brengt AI-gesprekken in rekening bij het bedrijf.",
+      "payment": "Meta heeft een betaalmethode nodig voordat AI iedereen kan beantwoorden.",
+      "addBilling": "Toevoegen in Meta Billing",
+      "routing": "Kies Meta Business Agent als hoofdbeantwoorder voor dit nummer.",
+      "review": "Meta beoordeelt deze agent nog. Probeer het opnieuw zodra de beoordeling klaar is.",
+      "openBusinessSuite": "Business Suite openen",
+      "afterFixing": "Druk na het oplossen in Meta opnieuw op Live zetten."
+    },
+    "disable": {
+      "title": "Meta AI uitschakelen?",
+      "description": "Meta AI stopt direct met antwoorden. Gesprekken die het afhandelde, komen terug bij je bot zodra de klant weer schrijft. Als je het later weer inschakelt, beantwoordt het alleen nieuwe gesprekken.",
+      "newCustomers": "Nieuwe klanten gaan automatisch terug naar je bot. Flows, trefwoorden en je AI-agent starten opnieuw.",
+      "confirm": "Uitschakelen"
+    },
+    "errors": {
+      "termsRequired": "Accepteer eerst de voorwaarden van Meta voor Meta AI in WhatsApp Manager.",
+      "noAccess": "Meta heeft de verbinding met dit nummer geweigerd. Koppel WhatsApp opnieuw en probeer het nogmaals.",
+      "notSetUp": "Stel eerst de Meta AI-agent voor dit nummer in.",
+      "rateLimited": "Te veel verzoeken. Wacht even en probeer het opnieuw.",
+      "unavailable": "Meta reageerde niet. Probeer het zo meteen opnieuw.",
+      "busy": "Er wordt al een andere wijziging verwerkt. Probeer het zo meteen opnieuw.",
+      "contentRejected": "Meta heeft deze inhoud niet geaccepteerd. Verwijder persoonsgegevens zoals privételefoonnummers en sla daarna opnieuw op.",
+      "outcomeUnknown": "Meta heeft deze wijziging mogelijk opgeslagen, maar dit kon niet worden bevestigd. Laad de pagina opnieuw en controleer het voordat je het nogmaals probeert.",
+      "businessInfoReset": "Meta heeft je bedrijfsinfo gewist bij het verwijderen van een veld en kon de rest niet terugzetten. Voer het opnieuw in.",
+      "conflict": "Meta heeft dit tegelijkertijd gewijzigd. Probeer het opnieuw.",
+      "paymentRequired": "Meta heeft een betaalmethode nodig voordat AI iedereen kan beantwoorden.",
+      "routingSetupRequired": "Kies in Meta Meta Business Agent als hoofdbeantwoorder voor dit nummer.",
+      "reviewRequired": "Meta beoordeelt deze agent nog. Probeer het opnieuw zodra de beoordeling klaar is.",
+      "storeEmpty": "Voeg eerst minstens één product toe aan je winkel."
+    }
   }
 }

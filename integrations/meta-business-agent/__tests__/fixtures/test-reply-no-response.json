@@ -1,0 +1,11 @@
+{
+  "message_id": "<id>",
+  "agent_response": "",
+  "conversation_id": "<id>",
+  "timestamp": 1,
+  "handoff_reason": null,
+  "no_response_reason": "ELIGIBILITY_CHECK_FAILED",
+  "quick_replies": [],
+  "product_variant_ids": [],
+  "ui_components": []
+}

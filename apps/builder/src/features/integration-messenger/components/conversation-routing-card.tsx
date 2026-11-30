@@ -8,16 +8,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@chatbotx.io/ui/components/ui/card"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@chatbotx.io/ui/components/ui/tooltip"
 import { InfoIcon, Loader2Icon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
-import { type ReactNode, useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
+import { AdminOnly } from "@/components/admin-only"
 import { FlowSelectorSimple } from "@/features/sequences/components/flow-selector"
 import { updateHandoverResumeFlowAction } from "../actions/update-handover-resume-flow.action"
 
@@ -26,32 +22,6 @@ type ConversationRoutingCardProps = {
   integrationMessengerId: string
   handoverResumeFlowId: string | null
   isSuperAdmin: boolean
-}
-
-/**
- * The disabled-control pattern used by `CallActionButton`: a disabled control
- * fires no pointer events, so the tooltip trigger is a wrapping span.
- */
-const AdminOnly = ({
-  isDisabled,
-  tooltip,
-  children,
-}: {
-  isDisabled: boolean
-  tooltip: string
-  children: ReactNode
-}) => {
-  if (!isDisabled) {
-    return children
-  }
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={<span className="inline-flex w-full">{children}</span>}
-      />
-      <TooltipContent>{tooltip}</TooltipContent>
-    </Tooltip>
-  )
 }
 
 /**

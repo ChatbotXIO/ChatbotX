@@ -8341,7 +8341,8 @@
       "usefulLinks": "有用链接",
       "conversionsApi": "广告优化",
       "settings": "设置",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI 智能体 (Meta)"
     },
     "templateFooter": {
       "label": "范本页脚"
@@ -13866,5 +13867,205 @@
     "postId": "帖子 ID",
     "commentText": "评论文本",
     "commentId": "评论 ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI 智能体",
+    "adminOnly": "只有工作区超级管理员可以更改此项。",
+    "done": "完成",
+    "checkAgain": "重新检查",
+    "note": "上线后，Meta AI 会优先回复新会话。你的团队可以在 Inbox 中接管任何会话。文件、网站和高级选项仍在 <manager>WhatsApp Manager</manager> 中管理。",
+    "status": {
+      "live": "已上线",
+      "off": "已关闭",
+      "testNumbers": "仅限测试号码",
+      "liveDescription": "正在此号码上回复客户。你的团队可以在 Inbox 中接管任何会话。",
+      "offDescription": "已设置并测试，但尚未回复客户。对回复满意后即可上线。",
+      "testNumbersDescription": "仅回复测试号码。上线后将回复所有客户。",
+      "progress": "已完成 {done}/4",
+      "goLive": "上线",
+      "turnOff": "关闭"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "让 Meta AI 回复你的客户",
+        "description": "Meta 的 AI 会根据你的企业信息、常见问题和指令，在此 WhatsApp 号码上回复。在任何客户看到之前，你可以先在这里试用。你的团队仍可在 Inbox 中接管。",
+        "action": "设置"
+      },
+      "preparing": {
+        "title": "Meta 正在准备你的智能体…",
+        "description": "通常不到一分钟。"
+      },
+      "termsRequired": {
+        "title": "接受 Meta AI 的 Meta 条款",
+        "description": "Meta 要求企业所有者在 WhatsApp Manager → 账号工具 → Meta Business Agent 中接受一次条款。完成后请回到这里。",
+        "open": "打开 WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "此号码无法使用 Meta AI",
+        "reason": "Meta 提示：“{reason}”",
+        "noReason": "Meta 暂未为此号码提供 Meta AI。"
+      },
+      "noAccess": {
+        "title": "无法为此号码连接 Meta AI",
+        "description": "WhatsApp 连接缺少一项权限。重新连接该号码即可解决。",
+        "action": "重新连接 WhatsApp"
+      },
+      "notSupported": {
+        "title": "此渠道无法使用 Meta AI",
+        "description": "Meta AI 智能体目前仅支持 WhatsApp 号码。"
+      },
+      "loadFailed": {
+        "title": "无法加载 Meta AI 智能体",
+        "description": "Meta 没有响应。请稍后重试。"
+      }
+    },
+    "checklist": {
+      "title": "智能体掌握的信息",
+      "description": "Meta 的 AI 只会根据你在这里添加的内容回答。",
+      "businessInfo": {
+        "title": "企业信息",
+        "empty": "告诉智能体你的企业是做什么的",
+        "summary": "{count, plural, one {已填写 # 个字段} other {已填写 # 个字段}}"
+      },
+      "faqs": {
+        "title": "常见问题",
+        "empty": "添加客户最常问的问题",
+        "summary": "{count, plural, one {# 个问题} other {# 个问题}}"
+      },
+      "instructions": {
+        "title": "指令",
+        "empty": "告诉智能体在某种情况下应如何应对",
+        "total": "{count, plural, one {# 条指令} other {# 条指令}}",
+        "active": "{count} 条已生效",
+        "inReview": "{count} 条审核中",
+        "blocked": "{count} 条已被拦截"
+      },
+      "storeConnection": {
+        "title": "店铺连接",
+        "notConnected": "可选 · 让智能体查询你的商品和营业时间",
+        "connecting": "正在连接…",
+        "connected": "已连接 · 商品和营业时间",
+        "failed": "上次连接尝试失败",
+        "disconnecting": "正在断开连接…"
+      }
+    },
+    "testChat": {
+      "title": "试用你的智能体",
+      "description": "免费。绝不会发送给客户。",
+      "newChat": "新对话",
+      "inputLabel": "以客户身份发送消息",
+      "placeholder": "像客户一样提问…",
+      "starterHours": "你们的营业时间是什么时候？",
+      "starterReturns": "我可以退货吗？",
+      "handoverMissing": "对于上一个问题，智能体会转交给你的团队：缺少相关信息。",
+      "handoverOther": "对于上一个问题，智能体会转交给你的团队。",
+      "addBusinessInfo": "添加到企业信息",
+      "noReply": "智能体选择不回答：{reason}"
+    },
+    "businessInfo": {
+      "title": "企业信息",
+      "description": "就像向新员工介绍情况一样来写。不适用的字段可留空。",
+      "fields": {
+        "description": "关于你的企业",
+        "openingHours": "营业时间",
+        "email": "联系邮箱",
+        "address": "地址",
+        "paymentMethods": "支付方式",
+        "deliveryAndShipping": "配送与运输",
+        "returnPolicy": "退货与退款",
+        "howToOrder": "下单方式"
+      }
+    },
+    "faqs": {
+      "title": "常见问题",
+      "description": "客户经常问的问题，以及你希望给出的答案。",
+      "add": "添加问题",
+      "question": "问题",
+      "answer": "答案",
+      "empty": "暂无问题。",
+      "savedNote": "已立即保存到 Meta · {count, plural, one {# 个问题} other {# 个问题}}",
+      "contentRejected": "Meta 未接受此回答。请移除私人电话号码等个人信息，然后重新保存。",
+      "editQuestion": "编辑问题",
+      "deleteQuestion": "删除问题"
+    },
+    "instructions": {
+      "title": "指令",
+      "description": "告诉智能体在某种情况下应如何应对。Meta 会在使用前审核每一条指令。",
+      "add": "添加指令",
+      "name": "名称",
+      "whenToUse": "何时适用？",
+      "body": "智能体应该怎么做？",
+      "personalDataHint": "请避免包含个人数据（电话号码、证件号码）。Meta 会拦截包含这些内容的指令。",
+      "empty": "暂无指令。",
+      "when": "适用场景：{text}",
+      "status": {
+        "active": "已生效",
+        "inReview": "审核中",
+        "blocked": "已被拦截"
+      }
+    },
+    "storeConnection": {
+      "title": "连接你的店铺",
+      "description": "连接后，Meta AI 可以用实时数据回答“有……吗？”“……多少钱？”以及“现在营业吗？”等问题。",
+      "canRead": "Meta AI 可以读取",
+      "readProducts": "在售商品：名称、价格、库存、图片、店铺链接",
+      "readStore": "店铺营业时间、地址、支付和配送选项",
+      "cannotSee": "Meta AI 无法查看",
+      "cannotSeeItems": "订单、联系人、会话，或你工作区中的任何其他内容",
+      "disconnectNote": "你可以随时断开连接，访问权限会立即停止。",
+      "confirm": "连接店铺",
+      "tryAgain": "重试",
+      "failed": "Meta 未能完成连接。未共享任何内容。",
+      "disconnectTitle": "断开店铺连接？",
+      "disconnectDescription": "Meta AI 将无法再查询你的商品或营业时间。访问权限会立即停止。",
+      "errors": {
+        "invalidAppUrl": "你的工作区地址无法从互联网访问，因此 Meta 无法连接。",
+        "nameTaken": "Meta 中此号码下已存在同名的其他连接。",
+        "providerRejected": "Meta 未接受此连接。未共享任何内容。",
+        "providerUnavailable": "Meta 没有响应。未共享任何内容。请稍后重试。",
+        "toolSetupFailed": "Meta 未能设置店铺查询。未共享任何内容。",
+        "smokeTestFailed": "连接已创建，但测试查询失败。未共享任何内容。"
+      }
+    },
+    "enable": {
+      "title": "让 Meta AI 回复客户？",
+      "description": "Meta AI 将回复此号码上的新会话。你的团队当前正在处理的会话仍由你们负责。",
+      "descriptionForNumber": "Meta AI 将回复 <phone>{phoneNumber}</phone> 上的<strong>新</strong>会话。你的团队当前正在处理的会话仍由你们负责。",
+      "takeOver": "你的团队可以在 Inbox 中接管任何会话。",
+      "visible": "你可以在 Inbox 中看到 Meta AI 的会话。",
+      "notVisible": "在需要真人介入之前，你在 Inbox 中看不到 Meta AI 的会话。",
+      "turnOnVisibility": "在 Business Suite 中开启可见性",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → 你的账号 → Conversation routing",
+      "pauses": "Meta AI 正在处理的会话中，流程、关键词和 AI 智能体会暂停。群发消息仍会发送。",
+      "billing": "Meta 会就 AI 会话向企业收费。",
+      "payment": "在 AI 能回复所有人之前，Meta 需要先绑定支付方式。",
+      "addBilling": "在 Meta Billing 中添加",
+      "routing": "请将 Meta Business Agent 选为此号码的主要回复方。",
+      "review": "Meta 仍在审核此智能体。审核完成后请重试。",
+      "openBusinessSuite": "打开 Business Suite",
+      "afterFixing": "在 Meta 中修复后，请再次点击“上线”。"
+    },
+    "disable": {
+      "title": "关闭 Meta AI？",
+      "description": "Meta AI 会立即停止回复。它正在处理的会话将在客户下次发消息时交回你的机器人。如果之后重新开启，它只会回复新会话。",
+      "newCustomers": "新客户会自动回到你的机器人。流程、关键词和你的 AI 智能体将重新启动。",
+      "confirm": "关闭"
+    },
+    "errors": {
+      "termsRequired": "请先在 WhatsApp Manager 中接受 Meta AI 的 Meta 条款。",
+      "noAccess": "Meta 拒绝了与此号码的连接。请重新连接 WhatsApp 后重试。",
+      "notSetUp": "请先为此号码设置 Meta AI 智能体。",
+      "rateLimited": "请求过多。请稍等片刻后重试。",
+      "unavailable": "Meta 没有响应。请稍后重试。",
+      "busy": "另一项更改正在进行。请稍后重试。",
+      "contentRejected": "Meta 未接受此内容。请移除私人电话号码等个人信息，然后重新保存。",
+      "outcomeUnknown": "Meta 可能已保存此更改，但无法确认。请先刷新并核对，再重试。",
+      "businessInfoReset": "Meta 在清除某个字段时清空了您的商家信息，且未能恢复其余内容。请重新填写。",
+      "conflict": "Meta 同时更改了此项。请重试。",
+      "paymentRequired": "在 AI 能回复所有人之前，Meta 需要先绑定支付方式。",
+      "routingSetupRequired": "请在 Meta 中将 Meta Business Agent 选为此号码的主要回复方。",
+      "reviewRequired": "Meta 仍在审核此智能体。审核完成后请重试。",
+      "storeEmpty": "请先在你的店铺中至少添加一件商品。"
+    }
   }
 }

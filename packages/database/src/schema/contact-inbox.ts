@@ -181,6 +181,9 @@ export const contactInboxModel = pgTable(
     // App id of the owner BEFORE the last change: a take overwrites the
     // current owner, so this is what "return control" hands the thread back to.
     threadPreviousOwnerAppId: text(),
+    // Role of the owner BEFORE the last change (role-based channels: WhatsApp),
+    // so a take-back replays only a thread the AI agent role held.
+    threadPreviousOwnerRole: text().$type<ThreadControlRole>(),
   },
   (table) => [
     uniqueIndex(CONTACT_INBOX_SOURCE_ID_KEY).using(

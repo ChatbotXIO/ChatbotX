@@ -5444,7 +5444,8 @@
       "usefulLinks": "Linkuri utile",
       "conversionsApi": "Optimizare anunțuri",
       "settings": "Setări",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "Agent AI (Meta)"
     },
     "accountHealths": {
       "title": "Gestionează-ți contul WhatsApp",
@@ -13866,5 +13867,205 @@
     "postId": "ID-ul postării",
     "commentText": "Textul comentariului",
     "commentId": "ID-ul comentariului"
+  },
+  "metaBusinessAgent": {
+    "title": "Agent Meta AI",
+    "adminOnly": "Doar super-administratorii spațiului de lucru pot modifica acest lucru.",
+    "done": "Gata",
+    "checkAgain": "Verifică din nou",
+    "note": "Când este activ, Meta AI răspunde primul la conversațiile noi. Echipa ta poate prelua orice conversație în Inbox. Fișierele, site-urile web și opțiunile avansate rămân în <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "Activ",
+      "off": "Dezactivat",
+      "testNumbers": "Doar numere de test",
+      "liveDescription": "Răspunde clienților pe acest număr. Echipa ta poate prelua orice conversație în Inbox.",
+      "offDescription": "Configurat și testat, dar nu răspunde încă clienților. Activează-l când ești mulțumit de răspunsuri.",
+      "testNumbersDescription": "Răspunde doar numerelor de test. Activează-l pentru a răspunde tuturor clienților.",
+      "progress": "{done} din 4 finalizate",
+      "goLive": "Activează",
+      "turnOff": "Dezactivează"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Lasă Meta AI să răspundă clienților tăi",
+        "description": "AI-ul Meta răspunde pe acest număr de WhatsApp folosind informațiile despre afacerea ta, întrebările frecvente și instrucțiunile. Îl poți încerca aici înainte ca vreun client să îl vadă. Echipa ta poate în continuare să preia conversațiile în Inbox.",
+        "action": "Configurează"
+      },
+      "preparing": {
+        "title": "Meta îți pregătește agentul…",
+        "description": "De obicei durează sub un minut."
+      },
+      "termsRequired": {
+        "title": "Acceptă termenii Meta pentru Meta AI",
+        "description": "Meta cere ca proprietarul afacerii să accepte termenii o singură dată în WhatsApp Manager → Instrumente cont → Meta Business Agent. Revino aici după ce ai terminat.",
+        "open": "Deschide WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI nu este disponibil pentru acest număr",
+        "reason": "Meta spune: „{reason}”",
+        "noReason": "Meta nu oferă încă Meta AI pentru acest număr."
+      },
+      "noAccess": {
+        "title": "Nu se poate accesa Meta AI pentru acest număr",
+        "description": "Conexiunii WhatsApp îi lipsește o permisiune. Reconectează numărul pentru a remedia problema.",
+        "action": "Reconectează WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI nu este disponibil pe acest canal",
+        "description": "Deocamdată, agenții Meta AI sunt acceptați doar pe numerele WhatsApp."
+      },
+      "loadFailed": {
+        "title": "Agentul Meta AI nu a putut fi încărcat",
+        "description": "Meta nu a răspuns. Încearcă din nou peste câteva momente."
+      }
+    },
+    "checklist": {
+      "title": "Ce știe agentul",
+      "description": "AI-ul Meta răspunde doar pe baza a ceea ce adaugi aici.",
+      "businessInfo": {
+        "title": "Informații despre afacere",
+        "empty": "Spune-i agentului ce este și ce face afacerea ta",
+        "summary": "{count, plural, one {# câmp completat} other {# câmpuri completate}}"
+      },
+      "faqs": {
+        "title": "Întrebări frecvente",
+        "empty": "Adaugă întrebările pe care clienții le pun cel mai des",
+        "summary": "{count, plural, one {# întrebare} other {# întrebări}}"
+      },
+      "instructions": {
+        "title": "Instrucțiuni",
+        "empty": "Spune-i agentului cum să se comporte într-o anumită situație",
+        "total": "{count, plural, one {# instrucțiune} other {# instrucțiuni}}",
+        "active": "{count} active",
+        "inReview": "{count} în analiză",
+        "blocked": "{count} blocate"
+      },
+      "storeConnection": {
+        "title": "Conexiunea magazinului",
+        "notConnected": "Opțional · permite agentului să consulte produsele și programul tău",
+        "connecting": "Se conectează…",
+        "connected": "Conectat · produse și program de funcționare",
+        "failed": "Ultima încercare de conectare a eșuat",
+        "disconnecting": "Se deconectează…"
+      }
+    },
+    "testChat": {
+      "title": "Încearcă-ți agentul",
+      "description": "Gratuit. Nu se trimite niciodată clienților.",
+      "newChat": "Conversație nouă",
+      "inputLabel": "Trimite un mesaj ca client",
+      "placeholder": "Întreabă așa cum ar face un client…",
+      "starterHours": "Care este programul de funcționare?",
+      "starterReturns": "Pot returna un produs?",
+      "handoverMissing": "Pentru ultima întrebare, agentul ar preda conversația echipei tale: lipsesc informații.",
+      "handoverOther": "Pentru ultima întrebare, agentul ar preda conversația echipei tale.",
+      "addBusinessInfo": "Adaugă în Informații despre afacere",
+      "noReply": "Agentul a ales să nu răspundă: {reason}"
+    },
+    "businessInfo": {
+      "title": "Informații despre afacere",
+      "description": "Scrie așa cum ai instrui un coleg nou. Lasă un câmp gol dacă nu se aplică.",
+      "fields": {
+        "description": "Despre afacerea ta",
+        "openingHours": "Program de funcționare",
+        "email": "E-mail de contact",
+        "address": "Adresă",
+        "paymentMethods": "Metode de plată",
+        "deliveryAndShipping": "Livrare și expediere",
+        "returnPolicy": "Retururi și rambursări",
+        "howToOrder": "Cum se comandă"
+      }
+    },
+    "faqs": {
+      "title": "Întrebări frecvente",
+      "description": "Întrebări pe care clienții le pun des, împreună cu răspunsul pe care vrei să-l primească.",
+      "add": "Adaugă întrebare",
+      "question": "Întrebare",
+      "answer": "Răspuns",
+      "empty": "Nu există încă întrebări.",
+      "savedNote": "Salvat imediat la Meta · {count, plural, one {# întrebare} other {# întrebări}}",
+      "contentRejected": "Meta nu a acceptat acest răspuns. Elimină datele personale, precum numerele de telefon private, apoi salvează din nou.",
+      "editQuestion": "Editează întrebarea",
+      "deleteQuestion": "Șterge întrebarea"
+    },
+    "instructions": {
+      "title": "Instrucțiuni",
+      "description": "Spune-i agentului cum să se comporte într-o anumită situație. Meta analizează fiecare instrucțiune înainte de a o folosi.",
+      "add": "Adaugă instrucțiune",
+      "name": "Nume",
+      "whenToUse": "Când trebuie să se aplice?",
+      "body": "Ce trebuie să facă agentul?",
+      "personalDataHint": "Evită datele personale (numere de telefon, acte de identitate). Meta blochează instrucțiunile care le conțin.",
+      "empty": "Nu există încă instrucțiuni.",
+      "when": "Când: {text}",
+      "status": {
+        "active": "Activă",
+        "inReview": "În analiză",
+        "blocked": "Blocată"
+      }
+    },
+    "storeConnection": {
+      "title": "Conectează-ți magazinul",
+      "description": "Astfel, Meta AI poate răspunde la întrebări precum „aveți…?”, „cât costă…?” și „sunteți deschiși acum?” cu date în timp real.",
+      "canRead": "Meta AI poate citi",
+      "readProducts": "Produse la vânzare: nume, preț, stoc, fotografie, link către magazin",
+      "readStore": "Programul magazinului, adresa, opțiunile de plată și de livrare",
+      "cannotSee": "Meta AI nu poate vedea",
+      "cannotSeeItems": "Comenzi, contacte, conversații sau orice altceva din spațiul tău de lucru",
+      "disconnectNote": "Te poți deconecta oricând. Accesul se oprește imediat.",
+      "confirm": "Conectează magazinul",
+      "tryAgain": "Încearcă din nou",
+      "failed": "Meta nu a putut finaliza conexiunea. Nu s-a partajat nimic.",
+      "disconnectTitle": "Deconectezi magazinul?",
+      "disconnectDescription": "Meta AI nu mai poate consulta produsele sau programul tău de funcționare. Accesul se oprește imediat.",
+      "errors": {
+        "invalidAppUrl": "Adresa spațiului tău de lucru nu este accesibilă de pe internet, așa că Meta nu se poate conecta la ea.",
+        "nameTaken": "În Meta există deja o altă conexiune cu același nume pentru acest număr.",
+        "providerRejected": "Meta nu a acceptat conexiunea. Nu s-a partajat nimic.",
+        "providerUnavailable": "Meta nu a răspuns. Nu s-a partajat nimic. Încearcă din nou peste câteva momente.",
+        "toolSetupFailed": "Meta nu a putut configura căutările în magazin. Nu s-a partajat nimic.",
+        "smokeTestFailed": "Conexiunea a fost creată, dar căutarea de test a eșuat. Nu s-a partajat nimic."
+      }
+    },
+    "enable": {
+      "title": "Lași Meta AI să răspundă clienților?",
+      "description": "Meta AI va răspunde la conversațiile noi de pe acest număr. Conversațiile în care este implicată acum echipa ta rămân la voi.",
+      "descriptionForNumber": "Meta AI va răspunde la conversațiile <strong>noi</strong> de pe <phone>{phoneNumber}</phone>. Conversațiile în care este implicată acum echipa ta rămân la voi.",
+      "takeOver": "Echipa ta poate prelua orice conversație în Inbox.",
+      "visible": "Vei vedea conversațiile Meta AI în Inbox.",
+      "notVisible": "Nu vei vedea conversațiile Meta AI în Inbox până când nu este nevoie de o persoană.",
+      "turnOnVisibility": "Activează vizibilitatea în Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → contul tău → Conversation routing",
+      "pauses": "Fluxurile, cuvintele-cheie și agentul AI se opresc în conversațiile pe care le gestionează Meta AI. Transmisiile se trimit în continuare.",
+      "billing": "Meta facturează afacerii conversațiile AI.",
+      "payment": "Meta are nevoie de o metodă de plată înainte ca AI-ul să poată răspunde tuturor.",
+      "addBilling": "Adaugă în Meta Billing",
+      "routing": "Alege Meta Business Agent ca principal responsabil de răspunsuri pentru acest număr.",
+      "review": "Meta încă analizează acest agent. Încearcă din nou după finalizarea analizei.",
+      "openBusinessSuite": "Deschide Business Suite",
+      "afterFixing": "După ce remediezi în Meta, apasă din nou pe Activează."
+    },
+    "disable": {
+      "title": "Dezactivezi Meta AI?",
+      "description": "Meta AI nu va mai răspunde imediat. Conversațiile pe care le gestiona revin la botul tău când clientul scrie din nou. Dacă îl reactivezi mai târziu, va răspunde doar la conversațiile noi.",
+      "newCustomers": "Clienții noi revin automat la botul tău. Fluxurile, cuvintele-cheie și agentul tău AI pornesc din nou.",
+      "confirm": "Dezactivează"
+    },
+    "errors": {
+      "termsRequired": "Mai întâi acceptă termenii Meta pentru Meta AI în WhatsApp Manager.",
+      "noAccess": "Meta a refuzat conexiunea la acest număr. Reconectează WhatsApp și încearcă din nou.",
+      "notSetUp": "Mai întâi configurează agentul Meta AI pentru acest număr.",
+      "rateLimited": "Prea multe solicitări. Așteaptă un moment și încearcă din nou.",
+      "unavailable": "Meta nu a răspuns. Încearcă din nou peste câteva momente.",
+      "busy": "O altă modificare este în curs. Încearcă din nou peste câteva momente.",
+      "contentRejected": "Meta nu a acceptat acest conținut. Elimină datele personale, precum numerele de telefon private, apoi salvează din nou.",
+      "outcomeUnknown": "Este posibil ca Meta să fi salvat această modificare, dar nu s-a putut confirma. Reîncarcă pagina și verifică înainte de a încerca din nou.",
+      "businessInfoReset": "Meta a șters informațiile despre afacerea ta la eliminarea unui câmp și nu a putut salva restul. Introdu-le din nou.",
+      "conflict": "Meta a modificat acest lucru în același timp. Încearcă din nou.",
+      "paymentRequired": "Meta are nevoie de o metodă de plată înainte ca AI-ul să poată răspunde tuturor.",
+      "routingSetupRequired": "În Meta, alege Meta Business Agent ca principal responsabil de răspunsuri pentru acest număr.",
+      "reviewRequired": "Meta încă analizează acest agent. Încearcă din nou după finalizarea analizei.",
+      "storeEmpty": "Mai întâi adaugă cel puțin un produs în magazinul tău."
+    }
   }
 }

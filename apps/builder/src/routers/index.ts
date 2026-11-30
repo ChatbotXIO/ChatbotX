@@ -169,6 +169,11 @@ export const router = {
       default: m.aiHandoverAPIs,
     })),
   ),
+  metaBusinessAgentAPIs: lazy(() =>
+    import("@/features/meta-business-agent/api").then((m) => ({
+      default: m.metaBusinessAgentAPIs,
+    })),
+  ),
   channelPostAPIs: lazy(() =>
     import("@/features/channel-posts/api").then((m) => ({
       default: m.channelPostAPIs,

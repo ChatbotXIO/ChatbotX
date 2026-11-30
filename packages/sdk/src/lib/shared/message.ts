@@ -586,6 +586,15 @@ export type ThreadOwnerResult = {
   aiAgentAppId?: string | null
 }
 
+/** A channel whose AI agent is a named app (Messenger's Business AI). */
+export type AiAgentAppIdIdentity = { kind: "appId"; appId: string }
+
+/** A channel whose AI agent is a thread-control role (WhatsApp's Meta Business Agent). */
+export type AiAgentRoleIdentity = { kind: "role" }
+
+/** How a channel names the AI agent that held a thread before this app took it. */
+export type AiAgentIdentity = AiAgentAppIdIdentity | AiAgentRoleIdentity
+
 export type ThreadControlWebhookResult =
   | { kind: "handover"; event: ThreadControlWebhookEvent }
   /** A thread request: parsed and ignored (no ownership change). */
@@ -602,8 +611,8 @@ export type ThreadControlWebhookResult =
        * (the channel does not resend it). Absent when it cannot be replayed.
        */
       ownerReplayPayload?: unknown
-      /** The channel's AI-agent app id, to recognise a thread this app took from it. */
-      aiAgentAppId?: string
+      /** How the channel names its AI agent, to recognise a thread this app took from it. */
+      aiAgentIdentity?: AiAgentIdentity
     }
 export type MessageType = z.infer<typeof messageTypes>
 

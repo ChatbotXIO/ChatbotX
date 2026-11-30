@@ -72,6 +72,7 @@ describe("contactInboxRepository.applyThreadControlTransition", () => {
       // Role-based channels never name an app: both columns are written null.
       threadOwnerAppId: null,
       threadPreviousOwnerAppId: null,
+      threadPreviousOwnerRole: null,
       threadControlUpdatedAt: OCCURRED_AT,
       threadControlLastEvent: "standbyReceived",
     })
@@ -165,6 +166,26 @@ describe("contactInboxRepository.applyThreadControlTransition", () => {
         threadOwnerAppId: "app-target",
         threadPreviousOwnerAppId: "app-us",
       }),
+    )
+  })
+
+  test("writes the previous-owner role of a role-based channel", async () => {
+    const tx = createTx([{ id: "ci-1" }])
+
+    await contactInboxRepository.applyThreadControlTransition(
+      {
+        id: "ci-1",
+        workspaceId: "ws-1",
+        event: "controlTaken",
+        ownerRole: "customer_service",
+        previousOwnerRole: "ai_agent",
+        occurredAt: OCCURRED_AT,
+      },
+      tx as never,
+    )
+
+    expect(tx.set).toHaveBeenCalledWith(
+      expect.objectContaining({ threadPreviousOwnerRole: "ai_agent" }),
     )
   })
 

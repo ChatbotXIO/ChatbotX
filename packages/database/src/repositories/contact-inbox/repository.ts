@@ -243,6 +243,8 @@ export type ApplyThreadControlTransitionInput = {
   ownerAppId?: string | null
   /** App id of the owner BEFORE the event (the return target); null when unknown. */
   previousOwnerAppId?: string | null
+  /** Role of the owner BEFORE the event (role-based channels); null when unknown. */
+  previousOwnerRole?: ThreadControlRole | null
   /**
    * Channel-reported expiry of the non-owned thread. `undefined` keeps the
    * stored value, `null` clears it, a Date sets it. A refinement of the state,
@@ -1042,6 +1044,7 @@ export const contactInboxRepository = {
         threadOwnerRole: input.ownerRole,
         threadOwnerAppId: input.ownerAppId ?? null,
         threadPreviousOwnerAppId: input.previousOwnerAppId ?? null,
+        threadPreviousOwnerRole: input.previousOwnerRole ?? null,
         threadControlUpdatedAt: input.occurredAt,
         threadControlLastEvent: input.event,
         ...(input.threadOwnerExpiresAt === undefined

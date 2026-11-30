@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  discountedPrice,
+  type ShopProductDetail,
+} from "@chatbotx.io/business/webshop/product-view"
 import type { ProductImageSize } from "@chatbotx.io/database/partials"
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { cn } from "@chatbotx.io/ui/lib/utils"
@@ -13,7 +17,6 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { type ReactNode, useEffect, useMemo, useState } from "react"
-import { discountedPrice, type ShopProductDetail } from "../lib/shop-product"
 import { trackPixel } from "./facebook-pixel"
 import { ProductActions } from "./product-actions"
 import { ProductPrice } from "./product-price"

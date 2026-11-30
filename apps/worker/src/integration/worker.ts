@@ -588,7 +588,12 @@ function startIntegrationWorker() {
               return
             }
             case IntegrationJobAction.aiHandoverTakeBack: {
-              await runAiHandoverTakeBack(job.data.data)
+              await runAiHandoverTakeBack(job.data.data, (data) =>
+                job.updateData({
+                  type: IntegrationJobAction.aiHandoverTakeBack,
+                  data,
+                }),
+              )
               return
             }
             case IntegrationJobAction.createMessage: {

@@ -5444,7 +5444,8 @@
       "usefulLinks": "Hyödylliset linkit",
       "conversionsApi": "Mainosten optimointi",
       "settings": "Asetukset",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI-agentti (Meta)"
     },
     "accountHealths": {
       "title": "Hallitse WhatsApp-tiliäsi",
@@ -13866,5 +13867,205 @@
     "postId": "Julkaisun tunnus",
     "commentText": "Kommentin teksti",
     "commentId": "Kommentin tunnus"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI -agentti",
+    "adminOnly": "Vain työtilan pääkäyttäjät voivat muuttaa tätä.",
+    "done": "Valmis",
+    "checkAgain": "Tarkista uudelleen",
+    "note": "Kun agentti on käytössä, Meta AI vastaa uusiin keskusteluihin ensin. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa. Tiedostot, verkkosivustot ja lisäasetukset pysyvät <manager>WhatsApp Managerissa</manager>.",
+    "status": {
+      "live": "Käytössä",
+      "off": "Pois päältä",
+      "testNumbers": "Vain testinumerot",
+      "liveDescription": "Vastaa asiakkaille tässä numerossa. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa.",
+      "offDescription": "Määritetty ja testattu, mutta ei vielä vastaa asiakkaille. Ota käyttöön, kun vastaukset tuntuvat hyviltä.",
+      "testNumbersDescription": "Vastaa vain testinumeroille. Ota käyttöön vastataksesi kaikille asiakkaille.",
+      "progress": "{done}/4 valmiina",
+      "goLive": "Ota käyttöön",
+      "turnOff": "Poista käytöstä"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Anna Meta AI:n vastata asiakkaillesi",
+        "description": "Metan tekoäly vastaa tässä WhatsApp-numerossa yrityksesi tietojen, usein kysyttyjen kysymysten ja ohjeiden perusteella. Voit kokeilla sitä täällä, ennen kuin yksikään asiakas näkee sen. Tiimisi voi silti ottaa keskustelut hoitaakseen Inboxissa.",
+        "action": "Määritä"
+      },
+      "preparing": {
+        "title": "Meta valmistelee agenttiasi…",
+        "description": "Tähän menee yleensä alle minuutti."
+      },
+      "termsRequired": {
+        "title": "Hyväksy Metan ehdot Meta AI:lle",
+        "description": "Meta edellyttää, että yrityksen omistaja hyväksyy sen ehdot kerran kohdassa WhatsApp Manager → Tilityökalut → Meta Business Agent. Palaa tänne, kun olet valmis.",
+        "open": "Avaa WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI ei ole käytettävissä tässä numerossa",
+        "reason": "Meta kertoo: ”{reason}”",
+        "noReason": "Meta ei vielä tarjoa Meta AI:ta tälle numerolle."
+      },
+      "noAccess": {
+        "title": "Meta AI:hin ei saada yhteyttä tässä numerossa",
+        "description": "WhatsApp-yhteydeltä puuttuu käyttöoikeus. Korjaa tilanne yhdistämällä numero uudelleen.",
+        "action": "Yhdistä WhatsApp uudelleen"
+      },
+      "notSupported": {
+        "title": "Meta AI ei ole käytettävissä tällä kanavalla",
+        "description": "Meta AI -agentteja tuetaan toistaiseksi vain WhatsApp-numeroissa."
+      },
+      "loadFailed": {
+        "title": "Meta AI -agentin lataaminen epäonnistui",
+        "description": "Meta ei vastannut. Yritä hetken kuluttua uudelleen."
+      }
+    },
+    "checklist": {
+      "title": "Mitä agentti tietää",
+      "description": "Metan tekoäly vastaa vain sen perusteella, mitä lisäät tänne.",
+      "businessInfo": {
+        "title": "Yrityksen tiedot",
+        "empty": "Kerro agentille, mikä yrityksesi on ja mitä se tekee",
+        "summary": "{count, plural, one {# kenttä täytetty} other {# kenttää täytetty}}"
+      },
+      "faqs": {
+        "title": "Usein kysytyt kysymykset",
+        "empty": "Lisää kysymykset, joita asiakkaat kysyvät eniten",
+        "summary": "{count, plural, one {# kysymys} other {# kysymystä}}"
+      },
+      "instructions": {
+        "title": "Ohjeet",
+        "empty": "Kerro agentille, miten sen tulee toimia tietyssä tilanteessa",
+        "total": "{count, plural, one {# ohje} other {# ohjetta}}",
+        "active": "{count} aktiivista",
+        "inReview": "{count} tarkistettavana",
+        "blocked": "{count} estetty"
+      },
+      "storeConnection": {
+        "title": "Kauppayhteys",
+        "notConnected": "Valinnainen · anna agentin hakea tuotteesi ja aukioloaikasi",
+        "connecting": "Yhdistetään…",
+        "connected": "Yhdistetty · tuotteet ja aukioloajat",
+        "failed": "Viimeisin yhdistämisyritys epäonnistui",
+        "disconnecting": "Katkaistaan yhteyttä…"
+      }
+    },
+    "testChat": {
+      "title": "Kokeile agenttiasi",
+      "description": "Maksuton. Ei koskaan lähetetä asiakkaille.",
+      "newChat": "Uusi keskustelu",
+      "inputLabel": "Kirjoita viesti asiakkaana",
+      "placeholder": "Kysy kuten asiakas kysyisi…",
+      "starterHours": "Mitkä ovat aukioloaikanne?",
+      "starterReturns": "Voinko palauttaa tuotteen?",
+      "handoverMissing": "Viimeisen kysymyksen kohdalla agentti siirtäisi keskustelun tiimillesi: tietoja puuttuu.",
+      "handoverOther": "Viimeisen kysymyksen kohdalla agentti siirtäisi keskustelun tiimillesi.",
+      "addBusinessInfo": "Lisää se yrityksen tietoihin",
+      "noReply": "Agentti päätti olla vastaamatta: {reason}"
+    },
+    "businessInfo": {
+      "title": "Yrityksen tiedot",
+      "description": "Kirjoita ne niin kuin perehdyttäisit uutta työntekijää. Jätä kenttä tyhjäksi, jos se ei koske yritystäsi.",
+      "fields": {
+        "description": "Tietoa yrityksestäsi",
+        "openingHours": "Aukioloajat",
+        "email": "Yhteyssähköposti",
+        "address": "Osoite",
+        "paymentMethods": "Maksutavat",
+        "deliveryAndShipping": "Toimitus ja lähetys",
+        "returnPolicy": "Palautukset ja hyvitykset",
+        "howToOrder": "Näin tilaat"
+      }
+    },
+    "faqs": {
+      "title": "Usein kysytyt kysymykset",
+      "description": "Asiakkaiden usein esittämät kysymykset ja haluamasi vastaukset.",
+      "add": "Lisää kysymys",
+      "question": "Kysymys",
+      "answer": "Vastaus",
+      "empty": "Ei vielä kysymyksiä.",
+      "savedNote": "Tallennetaan heti Metalle · {count, plural, one {# kysymys} other {# kysymystä}}",
+      "contentRejected": "Meta ei hyväksynyt tätä vastausta. Poista henkilötiedot, kuten yksityiset puhelinnumerot, ja tallenna uudelleen.",
+      "editQuestion": "Muokkaa kysymystä",
+      "deleteQuestion": "Poista kysymys"
+    },
+    "instructions": {
+      "title": "Ohjeet",
+      "description": "Kerro agentille, miten sen tulee toimia tietyssä tilanteessa. Meta tarkistaa jokaisen ohjeen ennen käyttöä.",
+      "add": "Lisää ohje",
+      "name": "Nimi",
+      "whenToUse": "Milloin ohjetta sovelletaan?",
+      "body": "Mitä agentin tulee tehdä?",
+      "personalDataHint": "Vältä henkilötietoja (puhelinnumerot, henkilötunnukset). Meta estää ohjeet, jotka sisältävät niitä.",
+      "empty": "Ei vielä ohjeita.",
+      "when": "Milloin: {text}",
+      "status": {
+        "active": "Aktiivinen",
+        "inReview": "Tarkistettavana",
+        "blocked": "Estetty"
+      }
+    },
+    "storeConnection": {
+      "title": "Yhdistä kauppasi",
+      "description": "Tämän jälkeen Meta AI voi vastata kysymyksiin ”onko teillä…?”, ”paljonko maksaa…?” ja ”onko auki nyt?” reaaliaikaisilla tiedoilla.",
+      "canRead": "Meta AI voi lukea",
+      "readProducts": "Myynnissä olevat tuotteet: nimi, hinta, varastosaldo, kuva, kauppalinkki",
+      "readStore": "Kaupan aukioloajat, osoite sekä maksu- ja toimitusvaihtoehdot",
+      "cannotSee": "Meta AI ei näe",
+      "cannotSeeItems": "Tilauksia, yhteystietoja, keskusteluja tai muuta työtilasi sisältöä",
+      "disconnectNote": "Voit katkaista yhteyden milloin tahansa. Pääsy päättyy heti.",
+      "confirm": "Yhdistä kauppa",
+      "tryAgain": "Yritä uudelleen",
+      "failed": "Meta ei saanut yhteyttä valmiiksi. Mitään ei jaettu.",
+      "disconnectTitle": "Katkaistaanko kauppayhteys?",
+      "disconnectDescription": "Meta AI ei voi enää hakea tuotteitasi tai aukioloaikojasi. Pääsy päättyy heti.",
+      "errors": {
+        "invalidAppUrl": "Työtilasi osoitteeseen ei ole yhteyttä internetistä, joten Meta ei voi yhdistää siihen.",
+        "nameTaken": "Metassa on jo toinen samanniminen yhteys tälle numerolle.",
+        "providerRejected": "Meta ei hyväksynyt yhteyttä. Mitään ei jaettu.",
+        "providerUnavailable": "Meta ei vastannut. Mitään ei jaettu. Yritä hetken kuluttua uudelleen.",
+        "toolSetupFailed": "Meta ei saanut kaupan hakutoimintoja käyttöön. Mitään ei jaettu.",
+        "smokeTestFailed": "Yhteys luotiin, mutta testihaku epäonnistui. Mitään ei jaettu."
+      }
+    },
+    "enable": {
+      "title": "Annetaanko Meta AI:n vastata asiakkaille?",
+      "description": "Meta AI vastaa tämän numeron uusiin keskusteluihin. Keskustelut, joissa tiimisi on parhaillaan mukana, pysyvät teillä.",
+      "descriptionForNumber": "Meta AI vastaa numeron <phone>{phoneNumber}</phone> <strong>uusiin</strong> keskusteluihin. Keskustelut, joissa tiimisi on parhaillaan mukana, pysyvät teillä.",
+      "takeOver": "Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa.",
+      "visible": "Näet Meta AI:n keskustelut Inboxissa.",
+      "notVisible": "Et näe Meta AI:n keskusteluja Inboxissa, ennen kuin ihmistä tarvitaan.",
+      "turnOnVisibility": "Ota näkyvyys käyttöön Business Suitessa",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → tilisi → Conversation routing",
+      "pauses": "Flow-automaatiot, avainsanat ja tekoälyagentti pysähtyvät keskusteluissa, joita Meta AI hoitaa. Joukkolähetykset lähtevät edelleen.",
+      "billing": "Meta laskuttaa yritystä tekoälykeskusteluista.",
+      "payment": "Meta tarvitsee maksutavan, ennen kuin tekoäly voi vastata kaikille.",
+      "addBilling": "Lisää Meta Billingissä",
+      "routing": "Valitse Meta Business Agent tämän numeron pääasialliseksi vastaajaksi.",
+      "review": "Meta tarkistaa agenttia vielä. Yritä uudelleen, kun tarkistus on valmis.",
+      "openBusinessSuite": "Avaa Business Suite",
+      "afterFixing": "Kun olet korjannut asian Metassa, paina Ota käyttöön uudelleen."
+    },
+    "disable": {
+      "title": "Poistetaanko Meta AI käytöstä?",
+      "description": "Meta AI lopettaa vastaamisen heti. Keskustelut, joita se hoiti, palaavat botillesi, kun asiakas seuraavan kerran kirjoittaa. Jos otat sen myöhemmin uudelleen käyttöön, se vastaa vain uusiin keskusteluihin.",
+      "newCustomers": "Uudet asiakkaat siirtyvät automaattisesti takaisin bottiisi. Flow-automaatiot, avainsanat ja tekoälyagenttisi toimivat taas.",
+      "confirm": "Poista käytöstä"
+    },
+    "errors": {
+      "termsRequired": "Hyväksy ensin Metan ehdot Meta AI:lle WhatsApp Managerissa.",
+      "noAccess": "Meta hylkäsi yhteyden tähän numeroon. Yhdistä WhatsApp uudelleen ja yritä uudelleen.",
+      "notSetUp": "Määritä ensin Meta AI -agentti tälle numerolle.",
+      "rateLimited": "Liian monta pyyntöä. Odota hetki ja yritä uudelleen.",
+      "unavailable": "Meta ei vastannut. Yritä hetken kuluttua uudelleen.",
+      "busy": "Toinen muutos on käynnissä. Yritä hetken kuluttua uudelleen.",
+      "contentRejected": "Meta ei hyväksynyt tätä sisältöä. Poista henkilötiedot, kuten yksityiset puhelinnumerot, ja tallenna uudelleen.",
+      "outcomeUnknown": "Meta on voinut tallentaa tämän muutoksen, mutta sitä ei voitu vahvistaa. Lataa sivu uudelleen ja tarkista tilanne ennen uutta yritystä.",
+      "businessInfoReset": "Meta tyhjensi yritystietosi kenttää poistettaessa eikä pystynyt tallentamaan loppuja takaisin. Syötä ne uudelleen.",
+      "conflict": "Meta muutti tätä samaan aikaan. Yritä uudelleen.",
+      "paymentRequired": "Meta tarvitsee maksutavan, ennen kuin tekoäly voi vastata kaikille.",
+      "routingSetupRequired": "Valitse Metassa Meta Business Agent tämän numeron pääasialliseksi vastaajaksi.",
+      "reviewRequired": "Meta tarkistaa agenttia vielä. Yritä uudelleen, kun tarkistus on valmis.",
+      "storeEmpty": "Lisää ensin kauppaasi vähintään yksi tuote."
+    }
   }
 }

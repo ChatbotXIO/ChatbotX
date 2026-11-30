@@ -377,7 +377,7 @@ const receiveStandbyMessage = async (
     integrationType: data.integrationType,
     integrationIdentifier: data.integrationIdentifier,
     ownerReplayPayload: result.ownerReplayPayload,
-    aiAgentAppId: result.aiAgentAppId,
+    aiAgentIdentity: result.aiAgentIdentity,
     standbyCopy: received.standbyCopy,
   })
 }

@@ -1,0 +1,10 @@
+{
+  "data": [
+    {
+      "version_id": "<id>",
+      "activated_at": 1,
+      "reason": "public_api_write",
+      "is_active": true
+    }
+  ]
+}

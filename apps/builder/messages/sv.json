@@ -8341,7 +8341,8 @@
       "usefulLinks": "Användbara länkar",
       "conversionsApi": "Annonsoptimering",
       "settings": "Inställningar",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI-agent (Meta)"
     },
     "templateFooter": {
       "label": "Mallens sidfot"
@@ -13866,5 +13867,205 @@
     "postId": "Inläggs-ID",
     "commentText": "Kommentartext",
     "commentId": "Kommentar-ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI-agent",
+    "adminOnly": "Bara superadministratörer i arbetsytan kan ändra detta.",
+    "done": "Klart",
+    "checkAgain": "Kontrollera igen",
+    "note": "När den är aktiv svarar Meta AI först på nya konversationer. Ditt team kan ta över vilken konversation som helst i Inbox. Filer, webbplatser och avancerade alternativ finns kvar i <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "Aktiv",
+      "off": "Av",
+      "testNumbers": "Endast testnummer",
+      "liveDescription": "Svarar kunder på det här numret. Ditt team kan ta över vilken konversation som helst i Inbox.",
+      "offDescription": "Konfigurerad och testad, men svarar inte kunder ännu. Aktivera när du är nöjd med svaren.",
+      "testNumbersDescription": "Svarar bara testnummer. Aktivera för att svara alla kunder.",
+      "progress": "{done} av 4 klara",
+      "goLive": "Aktivera",
+      "turnOff": "Stäng av"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Låt Meta AI svara dina kunder",
+        "description": "Metas AI svarar på det här WhatsApp-numret utifrån din företagsinformation, vanliga frågor och instruktioner. Du kan prova den här innan någon kund ser den. Ditt team kan fortfarande ta över i Inbox.",
+        "action": "Konfigurera"
+      },
+      "preparing": {
+        "title": "Meta förbereder din agent…",
+        "description": "Det tar vanligtvis under en minut."
+      },
+      "termsRequired": {
+        "title": "Godkänn Metas villkor för Meta AI",
+        "description": "Meta kräver att företagets ägare godkänner villkoren en gång i WhatsApp Manager → Kontoverktyg → Meta Business Agent. Kom tillbaka hit när det är klart.",
+        "open": "Öppna WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI är inte tillgänglig för det här numret",
+        "reason": "Meta säger: “{reason}”",
+        "noReason": "Meta erbjuder ännu inte Meta AI för det här numret."
+      },
+      "noAccess": {
+        "title": "Det går inte att nå Meta AI för det här numret",
+        "description": "WhatsApp-anslutningen saknar en behörighet. Anslut numret igen för att åtgärda det.",
+        "action": "Anslut WhatsApp igen"
+      },
+      "notSupported": {
+        "title": "Meta AI är inte tillgänglig i den här kanalen",
+        "description": "Meta AI-agenter stöds för närvarande bara på WhatsApp-nummer."
+      },
+      "loadFailed": {
+        "title": "Det gick inte att läsa in Meta AI-agenten",
+        "description": "Meta svarade inte. Försök igen om en stund."
+      }
+    },
+    "checklist": {
+      "title": "Vad agenten vet",
+      "description": "Metas AI svarar bara utifrån det du lägger till här.",
+      "businessInfo": {
+        "title": "Företagsinformation",
+        "empty": "Berätta för agenten vad ditt företag är och gör",
+        "summary": "{count, plural, one {# fält ifyllt} other {# fält ifyllda}}"
+      },
+      "faqs": {
+        "title": "Vanliga frågor",
+        "empty": "Lägg till de frågor kunderna ställer oftast",
+        "summary": "{count, plural, one {# fråga} other {# frågor}}"
+      },
+      "instructions": {
+        "title": "Instruktioner",
+        "empty": "Berätta för agenten hur den ska bete sig i en viss situation",
+        "total": "{count, plural, one {# instruktion} other {# instruktioner}}",
+        "active": "{count} aktiva",
+        "inReview": "{count} under granskning",
+        "blocked": "{count} blockerade"
+      },
+      "storeConnection": {
+        "title": "Butiksanslutning",
+        "notConnected": "Valfritt · låt agenten slå upp dina produkter och öppettider",
+        "connecting": "Ansluter…",
+        "connected": "Ansluten · produkter och öppettider",
+        "failed": "Det senaste anslutningsförsöket misslyckades",
+        "disconnecting": "Kopplar från…"
+      }
+    },
+    "testChat": {
+      "title": "Prova din agent",
+      "description": "Kostnadsfritt. Skickas aldrig till kunder.",
+      "newChat": "Ny chatt",
+      "inputLabel": "Skriv som en kund",
+      "placeholder": "Fråga som en kund skulle göra…",
+      "starterHours": "Vilka är era öppettider?",
+      "starterReturns": "Kan jag returnera en produkt?",
+      "handoverMissing": "På den senaste frågan skulle agenten lämna över till ditt team: information saknas.",
+      "handoverOther": "På den senaste frågan skulle agenten lämna över till ditt team.",
+      "addBusinessInfo": "Lägg till det i Företagsinformation",
+      "noReply": "Agenten valde att inte svara: {reason}"
+    },
+    "businessInfo": {
+      "title": "Företagsinformation",
+      "description": "Skriv som om du introducerade en ny medarbetare. Lämna ett fält tomt om det inte är relevant.",
+      "fields": {
+        "description": "Om ditt företag",
+        "openingHours": "Öppettider",
+        "email": "Kontakt-e-post",
+        "address": "Adress",
+        "paymentMethods": "Betalningsmetoder",
+        "deliveryAndShipping": "Leverans och frakt",
+        "returnPolicy": "Returer och återbetalningar",
+        "howToOrder": "Så beställer du"
+      }
+    },
+    "faqs": {
+      "title": "Vanliga frågor",
+      "description": "Frågor som kunder ofta ställer, med det svar du vill att de får.",
+      "add": "Lägg till fråga",
+      "question": "Fråga",
+      "answer": "Svar",
+      "empty": "Inga frågor ännu.",
+      "savedNote": "Sparas direkt hos Meta · {count, plural, one {# fråga} other {# frågor}}",
+      "contentRejected": "Meta godkände inte det här svaret. Ta bort personuppgifter, till exempel privata telefonnummer, och spara igen.",
+      "editQuestion": "Redigera fråga",
+      "deleteQuestion": "Ta bort fråga"
+    },
+    "instructions": {
+      "title": "Instruktioner",
+      "description": "Berätta för agenten hur den ska bete sig i en viss situation. Meta granskar varje instruktion innan den används.",
+      "add": "Lägg till instruktion",
+      "name": "Namn",
+      "whenToUse": "När ska den gälla?",
+      "body": "Vad ska agenten göra?",
+      "personalDataHint": "Undvik personuppgifter (telefonnummer, ID-nummer). Meta blockerar instruktioner som innehåller sådana.",
+      "empty": "Inga instruktioner ännu.",
+      "when": "När: {text}",
+      "status": {
+        "active": "Aktiv",
+        "inReview": "Under granskning",
+        "blocked": "Blockerad"
+      }
+    },
+    "storeConnection": {
+      "title": "Anslut din butik",
+      "description": "Meta AI kan då svara på “har ni…?”, “hur mycket kostar…?” och “har ni öppet nu?” med aktuella uppgifter.",
+      "canRead": "Meta AI kan läsa",
+      "readProducts": "Produkter till salu: namn, pris, lagersaldo, foto, länk till butiken",
+      "readStore": "Butikens öppettider, adress, betalnings- och leveransalternativ",
+      "cannotSee": "Meta AI kan inte se",
+      "cannotSeeItems": "Ordrar, kontakter, konversationer eller något annat i din arbetsyta",
+      "disconnectNote": "Du kan koppla från när som helst. Åtkomsten upphör omedelbart.",
+      "confirm": "Anslut butik",
+      "tryAgain": "Försök igen",
+      "failed": "Meta kunde inte slutföra anslutningen. Inget har delats.",
+      "disconnectTitle": "Koppla från din butik?",
+      "disconnectDescription": "Meta AI kan inte längre slå upp dina produkter eller öppettider. Åtkomsten upphör omedelbart.",
+      "errors": {
+        "invalidAppUrl": "Din arbetsytas adress går inte att nå från internet, så Meta kan inte ansluta till den.",
+        "nameTaken": "Det finns redan en annan anslutning med samma namn hos Meta för det här numret.",
+        "providerRejected": "Meta godkände inte anslutningen. Inget har delats.",
+        "providerUnavailable": "Meta svarade inte. Inget har delats. Försök igen om en stund.",
+        "toolSetupFailed": "Meta kunde inte konfigurera butiksuppslagen. Inget har delats.",
+        "smokeTestFailed": "Anslutningen skapades men testuppslaget misslyckades. Inget har delats."
+      }
+    },
+    "enable": {
+      "title": "Låta Meta AI svara kunder?",
+      "description": "Meta AI svarar på nya konversationer på det här numret. Konversationer som ditt team just nu deltar i stannar hos er.",
+      "descriptionForNumber": "Meta AI svarar på <strong>nya</strong> konversationer på <phone>{phoneNumber}</phone>. Konversationer som ditt team just nu deltar i stannar hos er.",
+      "takeOver": "Ditt team kan ta över vilken konversation som helst i Inbox.",
+      "visible": "Du ser Meta AI:s konversationer i Inbox.",
+      "notVisible": "Du ser inte Meta AI:s konversationer i Inbox förrän en person behövs.",
+      "turnOnVisibility": "Aktivera synlighet i Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → ditt konto → Conversation routing",
+      "pauses": "Flöden, nyckelord och AI-agenten pausas i konversationer som Meta AI hanterar. Utskick skickas fortfarande.",
+      "billing": "Meta fakturerar företaget för AI-konversationer.",
+      "payment": "Meta kräver en betalningsmetod innan AI kan svara alla.",
+      "addBilling": "Lägg till i Meta Billing",
+      "routing": "Välj Meta Business Agent som huvudsvarare för det här numret.",
+      "review": "Meta granskar fortfarande den här agenten. Försök igen när granskningen är klar.",
+      "openBusinessSuite": "Öppna Business Suite",
+      "afterFixing": "När du har åtgärdat det hos Meta trycker du på Aktivera igen."
+    },
+    "disable": {
+      "title": "Stänga av Meta AI?",
+      "description": "Meta AI slutar svara direkt. Konversationer som den hanterade går tillbaka till din bot när kunden skriver nästa gång. Om du slår på den igen senare svarar den bara på nya konversationer.",
+      "newCustomers": "Nya kunder går automatiskt tillbaka till din bot. Flöden, nyckelord och din AI-agent startar igen.",
+      "confirm": "Stäng av"
+    },
+    "errors": {
+      "termsRequired": "Godkänn först Metas villkor för Meta AI i WhatsApp Manager.",
+      "noAccess": "Meta nekade anslutningen till det här numret. Anslut WhatsApp igen och försök på nytt.",
+      "notSetUp": "Konfigurera först Meta AI-agenten för det här numret.",
+      "rateLimited": "För många förfrågningar. Vänta en stund och försök igen.",
+      "unavailable": "Meta svarade inte. Försök igen om en stund.",
+      "busy": "En annan ändring pågår. Försök igen om en stund.",
+      "contentRejected": "Meta godkände inte det här innehållet. Ta bort personuppgifter, till exempel privata telefonnummer, och spara igen.",
+      "outcomeUnknown": "Meta kan ha sparat ändringen, men det gick inte att bekräfta. Läs in sidan igen och kontrollera innan du försöker på nytt.",
+      "businessInfoReset": "Meta rensade din företagsinformation när ett fält togs bort och kunde inte spara tillbaka resten. Ange den igen.",
+      "conflict": "Meta ändrade detta samtidigt. Försök igen.",
+      "paymentRequired": "Meta kräver en betalningsmetod innan AI kan svara alla.",
+      "routingSetupRequired": "Välj Meta Business Agent som huvudsvarare för det här numret hos Meta.",
+      "reviewRequired": "Meta granskar fortfarande den här agenten. Försök igen när granskningen är klar.",
+      "storeEmpty": "Lägg först till minst en produkt i din butik."
+    }
   }
 }

@@ -1,0 +1,9 @@
+{
+  "id": "<id>",
+  "skill": "[probe] Ask for their usual size and suggest the same size.",
+  "channel": "whatsapp",
+  "title": "probe-size-help",
+  "description": "[probe] When a customer asks about sizes.",
+  "created_at": 1,
+  "status": "active"
+}

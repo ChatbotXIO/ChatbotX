@@ -144,9 +144,29 @@ export type RecordInboundDeliveryInput = Omit<
    * owner delivery, like the app id).
    */
   ownerRole?: ThreadControlRole | null
+  /**
+   * For a channel whose AI agent owns threads without ever announcing it:
+   * names the owner of a standby delivery that names none. Asked when the
+   * delivery moves the thread into standby, and again on a later unnamed
+   * delivery to a thread that is standby with no known owner (the agent may have
+   * been unreadable the first time). Never for an owner delivery, a delivery that
+   * names its owner, or a thread already standby with a role. It never fails the
+   * write: `null` records the standby transition with no role.
+   */
+  resolveUnnamedStandbyOwner?: UnnamedStandbyOwnerResolver
   /** Injected for tests; defaults to the wall clock. */
   now?: Date
 }
+
+/**
+ * Who owns a thread the channel put into standby without saying who: a role, or
+ * `null` when it cannot be told (the agent is not live, or the lookup failed:
+ * both leave the thread unlabelled and it is asked again on a later delivery).
+ */
+export type UnnamedStandbyOwnerResolver = (input: {
+  workspaceId: string
+  inboxId: string
+}) => Promise<ThreadControlRole | null>
 
 /**
  * What the channel reports after accepting an action: the owner role of the
@@ -355,6 +375,42 @@ const resolvePreviousOwnerAppId = (
 }
 
 /**
+ * The role that held the thread before this event, resolved like
+ * `resolvePreviousOwnerAppId` (payload value, else the row's own record, and on
+ * a redelivery the previous role it stored the first time). For role-based
+ * channels, whose owners have no app id.
+ */
+const resolvePreviousOwnerRole = (
+  input: RecordThreadControlEventInput,
+): ThreadControlRole | null => {
+  const { contactInbox } = input
+  const explicitRole = parseThreadControlRole(input.previousOwnerRole)
+  // A repeat of our own action (mapped onto its original time) finds the row
+  // already past it: the row's current owner is then our own, and the role we
+  // took the thread from is the one stored the first time.
+  if (
+    OWN_ACTION_EVENTS.has(input.event) &&
+    isSameEvent(contactInbox, input.event, input.occurredAt)
+  ) {
+    return (
+      parseThreadControlRole(contactInbox.threadPreviousOwnerRole) ??
+      explicitRole
+    )
+  }
+  if (explicitRole) {
+    return explicitRole
+  }
+  if (!HANDOVER_EVENTS.has(input.event)) {
+    return null
+  }
+  return parseThreadControlRole(
+    isSameEvent(contactInbox, input.event, input.occurredAt)
+      ? contactInbox.threadPreviousOwnerRole
+      : contactInbox.threadOwnerRole,
+  )
+}
+
+/**
  * The expiry lifecycle, decided in one place: a caller-supplied value wins; an
  * owned/idle result has no expiry to honor and clears it. A `standby` result
  * keeps the stored expiry (`undefined`) ONLY for a continuation of the same
@@ -495,6 +551,7 @@ class ThreadControlService extends BaseService {
         ownerRole,
         ownerAppId: input.ownerAppId ?? null,
         previousOwnerAppId: resolvePreviousOwnerAppId(input),
+        previousOwnerRole: resolvePreviousOwnerRole(input),
         threadOwnerExpiresAt,
         occurredAt: input.occurredAt,
       })
@@ -594,12 +651,37 @@ class ThreadControlService extends BaseService {
    * - an owned thread stays owned, a standby thread stays standby, unless the
    *   delivery carries a context card to record.
    */
-  recordInboundDelivery(
+  async recordInboundDelivery(
     input: RecordInboundDeliveryInput,
   ): Promise<RecordThreadControlEventResult | null> {
     const { delivery, context, contactInbox, inbox } = input
     const now = input.now ?? new Date()
     const resolved = resolveStoredState(contactInbox, now)
+
+    const { ownerAppId, ownerRole, resolveUnnamedStandbyOwner, ...rest } = input
+    const isOwnerUnnamed = !(ownerRole || ownerAppId)
+    const storedRole = storedStandbyRole(contactInbox)
+    const isAskingOwner =
+      delivery === "standby" &&
+      isOwnerUnnamed &&
+      !(resolved === "standby" && storedRole)
+    const resolvedRole =
+      isAskingOwner && resolveUnnamedStandbyOwner
+        ? await resolveUnnamedStandbyOwner({
+            workspaceId: input.workspaceId,
+            inboxId: inbox.id,
+          })
+        : null
+    // A thread already standby with no known owner learns it from a later answer.
+    const isRelabel = resolvedRole !== null && resolved === "standby"
+
+    // Only a standby delivery names another app as owner; an owner
+    // delivery leaves it null (owned -> "you" needs no app id).
+    let standbyOwnerRole: ThreadControlRole | null = null
+    if (delivery === "standby") {
+      standbyOwnerRole =
+        ownerRole ?? (isOwnerUnnamed ? (resolvedRole ?? storedRole) : null)
+    }
 
     const decision = INBOUND_DELIVERY_DECISIONS[delivery]
     const isRecorded =
@@ -609,21 +691,20 @@ class ThreadControlService extends BaseService {
           inbox.threadControlSeenAt,
           now,
         ),
-        ownerAppId: input.ownerAppId ?? null,
+        ownerAppId: ownerAppId ?? null,
         storedOwnerAppId: contactInbox.threadOwnerAppId ?? null,
-      }) || context !== undefined
+      }) ||
+      context !== undefined ||
+      isRelabel
     if (!isRecorded) {
-      return Promise.resolve(null)
+      return null
     }
 
-    const { ownerAppId, ownerRole, ...rest } = input
-    return this.recordEvent({
+    return await this.recordEvent({
       ...rest,
       event: decision.event,
-      // Only a standby delivery names another app as owner; an owner
-      // delivery leaves it null (owned -> "you" needs no app id).
       ownerAppId: delivery === "standby" ? (ownerAppId ?? null) : null,
-      ownerRole: delivery === "standby" ? (ownerRole ?? null) : null,
+      ownerRole: standbyOwnerRole,
     })
   }
 
@@ -802,8 +883,10 @@ class ThreadControlService extends BaseService {
       ownerRole,
       ownerAppId: ownerAppId ?? null,
       // A take/pass overwrites the owner: keep who held the thread before, so
-      // an app-id channel still knows its return target.
+      // an app-id channel still knows its return target, and a role channel
+      // (WhatsApp) the role it took the thread from.
       previousOwnerAppId: contactInbox.threadOwnerAppId ?? null,
+      previousOwnerRole: contactInbox.threadOwnerRole,
       occurredAt,
     })
     if (row) {
@@ -836,6 +919,8 @@ class ThreadControlService extends BaseService {
     lastEvent: ThreadControlEvent | null
     /** The app that held the thread before the last event, when recorded. */
     previousOwnerAppId: string | null
+    /** The role that held the thread before the last event, when recorded. */
+    previousOwnerRole: ThreadControlRole | null
     threadControlUpdatedAt: Date | null
   } | null> {
     const current = await contactInboxRepository.findModelByIdForWorkspace({
@@ -849,6 +934,9 @@ class ThreadControlService extends BaseService {
           ownerRole: parseThreadControlRole(current.threadOwnerRole),
           lastEvent: current.threadControlLastEvent ?? null,
           previousOwnerAppId: current.threadPreviousOwnerAppId ?? null,
+          previousOwnerRole: parseThreadControlRole(
+            current.threadPreviousOwnerRole,
+          ),
           threadControlUpdatedAt: current.threadControlUpdatedAt,
         }
       : null
@@ -1132,6 +1220,20 @@ type InboundDecision = {
     storedOwnerAppId: string | null
   }) => boolean
 }
+
+/**
+ * The role a thread stored as `standby` keeps when a delivery names no owner. A
+ * standby thread that went idle by time (WhatsApp has no expiry) still has the
+ * same owner, so a later unnamed delivery must not wipe the role the lazy
+ * take-back reads. An owned, released or taken thread keeps no role: its stored
+ * one is a leftover of an earlier handover.
+ */
+const storedStandbyRole = (
+  contactInbox: ContactInboxModel,
+): ThreadControlRole | null =>
+  contactInbox.threadControlState === "standby"
+    ? parseThreadControlRole(contactInbox.threadOwnerRole)
+    : null
 
 /** Strategy map per delivery role; see `recordInboundDelivery`. */
 const INBOUND_DELIVERY_DECISIONS: Record<
