@@ -2,7 +2,7 @@
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import {
-  CLOSED_SEND_OPTION_STEP_TYPE,
+  closedSendOptionStepTypes,
   resolveConversationMessagingWindow,
 } from "@chatbotx.io/sdk"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
@@ -592,15 +592,9 @@ export const MessageInput = () => {
   // Meta DMs close after the 7-day human-agent window; the copy differs.
   // Outside the window only a template-first flow can be sent, if the channel
   // allows one (`closedSendOptions`).
-  const templateStartType = messagingWindow.closedSendOptions
-    .map((option) =>
-      option in CLOSED_SEND_OPTION_STEP_TYPE
-        ? CLOSED_SEND_OPTION_STEP_TYPE[
-            option as keyof typeof CLOSED_SEND_OPTION_STEP_TYPE
-          ]
-        : undefined,
-    )
-    .find((stepType) => stepType !== undefined)
+  const [templateStartType] = closedSendOptionStepTypes(
+    messagingWindow.closedSendOptions,
+  )
   const isMetaDmWindowClosed =
     isMessagingWindowClosed &&
     (channel === "messenger" || channel === "instagram")

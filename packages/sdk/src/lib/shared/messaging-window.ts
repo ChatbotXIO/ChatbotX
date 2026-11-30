@@ -26,20 +26,36 @@ export type MessagingWindowState =
   /** The contact's last incoming message is unknown. */
   | "unknown"
 
-/** What a manual send may still be once the window is `closed`. */
-export type ClosedSendOption =
-  /** An approved WhatsApp template message. */
-  | "whatsappTemplate"
-  /** A flow whose first step sends a WhatsApp template. */
-  | "whatsappTemplateFlow"
-  /** A flow whose first step sends a Messenger template. */
-  | "messengerTemplateFlow"
+/**
+ * What a manual send may still be once the window is `closed`:
+ * - `whatsappTemplate`: an approved WhatsApp template message.
+ * - `whatsappTemplateFlow`: a flow whose first step sends a WhatsApp template.
+ * - `messengerTemplateFlow`: a flow whose first step sends a Messenger template.
+ */
+export const CLOSED_SEND_OPTIONS = [
+  "whatsappTemplate",
+  "whatsappTemplateFlow",
+  "messengerTemplateFlow",
+] as const
+
+export type ClosedSendOption = (typeof CLOSED_SEND_OPTIONS)[number]
 
 /** First-step type a flow needs to qualify for each flow-based option. */
 export const CLOSED_SEND_OPTION_STEP_TYPE = {
   whatsappTemplateFlow: stepTypes.enum.sendWaTemplateMessage,
   messengerTemplateFlow: stepTypes.enum.sendMessengerTemplateMessage,
 } as const
+
+/**
+ * First-step types the given options let a flow start with; options that are
+ * not flow-based (`whatsappTemplate`) and unknown values contribute none.
+ */
+export const closedSendOptionStepTypes = (
+  options: readonly string[],
+): string[] =>
+  Object.entries(CLOSED_SEND_OPTION_STEP_TYPE)
+    .filter(([option]) => options.includes(option))
+    .map(([, stepType]) => stepType)
 
 export interface MessagingWindow {
   /** Next moment the state changes (open → humanAgent / closed); null if it never does. */

@@ -6,6 +6,7 @@ import {
   conversationModel,
   createSelectSchema,
 } from "@chatbotx.io/database/schema"
+import { CLOSED_SEND_OPTIONS } from "@chatbotx.io/sdk"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { inboxTeamResource } from "@/enterprise/features/inbox-teams/schema/resource"
@@ -69,13 +70,7 @@ export const messagingWindowResource = z.object({
       "`open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); `closedSendOptions` lists what is still allowed. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.",
     ),
   closedSendOptions: z
-    .array(
-      z.enum([
-        "whatsappTemplate",
-        "whatsappTemplateFlow",
-        "messengerTemplateFlow",
-      ]),
-    )
+    .array(z.enum(CLOSED_SEND_OPTIONS))
     .describe(
       "What a manual send may still be once `state` is `closed`, independent of the current state: `whatsappTemplate` (an approved WhatsApp template via `messages.sendWhatsappTemplate`), `whatsappTemplateFlow` (a flow whose first step sends a WhatsApp template), `messengerTemplateFlow` (a flow whose first step sends a Messenger template). Empty: nothing can be sent once closed. Ignore unknown values.",
     ),
@@ -116,11 +111,6 @@ export const conversationContactInboxResource = contactInboxResource.extend({
   adReferral: adReferralResource.nullable(),
   // Nullish for the same version-skew reason as `adReferral.sourceUrl`.
   googleAdsClick: googleAdsClickResource.nullish(),
-  integrationWhatsappId: zodBigintAsString()
-    .nullable()
-    .describe(
-      "Id of the WhatsApp integration behind this inbox; null on other channels.",
-    ),
   lastMessageAt: z.date().nullable(),
   messagingWindow: messagingWindowResource.describe(
     "Messaging window of this contact inbox, computed from `lastIncomingMessageAt`.",

@@ -25,32 +25,21 @@ import { sendWhatsappTemplateRequest } from "../schema/send-template"
 /** APPROVED templates are the only ones WhatsApp will actually deliver. */
 const APPROVED_TEMPLATE_STATUS = "APPROVED"
 
-/**
- * Approved WhatsApp templates for a conversation's inbox, plus the integration
- * they belong to. Shared so the Send Flow dialog can both offer the templates
- * (this tab) and scope its Flow/Node tabs to the same number's integration —
- * derived from the templates rather than a separate resolver call.
- */
-export function useWhatsappTemplatesForInbox(
+/** Approved WhatsApp templates of a conversation's inbox. */
+function useWhatsappTemplatesForInbox(
   workspaceId: string,
   inboxId: string | undefined,
-  enabled: boolean,
 ) {
   const { data: templates = [] } = useQuery(
     orpc.whatsappMessageTemplateAPIs.listWhatsappMessageTemplatesInternalAPI.queryOptions(
       {
         input: { workspaceId, inboxId, status: APPROVED_TEMPLATE_STATUS },
-        enabled: Boolean(workspaceId && inboxId) && enabled,
+        enabled: Boolean(workspaceId && inboxId),
       },
     ),
   )
 
-  return {
-    templates,
-    integrationWhatsappId: templates[0]?.integrationWhatsappId as
-      | string
-      | undefined,
-  }
+  return { templates }
 }
 
 type WhatsappTemplateSendTabProps = {
@@ -80,7 +69,7 @@ export function WhatsappTemplateSendTab({
 }: WhatsappTemplateSendTabProps) {
   const t = useTranslations()
 
-  const { templates } = useWhatsappTemplatesForInbox(workspaceId, inboxId, true)
+  const { templates } = useWhatsappTemplatesForInbox(workspaceId, inboxId)
 
   const options = useMemo(
     () =>

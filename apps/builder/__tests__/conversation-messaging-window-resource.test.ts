@@ -27,6 +27,7 @@ describe("messagingWindow on conversation contact inboxes", () => {
           state,
           changesAt: null,
           closesAt: new Date(),
+          closedSendOptions: [],
         }).success,
       ).toBe(true)
     }
@@ -35,6 +36,7 @@ describe("messagingWindow on conversation contact inboxes", () => {
         state: "bogus",
         changesAt: null,
         closesAt: null,
+        closedSendOptions: [],
       }).success,
     ).toBe(false)
   })

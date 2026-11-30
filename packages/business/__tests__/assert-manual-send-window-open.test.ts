@@ -1,16 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const findActiveById = vi.fn()
-const findByIdForWorkspace = vi.fn()
+const findNodes = vi.fn()
 
 vi.mock("../src/flow/service", () => ({
   flowService: {
-    findActiveById: (...args: unknown[]) => findActiveById(...args),
-  },
-}))
-vi.mock("../src/flow-version/service", () => ({
-  flowVersionService: {
-    findByIdForWorkspace: (...args: unknown[]) => findByIdForWorkspace(...args),
+    findActiveCurrentVersionNodes: (...args: unknown[]) => findNodes(...args),
   },
 }))
 
@@ -44,8 +38,7 @@ const check = (
 
 describe("assertManualSendWindowOpen", () => {
   beforeEach(() => {
-    findActiveById.mockReset()
-    findByIdForWorkspace.mockReset()
+    findNodes.mockReset()
   })
 
   it.each([
@@ -83,51 +76,42 @@ describe("assertManualSendWindowOpen", () => {
   })
 
   it("allows a closed-window template-first flow", async () => {
-    findActiveById.mockResolvedValue({ currentVersionId: "v1" })
-    findByIdForWorkspace.mockResolvedValue({
-      nodes: [
-        {
-          id: "start",
-          data: {
-            isStartNode: true,
-            details: { steps: [{ stepType: "sendWaTemplateMessage" }] },
-          },
+    findNodes.mockResolvedValue([
+      {
+        id: "start",
+        data: {
+          isStartNode: true,
+          details: { steps: [{ stepType: "sendWaTemplateMessage" }] },
         },
-      ],
-    })
+      },
+    ])
     await expect(
       check("whatsapp", 25 * HOUR, { input: { flowId: "f1" } }),
     ).resolves.toBeUndefined()
   })
 
   it("rejects a closed-window flow that starts with free-form text", async () => {
-    findActiveById.mockResolvedValue({ currentVersionId: "v1" })
-    findByIdForWorkspace.mockResolvedValue({
-      nodes: [
-        {
-          id: "start",
-          data: {
-            isStartNode: true,
-            details: { steps: [{ stepType: "sendText" }] },
-          },
+    findNodes.mockResolvedValue([
+      {
+        id: "start",
+        data: {
+          isStartNode: true,
+          details: { steps: [{ stepType: "sendText" }] },
         },
-      ],
-    })
+      },
+    ])
     await expect(
       check("whatsapp", 25 * HOUR, { input: { flowId: "f1" } }),
     ).rejects.toMatchObject({ code: "messagingWindowClosed" })
   })
 
   const flowStartingWith = (stepType: string) => {
-    findActiveById.mockResolvedValue({ currentVersionId: "v1" })
-    findByIdForWorkspace.mockResolvedValue({
-      nodes: [
-        {
-          id: "start",
-          data: { isStartNode: true, details: { steps: [{ stepType }] } },
-        },
-      ],
-    })
+    findNodes.mockResolvedValue([
+      {
+        id: "start",
+        data: { isStartNode: true, details: { steps: [{ stepType }] } },
+      },
+    ])
   }
 
   it("allows a closed Messenger window for a Messenger-template flow", async () => {

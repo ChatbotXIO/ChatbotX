@@ -4,13 +4,12 @@ import type {
 } from "@chatbotx.io/database/types"
 import type { FlowNode } from "@chatbotx.io/flow-config"
 import {
-  CLOSED_SEND_OPTION_STEP_TYPE,
+  closedSendOptionStepTypes,
   resolveConversationMessagingWindow,
 } from "@chatbotx.io/sdk"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { messagingWindowClosedException } from "../errors"
 import { flowService } from "../flow/service"
-import { flowVersionService } from "../flow-version/service"
 
 interface AssertManualSendWindowOpenProps {
   contactInbox: Pick<ContactInboxModel, "channel" | "lastIncomingMessageAt">
@@ -19,14 +18,6 @@ interface AssertManualSendWindowOpenProps {
   sendFrom: SendFrom | undefined
   workspaceId: string
 }
-
-/** First-step types a closed window still lets through, per `closedSendOptions`. */
-const allowedStepTypes = (options: readonly string[]): ReadonlySet<string> =>
-  new Set(
-    Object.entries(CLOSED_SEND_OPTION_STEP_TYPE)
-      .filter(([option]) => options.includes(option))
-      .map(([, stepType]) => stepType),
-  )
 
 /**
  * Front gate for a manual (Inbox / API) send: refuses with a 409 before
@@ -51,7 +42,10 @@ export async function assertManualSendWindowOpen(
     return
   }
   if (
-    await startsWithTemplateStep(props, allowedStepTypes(closedSendOptions))
+    await startsWithTemplateStep(
+      props,
+      new Set(closedSendOptionStepTypes(closedSendOptions)),
+    )
   ) {
     return
   }
@@ -69,18 +63,11 @@ async function startsWithTemplateStep(
   if (!flowId || stepTypesAllowed.size === 0) {
     return false
   }
-  const flow = await flowService.findActiveById({
-    id: flowId,
+  const nodes = await flowService.findActiveCurrentVersionNodes({
     workspaceId: props.workspaceId,
+    flowId,
   })
-  if (!flow?.currentVersionId) {
-    return false
-  }
-  const version = await flowVersionService.findByIdForWorkspace({
-    versionId: flow.currentVersionId,
-    workspaceId: props.workspaceId,
-  })
-  const node = (version?.nodes as FlowNode[] | undefined)?.find((candidate) =>
+  const node = (nodes as FlowNode[] | undefined)?.find((candidate) =>
     nodeId ? candidate.id === nodeId : candidate.data.isStartNode,
   )
   const firstStep =

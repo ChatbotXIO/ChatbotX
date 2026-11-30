@@ -62,20 +62,14 @@ const resolveContactInboxMessagingWindow = (
   return { ...window, closedSendOptions: [...window.closedSendOptions] }
 }
 
-/** Inbox row, with its WhatsApp integration id when the query loaded it. */
-type InboxWithIntegration = InboxModel & {
-  integrationWhatsapp?: { id: string } | null
-}
-
 const mapConversationContactInbox = (
-  contactInbox: ContactInboxOperationalModel & { inbox: InboxWithIntegration },
+  contactInbox: ContactInboxOperationalModel & { inbox: InboxModel },
   conversationSourceId: string | null,
 ) => ({
   messagingWindow: resolveContactInboxMessagingWindow(
     contactInbox,
     conversationSourceId,
   ),
-  integrationWhatsappId: contactInbox.inbox.integrationWhatsapp?.id ?? null,
   id: contactInbox.id,
   contactId: contactInbox.contactId,
   inboxId: contactInbox.inboxId,
@@ -92,21 +86,15 @@ const mapConversationContactInbox = (
   contactLastReadAt: contactInbox.contactLastReadAt,
 })
 
-const omitIntegration = ({
-  integrationWhatsapp: _integrationWhatsapp,
-  ...inbox
-}: InboxWithIntegration): InboxModel => inbox
-
 const mapConversationContactInboxes = (
   contactInboxes: readonly (ContactInboxOperationalModel & {
-    inbox: InboxWithIntegration
+    inbox: InboxModel
   })[],
   conversationSourceId: string | null,
 ): ConversationContactInboxResource[] =>
   contactInboxes.map((contactInbox) => ({
     ...mapConversationContactInbox(contactInbox, conversationSourceId),
-    // The full inbox stays free of the nested integration relation.
-    inbox: omitIntegration(contactInbox.inbox),
+    inbox: contactInbox.inbox,
     adReferral: resolveAdReferral(contactInbox.referral),
     googleAdsClick: resolveGoogleAdsClick(contactInbox.referral),
     // Conversation routing (thread control): the composer's standby lock and
@@ -122,7 +110,7 @@ const mapConversationContactInboxes = (
 
 const mapCompactConversationContactInboxes = (
   contactInboxes: readonly (ContactInboxOperationalModel & {
-    inbox: InboxWithIntegration
+    inbox: InboxModel
   })[],
   conversationSourceId: string | null,
 ): ConversationCompactContactInboxResource[] =>
@@ -265,11 +253,7 @@ export async function listConversations(
       contact: true,
       contactInboxes: {
         columns: contactInboxOperationalColumns,
-        with: {
-          inbox: {
-            with: { integrationWhatsapp: { columns: { id: true } } },
-          },
-        },
+        with: { inbox: true },
       },
       assignedUser: { columns: userColumnsWithoutSecrets },
       assignedInboxTeam: true,

@@ -248,6 +248,9 @@ class FlowService extends BaseService {
    * version graphs, so it runs in memory over every flow matching the SQL
    * filters and the page is cut afterwards — `pageCount` then counts the
    * filtered set. An `integrationWhatsappId` outside the workspace is a 404.
+   * `inboxId` stands in for `integrationWhatsappId` (an explicit id wins): it
+   * resolves to that inbox's WhatsApp integration, and an inbox that is not on
+   * WhatsApp in this workspace matches nothing.
    */
   async list(
     input: FlowListInput & {
@@ -255,6 +258,7 @@ class FlowService extends BaseService {
       perPage?: number | null
       startType?: string | null
       integrationWhatsappId?: string | null
+      inboxId?: string | null
     },
   ): Promise<{
     data: Awaited<ReturnType<typeof flowRepository.listWithVersions>>
@@ -284,6 +288,7 @@ class FlowService extends BaseService {
       workspaceId: input.workspaceId,
       startType: input.startType,
       integrationWhatsappId: input.integrationWhatsappId,
+      inboxId: input.inboxId,
     })
 
     if (!pagination?.limit) {
@@ -304,27 +309,49 @@ class FlowService extends BaseService {
     workspaceId: string
     startType: string
     integrationWhatsappId?: string | null
+    inboxId?: string | null
   }): Promise<T[]> {
     const byStep = filterFlowsByStartStepType(input.flows, input.startType)
     if (input.startType !== stepTypes.enum.sendWaTemplateMessage) {
       return byStep
     }
-    if (!input.integrationWhatsappId) {
-      return []
+    let integrationWhatsappId = input.integrationWhatsappId
+    if (integrationWhatsappId) {
+      const integration =
+        await integrationWhatsappRepository.findByIdForWorkspace({
+          id: integrationWhatsappId,
+          workspaceId: input.workspaceId,
+        })
+      if (!integration) {
+        throw notFoundException("WhatsApp channel not found")
+      }
+    } else if (input.inboxId) {
+      const integration =
+        await integrationWhatsappRepository.findWorkspaceIntegrationByInboxId({
+          workspaceId: input.workspaceId,
+          inboxId: input.inboxId,
+        })
+      integrationWhatsappId = integration?.id
     }
-    const integration =
-      await integrationWhatsappRepository.findByIdForWorkspace({
-        id: input.integrationWhatsappId,
-        workspaceId: input.workspaceId,
-      })
-    if (!integration) {
-      throw notFoundException("WhatsApp channel not found")
+    if (!integrationWhatsappId) {
+      return []
     }
     const templateIds =
       await whatsappMessageTemplateRepository.listIdsByIntegration({
-        integrationWhatsappId: input.integrationWhatsappId,
+        integrationWhatsappId,
       })
     return filterFlowsByTemplateIds(byStep, templateIds)
+  }
+
+  /**
+   * The published version's nodes of an active flow (one query), or
+   * `undefined` when the flow is missing, inactive or never published.
+   */
+  async findActiveCurrentVersionNodes(input: {
+    workspaceId: string
+    flowId: string
+  }) {
+    return await flowRepository.findActiveCurrentVersionNodes(input)
   }
 
   /**
