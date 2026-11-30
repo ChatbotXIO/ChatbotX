@@ -5,11 +5,13 @@ import type {
   DynamicImageElement,
 } from "@chatbotx.io/database/partials"
 import { cn } from "@chatbotx.io/ui/lib/utils"
+import { useRef } from "react"
 import { Rnd } from "react-rnd"
 import { DynamicImageImageLayerPreview } from "./elements/image-layer"
 import { DynamicImageQrCodeLayerPreview } from "./elements/qr-code-layer"
 import { DynamicImageTextLayerPreview } from "./elements/text-layer"
 import type { DynamicImageElementPatch } from "./types"
+import { useShownLayoutVersion } from "./use-shown-layout-version"
 
 const MIN_ELEMENT_SIZE = 16
 const MIN_CANVAS_SIZE = 100
@@ -68,6 +70,8 @@ export function DynamicImageCanvas(props: DynamicImageCanvasProps) {
     onUpdateElement,
     onResizeCanvas,
   } = props
+  const documentRef = useRef<HTMLDivElement>(null)
+  const layoutVersion = useShownLayoutVersion(documentRef)
 
   return (
     <div
@@ -114,6 +118,7 @@ export function DynamicImageCanvas(props: DynamicImageCanvasProps) {
               onSelectElement(null)
             }
           }}
+          ref={documentRef}
           role="presentation"
         >
           {value.elements.map((element, index) => {
@@ -127,7 +132,9 @@ export function DynamicImageCanvas(props: DynamicImageCanvasProps) {
                   "outline outline-1 outline-transparent",
                   isSelected && "outline-2 outline-primary",
                 )}
-                key={element.id}
+                // Remounts the layer when the canvas is shown, so `react-rnd`
+                // measures its offset against the real layout.
+                key={`${element.id}:${layoutVersion}`}
                 lockAspectRatio={isSquareLocked}
                 minHeight={MIN_ELEMENT_SIZE}
                 minWidth={MIN_ELEMENT_SIZE}
