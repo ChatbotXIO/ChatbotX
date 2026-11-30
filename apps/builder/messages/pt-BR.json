@@ -12736,6 +12736,8 @@
   "tagColor": {
     "label": "Cor",
     "choose": "Escolher uma cor",
+    "none": "Nenhuma",
+    "noneHint": "Tags sem cor não são exibidas acima do campo de mensagem da Caixa de entrada.",
     "presetLabel": "Escolher a cor {color}",
     "previewLabel": "Pré-visualização da cor do tema",
     "previewPlaceholder": "Nome da tag"
@@ -12748,7 +12750,6 @@
     "collapse": "Mostrar menos",
     "loadMore": "Carregar mais",
     "loadError": "Não foi possível carregar as tags.",
-    "empty": "Ainda não há tags. Crie tags na página Tags.",
     "noMatch": "Nenhuma tag corresponde à sua busca.",
     "addFailed": "Não foi possível adicionar a tag \"{name}\".",
     "removeFailed": "Não foi possível remover a tag \"{name}\".",
@@ -12945,7 +12946,8 @@
       "comments": "Comentários",
       "reactions": "Reações",
       "shares": "Compartilhamentos",
-      "phones": "Comentários com telefone"
+      "phones": "Comentários com telefone",
+      "unknown": "Não informado"
     },
     "tabs": {
       "posts": "Publicações",
@@ -13027,6 +13029,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Reconectar uma Página atualiza todas as Páginas do mesmo login do Facebook.",
       "comingSoon": "Ainda não disponível",
+      "noneConnected": "Nenhuma conta do {network} conectada ainda.",
+      "tiktokInboxHint": "Conecta os comentários e as mensagens da conta. As contas de publicação são gerenciadas separadamente.",
+      "addPublishingAccount": "Adicionar conta de publicação",
       "connectedAlready": "{count, plural, one {# conta conectada. Clique para adicionar outra.} other {# contas conectadas. Clique para adicionar outra.}}",
       "truncated": "Mostrando as primeiras {count} páginas.",
       "tiktokTitle": "Contas de publicação do TikTok",
@@ -13076,7 +13081,7 @@
       "title": "Detalhes da publicação",
       "caption": "Texto",
       "metrics": "Engajamento",
-      "metricsUnavailable": "Este canal não informa esses números.",
+      "metricsUnavailable": "Um número exibido como — ainda não foi informado pelo canal.",
       "views": "Visualizações",
       "settings": "Configurações de comentários",
       "settingsHint": "Essas configurações valem para os novos comentários desta publicação. Os comentários já existentes não mudam.",

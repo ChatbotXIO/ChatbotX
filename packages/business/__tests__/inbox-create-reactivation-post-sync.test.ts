@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // write. A brand-new or already connected inbox must not touch it.
 
 const mocks = vi.hoisted(() => ({
+  ensureRows: vi.fn(),
   resetAfterAuthChange: vi.fn(),
   releaseParkedForInbox: vi.fn(),
   tryConsume: vi.fn(),
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/database/repositories", async (importActual) => ({
   ...(await importActual<object>()),
   channelPostSyncRepository: {
+    ensureRows: mocks.ensureRows,
     resetAfterAuthChange: mocks.resetAfterAuthChange,
     releaseParkedForInbox: mocks.releaseParkedForInbox,
   },
@@ -60,6 +62,7 @@ beforeEach(() => {
   mocks.release.mockResolvedValue(undefined)
   mocks.increment.mockResolvedValue(true)
   mocks.resetAfterAuthChange.mockResolvedValue(true)
+  mocks.ensureRows.mockResolvedValue(undefined)
   where.mockImplementation(() => ({ returning }))
 })
 
@@ -82,6 +85,58 @@ describe("inboxService.create", () => {
     await inboxService.create({ data, ownerId: "owner-1", tx: tx as never })
 
     expect(mocks.resetAfterAuthChange).not.toHaveBeenCalled()
+    expect(mocks.ensureRows).not.toHaveBeenCalled()
+  })
+
+  test("a new post-management inbox gets its sync row on the same tx", async () => {
+    findFirst.mockResolvedValue(undefined)
+    returning.mockResolvedValue([
+      { id: "inbox-2", channel: "messenger", workspaceId: "ws-1" },
+    ])
+
+    await inboxService.create({ data, ownerId: "owner-1", tx: tx as never })
+
+    expect(mocks.ensureRows).toHaveBeenCalledExactlyOnceWith(
+      {
+        inboxes: [{ channel: "messenger", id: "inbox-2" }],
+        now: expect.any(Date),
+        workspaceId: "ws-1",
+      },
+      tx,
+    )
+  })
+
+  test("a new inbox of a channel without post management gets no sync row", async () => {
+    findFirst.mockResolvedValue(undefined)
+    returning.mockResolvedValue([
+      { id: "inbox-3", channel: "telegram", workspaceId: "ws-1" },
+    ])
+
+    await inboxService.create({ data, ownerId: "owner-1", tx: tx as never })
+
+    expect(mocks.ensureRows).not.toHaveBeenCalled()
+  })
+
+  test("a revived inbox ensures its row before the reset", async () => {
+    findFirst.mockResolvedValue({ id: "inbox-1", status: "disconnected" })
+    returning.mockResolvedValue([
+      {
+        id: "inbox-1",
+        channel: "messenger",
+        status: "connected",
+        workspaceId: "ws-1",
+      },
+    ])
+
+    await inboxService.create({ data, ownerId: "owner-1", tx: tx as never })
+
+    expect(mocks.ensureRows).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ workspaceId: "ws-1" }),
+      tx,
+    )
+    expect(mocks.ensureRows.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.resetAfterAuthChange.mock.invocationCallOrder[0],
+    )
   })
 })
 

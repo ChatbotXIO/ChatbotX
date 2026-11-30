@@ -9,13 +9,17 @@ import {
   saveListedPostThumbnail,
 } from "@chatbotx.io/database/repositories"
 import { uploadFileFromUrl } from "@chatbotx.io/filesystem"
-import type { ChannelPostDetails } from "@chatbotx.io/sdk"
+import { ChannelError, type ChannelPostDetails } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import {
   isPostManagementChannel,
   POST_CHANNEL_CAPABILITIES,
 } from "@chatbotx.io/utils/channel"
-import type { ChannelPostLiveStatus } from "@chatbotx.io/utils/channel-post"
+import {
+  type ChannelPostLiveStatus,
+  channelPostRefreshPurposes,
+} from "@chatbotx.io/utils/channel-post"
+import { LowJobAction, lowQueue } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import { logger } from "../logger"
 import { messageService } from "../message/service"
@@ -29,6 +33,12 @@ export const POST_METADATA_RETRY_INTERVAL_MS = 10 * 60 * 1000
 // permanently-failing post (deleted, private, wrong permissions) can keep
 // spending the inline 15s fetch budget on every subsequent comment.
 export const POST_METADATA_RETRY_MAX_AGE_MS = 24 * 60 * 60 * 1000
+/** Wait before the first background description fill of a post a comment created. */
+const POST_ENRICH_DELAY_MS = 2 * 60 * 1000
+/** Base of the exponential backoff between description fill attempts. */
+const POST_ENRICH_BACKOFF_MS = 60 * 1000
+/** Description fill attempts per post (BullMQ `attempts`). */
+const POST_ENRICH_ATTEMPTS = 4
 /** How many listed posts have their thumbnail downloaded at the same time. */
 const THUMBNAIL_CONCURRENCY = 5
 /** Longest one listed post's thumbnail download may take. */
@@ -164,8 +174,7 @@ class ChannelPostService extends BaseService {
     // owns the single metadata fetch (D4b), so a viral post fetches once.
     const insertedId = await channelPostRepository.insertBare(input)
     if (insertedId) {
-      await this.fetchAndSaveMetadata({ ...input, id: insertedId })
-      await this.requestFreshCounts(insertedId, input.workspaceId)
+      await this.afterMetadataFetch(input, insertedId)
       return { id: insertedId, liveStatus: null, settings: NO_COMMENT_SETTINGS }
     }
 
@@ -182,9 +191,74 @@ class ChannelPostService extends BaseService {
     if (!retriedId) {
       throw new Error("Channel post was not available after insert race")
     }
-    await this.fetchAndSaveMetadata({ ...input, id: retriedId })
-    await this.requestFreshCounts(retriedId, input.workspaceId)
+    await this.afterMetadataFetch(input, retriedId)
     return { id: retriedId, liveStatus: null, settings: NO_COMMENT_SETTINGS }
+  }
+
+  /**
+   * The single metadata fetch of the insert winner or the retry-claim winner. A post the fetch could not describe gets
+   * a background fill (which also reads its counts); a described one asks for
+   * its counts right away.
+   */
+  private async afterMetadataFetch(
+    input: ResolveForCommentInput,
+    id: string,
+  ): Promise<void> {
+    const isSaved = await this.fetchAndSaveMetadata({ ...input, id })
+    if (isSaved) {
+      await this.requestFreshCounts(id, input.workspaceId)
+      return
+    }
+    await this.scheduleEnrichment({
+      channel: input.channel,
+      id,
+      workspaceId: input.workspaceId,
+    })
+  }
+
+  /**
+   * Queues the background fill of a post a comment created but could not
+   * describe. One deduped job per post (the job id), so concurrent comments
+   * and retry claims never stack them; callers are the insert winner and the
+   * retry-claim winner only. Best effort: a failure is logged, never thrown
+   * (the next retry claim queues it again).
+   */
+  private async scheduleEnrichment(input: {
+    channel: string
+    id: string
+    workspaceId: string
+  }): Promise<void> {
+    if (!isPostManagementChannel(input.channel)) {
+      return
+    }
+    try {
+      await lowQueue.add(
+        LowJobAction.refreshChannelPost,
+        {
+          type: LowJobAction.refreshChannelPost,
+          data: {
+            channelPostId: input.id,
+            purpose: channelPostRefreshPurposes.enum.enrich,
+            workspaceId: input.workspaceId,
+          },
+        },
+        {
+          attempts: POST_ENRICH_ATTEMPTS,
+          backoff: { delay: POST_ENRICH_BACKOFF_MS, type: "exponential" },
+          delay: POST_ENRICH_DELAY_MS,
+          jobId: `enrich-channel-post-${input.id}`,
+          removeOnComplete: true,
+          // Kept for the retry window: a later retry claim cannot start a new
+          // chain while the failed id still exists.
+          removeOnFail: { age: POST_METADATA_RETRY_MAX_AGE_MS / 1000 },
+        },
+      )
+    } catch (err) {
+      logger.warn(
+        { err, channelPostId: input.id, workspaceId: input.workspaceId },
+        "channel-post: scheduling the description fill failed",
+      )
+    }
   }
 
   /**
@@ -231,7 +305,7 @@ class ChannelPostService extends BaseService {
       }))
 
     if (shouldFetchMetadata) {
-      await this.fetchAndSaveMetadata({ ...input, id: existing.id })
+      await this.afterMetadataFetch(input, existing.id)
     }
 
     return {
@@ -565,11 +639,14 @@ class ChannelPostService extends BaseService {
     })
   }
 
+  /** `true` once the description is stored; `false` when the channel gave only a partial or the fetch failed. */
   private async fetchAndSaveMetadata(input: {
+    channel: string
+    externalPostId: string
     fetchDetails: () => Promise<ChannelPostDetails>
     id: string
     workspaceId: string
-  }): Promise<void> {
+  }): Promise<boolean> {
     const deadline = Date.now() + POST_METADATA_FETCH_TIMEOUT_MS
 
     try {
@@ -580,6 +657,17 @@ class ChannelPostService extends BaseService {
       const remainingMs = deadline - Date.now()
       if (remainingMs <= 0) {
         throw new Error("Channel post metadata fetch timed out")
+      }
+
+      // The channel could only derive the link: keep the post undescribed
+      // (`metadataFetchedAt` stays NULL) so it is retried and filled later.
+      if (details.partial) {
+        await channelPostRepository.savePartialMetadata({
+          id: input.id,
+          permalink: details.permalink ?? null,
+          workspaceId: input.workspaceId,
+        })
+        return false
       }
 
       // Re-host the thumbnail on a best-effort basis: a failed or oversized
@@ -604,6 +692,7 @@ class ChannelPostService extends BaseService {
         metadata,
         workspaceId: input.workspaceId,
       })
+      return true
     } catch (err) {
       // Never let the failure path throw: this runs inline on comment
       // ingestion, and the caller (receiveComment) treats post tracking as
@@ -624,9 +713,17 @@ class ChannelPostService extends BaseService {
         )
       }
       logger.warn(
-        { err, channelPostId: input.id, workspaceId: input.workspaceId },
+        {
+          err,
+          category: err instanceof ChannelError ? err.category : undefined,
+          channel: input.channel,
+          channelPostId: input.id,
+          externalPostId: input.externalPostId,
+          workspaceId: input.workspaceId,
+        },
         "channel-post: failed to fetch post metadata",
       )
+      return false
     }
   }
 

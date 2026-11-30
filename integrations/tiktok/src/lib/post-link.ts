@@ -1,7 +1,7 @@
 /**
  * The public URL of an owned video, without a network call.
  *
- * TikTok's real permalink is `share_url` from `business/videos/list/`, which is
+ * TikTok's real permalink is `share_url` from `business/video/list/`, which is
  * reachable now that `video.list` is approved — but only for a connection whose
  * owner has re-authorized since, so this stays the fallback for every other one.
  * It is derivable because a comment webhook only ever concerns a video on the

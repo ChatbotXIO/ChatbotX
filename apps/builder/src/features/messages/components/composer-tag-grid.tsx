@@ -140,9 +140,9 @@ export function ComposerTagGrid({
         name: search || undefined,
         // The server says which of this page's tags the contact has.
         contactId: contactId ?? undefined,
-        // Messenger's per-ad labels (`ad_id.<AD_ID>`) are plumbing; only this
-        // grid hides them, the contact panel and other pickers list every tag.
-        excludeAutoAdLabels: true,
+        // Only tags with a color are shown here (even when applied); the
+        // contact panel and other pickers list every tag.
+        coloredOnly: true,
       }),
     }),
     // Keep the chips on screen while a new search loads.
@@ -228,6 +228,12 @@ export function ComposerTagGrid({
   const onToggle = (tag: TagOption, isApplied: boolean) =>
     toggle({ id: tag.id, name: tag.name }, isApplied ? "remove" : "add")
 
+  // No colored tag and no search in progress: render nothing, not even an
+  // empty bordered strip.
+  if (hasNoTagsAtAll && searchText.trim() === "" && !search) {
+    return null
+  }
+
   return (
     <section
       aria-label={t("title")}
@@ -311,7 +317,7 @@ export function ComposerTagGrid({
 
       {hasNoTagsAtAll && (
         <p className="px-2.5 py-1 text-muted-foreground text-xs">
-          {search ? t("noMatch") : t("empty")}
+          {t("noMatch")}
         </p>
       )}
 

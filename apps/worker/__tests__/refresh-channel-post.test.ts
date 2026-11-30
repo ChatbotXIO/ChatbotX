@@ -1,8 +1,18 @@
+import { UnrecoverableError } from "bullmq"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const mocks = vi.hoisted(() => ({ runChannelPostRefresh: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  enrichChannelPost: vi.fn(),
+  runChannelPostRefresh: vi.fn(),
+}))
 
 vi.mock("@chatbotx.io/channel-registry/channel-post-refresh", () => ({
+  ChannelPostEnrichOutcome: {
+    filled: "filled",
+    permanent: "permanent",
+    retry: "retry",
+  },
+  enrichChannelPost: mocks.enrichChannelPost,
   runChannelPostRefresh: mocks.runChannelPostRefresh,
 }))
 
@@ -34,5 +44,36 @@ describe("refreshChannelPost (the low job)", () => {
     await expect(
       refreshChannelPost({ channelPostId: "9", workspaceId: "ws-1" }),
     ).resolves.toBeUndefined()
+  })
+})
+
+describe("refreshChannelPost with purpose enrich", () => {
+  const data = {
+    channelPostId: "9",
+    purpose: "enrich" as const,
+    workspaceId: "ws-1",
+  }
+
+  test("enriches instead of refreshing and resolves once the post is described", async () => {
+    mocks.enrichChannelPost.mockResolvedValue("filled")
+
+    await expect(refreshChannelPost(data)).resolves.toBeUndefined()
+
+    expect(mocks.enrichChannelPost).toHaveBeenCalledExactlyOnceWith(data)
+    expect(mocks.runChannelPostRefresh).not.toHaveBeenCalled()
+  })
+
+  test("throws so BullMQ retries while the channel cannot describe the post yet", async () => {
+    mocks.enrichChannelPost.mockResolvedValue("retry")
+
+    await expect(refreshChannelPost(data)).rejects.toThrow()
+  })
+
+  test("a permanent channel error raises UnrecoverableError so the job fails (and keeps its id) instead of completing", async () => {
+    mocks.enrichChannelPost.mockResolvedValue("permanent")
+
+    await expect(refreshChannelPost(data)).rejects.toBeInstanceOf(
+      UnrecoverableError,
+    )
   })
 })

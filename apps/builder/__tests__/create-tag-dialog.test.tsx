@@ -44,13 +44,21 @@ describe("CreateTagDialog", () => {
     })
   }
 
-  test("preselects the first preset, has no remove button and a plain footer", async () => {
+  test("preselects None (no color), has no remove button and a plain footer", async () => {
     await open()
 
     const first = document.body.querySelector(
       `button[aria-label="presetLabel:${TAG_PRESET_COLORS[0]}"]`,
     )
-    expect(first?.getAttribute("aria-pressed")).toBe("true")
+    expect(first?.getAttribute("aria-pressed")).toBe("false")
+    expect(
+      document.body
+        .querySelector('button[aria-label="none"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true")
+    expect(
+      document.body.querySelector('[data-testid="tag-color-none-hint"]'),
+    ).not.toBeNull()
     const buttons = Array.from(document.body.querySelectorAll("button"))
     expect(buttons.some((b) => b.textContent === "remove")).toBe(false)
 

@@ -12736,6 +12736,8 @@
   "tagColor": {
     "label": "颜色",
     "choose": "选择颜色",
+    "none": "无",
+    "noneHint": "没有颜色的标签不会显示在收件箱输入框上方。",
     "presetLabel": "选择颜色 {color}",
     "previewLabel": "主题色预览",
     "previewPlaceholder": "标签名称"
@@ -12748,7 +12750,6 @@
     "collapse": "收起",
     "loadMore": "加载更多",
     "loadError": "无法加载标签。",
-    "empty": "还没有标签。请在“标签”页面创建标签。",
     "noMatch": "没有与搜索匹配的标签。",
     "addFailed": "无法添加标签“{name}”。",
     "removeFailed": "无法移除标签“{name}”。",
@@ -12945,7 +12946,8 @@
       "comments": "评论",
       "reactions": "反应",
       "shares": "分享",
-      "phones": "含电话号码的评论"
+      "phones": "含电话号码的评论",
+      "unknown": "未提供"
     },
     "tabs": {
       "posts": "帖子",
@@ -13027,6 +13029,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "重新连接一个主页，会更新使用同一 Facebook 登录的所有主页。",
       "comingSoon": "暂不可用",
+      "noneConnected": "尚未连接任何 {network} 账号。",
+      "tiktokInboxHint": "连接账号的评论和消息。发布账号单独管理。",
+      "addPublishingAccount": "添加发布账号",
       "connectedAlready": "{count, plural, one {已连接 # 个账号。点击可再添加一个。} other {已连接 # 个账号。点击可再添加一个。}}",
       "truncated": "显示前 {count} 个页面。",
       "tiktokTitle": "TikTok 发布账号",
@@ -13076,7 +13081,7 @@
       "title": "帖子详情",
       "caption": "正文",
       "metrics": "互动",
-      "metricsUnavailable": "此渠道不提供这些数据。",
+      "metricsUnavailable": "显示为 — 的数字尚未由该渠道提供。",
       "views": "浏览量",
       "settings": "评论设置",
       "settingsHint": "这些设置适用于此帖子的新评论，已有评论不会改变。",

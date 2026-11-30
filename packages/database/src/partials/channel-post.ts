@@ -47,3 +47,28 @@ export type ChannelPostSyncStatus = z.infer<typeof channelPostSyncStatuses>
  * `failed`: nothing retries it until a new sync request.
  */
 export const CHANNEL_POST_SYNC_NOT_CONNECTED = "notConnected"
+
+/**
+ * `lastErrorCategory` values (`ChannelErrorCategory` `auth_failed`,
+ * `permission_denied`) of a failure only a person can fix by re-authorising the
+ * channel.
+ */
+export const CHANNEL_POST_SYNC_REAUTH_CATEGORIES: readonly string[] = [
+  "auth_failed",
+  "permission_denied",
+]
+
+/**
+ * Whether an inbox of a post channel can read and publish its posts. `connected`
+ * works; `needsReauthorization` is connected but its authorization no longer
+ * (or never did) grant what posts need, so the owner must reconnect it;
+ * `disconnected` is off and reconnecting brings it back.
+ */
+export const channelPostConnectionStates = z.enum([
+  "connected",
+  "needsReauthorization",
+  "disconnected",
+])
+export type ChannelPostConnectionState = z.infer<
+  typeof channelPostConnectionStates
+>

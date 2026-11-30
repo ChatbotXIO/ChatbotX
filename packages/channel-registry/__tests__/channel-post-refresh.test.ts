@@ -1,4 +1,9 @@
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import {
+  AuthException,
+  AuthRefreshException,
+  ChannelError,
+  ChannelErrorCategory,
+} from "@chatbotx.io/sdk"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -38,9 +43,8 @@ vi.mock("../src/registry", () => ({
   resolveIntegrationContextFromContactInbox: mocks.resolveContext,
 }))
 
-const { refreshChannelPostNow, runChannelPostRefresh } = await import(
-  "../src/channel-post-refresh"
-)
+const { enrichChannelPost, refreshChannelPostNow, runChannelPostRefresh } =
+  await import("../src/channel-post-refresh")
 const refreshChannelPost = runChannelPostRefresh
 
 const data = { channelPostId: "9", workspaceId: "ws-1" }
@@ -404,5 +408,118 @@ describe("refreshChannelPostNow (the refresh button)", () => {
       id: "9",
       workspaceId: "ws-1",
     })
+  })
+})
+
+describe("enrichChannelPost", () => {
+  test("reads and records the post, with no phone recount and no live reconcile", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      liveStatus: "live",
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockResolvedValue({ externalPostId: "ext-9" })
+
+    await expect(enrichChannelPost(data)).resolves.toBe("filled")
+
+    expect(mocks.recordPage).toHaveBeenCalledTimes(1)
+    expect(mocks.reconcilePhoneCount).not.toHaveBeenCalled()
+    expect(mocks.recordLiveObservation).not.toHaveBeenCalled()
+  })
+
+  test("is a no-op when the post is already described", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: new Date(),
+    })
+
+    await expect(enrichChannelPost(data)).resolves.toBe("filled")
+
+    expect(mocks.getPost).not.toHaveBeenCalled()
+    expect(mocks.recordPage).not.toHaveBeenCalled()
+  })
+
+  test("a not-found answer means not yet: it retries and never removes the post", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValue(
+      new ChannelError("gone", ChannelErrorCategory.NOT_FOUND),
+    )
+
+    await expect(enrichChannelPost(data)).resolves.toBe("retry")
+
+    expect(mocks.markPostRemoved).not.toHaveBeenCalled()
+  })
+
+  test("a rate limit or an unreachable channel retries", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValueOnce(
+      new ChannelError("slow down", ChannelErrorCategory.RATE_LIMITED),
+    )
+    await expect(enrichChannelPost(data)).resolves.toBe("retry")
+
+    mocks.getPost.mockRejectedValueOnce(new Error("socket hang up"))
+    await expect(enrichChannelPost(data)).resolves.toBe("retry")
+  })
+
+  test("an answer about another post describes nothing: it retries and records nothing", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockResolvedValue({ externalPostId: "ext-other" })
+
+    await expect(enrichChannelPost(data)).resolves.toBe("retry")
+
+    expect(mocks.recordPage).not.toHaveBeenCalled()
+  })
+
+  test("a token rejected again after the SDK's refresh is permanent", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValue(
+      new AuthException("token rejected", 40_105, 401),
+    )
+
+    await expect(enrichChannelPost(data)).resolves.toBe("permanent")
+  })
+
+  test("a refresh the SDK judged terminal (a non-Auth origin such as an API exception) is permanent; a transient one retries", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValueOnce(
+      new AuthRefreshException(
+        "refresh failed",
+        new Error("api says revoked"),
+        true,
+      ),
+    )
+    await expect(enrichChannelPost(data)).resolves.toBe("permanent")
+
+    mocks.getPost.mockRejectedValueOnce(
+      new AuthRefreshException("refresh failed", new Error("timeout")),
+    )
+    await expect(enrichChannelPost(data)).resolves.toBe("retry")
+  })
+
+  test("a permanent channel error is reported as permanent", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValue(
+      new ChannelError("no scope", ChannelErrorCategory.AUTH_FAILED),
+    )
+
+    await expect(enrichChannelPost(data)).resolves.toBe("permanent")
   })
 })

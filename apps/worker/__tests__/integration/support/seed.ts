@@ -11,6 +11,8 @@ import {
   inboxTeamModel,
   integrationInstagramModel,
   integrationMessengerModel,
+  integrationThreadsModel,
+  integrationTiktokModel,
   integrationWhatsappModel,
   messageModel,
   questionnaireModel,
@@ -94,7 +96,7 @@ const oauth2Auth = (
 
 export type SeededChannel = {
   inboxId: string
-  channel: "messenger" | "instagram" | "whatsapp"
+  channel: "messenger" | "instagram" | "whatsapp" | "threads" | "tiktok"
   identifier: string
 }
 
@@ -158,6 +160,104 @@ export const seedInstagramChannel = async (
     inboxId,
   })
   return { inboxId, channel: "instagram", identifier: igId }
+}
+
+/** Instagram connected through Facebook Login: same table, `type: "facebook"`. */
+export const seedInstagramFacebookChannel = async (
+  workspaceId: string,
+  igId: string,
+): Promise<SeededChannel> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: `IG FB ${igId}`,
+    channel: "instagram",
+    sourceId: igId,
+    workspaceId,
+  })
+  await db.insert(integrationInstagramModel).values({
+    id: createId(),
+    type: "facebook",
+    auth: oauth2Auth("ig-fb-token", {
+      igId,
+      igName: `ig_${igId}`,
+      pageId: `page-${igId}`,
+      version: "v23.0",
+    }),
+    igId,
+    pageId: `page-${igId}`,
+    name: `IG FB ${igId}`,
+    username: `ig_${igId}`,
+    conversationStarters: [],
+    persistentMenus: [],
+    workspaceId,
+    inboxId,
+  })
+  return { inboxId, channel: "instagram", identifier: igId }
+}
+
+export const seedThreadsChannel = async (
+  workspaceId: string,
+  threadsUserId: string,
+): Promise<SeededChannel> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: `Threads ${threadsUserId}`,
+    channel: "threads",
+    sourceId: threadsUserId,
+    workspaceId,
+  })
+  await db.insert(integrationThreadsModel).values({
+    id: createId(),
+    auth: oauth2Auth("threads-token", {
+      threadsUserId,
+      username: `threads_${threadsUserId}`,
+      version: "v1.0",
+    }),
+    threadsUserId,
+    username: `threads_${threadsUserId}`,
+    name: `Threads ${threadsUserId}`,
+    workspaceId,
+    inboxId,
+  })
+  return { inboxId, channel: "threads", identifier: threadsUserId }
+}
+
+export const seedTiktokChannel = async (
+  workspaceId: string,
+  openId: string,
+  scopes: string[],
+  options: { refreshToken?: string } = {},
+): Promise<SeededChannel> => {
+  const inboxId = createId()
+  await db.insert(inboxModel).values({
+    id: inboxId,
+    name: `TikTok ${openId}`,
+    channel: "tiktok",
+    sourceId: openId,
+    workspaceId,
+  })
+  await db.insert(integrationTiktokModel).values({
+    id: createId(),
+    auth: {
+      ...oauth2Auth("tiktok-token", {
+        openId,
+        username: `tiktok_${openId}`,
+        displayName: `TikTok ${openId}`,
+        scopes,
+      }),
+      tokens: {
+        accessToken: "tiktok-token",
+        ...(options.refreshToken ? { refreshToken: options.refreshToken } : {}),
+      },
+    },
+    openId,
+    name: `TikTok ${openId}`,
+    workspaceId,
+    inboxId,
+  })
+  return { inboxId, channel: "tiktok", identifier: openId }
 }
 
 export type SeededContact = {

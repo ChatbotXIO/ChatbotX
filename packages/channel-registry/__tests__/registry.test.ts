@@ -214,14 +214,6 @@ describe("post listing capability", () => {
     })
   })
 
-  test("a webhook-counted channel reports no comment count in its listing", () => {
-    for (const channel of POST_MANAGEMENT_CHANNELS) {
-      if (POST_CHANNEL_CAPABILITIES[channel].commentCountSource === "webhook") {
-        expect(POST_CHANNEL_CAPABILITIES[channel].counts).toBe(false)
-      }
-    }
-  })
-
   test("a channel is batch-readable exactly where its post handler has getPostsMetrics", () => {
     const lookups: Record<string, HandlerLookup> = {
       instagram: integrations.instagram as unknown as HandlerLookup,

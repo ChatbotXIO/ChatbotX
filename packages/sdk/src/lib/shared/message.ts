@@ -98,6 +98,10 @@ export type IncomingContact = {
 export type ChannelPostDetails = {
   caption?: string | null
   mediaType?: string | null
+  /**
+   * The channel could not describe the post; only derivable fields are set.
+   */
+  partial?: boolean
   permalink?: string | null
   publishedAt?: Date | null
   thumbnailUrl?: string | null

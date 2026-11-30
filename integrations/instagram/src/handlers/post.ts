@@ -1,4 +1,4 @@
-import type { PostHandlers } from "@chatbotx.io/sdk"
+import { type PostHandlers, withMetaGraphReadErrors } from "@chatbotx.io/sdk"
 import { listMediaCommentReplies, listMediaComments } from "../apis/comment"
 import {
   collectMediaMetrics,
@@ -11,13 +11,20 @@ import type { InstagramAuthValue } from "../schema"
 
 export const postHandlers: PostHandlers<InstagramAuthValue> = {
   listPosts: async ({ ctx, data }) =>
-    await listManagedMedia({
-      auth: ctx.auth,
-      cursor: data.cursor,
-      limit: data.limit,
-    }),
+    await withMetaGraphReadErrors(
+      () =>
+        listManagedMedia({
+          auth: ctx.auth,
+          cursor: data.cursor,
+          limit: data.limit,
+        }),
+      mapToChannelError,
+    ),
   getPost: async ({ ctx, data }) =>
-    await getManagedMedia({ auth: ctx.auth, postId: data.postId }),
+    await withMetaGraphReadErrors(
+      () => getManagedMedia({ auth: ctx.auth, postId: data.postId }),
+      mapToChannelError,
+    ),
   getPostsMetrics: async ({ ctx, data }) =>
     await collectMediaMetrics({
       postIds: data.postIds,

@@ -48,6 +48,8 @@ describe("TagColorField presets", () => {
   }
   const custom = () =>
     container.querySelector<HTMLButtonElement>('button[aria-label="choose"]')
+  const none = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="none"]')
   const preview = () =>
     container.querySelector<HTMLElement>('[data-testid="tag-color-preview"]')
   const swatch = (color: string) =>
@@ -66,16 +68,49 @@ describe("TagColorField presets", () => {
     container.remove()
   })
 
-  test("shows the nine presets and preselects none when the tag has no color", async () => {
+  test("shows None plus the nine presets and preselects None when the tag has no color", async () => {
     await render(null)
 
     for (const color of TAG_PRESET_COLORS) {
       expect(swatch(color)?.getAttribute("aria-pressed")).toBe("false")
     }
-    expect(container.querySelectorAll("button[aria-pressed]")).toHaveLength(10)
+    expect(container.querySelectorAll("button[aria-pressed]")).toHaveLength(11)
     expect(custom()?.getAttribute("aria-pressed")).toBe("false")
-    expect(container.querySelector('button[aria-pressed="true"]')).toBeNull()
+    expect(none()?.getAttribute("aria-pressed")).toBe("true")
+    expect(
+      container.querySelectorAll('button[aria-pressed="true"]'),
+    ).toHaveLength(1)
     expect(latest.color).toBeNull()
+  })
+
+  test("the Inbox-composer hint shows for None and hides once a color is picked", async () => {
+    await render(null)
+    const hint = () =>
+      container.querySelector('[data-testid="tag-color-none-hint"]')
+    expect(hint()?.textContent).toBe("noneHint")
+    expect(none()?.getAttribute("aria-describedby")).toBe(hint()?.id)
+
+    await act(async () => swatch("#FF7A45")?.click())
+    expect(hint()).toBeNull()
+    await act(async () => none()?.click())
+    expect(hint()).not.toBeNull()
+  })
+
+  test("None clears a chosen preset or custom color and unpresses the rest", async () => {
+    await render("#123456")
+    expect(none()?.getAttribute("aria-pressed")).toBe("false")
+
+    await act(async () => none()?.click())
+    expect(latest.color).toBeNull()
+    expect(none()?.getAttribute("aria-pressed")).toBe("true")
+    expect(custom()?.getAttribute("aria-pressed")).toBe("false")
+
+    await act(async () => swatch("#FF7A45")?.click())
+    expect(latest.color).toBe("#FF7A45")
+    expect(none()?.getAttribute("aria-pressed")).toBe("false")
+    await act(async () => none()?.click())
+    expect(latest.color).toBeNull()
+    expect(swatch("#FF7A45")?.getAttribute("aria-pressed")).toBe("false")
   })
 
   test("clicking a swatch sets that color, marks it selected with a check", async () => {
@@ -105,16 +140,17 @@ describe("TagColorField presets", () => {
     }
   })
 
-  test("swatches are square rounded buttons and the custom one comes first", async () => {
+  test("swatches are square rounded buttons: None first, then custom, then presets", async () => {
     await render(null)
 
     const buttons = Array.from(container.querySelectorAll("button"))
-    expect(buttons[0]).toBe(custom())
+    expect(buttons[0]).toBe(none())
+    expect(buttons[1]).toBe(custom())
     expect(buttons[0]?.className).toContain("size-8")
     expect(buttons[0]?.className).toContain("rounded-lg")
     expect(buttons[0]?.className).not.toContain("rounded-full")
     expect(custom()?.querySelector("svg")).not.toBeNull()
-    expect(buttons[1]).toBe(swatch(TAG_PRESET_COLORS[0]))
+    expect(buttons[2]).toBe(swatch(TAG_PRESET_COLORS[0]))
   })
 
   test("a preset shows its check on the preset, not on the custom square", async () => {
@@ -158,6 +194,13 @@ describe("TagColorField presets", () => {
     expect(preview()?.style.backgroundColor).toBe("")
   })
 
+  test("the preview shows the typed name and stays neutral without a color", async () => {
+    await render(null, "VIP")
+
+    expect(preview()?.textContent).toBe("VIP")
+    expect(preview()?.style.backgroundColor).toBe("")
+  })
+
   test("there is no remove button, with or without a color", async () => {
     await render(null)
     const texts = () =>
@@ -169,15 +212,6 @@ describe("TagColorField presets", () => {
     await act(async () => swatch("#FF7A45")?.click())
     expect(texts()).not.toContain("remove")
     expect(latest.color).toBe("#FF7A45")
-  })
-
-  test("a tag without a color has nothing selected until one is picked", async () => {
-    await render(null, "VIP")
-
-    expect(container.querySelector('button[aria-pressed="true"]')).toBeNull()
-    expect(preview()?.textContent).toBe("VIP")
-    await act(async () => swatch("#9254DE")?.click())
-    expect(swatch("#9254DE")?.getAttribute("aria-pressed")).toBe("true")
   })
 
   test("the preview label matches the field label and the pill is 12px regular", async () => {

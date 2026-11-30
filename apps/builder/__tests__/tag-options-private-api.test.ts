@@ -84,43 +84,18 @@ describe("privateListWorkspaceTagOptionsAPI", () => {
     expect(mocks.requireContactAccessForMember).not.toHaveBeenCalled()
   })
 
-  test("excludeAutoAdLabels maps to the shared auto ad label prefixes and is not forwarded", async () => {
+  test("passes coloredOnly through to the service", async () => {
     mocks.listOptions.mockResolvedValue({ data: [], pageCount: 0 })
-
-    await handlersByPath[PATH]?.({
-      input: {
-        workspaceId: "1",
-        page: 1,
-        perPage: 50,
-        excludeAutoAdLabels: true,
-      },
-      context,
-    })
-
-    expect(mocks.listOptions).toHaveBeenCalledWith({
+    const input = {
       workspaceId: "1",
       page: 1,
       perPage: 50,
-      excludeNamePrefixes: ["ad_id."],
-    })
-  })
+      coloredOnly: true,
+    }
 
-  test("without the flag no prefix is excluded", async () => {
-    mocks.listOptions.mockResolvedValue({ data: [], pageCount: 0 })
+    await handlersByPath[PATH]?.({ input, context })
 
-    await handlersByPath[PATH]?.({
-      input: {
-        workspaceId: "1",
-        page: 1,
-        perPage: 50,
-        excludeAutoAdLabels: false,
-      },
-      context,
-    })
-
-    expect(mocks.listOptions.mock.calls[0]?.[0]).not.toHaveProperty(
-      "excludeNamePrefixes",
-    )
+    expect(mocks.listOptions).toHaveBeenCalledWith(input)
   })
 
   test("with a contact it checks the member can reach it, then reads applied options", async () => {

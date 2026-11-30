@@ -105,9 +105,12 @@ const PostDetailBody = ({
   const actions = useManagedPostActions(workspaceId)
 
   const capability = capabilityOfChannel(post.channel)
-  const reportsCounts = capability?.counts === true
   const settingsEnabled = capability?.commentSettings === true && !readOnly
   const display = resolvePostTile(post)
+  const allCountsKnown =
+    post.metricsKnown.comments &&
+    post.metricsKnown.reactions &&
+    post.metricsKnown.shares
 
   const settings: SettingRow[] = [
     {
@@ -217,17 +220,17 @@ const PostDetailBody = ({
             <Metric
               icon={MessageCircleIcon}
               label={t("posts.counts.comments")}
-              value={reportsCounts ? post.commentsCount : null}
+              value={post.metricsKnown.comments ? post.commentsCount : null}
             />
             <Metric
               icon={SmileIcon}
               label={t("posts.counts.reactions")}
-              value={reportsCounts ? post.reactionsCount : null}
+              value={post.metricsKnown.reactions ? post.reactionsCount : null}
             />
             <Metric
               icon={Share2Icon}
               label={t("posts.counts.shares")}
-              value={reportsCounts ? post.sharesCount : null}
+              value={post.metricsKnown.shares ? post.sharesCount : null}
             />
             <Metric
               icon={EyeIcon}
@@ -240,7 +243,7 @@ const PostDetailBody = ({
               value={post.phoneCommentsCount}
             />
           </div>
-          {reportsCounts ? null : (
+          {allCountsKnown ? null : (
             <p className="mt-2 text-muted-foreground text-xs">
               {t("posts.detail.metricsUnavailable")}
             </p>

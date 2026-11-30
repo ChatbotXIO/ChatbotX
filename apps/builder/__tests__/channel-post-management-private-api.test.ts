@@ -106,8 +106,8 @@ const { channelPostManagementAPIs } = await import(
 const isPickerPath = (path: string) => path.includes("/channel-posts/picker")
 
 describe("the Posts page's private procedures", () => {
-  test("there are the 15 procedures the page and the comments window call, plus the 2 of the post picker", () => {
-    expect(Object.keys(channelPostManagementAPIs)).toHaveLength(17)
+  test("there are the 16 procedures the page and the comments window call, plus the 2 of the post picker", () => {
+    expect(Object.keys(channelPostManagementAPIs)).toHaveLength(18)
   })
 
   test("every page procedure is gated by the workspace check and then the broadcast permission", () => {
@@ -115,7 +115,7 @@ describe("the Posts page's private procedures", () => {
       (procedure) => procedure.use.length > 0 && !isPickerPath(procedure.path),
     )
 
-    expect(procedures).toHaveLength(15)
+    expect(procedures).toHaveLength(16)
     for (const procedure of procedures) {
       expect(procedure.use).toHaveLength(2)
       expect(procedure.use[0].middleware).toBe(authorizedGate)

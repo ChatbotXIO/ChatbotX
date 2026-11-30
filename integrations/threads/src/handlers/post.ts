@@ -3,6 +3,7 @@ import {
   decodePostCommentCursor,
   encodePostCommentCursor,
   type PostHandlers,
+  withMetaGraphReadErrors,
 } from "@chatbotx.io/sdk"
 import { z } from "zod"
 import {
@@ -10,6 +11,7 @@ import {
   type ThreadsConversationReply,
 } from "../apis/comment"
 import { getManagedPost, listManagedPosts } from "../apis/post"
+import { mapToChannelError } from "../lib/error-mapper"
 import type { ThreadsAuthValue } from "../schema"
 
 /**
@@ -47,13 +49,20 @@ const toChannelPostComment = (
 
 export const postHandlers: PostHandlers<ThreadsAuthValue> = {
   listPosts: async ({ ctx, data }) =>
-    await listManagedPosts({
-      auth: ctx.auth,
-      cursor: data.cursor,
-      limit: data.limit,
-    }),
+    await withMetaGraphReadErrors(
+      () =>
+        listManagedPosts({
+          auth: ctx.auth,
+          cursor: data.cursor,
+          limit: data.limit,
+        }),
+      mapToChannelError,
+    ),
   getPost: async ({ ctx, data }) =>
-    await getManagedPost({ auth: ctx.auth, postId: data.postId }),
+    await withMetaGraphReadErrors(
+      () => getManagedPost({ auth: ctx.auth, postId: data.postId }),
+      mapToChannelError,
+    ),
   listComments: async ({ ctx, data }) => {
     const page = await listPostConversation({
       auth: ctx.auth,

@@ -12736,6 +12736,8 @@
   "tagColor": {
     "label": "Colore",
     "choose": "Scegli un colore",
+    "none": "Nessuno",
+    "noneHint": "I tag senza colore non vengono mostrati sopra il compositore della Posta in arrivo.",
     "presetLabel": "Scegli il colore {color}",
     "previewLabel": "Anteprima del colore del tema",
     "previewPlaceholder": "Nome del tag"
@@ -12748,7 +12750,6 @@
     "collapse": "Mostra meno",
     "loadMore": "Carica altri",
     "loadError": "Impossibile caricare i tag.",
-    "empty": "Ancora nessun tag. Creali nella pagina Tag.",
     "noMatch": "Nessun tag corrisponde alla ricerca.",
     "addFailed": "Impossibile aggiungere il tag \"{name}\".",
     "removeFailed": "Impossibile rimuovere il tag \"{name}\".",
@@ -12945,7 +12946,8 @@
       "comments": "Commenti",
       "reactions": "Reazioni",
       "shares": "Condivisioni",
-      "phones": "Commenti con telefono"
+      "phones": "Commenti con telefono",
+      "unknown": "Non riportato"
     },
     "tabs": {
       "posts": "Post",
@@ -13027,6 +13029,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Riconnettere una Pagina aggiorna tutte le Pagine dello stesso accesso Facebook.",
       "comingSoon": "Non ancora disponibile",
+      "noneConnected": "Nessun account {network} ancora collegato.",
+      "tiktokInboxHint": "Collega i commenti e i messaggi dell'account. Gli account di pubblicazione si gestiscono separatamente.",
+      "addPublishingAccount": "Aggiungi account di pubblicazione",
       "connectedAlready": "{count, plural, one {# account collegato. Fai clic per aggiungerne un altro.} other {# account collegati. Fai clic per aggiungerne un altro.}}",
       "truncated": "Visualizzazione delle prime {count} pagine.",
       "tiktokTitle": "Account di pubblicazione TikTok",
@@ -13076,7 +13081,7 @@
       "title": "Dettagli del post",
       "caption": "Testo",
       "metrics": "Interazioni",
-      "metricsUnavailable": "Questo canale non fornisce questi numeri.",
+      "metricsUnavailable": "Un numero mostrato come — non è ancora stato riportato dal canale.",
       "views": "Visualizzazioni",
       "settings": "Impostazioni commenti",
       "settingsHint": "Queste impostazioni valgono per i nuovi commenti di questo post. I commenti già presenti non cambiano.",

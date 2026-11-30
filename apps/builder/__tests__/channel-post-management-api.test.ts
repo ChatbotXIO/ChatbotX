@@ -51,6 +51,7 @@ const update = vi.fn()
 const bulkUpdate = vi.fn()
 const startSync = vi.fn()
 const syncStatus = vi.fn()
+const listConnections = vi.fn()
 const refreshChannelPostNow = vi.fn()
 const requestMetricsRefresh = vi.fn()
 const shareCriteria = vi.fn()
@@ -99,6 +100,7 @@ vi.mock("@chatbotx.io/business", async () => ({
   channelPostMetricsRefreshService: { requestMetricsRefresh },
   channelPostShareService: { shareCriteria },
   channelPostSyncService: {
+    listConnections,
     listStatus: syncStatus,
     request: startSync,
   },
@@ -166,7 +168,7 @@ beforeEach(() => {
 describe("posts public API surface", () => {
   test("every route is behind the posts scope", () => {
     expect(new Set(scopes)).toEqual(new Set(["posts"]))
-    expect(capturedProcedures).toHaveLength(21)
+    expect(capturedProcedures).toHaveLength(22)
   })
 
   test("paths and verbs", () => {
@@ -178,6 +180,7 @@ describe("posts public API surface", () => {
       "GET /v1/channel-posts/management",
       // Static before the parameterised `/{id}` so `authors` is never read as an id.
       "GET /v1/channel-posts/management/authors",
+      "GET /v1/channel-posts/management/connections",
       "GET /v1/channel-posts/management/{id}",
       "GET /v1/channel-posts/management/{id}/metrics",
       "PATCH /v1/channel-posts/management/{id}",
@@ -760,6 +763,36 @@ describe("author filter and author list", () => {
     expect(listChannelPostAuthorsRequest.parse({ channels: "tiktok" })).toEqual(
       { channels: ["tiktok"] },
     )
+  })
+})
+
+describe("post channel connections", () => {
+  test("lists the connection states of the token's workspace", async () => {
+    const groups = {
+      items: [
+        {
+          channel: "tiktok",
+          inboxes: [
+            {
+              id: "4",
+              integrationId: "9",
+              name: "Shop",
+              state: "needsReauthorization",
+            },
+          ],
+        },
+      ],
+    }
+    listConnections.mockResolvedValue(groups)
+
+    const result = await call(
+      "GET",
+      "/v1/channel-posts/management/connections",
+      {},
+    )
+
+    expect(listConnections).toHaveBeenCalledWith({ workspaceId: "ws-1" })
+    expect(result).toEqual(groups)
   })
 })
 
