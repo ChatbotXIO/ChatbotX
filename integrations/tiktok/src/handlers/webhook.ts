@@ -11,6 +11,7 @@ import {
   parseTiktokCommentEventContent,
   parseTiktokHighIntentCommentContent,
   TIKTOK_COMMENT_EVENT,
+  TIKTOK_ECHO_EVENT,
   TIKTOK_HIGH_INTENT_COMMENT_EVENT,
   tiktokWebhookEventSchema,
 } from "../schema"
@@ -340,12 +341,12 @@ export const webhookHandler = async (
   // im_send_msg: echo of a message sent by the business via API (outgoing)
   if (
     event.data.event !== "im_receive_msg" &&
-    event.data.event !== "im_send_msg"
+    event.data.event !== TIKTOK_ECHO_EVENT
   ) {
     return "ok"
   }
 
-  const isEcho = event.data.event === "im_send_msg"
+  const isEcho = event.data.event === TIKTOK_ECHO_EVENT
   const jobType = isEcho ? "incomingMessageEcho" : "incomingMessage"
   await queue?.add(
     jobType,

@@ -123,7 +123,11 @@ const handlePost = async (req: NextRequest, integrationId: string) => {
     // Same "Webhook request body" log every other channel gets via the
     // shared /integrations/[...integration] route — now logged only once
     // signature verification has succeeded.
-    await logWebhookRequestBody("whatsapp", bodyForLogging)
+    await logWebhookRequestBody(
+      "whatsapp",
+      bodyForLogging,
+      integration.webhookEcho,
+    )
 
     return new Response(handlerResult as BodyInit)
   } catch (e: unknown) {

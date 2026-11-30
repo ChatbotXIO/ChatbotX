@@ -5,6 +5,10 @@ import {
   oauth2Auth,
   probeVerify,
 } from "@chatbotx.io/sdk"
+import {
+  isMetaMessageEchoOnlyWebhook,
+  META_ECHO_FLAG,
+} from "@chatbotx.io/utils/meta-webhook-echo"
 import { exchangeCodeForToken, fetchInstagramAccount } from "./apis/auth"
 import {
   refreshLongLivedToken,
@@ -128,6 +132,10 @@ const config: IntegrationDefinition<
   },
   actions: {
     getPostDetails,
+  },
+  webhookEcho: {
+    markers: [META_ECHO_FLAG],
+    isEchoOnly: isMetaMessageEchoOnlyWebhook,
   },
   handleRequest: async (props) => {
     const segments = new URL(props.req.url).pathname.split("/")

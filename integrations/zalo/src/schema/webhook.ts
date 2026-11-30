@@ -105,6 +105,9 @@ export const uploadAttachmentResponse = z.object({
 })
 export type UploadAttachmentResponse = z.infer<typeof uploadAttachmentResponse>
 
+/** `oa_send_*` events echo the OA's own sends (including sends made through the API). */
+export const ZALO_OA_SEND_EVENT_PREFIX = "oa_send"
+
 export const TAG_EVENT_NAMES = [
   "add_user_to_tag",
   "remove_user_from_tag",

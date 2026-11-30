@@ -85,6 +85,8 @@ vi.mock("@/integration", async () => {
 const { handleWebhook } = await import(
   "../src/app/integrations/[...integration]/webhook"
 )
+const { logWebhookRequestBody } = await import("@/lib/webhook-log")
+const { integrations } = await import("@/integration")
 
 const asNextRequest = (url: string, body?: string, headers?: HeadersInit) => {
   const request = new Request(
@@ -325,6 +327,12 @@ describe("credential-scoped webhook real dispatch", () => {
           jobId: "wa-smb-message-phone-1-wamid.echo-2",
           attempts: 5,
         }),
+      )
+      // The request log gets the channel's own echo detector to skip echoes.
+      expect(logWebhookRequestBody).toHaveBeenCalledWith(
+        "whatsapp",
+        expect.anything(),
+        integrations.whatsapp.webhookEcho,
       )
       expect(integrationQueueAdd).not.toHaveBeenCalledWith(
         "coexistWhatsappBuffer",

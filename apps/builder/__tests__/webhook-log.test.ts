@@ -1,5 +1,7 @@
 // @vitest-environment node
 
+import type { WebhookEchoDetector } from "@chatbotx.io/sdk"
+import { NextRequest } from "next/server"
 import { afterAll, describe, expect, test, vi } from "vitest"
 
 const loggerInfo = vi.fn()
@@ -21,6 +23,8 @@ vi.mock("@/lib/log", () => ({
 // diagnostic level once at import time, so a shell-exported LOG_DEBUG=true would
 // otherwise make `logDiagnostic` emit at info and flip this suite's assertions.
 vi.stubEnv("LOG_DEBUG", "")
+// Also read once at import time: echoes of "listed" are logged, others are not.
+vi.stubEnv("WEBHOOK_ECHO_LOG_CHANNELS", " listed ,")
 
 const { logWebhookRequestBody, sanitizeWebhookBody } = await import(
   "../src/lib/webhook-log"
@@ -205,5 +209,76 @@ describe("logWebhookRequestBody", () => {
       { integrationType: "messenger", body: sanitizeWebhookBody(rawBody) },
       "Webhook request body payload",
     )
+  })
+})
+
+describe("logWebhookRequestBody echo skipping", () => {
+  const isEchoOnly = vi.fn(
+    (payload: unknown) =>
+      typeof payload === "object" && payload !== null && "echo" in payload,
+  )
+  const echo: WebhookEchoDetector = { markers: ["echo"], isEchoOnly }
+  const request = (rawBody: string) =>
+    new NextRequest("http://localhost/integrations/channel/webhook", {
+      method: "POST",
+      body: rawBody,
+    })
+  const reset = () => {
+    loggerInfo.mockClear()
+    loggerDebug.mockClear()
+    isEchoOnly.mockClear()
+  }
+
+  test("logs nothing for an echo-only webhook and leaves the body readable", async () => {
+    reset()
+    const rawBody = JSON.stringify({ echo: true })
+    const req = request(rawBody)
+
+    await logWebhookRequestBody("channel", req, echo)
+
+    expect(loggerInfo).not.toHaveBeenCalled()
+    expect(loggerDebug).not.toHaveBeenCalled()
+    expect(await req.text()).toBe(rawBody)
+  })
+
+  test("logs a webhook the channel does not call echo-only", async () => {
+    reset()
+    const rawBody = JSON.stringify({ text: "echo in a customer message" })
+
+    await logWebhookRequestBody("channel", request(rawBody), echo)
+
+    expect(isEchoOnly).toHaveBeenCalledTimes(1)
+    expect(loggerInfo).toHaveBeenCalledWith(
+      { integrationType: "channel", contentLength: rawBody.length },
+      "Webhook request body",
+    )
+  })
+
+  test("never parses a body without any of the channel's markers", async () => {
+    reset()
+
+    await logWebhookRequestBody("channel", request('{"text":"hi"}'), echo)
+
+    expect(isEchoOnly).not.toHaveBeenCalled()
+    expect(loggerInfo).toHaveBeenCalledTimes(1)
+  })
+
+  test("logs an echo of a channel listed in WEBHOOK_ECHO_LOG_CHANNELS", async () => {
+    reset()
+
+    await logWebhookRequestBody("listed", request('{"echo":true}'), echo)
+
+    expect(isEchoOnly).not.toHaveBeenCalled()
+    expect(loggerInfo).toHaveBeenCalledTimes(1)
+  })
+
+  test("keeps logging an echo body above the parse limit", async () => {
+    reset()
+    const rawBody = JSON.stringify({ echo: "a".repeat(70_000) })
+
+    await logWebhookRequestBody("channel", request(rawBody), echo)
+
+    expect(isEchoOnly).not.toHaveBeenCalled()
+    expect(loggerInfo).toHaveBeenCalledTimes(1)
   })
 })

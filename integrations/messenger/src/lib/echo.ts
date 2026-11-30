@@ -1,5 +1,15 @@
-import { type EchoOrigin, echoOrigins } from "@chatbotx.io/sdk"
 import {
+  type EchoOrigin,
+  echoOrigins,
+  type WebhookEchoDetector,
+} from "@chatbotx.io/sdk"
+import {
+  isMetaEchoOnlyWebhook,
+  isMetaMessageEcho,
+  META_ECHO_FLAG,
+} from "@chatbotx.io/utils/meta-webhook-echo"
+import {
+  MARKETING_MESSAGE_ECHOES_FIELD,
   META_FIRST_PARTY_ECHO_APP_IDS,
   type MessengerAttachment,
   type MessengerMessage,
@@ -105,4 +115,19 @@ export const parseEcho = (
     appId,
     templateTitle: resolveTemplateTitle(message.attachments),
   }
+}
+
+const isMarketingMessageEcho = (item: unknown): boolean =>
+  typeof item === "object" &&
+  item !== null &&
+  "field" in item &&
+  item.field === MARKETING_MESSAGE_ECHOES_FIELD
+
+const isMessengerEchoItem = (item: unknown): boolean =>
+  isMetaMessageEcho(item) || isMarketingMessageEcho(item)
+
+/** Page message echoes and Marketing Messages echoes. */
+export const messengerWebhookEcho: WebhookEchoDetector = {
+  markers: [META_ECHO_FLAG, MARKETING_MESSAGE_ECHOES_FIELD],
+  isEchoOnly: (payload) => isMetaEchoOnlyWebhook(payload, isMessengerEchoItem),
 }
