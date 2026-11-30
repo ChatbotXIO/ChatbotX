@@ -6,10 +6,21 @@ import {
   subDays,
   subMonths,
 } from "date-fns"
-import { describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { resolvePresetOption } from "../src/components/date-range-preset-filter"
 
 describe("resolvePresetOption", () => {
+  // Mid-month: on the last day of a 30-day month "Last 30 days" and "This
+  // month" are the same range, so a real clock makes these tests date-dependent.
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 10, 15, 12))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   test("labels today's range as the today preset", () => {
     expect(
       resolvePresetOption({
