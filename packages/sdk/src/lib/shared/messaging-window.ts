@@ -1,4 +1,4 @@
-import { stepTypes } from "@chatbotx.io/flow-config"
+import { stepTypes } from "@chatbotx.io/flow-config/step-action"
 import { type ChannelType, channelTypes } from "@chatbotx.io/utils/channel"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { ChannelError } from "../channel-error"
