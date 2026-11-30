@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Färg",
     "choose": "Välj en färg",
+    "none": "Ingen",
+    "noneHint": "Taggar utan färg visas inte ovanför meddelandefältet i inkorgen.",
     "presetLabel": "Välj färgen {color}",
     "previewLabel": "Förhandsvisning av temafärg",
     "previewPlaceholder": "Taggnamn"
@@ -12697,7 +12699,6 @@
     "collapse": "Visa färre",
     "loadMore": "Ladda fler",
     "loadError": "Det gick inte att läsa in taggar.",
-    "empty": "Inga taggar än. Skapa taggar på sidan Taggar.",
     "noMatch": "Inga taggar matchar sökningen.",
     "addFailed": "Det gick inte att lägga till taggen \"{name}\".",
     "removeFailed": "Det gick inte att ta bort taggen \"{name}\".",
@@ -12894,7 +12895,8 @@
       "comments": "Kommentarer",
       "reactions": "Reaktioner",
       "shares": "Delningar",
-      "phones": "Kommentarer med telefonnummer"
+      "phones": "Kommentarer med telefonnummer",
+      "unknown": "Inte rapporterat"
     },
     "tabs": {
       "posts": "Inlägg",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "När du ansluter en Sida igen uppdateras alla Sidor med samma Facebook-inloggning.",
       "comingSoon": "Inte tillgängligt än",
+      "noneConnected": "Inget {network}-konto är anslutet än.",
+      "tiktokInboxHint": "Ansluter kontots kommentarer och meddelanden. Publiceringskonton hanteras separat.",
+      "addPublishingAccount": "Lägg till publiceringskonto",
       "connectedAlready": "{count, plural, one {# konto anslutet. Klicka för att lägga till ett till.} other {# konton anslutna. Klicka för att lägga till ett till.}}",
       "truncated": "Visar de första {count} sidorna.",
       "tiktokTitle": "TikTok-konton för publicering",
@@ -13025,7 +13030,7 @@
       "title": "Inläggsdetaljer",
       "caption": "Text",
       "metrics": "Engagemang",
-      "metricsUnavailable": "Den här kanalen rapporterar inte dessa siffror.",
+      "metricsUnavailable": "Ett tal som visas som — har ännu inte rapporterats av kanalen.",
       "views": "Visningar",
       "settings": "Kommentarsinställningar",
       "settingsHint": "Inställningarna gäller nya kommentarer på inlägget. Befintliga kommentarer ändras inte.",

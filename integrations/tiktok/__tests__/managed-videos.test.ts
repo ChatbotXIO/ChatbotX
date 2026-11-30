@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import { TiktokAPIException } from "../src/exception"
 
 const get = vi.fn()
 
@@ -6,11 +7,13 @@ vi.mock("../src/lib/http-client", () => ({
   createTiktokBusinessClient: () => ({ get }),
 }))
 
-const { getManagedVideo, listManagedVideos } = await import("../src/apis/video")
+const { getManagedVideo, getVideosMetrics, listManagedVideos } = await import(
+  "../src/apis/video"
+)
 
 const auth = (scopes: string[] = ["video.list"]) =>
   ({
-    metadata: { openId: "biz-1", scopes },
+    metadata: { openId: "biz-1", scopes, username: "shop" },
     tokens: { accessToken: "token" },
   }) as never
 
@@ -29,7 +32,7 @@ beforeEach(() => {
 })
 
 describe("listManagedVideos", () => {
-  test("maps a video to the neutral item with unknown reactions, shares and views", async () => {
+  test("maps a video to the neutral item, leaving counts TikTok did not report unknown", async () => {
     get.mockResolvedValueOnce({ code: 0, data: { videos: [video()] } })
 
     const page = await listManagedVideos({ auth: auth(), limit: 10 })
@@ -61,6 +64,55 @@ describe("listManagedVideos", () => {
           max_count: "10",
         }),
       }),
+    )
+  })
+
+  test("reads likes, shares and views as the reactions, shares and views counts", async () => {
+    get.mockResolvedValueOnce({
+      code: 0,
+      data: { videos: [video({ likes: 7, shares: 3, video_views: 120 })] },
+    })
+
+    const page = await listManagedVideos({ auth: auth(), limit: 10 })
+
+    expect(page.items[0]).toMatchObject({
+      commentsCount: 5,
+      reactionsCount: 7,
+      sharesCount: 3,
+      viewsCount: 120,
+    })
+    const fields = JSON.parse(get.mock.calls[0]?.[1].searchParams.fields)
+    expect(fields).toEqual(
+      expect.arrayContaining(["likes", "shares", "video_views"]),
+    )
+  })
+
+  test("a zero count stays zero and a missing one stays unknown", async () => {
+    get.mockResolvedValueOnce({
+      code: 0,
+      data: { videos: [video({ comments: undefined, likes: 0 })] },
+    })
+
+    const page = await listManagedVideos({ auth: auth(), limit: 10 })
+
+    expect(page.items[0]).toMatchObject({
+      commentsCount: null,
+      reactionsCount: 0,
+      sharesCount: null,
+      viewsCount: null,
+    })
+  })
+
+  test("without share_url the permalink is derived from the username", async () => {
+    get.mockResolvedValueOnce({
+      code: 0,
+      data: { videos: [video({ share_url: undefined, item_id: "99" })] },
+    })
+
+    const page = await listManagedVideos({ auth: auth(), limit: 10 })
+
+    expect(page.items[0]?.permalink).toBe(
+      "https://www.tiktok.com/@shop/video/99",
     )
   })
 
@@ -146,6 +198,17 @@ describe("getManagedVideo", () => {
     expect(item.externalPostId).toBe("42")
   })
 
+  test("without share_url the permalink is derived from the username", async () => {
+    get.mockResolvedValueOnce({
+      code: 0,
+      data: { videos: [video({ item_id: "42", share_url: undefined })] },
+    })
+
+    const item = await getManagedVideo({ auth: auth(), postId: "42" })
+
+    expect(item.permalink).toBe("https://www.tiktok.com/@shop/video/42")
+  })
+
   test("an empty answer to the id lookup proves the video is gone", async () => {
     get.mockResolvedValueOnce({ code: 0, data: { videos: [] } })
 
@@ -169,5 +232,106 @@ describe("getManagedVideo", () => {
     await expect(
       getManagedVideo({ auth: auth([]), postId: "42" }),
     ).rejects.toMatchObject({ category: "auth_failed" })
+  })
+})
+
+describe("getVideosMetrics", () => {
+  const ids = (count: number) =>
+    Array.from({ length: count }, (_, i) => `v${i}`)
+  const answer = (postIds: string[]) => ({
+    code: 0,
+    data: {
+      videos: postIds.map((id) =>
+        video({ item_id: id, likes: 1, shares: 2, video_views: 3 }),
+      ),
+    },
+  })
+
+  test("makes no call for an empty id list", async () => {
+    await expect(
+      getVideosMetrics({ auth: auth(), postIds: [] }),
+    ).resolves.toEqual([])
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  test("maps the counts of the requested videos", async () => {
+    get.mockResolvedValueOnce(answer(["v0"]))
+
+    await expect(
+      getVideosMetrics({ auth: auth(), postIds: ["v0"] }),
+    ).resolves.toEqual([
+      {
+        commentsCount: 5,
+        externalPostId: "v0",
+        reactionsCount: 1,
+        sharesCount: 2,
+        viewsCount: 3,
+      },
+    ])
+    expect(get.mock.calls[0]?.[1].searchParams.filters).toBe(
+      JSON.stringify({ video_ids: ["v0"] }),
+    )
+  })
+
+  test("splits more than twenty ids into chunks of twenty", async () => {
+    const postIds = ids(45)
+    get.mockImplementation(
+      async (_path: string, options: { searchParams: { filters: string } }) =>
+        answer(JSON.parse(options.searchParams.filters).video_ids),
+    )
+
+    const items = await getVideosMetrics({ auth: auth(), postIds })
+
+    expect(get).toHaveBeenCalledTimes(3)
+    const sizes = get.mock.calls.map(
+      (call) => JSON.parse(call[1].searchParams.filters).video_ids.length,
+    )
+    expect(sizes).toEqual([20, 20, 5])
+    expect(items.map((item) => item.externalPostId)).toEqual(postIds)
+  })
+
+  test("leaves out a video TikTok did not answer for and ones it was not asked for", async () => {
+    get.mockResolvedValueOnce(answer(["v0", "stranger"]))
+
+    const items = await getVideosMetrics({
+      auth: auth(),
+      postIds: ["v0", "v1"],
+    })
+
+    expect(items.map((item) => item.externalPostId)).toEqual(["v0"])
+  })
+
+  test("a count TikTok did not report stays unknown, not zero", async () => {
+    get.mockResolvedValueOnce({
+      code: 0,
+      data: { videos: [{ item_id: "v0" }] },
+    })
+
+    await expect(
+      getVideosMetrics({ auth: auth(), postIds: ["v0"] }),
+    ).resolves.toEqual([
+      {
+        commentsCount: null,
+        externalPostId: "v0",
+        reactionsCount: null,
+        sharesCount: null,
+        viewsCount: null,
+      },
+    ])
+  })
+
+  test("without the video.list permission it throws AUTH_FAILED and makes no call", async () => {
+    await expect(
+      getVideosMetrics({ auth: auth([]), postIds: ["v0"] }),
+    ).rejects.toMatchObject({ category: "auth_failed" })
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  test("a rejected response ends the batch as an error", async () => {
+    get.mockResolvedValueOnce({ code: 40_001, message: "bad" })
+
+    await expect(
+      getVideosMetrics({ auth: auth(), postIds: ["v0"] }),
+    ).rejects.toBeInstanceOf(TiktokAPIException)
   })
 })

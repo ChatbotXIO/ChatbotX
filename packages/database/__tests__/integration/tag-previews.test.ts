@@ -7,7 +7,7 @@
  * holds.
  */
 
-import { eq } from "drizzle-orm"
+import { eq, inArray } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
 import {
@@ -297,7 +297,7 @@ describe.skipIf(!databaseUrl)("tag previews by contact", () => {
         page?: number
         perPage?: number
         contactId?: string
-        excludeNamePrefixes?: readonly string[]
+        coloredOnly?: boolean
       } = {},
     ) =>
       tagRepository.listOptions(
@@ -336,73 +336,6 @@ describe.skipIf(!databaseUrl)("tag previews by contact", () => {
       ])
     })
 
-    test("excludeNamePrefixes hides tags starting with a prefix, case-sensitively, in rows and count", async () => {
-      await createTags(fixture.workspaceId, [
-        "ad_id.111",
-        "ad_id.222",
-        "AD_ID.333",
-        "my ad_id.444",
-        "vip",
-      ])
-
-      const page = await options({
-        excludeNamePrefixes: ["ad_id."],
-        perPage: 2,
-      })
-
-      expect(page.data.map((tag) => tag.name)).toEqual([
-        "AD_ID.333",
-        "my ad_id.444",
-      ])
-      // 5 tags - 2 hidden = 3 -> two pages of 2, not three.
-      expect(page.pageCount).toBe(2)
-      expect(
-        (
-          await options({
-            excludeNamePrefixes: ["ad_id."],
-            page: 2,
-            perPage: 2,
-          })
-        ).data.map((tag) => tag.name),
-      ).toEqual(["vip"])
-    })
-
-    test("excludeNamePrefixes escapes LIKE wildcards in the prefix", async () => {
-      await createTags(fixture.workspaceId, [
-        "adXid.1",
-        "ad_id.1",
-        "100%x",
-        "1000x",
-      ])
-
-      // `_` must not match any character: `adXid.1` stays.
-      expect(
-        (await options({ excludeNamePrefixes: ["ad_id."] })).data.map(
-          (tag) => tag.name,
-        ),
-      ).toEqual(["100%x", "1000x", "adXid.1"])
-      // `%` must not match any suffix: `1000x` stays.
-      expect(
-        (await options({ excludeNamePrefixes: ["100%"] })).data.map(
-          (tag) => tag.name,
-        ),
-      ).toEqual(["1000x", "adXid.1", "ad_id.1"])
-    })
-
-    test("excludeNamePrefixes combines with the name search and ignores empty input", async () => {
-      await createTags(fixture.workspaceId, ["ad_id.1", "ad_id.2", "ad vip"])
-
-      expect(
-        (
-          await options({ name: "ad", excludeNamePrefixes: ["ad_id."] })
-        ).data.map((tag) => tag.name),
-      ).toEqual(["ad vip"])
-      for (const excludeNamePrefixes of [undefined, []]) {
-        const page = await options({ excludeNamePrefixes })
-        expect(page.data).toHaveLength(3)
-      }
-    })
-
     test("pages by offset and filters by a name substring, escaping wildcards", async () => {
       await createTags(fixture.workspaceId, ["a1", "a2", "a3", "100%", "xyz"])
 
@@ -416,6 +349,66 @@ describe.skipIf(!databaseUrl)("tag previews by contact", () => {
       expect(
         (await options({ name: "%" })).data.map((tag) => tag.name),
       ).toEqual(["100%"])
+    })
+
+    test("coloredOnly lists only tags with a color, in rows and page count", async () => {
+      const colored = await createTags(fixture.workspaceId, [
+        "red",
+        "blue",
+        "green",
+      ])
+      await createTags(fixture.workspaceId, ["plain1", "plain2"])
+      await database()
+        .update(schema.tagModel)
+        .set({ color: "#FF0000" })
+        .where(
+          inArray(
+            schema.tagModel.id,
+            colored.map((tag) => tag.id),
+          ),
+        )
+
+      const first = await options({ coloredOnly: true, perPage: 2 })
+      expect(first.data.map((tag) => tag.name)).toEqual(["blue", "green"])
+      // 5 tags - 2 uncolored = 3 -> two pages of 2, not three.
+      expect(first.pageCount).toBe(2)
+      expect(
+        (await options({ coloredOnly: true, page: 2, perPage: 2 })).data.map(
+          (tag) => tag.name,
+        ),
+      ).toEqual(["red"])
+      // Off or absent hides nothing.
+      expect((await options({ coloredOnly: false })).data).toHaveLength(5)
+      expect((await options()).data).toHaveLength(5)
+      // Combines with the name search.
+      expect(
+        (await options({ coloredOnly: true, name: "re" })).data.map(
+          (tag) => tag.name,
+        ),
+      ).toEqual(["green", "red"])
+    })
+
+    test("coloredOnly hides an uncolored tag even when the contact has it applied", async () => {
+      const [colored, plain] = await createTags(fixture.workspaceId, [
+        "colored",
+        "plain",
+      ])
+      await database()
+        .update(schema.tagModel)
+        .set({ color: "#00FF00" })
+        .where(eq(schema.tagModel.id, (colored as { id: string }).id))
+      const contactId = fixture.contactIds[0] as string
+      await link(contactId, [
+        (colored as { id: string }).id,
+        (plain as { id: string }).id,
+      ])
+
+      const page = await options({ coloredOnly: true, contactId })
+
+      expect(page.data.map((tag) => [tag.name, tag.applied])).toEqual([
+        ["colored", true],
+      ])
+      expect(page.pageCount).toBe(1)
     })
 
     describe("with a contact (applied)", () => {

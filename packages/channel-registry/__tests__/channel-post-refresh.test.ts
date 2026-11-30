@@ -406,3 +406,83 @@ describe("refreshChannelPostNow (the refresh button)", () => {
     })
   })
 })
+
+describe("runChannelPostRefresh with purpose enrich", () => {
+  const enrich = { ...data, purpose: "enrich" as const }
+
+  test("reads and records the post, with no phone recount and no live reconcile", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      liveStatus: "live",
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockResolvedValue({ externalPostId: "ext-9" })
+
+    await expect(runChannelPostRefresh(enrich)).resolves.toBe("filled")
+
+    expect(mocks.recordPage).toHaveBeenCalledTimes(1)
+    expect(mocks.reconcilePhoneCount).not.toHaveBeenCalled()
+    expect(mocks.recordLiveObservation).not.toHaveBeenCalled()
+  })
+
+  test("is a no-op when the post is already described", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: new Date(),
+    })
+
+    await expect(runChannelPostRefresh(enrich)).resolves.toBe("filled")
+
+    expect(mocks.getPost).not.toHaveBeenCalled()
+    expect(mocks.recordPage).not.toHaveBeenCalled()
+  })
+
+  test("a not-found answer means not yet: it retries and never removes the post", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValue(
+      new ChannelError("gone", ChannelErrorCategory.NOT_FOUND),
+    )
+
+    await expect(runChannelPostRefresh(enrich)).resolves.toBe("retry")
+
+    expect(mocks.markPostRemoved).not.toHaveBeenCalled()
+  })
+
+  test("a rate limit or an unreachable channel retries", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValueOnce(
+      new ChannelError("slow down", ChannelErrorCategory.RATE_LIMITED),
+    )
+    await expect(runChannelPostRefresh(enrich)).resolves.toBe("retry")
+
+    mocks.getPost.mockRejectedValueOnce(new Error("socket hang up"))
+    await expect(runChannelPostRefresh(enrich)).resolves.toBe("retry")
+  })
+
+  test("a permanent channel error is reported as permanent", async () => {
+    mocks.findPostRefreshTarget.mockResolvedValue({
+      ...target,
+      metadataFetchedAt: null,
+    })
+    mocks.getPost.mockRejectedValue(
+      new ChannelError("no scope", ChannelErrorCategory.AUTH_FAILED),
+    )
+
+    await expect(runChannelPostRefresh(enrich)).resolves.toBe("permanent")
+  })
+
+  test("without a purpose a not-found answer still removes the post", async () => {
+    mocks.getPost.mockRejectedValue(
+      new ChannelError("gone", ChannelErrorCategory.NOT_FOUND),
+    )
+
+    await expect(runChannelPostRefresh(data)).resolves.toBe("removed")
+    expect(mocks.markPostRemoved).toHaveBeenCalledTimes(1)
+  })
+})

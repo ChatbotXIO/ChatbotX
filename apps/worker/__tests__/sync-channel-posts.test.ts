@@ -1,4 +1,8 @@
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import {
+  ChannelError,
+  ChannelErrorCategory,
+  ChannelErrorReason,
+} from "@chatbotx.io/sdk"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -545,6 +549,17 @@ describe("classifyFailure", () => {
     expect(classifyFailure(new ChannelError("x", category), 0).permanent).toBe(
       kind === "permanent",
     )
+  })
+
+  test("a rate-limit reason without the category is still a backoff, not a failure", () => {
+    const error = new ChannelError("x", ChannelErrorCategory.PAYLOAD_INVALID, {
+      reason: ChannelErrorReason.RATE_LIMITED,
+    })
+
+    expect(classifyFailure(error, 0)).toMatchObject({
+      countAttempt: false,
+      permanent: false,
+    })
   })
 
   test("never keeps more than 500 characters of the message", () => {

@@ -159,6 +159,7 @@ export async function getPostDetailsQuery(props: {
         picture: raw.full_picture,
         from: raw.from,
         createdAt: raw.created_time,
+        link: raw.permalink_url,
       }
     },
     {

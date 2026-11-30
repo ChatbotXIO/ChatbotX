@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Culoare",
     "choose": "Alege o culoare",
+    "none": "Niciuna",
+    "noneHint": "Etichetele fără culoare nu sunt afișate deasupra câmpului de mesaj din Inbox.",
     "presetLabel": "Alege culoarea {color}",
     "previewLabel": "Previzualizare culoare temă",
     "previewPlaceholder": "Numele etichetei"
@@ -12697,7 +12699,6 @@
     "collapse": "Afișează mai puțin",
     "loadMore": "Încarcă mai multe",
     "loadError": "Etichetele nu au putut fi încărcate.",
-    "empty": "Nu există încă etichete. Creează etichete pe pagina Etichete.",
     "noMatch": "Nicio etichetă nu corespunde căutării.",
     "addFailed": "Eticheta „{name}” nu a putut fi adăugată.",
     "removeFailed": "Eticheta „{name}” nu a putut fi eliminată.",
@@ -12894,7 +12895,8 @@
       "comments": "Comentarii",
       "reactions": "Reacții",
       "shares": "Distribuiri",
-      "phones": "Comentarii cu număr de telefon"
+      "phones": "Comentarii cu număr de telefon",
+      "unknown": "Neraportat"
     },
     "tabs": {
       "posts": "Postări",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Reconectarea unei Pagini actualizează toate Paginile aceluiași cont Facebook.",
       "comingSoon": "Încă indisponibil",
+      "noneConnected": "Niciun cont {network} conectat încă.",
+      "tiktokInboxHint": "Conectează comentariile și mesajele contului. Conturile de publicare se gestionează separat.",
+      "addPublishingAccount": "Adaugă cont de publicare",
       "connectedAlready": "{count, plural, one {# cont conectat. Faceți clic pentru a adăuga altul.} other {# conturi conectate. Faceți clic pentru a adăuga altul.}}",
       "truncated": "Se afișează primele {count} pagini.",
       "tiktokTitle": "Conturi TikTok pentru publicare",
@@ -13025,7 +13030,7 @@
       "title": "Detaliile postării",
       "caption": "Text",
       "metrics": "Interacțiune",
-      "metricsUnavailable": "Acest canal nu raportează aceste cifre.",
+      "metricsUnavailable": "Un număr afișat ca — nu a fost încă raportat de canal.",
       "views": "Vizualizări",
       "settings": "Setări comentarii",
       "settingsHint": "Aceste setări se aplică comentariilor noi ale postării. Comentariile existente nu se schimbă.",

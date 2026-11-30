@@ -1,13 +1,17 @@
 import {
+  type ChannelError,
   type ChannelPostComment,
   decodePostCommentCursor,
   encodePostCommentCursor,
+  mapMetaGraphReadError,
   type PostHandlers,
+  withChannelErrors,
 } from "@chatbotx.io/sdk"
 import { z } from "zod"
 import { type FacebookPostComment, listPostComments } from "../apis/comment"
 import { getLiveState, readLiveBroadcast } from "../apis/live-video"
 import { getManagedPost, getPostsMetrics, listPagePosts } from "../apis/post"
+import { mapToChannelError } from "../lib/error-mapper"
 import type { MessengerAuthValue } from "../schema"
 
 const messengerCursorSchema = z.object({ after: z.string().min(1) })
@@ -25,15 +29,25 @@ const toChannelPostComment = (
   text: comment.message ?? "",
 })
 
+const mapPostReadError = (error: unknown): ChannelError =>
+  mapMetaGraphReadError(error, mapToChannelError(error))
+
 export const postHandlers: PostHandlers<MessengerAuthValue> = {
   listPosts: async ({ ctx, data }) =>
-    await listPagePosts({
-      auth: ctx.auth,
-      cursor: data.cursor,
-      limit: data.limit,
-    }),
+    await withChannelErrors(
+      () =>
+        listPagePosts({
+          auth: ctx.auth,
+          cursor: data.cursor,
+          limit: data.limit,
+        }),
+      mapPostReadError,
+    ),
   getPost: async ({ ctx, data }) =>
-    await getManagedPost({ auth: ctx.auth, postId: data.postId }),
+    await withChannelErrors(
+      () => getManagedPost({ auth: ctx.auth, postId: data.postId }),
+      mapPostReadError,
+    ),
   getPostsMetrics: async ({ ctx, data }) =>
     await getPostsMetrics({ auth: ctx.auth, postIds: data.postIds }),
   getLiveState: async ({ ctx, data }) =>

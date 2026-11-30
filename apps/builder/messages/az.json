@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Rəng",
     "choose": "Rəng seçin",
+    "none": "Yoxdur",
+    "noneHint": "Rəngsiz etiketlər Gələnlər qutusunun mesaj redaktorunun üstündə göstərilmir.",
     "presetLabel": "{color} rəngini seçin",
     "previewLabel": "Mövzu rənginin önizləməsi",
     "previewPlaceholder": "Etiket adı"
@@ -12697,7 +12699,6 @@
     "collapse": "Daha az göstər",
     "loadMore": "Daha çox yüklə",
     "loadError": "Teqlər yüklənmədi.",
-    "empty": "Hələ teq yoxdur. Teqləri Teqlər səhifəsində yaradın.",
     "noMatch": "Axtarışınıza uyğun teq yoxdur.",
     "addFailed": "\"{name}\" teqi əlavə edilmədi.",
     "removeFailed": "\"{name}\" teqi silinmədi.",
@@ -12894,7 +12895,8 @@
       "comments": "Şərhlər",
       "reactions": "Reaksiyalar",
       "shares": "Paylaşmalar",
-      "phones": "Telefon nömrəli şərhlər"
+      "phones": "Telefon nömrəli şərhlər",
+      "unknown": "Bildirilməyib"
     },
     "tabs": {
       "posts": "Paylaşımlar",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Bir Səhifəni yenidən qoşmaq eyni Facebook girişinin bütün Səhifələrini yeniləyir.",
       "comingSoon": "Hələ mövcud deyil",
+      "noneConnected": "Hələ heç bir {network} hesabı qoşulmayıb.",
+      "tiktokInboxHint": "Hesabın şərhlərini və mesajlarını qoşur. Paylaşım hesabları ayrıca idarə olunur.",
+      "addPublishingAccount": "Paylaşım hesabı əlavə et",
       "connectedAlready": "{count, plural, one {# hesab qoşulub. Başqasını əlavə etmək üçün klikləyin.} other {# hesab qoşulub. Başqasını əlavə etmək üçün klikləyin.}}",
       "truncated": "İlk {count} səhifə göstərilir.",
       "tiktokTitle": "TikTok paylaşım hesabları",
@@ -13025,7 +13030,7 @@
       "title": "Paylaşımın təfərrüatları",
       "caption": "Mətn",
       "metrics": "Qarşılıqlı əlaqə",
-      "metricsUnavailable": "Bu kanal bu rəqəmləri bildirmir.",
+      "metricsUnavailable": "— kimi göstərilən rəqəm kanal tərəfindən hələ bildirilməyib.",
       "views": "Baxışlar",
       "settings": "Şərh parametrləri",
       "settingsHint": "Bu parametrlər paylaşımın yeni şərhlərinə aiddir. Mövcud şərhlər dəyişmir.",

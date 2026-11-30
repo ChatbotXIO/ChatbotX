@@ -1,5 +1,9 @@
 import type { PostHandlers } from "@chatbotx.io/sdk"
-import { getManagedVideo, listManagedVideos } from "../apis/video"
+import {
+  getManagedVideo,
+  getVideosMetrics,
+  listManagedVideos,
+} from "../apis/video"
 import { listVideoComments } from "../lib/post-comments"
 import type { TiktokAuthValue } from "../schema"
 
@@ -12,6 +16,8 @@ export const postHandlers: PostHandlers<TiktokAuthValue> = {
     }),
   getPost: async ({ ctx, data }) =>
     await getManagedVideo({ auth: ctx.auth, postId: data.postId }),
+  getPostsMetrics: async ({ ctx, data }) =>
+    await getVideosMetrics({ auth: ctx.auth, postIds: data.postIds }),
   listComments: async ({ ctx, data }) =>
     await listVideoComments({
       auth: ctx.auth,

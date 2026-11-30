@@ -1,8 +1,11 @@
 import {
+  type ChannelError,
   type ChannelPostComment,
   decodePostCommentCursor,
   encodePostCommentCursor,
+  mapMetaGraphReadError,
   type PostHandlers,
+  withChannelErrors,
 } from "@chatbotx.io/sdk"
 import { z } from "zod"
 import {
@@ -10,6 +13,7 @@ import {
   type ThreadsConversationReply,
 } from "../apis/comment"
 import { getManagedPost, listManagedPosts } from "../apis/post"
+import { mapToChannelError } from "../lib/error-mapper"
 import type { ThreadsAuthValue } from "../schema"
 
 /**
@@ -45,15 +49,25 @@ const toChannelPostComment = (
   text: reply.text ?? "",
 })
 
+const mapPostReadError = (error: unknown): ChannelError =>
+  mapMetaGraphReadError(error, mapToChannelError(error))
+
 export const postHandlers: PostHandlers<ThreadsAuthValue> = {
   listPosts: async ({ ctx, data }) =>
-    await listManagedPosts({
-      auth: ctx.auth,
-      cursor: data.cursor,
-      limit: data.limit,
-    }),
+    await withChannelErrors(
+      () =>
+        listManagedPosts({
+          auth: ctx.auth,
+          cursor: data.cursor,
+          limit: data.limit,
+        }),
+      mapPostReadError,
+    ),
   getPost: async ({ ctx, data }) =>
-    await getManagedPost({ auth: ctx.auth, postId: data.postId }),
+    await withChannelErrors(
+      () => getManagedPost({ auth: ctx.auth, postId: data.postId }),
+      mapPostReadError,
+    ),
   listComments: async ({ ctx, data }) => {
     const page = await listPostConversation({
       auth: ctx.auth,

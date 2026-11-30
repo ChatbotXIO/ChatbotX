@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Farve",
     "choose": "Vælg en farve",
+    "none": "Ingen",
+    "noneHint": "Tags uden farve vises ikke over indbakkens beskedfelt.",
     "presetLabel": "Vælg farven {color}",
     "previewLabel": "Forhåndsvisning af temafarve",
     "previewPlaceholder": "Tagnavn"
@@ -12697,7 +12699,6 @@
     "collapse": "Vis færre",
     "loadMore": "Indlæs flere",
     "loadError": "Tags kunne ikke indlæses.",
-    "empty": "Ingen tags endnu. Opret tags på siden Tags.",
     "noMatch": "Ingen tags matcher din søgning.",
     "addFailed": "Tagget \"{name}\" kunne ikke tilføjes.",
     "removeFailed": "Tagget \"{name}\" kunne ikke fjernes.",
@@ -12894,7 +12895,8 @@
       "comments": "Kommentarer",
       "reactions": "Reaktioner",
       "shares": "Delinger",
-      "phones": "Kommentarer med telefonnummer"
+      "phones": "Kommentarer med telefonnummer",
+      "unknown": "Ikke rapporteret"
     },
     "tabs": {
       "posts": "Opslag",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Når du genopretter forbindelsen til én Side, opdateres alle Sider med samme Facebook-login.",
       "comingSoon": "Ikke tilgængelig endnu",
+      "noneConnected": "Ingen {network}-konto er forbundet endnu.",
+      "tiktokInboxHint": "Forbinder kontoens kommentarer og beskeder. Publiceringskonti administreres separat.",
+      "addPublishingAccount": "Tilføj publiceringskonto",
       "connectedAlready": "{count, plural, one {# konto forbundet. Klik for at tilføje en til.} other {# konti forbundet. Klik for at tilføje en til.}}",
       "truncated": "Viser de første {count} sider.",
       "tiktokTitle": "TikTok-konti til udgivelse",
@@ -13025,7 +13030,7 @@
       "title": "Opslagsdetaljer",
       "caption": "Tekst",
       "metrics": "Engagement",
-      "metricsUnavailable": "Denne kanal oplyser ikke disse tal.",
+      "metricsUnavailable": "Et tal vist som — er endnu ikke rapporteret af kanalen.",
       "views": "Visninger",
       "settings": "Kommentarindstillinger",
       "settingsHint": "Disse indstillinger gælder for nye kommentarer på opslaget. Eksisterende kommentarer ændres ikke.",

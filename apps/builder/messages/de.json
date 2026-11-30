@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Farbe",
     "choose": "Farbe auswählen",
+    "none": "Keine",
+    "noneHint": "Tags ohne Farbe werden nicht über dem Posteingangs-Editor angezeigt.",
     "presetLabel": "Farbe {color} wählen",
     "previewLabel": "Vorschau der Designfarbe",
     "previewPlaceholder": "Tag-Name"
@@ -12697,7 +12699,6 @@
     "collapse": "Weniger anzeigen",
     "loadMore": "Mehr laden",
     "loadError": "Tags konnten nicht geladen werden.",
-    "empty": "Noch keine Tags. Erstelle Tags auf der Seite „Tags“.",
     "noMatch": "Kein Tag entspricht deiner Suche.",
     "addFailed": "Der Tag „{name}“ konnte nicht hinzugefügt werden.",
     "removeFailed": "Der Tag „{name}“ konnte nicht entfernt werden.",
@@ -12894,7 +12895,8 @@
       "comments": "Kommentare",
       "reactions": "Reaktionen",
       "shares": "Shares",
-      "phones": "Kommentare mit Telefonnummer"
+      "phones": "Kommentare mit Telefonnummer",
+      "unknown": "Nicht gemeldet"
     },
     "tabs": {
       "posts": "Beiträge",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Wenn du eine Seite erneut verbindest, werden alle Seiten desselben Facebook-Logins aktualisiert.",
       "comingSoon": "Noch nicht verfügbar",
+      "noneConnected": "Noch kein {network}-Konto verbunden.",
+      "tiktokInboxHint": "Verbindet Kommentare und Nachrichten des Kontos. Veröffentlichungskonten werden separat verwaltet.",
+      "addPublishingAccount": "Veröffentlichungskonto hinzufügen",
       "connectedAlready": "{count, plural, one {# Konto verbunden. Klicken, um ein weiteres hinzuzufügen.} other {# Konten verbunden. Klicken, um ein weiteres hinzuzufügen.}}",
       "truncated": "Die ersten {count} Seiten werden angezeigt.",
       "tiktokTitle": "TikTok-Konten zum Veröffentlichen",
@@ -13025,7 +13030,7 @@
       "title": "Beitragsdetails",
       "caption": "Text",
       "metrics": "Interaktion",
-      "metricsUnavailable": "Dieser Kanal liefert diese Zahlen nicht.",
+      "metricsUnavailable": "Eine als — angezeigte Zahl wurde vom Kanal noch nicht gemeldet.",
       "views": "Aufrufe",
       "settings": "Kommentareinstellungen",
       "settingsHint": "Diese Einstellungen gelten für neue Kommentare zu diesem Beitrag. Vorhandene Kommentare bleiben unverändert.",

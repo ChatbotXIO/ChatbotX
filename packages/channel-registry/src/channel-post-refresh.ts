@@ -14,7 +14,11 @@ import {
   isPostManagementChannel,
   type PostManagementChannel,
 } from "@chatbotx.io/utils/channel"
-import type { ChannelPostRefreshOutcome } from "@chatbotx.io/utils/channel-post"
+import {
+  type ChannelPostRefreshOutcome,
+  type ChannelPostRefreshPurpose,
+  channelPostRefreshPurposes,
+} from "@chatbotx.io/utils/channel-post"
 import { resolveIntegrationContextFromContactInbox } from "./registry"
 
 const logger = getChildLogger("channel-post-refresh")
@@ -78,6 +82,27 @@ export async function resolvePostIntegration(input: {
 
 /** What a read of the channel can come to; `cooldown` is decided before it. */
 type ChannelReadOutcome = Exclude<ChannelPostRefreshOutcome, "cooldown">
+
+/**
+ * What a background description fill (`purpose: "enrich"`) came to. `filled`:
+ * the post is described now (or already was). `retry`: not yet, the channel
+ * was unreachable, rate limited or has not listed the post: try again later.
+ * `permanent`: the channel refused for good (permissions, bad payload).
+ */
+export const ChannelPostEnrichOutcome = {
+  filled: "filled",
+  permanent: "permanent",
+  retry: "retry",
+} as const
+export type ChannelPostEnrichOutcome =
+  (typeof ChannelPostEnrichOutcome)[keyof typeof ChannelPostEnrichOutcome]
+
+/** Channel errors that retrying cannot fix. */
+const PERMANENT_ENRICH_CATEGORIES = new Set<ChannelErrorCategory>([
+  ChannelErrorCategory.AUTH_FAILED,
+  ChannelErrorCategory.PAYLOAD_INVALID,
+  ChannelErrorCategory.PERMISSION_DENIED,
+])
 
 /** How long one inline refresh waits for the channel before it gives up. */
 export const CHANNEL_POST_REFRESH_TIMEOUT_MS = 15_000
@@ -165,6 +190,13 @@ const failureOutcome = (err: unknown): ChannelReadOutcome =>
     ? "rateLimited"
     : "channelUnavailable"
 
+type ChannelPostRefreshInput = {
+  channelPostId: string
+  /** Set when the refresh follows a publish from Posts: the composed post is told once the counts are read. */
+  publishedTarget?: { socialPostId: string; targetId: string }
+  workspaceId: string
+}
+
 /**
  * Re-reads one post from its channel: writes its current counts through the
  * fenced `recordPage`, or hides it when the channel confirms it is gone (only
@@ -172,13 +204,96 @@ const failureOutcome = (err: unknown): ChannelReadOutcome =>
  * it was) and repairs the post's phone-comment count from its comments. The
  * ONE implementation behind the background job and the refresh button. Never
  * throws: a refresh is a convenience and runs once.
+ * With `purpose: "enrich"` it fills a post a comment created instead and returns
+ * a `ChannelPostEnrichOutcome`.
  */
-export async function runChannelPostRefresh(input: {
-  channelPostId: string
-  /** Set when the refresh follows a publish from Posts: the composed post is told once the counts are read. */
-  publishedTarget?: { socialPostId: string; targetId: string }
-  workspaceId: string
-}): Promise<ChannelReadOutcome> {
+export function runChannelPostRefresh(
+  input: ChannelPostRefreshInput & { purpose: "enrich" },
+): Promise<ChannelPostEnrichOutcome>
+export function runChannelPostRefresh(
+  input: ChannelPostRefreshInput & { purpose?: undefined },
+): Promise<ChannelReadOutcome>
+export function runChannelPostRefresh(
+  input: ChannelPostRefreshInput & { purpose?: ChannelPostRefreshPurpose },
+): Promise<ChannelReadOutcome | ChannelPostEnrichOutcome>
+export async function runChannelPostRefresh(
+  input: ChannelPostRefreshInput & { purpose?: ChannelPostRefreshPurpose },
+): Promise<ChannelReadOutcome | ChannelPostEnrichOutcome> {
+  if (input.purpose === channelPostRefreshPurposes.enum.enrich) {
+    return await enrichChannelPost(input)
+  }
+  return await refreshPostFromChannel(input)
+}
+
+/**
+ * Fills the description of a post a comment created: reads it from the
+ * channel and records it through the same fenced `recordPage` a listing uses
+ * (which stamps `metadataFetchedAt`). No phone recount, no live reconcile, and
+ * a "not found" only means the channel has not listed it yet: it never hides
+ * the post. A no-op once the post is described.
+ */
+async function enrichChannelPost(
+  input: ChannelPostRefreshInput,
+): Promise<ChannelPostEnrichOutcome> {
+  let target: PostRefreshTarget | null = null
+  try {
+    target = await channelPostSyncService.findPostRefreshTarget({
+      id: input.channelPostId,
+      workspaceId: input.workspaceId,
+    })
+    if (!target) {
+      return ChannelPostEnrichOutcome.filled
+    }
+    if (target.metadataFetchedAt) {
+      return ChannelPostEnrichOutcome.filled
+    }
+    const { channel, ctx, integration, integrationId, sourceAccountId } =
+      await resolvePostIntegration({
+        channel: target.channel,
+        inboxId: target.inboxId,
+        workspaceId: input.workspaceId,
+      })
+    const observedAt = new Date()
+    const item = await integration.runChannelHandler("post", "getPost", {
+      ctx,
+      data: { postId: target.externalPostId },
+    })
+    await channelPostSyncService.recordPage({
+      channel,
+      inboxId: target.inboxId,
+      integrationId,
+      items: [item],
+      observedAt,
+      sourceAccountId,
+      thumbnailDeadline: Date.now() + CHANNEL_POST_REFRESH_TIMEOUT_MS,
+      timezone: await channelPostSyncService.workspaceTimezone(
+        input.workspaceId,
+      ),
+      workspaceId: input.workspaceId,
+    })
+    return ChannelPostEnrichOutcome.filled
+  } catch (err) {
+    logger.warn(
+      {
+        err,
+        category: err instanceof ChannelError ? err.category : undefined,
+        channel: target?.channel,
+        channelPostId: input.channelPostId,
+        externalPostId: target?.externalPostId,
+        workspaceId: input.workspaceId,
+      },
+      "channel-post-sync: filling a post's description failed",
+    )
+    return err instanceof ChannelError &&
+      PERMANENT_ENRICH_CATEGORIES.has(err.category)
+      ? ChannelPostEnrichOutcome.permanent
+      : ChannelPostEnrichOutcome.retry
+  }
+}
+
+async function refreshPostFromChannel(
+  input: ChannelPostRefreshInput,
+): Promise<ChannelReadOutcome> {
   try {
     const target = await channelPostSyncService.findPostRefreshTarget({
       id: input.channelPostId,
@@ -213,7 +328,7 @@ export async function runChannelPostRefresh(input: {
         items: [item],
         observedAt,
         sourceAccountId,
-        thumbnailDeadline: Date.now() + 15_000,
+        thumbnailDeadline: Date.now() + CHANNEL_POST_REFRESH_TIMEOUT_MS,
         timezone: await channelPostSyncService.workspaceTimezone(
           input.workspaceId,
         ),

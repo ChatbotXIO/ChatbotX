@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Renk",
     "choose": "Renk seç",
+    "none": "Yok",
+    "noneHint": "Rengi olmayan etiketler Gelen Kutusu mesaj alanının üstünde gösterilmez.",
     "presetLabel": "{color} rengini seç",
     "previewLabel": "Tema rengi önizlemesi",
     "previewPlaceholder": "Etiket adı"
@@ -12697,7 +12699,6 @@
     "collapse": "Daha az göster",
     "loadMore": "Daha fazla yükle",
     "loadError": "Etiketler yüklenemedi.",
-    "empty": "Henüz etiket yok. Etiketler sayfasında etiket oluşturun.",
     "noMatch": "Aramanızla eşleşen etiket yok.",
     "addFailed": "\"{name}\" etiketi eklenemedi.",
     "removeFailed": "\"{name}\" etiketi kaldırılamadı.",
@@ -12894,7 +12895,8 @@
       "comments": "Yorumlar",
       "reactions": "Tepkiler",
       "shares": "Paylaşımlar",
-      "phones": "Telefon numaralı yorumlar"
+      "phones": "Telefon numaralı yorumlar",
+      "unknown": "Bildirilmedi"
     },
     "tabs": {
       "posts": "Gönderiler",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Bir Sayfayı yeniden bağlamak, aynı Facebook girişine ait tüm Sayfaları günceller.",
       "comingSoon": "Henüz kullanılamıyor",
+      "noneConnected": "Henüz bağlı bir {network} hesabı yok.",
+      "tiktokInboxHint": "Hesabın yorumlarını ve mesajlarını bağlar. Yayın hesapları ayrıca yönetilir.",
+      "addPublishingAccount": "Yayın hesabı ekle",
       "connectedAlready": "{count, plural, one {# hesap bağlı. Başka bir hesap eklemek için tıklayın.} other {# hesap bağlı. Başka bir hesap eklemek için tıklayın.}}",
       "truncated": "İlk {count} sayfa gösteriliyor.",
       "tiktokTitle": "TikTok paylaşım hesapları",
@@ -13025,7 +13030,7 @@
       "title": "Gönderi ayrıntıları",
       "caption": "Metin",
       "metrics": "Etkileşim",
-      "metricsUnavailable": "Bu kanal bu rakamları bildirmiyor.",
+      "metricsUnavailable": "— olarak gösterilen bir sayı kanal tarafından henüz bildirilmedi.",
       "views": "Görüntülenme",
       "settings": "Yorum ayarları",
       "settingsHint": "Bu ayarlar gönderinin yeni yorumları için geçerlidir. Mevcut yorumlar değişmez.",

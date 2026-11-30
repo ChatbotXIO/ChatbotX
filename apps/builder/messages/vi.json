@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Màu sắc",
     "choose": "Chọn màu",
+    "none": "Không có",
+    "noneHint": "Thẻ không màu sẽ không hiển thị ở thanh thẻ trong Hộp thư.",
     "presetLabel": "Chọn màu {color}",
     "previewLabel": "Màu chủ đề sẽ được hiển thị",
     "previewPlaceholder": "Tên thẻ"
@@ -12697,7 +12699,6 @@
     "collapse": "Thu gọn",
     "loadMore": "Tải thêm",
     "loadError": "Không thể tải thẻ.",
-    "empty": "Chưa có thẻ nào. Hãy tạo thẻ ở trang Thẻ.",
     "noMatch": "Không có thẻ nào khớp với tìm kiếm.",
     "addFailed": "Không thể thêm thẻ \"{name}\".",
     "removeFailed": "Không thể xóa thẻ \"{name}\".",
@@ -12894,7 +12895,8 @@
       "comments": "Bình luận",
       "reactions": "Cảm xúc",
       "shares": "Lượt chia sẻ",
-      "phones": "Bình luận có số điện thoại"
+      "phones": "Bình luận có số điện thoại",
+      "unknown": "Chưa được báo cáo"
     },
     "tabs": {
       "posts": "Bài viết",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Kết nối lại một Trang sẽ cập nhật mọi Trang cùng đăng nhập Facebook.",
       "comingSoon": "Chưa khả dụng",
+      "noneConnected": "Chưa kết nối tài khoản {network} nào.",
+      "tiktokInboxHint": "Kết nối bình luận và tin nhắn của tài khoản. Tài khoản đăng bài được quản lý riêng.",
+      "addPublishingAccount": "Thêm tài khoản đăng bài",
       "connectedAlready": "{count, plural, one {Đã kết nối # tài khoản. Bấm để thêm tài khoản khác.} other {Đã kết nối # tài khoản. Bấm để thêm tài khoản khác.}}",
       "truncated": "Đang hiển thị {count} trang đầu tiên.",
       "tiktokTitle": "Tài khoản đăng bài TikTok",
@@ -13025,7 +13030,7 @@
       "title": "Thông tin bài viết",
       "caption": "Nội dung",
       "metrics": "Tương tác",
-      "metricsUnavailable": "Kênh này không cung cấp các số liệu này.",
+      "metricsUnavailable": "Con số hiển thị là — chưa được kênh báo cáo.",
       "views": "Lượt xem",
       "settings": "Cài đặt bình luận",
       "settingsHint": "Các cài đặt này áp dụng cho bình luận mới của bài viết. Bình luận đã có không bị thay đổi.",

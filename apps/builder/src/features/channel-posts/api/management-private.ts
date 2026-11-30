@@ -28,6 +28,7 @@ import {
   listChannelPostAuthorsResponse,
   listChannelPostCommentsRequest,
   listChannelPostCommentsResponse,
+  listChannelPostConnectionsResponse,
   listChannelPostManagementRequest,
   listChannelPostManagementResponse,
   listPickerChannelPostsRequest,
@@ -99,6 +100,27 @@ export const channelPostManagementAPIs = {
     .handler(
       async ({ input }) =>
         await channelPostManagementOperations.list(input.workspaceId, input),
+    ),
+
+  privateListChannelPostConnectionsAPI: authorizedAPI
+    .route({
+      method: "GET",
+      path: `${base}/channel-posts/management/connections`,
+      summary: "List post channel connections",
+      tags,
+    })
+    .input(z.object(inWorkspace))
+    .output(listChannelPostConnectionsResponse)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspacePermissionMiddleware("broadcast"),
+      (input) => input.workspaceId,
+    )
+    .handler(
+      async ({ input }) =>
+        await channelPostSyncService.listConnections({
+          workspaceId: input.workspaceId,
+        }),
     ),
 
   privateListChannelPostAuthorsAPI: authorizedAPI

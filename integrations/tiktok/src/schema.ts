@@ -447,6 +447,8 @@ export type TiktokVideo = {
   create_time?: number
   comments?: number
   likes?: number
+  shares?: number
+  video_views?: number
 }
 
 export type TiktokVideoListResult = {

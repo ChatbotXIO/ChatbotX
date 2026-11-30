@@ -66,3 +66,35 @@ export class ThreadControlTakeRefusedError extends ChannelError {
     }).setOriginError(error.getOriginError())
   }
 }
+
+/**
+ * Runs a channel read and rethrows any failure through `mapError`, so the
+ * caller always sees a `ChannelError` (and never a channel's raw exception).
+ */
+export const withChannelErrors = async <T>(
+  read: () => Promise<T>,
+  mapError: (error: unknown) => ChannelError,
+): Promise<T> => {
+  try {
+    return await read()
+  } catch (error) {
+    throw mapError(error)
+  }
+}
+
+/**
+ * The same error under another category. Keeps the message, codes, `type`,
+ * reason and the original cause, so logs still carry the platform's payload.
+ */
+export const withChannelErrorCategory = (
+  error: ChannelError,
+  category: ChannelErrorCategory,
+  cause: unknown = error.getOriginError(),
+): ChannelError =>
+  new ChannelError(error.message, category, {
+    code: error.code,
+    httpStatusCode: error.httpStatusCode,
+    reason: error.reason,
+    subCode: error.subCode,
+    type: error.type,
+  }).setOriginError(cause)

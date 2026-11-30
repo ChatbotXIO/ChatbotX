@@ -59,13 +59,17 @@ const Counter = ({
   icon: typeof SmileIcon
   label: string
   onClick?: () => void
-  value: number
+  /** `null` when the channel never reported this count: shown as "—", not 0. */
+  value: number | null
 }) => {
+  const t = useTranslations()
   const content = (
     <>
       <CounterIcon aria-hidden="true" className="size-4" />
-      {value}
-      <span className="sr-only">{label}</span>
+      {value ?? "—"}
+      <span className="sr-only">
+        {value === null ? `${label}: ${t("posts.counts.unknown")}` : label}
+      </span>
     </>
   )
   return onClick ? (
@@ -173,17 +177,17 @@ export const PostRow = ({
               icon={MessageCircleIcon}
               label={t("posts.counts.comments")}
               onClick={() => onOpenComments(post)}
-              value={post.commentsCount}
+              value={post.metricsKnown.comments ? post.commentsCount : null}
             />
             <Counter
               icon={SmileIcon}
               label={t("posts.counts.reactions")}
-              value={post.reactionsCount}
+              value={post.metricsKnown.reactions ? post.reactionsCount : null}
             />
             <Counter
               icon={Share2Icon}
               label={t("posts.counts.shares")}
-              value={post.sharesCount}
+              value={post.metricsKnown.shares ? post.sharesCount : null}
             />
             <Counter
               icon={PhoneIcon}

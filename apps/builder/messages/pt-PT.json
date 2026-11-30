@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Cor",
     "choose": "Escolher uma cor",
+    "none": "Nenhuma",
+    "noneHint": "As etiquetas sem cor não são apresentadas acima do campo de mensagem da Caixa de entrada.",
     "presetLabel": "Escolher a cor {color}",
     "previewLabel": "Pré-visualização da cor do tema",
     "previewPlaceholder": "Nome da etiqueta"
@@ -12697,7 +12699,6 @@
     "collapse": "Mostrar menos",
     "loadMore": "Carregar mais",
     "loadError": "Não foi possível carregar as etiquetas.",
-    "empty": "Ainda não existem etiquetas. Crie etiquetas na página Etiquetas.",
     "noMatch": "Nenhuma etiqueta corresponde à sua pesquisa.",
     "addFailed": "Não foi possível adicionar a etiqueta \"{name}\".",
     "removeFailed": "Não foi possível remover a etiqueta \"{name}\".",
@@ -12894,7 +12895,8 @@
       "comments": "Comentários",
       "reactions": "Reações",
       "shares": "Partilhas",
-      "phones": "Comentários com telefone"
+      "phones": "Comentários com telefone",
+      "unknown": "Não comunicado"
     },
     "tabs": {
       "posts": "Publicações",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Voltar a ligar uma Página atualiza todas as Páginas do mesmo início de sessão do Facebook.",
       "comingSoon": "Ainda não disponível",
+      "noneConnected": "Ainda não há nenhuma conta do {network} ligada.",
+      "tiktokInboxHint": "Liga os comentários e as mensagens da conta. As contas de publicação são geridas separadamente.",
+      "addPublishingAccount": "Adicionar conta de publicação",
       "connectedAlready": "{count, plural, one {# conta ligada. Clique para adicionar outra.} other {# contas ligadas. Clique para adicionar outra.}}",
       "truncated": "A mostrar as primeiras {count} páginas.",
       "tiktokTitle": "Contas de publicação do TikTok",
@@ -13025,7 +13030,7 @@
       "title": "Detalhes da publicação",
       "caption": "Texto",
       "metrics": "Interação",
-      "metricsUnavailable": "Este canal não indica estes números.",
+      "metricsUnavailable": "Um número apresentado como — ainda não foi comunicado pelo canal.",
       "views": "Visualizações",
       "settings": "Definições de comentários",
       "settingsHint": "Estas definições aplicam-se aos novos comentários desta publicação. Os comentários existentes não mudam.",

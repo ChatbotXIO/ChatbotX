@@ -4,7 +4,6 @@ import type { SocialProvider } from "@chatbotx.io/database/partials"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { orpc } from "@/lib/orpc/query"
-import { PROVIDER_LABELS } from "../lib/connections"
 import { ConnectButton } from "./connect-button"
 import { ConnectLoadError } from "./connect-network-section"
 import { SocialLoginRow } from "./social-login-row"
@@ -63,9 +62,7 @@ export const TikTokPublishingCard = ({
             connectable={connectable}
             connectedCount={connectedCount}
             disabled={readOnly}
-            label={t("posts.connect.connectNetwork", {
-              network: PROVIDER_LABELS[TIKTOK],
-            })}
+            label={t("posts.connect.addPublishingAccount")}
             provider={TIKTOK}
             variant="outline"
             workspaceId={workspaceId}

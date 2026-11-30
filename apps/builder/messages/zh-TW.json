@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "顏色",
     "choose": "選擇顏色",
+    "none": "無",
+    "noneHint": "沒有顏色的標籤不會顯示在收件匣輸入框上方。",
     "presetLabel": "選擇顏色 {color}",
     "previewLabel": "主題色預覽",
     "previewPlaceholder": "標籤名稱"
@@ -12697,7 +12699,6 @@
     "collapse": "收合",
     "loadMore": "載入更多",
     "loadError": "無法載入標籤。",
-    "empty": "尚無標籤。請在「標籤」頁面建立標籤。",
     "noMatch": "沒有符合搜尋的標籤。",
     "addFailed": "無法新增標籤「{name}」。",
     "removeFailed": "無法移除標籤「{name}」。",
@@ -12894,7 +12895,8 @@
       "comments": "留言",
       "reactions": "回應",
       "shares": "分享",
-      "phones": "含電話號碼的留言"
+      "phones": "含電話號碼的留言",
+      "unknown": "未提供"
     },
     "tabs": {
       "posts": "貼文",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "重新連結一個粉絲專頁，會更新使用同一個 Facebook 登入的所有粉絲專頁。",
       "comingSoon": "暫不可用",
+      "noneConnected": "尚未連結任何 {network} 帳號。",
+      "tiktokInboxHint": "連結帳號的留言和訊息。發佈帳號另外管理。",
+      "addPublishingAccount": "新增發佈帳號",
       "connectedAlready": "{count, plural, one {已連結 # 個帳號。點擊可再新增一個。} other {已連結 # 個帳號。點擊可再新增一個。}}",
       "truncated": "顯示前 {count} 個頁面。",
       "tiktokTitle": "TikTok 發佈帳號",
@@ -13025,7 +13030,7 @@
       "title": "貼文詳情",
       "caption": "內文",
       "metrics": "互動",
-      "metricsUnavailable": "此管道不提供這些數據。",
+      "metricsUnavailable": "顯示為 — 的數字尚未由該管道提供。",
       "views": "瀏覽次數",
       "settings": "留言設定",
       "settingsHint": "這些設定適用於此貼文的新留言，既有留言不會改變。",

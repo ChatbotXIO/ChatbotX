@@ -12,7 +12,11 @@ import {
 } from "@chatbotx.io/business"
 import { INTEGRATION_AUTH_MISSING_CODE } from "@chatbotx.io/channel-registry"
 import { isForeignKeyViolationError } from "@chatbotx.io/database/client"
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import {
+  ChannelError,
+  ChannelErrorCategory,
+  isRateLimited,
+} from "@chatbotx.io/sdk"
 import type { LowJobSyncChannelPosts } from "@chatbotx.io/worker-config"
 import { logger } from "../lib/logger"
 import { resolvePostIntegration } from "./resolve-post-integration"
@@ -55,7 +59,7 @@ export const classifyFailure = (
   }
 
   if (err instanceof ChannelError) {
-    if (err.category === ChannelErrorCategory.RATE_LIMITED) {
+    if (isRateLimited(err)) {
       return {
         ...stop,
         countAttempt: false,

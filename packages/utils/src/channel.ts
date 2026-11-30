@@ -350,8 +350,6 @@ export type PostChannelCapability = {
    * baseline, never a gain. False for a channel whose definition did not change.
    */
   commentTotalRebaseline: boolean
-  /** The listing reports comment and reaction counts. */
-  counts: boolean
   /** The listing tells live broadcasts apart (`liveStatus`). */
   live: boolean
   /** The channel's `post.getPostsMetrics` handler reads the counts of several posts at once. */
@@ -370,7 +368,6 @@ export const POST_CHANNEL_CAPABILITIES: Record<
     commentLike: true,
     commentSettings: true,
     commentTotalRebaseline: true,
-    counts: true,
     live: true,
     metricsBatchRead: true,
   },
@@ -387,7 +384,6 @@ export const POST_CHANNEL_CAPABILITIES: Record<
     commentLike: false,
     commentSettings: true,
     commentTotalRebaseline: false,
-    counts: true,
     live: false,
     metricsBatchRead: true,
   },
@@ -402,7 +398,6 @@ export const POST_CHANNEL_CAPABILITIES: Record<
     commentLike: false,
     commentSettings: true,
     commentTotalRebaseline: false,
-    counts: false,
     live: false,
     metricsBatchRead: false,
   },
@@ -414,9 +409,8 @@ export const POST_CHANNEL_CAPABILITIES: Record<
     commentLike: true,
     commentSettings: true,
     commentTotalRebaseline: false,
-    counts: true,
     live: false,
-    metricsBatchRead: false,
+    metricsBatchRead: true,
   },
 }
 

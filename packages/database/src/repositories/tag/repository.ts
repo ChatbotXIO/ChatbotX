@@ -7,13 +7,13 @@ import {
   eq,
   exists,
   ilike,
+  isNotNull,
   isNull,
   lte,
-  notLike,
   sql,
 } from "../../client"
 import { contactsToTagsModel, tagModel } from "../../schema"
-import { escapeLikePattern, likeContains } from "../../utils"
+import { likeContains } from "../../utils"
 
 /** One tag shown on a conversation row. */
 export type ContactTagPreviewItem = {
@@ -53,9 +53,7 @@ const anyOf = (column: AnyPgColumn, ids: string[]) =>
 export const tagRepository = {
   /**
    * Live tags of a workspace by name then id, one page at a time, optionally
-   * filtered by a name substring. `excludeNamePrefixes` drops tags whose name
-   * starts with any of the prefixes (case-sensitive, wildcards escaped), from
-   * the rows and the page count alike; empty or absent hides nothing. Unlike the management list it counts no
+   * filtered by a name substring. Unlike the management list it counts no
    * contacts per tag: id, name and color only.
    *
    * With `contactId` each row also carries `applied`: whether that contact has
@@ -73,20 +71,16 @@ export const tagRepository = {
       page: number
       perPage: number
       contactId?: string | null
-      excludeNamePrefixes?: readonly string[]
+      /** Only tags that have a color (`color IS NOT NULL`), rows and count alike. */
+      coloredOnly?: boolean
     },
     tx: DatabaseClient = db,
   ): Promise<TagOptionPage> {
-    const excludedPrefixes = (input.excludeNamePrefixes ?? []).filter(
-      (prefix) => prefix.length > 0,
-    )
     const where = and(
       eq(tagModel.workspaceId, input.workspaceId),
       isNull(tagModel.deletedAt),
       input.name ? ilike(tagModel.name, likeContains(input.name)) : undefined,
-      ...excludedPrefixes.map((prefix) =>
-        notLike(tagModel.name, `${escapeLikePattern(prefix)}%`),
-      ),
+      input.coloredOnly ? isNotNull(tagModel.color) : undefined,
     )
     const { contactId } = input
     const optionColumns = {

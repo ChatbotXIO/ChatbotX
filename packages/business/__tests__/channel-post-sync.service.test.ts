@@ -85,6 +85,9 @@ vi.mock("../src/channel-post/sync-reset", () => ({
 vi.mock("../src/channel-post/comments.service", () => ({
   channelPostCommentsService: { countPhoneComments: mocks.countPhoneComments },
 }))
+vi.mock("../src/integration-tiktok/service", () => ({
+  tiktokIntegrationService: { listInboxIdsWithoutCaptionAccess: vi.fn() },
+}))
 vi.mock("../src/channel-post/service", () => ({
   channelPostService: { rehostListedThumbnails: mocks.rehostListedThumbnails },
 }))
@@ -980,5 +983,44 @@ describe("channelPostSyncService.reconcilePhoneCount", () => {
 
   test("the recount limit is a named bound", () => {
     expect(CHANNEL_POST_PHONE_RECOUNT_LIMIT).toBe(10_000)
+  })
+})
+
+describe("channelPostSyncService.listStatus", () => {
+  test("writes nothing when every eligible inbox already has a row", async () => {
+    mocks.listForWorkspace.mockResolvedValue([statusRow("1", "idle")])
+    mocks.findEligibleInboxes.mockResolvedValue([inbox("1")])
+
+    const result = await channelPostSyncService.listStatus({
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.ensureRows).not.toHaveBeenCalled()
+    expect(result.items).toHaveLength(1)
+  })
+
+  test("creates the missing rows of syncable inboxes in one batch, then re-reads", async () => {
+    mocks.listForWorkspace
+      .mockResolvedValueOnce([statusRow("1", "idle")])
+      .mockResolvedValueOnce([statusRow("1", "idle"), statusRow("2", "idle")])
+    mocks.findEligibleInboxes.mockResolvedValue([
+      inbox("1"),
+      inbox("2"),
+      inbox("3"),
+      { ...inbox("4"), syncable: false },
+    ])
+
+    const result = await channelPostSyncService.listStatus({
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.ensureRows).toHaveBeenCalledTimes(1)
+    expect(mocks.ensureRows).toHaveBeenCalledWith(
+      expect.objectContaining({
+        inboxes: [inbox("2"), inbox("3")],
+        workspaceId: "ws-1",
+      }),
+    )
+    expect(result.items.map((item) => item.inboxId)).toEqual(["1", "2"])
   })
 })

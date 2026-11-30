@@ -43,6 +43,7 @@ import {
   listChannelPostAuthorsResponse,
   listChannelPostCommentsRequest,
   listChannelPostCommentsResponse,
+  listChannelPostConnectionsResponse,
   listChannelPostManagementRequest,
   listChannelPostManagementResponse,
   mergeChannelPostCommentsRequest,
@@ -101,6 +102,24 @@ export const channelPostManagementPublicRouter = {
           context.workspace.id,
           input,
         ),
+    ),
+
+  listConnections: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/channel-posts/management/connections",
+      summary: "List post channel connections",
+      description:
+        "Lists every post channel (Facebook Messenger pages, Instagram, Threads, TikTok) with the workspace's inboxes on it and whether each is `connected`, `needsReauthorization` (connected, but its authorization was rejected or lacks what posts need) or `disconnected`. Covers every inbox of the workspace on these channels (bounded by the channel quota). A channel with no inbox is listed with an empty `inboxes`. Reconnecting an inbox needs a person to sign in on the network, so an agent reports the state rather than fixing it. Pass an inbox's `id` as `inboxIds` to `channelPostManagement.list`.",
+      tags,
+    })
+    .output(listChannelPostConnectionsResponse)
+    .errors(possibleErrorsOnListingResource)
+    .handler(
+      async ({ context }) =>
+        await channelPostSyncService.listConnections({
+          workspaceId: context.workspace.id,
+        }),
     ),
 
   get: workspaceTokenAuthAPI
@@ -186,7 +205,7 @@ export const channelPostManagementPublicRouter = {
       path: "/v1/channel-posts/sync",
       summary: "Start syncing channel posts",
       description:
-        "Starts reading the posts of the given inboxes (all eligible inboxes when omitted) from their channels in the background; the first run loads the history, later runs update counts. An inbox that is already queued or running, or was refreshed within the last minute, is left alone and reported with `requested: false`. Follow progress with `channelPostManagement.syncStatus`. Posts are also refreshed every six hours once an inbox has been synced.",
+        "Starts reading the posts of the given inboxes (all eligible inboxes when omitted) from their channels in the background; the first run loads the history (it also starts on its own after a channel is connected), later runs update counts. An inbox that is already queued or running, or was refreshed within the last minute, is left alone and reported with `requested: false`. Follow progress with `channelPostManagement.syncStatus`. Posts are also refreshed every six hours once an inbox has been synced.",
       tags,
     })
     .input(startChannelPostSyncRequest)
@@ -206,7 +225,7 @@ export const channelPostManagementPublicRouter = {
       path: "/v1/channel-posts/sync/status",
       summary: "Get channel post sync status",
       description:
-        "Lists, per inbox, where the post sync stands: `status`, when it last finished, the next run, the last error and whether the channel must be re-authorised. An inbox with no row has never been synced: start it with `channelPostManagement.startSync`.",
+        "Lists, per inbox, where the post sync stands: `status`, when it last finished, the next run, the last error and whether the channel must be re-authorised. Connecting a post channel creates its sync row and queues the first history sync automatically, and this call creates the missing row of any older eligible inbox, so an inbox normally starts `idle` and due now rather than missing. Use `channelPostManagement.startSync` to refresh on demand.",
       tags,
     })
     .input(channelPostSyncInboxFilter)
@@ -246,7 +265,7 @@ export const channelPostManagementPublicRouter = {
       path: "/v1/channel-posts/management/refresh-metrics",
       summary: "Refresh counts of many channel posts",
       description:
-        "Asks for fresh comment, reaction and share counts of up to 50 posts in the background, one channel read per inbox (Facebook and Instagram). Posts read in the last 5 minutes (`fresh`), unknown or removed ones, posts on a channel that is not connected and posts on Threads or TikTok (`skipped`) are left out; the rest are `queued`. Read the new counts with `channelPostManagement.list` a few seconds later. Get ids from `channelPostManagement.list`.",
+        "Asks for fresh comment, reaction and share counts of up to 50 posts in the background, one channel read per inbox (Facebook, Instagram and TikTok). Posts read in the last 5 minutes (`fresh`), unknown or removed ones, posts on a channel that is not connected and posts on Threads (`skipped`) are left out; the rest are `queued`. Read the new counts with `channelPostManagement.list` a few seconds later. Get ids from `channelPostManagement.list`.",
       tags,
     })
     .input(refreshChannelPostMetricsRequest)

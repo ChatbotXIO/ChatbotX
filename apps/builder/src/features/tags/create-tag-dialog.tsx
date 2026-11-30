@@ -13,7 +13,6 @@ import {
   DialogTrigger,
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
-import { TAG_PRESET_COLORS } from "@chatbotx.io/utils/color"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
 import { Loader2Icon, PlusIcon } from "lucide-react"
@@ -78,7 +77,7 @@ export const CreateTagDialog = ({
           defaultValues: {
             name: "",
             folderId: null,
-            color: TAG_PRESET_COLORS[0],
+            color: null,
           },
         },
         errorMapProps: {},

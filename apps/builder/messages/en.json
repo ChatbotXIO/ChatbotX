@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "Color",
     "choose": "Choose a color",
+    "none": "None",
+    "noneHint": "Tags without a color aren't shown above the Inbox composer.",
     "presetLabel": "Choose color {color}",
     "previewLabel": "Theme color preview",
     "previewPlaceholder": "Tag name"
@@ -12697,7 +12699,6 @@
     "collapse": "Show less",
     "loadMore": "Load more",
     "loadError": "Could not load tags.",
-    "empty": "No tags yet. Create tags on the Tags page.",
     "noMatch": "No tags match your search.",
     "addFailed": "Could not add the tag \"{name}\".",
     "removeFailed": "Could not remove the tag \"{name}\".",
@@ -12894,7 +12895,8 @@
       "comments": "Comments",
       "reactions": "Reactions",
       "shares": "Shares",
-      "phones": "Comments with a phone number"
+      "phones": "Comments with a phone number",
+      "unknown": "Not reported"
     },
     "tabs": {
       "posts": "Posts",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Reconnecting one Page updates every Page of the same Facebook login.",
       "comingSoon": "Not available yet",
+      "noneConnected": "No {network} account connected yet.",
+      "tiktokInboxHint": "Connects the account's comments and messages. Publishing accounts are managed separately.",
+      "addPublishingAccount": "Add publishing account",
       "connectedAlready": "{count, plural, one {# account connected. Click to add another.} other {# accounts connected. Click to add another.}}",
       "truncated": "Showing the first {count} pages.",
       "tiktokTitle": "TikTok publishing accounts",
@@ -13025,7 +13030,7 @@
       "title": "Post details",
       "caption": "Caption",
       "metrics": "Engagement",
-      "metricsUnavailable": "This channel does not report these numbers.",
+      "metricsUnavailable": "A number shown as — hasn't been reported by the channel yet.",
       "views": "Views",
       "settings": "Comment settings",
       "settingsHint": "These settings apply to new comments on this post. Comments already on the post are not changed.",

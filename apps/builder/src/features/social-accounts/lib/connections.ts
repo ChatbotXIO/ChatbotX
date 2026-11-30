@@ -1,6 +1,11 @@
-import type { SocialProvider } from "@chatbotx.io/database/partials"
+import type {
+  ChannelPostConnectionState,
+  SocialProvider,
+} from "@chatbotx.io/database/partials"
+import type { PostManagementChannel } from "@chatbotx.io/utils/channel"
 import type { PublishDestinationState } from "@chatbotx.io/utils/publish-destination"
 import type { z } from "zod"
+import type { listChannelPostConnectionsResponse } from "@/features/channel-posts/schema/management"
 import type {
   listPublishDestinationsResponse,
   publishDestinationResource,
@@ -19,18 +24,67 @@ export type VisibleDestinationState = Exclude<
   "inboxDisconnected"
 >
 
+/** The networks the Connect tab lists, in the order it lists them. */
+export const CONNECT_NETWORKS: readonly SocialProvider[] = [
+  "facebook",
+  "instagram",
+  "threads",
+  "tiktok",
+]
+
+/** The post channel (an inbox's channel) behind each network. */
+export const NETWORK_CHANNELS: Record<SocialProvider, PostManagementChannel> = {
+  facebook: "messenger",
+  instagram: "instagram",
+  threads: "threads",
+  tiktok: "tiktok",
+}
+
+type ConnectionGroups = z.infer<typeof listChannelPostConnectionsResponse>
+
+/** An inbox of a network and whether it can be used, from `channelPostManagement.listConnections`. */
+export type ConnectionInbox = {
+  id: string
+  name: string
+  state: ChannelPostConnectionState
+}
+
 export type InboxNetworkGroup = {
+  /** Inboxes with no publish destination row (TikTok's, or one that is off); each shows its state. */
+  connections: ConnectionInbox[]
   destinations: VisibleDestination[]
-  provider: InboxProvider
+  provider: SocialProvider
   truncated: boolean
 }
 
 export type VisibleDestination = PublishDestination & {
+  /** The inbox's post sync was refused for its authorization, though it still publishes. */
+  needsReauthorization?: boolean
   state: VisibleDestinationState
 }
 
-const isInboxProvider = (provider: SocialProvider): provider is InboxProvider =>
-  provider !== "tiktok"
+/** How a network is connected from the Connect tab: an existing flow, never a new one. */
+export type InboxConnectFlow =
+  | { kind: "href"; channelParam: string }
+  | { kind: "instagramDialog" }
+
+export const INBOX_CONNECT_FLOWS: Record<SocialProvider, InboxConnectFlow> = {
+  facebook: { channelParam: "messenger", kind: "href" },
+  instagram: { kind: "instagramDialog" },
+  threads: { channelParam: "threads", kind: "href" },
+  tiktok: { channelParam: "tiktok", kind: "href" },
+}
+
+/** The channel create page of a `href` flow: the same address the channel settings use to add one. */
+export const inboxConnectHref = (
+  flow: Extract<InboxConnectFlow, { kind: "href" }>,
+  workspaceId: string,
+): string =>
+  `/channels/create?channel=${flow.channelParam}&workspaceId=${workspaceId}`
+
+export const isInboxProvider = (
+  provider: SocialProvider,
+): provider is InboxProvider => provider !== "tiktok"
 
 const isVisible = (
   destination: PublishDestination,
@@ -38,27 +92,62 @@ const isVisible = (
   destination.state !== "inboxDisconnected"
 
 /**
- * The networks the Connect tab lists: only those with a connected inbox, each
- * with only its connected inboxes. TikTok is not an inbox network.
+ * The networks the Connect tab lists: all four, an empty one too, so each can
+ * offer Connect. A network shows its connected inboxes with a publish state
+ * (`destinations`) and any other inbox of the channel with its connection
+ * state (`connections`). TikTok has no inbox destinations: its publishing
+ * logins live in their own card, so only its inbox appears here.
  */
 export const toInboxNetworkGroups = (
   groups: PublishDestinationGroups["items"],
+  connections: ConnectionGroups["items"] = [],
 ): InboxNetworkGroup[] =>
-  groups.flatMap((group) => {
-    if (!isInboxProvider(group.provider)) {
-      return []
+  CONNECT_NETWORKS.map((provider) => {
+    const group = groups.find((candidate) => candidate.provider === provider)
+    const inboxes =
+      connections.find((entry) => entry.channel === NETWORK_CHANNELS[provider])
+        ?.inboxes ?? []
+    const needsReauthorization = new Set(
+      inboxes
+        .filter((inbox) => inbox.state === "needsReauthorization")
+        .map((inbox) => inbox.id),
+    )
+    const destinations = isInboxProvider(provider)
+      ? (group?.destinations.filter(isVisible) ?? []).map((destination) => ({
+          ...destination,
+          needsReauthorization: needsReauthorization.has(
+            destination.inboxId ?? "",
+          ),
+        }))
+      : []
+    const shownInboxIds = new Set(
+      destinations.map((destination) => destination.inboxId),
+    )
+    return {
+      // An inbox network lists at most the first publish inboxes, so a
+      // connected inbox is left to those rows (or to that cut-off); only one
+      // that needs attention is added. TikTok has no publish rows: it lists all.
+      connections: inboxes.filter(
+        (inbox) =>
+          !shownInboxIds.has(inbox.id) &&
+          (!isInboxProvider(provider) || inbox.state !== "connected"),
+      ),
+      destinations,
+      provider,
+      truncated: group?.truncated ?? false,
     }
-    const destinations = group.destinations.filter(isVisible)
-    return destinations.length === 0
-      ? []
-      : [
-          {
-            destinations,
-            provider: group.provider,
-            truncated: group.truncated,
-          },
-        ]
   })
+
+/**
+ * A network with nothing to show and nothing to offer is left out, so a member
+ * who cannot connect never sees an empty box. An already-connected inbox always
+ * keeps its network visible, even when the tenant has since hidden the channel.
+ */
+export const isNetworkShown = (
+  group: InboxNetworkGroup,
+  canConnect: boolean,
+): boolean =>
+  canConnect || group.destinations.length > 0 || group.connections.length > 0
 
 /** Brand names, not translated. */
 export const PROVIDER_LABELS: Record<SocialProvider, string> = {
@@ -72,6 +161,16 @@ export const PROVIDER_LABELS: Record<SocialProvider, string> = {
 export const needsReconnectAction = (
   state: VisibleDestinationState,
 ): state is Exclude<VisibleDestinationState, "ready"> => state !== "ready"
+
+/** The login-status badge (tone and label) each connection state reuses. */
+export const CONNECTION_STATE_STATUS: Record<
+  ChannelPostConnectionState,
+  keyof typeof LOGIN_STATUS_TONES
+> = {
+  connected: "connected",
+  disconnected: "disconnected",
+  needsReauthorization: "needsReauth",
+}
 
 export const LOGIN_STATUS_TONES = {
   connected: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",

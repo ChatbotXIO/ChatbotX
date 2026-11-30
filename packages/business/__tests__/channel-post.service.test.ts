@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   listFilterOptions: vi.fn(),
   resolveTenantSettings: vi.fn(),
   saveMetadata: vi.fn(),
+  savePartialMetadata: vi.fn(),
+  queueAdd: vi.fn(),
   uploadFileFromUrl: vi.fn(),
   updateIntegrationIfChanged: vi.fn(),
   claimMetadataRetry: vi.fn(),
@@ -37,6 +39,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listFilterOptions: mocks.listFilterOptions,
     markMetadataAttempt: mocks.markMetadataAttempt,
     saveMetadata: mocks.saveMetadata,
+    savePartialMetadata: mocks.savePartialMetadata,
     updateIntegrationIfChanged: mocks.updateIntegrationIfChanged,
   },
   findListedPostsWithoutThumbnail: mocks.findListedPostsWithoutThumbnail,
@@ -45,6 +48,11 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 
 vi.mock("@chatbotx.io/filesystem", () => ({
   uploadFileFromUrl: mocks.uploadFileFromUrl,
+}))
+
+vi.mock("@chatbotx.io/worker-config", () => ({
+  LowJobAction: { refreshChannelPost: "refreshChannelPost" },
+  lowQueue: { add: mocks.queueAdd },
 }))
 
 vi.mock("@chatbotx.io/redis", () => ({
@@ -106,6 +114,7 @@ describe("channelPostService.resolveForComment", () => {
   })
 
   test("a post the comment just created gets one refresh of its counts", async () => {
+    input.fetchDetails.mockResolvedValueOnce({ caption: "A post" })
     await channelPostService.resolveForComment(input)
 
     expect(mocks.requestMetricsRefresh).toHaveBeenCalledExactlyOnceWith({
@@ -115,6 +124,7 @@ describe("channelPostService.resolveForComment", () => {
   })
 
   test("a failing refresh request never fails the comment", async () => {
+    input.fetchDetails.mockResolvedValueOnce({ caption: "A post" })
     mocks.requestMetricsRefresh.mockRejectedValueOnce(new Error("redis down"))
 
     await expect(channelPostService.resolveForComment(input)).resolves.toBe(
@@ -924,5 +934,212 @@ describe.each([
 
     expect(mocks.markMetadataAttempt).toHaveBeenCalledTimes(1)
     expect(mocks.saveMetadata).not.toHaveBeenCalled()
+  })
+})
+
+describe("channelPostService background description fill", () => {
+  const tiktokInput = {
+    ...input,
+    channel: "tiktok",
+    fetchDetails: vi.fn(),
+  }
+  const partial = {
+    partial: true,
+    permalink: "https://www.tiktok.com/@a/video/1780",
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.findByExternalId.mockResolvedValue(null)
+    mocks.insertBare.mockResolvedValue("post-1")
+    mocks.updateIntegrationIfChanged.mockResolvedValue(false)
+    mocks.claimMetadataRetry.mockResolvedValue(false)
+    mocks.markMetadataAttempt.mockResolvedValue(undefined)
+    mocks.saveMetadata.mockResolvedValue(true)
+    mocks.savePartialMetadata.mockResolvedValue(true)
+    mocks.queueAdd.mockResolvedValue(undefined)
+    mocks.requestMetricsRefresh.mockResolvedValue({
+      fresh: 0,
+      queued: 1,
+      skipped: 0,
+    })
+  })
+
+  test("a partial result saves only what is derivable and never marks the post described", async () => {
+    tiktokInput.fetchDetails.mockResolvedValueOnce(partial)
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(mocks.savePartialMetadata).toHaveBeenCalledExactlyOnceWith({
+      id: "post-1",
+      permalink: partial.permalink,
+      workspaceId: "workspace-1",
+    })
+    // saveMetadata is what stamps metadataFetchedAt: it must not run.
+    expect(mocks.saveMetadata).not.toHaveBeenCalled()
+    expect(mocks.markMetadataAttempt).not.toHaveBeenCalled()
+  })
+
+  test("a partial result from the insert winner queues one deduped description fill and skips the counts request", async () => {
+    tiktokInput.fetchDetails.mockResolvedValueOnce(partial)
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(mocks.queueAdd).toHaveBeenCalledExactlyOnceWith(
+      "refreshChannelPost",
+      {
+        data: {
+          channelPostId: "post-1",
+          purpose: "enrich",
+          workspaceId: "workspace-1",
+        },
+        type: "refreshChannelPost",
+      },
+      expect.objectContaining({
+        attempts: 4,
+        backoff: { delay: 60_000, type: "exponential" },
+        delay: 120_000,
+        jobId: "enrich-channel-post-post-1",
+        removeOnComplete: true,
+        removeOnFail: { age: 24 * 60 * 60 },
+      }),
+    )
+    expect(mocks.requestMetricsRefresh).not.toHaveBeenCalled()
+  })
+
+  test("the job id has no colon (BullMQ rejects it)", async () => {
+    tiktokInput.fetchDetails.mockResolvedValueOnce(partial)
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    const options = mocks.queueAdd.mock.calls[0]?.[2] as { jobId: string }
+    expect(options.jobId).not.toContain(":")
+  })
+
+  test("a failed fetch from the insert winner queues the description fill too", async () => {
+    tiktokInput.fetchDetails.mockRejectedValueOnce(new Error("boom"))
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(mocks.markMetadataAttempt).toHaveBeenCalledTimes(1)
+    expect(mocks.queueAdd).toHaveBeenCalledTimes(1)
+    expect(mocks.requestMetricsRefresh).not.toHaveBeenCalled()
+  })
+
+  test("a saved fetch queues nothing and asks for the counts", async () => {
+    tiktokInput.fetchDetails.mockResolvedValueOnce({
+      caption: "A post",
+      thumbnailUrl: null,
+    })
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(mocks.queueAdd).not.toHaveBeenCalled()
+    expect(mocks.requestMetricsRefresh).toHaveBeenCalledTimes(1)
+  })
+
+  test("the insert race loser queues nothing", async () => {
+    mocks.insertBare.mockResolvedValue(null)
+    mocks.findByExternalId.mockResolvedValueOnce(null).mockResolvedValueOnce({
+      id: "post-1",
+      integrationId: "integration-1",
+      metadataFetchedAt: null,
+    })
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(tiktokInput.fetchDetails).not.toHaveBeenCalled()
+    expect(mocks.queueAdd).not.toHaveBeenCalled()
+  })
+
+  test("a retry-claim winner whose fetch is still partial queues the fill; a claim loser does not", async () => {
+    mocks.findByExternalId.mockResolvedValue({
+      id: "post-1",
+      integrationId: "integration-1",
+      metadataFetchedAt: null,
+    })
+    mocks.claimMetadataRetry.mockResolvedValueOnce(false)
+    await channelPostService.resolveForComment(tiktokInput)
+    expect(mocks.queueAdd).not.toHaveBeenCalled()
+
+    mocks.claimMetadataRetry.mockResolvedValueOnce(true)
+    tiktokInput.fetchDetails.mockResolvedValueOnce(partial)
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(mocks.queueAdd).toHaveBeenCalledTimes(1)
+    expect(mocks.requestMetricsRefresh).not.toHaveBeenCalled()
+  })
+
+  test("a retry-claim winner whose fetch is saved asks for the counts and queues nothing", async () => {
+    mocks.findByExternalId.mockResolvedValue({
+      id: "post-1",
+      integrationId: "integration-1",
+      metadataFetchedAt: null,
+    })
+    mocks.claimMetadataRetry.mockResolvedValueOnce(true)
+    tiktokInput.fetchDetails.mockResolvedValueOnce({ caption: "A post" })
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(mocks.requestMetricsRefresh).toHaveBeenCalledExactlyOnceWith({
+      channelPostIds: ["post-1"],
+      workspaceId: "workspace-1",
+    })
+    expect(mocks.queueAdd).not.toHaveBeenCalled()
+  })
+
+  test("every schedule of one post uses the same job id and keeps a failed id for the retry window", async () => {
+    mocks.findByExternalId.mockResolvedValue({
+      id: "post-1",
+      integrationId: "integration-1",
+      metadataFetchedAt: null,
+    })
+    mocks.claimMetadataRetry.mockResolvedValue(true)
+    tiktokInput.fetchDetails.mockResolvedValue(partial)
+
+    await channelPostService.resolveForComment(tiktokInput)
+    await channelPostService.resolveForComment(tiktokInput)
+
+    const [first, second] = mocks.queueAdd.mock.calls.map(
+      (call) => call[2] as { jobId: string; removeOnFail: { age: number } },
+    )
+    expect(first?.jobId).toBe("enrich-channel-post-post-1")
+    expect(second?.jobId).toBe(first?.jobId)
+    expect(first?.removeOnFail).toEqual({ age: 24 * 60 * 60 })
+  })
+
+  test("a failing enqueue is logged and never fails the comment", async () => {
+    tiktokInput.fetchDetails.mockResolvedValueOnce(partial)
+    mocks.queueAdd.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(
+      channelPostService.resolveForComment(tiktokInput),
+    ).resolves.toBe("post-1")
+
+    expect(mocks.loggerWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ channelPostId: "post-1" }),
+      "channel-post: scheduling the description fill failed",
+    )
+  })
+
+  test("the fetch failure log names the channel, the external post id and the error category", async () => {
+    const { ChannelError, ChannelErrorCategory } = await import(
+      "@chatbotx.io/sdk"
+    )
+    tiktokInput.fetchDetails.mockRejectedValueOnce(
+      new ChannelError("no scope", ChannelErrorCategory.AUTH_FAILED),
+    )
+
+    await channelPostService.resolveForComment(tiktokInput)
+
+    expect(mocks.loggerWarn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        category: ChannelErrorCategory.AUTH_FAILED,
+        channel: "tiktok",
+        channelPostId: "post-1",
+        externalPostId: "1780",
+      }),
+      "channel-post: failed to fetch post metadata",
+    )
   })
 })

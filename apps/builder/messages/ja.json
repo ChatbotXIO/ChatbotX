@@ -12685,6 +12685,8 @@
   "tagColor": {
     "label": "色",
     "choose": "色を選択",
+    "none": "なし",
+    "noneHint": "色のないタグは、受信トレイの入力欄の上に表示されません。",
     "presetLabel": "色 {color} を選択",
     "previewLabel": "テーマカラーのプレビュー",
     "previewPlaceholder": "タグ名"
@@ -12697,7 +12699,6 @@
     "collapse": "表示を減らす",
     "loadMore": "さらに読み込む",
     "loadError": "タグを読み込めませんでした。",
-    "empty": "タグがまだありません。タグページで作成してください。",
     "noMatch": "検索に一致するタグはありません。",
     "addFailed": "タグ「{name}」を追加できませんでした。",
     "removeFailed": "タグ「{name}」を削除できませんでした。",
@@ -12894,7 +12895,8 @@
       "comments": "コメント",
       "reactions": "リアクション",
       "shares": "シェア",
-      "phones": "電話番号付きコメント"
+      "phones": "電話番号付きコメント",
+      "unknown": "未報告"
     },
     "tabs": {
       "posts": "投稿",
@@ -12976,6 +12978,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "1つのページを再接続すると、同じFacebookログインのすべてのページが更新されます。",
       "comingSoon": "まだ利用できません",
+      "noneConnected": "{network} アカウントはまだ接続されていません。",
+      "tiktokInboxHint": "アカウントのコメントとメッセージを接続します。投稿用アカウントは別に管理します。",
+      "addPublishingAccount": "投稿用アカウントを追加",
       "connectedAlready": "{count, plural, one {#件のアカウントが接続済みです。クリックして別のアカウントを追加できます。} other {#件のアカウントが接続済みです。クリックして別のアカウントを追加できます。}}",
       "truncated": "最初の{count}ページを表示しています。",
       "tiktokTitle": "TikTok投稿用アカウント",
@@ -13025,7 +13030,7 @@
       "title": "投稿の詳細",
       "caption": "本文",
       "metrics": "エンゲージメント",
-      "metricsUnavailable": "このチャネルはこれらの数値を報告しません。",
+      "metricsUnavailable": "— と表示された数値は、チャンネルからまだ報告されていません。",
       "views": "表示回数",
       "settings": "コメント設定",
       "settingsHint": "この設定は、この投稿の新しいコメントに適用されます。既存のコメントは変更されません。",

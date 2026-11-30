@@ -15,7 +15,11 @@ import {
   type SQL,
   sql,
 } from "../../client"
-import { CHANNEL_POST_SYNC_NOT_CONNECTED, inboxStatuses } from "../../partials"
+import {
+  CHANNEL_POST_SYNC_NOT_CONNECTED,
+  CHANNEL_POST_SYNC_REAUTH_CATEGORIES,
+  inboxStatuses,
+} from "../../partials"
 import {
   channelPostModel,
   channelPostSyncModel,
@@ -26,12 +30,7 @@ import {
   integrationTiktokModel,
 } from "../../schema"
 
-/**
- * `ChannelErrorCategory` values of a failure only a person can fix by
- * re-authorising the channel (`auth_failed`, `permission_denied`), and the
- * marker of a row parked because its inbox cannot sync (`notConnected`).
- */
-const REAUTH_ERROR_CATEGORIES = ["auth_failed", "permission_denied"]
+/** The marker of a row parked because its inbox cannot sync (`notConnected`). */
 const NOT_CONNECTED_CATEGORY = CHANNEL_POST_SYNC_NOT_CONNECTED
 
 type EligibilityColumns = {
@@ -602,7 +601,7 @@ export const channelPostSyncRepository = {
             eq(channelPostSyncModel.status, "failed"),
             inArray(
               channelPostSyncModel.lastErrorCategory,
-              REAUTH_ERROR_CATEGORIES,
+              CHANNEL_POST_SYNC_REAUTH_CATEGORIES,
             ),
             rowSyncEligible(
               (integrationUpdatedAt) =>

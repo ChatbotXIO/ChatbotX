@@ -117,6 +117,88 @@ const categoryOf = (
   return "unknown"
 }
 
+/**
+ * What a failed Graph READ (a post listing or single post read) means for a
+ * background sync. Unlike a publish or a send, a read has no side effect, so
+ * only a clear rejection is permanent; anything ambiguous stays retryable.
+ */
+export const GraphReadErrorKind = {
+  authFailed: "authFailed",
+  /** The token or app is throttled: wait and retry. */
+  rateLimited: "rateLimited",
+  permissionDenied: "permissionDenied",
+  /** Graph's transient 1/2 answers and 5xx: retry. */
+  transient: "transient",
+  /**
+   * "Object does not exist, or cannot be loaded due to missing permissions"
+   * (100/33, 33, 21, 803): a deleted post and a lost permission look the same,
+   * so it never proves the post is gone.
+   */
+  objectUnreadable: "objectUnreadable",
+  payloadInvalid: "payloadInvalid",
+  unknown: "unknown",
+} as const
+export type GraphReadErrorKind =
+  (typeof GraphReadErrorKind)[keyof typeof GraphReadErrorKind]
+
+const TRANSIENT_CODES: ReadonlySet<number> = new Set([1, 2])
+const HTTP_TOO_MANY_REQUESTS = 429
+const OBJECT_UNREADABLE_CODES: ReadonlySet<number> = new Set([33, 21, 803])
+
+const readKindWithoutCode = (httpStatus: number | undefined) => {
+  if (httpStatus === HTTP_UNAUTHORIZED) {
+    return GraphReadErrorKind.authFailed
+  }
+  if (httpStatus === HTTP_TOO_MANY_REQUESTS) {
+    return GraphReadErrorKind.rateLimited
+  }
+  return httpStatus !== undefined && httpStatus >= HTTP_SERVER_ERROR
+    ? GraphReadErrorKind.transient
+    : GraphReadErrorKind.unknown
+}
+
+/**
+ * Classifies a Graph read error from its code, sub-code and HTTP status, for
+ * the four Meta integrations (Facebook Page, Instagram Login / Facebook Login,
+ * Threads). Reuses the publishers' auth, limit and permission code sets. A bare
+ * `OAuthException` outside the auth codes is `unknown` (retryable), not auth.
+ */
+export const classifyGraphReadError = (input: {
+  code?: number
+  httpStatus?: number
+  subCode?: number
+}): GraphReadErrorKind => {
+  const { code, subCode, httpStatus } = input
+  if (code === undefined) {
+    return readKindWithoutCode(httpStatus)
+  }
+  if (AUTH_CODES.has(code)) {
+    return GraphReadErrorKind.authFailed
+  }
+  if (ACCOUNT_LIMIT_CODES.has(code) || APP_LIMIT_CODES.has(code)) {
+    return GraphReadErrorKind.rateLimited
+  }
+  if (TRANSIENT_CODES.has(code)) {
+    return GraphReadErrorKind.transient
+  }
+  if (
+    OBJECT_UNREADABLE_CODES.has(code) ||
+    (code === VALIDATION_CODE && subCode === OBJECT_NOT_FOUND_SUBCODE)
+  ) {
+    return GraphReadErrorKind.objectUnreadable
+  }
+  if (
+    PERMISSION_CODES.has(code) ||
+    (code >= PERMISSION_RANGE_START && code <= PERMISSION_RANGE_END)
+  ) {
+    return GraphReadErrorKind.permissionDenied
+  }
+  if (code === VALIDATION_CODE || code === DUPLICATE_POST_CODE) {
+    return GraphReadErrorKind.payloadInvalid
+  }
+  return readKindWithoutCode(httpStatus)
+}
+
 /** A limit answer is the account's unless the code is a known app-level one. */
 const scopeOf = (
   code: number | undefined,

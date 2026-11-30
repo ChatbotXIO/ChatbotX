@@ -12,6 +12,7 @@ import {
   queueNames,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
+import { handleLowJobFailed } from "../channel-post-sync/low-job-failed"
 import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
 import { refreshChannelPost } from "../channel-post-sync/refresh-channel-post"
 import { refreshChannelPostMetrics } from "../channel-post-sync/refresh-channel-post-metrics"
@@ -201,7 +202,10 @@ function startLowWorker() {
         await settleMissedCommentReplay(job)
       }
     },
-    { concurrency: env.LOW_WORKER_CONCURRENCY },
+    {
+      concurrency: env.LOW_WORKER_CONCURRENCY,
+      onFailed: handleLowJobFailed,
+    },
   )
 
   // Rate-limited provider enrichment (contact relationship snapshots). Its own

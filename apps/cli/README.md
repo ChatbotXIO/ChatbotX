@@ -241,6 +241,7 @@ chatbotx post-analytics top-posts                       # [same filters --metric
 chatbotx post-analytics best-times                      # [--channels --inboxIds --destinationIds --contentTypes --topicIds] Weekday x hour slots; `insufficientData` below 3 posts per slot / 20 overall
 chatbotx social-posts get-metrics <id>                         # [--from --to] Metrics per destination of a composed post
 chatbotx channel-posts list-authors                   # [--channels --inboxIds] Up to 100 post authors with post counts; pass an id as `list-managed --authorIds`
+chatbotx channel-posts list-connections              # Every post channel (messenger, instagram, threads, tiktok) with its inboxes and state `connected|needsReauthorization|disconnected`; an unconnected channel has no inboxes
 chatbotx channel-posts list-comments <id>             # [--search --hasPhone --limit --cursor] Comments of one post, newest first
 chatbotx channel-posts merge-comments --postIds <ids> # [--search --hasPhone --limit --cursor] Comments of up to 20 posts as one list
 chatbotx channel-posts like-comment <id> <commentId> --createdAt <iso> --liked true|false   # Not on Instagram or Threads (409)

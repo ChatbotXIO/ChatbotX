@@ -176,6 +176,7 @@ const managementColumns = () => ({
   liveStatus: channelPostModel.liveStatus,
   mediaType: channelPostModel.mediaType,
   metricsFetchedAt: channelPostModel.metricsFetchedAt,
+  metricsKnownMask: channelPostModel.metricsKnownMask,
   permalink: channelPostModel.permalink,
   phoneCommentsCount: channelPostModel.phoneCommentsCount,
   publishedAt: channelPostModel.publishedAt,
@@ -486,6 +487,7 @@ export const channelPostManagementRepository = {
         inboxId: channelPostModel.inboxId,
         integrationId: channelPostModel.integrationId,
         liveStatus: channelPostModel.liveStatus,
+        metadataFetchedAt: channelPostModel.metadataFetchedAt,
         sourceAccountId: channelPostModel.sourceAccountId,
       })
       .from(channelPostModel)
