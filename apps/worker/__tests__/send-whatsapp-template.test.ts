@@ -889,11 +889,14 @@ describe("processWhatsappTemplate", () => {
 
     await expect(
       sendWhatsappTemplateMessage(broadcastTemplateJobData),
-    ).rejects.toThrow("WhatsApp template not found")
+    ).rejects.toMatchObject({ code: "messageTemplateUnavailable" })
 
     expect(mockEmit).toHaveBeenCalledWith(
       "message:failed",
       expect.objectContaining({
+        errorData: expect.objectContaining({
+          code: "messageTemplateUnavailable",
+        }),
         context: expect.objectContaining({
           contactInboxId: "ci-1",
           inboxId: "inbox-1",

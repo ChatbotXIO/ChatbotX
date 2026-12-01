@@ -3150,7 +3150,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok yayını"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {

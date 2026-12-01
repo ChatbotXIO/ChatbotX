@@ -7991,7 +7991,8 @@
     },
     "tiktokPublishing": {
       "label": "פרסום ב-TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "billing": {
     "title": "חיוב",

@@ -34,6 +34,7 @@ export const LowJobAction = {
   refreshChannelPostMetrics: "refreshChannelPostMetrics",
   reconnectPublishFanOut: "reconnectPublishFanOut",
   refreshPublishDestinationAvatar: "refreshPublishDestinationAvatar",
+  refreshPostAuthorAvatar: "refreshPostAuthorAvatar",
   recheckPublishDestinationScopes: "recheckPublishDestinationScopes",
   // Routed here by `enqueueIntegrationJob`; same strings as IntegrationJobAction.
   messageStatus: "messageStatus",
@@ -190,6 +191,16 @@ export type LowJobRefreshPublishDestinationAvatar = {
 }
 
 /**
+ * Fetches and re-hosts the picture of one post creator (`ChannelPostAuthor`).
+ * Ids only: the worker loads the inbox token itself. jobId
+ * `refresh-post-author-avatar-<id>` dedups the list views that ask for it.
+ */
+export type LowJobRefreshPostAuthorAvatar = {
+  type: typeof LowJobAction.refreshPostAuthorAvatar
+  data: { workspaceId: string; channelPostAuthorId: string }
+}
+
+/**
  * Re-reads the granted permissions of the inbox publish destinations a Posts
  * Connect tab showed, from the platform (`debug_token` of the stored token),
  * one destination after the other. Ids only (the worker loads the token). One
@@ -205,6 +216,7 @@ export type LowJobData =
   | LowJobRecheckPublishDestinationScopes
   | LowJobReconnectPublishFanOut
   | LowJobRefreshPublishDestinationAvatar
+  | LowJobRefreshPostAuthorAvatar
   | LowJobCoexistAttachmentDownload
   | LowJobSyncChannelPosts
   | LowJobRefreshChannelPost

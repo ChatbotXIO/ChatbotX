@@ -2993,7 +2993,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok投稿"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {

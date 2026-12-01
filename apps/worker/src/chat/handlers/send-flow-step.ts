@@ -20,6 +20,7 @@ import {
   resolveTenantSettings,
 } from "@chatbotx.io/business"
 import { logProviderErrorForChannel } from "@chatbotx.io/business/error-log"
+import { parseSendError } from "@chatbotx.io/business/errors"
 import { wrapOpenLinkUrl } from "@chatbotx.io/business/open-link"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
 import {
@@ -66,7 +67,6 @@ import {
   IntegrationException,
   type MessageButtonTemplate,
   type MessageCardTemplate,
-  parseSdkError,
   type SendFlowStepData,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
@@ -1276,7 +1276,7 @@ export async function sendFlowStep({
       })
     }
   } catch (error) {
-    const parsedError = await parseSdkError(error)
+    const parsedError = await parseSendError(error)
 
     logger.error(
       error,

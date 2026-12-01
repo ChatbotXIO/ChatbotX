@@ -4189,7 +4189,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok-publicering"
-    }
+    },
+    "beta": "Beta"
   },
   "flowAnalytics": {
     "nodes": {

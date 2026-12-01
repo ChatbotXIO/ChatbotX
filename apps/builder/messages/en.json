@@ -3192,7 +3192,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok publishing"
-    }
+    },
+    "beta": "Beta"
   },
   "metaConversions": {
     "flowStep": {

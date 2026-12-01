@@ -2775,7 +2775,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok-publicatie"
-    }
+    },
+    "beta": "Beta"
   },
   "condition": {
     "unknownValue": "Onbekend",

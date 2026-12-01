@@ -1,5 +1,6 @@
 "use client"
 
+import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -20,7 +21,13 @@ type NavItem = {
   items?: { title: string; url: string }[]
   crossZone?: boolean
   disabled?: boolean
+  badge?: string
 }
+
+/** The collapsed rail hides the tag, so the tooltip it shows instead carries it. */
+export const navItemTooltip = (
+  item: Pick<NavItem, "badge" | "title">,
+): string => (item.badge ? `${item.title} (${item.badge})` : item.title)
 
 function NavItemContent({
   item,
@@ -38,7 +45,15 @@ function NavItemContent({
   const label = (
     <>
       {item.icon && <item.icon className="size-5 shrink-0" />}
-      <span>{item.title}</span>
+      <span className="truncate">{item.title}</span>
+      {item.badge ? (
+        <Badge
+          className="ms-auto px-1.5 text-[0.625rem] uppercase group-data-[collapsible=icon]:hidden"
+          variant="secondary"
+        >
+          {item.badge}
+        </Badge>
+      ) : null}
     </>
   )
 
@@ -101,7 +116,7 @@ export function NavMain({
                 aria-disabled={isDisabled}
                 className="h-9 cursor-pointer p-0"
                 isActive={isActive}
-                tooltip={isDisabled ? disabledTooltip : item.title}
+                tooltip={isDisabled ? disabledTooltip : navItemTooltip(item)}
               >
                 <NavItemContent
                   className={linkClass}

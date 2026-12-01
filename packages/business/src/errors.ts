@@ -8,7 +8,12 @@ import type {
   ProductMessageUnresolvableReason,
   RestrictedBroadcastPlanPolicy,
 } from "@chatbotx.io/database/partials"
-import { SdkException } from "@chatbotx.io/sdk"
+import {
+  type ParsedError,
+  parseSdkError,
+  SdkException,
+  UNKNOWN_ERROR,
+} from "@chatbotx.io/sdk"
 import type { ChannelPostShareRefusalReason } from "@chatbotx.io/utils/channel-post"
 import { DrizzleQueryError } from "drizzle-orm"
 
@@ -646,6 +651,43 @@ export class ChannelPostShareRefusedError extends ChatbotXException {
     this.reason = reason
     this.data = { reason }
   }
+}
+
+/**
+ * The template cannot be sent from the contact's page or number: it is not
+ * approved there, was deleted, or the page is no longer connected. Meta approves
+ * a template for one Messenger Page or one WhatsApp Business account, so a flow,
+ * sequence or broadcast that pins one reaches only contacts there. Permanent for
+ * this send: the template, the connection or the audience has to change.
+ */
+export class MessageTemplateUnavailableError extends ChatbotXException {
+  constructor(templateId: string) {
+    super(
+      `Template ${templateId} is not available on this contact's page or number.`,
+      "messageTemplateUnavailable",
+      422,
+    )
+  }
+}
+
+/**
+ * The `ParsedError` a failed send records: the `message:failed` `errorData` and
+ * a broadcast or sequence run's `errorContent`. A channel error keeps its parsed
+ * provider fields. A `ChatbotXException` is a refusal we raise on purpose, so it
+ * keeps its code and public message, and a new one reads correctly without
+ * touching this function. Anything else stays `UNKNOWN_ERROR`: an unexpected
+ * error's message can carry internals.
+ */
+export const parseSendError = async (error: unknown): Promise<ParsedError> => {
+  if (error instanceof ChatbotXException) {
+    return {
+      message: toPublicErrorMessage(error, UNKNOWN_ERROR.message),
+      code: error.code,
+      statusCode: error.httpStatusCode,
+      subcode: UNKNOWN_ERROR.subcode,
+    }
+  }
+  return await parseSdkError(error)
 }
 
 const imagesNotSupportedOnChannelCode: typeof IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE =
