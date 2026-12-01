@@ -4,11 +4,12 @@ import {
   filterFlowsByStartStepType,
   filterFlowsByTemplateIds,
   hasStartNode,
+  startsWithStepType,
 } from "../src/flow/filters"
 
 type TestFlow = {
   id: string
-  flowVersions: Array<{ nodes: unknown }>
+  flowVersions: Array<{ nodes: unknown; isDraft?: boolean; isLatest?: boolean }>
 }
 
 const flowWithSteps = (
@@ -167,5 +168,73 @@ describe("flow filters", () => {
     ).toEqual(["current-template", "legacy-template"])
 
     expect(filterFlowsByTemplateIds([currentTemplateFlow], [])).toEqual([])
+  })
+
+  describe("sendableWhenClosed", () => {
+    const WA = stepTypes.enum.sendWaTemplateMessage
+    const open = { sendableWhenClosed: true }
+    const versioned = (
+      id: string,
+      versions: Array<{
+        steps: Array<{ stepType?: string; template?: { id?: string } }>
+        isDraft?: boolean
+        isLatest?: boolean
+      }>,
+    ) => ({
+      id,
+      flowVersions: versions.map(({ steps, isDraft, isLatest }) => ({
+        isDraft,
+        isLatest,
+        nodes: [{ id: "n1", data: { isStartNode: true, details: { steps } } }],
+      })),
+    })
+
+    test("excludes a template that exists only in the draft", () => {
+      const flow = versioned("f", [
+        { steps: [{ stepType: WA }], isDraft: true, isLatest: false },
+        { steps: [{ stepType: "sendText" }], isDraft: false, isLatest: true },
+      ])
+      expect(filterFlowsByStartStepType([flow], WA, open)).toEqual([])
+      expect(filterFlowsByStartStepType([flow], WA)).toHaveLength(1)
+    })
+
+    test("excludes text followed by a template", () => {
+      const flow = versioned("f", [
+        {
+          steps: [{ stepType: "sendText" }, { stepType: WA }],
+          isLatest: true,
+        },
+      ])
+      expect(filterFlowsByStartStepType([flow], WA, open)).toEqual([])
+      expect(filterFlowsByTemplateIds([flow], ["t1"], open)).toEqual([])
+    })
+
+    test("includes the WA_TM01 alias as the first step", () => {
+      const flow = versioned("f", [
+        {
+          steps: [{ stepType: "WA_TM01", template: { id: "t1" } }],
+          isLatest: true,
+        },
+      ])
+      expect(filterFlowsByStartStepType([flow], WA, open)).toHaveLength(1)
+      expect(filterFlowsByTemplateIds([flow], ["t1"], open)).toHaveLength(1)
+      expect(filterFlowsByTemplateIds([flow], ["other"], open)).toEqual([])
+    })
+
+    test("startsWithStepType honours nodeId and aliases", () => {
+      const nodes = [
+        {
+          id: "a",
+          data: {
+            isStartNode: true,
+            details: { steps: [{ stepType: "sendText" }] },
+          },
+        },
+        { id: "b", data: { details: { steps: [{ stepType: "WA_TM01" }] } } },
+      ]
+      expect(startsWithStepType(nodes, [WA])).toBe(false)
+      expect(startsWithStepType(nodes, [WA], "b")).toBe(true)
+      expect(startsWithStepType(undefined, [WA])).toBe(false)
+    })
   })
 })

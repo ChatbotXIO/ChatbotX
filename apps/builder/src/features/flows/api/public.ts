@@ -136,6 +136,12 @@ export const flowsPublicRouter = {
           .describe(
             "With `startType` `sendWaTemplateMessage` and no `integrationWhatsappId`: resolves the WhatsApp channel behind this inbox id (a conversation's `contactInboxes[].inboxId`). An inbox that is not a WhatsApp channel in this workspace returns an empty list.",
           ),
+        sendableWhenClosed: z
+          .boolean()
+          .optional()
+          .describe(
+            "With `startType`: only active flows whose **published** version's start node has this template as its **first** step, matching what a closed messaging window accepts.",
+          ),
         sort: publicSortRequest(["name", "createdAt", "updatedAt"]),
       }),
     )

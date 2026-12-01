@@ -64,10 +64,26 @@ ones the early gate lets through, and the composer uses the same list for the
 Send Flow dialog (the template tab shows when `whatsappTemplate` is listed).
 
 The Send Flow dialog scopes its Flow and Node lists with
-`flows.list({ startType, inboxId })`: for `sendWaTemplateMessage` the service
-resolves the inbox's WhatsApp channel itself (an explicit
+`flows.list({ startType, inboxId, sendableWhenClosed: true })`: for
+`sendWaTemplateMessage` the service resolves the inbox's WhatsApp channel itself (an explicit
 `integrationWhatsappId` wins; an inbox outside the workspace or not on WhatsApp
 returns an empty list). Conversations carry no integration relation.
+
+`sendableWhenClosed` makes the list match the send gate. The list and the gate
+share `startsWithStepType` (`packages/business/src/flow/filters.ts`), so:
+
+- only the **published** version counts (`!isDraft && isLatest`), not a draft;
+- only the **first step** of the start node counts, and the `WA_TM01` alias is
+  accepted by both. The gate checks the step type only; the template-id check
+  applies to the list alone, which is why the list is stricter than the gate;
+- it implies active flows only (the gate refuses inactive ones).
+
+Without the flag the list keeps its looser behavior (draft or published, any
+step), which broadcasts and agents rely on.
+
+Known limitation: the Node tab only lists flows whose **start** node begins
+with a template. A template-first node in a flow whose start node is text would
+pass the gate but is not offered.
 
 ## Where it is enforced
 
