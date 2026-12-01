@@ -161,7 +161,16 @@
     "editSchedule": "Planning bewerken"
   },
   "errors": {
-    "superAdminRequired": "Je moet superbeheerder van de werkruimte zijn om dit te doen."
+    "superAdminRequired": "Je moet superbeheerder van de werkruimte zijn om dit te doen.",
+    "aiApiKeyInvalid": "De API-sleutel is ongeldig.",
+    "aiPlatformKeyNotConfirmed": "Bevestig dat je de platformsleutel wilt gebruiken.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "De platformsleutel voor deze provider is niet beschikbaar.",
+      "disabled": "De platformsleutel voor deze provider is tijdelijk uitgeschakeld.",
+      "workspaceDeleting": "Deze werkruimte wordt verwijderd, dus de platformsleutel kan niet worden gebruikt.",
+      "credentialUnreadable": "De platformsleutel voor deze provider kan op dit moment niet worden gelezen. Neem contact op met support."
+    },
+    "aiPlatformModelNotEnabled": "Het model {model} is niet ingeschakeld voor de platformsleutel. Kies een ingeschakeld model of gebruik je eigen API-sleutel."
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "Geef je agents toegang tot pdf's, documenten en meer",
     "title": "Kennis",
     "noEmbeddingProvider": "Er is geen embeddingprovider geconfigureerd. Voor embeddings van AI-bestanden is een integratie met OpenAI of Gemini vereist. DeepSeek en Claude ondersteunen geen embeddingmodellen.",
+    "embeddingModelNotEnabled": "Het embeddingmodel is niet ingeschakeld voor de AI-sleutel van het platform, dus kennisbestanden kunnen niet worden verwerkt. Vraag je beheerder het in te schakelen.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4287,7 +4297,24 @@
     }
   },
   "integrations": {
-    "title": "Integraties"
+    "title": "Integraties",
+    "platformSource": {
+      "platform": "Platformsleutel gebruiken",
+      "platformDescription": "Geen sleutel om in te voeren. Werkt precies als je eigen sleutel; het gebruik wordt door het platform gefactureerd.",
+      "confirmTitle": "Platformsleutel gebruiken?",
+      "confirmDescription": "AI-verzoeken van deze werkruimte worden naar de provider gestuurd met de gedeelde API-sleutel van het platform in plaats van je eigen sleutel. De inhoud van je gesprekken wordt door die provider verwerkt en het gebruik wordt door het platform gefactureerd.",
+      "confirmCancel": "Annuleren",
+      "confirmAction": "Platformsleutel gebruiken",
+      "badge": "Platformsleutel",
+      "reason": {
+        "notConfigured": "De platformsleutel is niet beschikbaar.",
+        "disabled": "De platformsleutel is tijdelijk uitgeschakeld.",
+        "workspaceDeleting": "De werkruimte wordt verwijderd.",
+        "credentialUnreadable": "De platformsleutel kan niet worden gelezen. Neem contact op met support."
+      },
+      "noModelEnabled": "Er is nog geen model ingeschakeld voor de platformsleutel. Vraag het aan je beheerder of gebruik je eigen API-sleutel.",
+      "modelNotEnabled": "Het model {model} is niet ingeschakeld voor de platformsleutel. Deze stap mislukt totdat je een ingeschakeld model kiest; publiceren wordt geweigerd."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5089,7 +5116,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Contactcontext",
-    "contextProviderWarning": "Geselecteerde contactveldwaarden worden naar de AI Router-provider verzonden."
+    "contextProviderWarning": "Geselecteerde contactveldwaarden worden naar de AI Router-provider verzonden.",
+    "platformModels": "Met de platformsleutel kunnen alleen deze modellen worden gebruikt: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13957,6 +13985,70 @@
     "postId": "Bericht-ID",
     "commentText": "Reactietekst",
     "commentId": "Reactie-ID"
+  },
+  "platformAiProviders": {
+    "title": "AI-providers",
+    "description": "Gedeelde API-sleutels die werkruimten buiten reseller-accounts kunnen kiezen in plaats van hun eigen sleutel in te voeren. Een werkruimte met een platformsleutel gedraagt zich precies als met een eigen sleutel; de kosten worden aan het platform gefactureerd. Werkruimten van reseller-accounts gebruiken deze sleutels nooit.",
+    "ownerDescription": "Je eigen API-sleutels, die de provider aan jou factureert. Elk subaccount dat “Platformsleutel gebruiken” inschakelt, gebruikt ze, en een wijziging (opslaan, vervangen, uitschakelen, verwijderen) geldt voor alle subaccounts tegelijk. Zonder sleutel, of als die is uitgeschakeld of verwijderd, hebben subaccounts geen AI op de platformsleutel (de eigen sleutel van ChatbotX wordt nooit voor hen gebruikt) en kunnen ze nog steeds hun eigen API-sleutel gebruiken.",
+    "agentSection": {
+      "title": "Providers voor AI-agents",
+      "description": "Wordt gebruikt door AI-agents, AI Reply, flows, afbeeldingen, audio en AI Files van werkruimten buiten reseller-accounts die de platformsleutel kiezen.",
+      "ownerDescription": "Wordt gebruikt door AI-agents, AI Reply, flows, afbeeldingen, audio en AI Files van je subaccounts die de platformsleutel kiezen."
+    },
+    "routerSection": {
+      "title": "Providers voor AI Router",
+      "description": "Wordt gebruikt door AI Router-verbindingen van werkruimten buiten reseller-accounts die de platformsleutel kiezen. De sleutel wordt alleen naar het vaste eindpunt van de provider gestuurd.",
+      "ownerDescription": "Wordt gebruikt door AI Router-verbindingen van je subaccounts die de platformsleutel kiezen. De sleutel wordt alleen naar het vaste eindpunt van de provider gestuurd."
+    },
+    "status": {
+      "enabled": "Ingeschakeld",
+      "disabled": "Uitgeschakeld",
+      "notConfigured": "Geen platformsleutel geconfigureerd."
+    },
+    "fields": {
+      "apiKey": "API-sleutel",
+      "enabled": "Beschikbaar voor werkruimten",
+      "enabledDescription": "Schakel uit om werkruimten buiten reseller-accounts deze sleutel meteen niet meer te laten gebruiken. Werkruimten behouden hun instelling.",
+      "ownerEnabledDescription": "Schakel uit om al je subaccounts deze sleutel meteen niet meer te laten gebruiken. Ze behouden hun instelling."
+    },
+    "errors": {
+      "apiKeyRequired": "Voer een API-sleutel in.",
+      "gateDisabled": "De AI-providers van het platform zijn uitgeschakeld op deze server."
+    },
+    "modelPolicy": {
+      "title": "Modellen en aftrek — {provider}",
+      "description": "Werkruimten die deze sleutel gebruiken, kunnen alleen de hier ingeschakelde modellen kiezen en uitvoeren.",
+      "perCallNotice": "De aftrek geldt voor elke aanroep van de provider, ongeacht de lengte.",
+      "propagationNotice": "Wijzigingen worden meestal direct toegepast, uiterlijk na 30 seconden.",
+      "noModelEnabled": "Nog geen model ingeschakeld — werkruimten kunnen met deze sleutel geen AI gebruiken.",
+      "modelCount": "{count, plural, one {# model ingeschakeld} other {# modellen ingeschakeld}}",
+      "enableForWorkspaces": "Inschakelen voor werkruimten",
+      "deductionLabel": "Afgetrokken berichten per aanroep",
+      "empty": "Nog geen model toegevoegd.",
+      "bulk": {
+        "label": "Aftrek voor elk model",
+        "placeholder": "bijv. 2",
+        "action": "Alle modellen van deze provider inschakelen"
+      },
+      "capabilities": {
+        "chat": "Chat (AI-agent, tekst genereren, gegevens extraheren, afbeelding analyseren, vertaling)",
+        "imageGenerate": "Afbeelding genereren",
+        "imageEdit": "Afbeelding bewerken",
+        "speechToText": "Spraak naar tekst",
+        "textToSpeech": "Tekst naar spraak",
+        "embedding": "Embedding (AI-bestanden, kennis zoeken)",
+        "routerEvaluation": "AI Router-beoordeling",
+        "imageSegment": "Afbeelding segmenteren"
+      },
+      "unitWarnings": {
+        "embedding": "Elk fragment van een AI-bestand en elke kennisopzoeking telt als één aanroep. Bij 0 blijft embedding gratis.",
+        "routerEvaluation": "Elk binnenkomend bericht dat de AI Router beoordeelt en elke gemodereerde reactie telt als één aanroep."
+      },
+      "errors": {
+        "invalid": "De modelinstellingen zijn ongeldig. Controleer de ingeschakelde modellen en hun aftrek.",
+        "requiredModel": "{capability, select, routerEvaluation {Schakel minstens één AI Router-beoordelingsmodel in voordat je de sleutel aanzet.} other {Schakel minstens één chatmodel in voordat je de sleutel aanzet.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI-agent",

@@ -210,7 +210,7 @@ function buildGenerateImageJob() {
           id: "1",
           stepType: "aiGenerateImage",
           provider: "openai",
-          model: "gpt-image-1",
+          model: "gpt-image-2",
           prompt: "A quiet workspace",
           quality: "auto",
           size: "auto",

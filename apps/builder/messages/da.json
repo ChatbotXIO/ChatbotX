@@ -161,7 +161,16 @@
     "editSchedule": "Rediger tidsplan"
   },
   "errors": {
-    "superAdminRequired": "Du skal være super admin for arbejdsområdet for at gøre dette."
+    "superAdminRequired": "Du skal være super admin for arbejdsområdet for at gøre dette.",
+    "aiApiKeyInvalid": "API-nøglen er ugyldig.",
+    "aiPlatformKeyNotConfirmed": "Bekræft, at du vil bruge platformsnøglen.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Platformsnøglen til denne udbyder er ikke tilgængelig.",
+      "disabled": "Platformsnøglen til denne udbyder er midlertidigt slået fra.",
+      "workspaceDeleting": "Dette arbejdsområde er ved at blive slettet, så platformsnøglen kan ikke bruges.",
+      "credentialUnreadable": "Platformsnøglen til denne udbyder kan ikke læses lige nu. Kontakt support."
+    },
+    "aiPlatformModelNotEnabled": "Modellen {model} er ikke aktiveret for platformsnøglen. Vælg en aktiveret model, eller brug din egen API-nøgle."
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "Giv dine agenter adgang til PDF-filer, dokumenter og meget mere",
     "title": "Viden",
     "noEmbeddingProvider": "Der er ikke konfigureret en embedding-udbyder. Embeddings til AI-filer kræver en OpenAI- eller Gemini-integration. DeepSeek og Claude understøtter ikke embedding-modeller.",
+    "embeddingModelNotEnabled": "Embedding-modellen er ikke aktiveret for platformens AI-nøgle, så vidensfiler kan ikke behandles. Bed din administrator om at aktivere den.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4287,7 +4297,24 @@
     }
   },
   "integrations": {
-    "title": "Integrationer"
+    "title": "Integrationer",
+    "platformSource": {
+      "platform": "Brug platformsnøglen",
+      "platformDescription": "Ingen nøgle at indtaste. Fungerer præcis som din egen nøgle; forbruget faktureres af platformen.",
+      "confirmTitle": "Brug platformsnøglen?",
+      "confirmDescription": "AI-anmodninger fra dette arbejdsområde sendes til udbyderen med platformens delte API-nøgle i stedet for din egen. Indholdet af dine samtaler behandles af udbyderen, og forbruget faktureres af platformen.",
+      "confirmCancel": "Annuller",
+      "confirmAction": "Brug platformsnøglen",
+      "badge": "Platformsnøgle",
+      "reason": {
+        "notConfigured": "Platformsnøglen er ikke tilgængelig.",
+        "disabled": "Platformsnøglen er midlertidigt slået fra.",
+        "workspaceDeleting": "Arbejdsområdet er ved at blive slettet.",
+        "credentialUnreadable": "Platformsnøglen kan ikke læses. Kontakt support."
+      },
+      "noModelEnabled": "Der er endnu ingen model aktiveret for platformsnøglen. Spørg din administrator, eller brug din egen API-nøgle.",
+      "modelNotEnabled": "Modellen {model} er ikke aktiveret for platformsnøglen. Dette trin mislykkes, indtil du vælger en aktiveret model; publicering afvises."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5089,7 +5116,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Kontaktkontekst",
-    "contextProviderWarning": "Valgte kontaktfeltværdier sendes til AI Router-udbyderen."
+    "contextProviderWarning": "Valgte kontaktfeltværdier sendes til AI Router-udbyderen.",
+    "platformModels": "Med platformsnøglen kan kun disse modeller bruges: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13957,6 +13985,70 @@
     "postId": "Opslags-ID",
     "commentText": "Kommentartekst",
     "commentId": "Kommentar-ID"
+  },
+  "platformAiProviders": {
+    "title": "AI-udbydere",
+    "description": "Delte API-nøgler, som arbejdsområder uden for forhandlerkonti kan vælge i stedet for at indtaste deres egne. Et arbejdsområde, der bruger en platformsnøgle, opfører sig præcis som med sin egen nøgle; udgiften faktureres til platformen. Arbejdsområder under forhandlerkonti bruger aldrig disse nøgler.",
+    "ownerDescription": "Dine egne API-nøgler, som udbyderen fakturerer dig for. Hver sub-account, der slår “Brug platformsnøglen” til, bruger dem, og en ændring (gem, erstat, slå fra, slet) gælder for alle på én gang. Uden nøgle, eller hvis den er slået fra eller slettet, har sub-accounts ingen AI på platformsnøglen (ChatbotX’ egen nøgle bruges aldrig til dem) og kan stadig bruge deres egen API-nøgle.",
+    "agentSection": {
+      "title": "Udbydere af AI-agenter",
+      "description": "Bruges af AI-agenter, AI Reply, flows, billeder, lyd og AI Files i arbejdsområder uden for forhandlerkonti, der vælger platformsnøglen.",
+      "ownerDescription": "Bruges af AI-agenter, AI Reply, flows, billeder, lyd og AI Files i dine sub-accounts, der vælger platformsnøglen."
+    },
+    "routerSection": {
+      "title": "Udbydere af AI Router",
+      "description": "Bruges af AI Router-forbindelser i arbejdsområder uden for forhandlerkonti, der vælger platformsnøglen. Nøglen sendes kun til udbyderens faste endpoint.",
+      "ownerDescription": "Bruges af AI Router-forbindelser i dine sub-accounts, der vælger platformsnøglen. Nøglen sendes kun til udbyderens faste endpoint."
+    },
+    "status": {
+      "enabled": "Aktiveret",
+      "disabled": "Deaktiveret",
+      "notConfigured": "Ingen platformsnøgle er konfigureret."
+    },
+    "fields": {
+      "apiKey": "API-nøgle",
+      "enabled": "Tilgængelig for arbejdsområder",
+      "enabledDescription": "Slå fra for straks at stoppe arbejdsområder uden for forhandlerkonti i at bruge denne nøgle. Arbejdsområderne beholder deres indstilling.",
+      "ownerEnabledDescription": "Slå fra for straks at stoppe alle dine sub-accounts i at bruge denne nøgle. De beholder deres indstilling."
+    },
+    "errors": {
+      "apiKeyRequired": "Indtast en API-nøgle.",
+      "gateDisabled": "Platformens AI-udbydere er slået fra på denne server."
+    },
+    "modelPolicy": {
+      "title": "Modeller og fradrag — {provider}",
+      "description": "Arbejdsområder, der bruger denne nøgle, kan kun vælge og køre de modeller, der er aktiveret her.",
+      "perCallNotice": "Fradraget gælder for hvert kald til udbyderen, uanset længde.",
+      "propagationNotice": "Ændringer træder normalt i kraft med det samme, senest efter 30 sekunder.",
+      "noModelEnabled": "Ingen model aktiveret endnu — arbejdsområder kan ikke bruge AI med denne nøgle.",
+      "modelCount": "{count, plural, one {# model aktiveret} other {# modeller aktiveret}}",
+      "enableForWorkspaces": "Aktivér for arbejdsområder",
+      "deductionLabel": "Beskeder fratrukket pr. kald",
+      "empty": "Ingen model tilføjet endnu.",
+      "bulk": {
+        "label": "Fradrag for hver model",
+        "placeholder": "f.eks. 2",
+        "action": "Aktivér alle modeller fra denne udbyder"
+      },
+      "capabilities": {
+        "chat": "Chat (AI-agent, generér tekst, udtræk data, analysér billede, oversættelse)",
+        "imageGenerate": "Generér billede",
+        "imageEdit": "Rediger billede",
+        "speechToText": "Tale til tekst",
+        "textToSpeech": "Tekst til tale",
+        "embedding": "Embedding (AI-filer, vidensøgning)",
+        "routerEvaluation": "AI Router-evaluering",
+        "imageSegment": "Segmentér billede"
+      },
+      "unitWarnings": {
+        "embedding": "Hver del af en AI-fil og hvert vidensopslag tæller som ét kald. Med 0 forbliver embedding gratis.",
+        "routerEvaluation": "Hver indgående besked, som AI Router evaluerer, og hver modereret kommentar tæller som ét kald."
+      },
+      "errors": {
+        "invalid": "Modelindstillingerne er ugyldige. Kontrollér de aktiverede modeller og deres fradrag.",
+        "requiredModel": "{capability, select, routerEvaluation {Aktivér mindst én AI Router-evalueringsmodel, før du slår nøglen til.} other {Aktivér mindst én chatmodel, før du slår nøglen til.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI-agent",

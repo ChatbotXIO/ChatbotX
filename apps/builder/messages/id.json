@@ -161,7 +161,16 @@
     "editSchedule": "Ubah jadwal"
   },
   "errors": {
-    "superAdminRequired": "Anda harus menjadi super admin workspace untuk melakukan ini."
+    "superAdminRequired": "Anda harus menjadi super admin workspace untuk melakukan ini.",
+    "aiApiKeyInvalid": "Kunci API tidak valid.",
+    "aiPlatformKeyNotConfirmed": "Konfirmasi bahwa Anda ingin menggunakan kunci platform.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Kunci platform untuk penyedia ini tidak tersedia.",
+      "disabled": "Kunci platform untuk penyedia ini dimatikan sementara.",
+      "workspaceDeleting": "Workspace ini sedang dihapus, sehingga kunci platform tidak dapat digunakan.",
+      "credentialUnreadable": "Kunci platform untuk penyedia ini tidak dapat dibaca saat ini. Hubungi dukungan."
+    },
+    "aiPlatformModelNotEnabled": "Model {model} tidak diaktifkan untuk kunci platform. Pilih model yang aktif atau gunakan kunci API Anda sendiri."
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "Berikan Agen Anda Akses ke PDF, Dokumen, dan Lainnya",
     "title": "Pengetahuan",
     "noEmbeddingProvider": "Tidak ada penyedia embedding yang dikonfigurasi. Embedding file AI memerlukan integrasi OpenAI atau Gemini. DeepSeek dan Claude tidak mendukung model embedding.",
+    "embeddingModelNotEnabled": "Model embedding belum diaktifkan untuk kunci AI platform, sehingga file pengetahuan tidak dapat diproses. Minta administrator untuk mengaktifkannya.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4287,7 +4297,24 @@
     }
   },
   "integrations": {
-    "title": "Integrasi"
+    "title": "Integrasi",
+    "platformSource": {
+      "platform": "Gunakan kunci platform",
+      "platformDescription": "Tidak perlu memasukkan kunci. Berfungsi persis seperti kunci Anda sendiri; penggunaan ditagih oleh platform.",
+      "confirmTitle": "Gunakan kunci platform?",
+      "confirmDescription": "Permintaan AI dari workspace ini akan dikirim ke penyedia menggunakan kunci API bersama milik platform, bukan kunci Anda sendiri. Isi percakapan Anda diproses oleh penyedia tersebut, dan penggunaan ditagih oleh platform.",
+      "confirmCancel": "Batal",
+      "confirmAction": "Gunakan kunci platform",
+      "badge": "Kunci platform",
+      "reason": {
+        "notConfigured": "Kunci platform tidak tersedia.",
+        "disabled": "Kunci platform dimatikan sementara.",
+        "workspaceDeleting": "Workspace sedang dihapus.",
+        "credentialUnreadable": "Kunci platform tidak dapat dibaca. Hubungi dukungan."
+      },
+      "noModelEnabled": "Belum ada model yang diaktifkan untuk kunci platform. Tanyakan kepada administrator Anda, atau gunakan kunci API Anda sendiri.",
+      "modelNotEnabled": "Model {model} tidak diaktifkan untuk kunci platform. Langkah ini gagal sampai Anda memilih model yang aktif; publikasi ditolak."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5089,7 +5116,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Konteks kontak",
-    "contextProviderWarning": "Nilai kolom kontak yang dipilih dikirim ke penyedia AI Router."
+    "contextProviderWarning": "Nilai kolom kontak yang dipilih dikirim ke penyedia AI Router.",
+    "platformModels": "Dengan kunci platform, hanya model berikut yang dapat digunakan: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13957,6 +13985,70 @@
     "postId": "ID postingan",
     "commentText": "Teks komentar",
     "commentId": "ID komentar"
+  },
+  "platformAiProviders": {
+    "title": "Penyedia AI",
+    "description": "Kunci API bersama yang dapat dipilih oleh workspace di luar akun reseller sebagai pengganti memasukkan kunci sendiri. Workspace yang memakai kunci platform berperilaku persis seperti dengan kunci sendiri; biayanya ditagihkan ke platform. Workspace milik akun reseller tidak pernah memakai kunci ini.",
+    "ownerDescription": "Kunci API milik Anda sendiri, yang ditagih penyedia kepada Anda. Setiap subakun yang mengaktifkan \"Gunakan kunci platform\" memakainya, dan setiap perubahan (simpan, ganti, matikan, hapus) berlaku untuk semuanya sekaligus. Tanpa kunci, atau jika dimatikan atau dihapus, subakun tidak memiliki AI pada kunci platform (kunci milik ChatbotX tidak pernah dipakai untuk mereka) dan tetap dapat memakai kunci API mereka sendiri.",
+    "agentSection": {
+      "title": "Penyedia Agen AI",
+      "description": "Digunakan oleh Agen AI, AI Reply, alur, gambar, audio, dan AI Files dari workspace di luar akun reseller yang memilih kunci platform.",
+      "ownerDescription": "Digunakan oleh Agen AI, AI Reply, alur, gambar, audio, dan AI Files dari subakun Anda yang memilih kunci platform."
+    },
+    "routerSection": {
+      "title": "Penyedia AI Router",
+      "description": "Digunakan oleh koneksi AI Router dari workspace di luar akun reseller yang memilih kunci platform. Kunci hanya dikirim ke endpoint tetap milik penyedia.",
+      "ownerDescription": "Digunakan oleh koneksi AI Router dari subakun Anda yang memilih kunci platform. Kunci hanya dikirim ke endpoint tetap milik penyedia."
+    },
+    "status": {
+      "enabled": "Diaktifkan",
+      "disabled": "Dinonaktifkan",
+      "notConfigured": "Belum ada kunci platform yang dikonfigurasi."
+    },
+    "fields": {
+      "apiKey": "Kunci API",
+      "enabled": "Tersedia untuk workspace",
+      "enabledDescription": "Matikan untuk segera menghentikan workspace di luar akun reseller memakai kunci ini. Workspace tetap mempertahankan pengaturannya.",
+      "ownerEnabledDescription": "Matikan untuk segera menghentikan semua subakun Anda memakai kunci ini. Mereka tetap mempertahankan pengaturannya."
+    },
+    "errors": {
+      "apiKeyRequired": "Masukkan kunci API.",
+      "gateDisabled": "Penyedia AI platform dimatikan di server ini."
+    },
+    "modelPolicy": {
+      "title": "Model dan pengurangan — {provider}",
+      "description": "Workspace yang menggunakan kunci ini hanya dapat memilih dan menjalankan model yang diaktifkan di sini.",
+      "perCallNotice": "Pengurangan berlaku untuk setiap panggilan ke penyedia, berapa pun panjangnya.",
+      "propagationNotice": "Perubahan biasanya berlaku seketika, paling lambat setelah 30 detik.",
+      "noModelEnabled": "Belum ada model yang diaktifkan — workspace tidak dapat menggunakan AI dengan kunci ini.",
+      "modelCount": "{count, plural, other {# model diaktifkan}}",
+      "enableForWorkspaces": "Aktifkan untuk workspace",
+      "deductionLabel": "Pesan yang dikurangi per panggilan",
+      "empty": "Belum ada model yang ditambahkan.",
+      "bulk": {
+        "label": "Pengurangan untuk setiap model",
+        "placeholder": "mis. 2",
+        "action": "Aktifkan semua model dari penyedia ini"
+      },
+      "capabilities": {
+        "chat": "Chat (Agen AI, Buat Teks, Ekstrak Data, Analisis Gambar, terjemahan)",
+        "imageGenerate": "Buat gambar",
+        "imageEdit": "Edit gambar",
+        "speechToText": "Ucapan ke teks",
+        "textToSpeech": "Teks ke ucapan",
+        "embedding": "Embedding (File AI, pencarian pengetahuan)",
+        "routerEvaluation": "Evaluasi AI Router",
+        "imageSegment": "Segmentasi gambar"
+      },
+      "unitWarnings": {
+        "embedding": "Setiap potongan File AI dan setiap pencarian pengetahuan dihitung sebagai satu panggilan. Nilai 0 membuat embedding tetap gratis.",
+        "routerEvaluation": "Setiap pesan masuk yang dievaluasi AI Router dan setiap komentar yang dimoderasi dihitung sebagai satu panggilan."
+      },
+      "errors": {
+        "invalid": "Pengaturan model tidak valid. Periksa model yang diaktifkan dan pengurangannya.",
+        "requiredModel": "{capability, select, routerEvaluation {Aktifkan setidaknya satu model evaluasi AI Router sebelum menyalakan kunci.} other {Aktifkan setidaknya satu model chat sebelum menyalakan kunci.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Agen Meta AI",

@@ -70,7 +70,35 @@ const aiIntegrationService = {
   invalidateCache: vi.fn(),
 }
 
-vi.mock("@chatbotx.io/ai/server", () => ({ aiIntegrationService }))
+// Mirrors the real key-free display helper over the per-provider service rows.
+const displayServices: Record<
+  string,
+  { findByWorkspaceId: (workspaceId: string) => Promise<unknown> }
+> = {}
+vi.mock("@chatbotx.io/ai/server", () => ({
+  aiIntegrationService,
+  findAIIntegrationForDisplay: async ({
+    workspaceId,
+    provider,
+  }: {
+    workspaceId: string
+    provider: string
+  }) => {
+    const row = (await displayServices[provider]?.findByWorkspaceId(
+      workspaceId,
+    )) as { auth?: { authType?: string } | null } | undefined
+    if (!row) {
+      return null
+    }
+    const { auth, ...rest } = row
+    return {
+      ...rest,
+      credentialSource:
+        auth?.authType === "platformManaged" ? "platform" : "workspace",
+      hasOwnKey: auth?.authType === "secretText",
+    }
+  },
+}))
 vi.mock("@chatbotx.io/ai", () => ({
   aiProviders: {
     enum: {
@@ -79,6 +107,7 @@ vi.mock("@chatbotx.io/ai", () => ({
       gemini: "gemini",
       muse: "muse",
       openai: "openai",
+      openrouter: "openrouter",
     },
   },
 }))
@@ -120,6 +149,24 @@ const integrationOpenAIService = {
   disconnect: vi.fn(),
 }
 
+const integrationOpenRouterService = {
+  findByWorkspaceId: vi.fn(),
+  connect: vi.fn(),
+  update: vi.fn(),
+  disconnect: vi.fn(),
+}
+
+Object.assign(displayServices, {
+  claude: integrationClaudeService,
+  deepseek: integrationDeepSeekService,
+  gemini: integrationGeminiService,
+  muse: integrationMuseService,
+  openai: integrationOpenAIService,
+  openrouter: integrationOpenRouterService,
+})
+
+const aiPlatformCredentialService = { listAvailability: vi.fn() }
+
 const connectionStateService = { findByProviderSourceId: vi.fn() }
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -129,6 +176,8 @@ vi.mock("@chatbotx.io/business", () => ({
   integrationGeminiService,
   integrationMuseService,
   integrationOpenAIService,
+  integrationOpenRouterService,
+  aiPlatformCredentialService,
   connectionStateService,
 }))
 
@@ -249,6 +298,7 @@ describe("GET /v1/integrations/ai/{provider}", () => {
       temperature: 0.4,
       maxOutputTokens: 1024,
       autoReply: true,
+      credentialSource: "own",
       hasApiKey: true,
     })
     expect(JSON.stringify(result)).not.toContain("sk-real-secret-value")
@@ -287,7 +337,7 @@ describe("GET /v1/integrations/ai/{provider}", () => {
   test("dispatches to the correct provider service", async () => {
     integrationOpenAIService.findByWorkspaceId.mockResolvedValueOnce({
       id: "openai-1",
-      model: "gpt-5",
+      model: "gpt-5.4-mini",
       temperature: 1,
       maxOutputTokens: 2048,
       autoReply: true,
@@ -329,6 +379,7 @@ describe("GET /v1/integrations/ai/{provider}", () => {
       temperature: 0.4,
       maxOutputTokens: 4096,
       autoReply: false,
+      credentialSource: "own",
       hasApiKey: true,
     })
   })
@@ -569,6 +620,7 @@ describe("PATCH /v1/integrations/ai/{provider}", () => {
       temperature: 0.5,
       maxOutputTokens: 1024,
       autoReply: true,
+      credentialSource: "own",
       hasApiKey: true,
     })
     expect(JSON.stringify(result)).not.toContain("sk-secret")

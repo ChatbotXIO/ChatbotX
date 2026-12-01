@@ -82,7 +82,11 @@ const { registerSchedules } = await import(
 )
 
 /** Schedulers of removed jobs, removed on every boot so a persisted one stops firing. */
-const RETIRED = ["scanAhachatImportRuns"]
+const RETIRED = [
+  "scanAhachatImportRuns",
+  "sweepStalePlatformAiUsage",
+  "rollupPlatformAiUsage",
+]
 
 const CLOUD_ONLY = [
   "syncUserQuota",

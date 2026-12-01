@@ -29,10 +29,10 @@ import {
   toConsentInput,
 } from "../google-ads/consent"
 import { resolveLoginAccountId } from "../google-ads/login-account"
-import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { googleAdsSettingsService } from "../google-ads-settings/service"
 import { buildContext } from "../integration-context/build-context"
 import { logger } from "../logger"
+import { resolveCredentialOwnerIdForWorkspace } from "../platform-credential/credential-owner"
 import { platformCredentialService } from "../platform-credential/service"
 import {
   type PublicGoogleAdsSetup,

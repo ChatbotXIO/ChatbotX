@@ -506,6 +506,7 @@
     },
     "description": "让您的Agent程序访问 PDF、文件等",
     "noEmbeddingProvider": "尚未设置嵌入提供者。AI 文件嵌入需要 OpenAI 或 Gemini 集成；DeepSeek 和 Claude 不支持嵌入模型。",
+    "embeddingModelNotEnabled": "平台 AI 密钥未启用嵌入模型，因此无法处理知识文件。请联系管理员启用。",
     "title": "知识",
     "testQuery": {
       "title": "Test query",
@@ -2072,7 +2073,16 @@
     "unknownContact": "未知联系人"
   },
   "errors": {
-    "superAdminRequired": "您必须是工作区超级管理员才能执行此操作。"
+    "superAdminRequired": "您必须是工作区超级管理员才能执行此操作。",
+    "aiApiKeyInvalid": "API 密钥无效。",
+    "aiPlatformKeyNotConfirmed": "请确认您要使用平台密钥。",
+    "aiPlatformModelNotEnabled": "模型 {model} 未在平台密钥中启用。请选择已启用的模型，或使用您自己的 API 密钥。",
+    "aiPlatformUnavailable": {
+      "notConfigured": "此提供商的平台密钥不可用。",
+      "disabled": "此提供商的平台密钥已被临时关闭。",
+      "workspaceDeleting": "此工作区正在删除，因此无法使用平台密钥。",
+      "credentialUnreadable": "目前无法读取此提供商的平台密钥。请联系支持。"
+    }
   },
   "extensionsMe": {
     "actions": {
@@ -5296,7 +5306,24 @@
     "trackStoryReplyOnDescription": "可套用到您所有限时动态的回复，或缩小范围到您指定的特定限时动态。"
   },
   "integrations": {
-    "title": "集成"
+    "title": "集成",
+    "platformSource": {
+      "platform": "使用平台密钥",
+      "platformDescription": "无需输入密钥。其工作方式与您自己的密钥完全相同；用量由平台计费。",
+      "confirmTitle": "使用平台密钥？",
+      "confirmDescription": "此工作区的 AI 请求将使用平台的共享 API 密钥（而非您自己的密钥）发送给提供商。您的对话内容由该提供商处理，用量由平台计费。",
+      "confirmCancel": "取消",
+      "confirmAction": "使用平台密钥",
+      "badge": "平台密钥",
+      "reason": {
+        "notConfigured": "平台密钥不可用。",
+        "disabled": "平台密钥已被临时关闭。",
+        "workspaceDeleting": "该工作区正在删除。",
+        "credentialUnreadable": "无法读取平台密钥。请联系支持。"
+      },
+      "noModelEnabled": "平台密钥尚未启用任何模型。请联系管理员，或使用您自己的 API 密钥。",
+      "modelNotEnabled": "模型 {model} 未在平台密钥中启用。在选择已启用的模型之前，此步骤会失败；无法发布。"
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -6367,7 +6394,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "联系人上下文",
-    "contextProviderWarning": "选中的联系人字段值将发送给 AI Router 提供商。"
+    "contextProviderWarning": "选中的联系人字段值将发送给 AI Router 提供商。",
+    "platformModels": "使用平台密钥时只能使用这些模型：{models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13957,6 +13985,70 @@
     "postId": "帖子 ID",
     "commentText": "评论文本",
     "commentId": "评论 ID"
+  },
+  "platformAiProviders": {
+    "title": "AI 提供商",
+    "description": "经销商账户之外的工作区可以选择的共享 API 密钥，无需自行输入密钥。使用平台密钥的工作区与使用自己的密钥时完全一样；费用向平台计费。经销商账户的工作区从不使用这些密钥。",
+    "ownerDescription": "您自己的 API 密钥，由提供商向您计费。每个开启“使用平台密钥”的子帐户都会使用它们，任何更改（保存、替换、关闭、删除）都会同时应用于所有子帐户。没有密钥，或密钥被关闭或删除时，子帐户无法通过平台密钥使用 AI（绝不会为其使用 ChatbotX 自己的密钥），但仍可使用自己的 API 密钥。",
+    "agentSection": {
+      "title": "AI Agent 提供商",
+      "description": "供选择平台密钥的、经销商账户之外的工作区的 AI Agent、AI Reply、流程、图像、音频和 AI Files 使用。",
+      "ownerDescription": "供选择平台密钥的您的子帐户的 AI Agent、AI Reply、流程、图像、音频和 AI Files 使用。"
+    },
+    "routerSection": {
+      "title": "AI Router 提供商",
+      "description": "供选择平台密钥的、经销商账户之外的工作区的 AI Router 连接使用。密钥只会发送到提供商的固定端点。",
+      "ownerDescription": "供选择平台密钥的您的子帐户的 AI Router 连接使用。密钥只会发送到提供商的固定端点。"
+    },
+    "status": {
+      "enabled": "已激活",
+      "disabled": "已停用",
+      "notConfigured": "未配置平台密钥。"
+    },
+    "fields": {
+      "apiKey": "API 密钥",
+      "enabled": "可供工作区使用",
+      "enabledDescription": "关闭后，经销商账户之外的工作区将立即无法使用此密钥。工作区会保留其设置。",
+      "ownerEnabledDescription": "关闭后，您的所有子帐户将立即无法使用此密钥。它们会保留各自的设置。"
+    },
+    "errors": {
+      "apiKeyRequired": "请输入 API 密钥。",
+      "gateDisabled": "此服务器上已关闭平台 AI 提供商。"
+    },
+    "modelPolicy": {
+      "title": "模型和扣减 — {provider}",
+      "description": "使用此密钥的工作区只能选择和运行此处启用的模型。",
+      "perCallNotice": "扣减适用于每次提供商调用，与长度无关。",
+      "propagationNotice": "更改通常立即生效，最迟 30 秒后生效。",
+      "noModelEnabled": "尚未启用任何模型 — 工作区无法通过此密钥使用 AI。",
+      "modelCount": "{count, plural, one {已启用 # 个模型} other {已启用 # 个模型}}",
+      "enableForWorkspaces": "为工作区启用",
+      "deductionLabel": "每次调用扣减的消息数",
+      "empty": "尚未添加模型。",
+      "bulk": {
+        "label": "所有模型的扣减",
+        "placeholder": "例如 2",
+        "action": "启用此提供商的所有模型"
+      },
+      "capabilities": {
+        "chat": "对话（AI Agent、生成文本、提取数据、分析图片、翻译）",
+        "imageGenerate": "生成图片",
+        "imageEdit": "编辑图片",
+        "speechToText": "语音转文字",
+        "textToSpeech": "文字转语音",
+        "embedding": "嵌入（AI Files、知识检索）",
+        "routerEvaluation": "AI Router 评估",
+        "imageSegment": "图片分割"
+      },
+      "unitWarnings": {
+        "embedding": "AI File 的每个分块和每次知识检索都是一次调用。设为 0 可让嵌入免费。",
+        "routerEvaluation": "AI Router 评估的每条传入消息，以及每条被审核的评论，都是一次调用。"
+      },
+      "errors": {
+        "invalid": "模型设置无效。请检查已启用的模型及其扣减。",
+        "requiredModel": "{capability, select, routerEvaluation {开启密钥前，请至少启用一个 AI 路由器评估模型。} other {开启密钥前，请至少启用一个聊天模型。}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI 智能体",

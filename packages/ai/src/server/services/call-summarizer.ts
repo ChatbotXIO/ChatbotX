@@ -3,7 +3,11 @@ import { z } from "zod"
 import { aiTimeouts } from "../../constants"
 import { logger } from "../../logger"
 import { type AIProvider, aiProviders } from "../../schemas/ai-model"
-import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
+import { createAIModelInstance } from "../factory"
+import {
+  findAIIntegrationForDisplay,
+  findRuntimeAIIntegration,
+} from "../runtime-integration"
 
 /**
  * Excludes `openaiCompatible` (no fixed provider label for the picker); does
@@ -42,7 +46,10 @@ export async function listConnectedCallSummaryProviders(
 ): Promise<CallSummaryProviderOption[]> {
   const results = await Promise.all(
     aiProviders.options.map(async (provider) => {
-      const integration = await getAIIntegrationInDB({ workspaceId, provider })
+      const integration = await findAIIntegrationForDisplay({
+        workspaceId,
+        provider,
+      })
       return integration
         ? { id: integration.id, provider, label: PROVIDER_LABELS[provider] }
         : null
@@ -87,7 +94,7 @@ export async function generateCallSummary(props: {
   transcriptText: string
 }): Promise<CallSummaryResult> {
   const { workspaceId, provider, transcriptText } = props
-  const integration = await getAIIntegrationInDB({ workspaceId, provider })
+  const integration = await findRuntimeAIIntegration({ workspaceId, provider })
   if (!integration) {
     throw new CallSummaryProviderNotConnectedError(provider)
   }

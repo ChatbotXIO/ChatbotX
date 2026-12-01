@@ -17,8 +17,16 @@ import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { FormEvent } from "react"
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form"
+import type { AiProviderPathParam } from "@/features/integrations/schema/ai-provider"
+import { AiCredentialSourceFields } from "./ai-credential-source-fields"
 
 type AiIntegrationApiKeyDialogProps<TForm extends FieldValues> = {
+  /**
+   * The AI provider whose platform key the "use the platform key" choice
+   * refers to. Omitted for non-AI API-key integrations (Mailchimp, Klaviyo…),
+   * which only ever take their own key.
+   */
+  provider?: AiProviderPathParam
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -29,11 +37,14 @@ type AiIntegrationApiKeyDialogProps<TForm extends FieldValues> = {
 }
 
 /**
- * Shared "connect via API key" dialog for AI provider integrations. The owning
- * feature wires up the provider-specific action via `useHookFormAction` and
- * passes the resulting `form` + submit handler in.
+ * Shared "connect via API key" dialog for AI provider integrations: an own
+ * API key, or the platform key with the data-notice confirmation when the
+ * platform key is available. The owning feature wires up the provider-specific
+ * action via `useHookFormAction` and passes the resulting `form` + submit
+ * handler in.
  */
 export function AiIntegrationApiKeyDialog<TForm extends FieldValues>({
+  provider,
   open,
   onOpenChange,
   title,
@@ -62,11 +73,18 @@ export function AiIntegrationApiKeyDialog<TForm extends FieldValues>({
         </DialogHeader>
         <Form {...form}>
           <form className="flex-1 space-y-4" onSubmit={onSubmit}>
-            <InputField
-              label={credentialLabel ?? t("fields.apiKey.label")}
-              name={"apiKey" as Path<TForm>}
-              required
-            />
+            {provider ? (
+              <AiCredentialSourceFields<TForm>
+                credentialLabel={credentialLabel}
+                provider={provider}
+              />
+            ) : (
+              <InputField
+                label={credentialLabel ?? t("fields.apiKey.label")}
+                name={"apiKey" as Path<TForm>}
+                required
+              />
+            )}
             <DialogFooter>
               <DialogClose
                 render={

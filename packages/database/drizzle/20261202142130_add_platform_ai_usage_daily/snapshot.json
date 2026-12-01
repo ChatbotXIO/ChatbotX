@@ -1,0 +1,321 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c65c7887-3b30-4418-af3a-bf69180e5625",
+  "prevIds": [
+    "48e7d641-1c1e-4268-a134-21d15f3c3c49",
+    "cb234558-192e-4eb8-bf30-ebe0f690c88a",
+    "ebf082f4-f2e0-470f-ad4d-a348d165b081"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiUsageDaily"
+      ],
+      "writes": [
+        "s|tbl|public.PlatformAiUsageDaily",
+        "n|tbl|public.PlatformAiUsageDaily",
+        "e|tbl|public.PlatformAiUsageDaily",
+        "n|rel|public.PlatformAiUsageDaily",
+        "n|type|public.PlatformAiUsageDaily",
+        "n|rel|public.PlatformAiUsageDaily_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiUsageDaily",
+        "PlatformAiUsageDaily_ownerId_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiUsageDaily_ownerId_day_idx",
+        "n|idx|public.PlatformAiUsageDaily_ownerId_day_idx",
+        "e|idx|public.PlatformAiUsageDaily_ownerId_day_idx",
+        "n|rel|public.PlatformAiUsageDaily_ownerId_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiUsageDaily",
+        "n|sch|public",
+        "n|col|public.PlatformAiUsageDaily.ownerId",
+        "n|col|public.PlatformAiUsageDaily.day"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PlatformAiUsageDaily",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "ownerId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "credentialId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "chargeMode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "provider",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "capability",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "chargedRequests",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "releasedRequests",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "unknownRequests",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "deductionTotal",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "PlatformAiUsageDaily_ownerId_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "ownerId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "PlatformAiUsageDaily_pkey",
+        "columns": [
+          "day",
+          "ownerId",
+          "credentialId",
+          "chargeMode",
+          "provider",
+          "model",
+          "capability"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

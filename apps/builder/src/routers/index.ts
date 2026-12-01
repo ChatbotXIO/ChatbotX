@@ -42,6 +42,11 @@ export const router = {
       default: m.aiMcpServerAPIs,
     })),
   ),
+  integrationAiAPI: lazy(() =>
+    import("@/features/integration-ai/api/private").then((m) => ({
+      default: m.integrationAiAPI,
+    })),
+  ),
   aiAgentsAPI: lazy(() =>
     import("@/features/ai-agents/api").then((m) => ({
       default: m.aiAgentsAPI,

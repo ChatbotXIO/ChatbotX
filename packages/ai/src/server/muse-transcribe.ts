@@ -8,8 +8,9 @@
  * so the module is safe in the builder's Edge instrumentation graph
  * (AGENTS.md invariant 25).
  */
+
+import { isAiPlatformAdmissionError } from "@chatbotx.io/business/ai-platform-credential"
 import type { MuseVoiceLanguage } from "@chatbotx.io/flow-config"
-import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import ky, { HTTPError } from "ky"
 import { z } from "zod"
 import { MUSE_BASE_URL } from "../core/muse"
@@ -258,8 +259,11 @@ const museTranscribeResponseSchema = z.looseObject({
 })
 
 export type TranscribeWithMuseInput = {
-  /** Resolved `IntegrationMuse` row; only `auth` is read. */
-  integration: { auth: unknown }
+  /**
+   * Key from `resolveDirectProviderAccess(integration, { provider: "muse" })`.
+   * Pass its `fetch` too: for a platform key it is the admission fetch.
+   */
+  apiKey: string
   /** Exactly the WAV bytes to upload, already checked by `inspectMuseWav`. */
   audio: Uint8Array<ArrayBuffer>
   model: MuseTranscriptionModel
@@ -269,7 +273,10 @@ export type TranscribeWithMuseInput = {
   sessionId: string
   signal: AbortSignal
   timeoutMs: number
-  /** Test seam; defaults to the global fetch through ky. */
+  /**
+   * The fetch from `resolveDirectProviderAccess` (admission for a platform
+   * key); also the test seam. Defaults to the global fetch through ky.
+   */
   fetch?: typeof fetch
 }
 
@@ -283,10 +290,8 @@ export async function transcribeWithMuse(
   input: TranscribeWithMuseInput,
 ): Promise<TranscribeWithMuseResult> {
   const { sessionId } = input
-  const auth = secretTextAuthSchema.safeParse(input.integration.auth)
-  if (!auth.success) {
+  if (!input.apiKey.trim()) {
     throw new MuseTranscribeError("Muse integration credentials are invalid", {
-      cause: auth.error,
       code: "invalid_auth",
       retryable: false,
       sessionId,
@@ -328,7 +333,7 @@ export async function transcribeWithMuse(
         fetch: input.fetch,
         headers: {
           Accept: "application/json",
-          Authorization: `Bearer ${auth.data.secretText}`,
+          Authorization: `Bearer ${input.apiKey}`,
         },
         // BullMQ owns retries, so a failed attempt is never paid for twice.
         retry: 0,
@@ -338,6 +343,11 @@ export async function transcribeWithMuse(
       })
       .json()
   } catch (error) {
+    // A platform-key admission rejection is final; wrapping it as a
+    // retryable network error would retry the heavy job for nothing.
+    if (isAiPlatformAdmissionError(error)) {
+      throw error
+    }
     if (error instanceof HTTPError) {
       const status = error.response.status
       const detail = describeMuseErrorBody(error.data)

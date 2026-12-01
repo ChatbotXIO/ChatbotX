@@ -15,6 +15,10 @@ export const keys = () =>
         .default("https://chatbotx.io/api/licenses/refresh"),
       LICENSE_REFRESH_ENABLED: z.stringbool().default(true),
       SUPPORT_ACCESS_REQUIRE_CONSENT: z.stringbool().default(true),
+      // Kill-switch for platform-managed AI provider keys. Must be flipped on
+      // uniformly on builder and worker, only after every replica runs the
+      // runtime boundary (docs/ai-platform-providers.md). BYOK never reads it.
+      PLATFORM_AI_PROVIDERS_ENABLED: z.stringbool().default(false),
     },
     runtimeEnv: process.env,
   })

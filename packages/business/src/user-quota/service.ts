@@ -5,6 +5,7 @@ import {
   db,
   eq,
   inArray,
+  isNull,
   type SQL,
   sql,
 } from "@chatbotx.io/database/client"
@@ -44,6 +45,37 @@ export type { QuotaMetric } from "../quota-shared/live-counter-store"
  * in pure OSS installs still mean no overlay fallback (unlimited), preserving
  * prior behavior.
  */
+/** `UserQuota` timestamp columns: `Date` from the DB, ISO strings after a JSON cache round trip. */
+const QUOTA_DATE_FIELDS = [
+  "createdAt",
+  "updatedAt",
+  "syncedAt",
+  "periodStart",
+  "periodEnd",
+  "channelsTornDownAt",
+  "monthlyBotMessagesPeriodStart",
+] as const
+
+/**
+ * The quota row is cached as JSON, which turns every `Date` into a string while
+ * the type still says `Date`. Called at the cache boundary so no consumer sees
+ * the string: a valid date string becomes a `Date`, `null` and anything
+ * unparseable stay as they are.
+ */
+export const reviveQuotaDates = (row: UserQuotaModel): UserQuotaModel => {
+  const revived: Record<string, unknown> = { ...row }
+  for (const field of QUOTA_DATE_FIELDS) {
+    const value: unknown = revived[field]
+    if (typeof value === "string") {
+      const date = new Date(value)
+      if (!Number.isNaN(date.getTime())) {
+        revived[field] = date
+      }
+    }
+  }
+  return revived as UserQuotaModel
+}
+
 const DEFAULT_PLAN_ENTITLEMENT_KEY = "entitlements:default-plan"
 
 /** Which workspaces a team-member count covers. `pool` = a reseller owner's tenant plus the root workspaces they own. */
@@ -199,7 +231,7 @@ class UserQuotaService extends BaseService {
   async getForUser(userId: string): Promise<UserQuotaModel | null> {
     const cached = await this.store.getCachedRow(userId)
     if (cached) {
-      return cached
+      return reviveQuotaDates(cached)
     }
 
     const quota = await db.query.userQuotaModel.findFirst({ where: { userId } })
@@ -372,7 +404,110 @@ class UserQuotaService extends BaseService {
     if (!snapshot) {
       return null
     }
+    return this.overlayDefaultPlan(userId, quota, snapshot)
+  }
 
+  /** `{ limit, used }` of `metric` on an (effective) quota row. */
+  limitAndUsed(
+    quota: UserQuotaModel | null,
+    metric: QuotaMetric,
+  ): { limit: number | null; used: number } {
+    return this.metricValues(quota, metric)
+  }
+
+  /** Takes `count` back from the live counter without cold-seeding. */
+  decrementLiveIfPresent(
+    userId: string,
+    metric: QuotaMetric,
+    count: number,
+  ): Promise<void> {
+    return this.store.decrementLiveIfPresent(userId, metric, count)
+  }
+
+  /**
+   * Admits `count` units of `metric` on the live counter in one Lua call,
+   * only when `headroom` more would still fit (checked, never written). A
+   * `null` limit is unlimited but still counted. Resolves the new live value,
+   * or `null` when refused; a Redis failure propagates to the caller.
+   */
+  admitSurchargeLive(
+    userId: string,
+    metric: QuotaMetric,
+    limit: number | null,
+    options: { count: number; headroom: number },
+  ): Promise<number | null> {
+    return this.store.admit(userId, metric, limit, options)
+  }
+
+  /**
+   * Durable half of an AI surcharge: ONE autocommit statement adds `count` to
+   * both `botMessagesUsed` and `monthlyBotMessagesUsed` (creating the usage-only
+   * row on a first consume), so no lock is held across statements. The caller
+   * already admitted the live counters.
+   */
+  async commitSurcharge(userId: string, count: number): Promise<void> {
+    await db
+      .insert(userQuotaModel)
+      .values({
+        userId,
+        botMessagesUsed: count,
+        monthlyBotMessagesUsed: count,
+        syncedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: userQuotaModel.userId,
+        set: {
+          botMessagesUsed: sql`${userQuotaModel.botMessagesUsed} + ${count}`,
+          monthlyBotMessagesUsed: sql`${userQuotaModel.monthlyBotMessagesUsed} + ${count}`,
+          updatedAt: sql`CURRENT_TIMESTAMP`,
+        },
+      })
+    await this.store.invalidate(userId)
+  }
+
+  /**
+   * Refunds a committed AI surcharge: `botMessages` always, `monthlyBotMessages`
+   * only while the row is still in the monthly cycle snapshotted at admit
+   * (never into another month). Both writes are floored at 0; the live counters
+   * are taken back only where the DB refunded, without cold-seeding.
+   */
+  async releaseSurcharge(
+    userId: string,
+    count: number,
+    monthlyPeriodStart: string | null,
+  ): Promise<void> {
+    await this.store.releaseMetricBy(userId, "botMessages", count)
+    await this.store.decrementLiveIfPresent(userId, "botMessages", count)
+    const periodMatches =
+      monthlyPeriodStart === null
+        ? isNull(userQuotaModel.monthlyBotMessagesPeriodStart)
+        : eq(
+            userQuotaModel.monthlyBotMessagesPeriodStart,
+            new Date(monthlyPeriodStart),
+          )
+    const refunded = await db
+      .update(userQuotaModel)
+      .set({
+        monthlyBotMessagesUsed: sql`GREATEST(0, ${userQuotaModel.monthlyBotMessagesUsed} - ${count})`,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .where(and(eq(userQuotaModel.userId, userId), periodMatches))
+      .returning({ id: userQuotaModel.id })
+    if (refunded.length > 0) {
+      await this.store.decrementLiveIfPresent(
+        userId,
+        "monthlyBotMessages",
+        count,
+      )
+    }
+    await this.store.invalidate(userId)
+  }
+
+  private overlayDefaultPlan(
+    userId: string,
+    quota: UserQuotaModel | null,
+    snapshot: DefaultPlanSnapshot,
+  ): UserQuotaModel {
     const now = new Date()
     const base: UserQuotaModel = quota ?? {
       id: "",

@@ -77,6 +77,7 @@ const messengerWelcomeMessageFlowService = {
   listCurrentByFlow: vi.fn(async () => []),
 }
 vi.mock("@chatbotx.io/business", () => ({
+  assertFlowPlatformModelsPublishable: vi.fn(),
   flowService,
   flowVersionService,
   messengerWelcomeMessageFlowService,

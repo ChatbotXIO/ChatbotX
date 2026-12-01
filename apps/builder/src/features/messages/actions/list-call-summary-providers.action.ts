@@ -5,8 +5,9 @@ import { zodBigintAsString } from "@chatbotx.io/utils"
 import { workspaceActionClientAllowExpired } from "@/lib/safe-action"
 
 /**
- * Connected AI integrations the workspace can use for a call summary, reusing the
- * `getAIIntegrationInDB` registry `summarizeConversation` reads from. Empty when nothing is
+ * Connected AI integrations the workspace can use for a call summary, read through the
+ * key-free display helper (`findAIIntegrationForDisplay`) over the same rows the runtime
+ * boundary resolves — own key or platform key. Empty when nothing is
  * connected (renders "Connect an AI provider", never an error). A read action, allowed even
  * for an expired/owner-blocked workspace (AGENTS.md invariant #14).
  */

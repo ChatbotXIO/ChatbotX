@@ -12,6 +12,7 @@ import {
 } from "../../client"
 import type {
   DecisionConnectionStatus,
+  DecisionCredentialSource,
   DecisionProfileContractJson,
   DecisionProfileStatus,
   DecisionProfileThresholdConfigJson,
@@ -22,8 +23,7 @@ import { decisionConnectionModel, decisionProfileModel } from "../../schema"
 import type { DecisionConnectionModel, DecisionProfileModel } from "../../types"
 import { getPaginationWithDefaults, likeContains } from "../../utils"
 
-export type CreateDecisionConnectionInput = {
-  credential: EncryptedData
+type DecisionConnectionFields = {
   defaultModel?: string | null
   endpoint?: string | null
   id?: string
@@ -33,9 +33,22 @@ export type CreateDecisionConnectionInput = {
   workspaceId: string
 }
 
+export type CreateDecisionConnectionInput = DecisionConnectionFields &
+  (
+    | { credential: EncryptedData; credentialSource: "workspace" }
+    | { credential: null; credentialSource: "platform" }
+  )
+
 export type UpdateDecisionConnectionInput = Partial<
-  Omit<CreateDecisionConnectionInput, "id" | "workspaceId">
+  Omit<DecisionConnectionFields, "id" | "workspaceId">
 > & {
+  /**
+   * `credential` and `credentialSource` change together when a connection
+   * switches between its own key and the platform key. They live in this one
+   * update so the switch and the rest of the edit commit as a single statement.
+   */
+  credential?: EncryptedData | null
+  credentialSource?: DecisionCredentialSource
   lastTestStatus?: "failed" | "passed" | null
   lastTestedAt?: Date | null
   status?: DecisionConnectionStatus

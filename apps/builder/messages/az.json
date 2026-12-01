@@ -161,7 +161,16 @@
     "editSchedule": "Cədvəli redaktə et"
   },
   "errors": {
-    "superAdminRequired": "Bunu etmək üçün iş sahəsinin super administratoru olmalısınız."
+    "superAdminRequired": "Bunu etmək üçün iş sahəsinin super administratoru olmalısınız.",
+    "aiApiKeyInvalid": "API açarı yanlışdır.",
+    "aiPlatformKeyNotConfirmed": "Platforma açarından istifadə etmək istədiyinizi təsdiqləyin.",
+    "aiPlatformModelNotEnabled": "{model} modeli platforma açarı üçün aktiv deyil. Aktiv modeli seçin və ya öz API açarınızdan istifadə edin.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Bu provayder üçün platforma açarı əlçatan deyil.",
+      "disabled": "Bu provayder üçün platforma açarı müvəqqəti olaraq söndürülüb.",
+      "workspaceDeleting": "Bu iş sahəsi silinir, ona görə platforma açarından istifadə etmək olmur.",
+      "credentialUnreadable": "Bu provayder üçün platforma açarı hazırda oxuna bilmir. Dəstək ilə əlaqə saxlayın."
+    }
   },
   "inboxTranslation": {
     "settings": {
@@ -401,6 +410,7 @@
     "description": "Agentlərinizə PDF-lərə, sənədlərə və digər mənbələrə giriş verin",
     "title": "Bilik",
     "noEmbeddingProvider": "Vektorlaşdırma provayderi konfiqurasiya edilməyib. AI fayllarının vektorlaşdırılması üçün OpenAI və ya Gemini inteqrasiyası tələb olunur. DeepSeek və Claude vektorlaşdırma modellərini dəstəkləmir.",
+    "embeddingModelNotEnabled": "Embedding modeli platforma AI açarı üçün aktiv deyil, ona görə bilik faylları emal edilə bilmir. İnzibatçıdan onu aktiv etməsini xahiş edin.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -5177,7 +5187,24 @@
     }
   },
   "integrations": {
-    "title": "İnteqrasiyalar"
+    "title": "İnteqrasiyalar",
+    "platformSource": {
+      "platform": "Platforma açarından istifadə et",
+      "platformDescription": "Açar daxil etmək lazım deyil. Öz açarınız kimi işləyir; istifadə platforma tərəfindən hesablanır.",
+      "confirmTitle": "Platforma açarından istifadə edilsin?",
+      "confirmDescription": "Bu iş sahəsindən gələn AI sorğuları sizin açarınızın əvəzinə platformanın ortaq API açarı ilə provayderə göndəriləcək. Söhbət məzmununuz həmin provayder tərəfindən emal olunur, istifadə isə platforma tərəfindən hesablanır.",
+      "confirmCancel": "Ləğv et",
+      "confirmAction": "Platforma açarından istifadə et",
+      "badge": "Platforma açarı",
+      "reason": {
+        "notConfigured": "Platforma açarı əlçatan deyil.",
+        "disabled": "Platforma açarı müvəqqəti olaraq söndürülüb.",
+        "workspaceDeleting": "İş sahəsi silinir.",
+        "credentialUnreadable": "Platforma açarı oxuna bilmir. Dəstək ilə əlaqə saxlayın."
+      },
+      "noModelEnabled": "Platforma açarı üçün hələ heç bir model aktiv deyil. Administratora müraciət edin və ya öz API açarınızdan istifadə edin.",
+      "modelNotEnabled": "{model} modeli platforma açarı üçün aktiv deyil. Aktiv model seçilənə qədər bu addım uğursuz olacaq; dərc edilməyəcək."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5822,7 +5849,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Kontakt konteksti",
-    "contextProviderWarning": "Seçilmiş əlaqə sahəsi dəyərləri AI Router provayderinə göndərilir."
+    "contextProviderWarning": "Seçilmiş əlaqə sahəsi dəyərləri AI Router provayderinə göndərilir.",
+    "platformModels": "Platforma açarında yalnız bu modellərdən istifadə etmək olar: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13957,6 +13985,70 @@
     "postId": "Post ID",
     "commentText": "Şərh mətni",
     "commentId": "Şərh ID"
+  },
+  "platformAiProviders": {
+    "title": "AI provayderləri",
+    "description": "Reseller hesablarından kənardakı iş sahələrinin öz açarlarını daxil etmək əvəzinə seçə biləcəyi ortaq API açarları. Platforma açarından istifadə edən iş sahəsi öz açarı ilə eyni şəkildə işləyir; xərc platformaya hesablanır. Reseller hesablarının iş sahələri bu açarlardan heç vaxt istifadə etmir.",
+    "ownerDescription": "Provayderin sizə hesab göndərdiyi öz API açarlarınız. “Platforma açarından istifadə et” seçimini aktiv edən hər alt hesab onlardan istifadə edir və hər dəyişiklik (saxlama, əvəzetmə, söndürmə, silmə) hamısına eyni anda tətbiq olunur. Açar olmadıqda, söndürüldükdə və ya silindikdə alt hesabların platforma açarında AI-ı olmur (ChatbotX-in öz açarı onlar üçün heç vaxt istifadə edilmir), amma öz API açarlarından istifadə edə bilərlər.",
+    "agentSection": {
+      "title": "AI agent provayderləri",
+      "description": "Platforma açarını seçən, reseller hesablarından kənardakı iş sahələrinin AI agentləri, AI Reply, axınları, şəkil, audio və AI Files tərəfindən istifadə olunur.",
+      "ownerDescription": "Platforma açarını seçən alt hesablarınızın AI agentləri, AI Reply, axınları, şəkil, audio və AI Files tərəfindən istifadə olunur."
+    },
+    "routerSection": {
+      "title": "AI Router provayderləri",
+      "description": "Platforma açarını seçən, reseller hesablarından kənardakı iş sahələrinin AI Router bağlantıları tərəfindən istifadə olunur. Açar yalnız provayderin sabit endpoint-inə göndərilir.",
+      "ownerDescription": "Platforma açarını seçən alt hesablarınızın AI Router bağlantıları tərəfindən istifadə olunur. Açar yalnız provayderin sabit endpoint-inə göndərilir."
+    },
+    "status": {
+      "enabled": "Aktivdir",
+      "disabled": "Deaktiv",
+      "notConfigured": "Platforma açarı konfiqurasiya edilməyib."
+    },
+    "fields": {
+      "apiKey": "API açarı",
+      "enabled": "İş sahələri üçün əlçatandır",
+      "enabledDescription": "Reseller hesablarından kənardakı iş sahələrinin bu açardan dərhal istifadə etməsini dayandırmaq üçün söndürün. İş sahələri öz ayarlarını saxlayır.",
+      "ownerEnabledDescription": "Bütün alt hesablarınızın bu açardan dərhal istifadə etməsini dayandırmaq üçün söndürün. Onlar öz ayarlarını saxlayır."
+    },
+    "errors": {
+      "apiKeyRequired": "API açarı daxil edin.",
+      "gateDisabled": "Platforma AI provayderləri bu serverdə söndürülüb."
+    },
+    "modelPolicy": {
+      "title": "Modellər və çıxılmalar — {provider}",
+      "description": "Bu açardan istifadə edən iş sahələri yalnız burada aktiv edilən modelləri seçib işlədə bilər.",
+      "perCallNotice": "Çıxılma uzunluğundan asılı olmayaraq hər provayder çağırışına tətbiq olunur.",
+      "propagationNotice": "Dəyişikliklər adətən dərhal, ən gec 30 saniyəyə qüvvəyə minir.",
+      "noModelEnabled": "Hələ heç bir model aktiv deyil — iş sahələri bu açarla AI istifadə edə bilməz.",
+      "modelCount": "{count, plural, one {# model aktivdir} other {# model aktivdir}}",
+      "enableForWorkspaces": "İş sahələri üçün aktiv et",
+      "deductionLabel": "Hər çağırışda çıxılan mesajlar",
+      "empty": "Hələ model əlavə edilməyib.",
+      "bulk": {
+        "label": "Bütün modellər üçün çıxılma",
+        "placeholder": "məs. 2",
+        "action": "Bu provayderin bütün modellərini aktiv et"
+      },
+      "capabilities": {
+        "chat": "Söhbət (AI Agent, Mətn yarat, Məlumat çıxar, Şəkli təhlil et, tərcümə)",
+        "imageGenerate": "Şəkil yarat",
+        "imageEdit": "Şəkli redaktə et",
+        "speechToText": "Nitqdən mətnə",
+        "textToSpeech": "Mətndən nitqə",
+        "embedding": "Embedding (AI Files, bilik axtarışı)",
+        "routerEvaluation": "AI Router qiymətləndirməsi",
+        "imageSegment": "Şəkli seqmentləşdir"
+      },
+      "unitWarnings": {
+        "embedding": "AI File-ın hər parçası və hər bilik axtarışı bir çağırışdır. 0 embedding-i pulsuz saxlayır.",
+        "routerEvaluation": "AI Router-in qiymətləndirdiyi hər gələn mesaj və moderasiya olunan hər şərh bir çağırışdır."
+      },
+      "errors": {
+        "invalid": "Model ayarları yanlışdır. Aktiv modelləri və çıxılmaları yoxlayın.",
+        "requiredModel": "{capability, select, routerEvaluation {Açarı yandırmazdan əvvəl ən azı bir AI Router qiymətləndirmə modelini aktivləşdirin.} other {Açarı yandırmazdan əvvəl ən azı bir çat modelini aktivləşdirin.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI agenti",

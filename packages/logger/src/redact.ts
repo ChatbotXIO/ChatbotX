@@ -58,9 +58,24 @@ const SENSITIVE_QUERY_RE = new RegExp(
   "gi",
 )
 
-/** Redact the value of any sensitive query param embedded in a string. */
+// A credential quoted inside free text rather than a URL: provider and HTTP
+// client messages echo `Authorization: Bearer …` or the key itself. Both
+// patterns are linear (bounded classes, no nested quantifiers) because every
+// log line goes through this function.
+const BEARER_RE = /\b(Bearer\s+)[A-Za-z0-9._~+/=-]{8,512}/gi
+// Known API key shapes: OpenAI / Anthropic / OpenRouter (`sk-…`) and Google
+// (`AIza…`). The leading `\b` keeps words like `task-…` or `disk-…` intact.
+const KEY_SHAPE_RE = /\b(?:sk-[A-Za-z0-9_-]{16,256}|AIza[A-Za-z0-9_-]{30,64})/g
+
+/**
+ * Redact the value of any sensitive query param embedded in a string, and any
+ * bearer token or well-known API key shape quoted in its text.
+ */
 export const scrubSecretsInString = (value: string): string =>
-  value.replace(SENSITIVE_QUERY_RE, "$1[redacted]")
+  value
+    .replace(SENSITIVE_QUERY_RE, "$1[redacted]")
+    .replace(BEARER_RE, "$1[redacted]")
+    .replace(KEY_SHAPE_RE, "[redacted]")
 
 // Primitives never recurse, so the depth guard applies only to arrays/objects.
 const redactAtDepth = (value: unknown, depth: number): unknown => {

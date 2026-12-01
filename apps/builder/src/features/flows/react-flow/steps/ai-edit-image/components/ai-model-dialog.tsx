@@ -20,6 +20,8 @@ import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
+import { usePlatformModelFilter } from "@/features/integration-ai/components/platform-model-filter"
+import { AIModelSelect } from "../../ai-generate-image/components/ai-model-select"
 
 type AIEditImageDialogProps = {
   parentName: string
@@ -35,6 +37,9 @@ export const AIEditImageDialog = ({ parentName }: AIEditImageDialogProps) => {
     setValue: setParentValue,
   } = useFormContext()
   const provider = useWatch({ name: `${parentName}.provider`, control })
+  // On the platform key the model must be one the key's policy enabled, so
+  // the picker appears; on an own key the step keeps its default model.
+  const { allowed } = usePlatformModelFilter(provider, "imageEdit")
 
   const form = useForm({
     resolver: zodResolver(aiEditImageSchema),
@@ -82,6 +87,14 @@ export const AIEditImageDialog = ({ parentName }: AIEditImageDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
+              {allowed && (
+                <AIModelSelect
+                  capability="imageEdit"
+                  name="model"
+                  provider={provider}
+                  required
+                />
+              )}
               <CustomFieldSelect
                 allowCreate={false}
                 includeReserved={false}

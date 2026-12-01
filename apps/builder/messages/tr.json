@@ -161,7 +161,16 @@
     "editSchedule": "Programı düzenle"
   },
   "errors": {
-    "superAdminRequired": "Bunu yapmak için çalışma alanı süper yöneticisi olmanız gerekir."
+    "superAdminRequired": "Bunu yapmak için çalışma alanı süper yöneticisi olmanız gerekir.",
+    "aiApiKeyInvalid": "API anahtarı geçersiz.",
+    "aiPlatformKeyNotConfirmed": "Platform anahtarını kullanmak istediğinizi onaylayın.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Bu sağlayıcının platform anahtarı kullanılamıyor.",
+      "disabled": "Bu sağlayıcının platform anahtarı geçici olarak kapalı.",
+      "workspaceDeleting": "Bu çalışma alanı siliniyor, bu nedenle platform anahtarı kullanılamaz.",
+      "credentialUnreadable": "Bu sağlayıcının platform anahtarı şu anda okunamıyor. Destek ile iletişime geçin."
+    },
+    "aiPlatformModelNotEnabled": "{model} modeli platform anahtarı için etkinleştirilmemiş. Etkin bir model seçin veya kendi API anahtarınızı kullanın."
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "Temsilcilerinize PDF'lere, Belgelere ve Daha Fazlasına Erişim Verin",
     "title": "Bilgi",
     "noEmbeddingProvider": "Yapılandırılmış bir gömme sağlayıcısı yok. Yapay zekâ dosya gömmeleri OpenAI veya Gemini entegrasyonu gerektirir. DeepSeek ve Claude gömme modellerini desteklemez.",
+    "embeddingModelNotEnabled": "Gömme (embedding) modeli platform yapay zekâ anahtarı için etkin değil, bu yüzden bilgi dosyaları işlenemiyor. Yöneticinizden etkinleştirmesini isteyin.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4444,7 +4454,24 @@
     }
   },
   "integrations": {
-    "title": "Entegrasyonlar"
+    "title": "Entegrasyonlar",
+    "platformSource": {
+      "platform": "Platform anahtarını kullan",
+      "platformDescription": "Anahtar girmeniz gerekmez. Kendi anahtarınız gibi çalışır; kullanım platform tarafından faturalandırılır.",
+      "confirmTitle": "Platform anahtarı kullanılsın mı?",
+      "confirmDescription": "Bu çalışma alanından gelen yapay zeka istekleri, sizin anahtarınız yerine platformun paylaşılan API anahtarıyla sağlayıcıya gönderilir. Konuşma içerikleriniz bu sağlayıcı tarafından işlenir ve kullanım platform tarafından faturalandırılır.",
+      "confirmCancel": "İptal",
+      "confirmAction": "Platform anahtarını kullan",
+      "badge": "Platform anahtarı",
+      "reason": {
+        "notConfigured": "Platform anahtarı kullanılamıyor.",
+        "disabled": "Platform anahtarı geçici olarak kapalı.",
+        "workspaceDeleting": "Çalışma alanı siliniyor.",
+        "credentialUnreadable": "Platform anahtarı okunamıyor. Destek ile iletişime geçin."
+      },
+      "noModelEnabled": "Platform anahtarı için henüz etkin bir model yok. Yöneticinize danışın veya kendi API anahtarınızı kullanın.",
+      "modelNotEnabled": "{model} modeli platform anahtarı için etkinleştirilmemiş. Etkin bir model seçene kadar bu adım başarısız olur; yayınlama reddedilir."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5089,7 +5116,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Kişi bağlamı",
-    "contextProviderWarning": "Seçilen kişi alanı değerleri AI Router sağlayıcısına gönderilir."
+    "contextProviderWarning": "Seçilen kişi alanı değerleri AI Router sağlayıcısına gönderilir.",
+    "platformModels": "Platform anahtarıyla yalnızca şu modeller kullanılabilir: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13957,6 +13985,70 @@
     "postId": "Gönderi kimliği",
     "commentText": "Yorum metni",
     "commentId": "Yorum kimliği"
+  },
+  "platformAiProviders": {
+    "title": "AI sağlayıcıları",
+    "description": "Bayi hesapları dışındaki çalışma alanlarının kendi anahtarlarını girmek yerine seçebileceği paylaşılan API anahtarları. Platform anahtarı kullanan bir çalışma alanı kendi anahtarıyla tamamen aynı şekilde davranır; maliyet platforma faturalandırılır. Bayi hesaplarının çalışma alanları bu anahtarları hiçbir zaman kullanmaz.",
+    "ownerDescription": "Sağlayıcı tarafından size faturalandırılan kendi API anahtarlarınız. “Platform anahtarını kullan” seçeneğini açan her alt hesap bunları kullanır ve her değişiklik (kaydetme, değiştirme, kapatma, silme) hepsine aynı anda uygulanır. Anahtar yoksa ya da kapalı veya silinmişse alt hesaplar platform anahtarında yapay zekaya sahip olmaz (ChatbotX'in kendi anahtarı onlar için asla kullanılmaz) ve yine de kendi API anahtarlarını kullanabilir.",
+    "agentSection": {
+      "title": "AI Agent sağlayıcıları",
+      "description": "Platform anahtarını seçen, bayi hesapları dışındaki çalışma alanlarının AI Agent'ları, AI Reply, akışları, görsel, ses ve AI Files tarafından kullanılır.",
+      "ownerDescription": "Platform anahtarını seçen alt hesaplarınızın AI Agent'ları, AI Reply, akışları, görsel, ses ve AI Files tarafından kullanılır."
+    },
+    "routerSection": {
+      "title": "AI Router sağlayıcıları",
+      "description": "Platform anahtarını seçen, bayi hesapları dışındaki çalışma alanlarının AI Router bağlantıları tarafından kullanılır. Anahtar yalnızca sağlayıcının sabit uç noktasına gönderilir.",
+      "ownerDescription": "Platform anahtarını seçen alt hesaplarınızın AI Router bağlantıları tarafından kullanılır. Anahtar yalnızca sağlayıcının sabit uç noktasına gönderilir."
+    },
+    "status": {
+      "enabled": "Etkin",
+      "disabled": "Devre Dışı",
+      "notConfigured": "Yapılandırılmış platform anahtarı yok."
+    },
+    "fields": {
+      "apiKey": "API anahtarı",
+      "enabled": "Çalışma alanları için kullanılabilir",
+      "enabledDescription": "Bayi hesapları dışındaki çalışma alanlarının bu anahtarı hemen kullanmasını durdurmak için kapatın. Çalışma alanları ayarlarını korur.",
+      "ownerEnabledDescription": "Tüm alt hesaplarınızın bu anahtarı hemen kullanmasını durdurmak için kapatın. Ayarlarını korurlar."
+    },
+    "errors": {
+      "apiKeyRequired": "Bir API anahtarı girin.",
+      "gateDisabled": "Platformun yapay zeka sağlayıcıları bu sunucuda kapalı."
+    },
+    "modelPolicy": {
+      "title": "Modeller ve kesintiler — {provider}",
+      "description": "Bu anahtarı kullanan çalışma alanları yalnızca burada etkinleştirilen modelleri seçebilir ve çalıştırabilir.",
+      "perCallNotice": "Kesinti, uzunluğu ne olursa olsun sağlayıcıya yapılan her çağrıya uygulanır.",
+      "propagationNotice": "Değişiklikler genellikle hemen, en geç 30 saniye içinde uygulanır.",
+      "noModelEnabled": "Henüz etkin model yok — çalışma alanları bu anahtarla yapay zekâ kullanamaz.",
+      "modelCount": "{count, plural, one {# model etkin} other {# model etkin}}",
+      "enableForWorkspaces": "Çalışma alanları için etkinleştir",
+      "deductionLabel": "Çağrı başına düşülen mesaj",
+      "empty": "Henüz model eklenmedi.",
+      "bulk": {
+        "label": "Her model için kesinti",
+        "placeholder": "örn. 2",
+        "action": "Bu sağlayıcının tüm modellerini etkinleştir"
+      },
+      "capabilities": {
+        "chat": "Sohbet (Yapay zekâ ajanı, metin üretme, veri çıkarma, görsel analizi, çeviri)",
+        "imageGenerate": "Görsel oluştur",
+        "imageEdit": "Görseli düzenle",
+        "speechToText": "Konuşmadan metne",
+        "textToSpeech": "Metinden konuşmaya",
+        "embedding": "Embedding (yapay zekâ dosyaları, bilgi araması)",
+        "routerEvaluation": "AI Router değerlendirmesi",
+        "imageSegment": "Görseli bölümle"
+      },
+      "unitWarnings": {
+        "embedding": "Bir yapay zekâ dosyasının her parçası ve her bilgi araması bir çağrı sayılır. 0 değeri embedding'i ücretsiz tutar.",
+        "routerEvaluation": "AI Router'ın değerlendirdiği her gelen mesaj ve denetlenen her yorum bir çağrı sayılır."
+      },
+      "errors": {
+        "invalid": "Model ayarları geçersiz. Etkin modelleri ve kesintilerini kontrol edin.",
+        "requiredModel": "{capability, select, routerEvaluation {Anahtarı açmadan önce en az bir AI Router değerlendirme modelini etkinleştirin.} other {Anahtarı açmadan önce en az bir sohbet modelini etkinleştirin.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI temsilcisi",

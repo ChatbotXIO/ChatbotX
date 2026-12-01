@@ -1,6 +1,12 @@
+import { aiChatProviders } from "@chatbotx.io/ai"
 import { aiIntegrationService } from "@chatbotx.io/ai/server"
+import {
+  type AiPlatformUnavailableReason,
+  aiPlatformUnavailableReasons,
+} from "@chatbotx.io/business/ai-platform-credential"
 import { dispatchAuditRecordSafely } from "@chatbotx.io/business/audit"
 import { connectionStateService } from "@chatbotx.io/business/connection"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import {
   type AiKeyProvider,
   verifyAiProviderApiKey,
@@ -178,12 +184,64 @@ export function createCredentialConnectAction<
     })
 }
 
-/** The shared config shape every AI-key provider's schema parses down to. */
+/**
+ * The shared config shape every AI-key provider's schema parses down to
+ * (`withCredentialSource`): `apiKey` is absent for the platform key — the
+ * schema's `superRefine` still requires it when `credentialSource` is `own`.
+ */
 interface AiKeyConnectConfig {
-  apiKey: string
+  acceptedPlatformKey?: boolean
+  apiKey?: string
+  credentialSource?: "own" | "platform"
   maxOutputTokens: number
-  model: string
+  /** Omitted on the platform key: the service starts on the first enabled chat model. */
+  model?: string
   temperature: number
+}
+
+const aiPlatformErrorMessageKeyByReason = {
+  notConfigured: "errors.aiPlatformUnavailable.notConfigured",
+  disabled: "errors.aiPlatformUnavailable.disabled",
+  workspaceDeleting: "errors.aiPlatformUnavailable.workspaceDeleting",
+  credentialUnreadable: "errors.aiPlatformUnavailable.credentialUnreadable",
+} as const satisfies Record<AiPlatformUnavailableReason, string>
+
+/** Re-throws the platform opt-in errors with a localized message. */
+const rethrowAiPlatformError = async (error: unknown): Promise<never> => {
+  if (error instanceof ChatbotXException) {
+    const t = await getTranslations()
+    if (error.code === "aiPlatformUnavailable") {
+      const reason = aiPlatformUnavailableReasons.safeParse(error.data?.reason)
+      throw new ChatbotXException(
+        t(
+          aiPlatformErrorMessageKeyByReason[
+            reason.success ? reason.data : "notConfigured"
+          ],
+        ),
+        error.code,
+        error.httpStatusCode,
+      )
+    }
+    if (error.code === "aiPlatformModelNotEnabled") {
+      const localized = new ChatbotXException(
+        t("errors.aiPlatformModelNotEnabled", {
+          model: String(error.data?.model ?? ""),
+        }),
+        error.code,
+        error.httpStatusCode,
+      )
+      localized.data = error.data
+      throw localized
+    }
+    if (error.code === "aiPlatformKeyNotConfirmed") {
+      throw new ChatbotXException(
+        t("errors.aiPlatformKeyNotConfirmed"),
+        error.code,
+        error.httpStatusCode,
+      )
+    }
+  }
+  throw error
 }
 
 interface CreateAiKeyConnectActionOptions<
@@ -219,11 +277,35 @@ export function createAiKeyConnectAction<
     .inputSchema(schema)
     .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) => {
       const t = await getTranslations()
+      const settings = {
+        temperature: parsedInput.temperature,
+        maxOutputTokens: parsedInput.maxOutputTokens,
+      }
 
-      if (
-        (await verifyAiProviderApiKey(provider, parsedInput.apiKey)) ===
-        "invalid"
-      ) {
+      if (parsedInput.credentialSource === "platform") {
+        // No key to verify and no provider call: the opt-in gate and the
+        // confirmation check run inside `connectFromCredentials`.
+        await connectionService
+          .connectFromCredentials({
+            workspaceId,
+            provider,
+            config: {
+              credentialSource: "platform",
+              acceptedPlatformKey: parsedInput.acceptedPlatformKey,
+              ...settings,
+              // Only a model the caller chose: with none, the service picks
+              // the first model the platform key enables.
+              ...(parsedInput.model ? { model: parsedInput.model } : {}),
+            },
+            allowUpdate: true,
+          })
+          .catch(rethrowAiPlatformError)
+        await aiIntegrationService.invalidateCache(workspaceId, provider)
+        return
+      }
+
+      const apiKey = parsedInput.apiKey ?? ""
+      if ((await verifyAiProviderApiKey(provider, apiKey)) === "invalid") {
         // `Schema`/`AS` in `returnValidationErrors`'s own signature default
         // to the generic `TSchema` here unresolved — TS can't verify a
         // literal against a mapped type over a still-abstract generic
@@ -238,10 +320,13 @@ export function createAiKeyConnectAction<
         workspaceId,
         provider,
         config: {
-          apiKey: parsedInput.apiKey,
-          model: parsedInput.model,
-          temperature: parsedInput.temperature,
-          maxOutputTokens: parsedInput.maxOutputTokens,
+          credentialSource: "own",
+          apiKey,
+          ...settings,
+          model:
+            parsedInput.model ??
+            aiChatProviders.find((item) => item.provider === provider)
+              ?.defaultModel,
         },
         allowUpdate: true,
       })

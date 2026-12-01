@@ -3,6 +3,7 @@ import {
   AuthType,
   type ConnectionProvider,
   ConnectionProviderRejectedError,
+  type PlatformManagedAuthValue,
   type SecretTextAuthValue,
 } from "@chatbotx.io/sdk"
 import ky, { isHTTPError, isNetworkError, isTimeoutError } from "ky"
@@ -25,26 +26,62 @@ const secretTextAuth = (secretText: string): SecretTextAuthValue => ({
   secretText,
 })
 
+/** How an AI-key integration authenticates: the workspace's own key or the platform's. */
+export type AiKeyCredentials = {
+  credentialSource?: "own" | "platform"
+  apiKey?: string
+  /** The workspace's confirmation to use the platform key, required with `credentialSource: "platform"`. */
+  acceptedPlatformKey?: boolean
+}
+
+type AiKeyAuthValue = SecretTextAuthValue | PlatformManagedAuthValue
+
 const makeAiKeyProvider = (
   provider: AiKeyProvider,
   displayName: string,
-): ConnectionProvider<SecretTextAuthValue, { apiKey: string }> => ({
+): ConnectionProvider<AiKeyAuthValue, AiKeyCredentials> => ({
   kind: "integration",
   strategy: "api_key",
   multiAccount: false,
   configFields: [
     {
+      name: "credentialSource",
+      type: "enum",
+      enumValues: ["own", "platform"],
+      required: false,
+      description:
+        "own (default): the workspace's own apiKey. platform: the platform's shared key (requires acceptedPlatformKey: true).",
+    },
+    {
       name: "apiKey",
       type: "secret",
-      required: true,
+      // Required only when credentialSource is "own" (enforced below).
+      required: false,
       labelKey: `integrations.${provider}.fields.apiKey`,
     },
+    {
+      name: "acceptedPlatformKey",
+      type: "boolean",
+      required: false,
+      description:
+        "Confirms the workspace's content is sent to the provider using the platform's key; required with credentialSource platform.",
+    },
   ],
-  // Auth carries only the secret — there is no external account id or name
-  // to surface, so `sourceId` is the workspace singleton and `displayName`
-  // is the fixed provider label.
+  // Auth carries only the secret (or the platform pointer) — there is no
+  // external account id or name to surface, so `sourceId` is the workspace
+  // singleton and `displayName` is the fixed provider label.
   describe: () => ({ sourceId: "workspace", displayName }),
-  fromCredentials: async ({ apiKey }) => {
+  fromCredentials: async ({ credentialSource, apiKey }) => {
+    if (credentialSource === "platform") {
+      // No key and no network call: whether the platform key may be used is
+      // checked by `connectFromCredentials`, and resolved again on every call.
+      return { authType: AuthType.platformManaged }
+    }
+    if (!apiKey?.trim()) {
+      throw new ConnectionProviderRejectedError(
+        `An API key is required for ${displayName}`,
+      )
+    }
     const validation = await verifyAiProviderApiKey(provider, apiKey)
     if (validation === "invalid") {
       throw new ConnectionProviderRejectedError(
@@ -57,6 +94,10 @@ const makeAiKeyProvider = (
     return secretTextAuth(apiKey)
   },
   verify: async ({ auth }) => {
+    // Never probe a provider with the platform key from a health check.
+    if (auth.authType === AuthType.platformManaged) {
+      return { ok: true }
+    }
     const validation = await verifyAiProviderApiKey(provider, auth.secretText)
     if (validation === "valid") {
       return { ok: true }

@@ -177,6 +177,7 @@ describe.each([
       workspaceId,
       provider: expectedProviderArg,
       config: {
+        credentialSource: "own",
         apiKey: baseInput.apiKey,
         model: baseInput.model,
         temperature: baseInput.temperature,
@@ -187,6 +188,42 @@ describe.each([
     expect(mocks.invalidateCache).toHaveBeenCalledWith(
       workspaceId,
       expectedProviderArg,
+    )
+  })
+
+  test("on the platform key it sends only a model the caller chose, so the service can pick an enabled one", async () => {
+    mocks.connectFromCredentials.mockResolvedValue({})
+    const platformInput = {
+      credentialSource: "platform",
+      acceptedPlatformKey: true,
+      temperature: 0.4,
+      maxOutputTokens: 1024,
+    }
+    const run = (input: object) =>
+      (action() as unknown as ActionHandler<object, [string]>)({
+        parsedInput: input,
+        bindArgsParsedInputs: [workspaceId],
+      })
+
+    await run(platformInput)
+    expect(mocks.connectFromCredentials).toHaveBeenLastCalledWith({
+      workspaceId,
+      provider: expectedProviderArg,
+      config: {
+        credentialSource: "platform",
+        acceptedPlatformKey: true,
+        temperature: 0.4,
+        maxOutputTokens: 1024,
+      },
+      allowUpdate: true,
+    })
+    expect(mocks.verifyAiProviderApiKey).not.toHaveBeenCalled()
+
+    await run({ ...platformInput, model: "chosen-model" })
+    expect(mocks.connectFromCredentials).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({ model: "chosen-model" }),
+      }),
     )
   })
 
@@ -202,6 +239,7 @@ describe.each([
       workspaceId,
       provider: expectedProviderArg,
       config: {
+        credentialSource: "own",
         apiKey: baseInput.apiKey,
         model: baseInput.model,
         temperature: baseInput.temperature,

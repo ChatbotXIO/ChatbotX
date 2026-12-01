@@ -37,7 +37,7 @@ vi.mock("../src/google-ads/record-conversion", () => ({
 }))
 
 const { resolveCredentialOwnerIdForWorkspace } = await import(
-  "../src/google-ads/owner"
+  "../src/platform-credential/credential-owner"
 )
 const { conversionValueSchema } = await import("../src/google-ads/schema")
 const { googleAdsConversionService } = await import("../src/google-ads/service")

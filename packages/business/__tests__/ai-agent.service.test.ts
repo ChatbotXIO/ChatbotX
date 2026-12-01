@@ -22,6 +22,7 @@ const {
   mockUpdate,
   mockWithCache,
   mockTemplateInstalledResourceFindMany,
+  mockAssertPlatformChatModelAllowed,
 } = vi.hoisted(() => {
   const mockUpdateWhere = vi.fn()
   const mockUpdateSet = vi.fn(() => ({ where: mockUpdateWhere }))
@@ -76,8 +77,13 @@ const {
       ) => callback(),
     ),
     mockTemplateInstalledResourceFindMany,
+    mockAssertPlatformChatModelAllowed: vi.fn(async () => undefined),
   }
 })
+
+vi.mock("../src/ai-platform-credential/flow-models", () => ({
+  assertPlatformChatModelAllowed: mockAssertPlatformChatModelAllowed,
+}))
 
 vi.mock("@chatbotx.io/database/client", () => ({
   and: vi.fn((...conditions: unknown[]) => ({ conditions })),
@@ -270,6 +276,68 @@ describe("aiAgentService create guards its references", () => {
       { kind: "aiFunction", resourceId: "22" },
       { kind: "aiMcpServer", resourceId: "33" },
     ])
+  })
+})
+
+describe("aiAgentService gates models on the platform key", () => {
+  test("create checks each provider model and skips openaiCompatible", async () => {
+    await aiAgentService.create(workspaceId, {
+      ...createRequest,
+      models: [
+        { provider: "openai", model: "gpt-5" },
+        { kind: "openaiCompatible", integrationId: "int-1", model: "x" },
+      ],
+    })
+
+    expect(mockAssertPlatformChatModelAllowed).toHaveBeenCalledTimes(1)
+    expect(mockAssertPlatformChatModelAllowed).toHaveBeenCalledWith({
+      workspaceId,
+      provider: "openai",
+      model: "gpt-5",
+    })
+  })
+
+  test("a refused model stops the create before any write", async () => {
+    mockAssertPlatformChatModelAllowed.mockRejectedValueOnce(
+      new Error("model not enabled"),
+    )
+
+    await expect(
+      aiAgentService.create(workspaceId, {
+        ...createRequest,
+        models: [{ provider: "openai", model: "gpt-5" }],
+      }),
+    ).rejects.toThrow("model not enabled")
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  test("a create inside a caller transaction (template install) is not gated", async () => {
+    await aiAgentService.create(
+      workspaceId,
+      { ...createRequest, models: [{ provider: "openai", model: "gpt-5" }] },
+      { ...({} as object), insert: mockInsert } as never,
+    )
+
+    expect(mockAssertPlatformChatModelAllowed).not.toHaveBeenCalled()
+  })
+
+  test("update gates only models it adds, not the ones already stored", async () => {
+    await aiAgentService.updateAIAgent(
+      { id: "agent-1", workspaceId },
+      {
+        models: [
+          { provider: "openai", model: "gpt-4o" },
+          { provider: "openai", model: "gpt-5" },
+        ],
+      },
+    )
+
+    expect(mockAssertPlatformChatModelAllowed).toHaveBeenCalledTimes(1)
+    expect(mockAssertPlatformChatModelAllowed).toHaveBeenCalledWith({
+      workspaceId,
+      provider: "openai",
+      model: "gpt-5",
+    })
   })
 })
 

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { use } from "react"
 import { AiIntegrationConnect } from "@/features/integration-ai/components/ai-integration-connect"
+import { AiPlatformSourceStatus } from "@/features/integration-ai/components/ai-platform-source-status"
 import { useWorkspaceId } from "@/hooks/routing"
 import { updateIntegrationClaudeAction } from "./actions/update.action"
 import { ClaudeConnectDialog } from "./claude-connect-dialog"
@@ -45,6 +46,12 @@ export const ClaudeConnect = ({ promises }: ClaudeAIManageProps) => {
       isConnected={isConnected}
       isToggling={isPending}
       onToggleAutoReply={(autoReply) => execute({ autoReply })}
+      statusSlot={
+        <AiPlatformSourceStatus
+          auth={integrationClaude?.auth}
+          provider="claude"
+        />
+      }
     />
   )
 }

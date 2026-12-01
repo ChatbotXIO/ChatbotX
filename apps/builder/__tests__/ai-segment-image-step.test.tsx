@@ -37,6 +37,10 @@ vi.mock("@/features/custom-fields/custom-field-select", () => ({
   },
 }))
 
+// The platform-key model notice reads a workspace query; not under test here.
+vi.mock("@/features/integration-ai/components/platform-model-filter", () => ({
+  StepPlatformModelNotice: () => null,
+}))
 vi.mock("@/components/tiptap/tiptap-editor-field", () => ({
   TiptapEditorField: () => null,
 }))

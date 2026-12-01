@@ -16,6 +16,10 @@ vi.mock("@chatbotx.io/database/client", () => ({
   isUniqueViolationError: vi.fn(),
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  // No AI integration runs on the platform key here: the model gate is a no-op.
+  aiAgentIntegrationRepository: {
+    findForWorkspace: vi.fn().mockResolvedValue(undefined),
+  },
   socialPostFeedRepository: {
     countByWorkspace: vi.fn().mockResolvedValue(0),
     findById: mocks.findById,

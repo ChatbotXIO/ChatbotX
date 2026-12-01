@@ -52,6 +52,9 @@ vi.mock("@chatbotx.io/redis", () => ({
   invalidateCacheByTags: vi.fn(),
   withCache: vi.fn(async (_k: string, cb: () => unknown) => cb()),
 }))
+vi.mock("../src/ai-platform-credential/flow-models", () => ({
+  assertPlatformChatModelAllowed: vi.fn(async () => undefined),
+}))
 vi.mock("../src/audit/dispatcher", () => ({ dispatchAuditRecord: vi.fn() }))
 vi.mock("../src/custom-field/service", () => ({
   customFieldService: { findManyByIds: mockFindCustomFields },

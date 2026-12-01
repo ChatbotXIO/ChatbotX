@@ -59,7 +59,6 @@ export const aiExtractDataModels = {
       "claude-opus-4-8",
       "claude-opus-4-6",
       "claude-sonnet-4-6",
-      "claude-sonnet-4-5-20250929",
       "claude-haiku-4-5-20251001",
     ],
     default: "claude-haiku-4-5-20251001",

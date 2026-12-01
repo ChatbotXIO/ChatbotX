@@ -185,7 +185,7 @@ describe("speechToTextOutput", () => {
 
     expect(mocks.transcribeWithMuse).toHaveBeenCalledWith(
       expect.objectContaining({
-        integration: museIntegration,
+        apiKey: museIntegration.auth.secretText,
         keywords: ["Aha"],
         languageBias: ["Vietnamese"],
         model: "muse-voice-transcribe-1.0",

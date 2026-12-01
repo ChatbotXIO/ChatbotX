@@ -4,8 +4,9 @@ import {
   aiAgentModelConfig,
 } from "@chatbotx.io/database/partials"
 import type { LanguageModel } from "ai"
-import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
+import { createAIModelInstance } from "../factory"
 import { createOpenaiCompatibleModelInstance } from "../openai-compatible"
+import { findRuntimeAIIntegration } from "../runtime-integration"
 
 /**
  * The configured AI integration is missing, disabled, in another workspace, or
@@ -72,7 +73,7 @@ export async function resolveTranslationModel(props: {
     }
   }
 
-  const integration = await getAIIntegrationInDB({
+  const integration = await findRuntimeAIIntegration({
     workspaceId,
     provider: config.provider,
   })

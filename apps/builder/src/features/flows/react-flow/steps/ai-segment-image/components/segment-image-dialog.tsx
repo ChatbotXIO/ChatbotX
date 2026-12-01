@@ -1,5 +1,7 @@
 "use client"
 
+import { SAM_MODEL } from "@chatbotx.io/database/partials/ai-models/sam"
+
 import {
   AI_SEGMENT_IMAGE_TARGET_MAX_LENGTH,
   type AISegmentImageSchema,
@@ -25,6 +27,7 @@ import { useEffect, useState } from "react"
 import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
+import { StepPlatformModelNotice } from "@/features/integration-ai/components/platform-model-filter"
 import { useRequestResolver } from "@/lib/validation/use-request-resolver"
 import { matchSelectionLabelKeys } from "../labels"
 
@@ -114,6 +117,11 @@ export const AISegmentImageDialog = ({
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
+              <StepPlatformModelNotice
+                capability="imageSegment"
+                fixedModel={SAM_MODEL}
+                provider="muse"
+              />
               <CustomFieldSelect
                 allowCreate={false}
                 includeReserved={false}

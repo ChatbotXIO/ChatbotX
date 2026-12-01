@@ -161,7 +161,16 @@
     "editSchedule": "Zeitplan bearbeiten"
   },
   "errors": {
-    "superAdminRequired": "Sie müssen Super-Administrator des Arbeitsbereichs sein, um dies zu tun."
+    "superAdminRequired": "Sie müssen Super-Administrator des Arbeitsbereichs sein, um dies zu tun.",
+    "aiApiKeyInvalid": "Der API-Schlüssel ist ungültig.",
+    "aiPlatformKeyNotConfirmed": "Bestätigen Sie, dass Sie den Plattformschlüssel verwenden möchten.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Der Plattformschlüssel für diesen Anbieter ist nicht verfügbar.",
+      "disabled": "Der Plattformschlüssel für diesen Anbieter ist vorübergehend deaktiviert.",
+      "workspaceDeleting": "Dieser Arbeitsbereich wird gelöscht, daher kann der Plattformschlüssel nicht verwendet werden.",
+      "credentialUnreadable": "Der Plattformschlüssel für diesen Anbieter kann derzeit nicht gelesen werden. Wenden Sie sich an den Support."
+    },
+    "aiPlatformModelNotEnabled": "Das Modell {model} ist für den Plattformschlüssel nicht aktiviert. Wählen Sie ein aktiviertes Modell oder verwenden Sie Ihren eigenen API-Schlüssel."
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "Geben Sie Ihren Agenten Zugriff auf PDFs, Dokumente und mehr",
     "title": "Wissensdatenbank",
     "noEmbeddingProvider": "Kein Embedding-Anbieter konfiguriert. KI-Datei-Embeddings erfordern eine OpenAI- oder Gemini-Integration. DeepSeek und Claude unterstützen keine Embedding-Modelle.",
+    "embeddingModelNotEnabled": "Das Embedding-Modell ist für den Plattform-KI-Schlüssel nicht aktiviert, daher können Wissensdateien nicht verarbeitet werden. Bitten Sie Ihren Administrator, es zu aktivieren.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4287,7 +4297,24 @@
     }
   },
   "integrations": {
-    "title": "Integrationen"
+    "title": "Integrationen",
+    "platformSource": {
+      "platform": "Plattformschlüssel verwenden",
+      "platformDescription": "Kein Schlüssel einzugeben. Funktioniert genau wie Ihr eigener Schlüssel; die Nutzung wird von der Plattform abgerechnet.",
+      "confirmTitle": "Plattformschlüssel verwenden?",
+      "confirmDescription": "KI-Anfragen dieses Arbeitsbereichs werden mit dem gemeinsamen API-Schlüssel der Plattform statt mit Ihrem eigenen an den Anbieter gesendet. Der Inhalt Ihrer Unterhaltungen wird von diesem Anbieter verarbeitet, und die Nutzung wird von der Plattform abgerechnet.",
+      "confirmCancel": "Abbrechen",
+      "confirmAction": "Plattformschlüssel verwenden",
+      "badge": "Plattformschlüssel",
+      "reason": {
+        "notConfigured": "Der Plattformschlüssel ist nicht verfügbar.",
+        "disabled": "Der Plattformschlüssel ist vorübergehend deaktiviert.",
+        "workspaceDeleting": "Der Arbeitsbereich wird gelöscht.",
+        "credentialUnreadable": "Der Plattformschlüssel kann nicht gelesen werden. Wenden Sie sich an den Support."
+      },
+      "noModelEnabled": "Für den Plattformschlüssel ist noch kein Modell aktiviert. Fragen Sie Ihren Administrator oder verwenden Sie Ihren eigenen API-Schlüssel.",
+      "modelNotEnabled": "Das Modell {model} ist für den Plattformschlüssel nicht aktiviert. Dieser Schritt schlägt fehl, bis Sie ein aktiviertes Modell wählen; das Veröffentlichen wird abgelehnt."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5089,7 +5116,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Kontaktkontext",
-    "contextProviderWarning": "Ausgewählte Kontaktfeldwerte werden an den AI-Router-Anbieter gesendet."
+    "contextProviderWarning": "Ausgewählte Kontaktfeldwerte werden an den AI-Router-Anbieter gesendet.",
+    "platformModels": "Mit dem Plattformschlüssel können nur diese Modelle verwendet werden: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13957,6 +13985,70 @@
     "postId": "Beitrags-ID",
     "commentText": "Kommentartext",
     "commentId": "Kommentar-ID"
+  },
+  "platformAiProviders": {
+    "title": "KI-Anbieter",
+    "description": "Gemeinsame API-Schlüssel, die Arbeitsbereiche außerhalb von Reseller-Konten anstelle eigener Schlüssel wählen können. Ein Arbeitsbereich mit Plattformschlüssel verhält sich genau wie mit eigenem Schlüssel; die Kosten werden der Plattform berechnet. Arbeitsbereiche von Reseller-Konten verwenden diese Schlüssel nie.",
+    "ownerDescription": "Ihre eigenen API-Schlüssel, die Ihnen vom Anbieter berechnet werden. Jedes Unterkonto, das „Plattformschlüssel verwenden“ aktiviert, nutzt sie, und jede Änderung (Speichern, Ersetzen, Ausschalten, Löschen) gilt für alle gleichzeitig. Ohne Schlüssel oder wenn er ausgeschaltet oder gelöscht ist, haben Unterkonten keine KI über den Plattformschlüssel (der eigene Schlüssel von ChatbotX wird für sie nie verwendet) und können weiterhin ihren eigenen API-Schlüssel nutzen.",
+    "agentSection": {
+      "title": "Anbieter für KI-Agenten",
+      "description": "Wird von KI-Agenten, AI Reply, Flows, Bild, Audio und AI Files von Arbeitsbereichen außerhalb von Reseller-Konten verwendet, die den Plattformschlüssel wählen.",
+      "ownerDescription": "Wird von KI-Agenten, AI Reply, Flows, Bild, Audio und AI Files Ihrer Unterkonten verwendet, die den Plattformschlüssel wählen."
+    },
+    "routerSection": {
+      "title": "Anbieter für AI Router",
+      "description": "Wird von AI-Router-Verbindungen von Arbeitsbereichen außerhalb von Reseller-Konten verwendet, die den Plattformschlüssel wählen. Der Schlüssel wird nur an den festen Endpunkt des Anbieters gesendet.",
+      "ownerDescription": "Wird von AI-Router-Verbindungen Ihrer Unterkonten verwendet, die den Plattformschlüssel wählen. Der Schlüssel wird nur an den festen Endpunkt des Anbieters gesendet."
+    },
+    "status": {
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "notConfigured": "Kein Plattformschlüssel konfiguriert."
+    },
+    "fields": {
+      "apiKey": "API-Schlüssel",
+      "enabled": "Für Arbeitsbereiche verfügbar",
+      "enabledDescription": "Ausschalten, um Arbeitsbereichen außerhalb von Reseller-Konten die Nutzung dieses Schlüssels sofort zu entziehen. Die Arbeitsbereiche behalten ihre Einstellung.",
+      "ownerEnabledDescription": "Ausschalten, um allen Ihren Unterkonten die Nutzung dieses Schlüssels sofort zu entziehen. Sie behalten ihre Einstellung."
+    },
+    "errors": {
+      "apiKeyRequired": "Geben Sie einen API-Schlüssel ein.",
+      "gateDisabled": "Die KI-Anbieter der Plattform sind auf diesem Server deaktiviert."
+    },
+    "modelPolicy": {
+      "title": "Modelle und Abzüge — {provider}",
+      "description": "Arbeitsbereiche, die diesen Schlüssel verwenden, können nur die hier aktivierten Modelle auswählen und ausführen.",
+      "perCallNotice": "Der Abzug gilt für jeden Aufruf des Anbieters, unabhängig von dessen Länge.",
+      "propagationNotice": "Änderungen werden in der Regel sofort wirksam, spätestens nach 30 Sekunden.",
+      "noModelEnabled": "Noch kein Modell aktiviert — Arbeitsbereiche können mit diesem Schlüssel keine KI nutzen.",
+      "modelCount": "{count, plural, one {# Modell aktiviert} other {# Modelle aktiviert}}",
+      "enableForWorkspaces": "Für Arbeitsbereiche aktivieren",
+      "deductionLabel": "Pro Aufruf abgezogene Nachrichten",
+      "empty": "Noch kein Modell hinzugefügt.",
+      "bulk": {
+        "label": "Abzug für jedes Modell",
+        "placeholder": "z. B. 2",
+        "action": "Alle Modelle dieses Anbieters aktivieren"
+      },
+      "capabilities": {
+        "chat": "Chat (KI-Agent, Text generieren, Daten extrahieren, Bild analysieren, Übersetzung)",
+        "imageGenerate": "Bild generieren",
+        "imageEdit": "Bild bearbeiten",
+        "speechToText": "Sprache zu Text",
+        "textToSpeech": "Text zu Sprache",
+        "embedding": "Embedding (KI-Dateien, Wissenssuche)",
+        "routerEvaluation": "KI-Router-Auswertung",
+        "imageSegment": "Bild segmentieren"
+      },
+      "unitWarnings": {
+        "embedding": "Jeder Chunk einer KI-Datei und jede Wissensabfrage zählt als ein Aufruf. Bei 0 bleibt Embedding kostenlos.",
+        "routerEvaluation": "Jede eingehende Nachricht, die der KI-Router auswertet, und jeder moderierte Kommentar zählt als ein Aufruf."
+      },
+      "errors": {
+        "invalid": "Die Modelleinstellungen sind ungültig. Prüfen Sie die aktivierten Modelle und ihre Abzüge.",
+        "requiredModel": "{capability, select, routerEvaluation {Aktivieren Sie mindestens ein KI-Router-Auswertungsmodell, bevor Sie den Schlüssel einschalten.} other {Aktivieren Sie mindestens ein Chat-Modell, bevor Sie den Schlüssel einschalten.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta-AI-Agent",

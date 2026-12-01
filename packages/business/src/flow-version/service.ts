@@ -11,6 +11,7 @@ import type { FlowVersionModel } from "@chatbotx.io/database/types"
 import { normalizeFlowGraphDecisionMappings } from "@chatbotx.io/flow-config"
 import { withCache } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
+import { assertFlowPlatformModelsPublishable } from "../ai-platform-credential/flow-models"
 import { BaseService } from "../base.service"
 import { conversationService } from "../conversation/service"
 import { decisionProfileService } from "../decision/profile-service"
@@ -586,6 +587,10 @@ class FlowVersionService extends BaseService {
       workspaceId: input.workspaceId,
     })
     await assertFlowPipelineStepsPublishable({
+      nodes,
+      workspaceId: input.workspaceId,
+    })
+    await assertFlowPlatformModelsPublishable({
       nodes,
       workspaceId: input.workspaceId,
     })

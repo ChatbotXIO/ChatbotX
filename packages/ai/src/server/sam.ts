@@ -15,6 +15,8 @@
  *   against the documented grammar and skip these packages")
  * Mask tokens are skipped, never decoded.
  */
+
+import { SAM_MODEL } from "@chatbotx.io/database/partials/ai-models/sam"
 import { EventSourceParserStream } from "eventsource-parser/stream"
 import ky from "ky"
 import { z } from "zod"
@@ -25,7 +27,7 @@ import {
   parseMuseErrorBody,
 } from "./muse-errors"
 
-export const SAM_MODEL = "sam-3.1" as const
+export { SAM_MODEL } from "@chatbotx.io/database/partials/ai-models/sam"
 
 // `response.completed` echoes the whole output text, so one SSE event can be
 // as large as every mask together. Bounds memory on a misbehaving stream.
@@ -98,7 +100,12 @@ export type SegmentImageInput = {
   /** Short concrete noun phrase, e.g. "red car". */
   target: string
   signal: AbortSignal
-  /** Test seam; defaults to the global fetch through ky. */
+  /**
+   * The fetch from `resolveDirectProviderAccess` — for a platform key it is
+   * the admission fetch, whose rejection (`AiPlatformAdmissionError`) leaves
+   * this function unwrapped because transport errors are never caught here.
+   * Also the test seam; defaults to the global fetch through ky.
+   */
   fetch?: typeof fetch
 }
 
