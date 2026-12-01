@@ -742,7 +742,10 @@
       "findPlacesNearMe": "מצא מקומות בקרבתי",
       "callPhoneNumber": "התקשרות למספר טלפון",
       "copyText": "העתקת טקסט",
-      "sendChannelPost": "שליחת פוסט"
+      "sendChannelPost": "שליחת פוסט",
+      "zaloPersonal": "Zalo אישי",
+      "zaloPersonalFindUser": "חיפוש/הוספה של משתמש Zalo",
+      "zaloPersonalFriendRequest": "שליחת בקשת חברות ב-Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -3433,6 +3436,71 @@
       "disabled": "מושבת"
     },
     "refreshPermissions": "רענון הרשאות"
+  },
+  "zaloPersonal": {
+    "connected": "חשבון Zalo חובר",
+    "renewed": "ההתחברות ל-Zalo חודשה",
+    "reconnected": "חשבון Zalo חובר מחדש",
+    "reconnect": "חיבור מחדש",
+    "scanAgain": "סריקת QR מחדש",
+    "statusLabel": "סטטוס",
+    "status": {
+      "connected": "מחובר",
+      "needsReauth": "נדרש חיבור מחדש",
+      "paused": "מושהה",
+      "disconnected": "מנותק"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo כבר לא מקבל את ההתחברות הזו (התנתקות או תפוגה). סרקו קוד QR חדש.",
+      "sessionReplaced": "Zalo Web נפתח במקום אחר ולכן ההודעות נעצרו. חברו מחדש כדי להמשיך (Zalo Web הזה ינותק)."
+    },
+    "errors": {
+      "generic": "משהו השתבש. נסו שוב."
+    },
+    "qr": {
+      "title": "חיבור חשבון Zalo אישי",
+      "description": "סרקו את קוד ה-QR באפליקציית Zalo בטלפון.",
+      "imageAlt": "קוד QR להתחברות ל-Zalo",
+      "expiresIn": "הקוד יפוג בעוד {seconds} שניות",
+      "step1": "פתחו את אפליקציית Zalo בטלפון",
+      "step2": "עברו להגדרות והקישו על סורק ה-QR",
+      "step3": "סרקו את הקוד ואשרו את ההתחברות",
+      "noteParallel": "חשבון יכול להישאר מחובר כאן, באפליקציית Zalo לנייד וב-Zalo למחשב בו-זמנית.",
+      "noteZaloWeb": "בזמן החיבור, אל תפתחו את Zalo בדפדפן אינטרנט (Zalo Web).",
+      "noteOtherBrowser": "פתיחת Zalo Web בדפדפן אחר מנתקת את החשבון כאן.",
+      "noteReconnect": "אם החשבון מתנתק או שתשובות מפסיקות להגיע, סרקו קוד QR חדש.",
+      "noteRisk": "זהו חיבור לא רשמי. שליחת הרבה הודעות או פנייה לזרים עלולה לגרום ל-Zalo להגביל את החשבון.",
+      "newCode": "יצירת קוד QR חדש",
+      "expired": "תוקף קוד ה-QR פג. צרו קוד חדש.",
+      "declined": "ההתחברות נדחתה בטלפון.",
+      "cancelled": "ההתחברות בוטלה.",
+      "preparing": "מכינים את קוד ה-QR…",
+      "scanned": "נסרק. אשרו את ההתחברות בטלפון.",
+      "scannedBy": "נסרק על ידי {name}. אשרו את ההתחברות בטלפון.",
+      "errors": {
+        "channelDuplicated": "חשבון Zalo זה כבר מחובר לסביבת עבודה אחרת.",
+        "channelLimitReached": "בתוכנית שלכם אין מקום לערוץ נוסף.",
+        "unknown": "לא ניתן היה לחבר את חשבון Zalo. נסו שוב."
+      }
+    },
+    "steps": {
+      "findUserDescription": "חיפוש מספר טלפון ב-Zalo באמצעות חשבון Zalo אישי.",
+      "account": "חשבון Zalo",
+      "accountCurrent": "החשבון של השיחה הזו",
+      "phoneNumberHint": "מספר או משתנה כמו '{{phone_number}}'.",
+      "ifFound": "אם נמצא משתמש",
+      "addFriend": "שליחת בקשת חברות",
+      "friendMessage": "הודעת בקשת החברות",
+      "createContact": "יצירה כאיש קשר",
+      "saveUserId": "שמירת מזהה משתמש Zalo אל",
+      "saveName": "שמירת שם Zalo אל",
+      "saveAvatar": "שמירת תמונת הפרופיל אל",
+      "findUserBranches": "הצלחה: משתמש Zalo משתמש במספר זה. שגיאה: אף אחד, או ש-Zalo דחה את החיפוש.",
+      "friendRequestDescription": "שליחת בקשת חברות מחשבון ה-Zalo האישי של השיחה הזו.",
+      "otherUser": "לקוח אחר",
+      "zaloUserId": "מזהה משתמש Zalo",
+      "zaloUserIdHint": "מזהה משתמש Zalo או משתנה שמכיל אחד."
+    }
   },
   "telegram": {
     "description": "שילוב זה מאפשר ליצור בוטים ל-Telegram.",
@@ -6316,6 +6384,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo אישי"
     },
     "telegram": {
       "label": "Telegram",

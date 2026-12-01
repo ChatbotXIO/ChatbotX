@@ -1771,6 +1771,25 @@ chatbotx line-channels test-webhook add <id>   # POST /v1/line-channels/{id}/tes
 
 ---
 
+### `zalo-personal`
+
+A personal Zalo account (not a Zalo OA), connected by QR scan. Unofficial: see `docs/zalo-personal.md`.
+
+```bash
+chatbotx zalo-personal qr-login start            # returns a QR login id; poll it:
+chatbotx zalo-personal qr-login get <id>         # status qr → show qrImage (base64 PNG); connected → inboxId
+chatbotx zalo-personal qr-login cancel <id>
+chatbotx zalo-personal list|get <id>
+chatbotx zalo-personal reconnect <id>            # resume after `lastError: session_replaced`
+chatbotx zalo-personal delete <id>
+chatbotx zalo-personal find-user <id> --phoneNumber 0912345678
+chatbotx zalo-personal send-friend-request <id> --userId <zaloUserId> --message "Chào bạn"
+```
+
+The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.
+
+---
+
 ## Known command-name collisions
 
 Commands are named by `pathAndMethodToCommandName` (`apps/cli/src/openapi-loader.ts`) from `{path, method}` alone, ignoring the router's own action key. When two operations under the same resource reduce to the same name, `toolsToCommands` keeps the first and silently drops the second (a `Warning: duplicate command name "..." — skipping` line on stderr). Every entry below was verified against source, not just the stderr warning.

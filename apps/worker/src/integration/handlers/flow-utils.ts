@@ -253,6 +253,10 @@ export const STEP_PRODUCES_MESSAGE: Record<StepType, boolean> = {
 
   // More options — sends a whatsappLocation without the comment anchor.
   findPlacesNearMe: false,
+
+  // Zalo personal: a lookup and a friend request, never a chat message.
+  zaloPersonalFindUser: false,
+  zaloPersonalFriendRequest: false,
 }
 
 /**

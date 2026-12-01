@@ -1,0 +1,612 @@
+import type { DatabaseClient } from "@chatbotx.io/database/client"
+import {
+  and,
+  db,
+  eq,
+  exists,
+  findOrFail,
+  inArray,
+  isUniqueViolationError,
+  type SQL,
+  sql,
+} from "@chatbotx.io/database/client"
+import {
+  ACTIVE_CONNECTION_STATUSES,
+  type ConnectionStatus,
+  channelTypes,
+  contactSources,
+  integrationTypes,
+} from "@chatbotx.io/database/partials"
+import { connectionRepository } from "@chatbotx.io/database/repositories"
+import {
+  CONTACT_INBOX_SOURCE_ID_KEY,
+  connectionModel,
+  integrationZaloPersonalModel,
+} from "@chatbotx.io/database/schema"
+import type { IntegrationZaloPersonalModel } from "@chatbotx.io/database/types"
+import type { AuthValue } from "@chatbotx.io/sdk"
+import { BaseService } from "../base.service"
+import {
+  CONNECTION_STORE_BINDINGS,
+  type ConnectionQuotaConsumption,
+  upsertConnectionRow,
+  withQuotaCompensation,
+} from "../connection"
+import { connectionStateService } from "../connection/state-service"
+import {
+  CONTACT_ALREADY_ON_INBOX_MESSAGE,
+  createContactWithInbox,
+} from "../contact/create-with-inbox"
+import { contactInboxService } from "../contact-inbox/service"
+import {
+  ChatbotXException,
+  channelDuplicatedException,
+  notFoundException,
+} from "../errors"
+import { inboxService } from "../inbox/service"
+import { logger } from "../logger"
+
+/**
+ * Structural copy of `@chatbotx.io/integration-zalo-personal`'s auth (business
+ * does not depend on integration packages): the Zalo Web session, encrypted.
+ */
+export type ZaloPersonalIntegrationAuth = {
+  authType: "custom"
+  zaloUserId: string
+  session: Record<string, unknown>
+}
+
+export type ZaloPersonalProfile = {
+  displayName: string
+  avatar: string | null
+  phoneNumber: string | null
+}
+
+/**
+ * Why a listener stopped, stored on `IntegrationZaloPersonal.lastError`:
+ * - `session_expired`: Zalo no longer accepts the session (logged out on the
+ *   phone, expired). A new QR scan is the only fix.
+ * - `session_replaced`: another Zalo Web session (chat.zalo.me, another
+ *   server) took over. "Reconnect" can reuse the session.
+ */
+export const zaloPersonalListenerErrors = {
+  sessionExpired: "session_expired",
+  sessionReplaced: "session_replaced",
+} as const
+export type ZaloPersonalListenerError =
+  (typeof zaloPersonalListenerErrors)[keyof typeof zaloPersonalListenerErrors]
+
+const ZALO_USER_ID_UNIQUE_CONSTRAINT = "IntegrationZaloPersonal_zaloUserId_key"
+
+export type ZaloPersonalAccountWithStatus = Pick<
+  IntegrationZaloPersonalModel,
+  | "id"
+  | "inboxId"
+  | "zaloUserId"
+  | "name"
+  | "avatar"
+  | "phoneNumber"
+  | "lastConnectedAt"
+  | "createdAt"
+> & {
+  lastError: ZaloPersonalListenerError | null
+  status: ConnectionStatus
+}
+
+/** What the worker's listener supervisor needs per connected account. */
+export type ZaloPersonalListenTarget = Pick<
+  IntegrationZaloPersonalModel,
+  "id" | "workspaceId" | "inboxId" | "zaloUserId" | "auth"
+>
+
+const activeConnectionExists = () =>
+  exists(
+    db
+      .select({ id: connectionModel.id })
+      .from(connectionModel)
+      .where(
+        and(
+          eq(
+            connectionModel.workspaceId,
+            integrationZaloPersonalModel.workspaceId,
+          ),
+          eq(connectionModel.provider, integrationTypes.enum.zaloPersonal),
+          eq(connectionModel.sourceId, integrationZaloPersonalModel.zaloUserId),
+          inArray(connectionModel.status, [...ACTIVE_CONNECTION_STATUSES]),
+        ),
+      ),
+  )
+
+class IntegrationZaloPersonalService extends BaseService {
+  /**
+   * Accounts whose connection is active, for the listener supervisor. A
+   * paused, disconnected or `needs_reauth` account is never listened to: a
+   * listener there would either fail to log in or kick the user's own Zalo
+   * Web session out. Ordered by id so supervisors scan in a stable order.
+   */
+  async listListenTargets(props: {
+    limit: number
+  }): Promise<ZaloPersonalListenTarget[]> {
+    return await db
+      .select({
+        id: integrationZaloPersonalModel.id,
+        workspaceId: integrationZaloPersonalModel.workspaceId,
+        inboxId: integrationZaloPersonalModel.inboxId,
+        zaloUserId: integrationZaloPersonalModel.zaloUserId,
+        auth: integrationZaloPersonalModel.auth,
+      })
+      .from(integrationZaloPersonalModel)
+      .where(activeConnectionExists())
+      .orderBy(integrationZaloPersonalModel.id)
+      .limit(props.limit)
+  }
+
+  async listByWorkspace(props: {
+    workspaceId: string
+  }): Promise<IntegrationZaloPersonalModel[]> {
+    return await db.query.integrationZaloPersonalModel.findMany({
+      where: { workspaceId: props.workspaceId },
+      orderBy: { createdAt: "asc" },
+    })
+  }
+
+  /**
+   * The workspace's accounts with their connection state, for the settings
+   * list and the public API. `auth` is never selected.
+   */
+  async listWithStatus(props: {
+    workspaceId: string
+    id?: string
+  }): Promise<ZaloPersonalAccountWithStatus[]> {
+    const rows = await db
+      .select({
+        id: integrationZaloPersonalModel.id,
+        inboxId: integrationZaloPersonalModel.inboxId,
+        zaloUserId: integrationZaloPersonalModel.zaloUserId,
+        name: integrationZaloPersonalModel.name,
+        avatar: integrationZaloPersonalModel.avatar,
+        phoneNumber: integrationZaloPersonalModel.phoneNumber,
+        lastError: integrationZaloPersonalModel.lastError,
+        lastConnectedAt: integrationZaloPersonalModel.lastConnectedAt,
+        createdAt: integrationZaloPersonalModel.createdAt,
+        status: connectionModel.status,
+      })
+      .from(integrationZaloPersonalModel)
+      .leftJoin(
+        connectionModel,
+        and(
+          eq(
+            connectionModel.workspaceId,
+            integrationZaloPersonalModel.workspaceId,
+          ),
+          eq(connectionModel.provider, integrationTypes.enum.zaloPersonal),
+          eq(connectionModel.sourceId, integrationZaloPersonalModel.zaloUserId),
+        ),
+      )
+      .where(
+        and(
+          eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
+          ...(props.id ? [eq(integrationZaloPersonalModel.id, props.id)] : []),
+        ),
+      )
+      .orderBy(integrationZaloPersonalModel.createdAt)
+    return rows.map((row) => ({
+      ...row,
+      lastError: row.lastError as ZaloPersonalListenerError | null,
+      status: row.status ?? "disconnected",
+    }))
+  }
+
+  async getWithStatus(props: {
+    workspaceId: string
+    id: string
+  }): Promise<ZaloPersonalAccountWithStatus> {
+    const [row] = await this.listWithStatus(props)
+    if (!row) {
+      throw notFoundException("Zalo personal account not found")
+    }
+    return row
+  }
+
+  findById(props: { id: string; workspaceId: string }) {
+    return findOrFail({
+      table: integrationZaloPersonalModel,
+      where: { id: props.id, workspaceId: props.workspaceId },
+      message: "Zalo personal account not found",
+    })
+  }
+
+  /**
+   * An account whose Connection is active. A disconnected, paused or expired
+   * account keeps its row (and session), which must not be used to act for
+   * it: flow steps, lookups and friend requests go through this.
+   */
+  private async findActive(
+    where: SQL | undefined,
+  ): Promise<IntegrationZaloPersonalModel> {
+    const [row] = await db
+      .select()
+      .from(integrationZaloPersonalModel)
+      .where(and(where, activeConnectionExists()))
+      .limit(1)
+    if (!row) {
+      throw notFoundException(
+        "Zalo personal account not found or not connected",
+      )
+    }
+    return row
+  }
+
+  findActiveById(props: { id: string; workspaceId: string }) {
+    return this.findActive(
+      and(
+        eq(integrationZaloPersonalModel.id, props.id),
+        eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
+      ),
+    )
+  }
+
+  findByInboxIdForWorkspace(props: { inboxId: string; workspaceId: string }) {
+    return this.findActive(
+      and(
+        eq(integrationZaloPersonalModel.inboxId, props.inboxId),
+        eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
+      ),
+    )
+  }
+
+  async findByZaloUserId(
+    zaloUserId: string,
+  ): Promise<IntegrationZaloPersonalModel | null> {
+    const row = await db.query.integrationZaloPersonalModel.findFirst({
+      where: { zaloUserId },
+    })
+    return row ?? null
+  }
+
+  /**
+   * Stores a session from a QR scan. A new account opens a new inbox; the
+   * account this workspace already has (expired, replaced, disconnected or
+   * even still connected) gets the new session and is connected again, so a
+   * re-scan never makes a second inbox. An account held by another
+   * workspace is refused: two listeners on one account would kick each
+   * other out.
+   */
+  async connectFromQr(input: {
+    workspaceId: string
+    ownerId: string
+    actorUserId: string
+    zaloUserId: string
+    auth: ZaloPersonalIntegrationAuth
+    profile: ZaloPersonalProfile
+  }): Promise<{
+    integrationId: string
+    inboxId: string
+    reconnected: boolean
+  }> {
+    const existing = await this.findByZaloUserId(input.zaloUserId)
+    if (existing && existing.workspaceId !== input.workspaceId) {
+      throw channelDuplicatedException()
+    }
+    if (existing) {
+      await this.replaceSession({ row: existing, ...input })
+      return {
+        integrationId: existing.id,
+        inboxId: existing.inboxId,
+        reconnected: true,
+      }
+    }
+    try {
+      return { ...(await this.connectNew(input)), reconnected: false }
+    } catch (error) {
+      if (isUniqueViolationError(error, ZALO_USER_ID_UNIQUE_CONSTRAINT)) {
+        throw channelDuplicatedException()
+      }
+      throw error
+    }
+  }
+
+  private async replaceSession(input: {
+    row: IntegrationZaloPersonalModel
+    auth: ZaloPersonalIntegrationAuth
+    profile: ZaloPersonalProfile
+  }): Promise<void> {
+    const { row, auth, profile } = input
+    await connectionStateService.commitReconnect({
+      inboxId: row.inboxId,
+      workspaceId: row.workspaceId,
+      auth: auth as AuthValue,
+      writeAuth: async (tx) => {
+        await tx
+          .update(integrationZaloPersonalModel)
+          .set({
+            auth,
+            name: profile.displayName,
+            avatar: profile.avatar,
+            phoneNumber: profile.phoneNumber,
+            lastError: null,
+          })
+          .where(
+            and(
+              eq(integrationZaloPersonalModel.id, row.id),
+              eq(integrationZaloPersonalModel.workspaceId, row.workspaceId),
+            ),
+          )
+      },
+    })
+  }
+
+  private async connectNew(input: {
+    workspaceId: string
+    ownerId: string
+    actorUserId: string
+    zaloUserId: string
+    auth: ZaloPersonalIntegrationAuth
+    profile: ZaloPersonalProfile
+  }): Promise<{ integrationId: string; inboxId: string }> {
+    const { workspaceId, ownerId, zaloUserId, auth, profile } = input
+    const quotaConsumption: ConnectionQuotaConsumption = {
+      consumed: false,
+      workspaceUsageIncremented: false,
+    }
+    return await withQuotaCompensation(
+      { ownerId, quotaConsumption, context: { provider: "zaloPersonal" } },
+      () =>
+        db.transaction(async (tx) => {
+          if (
+            await inboxService.isConnected({
+              tx,
+              channel: integrationTypes.enum.zaloPersonal,
+              sourceId: zaloUserId,
+              workspaceId,
+            })
+          ) {
+            throw channelDuplicatedException()
+          }
+          // Present when this account was connected here before and its row
+          // removed on disconnect: the Connection row is revived.
+          const existingConnection =
+            await connectionRepository.findByProviderSourceId(
+              { workspaceId, provider: "zaloPersonal", sourceId: zaloUserId },
+              tx,
+            )
+          const { inbox } = await inboxService.create({
+            tx,
+            ownerId,
+            data: {
+              workspaceId,
+              name: profile.displayName,
+              channel: integrationTypes.enum.zaloPersonal,
+              sourceId: zaloUserId,
+            },
+            skipQuota: true,
+          })
+          await upsertConnectionRow({
+            tx,
+            workspaceId,
+            provider: "zaloPersonal",
+            kind: "channel",
+            descriptor: {
+              sourceId: zaloUserId,
+              displayName: profile.displayName,
+            },
+            auth: auth as AuthValue,
+            extraConfig: {},
+            existing: existingConnection,
+            store: CONNECTION_STORE_BINDINGS.zaloPersonal as NonNullable<
+              (typeof CONNECTION_STORE_BINDINGS)["zaloPersonal"]
+            >,
+            ownerId,
+            quotaConsumption,
+            actorUserId: input.actorUserId,
+            inboxId: inbox.id,
+          })
+          // Profile fields the generic binding does not own.
+          const [integration] = await tx
+            .update(integrationZaloPersonalModel)
+            .set({
+              name: profile.displayName,
+              avatar: profile.avatar,
+              phoneNumber: profile.phoneNumber,
+              lastError: null,
+            })
+            .where(
+              and(
+                eq(integrationZaloPersonalModel.inboxId, inbox.id),
+                eq(integrationZaloPersonalModel.workspaceId, workspaceId),
+              ),
+            )
+            .returning({ id: integrationZaloPersonalModel.id })
+          if (!integration) {
+            throw new Error(
+              `integrationZaloPersonalService.connect: row missing for inbox ${inbox.id}`,
+            )
+          }
+          return { integrationId: integration.id, inboxId: inbox.id }
+        }),
+    )
+  }
+
+  /**
+   * "Reconnect" without a QR scan: makes the account active again with the
+   * session it already has (after `session_replaced`). The caller verifies
+   * the session with Zalo first; a dead one needs a QR scan instead.
+   */
+  async reactivate(props: { id: string; workspaceId: string }): Promise<void> {
+    const row = await this.findById(props)
+    await connectionStateService.commitReconnect({
+      inboxId: row.inboxId,
+      workspaceId: row.workspaceId,
+      auth: row.auth as AuthValue,
+      writeAuth: async (tx) => {
+        await tx
+          .update(integrationZaloPersonalModel)
+          .set({ lastError: null })
+          .where(
+            and(
+              eq(integrationZaloPersonalModel.id, row.id),
+              eq(integrationZaloPersonalModel.workspaceId, row.workspaceId),
+            ),
+          )
+      },
+    })
+  }
+
+  /** The listener is up: clears the last error, records when. */
+  async markListening(props: { id: string; workspaceId: string }) {
+    await db
+      .update(integrationZaloPersonalModel)
+      .set({ lastError: null, lastConnectedAt: new Date() })
+      .where(
+        and(
+          eq(integrationZaloPersonalModel.id, props.id),
+          eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
+        ),
+      )
+  }
+
+  /**
+   * The listener stopped for a reason only the user can fix: the account
+   * leaves the active set (so no supervisor keeps retrying and fighting the
+   * user's own Zalo Web) and the inbox shows as needing a reconnect.
+   */
+  async markListenerStopped(props: {
+    id: string
+    workspaceId: string
+    error: ZaloPersonalListenerError
+  }): Promise<void> {
+    const [row] = await db
+      .update(integrationZaloPersonalModel)
+      .set({ lastError: props.error })
+      .where(
+        and(
+          eq(integrationZaloPersonalModel.id, props.id),
+          eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
+        ),
+      )
+      .returning({ zaloUserId: integrationZaloPersonalModel.zaloUserId })
+    if (!row) {
+      logger.warn(
+        { integrationId: props.id, workspaceId: props.workspaceId },
+        "Zalo personal listener stopped for an account that no longer exists",
+      )
+      return
+    }
+    await connectionStateService.markUnhealthyByIdentifier({
+      provider: "zaloPersonal",
+      identifier: row.zaloUserId,
+      workspaceId: props.workspaceId,
+      reason: "token_revoked",
+    })
+  }
+
+  /**
+   * Deletes the row (and with it the stored session) and disconnects the
+   * inbox; the `Connection` row stays so a later scan of the same account
+   * revives it. The worker's listener drops the account on its next sweep.
+   */
+  async disconnect(input: {
+    workspaceId: string
+    id: string
+    ownerId: string
+    tx?: DatabaseClient
+  }): Promise<void> {
+    const run = async (client: DatabaseClient) => {
+      const [row] = await client
+        .delete(integrationZaloPersonalModel)
+        .where(
+          and(
+            eq(integrationZaloPersonalModel.id, input.id),
+            eq(integrationZaloPersonalModel.workspaceId, input.workspaceId),
+          ),
+        )
+        .returning({ inboxId: integrationZaloPersonalModel.inboxId })
+      if (!row) {
+        throw notFoundException("Zalo personal account not found")
+      }
+      await connectionStateService.disconnectInbox({
+        inboxId: row.inboxId,
+        workspaceId: input.workspaceId,
+        ownerId: input.ownerId,
+        tx: client,
+      })
+    }
+    if (input.tx) {
+      await run(input.tx)
+      return
+    }
+    await db.transaction(run)
+  }
+
+  /**
+   * The contact for a Zalo user on this account's inbox, created when new
+   * (the "Find/Add ZaloUser" step). Safe against a message from the same
+   * person creating it at the same moment: the `(inbox, sourceId)` unique
+   * key decides, and the loser reads the winner's row.
+   */
+  async findOrCreateContact(input: {
+    workspaceId: string
+    inboxId: string
+    zaloUserId: string
+    firstName?: string
+    phoneE164?: string
+  }): Promise<{ contactId: string; contactInboxId: string; isNew: boolean }> {
+    const findExisting = async () => {
+      const row = await contactInboxService.findLatestBySource({
+        inboxId: input.inboxId,
+        sourceId: input.zaloUserId,
+        workspaceId: input.workspaceId,
+      })
+      return row
+        ? { contactId: row.contactId, contactInboxId: row.id, isNew: false }
+        : null
+    }
+    const existing = await findExisting()
+    if (existing) {
+      return existing
+    }
+    try {
+      const { contact, contactInbox } = await createContactWithInbox({
+        workspaceId: input.workspaceId,
+        source: contactSources.enum.direct,
+        phoneUniqueness: "inbox",
+        input: {
+          inboxId: input.inboxId,
+          channel: channelTypes.enum.zaloPersonal,
+          contactId: input.zaloUserId,
+          phoneNumber: input.phoneE164,
+          email: "",
+          gender: "unknown",
+          firstName: input.firstName,
+        },
+      })
+      return {
+        contactId: contact.id,
+        contactInboxId: contactInbox.id,
+        isNew: true,
+      }
+    } catch (error) {
+      const isRace =
+        isUniqueViolationError(error, CONTACT_INBOX_SOURCE_ID_KEY) ||
+        (error instanceof ChatbotXException &&
+          error.message === CONTACT_ALREADY_ON_INBOX_MESSAGE)
+      const winner = isRace ? await findExisting() : null
+      if (winner) {
+        return winner
+      }
+      throw error
+    }
+  }
+
+  /** Accounts per workspace, for limits and the settings list badge. */
+  async countByWorkspace(workspaceId: string): Promise<number> {
+    const [row] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(integrationZaloPersonalModel)
+      .where(eq(integrationZaloPersonalModel.workspaceId, workspaceId))
+    return row?.count ?? 0
+  }
+}
+
+export const integrationZaloPersonalService =
+  new IntegrationZaloPersonalService()

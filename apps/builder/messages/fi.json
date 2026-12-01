@@ -1319,6 +1319,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Henkilökohtainen"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Botin tunnus",
@@ -3175,7 +3178,10 @@
       "findPlacesNearMe": "Etsi lähellä olevia paikkoja",
       "callPhoneNumber": "Soita puhelinnumeroon",
       "copyText": "Kopioi teksti",
-      "sendChannelPost": "Lähetä julkaisu"
+      "sendChannelPost": "Lähetä julkaisu",
+      "zaloPersonal": "Zalo Henkilökohtainen",
+      "zaloPersonalFindUser": "Etsi/lisää Zalo-käyttäjä",
+      "zaloPersonalFriendRequest": "Lähetä Zalo-kaveripyyntö"
     },
     "externalRequest": {
       "errors": {
@@ -5866,6 +5872,71 @@
       "disabled": "Ei käytössä"
     },
     "refreshPermissions": "Päivitä käyttöoikeudet"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo-tili yhdistetty",
+    "renewed": "Zalo-kirjautuminen uusittu",
+    "reconnected": "Zalo-tili yhdistetty uudelleen",
+    "reconnect": "Yhdistä uudelleen",
+    "scanAgain": "Skannaa QR-koodi uudelleen",
+    "statusLabel": "Tila",
+    "status": {
+      "connected": "Yhdistetty",
+      "needsReauth": "Yhdistettävä uudelleen",
+      "paused": "Keskeytetty",
+      "disconnected": "Katkaistu"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Skannaa uusi QR-koodi.",
+      "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos)."
+    },
+    "errors": {
+      "generic": "Jokin meni vikaan. Yritä uudelleen."
+    },
+    "qr": {
+      "title": "Yhdistä henkilökohtainen Zalo-tili",
+      "description": "Skannaa QR-koodi puhelimesi Zalo-sovelluksella.",
+      "imageAlt": "Zalo-kirjautumisen QR-koodi",
+      "expiresIn": "Koodi vanhenee {seconds} sekunnin kuluttua",
+      "step1": "Avaa Zalo-sovellus puhelimessa",
+      "step2": "Siirry asetuksiin ja napauta QR-lukijaa",
+      "step3": "Skannaa tämä koodi ja vahvista kirjautuminen",
+      "noteParallel": "Tili voi olla samanaikaisesti kirjautuneena täällä, Zalon mobiilisovelluksessa ja Zalon tietokoneversiossa.",
+      "noteZaloWeb": "Älä avaa Zaloa verkkoselaimessa (Zalo Web), kun tili on yhdistetty.",
+      "noteOtherBrowser": "Zalo Webin avaaminen toisessa selaimessa katkaisee tilin täällä.",
+      "noteReconnect": "Jos tili katkeaa tai vastauksia ei enää tule, skannaa uusi QR-koodi.",
+      "noteRisk": "Tämä on epävirallinen yhteys. Suuri viestimäärä tai viestit tuntemattomille voivat saada Zalon rajoittamaan tiliä.",
+      "newCode": "Luo uusi QR-koodi",
+      "expired": "QR-koodi vanheni. Luo uusi.",
+      "declined": "Kirjautuminen hylättiin puhelimessa.",
+      "cancelled": "Kirjautuminen peruttiin.",
+      "preparing": "Valmistellaan QR-koodia…",
+      "scanned": "Skannattu. Vahvista kirjautuminen puhelimessa.",
+      "scannedBy": "{name} skannasi koodin. Vahvista kirjautuminen puhelimessa.",
+      "errors": {
+        "channelDuplicated": "Tämä Zalo-tili on jo yhdistetty toiseen työtilaan.",
+        "channelLimitReached": "Tilauksessasi ei ole tilaa uudelle kanavalle.",
+        "unknown": "Zalo-tiliä ei voitu yhdistää. Yritä uudelleen."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Etsi puhelinnumeroa Zalosta henkilökohtaisella Zalo-tilillä.",
+      "account": "Zalo-tili",
+      "accountCurrent": "Tämän keskustelun tili",
+      "phoneNumberHint": "Numero tai muuttuja, kuten '{{phone_number}}'.",
+      "ifFound": "Jos käyttäjä löytyy",
+      "addFriend": "Lähetä kaveripyyntö",
+      "friendMessage": "Kaveripyynnön viesti",
+      "createContact": "Luo yhteystiedoksi",
+      "saveUserId": "Tallenna Zalo-käyttäjätunnus kenttään",
+      "saveName": "Tallenna Zalo-nimi kenttään",
+      "saveAvatar": "Tallenna profiilikuva kenttään",
+      "findUserBranches": "Onnistui: Zalo-käyttäjä käyttää tätä numeroa. Virhe: kukaan ei käytä, tai Zalo hylkäsi haun.",
+      "friendRequestDescription": "Lähetä kaveripyyntö tämän keskustelun henkilökohtaiselta Zalo-tililtä.",
+      "otherUser": "Toinen asiakas",
+      "zaloUserId": "Zalo-käyttäjätunnus",
+      "zaloUserIdHint": "Zalo-käyttäjätunnus tai muuttuja, joka sisältää sen."
+    }
   },
   "telegram": {
     "description": "Tämän integraation avulla voit luoda Telegram-botteja.",

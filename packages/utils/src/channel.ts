@@ -21,6 +21,7 @@ export const channelTypes = z.enum([
   "messenger",
   "whatsapp",
   "zalo",
+  "zaloPersonal",
   "smtp",
   "telegram",
   "instagram",
@@ -173,6 +174,14 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     manageable: true,
     requiresCredential: false,
     order: 7,
+    callable: false,
+  },
+  // A personal Zalo account connected by QR scan; sits right after Zalo OA.
+  zaloPersonal: {
+    creatable: true,
+    manageable: true,
+    requiresCredential: false,
+    order: 8.5,
     callable: false,
   },
   webchat: {

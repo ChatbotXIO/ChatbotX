@@ -1,0 +1,461 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ebf082f4-f2e0-470f-ad4d-a348d165b081",
+  "prevIds": [
+    "76241a23-2007-43d9-81da-9dabc79479b0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationZaloPersonal"
+      ],
+      "writes": [
+        "s|tbl|public.IntegrationZaloPersonal",
+        "n|tbl|public.IntegrationZaloPersonal",
+        "e|tbl|public.IntegrationZaloPersonal",
+        "n|rel|public.IntegrationZaloPersonal",
+        "n|type|public.IntegrationZaloPersonal",
+        "n|rel|public.IntegrationZaloPersonal_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationZaloPersonal",
+        "IntegrationZaloPersonal_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationZaloPersonal_workspaceId_idx",
+        "n|idx|public.IntegrationZaloPersonal_workspaceId_idx",
+        "e|idx|public.IntegrationZaloPersonal_workspaceId_idx",
+        "n|rel|public.IntegrationZaloPersonal_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public",
+        "n|col|public.IntegrationZaloPersonal.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationZaloPersonal",
+        "IntegrationZaloPersonal_inboxId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationZaloPersonal_inboxId_key",
+        "n|idx|public.IntegrationZaloPersonal_inboxId_key",
+        "e|idx|public.IntegrationZaloPersonal_inboxId_key",
+        "n|rel|public.IntegrationZaloPersonal_inboxId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public",
+        "n|col|public.IntegrationZaloPersonal.inboxId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationZaloPersonal",
+        "IntegrationZaloPersonal_zaloUserId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationZaloPersonal_zaloUserId_key",
+        "n|idx|public.IntegrationZaloPersonal_zaloUserId_key",
+        "e|idx|public.IntegrationZaloPersonal_zaloUserId_key",
+        "n|rel|public.IntegrationZaloPersonal_zaloUserId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public",
+        "n|col|public.IntegrationZaloPersonal.zaloUserId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationZaloPersonal"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationZaloPersonal.IntegrationZaloPersonal_workspaceId_Workspace_id_fkey",
+        "n|fk|public.IntegrationZaloPersonal.IntegrationZaloPersonal_workspaceId_Workspace_id_fkey",
+        "e|fk|public.IntegrationZaloPersonal.IntegrationZaloPersonal_workspaceId_Workspace_id_fkey",
+        "n|con|public.IntegrationZaloPersonal.IntegrationZaloPersonal_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.IntegrationZaloPersonal.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationZaloPersonal"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationZaloPersonal.IntegrationZaloPersonal_inboxId_Inbox_id_fkey",
+        "n|fk|public.IntegrationZaloPersonal.IntegrationZaloPersonal_inboxId_Inbox_id_fkey",
+        "e|fk|public.IntegrationZaloPersonal.IntegrationZaloPersonal_inboxId_Inbox_id_fkey",
+        "n|con|public.IntegrationZaloPersonal.IntegrationZaloPersonal_inboxId_Inbox_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public",
+        "n|tbl|public.Inbox",
+        "n|sch|public",
+        "n|col|public.IntegrationZaloPersonal.inboxId",
+        "n|col|public.Inbox.id",
+        "e|uniqueness|public.Inbox.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "IntegrationZaloPersonal",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "auth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "zaloUserId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "avatar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "phoneNumber",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "lastError",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "lastConnectedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "inboxId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "IntegrationZaloPersonal_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "IntegrationZaloPersonal_inboxId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "inboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "IntegrationZaloPersonal_zaloUserId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "zaloUserId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "IntegrationZaloPersonal_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "IntegrationZaloPersonal_inboxId_Inbox_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "inboxId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Inbox",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "IntegrationZaloPersonal_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

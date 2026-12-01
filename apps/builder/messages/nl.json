@@ -1101,6 +1101,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Persoonlijk"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bottoken",
@@ -3175,7 +3178,10 @@
       "findPlacesNearMe": "Plaatsen bij mij in de buurt zoeken",
       "callPhoneNumber": "Telefoonnummer bellen",
       "copyText": "Tekst kopiëren",
-      "sendChannelPost": "Bericht versturen"
+      "sendChannelPost": "Bericht versturen",
+      "zaloPersonal": "Zalo Persoonlijk",
+      "zaloPersonalFindUser": "Zalo-gebruiker zoeken/toevoegen",
+      "zaloPersonalFriendRequest": "Zalo-vriendschapsverzoek sturen"
     },
     "externalRequest": {
       "errors": {
@@ -5866,6 +5872,71 @@
       "disabled": "Uitgeschakeld"
     },
     "refreshPermissions": "Machtigingen vernieuwen"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo-account gekoppeld",
+    "renewed": "Zalo-aanmelding vernieuwd",
+    "reconnected": "Zalo-account opnieuw gekoppeld",
+    "reconnect": "Opnieuw koppelen",
+    "scanAgain": "QR-code opnieuw scannen",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Gekoppeld",
+      "needsReauth": "Opnieuw koppelen nodig",
+      "paused": "Gepauzeerd",
+      "disconnected": "Ontkoppeld"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo accepteert deze aanmelding niet meer (afgemeld of verlopen). Scan een nieuwe QR-code.",
+      "sessionReplaced": "Zalo Web is ergens anders geopend, dus berichten zijn gestopt. Koppel opnieuw om verder te gaan (die Zalo Web wordt afgemeld)."
+    },
+    "errors": {
+      "generic": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "qr": {
+      "title": "Een persoonlijk Zalo-account koppelen",
+      "description": "Scan de QR-code met de Zalo-app op je telefoon.",
+      "imageAlt": "Zalo-aanmeld-QR-code",
+      "expiresIn": "De code verloopt over {seconds} s",
+      "step1": "Open de Zalo-app op je telefoon",
+      "step2": "Ga naar Instellingen en tik op de QR-scanner",
+      "step3": "Scan deze code en bevestig de aanmelding",
+      "noteParallel": "Een account kan tegelijk hier, in de Zalo-app op je telefoon en in Zalo voor desktop aangemeld blijven.",
+      "noteZaloWeb": "Open Zalo niet in een webbrowser (Zalo Web) zolang het account gekoppeld is.",
+      "noteOtherBrowser": "Zalo Web openen in een andere browser ontkoppelt het account hier.",
+      "noteReconnect": "Als het account ontkoppeld raakt of er geen antwoorden meer binnenkomen, scan dan een nieuwe QR-code.",
+      "noteRisk": "Dit is een onofficiële koppeling. Veel berichten versturen of vreemden berichten kan ertoe leiden dat Zalo het account beperkt.",
+      "newCode": "Nieuwe QR-code maken",
+      "expired": "De QR-code is verlopen. Maak een nieuwe.",
+      "declined": "De aanmelding is op de telefoon geweigerd.",
+      "cancelled": "De aanmelding is geannuleerd.",
+      "preparing": "QR-code wordt voorbereid…",
+      "scanned": "Gescand. Bevestig de aanmelding op je telefoon.",
+      "scannedBy": "Gescand door {name}. Bevestig de aanmelding op de telefoon.",
+      "errors": {
+        "channelDuplicated": "Dit Zalo-account is al gekoppeld aan een andere workspace.",
+        "channelLimitReached": "Je abonnement heeft geen ruimte voor nog een kanaal.",
+        "unknown": "Het Zalo-account kon niet worden gekoppeld. Probeer het opnieuw."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Zoek een telefoonnummer op Zalo met een persoonlijk Zalo-account.",
+      "account": "Zalo-account",
+      "accountCurrent": "Account van dit gesprek",
+      "phoneNumberHint": "Een nummer of een variabele zoals '{{phone_number}}'.",
+      "ifFound": "Als er een gebruiker is gevonden",
+      "addFriend": "Vriendschapsverzoek sturen",
+      "friendMessage": "Bericht bij het vriendschapsverzoek",
+      "createContact": "Als contact aanmaken",
+      "saveUserId": "Zalo-gebruikers-id opslaan in",
+      "saveName": "Zalo-naam opslaan in",
+      "saveAvatar": "Avatar opslaan in",
+      "findUserBranches": "Gelukt: een Zalo-gebruiker gebruikt dit nummer. Fout: niemand, of Zalo weigerde de zoekopdracht.",
+      "friendRequestDescription": "Stuur een vriendschapsverzoek vanaf het persoonlijke Zalo-account van dit gesprek.",
+      "otherUser": "Andere klant",
+      "zaloUserId": "Zalo-gebruikers-id",
+      "zaloUserIdHint": "Een Zalo-gebruikers-id of een variabele die er een bevat."
+    }
   },
   "telegram": {
     "description": "Met deze integratie kun je Telegram-bots maken.",

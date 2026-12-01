@@ -236,6 +236,24 @@ export const env = createEnv({
       .min(1)
       .max(1000)
       .default(10),
+    // Personal Zalo (docs/zalo-personal.md). QR logins mostly wait on a person,
+    // so many can run at once.
+    ZALO_PERSONAL_QR_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(200)
+      .default(20),
+    // How many accounts one worker process keeps a live Zalo socket for.
+    // Each replica takes up to this many; add replicas past it.
+    ZALO_PERSONAL_MAX_LISTENERS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(5000)
+      .default(200),
+    // Off: this process holds no Zalo socket (other replicas still can).
+    ZALO_PERSONAL_LISTENER_ENABLED: z.stringbool().default(true),
   },
   runtimeEnv: process.env,
   skipValidation: process.env.SKIP_ENV_CHECK === "true",

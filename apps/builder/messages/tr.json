@@ -1476,6 +1476,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Kişisel"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Jetonu",
@@ -3332,7 +3335,10 @@
       "findPlacesNearMe": "Yakınımdaki yerleri bul",
       "callPhoneNumber": "Telefon numarasını ara",
       "copyText": "Metni kopyala",
-      "sendChannelPost": "Gönderi gönder"
+      "sendChannelPost": "Gönderi gönder",
+      "zaloPersonal": "Zalo Kişisel",
+      "zaloPersonalFindUser": "Zalo kullanıcısı bul/ekle",
+      "zaloPersonalFriendRequest": "Zalo arkadaşlık isteği gönder"
     },
     "externalRequest": {
       "errors": {
@@ -5866,6 +5872,71 @@
       "disabled": "Devre dışı"
     },
     "refreshPermissions": "İzinleri yenile"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo hesabı bağlandı",
+    "renewed": "Zalo oturumu yenilendi",
+    "reconnected": "Zalo hesabı yeniden bağlandı",
+    "reconnect": "Yeniden bağla",
+    "scanAgain": "QR kodu yeniden tara",
+    "statusLabel": "Durum",
+    "status": {
+      "connected": "Bağlı",
+      "needsReauth": "Yeniden bağlanmalı",
+      "paused": "Duraklatıldı",
+      "disconnected": "Bağlantı kesildi"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo bu oturumu artık kabul etmiyor (çıkış yapıldı veya süresi doldu). Yeni bir QR kodu tarayın.",
+      "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır)."
+    },
+    "errors": {
+      "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
+    },
+    "qr": {
+      "title": "Kişisel Zalo hesabı bağla",
+      "description": "QR kodu telefonunuzdaki Zalo uygulamasıyla tarayın.",
+      "imageAlt": "Zalo giriş QR kodu",
+      "expiresIn": "Kodun süresi {seconds} sn içinde doluyor",
+      "step1": "Telefonunuzda Zalo uygulamasını açın",
+      "step2": "Ayarlar'a gidip QR tarayıcıya dokunun",
+      "step3": "Bu kodu tarayın ve girişi onaylayın",
+      "noteParallel": "Bir hesap aynı anda burada, Zalo mobil uygulamasında ve Zalo masaüstünde oturum açık kalabilir.",
+      "noteZaloWeb": "Bağlıyken Zalo'yu bir web tarayıcısında (Zalo Web) açmayın.",
+      "noteOtherBrowser": "Zalo Web'i başka bir tarayıcıda açmak buradaki hesabın bağlantısını keser.",
+      "noteReconnect": "Hesabın bağlantısı kesilirse veya yanıtlar gelmezse yeni bir QR kodu tarayın.",
+      "noteRisk": "Bu resmi olmayan bir bağlantıdır. Çok fazla mesaj göndermek veya tanımadığınız kişilere yazmak Zalo'nun hesabı kısıtlamasına neden olabilir.",
+      "newCode": "Yeni QR kodu oluştur",
+      "expired": "QR kodunun süresi doldu. Yeni bir tane oluşturun.",
+      "declined": "Giriş telefonda reddedildi.",
+      "cancelled": "Giriş iptal edildi.",
+      "preparing": "QR kodu hazırlanıyor…",
+      "scanned": "Tarandı. Girişi telefonunuzda onaylayın.",
+      "scannedBy": "{name} taradı. Girişi telefonda onaylayın.",
+      "errors": {
+        "channelDuplicated": "Bu Zalo hesabı zaten başka bir çalışma alanına bağlı.",
+        "channelLimitReached": "Planınızda başka bir kanal için yer yok.",
+        "unknown": "Zalo hesabı bağlanamadı. Lütfen tekrar deneyin."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Kişisel bir Zalo hesabıyla Zalo'da telefon numarası arayın.",
+      "account": "Zalo hesabı",
+      "accountCurrent": "Bu konuşmanın hesabı",
+      "phoneNumberHint": "Bir numara veya '{{phone_number}}' gibi bir değişken.",
+      "ifFound": "Kullanıcı bulunursa",
+      "addFriend": "Arkadaşlık isteği gönder",
+      "friendMessage": "Arkadaşlık isteği mesajı",
+      "createContact": "Kişi olarak oluştur",
+      "saveUserId": "Zalo kullanıcı kimliğini kaydet",
+      "saveName": "Zalo adını kaydet",
+      "saveAvatar": "Profil resmini kaydet",
+      "findUserBranches": "Başarılı: bu numarayı bir Zalo kullanıcısı kullanıyor. Hata: kimse kullanmıyor veya Zalo aramayı reddetti.",
+      "friendRequestDescription": "Bu konuşmanın kişisel Zalo hesabından arkadaşlık isteği gönderin.",
+      "otherUser": "Başka müşteri",
+      "zaloUserId": "Zalo kullanıcı kimliği",
+      "zaloUserIdHint": "Bir Zalo kullanıcı kimliği veya onu içeren bir değişken."
+    }
   },
   "telegram": {
     "description": "Bu entegrasyon, Telegram botları oluşturmanızı sağlar.",

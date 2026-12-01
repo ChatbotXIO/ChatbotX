@@ -1319,6 +1319,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo 個人"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "ボットトークン",
@@ -3175,7 +3178,10 @@
       "findPlacesNearMe": "近くの場所を探す",
       "callPhoneNumber": "電話番号に発信",
       "copyText": "テキストをコピー",
-      "sendChannelPost": "投稿を送信"
+      "sendChannelPost": "投稿を送信",
+      "zaloPersonal": "Zalo 個人",
+      "zaloPersonalFindUser": "Zaloユーザーを検索/追加",
+      "zaloPersonalFriendRequest": "Zaloの友達リクエストを送信"
     },
     "externalRequest": {
       "errors": {
@@ -5843,6 +5849,71 @@
       "disabled": "無効"
     },
     "refreshPermissions": "権限を更新"
+  },
+  "zaloPersonal": {
+    "connected": "Zaloアカウントを接続しました",
+    "renewed": "Zaloのログインを更新しました",
+    "reconnected": "Zaloアカウントを再接続しました",
+    "reconnect": "再接続",
+    "scanAgain": "QRコードを再スキャン",
+    "statusLabel": "ステータス",
+    "status": {
+      "connected": "接続済み",
+      "needsReauth": "再接続が必要",
+      "paused": "一時停止中",
+      "disconnected": "切断済み"
+    },
+    "lastError": {
+      "sessionExpired": "Zaloがこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。新しいQRコードをスキャンしてください。",
+      "sessionReplaced": "Zalo Webが別の場所で開かれたため、メッセージが止まりました。再接続すると再開します（そのZalo Webはログアウトされます）。"
+    },
+    "errors": {
+      "generic": "問題が発生しました。もう一度お試しください。"
+    },
+    "qr": {
+      "title": "Zalo個人アカウントを接続",
+      "description": "スマートフォンのZaloアプリでQRコードをスキャンしてください。",
+      "imageAlt": "ZaloログインQRコード",
+      "expiresIn": "コードの有効期限まで {seconds} 秒",
+      "step1": "スマートフォンでZaloアプリを開く",
+      "step2": "設定でQRスキャナーをタップ",
+      "step3": "このコードをスキャンしてログインを確認",
+      "noteParallel": "1つのアカウントは、ここ、Zaloモバイルアプリ、Zaloデスクトップ版で同時にログインできます。",
+      "noteZaloWeb": "接続中はウェブブラウザでZalo（Zalo Web）を開かないでください。",
+      "noteOtherBrowser": "別のブラウザでZalo Webを開くと、ここでのアカウント接続が切れます。",
+      "noteReconnect": "アカウントが切断された場合や返信が届かない場合は、新しいQRコードをスキャンしてください。",
+      "noteRisk": "これは非公式の接続です。大量のメッセージ送信や知らない相手へのメッセージで、Zaloによりアカウントが制限されることがあります。",
+      "newCode": "新しいQRコードを作成",
+      "expired": "QRコードの有効期限が切れました。新しいコードを作成してください。",
+      "declined": "スマートフォンでログインが拒否されました。",
+      "cancelled": "ログインがキャンセルされました。",
+      "preparing": "QRコードを準備しています…",
+      "scanned": "スキャンされました。スマートフォンでログインを確認してください。",
+      "scannedBy": "{name} がスキャンしました。スマートフォンでログインを確認してください。",
+      "errors": {
+        "channelDuplicated": "このZaloアカウントは既に別のワークスペースに接続されています。",
+        "channelLimitReached": "現在のプランでは追加のチャネルを作成できません。",
+        "unknown": "Zaloアカウントを接続できませんでした。もう一度お試しください。"
+      }
+    },
+    "steps": {
+      "findUserDescription": "Zalo個人アカウントで電話番号をZaloから検索します。",
+      "account": "Zaloアカウント",
+      "accountCurrent": "この会話のアカウント",
+      "phoneNumberHint": "番号、または '{{phone_number}}' などの変数。",
+      "ifFound": "ユーザーが見つかった場合",
+      "addFriend": "友達リクエストを送信",
+      "friendMessage": "友達リクエストのメッセージ",
+      "createContact": "連絡先として作成",
+      "saveUserId": "ZaloユーザーIDの保存先",
+      "saveName": "Zalo名の保存先",
+      "saveAvatar": "アバターの保存先",
+      "findUserBranches": "成功: この番号を使うZaloユーザーがいます。エラー: いない、またはZaloが検索を拒否しました。",
+      "friendRequestDescription": "この会話のZalo個人アカウントから友達リクエストを送信します。",
+      "otherUser": "別のお客様",
+      "zaloUserId": "ZaloユーザーID",
+      "zaloUserIdHint": "ZaloユーザーID、またはそれを保持する変数。"
+    }
   },
   "telegram": {
     "description": "この連携を使用すると、Telegramボットを作成できます。",

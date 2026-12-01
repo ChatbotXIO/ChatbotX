@@ -107,6 +107,8 @@ import whatsappCallButtonStep from "./whatsapp-call-button"
 import whatsappFlowStep from "./whatsapp-flow"
 import whatsappLocationStep from "./whatsapp-location"
 import whatsappOptionListStep from "./whatsapp-option-list"
+import { zaloPersonalFindUserStep } from "./zalo-personal-find-user"
+import { zaloPersonalFriendRequestStep } from "./zalo-personal-friend-request"
 
 // biome-ignore lint/suspicious/noExplicitAny: wip
 export const allSteps: Record<StepType, StepDefinition<any> | undefined> = {
@@ -226,6 +228,8 @@ export const allSteps: Record<StepType, StepDefinition<any> | undefined> = {
   [stepTypes.enum.enableMessengerComposer]: enableMessengerComposerStep,
   [stepTypes.enum.disableMessengerComposer]: disableMessengerComposerStep,
   [stepTypes.enum.setMessengerPersona]: setMessengerPersonaStep,
+  [stepTypes.enum.zaloPersonalFindUser]: zaloPersonalFindUserStep,
+  [stepTypes.enum.zaloPersonalFriendRequest]: zaloPersonalFriendRequestStep,
   [stepTypes.enum.updateMessengerContactData]: updateMessengerContactDataStep,
   [stepTypes.enum.evaluateDecision]: evaluateDecisionStep,
 }

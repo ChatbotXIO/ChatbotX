@@ -6,6 +6,7 @@ import {
   SiMessenger,
   SiMeta,
   SiN8n,
+  SiZalo,
 } from "@icons-pack/react-simple-icons"
 import {
   ArchiveIcon,
@@ -40,6 +41,7 @@ import {
   PackageOpenIcon,
   SaveIcon,
   SaveOffIcon,
+  SearchIcon,
   SheetIcon,
   ShuffleIcon,
   SquareKanbanIcon,
@@ -49,6 +51,7 @@ import {
   TicketPercentIcon,
   TrophyIcon,
   UserIcon,
+  UserPlusIcon,
   UserRoundXIcon,
   WebhookIcon,
   ZapIcon,
@@ -700,6 +703,23 @@ export const performActionMenus = (t: TranslationFn): MenuItem[] => [
         label: t("flows.actions.updateMessengerContactData"),
         icon: CloudDownloadIcon,
         stepType: stepTypes.enum.updateMessengerContactData,
+      },
+    ],
+  },
+  {
+    label: t("flows.actions.zaloPersonal"),
+    icon: SiZalo,
+    stepType: null,
+    children: [
+      {
+        label: t("flows.actions.zaloPersonalFindUser"),
+        icon: SearchIcon,
+        stepType: stepTypes.enum.zaloPersonalFindUser,
+      },
+      {
+        label: t("flows.actions.zaloPersonalFriendRequest"),
+        icon: UserPlusIcon,
+        stepType: stepTypes.enum.zaloPersonalFriendRequest,
       },
     ],
   },

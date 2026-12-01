@@ -4767,5 +4767,50 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "operationId": "zaloChannels.updateTagSync",
     "path": "/v1/zalo-channels/{id}/tag-sync",
   },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.cancelQrLogin",
+    "path": "/v1/zalo-personal/qr-logins/{id}/cancel",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "zaloPersonal.delete",
+    "path": "/v1/zalo-personal/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.findUser",
+    "path": "/v1/zalo-personal/{id}/find-user",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.get",
+    "path": "/v1/zalo-personal/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.getQrLogin",
+    "path": "/v1/zalo-personal/qr-logins/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.list",
+    "path": "/v1/zalo-personal",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.reconnect",
+    "path": "/v1/zalo-personal/{id}/reconnect",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.sendFriendRequest",
+    "path": "/v1/zalo-personal/{id}/friend-requests",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.startQrLogin",
+    "path": "/v1/zalo-personal/qr-logins",
+  },
 ]
 `;

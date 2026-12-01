@@ -1518,6 +1518,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Token",
@@ -4065,7 +4068,10 @@
       "findPlacesNearMe": "Find places near me",
       "callPhoneNumber": "Call Phone Number",
       "copyText": "Copy Text",
-      "sendChannelPost": "Send a post"
+      "sendChannelPost": "Send a post",
+      "zaloPersonal": "Zalo Personal",
+      "zaloPersonalFindUser": "Find/Add Zalo user",
+      "zaloPersonalFriendRequest": "Send Zalo friend request"
     },
     "externalRequest": {
       "errors": {
@@ -6599,6 +6605,71 @@
       "disabled": "Disabled"
     },
     "refreshPermissions": "Refresh permissions"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo account connected",
+    "renewed": "Zalo login renewed",
+    "reconnected": "Zalo account reconnected",
+    "reconnect": "Reconnect",
+    "scanAgain": "Scan QR again",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Connected",
+      "needsReauth": "Needs reconnecting",
+      "paused": "Paused",
+      "disconnected": "Disconnected"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo no longer accepts this login (logged out or expired). Scan a new QR code.",
+      "sessionReplaced": "Zalo Web was opened elsewhere, so messages stopped. Reconnect to resume (this signs that Zalo Web out)."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    },
+    "qr": {
+      "title": "Connect a Zalo personal account",
+      "description": "Scan the QR code with the Zalo app on your phone.",
+      "imageAlt": "Zalo login QR code",
+      "expiresIn": "The code expires in {seconds}s",
+      "step1": "Open the Zalo app on your phone",
+      "step2": "Go to Settings and tap the QR scanner",
+      "step3": "Scan this code and confirm the login",
+      "noteParallel": "One account can stay signed in here, in the Zalo mobile app and in Zalo for desktop at the same time.",
+      "noteZaloWeb": "While connected, do not open Zalo in a web browser (Zalo Web).",
+      "noteOtherBrowser": "Opening Zalo Web in another browser disconnects the account here.",
+      "noteReconnect": "If the account disconnects or replies stop arriving, scan a new QR code to reconnect.",
+      "noteRisk": "This is an unofficial connection. Sending a lot of messages or messaging strangers can get the account restricted by Zalo.",
+      "newCode": "Create a new QR code",
+      "expired": "The QR code expired. Create a new one.",
+      "declined": "The login was declined on the phone.",
+      "cancelled": "The login was cancelled.",
+      "preparing": "Preparing the QR code…",
+      "scanned": "Scanned. Confirm the login on your phone.",
+      "scannedBy": "Scanned by {name}. Confirm the login on the phone.",
+      "errors": {
+        "channelDuplicated": "This Zalo account is already connected to another workspace.",
+        "channelLimitReached": "Your plan has no room for another channel.",
+        "unknown": "The Zalo account could not be connected. Please try again."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Look up a phone number on Zalo with a personal Zalo account.",
+      "account": "Zalo account",
+      "accountCurrent": "This conversation's account",
+      "phoneNumberHint": "A number or a variable such as '{{phone_number}}'.",
+      "ifFound": "If a user is found",
+      "addFriend": "Send a friend request",
+      "friendMessage": "Friend request message",
+      "createContact": "Create as a contact",
+      "saveUserId": "Save the Zalo user id to",
+      "saveName": "Save the Zalo name to",
+      "saveAvatar": "Save the avatar to",
+      "findUserBranches": "Success: a Zalo user uses this number. Error: none does, or Zalo refused the lookup.",
+      "friendRequestDescription": "Send a friend request from this conversation's Zalo personal account.",
+      "otherUser": "Another customer",
+      "zaloUserId": "Zalo user id",
+      "zaloUserIdHint": "A Zalo user id or a variable holding one."
+    }
   },
   "telegram": {
     "description": "This integration lets you create Telegram bots.",

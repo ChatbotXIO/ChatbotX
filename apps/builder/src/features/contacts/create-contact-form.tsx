@@ -41,6 +41,7 @@ const userIdPlaceholderKey = (channel: ChannelType) => {
     case channelTypes.enum.tiktok:
       return "fields.userId.placeholders.tiktok"
     case channelTypes.enum.zalo:
+    case channelTypes.enum.zaloPersonal:
       return "fields.userId.placeholders.zalo"
     default:
       return

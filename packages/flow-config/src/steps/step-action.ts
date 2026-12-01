@@ -154,6 +154,10 @@ export const stepTypes = z.enum([
 
   // More options
   "findPlacesNearMe",
+
+  // Zalo personal account operations
+  "zaloPersonalFindUser",
+  "zaloPersonalFriendRequest",
 ])
 
 export type StepType = z.infer<typeof stepTypes>

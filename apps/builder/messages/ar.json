@@ -1476,6 +1476,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo الشخصي"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "رمز البوت",
@@ -3332,7 +3335,10 @@
       "findPlacesNearMe": "البحث عن أماكن بالقرب مني",
       "callPhoneNumber": "الاتصال برقم هاتف",
       "copyText": "نسخ النص",
-      "sendChannelPost": "إرسال منشور"
+      "sendChannelPost": "إرسال منشور",
+      "zaloPersonal": "Zalo الشخصي",
+      "zaloPersonalFindUser": "البحث عن مستخدم Zalo/إضافته",
+      "zaloPersonalFriendRequest": "إرسال طلب صداقة على Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -5866,6 +5872,71 @@
       "disabled": "معطّلة"
     },
     "refreshPermissions": "تحديث الأذونات"
+  },
+  "zaloPersonal": {
+    "connected": "تم ربط حساب Zalo",
+    "renewed": "تم تجديد تسجيل الدخول إلى Zalo",
+    "reconnected": "تمت إعادة ربط حساب Zalo",
+    "reconnect": "إعادة الربط",
+    "scanAgain": "مسح رمز QR مرة أخرى",
+    "statusLabel": "الحالة",
+    "status": {
+      "connected": "متصل",
+      "needsReauth": "يحتاج إلى إعادة الربط",
+      "paused": "متوقف مؤقتًا",
+      "disconnected": "غير متصل"
+    },
+    "lastError": {
+      "sessionExpired": "لم يعد Zalo يقبل تسجيل الدخول هذا (تم تسجيل الخروج أو انتهت صلاحيته). امسح رمز QR جديدًا.",
+      "sessionReplaced": "تم فتح Zalo Web في مكان آخر فتوقفت الرسائل. أعد الربط للمتابعة (سيتم تسجيل الخروج من Zalo Web ذلك)."
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "qr": {
+      "title": "ربط حساب Zalo شخصي",
+      "description": "امسح رمز QR باستخدام تطبيق Zalo على هاتفك.",
+      "imageAlt": "رمز QR لتسجيل الدخول إلى Zalo",
+      "expiresIn": "تنتهي صلاحية الرمز خلال {seconds} ثانية",
+      "step1": "افتح تطبيق Zalo على هاتفك",
+      "step2": "انتقل إلى الإعدادات واضغط على ماسح QR",
+      "step3": "امسح هذا الرمز وأكّد تسجيل الدخول",
+      "noteParallel": "يمكن أن يبقى الحساب مسجّل الدخول هنا وفي تطبيق Zalo للهاتف وZalo لسطح المكتب في الوقت نفسه.",
+      "noteZaloWeb": "أثناء الربط، لا تفتح Zalo في متصفح الويب (Zalo Web).",
+      "noteOtherBrowser": "فتح Zalo Web في متصفح آخر يفصل الحساب هنا.",
+      "noteReconnect": "إذا انفصل الحساب أو توقفت الردود عن الوصول، امسح رمز QR جديدًا.",
+      "noteRisk": "هذا اتصال غير رسمي. إرسال الكثير من الرسائل أو مراسلة الغرباء قد يدفع Zalo إلى تقييد الحساب.",
+      "newCode": "إنشاء رمز QR جديد",
+      "expired": "انتهت صلاحية رمز QR. أنشئ رمزًا جديدًا.",
+      "declined": "تم رفض تسجيل الدخول على الهاتف.",
+      "cancelled": "تم إلغاء تسجيل الدخول.",
+      "preparing": "جارٍ تجهيز رمز QR…",
+      "scanned": "تم المسح. أكّد تسجيل الدخول على هاتفك.",
+      "scannedBy": "مسحه {name}. أكّد تسجيل الدخول على الهاتف.",
+      "errors": {
+        "channelDuplicated": "حساب Zalo هذا مرتبط بالفعل بمساحة عمل أخرى.",
+        "channelLimitReached": "لا تتيح خطتك إضافة قناة أخرى.",
+        "unknown": "تعذّر ربط حساب Zalo. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "steps": {
+      "findUserDescription": "ابحث عن رقم هاتف على Zalo باستخدام حساب Zalo شخصي.",
+      "account": "حساب Zalo",
+      "accountCurrent": "حساب هذه المحادثة",
+      "phoneNumberHint": "رقم أو متغير مثل '{{phone_number}}'.",
+      "ifFound": "إذا تم العثور على مستخدم",
+      "addFriend": "إرسال طلب صداقة",
+      "friendMessage": "رسالة طلب الصداقة",
+      "createContact": "الإنشاء كجهة اتصال",
+      "saveUserId": "حفظ معرّف مستخدم Zalo في",
+      "saveName": "حفظ اسم Zalo في",
+      "saveAvatar": "حفظ الصورة الرمزية في",
+      "findUserBranches": "نجاح: يستخدم مستخدم Zalo هذا الرقم. خطأ: لا أحد، أو رفض Zalo البحث.",
+      "friendRequestDescription": "أرسل طلب صداقة من حساب Zalo الشخصي لهذه المحادثة.",
+      "otherUser": "عميل آخر",
+      "zaloUserId": "معرّف مستخدم Zalo",
+      "zaloUserIdHint": "معرّف مستخدم Zalo أو متغير يحتوي عليه."
+    }
   },
   "telegram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Telegram.",

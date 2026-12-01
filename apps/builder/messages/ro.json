@@ -179,7 +179,10 @@
       "findPlacesNearMe": "Găsește locuri în apropiere",
       "callPhoneNumber": "Apelează un număr de telefon",
       "copyText": "Copiază textul",
-      "sendChannelPost": "Trimite o postare"
+      "sendChannelPost": "Trimite o postare",
+      "zaloPersonal": "Zalo Personal",
+      "zaloPersonalFindUser": "Găsește/adaugă utilizator Zalo",
+      "zaloPersonalFriendRequest": "Trimite cerere de prietenie Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -2750,6 +2753,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo Personal"
     },
     "telegram": {
       "label": "Telegram",
@@ -5866,6 +5872,71 @@
       "disabled": "Dezactivat"
     },
     "refreshPermissions": "Reîmprospătează permisiunile"
+  },
+  "zaloPersonal": {
+    "connected": "Cont Zalo conectat",
+    "renewed": "Autentificare Zalo reînnoită",
+    "reconnected": "Cont Zalo reconectat",
+    "reconnect": "Reconectează",
+    "scanAgain": "Scanează din nou codul QR",
+    "statusLabel": "Stare",
+    "status": {
+      "connected": "Conectat",
+      "needsReauth": "Necesită reconectare",
+      "paused": "Întrerupt",
+      "disconnected": "Deconectat"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo nu mai acceptă această autentificare (deconectat sau expirat). Scanează un cod QR nou.",
+      "sessionReplaced": "Zalo Web a fost deschis în altă parte, așa că mesajele s-au oprit. Reconectează pentru a continua (acel Zalo Web va fi deconectat)."
+    },
+    "errors": {
+      "generic": "A apărut o eroare. Încearcă din nou."
+    },
+    "qr": {
+      "title": "Conectează un cont Zalo personal",
+      "description": "Scanează codul QR cu aplicația Zalo de pe telefon.",
+      "imageAlt": "Cod QR de autentificare Zalo",
+      "expiresIn": "Codul expiră în {seconds} s",
+      "step1": "Deschide aplicația Zalo pe telefon",
+      "step2": "Mergi la Setări și atinge scanerul QR",
+      "step3": "Scanează acest cod și confirmă autentificarea",
+      "noteParallel": "Un cont poate rămâne autentificat aici, în aplicația mobilă Zalo și în Zalo pentru desktop în același timp.",
+      "noteZaloWeb": "Cât timp este conectat, nu deschide Zalo într-un browser web (Zalo Web).",
+      "noteOtherBrowser": "Deschiderea Zalo Web în alt browser deconectează contul de aici.",
+      "noteReconnect": "Dacă contul se deconectează sau răspunsurile nu mai sosesc, scanează un cod QR nou.",
+      "noteRisk": "Aceasta este o conexiune neoficială. Trimiterea multor mesaje sau scrierea către necunoscuți poate face ca Zalo să restricționeze contul.",
+      "newCode": "Creează un cod QR nou",
+      "expired": "Codul QR a expirat. Creează unul nou.",
+      "declined": "Autentificarea a fost refuzată pe telefon.",
+      "cancelled": "Autentificarea a fost anulată.",
+      "preparing": "Se pregătește codul QR…",
+      "scanned": "Scanat. Confirmă autentificarea pe telefon.",
+      "scannedBy": "Scanat de {name}. Confirmă autentificarea pe telefon.",
+      "errors": {
+        "channelDuplicated": "Acest cont Zalo este deja conectat la alt spațiu de lucru.",
+        "channelLimitReached": "Planul tău nu mai are loc pentru alt canal.",
+        "unknown": "Contul Zalo nu a putut fi conectat. Încearcă din nou."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Caută un număr de telefon pe Zalo cu un cont Zalo personal.",
+      "account": "Cont Zalo",
+      "accountCurrent": "Contul acestei conversații",
+      "phoneNumberHint": "Un număr sau o variabilă precum '{{phone_number}}'.",
+      "ifFound": "Dacă este găsit un utilizator",
+      "addFriend": "Trimite cerere de prietenie",
+      "friendMessage": "Mesajul cererii de prietenie",
+      "createContact": "Creează ca persoană de contact",
+      "saveUserId": "Salvează id-ul Zalo în",
+      "saveName": "Salvează numele Zalo în",
+      "saveAvatar": "Salvează avatarul în",
+      "findUserBranches": "Succes: un utilizator Zalo folosește acest număr. Eroare: nimeni, sau Zalo a refuzat căutarea.",
+      "friendRequestDescription": "Trimite o cerere de prietenie din contul Zalo personal al acestei conversații.",
+      "otherUser": "Alt client",
+      "zaloUserId": "Id utilizator Zalo",
+      "zaloUserIdHint": "Un id de utilizator Zalo sau o variabilă care conține unul."
+    }
   },
   "telegram": {
     "description": "Această integrare îți permite să creezi boți Telegram.",

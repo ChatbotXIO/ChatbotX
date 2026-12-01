@@ -16,6 +16,8 @@ export const TRANSLATION_CHANNEL_MAX_LENGTH: Record<ChannelType, number> = {
   messenger: 2000,
   whatsapp: 4096,
   zalo: 2000,
+  // Longer replies are split into several messages by the channel.
+  zaloPersonal: 2000,
   smtp: 50_000,
   telegram: 4096,
   instagram: 1000,

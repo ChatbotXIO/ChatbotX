@@ -133,6 +133,8 @@ const stepExecutionKinds = {
   disableMessengerComposer: "worker",
   setMessengerPersona: "worker",
   updateMessengerContactData: "worker",
+  zaloPersonalFindUser: "worker",
+  zaloPersonalFriendRequest: "worker",
 } as const satisfies Record<StepType, StepExecutionKind>
 
 export const channelDeliverableStepTypes = [

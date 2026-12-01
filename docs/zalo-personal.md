@@ -1,0 +1,88 @@
+# Zalo personal channel (`zaloPersonal`)
+
+A personal Zalo account (a person's own Zalo, not a Zalo Official Account) used as an inbox. It is connected by scanning a QR code, like signing in to Zalo Web. Package: `integrations/zalo-personal` (`@chatbotx.io/integration-zalo-personal`), table `IntegrationZaloPersonal`. Public API: `zaloPersonal.*` (CLI: `chatbotx zalo-personal …`).
+
+## Unofficial: read before shipping
+
+Zalo has no API for personal accounts. The channel uses the community library [`zca-js`](https://github.com/RFS-ADRENO/zca-js) (MIT), which speaks Zalo Web's private protocol:
+
+- Zalo can change that protocol at any time and break the channel. The version is pinned (`zca-js: 2.2.0` in the `pnpm-workspace.yaml` catalog); upgrade deliberately and test against a real account.
+- Zalo restricts or locks accounts that send a lot, message strangers, send many friend requests or look up many phone numbers. Nothing here enforces a quota beyond Zalo's own refusals (mapped to `RATE_LIMITED`). Broadcasts are deliberately not offered for this channel.
+- Using an unofficial client may break Zalo's terms. That is a product decision, not a technical one.
+
+## What it does
+
+| Area | Behavior |
+|---|---|
+| Connect | QR login driven by the worker (see below). Scanning an account the workspace already has renews its login on the same inbox. One account belongs to one workspace (`IntegrationZaloPersonal_zaloUserId_key`). |
+| Receive | 1:1 chats only: group messages, recalls and the owner's own "My Cloud" notes are dropped. Text, photo (HD link preferred), GIF, video, voice, file, sticker (`[sticker]`), link and contact card (as text), location. Media is copied to storage; when that fails (too large: > 25 MB, or Zalo slow) the message keeps Zalo's CDN link instead of being lost. |
+| Owner's own messages | Messages the owner types on the phone or desktop arrive as echoes (`messageType: outgoing`, `incomingMessageEcho` on the `low` queue). They show in the inbox and run "Page" keyword rules (the SmaxAI "Keywords → tin của chính chủ" trigger). Echoes of ChatbotX's own sends are dropped (see "Echo dedup"). |
+| Send | Inbox, AI agents and flows: text (split at 2 000 characters), photos (albums of up to 10), GIF, files. Video and audio steps go out as files: Zalo Web's video message needs a thumbnail URL and its voice message a Zalo-hosted file. No buttons or quick replies. |
+| Flow policy | `packages/flow-config/src/channel-rules/policies/zalo-personal.ts`: text ≤ 640 characters (the product's card limit), every media step `noButtons` (publish rejects a button instead of dropping it). |
+| Typing | The `typing` step sends Zalo's typing event; a failure is only logged. |
+| Profile | `contact.getProfile` reads the contact's name, avatar, phone and gender (`getUserInfo`). |
+| Flow steps | `zaloPersonalFindUser` (Find/Add ZaloUser) and `zaloPersonalFriendRequest` (ZaloUser Request Friend), below. |
+| Triggers | Welcome, default reply, keywords, tag and Bot API triggers are channel-agnostic and work as on any inbox. |
+
+## Stored login
+
+`IntegrationZaloPersonal.auth` is `{ authType: "custom", zaloUserId, session }`. `session` is the Zalo Web session (cookies, device id, user agent) encrypted with `encryptUtils` (AES-GCM, AAD `zaloPersonal:<zaloUserId>`, so a blob copied onto another account's row does not decrypt). It is never logged or returned by an API. The connect path records the authorization backup (`userService.recordConnectionAuthorization`, invariant 26). Disconnecting deletes the row and with it the session; the `Connection` row stays (`keep_row`) so a later scan revives it.
+
+## QR login
+
+1. `zaloPersonal.startQrLogin` (UI: the settings page dialog) checks channel visibility and creates a login in Redis (`zaloPersonalQrSessionStore`, 10-minute TTL), then queues `qrLogin` on the dedicated `zaloPersonal` queue (one attempt; a retry would show a QR nobody asked for). A new login in the workspace cancels the previous one.
+2. The worker (`apps/worker/src/zalo-personal/qr-login.ts`) runs `zca-js` `loginQR` and writes each step: `qr` (base64 PNG, expires after about 100 s), `scanned`, then `connected` / `expired` / `declined` / `cancelled` / `failed` (`errorCode`: `channelDuplicated`, `channelLimitReached`, `unknown`). It polls a cancel flag every 2 s and aborts on worker shutdown. A login never runs longer than 3 minutes.
+3. The client polls `zaloPersonal.getQrLogin` every 2–3 s. In the builder, start, poll, cancel and reconnect require the workspace `superAdmin` permission (the QR signs an account into the workspace).
+
+## Listener supervisor
+
+Zalo pushes nothing over HTTP: each connected account needs a live Zalo Web socket. `apps/worker/src/zalo-personal/listener-supervisor.ts` runs in every worker process that loads the `zaloPersonal` entry (`worker core`, `worker standalone`, or `worker zalo-personal`):
+
+- Every 20 s it reads the accounts whose `Connection` is active, claims free ones with a Redis lease (`zalo-personal:listener:<id>`, 60 s, renewed each sweep, owner-checked renew/release) up to `ZALO_PERSONAL_MAX_LISTENERS` per process, and opens their sockets. Exactly one process holds an account: two sockets make Zalo close one, which would look like the user opening Zalo Web.
+- It closes sockets of accounts that left the active set, restarts one whose login changed (a new QR scan), and drops one whose lease it lost.
+- Socket ends:
+  - `replaced` (close code 3000/3003: chat.zalo.me opened elsewhere) while the lease is still ours → `lastError: session_replaced` and the connection becomes `needs_reauth`, so no replica keeps retrying and kicking the user out. "Reconnect" (`zaloPersonal.reconnect`) checks the session with Zalo and makes it active again. If another replica holds the lease, it is our own takeover and nothing is marked.
+  - a login Zalo refuses → `lastError: session_expired`, `needs_reauth`; only a new QR scan fixes it.
+  - any other close → retried after 5 s, 30 s, 2 min, then every 5 min.
+- After `stop()`, a reconnect the library starts on its own is closed at once (`zca-js` may retry a manual close).
+- Messages are queued with job id `zalop-<zaloUserId>-<msgId>`: `incomingMessage` for the contact's, `incomingMessageEcho` for the owner's.
+
+Env (`apps/worker/src/env.ts`): `ZALO_PERSONAL_QR_CONCURRENCY` (20), `ZALO_PERSONAL_MAX_LISTENERS` (200 per process; add replicas past it), `ZALO_PERSONAL_LISTENER_ENABLED` (true; false keeps a process from holding sockets).
+
+## Sending and echo dedup
+
+Any worker process can send: it logs in with the stored session over HTTP (cached per process for 10 minutes, keyed by the session's IV so a new scan is picked up; a failed login is never cached) and does not touch the listener socket. A login Zalo refuses marks the connection offline (`authStore.markOffline`). Media for outgoing messages is downloaded through the SSRF-vetted `guardedGet` (no private addresses, every redirect re-checked, ≤ 25 MB) because Zalo Web uploads bytes, not URLs.
+
+Every message ID a send returns is stored for 10 minutes (`ctx.ephemeral`, key `own:<msgId>`). The receive path drops an echo with a stored ID before it downloads anything. An echo that wins the race is still deduplicated by its `sourceId` and `isEchoOfOwnSend`.
+
+## Flow steps
+
+- **Find/Add ZaloUser** (`zaloPersonalFindUser`): looks a phone number (variables allowed) up with the chosen account, or the conversation's own one when `inboxId` is null. Success = a Zalo user uses the number; error = nobody does, the number is not valid, there is no account, or Zalo refused. On success it optionally saves the user's Zalo ID, name and avatar to custom fields of the contact running the flow, creates the user as a contact of the account's inbox (`integrationZaloPersonalService.findOrCreateContact`, source `direct`), and sends a friend request. A failing extra never changes the branch.
+- **ZaloUser Request Friend** (`zaloPersonalFriendRequest`): from the conversation's account, to the current contact or to another Zalo user ID (variables allowed), with a required greeting (≤ 150 characters). Runs only on a Zalo personal conversation.
+
+The three field IDs are registered as `customField` references (`reference-fields.ts`), so templates and flow import remap them.
+
+## Public API
+
+| Operation | Route |
+|---|---|
+| `startQrLogin` | `POST /v1/zalo-personal/qr-logins` |
+| `getQrLogin` | `GET /v1/zalo-personal/qr-logins/{id}` |
+| `cancelQrLogin` | `POST /v1/zalo-personal/qr-logins/{id}/cancel` |
+| `list`, `get` | `GET /v1/zalo-personal`, `GET /v1/zalo-personal/{id}` |
+| `reconnect` | `POST /v1/zalo-personal/{id}/reconnect` |
+| `delete` | `DELETE /v1/zalo-personal/{id}` |
+| `findUser` | `POST /v1/zalo-personal/{id}/find-user` |
+| `sendFriendRequest` | `POST /v1/zalo-personal/{id}/friend-requests` |
+
+Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimited` (429), `zaloPersonalUnavailable` (503) and `zaloPersonalRequestFailed` (400). The generic `POST /v1/connections` refuses this provider (`connectionWrongStrategy`): a QR scan is the only way in.
+
+## Deploy
+
+1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
+2. Deploy the worker with the `zaloPersonal` entry (it is in `core`/`standalone`). Size replicas by `ZALO_PERSONAL_MAX_LISTENERS`.
+3. Deploy the builder.
+
+## Not supported (yet)
+
+Group chats, sending stickers or voice messages, message recalls and reactions, broadcasts, buttons and quick replies, Bot API triggers specific to Zalo personal, reading old history at connect.

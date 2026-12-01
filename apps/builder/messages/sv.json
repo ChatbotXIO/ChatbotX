@@ -3990,6 +3990,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Personlig"
+    },
     "bookingCalendar": {
       "label": "Bokningskalender"
     },
@@ -4336,7 +4339,10 @@
       "findPlacesNearMe": "Hitta platser nära mig",
       "callPhoneNumber": "Ring ett telefonnummer",
       "copyText": "Kopiera text",
-      "sendChannelPost": "Skicka ett inlägg"
+      "sendChannelPost": "Skicka ett inlägg",
+      "zaloPersonal": "Zalo Personlig",
+      "zaloPersonalFindUser": "Hitta/lägg till Zalo-användare",
+      "zaloPersonalFriendRequest": "Skicka vänförfrågan på Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -8696,6 +8702,71 @@
     },
     "title": "Zalo OA",
     "refreshPermissions": "Uppdatera behörigheter"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo-kontot är anslutet",
+    "renewed": "Zalo-inloggningen förnyad",
+    "reconnected": "Zalo-kontot återanslutet",
+    "reconnect": "Återanslut",
+    "scanAgain": "Skanna QR-koden igen",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Ansluten",
+      "needsReauth": "Behöver återanslutas",
+      "paused": "Pausad",
+      "disconnected": "Frånkopplad"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo godtar inte längre den här inloggningen (utloggad eller utgången). Skanna en ny QR-kod.",
+      "sessionReplaced": "Zalo Web öppnades någon annanstans, så meddelandena stoppades. Återanslut för att fortsätta (det Zalo Web loggas ut)."
+    },
+    "errors": {
+      "generic": "Något gick fel. Försök igen."
+    },
+    "qr": {
+      "title": "Anslut ett personligt Zalo-konto",
+      "description": "Skanna QR-koden med Zalo-appen i din telefon.",
+      "imageAlt": "QR-kod för Zalo-inloggning",
+      "expiresIn": "Koden går ut om {seconds} s",
+      "step1": "Öppna Zalo-appen i telefonen",
+      "step2": "Gå till Inställningar och tryck på QR-skannern",
+      "step3": "Skanna den här koden och bekräfta inloggningen",
+      "noteParallel": "Ett konto kan vara inloggat här, i Zalo-mobilappen och i Zalo för dator samtidigt.",
+      "noteZaloWeb": "Öppna inte Zalo i en webbläsare (Zalo Web) medan kontot är anslutet.",
+      "noteOtherBrowser": "Om du öppnar Zalo Web i en annan webbläsare kopplas kontot från här.",
+      "noteReconnect": "Om kontot kopplas från eller svar slutar komma, skanna en ny QR-kod.",
+      "noteRisk": "Det här är en inofficiell anslutning. Att skicka många meddelanden eller skriva till okända kan få Zalo att begränsa kontot.",
+      "newCode": "Skapa en ny QR-kod",
+      "expired": "QR-koden har gått ut. Skapa en ny.",
+      "declined": "Inloggningen nekades i telefonen.",
+      "cancelled": "Inloggningen avbröts.",
+      "preparing": "Förbereder QR-koden…",
+      "scanned": "Skannad. Bekräfta inloggningen i telefonen.",
+      "scannedBy": "Skannad av {name}. Bekräfta inloggningen i telefonen.",
+      "errors": {
+        "channelDuplicated": "Det här Zalo-kontot är redan anslutet till en annan arbetsyta.",
+        "channelLimitReached": "Din plan har inte plats för ytterligare en kanal.",
+        "unknown": "Zalo-kontot kunde inte anslutas. Försök igen."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Sök ett telefonnummer på Zalo med ett personligt Zalo-konto.",
+      "account": "Zalo-konto",
+      "accountCurrent": "Den här konversationens konto",
+      "phoneNumberHint": "Ett nummer eller en variabel som '{{phone_number}}'.",
+      "ifFound": "Om en användare hittas",
+      "addFriend": "Skicka vänförfrågan",
+      "friendMessage": "Meddelande med vänförfrågan",
+      "createContact": "Skapa som kontakt",
+      "saveUserId": "Spara Zalo-användar-id i",
+      "saveName": "Spara Zalo-namnet i",
+      "saveAvatar": "Spara profilbilden i",
+      "findUserBranches": "Lyckades: en Zalo-användare har det här numret. Fel: ingen har det, eller Zalo nekade sökningen.",
+      "friendRequestDescription": "Skicka en vänförfrågan från den här konversationens personliga Zalo-konto.",
+      "otherUser": "Annan kund",
+      "zaloUserId": "Zalo-användar-id",
+      "zaloUserIdHint": "Ett Zalo-användar-id eller en variabel som innehåller ett."
+    }
   },
   "bookingWebview": {
     "metadataTitle": "Boka tid",

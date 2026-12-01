@@ -38,6 +38,8 @@ export const INBOX_IMAGE_SUPPORT: Record<
   telegram: { message: 10, comment: 0, privateReply: 0 },
   line: { message: 10, comment: 0, privateReply: 0 },
   zalo: { message: 10, comment: 0, privateReply: 0 },
+  // One Zalo message carries at most ten photos.
+  zaloPersonal: { message: 10, comment: 0, privateReply: 0 },
   webchat: { message: 10, comment: 0, privateReply: 0 },
   api: { message: 10, comment: 0, privateReply: 0 },
   omnichannel: { message: 10, comment: 0, privateReply: 0 },

@@ -98,6 +98,7 @@ export const errorLogProviderLabels = {
   smtp: "Email",
   telegram: "Telegram",
   line: "LINE",
+  zaloPersonal: "Zalo Personal",
   instagram: "Instagram",
   threads: "Threads",
   tiktok: "TikTok",

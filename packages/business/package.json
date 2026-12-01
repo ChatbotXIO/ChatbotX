@@ -81,6 +81,7 @@
     "./net/feed-article-image": "./src/net/feed-article-image.ts",
     "./net/feed-fetch": "./src/net/feed-fetch.ts",
     "./net/feed-image-import": "./src/net/feed-image-import.ts",
+    "./net/guarded-get": "./src/net/guarded-get.ts",
     "./net/safe-image": "./src/net/safe-image.ts",
     "./net/ssrf-guard": "./src/net/ssrf-guard.ts",
     "./platform-admin/startup": "./src/platform-admin/startup.ts",

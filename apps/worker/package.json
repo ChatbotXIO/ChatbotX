@@ -30,6 +30,7 @@
     "worker:sequence-scheduler": "dotenv -e ../../.env -- tsx --watch src/sequence-scheduler/worker.ts",
     "worker:trigger": "dotenv -e ../../.env -- tsx --watch src/trigger/worker.ts",
     "worker:webhook": "dotenv -e ../../.env -- tsx --watch src/webhook/worker.ts",
+    "worker:zalo-personal": "dotenv -e ../../.env -- tsx --watch src/zalo-personal/worker.ts",
     "test:db": "dotenv -e ../../.env -- vitest run --config vitest.integration.config.ts --dir __tests__/integration"
   },
   "keywords": [],
@@ -76,6 +77,7 @@
     "@chatbotx.io/integration-webchat": "workspace:*",
     "@chatbotx.io/integration-whatsapp": "workspace:*",
     "@chatbotx.io/integration-zalo": "workspace:*",
+    "@chatbotx.io/integration-zalo-personal": "workspace:*",
     "@chatbotx.io/logger": "workspace:*",
     "@chatbotx.io/mail": "workspace:*",
     "@chatbotx.io/realtime-protocol": "workspace:*",

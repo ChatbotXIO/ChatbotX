@@ -76,6 +76,11 @@ export const REFERENCE_FIELD_ENTITY_KIND: Record<string, string> = {
   // Find places near me step (steps/find-places-near-me.ts). The template's
   // `placeCategories` manifest finds or creates the category by name.
   placeCategoryId: "placeCategory",
+  // Find/Add ZaloUser step (steps/zalo-personal.ts): where the found user's
+  // id, name and avatar are saved.
+  zaloUserIdFieldId: "customField",
+  zaloNameFieldId: "customField",
+  zaloAvatarFieldId: "customField",
 }
 
 // `flowId` shows up both as a cross-flow jump target (steps/start-external-flow.ts,
@@ -395,6 +400,9 @@ export const REFERENCE_SLOT_SHAPE_BY_KEY: Readonly<
   abandonedCartFlowId: "nullable",
   checkoutFlowId: "nullable",
   orderConfirmationFlowId: "nullable",
+  zaloUserIdFieldId: "nullable",
+  zaloNameFieldId: "nullable",
+  zaloAvatarFieldId: "nullable",
 }
 
 /**
@@ -423,6 +431,8 @@ export const STEP_REFERENCE_SLOT_SHAPE: Readonly<
   sendMessage: { sequenceId: "required" },
   coupon: { topicId: "required" },
   findPlacesNearMe: { placeCategoryId: "nullable" },
+  // `null` = the conversation's own Zalo personal inbox.
+  zaloPersonalFindUser: { inboxId: "nullable" },
   markCouponUsed: { topicId: "required" },
   setUpCoupon: { topicId: "required" },
 }

@@ -17,6 +17,7 @@ import { SimpleCreateWebchat } from "@/features/integration-webchat/simple-creat
 import WhatsappCreate from "@/features/integration-whatsapp/components/whatsapp-create"
 import { WHATSAPP_OAUTH_CALLBACK_PATH } from "@/features/integration-whatsapp/libs/embedded-signup"
 import { generateZaloRedirectUri } from "@/features/integration-zalo/libs/zalo"
+import { ZALO_PERSONAL_CONNECT_PARAM } from "@/features/integration-zalo-personal/lib/constants"
 import { continuesInstallIntent } from "@/features/templates/lib/install-intent-marker"
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 import { getCurrentUserId } from "@/lib/auth/utils"
@@ -88,6 +89,18 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
 
   if (selectedChannel === "line" && isVisible("line")) {
     return <LineConnect autoOpen={true} workspaceId={workspaceId} />
+  }
+
+  // A personal Zalo account is connected by QR into an existing workspace:
+  // the channel settings page opens the QR dialog.
+  if (
+    selectedChannel === "zaloPersonal" &&
+    workspaceId &&
+    isVisible("zaloPersonal")
+  ) {
+    redirect(
+      `/space/${workspaceId}/settings/channels/zaloPersonal?${ZALO_PERSONAL_CONNECT_PARAM}=1`,
+    )
   }
 
   if (selectedChannel === "webchat" && isVisible("webchat")) {
@@ -221,7 +234,12 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     <InboxSelectCard
       configuredChannels={configuredChannels}
       errorMessageKey={errorMessageKey}
-      offeredChannels={visibleChannels}
+      offeredChannels={
+        // Without a workspace there is nowhere to scan a Zalo account into.
+        workspaceId
+          ? visibleChannels
+          : visibleChannels.filter((channel) => channel !== "zaloPersonal")
+      }
     />
   )
 }

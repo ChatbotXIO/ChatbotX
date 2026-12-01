@@ -14,6 +14,7 @@ import {
   integrationWebchatModel,
   integrationWhatsappModel,
   integrationZaloModel,
+  integrationZaloPersonalModel,
 } from "../../src/schema"
 import { metadataString, parseOauth2Auth, toChannelCandidate } from "./status"
 import type { BatchFetcher } from "./types"
@@ -344,6 +345,7 @@ export const CHANNEL_SATELLITE_TABLE: Partial<
   tiktok: integrationTiktokModel,
   zalo: integrationZaloModel,
   line: integrationLineModel,
+  zaloPersonal: integrationZaloPersonalModel,
   threads: integrationThreadsModel,
   api: integrationApiModel,
   smtp: integrationSmtpModel,
