@@ -54,7 +54,6 @@ import type { ContactFilterCriteria } from "../contact-filter/schema"
 import { useContactStore } from "../contacts/provider/contact-store-context"
 import { type FlowStateFilter, useFlows } from "../flows/provider/flow-hook"
 import { InboxIcon } from "../inboxes/components/inbox-icon"
-import { useInboxList } from "../inboxes/provider/inbox-hook"
 import { BroadcastFlowTargets } from "./components/broadcast-flow-targets"
 import { BroadcastFlowTypeSelector } from "./components/broadcast-flow-type-selector"
 import { BroadcastInboxMultiSelect } from "./components/broadcast-inbox-multi-select"
@@ -89,12 +88,10 @@ type BroadcastConfig = {
 
 export const buildBroadcastFlowFilter = (
   subaction: BroadcastSubaction | undefined,
-  integrationWhatsappIds: string[],
 ): FlowStateFilter => {
   if (subaction === broadcastSubactions.enum.whatsappTemplateMessage) {
     return {
       startType: stepTypes.enum.sendWaTemplateMessage,
-      integrationWhatsappIds,
     }
   }
   if (subaction === broadcastSubactions.enum.messengerTemplateMessage) {
@@ -229,23 +226,9 @@ export function CreateBroadcastForm({
     control: form.control,
     name: "channel",
   })
-  const watchedInboxIds = useWatch({
-    control: form.control,
-    name: "inboxIds",
-  }) as string[] | undefined
-  const selectedWhatsappIntegrationIds = useSelectedWhatsappIntegrationIds(
-    watchedInboxIds ?? [],
-  )
-
-  // Deriving the whole filter replaces the old merge-based store filter:
-  // Messenger must not retain WhatsApp integration ids after a subaction switch.
   const flowFilter = useMemo(
-    () =>
-      buildBroadcastFlowFilter(
-        watchedSubAction,
-        selectedWhatsappIntegrationIds,
-      ),
-    [watchedSubAction, selectedWhatsappIntegrationIds],
+    () => buildBroadcastFlowFilter(watchedSubAction),
+    [watchedSubAction],
   )
   const { data: flows = [] } = useFlows(workspaceId, { filter: flowFilter })
 
@@ -290,25 +273,6 @@ export function CreateBroadcastForm({
         state={planLimit.state}
       />
     </div>
-  )
-}
-
-/**
- * WhatsApp integration ids of the selected pages, memoised by value so the
- * derived flow filter only changes when the selection actually changes.
- */
-function useSelectedWhatsappIntegrationIds(inboxIds: string[]): string[] {
-  const inboxes = useInboxList()
-  const key = inboxIds.join(",")
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands in for `inboxIds` by value
-  return useMemo(
-    () =>
-      inboxes.flatMap((inbox) =>
-        inboxIds.includes(inbox.id) && inbox.integrationWhatsapp
-          ? [inbox.integrationWhatsapp.id]
-          : [],
-      ),
-    [inboxes, key],
   )
 }
 

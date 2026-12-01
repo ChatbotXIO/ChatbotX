@@ -39,6 +39,7 @@ const CANONICAL_BY_LEGACY_TIMEZONE: Record<string, string> = {
   "Pacific/Truk": "Pacific/Chuuk",
   "Atlantic/Faeroe": "Atlantic/Faroe",
   "Africa/Asmera": "Africa/Asmara",
+  "America/Coral_Harbour": "America/Atikokan",
   "Australia/Canberra": "Australia/Sydney",
   US: "America/New_York",
 }

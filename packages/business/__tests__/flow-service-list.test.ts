@@ -164,16 +164,21 @@ describe("flowService.list", () => {
     expect(result.data.map((item) => item.id)).toEqual(["2"])
   })
 
-  test("a WhatsApp template filter without a channel matches nothing", async () => {
-    mocks.listWithVersions.mockResolvedValue([flow("1", true, "t-1")])
+  test("a WhatsApp template filter without a channel lists every channel", async () => {
+    mocks.listWithVersions.mockResolvedValue([
+      flow("1", true, "t-1"),
+      flow("2", true, "t-2"),
+      flow("3", false, "t-3"),
+    ])
 
     const result = await flowService.list({
       workspaceId: "ws-1",
       startType: "sendWaTemplateMessage",
     })
 
-    expect(result.data).toEqual([])
+    expect(result.data.map((item) => item.id)).toEqual(["1", "2"])
     expect(mocks.findIntegration).not.toHaveBeenCalled()
+    expect(mocks.listTemplateIds).not.toHaveBeenCalled()
   })
 
   test("resolves the channel from an inbox id", async () => {

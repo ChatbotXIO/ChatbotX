@@ -8,9 +8,6 @@ import { maxPerPage } from "@/lib/shared-request"
 
 export type FlowStateFilter = {
   startType?: string
-  integrationWhatsappId?: string
-  inboxId?: string
-  integrationWhatsappIds?: string[]
   /** Only flows a closed messaging window accepts (active, published, first step). */
   sendableWhenClosed?: boolean
 }

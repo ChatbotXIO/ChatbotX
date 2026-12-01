@@ -39,8 +39,6 @@ export const listFlowsRequest = basePaginationRequest.extend({
   inboxId: zodBigintAsString().nullish(),
   /** With `startType`: only what a closed messaging window accepts (active, published, first step). */
   sendableWhenClosed: z.boolean().nullish(),
-  /** Flows whose start template belongs to any of these integrations (multi-page broadcasts). */
-  integrationWhatsappIds: z.array(zodBigintAsString()).nullish(),
 })
 export type ListFlowsRequest = z.infer<typeof listFlowsRequest>
 
