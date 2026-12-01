@@ -15,6 +15,7 @@ import { hasEnterpriseFeatures } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getPublicUrlFromRequest } from "@chatbotx.io/utils"
+import { resolveMcpHostOrigin } from "@/features/mcp-oauth/lib/mcp-oauth"
 import { auth } from "@/lib/auth/auth"
 import {
   getMcpAuthForHost,
@@ -213,8 +214,8 @@ const handle = async (request: Request): Promise<Response> => {
     const mcpInstance =
       !provider &&
       tenantId !== ROOT_TENANT_ID &&
-      url.pathname.includes(OAUTH2_PATH_SEGMENT)
-        ? await getMcpAuthForHost(request.headers.get("x-domain"))
+      url.pathname.startsWith(OAUTH2_PATH_SEGMENT)
+        ? await getMcpAuthForHost(await resolveMcpHostOrigin(request), tenantId)
         : null
     const instance = provider
       ? await getSocialAuthForTenant(tenantId, provider)

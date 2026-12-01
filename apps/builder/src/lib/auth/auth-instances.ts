@@ -260,22 +260,29 @@ export async function resolveEnabledProvidersForDomain(
  */
 const mcpInstancesByDomain = new Map<string, Auth>()
 
-/** The MCP auth instance for a custom domain, or `null` on the platform host. */
+/**
+ * The MCP auth instance for a custom domain's public `origin`, or `null` on
+ * the platform host. Pass the request's already-resolved `tenantId` to skip a
+ * second lookup. Each instance seeds its `OAuthResource` rows once per pod.
+ */
 export async function getMcpAuthForHost(
-  domain: string | null | undefined,
+  origin: string | null | undefined,
+  tenantId?: string,
 ): Promise<Auth | null> {
-  if (!domain || (await resolveTenantByDomain(domain)) === ROOT_TENANT_ID) {
+  if (!origin) {
     return null
   }
-  const key = domain.toLowerCase()
+  const { host } = new URL(origin)
+  const resolvedTenantId = tenantId ?? (await resolveTenantByDomain(host))
+  if (resolvedTenantId === ROOT_TENANT_ID) {
+    return null
+  }
+  const key = new URL(origin).origin.toLowerCase()
   const cached = mcpInstancesByDomain.get(key)
   if (cached) {
     return cached
   }
-  const instance = createAuth({
-    onUserCreated,
-    publicOrigin: `https://${key}`,
-  })
+  const instance = createAuth({ onUserCreated, publicOrigin: key })
   mcpInstancesByDomain.set(key, instance)
   return instance
 }

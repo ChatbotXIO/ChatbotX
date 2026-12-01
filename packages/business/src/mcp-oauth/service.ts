@@ -30,6 +30,7 @@ export type McpOAuthResolution =
   | { kind: "principal"; principal: McpOAuthPrincipal }
   | { kind: "invalidToken" }
   | { kind: "forbidden" }
+  | { kind: "tenantMismatch" }
   | {
       kind: "workspaceSelectionRequired"
       workspaces: { id: string; name: string }[]
@@ -101,7 +102,7 @@ export class McpOAuthService extends BaseService {
     // workspace, even when the user is an admin of both. Not a revoke: the
     // grant stays valid for the host it belongs to.
     if (workspace.tenantId !== props.tenantId) {
-      return { kind: "forbidden" }
+      return { kind: "tenantMismatch" }
     }
 
     return {
@@ -271,10 +272,16 @@ export class McpOAuthService extends BaseService {
     return access.workspace
   }
 
-  async listGrantsForUser(props: { userId: string }): Promise<McpOAuthGrant[]> {
+  async listGrantsForUser(props: {
+    userId: string
+    /** Only grants of this tenant (the host listing them); legacy unbound grants stay. */
+    tenantId: string
+  }): Promise<McpOAuthGrant[]> {
     const grants = await oauthConsentRepository.listGivenByUser(
       props.userId,
       new Date(),
+      undefined,
+      props.tenantId,
     )
 
     return grants.map((grant) => ({

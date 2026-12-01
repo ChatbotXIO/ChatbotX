@@ -10,7 +10,9 @@ const render = (clause: SQL) => dialect.sqlToQuery(clause)
 const createSelectTx = (rows: unknown[]) => {
   const orderBy = vi.fn().mockResolvedValue(rows)
   const where = vi.fn().mockReturnValue({ orderBy })
-  const leftJoin = vi.fn().mockReturnValue({ where })
+  const leftJoin: ReturnType<typeof vi.fn> = vi
+    .fn()
+    .mockReturnValue({ leftJoin: vi.fn().mockReturnValue({ where }), where })
   const innerJoin = vi.fn().mockReturnValue({ leftJoin })
   const from = vi.fn().mockReturnValue({ innerJoin })
 

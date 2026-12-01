@@ -3,6 +3,7 @@ import { getMcpResourceUrl, MCP_CONNECTOR_PROFILES } from "./keys"
 
 export {
   getMcpResourceUrl,
+  getMcpResourceUrlForOrigin,
   MCP_CONNECTOR_PROFILES,
 } from "./keys"
 

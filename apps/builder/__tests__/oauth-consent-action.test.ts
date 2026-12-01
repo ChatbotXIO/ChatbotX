@@ -35,8 +35,8 @@ vi.mock("@/lib/auth/auth", () => ({
 vi.mock("@/lib/auth/auth-instances", () => ({
   getMcpAuthForHost: mocks.getMcpAuthForHost,
 }))
-vi.mock("@/lib/domain", () => ({
-  getDomainFromHeader: vi.fn().mockResolvedValue("app.example.com"),
+vi.mock("@/features/mcp-oauth/lib/mcp-oauth", () => ({
+  resolveMcpHostOrigin: vi.fn().mockResolvedValue("https://app.example.com"),
 }))
 vi.mock("@/lib/tenant/request-tenant", () => ({
   resolveRequestTenantId: mocks.resolveRequestTenantId,
@@ -125,6 +125,10 @@ describe("submitOAuthConsentAction", () => {
       workspaceId: "ws-2",
     })
 
+    expect(mocks.getMcpAuthForHost).toHaveBeenCalledWith(
+      "https://app.example.com",
+      "42",
+    )
     expect(hostConsent).toHaveBeenCalledOnce()
     expect(mocks.oauth2Consent).not.toHaveBeenCalled()
     expect(mocks.assertAuthorizableWorkspace).toHaveBeenCalledWith(

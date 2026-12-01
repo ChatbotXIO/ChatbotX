@@ -69,6 +69,7 @@ vi.mock("@chatbotx.io/auth/tenant", () => ({
 vi.mock("@chatbotx.io/utils", () => ({
   // The route uses the public URL for host comparison; in tests the request
   // URL already carries the public host.
+  getPublicOriginFromRequest: (request: Request) => new URL(request.url).origin,
   getPublicUrlFromRequest: (request: Request) => new URL(request.url),
 }))
 
@@ -130,7 +131,10 @@ describe("auth route — MCP OAuth instance per host", () => {
     )
 
     expect(await response.text()).toBe("mcp-host")
-    expect(mockGetMcpAuthForHost).toHaveBeenCalledWith(RESELLER_HOST)
+    expect(mockGetMcpAuthForHost).toHaveBeenCalledWith(
+      `https://${RESELLER_HOST}`,
+      "42",
+    )
     expect(defaultHandler).not.toHaveBeenCalled()
   })
 

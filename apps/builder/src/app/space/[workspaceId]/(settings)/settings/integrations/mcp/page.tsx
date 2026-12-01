@@ -3,11 +3,13 @@ import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import { env } from "@/env"
-import { getMcpPublicUrl } from "@/features/mcp-oauth/lib/mcp-oauth"
+import {
+  getMcpPublicUrl,
+  resolveMcpHostOrigin,
+} from "@/features/mcp-oauth/lib/mcp-oauth"
 import { ManageMcpConnector } from "@/features/mcp-oauth/manage-mcp-connector"
 import { toMcpOAuthGrantDto } from "@/features/mcp-oauth/schema/grant-dto"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
-import { getOriginFromHeader } from "@/lib/domain"
 import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 
 export default async function McpConnectorSettingsPage(props: {
@@ -23,15 +25,17 @@ export default async function McpConnectorSettingsPage(props: {
     notFound()
   }
 
+  const tenantId = await resolveRequestTenantId()
   const grants = await mcpOAuthService.listGrantsForUser({
+    tenantId,
     userId: userAndWorkspace.user.id,
   })
   // The platform host connects to the platform MCP endpoint. A white-label
   // domain connects to its own origin (its own issuer and `/mcp` resource);
   // `resolveRequestTenantId` is root unless the domain and tenant are active,
   // so a disabled domain or suspended tenant keeps the "not available" notice.
-  const isWhiteLabel = (await resolveRequestTenantId()) !== ROOT_TENANT_ID
-  const origin = isWhiteLabel ? await getOriginFromHeader() : null
+  const isWhiteLabel = tenantId !== ROOT_TENANT_ID
+  const origin = isWhiteLabel ? await resolveMcpHostOrigin() : null
   let connect: { builderUrl: string; mcpUrl: string } | null = null
   if (!isWhiteLabel) {
     connect = { builderUrl: env.BETTER_AUTH_URL, mcpUrl: getMcpPublicUrl() }

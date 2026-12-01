@@ -317,14 +317,14 @@ describe("mcpOAuthService.resolvePrincipal", () => {
 })
 
 describe("mcpOAuthService tenant scoping", () => {
-  test("forbids a token whose tenant differs from the workspace's tenant, without revoking", async () => {
+  test("reports tenantMismatch for a token whose tenant differs from the workspace's tenant, without revoking", async () => {
     await expect(
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
         tenantId: "tenant-other",
       }),
-    ).resolves.toEqual({ kind: "forbidden" })
+    ).resolves.toEqual({ kind: "tenantMismatch" })
     expect(mocks.transaction).not.toHaveBeenCalled()
   })
 
@@ -477,7 +477,10 @@ describe("mcpOAuthService grants", () => {
     ])
 
     await expect(
-      mcpOAuthService.listGrantsForUser({ userId: user.id }),
+      mcpOAuthService.listGrantsForUser({
+        tenantId: TENANT_ID,
+        userId: user.id,
+      }),
     ).resolves.toEqual([
       {
         activeUntil: null,
