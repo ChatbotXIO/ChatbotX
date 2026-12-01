@@ -18,11 +18,11 @@ import type { WorkspaceResource } from "@/features/workspaces/schema/resource"
 import { useFlowSelectOptions } from "../flows/provider/flow-hook"
 import { useInvalidatePipelines } from "../pipelines/lib/use-invalidate-pipelines"
 import { updateWorkspaceAdvancedAction } from "./actions/update-workspace-action"
+import { groupedTimezoneOptions } from "./lib/timezone-options"
 import {
   allCountryOptions,
   allSupportedLanguages,
   allTimezoneCodes,
-  allTimezoneOptions,
   UNKNOWN_COUNTRY,
 } from "./schema/types"
 import { updateWorkspaceAdvancedRequest } from "./schema/update-workspace-schema"
@@ -175,8 +175,9 @@ export function UpdateWorkspaceAdvancedForm({
               <ComboboxField
                 emptyText={t("actions.noRecordFound")}
                 name="timezone"
-                options={allTimezoneOptions}
+                options={groupedTimezoneOptions}
                 placeholder={t("actions.pleaseSelect")}
+                searchPlaceholder={t("actions.search")}
               />
             </SettingRow>
 
