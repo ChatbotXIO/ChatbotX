@@ -140,8 +140,10 @@ export const isPermanentThreadControlFailure = (err: unknown): boolean =>
  * take-back while the Page's AI hand-off is configured but not running and
  * either the AI agent holds the thread (take, then replay) or this app already
  * took it from the AI (replay only, so a burst of messages is all answered).
- * The thread row is read first and the AI-state check (cached, may reach Meta)
- * only when the thread is a take or a replay. The job re-checks both. A failure here rethrows with the message already
+ * The cache-first AI-state check runs first, so a Page without AI hand-over
+ * costs no read per message; the thread row is read only when it says the
+ * agent is not answering, and an unknown state defers only when a stage applies.
+ * The job re-checks both. A failure here rethrows with the message already
  * stored, so the standby job retries and queues it again under the same id.
  */
 export async function enqueueAiHandoverTakeBackIfDue(
@@ -155,24 +157,22 @@ export async function enqueueAiHandoverTakeBackIfDue(
   ) {
     return
   }
-  // The thread row first (an indexed read): most standby messages are not a
-  // take or a replay, and only those are worth the AI-state check, which may
-  // reach Meta.
-  const current = await threadControlService.resolveCurrentState({
-    workspaceId: props.workspaceId,
-    contactInboxId: standbyCopy.contactInboxId,
-  })
-  if (!(current && resolveStage(current, aiAgentIdentity))) {
-    return
-  }
   // Both stages need the AI agent configured but NOT answering: a take-over by
   // a human agent also reads as "taken from the AI", and while the AI answers,
-  // a message it received must not be replayed to the bot.
+  // a message it received must not be replayed to the bot. Cache-first on both
+  // channels, so a Page without AI hand-over reads nothing per message.
   const disablement = await TAKE_BACK_DUE_CHECKS[channel]({
     workspaceId: props.workspaceId,
     inboxId: props.inboxId,
   })
   if (disablement === "notDisabled") {
+    return
+  }
+  const current = await threadControlService.resolveCurrentState({
+    workspaceId: props.workspaceId,
+    contactInboxId: standbyCopy.contactInboxId,
+  })
+  if (!(current && resolveStage(current, aiAgentIdentity))) {
     return
   }
 

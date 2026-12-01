@@ -231,7 +231,7 @@ assigned by the business in Meta Business Suite — this app never sets them.
 **Meta Business Agent threads (lazy take-back).** Meta AI owns a thread from
 its start and announces nothing, so a standby delivery names no owner. When such
 a delivery moves a thread INTO standby, `threadControlService.recordInboundDelivery`
-asks the injected `resolveUnnamedStandbyOwner` (worker: `createUnnamedStandbyOwnerResolvers`)
+asks the injected `resolveUnnamedStandbyOwner` (worker: the constant `UNNAMED_STANDBY_OWNER_RESOLVERS`)
 and records `ai_agent` while the agent is switched on for everyone
 (`metaBusinessAgentService.readLiveness`, fail-fast: cached overview or status read without a lock, a miss waits at most 5 s for
 the single-flight load lock and a lock still busy after that is `unknown`, a

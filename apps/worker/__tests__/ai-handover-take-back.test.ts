@@ -219,25 +219,38 @@ describe("enqueueAiHandoverTakeBackIfDue", () => {
     expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
   })
 
-  test("the AI-state check runs only for a thread that is a take or a replay (no Meta-backed check for any other standby message)", async () => {
+  test("a Page without AI hand-over (notDisabled) never reads the thread row, on either channel", async () => {
+    mocks.isConfiguredAndInactive.mockResolvedValue(false)
+    mocks.readDisablement.mockResolvedValue("notDisabled")
+
+    await enqueueAiHandoverTakeBackIfDue(enqueueProps())
+    await enqueueAiHandoverTakeBackIfDue(
+      enqueueProps({
+        integrationType: "whatsapp",
+        aiAgentIdentity: ROLE_IDENTITY,
+      }),
+    )
+
+    expect(mocks.resolveCurrentState).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("an unreadable agent state defers only when a stage applies (no re-check job for any other standby message)", async () => {
+    mocks.readDisablement.mockResolvedValue("unknown")
+    const whatsapp = enqueueProps({
+      integrationType: "whatsapp",
+      aiAgentIdentity: ROLE_IDENTITY,
+    })
     for (const current of [
-      { ...heldByAi, ownerRole: null },
       { ...heldByAi, ownerRole: "escalation" },
       { ...heldByAi, state: "idle" },
       null,
     ]) {
       mocks.resolveCurrentState.mockResolvedValue(current)
-      await enqueueAiHandoverTakeBackIfDue(enqueueProps())
-      await enqueueAiHandoverTakeBackIfDue(
-        enqueueProps({
-          integrationType: "whatsapp",
-          aiAgentIdentity: ROLE_IDENTITY,
-        }),
-      )
+      await enqueueAiHandoverTakeBackIfDue(whatsapp)
     }
 
-    expect(mocks.isConfiguredAndInactive).not.toHaveBeenCalled()
-    expect(mocks.readDisablement).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
   })
 
   test.each([

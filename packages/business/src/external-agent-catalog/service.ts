@@ -188,18 +188,17 @@ class ExternalAgentCatalogService {
 
   async getStore(input: StoreInput): Promise<ExternalAgentStore> {
     const { workspaceId } = await this.authorize(input.connector)
-    const [storefront, workspace] = await Promise.all([
-      webshopService.getStorefront(workspaceId),
+    const [settings, workspace] = await Promise.all([
+      ecommerceSettingsService.get(workspaceId),
       workspaceService.findById({ id: workspaceId }),
     ])
-    const { settings } = storefront
     const schedule = await this.findSchedule(
       workspaceId,
       settings.general.openHoursId,
     )
     const ranges = schedule?.ranges ?? []
     return {
-      name: storefront.storeName,
+      name: workspace.name,
       timezone: workspace.timezone,
       openingHours: toOpeningHours(ranges),
       // A deleted or unset schedule leaves the store always open.

@@ -420,24 +420,17 @@ describe("getStore", () => {
   // Tue 2026-12-01 23:00 in Asia/Ho_Chi_Minh (UTC+7).
   const TUESDAY_23_HCM = new Date("2026-12-01T16:00:00Z")
 
-  const storefront = (storeSettings = settings()) => ({
-    storeName: "Banana Shop",
-    brandColor: "#fff",
-    language: "en",
-    settings: storeSettings,
-    ordering: { open: true },
-    categories: [{ id: "cat-secret" }],
-    vendors: [{ id: "vendor-secret" }],
-  })
-
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(TUESDAY_23_HCM)
-    mocks.findWorkspace.mockResolvedValue({ timezone: "Asia/Ho_Chi_Minh" })
+    mocks.findWorkspace.mockResolvedValue({
+      name: "Banana Shop",
+      timezone: "Asia/Ho_Chi_Minh",
+    })
   })
 
   test("a store without a schedule is always open and lists no hours", async () => {
-    mocks.getStorefront.mockResolvedValue(storefront())
+    mocks.getSettings.mockResolvedValue(settings())
 
     const result = await externalAgentCatalogService.getStore({
       connector: connector(),
@@ -456,9 +449,7 @@ describe("getStore", () => {
   })
 
   test("reads the schedule once, scoped to the workspace, and names the weekdays", async () => {
-    mocks.getStorefront.mockResolvedValue(
-      storefront(settings({ openHoursId: "oh-1" })),
-    )
+    mocks.getSettings.mockResolvedValue(settings({ openHoursId: "oh-1" }))
     mocks.findSchedules.mockResolvedValue([
       { id: "oh-1", ranges: [{ day: 2, from: "09:00", to: "17:00" }] },
     ])
@@ -478,9 +469,7 @@ describe("getStore", () => {
   })
 
   test("judges open now in the workspace timezone, not the server's", async () => {
-    mocks.getStorefront.mockResolvedValue(
-      storefront(settings({ openHoursId: "oh-1" })),
-    )
+    mocks.getSettings.mockResolvedValue(settings({ openHoursId: "oh-1" }))
     // Open Tuesday 20:00-23:30 local; the same instant is Tuesday 16:00 UTC.
     mocks.findSchedules.mockResolvedValue([
       { id: "oh-1", ranges: [{ day: 2, from: "20:00", to: "23:30" }] },
@@ -501,9 +490,7 @@ describe("getStore", () => {
   })
 
   test("an overnight range is open before midnight and after it", async () => {
-    mocks.getStorefront.mockResolvedValue(
-      storefront(settings({ openHoursId: "oh-1" })),
-    )
+    mocks.getSettings.mockResolvedValue(settings({ openHoursId: "oh-1" }))
     mocks.findSchedules.mockResolvedValue([
       { id: "oh-1", ranges: [{ day: 2, from: "22:00", to: "02:00" }] },
     ])
@@ -530,9 +517,7 @@ describe("getStore", () => {
   })
 
   test("a deleted schedule leaves the store always open", async () => {
-    mocks.getStorefront.mockResolvedValue(
-      storefront(settings({ openHoursId: "gone" })),
-    )
+    mocks.getSettings.mockResolvedValue(settings({ openHoursId: "gone" }))
     mocks.findSchedules.mockResolvedValue([])
 
     const result = await externalAgentCatalogService.getStore({
@@ -544,9 +529,7 @@ describe("getStore", () => {
   })
 
   test("an external store takes cash on delivery only", async () => {
-    mocks.getStorefront.mockResolvedValue(
-      storefront(settings({ storeSource: "shopify" })),
-    )
+    mocks.getSettings.mockResolvedValue(settings({ storeSource: "shopify" }))
 
     const result = await externalAgentCatalogService.getStore({
       connector: connector(),
@@ -556,7 +539,7 @@ describe("getStore", () => {
   })
 
   test("exposes no category, vendor or other resource id", async () => {
-    mocks.getStorefront.mockResolvedValue(storefront())
+    mocks.getSettings.mockResolvedValue(settings())
 
     const result = await externalAgentCatalogService.getStore({
       connector: connector(),
@@ -574,12 +557,15 @@ describe("getStore", () => {
     expect(JSON.stringify(result)).not.toContain("secret")
   })
 
-  test("reads the settings through the storefront only, with no extra settings read", async () => {
-    mocks.getStorefront.mockResolvedValue(storefront())
+  test("reads the settings and the workspace once, never the storefront (no categories, vendors or ordering state)", async () => {
+    mocks.getSettings.mockResolvedValue(settings())
 
     await externalAgentCatalogService.getStore({ connector: connector() })
 
-    expect(mocks.getSettings).not.toHaveBeenCalled()
-    expect(mocks.getStorefront).toHaveBeenCalledTimes(1)
+    expect(mocks.getStorefront).not.toHaveBeenCalled()
+    expect(mocks.getSettings).toHaveBeenCalledExactlyOnceWith(WORKSPACE_ID)
+    expect(mocks.findWorkspace).toHaveBeenCalledExactlyOnceWith({
+      id: WORKSPACE_ID,
+    })
   })
 })
