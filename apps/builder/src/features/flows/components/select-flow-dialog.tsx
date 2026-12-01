@@ -1,5 +1,6 @@
 "use client"
 
+import { stepTypes } from "@chatbotx.io/flow-config"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -19,11 +20,12 @@ import {
 } from "@chatbotx.io/ui/components/ui/tabs"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
+import { useQuery } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
-import { useEffect, useMemo, useState } from "react"
-import { useWatch } from "react-hook-form"
+import { useMemo, useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { useChatStore } from "@/features/chat/store/chat-store-provider"
 import { disableBotAction } from "@/features/conversations/actions/disable-bot.action"
@@ -34,17 +36,17 @@ import {
 import { createMessageAction } from "@/features/messages/actions/create-message.action"
 import { WhatsappTemplateSendTab } from "@/features/messages/components/whatsapp-template-send-tab"
 import { createMessageRequest } from "@/features/messages/schema/mutation"
+import { orpc } from "@/lib/orpc/query"
 import {
-  useFlowNodesSelectOptions,
-  useFlowSelectOptions,
-} from "../provider/flow-hook"
+  buildFlowNodeChoices,
+  buildInboxTemplateFlowOptions,
+} from "../lib/inbox-template-flow-options"
+import { getFlowNodesOptions, useFlows } from "../provider/flow-hook"
 
-export function SelectFlowDialog({
-  children,
-  title,
-  submitText,
-  templateStartType,
-}: {
+const selectTemplateIds = (templates: { id: string }[]) =>
+  new Set(templates.map(({ id }) => id))
+
+type SelectFlowDialogProps = {
   children: React.ReactNode
   title?: string
   submitText?: string
@@ -54,7 +56,32 @@ export function SelectFlowDialog({
    * where a partner owns the thread and only templates may be sent.
    */
   templateStartType?: string
-}) {
+}
+
+export function SelectFlowDialog(props: SelectFlowDialogProps) {
+  const conversationId = useChatStore((state) => state.activeConversationId)
+  const inboxId = useChatStore(
+    (state) =>
+      state.conversations.find((item) => item.id === state.activeConversationId)
+        ?.contactInboxes[0]?.inboxId,
+  )
+
+  // Flow copies can share node IDs. Reset the selection when the send target
+  // or template restriction changes.
+  return (
+    <ConversationFlowDialog
+      key={JSON.stringify([conversationId, inboxId, props.templateStartType])}
+      {...props}
+    />
+  )
+}
+
+function ConversationFlowDialog({
+  children,
+  title,
+  submitText,
+  templateStartType,
+}: SelectFlowDialogProps) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
   const { activeConversationId, conversations, updateConversation } =
@@ -80,54 +107,88 @@ export function SelectFlowDialog({
   const [activeTab, setActiveTab] = useState(
     hasTemplateTab ? "template" : "flows",
   )
-  // The conversation can change while mounted (no key on the composer): never
-  // show the template tab's value once that tab is gone.
+  // The messaging policy can change while the dialog is mounted.
   const currentTab =
     !hasTemplateTab && activeTab === "template" ? "flows" : activeTab
 
-  // The WhatsApp inbox backing this conversation. It feeds the template tab
-  // and scopes the flow lists server-side (the service resolves the number's
-  // integration from it), so the conversation carries no integration relation.
+  const inboxId = contactInbox?.inboxId
   const whatsappInboxId =
-    contactInbox?.channel === "whatsapp" ? contactInbox.inboxId : undefined
-
-  // In the standby composer (templateStartType set) every tab is scoped to the
-  // sendable template-first flows: only those can go out while a partner holds
-  // the thread, so Flows and Node are narrowed the same way as Template. The
-  // normal composer passes no scope, so all flows are offered.
-  const scopedFilter = templateStartType
-    ? {
-        startType: templateStartType,
-        sendableWhenClosed: true,
-        ...(hasTemplateTab ? { inboxId: whatsappInboxId } : {}),
-      }
-    : undefined
-  // WhatsApp flows are scoped to the number, so hold the scoped queries until
-  // the inbox id is known: without it the backend returns an empty list.
-  const scopedEnabled = open && (!hasTemplateTab || Boolean(whatsappInboxId))
-
-  const flowOptions = useFlowSelectOptions({
-    enabled: scopedEnabled,
-    filter: scopedFilter,
+    contactInbox?.channel === "whatsapp" ? inboxId : undefined
+  const workspaceId = conversation?.workspaceId ?? ""
+  const { data: flows } = useFlows(workspaceId, {
+    enabled: open,
+    filter: templateStartType ? { startType: templateStartType } : undefined,
   })
-  const nodesSelectOptions = useFlowNodesSelectOptions({
-    enabled: scopedEnabled,
-    filter: scopedFilter,
-  })
-  const nodeIdToFlowIdMap = useMemo(() => {
-    const map: Record<string, string> = {} // Record<nodeId, flowId>
-
-    for (const flowOption of nodesSelectOptions) {
-      const flowId = flowOption.value
-
-      for (const nodeOption of flowOption.children) {
-        const nodeId = nodeOption.value
-        map[nodeId] = flowId
-      }
+  const { data: whatsappTemplateIds } = useQuery(
+    orpc.whatsappMessageTemplateAPIs.listWhatsappMessageTemplatesInternalAPI.queryOptions(
+      {
+        input: { workspaceId, inboxId, status: "APPROVED" },
+        select: selectTemplateIds,
+        enabled: Boolean(
+          open &&
+            workspaceId &&
+            inboxId &&
+            templateStartType === stepTypes.enum.sendWaTemplateMessage,
+        ),
+      },
+    ),
+  )
+  const { data: messengerTemplateIds } = useQuery(
+    orpc.messengerMessageTemplateAPIs.listMessengerMessageTemplatesInternalAPI.queryOptions(
+      {
+        input: { workspaceId, inboxId, status: "APPROVED" },
+        select: selectTemplateIds,
+        enabled: Boolean(
+          open &&
+            workspaceId &&
+            inboxId &&
+            templateStartType === stepTypes.enum.sendMessengerTemplateMessage,
+        ),
+      },
+    ),
+  )
+  const flowGroups = useMemo(() => {
+    if (!templateStartType) {
+      return (flows ?? []).map((flow) => ({
+        label: flow.name,
+        value: flow.id,
+        children: getFlowNodesOptions(flow.flowVersions),
+      }))
     }
-
-    return map
-  }, [nodesSelectOptions])
+    if (!inboxId) {
+      return []
+    }
+    const templateIds =
+      templateStartType === stepTypes.enum.sendWaTemplateMessage
+        ? whatsappTemplateIds
+        : messengerTemplateIds
+    if (!templateIds) {
+      return []
+    }
+    return buildInboxTemplateFlowOptions(
+      flows ?? [],
+      templateStartType,
+      templateIds,
+    )
+  }, [
+    flows,
+    inboxId,
+    messengerTemplateIds,
+    templateStartType,
+    whatsappTemplateIds,
+  ])
+  const flowOptions = useMemo(
+    () => flowGroups.map(({ label, value }) => ({ label, value })),
+    [flowGroups],
+  )
+  const { options: nodeOptions, targets: nodeTargets } = useMemo(
+    () => buildFlowNodeChoices(flowGroups),
+    [flowGroups],
+  )
+  // The picker key stays local. The send action receives the two real IDs.
+  const nodePicker = useForm<{ nodeChoice: string }>({
+    defaultValues: { nodeChoice: "" },
+  })
 
   const { execute: disableBot } = useAction(
     disableBotAction.bind(null, conversation?.workspaceId ?? ""),
@@ -163,6 +224,7 @@ export function SelectFlowDialog({
               disableBot({ ids: [conversation.id] })
             }
             setOpen(false)
+            nodePicker.reset()
             resetFormAndAction()
           },
           onError: ({ error }) => {
@@ -177,14 +239,19 @@ export function SelectFlowDialog({
 
   const { control } = form
   const nodeId = useWatch({ control, name: "nodeId" })
-
-  useEffect(() => {
-    if (nodeId) {
-      form.setValue("flowId", nodeIdToFlowIdMap[nodeId], {
-        shouldValidate: true,
-      })
-    }
-  }, [nodeId, form, nodeIdToFlowIdMap])
+  const flowId = useWatch({ control, name: "flowId" })
+  const nodeChoice = useWatch({
+    control: nodePicker.control,
+    name: "nodeChoice",
+  })
+  const selectedNode = nodeChoice ? nodeTargets.get(nodeChoice) : undefined
+  const canSendSelection =
+    currentTab === "steps"
+      ? selectedNode?.flowId === flowId &&
+        selectedNode?.nodeId === nodeId &&
+        !!selectedNode
+      : !templateStartType ||
+        flowOptions.some((option) => option.value === flowId)
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
@@ -196,6 +263,7 @@ export function SelectFlowDialog({
         <Tabs
           onValueChange={(value) => {
             setActiveTab(value)
+            nodePicker.reset()
             resetFormAndAction()
           }}
           value={currentTab}
@@ -228,7 +296,16 @@ export function SelectFlowDialog({
           )}
 
           <Form {...form}>
-            <form className="space-y-5" onSubmit={handleSubmitWithAction}>
+            <form
+              className="space-y-5"
+              onSubmit={(event) => {
+                if (!canSendSelection) {
+                  event.preventDefault()
+                  return
+                }
+                return handleSubmitWithAction(event)
+              }}
+            >
               <TabsContent className="mt-4" value="flows">
                 <ComboboxField
                   emptyText={t("actions.noRecordFound")}
@@ -241,14 +318,25 @@ export function SelectFlowDialog({
               </TabsContent>
 
               <TabsContent className="mt-4" value="steps">
-                <ComboboxField
-                  emptyText={t("actions.noRecordFound")}
-                  name="nodeId"
-                  options={nodesSelectOptions}
-                  placeholder={t("fields.steps.placeholder")}
-                  portal={true}
-                  required
-                />
+                <Form {...nodePicker}>
+                  <ComboboxField
+                    emptyText={t("actions.noRecordFound")}
+                    name="nodeChoice"
+                    options={nodeOptions}
+                    placeholder={t("fields.steps.placeholder")}
+                    portal={true}
+                    required
+                    triggerValueChange={(value) => {
+                      const target = nodeTargets.get(value)
+                      if (target) {
+                        form.setValue("flowId", target.flowId)
+                        form.setValue("nodeId", target.nodeId, {
+                          shouldValidate: true,
+                        })
+                      }
+                    }}
+                  />
+                </Form>
               </TabsContent>
 
               {currentTab !== "template" && (
@@ -261,7 +349,8 @@ export function SelectFlowDialog({
 
                   <Button
                     disabled={
-                      !form.formState.isValid || form.formState.isSubmitting
+                      !(canSendSelection && form.formState.isValid) ||
+                      form.formState.isSubmitting
                     }
                     type="submit"
                   >

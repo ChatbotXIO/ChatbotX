@@ -60,15 +60,13 @@ vi.mock("@/hooks/routing", () => ({
 import { buildBroadcastFlowFilter } from "@/features/broadcasts/create-broadcast-form"
 
 describe("buildBroadcastFlowFilter", () => {
-  test("scopes WhatsApp template broadcasts to their selected integrations", () => {
+  test("loads WhatsApp template flows across channels for page matching", () => {
     expect(
       buildBroadcastFlowFilter(
         broadcastSubactions.enum.whatsappTemplateMessage,
-        ["whatsapp-1", "whatsapp-2"],
       ),
     ).toEqual({
       startType: stepTypes.enum.sendWaTemplateMessage,
-      integrationWhatsappIds: ["whatsapp-1", "whatsapp-2"],
     })
   })
 
@@ -76,14 +74,13 @@ describe("buildBroadcastFlowFilter", () => {
     expect(
       buildBroadcastFlowFilter(
         broadcastSubactions.enum.messengerTemplateMessage,
-        ["whatsapp-1"],
       ),
     ).toEqual({ startType: stepTypes.enum.sendMessengerTemplateMessage })
   })
 
   test("does not filter ordinary broadcasts", () => {
     expect(
-      buildBroadcastFlowFilter(broadcastSubactions.enum.allContacts, []),
+      buildBroadcastFlowFilter(broadcastSubactions.enum.allContacts),
     ).toEqual({})
   })
 })

@@ -31,7 +31,6 @@ function FlowsProbe({
   const query = useFlows("workspace-1", {
     enabled,
     filter: {
-      integrationWhatsappIds: ["whatsapp-1"],
       startType: "sendWaTemplateMessage",
     },
   })
@@ -92,7 +91,6 @@ describe("flow query hooks", () => {
           workspaceId: "workspace-1",
           perPage: 999_999_999,
           active: true,
-          integrationWhatsappIds: ["whatsapp-1"],
           startType: "sendWaTemplateMessage",
         },
         expect.anything(),
