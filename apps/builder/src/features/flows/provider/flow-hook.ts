@@ -1,4 +1,4 @@
-import type { FlowNode } from "@chatbotx.io/flow-config"
+import { type FlowNode, resolveStepTypeMatches } from "@chatbotx.io/flow-config"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useMemo } from "react"
 import type { FlowVersionResource } from "@/features/flow-versions/schema/resource"
@@ -110,21 +110,13 @@ export const useFlowNodeReferenceOptions = (options?: {
 
 /** Steps of a flow node, used to keep only nodes that run a given step type. */
 type NodeWithSteps = { details?: { steps?: Array<{ stepType?: string }> } }
-// Legacy alias of `sendWaTemplateMessage`; keep in sync with
-// `packages/business/src/flow/filters.ts` (not imported: business barrel).
-const LEGACY_STEP_TYPE_ALIASES: Record<string, readonly string[]> = {
-  sendWaTemplateMessage: ["WA_TM01"],
-}
-
 // Only the first step counts: it is what the send gate checks.
 const nodeHasStepType = (node: FlowNode, stepType: string): boolean => {
   const firstStepType = (node.data as NodeWithSteps)?.details?.steps?.[0]
     ?.stepType
   return (
     firstStepType !== undefined &&
-    [stepType, ...(LEGACY_STEP_TYPE_ALIASES[stepType] ?? [])].includes(
-      firstStepType,
-    )
+    resolveStepTypeMatches(stepType).includes(firstStepType)
   )
 }
 

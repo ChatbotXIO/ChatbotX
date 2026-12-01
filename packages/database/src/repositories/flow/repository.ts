@@ -15,6 +15,8 @@ export type FlowListInput = {
   active?: boolean | null
   /** Restrict to flows an agent may start from the inbox (`enableInInbox`). */
   enableInInbox?: boolean | null
+  /** Attach only the published version (`isLatest && !isDraft`) to each flow. */
+  publishedOnly?: boolean | null
   page?: number | null
   perPage?: number | null
   sort?: { id: string; desc: boolean }[] | null
@@ -95,9 +97,9 @@ export const flowRepository = {
       ...pagination,
       with: {
         flowVersions: {
-          where: {
-            OR: [{ isDraft: true }, { isLatest: true }],
-          },
+          where: input.publishedOnly
+            ? { isDraft: false, isLatest: true }
+            : { OR: [{ isDraft: true }, { isLatest: true }] },
         },
       },
     })

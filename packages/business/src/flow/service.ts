@@ -284,8 +284,8 @@ class FlowService extends BaseService {
     const filtered = await this.filterByStartType({
       flows: await flowRepository.listWithVersions({
         ...input,
-        // The send gate only sends active flows.
-        ...(sendableWhenClosed ? { active: true } : {}),
+        // The send gate only sends active flows on their published version.
+        ...(sendableWhenClosed ? { active: true, publishedOnly: true } : {}),
         page: null,
         perPage: null,
       }),

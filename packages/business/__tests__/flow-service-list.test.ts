@@ -242,7 +242,7 @@ describe("flowService.list", () => {
     })
 
     expect(mocks.listWithVersions).toHaveBeenCalledWith(
-      expect.objectContaining({ active: true }),
+      expect.objectContaining({ active: true, publishedOnly: true }),
     )
     expect(mocks.filterOptions).toEqual([
       { sendableWhenClosed: true },
@@ -259,6 +259,9 @@ describe("flowService.list", () => {
     })
     expect(mocks.listWithVersions).toHaveBeenCalledWith(
       expect.not.objectContaining({ active: true }),
+    )
+    expect(mocks.listWithVersions).toHaveBeenCalledWith(
+      expect.not.objectContaining({ publishedOnly: true }),
     )
     expect(mocks.filterOptions).toEqual([{ sendableWhenClosed: false }])
   })

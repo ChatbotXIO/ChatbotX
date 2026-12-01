@@ -1,13 +1,4 @@
-import { stepTypes } from "@chatbotx.io/flow-config"
-
-const LEGACY_STEP_TYPE_ALIASES: Record<string, readonly string[]> = {
-  [stepTypes.enum.sendWaTemplateMessage]: ["WA_TM01"],
-}
-
-export const resolveStepTypeMatches = (stepType: string): readonly string[] => [
-  stepType,
-  ...(LEGACY_STEP_TYPE_ALIASES[stepType] ?? []),
-]
+import { resolveStepTypeMatches, stepTypes } from "@chatbotx.io/flow-config"
 
 type StepWithTemplate = {
   stepType?: string
@@ -41,13 +32,17 @@ export interface SendableWhenClosedOption {
 const isFlowNode = (node: unknown): node is FlowNodeLike =>
   typeof node === "object" && node !== null
 
+/**
+ * Defensive: the list is already narrowed to the published version, and this
+ * must agree with `flow.currentVersionId` (what the send gate reads).
+ */
 const isPublishedVersion = (version: {
   isDraft?: boolean
   isLatest?: boolean
 }): boolean => !version.isDraft && version.isLatest === true
 
 /** First step of the node `nodeId`, or of the start node when omitted. */
-export function firstStepOfNode(
+function firstStepOfNode(
   nodes: unknown,
   nodeId?: string,
 ): StepWithTemplate | undefined {
