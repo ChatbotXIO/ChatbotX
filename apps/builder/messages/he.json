@@ -867,7 +867,15 @@
     "dataWasSaved": "הנתונים נשמרו",
     "media": {
       "stepUnsupportedOnChannel": "ערוץ זה לא יכול לשלוח סוג מדיה זה — השלב ידולג שם. הסר אותו או העבר את הצומת לערוץ שתומך בכך.",
-      "buttonsSkippedOnChannel": "ערוץ זה לא יכול לשלוח כפתורים עם הודעת מדיה — הם ידולגו שם. הוסף אותם לשלב טקסט שלאחר מכן."
+      "buttonsSkippedOnChannel": "ערוץ זה לא יכול לשלוח כפתורים עם הודעת מדיה — הם ידולגו שם. הוסף אותם לשלב טקסט שלאחר מכן.",
+      "captionLabel": "כיתוב",
+      "sendAsVoiceNote": "שליחה כהודעה קולית",
+      "sendAsVideoNote": "שליחה כהודעת וידאו עגולה",
+      "voiceNoteHint": "השתמשו בקובץ OGG (Opus),‏ MP3 או M4A.",
+      "videoNoteHint": "השתמשו בקובץ MP4 ריבועי באורך של עד דקה.",
+      "videoNoteCaptionHint": "להודעת וידאו עגולה אין כיתוב, ולכן הכיתוב נשלח כהודעה נפרדת מיד אחריה.",
+      "voiceNote": "הודעה קולית",
+      "videoNote": "הודעת וידאו עגולה"
     },
     "whatsappCallButton": {
       "editButtonTitle": "עריכת כפתור",
@@ -2380,7 +2388,10 @@
       "discard": "מחק הודעות בתור",
       "dismiss": "סגור"
     },
-    "sendChannelPostPostRequired": "בחרו פוסט לשליחה."
+    "sendChannelPostPostRequired": "בחרו פוסט לשליחה.",
+    "mediaCaptionUnsupported": "הערוץ הזה לא יכול לשלוח כיתוב עם מדיה. הסירו את הכיתוב, או הפנו את הצומת לערוץ שתומך בכיתובים.",
+    "mediaCaptionTooLongForChannel": "הכיתוב ארוך מהמותר בערוץ הזה. קצרו אותו.",
+    "mediaNoteUnsupported": "הערוץ הזה לא יכול לשלוח הודעות קוליות או הודעות וידאו עגולות. כבו את אפשרות השליחה כפתק."
   },
   "instagram": {
     "description": "שילוב זה מאפשר ליצור בוטים ל-Instagram.",

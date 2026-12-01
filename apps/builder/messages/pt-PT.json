@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Dados guardados",
     "media": {
       "stepUnsupportedOnChannel": "Este canal não consegue enviar este tipo de multimédia — o passo é ignorado aí. Remova-o ou mude o nó para um canal compatível.",
-      "buttonsSkippedOnChannel": "Este canal não consegue enviar botões juntamente com uma mensagem multimédia — são ignorados aí. Coloque-os num passo de texto seguinte."
+      "buttonsSkippedOnChannel": "Este canal não consegue enviar botões juntamente com uma mensagem multimédia — são ignorados aí. Coloque-os num passo de texto seguinte.",
+      "captionLabel": "Legenda",
+      "sendAsVoiceNote": "Enviar como mensagem de voz",
+      "sendAsVideoNote": "Enviar como mensagem de vídeo redonda",
+      "voiceNoteHint": "Utilize um ficheiro OGG (Opus), MP3 ou M4A.",
+      "videoNoteHint": "Utilize um MP4 quadrado com até 1 minuto.",
+      "videoNoteCaptionHint": "Uma mensagem de vídeo redonda não tem legenda, por isso a legenda é enviada numa mensagem separada logo a seguir.",
+      "voiceNote": "Mensagem de voz",
+      "videoNote": "Mensagem de vídeo redonda"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Editar botão",
@@ -4813,7 +4821,10 @@
       "discard": "Descartar mensagens em fila",
       "dismiss": "Dispensar"
     },
-    "sendChannelPostPostRequired": "Escolha uma publicação para enviar."
+    "sendChannelPostPostRequired": "Escolha uma publicação para enviar.",
+    "mediaCaptionUnsupported": "Este canal não consegue enviar legenda com multimédia. Remova a legenda ou aponte este nó para um canal que suporte legendas.",
+    "mediaCaptionTooLongForChannel": "A legenda é mais longa do que este canal permite. Encurte-a.",
+    "mediaNoteUnsupported": "Este canal não consegue enviar mensagens de voz nem mensagens de vídeo redondas. Desative a opção de nota."
   },
   "instagram": {
     "description": "Esta integração permite-lhe criar bots do Instagram.",

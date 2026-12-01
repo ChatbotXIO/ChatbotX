@@ -3457,7 +3457,15 @@
     "dataWasSaved": "Datos guardados",
     "media": {
       "stepUnsupportedOnChannel": "Este canal no puede enviar este tipo de contenido: el paso se omite allí. Quítalo o cambia el nodo a un canal que lo admita.",
-      "buttonsSkippedOnChannel": "Este canal no puede enviar botones junto con un mensaje multimedia: allí se omiten. Colócalos en un paso de texto posterior."
+      "buttonsSkippedOnChannel": "Este canal no puede enviar botones junto con un mensaje multimedia: allí se omiten. Colócalos en un paso de texto posterior.",
+      "captionLabel": "Pie de foto",
+      "sendAsVoiceNote": "Enviar como mensaje de voz",
+      "sendAsVideoNote": "Enviar como videomensaje redondo",
+      "voiceNoteHint": "Usa un archivo OGG (Opus), MP3 o M4A.",
+      "videoNoteHint": "Usa un MP4 cuadrado de hasta 1 minuto.",
+      "videoNoteCaptionHint": "Un videomensaje redondo no tiene pie de foto, así que el pie se envía como un mensaje aparte justo después.",
+      "voiceNote": "Mensaje de voz",
+      "videoNote": "Videomensaje redondo"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Editar botón",
@@ -4813,7 +4821,10 @@
       "discard": "Descartar mensajes en cola",
       "dismiss": "Descartar"
     },
-    "sendChannelPostPostRequired": "Elige una publicación para enviar."
+    "sendChannelPostPostRequired": "Elige una publicación para enviar.",
+    "mediaCaptionUnsupported": "Este canal no puede enviar un pie de foto con contenido multimedia. Quita el pie de foto o dirige este nodo a un canal que lo admita.",
+    "mediaCaptionTooLongForChannel": "El pie de foto es más largo de lo que permite este canal. Acórtalo.",
+    "mediaNoteUnsupported": "Este canal no puede enviar mensajes de voz ni videomensajes redondos. Desactiva la opción de nota."
   },
   "instagram": {
     "description": "This integración lets tú Crear Instagram bots.",

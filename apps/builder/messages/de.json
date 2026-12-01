@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Daten wurden gespeichert",
     "media": {
       "stepUnsupportedOnChannel": "Dieser Kanal kann diesen Medientyp nicht senden – der Schritt wird dort übersprungen. Entferne ihn oder stelle den Node auf einen Kanal um, der ihn unterstützt.",
-      "buttonsSkippedOnChannel": "Dieser Kanal kann keine Buttons mit einer Mediennachricht senden – dort werden sie übersprungen. Platziere sie stattdessen in einem folgenden Textschritt."
+      "buttonsSkippedOnChannel": "Dieser Kanal kann keine Buttons mit einer Mediennachricht senden – dort werden sie übersprungen. Platziere sie stattdessen in einem folgenden Textschritt.",
+      "captionLabel": "Bildunterschrift",
+      "sendAsVoiceNote": "Als Sprachnachricht senden",
+      "sendAsVideoNote": "Als runde Videonachricht senden",
+      "voiceNoteHint": "Verwende eine OGG- (Opus), MP3- oder M4A-Datei.",
+      "videoNoteHint": "Verwende ein quadratisches MP4 mit höchstens 1 Minute Länge.",
+      "videoNoteCaptionHint": "Eine runde Videonachricht hat keine Bildunterschrift, daher wird sie direkt danach als eigene Nachricht gesendet.",
+      "voiceNote": "Sprachnachricht",
+      "videoNote": "Runde Videonachricht"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Schaltfläche bearbeiten",
@@ -4813,7 +4821,10 @@
       "discard": "Wartende Nachrichten verwerfen",
       "dismiss": "Schließen"
     },
-    "sendChannelPostPostRequired": "Wähle einen Beitrag zum Senden."
+    "sendChannelPostPostRequired": "Wähle einen Beitrag zum Senden.",
+    "mediaCaptionUnsupported": "Dieser Kanal kann keine Bildunterschrift mit Medien senden. Entferne die Bildunterschrift oder richte diesen Knoten auf einen Kanal aus, der sie unterstützt.",
+    "mediaCaptionTooLongForChannel": "Die Bildunterschrift ist länger, als dieser Kanal erlaubt. Kürze sie.",
+    "mediaNoteUnsupported": "Dieser Kanal kann keine Sprach- oder runden Videonachrichten senden. Schalte die Notiz-Option aus."
   },
   "instagram": {
     "description": "Mit dieser Integration können Sie Instagram-Bots erstellen.",

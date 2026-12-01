@@ -2035,7 +2035,10 @@
       "discard": "捨棄佇列中的訊息",
       "dismiss": "忽略"
     },
-    "sendChannelPostPostRequired": "請選擇要傳送的貼文。"
+    "sendChannelPostPostRequired": "請選擇要傳送的貼文。",
+    "mediaCaptionUnsupported": "此頻道無法隨媒體傳送說明文字。請刪除說明文字，或將此節點改為支援說明文字的頻道。",
+    "mediaCaptionTooLongForChannel": "說明文字超過此頻道允許的長度，請縮短。",
+    "mediaNoteUnsupported": "此頻道無法傳送語音訊息或圓形影片訊息。請關閉以筆記形式傳送的選項。"
   },
   "productCategories": {
     "deleteDescription": "{count, plural, =0 {此分類尚未指派任何商品。} one {# 項商品將移至未分類。} other {# 項商品將移至未分類。}}",
@@ -3742,7 +3745,15 @@
     "dataWasSaved": "資料已儲存",
     "media": {
       "stepUnsupportedOnChannel": "此管道無法傳送該類型的媒體，此步驟會被略過。請刪除該步驟，或將節點切換到支援的管道。",
-      "buttonsSkippedOnChannel": "此管道無法隨媒體訊息傳送按鈕，按鈕會被略過。請改放在後面的文字步驟中。"
+      "buttonsSkippedOnChannel": "此管道無法隨媒體訊息傳送按鈕，按鈕會被略過。請改放在後面的文字步驟中。",
+      "captionLabel": "說明文字",
+      "sendAsVoiceNote": "以語音訊息傳送",
+      "sendAsVideoNote": "以圓形影片訊息傳送",
+      "voiceNoteHint": "請使用 OGG (Opus)、MP3 或 M4A 檔案。",
+      "videoNoteHint": "請使用不超過 1 分鐘的正方形 MP4。",
+      "videoNoteCaptionHint": "圓形影片訊息不能附說明文字，因此說明文字會緊接著以另一則訊息傳送。",
+      "voiceNote": "語音訊息",
+      "videoNote": "圓形影片訊息"
     },
     "whatsappCallButton": {
       "editButtonTitle": "編輯按鈕",

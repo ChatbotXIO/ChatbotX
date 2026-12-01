@@ -4190,7 +4190,15 @@
     "dataWasSaved": "Data was saved",
     "media": {
       "stepUnsupportedOnChannel": "This channel can't send this media type — the step is skipped there. Remove it, or switch the node to a channel that supports it.",
-      "buttonsSkippedOnChannel": "This channel can't send buttons with a media message — they are skipped there. Put them on a following text step instead."
+      "buttonsSkippedOnChannel": "This channel can't send buttons with a media message — they are skipped there. Put them on a following text step instead.",
+      "captionLabel": "Caption",
+      "sendAsVoiceNote": "Send as voice message",
+      "sendAsVideoNote": "Send as round video message",
+      "voiceNoteHint": "Use an OGG (Opus), MP3 or M4A file.",
+      "videoNoteHint": "Use a square MP4 of up to 1 minute.",
+      "videoNoteCaptionHint": "A round video message has no caption, so the caption is sent as a separate message right after it.",
+      "voiceNote": "Voice message",
+      "videoNote": "Round video message"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Edit Button",
@@ -5546,7 +5554,10 @@
       "discard": "Discard queued messages",
       "dismiss": "Dismiss"
     },
-    "sendChannelPostPostRequired": "Pick a post to send."
+    "sendChannelPostPostRequired": "Pick a post to send.",
+    "mediaCaptionUnsupported": "This channel can't send a caption with media. Remove the caption, or point this node at a channel that supports captions.",
+    "mediaCaptionTooLongForChannel": "The caption is longer than this channel allows. Shorten it.",
+    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option."
   },
   "instagram": {
     "description": "This integration lets you create Instagram bots.",

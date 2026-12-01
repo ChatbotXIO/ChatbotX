@@ -4190,7 +4190,15 @@
     "dataWasSaved": "Məlumat yadda saxlanıldı",
     "media": {
       "stepUnsupportedOnChannel": "Bu kanal bu media növünü göndərə bilmir, buna görə addım həmin kanalda icra edilmir. Addımı çıxarın və ya düyünü bu növü dəstəkləyən kanala keçirin.",
-      "buttonsSkippedOnChannel": "Bu kanal media mesajı ilə düymə göndərə bilmir, buna görə düymələr həmin kanalda göndərilmir. Onları sonrakı mətn addımına yerləşdirin."
+      "buttonsSkippedOnChannel": "Bu kanal media mesajı ilə düymə göndərə bilmir, buna görə düymələr həmin kanalda göndərilmir. Onları sonrakı mətn addımına yerləşdirin.",
+      "captionLabel": "Başlıq",
+      "sendAsVoiceNote": "Səsli mesaj kimi göndər",
+      "sendAsVideoNote": "Dairəvi video mesaj kimi göndər",
+      "voiceNoteHint": "OGG (Opus), MP3 və ya M4A faylı istifadə edin.",
+      "videoNoteHint": "Ən çox 1 dəqiqəlik kvadrat MP4 istifadə edin.",
+      "videoNoteCaptionHint": "Dairəvi video mesajın başlığı olmur, ona görə başlıq dərhal ondan sonra ayrıca mesaj kimi göndərilir.",
+      "voiceNote": "Səsli mesaj",
+      "videoNote": "Dairəvi video mesaj"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Düyməni redaktə et",
@@ -5546,7 +5554,10 @@
       "discard": "Növbədəki mesajları sil",
       "dismiss": "Bağla"
     },
-    "sendChannelPostPostRequired": "Göndərmək üçün paylaşım seçin."
+    "sendChannelPostPostRequired": "Göndərmək üçün paylaşım seçin.",
+    "mediaCaptionUnsupported": "Bu kanal media ilə başlıq göndərə bilmir. Başlığı silin və ya bu node-u başlığı dəstəkləyən kanala yönəldin.",
+    "mediaCaptionTooLongForChannel": "Başlıq bu kanalın icazə verdiyindən uzundur. Onu qısaldın.",
+    "mediaNoteUnsupported": "Bu kanal səsli və ya dairəvi video mesaj göndərə bilmir. Qeyd seçimini söndürün."
   },
   "instagram": {
     "description": "Bu inteqrasiya Instagram botları yaratmağa imkan verir.",
