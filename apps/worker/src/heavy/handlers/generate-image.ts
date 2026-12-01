@@ -66,6 +66,7 @@ export async function generateImageOutput({
       model: aiConfig,
       provider: step.provider,
       modelId,
+      capability: "imageGenerate",
     })
 
     // Muse takes `size` only as an aspect-ratio hint and rejects

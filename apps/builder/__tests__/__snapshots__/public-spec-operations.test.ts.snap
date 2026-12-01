@@ -1533,6 +1533,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/decision-connections",
   },
   {
+    "method": "GET",
+    "operationId": "decisionConnections.listPlatformProviders",
+    "path": "/v1/decision-platform-providers",
+  },
+  {
     "method": "PATCH",
     "operationId": "decisionConnections.setEnabled",
     "path": "/v1/decision-connections/{id}/status",
@@ -2231,6 +2236,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "integrations.list",
     "path": "/v1/integrations",
+  },
+  {
+    "method": "GET",
+    "operationId": "integrations.listAiPlatformProviders",
+    "path": "/v1/integrations/ai-platform-providers",
   },
   {
     "method": "GET",

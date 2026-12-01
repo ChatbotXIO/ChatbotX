@@ -52,7 +52,7 @@ vi.mock("../src/platform-credential/service", () => ({
 vi.mock("../src/publish-destination/service", () => ({
   publishDestinationService: { get: mocks.getPublishDestination },
 }))
-vi.mock("../src/google-ads/owner", () => ({
+vi.mock("../src/platform-credential/credential-owner", () => ({
   resolveCredentialOwnerIdForWorkspace: async () => "owner-1",
 }))
 vi.mock("../src/social-account/service", () => ({

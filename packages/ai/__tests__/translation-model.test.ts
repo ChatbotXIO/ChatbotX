@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   findByWorkspaceIdAndId: vi.fn(),
-  getAIIntegrationInDB: vi.fn(),
+  findRuntimeAIIntegration: vi.fn(),
   createAIModelInstance: vi.fn(),
   createOpenaiCompatibleModelInstance: vi.fn(),
 }))
@@ -13,8 +13,11 @@ vi.mock("@chatbotx.io/business", () => ({
   },
 }))
 vi.mock("../src/server/factory", () => ({
-  getAIIntegrationInDB: mocks.getAIIntegrationInDB,
   createAIModelInstance: mocks.createAIModelInstance,
+}))
+vi.mock("../src/server/runtime-integration", () => ({
+  findRuntimeAIIntegration: mocks.findRuntimeAIIntegration,
+  findAIIntegrationForDisplay: mocks.findRuntimeAIIntegration,
 }))
 vi.mock("../src/server/openai-compatible", () => ({
   createOpenaiCompatibleModelInstance:
@@ -32,7 +35,7 @@ beforeEach(() => {
 
 describe("resolveTranslationModel", () => {
   test("resolves a built-in provider without caring about auto-reply", async () => {
-    mocks.getAIIntegrationInDB.mockResolvedValue({ id: "i1" })
+    mocks.findRuntimeAIIntegration.mockResolvedValue({ id: "i1" })
 
     const resolved = await resolveTranslationModel({
       workspaceId: "w1",
@@ -43,14 +46,14 @@ describe("resolveTranslationModel", () => {
       model: "built-in-model",
       modelId: "openai/gpt-x",
     })
-    expect(mocks.getAIIntegrationInDB).toHaveBeenCalledWith({
+    expect(mocks.findRuntimeAIIntegration).toHaveBeenCalledWith({
       workspaceId: "w1",
       provider: "openai",
     })
   })
 
   test("resolves muse like any built-in provider", async () => {
-    mocks.getAIIntegrationInDB.mockResolvedValue({ id: "i1" })
+    mocks.findRuntimeAIIntegration.mockResolvedValue({ id: "i1" })
 
     await resolveTranslationModel({
       workspaceId: "w1",
@@ -97,7 +100,7 @@ describe("resolveTranslationModel", () => {
   })
 
   test("rejects a missing built-in integration", async () => {
-    mocks.getAIIntegrationInDB.mockResolvedValue(undefined)
+    mocks.findRuntimeAIIntegration.mockResolvedValue(undefined)
 
     await expect(
       resolveTranslationModel({
@@ -126,7 +129,7 @@ describe("resolveTranslationModel", () => {
   })
 
   test("turns unusable credentials into integrationUnavailable", async () => {
-    mocks.getAIIntegrationInDB.mockResolvedValue({ id: "i1" })
+    mocks.findRuntimeAIIntegration.mockResolvedValue({ id: "i1" })
     mocks.createAIModelInstance.mockImplementation(() => {
       throw new Error("Invalid AI integration auth configuration")
     })
@@ -147,7 +150,7 @@ describe("resolveTranslationModel", () => {
     ],
   ] as const)("lets a database error reading a %s integration through, not as integrationUnavailable", async (_label, modelConfig) => {
     const outage = new Error("connection terminated unexpectedly")
-    mocks.getAIIntegrationInDB.mockRejectedValue(outage)
+    mocks.findRuntimeAIIntegration.mockRejectedValue(outage)
     mocks.findByWorkspaceIdAndId.mockRejectedValue(outage)
 
     const attempt = resolveTranslationModel({

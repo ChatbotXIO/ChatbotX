@@ -184,6 +184,7 @@ describe("workspace purge coverage", () => {
       "WorkspaceBotMessageUsage",
       "WorkspaceDeletionRecord",
       "ResourceDeletionLog",
+      "PlatformAiUsageDaily",
     ])
   })
 

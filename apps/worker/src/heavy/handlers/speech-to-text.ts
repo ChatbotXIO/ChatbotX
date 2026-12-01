@@ -4,6 +4,7 @@ import {
   inspectMuseWav,
   MuseTranscribeError,
   MuseWavFormatError,
+  resolveDirectProviderAccess,
   transcribeWithMuse,
 } from "@chatbotx.io/ai/server"
 import type { AISpeechToTextSchema } from "@chatbotx.io/flow-config"
@@ -61,7 +62,10 @@ async function transcribeOpenAI({
 }: ProviderTranscribeProps<
   Extract<AISpeechToTextSchema, { provider: "openai" }>
 >): Promise<string> {
-  const openaiProvider = getAIModel(aiConfig, "openai")
+  const openaiProvider = getAIModel(aiConfig, "openai", {
+    model: step.model,
+    capability: "speechToText",
+  })
   if (!("transcription" in openaiProvider)) {
     throw new ExpectedHeavyStepError(
       `Provider ${step.provider} does not support transcription`,
@@ -142,11 +146,28 @@ async function transcribeMuse({
     throw error
   }
 
+  let museAccess: ReturnType<typeof resolveDirectProviderAccess>
+  try {
+    // Platform key: `fetch` is the admission fetch and must reach `ky`.
+    museAccess = resolveDirectProviderAccess(aiConfig, {
+      provider: "muse",
+      call: { model: step.model, capability: "speechToText" },
+    })
+  } catch (error) {
+    throw new ExpectedHeavyStepError(
+      "Muse integration credentials are invalid",
+      {
+        cause: error,
+      },
+    )
+  }
+
   let result: Awaited<ReturnType<typeof transcribeWithMuse>>
   try {
     result = await transcribeWithMuse({
+      apiKey: museAccess.apiKey,
       audio,
-      integration: aiConfig,
+      fetch: museAccess.fetch,
       keywords: step.keywords,
       languageBias: step.languageBias,
       model: step.model,

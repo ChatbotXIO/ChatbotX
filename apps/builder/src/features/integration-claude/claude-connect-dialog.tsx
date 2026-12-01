@@ -2,12 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
+import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
 import { AiIntegrationApiKeyDialog } from "@/features/integration-ai/components/ai-integration-api-key-dialog"
 import { useWorkspaceId } from "@/hooks/routing"
+import { orpc } from "@/lib/orpc/query"
 import { connectClaudeAction } from "./actions/connect.action"
 import { connectClaudeSchema } from "./schema/request"
 
@@ -16,6 +18,7 @@ export const ClaudeConnectDialog = () => {
   const workspaceId = useWorkspaceId()
   const t = useTranslations()
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   const { form, handleSubmitWithAction } = useHookFormAction(
     connectClaudeAction.bind(null, workspaceId),
@@ -27,6 +30,9 @@ export const ClaudeConnectDialog = () => {
             t("messages.connectedSuccess", { feature: t("claude.title") }),
           )
           setOpen(false)
+          queryClient.invalidateQueries({
+            queryKey: orpc.integrationAiAPI.listAiPlatformProviders.key(),
+          })
           router.refresh()
         },
         onError: ({ error }) => {
@@ -37,7 +43,7 @@ export const ClaudeConnectDialog = () => {
       },
       formProps: {
         mode: "onChange",
-        defaultValues: { apiKey: "" },
+        defaultValues: { credentialSource: "own", apiKey: "" },
       },
     },
   )
@@ -48,6 +54,7 @@ export const ClaudeConnectDialog = () => {
       onOpenChange={setOpen}
       onSubmit={handleSubmitWithAction}
       open={open}
+      provider="claude"
       title={t("claude.title")}
     />
   )

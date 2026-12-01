@@ -1,7 +1,9 @@
 import {
   authValueSchema,
   customAuthSchema,
+  isPlatformManagedAuth,
   oauth2AuthSchema,
+  platformManagedAuthSchema,
   secretTextAuthSchema,
 } from "@chatbotx.io/sdk"
 import { describe, expect, it } from "vitest"
@@ -114,5 +116,36 @@ describe("authValueSchema", () => {
     expect(authValueSchema.safeParse({ authType: "secretText" }).success).toBe(
       false,
     )
+  })
+})
+
+describe("platformManagedAuthSchema", () => {
+  it("is part of the auth value union", () => {
+    expect(authValueSchema.parse({ authType: "platformManaged" })).toEqual({
+      authType: "platformManaged",
+    })
+  })
+
+  it("never carries a key", () => {
+    expect(
+      platformManagedAuthSchema.safeParse({
+        authType: "platformManaged",
+        secretText: "sk-leak",
+      }).success,
+    ).toBe(false)
+    expect(
+      authValueSchema.safeParse({
+        authType: "platformManaged",
+        apiKey: "sk-leak",
+      }).success,
+    ).toBe(false)
+  })
+
+  it("narrows with isPlatformManagedAuth", () => {
+    expect(isPlatformManagedAuth({ authType: "platformManaged" })).toBe(true)
+    expect(
+      isPlatformManagedAuth({ authType: "secretText", secretText: "sk" }),
+    ).toBe(false)
+    expect(isPlatformManagedAuth(null)).toBe(false)
   })
 })

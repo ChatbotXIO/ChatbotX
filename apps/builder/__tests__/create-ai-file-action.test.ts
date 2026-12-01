@@ -105,6 +105,20 @@ describe("createAIFileAction", () => {
     })
   })
 
+  test("explains a platform key without an enabled embedding model", async () => {
+    const error = new ChatbotXException(
+      "model not enabled",
+      "noEmbeddingProvider",
+      400,
+    )
+    error.data = { reason: "modelNotEnabled" }
+    mocks.create.mockRejectedValue(error)
+
+    await expect(callAction()).rejects.toMatchObject({
+      message: "aiFiles.embeddingModelNotEnabled",
+    })
+  })
+
   test("rethrows any other service error untranslated", async () => {
     mocks.create.mockRejectedValue(new Error("db exploded"))
 

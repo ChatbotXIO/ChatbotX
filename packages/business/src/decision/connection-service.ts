@@ -1,25 +1,46 @@
+import {
+  type AiPlatformRouterProvider,
+  aiPlatformRouterProviders,
+  type DecisionCredentialSource,
+  type DecisionProviderKind,
+} from "@chatbotx.io/database/partials"
 import { decisionRepository } from "@chatbotx.io/database/repositories"
 import type {
   DecisionConnectionModel,
   DecisionProfileModel,
 } from "@chatbotx.io/database/types"
-import { encryptUtils } from "@chatbotx.io/encryption"
+import { type EncryptedData, encryptUtils } from "@chatbotx.io/encryption"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
 import { z } from "zod"
+import {
+  admitPlatformCall,
+  aiPlatformCredentialService,
+  aiPlatformUnavailableException,
+  isRequestNotSentError,
+} from "../ai-platform-credential"
 import { BaseService } from "../base.service"
 import { ChatbotXException, notFoundException } from "../errors"
-import { normalizeDecisionProviderResponse } from "./adapters"
 import { normalizeCompatibleEndpoint } from "./compatible-url"
+import {
+  type DecisionConformanceResult,
+  runConformanceProbe,
+} from "./conformance"
 import {
   type DecisionConnectionSafe,
   type DecisionCredential,
   decisionConnectionSafeSchema,
   decisionCredentialSchema,
 } from "./contracts"
-import { postDecisionRequest } from "./transport"
+import {
+  DecisionTransportResponseError,
+  postDecisionRequest,
+} from "./transport"
 
 const encryptedCredentialSchema = z.object({ apiKey: z.string() }).strict()
+
+export type { DecisionConformanceResult } from "./conformance"
+
 const CONNECTION_TEST_THROTTLE_SECONDS = 30
 
 const aadForConnection = (workspaceId: string, connectionId: string): string =>
@@ -34,6 +55,7 @@ const toSafeConnection = (
 ): DecisionConnectionSafe =>
   decisionConnectionSafeSchema.parse({
     credentialConfigured: true,
+    credentialSource: connection.credentialSource,
     defaultModel: connection.defaultModel,
     endpoint: connection.endpoint,
     id: connection.id,
@@ -48,7 +70,9 @@ const toSafeConnection = (
   })
 
 export type SaveDecisionConnectionInput = {
+  acceptedPlatformKey?: boolean
   credential?: string
+  credentialSource?: "workspace" | "platform"
   defaultModel?: string | null
   endpoint?: string | null
   modelCatalog: string[]
@@ -72,17 +96,29 @@ class DecisionConnectionService extends BaseService {
       defaultModel: input.defaultModel,
       modelCatalog,
     })
-    const credential = decisionCredentialSchema.parse({
-      apiKey: input.credential,
+    const credentialSource = input.credentialSource ?? "workspace"
+    const platformProvider =
+      credentialSource === "platform"
+        ? this.requirePlatformProvider(input.providerKind)
+        : null
+    const endpoint = await this.resolveEndpoint({
+      ...input,
+      providerKind: platformProvider ? "typesafe" : input.providerKind,
     })
-    const endpoint = await this.resolveEndpoint(input)
     const id = createId()
-    const encryptedCredential = await encryptUtils.encryptObject(
-      credential,
-      aadForConnection(input.workspaceId, id),
-    )
-    const created = await decisionRepository.createConnection({
-      credential: encryptedCredential,
+    if (platformProvider) {
+      await aiPlatformCredentialService.acceptPlatformRouterConnection({
+        workspaceId: input.workspaceId,
+        providerKind: platformProvider,
+        acceptedPlatformKey: input.acceptedPlatformKey,
+      })
+      await this.assertPlatformModelCatalog({
+        workspaceId: input.workspaceId,
+        providerKind: platformProvider,
+        modelCatalog,
+      })
+    }
+    const fields = {
       defaultModel: input.defaultModel ?? null,
       endpoint,
       id,
@@ -90,8 +126,52 @@ class DecisionConnectionService extends BaseService {
       name: input.name.trim(),
       providerKind: input.providerKind,
       workspaceId: input.workspaceId,
+    }
+    if (platformProvider) {
+      const created = await decisionRepository.createConnection({
+        ...fields,
+        credential: null,
+        credentialSource: "platform",
+      })
+      await aiPlatformCredentialService.recordPlatformOptIn({
+        credentialKind: "router",
+        provider: platformProvider,
+        workspaceId: input.workspaceId,
+      })
+      return toSafeConnection(created)
+    }
+
+    const credential = await this.encryptCredential({
+      connectionId: id,
+      credential: input.credential,
+      workspaceId: input.workspaceId,
+    })
+    const created = await decisionRepository.createConnection({
+      ...fields,
+      credential,
+      credentialSource: "workspace",
     })
     return toSafeConnection(created)
+  }
+
+  /**
+   * On the platform key every catalog model must be enabled for
+   * `routerEvaluation` on the credential serving the workspace (the runtime
+   * gate still refuses any other model per request).
+   */
+  private async assertPlatformModelCatalog(input: {
+    workspaceId: string
+    providerKind: AiPlatformRouterProvider
+    modelCatalog: string[]
+  }): Promise<void> {
+    for (const model of input.modelCatalog) {
+      await aiPlatformCredentialService.assertPlatformModelAllowed({
+        workspaceId: input.workspaceId,
+        provider: input.providerKind,
+        model,
+        capability: "routerEvaluation",
+      })
+    }
   }
 
   async update(
@@ -112,15 +192,73 @@ class DecisionConnectionService extends BaseService {
       defaultModel: input.defaultModel,
       modelCatalog,
     })
-    const endpoint = await this.resolveEndpoint(input)
-    const credential = input.credential?.trim()
-      ? await encryptUtils.encryptObject(
-          decisionCredentialSchema.parse({ apiKey: input.credential }),
-          aadForConnection(input.workspaceId, input.id),
-        )
-      : undefined
+    const credentialSource = input.credentialSource ?? existing.credentialSource
+    const platformProvider =
+      credentialSource === "platform"
+        ? this.requirePlatformProvider(input.providerKind)
+        : null
+    const switchedToPlatform =
+      platformProvider !== null && existing.credentialSource !== "platform"
+    const endpoint = await this.resolveEndpoint({
+      ...input,
+      providerKind: platformProvider ? "typesafe" : input.providerKind,
+    })
+    if (
+      existing.credentialSource === "platform" &&
+      credentialSource === "platform" &&
+      (input.providerKind !== existing.providerKind || endpoint !== null)
+    ) {
+      throw new ChatbotXException(
+        "A platform AI Router connection has a fixed provider and endpoint",
+        "aiPlatformProviderKindLocked",
+        422,
+      )
+    }
+    if (platformProvider && switchedToPlatform) {
+      await aiPlatformCredentialService.acceptPlatformRouterConnection({
+        workspaceId: input.workspaceId,
+        providerKind: platformProvider,
+        acceptedPlatformKey: input.acceptedPlatformKey,
+      })
+    }
+    if (platformProvider) {
+      await this.assertPlatformModelCatalog({
+        workspaceId: input.workspaceId,
+        providerKind: platformProvider,
+        modelCatalog,
+      })
+    }
+    // Every credential change rides in the one UPDATE below, so a failure on
+    // the rest of the edit (a duplicate name, say) cannot leave the connection
+    // half-switched, with its own key already dropped.
+    let credentialChange: {
+      credential?: EncryptedData | null
+      credentialSource?: DecisionCredentialSource
+    } = {}
+    if (credentialSource === "platform") {
+      if (existing.credentialSource !== "platform") {
+        credentialChange = { credential: null, credentialSource }
+      }
+    } else if (existing.credentialSource === "platform") {
+      credentialChange = {
+        credential: await this.encryptCredential({
+          connectionId: input.id,
+          credential: input.credential,
+          workspaceId: input.workspaceId,
+        }),
+        credentialSource,
+      }
+    } else if (input.credential?.trim()) {
+      credentialChange = {
+        credential: await this.encryptCredential({
+          connectionId: input.id,
+          credential: input.credential,
+          workspaceId: input.workspaceId,
+        }),
+      }
+    }
     const updated = await decisionRepository.updateConnectionForWorkspace({
-      credential,
+      ...credentialChange,
       defaultModel: input.defaultModel ?? null,
       endpoint,
       id: input.id,
@@ -131,6 +269,13 @@ class DecisionConnectionService extends BaseService {
     })
     if (!updated) {
       throw notFoundException("Decision connection not found")
+    }
+    if (platformProvider && switchedToPlatform) {
+      await aiPlatformCredentialService.recordPlatformOptIn({
+        credentialKind: "router",
+        provider: platformProvider,
+        workspaceId: input.workspaceId,
+      })
     }
     return toSafeConnection(updated)
   }
@@ -151,12 +296,10 @@ class DecisionConnectionService extends BaseService {
     return toSafeConnection(connection)
   }
 
-  async test(input: { id: string; workspaceId: string }): Promise<{
-    code: string
-    latencyMs: number
-    model: string
-    status: "failed" | "passed"
-  }> {
+  async test(input: {
+    id: string
+    workspaceId: string
+  }): Promise<DecisionConformanceResult> {
     const connection =
       await decisionRepository.findConnectionByIdForWorkspace(input)
     if (!connection) {
@@ -181,101 +324,127 @@ class DecisionConnectionService extends BaseService {
         "invalidDecisionModel",
       )
     }
-    const startedAt = Date.now()
-    try {
-      const credential = await this.decryptCredential({ connection })
-      const contract = {
-        inputs: [{ key: "currentMessage" as const, required: true as const }],
-        questions: [
-          {
-            instructions: "Classify the test input.",
-            key: "choice_test",
-            label: "Choice",
-            options: [
-              { description: "First test choice.", label: "One", value: "one" },
-              {
-                description: "Second test choice.",
-                label: "Two",
-                value: "two",
-              },
-            ],
-            type: "choice" as const,
-          },
-          {
-            instructions: "Score the test input.",
-            key: "score_test",
-            label: "Score",
-            levels: [
-              { description: "Low test score.", label: "1", value: 1 },
-              { description: "High test score.", label: "2", value: 2 },
-            ],
-            type: "score" as const,
-          },
-          {
-            instructions: "Evaluate the test input.",
-            key: "noul_test",
-            label: "Noul",
-            type: "noul" as const,
-          },
-        ],
-      }
-      const response = await postDecisionRequest({
-        authorization: credential.apiKey,
-        body: {
-          model,
-          questions: Object.fromEntries(
-            contract.questions.map((question) => [question.key, question]),
-          ),
-          state: { currentMessage: "Decision connection conformance test" },
-        },
-        endpoint: connection.endpoint,
-        providerKind: connection.providerKind,
-      })
-      if (response.status < 200 || response.status >= 300) {
-        throw new Error(`Decision provider returned status ${response.status}`)
-      }
-      normalizeDecisionProviderResponse({
-        contract,
-        raw: JSON.parse(response.body),
-      })
-      const result = {
-        code: "ok",
-        latencyMs: Date.now() - startedAt,
-        model,
-        status: "passed" as const,
-      }
-      await decisionRepository.updateConnectionForWorkspace({
-        id: input.id,
-        lastTestStatus: result.status,
-        lastTestedAt: new Date(),
-        workspaceId: input.workspaceId,
-      })
-      return result
-    } catch {
-      const result = {
-        code: "failed",
-        latencyMs: Date.now() - startedAt,
-        model,
-        status: "failed" as const,
-      }
-      await decisionRepository.updateConnectionForWorkspace({
-        id: input.id,
-        lastTestStatus: result.status,
-        lastTestedAt: new Date(),
-        workspaceId: input.workspaceId,
-      })
-      return result
-    }
+    const result = await runConformanceProbe({
+      model,
+      post: (body) => this.postDecision({ connection, body, call: { model } }),
+    })
+    await decisionRepository.updateConnectionForWorkspace({
+      id: input.id,
+      lastTestStatus: result.status,
+      lastTestedAt: new Date(),
+      workspaceId: input.workspaceId,
+    })
+    return result
   }
 
-  async decryptCredential(input: {
+  /**
+   * `call.model` is the model the body asks for: on the platform key the
+   * request is admitted (and later charged) as `routerEvaluation` of it.
+   */
+  async postDecision(input: {
+    body: object
+    connection: DecisionConnectionModel
+    call: { model: string }
+  }) {
+    if (input.connection.credentialSource === "platform") {
+      const providerKind = this.requirePlatformProvider(
+        input.connection.providerKind,
+      )
+      const resolved =
+        await aiPlatformCredentialService.resolvePlatformRouterGrant({
+          workspaceId: input.connection.workspaceId,
+          providerKind,
+        })
+      if (!resolved.ok) {
+        throw aiPlatformUnavailableException(resolved.reason)
+      }
+      const admission = await admitPlatformCall(resolved.grant, {
+        model: input.call.model,
+        capability: "routerEvaluation",
+      })
+      let response: Awaited<ReturnType<typeof postDecisionRequest>>
+      try {
+        response = await postDecisionRequest({
+          authorization: resolved.grant.apiKey,
+          body: input.body,
+          endpoint: null,
+          providerKind,
+        })
+      } catch (error) {
+        // The charge is ended from what is known, and a write failure never
+        // replaces this error. A failure before the request left (DNS,
+        // refused connect, TLS) was never served, so it is refunded.
+        if (error instanceof DecisionTransportResponseError) {
+          await (error.status >= 300
+            ? admission.release()
+            : admission.settle("succeeded"))
+        } else if (isRequestNotSentError(error)) {
+          await admission.release()
+        } else {
+          await admission.settle("unknown")
+        }
+        throw error
+      }
+      await (response.status >= 300
+        ? admission.release()
+        : admission.settle("succeeded"))
+      return response
+    }
+    const credential = await this.decryptCredential({
+      connection: input.connection,
+    })
+    return await postDecisionRequest({
+      authorization: credential.apiKey,
+      body: input.body,
+      endpoint: input.connection.endpoint,
+      providerKind: input.connection.providerKind,
+    })
+  }
+
+  /**
+   * Encrypts the workspace's own provider key. A missing or blank key is a 422
+   * the caller can act on, not the ZodError the schema parse would throw.
+   */
+  private async encryptCredential(input: {
+    connectionId: string
+    credential: string | undefined
+    workspaceId: string
+  }): Promise<EncryptedData> {
+    if (!input.credential?.trim()) {
+      throw new ChatbotXException(
+        "An API key is required",
+        "aiApiKeyRequired",
+        422,
+      )
+    }
+    return await encryptUtils.encryptObject(
+      decisionCredentialSchema.parse({ apiKey: input.credential }),
+      aadForConnection(input.workspaceId, input.connectionId),
+    )
+  }
+
+  private async decryptCredential(input: {
     connection: DecisionConnectionModel
   }): Promise<DecisionCredential> {
+    if (!input.connection.credential) {
+      throw new Error("Decision connection has no workspace credential")
+    }
     return await encryptUtils.decryptObject(
       input.connection.credential,
       encryptedCredentialSchema,
       aadForConnection(input.connection.workspaceId, input.connection.id),
     )
+  }
+
+  private requirePlatformProvider(
+    providerKind: DecisionProviderKind,
+  ): AiPlatformRouterProvider {
+    // OpenRouter Decision has no platform key — a workspace uses its own.
+    const parsed = aiPlatformRouterProviders.safeParse(providerKind)
+    if (!parsed.success) {
+      throw aiPlatformUnavailableException("notConfigured")
+    }
+    return parsed.data
   }
 
   assertProfileConnectionOperational(input: {

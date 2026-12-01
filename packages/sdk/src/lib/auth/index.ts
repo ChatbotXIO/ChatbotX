@@ -6,6 +6,7 @@ export const AuthType = {
   oauth2: "oauth2",
   secretText: "secretText",
   custom: "custom",
+  platformManaged: "platformManaged",
 } as const
 export type AuthType = (typeof AuthType)[keyof typeof AuthType]
 
@@ -59,10 +60,28 @@ export const customAuthSchema = z
   .passthrough()
 export type CustomAuthValue = z.infer<typeof customAuthSchema>
 
+/**
+ * An AI integration that runs on the platform's shared provider key. The row
+ * stores no key at all: the runtime resolves the platform credential on every
+ * call (`findRuntimeAIIntegration`). Strict so a key can never ride along.
+ */
+export const platformManagedAuthSchema = z
+  .object({
+    authType: z.literal(AuthType.platformManaged),
+  })
+  .strict()
+export type PlatformManagedAuthValue = z.infer<typeof platformManagedAuthSchema>
+
+export const isPlatformManagedAuth = (
+  auth: unknown,
+): auth is PlatformManagedAuthValue =>
+  platformManagedAuthSchema.safeParse(auth).success
+
 export const authValueSchema = z.discriminatedUnion("authType", [
   noneAuthSchema,
   oauth2AuthSchema,
   secretTextAuthSchema,
   customAuthSchema,
+  platformManagedAuthSchema,
 ])
 export type AuthValue = z.infer<typeof authValueSchema>

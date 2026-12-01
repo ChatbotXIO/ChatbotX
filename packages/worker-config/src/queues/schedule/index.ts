@@ -74,6 +74,8 @@ export const ScheduleJobData = {
   // WhatsApp calling.
   purgeExpiredCallRecordings: "purgeExpiredCallRecordings",
   sweepStaleWhatsappCalls: "sweepStaleWhatsappCalls",
+  // Platform AI surcharge: Redis breakdown counters -> `PlatformAiUsageDaily`.
+  flushPlatformAiUsage: "flushPlatformAiUsage",
   dispatchProfileSnapshots: "dispatchProfileSnapshots",
 } as const
 
@@ -491,6 +493,12 @@ export type ScheduleJobSweepStaleWhatsappCalls = {
   data: Record<string, never>
 }
 
+/** Every minute: folds the Redis breakdown counters into `PlatformAiUsageDaily`. */
+export type ScheduleJobFlushPlatformAiUsage = {
+  type: typeof ScheduleJobData.flushPlatformAiUsage
+  data: Record<string, never>
+}
+
 export type ScheduleJobEnqueueMarketingMessages = {
   type: typeof ScheduleJobData.enqueueMarketingMessages
   data: Record<string, never>
@@ -571,6 +579,7 @@ export type ScheduleJobData =
   | ScheduleJobPurgeExpiredContactExports
   | ScheduleJobPurgeExpiredCallRecordings
   | ScheduleJobSweepStaleWhatsappCalls
+  | ScheduleJobFlushPlatformAiUsage
 
 export const scheduleQueue = isNoRedisEnv()
   ? fakeQueue

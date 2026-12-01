@@ -1,4 +1,5 @@
 import { type DatabaseClient, db, sql } from "@chatbotx.io/database/client"
+import { aiPlatformRouterProviders } from "@chatbotx.io/database/partials"
 import { decisionRepository } from "@chatbotx.io/database/repositories"
 import type {
   DecisionProfileModel,
@@ -12,6 +13,7 @@ import {
 import { evaluateDecisionStepSchema } from "@chatbotx.io/flow-config"
 import { z } from "zod"
 import { aiAgentService } from "../ai-agent/service"
+import { assertPlatformModelAllowedRegistered } from "../ai-platform-credential/model-gate-registry"
 import { inboxTeamService } from "../enterprise/inbox-team/service"
 import { ChatbotXException, notFoundException } from "../errors"
 import { flowService } from "../flow/service"
@@ -601,6 +603,22 @@ class DecisionProfileService {
         "Decision model is not available on this connection",
         "invalidDecisionModel",
       )
+    }
+    // On the platform key the evaluated model must also be enabled in the
+    // serving credential's policy (the runtime gate refuses it otherwise).
+    const platformProvider = aiPlatformRouterProviders.safeParse(
+      connection.providerKind,
+    )
+    if (
+      connection.credentialSource === "platform" &&
+      platformProvider.success
+    ) {
+      await assertPlatformModelAllowedRegistered({
+        workspaceId: input.workspaceId,
+        provider: platformProvider.data,
+        model: input.model.trim(),
+        capability: "routerEvaluation",
+      })
     }
     return connection
   }

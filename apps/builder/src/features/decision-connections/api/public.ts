@@ -1,4 +1,7 @@
-import { decisionConnectionService } from "@chatbotx.io/business"
+import {
+  aiPlatformCredentialService,
+  decisionConnectionService,
+} from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import {
@@ -19,6 +22,7 @@ import {
   publicDecisionConnectionSchema,
   publicDecisionConnectionStatusSchema,
   publicDecisionConnectionTestResultSchema,
+  publicDecisionPlatformProviderSchema,
   updatePublicDecisionConnectionSchema,
 } from "../schema/public"
 
@@ -29,6 +33,23 @@ const connectionIdSchema = zodBigintAsString().describe(
 )
 
 export const decisionConnectionsPublicRouter = {
+  listPlatformProviders: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/decision-platform-providers",
+      summary: "List platform AI Router providers",
+      description:
+        "Lists the TypeSafe Direct platform key, whether this workspace can use it (OpenRouter Decision has no platform key) and the `models` enabled for it with their per-call deduction. Returns no key and never calls a provider.",
+      tags: ["AI Router"],
+    })
+    .output(z.object({ data: z.array(publicDecisionPlatformProviderSchema) }))
+    .errors(possibleErrorsOnListingResource)
+    .handler(async ({ context }) => ({
+      data: await aiPlatformCredentialService.listRouterAvailability({
+        workspaceId: context.workspace.id,
+      }),
+    })),
+
   list: workspaceTokenAuthAPI
     .route({
       method: "GET",

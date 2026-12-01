@@ -180,6 +180,50 @@ describe("scrubSecretsInString", () => {
   test("leaves a string without secrets untouched", () => {
     expect(scrubSecretsInString("just a message")).toBe("just a message")
   })
+
+  test("redacts a bearer token quoted in a message", () => {
+    const token = "abcDEF123456.ghi-JKL_789"
+    const result = scrubSecretsInString(
+      `Request failed: Authorization: Bearer ${token} was rejected`,
+    )
+
+    expect(result).not.toContain(token)
+    expect(result).toBe(
+      "Request failed: Authorization: Bearer [redacted] was rejected",
+    )
+  })
+
+  test.each([
+    "sk-proj-AbCdEf0123456789xyzXYZ",
+    "sk-ant-api03-AbCdEf0123456789xyzXYZ-_",
+    "sk-or-v1-0123456789abcdef0123456789abcdef",
+    "AIzaSyA-1234567890abcdefghijklmnopqrstu",
+  ])("redacts the API key shape %s", (key) => {
+    const result = scrubSecretsInString(`Invalid key ${key}, try again`)
+
+    expect(result).not.toContain(key)
+    expect(result).toBe("Invalid key [redacted], try again")
+  })
+
+  test("does not touch look-alikes or a key already masked by the provider", () => {
+    for (const text of [
+      "task-1234567890123456789 failed",
+      "disk-abcdefghijklmnopqrstuvwxyz is full",
+      "Incorrect API key provided: sk-proj-********************abcd.",
+      "a Bearer of news",
+      "AIza too short",
+    ]) {
+      expect(scrubSecretsInString(text)).toBe(text)
+    }
+  })
+
+  test("stays linear on a long adversarial string", () => {
+    const hostile = `Bearer ${"a".repeat(200_000)} sk-${"-".repeat(200_000)}`
+    const startedAt = performance.now()
+    scrubSecretsInString(hostile)
+
+    expect(performance.now() - startedAt).toBeLessThan(500)
+  })
 })
 
 describe("redactSecrets URL-value scrubbing", () => {

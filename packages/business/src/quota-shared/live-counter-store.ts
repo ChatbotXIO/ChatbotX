@@ -259,13 +259,18 @@ export class LiveCounterStore<TRow> {
     id: string,
     metric: QuotaMetric,
     limit: number | null,
+    options?: { count?: number; headroom?: number },
   ): Promise<number | null> {
     const key = this.liveKey(id)
-    let result = await distributedStore.admitWithinLimit(key, metric, limit)
+    const run = () =>
+      options
+        ? distributedStore.admitWithinLimit(key, metric, limit, options)
+        : distributedStore.admitWithinLimit(key, metric, limit)
+    let result = await run()
 
     if (result.status === "missing") {
       await this.getLiveCount(id, metric)
-      result = await distributedStore.admitWithinLimit(key, metric, limit)
+      result = await run()
     }
 
     if (result.status === "missing") {
@@ -343,6 +348,31 @@ export class LiveCounterStore<TRow> {
     }
   }
 
+  /**
+   * Take `count` back from the live counter WITHOUT cold-seeding: a missing
+   * field is left alone (the next read seeds it from the DB, which is already
+   * right). For undoing a pre-increment after a rollback, or a release after
+   * its DB refund committed — `decrementBy` would seed the already-correct DB
+   * value and then subtract again, leaving Redis low. Never throws.
+   */
+  async decrementLiveIfPresent(
+    id: string,
+    metric: QuotaMetric,
+    count: number,
+  ): Promise<void> {
+    if (count <= 0) {
+      return
+    }
+    try {
+      await distributedStore.decrementFloor(this.liveKey(id), metric, count)
+    } catch (err) {
+      logger.warn(
+        { err },
+        `${this.config.label}: Redis decrement failed for ${metric}; live counter stays high until reseeded`,
+      )
+    }
+  }
+
   /** Persist a +1 usage increment to the DB row. {@link upsertMetricBy} by 1. */
   async upsertMetric(id: string, metric: QuotaMetric): Promise<void> {
     await this.upsertMetricBy(id, metric, 1)
@@ -404,6 +434,7 @@ export class LiveCounterStore<TRow> {
     id: string,
     metric: QuotaMetric,
     count: number,
+    tx: DatabaseClient = db,
   ): Promise<void> {
     if (count <= 0) {
       return
@@ -414,7 +445,7 @@ export class LiveCounterStore<TRow> {
     }
     const usedKey = usedColumnKey(metric)
 
-    await db
+    await tx
       .update(this.config.table)
       .set({
         [usedKey]: sql`GREATEST(0, ${column} - ${count})`,

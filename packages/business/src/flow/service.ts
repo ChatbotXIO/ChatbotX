@@ -41,6 +41,7 @@ import {
 } from "@chatbotx.io/flow-config"
 import { createId } from "@chatbotx.io/utils"
 import { customFieldResolutionKey } from "@chatbotx.io/utils/custom-field"
+import { assertFlowPlatformModelsPublishable } from "../ai-platform-credential/flow-models"
 import { BaseService } from "../base.service"
 import { botFieldService } from "../bot-field/service"
 import {
@@ -736,6 +737,10 @@ class FlowService extends BaseService {
     const { workspaceId, data, graph } = input
     assertFlowGraphPublishable(graph)
     await assertFlowPipelineStepsPublishable({
+      nodes: graph.nodes,
+      workspaceId,
+    })
+    await assertFlowPlatformModelsPublishable({
       nodes: graph.nodes,
       workspaceId,
     })

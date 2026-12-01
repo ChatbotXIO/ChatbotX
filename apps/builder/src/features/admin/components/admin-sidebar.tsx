@@ -18,6 +18,7 @@ import {
   ScrollTextIcon,
   SendIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   StoreIcon,
 } from "lucide-react"
 import Link from "next/link"
@@ -34,8 +35,11 @@ import { authClient } from "@/lib/auth/auth-client"
  */
 export function AdminSidebar({
   showEnterpriseItems,
+  showAiProviders = false,
 }: {
   showEnterpriseItems: boolean
+  /** `PLATFORM_AI_PROVIDERS_ENABLED`, resolved on the server. */
+  showAiProviders?: boolean
 }) {
   const t = useTranslations()
   const tManage = useTranslations("manageSidebar")
@@ -53,6 +57,15 @@ export function AdminSidebar({
       url: "/admin/platform-credentials",
       icon: Grid2x2PlusIcon,
     },
+    ...(showAiProviders
+      ? [
+          {
+            title: t("platformAiProviders.title"),
+            url: "/admin/ai-providers",
+            icon: SparklesIcon,
+          },
+        ]
+      : []),
     {
       title: t("platformAdmin.workspaces.title"),
       url: "/admin/workspaces",

@@ -118,6 +118,7 @@ export async function editImageOutput({
         model: aiConfig,
         provider: step.provider,
         modelId: step.model,
+        capability: "imageEdit",
       })
     } catch (modelError) {
       logger.warn(

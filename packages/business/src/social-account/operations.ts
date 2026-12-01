@@ -11,8 +11,8 @@ import {
   conflictException,
   notFoundException,
 } from "../errors"
-import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { logger } from "../logger"
+import { resolveCredentialOwnerIdForWorkspace } from "../platform-credential/credential-owner"
 import { platformCredentialService } from "../platform-credential/service"
 import { publishDestinationService } from "../publish-destination/service"
 import { publishingSettingsCacheKey } from "./publishing-settings-cache"

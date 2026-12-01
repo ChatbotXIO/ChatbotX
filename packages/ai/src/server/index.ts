@@ -8,7 +8,9 @@ export * from "./knowledge-search"
 export * from "./mcp-client"
 export * from "./muse-transcribe"
 export * from "./openai-compatible"
+export * from "./platform-model"
 export * from "./prompt-utils"
+export * from "./runtime-integration"
 export * from "./services/ai-context-service"
 export * from "./services/call-summarizer"
 export * from "./services/summarizer"
@@ -17,11 +19,13 @@ export * from "./services/translator"
 export * from "./tools"
 export * from "./toolset"
 
-import { getCachedAIIntegration, invalidateAIIntegrationCache } from "./cache"
+import { invalidateAIIntegrationCache } from "./cache"
 import { createAIModelInstance } from "./factory"
+import { findRuntimeAIIntegration } from "./runtime-integration"
 
 export const aiIntegrationService = {
-  findBy: getCachedAIIntegration,
+  /** The runtime boundary: workspace rows as-is, platform rows with a grant. */
+  findBy: findRuntimeAIIntegration,
   createAIInstance: createAIModelInstance,
   invalidateCache: invalidateAIIntegrationCache,
 }

@@ -43,6 +43,7 @@ import {
   createAIAgentRequest,
 } from "@/features/ai-agents/schema/action"
 import { AIToolMultiSelect } from "@/features/ai-tools/components/ai-tool-multi-select"
+import { PlatformChatModelSelectField } from "@/features/integration-ai/components/platform-model-filter"
 import type { IntegrationOpenaiCompatibleResource } from "@/features/integration-openai-compatible/schema/resource"
 import {
   AIActionsField,
@@ -264,11 +265,13 @@ export function CreateAIAgentDialog({
                         return null
                       }
                       return (
-                        <SelectField
+                        <PlatformChatModelSelectField
+                          autoSelectFirstAllowed
                           key={field.id}
                           label={`${t(getAiProviderLabelKey(provider.provider))} ${t("fields.model.label")}`}
                           name={`models.${index}.model`}
                           options={provider.modelOptions}
+                          provider={provider.provider}
                           required
                         />
                       )

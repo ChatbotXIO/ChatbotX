@@ -1,6 +1,5 @@
 "use client"
 
-import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { InputNumberField } from "@chatbotx.io/ui/components/form/input-number-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -21,11 +20,14 @@ import {
 import { Form } from "@chatbotx.io/ui/components/ui/form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
+import { useQueryClient } from "@tanstack/react-query"
 import { ChevronsUpDown } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
+import { AiCredentialSourceFields } from "@/features/integration-ai/components/ai-credential-source-fields"
+import { orpc } from "@/lib/orpc/query"
 import { connectOpenAIAction } from "./actions/connect.action"
 import { connectOpenAISchema } from "./schema/request"
 
@@ -39,6 +41,7 @@ export const OpenAIConnectDialog = ({
 
   const t = useTranslations()
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   const { form, handleSubmitWithAction } = useHookFormAction(
     connectOpenAIAction.bind(null, workspaceId),
@@ -47,6 +50,9 @@ export const OpenAIConnectDialog = ({
       actionProps: {
         onSuccess: () => {
           setOpen(false)
+          queryClient.invalidateQueries({
+            queryKey: orpc.integrationAiAPI.listAiPlatformProviders.key(),
+          })
           router.refresh()
         },
         onError: ({ error }) => {
@@ -58,6 +64,7 @@ export const OpenAIConnectDialog = ({
       formProps: {
         mode: "onChange",
         defaultValues: {
+          credentialSource: "own",
           apiKey: "",
           temperature: 1.0,
           maxOutputTokens: 200,
@@ -86,11 +93,7 @@ export const OpenAIConnectDialog = ({
         </DialogHeader>
         <Form {...form}>
           <form className="flex-1 space-y-4" onSubmit={handleSubmitWithAction}>
-            <InputField
-              label={t("fields.apiKey.label")}
-              name="apiKey"
-              required={true}
-            />
+            <AiCredentialSourceFields provider="openai" />
 
             <Collapsible onOpenChange={setIsOpenOptions} open={isOpenOptions}>
               <div className="flex items-center justify-between space-x-4">

@@ -1,4 +1,5 @@
 import {
+  assertFlowPlatformModelsPublishable,
   flowService,
   flowVersionService,
   messengerWelcomeMessageFlowService,
@@ -410,6 +411,11 @@ export const flowsPublicRouter = {
         input.spec,
         context.workspace.id,
       )
+      // Same model gate `flows.publish` runs for AI steps on the platform key.
+      await assertFlowPlatformModelsPublishable({
+        workspaceId: context.workspace.id,
+        nodes,
+      })
       return { nodes, edges }
     }),
 

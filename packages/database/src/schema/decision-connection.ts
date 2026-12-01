@@ -1,5 +1,7 @@
 import type { EncryptedData } from "@chatbotx.io/encryption"
+import { sql } from "drizzle-orm"
 import {
+  check,
   index,
   jsonb,
   pgEnum,
@@ -11,9 +13,11 @@ import {
 import {
   type DecisionConnectionStatus,
   type DecisionConnectionTestStatus,
+  type DecisionCredentialSource,
   type DecisionProviderKind,
   decisionConnectionStatuses,
   decisionConnectionTestStatuses,
+  decisionCredentialSources,
   decisionProviderKinds,
 } from "../partials/decision"
 import {
@@ -36,6 +40,14 @@ export const decisionConnectionStatus = pgEnum(
   decisionConnectionStatuses.options as [
     DecisionConnectionStatus,
     ...DecisionConnectionStatus[],
+  ],
+)
+
+export const decisionCredentialSource = pgEnum(
+  "DecisionCredentialSource",
+  decisionCredentialSources.options as [
+    DecisionCredentialSource,
+    ...DecisionCredentialSource[],
   ],
 )
 
@@ -67,7 +79,8 @@ export const decisionConnectionModel = pgTable(
     // TypeSafe Direct has a provider-owned fixed endpoint. Compatible
     // connections persist their canonical, SSRF-validated HTTPS endpoint.
     endpoint: text(),
-    credential: jsonb().$type<EncryptedData>().notNull(),
+    credentialSource: decisionCredentialSource().notNull().default("workspace"),
+    credential: jsonb().$type<EncryptedData>(),
     modelCatalog: jsonb().$type<string[]>().notNull(),
     defaultModel: text(),
     status: decisionConnectionStatus().notNull().default("enabled"),
@@ -79,6 +92,10 @@ export const decisionConnectionModel = pgTable(
     uniqueIndex("DecisionConnection_workspaceId_name_key").on(
       table.workspaceId,
       table.name,
+    ),
+    check(
+      "DecisionConnection_credential_source_check",
+      sql`(${table.credentialSource} = 'workspace' AND ${table.credential} IS NOT NULL) OR (${table.credentialSource} = 'platform' AND ${table.credential} IS NULL AND ${table.providerKind} = 'typesafe' AND ${table.endpoint} IS NULL)`,
     ),
   ],
 )

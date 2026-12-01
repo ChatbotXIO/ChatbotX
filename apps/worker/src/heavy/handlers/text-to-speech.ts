@@ -37,7 +37,10 @@ export async function textToSpeechOutput({
       throw new ExpectedHeavyStepError("AI integration not found")
     }
 
-    const openaiProvider = getAIModel(aiConfig, "openai")
+    const openaiProvider = getAIModel(aiConfig, "openai", {
+      model: step.model,
+      capability: "textToSpeech",
+    })
 
     if (!("speech" in openaiProvider)) {
       throw new ExpectedHeavyStepError(

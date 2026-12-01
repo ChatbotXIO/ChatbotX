@@ -1,4 +1,7 @@
-import { customDomainService } from "@chatbotx.io/business"
+import {
+  customDomainService,
+  isPlatformAiProvidersEnabled,
+} from "@chatbotx.io/business"
 import type { PortalPricingState } from "@chatbotx.io/ui/components/portal/pricing-nav-item"
 import type { PortalSaasFlags } from "@chatbotx.io/ui/config/portal-nav"
 import { buildResellerPricingUrl } from "@chatbotx.io/ui/lib/portal-pricing-url"
@@ -7,7 +10,7 @@ import { PortalManageSidebar } from "@/enterprise/features/manage/components/por
 import { isCloud } from "@/env"
 import { ManageLayout } from "@/features/manage/manage-layout"
 import { enforcePasswordCurrent } from "@/lib/auth/require-password-current"
-import { getManageAccess } from "./reseller-guard"
+import { getManageAccess, isSubAccountUser } from "./reseller-guard"
 
 async function resolvePricingState(
   tenantId: string,
@@ -44,6 +47,11 @@ export default async function ManageLayoutPage({
     return notFound()
   }
 
+  // A sub-account's workspaces always resolve to its reseller's AI key, so a
+  // key of its own would never be used: hide the page for it.
+  const aiProvidersEnabled =
+    isPlatformAiProvidersEnabled() && !(await isSubAccountUser(user.id))
+
   const flags: PortalSaasFlags = {
     saasMode: quota?.saasMode ?? false,
     whiteLabel: quota?.whiteLabel ?? false,
@@ -59,6 +67,7 @@ export default async function ManageLayoutPage({
     <ManageLayout
       sidebar={
         <PortalManageSidebar
+          aiProvidersEnabled={aiProvidersEnabled}
           canManageReseller={canManageReseller}
           flags={flags}
           pricing={pricing}

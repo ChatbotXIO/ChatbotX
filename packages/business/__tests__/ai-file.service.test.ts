@@ -191,6 +191,12 @@ vi.mock("../src/integration-gemini/service", () => ({
   integrationGeminiService: { findByWorkspaceId: mockFindByWorkspaceIdGemini },
 }))
 
+vi.mock("../src/ai-platform-credential/service", () => ({
+  aiPlatformCredentialService: {
+    getAvailability: async () => ({ available: true }),
+  },
+}))
+
 const { aiFileService, AI_FILE_MAX_UPLOAD_BYTES } = await import(
   "../src/ai-file/service"
 )

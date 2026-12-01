@@ -1,13 +1,15 @@
 import { claudeModels } from "@chatbotx.io/ai"
 import { z } from "zod"
+import { withCredentialSource } from "@/features/integration-ai/schema/credential-source"
 
-export const connectClaudeSchema = z.object({
-  apiKey: z.string().min(1),
-  // Keep in sync with the claude entry in `aiChatProviders` (models/registry.ts).
-  model: claudeModels.default(claudeModels.enum["claude-sonnet-4-6"]),
-  temperature: z.number().min(0).max(1).default(0.4),
-  maxOutputTokens: z.number().min(1).default(1024),
-})
+export const connectClaudeSchema = withCredentialSource(
+  z.object({
+    // Keep in sync with the claude entry in `aiChatProviders` (models/registry.ts).
+    model: claudeModels.optional(),
+    temperature: z.number().min(0).max(1).default(0.4),
+    maxOutputTokens: z.number().min(1).default(1024),
+  }),
+)
 export type ConnectClaudeSchema = z.infer<typeof connectClaudeSchema>
 
 export const updateClaudeRequest = z.object({

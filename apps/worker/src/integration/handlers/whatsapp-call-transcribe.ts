@@ -89,7 +89,10 @@ export const handleWhatsappCallTranscribe = async (
     return
   }
 
-  const openaiProvider = getAIModel(aiConfig, "openai")
+  const openaiProvider = getAIModel(aiConfig, "openai", {
+    model: TRANSCRIPTION_MODEL,
+    capability: "speechToText",
+  })
   if (!("transcription" in openaiProvider)) {
     logger.warn(
       { callId: data.callId },

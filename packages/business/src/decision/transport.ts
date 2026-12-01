@@ -12,6 +12,22 @@ type TransportResponse = {
   status: number
 }
 
+/**
+ * A failure AFTER the provider's response headers arrived (a rejected
+ * redirect, an oversized or broken body). Carries the status so a platform
+ * caller can tell a served request (2xx) from an unserved one (≥ 300).
+ * Failures before the headers stay plain errors.
+ */
+export class DecisionTransportResponseError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number, options?: ErrorOptions) {
+    super(message, options)
+    this.name = "DecisionTransportResponseError"
+    this.status = status
+  }
+}
+
 const directEndpoint = "https://api.typesafe.ai/v1/systemone"
 const openRouterEndpoint = "https://openrouter.ai/api/alpha/decisions"
 
@@ -88,13 +104,27 @@ export const postDecisionRequest = async (input: {
 
     if (response.status >= 300 && response.status < 400) {
       await response.body?.cancel().catch(() => undefined)
-      throw new Error("Decision provider redirect was rejected")
+      throw new DecisionTransportResponseError(
+        "Decision provider redirect was rejected",
+        response.status,
+      )
     }
-    const bytes = await readBodyWithLimit(
-      response,
-      MAX_DECISION_RESPONSE_BYTES,
-      () => new Error("Decision provider response exceeded size limit"),
-    )
+    let bytes: Buffer
+    try {
+      bytes = await readBodyWithLimit(
+        response,
+        MAX_DECISION_RESPONSE_BYTES,
+        () => new Error("Decision provider response exceeded size limit"),
+      )
+    } catch (error) {
+      throw new DecisionTransportResponseError(
+        error instanceof Error
+          ? error.message
+          : "Decision provider response could not be read",
+        response.status,
+        { cause: error },
+      )
+    }
     return { body: bytes.toString("utf8"), status: response.status }
   } finally {
     await dispatcher.close()

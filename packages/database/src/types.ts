@@ -162,6 +162,12 @@ export type TenantDefaultTemplateEventModel =
   typeof schema.tenantDefaultTemplateEventModel.$inferSelect
 export type PlatformCredentialModel =
   typeof schema.platformCredentialModel.$inferSelect
+export type PlatformAiCredentialModel =
+  typeof schema.platformAiCredentialModel.$inferSelect
+export type PlatformAiModelPolicyModel =
+  typeof schema.platformAiModelPolicyModel.$inferSelect
+export type PlatformAiUsageDailyModel =
+  typeof schema.platformAiUsageDailyModel.$inferSelect
 export type ContactNoteModel = typeof schema.contactNoteModel.$inferSelect
 export type InboxTeamModel = typeof schema.inboxTeamModel.$inferSelect
 export type ResponseSlaPolicyModel =

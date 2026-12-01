@@ -7,6 +7,7 @@ import { use, useState } from "react"
 import { toast } from "sonner"
 import { SettingRow } from "@/components/setting-row"
 import { DisconnectIntegrationDialog } from "@/features/common/components/disconnect-integration-dialog"
+import { AiPlatformSourceStatus } from "@/features/integration-ai/components/ai-platform-source-status"
 import { disconnectOpenAIAction } from "./actions/disconnect.action"
 import ChangeAutoReply from "./components/change-auto-reply"
 import { OpenAIConnectDialog } from "./openai-connect-dialog"
@@ -47,13 +48,19 @@ export const OpenAIConnect = (props: OpenAIConnectProps) => {
         })}
       >
         {integrationOpenAI ? (
-          <DisconnectIntegrationDialog
-            featureLabel={t("fields.openai.label")}
-            isPending={isPendingDisconnect}
-            onConfirm={onDisconnect}
-            onOpenChange={setDisconnectOpen}
-            open={disconnectOpen}
-          />
+          <div className="flex items-center gap-2">
+            <DisconnectIntegrationDialog
+              featureLabel={t("fields.openai.label")}
+              isPending={isPendingDisconnect}
+              onConfirm={onDisconnect}
+              onOpenChange={setDisconnectOpen}
+              open={disconnectOpen}
+            />
+            <AiPlatformSourceStatus
+              auth={integrationOpenAI.auth}
+              provider="openai"
+            />
+          </div>
         ) : (
           <OpenAIConnectDialog workspaceId={workspaceId} />
         )}

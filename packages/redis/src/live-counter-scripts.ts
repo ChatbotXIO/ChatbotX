@@ -2,6 +2,13 @@ import type Redis from "ioredis"
 
 type AdmitWithinLimitStatus = "admitted" | "refused" | "missing"
 
+/**
+ * `count` units are admitted at once and only when `headroom` more would still
+ * fit (`used + count + headroom <= limit`); the headroom is checked, never
+ * written. Defaults: one unit, no headroom.
+ */
+export type AdmitWithinLimitOptions = { count?: number; headroom?: number }
+
 type AdmitWithinLimitResult = {
   status: AdmitWithinLimitStatus
   value: number
@@ -19,15 +26,16 @@ ${LUA_TO_INTEGER}
 local currentValue = redis.call('HGET', KEYS[1], ARGV[1])
 if not currentValue then return { -1, 0 } end
 local current, limit = toint(currentValue), toint(ARGV[2])
+local count, headroom = toint(ARGV[3] or '1'), toint(ARGV[4] or '0')
 if not current then
   return redis.error_reply('ERR live counter field is not an integer')
 end
-if not limit then
+if not limit or not count or not headroom or count < 1 or headroom < 0 then
   return redis.error_reply('ERR live counter argument is not an integer')
 end
 local normalized = math.max(0, current)
-if limit >= 0 and normalized + 1 > limit then return { 0, normalized } end
-local next = normalized + 1
+if limit >= 0 and normalized + count + headroom > limit then return { 0, normalized } end
+local next = normalized + count
 redis.call('HSET', KEYS[1], ARGV[1], next)
 return { 1, next }
 `,
@@ -62,6 +70,7 @@ type LiveCounterScriptsClient = Redis & {
     key: string,
     field: string,
     limit: string,
+    ...amounts: string[]
   ) => Promise<[status: AdmitStatusCode, value: number]>
   decrementFloor: (key: string, field: string, count: string) => Promise<number>
 }
@@ -85,12 +94,17 @@ export const liveCounterScriptsFactory = (
     key: string,
     field: string,
     limit: number | null,
+    options?: AdmitWithinLimitOptions,
   ): Promise<AdmitWithinLimitResult> {
     const client = withLiveCounterScripts(await getRedisClient())
+    const amounts = options
+      ? [String(options.count ?? 1), String(options.headroom ?? 0)]
+      : []
     const [status, value] = await client.admitWithinLimit(
       key,
       field,
       String(limit ?? -1),
+      ...amounts,
     )
     return { status: ADMIT_STATUS_BY_CODE[status], value }
   },

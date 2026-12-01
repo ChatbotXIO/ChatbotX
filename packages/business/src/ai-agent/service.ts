@@ -20,6 +20,7 @@ import {
 } from "@chatbotx.io/database/utils"
 import { withCache } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
+import { assertPlatformChatModelAllowed } from "../ai-platform-credential/flow-models"
 import { isSameJsonValue } from "../audit/diff"
 import { BaseService } from "../base.service"
 import { customFieldService } from "../custom-field/service"
@@ -187,6 +188,14 @@ function normalizeWebSearchDomains(
     }
   }
   return Array.from(result)
+}
+
+const modelKey = (entry: unknown): string => {
+  const { provider, model } = (entry ?? {}) as {
+    provider?: unknown
+    model?: unknown
+  }
+  return `${String(provider)}:${String(model)}`
 }
 
 export type CreateAIAgentRequest = {
@@ -419,6 +428,11 @@ class AiAgentService extends BaseService {
       workspaceId,
       data.actionRules,
     )
+    // A caller-owned transaction is a template install: never refused, the
+    // runtime gate stops the call and the editor warns.
+    if (!tx) {
+      await this.assertPlatformModelsAllowed(workspaceId, data.models, [])
+    }
 
     const execute = async (client: DatabaseClient) => {
       if (data.isDefault) {
@@ -497,6 +511,13 @@ class AiAgentService extends BaseService {
       data.actionRules === undefined
         ? undefined
         : await this.validateActionRules(ctx.workspaceId, data.actionRules)
+    // Only models the update adds are gated: re-saving an agent whose model the
+    // admin has since turned off must not be blocked by an unrelated edit.
+    await this.assertPlatformModelsAllowed(
+      ctx.workspaceId,
+      data.models,
+      early.models,
+    )
 
     // The agent and the flow/tag/field its action rules reference are locked
     // before the stored row is read, so the diff that decides the guard is
@@ -604,6 +625,32 @@ class AiAgentService extends BaseService {
     }
 
     return await this.requireUpdatedAgent(ctx)
+  }
+
+  /**
+   * Save gate for the models of an AI Agent (UI, `/v1/ai-agents`, CLI, MCP):
+   * a model on a provider the workspace connected with the platform key must be
+   * enabled for `chat` on the credential serving it. Own-key and
+   * `openaiCompatible` models are never gated; `existing` ones are skipped.
+   */
+  private async assertPlatformModelsAllowed(
+    workspaceId: string,
+    models: CreateAIAgentRequest["models"] | undefined,
+    existing: unknown,
+  ): Promise<void> {
+    const known = new Set(
+      (Array.isArray(existing) ? existing : []).map(modelKey),
+    )
+    for (const entry of models ?? []) {
+      if (!("provider" in entry) || known.has(modelKey(entry))) {
+        continue
+      }
+      await assertPlatformChatModelAllowed({
+        workspaceId,
+        provider: entry.provider,
+        model: entry.model,
+      })
+    }
   }
 
   private async requireUpdatedAgent(ctx: {

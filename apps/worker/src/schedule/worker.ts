@@ -26,6 +26,7 @@ import { enqueueSocialPostTargets } from "./handlers/enqueue-social-post-targets
 import { expireUnpaidOrders } from "./handlers/expire-unpaid-orders"
 import { finalizeBroadcasts } from "./handlers/finalize-broadcasts"
 import { finalizeMarketingMessages } from "./handlers/finalize-marketing-messages"
+import { flushPlatformAiUsage } from "./handlers/flush-platform-ai-usage"
 import {
   googleAdsHousekeeping,
   googleAdsSyncSetups,
@@ -344,6 +345,11 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.sweepStaleWhatsappCalls:
               await sweepStaleWhatsappCalls()
+              return
+
+            // Not workspace-scoped: platform AI breakdown flush.
+            case ScheduleJobData.flushPlatformAiUsage:
+              await flushPlatformAiUsage()
               return
 
             case ScheduleJobData.refreshChannelTokens:

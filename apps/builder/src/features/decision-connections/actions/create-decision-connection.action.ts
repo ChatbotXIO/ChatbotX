@@ -24,9 +24,6 @@ export const createDecisionConnectionAction = workspaceActionClient
       bindArgsParsedInputs: WorkspaceIdRequestParams
     }) => {
       await requireWorkspacePermission(workspaceId, "superAdmin")
-      if (!parsedInput.credential) {
-        throw new Error("Decision credential is required")
-      }
       return await decisionConnectionService.create({
         ...parsedInput,
         workspaceId,

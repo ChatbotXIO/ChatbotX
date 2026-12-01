@@ -14,6 +14,7 @@ import {
   appendToolOutputGuard,
   createAIModelInstance,
   createOpenaiCompatibleModelInstance,
+  findAiPlatformError,
   getAIToolset,
   McpClient,
   normalizeMcpContent,
@@ -228,6 +229,8 @@ async function runAIReplyInternal(
           provider,
           modelId: selectedModelId,
           conversationId: conversation.id,
+          // Platform key rejected before the request left: next model runs.
+          platformReason: findAiPlatformError(streamError)?.reason,
         },
         "[ai-agent-runner] processStreamingText threw error",
       )
@@ -278,6 +281,7 @@ async function runAIReplyInternal(
         provider,
         conversationId: conversation.id,
         workspaceId: conversation.workspaceId,
+        platformReason: findAiPlatformError(error)?.reason,
       },
       "[ai-agent-runner] runAIReplyInternal failed",
     )

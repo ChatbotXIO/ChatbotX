@@ -30,6 +30,9 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 vi.mock("../src/pipeline/flow-publish-check", () => ({
   assertFlowPipelineStepsPublishable: vi.fn(),
 }))
+vi.mock("../src/ai-platform-credential/flow-models", () => ({
+  assertFlowPlatformModelsPublishable: vi.fn(),
+}))
 vi.mock("@chatbotx.io/redis", () => ({ withCache: vi.fn() }))
 vi.mock("../src/base.service", () => ({
   BaseService: class {

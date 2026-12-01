@@ -1,14 +1,10 @@
+import { aiProviders } from "@chatbotx.io/database/partials/ai-models/ai-provider"
 import { z } from "zod"
 
-export const aiProviders = z.enum([
-  "openai",
-  "gemini",
-  "claude",
-  "deepseek",
-  "openrouter",
-  "muse",
-])
-export type AIProvider = z.infer<typeof aiProviders>
+export {
+  type AIProvider,
+  aiProviders,
+} from "@chatbotx.io/database/partials/ai-models/ai-provider"
 
 export const aiModelConfigSchema = z.object({
   provider: aiProviders,

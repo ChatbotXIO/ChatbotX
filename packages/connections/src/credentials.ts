@@ -1,4 +1,4 @@
-import { userService } from "@chatbotx.io/business"
+import { aiPlatformCredentialService, userService } from "@chatbotx.io/business"
 import type { ConnectSessionActor } from "@chatbotx.io/business/connect-session"
 import {
   isActiveConnectionStatus,
@@ -19,9 +19,10 @@ import type {
   ConnectionModel,
   ConnectSessionModel,
 } from "@chatbotx.io/database/types"
-import type {
-  ConnectionCredential,
-  ConnectSessionNextAction,
+import {
+  type ConnectionCredential,
+  type ConnectSessionNextAction,
+  isPlatformManagedAuth,
 } from "@chatbotx.io/sdk"
 import { actorRefOf, startSession } from "./connect-session-flow"
 import {
@@ -152,6 +153,23 @@ export const connectFromCredentials = async (input: {
   if ("baseURL" in auth && typeof auth.baseURL === "string") {
     extraConfig.baseURL = auth.baseURL
   }
+  // Platform-managed AI key: the platform credential must be usable for this
+  // workspace now (gate on, configured, enabled) and the caller must confirm
+  // using it. No admission and no provider call —
+  // the key is resolved again on every runtime call.
+  const platformOptIn = isPlatformManagedAuth(auth)
+  if (platformOptIn) {
+    const { defaultModel } =
+      await aiPlatformCredentialService.acceptPlatformConnection({
+        workspaceId: input.workspaceId,
+        provider: input.provider,
+        acceptedPlatformKey: parsedConfig.acceptedPlatformKey,
+        model: extraConfig.model,
+      })
+    if (defaultModel) {
+      extraConfig.model = defaultModel
+    }
+  }
 
   const descriptor = provider.describe(auth)
 
@@ -168,7 +186,7 @@ export const connectFromCredentials = async (input: {
   ) {
     throw connectionAlreadyConnectedException()
   }
-  return await connectAndPersist({
+  const connection = await connectAndPersist({
     adapter,
     provider: input.provider,
     workspaceId: input.workspaceId,
@@ -183,6 +201,15 @@ export const connectFromCredentials = async (input: {
       "Channel connection requires a workspace owner",
     ),
   })
+  if (platformOptIn) {
+    await aiPlatformCredentialService.recordPlatformOptIn({
+      workspaceId: input.workspaceId,
+      actorUserId: input.actorUserId,
+      credentialKind: "agent",
+      provider: input.provider,
+    })
+  }
+  return connection
 }
 
 /**

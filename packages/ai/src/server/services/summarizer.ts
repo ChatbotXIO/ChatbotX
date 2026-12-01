@@ -8,19 +8,19 @@ import { generateText } from "ai"
 import { aiTimeouts, helpTexts, MAX_SUMMARY_LENGTH } from "../../constants"
 import { logger } from "../../logger"
 import { aiProviders } from "../../schemas/ai-model"
-import { getCachedAIIntegration } from "../cache"
 import {
   createAIModelInstance,
   getOpenaiCompatibleAutoReplyIntegrationInDB,
   getOpenaiCompatibleIntegrationInDB,
 } from "../factory"
 import { createOpenaiCompatibleModelInstance } from "../openai-compatible"
+import { findRuntimeAIIntegration } from "../runtime-integration"
 
 type ProviderResult =
   | {
       provider: string
       integration: NonNullable<
-        Awaited<ReturnType<typeof getCachedAIIntegration>>
+        Awaited<ReturnType<typeof findRuntimeAIIntegration>>
       >
       kind: "legacy"
       modelId: string
@@ -52,7 +52,7 @@ export async function summarizeConversation(props: {
 
   const legacyProviderResult = await Promise.any(
     aiProviders.options.map(async (provider): Promise<LegacyProviderResult> => {
-      const integration = await getCachedAIIntegration({
+      const integration = await findRuntimeAIIntegration({
         workspaceId,
         provider,
         autoReply: true,
@@ -192,7 +192,7 @@ async function resolvePreferredProviderResult(props: {
       continue
     }
 
-    const integration = await getCachedAIIntegration({
+    const integration = await findRuntimeAIIntegration({
       workspaceId,
       provider: preferredModel.provider,
       autoReply: true,

@@ -32,6 +32,7 @@ import {
   toConnectEnvelope,
   toConnectTargetsResource,
 } from "../lib/connection-response"
+import { invalidateAiIntegrationCacheFor } from "../lib/invalidate-ai-integration-cache"
 import {
   listConnectionProviderResources,
   toConnectionResource,
@@ -208,6 +209,10 @@ const disconnectConnectionAPI = authorizedAPI
       connectionId: input.id,
       workspaceId: input.workspaceId,
     })
+    await invalidateAiIntegrationCacheFor(
+      input.workspaceId,
+      connection.provider,
+    )
     return toConnectionResource(connection)
   })
 

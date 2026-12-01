@@ -153,6 +153,37 @@ describe("distributedStoreFactory live counter scripts", () => {
     expect(decrementFloor).toHaveBeenCalledWith("quota:user-1", "mac", "2")
   })
 
+  test("passes count and headroom as extra arguments only when given", async () => {
+    const { admitWithinLimit, client } = makeFakeRedisWithLiveCounterScripts()
+    admitWithinLimit.mockResolvedValue([1, 6])
+    const store = distributedStoreFactory(async () => client)
+
+    await store.admitWithinLimit("quota:user-1", "botMessages", 10, {
+      count: 5,
+      headroom: 1,
+    })
+    await store.admitWithinLimit("quota:user-1", "botMessages", 10, {
+      count: 5,
+    })
+
+    expect(admitWithinLimit).toHaveBeenNthCalledWith(
+      1,
+      "quota:user-1",
+      "botMessages",
+      "10",
+      "5",
+      "1",
+    )
+    expect(admitWithinLimit).toHaveBeenNthCalledWith(
+      2,
+      "quota:user-1",
+      "botMessages",
+      "10",
+      "5",
+      "0",
+    )
+  })
+
   test.each([
     { code: 1, status: "admitted" },
     { code: 0, status: "refused" },

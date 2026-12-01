@@ -11,6 +11,7 @@ import {
   socialPostSnippetRepository,
 } from "@chatbotx.io/database/repositories"
 import { looksLikeLegacyTemplate } from "@chatbotx.io/utils/feed-template"
+import { assertPlatformChatModelAllowed } from "../ai-platform-credential/flow-models"
 import { validationException } from "../errors"
 import { mediaLibraryFileService } from "../media-library-file/service"
 import {
@@ -197,6 +198,13 @@ export async function assertAiChoice(
   if (!usable) {
     throw validationException("aiIntegrationId", "AI integration not found.")
   }
+  // `aiIntegrationId` is a provider name for an AI Agent provider (an id
+  // only for openaiCompatible, which never runs on the platform key).
+  await assertPlatformChatModelAllowed({
+    workspaceId,
+    provider: choice.aiIntegrationId,
+    model: choice.aiModel,
+  })
 }
 
 export async function assertDestinations(

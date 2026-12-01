@@ -1,5 +1,5 @@
 /**
- * Re-encrypts all Credential rows, every `User.connectionAuthorizations`
+ * Re-encrypts all PlatformCredential and PlatformAiCredential rows, every `User.connectionAuthorizations`
  * entry and every social account / destination token from the previous key to
  * the current key.
  *
@@ -19,21 +19,15 @@
  *   5. Once complete, remove ENCRYPTION_KEY_PREV from env
  */
 import { encryptUtils } from "@chatbotx.io/encryption"
-import { eq } from "drizzle-orm"
 import { z } from "zod"
-import { db } from "../src/client"
-import {
-  type CredentialByType,
-  type CredentialType,
-  credentialAadFor,
-  credentialEncryptedSchema,
-  credentialSchemas,
-} from "../src/partials/credential"
-import { platformCredentialModel } from "../src/schema/platform-credential"
+import { platformAiCredentialSecretSchema } from "../src/partials/platform-ai-credential"
 import {
   type ConnectionAuthorizationCrypto,
   rotateConnectionAuthorizations,
 } from "./rotate-connection-authorizations"
+import { runEncryptionKeyRotation } from "./rotate-encryption-key-coordinator"
+import { rotatePlatformAiCredentials } from "./rotate-platform-ai-credentials"
+import { rotatePlatformCredentials } from "./rotate-platform-credentials"
 import {
   rotateSocialAccountTokens,
   type SocialAccountTokenCrypto,
@@ -62,89 +56,62 @@ const main = async (): Promise<void> => {
     process.exit(1)
   }
 
-  const rows = await db.select().from(platformCredentialModel)
-
-  const toRotate = rows.filter((row) => {
-    const result = credentialEncryptedSchema.safeParse(row.value)
-    return result.success && result.data.kid !== activeKid
+  const dryRun = isDryRun
+  const report = await runEncryptionKeyRotation({
+    platformCredentials: () =>
+      rotatePlatformCredentials({
+        activeKid,
+        dryRun,
+        crypto: {
+          decrypt: (blob, schema, aad) =>
+            encryptUtils.decryptObject(blob, schema, aad),
+          encrypt: (value, aad) => encryptUtils.encryptObject(value, aad),
+        },
+      }),
+    platformAiCredentials: () =>
+      rotatePlatformAiCredentials({
+        activeKid,
+        dryRun,
+        crypto: {
+          // Only `{ apiKey }` is ever decrypted and re-encrypted.
+          decrypt: (blob, aad) =>
+            encryptUtils.decryptObject(
+              blob,
+              platformAiCredentialSecretSchema,
+              aad,
+            ),
+          encrypt: (secret, aad) =>
+            encryptUtils.encryptObject(
+              platformAiCredentialSecretSchema.parse(secret),
+              aad,
+            ),
+        },
+      }),
+    connectionAuthorizations: () =>
+      rotateConnectionAuthorizations({
+        activeKid,
+        dryRun,
+        crypto: authorizationCrypto,
+      }),
+    socialAccountTokens: () =>
+      rotateSocialAccountTokens({
+        activeKid,
+        crypto: socialAccountCrypto,
+        dryRun,
+      }),
   })
 
-  console.log(
-    `Found ${toRotate.length} of ${rows.length} rows to rotate → kid="${activeKid}".`,
-  )
-
-  if (isDryRun) {
-    const authorizations = await rotateConnectionAuthorizations({
-      activeKid,
-      dryRun: true,
-      crypto: authorizationCrypto,
-    })
-    console.log(
-      `Found ${authorizations.toRotate} connection authorization entries across ${authorizations.scanned} users to rotate.`,
-    )
-    const socialAccounts = await rotateSocialAccountTokens({
-      activeKid,
-      crypto: socialAccountCrypto,
-      dryRun: true,
-    })
-    console.log(
-      `Found ${socialAccounts.toRotate} social account tokens (of ${socialAccounts.scanned} rows) to rotate.`,
-    )
+  if (dryRun) {
     console.log("Dry run — no changes written.")
     return
   }
-
-  let rotated = 0
-  let errors = 0
-
-  for (const row of toRotate) {
-    try {
-      const blob = credentialEncryptedSchema.parse(row.value)
-      const type = row.type as CredentialType
-      const aad = credentialAadFor({ userId: row.userId, type })
-      const schema = credentialSchemas[type] as unknown as z.ZodType<
-        CredentialByType[CredentialType]
-      >
-
-      const config = await encryptUtils.decryptObject(blob, schema, aad)
-      const newValue = await encryptUtils.encryptObject(config, aad)
-
-      await db
-        .update(platformCredentialModel)
-        .set({ value: newValue })
-        .where(eq(platformCredentialModel.id, row.id))
-
-      rotated++
-    } catch (error) {
-      console.error(
-        `[id:${row.id} userId:${row.userId ?? "platform"} type:${row.type}] Failed:`,
-        error,
-      )
-      errors++
-    }
-  }
-
-  console.log(`Rotation complete: ${rotated} rotated, ${errors} errors.`)
-
-  const authorizations = await rotateConnectionAuthorizations({
-    activeKid,
-    dryRun: false,
-    crypto: authorizationCrypto,
-  })
-  console.log(
-    `Connection authorizations: ${authorizations.rotated} rotated, ${authorizations.skippedChanged} changed meanwhile, ${authorizations.errors} errors.`,
-  )
-  const socialAccounts = await rotateSocialAccountTokens({
-    activeKid,
-    crypto: socialAccountCrypto,
-    dryRun: false,
-  })
-  console.log(
-    `Social account tokens: ${socialAccounts.rotated} rotated, ${socialAccounts.skippedChanged} changed meanwhile, ${socialAccounts.errors} errors.`,
-  )
-  if (errors > 0 || authorizations.errors > 0 || socialAccounts.errors > 0) {
+  if (report.failed) {
+    console.error(
+      "Rotation finished with errors. Keep ENCRYPTION_KEY_PREV set and re-run.",
+    )
     process.exit(1)
   }
+  console.log("Rotation complete. ENCRYPTION_KEY_PREV can now be removed.")
 }
 
 main()

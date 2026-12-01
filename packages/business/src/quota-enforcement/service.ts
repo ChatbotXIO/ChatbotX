@@ -54,6 +54,29 @@ const getQuotaEnforcementSettings = () => {
 export type { ConsumeLevel } from "./mac-admission"
 export type ConsumeResult = { ok: boolean; level?: ConsumeLevel }
 
+/** Which rows an AI surcharge charges: pool + row, or the row alone. */
+export type SurchargeLevel = "pooled" | "userOnly"
+
+/** One level's monthly cycle at admit: where its monthly refund may go. */
+export type QuotaPeriodSnapshot = {
+  userId: string
+  monthlyPeriodStart: string | null
+}
+
+/** One level an AI surcharge charges, in order (pool → row). */
+export type SurchargeTarget = { userId: string; level: ConsumeLevel }
+
+/** What to do when every level × metric is unlimited (`null`). */
+export type WhenUnlimited = "consume" | "refuse" | "skip"
+
+export type SurchargeAdmitResult =
+  | { ok: true; consumed: true; quotaPeriods: QuotaPeriodSnapshot[] }
+  | { ok: true; consumed: false }
+  | { ok: false; level: ConsumeLevel }
+
+/** Both bot-message counters an AI surcharge consumes. */
+const SURCHARGE_METRICS = ["botMessages", "monthlyBotMessages"] as const
+
 /** Per-metric effective usage + limit for display, matching what is enforced. */
 export type QuotaUsageSummary = Record<
   QuotaMetric,
@@ -243,6 +266,153 @@ class QuotaEnforcementService {
         return { ok: true }
       },
     })
+  }
+
+  // ─── Platform AI surcharge (check-N-then-consume on locked rows) ──────────
+
+  /**
+   * The rows an AI surcharge locks and charges, in the fixed lock order
+   * pool → row. `pooled` = the tenant pool and the actor's own row (like a
+   * bot message); `userOnly` = the actor's row only — the pool is never read,
+   * locked or charged. Resolved BEFORE the reserve transaction (cached reads).
+   */
+  async resolveSurchargeTargets(args: {
+    userId: string
+    level: SurchargeLevel
+  }): Promise<SurchargeTarget[]> {
+    if (args.level === "userOnly") {
+      return [{ userId: args.userId, level: "user" }]
+    }
+    const ctx = await this.resolveContext(args.userId)
+    return this.levelsForCtx(ctx, args.userId).map(({ userId, level }) => ({
+      userId,
+      level,
+    }))
+  }
+
+  /**
+   * Charges `count` on BOTH bot-message metrics at every target, like a bot
+   * message: each (target, metric) is admitted atomically on its live counter
+   * (`used + count + headroom <= limit`, headroom checked never written; an
+   * unlimited metric is still counted), then ONE autocommit statement per
+   * target adds `count` to the durable row. No transaction, no row lock.
+   *
+   * When every level × metric is unlimited, `whenUnlimited` decides. A refusal
+   * takes back every live unit already admitted. If Redis fails the check falls
+   * back to the cached DB usage (a soft gate, nothing live to take back). A
+   * durable write that fails refunds the targets already committed and rethrows.
+   */
+  async admitSurcharge(args: {
+    targets: SurchargeTarget[]
+    count: number
+    headroom: number
+    whenUnlimited: WhenUnlimited
+  }): Promise<SurchargeAdmitResult> {
+    const { targets, count, headroom } = args
+    const quotas = await Promise.all(
+      targets.map((target) => userQuotaService.getForUser(target.userId)),
+    )
+    const units = targets.flatMap((target, index) =>
+      SURCHARGE_METRICS.map((metric) => ({
+        target,
+        metric,
+        ...userQuotaService.limitAndUsed(quotas[index] ?? null, metric),
+      })),
+    )
+
+    if (units.every((unit) => unit.limit === null)) {
+      if (args.whenUnlimited === "refuse") {
+        return { ok: false, level: targets[0]?.level ?? "user" }
+      }
+      if (args.whenUnlimited === "skip") {
+        return { ok: true, consumed: false }
+      }
+    }
+
+    const admitted: typeof units = []
+    const revokeAdmitted = async (list: typeof units) => {
+      for (const unit of list) {
+        await userQuotaService.decrementLiveIfPresent(
+          unit.target.userId,
+          unit.metric,
+          count,
+        )
+      }
+    }
+    for (const unit of units) {
+      try {
+        const value = await userQuotaService.admitSurchargeLive(
+          unit.target.userId,
+          unit.metric,
+          unit.limit,
+          { count, headroom },
+        )
+        if (value === null) {
+          await revokeAdmitted(admitted)
+          return { ok: false, level: unit.target.level }
+        }
+        admitted.push(unit)
+      } catch (err) {
+        logger.warn(
+          { err, userId: unit.target.userId, metric: unit.metric },
+          "Platform AI surcharge: live admit failed, checking cached DB usage",
+        )
+        if (unit.limit !== null && unit.limit - unit.used < count + headroom) {
+          await revokeAdmitted(admitted)
+          return { ok: false, level: unit.target.level }
+        }
+      }
+    }
+
+    // Built inside the `try` so that anything failing after the live units
+    // were admitted still takes them back (nothing is committed yet then).
+    let quotaPeriods: QuotaPeriodSnapshot[] = []
+    const committed: QuotaPeriodSnapshot[] = []
+    try {
+      quotaPeriods = targets.map((target, index) => ({
+        userId: target.userId,
+        monthlyPeriodStart:
+          quotas[index]?.monthlyBotMessagesPeriodStart?.toISOString() ?? null,
+      }))
+      for (const period of quotaPeriods) {
+        await userQuotaService.commitSurcharge(period.userId, count)
+        committed.push(period)
+      }
+    } catch (err) {
+      const refunded = new Set(committed.map((period) => period.userId))
+      await this.releaseSurcharge({ quotaPeriods: committed, count })
+      await revokeAdmitted(
+        admitted.filter((u) => !refunded.has(u.target.userId)),
+      )
+      throw err
+    }
+    return { ok: true, consumed: true, quotaPeriods }
+  }
+
+  /**
+   * Refunds an admitted surcharge at every level (exactly what was charged):
+   * `botMessages` always, `monthlyBotMessages` only into the cycle snapshotted
+   * at admit. Each level is isolated: one failing refund is logged and the
+   * rest still run ("never charge twice, an error may under-refund").
+   */
+  async releaseSurcharge(args: {
+    quotaPeriods: QuotaPeriodSnapshot[]
+    count: number
+  }): Promise<void> {
+    for (const period of args.quotaPeriods) {
+      try {
+        await userQuotaService.releaseSurcharge(
+          period.userId,
+          args.count,
+          period.monthlyPeriodStart,
+        )
+      } catch (err) {
+        logger.error(
+          { err, userId: period.userId },
+          "Platform AI surcharge: refund failed for a quota level",
+        )
+      }
+    }
   }
 
   /** Live-counter at-limit check for the background/contact paths. */

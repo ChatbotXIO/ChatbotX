@@ -228,13 +228,13 @@ credential for that domain.
 example the Google Ads developer token (from the `googleAds` platform credential) resolved by
 `integrationGoogleAdsService.resolveDeveloperToken` while refreshing the setup:
 connect, the manual sync and the daily sync) uses `resolveCredentialOwnerIdForWorkspace`
-(`packages/business/src/google-ads/owner.ts`). It is derived from the workspace
+(`packages/business/src/platform-credential/credential-owner.ts`). It is derived from the workspace
 only: the tenant's `Tenant.ownerId` when `workspace.tenantId` is not
 `ROOT_TENANT_ID`, otherwise `workspace.ownerId`. Because the builder resolves the
 owner host-first and this helper workspace-first, they agree for a workspace
 reached on its own tenant's domain; they can differ if a workspace is opened on
-another host. It lives under `google-ads/` today; move it to a shared location
-before reusing it for another provider.
+another host. It is provider-agnostic: Google Ads, WhatsApp, social accounts and the platform
+AI credential all resolve their owner through it.
 
 ## Default workspace
 

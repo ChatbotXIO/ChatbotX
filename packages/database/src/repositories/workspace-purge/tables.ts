@@ -200,6 +200,10 @@ export const NO_FK_WORKSPACE_TABLES = [
     stage: "retainedBilling",
     table: "ResourceDeletionLog",
   },
+  // Platform AI surcharge breakdown (no FK, keyed by ownerId — no workspaceId
+  // column): kept after the workspace is gone. Only the daily retention delete
+  // in `flushPlatformAiUsage` (rows older than 400 days) ever removes it.
+  { stage: "retainedBilling", table: "PlatformAiUsageDaily" },
 ] as const
 
 export type HeavyWorkspaceTable = (typeof HEAVY_WORKSPACE_TABLES)[number]

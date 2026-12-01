@@ -1,29 +1,23 @@
+import type { PlatformCallMetadata } from "@chatbotx.io/business/ai-platform-credential"
 import { db } from "@chatbotx.io/database/client"
-import type {
-  IntegrationClaudeModel,
-  IntegrationDeepseekModel,
-  IntegrationGeminiModel,
-  IntegrationMuseModel,
-  IntegrationOpenAIModel,
-  IntegrationOpenaiCompatibleModel,
-  IntegrationOpenrouterModel,
-} from "@chatbotx.io/database/types"
+import { normalizeLegacyAIModelId } from "@chatbotx.io/database/partials/ai-models/legacy"
+import type { IntegrationOpenaiCompatibleModel } from "@chatbotx.io/database/types"
 import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import type { ImageModel } from "ai"
 import { providerSdkFactories } from "../core/factory"
 import { type AIProvider, aiProviders } from "../schemas"
+import type { AIIntegrationRow } from "./internal/integration-store"
+import { createPlatformAdmissionFetch } from "./platform-model"
+import type { RuntimeAIIntegration } from "./runtime-integration"
+
+type Fetch = typeof globalThis.fetch
 
 /**
- * Any AI integration row that carries a `secretText` auth + model config.
- * All provider integrations share this shape, so the factory accepts the union.
+ * A stored AI integration row (`auth` included). Kept as the historical name;
+ * the model factories below take `RuntimeAIIntegration` instead, which only
+ * the runtime boundary (`findRuntimeAIIntegration`) produces.
  */
-export type AIIntegrationModel =
-  | IntegrationOpenAIModel
-  | IntegrationGeminiModel
-  | IntegrationClaudeModel
-  | IntegrationDeepseekModel
-  | IntegrationOpenrouterModel
-  | IntegrationMuseModel
+export type AIIntegrationModel = AIIntegrationRow
 
 export type OpenaiCompatibleAIIntegrationModel =
   IntegrationOpenaiCompatibleModel
@@ -31,48 +25,6 @@ export type OpenaiCompatibleAIIntegrationModel =
 export type AIProviderInstance = ReturnType<
   (typeof providerSdkFactories)[keyof typeof providerSdkFactories]
 >
-
-export async function getAIIntegrationInDB(props: {
-  workspaceId: string
-  provider: string
-  autoReply?: boolean
-}) {
-  const { workspaceId, provider, autoReply } = props
-
-  const where = {
-    workspaceId,
-    ...(autoReply === undefined ? {} : { autoReply }),
-  }
-
-  switch (provider) {
-    case aiProviders.enum.openai:
-      return await db.query.integrationOpenaiModel.findFirst({
-        where,
-      })
-    case aiProviders.enum.gemini:
-      return await db.query.integrationGeminiModel.findFirst({
-        where,
-      })
-    case aiProviders.enum.claude:
-      return await db.query.integrationClaudeModel.findFirst({
-        where,
-      })
-    case aiProviders.enum.deepseek:
-      return await db.query.integrationDeepseekModel.findFirst({
-        where,
-      })
-    case aiProviders.enum.openrouter:
-      return await db.query.integrationOpenrouterModel.findFirst({
-        where,
-      })
-    case aiProviders.enum.muse:
-      return await db.query.integrationMuseModel.findFirst({
-        where,
-      })
-    default:
-      return null
-  }
-}
 
 export async function getOpenaiCompatibleAutoReplyIntegrationInDB(props: {
   workspaceId: string
@@ -109,54 +61,95 @@ function resolveProviderFactory(provider: string) {
   return providerSdkFactories[parsed.data as AIProvider]
 }
 
-export function createAIProviderInstance(props: {
-  model: AIIntegrationModel
-  provider: string
-}): AIProviderInstance {
-  const { model, provider } = props
-  const authParsed = secretTextAuthSchema.safeParse(model.auth)
+type ProviderAuth = { apiKey: string; fetch?: Fetch }
+
+/**
+ * The key and fetch a provider instance is built with. A platform grant gets
+ * its key plus the admission fetch (every HTTP request admitted once); a
+ * workspace row keeps parsing its own `secretText` exactly as before.
+ * `baseFetch` is wrapped, never replaced, so admission stays outermost.
+ */
+function resolveProviderAuth(
+  integration: RuntimeAIIntegration,
+  provider: string,
+  call: PlatformCallMetadata,
+  baseFetch?: Fetch,
+): ProviderAuth {
+  if (integration.credentialSource === "platform") {
+    const grant = integration.platformGrant
+    if (grant.provider !== provider) {
+      throw new Error("Platform AI grant does not match the requested provider")
+    }
+    return {
+      apiKey: grant.apiKey,
+      fetch: createPlatformAdmissionFetch(grant, call, baseFetch),
+    }
+  }
+  const authParsed = secretTextAuthSchema.safeParse(integration.auth)
   if (!authParsed.success) {
     throw new Error("Invalid AI integration auth configuration")
   }
-
-  const createProvider = resolveProviderFactory(provider)
-
-  return createProvider({ apiKey: authParsed.data.secretText })
+  return {
+    apiKey: authParsed.data.secretText,
+    ...(baseFetch ? { fetch: baseFetch } : {}),
+  }
 }
 
-export function getAIModel(model: AIIntegrationModel, provider: string) {
-  return createAIProviderInstance({ model, provider })
+/** Internal: the one place a provider SDK instance is built from a key. */
+function buildProvider(props: {
+  provider: string
+  apiKey: string
+  fetch?: Fetch
+}): AIProviderInstance {
+  const createProvider = resolveProviderFactory(props.provider)
+  return createProvider({
+    apiKey: props.apiKey,
+    ...(props.fetch ? { fetch: props.fetch } : {}),
+  })
 }
 
-const legacyModelIdMap: Partial<Record<AIProvider, Record<string, string>>> = {
-  [aiProviders.enum.deepseek]: {
-    "deepseek-v4-flash": "deepseek-flash",
-  },
-  [aiProviders.enum.claude]: {
-    "claude-3-5-sonnet-20241022": "claude-sonnet-4-6",
-    "claude-3-5-haiku-20241022": "claude-haiku-4-5-20251001",
-    "claude-3-opus-20240229": "claude-opus-4-8",
-    "claude-3-sonnet-20240229": "claude-sonnet-4-6",
-    "claude-3-haiku-20240307": "claude-haiku-4-5-20251001",
-    "claude-opus-4.6": "claude-opus-4-6",
-    "claude-4.5-haiku-20251001": "claude-haiku-4-5-20251001",
-    "claude-4.5-sonnet-20250929": "claude-sonnet-4-5-20250929",
-    "claude-sonnet-4.5-20250929": "claude-sonnet-4-5-20250929",
-    "claude-4.5-opus-20251101": "claude-opus-4-5-20251101",
-  },
-  [aiProviders.enum.gemini]: {
-    "gemini-3-flash": "gemini-3.5-flash",
-    "gemini-2.5-flash-lite": "gemini-3.5-flash",
-    "gemini-2.5-flash": "gemini-3.5-flash",
-    "gemini-2.5-pro": "gemini-3.5-flash",
-    "gemini-3.1-flash-image-preview": "gemini-3.1-flash-image",
-    "gemini-3-pro-image-preview": "gemini-3-pro-image",
-  },
-  [aiProviders.enum.openrouter]: {
-    "anthropic/claude-3-5-sonnet": "anthropic/claude-sonnet-4.5",
-    "anthropic/claude-3-5-haiku": "anthropic/claude-haiku-4.5",
-    "google/gemini-2.5-pro-preview": "google/gemini-2.5-pro",
-  },
+/**
+ * `call` is the one (model, capability) this instance may serve: on a
+ * platform key every request it sends is admitted as that call, so it must be
+ * the model the caller then picks from the instance. Ignored for an own key.
+ */
+export function createAIProviderInstance(props: {
+  model: RuntimeAIIntegration
+  provider: string
+  call: PlatformCallMetadata
+}): AIProviderInstance {
+  const { model, provider, call } = props
+  return buildProvider({
+    provider,
+    ...resolveProviderAuth(model, provider, call),
+  })
+}
+
+export function getAIModel(
+  model: RuntimeAIIntegration,
+  provider: string,
+  call: PlatformCallMetadata,
+) {
+  return createAIProviderInstance({ model, provider, call })
+}
+
+/**
+ * Key + fetch for a provider called directly over HTTP (Muse transcribe, SAM
+ * segmentation) instead of through the AI SDK. The returned `fetch` must be
+ * handed to `ky` — for a platform grant it is the admission fetch, so the
+ * request is admitted right before it is sent.
+ */
+export function resolveDirectProviderAccess(
+  integration: RuntimeAIIntegration,
+  options: { provider: string; call: PlatformCallMetadata; baseFetch?: Fetch },
+): { apiKey: string; fetch: Fetch | undefined } {
+  const auth = resolveProviderAuth(
+    integration,
+    options.provider,
+    options.call,
+    options.baseFetch,
+  )
+  return { apiKey: auth.apiKey, fetch: auth.fetch }
 }
 
 export function normalizeAIModelId(provider: string, modelId: string) {
@@ -174,34 +167,34 @@ export function normalizeAIModelId(provider: string, modelId: string) {
     )
   }
 
-  return legacyModelIdMap[parsed.data]?.[modelId] ?? modelId
+  return normalizeLegacyAIModelId(parsed.data, modelId)
 }
 
+/** A chat (language) model; on a platform key admitted as `chat` for `modelId`. */
 export function createAIModelInstance(props: {
-  model: AIIntegrationModel
+  model: RuntimeAIIntegration
   provider: string
   modelId: string
   traceId?: string
 }) {
   const { model, provider, modelId } = props
-  const providerInstance = createAIProviderInstance({ model, provider })
   const normalizedModelId = normalizeAIModelId(provider, modelId)
+  const providerInstance = createAIProviderInstance({
+    model,
+    provider,
+    call: { model: normalizedModelId, capability: "chat" },
+  })
 
   return providerInstance(normalizedModelId)
 }
 
 export function createAIImageModelInstance(props: {
-  model: AIIntegrationModel
+  model: RuntimeAIIntegration
   provider: string
   modelId: string
+  capability: "imageGenerate" | "imageEdit"
 }) {
-  const { model, provider, modelId } = props
-  const authParsed = secretTextAuthSchema.safeParse(model.auth)
-  if (!authParsed.success) {
-    throw new Error("Invalid AI integration auth configuration")
-  }
-
-  const createProvider = resolveProviderFactory(provider)
+  const { model, provider, modelId, capability } = props
 
   // OpenAI removed `response_format` from the images endpoint. The AI SDK
   // still adds it for dall-e models, so we strip it and convert URL responses
@@ -211,9 +204,16 @@ export function createAIImageModelInstance(props: {
     provider === aiProviders.enum.openai &&
     normalizedModelId.startsWith("dall-e")
 
-  const providerInstance = createProvider({
-    apiKey: authParsed.data.secretText,
-    ...(isDallE ? { fetch: createDallEImageFetch() } : {}),
+  // Admission (platform grant) wraps the DALL·E patch, so one generation
+  // request is admitted once and the follow-up image download is not.
+  const providerInstance = buildProvider({
+    provider,
+    ...resolveProviderAuth(
+      model,
+      provider,
+      { model: normalizedModelId, capability },
+      isDallE ? createDallEImageFetch() : undefined,
+    ),
   })
 
   if ("image" in providerInstance) {

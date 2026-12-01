@@ -605,6 +605,14 @@ chatbotx ai-agents delete <id>
 
 ---
 
+### `decision-platform-providers`
+
+```bash
+chatbotx decision-platform-providers list           # Shared AI Router keys available to this workspace, with the enabled models and their per-call deduction
+```
+
+---
+
 ### `integrations`
 
 ```bash
@@ -615,6 +623,7 @@ chatbotx integrations find-by-ai --provider <provider>  # Get AI provider integr
                                                      # PUT/DELETE on the same path collide, see Known command-name collisions)
 chatbotx integrations update-ai --provider <provider> --autoReply <true|false>  # Turn the AI Reply switch on/off
                                                      # (claude, deepseek, gemini, muse, openai; connect the provider first)
+chatbotx integrations list-ai-platform-providers     # Which shared AI keys this workspace can use, with the enabled models and their per-call deduction
 ```
 
 ---

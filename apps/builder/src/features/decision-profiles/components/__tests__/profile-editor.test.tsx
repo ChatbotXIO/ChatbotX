@@ -169,6 +169,7 @@ describe("ProfileEditor", () => {
           connections={[
             {
               credentialConfigured: true,
+              credentialSource: "workspace",
               defaultModel: "jev-1.13.0",
               endpoint: null,
               id: "1",
@@ -216,6 +217,7 @@ describe("ProfileEditor", () => {
           connections={[
             {
               credentialConfigured: true,
+              credentialSource: "workspace",
               defaultModel: "jev-1.13.0",
               endpoint: null,
               id: "1",
@@ -258,6 +260,7 @@ describe("ProfileEditor", () => {
           connections={[
             {
               credentialConfigured: true,
+              credentialSource: "workspace",
               defaultModel: "jev-1.13.0",
               endpoint: null,
               id: "1",
@@ -342,6 +345,7 @@ describe("ProfileEditor", () => {
           connections={[
             {
               credentialConfigured: true,
+              credentialSource: "workspace",
               defaultModel: "jev-1.13.0",
               endpoint: null,
               id: "1",

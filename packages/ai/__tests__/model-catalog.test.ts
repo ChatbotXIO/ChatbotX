@@ -183,7 +183,10 @@ describe("AI model catalog", () => {
 
   test("normalizes legacy provider model ids before runtime calls", () => {
     expect(normalizeAIModelId("claude", "claude-4.5-sonnet-20250929")).toBe(
-      "claude-sonnet-4-5-20250929",
+      "claude-sonnet-5",
+    )
+    expect(normalizeAIModelId("claude", "claude-sonnet-4-5-20250929")).toBe(
+      "claude-sonnet-5",
     )
     expect(
       normalizeAIModelId("openrouter", "anthropic/claude-3-5-sonnet"),

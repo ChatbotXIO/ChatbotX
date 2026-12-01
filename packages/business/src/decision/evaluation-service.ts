@@ -24,7 +24,6 @@ import {
   decisionProfileContractSchema,
   evaluateDecisionThreshold,
 } from "./contracts"
-import { postDecisionRequest } from "./transport"
 
 const EVALUATION_LOCK_TIMEOUT_SECONDS = 15
 const EVALUATION_LOCK_RETRY_TIMEOUT_SECONDS = 0
@@ -101,18 +100,14 @@ class DecisionEvaluationService {
             profile: input.profile,
             workspaceId: input.workspaceId,
           })
-          const credential = await decisionConnectionService.decryptCredential({
+          const response = await decisionConnectionService.postDecision({
             connection: input.connection,
-          })
-          const response = await postDecisionRequest({
-            authorization: credential.apiKey,
+            call: { model: input.profile.model },
             body: {
               model: input.profile.model,
               ...compileDecisionProfileRequest(contract),
               state: { currentMessage: context },
             },
-            endpoint: input.connection.endpoint,
-            providerKind: input.connection.providerKind,
           })
           if (response.status < 200 || response.status >= 300) {
             throw new Error(
@@ -218,18 +213,14 @@ class DecisionEvaluationService {
             profile,
             workspaceId: input.workspaceId,
           })
-          const credential = await decisionConnectionService.decryptCredential({
+          const response = await decisionConnectionService.postDecision({
             connection,
-          })
-          const response = await postDecisionRequest({
-            authorization: credential.apiKey,
+            call: { model: profile.model },
             body: {
               model: profile.model,
               ...compileDecisionProfileRequest(contract),
               state: { currentMessage: contextText },
             },
-            endpoint: connection.endpoint,
-            providerKind: connection.providerKind,
           })
           if (response.status < 200 || response.status >= 300) {
             throw new Error(

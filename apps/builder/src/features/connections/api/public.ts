@@ -32,6 +32,7 @@ import {
   assertTokenScopeForProvider,
   resolveListKind,
 } from "../lib/connection-scope"
+import { invalidateAiIntegrationCacheFor } from "../lib/invalidate-ai-integration-cache"
 import {
   listConnectionProviderResources,
   toConnectionResource,
@@ -152,7 +153,7 @@ export const connectionsPublicRouter = {
       successStatus: 201,
       summary: "Connect channel or integration",
       description:
-        'Credential-strategy providers (`token`/`api_key`/`self_serve`) connect immediately and return `connection` (`session: null`). `webchat` and `api` are self-serve channels; API returns its bearer token once in `secret.token`, and webchat accepts its branding and behavior fields in `config` using the `POST /v1/webchats` shape. OAuth providers (`oauth_redirect`/`oauth_popup`) return `connection: null` and a `session` whose `nextAction` is `{type:"open_url", url}` — show that URL to the person connecting, then poll `connectSessions.get` until `awaiting_selection` (a multi-account provider) or `completed` (a single-account provider), then call `connectSessions.connectTargets` to finish a multi-account connect. Call `connectionProviders.list` first to find the provider key and required `config` fields. The person opening the URL must have admin rights on the account being connected: the resulting token belongs to them, so hand each person their own link — a leaked URL can only connect the opener\'s account into this workspace…',
+        'Credential-strategy providers (`token`/`api_key`/`self_serve`) connect immediately and return `connection` (`session: null`). `webchat` and `api` are self-serve channels; API returns its bearer token once in `secret.token`, and webchat accepts its branding and behavior fields in `config` using the `POST /v1/webchats` shape. OAuth providers (`oauth_redirect`/`oauth_popup`) return `connection: null` and a `session` whose `nextAction` is `{type:"open_url", url}` — show that URL to the person connecting, then poll `connectSessions.get` until `awaiting_selection` (a multi-account provider) or `completed` (a single-account provider), then call `connectSessions.connectTargets` to finish a multi-account connect. Call `connectionProviders.list` first to find the provider key and required `config` fields. The person opening the URL must have admin rights on the account being connected: the resulting token belongs to them, so hand each person their own link — a leaked URL can only connect the opener\'s account into this workspace… AI providers (claude, deepseek, gemini, muse, openai, openrouter) take `config.apiKey`, or `config.credentialSource: "platform"` with `config.acceptedPlatformKey: true` to run on the platform\'s shared key (see `integrations.listAiPlatformProviders`; `aiPlatformUnavailable` / `aiPlatformKeyNotConfirmed` when it cannot be used).',
       tags: ["Connections"],
       spec: mcpSpec({
         destructiveHint: false,
@@ -252,6 +253,10 @@ export const connectionsPublicRouter = {
         connectionId: input.id,
         workspaceId: context.workspace.id,
       })
+      await invalidateAiIntegrationCacheFor(
+        context.workspace.id,
+        connection.provider,
+      )
       return toConnectionResource(connection)
     }),
 
