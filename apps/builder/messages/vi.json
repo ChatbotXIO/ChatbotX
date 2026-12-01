@@ -3499,7 +3499,15 @@
     "dataWasSaved": "Đã lưu dữ liệu",
     "media": {
       "stepUnsupportedOnChannel": "Kênh này không gửi được loại media này — bước sẽ bị bỏ qua. Hãy xoá bước, hoặc đổi node sang kênh có hỗ trợ.",
-      "buttonsSkippedOnChannel": "Kênh này không gửi được nút kèm tin nhắn media — các nút sẽ bị bỏ qua. Hãy đặt chúng ở bước văn bản ngay sau."
+      "buttonsSkippedOnChannel": "Kênh này không gửi được nút kèm tin nhắn media — các nút sẽ bị bỏ qua. Hãy đặt chúng ở bước văn bản ngay sau.",
+      "captionLabel": "Chú thích",
+      "sendAsVoiceNote": "Gửi dạng tin nhắn thoại",
+      "sendAsVideoNote": "Gửi dạng video tròn",
+      "voiceNoteHint": "Dùng file OGG (Opus), MP3 hoặc M4A.",
+      "videoNoteHint": "Dùng file MP4 hình vuông, dài tối đa 1 phút.",
+      "videoNoteCaptionHint": "Video tròn không có chú thích, nên chú thích sẽ được gửi thành một tin nhắn riêng ngay sau video.",
+      "voiceNote": "Tin nhắn thoại",
+      "videoNote": "Video tròn"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Chỉnh sửa nút",
@@ -4855,7 +4863,10 @@
       "discard": "Hủy các tin đang chờ",
       "dismiss": "Bỏ qua"
     },
-    "sendChannelPostPostRequired": "Hãy chọn một bài viết để gửi."
+    "sendChannelPostPostRequired": "Hãy chọn một bài viết để gửi.",
+    "mediaCaptionUnsupported": "Kênh này không gửi được chú thích kèm media. Hãy xoá chú thích, hoặc chuyển node sang kênh có hỗ trợ chú thích.",
+    "mediaCaptionTooLongForChannel": "Chú thích dài hơn mức kênh này cho phép. Hãy rút ngắn lại.",
+    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note."
   },
   "instagram": {
     "description": "Tích hợp này cho phép bạn tạo bot Instagram.",

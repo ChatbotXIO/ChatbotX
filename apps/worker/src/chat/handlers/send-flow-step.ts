@@ -90,6 +90,7 @@ import { warnUncopyableCopyTextButtons } from "../utils/copy-text-buttons"
 import { resolveMiniAppLinks } from "../utils/mini-app-buttons"
 import { mapStepButtons } from "../utils/step-buttons"
 import { resolveStoredStepContent } from "../utils/stored-step-content"
+import { stripUnsupportedMediaFields } from "../utils/strip-unsupported-media-fields"
 import {
   isDeliveredDirectMessage,
   markConversationReadAfterDelivery,
@@ -773,6 +774,13 @@ export async function sendFlowStep({
     )
   }
 
+  // A caption or note the resolved channel cannot carry is dropped for the
+  // same reason (see `stripUnsupportedMediaFields`).
+  const sendableStep = stripUnsupportedMediaFields(
+    clamped.step,
+    targetContactInbox.channel,
+  )
+
   const postCommentRef = postCommentRefFromMetadata(metadata)
 
   // Spintax is on here because only channelDeliverableStepTypes reach this
@@ -781,7 +789,7 @@ export async function sendFlowStep({
   // through their own handlers and deliberately leave it off.
   const authoredStep = await resolveContactVariablesDeep(
     conversation.contactId,
-    clamped.step as typeof step,
+    sendableStep as typeof step,
     {
       contactInbox: targetContactInbox,
       conversation,

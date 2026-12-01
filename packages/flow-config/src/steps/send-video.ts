@@ -3,6 +3,7 @@ import { z } from "zod"
 import { uploadModes } from "../types"
 import { baseStepSchema } from "./base"
 import { buttonStepSchema } from "./button"
+import { mediaAsNoteSchema, mediaCaptionSchema } from "./media-fields"
 import { stepTypes } from "./step-action"
 
 export const sendVideoStepSchema = baseStepSchema.extend({
@@ -11,6 +12,8 @@ export const sendVideoStepSchema = baseStepSchema.extend({
     .describe('Step type discriminator: "sendVideo".'),
   mode: uploadModes,
   url: zodUrlWithVariables(),
+  caption: mediaCaptionSchema,
+  asNote: mediaAsNoteSchema,
   buttons: z.array(buttonStepSchema),
 })
 

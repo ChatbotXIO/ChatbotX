@@ -121,6 +121,34 @@ export const parseTelegramAudienceEvent = (
   return null
 }
 
+/**
+ * How a `business_message` (Telegram Business) is processed, or null to drop
+ * it. In a business account's private chat `chat` is always the customer:
+ *
+ * - written by the customer (`from` is the chat) → `incomingMessage`, which
+ *   opens the conversation and runs automations like any DM;
+ * - written by the account owner in a Telegram app → `incomingMessageEcho`,
+ *   stored as an outgoing agent message the way WhatsApp Business-app echoes
+ *   are, and never answered;
+ * - sent by a bot on the account's behalf (`sender_business_bot`, which
+ *   includes this bot's own replies) → dropped: our own sends are already
+ *   stored, and another bot's are not ours to record.
+ */
+export const classifyTelegramBusinessMessage = (
+  message: TelegramMessage,
+): "incomingMessage" | "incomingMessageEcho" | null => {
+  if (
+    !message.business_connection_id ||
+    message.sender_business_bot ||
+    message.chat.type !== "private"
+  ) {
+    return null
+  }
+  return message.from?.id === message.chat.id
+    ? "incomingMessage"
+    : "incomingMessageEcho"
+}
+
 export const webhookHandler = async (
   props: HandleRequestProps<TelegramConfig>,
 ): Promise<string> => {
@@ -162,6 +190,21 @@ export const webhookHandler = async (
         payload: update,
       },
     })
+    return "ok"
+  }
+
+  if (update.business_message) {
+    const jobType = classifyTelegramBusinessMessage(update.business_message)
+    if (jobType) {
+      await queue?.add(jobType, {
+        type: jobType,
+        data: {
+          integrationType: "telegram",
+          integrationIdentifier,
+          payload: update,
+        },
+      })
+    }
     return "ok"
   }
 

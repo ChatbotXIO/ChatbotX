@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Data blev gemt",
     "media": {
       "stepUnsupportedOnChannel": "Denne kanal kan ikke sende denne medietype – trinnet springes over der. Fjern det, eller skift noden til en kanal der understøtter det.",
-      "buttonsSkippedOnChannel": "Denne kanal kan ikke sende knapper sammen med en mediebesked – de springes over der. Læg dem i stedet på et efterfølgende teksttrin."
+      "buttonsSkippedOnChannel": "Denne kanal kan ikke sende knapper sammen med en mediebesked – de springes over der. Læg dem i stedet på et efterfølgende teksttrin.",
+      "captionLabel": "Billedtekst",
+      "sendAsVoiceNote": "Send som talebesked",
+      "sendAsVideoNote": "Send som rund videobesked",
+      "voiceNoteHint": "Brug en OGG- (Opus), MP3- eller M4A-fil.",
+      "videoNoteHint": "Brug en kvadratisk MP4 på højst 1 minut.",
+      "videoNoteCaptionHint": "En rund videobesked har ingen billedtekst, så billedteksten sendes som en separat besked lige efter.",
+      "voiceNote": "Talebesked",
+      "videoNote": "Rund videobesked"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Rediger Knap",
@@ -4813,7 +4821,10 @@
       "discard": "Kassér beskeder i kø",
       "dismiss": "Afvis"
     },
-    "sendChannelPostPostRequired": "Vælg et opslag at sende."
+    "sendChannelPostPostRequired": "Vælg et opslag at sende.",
+    "mediaCaptionUnsupported": "Denne kanal kan ikke sende en billedtekst med medier. Fjern billedteksten, eller peg denne node mod en kanal, der understøtter billedtekster.",
+    "mediaCaptionTooLongForChannel": "Billedteksten er længere, end denne kanal tillader. Gør den kortere.",
+    "mediaNoteUnsupported": "Denne kanal kan ikke sende talebeskeder eller runde videobeskeder. Slå note-indstillingen fra."
   },
   "instagram": {
     "description": "Denne integration lets du opret Instagram bots.",

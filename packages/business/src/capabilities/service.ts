@@ -271,6 +271,7 @@ const getFlowSpecCapabilities = (
           }
         : null,
       limits: policy.limits,
+      mediaNotes: [...policy.mediaNotes],
       ...(policy.productMessages
         ? { productMessages: policy.productMessages }
         : {}),

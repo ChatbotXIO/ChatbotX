@@ -3300,7 +3300,15 @@
     "dataWasSaved": "データが保存されました",
     "media": {
       "stepUnsupportedOnChannel": "このチャネルではこの種類のメディアを送信できず、ステップはスキップされます。ステップを削除するか、対応しているチャネルにノードを切り替えてください。",
-      "buttonsSkippedOnChannel": "このチャネルではメディアメッセージと一緒にボタンを送信できず、ボタンはスキップされます。代わりに次のテキストステップに配置してください。"
+      "buttonsSkippedOnChannel": "このチャネルではメディアメッセージと一緒にボタンを送信できず、ボタンはスキップされます。代わりに次のテキストステップに配置してください。",
+      "captionLabel": "キャプション",
+      "sendAsVoiceNote": "ボイスメッセージとして送信",
+      "sendAsVideoNote": "丸いビデオメッセージとして送信",
+      "voiceNoteHint": "OGG (Opus)、MP3、M4A ファイルを使ってください。",
+      "videoNoteHint": "1 分以内の正方形の MP4 を使ってください。",
+      "videoNoteCaptionHint": "丸いビデオメッセージにはキャプションが付けられないため、キャプションは直後に別のメッセージとして送信されます。",
+      "voiceNote": "ボイスメッセージ",
+      "videoNote": "丸いビデオメッセージ"
     },
     "whatsappCallButton": {
       "editButtonTitle": "ボタンを編集",
@@ -4790,7 +4798,10 @@
       "discard": "待機中のメッセージを破棄",
       "dismiss": "閉じる"
     },
-    "sendChannelPostPostRequired": "送信する投稿を選択してください。"
+    "sendChannelPostPostRequired": "送信する投稿を選択してください。",
+    "mediaCaptionUnsupported": "このチャネルではメディアにキャプションを付けて送信できません。キャプションを削除するか、キャプションに対応したチャネルにこのノードを向けてください。",
+    "mediaCaptionTooLongForChannel": "キャプションがこのチャネルの上限を超えています。短くしてください。",
+    "mediaNoteUnsupported": "このチャネルではボイスメッセージや丸いビデオメッセージを送信できません。ノートとして送信する設定をオフにしてください。"
   },
   "instagram": {
     "description": "この連携を使用すると、Instagramボットを作成できます。",

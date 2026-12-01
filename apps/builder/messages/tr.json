@@ -3457,7 +3457,15 @@
     "dataWasSaved": "Veriler kaydedildi",
     "media": {
       "stepUnsupportedOnChannel": "Bu kanal bu medya türünü gönderemez; adım orada atlanır. Adımı kaldırın veya düğümü bunu destekleyen bir kanala geçirin.",
-      "buttonsSkippedOnChannel": "Bu kanal, düğmeleri bir medya mesajıyla birlikte gönderemez; orada atlanır. Bunun yerine sonraki bir metin adımına ekleyin."
+      "buttonsSkippedOnChannel": "Bu kanal, düğmeleri bir medya mesajıyla birlikte gönderemez; orada atlanır. Bunun yerine sonraki bir metin adımına ekleyin.",
+      "captionLabel": "Açıklama",
+      "sendAsVoiceNote": "Sesli mesaj olarak gönder",
+      "sendAsVideoNote": "Yuvarlak video mesaj olarak gönder",
+      "voiceNoteHint": "OGG (Opus), MP3 veya M4A dosyası kullanın.",
+      "videoNoteHint": "En fazla 1 dakikalık kare bir MP4 kullanın.",
+      "videoNoteCaptionHint": "Yuvarlak video mesajın açıklaması olmaz, bu yüzden açıklama hemen ardından ayrı bir mesaj olarak gönderilir.",
+      "voiceNote": "Sesli mesaj",
+      "videoNote": "Yuvarlak video mesaj"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Butonu Düzenle",
@@ -4813,7 +4821,10 @@
       "discard": "Kuyruktaki mesajları sil",
       "dismiss": "Kapat"
     },
-    "sendChannelPostPostRequired": "Göndermek için bir gönderi seçin."
+    "sendChannelPostPostRequired": "Göndermek için bir gönderi seçin.",
+    "mediaCaptionUnsupported": "Bu kanal medya ile açıklama gönderemez. Açıklamayı kaldırın veya bu düğümü açıklamaları destekleyen bir kanala yönlendirin.",
+    "mediaCaptionTooLongForChannel": "Açıklama bu kanalın izin verdiğinden uzun. Kısaltın.",
+    "mediaNoteUnsupported": "Bu kanal sesli mesaj veya yuvarlak video mesaj gönderemez. Not seçeneğini kapatın."
   },
   "instagram": {
     "description": "Bu entegrasyon, Instagram botları oluşturmanızı sağlar.",

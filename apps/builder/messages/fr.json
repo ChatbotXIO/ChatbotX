@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Les données ont été enregistrées",
     "media": {
       "stepUnsupportedOnChannel": "Ce canal ne peut pas envoyer ce type de média : l'étape y est ignorée. Supprimez-la ou basculez le nœud vers un canal qui le prend en charge.",
-      "buttonsSkippedOnChannel": "Ce canal ne peut pas envoyer de boutons avec un message média : ils y sont ignorés. Placez-les plutôt dans une étape de texte suivante."
+      "buttonsSkippedOnChannel": "Ce canal ne peut pas envoyer de boutons avec un message média : ils y sont ignorés. Placez-les plutôt dans une étape de texte suivante.",
+      "captionLabel": "Légende",
+      "sendAsVoiceNote": "Envoyer comme message vocal",
+      "sendAsVideoNote": "Envoyer comme message vidéo rond",
+      "voiceNoteHint": "Utilisez un fichier OGG (Opus), MP3 ou M4A.",
+      "videoNoteHint": "Utilisez un MP4 carré d'une minute maximum.",
+      "videoNoteCaptionHint": "Un message vidéo rond n'a pas de légende : la légende est envoyée dans un message séparé juste après.",
+      "voiceNote": "Message vocal",
+      "videoNote": "Message vidéo rond"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Modifier le bouton",
@@ -4813,7 +4821,10 @@
       "discard": "Supprimer les messages en attente",
       "dismiss": "Ignorer"
     },
-    "sendChannelPostPostRequired": "Choisissez une publication à envoyer."
+    "sendChannelPostPostRequired": "Choisissez une publication à envoyer.",
+    "mediaCaptionUnsupported": "Ce canal ne peut pas envoyer de légende avec un média. Supprimez la légende ou dirigez ce nœud vers un canal qui les prend en charge.",
+    "mediaCaptionTooLongForChannel": "La légende est plus longue que ce que ce canal autorise. Raccourcissez-la.",
+    "mediaNoteUnsupported": "Ce canal ne peut pas envoyer de messages vocaux ni de messages vidéo ronds. Désactivez l'option note."
   },
   "instagram": {
     "description": "Cette intégration permet de créer des bots Instagram.",

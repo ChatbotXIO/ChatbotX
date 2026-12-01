@@ -304,7 +304,15 @@
     "dataWasSaved": "Datele au fost salvate",
     "media": {
       "stepUnsupportedOnChannel": "Acest canal nu poate trimite acest tip de conținut media — pasul este ignorat acolo. Elimină-l sau schimbă nodul pe un canal compatibil.",
-      "buttonsSkippedOnChannel": "Acest canal nu poate trimite butoane împreună cu un mesaj media — acolo sunt ignorate. Adaugă-le într-un pas text ulterior."
+      "buttonsSkippedOnChannel": "Acest canal nu poate trimite butoane împreună cu un mesaj media — acolo sunt ignorate. Adaugă-le într-un pas text ulterior.",
+      "captionLabel": "Descriere",
+      "sendAsVoiceNote": "Trimite ca mesaj vocal",
+      "sendAsVideoNote": "Trimite ca mesaj video rotund",
+      "voiceNoteHint": "Folosește un fișier OGG (Opus), MP3 sau M4A.",
+      "videoNoteHint": "Folosește un MP4 pătrat de cel mult 1 minut.",
+      "videoNoteCaptionHint": "Un mesaj video rotund nu are descriere, așa că descrierea este trimisă ca mesaj separat imediat după.",
+      "voiceNote": "Mesaj vocal",
+      "videoNote": "Mesaj video rotund"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Editează butonul",
@@ -4813,7 +4821,10 @@
       "discard": "Renunță la mesajele din coadă",
       "dismiss": "Închide"
     },
-    "sendChannelPostPostRequired": "Alege o postare de trimis."
+    "sendChannelPostPostRequired": "Alege o postare de trimis.",
+    "mediaCaptionUnsupported": "Acest canal nu poate trimite o descriere împreună cu media. Elimină descrierea sau îndreaptă acest nod spre un canal care acceptă descrieri.",
+    "mediaCaptionTooLongForChannel": "Descrierea este mai lungă decât permite acest canal. Scurtează-o.",
+    "mediaNoteUnsupported": "Acest canal nu poate trimite mesaje vocale sau mesaje video rotunde. Dezactivează opțiunea de notă."
   },
   "instagram": {
     "description": "Această integrare îți permite să creezi boți Instagram.",

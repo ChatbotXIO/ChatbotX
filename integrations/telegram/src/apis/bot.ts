@@ -12,7 +12,9 @@ import type {
   TelegramSendMediaGroupRequest,
   TelegramSendMessageRequest,
   TelegramSendPhotoRequest,
+  TelegramSendVideoNoteRequest,
   TelegramSendVideoRequest,
+  TelegramSendVoiceRequest,
 } from "../schema"
 
 export const sendTelegramMessage = (
@@ -87,6 +89,30 @@ export const sendTelegramVideo = (
     return response.result.message_id
   })
 
+export const sendTelegramVoice = (
+  auth: TelegramAuthValue,
+  payload: TelegramSendVoiceRequest,
+): Promise<number> =>
+  rescue("sendVoice", async () => {
+    const client = createTelegramClient(auth.secretText)
+    const response = await client.post<
+      TelegramApiResponse<{ message_id: number }>
+    >("sendVoice", { json: payload })
+    return response.result.message_id
+  })
+
+export const sendTelegramVideoNote = (
+  auth: TelegramAuthValue,
+  payload: TelegramSendVideoNoteRequest,
+): Promise<number> =>
+  rescue("sendVideoNote", async () => {
+    const client = createTelegramClient(auth.secretText)
+    const response = await client.post<
+      TelegramApiResponse<{ message_id: number }>
+    >("sendVideoNote", { json: payload })
+    return response.result.message_id
+  })
+
 export const sendChatAction = (
   auth: TelegramAuthValue,
   payload: TelegramSendChatActionRequest,
@@ -129,14 +155,18 @@ export const deleteWebhook = (botToken: string): Promise<void> =>
 /**
  * Update types the bot subscribes to. `chat_member` is NOT delivered unless
  * listed explicitly; `my_chat_member` tells us which groups/channels the bot
- * administers (the leaderboard's group picker). Bots connected before this
- * list existed keep their old subscription until the webhook is re-registered.
+ * administers (the leaderboard's group picker); `business_message` carries the
+ * private chats of a business account the bot is connected to (Telegram
+ * Business). Bots connected before an entry was added keep their old
+ * subscription until the webhook is re-registered
+ * (`pnpm --filter worker backfill:telegram-webhooks`).
  */
 export const TELEGRAM_ALLOWED_UPDATES = [
   "message",
   "callback_query",
   "my_chat_member",
   "chat_member",
+  "business_message",
 ] as const
 
 export const setWebhook = (

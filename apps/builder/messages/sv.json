@@ -4509,7 +4509,15 @@
     "dataWasSaved": "Uppgifterna sparades",
     "media": {
       "stepUnsupportedOnChannel": "Den här kanalen kan inte skicka den här medietypen – steget hoppas över där. Ta bort det eller byt nodens kanal till en som stöder det.",
-      "buttonsSkippedOnChannel": "Den här kanalen kan inte skicka knappar tillsammans med ett mediemeddelande – där hoppas de över. Lägg dem i ett efterföljande textsteg i stället."
+      "buttonsSkippedOnChannel": "Den här kanalen kan inte skicka knappar tillsammans med ett mediemeddelande – där hoppas de över. Lägg dem i ett efterföljande textsteg i stället.",
+      "captionLabel": "Bildtext",
+      "sendAsVoiceNote": "Skicka som röstmeddelande",
+      "sendAsVideoNote": "Skicka som runt videomeddelande",
+      "voiceNoteHint": "Använd en OGG- (Opus), MP3- eller M4A-fil.",
+      "videoNoteHint": "Använd en kvadratisk MP4 på högst 1 minut.",
+      "videoNoteCaptionHint": "Ett runt videomeddelande har ingen bildtext, så bildtexten skickas som ett separat meddelande direkt efteråt.",
+      "voiceNote": "Röstmeddelande",
+      "videoNote": "Runt videomeddelande"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Redigera knapp",
@@ -6003,7 +6011,10 @@
       "discard": "Kasta meddelanden i kön",
       "dismiss": "Avfärda"
     },
-    "sendChannelPostPostRequired": "Välj ett inlägg att skicka."
+    "sendChannelPostPostRequired": "Välj ett inlägg att skicka.",
+    "mediaCaptionUnsupported": "Den här kanalen kan inte skicka bildtext med media. Ta bort bildtexten eller rikta den här noden mot en kanal som stöder bildtexter.",
+    "mediaCaptionTooLongForChannel": "Bildtexten är längre än den här kanalen tillåter. Korta ner den.",
+    "mediaNoteUnsupported": "Den här kanalen kan inte skicka röstmeddelanden eller runda videomeddelanden. Stäng av anteckningsalternativet."
   },
   "messenger": {
     "botProfile": "Botprofil",

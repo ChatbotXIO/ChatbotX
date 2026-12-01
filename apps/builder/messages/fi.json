@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Tiedot tallennettiin",
     "media": {
       "stepUnsupportedOnChannel": "Tämä kanava ei voi lähettää tätä mediatyyppiä – vaihe ohitetaan siellä. Poista se tai vaihda solmun kanava sellaiseen, joka tukee sitä.",
-      "buttonsSkippedOnChannel": "Tämä kanava ei voi lähettää painikkeita mediaviestin mukana – ne ohitetaan siellä. Sijoita ne sen sijaan seuraavaan tekstivaiheeseen."
+      "buttonsSkippedOnChannel": "Tämä kanava ei voi lähettää painikkeita mediaviestin mukana – ne ohitetaan siellä. Sijoita ne sen sijaan seuraavaan tekstivaiheeseen.",
+      "captionLabel": "Kuvateksti",
+      "sendAsVoiceNote": "Lähetä ääniviestinä",
+      "sendAsVideoNote": "Lähetä pyöreänä videoviestinä",
+      "voiceNoteHint": "Käytä OGG- (Opus), MP3- tai M4A-tiedostoa.",
+      "videoNoteHint": "Käytä neliön muotoista, enintään 1 minuutin MP4-tiedostoa.",
+      "videoNoteCaptionHint": "Pyöreässä videoviestissä ei ole kuvatekstiä, joten kuvateksti lähetetään erillisenä viestinä heti sen jälkeen.",
+      "voiceNote": "Ääniviesti",
+      "videoNote": "Pyöreä videoviesti"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Muokkaa painiketta",
@@ -4813,7 +4821,10 @@
       "discard": "Hylkää jonossa olevat viestit",
       "dismiss": "Hylkää"
     },
-    "sendChannelPostPostRequired": "Valitse lähetettävä julkaisu."
+    "sendChannelPostPostRequired": "Valitse lähetettävä julkaisu.",
+    "mediaCaptionUnsupported": "Tämä kanava ei voi lähettää kuvatekstiä median kanssa. Poista kuvateksti tai ohjaa tämä solmu kanavalle, joka tukee kuvatekstejä.",
+    "mediaCaptionTooLongForChannel": "Kuvateksti on pidempi kuin tämä kanava sallii. Lyhennä sitä.",
+    "mediaNoteUnsupported": "Tämä kanava ei voi lähettää ääniviestejä tai pyöreitä videoviestejä. Poista muistiinpanovalinta käytöstä."
   },
   "instagram": {
     "description": "Tämän integraation avulla voit luoda Instagram-botteja.",

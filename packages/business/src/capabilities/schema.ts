@@ -1,6 +1,7 @@
 import {
   buttonStyles,
   buttonTypes,
+  mediaNoteStepTypes,
   productMessageConditions,
   sendProductsDisplays,
   waTemplateParamsSchema,
@@ -72,7 +73,18 @@ const capabilitiesChannelPolicySchema = z.object({
     cardTitle: z.number().optional(),
     text: z.number(),
     viewCatalog: z.object({ footer: z.number(), text: z.number() }).optional(),
+    caption: z
+      .number()
+      .optional()
+      .describe(
+        "Most characters in the `caption` of a `sendImage` / `sendVideo` step. Absent when the channel cannot send a caption on a media message; publish then refuses one.",
+      ),
   }),
+  mediaNotes: z
+    .array(z.enum(mediaNoteStepTypes))
+    .describe(
+      "Media steps this channel can send as a note when `asNote` is true: `sendAudio` as a voice message, `sendVideo` as a round video message. Empty when the channel has no notes; publish then refuses `asNote`.",
+    ),
   productMessages: z
     .object({
       displays: z

@@ -4,7 +4,7 @@ import { type StepType, stepTypes } from "../../steps/step-action"
 import type { ChannelPostShareCapability } from "../channel-post-share-rules"
 import type { ProductMessageCapability } from "../product-message-rules"
 
-export const CHANNEL_POLICY_VERSION = 4
+export const CHANNEL_POLICY_VERSION = 5
 
 export const stepSupport = {
   full: "full",
@@ -205,7 +205,19 @@ export type ChannelFlowPolicy = {
     text: number
     /** Declared only by channels that can deliver `sendViewCatalog`. */
     viewCatalog?: { footer: number; text: number }
+    /**
+     * Longest caption on a `sendImage` / `sendVideo` step. Declared only by
+     * channels that send the caption on the media message itself; a channel
+     * without it cannot carry a caption, and publish refuses one.
+     */
+    caption?: number
   }
+  /**
+   * Media steps the channel can send as a note (`asNote`): a voice message
+   * for `sendAudio`, a round video message for `sendVideo`. Empty on a
+   * channel without notes, where publish refuses `asNote`.
+   */
+  mediaNotes: readonly MediaNoteStepType[]
   quickRepliesShareButtonSlots: boolean
   /**
    * Button types the channel renders as a native control on step and card
@@ -228,8 +240,17 @@ export type ChannelFlowPolicy = {
   channelPostShare?: ChannelPostShareCapability
 }
 
+/** Media steps that have a note form (see `ChannelFlowPolicy.mediaNotes`). */
+export const mediaNoteStepTypes = [
+  stepTypes.enum.sendAudio,
+  stepTypes.enum.sendVideo,
+] as const satisfies readonly StepType[]
+
+export type MediaNoteStepType = (typeof mediaNoteStepTypes)[number]
+
 type ChannelFlowPolicyDefinition = {
   limits: ChannelFlowPolicy["limits"]
+  mediaNotes?: readonly MediaNoteStepType[]
   quickRepliesShareButtonSlots?: boolean
   nativeButtonTypes?: readonly ButtonType[]
   buttonStyles?: ButtonStyleSupport
@@ -264,6 +285,7 @@ export const defineChannelFlowPolicy = (
 
   return {
     limits: definition.limits,
+    mediaNotes: definition.mediaNotes ?? [],
     quickRepliesShareButtonSlots:
       definition.quickRepliesShareButtonSlots ?? false,
     nativeButtonTypes: definition.nativeButtonTypes ?? [],

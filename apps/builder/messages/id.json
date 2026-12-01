@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Data telah disimpan",
     "media": {
       "stepUnsupportedOnChannel": "Saluran ini tidak dapat mengirim jenis media ini — langkahnya dilewati di sana. Hapus langkah ini, atau ubah node ke saluran yang mendukungnya.",
-      "buttonsSkippedOnChannel": "Saluran ini tidak dapat mengirim tombol bersama pesan media — tombol dilewati di sana. Letakkan pada langkah teks berikutnya saja."
+      "buttonsSkippedOnChannel": "Saluran ini tidak dapat mengirim tombol bersama pesan media — tombol dilewati di sana. Letakkan pada langkah teks berikutnya saja.",
+      "captionLabel": "Keterangan",
+      "sendAsVoiceNote": "Kirim sebagai pesan suara",
+      "sendAsVideoNote": "Kirim sebagai pesan video bulat",
+      "voiceNoteHint": "Gunakan file OGG (Opus), MP3, atau M4A.",
+      "videoNoteHint": "Gunakan MP4 persegi berdurasi maksimal 1 menit.",
+      "videoNoteCaptionHint": "Pesan video bulat tidak memiliki keterangan, jadi keterangan dikirim sebagai pesan terpisah tepat setelahnya.",
+      "voiceNote": "Pesan suara",
+      "videoNote": "Pesan video bulat"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Edit Tombol",
@@ -4813,7 +4821,10 @@
       "discard": "Buang pesan dalam antrean",
       "dismiss": "Tutup"
     },
-    "sendChannelPostPostRequired": "Pilih postingan untuk dikirim."
+    "sendChannelPostPostRequired": "Pilih postingan untuk dikirim.",
+    "mediaCaptionUnsupported": "Saluran ini tidak dapat mengirim keterangan bersama media. Hapus keterangannya, atau arahkan node ini ke saluran yang mendukungnya.",
+    "mediaCaptionTooLongForChannel": "Keterangan lebih panjang dari yang diizinkan saluran ini. Persingkat.",
+    "mediaNoteUnsupported": "Saluran ini tidak dapat mengirim pesan suara atau pesan video bulat. Matikan opsi catatan."
   },
   "instagram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Instagram.",
