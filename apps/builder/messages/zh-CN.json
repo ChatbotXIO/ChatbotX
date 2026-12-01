@@ -4509,7 +4509,15 @@
     "dataWasSaved": "数据已保存",
     "media": {
       "stepUnsupportedOnChannel": "此渠道无法发送该类型的媒体，此步骤会被跳过。请删除该步骤，或将节点切换到支持的渠道。",
-      "buttonsSkippedOnChannel": "此渠道无法随媒体消息发送按钮，按钮会被跳过。请改为放在后面的文本步骤中。"
+      "buttonsSkippedOnChannel": "此渠道无法随媒体消息发送按钮，按钮会被跳过。请改为放在后面的文本步骤中。",
+      "captionLabel": "说明文字",
+      "sendAsVoiceNote": "以语音消息发送",
+      "sendAsVideoNote": "以圆形视频消息发送",
+      "voiceNoteHint": "请使用 OGG (Opus)、MP3 或 M4A 文件。",
+      "videoNoteHint": "请使用不超过 1 分钟的正方形 MP4。",
+      "videoNoteCaptionHint": "圆形视频消息不能带说明文字，因此说明文字会紧接着作为单独一条消息发送。",
+      "voiceNote": "语音消息",
+      "videoNote": "圆形视频消息"
     },
     "whatsappCallButton": {
       "editButtonTitle": "编辑按钮",
@@ -6003,7 +6011,10 @@
       "discard": "丢弃排队中的消息",
       "dismiss": "忽略"
     },
-    "sendChannelPostPostRequired": "请选择要发送的帖子。"
+    "sendChannelPostPostRequired": "请选择要发送的帖子。",
+    "mediaCaptionUnsupported": "此渠道无法随媒体发送说明文字。请删除说明文字，或将此节点改为支持说明文字的渠道。",
+    "mediaCaptionTooLongForChannel": "说明文字超过了此渠道允许的长度，请缩短。",
+    "mediaNoteUnsupported": "此渠道无法发送语音消息或圆形视频消息。请关闭以笔记形式发送的选项。"
   },
   "messenger": {
     "botProfile": "机器人个人数据",

@@ -1,5 +1,6 @@
 import { type ConversationHandlers, SdkException } from "@chatbotx.io/sdk"
 import { sendChatAction } from "../apis/bot"
+import { withBusinessRoute } from "../lib/business-route"
 import type { TelegramAuthValue } from "../schema"
 
 const sendTyping: ConversationHandlers<TelegramAuthValue>["sendTyping"] =
@@ -15,10 +16,13 @@ const sendTyping: ConversationHandlers<TelegramAuthValue>["sendTyping"] =
     }
 
     if (typing) {
-      await sendChatAction(ctx.auth, {
-        chat_id: chatId,
-        action: "typing",
-      })
+      await sendChatAction(
+        ctx.auth,
+        withBusinessRoute(contact)({
+          chat_id: chatId,
+          action: "typing",
+        }),
+      )
     }
   }
 

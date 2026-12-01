@@ -149,14 +149,10 @@ describe("media step validators block publish per channel", () => {
   })
 
   test("a channel with nothing to say gets no override at all", () => {
-    // Telegram sends every media step in full, buttons included.
-    for (const validator of [
-      sendImageValidator,
-      sendVideoValidator,
-      sendAudioValidator,
-      sendFileValidator,
-      sendGifValidator,
-    ]) {
+    // Telegram sends every media step in full, buttons included. Image, video
+    // and audio still get a per-channel validator for `caption` / `asNote`
+    // (see media-caption-rules.test.ts).
+    for (const validator of [sendFileValidator, sendGifValidator]) {
       expect(validator.telegram).toBeUndefined()
     }
   })

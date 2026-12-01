@@ -10,9 +10,12 @@ vi.mock("../src/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }))
 
-const { sendTelegramMessage, sendTelegramPhoto } = await import(
-  "../src/apis/bot"
-)
+const {
+  sendTelegramMessage,
+  sendTelegramPhoto,
+  sendTelegramVideo,
+  sendTelegramVoice,
+} = await import("../src/apis/bot")
 
 const auth = { secretText: "tok" } as never
 
@@ -73,6 +76,36 @@ describe("telegram formatted sends", () => {
     expect(sentJson(1)).toEqual({
       chat_id: "chat-1",
       photo: "https://example.com/b.png",
+    })
+  })
+
+  test("formats the caption of every captioned media send", async () => {
+    await sendTelegramVideo(auth, {
+      chat_id: "chat-1",
+      video: "https://example.com/a.mp4",
+      caption: "*Watch* & share",
+    })
+    await sendTelegramVoice(auth, {
+      chat_id: "chat-1",
+      business_connection_id: "biz-1",
+      voice: "https://example.com/a.ogg",
+      caption: "_note_",
+    })
+
+    expect(mockPost.mock.calls[0][0]).toBe("sendVideo")
+    expect(sentJson(0)).toEqual({
+      chat_id: "chat-1",
+      video: "https://example.com/a.mp4",
+      caption: "<b>Watch</b> &amp; share",
+      parse_mode: "HTML",
+    })
+    expect(mockPost.mock.calls[1][0]).toBe("sendVoice")
+    expect(sentJson(1)).toEqual({
+      chat_id: "chat-1",
+      business_connection_id: "biz-1",
+      voice: "https://example.com/a.ogg",
+      caption: "<i>note</i>",
+      parse_mode: "HTML",
     })
   })
 

@@ -72,7 +72,7 @@ describe("getCapabilities", () => {
     })
 
     expect(result.flowSpec?.selectedChannelPolicy).toMatchObject({
-      policyVersion: 4,
+      policyVersion: 5,
       nativeButtonTypes,
       limits: { buttonCount },
     })
@@ -82,6 +82,28 @@ describe("getCapabilities", () => {
     expect(result.flowSpec?.selectedChannelPolicy?.noButtonSteps).toEqual(
       expect.arrayContaining(noButtonSteps),
     )
+  })
+
+  test("exposes Telegram's caption limit and media notes, and none elsewhere", async () => {
+    const telegram = capabilitiesResponseSchema.parse(
+      await getCapabilities({
+        channel: "telegram",
+        include: ["flowSpec"],
+        workspaceId: "ws-1",
+      }),
+    ).flowSpec?.selectedChannelPolicy
+    expect(telegram?.limits.caption).toBe(1024)
+    expect(telegram?.mediaNotes).toEqual(["sendAudio", "sendVideo"])
+
+    const messenger = capabilitiesResponseSchema.parse(
+      await getCapabilities({
+        channel: "messenger",
+        include: ["flowSpec"],
+        workspaceId: "ws-1",
+      }),
+    ).flowSpec?.selectedChannelPolicy
+    expect(messenger?.limits.caption).toBeUndefined()
+    expect(messenger?.mediaNotes).toEqual([])
   })
 
   test("exposes LINE's button styles and 5-button step and card limits", async () => {

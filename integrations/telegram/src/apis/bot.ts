@@ -16,7 +16,9 @@ import type {
   TelegramSendMediaGroupRequest,
   TelegramSendMessageRequest,
   TelegramSendPhotoRequest,
+  TelegramSendVideoNoteRequest,
   TelegramSendVideoRequest,
+  TelegramSendVoiceRequest,
 } from "../schema"
 
 const ENTITY_PARSE_ERROR_PATTERN = /can't parse entities/i
@@ -52,36 +54,40 @@ const sendWithFormatting = async (
   }
 }
 
-const postSendMessage = (
+/** Posts one send request and returns the id of the message it created. */
+const postSend = (
   auth: TelegramAuthValue,
-  payload: TelegramSendMessageRequest & { parse_mode?: "HTML" },
+  endpoint: string,
+  payload: object,
 ): Promise<number> =>
-  rescue("sendMessage", async () => {
+  rescue(endpoint, async () => {
     const client = createTelegramClient(auth.secretText)
     const response = await client.post<
       TelegramApiResponse<{ message_id: number }>
-    >("sendMessage", { json: payload })
+    >(endpoint, { json: payload })
     return response.result.message_id
   })
 
-const postSendPhoto = (
+/** Sends media whose optional caption carries the author's formatting. */
+const sendCaptioned = (
   auth: TelegramAuthValue,
-  payload: TelegramSendPhotoRequest & { parse_mode?: "HTML" },
+  endpoint: string,
+  payload: { caption?: string },
 ): Promise<number> =>
-  rescue("sendPhoto", async () => {
-    const client = createTelegramClient(auth.secretText)
-    const response = await client.post<
-      TelegramApiResponse<{ message_id: number }>
-    >("sendPhoto", { json: payload })
-    return response.result.message_id
-  })
+  sendWithFormatting(payload.caption, (formatted) =>
+    postSend(auth, endpoint, {
+      ...payload,
+      caption: formatted?.text ?? payload.caption,
+      parse_mode: formatted?.parseMode,
+    }),
+  )
 
 export const sendTelegramMessage = (
   auth: TelegramAuthValue,
   payload: TelegramSendMessageRequest,
 ): Promise<number> =>
   sendWithFormatting(payload.text, (formatted) =>
-    postSendMessage(auth, {
+    postSend(auth, "sendMessage", {
       ...payload,
       text: formatted?.text ?? payload.text,
       parse_mode: formatted?.parseMode,
@@ -91,14 +97,7 @@ export const sendTelegramMessage = (
 export const sendTelegramPhoto = (
   auth: TelegramAuthValue,
   payload: TelegramSendPhotoRequest,
-): Promise<number> =>
-  sendWithFormatting(payload.caption, (formatted) =>
-    postSendPhoto(auth, {
-      ...payload,
-      caption: formatted?.text ?? payload.caption,
-      parse_mode: formatted?.parseMode,
-    }),
-  )
+): Promise<number> => sendCaptioned(auth, "sendPhoto", payload)
 
 export const sendTelegramMediaGroup = (
   auth: TelegramAuthValue,
@@ -115,38 +114,27 @@ export const sendTelegramMediaGroup = (
 export const sendTelegramDocument = (
   auth: TelegramAuthValue,
   payload: TelegramSendDocumentRequest,
-): Promise<number> =>
-  rescue("sendDocument", async () => {
-    const client = createTelegramClient(auth.secretText)
-    const response = await client.post<
-      TelegramApiResponse<{ message_id: number }>
-    >("sendDocument", { json: payload })
-    return response.result.message_id
-  })
+): Promise<number> => sendCaptioned(auth, "sendDocument", payload)
 
 export const sendTelegramAudio = (
   auth: TelegramAuthValue,
   payload: TelegramSendAudioRequest,
-): Promise<number> =>
-  rescue("sendAudio", async () => {
-    const client = createTelegramClient(auth.secretText)
-    const response = await client.post<
-      TelegramApiResponse<{ message_id: number }>
-    >("sendAudio", { json: payload })
-    return response.result.message_id
-  })
+): Promise<number> => sendCaptioned(auth, "sendAudio", payload)
 
 export const sendTelegramVideo = (
   auth: TelegramAuthValue,
   payload: TelegramSendVideoRequest,
-): Promise<number> =>
-  rescue("sendVideo", async () => {
-    const client = createTelegramClient(auth.secretText)
-    const response = await client.post<
-      TelegramApiResponse<{ message_id: number }>
-    >("sendVideo", { json: payload })
-    return response.result.message_id
-  })
+): Promise<number> => sendCaptioned(auth, "sendVideo", payload)
+
+export const sendTelegramVoice = (
+  auth: TelegramAuthValue,
+  payload: TelegramSendVoiceRequest,
+): Promise<number> => sendCaptioned(auth, "sendVoice", payload)
+
+export const sendTelegramVideoNote = (
+  auth: TelegramAuthValue,
+  payload: TelegramSendVideoNoteRequest,
+): Promise<number> => postSend(auth, "sendVideoNote", payload)
 
 export const sendChatAction = (
   auth: TelegramAuthValue,
@@ -190,14 +178,18 @@ export const deleteWebhook = (botToken: string): Promise<void> =>
 /**
  * Update types the bot subscribes to. `chat_member` is NOT delivered unless
  * listed explicitly; `my_chat_member` tells us which groups/channels the bot
- * administers (the leaderboard's group picker). Bots connected before this
- * list existed keep their old subscription until the webhook is re-registered.
+ * administers (the leaderboard's group picker); `business_message` carries the
+ * private chats of a business account the bot is connected to (Telegram
+ * Business). Bots connected before an entry was added keep their old
+ * subscription until the webhook is re-registered
+ * (`pnpm --filter worker backfill:telegram-webhooks`).
  */
 export const TELEGRAM_ALLOWED_UPDATES = [
   "message",
   "callback_query",
   "my_chat_member",
   "chat_member",
+  "business_message",
 ] as const
 
 export const setWebhook = (

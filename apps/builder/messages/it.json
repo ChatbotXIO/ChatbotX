@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Dati salvati",
     "media": {
       "stepUnsupportedOnChannel": "Questo canale non può inviare questo tipo di contenuto: il passaggio viene ignorato. Rimuovilo o imposta il nodo su un canale che lo supporta.",
-      "buttonsSkippedOnChannel": "Questo canale non può inviare pulsanti con un messaggio multimediale: lì vengono ignorati. Inseriscili invece in un passaggio di testo successivo."
+      "buttonsSkippedOnChannel": "Questo canale non può inviare pulsanti con un messaggio multimediale: lì vengono ignorati. Inseriscili invece in un passaggio di testo successivo.",
+      "captionLabel": "Didascalia",
+      "sendAsVoiceNote": "Invia come messaggio vocale",
+      "sendAsVideoNote": "Invia come videomessaggio rotondo",
+      "voiceNoteHint": "Usa un file OGG (Opus), MP3 o M4A.",
+      "videoNoteHint": "Usa un MP4 quadrato di massimo 1 minuto.",
+      "videoNoteCaptionHint": "Un videomessaggio rotondo non ha didascalia, quindi la didascalia viene inviata come messaggio separato subito dopo.",
+      "voiceNote": "Messaggio vocale",
+      "videoNote": "Videomessaggio rotondo"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Modifica pulsante",
@@ -4813,7 +4821,10 @@
       "discard": "Elimina i messaggi in coda",
       "dismiss": "Ignora"
     },
-    "sendChannelPostPostRequired": "Scegli un post da inviare."
+    "sendChannelPostPostRequired": "Scegli un post da inviare.",
+    "mediaCaptionUnsupported": "Questo canale non può inviare una didascalia con un contenuto multimediale. Rimuovi la didascalia o indirizza questo nodo a un canale che la supporta.",
+    "mediaCaptionTooLongForChannel": "La didascalia è più lunga di quanto consenta questo canale. Accorciala.",
+    "mediaNoteUnsupported": "Questo canale non può inviare messaggi vocali o videomessaggi rotondi. Disattiva l'opzione nota."
   },
   "instagram": {
     "description": "Questa integrazione ti consente di creare bot Instagram.",
