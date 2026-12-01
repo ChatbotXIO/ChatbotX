@@ -8,7 +8,6 @@ import {
   sendTestMessage,
   updateSettings,
 } from "../src/apis/agent"
-import { configVersionSchema } from "../src/schemas"
 import { credentials, entityUrl, fixture, useMswServer } from "./support/server"
 
 const server = useMswServer()
@@ -134,13 +133,5 @@ describe("agent apis", () => {
       conversation_id: "conv-1",
     })
     expect(reply.no_response_reason).toBe("ELIGIBILITY_CHECK_FAILED")
-  })
-
-  test("the configuration version schema reads a real list entry", () => {
-    const [version] = (fixture("config-versions") as { data: unknown[] }).data
-    expect(configVersionSchema.parse(version)).toMatchObject({
-      reason: "public_api_write",
-      is_active: true,
-    })
   })
 })

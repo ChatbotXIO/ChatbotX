@@ -29,7 +29,6 @@ import {
   type Instruction,
   type InstructionInput,
   type InstructionPatch,
-  mergeBusinessInfo,
   toBusinessInfo,
   toFaq,
   toInstruction,
@@ -214,7 +213,8 @@ const mergeAndPutBusinessInfo = async (
   patch: BusinessInfoPatch,
 ): Promise<BusinessInfo> => {
   const current = toBusinessInfo(await request.gateway.getBusinessInfo(target))
-  const merged = mergeBusinessInfo(current, patch)
+  // A patch changes only the fields it names; null clears one.
+  const merged: BusinessInfo = { ...current, ...patch }
   const body = toMetaBusinessInfo(merged)
   const accepted = await request.gateway.putBusinessInfo(target, body)
   return toBusinessInfo(

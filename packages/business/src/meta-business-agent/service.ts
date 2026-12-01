@@ -292,9 +292,9 @@ const HOT_PATH_LOCK_WAIT_SECONDS = 5
  * lock, where the marker is checked again so callers queued behind a failed load
  * never each call Meta (an outage costs about one load per inbox per overview
  * TTL). The marker is written INSIDE the lock so a write's invalidation (queued
- * on the same lock) always runs after it and drops it. Never a guess: any error,
- * a lock that stayed busy or an unsupported number is `null`. The UI/API `get`
- * keeps its own behaviour.
+ * on the same lock) always runs after it and drops it. Never a guess: any error or
+ * a lock that stayed busy is `null`; an unsupported number is `"notSupported"`.
+ * The UI/API `get` keeps its own behaviour.
  */
 const readStatusOnHotPath = async (
   request: MetaBusinessAgentRequest,

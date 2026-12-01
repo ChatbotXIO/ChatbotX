@@ -196,12 +196,6 @@ export const clearsContactField = (
     (field) => !isBlank(current[field]) && isBlank(merged[field]),
   )
 
-/** Applies a patch over the current info: only the fields it names change. */
-export const mergeBusinessInfo = (
-  current: BusinessInfo,
-  patch: BusinessInfoPatch,
-): BusinessInfo => ({ ...current, ...patch })
-
 export const countFilledBusinessInfoFields = (info: BusinessInfo): number =>
   Object.values(info).filter((value) => value !== null && value.trim() !== "")
     .length

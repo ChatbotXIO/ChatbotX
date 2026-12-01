@@ -152,19 +152,12 @@ export class MetaBusinessAgentException extends Error {
    * must reconcile instead of repeating it.
    */
   readonly outcomeUnknown: boolean
-  /**
-   * `#private`, so no serializer (pino's `err`, `JSON.stringify`) can walk it:
-   * the ky error holds the request body, which carries the store token on
-   * `upsertConnectorApiKey`.
-   */
-  readonly #originError?: unknown
 
   constructor(
     source: MetaBusinessAgentErrorSource,
     options: {
       code?: MetaBusinessAgentErrorCode
       outcomeUnknown?: boolean
-      originError?: unknown
     } = {},
   ) {
     super(source.detail ?? source.title ?? "Meta Business Agent call failed")
@@ -178,11 +171,6 @@ export class MetaBusinessAgentException extends Error {
     this.retryAfterSeconds = source.retryAfterSeconds
     this.outcomeUnknown =
       options.outcomeUnknown ?? source.httpStatusCode >= SERVER_ERROR_MIN_STATUS
-    this.#originError = options.originError
-  }
-
-  getOriginError(): unknown {
-    return this.#originError
   }
 }
 
@@ -197,7 +185,6 @@ export const toMetaBusinessAgentException = (
     parseMetaBusinessAgentError(originError),
     {
       outcomeUnknown: isKyHttpError(originError) ? undefined : true,
-      originError,
     },
   )
 }

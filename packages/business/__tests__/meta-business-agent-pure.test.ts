@@ -10,7 +10,6 @@ import {
   type BusinessInfo,
   clearsContactField,
   countDoneChecklistItems,
-  mergeBusinessInfo,
   toBusinessInfo,
   toInstruction,
   toMetaBusinessInfo,
@@ -267,16 +266,6 @@ describe("Meta field mapping", () => {
     expect(clearsContactField(filled, { ...filled, email: "x@y.co" })).toBe(
       false,
     )
-  })
-
-  test("a patch changes only the named fields; null clears one", () => {
-    const merged = mergeBusinessInfo(
-      { ...EMPTY_INFO, description: "Old", returnPolicy: "30 days" },
-      { description: "New", returnPolicy: null },
-    )
-
-    expect(merged.description).toBe("New")
-    expect(merged.returnPolicy).toBeNull()
   })
 
   test.each([

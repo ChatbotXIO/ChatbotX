@@ -17,7 +17,6 @@ export type MetaBusinessAgentRequest = MetaBusinessAgentCredentials & {
   /** Entity-relative path, e.g. `agent_config/faq`. */
   path: string
   json?: unknown
-  searchParams?: Record<string, string>
   /** One deadline for the whole call, request and body (ky clears its own once headers arrive). */
   timeoutMs?: number
 }
@@ -45,7 +44,6 @@ class MetaBusinessAgentHttpClient {
       entityId,
       accessToken,
       json,
-      searchParams,
       timeoutMs = REQUEST_TIMEOUT_MS,
     }: MetaBusinessAgentRequest,
   ): Promise<z.output<TSchema>> {
@@ -56,7 +54,6 @@ class MetaBusinessAgentHttpClient {
         {
           headers: { Authorization: `Bearer ${accessToken}` },
           ...(json === undefined ? {} : { json }),
-          ...(searchParams ? { searchParams } : {}),
           // Overrides the instance default for this call.
           timeout: timeoutMs,
           // Ky clears its timeout once headers arrive; aborting this signal
@@ -80,7 +77,6 @@ class MetaBusinessAgentHttpClient {
         {
           code: "invalidResponse",
           outcomeUnknown: true,
-          originError: parsed.error,
         },
       )
     }

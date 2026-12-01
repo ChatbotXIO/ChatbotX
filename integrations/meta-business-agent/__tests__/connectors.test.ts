@@ -136,7 +136,9 @@ describe("connectors", () => {
     expect(
       JSON.stringify(Object.fromEntries(Object.entries(exception))),
     ).not.toContain(secret)
-    expect(exception.getOriginError()).toBeDefined()
+    // The ky error carries the request body, so it must not be kept at all.
+    expect(exception.cause).toBeUndefined()
+    expect(String(exception.stack)).not.toContain(secret)
   })
 })
 

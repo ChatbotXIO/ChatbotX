@@ -20,12 +20,12 @@ export type BlockedProbe = {
 }
 
 /** Meta says the number is not eligible (e.g. its country). */
-export type IneligibleProbe = { kind: "ineligible"; reason: string | null }
+type IneligibleProbe = { kind: "ineligible"; reason: string | null }
 
 /** Eligible, but no agent was onboarded yet (`settings` is `[]`). */
-export type NotSetUpProbe = { kind: "notSetUp" }
+type NotSetUpProbe = { kind: "notSetUp" }
 
-export type ConfiguredProbe = { kind: "configured"; settings: AgentSettings }
+type ConfiguredProbe = { kind: "configured"; settings: AgentSettings }
 
 /** What the first Meta calls found out about a number; the input of `resolveAgentStatus`. */
 export type AgentProbe =
@@ -34,7 +34,7 @@ export type AgentProbe =
   | NotSetUpProbe
   | ConfiguredProbe
 
-export type ResolvedAgentStatus = {
+type ResolvedAgentStatus = {
   status: AgentStatus
   unavailableReason: string | null
 }
@@ -74,7 +74,7 @@ export const resolveAgentStatus = (probe: AgentProbe): ResolvedAgentStatus => {
   }
 }
 
-export type AgentChecklistInput = {
+type AgentChecklistInput = {
   businessInfo: BusinessInfo
   faqCount: number
   instructions: Pick<Instruction, "reviewStatus">[]

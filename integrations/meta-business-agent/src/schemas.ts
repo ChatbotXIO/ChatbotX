@@ -2,7 +2,7 @@ import { z } from "zod"
 
 const nullishString = z.string().nullish()
 
-export const agentChannelSchema = z.enum([
+const agentChannelSchema = z.enum([
   "email",
   "instagram",
   "line",
@@ -23,7 +23,7 @@ export type Eligibility = z.infer<typeof eligibilitySchema>
 export const onboardingSchema = z.object({ agent_id: z.string() })
 export type Onboarding = z.infer<typeof onboardingSchema>
 
-export const aiAudienceSchema = z.enum(["ALLOWLISTED_ONLY", "EVERYONE"])
+const aiAudienceSchema = z.enum(["ALLOWLISTED_ONLY", "EVERYONE"])
 export type AiAudience = z.infer<typeof aiAudienceSchema>
 
 const handoffSettingsSchema = z.object({
@@ -68,15 +68,6 @@ export type AgentSettingsPatch = {
   never_say_phrases?: string[]
 }
 
-export const configVersionSchema = z.object({
-  version_id: z.string(),
-  activated_at: z.number(),
-  activated_by: nullishString,
-  reason: nullishString,
-  is_active: z.boolean(),
-})
-export type ConfigVersion = z.infer<typeof configVersionSchema>
-
 export const testReplySchema = z.object({
   message_id: z.string(),
   agent_response: z.string(),
@@ -98,7 +89,7 @@ export const testReplySchema = z.object({
 })
 export type TestReply = z.infer<typeof testReplySchema>
 
-export const businessInfoContactSchema = z.object({
+const businessInfoContactSchema = z.object({
   email: nullishString,
   hours_of_operation: nullishString,
   address: nullishString,
@@ -129,7 +120,7 @@ export type Faq = z.infer<typeof faqSchema>
 export const faqListSchema = z.array(faqSchema)
 export type FaqInput = { question: string; answer: string }
 
-export const skillStatusSchema = z.enum(["active", "pending_review", "blocked"])
+const skillStatusSchema = z.enum(["active", "pending_review", "blocked"])
 export type SkillStatus = z.infer<typeof skillStatusSchema>
 
 export const skillSchema = z.object({
@@ -151,7 +142,7 @@ export type SkillInput = {
   skill?: string
 }
 
-export const connectorAuthTypeSchema = z.enum([
+const connectorAuthTypeSchema = z.enum([
   "OAUTH2",
   "OAUTH2_CLIENT_CREDENTIALS",
   "API_KEY",
@@ -159,16 +150,14 @@ export const connectorAuthTypeSchema = z.enum([
   "CUSTOM",
   "NONE",
 ])
-export type ConnectorAuthType = z.infer<typeof connectorAuthTypeSchema>
 
 const apiKeyParamSchema = z.object({
   field_name: z.string(),
   value: z.string(),
   prefix: nullishString,
 })
-export type ApiKeyParam = z.infer<typeof apiKeyParamSchema>
 
-export const apiKeyConfigSchema = z.object({
+const apiKeyConfigSchema = z.object({
   headers: z.array(apiKeyParamSchema).nullish(),
   query_params: z.array(apiKeyParamSchema).nullish(),
   body_params: z.array(apiKeyParamSchema).nullish(),
@@ -215,9 +204,8 @@ const parameterNodeSchema = z.object({
   required: z.boolean().nullish(),
   binding: z.looseObject({}).nullish(),
 })
-export type ParameterNode = z.input<typeof parameterNodeSchema>
 
-export const requestDefinitionSchema = z.object({
+const requestDefinitionSchema = z.object({
   method: z.enum(["GET", "POST", "PUT", "DELETE", "PATCH"]),
   path: z.string(),
   path_parameters: z.record(z.string(), parameterNodeSchema).nullish(),
