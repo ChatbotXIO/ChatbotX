@@ -44,7 +44,11 @@ export const buttonStyleField = buttonStyles.optional().meta({
     'Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.',
 })
 
-export { BUTTON_LABEL_MAX, CARD_BUTTON_MAX } from "./button-limits"
+export {
+  BUTTON_LABEL_MAX,
+  CARD_BUTTON_MAX,
+  COMMON_BUTTON_LABEL_MAX,
+} from "./button-limits"
 
 export const buttonStepSchema = z
   .object({
@@ -60,7 +64,7 @@ export const buttonStepSchema = z
         flowValidationCodes.constraintExceeded,
       )
       .meta({
-        description: `Button label shown to the contact (max ${BUTTON_LABEL_MAX} characters).`,
+        description: `Button label shown to the contact. The limit depends on the node's channel (\`limits.buttonLabel\` in \`capabilities.get\`: 64 on Telegram, 20 on every other channel and omnichannel), enforced at publish; ${BUTTON_LABEL_MAX} is the widest.`,
         maxLength: BUTTON_LABEL_MAX,
       }),
     style: buttonStyleField,

@@ -62,14 +62,32 @@ Each channel's flow policy (`packages/flow-config/src/channel-rules/policies/`) 
 only place button limits live. `limits.buttonCount` caps a text or media step,
 `limits.cardButtonCount` caps a `sendCard` step and each card of a `sendCarousel`;
 `getButtonCountLimit(policy, "step" | "card")` is the one reader (publish, builder
-editors, the worker). Agents read both in `capabilities.get` →
-`selectedChannelPolicy.limits` (policy version 4).
+editors, the worker). `limits.buttonLabel` caps the characters of every button and
+quick-reply label. Agents read all three in `capabilities.get` →
+`selectedChannelPolicy.limits` (policy version 5).
 
-| Channel | Step buttons | Card buttons |
-|---|---|---|
-| LINE | 5 | 5 |
-| Telegram | 10 | 3 |
-| Every other channel (and omnichannel) | 3 | 3 |
+| Channel | Step buttons | Card buttons | Label characters |
+|---|---|---|---|
+| LINE | 5 | 5 | 20 |
+| Telegram | 10 | 3 | 64 |
+| Every other channel (and omnichannel) | 3 | 3 | 20 |
+
+### Button label length
+
+The button schema caps a label at `BUTTON_LABEL_MAX` (`steps/button-limits.ts`), which
+must equal the largest `buttonLabel` of any policy (Telegram's 64); a test pins it.
+Characters are counted as code points (`countMessageCharacters`), so an emoji is one.
+Publish rejects a longer label than the node's channel allows with the
+`constraintExceeded` / `maxButtonLabelLength` capability error (path
+`…buttons.<i>.label`, `…cards.<c>.buttons.<i>.label` or `…quickReplies.<i>.label`);
+the flow DSL holds a `send` button's `text` to the spec channel's limit the same way,
+so a draft is checked too. At send time the worker (`clampButtonLabelsToChannel` and
+`clampQuickReplyLabelsToChannel`, called from `sendFlowStep`) cuts a label to the
+**resolved** channel's limit, so a Telegram label reaching Messenger is not rejected.
+
+Code that sends a label to a 20-character platform outside a flow node's policy (TikTok
+encoders, WhatsApp template quick replies, Facebook marketing messages) uses
+`COMMON_BUTTON_LABEL_MAX`, never `BUTTON_LABEL_MAX`.
 
 The card schema's own ceiling, `CARD_BUTTON_MAX` (`steps/button-limits.ts`), must
 equal the largest `cardButtonCount`; a test pins it. Publish rejects more buttons

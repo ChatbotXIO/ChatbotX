@@ -63,7 +63,8 @@ vi.mock("@chatbotx.io/database/partials", async () =>
 )
 
 vi.mock("@chatbotx.io/flow-config", () => ({
-  BUTTON_LABEL_MAX: 20,
+  BUTTON_LABEL_MAX: 64,
+  COMMON_BUTTON_LABEL_MAX: 20,
   BROADCAST_PAYLOAD_TYPE: "broadcast",
 }))
 

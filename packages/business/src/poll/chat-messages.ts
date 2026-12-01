@@ -1,6 +1,7 @@
 import {
   type ButtonStepProps,
   buttonStepDefaultFn,
+  COMMON_BUTTON_LABEL_MAX,
   getChannelFlowPolicy,
   type SendCardStepSchema,
   sendCarouselStepDefaultFn,
@@ -20,7 +21,6 @@ import { getPollBotStrings } from "./bot-strings"
 import { getPollState, type PollState } from "./state"
 
 const CARD_TEXT_MAX = 80
-const DEFAULT_BUTTON_LABEL_MAX = 20
 const WHITESPACE_RE = /^\s+$/
 
 type ButtonPayloads = Record<string, RichButtonPayloadEntry>
@@ -112,8 +112,7 @@ export function formatPollSubtitle(input: {
 
 function buttonLabelMax(channel: string): number {
   return (
-    getChannelFlowPolicy(channel)?.limits.buttonLabel ??
-    DEFAULT_BUTTON_LABEL_MAX
+    getChannelFlowPolicy(channel)?.limits.buttonLabel ?? COMMON_BUTTON_LABEL_MAX
   )
 }
 

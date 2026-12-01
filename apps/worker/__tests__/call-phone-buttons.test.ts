@@ -98,24 +98,43 @@ describe("resolveCallPhoneButtons", () => {
     expect(button?.label).toBe("Call +14155552671")
   })
 
-  test("uses just the number when the label plus number exceeds the limit", async () => {
+  test("appends the number to a longer label within Telegram's 64 characters", async () => {
     const [button] = buttonsOf(
       await run(
         "telegram",
         textStep([callButton("1", "+14155552671", "Call us now")]),
       ),
     )
+    expect(button?.label).toBe("Call us now +14155552671")
+  })
+
+  test("uses just the number when the label plus number exceeds the limit", async () => {
+    const [button] = buttonsOf(
+      await run(
+        "telegram",
+        textStep([callButton("1", "+14155552671", "a".repeat(52))]),
+      ),
+    )
     expect(button?.label).toBe("+14155552671")
   })
 
   test("counts an emoji label with the channel's character rules", async () => {
-    const [button] = buttonsOf(
+    // 51 emoji + " " + 12 digits = 64 characters (but 115 UTF-16 code units).
+    const emojiLabel = "📞".repeat(51)
+    const [fits] = buttonsOf(
       await run(
         "telegram",
-        textStep([callButton("1", "+14155552671", "📞📞📞📞📞📞📞📞📞")]),
+        textStep([callButton("1", "+14155552671", emojiLabel)]),
       ),
     )
-    expect(button?.label).toBe("+14155552671")
+    expect(fits?.label).toBe(`${emojiLabel} +14155552671`)
+    const [tooLong] = buttonsOf(
+      await run(
+        "telegram",
+        textStep([callButton("1", "+14155552671", `${emojiLabel}📞`)]),
+      ),
+    )
+    expect(tooLong?.label).toBe("+14155552671")
   })
 
   test("degrades an invalid number to an inert button and logs it", async () => {
