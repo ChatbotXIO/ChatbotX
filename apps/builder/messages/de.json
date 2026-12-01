@@ -1319,6 +1319,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Persönlich"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot-Token",
@@ -3175,7 +3178,10 @@
       "findPlacesNearMe": "Orte in meiner Nähe finden",
       "callPhoneNumber": "Telefonnummer anrufen",
       "copyText": "Text kopieren",
-      "sendChannelPost": "Beitrag senden"
+      "sendChannelPost": "Beitrag senden",
+      "zaloPersonal": "Zalo Persönlich",
+      "zaloPersonalFindUser": "Zalo-Nutzer finden/hinzufügen",
+      "zaloPersonalFriendRequest": "Zalo-Freundschaftsanfrage senden"
     },
     "externalRequest": {
       "errors": {
@@ -5855,6 +5861,71 @@
       "disabled": "Deaktiviert"
     },
     "refreshPermissions": "Berechtigungen aktualisieren"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo-Konto verbunden",
+    "renewed": "Zalo-Anmeldung erneuert",
+    "reconnected": "Zalo-Konto erneut verbunden",
+    "reconnect": "Erneut verbinden",
+    "scanAgain": "QR-Code erneut scannen",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Verbunden",
+      "needsReauth": "Neu verbinden nötig",
+      "paused": "Pausiert",
+      "disconnected": "Getrennt"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo akzeptiert diese Anmeldung nicht mehr (abgemeldet oder abgelaufen). Scanne einen neuen QR-Code.",
+      "sessionReplaced": "Zalo Web wurde woanders geöffnet, daher kommen keine Nachrichten mehr an. Verbinde erneut, um fortzufahren (dieses Zalo Web wird abgemeldet)."
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    "qr": {
+      "title": "Persönliches Zalo-Konto verbinden",
+      "description": "Scanne den QR-Code mit der Zalo-App auf deinem Handy.",
+      "imageAlt": "Zalo-Anmelde-QR-Code",
+      "expiresIn": "Der Code läuft in {seconds} s ab",
+      "step1": "Öffne die Zalo-App auf deinem Handy",
+      "step2": "Gehe zu den Einstellungen und tippe auf den QR-Scanner",
+      "step3": "Scanne diesen Code und bestätige die Anmeldung",
+      "noteParallel": "Ein Konto kann gleichzeitig hier, in der Zalo-Handy-App und in Zalo für den Desktop angemeldet bleiben.",
+      "noteZaloWeb": "Öffne Zalo während der Verbindung nicht im Webbrowser (Zalo Web).",
+      "noteOtherBrowser": "Wenn du Zalo Web in einem anderen Browser öffnest, wird das Konto hier getrennt.",
+      "noteReconnect": "Wenn das Konto getrennt wird oder keine Antworten mehr ankommen, scanne einen neuen QR-Code.",
+      "noteRisk": "Dies ist eine inoffizielle Verbindung. Viele Nachrichten oder Nachrichten an Fremde können dazu führen, dass Zalo das Konto einschränkt.",
+      "newCode": "Neuen QR-Code erstellen",
+      "expired": "Der QR-Code ist abgelaufen. Erstelle einen neuen.",
+      "declined": "Die Anmeldung wurde auf dem Handy abgelehnt.",
+      "cancelled": "Die Anmeldung wurde abgebrochen.",
+      "preparing": "QR-Code wird vorbereitet…",
+      "scanned": "Gescannt. Bestätige die Anmeldung auf deinem Handy.",
+      "scannedBy": "Von {name} gescannt. Bestätige die Anmeldung auf dem Handy.",
+      "errors": {
+        "channelDuplicated": "Dieses Zalo-Konto ist bereits mit einem anderen Workspace verbunden.",
+        "channelLimitReached": "Dein Tarif hat keinen Platz für einen weiteren Kanal.",
+        "unknown": "Das Zalo-Konto konnte nicht verbunden werden. Bitte versuche es erneut."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Eine Telefonnummer mit einem persönlichen Zalo-Konto auf Zalo suchen.",
+      "account": "Zalo-Konto",
+      "accountCurrent": "Konto dieser Unterhaltung",
+      "phoneNumberHint": "Eine Nummer oder eine Variable wie '{{phone_number}}'.",
+      "ifFound": "Wenn ein Nutzer gefunden wird",
+      "addFriend": "Freundschaftsanfrage senden",
+      "friendMessage": "Nachricht zur Freundschaftsanfrage",
+      "createContact": "Als Kontakt anlegen",
+      "saveUserId": "Zalo-Nutzer-ID speichern in",
+      "saveName": "Zalo-Namen speichern in",
+      "saveAvatar": "Avatar speichern in",
+      "findUserBranches": "Erfolg: Ein Zalo-Nutzer verwendet diese Nummer. Fehler: Niemand, oder Zalo hat die Suche abgelehnt.",
+      "friendRequestDescription": "Eine Freundschaftsanfrage vom persönlichen Zalo-Konto dieser Unterhaltung senden.",
+      "otherUser": "Anderer Kunde",
+      "zaloUserId": "Zalo-Nutzer-ID",
+      "zaloUserIdHint": "Eine Zalo-Nutzer-ID oder eine Variable, die eine enthält."
+    }
   },
   "telegram": {
     "description": "Mit dieser Integration können Sie Telegram-Bots erstellen.",

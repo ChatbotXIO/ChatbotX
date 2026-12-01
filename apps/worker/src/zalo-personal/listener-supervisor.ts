@@ -1,0 +1,344 @@
+import type {
+  ZaloPersonalListenerError,
+  ZaloPersonalListenTarget,
+} from "@chatbotx.io/business"
+import type { ZaloPersonalMessagePayload } from "@chatbotx.io/integration-zalo-personal"
+import type {
+  ZaloListenerEndReason,
+  ZaloListenerHandle,
+  ZaloListenerHandlers,
+} from "@chatbotx.io/integration-zalo-personal/runtime"
+
+/**
+ * Keeps one live Zalo socket per connected personal account, across every
+ * worker replica. Each account is held by exactly one process through a Redis
+ * lease: two sockets on one account make Zalo close one of them, which would
+ * look like the user opening Zalo Web. Every sweep:
+ *
+ * 1. reads the accounts whose connection is active;
+ * 2. drops what it holds that is gone, disconnected, or whose session was
+ *    replaced by a new QR scan (it restarts those with the new session);
+ * 3. renews its leases, dropping any it lost;
+ * 4. claims free accounts up to its capacity and opens their sockets.
+ *
+ * A socket that ends because the user opened Zalo Web elsewhere, or a login
+ * Zalo refuses, takes the account out of the active set (`needs_reauth`), so
+ * no replica keeps retrying and kicking the user out. A socket that merely
+ * dropped is retried with a growing pause.
+ */
+
+export const LEASE_TTL_SECONDS = 60
+/** Retry pauses after a dropped socket or a failed start, then the last one repeats. */
+export const RESTART_BACKOFF_MS = [5000, 30_000, 120_000, 300_000] as const
+
+export type SupervisorDeps = {
+  owner: string
+  capacity: number
+  listTargets: () => Promise<ZaloPersonalListenTarget[]>
+  lease: {
+    claim: (key: string, owner: string, ttlSeconds: number) => Promise<boolean>
+    renew: (key: string, owner: string, ttlSeconds: number) => Promise<boolean>
+    release: (key: string, owner: string) => Promise<boolean>
+    ownerOf: (key: string) => Promise<string | null>
+  }
+  startListener: (
+    auth: ZaloPersonalListenTarget["auth"],
+    handlers: ZaloListenerHandlers,
+  ) => Promise<ZaloListenerHandle>
+  /** True when the error means the stored session is dead (a QR scan is due). */
+  isSessionError: (error: unknown) => boolean
+  enqueueMessage: (
+    target: ZaloPersonalListenTarget,
+    payload: ZaloPersonalMessagePayload,
+  ) => Promise<void>
+  markListening: (target: ZaloPersonalListenTarget) => Promise<void>
+  markStopped: (
+    target: ZaloPersonalListenTarget,
+    error: ZaloPersonalListenerError,
+  ) => Promise<void>
+  log: {
+    info: (data: Record<string, unknown>, message: string) => void
+    warn: (data: Record<string, unknown>, message: string) => void
+    error: (data: Record<string, unknown>, message: string) => void
+  }
+  now?: () => number
+}
+
+type Held = {
+  target: ZaloPersonalListenTarget
+  fingerprint: string
+  /** Set once the socket is open; `null` while it is starting. */
+  handle: ZaloListenerHandle | null
+  /** Bumped on every stop, so a late start or end of an old socket is ignored. */
+  generation: number
+}
+
+export const listenerLeaseKey = (integrationId: string): string =>
+  `zalo-personal:listener:${integrationId}`
+
+/** Changes whenever the stored session does (a new QR scan re-encrypts it). */
+const authFingerprint = (auth: ZaloPersonalListenTarget["auth"]): string => {
+  const session = (auth as { session?: { iv?: unknown; tag?: unknown } })
+    .session
+  return `${String(session?.iv ?? "")}:${String(session?.tag ?? "")}`
+}
+
+export class ZaloPersonalListenerSupervisor {
+  private readonly held = new Map<string, Held>()
+  private readonly failures = new Map<
+    string,
+    { count: number; retryAt: number }
+  >()
+  private generation = 0
+  private sweeping: Promise<void> | null = null
+  private stopped = false
+
+  private readonly deps: SupervisorDeps
+
+  constructor(deps: SupervisorDeps) {
+    this.deps = deps
+  }
+
+  private now(): number {
+    return this.deps.now?.() ?? Date.now()
+  }
+
+  /** Accounts this process holds right now (for logs and tests). */
+  heldIds(): string[] {
+    return [...this.held.keys()]
+  }
+
+  /** Runs one sweep; overlapping calls share the sweep in flight. */
+  sweep(): Promise<void> {
+    if (this.stopped) {
+      return Promise.resolve()
+    }
+    this.sweeping ??= this.runSweep().finally(() => {
+      this.sweeping = null
+    })
+    return this.sweeping
+  }
+
+  private async runSweep(): Promise<void> {
+    let targets: ZaloPersonalListenTarget[]
+    try {
+      targets = await this.deps.listTargets()
+    } catch (error) {
+      this.deps.log.error(
+        { err: error },
+        "Listing Zalo personal accounts failed",
+      )
+      return
+    }
+    const byId = new Map(targets.map((target) => [target.id, target]))
+
+    for (const [id, held] of this.held) {
+      const target = byId.get(id)
+      if (!target) {
+        await this.drop(id, "account no longer active")
+        continue
+      }
+      if (authFingerprint(target.auth) !== held.fingerprint) {
+        // A new QR scan: restart now with the new session.
+        await this.drop(id, "session replaced by a new QR scan")
+        this.failures.delete(id)
+        continue
+      }
+      const renewed = await this.safely(() =>
+        this.deps.lease.renew(
+          listenerLeaseKey(id),
+          this.deps.owner,
+          LEASE_TTL_SECONDS,
+        ),
+      )
+      if (!renewed) {
+        await this.drop(id, "lease lost", { releaseLease: false })
+      }
+    }
+
+    for (const target of targets) {
+      if (this.stopped || this.held.size >= this.deps.capacity) {
+        break
+      }
+      if (this.held.has(target.id)) {
+        continue
+      }
+      const failure = this.failures.get(target.id)
+      if (failure && failure.retryAt > this.now()) {
+        continue
+      }
+      const claimed = await this.safely(() =>
+        this.deps.lease.claim(
+          listenerLeaseKey(target.id),
+          this.deps.owner,
+          LEASE_TTL_SECONDS,
+        ),
+      )
+      if (claimed) {
+        this.start(target)
+      }
+    }
+  }
+
+  private async safely(call: () => Promise<boolean>): Promise<boolean> {
+    try {
+      return await call()
+    } catch (error) {
+      this.deps.log.warn({ err: error }, "Zalo personal lease call failed")
+      return false
+    }
+  }
+
+  private start(target: ZaloPersonalListenTarget): void {
+    this.generation += 1
+    const generation = this.generation
+    const held: Held = {
+      target,
+      fingerprint: authFingerprint(target.auth),
+      handle: null,
+      generation,
+    }
+    this.held.set(target.id, held)
+    const isCurrent = () => this.held.get(target.id)?.generation === generation
+
+    this.deps
+      .startListener(target.auth, {
+        onMessage: (payload) => {
+          this.deps.enqueueMessage(target, payload).catch((error: unknown) => {
+            this.deps.log.error(
+              { err: error, integrationId: target.id, msgId: payload.msgId },
+              "Queueing a Zalo personal message failed",
+            )
+          })
+        },
+        onConnected: () => {
+          if (!isCurrent()) {
+            return
+          }
+          this.failures.delete(target.id)
+          this.deps.markListening(target).catch((error: unknown) => {
+            this.deps.log.warn(
+              { err: error, integrationId: target.id },
+              "Recording a Zalo personal connection failed",
+            )
+          })
+        },
+        onEnd: (reason, code) => {
+          if (isCurrent()) {
+            this.onEnd(target, reason, code).catch((error: unknown) => {
+              this.deps.log.error(
+                { err: error, integrationId: target.id },
+                "Handling a closed Zalo personal socket failed",
+              )
+            })
+          }
+        },
+      })
+      .then((handle) => {
+        if (isCurrent() && !this.stopped) {
+          held.handle = handle
+          this.deps.log.info(
+            { integrationId: target.id, workspaceId: target.workspaceId },
+            "Zalo personal listener started",
+          )
+          return
+        }
+        // Dropped (or shut down) while it was starting.
+        handle.stop()
+      })
+      .catch(async (error: unknown) => {
+        if (!isCurrent()) {
+          return
+        }
+        await this.drop(target.id, "start failed")
+        if (this.deps.isSessionError(error)) {
+          await this.markStoppedSafely(target, "session_expired")
+          return
+        }
+        this.deps.log.warn(
+          { err: error, integrationId: target.id },
+          "Zalo personal listener could not start; retrying later",
+        )
+        this.backOff(target.id)
+      })
+  }
+
+  private async onEnd(
+    target: ZaloPersonalListenTarget,
+    reason: ZaloListenerEndReason,
+    code: number,
+  ): Promise<void> {
+    if (reason === "closed") {
+      await this.drop(target.id, `socket closed (${code})`)
+      this.backOff(target.id)
+      return
+    }
+    // "replaced": either the user opened Zalo Web, or another replica took
+    // this account after our lease lapsed. Only the first is the user's to fix.
+    const owner = await this.deps.lease
+      .ownerOf(listenerLeaseKey(target.id))
+      .catch(() => null)
+    const stillOurs = owner === this.deps.owner
+    await this.drop(target.id, `session replaced (${code})`, {
+      releaseLease: stillOurs,
+    })
+    if (stillOurs) {
+      await this.markStoppedSafely(target, "session_replaced")
+    }
+  }
+
+  private async markStoppedSafely(
+    target: ZaloPersonalListenTarget,
+    error: ZaloPersonalListenerError,
+  ): Promise<void> {
+    try {
+      await this.deps.markStopped(target, error)
+    } catch (markError) {
+      this.deps.log.error(
+        { err: markError, integrationId: target.id },
+        "Marking a Zalo personal account for reconnection failed",
+      )
+      // Not marked: keep this replica off it for a while rather than kicking
+      // the user's session again on the next sweep.
+      this.backOff(target.id)
+    }
+  }
+
+  private backOff(id: string): void {
+    const count = (this.failures.get(id)?.count ?? 0) + 1
+    const pause =
+      RESTART_BACKOFF_MS[Math.min(count, RESTART_BACKOFF_MS.length) - 1]
+    this.failures.set(id, { count, retryAt: this.now() + pause })
+  }
+
+  private async drop(
+    id: string,
+    why: string,
+    options: { releaseLease?: boolean } = {},
+  ): Promise<void> {
+    const held = this.held.get(id)
+    if (!held) {
+      return
+    }
+    this.held.delete(id)
+    held.handle?.stop()
+    if (options.releaseLease ?? true) {
+      await this.safely(() =>
+        this.deps.lease.release(listenerLeaseKey(id), this.deps.owner),
+      )
+    }
+    this.deps.log.info(
+      { integrationId: id, why },
+      "Zalo personal listener stopped",
+    )
+  }
+
+  /** Closes every socket and hands the leases back (worker shutdown). */
+  async stop(): Promise<void> {
+    this.stopped = true
+    await this.sweeping?.catch(() => undefined)
+    await Promise.all(
+      [...this.held.keys()].map((id) => this.drop(id, "shutdown")),
+    )
+  }
+}

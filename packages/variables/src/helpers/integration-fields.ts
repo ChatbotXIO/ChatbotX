@@ -185,6 +185,8 @@ const getChannelIntegrationId = (
       return inbox.integrationTelegram?.id ?? null
     case channelTypes.enum.line:
       return inbox.integrationLine?.id ?? null
+    case channelTypes.enum.zaloPersonal:
+      return inbox.integrationZaloPersonal?.id ?? null
     case channelTypes.enum.webchat:
       return inbox.integrationWebchat?.id ?? null
     case channelTypes.enum.smtp:
@@ -317,6 +319,8 @@ export const getIntegrationField = async (
           return inbox.integrationTelegram?.name ?? null
         case channelTypes.enum.line:
           return inbox.integrationLine?.name ?? null
+        case channelTypes.enum.zaloPersonal:
+          return inbox.integrationZaloPersonal?.name ?? null
         case channelTypes.enum.webchat:
           return inbox.integrationWebchat?.name ?? null
         case channelTypes.enum.smtp:

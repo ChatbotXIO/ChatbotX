@@ -1,0 +1,114 @@
+import { CloseReason, type Message } from "zca-js"
+import { loginWithSession } from "../lib/client"
+import { logger } from "../lib/logger"
+import type {
+  ZaloPersonalAuthValue,
+  ZaloPersonalMessagePayload,
+} from "../schema"
+import { toZaloPersonalPayload } from "./payload"
+
+/**
+ * Why a listener ended for good (after the library's own reconnects):
+ * - `replaced`: another Zalo Web session opened for the account (the user
+ *   opened chat.zalo.me, or a second server). Reconnecting would just kick
+ *   that one out in turn, so the channel waits for the user.
+ * - `closed`: any other final close (network gone, Zalo restarting). Safe to
+ *   start again after a pause.
+ */
+export type ZaloListenerEndReason = "replaced" | "closed"
+
+export type ZaloListenerHandlers = {
+  onMessage: (payload: ZaloPersonalMessagePayload) => void
+  onConnected?: () => void
+  onEnd: (reason: ZaloListenerEndReason, code: number) => void
+}
+
+export type ZaloListenerHandle = {
+  zaloUserId: string
+  stop: () => void
+}
+
+const REPLACED_CODES = new Set<number>([
+  CloseReason.DuplicateConnection,
+  CloseReason.KickConnection,
+])
+
+/**
+ * Logs in with the stored session and opens the account's message socket.
+ * Throws a `ChannelError` when the login fails (see `loginWithSession`).
+ * After `stop()` the handle is inert: the library may still try to reconnect
+ * on its own (a manual close can be in Zalo's retry list), so any connection
+ * it opens afterwards is closed at once and no event is reported.
+ */
+export const startZaloListener = async (
+  auth: ZaloPersonalAuthValue,
+  handlers: ZaloListenerHandlers,
+): Promise<ZaloListenerHandle> => {
+  const api = await loginWithSession(auth)
+  const ownUserId = String(api.getOwnId())
+  const { listener } = api
+  let stopped = false
+  let ended = false
+
+  const stop = () => {
+    if (stopped) {
+      return
+    }
+    stopped = true
+    try {
+      listener.stop()
+    } catch (error) {
+      logger.warn({ err: error }, "Stopping a Zalo personal listener failed")
+    }
+  }
+
+  listener.on("connected", () => {
+    if (stopped) {
+      listener.stop()
+      return
+    }
+    handlers.onConnected?.()
+  })
+  listener.on("message", (message: Message) => {
+    if (stopped) {
+      return
+    }
+    try {
+      const payload = toZaloPersonalPayload(message, ownUserId)
+      if (payload) {
+        handlers.onMessage(payload)
+      }
+    } catch (error) {
+      logger.error({ err: error }, "Could not read a Zalo personal message")
+    }
+  })
+  const end = (reason: ZaloListenerEndReason, code: number) => {
+    if (stopped || ended) {
+      return
+    }
+    ended = true
+    stop()
+    handlers.onEnd(reason, code)
+  }
+  // A replaced session ends here, before the library's own retry could
+  // reconnect and kick the user's Zalo Web session out in turn.
+  listener.on("disconnected", (code: number) => {
+    if (REPLACED_CODES.has(code)) {
+      end("replaced", code)
+    }
+  })
+  listener.on("closed", (code: number) => {
+    end(REPLACED_CODES.has(code) ? "replaced" : "closed", code)
+  })
+  listener.on("error", (error: unknown) => {
+    if (!stopped) {
+      logger.warn(
+        { err: error, zaloUserId: ownUserId },
+        "Zalo personal listener error",
+      )
+    }
+  })
+
+  listener.start({ retryOnClose: true })
+  return { zaloUserId: ownUserId, stop }
+}

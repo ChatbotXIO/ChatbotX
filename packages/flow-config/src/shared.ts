@@ -73,6 +73,10 @@ import { unfollowConversationStepSchema } from "./steps/unfollow-conversation"
 import { unsubscribeBroadcastStepSchema } from "./steps/unsubscribe-broadcast"
 import { unsubscribeSequenceStepSchema } from "./steps/unsubscribe-sequence"
 import { updateMessengerContactDataStepSchema } from "./steps/update-messenger-contact-data"
+import {
+  zaloPersonalFindUserStepSchema,
+  zaloPersonalFriendRequestStepSchema,
+} from "./steps/zalo-personal"
 
 const inboxSteps = [
   enableBotStepSchema,
@@ -174,6 +178,11 @@ const googleAdsSteps = [sendGoogleAdsConversionSchema]
 
 const moreOptionsSteps = [findPlacesNearMeStepSchema]
 
+const zaloPersonalSteps = [
+  zaloPersonalFindUserStepSchema,
+  zaloPersonalFriendRequestStepSchema,
+]
+
 const googleSheetStep = [
   spreadsheetGetRowSchema,
   spreadsheetClearRowSchema,
@@ -196,4 +205,5 @@ export const actionSteps = [
   ...googleAdsSteps,
   ...triggerSteps,
   ...moreOptionsSteps,
+  ...zaloPersonalSteps,
 ]

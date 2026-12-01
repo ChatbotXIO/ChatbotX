@@ -104,6 +104,23 @@ export function buildInboxProfileLink(
   }
 }
 
+const NON_DIGITS = /\D/g
+
+function zaloPersonalLink(
+  phoneNumber: string | null | undefined,
+): LinkConfig | undefined {
+  const digits = phoneNumber?.replace(NON_DIGITS, "") ?? ""
+  if (digits.length < 8) {
+    return
+  }
+  const national = digits.startsWith("84") ? `0${digits.slice(2)}` : digits
+  return {
+    url: `https://zalo.me/${national}`,
+    refKey: "ref",
+    refValue: undefined,
+  }
+}
+
 function toProfileUrl(host: string, handle: string | null | undefined) {
   return handle ? `https://${host}/@${encodeURIComponent(handle)}` : undefined
 }
@@ -149,6 +166,9 @@ export function buildInboxLink(
           refValue: undefined,
         }
       : undefined,
+    // A personal account is reached at zalo.me/<phone> (national form); it
+    // has no ref parameter, and without a known phone there is no link.
+    zaloPersonal: zaloPersonalLink(inbox.integrationZaloPersonal?.phoneNumber),
     webchat: {
       url: `${appUrl}/webchat?workspaceId=${inbox.workspaceId}&webchatId=${inbox.sourceId}`,
       refKey: "ref",
@@ -203,6 +223,7 @@ export function buildPostLink(channel: ChannelType, postId: string): string {
     whatsapp: "",
     telegram: "",
     zalo: "",
+    zaloPersonal: "",
     line: "",
     tiktok: "",
     webchat: "",
@@ -225,6 +246,7 @@ export function buildMessageLink(
     whatsapp: "",
     telegram: "",
     zalo: "",
+    zaloPersonal: "",
     line: "",
     tiktok: "",
     webchat: "",

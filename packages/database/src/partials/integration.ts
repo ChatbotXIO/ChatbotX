@@ -35,6 +35,7 @@ export const integrationTypes = z.enum([
   "webchat",
   "whatsapp",
   "zalo",
+  "zaloPersonal",
 ])
 export type IntegrationType = z.infer<typeof integrationTypes>
 

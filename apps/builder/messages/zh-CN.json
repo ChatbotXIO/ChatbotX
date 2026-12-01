@@ -3990,6 +3990,9 @@
     "zalo": {
       "label": "ZaloOA"
     },
+    "zaloPersonal": {
+      "label": "Zalo 个人号"
+    },
     "bookingCalendar": {
       "label": "预约日历"
     },
@@ -4336,7 +4339,10 @@
       "findPlacesNearMe": "查找我附近的地点",
       "callPhoneNumber": "拨打电话号码",
       "copyText": "复制文本",
-      "sendChannelPost": "发送帖子"
+      "sendChannelPost": "发送帖子",
+      "zaloPersonal": "Zalo 个人号",
+      "zaloPersonalFindUser": "查找/添加 Zalo 用户",
+      "zaloPersonalFriendRequest": "发送 Zalo 好友请求"
     },
     "externalRequest": {
       "errors": {
@@ -8685,6 +8691,71 @@
     },
     "title": "ZaloOA",
     "refreshPermissions": "刷新权限"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo 账号已连接",
+    "renewed": "Zalo 登录已更新",
+    "reconnected": "Zalo 账号已重新连接",
+    "reconnect": "重新连接",
+    "scanAgain": "重新扫描二维码",
+    "statusLabel": "状态",
+    "status": {
+      "connected": "已连接",
+      "needsReauth": "需要重新连接",
+      "paused": "已暂停",
+      "disconnected": "已断开"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo 不再接受此登录（已退出或已过期）。请扫描新的二维码。",
+      "sessionReplaced": "Zalo Web 在其他地方打开，消息已停止。重新连接即可恢复（该 Zalo Web 将被退出）。"
+    },
+    "errors": {
+      "generic": "出现问题，请重试。"
+    },
+    "qr": {
+      "title": "连接 Zalo 个人账号",
+      "description": "请用手机上的 Zalo 应用扫描二维码。",
+      "imageAlt": "Zalo 登录二维码",
+      "expiresIn": "二维码将在 {seconds} 秒后过期",
+      "step1": "在手机上打开 Zalo 应用",
+      "step2": "进入设置，点击扫一扫",
+      "step3": "扫描此二维码并确认登录",
+      "noteParallel": "同一个账号可以同时在此处、Zalo 手机应用和 Zalo 电脑版上保持登录。",
+      "noteZaloWeb": "连接期间请不要在网页浏览器中打开 Zalo（Zalo Web）。",
+      "noteOtherBrowser": "在其他浏览器打开 Zalo Web 会使此处的账号断开连接。",
+      "noteReconnect": "如果账号断开或收不到回复，请扫描新的二维码重新连接。",
+      "noteRisk": "这是非官方连接。大量发送消息或给陌生人发消息可能导致 Zalo 限制该账号。",
+      "newCode": "生成新二维码",
+      "expired": "二维码已过期，请生成新的二维码。",
+      "declined": "已在手机上拒绝登录。",
+      "cancelled": "已取消登录。",
+      "preparing": "正在准备二维码…",
+      "scanned": "已扫描，请在手机上确认登录。",
+      "scannedBy": "{name} 已扫描，请在手机上确认登录。",
+      "errors": {
+        "channelDuplicated": "此 Zalo 账号已连接到其他工作区。",
+        "channelLimitReached": "当前套餐无法再添加渠道。",
+        "unknown": "无法连接 Zalo 账号，请重试。"
+      }
+    },
+    "steps": {
+      "findUserDescription": "用 Zalo 个人账号在 Zalo 上查找手机号。",
+      "account": "Zalo 账号",
+      "accountCurrent": "此对话的账号",
+      "phoneNumberHint": "手机号或变量，如 '{{phone_number}}'。",
+      "ifFound": "如果找到用户",
+      "addFriend": "发送好友请求",
+      "friendMessage": "好友请求附言",
+      "createContact": "创建为联系人",
+      "saveUserId": "将 Zalo 用户 ID 保存到",
+      "saveName": "将 Zalo 昵称保存到",
+      "saveAvatar": "将头像保存到",
+      "findUserBranches": "成功：有 Zalo 用户使用此号码。错误：没有，或 Zalo 拒绝了查找。",
+      "friendRequestDescription": "从此对话的 Zalo 个人账号发送好友请求。",
+      "otherUser": "其他客户",
+      "zaloUserId": "Zalo 用户 ID",
+      "zaloUserIdHint": "Zalo 用户 ID 或包含该 ID 的变量。"
+    }
   },
   "metaConversions": {
     "flowStep": {

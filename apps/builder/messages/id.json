@@ -1319,6 +1319,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Pribadi"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Token Bot",
@@ -3175,7 +3178,10 @@
       "findPlacesNearMe": "Cari tempat di dekat saya",
       "callPhoneNumber": "Telepon nomor",
       "copyText": "Salin teks",
-      "sendChannelPost": "Kirim postingan"
+      "sendChannelPost": "Kirim postingan",
+      "zaloPersonal": "Zalo Pribadi",
+      "zaloPersonalFindUser": "Cari/tambah pengguna Zalo",
+      "zaloPersonalFriendRequest": "Kirim permintaan pertemanan Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -5855,6 +5861,71 @@
       "disabled": "Dinonaktifkan"
     },
     "refreshPermissions": "Perbarui izin"
+  },
+  "zaloPersonal": {
+    "connected": "Akun Zalo terhubung",
+    "renewed": "Login Zalo diperbarui",
+    "reconnected": "Akun Zalo terhubung kembali",
+    "reconnect": "Hubungkan ulang",
+    "scanAgain": "Pindai QR lagi",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Terhubung",
+      "needsReauth": "Perlu dihubungkan ulang",
+      "paused": "Dijeda",
+      "disconnected": "Terputus"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo tidak lagi menerima login ini (keluar atau kedaluwarsa). Pindai kode QR baru.",
+      "sessionReplaced": "Zalo Web dibuka di tempat lain sehingga pesan berhenti. Hubungkan ulang untuk melanjutkan (Zalo Web tersebut akan keluar)."
+    },
+    "errors": {
+      "generic": "Terjadi kesalahan. Silakan coba lagi."
+    },
+    "qr": {
+      "title": "Hubungkan akun Zalo pribadi",
+      "description": "Pindai kode QR dengan aplikasi Zalo di ponsel Anda.",
+      "imageAlt": "Kode QR login Zalo",
+      "expiresIn": "Kode kedaluwarsa dalam {seconds} dtk",
+      "step1": "Buka aplikasi Zalo di ponsel Anda",
+      "step2": "Buka Pengaturan lalu ketuk pemindai QR",
+      "step3": "Pindai kode ini dan konfirmasi login",
+      "noteParallel": "Satu akun dapat tetap masuk di sini, di aplikasi Zalo seluler, dan di Zalo desktop secara bersamaan.",
+      "noteZaloWeb": "Selama terhubung, jangan buka Zalo di browser web (Zalo Web).",
+      "noteOtherBrowser": "Membuka Zalo Web di browser lain akan memutus akun di sini.",
+      "noteReconnect": "Jika akun terputus atau balasan tidak lagi masuk, pindai kode QR baru.",
+      "noteRisk": "Ini adalah koneksi tidak resmi. Mengirim banyak pesan atau mengirim pesan ke orang asing dapat membuat Zalo membatasi akun.",
+      "newCode": "Buat kode QR baru",
+      "expired": "Kode QR kedaluwarsa. Buat yang baru.",
+      "declined": "Login ditolak di ponsel.",
+      "cancelled": "Login dibatalkan.",
+      "preparing": "Menyiapkan kode QR…",
+      "scanned": "Sudah dipindai. Konfirmasi login di ponsel Anda.",
+      "scannedBy": "Dipindai oleh {name}. Konfirmasi login di ponsel.",
+      "errors": {
+        "channelDuplicated": "Akun Zalo ini sudah terhubung ke workspace lain.",
+        "channelLimitReached": "Paket Anda tidak memiliki ruang untuk saluran lain.",
+        "unknown": "Akun Zalo tidak dapat dihubungkan. Silakan coba lagi."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Cari nomor telepon di Zalo dengan akun Zalo pribadi.",
+      "account": "Akun Zalo",
+      "accountCurrent": "Akun percakapan ini",
+      "phoneNumberHint": "Nomor atau variabel seperti '{{phone_number}}'.",
+      "ifFound": "Jika pengguna ditemukan",
+      "addFriend": "Kirim permintaan pertemanan",
+      "friendMessage": "Pesan permintaan pertemanan",
+      "createContact": "Buat sebagai kontak",
+      "saveUserId": "Simpan ID pengguna Zalo ke",
+      "saveName": "Simpan nama Zalo ke",
+      "saveAvatar": "Simpan avatar ke",
+      "findUserBranches": "Berhasil: ada pengguna Zalo yang memakai nomor ini. Gagal: tidak ada, atau Zalo menolak pencarian.",
+      "friendRequestDescription": "Kirim permintaan pertemanan dari akun Zalo pribadi percakapan ini.",
+      "otherUser": "Pelanggan lain",
+      "zaloUserId": "ID pengguna Zalo",
+      "zaloUserIdHint": "ID pengguna Zalo atau variabel yang berisi ID tersebut."
+    }
   },
   "telegram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Telegram.",

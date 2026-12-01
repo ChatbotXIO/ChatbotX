@@ -1518,6 +1518,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Cá nhân"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Token",
@@ -3374,7 +3377,10 @@
       "findPlacesNearMe": "Tìm địa điểm gần tôi",
       "callPhoneNumber": "Gọi số điện thoại",
       "copyText": "Sao chép văn bản",
-      "sendChannelPost": "Gửi bài viết"
+      "sendChannelPost": "Gửi bài viết",
+      "zaloPersonal": "Zalo Cá nhân",
+      "zaloPersonalFindUser": "Tìm/Thêm người dùng Zalo",
+      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -5897,6 +5903,71 @@
       "disabled": "Đã tắt"
     },
     "refreshPermissions": "Làm mới quyền"
+  },
+  "zaloPersonal": {
+    "connected": "Đã kết nối tài khoản Zalo",
+    "renewed": "Đã làm mới đăng nhập Zalo",
+    "reconnected": "Đã kết nối lại tài khoản Zalo",
+    "reconnect": "Kết nối lại",
+    "scanAgain": "Quét lại mã QR",
+    "statusLabel": "Trạng thái",
+    "status": {
+      "connected": "Đã kết nối",
+      "needsReauth": "Cần kết nối lại",
+      "paused": "Tạm dừng",
+      "disconnected": "Đã ngắt kết nối"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Hãy quét mã QR mới.",
+      "sessionReplaced": "Zalo Web đã được mở ở nơi khác nên tin nhắn bị dừng. Bấm Kết nối lại để tiếp tục (Zalo Web kia sẽ bị đăng xuất)."
+    },
+    "errors": {
+      "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    },
+    "qr": {
+      "title": "Kết nối tài khoản Zalo cá nhân",
+      "description": "Quét mã QR bằng ứng dụng Zalo trên điện thoại.",
+      "imageAlt": "Mã QR đăng nhập Zalo",
+      "expiresIn": "Mã hết hạn sau {seconds} giây",
+      "step1": "Mở ứng dụng Zalo trên điện thoại",
+      "step2": "Vào mục Cài đặt, nhấn nút quét QR",
+      "step3": "Quét mã này và xác nhận đăng nhập",
+      "noteParallel": "Một tài khoản có thể đăng nhập song song ở đây, trên ứng dụng Zalo điện thoại và Zalo máy tính.",
+      "noteZaloWeb": "Khi đã kết nối, không nên đăng nhập Zalo trên trình duyệt web (Zalo Web) nữa.",
+      "noteOtherBrowser": "Nếu mở Zalo Web ở trình duyệt khác, tài khoản ở đây sẽ bị mất kết nối.",
+      "noteReconnect": "Nếu tài khoản bị mất kết nối hoặc không nhận được tin nhắn, hãy tạo mã QR mới để kết nối lại.",
+      "noteRisk": "Đây là kết nối không chính thức. Gửi quá nhiều tin hoặc nhắn cho người lạ có thể khiến Zalo hạn chế tài khoản.",
+      "newCode": "Tạo mã QR mới",
+      "expired": "Mã QR đã hết hạn. Hãy tạo mã mới.",
+      "declined": "Lần đăng nhập đã bị từ chối trên điện thoại.",
+      "cancelled": "Đã hủy lần đăng nhập.",
+      "preparing": "Đang tạo mã QR…",
+      "scanned": "Đã quét. Hãy xác nhận đăng nhập trên điện thoại.",
+      "scannedBy": "{name} đã quét mã. Hãy xác nhận đăng nhập trên điện thoại.",
+      "errors": {
+        "channelDuplicated": "Tài khoản Zalo này đã được kết nối với một không gian làm việc khác.",
+        "channelLimitReached": "Gói hiện tại không còn chỗ cho kênh mới.",
+        "unknown": "Không kết nối được tài khoản Zalo. Vui lòng thử lại."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Tìm số điện thoại trên Zalo bằng một tài khoản Zalo cá nhân.",
+      "account": "Tài khoản Zalo",
+      "accountCurrent": "Tài khoản của cuộc trò chuyện này",
+      "phoneNumberHint": "Số điện thoại hoặc biến như '{{phone_number}}'.",
+      "ifFound": "Nếu tìm thấy người dùng",
+      "addFriend": "Gửi lời mời kết bạn",
+      "friendMessage": "Lời nhắn kèm lời mời kết bạn",
+      "createContact": "Tạo mới khách hàng",
+      "saveUserId": "Lưu ID Zalo của khách vào",
+      "saveName": "Lưu tên Zalo của khách vào",
+      "saveAvatar": "Lưu ảnh đại diện của khách vào",
+      "findUserBranches": "Thành công: có người dùng Zalo dùng số này. Lỗi: không có, hoặc Zalo từ chối tìm kiếm.",
+      "friendRequestDescription": "Gửi lời mời kết bạn từ tài khoản Zalo cá nhân của cuộc trò chuyện này.",
+      "otherUser": "Khách hàng khác",
+      "zaloUserId": "ID Zalo của khách",
+      "zaloUserIdHint": "ID người dùng Zalo hoặc biến chứa ID đó."
+    }
   },
   "telegram": {
     "description": "Tích hợp này cho phép bạn tạo bot Telegram.",

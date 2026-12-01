@@ -1476,6 +1476,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Token del bot",
@@ -3332,7 +3335,10 @@
       "findPlacesNearMe": "Buscar lugares cerca de mí",
       "callPhoneNumber": "Llamar a un número de teléfono",
       "copyText": "Copiar texto",
-      "sendChannelPost": "Enviar una publicación"
+      "sendChannelPost": "Enviar una publicación",
+      "zaloPersonal": "Zalo Personal",
+      "zaloPersonalFindUser": "Buscar/añadir usuario de Zalo",
+      "zaloPersonalFriendRequest": "Enviar solicitud de amistad de Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -5855,6 +5861,71 @@
       "disabled": "Desactivado"
     },
     "refreshPermissions": "Refresh permisos"
+  },
+  "zaloPersonal": {
+    "connected": "Cuenta de Zalo conectada",
+    "renewed": "Inicio de sesión de Zalo renovado",
+    "reconnected": "Cuenta de Zalo reconectada",
+    "reconnect": "Reconectar",
+    "scanAgain": "Escanear el QR de nuevo",
+    "statusLabel": "Estado",
+    "status": {
+      "connected": "Conectada",
+      "needsReauth": "Requiere reconexión",
+      "paused": "En pausa",
+      "disconnected": "Desconectada"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo ya no acepta este inicio de sesión (cerrado o caducado). Escanea un nuevo código QR.",
+      "sessionReplaced": "Se abrió Zalo Web en otro lugar y los mensajes se detuvieron. Reconecta para continuar (se cerrará ese Zalo Web)."
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "qr": {
+      "title": "Conectar una cuenta personal de Zalo",
+      "description": "Escanea el código QR con la app de Zalo en tu teléfono.",
+      "imageAlt": "Código QR de inicio de sesión de Zalo",
+      "expiresIn": "El código caduca en {seconds} s",
+      "step1": "Abre la app de Zalo en tu teléfono",
+      "step2": "Ve a Ajustes y toca el escáner QR",
+      "step3": "Escanea este código y confirma el inicio de sesión",
+      "noteParallel": "Una cuenta puede seguir conectada aquí, en la app móvil de Zalo y en Zalo para ordenador al mismo tiempo.",
+      "noteZaloWeb": "Mientras esté conectada, no abras Zalo en un navegador web (Zalo Web).",
+      "noteOtherBrowser": "Abrir Zalo Web en otro navegador desconecta la cuenta aquí.",
+      "noteReconnect": "Si la cuenta se desconecta o dejan de llegar respuestas, escanea un nuevo código QR.",
+      "noteRisk": "Esta es una conexión no oficial. Enviar muchos mensajes o escribir a desconocidos puede hacer que Zalo restrinja la cuenta.",
+      "newCode": "Crear un nuevo código QR",
+      "expired": "El código QR caducó. Crea uno nuevo.",
+      "declined": "El inicio de sesión se rechazó en el teléfono.",
+      "cancelled": "Se canceló el inicio de sesión.",
+      "preparing": "Preparando el código QR…",
+      "scanned": "Escaneado. Confirma el inicio de sesión en tu teléfono.",
+      "scannedBy": "Escaneado por {name}. Confirma el inicio de sesión en el teléfono.",
+      "errors": {
+        "channelDuplicated": "Esta cuenta de Zalo ya está conectada a otro espacio de trabajo.",
+        "channelLimitReached": "Tu plan no tiene espacio para otro canal.",
+        "unknown": "No se pudo conectar la cuenta de Zalo. Inténtalo de nuevo."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Busca un número de teléfono en Zalo con una cuenta personal de Zalo.",
+      "account": "Cuenta de Zalo",
+      "accountCurrent": "Cuenta de esta conversación",
+      "phoneNumberHint": "Un número o una variable como '{{phone_number}}'.",
+      "ifFound": "Si se encuentra un usuario",
+      "addFriend": "Enviar solicitud de amistad",
+      "friendMessage": "Mensaje de la solicitud de amistad",
+      "createContact": "Crear como contacto",
+      "saveUserId": "Guardar el id de Zalo en",
+      "saveName": "Guardar el nombre de Zalo en",
+      "saveAvatar": "Guardar el avatar en",
+      "findUserBranches": "Éxito: un usuario de Zalo usa este número. Error: nadie, o Zalo rechazó la búsqueda.",
+      "friendRequestDescription": "Envía una solicitud de amistad desde la cuenta personal de Zalo de esta conversación.",
+      "otherUser": "Otro cliente",
+      "zaloUserId": "Id de usuario de Zalo",
+      "zaloUserIdHint": "Un id de usuario de Zalo o una variable que lo contenga."
+    }
   },
   "telegram": {
     "description": "This integración lets tú Crear Telegram bots.",

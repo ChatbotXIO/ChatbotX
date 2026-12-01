@@ -1319,6 +1319,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Personlig"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Token",
@@ -3175,7 +3178,10 @@
       "findPlacesNearMe": "Find steder i nærheden",
       "callPhoneNumber": "Ring til telefonnummer",
       "copyText": "Kopiér tekst",
-      "sendChannelPost": "Send et opslag"
+      "sendChannelPost": "Send et opslag",
+      "zaloPersonal": "Zalo Personlig",
+      "zaloPersonalFindUser": "Find/tilføj Zalo-bruger",
+      "zaloPersonalFriendRequest": "Send venneanmodning på Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -5855,6 +5861,71 @@
       "disabled": "Deaktiveret"
     },
     "refreshPermissions": "Refresh tilladelser"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo-konto forbundet",
+    "renewed": "Zalo-login fornyet",
+    "reconnected": "Zalo-konto forbundet igen",
+    "reconnect": "Forbind igen",
+    "scanAgain": "Scan QR-koden igen",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Forbundet",
+      "needsReauth": "Skal forbindes igen",
+      "paused": "Sat på pause",
+      "disconnected": "Afbrudt"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo accepterer ikke længere dette login (logget ud eller udløbet). Scan en ny QR-kode.",
+      "sessionReplaced": "Zalo Web blev åbnet et andet sted, så beskederne stoppede. Forbind igen for at fortsætte (det Zalo Web bliver logget ud)."
+    },
+    "errors": {
+      "generic": "Noget gik galt. Prøv igen."
+    },
+    "qr": {
+      "title": "Forbind en personlig Zalo-konto",
+      "description": "Scan QR-koden med Zalo-appen på din telefon.",
+      "imageAlt": "QR-kode til Zalo-login",
+      "expiresIn": "Koden udløber om {seconds} s",
+      "step1": "Åbn Zalo-appen på din telefon",
+      "step2": "Gå til Indstillinger, og tryk på QR-scanneren",
+      "step3": "Scan denne kode, og bekræft login",
+      "noteParallel": "En konto kan være logget ind her, i Zalo-mobilappen og i Zalo til computer på samme tid.",
+      "noteZaloWeb": "Åbn ikke Zalo i en webbrowser (Zalo Web), mens kontoen er forbundet.",
+      "noteOtherBrowser": "Hvis du åbner Zalo Web i en anden browser, afbrydes kontoen her.",
+      "noteReconnect": "Hvis kontoen afbrydes, eller der ikke kommer flere svar, så scan en ny QR-kode.",
+      "noteRisk": "Dette er en uofficiel forbindelse. Mange beskeder eller beskeder til fremmede kan få Zalo til at begrænse kontoen.",
+      "newCode": "Opret en ny QR-kode",
+      "expired": "QR-koden er udløbet. Opret en ny.",
+      "declined": "Login blev afvist på telefonen.",
+      "cancelled": "Login blev annulleret.",
+      "preparing": "Forbereder QR-koden…",
+      "scanned": "Scannet. Bekræft login på din telefon.",
+      "scannedBy": "Scannet af {name}. Bekræft login på telefonen.",
+      "errors": {
+        "channelDuplicated": "Denne Zalo-konto er allerede forbundet til et andet workspace.",
+        "channelLimitReached": "Dit abonnement har ikke plads til endnu en kanal.",
+        "unknown": "Zalo-kontoen kunne ikke forbindes. Prøv igen."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Slå et telefonnummer op på Zalo med en personlig Zalo-konto.",
+      "account": "Zalo-konto",
+      "accountCurrent": "Denne samtales konto",
+      "phoneNumberHint": "Et nummer eller en variabel som '{{phone_number}}'.",
+      "ifFound": "Hvis en bruger findes",
+      "addFriend": "Send venneanmodning",
+      "friendMessage": "Besked til venneanmodningen",
+      "createContact": "Opret som kontakt",
+      "saveUserId": "Gem Zalo-bruger-id i",
+      "saveName": "Gem Zalo-navnet i",
+      "saveAvatar": "Gem profilbilledet i",
+      "findUserBranches": "Lykkedes: en Zalo-bruger har dette nummer. Fejl: ingen har det, eller Zalo afviste opslaget.",
+      "friendRequestDescription": "Send en venneanmodning fra denne samtales personlige Zalo-konto.",
+      "otherUser": "Anden kunde",
+      "zaloUserId": "Zalo-bruger-id",
+      "zaloUserIdHint": "Et Zalo-bruger-id eller en variabel, der indeholder et."
+    }
   },
   "telegram": {
     "description": "Denne integration lets du opret Telegram bots.",

@@ -51,6 +51,8 @@ const MEDIA_SUPPORT_BY_CHANNEL = {
     "unsupported",
   ],
   zalo: ["full", "unsupported", "unsupported", "noButtons", "full"],
+  // Video and audio go out as files; nothing carries buttons.
+  zaloPersonal: ["noButtons", "noButtons", "noButtons", "noButtons", "full"],
 } as const
 
 const MEDIA_STEP_TYPES = [
@@ -74,6 +76,7 @@ const TEXT_LIMITS = {
   webchat: 6000,
   whatsapp: 4096,
   zalo: 2000,
+  zaloPersonal: 640,
 } as const
 
 const collectIssues = (node: SendMessageNodeSchema) => {

@@ -23,7 +23,7 @@ import {
  */
 export async function resolveConnectOwnerId(props: {
   workspaceId: string | undefined
-  user: UserModel
+  user: Pick<UserModel, "id" | "email">
 }): Promise<string> {
   const { workspaceId, user } = props
   if (workspaceId) {

@@ -58,4 +58,7 @@ catalog:
   typescript: "^5"
   universal-error-normalizer: "^1.0.0"
   vitest: "^5.1.0"
+  # Unofficial Zalo Web client (personal accounts). Pinned: Zalo can change its
+  # private protocol at any time, so upgrades are reviewed by hand.
+  zca-js: 2.2.0
   zod: "^4.3.6"

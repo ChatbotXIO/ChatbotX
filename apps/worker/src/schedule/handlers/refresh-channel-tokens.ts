@@ -31,6 +31,8 @@ const refreshTokenAdapter: Record<
   webchat: undefined,
   smtp: undefined,
   telegram: undefined,
+  // A Zalo Web session has no token to refresh; a dead one needs a QR scan.
+  zaloPersonal: undefined,
   api: undefined,
 }
 

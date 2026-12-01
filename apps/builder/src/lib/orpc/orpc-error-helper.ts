@@ -1589,6 +1589,40 @@ export const possibleErrorsOnConnectingLine = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** A Zalo personal call (reconnect, phone lookup, friend request) Zalo answered. */
+const zaloPersonalErrors = {
+  zaloPersonalSessionExpired: {
+    message: "Zalo no longer accepts this account's login. Scan a new QR code.",
+    status: 409,
+  },
+  zaloPersonalRateLimited: {
+    message: "Zalo is limiting this account. Wait a while before trying again.",
+    status: 429,
+  },
+  zaloPersonalUnavailable: {
+    message: "Could not reach Zalo. Try again shortly.",
+    status: 503,
+  },
+  zaloPersonalRequestFailed: {
+    message: "Zalo refused the request",
+    status: 400,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnStartingZaloPersonalQrLogin = {
+  notFound,
+  businessError,
+  channelHidden,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnZaloPersonalRequest = {
+  notFound,
+  businessError,
+  ...zaloPersonalErrors,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
 export const possibleErrorsOnReconnectingConnection = {
   connectionProviderDedicatedOnly,
   notFound,

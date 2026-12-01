@@ -22,6 +22,11 @@ export const router = {
       default: m.googleAdsAPI,
     })),
   ),
+  zaloPersonalAPI: lazy(() =>
+    import("@/features/integration-zalo-personal/api").then((m) => ({
+      default: m.zaloPersonalAPI,
+    })),
+  ),
   appointmentCalendarsAPI: lazy(() =>
     import("@/features/appointment-calendars/api").then((m) => ({
       default: m.appointmentCalendarsAPI,

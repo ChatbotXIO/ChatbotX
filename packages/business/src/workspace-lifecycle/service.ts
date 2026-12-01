@@ -33,6 +33,7 @@ import {
   integrationWebchatModel,
   integrationWhatsappModel,
   integrationZaloModel,
+  integrationZaloPersonalModel,
   tagChannelModel,
   whatsappCoexistStagingModel,
 } from "@chatbotx.io/database/schema"
@@ -808,6 +809,22 @@ class WorkspaceLifecycleService extends BaseService {
         await finish(integrations?.line)
         return
       }
+      case channelTypes.enum.zaloPersonal: {
+        // The worker's listener drops the account on its next sweep once the
+        // row (and with it the stored session) is gone.
+        if (removeIntegrationRow && inbox.integrationZaloPersonal) {
+          await tx
+            .delete(integrationZaloPersonalModel)
+            .where(
+              eq(
+                integrationZaloPersonalModel.id,
+                inbox.integrationZaloPersonal.id,
+              ),
+            )
+        }
+        await finish(integrations?.zaloPersonal)
+        return
+      }
       case channelTypes.enum.telegram: {
         if (removeIntegrationRow && inbox.integrationTelegram) {
           await tx
@@ -908,6 +925,8 @@ const inboxToAuth = (inbox: InboxWithIntegrations): unknown => {
       return inbox.integrationZalo?.auth
     case channelTypes.enum.line:
       return inbox.integrationLine?.auth
+    case channelTypes.enum.zaloPersonal:
+      return inbox.integrationZaloPersonal?.auth
     case channelTypes.enum.telegram:
       return inbox.integrationTelegram?.auth
     case channelTypes.enum.tiktok:

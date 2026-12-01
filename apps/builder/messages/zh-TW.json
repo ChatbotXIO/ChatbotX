@@ -61,6 +61,9 @@
     "zalo": {
       "label": "ZaloOA"
     },
+    "zaloPersonal": {
+      "label": "Zalo 個人帳號"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "機器人代幣",
@@ -3617,7 +3620,10 @@
       "findPlacesNearMe": "尋找我附近的地點",
       "callPhoneNumber": "撥打電話號碼",
       "copyText": "複製文字",
-      "sendChannelPost": "傳送貼文"
+      "sendChannelPost": "傳送貼文",
+      "zaloPersonal": "Zalo 個人帳號",
+      "zaloPersonalFindUser": "查找/新增 Zalo 使用者",
+      "zaloPersonalFriendRequest": "傳送 Zalo 好友邀請"
     },
     "externalRequest": {
       "errors": {
@@ -5901,6 +5907,71 @@
       "disabled": "已停用"
     },
     "refreshPermissions": "刷新權限"
+  },
+  "zaloPersonal": {
+    "connected": "Zalo 帳號已連接",
+    "renewed": "Zalo 登入已更新",
+    "reconnected": "Zalo 帳號已重新連接",
+    "reconnect": "重新連接",
+    "scanAgain": "重新掃描 QR 碼",
+    "statusLabel": "狀態",
+    "status": {
+      "connected": "已連接",
+      "needsReauth": "需要重新連接",
+      "paused": "已暫停",
+      "disconnected": "已中斷連接"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo 不再接受此登入（已登出或已過期）。請掃描新的 QR 碼。",
+      "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。"
+    },
+    "errors": {
+      "generic": "發生問題，請再試一次。"
+    },
+    "qr": {
+      "title": "連接 Zalo 個人帳號",
+      "description": "請用手機上的 Zalo 應用程式掃描 QR 碼。",
+      "imageAlt": "Zalo 登入 QR 碼",
+      "expiresIn": "QR 碼將在 {seconds} 秒後過期",
+      "step1": "在手機上開啟 Zalo 應用程式",
+      "step2": "前往設定，點選 QR 掃描器",
+      "step3": "掃描此 QR 碼並確認登入",
+      "noteParallel": "同一個帳號可以同時在此處、Zalo 手機應用程式和 Zalo 電腦版保持登入。",
+      "noteZaloWeb": "連接期間請勿在網頁瀏覽器開啟 Zalo（Zalo Web）。",
+      "noteOtherBrowser": "在其他瀏覽器開啟 Zalo Web 會使此處的帳號中斷連接。",
+      "noteReconnect": "如果帳號中斷連接或收不到回覆，請掃描新的 QR 碼重新連接。",
+      "noteRisk": "這是非官方連接。大量傳送訊息或傳訊息給陌生人可能導致 Zalo 限制該帳號。",
+      "newCode": "產生新的 QR 碼",
+      "expired": "QR 碼已過期，請產生新的 QR 碼。",
+      "declined": "已在手機上拒絕登入。",
+      "cancelled": "已取消登入。",
+      "preparing": "正在準備 QR 碼…",
+      "scanned": "已掃描，請在手機上確認登入。",
+      "scannedBy": "{name} 已掃描，請在手機上確認登入。",
+      "errors": {
+        "channelDuplicated": "此 Zalo 帳號已連接到其他工作區。",
+        "channelLimitReached": "目前方案無法再新增管道。",
+        "unknown": "無法連接 Zalo 帳號，請再試一次。"
+      }
+    },
+    "steps": {
+      "findUserDescription": "用 Zalo 個人帳號在 Zalo 上查找手機號碼。",
+      "account": "Zalo 帳號",
+      "accountCurrent": "此對話的帳號",
+      "phoneNumberHint": "號碼或變數，例如 '{{phone_number}}'。",
+      "ifFound": "如果找到使用者",
+      "addFriend": "傳送好友邀請",
+      "friendMessage": "好友邀請訊息",
+      "createContact": "建立為聯絡人",
+      "saveUserId": "將 Zalo 使用者 ID 儲存到",
+      "saveName": "將 Zalo 名稱儲存到",
+      "saveAvatar": "將大頭貼儲存到",
+      "findUserBranches": "成功：有 Zalo 使用者使用此號碼。錯誤：沒有，或 Zalo 拒絕了查找。",
+      "friendRequestDescription": "從此對話的 Zalo 個人帳號傳送好友邀請。",
+      "otherUser": "其他客戶",
+      "zaloUserId": "Zalo 使用者 ID",
+      "zaloUserIdHint": "Zalo 使用者 ID 或包含該 ID 的變數。"
+    }
   },
   "telegram": {
     "description": "此整合可讓您建立Telegram 機器人。",

@@ -14,6 +14,7 @@
 | notification | `notification` | `src/notification/worker.ts` |
 | low | `low` | `src/low/worker.ts` |
 | marketing-message | `marketingMessage` | `src/marketing-message/worker.ts` |
+| zalo-personal | `zaloPersonal` | `src/zalo-personal/worker.ts` — QR logins plus the Zalo listener supervisor (not a queue: one socket per account under a Redis lease; see `docs/zalo-personal.md`) |
 | events | event-bus (not BullMQ) | `src/events/worker.ts` — `startWorker([...listeners])` from `@chatbotx.io/event-bus/worker` |
 
 `queueNames` (`packages/worker-config/src/lib/types.ts:3`) also declares `broadcast` and

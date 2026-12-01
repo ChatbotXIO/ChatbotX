@@ -192,6 +192,16 @@ function extractPathParamNames(pathTemplate: string): string[] {
  * unambiguous verb here. Keyed by `METHOD path`.
  */
 const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+  // Zalo personal: verbs on an account / a QR login, not sub-resources (they
+  // would derive `zalo-personal:reconnect:add`, `:find-by-qr-logins`, …).
+  "POST /v1/zalo-personal/qr-logins": "zalo-personal:qr-login:start",
+  "GET /v1/zalo-personal/qr-logins/{id}": "zalo-personal:qr-login:get",
+  "POST /v1/zalo-personal/qr-logins/{id}/cancel":
+    "zalo-personal:qr-login:cancel",
+  "POST /v1/zalo-personal/{id}/reconnect": "zalo-personal:reconnect",
+  "POST /v1/zalo-personal/{id}/find-user": "zalo-personal:find-user",
+  "POST /v1/zalo-personal/{id}/friend-requests":
+    "zalo-personal:send-friend-request",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":

@@ -87,6 +87,12 @@ export const INBOX_ICON_CONFIG: Record<ChannelType, InboxIconConfig> = {
     fill: SiZaloHex,
     defaultLabelKey: "fields.zalo.label",
   },
+  // Same Zalo mark as an OA; the label tells the two apart.
+  zaloPersonal: {
+    Icon: SiZalo,
+    fill: SiZaloHex,
+    defaultLabelKey: "fields.zaloPersonal.label",
+  },
   line: {
     Icon: SiLine,
     fill: SiLineHex,

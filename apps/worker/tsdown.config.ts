@@ -22,6 +22,7 @@ export default defineConfig({
     "src/notification/worker.ts",
     "src/low/worker.ts",
     "src/marketing-message/worker.ts",
+    "src/zalo-personal/worker.ts",
   ],
   dts: false,
   shims: true,
