@@ -4,7 +4,7 @@ import { type StepType, stepTypes } from "../../steps/step-action"
 import type { ChannelPostShareCapability } from "../channel-post-share-rules"
 import type { ProductMessageCapability } from "../product-message-rules"
 
-export const CHANNEL_POLICY_VERSION = 5
+export const CHANNEL_POLICY_VERSION = 6
 
 export const stepSupport = {
   full: "full",
@@ -202,6 +202,12 @@ export type ChannelFlowPolicy = {
      * `CARD_BUTTON_MAX` (`steps/button-limits.ts`), the card schema's ceiling.
      */
     cardButtonCount: number
+    /**
+     * Characters in one button or quick-reply label (step, card and node
+     * quick-reply buttons). Publish enforces it; it may not exceed
+     * `BUTTON_LABEL_MAX` (`steps/button-limits.ts`), the button schema's
+     * ceiling.
+     */
     buttonLabel: number
     cardTitle?: number
     text: number

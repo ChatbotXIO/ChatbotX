@@ -11,7 +11,8 @@ import {
 import type { QuestionnaireQuestionModel } from "@chatbotx.io/database/types"
 import { webhookChannelOrigin } from "@chatbotx.io/events/context"
 import {
-  BUTTON_LABEL_MAX,
+  COMMON_BUTTON_LABEL_MAX,
+  getChannelFlowPolicy,
   MAX_QUICK_REPLIES,
   type QuestionnairesStepSchema,
 } from "@chatbotx.io/flow-config"
@@ -71,10 +72,14 @@ const questionQuickReplies = (
     return
   }
   const options = question.config?.options ?? []
+  // Each channel's own label limit (Telegram 64, the others 20): a longer
+  // option would be cut or rejected, so the question goes without buttons.
+  const labelMax =
+    getChannelFlowPolicy(channel)?.limits.buttonLabel ?? COMMON_BUTTON_LABEL_MAX
   if (
     options.length === 0 ||
     options.length > MAX_QUICK_REPLIES ||
-    options.some((option) => option.label.length > BUTTON_LABEL_MAX)
+    options.some((option) => option.label.length > labelMax)
   ) {
     return
   }

@@ -189,7 +189,7 @@ const sendButtonSpecSchema: z.ZodType<FlowSendButtonSpec> = z.lazy(() =>
           flowValidationCodes.constraintExceeded,
         )
         .meta({
-          description: `Button label shown to the contact (max ${BUTTON_LABEL_MAX} characters).`,
+          description: `Button label shown to the contact. The limit depends on the flow's channel (\`limits.buttonLabel\` in \`capabilities.get\`: 64 on Telegram, 20 on every other channel and omnichannel); ${BUTTON_LABEL_MAX} is the widest.`,
           maxLength: BUTTON_LABEL_MAX,
         }),
       style: buttonStyleField,
@@ -888,17 +888,24 @@ export const flowSpecStepTypes: FlowSpecStepType[] = flowStepSpecOptions.map(
   }),
 )
 
+type SpecButtonLimits = {
+  allowed: number
+  channel: string
+  labelAllowed: number
+}
+
 /**
- * Rejects a `send` step with more buttons than the flow's channel allows,
- * walking every nested step list (`send.buttons[].then`, `branch.cases[].then`,
- * `branch.otherwise`). It mirrors publish's `maxButtonCount` check so a spec
+ * Rejects a `send` step with more buttons, or a longer button label, than the
+ * flow's channel allows, walking every nested step list
+ * (`send.buttons[].then`, `branch.cases[].then`, `branch.otherwise`). It
+ * mirrors publish's `maxButtonCount` / `maxButtonLabelLength` checks so a spec
  * the agent saves as a draft (`flows.updateDraft`, `flows.create` without
- * `publish`) — which publish's checks never see — is held to the same limit,
+ * `publish`) — which publish's checks never see — is held to the same limits,
  * reported at the path the agent wrote.
  */
-const checkSpecButtonCounts = (
+const checkSpecButtons = (
   steps: FlowStepSpec[],
-  limit: { allowed: number; channel: string },
+  limit: SpecButtonLimits,
   path: (string | number)[],
   ctx: z.RefinementCtx,
 ): void => {
@@ -906,6 +913,28 @@ const checkSpecButtonCounts = (
     const at = [...path, index]
     if (step.type === "send") {
       const buttons = step.buttons ?? []
+      buttons.forEach((button, buttonIndex) => {
+        const length = countMessageCharacters(button.text)
+        if (length <= limit.labelAllowed) {
+          return
+        }
+        const capability = {
+          actual: length,
+          allowed: limit.labelAllowed,
+          block: step.type,
+          channel: limit.channel,
+          code: flowValidationCodes.constraintExceeded,
+          constraintId: "maxButtonLabelLength",
+          policyVersion: CHANNEL_POLICY_VERSION,
+          unit: "characters",
+        }
+        ctx.addIssue({
+          code: "custom",
+          message: `A send button label exceeds the ${limit.channel} maximum of ${limit.labelAllowed} characters (received ${length}). Set \`channel\` to the flow's channel, or shorten the label.`,
+          params: { capability },
+          path: [...at, "buttons", buttonIndex, "text"],
+        })
+      })
       if (buttons.length > limit.allowed) {
         const capability = {
           actual: buttons.length,
@@ -925,7 +954,7 @@ const checkSpecButtonCounts = (
         })
       }
       buttons.forEach((button, buttonIndex) => {
-        checkSpecButtonCounts(
+        checkSpecButtons(
           button.then ?? [],
           limit,
           [...at, "buttons", buttonIndex, "then"],
@@ -934,19 +963,14 @@ const checkSpecButtonCounts = (
       })
     } else if (step.type === "branch") {
       step.cases.forEach((branchCase, caseIndex) => {
-        checkSpecButtonCounts(
+        checkSpecButtons(
           branchCase.then,
           limit,
           [...at, "cases", caseIndex, "then"],
           ctx,
         )
       })
-      checkSpecButtonCounts(
-        step.otherwise ?? [],
-        limit,
-        [...at, "otherwise"],
-        ctx,
-      )
+      checkSpecButtons(step.otherwise ?? [], limit, [...at, "otherwise"], ctx)
     }
   })
 }
@@ -973,14 +997,13 @@ export const flowSpecSchema = z
   .superRefine((spec, ctx) => {
     // An omitted channel compiles to omnichannel nodes (see `compile.ts`).
     const channel = spec.channel ?? channelTypes.enum.omnichannel
-    checkSpecButtonCounts(
+    const policy = CHANNEL_FLOW_POLICIES[channel]
+    checkSpecButtons(
       spec.steps,
       {
-        allowed: getButtonCountLimit(
-          CHANNEL_FLOW_POLICIES[channel],
-          buttonContainers.step,
-        ),
+        allowed: getButtonCountLimit(policy, buttonContainers.step),
         channel,
+        labelAllowed: policy.limits.buttonLabel,
       },
       ["steps"],
       ctx,

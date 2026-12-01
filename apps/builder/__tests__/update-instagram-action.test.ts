@@ -43,7 +43,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 }))
 
 vi.mock("@chatbotx.io/flow-config", () => ({
-  BUTTON_LABEL_MAX: 20,
+  BUTTON_LABEL_MAX: 64,
+  COMMON_BUTTON_LABEL_MAX: 20,
   encodeButtonPayload: vi.fn(),
 }))
 

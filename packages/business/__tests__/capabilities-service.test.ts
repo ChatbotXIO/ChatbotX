@@ -72,7 +72,7 @@ describe("getCapabilities", () => {
     })
 
     expect(result.flowSpec?.selectedChannelPolicy).toMatchObject({
-      policyVersion: 5,
+      policyVersion: 6,
       nativeButtonTypes,
       limits: { buttonCount },
     })

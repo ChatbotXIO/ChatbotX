@@ -72,7 +72,8 @@ vi.mock("@chatbotx.io/sdk", () => ({
 }))
 
 vi.mock("@chatbotx.io/flow-config", () => ({
-  BUTTON_LABEL_MAX: 20,
+  BUTTON_LABEL_MAX: 64,
+  COMMON_BUTTON_LABEL_MAX: 20,
   messageEventTypeSchema: {
     enum: {
       "message:delivered": "message:delivered",

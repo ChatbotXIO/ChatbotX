@@ -7,6 +7,7 @@ import { getSendMessageChannel } from "../nodes/send-message"
 import { type StepType, stepTypes } from "../steps/step-action"
 import { flowValidationCodes } from "../validation-codes"
 import { resolveStepValidator } from "./channel-validator"
+import { countMessageCharacters } from "./characters"
 import {
   buttonContainers,
   CHANNEL_FLOW_POLICIES,
@@ -16,6 +17,53 @@ import {
 } from "./policies"
 import { isTiktokQuickReplyCardTitleTooLong } from "./tiktok-text-rules"
 import { channelAwareStepValidators } from "./validators"
+
+type TooLongButtonLabel = { actual: number; index: number }
+
+/**
+ * The buttons whose label is longer than the channel allows. The button
+ * schema only caps a label at `BUTTON_LABEL_MAX` (the widest channel), so this
+ * is where a 20-character channel rejects a label Telegram would take.
+ */
+const findTooLongButtonLabels = (
+  buttons: unknown,
+  allowed: number,
+): TooLongButtonLabel[] => {
+  if (!Array.isArray(buttons)) {
+    return []
+  }
+
+  return buttons.flatMap((button: unknown, index) => {
+    const label =
+      typeof button === "object" && button !== null && "label" in button
+        ? button.label
+        : undefined
+    if (typeof label !== "string") {
+      return []
+    }
+    const actual = countMessageCharacters(label)
+    return actual > allowed ? [{ actual, index }] : []
+  })
+}
+
+const buttonLabelIssue = (props: {
+  actual: number
+  allowed: number
+  block: string
+  channel: string
+}) => {
+  const capability = {
+    ...props,
+    code: flowValidationCodes.constraintExceeded,
+    constraintId: "maxButtonLabelLength",
+    policyVersion: CHANNEL_POLICY_VERSION,
+    unit: "characters",
+  }
+  return {
+    capability,
+    message: `A ${props.block} button label exceeds the ${props.channel} maximum of ${props.allowed} characters.`,
+  }
+}
 
 type ButtonCount = {
   buttons: unknown[]
@@ -61,6 +109,25 @@ export const refineStepsByChannel = (
     const policy = CHANNEL_FLOW_POLICIES[channel]
     const quickReplyCount = node.data.details.quickReplies.length
     let quickReplyOverflowReported = false
+    const labelLimit = policy.limits.buttonLabel
+
+    for (const { actual, index } of findTooLongButtonLabels(
+      node.data.details.quickReplies,
+      labelLimit,
+    )) {
+      const { capability, message } = buttonLabelIssue({
+        actual,
+        allowed: labelLimit,
+        block: "quickReply",
+        channel,
+      })
+      ctx.addIssue({
+        code: "custom",
+        message,
+        params: { capability },
+        path: [nodeIndex, "data", "details", "quickReplies", index, "label"],
+      })
+    }
 
     node.data.details.steps.forEach((step, stepIndex) => {
       const addStepIssue = (
@@ -105,6 +172,33 @@ export const refineStepsByChannel = (
           capability,
           message: `${step.stepType} exceeds the ${channel} maximum of ${capability.allowed} ${capability.unit}.`,
         }
+      }
+
+      const reportTooLongLabels = (
+        buttons: unknown,
+        path: PropertyKey[],
+      ): void => {
+        for (const { actual, index } of findTooLongButtonLabels(
+          buttons,
+          labelLimit,
+        )) {
+          const { capability, message } = buttonLabelIssue({
+            actual,
+            allowed: labelLimit,
+            block: step.stepType,
+            channel,
+          })
+          addStepIssue(message, [...path, index, "label"], capability)
+        }
+      }
+
+      reportTooLongLabels("buttons" in step ? step.buttons : undefined, [
+        "buttons",
+      ])
+      if (step.stepType === stepTypes.enum.sendCarousel) {
+        step.cards.forEach((card, cardIndex) => {
+          reportTooLongLabels(card.buttons, ["cards", cardIndex, "buttons"])
+        })
       }
 
       // A card's buttons — a sendCard step, or each card of a sendCarousel —

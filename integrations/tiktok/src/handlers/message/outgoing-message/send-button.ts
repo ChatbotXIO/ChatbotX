@@ -1,8 +1,8 @@
 import {
   appendCodeToMagicLink,
-  BUTTON_LABEL_MAX,
   type ButtonStepProps,
   buttonTypes,
+  COMMON_BUTTON_LABEL_MAX,
   encodeButtonPayload,
   extractMetadata,
   type MetadataPayload,
@@ -20,11 +20,11 @@ export const MAX_TEMPLATE_BUTTONS = 3
 
 // TIKTOK_CARD_TITLE_MAX (shared with the flow editor via @chatbotx.io/flow-config)
 // bounds the card `title` (the message text) — a different field from the
-// button label, which is always clamped to BUTTON_LABEL_MAX instead. Labels
-// from ButtonStepProps are already bounded to BUTTON_LABEL_MAX by the
-// flow-config button schema; labels from a canonical MessageButtonTemplate
-// (SDK-driven sends) have no such enforcement, so they're clamped here too,
-// as a safety net.
+// button label, which is always clamped to COMMON_BUTTON_LABEL_MAX (TikTok's 20)
+// instead. Publish holds a TikTok node's labels to that limit, but a label can
+// still be longer here: a step reached from another channel's node (Telegram
+// takes 64), or a canonical MessageButtonTemplate from an SDK-driven send. So
+// every label is clamped, as a safety net.
 
 // String#slice cuts by UTF-16 code unit, which can split a surrogate pair
 // (e.g. an emoji) in half and send TikTok a malformed title/label. Skip the
@@ -79,14 +79,14 @@ export function getButtonTemplate(props: {
   if (button.buttonType === buttonTypes.enum.openWebsite) {
     return {
       type: "REPLY",
-      title: truncateText(button.label, BUTTON_LABEL_MAX),
+      title: truncateText(button.label, COMMON_BUTTON_LABEL_MAX),
       id: appendCodeToMagicLink(button.beforeStep.url, buttonPayload),
     }
   }
 
   return {
     type: "REPLY",
-    title: truncateText(button.label, BUTTON_LABEL_MAX),
+    title: truncateText(button.label, COMMON_BUTTON_LABEL_MAX),
     id: buttonPayload,
   }
 }
@@ -158,14 +158,14 @@ export function getCanonicalButtonTemplate(
   if (button.buttonType === "url") {
     return {
       type: "REPLY",
-      title: truncateText(button.label, BUTTON_LABEL_MAX),
+      title: truncateText(button.label, COMMON_BUTTON_LABEL_MAX),
       id: button.url,
     }
   }
 
   return {
     type: "REPLY",
-    title: truncateText(button.label, BUTTON_LABEL_MAX),
+    title: truncateText(button.label, COMMON_BUTTON_LABEL_MAX),
     id: button.postback,
   }
 }

@@ -184,8 +184,8 @@ describe("LINE flow policy", () => {
     })
   })
 
-  test("pins the policy version clients cache (bumped for media captions and notes)", () => {
-    expect(CHANNEL_POLICY_VERSION).toBe(5)
+  test("pins the policy version clients cache (bumped for Telegram's 64-character labels)", () => {
+    expect(CHANNEL_POLICY_VERSION).toBe(6)
   })
 
   test("rejects sendText over 5000 characters", () => {

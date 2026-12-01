@@ -85,6 +85,10 @@ import {
 } from "../../lib/comment-automation-anchor"
 import { logger } from "../../lib/logger"
 import { resolveCallPhoneButtons } from "../utils/call-phone-buttons"
+import {
+  clampButtonLabelsToChannel,
+  clampQuickReplyLabelsToChannel,
+} from "../utils/clamp-button-labels"
 import { clampCardButtonsToChannel } from "../utils/clamp-card-buttons"
 import { warnUncopyableCopyTextButtons } from "../utils/copy-text-buttons"
 import { resolveMiniAppLinks } from "../utils/mini-app-buttons"
@@ -755,11 +759,11 @@ export async function sendFlowStep({
   // whole. Cut card buttons here, once, to that channel's policy limit. Text
   // and media step buttons are left to each integration, which already
   // handles the overflow (see `clampCardButtonsToChannel`).
-  const clamped = clampCardButtonsToChannel(
+  const cardClamped = clampCardButtonsToChannel(
     step as SendFlowStepData,
     targetContactInbox.channel,
   )
-  if (clamped.dropped.length > 0) {
+  if (cardClamped.dropped.length > 0) {
     logger.warn(
       {
         conversationId,
@@ -768,9 +772,36 @@ export async function sendFlowStep({
         stepId: step.id,
         stepType: step.stepType,
         channel: targetContactInbox.channel,
-        dropped: clamped.dropped,
+        dropped: cardClamped.dropped,
       },
       "Dropping card buttons over the resolved channel's card button limit",
+    )
+  }
+
+  // Same reason for labels: a 64-character Telegram label reaching a channel
+  // that takes 20 (Messenger rejects the whole message) is cut to that
+  // channel's `limits.buttonLabel`, on the step's buttons and its quick replies.
+  const clamped = clampButtonLabelsToChannel(
+    cardClamped.step,
+    targetContactInbox.channel,
+  )
+  const labelSafeQuickReplies = clampQuickReplyLabelsToChannel(
+    quickReplies,
+    targetContactInbox.channel,
+  )
+  if (clamped.clamped > 0 || labelSafeQuickReplies.clamped > 0) {
+    logger.warn(
+      {
+        conversationId,
+        flowId,
+        flowVersionId,
+        stepId: step.id,
+        stepType: step.stepType,
+        channel: targetContactInbox.channel,
+        buttonLabels: clamped.clamped,
+        quickReplyLabels: labelSafeQuickReplies.clamped,
+      },
+      "Cutting button labels over the resolved channel's label limit",
     )
   }
 
@@ -893,7 +924,7 @@ export async function sendFlowStep({
       metadata,
       appUrl,
       step: stepWithCallButtons,
-      quickReplies,
+      quickReplies: labelSafeQuickReplies.quickReplies,
     })
     const stepWithSignedBookingLinks = await signBookingLinksInStep({
       workspaceId: conversation.workspaceId,
