@@ -1436,7 +1436,28 @@
         "trunkAttached": "موجّه عبر SIP trunk. افصله عن الـ trunk في Twilio أولًا.",
         "duplicated": "مرتبط بالفعل في مساحة العمل هذه أو في مساحة أخرى.",
         "unknown": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
-      }
+      },
+      "providerLabel": "المزوّد",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "أدخل أرقام الهاتف التي يتصل بها المتصلون (أرقام LiveHub الموجّهة إلى البوت) بالصيغة الدولية. يصبح كل رقم صندوق وارد Voice مستقلاً.",
+      "phoneNumbersLabel": "أرقام الهاتف",
+      "addNumber": "إضافة رقم",
+      "removeNumber": "إزالة الرقم",
+      "invalidPhoneNumber": "استخدم الصيغة الدولية، مثل +15551234567.",
+      "botUrlLabel": "عنوان URL للبوت",
+      "tokenLabel": "رمز الأمان",
+      "tokenShownOnce": "انسخ هذا الرمز الآن. يُعرض مرة واحدة فقط ولا يمكن قراءته مرة أخرى.",
+      "tokenPrefixInfo": "يبدأ الرمز الحالي بـ {prefix}",
+      "tokenRegenerated": "تم إنشاء رمز جديد.",
+      "regenerateTitle": "إعادة إنشاء الرمز؟",
+      "regenerateWarning": "يتوقف الرمز الحالي عن العمل فوراً. حدّثه في LiveHub وإلا ستفشل المكالمات.",
+      "endpointTitle": "اتصال LiveHub",
+      "stepsTitle": "إعداد LiveHub",
+      "liveHubStep1": "افتح Bot connections واختر Add.",
+      "liveHubStep2": "اختر \"AudioCodes Bot API\" ثم وضع HTTP.",
+      "liveHubStep3": "الصق عنوان URL للبوت ورمز الأمان من الأعلى.",
+      "liveHubStep4": "وجّه أرقامك إلى هذا البوت. لا يحتاج DTMF إلى أي إعداد."
     }
   },
   "workspace": {

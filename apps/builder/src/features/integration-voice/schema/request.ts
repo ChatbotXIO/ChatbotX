@@ -46,3 +46,29 @@ export const voiceChannelIdRequest = z.object({
     "Voice channel (integration) id. Get it from `voiceChannels.list`.",
   ),
 })
+
+/** Max numbers one AudioCodes connect call takes (each is its own transaction). */
+export const MAX_AUDIOCODES_NUMBERS_PER_CONNECT = 50
+
+export const connectAudioCodesRequest = z.object({
+  phoneNumbers: z
+    .array(
+      z
+        .string()
+        .trim()
+        .regex(/^\+[1-9]\d{1,14}$/)
+        .describe("E.164, e.g. +15551234567"),
+    )
+    .min(1)
+    .max(MAX_AUDIOCODES_NUMBERS_PER_CONNECT)
+    .describe(
+      "E.164 phone numbers to connect, each as its own Voice inbox (e.g. `+15551234567`). There is no provider call: these are the numbers callers dial (the callee), not numbers LiveHub calls from.",
+    ),
+})
+
+export type ConnectAudioCodesRequest = z.infer<typeof connectAudioCodesRequest>
+
+/** Session (UI) query: the workspace whose AudioCodes endpoint is read. */
+export const getAudioCodesEndpointInternalRequest = z.object({
+  workspaceId: zodBigintAsString(),
+})

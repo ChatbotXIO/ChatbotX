@@ -4576,7 +4576,28 @@
         "trunkAttached": "SIP トランク経由でルーティングされています。先に Twilio でトランクから外してください。",
         "duplicated": "このワークスペースまたは別のワークスペースで接続済みです。",
         "unknown": "問題が発生しました。もう一度お試しください。"
-      }
+      },
+      "providerLabel": "プロバイダー",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "発信者がダイヤルする電話番号（ボットにルーティングされた LiveHub の番号）を国際形式で入力してください。各番号がそれぞれ独立した Voice 受信トレイになります。",
+      "phoneNumbersLabel": "電話番号",
+      "addNumber": "番号を追加",
+      "removeNumber": "番号を削除",
+      "invalidPhoneNumber": "国際形式で入力してください(例: +15551234567)。",
+      "botUrlLabel": "ボット URL",
+      "tokenLabel": "セキュリティトークン",
+      "tokenShownOnce": "このトークンを今すぐコピーしてください。表示されるのは1回だけで、再表示はできません。",
+      "tokenPrefixInfo": "現在のトークンは {prefix} で始まります",
+      "tokenRegenerated": "新しいトークンを生成しました。",
+      "regenerateTitle": "トークンを再生成しますか?",
+      "regenerateWarning": "現在のトークンはただちに無効になります。LiveHub で更新しないと通話が失敗します。",
+      "endpointTitle": "LiveHub 接続",
+      "stepsTitle": "LiveHub を設定",
+      "liveHubStep1": "Bot connections を開き、Add を選択します。",
+      "liveHubStep2": "「AudioCodes Bot API」を選び、HTTP モードを選択します。",
+      "liveHubStep3": "上のボット URL とセキュリティトークンを貼り付けます。",
+      "liveHubStep4": "番号をこのボットにルーティングします。DTMF の設定は不要です。"
     }
   },
   "workspace": {

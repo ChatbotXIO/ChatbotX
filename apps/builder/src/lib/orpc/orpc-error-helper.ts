@@ -1712,6 +1712,14 @@ export const possibleErrorsOnConnectingTwilioVoice = {
   channelHidden,
 } satisfies ErrorMap
 
+/** `POST /v1/voice-channels/audiocodes`: channel hidden or over quota; no provider call. */
+export const possibleErrorsOnConnectingAudioCodesVoice = {
+  notFound,
+  businessError,
+  channelHidden,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
 export const possibleErrorsOnReconnectingConnection = {
   connectionProviderDedicatedOnly,
   notFound,

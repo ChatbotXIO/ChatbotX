@@ -85,6 +85,14 @@ export type VoiceCallSession = {
   promptBuild: string[]
   /** Re-prompts spoken for the current prompt (at most VOICE_MAX_REPROMPTS). */
   reprompts: number
+  /**
+   * Id of the playback (AudioCodes message activity) now on the line; a
+   * `playFinished` for any other id is stale. Null when nothing is playing or
+   * the provider does not use playback ids (Twilio).
+   */
+  playbackId: string | null
+  /** AudioCodes: the DTMF collect session params are currently on. */
+  dtmfCollect: boolean
 }
 
 /**
@@ -160,7 +168,8 @@ local function notePlayed(s, item)
 end
 `
 
-// KEYS[1]=call key; ARGV[1]=item json, [2]=conversationId or "", [3]=now, [4]=ttl.
+// KEYS[1]=call key; ARGV[1]=item json, [2]=conversationId or "", [3]=now, [4]=ttl,
+// [5]=playbackId or "" (stamped on "play").
 // Invariant: exactly one caller flips playing false->true ("play"); every
 // other concurrent caller appends ("queued"). Missing call -> "missing".
 // A `held` item (pre-question text) is only stored ("held", heldSince).
@@ -193,6 +202,7 @@ else
   else
     s.playing = true
     s.lastOutgoingAt = now
+    if ARGV[5] and ARGV[5] ~= '' then s.playbackId = ARGV[5] end
     out = {'play'}
     for i = 1, #held do
       notePlayed(s, held[i])
@@ -206,7 +216,10 @@ if redis.call('GET', idx) == s.callId then redis.call('EXPIRE', idx, tonumber(AR
 return out
 `
 
-// KEYS[1]=call key; ARGV[1]=ttl, [2]=now, [3]=hold cap ms, [4]='1' to force.
+// KEYS[1]=call key; ARGV[1]=ttl, [2]=now, [3]=hold cap ms, [4]='1' to force,
+// [5]=finishedPlaybackId or "" (no guard), [6]=new playbackId or "".
+// A finishedPlaybackId that is not the session's playbackId returns {3} (stale)
+// and changes nothing.
 // With an empty queue, held items are taken as the batch once the hold cap
 // has passed (or when forced); otherwise playing=false, done.
 // Invariant: every returned batch stamps lastOutgoingAt=now; empty queue -> playing=false, done; otherwise pops items up to and
@@ -219,6 +232,7 @@ local raw = redis.call('GET', KEYS[1])
 if not raw then return false end
 local s = cjson.decode(raw)
 if s.hangingUp then return {2} end
+if ARGV[5] and ARGV[5] ~= '' and s.playbackId ~= ARGV[5] then return {3} end
 local out = {}
 local held = asList(s.held)
 if #s.queue == 0 and #held > 0 and (ARGV[4] == '1' or tonumber(ARGV[2]) - tonumber(s.heldSince or 0) >= tonumber(ARGV[3])) then
@@ -228,6 +242,7 @@ if #s.queue == 0 and #held > 0 and (ARGV[4] == '1' or tonumber(ARGV[2]) - tonumb
 end
 if #s.queue == 0 then
   s.playing = false
+  s.playbackId = cjson.null
   redis.call('SET', KEYS[1], cjson.encode(s), 'EX', tonumber(ARGV[1]))
 local idx = 'voice:active:' .. s.inboxId .. ':' .. s.contactSourceId
 if redis.call('GET', idx) == s.callId then redis.call('EXPIRE', idx, tonumber(ARGV[1])) end
@@ -248,6 +263,7 @@ end
 s.queue = rest
 s.playing = true
 s.lastOutgoingAt = tonumber(ARGV[2])
+if ARGV[6] and ARGV[6] ~= '' then s.playbackId = ARGV[6] end
 redis.call('SET', KEYS[1], cjson.encode(s), 'EX', tonumber(ARGV[1]))
 local idx = 'voice:active:' .. s.inboxId .. ':' .. s.contactSourceId
 if redis.call('GET', idx) == s.callId then redis.call('EXPIRE', idx, tonumber(ARGV[1])) end
@@ -404,8 +420,9 @@ return out
 `
 
 // KEYS[1]=call key; ARGV[1]=items json array, [2]=ttl. Puts items that did
-// not fit one live update back at the front of the queue (already recorded
-// as played, so marked noted). No-op when gone.
+// not fit one live update (or whose push failed) back at the front of the
+// queue (already recorded as played, so marked noted). A requeued hangup
+// clears hangingUp so the resume can take it. No-op when gone.
 const REQUEUE_FRONT_LUA = `
 local raw = redis.call('GET', KEYS[1])
 if not raw then return 0 end
@@ -414,6 +431,9 @@ local items = cjson.decode(ARGV[1])
 local q = {}
 for i = 1, #items do
   items[i].noted = true
+  -- A requeued hangup never reached the line: notePlayed's hangingUp must
+  -- not stop the resume that takes it (and the goodbye before it).
+  if items[i].kind == 'hangup' then s.hangingUp = false end
   q[#q + 1] = items[i]
 end
 local old = s.queue
@@ -426,7 +446,8 @@ if redis.call('GET', idx) == s.callId then redis.call('EXPIRE', idx, tonumber(AR
 return 1
 `
 
-// KEYS[1]=call key; ARGV[1]=max re-prompts, [2]=now, [3]=ttl. Silence on a
+// KEYS[1]=call key; ARGV[1]=max re-prompts, [2]=now, [3]=ttl, [4]=playbackId or
+// "" (stamped on 'speak'). Silence on a
 // pending question: drops the partial key buffer (the caller starts over)
 // and counts one re-prompt. {'exhausted'} when max were spoken already;
 // {'speak', text...} with the prompt (playing set); {'listen'} when no
@@ -445,6 +466,7 @@ local out
 if type(prompt) == 'table' and #prompt > 0 then
   s.playing = true
   s.lastOutgoingAt = tonumber(ARGV[2])
+  if ARGV[4] and ARGV[4] ~= '' then s.playbackId = ARGV[4] end
   out = {'speak'}
   for i = 1, #prompt do out[#out + 1] = prompt[i] end
 else
@@ -454,6 +476,23 @@ redis.call('SET', KEYS[1], cjson.encode(s), 'EX', tonumber(ARGV[3]))
 local idx = 'voice:active:' .. s.inboxId .. ':' .. s.contactSourceId
 if redis.call('GET', idx) == s.callId then redis.call('EXPIRE', idx, tonumber(ARGV[3])) end
 return out
+`
+
+// KEYS[1]=call key; ARGV[1]='1' on / '0' off, [2]=ttl. 1 only when the flag
+// changed on a live call that is not hanging up; 0 otherwise.
+const SET_DTMF_COLLECT_LUA = `
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 0 end
+local s = cjson.decode(raw)
+if s.hangingUp then return 0 end
+local want = ARGV[1] == '1'
+local changed = (s.dtmfCollect == true) ~= want
+s.dtmfCollect = want
+redis.call('SET', KEYS[1], cjson.encode(s), 'EX', tonumber(ARGV[2]))
+local idx = 'voice:active:' .. s.inboxId .. ':' .. s.contactSourceId
+if redis.call('GET', idx) == s.callId then redis.call('EXPIRE', idx, tonumber(ARGV[2])) end
+if changed then return 1 end
+return 0
 `
 
 // KEYS[1]=call key; ARGV[1]=ttl. A webhook answered with a hang up. No-op when gone.
@@ -499,6 +538,7 @@ type VoiceCallClient = Redis & {
     conversationId: string,
     now: string,
     ttl: string,
+    playbackId: string,
   ) => Promise<string[]>
   voiceCallTakeNext: (
     callKey: string,
@@ -506,6 +546,8 @@ type VoiceCallClient = Redis & {
     now: string,
     holdCapMs: string,
     force: string,
+    finishedPlaybackId: string,
+    playbackId: string,
   ) => Promise<false | null | string[] | number[]>
   voiceCallFlushHeld: (
     callKey: string,
@@ -523,6 +565,7 @@ type VoiceCallClient = Redis & {
     max: string,
     now: string,
     ttl: string,
+    playbackId: string,
   ) => Promise<string[]>
   voiceCallAttachConversation: (
     callKey: string,
@@ -541,6 +584,11 @@ type VoiceCallClient = Redis & {
   ) => Promise<number>
   voiceCallClearInputExpectation: (
     callKey: string,
+    ttl: string,
+  ) => Promise<number>
+  voiceCallSetDtmfCollect: (
+    callKey: string,
+    on: string,
     ttl: string,
   ) => Promise<number>
   voiceCallMarkHangingUp: (callKey: string, ttl: string) => Promise<number>
@@ -622,6 +670,10 @@ function withVoiceCallScripts(client: Redis): VoiceCallClient {
       numberOfKeys: 1,
       lua: TAKE_HELD_ANSWER_LUA,
     })
+    client.defineCommand("voiceCallSetDtmfCollect", {
+      numberOfKeys: 1,
+      lua: SET_DTMF_COLLECT_LUA,
+    })
     client.defineCommand("voiceCallMarkHangingUp", {
       numberOfKeys: 1,
       lua: MARK_HANGING_UP_LUA,
@@ -650,6 +702,8 @@ function normalizeSession(raw: VoiceCallSession): VoiceCallSession {
     prompt: Array.isArray(raw.prompt) ? raw.prompt : null,
     promptBuild: Array.isArray(raw.promptBuild) ? raw.promptBuild : [],
     reprompts: typeof raw.reprompts === "number" ? raw.reprompts : 0,
+    playbackId: typeof raw.playbackId === "string" ? raw.playbackId : null,
+    dtmfCollect: raw.dtmfCollect === true,
   }
 }
 
@@ -701,6 +755,8 @@ export const voiceCallSessionStoreFactory = (
         prompt: null,
         promptBuild: [],
         reprompts: 0,
+        playbackId: null,
+        dtmfCollect: false,
       }
       const result = await client.voiceCallCreate(
         callKey(s.callId),
@@ -744,6 +800,7 @@ export const voiceCallSessionStoreFactory = (
       item: VoiceQueueItem,
       conversationId: string | null,
       now: number = Date.now(),
+      opts: { playbackId?: string } = {},
     ): Promise<VoiceDeliverResult> {
       const client = withVoiceCallScripts(await getRedisClient())
       const result = await client.voiceCallDeliver(
@@ -752,6 +809,7 @@ export const voiceCallSessionStoreFactory = (
         conversationId ?? "",
         String(now),
         ttl,
+        opts.playbackId ?? "",
       )
       const [outcome, ...rest] = Array.isArray(result) ? result : []
       if (outcome === "play") {
@@ -800,7 +858,11 @@ export const voiceCallSessionStoreFactory = (
       return { outcome: outcome === "queued" ? "queued" : "none" }
     },
 
-    /** Puts items that did not fit one live update back at the queue front. */
+    /**
+     * Puts items that did not fit one live update, or whose push failed, back
+     * at the queue front. A requeued hangup clears `hangingUp`: it never
+     * reached the line, so the next resume must take it.
+     */
     async requeueFront(callId: string, items: VoiceQueueItem[]): Promise<void> {
       if (items.length === 0) {
         return
@@ -822,6 +884,7 @@ export const voiceCallSessionStoreFactory = (
       callId: string,
       max: number,
       now: number = Date.now(),
+      opts: { playbackId?: string } = {},
     ): Promise<
       | { outcome: "speak"; texts: string[] }
       | { outcome: "listen" | "exhausted" | "none" }
@@ -832,6 +895,7 @@ export const voiceCallSessionStoreFactory = (
         String(max),
         String(now),
         ttl,
+        opts.playbackId ?? "",
       )
       if (outcome === "speak") {
         return { outcome, texts: texts.map(String) }
@@ -845,12 +909,20 @@ export const voiceCallSessionStoreFactory = (
     async takeNext(
       callId: string,
       now: number = Date.now(),
-      opts: { holdCapMs?: number; forceHeld?: boolean } = {},
+      opts: {
+        holdCapMs?: number
+        forceHeld?: boolean
+        /** AudioCodes: the playback that just finished; a mismatch is stale. */
+        finishedPlaybackId?: string
+        playbackId?: string
+      } = {},
     ): Promise<{
       items: VoiceQueueItem[]
       done: boolean
       /** The call is already hanging up: answer with a hang up. */
       hangingUp: boolean
+      /** `finishedPlaybackId` was not the current playback: nothing changed. */
+      stale?: boolean
     } | null> {
       const client = withVoiceCallScripts(await getRedisClient())
       const result = await client.voiceCallTakeNext(
@@ -859,6 +931,8 @@ export const voiceCallSessionStoreFactory = (
         String(now),
         String(opts.holdCapMs ?? VOICE_HOLD_CAP_MS),
         opts.forceHeld ? "1" : "0",
+        opts.finishedPlaybackId ?? "",
+        opts.playbackId ?? "",
       )
       if (!Array.isArray(result)) {
         return null
@@ -866,6 +940,9 @@ export const voiceCallSessionStoreFactory = (
       const [flag, ...encoded] = result
       if (Number(flag) === 2) {
         return { items: [], done: false, hangingUp: true }
+      }
+      if (Number(flag) === 3) {
+        return { items: [], done: false, hangingUp: false, stale: true }
       }
       return {
         items: parseItems(encoded),
@@ -949,6 +1026,21 @@ export const voiceCallSessionStoreFactory = (
       const client = withVoiceCallScripts(await getRedisClient())
       const result = await client.voiceCallTakeHeldAnswer(callKey(callId), ttl)
       return typeof result === "string" ? result : null
+    },
+
+    /**
+     * Turns the AudioCodes DTMF-collect flag on or off. True only when the
+     * flag changed on a live call that is not hanging up.
+     */
+    async setDtmfCollect(callId: string, on: boolean): Promise<boolean> {
+      const client = withVoiceCallScripts(await getRedisClient())
+      return (
+        (await client.voiceCallSetDtmfCollect(
+          callKey(callId),
+          on ? "1" : "0",
+          ttl,
+        )) === 1
+      )
     },
 
     /** A webhook answered with a hang up: later webhooks hang up too. */

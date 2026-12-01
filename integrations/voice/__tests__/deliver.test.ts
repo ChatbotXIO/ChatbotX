@@ -1,12 +1,21 @@
 import { isVoiceCallEndedError } from "@chatbotx.io/sdk"
 import { HttpResponse, http, server } from "@chatbotx.io/vitest-config/msw"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { contact, makeCtx, makeStore } from "./helpers"
+import {
+  contact,
+  makeAudioCodesCtx,
+  makeCtx,
+  makeLink,
+  makeStore,
+} from "./helpers"
 
 const store = vi.hoisted(() => ({}) as ReturnType<typeof makeStore>)
-vi.mock("@chatbotx.io/redis", () => ({
+const link = vi.hoisted(() => ({}) as ReturnType<typeof makeLink>)
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
   VOICE_HOLD_CAP_MS: 2000,
   voiceCallSessionStore: store,
+  voiceAudioCodesLink: link,
 }))
 const decryptText = vi.hoisted(() => vi.fn(async () => "token"))
 vi.mock("@chatbotx.io/encryption", () => ({
@@ -46,6 +55,7 @@ beforeEach(() => {
   decryptText.mockReset()
   decryptText.mockResolvedValue("token")
   Object.assign(store, makeStore())
+  Object.assign(link, makeLink())
   store.findActiveCallId.mockResolvedValue("CA1")
 })
 
@@ -559,5 +569,128 @@ describe("voice deliver", () => {
     expect(r).toEqual({ messageIds: [], sentCount: 0 })
     expect(store.deliver).not.toHaveBeenCalled()
     expect(bodies).toHaveLength(0)
+  })
+})
+
+describe("voice deliver (audiocodes)", () => {
+  const send = (extra: Record<string, unknown> = {}, text = "Hello caller") =>
+    deliver(makeAudioCodesCtx(), {
+      contact,
+      conversationId: "conv-1",
+      messageId: "msg-1",
+      texts: [text],
+      ...extra,
+    })
+
+  it("idle call: pushes one message frame and stamps the playbackId", async () => {
+    store.deliver.mockResolvedValue("play")
+
+    const r = await send()
+
+    const opts = store.deliverItem.mock.calls[0]?.[4] as { playbackId: string }
+    expect(opts.playbackId).toEqual(expect.any(String))
+    expect(link.push).toHaveBeenCalledTimes(1)
+    expect(link.push).toHaveBeenCalledWith("CA1", [
+      { type: "message", id: opts.playbackId, text: "Hello caller" },
+    ])
+    expect(r).toEqual({ messageIds: ["CA1:msg-1"], sentCount: 1 })
+  })
+
+  it("busy call: queues and pushes nothing", async () => {
+    store.deliver.mockResolvedValue("queued")
+    await send()
+    expect(link.push).not.toHaveBeenCalled()
+  })
+
+  it("precedesStepQuestion text is not held on audiocodes", async () => {
+    store.deliver.mockResolvedValue("play")
+
+    await send({ awaitingStepAnswer: true, precedesStepQuestion: true })
+
+    const item = store.deliverItem.mock.calls[0]?.[1] as Record<string, unknown>
+    expect(item).not.toHaveProperty("held")
+    expect(item).toMatchObject({ pendingAnswer: true, promptPart: true })
+    expect(link.push).toHaveBeenCalled()
+  })
+
+  it("awaitingStepAnswer turns collect on once", async () => {
+    store.deliver.mockResolvedValue("play")
+    store.setDtmfCollect
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false)
+
+    await send({ awaitingStepAnswer: true })
+    expect(link.push).toHaveBeenCalledTimes(2)
+    expect(link.push.mock.calls[0]?.[1]).toEqual([
+      {
+        type: "event",
+        name: "config",
+        sessionParams: {
+          dtmfCollect: true,
+          dtmfCollectSubmitDigit: "",
+          dtmfCollectInterDigitTimeoutMS: 3000,
+          dtmfCollectMaxDigits: 30,
+        },
+      },
+    ])
+    expect(link.push.mock.calls[1]?.[1]?.[0]).toMatchObject({ type: "message" })
+
+    await send({ awaitingStepAnswer: true })
+    expect(link.push).toHaveBeenCalledTimes(3)
+    expect(link.push.mock.calls[2]?.[1]?.[0]).toMatchObject({ type: "message" })
+  })
+
+  it("no active call throws VoiceCallEndedError", async () => {
+    store.findActiveCallId.mockResolvedValue(null)
+    await expect(send()).rejects.toSatisfy(isVoiceCallEndedError)
+  })
+
+  it("a missing call throws VoiceCallEndedError", async () => {
+    store.deliver.mockResolvedValue("missing")
+    await expect(send()).rejects.toSatisfy(isVoiceCallEndedError)
+  })
+
+  it("a failed collect config push rolls the collect flag back", async () => {
+    store.deliver.mockResolvedValue("play")
+    link.push.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(send({ awaitingStepAnswer: true })).rejects.toThrow(
+      "redis down",
+    )
+
+    expect(store.setDtmfCollect).toHaveBeenNthCalledWith(1, "CA1", true)
+    expect(store.setDtmfCollect).toHaveBeenNthCalledWith(2, "CA1", false)
+    expect(store.deliverItem).not.toHaveBeenCalled()
+  })
+
+  it("a failed push puts the played items back at the front and reports the send done", async () => {
+    // The batch is safe in the queue (the next noUserInput resume speaks it):
+    // rethrowing would retry the send and queue the same text a second time.
+    store.deliver.mockResolvedValue("play")
+    link.push.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(send()).resolves.toMatchObject({ sentCount: 1 })
+
+    expect(store.requeueFront).toHaveBeenCalledWith("CA1", [
+      { kind: "say", text: "Hello caller", digitMap: {} },
+    ])
+  })
+
+  it("a failed push whose requeue also fails rethrows the push error", async () => {
+    store.deliver.mockResolvedValue("play")
+    link.push.mockRejectedValueOnce(new Error("redis down"))
+    store.requeueFront.mockRejectedValueOnce(new Error("still down"))
+
+    await expect(send()).rejects.toThrow("redis down")
+  })
+
+  it("a long text is not split", async () => {
+    store.deliver.mockResolvedValue("play")
+    const text = "This is a long sentence. ".repeat(600).trim()
+
+    await send({}, text)
+
+    expect(store.deliverItem).toHaveBeenCalledTimes(1)
+    expect(link.push.mock.calls[0]?.[1]?.[0]).toMatchObject({ text })
   })
 })

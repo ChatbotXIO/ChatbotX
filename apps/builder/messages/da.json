@@ -4599,7 +4599,28 @@
         "trunkAttached": "Dirigeres af en SIP-trunk. Fjern det fra trunken i Twilio først.",
         "duplicated": "Allerede forbundet i dette eller et andet workspace.",
         "unknown": "Noget gik galt. Prøv igen."
-      }
+      },
+      "providerLabel": "Udbyder",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Indtast de telefonnumre, som opkaldere ringer til (LiveHub-numrene, der er dirigeret til din bot), i internationalt format. Hvert nummer bliver sin egen Voice-indbakke.",
+      "phoneNumbersLabel": "Telefonnumre",
+      "addNumber": "Tilføj nummer",
+      "removeNumber": "Fjern nummer",
+      "invalidPhoneNumber": "Brug internationalt format, for eksempel +15551234567.",
+      "botUrlLabel": "Bot-URL",
+      "tokenLabel": "Sikkerhedstoken",
+      "tokenShownOnce": "Kopiér dette token nu. Det vises kun én gang og kan ikke læses igen.",
+      "tokenPrefixInfo": "Det nuværende token starter med {prefix}",
+      "tokenRegenerated": "Nyt token genereret.",
+      "regenerateTitle": "Generér token igen?",
+      "regenerateWarning": "Det nuværende token holder op med at virke med det samme. Opdatér det i LiveHub, ellers fejler opkaldene.",
+      "endpointTitle": "LiveHub-forbindelse",
+      "stepsTitle": "Opsæt LiveHub",
+      "liveHubStep1": "Åbn Bot connections, og vælg Add.",
+      "liveHubStep2": "Vælg \"AudioCodes Bot API\", og vælg HTTP-tilstand.",
+      "liveHubStep3": "Indsæt bot-URL'en og sikkerhedstokenet ovenfra.",
+      "liveHubStep4": "Rut dine numre til denne bot. DTMF kræver ingen indstilling."
     }
   },
   "workspace": {

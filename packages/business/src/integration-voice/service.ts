@@ -19,12 +19,18 @@ import { connectionStateService } from "../connection/state-service"
 import { ChatbotXException } from "../errors"
 import { inboxService } from "../inbox/service"
 import { logger } from "../logger"
+import {
+  type EnsureAudioCodesEndpointResult,
+  voiceAudioCodesEndpointService,
+} from "./audiocodes-endpoint"
 
 export type VoiceNumberConnectResult = {
   phoneNumber: string
   status: "connected" | "duplicated" | "failed"
   inboxId?: string
   error?: string
+  /** `connected` because this workspace already held the number: nothing changed. */
+  alreadyConnected?: true
 }
 
 const ALREADY_CONNECTED_CODE = "connectionAlreadyConnected"
@@ -265,6 +271,136 @@ class VoiceIntegrationService extends BaseService {
   }
 
   /**
+   * Records each AudioCodes number as its own `voice` inbox (one transaction
+   * per number). There is no provider call: AudioCodes reaches us through the
+   * workspace endpoint credential, which is minted once after at least one
+   * number connected. `endpoint` is null when nothing connected.
+   *
+   * Retry contract: the numbers commit one by one before the endpoint is
+   * ensured. If `ensure` throws, this rejects and the caller loses `results`,
+   * but the numbers stay connected. Calling again is safe: held numbers come
+   * back `connected` with their existing inbox (no extra quota) and `ensure`
+   * runs again, so the retry returns the endpoint.
+   */
+  async connectAudioCodesNumbers(input: {
+    workspaceId: string
+    ownerId: string
+    phoneNumbers: string[]
+  }): Promise<{
+    results: VoiceNumberConnectResult[]
+    endpoint: EnsureAudioCodesEndpointResult | null
+  }> {
+    const results: VoiceNumberConnectResult[] = []
+    for (const phoneNumber of input.phoneNumbers) {
+      results.push(
+        await this.connectOneAudioCodesNumber({ ...input, phoneNumber }),
+      )
+    }
+    const endpoint = results.some((r) => r.status === "connected")
+      ? await voiceAudioCodesEndpointService.ensure({
+          workspaceId: input.workspaceId,
+        })
+      : null
+    return { results, endpoint }
+  }
+
+  private async connectOneAudioCodesNumber(input: {
+    workspaceId: string
+    ownerId: string
+    phoneNumber: string
+  }): Promise<VoiceNumberConnectResult> {
+    const { workspaceId, ownerId, phoneNumber } = input
+
+    try {
+      const taken = await db.query.integrationVoiceModel.findFirst({
+        where: { phoneNumber },
+      })
+      if (taken) {
+        if (
+          taken.workspaceId === workspaceId &&
+          taken.provider === "audiocodes"
+        ) {
+          return {
+            phoneNumber,
+            status: "connected",
+            inboxId: taken.inboxId,
+            alreadyConnected: true,
+          }
+        }
+        return { phoneNumber, status: "duplicated" }
+      }
+
+      const quotaConsumption: ConnectionQuotaConsumption = {
+        consumed: false,
+        workspaceUsageIncremented: false,
+      }
+      const inboxId = await withQuotaCompensation(
+        {
+          ownerId,
+          quotaConsumption,
+          context: { provider: "voice", phoneNumber },
+        },
+        () =>
+          db.transaction(async (tx) => {
+            const existing = await connectionRepository.findByProviderSourceId(
+              { workspaceId, provider: "voice", sourceId: phoneNumber },
+              tx,
+            )
+            const { inbox } = await inboxService.create({
+              tx,
+              ownerId,
+              data: {
+                workspaceId,
+                name: phoneNumber,
+                channel: integrationTypes.enum.voice,
+                sourceId: phoneNumber,
+              },
+              skipQuota: true,
+            })
+            await upsertConnectionRow({
+              tx,
+              workspaceId,
+              provider: "voice",
+              kind: "channel",
+              descriptor: { sourceId: phoneNumber, displayName: phoneNumber },
+              auth: { authType: "custom", provider: "audiocodes" },
+              extraConfig: {
+                provider: "audiocodes",
+                providerNumberId: null,
+                previousVoiceConfig: null,
+              },
+              existing,
+              store: CONNECTION_STORE_BINDINGS.voice as NonNullable<
+                (typeof CONNECTION_STORE_BINDINGS)["voice"]
+              >,
+              ownerId,
+              quotaConsumption,
+              inboxId: inbox.id,
+            })
+            return inbox.id
+          }),
+      )
+      return { phoneNumber, status: "connected", inboxId }
+    } catch (err) {
+      if (
+        err instanceof ChatbotXException &&
+        err.code === ALREADY_CONNECTED_CODE
+      ) {
+        return { phoneNumber, status: "duplicated" }
+      }
+      logger.error(
+        { err, workspaceId, phoneNumber },
+        "voiceIntegrationService: failed to connect AudioCodes number",
+      )
+      return {
+        phoneNumber,
+        status: "failed",
+        error: err instanceof Error ? err.message : "Unknown error",
+      }
+    }
+  }
+
+  /**
    * Saves new credentials on a number this workspace already holds and points
    * the number at its existing inbox again. `previousVoiceConfig` is left out
    * of the config on purpose: the number points at us now, so re-reading it
@@ -375,6 +511,10 @@ class VoiceIntegrationService extends BaseService {
         inboxId,
         workspaceId,
         ownerId,
+        tx: client,
+      })
+      await voiceAudioCodesEndpointService.deleteIfNoAudioCodesNumbers({
+        workspaceId,
         tx: client,
       })
     }

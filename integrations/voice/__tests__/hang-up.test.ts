@@ -1,11 +1,20 @@
 import { HttpResponse, http, server } from "@chatbotx.io/vitest-config/msw"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { contact, makeCtx, makeStore } from "./helpers"
+import {
+  contact,
+  makeAudioCodesCtx,
+  makeCtx,
+  makeLink,
+  makeStore,
+} from "./helpers"
 
 const store = vi.hoisted(() => ({}) as ReturnType<typeof makeStore>)
-vi.mock("@chatbotx.io/redis", () => ({
+const link = vi.hoisted(() => ({}) as ReturnType<typeof makeLink>)
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
   VOICE_HOLD_CAP_MS: 2000,
   voiceCallSessionStore: store,
+  voiceAudioCodesLink: link,
 }))
 vi.mock("@chatbotx.io/encryption", () => ({
   encryptUtils: { decryptText: vi.fn(async () => "token") },
@@ -18,6 +27,7 @@ const HELD_THEN_HANGUP = /<Say[^>]*>Enter your number\.<\/Say><Hangup\/>/
 
 beforeEach(() => {
   Object.assign(store, makeStore())
+  Object.assign(link, makeLink())
 })
 
 describe("voice hangUpCall", () => {
@@ -83,5 +93,63 @@ describe("voice hangUpCall", () => {
       hangUpCall({ ctx: makeCtx(), data: { contact } }),
     ).resolves.toBeUndefined()
     expect(store.deliver).not.toHaveBeenCalled()
+  })
+})
+
+describe("voice hangUpCall (audiocodes)", () => {
+  it("idle: pushes [hangup] with a playbackId and no Twilio call", async () => {
+    store.findActiveCallId.mockResolvedValue("call-1")
+    store.deliver.mockResolvedValue("play")
+
+    await hangUpCall({ ctx: makeAudioCodesCtx(), data: { contact } })
+
+    expect(store.deliverItem).toHaveBeenCalledWith(
+      "call-1",
+      { kind: "hangup" },
+      null,
+      expect.any(Number),
+      { playbackId: expect.any(String) },
+    )
+    expect(link.push).toHaveBeenCalledWith("call-1", [
+      { type: "event", name: "hangup" },
+    ])
+  })
+
+  it("idle: speaks played text before the hangup", async () => {
+    store.findActiveCallId.mockResolvedValue("call-1")
+    store.deliverItem.mockResolvedValueOnce({
+      outcome: "play",
+      played: [{ kind: "say", text: "Bye", digitMap: {} }, { kind: "hangup" }],
+    } as never)
+
+    await hangUpCall({ ctx: makeAudioCodesCtx(), data: { contact } })
+
+    expect(link.push).toHaveBeenCalledWith("call-1", [
+      { type: "message", id: expect.any(String), text: "Bye" },
+      { type: "event", name: "hangup" },
+    ])
+  })
+
+  it("a failed push puts the hangup back at the front without rethrowing", async () => {
+    store.findActiveCallId.mockResolvedValue("call-1")
+    store.deliver.mockResolvedValue("play")
+    link.push.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(
+      hangUpCall({ ctx: makeAudioCodesCtx(), data: { contact } }),
+    ).resolves.toBeUndefined()
+
+    expect(store.requeueFront).toHaveBeenCalledWith("call-1", [
+      { kind: "hangup" },
+    ])
+  })
+
+  it("busy: queues the hangup", async () => {
+    store.findActiveCallId.mockResolvedValue("call-1")
+    store.deliver.mockResolvedValue("queued")
+
+    await hangUpCall({ ctx: makeAudioCodesCtx(), data: { contact } })
+
+    expect(link.push).not.toHaveBeenCalled()
   })
 })

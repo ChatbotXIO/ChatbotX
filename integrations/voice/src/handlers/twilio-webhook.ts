@@ -12,6 +12,14 @@ import {
   speakTwiml,
 } from "../twilio/twiml"
 import { type VoiceTwilioAction, voiceTwilioUrl } from "../twilio/urls"
+import {
+  hasMenu,
+  IDLE_HANGUP_MS,
+  isAnswer,
+  keypadDecision,
+  MAX_REPROMPTS,
+  PENDING_HANGUP_MS,
+} from "./call-rules"
 
 /** `X-Twilio-Signature` did not match; the route answers 403. */
 export class TwilioSignatureError extends SdkException {
@@ -50,12 +58,6 @@ type Session = NonNullable<
 
 /** Confidence-0 recognitions this soon after an interrupting update are noise. */
 const SPURIOUS_SPEECH_WINDOW_MS = 2000
-/** No outgoing message for this long with nothing pending → hang up. */
-const IDLE_HANGUP_MS = 10_000
-/** Re-prompts of a pending question on silence before the call hangs up. */
-const MAX_REPROMPTS = 2
-/** A pending quick-reply menu keeps the call listening at most this long. */
-const PENDING_HANGUP_MS = 60_000
 /** "Playing" with no outgoing activity this long means a failed update. */
 const STALE_PLAYING_MS = 15_000
 
@@ -144,9 +146,6 @@ const enqueueInbound = async (
       payload,
     },
   })
-
-const hasMenu = (session: Pick<Session, "digitMap">) =>
-  Object.keys(session.digitMap).length > 0
 
 /** Whether a Get User Data question is pending; read at most once per request. */
 const hasPendingChallenge = (
@@ -337,11 +336,6 @@ const endedOnHash = (ctx: Ctx): boolean => {
   return ctx.speakMode === "keypadAnswer"
 }
 
-/** A complete answer (not a quick-reply choice) to a Get User Data question. */
-const isAnswer = (payload: VoiceInboundPayload): boolean =>
-  payload.kind === "speech" ||
-  (payload.kind === "digits" && payload.quickReplyPostback === null)
-
 /**
  * Keys while a Get User Data question is pending. An answer may be typed
  * across several documents (a key ends the current one), so keys not ended
@@ -351,38 +345,42 @@ const isAnswer = (payload: VoiceInboundPayload): boolean =>
  * the question and drops it (the caller starts over).
  * `#` is detected with Twilio's `FinishedOnKey` request parameter (see
  * {@link endedOnHash}). A lone digit mapped to a quick reply, with nothing
- * buffered and not ended by `#`, still picks that reply. Null: the keys were
- * buffered, nothing to submit yet.
+ * buffered and not ended by `#`, still picks that reply (see
+ * {@link keypadDecision}). Null: the keys were buffered, nothing to submit yet.
  */
+// Counterpart: `keypadAnswerPayload` in audiocodes-bot.ts (differs on purpose:
+// `#` detection and timing); mirror changes.
 const keypadAnswerPayload = async (
   ctx: Ctx,
   session: Session,
   digits: string,
 ): Promise<VoiceInboundPayload | null> => {
-  const finishedOnHash = endedOnHash(ctx)
-  const postback =
-    !finishedOnHash && session.keyBuffer === "" && digits.length === 1
-      ? session.digitMap[digits]
-      : undefined
-  if (postback) {
-    return {
-      kind: "digits",
-      ...payloadBase(ctx),
-      digits,
-      quickReplyPostback: postback,
+  const decision = keypadDecision({
+    session,
+    digits,
+    finishedOnHash: endedOnHash(ctx),
+  })
+  switch (decision.kind) {
+    case "quickReply":
+      return {
+        kind: "digits",
+        ...payloadBase(ctx),
+        digits,
+        quickReplyPostback: decision.postback,
+      }
+    case "submit": {
+      const buffered = await voiceCallSessionStore.takeKeys(ctx.callId)
+      return {
+        kind: "digits",
+        ...payloadBase(ctx),
+        digits: `${buffered}${digits}`,
+        quickReplyPostback: null,
+      }
     }
+    default:
+      await voiceCallSessionStore.appendKeys(ctx.callId, digits)
+      return null
   }
-  if (finishedOnHash) {
-    const buffered = await voiceCallSessionStore.takeKeys(ctx.callId)
-    return {
-      kind: "digits",
-      ...payloadBase(ctx),
-      digits: `${buffered}${digits}`,
-      quickReplyPostback: null,
-    }
-  }
-  await voiceCallSessionStore.appendKeys(ctx.callId, digits)
-  return null
 }
 
 /** The inbound payload for a gather, or null when the input is ignored. */
@@ -490,6 +488,8 @@ async function onNext(ctx: Ctx): Promise<string> {
   return await resumeFromQueue(ctx)
 }
 
+// Counterpart: `onNoUserInput` in audiocodes-bot.ts (silence tick) has its own
+// copy of this decision; they differ on purpose (TwiML vs frames), mirror changes.
 async function onSilence(ctx: Ctx): Promise<string> {
   const session = await voiceCallSessionStore.get(ctx.callId)
   if (!session || session.hangingUp) {

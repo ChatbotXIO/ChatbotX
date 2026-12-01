@@ -1,6 +1,12 @@
 import { voiceCallSessionStore } from "@chatbotx.io/redis"
 import type { ConversationHandlers } from "@chatbotx.io/sdk"
-import { getVoiceInboxId, twilioCredsFromAuth } from "../../lib/context"
+import { createId } from "@chatbotx.io/utils"
+import { pushPlayed } from "../../audiocodes/push"
+import {
+  getVoiceInboxId,
+  twilioCredsFromAuth,
+  voiceProviderFromAuth,
+} from "../../lib/context"
 import type { VoiceAuthValue } from "../../schema"
 import { hangupTwiml } from "../../twilio/twiml"
 import { updateLiveCall } from "../message/deliver"
@@ -19,6 +25,20 @@ export const hangUpCall: NonNullable<
     data.contact.sourceId,
   )
   if (!callId) {
+    return
+  }
+  if (voiceProviderFromAuth(ctx.auth) === "audiocodes") {
+    const playbackId = createId()
+    const result = await voiceCallSessionStore.deliverItem(
+      callId,
+      { kind: "hangup" },
+      null,
+      Date.now(),
+      { playbackId },
+    )
+    if (result.outcome === "play") {
+      await pushPlayed(callId, result.played, playbackId)
+    }
     return
   }
   // Resolved first so a config error never leaves the session "playing".

@@ -541,6 +541,36 @@ describe.skipIf(!redisUrl)("voice call session store against Redis", () => {
     ])
   })
 
+  test("requeueFront of a batch ending in a hangup clears hangingUp so a resume speaks it", async () => {
+    const base = await make()
+    // "a" is playing, so the goodbye and the hangup queue behind it.
+    await store.deliverItem(base.callId, say("a"), null)
+    await store.deliverItem(base.callId, say("Goodbye"), null)
+    await store.deliverItem(base.callId, { kind: "hangup" }, null)
+    const batch = await store.takeNext(base.callId)
+    expect(batch?.items).toEqual([say("Goodbye"), { kind: "hangup" }])
+    expect((await store.get(base.callId))?.hangingUp).toBe(true)
+
+    // The push of that batch failed: it goes back, never reached the line.
+    await store.requeueFront(base.callId, batch?.items ?? [])
+    expect((await store.get(base.callId))?.hangingUp).toBe(false)
+
+    const resumed = await store.takeNext(base.callId)
+    expect(resumed?.items).toEqual([
+      { ...say("Goodbye"), noted: true },
+      { kind: "hangup", noted: true },
+    ])
+    expect((await store.get(base.callId))?.hangingUp).toBe(true)
+  })
+
+  test("requeueFront without a hangup leaves hangingUp as it was", async () => {
+    const base = await make()
+    await store.deliverItem(base.callId, say("a"), null)
+    await store.markHangingUp(base.callId)
+    await store.requeueFront(base.callId, [say("b")])
+    expect((await store.get(base.callId))?.hangingUp).toBe(true)
+  })
+
   test("reprompt: speaks the recorded prompt twice, drops the key buffer, then is exhausted", async () => {
     const base = await make()
     expect(await store.reprompt(base.callId, 2, 1)).toEqual({
@@ -584,5 +614,103 @@ describe.skipIf(!redisUrl)("voice call session store against Redis", () => {
       outcome: "none",
     })
     expect((await store.get(base.callId))?.reprompts).toBe(0)
+  })
+
+  test("deliverItem stamps the playbackId on play and leaves it on queued", async () => {
+    const base = await make()
+    const first = await store.deliverItem(base.callId, say("a"), null, 1, {
+      playbackId: "pb1",
+    })
+    expect(first.outcome).toBe("play")
+    expect((await store.get(base.callId))?.playbackId).toBe("pb1")
+    const second = await store.deliverItem(base.callId, say("b"), null, 2, {
+      playbackId: "pb2",
+    })
+    expect(second.outcome).toBe("queued")
+    const s = await store.get(base.callId)
+    expect(s?.playbackId).toBe("pb1")
+    expect(s?.queue).toEqual([say("b")])
+  })
+
+  test("takeNext with the current finishedPlaybackId pops the next batch and stamps the new playbackId", async () => {
+    const base = await make()
+    await store.deliverItem(base.callId, say("a"), null, 1, {
+      playbackId: "pb1",
+    })
+    await store.deliver(base.callId, say("b"), null)
+    const r = await store.takeNext(base.callId, 5, {
+      finishedPlaybackId: "pb1",
+      playbackId: "pb2",
+    })
+    expect(r).toEqual({ items: [say("b")], done: false, hangingUp: false })
+    expect((await store.get(base.callId))?.playbackId).toBe("pb2")
+  })
+
+  test("takeNext with a stale finishedPlaybackId changes nothing", async () => {
+    const base = await make()
+    await store.deliverItem(base.callId, say("a"), null, 1, {
+      playbackId: "pb1",
+    })
+    await store.deliver(base.callId, say("b"), null)
+    const before = await store.get(base.callId)
+    const r = await store.takeNext(base.callId, 5, {
+      finishedPlaybackId: "old",
+      playbackId: "pb2",
+    })
+    expect(r).toEqual({ items: [], done: false, hangingUp: false, stale: true })
+    const after = await store.get(base.callId)
+    expect(after?.queue).toHaveLength(1)
+    expect(after?.playbackId).toBe("pb1")
+    expect(after).toEqual(before)
+  })
+
+  test("takeNext done clears playbackId", async () => {
+    const base = await make()
+    await store.deliverItem(base.callId, say("a"), null, 1, {
+      playbackId: "pb1",
+    })
+    const r = await store.takeNext(base.callId, 5, {
+      finishedPlaybackId: "pb1",
+    })
+    expect(r?.done).toBe(true)
+    const s = await store.get(base.callId)
+    expect(s?.playbackId).toBeNull()
+    expect(s?.playing).toBe(false)
+  })
+
+  test("reprompt speak stamps playbackId", async () => {
+    const base = await make()
+    await store.deliverItem(base.callId, instruction(), null)
+    await store.deliverItem(base.callId, question(), null)
+    expect(
+      (await store.reprompt(base.callId, 2, 10, { playbackId: "pbR" })).outcome,
+    ).toBe("speak")
+    expect((await store.get(base.callId))?.playbackId).toBe("pbR")
+  })
+
+  test("setDtmfCollect returns true only on change and false when hanging up or gone", async () => {
+    const base = await make()
+    expect((await store.get(base.callId))?.dtmfCollect).toBe(false)
+    expect(await store.setDtmfCollect(base.callId, false)).toBe(false)
+    expect(await store.setDtmfCollect(base.callId, true)).toBe(true)
+    expect(await store.setDtmfCollect(base.callId, true)).toBe(false)
+    expect((await store.get(base.callId))?.dtmfCollect).toBe(true)
+    expect(await store.setDtmfCollect(base.callId, false)).toBe(true)
+    await store.markHangingUp(base.callId)
+    expect(await store.setDtmfCollect(base.callId, true)).toBe(false)
+    expect(await store.setDtmfCollect("CA-none", true)).toBe(false)
+  })
+
+  test("a session written before the change reads playbackId null and dtmfCollect false", async () => {
+    const base = await make()
+    const raw = JSON.parse(
+      (await client.get(`voice:call:${base.callId}`)) ?? "",
+    )
+    raw.playbackId = undefined
+    raw.dtmfCollect = undefined
+    await client.set(`voice:call:${base.callId}`, JSON.stringify(raw), "EX", 60)
+    const s = await store.get(base.callId)
+    expect(s?.playbackId).toBeNull()
+    expect(s?.dtmfCollect).toBe(false)
   })
 })

@@ -4659,6 +4659,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "voiceChannels.connectAudioCodes",
+    "path": "/v1/voice-channels/audiocodes",
+  },
+  {
+    "method": "POST",
     "operationId": "voiceChannels.connectTwilio",
     "path": "/v1/voice-channels/twilio",
   },
@@ -4669,6 +4674,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "voiceChannels.getAudioCodesEndpoint",
+    "path": "/v1/voice-channels/audiocodes/endpoint",
+  },
+  {
+    "method": "GET",
     "operationId": "voiceChannels.list",
     "path": "/v1/voice-channels",
   },
@@ -4676,6 +4686,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "voiceChannels.listTwilioNumbers",
     "path": "/v1/voice-channels/twilio/numbers",
+  },
+  {
+    "method": "POST",
+    "operationId": "voiceChannels.regenerateAudioCodesToken",
+    "path": "/v1/voice-channels/audiocodes/token",
   },
   {
     "method": "POST",

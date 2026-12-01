@@ -10,7 +10,11 @@ const {
   mockEncryptText,
   mockDecryptText,
   mockDisconnectInbox,
+  mockEnsureEndpoint,
+  mockDeleteEndpoint,
 } = vi.hoisted(() => ({
+  mockEnsureEndpoint: vi.fn(),
+  mockDeleteEndpoint: vi.fn(async () => undefined),
   mockDisconnectInbox: vi.fn(),
   mockCreateInbox: vi.fn(),
   mockFindFirst: vi.fn(),
@@ -54,6 +58,12 @@ vi.mock("../src/connection/state-service", () => ({
 }))
 vi.mock("../src/inbox/service", () => ({
   inboxService: { create: mockCreateInbox },
+}))
+vi.mock("../src/integration-voice/audiocodes-endpoint", () => ({
+  voiceAudioCodesEndpointService: {
+    ensure: mockEnsureEndpoint,
+    deleteIfNoAudioCodesNumbers: mockDeleteEndpoint,
+  },
 }))
 vi.mock("../src/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
@@ -312,5 +322,159 @@ describe("voiceIntegrationService", () => {
       auth,
     } as never)
     expect(token).toBe("secret-token")
+  })
+
+  describe("audiocodes", () => {
+    const connect = (phoneNumbers: string[]) =>
+      voiceIntegrationService.connectAudioCodesNumbers({
+        workspaceId: "ws-1",
+        ownerId: "owner-1",
+        phoneNumbers,
+      })
+
+    test("connects two audiocodes numbers as two voice inboxes and mints the endpoint once", async () => {
+      mockEnsureEndpoint
+        .mockResolvedValueOnce({
+          created: true,
+          token: "cbx_voice_x",
+          tokenPrefix: "cbx_voice_x12",
+        })
+        .mockResolvedValueOnce({ created: false, tokenPrefix: "cbx_voice_x12" })
+      const first = await connect(["+15550000001", "+15550000002"])
+      expect(first.results).toEqual([
+        {
+          phoneNumber: "+15550000001",
+          status: "connected",
+          inboxId: "inbox-1",
+        },
+        {
+          phoneNumber: "+15550000002",
+          status: "connected",
+          inboxId: "inbox-2",
+        },
+      ])
+      expect(first.endpoint).toEqual({
+        created: true,
+        token: "cbx_voice_x",
+        tokenPrefix: "cbx_voice_x12",
+      })
+      expect(mockCreateInbox.mock.calls[0][0]).toMatchObject({
+        skipQuota: true,
+        data: { channel: "voice", name: "+15550000001" },
+      })
+      expect(mockUpsertConnectionRow.mock.calls[0][0]).toMatchObject({
+        auth: { authType: "custom", provider: "audiocodes" },
+        extraConfig: {
+          provider: "audiocodes",
+          providerNumberId: null,
+          previousVoiceConfig: null,
+        },
+      })
+      const second = await connect(["+15550000003"])
+      expect(second.endpoint).toEqual({
+        created: false,
+        tokenPrefix: "cbx_voice_x12",
+      })
+      expect(mockEnsureEndpoint).toHaveBeenCalledTimes(2)
+    })
+
+    test("reconnecting an audiocodes number of this workspace is connected with the same inbox and no extra quota", async () => {
+      mockFindFirst.mockResolvedValueOnce({
+        id: "integration-9",
+        workspaceId: "ws-1",
+        provider: "audiocodes",
+        inboxId: "inbox-9",
+      })
+      mockEnsureEndpoint.mockResolvedValueOnce({
+        created: false,
+        tokenPrefix: "p",
+      })
+      const { results } = await connect(["+15550000001"])
+      expect(results).toEqual([
+        {
+          phoneNumber: "+15550000001",
+          status: "connected",
+          inboxId: "inbox-9",
+          alreadyConnected: true,
+        },
+      ])
+      expect(mockCreateInbox).not.toHaveBeenCalled()
+      expect(mockUpsertConnectionRow).not.toHaveBeenCalled()
+    })
+
+    test("a number held by another workspace or by twilio is duplicated", async () => {
+      mockFindFirst
+        .mockResolvedValueOnce({
+          id: "a",
+          workspaceId: "ws-2",
+          provider: "audiocodes",
+        })
+        .mockResolvedValueOnce({
+          id: "b",
+          workspaceId: "ws-1",
+          provider: "twilio",
+        })
+      const { results, endpoint } = await connect([
+        "+15550000001",
+        "+15550000002",
+      ])
+      expect(results.map((r) => r.status)).toEqual(["duplicated", "duplicated"])
+      expect(mockCreateInbox).not.toHaveBeenCalled()
+      expect(mockEnsureEndpoint).not.toHaveBeenCalled()
+      expect(endpoint).toBeNull()
+    })
+
+    test("when ensure throws the call rejects, and a retry returns the numbers connected with the endpoint", async () => {
+      mockEnsureEndpoint.mockRejectedValueOnce(new Error("db down"))
+      await expect(connect(["+15550000001"])).rejects.toThrow("db down")
+      expect(mockCreateInbox).toHaveBeenCalledTimes(1)
+
+      mockFindFirst.mockResolvedValueOnce({
+        id: "integration-1",
+        workspaceId: "ws-1",
+        provider: "audiocodes",
+        inboxId: "inbox-1",
+      })
+      mockEnsureEndpoint.mockResolvedValueOnce({
+        created: true,
+        token: "cbx_voice_t",
+        tokenPrefix: "cbx_voice_t12",
+      })
+      const retry = await connect(["+15550000001"])
+      expect(retry.results).toEqual([
+        {
+          phoneNumber: "+15550000001",
+          status: "connected",
+          inboxId: "inbox-1",
+          alreadyConnected: true,
+        },
+      ])
+      expect(retry.endpoint).toMatchObject({ created: true })
+      expect(mockCreateInbox).toHaveBeenCalledTimes(1)
+    })
+
+    test("a failing number is reported failed and does not mint the endpoint", async () => {
+      mockCreateInbox.mockRejectedValueOnce(new Error("boom"))
+      const { results, endpoint } = await connect(["+15550000001"])
+      expect(results).toEqual([
+        { phoneNumber: "+15550000001", status: "failed", error: "boom" },
+      ])
+      expect(endpoint).toBeNull()
+    })
+
+    test("disconnecting a number checks whether the endpoint is still needed in the same transaction", async () => {
+      await voiceIntegrationService.disconnect({
+        workspaceId: "ws-1",
+        id: "integration-1",
+        inboxId: "inbox-1",
+        ownerId: "owner-1",
+      })
+      expect(mockDeleteEndpoint).toHaveBeenCalledWith(
+        expect.objectContaining({ workspaceId: "ws-1", tx: expect.anything() }),
+      )
+      expect(mockDeleteEndpoint.mock.calls[0][0].tx).toBe(
+        mockDisconnectInbox.mock.calls[0][0].tx,
+      )
+    })
   })
 })

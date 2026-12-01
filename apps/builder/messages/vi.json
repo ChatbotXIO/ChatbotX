@@ -1478,7 +1478,28 @@
         "trunkAttached": "Được định tuyến bởi SIP trunk. Hãy gỡ số khỏi trunk trong Twilio trước.",
         "duplicated": "Đã được kết nối trong không gian làm việc này hoặc một không gian khác.",
         "unknown": "Đã xảy ra lỗi. Vui lòng thử lại."
-      }
+      },
+      "providerLabel": "Nhà cung cấp",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Nhập các số điện thoại mà người gọi sẽ quay tới (các số LiveHub được định tuyến tới bot của bạn), theo định dạng quốc tế. Mỗi số trở thành một hộp thư Voice riêng.",
+      "phoneNumbersLabel": "Số điện thoại",
+      "addNumber": "Thêm số",
+      "removeNumber": "Xóa số",
+      "invalidPhoneNumber": "Dùng định dạng quốc tế, ví dụ +15551234567.",
+      "botUrlLabel": "URL Bot",
+      "tokenLabel": "Mã bảo mật",
+      "tokenShownOnce": "Hãy sao chép mã này ngay. Mã chỉ hiển thị một lần và không thể xem lại.",
+      "tokenPrefixInfo": "Mã hiện tại bắt đầu bằng {prefix}",
+      "tokenRegenerated": "Đã tạo mã mới.",
+      "regenerateTitle": "Tạo lại mã?",
+      "regenerateWarning": "Mã hiện tại sẽ ngừng hoạt động ngay lập tức. Hãy cập nhật trong LiveHub, nếu không các cuộc gọi sẽ thất bại.",
+      "endpointTitle": "Kết nối LiveHub",
+      "stepsTitle": "Thiết lập LiveHub",
+      "liveHubStep1": "Mở Bot connections và chọn Add.",
+      "liveHubStep2": "Chọn \"AudioCodes Bot API\" và chọn chế độ HTTP.",
+      "liveHubStep3": "Dán URL Bot và Mã bảo mật ở trên.",
+      "liveHubStep4": "Định tuyến các số của bạn tới bot này. DTMF không cần cài đặt."
     }
   },
   "workspace": {

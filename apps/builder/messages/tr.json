@@ -1436,7 +1436,28 @@
         "trunkAttached": "Bir SIP trunk üzerinden yönlendiriliyor. Önce Twilio'da trunk'tan ayırın.",
         "duplicated": "Bu veya başka bir çalışma alanında zaten bağlı.",
         "unknown": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
-      }
+      },
+      "providerLabel": "Sağlayıcı",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Arayanların çevirdiği telefon numaralarını (botunuza yönlendirilen LiveHub numaralarını) uluslararası biçimde girin. Her numara kendi Voice gelen kutusu olur.",
+      "phoneNumbersLabel": "Telefon numaraları",
+      "addNumber": "Numara ekle",
+      "removeNumber": "Numarayı kaldır",
+      "invalidPhoneNumber": "Uluslararası biçimi kullanın, örneğin +15551234567.",
+      "botUrlLabel": "Bot URL'si",
+      "tokenLabel": "Güvenlik belirteci",
+      "tokenShownOnce": "Bu belirteci şimdi kopyalayın. Yalnızca bir kez gösterilir ve tekrar okunamaz.",
+      "tokenPrefixInfo": "Geçerli belirteç {prefix} ile başlıyor",
+      "tokenRegenerated": "Yeni belirteç oluşturuldu.",
+      "regenerateTitle": "Belirteç yeniden oluşturulsun mu?",
+      "regenerateWarning": "Geçerli belirteç hemen çalışmayı bırakır. LiveHub'da güncelleyin, aksi halde aramalar başarısız olur.",
+      "endpointTitle": "LiveHub bağlantısı",
+      "stepsTitle": "LiveHub'ı kur",
+      "liveHubStep1": "Bot connections'ı açın ve Add'i seçin.",
+      "liveHubStep2": "\"AudioCodes Bot API\"yi ve HTTP modunu seçin.",
+      "liveHubStep3": "Yukarıdaki Bot URL'sini ve Güvenlik belirtecini yapıştırın.",
+      "liveHubStep4": "Numaralarınızı bu bota yönlendirin. DTMF için ayar gerekmez."
     }
   },
   "workspace": {

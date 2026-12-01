@@ -199,6 +199,7 @@ import { triggerStatsRelations } from "./trigger-stats"
 import { userRelations } from "./user"
 import { userDeviceTokenRelations } from "./user-device-token"
 import { userPersistentMenuRelations } from "./user-persistent-menu"
+import { voiceAudioCodesEndpointRelations } from "./voice-audiocodes-endpoint"
 import { webhookRelations } from "./webhook"
 import { webhookExecutionRelations } from "./webhook-execution"
 import { whatsappBusinessAccountRelations } from "./whatsapp-business-account"
@@ -386,6 +387,7 @@ export const relations = {
   ...savedReplyImageRelations,
   ...integrationTelegramRelations,
   ...integrationVoiceRelations,
+  ...voiceAudioCodesEndpointRelations,
   ...integrationTiktokRelations,
   ...integrationInstagramRelations,
   ...integrationThreadsRelations,

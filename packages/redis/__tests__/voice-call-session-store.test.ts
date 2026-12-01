@@ -34,7 +34,7 @@ describe("voiceCallSessionStoreFactory", () => {
     await store.create(base)
     await store.end("CA1")
     await store.create(base)
-    expect(defineCommand).toHaveBeenCalledTimes(16)
+    expect(defineCommand).toHaveBeenCalledTimes(17)
   })
 
   test("create maps script result and passes keys + ttl", async () => {

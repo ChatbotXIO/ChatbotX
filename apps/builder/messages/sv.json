@@ -1272,7 +1272,28 @@
         "trunkAttached": "Dirigeras av en SIP-trunk. Koppla loss det från trunken i Twilio först.",
         "duplicated": "Redan anslutet i den här eller en annan arbetsyta.",
         "unknown": "Något gick fel. Försök igen."
-      }
+      },
+      "providerLabel": "Leverantör",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Ange de telefonnummer som uppringare ringer till (LiveHub-numren som dirigeras till din bot), i internationellt format. Varje nummer blir sin egen Voice-inkorg.",
+      "phoneNumbersLabel": "Telefonnummer",
+      "addNumber": "Lägg till nummer",
+      "removeNumber": "Ta bort nummer",
+      "invalidPhoneNumber": "Använd internationellt format, till exempel +15551234567.",
+      "botUrlLabel": "Bot-URL",
+      "tokenLabel": "Säkerhetstoken",
+      "tokenShownOnce": "Kopiera token nu. Den visas bara en gång och kan inte läsas igen.",
+      "tokenPrefixInfo": "Den nuvarande token börjar med {prefix}",
+      "tokenRegenerated": "Ny token skapad.",
+      "regenerateTitle": "Skapa token på nytt?",
+      "regenerateWarning": "Den nuvarande token slutar fungera direkt. Uppdatera den i LiveHub, annars misslyckas samtalen.",
+      "endpointTitle": "LiveHub-anslutning",
+      "stepsTitle": "Konfigurera LiveHub",
+      "liveHubStep1": "Öppna Bot connections och välj Add.",
+      "liveHubStep2": "Välj \"AudioCodes Bot API\" och välj HTTP-läge.",
+      "liveHubStep3": "Klistra in bot-URL:en och säkerhetstoken ovanifrån.",
+      "liveHubStep4": "Dirigera dina nummer till den här boten. DTMF kräver ingen inställning."
     }
   },
   "claude": {

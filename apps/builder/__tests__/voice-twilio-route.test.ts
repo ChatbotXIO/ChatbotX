@@ -21,7 +21,13 @@ const {
   },
 }))
 
-vi.mock("@chatbotx.io/redis", () => ({ voiceCallSessionStore: store }))
+vi.mock("@chatbotx.io/redis", async () => {
+  const actual =
+    await vi.importActual<typeof import("@chatbotx.io/redis")>(
+      "@chatbotx.io/redis",
+    )
+  return { ...actual, voiceCallSessionStore: store }
+})
 
 vi.mock("@chatbotx.io/business", () => ({
   voiceIntegrationService: {

@@ -4599,7 +4599,28 @@
         "trunkAttached": "Rutat printr-un SIP trunk. Detașează-l mai întâi de trunk în Twilio.",
         "duplicated": "Deja conectat în acest spațiu de lucru sau în altul.",
         "unknown": "Ceva nu a mers bine. Încearcă din nou."
-      }
+      },
+      "providerLabel": "Furnizor",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Introdu numerele de telefon pe care le formează apelanții (numerele LiveHub direcționate către botul tău), în format internațional. Fiecare număr devine propria căsuță Voice.",
+      "phoneNumbersLabel": "Numere de telefon",
+      "addNumber": "Adaugă număr",
+      "removeNumber": "Elimină numărul",
+      "invalidPhoneNumber": "Folosește formatul internațional, de exemplu +15551234567.",
+      "botUrlLabel": "URL-ul botului",
+      "tokenLabel": "Token de securitate",
+      "tokenShownOnce": "Copiază acest token acum. Este afișat o singură dată și nu mai poate fi citit.",
+      "tokenPrefixInfo": "Tokenul curent începe cu {prefix}",
+      "tokenRegenerated": "Token nou generat.",
+      "regenerateTitle": "Regenerezi tokenul?",
+      "regenerateWarning": "Tokenul curent încetează să funcționeze imediat. Actualizează-l în LiveHub, altfel apelurile vor eșua.",
+      "endpointTitle": "Conexiune LiveHub",
+      "stepsTitle": "Configurează LiveHub",
+      "liveHubStep1": "Deschide Bot connections și alege Add.",
+      "liveHubStep2": "Alege \"AudioCodes Bot API\" și selectează modul HTTP.",
+      "liveHubStep3": "Lipește URL-ul botului și tokenul de securitate de mai sus.",
+      "liveHubStep4": "Direcționează numerele tale către acest bot. DTMF nu necesită nicio setare."
     }
   },
   "workspace": {

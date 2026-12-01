@@ -3450,7 +3450,28 @@
         "trunkAttached": "由 SIP 中繼路由。請先在 Twilio 中將其從中繼解除。",
         "duplicated": "已在此工作區或其他工作區中連接。",
         "unknown": "發生問題,請再試一次。"
-      }
+      },
+      "providerLabel": "供應商",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "請以國際格式輸入來電者撥打的電話號碼（即路由到您機器人的 LiveHub 號碼）。每個號碼都會成為獨立的 Voice 收件匣。",
+      "phoneNumbersLabel": "電話號碼",
+      "addNumber": "新增號碼",
+      "removeNumber": "移除號碼",
+      "invalidPhoneNumber": "請使用國際格式,例如 +15551234567。",
+      "botUrlLabel": "機器人 URL",
+      "tokenLabel": "安全性權杖",
+      "tokenShownOnce": "請立即複製此權杖。它只會顯示一次,之後無法再次檢視。",
+      "tokenPrefixInfo": "目前的權杖以 {prefix} 開頭",
+      "tokenRegenerated": "已產生新權杖。",
+      "regenerateTitle": "重新產生權杖?",
+      "regenerateWarning": "目前的權杖會立即失效。請在 LiveHub 中更新,否則通話將失敗。",
+      "endpointTitle": "LiveHub 連線",
+      "stepsTitle": "設定 LiveHub",
+      "liveHubStep1": "開啟 Bot connections 並選擇 Add。",
+      "liveHubStep2": "選擇「AudioCodes Bot API」並選擇 HTTP 模式。",
+      "liveHubStep3": "貼上上方的機器人 URL 和安全性權杖。",
+      "liveHubStep4": "將您的號碼路由到此機器人。DTMF 不需要設定。"
     }
   },
   "workspace": {

@@ -4599,7 +4599,28 @@
         "trunkAttached": "Dirutekan oleh SIP trunk. Lepaskan dari trunk di Twilio terlebih dahulu.",
         "duplicated": "Sudah terhubung di workspace ini atau workspace lain.",
         "unknown": "Terjadi kesalahan. Silakan coba lagi."
-      }
+      },
+      "providerLabel": "Penyedia",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Masukkan nomor telepon yang dihubungi penelepon (nomor LiveHub yang dirutekan ke bot Anda), dalam format internasional. Setiap nomor menjadi kotak masuk Voice tersendiri.",
+      "phoneNumbersLabel": "Nomor telepon",
+      "addNumber": "Tambah nomor",
+      "removeNumber": "Hapus nomor",
+      "invalidPhoneNumber": "Gunakan format internasional, misalnya +15551234567.",
+      "botUrlLabel": "URL Bot",
+      "tokenLabel": "Token keamanan",
+      "tokenShownOnce": "Salin token ini sekarang. Token hanya ditampilkan sekali dan tidak dapat dibaca lagi.",
+      "tokenPrefixInfo": "Token saat ini diawali dengan {prefix}",
+      "tokenRegenerated": "Token baru dibuat.",
+      "regenerateTitle": "Buat ulang token?",
+      "regenerateWarning": "Token saat ini langsung berhenti berfungsi. Perbarui di LiveHub atau panggilan akan gagal.",
+      "endpointTitle": "Koneksi LiveHub",
+      "stepsTitle": "Siapkan LiveHub",
+      "liveHubStep1": "Buka Bot connections dan pilih Add.",
+      "liveHubStep2": "Pilih \"AudioCodes Bot API\" dan pilih mode HTTP.",
+      "liveHubStep3": "Tempel URL Bot dan Token keamanan di atas.",
+      "liveHubStep4": "Arahkan nomor Anda ke bot ini. DTMF tidak memerlukan pengaturan."
     }
   },
   "workspace": {

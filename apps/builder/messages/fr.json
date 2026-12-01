@@ -4599,7 +4599,28 @@
         "trunkAttached": "Acheminé par un trunk SIP. Détachez-le d'abord du trunk dans Twilio.",
         "duplicated": "Déjà connecté dans cet espace de travail ou un autre.",
         "unknown": "Une erreur s'est produite. Veuillez réessayer."
-      }
+      },
+      "providerLabel": "Fournisseur",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Saisissez les numéros de téléphone que composent les appelants (les numéros LiveHub routés vers votre bot), au format international. Chaque numéro devient sa propre boîte Voice.",
+      "phoneNumbersLabel": "Numéros de téléphone",
+      "addNumber": "Ajouter un numéro",
+      "removeNumber": "Supprimer le numéro",
+      "invalidPhoneNumber": "Utilisez le format international, par exemple +15551234567.",
+      "botUrlLabel": "URL du bot",
+      "tokenLabel": "Jeton de sécurité",
+      "tokenShownOnce": "Copiez ce jeton maintenant. Il n'est affiché qu'une seule fois et ne peut plus être relu.",
+      "tokenPrefixInfo": "Le jeton actuel commence par {prefix}",
+      "tokenRegenerated": "Nouveau jeton généré.",
+      "regenerateTitle": "Régénérer le jeton ?",
+      "regenerateWarning": "Le jeton actuel cesse de fonctionner immédiatement. Mettez-le à jour dans LiveHub, sinon les appels échoueront.",
+      "endpointTitle": "Connexion LiveHub",
+      "stepsTitle": "Configurer LiveHub",
+      "liveHubStep1": "Ouvrez Bot connections et choisissez Add.",
+      "liveHubStep2": "Choisissez \"AudioCodes Bot API\" et sélectionnez le mode HTTP.",
+      "liveHubStep3": "Collez l'URL du bot et le jeton de sécurité ci-dessus.",
+      "liveHubStep4": "Acheminez vos numéros vers ce bot. Le DTMF ne nécessite aucun réglage."
     }
   },
   "workspace": {

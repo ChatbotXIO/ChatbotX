@@ -6,8 +6,11 @@ import {
   stepTypes,
 } from "@chatbotx.io/flow-config"
 import {
+  AUDIOCODES_COLLECT_SESSION_PARAMS,
+  audiocodesConfig,
   VOICE_HOLD_CAP_MS,
   type VoiceQueueItem,
+  voiceAudioCodesLink,
   voiceCallSessionStore,
 } from "@chatbotx.io/redis"
 import {
@@ -22,7 +25,12 @@ import {
   VoiceCallEndedError,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
-import { getVoiceInboxId, twilioCredsFromAuth } from "../../lib/context"
+import { pushPlayed } from "../../audiocodes/push"
+import {
+  getVoiceInboxId,
+  twilioCredsFromAuth,
+  voiceProviderFromAuth,
+} from "../../lib/context"
 import { logger } from "../../lib/logger"
 import type { VoiceAuthValue } from "../../schema"
 import {
@@ -186,6 +194,61 @@ function scheduleHeldFlush(p: {
   timer.unref?.()
 }
 
+type DeliverArgs = Parameters<typeof deliver>[1]
+
+/**
+ * AudioCodes: the whole text is one item (LiveHub has no size cap) and never
+ * held; a batch is pushed to the call's outbox and LiveHub plays it, the next
+ * one following its `playFinished` (the batch's message id is the playbackId).
+ * While a Get User Data question is pending, DTMF collection is switched on
+ * before the speech.
+ */
+async function deliverAudioCodes(
+  callId: string,
+  args: DeliverArgs,
+): Promise<OutgoingSendResult> {
+  const pending = args.awaitingStepAnswer === true
+  const question = pending && args.stepQuestion === true
+  const item: SayItem = {
+    kind: "say",
+    text: args.texts.join(" "),
+    digitMap: buildDigitMap(args.quickReplies),
+    ...(question ? { keypadAnswer: true } : {}),
+    ...(pending && !question ? { pendingAnswer: true } : {}),
+    ...(question || (pending && args.precedesStepQuestion === true)
+      ? { promptPart: true }
+      : {}),
+  }
+  if (pending && (await voiceCallSessionStore.setDtmfCollect(callId, true))) {
+    try {
+      await voiceAudioCodesLink.push(callId, [
+        audiocodesConfig(AUDIOCODES_COLLECT_SESSION_PARAMS),
+      ])
+    } catch (err) {
+      // Keep the flag honest: a later pending send must send the params.
+      await voiceCallSessionStore.setDtmfCollect(callId, false).catch(() => {
+        // best effort
+      })
+      throw err
+    }
+  }
+  const playbackId = createId()
+  const result = await voiceCallSessionStore.deliverItem(
+    callId,
+    item,
+    args.conversationId,
+    Date.now(),
+    { playbackId },
+  )
+  if (result.outcome === "missing") {
+    throw new VoiceCallEndedError()
+  }
+  if (result.outcome === "play") {
+    await pushPlayed(callId, result.played, playbackId)
+  }
+  return { messageIds: [`${callId}:${args.messageId}`], sentCount: 1 }
+}
+
 /**
  * Speaks `texts` on the contact's live call, or queues them behind what is
  * already playing. No live call → {@link VoiceCallEndedError} (the caller is
@@ -220,6 +283,9 @@ export async function deliver(
   )
   if (!callId) {
     throw new VoiceCallEndedError()
+  }
+  if (voiceProviderFromAuth(ctx.auth) === "audiocodes") {
+    return await deliverAudioCodes(callId, args)
   }
 
   // Resolved before the store flips to "playing": a config or decrypt error

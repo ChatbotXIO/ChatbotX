@@ -38,8 +38,11 @@ export const makeStore = () => {
     requeueFront: vi.fn(async () => undefined),
     markInterrupted: vi.fn(async () => undefined),
     end: vi.fn(async () => undefined),
+    setDtmfCollect: vi.fn(async () => true),
   }
 }
+
+export const makeLink = () => ({ push: vi.fn(async () => undefined) })
 
 export const makeCtx = () =>
   ({
@@ -60,3 +63,16 @@ export const makeCtx = () =>
   }) as never
 
 export const contact = { id: "ci-1", sourceId: "+15551234567" }
+
+export const makeAudioCodesCtx = () =>
+  ({
+    storagePrefix: "ws-1",
+    auth: { authType: "custom", provider: "audiocodes" },
+    integrationDetail: { id: "int-1", inboxId: INBOX_ID },
+    platform: {
+      appUrl: APP_URL,
+      publicRealtimeUrl: "",
+      storageUrl: "",
+      publishGuestRealtimeEvent: async () => undefined,
+    },
+  }) as never

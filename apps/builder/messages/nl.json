@@ -4599,7 +4599,28 @@
         "trunkAttached": "Gerouteerd via een SIP-trunk. Ontkoppel het eerst van de trunk in Twilio.",
         "duplicated": "Al gekoppeld in deze of een andere workspace.",
         "unknown": "Er is iets misgegaan. Probeer het opnieuw."
-      }
+      },
+      "providerLabel": "Provider",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Voer de telefoonnummers in die bellers kiezen (de LiveHub-nummers die naar je bot worden gerouteerd), in internationaal formaat. Elk nummer wordt een eigen Voice-inbox.",
+      "phoneNumbersLabel": "Telefoonnummers",
+      "addNumber": "Nummer toevoegen",
+      "removeNumber": "Nummer verwijderen",
+      "invalidPhoneNumber": "Gebruik het internationale formaat, bijvoorbeeld +15551234567.",
+      "botUrlLabel": "Bot-URL",
+      "tokenLabel": "Beveiligingstoken",
+      "tokenShownOnce": "Kopieer dit token nu. Het wordt maar één keer getoond en kan niet opnieuw worden opgehaald.",
+      "tokenPrefixInfo": "Het huidige token begint met {prefix}",
+      "tokenRegenerated": "Nieuw token gegenereerd.",
+      "regenerateTitle": "Token opnieuw genereren?",
+      "regenerateWarning": "Het huidige token werkt meteen niet meer. Werk het bij in LiveHub, anders mislukken gesprekken.",
+      "endpointTitle": "LiveHub-verbinding",
+      "stepsTitle": "LiveHub instellen",
+      "liveHubStep1": "Open Bot connections en kies Add.",
+      "liveHubStep2": "Kies \"AudioCodes Bot API\" en selecteer de HTTP-modus.",
+      "liveHubStep3": "Plak de bot-URL en het beveiligingstoken van hierboven.",
+      "liveHubStep4": "Leid uw nummers naar deze bot. DTMF heeft geen instelling nodig."
     }
   },
   "workspace": {

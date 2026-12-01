@@ -16,6 +16,11 @@ export function getVoiceInboxId(ctx: Context<VoiceAuthValue>): string {
   return inboxId
 }
 
+/** The provider of a voice row; rows written before AudioCodes have none (Twilio). */
+export const voiceProviderFromAuth = (
+  auth: VoiceAuthValue,
+): "twilio" | "audiocodes" => auth.provider ?? "twilio"
+
 /** Decrypts the Twilio credentials stored on the integration's `auth`. */
 export async function twilioCredsFromAuth(
   auth: VoiceAuthValue,

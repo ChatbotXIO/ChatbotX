@@ -30,7 +30,8 @@ const {
   mockAttachConversation: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/redis", () => ({
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
   voiceCallSessionStore: {
     attachConversation: mockAttachConversation,
     get: mockSessionGet,

@@ -83,3 +83,49 @@ export const voiceChannelResource = z.object({
 })
 
 export type VoiceChannelResource = z.infer<typeof voiceChannelResource>
+
+export const audiocodesNumberConnectResultResource = z.object({
+  phoneNumber: z.string().describe("The requested E.164 number."),
+  status: z
+    .enum(["connected", "duplicated", "failed"])
+    .describe(
+      "`connected`: a Voice inbox exists for the number (a repeat connect of a number already held here is `connected` too). `duplicated`: the number is connected in another workspace or as another provider. `failed`: see `reason`.",
+    ),
+  inboxId: z
+    .string()
+    .nullable()
+    .describe("Inbox of the connected number. See `inboxes.list`."),
+  reason: z
+    .enum(["duplicated", "unknown"])
+    .nullable()
+    .describe(
+      "Why the number was not connected; null when connected. `unknown`: an unexpected error; try again.",
+    ),
+})
+
+export type AudioCodesNumberConnectResult = z.infer<
+  typeof audiocodesNumberConnectResultResource
+>
+
+export const audiocodesEndpointResource = z.object({
+  botUrl: z
+    .string()
+    .describe(
+      "The Bot API URL to set as the bot's URL in the LiveHub AI Agents bot configuration.",
+    ),
+  tokenPrefix: z
+    .string()
+    .describe(
+      "First characters of the token, to tell which token LiveHub holds.",
+    ),
+  token: z
+    .string()
+    .nullable()
+    .describe(
+      "The bearer token LiveHub sends to the Bot API; shown once; store it in LiveHub. Set only on the call that minted or regenerated it; null otherwise (it cannot be read back).",
+    ),
+})
+
+export type AudioCodesEndpointResource = z.infer<
+  typeof audiocodesEndpointResource
+>

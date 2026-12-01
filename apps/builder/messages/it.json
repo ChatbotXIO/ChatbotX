@@ -4599,7 +4599,28 @@
         "trunkAttached": "Instradato da un SIP trunk. Scollegalo prima dal trunk in Twilio.",
         "duplicated": "Già collegato in questo o in un altro workspace.",
         "unknown": "Qualcosa è andato storto. Riprova."
-      }
+      },
+      "providerLabel": "Provider",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Inserisci i numeri di telefono che i chiamanti compongono (i numeri LiveHub instradati al tuo bot), in formato internazionale. Ogni numero diventa la sua casella Voice.",
+      "phoneNumbersLabel": "Numeri di telefono",
+      "addNumber": "Aggiungi numero",
+      "removeNumber": "Rimuovi numero",
+      "invalidPhoneNumber": "Usa il formato internazionale, ad esempio +15551234567.",
+      "botUrlLabel": "URL del bot",
+      "tokenLabel": "Token di sicurezza",
+      "tokenShownOnce": "Copia subito questo token. Viene mostrato una sola volta e non può essere riletto.",
+      "tokenPrefixInfo": "Il token attuale inizia con {prefix}",
+      "tokenRegenerated": "Nuovo token generato.",
+      "regenerateTitle": "Rigenerare il token?",
+      "regenerateWarning": "Il token attuale smette di funzionare subito. Aggiornalo in LiveHub o le chiamate falliranno.",
+      "endpointTitle": "Connessione LiveHub",
+      "stepsTitle": "Configura LiveHub",
+      "liveHubStep1": "Apri Bot connections e scegli Add.",
+      "liveHubStep2": "Scegli \"AudioCodes Bot API\" e seleziona la modalità HTTP.",
+      "liveHubStep3": "Incolla l'URL del bot e il token di sicurezza qui sopra.",
+      "liveHubStep4": "Instrada i tuoi numeri a questo bot. Il DTMF non richiede impostazioni."
     }
   },
   "workspace": {

@@ -1,10 +1,20 @@
 import { z } from "zod"
-import { possibleErrorsOnListingTwilioNumbers } from "@/lib/orpc/orpc-error-helper"
+import {
+  possibleErrorsOnFindingResource,
+  possibleErrorsOnListingTwilioNumbers,
+} from "@/lib/orpc/orpc-error-helper"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
+import { getAudioCodesEndpoint } from "../lib/connect-audiocodes"
 import { listTwilioNumbersForConnect } from "../lib/connect-twilio"
-import { listTwilioNumbersInternalRequest } from "../schema/request"
-import { twilioNumberResource } from "../schema/resource"
+import {
+  getAudioCodesEndpointInternalRequest,
+  listTwilioNumbersInternalRequest,
+} from "../schema/request"
+import {
+  audiocodesEndpointResource,
+  twilioNumberResource,
+} from "../schema/resource"
 
 export const voicePrivateAPIs = {
   // POST: the Auth Token travels in the body, never a query string.
@@ -21,5 +31,20 @@ export const voicePrivateAPIs = {
     .errors(possibleErrorsOnListingTwilioNumbers)
     .handler(async ({ input }) => ({
       data: await listTwilioNumbersForConnect(input),
+    })),
+
+  getAudioCodesEndpoint: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/voice/audiocodes/endpoint",
+      summary: "Get the AudioCodes endpoint (token never included)",
+      tags: ["Integrations"],
+    })
+    .input(getAudioCodesEndpointInternalRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(z.object({ data: audiocodesEndpointResource }))
+    .errors(possibleErrorsOnFindingResource)
+    .handler(async ({ input }) => ({
+      data: await getAudioCodesEndpoint(input.workspaceId),
     })),
 }

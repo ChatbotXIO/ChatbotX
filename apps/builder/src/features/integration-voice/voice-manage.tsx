@@ -13,6 +13,7 @@ import { PlusCircleIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { use } from "react"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { AudioCodesEndpointCard } from "./components/audiocodes-endpoint-card"
 import { VoiceConnect } from "./components/voice-connect"
 import { VoiceDisconnect } from "./components/voice-disconnect"
 import type { listIntegrationVoices } from "./queries"
@@ -47,6 +48,10 @@ export function VoiceManage({
           }
         />
       </div>
+
+      {voiceChannels.some((channel) => channel.provider === "audiocodes") && (
+        <AudioCodesEndpointCard workspaceId={workspaceId} />
+      )}
 
       <div className="overflow-x-auto rounded-md border">
         <Table>

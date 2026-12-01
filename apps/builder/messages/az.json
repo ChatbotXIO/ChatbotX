@@ -1478,7 +1478,28 @@
         "trunkAttached": "SIP trunk vasitəsilə yönləndirilir. Əvvəlcə onu Twilio-da trunk-dan ayırın.",
         "duplicated": "Artıq bu və ya başqa iş sahəsində qoşulub.",
         "unknown": "Xəta baş verdi. Yenidən cəhd edin."
-      }
+      },
+      "providerLabel": "Provayder",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Zəng edənlərin yığdığı telefon nömrələrini (botunuza yönləndirilmiş LiveHub nömrələrini) beynəlxalq formatda daxil edin. Hər nömrə öz Voice gələnlər qutusuna çevrilir.",
+      "phoneNumbersLabel": "Telefon nömrələri",
+      "addNumber": "Nömrə əlavə et",
+      "removeNumber": "Nömrəni sil",
+      "invalidPhoneNumber": "Beynəlxalq formatdan istifadə edin, məsələn +15551234567.",
+      "botUrlLabel": "Bot URL-i",
+      "tokenLabel": "Təhlükəsizlik tokeni",
+      "tokenShownOnce": "Bu tokeni indi kopyalayın. O yalnız bir dəfə göstərilir və yenidən oxunmur.",
+      "tokenPrefixInfo": "Cari token {prefix} ilə başlayır",
+      "tokenRegenerated": "Yeni token yaradıldı.",
+      "regenerateTitle": "Token yenidən yaradılsın?",
+      "regenerateWarning": "Cari token dərhal işləməyi dayandırır. Onu LiveHub-da yeniləyin, əks halda zənglər uğursuz olacaq.",
+      "endpointTitle": "LiveHub bağlantısı",
+      "stepsTitle": "LiveHub-ı qurun",
+      "liveHubStep1": "Bot connections açın və Add seçin.",
+      "liveHubStep2": "\"AudioCodes Bot API\" və HTTP rejimini seçin.",
+      "liveHubStep3": "Yuxarıdakı Bot URL-ni və Təhlükəsizlik tokenini yapışdırın.",
+      "liveHubStep4": "Nömrələrinizi bu bota yönləndirin. DTMF üçün heç bir ayar lazım deyil."
     }
   },
   "workspace": {

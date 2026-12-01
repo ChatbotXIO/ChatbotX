@@ -1,9 +1,11 @@
 # Voice channel
 
-Phone calls as a channel. A caller dials a connected Twilio number and talks to the same
-bot that answers the chat channels. This first version is IVR-style: the bot speaks
-(text-to-speech), the caller answers with the keypad or, only where a flow asks a
-question, by voice. AudioCodes (realtime streaming) is a later plan.
+Phone calls as a channel. A caller dials a connected number and talks to the same
+bot that answers the chat channels. Two providers carry the call: **Twilio** (TwiML
+webhooks) and **AudioCodes LiveHub** (Bot API over HTTP plus a WebSocket). Both are
+IVR-style: the bot speaks (text-to-speech), the caller answers with the keypad or, only
+where a flow asks a question, by voice. The call state machine (Redis session, call
+rules, worker flow) is shared; the sections below say where the providers differ.
 
 Channel type and integration type are both `voice`; the integration package is
 `integrations/voice` (`@chatbotx.io/integration-voice`).
@@ -67,7 +69,7 @@ Number rules:
 - Bad credentials return `TWILIO_AUTH_FAILED` (422); Twilio 429/5xx or transport errors
   return a 502 provider-unavailable error.
 
-## Call lifecycle
+## Call lifecycle (Twilio)
 
 TwiML webhooks, all under `/integrations/voice/twilio/<inboxId>/<action>`
 (`voice | gather | next | silence | status`):
@@ -88,6 +90,87 @@ TwiML webhooks, all under `/integrations/voice/twilio/<inboxId>/<action>`
 
 Webhooks for a **frozen** workspace: `voice` answers `<Reject/>`, live-call callbacks answer
 `<Hangup/>`, and `status` still ends the session.
+
+## AudioCodes setup
+
+AudioCodes LiveHub is connected by **number only**: there are no credentials to store
+(Settings, Channels, Voice, AudioCodes tab; or the public API `connectAudioCodes`). Each
+distinct number becomes one Voice inbox and consumes channel quota (result reasons:
+`duplicated` for a number another workspace holds, or this workspace holds as a Twilio
+number; `unknown` otherwise).
+
+- **One Bot URL per workspace plus a token.** The URL is
+  `<webhookBaseUrl>/integrations/voice/audiocodes/<workspaceId>`. The token has the form
+  `cbx_voice_<random>`; only its SHA-256 hash and a 12-character display prefix are stored.
+  It is **shown once**, on the connect call that mints it (later calls return
+  `token: null`), and can be **regenerated** (`regenerateAudioCodesToken`); the old token
+  stops working at once (see the last bullet: calls in progress are dropped). `endpoint` in the connect result is `null`
+  only when no number connected and the workspace has no endpoint yet; otherwise it is the
+  existing endpoint with `token: null`.
+- **LiveHub steps (HTTP mode).** In LiveHub, add a bot connection of type Bot API in HTTP
+  mode, set its URL to the Bot URL and its token to the voice token (sent as
+  `Authorization: Bearer <token>`), and route the phone number to that bot. Saving the
+  connection makes LiveHub probe the URL with `GET`, answered `200
+  {"type":"ac-bot-api","success":true}` without auth.
+- **WebSocket.** The create response returns `websocketURL`:
+  `wss://<app>/ws/voice/audiocodes/<conversationId>`. It is served by `apps/realtime`, so
+  the deployment must route `/ws` to realtime (in local dev `apps/builder/next.config.ts`
+  rewrites `/ws/:path*` to `REALTIME_PROXY_URL`; in production the load balancer or Caddy
+  does, outside this repository). Realtime checks the same Bearer token against the
+  conversation record on the upgrade. Whether the production `/ws` routing forwards the
+  `Authorization` header on the WebSocket upgrade is **not verified**: no proxy config is in
+  the repository and the Next rewrite is dev-only. Verify it on the first deployment; if it
+  strips the header, every socket is refused with 401 and the call is silent.
+- **The endpoint is removed with the last number**: disconnecting the last AudioCodes number
+  deletes the endpoint (`getAudioCodesEndpoint` is 404 again) and its token.
+- **Regenerating the token drops calls in progress.** Every Bot API POST (activities,
+  refresh, disconnect) re-verifies the bearer against the **current** endpoint row, so after
+  a regenerate a live call's requests get 401 until LiveHub has the new token. Realtime
+  checks the original hash stored on the conversation record (it has no database access), so
+  a call created before the regenerate cannot re-open its socket with the new token.
+  Regenerate when no calls are live.
+
+## AudioCodes call lifecycle
+
+LiveHub POSTs to the Bot URL (all with the Bearer token; a bad or missing token is 401):
+
+| Request | Behaviour |
+|---|---|
+| `POST <botUrl>` (create) | Body `{"conversation": "<id>"}`. The id must match `^[A-Za-z0-9._-]{1,128}$` (400 otherwise). A frozen workspace is 403. An id that another workspace's record holds is 409 (record keys are global). Stores the conversation record (`voice:ac:conv:<id>`, 1 h TTL) and returns `activitiesURL`, `refreshURL`, `disconnectURL`, `websocketURL` and `expiresSeconds: 120`. |
+| `.../conversations/<id>/activities` | Body `{"activities":[...]}`, handled in order. An unknown or other-workspace conversation is 404. |
+| `.../refresh` | LiveHub calls it about every 90 s; re-opens the conversation record, which extends its 1 h TTL so calls longer than an hour keep their link. Answers `{"expiresSeconds":120}`. |
+| `.../disconnect` | The call ended: an answer still held is submitted, the session ends, the record and outbox are deleted. A pending question is not settled here (the next call settles it, as for Twilio). |
+
+Everything ChatbotX says goes out as frames on the conversation's WebSocket:
+`{"activities":[{id,timestamp,type,...}]}`. The builder route and the worker push frames to
+the Redis outbox and publish the conversation id on `voice:ac:notify`; the realtime
+instance holding the socket drains the outbox and sends. On every socket open (reconnects
+included) the first frame is the base config
+(`sendDTMF: true`, `bargeIn: false`, `bargeInOnDTMF: true`, events `noUserInput` and
+`playFinished`, `userNoInputTimeoutMS: 10000`, `userNoInputRetries: 100`,
+`dtmfCollect: false`), plus the collect params when the session is collecting, then one
+drain.
+
+| Event | Behaviour |
+|---|---|
+| `start` | Reads `caller` and `callee` (the `callee` is logged on every start). Picks the inbox by comparing the `callee` digits with the workspace's AudioCodes numbers; no match (the LiveHub test button sends `"LiveHub"`) uses the only AudioCodes inbox, and with two or more the caller hears "Sorry, this number is not available right now." and the call is hung up. Creates the session (`provider: "audiocodes"`) and enqueues `voiceCallStarted` once; a duplicate `start` enqueues nothing. |
+| Batches | **One batch is on the line at a time.** A batch is the queued says joined as one message (its id is the session's `playbackId`), followed by a `hangup` event when the batch ends the call. The next batch is sent on `playFinished` for that `playbackId`, because LiveHub drops everything it still has queued when the caller barges in. A `playFinished` for another playback (a message a key aborted, an ignored one) changes nothing. The whole text of a flow message is one item: no 4000-character split and no hold cap (LiveHub has no size limit, and the instruction text is simply the first part of the batch). |
+| Barge-in | Session `bargeIn` is off. A message carries `activityParams: {bargeIn: true}` only when its batch ends in a pending question (`pendingAnswer` or `keypadAnswer`), so speech or keys interrupt it only then. Other messages play to the end; keys still count (`bargeInOnDTMF`). |
+| Collect on / off | While a Get User Data question is pending or about to be asked, `deliver` sets the session's `dtmfCollect` and pushes the collect params (`dtmfCollect: true`, submit digit `""`, inter-digit timeout 3000 ms, max 30 digits) before the speech. A failed push rolls the flag back. An accepted answer (or a flushed held answer) sets it off and pushes `{"dtmfCollect":false}`. |
+| `DTMF` | Per-key mode outside collection (menu keys, stray digits as for Twilio). While collecting, the event carries the whole collected value. **Every DTMF event handled while `dtmfCollect` is on is acked with an empty `config` event**, otherwise LiveHub ignores later keys for about 15 s. |
+| `#` inside the value | The submit digit is empty, so `#` arrives inside the value: a value ending in `#` is a submitted answer (the `#` is stripped, `1#` is the answer "1"); a value without it ended on the 3 s inter-digit timeout and goes to the key buffer, never submitted on its own (like Twilio's partial answers). |
+| `message` (speech) | Text becomes a speech message, accepted only to answer Get User Data (routed like Twilio: held while the challenge is not yet written). |
+| `noUserInput` | The **10 s silence tick**: LiveHub sends it 10 s after playback ends with no input and repeats every 10 s (it replaces Twilio's `silence`). Idle call: hangs up at the first tick after 10 s of nothing queued or pending. A pending question is re-prompted (instruction + question as last spoken, with barge-in, partial keys dropped), at most 2 times, then hangs up. A pending menu keeps the call listening 60 s (the window starts with the 10 s this first tick ends), then hangs up. Held answers are flushed first. **While the session says `playing`**, a tick within 10 s of `lastOutgoingAt` is ignored (a tick posted just before our frame reached LiveHub); an older one means the frame was lost between drain and send, so the queue resumes. **On a hanging-up call** the tick re-sends the hangup (recovers a failed hang-up push). |
+| `hangup` | Pushed when the flow hangs up or the call idles out. It **waits for playback**: LiveHub hangs up after the message it is playing. The session is marked `hangingUp` first, so later input routes nothing. |
+| Push failure | A push that fails after the session marked a batch played puts the items back at the front of the queue; the next `playFinished` or `noUserInput` resumes it. A requeued hangup clears `hangingUp`, so a goodbye + hang up batch is still spoken before the call ends. Once requeued the error is logged, not thrown (a retried send would queue the same text twice); only when the requeue also fails is the push error rethrown. |
+| Frozen workspace | `create` is 403. `activities` hang the call up (no input is routed); `refresh` and `disconnect` are still served. |
+
+Realtime closes a socket with code **1011** when its open or drain fails or a send fails
+(or is dropped), so LiveHub reconnects within about 0.1 s and the open task reruns; a
+newer socket for the same conversation replaces the older one (close code 4000).
+`requeueFront` on the link puts unsent frames back before any newer frame and publishes a
+notify so whichever instance holds the socket drains them. Per conversation all sends run
+on one promise chain: a reconnect's config and drain never interleave with a notify's drain.
 
 ## Caller gone (voice)
 
@@ -136,6 +219,19 @@ Redis (call session, `packages/redis/src/voice-call-session-store.ts`):
   call is not displaced by an older duplicate webhook.
 - TTL **3600 s**, refreshed on every write (the index TTL only while it still points at the
   call). All mutations are single Lua scripts.
+- AudioCodes sessions also carry `playbackId` (the id of the batch on the line, stamped
+  when a batch is played and compared on `playFinished`) and `dtmfCollect` (whether the
+  LiveHub socket is in collect mode).
+
+AudioCodes link (`packages/redis/src/voice-audiocodes-link.ts`), TTL **3600 s**:
+
+- `voice:ac:conv:<conversationId>`: the conversation record (`workspaceId`, `tokenHash`),
+  written on create and extended on `refresh`; the realtime upgrade authenticates against it.
+- `voice:ac:out:<conversationId>`: the outbox list of frames. `push` is one transaction
+  (`RPUSH` + `EXPIRE` + `PUBLISH`); `drain` is an atomic Lua read-and-delete, so a frame goes
+  to one drainer; `requeueFront` puts frames back at the front.
+- `voice:ac:notify`: pub/sub channel carrying the conversation id of every push. Every
+  realtime instance subscribes; the one holding that conversation's socket drains.
 
 Worker: `voiceCallStarted` (integration queue, live traffic) runs `processVoiceCallStarted`;
 spoken or keyed answers arrive as `incomingMessage` jobs with a voice payload
@@ -158,8 +254,16 @@ Router `voiceChannels`, scope `channels`, tag Channels (not MCP-default; reachab
 | `connectTwilio` | `POST /v1/voice-channels/twilio` | `voice-channels:twilio` |
 | `list` | `GET /v1/voice-channels` | `voice-channels:list` |
 | `disconnect` | `DELETE /v1/voice-channels/{id}` (integration id) | `voice-channels:delete` |
+| `connectAudioCodes` | `POST /v1/voice-channels/audiocodes` | `voice-channels:audiocodes` |
+| `getAudioCodesEndpoint` | `GET /v1/voice-channels/audiocodes/endpoint` | `voice-channels:audiocodes-endpoint` |
+| `regenerateAudioCodesToken` | `POST /v1/voice-channels/audiocodes/token` | `voice-channels:audiocodes-token` |
 
-The UI calls the same functions (`features/integration-voice/lib/connect-twilio.ts`).
+The UI calls the same functions (`features/integration-voice/lib/connect-twilio.ts`,
+`lib/connect-audiocodes.ts`). `connectAudioCodes` returns `endpoint.token` only on the call that
+mints the credential (later calls: `null`; `endpoint` is `null` when nothing connected and no
+credential exists; otherwise the existing endpoint with `token: null`). `getAudioCodesEndpoint` never returns the token and is 404 until a number is
+connected and again after the last AudioCodes number is disconnected. The private query
+`voice.getAudioCodesEndpoint` (`GET /workspaces/{workspaceId}/voice/audiocodes/endpoint`) feeds the UI.
 
 ## Limits and known gaps
 
@@ -204,4 +308,33 @@ The UI calls the same functions (`features/integration-voice/lib/connect-twilio.
   message) there is a gap of about 0.8 s with no `<Gather>` active. A key pressed exactly
   then is lost. Instruction text and its question are one document, so this no longer splits
   an answer typed during them; it can still affect other back-to-back messages. Accepted.
-- AudioCodes / realtime streaming is a separate, later plan.
+
+### Differences from Twilio (AudioCodes)
+
+- A lone menu digit typed during a question is treated as the start of a collected value, so it
+  selects its quick reply only after the 3 s inter-digit timeout; Twilio selects it after 1 s
+  (5 s in answer mode).
+- Speech during a message that is not part of a question is never delivered (session `bargeIn`
+  is off; only question batches allow it), so speech cannot interrupt such a message.
+- After a barge-in with nothing left to say, the first silence tick may come later than 10 s
+  (POC: about 14 s with a 4 s timeout).
+- Regenerating the token drops calls in progress (see AudioCodes setup): Bot API POSTs are
+  re-verified against the current token, so live calls get 401 until LiveHub has the new
+  one, and a pre-regenerate call cannot re-open its socket with it. Twilio has no such token.
+- Collect mode turns on as soon as a question is about to be asked, possibly while the
+  previous non-question message is still playing (the config takes effect at once). A menu
+  key pressed during that tail is collected and waits the 3 s inter-digit timeout.
+- If a socket on another realtime instance is half-open during a reconnect, a frame drained
+  into it is lost. The 10 s `noUserInput` resume continues with the next batch, and a pending
+  question is recovered by the re-prompt.
+- The `callee` is logged at call start. On a real PSTN call to a LiveHub-bought number it is
+  E.164 (`+19076158712`, observed 2026-12-01), which matches the inbox number by digits. Only
+  that one format is observed (SIP trunk / BYOC numbers may differ). The LiveHub test button
+  sends `"LiveHub"`, which only the single-inbox fallback covers. With two or more AudioCodes
+  numbers an unmatched `callee` hangs up with the fallback line.
+- A lone `#` with an empty key buffer submits nothing on AudioCodes (Twilio submits an empty
+  answer).
+- `refresh` and `disconnect` are served for a frozen workspace (activities hang the call up).
+- There is no 4000-character split, hold cap or live-update gap: one batch is one message.
+- The `/ws` routing must forward `Authorization` on the WebSocket upgrade (see AudioCodes
+  setup; unverified in production).

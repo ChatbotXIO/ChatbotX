@@ -54,7 +54,8 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   MISSED_COMMENT_REPLAY_PRIORITY: 10,
 }))
 
-vi.mock("@chatbotx.io/redis", () => ({
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
   distributedStore: { get: mocks.storeGet, put: mocks.storePut },
 }))
 

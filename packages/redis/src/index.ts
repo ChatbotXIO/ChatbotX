@@ -6,6 +6,7 @@ import { distributedLockFactory } from "./distributed-lock"
 import { distributedStoreFactory } from "./distributed-store"
 import { leaderboardStoreFactory } from "./leaderboard-store"
 import { presenceStoreFactory } from "./presence-store"
+import { voiceAudioCodesLinkFactory } from "./voice-audiocodes-link"
 import { voiceCallSessionStoreFactory } from "./voice-call-session-store"
 
 export type * from "ioredis"
@@ -76,5 +77,25 @@ export {
   voiceCallSessionStoreFactory,
 } from "./voice-call-session-store"
 export const voiceCallSessionStore = voiceCallSessionStoreFactory(
+  cacheConnections.useExisting,
+)
+
+export type {
+  AudioCodesActivity,
+  VoiceAudioCodesLink,
+} from "./voice-audiocodes-link"
+export {
+  AUDIOCODES_BASE_SESSION_PARAMS,
+  AUDIOCODES_COLLECT_OFF_PARAMS,
+  AUDIOCODES_COLLECT_SESSION_PARAMS,
+  AUDIOCODES_CONFIG_ACK,
+  AUDIOCODES_NOTIFY_CHANNEL,
+  audiocodesConfig,
+  audiocodesFrame,
+  audiocodesHangup,
+  audiocodesMessage,
+  voiceAudioCodesLinkFactory,
+} from "./voice-audiocodes-link"
+export const voiceAudioCodesLink = voiceAudioCodesLinkFactory(
   cacheConnections.useExisting,
 )

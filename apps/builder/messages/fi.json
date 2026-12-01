@@ -4599,7 +4599,28 @@
         "trunkAttached": "Reititetään SIP-trunkin kautta. Irrota se ensin trunkista Twiliossa.",
         "duplicated": "Jo yhdistetty tässä tai toisessa työtilassa.",
         "unknown": "Jokin meni pieleen. Yritä uudelleen."
-      }
+      },
+      "providerLabel": "Palveluntarjoaja",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Syötä puhelinnumerot, joihin soittajat soittavat (bottiisi ohjatut LiveHub-numerot), kansainvälisessä muodossa. Jokaisesta numerosta tulee oma Voice-postilaatikkonsa.",
+      "phoneNumbersLabel": "Puhelinnumerot",
+      "addNumber": "Lisää numero",
+      "removeNumber": "Poista numero",
+      "invalidPhoneNumber": "Käytä kansainvälistä muotoa, esimerkiksi +15551234567.",
+      "botUrlLabel": "Botin URL",
+      "tokenLabel": "Suojaustunnus",
+      "tokenShownOnce": "Kopioi tämä tunnus nyt. Se näytetään vain kerran, eikä sitä voi lukea uudelleen.",
+      "tokenPrefixInfo": "Nykyinen tunnus alkaa merkeillä {prefix}",
+      "tokenRegenerated": "Uusi tunnus luotu.",
+      "regenerateTitle": "Luodaanko tunnus uudelleen?",
+      "regenerateWarning": "Nykyinen tunnus lakkaa toimimasta heti. Päivitä se LiveHubissa, tai puhelut epäonnistuvat.",
+      "endpointTitle": "LiveHub-yhteys",
+      "stepsTitle": "LiveHubin määritys",
+      "liveHubStep1": "Avaa Bot connections ja valitse Add.",
+      "liveHubStep2": "Valitse \"AudioCodes Bot API\" ja HTTP-tila.",
+      "liveHubStep3": "Liitä botin URL ja yllä oleva suojaustunnus.",
+      "liveHubStep4": "Ohjaa numerosi tälle botille. DTMF ei vaadi asetusta."
     }
   },
   "workspace": {

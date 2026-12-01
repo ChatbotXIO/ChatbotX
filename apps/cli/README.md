@@ -1876,6 +1876,9 @@ The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openap
 chatbotx voice-channels list
 chatbotx voice-channels twilio-numbers --accountSid <AC...> --authToken <token>   # POST /v1/voice-channels/twilio/numbers; lists the account's numbers
 chatbotx voice-channels twilio --accountSid <AC...> --authToken <token> --numberSids <PN...>   # POST /v1/voice-channels/twilio; one Voice inbox per number
+chatbotx voice-channels audiocodes --phoneNumbers <+E164...>   # POST /v1/voice-channels/audiocodes; one Voice inbox per number; returns the LiveHub bot URL and the token once
+chatbotx voice-channels audiocodes-endpoint   # GET /v1/voice-channels/audiocodes/endpoint; bot URL + token prefix (never the token)
+chatbotx voice-channels audiocodes-token   # POST /v1/voice-channels/audiocodes/token; new token, the old one stops working at once
 chatbotx voice-channels delete <id>   # restores the number's previous Twilio Voice URL / TwiML App
 ```
 

@@ -60,10 +60,15 @@ vi.mock("@chatbotx.io/integration-voice", async (importOriginal) => ({
 const services = vi.hoisted(() => ({
   voice: {
     connectTwilioNumbers: vi.fn(),
+    connectAudioCodesNumbers: vi.fn(),
     listByWorkspace: vi.fn(async () => [] as unknown[]),
     findByIdForWorkspace: vi.fn(),
     decryptTwilioAuthToken: vi.fn(async () => "secret-token"),
     disconnect: vi.fn(async () => undefined),
+  },
+  endpoint: {
+    find: vi.fn(),
+    regenerate: vi.fn(),
   },
   workspace: {
     findById: vi.fn(async () => ({ ownerId: "owner1" })),
@@ -76,6 +81,7 @@ const services = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   voiceIntegrationService: services.voice,
+  voiceAudioCodesEndpointService: services.endpoint,
   workspaceService: services.workspace,
   userService: services.user,
 }))
@@ -168,6 +174,9 @@ describe("voice public api", () => {
       "POST /v1/voice-channels/twilio",
       "GET /v1/voice-channels",
       "DELETE /v1/voice-channels/{id}",
+      "POST /v1/voice-channels/audiocodes",
+      "GET /v1/voice-channels/audiocodes/endpoint",
+      "POST /v1/voice-channels/audiocodes/token",
     ])
     for (const p of capturedProcedures) {
       expect(p.errors).toBeDefined()
@@ -547,5 +556,217 @@ describe("voice public api", () => {
         "https://other-chatbotx.example/integrations/voice/twilio/5/voice",
       voiceMethod: "POST",
     })
+  })
+})
+
+describe("voice public api: audiocodes", () => {
+  beforeAll(async () => {
+    await import("@/features/integration-voice/api/public")
+  }, 120_000)
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test("connectAudioCodes returns per-number results and the token once", async () => {
+    services.voice.connectAudioCodesNumbers.mockResolvedValueOnce({
+      results: [
+        { phoneNumber: "+15551234567", status: "connected", inboxId: "i1" },
+        { phoneNumber: "+15551234568", status: "duplicated" },
+      ],
+      endpoint: {
+        created: true,
+        token: "cbx_voice_abc",
+        tokenPrefix: "cbx_voice_ab",
+      },
+    })
+    const connect = find("POST", "/v1/voice-channels/audiocodes")
+    const first = await connect.handler({
+      ...ctx,
+      input: { phoneNumbers: ["+15551234567", "+15551234568", "+15551234567"] },
+    })
+    expect(services.voice.connectAudioCodesNumbers).toHaveBeenCalledWith({
+      workspaceId: "w1",
+      ownerId: "owner1",
+      phoneNumbers: ["+15551234567", "+15551234568"],
+    })
+    expect(first.data).toEqual([
+      {
+        phoneNumber: "+15551234567",
+        status: "connected",
+        inboxId: "i1",
+        reason: null,
+      },
+      {
+        phoneNumber: "+15551234568",
+        status: "duplicated",
+        inboxId: null,
+        reason: "duplicated",
+      },
+    ])
+    expect(first.endpoint).toEqual({
+      botUrl: "https://hooks.test/integrations/voice/audiocodes/w1",
+      tokenPrefix: "cbx_voice_ab",
+      token: "cbx_voice_abc",
+    })
+    expect(services.audit.record).toHaveBeenCalledTimes(1)
+
+    services.voice.connectAudioCodesNumbers.mockResolvedValueOnce({
+      results: [
+        {
+          phoneNumber: "+15551234567",
+          status: "connected",
+          inboxId: "i1",
+          alreadyConnected: true,
+        },
+      ],
+      endpoint: { created: false, tokenPrefix: "cbx_voice_ab" },
+    })
+    const second = await connect.handler({
+      ...ctx,
+      input: { phoneNumbers: ["+15551234567"] },
+    })
+    expect(second.endpoint.token).toBeNull()
+    expect(second.endpoint.tokenPrefix).toBe("cbx_voice_ab")
+    expect(second.data).toEqual([
+      {
+        phoneNumber: "+15551234567",
+        status: "connected",
+        inboxId: "i1",
+        reason: null,
+      },
+    ])
+    // Connecting a number the workspace already holds is not audited again.
+    expect(services.audit.record).toHaveBeenCalledTimes(1)
+  })
+
+  test("connectAudioCodes with nothing connected returns the existing endpoint or null", async () => {
+    services.voice.connectAudioCodesNumbers.mockResolvedValue({
+      results: [{ phoneNumber: "+15551234567", status: "failed" }],
+      endpoint: null,
+    })
+    services.endpoint.find.mockResolvedValueOnce(null)
+    const connect = find("POST", "/v1/voice-channels/audiocodes")
+    const none = await connect.handler({
+      ...ctx,
+      input: { phoneNumbers: ["+15551234567"] },
+    })
+    expect(none.endpoint).toBeNull()
+    services.endpoint.find.mockResolvedValueOnce({
+      tokenPrefix: "cbx_voice_ab",
+      tokenHash: "h",
+    })
+    const some = await connect.handler({
+      ...ctx,
+      input: { phoneNumbers: ["+15551234567"] },
+    })
+    expect(some.endpoint).toEqual({
+      botUrl: "https://hooks.test/integrations/voice/audiocodes/w1",
+      tokenPrefix: "cbx_voice_ab",
+      token: null,
+    })
+  })
+
+  test("rejects a non-E.164 number with a validation error", async () => {
+    const { connectAudioCodesRequest } = await import(
+      "@/features/integration-voice/schema/request"
+    )
+    for (const bad of ["15551234567", "+0555", "abc", "+1 555 123"]) {
+      expect(
+        connectAudioCodesRequest.safeParse({ phoneNumbers: [bad] }).success,
+      ).toBe(false)
+    }
+    expect(
+      connectAudioCodesRequest.safeParse({ phoneNumbers: [] }).success,
+    ).toBe(false)
+    expect(
+      connectAudioCodesRequest.safeParse({ phoneNumbers: ["+15551234567"] })
+        .success,
+    ).toBe(true)
+  })
+
+  test("getAudioCodesEndpoint is 404 before any connect and never returns the token", async () => {
+    const get = find("GET", "/v1/voice-channels/audiocodes/endpoint")
+    services.endpoint.find.mockResolvedValueOnce(null)
+    await expect(get.handler(ctx)).rejects.toMatchObject({ code: "notFound" })
+    services.endpoint.find.mockResolvedValueOnce({
+      tokenPrefix: "cbx_voice_ab",
+      tokenHash: "SECRETHASH",
+    })
+    const out = await get.handler(ctx)
+    expect(out.data).toEqual({
+      botUrl: "https://hooks.test/integrations/voice/audiocodes/w1",
+      tokenPrefix: "cbx_voice_ab",
+      token: null,
+    })
+    expect(JSON.stringify(out)).not.toContain("SECRETHASH")
+  })
+
+  test("regenerateAudioCodesToken returns a new token and audits; 404 without an endpoint", async () => {
+    const regen = find("POST", "/v1/voice-channels/audiocodes/token")
+    services.endpoint.regenerate.mockResolvedValueOnce(null)
+    await expect(regen.handler(ctx)).rejects.toMatchObject({ code: "notFound" })
+    expect(services.audit.record).not.toHaveBeenCalled()
+    services.endpoint.regenerate.mockResolvedValueOnce({
+      token: "cbx_voice_new",
+      tokenPrefix: "cbx_voice_ne",
+    })
+    const out = await regen.handler(ctx)
+    expect(out.data).toEqual({
+      botUrl: "https://hooks.test/integrations/voice/audiocodes/w1",
+      tokenPrefix: "cbx_voice_ne",
+      token: "cbx_voice_new",
+    })
+    expect(services.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: "w1", action: "update" }),
+    )
+  })
+
+  // Endpoint removal with the last number is proven at service level:
+  // packages/business/__tests__/voice-audiocodes-disconnect.test.ts (Task 3).
+  test("getAudioCodesEndpoint is NOT_FOUND when the service finds no endpoint", async () => {
+    services.endpoint.find.mockResolvedValueOnce(null)
+    await expect(
+      find("GET", "/v1/voice-channels/audiocodes/endpoint").handler(ctx),
+    ).rejects.toMatchObject({ code: "notFound" })
+    expect(services.endpoint.find).toHaveBeenCalledWith({ workspaceId: "w1" })
+  })
+
+  // "The old token fails verify" is covered by the service DB test
+  // packages/business/__tests__/voice-audiocodes-endpoint.test.ts; here the
+  // handler must call regenerate and return its token.
+  test("regenerate calls the service and returns its new token", async () => {
+    services.endpoint.regenerate.mockResolvedValueOnce({
+      token: "cbx_voice_new2",
+      tokenPrefix: "cbx_voice_ne",
+    })
+    const out = await find(
+      "POST",
+      "/v1/voice-channels/audiocodes/token",
+    ).handler(ctx)
+    expect(services.endpoint.regenerate).toHaveBeenCalledWith({
+      workspaceId: "w1",
+    })
+    expect(out.data.token).toBe("cbx_voice_new2")
+  })
+
+  test("a read_only token is refused on both AudioCodes write routes", async () => {
+    const { isReadOnlyTokenAllowedMethod } = await import(
+      "@/lib/workspace/authorize-workspace-access"
+    )
+    expect(
+      isReadOnlyTokenAllowedMethod("POST", "/v1/voice-channels/audiocodes"),
+    ).toBe(false)
+    expect(
+      isReadOnlyTokenAllowedMethod(
+        "POST",
+        "/v1/voice-channels/audiocodes/token",
+      ),
+    ).toBe(false)
+    expect(
+      isReadOnlyTokenAllowedMethod(
+        "GET",
+        "/v1/voice-channels/audiocodes/endpoint",
+      ),
+    ).toBe(true)
   })
 })

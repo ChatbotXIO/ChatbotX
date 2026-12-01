@@ -2128,7 +2128,28 @@
         "trunkAttached": "מנותב דרך SIP trunk. נתקו אותו קודם מה-trunk ב-Twilio.",
         "duplicated": "כבר מחובר בסביבת עבודה זו או באחרת.",
         "unknown": "משהו השתבש. נסו שוב."
-      }
+      },
+      "providerLabel": "ספק",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "הזינו את מספרי הטלפון שהמתקשרים מחייגים אליהם (מספרי LiveHub המנותבים לבוט שלכם), בפורמט בינלאומי. כל מספר הופך לתיבת Voice נפרדת.",
+      "phoneNumbersLabel": "מספרי טלפון",
+      "addNumber": "הוספת מספר",
+      "removeNumber": "הסרת המספר",
+      "invalidPhoneNumber": "השתמשו בפורמט בינלאומי, לדוגמה +15551234567.",
+      "botUrlLabel": "כתובת URL של הבוט",
+      "tokenLabel": "אסימון אבטחה",
+      "tokenShownOnce": "העתיקו את האסימון עכשיו. הוא מוצג פעם אחת בלבד ולא ניתן לקרוא אותו שוב.",
+      "tokenPrefixInfo": "האסימון הנוכחי מתחיל ב-{prefix}",
+      "tokenRegenerated": "נוצר אסימון חדש.",
+      "regenerateTitle": "ליצור את האסימון מחדש?",
+      "regenerateWarning": "האסימון הנוכחי מפסיק לעבוד מיד. עדכנו אותו ב-LiveHub, אחרת השיחות ייכשלו.",
+      "endpointTitle": "חיבור LiveHub",
+      "stepsTitle": "הגדרת LiveHub",
+      "liveHubStep1": "פתחו את Bot connections ובחרו Add.",
+      "liveHubStep2": "בחרו \"AudioCodes Bot API\" ואת מצב HTTP.",
+      "liveHubStep3": "הדביקו את כתובת ה-URL של הבוט ואת אסימון האבטחה שלמעלה.",
+      "liveHubStep4": "נתבו את המספרים שלכם לבוט הזה. DTMF אינו דורש הגדרה."
     }
   },
   "workspace": {

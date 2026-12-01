@@ -134,6 +134,8 @@ export type IntegrationTelegramModel =
   typeof schema.integrationTelegramModel.$inferSelect
 export type IntegrationVoiceModel =
   typeof schema.integrationVoiceModel.$inferSelect
+export type VoiceAudioCodesEndpointModel =
+  typeof schema.voiceAudioCodesEndpointModel.$inferSelect
 export type IntegrationTiktokModel =
   typeof schema.integrationTiktokModel.$inferSelect
 export type MessageModel = typeof schema.messageModel.$inferSelect

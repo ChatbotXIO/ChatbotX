@@ -26,7 +26,6 @@ import {
   voiceTwilioUrl,
   voiceTwilioUrlPrefix,
 } from "@chatbotx.io/integration-voice"
-import { resolveConnectOwnerId } from "@/features/channel-connect/lib/resolve-connect-owner"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { logger } from "@/lib/log"
 import type {
@@ -34,6 +33,7 @@ import type {
   TwilioNumberResource,
   VoiceChannelResource,
 } from "../schema/resource"
+import { resolveOwnerId } from "./resolve-owner"
 import { voiceWebhookBaseUrlForConnect } from "./webhook-base-url"
 
 export const TWILIO_AUTH_FAILED = "TWILIO_AUTH_FAILED"
@@ -176,24 +176,6 @@ export async function listTwilioNumbersForConnect(input: {
     connectedInboxId: inboxByPhone.get(number.phoneNumber) ?? null,
     inUseBy: describeInUse(number),
   }))
-}
-
-/**
- * A workspace-token call (no `user`) acts as the workspace owner; a signed-in
- * user goes through the shared access + quota gate.
- */
-const resolveOwnerId = async (props: {
-  workspaceId: string
-  user: UserModel | null
-}): Promise<string> => {
-  const { workspaceId, user } = props
-  if (user) {
-    return await resolveConnectOwnerId({ workspaceId, user })
-  }
-  const workspace = await workspaceService.findOrFail({
-    where: { id: workspaceId },
-  })
-  return workspace.ownerId
 }
 
 /**
