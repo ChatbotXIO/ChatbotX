@@ -5917,6 +5917,7 @@
       "errors": {
         "channelDuplicated": "Akun Zalo ini sudah terhubung ke workspace lain.",
         "channelLimitReached": "Paket Anda tidak memiliki ruang untuk saluran lain.",
+        "qrNotReady": "Kode QR tidak dapat disiapkan. Coba lagi dalam beberapa menit.",
         "unknown": "Akun Zalo tidak dapat dihubungkan. Silakan coba lagi."
       }
     },

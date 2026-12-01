@@ -5959,6 +5959,7 @@
       "errors": {
         "channelDuplicated": "Tài khoản Zalo này đã được kết nối với một không gian làm việc khác.",
         "channelLimitReached": "Gói hiện tại không còn chỗ cho kênh mới.",
+        "qrNotReady": "Không tạo được mã QR. Vui lòng thử lại sau vài phút.",
         "unknown": "Không kết nối được tài khoản Zalo. Vui lòng thử lại."
       }
     },

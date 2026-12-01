@@ -6650,6 +6650,7 @@
       "errors": {
         "channelDuplicated": "This Zalo account is already connected to another workspace.",
         "channelLimitReached": "Your plan has no room for another channel.",
+        "qrNotReady": "The QR code could not be prepared. Please try again in a few minutes.",
         "unknown": "The Zalo account could not be connected. Please try again."
       }
     },

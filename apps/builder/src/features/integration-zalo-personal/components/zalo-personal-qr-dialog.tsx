@@ -31,6 +31,7 @@ const isFinished = (login: ZaloPersonalQrLoginResource | undefined) =>
 const ERROR_KEYS = {
   channelDuplicated: "zaloPersonal.qr.errors.channelDuplicated",
   channelLimitReached: "zaloPersonal.qr.errors.channelLimitReached",
+  qrNotReady: "zaloPersonal.qr.errors.qrNotReady",
   unknown: "zaloPersonal.qr.errors.unknown",
 } as const
 

@@ -5917,6 +5917,7 @@
       "errors": {
         "channelDuplicated": "Acest cont Zalo este deja conectat la alt spațiu de lucru.",
         "channelLimitReached": "Planul tău nu mai are loc pentru alt canal.",
+        "qrNotReady": "Codul QR nu a putut fi pregătit. Încearcă din nou peste câteva minute.",
         "unknown": "Contul Zalo nu a putut fi conectat. Încearcă din nou."
       }
     },

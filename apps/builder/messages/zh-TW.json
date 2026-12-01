@@ -5963,6 +5963,7 @@
       "errors": {
         "channelDuplicated": "此 Zalo 帳號已連接到其他工作區。",
         "channelLimitReached": "目前方案無法再新增管道。",
+        "qrNotReady": "無法產生 QR 碼。請幾分鐘後再試一次。",
         "unknown": "無法連接 Zalo 帳號，請再試一次。"
       }
     },
