@@ -41,16 +41,18 @@ export const resolveMcpHostOrigin = async (
 ): Promise<string> =>
   request ? getPublicOriginFromRequest(request) : await getOriginFromHeader()
 
+const findConnectorProfile = (resourcePath: string, origin?: string) => {
+  const mcpPath = getMcpPublicPath(origin)
+  return MCP_CONNECTOR_PROFILES.find((candidate) =>
+    isUnderPath(resourcePath, `${mcpPath}/${candidate}`),
+  )
+}
+
 /** Whether the path is a connector-profile path (`/mcp/openai`, `/mcp/claude`, …). */
 export const isMcpConnectorProfilePath = (
   resourcePath: string,
   origin?: string,
-): boolean => {
-  const mcpPath = getMcpPublicPath(origin)
-  return MCP_CONNECTOR_PROFILES.some((candidate) =>
-    isUnderPath(resourcePath, `${mcpPath}/${candidate}`),
-  )
-}
+): boolean => findConnectorProfile(resourcePath, origin) !== undefined
 
 /**
  * The OAuth resource a client must request for an MCP path on the platform
@@ -61,8 +63,6 @@ export const isMcpConnectorProfilePath = (
  */
 export const resolveMcpResourceForPath = (resourcePath: string): string => {
   const mcpUrl = getMcpPublicUrl()
-  const profile = MCP_CONNECTOR_PROFILES.find((candidate) =>
-    isUnderPath(resourcePath, `${getMcpPublicPath()}/${candidate}`),
-  )
+  const profile = findConnectorProfile(resourcePath)
   return profile ? `${mcpUrl}/${profile}` : mcpUrl
 }

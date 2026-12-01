@@ -40,7 +40,7 @@ describe("oauthConsentRepository.listGivenByUser", () => {
     const { activeTokenWhere, orderBy, select, tx, where } = createSelectTx([])
 
     await expect(
-      oauthConsentRepository.listGivenByUser("user-1", now, tx),
+      oauthConsentRepository.listGivenByUser({ now, tx, userId: "user-1" }),
     ).resolves.toEqual([])
 
     const consentPredicate = render(where.mock.calls[0]?.[0] as SQL)

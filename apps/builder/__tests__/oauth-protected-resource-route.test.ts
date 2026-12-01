@@ -14,8 +14,8 @@ const env = vi.hoisted(() => ({
 vi.mock("@/env", () => ({ env }))
 
 const tenant = vi.hoisted(() => ({ id: "1" }))
-vi.mock("@/lib/tenant/request-tenant", () => ({
-  resolveRequestTenantId: async () => tenant.id,
+vi.mock("@chatbotx.io/auth/tenant", () => ({
+  resolveTenantByDomain: async () => tenant.id,
 }))
 
 const getMetadata = async (
@@ -26,7 +26,7 @@ const getMetadata = async (
     new Request(origin, {
       headers: {
         "x-forwarded-host": new URL(origin).host,
-        "x-forwarded-proto": "https",
+        "x-forwarded-proto": new URL(origin).protocol.replace(":", ""),
       },
     }),
     {
@@ -51,6 +51,12 @@ describe("OAuth protected resource discovery on a reseller domain", () => {
       bearer_methods_supported: ["header"],
       resource: "https://chat.acme.com/mcp",
     })
+  })
+
+  test("404s instead of throwing for a non-loopback http origin", async () => {
+    const response = await getMetadata(["mcp"], "http://chat.acme.com")
+
+    expect(response.status).toBe(404)
   })
 
   test.each([

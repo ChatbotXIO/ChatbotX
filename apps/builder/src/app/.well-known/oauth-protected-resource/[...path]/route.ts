@@ -1,3 +1,4 @@
+import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { env } from "@/env"
 import {
@@ -8,7 +9,6 @@ import {
   resolveMcpHostOrigin,
   resolveMcpResourceForPath,
 } from "@/features/mcp-oauth/lib/mcp-oauth"
-import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 
 export const GET = async (
   request: Request,
@@ -21,18 +21,26 @@ export const GET = async (
 
   // Reseller custom domain: its own issuer and `/mcp` resource, default
   // profile only. Connector profiles are platform plugins, so they 404 here.
-  if ((await resolveRequestTenantId()) !== ROOT_TENANT_ID) {
-    const origin = await resolveMcpHostOrigin(request)
-    const customMcpPath = getMcpPublicPath(origin)
+  // Tenant and origin come from the same host so they cannot disagree.
+  const origin = await resolveMcpHostOrigin(request)
+  const tenantId = await resolveTenantByDomain(new URL(origin).hostname)
+  if (tenantId !== ROOT_TENANT_ID) {
+    let customMcpUrl: string
+    try {
+      customMcpUrl = getMcpPublicUrl(origin)
+    } catch {
+      // A non-loopback http: origin has no valid MCP resource.
+      return new Response(null, { status: 404 })
+    }
     if (
-      !isUnderPath(resourcePath, customMcpPath) ||
+      !isUnderPath(resourcePath, getMcpPublicPath(origin)) ||
       isMcpConnectorProfilePath(resourcePath, origin)
     ) {
       return new Response(null, { status: 404 })
     }
     return Response.json(
       {
-        resource: getMcpPublicUrl(origin),
+        resource: customMcpUrl,
         authorization_servers: [origin],
         bearer_methods_supported: ["header"],
       },

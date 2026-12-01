@@ -149,6 +149,43 @@ describe("auth route — MCP OAuth instance per host", () => {
     expect(mockGetMcpAuthForHost).not.toHaveBeenCalled()
   })
 
+  test("a sign-in carrying oauth_query on a reseller domain uses its instance", async () => {
+    mockResolveTenantByDomain.mockResolvedValue("42")
+    mockGetMcpAuthForHost.mockResolvedValue({ handler: mcpHandler })
+
+    const response = await POST(
+      new Request(`https://${RESELLER_HOST}/api/auth/sign-in/email`, {
+        body: JSON.stringify({ oauth_query: "client_id=c&sig=s" }),
+        headers: {
+          "content-type": "application/json",
+          "x-domain": RESELLER_HOST,
+        },
+        method: "POST",
+      }),
+    )
+
+    expect(await response.text()).toBe("mcp-host")
+    expect(defaultHandler).not.toHaveBeenCalled()
+  })
+
+  test("a sign-in without oauth_query keeps the default instance", async () => {
+    mockResolveTenantByDomain.mockResolvedValue("42")
+
+    await POST(
+      new Request(`https://${RESELLER_HOST}/api/auth/sign-in/email`, {
+        body: JSON.stringify({ email: "a@b.c" }),
+        headers: {
+          "content-type": "application/json",
+          "x-domain": RESELLER_HOST,
+        },
+        method: "POST",
+      }),
+    )
+
+    expect(mockGetMcpAuthForHost).not.toHaveBeenCalled()
+    expect(defaultHandler).toHaveBeenCalled()
+  })
+
   test("non-OAuth paths on a reseller domain use the default instance", async () => {
     mockResolveTenantByDomain.mockResolvedValue("42")
 

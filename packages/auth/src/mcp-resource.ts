@@ -105,7 +105,7 @@ const resolveVerificationTarget = async (
   if (origin.origin !== iss) {
     return null
   }
-  const tenantId = await resolveTenantByDomain(origin.hostname)
+  const tenantId = await resolveTenantByDomain(origin.hostname.toLowerCase())
   if (tenantId === ROOT_TENANT_ID) {
     return null
   }

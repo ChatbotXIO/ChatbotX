@@ -12,6 +12,19 @@ import { toMcpOAuthGrantDto } from "@/features/mcp-oauth/schema/grant-dto"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
 import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 
+const resolveWhiteLabelConnect = async (): Promise<{
+  builderUrl: string
+  mcpUrl: string
+} | null> => {
+  const origin = await resolveMcpHostOrigin()
+  try {
+    return { builderUrl: origin, mcpUrl: getMcpPublicUrl(origin) }
+  } catch {
+    // A non-loopback http: origin has no valid MCP resource.
+    return null
+  }
+}
+
 export default async function McpConnectorSettingsPage(props: {
   params: Promise<{ workspaceId: string }>
 }) {
@@ -35,13 +48,9 @@ export default async function McpConnectorSettingsPage(props: {
   // `resolveRequestTenantId` is root unless the domain and tenant are active,
   // so a disabled domain or suspended tenant keeps the "not available" notice.
   const isWhiteLabel = tenantId !== ROOT_TENANT_ID
-  const origin = isWhiteLabel ? await resolveMcpHostOrigin() : null
-  let connect: { builderUrl: string; mcpUrl: string } | null = null
-  if (!isWhiteLabel) {
-    connect = { builderUrl: env.BETTER_AUTH_URL, mcpUrl: getMcpPublicUrl() }
-  } else if (origin) {
-    connect = { builderUrl: origin, mcpUrl: getMcpPublicUrl(origin) }
-  }
+  const connect = isWhiteLabel
+    ? await resolveWhiteLabelConnect()
+    : { builderUrl: env.BETTER_AUTH_URL, mcpUrl: getMcpPublicUrl() }
 
   return (
     <ManageMcpConnector

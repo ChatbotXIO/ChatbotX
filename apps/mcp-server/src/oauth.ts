@@ -53,11 +53,7 @@ const resolveIssuer = (req: IncomingMessage) =>
     env.CHATBOTX_API_URL.replace(apiPathSuffixPattern, "")
   ).replace(trailingSlashPattern, "")
 
-const resolvePublicOrigin = (req: IncomingMessage): string => {
-  const customOrigin = resolveCustomHostOrigin(req)
-  if (customOrigin) {
-    return customOrigin
-  }
+const platformOrigin = (req: IncomingMessage): string => {
   const publicUrl = env.CHATBOTX_MCP_PUBLIC_URL
   if (publicUrl) {
     return new URL(publicUrl).origin
@@ -72,10 +68,8 @@ const resolvePublicOrigin = (req: IncomingMessage): string => {
   return `${protocol}://${host}`
 }
 
-const platformOrigin = (req: IncomingMessage): string => {
-  const publicUrl = env.CHATBOTX_MCP_PUBLIC_URL
-  return publicUrl ? new URL(publicUrl).origin : resolvePublicOrigin(req)
-}
+const resolvePublicOrigin = (req: IncomingMessage): string =>
+  resolveCustomHostOrigin(req) ?? platformOrigin(req)
 
 export const resolveMcpResourceUrl = (req: IncomingMessage): string =>
   new URL("/mcp", resolvePublicOrigin(req))

@@ -683,6 +683,47 @@ describe("createRequestListener OAuth gate", () => {
     }
   })
 
+  test("without multi-host, a custom-domain token is rejected on the platform host", async () => {
+    delete process.env.CHATBOTX_MCP_MULTI_HOST
+    process.env.CHATBOTX_MCP_PUBLIC_URL = "https://app.example.com/mcp"
+    const introspectToken = vi.fn(async () => ({
+      status: "ok",
+      data: {
+        permission: "full",
+        principal: {
+          audience: "https://chat.reseller.test/mcp",
+          clientId: "client-1",
+          credentialType: "oauth",
+          issuer: "https://chat.reseller.test",
+          subject: "user-a",
+        },
+        scopes: null,
+        workspaceId: "ws-1",
+      },
+    }))
+    vi.doMock("../src/token-introspection", () => ({ introspectToken }))
+    const { createRequestListener } = await import("../src/server/sse-server")
+    const requestServer = await startRequestServer(
+      createRequestListener(vi.fn() as never),
+    )
+
+    try {
+      const response = await fetch(`${requestServer.url}/messages`, {
+        body: JSON.stringify(initializeBody),
+        headers: {
+          accept: "application/json, text/event-stream",
+          authorization: "Bearer token-a",
+          "content-type": "application/json",
+        },
+        method: "POST",
+      })
+      await response.text()
+      expect(response.status).toBe(401)
+    } finally {
+      await requestServer.close()
+    }
+  })
+
   test("serves OAuth protected-resource metadata without authentication", async () => {
     const { createRequestListener } = await import("../src/server/sse-server")
     const requestServer = await startRequestServer(

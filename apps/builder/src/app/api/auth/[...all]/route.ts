@@ -44,6 +44,33 @@ const MCP_CORS_PATHS = new Set([
 
 const OAUTH2_PATH_SEGMENT = "/api/auth/oauth2/"
 
+/**
+ * Whether the request belongs to the MCP OAuth flow on a reseller domain:
+ * `/oauth2/*` itself, or a sign-in/sign-up POST whose JSON body carries the
+ * signed `oauth_query` — better-auth resumes authorize in its `after` hook,
+ * so that request must run on the same per-domain instance.
+ */
+const shouldUseMcpInstance = async (
+  url: URL,
+  request: Request,
+): Promise<boolean> => {
+  if (url.pathname.startsWith(OAUTH2_PATH_SEGMENT)) {
+    return true
+  }
+  if (
+    request.method !== "POST" ||
+    !request.headers.get("content-type")?.includes("application/json")
+  ) {
+    return false
+  }
+  try {
+    const body = (await request.clone().json()) as { oauth_query?: unknown }
+    return typeof body.oauth_query === "string" && body.oauth_query.length > 0
+  } catch {
+    return false
+  }
+}
+
 const retryAfterPattern = /Retry after (\d+)s\./
 
 const withMcpCors = (pathname: string, response: Response): Response => {
@@ -214,7 +241,7 @@ const handle = async (request: Request): Promise<Response> => {
     const mcpInstance =
       !provider &&
       tenantId !== ROOT_TENANT_ID &&
-      url.pathname.startsWith(OAUTH2_PATH_SEGMENT)
+      (await shouldUseMcpInstance(url, request))
         ? await getMcpAuthForHost(await resolveMcpHostOrigin(request), tenantId)
         : null
     const instance = provider

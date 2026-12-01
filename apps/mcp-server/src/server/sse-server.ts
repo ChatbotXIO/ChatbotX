@@ -305,11 +305,13 @@ const authorizeRequest = async (
     return { ok: false }
   }
 
-  // Multi-host: an OAuth token is bound to the origin it was issued for, so a
-  // token minted on one domain never authenticates on another host.
+  // An OAuth token is bound to the origin it was issued for, so a token minted
+  // on a reseller domain never authenticates on the platform host (or the
+  // reverse). Needs a known platform origin to compare against: without
+  // `CHATBOTX_MCP_PUBLIC_URL` the resource is guessed from request headers.
   const { principal } = result.data
   if (
-    env.CHATBOTX_MCP_MULTI_HOST &&
+    (env.CHATBOTX_MCP_MULTI_HOST || env.CHATBOTX_MCP_PUBLIC_URL) &&
     principal?.credentialType === "oauth" &&
     principal.audience !== resolveMcpResourceUrl(req)
   ) {

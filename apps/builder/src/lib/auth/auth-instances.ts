@@ -272,12 +272,15 @@ export async function getMcpAuthForHost(
   if (!origin) {
     return null
   }
-  const { host } = new URL(origin)
-  const resolvedTenantId = tenantId ?? (await resolveTenantByDomain(host))
+  const url = new URL(origin)
+  const key = url.origin.toLowerCase()
+  const resolvedTenantId =
+    tenantId ?? (await resolveTenantByDomain(url.hostname.toLowerCase()))
   if (resolvedTenantId === ROOT_TENANT_ID) {
+    // A removed or disabled domain must not keep its instance in memory.
+    mcpInstancesByDomain.delete(key)
     return null
   }
-  const key = new URL(origin).origin.toLowerCase()
   const cached = mcpInstancesByDomain.get(key)
   if (cached) {
     return cached

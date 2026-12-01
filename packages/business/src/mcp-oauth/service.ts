@@ -277,12 +277,11 @@ export class McpOAuthService extends BaseService {
     /** Only grants of this tenant (the host listing them); legacy unbound grants stay. */
     tenantId: string
   }): Promise<McpOAuthGrant[]> {
-    const grants = await oauthConsentRepository.listGivenByUser(
-      props.userId,
-      new Date(),
-      undefined,
-      props.tenantId,
-    )
+    const grants = await oauthConsentRepository.listGivenByUser({
+      now: new Date(),
+      tenantId: props.tenantId,
+      userId: props.userId,
+    })
 
     return grants.map((grant) => ({
       activeUntil: grant.activeUntil,

@@ -99,8 +99,14 @@ domain and never name the platform.
   per active custom domain (`getMcpAuthForHost`) with `publicOrigin` set:
   `baseURL`, the JWT `iss` and the MCP resource (`<origin>/mcp`, no connector
   profiles) are that origin. Instances share the database, secret and JWKS.
-  `/api/auth/oauth2/*` and the `.well-known` metadata pick the instance by the
-  request host; the platform host keeps the default instance.
+  `/api/auth/oauth2/*`, any sign-in/sign-up POST carrying `oauth_query` (so the
+  resumed authorize runs on the same instance) and the `.well-known` metadata
+  pick the instance by the request host (hostname, port ignored); the platform
+  host keeps the default instance.
+- **Known limitation: social sign-in.** Social callbacks resume on an instance
+  that only knows the platform MCP resource, so `/auth/sign-in` hides the
+  social and SSO buttons on a reseller domain while an MCP OAuth flow is in
+  progress. Email/password and magic link work.
 - **Verification.** `verifyMcpAccessToken` reads the unverified `iss`. The
   platform origin keeps the platform audiences; any other issuer must resolve
   (`resolveTenantByDomain`) to an active non-root tenant and is verified against
@@ -116,8 +122,11 @@ domain and never name the platform.
   directory plugins and return 404 on a custom domain.
 - **MCP server.** `CHATBOTX_MCP_MULTI_HOST=true` derives the origin from
   `X-Forwarded-Host` / `X-Forwarded-Proto` when it differs from
-  `CHATBOTX_MCP_PUBLIC_URL`, and requires an OAuth token's audience to equal
-  that origin's `/mcp`, so a token cannot cross hosts. Tool calls and
+  `CHATBOTX_MCP_PUBLIC_URL`. An OAuth token's audience must equal the request
+  origin's `/mcp` whenever `CHATBOTX_MCP_MULTI_HOST` or
+  `CHATBOTX_MCP_PUBLIC_URL` is set, so a token cannot cross hosts (without
+  `CHATBOTX_MCP_PUBLIC_URL` the platform origin is unknown and the check is
+  skipped). Tool calls and
   introspection still go through `CHATBOTX_API_URL`; the builder enforces the
   tenant.
 - **Infrastructure.** On every custom domain route `/mcp/*` to the MCP server

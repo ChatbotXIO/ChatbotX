@@ -664,14 +664,15 @@ export function createAuth(config: AuthConfig) {
     config.socialRedirectOrigin,
   )
   const genericOAuthProvider = resolveGenericOAuthConfig()
-  const mcpResource = config.publicOrigin
-    ? getMcpResourceUrlForOrigin(config.publicOrigin)
+  const publicOrigin = config.publicOrigin
+    ? new URL(config.publicOrigin).origin
+    : undefined
+  const mcpResource = publicOrigin
+    ? getMcpResourceUrlForOrigin(publicOrigin)
     : getMcpResourceUrl()
 
   return betterAuth({
-    ...(config.publicOrigin && {
-      baseURL: new URL(config.publicOrigin).origin,
-    }),
+    ...(publicOrigin && { baseURL: publicOrigin }),
     databaseHooks: buildDatabaseHooks({
       onUserCreated: config.onUserCreated,
       upgradeOAuthAccount: config.upgradeOAuthAccount,
@@ -1005,9 +1006,7 @@ export function createAuth(config: AuthConfig) {
       jwt({
         disableSettingJwtHeader: true,
         jwt: {
-          issuer: config.publicOrigin
-            ? new URL(config.publicOrigin).origin
-            : getBuilderOrigin(),
+          issuer: publicOrigin ?? getBuilderOrigin(),
         },
       }),
       // The mcp/oauth-provider plugin seeds its `OAuthResource` row from `init`,
@@ -1020,7 +1019,7 @@ export function createAuth(config: AuthConfig) {
             mcp(
               buildMcpPluginOptions(
                 mcpResource,
-                config.publicOrigin ? { connectorProfiles: false } : undefined,
+                publicOrigin ? { connectorProfiles: false } : undefined,
               ),
             ),
           ] as const)),
