@@ -27,7 +27,10 @@ import {
   sendTelegramVoice,
 } from "../../../apis/bot"
 import { MAX_INLINE_BUTTONS_PER_ROW } from "../../../constants"
-import { withBusinessRoute } from "../../../lib/business-route"
+import {
+  messageSourceIdFor,
+  withBusinessRoute,
+} from "../../../lib/business-route"
 import { fitsTelegramCaption } from "../../../lib/caption"
 import { mapToChannelError } from "../../../lib/error-mapper"
 import { logger } from "../../../lib/logger"
@@ -83,6 +86,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
     } = props
 
     const route = withBusinessRoute(contact)
+    const toSourceId = messageSourceIdFor(contact)
     const messageIds: string[] = []
 
     try {
@@ -116,7 +120,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
               ...(keyboard ? { reply_markup: keyboard } : {}),
             }),
           )
-          messageIds.push(String(messageId))
+          messageIds.push(toSourceId(messageId))
         } else {
           if (message.text) {
             const messageId = await sendTelegramMessage(
@@ -127,7 +131,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
                 reply_markup: keyboard,
               }),
             )
-            messageIds.push(String(messageId))
+            messageIds.push(toSourceId(messageId))
           }
 
           // Multiple images in one outgoing message batch into a single
@@ -145,7 +149,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
                 })),
               }),
             )
-            messageIds.push(...ids.map(String))
+            messageIds.push(...ids.map(toSourceId))
           } else if (imageAttachments.length === 1) {
             const messageId = await sendTelegramPhoto(
               ctx.auth,
@@ -154,7 +158,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
                 photo: imageAttachments[0].url as string,
               }),
             )
-            messageIds.push(String(messageId))
+            messageIds.push(toSourceId(messageId))
           }
         }
 
@@ -168,7 +172,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
                   video: attachment.url as string,
                 }),
               )
-              messageIds.push(String(messageId))
+              messageIds.push(toSourceId(messageId))
               break
             }
             case "audio": {
@@ -179,7 +183,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
                   audio: attachment.url as string,
                 }),
               )
-              messageIds.push(String(messageId))
+              messageIds.push(toSourceId(messageId))
               break
             }
             default: {
@@ -190,7 +194,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
                   document: attachment.url as string,
                 }),
               )
-              messageIds.push(String(messageId))
+              messageIds.push(toSourceId(messageId))
               break
             }
           }
@@ -203,7 +207,7 @@ export const sendMessage: MessageHandlers<TelegramAuthValue>["sendMessage"] =
             text: message.text ?? "not handled yet",
           }),
         )
-        messageIds.push(String(messageId))
+        messageIds.push(toSourceId(messageId))
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
@@ -224,9 +228,10 @@ export const sendFlowStep: MessageHandlers<TelegramAuthValue>["sendFlowStep"] =
     } = props
 
     const route = withBusinessRoute(contact)
+    const toSourceId = messageSourceIdFor(contact)
     const messageIds: string[] = []
     const push = (messageId: number) => {
-      messageIds.push(String(messageId))
+      messageIds.push(toSourceId(messageId))
     }
 
     try {
@@ -252,7 +257,7 @@ export const sendFlowStep: MessageHandlers<TelegramAuthValue>["sendFlowStep"] =
             props as FlowStepProps<SendMultipleImagesStepSchema>,
           )) {
             const ids = await sendTelegramMediaGroup(ctx.auth, route(payload))
-            messageIds.push(...ids.map(String))
+            messageIds.push(...ids.map(toSourceId))
           }
           break
         }

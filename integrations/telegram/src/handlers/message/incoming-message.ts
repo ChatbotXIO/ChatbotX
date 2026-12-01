@@ -18,7 +18,10 @@ import {
 } from "@chatbotx.io/utils/store-incoming-image"
 import { getTelegramFileUrl } from "../../apis/bot"
 import { TelegramException } from "../../exception"
-import { toTelegramChannelConversationId } from "../../lib/business-route"
+import {
+  toTelegramChannelConversationId,
+  toTelegramMessageSourceId,
+} from "../../lib/business-route"
 import { logger } from "../../lib/logger"
 import type {
   TelegramAuthValue,
@@ -71,7 +74,10 @@ const getMessageResult = async (
   const attachments = await getMessageAttachments(ctx, message)
 
   const incomingMessage: IncomingMessage = {
-    sourceId: String(message.message_id),
+    sourceId: toTelegramMessageSourceId(
+      message.message_id,
+      message.business_connection_id,
+    ),
     messageType: isOwnerEcho
       ? messageTypes.enum.outgoing
       : messageTypes.enum.incoming,

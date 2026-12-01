@@ -246,6 +246,14 @@ describe("business route on sends", () => {
     })
   })
 
+  test("ids of messages sent in a business chat are scoped to the connection", async () => {
+    const result = await flowStep(
+      { stepType: "sendText", text: "Hi" },
+      businessContact,
+    )
+    expect(result.messageIds).toEqual(["conn-1:100"])
+  })
+
   test("a bot chat sends without a connection", async () => {
     await flowStep({ stepType: "sendText", text: "Hi" })
     expect(payloadOf(mocks.sendTelegramMessage)).not.toHaveProperty(

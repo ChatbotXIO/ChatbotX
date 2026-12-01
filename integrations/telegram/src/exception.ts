@@ -89,6 +89,17 @@ export const rescue = async <T>(
   } catch (error) {
     logger.error(error, `Telegram API call failed: ${endpoint}`)
 
+    // An exception raised here with its own status and no origin (a media
+    // download or upload timeout) already says what went wrong; unwrapping
+    // it would fall back to a 400 and report a temporary failure as a bad
+    // payload.
+    if (
+      error instanceof TelegramException &&
+      error.getOriginError() === undefined
+    ) {
+      throw error
+    }
+
     let originError: unknown = error
     if (error instanceof TelegramException) {
       originError = error.getOriginError() ?? error

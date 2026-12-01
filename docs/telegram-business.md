@@ -30,7 +30,15 @@ pnpm --filter worker backfill:telegram-webhooks
 
 In a business chat the contact is always the chat (`chat.id`), so the owner's
 echo lands on the customer's contact. `classifyTelegramBusinessMessage`
-(`integrations/telegram/src/handlers/webhook.ts`) makes the call.
+(`integrations/telegram/src/handlers/webhook.ts`) makes the call. A tap by the
+owner on a button in a business chat is dropped (`isBusinessOwnerTap`), so it
+never runs the button's flow as if the customer had tapped it.
+
+Telegram numbers a business chat's messages apart from the bot's own chat with
+the same person, while both land in one ChatbotX conversation. Message ids in a
+business chat (inbound, echoes and our sends) are therefore stored as
+`<connection id>:<message_id>` (`toTelegramMessageSourceId`), so the two never
+collide and drop a message as a duplicate. Bot-chat ids stay bare.
 
 ## Reply routing
 

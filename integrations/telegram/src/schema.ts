@@ -203,7 +203,10 @@ export type TelegramSendVideoRequest = TelegramChatTarget & {
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
-/** `sendVoice`: a voice message (OGG/Opus, MP3 or M4A). */
+/**
+ * `sendVoice`: a voice message (OGG/Opus, MP3 or M4A). `voice` is the media
+ * URL; `sendTelegramVoice` downloads and uploads it.
+ */
 export type TelegramSendVoiceRequest = TelegramChatTarget & {
   voice: string
   caption?: string
@@ -211,8 +214,9 @@ export type TelegramSendVoiceRequest = TelegramChatTarget & {
 }
 
 /**
- * `sendVideoNote`: a round video message. It has no caption. Telegram takes
- * a square MP4 of up to a minute, and rejects some files passed by URL.
+ * `sendVideoNote`: a round video message. It has no caption. Telegram takes a
+ * square MP4 of up to a minute and never by URL, so `video_note` is the media
+ * URL that `sendTelegramVideoNote` downloads and uploads.
  */
 export type TelegramSendVideoNoteRequest = TelegramChatTarget & {
   video_note: string

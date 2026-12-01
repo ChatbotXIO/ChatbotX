@@ -149,6 +149,22 @@ export const classifyTelegramBusinessMessage = (
     : "incomingMessageEcho"
 }
 
+/**
+ * A tap on a button in a business chat by anyone but the customer (the
+ * account owner, in a Telegram app). The contact of that chat is the
+ * customer, so recording the tap would run the button's flow as if the
+ * customer had tapped it.
+ */
+export const isBusinessOwnerTap = (
+  callbackQuery: NonNullable<TelegramUpdate["callback_query"]>,
+): boolean => {
+  const message = callbackQuery.message
+  return Boolean(
+    message?.business_connection_id &&
+      callbackQuery.from.id !== message.chat.id,
+  )
+}
+
 export const webhookHandler = async (
   props: HandleRequestProps<TelegramConfig>,
 ): Promise<string> => {
@@ -178,7 +194,7 @@ export const webhookHandler = async (
 
   if (update.callback_query) {
     const chatId = update.callback_query.message?.chat.id
-    if (!chatId) {
+    if (!chatId || isBusinessOwnerTap(update.callback_query)) {
       return "ok"
     }
 

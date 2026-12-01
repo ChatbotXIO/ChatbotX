@@ -1,6 +1,10 @@
 import { rescue, TelegramAPIException } from "../exception"
 import { createTelegramClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
+import {
+  buildTelegramUploadForm,
+  downloadTelegramUpload,
+} from "../lib/upload-file"
 import type {
   TelegramApiResponse,
   TelegramAuthValue,
@@ -89,27 +93,34 @@ export const sendTelegramVideo = (
     return response.result.message_id
   })
 
+/**
+ * `sendVoice`, uploading the file: by URL Telegram takes only an OGG under
+ * 1 MB, while an upload may also be MP3 or M4A.
+ */
 export const sendTelegramVoice = (
   auth: TelegramAuthValue,
   payload: TelegramSendVoiceRequest,
 ): Promise<number> =>
   rescue("sendVoice", async () => {
+    const file = await downloadTelegramUpload(payload.voice, "voice.ogg")
     const client = createTelegramClient(auth.secretText)
-    const response = await client.post<
+    const response = await client.postFormData<
       TelegramApiResponse<{ message_id: number }>
-    >("sendVoice", { json: payload })
+    >("sendVoice", buildTelegramUploadForm(payload, "voice", file))
     return response.result.message_id
   })
 
+/** `sendVideoNote`, uploading the file: Telegram takes no video note by URL. */
 export const sendTelegramVideoNote = (
   auth: TelegramAuthValue,
   payload: TelegramSendVideoNoteRequest,
 ): Promise<number> =>
   rescue("sendVideoNote", async () => {
+    const file = await downloadTelegramUpload(payload.video_note, "video.mp4")
     const client = createTelegramClient(auth.secretText)
-    const response = await client.post<
+    const response = await client.postFormData<
       TelegramApiResponse<{ message_id: number }>
-    >("sendVideoNote", { json: payload })
+    >("sendVideoNote", buildTelegramUploadForm(payload, "video_note", file))
     return response.result.message_id
   })
 

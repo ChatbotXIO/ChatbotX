@@ -76,7 +76,10 @@ a video note as a text message right after it, carrying the step's buttons. At s
 time the worker drops a caption or note the resolved channel cannot carry
 (`stripUnsupportedMediaFields`), since a node can reach a contact on another
 channel; the stored message shows the caption as its text. Telegram cuts a caption
-that variables grew past 1024 characters instead of failing the send.
+that variables grew past 1024 characters instead of failing the send. Telegram
+refuses a video note by URL (and takes a voice message by URL only as an OGG under
+1 MB), so the integration downloads the step's file and uploads it (multipart, up
+to the Bot API's 50 MB).
 
 ## Button limits and button styles
 

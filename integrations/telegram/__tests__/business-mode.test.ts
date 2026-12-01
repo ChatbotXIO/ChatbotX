@@ -144,6 +144,30 @@ describe("webhook routing of business messages", () => {
     expect(add.mock.calls[0]?.[0]).toBe("incomingMessageEcho")
   })
 
+  test("drops the owner's tap on a button in a business chat", async () => {
+    const add = await run({
+      callback_query: {
+        id: "cb-2",
+        from: owner,
+        data: "yes",
+        message: businessMessage({ from: owner }),
+      },
+    })
+    expect(add).not.toHaveBeenCalled()
+  })
+
+  test("queues the customer's tap on a button in a business chat", async () => {
+    const add = await run({
+      callback_query: {
+        id: "cb-3",
+        from: customer,
+        data: "yes",
+        message: businessMessage({ from: owner }),
+      },
+    })
+    expect(add.mock.calls[0]?.[0]).toBe("incomingMessage")
+  })
+
   test("queues nothing for our own business send", async () => {
     const add = await run({
       business_message: businessMessage({
@@ -160,6 +184,9 @@ describe("receiveMessage for business messages", () => {
     const result = await receive({ business_message: businessMessage() })
     expect(result.message.messageType).toBe("incoming")
     expect(result.message.text).toBe("Is it in stock?")
+    // Scoped to the connection: the business chat numbers its messages apart
+    // from the bot's chat with the same person.
+    expect(result.message.sourceId).toBe("conn-1:7")
     expect(result.contact).toMatchObject({
       sourceId: "200",
       firstName: "Bea",
@@ -196,6 +223,7 @@ describe("receiveMessage for business messages", () => {
       },
     })
     expect(result.message.messageType).toBe("incoming")
+    expect(result.message.sourceId).toBe("8")
     expect(result.contact.channelConversationId).toBe("bot")
   })
 

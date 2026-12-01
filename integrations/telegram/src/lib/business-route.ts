@@ -53,3 +53,28 @@ export const withBusinessRoute = (contact: {
       ? { ...payload, business_connection_id: businessConnectionId }
       : payload
 }
+
+/**
+ * The stored id of a message in a business chat. Telegram numbers a business
+ * account's chat with a customer separately from the bot's own chat with the
+ * same person, while both land in one ChatbotX conversation, so a bare
+ * `message_id` could repeat and make the second message look like a
+ * duplicate of the first. Prefixing the connection keeps them apart. A bot
+ * chat keeps the bare id, as before.
+ */
+export const toTelegramMessageSourceId = (
+  messageId: number | string,
+  businessConnectionId: string | null | undefined,
+): string =>
+  businessConnectionId
+    ? `${businessConnectionId}:${messageId}`
+    : String(messageId)
+
+/** `toTelegramMessageSourceId` bound to a contact's current reply route. */
+export const messageSourceIdFor = (contact: {
+  sourceConversationId?: string | null
+}) => {
+  const businessConnectionId = resolveBusinessConnectionId(contact)
+  return (messageId: number): string =>
+    toTelegramMessageSourceId(messageId, businessConnectionId)
+}
