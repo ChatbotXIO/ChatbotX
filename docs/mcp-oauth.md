@@ -101,8 +101,11 @@ domain and never name the platform.
   profiles) are that origin. Instances share the database, secret and JWKS.
   `/api/auth/oauth2/*`, any sign-in/sign-up POST carrying `oauth_query` (so the
   resumed authorize runs on the same instance) and the `.well-known` metadata
-  pick the instance by the request host (hostname, port ignored); the platform
-  host keeps the default instance.
+  pick the instance by the request hostname; the platform host keeps the
+  default instance. Only `https` on the default port counts: the host comes
+  from forwarded headers, so an `http` or port-qualified origin gets no
+  per-domain instance (metadata 404s) and the cache stays bounded to one
+  instance per active domain.
 - **Known limitation: social sign-in.** Social callbacks resume on an instance
   that only knows the platform MCP resource, so `/auth/sign-in` hides the
   social and SSO buttons on a reseller domain while an MCP OAuth flow is in

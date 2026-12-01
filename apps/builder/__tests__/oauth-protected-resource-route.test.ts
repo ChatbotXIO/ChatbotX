@@ -59,6 +59,12 @@ describe("OAuth protected resource discovery on a reseller domain", () => {
     expect(response.status).toBe(404)
   })
 
+  test("404s a port-qualified custom-domain origin", async () => {
+    const response = await getMetadata(["mcp"], "https://chat.acme.com:8443")
+
+    expect(response.status).toBe(404)
+  })
+
   test.each([
     ["openai"],
     ["claude"],

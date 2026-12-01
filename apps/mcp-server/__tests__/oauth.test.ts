@@ -146,6 +146,20 @@ describe("multi-host OAuth (CHATBOTX_MCP_MULTI_HOST)", () => {
     })
   })
 
+  test.each([
+    ["chat.reseller.test:8443", "https"],
+    ["chat.reseller.test", "http"],
+  ])("does not treat %s over %s as a custom host", async (host, proto) => {
+    process.env.CHATBOTX_MCP_MULTI_HOST = "true"
+    const { isCustomHostRequest } = await loadOAuth()
+
+    expect(
+      isCustomHostRequest(
+        request({ "x-forwarded-host": host, "x-forwarded-proto": proto }),
+      ),
+    ).toBe(false)
+  })
+
   test("ignores forwarded hosts when disabled", async () => {
     const { buildProtectedResourceMetadata, isCustomHostRequest } =
       await loadOAuth()

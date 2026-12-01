@@ -264,6 +264,12 @@ const mcpInstancesByDomain = new Map<string, Auth>()
  * The MCP auth instance for a custom domain's public `origin`, or `null` on
  * the platform host. Pass the request's already-resolved `tenantId` to skip a
  * second lookup. Each instance seeds its `OAuthResource` rows once per pod.
+ *
+ * Only `https` on the default port counts as a custom-domain origin. The
+ * origin comes from forwarded headers a client can set, and the tenant is
+ * looked up by hostname alone, so keying by a client-chosen port or protocol
+ * would build (and seed) a new instance per value. Keyed by hostname instead,
+ * the cache holds at most one instance per active domain.
  */
 export async function getMcpAuthForHost(
   origin: string | null | undefined,
@@ -273,9 +279,12 @@ export async function getMcpAuthForHost(
     return null
   }
   const url = new URL(origin)
-  const key = url.origin.toLowerCase()
-  const resolvedTenantId =
-    tenantId ?? (await resolveTenantByDomain(url.hostname.toLowerCase()))
+  if (url.protocol !== "https:" || url.port !== "") {
+    return null
+  }
+  const hostname = url.hostname.toLowerCase()
+  const key = `https://${hostname}`
+  const resolvedTenantId = tenantId ?? (await resolveTenantByDomain(hostname))
   if (resolvedTenantId === ROOT_TENANT_ID) {
     // A removed or disabled domain must not keep its instance in memory.
     mcpInstancesByDomain.delete(key)

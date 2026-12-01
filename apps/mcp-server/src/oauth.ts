@@ -13,7 +13,7 @@ const trailingSlashPattern = /\/$/
  * With `CHATBOTX_MCP_MULTI_HOST`, the public origin of a request that came in
  * on a host other than the platform's (`CHATBOTX_MCP_PUBLIC_URL`), from the
  * proxy's forwarded headers; otherwise null. Only the first forwarded value
- * counts and it must parse as a bare origin.
+ * counts and it must parse as a bare `https` origin on the default port.
  */
 const resolveCustomHostOrigin = (req: IncomingMessage): string | null => {
   const publicUrl = env.CHATBOTX_MCP_PUBLIC_URL
@@ -37,6 +37,11 @@ const resolveCustomHostOrigin = (req: IncomingMessage): string | null => {
     return null
   }
   if (origin.host === new URL(publicUrl).host) {
+    return null
+  }
+  // The builder only issues custom-domain tokens for `https` on the default
+  // port, so any other origin cannot have a matching audience.
+  if (origin.protocol !== "https:" || origin.port !== "") {
     return null
   }
   return origin.origin

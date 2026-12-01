@@ -25,6 +25,11 @@ export const GET = async (
   const origin = await resolveMcpHostOrigin(request)
   const tenantId = await resolveTenantByDomain(new URL(origin).hostname)
   if (tenantId !== ROOT_TENANT_ID) {
+    // Custom domains are served on the default port only (see
+    // `getMcpAuthForHost`), so a port-qualified origin has no issuer.
+    if (new URL(origin).port !== "") {
+      return new Response(null, { status: 404 })
+    }
     let customMcpUrl: string
     try {
       customMcpUrl = getMcpPublicUrl(origin)
