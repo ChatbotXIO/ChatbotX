@@ -1,3 +1,4 @@
+export * from "./author-avatar.service"
 export * from "./comment-like-fence"
 export * from "./comments.service"
 export * from "./export.service"

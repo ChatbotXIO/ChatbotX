@@ -36,7 +36,7 @@ export const updateInboxPublicRequest = z.object({
 
 // Same cap as the service's `MAX_INBOX_AVATARS` (kept local: this schema is
 // also read by client code, which must not import the business root).
-const MAX_INBOX_AVATAR_IDS = 50
+export const MAX_INBOX_AVATAR_IDS = 50
 
 export const listInboxAvatarsPublicRequest = z.object({
   inboxIds: z

@@ -20,7 +20,11 @@ vi.mock("@/lib/orpc/query", () => ({
 
 const avatarState = { data: [] as InboxAvatarResource[] }
 vi.mock("@tanstack/react-query", () => ({
-  useQuery: () => ({ data: { data: avatarState.data } }),
+  useQueries: ({
+    combine,
+  }: {
+    combine: (results: { data: { data: InboxAvatarResource[] } }[]) => unknown
+  }) => combine([{ data: { data: avatarState.data } }]),
 }))
 
 const { ConversationPageStrip } = await import(

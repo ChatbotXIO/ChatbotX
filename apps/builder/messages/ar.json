@@ -3153,7 +3153,8 @@
     },
     "tiktokPublishing": {
       "label": "النشر على TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {

@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
   lockExistingIds: vi.fn(),
   list: vi.fn(),
   listAuthors: vi.fn(),
+  listAvatarUrls: vi.fn(async () => new Map<string, string>()),
   listForPosts: vi.fn(),
   loggerWarn: vi.fn(),
   removeFromPosts: vi.fn(),
@@ -48,6 +49,8 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  channelPostAuthorKey: (author: { externalId: string; inboxId: string }) =>
+    `${author.inboxId}:${author.externalId}`,
   channelPostManagementRepository: {
     findById: mocks.findById,
     findChannelsByIds: mocks.findChannels,
@@ -73,6 +76,9 @@ vi.mock("../src/platform/settings", () => ({
   resolveTenantSettings: mocks.resolveTenantSettings,
 }))
 vi.mock("../src/utils", () => ({ getPublicFileUrl: mocks.getPublicFileUrl }))
+vi.mock("../src/channel-post/author-avatar.service", () => ({
+  channelPostAuthorAvatarService: { listAvatarUrls: mocks.listAvatarUrls },
+}))
 
 const {
   MAX_BULK_UPDATE_POSTS,
@@ -123,6 +129,27 @@ describe("channelPostManagementService.list", () => {
     mocks.list.mockResolvedValue([])
     mocks.listForPosts.mockResolvedValue([])
     mocks.resolveTenantSettings.mockResolvedValue({ storageUrl: "s3" })
+  })
+
+  test("gives each creator's post its picture and asks for creators only", async () => {
+    mocks.list.mockResolvedValue([
+      row({ authorExternalId: "u-1", id: "2" }),
+      row({ authorExternalId: null, id: "1" }),
+    ])
+    mocks.listAvatarUrls.mockResolvedValue(
+      new Map([["10:u-1", "https://files.example/u-1.jpg"]]),
+    )
+
+    const result = await channelPostManagementService.list(listInput)
+
+    expect(mocks.listAvatarUrls).toHaveBeenCalledWith({
+      authors: [{ externalId: "u-1", inboxId: "10" }],
+      workspaceId: "ws-1",
+    })
+    expect(result.items.map((item) => item.authorAvatar)).toEqual([
+      "https://files.example/u-1.jpg",
+      null,
+    ])
   })
 
   test("returns a next cursor from the extra row and drops that row", async () => {

@@ -46,6 +46,7 @@ describe("isPublicRoute", () => {
     expect(isPublicRoute("/media/attachment/signed-token")).toBe(true)
     expect(isPublicRoute("/media/avatar/signed-token")).toBe(true)
     expect(isPublicRoute("/media/destination-avatar/signed-token")).toBe(true)
+    expect(isPublicRoute("/media/post-author-avatar/signed-token")).toBe(true)
     expect(isPublicRoute("/mediator")).toBe(false)
   })
 

@@ -22,13 +22,14 @@ export const PostTopicBadges = ({ topics }: { topics: PostTopicLabel[] }) => (
   <>
     {topics.map((topic) => (
       <Badge
-        className="max-w-28 shrink-0 truncate border bg-muted/50 text-foreground"
+        className="block max-w-28 truncate border bg-muted/50 text-foreground"
         key={topic.id}
         style={
           topic.color
             ? { borderInlineStartColor: topic.color, borderInlineStartWidth: 3 }
             : undefined
         }
+        title={topic.name}
         variant="outline"
       >
         {topic.name}

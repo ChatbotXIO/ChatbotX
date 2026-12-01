@@ -3153,7 +3153,8 @@
     },
     "tiktokPublishing": {
       "label": "Publicación en TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {

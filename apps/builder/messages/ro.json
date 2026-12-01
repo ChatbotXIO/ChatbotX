@@ -4431,7 +4431,8 @@
     },
     "tiktokPublishing": {
       "label": "Publicare pe TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "channels": {
     "title": "Canale",

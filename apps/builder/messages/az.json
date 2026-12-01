@@ -3195,7 +3195,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok paylaşımı"
-    }
+    },
+    "beta": "Beta"
   },
   "metaConversions": {
     "flowStep": {

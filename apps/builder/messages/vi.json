@@ -3195,7 +3195,8 @@
     },
     "tiktokPublishing": {
       "label": "Đăng bài lên TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {

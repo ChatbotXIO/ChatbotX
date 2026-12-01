@@ -1711,7 +1711,8 @@
     },
     "tiktokPublishing": {
       "label": "Pubblicazione su TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "actions": {
     "scrollToBottom": "Scorri in fondo",

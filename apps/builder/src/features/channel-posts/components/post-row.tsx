@@ -10,6 +10,11 @@ import {
 } from "@chatbotx.io/ui/components/ui/dropdown-menu"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
+  SOCIAL_PROVIDER_INBOX_CHANNEL,
+  type SocialProvider,
+  socialProviders,
+} from "@chatbotx.io/utils/social-account"
+import {
   CopyIcon,
   ExternalLinkIcon,
   EyeOffIcon,
@@ -24,6 +29,8 @@ import {
 } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import type { z } from "zod"
+import { ProviderNetworkIcon } from "@/features/social-accounts/components/provider-avatar"
+import { PROVIDER_LABELS } from "@/features/social-accounts/lib/connections"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { useManagedPostActions } from "../hooks/use-managed-post-actions"
 import { capabilityOfChannel } from "../lib/post-capability"
@@ -31,7 +38,7 @@ import { formatPostTitle } from "../lib/post-title"
 import { resolvePostTile } from "../lib/post-type-style"
 import type { PostsExportKind } from "../lib/posts-list-input"
 import type { channelPostManagementItem } from "../schema/management"
-import { PostAuthorCell } from "./post-author-label"
+import { PostAuthorCell, PostPageLabel } from "./post-author-label"
 import { PostDownloadItems } from "./post-download-items"
 import { PostTopicBadges, PostTopicPicker } from "./post-topic-picker"
 
@@ -50,6 +57,12 @@ export const POST_GRID =
 export const POST_TABLE_MIN_WIDTH = "md:min-w-[47.5rem]"
 
 const MAX_VISIBLE_TOPICS = 2
+
+/** The network a post lives on: a Messenger inbox's posts are Facebook Page posts. */
+const postNetworkOf = (channel: string): SocialProvider | undefined =>
+  socialProviders.options.find(
+    (provider) => SOCIAL_PROVIDER_INBOX_CHANNEL[provider] === channel,
+  )
 
 const Counter = ({
   icon: CounterIcon,
@@ -91,6 +104,7 @@ export const PostRow = ({
   onOpenDownload,
   onOpenComments,
   onOpenDetail,
+  pageAvatar,
   post,
   readOnly,
   workspaceId,
@@ -99,6 +113,8 @@ export const PostRow = ({
   onOpenDownload: (post: ManagedPost, kind: PostsExportKind) => void
   onOpenComments: (post: ManagedPost) => void
   onOpenDetail: (post: ManagedPost) => void
+  /** The picture of the post's page; null shows the channel mark. */
+  pageAvatar: string | null
   post: ManagedPost
   readOnly: boolean
   workspaceId: string
@@ -111,6 +127,7 @@ export const PostRow = ({
   const settingsEnabled = capability?.commentSettings === true && !readOnly
   const display = resolvePostTile(post)
   const title = formatPostTitle(post, t)
+  const network = postNetworkOf(post.channel)
 
   return (
     <div
@@ -144,24 +161,33 @@ export const PostRow = ({
           {display ? (
             <span
               className={cn(
-                "absolute -end-1 -bottom-1 flex size-6 items-center justify-center rounded-md text-white ring-2 ring-card",
+                "absolute -end-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-md text-white ring-2 ring-card",
                 display.tile.tone,
               )}
               title={t(`posts.${display.labelKey}`)}
             >
-              <display.tile.icon className="size-3.5" />
+              <display.tile.icon className="size-3" />
             </span>
           ) : null}
         </button>
         <div className="min-w-0 space-y-1">
-          <button
-            className="block max-w-full truncate rounded-sm text-start font-semibold outline-none hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => onOpenDetail(post)}
-            title={title}
-            type="button"
-          >
-            {title}
-          </button>
+          <div className="flex min-w-0 items-center gap-1.5">
+            {network ? (
+              <ProviderNetworkIcon
+                className="size-4"
+                label={PROVIDER_LABELS[network]}
+                provider={network}
+              />
+            ) : null}
+            <button
+              className="block min-w-0 max-w-full truncate rounded-sm text-start font-semibold outline-none hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => onOpenDetail(post)}
+              title={title}
+              type="button"
+            >
+              {title}
+            </button>
+          </div>
           {post.publishedAt ? (
             <p className="text-muted-foreground text-sm">
               {format.dateTime(post.publishedAt, {
@@ -204,12 +230,17 @@ export const PostRow = ({
               <CopyIcon className="size-4" />
               <span className="sr-only">{t("actions.copyId")}</span>
             </button>
+            <span
+              aria-hidden="true"
+              className="h-3.5 w-px shrink-0 bg-border"
+            />
+            <PostPageLabel avatar={pageAvatar} name={post.inboxName} />
           </div>
         </div>
       </div>
 
       <div className="flex min-w-0 items-center gap-1 px-0 md:px-4">
-        <div className="flex min-w-0 gap-1 overflow-hidden">
+        <div className="flex min-w-0 flex-wrap gap-1">
           <PostTopicBadges topics={post.topics.slice(0, MAX_VISIBLE_TOPICS)} />
         </div>
         {post.topics.length > MAX_VISIBLE_TOPICS ? (
@@ -226,7 +257,7 @@ export const PostRow = ({
       </div>
 
       <div className="min-w-0 px-0 md:px-4">
-        <PostAuthorCell post={post} />
+        <PostAuthorCell pageAvatar={pageAvatar} post={post} />
       </div>
 
       <div className="flex items-center justify-end gap-1 md:px-2">

@@ -16,6 +16,7 @@ import { handleLowJobFailed } from "../channel-post-sync/low-job-failed"
 import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
 import { refreshChannelPost } from "../channel-post-sync/refresh-channel-post"
 import { refreshChannelPostMetrics } from "../channel-post-sync/refresh-channel-post-metrics"
+import { refreshPostAuthorAvatar } from "../channel-post-sync/refresh-post-author-avatar"
 import { syncChannelPosts } from "../channel-post-sync/sync-channel-posts"
 import { env } from "../env"
 import { captureContactProfileSnapshot } from "../integration/handlers/capture-contact-profile-snapshot"
@@ -88,6 +89,10 @@ async function processLowJob(
           }
           case LowJobAction.refreshPublishDestinationAvatar: {
             await refreshPublishDestinationAvatar(jobData.data)
+            return
+          }
+          case LowJobAction.refreshPostAuthorAvatar: {
+            await refreshPostAuthorAvatar(jobData.data)
             return
           }
           case LowJobAction.refreshChannelPost: {

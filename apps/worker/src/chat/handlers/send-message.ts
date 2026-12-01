@@ -12,6 +12,7 @@ import {
   threadControlService,
   whatsappFlowService,
 } from "@chatbotx.io/business"
+import { parseSendError } from "@chatbotx.io/business/errors"
 import {
   channelTypes,
   isLegacyMemberMessage,
@@ -45,7 +46,6 @@ import {
   type CommentAnchor,
   type MessageButtonTemplate,
   type OutgoingSendResult,
-  parseSdkError,
   type ResolvedProductMessage,
   resolveConversationMessagingWindow,
   type SendFlowStepData,
@@ -682,7 +682,7 @@ export async function sendMessageToChannel(
       metadata,
     })
     logger.error(error, "An error occurred while sending the message")
-    const errorData = await parseSdkError(error)
+    const errorData = await parseSendError(error)
     // A reconciled error returns instead of throwing, so it is never retried.
     const willRetry =
       !isReconciledSendError &&

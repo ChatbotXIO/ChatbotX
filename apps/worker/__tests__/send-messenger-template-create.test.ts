@@ -340,6 +340,31 @@ describe("processMessengerTemplate", () => {
     expect(mockRepositoryCreate).toHaveBeenCalledTimes(1)
   })
 
+  test("a template from another page records why it failed instead of an unknown error", async () => {
+    mockValidateTemplate.mockResolvedValueOnce(null)
+
+    await expect(
+      processMessengerTemplate({
+        conversation: fakeConversation,
+        contactInbox: fakeContactInbox,
+        template: fakeTemplate,
+      }),
+    ).rejects.toMatchObject({ code: "messageTemplateUnavailable" })
+
+    expect(mockEmit).toHaveBeenCalledWith(
+      "message:failed",
+      expect.objectContaining({
+        errorData: expect.objectContaining({
+          code: "messageTemplateUnavailable",
+          message: expect.stringContaining(
+            "is not available on this contact's page or number",
+          ),
+        }),
+      }),
+    )
+    expect(mockRepositoryCreate).not.toHaveBeenCalled()
+  })
+
   test("broadcasts realtime event after message created", async () => {
     await processMessengerTemplate({
       conversation: fakeConversation,
@@ -438,11 +463,14 @@ describe("processMessengerTemplate", () => {
 
     await expect(
       sendMessengerTemplateMessage(broadcastTemplateJobData),
-    ).rejects.toThrow("Messenger template not found")
+    ).rejects.toMatchObject({ code: "messageTemplateUnavailable" })
 
     expect(mockEmit).toHaveBeenCalledWith(
       "message:failed",
       expect.objectContaining({
+        errorData: expect.objectContaining({
+          code: "messageTemplateUnavailable",
+        }),
         context: expect.objectContaining({
           contactInboxId: "ci-1",
           inboxId: "inbox-1",

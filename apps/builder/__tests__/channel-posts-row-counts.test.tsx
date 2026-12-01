@@ -52,6 +52,7 @@ const render = (value: ManagedPost) => {
         onOpenComments={vi.fn()}
         onOpenDetail={vi.fn()}
         onOpenDownload={vi.fn()}
+        pageAvatar={null}
         post={value}
         readOnly
         workspaceId="1"

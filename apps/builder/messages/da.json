@@ -2996,7 +2996,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok-udgivelse"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {

@@ -29,6 +29,7 @@ import { broadcastRelations } from "./broadcast"
 import { broadcastRecurrenceRelations } from "./broadcast-recurrence"
 import { broadcastTargetRelations } from "./broadcast-target"
 import { channelPostRelations } from "./channel-post"
+import { channelPostAuthorRelations } from "./channel-post-author"
 import { channelPostSyncRelations } from "./channel-post-sync"
 import { coexistSyncRunRelations } from "./coexist-sync-run"
 import { commentAutomationRelations } from "./comment-automation"
@@ -220,6 +221,7 @@ export const relations = {
   ...adsConversionRuleRelations,
   ...integrationOpenaiRelations,
   ...channelPostRelations,
+  ...channelPostAuthorRelations,
   ...channelPostSyncRelations,
   ...publishDestinationRelations,
   ...socialAccountRelations,

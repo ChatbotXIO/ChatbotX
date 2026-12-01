@@ -4192,7 +4192,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok 发布"
-    }
+    },
+    "beta": "Beta"
   },
   "flowAnalytics": {
     "nodes": {

@@ -3,7 +3,10 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, describe, expect, test, vi } from "vitest"
-import { PostAuthorCell } from "@/features/channel-posts/components/post-author-label"
+import {
+  PostAuthorCell,
+  PostPageLabel,
+} from "@/features/channel-posts/components/post-author-label"
 import { POST_GRID } from "@/features/channel-posts/components/post-row"
 import { COMPOSED_POST_GRID } from "@/features/social-posts/components/composed-posts-table"
 
@@ -16,15 +19,18 @@ vi.mock("next-intl", () => ({
 let root: Root | undefined
 let container: HTMLDivElement | undefined
 
-const render = (post: Parameters<typeof PostAuthorCell>[0]["post"]) => {
+const mount = (node: React.ReactNode) => {
   container = document.createElement("div")
   document.body.append(container)
   root = createRoot(container)
   act(() => {
-    root?.render(<PostAuthorCell post={post} />)
+    root?.render(node)
   })
   return container
 }
+
+const render = (post: Parameters<typeof PostAuthorCell>[0]["post"]) =>
+  mount(<PostAuthorCell pageAvatar={null} post={post} />)
 
 afterEach(() => {
   act(() => root?.unmount())
@@ -34,34 +40,50 @@ afterEach(() => {
 })
 
 describe("PostAuthorCell", () => {
-  test("a creator shows only the name, truncated, with no icon, tag or native title", () => {
+  const names = (view: HTMLElement) =>
+    Array.from(view.querySelectorAll(".truncate")).map(
+      (node) => node.textContent,
+    )
+
+  test("a creator shows their initials while no picture is known, then the name", () => {
     const view = render({
+      authorAvatar: null,
       authorExternalId: "x1",
       authorName: "An Nguyen",
       channel: "messenger",
       inboxName: "Shop Page",
-    } as never)
+    })
 
-    const name = view.querySelector(".truncate")
-    expect(name?.textContent).toBe("An Nguyen")
-    expect(view.querySelector("svg")).toBeNull()
-    expect(view.querySelector("[title]")).toBeNull()
+    expect(names(view)).toEqual(["An Nguyen"])
+    expect(view.textContent).toContain("AN")
     expect(view.textContent).not.toContain("posts.detail.owner")
   })
 
-  test("a post with no author shows the owner page's name with its tag under it", () => {
+  test("a post with no creator shows the owner page with its initials, name and tag", () => {
     const view = render({
+      authorAvatar: null,
       authorExternalId: null,
       authorName: null,
       channel: "messenger",
       inboxName: "Shop Page",
-    } as never)
+    })
 
-    const column = view.firstElementChild
-    expect(column?.className).toContain("flex-col")
+    expect(view.textContent).toContain("SP")
+    const column = view.querySelector(".flex-col")
     const [name, tag] = Array.from(column?.children ?? [])
     expect(name?.textContent).toBe("Shop Page")
     expect(tag?.textContent).toBe("posts.detail.ownerPage")
+  })
+})
+
+describe("PostPageLabel", () => {
+  test("shows the page name with its initials while no picture is known", () => {
+    const view = mount(<PostPageLabel avatar={null} name="Bán Hàng Tự Động" />)
+
+    expect(view.querySelector(".truncate")?.textContent).toBe(
+      "Bán Hàng Tự Động",
+    )
+    expect(view.textContent).toContain("BH")
   })
 })
 

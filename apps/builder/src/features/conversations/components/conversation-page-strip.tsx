@@ -12,16 +12,15 @@ import {
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { useQuery } from "@tanstack/react-query"
 import { useFormatter, useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { PROVIDER_LABELS } from "@/features/social-accounts/lib/connections"
 import { useWorkspaceId } from "@/hooks/routing"
-import { orpc } from "@/lib/orpc/query"
 import {
   INBOX_ICON_CONFIG,
   InboxIcon,
 } from "../../inboxes/components/inbox-icon"
+import { useInboxAvatars } from "../../inboxes/hooks/use-inbox-avatars"
 import type { InboxAvatarResource } from "../../inboxes/schema/action"
 import type { ListConversationItemResource } from "../schema/resource"
 
@@ -39,9 +38,6 @@ const LAST_MESSAGE_TIME_FORMAT = {
   hour: "2-digit",
   minute: "2-digit",
 } as const
-
-// A page picture rarely changes: one read per set of inboxes is enough.
-const AVATAR_STALE_TIME_MS = 10 * 60 * 1000
 
 const lastMessageTime = (contactInbox: ContactInbox): number =>
   contactInbox.lastMessageAt
@@ -230,24 +226,8 @@ export function ConversationPageStrip({
       ),
     [conversation.contactInboxes, latestMessage?.contactInboxId],
   )
-  const inboxIds = useMemo(
-    () => [...new Set(pages.map((page) => page.inboxId))].sort(),
-    [pages],
-  )
-  const avatars = useQuery({
-    ...orpc.inboxesAPI.listInboxAvatarsAuthenticatedAPI.queryOptions({
-      input: { inboxIds, workspaceId },
-    }),
-    enabled: inboxIds.length > 0,
-    staleTime: AVATAR_STALE_TIME_MS,
-  })
-  const avatarByInbox = useMemo(
-    () =>
-      new Map(
-        (avatars.data?.data ?? []).map((entry) => [entry.inboxId, entry]),
-      ),
-    [avatars.data],
-  )
+  const inboxIds = useMemo(() => pages.map((page) => page.inboxId), [pages])
+  const avatarByInbox = useInboxAvatars(workspaceId, inboxIds)
 
   const [current] = pages
   if (!current) {
