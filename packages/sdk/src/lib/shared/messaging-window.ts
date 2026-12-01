@@ -100,6 +100,7 @@ export const MESSAGING_WINDOW_POLICY: Record<
   omnichannel: null,
   webchat: null,
   zalo: null,
+  zaloPersonal: null,
   smtp: null,
   telegram: null,
   threads: null,
