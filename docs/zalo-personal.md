@@ -32,12 +32,12 @@ Zalo has no API for personal accounts. The channel uses the community library [`
 
 1. `zaloPersonal.startQrLogin` (UI: the settings page dialog) checks channel visibility and creates a login in Redis (`zaloPersonalQrSessionStore`, 10-minute TTL), then queues `qrLogin` on the dedicated `zaloPersonal` queue (one attempt; a retry would show a QR nobody asked for). A new login in the workspace cancels the previous one.
 2. The worker (`apps/worker/src/zalo-personal/qr-login.ts`) runs `zca-js` `loginQR` and writes each step: `qr` (base64 PNG, expires after about 100 s), `scanned`, then `connected` / `expired` / `declined` / `cancelled` / `failed` (`errorCode`: `channelDuplicated`, `channelLimitReached`, `qrNotReady`, `unknown`). It polls a cancel flag every 2 s and aborts on worker shutdown. A login never runs longer than 3 minutes, even when `zca-js` hangs before its first callback.
-   A login still `pending` 60 s after it started will never get a QR (no worker consumes the `zaloPersonal` queue, or Zalo is unreachable from the worker): the next `getQrLogin` read ends it as `failed` / `qrNotReady` and sets the cancel flag, so the dialog and API pollers stop. If users see `qrNotReady`, check that the worker runs `zalo-personal/worker` (it is in `core`/`standalone`) and that builder and worker share the same `REDIS_CACHE_URL`.
+   A login still `pending` 60 s after it started will never get a QR (no worker consumes the `zaloPersonal` queue, or Zalo is unreachable from the worker): the next `getQrLogin` read ends it as `failed` / `qrNotReady` and sets the cancel flag, so the dialog and API pollers stop. If users see `qrNotReady`, check that the `low` worker runs (it hosts Zalo personal; also part of `core`/`standalone`) and that builder and worker share the same `REDIS_CACHE_URL`.
 3. The client polls `zaloPersonal.getQrLogin` every 2–3 s. In the builder, start, poll, cancel and reconnect require the workspace `superAdmin` permission (the QR signs an account into the workspace).
 
 ## Listener supervisor
 
-Zalo pushes nothing over HTTP: each connected account needs a live Zalo Web socket. `apps/worker/src/zalo-personal/listener-supervisor.ts` runs in every worker process that loads the `zaloPersonal` entry (`worker core`, `worker standalone`, or `worker zalo-personal`):
+Zalo pushes nothing over HTTP: each connected account needs a live Zalo Web socket. `apps/worker/src/zalo-personal/listener-supervisor.ts` runs in every worker process that hosts Zalo personal: the `low` worker (`worker low`, and so `worker core` / `worker standalone`), or the optional dedicated `worker zalo-personal`:
 
 - Every 20 s it reads the accounts whose `Connection` is active, claims free ones with a Redis lease (`zalo-personal:listener:<id>`, 60 s, renewed each sweep, owner-checked renew/release) up to `ZALO_PERSONAL_MAX_LISTENERS` per process, and opens their sockets. Exactly one process holds an account: two sockets make Zalo close one, which would look like the user opening Zalo Web.
 - It closes sockets of accounts that left the active set, restarts one whose login changed (a new QR scan), and drops one whose lease it lost.
@@ -81,7 +81,7 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 ## Deploy
 
 1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
-2. Deploy the worker with the `zaloPersonal` entry (it is in `core`/`standalone`). Size replicas by `ZALO_PERSONAL_MAX_LISTENERS`.
+2. Deploy the `low` worker: it hosts the `zaloPersonal` QR-login queue and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none. `worker zalo-personal` still exists for a deployment that wants Zalo in its own process; never import it next to `low` in one process.
 3. Deploy the builder.
 
 ## Not supported (yet)
