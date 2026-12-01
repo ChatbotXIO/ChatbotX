@@ -3,6 +3,7 @@ import { mcpOAuthService } from "@chatbotx.io/business"
 import { notFound } from "next/navigation"
 import { OAuthConsentForm } from "@/features/oauth-consent/consent-form"
 import { getCurrentUser } from "@/lib/auth/utils"
+import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 
 export const dynamic = "force-dynamic"
 
@@ -30,7 +31,11 @@ export default async function OAuthConsentPage(props: {
   }
 
   const [workspaces, client] = await Promise.all([
-    mcpOAuthService.listAuthorizableWorkspaces({ userId: user.id }),
+    mcpOAuthService.listAuthorizableWorkspaces({
+      userId: user.id,
+      // Only the workspaces of the host's tenant (platform or reseller).
+      tenantId: await resolveRequestTenantId(),
+    }),
     mcpOAuthService.findClient({ clientId: verified.clientId }),
   ])
 

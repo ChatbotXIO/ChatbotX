@@ -250,3 +250,32 @@ export async function resolveEnabledProvidersForDomain(
   )
   return providers.filter((_, index) => checks[index])
 }
+
+/**
+ * White-label MCP OAuth: one auth instance per reseller custom domain, with
+ * that domain's origin as `baseURL`, JWT issuer and MCP resource. All
+ * instances share the database, secret and JWKS, so a token minted by one is
+ * verified by the default instance (which also picks the issuer's tenant).
+ * Cached per domain; the set is small and bounded like the social instances.
+ */
+const mcpInstancesByDomain = new Map<string, Auth>()
+
+/** The MCP auth instance for a custom domain, or `null` on the platform host. */
+export async function getMcpAuthForHost(
+  domain: string | null | undefined,
+): Promise<Auth | null> {
+  if (!domain || (await resolveTenantByDomain(domain)) === ROOT_TENANT_ID) {
+    return null
+  }
+  const key = domain.toLowerCase()
+  const cached = mcpInstancesByDomain.get(key)
+  if (cached) {
+    return cached
+  }
+  const instance = createAuth({
+    onUserCreated,
+    publicOrigin: `https://${key}`,
+  })
+  mcpInstancesByDomain.set(key, instance)
+  return instance
+}

@@ -5,8 +5,11 @@ import { mcpOAuthService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth/auth"
+import { getMcpAuthForHost } from "@/lib/auth/auth-instances"
+import { getDomainFromHeader } from "@/lib/domain"
 import { logger } from "@/lib/log"
 import { authActionClient } from "@/lib/safe-action"
+import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 import { oauthConsentRequest } from "../schema/consent"
 
 const TRAILING_SLASHES = /\/+$/
@@ -19,8 +22,12 @@ const TRAILING_SLASHES = /\/+$/
 const recordConsent = async (accept: boolean, oauthQuery: string) => {
   const requestHeaders = new Headers(await headers())
   requestHeaders.set("accept", "application/json")
-  const { baseURL } = await auth.$context
-  return await auth.api.oauth2Consent({
+  // On a reseller domain consent runs on that domain's instance so the final
+  // /oauth2/authorize issues a code for its issuer and resource.
+  const instance =
+    (await getMcpAuthForHost(await getDomainFromHeader())) ?? auth
+  const { baseURL } = await instance.$context
+  return await instance.api.oauth2Consent({
     asResponse: false,
     body: { accept, oauth_query: oauthQuery },
     headers: requestHeaders,
@@ -53,6 +60,7 @@ export const submitOAuthConsentAction = authActionClient
       clientId: verified.clientId,
       user: ctx.user,
       workspaceId: parsedInput.workspaceId,
+      hostTenantId: await resolveRequestTenantId(),
     }
 
     // Check the pick before approving so a refused workspace never leaves a

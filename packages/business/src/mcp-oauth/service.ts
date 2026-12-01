@@ -50,6 +50,8 @@ export class McpOAuthService extends BaseService {
     clientId: string
     userId: string
     workspaceId?: string
+    /** Tenant of the token's issuing host; the workspace must belong to it. */
+    tenantId: string
   }): Promise<McpOAuthResolution> {
     const client = await oauthClientRepository.findByClientId(props.clientId)
     if (!client || client.disabled) {
@@ -77,7 +79,7 @@ export class McpOAuthService extends BaseService {
     }
     let workspaceId = consent.workspaceId ?? props.workspaceId
     if (!workspaceId) {
-      const selection = await this.selectOnlyWorkspace(user.id)
+      const selection = await this.selectOnlyWorkspace(user.id, props.tenantId)
       if (selection.kind !== "selected") {
         return selection
       }
@@ -92,6 +94,13 @@ export class McpOAuthService extends BaseService {
           clientId: props.clientId,
         })
       }
+      return { kind: "forbidden" }
+    }
+
+    // A token minted on one tenant's host never reaches another tenant's
+    // workspace, even when the user is an admin of both. Not a revoke: the
+    // grant stays valid for the host it belongs to.
+    if (workspace.tenantId !== props.tenantId) {
       return { kind: "forbidden" }
     }
 
@@ -112,6 +121,8 @@ export class McpOAuthService extends BaseService {
    */
   async listAuthorizableWorkspaces(props: {
     userId: string
+    /** Only workspaces of this tenant (the host the consent screen is on). */
+    tenantId: string
   }): Promise<{ id: string; name: string }[]> {
     const members = await workspaceMemberService.listByUserId({
       userId: props.userId,
@@ -119,6 +130,7 @@ export class McpOAuthService extends BaseService {
     return members
       .filter(
         (member) =>
+          member.workspace.tenantId === props.tenantId &&
           !isWorkspaceScheduledForDeletion(member.workspace) &&
           isWorkspaceAdminMember(member),
       )
@@ -136,12 +148,18 @@ export class McpOAuthService extends BaseService {
   async assertAuthorizableWorkspace(props: {
     user: Pick<UserModel, "id" | "email">
     workspaceId: string
+    /** Tenant of the host the consent is given on. */
+    hostTenantId: string
   }): Promise<WorkspaceModel> {
     const workspace = await this.findAdminWorkspace({
       user: props.user,
       workspaceId: props.workspaceId,
     })
-    if (!workspace || isWorkspaceScheduledForDeletion(workspace)) {
+    if (
+      !workspace ||
+      workspace.tenantId !== props.hostTenantId ||
+      isWorkspaceScheduledForDeletion(workspace)
+    ) {
       throw new ChatbotXException(
         "You must be an admin of the selected workspace",
         "forbidden",
@@ -160,6 +178,7 @@ export class McpOAuthService extends BaseService {
     user: Pick<UserModel, "id" | "email">
     clientId: string
     workspaceId: string
+    hostTenantId: string
   }): Promise<void> {
     const workspace = await this.assertAuthorizableWorkspace(props)
     const updated = await oauthConsentRepository.setWorkspaceByUserAndClient({
@@ -196,6 +215,7 @@ export class McpOAuthService extends BaseService {
   /** Legacy fallback for a consent with no bound workspace. */
   private async selectOnlyWorkspace(
     userId: string,
+    tenantId: string,
   ): Promise<
     | { kind: "selected"; workspaceId: string }
     | Extract<
@@ -203,8 +223,11 @@ export class McpOAuthService extends BaseService {
         { kind: "forbidden" | "workspaceSelectionRequired" }
       >
   > {
-    // Not host-scoped: OAuth/MCP clients have no browser host.
-    const workspaces = await this.listAuthorizableWorkspaces({ userId })
+    // Scoped to the token's tenant, not a browser host.
+    const workspaces = await this.listAuthorizableWorkspaces({
+      userId,
+      tenantId,
+    })
     const [onlyWorkspace] = workspaces
     if (workspaces.length === 1 && onlyWorkspace) {
       return { kind: "selected", workspaceId: onlyWorkspace.id }

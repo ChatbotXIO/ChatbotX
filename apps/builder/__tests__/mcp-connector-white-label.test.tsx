@@ -57,6 +57,27 @@ describe("ManageMcpConnector", () => {
     expect(html.replaceAll("chatbotxMcp.", "")).not.toMatch(BRAND)
   })
 
+  test("a white-label host with its own origin shows its URL and no platform brand", () => {
+    act(() => {
+      root.render(
+        <ManageMcpConnector
+          connect={{
+            builderUrl: "https://chat.acme.com",
+            mcpUrl: "https://chat.acme.com/mcp",
+          }}
+          grants={[]}
+          isWhiteLabel
+          workspaceId="w1"
+        />,
+      )
+    })
+    const html = container.innerHTML
+
+    expect(html).toContain("https://chat.acme.com/mcp/messages")
+    expect(html).not.toContain("clawhub")
+    expect(html).not.toContain("chatbotx-mcp")
+  })
+
   test("the platform host shows the connect guide", () => {
     act(() => {
       root.render(

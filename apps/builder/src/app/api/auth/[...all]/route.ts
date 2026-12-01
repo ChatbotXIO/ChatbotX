@@ -13,9 +13,13 @@ import {
 } from "@chatbotx.io/auth/tenant"
 import { hasEnterpriseFeatures } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getPublicUrlFromRequest } from "@chatbotx.io/utils"
 import { auth } from "@/lib/auth/auth"
-import { getSocialAuthForTenant } from "@/lib/auth/auth-instances"
+import {
+  getMcpAuthForHost,
+  getSocialAuthForTenant,
+} from "@/lib/auth/auth-instances"
 import { rewriteAuthRedirectToPublicHost } from "@/lib/auth-redirect"
 import { rateLimitMobilePasswordGrant } from "@/lib/mobile-auth/password-grant-rate-limit"
 import { resolveRelayTarget } from "@/lib/oauth-referer"
@@ -36,6 +40,8 @@ const MCP_CORS_PATHS = new Set([
   "/api/auth/oauth2/introspect",
   "/api/auth/oauth2/userinfo",
 ])
+
+const OAUTH2_PATH_SEGMENT = "/api/auth/oauth2/"
 
 const retryAfterPattern = /Retry after (\d+)s\./
 
@@ -202,9 +208,17 @@ const handle = async (request: Request): Promise<Response> => {
       (requestedSignInProvider && isSocialProvider(requestedSignInProvider)
         ? requestedSignInProvider
         : null)
+    // MCP OAuth on a reseller domain: the issuer, resource and baseURL are
+    // that domain's origin, so /oauth2/* runs on the per-domain instance.
+    const mcpInstance =
+      !provider &&
+      tenantId !== ROOT_TENANT_ID &&
+      url.pathname.includes(OAUTH2_PATH_SEGMENT)
+        ? await getMcpAuthForHost(request.headers.get("x-domain"))
+        : null
     const instance = provider
       ? await getSocialAuthForTenant(tenantId, provider)
-      : auth
+      : (mcpInstance ?? auth)
     const response = await instance.handler(request)
     return withMcpCors(
       url.pathname,

@@ -500,6 +500,14 @@ Independently, `unsubscribeExpiredTrials` tears down channels once a trial has
 been expired for seven days. `UserQuota.channelsTornDownAt` is the one-shot
 marker, making retries safe and preventing repeated provider disconnects.
 
+## MCP OAuth
+
+A reseller domain is its own MCP OAuth issuer and resource (`<domain>/mcp`),
+served by a per-domain better-auth instance. Tokens carry the issuing tenant;
+`resolvePrincipal` and the consent screen only allow workspaces of that
+tenant, and a disabled domain or suspended tenant rejects its tokens at once.
+Details: `docs/mcp-oauth.md#white-label-domains`.
+
 ## Residual security considerations
 
 - **Magic-link / verification tokens are not tenant-scoped.** The `Verification`

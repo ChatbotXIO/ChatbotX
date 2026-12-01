@@ -85,25 +85,30 @@ const profileResources = (resource: string): string[] =>
  */
 export const buildMcpPluginOptions = (
   resource: string = getMcpResourceUrl(),
-): McpOptions => ({
-  accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
-  allowDynamicClientRegistration: true,
-  allowUnauthenticatedClientRegistration: true,
-  clientRegistrationDefaultApplicationType: "infer",
-  clientRegistrationDefaultResources: [resource],
-  clientRegistrationDefaultScopes: [...MCP_OAUTH_SCOPES],
-  consentPage: "/oauth/consent",
-  enforcePerClientResources: false,
-  grantTypes: ["authorization_code", "refresh_token"],
-  loginPage: "/oauth/sign-in",
-  refreshTokenExpiresIn: REFRESH_TOKEN_TTL_SECONDS,
-  resource,
-  // Each connector profile (`/openai`, `/claude`) is a distinct resource and
-  // audience, never canonicalized to the shared `/mcp` resource. Listing them
-  // here seeds their `OAuthResource` rows; an authorize or token request for
-  // an unseeded resource fails with `invalid_target`.
-  resources: profileResources(resource),
-  // Per-process cache, never expires. Nothing edits OAuthResource at runtime (seeded insertOnly;
-  // admin endpoints are SERVER_ONLY and unused). After a manual DB edit, restart every builder pod.
-  cachedResources: new Set([resource, ...profileResources(resource)]),
-})
+  options: { connectorProfiles?: boolean } = {},
+): McpOptions => {
+  const profiles =
+    options.connectorProfiles === false ? [] : profileResources(resource)
+  return {
+    accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
+    allowDynamicClientRegistration: true,
+    allowUnauthenticatedClientRegistration: true,
+    clientRegistrationDefaultApplicationType: "infer",
+    clientRegistrationDefaultResources: [resource],
+    clientRegistrationDefaultScopes: [...MCP_OAUTH_SCOPES],
+    consentPage: "/oauth/consent",
+    enforcePerClientResources: false,
+    grantTypes: ["authorization_code", "refresh_token"],
+    loginPage: "/oauth/sign-in",
+    refreshTokenExpiresIn: REFRESH_TOKEN_TTL_SECONDS,
+    resource,
+    // Each connector profile (`/openai`, `/claude`) is a distinct resource and
+    // audience, never canonicalized to the shared `/mcp` resource. Listing them
+    // here seeds their `OAuthResource` rows; an authorize or token request for
+    // an unseeded resource fails with `invalid_target`.
+    resources: profiles,
+    // Per-process cache, never expires. Nothing edits OAuthResource at runtime (seeded insertOnly;
+    // admin endpoints are SERVER_ONLY and unused). After a manual DB edit, restart every builder pod.
+    cachedResources: new Set([resource, ...profiles]),
+  }
+}

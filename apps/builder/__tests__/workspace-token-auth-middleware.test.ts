@@ -344,6 +344,7 @@ describe("workspaceTokenAuthMidddleware", () => {
       audience: "https://app.example.com/mcp/openai",
       clientId: "client-oauth",
       issuer: "https://app.example.com",
+      tenantId: "tenant-1",
       userId: "user-oauth",
     })
     resolvePrincipal.mockResolvedValue({
@@ -362,6 +363,7 @@ describe("workspaceTokenAuthMidddleware", () => {
       clientId: "client-oauth",
       userId: "user-oauth",
       workspaceId: "ws-oauth",
+      tenantId: "tenant-1",
     })
     expect(next).toHaveBeenCalledWith({
       context: {

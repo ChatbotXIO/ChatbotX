@@ -16,6 +16,7 @@ import {
   buildWwwAuthenticate,
   isConnectorProfileAudience,
   protectedResourcePrefix,
+  resolveMcpResourceUrl,
 } from "../oauth"
 import { introspectToken } from "../token-introspection"
 import type { CreateMcpServerOptions } from "./create-mcp-server"
@@ -295,6 +296,23 @@ const authorizeRequest = async (
   // (`/mcp/openai`, `/mcp/claude`); they must not authenticate the default
   // profile and its `call_tool` access to every operation.
   if (tokenAudiences(result).some(isConnectorProfileAudience)) {
+    writeJsonRpcError(
+      res,
+      401,
+      UNAUTHORIZED_MESSAGE,
+      buildWwwAuthenticate(req, pathSuffix, "invalid_token"),
+    )
+    return { ok: false }
+  }
+
+  // Multi-host: an OAuth token is bound to the origin it was issued for, so a
+  // token minted on one domain never authenticates on another host.
+  const { principal } = result.data
+  if (
+    env.CHATBOTX_MCP_MULTI_HOST &&
+    principal?.credentialType === "oauth" &&
+    principal.audience !== resolveMcpResourceUrl(req)
+  ) {
     writeJsonRpcError(
       res,
       401,

@@ -199,6 +199,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
         clientId: mcpAccessToken.clientId,
         userId: mcpAccessToken.userId,
         workspaceId: requestedWorkspaceId,
+        tenantId: mcpAccessToken.tenantId,
       })
 
       if (oauth.kind === "invalidToken") {
