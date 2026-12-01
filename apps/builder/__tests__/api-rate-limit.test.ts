@@ -283,7 +283,11 @@ describe("checkApiRateLimit windowSeconds", () => {
     const failingStore = {
       incrWithWindow: vi.fn().mockRejectedValue(new Error("redis down")),
     }
-    const base = Date.now() + 2 * 86_400_000
+    // Start of an hour window two days ahead: an unaligned base lands in the
+    // last minute of a window when the suite runs at hh:59, so base + 60 s
+    // would open a fresh window and the "still limited" hit would pass.
+    const hourMs = HOUR * 1000
+    const base = (Math.floor(Date.now() / hourMs) + 48) * hourMs
     vi.useFakeTimers()
     try {
       vi.setSystemTime(base)
