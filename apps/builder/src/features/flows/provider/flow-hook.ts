@@ -11,6 +11,8 @@ export type FlowStateFilter = {
   integrationWhatsappId?: string
   inboxId?: string
   integrationWhatsappIds?: string[]
+  /** Only flows a closed messaging window accepts (active, published, first step). */
+  sendableWhenClosed?: boolean
 }
 
 export const useFlows = (
@@ -108,10 +110,21 @@ export const useFlowNodeReferenceOptions = (options?: {
 
 /** Steps of a flow node, used to keep only nodes that run a given step type. */
 type NodeWithSteps = { details?: { steps?: Array<{ stepType?: string }> } }
+// Legacy alias of `sendWaTemplateMessage`; keep in sync with
+// `packages/business/src/flow/filters.ts` (not imported: business barrel).
+const LEGACY_STEP_TYPE_ALIASES: Record<string, readonly string[]> = {
+  sendWaTemplateMessage: ["WA_TM01"],
+}
+
+// Only the first step counts: it is what the send gate checks.
 const nodeHasStepType = (node: FlowNode, stepType: string): boolean => {
-  const steps = (node.data as NodeWithSteps)?.details?.steps
+  const firstStepType = (node.data as NodeWithSteps)?.details?.steps?.[0]
+    ?.stepType
   return (
-    Array.isArray(steps) && steps.some((step) => step?.stepType === stepType)
+    firstStepType !== undefined &&
+    [stepType, ...(LEGACY_STEP_TYPE_ALIASES[stepType] ?? [])].includes(
+      firstStepType,
+    )
   )
 }
 

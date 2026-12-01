@@ -98,6 +98,7 @@ export function SelectFlowDialog({
   const scopedFilter = templateStartType
     ? {
         startType: templateStartType,
+        sendableWhenClosed: true,
         ...(hasTemplateTab ? { inboxId: whatsappInboxId } : {}),
       }
     : undefined

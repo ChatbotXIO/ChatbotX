@@ -259,6 +259,7 @@ class FlowService extends BaseService {
       startType?: string | null
       integrationWhatsappId?: string | null
       inboxId?: string | null
+      sendableWhenClosed?: boolean | null
     },
   ): Promise<{
     data: Awaited<ReturnType<typeof flowRepository.listWithVersions>>
@@ -267,6 +268,7 @@ class FlowService extends BaseService {
     offset?: number
   }> {
     const pagination = parsePagination(input)
+    const sendableWhenClosed = input.sendableWhenClosed === true
 
     if (!input.startType) {
       const [data, total] = await Promise.all([
@@ -282,6 +284,8 @@ class FlowService extends BaseService {
     const filtered = await this.filterByStartType({
       flows: await flowRepository.listWithVersions({
         ...input,
+        // The send gate only sends active flows.
+        ...(sendableWhenClosed ? { active: true } : {}),
         page: null,
         perPage: null,
       }),
@@ -289,6 +293,7 @@ class FlowService extends BaseService {
       startType: input.startType,
       integrationWhatsappId: input.integrationWhatsappId,
       inboxId: input.inboxId,
+      sendableWhenClosed,
     })
 
     if (!pagination?.limit) {
@@ -310,8 +315,14 @@ class FlowService extends BaseService {
     startType: string
     integrationWhatsappId?: string | null
     inboxId?: string | null
+    sendableWhenClosed?: boolean
   }): Promise<T[]> {
-    const byStep = filterFlowsByStartStepType(input.flows, input.startType)
+    const options = { sendableWhenClosed: input.sendableWhenClosed }
+    const byStep = filterFlowsByStartStepType(
+      input.flows,
+      input.startType,
+      options,
+    )
     if (input.startType !== stepTypes.enum.sendWaTemplateMessage) {
       return byStep
     }
@@ -340,7 +351,7 @@ class FlowService extends BaseService {
       await whatsappMessageTemplateRepository.listIdsByIntegration({
         integrationWhatsappId,
       })
-    return filterFlowsByTemplateIds(byStep, templateIds)
+    return filterFlowsByTemplateIds(byStep, templateIds, options)
   }
 
   /**
