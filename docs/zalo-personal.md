@@ -79,7 +79,7 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 
 ## Deploy
 
-1. Apply the migration `20261127022111_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
+1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
 2. Deploy the worker with the `zaloPersonal` entry (it is in `core`/`standalone`). Size replicas by `ZALO_PERSONAL_MAX_LISTENERS`.
 3. Deploy the builder.
 
