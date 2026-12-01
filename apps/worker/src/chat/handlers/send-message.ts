@@ -1066,7 +1066,20 @@ export async function sendTypingToChannel(data: ChatJobSendTyping["data"]) {
 
   await integration.runChannelHandler("conversation", "sendTyping", {
     ctx,
-    data: { contact: contactInbox, typing, seconds, messageSourceId },
+    data: {
+      // Like a send, typing goes to the conversation's channel thread (a
+      // Telegram Business chat types as the business account, not the bot).
+      contact: {
+        ...contactInbox,
+        sourceConversationId: resolveSourceConversationId(
+          conversation,
+          contactInbox.channel,
+        ),
+      },
+      typing,
+      seconds,
+      messageSourceId,
+    },
   })
 }
 

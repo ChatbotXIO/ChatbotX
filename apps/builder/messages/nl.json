@@ -3300,7 +3300,15 @@
     "dataWasSaved": "Gegevens zijn opgeslagen",
     "media": {
       "stepUnsupportedOnChannel": "Dit kanaal kan dit mediatype niet verzenden — de stap wordt daar overgeslagen. Verwijder de stap of zet de node op een kanaal dat het ondersteunt.",
-      "buttonsSkippedOnChannel": "Dit kanaal kan geen knoppen bij een mediabericht verzenden — daar worden ze overgeslagen. Zet ze in plaats daarvan in een volgende tekststap."
+      "buttonsSkippedOnChannel": "Dit kanaal kan geen knoppen bij een mediabericht verzenden — daar worden ze overgeslagen. Zet ze in plaats daarvan in een volgende tekststap.",
+      "captionLabel": "Bijschrift",
+      "sendAsVoiceNote": "Verzenden als spraakbericht",
+      "sendAsVideoNote": "Verzenden als rond videobericht",
+      "voiceNoteHint": "Gebruik een OGG- (Opus), MP3- of M4A-bestand.",
+      "videoNoteHint": "Gebruik een vierkante MP4 van maximaal 1 minuut.",
+      "videoNoteCaptionHint": "Een rond videobericht heeft geen bijschrift, dus het bijschrift wordt direct daarna als apart bericht verzonden.",
+      "voiceNote": "Spraakbericht",
+      "videoNote": "Rond videobericht"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Knop bewerken",
@@ -4813,7 +4821,10 @@
       "discard": "Berichten in de wachtrij verwijderen",
       "dismiss": "Sluiten"
     },
-    "sendChannelPostPostRequired": "Kies een bericht om te versturen."
+    "sendChannelPostPostRequired": "Kies een bericht om te versturen.",
+    "mediaCaptionUnsupported": "Dit kanaal kan geen bijschrift met media verzenden. Verwijder het bijschrift of richt deze node op een kanaal dat bijschriften ondersteunt.",
+    "mediaCaptionTooLongForChannel": "Het bijschrift is langer dan dit kanaal toestaat. Maak het korter.",
+    "mediaNoteUnsupported": "Dit kanaal kan geen spraakberichten of ronde videoberichten verzenden. Zet de notitie-optie uit."
   },
   "instagram": {
     "description": "Met deze integratie kun je Instagram-bots maken.",

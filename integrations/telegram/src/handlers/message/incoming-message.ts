@@ -18,6 +18,7 @@ import {
 } from "@chatbotx.io/utils/store-incoming-image"
 import { getTelegramFileUrl } from "../../apis/bot"
 import { TelegramException } from "../../exception"
+import { toTelegramChannelConversationId } from "../../lib/business-route"
 import { logger } from "../../lib/logger"
 import type {
   TelegramAuthValue,
@@ -45,39 +46,64 @@ export const receiveMessage = async ({
     return receiveCallbackQuery(update)
   }
 
-  if (!update.message) {
+  const message = update.message ?? update.business_message
+  if (!message) {
     throw new TelegramException("No message or callback_query in update")
   }
 
-  return await getMessageResult(ctx, update.message)
+  return await getMessageResult(ctx, message)
 }
 
 const getMessageResult = async (
   ctx: Context<TelegramAuthValue>,
   message: TelegramMessage,
 ): Promise<ReceivedMessageResult> => {
-  const contactId = String(message.from?.id ?? message.chat.id)
+  // In a business account's chat (Telegram Business) the contact is always
+  // the chat, and a message `from` someone else is the owner writing in a
+  // Telegram app: stored as an outgoing agent message (see
+  // `classifyTelegramBusinessMessage`).
+  const isBusiness = Boolean(message.business_connection_id)
+  const isOwnerEcho = isBusiness && message.from?.id !== message.chat.id
+  const contactId = isBusiness
+    ? String(message.chat.id)
+    : String(message.from?.id ?? message.chat.id)
 
   const attachments = await getMessageAttachments(ctx, message)
 
   const incomingMessage: IncomingMessage = {
     sourceId: String(message.message_id),
-    messageType: messageTypes.enum.incoming,
+    messageType: isOwnerEcho
+      ? messageTypes.enum.outgoing
+      : messageTypes.enum.incoming,
     text: message.text ?? message.caption,
     contentType: contentTypes.enum.text,
     attachments,
   }
 
-  const contact: IncomingContact = {
-    sourceId: contactId,
-    firstName: message.from?.first_name,
-    lastName: message.from?.last_name,
-    locale: message.from?.language_code,
-  }
+  const contact: IncomingContact = isOwnerEcho
+    ? {
+        sourceId: contactId,
+        firstName: message.chat.first_name,
+        lastName: message.chat.last_name,
+        channelConversationId: toTelegramChannelConversationId(
+          message.business_connection_id,
+        ),
+      }
+    : {
+        sourceId: contactId,
+        firstName: message.from?.first_name,
+        lastName: message.from?.last_name,
+        locale: message.from?.language_code,
+        // Replies go back where the contact last wrote: the business account
+        // or the bot itself (see `lib/business-route.ts`).
+        channelConversationId: toTelegramChannelConversationId(
+          message.business_connection_id,
+        ),
+      }
 
   // Calculate ref from /start command
   let ref: string | null = null
-  if (message.text?.startsWith("/start")) {
+  if (!isOwnerEcho && message.text?.startsWith("/start")) {
     ref = message.text.split(" ")[1]
   }
 
@@ -115,6 +141,15 @@ const receiveCallbackQuery = (
     firstName: callbackQuery.from.first_name,
     lastName: callbackQuery.from.last_name,
     locale: callbackQuery.from.language_code,
+    // A tap on a button the business account sent keeps replies on that
+    // account; a tap on one the bot sent moves them back to the bot.
+    ...(callbackQuery.message
+      ? {
+          channelConversationId: toTelegramChannelConversationId(
+            callbackQuery.message.business_connection_id,
+          ),
+        }
+      : {}),
   }
 
   return {

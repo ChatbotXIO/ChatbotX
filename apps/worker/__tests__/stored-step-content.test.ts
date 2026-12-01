@@ -33,6 +33,19 @@ describe("resolveStoredStepContent", () => {
     })
   })
 
+  test("stores an image or video caption as the message text", () => {
+    expect(
+      resolveStoredStepContent(
+        step({ stepType: "sendImage", url: "x", caption: "Look" }),
+      ),
+    ).toEqual({ contentType: "text", text: "Look" })
+    expect(
+      resolveStoredStepContent(
+        step({ stepType: "sendVideo", url: "x", caption: "  " }),
+      ),
+    ).toEqual({ contentType: "text", text: null })
+  })
+
   test("stores a step without a text body as text with no text", () => {
     expect(
       resolveStoredStepContent(step({ stepType: "sendImage", url: "x" })),

@@ -4,6 +4,10 @@ import { useFormContext } from "react-hook-form"
 import { MediaLibraryOrInsertLink } from "@/components/media-library-or-insert-link"
 import { ButtonGroupEditor } from "../button/editor"
 import { MediaStepNotice } from "../button/media-step-notice"
+import {
+  MediaCaptionField,
+  MediaNoteSwitch,
+} from "../button/media-step-options"
 
 type SendVideoStepEditorProps = {
   parentName: string
@@ -25,6 +29,8 @@ const SendVideoStepEditor = (props: SendVideoStepEditorProps) => {
           showVariablePicker
           uploadPath={`public/space/${params.workspaceId}/flows/${params.id}/steps/${stepId}`}
         />
+        <MediaNoteSwitch parentName={parentName} />
+        <MediaCaptionField parentName={parentName} />
       </div>
       <div className="bg-slate-200 px-3 py-2">
         <ButtonGroupEditor

@@ -56,6 +56,28 @@ again equals the published content.
 - The revert action is destructive from the user's perspective because it discards
   local draft work, so the builder shows a confirmation dialog before executing it.
 
+## Media captions and notes
+
+`sendImage` and `sendVideo` take an optional `caption`; `sendAudio` and `sendVideo`
+take an optional `asNote` (a voice message for audio, a round video message for
+video). Both are gated by the channel's flow policy:
+
+- `limits.caption` — the caption limit. Only Telegram declares it (1024). The
+  builder shows the caption field only where it is declared, and publish refuses a
+  caption on any other channel (`mediaCaptionUnsupported`) or one over the limit
+  (`mediaCaptionTooLongForChannel`). A blank caption counts as none.
+- `mediaNotes` — the media steps the channel can send as notes. Only Telegram lists
+  any (`sendAudio` → `sendVoice`, `sendVideo` → `sendVideoNote`); publish refuses
+  `asNote` elsewhere (`mediaNoteUnsupported`).
+
+Agents read both in `capabilities.get` → `selectedChannelPolicy` (`limits.caption`,
+`mediaNotes`). A round video message has no caption, so Telegram sends a caption on
+a video note as a text message right after it, carrying the step's buttons. At send
+time the worker drops a caption or note the resolved channel cannot carry
+(`stripUnsupportedMediaFields`), since a node can reach a contact on another
+channel; the stored message shows the caption as its text. Telegram cuts a caption
+that variables grew past 1024 characters instead of failing the send.
+
 ## Button limits and button styles
 
 Each channel's flow policy (`packages/flow-config/src/channel-rules/policies/`) is the
@@ -64,7 +86,7 @@ only place button limits live. `limits.buttonCount` caps a text or media step,
 `getButtonCountLimit(policy, "step" | "card")` is the one reader (publish, builder
 editors, the worker). `limits.buttonLabel` caps the characters of every button and
 quick-reply label. Agents read all three in `capabilities.get` →
-`selectedChannelPolicy.limits` (policy version 5).
+`selectedChannelPolicy.limits` (policy version 6).
 
 | Channel | Step buttons | Card buttons | Label characters |
 |---|---|---|---|
