@@ -71,7 +71,9 @@ describe("ManageMcpConnector", () => {
       )
     })
 
-    expect(container.innerHTML).toContain("https://app.example.com/mcp/claude")
+    expect(container.innerHTML).toContain(
+      "https://app.example.com/mcp/messages",
+    )
     expect(container.innerHTML).not.toContain("unavailableOnDomain")
   })
 })
