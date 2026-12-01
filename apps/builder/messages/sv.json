@@ -8747,6 +8747,7 @@
       "errors": {
         "channelDuplicated": "Det här Zalo-kontot är redan anslutet till en annan arbetsyta.",
         "channelLimitReached": "Din plan har inte plats för ytterligare en kanal.",
+        "qrNotReady": "QR-koden kunde inte förberedas. Försök igen om några minuter.",
         "unknown": "Zalo-kontot kunde inte anslutas. Försök igen."
       }
     },

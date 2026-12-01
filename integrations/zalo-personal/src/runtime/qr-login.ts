@@ -56,9 +56,21 @@ export const runZaloQrLogin = async (input: {
     credentials: Omit<ZaloPersonalSession, "language"> | null
   } = { credentials: null }
 
+  // Ends the wait even when zca-js hangs before its first callback (Zalo
+  // unreachable), when there is no `abort` action to call yet.
+  let rejectStopped: (error: ZaloQrLoginError) => void = () => undefined
+  const stopped = new Promise<never>((_, reject) => {
+    rejectStopped = reject
+  })
+  // A stop after the login already settled must not be an unhandled rejection.
+  stopped.catch(() => undefined)
+
   const stopWith = (reason: ZaloQrLoginFailure) => {
     failure ??= reason
     abortLogin?.()
+    rejectStopped(
+      new ZaloQrLoginError(failure, `Zalo QR login ended: ${failure}`),
+    )
   }
 
   // zca-js does not await its callback: a failing `onEvent` (the QR could not
@@ -78,7 +90,7 @@ export const runZaloQrLogin = async (input: {
 
   let api: API
   try {
-    api = await createZaloClient().loginQR({}, (event) => {
+    const login = createZaloClient().loginQR({}, (event) => {
       if (event.actions) {
         abortLogin = event.actions.abort
       }
@@ -119,7 +131,13 @@ export const runZaloQrLogin = async (input: {
           return
       }
     })
+    // Settles after `stopped` won the race: nobody awaits it any more.
+    login.catch(() => undefined)
+    api = await Promise.race([login, stopped])
   } catch (error) {
+    if (error instanceof ZaloQrLoginError) {
+      throw error
+    }
     throw new ZaloQrLoginError(
       failure ?? "failed",
       `Zalo QR login ended: ${failure ?? "failed"}`,

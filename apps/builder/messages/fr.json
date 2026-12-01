@@ -5917,6 +5917,7 @@
       "errors": {
         "channelDuplicated": "Ce compte Zalo est déjà connecté à un autre espace de travail.",
         "channelLimitReached": "Votre forfait ne permet pas d'ajouter un autre canal.",
+        "qrNotReady": "Le code QR n’a pas pu être préparé. Réessayez dans quelques minutes.",
         "unknown": "Impossible de connecter le compte Zalo. Veuillez réessayer."
       }
     },

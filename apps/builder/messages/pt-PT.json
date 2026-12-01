@@ -5917,6 +5917,7 @@
       "errors": {
         "channelDuplicated": "Esta conta Zalo já está ligada a outro espaço de trabalho.",
         "channelLimitReached": "O seu plano não tem espaço para outro canal.",
+        "qrNotReady": "Não foi possível preparar o código QR. Tente novamente dentro de alguns minutos.",
         "unknown": "Não foi possível ligar a conta Zalo. Tente novamente."
       }
     },

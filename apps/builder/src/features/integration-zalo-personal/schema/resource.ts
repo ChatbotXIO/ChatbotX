@@ -68,7 +68,7 @@ export const zaloPersonalQrLoginResource = z.object({
   errorCode: zaloPersonalQrErrorCodes
     .nullable()
     .describe(
-      "Why it `failed`: `channelDuplicated` = the account is connected to another workspace; `channelLimitReached` = no room for another channel on this plan.",
+      "Why it `failed`: `channelDuplicated` = the account is connected to another workspace; `channelLimitReached` = no room for another channel on this plan; `qrNotReady` = no QR came within about a minute (the server could not reach Zalo or its background worker is down), start again later.",
     ),
 })
 export type ZaloPersonalQrLoginResource = z.infer<

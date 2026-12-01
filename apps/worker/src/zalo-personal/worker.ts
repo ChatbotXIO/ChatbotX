@@ -47,6 +47,8 @@ const startQrLoginWorker = () => {
       const { sessionId } = job.data.data
       const session = await zaloPersonalQrSessionStore.getById(sessionId)
       if (!session) {
+        // Expired, or the builder writes to another Redis (REDIS_CACHE_URL).
+        logger.warn({ sessionId }, "Zalo personal QR login session not found")
         return
       }
       await withBlockedOwnerGuard(session.workspaceId, async () => {

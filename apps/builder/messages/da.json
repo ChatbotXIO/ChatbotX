@@ -5917,6 +5917,7 @@
       "errors": {
         "channelDuplicated": "Denne Zalo-konto er allerede forbundet til et andet workspace.",
         "channelLimitReached": "Dit abonnement har ikke plads til endnu en kanal.",
+        "qrNotReady": "QR-koden kunne ikke klargøres. Prøv igen om et par minutter.",
         "unknown": "Zalo-kontoen kunne ikke forbindes. Prøv igen."
       }
     },

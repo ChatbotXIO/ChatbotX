@@ -8747,6 +8747,7 @@
       "errors": {
         "channelDuplicated": "此 Zalo 账号已连接到其他工作区。",
         "channelLimitReached": "当前套餐无法再添加渠道。",
+        "qrNotReady": "无法生成二维码。请几分钟后重试。",
         "unknown": "无法连接 Zalo 账号，请重试。"
       }
     },

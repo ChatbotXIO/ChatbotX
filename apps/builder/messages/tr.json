@@ -5917,6 +5917,7 @@
       "errors": {
         "channelDuplicated": "Bu Zalo hesabı zaten başka bir çalışma alanına bağlı.",
         "channelLimitReached": "Planınızda başka bir kanal için yer yok.",
+        "qrNotReady": "QR kodu hazırlanamadı. Lütfen birkaç dakika sonra tekrar deneyin.",
         "unknown": "Zalo hesabı bağlanamadı. Lütfen tekrar deneyin."
       }
     },

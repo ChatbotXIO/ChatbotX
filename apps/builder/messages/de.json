@@ -5917,6 +5917,7 @@
       "errors": {
         "channelDuplicated": "Dieses Zalo-Konto ist bereits mit einem anderen Workspace verbunden.",
         "channelLimitReached": "Dein Tarif hat keinen Platz für einen weiteren Kanal.",
+        "qrNotReady": "Der QR-Code konnte nicht erstellt werden. Bitte versuche es in ein paar Minuten erneut.",
         "unknown": "Das Zalo-Konto konnte nicht verbunden werden. Bitte versuche es erneut."
       }
     },

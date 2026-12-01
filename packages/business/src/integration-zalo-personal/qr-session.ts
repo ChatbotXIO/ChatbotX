@@ -34,6 +34,8 @@ export const TERMINAL_ZALO_PERSONAL_QR_STATUSES: ReadonlySet<ZaloPersonalQrStatu
 export const zaloPersonalQrErrorCodes = z.enum([
   "channelDuplicated",
   "channelLimitReached",
+  /** No QR within `PENDING_TIMEOUT_MS`: no worker picked the login up, or Zalo did not answer. */
+  "qrNotReady",
   "unknown",
 ])
 export type ZaloPersonalQrErrorCode = z.infer<typeof zaloPersonalQrErrorCodes>
@@ -59,6 +61,17 @@ export type ZaloPersonalQrSession = z.infer<typeof zaloPersonalQrSessionSchema>
 
 /** Long enough for a QR (100 s) plus the phone confirmation, then gone. */
 const SESSION_TTL_SECONDS = 10 * 60
+
+/**
+ * A worker produces the QR in under a second. A login still `pending` after
+ * this long will never get one (no worker consumes the queue, or Zalo is
+ * unreachable from it), so a reader ends it instead of polling forever.
+ */
+const PENDING_TIMEOUT_MS = 60 * 1000
+
+const isStalePending = (session: ZaloPersonalQrSession): boolean =>
+  session.status === "pending" &&
+  Date.now() - Date.parse(session.createdAt) > PENDING_TIMEOUT_MS
 
 const sessionKey = (id: string) => `zalo-personal:qr:${id}`
 const cancelKey = (id: string) => `zalo-personal:qr-cancel:${id}`
@@ -117,13 +130,29 @@ export const zaloPersonalQrSessionStore = {
     return session
   },
 
-  /** The login, only when it belongs to `workspaceId`. */
+  /**
+   * The login, only when it belongs to `workspaceId`. A login stuck in
+   * `pending` ends here as `failed` (`qrNotReady`) and asks a late worker to
+   * stop, so a poller sees an outcome instead of waiting forever.
+   */
   async get(props: {
     id: string
     workspaceId: string
   }): Promise<ZaloPersonalQrSession | null> {
     const session = await read(props.id)
-    return session?.workspaceId === props.workspaceId ? session : null
+    if (session?.workspaceId !== props.workspaceId) {
+      return null
+    }
+    if (!isStalePending(session)) {
+      return session
+    }
+    await this.requestCancel(session.id)
+    return (
+      (await this.update(session.id, {
+        status: "failed",
+        errorCode: "qrNotReady",
+      })) ?? session
+    )
   },
 
   /** For the worker, which already holds the id it was given. */
