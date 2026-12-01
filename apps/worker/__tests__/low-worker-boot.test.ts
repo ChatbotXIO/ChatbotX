@@ -45,6 +45,8 @@ const workerState = vi.hoisted(() => ({
   workerClose: vi.fn(async () => undefined),
   flushAllPendingWorkspaceRealtimeEvents: vi.fn(async () => undefined),
   workerOn: vi.fn(),
+  // A plain counter: `clearMocks` would reset a vi.fn() before each test.
+  zaloPersonalStarts: 0,
 }))
 
 vi.mock("bullmq", () => {
@@ -183,6 +185,13 @@ vi.mock("../src/integration/handlers/received-message", () => ({
   receiveComment: workerState.receiveComment,
 }))
 
+// Zalo personal has its own tests; here only that `low` starts it.
+vi.mock("../src/zalo-personal/start", () => ({
+  startZaloPersonalWorker: () => {
+    workerState.zaloPersonalStarts += 1
+  },
+}))
+
 // Importing the worker module boots it exactly once (ESM module cache).
 await import("../src/low/worker")
 await vi.waitFor(() => {
@@ -190,6 +199,10 @@ await vi.waitFor(() => {
 })
 
 describe("low worker process boot", () => {
+  test("hosts Zalo personal (QR logins and listener supervisor) exactly once", () => {
+    expect(workerState.zaloPersonalStarts).toBe(1)
+  })
+
   beforeEach(() => {
     workerState.coexistAttachmentDownload.mockClear()
     workerState.updateContactAvatar.mockClear()

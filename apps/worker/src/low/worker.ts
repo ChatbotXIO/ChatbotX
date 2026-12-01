@@ -39,6 +39,7 @@ import { processPostPublishJob } from "../post-publish/process-job"
 import { recheckPublishDestinationScopes } from "../publish-destination/recheck-scopes"
 import { processReconnectPublishFanOut } from "../publish-destination/reconnect-fan-out"
 import { refreshPublishDestinationAvatar } from "../publish-destination/refresh-avatar"
+import { startZaloPersonalWorker } from "../zalo-personal/start"
 import "../post-publish/register-feed-fetcher"
 
 /**
@@ -192,7 +193,8 @@ async function settleMissedCommentReplay(job: Job<LowJobData>): Promise<void> {
  * This process also hosts the dedicated, rate-limited `profileSnapshot` consumer
  * (contact relationship snapshots) — non-urgent provider enrichment that must
  * not occupy the integration process — and the small, rate-limited
- * `contactInfoCapture` consumer.
+ * `contactInfoCapture` consumer, the composed-post `postPublish` consumer, and
+ * Zalo personal (the `zaloPersonal` QR-login queue and the live Zalo sockets).
  */
 /** Concurrent publish attempts of one worker process. */
 const POST_PUBLISH_WORKER_CONCURRENCY = 3
@@ -288,6 +290,11 @@ function startLowWorker() {
     },
     { concurrency: POST_PUBLISH_WORKER_CONCURRENCY },
   )
+
+  // Zalo personal: QR logins (each mostly waits on a person scanning) and the
+  // live Zalo sockets. Light I/O that needs an event loop no heavy job blocks,
+  // which this process gives; sized by ZALO_PERSONAL_* (docs/zalo-personal.md).
+  startZaloPersonalWorker()
 }
 
 runWorker("low", startLowWorker)
