@@ -38,6 +38,7 @@ import {
   type DisconnectTransactionScope,
 } from "../connection/state-service"
 import { notFoundException } from "../errors"
+import { externalAgentConnectorService } from "../external-agent-connector/service"
 import { flowService } from "../flow/service"
 import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { logger } from "../logger"
@@ -828,6 +829,13 @@ class IntegrationWhatsappService extends BaseService {
         await tx
           .delete(integrationWhatsappModel)
           .where(eq(integrationWhatsappModel.id, integrationWhatsapp.id))
+
+        // The Inbox row stays, so its external-agent tokens would keep
+        // authenticating (and could no longer be revoked: their target is gone).
+        await externalAgentConnectorService.deleteByInbox(
+          integrationWhatsapp.inboxId,
+          tx,
+        )
 
         // The business-account credential outlives a single number, so it is only
         // dropped once this workspace has no other number on that account.

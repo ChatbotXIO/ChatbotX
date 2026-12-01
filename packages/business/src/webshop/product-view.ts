@@ -1,6 +1,11 @@
+import {
+  type EcommerceSettings,
+  isExternalStoreSource,
+  type PaymentMethod,
+} from "@chatbotx.io/database/partials"
 import type { ProductModel } from "@chatbotx.io/database/types"
 import { stackDiscountPercents } from "@chatbotx.io/utils/money"
-import { toSafeWebUrl } from "./safe-url"
+import { toSafeWebUrl } from "@chatbotx.io/utils/web-url"
 
 /** A product as the shop shows it — nothing a customer should not see. */
 export type ShopProduct = {
@@ -68,6 +73,15 @@ const isProductInStock = (product: ProductRow) =>
   product.inventoryQuantity > 0 ||
   product.allowOutOfStockPurchase
 
+/** A variant without stock of its own (`null`) follows the product. */
+export const isVariantInStock = (
+  product: ProductRow,
+  quantity: number | null,
+) =>
+  quantity === null
+    ? isProductInStock(product)
+    : quantity > 0 || product.allowOutOfStockPurchase
+
 /**
  * Sold out when the product's own stock is exhausted, or — when its variants
  * are stocked one by one — when every variant is. A variant without stock of
@@ -78,11 +92,7 @@ const isInStock = (product: ProductRow) => {
   if (!quantities.some((quantity) => quantity !== null)) {
     return isProductInStock(product)
   }
-  return quantities.some((quantity) =>
-    quantity === null
-      ? isProductInStock(product)
-      : quantity > 0 || product.allowOutOfStockPurchase,
-  )
+  return quantities.some((quantity) => isVariantInStock(product, quantity))
 }
 
 export const toShopProduct = (product: ProductRow): ShopProduct => ({
@@ -146,3 +156,14 @@ export const discountedPrice = (
   product: Pick<ShopProduct, "discount">,
   price: number,
 ) => (product.discount > 0 ? price * (1 - product.discount / 100) : price)
+
+/**
+ * An external store (Shopify, WooCommerce) takes cash on delivery here and
+ * nothing else online; otherwise the methods the store enabled.
+ */
+export const resolveShopPaymentMethods = (
+  settings: Pick<EcommerceSettings, "general" | "payments">,
+): PaymentMethod[] =>
+  isExternalStoreSource(settings.general.storeSource)
+    ? ["cod"]
+    : settings.payments.paymentMethods

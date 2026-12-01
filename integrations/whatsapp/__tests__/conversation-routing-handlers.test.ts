@@ -3,7 +3,9 @@ import {
   ThreadControlTakeRefusedError,
 } from "@chatbotx.io/sdk"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { readThreadControlReceiveInfo } from "../src/lib/conversation-routing"
 import {
+  contactFor,
   envelope,
   handoverValue,
   PHONE_ID,
@@ -243,26 +245,96 @@ describe("receiveThreadControlEvent handler", () => {
     })
   })
 
-  it.each([
-    "standbyMessage",
-    "standbyEcho",
-  ] as const)("returns the body unchanged for a %s job", async (kind) => {
+  it("returns the body plus an owner-delivery replay and the role identity for a standbyMessage job", async () => {
     const [item] = extractConversationRoutingPayloads(
       envelope(
-        standbyValue(
-          kind === "standbyMessage"
-            ? { messages: [standbyMessage("wamid.k")] }
-            : { message_echoes: [textEcho("wamid.k")] },
-        ),
+        standbyValue({
+          messages: [standbyMessage("wamid.k")],
+          contacts: [contactFor()],
+        }),
         "standby",
       ),
     )
 
-    const result = await receiveEvent({ kind, body: item?.body })
+    const result = await receiveEvent({
+      kind: "standbyMessage",
+      body: item?.body,
+    })
+
+    expect(result).toMatchObject({
+      kind: "standbyMessage",
+      receivePayload: item?.body,
+      aiAgentIdentity: { kind: "role" },
+    })
+    const replay = (result as { ownerReplayPayload: Record<string, unknown> })
+      .ownerReplayPayload
+    // Everything but the rewrapped raw body is the delivery as stored.
+    expect({ ...replay, raw: undefined }).toEqual({
+      ...(item?.body as object),
+      raw: undefined,
+    })
+    expect(replay.raw).toEqual({
+      object: "whatsapp_business_account",
+      entry: [
+        {
+          id: "waba-1",
+          changes: [
+            {
+              field: "messages",
+              value: expect.objectContaining({
+                messages: [standbyMessage("wamid.k")],
+                contacts: [contactFor()],
+                metadata: expect.objectContaining({
+                  phone_number_id: PHONE_ID,
+                }),
+              }),
+            },
+          ],
+        },
+      ],
+    })
+    // A regular delivery: no standby key left, and the routing reader sees an owner delivery.
+    const change = (replay.raw as { entry: { changes: { value: object }[] }[] })
+      .entry[0]?.changes[0]
+    expect(change?.value).not.toHaveProperty("standby")
+    expect(readThreadControlReceiveInfo(replay.raw).delivery).toBe("owner")
+  })
+
+  it("returns the body unchanged, with no replay, for a standbyEcho job (an echo is never a customer message)", async () => {
+    const [item] = extractConversationRoutingPayloads(
+      envelope(
+        standbyValue({ message_echoes: [textEcho("wamid.k")] }),
+        "standby",
+      ),
+    )
+
+    const result = await receiveEvent({ kind: "standbyEcho", body: item?.body })
 
     expect(result).toEqual({
       kind: "standbyMessage",
       receivePayload: item?.body,
+    })
+  })
+
+  it("has no replay when the stored body carries no standby messages item to rewrap", async () => {
+    const result = await receiveEvent({
+      kind: "standbyMessage",
+      body: {
+        phoneID: PHONE_ID,
+        from: USER,
+        message: {},
+        raw: { object: "x" },
+      },
+    })
+
+    expect(result).toEqual({
+      kind: "standbyMessage",
+      receivePayload: {
+        phoneID: PHONE_ID,
+        from: USER,
+        message: {},
+        raw: { object: "x" },
+      },
     })
   })
 

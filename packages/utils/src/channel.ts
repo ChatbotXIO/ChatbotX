@@ -490,6 +490,38 @@ export const parseAiHandoverChannel = (
     : null
 
 /**
+ * The rules of the Meta Business Agent (Meta's AI answering for the business on
+ * a channel) that differ per channel, as plain data: shared code looks a channel
+ * up here and never branches on its name. A channel joins by adding an entry and
+ * an adapter in `packages/business/src/meta-business-agent/adapters`.
+ */
+export type MetaBusinessAgentChannelPolicy = {
+  /** Whether the agent can read the store catalog through an issued connector. */
+  supportsStoreConnection: boolean
+}
+
+export const META_BUSINESS_AGENT_CHANNEL_POLICIES = {
+  whatsapp: { supportsStoreConnection: true },
+} as const satisfies Record<string, MetaBusinessAgentChannelPolicy>
+
+/** Channels Meta's AI can answer on: the keys of the policies. */
+export type MetaBusinessAgentChannel =
+  keyof typeof META_BUSINESS_AGENT_CHANNEL_POLICIES
+
+export const META_BUSINESS_AGENT_CHANNELS = Object.keys(
+  META_BUSINESS_AGENT_CHANNEL_POLICIES,
+) as MetaBusinessAgentChannel[]
+
+/** The Meta Business Agent channel for an integration type, or `null` when it has none. */
+export const parseMetaBusinessAgentChannel = (
+  channel: string | null | undefined,
+): MetaBusinessAgentChannel | null =>
+  channel != null &&
+  (META_BUSINESS_AGENT_CHANNELS as string[]).includes(channel)
+    ? (channel as MetaBusinessAgentChannel)
+    : null
+
+/**
  * Routing channels whose archive auto-releases an owned thread on the channel
  * (a `release` call so the number does not keep the conversation). A channel
  * absent from this set skips the release on archive: nothing is enqueued and no

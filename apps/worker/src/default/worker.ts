@@ -23,6 +23,7 @@ import {
 import { loopableExportContacts } from "./handlers/export-contacts"
 import { exportCoupons } from "./handlers/export-coupons"
 import { exportLeaderboardParticipants } from "./handlers/export-leaderboard-participants"
+import { cleanupExternalAgentConnector } from "./handlers/external-agent-connector-cleanup"
 import { fanOutTemplateUpdate } from "./handlers/fan-out-template-update"
 import {
   failBlockedTemplateInstall,
@@ -245,6 +246,9 @@ function startDefaultWorker() {
           })
           return
         }
+        case DefaultJobAction.externalAgentConnectorCleanup:
+          await cleanupExternalAgentConnector(job.data.data)
+          return
         default:
           logger.warn(`Unknown job name: ${job.name}`)
           return

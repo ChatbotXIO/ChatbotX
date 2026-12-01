@@ -228,6 +228,8 @@ export type TriggerExecutionModel =
   typeof schema.triggerExecutionModel.$inferSelect
 export type WebhookExecutionModel =
   typeof schema.webhookExecutionModel.$inferSelect
+export type ExternalAgentConnectorModel =
+  typeof schema.externalAgentConnectorModel.$inferSelect
 export type ExternalWebhookModel =
   typeof schema.externalWebhookModel.$inferSelect
 export type ContactInboxModel = typeof schema.contactInboxModel.$inferSelect

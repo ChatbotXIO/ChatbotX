@@ -1,0 +1,5 @@
+{
+  "title": "Validation error",
+  "detail": "title must contain only lowercase letters, numbers, and hyphens, and must not start or end with a hyphen",
+  "status": 400
+}

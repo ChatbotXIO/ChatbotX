@@ -46,6 +46,7 @@ const workerState = vi.hoisted(() => ({
   fanOutTemplateUpdate: vi.fn(),
   resolveWorkspaceId: vi.fn(),
   retryRealtimeMemberRevoke: vi.fn(),
+  cleanupExternalAgentConnector: vi.fn(),
   sendAppointmentReminder: vi.fn(),
   submitMetaCatalogSync: vi.fn(),
   syncWelcomeMessageFlows: vi.fn(),
@@ -116,6 +117,7 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
       deleteWelcomeMessageFlows: "deleteWelcomeMessageFlows",
       retryRealtimeMemberRevoke: "retryRealtimeMemberRevoke",
       processPipelineStageBulk: "processPipelineStageBulk",
+      externalAgentConnectorCleanup: "externalAgentConnectorCleanup",
     },
     defaultQueue: {
       add: (...args: unknown[]) => workerState.defaultQueueAdd(...args),
@@ -213,6 +215,9 @@ vi.mock("../src/default/handlers/sync-tag", () => ({
 vi.mock("../src/default/handlers/retry-realtime-member-revoke", () => ({
   retryRealtimeMemberRevoke: workerState.retryRealtimeMemberRevoke,
 }))
+vi.mock("../src/default/handlers/external-agent-connector-cleanup", () => ({
+  cleanupExternalAgentConnector: workerState.cleanupExternalAgentConnector,
+}))
 vi.mock("../src/default/handlers/welcome-message-flows", () => ({
   syncWelcomeMessageFlows: workerState.syncWelcomeMessageFlows,
   deleteWelcomeMessageFlows: workerState.deleteWelcomeMessageFlows,
@@ -300,6 +305,7 @@ beforeEach(() => {
   workerState.loggerWarn.mockReset()
   workerState.resolveWorkspaceId.mockReset()
   workerState.retryRealtimeMemberRevoke.mockReset()
+  workerState.cleanupExternalAgentConnector.mockReset()
   workerState.sendAppointmentReminder.mockReset()
   workerState.submitMetaCatalogSync.mockReset()
   workerState.syncWelcomeMessageFlows.mockReset()
@@ -394,6 +400,19 @@ describe("default worker", () => {
     await processDefaultJob(jobData)
 
     expect(workerState.retryRealtimeMemberRevoke).toHaveBeenCalledWith(
+      jobData.data,
+    )
+  })
+
+  test("routes the external agent connector cleanup to its handler (which resolves the workspace itself)", async () => {
+    const jobData: DefaultJobData = {
+      type: "externalAgentConnectorCleanup",
+      data: { connectorId: "connector-1", attemptRevision: 2 },
+    }
+
+    await processDefaultJob(jobData)
+
+    expect(workerState.cleanupExternalAgentConnector).toHaveBeenCalledWith(
       jobData.data,
     )
   })

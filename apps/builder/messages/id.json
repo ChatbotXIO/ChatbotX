@@ -5444,7 +5444,8 @@
       "usefulLinks": "Tautan Berguna",
       "conversionsApi": "Optimasi Iklan",
       "settings": "Pengaturan",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "Agen AI (Meta)"
     },
     "accountHealths": {
       "title": "Kelola akun WhatsApp Anda",
@@ -13872,5 +13873,205 @@
     "postId": "ID postingan",
     "commentText": "Teks komentar",
     "commentId": "ID komentar"
+  },
+  "metaBusinessAgent": {
+    "title": "Agen Meta AI",
+    "adminOnly": "Hanya super admin ruang kerja yang dapat mengubah ini.",
+    "done": "Selesai",
+    "checkAgain": "Periksa lagi",
+    "note": "Saat aktif, Meta AI menjawab percakapan baru lebih dulu. Tim Anda dapat mengambil alih percakapan apa pun di Inbox. File, situs web, dan opsi lanjutan tetap ada di <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "Aktif",
+      "off": "Nonaktif",
+      "testNumbers": "Hanya nomor uji coba",
+      "liveDescription": "Menjawab pelanggan di nomor ini. Tim Anda dapat mengambil alih percakapan apa pun di Inbox.",
+      "offDescription": "Sudah disiapkan dan diuji, tetapi belum menjawab pelanggan. Aktifkan setelah Anda puas dengan jawabannya.",
+      "testNumbersDescription": "Hanya menjawab nomor uji coba. Aktifkan untuk menjawab semua pelanggan.",
+      "progress": "{done} dari 4 selesai",
+      "goLive": "Aktifkan",
+      "turnOff": "Nonaktifkan"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Biarkan Meta AI menjawab pelanggan Anda",
+        "description": "AI Meta membalas di nomor WhatsApp ini menggunakan info bisnis, FAQ, dan instruksi Anda. Anda dapat mencobanya di sini sebelum pelanggan mana pun melihatnya. Tim Anda tetap bisa mengambil alih di Inbox.",
+        "action": "Siapkan"
+      },
+      "preparing": {
+        "title": "Meta sedang menyiapkan agen Anda…",
+        "description": "Biasanya kurang dari satu menit."
+      },
+      "termsRequired": {
+        "title": "Setujui ketentuan Meta untuk Meta AI",
+        "description": "Meta mewajibkan pemilik bisnis menyetujui ketentuannya satu kali di WhatsApp Manager → Alat akun → Meta Business Agent. Kembali ke sini setelah selesai.",
+        "open": "Buka WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI tidak tersedia untuk nomor ini",
+        "reason": "Meta menyatakan: “{reason}”",
+        "noReason": "Meta belum menawarkan Meta AI untuk nomor ini."
+      },
+      "noAccess": {
+        "title": "Tidak dapat menjangkau Meta AI untuk nomor ini",
+        "description": "Koneksi WhatsApp kekurangan satu izin. Hubungkan ulang nomor untuk memperbaikinya.",
+        "action": "Hubungkan ulang WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI tidak tersedia di saluran ini",
+        "description": "Untuk saat ini, agen Meta AI hanya didukung di nomor WhatsApp."
+      },
+      "loadFailed": {
+        "title": "Gagal memuat agen Meta AI",
+        "description": "Meta tidak merespons. Coba lagi sebentar lagi."
+      }
+    },
+    "checklist": {
+      "title": "Yang diketahui agen",
+      "description": "AI Meta hanya menjawab berdasarkan apa yang Anda tambahkan di sini.",
+      "businessInfo": {
+        "title": "Info bisnis",
+        "empty": "Beri tahu agen tentang bisnis Anda dan apa yang dilakukannya",
+        "summary": "{count, plural, one {# kolom terisi} other {# kolom terisi}}"
+      },
+      "faqs": {
+        "title": "FAQ",
+        "empty": "Tambahkan pertanyaan yang paling sering diajukan pelanggan",
+        "summary": "{count, plural, one {# pertanyaan} other {# pertanyaan}}"
+      },
+      "instructions": {
+        "title": "Instruksi",
+        "empty": "Beri tahu agen cara bersikap dalam suatu situasi",
+        "total": "{count, plural, one {# instruksi} other {# instruksi}}",
+        "active": "{count} aktif",
+        "inReview": "{count} dalam peninjauan",
+        "blocked": "{count} diblokir"
+      },
+      "storeConnection": {
+        "title": "Koneksi toko",
+        "notConnected": "Opsional · izinkan agen mencari produk dan jam buka Anda",
+        "connecting": "Menghubungkan…",
+        "connected": "Terhubung · produk dan jam buka",
+        "failed": "Upaya koneksi terakhir gagal",
+        "disconnecting": "Memutuskan koneksi…"
+      }
+    },
+    "testChat": {
+      "title": "Coba agen Anda",
+      "description": "Gratis. Tidak pernah dikirim ke pelanggan.",
+      "newChat": "Obrolan baru",
+      "inputLabel": "Kirim pesan sebagai pelanggan",
+      "placeholder": "Tanya seperti pelanggan…",
+      "starterHours": "Jam berapa toko Anda buka?",
+      "starterReturns": "Bolehkah saya mengembalikan produk?",
+      "handoverMissing": "Untuk pertanyaan terakhir, agen akan menyerahkan percakapan ke tim Anda: ada informasi yang kurang.",
+      "handoverOther": "Untuk pertanyaan terakhir, agen akan menyerahkan percakapan ke tim Anda.",
+      "addBusinessInfo": "Tambahkan ke Info bisnis",
+      "noReply": "Agen memilih untuk tidak menjawab: {reason}"
+    },
+    "businessInfo": {
+      "title": "Info bisnis",
+      "description": "Tulis seperti Anda sedang memberi pengarahan kepada karyawan baru. Kosongkan kolom jika tidak berlaku.",
+      "fields": {
+        "description": "Tentang bisnis Anda",
+        "openingHours": "Jam buka",
+        "email": "Email kontak",
+        "address": "Alamat",
+        "paymentMethods": "Metode pembayaran",
+        "deliveryAndShipping": "Pengantaran dan pengiriman",
+        "returnPolicy": "Pengembalian barang dan dana",
+        "howToOrder": "Cara memesan"
+      }
+    },
+    "faqs": {
+      "title": "FAQ",
+      "description": "Pertanyaan yang sering diajukan pelanggan, beserta jawaban yang ingin Anda berikan.",
+      "add": "Tambah pertanyaan",
+      "question": "Pertanyaan",
+      "answer": "Jawaban",
+      "empty": "Belum ada pertanyaan.",
+      "savedNote": "Langsung disimpan ke Meta · {count, plural, one {# pertanyaan} other {# pertanyaan}}",
+      "contentRejected": "Meta tidak menerima jawaban ini. Hapus data pribadi seperti nomor telepon pribadi, lalu simpan lagi.",
+      "editQuestion": "Edit pertanyaan",
+      "deleteQuestion": "Hapus pertanyaan"
+    },
+    "instructions": {
+      "title": "Instruksi",
+      "description": "Beri tahu agen cara bersikap dalam suatu situasi. Meta meninjau setiap instruksi sebelum menggunakannya.",
+      "add": "Tambah instruksi",
+      "name": "Nama",
+      "whenToUse": "Kapan instruksi ini berlaku?",
+      "body": "Apa yang harus dilakukan agen?",
+      "personalDataHint": "Hindari data pribadi (nomor telepon, nomor identitas). Meta memblokir instruksi yang memuatnya.",
+      "empty": "Belum ada instruksi.",
+      "when": "Kapan: {text}",
+      "status": {
+        "active": "Aktif",
+        "inReview": "Dalam peninjauan",
+        "blocked": "Diblokir"
+      }
+    },
+    "storeConnection": {
+      "title": "Hubungkan toko Anda",
+      "description": "Dengan begitu Meta AI dapat menjawab “apakah ada…?”, “berapa harga…?”, dan “apakah sedang buka?” dengan data langsung.",
+      "canRead": "Meta AI dapat membaca",
+      "readProducts": "Produk yang dijual: nama, harga, stok, foto, tautan toko",
+      "readStore": "Jam buka toko, alamat, opsi pembayaran dan pengantaran",
+      "cannotSee": "Meta AI tidak dapat melihat",
+      "cannotSeeItems": "Pesanan, kontak, percakapan, atau data lain apa pun di ruang kerja Anda",
+      "disconnectNote": "Anda dapat memutuskan koneksi kapan saja. Akses langsung berhenti.",
+      "confirm": "Hubungkan toko",
+      "tryAgain": "Coba lagi",
+      "failed": "Meta tidak dapat menyelesaikan koneksi. Tidak ada data yang dibagikan.",
+      "disconnectTitle": "Putuskan koneksi toko Anda?",
+      "disconnectDescription": "Meta AI tidak lagi dapat mencari produk atau jam buka Anda. Akses langsung berhenti.",
+      "errors": {
+        "invalidAppUrl": "Alamat ruang kerja Anda tidak dapat dijangkau dari internet, sehingga Meta tidak dapat terhubung.",
+        "nameTaken": "Koneksi lain dengan nama yang sama sudah ada di Meta untuk nomor ini.",
+        "providerRejected": "Meta tidak menerima koneksi. Tidak ada data yang dibagikan.",
+        "providerUnavailable": "Meta tidak merespons. Tidak ada data yang dibagikan. Coba lagi sebentar lagi.",
+        "toolSetupFailed": "Meta tidak dapat menyiapkan pencarian toko. Tidak ada data yang dibagikan.",
+        "smokeTestFailed": "Koneksi sudah dibuat, tetapi pencarian uji coba gagal. Tidak ada data yang dibagikan."
+      }
+    },
+    "enable": {
+      "title": "Biarkan Meta AI menjawab pelanggan?",
+      "description": "Meta AI akan menjawab percakapan baru di nomor ini. Percakapan yang sedang ditangani tim Anda tetap bersama Anda.",
+      "descriptionForNumber": "Meta AI akan menjawab percakapan <strong>baru</strong> di <phone>{phoneNumber}</phone>. Percakapan yang sedang ditangani tim Anda tetap bersama Anda.",
+      "takeOver": "Tim Anda dapat mengambil alih percakapan apa pun di Inbox.",
+      "visible": "Anda akan melihat percakapan Meta AI di Inbox.",
+      "notVisible": "Anda tidak akan melihat percakapan Meta AI di Inbox sampai seorang agen manusia dibutuhkan.",
+      "turnOnVisibility": "Aktifkan visibilitas di Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → akun Anda → Conversation routing",
+      "pauses": "Flow, kata kunci, dan agen AI dijeda dalam percakapan yang ditangani Meta AI. Broadcast tetap terkirim.",
+      "billing": "Meta menagih bisnis untuk percakapan AI.",
+      "payment": "Meta memerlukan metode pembayaran sebelum AI dapat menjawab semua orang.",
+      "addBilling": "Tambahkan di Meta Billing",
+      "routing": "Pilih Meta Business Agent sebagai penjawab utama untuk nomor ini.",
+      "review": "Meta masih meninjau agen ini. Coba lagi setelah peninjauan selesai.",
+      "openBusinessSuite": "Buka Business Suite",
+      "afterFixing": "Setelah memperbaikinya di Meta, tekan Aktifkan lagi."
+    },
+    "disable": {
+      "title": "Nonaktifkan Meta AI?",
+      "description": "Meta AI langsung berhenti membalas. Percakapan yang sedang ditanganinya kembali ke bot Anda saat pelanggan menulis lagi. Jika Anda mengaktifkannya kembali nanti, ia hanya akan menjawab percakapan baru.",
+      "newCustomers": "Pelanggan baru otomatis kembali ke bot Anda. Flow, kata kunci, dan agen AI Anda aktif kembali.",
+      "confirm": "Nonaktifkan"
+    },
+    "errors": {
+      "termsRequired": "Setujui dulu ketentuan Meta untuk Meta AI di WhatsApp Manager.",
+      "noAccess": "Meta menolak koneksi ke nomor ini. Hubungkan ulang WhatsApp lalu coba lagi.",
+      "notSetUp": "Siapkan dulu agen Meta AI untuk nomor ini.",
+      "rateLimited": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+      "unavailable": "Meta tidak merespons. Coba lagi sebentar lagi.",
+      "busy": "Perubahan lain sedang berlangsung. Coba lagi sebentar lagi.",
+      "contentRejected": "Meta tidak menerima konten ini. Hapus data pribadi seperti nomor telepon pribadi, lalu simpan lagi.",
+      "outcomeUnknown": "Meta mungkin telah menyimpan perubahan ini, tetapi tidak dapat dikonfirmasi. Muat ulang dan periksa sebelum mencoba lagi.",
+      "businessInfoReset": "Meta mengosongkan info bisnis Anda saat menghapus satu kolom dan tidak dapat menyimpan sisanya kembali. Masukkan lagi.",
+      "conflict": "Meta mengubah ini pada saat yang sama. Coba lagi.",
+      "paymentRequired": "Meta memerlukan metode pembayaran sebelum AI dapat menjawab semua orang.",
+      "routingSetupRequired": "Pilih Meta Business Agent sebagai penjawab utama untuk nomor ini di Meta.",
+      "reviewRequired": "Meta masih meninjau agen ini. Coba lagi setelah peninjauan selesai.",
+      "storeEmpty": "Tambahkan dulu setidaknya satu produk ke toko Anda."
+    }
   }
 }

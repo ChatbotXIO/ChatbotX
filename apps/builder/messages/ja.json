@@ -5421,7 +5421,8 @@
       "usefulLinks": "便利なリンク",
       "conversionsApi": "広告最適化",
       "settings": "設定",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI エージェント (Meta)"
     },
     "accountHealths": {
       "title": "WhatsAppアカウントを管理",
@@ -13872,5 +13873,205 @@
     "postId": "投稿ID",
     "commentText": "コメントのテキスト",
     "commentId": "コメントID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI エージェント",
+    "adminOnly": "この設定を変更できるのはワークスペースのスーパー管理者のみです。",
+    "done": "完了",
+    "checkAgain": "再確認",
+    "note": "公開中は、新しい会話にまず Meta AI が対応します。チームは Inbox からいつでも会話を引き継げます。ファイル、ウェブサイト、詳細オプションは <manager>WhatsApp Manager</manager> で管理します。",
+    "status": {
+      "live": "公開中",
+      "off": "オフ",
+      "testNumbers": "テスト番号のみ",
+      "liveDescription": "この番号でお客様に対応しています。チームは Inbox からいつでも会話を引き継げます。",
+      "offDescription": "設定とテストは完了していますが、まだお客様には対応していません。回答に問題がなければ公開してください。",
+      "testNumbersDescription": "テスト番号にのみ対応しています。すべてのお客様に対応するには公開してください。",
+      "progress": "4 件中 {done} 件完了",
+      "goLive": "公開する",
+      "turnOff": "オフにする"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Meta AI にお客様対応を任せましょう",
+        "description": "Meta の AI が、ビジネス情報、よくある質問、指示をもとに、この WhatsApp 番号で返信します。お客様に表示される前に、ここで試すことができます。チームは Inbox からいつでも引き継げます。",
+        "action": "設定する"
+      },
+      "preparing": {
+        "title": "Meta がエージェントを準備しています…",
+        "description": "通常は 1 分以内に完了します。"
+      },
+      "termsRequired": {
+        "title": "Meta AI に関する Meta の利用規約に同意してください",
+        "description": "Meta では、ビジネスオーナーが WhatsApp Manager → アカウントツール → Meta Business Agent で一度だけ利用規約に同意する必要があります。完了したらここに戻ってください。",
+        "open": "WhatsApp Manager を開く"
+      },
+      "unavailable": {
+        "title": "この番号では Meta AI を利用できません",
+        "reason": "Meta からのメッセージ：「{reason}」",
+        "noReason": "この番号では、まだ Meta AI が提供されていません。"
+      },
+      "noAccess": {
+        "title": "この番号の Meta AI に接続できません",
+        "description": "WhatsApp の接続に必要な権限が不足しています。番号を再接続して解決してください。",
+        "action": "WhatsApp を再接続"
+      },
+      "notSupported": {
+        "title": "このチャネルでは Meta AI を利用できません",
+        "description": "現在、Meta AI エージェントは WhatsApp 番号でのみ利用できます。"
+      },
+      "loadFailed": {
+        "title": "Meta AI エージェントを読み込めませんでした",
+        "description": "Meta から応答がありません。しばらくしてからもう一度お試しください。"
+      }
+    },
+    "checklist": {
+      "title": "エージェントが把握している内容",
+      "description": "Meta の AI は、ここに追加された内容のみをもとに回答します。",
+      "businessInfo": {
+        "title": "ビジネス情報",
+        "empty": "ビジネスの内容と事業内容をエージェントに伝えてください",
+        "summary": "{count, plural, one {# 項目入力済み} other {# 項目入力済み}}"
+      },
+      "faqs": {
+        "title": "よくある質問",
+        "empty": "お客様からよく寄せられる質問を追加してください",
+        "summary": "{count, plural, one {# 件の質問} other {# 件の質問}}"
+      },
+      "instructions": {
+        "title": "指示",
+        "empty": "特定の状況でのエージェントの振る舞いを指示してください",
+        "total": "{count, plural, one {# 件の指示} other {# 件の指示}}",
+        "active": "{count} 件が有効",
+        "inReview": "{count} 件が審査中",
+        "blocked": "{count} 件がブロック済み"
+      },
+      "storeConnection": {
+        "title": "ストア連携",
+        "notConnected": "任意 · エージェントが商品や営業時間を参照できるようになります",
+        "connecting": "接続中…",
+        "connected": "接続済み · 商品と営業時間",
+        "failed": "前回の接続に失敗しました",
+        "disconnecting": "切断中…"
+      }
+    },
+    "testChat": {
+      "title": "エージェントを試す",
+      "description": "無料です。お客様には送信されません。",
+      "newChat": "新しいチャット",
+      "inputLabel": "お客様としてメッセージを入力",
+      "placeholder": "お客様のように質問してみましょう…",
+      "starterHours": "営業時間を教えてください。",
+      "starterReturns": "商品は返品できますか？",
+      "handoverMissing": "直前の質問については、情報が不足しているため、エージェントはチームに引き継ぎます。",
+      "handoverOther": "直前の質問については、エージェントはチームに引き継ぎます。",
+      "addBusinessInfo": "ビジネス情報に追加",
+      "noReply": "エージェントは回答しないことを選択しました：{reason}"
+    },
+    "businessInfo": {
+      "title": "ビジネス情報",
+      "description": "新入社員に説明するつもりで記入してください。該当しない項目は空欄のままで構いません。",
+      "fields": {
+        "description": "ビジネスについて",
+        "openingHours": "営業時間",
+        "email": "連絡先メールアドレス",
+        "address": "住所",
+        "paymentMethods": "お支払い方法",
+        "deliveryAndShipping": "配送について",
+        "returnPolicy": "返品・返金について",
+        "howToOrder": "ご注文方法"
+      }
+    },
+    "faqs": {
+      "title": "よくある質問",
+      "description": "お客様からよく寄せられる質問と、返答してほしい回答を登録します。",
+      "add": "質問を追加",
+      "question": "質問",
+      "answer": "回答",
+      "empty": "質問はまだありません。",
+      "savedNote": "Meta に即時保存されます · {count, plural, one {# 件の質問} other {# 件の質問}}",
+      "contentRejected": "Meta がこの回答を受け付けませんでした。個人の電話番号などの個人情報を削除してから、もう一度保存してください。",
+      "editQuestion": "質問を編集",
+      "deleteQuestion": "質問を削除"
+    },
+    "instructions": {
+      "title": "指示",
+      "description": "特定の状況でのエージェントの振る舞いを指示します。Meta が各指示を審査してから使用します。",
+      "add": "指示を追加",
+      "name": "名前",
+      "whenToUse": "適用する条件",
+      "body": "エージェントにしてほしいこと",
+      "personalDataHint": "個人情報（電話番号、ID など）は含めないでください。個人情報を含む指示は Meta によりブロックされます。",
+      "empty": "指示はまだありません。",
+      "when": "条件：{text}",
+      "status": {
+        "active": "有効",
+        "inReview": "審査中",
+        "blocked": "ブロック済み"
+      }
+    },
+    "storeConnection": {
+      "title": "ストアを連携",
+      "description": "連携すると、Meta AI は「〜はありますか？」「〜はいくらですか？」「今営業していますか？」といった質問に最新のデータで回答できます。",
+      "canRead": "Meta AI が読み取れる情報",
+      "readProducts": "販売中の商品：名前、価格、在庫、写真、ショップへのリンク",
+      "readStore": "店舗の営業時間、住所、支払い・配送オプション",
+      "cannotSee": "Meta AI が見られない情報",
+      "cannotSeeItems": "注文、連絡先、会話、その他ワークスペース内のすべての情報",
+      "disconnectNote": "いつでも連携を解除できます。解除するとアクセスは直ちに停止します。",
+      "confirm": "ストアを連携",
+      "tryAgain": "再試行",
+      "failed": "Meta が接続を完了できませんでした。情報は共有されていません。",
+      "disconnectTitle": "ストアの連携を解除しますか？",
+      "disconnectDescription": "Meta AI は商品や営業時間を参照できなくなります。アクセスは直ちに停止します。",
+      "errors": {
+        "invalidAppUrl": "ワークスペースのアドレスにインターネットからアクセスできないため、Meta が接続できません。",
+        "nameTaken": "この番号の Meta には、同じ名前の別の接続がすでに存在します。",
+        "providerRejected": "Meta が接続を受け付けませんでした。情報は共有されていません。",
+        "providerUnavailable": "Meta から応答がありません。情報は共有されていません。しばらくしてからもう一度お試しください。",
+        "toolSetupFailed": "Meta がストア参照の設定を完了できませんでした。情報は共有されていません。",
+        "smokeTestFailed": "接続は作成されましたが、テスト参照に失敗しました。情報は共有されていません。"
+      }
+    },
+    "enable": {
+      "title": "Meta AI にお客様対応を任せますか？",
+      "description": "Meta AI がこの番号の新しい会話に対応します。チームが現在対応中の会話は引き続きチームが担当します。",
+      "descriptionForNumber": "Meta AI が <phone>{phoneNumber}</phone> の<strong>新しい</strong>会話に対応します。チームが現在対応中の会話は引き続きチームが担当します。",
+      "takeOver": "チームは Inbox からいつでも会話を引き継げます。",
+      "visible": "Meta AI の会話を Inbox で確認できます。",
+      "notVisible": "担当者の対応が必要になるまで、Meta AI の会話は Inbox に表示されません。",
+      "turnOnVisibility": "Business Suite で表示をオンにする",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → 対象のアカウント → Conversation routing",
+      "pauses": "Meta AI が対応中の会話では、フロー、キーワード、AI エージェントが一時停止します。一斉配信は引き続き送信されます。",
+      "billing": "AI による会話の料金は Meta からビジネスに請求されます。",
+      "payment": "すべてのお客様に AI が対応するには、Meta での支払い方法の登録が必要です。",
+      "addBilling": "Meta Billing で追加",
+      "routing": "この番号のメイン対応者として Meta Business Agent を選択してください。",
+      "review": "Meta がこのエージェントをまだ審査中です。審査完了後にもう一度お試しください。",
+      "openBusinessSuite": "Business Suite を開く",
+      "afterFixing": "Meta で修正したら、もう一度「公開する」を押してください。"
+    },
+    "disable": {
+      "title": "Meta AI をオフにしますか？",
+      "description": "Meta AI は直ちに返信を停止します。対応中だった会話は、お客様が次にメッセージを送った時点でボットに戻ります。後で再度オンにした場合、対応するのは新しい会話のみです。",
+      "newCustomers": "新規のお客様は自動的にボットの対応に戻ります。フロー、キーワード、AI エージェントが再開します。",
+      "confirm": "オフにする"
+    },
+    "errors": {
+      "termsRequired": "まず WhatsApp Manager で Meta AI に関する Meta の利用規約に同意してください。",
+      "noAccess": "Meta がこの番号への接続を拒否しました。WhatsApp を再接続してからもう一度お試しください。",
+      "notSetUp": "まずこの番号の Meta AI エージェントを設定してください。",
+      "rateLimited": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+      "unavailable": "Meta から応答がありません。しばらくしてからもう一度お試しください。",
+      "busy": "別の変更を処理中です。しばらくしてからもう一度お試しください。",
+      "contentRejected": "Meta がこの内容を受け付けませんでした。個人の電話番号などの個人情報を削除してから、もう一度保存してください。",
+      "outcomeUnknown": "Meta ではこの変更が保存された可能性がありますが、確認できませんでした。再読み込みして確認してから、もう一度お試しください。",
+      "businessInfoReset": "フィールドを削除する際にMetaがビジネス情報を消去し、残りを保存し直せませんでした。もう一度入力してください。",
+      "conflict": "Meta 側で同時に変更されました。もう一度お試しください。",
+      "paymentRequired": "すべてのお客様に AI が対応するには、Meta での支払い方法の登録が必要です。",
+      "routingSetupRequired": "Meta で、この番号のメイン対応者として Meta Business Agent を選択してください。",
+      "reviewRequired": "Meta がこのエージェントをまだ審査中です。審査完了後にもう一度お試しください。",
+      "storeEmpty": "まずストアに商品を 1 つ以上追加してください。"
+    }
   }
 }

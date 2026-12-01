@@ -207,6 +207,130 @@ describe("checkApiRateLimit", () => {
   })
 })
 
+describe("checkApiRateLimit windowSeconds", () => {
+  const HOUR = 3600
+
+  test("defaults to the 10 s window: the counter resets after 10 s", async () => {
+    const store = createFakeStore()
+    const first = await checkApiRateLimit({
+      scope: "channel-api-rate-limit",
+      key: "default-window",
+      limit: 1,
+      store,
+      now: 0,
+    })
+    const second = await checkApiRateLimit({
+      scope: "channel-api-rate-limit",
+      key: "default-window",
+      limit: 1,
+      store,
+      now: 1000,
+    })
+    const nextWindow = await checkApiRateLimit({
+      scope: "channel-api-rate-limit",
+      key: "default-window",
+      limit: 1,
+      store,
+      now: WINDOW_MS,
+    })
+
+    expect(first).toEqual({ limited: false, retryAfter: 10 })
+    expect(second).toEqual({ limited: true, retryAfter: 9 })
+    expect(nextWindow.limited).toBe(false)
+    expect(store.incrWithWindow).toHaveBeenCalledWith(
+      expect.any(String),
+      WINDOW_MS / 1000,
+    )
+  })
+
+  test("a custom window passes its length to the store and reports retryAfter within it", async () => {
+    const store = createFakeStore()
+    const result = await checkApiRateLimit({
+      scope: "meta-business-agent-test",
+      key: "inbox-hour",
+      limit: 60,
+      windowSeconds: HOUR,
+      store,
+      now: 600_000,
+    })
+
+    expect(result).toEqual({ limited: false, retryAfter: HOUR - 600 })
+    expect(store.incrWithWindow).toHaveBeenCalledWith(expect.any(String), HOUR)
+  })
+
+  test("a custom window keeps counting past the default 10 s and expires at its own boundary", async () => {
+    const store = createFakeStore()
+    const hit = (now: number) =>
+      checkApiRateLimit({
+        scope: "meta-business-agent-test",
+        key: "inbox-expiry",
+        limit: 2,
+        windowSeconds: HOUR,
+        store,
+        now,
+      })
+
+    await hit(0)
+    await hit(30_000)
+    const stillSameWindow = await hit(30 * 60_000)
+    const nextWindow = await hit(HOUR * 1000)
+
+    expect(stillSameWindow.limited).toBe(true)
+    expect(nextWindow.limited).toBe(false)
+  })
+
+  test("the in-memory fallback honours the custom window and its expiry", async () => {
+    const failingStore = {
+      incrWithWindow: vi.fn().mockRejectedValue(new Error("redis down")),
+    }
+    const base = Date.now() + 2 * 86_400_000
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(base)
+      const hit = (now: number) =>
+        checkApiRateLimit({
+          scope: "meta-business-agent-test",
+          key: "inbox-memory",
+          limit: 1,
+          windowSeconds: HOUR,
+          store: failingStore,
+          now,
+        })
+
+      await hit(base)
+      // Past the default 10 s window but inside the custom one: still limited.
+      vi.setSystemTime(base + 60_000)
+      const limited = await hit(base + 60_000)
+      // After the custom window the entry has expired and the count restarts.
+      vi.setSystemTime(base + HOUR * 1000 + 1000)
+      const afterExpiry = await hit(base + HOUR * 1000 + 1000)
+
+      expect(limited.limited).toBe(true)
+      expect(afterExpiry.limited).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test.each([
+    0,
+    -1,
+    1.5,
+    86_401,
+    Number.NaN,
+  ])("rejects an invalid windowSeconds (%s)", async (windowSeconds) => {
+    await expect(
+      checkApiRateLimit({
+        scope: "meta-business-agent-test",
+        key: "invalid-window",
+        windowSeconds,
+        store: createFakeStore(),
+        now: 0,
+      }),
+    ).rejects.toThrow(RangeError)
+  })
+})
+
 describe("assertApiNotRateLimited", () => {
   let store: ReturnType<typeof createFakeStore>
 

@@ -1,0 +1,5 @@
+{
+  "title": "Connectors not available for this entity",
+  "detail": "Connectors are not available for this entity yet. Finish onboarding the agent for this entity, then retry.",
+  "status": 400
+}

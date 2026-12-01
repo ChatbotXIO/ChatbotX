@@ -5444,7 +5444,8 @@
       "usefulLinks": "Faydalı Bağlantılar",
       "conversionsApi": "Reklam Optimizasyonu",
       "settings": "Ayarlar",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "Yapay zeka ajanı (Meta)"
     },
     "accountHealths": {
       "title": "WhatsApp hesabınızı yönetin",
@@ -13872,5 +13873,205 @@
     "postId": "Gönderi kimliği",
     "commentText": "Yorum metni",
     "commentId": "Yorum kimliği"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI temsilcisi",
+    "adminOnly": "Bunu yalnızca çalışma alanının süper yöneticileri değiştirebilir.",
+    "done": "Tamam",
+    "checkAgain": "Tekrar kontrol et",
+    "note": "Yayındayken Meta AI yeni görüşmeleri ilk olarak yanıtlar. Ekibiniz Inbox'ta herhangi bir görüşmeyi devralabilir. Dosyalar, web siteleri ve gelişmiş seçenekler <manager>WhatsApp Manager</manager> içinde kalır.",
+    "status": {
+      "live": "Yayında",
+      "off": "Kapalı",
+      "testNumbers": "Yalnızca test numaraları",
+      "liveDescription": "Bu numarada müşterileri yanıtlıyor. Ekibiniz Inbox'ta herhangi bir görüşmeyi devralabilir.",
+      "offDescription": "Kuruldu ve test edildi, ancak henüz müşterileri yanıtlamıyor. Yanıtlardan memnun kaldığınızda yayına alın.",
+      "testNumbersDescription": "Yalnızca test numaralarını yanıtlıyor. Tüm müşterileri yanıtlamak için yayına alın.",
+      "progress": "{done}/4 tamamlandı",
+      "goLive": "Yayına al",
+      "turnOff": "Kapat"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Müşterilerinizi Meta AI yanıtlasın",
+        "description": "Meta'nın yapay zekası, bu WhatsApp numarasında işletme bilgilerinizi, SSS'lerinizi ve talimatlarınızı kullanarak yanıt verir. Hiçbir müşteri görmeden önce burada deneyebilirsiniz. Ekibiniz yine de Inbox'ta devralabilir.",
+        "action": "Kur"
+      },
+      "preparing": {
+        "title": "Meta temsilcinizi hazırlıyor…",
+        "description": "Bu genellikle bir dakikadan kısa sürer."
+      },
+      "termsRequired": {
+        "title": "Meta AI için Meta'nın şartlarını kabul edin",
+        "description": "Meta, işletme sahibinin şartlarını WhatsApp Manager → Hesap araçları → Meta Business Agent bölümünde bir kez kabul etmesini ister. İşlem bitince buraya geri dönün.",
+        "open": "WhatsApp Manager'ı aç"
+      },
+      "unavailable": {
+        "title": "Meta AI bu numara için kullanılamıyor",
+        "reason": "Meta şunu söylüyor: “{reason}”",
+        "noReason": "Meta henüz bu numara için Meta AI sunmuyor."
+      },
+      "noAccess": {
+        "title": "Bu numara için Meta AI'ya ulaşılamıyor",
+        "description": "WhatsApp bağlantısında bir izin eksik. Düzeltmek için numarayı yeniden bağlayın.",
+        "action": "WhatsApp'ı yeniden bağla"
+      },
+      "notSupported": {
+        "title": "Meta AI bu kanalda kullanılamıyor",
+        "description": "Meta AI temsilcileri şimdilik yalnızca WhatsApp numaralarında desteklenir."
+      },
+      "loadFailed": {
+        "title": "Meta AI temsilcisi yüklenemedi",
+        "description": "Meta yanıt vermedi. Biraz sonra tekrar deneyin."
+      }
+    },
+    "checklist": {
+      "title": "Temsilcinin bildikleri",
+      "description": "Meta'nın yapay zekası yalnızca burada eklediklerinize dayanarak yanıt verir.",
+      "businessInfo": {
+        "title": "İşletme bilgileri",
+        "empty": "Temsilciye işletmenizin ne olduğunu ve ne yaptığını anlatın",
+        "summary": "{count, plural, one {# alan dolduruldu} other {# alan dolduruldu}}"
+      },
+      "faqs": {
+        "title": "SSS",
+        "empty": "Müşterilerin en çok sorduğu soruları ekleyin",
+        "summary": "{count, plural, one {# soru} other {# soru}}"
+      },
+      "instructions": {
+        "title": "Talimatlar",
+        "empty": "Temsilciye bir durumda nasıl davranacağını anlatın",
+        "total": "{count, plural, one {# talimat} other {# talimat}}",
+        "active": "{count} etkin",
+        "inReview": "{count} incelemede",
+        "blocked": "{count} engellendi"
+      },
+      "storeConnection": {
+        "title": "Mağaza bağlantısı",
+        "notConnected": "İsteğe bağlı · temsilcinin ürünlerinizi ve çalışma saatlerinizi sorgulamasına izin verin",
+        "connecting": "Bağlanıyor…",
+        "connected": "Bağlandı · ürünler ve çalışma saatleri",
+        "failed": "Son bağlantı denemesi başarısız oldu",
+        "disconnecting": "Bağlantı kesiliyor…"
+      }
+    },
+    "testChat": {
+      "title": "Temsilcinizi deneyin",
+      "description": "Ücretsiz. Müşterilere asla gönderilmez.",
+      "newChat": "Yeni sohbet",
+      "inputLabel": "Müşteri olarak mesaj yazın",
+      "placeholder": "Müşteri gibi sorun…",
+      "starterHours": "Çalışma saatleriniz nedir?",
+      "starterReturns": "Bir ürünü iade edebilir miyim?",
+      "handoverMissing": "Son soru için temsilci görüşmeyi ekibinize devrederdi: bilgi eksik.",
+      "handoverOther": "Son soru için temsilci görüşmeyi ekibinize devrederdi.",
+      "addBusinessInfo": "İşletme bilgilerine ekleyin",
+      "noReply": "Temsilci yanıt vermemeyi seçti: {reason}"
+    },
+    "businessInfo": {
+      "title": "İşletme bilgileri",
+      "description": "Yeni bir çalışanı bilgilendirir gibi yazın. Geçerli değilse bir alanı boş bırakın.",
+      "fields": {
+        "description": "İşletmeniz hakkında",
+        "openingHours": "Çalışma saatleri",
+        "email": "İletişim e-postası",
+        "address": "Adres",
+        "paymentMethods": "Ödeme yöntemleri",
+        "deliveryAndShipping": "Teslimat ve kargo",
+        "returnPolicy": "İade ve geri ödemeler",
+        "howToOrder": "Nasıl sipariş verilir"
+      }
+    },
+    "faqs": {
+      "title": "SSS",
+      "description": "Müşterilerin sık sorduğu sorular ve verilmesini istediğiniz yanıtlar.",
+      "add": "Soru ekle",
+      "question": "Soru",
+      "answer": "Yanıt",
+      "empty": "Henüz soru yok.",
+      "savedNote": "Hemen Meta'ya kaydedilir · {count, plural, one {# soru} other {# soru}}",
+      "contentRejected": "Meta bu yanıtı kabul etmedi. Özel telefon numaraları gibi kişisel bilgileri kaldırıp tekrar kaydedin.",
+      "editQuestion": "Soruyu düzenle",
+      "deleteQuestion": "Soruyu sil"
+    },
+    "instructions": {
+      "title": "Talimatlar",
+      "description": "Temsilciye bir durumda nasıl davranacağını anlatın. Meta, her talimatı kullanmadan önce inceler.",
+      "add": "Talimat ekle",
+      "name": "Ad",
+      "whenToUse": "Ne zaman uygulanmalı?",
+      "body": "Temsilci ne yapmalı?",
+      "personalDataHint": "Kişisel verilerden (telefon numaraları, kimlik numaraları) kaçının. Meta bunları içeren talimatları engeller.",
+      "empty": "Henüz talimat yok.",
+      "when": "Ne zaman: {text}",
+      "status": {
+        "active": "Etkin",
+        "inReview": "İncelemede",
+        "blocked": "Engellendi"
+      }
+    },
+    "storeConnection": {
+      "title": "Mağazanızı bağlayın",
+      "description": "Böylece Meta AI, “… var mı?”, “… ne kadar?” ve “Şu an açık mısınız?” sorularını canlı verilerle yanıtlayabilir.",
+      "canRead": "Meta AI şunları okuyabilir",
+      "readProducts": "Satıştaki ürünler: ad, fiyat, stok, fotoğraf, mağaza bağlantısı",
+      "readStore": "Mağaza çalışma saatleri, adres, ödeme ve teslimat seçenekleri",
+      "cannotSee": "Meta AI şunları göremez",
+      "cannotSeeItems": "Siparişler, kişiler, görüşmeler veya çalışma alanınızdaki diğer her şey",
+      "disconnectNote": "Bağlantıyı istediğiniz zaman kesebilirsiniz. Erişim hemen durur.",
+      "confirm": "Mağazayı bağla",
+      "tryAgain": "Tekrar dene",
+      "failed": "Meta bağlantıyı tamamlayamadı. Hiçbir şey paylaşılmadı.",
+      "disconnectTitle": "Mağazanızın bağlantısı kesilsin mi?",
+      "disconnectDescription": "Meta AI artık ürünlerinizi veya çalışma saatlerinizi sorgulayamaz. Erişim hemen durur.",
+      "errors": {
+        "invalidAppUrl": "Çalışma alanınızın adresine internetten erişilemiyor, bu yüzden Meta ona bağlanamıyor.",
+        "nameTaken": "Meta'da bu numara için aynı adda başka bir bağlantı zaten var.",
+        "providerRejected": "Meta bağlantıyı kabul etmedi. Hiçbir şey paylaşılmadı.",
+        "providerUnavailable": "Meta yanıt vermedi. Hiçbir şey paylaşılmadı. Biraz sonra tekrar deneyin.",
+        "toolSetupFailed": "Meta mağaza sorgularını kuramadı. Hiçbir şey paylaşılmadı.",
+        "smokeTestFailed": "Bağlantı oluşturuldu ancak test sorgusu başarısız oldu. Hiçbir şey paylaşılmadı."
+      }
+    },
+    "enable": {
+      "title": "Müşterileri Meta AI yanıtlasın mı?",
+      "description": "Meta AI bu numaradaki yeni görüşmeleri yanıtlayacak. Ekibinizin şu anda içinde olduğu görüşmeler sizde kalır.",
+      "descriptionForNumber": "Meta AI, <phone>{phoneNumber}</phone> numarasındaki <strong>yeni</strong> görüşmeleri yanıtlayacak. Ekibinizin şu anda içinde olduğu görüşmeler sizde kalır.",
+      "takeOver": "Ekibiniz Inbox'ta herhangi bir görüşmeyi devralabilir.",
+      "visible": "Meta AI'nın görüşmelerini Inbox'ta göreceksiniz.",
+      "notVisible": "Bir kişiye ihtiyaç duyulana kadar Meta AI'nın görüşmelerini Inbox'ta görmeyeceksiniz.",
+      "turnOnVisibility": "Business Suite'te görünürlüğü açın",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → hesabınız → Conversation routing",
+      "pauses": "Meta AI'nın yürüttüğü görüşmelerde akışlar, anahtar kelimeler ve yapay zeka temsilcisi duraklatılır. Toplu gönderimler yine de gönderilir.",
+      "billing": "Meta, yapay zeka görüşmeleri için işletmeye fatura keser.",
+      "payment": "Yapay zekanın herkesi yanıtlayabilmesi için Meta'nın bir ödeme yöntemine ihtiyacı var.",
+      "addBilling": "Meta Billing'de ekleyin",
+      "routing": "Bu numara için ana yanıtlayıcı olarak Meta Business Agent'ı seçin.",
+      "review": "Meta bu temsilciyi hâlâ inceliyor. İnceleme bittiğinde tekrar deneyin.",
+      "openBusinessSuite": "Business Suite'i aç",
+      "afterFixing": "Meta'da düzelttikten sonra tekrar Yayına al'a basın."
+    },
+    "disable": {
+      "title": "Meta AI kapatılsın mı?",
+      "description": "Meta AI hemen yanıt vermeyi bırakır. Yürüttüğü görüşmeler, müşteri bir sonraki yazışında botunuza döner. Daha sonra tekrar açarsanız yalnızca yeni görüşmeleri yanıtlar.",
+      "newCustomers": "Yeni müşteriler otomatik olarak botunuza döner. Akışlar, anahtar kelimeler ve yapay zeka temsilciniz yeniden başlar.",
+      "confirm": "Kapat"
+    },
+    "errors": {
+      "termsRequired": "Önce WhatsApp Manager'da Meta AI için Meta'nın şartlarını kabul edin.",
+      "noAccess": "Meta bu numaraya bağlantıyı reddetti. WhatsApp'ı yeniden bağlayıp tekrar deneyin.",
+      "notSetUp": "Önce bu numara için Meta AI temsilcisini kurun.",
+      "rateLimited": "Çok fazla istek. Biraz bekleyip tekrar deneyin.",
+      "unavailable": "Meta yanıt vermedi. Biraz sonra tekrar deneyin.",
+      "busy": "Başka bir değişiklik sürüyor. Biraz sonra tekrar deneyin.",
+      "contentRejected": "Meta bu içeriği kabul etmedi. Özel telefon numaraları gibi kişisel bilgileri kaldırıp tekrar kaydedin.",
+      "outcomeUnknown": "Meta bu değişikliği kaydetmiş olabilir ancak doğrulanamadı. Tekrar denemeden önce sayfayı yenileyip kontrol edin.",
+      "businessInfoReset": "Meta bir alanı kaldırırken işletme bilgilerinizi temizledi ve geri kalanı yeniden kaydedemedi. Lütfen yeniden girin.",
+      "conflict": "Meta bunu aynı anda değiştirdi. Tekrar deneyin.",
+      "paymentRequired": "Yapay zekanın herkesi yanıtlayabilmesi için Meta'nın bir ödeme yöntemine ihtiyacı var.",
+      "routingSetupRequired": "Meta'da bu numara için ana yanıtlayıcı olarak Meta Business Agent'ı seçin.",
+      "reviewRequired": "Meta bu temsilciyi hâlâ inceliyor. İnceleme bittiğinde tekrar deneyin.",
+      "storeEmpty": "Önce mağazanıza en az bir ürün ekleyin."
+    }
   }
 }

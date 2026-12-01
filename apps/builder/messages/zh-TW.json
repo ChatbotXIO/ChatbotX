@@ -5490,7 +5490,8 @@
       "usefulLinks": "有用連結",
       "conversionsApi": "廣告優化",
       "settings": "設定",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI 代理 (Meta)"
     },
     "accountHealths": {
       "title": "管理您的WhatsApp帳戶",
@@ -13872,5 +13873,205 @@
     "postId": "貼文 ID",
     "commentText": "留言文字",
     "commentId": "留言 ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI 智慧助理",
+    "adminOnly": "只有工作區超級管理員可以變更此設定。",
+    "done": "完成",
+    "checkAgain": "重新檢查",
+    "note": "上線後，Meta AI 會優先回覆新對話。你的團隊可以在 Inbox 中接手任何對話。檔案、網站和進階選項仍在 <manager>WhatsApp Manager</manager> 中管理。",
+    "status": {
+      "live": "已上線",
+      "off": "已關閉",
+      "testNumbers": "僅限測試號碼",
+      "liveDescription": "正在此號碼上回覆客戶。你的團隊可以在 Inbox 中接手任何對話。",
+      "offDescription": "已設定並測試，但尚未回覆客戶。對回覆滿意後即可上線。",
+      "testNumbersDescription": "僅回覆測試號碼。上線後將回覆所有客戶。",
+      "progress": "已完成 {done}/4",
+      "goLive": "上線",
+      "turnOff": "關閉"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "讓 Meta AI 回覆你的客戶",
+        "description": "Meta 的 AI 會根據你的商家資訊、常見問題和指示，在此 WhatsApp 號碼上回覆。在任何客戶看到之前，你可以先在這裡試用。你的團隊仍可在 Inbox 中接手。",
+        "action": "設定"
+      },
+      "preparing": {
+        "title": "Meta 正在準備你的智慧助理…",
+        "description": "通常不到一分鐘。"
+      },
+      "termsRequired": {
+        "title": "接受 Meta AI 的 Meta 條款",
+        "description": "Meta 要求商家擁有者在 WhatsApp Manager → 帳號工具 → Meta Business Agent 中接受一次條款。完成後請回到這裡。",
+        "open": "開啟 WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "此號碼無法使用 Meta AI",
+        "reason": "Meta 表示：「{reason}」",
+        "noReason": "Meta 目前尚未為此號碼提供 Meta AI。"
+      },
+      "noAccess": {
+        "title": "無法為此號碼連線 Meta AI",
+        "description": "WhatsApp 連線缺少一項權限。重新連結該號碼即可解決。",
+        "action": "重新連結 WhatsApp"
+      },
+      "notSupported": {
+        "title": "此管道無法使用 Meta AI",
+        "description": "Meta AI 智慧助理目前僅支援 WhatsApp 號碼。"
+      },
+      "loadFailed": {
+        "title": "無法載入 Meta AI 智慧助理",
+        "description": "Meta 沒有回應。請稍後再試。"
+      }
+    },
+    "checklist": {
+      "title": "智慧助理掌握的資訊",
+      "description": "Meta 的 AI 只會根據你在這裡新增的內容回答。",
+      "businessInfo": {
+        "title": "商家資訊",
+        "empty": "告訴智慧助理你的商家是做什麼的",
+        "summary": "{count, plural, one {已填寫 # 個欄位} other {已填寫 # 個欄位}}"
+      },
+      "faqs": {
+        "title": "常見問題",
+        "empty": "新增客戶最常問的問題",
+        "summary": "{count, plural, one {# 個問題} other {# 個問題}}"
+      },
+      "instructions": {
+        "title": "指示",
+        "empty": "告訴智慧助理在某種情況下應如何應對",
+        "total": "{count, plural, one {# 則指示} other {# 則指示}}",
+        "active": "{count} 則已生效",
+        "inReview": "{count} 則審核中",
+        "blocked": "{count} 則已遭封鎖"
+      },
+      "storeConnection": {
+        "title": "商店連線",
+        "notConnected": "選填 · 讓智慧助理查詢你的商品和營業時間",
+        "connecting": "連線中…",
+        "connected": "已連線 · 商品和營業時間",
+        "failed": "上次連線嘗試失敗",
+        "disconnecting": "正在中斷連線…"
+      }
+    },
+    "testChat": {
+      "title": "試用你的智慧助理",
+      "description": "免費。絕不會傳送給客戶。",
+      "newChat": "新對話",
+      "inputLabel": "以客戶身分傳送訊息",
+      "placeholder": "像客戶一樣提問…",
+      "starterHours": "你們的營業時間是什麼時候？",
+      "starterReturns": "我可以退貨嗎？",
+      "handoverMissing": "對於上一個問題，智慧助理會轉交給你的團隊：缺少相關資訊。",
+      "handoverOther": "對於上一個問題，智慧助理會轉交給你的團隊。",
+      "addBusinessInfo": "新增到商家資訊",
+      "noReply": "智慧助理選擇不回答：{reason}"
+    },
+    "businessInfo": {
+      "title": "商家資訊",
+      "description": "就像向新進員工說明狀況一樣來撰寫。不適用的欄位可留空。",
+      "fields": {
+        "description": "關於你的商家",
+        "openingHours": "營業時間",
+        "email": "聯絡電子郵件",
+        "address": "地址",
+        "paymentMethods": "付款方式",
+        "deliveryAndShipping": "配送與運送",
+        "returnPolicy": "退貨與退款",
+        "howToOrder": "訂購方式"
+      }
+    },
+    "faqs": {
+      "title": "常見問題",
+      "description": "客戶經常詢問的問題，以及你希望提供的答案。",
+      "add": "新增問題",
+      "question": "問題",
+      "answer": "答案",
+      "empty": "尚無問題。",
+      "savedNote": "已立即儲存至 Meta · {count, plural, one {# 個問題} other {# 個問題}}",
+      "contentRejected": "Meta 未接受此回答。請移除私人電話號碼等個人資訊，然後重新儲存。",
+      "editQuestion": "編輯問題",
+      "deleteQuestion": "刪除問題"
+    },
+    "instructions": {
+      "title": "指示",
+      "description": "告訴智慧助理在某種情況下應如何應對。Meta 會在使用前審核每一則指示。",
+      "add": "新增指示",
+      "name": "名稱",
+      "whenToUse": "何時適用？",
+      "body": "智慧助理應該怎麼做？",
+      "personalDataHint": "請避免包含個人資料（電話號碼、證件號碼）。Meta 會封鎖包含這些內容的指示。",
+      "empty": "尚無指示。",
+      "when": "適用時機：{text}",
+      "status": {
+        "active": "已生效",
+        "inReview": "審核中",
+        "blocked": "已遭封鎖"
+      }
+    },
+    "storeConnection": {
+      "title": "連結你的商店",
+      "description": "連結後，Meta AI 可以用即時資料回答「有……嗎？」「……多少錢？」以及「現在有營業嗎？」等問題。",
+      "canRead": "Meta AI 可以讀取",
+      "readProducts": "在售商品：名稱、價格、庫存、圖片、商店連結",
+      "readStore": "商店營業時間、地址、付款和配送選項",
+      "cannotSee": "Meta AI 無法查看",
+      "cannotSeeItems": "訂單、聯絡人、對話，或你工作區中的任何其他內容",
+      "disconnectNote": "你可以隨時中斷連線，存取權限會立即停止。",
+      "confirm": "連結商店",
+      "tryAgain": "重試",
+      "failed": "Meta 未能完成連線。未分享任何內容。",
+      "disconnectTitle": "中斷商店連線？",
+      "disconnectDescription": "Meta AI 將無法再查詢你的商品或營業時間。存取權限會立即停止。",
+      "errors": {
+        "invalidAppUrl": "你的工作區網址無法從網際網路存取，因此 Meta 無法連線。",
+        "nameTaken": "Meta 中此號碼下已存在同名的其他連線。",
+        "providerRejected": "Meta 未接受此連線。未分享任何內容。",
+        "providerUnavailable": "Meta 沒有回應。未分享任何內容。請稍後再試。",
+        "toolSetupFailed": "Meta 未能設定商店查詢。未分享任何內容。",
+        "smokeTestFailed": "連線已建立，但測試查詢失敗。未分享任何內容。"
+      }
+    },
+    "enable": {
+      "title": "讓 Meta AI 回覆客戶？",
+      "description": "Meta AI 將回覆此號碼上的新對話。你的團隊目前正在處理的對話仍由你們負責。",
+      "descriptionForNumber": "Meta AI 將回覆 <phone>{phoneNumber}</phone> 上的<strong>新</strong>對話。你的團隊目前正在處理的對話仍由你們負責。",
+      "takeOver": "你的團隊可以在 Inbox 中接手任何對話。",
+      "visible": "你可以在 Inbox 中看到 Meta AI 的對話。",
+      "notVisible": "在需要真人介入之前，你在 Inbox 中看不到 Meta AI 的對話。",
+      "turnOnVisibility": "在 Business Suite 中開啟可見度",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → 你的帳號 → Conversation routing",
+      "pauses": "Meta AI 正在處理的對話中，流程、關鍵字和 AI 智慧助理會暫停。群發訊息仍會傳送。",
+      "billing": "Meta 會就 AI 對話向商家收費。",
+      "payment": "在 AI 能回覆所有人之前，Meta 需要先綁定付款方式。",
+      "addBilling": "在 Meta Billing 中新增",
+      "routing": "請將 Meta Business Agent 選為此號碼的主要回覆者。",
+      "review": "Meta 仍在審核此智慧助理。審核完成後請再試一次。",
+      "openBusinessSuite": "開啟 Business Suite",
+      "afterFixing": "在 Meta 中修正後，請再按一次「上線」。"
+    },
+    "disable": {
+      "title": "關閉 Meta AI？",
+      "description": "Meta AI 會立即停止回覆。它正在處理的對話將在客戶下次傳訊息時交回你的機器人。如果之後重新開啟，它只會回覆新對話。",
+      "newCustomers": "新客戶會自動回到你的機器人。流程、關鍵字和你的 AI 智慧助理將重新啟動。",
+      "confirm": "關閉"
+    },
+    "errors": {
+      "termsRequired": "請先在 WhatsApp Manager 中接受 Meta AI 的 Meta 條款。",
+      "noAccess": "Meta 拒絕了與此號碼的連線。請重新連結 WhatsApp 後再試。",
+      "notSetUp": "請先為此號碼設定 Meta AI 智慧助理。",
+      "rateLimited": "要求過多。請稍候片刻後再試。",
+      "unavailable": "Meta 沒有回應。請稍後再試。",
+      "busy": "另一項變更正在進行。請稍後再試。",
+      "contentRejected": "Meta 未接受此內容。請移除私人電話號碼等個人資訊，然後重新儲存。",
+      "outcomeUnknown": "Meta 可能已儲存此變更，但無法確認。請先重新載入並確認，再重試。",
+      "businessInfoReset": "Meta 在清除某個欄位時清空了您的商家資訊，且未能還原其餘內容。請重新填寫。",
+      "conflict": "Meta 同時變更了此項目。請再試一次。",
+      "paymentRequired": "在 AI 能回覆所有人之前，Meta 需要先綁定付款方式。",
+      "routingSetupRequired": "請在 Meta 中將 Meta Business Agent 選為此號碼的主要回覆者。",
+      "reviewRequired": "Meta 仍在審核此智慧助理。審核完成後請再試一次。",
+      "storeEmpty": "請先在你的商店中至少新增一件商品。"
+    }
   }
 }

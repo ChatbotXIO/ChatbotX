@@ -1,0 +1,5 @@
+{
+  "title": "Connector already exists",
+  "detail": "A connector named \"cbx_probe_key\" already exists for this entity.",
+  "status": 409
+}

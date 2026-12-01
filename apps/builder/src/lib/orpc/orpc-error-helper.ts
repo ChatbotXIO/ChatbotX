@@ -2122,3 +2122,92 @@ export const possibleErrorsOnReadingSocialAccount = {
   socialAccountNeedsReauth:
     possibleErrorsOnUsingSocialAccount.socialAccountNeedsReauth,
 } satisfies ErrorMap
+
+/**
+ * Meta Business Agent: the named errors `metaBusinessAgentService` throws
+ * (`packages/business/src/meta-business-agent/errors.ts`), with the status they
+ * are thrown with. `busy` and `rateLimited` also carry a `Retry-After` header
+ * (set by `setRetryAfterOnError`).
+ */
+const metaBusinessAgentFailures = {
+  metaBusinessAgentTermsRequired: {
+    message: "Accept Meta's Terms of Service for the business account first",
+    status: 409,
+  },
+  metaBusinessAgentNoAccess: {
+    message:
+      "Meta refused the connection to this number: reconnect the channel",
+    status: 409,
+  },
+  metaBusinessAgentNotSetUp: {
+    message: "Set up Meta's AI agent for this number first",
+    status: 409,
+  },
+  metaBusinessAgentRateLimited: {
+    message: "Meta's AI agent service is rate limiting this number",
+    status: 429,
+  },
+  metaBusinessAgentUnavailable: {
+    message: "Meta's AI agent service did not answer",
+    status: 502,
+  },
+  metaBusinessAgentBusy: {
+    message: "Another change to this number's agent is running",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Reads of a number's agent (overview, business info, FAQs, instructions). */
+export const possibleErrorsOnMetaBusinessAgentRead = {
+  notFound,
+  ...metaBusinessAgentFailures,
+} satisfies ErrorMap
+
+/** Changes to a number's agent: Meta can refuse the content or a concurrent change. */
+export const possibleErrorsOnMetaBusinessAgentWrite = {
+  ...possibleErrorsOnMetaBusinessAgentRead,
+  ...possibleIdempotencyErrors,
+  metaBusinessAgentContentRejected: {
+    message: "Meta rejected this content",
+    status: 422,
+  },
+  metaBusinessAgentOutcomeUnknown: {
+    message: "Meta may have applied this change but it could not be confirmed",
+    status: 409,
+  },
+  metaBusinessAgentBusinessInfoReset: {
+    message:
+      "Meta reset the business info while clearing a field and could not save it back",
+    status: 409,
+  },
+  conflict: {
+    message: "Meta changed this at the same time",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Turning the agent on or off. */
+export const possibleErrorsOnMetaBusinessAgentRollout = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentPaymentRequired: {
+    message: "Meta needs a payment method on the business account",
+    status: 409,
+  },
+  metaBusinessAgentRoutingSetupRequired: {
+    message: "Finish the conversation routing setup for this number in Meta",
+    status: 409,
+  },
+  metaBusinessAgentReviewRequired: {
+    message: "Meta must review this number's agent first",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Connecting or disconnecting the store the agent reads products from. */
+export const possibleErrorsOnMetaBusinessAgentStoreConnection = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentStoreEmpty: {
+    message: "Add at least one product to the store first",
+    status: 409,
+  },
+} satisfies ErrorMap

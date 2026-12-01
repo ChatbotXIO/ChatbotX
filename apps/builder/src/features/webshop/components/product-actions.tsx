@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  discountedPrice,
+  type ShopProduct,
+} from "@chatbotx.io/business/webshop/product-view"
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
@@ -14,7 +18,6 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { discountedPrice, type ShopProduct } from "../lib/shop-product"
 import { useShop } from "./shop-provider"
 import { useCartChange } from "./use-cart-change"
 

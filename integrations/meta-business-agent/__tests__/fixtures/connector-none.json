@@ -1,0 +1,12 @@
+{
+  "id": "<id>",
+  "name": "cbx_probe",
+  "description": "Probe connector, deleted right away",
+  "base_url": "https://httpbin.org",
+  "auth_type": "NONE",
+  "connection_status": { "status": "ACTIVE", "error_message": null },
+  "connector_protocol": "HTTP",
+  "mcp_tool_sync": null,
+  "auth_config": null,
+  "mtls_config": null
+}

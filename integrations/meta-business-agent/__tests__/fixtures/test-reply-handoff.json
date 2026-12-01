@@ -1,0 +1,11 @@
+{
+  "message_id": "<id>",
+  "agent_response": "We offer ChatbotX, an open-source AI chatbot platform with agentic AI and omnichannel capabilities. I've passed your request to our team to provide our opening hours, and someone will follow up with you in this chat.",
+  "conversation_id": "<id>",
+  "timestamp": 1,
+  "handoff_reason": "business_missing_info",
+  "no_response_reason": null,
+  "quick_replies": [],
+  "product_variant_ids": [],
+  "ui_components": []
+}

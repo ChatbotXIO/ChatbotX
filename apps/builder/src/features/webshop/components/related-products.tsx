@@ -1,9 +1,9 @@
 "use client"
 
+import type { ShopProduct } from "@chatbotx.io/business/webshop/product-view"
 import type { WebshopProductView } from "@chatbotx.io/database/partials"
 import { SparklesIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import type { ShopProduct } from "../lib/shop-product"
 import { ProductList } from "./product-list"
 
 /**

@@ -5444,7 +5444,8 @@
       "usefulLinks": "Ligações úteis",
       "conversionsApi": "Otimização de anúncios",
       "settings": "Definições",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "Agente de IA (Meta)"
     },
     "accountHealths": {
       "title": "Gerir a sua conta do WhatsApp",
@@ -13872,5 +13873,205 @@
     "postId": "ID da publicação",
     "commentText": "Texto do comentário",
     "commentId": "ID do comentário"
+  },
+  "metaBusinessAgent": {
+    "title": "Agente Meta AI",
+    "adminOnly": "Apenas os superadministradores do espaço de trabalho podem alterar isto.",
+    "done": "Concluído",
+    "checkAgain": "Verificar novamente",
+    "note": "Quando estiver ativo, o Meta AI responde primeiro às novas conversas. A sua equipa pode assumir qualquer conversa no Inbox. Os ficheiros, os sites e as opções avançadas continuam no <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "Ativo",
+      "off": "Desativado",
+      "testNumbers": "Apenas números de teste",
+      "liveDescription": "A responder aos clientes neste número. A sua equipa pode assumir qualquer conversa no Inbox.",
+      "offDescription": "Configurado e testado, mas ainda não responde aos clientes. Ative quando estiver satisfeito com as respostas.",
+      "testNumbersDescription": "A responder apenas aos números de teste. Ative para responder a todos os clientes.",
+      "progress": "{done} de 4 concluídos",
+      "goLive": "Ativar",
+      "turnOff": "Desativar"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Deixe o Meta AI responder aos seus clientes",
+        "description": "A IA da Meta responde neste número de WhatsApp com base nas informações da sua empresa, nas perguntas frequentes e nas instruções. Pode experimentá-la aqui antes de qualquer cliente a ver. A sua equipa continua a poder assumir no Inbox.",
+        "action": "Configurar"
+      },
+      "preparing": {
+        "title": "A Meta está a preparar o seu agente…",
+        "description": "Normalmente demora menos de um minuto."
+      },
+      "termsRequired": {
+        "title": "Aceite os termos da Meta para o Meta AI",
+        "description": "A Meta exige que o proprietário da empresa aceite os termos uma vez em WhatsApp Manager → Ferramentas da conta → Meta Business Agent. Volte aqui quando terminar.",
+        "open": "Abrir o WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "O Meta AI não está disponível para este número",
+        "reason": "A Meta indica: “{reason}”",
+        "noReason": "A Meta ainda não disponibiliza o Meta AI para este número."
+      },
+      "noAccess": {
+        "title": "Não foi possível aceder ao Meta AI neste número",
+        "description": "Falta uma permissão na ligação do WhatsApp. Volte a ligar o número para corrigir.",
+        "action": "Voltar a ligar o WhatsApp"
+      },
+      "notSupported": {
+        "title": "O Meta AI não está disponível neste canal",
+        "description": "Para já, os agentes Meta AI só são suportados em números de WhatsApp."
+      },
+      "loadFailed": {
+        "title": "Não foi possível carregar o agente Meta AI",
+        "description": "A Meta não respondeu. Tente novamente dentro de instantes."
+      }
+    },
+    "checklist": {
+      "title": "O que o agente sabe",
+      "description": "A IA da Meta responde apenas com base no que adicionar aqui.",
+      "businessInfo": {
+        "title": "Informações da empresa",
+        "empty": "Diga ao agente o que a sua empresa é e faz",
+        "summary": "{count, plural, one {# campo preenchido} other {# campos preenchidos}}"
+      },
+      "faqs": {
+        "title": "Perguntas frequentes",
+        "empty": "Adicione as perguntas que os clientes mais fazem",
+        "summary": "{count, plural, one {# pergunta} other {# perguntas}}"
+      },
+      "instructions": {
+        "title": "Instruções",
+        "empty": "Diga ao agente como se comportar numa situação",
+        "total": "{count, plural, one {# instrução} other {# instruções}}",
+        "active": "{count} ativas",
+        "inReview": "{count} em análise",
+        "blocked": "{count} bloqueadas"
+      },
+      "storeConnection": {
+        "title": "Ligação da loja",
+        "notConnected": "Opcional · permita que o agente consulte os seus produtos e horários de funcionamento",
+        "connecting": "A ligar…",
+        "connected": "Ligada · produtos e horários de funcionamento",
+        "failed": "A última tentativa de ligação falhou",
+        "disconnecting": "A desligar…"
+      }
+    },
+    "testChat": {
+      "title": "Experimente o seu agente",
+      "description": "Gratuito. Nunca é enviado aos clientes.",
+      "newChat": "Nova conversa",
+      "inputLabel": "Envie uma mensagem como cliente",
+      "placeholder": "Pergunte como um cliente faria…",
+      "starterHours": "Qual é o horário de funcionamento?",
+      "starterReturns": "Posso devolver um produto?",
+      "handoverMissing": "Na última pergunta, o agente passaria a conversa à sua equipa: faltam informações.",
+      "handoverOther": "Na última pergunta, o agente passaria a conversa à sua equipa.",
+      "addBusinessInfo": "Adicionar às Informações da empresa",
+      "noReply": "O agente optou por não responder: {reason}"
+    },
+    "businessInfo": {
+      "title": "Informações da empresa",
+      "description": "Escreva como se estivesse a explicar tudo a um novo colaborador. Deixe um campo em branco se não se aplicar.",
+      "fields": {
+        "description": "Sobre a sua empresa",
+        "openingHours": "Horário de funcionamento",
+        "email": "E-mail de contacto",
+        "address": "Morada",
+        "paymentMethods": "Métodos de pagamento",
+        "deliveryAndShipping": "Entrega e envio",
+        "returnPolicy": "Devoluções e reembolsos",
+        "howToOrder": "Como encomendar"
+      }
+    },
+    "faqs": {
+      "title": "Perguntas frequentes",
+      "description": "Perguntas que os clientes fazem com frequência, com a resposta que pretende que seja dada.",
+      "add": "Adicionar pergunta",
+      "question": "Pergunta",
+      "answer": "Resposta",
+      "empty": "Ainda não há perguntas.",
+      "savedNote": "Guardado de imediato na Meta · {count, plural, one {# pergunta} other {# perguntas}}",
+      "contentRejected": "A Meta não aceitou esta resposta. Remova dados pessoais, como números de telefone privados, e guarde novamente.",
+      "editQuestion": "Editar pergunta",
+      "deleteQuestion": "Eliminar pergunta"
+    },
+    "instructions": {
+      "title": "Instruções",
+      "description": "Diga ao agente como se comportar numa situação. A Meta analisa cada uma antes de a utilizar.",
+      "add": "Adicionar instrução",
+      "name": "Nome",
+      "whenToUse": "Quando deve aplicar-se?",
+      "body": "O que deve o agente fazer?",
+      "personalDataHint": "Evite dados pessoais (números de telefone, documentos de identificação). A Meta bloqueia instruções que os contenham.",
+      "empty": "Ainda não há instruções.",
+      "when": "Quando: {text}",
+      "status": {
+        "active": "Ativa",
+        "inReview": "Em análise",
+        "blocked": "Bloqueada"
+      }
+    },
+    "storeConnection": {
+      "title": "Ligar a sua loja",
+      "description": "Assim, o Meta AI pode responder a perguntas como “têm…?”, “quanto custa…?” e “estão abertos agora?” com dados em tempo real.",
+      "canRead": "O Meta AI pode ler",
+      "readProducts": "Produtos à venda: nome, preço, stock, fotografia, ligação da loja",
+      "readStore": "Horário de funcionamento, morada, opções de pagamento e de entrega da loja",
+      "cannotSee": "O Meta AI não pode ver",
+      "cannotSeeItems": "Encomendas, contactos, conversas ou qualquer outra coisa no seu espaço de trabalho",
+      "disconnectNote": "Pode desligar a qualquer momento. O acesso termina de imediato.",
+      "confirm": "Ligar loja",
+      "tryAgain": "Tentar novamente",
+      "failed": "A Meta não conseguiu concluir a ligação. Nada foi partilhado.",
+      "disconnectTitle": "Desligar a sua loja?",
+      "disconnectDescription": "O Meta AI deixa de poder consultar os seus produtos ou horários de funcionamento. O acesso termina de imediato.",
+      "errors": {
+        "invalidAppUrl": "O endereço do seu espaço de trabalho não está acessível a partir da internet, pelo que a Meta não consegue ligar-se a ele.",
+        "nameTaken": "Já existe outra ligação com o mesmo nome na Meta para este número.",
+        "providerRejected": "A Meta não aceitou a ligação. Nada foi partilhado.",
+        "providerUnavailable": "A Meta não respondeu. Nada foi partilhado. Tente novamente dentro de instantes.",
+        "toolSetupFailed": "A Meta não conseguiu configurar as consultas da loja. Nada foi partilhado.",
+        "smokeTestFailed": "A ligação foi criada, mas a consulta de teste falhou. Nada foi partilhado."
+      }
+    },
+    "enable": {
+      "title": "Deixar o Meta AI responder aos clientes?",
+      "description": "O Meta AI responderá às novas conversas neste número. As conversas em que a sua equipa está neste momento continuam consigo.",
+      "descriptionForNumber": "O Meta AI responderá às conversas <strong>novas</strong> em <phone>{phoneNumber}</phone>. As conversas em que a sua equipa está neste momento continuam consigo.",
+      "takeOver": "A sua equipa pode assumir qualquer conversa no Inbox.",
+      "visible": "Verá as conversas do Meta AI no Inbox.",
+      "notVisible": "Só verá as conversas do Meta AI no Inbox quando for necessária uma pessoa.",
+      "turnOnVisibility": "Ativar a visibilidade no Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → a sua conta → Conversation routing",
+      "pauses": "Os fluxos, as palavras-chave e o agente de IA ficam em pausa nas conversas que o Meta AI está a tratar. As difusões continuam a ser enviadas.",
+      "billing": "A Meta cobra à empresa as conversas de IA.",
+      "payment": "A Meta precisa de um método de pagamento para que a IA possa responder a todos.",
+      "addBilling": "Adicionar no Meta Billing",
+      "routing": "Escolha o Meta Business Agent como principal respondente deste número.",
+      "review": "A Meta ainda está a analisar este agente. Tente novamente quando a análise terminar.",
+      "openBusinessSuite": "Abrir o Business Suite",
+      "afterFixing": "Depois de corrigir na Meta, prima Ativar novamente."
+    },
+    "disable": {
+      "title": "Desativar o Meta AI?",
+      "description": "O Meta AI deixa de responder de imediato. As conversas que estava a tratar voltam para o seu bot quando o cliente voltar a escrever. Se o ativar novamente mais tarde, só responderá às novas conversas.",
+      "newCustomers": "Os novos clientes voltam automaticamente para o seu bot. Os fluxos, as palavras-chave e o seu agente de IA voltam a funcionar.",
+      "confirm": "Desativar"
+    },
+    "errors": {
+      "termsRequired": "Aceite primeiro os termos da Meta para o Meta AI no WhatsApp Manager.",
+      "noAccess": "A Meta recusou a ligação a este número. Volte a ligar o WhatsApp e tente novamente.",
+      "notSetUp": "Configure primeiro o agente Meta AI para este número.",
+      "rateLimited": "Demasiados pedidos. Aguarde um momento e tente novamente.",
+      "unavailable": "A Meta não respondeu. Tente novamente dentro de instantes.",
+      "busy": "Está em curso outra alteração. Tente novamente dentro de instantes.",
+      "contentRejected": "A Meta não aceitou este conteúdo. Remova dados pessoais, como números de telefone privados, e guarde novamente.",
+      "outcomeUnknown": "A Meta pode ter guardado esta alteração, mas não foi possível confirmar. Recarregue a página e verifique antes de tentar novamente.",
+      "businessInfoReset": "A Meta apagou as informações da sua empresa ao remover um campo e não conseguiu guardar o resto. Introduza-as novamente.",
+      "conflict": "A Meta alterou isto ao mesmo tempo. Tente novamente.",
+      "paymentRequired": "A Meta precisa de um método de pagamento para que a IA possa responder a todos.",
+      "routingSetupRequired": "Na Meta, escolha o Meta Business Agent como principal respondente deste número.",
+      "reviewRequired": "A Meta ainda está a analisar este agente. Tente novamente quando a análise terminar.",
+      "storeEmpty": "Adicione primeiro pelo menos um produto à sua loja."
+    }
   }
 }

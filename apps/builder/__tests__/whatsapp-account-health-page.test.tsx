@@ -66,7 +66,7 @@ vi.mock(
 )
 
 const { default: WhatsappAccountHealthsPage } = await import(
-  "@/app/space/[workspaceId]/(integrations)/whatsapps/[id]/account-healths/page"
+  "@/app/space/[workspaceId]/(integrations)/whatsapps/[id]/(admin)/account-healths/page"
 )
 
 const integration = {

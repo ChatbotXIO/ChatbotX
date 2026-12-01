@@ -232,9 +232,12 @@ export type SsrfCheckResult =
   | { unsafe: true }
   | { unsafe: false; resolvedIps: string[] }
 
-export const checkSsrfSafety = async (
-  rawUrl: string,
-): Promise<SsrfCheckResult> => {
+type UrlHostCheck =
+  | { unsafe: true }
+  | { unsafe: false; hostname: string; isIpLiteral: boolean }
+
+/** The checks that need no DNS: a web scheme, and a host that is not `localhost` or a blocked IP literal. */
+const checkUrlHost = (rawUrl: string): UrlHostCheck => {
   let parsed: URL
   try {
     parsed = new URL(rawUrl)
@@ -253,10 +256,31 @@ export const checkSsrfSafety = async (
     return { unsafe: true }
   }
 
-  if (isIpv4Literal(hostname) || isIpv6Literal(hostname)) {
-    return isBlockedIp(hostname)
-      ? { unsafe: true }
-      : { unsafe: false, resolvedIps: [hostname] }
+  const isIpLiteral = isIpv4Literal(hostname) || isIpv6Literal(hostname)
+  if (isIpLiteral && isBlockedIp(hostname)) {
+    return { unsafe: true }
+  }
+  return { unsafe: false, hostname, isIpLiteral }
+}
+
+/**
+ * Whether the URL names `localhost` or a private/loopback/link-local IP literal.
+ * No DNS: a hostname that merely resolves to a private address is not caught, so
+ * use `checkSsrfSafety` before making the request ourselves.
+ */
+export const isSsrfUnsafeUrlLiteral = (rawUrl: string): boolean =>
+  checkUrlHost(rawUrl).unsafe
+
+export const checkSsrfSafety = async (
+  rawUrl: string,
+): Promise<SsrfCheckResult> => {
+  const host = checkUrlHost(rawUrl)
+  if (host.unsafe) {
+    return { unsafe: true }
+  }
+  const { hostname } = host
+  if (host.isIpLiteral) {
+    return { unsafe: false, resolvedIps: [hostname] }
   }
 
   try {

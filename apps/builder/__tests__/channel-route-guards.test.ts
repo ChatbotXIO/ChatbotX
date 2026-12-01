@@ -1,10 +1,14 @@
 // @vitest-environment node
 
+import { readdirSync } from "node:fs"
+import { join } from "node:path"
+import type { ReactElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   mockResolveGuardedWorkspaceId,
+  mockResolveMemberGuardedWorkspace,
   mockRequireWorkspacePermission,
   mockGetCurrentUserAndTargetWorkspace,
   mockGetCurrentUserId,
@@ -13,6 +17,10 @@ const {
   mockInboxCardList,
 } = vi.hoisted(() => ({
   mockResolveGuardedWorkspaceId: vi.fn(async () => "1"),
+  mockResolveMemberGuardedWorkspace: vi.fn(async () => ({
+    workspaceId: "1",
+    canManage: false,
+  })),
   mockRequireWorkspacePermission: vi.fn(async () => undefined),
   mockGetCurrentUserAndTargetWorkspace: vi.fn(),
   mockGetCurrentUserId: vi.fn(),
@@ -26,6 +34,7 @@ const {
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
   requireWorkspacePermission: mockRequireWorkspacePermission,
   resolveGuardedWorkspaceId: mockResolveGuardedWorkspaceId,
+  resolveMemberGuardedWorkspace: mockResolveMemberGuardedWorkspace,
 }))
 
 vi.mock("@/lib/auth/utils", () => ({
@@ -237,6 +246,20 @@ const { default: CreateWebchatPage } = await import(
 const { default: WhatsappLayout } = await import(
   "../src/app/space/[workspaceId]/(integrations)/whatsapps/[id]/layout"
 )
+const { default: WhatsappAdminLayout } = await import(
+  "../src/app/space/[workspaceId]/(integrations)/whatsapps/[id]/(admin)/layout"
+)
+
+const whatsappRouteDir = join(
+  import.meta.dirname,
+  "../src/app/space/[workspaceId]/(integrations)/whatsapps/[id]",
+)
+const PAGE_OR_ROUTE_FILE = /^(page|route)\.[jt]sx?$/
+const routeSegments = (dir: string) =>
+  readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
 
 const basePermissions = {
   superAdmin: false,
@@ -362,11 +385,11 @@ describe("channel route guards", () => {
       }),
     ).resolves.toBeDefined()
     await expect(
-      WhatsappLayout({
+      WhatsappAdminLayout({
         children: null,
         params: Promise.resolve({ workspaceId: "1", id: "14" }),
       }),
-    ).resolves.toBeDefined()
+    ).resolves.toBeNull()
 
     expect(mockResolveGuardedWorkspaceId).toHaveBeenCalledWith(
       expect.any(Promise),
@@ -376,5 +399,68 @@ describe("channel route guards", () => {
       "1",
       "superAdmin",
     )
+  })
+
+  test.each([
+    false,
+    true,
+  ])("the whatsapp layout only requires membership and hands canManage=%s to the tabs and breadcrumb", async (canManage) => {
+    mockResolveMemberGuardedWorkspace.mockResolvedValueOnce({
+      workspaceId: "1",
+      canManage,
+    })
+
+    const tree = (await WhatsappLayout({
+      children: null,
+      params: Promise.resolve({ workspaceId: "1", id: "14" }),
+    })) as ReactElement<{ children: ReactElement[] }>
+    const [breadcrumb, tabs] = tree.props.children
+
+    expect(mockResolveMemberGuardedWorkspace).toHaveBeenCalledWith(
+      expect.any(Promise),
+    )
+    expect(mockResolveGuardedWorkspaceId).not.toHaveBeenCalled()
+    expect((tabs.props as { canManage: boolean }).canManage).toBe(canManage)
+    expect(
+      (breadcrumb.props as { items: { href: string }[] }).items[0]?.href,
+    ).toBe(canManage ? "/space/1/settings/channels" : "")
+  })
+
+  test("the (admin) layout keeps its routes super-admin only", async () => {
+    await WhatsappAdminLayout({
+      children: null,
+      params: Promise.resolve({ workspaceId: "1", id: "14" }),
+    })
+
+    expect(mockResolveGuardedWorkspaceId).toHaveBeenCalledWith(
+      expect.any(Promise),
+      "superAdmin",
+    )
+  })
+
+  test("the 11 whatsapp admin routes live under (admin) and meta-business-agent does not", () => {
+    expect(routeSegments(join(whatsappRouteDir, "(admin)"))).toEqual([
+      "account-healths",
+      "ads",
+      "automation",
+      "calls",
+      "capi",
+      "ecommerce",
+      "flows",
+      "message-templates",
+      "profile",
+      "settings",
+      "useful-links",
+    ])
+    // Every other route is open to members; only the agent tab exists today.
+    expect(
+      routeSegments(whatsappRouteDir).filter((name) => name !== "(admin)"),
+    ).toEqual(["meta-business-agent"])
+    // A page or route handler directly in [id]/ would skip the (admin) guard.
+    expect(
+      readdirSync(whatsappRouteDir).filter((name) =>
+        PAGE_OR_ROUTE_FILE.test(name),
+      ),
+    ).toEqual([])
   })
 })

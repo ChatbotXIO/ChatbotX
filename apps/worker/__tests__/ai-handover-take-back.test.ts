@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   isConfiguredAndInactive: vi.fn(),
+  readDisablement: vi.fn(),
   resolveCurrentState: vi.fn(),
   requestThreadControlAction: vi.fn(),
   integrationQueueAdd: vi.fn(),
@@ -18,6 +19,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/business", () => ({
   aiHandoverSettingsService: {
     isConfiguredAndInactive: mocks.isConfiguredAndInactive,
+  },
+  metaBusinessAgentService: {
+    readDisablement: mocks.readDisablement,
   },
   threadControlService: { resolveCurrentState: mocks.resolveCurrentState },
 }))
@@ -30,6 +34,10 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     incomingMessage: "incomingMessage",
   },
   integrationQueue: { add: mocks.integrationQueueAdd },
+}))
+const gateway = vi.hoisted(() => ({ name: "worker-gateway" }))
+vi.mock("../src/lib/meta-business-agent-gateway", () => ({
+  metaBusinessAgentGateway: gateway,
 }))
 vi.mock("../src/lib/logger", () => ({
   logger: {
@@ -45,6 +53,8 @@ const { enqueueAiHandoverTakeBackIfDue, runAiHandoverTakeBack } = await import(
 )
 
 const AI_APP_ID = "ai-app"
+const APP_IDENTITY = { kind: "appId", appId: AI_APP_ID } as const
+const ROLE_IDENTITY = { kind: "role" } as const
 const UPDATED_AT = new Date("2026-10-01T09:00:00.000Z")
 const REPLAY = { object: "page", entry: [{ messaging: [{ message: {} }] }] }
 
@@ -56,7 +66,7 @@ const enqueueProps = (overrides: Partial<EnqueueProps> = {}): EnqueueProps => ({
   integrationType: "messenger",
   integrationIdentifier: "page-1",
   ownerReplayPayload: REPLAY,
-  aiAgentAppId: AI_APP_ID,
+  aiAgentIdentity: APP_IDENTITY,
   standbyCopy: {
     id: "msg-1",
     conversationId: "conv-1",
@@ -74,6 +84,8 @@ const jobData = {
   contactInboxId: "ci-1",
   conversationId: "conv-1",
   messageId: "msg-1",
+  aiAgentIdentity: APP_IDENTITY,
+  // Written for one release so a pre-identity consumer still replays a burst.
   aiAgentAppId: AI_APP_ID,
   threadControlUpdatedAt: UPDATED_AT.toISOString(),
   ownerReplayPayload: REPLAY,
@@ -85,6 +97,7 @@ const heldByAi = {
   ownerRole: "ai_agent",
   lastEvent: "standbyReceived",
   previousOwnerAppId: null,
+  previousOwnerRole: null,
   threadControlUpdatedAt: UPDATED_AT,
 }
 /** This app already took the thread from the AI agent. */
@@ -93,7 +106,20 @@ const takenFromAi = {
   ownerRole: null,
   lastEvent: "taken",
   previousOwnerAppId: AI_APP_ID,
+  previousOwnerRole: null,
   threadControlUpdatedAt: UPDATED_AT,
+}
+/** WhatsApp: this app took the thread from Meta's agent (a role, no app id). */
+const takenFromAiRole = {
+  ...takenFromAi,
+  previousOwnerAppId: null,
+  previousOwnerRole: "ai_agent",
+}
+const { aiAgentAppId: _legacyAppId, ...roleJobData } = jobData
+const WA_REPLAY_JOB = {
+  ...roleJobData,
+  integrationType: "whatsapp",
+  aiAgentIdentity: ROLE_IDENTITY,
 }
 
 const replayCall = () => [
@@ -112,6 +138,7 @@ const replayCall = () => [
 beforeEach(() => {
   vi.resetAllMocks()
   mocks.isConfiguredAndInactive.mockResolvedValue(true)
+  mocks.readDisablement.mockResolvedValue("disabled")
   mocks.resolveCurrentState.mockResolvedValue(heldByAi)
   mocks.requestThreadControlAction.mockResolvedValue({
     threadControlState: "owned",
@@ -159,7 +186,7 @@ describe("enqueueAiHandoverTakeBackIfDue", () => {
 
   test.each([
     ["the channel gave no replay payload", { ownerReplayPayload: undefined }],
-    ["the channel has no AI app id", { aiAgentAppId: undefined }],
+    ["the channel has no AI identity", { aiAgentIdentity: undefined }],
     [
       "the standby copy is an outgoing message (the AI's own reply)",
       {
@@ -172,18 +199,17 @@ describe("enqueueAiHandoverTakeBackIfDue", () => {
       },
     ],
     [
-      "the channel has no AI hand-off settings",
-      { integrationType: "whatsapp" },
+      "the channel has no AI hand-off or Meta Business Agent",
+      { integrationType: "telegram" },
     ],
   ])("queues nothing when %s", async (_label, overrides) => {
     await enqueueAiHandoverTakeBackIfDue(enqueueProps(overrides))
     expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
   })
 
-  test("a workspace that never configured the automation is never touched (and costs no thread read)", async () => {
+  test("a workspace that never configured the automation queues nothing", async () => {
     mocks.isConfiguredAndInactive.mockResolvedValue(false)
     await enqueueAiHandoverTakeBackIfDue(enqueueProps())
-    expect(mocks.resolveCurrentState).not.toHaveBeenCalled()
     expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
   })
 
@@ -191,7 +217,40 @@ describe("enqueueAiHandoverTakeBackIfDue", () => {
     mocks.isConfiguredAndInactive.mockResolvedValue(false)
     await enqueueAiHandoverTakeBackIfDue(enqueueProps())
     expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("a Page without AI hand-over (notDisabled) never reads the thread row, on either channel", async () => {
+    mocks.isConfiguredAndInactive.mockResolvedValue(false)
+    mocks.readDisablement.mockResolvedValue("notDisabled")
+
+    await enqueueAiHandoverTakeBackIfDue(enqueueProps())
+    await enqueueAiHandoverTakeBackIfDue(
+      enqueueProps({
+        integrationType: "whatsapp",
+        aiAgentIdentity: ROLE_IDENTITY,
+      }),
+    )
+
     expect(mocks.resolveCurrentState).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("an unreadable agent state defers only when a stage applies (no re-check job for any other standby message)", async () => {
+    mocks.readDisablement.mockResolvedValue("unknown")
+    const whatsapp = enqueueProps({
+      integrationType: "whatsapp",
+      aiAgentIdentity: ROLE_IDENTITY,
+    })
+    for (const current of [
+      { ...heldByAi, ownerRole: "escalation" },
+      { ...heldByAi, state: "idle" },
+      null,
+    ]) {
+      mocks.resolveCurrentState.mockResolvedValue(current)
+      await enqueueAiHandoverTakeBackIfDue(whatsapp)
+    }
+
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
   })
 
   test.each([
@@ -365,8 +424,488 @@ describe("runAiHandoverTakeBack", () => {
     expect(mocks.requestThreadControlAction).toHaveBeenCalledTimes(1)
   })
 
-  test("a channel with no AI settings does nothing", async () => {
-    await runAiHandoverTakeBack({ ...jobData, integrationType: "whatsapp" })
+  test("a channel with no AI agent does nothing", async () => {
+    await runAiHandoverTakeBack({ ...jobData, integrationType: "telegram" })
     expect(mocks.resolveCurrentState).not.toHaveBeenCalled()
+  })
+
+  test("an old queued job that carries aiAgentAppId still runs as an app-id identity", async () => {
+    const { aiAgentIdentity: _identity, ...rest } = jobData
+    const legacyJob = { ...rest, aiAgentAppId: AI_APP_ID }
+
+    await runAiHandoverTakeBack(legacyJob)
+    expect(mocks.requestThreadControlAction).toHaveBeenCalledTimes(1)
+
+    mocks.resolveCurrentState.mockResolvedValue(takenFromAi)
+    await runAiHandoverTakeBack(legacyJob)
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(2)
+
+    mocks.integrationQueueAdd.mockClear()
+    mocks.resolveCurrentState.mockResolvedValue({
+      ...takenFromAi,
+      previousOwnerAppId: "another-app",
+    })
+    await runAiHandoverTakeBack(legacyJob)
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+})
+
+describe("WhatsApp take-back (Meta Business Agent, identity by role)", () => {
+  const waProps = (overrides: Partial<EnqueueProps> = {}) =>
+    enqueueProps({
+      integrationType: "whatsapp",
+      integrationIdentifier: "phone-1",
+      aiAgentIdentity: ROLE_IDENTITY,
+      ...overrides,
+    })
+
+  test("queues the take-back when the agent is configured but switched off, asking Meta Business Agent through the worker gateway", async () => {
+    await enqueueAiHandoverTakeBackIfDue(waProps())
+
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(1)
+    expect(
+      mocks.integrationQueueAdd.mock.calls[0][1].data.aiAgentIdentity,
+    ).toEqual(ROLE_IDENTITY)
+    // A role identity has no app id to mirror for an old consumer.
+    expect(mocks.integrationQueueAdd.mock.calls[0][1].data).not.toHaveProperty(
+      "aiAgentAppId",
+    )
+    expect(mocks.readDisablement).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+      gateway,
+    })
+    // The Messenger check is never consulted for WhatsApp.
+    expect(mocks.isConfiguredAndInactive).not.toHaveBeenCalled()
+  })
+
+  test("queues nothing while the agent is on or not set up", async () => {
+    mocks.readDisablement.mockResolvedValue("notDisabled")
+
+    await enqueueAiHandoverTakeBackIfDue(waProps())
+
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  describe("an agent state that cannot be read (never take on a guess, never drop the message)", () => {
+    const deferred = (deferrals: number) => [
+      "aiHandoverTakeBack",
+      {
+        type: "aiHandoverTakeBack",
+        data: { ...WA_REPLAY_JOB, deferrals },
+      },
+      {
+        jobId: `ai-takeback-msg-1-recheck-${deferrals}`,
+        attempts: 5,
+        backoff: { type: "exponential", delay: 10_000 },
+        removeOnFail: true,
+        delay: 45_000,
+      },
+    ]
+
+    test("a message that arrives while the state is unreadable queues a delayed re-check (past the 30 s failure marker) instead of the take", async () => {
+      mocks.readDisablement.mockResolvedValue("unknown")
+
+      await enqueueAiHandoverTakeBackIfDue(waProps())
+
+      const [, job, options] = deferred(1)
+      expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+        "aiHandoverTakeBack",
+        {
+          type: "aiHandoverTakeBack",
+          data: expect.objectContaining({
+            messageId: "msg-1",
+            integrationIdentifier: "phone-1",
+            deferrals: 1,
+          }),
+        },
+        options,
+      )
+      expect(job).toBeDefined()
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+    })
+
+    test("the re-check takes and replays once disablement is confirmed", async () => {
+      mocks.readDisablement.mockResolvedValue("unknown")
+      await runAiHandoverTakeBack({ ...WA_REPLAY_JOB, deferrals: 1 })
+      expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+        ...deferred(2),
+      )
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+
+      mocks.integrationQueueAdd.mockClear()
+      mocks.readDisablement.mockResolvedValue("disabled")
+      await runAiHandoverTakeBack({ ...WA_REPLAY_JOB, deferrals: 2 })
+
+      expect(mocks.requestThreadControlAction).toHaveBeenCalledTimes(1)
+      expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+        "incomingMessage",
+        expect.anything(),
+        { jobId: "ai-takeback-replay-msg-1" },
+      )
+    })
+
+    test("a re-check that finds the agent on again stops quietly", async () => {
+      mocks.readDisablement.mockResolvedValue("notDisabled")
+
+      await runAiHandoverTakeBack({ ...WA_REPLAY_JOB, deferrals: 1 })
+
+      expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+    })
+
+    test("a deferred job on a thread already taken from the agent confirms the agent is off before it replays: agent live again means no replay", async () => {
+      mocks.resolveCurrentState.mockResolvedValue(takenFromAiRole)
+      mocks.readDisablement.mockResolvedValue("notDisabled")
+
+      await runAiHandoverTakeBack({ ...WA_REPLAY_JOB, deferrals: 1 })
+
+      expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+    })
+
+    test("a deferred replay whose agent state is still unreadable defers again instead of replaying, and replays once the agent is confirmed off", async () => {
+      mocks.resolveCurrentState.mockResolvedValue(takenFromAiRole)
+      mocks.readDisablement.mockResolvedValue("unknown")
+      await runAiHandoverTakeBack({ ...WA_REPLAY_JOB, deferrals: 1 })
+      expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+        ...deferred(2),
+      )
+
+      mocks.integrationQueueAdd.mockClear()
+      mocks.readDisablement.mockResolvedValue("disabled")
+      await runAiHandoverTakeBack({ ...WA_REPLAY_JOB, deferrals: 2 })
+
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+      expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+        "incomingMessage",
+        expect.anything(),
+        { jobId: "ai-takeback-replay-msg-1" },
+      )
+    })
+
+    describe("a deferred job's confirmation is bound to the thread version it covered", () => {
+      type JobData = Parameters<typeof runAiHandoverTakeBack>[0]
+      const TAKEN_AT = new Date("2026-10-01T09:05:00.000Z")
+      const HUMAN_TAKE_AT = new Date("2026-10-01T09:20:00.000Z")
+      /** What BullMQ does: the saved data is what the retry receives. */
+      const savingJob = () => {
+        const job = {
+          saved: { ...WA_REPLAY_JOB, deferrals: 1 } as JobData,
+        }
+        const persist = vi.fn((data: JobData) => {
+          job.saved = data
+          return Promise.resolve()
+        })
+        return { job, persist }
+      }
+      const replayCalls = () =>
+        mocks.integrationQueueAdd.mock.calls.filter(
+          ([name]) => name === "incomingMessage",
+        )
+
+      test("it took the thread and the replay enqueue fails: the retry replays once even though the agent was switched on again", async () => {
+        const { job, persist } = savingJob()
+        mocks.requestThreadControlAction.mockResolvedValue({
+          threadControlState: "owned",
+          threadControlLastEvent: "taken",
+          threadControlUpdatedAt: TAKEN_AT,
+        })
+        mocks.integrationQueueAdd.mockRejectedValueOnce(new Error("redis down"))
+
+        await expect(runAiHandoverTakeBack(job.saved, persist)).rejects.toThrow(
+          "redis down",
+        )
+        expect(persist).toHaveBeenCalledWith(
+          expect.objectContaining({
+            confirmedThreadVersion: TAKEN_AT.toISOString(),
+          }),
+        )
+
+        mocks.resolveCurrentState.mockResolvedValue({
+          ...takenFromAiRole,
+          threadControlUpdatedAt: TAKEN_AT,
+        })
+        mocks.readDisablement.mockResolvedValue("notDisabled")
+        mocks.integrationQueueAdd.mockClear()
+        mocks.requestThreadControlAction.mockClear()
+        await runAiHandoverTakeBack(job.saved, persist)
+
+        expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+        expect(replayCalls()).toHaveLength(1)
+      })
+
+      test("another job of the burst took the thread, this one confirms the agent is off and its replay enqueue fails: the retry still replays once", async () => {
+        const { job, persist } = savingJob()
+        mocks.resolveCurrentState.mockResolvedValue({
+          ...takenFromAiRole,
+          threadControlUpdatedAt: TAKEN_AT,
+        })
+        mocks.integrationQueueAdd.mockRejectedValueOnce(new Error("redis down"))
+
+        await expect(runAiHandoverTakeBack(job.saved, persist)).rejects.toThrow(
+          "redis down",
+        )
+
+        mocks.readDisablement.mockResolvedValue("notDisabled")
+        mocks.integrationQueueAdd.mockClear()
+        await runAiHandoverTakeBack(job.saved, persist)
+
+        expect(replayCalls()).toHaveLength(1)
+      })
+
+      test("the take failed before ownership changed, the agent was switched on and a human took the thread: the retry does not replay", async () => {
+        const { job, persist } = savingJob()
+        mocks.requestThreadControlAction.mockRejectedValueOnce(
+          new Error("timed out"),
+        )
+
+        await expect(runAiHandoverTakeBack(job.saved, persist)).rejects.toThrow(
+          "timed out",
+        )
+        // Nothing was owned, so no confirmation is kept.
+        expect(persist).not.toHaveBeenCalled()
+
+        mocks.resolveCurrentState.mockResolvedValue({
+          ...takenFromAiRole,
+          threadControlUpdatedAt: HUMAN_TAKE_AT,
+        })
+        mocks.readDisablement.mockResolvedValue("notDisabled")
+        await runAiHandoverTakeBack(job.saved, persist)
+
+        expect(replayCalls()).toHaveLength(0)
+      })
+
+      test("a confirmation saved for an earlier version does not cover a later human take", async () => {
+        const { job, persist } = savingJob()
+        job.saved = {
+          ...job.saved,
+          confirmedThreadVersion: TAKEN_AT.toISOString(),
+        }
+        mocks.resolveCurrentState.mockResolvedValue({
+          ...takenFromAiRole,
+          threadControlUpdatedAt: HUMAN_TAKE_AT,
+        })
+        mocks.readDisablement.mockResolvedValue("notDisabled")
+
+        await runAiHandoverTakeBack(job.saved, persist)
+
+        expect(replayCalls()).toHaveLength(0)
+      })
+    })
+
+    test("after the bounded re-checks it warns and stops: no take, no further job", async () => {
+      mocks.readDisablement.mockResolvedValue("unknown")
+
+      await runAiHandoverTakeBack({ ...WA_REPLAY_JOB, deferrals: 3 })
+
+      expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+      expect(mocks.loggerWarn).toHaveBeenCalledWith(
+        expect.objectContaining({ messageId: "msg-1" }),
+        expect.stringContaining("stopped"),
+      )
+    })
+  })
+
+  test("a burst: a later message queues a replay once we took the thread from the agent", async () => {
+    mocks.resolveCurrentState.mockResolvedValue(takenFromAiRole)
+
+    await enqueueAiHandoverTakeBackIfDue(waProps())
+
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    [
+      "a human took it from another role",
+      { ...takenFromAiRole, previousOwnerRole: "human_agent" },
+    ],
+    [
+      "a partner took it",
+      { ...takenFromAiRole, previousOwnerRole: "escalation" },
+    ],
+    [
+      "the previous owner is unknown",
+      { ...takenFromAiRole, previousOwnerRole: null },
+    ],
+    [
+      "it was owned through a hand-over, not a take",
+      { ...takenFromAiRole, lastEvent: "controlPassed" },
+    ],
+    [
+      "only an app id matches (a role identity ignores it)",
+      { ...takenFromAi, previousOwnerRole: null },
+    ],
+  ])("never replays when %s", async (_label, current) => {
+    mocks.resolveCurrentState.mockResolvedValue(current)
+
+    await enqueueAiHandoverTakeBackIfDue(waProps())
+    await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+    expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+  })
+
+  test("the job takes the thread at the queued version, then replays the owner delivery", async () => {
+    await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+    expect(mocks.requestThreadControlAction).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: "ws-1",
+      contactInboxId: "ci-1",
+      conversationId: "conv-1",
+      action: "take",
+      expectedThreadControlUpdatedAt: UPDATED_AT,
+    })
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+      "incomingMessage",
+      {
+        type: "incomingMessage",
+        data: {
+          integrationType: "whatsapp",
+          integrationIdentifier: "page-1",
+          payload: REPLAY,
+        },
+      },
+      { jobId: "ai-takeback-replay-msg-1" },
+    )
+  })
+
+  test("the job does not take when the agent was switched on again since it was queued", async () => {
+    mocks.readDisablement.mockResolvedValue("notDisabled")
+
+    await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+    expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("a stale version (a newer event won) takes nothing and replays nothing", async () => {
+    mocks.requestThreadControlAction.mockRejectedValue(
+      new ChatbotXException("stale", "conflict", 409),
+    )
+
+    await expect(runAiHandoverTakeBack(WA_REPLAY_JOB)).resolves.toBeUndefined()
+
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  describe("a replay of a role-identity job re-checks the agent unless the thread version is confirmed (deferred or not)", () => {
+    type JobData = Parameters<typeof runAiHandoverTakeBack>[0]
+    const TAKEN_AT = new Date("2026-10-01T09:05:00.000Z")
+    const HUMAN_TAKE_AT = new Date("2026-10-01T09:20:00.000Z")
+    const savingJob = () => {
+      const job = { saved: { ...WA_REPLAY_JOB } as JobData }
+      const persist = vi.fn((data: JobData) => {
+        job.saved = data
+        return Promise.resolve()
+      })
+      return { job, persist }
+    }
+    const replayCalls = () =>
+      mocks.integrationQueueAdd.mock.calls.filter(
+        ([name]) => name === "incomingMessage",
+      )
+
+    test("(a) a normal job whose take failed, the agent switched on again and a human took the thread: the retry does not replay", async () => {
+      const { job, persist } = savingJob()
+      mocks.requestThreadControlAction.mockRejectedValueOnce(
+        new Error("timed out"),
+      )
+      await expect(runAiHandoverTakeBack(job.saved, persist)).rejects.toThrow(
+        "timed out",
+      )
+      expect(persist).not.toHaveBeenCalled()
+
+      mocks.resolveCurrentState.mockResolvedValue({
+        ...takenFromAiRole,
+        threadControlUpdatedAt: HUMAN_TAKE_AT,
+      })
+      mocks.readDisablement.mockResolvedValue("notDisabled")
+      await runAiHandoverTakeBack(job.saved, persist)
+
+      expect(replayCalls()).toHaveLength(0)
+    })
+
+    test("(b) a normal job took the thread and the replay enqueue failed: the retry replays once even though the agent was switched on again", async () => {
+      const { job, persist } = savingJob()
+      mocks.requestThreadControlAction.mockResolvedValue({
+        threadControlState: "owned",
+        threadControlLastEvent: "taken",
+        threadControlUpdatedAt: TAKEN_AT,
+      })
+      mocks.integrationQueueAdd.mockRejectedValueOnce(new Error("redis down"))
+      await expect(runAiHandoverTakeBack(job.saved, persist)).rejects.toThrow(
+        "redis down",
+      )
+      expect(persist).toHaveBeenCalledWith(
+        expect.objectContaining({
+          confirmedThreadVersion: TAKEN_AT.toISOString(),
+        }),
+      )
+
+      mocks.resolveCurrentState.mockResolvedValue({
+        ...takenFromAiRole,
+        threadControlUpdatedAt: TAKEN_AT,
+      })
+      mocks.readDisablement.mockResolvedValue("notDisabled")
+      mocks.integrationQueueAdd.mockClear()
+      mocks.requestThreadControlAction.mockClear()
+      await runAiHandoverTakeBack(job.saved, persist)
+
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+      expect(replayCalls()).toHaveLength(1)
+    })
+
+    test("(c) a burst sibling with the agent still off replays", async () => {
+      mocks.resolveCurrentState.mockResolvedValue(takenFromAiRole)
+      mocks.readDisablement.mockResolvedValue("disabled")
+
+      await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+      expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+      expect(replayCalls()).toHaveLength(1)
+    })
+
+    test("(d) a burst sibling with the agent switched on again stops (accepted trade-off)", async () => {
+      mocks.resolveCurrentState.mockResolvedValue(takenFromAiRole)
+      mocks.readDisablement.mockResolvedValue("notDisabled")
+
+      await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+      expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("(e) a burst sibling whose agent state cannot be read defers", async () => {
+      mocks.resolveCurrentState.mockResolvedValue(takenFromAiRole)
+      mocks.readDisablement.mockResolvedValue("unknown")
+
+      await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+      expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+        "aiHandoverTakeBack",
+        {
+          type: "aiHandoverTakeBack",
+          data: { ...WA_REPLAY_JOB, deferrals: 1 },
+        },
+        expect.objectContaining({ delay: 45_000 }),
+      )
+    })
+  })
+})
+
+describe("Messenger (appId identity) take-back replays are unchanged", () => {
+  test("(f) a burst message and a retry after our take replay whatever the settings are now, and nothing is persisted", async () => {
+    const persist = vi.fn()
+    mocks.resolveCurrentState.mockResolvedValue(takenFromAi)
+    mocks.isConfiguredAndInactive.mockResolvedValue(false)
+
+    await runAiHandoverTakeBack(jobData, persist)
+
+    expect(mocks.isConfiguredAndInactive).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+      ...replayCall(),
+    )
+    expect(persist).not.toHaveBeenCalled()
   })
 })

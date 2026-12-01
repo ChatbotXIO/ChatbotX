@@ -144,6 +144,7 @@ const resetThread = async (tx: DatabaseClient, fixture: Fixture) => {
       threadOwnerRole: null,
       threadOwnerAppId: null,
       threadPreviousOwnerAppId: null,
+      threadPreviousOwnerRole: null,
       threadControlUpdatedAt: null,
       threadControlLastEvent: null,
     })
@@ -193,6 +194,61 @@ describe.skipIf(!databaseUrl)(
           threadControlLastEvent: "standbyReceived",
         })
         expect(row?.threadControlUpdatedAt?.getTime()).toBe(T0.getTime())
+      }))
+
+    test("previousOwnerRole is stored with the transition and cleared when omitted", () =>
+      run(async (tx, fixture) => {
+        const taken = await contactInboxRepository.applyThreadControlTransition(
+          {
+            id: fixture.contactInboxId,
+            workspaceId: fixture.workspaceId,
+            event: "controlTaken",
+            ownerRole: "customer_service",
+            previousOwnerRole: "ai_agent",
+            occurredAt: at(1),
+          },
+          tx,
+        )
+        expect(taken?.threadPreviousOwnerRole).toBe("ai_agent")
+
+        // An existing caller that does not pass it keeps the old behaviour
+        // (like previousOwnerAppId): the column is written as null.
+        const next = await apply(tx, fixture, "inboundReceived", at(2))
+        expect(next?.threadPreviousOwnerRole).toBeNull()
+      }))
+
+    test("a stale event does not overwrite previousOwnerRole", () =>
+      run(async (tx, fixture) => {
+        await contactInboxRepository.applyThreadControlTransition(
+          {
+            id: fixture.contactInboxId,
+            workspaceId: fixture.workspaceId,
+            event: "controlTaken",
+            ownerRole: "customer_service",
+            previousOwnerRole: "ai_agent",
+            occurredAt: at(10),
+          },
+          tx,
+        )
+
+        const stale = await contactInboxRepository.applyThreadControlTransition(
+          {
+            id: fixture.contactInboxId,
+            workspaceId: fixture.workspaceId,
+            event: "standbyReceived",
+            ownerRole: "ai_agent",
+            previousOwnerRole: "escalation",
+            occurredAt: at(5),
+          },
+          tx,
+        )
+
+        expect(stale).toBeNull()
+        const row = await tx.query.contactInboxModel.findFirst({
+          where: { id: fixture.contactInboxId },
+          columns: { threadPreviousOwnerRole: true },
+        })
+        expect(row?.threadPreviousOwnerRole).toBe("ai_agent")
       }))
 
     test("a stale event (older timestamp) is rejected and leaves the row untouched", () =>

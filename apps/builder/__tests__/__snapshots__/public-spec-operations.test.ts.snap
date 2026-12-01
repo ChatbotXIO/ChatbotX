@@ -2698,6 +2698,96 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels/{id}/templates/sync",
   },
   {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.connectStore",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createFaq",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createInstruction",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.deleteFaq",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs/{faqId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.deleteInstruction",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions/{instructionId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.disable",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/enabled",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.disconnectStore",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.enable",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/enabled",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.get",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getBusinessInfo",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/business-info",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getStoreConnection",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listFaqs",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listInstructions",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.sendTestMessage",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-messages",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.setup",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/setup",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateBusinessInfo",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/business-info",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateFaq",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs/{faqId}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateInstruction",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions/{instructionId}",
+  },
+  {
     "method": "POST",
     "operationId": "metaCapiEvents.create",
     "path": "/v1/contacts/{identifier}/meta-capi-events",

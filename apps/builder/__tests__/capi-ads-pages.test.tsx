@@ -58,7 +58,7 @@ const { default: InstagramAdsPage } = await import(
   "../src/app/space/[workspaceId]/instagrams/[id]/ads/page"
 )
 const { default: WhatsappAdsPage } = await import(
-  "../src/app/space/[workspaceId]/(integrations)/whatsapps/[id]/ads/page"
+  "../src/app/space/[workspaceId]/(integrations)/whatsapps/[id]/(admin)/ads/page"
 )
 
 const params = (id = "7") => ({

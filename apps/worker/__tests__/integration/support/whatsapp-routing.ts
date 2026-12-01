@@ -464,6 +464,7 @@ export const stateOf = async (world: RoutingWorld) => {
     state: row?.threadControlState ? (current?.state ?? null) : null,
     ownerRole: current?.ownerRole ?? null,
     lastEvent: current?.lastEvent ?? null,
+    previousOwnerRole: current?.previousOwnerRole ?? null,
   }
 }
 

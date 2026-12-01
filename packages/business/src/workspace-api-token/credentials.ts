@@ -5,6 +5,7 @@ import {
 
 const API_TOKEN_PREFIX = "cbx_api_"
 const WORKSPACE_TOKEN_PREFIX = "cbx_ws_"
+const EXTERNAL_AGENT_TOKEN_PREFIX = "cbx_agt_"
 const TOKEN_BYTES = 32
 const SIGNING_SECRET_BYTES = 32
 // Must exceed the longest token prefix literal so the stored prefix carries
@@ -80,6 +81,15 @@ export const generateApiChannelToken = (): Promise<ApiChannelCredentials> =>
  */
 export const generateWorkspaceToken = (): Promise<ApiChannelCredentials> =>
   generateBearerToken(WORKSPACE_TOKEN_PREFIX)
+
+/**
+ * Credential ChatbotX issues to an outside AI (`cbx_agt_<43 base64url chars>`)
+ * so it can call the external-agent routes. The transport validates the shape
+ * `^cbx_agt_[A-Za-z0-9_-]{43}$` before any lookup, so 32 random bytes (43
+ * base64url characters) must stay the body length.
+ */
+export const generateExternalAgentToken = (): Promise<ApiChannelCredentials> =>
+  generateBearerToken(EXTERNAL_AGENT_TOKEN_PREFIX)
 
 /**
  * Capability token embedded in an inbound webhook URL (`/api/hooks/<token>`).

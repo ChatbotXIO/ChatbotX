@@ -17,6 +17,7 @@ import {
   parseHandoverEvent,
   type ThreadControlJobPayload,
   threadControlPayloadKinds,
+  toOwnerDeliveryRaw,
 } from "../lib/conversation-routing"
 import {
   mapToChannelError,
@@ -198,7 +199,23 @@ const resolveThreadControlEvent = (
     )
     return null
   }
-  return { kind: "standbyMessage", receivePayload: receivePayload.data }
+  if (job.data.kind !== "standbyMessage") {
+    return { kind: "standbyMessage", receivePayload: receivePayload.data }
+  }
+  // A customer message the AI agent holds can be replayed to the bot once this
+  // app takes the thread back (Meta does not resend it): the same delivery,
+  // rewrapped from `standby` into a regular `messages` one.
+  const ownerRaw = toOwnerDeliveryRaw(receivePayload.data.raw)
+  return {
+    kind: "standbyMessage",
+    receivePayload: receivePayload.data,
+    ...(ownerRaw
+      ? {
+          ownerReplayPayload: { ...receivePayload.data, raw: ownerRaw },
+          aiAgentIdentity: { kind: "role" },
+        }
+      : {}),
+  }
 }
 
 const receiveThreadControlEvent: ConversationHandlers<WhatsappAuthValue>["receiveThreadControlEvent"] =

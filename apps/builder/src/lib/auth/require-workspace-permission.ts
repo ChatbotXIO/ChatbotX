@@ -17,6 +17,19 @@ type WorkspaceAccess = NonNullable<
   Awaited<ReturnType<typeof getCurrentUserAndTargetWorkspace>>
 >
 
+/** 404s unless the current user is a member of the workspace; `canManage` is `superAdmin`. */
+async function requireWorkspaceMember(workspaceId: string) {
+  const userAndWorkspace = await getCurrentUserAndTargetWorkspace(workspaceId)
+  if (!userAndWorkspace) {
+    notFound()
+  }
+  const canManage = hasWorkspacePermission(
+    userAndWorkspace.targetWorkspaceMember.permissions,
+    "superAdmin",
+  )
+  return { userAndWorkspace, canManage }
+}
+
 /**
  * 404s unless the current user is a member of the workspace holding `key`, and
  * returns that membership so a page does not look it up a second time.
@@ -25,14 +38,12 @@ export async function requireWorkspacePermission(
   workspaceId: string,
   key: WorkspacePermissionKey,
 ): Promise<WorkspaceAccess> {
-  const userAndWorkspace = await getCurrentUserAndTargetWorkspace(workspaceId)
+  const { userAndWorkspace, canManage } =
+    await requireWorkspaceMember(workspaceId)
   if (
-    !(
-      userAndWorkspace &&
-      hasWorkspacePermission(
-        userAndWorkspace.targetWorkspaceMember.permissions,
-        key,
-      )
+    !hasWorkspacePermission(
+      userAndWorkspace.targetWorkspaceMember.permissions,
+      key,
     )
   ) {
     notFound()
@@ -40,10 +51,7 @@ export async function requireWorkspacePermission(
 
   await enforceWorkspaceNotScheduledForDeletionFromRequest(
     userAndWorkspace.targetWorkspace,
-    hasWorkspacePermission(
-      userAndWorkspace.targetWorkspaceMember.permissions,
-      "superAdmin",
-    ),
+    canManage,
   )
   return userAndWorkspace
 }
@@ -84,4 +92,31 @@ export async function resolveGuardedWorkspaceId(
   }
   await requireWorkspacePermission(workspaceId, key)
   return workspaceId
+}
+
+type MemberGuardedWorkspace = {
+  workspaceId: string
+  /** True for a super admin, including a support session's synthetic member. */
+  canManage: boolean
+}
+
+/**
+ * 404s unless the current user is a member of the workspace (any permission),
+ * and reports whether they may also change things (`superAdmin`). For surfaces
+ * every member can see but only a super admin can edit.
+ */
+export async function resolveMemberGuardedWorkspace(
+  params: Promise<{ workspaceId: string }>,
+): Promise<MemberGuardedWorkspace> {
+  const workspaceId = getIdFromParams(await params, "workspaceId")
+  if (!workspaceId) {
+    notFound()
+  }
+  const { userAndWorkspace, canManage } =
+    await requireWorkspaceMember(workspaceId)
+  await enforceWorkspaceNotScheduledForDeletionFromRequest(
+    userAndWorkspace.targetWorkspace,
+    canManage,
+  )
+  return { workspaceId, canManage }
 }

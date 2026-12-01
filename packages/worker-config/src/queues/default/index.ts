@@ -49,6 +49,7 @@ export const DefaultJobAction = {
   processInboundWebhookRequest: "processInboundWebhookRequest",
   retryRealtimeMemberRevoke: "retryRealtimeMemberRevoke",
   processPipelineStageBulk: "processPipelineStageBulk",
+  externalAgentConnectorCleanup: "externalAgentConnectorCleanup",
 } as const
 
 export const syncExternalCalendarEventJobId = (
@@ -382,7 +383,42 @@ export type JobProcessPipelineStageBulk = {
   }
 }
 
+/**
+ * Finishes the cleanup of an issued external-agent connector the request path
+ * could not: deletes the provider-side connector of a `revoking` row, or fails a
+ * `pending` row abandoned mid-connect. The handler re-checks the row with a
+ * compare-and-set on `attemptRevision` before acting, so a stale job is a no-op.
+ */
+export type JobExternalAgentConnectorCleanup = {
+  type: typeof DefaultJobAction.externalAgentConnectorCleanup
+  data: { connectorId: string; attemptRevision: number }
+}
+
+export const externalAgentConnectorCleanupJobId = (
+  data: JobExternalAgentConnectorCleanup["data"],
+) => `ext-agent-cleanup-${data.connectorId}-${data.attemptRevision}`
+
+/** Deduped per connector version: re-enqueueing the same attempt is a no-op while it is queued. */
+export const enqueueExternalAgentConnectorCleanup = async (
+  data: JobExternalAgentConnectorCleanup["data"],
+): Promise<void> => {
+  await defaultQueue.add(
+    DefaultJobAction.externalAgentConnectorCleanup,
+    { type: DefaultJobAction.externalAgentConnectorCleanup, data },
+    {
+      jobId: externalAgentConnectorCleanupJobId(data),
+      attempts: 5,
+      backoff: { type: "exponential", delay: 30_000 },
+      removeOnComplete: true,
+      // A job that exhausted its attempts must not block the next lazy re-enqueue
+      // (a stuck row's next overview or connection read queues it again).
+      removeOnFail: true,
+    },
+  )
+}
+
 export type DefaultJobData =
+  | JobExternalAgentConnectorCleanup
   | JobProcessPipelineStageBulk
   | JobRetryRealtimeMemberRevoke
   | JobProcessInboundWebhookRequest
