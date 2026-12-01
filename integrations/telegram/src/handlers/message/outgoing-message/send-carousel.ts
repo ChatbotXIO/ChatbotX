@@ -44,14 +44,12 @@ export function* convertFlowStepCarousel(
         chat_id: chatId,
         photo: imageUrl,
         caption: text || undefined,
-        parse_mode: "HTML",
         reply_markup: replyMarkup,
       }
     } else if (text) {
       yield {
         chat_id: chatId,
         text,
-        parse_mode: "HTML",
         reply_markup: replyMarkup,
       }
     }

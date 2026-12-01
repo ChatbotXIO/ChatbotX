@@ -168,16 +168,17 @@ export type TelegramChatTarget = {
   business_connection_id?: string
 }
 
+// No `parse_mode` on these requests: `text` / `caption` hold the author's raw
+// text, and the senders in `apis/bot.ts` turn its WhatsApp-style formatting
+// into escaped Telegram HTML (see `lib/format-text.ts`).
 export type TelegramSendMessageRequest = TelegramChatTarget & {
   text: string
-  parse_mode?: "HTML" | "Markdown" | "MarkdownV2"
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
 export type TelegramSendPhotoRequest = TelegramChatTarget & {
   photo: string
   caption?: string
-  parse_mode?: "HTML" | "Markdown" | "MarkdownV2"
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
