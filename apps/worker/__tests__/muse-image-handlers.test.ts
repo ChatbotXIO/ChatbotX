@@ -68,13 +68,45 @@ const webpImage = async () => ({
   mediaType: "image/webp",
 })
 
-describe("Muse image heavy steps", () => {
+describe("Image heavy steps", () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     mocks.aiFindBy.mockResolvedValue({ id: "ai-1" })
     mocks.createAIImageModelInstance.mockReturnValue("image-model")
     const image = await webpImage()
     mocks.generateImage.mockResolvedValue({ image, images: [image] })
+  })
+
+  test("does not fall back to another OpenAI model when initialization fails", async () => {
+    const error = new Error("Cannot initialize selected OpenAI model")
+    mocks.readCustomFieldValue.mockResolvedValue("https://example.com/in.png")
+    mocks.createAIImageModelInstance.mockImplementationOnce(() => {
+      throw error
+    })
+
+    await expect(
+      editImageOutput({
+        conversation,
+        contactInbox: { id: "ci-1" },
+        step: {
+          id: "step-openai",
+          stepType: "aiEditImage",
+          provider: "openai",
+          model: "gpt-image-2",
+          inputFieldId: "1",
+          prompt: "Make it blue",
+          size: "1024x1024",
+          quality: "auto",
+          outputFieldId: "2",
+        },
+      } as never),
+    ).rejects.toBe(error)
+    expect(mocks.createAIImageModelInstance).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ provider: "openai", modelId: "gpt-image-2" }),
+    )
+    expect(mocks.downloadWithByteLimit).not.toHaveBeenCalled()
+    expect(mocks.generateImage).not.toHaveBeenCalled()
+    expect(mocks.putObject).not.toHaveBeenCalled()
   })
 
   test("generate-image sends size only and stores the WebP output as JPEG", async () => {

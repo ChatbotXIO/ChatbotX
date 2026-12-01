@@ -3,8 +3,39 @@ import {
   createAIAgentRequest,
   updateAIAgentRequest,
 } from "@/features/ai-agents/schema/action"
+import { createPublicAIAgentRequest } from "@/features/ai-agents/schema/public-action"
 
 describe("AI agent action schemas", () => {
+  test.each([
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-5.6-luna",
+    "gpt-5.5-pro",
+    "gpt-5.1",
+    "gpt-5.4-nano",
+    "gpt-4o",
+    "gpt-4o-mini",
+    "gpt-4.1",
+    "gpt-4.1-mini",
+  ])("accepts %s unchanged through the public API", (model) => {
+    const parsed = createPublicAIAgentRequest.parse({
+      name: "Support",
+      prompt: "Answer customer questions.",
+      messages: [],
+      models: [{ provider: "openai", model }],
+      temperature: 0.4,
+      maxOutputTokens: 2048,
+      tools: [],
+      isDefault: false,
+    })
+
+    expect(parsed.models).toEqual([{ provider: "openai", model }])
+  })
+
   test("defaults rich response on create", () => {
     const result = createAIAgentRequest.safeParse({
       name: "Support",
@@ -87,6 +118,18 @@ describe("AI agent action schemas", () => {
     const oldModels = [
       { provider: "gemini", model: "gemini-2.5-pro" },
       { provider: "openai", model: "gpt-5.2-chat-latest" },
+      { provider: "openai", model: "gpt-4" },
+      { provider: "openai", model: "gpt-4-turbo" },
+      { provider: "openai", model: "gpt-4.1-nano" },
+      { provider: "openai", model: "o4-mini" },
+      { provider: "openai", model: "gpt-5" },
+      { provider: "openai", model: "gpt-5-mini" },
+      { provider: "openai", model: "gpt-5-nano" },
+      { provider: "openai", model: "gpt-5-pro" },
+      { provider: "openrouter", model: "openai/gpt-5" },
+      { provider: "openrouter", model: "openai/gpt-5-mini" },
+      { provider: "openrouter", model: "openai/gpt-5-nano" },
+      { provider: "openrouter", model: "openai/gpt-5-pro" },
       { provider: "claude", model: "claude-3-5-haiku-20241022" },
       { provider: "deepseek", model: "deepseek-chat" },
     ]

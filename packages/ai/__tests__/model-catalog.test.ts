@@ -13,11 +13,14 @@ import {
   museImageModels,
   museModelOptions,
   museModels,
+  openAITTSModelTypes,
   openaiAnalyzeImageModelOptions,
   openaiImageModelOptions,
   openaiImageModels,
   openaiModelOptions,
   openaiModels,
+  openaiTranscriptionModelOptions,
+  openaiTranscriptionModels,
   openrouterAnalyzeImageModelOptions,
   openrouterExtractFileModelOptions,
   openrouterModelOptions,
@@ -33,6 +36,66 @@ const { createAIImageModelInstance, normalizeAIModelId } = await import(
 )
 
 describe("AI model catalog", () => {
+  test("removes excluded OpenAI models without substituting stored IDs", () => {
+    const textModels = ["gpt-4", "gpt-4-turbo", "gpt-4.1-nano", "o4-mini"]
+    const imageModels = ["gpt-image-1", "gpt-image-1.5", "gpt-image-1-mini"]
+
+    for (const model of ["gpt-5", "gpt-5-mini", "gpt-5-nano", "gpt-5-pro"]) {
+      textModels.push(model)
+      const openrouterModel = `openai/${model}`
+      expect(openrouterModels.safeParse(openrouterModel).success).toBe(false)
+      for (const options of [
+        openrouterModelOptions,
+        openrouterAnalyzeImageModelOptions,
+        openrouterExtractFileModelOptions,
+      ]) {
+        expect(options.map((option) => option.value)).not.toContain(
+          openrouterModel,
+        )
+      }
+      expect(normalizeAIModelId("openrouter", openrouterModel)).toBe(
+        openrouterModel,
+      )
+    }
+
+    for (const model of textModels) {
+      expect(openaiModels.safeParse(model).success).toBe(false)
+      expect(openaiModelOptions.map((option) => option.value)).not.toContain(
+        model,
+      )
+      expect(
+        openaiAnalyzeImageModelOptions.map((option) => option.value),
+      ).not.toContain(model)
+      expect(normalizeAIModelId("openai", model)).toBe(model)
+    }
+    for (const model of imageModels) {
+      expect(openaiImageModels.safeParse(model).success).toBe(false)
+      expect(
+        openaiImageModelOptions.map((option) => option.value),
+      ).not.toContain(model)
+      expect(normalizeAIModelId("openai", model)).toBe(model)
+    }
+  })
+
+  test("keeps the remaining deprecated OpenAI models available", () => {
+    for (const model of [
+      "gpt-4o",
+      "gpt-4o-mini",
+      "gpt-4.1",
+      "gpt-4.1-mini",
+      "gpt-5.1",
+      "gpt-5.4-nano",
+    ]) {
+      expect(openaiModels.safeParse(model).success).toBe(true)
+      expect(openaiModelOptions.map((option) => option.value)).toContain(model)
+    }
+    expect(openaiImageModels.safeParse("gpt-image-2").success).toBe(true)
+    expect(openaiTranscriptionModels.safeParse("whisper-1").success).toBe(true)
+    for (const model of ["tts-1", "tts-1-hd", "gpt-4o-mini-tts"]) {
+      expect(openAITTSModelTypes.safeParse(model).success).toBe(true)
+    }
+  })
+
   test("keeps provider defaults valid", () => {
     const schemaByProvider = {
       openai: openaiModels,
@@ -66,6 +129,10 @@ describe("AI model catalog", () => {
       { options: openrouterAnalyzeImageModelOptions, schema: openrouterModels },
       { options: openrouterExtractFileModelOptions, schema: openrouterModels },
       { options: openaiImageModelOptions, schema: openaiImageModels },
+      {
+        options: openaiTranscriptionModelOptions,
+        schema: openaiTranscriptionModels,
+      },
     ]
 
     for (const group of optionGroups) {
@@ -172,14 +239,14 @@ describe("AI model catalog", () => {
       auth: { authType: "secretText", secretText: "test-key" },
     } as Parameters<typeof createAIImageModelInstance>[0]["model"]
 
-    for (const modelId of ["gpt-image-2.5-sunburst", "gpt-image-2.5-flare"]) {
-      expect(() =>
+    for (const modelId of openaiImageModels.options) {
+      expect(
         createAIImageModelInstance({
           model: integration,
           modelId,
           provider: "openai",
         }),
-      ).not.toThrow()
+      ).toMatchObject({ modelId })
     }
   })
 

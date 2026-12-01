@@ -11,7 +11,6 @@ import {
 import { stepTypes } from "./step-action"
 
 export const AI_EDIT_IMAGE_DEFAULT_OPENAI_MODEL = "gpt-image-2" as const
-export const AI_EDIT_IMAGE_FALLBACK_OPENAI_MODEL = "gpt-image-1" as const
 export const AI_EDIT_IMAGE_DEFAULT_GEMINI_MODEL =
   "gemini-3.1-flash-image" as const
 export const AI_EDIT_IMAGE_DEFAULT_MUSE_MODEL = "muse-image-1.0" as const

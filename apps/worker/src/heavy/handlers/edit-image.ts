@@ -6,7 +6,6 @@ import {
 import { resolveTenantSettings } from "@chatbotx.io/business"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
 import {
-  AI_EDIT_IMAGE_FALLBACK_OPENAI_MODEL,
   type AIEditImageSchema,
   getAIGeneratedImagePath,
   IMAGE_BASE64_ENCODING,
@@ -128,19 +127,14 @@ export async function editImageOutput({
           provider: step.provider,
           conversationId: conversation.id,
         },
-        "[ai-edit-image] Failed to create model, attempting fallback",
+        "[ai-edit-image] Failed to create model",
       )
       if (step.provider === aiProviders.enum.openai) {
-        model = createAIImageModelInstance({
-          model: aiConfig,
-          provider: step.provider,
-          modelId: AI_EDIT_IMAGE_FALLBACK_OPENAI_MODEL,
-        })
-      } else {
-        throw new ExpectedHeavyStepError(
-          `[ai-edit-image] Cannot create image model for provider: ${step.provider}`,
-        )
+        throw modelError
       }
+      throw new ExpectedHeavyStepError(
+        `[ai-edit-image] Cannot create image model for provider: ${step.provider}`,
+      )
     }
 
     const inputImageBuffer = await fetchImageAsBuffer(
