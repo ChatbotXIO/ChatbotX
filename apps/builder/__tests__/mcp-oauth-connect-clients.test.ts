@@ -36,7 +36,7 @@ describe("buildMcpClientGuides", () => {
 
   test("points Claude at the Claude profile and its connector settings", () => {
     expect(guides.claude.map((step) => step.action)).toEqual([
-      { kind: "copy", value: "https://app.chatbotx.io/mcp/claude" },
+      { kind: "copy", value: "https://app.chatbotx.io/mcp/messages" },
       {
         kind: "link",
         href: "https://claude.ai/new#customize/connectors/yours",
@@ -49,7 +49,7 @@ describe("buildMcpClientGuides", () => {
   test("points ChatGPT at the OpenAI profile and its plugins page", () => {
     expect(guides.chatgpt[0]?.action).toEqual({
       kind: "copy",
-      value: "https://app.chatbotx.io/mcp/openai",
+      value: "https://app.chatbotx.io/mcp/messages",
     })
     expect(guides.chatgpt[1]?.action).toEqual({
       kind: "link",

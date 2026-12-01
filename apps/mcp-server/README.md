@@ -14,9 +14,9 @@ On startup the server fetches `{CHATBOTX_API_URL}/public-spec.json` and register
 Remote MCP clients should authenticate through OAuth 2.1. The production endpoints are
 `https://app.chatbotx.io/mcp/messages` for Streamable HTTP and
 `https://app.chatbotx.io/mcp/sse` for legacy SSE — the same URL for every account, so it
-works for any MCP client. ChatGPT and Codex use the separate OpenAI profile
-at `https://app.chatbotx.io/mcp/openai` (see [OpenAI profile](#openai-profile)); the Claude
-directory connector and plugin use the Claude profile at `https://app.chatbotx.io/mcp/claude`
+works for any MCP client, ChatGPT, Codex and Claude included, and it is the only endpoint that
+reaches the full tool catalog. The directory plugins use reduced profiles instead:
+`/mcp/openai` (see [OpenAI profile](#openai-profile)) and `/mcp/claude`
 (see [Claude profile](#claude-profile)). The user picks the target workspace on
 the consent screen, and every token the client holds acts on that workspace; to switch,
 disconnect and connect again. Only workspace owners and `superAdmin` members can authorize.
@@ -209,7 +209,7 @@ Operations whose `security` names no workspace-token scheme are not tools at all
 
 ## OpenAI profile
 
-A second, fixed profile serves OpenAI clients (ChatGPT, Codex) from the same process.
+A second, fixed profile serves the OpenAI directory plugin (ChatGPT, Codex) from the same process.
 
 | | Default profile | OpenAI profile |
 | --- | --- | --- |
@@ -296,7 +296,7 @@ claude mcp add mcp -t http -s user \
 }
 ```
 
-**ChatGPT / Codex:** add `https://app.chatbotx.io/mcp/openai`
+**ChatGPT / Codex:** add `https://app.chatbotx.io/mcp/messages`
 as a custom connector. ChatGPT completes OAuth in the browser.
 
 **OpenClaw:** `openclaw plugins install clawhub:@chatbotx/chatbotx`, then
