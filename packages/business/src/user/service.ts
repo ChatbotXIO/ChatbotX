@@ -36,6 +36,7 @@ import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { BaseService } from "../base.service"
+import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
@@ -182,28 +183,72 @@ class UserService extends BaseService {
       )
     }
 
+    const result = await this.scheduleAccountDeletion({
+      actorId: props.actor.userId,
+      userId: props.userId,
+    })
+
+    if (result.ownsTenant) {
+      // Idempotent: repeated requests re-run it so sub-accounts lose sign-in.
+      await tenantService.setStatusByOwner(props.userId, "suspended")
+    }
+    return { scheduledDeletionAt: result.scheduledDeletionAt }
+  }
+
+  /**
+   * Requests deletion of every sub-account whose reseller owner already asked
+   * to be deleted. One failing user is logged and skipped so it cannot block
+   * the rest of the batch. Returns how many were scheduled.
+   */
+  async requestTenantSubAccountDeletions(props?: {
+    limit?: number
+  }): Promise<number> {
+    const pending = await userRepository.listTenantSubAccountsAwaitingDeletion({
+      limit: props?.limit ?? 100,
+    })
+    let scheduled = 0
+    // Re-assert the suspension here so a failed suspend at request time is
+    // repaired by the sweep (idempotent).
+    const suspendedOwnerIds = new Set<string>()
+    for (const { userId, ownerId } of pending) {
+      try {
+        if (!suspendedOwnerIds.has(ownerId)) {
+          await tenantService.setStatusByOwner(ownerId, "suspended")
+          suspendedOwnerIds.add(ownerId)
+        }
+        await this.scheduleAccountDeletion({ actorId: ownerId, userId })
+        scheduled += 1
+      } catch (error) {
+        logger.error(
+          { err: error, userId, ownerId },
+          "account-deletion: failed to schedule tenant sub-account",
+        )
+      }
+    }
+    return scheduled
+  }
+
+  private async scheduleAccountDeletion(props: {
+    actorId: string
+    userId: string
+  }): Promise<{ scheduledDeletionAt: Date; ownsTenant: boolean }> {
     const result = await db.transaction(async (tx) => {
       const user = await userRepository.findForAccountDeletion(props.userId, tx)
       if (!user) {
         throw notFoundException("User not found")
       }
 
+      const ownedTenant = await tenantRepository.findByOwner(props.userId, tx)
+      const ownsTenant = Boolean(ownedTenant)
+
       if (user.deletionRequestedAt && user.scheduledDeletionAt) {
         await userRepository.clearConnectionAuthorizations(props.userId, tx)
         return {
+          ownsTenant,
           removedMembers: [],
           scheduledDeletionAt: user.scheduledDeletionAt,
           scheduledWorkspaceIds: [],
         }
-      }
-
-      const ownedTenant = await tenantRepository.findByOwner(props.userId, tx)
-      if (ownedTenant) {
-        throw new ChatbotXException(
-          "Reseller accounts must contact support to delete their account",
-          "accountDeletionSupportRequired",
-          403,
-        )
       }
 
       const scheduledWorkspaceIds: string[] = []
@@ -215,7 +260,7 @@ class UserService extends BaseService {
       for (const workspace of ownedWorkspaces) {
         if (!workspace.scheduledDeletionAt) {
           await workspaceService.scheduleDeletion({
-            actorId: props.actor.userId,
+            actorId: props.actorId,
             id: workspace.id,
             tx,
           })
@@ -241,7 +286,7 @@ class UserService extends BaseService {
       )
       await resourceDeletionLogService.recordRequest({
         resource: accountDeletionTarget(user),
-        requestedByUserId: props.actor.userId,
+        requestedByUserId: props.actorId,
         status: "pending",
         tx,
       })
@@ -260,6 +305,7 @@ class UserService extends BaseService {
       await userRepository.clearConnectionAuthorizations(props.userId, tx)
 
       return {
+        ownsTenant,
         removedMembers,
         scheduledDeletionAt,
         scheduledWorkspaceIds,
@@ -270,7 +316,7 @@ class UserService extends BaseService {
       result.scheduledWorkspaceIds.map(
         async (id) =>
           await workspaceService.finalizeScheduledDeletion({
-            actorId: props.actor.userId,
+            actorId: props.actorId,
             id,
           }),
       ),
@@ -278,7 +324,10 @@ class UserService extends BaseService {
     await workspaceMemberService.finalizeAccountDeletionMembershipRemovals(
       result.removedMembers,
     )
-    return { scheduledDeletionAt: result.scheduledDeletionAt }
+    return {
+      ownsTenant: result.ownsTenant,
+      scheduledDeletionAt: result.scheduledDeletionAt,
+    }
   }
 
   async listDueDeletedUserIds(props?: {
@@ -376,6 +425,22 @@ class UserService extends BaseService {
         return "pending"
       }
 
+      const tenant = await tenantRepository.findByOwner(userId)
+      if (
+        tenant &&
+        ((await tenantRepository.hasSubAccounts({
+          tenantId: tenant.id,
+          ownerId: userId,
+        })) ||
+          (await tenantRepository.hasWorkspaces(tenant.id)))
+      ) {
+        await userRepository.postponePurge({
+          userId,
+          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
+        })
+        return "pending"
+      }
+
       if (!(await this.drainUserReferences(userId))) {
         await userRepository.postponePurge({
           userId,
@@ -384,8 +449,27 @@ class UserService extends BaseService {
         return "pending"
       }
 
-      return await db.transaction(async (tx) => {
+      const tenantDomains = tenant
+        ? await tenantRepository.listCustomDomainNames(tenant.id)
+        : []
+
+      const outcome = await db.transaction(async (tx) => {
         await setLocalStatementTimeout(tx, USER_FINAL_DELETE_STATEMENT_TIMEOUT)
+
+        if (tenant) {
+          const locked = await userRepository.findForAccountDeletion(userId, tx)
+          if (
+            !(
+              locked?.deletionRequestedAt &&
+              locked.scheduledDeletionAt &&
+              locked.scheduledDeletionAt <= now
+            )
+          ) {
+            return "notDue" as const
+          }
+          await authAccountRepository.deleteByUserId(userId, tx)
+          await tenantRepository.deleteById(tenant.id, tx)
+        }
 
         if (
           !(await userRepository.deleteIfDue({
@@ -394,7 +478,11 @@ class UserService extends BaseService {
             tx,
           }))
         ) {
-          return "notDue"
+          if (tenant) {
+            // Roll the tenant delete back together with the user.
+            throw new Error("account-deletion: owner no longer due")
+          }
+          return "notDue" as const
         }
 
         const pendingLogId = await resourceDeletionLogService.findPendingId({
@@ -415,8 +503,17 @@ class UserService extends BaseService {
             tx,
           })
         }
-        return "deleted"
+        return "deleted" as const
       })
+
+      if (outcome === "deleted" && tenant) {
+        await this.invalidateDeletedTenantCaches({
+          tenantId: tenant.id,
+          ownerId: userId,
+          domains: tenantDomains,
+        })
+      }
+      return outcome
     } catch (error) {
       try {
         await userRepository.postponePurge({
@@ -430,6 +527,21 @@ class UserService extends BaseService {
         )
       }
       throw error
+    }
+  }
+
+  private async invalidateDeletedTenantCaches(input: {
+    tenantId: string
+    ownerId: string
+    domains: string[]
+  }): Promise<void> {
+    try {
+      await tenantService.invalidateDeletedTenant(input)
+    } catch (error) {
+      logger.error(
+        { err: error, tenantId: input.tenantId },
+        "account-deletion: failed to invalidate deleted tenant caches",
+      )
     }
   }
 

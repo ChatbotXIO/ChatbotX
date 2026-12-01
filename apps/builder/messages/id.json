@@ -12543,7 +12543,6 @@
     "confirmationLabel": "Konfirmasi",
     "confirmationHint": "Ketik <code>DELETE</code> untuk mengonfirmasi.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Batal",
     "backToSignIn": "Kembali ke masuk",

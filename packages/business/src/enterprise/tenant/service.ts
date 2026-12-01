@@ -229,6 +229,25 @@ export const tenantService = {
   },
 
   /**
+   * Busts every cache entry keyed by a tenant that was just deleted along with
+   * its owner: the tenant row, the owner lookup, help items and custom domains.
+   */
+  async invalidateDeletedTenant(input: {
+    tenantId: string
+    ownerId: string
+    domains: string[]
+  }): Promise<void> {
+    await invalidateCacheByTags([
+      `tenant:${input.tenantId}`,
+      ownerCacheTag(input.ownerId),
+      `tenant-help:${input.tenantId}`,
+      `cd:tenant:${input.tenantId}`,
+      "cd:active:all",
+      ...input.domains.map((domain) => `cd:domain:${domain}`),
+    ])
+  },
+
+  /**
    * Suspend the tenant owned by `ownerId`. Sub-accounts can no longer sign in
    * (auth falls back to the root tenant) and quota enforcement stops treating
    * the owner as a reseller (the pool is gated on an active tenant). Reversible

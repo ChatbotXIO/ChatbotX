@@ -12559,7 +12559,6 @@
     "confirmationLabel": "Confirmation",
     "confirmationHint": "Type <code>DELETE</code> to confirm.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Cancel",
     "backToSignIn": "Back to sign in",

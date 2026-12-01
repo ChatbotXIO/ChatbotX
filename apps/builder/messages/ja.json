@@ -12543,7 +12543,6 @@
     "confirmationLabel": "確認",
     "confirmationHint": "確認するには <code>DELETE</code> と入力してください。",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "キャンセル",
     "backToSignIn": "サインインに戻る",

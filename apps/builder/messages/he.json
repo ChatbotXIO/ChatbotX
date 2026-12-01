@@ -12543,7 +12543,6 @@
     "confirmationLabel": "אישור",
     "confirmationHint": "הקלד/י <code>DELETE</code> כדי לאשר.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "ביטול",
     "backToSignIn": "חזרה להתחברות",

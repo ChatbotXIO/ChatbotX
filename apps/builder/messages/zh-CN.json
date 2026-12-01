@@ -12543,7 +12543,6 @@
     "confirmationLabel": "确认",
     "confirmationHint": "输入 <code>DELETE</code> 以确认。",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "取消",
     "backToSignIn": "返回登录",

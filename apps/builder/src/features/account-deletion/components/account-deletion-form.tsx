@@ -13,7 +13,7 @@ import { type FormEvent, useEffect, useState } from "react"
 import { authClient } from "@/lib/auth/auth-client"
 import { requestAccountDeletion } from "../actions/request-account-deletion"
 
-type AccountDeletionStatus = "error" | "idle" | "success" | "supportRequired"
+type AccountDeletionStatus = "error" | "idle" | "success"
 
 type AccountDeletionFormProps = {
   onCancel?: () => void
@@ -63,7 +63,6 @@ export const AccountDeletionForm = ({
     error: t("confirmationError"),
     idle: null,
     success: null,
-    supportRequired: t("supportRequired"),
   } satisfies Record<AccountDeletionStatus, string | null>
   const errorMessage = errorMessageByStatus[status]
 

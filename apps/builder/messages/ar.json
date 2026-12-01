@@ -12543,7 +12543,6 @@
     "confirmationLabel": "التأكيد",
     "confirmationHint": "اكتب <code>DELETE</code> للتأكيد.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "إلغاء",
     "backToSignIn": "العودة إلى تسجيل الدخول",

@@ -12543,7 +12543,6 @@
     "confirmationLabel": "Onay",
     "confirmationHint": "Onaylamak için <code>DELETE</code> yazın.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "İptal",
     "backToSignIn": "Girişe dön",

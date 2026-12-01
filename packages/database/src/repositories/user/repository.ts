@@ -1,3 +1,4 @@
+import { alias } from "drizzle-orm/pg-core"
 import {
   and,
   type DatabaseClient,
@@ -8,6 +9,7 @@ import {
   isNull,
   isUniqueViolationError,
   lte,
+  ne,
   sql,
 } from "../../client"
 import type {
@@ -15,7 +17,7 @@ import type {
   UserConnectionAuthorizations,
 } from "../../partials/connection"
 import type { IntegrationType } from "../../partials/integration"
-import { accountModel, userModel } from "../../schema"
+import { accountModel, tenantModel, userModel } from "../../schema"
 import type { UserModel } from "../../types"
 import { userColumnsWithoutSecrets } from "./columns"
 
@@ -121,6 +123,31 @@ class UserRepository {
       .orderBy(userModel.scheduledDeletionAt, userModel.id)
       .limit(input.limit)
     return rows.map((row) => row.id)
+  }
+
+  /**
+   * Sub-accounts of a reseller tenant whose owner has asked for account
+   * deletion but who have not been scheduled themselves. The owner is excluded.
+   */
+  async listTenantSubAccountsAwaitingDeletion(input: {
+    limit: number
+  }): Promise<Array<{ userId: string; ownerId: string }>> {
+    const owner = alias(userModel, "tenantOwner")
+    const rows = await db
+      .select({ userId: userModel.id, ownerId: owner.id })
+      .from(userModel)
+      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
+      .innerJoin(owner, eq(owner.id, tenantModel.ownerId))
+      .where(
+        and(
+          isNotNull(owner.deletionRequestedAt),
+          isNull(userModel.deletionRequestedAt),
+          ne(userModel.id, owner.id),
+        ),
+      )
+      .orderBy(userModel.id)
+      .limit(input.limit)
+    return rows
   }
 
   async markDeletionRequested(
