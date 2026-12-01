@@ -80,6 +80,8 @@ export const telegramMessageSchema = z.object({
   message_id: z.number(),
   /** Set on a message in a chat of a business account the bot is connected to. */
   business_connection_id: z.string().optional(),
+  /** The bot that sent this message on behalf of the business account. */
+  sender_business_bot: telegramUserSchema.optional(),
   from: telegramUserSchema.optional(),
   chat: telegramChatSchema,
   date: z.number(),

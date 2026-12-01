@@ -126,6 +126,24 @@ describe.skipIf(!databaseUrl)("syncChannelConversationId", () => {
     })
   })
 
+  test("findOrCreate with null clears only the stored id", async () => {
+    const conversation = await newConversation({
+      channelConversationId: "bc-1",
+      challenge: { type: "quickReply" },
+    })
+
+    await conversationService.findOrCreate({
+      workspaceId,
+      contactId: conversation.contactId,
+      sourceId: null,
+      channelConversationId: null,
+    })
+
+    expect(await readAttributes(conversation.id)).toEqual({
+      challenge: { type: "quickReply" },
+    })
+  })
+
   test("is a no-op when the id already matches", async () => {
     const conversation = await newConversation({
       channelConversationId: "same",

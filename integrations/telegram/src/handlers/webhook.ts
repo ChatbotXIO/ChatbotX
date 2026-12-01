@@ -176,6 +176,10 @@ export const webhookHandler = async (
   // shows it as their reply and the bot does not answer it.
   const businessMessage = update.business_message
   if (businessMessage) {
+    // The bot's own send through the connection: already stored when sent.
+    if (businessMessage.sender_business_bot) {
+      return "ok"
+    }
     const jobType = isTelegramOwnerMessage(businessMessage)
       ? "incomingMessageEcho"
       : "incomingMessage"

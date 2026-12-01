@@ -58,6 +58,33 @@ describe("telegram business mode", () => {
     expect(await route(businessMessage(owner))).toEqual(["incomingMessageEcho"])
   })
 
+  test("drops the bot's own send echoed back through the connection", async () => {
+    const update = businessMessage(owner)
+    const echoed = {
+      ...update,
+      business_message: {
+        ...update.business_message,
+        sender_business_bot: { id: 300, is_bot: true, first_name: "Bot" },
+      },
+    }
+    expect(await route(echoed)).toEqual([])
+  })
+
+  test("a message straight to the bot clears the business connection", async () => {
+    const result = await receive({
+      update_id: 2,
+      message: {
+        message_id: 56,
+        from: customer,
+        chat: { id: 100, type: "private", first_name: "Ada" },
+        date: 1_760_000_000,
+        text: "/start",
+      },
+    })
+
+    expect(result.contact?.channelConversationId).toBeNull()
+  })
+
   test("keeps the business connection on the customer's conversation", async () => {
     const result = await receive(businessMessage(customer))
 

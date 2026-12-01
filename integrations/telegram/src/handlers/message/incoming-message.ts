@@ -116,6 +116,9 @@ const getMessageResult = async (
     firstName: message.from?.first_name,
     lastName: message.from?.last_name,
     locale: message.from?.language_code,
+    // A message straight to the bot drops a business connection the
+    // conversation had, so replies go out from the bot again.
+    channelConversationId: null,
   }
 
   // Calculate ref from /start command
@@ -158,7 +161,11 @@ const receiveCallbackQuery = (
     firstName: callbackQuery.from.first_name,
     lastName: callbackQuery.from.last_name,
     locale: callbackQuery.from.language_code,
-    channelConversationId: callbackQuery.message?.business_connection_id,
+    // Without the message (too old for Telegram to include) the path is
+    // unknown, so the stored connection is left as it is.
+    channelConversationId: callbackQuery.message
+      ? (callbackQuery.message.business_connection_id ?? null)
+      : undefined,
   }
 
   return {

@@ -986,6 +986,63 @@ class ConversationService extends BaseService {
   }
 
   /**
+   * Removes a stored channel conversation id when the channel says the
+   * conversation no longer has one (a Telegram customer who wrote through a
+   * business connection now writes to the bot directly).
+   */
+  private async clearChannelConversationId(props: {
+    conversation: ConversationModel
+    tx: DatabaseClient
+  }): Promise<ConversationModel> {
+    const { conversation, tx } = props
+    if (!conversation.additionalAttributes?.channelConversationId) {
+      return conversation
+    }
+
+    const updated = await tx
+      .update(conversationModel)
+      .set({
+        additionalAttributes: sql`${conversationModel.additionalAttributes} - 'channelConversationId'`,
+      })
+      .where(eq(conversationModel.id, conversation.id))
+      .returning()
+      .then((result) => result[0])
+
+    if (!updated) {
+      return conversation
+    }
+
+    await this.invalidate({
+      workspaceId: conversation.workspaceId,
+      ids: [conversation.id],
+    })
+    return updated
+  }
+
+  /**
+   * Applies what the channel reported: a value is stored, `null` clears the
+   * stored one, `undefined` leaves it as it is.
+   */
+  private async applyChannelConversationId(props: {
+    conversation: ConversationModel
+    channelConversationId?: string | null
+    tx: DatabaseClient
+  }): Promise<ConversationModel> {
+    const { conversation, channelConversationId, tx } = props
+    if (channelConversationId) {
+      return await this.syncChannelConversationId({
+        conversation,
+        channelConversationId,
+        tx,
+      })
+    }
+    if (channelConversationId === null) {
+      return await this.clearChannelConversationId({ conversation, tx })
+    }
+    return conversation
+  }
+
+  /**
    * One DM conversation per contact, opening the ones that don't exist yet.
    * A contact that only ever commented (or was imported) has a `ContactInbox`
    * but no DM, and a broadcast still has to deliver to it, so the audience
@@ -1051,13 +1108,11 @@ class ConversationService extends BaseService {
 
     const existing = await findExisting()
     if (existing) {
-      return channelConversationId
-        ? await this.syncChannelConversationId({
-            conversation: existing,
-            channelConversationId,
-            tx,
-          })
-        : existing
+      return await this.applyChannelConversationId({
+        conversation: existing,
+        channelConversationId,
+        tx,
+      })
     }
 
     const created = await tx
@@ -1086,13 +1141,11 @@ class ConversationService extends BaseService {
       if (!concurrent) {
         throw new Error("Conversation not found")
       }
-      return channelConversationId
-        ? await this.syncChannelConversationId({
-            conversation: concurrent,
-            channelConversationId,
-            tx,
-          })
-        : concurrent
+      return await this.applyChannelConversationId({
+        conversation: concurrent,
+        channelConversationId,
+        tx,
+      })
     }
 
     return created

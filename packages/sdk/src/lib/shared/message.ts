@@ -75,8 +75,11 @@ export type IncomingContact = {
    * comment threads (the post id). Keeping the two apart is what lets a channel
    * have both a DM and comment threads for the same contact; see
    * `packages/database/src/partials/channel.ts`.
+   *
+   * `null` clears the stored id (the contact now writes outside the channel
+   * conversation it had); `undefined` leaves it as it is.
    */
-  channelConversationId?: string
+  channelConversationId?: string | null
   /**
    * Best-effort relationship snapshot. It is intentionally separate
    * from the contact fields: callers persist it on the channel connection.
