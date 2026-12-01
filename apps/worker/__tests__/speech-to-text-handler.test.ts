@@ -137,18 +137,22 @@ describe("speechToTextOutput", () => {
     })
   })
 
-  test("keeps the OpenAI path on transcribe() with the step model", async () => {
+  test.each([
+    "whisper-1",
+    "gpt-transcribe",
+  ])("transcribes with the selected OpenAI model %s", async (model) => {
     const transcription = vi.fn(() => "whisper-model")
     mocks.aiFindBy.mockResolvedValue({ auth: {} })
     mocks.getAIModel.mockReturnValue({ transcription })
     mocks.transcribe.mockResolvedValue({ text: "hello" })
 
     const step = AISpeechToTextDefaultFn({
+      model,
       inputFieldId: "field-in",
       outputFieldId: "field-out",
     })
     await expect(run(step)).resolves.toBe("hello")
-    expect(transcription).toHaveBeenCalledWith("whisper-1")
+    expect(transcription).toHaveBeenCalledWith(model)
     expect(mocks.downloadWithByteLimit).toHaveBeenCalledWith(
       expect.objectContaining({ maxBytes: mocks.env.HEAVY_MAX_AUDIO_BYTES }),
     )

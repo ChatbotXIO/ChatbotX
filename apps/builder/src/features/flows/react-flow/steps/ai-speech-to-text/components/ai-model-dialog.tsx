@@ -1,5 +1,6 @@
 "use client"
 
+import { openaiTranscriptionModelOptions } from "@chatbotx.io/ai"
 import {
   type AISpeechToTextProvider,
   aiSpeechToTextSchema,
@@ -9,6 +10,7 @@ import {
   museVoiceLanguages,
 } from "@chatbotx.io/flow-config"
 import { MultiSelectField } from "@chatbotx.io/ui/components/form/multi-select-field"
+import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { Alert, AlertDescription } from "@chatbotx.io/ui/components/ui/alert"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -116,6 +118,15 @@ export const AIModelDialog = ({ parentName, provider }: AIModelDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
+              {provider === "openai" && (
+                <SelectField
+                  label={t("fields.model.label")}
+                  name="model"
+                  options={openaiTranscriptionModelOptions}
+                  required
+                />
+              )}
+
               <CustomFieldSelect
                 includeReserved={false}
                 label={t("fields.audio.label")}
