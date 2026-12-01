@@ -1,4 +1,8 @@
 import { rescue, TelegramAPIException } from "../exception"
+import {
+  formatTelegramText,
+  type TelegramFormattedText,
+} from "../lib/format-text"
 import { createTelegramClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
 import type {
@@ -15,9 +19,42 @@ import type {
   TelegramSendVideoRequest,
 } from "../schema"
 
-export const sendTelegramMessage = (
+const ENTITY_PARSE_ERROR_PATTERN = /can't parse entities/i
+
+const isEntityParseError = (error: unknown): boolean =>
+  error instanceof TelegramAPIException &&
+  ENTITY_PARSE_ERROR_PATTERN.test(error.message)
+
+/**
+ * Sends `rawText` with its WhatsApp-style formatting turned into Telegram
+ * HTML. Should Telegram still refuse the HTML, the message goes out once more
+ * as the original text with no parse mode, so the contact always receives it.
+ */
+const sendWithFormatting = async (
+  rawText: string | undefined,
+  send: (formatted: TelegramFormattedText | undefined) => Promise<number>,
+): Promise<number> => {
+  const formatted = rawText ? formatTelegramText(rawText) : undefined
+  if (!formatted?.parseMode) {
+    return send(formatted)
+  }
+  try {
+    return await send(formatted)
+  } catch (error) {
+    if (!isEntityParseError(error)) {
+      throw error
+    }
+    logger.warn(
+      { err: error },
+      "Telegram refused formatted text, resending it unformatted",
+    )
+    return send({ text: rawText as string })
+  }
+}
+
+const postSendMessage = (
   auth: TelegramAuthValue,
-  payload: TelegramSendMessageRequest,
+  payload: TelegramSendMessageRequest & { parse_mode?: "HTML" },
 ): Promise<number> =>
   rescue("sendMessage", async () => {
     const client = createTelegramClient(auth.secretText)
@@ -27,9 +64,9 @@ export const sendTelegramMessage = (
     return response.result.message_id
   })
 
-export const sendTelegramPhoto = (
+const postSendPhoto = (
   auth: TelegramAuthValue,
-  payload: TelegramSendPhotoRequest,
+  payload: TelegramSendPhotoRequest & { parse_mode?: "HTML" },
 ): Promise<number> =>
   rescue("sendPhoto", async () => {
     const client = createTelegramClient(auth.secretText)
@@ -38,6 +75,30 @@ export const sendTelegramPhoto = (
     >("sendPhoto", { json: payload })
     return response.result.message_id
   })
+
+export const sendTelegramMessage = (
+  auth: TelegramAuthValue,
+  payload: TelegramSendMessageRequest,
+): Promise<number> =>
+  sendWithFormatting(payload.text, (formatted) =>
+    postSendMessage(auth, {
+      ...payload,
+      text: formatted?.text ?? payload.text,
+      parse_mode: formatted?.parseMode,
+    }),
+  )
+
+export const sendTelegramPhoto = (
+  auth: TelegramAuthValue,
+  payload: TelegramSendPhotoRequest,
+): Promise<number> =>
+  sendWithFormatting(payload.caption, (formatted) =>
+    postSendPhoto(auth, {
+      ...payload,
+      caption: formatted?.text ?? payload.caption,
+      parse_mode: formatted?.parseMode,
+    }),
+  )
 
 export const sendTelegramMediaGroup = (
   auth: TelegramAuthValue,

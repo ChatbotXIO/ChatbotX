@@ -148,10 +148,12 @@ export type TelegramInlineKeyboardMarkup = {
   inline_keyboard: TelegramInlineKeyboardButton[][]
 }
 
+// No `parse_mode` here: `text` / `caption` hold the author's raw text, and
+// `sendTelegramMessage` / `sendTelegramPhoto` turn its WhatsApp-style
+// formatting into escaped Telegram HTML (see `lib/format-text.ts`).
 export type TelegramSendMessageRequest = {
   chat_id: number | string
   text: string
-  parse_mode?: "HTML" | "Markdown" | "MarkdownV2"
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
@@ -159,7 +161,6 @@ export type TelegramSendPhotoRequest = {
   chat_id: number | string
   photo: string
   caption?: string
-  parse_mode?: "HTML" | "Markdown" | "MarkdownV2"
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 

@@ -3,8 +3,8 @@
 import Mention from "@tiptap/extension-mention"
 import Placeholder from "@tiptap/extension-placeholder"
 import { EditorContent, useEditor } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
 import emojiSuggestion from "./extensions/emoij/suggestion"
+import { plainTextStarterKit } from "./extensions/plain-text-starter-kit"
 import {
   plainTextToParagraphHtmlWithVariableMentions,
   renderVariableMentionHTML,
@@ -82,7 +82,9 @@ export const TiptapEditor = ({
 
   const tiptapEditor = useEditor({
     extensions: [
-      StarterKit,
+      // Saved as plain text: channel syntax such as WhatsApp `*bold*` must
+      // survive verbatim, not become a mark that `getText()` drops.
+      plainTextStarterKit,
       Mention.configure({
         renderHTML: renderVariableMentionHTML,
         renderText: renderVariableMentionText,

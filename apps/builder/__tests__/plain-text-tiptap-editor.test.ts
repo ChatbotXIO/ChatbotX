@@ -3,10 +3,8 @@
 
 import { Editor } from "@tiptap/react"
 import { afterEach, describe, expect, it } from "vitest"
-import {
-  plainTextStarterKit,
-  toSingleLine,
-} from "@/components/tiptap/plain-text-tiptap-editor"
+import { plainTextStarterKit } from "@/components/tiptap/extensions/plain-text-starter-kit"
+import { toSingleLine } from "@/components/tiptap/plain-text-tiptap-editor"
 
 let editor: Editor | undefined
 
@@ -33,7 +31,11 @@ describe("plainTextStarterKit", () => {
   it.each([
     "**bold**",
     "*italic*",
+    "_italic_",
+    "__bold__",
     "~~strike~~",
+    "~strike~",
+    "```mono```",
     "# Title",
     "- item",
     "1. item",
