@@ -6,6 +6,7 @@ import {
   conversationModel,
   createSelectSchema,
 } from "@chatbotx.io/database/schema"
+import { CLOSED_SEND_OPTIONS } from "@chatbotx.io/sdk"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { inboxTeamResource } from "@/enterprise/features/inbox-teams/schema/resource"
@@ -13,6 +14,10 @@ import { contactInboxResource } from "@/features/contact-inboxes/schema/resource
 import { contactResource } from "@/features/contacts/schema/resource"
 import { messageResourceWithRelations } from "@/features/messages/schema/resource"
 import { userResource } from "@/features/users/schema/resource"
+import {
+  ROW_TAG_PREVIEW_LIMIT,
+  TAG_PREVIEW_REFRESH_BATCH_SIZE,
+} from "../lib/tag-preview"
 
 export const conversationResource = createSelectSchema(conversationModel, {
   id: z.string(),
@@ -45,6 +50,46 @@ export const googleAdsClickResource = z.object({
   receivedAt: z.string().nullable(),
 })
 
+/**
+ * Whether a manual (Inbox / API) message may be sent on this contact inbox now,
+ * derived server-side from `lastIncomingMessageAt` by `resolveMessagingWindow`
+ * (`@chatbotx.io/sdk`) — the same function the builder UI runs, so every client
+ * agrees with the server's own send gate.
+ */
+export const messagingWindowResource = z.object({
+  state: z
+    .enum([
+      "open",
+      "humanAgent",
+      "closed",
+      "unlimited",
+      "notApplicable",
+      "unknown",
+    ])
+    .describe(
+      "`open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); `closedSendOptions` lists what is still allowed. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.",
+    ),
+  closedSendOptions: z
+    .array(z.enum(CLOSED_SEND_OPTIONS))
+    .readonly()
+    .describe(
+      "What a manual send may still be once `state` is `closed`, independent of the current state: `whatsappTemplate` (an approved WhatsApp template via `messages.sendWhatsappTemplate`), `whatsappTemplateFlow` (a flow whose first step sends a WhatsApp template), `messengerTemplateFlow` (a flow whose first step sends a Messenger template). Empty: nothing can be sent once closed. Ignore unknown values.",
+    ),
+  changesAt: z
+    .date()
+    .nullable()
+    .describe(
+      "Absolute moment `state` changes next (open to humanAgent or closed); null when it never changes.",
+    ),
+  closesAt: z
+    .date()
+    .nullable()
+    .describe(
+      "Absolute moment the window closes for good; null when it does not close.",
+    ),
+})
+export type MessagingWindowResource = z.infer<typeof messagingWindowResource>
+
 // Conversation-only extension of the shared `contactInboxResource` — kept out
 // of the base resource so contact APIs (including public/workspace-token
 // routes that nest `contactInboxResource`) are unaffected. Both conversation
@@ -68,6 +113,9 @@ export const conversationContactInboxResource = contactInboxResource.extend({
   // Nullish for the same version-skew reason as `adReferral.sourceUrl`.
   googleAdsClick: googleAdsClickResource.nullish(),
   lastMessageAt: z.date().nullable(),
+  messagingWindow: messagingWindowResource.describe(
+    "Messaging window of this contact inbox, computed from `lastIncomingMessageAt`.",
+  ),
   threadControlState: threadControlStates.nullish(),
   threadOwnerRole: z.string().nullish(),
   threadControlUpdatedAt: z.date().nullish(),
@@ -108,6 +156,62 @@ export type ListConversationParticipantsResponse = z.infer<
   typeof listConversationParticipantsResponse
 >
 
+/** One tag shown on a conversation row. */
+export const conversationContactTagResource = z.object({
+  id: z.string().describe("Id of the tag."),
+  name: z.string().describe("Name of the tag."),
+  color: z
+    .string()
+    .nullable()
+    .default(null)
+    .describe("Color of the tag as `#RRGGBB`, or null when it has none."),
+})
+export type ConversationContactTagResource = z.infer<
+  typeof conversationContactTagResource
+>
+
+/** A contact's tag summary on a conversation: a few tags, plus how many there are. */
+export const contactTagPreviewResource = z.object({
+  tagPreview: z
+    .array(conversationContactTagResource)
+    .describe(
+      `The first ${ROW_TAG_PREVIEW_LIMIT} tags of the contact, ordered by name. Preview only: use \`contacts.listTags\` for every tag.`,
+    ),
+  tagCount: z
+    .number()
+    .int()
+    .describe("How many tags the contact has in total."),
+})
+export type ContactTagPreviewResource = z.infer<
+  typeof contactTagPreviewResource
+>
+
+/** Refreshes the tag previews of contacts already shown in the inbox list. */
+export const listContactTagPreviewsRequest = z.object({
+  workspaceId: zodBigintAsString(),
+  contactIds: z
+    .array(zodBigintAsString())
+    .min(1)
+    .max(TAG_PREVIEW_REFRESH_BATCH_SIZE),
+})
+export type ListContactTagPreviewsRequest = z.infer<
+  typeof listContactTagPreviewsRequest
+>
+
+export const listContactTagPreviewsResponse = z.object({
+  data: z.array(contactTagPreviewResource.extend({ contactId: z.string() })),
+})
+export type ListContactTagPreviewsResponse = z.infer<
+  typeof listContactTagPreviewsResponse
+>
+
+export const conversationContactResource = contactResource.extend(
+  contactTagPreviewResource.shape,
+)
+export type ConversationContactResource = z.infer<
+  typeof conversationContactResource
+>
+
 export const listConversationsItemResource = conversationResource.extend({
   recentParticipants: z
     .array(conversationParticipantResource)
@@ -116,7 +220,7 @@ export const listConversationsItemResource = conversationResource.extend({
     ),
   contactInboxes: z.array(conversationContactInboxResource),
   messages: z.array(messageResourceWithRelations),
-  contact: contactResource.nullable(),
+  contact: conversationContactResource.nullable(),
   assignedUser: userResource.nullable(),
   assignedInboxTeam: inboxTeamResource.nullable(),
 })

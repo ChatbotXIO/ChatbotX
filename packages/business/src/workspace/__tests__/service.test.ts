@@ -23,17 +23,29 @@ const mocks = vi.hoisted(() => ({
   purgeWorkspaceHeavyData: vi.fn(),
   purgeWorkspaceActivity: vi.fn(),
   purgeWorkspacePosts: vi.fn(),
+  purgeWorkspaceExportFiles: vi.fn(),
   dispatchAuditRecord: vi.fn(),
   hasLiveUninstallTouchingWorkspace: vi.fn(async () => false),
+  bumpTemplateStoreVersion: vi.fn(async () => undefined),
+  lockTenantStore: vi.fn(async () => undefined),
+  hasListingsForWorkspace: vi.fn(async () => true),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
   ...(await importOriginal<
     typeof import("@chatbotx.io/database/repositories")
   >()),
+  templateStoreRepository: {
+    lockTenantStore: mocks.lockTenantStore,
+    hasListingsForWorkspace: mocks.hasListingsForWorkspace,
+  },
   templateUninstallStateRepository: {
     hasLiveUninstallTouchingWorkspace: mocks.hasLiveUninstallTouchingWorkspace,
   },
+}))
+
+vi.mock("../../template/store-cache", () => ({
+  bumpTemplateStoreVersion: mocks.bumpTemplateStoreVersion,
 }))
 
 vi.mock("@chatbotx.io/analytics", () => ({
@@ -203,6 +215,12 @@ vi.mock("../../contact-activity/service", () => ({
   },
 }))
 
+vi.mock("../../export-file/service", () => ({
+  exportFileService: {
+    purgeWorkspace: mocks.purgeWorkspaceExportFiles,
+  },
+}))
+
 vi.mock("../../contact-inbox-post/service", () => ({
   contactInboxPostService: {
     purgeWorkspace: mocks.purgeWorkspacePosts,
@@ -283,11 +301,22 @@ beforeEach(() => {
   )
   mocks.purgeWorkspaceHeavyData.mockReset()
   mocks.purgeWorkspaceHeavyData.mockResolvedValue(0)
+  mocks.purgeWorkspaceExportFiles.mockReset()
+  mocks.purgeWorkspaceExportFiles.mockResolvedValue({
+    complete: true,
+    deleted: 0,
+  })
   mocks.purgeWorkspacePosts.mockReset()
   mocks.purgeWorkspacePosts.mockResolvedValue({ complete: true, deleted: 0 })
   mocks.purgeWorkspaceActivity.mockReset()
   mocks.purgeWorkspaceActivity.mockResolvedValue({ complete: true, deleted: 0 })
   mocks.dispatchAuditRecord.mockReset()
+  mocks.bumpTemplateStoreVersion.mockReset()
+  mocks.bumpTemplateStoreVersion.mockResolvedValue(undefined)
+  mocks.lockTenantStore.mockReset()
+  mocks.lockTenantStore.mockResolvedValue(undefined)
+  mocks.hasListingsForWorkspace.mockReset()
+  mocks.hasListingsForWorkspace.mockResolvedValue(true)
 
   mocks.workspaceInsert.mockReturnValue({
     values: mocks.workspaceInsertValues.mockReturnValue({
@@ -436,6 +465,77 @@ describe("WorkspaceService.purgeDueScheduled", () => {
     expect(mocks.workspaceDelete).not.toHaveBeenCalled()
   })
 
+  test("locks the tenant's store, checks for listings, deletes, then bumps last, in the same transaction", async () => {
+    setupPurgeTransactions([{ id: "w1", ownerId: "o1", tenantId: "t1" }])
+    mocks.purgeWorkspaceHeavyData.mockResolvedValue(0)
+    const order: string[] = []
+    mocks.lockTenantStore.mockImplementation(() => {
+      order.push("lock")
+      return Promise.resolve(undefined)
+    })
+    mocks.hasListingsForWorkspace.mockImplementation(() => {
+      order.push("check")
+      return Promise.resolve(true)
+    })
+    mocks.workspaceDelete.mockImplementation(() => {
+      order.push("delete")
+      return {
+        where: () => ({
+          returning: () => Promise.resolve([{ id: "w1" }]),
+        }),
+      }
+    })
+    mocks.resourceDeletionLog.findPendingId.mockResolvedValue("log-1")
+    mocks.resourceDeletionLog.completePending.mockImplementation(() => {
+      order.push("complete-log")
+      return Promise.resolve(1)
+    })
+    mocks.bumpTemplateStoreVersion.mockImplementation(() => {
+      order.push("bump")
+      return Promise.resolve(undefined)
+    })
+
+    await workspaceService.purgeDueScheduled()
+
+    expect(order).toEqual(["lock", "check", "delete", "complete-log", "bump"])
+    expect(mocks.bumpTemplateStoreVersion).toHaveBeenCalledWith(
+      "t1",
+      expect.anything(),
+    )
+  })
+
+  test("does not bump when the workspace had no store listing", async () => {
+    setupPurgeTransactions([{ id: "w1", ownerId: "o1", tenantId: "t1" }])
+    mocks.purgeWorkspaceHeavyData.mockResolvedValue(0)
+    mocks.hasListingsForWorkspace.mockResolvedValue(false)
+    mocks.workspaceDelete.mockReturnValue({
+      where: () => ({
+        returning: () => Promise.resolve([{ id: "w1" }]),
+      }),
+    })
+
+    await workspaceService.purgeDueScheduled()
+
+    expect(mocks.lockTenantStore).toHaveBeenCalledWith("t1", expect.anything())
+    expect(mocks.hasListingsForWorkspace).toHaveBeenCalledWith(
+      "w1",
+      expect.anything(),
+    )
+    expect(mocks.bumpTemplateStoreVersion).not.toHaveBeenCalled()
+  })
+
+  test("does not bump when the Workspace delete removed nothing", async () => {
+    setupPurgeTransactions([{ id: "w1", ownerId: "o1", tenantId: "t1" }])
+    mocks.purgeWorkspaceHeavyData.mockResolvedValue(0)
+    mocks.workspaceDelete.mockReturnValue({
+      where: () => ({ returning: () => Promise.resolve([]) }),
+    })
+
+    await workspaceService.purgeDueScheduled()
+
+    expect(mocks.bumpTemplateStoreVersion).not.toHaveBeenCalled()
+  })
+
   test("skips a workspace that was rescheduled before its fence is acquired", async () => {
     const claimedRows = [{ id: "w1", ownerId: "o1", tenantId: "t1" }]
     const execute = vi
@@ -557,6 +657,26 @@ describe("WorkspaceService.purgeDueScheduled", () => {
       }),
       "workspace-purge: teardown failed, deferring to next run",
     )
+  })
+
+  test("defers a fenced workspace when its export file drain is incomplete", async () => {
+    const claimedRows = [{ id: "w1", ownerId: "o1", tenantId: "t1" }]
+    setupPurgeTransactions(claimedRows)
+    mocks.purgeWorkspaceExportFiles.mockResolvedValue({
+      complete: false,
+      deleted: 3,
+    })
+
+    await expect(
+      workspaceService.purgeDueScheduled({ chunkSize: 1, maxChunks: 1 }),
+    ).resolves.toBe(0)
+
+    expect(mocks.purgeWorkspaceExportFiles).toHaveBeenCalledWith({
+      deadlineAt: expect.any(Number),
+      workspaceId: "w1",
+    })
+    expect(mocks.workspaceDelete).not.toHaveBeenCalled()
+    expect(mocks.purgeWorkspacePosts).not.toHaveBeenCalled()
   })
 
   test("defers a fenced workspace when its post drain is incomplete", async () => {

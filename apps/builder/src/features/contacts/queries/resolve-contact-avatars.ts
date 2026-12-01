@@ -1,9 +1,9 @@
 import {
   contactInboxService,
   resolveContactAvatarUrl,
-  resolveTenantSettings,
 } from "@chatbotx.io/business"
-import { toPublicStorageUrl } from "@chatbotx.io/business/utils"
+import type { ContactInboxModel } from "@chatbotx.io/database/types"
+import { createAvatarFinalizer } from "./avatar-finalizer"
 
 type ContactWithAvatar = {
   id: string
@@ -18,19 +18,26 @@ type ContactWithAvatar = {
 export async function resolveContactAvatars<T extends ContactWithAvatar>(
   contacts: readonly T[],
   workspaceId: string,
-  options: { publicUrls?: boolean } = {},
+  options: {
+    publicUrls?: boolean
+    /**
+     * The contacts' inbox rows when the caller already loaded them (all of
+     * them, for every contact given); skips the extra query.
+     */
+    contactInboxes?: readonly ContactInboxModel[]
+  } = {},
 ): Promise<T[]> {
-  const storageUrl = options.publicUrls
-    ? (await resolveTenantSettings({ workspaceId })).storageUrl
-    : null
-  const finalize = (key: string) =>
-    storageUrl ? toPublicStorageUrl(key, storageUrl) : key
-
-  const contactInboxes = await contactInboxService.listByContactIds({
-    workspaceId,
-    contactIds: contacts.map((contact) => contact.id),
-  })
-  const contactInboxesByContactId = new Map<string, typeof contactInboxes>()
+  if (contacts.length === 0) {
+    return []
+  }
+  const finalize = createAvatarFinalizer(workspaceId, options)
+  const contactInboxes =
+    options.contactInboxes ??
+    (await contactInboxService.listByContactIds({
+      workspaceId,
+      contactIds: contacts.map((contact) => contact.id),
+    }))
+  const contactInboxesByContactId = new Map<string, ContactInboxModel[]>()
 
   for (const contactInbox of contactInboxes) {
     const rows = contactInboxesByContactId.get(contactInbox.contactId) ?? []

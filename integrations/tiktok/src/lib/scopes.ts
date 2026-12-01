@@ -85,7 +85,7 @@ export const TIKTOK_COMMENT_CORE_SCOPES = [
 
 export const TIKTOK_COMMENT_AUTOMATION_SCOPES = [
   ...TIKTOK_COMMENT_CORE_SCOPES,
-  // `business/videos/list/`: the caption, thumbnail and share url behind the
+  // `business/video/list/`: the caption, thumbnail and share url behind the
   // post card an Inbox comment conversation sits on, and what a post picker
   // would read if one is built. Approved after the comment scopes, so every
   // connection made before then lacks it until its owner re-authorizes —
@@ -108,7 +108,7 @@ export const TIKTOK_COMMENT_AUTOMATION_SCOPES = [
 export const TIKTOK_COMMENT_SCOPES_PENDING_APPROVAL = [] as const
 
 /**
- * Whether this connection may call `business/videos/list/`.
+ * Whether this connection may call `business/video/list/`.
  *
  * The scope is approved and requested, but a grant is per-connection: every
  * account that authorized before the approval carries a scope list without it —

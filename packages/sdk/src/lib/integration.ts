@@ -16,6 +16,7 @@ import type {
   BulkThreadControlLimits,
   BulkThreadControlResult,
   ChannelLiveBroadcast,
+  ChannelPostCommentPage,
   ChannelPostDetails,
   ChannelPostListItem,
   ChannelPostListPage,
@@ -588,6 +589,19 @@ export type PostHandlers<IAuth extends AuthValue> = {
     { ctx: Context<IAuth>; data: { postId: string } },
     ChannelPostLiveState
   >
+  /**
+   * One page of every comment and reply on a post, behind an opaque cursor
+   * (omit it for the first page). A channel returns a complete traversal: the
+   * caller pages until `nextCursor` is `null`. Errors are thrown, never
+   * swallowed, so the caller can tell a rate limit from a missing permission;
+   * a cursor the channel did not issue throws a `PAYLOAD_INVALID`
+   * `ChannelError`. A channel whose API cannot read a post's comments does not
+   * implement it.
+   */
+  listComments?: Handler<
+    { ctx: Context<IAuth>; data: { postId: string; cursor?: string } },
+    ChannelPostCommentPage
+  >
 }
 
 export type IChannel<
@@ -605,6 +619,17 @@ export type IChannel<
 // ---------------------------------------------------------------------------
 // Integration definition
 // ---------------------------------------------------------------------------
+
+/**
+ * How a channel recognises a webhook that only echoes the business's own
+ * sends, so the shared webhook request log can skip it.
+ */
+export type WebhookEchoDetector = {
+  /** Substrings every echo body contains; a body with none is never parsed. */
+  markers: readonly string[]
+  /** True when every event in the parsed body is an echo. */
+  isEchoOnly: (payload: unknown) => boolean
+}
 
 export type IntegrationDefinition<
   IConfig extends BaseConfig,
@@ -626,6 +651,8 @@ export type IntegrationDefinition<
    * successful send treated as the delivery moment.
    */
   deliveryReceipts?: boolean
+  /** Declared by a channel whose provider echoes the business's own sends. */
+  webhookEcho?: WebhookEchoDetector
   handleRequest: Handler<
     HandleRequestProps<IConfig>,
     Oauth2AuthValue | string | number
@@ -715,6 +742,10 @@ export class Integration<
 
   get deliveryReceipts(): boolean {
     return this.props.deliveryReceipts === true
+  }
+
+  get webhookEcho(): WebhookEchoDetector | undefined {
+    return this.props.webhookEcho
   }
 
   get disconnect(): T["disconnect"] {
@@ -837,6 +868,13 @@ export class Integration<
     } catch (error) {
       if (error instanceof AuthException && this.props.refreshAuth) {
         ctx = await this.refreshAndPersist(ctx, { force: true })
+        // Without this line a token the provider rejected and the refresh that
+        // recovered it leave no trace, so operators cannot tell a self-healed
+        // channel from one that never failed.
+        sdkLogger.info(
+          { integration: this.name, reason: error.message },
+          "Access token rejected; refreshed it and retrying the call",
+        )
         return await handler({ ...(props as object), ctx })
       }
       throw error
@@ -953,6 +991,7 @@ export class Integration<
     throw new AuthRefreshException(
       `Integration "${this.name}" auth refresh failed after ${attempts} attempt(s).`,
       lastError,
+      isTerminal,
     )
   }
 }

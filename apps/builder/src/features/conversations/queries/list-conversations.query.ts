@@ -2,6 +2,7 @@ import {
   type ConversationParticipantPreview,
   conversationService,
   resolveContactAvatarUrl,
+  tagService,
 } from "@chatbotx.io/business"
 import { resolveAdReferral } from "@chatbotx.io/business/ads-conversion/channel-fields"
 import { notFoundException } from "@chatbotx.io/business/errors"
@@ -11,17 +12,24 @@ import {
   createMessageRepository,
   recentParticipantsRelation,
 } from "@chatbotx.io/database/repositories"
+import type { ContactTagPreview } from "@chatbotx.io/database/repositories/tag"
 import { userColumnsWithoutSecrets } from "@chatbotx.io/database/repositories/user-columns"
 import type {
   ContactInboxOperationalModel,
   InboxModel,
 } from "@chatbotx.io/database/types"
+import { resolveConversationMessagingWindow } from "@chatbotx.io/sdk"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { endOfHour } from "date-fns"
 import z from "zod"
+import {
+  type AvatarFinalizer,
+  createAvatarFinalizer,
+} from "@/features/contacts/queries/avatar-finalizer"
 import type { ListConversationsRequest } from "@/features/conversations/schema/query"
 import { decodeCursor, encodeCursor } from "@/lib/pagination"
 import { mapConversationParticipants } from "../lib/map-participants"
+import { ROW_TAG_PREVIEW_LIMIT } from "../lib/tag-preview"
 import type {
   ConversationCompactContactInboxResource,
   ConversationContactInboxResource,
@@ -41,9 +49,24 @@ const DEFAULT_PER_PAGE = 20
 // same `conversationContactInboxResource` shape (output validation requires
 // this). The explicit projection keeps internal jsonb columns out of the
 // response object entirely rather than relying on output validation to strip them.
+const resolveContactInboxMessagingWindow = (
+  contactInbox: ContactInboxOperationalModel,
+  conversationSourceId: string | null,
+) =>
+  resolveConversationMessagingWindow({
+    channel: contactInbox.channel,
+    sourceId: conversationSourceId,
+    lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
+  })
+
 const mapConversationContactInbox = (
   contactInbox: ContactInboxOperationalModel & { inbox: InboxModel },
+  conversationSourceId: string | null,
 ) => ({
+  messagingWindow: resolveContactInboxMessagingWindow(
+    contactInbox,
+    conversationSourceId,
+  ),
   id: contactInbox.id,
   contactId: contactInbox.contactId,
   inboxId: contactInbox.inboxId,
@@ -52,6 +75,8 @@ const mapConversationContactInbox = (
   sourceId: contactInbox.sourceId,
   sourceUserId: contactInbox.sourceUserId,
   sourceUsername: contactInbox.sourceUsername,
+  followsBusiness: contactInbox.followsBusiness,
+  followerCount: contactInbox.followerCount,
   language: contactInbox.language,
   lastMessageAt: contactInbox.lastMessageAt,
   lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
@@ -62,9 +87,10 @@ const mapConversationContactInboxes = (
   contactInboxes: readonly (ContactInboxOperationalModel & {
     inbox: InboxModel
   })[],
+  conversationSourceId: string | null,
 ): ConversationContactInboxResource[] =>
   contactInboxes.map((contactInbox) => ({
-    ...mapConversationContactInbox(contactInbox),
+    ...mapConversationContactInbox(contactInbox, conversationSourceId),
     inbox: contactInbox.inbox,
     adReferral: resolveAdReferral(contactInbox.referral),
     googleAdsClick: resolveGoogleAdsClick(contactInbox.referral),
@@ -83,9 +109,10 @@ const mapCompactConversationContactInboxes = (
   contactInboxes: readonly (ContactInboxOperationalModel & {
     inbox: InboxModel
   })[],
+  conversationSourceId: string | null,
 ): ConversationCompactContactInboxResource[] =>
   contactInboxes.map((contactInbox) => ({
-    ...mapConversationContactInbox(contactInbox),
+    ...mapConversationContactInbox(contactInbox, conversationSourceId),
     inbox: {
       id: contactInbox.inbox.id,
       name: contactInbox.inbox.name,
@@ -104,26 +131,66 @@ const withRecentParticipants = <
   recentParticipants: mapConversationParticipants(conversationParticipants),
 })
 
-const resolveConversationContact = async <T extends { avatar: string | null }>(
-  contact: T | null,
-  contactInboxes: readonly (ContactInboxOperationalModel & {
-    inbox: InboxModel
-  })[],
+type ConversationContactInbox = ContactInboxOperationalModel & {
+  inbox: InboxModel
+}
+
+const NO_TAGS: ContactTagPreview = { tagCount: 0, tagPreview: [] }
+
+/**
+ * The tag preview of every contact on a page, in one batched read (a constant
+ * two queries however many rows the page has).
+ */
+const loadTagPreviews = async (
   workspaceId: string,
-): Promise<T | null> => {
-  if (!contact) {
-    return null
+  contacts: readonly ({ id: string } | null | undefined)[],
+): Promise<Map<string, ContactTagPreview>> => {
+  const contactIds = contacts.flatMap((contact) =>
+    contact ? [contact.id] : [],
+  )
+  if (contactIds.length === 0) {
+    return new Map()
   }
-  return {
-    ...contact,
-    avatar: await resolveContactAvatarUrl(
-      {
-        workspaceId,
-        contact,
-        contactInboxes,
-      },
-      (key) => key,
-    ),
+  return await tagService.listTagPreviewsByContactIds({
+    workspaceId,
+    contactIds,
+    limit: ROW_TAG_PREVIEW_LIMIT,
+  })
+}
+
+/**
+ * Resolves a conversation's contact avatar. One contact often shows up in
+ * several conversations of a page (a DM plus its comment threads); the avatar
+ * for the same contact and contact inboxes is resolved once and shared, not
+ * once per conversation.
+ */
+const createConversationContactResolver = (
+  workspaceId: string,
+  finalize: AvatarFinalizer,
+  tagPreviews: ReadonlyMap<string, ContactTagPreview>,
+) => {
+  const avatars = new Map<string, Promise<string | null>>()
+  return async <T extends { id: string; avatar: string | null }>(
+    contact: T | null,
+    contactInboxes: readonly ConversationContactInbox[],
+  ): Promise<(T & ContactTagPreview) | null> => {
+    if (!contact) {
+      return null
+    }
+    const key = [contact.id, ...contactInboxes.map((ci) => ci.id)].join(":")
+    let avatar = avatars.get(key)
+    if (!avatar) {
+      avatar = resolveContactAvatarUrl(
+        { workspaceId, contact, contactInboxes },
+        finalize,
+      )
+      avatars.set(key, avatar)
+    }
+    return {
+      ...contact,
+      avatar: await avatar,
+      ...(tagPreviews.get(contact.id) ?? NO_TAGS),
+    }
   }
 }
 
@@ -138,6 +205,9 @@ type ListConversationsAccess = {
   /** Restricts the list to a member's chat scope (mobile API only). */
   scopeWhere?: Record<string, unknown>
   view?: "compact" | "full"
+  /** Return contact avatars as absolute URLs (public API) instead of storage
+   * keys (builder UI); see `createAvatarFinalizer`. */
+  publicUrls?: boolean
 }
 
 export function listConversations(
@@ -193,24 +263,36 @@ export async function listConversations(
 
   // ── Shard-aware message lookups (parallelized) ──────────────────────────
   const messageRepository = await createMessageRepository()
-  const lastMessagesResults = await Promise.all(
-    page.map((c) => {
-      // Anchor on this conversation's own lastActivityAt, not a contactInbox's
-      // lastMessageAt — a contact's ContactInbox is shared across their DM and
-      // every comment-thread conversation, so its lastMessageAt reflects
-      // whichever of those was most recently active, not this specific one.
-      // Using the wrong (later) anchor excludes this conversation's real last
-      // message from the sharded time window, returning an empty preview.
-      // Don't bail when lastActivityAt is missing: historical imports populate
-      // messages but never set it, so bailing hid the last-message preview.
-      // resolveLastMessageSinceTime falls back to a full-history scan instead.
-      return messageRepository.findLastByConversation(c.id, {
-        attachmentCountOnly: true,
-        limit: 1,
-        sinceTime: resolveLastMessageSinceTime(c.lastActivityAt),
-        workspaceId,
-      })
-    }),
+  // The tag previews are one batched read, independent of the message lookups.
+  const [lastMessagesResults, tagPreviews] = await Promise.all([
+    Promise.all(
+      page.map((c) => {
+        // Anchor on this conversation's own lastActivityAt, not a contactInbox's
+        // lastMessageAt — a contact's ContactInbox is shared across their DM and
+        // every comment-thread conversation, so its lastMessageAt reflects
+        // whichever of those was most recently active, not this specific one.
+        // Using the wrong (later) anchor excludes this conversation's real last
+        // message from the sharded time window, returning an empty preview.
+        // Don't bail when lastActivityAt is missing: historical imports populate
+        // messages but never set it, so bailing hid the last-message preview.
+        // resolveLastMessageSinceTime falls back to a full-history scan instead.
+        return messageRepository.findLastByConversation(c.id, {
+          attachmentCountOnly: true,
+          limit: 1,
+          sinceTime: resolveLastMessageSinceTime(c.lastActivityAt),
+          workspaceId,
+        })
+      }),
+    ),
+    loadTagPreviews(
+      workspaceId,
+      page.map((c) => c.contact),
+    ),
+  ])
+  const resolveContact = createConversationContactResolver(
+    workspaceId,
+    createAvatarFinalizer(workspaceId, { publicUrls: access.publicUrls }),
+    tagPreviews,
   )
 
   const lastMessagesByConversationId = new Map(
@@ -245,13 +327,10 @@ export async function listConversations(
           const lastMessage = lastMessagesByConversationId.get(c.id)
           return {
             ...withRecentParticipants(c),
-            contact: await resolveConversationContact(
-              c.contact ?? null,
-              c.contactInboxes,
-              workspaceId,
-            ),
+            contact: await resolveContact(c.contact ?? null, c.contactInboxes),
             contactInboxes: mapCompactConversationContactInboxes(
               c.contactInboxes,
+              c.sourceId,
             ),
             assignedUser: c.assignedUser ?? null,
             assignedInboxTeam: c.assignedInboxTeam ?? null,
@@ -269,12 +348,11 @@ export async function listConversations(
         const lastMessage = lastMessagesByConversationId.get(c.id)
         return {
           ...withRecentParticipants(c),
-          contact: await resolveConversationContact(
-            c.contact ?? null,
+          contact: await resolveContact(c.contact ?? null, c.contactInboxes),
+          contactInboxes: mapConversationContactInboxes(
             c.contactInboxes,
-            workspaceId,
+            c.sourceId,
           ),
-          contactInboxes: mapConversationContactInboxes(c.contactInboxes),
           assignedUser: c.assignedUser ?? null,
           assignedInboxTeam: c.assignedInboxTeam ?? null,
           messages: lastMessage ? [lastMessage] : [],
@@ -289,6 +367,7 @@ export async function listConversations(
 
 export const findConversation = async (
   input: FindConversationRequest,
+  options: { publicUrls?: boolean } = {},
 ): Promise<FindConversationResponse> => {
   const conversation = await conversationService.findWithFullRelations({
     where: input,
@@ -298,9 +377,8 @@ export const findConversation = async (
   }
 
   const messageRepository = await createMessageRepository()
-  const lastMessages = await messageRepository.findLastByConversation(
-    conversation.id,
-    {
+  const [lastMessages, tagPreviews] = await Promise.all([
+    messageRepository.findLastByConversation(conversation.id, {
       attachmentCountOnly: true,
       messageTypes: ["incoming", "outgoing"],
       limit: 1,
@@ -314,19 +392,21 @@ export const findConversation = async (
         endOfHour,
       ),
       workspaceId: input.workspaceId,
-    },
-  )
+    }),
+    loadTagPreviews(input.workspaceId, [conversation.contact]),
+  ])
 
   return {
     data: {
       ...withRecentParticipants(conversation),
-      contact: await resolveConversationContact(
-        conversation.contact,
-        conversation.contactInboxes,
+      contact: await createConversationContactResolver(
         input.workspaceId,
-      ),
+        createAvatarFinalizer(input.workspaceId, options),
+        tagPreviews,
+      )(conversation.contact, conversation.contactInboxes),
       contactInboxes: mapConversationContactInboxes(
         conversation.contactInboxes,
+        conversation.sourceId,
       ),
       messages: lastMessages.length > 0 ? [lastMessages[0]] : [],
     },

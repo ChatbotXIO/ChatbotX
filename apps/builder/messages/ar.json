@@ -151,7 +151,7 @@
     "clone": "استنساخ",
     "remove": "إزالة",
     "restore": "استعادة",
-    "loadMore": "Load more",
+    "loadMore": "تحميل المزيد",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
@@ -543,8 +543,10 @@
       "close": "إغلاق",
       "options": "الخيارات المتاحة",
       "remove": "إزالة",
-      "filterHint": "لا تحتسب عوامل التصفية إلا الأحداث المسجلة بعد إضافة التصفية: الأحداث الأقدم بلا صندوق وارد، وأحداث البوت والمحادثات الأقدم بلا قناة أيضًا. الكل يحتسب كل شيء دائمًا.",
       "tooManyInboxes": "اختر {max} صندوق وارد كحد أقصى، أو حدد الكل."
+    },
+    "sections": {
+      "posts": "المنشورات"
     }
   },
   "flowAnalytics": {
@@ -1853,6 +1855,20 @@
       "externalId": "المعرّف الخارجي",
       "channelId": "معرّف القناة",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "يتابع النشاط التجاري",
+      "followerCount": "المتابعون",
+      "yes": "نعم",
+      "no": "لا",
+      "messagingWindow": {
+        "label": "نافذة المراسلة",
+        "open": "مفتوحة • {time}",
+        "humanAgentOpen": "نافذة الوكيل البشري • {time}",
+        "closed": "مغلقة",
+        "tooltip": "يُسمح بالرد خلال 24 ساعة من آخر رسالة للعميل.",
+        "tooltipHumanAgent": "يُسمح بالرد خلال 24 ساعة من آخر رسالة للعميل. بعد ذلك يمكن لوكيل بشري الرد حتى 7 أيام."
+      }
     },
     "flow": {
       "label": "المسار"
@@ -3318,7 +3334,8 @@
       "moreOptions": "خيارات إضافية",
       "findPlacesNearMe": "البحث عن أماكن بالقرب مني",
       "callPhoneNumber": "الاتصال برقم هاتف",
-      "copyText": "نسخ النص"
+      "copyText": "نسخ النص",
+      "sendChannelPost": "إرسال منشور"
     },
     "externalRequest": {
       "errors": {
@@ -3659,6 +3676,32 @@
       "limitHint": "حتى {max} حرفًا بعد ملء المتغيرات.",
       "fallbackHint": "في القنوات التي لا يمكنها نسخ النص، تتلقى جهة الاتصال هذا النص كرد بدلاً من ذلك.",
       "viewerTitle": "ينسخ هذا النص"
+    },
+    "sendChannelPost": {
+      "title": "إرسال منشور",
+      "description": "اختر أحد منشوراتك لإرساله إلى العميل.",
+      "inbox": "صندوق الوارد",
+      "inboxPlaceholder": "اختر صندوق وارد",
+      "noInboxes": "اربط صندوق وارد Instagram أو Messenger لإرسال المنشورات.",
+      "search": "البحث في المنشورات",
+      "empty": "لا توجد منشورات لصندوق الوارد هذا بعد.",
+      "loadError": "تعذّر تحميل المنشورات.",
+      "retry": "إعادة المحاولة",
+      "loadMore": "تحميل المزيد",
+      "select": "اختر منشورًا",
+      "unavailable": "هذا المنشور لم يعد متاحًا.",
+      "noCaption": "بدون وصف",
+      "openPost": "فتح المنشور",
+      "sendFailed": "تعذّر إرسال المنشور.",
+      "reasons": {
+        "typeNotShareable": "لا يمكن إرسال هذا النوع من المنشورات هنا",
+        "linkUnavailable": "ليس لهذا المنشور رابط لإرساله",
+        "linkTooLong": "الرابط أطول من أن يُرسل",
+        "shareUnsupported": "لا تستطيع هذه القناة إرسال المنشورات",
+        "postNotFound": "لم يعد هذا المنشور موجودًا",
+        "inboxMismatch": "ينتمي هذا المنشور إلى صندوق وارد آخر"
+      },
+      "noMatch": "لا توجد منشورات تطابق بحثك."
     }
   },
   "folders": {
@@ -4072,13 +4115,13 @@
       },
       "channelFilter": {
         "label": "القناة",
-        "allAccounts": "كل الحسابات",
         "allChannels": "جميع القنوات"
       },
       "retarget": "إعادة الاستهداف",
       "thoseWhoPurchased": "من قاموا بالشراء",
       "thoseWhoStartedConversation": "من بدؤوا محادثة",
       "sendWhatsappBroadcast": "إرسال بث WhatsApp",
+      "singleInboxActionsHint": "يعمل التصدير وإعادة الاستهداف على صندوق وارد واحد في كل مرة. اختر صندوق وارد واحدًا لاستخدامهما.",
       "retargetOnChannel": "استهداف مجدد على {channel}",
       "from": "من",
       "to": "إلى",
@@ -4528,7 +4571,7 @@
     "tabs": {
       "label": "أقسام الصفحة الرئيسية",
       "backToTemplates": "العودة إلى القوالب",
-      "templates": "القوالب"
+      "templates": "قوالب فيروسية"
     }
   },
   "notFound": {
@@ -4582,6 +4625,7 @@
     "sendFailed": "فشل الإرسال",
     "repliedToStory": "رد على قصتك",
     "sentAttachments": "تم إرسال {count, plural, one {مرفق واحد} other {# مرفقات}}",
+    "sentPost": "تم إرسال منشور",
     "deleteComment": "حذف التعليق",
     "deleteCommentConfirmation": "هل أنت متأكد من رغبتك في حذف هذا التعليق؟ ستُحذف ردوده أيضًا من صندوق الوارد ومن Facebook. لا يمكن التراجع عن هذا الإجراء.",
     "deleteMessageSuccess": "تم حذف الرسالة",
@@ -4771,7 +4815,8 @@
       "continue": "متابعة الإرسال",
       "discard": "تجاهل الرسائل في قائمة الانتظار",
       "dismiss": "تجاهل"
-    }
+    },
+    "sendChannelPostPostRequired": "اختر منشورًا لإرساله."
   },
   "instagram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Instagram.",
@@ -5019,6 +5064,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5397,7 +5447,8 @@
       "usefulLinks": "روابط مفيدة",
       "conversionsApi": "تحسين الإعلانات",
       "settings": "الإعدادات",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "وكيل الذكاء الاصطناعي (Meta)"
     },
     "accountHealths": {
       "title": "إدارة حساب WhatsApp",
@@ -7134,8 +7185,17 @@
       "allowEdit": "السماح بالتعديل بعد التثبيت",
       "allowDelete": "السماح بالحذف بعد التثبيت",
       "publisherName": "اسم الناشر",
-      "youtubeVideoId": "معرّف فيديو يوتيوب",
-      "youtubeVideoIdDescription": "المعرّف المكوَّن من 11 حرفًا من رابط الفيديو، مثل \"xxxxxxxxxxx\" في youtube.com/watch?v=xxxxxxxxxxx",
+      "video": "فيديو الغلاف",
+      "videoDescription": "الصق رابط فيديو من YouTube أو Vimeo أو Streamable أو Cloudinary، أو رمز التضمين من تلك المنصة. اتركه فارغًا إن لم يكن هناك فيديو.",
+      "videoEmpty": "الصق رابط فيديو أدناه لمعاينته هنا.",
+      "videoOrientationNote": "يتم اكتشاف اتجاه الفيديو (أفقي أو عمودي) عند الحفظ.",
+      "videoPreviewTitle": "معاينة الفيديو",
+      "videoErrors": {
+        "tooLong": "رابط الفيديو أو رمز التضمين طويل جدًا",
+        "invalidUrl": "أدخل رابط فيديو https صالحًا أو رمز تضمين صالحًا",
+        "unsupportedProvider": "يُدعم فقط فيديو YouTube وVimeo وStreamable وCloudinary",
+        "invalidVideoId": "لا يحتوي رابط الفيديو على فيديو صالح"
+      },
       "testLink": "رابط الاختبار",
       "imageUrl": "صورة الغلاف",
       "installBehavior": "سلوك التثبيت",
@@ -7199,6 +7259,7 @@
     "locked": {
       "flowBanner": "هذا التدفق مثبّت من قالب للعرض فقط. يمكنك الاطلاع عليه ولكن لا يمكن تعديله.",
       "badge": "للعرض فقط",
+      "tagEditorBanner": "تم تثبيت هذا من قالب للعرض فقط. يمكن تغيير اللون فقط.",
       "editorBanner": "تم تثبيت هذا من قالب للعرض فقط. يمكنك الاطلاع عليه ولكن لا يمكن تعديله.",
       "badgeHint": "تم التثبيت من قالب للعرض فقط"
     },
@@ -7894,6 +7955,28 @@
   "contactAdReferrals": {
     "title": "سجل الإعلانات",
     "empty": "لم تُسجَّل نقرات على الإعلانات لجهة الاتصال هذه بعد."
+  },
+  "contactTouchpoints": {
+    "title": "انضم عبر",
+    "empty": "لا توجد مشاركات مسجلة لهذا العميل بعد.",
+    "kinds": {
+      "postComment": "تعليق على منشور",
+      "form": "نموذج"
+    },
+    "details": {
+      "played": "{count, plural, one {# مرة لعب} other {# مرات لعب}}",
+      "lastPrize": "آخر جائزة: {prize}",
+      "score": "النتيجة: {score}",
+      "completed": "مكتمل",
+      "inProgress": "قيد التنفيذ",
+      "submissions": "{count, plural, one {# إرسال} other {# عمليات إرسال}}",
+      "pollChoice": "صوّت لصالح {name}",
+      "leads": "{count, plural, one {# عميل محتمل} other {# عملاء محتملين}}",
+      "requests": "{count, plural, one {# طلب} other {# طلبات}}",
+      "replies": "{count, plural, one {# رد} other {# ردود}}",
+      "visits": "{count, plural, one {# زيارة} other {# زيارات}}",
+      "clicks": "{count, plural, one {# نقرة} other {# نقرات}}"
+    }
   },
   "contactBroadcasts": {
     "empty": "لم يُرسل أي بث إلى جهة الاتصال هذه بعد.",
@@ -9099,6 +9182,57 @@
         "datasetFailed": "لم تسمح Meta بإنشاء مجموعة بيانات عبر هذا الاتصال. تأكد من منح جميع الأذونات المطلوبة وحاول مرة أخرى.",
         "sessionExpired": "استغرق الاتصال وقتًا طويلًا أو بدأ في علامة تبويب أخرى. يرجى المحاولة مرة أخرى.",
         "failed": "تعذّر ربط Conversions API. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "manualSignal": {
+      "title": "إرسال إشارة Dataset CAPI",
+      "openLabel": "إرسال إشارة Dataset CAPI",
+      "settingsLabel": "فتح إعدادات Conversions API",
+      "signalLabel": "الإشارة *",
+      "valueLabel": "قيمة الطلب (Value) *",
+      "orderIdLabel": "معرّف الطلب (Order ID)",
+      "identifierLabel": "البريد الإلكتروني أو الهاتف",
+      "currencyLabel": "العملة",
+      "testMode": "وضع الاختبار مفعّل: تذهب الأحداث إلى Events Manager ← أحداث الاختبار وليس إلى إعلاناتك.",
+      "loadFailed": "تعذّر تحميل حالة Conversions API.",
+      "sendFailed": "تعذّر إرسال الإشارة. حاول مرة أخرى.",
+      "openAdsTab": "فتح إعدادات الإعلانات",
+      "openErrorLog": "فتح سجل الأخطاء",
+      "support": {
+        "unsupportedChannel": "قناة هذه المحادثة لا تدعم إشارات Meta Conversions API.",
+        "unsupportedLogin": "تم ربط حساب Instagram هذا عبر Instagram Business Login. اربطه عبر Facebook لإرسال الإشارات."
+      },
+      "connection": {
+        "notConnected": "واجهة Conversions API غير مربوطة بهذه القناة. اربطها من تبويب الإعلانات لإرسال الإشارات.",
+        "reconnect": "انتهت صلاحية أذونات Conversions API. أعد ربطها من تبويب الإعلانات لإرسال الإشارات."
+      },
+      "result": {
+        "sending": "لا يزال هذا الإشارة قيد الإرسال.",
+        "sent": "تم إرسال الإشارة إلى Meta.",
+        "failed": "لم تصل الإشارة إلى Meta.",
+        "unconfirmed": "لم تؤكد Meta استلام الإشارة.",
+        "alreadyRequested": "تم طلب هذه الإشارة مسبقًا."
+      },
+      "failureReason": {
+        "notConnected": "واجهة Conversions API الخاصة بالقناة غير مربوطة.",
+        "noClickId": "ليس لدى جهة الاتصال هذه نقرة على إعلان Click-to-WhatsApp.",
+        "outcomeUnknown": "انقطع التسليم وربما وصل إلى Meta. تحقق من Events Manager قبل الإرسال مرة أخرى.",
+        "expired": "لم يتم تسليم الإشارة خلال 7 أيام وتم تجاهلها.",
+        "deliveryFailed": "رفضت Meta الإشارة أو تعذّر الوصول إليها."
+      },
+      "errors": {
+        "signalNotManual": "لا يمكن إرسال هذه الإشارة يدويًا.",
+        "channelUnsupported": "هذه القناة لا تدعم إشارات Meta Conversions API.",
+        "notConnected": "واجهة Conversions API غير مربوطة بهذه القناة.",
+        "reconnectRequired": "يجب إعادة ربط Conversions API لهذه القناة.",
+        "clickIdMissing": "تتطلب إشارات WhatsApp نقرة على إعلان Click-to-WhatsApp وهي غير متوفرة لجهة الاتصال هذه.",
+        "valueInvalid": "أدخل قيمة طلب موجبة مثل 19.99.",
+        "currencyInvalid": "اختر عملة صالحة.",
+        "orderIdInvalid": "يجب أن يتكون معرّف الطلب من 1 إلى 200 حرف.",
+        "identifierRequired": "أدخل بريدًا إلكترونيًا أو رقم هاتف.",
+        "emailInvalid": "عنوان البريد الإلكتروني غير صالح.",
+        "phoneInvalid": "رقم الهاتف غير صالح لبلد مساحة العمل هذه.",
+        "idempotencyKeyConflict": "تم استخدام هذا الطلب لإشارة أخرى. غيّر أحد الحقول وحاول مرة أخرى."
       }
     }
   },
@@ -11816,7 +11950,17 @@
       "error": "تعذّر تحميل اللوحة",
       "processing": "جارٍ معالجة هذه المرحلة…",
       "moveFailed": "تعذّر نقل البطاقة",
+      "reorderNeedsManualSort": "غيّر الفرز إلى الترتيب اليدوي لإعادة ترتيب البطاقات داخل المرحلة.",
+      "dragHandle": "اسحب لنقل البطاقة",
+      "dragInstructions": "لالتقاط بطاقة، اضغط على مفتاح المسافة أو Enter على مقبض السحب. استخدم مفاتيح الأسهم لنقلها، والمسافة أو Enter لإفلاتها، وEscape للإلغاء.",
+      "announce": {
+        "pickedUp": "تم التقاط {name}.",
+        "over": "{name} فوق {stage}.",
+        "dropped": "تم إفلات {name} في {stage}.",
+        "cancelled": "تم إلغاء النقل. عادت {name} إلى مكانها."
+      },
       "sortOptions": {
+        "manualAsc": "الترتيب اليدوي",
         "createdAtDesc": "تاريخ الإنشاء (من الأحدث إلى الأقدم)",
         "createdAtAsc": "تاريخ الإنشاء (من الأقدم إلى الأحدث)",
         "updatedAtDesc": "تاريخ التحديث (من الأحدث إلى الأقدم)",
@@ -12577,14 +12721,50 @@
       "selected": "Uses AhaChat data"
     }
   },
+  "conversationPages": {
+    "label": "الصفحات التي يراسلها جهة الاتصال هذه",
+    "lastMessage": "آخر رسالة",
+    "morePages": "+{count} أخرى"
+  },
   "conversationParticipants": {
     "joined": "{names} شاركوا في المحادثة",
+    "joinedShort": "{count, plural, one {{names} انضم} other {{names} انضموا}}",
     "replied": "{name} ردّ {time}",
     "showMore": "عرض المزيد",
     "label": "من رد في هذه المحادثة",
     "unnamedMember": "عضو",
     "loadMoreFailed": "تعذّر تحميل المزيد من الأعضاء",
-    "lastMessageBy": "آخر رسالة من {name}"
+    "lastMessageBy": "آخر رسالة من {name}",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "اللون",
+    "choose": "اختر لونًا",
+    "none": "بدون",
+    "noneHint": "الوسوم بلا لون لا تظهر فوق محرر الرسائل في صندوق الوارد.",
+    "presetLabel": "اختر اللون {color}",
+    "previewLabel": "معاينة لون السمة",
+    "previewPlaceholder": "اسم الوسم"
+  },
+  "composerTags": {
+    "title": "الوسوم",
+    "searchLabel": "البحث في الوسوم",
+    "searchPlaceholder": "البحث في الوسوم",
+    "expand": "عرض الكل",
+    "collapse": "عرض أقل",
+    "loadMore": "تحميل المزيد",
+    "loadError": "تعذّر تحميل الوسوم.",
+    "noMatch": "لا توجد وسوم تطابق بحثك.",
+    "addFailed": "تعذّرت إضافة الوسم \"{name}\".",
+    "removeFailed": "تعذّرت إزالة الوسم \"{name}\".",
+    "refreshFailed": "تعذّر تحديث الوسوم. أعد التحميل لرؤية الأحدث.",
+    "disabledNoContact": "لا توجد جهة اتصال في هذه المحادثة لإضافة وسوم إليها.",
+    "disabledBlocked": "جهة الاتصال هذه محظورة، لذا لا يمكن تغيير وسومها.",
+    "disabledNoAccess": "ليس لديك صلاحية تغيير وسوم جهة الاتصال هذه."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {وسم آخر #} other {# وسوم أخرى}}"
   },
   "posts": {
     "title": "المنشورات",
@@ -12604,10 +12784,44 @@
       "menu": "تصدير",
       "rowsTitle": "تصدير قائمة المنشورات (صف لكل منشور)",
       "rowsDone": "تم تصدير قائمة المنشورات.",
-      "rowsTruncated": "تم اقتطاع القائمة عند حد المنشورات. ضيّق عوامل التصفية لتصدير الباقي."
+      "rowsTruncated": "تم اقتطاع القائمة عند حد المنشورات. ضيّق عوامل التصفية لتصدير الباقي.",
+      "sourceStored": "البيانات المحفوظة",
+      "sourceChannel": "القراءة من القناة",
+      "columns": {
+        "commentId": "معرّف التعليق",
+        "createdAt": "تاريخ الإنشاء",
+        "firstCommentAt": "وقت أول تعليق",
+        "post": "المنشور",
+        "customer": "اسم المرسل",
+        "senderId": "معرّف المرسل",
+        "hidden": "مخفي",
+        "text": "الرسالة",
+        "email": "البريد الإلكتروني",
+        "tags": "الوسوم",
+        "hasPhone": "لديه رقم هاتف",
+        "phone": "رقم الهاتف",
+        "conversationLink": "رابط المحادثة المباشرة",
+        "assignee": "المشرف المعيّن"
+      },
+      "dialog": {
+        "description": "اختر مصدر القراءة ومحتوى الملف.",
+        "source": "مصدر البيانات",
+        "columns": "الأعمدة",
+        "columnsPlaceholder": "اختر الأعمدة",
+        "dedupe": "إزالة التكرارات",
+        "dedupePhonesHint": "صف واحد لكل رقم هاتف.",
+        "dedupeEmailsHint": "صف واحد لكل عنوان بريد إلكتروني.",
+        "tags": "الوسوم",
+        "tagsHint": "يحتفظ فقط بتعليقات جهات الاتصال التي لديها كل الوسوم المحددة.",
+        "tagsMax": "اختر حتى {max} وسمًا.",
+        "tagsLoading": "جارٍ تحميل الوسوم...",
+        "noTags": "لا توجد وسوم في مساحة العمل هذه بعد.",
+        "submit": "تنزيل CSV"
+      }
     },
     "showAllPosts": "عرض المنشورات التي بلا تعليقات أيضًا",
     "noCaption": "بلا نص",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "بث مباشر",
     "empty": "لا توجد منشورات تطابق هذه الفلاتر.",
     "loadMore": "تحميل المزيد",
@@ -12701,7 +12915,9 @@
       "refreshCooldown": "تم تحديث هذا المنشور للتو. حاول مرة أخرى بعد دقيقة.",
       "downloadPhones": "تنزيل أرقام الهواتف",
       "downloadComments": "تنزيل التعليقات",
-      "viewDetails": "عرض التفاصيل"
+      "viewDetails": "عرض التفاصيل",
+      "download": "تنزيل",
+      "downloadEmails": "تنزيل رسائل البريد الإلكتروني"
     },
     "merge": {
       "title": "دمج المنشورات",
@@ -12720,7 +12936,8 @@
       "delete": "حذف التعليق",
       "confirmDelete": "انقر مرة أخرى للحذف",
       "hidden": "مخفي",
-      "unknownAuthor": "عميل غير معروف"
+      "unknownAuthor": "عميل غير معروف",
+      "repliesTo": "الردود على {name}"
     },
     "state": {
       "noChannelTitle": "لا توجد قناة متصلة",
@@ -12734,7 +12951,8 @@
       "comments": "التعليقات",
       "reactions": "التفاعلات",
       "shares": "المشاركات",
-      "phones": "تعليقات برقم هاتف"
+      "phones": "تعليقات برقم هاتف",
+      "unknown": "غير متوفر"
     },
     "tabs": {
       "posts": "المنشورات",
@@ -12816,6 +13034,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "إعادة ربط صفحة واحدة تحدّث جميع الصفحات المرتبطة بنفس تسجيل دخول Facebook.",
       "comingSoon": "غير متاح بعد",
+      "noneConnected": "لم يتم ربط أي حساب {network} بعد.",
+      "tiktokInboxHint": "يربط تعليقات الحساب ورسائله. تُدار حسابات النشر بشكل منفصل.",
+      "addPublishingAccount": "إضافة حساب نشر",
       "connectedAlready": "{count, plural, one {تم ربط # حساب. انقر لإضافة حساب آخر.} other {تم ربط # حسابات. انقر لإضافة حساب آخر.}}",
       "truncated": "عرض أول {count} صفحة فقط.",
       "tiktokTitle": "حسابات TikTok للنشر",
@@ -12865,7 +13086,7 @@
       "title": "تفاصيل المنشور",
       "caption": "النص",
       "metrics": "التفاعل",
-      "metricsUnavailable": "هذه القناة لا تُبلغ عن هذه الأرقام.",
+      "metricsUnavailable": "الرقم المعروض بـ — لم تبلغ عنه القناة بعد.",
       "views": "المشاهدات",
       "settings": "إعدادات التعليقات",
       "settingsHint": "تنطبق هذه الإعدادات على التعليقات الجديدة لهذا المنشور. لا تتغير التعليقات الموجودة.",
@@ -13287,6 +13508,24 @@
           "removed": "تمت إزالته من القناة."
         }
       }
+    },
+    "channelExport": {
+      "started": "جارٍ قراءة التعليقات من القناة. قد يستغرق ذلك بعض الوقت.",
+      "progress": "جارٍ القراءة من القناة… {count} صفًا حتى الآن.",
+      "progressEstimate": "جارٍ القراءة من القناة… {count} صفًا حتى الآن (نحو {expected} تعليق في المجموع).",
+      "ready": "الملف جاهز.",
+      "download": "تنزيل",
+      "truncated": "توقف التصدير عند حد أمان، لذا الملف غير مكتمل. صدّر عددًا أقل من المنشورات للحصول على الباقي.",
+      "forbidden": "ليس لديك إذن بتنزيل أرقام الهواتف ورسائل البريد الإلكتروني.",
+      "startFailed": "تعذّر بدء التصدير. حاول مرة أخرى.",
+      "inProgress": "بدأ التصدير للتو، حاول مرة أخرى بعد لحظات.",
+      "failure": {
+        "channelDisconnected": "القناة غير متصلة. أعد توصيلها ثم حاول مرة أخرى.",
+        "postNotFound": "لم يعد المنشور موجودًا على القناة.",
+        "notSupported": "لا يمكن قراءة تعليقات هذه القناة من القناة.",
+        "rateLimited": "طلبت القناة تقليل السرعة. حاول مرة أخرى بعد بضع دقائق.",
+        "failed": "فشل التصدير. حاول مرة أخرى."
+      }
     }
   },
   "socialAccounts": {
@@ -13434,7 +13673,12 @@
     "repeatScheduleOff": "الجدولة والنشر يُطبَّقان على كل نسخة وليس على القالب.",
     "moveMediaEarlier": "نقل للأمام",
     "moveMediaLater": "نقل للخلف",
-    "removeFromChannels": "إزالة من القنوات",
+    "removeFromAllChannels": "إزالة من جميع القنوات",
+    "removeTarget": "إزالة",
+    "removeTargetTitle": "هل تريد إزالة هذا المنشور من {destination}؟",
+    "removeTargetDescription": "تتم إزالة المنشور المنشور من {destination} على {network}. تحتفظ الوجهات الأخرى به. لا يمكن التراجع عن هذا.",
+    "removeTargetConfirm": "إزالة",
+    "removing": "جارٍ الإزالة…",
     "removeFromChannelsTitle": "هل تريد إزالة هذا المنشور من الشبكات؟",
     "removeFromChannelsDescription": "تتم إزالة المنشور المنشور من كل شبكة تدعم ذلك. أما الشبكات التي لا توفر وظيفة الحذف فتحتفظ به. لا يمكن التراجع عن ذلك.",
     "removeFromChannelsConfirm": "إزالة",
@@ -13443,6 +13687,7 @@
     "removeUnsupported": "{count, plural, one {لا يمكن إزالة # وجهة عبر واجهة الشبكة البرمجية؛ أزلها من التطبيق.} other {لا يمكن إزالة # وجهات عبر واجهات الشبكات البرمجية؛ أزلها من التطبيقات.}}",
     "removedFromChannel": "تمت الإزالة من الشبكة",
     "removalPermissionMissing": "أعد ربط هذا الحساب للسماح بحذف المنشورات.",
+    "removalQueueFailed": "تعذّر وضع الحذف في قائمة الانتظار. حاول مرة أخرى.",
     "postMessageQuotaExceeded": "تم استهلاك حصة الرسائل لهذا الحساب، لذلك لم يتم نشر هذا المنشور. قم بترقية الخطة أو انتظر فترة الفوترة التالية ثم أعد المحاولة.",
     "tiktokLoading": "جارٍ تحميل إعدادات حساب TikTok…",
     "tiktokUnavailable": "تعذّر تحميل إعدادات حساب TikTok. حاول مرة أخرى.",
@@ -13631,5 +13876,205 @@
     "postId": "معرّف المنشور",
     "commentText": "نص التعليق",
     "commentId": "معرّف التعليق"
+  },
+  "metaBusinessAgent": {
+    "title": "وكيل Meta AI",
+    "adminOnly": "يمكن للمشرفين الرئيسيين في مساحة العمل فقط تغيير هذا.",
+    "done": "تم",
+    "checkAgain": "تحقق مرة أخرى",
+    "note": "عند التفعيل، يجيب Meta AI عن المحادثات الجديدة أولاً. يمكن لفريقك تولّي أي محادثة من صندوق الوارد. تبقى الملفات والمواقع الإلكترونية والخيارات المتقدمة في <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "مفعّل",
+      "off": "متوقف",
+      "testNumbers": "أرقام الاختبار فقط",
+      "liveDescription": "يجيب عن استفسارات العملاء على هذا الرقم. يمكن لفريقك تولّي أي محادثة من صندوق الوارد.",
+      "offDescription": "تم إعداده واختباره، لكنه لا يجيب العملاء بعد. فعّله عندما تكون راضياً عن الإجابات.",
+      "testNumbersDescription": "يجيب عن أرقام الاختبار فقط. فعّله للإجابة عن جميع العملاء.",
+      "progress": "اكتمل {done} من 4",
+      "goLive": "تفعيل",
+      "turnOff": "إيقاف"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "دع Meta AI يجيب عملاءك",
+        "description": "يرد ذكاء Meta الاصطناعي على رقم WhatsApp هذا باستخدام معلومات نشاطك التجاري والأسئلة الشائعة والتعليمات. يمكنك تجربته هنا قبل أن يراه أي عميل. ويمكن لفريقك دائماً تولّي المحادثة من صندوق الوارد.",
+        "action": "إعداد"
+      },
+      "preparing": {
+        "title": "تقوم Meta بتجهيز وكيلك…",
+        "description": "يستغرق ذلك عادةً أقل من دقيقة."
+      },
+      "termsRequired": {
+        "title": "اقبل شروط Meta الخاصة بـ Meta AI",
+        "description": "تشترط Meta أن يقبل مالك النشاط التجاري شروطها مرة واحدة في WhatsApp Manager → أدوات الحساب → Meta Business Agent. عد إلى هنا عند الانتهاء.",
+        "open": "فتح WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI غير متاح لهذا الرقم",
+        "reason": "تقول Meta: “{reason}”",
+        "noReason": "لا توفّر Meta خدمة Meta AI لهذا الرقم حتى الآن."
+      },
+      "noAccess": {
+        "title": "تعذّر الوصول إلى Meta AI لهذا الرقم",
+        "description": "يفتقد اتصال WhatsApp إلى إذن. أعد ربط الرقم لإصلاح ذلك.",
+        "action": "إعادة ربط WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI غير متاح على هذه القناة",
+        "description": "وكلاء Meta AI مدعومون حالياً على أرقام WhatsApp فقط."
+      },
+      "loadFailed": {
+        "title": "تعذّر تحميل وكيل Meta AI",
+        "description": "لم ترد Meta. حاول مرة أخرى بعد قليل."
+      }
+    },
+    "checklist": {
+      "title": "ما يعرفه الوكيل",
+      "description": "يجيب ذكاء Meta الاصطناعي فقط بناءً على ما تضيفه هنا.",
+      "businessInfo": {
+        "title": "معلومات النشاط التجاري",
+        "empty": "أخبر الوكيل بطبيعة نشاطك التجاري وما يقدمه",
+        "summary": "{count, plural, one {# تم ملء حقل} other {# تم ملء حقل}}"
+      },
+      "faqs": {
+        "title": "الأسئلة الشائعة",
+        "empty": "أضف الأسئلة التي يطرحها العملاء أكثر من غيرها",
+        "summary": "{count, plural, one {# سؤال} other {# سؤال}}"
+      },
+      "instructions": {
+        "title": "التعليمات",
+        "empty": "أخبر الوكيل كيف يتصرف في موقف معين",
+        "total": "{count, plural, one {# تعليمة} other {# تعليمة}}",
+        "active": "{count} نشطة",
+        "inReview": "{count} قيد المراجعة",
+        "blocked": "{count} محظورة"
+      },
+      "storeConnection": {
+        "title": "ربط المتجر",
+        "notConnected": "اختياري · اسمح للوكيل بالاطلاع على منتجاتك وساعات عملك",
+        "connecting": "جارٍ الربط…",
+        "connected": "تم الربط · المنتجات وساعات العمل",
+        "failed": "فشلت آخر محاولة ربط",
+        "disconnecting": "جارٍ إلغاء الربط…"
+      }
+    },
+    "testChat": {
+      "title": "جرّب وكيلك",
+      "description": "مجاني. لا يُرسل أبداً إلى العملاء.",
+      "newChat": "محادثة جديدة",
+      "inputLabel": "اكتب رسالة كأنك عميل",
+      "placeholder": "اسأل كما يسأل العميل…",
+      "starterHours": "ما هي ساعات عملكم؟",
+      "starterReturns": "هل يمكنني إرجاع منتج؟",
+      "handoverMissing": "بالنسبة للسؤال الأخير، كان الوكيل سيحوّل المحادثة إلى فريقك: تنقصه معلومات.",
+      "handoverOther": "بالنسبة للسؤال الأخير، كان الوكيل سيحوّل المحادثة إلى فريقك.",
+      "addBusinessInfo": "أضفها إلى معلومات النشاط التجاري",
+      "noReply": "اختار الوكيل عدم الرد: {reason}"
+    },
+    "businessInfo": {
+      "title": "معلومات النشاط التجاري",
+      "description": "اكتبها كما لو كنت تشرح لموظف جديد. اترك الحقل فارغاً إذا لم يكن ينطبق.",
+      "fields": {
+        "description": "نبذة عن نشاطك التجاري",
+        "openingHours": "ساعات العمل",
+        "email": "البريد الإلكتروني للتواصل",
+        "address": "العنوان",
+        "paymentMethods": "طرق الدفع",
+        "deliveryAndShipping": "التوصيل والشحن",
+        "returnPolicy": "الإرجاع واسترداد المبالغ",
+        "howToOrder": "كيفية الطلب"
+      }
+    },
+    "faqs": {
+      "title": "الأسئلة الشائعة",
+      "description": "أسئلة يطرحها العملاء كثيراً، مع الإجابة التي تريد تقديمها.",
+      "add": "إضافة سؤال",
+      "question": "السؤال",
+      "answer": "الإجابة",
+      "empty": "لا توجد أسئلة بعد.",
+      "savedNote": "يُحفظ في Meta فوراً · {count, plural, one {# سؤال} other {# سؤال}}",
+      "contentRejected": "لم تقبل Meta هذه الإجابة. احذف التفاصيل الشخصية مثل أرقام الهواتف الخاصة، ثم احفظ مرة أخرى.",
+      "editQuestion": "تعديل السؤال",
+      "deleteQuestion": "حذف السؤال"
+    },
+    "instructions": {
+      "title": "التعليمات",
+      "description": "أخبر الوكيل كيف يتصرف في موقف معين. تراجع Meta كل تعليمة قبل استخدامها.",
+      "add": "إضافة تعليمة",
+      "name": "الاسم",
+      "whenToUse": "متى يجب تطبيقها؟",
+      "body": "ماذا يجب أن يفعل الوكيل؟",
+      "personalDataHint": "تجنّب البيانات الشخصية (أرقام الهواتف، أرقام الهوية). تحظر Meta التعليمات التي تحتوي عليها.",
+      "empty": "لا توجد تعليمات بعد.",
+      "when": "متى: {text}",
+      "status": {
+        "active": "نشطة",
+        "inReview": "قيد المراجعة",
+        "blocked": "محظورة"
+      }
+    },
+    "storeConnection": {
+      "title": "اربط متجرك",
+      "description": "حينها يستطيع Meta AI الإجابة عن أسئلة مثل “هل لديكم…؟” و“كم سعر…؟” و“هل أنتم مفتوحون الآن؟” ببيانات حيّة.",
+      "canRead": "يمكن لـ Meta AI قراءة",
+      "readProducts": "المنتجات المعروضة للبيع: الاسم والسعر والمخزون والصورة ورابط المتجر",
+      "readStore": "ساعات عمل المتجر وعنوانه وخيارات الدفع والتوصيل",
+      "cannotSee": "لا يمكن لـ Meta AI رؤية",
+      "cannotSeeItems": "الطلبات أو جهات الاتصال أو المحادثات أو أي شيء آخر في مساحة عملك",
+      "disconnectNote": "يمكنك إلغاء الربط في أي وقت. يتوقف الوصول فوراً.",
+      "confirm": "ربط المتجر",
+      "tryAgain": "حاول مرة أخرى",
+      "failed": "لم تتمكن Meta من إكمال الربط. لم تتم مشاركة أي شيء.",
+      "disconnectTitle": "إلغاء ربط متجرك؟",
+      "disconnectDescription": "لن يتمكن Meta AI بعد الآن من الاطلاع على منتجاتك أو ساعات عملك. يتوقف الوصول فوراً.",
+      "errors": {
+        "invalidAppUrl": "عنوان مساحة عملك لا يمكن الوصول إليه من الإنترنت، لذا لا تستطيع Meta الاتصال به.",
+        "nameTaken": "يوجد بالفعل في Meta ربط آخر بالاسم نفسه لهذا الرقم.",
+        "providerRejected": "لم تقبل Meta الربط. لم تتم مشاركة أي شيء.",
+        "providerUnavailable": "لم ترد Meta. لم تتم مشاركة أي شيء. حاول مرة أخرى بعد قليل.",
+        "toolSetupFailed": "لم تتمكن Meta من إعداد استعلامات المتجر. لم تتم مشاركة أي شيء.",
+        "smokeTestFailed": "تم إنشاء الربط لكن استعلام الاختبار فشل. لم تتم مشاركة أي شيء."
+      }
+    },
+    "enable": {
+      "title": "السماح لـ Meta AI بالرد على العملاء؟",
+      "description": "سيجيب Meta AI عن المحادثات الجديدة على هذا الرقم. تبقى المحادثات التي يشارك فيها فريقك حالياً معكم.",
+      "descriptionForNumber": "سيجيب Meta AI عن المحادثات <strong>الجديدة</strong> على <phone>{phoneNumber}</phone>. تبقى المحادثات التي يشارك فيها فريقك حالياً معكم.",
+      "takeOver": "يمكن لفريقك تولّي أي محادثة من صندوق الوارد.",
+      "visible": "ستشاهد محادثات Meta AI في صندوق الوارد.",
+      "notVisible": "لن تشاهد محادثات Meta AI في صندوق الوارد إلا عند الحاجة إلى تدخل شخص.",
+      "turnOnVisibility": "تفعيل الظهور في Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → حسابك → Conversation routing",
+      "pauses": "تتوقف التدفقات والكلمات المفتاحية ووكيل الذكاء الاصطناعي مؤقتاً في المحادثات التي يتولاها Meta AI. تستمر الرسائل الجماعية في الإرسال.",
+      "billing": "تحاسب Meta النشاط التجاري على محادثات الذكاء الاصطناعي.",
+      "payment": "تحتاج Meta إلى وسيلة دفع قبل أن يتمكن الذكاء الاصطناعي من الرد على الجميع.",
+      "addBilling": "الإضافة في Meta Billing",
+      "routing": "اختر Meta Business Agent كجهة الرد الرئيسية لهذا الرقم.",
+      "review": "لا تزال Meta تراجع هذا الوكيل. حاول مرة أخرى بعد انتهاء المراجعة.",
+      "openBusinessSuite": "فتح Business Suite",
+      "afterFixing": "بعد الإصلاح في Meta، اضغط على تفعيل مرة أخرى."
+    },
+    "disable": {
+      "title": "إيقاف Meta AI؟",
+      "description": "يتوقف Meta AI عن الرد فوراً. تعود المحادثات التي كان يتولاها إلى البوت الخاص بك عند كتابة العميل مرة أخرى. وإذا أعدت تفعيله لاحقاً، فسيجيب عن المحادثات الجديدة فقط.",
+      "newCustomers": "يعود العملاء الجدد تلقائياً إلى البوت الخاص بك. تعمل التدفقات والكلمات المفتاحية ووكيل الذكاء الاصطناعي من جديد.",
+      "confirm": "إيقاف"
+    },
+    "errors": {
+      "termsRequired": "اقبل أولاً شروط Meta الخاصة بـ Meta AI في WhatsApp Manager.",
+      "noAccess": "رفضت Meta الاتصال بهذا الرقم. أعد ربط WhatsApp وحاول مرة أخرى.",
+      "notSetUp": "أعدّ وكيل Meta AI لهذا الرقم أولاً.",
+      "rateLimited": "عدد الطلبات كبير جداً. انتظر قليلاً ثم حاول مرة أخرى.",
+      "unavailable": "لم ترد Meta. حاول مرة أخرى بعد قليل.",
+      "busy": "هناك تغيير آخر قيد التنفيذ. حاول مرة أخرى بعد قليل.",
+      "contentRejected": "لم تقبل Meta هذا المحتوى. احذف التفاصيل الشخصية مثل أرقام الهواتف الخاصة، ثم احفظ مرة أخرى.",
+      "outcomeUnknown": "ربما حفظت Meta هذا التغيير لكن تعذّر التأكد من ذلك. أعد تحميل الصفحة وتحقق قبل المحاولة مرة أخرى.",
+      "businessInfoReset": "مسحت Meta معلومات نشاطك التجاري أثناء إزالة أحد الحقول ولم تتمكن من حفظ الباقي. أدخلها مرة أخرى.",
+      "conflict": "أجرت Meta تغييراً على هذا في الوقت نفسه. حاول مرة أخرى.",
+      "paymentRequired": "تحتاج Meta إلى وسيلة دفع قبل أن يتمكن الذكاء الاصطناعي من الرد على الجميع.",
+      "routingSetupRequired": "اختر Meta Business Agent كجهة الرد الرئيسية لهذا الرقم في Meta.",
+      "reviewRequired": "لا تزال Meta تراجع هذا الوكيل. حاول مرة أخرى بعد انتهاء المراجعة.",
+      "storeEmpty": "أضف منتجاً واحداً على الأقل إلى متجرك أولاً."
+    }
   }
 }

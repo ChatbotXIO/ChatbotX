@@ -16,6 +16,7 @@ import {
 import {
   aiHandoverBulkRunRepository,
   aiHandoverSettingsRepository,
+  channelPostSyncRepository,
   type InboxChannelOption,
   inboxRepository,
 } from "@chatbotx.io/database/repositories"
@@ -28,12 +29,14 @@ import type {
 } from "@chatbotx.io/database/types"
 import { getPaginationWithDefaults } from "@chatbotx.io/database/utils"
 import { createId } from "@chatbotx.io/utils"
+import { isPostManagementChannel } from "@chatbotx.io/utils/channel"
 import { BaseService } from "../base.service"
 import {
   releaseParkedChannelPostSync,
   resetChannelPostSyncAfterAuthChange,
 } from "../channel-post/sync-reset"
 import { channelLimitReachedException, notFoundException } from "../errors"
+import { projectIntegrationSmtp } from "../integration-smtp/resource"
 import { logger } from "../logger"
 import { quotaEnforcementService } from "../quota-enforcement/service"
 import { type IdLabel, selectLabelsByIds } from "../select-labels-by-ids"
@@ -119,7 +122,7 @@ class InboxService extends BaseService {
     const limit = input.perPage ?? 10
     const pageCount = Math.ceil(totalRows / limit)
 
-    return { data, pageCount }
+    return { data: projectIntegrationSmtp(data), pageCount }
   }
 
   /**
@@ -138,7 +141,7 @@ class InboxService extends BaseService {
       with: InboxService.integrationsWith(input.includes),
     })
 
-    return { data }
+    return { data: projectIntegrationSmtp(data) }
   }
 
   /**
@@ -481,6 +484,8 @@ class InboxService extends BaseService {
           .where(eq(inboxModel.id, existing.id))
           .returning()
 
+        // Idempotent: a row that never existed (inbox made before post sync) is created.
+        await this.ensurePostSyncRow(updated, tx)
         // The same page is connected again: its post sync, parked as not
         // connected or failed while the inbox was off, is due again.
         await resetChannelPostSyncAfterAuthChange(
@@ -506,11 +511,31 @@ class InboxService extends BaseService {
       .values({ id: data.id ?? createId(), ...data })
       .returning()
 
+    await this.ensurePostSyncRow(inbox, tx)
+
     if (!skipQuota) {
       await this.creditChannelUsage(data.workspaceId)
     }
 
     return { inbox, wasCreated: true }
+  }
+
+  /** A post-management inbox gets its post-sync row with the inbox, in the same transaction. */
+  private async ensurePostSyncRow(
+    inbox: Pick<InboxModel, "channel" | "id" | "workspaceId">,
+    tx: DatabaseClient,
+  ): Promise<void> {
+    if (!isPostManagementChannel(inbox.channel)) {
+      return
+    }
+    await channelPostSyncRepository.ensureRows(
+      {
+        inboxes: [{ channel: inbox.channel, id: inbox.id }],
+        now: new Date(),
+        workspaceId: inbox.workspaceId,
+      },
+      tx,
+    )
   }
 
   /** Authoritative `channels` quota gate shared by `create`'s fresh-insert and revive branches. */
@@ -618,24 +643,53 @@ class InboxService extends BaseService {
       throw channelLimitReachedException()
     }
 
-    await client
-      .update(inboxModel)
-      .set({
-        status: inboxStatuses.enum.connected,
-        disconnectedAt: null,
-        disconnectReason: null,
-      })
-      .where(
-        and(
-          eq(inboxModel.id, props.inboxId),
-          eq(inboxModel.workspaceId, props.workspaceId),
-        ),
+    try {
+      await client
+        .update(inboxModel)
+        .set({
+          status: inboxStatuses.enum.connected,
+          disconnectedAt: null,
+          disconnectReason: null,
+        })
+        .where(
+          and(
+            eq(inboxModel.id, props.inboxId),
+            eq(inboxModel.workspaceId, props.workspaceId),
+          ),
+        )
+      await releaseParkedChannelPostSync(
+        { inboxId: props.inboxId, workspaceId: props.workspaceId },
+        client,
       )
-    await releaseParkedChannelPostSync(
-      { inboxId: props.inboxId, workspaceId: props.workspaceId },
-      client,
-    )
+      if (props.tx) {
+        // On the caller's transaction, so a rollback undoes the usage row with
+        // it and the caller's compensation (`rollback`) only corrects Redis. A
+        // failed write has already aborted that transaction, so it is not
+        // swallowed: the catch below gives the quota unit back.
+        await workspaceUsageService.increment(
+          props.workspaceId,
+          "channels",
+          1,
+          props.tx,
+        )
+      }
+    } catch (err) {
+      // The unit was consumed above; the inbox never came back, so give it
+      // back instead of leaking one until the nightly reconcile.
+      await quotaEnforcementService
+        .release({ userId: props.ownerId, metric: "channels" })
+        .catch((releaseErr) => {
+          logger.error(
+            { err: releaseErr, inboxId: props.inboxId },
+            "inbox resume: could not release channel quota after a failed resume",
+          )
+        })
+      throw err
+    }
 
+    if (props.tx) {
+      return
+    }
     // Display-only breakdown, mirroring `create`'s increment. Never let a
     // failure here affect the authoritative quota unit already consumed above.
     await workspaceUsageService

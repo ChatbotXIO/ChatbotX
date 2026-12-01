@@ -41,6 +41,7 @@ import { conversationHandlers } from "./handlers/conversation"
 import { messageHandlers } from "./handlers/message"
 import { postHandlers } from "./handlers/post"
 import { webhookHandler } from "./handlers/webhook"
+import { messengerWebhookEcho } from "./lib/echo"
 import { isRevokedTokenError } from "./lib/error-mapper"
 import { logger } from "./lib/logger"
 import type {
@@ -170,6 +171,7 @@ const config: IntegrationDefinition<
       input: CloneMessengerTemplateProps
     }) => clonePageMessageTemplate(ctx.auth, input),
   },
+  webhookEcho: messengerWebhookEcho,
   handleRequest: async (props) => {
     const segments = new URL(props.req.url).pathname.split("/")
     const action = segments.pop()

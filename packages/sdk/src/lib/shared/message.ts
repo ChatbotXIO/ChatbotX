@@ -2,6 +2,7 @@ import type { ButtonPayload } from "@chatbotx.io/flow-config"
 import type {
   ChannelPostContentType,
   ChannelPostLiveStatus,
+  ChannelPostShareMode,
 } from "@chatbotx.io/utils/channel-post"
 import { z } from "zod"
 import type { ChannelError } from "../channel-error"
@@ -97,6 +98,10 @@ export type IncomingContact = {
 export type ChannelPostDetails = {
   caption?: string | null
   mediaType?: string | null
+  /**
+   * The channel could not describe the post; only derivable fields are set.
+   */
+  partial?: boolean
   permalink?: string | null
   publishedAt?: Date | null
   thumbnailUrl?: string | null
@@ -168,6 +173,39 @@ export type ChannelLiveBroadcast = {
 export type ChannelPostListPage = {
   items: ChannelPostListItem[]
   nextCursor: string | null
+}
+
+/**
+ * One comment (or reply) read from a channel's own comment edge, in
+ * channel-neutral terms. A flag is `null` when the platform does not report it:
+ * "unknown", never `false`.
+ */
+export type ChannelPostComment = {
+  author: { id: string | null; name: string | null }
+  /** `null` when the platform reports no creation time. */
+  createdAt: Date | null
+  /** Whether the account that owns the post wrote it. */
+  fromOwner: boolean | null
+  hidden: boolean | null
+  id: string
+  /** The comment this one answers; `null` for a top-level comment. */
+  parentId: string | null
+  text: string
+}
+
+/**
+ * One page of a post's comments. Replies are part of the same traversal. The
+ * cursor is opaque to the caller: handed back unchanged to fetch the next page,
+ * `null` after the last one.
+ */
+export type ChannelPostCommentPage = {
+  items: ChannelPostComment[]
+  nextCursor: string | null
+  /**
+   * The channel's own hint that the next read should wait this many ms (its
+   * usage budget is nearly spent); `null` or absent when it sent none.
+   */
+  pauseMs?: number | null
 }
 
 /**
@@ -552,6 +590,15 @@ export type ThreadOwnerResult = {
   aiAgentAppId?: string | null
 }
 
+/** A channel whose AI agent is a named app (Messenger's Business AI). */
+export type AiAgentAppIdIdentity = { kind: "appId"; appId: string }
+
+/** A channel whose AI agent is a thread-control role (WhatsApp's Meta Business Agent). */
+export type AiAgentRoleIdentity = { kind: "role" }
+
+/** How a channel names the AI agent that held a thread before this app took it. */
+export type AiAgentIdentity = AiAgentAppIdIdentity | AiAgentRoleIdentity
+
 export type ThreadControlWebhookResult =
   | { kind: "handover"; event: ThreadControlWebhookEvent }
   /** A thread request: parsed and ignored (no ownership change). */
@@ -568,8 +615,8 @@ export type ThreadControlWebhookResult =
        * (the channel does not resend it). Absent when it cannot be replayed.
        */
       ownerReplayPayload?: unknown
-      /** The channel's AI-agent app id, to recognise a thread this app took from it. */
-      aiAgentAppId?: string
+      /** How the channel names its AI agent, to recognise a thread this app took from it. */
+      aiAgentIdentity?: AiAgentIdentity
     }
 export type MessageType = z.infer<typeof messageTypes>
 
@@ -1326,6 +1373,35 @@ export const isMessageProductEntity = (
   "payload" in value &&
   typeof value.payload === "object" &&
   value.payload !== null
+
+/**
+ * An outgoing message that shares one of the business's own posts, as stored on
+ * the message row. The inbox renders it as a post card from the snapshot; the
+ * channel integration sends the post itself (`nativeMedia`, by `externalPostId`)
+ * or the text the row already carries (`textLink`).
+ */
+export type MessageChannelPostEntity = {
+  type: "channel_post"
+  shareMode: ChannelPostShareMode
+  channelPostId: string
+  /** The platform's own id of the post: what a `nativeMedia` share is sent by. */
+  externalPostId: string
+  permalink: string | null
+  thumbnail: string | null
+  caption: string | null
+}
+
+export const isMessageChannelPostEntity = (
+  value: unknown,
+): value is MessageChannelPostEntity =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  value.type === "channel_post" &&
+  "externalPostId" in value &&
+  typeof value.externalPostId === "string" &&
+  "shareMode" in value &&
+  (value.shareMode === "nativeMedia" || value.shareMode === "textLink")
 
 /**
  * A catalog product as the contact's channel names it: raw identity only. An

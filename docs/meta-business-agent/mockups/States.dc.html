@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent states before setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 760px; height: 960px; box-sizing: border-box; background: #f4f4f5; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-labelledby="s-not" style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #52525b">NOT SET UP</span>
+<h2 id="s-not" style="margin: 0; font-size: 18px; font-weight: 600">Let Meta AI answer your customers</h2>
+<p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.55">Meta's AI replies on this WhatsApp number using your business info, FAQs and instructions. You can try it here before any customer sees it. Your team can still take over in Inbox.</p>
+<div style="display: flex; gap: 10px">
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Set up</button>
+</div>
+</section>
+
+<section aria-labelledby="s-prep" style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #52525b">PREPARING</span>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg>
+<h2 id="s-prep" style="margin: 0; font-size: 16px; font-weight: 600">Meta is preparing your agent…</h2>
+</div>
+<p style="margin: 0; font-size: 14px; color: #52525b">This usually takes under a minute. You can leave this page.</p>
+</section>
+
+<section aria-labelledby="s-terms" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #92400e">ONE STEP IN META</span>
+<h2 id="s-terms" style="margin: 0; font-size: 16px; font-weight: 600">Accept Meta's terms for Meta AI</h2>
+<p style="margin: 0; font-size: 14px; color: #3f3f46; line-height: 1.55">Meta requires the business owner to accept its terms once in WhatsApp Manager → Account tools → Meta Business Agent. Come back here when done.</p>
+<div style="display: flex; gap: 10px">
+<a href="#" style="height: 40px; padding: 0 16px; border-radius: 8px; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center">Open WhatsApp Manager ↗</a>
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px; font-weight: 500">Check again</button>
+</div>
+</section>
+
+<section aria-labelledby="s-na" style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #52525b">NOT AVAILABLE</span>
+<h2 id="s-na" style="margin: 0; font-size: 16px; font-weight: 600">Meta AI isn't available for this number</h2>
+<p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.55">Meta says: “Businesses in this category are not supported yet.”</p>
+<div><button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 500">Check again</button></div>
+</section>
+
+<section aria-labelledby="s-cr" style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #b91c1c">NO ACCESS</span>
+<h2 id="s-cr" style="margin: 0; font-size: 16px; font-weight: 600">ChatbotX can't reach Meta AI for this number</h2>
+<p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.55">The WhatsApp connection is missing a permission. Reconnect the number to fix it.</p>
+<div><a href="#" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 500; text-decoration: none; color: #18181b; display: inline-flex; align-items: center">Reconnect WhatsApp</a></div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

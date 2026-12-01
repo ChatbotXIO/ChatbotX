@@ -1,4 +1,10 @@
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import {
+  AuthException,
+  AuthRefreshException,
+  ChannelError,
+  ChannelErrorCategory,
+  ChannelErrorReason,
+} from "@chatbotx.io/sdk"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -545,6 +551,48 @@ describe("classifyFailure", () => {
     expect(classifyFailure(new ChannelError("x", category), 0).permanent).toBe(
       kind === "permanent",
     )
+  })
+
+  test("a rate-limit reason without the category is still a backoff, not a failure", () => {
+    const error = new ChannelError("x", ChannelErrorCategory.PAYLOAD_INVALID, {
+      reason: ChannelErrorReason.RATE_LIMITED,
+    })
+
+    expect(classifyFailure(error, 0)).toMatchObject({
+      countAttempt: false,
+      permanent: false,
+    })
+  })
+
+  test("an AuthException that outlived the SDK's refresh is a permanent auth failure", () => {
+    expect(
+      classifyFailure(new AuthException("token rejected", 40_105, 401), 0),
+    ).toMatchObject({
+      category: ChannelErrorCategory.AUTH_FAILED,
+      permanent: true,
+    })
+  })
+
+  test("a refresh the provider refused for good is a permanent auth failure; an exhausted transient one is not", () => {
+    expect(
+      classifyFailure(
+        new AuthRefreshException(
+          "refresh failed",
+          new Error("an API exception the integration reads as revoked"),
+          true,
+        ),
+        0,
+      ),
+    ).toMatchObject({
+      category: ChannelErrorCategory.AUTH_FAILED,
+      permanent: true,
+    })
+    expect(
+      classifyFailure(
+        new AuthRefreshException("refresh failed", new Error("timeout")),
+        0,
+      ),
+    ).toMatchObject({ category: null, permanent: false })
   })
 
   test("never keeps more than 500 characters of the message", () => {

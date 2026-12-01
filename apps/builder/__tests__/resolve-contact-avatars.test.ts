@@ -53,4 +53,12 @@ describe("resolveContactAvatars", () => {
     expect(mocks.resolveTenantSettings).toHaveBeenCalledTimes(1)
     expect(mocks.listByContactIds).toHaveBeenCalledTimes(1)
   })
+
+  test("uses the contact inboxes the caller already loaded instead of querying", async () => {
+    await resolveContactAvatars([{ id: "1", avatar: null }], "ws-1", {
+      contactInboxes: [],
+    })
+
+    expect(mocks.listByContactIds).not.toHaveBeenCalled()
+  })
 })

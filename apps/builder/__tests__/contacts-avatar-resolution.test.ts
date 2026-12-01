@@ -111,35 +111,31 @@ describe("Contacts avatar resolution", () => {
     ])
   })
 
-  test("batch-loads the detail contact inboxes and resolves its avatar", async () => {
+  test("resolves the detail avatar from the contact inboxes already loaded, with no second load", async () => {
     mocks.findDetailOrFail.mockResolvedValue({
       id: "contact-1",
       workspaceId: "workspace-1",
       avatar: null,
       contactCustomFields: [],
+      contactInboxes: [
+        {
+          id: "messenger-contact-inbox",
+          contactId: "contact-1",
+          channel: "messenger",
+        },
+      ],
       contactNotes: [],
       contactsOnSequences: [],
       conversation: null,
       tags: [],
     })
-    mocks.listContactInboxes.mockResolvedValue([
-      {
-        id: "messenger-contact-inbox",
-        contactId: "contact-1",
-        channel: "messenger",
-      },
-    ])
 
     const result = await getContact(
       { workspaceId: "workspace-1", contactId: "contact-1" },
       { canViewEmailAndPhone: true, restrictToAssignedUserId: undefined },
     )
 
-    expect(mocks.listContactInboxes).toHaveBeenCalledTimes(1)
-    expect(mocks.listContactInboxes).toHaveBeenCalledWith({
-      workspaceId: "workspace-1",
-      contactIds: ["contact-1"],
-    })
+    expect(mocks.listContactInboxes).not.toHaveBeenCalled()
     expect(result.avatar).toBe(
       "https://builder.example.com/media/avatar/messenger-contact-inbox",
     )

@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   processor: undefined as ScheduleWorkerProcessor | undefined,
   googleAdsHousekeeping: vi.fn(async () => undefined),
   googleAdsSyncSetups: vi.fn(async () => undefined),
+  metaCapiHousekeeping: vi.fn(async () => undefined),
 }))
 
 vi.mock("bullmq", () => {
@@ -43,6 +44,7 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
       ...actual.ScheduleJobData,
       googleAdsHousekeeping: "googleAdsHousekeeping",
       googleAdsSyncSetups: "googleAdsSyncSetups",
+      metaCapiHousekeeping: "metaCapiHousekeeping",
     },
     scheduleQueue: {},
   }
@@ -65,6 +67,10 @@ vi.mock("../src/lib/run-job-with-audit-context", () => ({
     await run(),
 }))
 
+vi.mock("../src/schedule/handlers/meta-capi-housekeeping", () => ({
+  metaCapiHousekeeping: state.metaCapiHousekeeping,
+}))
+
 vi.mock("../src/schedule/handlers/google-ads-housekeeping", () => ({
   googleAdsHousekeeping: state.googleAdsHousekeeping,
   googleAdsSyncSetups: state.googleAdsSyncSetups,
@@ -74,6 +80,7 @@ describe("schedule worker google ads dispatch", () => {
   test.each([
     ["googleAdsHousekeeping", state.googleAdsHousekeeping],
     ["googleAdsSyncSetups", state.googleAdsSyncSetups],
+    ["metaCapiHousekeeping", state.metaCapiHousekeeping],
   ])("dispatches %s jobs to their handler only", async (type, handler) => {
     await vi.waitFor(() => expect(state.processor).toBeDefined())
     if (!state.processor) {
@@ -83,10 +90,13 @@ describe("schedule worker google ads dispatch", () => {
     await state.processor({ data: { type, data: {} } })
 
     expect(handler).toHaveBeenCalledOnce()
-    const other =
-      handler === state.googleAdsHousekeeping
-        ? state.googleAdsSyncSetups
-        : state.googleAdsHousekeeping
-    expect(other).not.toHaveBeenCalled()
+    const others = [
+      state.googleAdsHousekeeping,
+      state.googleAdsSyncSetups,
+      state.metaCapiHousekeeping,
+    ].filter((other) => other !== handler)
+    for (const other of others) {
+      expect(other).not.toHaveBeenCalled()
+    }
   })
 })

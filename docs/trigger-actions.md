@@ -107,9 +107,13 @@ Both are listed under **Posts** in the Triggers condition menu (not in the Webho
 shared event list lets the webhook API accept them, and their payload is `contact_commented_on_post` /
 `contact_first_commented_on_post`).
 
-**Channels.** Messenger (Facebook Pages) and Instagram only. Those are the channels that track a
-comment's post in `ContactInboxPost` (`supportsPostTracking`). Threads and TikTok comments, a
-comment on a post the page has no stored row for, and replayed missed comments fire nothing.
+**Channels.** Messenger (Facebook Pages), Instagram, Threads and TikTok. Those are the channels that
+track a comment's post in `ContactInboxPost` (`supportsPostTracking`); Threads and TikTok save the
+post from the comment webhook (`getPostDetails`; TikTok needs the `video.list` scope for the
+caption and thumbnail, without it the post is saved bare). Only new comments are tracked, with no
+backfill. Replayed missed comments fire nothing, and a TikTok comment whose commenter is not yet identified
+(it might be the shop's own) fires nothing until its re-check resolves a normal commenter; the shop's
+own comments never fire. This is fail-closed: if the re-checks never resolve the author, no comment-post row and no trigger is written for that comment. A re-check clears its withheld mark only after tracking and the automation enqueue, so a transient failure retries with the mark still set.
 
 ### Conditions
 

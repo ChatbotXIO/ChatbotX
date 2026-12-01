@@ -155,9 +155,9 @@ chatbotx response-sla delete                         # Stop tracking; open deadl
 
 ```bash
 chatbotx tags list                                   # Get all tags [--name --folderId --sort]
-chatbotx tags create --name <name>                   # Create tag [--folderId]
+chatbotx tags create --name <name>                   # Create tag [--folderId --color '#RRGGBB']
 chatbotx tags get <idOrName>                         # Get tag
-chatbotx tags update <id> --name <name>              # Rename tag [--folderId to move it]
+chatbotx tags update <id>                            # Update tag: give at least one of --name, --color '#RRGGBB' (sets it; omit to keep it), --folderId (move it)
 chatbotx tags delete <id>                            # Delete tag
 ```
 
@@ -222,12 +222,16 @@ chatbotx contacts filter-fields                      # Field/operator reference 
                                                      # [--surface flowCondition] also lists flow-only fields (isWithinWorkingHours)
                                                      # `pipelineItems` = pipelines + stages and the shapes of `pipelineItem` conditions
 chatbotx contacts ad-referrals <identifier>           # Ads the contact came from [--perPage --cursor]
+chatbotx contacts touchpoints <identifier>            # How the contact came in and the tools they took part in, newest first [--perPage --cursor --kinds poll,minigame]
 chatbotx contacts broadcasts list <identifier>        # Broadcasts sent to the contact, newest first [--perPage --cursor --search]
+chatbotx contacts meta-capi-event add <identifier>    --eventName Purchase --value 19.99 [--currency USD --orderId ORD-1 --inboxId --idempotencyKey]
+                                                     # Send a Meta Conversions API signal for the contact (LeadSubmitted: --email or --phone); returns the final status (sent / failed + failureReason); no retry
+chatbotx meta-capi-events get <id>                    # Stored outcome of that event: status, failureReason, sentAt
 
 # Discover IDs accepted by contactFilter.commentedOnPost
 chatbotx channel-posts list                           # [--limit --search --inboxId --cursor]
 chatbotx channel-posts options-by-ids --ids <ids>     # Resolve saved-filter post labels
-chatbotx channel-posts list-managed                    # [--channels --inboxIds --authorIds --contentTypes --liveStatus --topicIds --publishedFrom --publishedTo --search --hasComments --sort --limit --cursor] scope `posts`
+chatbotx channel-posts list-managed                    # [--channels --inboxIds --authorIds --contentTypes --liveStatus --topicIds --publishedFrom --publishedTo --search --hasComments --shareableOnly --sort --limit --cursor] scope `posts`
 chatbotx channel-posts get-managed <id>
 chatbotx channel-posts update-managed <id>              # --topicIds replaces the post's topics
 chatbotx channel-posts bulk-update-managed --ids <ids>  # [--addTopicIds --removeTopicIds], up to 100 posts, all or nothing
@@ -240,12 +244,15 @@ chatbotx post-analytics top-posts                       # [same filters --metric
 chatbotx post-analytics best-times                      # [--channels --inboxIds --destinationIds --contentTypes --topicIds] Weekday x hour slots; `insufficientData` below 3 posts per slot / 20 overall
 chatbotx social-posts get-metrics <id>                         # [--from --to] Metrics per destination of a composed post
 chatbotx channel-posts list-authors                   # [--channels --inboxIds] Up to 100 post authors with post counts; pass an id as `list-managed --authorIds`
+chatbotx channel-posts list-connections              # Every post channel (messenger, instagram, threads, tiktok) with its inboxes and state `connected|needsReauthorization|disconnected`; an unconnected channel has no inboxes
 chatbotx channel-posts list-comments <id>             # [--search --hasPhone --limit --cursor] Comments of one post, newest first
 chatbotx channel-posts merge-comments --postIds <ids> # [--search --hasPhone --limit --cursor] Comments of up to 20 posts as one list
 chatbotx channel-posts like-comment <id> <commentId> --createdAt <iso> --liked true|false   # Not on Instagram or Threads (409)
 chatbotx channel-posts delete-comment <id> <commentId> --createdAt <iso>                    # Not on Threads (409); cannot be undone
-chatbotx channel-posts export-comments --postIds <ids> --kind comments|phones   # Returns the CSV in the response; 20000-comment cap (`truncated`)
+chatbotx channel-posts export-comments --postIds <ids> --kind comments|phones|emails   # Returns the CSV in the response; 20000-comment cap (`truncated`)
 chatbotx channel-posts export-comments --kind rows [--filters '{"channels":["messenger"],"sort":"newest"}']   # The post list itself, one row per post; 5000-post cap
+chatbotx channel-posts start-comment-export --postIds <ids> --kind comments|phones|emails   # Background read of every comment from the channel (no 20000 cap); returns `fileId` (202)
+chatbotx channel-posts get-comment-export <fileId>      # Status, rows read, `truncated`, `failureReason` and, once `uploaded`, a 5-minute `downloadUrl`
 chatbotx channel-posts sync                             # [--inboxIds] Start syncing posts from the channels; first run loads history
 chatbotx channel-posts sync-status                      # [--inboxIds] Where each inbox's post sync stands, last error, re-authorise hint
 chatbotx post-topics list|create|update|delete          # Topics that group posts; scope `posts`
@@ -276,6 +283,7 @@ chatbotx social-posts resume-recurrence <id>
 chatbotx social-posts end-recurrence <id>            # End the series for good; the copies already made stay
 chatbotx social-posts publish <id>                 # Publish a draft now on every destination (each target goes pending, then published | failed | needsReview; poll `get`)
 chatbotx social-posts retry-target <id> <targetId>  # Publish one failed or needsReview destination again; when its first post is out, resumes at the first part not published (optional `partId`), never reposting the head
+chatbotx social-posts remove-target <id> <targetId>  # Take one published destination down from its network, leaving the others published (`social-posts delete <id> --removeFromChannels true` removes every destination)
 chatbotx social-posts resolve-target <id> <targetId> --body '{"outcome":"published"}'   # Settle a needsReview destination: "published" (you saw it on the network) or "retry"; with parts it acts on the first part not published (`partId` optional)
 # Threads destinations take `parts` and `firstComment` in `create`/`update` targets, e.g. {"destinationId":"123","parts":[{"text":"2/"},{"text":"3/"}],"firstComment":{"text":"Link: ..."}}; `content-types` lists which networks support them
 chatbotx social-posts validate --body '{...}'        # Every issue per destination (text length, files, formats, account status) without saving
@@ -345,6 +353,7 @@ chatbotx contacts messages list <identifier>         # [--perPage --cursor]
 chatbotx contacts message get <identifier> <messageId>
 chatbotx contacts message send <identifier>          # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
+                                                     #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx contacts flow add <identifier> --flowId <flowId>  # [--inboxId]
@@ -382,6 +391,7 @@ chatbotx conversations flow-response get <conversationId> <messageId> --createdA
                                                      # file answers: kind "files", each {status: stored (url, size) | failed (failureReason) | unprocessed (no stored copy)}
 chatbotx conversations message send <conversationId>   # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
+                                                     #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx conversations messages update <conversationId> <messageId> --createdAt <createdAt> --newText <newText>
@@ -497,9 +507,9 @@ Publish a snapshot of resources as a share link, and install templates shared by
 ```bash
 chatbotx templates list                              # [--cursor --limit]  templates this workspace published, with active install count; pass `nextCursor` back for the next page (max 100)
 chatbotx templates get <id>                          # Template with its selection (never the snapshot)
-chatbotx templates create --name <name> --selection <json> --defaultPermissions <json> --createInstallFolder <bool> --defaultAutoUpdate <bool>
+chatbotx templates create --name <name> --selection <json> --defaultPermissions <json> --createInstallFolder <bool> --defaultAutoUpdate <bool>   # [--video <json>]  share-page video, e.g. --video '{"source":"<link or embed code>"}' (YouTube, Vimeo, Streamable, Cloudinary); omit keeps, --video null or an empty source clears; replaces the deprecated --youtubeVideoId
                                                      # selection: {"flows":{"mode":"ids","ids":["…"],"lockedIds":["…"]}} — list ids with `templates selectable-resources`
-chatbotx templates update <id> ...                   # Same body as create; takes a new snapshot
+chatbotx templates update <id> ...                   # Same body as create (incl. --video); takes a new snapshot
 chatbotx templates delete <id>                       # Copies already installed stay (their view-only locks are released)
 chatbotx templates selectable-resources --category <category>  # [--keyword --cursor --limit]  ids for `selection`
 chatbotx templates dependencies-preview --selection <json>  # Read only: what saving that selection takes along (includedDependencies, manifests of tags/custom fields/folders/...)
@@ -663,7 +673,7 @@ chatbotx triggers update <id> --conditions <conditions> --actions <actions>
                                                      # pipeline (the Pipelines flow-step actions), and addSequence / removeSequence (sequenceIds from `sequences list`, max 50;
                                                      # they fire no sequence triggers/webhooks); a NEW action that points at a missing record is rejected.
                                                      # One trigger runs at most about 20 times per contact per minute (fixed window); further runs are skipped.
-                                                     # Condition `type`s contactCommentedOnPost / contactFirstCommentedOnPost fire on a Messenger or Instagram post comment (every / the contact's first on that post);
+                                                     # Condition `type`s contactCommentedOnPost / contactFirstCommentedOnPost fire on a Messenger, Instagram, Threads or TikTok post comment (every / the contact's first on that post);
                                                      # optional `sourceId` (inbox, from `inboxes list`) and `value` {scope: any|selected|publishedFromPosts, channelPostIds} (ids from `channel-posts list`).
                                                      # Those runs render {{post.link}} {{post.text}} {{post.published_at}} {{post.page_name}} {{post.id}} {{comment.text}} {{comment.id}} in their actions and flows
 chatbotx triggers settings update <id>               # [--name --active]  name/active only, conditions untouched
@@ -1140,6 +1150,7 @@ chatbotx ig-stories instagram-stories --variant <instagram|facebook>  # List eli
 ```bash
 chatbotx inboxes list                                 # Connected inboxes; use `id` as `inboxId` elsewhere
 chatbotx inboxes update <id> --markReadOnOutbound <true|false>
+chatbotx inboxes avatars --inboxIds <id> [--inboxIds <id> ...]  # Page picture URL and page link (`profileUrl`) and network (`provider`) of each Facebook/Instagram/Threads inbox (max 50); other channels are left out
 ```
 
 ---
@@ -1218,6 +1229,32 @@ chatbotx inboxes apply-to-all add <inboxId> --applyToAllCustomers --message <tex
 chatbotx inboxes apply-to-all add <inboxId> --applyToAllCustomers --message <text> --confirmCount <n>
 chatbotx inboxes retry add <inboxId>                      # Retry the latest apply-to-all
 chatbotx inboxes history list <inboxId>                   # [--page --perPage]
+```
+
+### `inboxes` Meta AI agent (Meta Business Agent, scope `integrations`)
+
+Meta's AI answering on a WhatsApp number. `<inboxId>` is the inbox id of the channel (`inboxes list`, or `inboxId` on the WhatsApp channel list). The group is `inboxes` because the routes live under `/v1/inboxes/{inboxId}/meta-business-agent`. Writes are confirmed by the MCP server; `read_only` tokens can only use the reads; a trial-expired workspace can still use `enabled delete` and `store-connection delete`. See `docs/meta-business-agent.md`.
+
+```bash
+chatbotx inboxes meta-business-agent list <inboxId>       # Status (notSupported|unavailable|termsRequired|noAccess|notSetUp|off|live|liveForTestNumbers) + setup checklist
+chatbotx inboxes setup add <inboxId>                      # Set the agent up at Meta (idempotent)
+chatbotx inboxes business-info list <inboxId>
+chatbotx inboxes business-info update <inboxId> --description <text> --openingHours <text> --address <text> --email <email> --paymentMethods <text> --deliveryAndShipping <text> --returnPolicy <text> --howToOrder <text>
+                                                          # Send at least one; omitted fields keep their value, "null" clears one
+chatbotx inboxes faqs list <inboxId>
+chatbotx inboxes faq add <inboxId> --question <text> --answer <text>
+chatbotx inboxes faqs update <inboxId> <faqId> --question <text> --answer <text>   # The id can change: use the returned one
+chatbotx inboxes faq delete <inboxId> <faqId>
+chatbotx inboxes instructions list <inboxId>              # reviewStatus: active|inReview|blocked
+chatbotx inboxes instruction add <inboxId> --name <name> --whenToUse <text> --instructions <text>   # name is normalized to a slug
+chatbotx inboxes instructions update <inboxId> <instructionId> --name --whenToUse --instructions
+chatbotx inboxes instruction delete <inboxId> <instructionId>
+chatbotx inboxes store-connection list <inboxId>          # Products/opening-hours connection: notConnected|connecting|connected|failed|disconnecting
+chatbotx inboxes store-connection update <inboxId>        # Connect the store (PUT; needs a visible product; takes tens of seconds)
+chatbotx inboxes store-connection delete <inboxId>        # Disconnect; the token stops working at once
+chatbotx inboxes test-message add <inboxId> --message <text> [--conversationId <id>]   # Try the agent as a customer; 60/hour per inbox
+chatbotx inboxes enabled update <inboxId>                 # Turn the agent on for everyone (PUT)
+chatbotx inboxes enabled delete <inboxId>                 # Turn it off; conversations it held return to the bot on the customer's next message
 ```
 
 ### Conversation thread control (scope `inbox`)
@@ -1393,10 +1430,10 @@ chatbotx pipelines stages reorder <id> --stageIds <json>
 chatbotx pipelines stage delete <id> <stageId>          # [--moveItemsToStageId]; >2000 items runs in the background
 chatbotx pipelines fields list <id>                     # Custom fields in display order
 chatbotx pipelines field add <id> --name <name> --referenceName <ref> --type <type>  # [--required]
-chatbotx pipelines items list <id>                      # [--stageId --status --priority --assigneeMemberId (comma lists) --fieldConditions <json> --contactId --search --sort --direction --limit --cursor]
+chatbotx pipelines items list <id>                      # [--stageId --status --priority --assigneeMemberId (comma lists) --fieldConditions <json> --contactId --search --sort (manual needs exactly one --stageId) --direction (default asc for manual, desc otherwise) --limit --cursor]
 chatbotx pipelines stage-totals <id>                    # Item count and value per stage; same filters as items list
 chatbotx pipelines item add <id> --contactId <id> --title <title>  # [--value --priority --stageId --dueDate --idempotencyKey]
-chatbotx pipelines item move <id> <itemId> --stageId <id>
+chatbotx pipelines item move <id> <itemId> --stageId <id>  # Moves and reorders: [--beforeItemId <id> | --afterItemId <id> | --placement <top|bottom>] (at most one; anchor must be in the stage); no placement = a stage change goes on top
 chatbotx pipelines item transfer <id> <itemId> --destinationPipelineId <id>
 chatbotx pipelines comments list <id> <itemId>          # Newest first, 100 per page [--cursor]
 chatbotx pipelines comment add <id> <itemId> --text <text>

@@ -66,6 +66,16 @@ export type TiktokAuthValue = Oauth2AuthValue & {
       /** ISO-8601; when the status above was last read back from TikTok. */
       checkedAt: string
     }
+    /**
+     * The `unique_identifier` TikTok's comment webhook reports when this
+     * account comments itself, learned from a comment lookup that answered
+     * `owner: true`. Lets the worker tell the account's own comments apart
+     * when a lookup returns nothing (seen on photo posts, #1715). Absent until
+     * the account's first own comment has been looked up.
+     *
+     * Must be preserved across token refresh, which re-stamps `metadata`.
+     */
+    ownerUniqueIdentifier?: string
   }
 }
 
@@ -155,6 +165,9 @@ export type TiktokDmMessageContent = z.infer<
 >
 
 // ─── Comment webhook (`comment.update`) ───────────────────────────────────────
+
+/** Echo of a message the business sent through the API. */
+export const TIKTOK_ECHO_EVENT = "im_send_msg"
 
 export const TIKTOK_COMMENT_EVENT = "comment.update"
 
@@ -437,6 +450,8 @@ export type TiktokVideo = {
   create_time?: number
   comments?: number
   likes?: number
+  shares?: number
+  video_views?: number
 }
 
 export type TiktokVideoListResult = {

@@ -27,11 +27,10 @@ import {
   StarIcon,
   UsersRoundIcon,
 } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { contactDisplayName } from "@/features/contacts/lib/contact-display-name"
 import { hasRealContactEmail } from "@/features/contacts/lib/has-real-contact-email"
-import { useNow } from "@/hooks/use-now"
 import { useUserAvatarUrl } from "@/lib/auth/avatar"
 import { useChatStore } from "../chat/store/chat-store-provider"
 import { useAvatarUrl } from "../contacts/utils"
@@ -41,11 +40,13 @@ import { useOptionalWhatsappVoipCallContext } from "../integration-whatsapp/call
 import { useTenantSettings } from "../tenant/tenant-settings-provider"
 import { ConversationLanguageBadge } from "../translation/components/conversation-language-badge"
 import { ConversationParticipantStack } from "./components/conversation-participant-stack"
+import { ConversationTagPreview } from "./components/conversation-tag-preview"
+import { LastActivityAgo } from "./components/last-activity-ago"
 import { SlaPill } from "./components/sla-pill"
 import { ThreadControlPill } from "./components/thread-control-pill"
 import { useMarkConversationRead } from "./hooks/use-mark-conversation-read"
 import { isConversationUnread } from "./lib/is-conversation-unread"
-import { type ShortTimeUnit, shortTimeAgo } from "./lib/short-time-ago"
+import { ROW_PILL_CLASS } from "./lib/tag-preview"
 import {
   type CallPreviewKind,
   resolveCallPreviewKind,
@@ -172,41 +173,6 @@ const AD_BADGE_STYLE = {
   color: "#6d28d9",
 } as const
 
-const AGE_LABEL_KEY: Record<Exclude<ShortTimeUnit, "now">, string> = {
-  minute: "messages.timeAgo.minutes",
-  hour: "messages.timeAgo.hours",
-  day: "messages.timeAgo.days",
-  month: "messages.timeAgo.months",
-  year: "messages.timeAgo.years",
-}
-
-const EXACT_TIME_FORMAT = { dateStyle: "medium", timeStyle: "short" } as const
-
-/**
- * "5m" / "3h" / "8d" for the row's last activity (never seconds — see
- * `shortTimeAgo`), with the exact time as the tooltip, re-rendered on the
- * shared minute tick so the list keeps up with the clock without anyone
- * touching it. Isolated in its own component so the tick re-renders only
- * this text, not the whole row.
- */
-function LastActivityAgo({ at }: { at: Date | string }) {
-  const t = useTranslations()
-  const format = useFormatter()
-  const now = useNow()
-  const date = new Date(at)
-  const age = shortTimeAgo(date, now)
-  return (
-    <time
-      dateTime={date.toISOString()}
-      title={format.dateTime(date, EXACT_TIME_FORMAT)}
-    >
-      {age.unit === "now"
-        ? t("messages.timeAgo.now")
-        : t(AGE_LABEL_KEY[age.unit], { count: age.count })}
-    </time>
-  )
-}
-
 // Compact violet "Ads" pill shown on the conversation row's bottom line when
 // the contact arrived from a Meta ad. The ad title (when present) is surfaced
 // in a tooltip. Channel-specific label (CTWA/CTM/CTID) is resolved by the caller.
@@ -219,7 +185,7 @@ function AdBadgePill({
 }) {
   const pill = (
     <Badge
-      className="shrink-0 rounded px-1.5 py-0 font-medium text-[10px] leading-4"
+      className={`${ROW_PILL_CLASS} shrink-0`}
       style={AD_BADGE_STYLE}
       variant="outline"
     >
@@ -430,7 +396,7 @@ export default function ConversationItem({
             <span className="truncate">{previewText}</span>
           </div>
           <div className="flex items-center justify-between gap-1 text-xs">
-            <div className="flex min-w-0 items-center gap-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
               {adBadge && (
                 <AdBadgePill
                   adTitle={adBadge.adTitle}
@@ -449,6 +415,9 @@ export default function ConversationItem({
                 responseDueAt={conversation.responseDueAt}
                 responseSlaBreachingAt={conversation.responseSlaBreachingAt}
               />
+              {conversation.contact ? (
+                <ConversationTagPreview contact={conversation.contact} />
+              ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               {canViewEmailAndPhone && contactPhone ? (

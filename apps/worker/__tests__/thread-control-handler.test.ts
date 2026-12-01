@@ -330,7 +330,7 @@ describe("receiveThreadControlEvent — routing", () => {
         kind: "standbyMessage",
         receivePayload: {},
         ownerReplayPayload,
-        aiAgentAppId: "ai-app",
+        aiAgentIdentity: { kind: "appId", appId: "ai-app" },
       })
     })
 
@@ -354,7 +354,7 @@ describe("receiveThreadControlEvent — routing", () => {
         integrationType: "messenger",
         integrationIdentifier: "phone-1",
         ownerReplayPayload,
-        aiAgentAppId: "ai-app",
+        aiAgentIdentity: { kind: "appId", appId: "ai-app" },
         standbyCopy,
       })
     })

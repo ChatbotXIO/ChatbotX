@@ -1,0 +1,1 @@
+The `.dc.html` files are the design sources for the Meta Business Agent tab (8 artboards). They are the reference for the layout order, the elements on each screen and the visible copy; the UI copy table in `docs/meta-business-agent.md` mirrors them.

@@ -1,6 +1,10 @@
 "use client"
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
+import {
+  closedSendOptionStepTypes,
+  resolveConversationMessagingWindow,
+} from "@chatbotx.io/sdk"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
@@ -25,6 +29,7 @@ import {
   PaperclipIcon,
   ReplyIcon,
   SendHorizonalIcon,
+  WorkflowIcon,
   XIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -42,6 +47,7 @@ import { useThreadControl } from "@/features/conversations/hooks/use-thread-cont
 import { InboxIcon } from "@/features/inboxes/components/inbox-icon"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import type { ListFilesResponse } from "@/features/media-library/schema"
+import { ManualCapiSignalPopover } from "@/features/meta-conversions/components/manual-capi-signal-popover"
 import { QuickRepliesPopover } from "@/features/saved-replies/quick-replies-popover"
 import type { SavedReplyResource } from "@/features/saved-replies/schema/resource"
 import { ComposerTargetLanguage } from "@/features/translation/components/composer-target-language"
@@ -67,28 +73,12 @@ import {
 } from "../lib/send-queue"
 import { createMessageWithRoutingBypassRequest } from "../schema/mutation"
 import type { MessageResource } from "../schema/resource"
+import { ComposerTagGrid } from "./composer-tag-grid"
 import { FileUploadPreview } from "./file-upload"
-import { InputMenu } from "./input-menu"
+import { InputMenu, SendFlowDialogTrigger } from "./input-menu"
 import { MediaFilePreview } from "./media-file-preview"
 import { SendQueueNotice } from "./send-queue-notice"
 import { ThreadControlLockedComposer } from "./thread-control-locked-composer"
-
-const CHANNEL_WINDOW_SECONDS: Record<ChannelType, number> = {
-  api: 0,
-  omnichannel: 0,
-  webchat: 0,
-  messenger: 24 * 60 * 60,
-  whatsapp: 24 * 60 * 60,
-  zalo: 0,
-  smtp: 0,
-  telegram: 0,
-  line: 0,
-  instagram: 24 * 60 * 60,
-  threads: 0,
-  tiktok: 24 * 60 * 60,
-}
-
-const MESSENGER_HUMAN_AGENT_WINDOW_SECONDS = 7 * 24 * 60 * 60
 
 // Media Library selection metadata kept for preview purposes only. The form
 // field only carries `mediaFileIds` (the DB ids sent to the server) — the
@@ -559,86 +549,55 @@ export const MessageInput = () => {
     conversation?.contactInboxes[0]?.channel === "instagram" &&
     conversation?.sourceId != null
 
-  // Meta DM = messenger or instagram that is NOT a post comment.
-  // sourceId != null on the conversation means it's a post comment for both channels.
-  const isMetaDm =
-    (channel === "messenger" || channel === "instagram") &&
-    conversation?.sourceId == null
+  // The messaging window is the one `resolveMessagingWindow` the server's send
+  // gate and the API's `messagingWindow` field use, run here on the contact
+  // inbox the store already holds: the realtime patch of
+  // `lastIncomingMessageAt` therefore reopens the composer without a refetch.
+  const lastIncomingMessageAt =
+    conversation?.contactInboxes[0]?.lastIncomingMessageAt
+  const sourceId = conversation?.sourceId
 
-  // Parse lastIncomingMessageAt into a numeric timestamp once. Using a scalar
-  // as a memo dependency is more stable than the whole contactInboxes array.
-  // Returns null if the field is absent or not a valid date (NaN guard).
-  const lastIncomingTs = useMemo(() => {
-    const raw = conversation?.contactInboxes[0]?.lastIncomingMessageAt
-    if (!raw) {
-      return null
-    }
-    const ts = new Date(raw).getTime()
-    return Number.isFinite(ts) ? ts : null
-  }, [conversation?.contactInboxes])
-
-  // clockTick is a counter that exists solely to invalidate the window-expiry
-  // memos below. Because Date.now() is called inside useMemo and captured at
-  // render time, the memos would never detect expiry on their own. We schedule
-  // a single setTimeout to fire at the next window boundary; when it fires,
-  // clockTick increments, causing the memos to recompute with the current time.
+  // clockTick only invalidates `messagingWindow` at the next boundary: `now`
+  // is read at render time, so without it a window that expires while the
+  // composer is open would never be noticed.
   const [clockTick, setClockTick] = useState(0)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: clockTick is the invalidation trigger
-  useEffect(() => {
-    if (!(lastIncomingTs && channel)) {
-      return
-    }
-    // Collect all upcoming window boundaries for this channel/contact pair.
-    const windowSeconds = CHANNEL_WINDOW_SECONDS[channel as ChannelType]
-    const deadlines: number[] = []
-    if (windowSeconds) {
-      deadlines.push(lastIncomingTs + windowSeconds * 1000)
-    }
-    if (isMetaDm) {
-      deadlines.push(
-        lastIncomingTs + MESSENGER_HUMAN_AGENT_WINDOW_SECONDS * 1000,
-      )
-    }
-    // Schedule a timeout for the nearest future boundary. When it fires,
-    // clockTick increments and the effect re-runs to schedule the next one.
-    const next = deadlines.filter((d) => d > Date.now()).sort()[0]
-    if (!next) {
-      return
-    }
-    const timeout = setTimeout(
-      () => setClockTick((t) => t + 1),
-      next - Date.now(),
-    )
-    return () => clearTimeout(timeout)
-  }, [lastIncomingTs, channel, isMetaDm, clockTick])
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: clockTick forces recompute at window boundary
-  const isWindowExpired = useMemo(() => {
-    if (!(lastIncomingTs && channel)) {
-      return false
-    }
-    const windowSeconds = CHANNEL_WINDOW_SECONDS[channel as ChannelType]
-    if (!windowSeconds) {
-      return false
-    }
-    return Date.now() - lastIncomingTs > windowSeconds * 1000
-  }, [channel, lastIncomingTs, clockTick])
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: clockTick forces recompute at window boundary
-  const isMessengerHumanAgentWindowExpired = useMemo(() => {
-    if (!(isMetaDm && lastIncomingTs)) {
-      return false
-    }
-    return (
-      Date.now() - lastIncomingTs > MESSENGER_HUMAN_AGENT_WINDOW_SECONDS * 1000
-    )
-  }, [isMetaDm, lastIncomingTs, clockTick])
-
-  const isDirectChannelWindowClosed = useMemo(
-    () => (channel === "whatsapp" || channel === "tiktok") && isWindowExpired,
-    [channel, isWindowExpired],
+  const messagingWindow = useMemo(
+    () =>
+      resolveConversationMessagingWindow({
+        channel: channel ?? "",
+        sourceId,
+        lastIncomingMessageAt,
+      }),
+    [channel, sourceId, lastIncomingMessageAt, clockTick],
   )
+
+  const windowChangesAtMs = messagingWindow?.changesAt?.getTime() ?? null
+  useEffect(() => {
+    if (windowChangesAtMs === null) {
+      return
+    }
+    // +1ms: the window is still open at exactly `changesAt`.
+    const delay = windowChangesAtMs + 1 - Date.now()
+    if (delay <= 0) {
+      return
+    }
+    // setTimeout overflows past ~24.8 days; the longest boundary is 7 days.
+    const timeout = setTimeout(() => setClockTick((t) => t + 1), delay)
+    return () => clearTimeout(timeout)
+  }, [windowChangesAtMs])
+
+  const isMessagingWindowClosed = messagingWindow?.state === "closed"
+  // Outside the window only a template-first flow can be sent, if the channel
+  // allows one (`closedSendOptions`).
+  const [templateStartType] = closedSendOptionStepTypes(
+    messagingWindow.closedSendOptions,
+  )
+  // Meta DMs close after the 7-day human-agent window; the copy differs.
+  const isMetaDmWindowClosed =
+    isMessagingWindowClosed &&
+    (channel === "messenger" || channel === "instagram")
 
   // Check if a media file (device upload or Media Library pick) is attached
   const files = useWatch({
@@ -653,24 +612,52 @@ export const MessageInput = () => {
     return null
   }
 
+  // Tagging does not depend on the send window or thread ownership, so the
+  // grid is shown in every composer state below.
+  const tagGrid = conversation ? (
+    <ComposerTagGrid
+      contactId={conversation.contact?.id ?? null}
+      isContactBlocked={Boolean(conversation.contact?.blockedAt)}
+      key={`tag-grid-${conversation.id}`}
+      workspaceId={conversation.workspaceId}
+    />
+  ) : null
+
+  // Signals depend on neither the messaging window (a purchase often lands days
+  // after the last message) nor the thread owner, so the button also shows
+  // wherever the composer is replaced by a notice.
+  const manualCapiSignal = conversation ? (
+    <ManualCapiSignalPopover
+      channels={conversation.contactInboxes.map((inbox) => inbox.channel)}
+      conversationId={conversation.id}
+      workspaceId={conversation.workspaceId}
+    />
+  ) : null
+
   // Another responder owns the WhatsApp thread: replies are paused until an
   // explicit take-over. Placed before the window-closed branches and after
   // every hook, so the form (and its draft) survives the lock.
   if (conversation && threadControl?.isLocked && !routingLockDismissed) {
     return (
-      <ThreadControlLockedComposer
-        channel={threadControl.channel}
-        contactInboxId={threadControl.contactInboxId}
-        conversationId={conversation.id}
-        inboxId={threadControl.inboxId}
-        // Keyed per conversation so a take-over spinner or inline refusal
-        // never carries over when the agent switches conversations.
-        key={conversation.id}
-        onDismiss={() => setRoutingLockDismissed(true)}
-        // BizAI: "Take over" reveals the composer; the real take is on send.
-        revealOnTakeOver={takeOverOnSend}
-        workspaceId={conversation.workspaceId}
-      />
+      <>
+        {tagGrid}
+        <ThreadControlLockedComposer
+          channel={threadControl.channel}
+          contactInboxId={threadControl.contactInboxId}
+          conversationId={conversation.id}
+          inboxId={threadControl.inboxId}
+          // Keyed per conversation so a take-over spinner or inline refusal
+          // never carries over when the agent switches conversations.
+          key={conversation.id}
+          onDismiss={() => setRoutingLockDismissed(true)}
+          // BizAI: "Take over" reveals the composer; the real take is on send.
+          revealOnTakeOver={takeOverOnSend}
+          workspaceId={conversation.workspaceId}
+        />
+        {manualCapiSignal && (
+          <div className="flex justify-end px-2 pb-2">{manualCapiSignal}</div>
+        )}
+      </>
     )
   }
 
@@ -690,26 +677,39 @@ export const MessageInput = () => {
       </div>
     ) : null
 
-  if (isMessengerHumanAgentWindowExpired) {
+  if (isMetaDmWindowClosed) {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
+        {tagGrid}
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("messages.humanAgentWindowExpired")}
           </p>
+          {manualCapiSignal}
         </div>
         {translationSettingsEntry}
       </div>
     )
   }
 
-  if (isDirectChannelWindowClosed) {
+  if (isMessagingWindowClosed) {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
+        {tagGrid}
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("messages.messagingWindowClosed")}
           </p>
+          {templateStartType && (
+            // Outside the window only an approved template goes out.
+            <SendFlowDialogTrigger templateStartType={templateStartType}>
+              <Button type="button" variant="outline">
+                <WorkflowIcon aria-hidden />
+                {t("actions.sendFlow")}
+              </Button>
+            </SendFlowDialogTrigger>
+          )}
+          {manualCapiSignal}
         </div>
         {translationSettingsEntry}
       </div>
@@ -718,6 +718,7 @@ export const MessageInput = () => {
 
   return (
     <div className="m-3 shrink-0 rounded-xl border pt-2">
+      {tagGrid}
       <Form {...form}>
         <form
           aria-label="Message input form"
@@ -880,6 +881,7 @@ export const MessageInput = () => {
                 <InputMenu
                   bypassThreadControlLock={bypassThreadControlLock}
                   contactInbox={conversation?.contactInboxes[0]}
+                  manualCapiSignal={manualCapiSignal}
                   onSelectSavedReply={applySavedReply}
                   setContent={setContent}
                 />

@@ -51,8 +51,10 @@ const update = vi.fn()
 const bulkUpdate = vi.fn()
 const startSync = vi.fn()
 const syncStatus = vi.fn()
+const listConnections = vi.fn()
 const refreshChannelPostNow = vi.fn()
 const requestMetricsRefresh = vi.fn()
+const shareCriteria = vi.fn()
 const topicList = vi.fn()
 const topicCreate = vi.fn()
 const topicUpdate = vi.fn()
@@ -63,8 +65,18 @@ const mergeView = vi.fn()
 const likeComment = vi.fn()
 const deleteComment = vi.fn()
 const exportBuild = vi.fn()
+const startCommentExport = vi.fn()
+const getCommentExportStatus = vi.fn()
+const assertWorkspaceNotBlocked = vi.fn()
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business", async () => ({
+  ...(await import(
+    "../../../packages/business/src/channel-post/export-options"
+  )),
+  ...(await import("../../../packages/business/src/channel-post/export-kinds")),
+  workspaceService: {
+    findById: vi.fn(async () => ({ language: "vi" })),
+  },
   MAX_BULK_UPDATE_POSTS: 100,
   MAX_EXPORT_POST_ROWS: 5000,
   MAX_EXPORT_ROWS: 20_000,
@@ -76,11 +88,19 @@ vi.mock("@chatbotx.io/business", () => ({
     list: listComments,
     mergeView,
   },
-  channelPostExportKinds: ["comments", "phones", "rows"],
+  POST_COMMENT_SENDERS: ["contact", "page"],
+  channelPostCommentExportKinds: ["comments", "phones", "emails"],
+  channelPostCommentExportService: {
+    getStatus: getCommentExportStatus,
+    start: startCommentExport,
+  },
+  channelPostExportKinds: ["comments", "phones", "emails", "rows"],
   channelPostExportService: { build: exportBuild },
   channelPostManagementService: { bulkUpdate, get, list, listAuthors, update },
   channelPostMetricsRefreshService: { requestMetricsRefresh },
+  channelPostShareService: { shareCriteria },
   channelPostSyncService: {
+    listConnections,
     listStatus: syncStatus,
     request: startSync,
   },
@@ -94,6 +114,11 @@ vi.mock("@chatbotx.io/business", () => ({
 vi.mock("@chatbotx.io/channel-registry/channel-post-refresh", () => ({
   refreshChannelPostNow,
 }))
+vi.mock("@/lib/workspace-quota", () => ({ assertWorkspaceNotBlocked }))
+vi.mock("@/features/channel-posts/lib/export-header-labels", () => ({
+  exportHeaderLabels: async (columns: string[]) =>
+    columns.map((column) => `${column}-label`),
+}))
 vi.mock("@/orpc", () => ({ workspaceTokenAuthAPIForScope }))
 
 await import("@/features/channel-posts/api/management-public")
@@ -105,12 +130,15 @@ const {
   channelPostSyncInboxFilter,
   deleteChannelPostCommentRequest,
   exportChannelPostCommentsRequest,
+  exportChannelPostRowsFilters,
+  getChannelPostCommentExportRequest,
   likeChannelPostCommentRequest,
   listChannelPostAuthorsRequest,
   listChannelPostCommentsRequest,
   listChannelPostManagementRequest,
   mergeChannelPostCommentsRequest,
   refreshChannelPostMetricsRequest,
+  startChannelPostCommentExportRequest,
   startChannelPostSyncRequest,
   updateChannelPostManagementRequest,
 } = await import("@/features/channel-posts/schema/management")
@@ -129,7 +157,7 @@ const procedure = (method: string, path: string): CapturedProcedure => {
 
 const call = async (method: string, path: string, input: unknown) =>
   await procedure(method, path).handler?.({
-    context: { workspace: { id: "ws-1" } },
+    context: { workspace: { id: "ws-1", ownerId: "owner-1" } },
     input,
   })
 
@@ -140,7 +168,7 @@ beforeEach(() => {
 describe("posts public API surface", () => {
   test("every route is behind the posts scope", () => {
     expect(new Set(scopes)).toEqual(new Set(["posts"]))
-    expect(capturedProcedures).toHaveLength(19)
+    expect(capturedProcedures).toHaveLength(22)
   })
 
   test("paths and verbs", () => {
@@ -152,6 +180,7 @@ describe("posts public API surface", () => {
       "GET /v1/channel-posts/management",
       // Static before the parameterised `/{id}` so `authors` is never read as an id.
       "GET /v1/channel-posts/management/authors",
+      "GET /v1/channel-posts/management/connections",
       "GET /v1/channel-posts/management/{id}",
       "GET /v1/channel-posts/management/{id}/metrics",
       "PATCH /v1/channel-posts/management/{id}",
@@ -165,6 +194,8 @@ describe("posts public API surface", () => {
       "POST /v1/channel-posts/management/{id}/comments/{commentId}/like",
       "DELETE /v1/channel-posts/management/{id}/comments/{commentId}",
       "POST /v1/channel-posts/management/export",
+      "POST /v1/channel-posts/management/exports",
+      "GET /v1/channel-posts/management/exports/{fileId}",
       "GET /v1/post-topics",
       "POST /v1/post-topics",
       "PATCH /v1/post-topics/{id}",
@@ -202,6 +233,56 @@ describe("GET /v1/channel-posts/management", () => {
       sort: "newest",
       workspaceId: "ws-1",
     })
+  })
+
+  test("shareableOnly lists what a channel can send: the channels' rules as filters, and posts without comments too", async () => {
+    list.mockResolvedValue({ items: [] })
+    const criteria = [
+      {
+        channel: "instagram",
+        contentTypes: ["photo"],
+        requirePermalink: false,
+      },
+    ]
+    shareCriteria.mockReturnValue(criteria)
+
+    await call("GET", "/v1/channel-posts/management", {
+      inboxIds: ["7"],
+      limit: 30,
+      shareableOnly: true,
+      sort: "newest",
+    })
+
+    expect(list).toHaveBeenCalledWith({
+      cursor: undefined,
+      filters: { hasComments: false, inboxIds: ["7"], shareable: criteria },
+      limit: 30,
+      sort: "newest",
+      workspaceId: "ws-1",
+    })
+  })
+
+  test("shareableOnly keeps an explicit hasComments, and false adds no filter", async () => {
+    list.mockResolvedValue({ items: [] })
+    shareCriteria.mockReturnValue([])
+
+    await call("GET", "/v1/channel-posts/management", {
+      hasComments: true,
+      limit: 30,
+      shareableOnly: true,
+      sort: "newest",
+    })
+    await call("GET", "/v1/channel-posts/management", {
+      limit: 30,
+      shareableOnly: false,
+      sort: "newest",
+    })
+
+    expect(list.mock.calls[0]?.[0].filters).toEqual({
+      hasComments: true,
+      shareable: [],
+    })
+    expect(list.mock.calls[1]?.[0].filters).toEqual({ hasComments: true })
   })
 
   test("passes the filters through and honours hasComments=false", async () => {
@@ -251,6 +332,20 @@ describe("management request schemas", () => {
     expect(parsed.limit).toBe(30)
     expect(parsed.sort).toBe("newest")
     expect(parsed.hasComments).toBeUndefined()
+  })
+
+  test("shareableOnly accepts only the literals true and false, and is not an export filter", () => {
+    expect(
+      listChannelPostManagementRequest.parse({ shareableOnly: "true" })
+        .shareableOnly,
+    ).toBe(true)
+    expect(
+      listChannelPostManagementRequest.safeParse({ shareableOnly: "1" })
+        .success,
+    ).toBe(false)
+    expect(exportChannelPostRowsFilters.shape).not.toHaveProperty(
+      "shareableOnly",
+    )
   })
 
   test("hasComments accepts only the literals true and false", () => {
@@ -671,6 +766,36 @@ describe("author filter and author list", () => {
   })
 })
 
+describe("post channel connections", () => {
+  test("lists the connection states of the token's workspace", async () => {
+    const groups = {
+      items: [
+        {
+          channel: "tiktok",
+          inboxes: [
+            {
+              id: "4",
+              integrationId: "9",
+              name: "Shop",
+              state: "needsReauthorization",
+            },
+          ],
+        },
+      ],
+    }
+    listConnections.mockResolvedValue(groups)
+
+    const result = await call(
+      "GET",
+      "/v1/channel-posts/management/connections",
+      {},
+    )
+
+    expect(listConnections).toHaveBeenCalledWith({ workspaceId: "ws-1" })
+    expect(result).toEqual(groups)
+  })
+})
+
 describe("post comment procedures", () => {
   const cursor = {
     createdAt: "2026-11-22 10:00:00.123456+00",
@@ -845,7 +970,7 @@ describe("POST /v1/channel-posts/management/export", () => {
     )
   })
 
-  test("accepts only the two kinds and 1-20 posts", () => {
+  test("accepts the three comment kinds and 1-20 posts", () => {
     expect(
       exportChannelPostCommentsRequest.safeParse({
         kind: "comments",
@@ -857,11 +982,170 @@ describe("POST /v1/channel-posts/management/export", () => {
         kind: "emails",
         postIds: ["1"],
       }).success,
-    ).toBe(false)
+    ).toBe(true)
     expect(
       exportChannelPostCommentsRequest.safeParse({
         kind: "comments",
         postIds: [],
+      }).success,
+    ).toBe(false)
+  })
+})
+
+describe("POST /v1/channel-posts/management/exports", () => {
+  const start = async (input: unknown) =>
+    await call("POST", "/v1/channel-posts/management/exports", input)
+
+  test("answers 202 and is declared as such", () => {
+    expect(
+      procedure("POST", "/v1/channel-posts/management/exports").route
+        .successStatus,
+    ).toBe(202)
+  })
+
+  test("starts the export for the token's workspace as a caller with full contact data and no session user", async () => {
+    startCommentExport.mockResolvedValue({ fileId: "9", status: "pending" })
+
+    const result = await start({ kind: "emails", postIds: ["1", "2"] })
+
+    expect(assertWorkspaceNotBlocked).toHaveBeenCalledWith("owner-1")
+    expect(startCommentExport).toHaveBeenCalledWith({
+      canViewEmailAndPhone: true,
+      kind: "emails",
+      postIds: ["1", "2"],
+      userId: null,
+      workspaceId: "ws-1",
+    })
+    expect(result).toEqual({ fileId: "9", status: "pending" })
+  })
+
+  test("hands the options to the service; with labels the header row is resolved from the workspace language", async () => {
+    startCommentExport.mockResolvedValue({ fileId: "9", status: "pending" })
+
+    await start({
+      kind: "comments",
+      options: { columns: ["post"], headerStyle: "labels" },
+      postIds: ["1"],
+    })
+
+    // No locale was sent: the workspace language ("vi") is filled in.
+    expect(startCommentExport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: { columns: ["post"], headerStyle: "labels", locale: "vi" },
+      }),
+    )
+    expect(startCommentExport.mock.calls[0]?.[0].headerRow).toEqual([
+      "post-label",
+    ])
+  })
+
+  test("the request accepts options and refuses a malformed one", () => {
+    const parse = (options: unknown) =>
+      startChannelPostCommentExportRequest.safeParse({
+        kind: "comments",
+        options,
+        postIds: ["1"],
+      }).success
+
+    expect(parse({})).toBe(true)
+    expect(parse({ columns: ["post", "phone"], dedupe: "none" })).toBe(true)
+    expect(parse({ columns: ["nope"] })).toBe(false)
+    expect(parse({ headerStyle: "fancy" })).toBe(false)
+    expect(
+      parse({ tagIds: Array.from({ length: 21 }, (_, i) => `${i + 1}`) }),
+    ).toBe(false)
+  })
+
+  test("returns the running export's id when the same posts are already being read", async () => {
+    startCommentExport.mockResolvedValue({ fileId: "7", status: "pending" })
+
+    expect(await start({ kind: "comments", postIds: ["1"] })).toEqual({
+      fileId: "7",
+      status: "pending",
+    })
+  })
+
+  test("a blocked workspace is refused before anything is validated or queued", async () => {
+    assertWorkspaceNotBlocked.mockRejectedValueOnce(new Error("blocked"))
+
+    await expect(start({ kind: "comments", postIds: ["1"] })).rejects.toThrow(
+      "blocked",
+    )
+    expect(startCommentExport).not.toHaveBeenCalled()
+  })
+
+  test("a refusal of the service (permission, unsupported channel, quota) reaches the caller", async () => {
+    startCommentExport.mockRejectedValueOnce(new Error("forbidden"))
+
+    await expect(start({ kind: "phones", postIds: ["1"] })).rejects.toThrow(
+      "forbidden",
+    )
+  })
+
+  test("accepts the three comment kinds, never rows, and 1-20 posts", () => {
+    const parse = (input: unknown) =>
+      startChannelPostCommentExportRequest.safeParse(input).success
+
+    for (const kind of ["comments", "phones", "emails"]) {
+      expect(parse({ kind, postIds: ["1"] })).toBe(true)
+    }
+    expect(parse({ kind: "rows", postIds: ["1"] })).toBe(false)
+    expect(parse({ kind: "comments", postIds: [] })).toBe(false)
+    expect(
+      parse({
+        kind: "comments",
+        postIds: Array.from({ length: 21 }, (_, index) => String(index + 1)),
+      }),
+    ).toBe(false)
+    expect(parse({ kind: "comments" })).toBe(false)
+  })
+})
+
+describe("GET /v1/channel-posts/management/exports/{fileId}", () => {
+  const status = async (fileId: string) =>
+    await call("GET", "/v1/channel-posts/management/exports/{fileId}", {
+      fileId,
+    })
+
+  test("reads the status in the token's workspace as a caller with full contact data", async () => {
+    const settled = {
+      downloadUrl: "https://files.example/x.csv",
+      expectedRows: null,
+      failureReason: null,
+      fileId: "9",
+      kind: "comments",
+      rowCount: 3,
+      status: "uploaded",
+      truncated: false,
+    }
+    getCommentExportStatus.mockResolvedValue(settled)
+
+    expect(await status("9")).toEqual(settled)
+    expect(getCommentExportStatus).toHaveBeenCalledWith({
+      canViewEmailAndPhone: true,
+      fileId: "9",
+      workspaceId: "ws-1",
+    })
+    expect(assertWorkspaceNotBlocked).not.toHaveBeenCalled()
+  })
+
+  test("an unknown file, or another workspace's, is the service's not-found error", async () => {
+    getCommentExportStatus.mockRejectedValueOnce(new Error("not found"))
+
+    await expect(status("404")).rejects.toThrow("not found")
+  })
+
+  test("the file id must be a numeric string", () => {
+    expect(
+      getChannelPostCommentExportRequest.safeParse({ fileId: "123" }).success,
+    ).toBe(true)
+    expect(
+      getChannelPostCommentExportRequest.safeParse({ fileId: "abc" }).success,
+    ).toBe(false)
+    // An id longer than a bigint is a 422, not a 500 from the database.
+    expect(
+      getChannelPostCommentExportRequest.safeParse({
+        fileId: "9".repeat(40),
       }).success,
     ).toBe(false)
   })

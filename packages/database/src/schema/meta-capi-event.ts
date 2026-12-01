@@ -1,12 +1,16 @@
-import type {
-  MetaCapiActionSource,
-  MetaCapiContentType,
-  MetaCapiEventName,
+import {
+  type HashedCapiUserData,
+  type MetaCapiActionSource,
+  type MetaCapiChannel,
+  type MetaCapiContentType,
+  type MetaCapiEventName,
+  metaCapiChannelSchema,
 } from "@chatbotx.io/utils/meta-capi"
 import { sql } from "drizzle-orm"
 import {
   check,
   index,
+  integer,
   jsonb,
   numeric,
   pgTable,
@@ -20,7 +24,9 @@ import {
   sharedColumns,
   timestampConfig,
 } from "../partials/shared"
+import { userModel } from "./auth-user"
 import { contactInboxModel } from "./contact-inbox"
+import { conversationModel } from "./conversation"
 import { workspaceModel } from "./workspace"
 
 export {
@@ -34,20 +40,19 @@ export {
   metaCapiEventNameSchema,
 } from "@chatbotx.io/utils/meta-capi"
 
-export const metaCapiEventChannelValues = [
-  "messenger",
-  "instagram",
-  "whatsapp",
-] as const
 export const metaCapiEventSourceValues = [
   "flowStep",
   "triggerAction",
   // "Send test event" from the CAPI settings tab — only ever sent with a
   // test_event_code, never as a production event.
   "manualTest",
+  // Sent by a member from the Inbox composer or through the public API.
+  "manual",
 ] as const
 export const metaCapiStatusValues = [
   "pending",
+  // Claimed by exactly one send job (`claimToken`); see `attempt`.
+  "sending",
   "sent",
   "failed",
   "skipped_no_scope",
@@ -58,8 +63,8 @@ export const metaCapiStatusValues = [
   "skipped_no_identity",
 ] as const
 
-export const metaCapiEventChannelSchema = z.enum(metaCapiEventChannelValues)
-export type MetaCapiEventChannel = z.infer<typeof metaCapiEventChannelSchema>
+export const metaCapiEventChannelSchema = metaCapiChannelSchema
+export type MetaCapiEventChannel = MetaCapiChannel
 
 export const metaCapiEventSourceSchema = z.enum(metaCapiEventSourceValues)
 export type MetaCapiEventSource = z.infer<typeof metaCapiEventSourceSchema>
@@ -93,6 +98,8 @@ export const metaCapiEventModel = pgTable(
     currency: text(),
     contentCategory: text(),
     contentName: text(),
+    // Meta `custom_data.order_id`; set only by a manual event, NULL otherwise.
+    orderId: text(),
     value: numeric(),
     // Meta CAPI `action_source` — see `metaCapiActionSourcePolicy` in
     // `@chatbotx.io/utils/meta-capi` for how each value drives identity and
@@ -104,12 +111,30 @@ export const metaCapiEventModel = pgTable(
       .default("business_messaging"),
     contentType: text().$type<MetaCapiContentType>(),
     contentIds: jsonb().$type<string[]>(),
+    // Hashed identifiers supplied with the event (never plaintext). No
+    // `.default()`: NULL means none were supplied.
+    userData: jsonb().$type<HashedCapiUserData>(),
+    // The member who sent a manual event; NULL for tokens and automations.
+    createdById: bigintAsString().references(() => userModel.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // The Inbox conversation a manual event was sent from.
+    conversationId: bigintAsString().references(() => conversationModel.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     source: text().$type<MetaCapiEventSource>().notNull(),
     sourceKey: text().notNull(),
     occurredAt: timestamp(timestampConfig).notNull(),
     capiStatus: text().$type<MetaCapiStatus>().notNull().default("pending"),
     capiSentAt: timestamp(timestampConfig),
     capiError: text(),
+    // Send generation owned by us (distinct from BullMQ attemptsMade); the job
+    // id carries it so a redrive never collides with an older job.
+    attempt: integer().notNull().default(0),
+    claimToken: text(),
+    claimedAt: timestamp(timestampConfig),
   },
   (table) => [
     uniqueIndex("MetaCapiEvent_workspaceId_channel_sourceKey_key").on(
@@ -125,6 +150,38 @@ export const metaCapiEventModel = pgTable(
       "btree",
       table.channel.asc().nullsLast(),
       table.integrationId.asc().nullsLast(),
+    ),
+    index("MetaCapiEvent_createdById_idx")
+      .on(table.createdById)
+      .where(sql`${table.createdById} IS NOT NULL`),
+    index("MetaCapiEvent_conversationId_idx")
+      .on(table.conversationId)
+      .where(sql`${table.conversationId} IS NOT NULL`),
+    // Sweep: stale `sending` leases (oldest claim first) ...
+    index("MetaCapiEvent_sending_claimedAt_idx")
+      .on(table.claimedAt)
+      .where(sql`${table.capiStatus} = 'sending'`),
+    // ... and stranded `pending` rows (least recently touched first).
+    index("MetaCapiEvent_pending_updatedAt_idx")
+      .on(table.updatedAt)
+      .where(sql`${table.capiStatus} = 'pending'`),
+    check(
+      "MetaCapiEvent_source_check",
+      sql`${table.source} IN (${sql.join(
+        metaCapiEventSourceValues.map((source) => sql`${source}`),
+        sql`, `,
+      )})`,
+    ),
+    check(
+      "MetaCapiEvent_capiStatus_check",
+      sql`${table.capiStatus} IN (${sql.join(
+        metaCapiStatusValues.map((status) => sql`${status}`),
+        sql`, `,
+      )})`,
+    ),
+    check(
+      "MetaCapiEvent_sending_requires_claim_check",
+      sql`${table.capiStatus} <> 'sending' OR (${table.claimToken} IS NOT NULL AND ${table.claimedAt} IS NOT NULL)`,
     ),
     check(
       "MetaCapiEvent_channel_check",

@@ -1,11 +1,21 @@
 import {
+  type ChannelPostCommentExportKind,
+  type ChannelPostExportOptions,
+  type ChannelPostExportSource,
+  channelPostCommentExportService,
   channelPostCommentsService,
   channelPostExportService,
   channelPostManagementService,
   channelPostMetricsRefreshService,
+  channelPostShareService,
+  isChannelPostCommentExportKind,
+  resolveExportOptions,
+  workspaceService,
 } from "@chatbotx.io/business"
 import { refreshChannelPostNow } from "@chatbotx.io/channel-registry/channel-post-refresh"
+import { resolveLocale } from "@chatbotx.io/utils/ui-locale"
 import type { z } from "zod"
+import { assertWorkspaceNotBlocked } from "@/lib/workspace-quota"
 import type {
   bulkUpdateChannelPostManagementRequest,
   deleteChannelPostCommentRequest,
@@ -14,9 +24,12 @@ import type {
   listChannelPostAuthorsRequest,
   listChannelPostCommentsRequest,
   listChannelPostManagementRequest,
+  listPickerChannelPostsRequest,
   mergeChannelPostCommentsRequest,
+  startChannelPostCommentExportRequest,
   updateChannelPostManagementRequest,
 } from "../schema/management"
+import { exportHeaderLabels } from "./export-header-labels"
 
 type ListInput = z.output<typeof listChannelPostManagementRequest>
 type UpdateInput = z.output<typeof updateChannelPostManagementRequest>
@@ -27,11 +40,63 @@ type MergeCommentsInput = z.output<typeof mergeChannelPostCommentsRequest>
 type LikeCommentInput = z.output<typeof likeChannelPostCommentRequest>
 type ExportCommentsInput = z.output<typeof exportChannelPostCommentsRequest>
 type DeleteCommentInput = z.output<typeof deleteChannelPostCommentRequest>
+type StartCommentExportInput = z.output<
+  typeof startChannelPostCommentExportRequest
+>
 
 /** Who is asking, as far as comment data goes: may they see phone numbers? */
 export type CommentCaller = {
   canViewEmailAndPhone: boolean
   workspaceId: string
+}
+
+/**
+ * Who starts a read-from-channel export: the comment caller plus the workspace
+ * owner (whose plan gates the start) and the member to record on the file
+ * (`null` for a workspace token, which has no session user).
+ */
+type CommentExportCaller = CommentCaller & {
+  ownerId: string
+  userId: string | null
+}
+
+/** The options of an export and its header row, ready for the service. */
+type PreparedExportOptions = {
+  headerRow?: string[]
+  options?: ChannelPostExportOptions
+}
+
+/**
+ * Checks the options (422) and, for `headerStyle: "labels"`, resolves the
+ * header row from the builder's own messages in the requested locale (default:
+ * the workspace language). Callers send no header text. Without options, or for
+ * a kind the options do not apply to, nothing is resolved and the service
+ * answers as it always did.
+ */
+const prepareExportOptions = async (input: {
+  kind: string
+  options: ChannelPostExportOptions | undefined
+  source: ChannelPostExportSource
+  workspaceId: string
+}): Promise<PreparedExportOptions> => {
+  const { options } = input
+  if (!(options && isChannelPostCommentExportKind(input.kind))) {
+    return { options }
+  }
+  const kind: ChannelPostCommentExportKind = input.kind
+  const resolved = resolveExportOptions({ kind, options, source: input.source })
+  if (resolved.headerStyle !== "labels") {
+    return { options }
+  }
+  const locale =
+    options.locale ??
+    resolveLocale(
+      (await workspaceService.findById({ id: input.workspaceId })).language,
+    )
+  return {
+    headerRow: await exportHeaderLabels(resolved.columns, locale),
+    options: { ...options, locale },
+  }
 }
 
 /**
@@ -71,15 +136,44 @@ export const channelPostManagementOperations = {
     }),
 
   list: async (workspaceId: string, input: ListInput) => {
-    const { cursor, hasComments = true, limit, sort, ...filters } = input
+    const { cursor, hasComments, limit, shareableOnly, sort, ...filters } =
+      input
     return await channelPostManagementService.list({
       cursor,
-      filters: { ...filters, hasComments },
+      filters: {
+        ...filters,
+        // Only posts with comments are listed by default; a list of what can be
+        // sent is about every post.
+        hasComments: hasComments ?? !shareableOnly,
+        ...(shareableOnly
+          ? { shareable: channelPostShareService.shareCriteria() }
+          : {}),
+      },
       limit,
       sort,
       workspaceId,
     })
   },
+
+  get: async (workspaceId: string, input: { id: string }) =>
+    await channelPostManagementService.get({ id: input.id, workspaceId }),
+
+  /** The picker's list: all posts of one inbox, so unsendable ones can show as disabled. */
+  listForPicker: async (
+    workspaceId: string,
+    input: z.output<typeof listPickerChannelPostsRequest>,
+  ) =>
+    await channelPostManagementService.list({
+      cursor: input.cursor,
+      filters: {
+        hasComments: false,
+        inboxIds: [input.inboxId],
+        ...(input.search ? { search: input.search } : {}),
+      },
+      limit: input.limit,
+      sort: "newest",
+      workspaceId,
+    }),
 
   update: async (workspaceId: string, input: UpdateInput) =>
     await channelPostManagementService.update({
@@ -159,14 +253,58 @@ export const channelPostManagementOperations = {
    */
   exportComments: async (caller: CommentCaller, input: ExportCommentsInput) => {
     const { sort, ...filters } = input.filters ?? {}
+    const prepared = await prepareExportOptions({
+      kind: input.kind,
+      options: input.options,
+      source: "stored",
+      workspaceId: caller.workspaceId,
+    })
     return await channelPostExportService.build({
       canViewEmailAndPhone: caller.canViewEmailAndPhone,
       filters: input.filters ? filters : undefined,
+      headerRow: prepared.headerRow,
       kind: input.kind,
+      options: prepared.options,
       postIds: input.postIds,
       search: input.search,
       sort,
       workspaceId: caller.workspaceId,
     })
   },
+
+  /**
+   * Starts the background export that reads the comments from the channel. An
+   * expired plan or trial is refused before anything is validated or queued.
+   * Answers with the running export's id when the same posts and kind are
+   * already being read.
+   */
+  startCommentExport: async (
+    caller: CommentExportCaller,
+    input: StartCommentExportInput,
+  ) => {
+    await assertWorkspaceNotBlocked(caller.ownerId)
+    const prepared = await prepareExportOptions({
+      kind: input.kind,
+      options: input.options,
+      source: "channel",
+      workspaceId: caller.workspaceId,
+    })
+    return await channelPostCommentExportService.start({
+      canViewEmailAndPhone: caller.canViewEmailAndPhone,
+      headerRow: prepared.headerRow,
+      kind: input.kind,
+      options: prepared.options,
+      postIds: input.postIds,
+      userId: caller.userId,
+      workspaceId: caller.workspaceId,
+    })
+  },
+
+  /** The state of a started export, with a fresh signed link once it is uploaded. */
+  getCommentExport: async (caller: CommentCaller, fileId: string) =>
+    await channelPostCommentExportService.getStatus({
+      canViewEmailAndPhone: caller.canViewEmailAndPhone,
+      fileId,
+      workspaceId: caller.workspaceId,
+    }),
 }

@@ -117,7 +117,7 @@ const incomingValueSql = (
 const PUBLIC_CONTACT_RELATIONS = {
   tags: true,
   contactCustomFields: true,
-  contactInboxes: { with: { inbox: true } },
+  contactInboxes: { with: { inbox: true }, orderBy: { id: "asc" } },
   conversation: {
     with: {
       assignedUser: { columns: userColumnsWithoutSecrets },
@@ -125,6 +125,14 @@ const PUBLIC_CONTACT_RELATIONS = {
     },
   },
 } as const
+
+/** Result of `contactRepository.linkTags`. */
+export type LinkedContactTags = {
+  /** Contacts that gained at least one tag link. */
+  contactIds: string[]
+  /** Pairs newly linked. */
+  linked: number
+}
 
 export const contactRepository = {
   buildListWhere: buildContactListWhere,
@@ -234,6 +242,9 @@ export const contactRepository = {
         tags: true,
         contactCustomFields: { with: { customField: true } },
         conversation: true,
+        // Every inbox row, read once: the avatar resolver and the live
+        // profile overlay both work from it, so neither loads them again.
+        contactInboxes: { orderBy: { id: "asc" } },
       },
     })
   },
@@ -529,6 +540,8 @@ export const contactRepository = {
    * tags of `workspaceId` `FOR SHARE`: a soft delete is an `UPDATE`, so it
    * waits for this commit, and one committed first fails the re-checked
    * `deletedAt IS NULL`. Pairs of a deleted contact or tag are not linked.
+   * Resolves how many pairs were newly linked and which contacts gained a tag
+   * (so the caller can tell open inboxes after the commit).
    */
   async linkTags(
     input: {
@@ -536,9 +549,9 @@ export const contactRepository = {
       pairs: { contactId: string; tagId: string }[]
     },
     tx: DatabaseClient = db,
-  ): Promise<number> {
+  ): Promise<LinkedContactTags> {
     if (input.pairs.length === 0) {
-      return 0
+      return { contactIds: [], linked: 0 }
     }
     return await tx.transaction(async (trx) => {
       const liveContacts = await contactRepository.lockLiveIds(
@@ -568,6 +581,7 @@ export const contactRepository = {
           liveContacts.has(pair.contactId) && liveTagIds.has(pair.tagId),
       )
       let linked = 0
+      const changedContactIds = new Set<string>()
       for (
         let offset = 0;
         offset < pairs.length;
@@ -579,8 +593,11 @@ export const contactRepository = {
           .onConflictDoNothing()
           .returning({ contactId: contactsToTagsModel.contactId })
         linked += inserted.length
+        for (const row of inserted) {
+          changedContactIds.add(row.contactId)
+        }
       }
-      return linked
+      return { contactIds: [...changedContactIds], linked }
     })
   },
 }

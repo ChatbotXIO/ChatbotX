@@ -185,6 +185,9 @@ const commentFilterConditions = (
     sql`${messageModel.type} = 'comment'`,
     sql`${messageModel.deletedAt} IS NULL`,
   ]
+  if (filter.excludePageReplies) {
+    conditions.push(sql`${messageModel.messageType} <> 'outgoing'`)
+  }
   if (filter.hasPhone) {
     conditions.push(sql`${messageModel.text} ~ ${PHONE_NUMBER_SQL_PATTERN}`)
   }

@@ -35,14 +35,37 @@ const rowsFiltersFromQuery = (searchParams: URLSearchParams) => {
 }
 
 /**
- * Downloads the comments (`kind=comments`) or the phone numbers (`kind=phones`)
- * of one or more posts (`postId` repeated) as a CSV. The same service as the
+ * The export options of the query string: `columns` and `tagIds` repeated,
+ * `dedupe`, `headerStyle`, `locale` once. `undefined` when none is given, so
+ * the export is the one that has always been served. Values are validated by
+ * the request schema, not here.
+ */
+const optionsFromQuery = (searchParams: URLSearchParams) => {
+  const columns = searchParams.getAll("columns")
+  const tagIds = searchParams.getAll("tagIds")
+  const options = {
+    columns: columns.length > 0 ? columns : undefined,
+    dedupe: searchParams.get("dedupe") ?? undefined,
+    headerStyle: searchParams.get("headerStyle") ?? undefined,
+    locale: searchParams.get("locale") ?? undefined,
+    tagIds: tagIds.length > 0 ? tagIds : undefined,
+  }
+  return Object.values(options).some((value) => value !== undefined)
+    ? options
+    : undefined
+}
+
+/**
+ * Downloads the comments (`kind=comments`), the phone numbers (`kind=phones`)
+ * or the emails (`kind=emails`) of one or more posts (`postId` repeated) as a CSV. The same service as the
  * public export procedure builds the file, so a download and an API call agree.
  * `kind=rows` writes the post list itself (one row per post) for the list
  * filters given as query parameters (`channels`, `inboxIds`, `publishedFrom`, …,
  * `sort`) instead of `postId`.
- * `phones` needs the member's `emailAndPhone` permission and is refused, never
- * partly written, without it. A download consumes a message of the quota, so
+ * Optional `columns` (repeated), `dedupe`, `headerStyle`, `locale` and `tagIds`
+ * (repeated) shape the file like the public export's `options`.
+ * `phones` and `emails` need the member's `emailAndPhone` permission and are
+ * refused, never partly written, without it. A download consumes a message of the quota, so
  * an expired workspace is refused (402 `workspaceBlocked`) like a chat send.
  * A GET with the session cookie that spends quota must not be triggerable from
  * another site (a link, an image, a redirect), so only a same-origin request is
@@ -67,6 +90,7 @@ export async function GET(
   const parsed = exportChannelPostCommentsRequest.safeParse({
     filters: kind === "rows" ? rowsFiltersFromQuery(searchParams) : undefined,
     kind,
+    options: optionsFromQuery(searchParams),
     postIds: postIds.length > 0 ? postIds : undefined,
     search: searchParams.get("search") ?? undefined,
   })

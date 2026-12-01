@@ -123,6 +123,12 @@ describe("ConnectPageRow", () => {
     expect(buttonLabels()).toContain("posts.connect.reconnect")
   })
 
+  test("a page that publishes but whose sync needs reauthorization shows the badge and Reconnect", () => {
+    render(destination({ needsReauthorization: true }))
+    expect(container.textContent).toContain("posts.connect.status.needsReauth")
+    expect(buttonLabels()).toContain("posts.connect.reconnect")
+  })
+
   test("members without manage permission see the state and no reconnect", () => {
     render(destination({ state: "needsReconnect" }), false)
     expect(container.textContent).toContain(

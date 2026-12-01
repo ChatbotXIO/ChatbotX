@@ -13,6 +13,7 @@ import {
 } from "@chatbotx.io/utils/post-best-times"
 import {
   channelPostMetricBits,
+  hasMetricBit,
   type PostMetricName,
   postMetricNames,
 } from "@chatbotx.io/utils/post-metrics"
@@ -20,6 +21,8 @@ import { isValidTimezone } from "@chatbotx.io/utils/timezone"
 import { z } from "zod"
 import { BaseService } from "../base.service"
 import { notFoundException, validationException } from "../errors"
+import { resolveTenantSettings } from "../platform/settings"
+import { HTTP_URL_RE, toPublicStorageUrl } from "../utils"
 import {
   addDays,
   daysBetween,
@@ -309,10 +312,20 @@ class PostAnalyticsService extends BaseService {
           scope,
           timezone,
         })
+    // `ChannelPost.thumbnail` is a storage path; the page renders a URL.
+    // Tenant settings are only needed when some thumbnail is such a path.
+    const needsStorageUrl = items.some(
+      (item) => item.thumbnail && !HTTP_URL_RE.test(item.thumbnail),
+    )
+    const storageUrl = needsStorageUrl
+      ? (await resolveTenantSettings({ workspaceId: input.workspaceId }))
+          .storageUrl
+      : ""
     return {
       items: items.map((item) => ({
         ...item,
         permalink: toWebAddress(item.permalink),
+        thumbnail: toPublicStorageUrl(item.thumbnail, storageUrl),
       })),
       metric: input.metric,
       range,
@@ -594,18 +607,17 @@ class PostAnalyticsService extends BaseService {
   }
 }
 
-/** Whether `bit` (a power of two) is set in `mask`, without bitwise operators. */
-const hasBit = (mask: number, bit: number): boolean =>
-  Math.floor(mask / bit) % 2 === 1
-
 function metricKnown(post: LinkedPost, name: PostMetricName): boolean {
   switch (name) {
     case "comments":
-      return hasBit(post.metricsKnownMask, channelPostMetricBits.comments)
+      return hasMetricBit(post.metricsKnownMask, channelPostMetricBits.comments)
     case "reactions":
-      return hasBit(post.metricsKnownMask, channelPostMetricBits.reactions)
+      return hasMetricBit(
+        post.metricsKnownMask,
+        channelPostMetricBits.reactions,
+      )
     case "shares":
-      return hasBit(post.metricsKnownMask, channelPostMetricBits.shares)
+      return hasMetricBit(post.metricsKnownMask, channelPostMetricBits.shares)
     case "engagement":
       return post.metricsKnownMask !== 0
     case "views":

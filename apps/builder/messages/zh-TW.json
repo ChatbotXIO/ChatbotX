@@ -422,6 +422,20 @@
       "channelId": "頻道 ID",
       "lineUserId": "LINE User ID"
     },
+    "channelProfile": {
+      "followsBusiness": "已追蹤商家",
+      "followerCount": "粉絲數",
+      "yes": "是",
+      "no": "否",
+      "messagingWindow": {
+        "label": "訊息視窗",
+        "open": "開放中 • {time}",
+        "humanAgentOpen": "真人客服視窗 • {time}",
+        "closed": "已關閉",
+        "tooltip": "客戶最後一則訊息後的 24 小時內可以回覆。",
+        "tooltipHumanAgent": "客戶最後一則訊息後的 24 小時內可以回覆。之後真人客服仍可在最多 7 天內回覆。"
+      }
+    },
     "flow": {
       "label": "流程"
     },
@@ -1798,6 +1812,7 @@
     },
     "realtimeRevokeWarning": "無法立即確認存取權限的撤銷操作，該操作將在成員下次重新連線時生效。",
     "sentAttachments": "已傳送 {count, plural, one {1 個附件} other {# 個附件}}",
+    "sentPost": "已傳送一則貼文",
     "moveFeature": "移動 {feature}",
     "poweredBy": "由 {name} 提供技術支援",
     "noGiphyApiKey": "找不到 GIPHY API 金鑰。請在平台設定新增一個。",
@@ -2022,7 +2037,8 @@
       "continue": "繼續傳送",
       "discard": "捨棄佇列中的訊息",
       "dismiss": "忽略"
-    }
+    },
+    "sendChannelPostPostRequired": "請選擇要傳送的貼文。"
   },
   "productCategories": {
     "deleteDescription": "{count, plural, =0 {此分類尚未指派任何商品。} one {# 項商品將移至未分類。} other {# 項商品將移至未分類。}}",
@@ -2222,7 +2238,7 @@
     "clone": "複製",
     "remove": "移除",
     "restore": "還原",
-    "loadMore": "Load more",
+    "loadMore": "載入更多",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
@@ -2526,8 +2542,10 @@
       "close": "關閉",
       "options": "可用選項",
       "remove": "移除",
-      "filterHint": "篩選只統計新增篩選功能後記錄的事件：較早的事件沒有收件匣，較早的機器人與對話事件也沒有管道。「全部」一律統計所有資料。",
       "tooManyInboxes": "最多選擇 {max} 個收件匣，或勾選全部。"
+    },
+    "sections": {
+      "posts": "貼文"
     }
   },
   "flowAnalytics": {
@@ -3601,7 +3619,8 @@
       "moreOptions": "更多選項",
       "findPlacesNearMe": "尋找我附近的地點",
       "callPhoneNumber": "撥打電話號碼",
-      "copyText": "複製文字"
+      "copyText": "複製文字",
+      "sendChannelPost": "傳送貼文"
     },
     "externalRequest": {
       "errors": {
@@ -3942,6 +3961,32 @@
       "limitHint": "填入變數後最多 {max} 個字元。",
       "fallbackHint": "在無法複製文字的頻道上，聯絡人會以回覆的形式收到此文字。",
       "viewerTitle": "複製此文字"
+    },
+    "sendChannelPost": {
+      "title": "傳送貼文",
+      "description": "選擇您的一則貼文傳送給客戶。",
+      "inbox": "收件匣",
+      "inboxPlaceholder": "選擇收件匣",
+      "noInboxes": "請連結 Instagram 或 Messenger 收件匣以傳送貼文。",
+      "search": "搜尋貼文",
+      "empty": "此收件匣尚無貼文。",
+      "loadError": "無法載入貼文。",
+      "retry": "重試",
+      "loadMore": "載入更多",
+      "select": "選擇貼文",
+      "unavailable": "此貼文已無法使用。",
+      "noCaption": "無說明文字",
+      "openPost": "開啟貼文",
+      "sendFailed": "無法傳送貼文。",
+      "reasons": {
+        "typeNotShareable": "此類貼文無法在此傳送",
+        "linkUnavailable": "此貼文沒有可傳送的連結",
+        "linkTooLong": "連結過長，無法傳送",
+        "shareUnsupported": "此管道無法傳送貼文",
+        "postNotFound": "此貼文已不存在",
+        "inboxMismatch": "此貼文屬於另一個收件匣"
+      },
+      "noMatch": "沒有符合搜尋的貼文。"
     }
   },
   "folders": {
@@ -4355,13 +4400,13 @@
       },
       "channelFilter": {
         "label": "頻道",
-        "allAccounts": "所有帳戶",
         "allChannels": "所有頻道"
       },
       "retarget": "再行銷",
       "thoseWhoPurchased": "已購買的使用者",
       "thoseWhoStartedConversation": "已發起對話的使用者",
       "sendWhatsappBroadcast": "傳送 WhatsApp 廣播",
+      "singleInboxActionsHint": "匯出與再行銷一次僅針對一個收件匣。請選擇單一收件匣後再使用。",
       "retargetOnChannel": "在{channel}上重新定位",
       "from": "從",
       "to": "到",
@@ -4811,7 +4856,7 @@
     "tabs": {
       "label": "首頁分區",
       "backToTemplates": "返回範本列表",
-      "templates": "範本"
+      "templates": "爆款範本"
     }
   },
   "notFound": {
@@ -5065,6 +5110,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5443,7 +5493,8 @@
       "usefulLinks": "有用連結",
       "conversionsApi": "廣告優化",
       "settings": "設定",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI 代理 (Meta)"
     },
     "accountHealths": {
       "title": "管理您的WhatsApp帳戶",
@@ -7576,8 +7627,17 @@
       "allowEdit": "允許安裝後編輯",
       "allowDelete": "允許安裝後刪除",
       "publisherName": "發布者名稱",
-      "youtubeVideoId": "YouTube 影片 ID",
-      "youtubeVideoIdDescription": "影片網址中的 11 位字元 ID，例如 youtube.com/watch?v=xxxxxxxxxxx 中的 \"xxxxxxxxxxx\"",
+      "video": "封面影片",
+      "videoDescription": "貼上 YouTube、Vimeo、Streamable 或 Cloudinary 的影片連結，或該平台的嵌入程式碼。沒有影片請留空。",
+      "videoEmpty": "在下方貼上影片連結，即可在此預覽。",
+      "videoOrientationNote": "影片方向（橫向或直向）將在儲存時偵測。",
+      "videoPreviewTitle": "影片預覽",
+      "videoErrors": {
+        "tooLong": "影片連結或嵌入程式碼過長",
+        "invalidUrl": "請輸入有效的 https 影片連結或嵌入程式碼",
+        "unsupportedProvider": "僅支援 YouTube、Vimeo、Streamable 和 Cloudinary 影片",
+        "invalidVideoId": "此連結不包含有效的影片"
+      },
       "testLink": "測試連結",
       "imageUrl": "封面圖片",
       "installBehavior": "安裝行為",
@@ -7641,6 +7701,7 @@
     "locked": {
       "flowBanner": "此流程來自僅檢視的範本。你可以檢視，但無法編輯。",
       "badge": "僅檢視",
+      "tagEditorBanner": "這是從僅檢視範本安裝的。只能變更顏色。",
       "editorBanner": "這是從僅檢視範本安裝的。你可以檢視，但不能編輯。",
       "badgeHint": "從僅檢視範本安裝"
     },
@@ -8336,6 +8397,28 @@
   "contactAdReferrals": {
     "title": "廣告歷史",
     "empty": "尚未記錄此聯絡人的廣告點擊。"
+  },
+  "contactTouchpoints": {
+    "title": "透過以下方式加入",
+    "empty": "此聯絡人尚無參與紀錄。",
+    "kinds": {
+      "postComment": "貼文留言",
+      "form": "表單"
+    },
+    "details": {
+      "played": "{count, plural, one {#次遊玩} other {#次遊玩}}",
+      "lastPrize": "最近獎品：{prize}",
+      "score": "得分：{score}",
+      "completed": "已完成",
+      "inProgress": "進行中",
+      "submissions": "{count, plural, one {#次提交} other {#次提交}}",
+      "pollChoice": "投票給 {name}",
+      "leads": "{count, plural, one {#筆潛在客戶} other {#筆潛在客戶}}",
+      "requests": "{count, plural, one {#個請求} other {#個請求}}",
+      "replies": "{count, plural, one {#則回覆} other {#則回覆}}",
+      "visits": "{count, plural, one {#次造訪} other {#次造訪}}",
+      "clicks": "{count, plural, one {#次點擊} other {#次點擊}}"
+    }
   },
   "contactBroadcasts": {
     "empty": "尚未向此聯絡人發送任何廣播。",
@@ -9099,6 +9182,57 @@
         "datasetFailed": "Meta 不允許透過此連接建立資料集。請確認已授予所有要求的權限後再試一次。",
         "sessionExpired": "連接耗時過長，或是在另一個分頁中發起的。請重試。",
         "failed": "無法連接 Conversions API。請再試一次。"
+      }
+    },
+    "manualSignal": {
+      "title": "傳送 Dataset CAPI 訊號",
+      "openLabel": "傳送 Dataset CAPI 訊號",
+      "settingsLabel": "開啟轉換 API 設定",
+      "signalLabel": "訊號 *",
+      "valueLabel": "訂單金額（Value）*",
+      "orderIdLabel": "訂單ID（Order ID）",
+      "identifierLabel": "電子郵件或電話",
+      "currencyLabel": "幣別",
+      "testMode": "測試模式已開啟：事件會傳送到事件管理工具 → 測試事件，而不是你的廣告。",
+      "loadFailed": "無法載入轉換 API 狀態。",
+      "sendFailed": "訊號傳送失敗，請再試一次。",
+      "openAdsTab": "開啟廣告設定",
+      "openErrorLog": "開啟錯誤記錄",
+      "support": {
+        "unsupportedChannel": "此對話的管道不支援 Meta 轉換 API 訊號。",
+        "unsupportedLogin": "此 Instagram 帳號是透過 Instagram Business Login 連結的。請透過 Facebook 連結後再傳送訊號。"
+      },
+      "connection": {
+        "notConnected": "此管道尚未連結轉換 API。請在「廣告」分頁連結後再傳送訊號。",
+        "reconnect": "轉換 API 權限已過期。請在「廣告」分頁重新連結後再傳送訊號。"
+      },
+      "result": {
+        "sending": "此訊號仍在傳送中。",
+        "sent": "訊號已傳送至 Meta。",
+        "failed": "訊號未送達 Meta。",
+        "unconfirmed": "Meta 未確認收到該訊號。",
+        "alreadyRequested": "此訊號已被要求過。"
+      },
+      "failureReason": {
+        "notConnected": "該管道的轉換 API 尚未連結。",
+        "noClickId": "此聯絡人沒有點擊 WhatsApp 廣告的紀錄。",
+        "outcomeUnknown": "傳送被中斷，可能已送達 Meta。再次傳送前請先查看事件管理工具。",
+        "expired": "訊號在 7 天內未能傳送，已被捨棄。",
+        "deliveryFailed": "Meta 拒絕了該訊號，或無法連線到 Meta。"
+      },
+      "errors": {
+        "signalNotManual": "此訊號無法手動傳送。",
+        "channelUnsupported": "此管道不支援 Meta 轉換 API 訊號。",
+        "notConnected": "此管道尚未連結轉換 API。",
+        "reconnectRequired": "此管道需要重新連結轉換 API。",
+        "clickIdMissing": "WhatsApp 訊號需要點擊 WhatsApp 廣告的紀錄，而此聯絡人沒有。",
+        "valueInvalid": "請輸入大於 0 的訂單金額，例如 19.99。",
+        "currencyInvalid": "請選擇有效的幣別。",
+        "orderIdInvalid": "訂單 ID 必須為 1 到 200 個字元。",
+        "identifierRequired": "請輸入電子郵件或電話。",
+        "emailInvalid": "電子郵件地址無效。",
+        "phoneInvalid": "該電話號碼不適用於此工作區所在的國家。",
+        "idempotencyKeyConflict": "此要求已用於另一個訊號。請修改某個欄位後再試一次。"
       }
     }
   },
@@ -11816,7 +11950,17 @@
       "error": "無法載入看板",
       "processing": "正在處理此階段…",
       "moveFailed": "無法移動卡片",
+      "reorderNeedsManualSort": "將排序切換為「手動順序」，即可在階段內重新排列卡片。",
+      "dragHandle": "拖曳以移動卡片",
+      "dragInstructions": "要拿起卡片，請在其拖曳控點上按空白鍵或 Enter 鍵。使用方向鍵移動，按空白鍵或 Enter 鍵放下，按 Esc 取消。",
+      "announce": {
+        "pickedUp": "已拿起 {name}。",
+        "over": "{name} 位於 {stage} 上方。",
+        "dropped": "已將 {name} 放入 {stage}。",
+        "cancelled": "已取消移動。{name} 已回到原位。"
+      },
       "sortOptions": {
+        "manualAsc": "手動順序",
         "createdAtDesc": "建立日期（由新到舊）",
         "createdAtAsc": "建立日期（由舊到新）",
         "updatedAtDesc": "更新日期（由新到舊）",
@@ -12577,14 +12721,50 @@
       "selected": "Uses AhaChat data"
     }
   },
+  "conversationPages": {
+    "label": "此聯絡人溝通的粉絲專頁",
+    "lastMessage": "最後一則訊息",
+    "morePages": "另外 {count} 個"
+  },
   "conversationParticipants": {
     "joined": "{names} 已參與對話",
+    "joinedShort": "{count, plural, one {{names} 已加入} other {{names} 已加入}}",
     "replied": "{name} 回覆於 {time}",
     "showMore": "顯示更多",
     "label": "誰在此對話中回覆過",
     "unnamedMember": "成員",
     "loadMoreFailed": "無法載入更多成員",
-    "lastMessageBy": "{name} 的最後一則訊息"
+    "lastMessageBy": "{name} 的最後一則訊息",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "顏色",
+    "choose": "選擇顏色",
+    "none": "無",
+    "noneHint": "沒有顏色的標籤不會顯示在收件匣輸入框上方。",
+    "presetLabel": "選擇顏色 {color}",
+    "previewLabel": "主題色預覽",
+    "previewPlaceholder": "標籤名稱"
+  },
+  "composerTags": {
+    "title": "標籤",
+    "searchLabel": "搜尋標籤",
+    "searchPlaceholder": "搜尋標籤",
+    "expand": "顯示全部",
+    "collapse": "收合",
+    "loadMore": "載入更多",
+    "loadError": "無法載入標籤。",
+    "noMatch": "沒有符合搜尋的標籤。",
+    "addFailed": "無法新增標籤「{name}」。",
+    "removeFailed": "無法移除標籤「{name}」。",
+    "refreshFailed": "無法重新整理標籤。請重新載入以查看最新內容。",
+    "disabledNoContact": "此對話沒有可加上標籤的聯絡人。",
+    "disabledBlocked": "此聯絡人已被封鎖，無法變更其標籤。",
+    "disabledNoAccess": "你沒有權限變更此聯絡人的標籤。"
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {另有 # 個標籤} other {另有 # 個標籤}}"
   },
   "posts": {
     "title": "貼文",
@@ -12604,10 +12784,44 @@
       "menu": "匯出",
       "rowsTitle": "匯出貼文清單(每則貼文一列)",
       "rowsDone": "已匯出貼文清單。",
-      "rowsTruncated": "清單已在貼文數量上限處截斷。請縮小篩選範圍以匯出其餘部分。"
+      "rowsTruncated": "清單已在貼文數量上限處截斷。請縮小篩選範圍以匯出其餘部分。",
+      "sourceStored": "已儲存的資料",
+      "sourceChannel": "從頻道讀取",
+      "columns": {
+        "commentId": "留言 ID",
+        "createdAt": "建立時間",
+        "firstCommentAt": "首次留言時間",
+        "post": "貼文",
+        "customer": "傳送者姓名",
+        "senderId": "傳送者 ID",
+        "hidden": "是否隱藏",
+        "text": "訊息",
+        "email": "電子郵件",
+        "tags": "標籤",
+        "hasPhone": "是否有電話號碼",
+        "phone": "電話號碼",
+        "conversationLink": "即時聊天連結",
+        "assignee": "指派的管理員"
+      },
+      "dialog": {
+        "description": "選擇讀取來源以及檔案包含的內容。",
+        "source": "資料來源",
+        "columns": "欄位",
+        "columnsPlaceholder": "選擇欄位",
+        "dedupe": "移除重複項",
+        "dedupePhonesHint": "每個電話號碼一列。",
+        "dedupeEmailsHint": "每個電子郵件地址一列。",
+        "tags": "標籤",
+        "tagsHint": "僅保留擁有所有所選標籤的聯絡人的留言。",
+        "tagsMax": "最多選擇 {max} 個標籤。",
+        "tagsLoading": "正在載入標籤...",
+        "noTags": "此工作區還沒有標籤。",
+        "submit": "下載 CSV"
+      }
     },
     "showAllPosts": "同時顯示沒有留言的貼文",
     "noCaption": "無文字",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "直播中",
     "empty": "沒有符合篩選條件的貼文。",
     "loadMore": "載入更多",
@@ -12701,7 +12915,9 @@
       "refreshCooldown": "此貼文剛剛更新過。請一分鐘後再試。",
       "downloadPhones": "下載電話號碼",
       "downloadComments": "下載留言",
-      "viewDetails": "查看詳情"
+      "viewDetails": "查看詳情",
+      "download": "下載",
+      "downloadEmails": "下載電子郵件"
     },
     "merge": {
       "title": "合併貼文",
@@ -12720,7 +12936,8 @@
       "delete": "刪除留言",
       "confirmDelete": "再按一次即可刪除",
       "hidden": "已隱藏",
-      "unknownAuthor": "未知客戶"
+      "unknownAuthor": "未知客戶",
+      "repliesTo": "對 {name} 的回覆"
     },
     "state": {
       "noChannelTitle": "尚未連接管道",
@@ -12734,7 +12951,8 @@
       "comments": "留言",
       "reactions": "回應",
       "shares": "分享",
-      "phones": "含電話號碼的留言"
+      "phones": "含電話號碼的留言",
+      "unknown": "未提供"
     },
     "tabs": {
       "posts": "貼文",
@@ -12816,6 +13034,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "重新連結一個粉絲專頁，會更新使用同一個 Facebook 登入的所有粉絲專頁。",
       "comingSoon": "暫不可用",
+      "noneConnected": "尚未連結任何 {network} 帳號。",
+      "tiktokInboxHint": "連結帳號的留言和訊息。發佈帳號另外管理。",
+      "addPublishingAccount": "新增發佈帳號",
       "connectedAlready": "{count, plural, one {已連結 # 個帳號。點擊可再新增一個。} other {已連結 # 個帳號。點擊可再新增一個。}}",
       "truncated": "顯示前 {count} 個頁面。",
       "tiktokTitle": "TikTok 發佈帳號",
@@ -12865,7 +13086,7 @@
       "title": "貼文詳情",
       "caption": "內文",
       "metrics": "互動",
-      "metricsUnavailable": "此管道不提供這些數據。",
+      "metricsUnavailable": "顯示為 — 的數字尚未由該管道提供。",
       "views": "瀏覽次數",
       "settings": "留言設定",
       "settingsHint": "這些設定適用於此貼文的新留言，既有留言不會改變。",
@@ -13287,6 +13508,24 @@
           "removed": "已從頻道中移除。"
         }
       }
+    },
+    "channelExport": {
+      "started": "正在從頻道讀取留言，可能需要一些時間。",
+      "progress": "正在從頻道讀取… 目前已讀取 {count} 列。",
+      "progressEstimate": "正在從頻道讀取… 目前已讀取 {count} 列（留言共約 {expected} 則）。",
+      "ready": "檔案已準備好。",
+      "download": "下載",
+      "truncated": "匯出在安全上限處停止，因此檔案不完整。請減少匯出的貼文數量以取得其餘內容。",
+      "forbidden": "你沒有下載電話號碼和電子郵件的權限。",
+      "startFailed": "無法開始匯出，請再試一次。",
+      "inProgress": "匯出正在啟動，請稍後再試。",
+      "failure": {
+        "channelDisconnected": "頻道已中斷連線。請重新連線後再試一次。",
+        "postNotFound": "有一則貼文在頻道上已不存在。",
+        "notSupported": "無法從頻道讀取此頻道的留言。",
+        "rateLimited": "頻道要求放慢速度。請幾分鐘後再試一次。",
+        "failed": "匯出失敗，請再試一次。"
+      }
     }
   },
   "socialAccounts": {
@@ -13434,7 +13673,12 @@
     "repeatScheduleOff": "排程和發佈適用於每份副本，而不是範本。",
     "moveMediaEarlier": "前移",
     "moveMediaLater": "後移",
-    "removeFromChannels": "從管道中刪除",
+    "removeFromAllChannels": "從所有管道中刪除",
+    "removeTarget": "刪除",
+    "removeTargetTitle": "要從 {destination} 刪除這則貼文嗎？",
+    "removeTargetDescription": "已發布的貼文將從 {network} 上的 {destination} 刪除。其他發布目標會保留它。此操作無法復原。",
+    "removeTargetConfirm": "刪除",
+    "removing": "正在刪除…",
     "removeFromChannelsTitle": "要從各網路中刪除這篇貼文嗎？",
     "removeFromChannelsDescription": "已發佈的貼文會從所有支援刪除的網路中撤下。不支援刪除的網路會保留該貼文。此操作無法復原。",
     "removeFromChannelsConfirm": "刪除",
@@ -13443,6 +13687,7 @@
     "removeUnsupported": "{count, plural, one {# 個發佈目標無法透過網路 API 刪除，請在應用程式中刪除。} other {# 個發佈目標無法透過網路 API 刪除，請在應用程式中刪除。}}",
     "removedFromChannel": "已從網路中刪除",
     "removalPermissionMissing": "請重新連線此帳號以允許刪除貼文。",
+    "removalQueueFailed": "無法將刪除作業加入佇列。請再試一次。",
     "postMessageQuotaExceeded": "此帳號的訊息額度已用完，因此這則貼文未能發佈。請升級方案或等待下一個計費週期後再重試。",
     "tiktokLoading": "正在載入 TikTok 帳號設定…",
     "tiktokUnavailable": "無法載入 TikTok 帳號設定，請再試一次。",
@@ -13631,5 +13876,205 @@
     "postId": "貼文 ID",
     "commentText": "留言文字",
     "commentId": "留言 ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI 智慧助理",
+    "adminOnly": "只有工作區超級管理員可以變更此設定。",
+    "done": "完成",
+    "checkAgain": "重新檢查",
+    "note": "上線後，Meta AI 會優先回覆新對話。你的團隊可以在 Inbox 中接手任何對話。檔案、網站和進階選項仍在 <manager>WhatsApp Manager</manager> 中管理。",
+    "status": {
+      "live": "已上線",
+      "off": "已關閉",
+      "testNumbers": "僅限測試號碼",
+      "liveDescription": "正在此號碼上回覆客戶。你的團隊可以在 Inbox 中接手任何對話。",
+      "offDescription": "已設定並測試，但尚未回覆客戶。對回覆滿意後即可上線。",
+      "testNumbersDescription": "僅回覆測試號碼。上線後將回覆所有客戶。",
+      "progress": "已完成 {done}/4",
+      "goLive": "上線",
+      "turnOff": "關閉"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "讓 Meta AI 回覆你的客戶",
+        "description": "Meta 的 AI 會根據你的商家資訊、常見問題和指示，在此 WhatsApp 號碼上回覆。在任何客戶看到之前，你可以先在這裡試用。你的團隊仍可在 Inbox 中接手。",
+        "action": "設定"
+      },
+      "preparing": {
+        "title": "Meta 正在準備你的智慧助理…",
+        "description": "通常不到一分鐘。"
+      },
+      "termsRequired": {
+        "title": "接受 Meta AI 的 Meta 條款",
+        "description": "Meta 要求商家擁有者在 WhatsApp Manager → 帳號工具 → Meta Business Agent 中接受一次條款。完成後請回到這裡。",
+        "open": "開啟 WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "此號碼無法使用 Meta AI",
+        "reason": "Meta 表示：「{reason}」",
+        "noReason": "Meta 目前尚未為此號碼提供 Meta AI。"
+      },
+      "noAccess": {
+        "title": "無法為此號碼連線 Meta AI",
+        "description": "WhatsApp 連線缺少一項權限。重新連結該號碼即可解決。",
+        "action": "重新連結 WhatsApp"
+      },
+      "notSupported": {
+        "title": "此管道無法使用 Meta AI",
+        "description": "Meta AI 智慧助理目前僅支援 WhatsApp 號碼。"
+      },
+      "loadFailed": {
+        "title": "無法載入 Meta AI 智慧助理",
+        "description": "Meta 沒有回應。請稍後再試。"
+      }
+    },
+    "checklist": {
+      "title": "智慧助理掌握的資訊",
+      "description": "Meta 的 AI 只會根據你在這裡新增的內容回答。",
+      "businessInfo": {
+        "title": "商家資訊",
+        "empty": "告訴智慧助理你的商家是做什麼的",
+        "summary": "{count, plural, one {已填寫 # 個欄位} other {已填寫 # 個欄位}}"
+      },
+      "faqs": {
+        "title": "常見問題",
+        "empty": "新增客戶最常問的問題",
+        "summary": "{count, plural, one {# 個問題} other {# 個問題}}"
+      },
+      "instructions": {
+        "title": "指示",
+        "empty": "告訴智慧助理在某種情況下應如何應對",
+        "total": "{count, plural, one {# 則指示} other {# 則指示}}",
+        "active": "{count} 則已生效",
+        "inReview": "{count} 則審核中",
+        "blocked": "{count} 則已遭封鎖"
+      },
+      "storeConnection": {
+        "title": "商店連線",
+        "notConnected": "選填 · 讓智慧助理查詢你的商品和營業時間",
+        "connecting": "連線中…",
+        "connected": "已連線 · 商品和營業時間",
+        "failed": "上次連線嘗試失敗",
+        "disconnecting": "正在中斷連線…"
+      }
+    },
+    "testChat": {
+      "title": "試用你的智慧助理",
+      "description": "免費。絕不會傳送給客戶。",
+      "newChat": "新對話",
+      "inputLabel": "以客戶身分傳送訊息",
+      "placeholder": "像客戶一樣提問…",
+      "starterHours": "你們的營業時間是什麼時候？",
+      "starterReturns": "我可以退貨嗎？",
+      "handoverMissing": "對於上一個問題，智慧助理會轉交給你的團隊：缺少相關資訊。",
+      "handoverOther": "對於上一個問題，智慧助理會轉交給你的團隊。",
+      "addBusinessInfo": "新增到商家資訊",
+      "noReply": "智慧助理選擇不回答：{reason}"
+    },
+    "businessInfo": {
+      "title": "商家資訊",
+      "description": "就像向新進員工說明狀況一樣來撰寫。不適用的欄位可留空。",
+      "fields": {
+        "description": "關於你的商家",
+        "openingHours": "營業時間",
+        "email": "聯絡電子郵件",
+        "address": "地址",
+        "paymentMethods": "付款方式",
+        "deliveryAndShipping": "配送與運送",
+        "returnPolicy": "退貨與退款",
+        "howToOrder": "訂購方式"
+      }
+    },
+    "faqs": {
+      "title": "常見問題",
+      "description": "客戶經常詢問的問題，以及你希望提供的答案。",
+      "add": "新增問題",
+      "question": "問題",
+      "answer": "答案",
+      "empty": "尚無問題。",
+      "savedNote": "已立即儲存至 Meta · {count, plural, one {# 個問題} other {# 個問題}}",
+      "contentRejected": "Meta 未接受此回答。請移除私人電話號碼等個人資訊，然後重新儲存。",
+      "editQuestion": "編輯問題",
+      "deleteQuestion": "刪除問題"
+    },
+    "instructions": {
+      "title": "指示",
+      "description": "告訴智慧助理在某種情況下應如何應對。Meta 會在使用前審核每一則指示。",
+      "add": "新增指示",
+      "name": "名稱",
+      "whenToUse": "何時適用？",
+      "body": "智慧助理應該怎麼做？",
+      "personalDataHint": "請避免包含個人資料（電話號碼、證件號碼）。Meta 會封鎖包含這些內容的指示。",
+      "empty": "尚無指示。",
+      "when": "適用時機：{text}",
+      "status": {
+        "active": "已生效",
+        "inReview": "審核中",
+        "blocked": "已遭封鎖"
+      }
+    },
+    "storeConnection": {
+      "title": "連結你的商店",
+      "description": "連結後，Meta AI 可以用即時資料回答「有……嗎？」「……多少錢？」以及「現在有營業嗎？」等問題。",
+      "canRead": "Meta AI 可以讀取",
+      "readProducts": "在售商品：名稱、價格、庫存、圖片、商店連結",
+      "readStore": "商店營業時間、地址、付款和配送選項",
+      "cannotSee": "Meta AI 無法查看",
+      "cannotSeeItems": "訂單、聯絡人、對話，或你工作區中的任何其他內容",
+      "disconnectNote": "你可以隨時中斷連線，存取權限會立即停止。",
+      "confirm": "連結商店",
+      "tryAgain": "重試",
+      "failed": "Meta 未能完成連線。未分享任何內容。",
+      "disconnectTitle": "中斷商店連線？",
+      "disconnectDescription": "Meta AI 將無法再查詢你的商品或營業時間。存取權限會立即停止。",
+      "errors": {
+        "invalidAppUrl": "你的工作區網址無法從網際網路存取，因此 Meta 無法連線。",
+        "nameTaken": "Meta 中此號碼下已存在同名的其他連線。",
+        "providerRejected": "Meta 未接受此連線。未分享任何內容。",
+        "providerUnavailable": "Meta 沒有回應。未分享任何內容。請稍後再試。",
+        "toolSetupFailed": "Meta 未能設定商店查詢。未分享任何內容。",
+        "smokeTestFailed": "連線已建立，但測試查詢失敗。未分享任何內容。"
+      }
+    },
+    "enable": {
+      "title": "讓 Meta AI 回覆客戶？",
+      "description": "Meta AI 將回覆此號碼上的新對話。你的團隊目前正在處理的對話仍由你們負責。",
+      "descriptionForNumber": "Meta AI 將回覆 <phone>{phoneNumber}</phone> 上的<strong>新</strong>對話。你的團隊目前正在處理的對話仍由你們負責。",
+      "takeOver": "你的團隊可以在 Inbox 中接手任何對話。",
+      "visible": "你可以在 Inbox 中看到 Meta AI 的對話。",
+      "notVisible": "在需要真人介入之前，你在 Inbox 中看不到 Meta AI 的對話。",
+      "turnOnVisibility": "在 Business Suite 中開啟可見度",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → 你的帳號 → Conversation routing",
+      "pauses": "Meta AI 正在處理的對話中，流程、關鍵字和 AI 智慧助理會暫停。群發訊息仍會傳送。",
+      "billing": "Meta 會就 AI 對話向商家收費。",
+      "payment": "在 AI 能回覆所有人之前，Meta 需要先綁定付款方式。",
+      "addBilling": "在 Meta Billing 中新增",
+      "routing": "請將 Meta Business Agent 選為此號碼的主要回覆者。",
+      "review": "Meta 仍在審核此智慧助理。審核完成後請再試一次。",
+      "openBusinessSuite": "開啟 Business Suite",
+      "afterFixing": "在 Meta 中修正後，請再按一次「上線」。"
+    },
+    "disable": {
+      "title": "關閉 Meta AI？",
+      "description": "Meta AI 會立即停止回覆。它正在處理的對話將在客戶下次傳訊息時交回你的機器人。如果之後重新開啟，它只會回覆新對話。",
+      "newCustomers": "新客戶會自動回到你的機器人。流程、關鍵字和你的 AI 智慧助理將重新啟動。",
+      "confirm": "關閉"
+    },
+    "errors": {
+      "termsRequired": "請先在 WhatsApp Manager 中接受 Meta AI 的 Meta 條款。",
+      "noAccess": "Meta 拒絕了與此號碼的連線。請重新連結 WhatsApp 後再試。",
+      "notSetUp": "請先為此號碼設定 Meta AI 智慧助理。",
+      "rateLimited": "要求過多。請稍候片刻後再試。",
+      "unavailable": "Meta 沒有回應。請稍後再試。",
+      "busy": "另一項變更正在進行。請稍後再試。",
+      "contentRejected": "Meta 未接受此內容。請移除私人電話號碼等個人資訊，然後重新儲存。",
+      "outcomeUnknown": "Meta 可能已儲存此變更，但無法確認。請先重新載入並確認，再重試。",
+      "businessInfoReset": "Meta 在清除某個欄位時清空了您的商家資訊，且未能還原其餘內容。請重新填寫。",
+      "conflict": "Meta 同時變更了此項目。請再試一次。",
+      "paymentRequired": "在 AI 能回覆所有人之前，Meta 需要先綁定付款方式。",
+      "routingSetupRequired": "請在 Meta 中將 Meta Business Agent 選為此號碼的主要回覆者。",
+      "reviewRequired": "Meta 仍在審核此智慧助理。審核完成後請再試一次。",
+      "storeEmpty": "請先在你的商店中至少新增一件商品。"
+    }
   }
 }

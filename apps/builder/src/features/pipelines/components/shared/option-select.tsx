@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@chatbotx.io/ui/components/ui/select"
+import type { ReactNode } from "react"
 
 export type SelectOption = { value: string; label: string }
 
@@ -22,6 +23,8 @@ type OptionSelectProps = {
   ariaLabel?: string
   disabled?: boolean
   className?: string
+  /** Text the closed trigger shows for the selected value; the list keeps the full labels. */
+  renderValue?: (value: string) => ReactNode
 }
 
 /** The base-ui select reserves null for "nothing", so `""` travels as this sentinel. */
@@ -38,6 +41,7 @@ export function OptionSelect({
   ariaLabel,
   disabled,
   className,
+  renderValue,
 }: OptionSelectProps) {
   const items = emptyLabel
     ? [{ value: EMPTY_VALUE, label: emptyLabel }, ...options]
@@ -59,7 +63,12 @@ export function OptionSelect({
         className={className ?? "w-full"}
         id={id}
       >
-        <SelectValue />
+        <SelectValue>
+          {renderValue
+            ? (selected: unknown) =>
+                typeof selected === "string" ? renderValue(selected) : null
+            : undefined}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (

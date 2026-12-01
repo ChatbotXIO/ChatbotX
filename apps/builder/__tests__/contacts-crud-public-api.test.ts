@@ -110,6 +110,13 @@ vi.mock("@/features/contacts/queries/resolve-contact-avatars", () => ({
   resolveContactAvatars: resolveAvatars,
 }))
 
+const resolveProfiles = vi.hoisted(() =>
+  vi.fn(async (): Promise<unknown[]> => []),
+)
+vi.mock("@chatbotx.io/variables/contact-profile-snapshot", () => ({
+  resolveContactInboxProfileSnapshots: resolveProfiles,
+}))
+
 vi.mock("@chatbotx.io/business/audit", () => ({
   getAuditActor: () => ({ ipAddress: "203.0.113.9", userAgent: "curl/8" }),
 }))
@@ -237,7 +244,11 @@ describe("GET /v1/contacts/{identifier}", () => {
 
   test("resolves the contact id via resolveIdByIdentifier, then returns findPublicContactOrFail", async () => {
     resolveContactId.mockResolvedValueOnce("contact-1")
-    const publicContact = { id: "contact-1", firstName: "Ada" }
+    const publicContact = {
+      id: "contact-1",
+      firstName: "Ada",
+      contactInboxes: [],
+    }
     findPublicContactOrFail.mockResolvedValueOnce(publicContact)
 
     const result = await procedure.handler?.({
@@ -261,6 +272,7 @@ describe("GET /v1/contacts/{identifier}", () => {
     findPublicContactOrFail.mockResolvedValueOnce({
       id: "contact-1",
       avatar: "ws/avatar.jpg",
+      contactInboxes: [],
     })
 
     const result = await procedure.handler?.({
@@ -269,11 +281,106 @@ describe("GET /v1/contacts/{identifier}", () => {
     })
 
     expect(resolveAvatars).toHaveBeenCalledWith(
-      [{ id: "contact-1", avatar: "ws/avatar.jpg" }],
+      [{ id: "contact-1", avatar: "ws/avatar.jpg", contactInboxes: [] }],
       "workspace-1",
-      { publicUrls: true },
+      // The contact's already-loaded inbox rows are reused, not queried again.
+      { publicUrls: true, contactInboxes: [] },
     )
     expect(result.avatar).toBe("https://app.test/media/ws/avatar.jpg")
+  })
+})
+
+describe("GET /v1/contacts/{identifier} profile facts", () => {
+  const procedure = findProcedure("GET", "/v1/contacts/{identifier}")
+  const instagramInbox = {
+    id: "inbox-ig",
+    channel: "instagram",
+    followsBusiness: false,
+    followerCount: 10,
+    businessFollowsContact: true,
+  }
+  const messengerInbox = {
+    id: "inbox-msg",
+    channel: "messenger",
+    followsBusiness: null,
+    followerCount: null,
+  }
+
+  test("overlays the live facts on the Instagram row and leaves other rows stored", async () => {
+    resolveContactId.mockResolvedValueOnce("contact-1")
+    findPublicContactOrFail.mockResolvedValueOnce({
+      id: "contact-1",
+      email: null,
+      phoneNumber: null,
+      avatar: null,
+      contactInboxes: [instagramInbox, messengerInbox],
+    })
+    resolveProfiles.mockResolvedValueOnce([
+      {
+        contactInboxId: "inbox-ig",
+        followsBusiness: true,
+        followerCount: 99,
+        businessFollowsContact: false,
+        accountVerified: null,
+        username: null,
+      },
+    ])
+
+    const result = await procedure.handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { identifier: "id:contact-1" },
+    })
+
+    expect(resolveProfiles).toHaveBeenCalledWith({
+      contactInboxes: [instagramInbox, messengerInbox],
+      workspaceId: "workspace-1",
+      timeoutMs: 3000,
+    })
+    expect(result.contactInboxes).toEqual([
+      // Only the two documented facts are overlaid.
+      { ...instagramInbox, followsBusiness: true, followerCount: 99 },
+      messengerInbox,
+    ])
+  })
+
+  test("never reads profiles when the contact cannot be resolved", async () => {
+    resolveContactId.mockRejectedValueOnce(new Error("Contact not found"))
+
+    await expect(
+      procedure.handler?.({
+        context: { workspace: { id: "workspace-1" } },
+        input: { identifier: "id:contact-1" },
+      }),
+    ).rejects.toThrow("Contact not found")
+
+    expect(resolveProfiles).not.toHaveBeenCalled()
+  })
+
+  test("create and upsert never read profiles", async () => {
+    createContact.mockResolvedValueOnce({ contact: { id: "contact-1" } })
+    findPublicContactOrFail.mockResolvedValueOnce({
+      id: "contact-1",
+      contactInboxes: [instagramInbox],
+    })
+    await findProcedure("POST", "/v1/contacts").handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { firstName: "Ada", inboxId: "inbox-1" },
+    })
+
+    upsertByIdentifier.mockResolvedValueOnce({
+      contact: { id: "contact-1" },
+      isNew: true,
+    })
+    findPublicContactOrFail.mockResolvedValueOnce({
+      id: "contact-1",
+      contactInboxes: [instagramInbox],
+    })
+    await findProcedure("POST", "/v1/contacts/{identifier}/upsert").handler?.({
+      context: { workspace: { id: "workspace-1" } },
+      input: { identifier: "id:contact-1", firstName: "Ada" },
+    })
+
+    expect(resolveProfiles).not.toHaveBeenCalled()
   })
 })
 
@@ -282,7 +389,11 @@ describe("POST /v1/contacts", () => {
 
   test("creates the contact then returns the result of findPublicContactOrFail", async () => {
     createContact.mockResolvedValueOnce({ contact: { id: "contact-1" } })
-    const publicContact = { id: "contact-1", firstName: "Ada" }
+    const publicContact = {
+      id: "contact-1",
+      firstName: "Ada",
+      contactInboxes: [],
+    }
     findPublicContactOrFail.mockResolvedValueOnce(publicContact)
 
     const input = { firstName: "Ada", inboxId: "inbox-1" }
@@ -407,7 +518,11 @@ describe("POST /v1/contacts/{identifier}/upsert", () => {
       contact: { id: "contact-1" },
       isNew: true,
     })
-    const publicContact = { id: "contact-1", firstName: "Ada" }
+    const publicContact = {
+      id: "contact-1",
+      firstName: "Ada",
+      contactInboxes: [],
+    }
     findPublicContactOrFail.mockResolvedValueOnce(publicContact)
 
     const result = await procedure.handler?.({

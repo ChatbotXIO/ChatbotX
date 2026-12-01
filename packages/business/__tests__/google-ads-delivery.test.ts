@@ -564,7 +564,11 @@ describe("deliverGoogleAdsConversion", () => {
     [
       "terminal AuthRefreshException",
       () =>
-        new AuthRefreshException("revoked", new AuthException("invalid_grant")),
+        new AuthRefreshException(
+          "revoked",
+          new AuthException("invalid_grant"),
+          true,
+        ),
     ],
   ])("%s during send takes the reauth path", async (_name, makeError) => {
     mocks.runAction.mockRejectedValue(makeError())

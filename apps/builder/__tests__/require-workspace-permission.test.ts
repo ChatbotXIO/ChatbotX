@@ -19,15 +19,16 @@ vi.mock("next/navigation", () => ({
   notFound: mockNotFound,
 }))
 
+const mockEnforceNotScheduled = vi.hoisted(() => vi.fn(async () => undefined))
 vi.mock("@/lib/workspace/require-not-scheduled-for-deletion", () => ({
-  enforceWorkspaceNotScheduledForDeletionFromRequest: vi.fn(
-    async () => undefined,
-  ),
+  enforceWorkspaceNotScheduledForDeletionFromRequest: mockEnforceNotScheduled,
 }))
 
-const { requireContactsAccess, resolveGuardedWorkspaceId } = await import(
-  "../src/lib/auth/require-workspace-permission"
-)
+const {
+  requireContactsAccess,
+  resolveGuardedWorkspaceId,
+  resolveMemberGuardedWorkspace,
+} = await import("../src/lib/auth/require-workspace-permission")
 
 const basePermissions = {
   superAdmin: false,
@@ -158,5 +159,73 @@ describe("resolveGuardedWorkspaceId", () => {
         "superAdmin",
       ),
     ).rejects.toThrow("not found")
+  })
+})
+
+describe("resolveMemberGuardedWorkspace", () => {
+  const params = Promise.resolve({ workspaceId: "ws-1" })
+  const target = { id: "ws-1" }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test("lets a member without any permission in, as a non-manager", async () => {
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+      targetWorkspace: target,
+      targetWorkspaceMember: { permissions: basePermissions },
+    })
+
+    await expect(resolveMemberGuardedWorkspace(params)).resolves.toEqual({
+      workspaceId: "ws-1",
+      canManage: false,
+    })
+    expect(mockEnforceNotScheduled).toHaveBeenCalledWith(target, false)
+  })
+
+  test("reports a super admin as a manager", async () => {
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+      targetWorkspace: target,
+      targetWorkspaceMember: {
+        permissions: { ...basePermissions, superAdmin: true },
+      },
+    })
+
+    await expect(resolveMemberGuardedWorkspace(params)).resolves.toEqual({
+      workspaceId: "ws-1",
+      canManage: true,
+    })
+    expect(mockEnforceNotScheduled).toHaveBeenCalledWith(target, true)
+  })
+
+  test("treats a support session's synthetic membership like its permissions", async () => {
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+      isSupportSession: true,
+      targetWorkspace: target,
+      targetWorkspaceMember: {
+        permissions: { ...basePermissions, superAdmin: true },
+      },
+    })
+
+    await expect(resolveMemberGuardedWorkspace(params)).resolves.toEqual({
+      workspaceId: "ws-1",
+      canManage: true,
+    })
+  })
+
+  test("404s a user who is not a member", async () => {
+    mockGetCurrentUserAndTargetWorkspace.mockResolvedValue(null)
+
+    await expect(resolveMemberGuardedWorkspace(params)).rejects.toThrow(
+      "not found",
+    )
+    expect(mockEnforceNotScheduled).not.toHaveBeenCalled()
+  })
+
+  test("404s a missing or malformed workspace id before any lookup", async () => {
+    await expect(
+      resolveMemberGuardedWorkspace(Promise.resolve({ workspaceId: "" })),
+    ).rejects.toThrow("not found")
+    expect(mockGetCurrentUserAndTargetWorkspace).not.toHaveBeenCalled()
   })
 })

@@ -10,6 +10,13 @@ type TabConfig = {
   readonly translationKey: string
 }
 
+const META_BUSINESS_AGENT_TAB = "meta-business-agent"
+
+type WhatsappSettingTabsProps = {
+  // Members only see the "AI Agent (Meta)" tab; the rest is super-admin only.
+  canManage: boolean
+}
+
 const TAB_CONFIGS: readonly TabConfig[] = [
   {
     value: "useful-links",
@@ -36,6 +43,10 @@ const TAB_CONFIGS: readonly TabConfig[] = [
     translationKey: "whatsapp.tabs.ecommerce",
   },
   {
+    value: META_BUSINESS_AGENT_TAB,
+    translationKey: "whatsapp.tabs.metaBusinessAgent",
+  },
+  {
     value: "ads",
     translationKey: "whatsapp.tabs.conversionsApi",
   },
@@ -45,32 +56,36 @@ const TAB_CONFIGS: readonly TabConfig[] = [
   },
 ] as const
 
-export const WhatsappSettingTabs = memo(
-  function WhatsappSettingTabsComponent() {
-    const t = useTranslations()
-    const pathname = usePathname()
+export const WhatsappSettingTabs = memo(function WhatsappSettingTabsComponent({
+  canManage,
+}: WhatsappSettingTabsProps) {
+  const t = useTranslations()
+  const pathname = usePathname()
 
-    const activeTab = useMemo(() => pathname.split("/").pop() ?? "", [pathname])
+  const activeTab = useMemo(() => pathname.split("/").pop() ?? "", [pathname])
 
-    const basePath = useMemo(() => {
-      const segments = pathname.split("/").filter(Boolean)
-      const lastSegment = segments.at(-1)
+  const basePath = useMemo(() => {
+    const segments = pathname.split("/").filter(Boolean)
+    const lastSegment = segments.at(-1)
 
-      if (lastSegment && TAB_CONFIGS.some((tab) => tab.value === lastSegment)) {
-        return `/${segments.slice(0, -1).join("/")}`
-      }
+    if (lastSegment && TAB_CONFIGS.some((tab) => tab.value === lastSegment)) {
+      return `/${segments.slice(0, -1).join("/")}`
+    }
 
-      return `/${segments.join("/")}`
-    }, [pathname])
+    return `/${segments.join("/")}`
+  }, [pathname])
 
-    return (
-      <AppTab
-        tabs={TAB_CONFIGS.map((tab) => ({
-          label: t(tab.translationKey),
-          href: `${basePath}/${tab.value}`,
-          isActive: activeTab === tab.value,
-        }))}
-      />
-    )
-  },
-)
+  const visibleTabs = canManage
+    ? TAB_CONFIGS
+    : TAB_CONFIGS.filter((tab) => tab.value === META_BUSINESS_AGENT_TAB)
+
+  return (
+    <AppTab
+      tabs={visibleTabs.map((tab) => ({
+        label: t(tab.translationKey),
+        href: `${basePath}/${tab.value}`,
+        isActive: activeTab === tab.value,
+      }))}
+    />
+  )
+})

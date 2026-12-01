@@ -1,10 +1,14 @@
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import {
   CHANNEL_POST_SYNC_NOT_CONNECTED,
+  CHANNEL_POST_SYNC_REAUTH_CATEGORIES,
+  type ChannelPostConnectionState,
   type ChannelPostSyncStatus,
   type ChannelType,
+  channelPostConnectionStates,
   channelPostSyncStatuses,
   channelTypes,
+  inboxStatuses,
 } from "@chatbotx.io/database/partials"
 import {
   channelPostManagementRepository,
@@ -17,12 +21,14 @@ import type { ChannelPostListItem } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import {
   isPostManagementChannel,
+  type PostManagementChannel,
   postManagementChannels,
 } from "@chatbotx.io/utils/channel"
 import { CHANNEL_POST_LIVE_STALE_AFTER_MS } from "@chatbotx.io/utils/channel-post"
 import { LowJobAction, lowQueue } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import { notFoundException, validationException } from "../errors"
+import { tiktokIntegrationService } from "../integration-tiktok/service"
 import { logger } from "../logger"
 import { channelPostCommentsService } from "./comments.service"
 import { channelPostService } from "./service"
@@ -107,6 +113,36 @@ export type ChannelPostSyncStatusItem = {
   syncedCount: number
 }
 
+export type ChannelPostConnectionInbox = {
+  id: string
+  /** The channel integration behind the inbox (the reconnect target); `null` when it has none. */
+  integrationId: string | null
+  name: string
+  state: ChannelPostConnectionState
+}
+
+export type ChannelPostConnectionGroup = {
+  channel: PostManagementChannel
+  inboxes: ChannelPostConnectionInbox[]
+}
+
+/**
+ * Per channel, the inbox ids that need the owner to reauthorize beyond the
+ * sync's own verdict (which every channel has). TikTok also knows from the
+ * grant itself that the connection was made without the scopes posts need.
+ * Each reads the whole workspace at once, so the count of queries does not grow
+ * with the inboxes.
+ */
+const EXTRA_REAUTHORIZATION_SOURCES: Partial<
+  Record<
+    PostManagementChannel,
+    (workspaceId: string) => Promise<readonly string[]>
+  >
+> = {
+  tiktok: (workspaceId) =>
+    tiktokIntegrationService.listInboxIdsWithoutCaptionAccess({ workspaceId }),
+}
+
 type SyncRow = Awaited<
   ReturnType<typeof channelPostSyncRepository.listForWorkspace>
 >[number]
@@ -125,6 +161,18 @@ const toStatusItems = (rows: SyncRow[]): ChannelPostSyncStatusItem[] =>
     }
     return [{ ...row, channel: channel.data, status: status.data }]
   })
+
+const toConnectionState = (input: {
+  connected: boolean
+  needsReauthorization: boolean
+}): ChannelPostConnectionState => {
+  if (!input.connected) {
+    return channelPostConnectionStates.enum.disconnected
+  }
+  return input.needsReauthorization
+    ? channelPostConnectionStates.enum.needsReauthorization
+    : channelPostConnectionStates.enum.connected
+}
 
 export type ClaimedChannelPostSync = {
   attempts: number
@@ -335,11 +383,99 @@ class ChannelPostSyncService extends BaseService {
     inboxIds?: string[]
     workspaceId: string
   }): Promise<{ items: ChannelPostSyncStatusItem[] }> {
+    const rows = await channelPostSyncRepository.listForWorkspace(input)
+    const present = new Set(rows.map((row) => row.inboxId))
+    const eligible = await channelPostSyncRepository.findEligibleInboxes({
+      channels: postManagementChannels.options,
+      inboxIds: input.inboxIds,
+      workspaceId: input.workspaceId,
+    })
+    // Inboxes made before post sync existed have no row: create them in one
+    // batch, only when something is missing (a normal read writes nothing).
+    const missing = eligible.filter(
+      (inbox) => inbox.syncable && !present.has(inbox.id),
+    )
+    if (missing.length === 0) {
+      return { items: toStatusItems(rows) }
+    }
+    await channelPostSyncRepository.ensureRows({
+      inboxes: missing,
+      now: new Date(),
+      workspaceId: input.workspaceId,
+    })
     return {
       items: toStatusItems(
         await channelPostSyncRepository.listForWorkspace(input),
       ),
     }
+  }
+
+  /**
+   * Every post channel with the workspace's inboxes on it and whether each can
+   * be used: `connected`, `needsReauthorization` (connected, but its
+   * authorization is rejected or lacks what posts need) or `disconnected`. All
+   * post channels are listed, an empty one with no inboxes, so a caller can
+   * offer to connect it.
+   */
+  async listConnections(input: {
+    workspaceId: string
+  }): Promise<{ items: ChannelPostConnectionGroup[] }> {
+    const { workspaceId } = input
+    const inboxes = await channelPostSyncRepository.findEligibleInboxes({
+      channels: postManagementChannels.options,
+      workspaceId,
+    })
+    const connected = inboxes.filter(
+      (inbox) =>
+        inbox.status === inboxStatuses.enum.connected && inbox.syncable,
+    )
+    const connectedIds = new Set(connected.map((inbox) => inbox.id))
+    const syncRows =
+      connected.length > 0
+        ? await channelPostSyncRepository.listForWorkspace({ workspaceId })
+        : []
+    const syncAuthFailedInboxIds = new Set(
+      syncRows
+        .filter(
+          (row) =>
+            row.status === channelPostSyncStatuses.enum.failed &&
+            CHANNEL_POST_SYNC_REAUTH_CATEGORIES.includes(
+              row.lastErrorCategory ?? "",
+            ),
+        )
+        .map((row) => row.inboxId),
+    )
+
+    const items: ChannelPostConnectionGroup[] = []
+    for (const channel of postManagementChannels.options) {
+      const channelInboxes = inboxes.filter(
+        (inbox) => inbox.channel === channel,
+      )
+      const hasConnected = channelInboxes.some((inbox) =>
+        connectedIds.has(inbox.id),
+      )
+      const extraSource = EXTRA_REAUTHORIZATION_SOURCES[channel]
+      const needsReauthorization: ReadonlySet<string> =
+        hasConnected && extraSource
+          ? new Set([
+              ...syncAuthFailedInboxIds,
+              ...(await extraSource(workspaceId)),
+            ])
+          : syncAuthFailedInboxIds
+      items.push({
+        channel,
+        inboxes: channelInboxes.map((inbox) => ({
+          id: inbox.id,
+          integrationId: inbox.integrationId,
+          name: inbox.name,
+          state: toConnectionState({
+            connected: connectedIds.has(inbox.id),
+            needsReauthorization: needsReauthorization.has(inbox.id),
+          }),
+        })),
+      })
+    }
+    return { items }
   }
 
   /**

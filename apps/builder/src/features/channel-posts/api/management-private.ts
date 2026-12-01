@@ -3,31 +3,41 @@ import { z } from "zod"
 import { canViewContactEmailAndPhone } from "@/features/contacts/permissions"
 import { postTopicPrivateAPIs } from "@/features/post-topics/api/private"
 import {
+  workspaceAnyPermissionMiddleware,
   workspaceAuthorizedMidddleware,
   workspacePermissionMiddleware,
 } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
-import { CHANNEL_POST_MERGE_VIEW_POST_PATH } from "../lib/api-paths"
+import {
+  CHANNEL_POST_COMMENT_EXPORTS_POST_PATH,
+  CHANNEL_POST_MERGE_VIEW_POST_PATH,
+} from "../lib/api-paths"
 import { channelPostManagementOperations } from "../lib/management-operations"
 import {
+  channelPostCommentExportStatusResponse,
   channelPostManagementIdRequest,
   channelPostManagementItem,
   channelPostSyncInboxFilter,
   channelPostSyncStatusResponse,
   deleteChannelPostCommentRequest,
   deleteChannelPostCommentResponse,
+  getChannelPostCommentExportRequest,
   likeChannelPostCommentRequest,
   likeChannelPostCommentResponse,
   listChannelPostAuthorsRequest,
   listChannelPostAuthorsResponse,
   listChannelPostCommentsRequest,
   listChannelPostCommentsResponse,
+  listChannelPostConnectionsResponse,
   listChannelPostManagementRequest,
   listChannelPostManagementResponse,
+  listPickerChannelPostsRequest,
   mergeChannelPostCommentsRequest,
   refreshChannelPostMetricsRequest,
   refreshChannelPostMetricsResponse,
   refreshChannelPostResponse,
+  startChannelPostCommentExportRequest,
+  startChannelPostCommentExportResponse,
   startChannelPostSyncRequest,
   startChannelPostSyncResponse,
   updateChannelPostManagementRequest,
@@ -36,6 +46,14 @@ import {
 const tags = ["Posts"]
 const inWorkspace = { workspaceId: z.string() }
 const base = "/workspaces/{workspaceId}"
+
+/** Who may pick a post to send: members of the inbox, the flow editor or the Posts page. */
+const PICKER_PERMISSIONS = [
+  "contacts",
+  "onlyAssignedContacts",
+  "flows",
+  "broadcast",
+] as const
 
 /**
  * A member sees phone numbers only with the `emailAndPhone` permission, read
@@ -84,6 +102,27 @@ export const channelPostManagementAPIs = {
         await channelPostManagementOperations.list(input.workspaceId, input),
     ),
 
+  privateListChannelPostConnectionsAPI: authorizedAPI
+    .route({
+      method: "GET",
+      path: `${base}/channel-posts/management/connections`,
+      summary: "List post channel connections",
+      tags,
+    })
+    .input(z.object(inWorkspace))
+    .output(listChannelPostConnectionsResponse)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspacePermissionMiddleware("broadcast"),
+      (input) => input.workspaceId,
+    )
+    .handler(
+      async ({ input }) =>
+        await channelPostSyncService.listConnections({
+          workspaceId: input.workspaceId,
+        }),
+    ),
+
   privateListChannelPostAuthorsAPI: authorizedAPI
     .route({
       method: "GET",
@@ -104,6 +143,50 @@ export const channelPostManagementAPIs = {
           input.workspaceId,
           input,
         ),
+    ),
+
+  // The post picker belongs to the inbox composer and the flow editor, whose
+  // members need not hold the Posts page's `broadcast` permission. It reads
+  // only what the picker shows (the business's own posts).
+  privateListPickerChannelPostsAPI: authorizedAPI
+    .route({
+      method: "GET",
+      path: `${base}/channel-posts/picker`,
+      summary: "List the posts of an inbox for the post picker",
+      tags,
+    })
+    .input(listPickerChannelPostsRequest.extend(inWorkspace))
+    .output(listChannelPostManagementResponse)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspaceAnyPermissionMiddleware(PICKER_PERMISSIONS),
+      (input) => input.workspaceId,
+    )
+    .handler(
+      async ({ input }) =>
+        await channelPostManagementOperations.listForPicker(
+          input.workspaceId,
+          input,
+        ),
+    ),
+
+  privateGetPickerChannelPostAPI: authorizedAPI
+    .route({
+      method: "GET",
+      path: `${base}/channel-posts/picker/{id}`,
+      summary: "Get one post for the post picker",
+      tags,
+    })
+    .input(channelPostManagementIdRequest.extend(inWorkspace))
+    .output(channelPostManagementItem)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspaceAnyPermissionMiddleware(PICKER_PERMISSIONS),
+      (input) => input.workspaceId,
+    )
+    .handler(
+      async ({ input }) =>
+        await channelPostManagementOperations.get(input.workspaceId, input),
     ),
 
   privateUpdateManagedChannelPostAPI: authorizedAPI
@@ -300,6 +383,55 @@ export const channelPostManagementAPIs = {
         await channelPostManagementOperations.deleteComment(
           input.workspaceId,
           input,
+        ),
+    ),
+
+  privateStartChannelPostCommentExportAPI: authorizedAPI
+    .route({
+      method: "POST",
+      path: CHANNEL_POST_COMMENT_EXPORTS_POST_PATH,
+      successStatus: 202,
+      summary: "Start channel post comment export",
+      tags,
+    })
+    .input(startChannelPostCommentExportRequest.extend(inWorkspace))
+    .output(startChannelPostCommentExportResponse)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspacePermissionMiddleware("broadcast"),
+      (input) => input.workspaceId,
+    )
+    .handler(
+      async ({ context, input }) =>
+        await channelPostManagementOperations.startCommentExport(
+          {
+            ...commentCaller(input.workspaceId, context.workspaceMember),
+            ownerId: context.workspace.ownerId,
+            userId: context.user.id,
+          },
+          input,
+        ),
+    ),
+
+  privateGetChannelPostCommentExportAPI: authorizedAPI
+    .route({
+      method: "GET",
+      path: `${CHANNEL_POST_COMMENT_EXPORTS_POST_PATH}/{fileId}`,
+      summary: "Get channel post comment export",
+      tags,
+    })
+    .input(getChannelPostCommentExportRequest.extend(inWorkspace))
+    .output(channelPostCommentExportStatusResponse)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspacePermissionMiddleware("broadcast"),
+      (input) => input.workspaceId,
+    )
+    .handler(
+      async ({ context, input }) =>
+        await channelPostManagementOperations.getCommentExport(
+          commentCaller(input.workspaceId, context.workspaceMember),
+          input.fileId,
         ),
     ),
 }

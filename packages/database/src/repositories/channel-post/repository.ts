@@ -97,7 +97,54 @@ const liveObservationGuard = (
 const channelPostScope = (workspaceId: string) =>
   eq(channelPostModel.workspaceId, workspaceId)
 
+/** A post as the send path reads it: what it takes to build and check one share. */
+export type ChannelPostForShare = {
+  caption: string | null
+  channel: string
+  contentType: ChannelPostContentType | null
+  externalPostId: string
+  id: string
+  inboxId: string
+  /** Whether the post belongs to the inbox the caller asked about. */
+  inboxMatches: boolean
+  permalink: string | null
+  thumbnail: string | null
+}
+
 export const channelPostRepository = {
+  /**
+   * The live post `channelPostId` of the workspace, for a send on `inboxId`.
+   * A post the platform confirmed gone (`removedAt`) is not returned, so it can
+   * no longer be sent. The post of another inbox is still returned, with
+   * `inboxMatches: false`, so the caller can tell "not found" from "wrong inbox".
+   */
+  async findForInbox(
+    input: { channelPostId: string; inboxId: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<ChannelPostForShare | null> {
+    const [row] = await tx
+      .select({
+        caption: channelPostModel.caption,
+        channel: channelPostModel.channel,
+        contentType: channelPostModel.contentType,
+        externalPostId: channelPostModel.externalPostId,
+        id: channelPostModel.id,
+        inboxId: channelPostModel.inboxId,
+        permalink: channelPostModel.permalink,
+        thumbnail: channelPostModel.thumbnail,
+      })
+      .from(channelPostModel)
+      .where(
+        and(
+          channelPostScope(input.workspaceId),
+          eq(channelPostModel.id, input.channelPostId),
+          isNull(channelPostModel.removedAt),
+        ),
+      )
+      .limit(1)
+    return row ? { ...row, inboxMatches: row.inboxId === input.inboxId } : null
+  },
+
   async findByExternalId(
     input: { channel: string; externalPostId: string; workspaceId: string },
     tx: DatabaseClient = db,
@@ -287,10 +334,14 @@ export const channelPostRepository = {
    * `liveRecheckAt` first, `FOR UPDATE SKIP LOCKED`, so two scanners never take
    * the same row) and moves each one's `liveRecheckAt` a window ahead. A row
    * whose re-read fails therefore goes to the back of the line and cannot
-   * starve the others. A broadcast older than `giveUpBefore` (by its sort
-   * time), or one that was removed, has its `liveRecheckAt` cleared instead and
-   * is not returned: it is left as it is. Served by the partial index on
-   * `("liveRecheckAt", "id")`, so the batch limit bounds the rows examined.
+   * starve the others. The give-up window counts from the later of the
+   * broadcast's sort time and its last live observation, so a stream that is
+   * still being seen live is never given up on. A broadcast past `giveUpBefore`
+   * has its `liveRecheckAt` cleared in the same statement and is returned this
+   * one last time for a final re-read; nothing queues it again, so an answer
+   * of `unknown` leaves it as it is for good. A removed broadcast is cleared
+   * and not returned. Served by the partial index on `("liveRecheckAt", "id")`,
+   * so the batch limit bounds the rows examined.
    */
   async claimLiveRechecks(
     input: {
@@ -314,14 +365,14 @@ export const channelPostRepository = {
       ), claimed AS (
         UPDATE "ChannelPost" AS p SET
           "liveRecheckAt" = CASE
-            WHEN p."removedAt" IS NULL AND COALESCE(p."publishedAt", p."createdAt") >= ${input.giveUpBefore}::timestamptz
+            WHEN p."removedAt" IS NULL AND GREATEST(COALESCE(p."publishedAt", p."createdAt"), p."liveStatusObservedAt") >= ${input.giveUpBefore}::timestamptz
             THEN ${nextAt}::timestamptz
           END
         FROM due
         WHERE p."id" = due."id"
-        RETURNING p."id", p."workspaceId", (p."liveRecheckAt" IS NOT NULL) AS "keep"
+        RETURNING p."id", p."workspaceId", (p."removedAt" IS NULL) AS "readable"
       )
-      SELECT "id", "workspaceId" FROM claimed WHERE "keep"
+      SELECT "id", "workspaceId" FROM claimed WHERE "readable"
     `)
     return result.rows.map((row) => ({
       id: String(row.id),
@@ -481,6 +532,34 @@ export const channelPostRepository = {
     return updated.length > 0
   },
 
+  /**
+   * Records what a fetch could derive about a post it could not describe (its
+   * link): keeps an existing permalink, stamps the attempt and leaves
+   * `metadataFetchedAt` NULL, so the post still counts as undescribed (the
+   * retry claim, the caption readers and the listing fence all rely on that).
+   * Fenced like `saveMetadata`. Returns whether the row was written.
+   */
+  async savePartialMetadata(
+    input: { id: string; permalink: string | null; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const updated = await tx
+      .update(channelPostModel)
+      .set({
+        metadataAttemptedAt: new Date(),
+        permalink: sql`COALESCE(${channelPostModel.permalink}, ${input.permalink}::text)`,
+      })
+      .where(
+        and(
+          eq(channelPostModel.id, input.id),
+          channelPostScope(input.workspaceId),
+          isNull(channelPostModel.metadataFetchedAt),
+        ),
+      )
+      .returning({ id: channelPostModel.id })
+    return updated.length > 0
+  },
+
   async markMetadataAttempt(
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,
@@ -569,11 +648,13 @@ export const channelPostRepository = {
     return await tx
       .select({
         caption: channelPostModel.caption,
+        commentsCount: channelPostModel.commentsCount,
         externalPostId: channelPostModel.externalPostId,
         id: channelPostModel.id,
         inboxId: channelPostModel.inboxId,
         inboxName: inboxModel.name,
         channel: channelPostModel.channel,
+        metricsKnownMask: channelPostModel.metricsKnownMask,
         permalink: channelPostModel.permalink,
         publishedAt: channelPostModel.publishedAt,
         thumbnail: channelPostModel.thumbnail,

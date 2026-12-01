@@ -21,6 +21,7 @@ import {
   type StepInputResolutionReason,
 } from "@chatbotx.io/flow-config"
 import type {
+  AiAgentIdentity,
   ChannelAudienceEventJobData,
   CommentAnchor,
   MessageInboundOrderEntity,
@@ -275,6 +276,16 @@ export type IntegrationJobReceiveComment = {
      * runs on it. Absent on every webhook-driven comment.
      */
     replay?: { automationId: string }
+    /**
+     * TikTok only: this run looks again at a comment whose commenter lookup
+     * came back empty, so its automation was withheld. `retry` is one of the
+     * scheduled follow-ups (`attempt` counts from 1); `visibility` is TikTok's
+     * `set_to_public` for that comment. Either one stops early unless the
+     * comment is still marked as withheld. Absent on a first delivery.
+     */
+    tiktokIdentityRecheck?:
+      | { source: "retry"; attempt: number }
+      | { source: "visibility" }
   }
 }
 
@@ -1036,6 +1047,11 @@ export type IntegrationJobSendMetaCapiEvent = {
   data: {
     metaCapiEventId: string
     workspaceId: string
+    /**
+     * The send generation this job was enqueued for. Absent on jobs queued
+     * before generations existed; those read as generation 0.
+     */
+    attempt?: number
   }
 }
 
@@ -1526,27 +1542,60 @@ export type IntegrationJobThreadControlAction = {
  */
 export type IntegrationJobAiHandoverTakeBack = {
   type: typeof IntegrationJobAction.aiHandoverTakeBack
-  data: {
-    workspaceId: string
-    /** The Page whose AI hand-over settings decide whether the take-back applies. */
-    inboxId: string
-    integrationType: string
-    integrationIdentifier: string
-    contactInboxId: string
-    conversationId: string
-    /** The stored standby copy of the customer's message. */
-    messageId: string
-    /** The channel's AI-agent app id, to recognise a thread taken from it. */
-    aiAgentAppId: string
-    /**
-     * `threadControlUpdatedAt` (ISO) of the thread when this was queued; the
-     * take only applies while it is still that version. `null` = it carried none.
-     */
-    threadControlUpdatedAt: string | null
-    /** The same message as a regular (owner) delivery, replayed after the take. */
-    ownerReplayPayload: unknown
-  }
+  data: AiHandoverTakeBackJobData
 }
+
+/** The take-back job's data, minus how the AI agent is recognised. */
+type AiHandoverTakeBackBaseData = {
+  workspaceId: string
+  /** The inbox whose AI settings decide whether the take-back applies. */
+  inboxId: string
+  integrationType: string
+  integrationIdentifier: string
+  contactInboxId: string
+  conversationId: string
+  /** The stored standby copy of the customer's message. */
+  messageId: string
+  /**
+   * `threadControlUpdatedAt` (ISO) of the thread when this was queued; the
+   * take only applies while it is still that version. `null` = it carried none.
+   */
+  threadControlUpdatedAt: string | null
+  /** The same message as a regular (owner) delivery, replayed after the take. */
+  ownerReplayPayload: unknown
+  /**
+   * How many times the AI agent's state was unreadable and this job was queued
+   * again to ask later; absent on a job that has not been deferred.
+   */
+  deferrals?: number
+  /**
+   * `threadControlUpdatedAt` (ISO) of the thread at which a deferred job
+   * confirmed the AI agent was off and replayed (or took, then replayed). A
+   * retry skips the re-check only while the thread is still at this version;
+   * absent on a job that has not confirmed yet.
+   */
+  confirmedThreadVersion?: string
+}
+
+export type AiHandoverTakeBackData = AiHandoverTakeBackBaseData & {
+  /** How the channel names its AI agent, to recognise a thread taken from it. */
+  aiAgentIdentity: AiAgentIdentity
+  /**
+   * Written alongside an appId identity so a consumer from before this field
+   * existed (a rolling deploy) still replays a Messenger burst.
+   * TODO: remove one release after `aiAgentIdentity` ships.
+   */
+  aiAgentAppId?: string
+}
+
+/** A job queued before `aiAgentIdentity` existed: only Messenger sent it, by app id. */
+export type LegacyAiHandoverTakeBackData = AiHandoverTakeBackBaseData & {
+  aiAgentAppId: string
+}
+
+export type AiHandoverTakeBackJobData =
+  | AiHandoverTakeBackData
+  | LegacyAiHandoverTakeBackData
 
 export type IntegrationJobData =
   | IntegrationJobReceiveMessage

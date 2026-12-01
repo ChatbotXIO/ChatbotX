@@ -1,0 +1,15 @@
+[
+  {
+    "agent_id": "<id>",
+    "channel": "whatsapp",
+    "rollout": { "enabled": true },
+    "never_say_phrases": [],
+    "handoff": {
+      "enabled": true,
+      "message": "",
+      "message_selection": "DEFAULT"
+    },
+    "followup": { "enabled": true, "followup_interval_in_seconds": 3600 },
+    "ai_audience": "EVERYONE"
+  }
+]

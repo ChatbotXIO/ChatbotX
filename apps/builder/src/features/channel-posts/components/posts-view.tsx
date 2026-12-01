@@ -40,11 +40,16 @@ import { ComposedPostsTable } from "@/features/social-posts/components/composed-
 import { usePostCounts } from "@/features/social-posts/hooks/use-calendar-posts"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { orpc } from "@/lib/orpc/query"
+import { useChannelCommentExport } from "../hooks/use-channel-comment-export"
 import { useExportFilteredComments } from "../hooks/use-export-filtered-comments"
 import { useRefreshVisiblePostMetrics } from "../hooks/use-refresh-visible-post-metrics"
 import { useRefreshWhenSyncSettles } from "../hooks/use-refresh-when-sync-settles"
 import { channelsReportLive } from "../lib/post-capability"
-import { listInputFromFilters, MAX_EXPORT_POSTS } from "../lib/posts-list-input"
+import {
+  listInputFromFilters,
+  MAX_EXPORT_POSTS,
+  type PostsExportKind,
+} from "../lib/posts-list-input"
 import {
   effectivePostType,
   postListWaitsForInboxes,
@@ -57,8 +62,14 @@ import type { channelPostManagementCursor } from "../schema/management"
 import { MergePostsDialog } from "./merge-posts-dialog"
 import { PostCommentsDialog } from "./post-comments-dialog"
 import { PostDetailSheet } from "./post-detail-sheet"
+import { PostDownloadDialog } from "./post-download-dialog"
 import { PostFilters } from "./post-filters"
-import { type ManagedPost, POST_GRID, PostRow } from "./post-row"
+import {
+  type ManagedPost,
+  POST_GRID,
+  POST_TABLE_MIN_WIDTH,
+  PostRow,
+} from "./post-row"
 import { PostsShowBar } from "./posts-show-bar"
 import { SyncFailureNotice } from "./sync-failure-notice"
 
@@ -148,6 +159,14 @@ export const PostsView = ({
   const [openedPosts, setOpenedPosts] = useState<ManagedPost[]>([])
   const [mergeOpen, setMergeOpen] = useState(false)
   const [detailPostId, setDetailPostId] = useState<string | null>(null)
+  // The download dialog lives here, not in a menu, which unmounts when it closes.
+  const [downloadRequest, setDownloadRequest] = useState<{
+    kind: PostsExportKind
+    post: ManagedPost
+  } | null>(null)
+  // One follower for the whole page: a row, the detail sheet and a page change
+  // never start, stop or duplicate it.
+  const channelExport = useChannelCommentExport(workspaceId)
 
   const debouncedSearch = useDebouncedValue(
     searchText.trim() || null,
@@ -401,7 +420,7 @@ export const PostsView = ({
           scope={composedBucket ? "composed" : "channels"}
           workspaceId={workspaceId}
         />
-        <section className="min-w-0 flex-1 self-start overflow-hidden rounded-2xl border bg-card">
+        <section className="relative min-w-0 max-w-full flex-1 self-start overflow-x-auto rounded-2xl border bg-card">
           {composedBucket ? (
             <ComposedPostsTable
               bucket={composedBucket}
@@ -411,7 +430,7 @@ export const PostsView = ({
             />
           ) : (
             <>
-              <div>
+              <div className={POST_TABLE_MIN_WIDTH}>
                 <div>
                   <div
                     className={cn(
@@ -444,7 +463,7 @@ export const PostsView = ({
                             </div>
                           </div>
                           <Skeleton className="mx-auto hidden h-6 w-20 md:block" />
-                          <Skeleton className="mx-auto hidden h-8 w-28 rounded-full md:block" />
+                          <Skeleton className="hidden h-9 w-28 md:ms-4 md:block" />
                           <Skeleton className="mx-auto hidden size-8 rounded-md md:block" />
                         </div>
                       ))
@@ -454,6 +473,9 @@ export const PostsView = ({
                           key={post.id}
                           onOpenComments={(opened) => setOpenedPosts([opened])}
                           onOpenDetail={(opened) => setDetailPostId(opened.id)}
+                          onOpenDownload={(opened, kind) =>
+                            setDownloadRequest({ kind, post: opened })
+                          }
                           post={post}
                           readOnly={readOnly}
                           workspaceId={workspaceId}
@@ -509,6 +531,22 @@ export const PostsView = ({
         open={mergeOpen}
         workspaceId={workspaceId}
       />
+      {downloadRequest ? (
+        <PostDownloadDialog
+          canViewContactData={canViewPhones}
+          channelExport={channelExport}
+          kind={downloadRequest.kind}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDownloadRequest(null)
+            }
+          }}
+          open
+          post={downloadRequest.post}
+          readOnly={readOnly}
+          workspaceId={workspaceId}
+        />
+      ) : null}
       <PostDetailSheet
         canViewPhones={canViewPhones}
         onOpenChange={(open) => {
@@ -517,6 +555,9 @@ export const PostsView = ({
           }
         }}
         onOpenComments={(opened) => setOpenedPosts([opened])}
+        onOpenDownload={(opened, kind) =>
+          setDownloadRequest({ kind, post: opened })
+        }
         post={detailPost}
         readOnly={readOnly}
         workspaceId={workspaceId}

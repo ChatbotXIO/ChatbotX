@@ -20,6 +20,7 @@ import { isRevokedTokenError } from "./lib/error-mapper"
 import { refreshTiktokAuth } from "./lib/refresh-auth"
 import { assertTiktokGrant, tiktokRequestedScopes } from "./lib/scopes"
 import { buildTokenTimestamps } from "./lib/token-utils"
+import { tiktokWebhookEcho } from "./lib/webhook-echo"
 import type { TiktokActions, TiktokAuthValue, TiktokConfig } from "./schema"
 
 const config: IntegrationDefinition<
@@ -114,6 +115,7 @@ const config: IntegrationDefinition<
     isRevokedTokenError,
   },
   refreshAuth: async ({ auth }) => await refreshTiktokAuth(auth),
+  webhookEcho: tiktokWebhookEcho,
   handleRequest: async (props) => {
     const segments = new URL(props.req.url).pathname.split("/")
     const action = segments.pop()

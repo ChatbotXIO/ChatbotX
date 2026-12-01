@@ -1,5 +1,9 @@
 import { webshopService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import {
+  toShopProduct,
+  toShopProductDetail,
+} from "@chatbotx.io/business/webshop/product-view"
 import type { Metadata } from "next"
 import { ProductDetail } from "@/features/webshop/components/product-detail"
 import { RelatedProducts } from "@/features/webshop/components/related-products"
@@ -13,10 +17,6 @@ import {
   loadShopPage,
   type ShopPageProps,
 } from "@/features/webshop/lib/shop-page"
-import {
-  toShopProduct,
-  toShopProductDetail,
-} from "@/features/webshop/lib/shop-product"
 
 export const dynamic = "force-dynamic"
 

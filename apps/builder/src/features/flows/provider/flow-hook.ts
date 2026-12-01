@@ -9,6 +9,7 @@ import { maxPerPage } from "@/lib/shared-request"
 export type FlowStateFilter = {
   startType?: string
   integrationWhatsappId?: string
+  inboxId?: string
   integrationWhatsappIds?: string[]
 }
 

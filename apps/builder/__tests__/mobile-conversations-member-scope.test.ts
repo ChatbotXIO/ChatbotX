@@ -45,6 +45,7 @@ const conversationService = {
   setBotEnabledByIds: vi.fn(),
 }
 const messageService = {
+  assertManualSendWindowOpen: vi.fn().mockResolvedValue(undefined),
   findByIdWithUrls: vi.fn(),
   createOutgoing: vi.fn(),
 }
@@ -251,6 +252,7 @@ describe("conversations.list for a mobile member", () => {
       { perPage: 20, workspaceId: "ws-1" },
       {
         includeEmailAndPhone: false,
+        publicUrls: true,
         scopeWhere: {
           OR: [
             { assignedUserId: ME },
@@ -333,7 +335,7 @@ describe("conversations.list for a mobile member", () => {
 
     expect(listConversations).toHaveBeenCalledWith(
       { workspaceId: "ws-1" },
-      { includeEmailAndPhone: true, scopeWhere: undefined },
+      { includeEmailAndPhone: true, scopeWhere: undefined, publicUrls: true },
     )
     expect(inboxTeamService.listTeamIdsByUserId).not.toHaveBeenCalled()
   })

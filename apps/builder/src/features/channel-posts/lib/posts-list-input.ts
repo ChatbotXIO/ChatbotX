@@ -1,3 +1,7 @@
+import type {
+  ChannelPostCommentExportKind,
+  ChannelPostExportOptions,
+} from "@chatbotx.io/business"
 import type { inferParserType } from "nuqs"
 import type { z } from "zod"
 import type {
@@ -78,7 +82,8 @@ export const selectExportPosts = (
   postIds: items.slice(0, MAX_EXPORT_POSTS).map((item) => item.id),
 })
 
-export type PostsExportKind = "comments" | "phones"
+/** What a download writes: the comments, or one row per phone number or email. */
+export type PostsExportKind = ChannelPostCommentExportKind
 
 /**
  * The download route of the posts list itself (`kind=rows`) for the current
@@ -104,15 +109,28 @@ export const postsRowsExportUrl = (
   return `/space/${workspaceId}/posts/export?${params.toString()}`
 }
 
-/** The download route of the comments or phone numbers of these posts. */
+/** The download route of the comments, phone numbers or emails of these posts. */
 export const postsExportUrl = (
   workspaceId: string,
   kind: PostsExportKind,
   postIds: readonly string[],
+  options?: ChannelPostExportOptions,
 ): string => {
   const params = new URLSearchParams({ kind })
   for (const id of postIds) {
     params.append("postId", id)
+  }
+  for (const column of options?.columns ?? []) {
+    params.append("columns", column)
+  }
+  for (const tagId of options?.tagIds ?? []) {
+    params.append("tagIds", tagId)
+  }
+  for (const key of ["dedupe", "headerStyle", "locale"] as const) {
+    const value = options?.[key]
+    if (value !== undefined) {
+      params.set(key, value)
+    }
   }
   return `/space/${workspaceId}/posts/export?${params.toString()}`
 }

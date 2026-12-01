@@ -73,10 +73,17 @@ Existing examples:
 - Channel create/edit surfaces outside the superAdmin-gated settings tree are
   gated on `superAdmin` directly: `apps/builder/src/app/(no-sidebar)/channels/create/page.tsx`
   (when a `workspaceId` query param is present),
-  `apps/builder/src/app/space/[workspaceId]/messengers/[id]/layout.tsx` and
-  `.../(integrations)/whatsapps/[id]/layout.tsx` (via
+  `apps/builder/src/app/space/[workspaceId]/messengers/[id]/layout.tsx` (via
   `resolveGuardedWorkspaceId`), and the instagram/webchat edit and
   webchat-create pages (via `requireWorkspacePermission`).
+- WhatsApp is split in two:
+  `.../(integrations)/whatsapps/[id]/layout.tsx` requires membership only
+  (`resolveMemberGuardedWorkspace`, which returns `canManage`) so every member
+  can open the Meta Business Agent tab, while
+  `.../whatsapps/[id]/(admin)/layout.tsx` gates every settings tab on
+  `superAdmin`. A new admin-only WhatsApp route must go under `(admin)/`; the
+  inventory in `apps/builder/__tests__/channel-route-guards.test.ts` fails if a
+  page or route is added directly in `[id]/`.
 
 ## Contact data scoping
 

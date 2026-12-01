@@ -57,6 +57,7 @@ export const ScheduleJobData = {
   clearExpiredSupportAccess: "clearExpiredSupportAccess",
   googleAdsHousekeeping: "googleAdsHousekeeping",
   googleAdsSyncSetups: "googleAdsSyncSetups",
+  metaCapiHousekeeping: "metaCapiHousekeeping",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -390,6 +391,11 @@ export type ScheduleJobGoogleAdsHousekeeping = {
   data: Record<string, never>
 }
 
+export type ScheduleJobMetaCapiHousekeeping = {
+  type: typeof ScheduleJobData.metaCapiHousekeeping
+  data: Record<string, never>
+}
+
 export type ScheduleJobGoogleAdsSyncSetups = {
   type: typeof ScheduleJobData.googleAdsSyncSetups
   data: Record<string, never>
@@ -547,6 +553,7 @@ export type ScheduleJobData =
   | ScheduleJobPurgeDeletedUsers
   | ScheduleJobClearExpiredSupportAccess
   | ScheduleJobGoogleAdsHousekeeping
+  | ScheduleJobMetaCapiHousekeeping
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens

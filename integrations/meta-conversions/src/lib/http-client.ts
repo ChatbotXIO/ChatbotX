@@ -9,6 +9,12 @@ type RequestOptions = {
   searchParams?: Record<string, string>
   headers?: Record<string, string>
   json?: unknown
+  /**
+   * One deadline in ms for the whole call, request and response body. Ky clears its
+   * own timeout once the headers arrive, so a stalled body would otherwise wait
+   * forever; the client default applies to the request alone when omitted.
+   */
+  timeout?: number
 }
 
 export type GraphResponse<T> = {
@@ -40,7 +46,13 @@ class MetaConversionsHttpClient {
     options?: RequestOptions,
   ): Promise<GraphResponse<T>> {
     try {
-      const response = await this.client[method](url, options)
+      const response = await this.client[method](url, {
+        ...options,
+        // Aborting this signal also errors a body read still in flight.
+        ...(options?.timeout
+          ? { signal: AbortSignal.timeout(options.timeout) }
+          : {}),
+      })
       return { data: (await response.json()) as T }
     } catch (error) {
       const source = parseMetaConversionsOriginError(error)

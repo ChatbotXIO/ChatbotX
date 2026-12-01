@@ -66,7 +66,7 @@ describe("postCommentRepository.findThreads", () => {
       { contactId: "k1", id: "c1", postExternalId: "p1" },
     ])
 
-    const threads = await postCommentRepository.findThreads(
+    const { threads } = await postCommentRepository.findThreads(
       { posts: keys, workspaceId: "ws-1" },
       tx,
     )
@@ -125,7 +125,7 @@ describe("postCommentRepository.findThreads", () => {
         { posts: [], workspaceId: "ws-1" },
         tx,
       ),
-    ).toEqual([])
+    ).toEqual({ candidatesCapped: false, threads: [] })
     expect(select).not.toHaveBeenCalled()
   })
 
@@ -133,10 +133,12 @@ describe("postCommentRepository.findThreads", () => {
     const { tx } = build([{ contactId: "k1", id: "c1", postExternalId: null }])
 
     expect(
-      await postCommentRepository.findThreads(
-        { posts: keys, workspaceId: "ws-1" },
-        tx,
-      ),
+      (
+        await postCommentRepository.findThreads(
+          { posts: keys, workspaceId: "ws-1" },
+          tx,
+        )
+      ).threads,
     ).toEqual([])
   })
 })
@@ -227,7 +229,15 @@ describe("postCommentRepository.findCommenters", () => {
 
   test("two queries for the whole page, scoped to the workspace", async () => {
     const { select, tx, wheres } = build(
-      [{ avatar: null, id: "k1", name: "An", phoneNumber: "0901234567" }],
+      [
+        {
+          avatar: null,
+          email: "an@x.io",
+          id: "k1",
+          name: "An",
+          phoneNumber: "0901234567",
+        },
+      ],
       [{ contactId: "k1", id: "t1", name: "VIP" }],
     )
 
@@ -250,6 +260,7 @@ describe("postCommentRepository.findCommenters", () => {
     expect(commenters).toEqual([
       {
         avatar: null,
+        email: "an@x.io",
         id: "k1",
         name: "An",
         phoneNumber: "0901234567",

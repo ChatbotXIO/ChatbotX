@@ -39,6 +39,7 @@ import { maintainLeaderboardPartitions } from "./handlers/maintain-leaderboard-p
 import { maintainMacPartitions } from "./handlers/maintain-mac-partitions"
 import { materializeRecurringBroadcasts } from "./handlers/materialize-recurring-broadcasts"
 import { materializeSocialPostRecurrences } from "./handlers/materialize-social-post-recurrences"
+import { metaCapiHousekeeping } from "./handlers/meta-capi-housekeeping"
 import { pollSmtpInboxes } from "./handlers/poll-smtp-inboxes"
 import { prepareBroadcast } from "./handlers/prepare-broadcast"
 import { processBroadcastContacts } from "./handlers/process-broadcast-contacts"
@@ -282,6 +283,10 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.googleAdsHousekeeping:
               await googleAdsHousekeeping()
+              return
+
+            case ScheduleJobData.metaCapiHousekeeping:
+              await metaCapiHousekeeping()
               return
 
             case ScheduleJobData.googleAdsSyncSetups:

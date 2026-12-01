@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { CalendarClockIcon, ExternalLinkIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
@@ -9,6 +10,7 @@ import { DestinationPauseHint } from "@/features/social-posts/components/destina
 import { DestinationStateBadge } from "@/features/social-posts/components/destination-state-badge"
 import {
   type InboxProvider,
+  LOGIN_STATUS_TONES,
   needsReconnectAction,
   PROVIDER_LABELS,
   showsViaFacebookTag,
@@ -38,6 +40,8 @@ export const ConnectPageRow = ({
   const [isScheduleOpen, setIsScheduleOpen] = useState(false)
   const name = destination.name ?? ""
   const { integrationId, profileUrl, state } = destination
+  const reauthOnly =
+    destination.needsReauthorization === true && !needsReconnectAction(state)
   const openLabel = t("composer.openProfile", {
     name,
     network: PROVIDER_LABELS[destination.provider],
@@ -93,6 +97,16 @@ export const ConnectPageRow = ({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DestinationStateBadge className="px-2.5" state={state} />
+          {reauthOnly ? (
+            <span
+              className={cn(
+                "inline-flex rounded-full px-2.5 py-0.5 font-medium text-xs",
+                LOGIN_STATUS_TONES.needsReauth,
+              )}
+            >
+              {t("posts.connect.status.needsReauth")}
+            </span>
+          ) : null}
           <DestinationPauseHint
             className="px-2.5"
             pausedUntil={destination.pausedUntil}
@@ -110,7 +124,9 @@ export const ConnectPageRow = ({
           <CalendarClockIcon />
           {t("posts.connect.schedule.open")}
         </Button>
-        {canManage && integrationId && needsReconnectAction(state) ? (
+        {canManage &&
+        integrationId &&
+        (needsReconnectAction(state) || reauthOnly) ? (
           <ReconnectButton
             disabled={readOnly}
             integrationId={integrationId}

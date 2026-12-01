@@ -28,6 +28,7 @@ import { conversationHandlers } from "./handlers/conversation"
 import { messageHandlers } from "./handlers/message"
 import { webhookHandler } from "./handlers/webhook"
 import { isRevokedTokenError } from "./lib/error-mapper"
+import { whatsappWebhookEcho } from "./lib/webhook-echo"
 import type {
   WhatsappActions,
   WhatsappAuthValue,
@@ -41,6 +42,7 @@ const config: IntegrationDefinition<
 > = {
   name: "whatsapp",
   deliveryReceipts: true,
+  webhookEcho: whatsappWebhookEcho,
   channels: {
     channel: {
       message: messageHandlers,

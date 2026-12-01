@@ -12,8 +12,11 @@ import type { GetContactResponse } from "@/features/contacts/schema/query"
  */
 
 const translate = (key: string) => key
+// Stable identity: the field-building effect depends on the formatter.
+const formatter = { number: (value: number) => String(value) }
 vi.mock("next-intl", () => ({
   useTranslations: () => translate,
+  useFormatter: () => formatter,
 }))
 
 vi.mock("sonner", () => ({
@@ -35,7 +38,7 @@ type MockConversation = {
     gender: string | null
     timezone: string | null
   }
-  contactInboxes: never[]
+  contactInboxes: Record<string, unknown>[]
 }
 
 const chatStoreState = {
@@ -292,5 +295,115 @@ describe("ContactDetail — reset custom fields", () => {
     expect(onCustomFieldsReset).toHaveBeenCalledTimes(1)
     expect(container?.textContent).not.toContain("Picked field")
     expect(resetButton().disabled).toBe(true)
+  })
+})
+
+/**
+ * The inbox contact panel shows the channel profile facts (follows business,
+ * follower count) from the contact read once it has answered, and the stored
+ * values the conversation carries until then. Removing the
+ * `applyContactInboxProfile` call in `ContactDetail` must fail these.
+ */
+describe("ContactDetail — channel profile rows", () => {
+  const instagramConversation: MockConversation = {
+    ...conversation,
+    contactInboxes: [
+      {
+        id: "ci-1",
+        channel: "instagram",
+        sourceId: "IGSID_1",
+        followsBusiness: false,
+        followerCount: 10,
+      },
+    ],
+  }
+
+  const contactWithProfiles = (
+    contactInboxProfiles: Record<string, unknown>[],
+  ): GetContactResponse =>
+    ({
+      ...buildContact([]),
+      contactInboxProfiles,
+    }) as unknown as GetContactResponse
+
+  const ui = (contact: GetContactResponse) => (
+    <ContactDetail
+      activeConversationId="conv-1"
+      contact={contact}
+      onCustomFieldsReset={vi.fn()}
+    />
+  )
+
+  // The text of the row whose label is `labelKey` (label + value).
+  const rowText = (labelKey: string): string => {
+    const label = Array.from(container?.querySelectorAll("*") ?? []).find(
+      (element) =>
+        element.children.length === 0 && element.textContent === labelKey,
+    )
+    if (!label) {
+      throw new Error(`${labelKey} row not rendered`)
+    }
+    return label.parentElement?.parentElement?.textContent ?? ""
+  }
+
+  const expectRows = (followsBusiness: string, followerCount: string) => {
+    const follows = rowText("fields.channelProfile.followsBusiness")
+    const followers = rowText("fields.channelProfile.followerCount")
+    expect(follows).toContain(followsBusiness)
+    expect(follows).not.toContain(
+      followsBusiness === "fields.channelProfile.yes"
+        ? "fields.channelProfile.no"
+        : "fields.channelProfile.yes",
+    )
+    expect(followers).toContain(followerCount)
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    chatStoreState.conversations = [instagramConversation]
+  })
+
+  test("shows the stored values while the contact read has no profile", () => {
+    render(ui(contactWithProfiles([])))
+
+    expectRows("fields.channelProfile.no", "10")
+  })
+
+  test("replaces the stored values with the live profile once it arrives", () => {
+    render(ui(contactWithProfiles([])))
+    expectRows("fields.channelProfile.no", "10")
+
+    act(() => {
+      root?.render(
+        ui(
+          contactWithProfiles([
+            {
+              contactInboxId: "ci-1",
+              followsBusiness: true,
+              followerCount: 1234,
+            },
+          ]),
+        ),
+      )
+    })
+
+    expectRows("fields.channelProfile.yes", "1234")
+  })
+
+  test("keeps the stored values when the profile belongs to another contact inbox", () => {
+    render(
+      ui(
+        contactWithProfiles([
+          {
+            contactInboxId: "ci-other",
+            followsBusiness: true,
+            followerCount: 1234,
+          },
+        ]),
+      ),
+    )
+
+    expectRows("fields.channelProfile.no", "10")
+    expect(rowText("fields.channelProfile.followerCount")).not.toContain("1234")
   })
 })

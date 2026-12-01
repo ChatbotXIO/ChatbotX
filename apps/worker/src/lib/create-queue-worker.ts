@@ -13,6 +13,21 @@ type QueueWorkerOptions<TData> = Omit<WorkerOptions, "connection"> & {
   onFailed?: (job: Job<TData> | undefined, err: Error) => void | Promise<void>
 }
 
+/** The default `failed` log shared by every queue worker. */
+export function logJobFailed(
+  queue: QueueName,
+  job: Job<unknown> | undefined,
+  err: Error,
+): void {
+  if (!job) {
+    return
+  }
+  logger.error(
+    { err: normalizeError(err), queue, jobId: job.id },
+    "Job has failed",
+  )
+}
+
 /**
  * Builds a BullMQ consumer with the shared defaults and listeners:
  * - `error` is always handled. An unhandled Worker `error` is rethrown by the
@@ -45,12 +60,7 @@ export function createQueueWorker<TData>(
   })
   worker.on("failed", (job, err): Promise<void> | undefined => {
     if (!onFailed) {
-      if (job) {
-        logger.error(
-          { err: normalizeError(err), queue, jobId: job.id },
-          "Job has failed",
-        )
-      }
+      logJobFailed(queue, job, err)
       return
     }
     return Promise.resolve()

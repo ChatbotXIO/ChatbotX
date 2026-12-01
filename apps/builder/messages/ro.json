@@ -178,7 +178,8 @@
       "moreOptions": "Mai multe opțiuni",
       "findPlacesNearMe": "Găsește locuri în apropiere",
       "callPhoneNumber": "Apelează un număr de telefon",
-      "copyText": "Copiază textul"
+      "copyText": "Copiază textul",
+      "sendChannelPost": "Trimite o postare"
     },
     "externalRequest": {
       "errors": {
@@ -519,6 +520,32 @@
       "limitHint": "Până la {max} caractere după completarea variabilelor.",
       "fallbackHint": "Pe canalele care nu pot copia text, contactul primește acest text ca răspuns.",
       "viewerTitle": "Copiază acest text"
+    },
+    "sendChannelPost": {
+      "title": "Trimite o postare",
+      "description": "Alege una dintre postările tale pentru a o trimite clientului.",
+      "inbox": "Inbox",
+      "inboxPlaceholder": "Selectează un inbox",
+      "noInboxes": "Conectează un inbox Instagram sau Messenger pentru a trimite postări.",
+      "search": "Caută postări",
+      "empty": "Nu există încă postări pentru acest inbox.",
+      "loadError": "Postările nu au putut fi încărcate.",
+      "retry": "Încearcă din nou",
+      "loadMore": "Încarcă mai multe",
+      "select": "Selectează o postare",
+      "unavailable": "Această postare nu mai este disponibilă.",
+      "noCaption": "Fără descriere",
+      "openPost": "Deschide postarea",
+      "sendFailed": "Postarea nu a putut fi trimisă.",
+      "reasons": {
+        "typeNotShareable": "Acest tip de postare nu poate fi trimis aici",
+        "linkUnavailable": "Această postare nu are un link de trimis",
+        "linkTooLong": "Linkul este prea lung pentru a fi trimis",
+        "shareUnsupported": "Acest canal nu poate trimite postări",
+        "postNotFound": "Această postare nu mai există",
+        "inboxMismatch": "Această postare aparține altei căsuțe de mesaje"
+      },
+      "noMatch": "Nicio postare nu corespunde căutării tale."
     }
   },
   "folders": {
@@ -932,13 +959,13 @@
       },
       "channelFilter": {
         "label": "Canal",
-        "allAccounts": "Toate conturile",
         "allChannels": "Toate canalele"
       },
       "retarget": "Retargetare",
       "thoseWhoPurchased": "Cei care au achiziționat",
       "thoseWhoStartedConversation": "Cei care au început o conversație",
       "sendWhatsappBroadcast": "Trimite difuzare WhatsApp",
+      "singleInboxActionsHint": "Exportul și retargetingul acoperă o singură căsuță de mesaje pe rând. Selectați o singură căsuță pentru a le folosi.",
       "retargetOnChannel": "Retargetare pe {channel}",
       "from": "De la",
       "to": "Până la",
@@ -1476,7 +1503,7 @@
     "tabs": {
       "label": "Secțiunile paginii principale",
       "backToTemplates": "Înapoi la șabloane",
-      "templates": "Șabloane"
+      "templates": "Șabloane virale"
     }
   },
   "notFound": {
@@ -1636,7 +1663,7 @@
     "clone": "Clonează",
     "remove": "Elimină",
     "restore": "Restaurează",
-    "loadMore": "Load more",
+    "loadMore": "Încarcă mai multe",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
@@ -1940,8 +1967,10 @@
       "close": "Închide",
       "options": "Opțiuni disponibile",
       "remove": "Elimină",
-      "filterHint": "Filtrele numără doar evenimentele înregistrate după adăugarea filtrării: evenimentele mai vechi nu au Inbox, iar evenimentele mai vechi de bot și conversație nu au nici canal. Toate numără mereu tot.",
       "tooManyInboxes": "Alege cel mult {max} Inbox-uri sau bifează Toate."
+    },
+    "sections": {
+      "posts": "Postări"
     }
   },
   "flowAnalytics": {
@@ -3093,6 +3122,20 @@
       "externalId": "ID extern",
       "channelId": "ID canal",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "Urmărește afacerea",
+      "followerCount": "Urmăritori",
+      "yes": "Da",
+      "no": "Nu",
+      "messagingWindow": {
+        "label": "Fereastra de mesagerie",
+        "open": "Deschisă • {time}",
+        "humanAgentOpen": "Fereastra agent uman • {time}",
+        "closed": "Închisă",
+        "tooltip": "Poți răspunde timp de 24 de ore după ultimul mesaj al clientului.",
+        "tooltipHumanAgent": "Poți răspunde timp de 24 de ore după ultimul mesaj al clientului. După aceea, un agent uman mai poate răspunde până la 7 zile."
+      }
     },
     "flow": {
       "label": "Flux"
@@ -4582,6 +4625,7 @@
     "sendFailed": "Trimiterea a eșuat",
     "repliedToStory": "A răspuns la story-ul tău",
     "sentAttachments": "S-a trimis {count, plural, one {1 atașament} other {# atașamente}}",
+    "sentPost": "S-a trimis o postare",
     "deleteComment": "Șterge comentariul",
     "deleteCommentConfirmation": "Ești sigur că vrei să ștergi acest comentariu? Răspunsurile sale vor fi șterse și ele, atât din mesajele primite, cât și de pe Facebook. Această acțiune nu poate fi anulată.",
     "deleteMessageSuccess": "Mesaj șters",
@@ -4771,7 +4815,8 @@
       "continue": "Continuă trimiterea",
       "discard": "Renunță la mesajele din coadă",
       "dismiss": "Închide"
-    }
+    },
+    "sendChannelPostPostRequired": "Alege o postare de trimis."
   },
   "instagram": {
     "description": "Această integrare îți permite să creezi boți Instagram.",
@@ -5019,6 +5064,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5397,7 +5447,8 @@
       "usefulLinks": "Linkuri utile",
       "conversionsApi": "Optimizare anunțuri",
       "settings": "Setări",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "Agent AI (Meta)"
     },
     "accountHealths": {
       "title": "Gestionează-ți contul WhatsApp",
@@ -6844,6 +6895,28 @@
   "contactAdReferrals": {
     "title": "Istoric reclame",
     "empty": "Nu a fost înregistrat încă niciun clic pe reclame pentru acest contact."
+  },
+  "contactTouchpoints": {
+    "title": "Înscris prin",
+    "empty": "Nu există încă participări înregistrate pentru acest contact.",
+    "kinds": {
+      "postComment": "Comentariu la postare",
+      "form": "Formular"
+    },
+    "details": {
+      "played": "{count, plural, one {# joc} other {# jocuri}}",
+      "lastPrize": "Ultimul premiu: {prize}",
+      "score": "Scor: {score}",
+      "completed": "Finalizat",
+      "inProgress": "În desfășurare",
+      "submissions": "{count, plural, one {# trimitere} other {# trimiteri}}",
+      "pollChoice": "A votat pentru {name}",
+      "leads": "{count, plural, one {# lead} other {# lead-uri}}",
+      "requests": "{count, plural, one {# solicitare} other {# solicitări}}",
+      "replies": "{count, plural, one {# răspuns} other {# răspunsuri}}",
+      "visits": "{count, plural, one {# vizită} other {# vizite}}",
+      "clicks": "{count, plural, one {# clic} other {# clicuri}}"
+    }
   },
   "contactBroadcasts": {
     "empty": "Nu a fost trimisă încă nicio difuzare către acest contact.",
@@ -8357,8 +8430,17 @@
       "allowEdit": "Permite editarea după instalare",
       "allowDelete": "Permite ștergerea după instalare",
       "publisherName": "Numele editorului",
-      "youtubeVideoId": "ID-ul videoclipului YouTube",
-      "youtubeVideoIdDescription": "ID-ul de 11 caractere din URL-ul videoclipului, de ex. \"xxxxxxxxxxx\" în youtube.com/watch?v=xxxxxxxxxxx",
+      "video": "Video de copertă",
+      "videoDescription": "Lipește linkul unui videoclip YouTube, Vimeo, Streamable sau Cloudinary ori codul de încorporare de pe acea platformă. Lasă gol dacă nu există videoclip.",
+      "videoEmpty": "Lipiți mai jos un link video pentru a-l previzualiza aici.",
+      "videoOrientationNote": "Orientarea videoclipului (peisaj sau portret) este detectată la salvare.",
+      "videoPreviewTitle": "Previzualizare video",
+      "videoErrors": {
+        "tooLong": "Linkul sau codul de încorporare al videoclipului este prea lung",
+        "invalidUrl": "Introdu un link https de videoclip sau un cod de încorporare valid",
+        "unsupportedProvider": "Sunt acceptate doar videoclipurile YouTube, Vimeo, Streamable și Cloudinary",
+        "invalidVideoId": "Linkul nu conține un videoclip valid"
+      },
       "testLink": "Link de test",
       "imageUrl": "Imagine de copertă",
       "installBehavior": "Comportament la instalare",
@@ -8422,6 +8504,7 @@
     "locked": {
       "flowBanner": "Acest flux a fost instalat dintr-un șablon doar pentru vizualizare. Îl poți vedea, dar nu îl poți edita.",
       "badge": "Doar vizualizare",
+      "tagEditorBanner": "Acesta a fost instalat dintr-un șablon doar pentru vizualizare. Se poate modifica doar culoarea.",
       "editorBanner": "Acesta a fost instalat dintr-un șablon doar pentru vizualizare. Îl poți vedea, dar nu îl poți edita.",
       "badgeHint": "Instalat dintr-un șablon doar pentru vizualizare"
     },
@@ -9099,6 +9182,57 @@
         "datasetFailed": "Meta nu a permis crearea unui set de date cu această conexiune. Acordă toate permisiunile solicitate și încearcă din nou.",
         "sessionExpired": "Conectarea a durat prea mult sau a fost pornită într-o altă filă. Încearcă din nou.",
         "failed": "Nu s-a putut conecta Conversions API. Încearcă din nou."
+      }
+    },
+    "manualSignal": {
+      "title": "Trimite semnal Dataset CAPI",
+      "openLabel": "Trimite semnal Dataset CAPI",
+      "settingsLabel": "Deschide setările Conversions API",
+      "signalLabel": "Semnal *",
+      "valueLabel": "Valoarea comenzii (Value) *",
+      "orderIdLabel": "ID comandă (Order ID)",
+      "identifierLabel": "E-mail sau telefon",
+      "currencyLabel": "Monedă",
+      "testMode": "Modul de testare este activ: evenimentele ajung în Events Manager → Evenimente de test, nu la reclamele tale.",
+      "loadFailed": "Starea Conversions API nu a putut fi încărcată.",
+      "sendFailed": "Semnalul nu a putut fi trimis. Încearcă din nou.",
+      "openAdsTab": "Deschide setările de reclame",
+      "openErrorLog": "Deschide jurnalul de erori",
+      "support": {
+        "unsupportedChannel": "Canalul acestei conversații nu acceptă semnale Meta Conversions API.",
+        "unsupportedLogin": "Acest cont Instagram a fost conectat cu Instagram Business Login. Conectează-l prin Facebook pentru a trimite semnale."
+      },
+      "connection": {
+        "notConnected": "Conversions API nu este conectat pentru acest canal. Conectează-l în fila Reclame pentru a trimite semnale.",
+        "reconnect": "Permisiunile Conversions API au expirat. Reconectează-l în fila Reclame pentru a trimite semnale."
+      },
+      "result": {
+        "sending": "Acest semnal este încă în curs de trimitere.",
+        "sent": "Semnal trimis către Meta.",
+        "failed": "Semnalul nu a ajuns la Meta.",
+        "unconfirmed": "Meta nu a confirmat semnalul.",
+        "alreadyRequested": "Acest semnal a fost deja solicitat."
+      },
+      "failureReason": {
+        "notConnected": "Conversions API al canalului nu este conectat.",
+        "noClickId": "Acest contact nu are un clic pe o reclamă Click-to-WhatsApp.",
+        "outcomeUnknown": "Livrarea a fost întreruptă și este posibil să fi ajuns la Meta. Verifică Events Manager înainte de a retrimite.",
+        "expired": "Semnalul nu a fost livrat în 7 zile și a fost abandonat.",
+        "deliveryFailed": "Meta a respins semnalul sau nu a putut fi contactată."
+      },
+      "errors": {
+        "signalNotManual": "Acest semnal nu poate fi trimis manual.",
+        "channelUnsupported": "Acest canal nu acceptă semnale Meta Conversions API.",
+        "notConnected": "Conversions API nu este conectat pentru acest canal.",
+        "reconnectRequired": "Conversions API trebuie reconectat pentru acest canal.",
+        "clickIdMissing": "Semnalele WhatsApp necesită un clic pe o reclamă Click-to-WhatsApp, pe care acest contact nu îl are.",
+        "valueInvalid": "Introdu o valoare pozitivă a comenzii, de exemplu 19.99.",
+        "currencyInvalid": "Alege o monedă validă.",
+        "orderIdInvalid": "ID-ul comenzii trebuie să aibă între 1 și 200 de caractere.",
+        "identifierRequired": "Introdu un e-mail sau un număr de telefon.",
+        "emailInvalid": "Adresa de e-mail nu este validă.",
+        "phoneInvalid": "Numărul de telefon nu este valid pentru țara acestui spațiu de lucru.",
+        "idempotencyKeyConflict": "Această cerere a fost deja folosită pentru alt semnal. Modifică un câmp și încearcă din nou."
       }
     }
   },
@@ -11816,7 +11950,17 @@
       "error": "Nu s-a putut încărca tabla",
       "processing": "Se procesează această etapă…",
       "moveFailed": "Nu s-a putut muta cardul",
+      "reorderNeedsManualSort": "Schimbă sortarea pe Ordine manuală pentru a rearanja cardurile dintr-o etapă.",
+      "dragHandle": "Trage pentru a muta cardul",
+      "dragInstructions": "Pentru a ridica un card, apasă Spațiu sau Enter pe mânerul de tragere. Folosește săgețile pentru a-l muta, Spațiu sau Enter pentru a-l plasa și Escape pentru a anula.",
+      "announce": {
+        "pickedUp": "{name} a fost ridicat.",
+        "over": "{name} se află deasupra {stage}.",
+        "dropped": "{name} a fost plasat în {stage}.",
+        "cancelled": "Mutare anulată. {name} a revenit la locul inițial."
+      },
       "sortOptions": {
+        "manualAsc": "Ordine manuală",
         "createdAtDesc": "Data creării (Nou la Vechi)",
         "createdAtAsc": "Data creării (Vechi la Nou)",
         "updatedAtDesc": "Data actualizării (Nou la Vechi)",
@@ -12577,14 +12721,50 @@
       "selected": "Uses AhaChat data"
     }
   },
+  "conversationPages": {
+    "label": "Paginile cu care vorbește acest contact",
+    "lastMessage": "Ultimul mesaj",
+    "morePages": "încă {count}"
+  },
   "conversationParticipants": {
     "joined": "{names} au participat la conversație",
+    "joinedShort": "{count, plural, one {{names} s-a alăturat} other {{names} s-au alăturat}}",
     "replied": "{name} a răspuns {time}",
     "showMore": "Arată mai mult",
     "label": "Cine a răspuns în această conversație",
     "unnamedMember": "Membru",
     "loadMoreFailed": "Nu s-au putut încărca mai mulți membri",
-    "lastMessageBy": "Ultimul mesaj de la {name}"
+    "lastMessageBy": "Ultimul mesaj de la {name}",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "Culoare",
+    "choose": "Alege o culoare",
+    "none": "Niciuna",
+    "noneHint": "Etichetele fără culoare nu sunt afișate deasupra câmpului de mesaj din Inbox.",
+    "presetLabel": "Alege culoarea {color}",
+    "previewLabel": "Previzualizare culoare temă",
+    "previewPlaceholder": "Numele etichetei"
+  },
+  "composerTags": {
+    "title": "Etichete",
+    "searchLabel": "Caută etichete",
+    "searchPlaceholder": "Caută etichete",
+    "expand": "Afișează tot",
+    "collapse": "Afișează mai puțin",
+    "loadMore": "Încarcă mai multe",
+    "loadError": "Etichetele nu au putut fi încărcate.",
+    "noMatch": "Nicio etichetă nu corespunde căutării.",
+    "addFailed": "Eticheta „{name}” nu a putut fi adăugată.",
+    "removeFailed": "Eticheta „{name}” nu a putut fi eliminată.",
+    "refreshFailed": "Etichetele nu au putut fi reîmprospătate. Reîncarcă pentru a vedea cele mai noi.",
+    "disabledNoContact": "Această conversație nu are un contact de etichetat.",
+    "disabledBlocked": "Acest contact este blocat, deci etichetele lui nu pot fi modificate.",
+    "disabledNoAccess": "Nu ai acces să modifici etichetele acestui contact."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {încă # etichetă} other {încă # etichete}}"
   },
   "posts": {
     "title": "Postări",
@@ -12604,10 +12784,44 @@
       "menu": "Exportă",
       "rowsTitle": "Exportă lista de postări (un rând pe postare)",
       "rowsDone": "Lista de postări a fost exportată.",
-      "rowsTruncated": "Lista a fost tăiată la limita de postări. Restrânge filtrele pentru a exporta restul."
+      "rowsTruncated": "Lista a fost tăiată la limita de postări. Restrânge filtrele pentru a exporta restul.",
+      "sourceStored": "Date salvate",
+      "sourceChannel": "Citește de pe canal",
+      "columns": {
+        "commentId": "ID comentariu",
+        "createdAt": "Creat la",
+        "firstCommentAt": "Primul comentariu la",
+        "post": "Postare",
+        "customer": "Numele expeditorului",
+        "senderId": "ID expeditor",
+        "hidden": "Este ascuns",
+        "text": "Mesaj",
+        "email": "E-mail",
+        "tags": "Etichete",
+        "hasPhone": "Are număr de telefon",
+        "phone": "Număr de telefon",
+        "conversationLink": "Link Livechat",
+        "assignee": "Administrator alocat"
+      },
+      "dialog": {
+        "description": "Alegeți de unde se citește și ce conține fișierul.",
+        "source": "Sursa datelor",
+        "columns": "Coloane",
+        "columnsPlaceholder": "Selectați coloanele",
+        "dedupe": "Elimină duplicatele",
+        "dedupePhonesHint": "Un rând pe număr de telefon.",
+        "dedupeEmailsHint": "Un rând pe adresă de e-mail.",
+        "tags": "Etichete",
+        "tagsHint": "Păstrează doar comentariile contactelor care au toate etichetele selectate.",
+        "tagsMax": "Alegeți cel mult {max} etichete.",
+        "tagsLoading": "Se încarcă etichetele...",
+        "noTags": "Acest spațiu de lucru nu are încă etichete.",
+        "submit": "Descarcă CSV"
+      }
     },
     "showAllPosts": "Arată și postările fără comentarii",
     "noCaption": "Fără text",
+    "untitledPost": "{type} {network} · {id}",
     "liveNow": "În direct",
     "empty": "Nicio postare nu corespunde filtrelor.",
     "loadMore": "Încarcă mai multe",
@@ -12701,7 +12915,9 @@
       "refreshCooldown": "Această postare tocmai a fost actualizată. Încearcă din nou peste un minut.",
       "downloadPhones": "Descarcă numerele de telefon",
       "downloadComments": "Descarcă comentariile",
-      "viewDetails": "Vezi detalii"
+      "viewDetails": "Vezi detalii",
+      "download": "Descarcă",
+      "downloadEmails": "Descarcă e-mailurile"
     },
     "merge": {
       "title": "Îmbină postările",
@@ -12720,7 +12936,8 @@
       "delete": "Șterge comentariul",
       "confirmDelete": "Apasă din nou pentru a șterge",
       "hidden": "Ascuns",
-      "unknownAuthor": "Client necunoscut"
+      "unknownAuthor": "Client necunoscut",
+      "repliesTo": "Răspunsuri la {name}"
     },
     "state": {
       "noChannelTitle": "Niciun canal conectat",
@@ -12734,7 +12951,8 @@
       "comments": "Comentarii",
       "reactions": "Reacții",
       "shares": "Distribuiri",
-      "phones": "Comentarii cu număr de telefon"
+      "phones": "Comentarii cu număr de telefon",
+      "unknown": "Neraportat"
     },
     "tabs": {
       "posts": "Postări",
@@ -12816,6 +13034,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Reconectarea unei Pagini actualizează toate Paginile aceluiași cont Facebook.",
       "comingSoon": "Încă indisponibil",
+      "noneConnected": "Niciun cont {network} conectat încă.",
+      "tiktokInboxHint": "Conectează comentariile și mesajele contului. Conturile de publicare se gestionează separat.",
+      "addPublishingAccount": "Adaugă cont de publicare",
       "connectedAlready": "{count, plural, one {# cont conectat. Faceți clic pentru a adăuga altul.} other {# conturi conectate. Faceți clic pentru a adăuga altul.}}",
       "truncated": "Se afișează primele {count} pagini.",
       "tiktokTitle": "Conturi TikTok pentru publicare",
@@ -12865,7 +13086,7 @@
       "title": "Detaliile postării",
       "caption": "Text",
       "metrics": "Interacțiune",
-      "metricsUnavailable": "Acest canal nu raportează aceste cifre.",
+      "metricsUnavailable": "Un număr afișat ca — nu a fost încă raportat de canal.",
       "views": "Vizualizări",
       "settings": "Setări comentarii",
       "settingsHint": "Aceste setări se aplică comentariilor noi ale postării. Comentariile existente nu se schimbă.",
@@ -13287,6 +13508,24 @@
           "removed": "Eliminată din canal."
         }
       }
+    },
+    "channelExport": {
+      "started": "Se citesc comentariile de pe canal. Poate dura puțin.",
+      "progress": "Se citește de pe canal… {count} rânduri până acum.",
+      "progressEstimate": "Se citește de pe canal… {count} rânduri până acum (aproximativ {expected} comentarii în total).",
+      "ready": "Fișierul este gata.",
+      "download": "Descarcă",
+      "truncated": "Exportul s-a oprit la o limită de siguranță, deci fișierul este incomplet. Exportă mai puține postări pentru a obține restul.",
+      "forbidden": "Nu ai permisiunea de a descărca numere de telefon și e-mailuri.",
+      "startFailed": "Exportul nu a putut fi pornit. Încearcă din nou.",
+      "inProgress": "Exportul se pornește, încearcă din nou peste un moment.",
+      "failure": {
+        "channelDisconnected": "Canalul este deconectat. Reconectează-l și încearcă din nou.",
+        "postNotFound": "O postare nu mai există pe canal.",
+        "notSupported": "Comentariile acestui canal nu pot fi citite de pe canal.",
+        "rateLimited": "Canalul a cerut să încetinești. Încearcă din nou peste câteva minute.",
+        "failed": "Exportul a eșuat. Încearcă din nou."
+      }
     }
   },
   "socialAccounts": {
@@ -13434,7 +13673,12 @@
     "repeatScheduleOff": "Programarea și publicarea se aplică fiecărei copii, nu șablonului.",
     "moveMediaEarlier": "Mută mai devreme",
     "moveMediaLater": "Mută mai târziu",
-    "removeFromChannels": "Elimină din canale",
+    "removeFromAllChannels": "Elimină din toate canalele",
+    "removeTarget": "Elimină",
+    "removeTargetTitle": "Elimini această postare din {destination}?",
+    "removeTargetDescription": "Postarea publicată este eliminată din {destination} de pe {network}. Celelalte destinații o păstrează. Această acțiune nu poate fi anulată.",
+    "removeTargetConfirm": "Elimină",
+    "removing": "Se elimină…",
     "removeFromChannelsTitle": "Elimini această postare din rețele?",
     "removeFromChannelsDescription": "Postarea publicată este eliminată din fiecare rețea care permite acest lucru. Rețelele fără funcție de ștergere o păstrează. Acțiunea nu poate fi anulată.",
     "removeFromChannelsConfirm": "Elimină",
@@ -13443,6 +13687,7 @@
     "removeUnsupported": "{count, plural, one {# destinație nu poate fi eliminată prin API-ul rețelei; elimin-o în aplicație.} other {# destinații nu pot fi eliminate prin API-ul rețelelor; elimină-le în aplicații.}}",
     "removedFromChannel": "Eliminat din rețea",
     "removalPermissionMissing": "Reconectează acest cont pentru a permite ștergerea postărilor.",
+    "removalQueueFailed": "Ștergerea nu a putut fi pusă în coadă. Încearcă din nou.",
     "postMessageQuotaExceeded": "Cota de mesaje a acestui cont a fost epuizată, așa că această postare nu a fost publicată. Treceți la un plan superior sau așteptați următoarea perioadă de facturare, apoi încercați din nou.",
     "tiktokLoading": "Se încarcă setările contului TikTok…",
     "tiktokUnavailable": "Setările contului TikTok nu au putut fi încărcate. Încearcă din nou.",
@@ -13631,5 +13876,205 @@
     "postId": "ID-ul postării",
     "commentText": "Textul comentariului",
     "commentId": "ID-ul comentariului"
+  },
+  "metaBusinessAgent": {
+    "title": "Agent Meta AI",
+    "adminOnly": "Doar super-administratorii spațiului de lucru pot modifica acest lucru.",
+    "done": "Gata",
+    "checkAgain": "Verifică din nou",
+    "note": "Când este activ, Meta AI răspunde primul la conversațiile noi. Echipa ta poate prelua orice conversație în Inbox. Fișierele, site-urile web și opțiunile avansate rămân în <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "Activ",
+      "off": "Dezactivat",
+      "testNumbers": "Doar numere de test",
+      "liveDescription": "Răspunde clienților pe acest număr. Echipa ta poate prelua orice conversație în Inbox.",
+      "offDescription": "Configurat și testat, dar nu răspunde încă clienților. Activează-l când ești mulțumit de răspunsuri.",
+      "testNumbersDescription": "Răspunde doar numerelor de test. Activează-l pentru a răspunde tuturor clienților.",
+      "progress": "{done} din 4 finalizate",
+      "goLive": "Activează",
+      "turnOff": "Dezactivează"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Lasă Meta AI să răspundă clienților tăi",
+        "description": "AI-ul Meta răspunde pe acest număr de WhatsApp folosind informațiile despre afacerea ta, întrebările frecvente și instrucțiunile. Îl poți încerca aici înainte ca vreun client să îl vadă. Echipa ta poate în continuare să preia conversațiile în Inbox.",
+        "action": "Configurează"
+      },
+      "preparing": {
+        "title": "Meta îți pregătește agentul…",
+        "description": "De obicei durează sub un minut."
+      },
+      "termsRequired": {
+        "title": "Acceptă termenii Meta pentru Meta AI",
+        "description": "Meta cere ca proprietarul afacerii să accepte termenii o singură dată în WhatsApp Manager → Instrumente cont → Meta Business Agent. Revino aici după ce ai terminat.",
+        "open": "Deschide WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI nu este disponibil pentru acest număr",
+        "reason": "Meta spune: „{reason}”",
+        "noReason": "Meta nu oferă încă Meta AI pentru acest număr."
+      },
+      "noAccess": {
+        "title": "Nu se poate accesa Meta AI pentru acest număr",
+        "description": "Conexiunii WhatsApp îi lipsește o permisiune. Reconectează numărul pentru a remedia problema.",
+        "action": "Reconectează WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI nu este disponibil pe acest canal",
+        "description": "Deocamdată, agenții Meta AI sunt acceptați doar pe numerele WhatsApp."
+      },
+      "loadFailed": {
+        "title": "Agentul Meta AI nu a putut fi încărcat",
+        "description": "Meta nu a răspuns. Încearcă din nou peste câteva momente."
+      }
+    },
+    "checklist": {
+      "title": "Ce știe agentul",
+      "description": "AI-ul Meta răspunde doar pe baza a ceea ce adaugi aici.",
+      "businessInfo": {
+        "title": "Informații despre afacere",
+        "empty": "Spune-i agentului ce este și ce face afacerea ta",
+        "summary": "{count, plural, one {# câmp completat} other {# câmpuri completate}}"
+      },
+      "faqs": {
+        "title": "Întrebări frecvente",
+        "empty": "Adaugă întrebările pe care clienții le pun cel mai des",
+        "summary": "{count, plural, one {# întrebare} other {# întrebări}}"
+      },
+      "instructions": {
+        "title": "Instrucțiuni",
+        "empty": "Spune-i agentului cum să se comporte într-o anumită situație",
+        "total": "{count, plural, one {# instrucțiune} other {# instrucțiuni}}",
+        "active": "{count} active",
+        "inReview": "{count} în analiză",
+        "blocked": "{count} blocate"
+      },
+      "storeConnection": {
+        "title": "Conexiunea magazinului",
+        "notConnected": "Opțional · permite agentului să consulte produsele și programul tău",
+        "connecting": "Se conectează…",
+        "connected": "Conectat · produse și program de funcționare",
+        "failed": "Ultima încercare de conectare a eșuat",
+        "disconnecting": "Se deconectează…"
+      }
+    },
+    "testChat": {
+      "title": "Încearcă-ți agentul",
+      "description": "Gratuit. Nu se trimite niciodată clienților.",
+      "newChat": "Conversație nouă",
+      "inputLabel": "Trimite un mesaj ca client",
+      "placeholder": "Întreabă așa cum ar face un client…",
+      "starterHours": "Care este programul de funcționare?",
+      "starterReturns": "Pot returna un produs?",
+      "handoverMissing": "Pentru ultima întrebare, agentul ar preda conversația echipei tale: lipsesc informații.",
+      "handoverOther": "Pentru ultima întrebare, agentul ar preda conversația echipei tale.",
+      "addBusinessInfo": "Adaugă în Informații despre afacere",
+      "noReply": "Agentul a ales să nu răspundă: {reason}"
+    },
+    "businessInfo": {
+      "title": "Informații despre afacere",
+      "description": "Scrie așa cum ai instrui un coleg nou. Lasă un câmp gol dacă nu se aplică.",
+      "fields": {
+        "description": "Despre afacerea ta",
+        "openingHours": "Program de funcționare",
+        "email": "E-mail de contact",
+        "address": "Adresă",
+        "paymentMethods": "Metode de plată",
+        "deliveryAndShipping": "Livrare și expediere",
+        "returnPolicy": "Retururi și rambursări",
+        "howToOrder": "Cum se comandă"
+      }
+    },
+    "faqs": {
+      "title": "Întrebări frecvente",
+      "description": "Întrebări pe care clienții le pun des, împreună cu răspunsul pe care vrei să-l primească.",
+      "add": "Adaugă întrebare",
+      "question": "Întrebare",
+      "answer": "Răspuns",
+      "empty": "Nu există încă întrebări.",
+      "savedNote": "Salvat imediat la Meta · {count, plural, one {# întrebare} other {# întrebări}}",
+      "contentRejected": "Meta nu a acceptat acest răspuns. Elimină datele personale, precum numerele de telefon private, apoi salvează din nou.",
+      "editQuestion": "Editează întrebarea",
+      "deleteQuestion": "Șterge întrebarea"
+    },
+    "instructions": {
+      "title": "Instrucțiuni",
+      "description": "Spune-i agentului cum să se comporte într-o anumită situație. Meta analizează fiecare instrucțiune înainte de a o folosi.",
+      "add": "Adaugă instrucțiune",
+      "name": "Nume",
+      "whenToUse": "Când trebuie să se aplice?",
+      "body": "Ce trebuie să facă agentul?",
+      "personalDataHint": "Evită datele personale (numere de telefon, acte de identitate). Meta blochează instrucțiunile care le conțin.",
+      "empty": "Nu există încă instrucțiuni.",
+      "when": "Când: {text}",
+      "status": {
+        "active": "Activă",
+        "inReview": "În analiză",
+        "blocked": "Blocată"
+      }
+    },
+    "storeConnection": {
+      "title": "Conectează-ți magazinul",
+      "description": "Astfel, Meta AI poate răspunde la întrebări precum „aveți…?”, „cât costă…?” și „sunteți deschiși acum?” cu date în timp real.",
+      "canRead": "Meta AI poate citi",
+      "readProducts": "Produse la vânzare: nume, preț, stoc, fotografie, link către magazin",
+      "readStore": "Programul magazinului, adresa, opțiunile de plată și de livrare",
+      "cannotSee": "Meta AI nu poate vedea",
+      "cannotSeeItems": "Comenzi, contacte, conversații sau orice altceva din spațiul tău de lucru",
+      "disconnectNote": "Te poți deconecta oricând. Accesul se oprește imediat.",
+      "confirm": "Conectează magazinul",
+      "tryAgain": "Încearcă din nou",
+      "failed": "Meta nu a putut finaliza conexiunea. Nu s-a partajat nimic.",
+      "disconnectTitle": "Deconectezi magazinul?",
+      "disconnectDescription": "Meta AI nu mai poate consulta produsele sau programul tău de funcționare. Accesul se oprește imediat.",
+      "errors": {
+        "invalidAppUrl": "Adresa spațiului tău de lucru nu este accesibilă de pe internet, așa că Meta nu se poate conecta la ea.",
+        "nameTaken": "În Meta există deja o altă conexiune cu același nume pentru acest număr.",
+        "providerRejected": "Meta nu a acceptat conexiunea. Nu s-a partajat nimic.",
+        "providerUnavailable": "Meta nu a răspuns. Nu s-a partajat nimic. Încearcă din nou peste câteva momente.",
+        "toolSetupFailed": "Meta nu a putut configura căutările în magazin. Nu s-a partajat nimic.",
+        "smokeTestFailed": "Conexiunea a fost creată, dar căutarea de test a eșuat. Nu s-a partajat nimic."
+      }
+    },
+    "enable": {
+      "title": "Lași Meta AI să răspundă clienților?",
+      "description": "Meta AI va răspunde la conversațiile noi de pe acest număr. Conversațiile în care este implicată acum echipa ta rămân la voi.",
+      "descriptionForNumber": "Meta AI va răspunde la conversațiile <strong>noi</strong> de pe <phone>{phoneNumber}</phone>. Conversațiile în care este implicată acum echipa ta rămân la voi.",
+      "takeOver": "Echipa ta poate prelua orice conversație în Inbox.",
+      "visible": "Vei vedea conversațiile Meta AI în Inbox.",
+      "notVisible": "Nu vei vedea conversațiile Meta AI în Inbox până când nu este nevoie de o persoană.",
+      "turnOnVisibility": "Activează vizibilitatea în Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → contul tău → Conversation routing",
+      "pauses": "Fluxurile, cuvintele-cheie și agentul AI se opresc în conversațiile pe care le gestionează Meta AI. Transmisiile se trimit în continuare.",
+      "billing": "Meta facturează afacerii conversațiile AI.",
+      "payment": "Meta are nevoie de o metodă de plată înainte ca AI-ul să poată răspunde tuturor.",
+      "addBilling": "Adaugă în Meta Billing",
+      "routing": "Alege Meta Business Agent ca principal responsabil de răspunsuri pentru acest număr.",
+      "review": "Meta încă analizează acest agent. Încearcă din nou după finalizarea analizei.",
+      "openBusinessSuite": "Deschide Business Suite",
+      "afterFixing": "După ce remediezi în Meta, apasă din nou pe Activează."
+    },
+    "disable": {
+      "title": "Dezactivezi Meta AI?",
+      "description": "Meta AI nu va mai răspunde imediat. Conversațiile pe care le gestiona revin la botul tău când clientul scrie din nou. Dacă îl reactivezi mai târziu, va răspunde doar la conversațiile noi.",
+      "newCustomers": "Clienții noi revin automat la botul tău. Fluxurile, cuvintele-cheie și agentul tău AI pornesc din nou.",
+      "confirm": "Dezactivează"
+    },
+    "errors": {
+      "termsRequired": "Mai întâi acceptă termenii Meta pentru Meta AI în WhatsApp Manager.",
+      "noAccess": "Meta a refuzat conexiunea la acest număr. Reconectează WhatsApp și încearcă din nou.",
+      "notSetUp": "Mai întâi configurează agentul Meta AI pentru acest număr.",
+      "rateLimited": "Prea multe solicitări. Așteaptă un moment și încearcă din nou.",
+      "unavailable": "Meta nu a răspuns. Încearcă din nou peste câteva momente.",
+      "busy": "O altă modificare este în curs. Încearcă din nou peste câteva momente.",
+      "contentRejected": "Meta nu a acceptat acest conținut. Elimină datele personale, precum numerele de telefon private, apoi salvează din nou.",
+      "outcomeUnknown": "Este posibil ca Meta să fi salvat această modificare, dar nu s-a putut confirma. Reîncarcă pagina și verifică înainte de a încerca din nou.",
+      "businessInfoReset": "Meta a șters informațiile despre afacerea ta la eliminarea unui câmp și nu a putut salva restul. Introdu-le din nou.",
+      "conflict": "Meta a modificat acest lucru în același timp. Încearcă din nou.",
+      "paymentRequired": "Meta are nevoie de o metodă de plată înainte ca AI-ul să poată răspunde tuturor.",
+      "routingSetupRequired": "În Meta, alege Meta Business Agent ca principal responsabil de răspunsuri pentru acest număr.",
+      "reviewRequired": "Meta încă analizează acest agent. Încearcă din nou după finalizarea analizei.",
+      "storeEmpty": "Mai întâi adaugă cel puțin un produs în magazinul tău."
+    }
   }
 }

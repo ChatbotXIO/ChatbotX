@@ -15,6 +15,7 @@ import type {
   TemplateModel,
 } from "@chatbotx.io/database/types"
 import { parseTemplateExport } from "@chatbotx.io/flow-config"
+import type { EmbeddedVideoView } from "@chatbotx.io/utils/embedded-video"
 import { enqueueFanOutTemplateUpdate } from "@chatbotx.io/worker-config"
 import { ChatbotXException, notFoundException } from "../errors"
 import { logger } from "../logger"
@@ -48,9 +49,11 @@ import {
 } from "./selectable-resources"
 import { isShareLive } from "./share-live"
 import { generateShareToken } from "./share-token"
+import { withTemplateStoreBump } from "./store-cache"
 import { templateSourceMissingException } from "./template-errors"
 import { INSTALL_LEASE_MS } from "./template-leases"
 import { type SaveTemplateInput, saveTemplate } from "./template-save"
+import { toTemplateVideoProjection } from "./template-video"
 import {
   loadInstallationWarningGroups,
   type TemplateInstallationWarningGroup,
@@ -94,6 +97,9 @@ export type PublicTemplateProjection = {
   description: string | null
   imageUrl: string | null
   publisherName: string | null
+  /** The reconciled video (see `resolveTemplateEmbeddedVideo`), ready to render. */
+  video: EmbeddedVideoView | null
+  /** @deprecated Derived from `video`: the id for YouTube, else null. */
   youtubeVideoId: string | null
   testLink: string | null
   categoryCounts: TemplateModel["categoryCounts"]
@@ -106,7 +112,7 @@ export const toPublicProjection = (
   description: row.description,
   imageUrl: row.imageUrl,
   publisherName: row.publisherName,
-  youtubeVideoId: row.youtubeVideoId,
+  ...toTemplateVideoProjection(row),
   testLink: row.testLink,
   categoryCounts: row.categoryCounts,
 })
@@ -217,11 +223,16 @@ class TemplateService {
     actor: TemplateActor
   }): Promise<TemplateModel> {
     assertCanManageTemplates(input.actor)
-    const updated = await templateRepository.rotateShareToken({
-      id: input.templateId,
-      workspaceId: input.workspaceId,
-      shareToken: generateShareToken(),
-    })
+    const updated = await withTemplateStoreBump((tx) =>
+      templateRepository.rotateShareToken(
+        {
+          id: input.templateId,
+          workspaceId: input.workspaceId,
+          shareToken: generateShareToken(),
+        },
+        tx,
+      ),
+    )
     if (!updated) {
       throw notFoundException("Template not found")
     }
@@ -403,12 +414,17 @@ class TemplateService {
     actor: TemplateActor
   }): Promise<TemplateModel> {
     assertCanManageTemplates(input.actor)
-    const updated = await templateRepository.updateShareSettings({
-      id: input.templateId,
-      workspaceId: input.workspaceId,
-      shareEnabled: input.shareEnabled,
-      shareExpiresAt: input.shareExpiresAt,
-    })
+    const updated = await withTemplateStoreBump((tx) =>
+      templateRepository.updateShareSettings(
+        {
+          id: input.templateId,
+          workspaceId: input.workspaceId,
+          shareEnabled: input.shareEnabled,
+          shareExpiresAt: input.shareExpiresAt,
+        },
+        tx,
+      ),
+    )
     if (!updated) {
       throw notFoundException("Template not found")
     }
@@ -549,10 +565,12 @@ class TemplateService {
     actor: TemplateActor
   }): Promise<void> {
     assertCanManageTemplates(input.actor)
-    const deleted = await templateRepository.softDelete({
-      id: input.templateId,
-      workspaceId: input.workspaceId,
-    })
+    const deleted = await withTemplateStoreBump((tx) =>
+      templateRepository.softDelete(
+        { id: input.templateId, workspaceId: input.workspaceId },
+        tx,
+      ),
+    )
     if (!deleted) {
       throw notFoundException("Template not found")
     }

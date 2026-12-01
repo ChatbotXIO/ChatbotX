@@ -5,9 +5,11 @@ import {
   capabilityOfChannel,
   channelsReportLive,
 } from "@/features/channel-posts/lib/post-capability"
+import { formatPostTitle } from "@/features/channel-posts/lib/post-title"
 import {
   CONTENT_TYPE_TILES,
   POST_TYPE_TILES,
+  resolvePostTile,
 } from "@/features/channel-posts/lib/post-type-style"
 import {
   POST_TYPE_FILTERS,
@@ -56,12 +58,46 @@ describe("post type filters", () => {
       expect(CONTENT_TYPE_TILES[contentType]).toBeDefined()
     }
   })
+
+  test("a live broadcast shows the live tile while on the air and the past-live tile once ended", () => {
+    expect(
+      resolvePostTile({ contentType: "live", liveStatus: "live" }),
+    ).toEqual({
+      labelKey: "contentType.live",
+      tile: POST_TYPE_TILES.liveNow,
+    })
+    expect(
+      resolvePostTile({ contentType: "live", liveStatus: "ended" }),
+    ).toEqual({
+      labelKey: "postType.pastLive",
+      tile: POST_TYPE_TILES.pastLive,
+    })
+    expect(
+      resolvePostTile({ contentType: "live", liveStatus: null })?.tile,
+    ).toBe(POST_TYPE_TILES.liveNow)
+  })
+
+  test("other content types ignore the live status", () => {
+    expect(
+      resolvePostTile({ contentType: "video", liveStatus: "ended" }),
+    ).toEqual({
+      labelKey: "contentType.video",
+      tile: CONTENT_TYPE_TILES.video,
+    })
+  })
+
+  test("a post without a content type has no tile", () => {
+    expect(
+      resolvePostTile({ contentType: null, liveStatus: null }),
+    ).toBeUndefined()
+  })
 })
 
 describe("capabilityOfChannel", () => {
   test("returns the capability of a channel with a post list", () => {
     expect(capabilityOfChannel("messenger")?.commentSettings).toBe(true)
-    expect(capabilityOfChannel("threads")?.commentSettings).toBe(false)
+    expect(capabilityOfChannel("threads")?.commentSettings).toBe(true)
+    expect(capabilityOfChannel("tiktok")?.commentSettings).toBe(true)
   })
 
   test("is undefined for a channel without a post list", () => {
@@ -122,5 +158,51 @@ describe("live broadcast capability", () => {
   test("a channel without live status hides them", () => {
     expect(channelsReportLive(["threads", "tiktok"])).toBe(false)
     expect(channelsReportLive([])).toBe(false)
+  })
+})
+
+describe("formatPostTitle", () => {
+  const t = (key: string, values?: Record<string, string>) =>
+    values ? `${key}|${values.network}|${values.type}|${values.id}` : key
+  const post: Parameters<typeof formatPostTitle>[0] = {
+    caption: null,
+    channel: "messenger",
+    contentType: "photo",
+    externalPostId: "123_456",
+    liveStatus: null,
+  }
+  // The translator is a test double, so it needs no next-intl typing.
+  const title = (overrides: Partial<typeof post>) =>
+    formatPostTitle(
+      { ...post, ...overrides },
+      t as unknown as Parameters<typeof formatPostTitle>[1],
+    )
+
+  test("keeps the caption as is when it has text", () => {
+    expect(title({ caption: "  Summer sale " })).toBe("  Summer sale ")
+  })
+
+  test("labels a post without a caption by network, type and id", () => {
+    expect(title({})).toBe(
+      "posts.untitledPost|Facebook|posts.contentType.photo|123_456",
+    )
+  })
+
+  test("treats a whitespace caption as empty", () => {
+    expect(title({ caption: "   " })).toContain("posts.untitledPost|")
+  })
+
+  test("falls back to the generic post type without a content type", () => {
+    expect(title({ contentType: null })).toContain("|posts.postType.post|")
+  })
+
+  test("labels the catch-all content type as a generic post", () => {
+    expect(title({ contentType: "other" })).toContain("|posts.postType.post|")
+  })
+
+  test("reads an ended live as a past live", () => {
+    expect(title({ contentType: "live", liveStatus: "ended" })).toContain(
+      "|posts.postType.pastLive|",
+    )
   })
 })

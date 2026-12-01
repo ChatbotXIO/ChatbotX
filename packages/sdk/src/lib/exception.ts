@@ -94,14 +94,29 @@ export class ConnectionProviderRejectedError extends SdkException {
 /**
  * Wraps an OAuth2 token-refresh failure after its refresh attempt finishes.
  *
- * When `originError` is an {@link AuthException}, the failure is terminal
- * (for example, a revoked refresh token) and the SDK marks the connection
- * offline. Other origins represent exhausted transient retries; callers may
- * retry them later and must not require reconnection.
+ * The verdict is {@link AuthRefreshException.isTerminal}, set by
+ * `refreshWithRetry` when the refresh error is an {@link AuthException} or
+ * matches the connection's `isRevokedTokenError` (for example a revoked
+ * refresh token). A terminal failure marks the connection offline; callers
+ * must reconnect it. A non-terminal one is exhausted transient retries: retry
+ * later, never ask for a reconnect. Callers use `isTerminalAuthFailure`, never
+ * the type of `originError`.
  */
 export class AuthRefreshException extends SdkException {
-  constructor(message: string, originError?: Error | unknown) {
+  /**
+   * The SDK's own verdict: the refresh failed for good (an `AuthException` or
+   * an error the integration's `isRevokedTokenError` recognizes), so only a
+   * reconnect helps. `false` for exhausted transient retries.
+   */
+  readonly isTerminal: boolean
+
+  constructor(
+    message: string,
+    originError?: Error | unknown,
+    isTerminal = false,
+  ) {
     super(message, UNKNOWN_ERROR.code, 401)
+    this.isTerminal = isTerminal
     if (originError) {
       this.setOriginError(originError)
     }
@@ -122,3 +137,12 @@ export const isUnauthorizedStatusError = (error: unknown): boolean =>
   error !== null &&
   "statusCode" in error &&
   error.statusCode === 401
+
+/**
+ * The credentials no longer work and a refresh cannot fix it: the provider
+ * rejected the token again after the refresh-and-retry, or the refresh itself
+ * was refused as terminal. The connection must be reconnected.
+ */
+export const isTerminalAuthFailure = (error: unknown): boolean =>
+  error instanceof AuthException ||
+  (error instanceof AuthRefreshException && error.isTerminal)

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Business info dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 860px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; align-items: flex-start; justify-content: center">
+<div role="dialog" aria-labelledby="bi-h" style="width: 640px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 20px 24px 8px 24px; display: flex; flex-direction: column; gap: 4px">
+<h2 id="bi-h" style="margin: 0; font-size: 18px; font-weight: 600">Business info</h2>
+<p style="margin: 0; font-size: 13px; color: #52525b">Write it the way you'd brief a new employee. Leave a field empty if it doesn't apply.</p>
+</div>
+<div style="padding: 12px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-about" style="font-size: 13px; font-weight: 600">About your business</label>
+<textarea id="bi-about" rows="3" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 10px 12px; font-size: 14px; resize: none">Online shoe store in Argentina. Running, casual and kids' shoes from Nike, Adidas and local brands.</textarea>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-hours" style="font-size: 13px; font-weight: 600">Opening hours</label>
+<input id="bi-hours" value="Mon–Sat 8:00–21:00, closed Sunday" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-email" style="font-size: 13px; font-weight: 600">Contact email</label>
+<input id="bi-email" value="hola@[YOUR-DOMAIN]" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-addr" style="font-size: 13px; font-weight: 600">Address</label>
+<input id="bi-addr" value="[YOUR STORE ADDRESS]" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-pay" style="font-size: 13px; font-weight: 600">Payment methods</label>
+<input id="bi-pay" value="Cash on delivery, credit card, bank transfer" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-ship" style="font-size: 13px; font-weight: 600">Delivery and shipping</label>
+<textarea id="bi-ship" rows="2" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 10px 12px; font-size: 14px; resize: none">Nationwide in 2–4 business days. Free over $50, otherwise $5.</textarea>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-ret" style="font-size: 13px; font-weight: 600">Returns and refunds</label>
+<textarea id="bi-ret" rows="2" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 10px 12px; font-size: 14px; resize: none">Unworn shoes within 30 days, full refund.</textarea>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="bi-buy" style="font-size: 13px; font-weight: 600">How to order</label>
+<input id="bi-buy" value="Order in this chat or on our web shop" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+</div>
+<div style="padding: 14px 24px 20px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: flex-end; gap: 10px">
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px; font-weight: 500">Cancel</button>
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Save</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

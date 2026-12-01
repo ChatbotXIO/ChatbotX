@@ -1,4 +1,21 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { POST_CHANNEL_CAPABILITIES } from "@chatbotx.io/utils/channel"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+// Every post channel now supports comment settings, so the guard for a channel
+// that does not is exercised by turning the capability off for one channel.
+const withoutCommentSettings = (channel: "threads" | "tiktok") => {
+  const capability = POST_CHANNEL_CAPABILITIES[channel]
+  const original = capability.commentSettings
+  capability.commentSettings = false
+  return () => {
+    capability.commentSettings = original
+  }
+}
+let restoreCapability: (() => void) | undefined
+afterEach(() => {
+  restoreCapability?.()
+  restoreCapability = undefined
+})
 
 const mocks = vi.hoisted(() => ({
   addToPosts: vi.fn(),
@@ -80,6 +97,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   liveStatus: null,
   mediaType: "image",
   metricsFetchedAt: null,
+  metricsKnownMask: 3,
   permalink: null,
   phoneCommentsCount: 0,
   publishedAt: null,
@@ -125,6 +143,27 @@ describe("channelPostManagementService.list", () => {
       sort: "newest",
       sortValue: "2026-11-22 13:00:00+00",
     })
+  })
+
+  test("reports which counts the channel ever reported", async () => {
+    mocks.list.mockResolvedValue([
+      row({ id: "1", metricsKnownMask: 0, viewsCount: null }),
+      row({ id: "2", metricsKnownMask: 1, viewsCount: null }),
+      row({ id: "3", metricsKnownMask: 15, viewsCount: 0 }),
+      row({ id: "4", metricsKnownMask: 6, viewsCount: 12 }),
+    ])
+
+    const result = await channelPostManagementService.list({
+      ...listInput,
+      limit: 4,
+    })
+
+    expect(result.items.map((item) => item.metricsKnown)).toEqual([
+      { comments: false, reactions: false, shares: false, views: false },
+      { comments: true, reactions: false, shares: false, views: false },
+      { comments: true, reactions: true, shares: true, views: true },
+      { comments: false, reactions: true, shares: true, views: true },
+    ])
   })
 
   test("omits the cursor on the last page", async () => {
@@ -339,6 +378,7 @@ describe("channelPostManagementService.update", () => {
   })
 
   test("rejects a comment switch on a channel without comment settings", async () => {
+    restoreCapability = withoutCommentSettings("threads")
     mocks.findChannels.mockResolvedValue(["threads"])
 
     await expect(
@@ -352,6 +392,7 @@ describe("channelPostManagementService.update", () => {
   })
 
   test("still allows a topic-only update on a channel without comment settings", async () => {
+    restoreCapability = withoutCommentSettings("tiktok")
     mocks.findChannels.mockResolvedValue(["tiktok"])
 
     await channelPostManagementService.update({
@@ -646,6 +687,7 @@ describe("channelPostManagementService.bulkUpdate", () => {
   })
 
   test("rejects a switch when any selected post lacks comment settings", async () => {
+    restoreCapability = withoutCommentSettings("tiktok")
     mocks.findChannels.mockResolvedValue(["messenger", "tiktok"])
 
     await expect(

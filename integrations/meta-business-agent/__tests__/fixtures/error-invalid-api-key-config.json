@@ -1,0 +1,5 @@
+{
+  "title": "Invalid api_key_config",
+  "detail": "The supplied api_key_config is not valid.",
+  "status": 400
+}

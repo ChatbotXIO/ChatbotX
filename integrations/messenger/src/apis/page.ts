@@ -10,6 +10,7 @@ import type {
   PersonaRequest,
   SyncPersonaInput,
 } from "../schema"
+import { MARKETING_MESSAGE_ECHOES_FIELD } from "../schema"
 import { hasLeadsRetrieval } from "./auth"
 
 export const PAGE_SUBSCRIBE_SCOPES = [
@@ -112,7 +113,7 @@ export const getAccountPictureUrl = async (props: {
 
 /** Marketing Messages webhook fields every connected Page must carry. */
 export const MARKETING_MESSAGE_PAGE_SUBSCRIBE_FIELDS = [
-  "marketing_message_echoes",
+  MARKETING_MESSAGE_ECHOES_FIELD,
   "marketing_message_deliveries",
   "marketing_message_delivery_failed",
 ] as const

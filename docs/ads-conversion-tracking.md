@@ -57,6 +57,38 @@ There is no backfill: history starts when the writer ships.
   drained in bounded batches before the final cascade (it sits after the conversion
   tables it is the parent of).
 
+## AI Agent ad context
+
+A customer who just clicked a paid ad often opens with a vague message ("tell me
+more", "how much?"). The AI Agent chat reply therefore receives the ad as extra
+system-prompt context and **prioritises it** for vague messages. Always on, no
+setting.
+
+| Concept | Where | Notes |
+|---------|-------|-------|
+| Block | `buildAdContextPrompt` (`packages/business/src/ads-conversion/ad-context-prompt.ts`) | Pure. Renders one ad's headline (`adTitle`), text (`adBody`), platform and link (`sourceUrl`) as JSON-quoted values, plus a short rule: treat the ad as the customer's current interest, answer about it when the message is vague even if earlier messages discussed another product, but follow the customer if they clearly name a different product. Never contains `adId` or `ctwaClid`. |
+| Gate | `resolveAdContextPrompt` (`apps/worker/src/integration/handlers/automated-response/ad-context.ts`) | Cheapest check first: (1) `isAdContextCandidate` on the `ContactInbox.referral` snapshot, in memory: `resolveAdReferral` is non-null (the same paid-ad test as attribution; an ig.me `SHORTLINK`, a ref link or a Google click is not an ad) and the snapshot carries a headline, text or link (an ad id alone is useless to a model, so a Messenger/Instagram referral with only an `adId` costs no query), (2) the latest Meta ad touch (`contactReferralEventService.findLatestMetaAdTouch`, which, unlike `findLatestAdTouchAt`, does not require an `adId`, so a Click-to-WhatsApp click with a click id but no `source_id` still counts) is fresh: at most `AD_CONTEXT_WINDOW_MS` = 72 hours old and at most `AD_CONTEXT_CLOCK_SKEW_MS` = 5 minutes in the future (the time is Meta's timestamp, not our clock); a never-logged touch counts as stale, (3) that touch carries a headline, text or link. An organic customer costs no query. |
+| Copy source | `adCreativeFromTouch` | The block is rendered from the **newest logged touch** (`ContactReferralEvent.sourceUrl` + `metadata`), never from the snapshot. The snapshot is a jsonb merge that can keep an older ad's copy (a CTWA click without `source_id` does not clear `adTitle`/`adBody`; `sourceUrl`/`sourcePlatform` are never cleared) and is last-processed-wins, so out-of-order webhooks can leave it behind or ahead of the log. Only the touch row pairs the copy with its own time. |
+| Placement | `runAIReply` (`apps/worker/src/integration/handlers/automated-response/replies.ts`) | After the workspace prompt (and the `Conversation Context` summary), before every guard, so the guards keep the last word. Rebuilt on every reply; never written to the AI history. |
+| Failure | `resolveAdContextPrompt` | Any error returns no block and logs a `warn` with `reason: "ad_context_unavailable"`; the reply is never blocked. |
+
+- **Scope**: only the AI Agent chat reply (`replyByAI`, reached by the Default Agent
+  and the Global Router through `runAgentReply`). The AI Generate Text flow step,
+  comment automation and story reply do not get it.
+- **Sanitising**: ad copy comes from the advertiser and Meta, but is still outside
+  input headed for a prompt. Each field is flattened to one line, stripped of control
+  characters and capped (headline 200, text 600, link 300 characters).
+- **Known limits**: Messenger and Instagram referrals often carry only an `adId`
+  (the title is optional), so they get no block until an ad name is available. The
+  priority is not tied to the message order: within the 72 hours a vague message is
+  answered about the ad even if the conversation has since moved to another product.
+  The Messenger/Instagram `messaging_referrals` event can arrive separately from the
+  message, so the first reply may miss the block if the job runs first.
+  The in-memory gate reads the snapshot, so in the rare out-of-order case where
+  the snapshot holds a copy-less ad (only an `adId`) while the log's newest touch
+  has copy, no block is shown; this keeps adId-only referrals free of a query on
+  every reply.
+
 ## How conversions get produced
 
 Two independent producers write the same `AdsConversionEvent` table:
@@ -232,7 +264,118 @@ can supply.
   events view lists only `_eventName` and `_valueToSum`; `content_*`
   parameters show up under *Sampled activities*.
 
+## Manual signals (Inbox and public API)
+
+A member or an AI agent can send one conversion signal about a contact by hand
+(`source = "manual"` on `MetaCapiEvent`), through the same business function
+(`sendManualEvent`, `packages/business/src/meta-conversions/manual-event.ts`).
+The public API is `metaCapiEvents` (scope `ads`,
+`apps/builder/src/features/meta-conversions/api/public.ts`; hidden MCP tools,
+reachable through `search_tools` / `call_tool`):
+
+| Operation | Route | Notes |
+|-----------|-------|-------|
+| `metaCapiEvents.create` | `POST /v1/contacts/{identifier}/meta-capi-events` | `201`. A `read_only` token is refused. |
+| `metaCapiEvents.get` | `GET /v1/meta-capi-events/{id}` | Reads the stored outcome again; `read_only` tokens may call it. |
+
+- **Events.** Only the list in `metaCapiManualSignals` (`packages/utils/src/meta-capi.ts`):
+  `Purchase` and the `Order*` events need `value` (a positive plain decimal, string or
+  number) and optionally `currency` (ISO 4217; default = the workspace's target-country
+  currency); they also take an optional `orderId` (1 to 200 characters after trimming,
+  stored in `MetaCapiEvent.orderId` and sent as `custom_data.order_id`, Meta's "order ID
+  for this transaction as a string"; Meta documents no length limit, so 200 follows the
+  `contentName` limit). Send the same `orderId` on every event of one order (Purchase,
+  OrderCreated, OrderShipped, ...) so Meta can link its lifecycle; Meta does not
+  de-duplicate on it. Blank means none; a longer one is `metaCapiOrderIdInvalid` 422.
+  `LeadSubmitted` ignores `orderId` and needs `email` or `phone` (a local phone number is read with
+  the workspace's target country). `create` and `get` echo the stored `orderId` (null when
+  none), so an agent can confirm which order a stored event belongs to. Flow steps and
+  trigger actions do not set it. A replay with the same idempotency key and a different
+  `orderId` is a conflict like any other changed field. Identifiers are hashed on the server and never
+  returned. A manual event is never capped per UTC day, not even on WhatsApp.
+- **Inbox choice.** `inboxId` is optional; without it the contact's most recent inbox is
+  used (`conversationService.findByContactWithInboxes` then `resolveContactInboxForConversation`,
+  the same inbox choice as `contacts.sendMessage` but read-only: `resolveContactInboxForSend`
+  would open an email thread for an SMTP inbox). The event is stamped with that conversation.
+  Only workspace API tokens and MCP OAuth reach these routes: they are not in
+  `MOBILE_MEMBER_ROUTES` and no member scope grants `ads`, so a mobile member token gets 403.
+  `createdById` is therefore null for API-sent events (the Inbox sets it). The handlers still
+  apply the `contactIdFor` member scope as a fail-safe.
+- **Refusals** (declared errors, nothing is stored): `metaCapiSignalNotManual` 422,
+  `metaCapiChannelUnsupported` 422 (not Messenger/Instagram/WhatsApp, or Instagram Business
+  Login), `metaCapiNotConnected` 409, `metaCapiReconnectRequired` 409,
+  `metaCapiClickIdMissing` 409 (WhatsApp contact without a click-to-WhatsApp ad click),
+  `metaCapiValueInvalid`, `metaCapiCurrencyInvalid`, `metaCapiOrderIdInvalid`, `metaCapiIdentifierRequired`,
+  `metaCapiEmailInvalid`, `metaCapiPhoneInvalid` (all 422).
+- **Idempotency.** Body `idempotencyKey` (trimmed, 1-255 characters; the CLI cannot send
+  headers) is hashed into the event's `sourceKey` (`manual:{sha256}`). A repeat with the
+  same payload and inbox returns the stored outcome with `duplicate: true` and never sends
+  again (even when that outcome is `failed`, or `sending` because the first request is still
+  running); the same key with another
+  payload, or for another inbox of the same channel, is `metaCapiEventIdempotencyKeyConflict`
+  409. Keys are per channel (the unique index is workspace + channel + `sourceKey`), so the
+  same key on Messenger, Instagram and WhatsApp sends three events. A replay is answered before the
+  connection check, because the first attempt was already accepted. The generic
+  `Idempotency-Key` header works as a second layer (it replays the stored HTTP response
+  for a short time), and, when no body key is sent, it is also made durable: the handler
+  derives the event key from the header plus the calling credential (`header:{sha256}` of
+  `apiCredentialId:header`, `features/meta-conversions/lib/header-idempotency-key.ts`), so a
+  retry after the 5-minute in-flight claim expired, or while Redis is down, still finds the
+  first event. Two tokens sending the same header value never share an event. The body key
+  wins when both are sent. Without any key every call sends a new event.
+- **Delivery is synchronous, with no queue and no retry.** The Inbox action and `create`
+  call Meta inside the request (`deliverClaimedMetaCapiEvent` in
+  `packages/business/src/meta-conversions/delivery.ts` with the `immediate` policy; the
+  worker uses the same core with the `queued` policy) and return the final result, so the
+  caller knows at once whether it worked. The row is inserted already claimed
+  (`capiStatus = "sending"` with a claim token), so a manual event is never `pending`
+  and the sweep never redrives it. The Graph call is bounded by
+  `MANUAL_SEND_TIMEOUT_MS` (10 s); the request also loads the integration, contact and
+  workspace and may provision a dataset, so budget about 15 s.
+- **Statuses.** `sent` (`sentAt` set) reached Meta. `failed` and `skipped_*` are final and
+  carry a `failureReason`; after one, send again with a new key. `sending` is seen on a
+  replay that arrives while the first request is still running, or on a first response when
+  the delivery threw after the send started (the outcome is read back from the stored row,
+  never rejected, so a retry cannot double-send); a request that crashed
+  mid-send leaves a `sending` row that the sweep ends as `failed` + `outcomeUnknown` after
+  15 minutes.
+- **`failureReason`** (derived, never the raw Graph error): `notConnected`, `noClickId`,
+  `deliveryFailed` (Meta refused the event or could not be reached: not sent, not retried), `outcomeUnknown` (the request to Meta got no answer, e.g. a timeout,
+  so Meta may already have the event; Meta does not de-duplicate business-messaging
+  events, so it is never resent automatically: check Events Manager before sending again),
+  `expired` (flow/trigger events only). `deliveryFailed` and `outcomeUnknown` each write one
+  Error Log row (`failFromError`); the data-missing codes (`integrationNotFound`,
+  `contactInboxNotFound`, `contactInboxWorkspaceMismatch`) are
+  recorded by `failWithCode` without one (they also read as `deliveryFailed`), and so are
+  the sweep's `expired` and `outcomeUnknown` and its `manualEventNotDelivered` (a guard that
+  ends a manual event found pending, which the manual path never creates). Responses never include `userData`, `capiError` or
+  `createdById`. Only manual events are readable by `get`; a flow or trigger event,
+  another workspace's event, or an unknown id is 404.
+- **Blocked owner.** The manual path has no `withBlockedOwnerGuard` (invariant 15 is for
+  jobs, where a bare return avoids retries): a frozen workspace is refused by the entry
+  point (`workspaceActionClient` refuses expired trials) so the caller sees the error
+  instead of a silently skipped send.
+- **Scope cache.** A manual send trusts the stored CAPI scope state (the same state the
+  connection check reads) and does not refresh it against Meta, to stay inside the request budget.
+- **Deploy order.** Apply the migration first, then roll the worker out completely, then
+  the builder. The sweep's redrive of a stranded WhatsApp event assumes no old-version worker
+  is still consuming integration jobs: during a rolling worker deploy an old worker that
+  re-enqueues the same event while a redrive runs could send it twice.
+
 ## Where Ads dashboard metrics come from
+
+**Scope of a per-channel Ads section.** The section's channel is fixed by its route; the
+Analytics dashboard's shared Inbox filter (`inboxIds` URL param) narrows it: each selected
+inbox is mapped to this channel's integration bound to it
+(`resolveSelectedIntegrationIds`), inboxes of other channels are ignored, and none
+selected means every connected integration ("All accounts"). Totals, the daily series and
+the ad-account list aggregate exactly the selected integrations (`integrationIds` on the
+ads analytics scope; the single `integration*Id` inputs still work for the public API and
+CLI). The "All ad accounts" filter has no shared equivalent and stays in the section. The
+older `channelAccount` / `account` link params apply only while no inbox is selected and are
+dropped when the shared selection changes. The CSV export and retarget follow the
+integration only when exactly one is selected; with several they cover the whole channel.
+Changing the shared selection re-renders the server page (`shallow: false`).
 
 The Ads dashboard (`apps/builder/src/features/ads/components/ads-analytics-view.tsx`)
 merges two sources per request, not one:

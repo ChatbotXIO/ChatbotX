@@ -188,7 +188,7 @@ async function writeCachedCaption(
 /**
  * Resolves the caption once: Redis cache → the channel's API → the caption
  * saved on `ChannelPost` when the comment's first webhook tracked the post
- * (Facebook/Instagram only). Never throws — `null` means unreadable.
+ * (every channel whose posts are tracked). Never throws — `null` means unreadable.
  */
 async function resolvePostCaption(
   params: PostCaptionResolverParams,

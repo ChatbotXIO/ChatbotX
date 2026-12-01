@@ -1,7 +1,9 @@
 import { threadControlService } from "@chatbotx.io/business"
 import type { ContactInboxModel, InboxModel } from "@chatbotx.io/database/types"
 import type { ThreadControlReceiveInfo } from "@chatbotx.io/sdk"
+import { parseMetaBusinessAgentChannel } from "@chatbotx.io/utils/channel"
 import { logger } from "../../lib/logger"
+import { UNNAMED_STANDBY_OWNER_RESOLVERS } from "./ai-agent-take-back-due"
 
 /**
  * Records the routing effect of one inbound delivery (see
@@ -37,6 +39,7 @@ export async function recordInboundThreadControl(props: {
   const { inbox, contactInbox, conversationId, threadControl } = props
   const deliveredAt = threadControl.occurredAt ?? props.fallbackOccurredAt
   try {
+    const metaChannel = parseMetaBusinessAgentChannel(inbox.channel)
     await threadControlService.recordInboundDelivery({
       workspaceId: inbox.workspaceId,
       inbox,
@@ -49,6 +52,12 @@ export async function recordInboundThreadControl(props: {
         : {}),
       ...(threadControl.ownerRole
         ? { ownerRole: threadControl.ownerRole }
+        : {}),
+      ...(metaChannel && threadControl.delivery === "standby"
+        ? {
+            resolveUnnamedStandbyOwner:
+              UNNAMED_STANDBY_OWNER_RESOLVERS[metaChannel],
+          }
         : {}),
       occurredAt: deliveredAt,
       ...(props.supersedesStandbyCopy

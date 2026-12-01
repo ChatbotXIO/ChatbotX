@@ -20,6 +20,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   deleteByIntegration: vi.fn(async () => undefined),
   deleteIfOrphaned: vi.fn(async () => undefined),
+  deleteConnectorsByInbox: vi.fn(async () => undefined),
   findByInboxId: vi.fn(async () => undefined),
   transition: vi.fn(async () => undefined),
   disconnectInbox: vi.fn(async () => undefined),
@@ -31,10 +32,19 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
   >()),
   connectionRepository: { findByInboxId: mocks.findByInboxId },
   metaCapiEventRepository: { deleteByIntegration: mocks.deleteByIntegration },
+  externalAgentConnectorRepository: {
+    deleteByInbox: mocks.deleteConnectorsByInbox,
+  },
 }))
 
 vi.mock("../src/connection/state-service", () => ({
-  connectionStateService: { disconnectInbox: mocks.disconnectInbox },
+  connectionStateService: {
+    disconnectInbox: mocks.disconnectInbox,
+    runDisconnectInTransaction: async (
+      scope: { tx: unknown; pendingRelease?: unknown },
+      work: (tx: unknown, pendingRelease: unknown) => Promise<void>,
+    ) => await work(scope.tx, scope.pendingRelease),
+  },
 }))
 
 vi.mock("../src/inbox/service", () => ({
@@ -84,5 +94,22 @@ describe("integrationWhatsappService.disconnect", () => {
       workspaceId: "ws-1",
       tx,
     })
+  })
+
+  test("revokes the inbox's external-agent tokens in the same transaction", async () => {
+    mocks.findByInboxId.mockResolvedValueOnce(undefined)
+    const tx = makeTx()
+
+    await integrationWhatsappService.disconnect({
+      integrationWhatsapp: integrationWhatsappRow,
+      ownerId: "owner-1",
+      workspaceId: "ws-1",
+      tx,
+    })
+
+    expect(mocks.deleteConnectorsByInbox).toHaveBeenCalledExactlyOnceWith(
+      "inbox-1",
+      tx,
+    )
   })
 })

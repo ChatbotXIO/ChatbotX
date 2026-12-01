@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
   isValidDateTimeFilterValue,
   valueContainsVariablePlaceholder,
@@ -33,7 +34,14 @@ import {
   canonicalBooleanLiteral,
   operatorTypes,
 } from "@chatbotx.io/utils/custom-field"
-import { SiInstagram, SiMessenger } from "@icons-pack/react-simple-icons"
+import {
+  SiInstagram,
+  SiMessenger,
+  SiThreads,
+  SiThreadsHex,
+  SiTiktok,
+  SiTiktokHex,
+} from "@icons-pack/react-simple-icons"
 import { useFormatter, useTranslations } from "next-intl"
 import { type ReactNode, useCallback, useMemo } from "react"
 import { useForm, useWatch } from "react-hook-form"
@@ -326,17 +334,38 @@ const FILTER_VALUE_INPUT_CONFIG = {
  * One icon per post-tracking channel. Typed against `PostTrackingChannel`, so
  * adding a channel to the capability list is a compile error until it gets one.
  */
-const POST_CHANNEL_ICONS: Record<PostTrackingChannel, typeof SiInstagram> = {
-  instagram: SiInstagram,
-  messenger: SiMessenger,
+const POST_CHANNEL_ICONS: Record<
+  PostTrackingChannel,
+  { Icon: typeof SiInstagram; fill?: string; className?: string }
+> = {
+  instagram: { Icon: SiInstagram },
+  messenger: { Icon: SiMessenger },
+  // Same brand fills and dark-mode classes as the inbox icons.
+  threads: {
+    Icon: SiThreads,
+    fill: SiThreadsHex,
+    className: "dark:fill-zinc-100",
+  },
+  tiktok: {
+    Icon: SiTiktok,
+    fill: SiTiktokHex,
+    className:
+      "[paint-order:stroke_fill] stroke-2 stroke-white dark:fill-zinc-100 dark:stroke-zinc-900",
+  },
 }
 
 const PostChannelIcon = ({ channel }: { channel: string | undefined }) => {
   if (!(channel && supportsPostTracking(channel))) {
     return null
   }
-  const Icon = POST_CHANNEL_ICONS[channel]
-  return <Icon aria-hidden="true" className="ms-2 size-4" />
+  const { Icon, fill, className } = POST_CHANNEL_ICONS[channel]
+  return (
+    <Icon
+      aria-hidden="true"
+      className={cn("ms-2 size-4", className)}
+      fill={fill}
+    />
+  )
 }
 
 const BooleanValueField = () => {

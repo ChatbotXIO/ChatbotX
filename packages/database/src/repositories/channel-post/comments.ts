@@ -16,6 +16,7 @@ import {
   contactsToTagsModel,
   conversationModel,
   tagModel,
+  userModel,
 } from "../../schema"
 
 /** One commenter's thread under a post: the conversation their comments sit in. */
@@ -38,6 +39,8 @@ export type CommenterContactInbox = {
 
 export type PostCommenter = {
   avatar: string | null
+  /** For the export path only, behind the email-and-phone permission; never in a comment's output. */
+  email: string | null
   id: string
   name: string | null
   phoneNumber: string | null
@@ -58,6 +61,44 @@ const unique = (values: string[]): string[] => Array.from(new Set(values))
 const anyOf = (column: AnyPgColumn, ids: string[]) =>
   sql`${column} = ANY(${sql.param(ids)}::bigint[])`
 
+/** The threads of one read, and whether a tag filter saw only the newest of them. */
+export type PostCommentThreads = {
+  /**
+   * Under a tag filter: more candidate conversations exist than the cap, so
+   * only the newest {@link MAX_COMMENT_THREADS_PER_READ} were checked for the
+   * tags. Always `false` without one (a full result is then itself the cap).
+   */
+  candidatesCapped: boolean
+  threads: PostCommentThread[]
+}
+
+/**
+ * The contact has every one of `tagIds` (live tags only). Correlated with the
+ * candidate conversation's contact, so the work is a probe per candidate
+ * thread (at most a few ids by the `(contactId, tagId)` primary key of
+ * `ContactToTag`) and never grows with how many contacts carry the tag. The ids
+ * travel as one bound array parameter. Callers pass at least one distinct tag.
+ */
+const hasAllTags = (contactId: AnyPgColumn, tagIds: string[]) =>
+  sql<boolean>`(
+    SELECT count(*)
+    FROM ${contactsToTagsModel}
+    INNER JOIN ${tagModel} ON ${tagModel.id} = ${contactsToTagsModel.tagId}
+    WHERE ${contactsToTagsModel.contactId} = ${contactId}
+      AND ${anyOf(contactsToTagsModel.tagId, tagIds)}
+      AND ${tagModel.deletedAt} IS NULL
+  ) = ${tagIds.length}`
+
+/** Drops a conversation with no post id (never the case for a post thread). */
+const withPostIds = <Row extends { postExternalId: string | null }>(
+  rows: Row[],
+): (Omit<Row, "postExternalId"> & { postExternalId: string })[] =>
+  rows.flatMap((row) =>
+    row.postExternalId === null
+      ? []
+      : [{ ...row, postExternalId: row.postExternalId }],
+  )
+
 export const postCommentRepository = {
   /**
    * The conversations holding the comments of the given posts: every
@@ -67,14 +108,29 @@ export const postCommentRepository = {
    * contact with several rows in the inbox, or a post id shared by two inboxes,
    * still yields each conversation once before the cap. Newest-active first, at
    * most {@link MAX_COMMENT_THREADS_PER_READ} in total.
+   *
+   * `allTagIds` filters the NEWEST candidates, never all of them: the query is
+   * the same newest-first top-N as without tags (one row more, to tell whether
+   * older candidates exist) and the all-of tag check is a selected column the
+   * LIMIT keeps down to those rows, so the per-contact probes are bounded by
+   * the cap however many conversations the posts have or few of them match.
+   * `candidatesCapped` says the older ones were not checked.
    */
   async findThreads(
-    input: { posts: PostThreadKey[]; workspaceId: string },
+    input: {
+      /** Only threads of contacts that have every one of these tags (among the newest candidates). */
+      allTagIds?: string[]
+      /** Most threads (candidates) read; defaults to {@link MAX_COMMENT_THREADS_PER_READ}. */
+      maxThreads?: number
+      posts: PostThreadKey[]
+      workspaceId: string
+    },
     tx: DatabaseClient = db,
-  ): Promise<PostCommentThread[]> {
+  ): Promise<PostCommentThreads> {
     if (input.posts.length === 0) {
-      return []
+      return { candidatesCapped: false, threads: [] }
     }
+    const maxThreads = input.maxThreads ?? MAX_COMMENT_THREADS_PER_READ
     const postMatches = or(
       ...input.posts.map((post) =>
         and(
@@ -93,26 +149,56 @@ export const postCommentRepository = {
         ),
       ),
     )
+    const where = and(
+      eq(conversationModel.workspaceId, input.workspaceId),
+      postMatches,
+    )
+    const newestFirst = [
+      sql`${conversationModel.lastActivityAt} DESC NULLS LAST`,
+      desc(conversationModel.id),
+    ] as const
+    const allTagIds = unique(input.allTagIds ?? [])
+    if (allTagIds.length === 0) {
+      const rows = await tx
+        .select({
+          contactId: conversationModel.contactId,
+          id: conversationModel.id,
+          postExternalId: conversationModel.sourceId,
+        })
+        .from(conversationModel)
+        .where(where)
+        .orderBy(...newestFirst)
+        .limit(maxThreads)
+      return { candidatesCapped: false, threads: withPostIds(rows) }
+    }
+    // The same newest-first query as without tags, one row longer (the extra
+    // row only tells whether more candidates exist), plus the tag check as a
+    // selected column: it is evaluated for the rows the LIMIT keeps, never for
+    // every conversation of the posts.
     const rows = await tx
       .select({
         contactId: conversationModel.contactId,
         id: conversationModel.id,
+        matchesTags: hasAllTags(conversationModel.contactId, allTagIds),
         postExternalId: conversationModel.sourceId,
       })
       .from(conversationModel)
-      .where(
-        and(eq(conversationModel.workspaceId, input.workspaceId), postMatches),
-      )
-      .orderBy(
-        sql`${conversationModel.lastActivityAt} DESC NULLS LAST`,
-        desc(conversationModel.id),
-      )
-      .limit(MAX_COMMENT_THREADS_PER_READ)
-    return rows.flatMap((row) =>
-      row.postExternalId === null
-        ? []
-        : [{ ...row, postExternalId: row.postExternalId }],
-    )
+      .where(where)
+      .orderBy(...newestFirst)
+      .limit(maxThreads + 1)
+    return {
+      candidatesCapped: rows.length > maxThreads,
+      threads: withPostIds(
+        rows
+          .slice(0, maxThreads)
+          .filter((row) => row.matchesTags === true)
+          .map(({ contactId, id, postExternalId }) => ({
+            contactId,
+            id,
+            postExternalId,
+          })),
+      ),
+    }
   },
 
   /**
@@ -145,7 +231,39 @@ export const postCommentRepository = {
   },
 
   /**
-   * Name, avatar, phone number and tags of the given contacts, two queries for
+   * The name of the member each given conversation is assigned to, one query
+   * for the whole page; conversations with no assignee are absent.
+   */
+  async findAssigneeNames(
+    input: { conversationIds: string[]; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<{ conversationId: string; name: string }[]> {
+    const conversationIds = unique(input.conversationIds)
+    if (conversationIds.length === 0) {
+      return []
+    }
+    const rows = await tx
+      .select({
+        conversationId: conversationModel.id,
+        email: userModel.email,
+        name: userModel.name,
+      })
+      .from(conversationModel)
+      .innerJoin(userModel, eq(userModel.id, conversationModel.assignedUserId))
+      .where(
+        and(
+          eq(conversationModel.workspaceId, input.workspaceId),
+          anyOf(conversationModel.id, conversationIds),
+        ),
+      )
+    return rows.map((row) => ({
+      conversationId: row.conversationId,
+      name: row.name ?? row.email,
+    }))
+  },
+
+  /**
+   * Name, avatar, phone number, email and tags of the given contacts, two queries for
    * the whole page (never one per comment). A soft-deleted tag is not shown.
    */
   async findCommenters(
@@ -160,6 +278,7 @@ export const postCommentRepository = {
       tx
         .select({
           avatar: contactModel.avatar,
+          email: contactModel.email,
           id: contactModel.id,
           name: contactModel.fullName,
           phoneNumber: contactModel.phoneNumber,

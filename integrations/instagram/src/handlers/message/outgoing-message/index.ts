@@ -15,12 +15,11 @@ import {
   ChannelError,
   ChannelErrorCategory,
   contentTypes,
-  META_HUMAN_AGENT_WINDOW_MS,
-  META_RESPONSE_WINDOW_MS,
+  isMessageChannelPostEntity,
   type MessageHandlers,
-  normalizeLastIncomingMessageAt,
   type OutgoingContact,
   type OutgoingMessage,
+  resolveMessagingWindow,
   type SendFlowStepProps,
 } from "@chatbotx.io/sdk"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
@@ -36,8 +35,12 @@ import {
   type InstagramSendMessageRequest,
 } from "../../../schema"
 import { convertCanonicalQuickReplies } from "./canonical-quick-replies"
-import { getAttachmentTemplate } from "./send-attachment"
+import {
+  getAttachmentTemplate,
+  toMediaShareAttachment,
+} from "./send-attachment"
 import { convertFlowStepCarousel } from "./send-carousel"
+import { convertFlowStepChannelPost } from "./send-channel-post"
 import { convertFlowStepFile } from "./send-file"
 import { convertFlowStepGif } from "./send-gif"
 import { convertFlowStepMedia } from "./send-media"
@@ -57,43 +60,31 @@ export function resolveMessagingPolicy(props: {
 }): InstagramMessagingPolicy {
   const { contact, sendFrom } = props
 
-  const lastIncomingMessageAt = normalizeLastIncomingMessageAt(
-    contact.lastIncomingMessageAt,
-  )
-
-  let nowMs = Date.now()
-  if (props.now instanceof Date) {
-    nowMs = props.now.getTime()
-  } else if (typeof props.now === "number") {
-    nowMs = props.now
-  }
+  const { state } = resolveMessagingWindow({
+    channel: "instagram",
+    isDirect: true,
+    lastIncomingMessageAt: contact.lastIncomingMessageAt,
+    now: props.now,
+  })
 
   if (!isManualSend(sendFrom)) {
-    if (lastIncomingMessageAt) {
-      const elapsedMs = nowMs - lastIncomingMessageAt.getTime()
-      if (elapsedMs > META_RESPONSE_WINDOW_MS) {
-        throw new ChannelError(
-          "Cannot send an Instagram automated message outside the 24-hour response window",
-          ChannelErrorCategory.PAYLOAD_INVALID,
-          { code: "instagram_response_window_expired" },
-        )
-      }
+    // Automation keeps the strict 24h rule: anything past the standard window
+    // (humanAgent or closed) is refused.
+    if (state === "humanAgent" || state === "closed") {
+      throw new ChannelError(
+        "Cannot send an Instagram automated message outside the 24-hour response window",
+        ChannelErrorCategory.PAYLOAD_INVALID,
+        { code: "instagram_response_window_expired" },
+      )
     }
     return { messagingType: "RESPONSE" }
   }
 
-  if (!lastIncomingMessageAt) {
-    return { messagingType: "RESPONSE" }
-  }
-
-  const elapsedMs = nowMs - lastIncomingMessageAt.getTime()
-
-  if (elapsedMs <= META_RESPONSE_WINDOW_MS) {
-    return { messagingType: "RESPONSE" }
-  }
-
-  if (elapsedMs <= META_HUMAN_AGENT_WINDOW_MS) {
+  if (state === "humanAgent") {
     return { messagingType: "MESSAGE_TAG", tag: "HUMAN_AGENT" }
+  }
+  if (state !== "closed") {
+    return { messagingType: "RESPONSE" }
   }
 
   throw new ChannelError(
@@ -113,6 +104,7 @@ export const handledFlowStepTypes = [
   stepTypes.enum.sendGif,
   stepTypes.enum.sendQuickReply,
   stepTypes.enum.sendCarousel,
+  stepTypes.enum.sendChannelPost,
 ] as const satisfies readonly StepType[]
 
 export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
@@ -157,6 +149,18 @@ export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
 export function* convertMessage(
   message: OutgoingMessage,
 ): Generator<InstagramSendMessage> {
+  // A post share sends the post itself: the row carries no text for it.
+  if (
+    isMessageChannelPostEntity(message.contentAttributes) &&
+    message.contentAttributes.shareMode === "nativeMedia"
+  ) {
+    yield {
+      attachment: toMediaShareAttachment(
+        message.contentAttributes.externalPostId,
+      ),
+    }
+    return
+  }
   if (message.contentType === contentTypes.enum.text) {
     if (message.text) {
       yield {
@@ -301,6 +305,9 @@ export async function* convertFlowStep(
       yield* convertFlowStepCarousel(
         props as SendFlowStepProps<InstagramAuthValue, SendCarouselStepSchema>,
       ) as Generator<InstagramSendMessage>
+      break
+    case stepTypes.enum.sendChannelPost:
+      yield* convertFlowStepChannelPost(props)
       break
     default:
       throw new Error(`Unsupported Instagram flow step: ${step.stepType}`)

@@ -306,10 +306,10 @@ The `posts` scope covers post management: the managed channel posts
 (`apps/builder/src/features/channel-posts/api/management-public.ts`, router
 key `channelPostManagement`: `GET /v1/channel-posts/management`,
 `GET/PATCH /v1/channel-posts/management/{id}`,
-`POST /v1/channel-posts/management/bulk-update`, `POST /v1/channel-posts/management/{id}/refresh`, `POST /v1/channel-posts/management/refresh-metrics`, `GET /v1/channel-posts/management/authors`, `GET /v1/channel-posts/management/{id}/comments`, `POST /v1/channel-posts/management/merge-view`, `POST /v1/channel-posts/management/{id}/comments/{commentId}/like`, `DELETE /v1/channel-posts/management/{id}/comments/{commentId}`, `POST /v1/channel-posts/management/export`, `GET /v1/channel-posts/management/{id}/metrics`, `POST /v1/channel-posts/sync`, `GET /v1/channel-posts/sync/status`) and post topics
+`POST /v1/channel-posts/management/bulk-update`, `POST /v1/channel-posts/management/{id}/refresh`, `POST /v1/channel-posts/management/refresh-metrics`, `GET /v1/channel-posts/management/authors`, `GET /v1/channel-posts/management/connections`, `GET /v1/channel-posts/management/{id}/comments`, `POST /v1/channel-posts/management/merge-view`, `POST /v1/channel-posts/management/{id}/comments/{commentId}/like`, `DELETE /v1/channel-posts/management/{id}/comments/{commentId}`, `POST /v1/channel-posts/management/export`, `GET /v1/channel-posts/management/{id}/metrics`, `POST /v1/channel-posts/sync`, `GET /v1/channel-posts/sync/status`) and post topics
 (`apps/builder/src/features/post-topics/api/public.ts`, router key
 `postTopics`: `GET/POST /v1/post-topics`,
-`PATCH/DELETE /v1/post-topics/{id}`), post analytics (`apps/builder/src/features/post-analytics/api/public.ts`, router key `postAnalytics`: `GET /v1/post-analytics/summary`, `/timeseries`, `/top-posts`, `/best-times`) and `GET /v1/posts/{id}/metrics` (`socialPosts.getMetrics`); all read-only, so a `read_only` token can call them. `sync` and `refresh-metrics` only queue background work, and `{id}/refresh` reads one post from its channel now; a `read_only` token can read the status but not start them. The comment reads (`comments`, `merge-view`, `authors`) and `export` read only: `export` builds a CSV of up to 20,000 comments or phone numbers and consumes 1 message of the quota, so it is blocked for a `read_only` token (like the audience preview) and refused on an expired plan; `like` and `delete` act on the channel and are blocked for it. A token sees phone numbers (the same policy as the broadcast API). The older `channelPosts.list` and
+`PATCH/DELETE /v1/post-topics/{id}`), post analytics (`apps/builder/src/features/post-analytics/api/public.ts`, router key `postAnalytics`: `GET /v1/post-analytics/summary`, `/timeseries`, `/top-posts`, `/best-times`) and `GET /v1/posts/{id}/metrics` (`socialPosts.getMetrics`); all read-only, so a `read_only` token can call them. `sync` and `refresh-metrics` only queue background work, and `{id}/refresh` reads one post from its channel now; a `read_only` token can read the status but not start them. Reading the status creates the sync row of an eligible inbox that has none, and the scan then runs that inbox's first history sync. The comment reads (`comments`, `merge-view`, `authors`) and `export` read only: `export` builds a CSV of up to 20,000 comments or phone numbers and consumes 1 message of the quota, so it is blocked for a `read_only` token (like the audience preview) and refused on an expired plan; `like` and `delete` act on the channel and are blocked for it. A token sees phone numbers (the same policy as the broadcast API). The older `channelPosts.list` and
 `channelPosts.listSelected` stay under `contacts`. A `read_only` token can
 list and get but is blocked on update, bulk update and topic writes.
 
@@ -330,6 +330,7 @@ The same `posts` scope covers the composed posts
 `POST /v1/posts/{id}/duplicate`, `POST /v1/posts/{id}/publish`,
 `POST /v1/posts/{id}/reschedule`,
 `POST /v1/posts/{id}/targets/{targetId}/retry`, `POST /v1/posts/{id}/targets/{targetId}/resolve`,
+`POST /v1/posts/{id}/targets/{targetId}/remove`,
 `PUT|DELETE /v1/posts/{id}/recurrence`, `POST /v1/posts/{id}/recurrence/pause|resume`,
 `GET /v1/posts/{id}/recurrence/occurrences`, `POST /v1/posts/{id}/recurrence/occurrences/skip|restore`, `POST /v1/posts/validate`,
 `POST /v1/posts/preview`, `GET /v1/posts/content-types`). `DELETE /v1/posts/{id}`
@@ -716,6 +717,13 @@ an endpoint's scope.
   `scopes: null` tokens gain the scope automatically; pick it explicitly for
   restricted tokens. No migration: scopes are stored as plain text. `logo` is read back as an absolute URL (uploaded logos are stored as storage paths) and written as an http(s) URL; an external URL is loaded by every member's browser, so set only images you trust. An empty PATCH returns the settings unchanged.
 
+- **Meta AI agent** — scope `integrations`: `/v1/inboxes/{inboxId}/meta-business-agent/*`
+  (status and checklist, business info, FAQs, instructions, store connection,
+  test chat, turn on/off; 18 procedures, MCP confirmation on every write). A
+  `read_only` token reaches only the GETs; `DELETE` (turn off, disconnect the
+  store) works for a full token even when the trial has expired. Contract and
+  error codes: `docs/meta-business-agent.md`.
+
 - **WhatsApp calls, CAPI and templates** — scope `integrations`:
   `GET /v1/whatsapp/calls` (cursor-paginated history of every call of the
   workspace; the recording's storage path is never returned, only
@@ -853,6 +861,15 @@ minigames precedents:
   settings history.
 - *`GET /v1/google-ads/connection` never returns credentials*, only status, the
   conversion consent view and the synced conversion actions.
+
+The scope also covers **manual Meta Conversions API signals**
+(`metaCapiEvents.create` — `POST /v1/contacts/{identifier}/meta-capi-events` — and
+`metaCapiEvents.get` — `GET /v1/meta-capi-events/{id}`;
+`apps/builder/src/features/meta-conversions/api/public.ts`). They are hidden MCP
+tools. `create` is a POST, so a `read_only` token cannot send, and it delivers synchronously
+(returns the final status); `get` is a GET and re-reads the stored outcome. Neither exposes the hashed customer data, the raw Meta error or the author; see
+`docs/ads-conversion-tracking.md` ("Manual signals"). Scope wiring is pinned in
+`apps/builder/__tests__/meta-capi-events-public-scope.test.ts`.
 
 Two invariants specific to this scope:
 

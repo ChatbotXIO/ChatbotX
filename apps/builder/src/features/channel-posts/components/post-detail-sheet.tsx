@@ -3,6 +3,11 @@
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@chatbotx.io/ui/components/ui/dropdown-menu"
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -28,11 +33,12 @@ import type { ReactNode } from "react"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
 import { PostPerformance } from "@/features/post-analytics/components/post-performance"
 import { useClipboard } from "@/hooks/use-clipboard"
-import { useDownloadPostsExport } from "../hooks/use-download-posts-export"
 import { useManagedPostActions } from "../hooks/use-managed-post-actions"
 import { capabilityOfChannel } from "../lib/post-capability"
-import { CONTENT_TYPE_TILES } from "../lib/post-type-style"
+import { resolvePostTile } from "../lib/post-type-style"
+import type { PostsExportKind } from "../lib/posts-list-input"
 import { PostAuthorValue } from "./post-author-label"
+import { PostDownloadItems } from "./post-download-items"
 import type { ManagedPost } from "./post-row"
 import { PostTopicBadges, PostTopicPicker } from "./post-topic-picker"
 
@@ -78,6 +84,7 @@ const InfoRow = ({
 
 type PostDetailBodyProps = {
   canViewPhones: boolean
+  onOpenDownload: (post: ManagedPost, kind: PostsExportKind) => void
   onOpenComments: (post: ManagedPost) => void
   post: ManagedPost
   readOnly: boolean
@@ -86,6 +93,7 @@ type PostDetailBodyProps = {
 
 const PostDetailBody = ({
   canViewPhones,
+  onOpenDownload,
   onOpenComments,
   post,
   readOnly,
@@ -95,14 +103,14 @@ const PostDetailBody = ({
   const format = useFormatter()
   const { handleCopy } = useClipboard()
   const actions = useManagedPostActions(workspaceId)
-  const { download, isDownloading } = useDownloadPostsExport(workspaceId)
 
   const capability = capabilityOfChannel(post.channel)
-  const reportsCounts = capability?.counts === true
   const settingsEnabled = capability?.commentSettings === true && !readOnly
-  const tile = post.contentType
-    ? CONTENT_TYPE_TILES[post.contentType]
-    : undefined
+  const display = resolvePostTile(post)
+  const allCountsKnown =
+    post.metricsKnown.comments &&
+    post.metricsKnown.reactions &&
+    post.metricsKnown.shares
 
   const settings: SettingRow[] = [
     {
@@ -150,10 +158,10 @@ const PostDetailBody = ({
               </div>
             )}
             <div className="absolute start-3 top-3 flex gap-1.5">
-              {tile && post.contentType ? (
+              {display ? (
                 <Badge className="gap-1 border-0 bg-background/90 text-foreground">
-                  <tile.icon className="size-3" />
-                  {t(`posts.contentType.${post.contentType}`)}
+                  <display.tile.icon className="size-3" />
+                  {t(`posts.${display.labelKey}`)}
                 </Badge>
               ) : null}
               {post.liveStatus === "live" ? (
@@ -212,17 +220,17 @@ const PostDetailBody = ({
             <Metric
               icon={MessageCircleIcon}
               label={t("posts.counts.comments")}
-              value={reportsCounts ? post.commentsCount : null}
+              value={post.metricsKnown.comments ? post.commentsCount : null}
             />
             <Metric
               icon={SmileIcon}
               label={t("posts.counts.reactions")}
-              value={reportsCounts ? post.reactionsCount : null}
+              value={post.metricsKnown.reactions ? post.reactionsCount : null}
             />
             <Metric
               icon={Share2Icon}
               label={t("posts.counts.shares")}
-              value={reportsCounts ? post.sharesCount : null}
+              value={post.metricsKnown.shares ? post.sharesCount : null}
             />
             <Metric
               icon={EyeIcon}
@@ -235,7 +243,7 @@ const PostDetailBody = ({
               value={post.phoneCommentsCount}
             />
           </div>
-          {reportsCounts ? null : (
+          {allCountsKnown ? null : (
             <p className="mt-2 text-muted-foreground text-xs">
               {t("posts.detail.metricsUnavailable")}
             </p>
@@ -357,28 +365,23 @@ const PostDetailBody = ({
             <RefreshCwIcon />
             {t("posts.actions.refreshPost")}
           </Button>
-          {canViewPhones ? (
-            <Button
-              disabled={isDownloading || readOnly}
-              onClick={() => download("phones", [post.id])}
-              size="sm"
-              title={readOnly ? t("posts.export.blocked") : undefined}
-              variant="outline"
-            >
-              <DownloadIcon />
-              {t("posts.actions.downloadPhones")}
-            </Button>
-          ) : null}
-          <Button
-            disabled={isDownloading || readOnly}
-            onClick={() => download("comments", [post.id])}
-            size="sm"
-            title={readOnly ? t("posts.export.blocked") : undefined}
-            variant="outline"
-          >
-            <DownloadIcon />
-            {t("posts.actions.downloadComments")}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button size="sm" variant="outline">
+                  <DownloadIcon />
+                  {t("posts.actions.download")}
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="start" className="w-60">
+              <PostDownloadItems
+                canViewContactData={canViewPhones}
+                onOpenDownload={(kind) => onOpenDownload(post, kind)}
+                readOnly={readOnly}
+              />
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </>
@@ -391,6 +394,7 @@ const PostDetailBody = ({
  */
 export const PostDetailSheet = ({
   canViewPhones,
+  onOpenDownload,
   onOpenChange,
   onOpenComments,
   post,
@@ -398,6 +402,7 @@ export const PostDetailSheet = ({
   workspaceId,
 }: {
   canViewPhones: boolean
+  onOpenDownload: (post: ManagedPost, kind: PostsExportKind) => void
   onOpenChange: (open: boolean) => void
   onOpenComments: (post: ManagedPost) => void
   post: ManagedPost | null
@@ -410,6 +415,7 @@ export const PostDetailSheet = ({
         <PostDetailBody
           canViewPhones={canViewPhones}
           onOpenComments={onOpenComments}
+          onOpenDownload={onOpenDownload}
           post={post}
           readOnly={readOnly}
           workspaceId={workspaceId}

@@ -80,6 +80,54 @@ describe.skipIf(!databaseUrl)(
           })
           .returning({ id: schema.contactNoteModel.id })
 
+        const [inbox] = await tx
+          .insert(schema.inboxModel)
+          .values({
+            name: "account-deletion",
+            channel: "webchat",
+            sourceId: `account-deletion-${suffix}`,
+            workspaceId: workspace.id,
+          })
+          .returning({ id: schema.inboxModel.id })
+        const [contactInbox] = await tx
+          .insert(schema.contactInboxModel)
+          .values({
+            inboxId: inbox.id,
+            originalContactId: contact.id,
+            contactId: contact.id,
+            channel: "webchat",
+            source: "webchat",
+            sourceId: `account-deletion-${suffix}`,
+          })
+          .returning({ id: schema.contactInboxModel.id })
+        const [conversation] = await tx
+          .insert(schema.conversationModel)
+          .values({ workspaceId: workspace.id, contactId: contact.id })
+          .returning({ id: schema.conversationModel.id })
+        const [capiEvent] = await tx
+          .insert(schema.metaCapiEventModel)
+          .values({
+            workspaceId: workspace.id,
+            channel: "messenger",
+            integrationId: workspace.id,
+            contactInboxId: contactInbox.id,
+            eventName: "Purchase",
+            source: "manual",
+            sourceKey: `manual:${suffix}`,
+            occurredAt: new Date(),
+            createdById: deletingUser.id,
+            conversationId: conversation.id,
+          })
+          .returning({ id: schema.metaCapiEventModel.id })
+        const readCapiEvent = () =>
+          tx
+            .select({
+              conversationId: schema.metaCapiEventModel.conversationId,
+              createdById: schema.metaCapiEventModel.createdById,
+            })
+            .from(schema.metaCapiEventModel)
+            .where(eq(schema.metaCapiEventModel.id, capiEvent.id))
+
         await tx
           .delete(schema.userModel)
           .where(eq(schema.userModel.id, deletingUser.id))
@@ -89,6 +137,21 @@ describe.skipIf(!databaseUrl)(
           .from(schema.contactNoteModel)
           .where(eq(schema.contactNoteModel.id, note.id))
         expect(preservedNote?.createdById).toBeNull()
+
+        const [afterUserDelete] = await readCapiEvent()
+        expect(afterUserDelete).toEqual({
+          conversationId: conversation.id,
+          createdById: null,
+        })
+
+        await tx
+          .delete(schema.conversationModel)
+          .where(eq(schema.conversationModel.id, conversation.id))
+        const [afterConversationDelete] = await readCapiEvent()
+        expect(afterConversationDelete).toEqual({
+          conversationId: null,
+          createdById: null,
+        })
 
         const indexRows = await tx.execute<{
           indexdef: string
@@ -104,6 +167,7 @@ describe.skipIf(!databaseUrl)(
             'Conversation_assignedUserId_idx',
             'ConversationParticipant_userId_idx',
             'File_userId_idx',
+            'MetaCapiEvent_createdById_idx',
             'Import_userId_idx',
             'Session_userId_idx',
             'User_scheduledDeletionAt_idx',
@@ -123,6 +187,7 @@ describe.skipIf(!databaseUrl)(
           "Conversation_assignedUserId_idx",
           "File_userId_idx",
           "Import_userId_idx",
+          "MetaCapiEvent_createdById_idx",
           "Session_userId_idx",
           "User_scheduledDeletionAt_idx",
           "WhatsappCall_answeredByUserId_idx",
@@ -135,6 +200,7 @@ describe.skipIf(!databaseUrl)(
           "Conversation_assignedUserId_idx",
           "File_userId_idx",
           "Import_userId_idx",
+          "MetaCapiEvent_createdById_idx",
           "User_scheduledDeletionAt_idx",
           "WhatsappCall_answeredByUserId_idx",
           "WhatsappCall_initiatedByUserId_idx",

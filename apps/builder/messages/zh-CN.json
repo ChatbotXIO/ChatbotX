@@ -155,7 +155,7 @@
     "view": "查看",
     "viewAnalytics": "查看分析",
     "wait": "等等",
-    "loadMore": "Load more",
+    "loadMore": "加载更多",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
@@ -240,7 +240,6 @@
       },
       "channelFilter": {
         "label": "渠道",
-        "allAccounts": "所有账号",
         "allChannels": "所有渠道"
       },
       "adSpend": "广告花费",
@@ -310,6 +309,7 @@
       "revenueCurrencyNote": "营收默认按单一币种（USD）计算。混合币种广告账号目前还无法汇总。",
       "roas": "ROAS",
       "sendWhatsappBroadcast": "发送 WhatsApp 广播",
+      "singleInboxActionsHint": "导出和再营销一次只针对一个收件箱。请选择单个收件箱后再使用。",
       "retargetOnChannel": "在{channel}上重新定向",
       "spendAccountLevelNote": "花费按 Meta 广告账号层级统计；选择账号后，该账号下只有花费但没有漏斗活动的广告会被隐藏。",
       "thoseWhoPurchased": "已购买的人",
@@ -700,8 +700,10 @@
       "close": "关闭",
       "options": "可用选项",
       "remove": "移除",
-      "filterHint": "筛选只统计添加筛选功能后记录的事件：较早的事件没有收件箱，较早的机器人和对话事件也没有渠道。“全部”始终统计所有数据。",
       "tooManyInboxes": "最多选择 {max} 个收件箱，或勾选全部。"
+    },
+    "sections": {
+      "posts": "帖子"
     }
   },
   "appointmentScheduling": {
@@ -1791,6 +1793,28 @@
     "title": "广告历史",
     "empty": "尚未记录此联系人的广告点击。"
   },
+  "contactTouchpoints": {
+    "title": "通过以下方式加入",
+    "empty": "此联系人暂无参与记录。",
+    "kinds": {
+      "postComment": "帖子评论",
+      "form": "表单"
+    },
+    "details": {
+      "played": "{count, plural, one {#次游玩} other {#次游玩}}",
+      "lastPrize": "最近奖品：{prize}",
+      "score": "得分：{score}",
+      "completed": "已完成",
+      "inProgress": "进行中",
+      "submissions": "{count, plural, one {#次提交} other {#次提交}}",
+      "pollChoice": "投票给 {name}",
+      "leads": "{count, plural, one {#条线索} other {#条线索}}",
+      "requests": "{count, plural, one {#个请求} other {#个请求}}",
+      "replies": "{count, plural, one {#条回复} other {#条回复}}",
+      "visits": "{count, plural, one {#次访问} other {#次访问}}",
+      "clicks": "{count, plural, one {#次点击} other {#次点击}}"
+    }
+  },
   "contactBroadcasts": {
     "empty": "尚未向此联系人发送任何广播。",
     "searchPlaceholder": "按名称或 ID 搜索"
@@ -2696,6 +2720,20 @@
       "externalId": "外部 ID",
       "channelId": "渠道 ID",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "关注了商家",
+      "followerCount": "粉丝数",
+      "yes": "是",
+      "no": "否",
+      "messagingWindow": {
+        "label": "消息窗口",
+        "open": "开放中 • {time}",
+        "humanAgentOpen": "人工客服窗口 • {time}",
+        "closed": "已关闭",
+        "tooltip": "客户最后一条消息后的 24 小时内可以回复。",
+        "tooltipHumanAgent": "客户最后一条消息后的 24 小时内可以回复。之后人工客服仍可在最多 7 天内回复。"
+      }
     },
     "contactNote": {
       "label": "联系人备注"
@@ -4300,7 +4338,8 @@
       "moreOptions": "更多选项",
       "findPlacesNearMe": "查找我附近的地点",
       "callPhoneNumber": "拨打电话号码",
-      "copyText": "复制文本"
+      "copyText": "复制文本",
+      "sendChannelPost": "发送帖子"
     },
     "externalRequest": {
       "errors": {
@@ -4689,6 +4728,32 @@
       "limitHint": "填入变量后最多 {max} 个字符。",
       "fallbackHint": "在无法复制文本的渠道上，联系人会以回复的形式收到此文本。",
       "viewerTitle": "复制此文本"
+    },
+    "sendChannelPost": {
+      "title": "发送帖子",
+      "description": "选择您的一条帖子发送给客户。",
+      "inbox": "收件箱",
+      "inboxPlaceholder": "选择收件箱",
+      "noInboxes": "请连接 Instagram 或 Messenger 收件箱以发送帖子。",
+      "search": "搜索帖子",
+      "empty": "此收件箱暂无帖子。",
+      "loadError": "无法加载帖子。",
+      "retry": "重试",
+      "loadMore": "加载更多",
+      "select": "选择帖子",
+      "unavailable": "此帖子已不可用。",
+      "noCaption": "无说明文字",
+      "openPost": "打开帖子",
+      "sendFailed": "无法发送帖子。",
+      "reasons": {
+        "typeNotShareable": "此类帖子无法在此发送",
+        "linkUnavailable": "此帖子没有可发送的链接",
+        "linkTooLong": "链接过长，无法发送",
+        "shareUnsupported": "此渠道无法发送帖子",
+        "postNotFound": "此帖子已不存在",
+        "inboxMismatch": "此帖子属于另一个收件箱"
+      },
+      "noMatch": "没有与搜索匹配的帖子。"
     }
   },
   "folders": {
@@ -4784,7 +4849,7 @@
     "tabs": {
       "label": "首页分区",
       "backToTemplates": "返回模板列表",
-      "templates": "模板"
+      "templates": "爆款模板"
     },
     "welcomeBack": "欢迎回来，{name}"
   },
@@ -5831,6 +5896,7 @@
     "selectConversationTitle": "选择对话",
     "sendFailed": "发送失败",
     "sentAttachments": "已发送 {count, plural, one {1 个附件} other {# 个附件}}",
+    "sentPost": "已发送一篇帖子",
     "signOutConfirmation": "您确定要退出吗？",
     "success": "成功",
     "syncedSuccessfully": "同步成功",
@@ -5939,7 +6005,8 @@
       "continue": "继续发送",
       "discard": "丢弃排队中的消息",
       "dismiss": "忽略"
-    }
+    },
+    "sendChannelPostPostRequired": "请选择要发送的帖子。"
   },
   "messenger": {
     "botProfile": "机器人个人数据",
@@ -6275,6 +6342,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -7537,8 +7609,17 @@
       "allowEdit": "允许安装后编辑",
       "allowDelete": "允许安装后删除",
       "publisherName": "发布者名称",
-      "youtubeVideoId": "YouTube 视频 ID",
-      "youtubeVideoIdDescription": "视频 URL 中的 11 位字符 ID，例如 youtube.com/watch?v=xxxxxxxxxxx 中的 \"xxxxxxxxxxx\"",
+      "video": "封面视频",
+      "videoDescription": "粘贴 YouTube、Vimeo、Streamable 或 Cloudinary 的视频链接，或该平台的嵌入代码。没有视频请留空。",
+      "videoEmpty": "在下方粘贴视频链接，即可在此预览。",
+      "videoOrientationNote": "视频方向（横向或竖向）将在保存时识别。",
+      "videoPreviewTitle": "视频预览",
+      "videoErrors": {
+        "tooLong": "视频链接或嵌入代码过长",
+        "invalidUrl": "请输入有效的 https 视频链接或嵌入代码",
+        "unsupportedProvider": "仅支持 YouTube、Vimeo、Streamable 和 Cloudinary 视频",
+        "invalidVideoId": "该链接不包含有效的视频"
+      },
       "testLink": "测试链接",
       "imageUrl": "封面图片",
       "installBehavior": "安装行为",
@@ -7602,6 +7683,7 @@
     "locked": {
       "flowBanner": "此流程来自仅查看的模板。你可以查看，但无法编辑。",
       "badge": "仅查看",
+      "tagEditorBanner": "这是从仅查看模板安装的。只能更改颜色。",
       "editorBanner": "这是从仅查看模板安装的。你可以查看，但不能编辑。",
       "badgeHint": "从仅查看范本安装"
     },
@@ -8262,7 +8344,8 @@
       "usefulLinks": "有用链接",
       "conversionsApi": "广告优化",
       "settings": "设置",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI 智能体 (Meta)"
     },
     "templateFooter": {
       "label": "范本页脚"
@@ -8802,6 +8885,57 @@
         "datasetFailed": "Meta 不允许通过此连接创建数据集。请确保授予所有请求的权限后重试。",
         "sessionExpired": "连接耗时过长，或是在另一个标签页中发起的。请重试。",
         "failed": "无法连接 Conversions API。请重试。"
+      }
+    },
+    "manualSignal": {
+      "title": "发送 Dataset CAPI 信号",
+      "openLabel": "发送 Dataset CAPI 信号",
+      "settingsLabel": "打开转化 API 设置",
+      "signalLabel": "信号 *",
+      "valueLabel": "订单金额（Value）*",
+      "orderIdLabel": "订单ID（Order ID）",
+      "identifierLabel": "邮箱或手机号",
+      "currencyLabel": "币种",
+      "testMode": "测试模式已开启：事件会发送到事件管理工具 → 测试事件，而不是你的广告。",
+      "loadFailed": "无法加载转化 API 状态。",
+      "sendFailed": "信号发送失败，请重试。",
+      "openAdsTab": "打开广告设置",
+      "openErrorLog": "打开错误日志",
+      "support": {
+        "unsupportedChannel": "此会话的渠道不支持 Meta 转化 API 信号。",
+        "unsupportedLogin": "此 Instagram 账号是通过 Instagram Business Login 连接的。请通过 Facebook 连接后再发送信号。"
+      },
+      "connection": {
+        "notConnected": "此渠道尚未连接转化 API。请在“广告”标签页连接后再发送信号。",
+        "reconnect": "转化 API 权限已过期。请在“广告”标签页重新连接后再发送信号。"
+      },
+      "result": {
+        "sending": "此信号仍在发送中。",
+        "sent": "信号已发送至 Meta。",
+        "failed": "信号未送达 Meta。",
+        "unconfirmed": "Meta 未确认收到该信号。",
+        "alreadyRequested": "此信号已被请求过。"
+      },
+      "failureReason": {
+        "notConnected": "该渠道的转化 API 未连接。",
+        "noClickId": "此联系人没有点击 WhatsApp 广告的记录。",
+        "outcomeUnknown": "投递被中断，可能已送达 Meta。再次发送前请先查看事件管理工具。",
+        "expired": "信号在 7 天内未能投递，已被丢弃。",
+        "deliveryFailed": "Meta 拒绝了该信号，或无法连接到 Meta。"
+      },
+      "errors": {
+        "signalNotManual": "此信号无法手动发送。",
+        "channelUnsupported": "此渠道不支持 Meta 转化 API 信号。",
+        "notConnected": "此渠道尚未连接转化 API。",
+        "reconnectRequired": "此渠道需要重新连接转化 API。",
+        "clickIdMissing": "WhatsApp 信号需要点击 WhatsApp 广告的记录，而此联系人没有。",
+        "valueInvalid": "请输入大于 0 的订单金额，例如 19.99。",
+        "currencyInvalid": "请选择有效的币种。",
+        "orderIdInvalid": "订单 ID 必须为 1 到 200 个字符。",
+        "identifierRequired": "请输入邮箱或手机号。",
+        "emailInvalid": "邮箱地址无效。",
+        "phoneInvalid": "该手机号对此工作区所在国家无效。",
+        "idempotencyKeyConflict": "此请求已用于另一个信号。请修改某个字段后重试。"
       }
     }
   },
@@ -11816,7 +11950,17 @@
       "error": "无法加载看板",
       "processing": "正在处理此阶段…",
       "moveFailed": "无法移动卡片",
+      "reorderNeedsManualSort": "将排序切换为“手动顺序”，即可在阶段内重新排列卡片。",
+      "dragHandle": "拖动以移动卡片",
+      "dragInstructions": "要拿起卡片，请在其拖动手柄上按空格键或回车键。使用方向键移动，按空格键或回车键放下，按 Esc 取消。",
+      "announce": {
+        "pickedUp": "已拿起 {name}。",
+        "over": "{name} 位于 {stage} 上方。",
+        "dropped": "已将 {name} 放入 {stage}。",
+        "cancelled": "已取消移动。{name} 已回到原位。"
+      },
       "sortOptions": {
+        "manualAsc": "手动顺序",
         "createdAtDesc": "创建日期 (从新到旧)",
         "createdAtAsc": "创建日期 (从旧到新)",
         "updatedAtDesc": "更新日期 (从新到旧)",
@@ -12577,14 +12721,50 @@
       "selected": "Uses AhaChat data"
     }
   },
+  "conversationPages": {
+    "label": "此联系人沟通的主页",
+    "lastMessage": "最后一条消息",
+    "morePages": "另外 {count} 个"
+  },
   "conversationParticipants": {
     "joined": "{names} 已参与会话",
+    "joinedShort": "{count, plural, one {{names} 已加入} other {{names} 已加入}}",
     "replied": "{name} 回复于 {time}",
     "showMore": "显示更多",
     "label": "谁在此会话中回复过",
     "unnamedMember": "成员",
     "loadMoreFailed": "无法加载更多成员",
-    "lastMessageBy": "{name} 的最后一条消息"
+    "lastMessageBy": "{name} 的最后一条消息",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "颜色",
+    "choose": "选择颜色",
+    "none": "无",
+    "noneHint": "没有颜色的标签不会显示在收件箱输入框上方。",
+    "presetLabel": "选择颜色 {color}",
+    "previewLabel": "主题色预览",
+    "previewPlaceholder": "标签名称"
+  },
+  "composerTags": {
+    "title": "标签",
+    "searchLabel": "搜索标签",
+    "searchPlaceholder": "搜索标签",
+    "expand": "显示全部",
+    "collapse": "收起",
+    "loadMore": "加载更多",
+    "loadError": "无法加载标签。",
+    "noMatch": "没有与搜索匹配的标签。",
+    "addFailed": "无法添加标签“{name}”。",
+    "removeFailed": "无法移除标签“{name}”。",
+    "refreshFailed": "无法刷新标签。请重新加载以查看最新内容。",
+    "disabledNoContact": "此对话没有可添加标签的联系人。",
+    "disabledBlocked": "此联系人已被屏蔽，无法更改其标签。",
+    "disabledNoAccess": "你没有权限更改此联系人的标签。"
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {另有 # 个标签} other {另有 # 个标签}}"
   },
   "posts": {
     "title": "帖子",
@@ -12604,10 +12784,44 @@
       "menu": "导出",
       "rowsTitle": "导出帖子列表(每个帖子一行)",
       "rowsDone": "已导出帖子列表。",
-      "rowsTruncated": "列表已在帖子数量上限处截断。请缩小筛选范围以导出其余部分。"
+      "rowsTruncated": "列表已在帖子数量上限处截断。请缩小筛选范围以导出其余部分。",
+      "sourceStored": "已存储的数据",
+      "sourceChannel": "从渠道读取",
+      "columns": {
+        "commentId": "评论 ID",
+        "createdAt": "创建时间",
+        "firstCommentAt": "首次评论时间",
+        "post": "帖子",
+        "customer": "发送者姓名",
+        "senderId": "发送者 ID",
+        "hidden": "是否隐藏",
+        "text": "消息",
+        "email": "电子邮件",
+        "tags": "标签",
+        "hasPhone": "是否有电话号码",
+        "phone": "电话号码",
+        "conversationLink": "在线聊天链接",
+        "assignee": "分配的管理员"
+      },
+      "dialog": {
+        "description": "选择读取来源以及文件包含的内容。",
+        "source": "数据来源",
+        "columns": "列",
+        "columnsPlaceholder": "选择列",
+        "dedupe": "移除重复项",
+        "dedupePhonesHint": "每个电话号码一行。",
+        "dedupeEmailsHint": "每个电子邮件地址一行。",
+        "tags": "标签",
+        "tagsHint": "仅保留拥有所有所选标签的联系人的评论。",
+        "tagsMax": "最多选择 {max} 个标签。",
+        "tagsLoading": "正在加载标签...",
+        "noTags": "此工作区还没有标签。",
+        "submit": "下载 CSV"
+      }
     },
     "showAllPosts": "同时显示没有评论的帖子",
     "noCaption": "无文字",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "直播中",
     "empty": "没有符合筛选条件的帖子。",
     "loadMore": "加载更多",
@@ -12701,7 +12915,9 @@
       "refreshCooldown": "该帖子刚刚刷新过。请一分钟后再试。",
       "downloadPhones": "下载电话号码",
       "downloadComments": "下载评论",
-      "viewDetails": "查看详情"
+      "viewDetails": "查看详情",
+      "download": "下载",
+      "downloadEmails": "下载邮箱"
     },
     "merge": {
       "title": "合并帖子",
@@ -12720,7 +12936,8 @@
       "delete": "删除评论",
       "confirmDelete": "再次点击以删除",
       "hidden": "已隐藏",
-      "unknownAuthor": "未知客户"
+      "unknownAuthor": "未知客户",
+      "repliesTo": "对 {name} 的回复"
     },
     "state": {
       "noChannelTitle": "尚未连接渠道",
@@ -12734,7 +12951,8 @@
       "comments": "评论",
       "reactions": "反应",
       "shares": "分享",
-      "phones": "含电话号码的评论"
+      "phones": "含电话号码的评论",
+      "unknown": "未提供"
     },
     "tabs": {
       "posts": "帖子",
@@ -12816,6 +13034,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "重新连接一个主页，会更新使用同一 Facebook 登录的所有主页。",
       "comingSoon": "暂不可用",
+      "noneConnected": "尚未连接任何 {network} 账号。",
+      "tiktokInboxHint": "连接账号的评论和消息。发布账号单独管理。",
+      "addPublishingAccount": "添加发布账号",
       "connectedAlready": "{count, plural, one {已连接 # 个账号。点击可再添加一个。} other {已连接 # 个账号。点击可再添加一个。}}",
       "truncated": "显示前 {count} 个页面。",
       "tiktokTitle": "TikTok 发布账号",
@@ -12865,7 +13086,7 @@
       "title": "帖子详情",
       "caption": "正文",
       "metrics": "互动",
-      "metricsUnavailable": "此渠道不提供这些数据。",
+      "metricsUnavailable": "显示为 — 的数字尚未由该渠道提供。",
       "views": "浏览量",
       "settings": "评论设置",
       "settingsHint": "这些设置适用于此帖子的新评论，已有评论不会改变。",
@@ -13287,6 +13508,24 @@
           "removed": "已从渠道中移除。"
         }
       }
+    },
+    "channelExport": {
+      "started": "正在从渠道读取评论，可能需要一些时间。",
+      "progress": "正在从渠道读取… 目前已读取 {count} 行。",
+      "progressEstimate": "正在从渠道读取… 目前已读取 {count} 行（评论共约 {expected} 条）。",
+      "ready": "文件已准备好。",
+      "download": "下载",
+      "truncated": "导出在安全上限处停止，因此文件不完整。请减少导出的帖子数量以获取其余内容。",
+      "forbidden": "你没有下载电话号码和邮箱的权限。",
+      "startFailed": "无法开始导出，请重试。",
+      "inProgress": "导出正在启动，请稍后再试。",
+      "failure": {
+        "channelDisconnected": "渠道已断开连接。请重新连接后重试。",
+        "postNotFound": "有一篇帖子在渠道上已不存在。",
+        "notSupported": "无法从渠道读取此渠道的评论。",
+        "rateLimited": "渠道要求降低速度。请几分钟后重试。",
+        "failed": "导出失败，请重试。"
+      }
     }
   },
   "socialAccounts": {
@@ -13434,7 +13673,12 @@
     "repeatScheduleOff": "定时和发布适用于每份副本，而不是模板。",
     "moveMediaEarlier": "前移",
     "moveMediaLater": "后移",
-    "removeFromChannels": "从渠道中删除",
+    "removeFromAllChannels": "从所有渠道中删除",
+    "removeTarget": "删除",
+    "removeTargetTitle": "要从 {destination} 删除此帖子吗？",
+    "removeTargetDescription": "已发布的帖子将从 {network} 上的 {destination} 删除。其他发布目标会保留它。此操作无法撤销。",
+    "removeTargetConfirm": "删除",
+    "removing": "正在删除…",
     "removeFromChannelsTitle": "要从各网络中删除这篇帖子吗？",
     "removeFromChannelsDescription": "已发布的帖子会从所有支持删除的网络中撤下。不支持删除的网络会保留该帖子。此操作无法撤销。",
     "removeFromChannelsConfirm": "删除",
@@ -13443,6 +13687,7 @@
     "removeUnsupported": "{count, plural, one {# 个发布目标无法通过网络 API 删除，请在应用中删除。} other {# 个发布目标无法通过网络 API 删除，请在应用中删除。}}",
     "removedFromChannel": "已从网络中删除",
     "removalPermissionMissing": "请重新连接此账号以允许删除帖子。",
+    "removalQueueFailed": "无法将删除任务加入队列。请重试。",
     "postMessageQuotaExceeded": "此账号的消息额度已用完，因此该帖子未能发布。请升级套餐或等待下一个计费周期后重试。",
     "tiktokLoading": "正在加载 TikTok 账号设置…",
     "tiktokUnavailable": "无法加载 TikTok 账号设置，请重试。",
@@ -13631,5 +13876,205 @@
     "postId": "帖子 ID",
     "commentText": "评论文本",
     "commentId": "评论 ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI 智能体",
+    "adminOnly": "只有工作区超级管理员可以更改此项。",
+    "done": "完成",
+    "checkAgain": "重新检查",
+    "note": "上线后，Meta AI 会优先回复新会话。你的团队可以在 Inbox 中接管任何会话。文件、网站和高级选项仍在 <manager>WhatsApp Manager</manager> 中管理。",
+    "status": {
+      "live": "已上线",
+      "off": "已关闭",
+      "testNumbers": "仅限测试号码",
+      "liveDescription": "正在此号码上回复客户。你的团队可以在 Inbox 中接管任何会话。",
+      "offDescription": "已设置并测试，但尚未回复客户。对回复满意后即可上线。",
+      "testNumbersDescription": "仅回复测试号码。上线后将回复所有客户。",
+      "progress": "已完成 {done}/4",
+      "goLive": "上线",
+      "turnOff": "关闭"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "让 Meta AI 回复你的客户",
+        "description": "Meta 的 AI 会根据你的企业信息、常见问题和指令，在此 WhatsApp 号码上回复。在任何客户看到之前，你可以先在这里试用。你的团队仍可在 Inbox 中接管。",
+        "action": "设置"
+      },
+      "preparing": {
+        "title": "Meta 正在准备你的智能体…",
+        "description": "通常不到一分钟。"
+      },
+      "termsRequired": {
+        "title": "接受 Meta AI 的 Meta 条款",
+        "description": "Meta 要求企业所有者在 WhatsApp Manager → 账号工具 → Meta Business Agent 中接受一次条款。完成后请回到这里。",
+        "open": "打开 WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "此号码无法使用 Meta AI",
+        "reason": "Meta 提示：“{reason}”",
+        "noReason": "Meta 暂未为此号码提供 Meta AI。"
+      },
+      "noAccess": {
+        "title": "无法为此号码连接 Meta AI",
+        "description": "WhatsApp 连接缺少一项权限。重新连接该号码即可解决。",
+        "action": "重新连接 WhatsApp"
+      },
+      "notSupported": {
+        "title": "此渠道无法使用 Meta AI",
+        "description": "Meta AI 智能体目前仅支持 WhatsApp 号码。"
+      },
+      "loadFailed": {
+        "title": "无法加载 Meta AI 智能体",
+        "description": "Meta 没有响应。请稍后重试。"
+      }
+    },
+    "checklist": {
+      "title": "智能体掌握的信息",
+      "description": "Meta 的 AI 只会根据你在这里添加的内容回答。",
+      "businessInfo": {
+        "title": "企业信息",
+        "empty": "告诉智能体你的企业是做什么的",
+        "summary": "{count, plural, one {已填写 # 个字段} other {已填写 # 个字段}}"
+      },
+      "faqs": {
+        "title": "常见问题",
+        "empty": "添加客户最常问的问题",
+        "summary": "{count, plural, one {# 个问题} other {# 个问题}}"
+      },
+      "instructions": {
+        "title": "指令",
+        "empty": "告诉智能体在某种情况下应如何应对",
+        "total": "{count, plural, one {# 条指令} other {# 条指令}}",
+        "active": "{count} 条已生效",
+        "inReview": "{count} 条审核中",
+        "blocked": "{count} 条已被拦截"
+      },
+      "storeConnection": {
+        "title": "店铺连接",
+        "notConnected": "可选 · 让智能体查询你的商品和营业时间",
+        "connecting": "正在连接…",
+        "connected": "已连接 · 商品和营业时间",
+        "failed": "上次连接尝试失败",
+        "disconnecting": "正在断开连接…"
+      }
+    },
+    "testChat": {
+      "title": "试用你的智能体",
+      "description": "免费。绝不会发送给客户。",
+      "newChat": "新对话",
+      "inputLabel": "以客户身份发送消息",
+      "placeholder": "像客户一样提问…",
+      "starterHours": "你们的营业时间是什么时候？",
+      "starterReturns": "我可以退货吗？",
+      "handoverMissing": "对于上一个问题，智能体会转交给你的团队：缺少相关信息。",
+      "handoverOther": "对于上一个问题，智能体会转交给你的团队。",
+      "addBusinessInfo": "添加到企业信息",
+      "noReply": "智能体选择不回答：{reason}"
+    },
+    "businessInfo": {
+      "title": "企业信息",
+      "description": "就像向新员工介绍情况一样来写。不适用的字段可留空。",
+      "fields": {
+        "description": "关于你的企业",
+        "openingHours": "营业时间",
+        "email": "联系邮箱",
+        "address": "地址",
+        "paymentMethods": "支付方式",
+        "deliveryAndShipping": "配送与运输",
+        "returnPolicy": "退货与退款",
+        "howToOrder": "下单方式"
+      }
+    },
+    "faqs": {
+      "title": "常见问题",
+      "description": "客户经常问的问题，以及你希望给出的答案。",
+      "add": "添加问题",
+      "question": "问题",
+      "answer": "答案",
+      "empty": "暂无问题。",
+      "savedNote": "已立即保存到 Meta · {count, plural, one {# 个问题} other {# 个问题}}",
+      "contentRejected": "Meta 未接受此回答。请移除私人电话号码等个人信息，然后重新保存。",
+      "editQuestion": "编辑问题",
+      "deleteQuestion": "删除问题"
+    },
+    "instructions": {
+      "title": "指令",
+      "description": "告诉智能体在某种情况下应如何应对。Meta 会在使用前审核每一条指令。",
+      "add": "添加指令",
+      "name": "名称",
+      "whenToUse": "何时适用？",
+      "body": "智能体应该怎么做？",
+      "personalDataHint": "请避免包含个人数据（电话号码、证件号码）。Meta 会拦截包含这些内容的指令。",
+      "empty": "暂无指令。",
+      "when": "适用场景：{text}",
+      "status": {
+        "active": "已生效",
+        "inReview": "审核中",
+        "blocked": "已被拦截"
+      }
+    },
+    "storeConnection": {
+      "title": "连接你的店铺",
+      "description": "连接后，Meta AI 可以用实时数据回答“有……吗？”“……多少钱？”以及“现在营业吗？”等问题。",
+      "canRead": "Meta AI 可以读取",
+      "readProducts": "在售商品：名称、价格、库存、图片、店铺链接",
+      "readStore": "店铺营业时间、地址、支付和配送选项",
+      "cannotSee": "Meta AI 无法查看",
+      "cannotSeeItems": "订单、联系人、会话，或你工作区中的任何其他内容",
+      "disconnectNote": "你可以随时断开连接，访问权限会立即停止。",
+      "confirm": "连接店铺",
+      "tryAgain": "重试",
+      "failed": "Meta 未能完成连接。未共享任何内容。",
+      "disconnectTitle": "断开店铺连接？",
+      "disconnectDescription": "Meta AI 将无法再查询你的商品或营业时间。访问权限会立即停止。",
+      "errors": {
+        "invalidAppUrl": "你的工作区地址无法从互联网访问，因此 Meta 无法连接。",
+        "nameTaken": "Meta 中此号码下已存在同名的其他连接。",
+        "providerRejected": "Meta 未接受此连接。未共享任何内容。",
+        "providerUnavailable": "Meta 没有响应。未共享任何内容。请稍后重试。",
+        "toolSetupFailed": "Meta 未能设置店铺查询。未共享任何内容。",
+        "smokeTestFailed": "连接已创建，但测试查询失败。未共享任何内容。"
+      }
+    },
+    "enable": {
+      "title": "让 Meta AI 回复客户？",
+      "description": "Meta AI 将回复此号码上的新会话。你的团队当前正在处理的会话仍由你们负责。",
+      "descriptionForNumber": "Meta AI 将回复 <phone>{phoneNumber}</phone> 上的<strong>新</strong>会话。你的团队当前正在处理的会话仍由你们负责。",
+      "takeOver": "你的团队可以在 Inbox 中接管任何会话。",
+      "visible": "你可以在 Inbox 中看到 Meta AI 的会话。",
+      "notVisible": "在需要真人介入之前，你在 Inbox 中看不到 Meta AI 的会话。",
+      "turnOnVisibility": "在 Business Suite 中开启可见性",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → 你的账号 → Conversation routing",
+      "pauses": "Meta AI 正在处理的会话中，流程、关键词和 AI 智能体会暂停。群发消息仍会发送。",
+      "billing": "Meta 会就 AI 会话向企业收费。",
+      "payment": "在 AI 能回复所有人之前，Meta 需要先绑定支付方式。",
+      "addBilling": "在 Meta Billing 中添加",
+      "routing": "请将 Meta Business Agent 选为此号码的主要回复方。",
+      "review": "Meta 仍在审核此智能体。审核完成后请重试。",
+      "openBusinessSuite": "打开 Business Suite",
+      "afterFixing": "在 Meta 中修复后，请再次点击“上线”。"
+    },
+    "disable": {
+      "title": "关闭 Meta AI？",
+      "description": "Meta AI 会立即停止回复。它正在处理的会话将在客户下次发消息时交回你的机器人。如果之后重新开启，它只会回复新会话。",
+      "newCustomers": "新客户会自动回到你的机器人。流程、关键词和你的 AI 智能体将重新启动。",
+      "confirm": "关闭"
+    },
+    "errors": {
+      "termsRequired": "请先在 WhatsApp Manager 中接受 Meta AI 的 Meta 条款。",
+      "noAccess": "Meta 拒绝了与此号码的连接。请重新连接 WhatsApp 后重试。",
+      "notSetUp": "请先为此号码设置 Meta AI 智能体。",
+      "rateLimited": "请求过多。请稍等片刻后重试。",
+      "unavailable": "Meta 没有响应。请稍后重试。",
+      "busy": "另一项更改正在进行。请稍后重试。",
+      "contentRejected": "Meta 未接受此内容。请移除私人电话号码等个人信息，然后重新保存。",
+      "outcomeUnknown": "Meta 可能已保存此更改，但无法确认。请先刷新并核对，再重试。",
+      "businessInfoReset": "Meta 在清除某个字段时清空了您的商家信息，且未能恢复其余内容。请重新填写。",
+      "conflict": "Meta 同时更改了此项。请重试。",
+      "paymentRequired": "在 AI 能回复所有人之前，Meta 需要先绑定支付方式。",
+      "routingSetupRequired": "请在 Meta 中将 Meta Business Agent 选为此号码的主要回复方。",
+      "reviewRequired": "Meta 仍在审核此智能体。审核完成后请重试。",
+      "storeEmpty": "请先在你的店铺中至少添加一件商品。"
+    }
   }
 }

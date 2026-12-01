@@ -7,6 +7,10 @@ import {
   verifyGraphToken,
 } from "@chatbotx.io/sdk"
 import {
+  isMetaMessageEchoOnlyWebhook,
+  META_ECHO_FLAG,
+} from "@chatbotx.io/utils/meta-webhook-echo"
+import {
   debugToken,
   exchangeCodeForToken,
   getGrantedPermissions,
@@ -136,6 +140,10 @@ const config: IntegrationDefinition<
   },
   actions: {
     getPostDetails,
+  },
+  webhookEcho: {
+    markers: [META_ECHO_FLAG],
+    isEchoOnly: isMetaMessageEchoOnlyWebhook,
   },
   handleRequest: async (props) => {
     const segments = new URL(props.req.url).pathname.split("/")

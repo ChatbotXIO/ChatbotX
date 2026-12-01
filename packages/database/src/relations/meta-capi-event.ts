@@ -14,5 +14,13 @@ export const metaCapiEventRelations = defineRelationsPart(schema, (r) => ({
       to: r.contactInboxModel.id,
       optional: false,
     }),
+    createdBy: r.one.userModel({
+      from: r.metaCapiEventModel.createdById,
+      to: r.userModel.id,
+    }),
+    conversation: r.one.conversationModel({
+      from: r.metaCapiEventModel.conversationId,
+      to: r.conversationModel.id,
+    }),
   },
 }))

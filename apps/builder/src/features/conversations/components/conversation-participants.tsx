@@ -12,6 +12,10 @@ import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { useFormatter, useTranslations } from "next-intl"
 import { useWorkspaceId } from "@/hooks/routing"
 import { useConversationParticipants } from "../hooks/use-conversation-participants"
+import {
+  namedOrNull,
+  summarizeParticipantNames,
+} from "../lib/participant-names"
 import type {
   ConversationParticipantResource,
   ListConversationItemResource,
@@ -25,6 +29,18 @@ const REPLY_TIME_FORMAT = {
   hour: "2-digit",
   minute: "2-digit",
 } as const
+
+const WHITESPACE = /\s+/
+
+/** The given name of a full name: its first word; a single word stays as is. */
+function givenNameOf(fullName: string): string {
+  return fullName.split(WHITESPACE).find(Boolean) ?? fullName
+}
+
+const LIST_FORMAT = { type: "unit", style: "long" } as const
+
+/** Avatars shown before the names; the dialog lists everyone. */
+const MAX_INLINE_AVATARS = 3
 
 /**
  * Under the contact name: who replied in this conversation and when the last
@@ -52,10 +68,24 @@ export function ConversationParticipants({
   }
 
   const nameOf = (participant: ConversationParticipantResource) =>
-    participant.name ?? t("unnamedMember")
+    namedOrNull(participant.name) ?? t("unnamedMember")
+  const givenNameLabelOf = (participant: ConversationParticipantResource) => {
+    const name = namedOrNull(participant.name)
+    return name ? givenNameOf(name) : nameOf(participant)
+  }
   const timeOf = (participant: ConversationParticipantResource) =>
     format.dateTime(participant.lastRepliedAt, REPLY_TIME_FORMAT)
 
+  // Three given names, then how many more are loaded ("+2"; "+2+" while the
+  // list has another page; a bare "+" when only more pages are left). Falls back to the row's preview, which has no page.
+  const { shownCount, overflowLabel } = summarizeParticipantNames(
+    participants.length,
+    query.hasNextPage,
+  )
+  const inlineNames = format.list(
+    participants.slice(0, shownCount).map(givenNameLabelOf),
+    LIST_FORMAT,
+  )
   return (
     <Dialog>
       <DialogTrigger
@@ -64,14 +94,30 @@ export function ConversationParticipants({
             className="flex min-w-0 max-w-full items-center gap-1 text-start text-muted-foreground text-xs hover:text-foreground"
             type="button"
           >
-            <span className="truncate">
-              {t("joined", {
-                names: format.list(participants.map(nameOf), {
-                  type: "unit",
-                  style: "long",
-                }),
+            <span aria-hidden className="flex shrink-0 items-center -space-x-1">
+              {participants.slice(0, MAX_INLINE_AVATARS).map((participant) => (
+                <ParticipantAvatar
+                  className="ring-1 ring-background"
+                  key={participant.userId}
+                  participant={participant}
+                />
+              ))}
+            </span>
+            <span
+              className="truncate"
+              title={format.list(participants.map(nameOf), LIST_FORMAT)}
+            >
+              {t("joinedShort", {
+                count: participants.length,
+                names: inlineNames,
               })}
             </span>
+            {overflowLabel !== null && (
+              // Outside the truncated names, so a long list never clips it.
+              <span className="shrink-0 font-medium">
+                {t("overflowCount", { overflow: overflowLabel })}
+              </span>
+            )}
             <span aria-hidden>•</span>
             <time
               className="shrink-0"

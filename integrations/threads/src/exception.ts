@@ -1,4 +1,5 @@
 import { HTTPError } from "ky"
+import { z } from "zod"
 import { sanitizeSensitiveText } from "./lib/error-sanitizer"
 
 type ThreadsExceptionOptions = {
@@ -8,14 +9,16 @@ type ThreadsExceptionOptions = {
   type?: string
 }
 
-type ThreadsApiErrorBody = {
-  error?: {
-    message?: string
-    code?: string | number
-    error_subcode?: string | number
-    type?: string
-  }
-}
+const threadsApiErrorBodySchema = z.object({
+  error: z
+    .object({
+      message: z.string().optional(),
+      code: z.union([z.string(), z.number()]).optional(),
+      error_subcode: z.union([z.string(), z.number()]).optional(),
+      type: z.string().optional(),
+    })
+    .optional(),
+})
 
 export class ThreadsException extends Error {
   code?: string | number
@@ -39,20 +42,12 @@ export class ThreadsException extends Error {
   }
 }
 
-async function normalizeThreadsError(
+function normalizeThreadsError(
   error: unknown,
-): Promise<ThreadsExceptionOptions & { message: string }> {
+): ThreadsExceptionOptions & { message: string } {
   if (error instanceof HTTPError) {
-    let body: ThreadsApiErrorBody | undefined
-
-    try {
-      const rawBody = await error.response.clone().json()
-      body = rawBody as ThreadsApiErrorBody
-    } catch {
-      body = undefined
-    }
-
-    const apiError = body?.error
+    // ky consumes the response body into `error.data`; `response.json()` fails.
+    const apiError = threadsApiErrorBodySchema.safeParse(error.data).data?.error
     return {
       message: sanitizeSensitiveText(apiError?.message ?? error.message),
       code: apiError?.code,
@@ -79,7 +74,7 @@ export async function rescue<T>(
       throw error
     }
 
-    const normalized = await normalizeThreadsError(error)
+    const normalized = normalizeThreadsError(error)
     throw new ThreadsException(
       `Threads API error at ${endpoint}: ${normalized.message}`,
       normalized,

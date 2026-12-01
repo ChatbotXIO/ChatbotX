@@ -19,9 +19,13 @@ import {
   upsertConnectionRow,
   withQuotaCompensation,
 } from "../connection"
-import { connectionStateService } from "../connection/state-service"
+import {
+  connectionStateService,
+  type DisconnectTransactionScope,
+} from "../connection/state-service"
 import { ChatbotXException } from "../errors"
 import { inboxService } from "../inbox/service"
+import { toResource } from "./resource"
 import type { IntegrationSmtpResource } from "./schema"
 
 /**
@@ -122,48 +126,6 @@ const generateInboundToken = (): string => {
 /** Pause before an IMAP inbox that failed to poll is tried again. */
 const IMAP_FAILURE_BACKOFF_MS = 10 * 60 * 1000
 const MAX_POLL_ERROR_LENGTH = 500
-
-/** Only the provider name of the stored auth; the rest of it is secret. */
-const readProvider = (auth: unknown): string => {
-  const provider =
-    typeof auth === "object" && auth !== null
-      ? (auth as { provider?: unknown }).provider
-      : undefined
-  return typeof provider === "string" ? provider : "other"
-}
-
-/**
- * Public projection of a row. Never spread the row: it carries `auth`
- * (the SMTP/IMAP passwords).
- */
-export const toResource = (
-  row: Pick<
-    IntegrationSmtpModel,
-    | "id"
-    | "name"
-    | "fromAddress"
-    | "imapEnabled"
-    | "imapHost"
-    | "imapPort"
-    | "imapMailbox"
-    | "lastPolledAt"
-    | "lastPollError"
-    | "auth"
-    | "inboundToken"
-  >,
-): IntegrationSmtpResource => ({
-  id: row.id,
-  name: row.name,
-  fromAddress: row.fromAddress,
-  imapEnabled: row.imapEnabled,
-  imapHost: row.imapHost,
-  imapPort: row.imapPort,
-  imapMailbox: row.imapMailbox,
-  lastPolledAt: row.lastPolledAt,
-  lastPollError: row.lastPollError,
-  provider: readProvider(row.auth),
-  inboundWebhookIssued: Boolean(row.inboundToken),
-})
 
 class IntegrationSmtpService extends BaseService {
   listDueImapInboxes(props: {
@@ -466,32 +428,31 @@ class IntegrationSmtpService extends BaseService {
     inboxId: string
     ownerId: string
     tx?: DatabaseClient
+    pendingRelease?: DisconnectTransactionScope["pendingRelease"]
   }): Promise<void> {
-    const { workspaceId, id, inboxId, ownerId, tx } = input
+    const { workspaceId, id, inboxId, ownerId } = input
 
-    const run = async (client: DatabaseClient) => {
-      await client
-        .delete(integrationSmtpModel)
-        .where(
-          and(
-            eq(integrationSmtpModel.id, id),
-            eq(integrationSmtpModel.workspaceId, workspaceId),
-          ),
-        )
+    await connectionStateService.runDisconnectInTransaction(
+      input,
+      async (client, pendingRelease) => {
+        await client
+          .delete(integrationSmtpModel)
+          .where(
+            and(
+              eq(integrationSmtpModel.id, id),
+              eq(integrationSmtpModel.workspaceId, workspaceId),
+            ),
+          )
 
-      await connectionStateService.disconnectInbox({
-        inboxId,
-        ownerId,
-        workspaceId,
-        tx: client,
-      })
-    }
-
-    if (tx) {
-      await run(tx)
-    } else {
-      await db.transaction(run)
-    }
+        await connectionStateService.disconnectInbox({
+          inboxId,
+          ownerId,
+          workspaceId,
+          tx: client,
+          pendingRelease,
+        })
+      },
+    )
 
     await this.audit("disconnect", `disconnected the SMTP channel (#${id})`)
   }

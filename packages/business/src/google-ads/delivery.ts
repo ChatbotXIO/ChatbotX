@@ -20,7 +20,7 @@ import {
   parseUploadMethod,
   sanitizeGoogleAdsError,
 } from "@chatbotx.io/integration-google-ads"
-import { AuthException, AuthRefreshException } from "@chatbotx.io/sdk"
+import { isTerminalAuthFailure } from "@chatbotx.io/sdk"
 import { z } from "zod"
 import { logProviderError } from "../error-log/service"
 import {
@@ -129,17 +129,6 @@ export const evaluateDeliveryGuards = (input: {
     ? { kind: "defer", delayMs: waitMs, reason: "click_too_recent" }
     : null
 }
-
-/**
- * Terminal auth failure: the grant itself is unusable. The SDK throws an
- * `AuthRefreshException` for exhausted refresh attempts too, but only wraps an
- * `AuthException` origin (revoked / invalid_grant) when the failure is terminal;
- * any other origin is a transient refresh outage that must retry normally.
- */
-const isTerminalAuthFailure = (error: unknown): boolean =>
-  error instanceof AuthException ||
-  (error instanceof AuthRefreshException &&
-    error.getOriginError() instanceof AuthException)
 
 const logLostClaim = (
   event: GoogleAdsConversionEventModel,

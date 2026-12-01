@@ -348,6 +348,8 @@ describe("x-mcp outbound policy", () => {
       "messages.resend",
       "messages.sendWhatsappTemplate",
       "messengerChannels.sendCapiTestEvent",
+      "metaBusinessAgent.connectStore",
+      "metaBusinessAgent.sendTestMessage",
       "miniApps.publishWhatsapp",
       "miniApps.publishWhatsappDraft",
       "miniApps.pushWhatsappDraft",

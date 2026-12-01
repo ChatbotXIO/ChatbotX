@@ -75,6 +75,11 @@ export const router = {
       default: m.pipelinesAPI,
     })),
   ),
+  metaConversionsAPI: lazy(() =>
+    import("@/features/meta-conversions/api").then((m) => ({
+      default: m.metaConversionsAPI,
+    })),
+  ),
   pollsAPI: lazy(() =>
     import("@/features/polls/api").then((m) => ({ default: m.pollsAPI })),
   ),
@@ -162,6 +167,11 @@ export const router = {
   aiHandoverAPIs: lazy(() =>
     import("@/features/integration-ai-handover/api").then((m) => ({
       default: m.aiHandoverAPIs,
+    })),
+  ),
+  metaBusinessAgentAPIs: lazy(() =>
+    import("@/features/meta-business-agent/api").then((m) => ({
+      default: m.metaBusinessAgentAPIs,
     })),
   ),
   channelPostAPIs: lazy(() =>

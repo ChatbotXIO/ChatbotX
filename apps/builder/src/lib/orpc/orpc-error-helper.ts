@@ -2,6 +2,8 @@ import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
 import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
   broadcastPlanLimitDataSchema,
+  CHANNEL_POST_SHARE_REFUSED_CODE,
+  channelPostShareRefusedDataSchema,
   contactSyncAlreadyRunningDataSchema,
   contactSyncCooldownDataSchema,
   contactSyncMappingInvalidDataSchema,
@@ -48,6 +50,16 @@ export const productMessageUnresolvable = {
 }
 
 /**
+ * A post that cannot be sent into the conversation. `data.reason` says why
+ * (removed, another inbox's, a kind or channel that cannot send it, no link).
+ */
+export const channelPostShareRefused = {
+  message: "The post cannot be sent",
+  status: 422,
+  data: channelPostShareRefusedDataSchema,
+}
+
+/**
  * The conversation's channel can't carry the message's images (Threads,
  * Instagram/TikTok comment replies) or not that many (a Messenger comment
  * reply takes one). `data.reason` and `data.max` say which.
@@ -61,6 +73,7 @@ export const imagesNotSupportedOnChannel = {
 export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   BROADCAST_PLAN_LIMIT_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
+  CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   // Literals checked against the code table at compile time only: no
   // module-scope read of a value a narrow test mock may leave out.
@@ -499,6 +512,27 @@ export const possibleErrorsOnChangingPostComment = {
   },
 } satisfies ErrorMap
 
+/**
+ * Starting a read-from-channel comment export: `channelPostCommentExportService`
+ * answers `commentExportUnsupported` (a post's channel cannot be read) and
+ * `exportInProgress` (the start lock is being taken); an owner without a message
+ * left answers 429; an expired plan is refused first by the token gate (403
+ * `trialExpired` / `macLimitReached`), then by the handler's own check (402).
+ */
+export const possibleErrorsOnStartingChannelPostCommentExport = {
+  ...possibleErrorsOnMutatingResource,
+  ...workspaceBlockedError,
+  commentExportUnsupported: {
+    message: "The comments of this channel cannot be read from the channel",
+    status: 409,
+  },
+  exportInProgress: {
+    message: "An export of these posts is starting. Try again in a moment",
+    status: 409,
+  },
+  postMessageQuotaExceeded,
+} satisfies ErrorMap
+
 /** Calling the platform for a social account: `socialAccountOperations` answers these codes. */
 export const possibleErrorsOnUsingSocialAccount = {
   ...possibleErrorsOnMutatingResource,
@@ -670,11 +704,25 @@ export const possibleErrorsOnMutatingDecisionProfile = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/**
+ * A manual send refused up front because the channel's messaging window is
+ * closed (`messagingWindowClosedException` in `@chatbotx.io/business`). On
+ * WhatsApp, send a template with `messages.sendWhatsappTemplate` instead.
+ */
+export const possibleErrorsOnClosedMessagingWindow = {
+  messagingWindowClosed: {
+    message: "The messaging window is closed for this conversation",
+    status: 409,
+  },
+} satisfies ErrorMap
+
 /** Sending a message that may carry products (`contacts.sendMessage`). */
 export const possibleErrorsOnSendingMessage = {
   ...possibleErrorsOnMutatingResource,
   [PRODUCT_MESSAGE_UNRESOLVABLE_CODE]: productMessageUnresolvable,
+  [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
   [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+  ...possibleErrorsOnClosedMessagingWindow,
 } satisfies ErrorMap
 
 /** WhatsApp calling settings/hours: Meta or the local mirror failing is a 502. */
@@ -910,6 +958,67 @@ export const possibleErrorsOnSendingCapiTestEvent = {
   capiTestEventRefused: {
     message: "The test event could not be sent.",
     status: 422,
+  },
+} satisfies ErrorMap
+
+/**
+ * Sending one Meta Conversions API signal by hand (`metaCapiEvents.create`).
+ * The codes and statuses mirror `metaCapiManualErrors` in
+ * `@chatbotx.io/business`, which throws them; a test pins the two together.
+ * The body-level idempotency conflict has its own code because
+ * `idempotencyKeyReused` already means a reused `Idempotency-Key` header.
+ */
+export const possibleErrorsOnSendingMetaCapiEvent = {
+  ...possibleErrorsOnCreatingResource,
+  notFound,
+  metaCapiSignalNotManual: {
+    message: "This event cannot be sent manually",
+    status: 422,
+  },
+  metaCapiChannelUnsupported: {
+    message: "This channel does not support Meta Conversions API events",
+    status: 422,
+  },
+  metaCapiNotConnected: {
+    message: "Meta Conversions API is not connected for this channel",
+    status: 409,
+  },
+  metaCapiReconnectRequired: {
+    message: "Meta Conversions API must be reconnected for this channel",
+    status: 409,
+  },
+  metaCapiClickIdMissing: {
+    message:
+      "WhatsApp events need a click-to-WhatsApp ad click id, which this contact does not have",
+    status: 409,
+  },
+  metaCapiValueInvalid: {
+    message: "A positive value such as 19.99 is required",
+    status: 422,
+  },
+  metaCapiCurrencyInvalid: {
+    message: "Currency must be a valid 3-letter ISO 4217 code such as USD",
+    status: 422,
+  },
+  metaCapiOrderIdInvalid: {
+    message: "The order id must be 1 to 200 characters",
+    status: 422,
+  },
+  metaCapiIdentifierRequired: {
+    message: "An email or a phone number is required",
+    status: 422,
+  },
+  metaCapiEmailInvalid: {
+    message: "The email address is not valid",
+    status: 422,
+  },
+  metaCapiPhoneInvalid: {
+    message: "The phone number is not valid for the workspace country",
+    status: 422,
+  },
+  metaCapiEventIdempotencyKeyConflict: {
+    message: "This idempotency key was already used for a different event",
+    status: 409,
   },
 } satisfies ErrorMap
 
@@ -2012,4 +2121,93 @@ export const possibleErrorsOnReadingSocialAccount = {
     possibleErrorsOnUsingSocialAccount.socialAccountDisconnected,
   socialAccountNeedsReauth:
     possibleErrorsOnUsingSocialAccount.socialAccountNeedsReauth,
+} satisfies ErrorMap
+
+/**
+ * Meta Business Agent: the named errors `metaBusinessAgentService` throws
+ * (`packages/business/src/meta-business-agent/errors.ts`), with the status they
+ * are thrown with. `busy` and `rateLimited` also carry a `Retry-After` header
+ * (set by `setRetryAfterOnError`).
+ */
+const metaBusinessAgentFailures = {
+  metaBusinessAgentTermsRequired: {
+    message: "Accept Meta's Terms of Service for the business account first",
+    status: 409,
+  },
+  metaBusinessAgentNoAccess: {
+    message:
+      "Meta refused the connection to this number: reconnect the channel",
+    status: 409,
+  },
+  metaBusinessAgentNotSetUp: {
+    message: "Set up Meta's AI agent for this number first",
+    status: 409,
+  },
+  metaBusinessAgentRateLimited: {
+    message: "Meta's AI agent service is rate limiting this number",
+    status: 429,
+  },
+  metaBusinessAgentUnavailable: {
+    message: "Meta's AI agent service did not answer",
+    status: 502,
+  },
+  metaBusinessAgentBusy: {
+    message: "Another change to this number's agent is running",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Reads of a number's agent (overview, business info, FAQs, instructions). */
+export const possibleErrorsOnMetaBusinessAgentRead = {
+  notFound,
+  ...metaBusinessAgentFailures,
+} satisfies ErrorMap
+
+/** Changes to a number's agent: Meta can refuse the content or a concurrent change. */
+export const possibleErrorsOnMetaBusinessAgentWrite = {
+  ...possibleErrorsOnMetaBusinessAgentRead,
+  ...possibleIdempotencyErrors,
+  metaBusinessAgentContentRejected: {
+    message: "Meta rejected this content",
+    status: 422,
+  },
+  metaBusinessAgentOutcomeUnknown: {
+    message: "Meta may have applied this change but it could not be confirmed",
+    status: 409,
+  },
+  metaBusinessAgentBusinessInfoReset: {
+    message:
+      "Meta reset the business info while clearing a field and could not save it back",
+    status: 409,
+  },
+  conflict: {
+    message: "Meta changed this at the same time",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Turning the agent on or off. */
+export const possibleErrorsOnMetaBusinessAgentRollout = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentPaymentRequired: {
+    message: "Meta needs a payment method on the business account",
+    status: 409,
+  },
+  metaBusinessAgentRoutingSetupRequired: {
+    message: "Finish the conversation routing setup for this number in Meta",
+    status: 409,
+  },
+  metaBusinessAgentReviewRequired: {
+    message: "Meta must review this number's agent first",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Connecting or disconnecting the store the agent reads products from. */
+export const possibleErrorsOnMetaBusinessAgentStoreConnection = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentStoreEmpty: {
+    message: "Add at least one product to the store first",
+    status: 409,
+  },
 } satisfies ErrorMap

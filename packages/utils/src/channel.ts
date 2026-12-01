@@ -331,6 +331,11 @@ export type PostChannelCapability = {
    * channels a post belongs to the connected account itself.
    */
   author: boolean
+  /**
+   * The channel's `post.listComments` handler reads every comment of a post from
+   * the platform, so "Read from channel" downloads are offered.
+   */
+  commentExport: boolean
   /** A comment of this channel can be deleted on the channel from the comments window. */
   commentDelete: boolean
   /** A comment of this channel can be liked on the channel from the comments window. */
@@ -345,8 +350,6 @@ export type PostChannelCapability = {
    * baseline, never a gain. False for a channel whose definition did not change.
    */
   commentTotalRebaseline: boolean
-  /** The listing reports comment and reaction counts. */
-  counts: boolean
   /** The listing tells live broadcasts apart (`liveStatus`). */
   live: boolean
   /** The channel's `post.getPostsMetrics` handler reads the counts of several posts at once. */
@@ -360,11 +363,11 @@ export const POST_CHANNEL_CAPABILITIES: Record<
   messenger: {
     author: true,
     commentCountSource: "platform",
+    commentExport: true,
     commentDelete: true,
     commentLike: true,
     commentSettings: true,
     commentTotalRebaseline: true,
-    counts: true,
     live: true,
     metricsBatchRead: true,
   },
@@ -376,11 +379,11 @@ export const POST_CHANNEL_CAPABILITIES: Record<
   instagram: {
     author: false,
     commentCountSource: "platform",
+    commentExport: true,
     commentDelete: true,
     commentLike: false,
     commentSettings: true,
     commentTotalRebaseline: false,
-    counts: true,
     live: false,
     metricsBatchRead: true,
   },
@@ -390,24 +393,24 @@ export const POST_CHANNEL_CAPABILITIES: Record<
   threads: {
     author: false,
     commentCountSource: "webhook",
+    commentExport: true,
     commentDelete: false,
     commentLike: false,
-    commentSettings: false,
+    commentSettings: true,
     commentTotalRebaseline: false,
-    counts: false,
     live: false,
     metricsBatchRead: false,
   },
   tiktok: {
     author: false,
     commentCountSource: "platform",
+    commentExport: true,
     commentDelete: true,
     commentLike: true,
-    commentSettings: false,
+    commentSettings: true,
     commentTotalRebaseline: false,
-    counts: true,
     live: false,
-    metricsBatchRead: false,
+    metricsBatchRead: true,
   },
 }
 
@@ -484,6 +487,38 @@ export const parseAiHandoverChannel = (
 ): AiHandoverChannel | null =>
   channel != null && (AI_HANDOVER_CHANNELS as string[]).includes(channel)
     ? (channel as AiHandoverChannel)
+    : null
+
+/**
+ * The rules of the Meta Business Agent (Meta's AI answering for the business on
+ * a channel) that differ per channel, as plain data: shared code looks a channel
+ * up here and never branches on its name. A channel joins by adding an entry and
+ * an adapter in `packages/business/src/meta-business-agent/adapters`.
+ */
+export type MetaBusinessAgentChannelPolicy = {
+  /** Whether the agent can read the store catalog through an issued connector. */
+  supportsStoreConnection: boolean
+}
+
+export const META_BUSINESS_AGENT_CHANNEL_POLICIES = {
+  whatsapp: { supportsStoreConnection: true },
+} as const satisfies Record<string, MetaBusinessAgentChannelPolicy>
+
+/** Channels Meta's AI can answer on: the keys of the policies. */
+export type MetaBusinessAgentChannel =
+  keyof typeof META_BUSINESS_AGENT_CHANNEL_POLICIES
+
+export const META_BUSINESS_AGENT_CHANNELS = Object.keys(
+  META_BUSINESS_AGENT_CHANNEL_POLICIES,
+) as MetaBusinessAgentChannel[]
+
+/** The Meta Business Agent channel for an integration type, or `null` when it has none. */
+export const parseMetaBusinessAgentChannel = (
+  channel: string | null | undefined,
+): MetaBusinessAgentChannel | null =>
+  channel != null &&
+  (META_BUSINESS_AGENT_CHANNELS as string[]).includes(channel)
+    ? (channel as MetaBusinessAgentChannel)
     : null
 
 /**

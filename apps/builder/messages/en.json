@@ -585,8 +585,10 @@
       "close": "Close",
       "options": "Available options",
       "remove": "Remove",
-      "filterHint": "Filters only count events recorded after filtering was added: older events have no inbox, and older bot and conversation events have no channel either. All always counts everything.",
       "tooManyInboxes": "Pick at most {max} inboxes, or tick All."
+    },
+    "sections": {
+      "posts": "Posts"
     }
   },
   "flowAnalytics": {
@@ -1904,6 +1906,20 @@
       "webchatGuestId": "Webchat Guest ID",
       "externalId": "External ID",
       "channelId": "Channel ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "Follows business",
+      "followerCount": "Followers",
+      "yes": "Yes",
+      "no": "No",
+      "messagingWindow": {
+        "label": "Messaging window",
+        "open": "Open • {time}",
+        "humanAgentOpen": "Human agent window • {time}",
+        "closed": "Closed",
+        "tooltip": "Replies are allowed for 24 hours after the customer's last message.",
+        "tooltipHumanAgent": "Replies are allowed for 24 hours after the customer's last message. After that, a human agent can still reply for up to 7 days."
+      }
     },
     "flow": {
       "label": "Flow"
@@ -3378,6 +3394,57 @@
         "sessionExpired": "The connection took too long or was started in another tab. Please try again.",
         "failed": "Could not connect the Conversions API. Please try again."
       }
+    },
+    "manualSignal": {
+      "title": "Send Dataset CAPI signal",
+      "openLabel": "Send Dataset CAPI signal",
+      "settingsLabel": "Open Conversions API settings",
+      "signalLabel": "Signal *",
+      "valueLabel": "Order value (Value) *",
+      "orderIdLabel": "Order ID",
+      "identifierLabel": "Email or phone",
+      "currencyLabel": "Currency",
+      "testMode": "Test mode is on: events go to Events Manager → Test events, not to your ads.",
+      "loadFailed": "Could not load the Conversions API state.",
+      "sendFailed": "The signal could not be sent. Try again.",
+      "openAdsTab": "Open Ads settings",
+      "openErrorLog": "Open Error Log",
+      "support": {
+        "unsupportedChannel": "This conversation's channel does not support Meta Conversions API signals.",
+        "unsupportedLogin": "This Instagram account was connected with Instagram Business Login. Connect it via Facebook to send signals."
+      },
+      "connection": {
+        "notConnected": "Conversions API is not connected for this channel. Connect it in the Ads tab to send signals.",
+        "reconnect": "Conversions API permissions have expired. Reconnect it in the Ads tab to send signals."
+      },
+      "result": {
+        "sending": "This signal is still being sent.",
+        "sent": "Signal sent to Meta.",
+        "failed": "The signal did not reach Meta.",
+        "unconfirmed": "Meta did not confirm the signal.",
+        "alreadyRequested": "This signal was already requested."
+      },
+      "failureReason": {
+        "notConnected": "The channel's Conversions API is not connected.",
+        "noClickId": "This contact has no click-to-WhatsApp ad click.",
+        "outcomeUnknown": "Delivery was interrupted and may have reached Meta. Check Events Manager before sending again.",
+        "expired": "The signal was not delivered within 7 days and was dropped.",
+        "deliveryFailed": "Meta rejected the signal or could not be reached."
+      },
+      "errors": {
+        "signalNotManual": "This signal cannot be sent manually.",
+        "channelUnsupported": "This channel does not support Meta Conversions API signals.",
+        "notConnected": "Conversions API is not connected for this channel.",
+        "reconnectRequired": "Conversions API must be reconnected for this channel.",
+        "clickIdMissing": "WhatsApp signals need a click-to-WhatsApp ad click, which this contact does not have.",
+        "valueInvalid": "Enter a positive order value such as 19.99.",
+        "currencyInvalid": "Choose a valid currency.",
+        "orderIdInvalid": "The order ID must be 1 to 200 characters.",
+        "identifierRequired": "Enter an email or a phone number.",
+        "emailInvalid": "The email address is not valid.",
+        "phoneInvalid": "The phone number is not valid for this workspace's country.",
+        "idempotencyKeyConflict": "This request was already used for a different signal. Change a field and try again."
+      }
     }
   },
   "googleAds": {
@@ -4000,7 +4067,8 @@
       "moreOptions": "More options",
       "findPlacesNearMe": "Find places near me",
       "callPhoneNumber": "Call Phone Number",
-      "copyText": "Copy Text"
+      "copyText": "Copy Text",
+      "sendChannelPost": "Send a post"
     },
     "externalRequest": {
       "errors": {
@@ -4341,6 +4409,32 @@
       "limitHint": "Up to {max} characters after variables are filled in.",
       "fallbackHint": "On channels that cannot copy text, the contact receives this text as a reply instead.",
       "viewerTitle": "Copies this text"
+    },
+    "sendChannelPost": {
+      "title": "Send a post",
+      "description": "Pick one of your posts to send to the customer.",
+      "inbox": "Inbox",
+      "inboxPlaceholder": "Select an inbox",
+      "noInboxes": "Connect an Instagram or Messenger inbox to send posts.",
+      "search": "Search posts",
+      "empty": "No posts found for this inbox yet.",
+      "loadError": "Couldn't load the posts.",
+      "retry": "Try again",
+      "loadMore": "Load more",
+      "select": "Select a post",
+      "unavailable": "This post is no longer available.",
+      "noCaption": "No caption",
+      "openPost": "Open post",
+      "sendFailed": "Couldn't send the post.",
+      "reasons": {
+        "typeNotShareable": "This kind of post can't be sent here",
+        "linkUnavailable": "This post has no link to send",
+        "linkTooLong": "The link is too long to send",
+        "shareUnsupported": "This channel can't send posts",
+        "postNotFound": "This post no longer exists",
+        "inboxMismatch": "This post belongs to another inbox"
+      },
+      "noMatch": "No posts match your search."
     }
   },
   "folders": {
@@ -4754,13 +4848,13 @@
       },
       "channelFilter": {
         "label": "Channel",
-        "allAccounts": "All accounts",
         "allChannels": "All channels"
       },
       "retarget": "Retarget",
       "thoseWhoPurchased": "Those who purchased",
       "thoseWhoStartedConversation": "Those who started a conversation",
       "sendWhatsappBroadcast": "Send WhatsApp broadcast",
+      "singleInboxActionsHint": "Export and retargeting cover one inbox at a time. Select a single inbox to use them.",
       "retargetOnChannel": "Retarget on {channel}",
       "from": "From",
       "to": "To",
@@ -5210,7 +5304,7 @@
     "tabs": {
       "label": "Home sections",
       "backToTemplates": "Back to templates",
-      "templates": "Templates"
+      "templates": "Viral templates"
     }
   },
   "notFound": {
@@ -5264,6 +5358,7 @@
     "sendFailed": "Failed to send",
     "repliedToStory": "Replied to your story",
     "sentAttachments": "Sent {count, plural, one {1 attachment} other {# attachments}}",
+    "sentPost": "Sent a post",
     "deleteComment": "Delete comment",
     "deleteCommentConfirmation": "Are you sure you want to delete this comment? Its replies will also be deleted, both in your inbox and on Facebook. This action cannot be undone.",
     "deleteMessageSuccess": "Message deleted",
@@ -5453,7 +5548,8 @@
       "continue": "Keep sending",
       "discard": "Discard queued messages",
       "dismiss": "Dismiss"
-    }
+    },
+    "sendChannelPostPostRequired": "Pick a post to send."
   },
   "instagram": {
     "description": "This integration lets you create Instagram bots.",
@@ -5701,6 +5797,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -6079,7 +6180,8 @@
       "usefulLinks": "Useful Links",
       "conversionsApi": "Ads Optimization",
       "settings": "Settings",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI Agent (Meta)"
     },
     "accountHealths": {
       "title": "Manage your WhatsApp account",
@@ -8408,8 +8510,17 @@
       "allowEdit": "Allow editing after install",
       "allowDelete": "Allow deleting after install",
       "publisherName": "Publisher name",
-      "youtubeVideoId": "YouTube video ID",
-      "youtubeVideoIdDescription": "The 11-character ID from the video's URL, e.g. the \"xxxxxxxxxxx\" in youtube.com/watch?v=xxxxxxxxxxx",
+      "video": "Cover video",
+      "videoDescription": "Paste a link to a YouTube, Vimeo, Streamable or Cloudinary video, or the embed code from that platform. Leave empty for no video.",
+      "videoEmpty": "Paste a video link below to preview it here.",
+      "videoOrientationNote": "The video's orientation (landscape or portrait) is detected when you save.",
+      "videoPreviewTitle": "Video preview",
+      "videoErrors": {
+        "tooLong": "The video link or embed code is too long",
+        "invalidUrl": "Enter a valid https video link or embed code",
+        "unsupportedProvider": "Only YouTube, Vimeo, Streamable and Cloudinary videos are supported",
+        "invalidVideoId": "The video link does not contain a valid video"
+      },
       "testLink": "Test link",
       "imageUrl": "Cover image",
       "installBehavior": "Install behavior",
@@ -8473,6 +8584,7 @@
     "locked": {
       "flowBanner": "This flow was installed from a view-only template. You can look at it but not edit it.",
       "badge": "View only",
+      "tagEditorBanner": "This was installed from a view-only template. Only the color can be changed.",
       "editorBanner": "This was installed from a view-only template. You can look at it but not edit it.",
       "badgeHint": "Installed from a view-only template"
     },
@@ -9285,6 +9397,28 @@
   "contactAdReferrals": {
     "title": "Ads history",
     "empty": "No ad clicks recorded for this contact yet."
+  },
+  "contactTouchpoints": {
+    "title": "Opted In through",
+    "empty": "No opt-ins recorded for this contact yet.",
+    "kinds": {
+      "postComment": "Post comment",
+      "form": "Form"
+    },
+    "details": {
+      "played": "{count, plural, one {# play} other {# plays}}",
+      "lastPrize": "Last prize: {prize}",
+      "score": "Score: {score}",
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "submissions": "{count, plural, one {# submission} other {# submissions}}",
+      "pollChoice": "Voted for {name}",
+      "leads": "{count, plural, one {# lead} other {# leads}}",
+      "requests": "{count, plural, one {# request} other {# requests}}",
+      "replies": "{count, plural, one {# reply} other {# replies}}",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "clicks": "{count, plural, one {# click} other {# clicks}}"
+    }
   },
   "contactBroadcasts": {
     "empty": "No broadcasts have been sent to this contact yet.",
@@ -11832,7 +11966,17 @@
       "error": "Could not load the board",
       "processing": "Processing this stage…",
       "moveFailed": "Could not move the card",
+      "reorderNeedsManualSort": "Switch the sort to Manual order to rearrange cards within a stage.",
+      "dragHandle": "Drag to move card",
+      "dragInstructions": "To pick up a card, press Space or Enter on its drag handle. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.",
+      "announce": {
+        "pickedUp": "Picked up {name}.",
+        "over": "{name} is over {stage}.",
+        "dropped": "{name} dropped in {stage}.",
+        "cancelled": "Move cancelled. {name} is back where it was."
+      },
       "sortOptions": {
+        "manualAsc": "Manual order",
         "createdAtDesc": "Date created (New to Old)",
         "createdAtAsc": "Date created (Old to New)",
         "updatedAtDesc": "Update date (New to Old)",
@@ -12577,14 +12721,50 @@
       "selected": "Uses AhaChat data"
     }
   },
+  "conversationPages": {
+    "label": "Pages this contact talks to",
+    "lastMessage": "Last message",
+    "morePages": "+{count} more"
+  },
   "conversationParticipants": {
     "joined": "{names} joined the conversation",
+    "joinedShort": "{count, plural, one {{names} joined} other {{names} joined}}",
     "replied": "{name} replied {time}",
     "showMore": "Show more",
     "label": "Who replied in this conversation",
     "unnamedMember": "Member",
     "loadMoreFailed": "Couldn't load more members",
-    "lastMessageBy": "Last message by {name}"
+    "lastMessageBy": "Last message by {name}",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "Color",
+    "choose": "Choose a color",
+    "none": "None",
+    "noneHint": "Tags without a color aren't shown above the Inbox composer.",
+    "presetLabel": "Choose color {color}",
+    "previewLabel": "Theme color preview",
+    "previewPlaceholder": "Tag name"
+  },
+  "composerTags": {
+    "title": "Tags",
+    "searchLabel": "Search tags",
+    "searchPlaceholder": "Search tags",
+    "expand": "Show all",
+    "collapse": "Show less",
+    "loadMore": "Load more",
+    "loadError": "Could not load tags.",
+    "noMatch": "No tags match your search.",
+    "addFailed": "Could not add the tag \"{name}\".",
+    "removeFailed": "Could not remove the tag \"{name}\".",
+    "refreshFailed": "Could not refresh the tags. Reload to see the latest.",
+    "disabledNoContact": "This conversation has no contact to tag.",
+    "disabledBlocked": "This contact is blocked, so its tags cannot be changed.",
+    "disabledNoAccess": "You do not have access to change this contact's tags."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {# more tag} other {# more tags}}"
   },
   "posts": {
     "title": "Posts",
@@ -12604,10 +12784,44 @@
       "menu": "Export",
       "rowsTitle": "Export the list of posts (one row per post)",
       "rowsDone": "Exported the list of posts.",
-      "rowsTruncated": "The list was cut short at the post limit. Narrow the filters to export the rest."
+      "rowsTruncated": "The list was cut short at the post limit. Narrow the filters to export the rest.",
+      "sourceStored": "Stored data",
+      "sourceChannel": "Read from channel",
+      "columns": {
+        "commentId": "Comment ID",
+        "createdAt": "Created at",
+        "firstCommentAt": "First comment at",
+        "post": "Post",
+        "customer": "Sender name",
+        "senderId": "Sender ID",
+        "hidden": "Is hidden",
+        "text": "Message",
+        "email": "Email",
+        "tags": "Tags",
+        "hasPhone": "Has phone number",
+        "phone": "Phone number",
+        "conversationLink": "Livechat link",
+        "assignee": "Assigned admin"
+      },
+      "dialog": {
+        "description": "Choose where to read from and what the file holds.",
+        "source": "Data source",
+        "columns": "Columns",
+        "columnsPlaceholder": "Select columns",
+        "dedupe": "Remove duplicates",
+        "dedupePhonesHint": "One row per phone number.",
+        "dedupeEmailsHint": "One row per email address.",
+        "tags": "Tags",
+        "tagsHint": "Keeps only comments of contacts that have all the selected tags.",
+        "tagsMax": "Pick up to {max} tags.",
+        "tagsLoading": "Loading tags...",
+        "noTags": "This workspace has no tags yet.",
+        "submit": "Download CSV"
+      }
     },
     "showAllPosts": "Show posts without comments too",
     "noCaption": "No caption",
+    "untitledPost": "{network} {type} · {id}",
     "liveNow": "Live now",
     "empty": "No posts match these filters.",
     "loadMore": "Load more",
@@ -12701,7 +12915,9 @@
       "refreshCooldown": "This post was just refreshed. Try again in a minute.",
       "downloadPhones": "Download phone numbers",
       "downloadComments": "Download comments",
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "download": "Download",
+      "downloadEmails": "Download emails"
     },
     "merge": {
       "title": "Merge posts",
@@ -12720,7 +12936,8 @@
       "delete": "Delete comment",
       "confirmDelete": "Click again to delete",
       "hidden": "Hidden",
-      "unknownAuthor": "Unknown customer"
+      "unknownAuthor": "Unknown customer",
+      "repliesTo": "Replies to {name}"
     },
     "state": {
       "noChannelTitle": "No channel connected",
@@ -12734,7 +12951,8 @@
       "comments": "Comments",
       "reactions": "Reactions",
       "shares": "Shares",
-      "phones": "Comments with a phone number"
+      "phones": "Comments with a phone number",
+      "unknown": "Not reported"
     },
     "tabs": {
       "posts": "Posts",
@@ -12816,6 +13034,9 @@
       "reconnectName": "{label}: {name}",
       "facebookReconnectHint": "Reconnecting one Page updates every Page of the same Facebook login.",
       "comingSoon": "Not available yet",
+      "noneConnected": "No {network} account connected yet.",
+      "tiktokInboxHint": "Connects the account's comments and messages. Publishing accounts are managed separately.",
+      "addPublishingAccount": "Add publishing account",
       "connectedAlready": "{count, plural, one {# account connected. Click to add another.} other {# accounts connected. Click to add another.}}",
       "truncated": "Showing the first {count} pages.",
       "tiktokTitle": "TikTok publishing accounts",
@@ -12865,7 +13086,7 @@
       "title": "Post details",
       "caption": "Caption",
       "metrics": "Engagement",
-      "metricsUnavailable": "This channel does not report these numbers.",
+      "metricsUnavailable": "A number shown as — hasn't been reported by the channel yet.",
       "views": "Views",
       "settings": "Comment settings",
       "settingsHint": "These settings apply to new comments on this post. Comments already on the post are not changed.",
@@ -13287,6 +13508,24 @@
           "removed": "Removed from the channel."
         }
       }
+    },
+    "channelExport": {
+      "started": "Reading comments from the channel. This can take a while.",
+      "progress": "Reading from the channel… {count} rows so far.",
+      "progressEstimate": "Reading from the channel… {count} rows so far (about {expected} comments in total).",
+      "ready": "The file is ready.",
+      "download": "Download",
+      "truncated": "The export stopped at a safety limit, so the file is incomplete. Export fewer posts to get the rest.",
+      "forbidden": "You do not have permission to download phone numbers and emails.",
+      "startFailed": "Could not start the export. Try again.",
+      "inProgress": "The export is starting, try again in a moment.",
+      "failure": {
+        "channelDisconnected": "The channel is disconnected. Reconnect it and try again.",
+        "postNotFound": "A post no longer exists on the channel.",
+        "notSupported": "The comments of this channel cannot be read from the channel.",
+        "rateLimited": "The channel asked to slow down. Try again in a few minutes.",
+        "failed": "The export failed. Try again."
+      }
     }
   },
   "socialAccounts": {
@@ -13451,7 +13690,12 @@
     "repeatScheduleOff": "Scheduling and publishing apply to each copy, not to the template.",
     "moveMediaEarlier": "Move earlier",
     "moveMediaLater": "Move later",
-    "removeFromChannels": "Remove from channels",
+    "removeFromAllChannels": "Remove from all channels",
+    "removeTarget": "Remove",
+    "removeTargetTitle": "Remove this post from {destination}?",
+    "removeTargetDescription": "The published post is taken down from {destination} on {network}. The other destinations keep it. This cannot be undone.",
+    "removeTargetConfirm": "Remove",
+    "removing": "Removing…",
     "removeFromChannelsTitle": "Remove this post from the networks?",
     "removeFromChannelsDescription": "The published post is taken down from every network that supports it. Networks without a delete function keep it. This cannot be undone.",
     "removeFromChannelsConfirm": "Remove",
@@ -13460,6 +13704,7 @@
     "removeUnsupported": "{count, plural, one {# destination cannot be removed through the network's API; remove it in the app.} other {# destinations cannot be removed through the networks' API; remove them in the apps.}}",
     "removedFromChannel": "Removed from the network",
     "removalPermissionMissing": "Reconnect this account to allow deleting posts.",
+    "removalQueueFailed": "The removal could not be queued. Try again.",
     "postMessageQuotaExceeded": "The message quota of this account is used up, so this post was not published. Upgrade the plan or wait for the next billing period, then retry.",
     "tiktokLoading": "Loading TikTok account settings…",
     "tiktokUnavailable": "TikTok account settings could not be loaded. Try again.",
@@ -13631,5 +13876,205 @@
     "postId": "Post ID",
     "commentText": "Comment text",
     "commentId": "Comment ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI agent",
+    "adminOnly": "Only workspace super admins can change this.",
+    "done": "Done",
+    "checkAgain": "Check again",
+    "note": "When live, Meta AI answers new conversations first. Your team can take over any conversation in Inbox. Files, websites and advanced options stay in <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "live": "Live",
+      "off": "Off",
+      "testNumbers": "Test numbers only",
+      "liveDescription": "Answering customers on this number. Your team can take over any conversation in Inbox.",
+      "offDescription": "Set up and tested, but not answering customers yet. Go live when you are happy with the answers.",
+      "testNumbersDescription": "Answering test numbers only. Go live to answer all customers.",
+      "progress": "{done} of 4 done",
+      "goLive": "Go live",
+      "turnOff": "Turn off"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Let Meta AI answer your customers",
+        "description": "Meta's AI replies on this WhatsApp number using your business info, FAQs and instructions. You can try it here before any customer sees it. Your team can still take over in Inbox.",
+        "action": "Set up"
+      },
+      "preparing": {
+        "title": "Meta is preparing your agent…",
+        "description": "This usually takes under a minute."
+      },
+      "termsRequired": {
+        "title": "Accept Meta's terms for Meta AI",
+        "description": "Meta requires the business owner to accept its terms once in WhatsApp Manager → Account tools → Meta Business Agent. Come back here when done.",
+        "open": "Open WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI isn't available for this number",
+        "reason": "Meta says: “{reason}”",
+        "noReason": "Meta doesn't offer Meta AI for this number yet."
+      },
+      "noAccess": {
+        "title": "Can't reach Meta AI for this number",
+        "description": "The WhatsApp connection is missing a permission. Reconnect the number to fix it.",
+        "action": "Reconnect WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI isn't available on this channel",
+        "description": "Meta AI agents are only supported on WhatsApp numbers for now."
+      },
+      "loadFailed": {
+        "title": "Couldn't load the Meta AI agent",
+        "description": "Meta didn't answer. Try again in a moment."
+      }
+    },
+    "checklist": {
+      "title": "What the agent knows",
+      "description": "Meta's AI answers only from what you add here.",
+      "businessInfo": {
+        "title": "Business info",
+        "empty": "Tell the agent what your business is and does",
+        "summary": "{count, plural, one {# field filled in} other {# fields filled in}}"
+      },
+      "faqs": {
+        "title": "FAQs",
+        "empty": "Add the questions customers ask most",
+        "summary": "{count, plural, one {# question} other {# questions}}"
+      },
+      "instructions": {
+        "title": "Instructions",
+        "empty": "Tell the agent how to behave in a situation",
+        "total": "{count, plural, one {# instruction} other {# instructions}}",
+        "active": "{count} active",
+        "inReview": "{count} in review",
+        "blocked": "{count} blocked"
+      },
+      "storeConnection": {
+        "title": "Store connection",
+        "notConnected": "Optional · let the agent look up your products and opening hours",
+        "connecting": "Connecting…",
+        "connected": "Connected · products and opening hours",
+        "failed": "The last connection attempt failed",
+        "disconnecting": "Disconnecting…"
+      }
+    },
+    "testChat": {
+      "title": "Try your agent",
+      "description": "Free. Never sent to customers.",
+      "newChat": "New chat",
+      "inputLabel": "Message as a customer",
+      "placeholder": "Ask like a customer would…",
+      "starterHours": "What are your opening hours?",
+      "starterReturns": "Can I return a product?",
+      "handoverMissing": "For the last question the agent would hand over to your team: it's missing information.",
+      "handoverOther": "For the last question the agent would hand over to your team.",
+      "addBusinessInfo": "Add it to Business info",
+      "noReply": "The agent chose not to answer: {reason}"
+    },
+    "businessInfo": {
+      "title": "Business info",
+      "description": "Write it the way you'd brief a new employee. Leave a field empty if it doesn't apply.",
+      "fields": {
+        "description": "About your business",
+        "openingHours": "Opening hours",
+        "email": "Contact email",
+        "address": "Address",
+        "paymentMethods": "Payment methods",
+        "deliveryAndShipping": "Delivery and shipping",
+        "returnPolicy": "Returns and refunds",
+        "howToOrder": "How to order"
+      }
+    },
+    "faqs": {
+      "title": "FAQs",
+      "description": "Questions customers ask often, with the answer you want given.",
+      "add": "Add question",
+      "question": "Question",
+      "answer": "Answer",
+      "empty": "No questions yet.",
+      "savedNote": "Saved to Meta right away · {count, plural, one {# question} other {# questions}}",
+      "contentRejected": "Meta didn't accept this answer. Remove personal details such as private phone numbers, then save again.",
+      "editQuestion": "Edit question",
+      "deleteQuestion": "Delete question"
+    },
+    "instructions": {
+      "title": "Instructions",
+      "description": "Tell the agent how to behave in a situation. Meta reviews each one before using it.",
+      "add": "Add instruction",
+      "name": "Name",
+      "whenToUse": "When should it apply?",
+      "body": "What should the agent do?",
+      "personalDataHint": "Avoid personal data (phone numbers, IDs). Meta blocks instructions that contain it.",
+      "empty": "No instructions yet.",
+      "when": "When: {text}",
+      "status": {
+        "active": "Active",
+        "inReview": "In review",
+        "blocked": "Blocked"
+      }
+    },
+    "storeConnection": {
+      "title": "Connect your store",
+      "description": "Meta AI can then answer “do you have…?”, “how much is…?” and “are you open now?” with live data.",
+      "canRead": "Meta AI can read",
+      "readProducts": "Products on sale: name, price, stock, photo, shop link",
+      "readStore": "Store hours, address, payment and delivery options",
+      "cannotSee": "Meta AI can't see",
+      "cannotSeeItems": "Orders, contacts, conversations or anything else in your workspace",
+      "disconnectNote": "You can disconnect at any time. Access stops immediately.",
+      "confirm": "Connect store",
+      "tryAgain": "Try again",
+      "failed": "Meta couldn't finish the connection. Nothing was shared.",
+      "disconnectTitle": "Disconnect your store?",
+      "disconnectDescription": "Meta AI can no longer look up your products or opening hours. Access stops immediately.",
+      "errors": {
+        "invalidAppUrl": "Your workspace address isn't reachable from the internet, so Meta can't connect to it.",
+        "nameTaken": "Another connection with the same name already exists in Meta for this number.",
+        "providerRejected": "Meta didn't accept the connection. Nothing was shared.",
+        "providerUnavailable": "Meta didn't answer. Nothing was shared. Try again in a moment.",
+        "toolSetupFailed": "Meta couldn't set up the store lookups. Nothing was shared.",
+        "smokeTestFailed": "The connection was created but the test lookup failed. Nothing was shared."
+      }
+    },
+    "enable": {
+      "title": "Let Meta AI answer customers?",
+      "description": "Meta AI will answer new conversations on this number. Conversations your team is in right now stay with you.",
+      "descriptionForNumber": "Meta AI will answer <strong>new</strong> conversations on <phone>{phoneNumber}</phone>. Conversations your team is in right now stay with you.",
+      "takeOver": "Your team can take over any conversation in Inbox.",
+      "visible": "You'll see Meta AI's conversations in Inbox.",
+      "notVisible": "You won't see Meta AI's conversations in Inbox until a person is needed.",
+      "turnOnVisibility": "Turn on visibility in Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → your account → Conversation routing",
+      "pauses": "Flows, keywords and the AI agent pause in conversations Meta AI is handling. Broadcasts still send.",
+      "billing": "Meta bills the business for AI conversations.",
+      "payment": "Meta needs a payment method before AI can answer everyone.",
+      "addBilling": "Add in Meta Billing",
+      "routing": "Choose Meta Business Agent as the main responder for this number.",
+      "review": "Meta is still reviewing this agent. Try again once the review is done.",
+      "openBusinessSuite": "Open Business Suite",
+      "afterFixing": "After fixing it in Meta, press Go live again."
+    },
+    "disable": {
+      "title": "Turn off Meta AI?",
+      "description": "Meta AI stops replying right away. Conversations it was handling come back to your bot when the customer next writes. If you turn it on again later, it only answers new conversations.",
+      "newCustomers": "New customers go back to your bot automatically. Flows, keywords and your AI agent start again.",
+      "confirm": "Turn off"
+    },
+    "errors": {
+      "termsRequired": "Accept Meta's terms for Meta AI in WhatsApp Manager first.",
+      "noAccess": "Meta refused the connection to this number. Reconnect WhatsApp and try again.",
+      "notSetUp": "Set up the Meta AI agent for this number first.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "unavailable": "Meta didn't answer. Try again in a moment.",
+      "busy": "Another change is in progress. Try again in a moment.",
+      "contentRejected": "Meta didn't accept this content. Remove personal details such as private phone numbers, then save again.",
+      "outcomeUnknown": "Meta may have saved this change but it couldn't be confirmed. Reload and check before trying again.",
+      "businessInfoReset": "Meta cleared your business info while removing a field and couldn't save the rest back. Enter it again.",
+      "conflict": "Meta changed this at the same time. Try again.",
+      "paymentRequired": "Meta needs a payment method before AI can answer everyone.",
+      "routingSetupRequired": "Choose Meta Business Agent as the main responder for this number in Meta.",
+      "reviewRequired": "Meta is still reviewing this agent. Try again once the review is done.",
+      "storeEmpty": "Add at least one product to your store first."
+    }
   }
 }

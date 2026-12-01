@@ -1,12 +1,12 @@
 "use client"
 
+import type { ShopProduct } from "@chatbotx.io/business/webshop/product-view"
 import type { WebshopProductView } from "@chatbotx.io/database/partials"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { PackageSearchIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import type { CSSProperties } from "react"
-import type { ShopProduct } from "../lib/shop-product"
 import { ProductActions } from "./product-actions"
 import { ProductPrice } from "./product-price"
 import { ShopImageCarousel } from "./shop-image-carousel"

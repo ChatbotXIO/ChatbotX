@@ -229,6 +229,42 @@ export const readThreadControlReceiveInfo = (
   }
 }
 
+/**
+ * The body of a standby `messages` delivery as the regular owner delivery of the
+ * same message (`field: "messages"`, `value.messages`): what Meta would have sent
+ * had this app owned the thread, for replaying it after a take-back. `null` when
+ * the body is not a standby `messages` delivery (only the first change of the
+ * delivery is read).
+ */
+export const toOwnerDeliveryRaw = (
+  raw: unknown,
+): Record<string, unknown> | null => {
+  const change = readFirstChange(raw)
+  const value = change?.value
+  if (!(change?.field === "standby" && isRecord(value))) {
+    return null
+  }
+  const { standby, ...rest } = value
+  if (!(isRecord(standby) && Array.isArray(standby.messages))) {
+    return null
+  }
+  const { object, entry } = raw as {
+    object: unknown
+    entry: Array<{ id: unknown }>
+  }
+  return {
+    object,
+    entry: [
+      {
+        id: entry[0]?.id,
+        changes: [
+          { field: "messages", value: { ...rest, messages: standby.messages } },
+        ],
+      },
+    ],
+  }
+}
+
 const firstOf = (value: unknown): unknown =>
   Array.isArray(value) ? value[0] : undefined
 

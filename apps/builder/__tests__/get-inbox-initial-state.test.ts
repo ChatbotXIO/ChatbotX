@@ -256,6 +256,8 @@ describe("getInboxInitialState", () => {
     expect(mockGetContact).toHaveBeenCalledWith(
       { contactId: `contact-${DEEP_LINK_ID}`, workspaceId: "workspace-1" },
       contactPermissionScope,
+      // First paint reads the stored profile facts; it never waits on the channel.
+      { liveProfiles: false },
     )
   })
 
@@ -275,6 +277,7 @@ describe("getInboxInitialState", () => {
     expect(mockGetContact).toHaveBeenCalledWith(
       { contactId: `contact-${DEEP_LINK_ID}`, workspaceId: "workspace-1" },
       restrictedScope,
+      { liveProfiles: false },
     )
   })
 

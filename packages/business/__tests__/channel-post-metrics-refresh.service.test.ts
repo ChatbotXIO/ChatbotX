@@ -131,17 +131,16 @@ describe("requestMetricsRefresh", () => {
   test("ids that are not the workspace's, removed posts, ineligible inboxes and channels without a batch read are skipped", async () => {
     mocks.findMetricsRefreshCandidates.mockResolvedValue([
       candidate({ id: "1", eligible: false }),
-      candidate({ id: "2", channel: "tiktok" }),
-      candidate({ id: "3", channel: "threads" }),
-      candidate({ id: "4" }),
+      candidate({ id: "2", channel: "threads" }),
+      candidate({ id: "3" }),
     ])
 
     const result = await channelPostMetricsRefreshService.requestMetricsRefresh(
       // "5" is another workspace's (or removed): the repository returns no row.
-      { channelPostIds: ["1", "2", "3", "4", "5"], workspaceId: "ws-1" },
+      { channelPostIds: ["1", "2", "3", "5"], workspaceId: "ws-1" },
     )
 
-    expect(result).toEqual({ fresh: 0, queued: 1, skipped: 4 })
+    expect(result).toEqual({ fresh: 0, queued: 1, skipped: 3 })
     expect(mocks.lowQueueAdd).toHaveBeenCalledTimes(1)
   })
 

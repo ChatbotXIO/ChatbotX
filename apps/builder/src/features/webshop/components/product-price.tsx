@@ -1,8 +1,8 @@
 "use client"
 
+import { discountedPrice } from "@chatbotx.io/business/webshop/product-view"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { formatShopMoney } from "../lib/shop-money"
-import { discountedPrice } from "../lib/shop-product"
 import { useShop } from "./shop-provider"
 
 /** The price after the product's discount, with the old price struck out. */

@@ -15,11 +15,13 @@ const mocks = vi.hoisted(() => ({
   timeseries: vi.fn(),
   topPosts: vi.fn(),
 }))
+const resolveTenantSettings = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   channelPostMetricRepository: mocks,
 }))
 vi.mock("../src/base.service", () => ({ BaseService: class {} }))
+vi.mock("../src/platform/settings", () => ({ resolveTenantSettings }))
 
 const { postAnalyticsService } = await import("../src/post-analytics/service")
 
@@ -293,6 +295,73 @@ describe("postAnalyticsService.topPosts", () => {
       null,
       null,
     ])
+  })
+})
+
+describe("postAnalyticsService.topPosts thumbnails", () => {
+  const post = (id: string, thumbnail: string | null) => ({
+    caption: null,
+    channel: "messenger",
+    channelPostId: id,
+    contentType: null,
+    gained: 1,
+    inboxId: "2",
+    inboxName: "Page",
+    permalink: null,
+    publishedAt: null,
+    thumbnail,
+    total: 2,
+  })
+  const input = {
+    limit: 10,
+    metric: "comments",
+    rankBy: "gained",
+    workspaceId: WORKSPACE,
+  } as const
+
+  beforeEach(() => {
+    resolveTenantSettings.mockResolvedValue({
+      storageUrl: "https://files.example.com",
+    })
+  })
+
+  test("turns storage paths into public URLs, keeps absolute URLs and null, resolving settings once", async () => {
+    mocks.topPosts.mockResolvedValue([
+      post("1", "channel-posts/a.jpg"),
+      post("2", "https://cdn.example.com/b.jpg"),
+      post("3", null),
+      post("4", "channel-posts/c.jpg"),
+    ])
+    const result = await postAnalyticsService.topPosts(input)
+    expect(result.items.map((item) => item.thumbnail)).toEqual([
+      "https://files.example.com/channel-posts/a.jpg",
+      "https://cdn.example.com/b.jpg",
+      null,
+      "https://files.example.com/channel-posts/c.jpg",
+    ])
+    expect(resolveTenantSettings).toHaveBeenCalledTimes(1)
+    expect(resolveTenantSettings).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE,
+    })
+  })
+
+  test("does not resolve settings for an empty list", async () => {
+    mocks.topPosts.mockResolvedValue([])
+    await postAnalyticsService.topPosts(input)
+    expect(resolveTenantSettings).not.toHaveBeenCalled()
+  })
+
+  test("does not resolve settings when every thumbnail is absolute or null", async () => {
+    mocks.topPosts.mockResolvedValue([
+      post("1", "https://cdn.example.com/a.jpg"),
+      post("2", null),
+    ])
+    const result = await postAnalyticsService.topPosts(input)
+    expect(result.items.map((item) => item.thumbnail)).toEqual([
+      "https://cdn.example.com/a.jpg",
+      null,
+    ])
+    expect(resolveTenantSettings).not.toHaveBeenCalled()
   })
 })
 

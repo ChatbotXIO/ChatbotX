@@ -26,6 +26,39 @@ resource, see `.agents/skills/template-integration/SKILL.md`.
 - A save that changes the content creates a new version. Comparison ignores JSON key order.
 - The Versions tab of the edit page lists each version's changes per category.
 
+### Video
+
+A template can carry one video, shown on the share page (`/t/template`), the install page and the home
+Templates tab in place of the cover image. Store cards stay image-only. Paste a link or the platform's
+embed code (the first `<iframe>`'s `src`, `width` and `height` are used; at most 4000 characters).
+
+| Provider | Accepted forms |
+|---|---|
+| YouTube | `watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/` (id of 11 characters). Playlists (`list=` only, `videoseries`) are rejected. Played from `youtube-nocookie.com` |
+| Vimeo | `vimeo.com/{id}`, `player.vimeo.com/video/{id}`. Unlisted videos need the hash: `vimeo.com/{id}/{hash}` or `?h={hash}` (lowercase hex). Only `h=` is kept from the link |
+| Streamable | `streamable.com/{id}` (also `/e/{id}`, `/o/{id}`); the `www.` host is not accepted. Played from `streamable.com/o/{id}` |
+| Cloudinary | The player embed code (`player.cloudinary.com/embed/?cloud_name=…&public_id=…`), or a plain file URL `res.cloudinary.com/{cloud}/video/upload/…/{public_id}.mp4` or `.webm`. No transformations in a file URL. The `public_id` is letters, digits, `_`, `.` and `-` in each `/`-separated segment (no empty, `.` or `..` segment; up to 255 characters, ASCII only); an optional `v{version}/` segment is allowed. Files play in a `<video>` |
+
+Anything else answers 422: code `validation` (the message says why), or `invalidRequestData` for a source over 4000 characters or a malformed `youtubeVideoId`; the form shows a translated message.
+
+- **Keep or clear:** on update, an omitted `video` keeps the stored one; `video: null` or
+  `video: { "source": "" }` (blank counts) clears it. Creating without a video never errors.
+- **Deprecated alias:** `youtubeVideoId` still works. `video` takes precedence whenever it is present (even
+  `null`); `youtubeVideoId` alone is converted to a YouTube video (still validated); neither present leaves
+  the video unchanged. The output keeps `youtubeVideoId` (the id for a YouTube video, otherwise `null`), so
+  an old client keeps working.
+- **Orientation** (`aspectRatio`) is detected at save time, in this order: the embed code's `width`/`height`;
+  a `/shorts/` link (9:16); the ratio already stored for the same video; one oEmbed call for Vimeo and
+  Streamable. Nothing found means 16:9. The oEmbed call happens only at save time, only when needed, with a
+  3 s timeout, and a failure never fails the save (it is retried on the next save that sends the video, e.g. a GET → PUT echo). YouTube is never sent to
+  oEmbed. A Cloudinary file is measured in the browser once its metadata loads.
+- **The video is metadata**, like the cover image: it is not part of the payload or hash, so changing it
+  creates no new version and queues no sync.
+- **Output:** `video: { source, provider, aspectRatio, playback }` where `playback` is
+  `{ kind: "iframe", src, allow }` or `{ kind: "file", src }`. Echoing a `GET` body back as a `PUT` is safe.
+- **Fallbacks:** a file that fails to load shows the cover image; an iframe whose video is unavailable shows
+  the provider's own message.
+
 ## Sharing
 
 - The share link is `/t/template?id=<templateId>&key=<shareToken>`, and the install page is
@@ -219,6 +252,13 @@ Tags and custom fields carry `folderSourceId` in the manifest, left out at the r
 install **creates** goes to its template folder, else the install folder, else the root.
 A folder of a category the installer may not use is not created, and neither is its root.
 
+### Tag color
+
+A tag's manifest entry carries `color` (`#RRGGBB`), left out when the tag has none, so an uncolored
+tag keeps its fingerprint and templates saved before tag colors still parse. An install sets the color
+only on tags it **creates**: a same-name tag the installer already had keeps its own color (or none).
+The lock policy for a tag stays `["name"]`, so a View-only copy's color can still be changed.
+
 ### List order
 
 Lists keep the source's order after an install:
@@ -298,6 +338,7 @@ Each tenant (the platform's root, or one white-label) curates its own public sto
 - **Store languages:** each listing has `languages` (UI locale codes, `TemplateStoreListing.languages text[]`, empty = every language; text rather than an enum because the UI locale list grows with each translation, validated by the service against `@chatbotx.io/utils/ui-locale`). The visitor's UI language (account menu → Language, cookie `NEXT_LOCALE`) is where the language filter (`?lang=`) starts on `/store` and the home Templates tab. Viewing their own language applies one rule in `template/store-audience.ts`, checked in order: (1) no languages → top section for everyone; (2) contains the visitor's language → top; (3) visitor is Vietnamese → left out; (4) tagged Vietnamese → left out; (5) otherwise → "Other languages" section under a horizontal divider. "All languages" (`?lang=all`) shows every template in one list, Vietnamese included, newest first; another language shows its templates and the untagged ones. In the visitor's own language (top section) and in another language, templates tagged with that language come first and untagged ones after, each group newest first. The server sends every template with its zone (`section`: `primary`, `other`, `hidden`, from `listPublished` with `viewerLocale`), so switching the filter needs no request; categories are not pruned, and categories with nothing in the chosen language get no section. The home Templates tab is offered whenever anything is published, since every visitor can switch to "All languages". The filter shows when the templates carry a language other than the visitor's; "Clear filters" on an empty result switches to "All languages". The public API does not hide by locale (a token has no UI language): it returns `languages` and takes an optional `language` filter.
 - **Store channels:** each listing has `channels` (`TemplateStoreListing.channels text[]`, DB default `{}`, migration `20261124133446_template_store_listing_channels`; empty = every channel, like languages), set by the store admin exactly like languages: the Add and Edit listing dialogs have a "Channels" multi-select with brand icons after Languages, and "Edit selected" has "Set channels" (replaces that field on every checked row, the others kept; one locked transaction). Values are `channelTypes` minus `omnichannel`, the icon fallback (`templateChannelTypes`; `api` is allowed and sorts last); `templateChannelsSchema` dedupes and sorts them into the fixed `CHANNEL_CAPABILITIES` order (`orderedTemplateChannels`), and `knownTemplateChannels` drops a value the product no longer lists on every read. It is display and filtering only: nothing about the template, its payload, versions or installs changes. The admin table shows the icons. The store (`/store`, Home Templates tab) shows them on each card and as a tab bar (`All channels | WhatsApp | …`, URL `?channel=`): only channels carried by templates shown in the chosen language view get a tab (so switching language can remove one, and a selected channel that disappears reads as All), tabs come only from channels templates name (untagged ones add none), and the bar is hidden when no template in the view names a channel, a template with no channels works on every channel: it shows under every channel tab (its card shows the gray globe and an "All channels" label, also when it names every channel), an unknown `?channel=` value reads as All, and the sections and their order follow the chosen channel and language.
 - **Limits and concurrency:** at most 50 categories and 500 templates per store. Every write takes a per-tenant advisory lock, so caps, category order and replacing a template's categories cannot race. Adding a template twice answers "already in your store".
+- **Caching:** `templateStoreService.listPublished` / `countPublished` read one cached snapshot per tenant (`template/store-cache.ts`, pure projection in `store-snapshot.ts`): every filter (`categoryId`, `keyword`, `language`, `channel`, `viewerLocale`) runs on it and returns what the SQL queries (`listPublishedCategories`, `listPublishedTemplates`, kept as the fallback and the parity reference) would. Freshness comes from an application-owned version: every write path that can change what a tenant's store shows (the store-lock writes, share-token rotation, sharing settings, saving an existing template, soft delete, and the workspace purge when the workspace had store listings) calls `bumpTemplateStoreVersion(tenantId, tx)` in its own transaction, after its other writes, so the tenant's `CacheVersion` row commits or rolls back with the write; a new store-visible write path must do the same, and direct SQL does not bump. During a rolling deploy, a store write handled by a pod still on the old code commits without a bump, so new pods may serve that tenant's previous snapshot for at most the TTL (15 minutes) or until the next bump; installs re-check sharing, so this never grants access. Each request reads the version (one query, which also returns the database clock and the lowered keyword) and serves the entry only if its version matches; share expiry is applied per request at the database clock, microsecond precision. Keyword search compares PostgreSQL's own `lower()` of the full escaped `ILIKE` pattern with `lower(name)` / `lower(publisherName)` stored in the snapshot, never JavaScript lowercasing; a database that is not UTF-8 or whose columns use a nondeterministic collation falls back to the SQL query (error logged once). A tenant over 500 listings (only possible by writing around the service) also takes the SQL path, with a warning logged once per snapshot load. A failed collation read falls back to the SQL keyword path for that request and is retried on the next. The cache is keyed and self-checked by `tenantId` and never holds host values: `shareUrl` comes from `resolveServingHost` on every `listPublished` call, `countPublished` (the home tab's total across every language, capped like `listPublished`) never resolves the host. Bounds: one Redis hash and one in-process entry per tenant, 1 MiB per entry, 8 MiB in-process, 15 minutes TTL as hygiene only; Redis errors or timeouts (150 ms) count as misses; with Redis slow or down each memory miss can add up to about 300 ms (150 ms read + 150 ms write), while memory hits are unaffected. The primitive is generic (`createReadCache` in `@chatbotx.io/redis`, `CacheVersion` namespaces in `database/partials/cache-version.ts`); design in `docs/superpowers/specs/2026-11-27-template-store-cache-design.md`.
 - **Tables:** `TemplateStoreCategory` (tabs, `lower(name)` unique per tenant), `TemplateStoreListing` (one approved template per tenant), `TemplateStoreListingCategory` (links).
 - **Public API:** `GET /v1/template-store` (`templateStore.list`, filters `categoryId`, `language`, `channel` and `keyword`) returns the token workspace's tenant's store: `categories` and `templates` with `shareToken` and `shareUrl`. Preview with `templatePreviews.get` (its `id` is the share token) and install with `templateInstallations.install`. Managing the store (approving, categories) has no API: platform administration is exempt from AGENTS.md invariant 23.
 
@@ -339,3 +380,10 @@ Each tenant (the platform's root, or one white-label) curates its own public sto
   interactive lane, which raises the queued job.
 - Same-tenant copies from before the publisher access default need their
   `publisherUninstallGrant` updated by hand; there is no migration for it.
+- The template video adds one nullable column (`Template.embeddedVideo`, migration
+  `20261127043058_template_embedded_video`: `ADD COLUMN` only, no backfill). Reads reconcile it with the
+  legacy `youtubeVideoId` column (the legacy column wins when an old pod changed it; an old row with only
+  `youtubeVideoId` reads as a YouTube video), and new code writes both. Apply the migration before the new
+  code. Accepted limitation during a rolling deploy: the same last-writer-wins as every template metadata field
+  (an old form opened earlier that saves after the video was changed can restore the old one), and a public
+  API client sending `video` to an old pod has it stripped.

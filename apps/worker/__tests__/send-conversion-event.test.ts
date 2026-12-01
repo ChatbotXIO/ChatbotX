@@ -1,3 +1,4 @@
+import type { MetaCapiChannel } from "@chatbotx.io/utils/meta-capi"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -25,6 +26,25 @@ const mocks = vi.hoisted(() => ({
   refreshCapiScopeCache: vi.fn(),
   findWorkspaceById: vi.fn(),
   logProviderError: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/business/meta-conversions/delivery", () => ({
+  findEventIntegration: async (
+    channel: MetaCapiChannel,
+    input: { integrationId: string; workspaceId: string },
+  ) => {
+    const resolvers = {
+      messenger: mocks.findMessengerIntegration,
+      instagram: mocks.findInstagramIntegration,
+      whatsapp: mocks.findWorkspaceIntegration,
+    }
+    return (
+      (await resolvers[channel]({
+        id: input.integrationId,
+        workspaceId: input.workspaceId,
+      })) ?? null
+    )
+  },
 }))
 
 vi.mock("@chatbotx.io/business/error-log", () => ({

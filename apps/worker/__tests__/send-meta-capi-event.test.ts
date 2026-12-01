@@ -1,3 +1,4 @@
+import type { Job } from "bullmq"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 type DatasetProvisionInput = {
@@ -9,8 +10,9 @@ type DatasetProvisionInput = {
 type MessengerIntegration = typeof integration
 
 const mocks = vi.hoisted(() => ({
-  findWorkspaceEvent: vi.fn(),
-  updateCapiStatus: vi.fn(),
+  claimForSending: vi.fn(),
+  finishSending: vi.fn(),
+  releaseClaim: vi.fn(),
   findMessengerIntegration: vi.fn(),
   findInstagramIntegration: vi.fn(),
   findWhatsappIntegration: vi.fn(),
@@ -34,40 +36,85 @@ vi.mock("@chatbotx.io/business/error-log", () => ({
   logProviderError: (...args: unknown[]) => mocks.logProviderError(...args),
 }))
 
-vi.mock("@chatbotx.io/business", async () => {
-  const actual = await vi.importActual<typeof import("@chatbotx.io/business")>(
-    "@chatbotx.io/business",
-  )
-  return {
-    ...actual,
-    contactInboxService: {
-      findByUncached: mocks.findContactInbox,
-    },
-    contactService: {
-      findById: mocks.findContactByIdForWorkspace,
-    },
+// The delivery core lives in `packages/business` and imports its services by
+// relative path, so they are mocked by module (the worker's own `@chatbotx.io/business`
+// imports resolve to the same modules).
+vi.mock(
+  "../../../packages/business/src/contact/service",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
+    contactService: { findById: mocks.findContactByIdForWorkspace },
+  }),
+)
+
+vi.mock(
+  "../../../packages/business/src/contact-inbox/service",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
+    contactInboxService: { findByUncached: mocks.findContactInbox },
+  }),
+)
+
+vi.mock(
+  "../../../packages/business/src/integration-instagram/service",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
     instagramIntegrationService: {
       findByIdForWorkspace: mocks.findInstagramIntegration,
     },
+  }),
+)
+
+vi.mock(
+  "../../../packages/business/src/integration-messenger/service",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
     messengerIntegrationService: {
       findByIdForWorkspace: mocks.findMessengerIntegration,
     },
+  }),
+)
+
+vi.mock(
+  "../../../packages/business/src/integration-whatsapp/service",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
     integrationWhatsappService: {
       findByIdForWorkspace: mocks.findWhatsappIntegration,
     },
+  }),
+)
+
+vi.mock(
+  "../../../packages/business/src/workspace/service",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
+    workspaceService: { findById: mocks.findWorkspaceById },
+  }),
+)
+
+vi.mock(
+  "../../../packages/business/src/meta-conversions/service",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
     metaConversionsService: {
-      findWorkspaceEvent: mocks.findWorkspaceEvent,
-      updateCapiStatus: mocks.updateCapiStatus,
+      claimForSending: mocks.claimForSending,
+      finishSending: mocks.finishSending,
+      releaseClaim: mocks.releaseClaim,
       refreshCapiScopeCache: mocks.refreshCapiScopeCache,
       ensureDatasetId: mocks.ensureDatasetId,
     },
     resolveCapiAccessTokenForChannel: mocks.resolveCapiAccessToken,
+  }),
+)
+
+vi.mock(
+  "../../../packages/business/src/workspace-lifecycle/with-blocked-owner-guard",
+  async (importActual) => ({
+    ...(await importActual<Record<string, unknown>>()),
     withBlockedOwnerGuard: mocks.withBlockedOwnerGuard,
-    workspaceService: {
-      findById: mocks.findWorkspaceById,
-    },
-  }
-})
+  }),
+)
 
 vi.mock("@chatbotx.io/integration-meta-conversions", () => ({
   ensureDataset: mocks.ensureDataset,
@@ -98,6 +145,10 @@ const jobData = {
   metaCapiEventId: "mce-1",
   workspaceId: "ws-1",
 }
+
+const makeJob = (attemptsMade = 0, attempts = 5) =>
+  ({ attemptsMade, opts: { attempts } }) as unknown as Job
+const job = makeJob()
 
 const pendingEvent = {
   id: "mce-1",
@@ -163,7 +214,7 @@ const whatsappContactInbox = {
 describe("handleSendMetaCapiEvent", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.findWorkspaceEvent.mockResolvedValue(pendingEvent)
+    mocks.claimForSending.mockResolvedValue(pendingEvent)
     mocks.findMessengerIntegration.mockResolvedValue(integration)
     mocks.findInstagramIntegration.mockResolvedValue(undefined)
     mocks.findWhatsappIntegration.mockResolvedValue(undefined)
@@ -194,7 +245,8 @@ describe("handleSendMetaCapiEvent", () => {
         }),
     )
     mocks.sendConversionEvent.mockResolvedValue(undefined)
-    mocks.updateCapiStatus.mockResolvedValue({ id: "mce-1" })
+    mocks.finishSending.mockResolvedValue({ id: "mce-1" })
+    mocks.releaseClaim.mockResolvedValue({ id: "mce-1" })
     mocks.findWorkspaceById.mockResolvedValue({
       id: "ws-1",
       capiLimitedDataUse: false,
@@ -209,7 +261,7 @@ describe("handleSendMetaCapiEvent", () => {
   const CONTACT_1_USER_DATA = { external_id: [CONTACT_1_EXTERNAL_ID_HASH] }
 
   test("sends a pending event and marks it sent", async () => {
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.withBlockedOwnerGuard).toHaveBeenCalledWith(
       "ws-1",
@@ -243,10 +295,10 @@ describe("handleSendMetaCapiEvent", () => {
         userData: CONTACT_1_USER_DATA,
       },
     })
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "sent",
       capiSentAt: expect.any(Date),
     })
@@ -258,7 +310,7 @@ describe("handleSendMetaCapiEvent", () => {
       capiTestEventCode: "TEST33520",
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith(
       expect.objectContaining({ testEventCode: "TEST33520" }),
@@ -266,7 +318,7 @@ describe("handleSendMetaCapiEvent", () => {
   })
 
   test("a manualTest event re-reads the integration and sends with the current test code", async () => {
-    mocks.findWorkspaceEvent.mockResolvedValue({
+    mocks.claimForSending.mockResolvedValue({
       ...pendingEvent,
       source: "manualTest" as const,
     })
@@ -275,7 +327,7 @@ describe("handleSendMetaCapiEvent", () => {
       capiTestEventCode: "TEST33520",
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     // Once at job start, once again right before the send.
     expect(mocks.findMessengerIntegration).toHaveBeenCalledTimes(2)
@@ -285,15 +337,15 @@ describe("handleSendMetaCapiEvent", () => {
   })
 
   test("a manualTest event whose test code was cleared is marked failed and never sent", async () => {
-    mocks.findWorkspaceEvent.mockResolvedValue({
+    mocks.claimForSending.mockResolvedValue({
       ...pendingEvent,
       source: "manualTest" as const,
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith(
+    expect(mocks.finishSending).toHaveBeenCalledWith(
       expect.objectContaining({
         id: "mce-1",
         to: "failed",
@@ -308,7 +360,7 @@ describe("handleSendMetaCapiEvent", () => {
       capiLimitedDataUse: true,
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -317,20 +369,40 @@ describe("handleSendMetaCapiEvent", () => {
     )
   })
 
-  test("a workspace read failure propagates (throws) instead of sending with the wrong LDU state", async () => {
+  test("a workspace read failure releases the claim and rethrows instead of sending with the wrong LDU state", async () => {
     mocks.findWorkspaceById.mockRejectedValue(
       new Error("workspace read failed"),
     )
 
-    await expect(handleSendMetaCapiEvent(jobData)).rejects.toThrow(
-      "workspace read failed",
+    await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
+      "Workspace lookup failed",
     )
 
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
     // Not marked failed: this must retry via BullMQ, not terminally fail.
-    expect(mocks.updateCapiStatus).not.toHaveBeenCalledWith(
-      expect.objectContaining({ to: "failed" }),
+    expect(mocks.finishSending).not.toHaveBeenCalled()
+    expect(mocks.releaseClaim).toHaveBeenCalledWith({
+      id: "mce-1",
+      workspaceId: "ws-1",
+      claimToken: expect.any(String),
+    })
+  })
+
+  test("a workspace read failure on the final attempt fails the event with one Error Log", async () => {
+    mocks.findWorkspaceById.mockRejectedValue(
+      new Error("workspace read failed"),
     )
+
+    await handleSendMetaCapiEvent(jobData, makeJob(4))
+
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+    expect(mocks.finishSending).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "failed",
+        capiError: "Workspace lookup failed",
+      }),
+    )
+    expect(mocks.logProviderError).toHaveBeenCalledTimes(1)
   })
 
   test("sends a manual-token event with a stored dataset without refreshing scope", async () => {
@@ -345,7 +417,7 @@ describe("handleSendMetaCapiEvent", () => {
       source: "manual",
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.refreshCapiScopeCache).not.toHaveBeenCalled()
     expect(mocks.ensureDatasetId).not.toHaveBeenCalled()
@@ -363,10 +435,10 @@ describe("handleSendMetaCapiEvent", () => {
         userData: CONTACT_1_USER_DATA,
       },
     })
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "sent",
       capiSentAt: expect.any(Date),
     })
@@ -378,12 +450,12 @@ describe("handleSendMetaCapiEvent", () => {
       source: "manual",
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "skipped_no_scope",
     })
     // A manual token skips the OAuth scope refresh entirely; the contact
@@ -395,13 +467,13 @@ describe("handleSendMetaCapiEvent", () => {
   })
 
   test("forwards value and currency to the conversion event payload", async () => {
-    mocks.findWorkspaceEvent.mockResolvedValue({
+    mocks.claimForSending.mockResolvedValue({
       ...pendingEvent,
       value: "10.5",
       currency: "USD",
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
       datasetId: "dataset-1",
@@ -421,13 +493,13 @@ describe("handleSendMetaCapiEvent", () => {
   })
 
   test("forwards contentType and contentIds to the conversion event payload", async () => {
-    mocks.findWorkspaceEvent.mockResolvedValue({
+    mocks.claimForSending.mockResolvedValue({
       ...pendingEvent,
       contentType: "product" as const,
       contentIds: ["sku-1", "sku-2"],
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
       datasetId: "dataset-1",
@@ -447,13 +519,13 @@ describe("handleSendMetaCapiEvent", () => {
   })
 
   test("a non-business_messaging action source identifies the person by hashed data only", async () => {
-    mocks.findWorkspaceEvent.mockResolvedValue({
+    mocks.claimForSending.mockResolvedValue({
       ...pendingEvent,
       eventName: "Lead",
       actionSource: "email" as const,
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
       datasetId: "dataset-1",
@@ -480,18 +552,36 @@ describe("handleSendMetaCapiEvent", () => {
     )
   })
 
+  test("merges the hashes stored on a manual event with the contact's own, without duplicates", async () => {
+    const stored = "a".repeat(64)
+    mocks.claimForSending.mockResolvedValue({
+      ...pendingEvent,
+      userData: { em: [stored], external_id: [CONTACT_1_EXTERNAL_ID_HASH] },
+    })
+
+    await handleSendMetaCapiEvent(jobData, job)
+
+    const [{ event }] = mocks.sendConversionEvent.mock.calls[0] as [
+      { event: { userData: unknown } },
+    ]
+    expect(event.userData).toEqual({
+      em: [stored],
+      external_id: [CONTACT_1_EXTERNAL_ID_HASH],
+    })
+  })
+
   test("skips when the integration lacks CAPI scope", async () => {
     mocks.refreshCapiScopeCache.mockResolvedValue({
       ...integration,
       hasCapiScope: false,
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "skipped_no_scope",
     })
     expect(mocks.ensureDatasetId).not.toHaveBeenCalled()
@@ -504,18 +594,19 @@ describe("handleSendMetaCapiEvent", () => {
     })
     mocks.refreshCapiScopeCache.mockRejectedValue(refreshError)
 
-    await expect(handleSendMetaCapiEvent(jobData)).rejects.toThrow(
+    await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
       "debug_token unavailable",
     )
 
-    expect(mocks.updateCapiStatus).not.toHaveBeenCalledWith(
+    expect(mocks.finishSending).not.toHaveBeenCalledWith(
       expect.objectContaining({
         id: "mce-1",
         workspaceId: "ws-1",
         to: "skipped_no_scope",
       }),
     )
-    expect(mocks.updateCapiStatus).not.toHaveBeenCalled()
+    expect(mocks.finishSending).not.toHaveBeenCalled()
+    expect(mocks.releaseClaim).toHaveBeenCalledTimes(1)
     expect(mocks.ensureDatasetId).not.toHaveBeenCalled()
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
   })
@@ -523,12 +614,12 @@ describe("handleSendMetaCapiEvent", () => {
   test("marks terminal failures failed and logs them", async () => {
     mocks.sendConversionEvent.mockRejectedValue(new Error("invalid token"))
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "failed",
       capiError: "invalid token",
     })
@@ -552,25 +643,161 @@ describe("handleSendMetaCapiEvent", () => {
     })
     mocks.sendConversionEvent.mockRejectedValue(retryableError)
 
-    await expect(handleSendMetaCapiEvent(jobData)).rejects.toThrow(
+    await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
       "rate limited",
     )
 
-    expect(mocks.updateCapiStatus).not.toHaveBeenCalledWith(
+    expect(mocks.finishSending).not.toHaveBeenCalledWith(
       expect.objectContaining({ to: "failed" }),
     )
+    expect(mocks.releaseClaim).toHaveBeenCalledTimes(1)
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
   })
 
-  test("non-pending event is a no-op", async () => {
-    mocks.findWorkspaceEvent.mockResolvedValue({
-      ...pendingEvent,
-      capiStatus: "sent",
-    })
+  test("a retryable failure on the final attempt fails the event once, logs once and does not rethrow", async () => {
+    mocks.sendConversionEvent.mockRejectedValue(
+      Object.assign(new Error("rate limited"), { retryable: true }),
+    )
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, makeJob(4))
+
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+    expect(mocks.finishSending).toHaveBeenCalledTimes(1)
+    expect(mocks.finishSending).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "failed", capiError: "rate limited" }),
+    )
+    expect(mocks.logProviderError).toHaveBeenCalledTimes(1)
+  })
+
+  test("no Error Log is written when the failure update lost the lease", async () => {
+    mocks.sendConversionEvent.mockRejectedValue(new Error("invalid token"))
+    mocks.finishSending.mockResolvedValue(null)
+
+    await handleSendMetaCapiEvent(jobData, job)
+
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
+  })
+
+  test("a non-claimable event (sent, sending elsewhere or another generation) is a no-op", async () => {
+    mocks.claimForSending.mockResolvedValue(null)
+
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.findMessengerIntegration).not.toHaveBeenCalled()
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+    expect(mocks.finishSending).not.toHaveBeenCalled()
+  })
+
+  test("a job without attempt (queued before generations) claims generation 0", async () => {
+    await handleSendMetaCapiEvent(jobData, job)
+
+    expect(mocks.claimForSending).toHaveBeenCalledWith({
+      id: "mce-1",
+      workspaceId: "ws-1",
+      claimToken: expect.any(String),
+      attempt: 0,
+    })
+    expect(mocks.sendConversionEvent).toHaveBeenCalledTimes(1)
+  })
+
+  test("a stale job generation claims its own generation and sends nothing when it is gone", async () => {
+    mocks.claimForSending.mockResolvedValue(null)
+
+    await handleSendMetaCapiEvent({ ...jobData, attempt: 1 }, job)
+
+    expect(mocks.claimForSending).toHaveBeenCalledWith(
+      expect.objectContaining({ attempt: 1 }),
+    )
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+  })
+
+  test("two deliveries of the same job send once: only the claim winner sends", async () => {
+    mocks.claimForSending
+      .mockResolvedValueOnce(pendingEvent)
+      .mockResolvedValueOnce(null)
+
+    await Promise.all([
+      handleSendMetaCapiEvent(jobData, job),
+      handleSendMetaCapiEvent(jobData, job),
+    ])
+
+    expect(mocks.sendConversionEvent).toHaveBeenCalledTimes(1)
+    expect(mocks.finishSending).toHaveBeenCalledTimes(1)
+  })
+
+  test("a blocked owner claims nothing and sends nothing", async () => {
+    mocks.withBlockedOwnerGuard.mockResolvedValueOnce(undefined)
+
+    await handleSendMetaCapiEvent(jobData, job)
+
+    expect(mocks.claimForSending).not.toHaveBeenCalled()
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+  })
+
+  describe.each([
+    [
+      "integration",
+      () =>
+        mocks.findMessengerIntegration.mockRejectedValue(
+          new Error("read failed"),
+        ),
+    ],
+    [
+      "contact inbox",
+      () => mocks.findContactInbox.mockRejectedValue(new Error("read failed")),
+    ],
+    [
+      "contact",
+      () =>
+        mocks.findContactByIdForWorkspace.mockRejectedValue(
+          new Error("read failed"),
+        ),
+    ],
+  ])("a %s read failure", (_name, breakRead) => {
+    test("releases the claim and rethrows before the final attempt", async () => {
+      breakRead()
+
+      await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
+        "lookup failed",
+      )
+
+      expect(mocks.releaseClaim).toHaveBeenCalledTimes(1)
+      expect(mocks.finishSending).not.toHaveBeenCalled()
+      expect(mocks.logProviderError).not.toHaveBeenCalled()
+      expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+    })
+
+    test("fails the event once with one Error Log on the final attempt", async () => {
+      breakRead()
+
+      await handleSendMetaCapiEvent(jobData, makeJob(4))
+
+      expect(mocks.releaseClaim).not.toHaveBeenCalled()
+      expect(mocks.finishSending).toHaveBeenCalledTimes(1)
+      expect(mocks.finishSending).toHaveBeenCalledWith(
+        expect.objectContaining({ to: "failed" }),
+      )
+      expect(mocks.logProviderError).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  test("a database error recording the sent status propagates without failing an accepted event", async () => {
+    mocks.finishSending.mockImplementation((input: { to: string }) =>
+      input.to === "sent"
+        ? Promise.reject(new Error("db down"))
+        : Promise.resolve({ id: "mce-1" }),
+    )
+
+    await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
+      "db down",
+    )
+
+    expect(mocks.sendConversionEvent).toHaveBeenCalledTimes(1)
+    expect(mocks.finishSending).not.toHaveBeenCalledWith(
+      expect.objectContaining({ to: "failed" }),
+    )
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
   })
 
   test("user-disconnected integration skips the event without sending", async () => {
@@ -579,12 +806,12 @@ describe("handleSendMetaCapiEvent", () => {
       capiDisconnectedAt: new Date("2026-08-13T00:00:00Z"),
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "skipped_disconnected",
     })
     expect(mocks.refreshCapiScopeCache).not.toHaveBeenCalled()
@@ -594,12 +821,12 @@ describe("handleSendMetaCapiEvent", () => {
   test("missing integration marks the event failed without sending", async () => {
     mocks.findMessengerIntegration.mockResolvedValue(undefined)
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "failed",
       capiError: "integrationNotFound",
     })
@@ -611,12 +838,12 @@ describe("handleSendMetaCapiEvent", () => {
   test("missing contact inbox marks the event failed without sending", async () => {
     mocks.findContactInbox.mockResolvedValue(null)
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "failed",
       capiError: "contactInboxNotFound",
     })
@@ -631,17 +858,17 @@ describe("handleSendMetaCapiEvent", () => {
     // the workspace-scoped contact lookup come back empty.
     mocks.findContactByIdForWorkspace.mockResolvedValue(undefined)
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.findContactByIdForWorkspace).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       id: "contact-1",
     })
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "failed",
       capiError: "contactInboxWorkspaceMismatch",
     })
@@ -653,13 +880,13 @@ describe("handleSendMetaCapiEvent", () => {
       inboxId: "inbox-other",
     })
 
-    await handleSendMetaCapiEvent(jobData)
+    await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
-    expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+    expect(mocks.finishSending).toHaveBeenCalledWith({
       id: "mce-1",
       workspaceId: "ws-1",
-      from: "pending",
+      claimToken: expect.any(String),
       to: "failed",
       capiError: "contactInboxWorkspaceMismatch",
     })
@@ -667,7 +894,7 @@ describe("handleSendMetaCapiEvent", () => {
 
   describe("whatsapp channel", () => {
     beforeEach(() => {
-      mocks.findWorkspaceEvent.mockResolvedValue(whatsappPendingEvent)
+      mocks.claimForSending.mockResolvedValue(whatsappPendingEvent)
       mocks.findWhatsappIntegration.mockResolvedValue(whatsappIntegration)
       mocks.findContactInbox.mockResolvedValue(whatsappContactInbox)
       mocks.refreshCapiScopeCache.mockImplementation(
@@ -689,7 +916,7 @@ describe("handleSendMetaCapiEvent", () => {
     })
 
     test("sends a pending whatsapp event with a ctwa_clid and marks it sent", async () => {
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
       expect(mocks.findWhatsappIntegration).toHaveBeenCalledWith({
         id: "wa-1",
@@ -715,10 +942,10 @@ describe("handleSendMetaCapiEvent", () => {
           userData: CONTACT_1_USER_DATA,
         },
       })
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "sent",
         capiSentAt: expect.any(Date),
       })
@@ -729,7 +956,7 @@ describe("handleSendMetaCapiEvent", () => {
       // the messaging identity (`business_messaging`) — an `email` action
       // source identifies the person via hashed customer info instead, so a
       // missing ctwa_clid must not skip it.
-      mocks.findWorkspaceEvent.mockResolvedValue({
+      mocks.claimForSending.mockResolvedValue({
         ...whatsappPendingEvent,
         eventName: "Lead",
         actionSource: "email" as const,
@@ -739,7 +966,7 @@ describe("handleSendMetaCapiEvent", () => {
         referral: null,
       })
 
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
       expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
         datasetId: "dataset-1",
@@ -752,10 +979,10 @@ describe("handleSendMetaCapiEvent", () => {
           userData: CONTACT_1_USER_DATA,
         },
       })
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "sent",
         capiSentAt: expect.any(Date),
       })
@@ -767,12 +994,12 @@ describe("handleSendMetaCapiEvent", () => {
         referral: null,
       })
 
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "skipped_no_identity",
       })
       expect(mocks.ensureDatasetId).not.toHaveBeenCalled()
@@ -793,12 +1020,12 @@ describe("handleSendMetaCapiEvent", () => {
         hasCapiScope: false,
       })
 
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "skipped_no_identity",
       })
       expect(mocks.refreshCapiScopeCache).not.toHaveBeenCalled()
@@ -812,7 +1039,7 @@ describe("handleSendMetaCapiEvent", () => {
         hasCapiScope: false,
       })
 
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
       expect(mocks.refreshCapiScopeCache).not.toHaveBeenCalled()
       expect(mocks.sendConversionEvent).toHaveBeenCalledWith(
@@ -821,10 +1048,10 @@ describe("handleSendMetaCapiEvent", () => {
           accessToken: "token-1",
         }),
       )
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "sent",
         capiSentAt: expect.any(Date),
       })
@@ -833,9 +1060,9 @@ describe("handleSendMetaCapiEvent", () => {
     test("a whatsapp integration without a disconnect flag still sends", async () => {
       // Happy path sanity check now that whatsapp rows carry
       // `capiDisconnectedAt` (v1.7): unset must not skip the send.
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
-      expect(mocks.updateCapiStatus).not.toHaveBeenCalledWith(
+      expect(mocks.finishSending).not.toHaveBeenCalledWith(
         expect.objectContaining({ to: "skipped_disconnected" }),
       )
       expect(mocks.sendConversionEvent).toHaveBeenCalled()
@@ -850,12 +1077,12 @@ describe("handleSendMetaCapiEvent", () => {
         capiDisconnectedAt: new Date("2026-08-14T00:00:00.000Z"),
       })
 
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "skipped_disconnected",
       })
       expect(mocks.refreshCapiScopeCache).not.toHaveBeenCalled()
@@ -874,7 +1101,7 @@ describe("handleSendMetaCapiEvent", () => {
         source: "manual",
       })
 
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
       expect(mocks.refreshCapiScopeCache).not.toHaveBeenCalled()
       expect(mocks.ensureDatasetId).not.toHaveBeenCalled()
@@ -892,10 +1119,10 @@ describe("handleSendMetaCapiEvent", () => {
           userData: CONTACT_1_USER_DATA,
         },
       })
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "sent",
         capiSentAt: expect.any(Date),
       })
@@ -907,12 +1134,12 @@ describe("handleSendMetaCapiEvent", () => {
         source: "manual",
       })
 
-      await handleSendMetaCapiEvent(jobData)
+      await handleSendMetaCapiEvent(jobData, job)
 
-      expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
+      expect(mocks.finishSending).toHaveBeenCalledWith({
         id: "mce-1",
         workspaceId: "ws-1",
-        from: "pending",
+        claimToken: expect.any(String),
         to: "skipped_no_scope",
       })
       expect(mocks.refreshCapiScopeCache).not.toHaveBeenCalled()

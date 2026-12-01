@@ -13,7 +13,10 @@ import {
   type WorkspaceMemberPermissions,
   workspaceMemberRoles,
 } from "@chatbotx.io/database/partials"
-import { templateUninstallStateRepository } from "@chatbotx.io/database/repositories"
+import {
+  templateStoreRepository,
+  templateUninstallStateRepository,
+} from "@chatbotx.io/database/repositories"
 import {
   type WorkspaceDeletionRequestState,
   workspaceRepository,
@@ -41,6 +44,7 @@ import {
   workspaceDeletionStartedException,
   workspaceLimitReachedException,
 } from "../errors"
+import { exportFileService } from "../export-file/service"
 import { isCommunity } from "../keys"
 import { logger } from "../logger"
 import { notifyWorkspaceCurrencyChange } from "../pipeline/currency-refresh"
@@ -52,6 +56,7 @@ import {
   stageSharedTemplateInstall,
   stageTenantDefaultInstall,
 } from "../template/installation-stage"
+import { bumpTemplateStoreVersion } from "../template/store-cache"
 import { userQuotaService } from "../user-quota/service"
 import { workspaceDeletionRecordService } from "../workspace-deletion-record/service"
 import { withPurgeTimeouts } from "../workspace-lifecycle/purge-batch"
@@ -829,6 +834,15 @@ class WorkspaceService extends BaseService {
         throw new WorkspacePurgeIncompleteError(fencedWorkspace.id, "deadline")
       }
 
+      // Export files hold stored objects the cascade would orphan.
+      const exportFilePurge = await exportFileService.purgeWorkspace({
+        deadlineAt,
+        workspaceId: fencedWorkspace.id,
+      })
+      if (!exportFilePurge.complete) {
+        throw new WorkspacePurgeIncompleteError(fencedWorkspace.id, "File")
+      }
+
       const postPurge = await contactInboxPostService.purgeWorkspace({
         workspaceId: fencedWorkspace.id,
       })
@@ -891,6 +905,19 @@ class WorkspaceService extends BaseService {
               "TemplateUninstall",
             )
           }
+          // Every store write runs under this lock, so a listing cannot be
+          // added between the check and the delete: it would otherwise be
+          // cascaded away without a version bump. The wait is bounded by the
+          // purge's lock_timeout.
+          await templateStoreRepository.lockTenantStore(
+            fencedWorkspace.tenantId,
+            tx,
+          )
+          const hadStoreListings =
+            await templateStoreRepository.hasListingsForWorkspace(
+              fencedWorkspace.id,
+              tx,
+            )
           const deleted = await tx
             .delete(workspaceModel)
             .where(eq(workspaceModel.id, fencedWorkspace.id))
@@ -910,6 +937,12 @@ class WorkspaceService extends BaseService {
               workspace: deleted[0],
               tx,
             })
+            // The cascade hard-deleted this workspace's Templates and, with
+            // them, their store listings: announce it (the last write) to the
+            // cached store, only when there were listings.
+            if (hadStoreListings) {
+              await bumpTemplateStoreVersion(fencedWorkspace.tenantId, tx)
+            }
           }
           return deleted
         },
