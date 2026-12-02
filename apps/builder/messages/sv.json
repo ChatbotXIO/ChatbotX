@@ -5805,6 +5805,8 @@
     "changeLikeState": "Ändra gilla-status",
     "commentHidden": "Den här kommentaren har dolts",
     "commentMediaUnavailable": "Den här kommentaren innehåller en GIF, ett klistermärke eller en bild som inte kan visas",
+    "unsupportedContent": "Det här meddelandet (t.ex. en GIF eller ett röstmeddelande) kan inte visas här. Öppna appen för att se det.",
+    "unsupportedContentPreview": "Skickade ett meddelande som inte stöds",
     "connectFailed": "Det gick inte att ansluta {feature}",
     "connectSuccess": "{feature} har anslutits",
     "connectedSuccess": "{feature} har anslutits",

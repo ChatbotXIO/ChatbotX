@@ -84,39 +84,50 @@ export const receiveMessage: MessageHandlers<TiktokAuthValue>["receiveMessage"] 
     const sharedPost =
       content.type === "share_post" ? resolveSharedPost(content) : undefined
 
+    const text = content.type === "text" ? content.text?.body : sharedPost?.text
+    const attachments =
+      content.type === "image" && content.media_url
+        ? [
+            {
+              sourceId: content.message_id ?? String(event.create_time),
+              fileType: "image" as const,
+              mimeType: detectImageMimeType(content.media_url),
+              originPath: content.media_url,
+              size: 0,
+              url: content.media_url,
+            },
+          ]
+        : []
+
+    // A content type this handler cannot render still produces a message row:
+    // dropping it would hide from the agent that the contact wrote at all.
+    // TikTok sends a GIF or voice message as `type: "other"` with nothing in
+    // it — no text, no media, no id any endpoint accepts — so the row is marked
+    // and the inbox shows "view it in the TikTok app" instead of an empty
+    // bubble. The shape, not a list of known types, decides it, so a type
+    // TikTok adds later is caught the same way.
+    const isUnsupportedContent = !(text || attachments.length)
+    if (isUnsupportedContent) {
+      logger.warn(
+        { contentType: content.type, messageId: content.message_id },
+        "TikTok DM carried no displayable content — stored as unsupported",
+      )
+    }
+
     const incomingMessage: IncomingMessage = {
       sourceId: content.message_id ?? String(event.create_time),
       messageType: isEcho
         ? messageTypes.enum.outgoing
         : messageTypes.enum.incoming,
-      text: content.type === "text" ? content.text?.body : sharedPost?.text,
+      text,
       contentType: contentTypes.enum.text,
-      contentAttributes: sharedPost?.contentAttributes,
-      attachments:
-        content.type === "image" && content.media_url
-          ? [
-              {
-                sourceId: content.message_id ?? String(event.create_time),
-                fileType: "image" as const,
-                mimeType: detectImageMimeType(content.media_url),
-                originPath: content.media_url,
-                size: 0,
-                url: content.media_url,
-              },
-            ]
-          : [],
-    }
-
-    // A content type this handler cannot render still produces a message row —
-    // an empty one that nonetheless fires `message:received` for every flow and
-    // automation listening. That is how `share_post` went unnoticed, so the shape
-    // itself is what gets flagged rather than a list of known types, which would
-    // have to be remembered again the next time TikTok adds one.
-    if (!(incomingMessage.text || incomingMessage.attachments?.length)) {
-      logger.warn(
-        { contentType: content.type, messageId: content.message_id },
-        "TikTok DM produced an empty message row — unrendered content type",
-      )
+      contentAttributes: isUnsupportedContent
+        ? {
+            type: "unsupported_content",
+            channelContentType: content.type,
+          }
+        : sharedPost?.contentAttributes,
+      attachments,
     }
 
     // For echo (outgoing) messages, the business is from_user so the customer is

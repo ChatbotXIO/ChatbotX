@@ -1846,6 +1846,8 @@
     "changeHideState": "更改隱藏狀態",
     "commentHidden": "此留言已隱藏",
     "commentMediaUnavailable": "此留言包含無法顯示的 GIF、貼圖或圖片",
+    "unsupportedContent": "此訊息（例如 GIF 或語音訊息）無法在此顯示。請開啟應用程式查看。",
+    "unsupportedContentPreview": "傳送了不支援的訊息",
     "messageDeleted": "該訊息已被刪除。",
     "sendFailed": "傳送失敗",
     "repliedToStory": "回覆了你的故事",

@@ -16,6 +16,7 @@ import {
   getWhatsappPaymentMethod,
   isMessageChannelPostEntity,
   isMessageProductEntity,
+  isMessageUnsupportedContentEntity,
 } from "@chatbotx.io/sdk"
 import {
   Avatar,
@@ -206,6 +207,11 @@ export const MessageItem = (props: MessageItemProps) => {
   const hasAttachments = !!message.attachments?.length
   const emailSubject = getEmailSubject(message.contentAttributes)
   const storyReply = getStoryReplyEntity(message.contentAttributes)
+  // The channel sent no content to show (a TikTok GIF or voice message): a
+  // notice replaces what would otherwise be an empty bubble.
+  const isUnsupportedContent =
+    !(isComment || isDeleted || message.text || hasAttachments) &&
+    isMessageUnsupportedContentEntity(message.contentAttributes)
   // Call rows render localized labels from contentAttributes; the stored
   // text is only an English fallback for previews and must not double-render.
   const whatsappCall = getWhatsappCallEntity(message.contentAttributes)
@@ -356,6 +362,16 @@ export const MessageItem = (props: MessageItemProps) => {
                   {!isDeleted && translation?.footer}
                 </div>
               )}
+            {isUnsupportedContent && (
+              <div
+                className={cn(
+                  "text-xs italic opacity-75",
+                  isPartnerEcho ? variants.left : variants[variant],
+                )}
+              >
+                {t("unsupportedContent")}
+              </div>
+            )}
             {!isDeleted && hasAttachments && !whatsappCall && !flowResponse && (
               <RenderAttachments message={message} />
             )}

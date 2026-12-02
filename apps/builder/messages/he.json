@@ -2196,6 +2196,8 @@
     "changeHideState": "שינוי מצב הסתרה",
     "commentHidden": "תגובה זו הוסתרה",
     "commentMediaUnavailable": "תגובה זו מכילה GIF, מדבקה או תמונה שלא ניתן להציג",
+    "unsupportedContent": "לא ניתן להציג כאן הודעה זו (כמו GIF או הודעה קולית). פתחו את האפליקציה כדי לצפות בה.",
+    "unsupportedContentPreview": "שלח הודעה שאינה נתמכת",
     "messageDeleted": "ההודעה נמחקה.",
     "sendFailed": "השליחה נכשלה",
     "repliedToStory": "הגיב לסטורי שלך",

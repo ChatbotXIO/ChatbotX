@@ -4633,6 +4633,8 @@
     "changeHideState": "تغيير حالة الإخفاء",
     "commentHidden": "تم إخفاء هذا التعليق",
     "commentMediaUnavailable": "يحتوي هذا التعليق على صورة GIF أو ملصق أو صورة لا يمكن عرضها",
+    "unsupportedContent": "لا يمكن عرض هذه الرسالة (مثل صورة GIF أو رسالة صوتية) هنا. افتح التطبيق لعرضها.",
+    "unsupportedContentPreview": "أرسل رسالة غير مدعومة",
     "messageDeleted": "تم حذف الرسالة.",
     "sendFailed": "فشل الإرسال",
     "repliedToStory": "رد على قصتك",

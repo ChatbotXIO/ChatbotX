@@ -4675,6 +4675,8 @@
     "changeHideState": "Thay đổi trạng thái ẩn",
     "commentHidden": "Bình luận này đã bị ẩn",
     "commentMediaUnavailable": "Bình luận này chứa GIF, sticker hoặc ảnh không hiển thị được",
+    "unsupportedContent": "Tin nhắn này (ví dụ GIF hoặc tin nhắn thoại) không hiển thị được ở đây. Mở ứng dụng để xem.",
+    "unsupportedContentPreview": "Đã gửi tin nhắn không hỗ trợ",
     "messageDeleted": "Tin nhắn này đã bị xoá.",
     "sendFailed": "Gửi thất bại",
     "repliedToStory": "Đã trả lời story của bạn",
