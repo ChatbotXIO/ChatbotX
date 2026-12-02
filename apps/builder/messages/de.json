@@ -5947,7 +5947,7 @@
       "description": "Importiert die 1:1-Zalo-Chats dieses Kontos mit den Kontakten und den ursprünglichen Zeitpunkten in den Posteingang.",
       "noteWindow": "Reicht bis zu 90 Tage zurück. Gruppenchats werden übersprungen. Wie weit zurück, entscheidet Zalo.",
       "noteNoAutomation": "Alte Nachrichten starten keine Flows, Keyword-Regeln, KI-Antworten oder Benachrichtigungen, und vorhandene Nachrichten werden nicht doppelt angelegt.",
-      "noteListener": "Die Synchronisierung läuft, solange das Konto verbunden ist, und startet innerhalb einer Minute.",
+      "noteListener": "Erfordert das Handy mit diesem Zalo-Konto: Du bestätigst die Synchronisierung in der Zalo-App. Sie startet innerhalb einer Minute, solange das Konto verbunden ist.",
       "aiReads": "KI darf die alten Nachrichten lesen",
       "start": "Synchronisierung starten",
       "startAgain": "Erneut synchronisieren",
@@ -5956,13 +5956,21 @@
       "started": "Synchronisierung alter Nachrichten gestartet",
       "stopped": "Synchronisierung alter Nachrichten gestoppt",
       "counts": "{contacts} Kontakte und {messages} Nachrichten importiert",
-      "reachedBack": "Zurück bis {date}",
       "status": {
         "waiting": "Wartet auf die Verbindung des Kontos",
-        "running": "Wird synchronisiert…",
+        "confirmOnPhone": "Öffne die Zalo-App auf dem Handy und tippe auf „Sync now“",
+        "running": "Wird synchronisiert, bitte die Zalo-App geöffnet lassen",
         "succeeded": "Fertig",
         "partial": "Fertig, einige Chats fehlgeschlagen",
         "failed": "Fehlgeschlagen"
+      },
+      "phoneError": {
+        "rejected": "Du hast die Synchronisierung abgebrochen.",
+        "busy": "Das Handy ist mit einer anderen Synchronisierung oder Sicherung beschäftigt. Versuche es später erneut.",
+        "lowStorage": "Der Speicher des Handys ist fast voll.",
+        "loggedOut": "Zalo ist auf dem Handy abgemeldet.",
+        "timeout": "Das Handy hat nicht rechtzeitig geantwortet. Öffne die Zalo-App und versuche es erneut.",
+        "transfer": "Das Handy konnte die Nachrichten nicht senden. Versuche es erneut."
       }
     }
   },

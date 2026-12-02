@@ -5993,7 +5993,7 @@
       "description": "將此帳號的 Zalo 一對一聊天匯入收件匣，包含聯絡人與原始時間。",
       "noteWindow": "最多回溯 90 天。略過群組聊天。能回溯多遠取決於 Zalo。",
       "noteNoAutomation": "舊訊息不會觸發流程、關鍵字規則、AI 回覆或通知，收件匣中已有的訊息不會重複。",
-      "noteListener": "同步在帳號連線期間執行，一分鐘內開始。",
+      "noteListener": "需要登入此 Zalo 帳號的手機：你在 Zalo App 中確認同步。帳號連線期間，一分鐘內開始。",
       "aiReads": "允許 AI 讀取舊訊息",
       "start": "開始同步",
       "startAgain": "重新同步",
@@ -6002,13 +6002,21 @@
       "started": "已開始同步舊訊息",
       "stopped": "已停止同步舊訊息",
       "counts": "已匯入 {contacts} 位聯絡人和 {messages} 則訊息",
-      "reachedBack": "已回溯到 {date}",
       "status": {
         "waiting": "等待帳號連線",
-        "running": "同步中…",
+        "confirmOnPhone": "在手機上開啟 Zalo App，點選「Sync now」",
+        "running": "正在同步，請保持 Zalo App 開啟",
         "succeeded": "已完成",
         "partial": "已完成，部分聊天失敗",
         "failed": "失敗"
+      },
+      "phoneError": {
+        "rejected": "你已取消同步。",
+        "busy": "手機正在進行其他同步或備份，請稍後再試。",
+        "lowStorage": "手機儲存空間不足。",
+        "loggedOut": "手機上的 Zalo 已登出。",
+        "timeout": "手機未及時回應。請開啟 Zalo App 後再試。",
+        "transfer": "手機無法傳送訊息，請再試一次。"
       }
     }
   },

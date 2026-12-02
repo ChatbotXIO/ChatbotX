@@ -5947,7 +5947,7 @@
       "description": "Bu hesabın bire bir Zalo sohbetlerini kişiler ve orijinal zamanlarla birlikte gelen kutusuna aktarır.",
       "noteWindow": "90 güne kadar geriye gider. Grup sohbetleri atlanır. Ne kadar geriye gidileceğine Zalo karar verir.",
       "noteNoAutomation": "Eski mesajlar akışları, anahtar kelime kurallarını, yapay zekâ yanıtlarını veya bildirimleri asla başlatmaz ve mevcut mesajlar çoğaltılmaz.",
-      "noteListener": "Senkronizasyon hesap bağlıyken çalışır ve bir dakika içinde başlar.",
+      "noteListener": "Bu Zalo hesabıyla oturum açmış telefon gerekir: senkronizasyonu Zalo uygulamasında onaylarsınız. Hesap bağlıyken bir dakika içinde başlar.",
       "aiReads": "Yapay zekânın eski mesajları okumasına izin ver",
       "start": "Senkronizasyonu başlat",
       "startAgain": "Yeniden senkronize et",
@@ -5956,13 +5956,21 @@
       "started": "Eski mesaj senkronizasyonu başladı",
       "stopped": "Eski mesaj senkronizasyonu durduruldu",
       "counts": "{contacts} kişi ve {messages} mesaj aktarıldı",
-      "reachedBack": "{date} tarihine kadar gidildi",
       "status": {
         "waiting": "Hesabın bağlanması bekleniyor",
-        "running": "Senkronize ediliyor…",
+        "confirmOnPhone": "Telefonda Zalo uygulamasını açın ve “Sync now” düğmesine dokunun",
+        "running": "Senkronize ediliyor, lütfen Zalo uygulamasını açık tutun",
         "succeeded": "Tamamlandı",
         "partial": "Tamamlandı, bazı sohbetler başarısız",
         "failed": "Başarısız"
+      },
+      "phoneError": {
+        "rejected": "Senkronizasyonu iptal ettiniz.",
+        "busy": "Telefon başka bir senkronizasyon veya yedeklemeyle meşgul. Daha sonra tekrar deneyin.",
+        "lowStorage": "Telefonun depolama alanı azaldı.",
+        "loggedOut": "Telefonda Zalo oturumu kapatıldı.",
+        "timeout": "Telefon zamanında yanıt vermedi. Zalo uygulamasını açıp tekrar deneyin.",
+        "transfer": "Telefon mesajları gönderemedi. Tekrar deneyin."
       }
     }
   },

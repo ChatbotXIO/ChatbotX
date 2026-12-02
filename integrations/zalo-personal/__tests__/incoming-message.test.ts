@@ -275,3 +275,110 @@ describe("toIncomingMessage", () => {
     expect(message.text).toBe("Nhà")
   })
 })
+
+describe("toIncomingMessage, Zalo media links", () => {
+  const stored = {
+    originPath: "workspace/1/abc",
+    mimeType: "image/jpeg",
+    size: 4,
+    optimized: false,
+  }
+
+  it("downloads a JPEG XL photo as JPEG, the way Zalo Web shows it", async () => {
+    guardedGet.mockResolvedValue(answer("image/jpeg"))
+    storeIncomingImage.mockResolvedValue(stored)
+    await toIncomingMessage(
+      ctx,
+      payload({
+        msgType: "chat.photo",
+        content: {
+          href: "https://photo-stal-1.zdn.vn/no/jxl/ab/photo.jxl?jxlstatus=1",
+        },
+      }),
+    )
+    expect(guardedGet).toHaveBeenCalledTimes(1)
+    expect(guardedGet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        start: "https://photo-stal-1.zdn.vn/no/jpg/ab/photo.jpg",
+      }),
+    )
+  })
+
+  it("keeps a JPEG XL copy only when no other link answers", async () => {
+    guardedGet
+      .mockResolvedValueOnce(answer("text/html", 500))
+      .mockResolvedValueOnce(answer("image/jxl"))
+    storeIncomingImage.mockResolvedValue({ ...stored, mimeType: "image/jxl" })
+    const message = await toIncomingMessage(
+      ctx,
+      payload({
+        msgType: "chat.photo",
+        content: { href: "https://photo-stal-1.zdn.vn/no/jxl/ab/photo.jxl" },
+      }),
+    )
+    expect(guardedGet).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        start: "https://photo-stal-1.zdn.vn/no/jxl/ab/photo.jxl",
+      }),
+    )
+    expect(message.attachments).toHaveLength(1)
+  })
+
+  it("falls back to the thumbnail of a photo whose full size is gone", async () => {
+    guardedGet
+      .mockResolvedValueOnce(answer("text/html", 404))
+      .mockResolvedValueOnce(answer("image/jpeg"))
+    storeIncomingImage.mockResolvedValue(stored)
+    const message = await toIncomingMessage(
+      ctx,
+      payload({
+        msgType: "chat.photo",
+        content: {
+          href: "https://photo.zdn.vn/jpg/full.jpg",
+          thumb: "https://photo.zdn.vn/jpg/thumb.jpg",
+        },
+      }),
+    )
+    expect(guardedGet).toHaveBeenLastCalledWith(
+      expect.objectContaining({ start: "https://photo.zdn.vn/jpg/thumb.jpg" }),
+    )
+    expect(message.attachments).toEqual([
+      expect.objectContaining({ originPath: "workspace/1/abc" }),
+    ])
+  })
+
+  it("says the photo expired when Zalo no longer has any copy", async () => {
+    guardedGet.mockImplementation(async () => answer("text/html", 404))
+    const message = await toIncomingMessage(
+      ctx,
+      payload({
+        msgType: "chat.photo",
+        content: {
+          title: "Mẫu mới",
+          href: "https://photo.zdn.vn/jxl/old.jxl",
+          thumb: "https://photo.zdn.vn/jxl/old-thumb.jxl",
+        },
+      }),
+    )
+    expect(message.attachments ?? []).toEqual([])
+    expect(message.text).toBe("[Ảnh đã hết hạn trên Zalo]\nMẫu mới")
+    expect(storeIncomingImage).not.toHaveBeenCalled()
+  })
+
+  it("keeps the link when the download fails for another reason", async () => {
+    guardedGet.mockImplementation(async () => answer("text/html", 503))
+    const message = await toIncomingMessage(
+      ctx,
+      payload({
+        msgType: "chat.photo",
+        content: { href: "https://photo.zdn.vn/jpg/new.jpg" },
+      }),
+    )
+    expect(message.attachments).toEqual([
+      expect.objectContaining({
+        originPath: "https://photo.zdn.vn/jpg/new.jpg",
+      }),
+    ])
+  })
+})

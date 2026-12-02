@@ -20,6 +20,7 @@ import {
   toStoredMediaFields,
 } from "@chatbotx.io/utils/store-incoming-image"
 import { logger } from "../../lib/logger"
+import { isJxlUrl, toJpgUrl } from "../../lib/media-url"
 import { ownSendKey } from "../../lib/own-sends"
 import {
   type ZaloPersonalAuthValue,
@@ -124,14 +125,19 @@ const toStoredMimeType = (remote: string, fallback: string): string => {
     : mimeType
 }
 
+type DownloadedMedia = { bytes: Buffer; contentType: string }
+
+/** Statuses meaning Zalo no longer has the file: its CDN expires old media. */
+const GONE_STATUSES = new Set([404, 410])
+
 /**
  * The URL comes from the message, which the sender controls, so the download
  * goes through the SSRF-vetted GET: no private addresses, every redirect
- * re-checked. `null` when it cannot be downloaded or is too large.
+ * re-checked. `media` is `null` when it cannot be downloaded or is empty.
  */
 const downloadIncomingMedia = async (
   url: string,
-): Promise<{ bytes: Buffer; contentType: string } | null> => {
+): Promise<{ media: DownloadedMedia | null; status: number }> => {
   const { response } = await guardedGet({
     start: url,
     headers: { accept: "*/*" },
@@ -141,7 +147,7 @@ const downloadIncomingMedia = async (
   })
   if (!response.ok) {
     await response.body?.cancel().catch(() => undefined)
-    return null
+    return { media: null, status: response.status }
   }
   const bytes = await readCapped(
     response,
@@ -149,33 +155,65 @@ const downloadIncomingMedia = async (
     () => new Error("Zalo media is too large to copy"),
   )
   if (bytes.length === 0) {
-    return null
+    return { media: null, status: response.status }
   }
   return {
-    bytes,
-    contentType: baseContentType(response.headers.get("content-type")),
+    media: {
+      bytes,
+      contentType: baseContentType(response.headers.get("content-type")),
+    },
+    status: response.status,
   }
+}
+
+/**
+ * The first candidate that downloads, preferring one a browser can show: a
+ * JPEG XL file is kept only when nothing else answers. `gone` when Zalo
+ * answered "not found" for every candidate.
+ */
+const downloadFirst = async (
+  urls: string[],
+): Promise<{ media: DownloadedMedia | null; gone: boolean }> => {
+  let jxlFallback: DownloadedMedia | null = null
+  let gone = urls.length > 0
+  for (const url of urls) {
+    const { media, status } = await downloadIncomingMedia(url)
+    gone &&= !media && GONE_STATUSES.has(status)
+    if (!media) {
+      continue
+    }
+    const isJxl = media.contentType === "image/jxl" || isJxlUrl(url)
+    if (!isJxl) {
+      return { media, gone: false }
+    }
+    jxlFallback ??= media
+  }
+  return { media: jxlFallback, gone }
 }
 
 /**
  * Copies Zalo media into our storage. Zalo's CDN links are public but expire,
  * so the copy is what the inbox keeps; if it cannot be made (too large, Zalo
  * slow), the message still lands with the CDN link instead of being lost.
+ * `null` when Zalo no longer has the file at all (an old message).
  */
+
 const toAttachment = async (
   ctx: Context<ZaloPersonalAuthValue>,
   input: {
     sourceId: string
-    url: string
+    /** Links to try, best first; the first one is kept if none downloads. */
+    urls: string[]
     fileType: IncomingFileType
     name?: string
     size?: number
     width?: number
     height?: number
   },
-): Promise<IncomingAttachment> => {
+): Promise<IncomingAttachment | null> => {
+  const url = input.urls[0] as string
   const extension =
-    extensionOf(input.name) ?? extensionOf(new URL(input.url).pathname)
+    extensionOf(input.name) ?? extensionOf(new URL(url).pathname)
   const fallbackMime =
     (extension ? EXTENSION_MIME_TYPES[extension] : undefined) ??
     DEFAULT_MIME[input.fileType]
@@ -183,8 +221,8 @@ const toAttachment = async (
     sourceId: input.sourceId,
     fileType: input.fileType,
     mimeType: fallbackMime,
-    originPath: input.url,
-    url: input.url,
+    originPath: url,
+    url,
     size: input.size ?? 0,
     ...(input.width && input.height
       ? { width: input.width, height: input.height }
@@ -195,9 +233,9 @@ const toAttachment = async (
     return linked
   }
   try {
-    const fetched = await downloadIncomingMedia(input.url)
+    const { media: fetched, gone } = await downloadFirst(input.urls)
     if (!fetched) {
-      return linked
+      return gone ? null : linked
     }
     // Zalo's CDN often answers `application/octet-stream`; the type from the
     // message kind is more useful then.
@@ -227,6 +265,19 @@ const toAttachment = async (
   }
 }
 
+/**
+ * What the inbox shows for media Zalo has already deleted (its CDN keeps old
+ * photos and files a few weeks; old message sync reaches further back). The
+ * channel only exists in Vietnam, so the notice is Vietnamese, like Zalo's.
+ */
+const EXPIRED_MEDIA_TEXT: Record<IncomingFileType, string> = {
+  image: "[Ảnh đã hết hạn trên Zalo]",
+  gif: "[Ảnh đã hết hạn trên Zalo]",
+  video: "[Video đã hết hạn trên Zalo]",
+  audio: "[Tin nhắn thoại đã hết hạn trên Zalo]",
+  file: "[Tệp đã hết hạn trên Zalo]",
+}
+
 const textMessage = (
   base: Omit<IncomingMessage, "contentType">,
   text: string,
@@ -240,9 +291,17 @@ const mediaMessage = async (
 ): Promise<IncomingMessage> => {
   const content = readAttachmentContent(payload.content)
   const params = content.params ?? {}
-  // Photos carry an HD link in `params.hd`; `href` is the normal size.
-  const url = [asString(params.hd), content.href].find(isHttpsUrl)
-  if (!url) {
+  // Photos carry an HD link in `params.hd` (or `rawUrl`); `href` is the
+  // normal size and `thumb` a small copy, the last resort for an old photo.
+  // JPEG XL links go JPEG first (see `lib/media-url.ts`).
+  const links = [
+    asString(params.hd),
+    asString(params.rawUrl),
+    content.href,
+    ...(fileType === "image" ? [content.thumb] : []),
+  ].filter(isHttpsUrl)
+  const urls = [...new Set([...links.map(toJpgUrl), ...links])]
+  if (urls.length === 0) {
     return textMessage(base, `[${payload.msgType}]`)
   }
   const name =
@@ -251,7 +310,7 @@ const mediaMessage = async (
       : undefined
   const attachment = await toAttachment(ctx, {
     sourceId: payload.msgId,
-    url,
+    urls,
     fileType,
     name,
     size: asNumber(params.fileSize),
@@ -263,6 +322,10 @@ const mediaMessage = async (
     fileType === "image" || fileType === "video"
       ? (content.title ?? content.description)
       : undefined
+  if (!attachment) {
+    const notice = EXPIRED_MEDIA_TEXT[fileType]
+    return textMessage(base, caption ? `${notice}\n${caption}` : notice)
+  }
   return {
     ...base,
     contentType: contentTypes.enum.text,

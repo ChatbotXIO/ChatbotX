@@ -5924,7 +5924,7 @@
       "description": "Importa as conversas 1:1 do Zalo desta conta para a caixa de entrada, com os contatos e os horários originais.",
       "noteWindow": "Volta até 90 dias. Conversas em grupo são ignoradas. Até onde volta depende do Zalo.",
       "noteNoAutomation": "Mensagens antigas nunca iniciam fluxos, regras de palavras-chave, respostas de IA ou notificações, e mensagens existentes não são duplicadas.",
-      "noteListener": "A sincronização roda enquanto a conta está conectada e começa em até um minuto.",
+      "noteListener": "Precisa do celular com esta conta do Zalo: você confirma a sincronização no app Zalo. Ela começa em até um minuto enquanto a conta está conectada.",
       "aiReads": "Permitir que a IA leia as mensagens antigas",
       "start": "Iniciar sincronização",
       "startAgain": "Sincronizar novamente",
@@ -5933,13 +5933,21 @@
       "started": "Sincronização de mensagens antigas iniciada",
       "stopped": "Sincronização de mensagens antigas interrompida",
       "counts": "{contacts} contatos e {messages} mensagens importados",
-      "reachedBack": "Chegou até {date}",
       "status": {
         "waiting": "Aguardando a conta conectar",
-        "running": "Sincronizando…",
+        "confirmOnPhone": "Abra o app Zalo no celular e toque em “Sync now”",
+        "running": "Sincronizando, mantenha o app Zalo aberto",
         "succeeded": "Concluído",
         "partial": "Concluído, algumas conversas falharam",
         "failed": "Falhou"
+      },
+      "phoneError": {
+        "rejected": "Você cancelou a sincronização.",
+        "busy": "O celular está ocupado com outra sincronização ou backup. Tente mais tarde.",
+        "lowStorage": "O celular está com pouco armazenamento.",
+        "loggedOut": "O Zalo está desconectado no celular.",
+        "timeout": "O celular não respondeu a tempo. Abra o app Zalo e tente de novo.",
+        "transfer": "O celular não conseguiu enviar as mensagens. Tente de novo."
       }
     }
   },

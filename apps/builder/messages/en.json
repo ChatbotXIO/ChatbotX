@@ -6680,7 +6680,7 @@
       "description": "Import this account's 1:1 Zalo chats into the inbox, with the contacts and the original times.",
       "noteWindow": "Goes back up to 90 days. Group chats are skipped. How far back Zalo answers is up to Zalo.",
       "noteNoAutomation": "Old messages never start flows, keyword rules, AI replies or notifications, and messages already in the inbox are not duplicated.",
-      "noteListener": "The sync runs while the account is connected and starts within a minute.",
+      "noteListener": "Needs the phone with this Zalo account: you confirm the sync in the Zalo app. It starts within a minute while the account is connected.",
       "aiReads": "Let the AI read the old messages",
       "start": "Start sync",
       "startAgain": "Sync again",
@@ -6689,13 +6689,21 @@
       "started": "Old message sync started",
       "stopped": "Old message sync stopped",
       "counts": "{contacts} contacts and {messages} messages imported",
-      "reachedBack": "Reached back to {date}",
       "status": {
         "waiting": "Waiting for the account to connect",
-        "running": "Syncing…",
+        "confirmOnPhone": "Open the Zalo app on the phone and tap “Sync now”",
+        "running": "Syncing, please keep the Zalo app open",
         "succeeded": "Done",
         "partial": "Done, some chats failed",
         "failed": "Failed"
+      },
+      "phoneError": {
+        "rejected": "You cancelled the sync.",
+        "busy": "The phone is busy with another sync or backup. Try again later.",
+        "lowStorage": "The phone is low on storage.",
+        "loggedOut": "Zalo is logged out on the phone.",
+        "timeout": "The phone did not answer in time. Open the Zalo app and try again.",
+        "transfer": "The phone could not send the messages. Try again."
       }
     }
   },

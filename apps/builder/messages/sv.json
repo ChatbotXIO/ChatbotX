@@ -8777,7 +8777,7 @@
       "description": "Importerar kontots 1:1-chattar i Zalo till inkorgen, med kontakterna och de ursprungliga tiderna.",
       "noteWindow": "Går upp till 90 dagar tillbaka. Gruppchattar hoppas över. Hur långt tillbaka avgörs av Zalo.",
       "noteNoAutomation": "Gamla meddelanden startar aldrig flöden, nyckelordsregler, AI-svar eller aviseringar, och befintliga meddelanden dubbleras inte.",
-      "noteListener": "Synkroniseringen körs medan kontot är anslutet och startar inom en minut.",
+      "noteListener": "Kräver telefonen med det här Zalo-kontot: du bekräftar synkroniseringen i Zalo-appen. Den startar inom en minut medan kontot är anslutet.",
       "aiReads": "Låt AI läsa de gamla meddelandena",
       "start": "Starta synkronisering",
       "startAgain": "Synkronisera igen",
@@ -8786,13 +8786,21 @@
       "started": "Synkronisering av gamla meddelanden startad",
       "stopped": "Synkronisering av gamla meddelanden stoppad",
       "counts": "{contacts} kontakter och {messages} meddelanden importerade",
-      "reachedBack": "Nådde tillbaka till {date}",
       "status": {
         "waiting": "Väntar på att kontot ansluter",
-        "running": "Synkroniserar…",
+        "confirmOnPhone": "Öppna Zalo-appen på telefonen och tryck på “Sync now”",
+        "running": "Synkroniserar, håll Zalo-appen öppen",
         "succeeded": "Klart",
         "partial": "Klart, vissa chattar misslyckades",
         "failed": "Misslyckades"
+      },
+      "phoneError": {
+        "rejected": "Du avbröt synkroniseringen.",
+        "busy": "Telefonen är upptagen med en annan synkronisering eller säkerhetskopiering. Försök igen senare.",
+        "lowStorage": "Telefonen har ont om lagringsutrymme.",
+        "loggedOut": "Zalo är utloggat på telefonen.",
+        "timeout": "Telefonen svarade inte i tid. Öppna Zalo-appen och försök igen.",
+        "transfer": "Telefonen kunde inte skicka meddelandena. Försök igen."
       }
     }
   },

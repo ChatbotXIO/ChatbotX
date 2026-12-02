@@ -1785,7 +1785,7 @@ chatbotx zalo-personal delete <id>
 chatbotx zalo-personal find-user <id> --phoneNumber 0912345678
 chatbotx zalo-personal send-friend-request <id> --userId <zaloUserId> --message "Chào bạn"
 chatbotx zalo-personal history-sync set <id> --enabled true   # import old 1:1 chats (90 days); --aiReadsSyncedHistory true to let the AI read them
-chatbotx zalo-personal history-sync get <id>                  # progress: run.status, importedMessageCount, oldestSyncedAt
+chatbotx zalo-personal history-sync get <id>                  # progress: run.phase, run.status, chatsDone/chatsTotal, importedMessageCount
 ```
 
 The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.

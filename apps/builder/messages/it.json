@@ -5947,7 +5947,7 @@
       "description": "Importa le chat Zalo 1:1 di questo account nella posta in arrivo, con i contatti e gli orari originali.",
       "noteWindow": "Risale fino a 90 giorni. Le chat di gruppo vengono saltate. Quanto indietro dipende da Zalo.",
       "noteNoAutomation": "I messaggi vecchi non avviano mai flussi, regole di parole chiave, risposte IA o notifiche, e i messaggi esistenti non vengono duplicati.",
-      "noteListener": "La sincronizzazione funziona mentre l'account è connesso e parte entro un minuto.",
+      "noteListener": "Serve il telefono con questo account Zalo: confermi la sincronizzazione nell'app Zalo. Parte entro un minuto mentre l'account è connesso.",
       "aiReads": "Consenti all'IA di leggere i messaggi vecchi",
       "start": "Avvia sincronizzazione",
       "startAgain": "Sincronizza di nuovo",
@@ -5956,13 +5956,21 @@
       "started": "Sincronizzazione dei messaggi vecchi avviata",
       "stopped": "Sincronizzazione dei messaggi vecchi interrotta",
       "counts": "{contacts} contatti e {messages} messaggi importati",
-      "reachedBack": "Arrivato fino al {date}",
       "status": {
         "waiting": "In attesa che l'account si connetta",
-        "running": "Sincronizzazione…",
+        "confirmOnPhone": "Apri l'app Zalo sul telefono e tocca “Sync now”",
+        "running": "Sincronizzazione in corso, tieni aperta l'app Zalo",
         "succeeded": "Completato",
         "partial": "Completato, alcune chat non riuscite",
         "failed": "Non riuscito"
+      },
+      "phoneError": {
+        "rejected": "Hai annullato la sincronizzazione.",
+        "busy": "Il telefono è occupato con un'altra sincronizzazione o un backup. Riprova più tardi.",
+        "lowStorage": "Lo spazio di archiviazione del telefono è quasi esaurito.",
+        "loggedOut": "Zalo è disconnesso sul telefono.",
+        "timeout": "Il telefono non ha risposto in tempo. Apri l'app Zalo e riprova.",
+        "transfer": "Il telefono non è riuscito a inviare i messaggi. Riprova."
       }
     }
   },

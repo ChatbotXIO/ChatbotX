@@ -5947,7 +5947,7 @@
       "description": "Importeert de 1-op-1 Zalo-chats van dit account in de inbox, met de contacten en de oorspronkelijke tijden.",
       "noteWindow": "Gaat tot 90 dagen terug. Groepschats worden overgeslagen. Hoe ver terug bepaalt Zalo.",
       "noteNoAutomation": "Oude berichten starten nooit flows, trefwoordregels, AI-antwoorden of meldingen, en bestaande berichten worden niet dubbel opgeslagen.",
-      "noteListener": "De synchronisatie loopt zolang het account verbonden is en start binnen een minuut.",
+      "noteListener": "Vereist de telefoon met dit Zalo-account: je bevestigt de synchronisatie in de Zalo-app. Die start binnen een minuut zolang het account verbonden is.",
       "aiReads": "AI mag de oude berichten lezen",
       "start": "Synchronisatie starten",
       "startAgain": "Opnieuw synchroniseren",
@@ -5956,13 +5956,21 @@
       "started": "Synchronisatie van oude berichten gestart",
       "stopped": "Synchronisatie van oude berichten gestopt",
       "counts": "{contacts} contacten en {messages} berichten geïmporteerd",
-      "reachedBack": "Teruggegaan tot {date}",
       "status": {
         "waiting": "Wacht tot het account verbindt",
-        "running": "Synchroniseren…",
+        "confirmOnPhone": "Open de Zalo-app op de telefoon en tik op “Sync now”",
+        "running": "Bezig met synchroniseren, houd de Zalo-app open",
         "succeeded": "Klaar",
         "partial": "Klaar, sommige chats mislukt",
         "failed": "Mislukt"
+      },
+      "phoneError": {
+        "rejected": "Je hebt de synchronisatie geannuleerd.",
+        "busy": "De telefoon is bezig met een andere synchronisatie of back-up. Probeer het later opnieuw.",
+        "lowStorage": "De opslag van de telefoon is bijna vol.",
+        "loggedOut": "Zalo is op de telefoon uitgelogd.",
+        "timeout": "De telefoon reageerde niet op tijd. Open de Zalo-app en probeer het opnieuw.",
+        "transfer": "De telefoon kon de berichten niet versturen. Probeer het opnieuw."
       }
     }
   },

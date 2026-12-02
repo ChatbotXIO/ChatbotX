@@ -10,7 +10,13 @@ import {
   type ZaloPersonalAuthValue,
   type ZaloPersonalMessagePayload,
 } from "@chatbotx.io/integration-zalo-personal"
-import type { ZaloHistoryPage } from "@chatbotx.io/integration-zalo-personal/runtime"
+import {
+  PHONE_SYNC_CONVERSATIONS_PER_REQUEST,
+  type PhoneConversation,
+  type PhoneSyncClient,
+  PhoneSyncError,
+  type PhoneSyncStatus,
+} from "@chatbotx.io/integration-zalo-personal/runtime"
 import { zaloPersonalAuthSchema } from "@chatbotx.io/integration-zalo-personal/schema"
 import type { IncomingContact } from "@chatbotx.io/sdk"
 import { channelTypes } from "@chatbotx.io/utils/channel"
@@ -28,19 +34,27 @@ import { logger } from "../lib/logger"
 
 /**
  * Old message sync for a personal Zalo account (docs/zalo-personal.md, "Old
- * message sync"). Zalo hands old messages out only on the account's socket,
- * so the process that holds the listener drives the run: it asks for a page
- * (every chat mixed, newest first), writes it like the other coexist imports
- * (no flows, keywords, AI or notifications), and asks for the page before it,
- * until the page is empty, older than the window, or the page budget is spent.
+ * message sync"). Zalo keeps 1:1 history on the phone, not on its servers, so
+ * the run does what Zalo Web's "Đồng bộ tin nhắn" does: over the account's
+ * socket (so the process holding the listener drives it) it asks the phone
+ * for its chat list, the user taps "Đồng bộ ngay" on the phone, then it asks
+ * for those chats' messages in groups. Every batch is written like the other
+ * coexist imports (no flows, keywords, AI or notifications).
  */
 
 /** How far back a sync goes. */
 export const ZALO_HISTORY_WINDOW_MS = 90 * 24 * 60 * 60 * 1000
-/** Pages one run asks for, at most: a ceiling on time and on Zalo's patience. */
-export const ZALO_HISTORY_MAX_PAGES = 200
-/** Pause between two requests, so the account does not look like a scraper. */
-export const ZALO_HISTORY_PAGE_PAUSE_MS = 2000
+/** Claims of one run before it is given up (each one asks the phone again). */
+export const ZALO_HISTORY_MAX_ATTEMPTS = 3
+/** How often a running sync checks it still holds the account. */
+const HOLD_CHECK_MS = 5000
+
+/** `currentStep` values the builder turns into a status line. */
+export const ZALO_HISTORY_STEPS = {
+  requested: "phone_requested",
+  waitingConfirm: "phone_waiting_confirm",
+  receiving: "phone_receiving",
+} as const
 /** Media copies at once while a page is written. */
 const MEDIA_CONCURRENCY = 4
 
@@ -51,9 +65,7 @@ export type ZaloHistoryTarget = {
   workspaceId: string
 }
 
-export type ZaloHistorySource = {
-  requestHistory: (lastId: string | null) => Promise<ZaloHistoryPage>
-}
+export type ZaloHistorySource = { phoneSync: PhoneSyncClient }
 
 type PageResult = {
   importedContacts: number
@@ -73,11 +85,6 @@ type ImportScope = {
   idFactory: HistoricalIdFactory
   cutoff: number
 }
-
-const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms)
-  })
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "Unknown Zalo history error"
@@ -142,19 +149,19 @@ const toHistoricalMessages = async (
   )
 }
 
-/** Writes one page: its contacts, then each chat's messages. */
-export const importZaloHistoryPage = async (
+/** Writes one batch: its contacts, then each chat's messages. */
+export const importZaloHistoryMessages = async (
   scope: ImportScope,
-  page: ZaloHistoryPage,
+  messages: ZaloPersonalMessagePayload[],
 ): Promise<PageResult> => {
   // A message with no time cannot be placed in the conversation.
-  const dated = page.messages.filter(
+  const dated = messages.filter(
     (message) => message.ts != null && message.ts >= scope.cutoff,
   )
   const result: PageResult = {
     importedContacts: 0,
     importedMessages: 0,
-    skipped: page.messages.length - dated.length,
+    skipped: messages.length - dated.length,
     failed: 0,
   }
   const threads = groupByThread(dated)
@@ -256,18 +263,21 @@ const loadScope = async (
 }
 
 type RunTotals = {
-  pageNumber: number
+  conversations: number
+  conversationsDone: number
   importedContacts: number
   importedMessages: number
   skipped: number
   failed: number
 }
 
+type RunExpect = { status: "running"; claimToken: string | null }
+
 /** Ends the run from its totals: some failures make it `partial`, only failures `failed`. */
 const finishRun = async (
   runId: string,
   totals: RunTotals,
-  expect: { status: "running"; claimToken: string | null },
+  expect: RunExpect,
   error: string | undefined,
 ): Promise<void> => {
   if (totals.failed > 0 && totals.importedMessages + totals.skipped > 0) {
@@ -285,10 +295,80 @@ const finishRun = async (
   await coexistService.markSucceeded({ runId, expect })
 }
 
+const STEP_BY_STATUS: Record<PhoneSyncStatus, string> = {
+  requested: ZALO_HISTORY_STEPS.requested,
+  waiting_confirm: ZALO_HISTORY_STEPS.waitingConfirm,
+  confirmed: ZALO_HISTORY_STEPS.receiving,
+  receiving: ZALO_HISTORY_STEPS.receiving,
+}
+
+/** A phone answer that asking again will not change. */
+const isFinalPhoneFailure = (error: unknown): error is PhoneSyncError =>
+  error instanceof PhoneSyncError &&
+  error.reason !== "aborted" &&
+  error.reason !== "request_failed"
+
+/** Writes progress; `false` when the run was turned off or taken over. */
+type Progress = (
+  fields: Parameters<typeof coexistService.updateProgress>[0]["fields"],
+) => Promise<boolean>
+
+const syncConversations = async (input: {
+  scope: ImportScope
+  phoneSync: PhoneSyncClient
+  conversations: PhoneConversation[]
+  totals: RunTotals
+  progress: Progress
+  onStatus: (status: PhoneSyncStatus) => void
+  signal: AbortSignal
+  now: number
+}): Promise<string | undefined> => {
+  let lastError: string | undefined
+  const { totals } = input
+  for (
+    let index = 0;
+    index < input.conversations.length;
+    index += PHONE_SYNC_CONVERSATIONS_PER_REQUEST
+  ) {
+    const group = input.conversations.slice(
+      index,
+      index + PHONE_SYNC_CONVERSATIONS_PER_REQUEST,
+    )
+    await input.phoneSync.fetchMessages({
+      conversations: group,
+      fromTs: input.scope.cutoff,
+      toTs: input.now,
+      onStatus: input.onStatus,
+      signal: input.signal,
+      onMessages: async (messages) => {
+        const written = await importZaloHistoryMessages(input.scope, messages)
+        totals.importedContacts += written.importedContacts
+        totals.importedMessages += written.importedMessages
+        totals.skipped += written.skipped
+        totals.failed += written.failed
+        lastError = written.error ?? lastError
+        await input.progress({
+          importedContactCount: totals.importedContacts,
+          importedMessageCount: totals.importedMessages,
+          skippedCount: totals.skipped,
+          failedCount: totals.failed,
+          currentError: lastError ?? null,
+        })
+      },
+    })
+    totals.conversationsDone += group.length
+    const kept = await input.progress({ currentScan: totals.conversationsDone })
+    if (!kept) {
+      return lastError
+    }
+  }
+  return lastError
+}
+
 /**
- * Claims and drives one run to its end. Returns early (the run goes back to
- * `init`, its cursor kept) when the listener stops or Zalo stops answering:
- * the next process to hold the account resumes it.
+ * Claims and drives one run to its end. Goes back to `init` (resumed by the
+ * next process holding the account) when the listener moves; ends `failed`
+ * when the phone refuses, never answers, or the attempts are spent.
  */
 export const runZaloPersonalHistorySync = async (input: {
   runId: string
@@ -297,16 +377,24 @@ export const runZaloPersonalHistorySync = async (input: {
   /** False once this process no longer holds the account. */
   isHeld: () => boolean
   now?: () => number
-  pause?: (ms: number) => Promise<void>
 }): Promise<void> => {
   const now = input.now ?? Date.now
-  const pause = input.pause ?? sleep
   const run = await coexistService.claimRunWithNewToken({ runId: input.runId })
   if (!run) {
     return
   }
-  const expect = { status: "running" as const, claimToken: run.claimToken }
-  const scope = await loadScope(input.target, run, now())
+  const expect: RunExpect = { status: "running", claimToken: run.claimToken }
+  const attempts = (run.attempts ?? 0) + 1
+  if (attempts > ZALO_HISTORY_MAX_ATTEMPTS) {
+    await coexistService.markFailed({
+      runId: run.id,
+      currentError: "Zalo history sync gave up after several attempts",
+      expect,
+    })
+    return
+  }
+  const startedAt = now()
+  const scope = await loadScope(input.target, run, startedAt)
   if (!scope) {
     await coexistService.markFailed({
       runId: run.id,
@@ -316,79 +404,99 @@ export const runZaloPersonalHistorySync = async (input: {
     return
   }
 
+  const abort = new AbortController()
+  let turnedOff = false
+  const progress: Progress = async (fields) => {
+    const kept = await coexistService.updateProgress({
+      runId: run.id,
+      fields: { ...fields, lastHeartbeatAt: new Date() },
+      expect,
+    })
+    if (kept === 0) {
+      turnedOff = true
+      abort.abort()
+    }
+    return kept > 0
+  }
+  const holdCheck = setInterval(() => {
+    if (!input.isHeld()) {
+      abort.abort()
+    }
+  }, HOLD_CHECK_MS)
+  let lastStep: string | null = null
+  const onStatus = (status: PhoneSyncStatus) => {
+    const step = STEP_BY_STATUS[status]
+    if (step === lastStep) {
+      return
+    }
+    lastStep = step
+    progress({ currentStep: step }).catch((error: unknown) => {
+      logger.warn({ err: error, runId: run.id }, "Saving Zalo sync step failed")
+    })
+  }
+
   const totals: RunTotals = {
-    pageNumber: run.currentPageNumber ?? 0,
+    conversations: 0,
+    conversationsDone: 0,
     importedContacts: run.importedContactCount ?? 0,
     importedMessages: run.importedMessageCount ?? 0,
     skipped: run.skippedCount ?? 0,
     failed: run.failedCount ?? 0,
   }
-  let cursor = run.resumeCursor ?? null
-  let lastError: string | undefined
-
-  while (totals.pageNumber < ZALO_HISTORY_MAX_PAGES) {
-    if (!input.isHeld()) {
-      await coexistService.resetForRetry({
-        runId: run.id,
-        currentError: "The Zalo listener moved; resuming",
-        expect,
-      })
-      return
-    }
-    let page: ZaloHistoryPage
-    try {
-      page = await input.source.requestHistory(cursor)
-    } catch (error) {
-      await coexistService.resetForRetry({
-        runId: run.id,
-        currentError: errorText(error),
-        expect,
-      })
-      return
-    }
-    if (page.rawCount === 0 || !page.oldest) {
-      break
-    }
-
-    const written = await importZaloHistoryPage(scope, page)
-    totals.pageNumber += 1
-    totals.importedContacts += written.importedContacts
-    totals.importedMessages += written.importedMessages
-    totals.skipped += written.skipped
-    totals.failed += written.failed
-    lastError = written.error ?? lastError
-
-    const reachedEnd =
-      page.oldest.msgId === cursor ||
-      (page.oldest.ts !== null && page.oldest.ts < scope.cutoff)
-    cursor = page.oldest.msgId
-    const kept = await coexistService.updateProgress({
-      runId: run.id,
-      fields: {
-        importedContactCount: totals.importedContacts,
-        importedMessageCount: totals.importedMessages,
+  try {
+    await progress({ attempts, currentError: null })
+    const listed = await input.source.phoneSync.listConversations({
+      fromTs: scope.cutoff,
+      toTs: startedAt,
+      onStatus,
+      signal: abort.signal,
+    })
+    totals.conversations = listed.conversations.length
+    totals.skipped += listed.unresolved
+    if (
+      !(await progress({
+        totalScan: totals.conversations,
+        currentScan: 0,
         skippedCount: totals.skipped,
-        failedCount: totals.failed,
-        currentPageNumber: totals.pageNumber,
-        resumeCursor: cursor,
-        ...(page.oldest.ts === null
-          ? {}
-          : { lastSyncedAt: new Date(page.oldest.ts) }),
-        currentStep: `zalo page ${totals.pageNumber} processed`,
-        currentError: lastError ?? null,
-        lastHeartbeatAt: new Date(),
-      },
+      }))
+    ) {
+      return
+    }
+    const lastError = await syncConversations({
+      scope,
+      phoneSync: input.source.phoneSync,
+      conversations: listed.conversations,
+      totals,
+      progress,
+      onStatus,
+      signal: abort.signal,
+      now: startedAt,
+    })
+    if (!turnedOff) {
+      await finishRun(run.id, totals, expect, lastError)
+    }
+  } catch (error) {
+    if (turnedOff) {
+      return
+    }
+    if (isFinalPhoneFailure(error)) {
+      await coexistService.markFailed({
+        runId: run.id,
+        currentError: `phone:${error.reason}`,
+        expect,
+      })
+      return
+    }
+    logger.warn(
+      { err: error, runId: run.id },
+      "Zalo history sync stopped; it will be resumed",
+    )
+    await coexistService.resetForRetry({
+      runId: run.id,
+      currentError: errorText(error),
       expect,
     })
-    if (kept === 0) {
-      // Turned off, or claimed by another process: its writes win.
-      return
-    }
-    if (reachedEnd) {
-      break
-    }
-    await pause(ZALO_HISTORY_PAGE_PAUSE_MS)
+  } finally {
+    clearInterval(holdCheck)
   }
-
-  await finishRun(run.id, totals, expect, lastError)
 }

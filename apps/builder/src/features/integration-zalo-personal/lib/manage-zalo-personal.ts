@@ -270,6 +270,22 @@ export async function sendZaloPersonalFriendRequest(
 
 const HISTORY_CHANNEL = "zaloPersonal" as const
 
+/** The worker's `currentStep` once the phone is sending messages. */
+const RECEIVING_STEP = "phone_receiving"
+
+const toHistoryPhase = (run: {
+  status: string
+  currentStep: string | null
+}): NonNullable<ZaloPersonalHistorySyncResource["run"]>["phase"] => {
+  if (run.status === "init") {
+    return "waiting_listener"
+  }
+  if (run.status === "running") {
+    return run.currentStep === RECEIVING_STEP ? "syncing" : "waiting_phone"
+  }
+  return "done"
+}
+
 /**
  * Whether old message sync is on for an account, and its newest run. Shared
  * by the public API and the builder.
@@ -294,14 +310,15 @@ export async function getZaloPersonalHistorySync(
       ? {
           id: run.id,
           status: run.status,
+          phase: toHistoryPhase(run),
           startedAt: run.startedAt,
           finishedAt: run.finishedAt,
-          pagesRead: run.currentPageNumber,
+          chatsTotal: run.totalScan ?? 0,
+          chatsDone: run.currentScan ?? 0,
           importedContactCount: run.importedContactCount,
           importedMessageCount: run.importedMessageCount,
           skippedCount: run.skippedCount,
           failedCount: run.failedCount,
-          oldestSyncedAt: run.lastSyncedAt,
           error: run.currentError,
         }
       : null,

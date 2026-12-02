@@ -5947,7 +5947,7 @@
       "description": "Importa as conversas 1:1 do Zalo desta conta para a caixa de entrada, com os contactos e as horas originais.",
       "noteWindow": "Recua até 90 dias. As conversas de grupo são ignoradas. Até onde recua depende do Zalo.",
       "noteNoAutomation": "As mensagens antigas nunca iniciam fluxos, regras de palavras-chave, respostas de IA ou notificações, e as mensagens existentes não são duplicadas.",
-      "noteListener": "A sincronização corre enquanto a conta está ligada e começa dentro de um minuto.",
+      "noteListener": "Precisa do telemóvel com esta conta Zalo: confirma a sincronização na app Zalo. Começa dentro de um minuto enquanto a conta estiver ligada.",
       "aiReads": "Permitir que a IA leia as mensagens antigas",
       "start": "Iniciar sincronização",
       "startAgain": "Sincronizar novamente",
@@ -5956,13 +5956,21 @@
       "started": "Sincronização de mensagens antigas iniciada",
       "stopped": "Sincronização de mensagens antigas parada",
       "counts": "{contacts} contactos e {messages} mensagens importados",
-      "reachedBack": "Recuou até {date}",
       "status": {
         "waiting": "A aguardar que a conta se ligue",
-        "running": "A sincronizar…",
+        "confirmOnPhone": "Abra a app Zalo no telemóvel e toque em “Sync now”",
+        "running": "A sincronizar, mantenha a app Zalo aberta",
         "succeeded": "Concluído",
         "partial": "Concluído, algumas conversas falharam",
         "failed": "Falhou"
+      },
+      "phoneError": {
+        "rejected": "Cancelou a sincronização.",
+        "busy": "O telemóvel está ocupado com outra sincronização ou cópia de segurança. Tente mais tarde.",
+        "lowStorage": "O telemóvel tem pouco armazenamento.",
+        "loggedOut": "O Zalo terminou sessão no telemóvel.",
+        "timeout": "O telemóvel não respondeu a tempo. Abra a app Zalo e tente novamente.",
+        "transfer": "O telemóvel não conseguiu enviar as mensagens. Tente novamente."
       }
     }
   },

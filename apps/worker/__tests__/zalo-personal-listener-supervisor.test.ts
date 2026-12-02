@@ -81,7 +81,7 @@ const makeHarness = (capacity = 10): Harness => {
       return Promise.resolve<ZaloListenerHandle>({
         zaloUserId: uid,
         stop,
-        requestHistory: vi.fn(),
+        phoneSync: {} as never,
       })
     },
     isSessionError: (error) => error instanceof SessionError,

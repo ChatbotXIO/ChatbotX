@@ -103,11 +103,17 @@ export const zaloPersonalHistorySyncResource = z.object({
         .describe(
           "`init`: waiting for the account's listener (starts within a minute when the account is connected). `running`, then `succeeded`, `partial` (some chats failed, see `error`) or `failed`.",
         ),
+      phase: z
+        .enum(["waiting_listener", "waiting_phone", "syncing", "done"])
+        .describe(
+          "Where a run is: `waiting_listener` (the account's listener has not picked it up), `waiting_phone` (the user must open the Zalo app on the phone and tap “Đồng bộ ngay” / “Sync now”; asked again for each group of 30 chats unless the phone skips it), `syncing` (messages are arriving), `done` (the run ended; see `status`).",
+        ),
       startedAt: z.date().nullable(),
       finishedAt: z.date().nullable(),
-      pagesRead: z
+      chatsTotal: z
         .number()
-        .describe("Pages of old messages Zalo returned so far."),
+        .describe("1:1 chats on the phone within the window."),
+      chatsDone: z.number().describe("Chats whose messages were imported."),
       importedContactCount: z.number(),
       importedMessageCount: z.number(),
       skippedCount: z
@@ -116,11 +122,12 @@ export const zaloPersonalHistorySyncResource = z.object({
           "Messages already in the inbox, older than 90 days, or without a time.",
         ),
       failedCount: z.number().describe("Chats that could not be written."),
-      oldestSyncedAt: z
-        .date()
+      error: z
+        .string()
         .nullable()
-        .describe("Time of the oldest message reached so far."),
-      error: z.string().nullable(),
+        .describe(
+          "Why the run stopped. `phone:<reason>` when the phone ended it: `rejected` (the user cancelled on the phone), `phone_busy`, `phone_low_storage`, `phone_logged_out`, `confirm_timeout` (nobody tapped “Đồng bộ ngay” within 5 minutes), `batch_timeout`, `transfer_error`.",
+        ),
     })
     .nullable()
     .describe("The newest sync run, or null when none has run."),

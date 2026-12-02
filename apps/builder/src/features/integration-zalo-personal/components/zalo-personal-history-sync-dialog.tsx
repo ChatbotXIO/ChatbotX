@@ -14,7 +14,7 @@ import {
 import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
@@ -27,12 +27,30 @@ const POLL_INTERVAL_MS = 5000
 const LIVE_STATUSES = new Set(["init", "running"])
 
 const STATUS_KEYS: Record<string, string> = {
-  init: "zaloPersonal.historySync.status.waiting",
-  running: "zaloPersonal.historySync.status.running",
   succeeded: "zaloPersonal.historySync.status.succeeded",
   partial: "zaloPersonal.historySync.status.partial",
   failed: "zaloPersonal.historySync.status.failed",
 }
+
+/** While a run is live, its status line follows the phase. */
+const PHASE_KEYS: Record<string, string> = {
+  waiting_listener: "zaloPersonal.historySync.status.waiting",
+  waiting_phone: "zaloPersonal.historySync.status.confirmOnPhone",
+  syncing: "zaloPersonal.historySync.status.running",
+}
+
+/** `phone:<reason>` errors the worker writes, as readable messages. */
+const PHONE_ERROR_KEYS: Record<string, string> = {
+  rejected: "zaloPersonal.historySync.phoneError.rejected",
+  phone_busy: "zaloPersonal.historySync.phoneError.busy",
+  phone_low_storage: "zaloPersonal.historySync.phoneError.lowStorage",
+  phone_logged_out: "zaloPersonal.historySync.phoneError.loggedOut",
+  confirm_timeout: "zaloPersonal.historySync.phoneError.timeout",
+  batch_timeout: "zaloPersonal.historySync.phoneError.timeout",
+  transfer_error: "zaloPersonal.historySync.phoneError.transfer",
+}
+
+const PHONE_ERROR_PREFIX = "phone:"
 
 const isLive = (data: ZaloPersonalHistorySyncResource | undefined) =>
   Boolean(data?.run && LIVE_STATUSES.has(data.run.status))
@@ -168,8 +186,11 @@ export function ZaloPersonalHistorySyncDialog({
 
 function RunProgress({ run }: { run: Run }) {
   const t = useTranslations()
-  const format = useFormatter()
-  const statusKey = STATUS_KEYS[run.status] ?? STATUS_KEYS.failed
+  const statusKey =
+    PHASE_KEYS[run.phase] ?? STATUS_KEYS[run.status] ?? STATUS_KEYS.failed
+  const phoneErrorKey = run.error?.startsWith(PHONE_ERROR_PREFIX)
+    ? PHONE_ERROR_KEYS[run.error.slice(PHONE_ERROR_PREFIX.length)]
+    : undefined
   return (
     <div className="flex flex-col gap-1 rounded-md border p-3">
       <div className="flex items-center gap-2 font-medium">
@@ -184,16 +205,11 @@ function RunProgress({ run }: { run: Run }) {
           messages: run.importedMessageCount,
         })}
       </div>
-      {run.oldestSyncedAt && (
-        <div className="text-muted-foreground">
-          {t("zaloPersonal.historySync.reachedBack", {
-            date: format.dateTime(run.oldestSyncedAt, { dateStyle: "medium" }),
-          })}
-        </div>
-      )}
       {run.error && run.status !== "succeeded" && (
         <Alert variant="destructive">
-          <AlertDescription>{run.error}</AlertDescription>
+          <AlertDescription>
+            {phoneErrorKey ? t(phoneErrorKey) : run.error}
+          </AlertDescription>
         </Alert>
       )}
     </div>

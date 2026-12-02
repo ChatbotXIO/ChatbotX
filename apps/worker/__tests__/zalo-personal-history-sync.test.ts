@@ -36,6 +36,19 @@ vi.mock("@chatbotx.io/integration-zalo-personal", () => ({
   toZaloPersonalIncomingMessage: mocks.toIncomingMessage,
 }))
 
+vi.mock("@chatbotx.io/integration-zalo-personal/runtime", () => {
+  class PhoneSyncError extends Error {
+    readonly reason: string
+
+    constructor(reason: string, message: string) {
+      super(message)
+      this.reason = reason
+    }
+  }
+  // Two chats per request keeps the grouping visible in a small test.
+  return { PhoneSyncError, PHONE_SYNC_CONVERSATIONS_PER_REQUEST: 2 }
+})
+
 vi.mock("@chatbotx.io/integration-zalo-personal/schema", () => ({
   zaloPersonalAuthSchema: { parse: (value: unknown) => value },
 }))
@@ -51,66 +64,92 @@ vi.mock("../src/integration/handlers/coexist/bulk-historical-import", () => ({
   createHistoricalIdFactory: vi.fn(() => () => "historical-id"),
 }))
 
-const { runZaloPersonalHistorySync, ZALO_HISTORY_WINDOW_MS } = await import(
-  "../src/zalo-personal/history-sync"
+const {
+  runZaloPersonalHistorySync,
+  ZALO_HISTORY_WINDOW_MS,
+  ZALO_HISTORY_STEPS,
+} = await import("../src/zalo-personal/history-sync")
+const { PhoneSyncError } = await import(
+  "@chatbotx.io/integration-zalo-personal/runtime"
 )
 
 const NOW = Date.parse("2026-12-01T00:00:00Z")
 const DAY = 24 * 60 * 60 * 1000
 const target = { id: "zp-1", workspaceId: "ws-1" }
 
-const message = (
-  msgId: string,
-  threadId: string,
-  ts: number,
-  extra: Record<string, unknown> = {},
-) => ({
+const message = (msgId: string, threadId: string, ts: number) => ({
   kind: "message" as const,
   msgId,
   threadId,
   fromSelf: false,
-  senderName: `Name ${threadId}`,
+  senderName: null,
   ts,
   msgType: "webchat",
   content: `text ${msgId}`,
-  ...extra,
 })
 
-const page = (messages: ReturnType<typeof message>[], rawCount?: number) => {
-  const oldest = messages.reduce<{ msgId: string; ts: number } | null>(
-    (current, item) =>
-      !current || item.ts < current.ts
-        ? { msgId: item.msgId, ts: item.ts }
-        : current,
-    null,
-  )
-  return { messages, rawCount: rawCount ?? messages.length, oldest }
-}
+type Message = ReturnType<typeof message>
+type Status = "requested" | "waiting_confirm" | "confirmed" | "receiving"
+
+/** The phone: its chats, and each chat's messages by uid. */
+const fakePhone = (
+  chats: Record<string, Message[]>,
+  options: { unresolved?: number } = {},
+) => ({
+  listConversations: vi.fn((input: { onStatus?: (status: Status) => void }) => {
+    input.onStatus?.("requested")
+    input.onStatus?.("waiting_confirm")
+    input.onStatus?.("confirmed")
+    return Promise.resolve({
+      conversations: Object.keys(chats).map((uid, index) => ({
+        globalId: `G-${uid}`,
+        uid,
+        lastTs: NOW - index,
+      })),
+      unresolved: options.unresolved ?? 0,
+    })
+  }),
+  fetchMessages: vi.fn(
+    async (input: {
+      conversations: { uid: string }[]
+      onMessages: (messages: Message[]) => Promise<void>
+      onStatus?: (status: Status) => void
+    }) => {
+      input.onStatus?.("receiving")
+      for (const conversation of input.conversations) {
+        await input.onMessages(chats[conversation.uid] ?? [])
+      }
+    },
+  ),
+})
 
 const claimedRun = (overrides: Record<string, unknown> = {}) => ({
   id: "run-1",
   claimToken: "token-1",
-  currentPageNumber: 0,
+  attempts: 0,
   importedContactCount: 0,
   importedMessageCount: 0,
   skippedCount: 0,
   failedCount: 0,
-  resumeCursor: null,
   ...overrides,
 })
 
+const EXPECT = { status: "running", claimToken: "token-1" }
+
 const drive = (
-  requestHistory: (lastId: string | null) => Promise<unknown>,
+  phoneSync: ReturnType<typeof fakePhone>,
   isHeld: () => boolean = () => true,
 ) =>
   runZaloPersonalHistorySync({
     runId: "run-1",
     target,
-    source: { requestHistory } as never,
+    source: { phoneSync } as never,
     isHeld,
     now: () => NOW,
-    pause: () => Promise.resolve(),
   })
+
+const progressFields = () =>
+  mocks.updateProgress.mock.calls.map(([input]) => input.fields)
 
 describe("runZaloPersonalHistorySync", () => {
   beforeEach(() => {
@@ -168,136 +207,132 @@ describe("runZaloPersonalHistorySync", () => {
     mocks.updateProgress.mockResolvedValue(1)
   })
 
-  it("pages back with the oldest message id until Zalo has no more", async () => {
-    const requestHistory = vi
-      .fn()
-      .mockResolvedValueOnce(
-        page([
-          message("m3", "u1", NOW - DAY),
-          message("m2", "u2", NOW - 2 * DAY),
-        ]),
-      )
-      .mockResolvedValueOnce(page([message("m1", "u1", NOW - 3 * DAY)]))
-      .mockResolvedValueOnce(page([]))
+  it("lists the phone's chats, then imports them in groups", async () => {
+    const phone = fakePhone({
+      u1: [message("m1", "u1", NOW - DAY)],
+      u2: [message("m2", "u2", NOW - 2 * DAY)],
+      u3: [message("m3", "u3", NOW - 3 * DAY)],
+    })
 
-    await drive(requestHistory)
+    await drive(phone)
 
-    expect(requestHistory.mock.calls.map(([lastId]) => lastId)).toEqual([
-      null,
-      "m2",
-      "m1",
-    ])
-    // One contact per chat, written once per page.
-    expect(mocks.bulkImportContacts).toHaveBeenCalledTimes(2)
+    expect(phone.listConversations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fromTs: NOW - ZALO_HISTORY_WINDOW_MS,
+        toTs: NOW,
+      }),
+    )
+    // Three chats, two per request.
+    expect(
+      phone.fetchMessages.mock.calls.map(([input]) =>
+        input.conversations.map((c: { uid: string }) => c.uid),
+      ),
+    ).toEqual([["u1", "u2"], ["u3"]])
     expect(mocks.bulkImportMessages).toHaveBeenCalledWith(
       expect.objectContaining({
         conversationId: "conv-u1",
         messages: [
           expect.objectContaining({
-            sourceId: "m3",
+            sourceId: "m1",
             createdAt: new Date(NOW - DAY),
           }),
         ],
       }),
     )
-    expect(mocks.updateProgress).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        fields: expect.objectContaining({
-          resumeCursor: "m1",
-          importedMessageCount: 3,
-          currentPageNumber: 2,
-        }),
-        expect: { status: "running", claimToken: "token-1" },
-      }),
+    expect(progressFields()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ totalScan: 3, currentScan: 0 }),
+        expect.objectContaining({ currentScan: 3 }),
+        expect.objectContaining({ importedMessageCount: 3 }),
+      ]),
     )
     expect(mocks.markSucceeded).toHaveBeenCalledWith({
       runId: "run-1",
-      expect: { status: "running", claimToken: "token-1" },
+      expect: EXPECT,
     })
   })
 
-  it("stops at the 90-day window and skips what is older", async () => {
+  it("records each phone step once, for the builder's status line", async () => {
+    await drive(fakePhone({ u1: [message("m1", "u1", NOW - DAY)] }))
+
+    const steps = progressFields()
+      .map((fields) => fields.currentStep)
+      .filter(Boolean)
+    expect(steps).toEqual([
+      ZALO_HISTORY_STEPS.requested,
+      ZALO_HISTORY_STEPS.waitingConfirm,
+      ZALO_HISTORY_STEPS.receiving,
+    ])
+  })
+
+  it("skips messages older than the window and chats Zalo cannot name", async () => {
     const tooOld = NOW - ZALO_HISTORY_WINDOW_MS - DAY
-    const requestHistory = vi
-      .fn()
-      .mockResolvedValueOnce(
-        page([message("m2", "u1", NOW - DAY), message("m1", "u1", tooOld)]),
-      )
+    await drive(
+      fakePhone(
+        { u1: [message("m2", "u1", NOW - DAY), message("m1", "u1", tooOld)] },
+        { unresolved: 2 },
+      ),
+    )
 
-    await drive(requestHistory)
-
-    expect(requestHistory).toHaveBeenCalledTimes(1)
     expect(mocks.bulkImportMessages).toHaveBeenCalledWith(
       expect.objectContaining({
         messages: [expect.objectContaining({ sourceId: "m2" })],
       }),
     )
-    expect(mocks.updateProgress).toHaveBeenCalledWith(
-      expect.objectContaining({
-        fields: expect.objectContaining({ skippedCount: 1 }),
-      }),
+    expect(progressFields()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ skippedCount: 3 })]),
     )
-    expect(mocks.markSucceeded).toHaveBeenCalled()
   })
 
-  it("stops when Zalo answers the same page again", async () => {
-    const same = page([message("m1", "u1", NOW - DAY)])
-    const requestHistory = vi.fn().mockResolvedValue(same)
-
-    await drive(requestHistory)
-
-    expect(requestHistory).toHaveBeenCalledTimes(2)
-    expect(mocks.markSucceeded).toHaveBeenCalled()
-  })
-
-  it("resumes from the stored cursor and totals", async () => {
-    mocks.claimRun.mockResolvedValue(
-      claimedRun({
-        resumeCursor: "m9",
-        currentPageNumber: 4,
-        importedMessageCount: 40,
-      }),
+  it("fails the run with the phone's reason when the user cancels", async () => {
+    const phone = fakePhone({})
+    phone.listConversations.mockRejectedValue(
+      new PhoneSyncError("rejected", "Zalo phone sync: rejected"),
     )
-    const requestHistory = vi.fn().mockResolvedValueOnce(page([]))
 
-    await drive(requestHistory)
+    await drive(phone)
 
-    expect(requestHistory).toHaveBeenCalledWith("m9")
-    expect(mocks.markSucceeded).toHaveBeenCalled()
-  })
-
-  it("hands the run back, cursor kept, when Zalo does not answer", async () => {
-    const requestHistory = vi
-      .fn()
-      .mockRejectedValue(new Error("Zalo did not answer"))
-
-    await drive(requestHistory)
-
-    expect(mocks.resetForRetry).toHaveBeenCalledWith({
+    expect(mocks.markFailed).toHaveBeenCalledWith({
       runId: "run-1",
-      currentError: "Zalo did not answer",
-      expect: { status: "running", claimToken: "token-1" },
+      currentError: "phone:rejected",
+      expect: EXPECT,
     })
-    expect(mocks.markSucceeded).not.toHaveBeenCalled()
+    expect(mocks.resetForRetry).not.toHaveBeenCalled()
+  })
+
+  it("hands the run back when the listener moved", async () => {
+    const phone = fakePhone({})
+    phone.listConversations.mockRejectedValue(new Error("listener stopped"))
+
+    await drive(phone)
+
+    expect(mocks.resetForRetry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        runId: "run-1",
+        currentError: "listener stopped",
+        expect: EXPECT,
+      }),
+    )
     expect(mocks.markFailed).not.toHaveBeenCalled()
   })
 
-  it("hands the run back when this process no longer holds the account", async () => {
-    const requestHistory = vi.fn()
+  it("gives up after the attempts are spent", async () => {
+    mocks.claimRun.mockResolvedValue(claimedRun({ attempts: 3 }))
+    const phone = fakePhone({})
 
-    await drive(requestHistory, () => false)
+    await drive(phone)
 
-    expect(requestHistory).not.toHaveBeenCalled()
-    expect(mocks.resetForRetry).toHaveBeenCalled()
+    expect(phone.listConversations).not.toHaveBeenCalled()
+    expect(mocks.markFailed).toHaveBeenCalled()
   })
 
   it("does nothing when another process won the claim", async () => {
     mocks.claimRun.mockResolvedValue(null)
-    const requestHistory = vi.fn()
+    const phone = fakePhone({})
 
-    await drive(requestHistory)
+    await drive(phone)
 
-    expect(requestHistory).not.toHaveBeenCalled()
+    expect(phone.listConversations).not.toHaveBeenCalled()
     expect(mocks.updateProgress).not.toHaveBeenCalled()
   })
 
@@ -306,24 +341,22 @@ describe("runZaloPersonalHistorySync", () => {
       channel: "zaloPersonal",
       coexistEnabled: false,
     })
-    const requestHistory = vi.fn()
+    const phone = fakePhone({})
 
-    await drive(requestHistory)
+    await drive(phone)
 
-    expect(requestHistory).not.toHaveBeenCalled()
+    expect(phone.listConversations).not.toHaveBeenCalled()
     expect(mocks.markFailed).toHaveBeenCalled()
   })
 
   it("stops quietly when the run was turned off mid-sync", async () => {
     mocks.updateProgress.mockResolvedValue(0)
-    const requestHistory = vi
-      .fn()
-      .mockResolvedValue(page([message("m1", "u1", NOW - DAY)]))
+    const phone = fakePhone({ u1: [message("m1", "u1", NOW - DAY)] })
 
-    await drive(requestHistory)
+    await drive(phone)
 
-    expect(requestHistory).toHaveBeenCalledTimes(1)
     expect(mocks.markSucceeded).not.toHaveBeenCalled()
+    expect(mocks.markFailed).not.toHaveBeenCalled()
   })
 
   it("marks the run partial when one chat fails and others import", async () => {
@@ -338,46 +371,31 @@ describe("runZaloPersonalHistorySync", () => {
         newestIncomingMessageAt: null,
         newestMessageId: null,
       })
-    const requestHistory = vi
-      .fn()
-      .mockResolvedValueOnce(
-        page([
-          message("m2", "u1", NOW - DAY),
-          message("m1", "u2", NOW - 2 * DAY),
-        ]),
-      )
-      .mockResolvedValueOnce(page([]))
 
-    await drive(requestHistory)
+    await drive(
+      fakePhone({
+        u1: [message("m1", "u1", NOW - DAY)],
+        u2: [message("m2", "u2", NOW - DAY)],
+      }),
+    )
 
     expect(mocks.markPartial).toHaveBeenCalledWith(
       expect.objectContaining({ currentError: "insert failed" }),
     )
   })
 
-  it("names a contact from their messages when Zalo returns no profile", async () => {
+  it("names a contact from Zalo's profile, falling back to the uid", async () => {
     mocks.fetchContacts.mockRejectedValue(new Error("rate limited"))
-    const requestHistory = vi
-      .fn()
-      .mockResolvedValueOnce(page([message("m1", "u1", NOW - DAY)]))
-      .mockResolvedValueOnce(page([]))
 
-    await drive(requestHistory)
+    await drive(fakePhone({ u1: [message("m1", "u1", NOW - DAY)] }))
 
     expect(mocks.bulkImportContacts).toHaveBeenCalledWith(
-      expect.objectContaining({
-        contacts: [{ sourceId: "u1", firstName: "Name u1" }],
-      }),
+      expect.objectContaining({ contacts: [{ sourceId: "u1" }] }),
     )
   })
 
   it("keeps the AI off the synced history by default", async () => {
-    const requestHistory = vi
-      .fn()
-      .mockResolvedValueOnce(page([message("m1", "u1", NOW - DAY)]))
-      .mockResolvedValueOnce(page([]))
-
-    await drive(requestHistory)
+    await drive(fakePhone({ u1: [message("m1", "u1", NOW - DAY)] }))
 
     expect(mocks.applyActivity).toHaveBeenCalledWith(
       [expect.objectContaining({ aiMarkerMessageId: "m-newest" })],

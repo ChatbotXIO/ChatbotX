@@ -1,4 +1,4 @@
-import { CloseReason, type Message, ThreadType } from "zca-js"
+import { CloseReason, type Message } from "zca-js"
 import { loginWithSession } from "../lib/client"
 import { logger } from "../lib/logger"
 import type { ZaloUploadDone } from "../lib/upload-relay"
@@ -6,11 +6,9 @@ import type {
   ZaloPersonalAuthValue,
   ZaloPersonalMessagePayload,
 } from "../schema"
-import {
-  toZaloHistoryPage,
-  toZaloPersonalPayload,
-  type ZaloHistoryPage,
-} from "./payload"
+import { toZaloPersonalPayload } from "./payload"
+import { createPhoneSyncClient, type PhoneSyncClient } from "./phone-sync"
+import { createPhoneSyncChannel } from "./phone-sync/channel"
 
 /**
  * Why a listener ended for good (after the library's own reconnects):
@@ -38,16 +36,11 @@ export type ZaloListenerHandle = {
   zaloUserId: string
   stop: () => void
   /**
-   * Asks Zalo for a page of old 1:1 messages across every chat, older than
-   * `lastId` (the newest page when `null`), and waits for the answer. Only one
-   * request at a time; rejects after `HISTORY_REQUEST_TIMEOUT_MS`, or at once
-   * when the listener has stopped.
+   * Copies message history from the account's phone over this socket ("Đồng
+   * bộ tin nhắn"); see `phone-sync/`. Unusable once the listener stopped.
    */
-  requestHistory: (lastId: string | null) => Promise<ZaloHistoryPage>
+  phoneSync: PhoneSyncClient
 }
-
-/** How long a request for old messages waits for Zalo's answer. */
-export const HISTORY_REQUEST_TIMEOUT_MS = 30_000
 
 const REPLACED_CODES = new Set<number>([
   CloseReason.DuplicateConnection,
@@ -70,27 +63,14 @@ export const startZaloListener = async (
   const { listener } = api
   let stopped = false
   let ended = false
-  let pendingHistory: {
-    resolve: (page: ZaloHistoryPage) => void
-    reject: (error: Error) => void
-    timer: ReturnType<typeof setTimeout>
-  } | null = null
-
-  const settleHistory = (): typeof pendingHistory => {
-    const pending = pendingHistory
-    pendingHistory = null
-    if (pending) {
-      clearTimeout(pending.timer)
-    }
-    return pending
-  }
+  const phoneSyncChannel = createPhoneSyncChannel(listener)
 
   const stop = () => {
     if (stopped) {
       return
     }
     stopped = true
-    settleHistory()?.reject(new Error("The Zalo personal listener stopped"))
+    phoneSyncChannel.close()
     try {
       listener.stop()
     } catch (error) {
@@ -131,49 +111,6 @@ export const startZaloListener = async (
       logger.error({ err: error }, "Could not relay a Zalo personal upload")
     }
   })
-  listener.on("old_messages", (messages: Message[], threadType: ThreadType) => {
-    if (threadType !== ThreadType.User) {
-      return
-    }
-    const pending = settleHistory()
-    if (!pending) {
-      return
-    }
-    try {
-      pending.resolve(toZaloHistoryPage(messages, ownUserId))
-    } catch (error) {
-      pending.reject(
-        error instanceof Error ? error : new Error("Unreadable old messages"),
-      )
-    }
-  })
-  const requestHistory = (lastId: string | null): Promise<ZaloHistoryPage> => {
-    if (stopped) {
-      return Promise.reject(new Error("The Zalo personal listener stopped"))
-    }
-    if (pendingHistory) {
-      return Promise.reject(
-        new Error("A request for old Zalo messages is already waiting"),
-      )
-    }
-    return new Promise<ZaloHistoryPage>((resolve, reject) => {
-      // The library sends nothing when the socket is not open, so a missing
-      // answer is the only sign the request went nowhere.
-      const timer = setTimeout(() => {
-        settleHistory()?.reject(
-          new Error("Zalo did not answer the request for old messages"),
-        )
-      }, HISTORY_REQUEST_TIMEOUT_MS)
-      pendingHistory = { resolve, reject, timer }
-      try {
-        listener.requestOldMessages(ThreadType.User, lastId)
-      } catch (error) {
-        settleHistory()?.reject(
-          error instanceof Error ? error : new Error("Request failed"),
-        )
-      }
-    })
-  }
   const end = (reason: ZaloListenerEndReason, code: number) => {
     if (stopped || ended) {
       return
@@ -202,5 +139,9 @@ export const startZaloListener = async (
   })
 
   listener.start({ retryOnClose: true })
-  return { zaloUserId: ownUserId, stop, requestHistory }
+  return {
+    zaloUserId: ownUserId,
+    stop,
+    phoneSync: createPhoneSyncClient({ channel: phoneSyncChannel, api }),
+  }
 }

@@ -5947,7 +5947,7 @@
       "description": "Importer denne kontos 1:1 Zalo-chats i indbakken med kontakterne og de oprindelige tidspunkter.",
       "noteWindow": "Går op til 90 dage tilbage. Gruppechats springes over. Hvor langt tilbage afgøres af Zalo.",
       "noteNoAutomation": "Gamle beskeder starter aldrig flows, nøgleordsregler, AI-svar eller notifikationer, og eksisterende beskeder dubleres ikke.",
-      "noteListener": "Synkroniseringen kører, mens kontoen er forbundet, og starter inden for et minut.",
+      "noteListener": "Kræver telefonen med denne Zalo-konto: du bekræfter synkroniseringen i Zalo-appen. Den starter inden for et minut, mens kontoen er forbundet.",
       "aiReads": "Lad AI'en læse de gamle beskeder",
       "start": "Start synkronisering",
       "startAgain": "Synkroniser igen",
@@ -5956,13 +5956,21 @@
       "started": "Synkronisering af gamle beskeder startet",
       "stopped": "Synkronisering af gamle beskeder stoppet",
       "counts": "{contacts} kontakter og {messages} beskeder importeret",
-      "reachedBack": "Nået tilbage til {date}",
       "status": {
         "waiting": "Venter på at kontoen forbinder",
-        "running": "Synkroniserer…",
+        "confirmOnPhone": "Åbn Zalo-appen på telefonen, og tryk på “Sync now”",
+        "running": "Synkroniserer, hold venligst Zalo-appen åben",
         "succeeded": "Færdig",
         "partial": "Færdig, nogle chats fejlede",
         "failed": "Mislykkedes"
+      },
+      "phoneError": {
+        "rejected": "Du annullerede synkroniseringen.",
+        "busy": "Telefonen er optaget af en anden synkronisering eller backup. Prøv igen senere.",
+        "lowStorage": "Telefonen har næsten ikke mere lagerplads.",
+        "loggedOut": "Zalo er logget ud på telefonen.",
+        "timeout": "Telefonen svarede ikke i tide. Åbn Zalo-appen, og prøv igen.",
+        "transfer": "Telefonen kunne ikke sende beskederne. Prøv igen."
       }
     }
   },

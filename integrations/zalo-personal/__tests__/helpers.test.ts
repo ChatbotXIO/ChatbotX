@@ -14,10 +14,7 @@ import {
   buildZaloPersonalAuth,
   readZaloPersonalSession,
 } from "../src/lib/session"
-import {
-  toZaloHistoryPage,
-  toZaloPersonalPayload,
-} from "../src/runtime/payload"
+import { toZaloPersonalPayload } from "../src/runtime/payload"
 
 const UNSAFE_PATH_CHARACTERS = /[/<>]/
 
@@ -206,43 +203,5 @@ describe("toZaloPersonalPayload", () => {
     expect(
       toZaloPersonalPayload(userMessage({ threadId: "owner" }), "owner"),
     ).toBeNull()
-  })
-})
-
-describe("toZaloHistoryPage", () => {
-  const oldMessage = (
-    msgId: string,
-    ts: string,
-    overrides: Record<string, unknown> = {},
-  ) =>
-    ({
-      type: ThreadType.User,
-      threadId: "contact",
-      isSelf: false,
-      data: { msgId, ts, msgType: "webchat", content: "hi" },
-      ...overrides,
-    }) as never
-
-  it("keeps the 1:1 messages and points the cursor at the oldest one", () => {
-    const page = toZaloHistoryPage(
-      [
-        oldMessage("3", "1700000003000"),
-        oldMessage("1", "1700000001000", { type: ThreadType.Group }),
-        oldMessage("2", "1700000002000"),
-      ],
-      "owner",
-    )
-    expect(page.messages.map((message) => message.msgId)).toEqual(["3", "2"])
-    expect(page.rawCount).toBe(3)
-    // A dropped group message still moves the cursor back.
-    expect(page.oldest).toEqual({ msgId: "1", ts: 1_700_000_001_000 })
-  })
-
-  it("has no cursor for an empty answer", () => {
-    expect(toZaloHistoryPage([], "owner")).toEqual({
-      messages: [],
-      rawCount: 0,
-      oldest: null,
-    })
   })
 })
