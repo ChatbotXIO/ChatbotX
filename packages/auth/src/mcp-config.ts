@@ -110,6 +110,9 @@ export const buildMcpPluginOptions = (
     resources: profiles,
     // Per-process cache, never expires. Nothing edits OAuthResource at runtime (seeded insertOnly;
     // admin endpoints are SERVER_ONLY and unused). After a manual DB edit, restart every builder pod.
-    cachedResources: new Set([resource, ...profiles]),
+    // Cache the profiles even when they are not seeded here (`connectorProfiles:
+    // false`): the default instance seeded the rows, and an uncached identifier
+    // is a DB lookup on every authorize/token request.
+    cachedResources: new Set([resource, ...profileResources(resource)]),
   }
 }

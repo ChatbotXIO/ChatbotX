@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks"
 import { customDomainService, tenantService } from "@chatbotx.io/business"
 import { db, eq } from "@chatbotx.io/database/client"
 import { ROOT_TENANT_ID, verificationModel } from "@chatbotx.io/database/schema"
+import { env } from "./keys"
 
 /**
  * Tenant scoping for white-label isolation.
@@ -53,6 +54,14 @@ export function getTenantId(): string {
   return tenantStorage.getStore()?.tenantId ?? ROOT_TENANT_ID
 }
 
+const isBuilderHost = (domain: string): boolean => {
+  const builderUrl = env.NEXT_PUBLIC_BUILDER_URL
+  if (!(builderUrl && URL.canParse(builderUrl))) {
+    return false
+  }
+  return new URL(builderUrl).hostname === domain.toLowerCase()
+}
+
 /**
  * Map a request hostname (the builder proxy's `x-domain` header) to its tenant.
  * Returns the `Tenant.id` for an active custom domain, or the root tenant for the
@@ -63,6 +72,12 @@ export async function resolveTenantByDomain(
   domain: string | null | undefined,
 ): Promise<string> {
   if (!domain) {
+    return ROOT_TENANT_ID
+  }
+
+  // The platform's own host (`NEXT_PUBLIC_BUILDER_URL`) is never a reseller
+  // custom domain — skip the `CustomDomain` lookup entirely.
+  if (isBuilderHost(domain)) {
     return ROOT_TENANT_ID
   }
 

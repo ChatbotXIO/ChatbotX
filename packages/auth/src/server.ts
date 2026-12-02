@@ -403,6 +403,13 @@ export type AuthConfig = {
    * to that origin (no connector-profile resources). Omit for the platform.
    */
   publicOrigin?: string
+  /**
+   * Seed the MCP connector-profile `OAuthResource` rows (3 lookups) when this
+   * instance initialises. Set `false` for instances that only handle sign-in
+   * (per-credential social instances): the default instance already seeded the
+   * rows, and the resource cache still fills lazily on first use.
+   */
+  seedMcpResources?: boolean
 }
 
 /**
@@ -1019,7 +1026,9 @@ export function createAuth(config: AuthConfig) {
             mcp(
               buildMcpPluginOptions(
                 mcpResource,
-                publicOrigin ? { connectorProfiles: false } : undefined,
+                publicOrigin || config.seedMcpResources === false
+                  ? { connectorProfiles: false }
+                  : undefined,
               ),
             ),
           ] as const)),

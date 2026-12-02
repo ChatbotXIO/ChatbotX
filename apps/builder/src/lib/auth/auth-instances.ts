@@ -111,6 +111,8 @@ function getAuthForCredential(
     socialCredentials: { [provider]: credential },
     socialRedirectOrigin: redirectOrigin,
     onUserCreated,
+    // The default instance already seeds the MCP resources once per pod.
+    seedMcpResources: false,
     // Facebook SSO requests the same Messenger-grade scopes as the channel
     // connect flow (so the token can later be reused to list Pages) and
     // upgrades the short-lived token it gets into a long-lived one before
