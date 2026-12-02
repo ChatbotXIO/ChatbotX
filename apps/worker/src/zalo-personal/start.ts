@@ -1,12 +1,18 @@
 import {
+  buildIntegrationEphemeralStore,
   integrationZaloPersonalService,
   withBlockedOwnerGuard,
   zaloPersonalQrSessionStore,
 } from "@chatbotx.io/business"
-import { isZaloPersonalSessionError } from "@chatbotx.io/integration-zalo-personal"
+import {
+  isZaloPersonalSessionError,
+  UPLOAD_DONE_TTL_SECONDS,
+  uploadDoneKey,
+} from "@chatbotx.io/integration-zalo-personal"
 import { startZaloListener } from "@chatbotx.io/integration-zalo-personal/runtime"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
+import { channelTypes } from "@chatbotx.io/utils/channel"
 import {
   enqueueIntegrationJob,
   IntegrationJobAction,
@@ -108,6 +114,17 @@ const startListenerSupervisor = () => {
         { jobId: messageJobId(target.zaloUserId, payload.msgId) },
       )
     },
+    // Same store as `ctx.ephemeral` of this account's send jobs (`buildContext`
+    // keys it by channel and integration id).
+    recordUploadDone: (target, upload) =>
+      buildIntegrationEphemeralStore({
+        channel: channelTypes.enum.zaloPersonal,
+        integrationId: target.id,
+      }).put(
+        uploadDoneKey(upload.fileId),
+        upload.fileUrl,
+        UPLOAD_DONE_TTL_SECONDS,
+      ),
     markListening: (target) =>
       integrationZaloPersonalService.markListening({
         id: target.id,

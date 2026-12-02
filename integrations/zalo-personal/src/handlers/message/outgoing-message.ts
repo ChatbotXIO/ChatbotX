@@ -13,6 +13,7 @@ import {
   type OutgoingMediaKind,
 } from "../../lib/outgoing-media"
 import { OWN_SEND_TTL_SECONDS, ownSendKey } from "../../lib/own-sends"
+import { withUploadRelay } from "../../lib/upload-relay"
 import { withZaloApi } from "../../lib/with-api"
 import type { ZaloPersonalAuthValue } from "../../schema"
 
@@ -147,13 +148,18 @@ const sendPlan = async (
         )
       }
       for (const attachments of groups) {
-        // `msg: ""` is required: zca-js reads `msg.length` when attachments are set.
         await record(
-          await api.sendMessage(
-            { msg: "", attachments },
-            threadId,
-            ThreadType.User,
-          ),
+          await withUploadRelay({
+            api,
+            store: ctx.ephemeral,
+            send: () =>
+              // `msg: ""` is required: zca-js reads `msg.length` when attachments are set.
+              api.sendMessage(
+                { msg: "", attachments },
+                threadId,
+                ThreadType.User,
+              ),
+          }),
         )
       }
     } catch (error) {

@@ -48,7 +48,12 @@ export type IntegrationContext<TAuth extends AuthValue = AuthValue> = {
   ephemeral?: ContextEphemeralStore
 }
 
-const buildEphemeralStore = (
+/**
+ * The `ctx.ephemeral` store of one channel integration. Exported for a
+ * long-running process outside a job (the Zalo personal listener) that must
+ * write where that integration's jobs read.
+ */
+export const buildIntegrationEphemeralStore = (
   workspaceMedia: Omit<ChannelMediaLocation, "workspaceId">,
 ): ContextEphemeralStore => {
   const prefix = `integration-ephemeral:${workspaceMedia.channel}:${workspaceMedia.integrationId}:`
@@ -96,7 +101,9 @@ export async function buildContextWithAuthStore<TAuth extends AuthValue>(args: {
           }),
         }
       : {}),
-    ...(args.media ? { ephemeral: buildEphemeralStore(args.media) } : {}),
+    ...(args.media
+      ? { ephemeral: buildIntegrationEphemeralStore(args.media) }
+      : {}),
     auth: args.auth,
     authStore: args.authStore,
     integrationDetail: args.integrationDetail,

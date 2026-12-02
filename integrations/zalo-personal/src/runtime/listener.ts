@@ -1,6 +1,7 @@
 import { CloseReason, type Message } from "zca-js"
 import { loginWithSession } from "../lib/client"
 import { logger } from "../lib/logger"
+import type { ZaloUploadDone } from "../lib/upload-relay"
 import type {
   ZaloPersonalAuthValue,
   ZaloPersonalMessagePayload,
@@ -19,6 +20,12 @@ export type ZaloListenerEndReason = "replaced" | "closed"
 
 export type ZaloListenerHandlers = {
   onMessage: (payload: ZaloPersonalMessagePayload) => void
+  /**
+   * Zalo finished processing a file the account uploaded (a video, voice
+   * clip or other file). The send that uploaded it waits for this; see
+   * `lib/upload-relay.ts`.
+   */
+  onUploadDone?: (upload: ZaloUploadDone) => void
   onConnected?: () => void
   onEnd: (reason: ZaloListenerEndReason, code: number) => void
 }
@@ -80,6 +87,19 @@ export const startZaloListener = async (
       }
     } catch (error) {
       logger.error({ err: error }, "Could not read a Zalo personal message")
+    }
+  })
+  listener.on("upload_attachment", (data) => {
+    if (stopped || !(data?.fileId && data.fileUrl)) {
+      return
+    }
+    try {
+      handlers.onUploadDone?.({
+        fileId: String(data.fileId),
+        fileUrl: String(data.fileUrl),
+      })
+    } catch (error) {
+      logger.error({ err: error }, "Could not relay a Zalo personal upload")
     }
   })
   const end = (reason: ZaloListenerEndReason, code: number) => {
