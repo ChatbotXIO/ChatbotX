@@ -111,6 +111,8 @@ function getAuthForCredential(
     socialCredentials: { [provider]: credential },
     socialRedirectOrigin: redirectOrigin,
     onUserCreated,
+    // The default instance already seeds the MCP resources once per pod.
+    seedMcpResources: false,
     // Facebook SSO requests the same Messenger-grade scopes as the channel
     // connect flow (so the token can later be reused to list Pages) and
     // upgrades the short-lived token it gets into a long-lived one before
@@ -249,4 +251,52 @@ export async function resolveEnabledProvidersForDomain(
     ),
   )
   return providers.filter((_, index) => checks[index])
+}
+
+/**
+ * White-label MCP OAuth: one auth instance per reseller custom domain, with
+ * that domain's origin as `baseURL`, JWT issuer and MCP resource. All
+ * instances share the database, secret and JWKS, so a token minted by one is
+ * verified by the default instance (which also picks the issuer's tenant).
+ * Cached per domain; the set is small and bounded like the social instances.
+ */
+const mcpInstancesByDomain = new Map<string, Auth>()
+
+/**
+ * The MCP auth instance for a custom domain's public `origin`, or `null` on
+ * the platform host. Pass the request's already-resolved `tenantId` to skip a
+ * second lookup. Each instance seeds its `OAuthResource` rows once per pod.
+ *
+ * Only `https` on the default port counts as a custom-domain origin. The
+ * origin comes from forwarded headers a client can set, and the tenant is
+ * looked up by hostname alone, so keying by a client-chosen port or protocol
+ * would build (and seed) a new instance per value. Keyed by hostname instead,
+ * the cache holds at most one instance per active domain.
+ */
+export async function getMcpAuthForHost(
+  origin: string | null | undefined,
+  tenantId?: string,
+): Promise<Auth | null> {
+  if (!origin) {
+    return null
+  }
+  const url = new URL(origin)
+  if (url.protocol !== "https:" || url.port !== "") {
+    return null
+  }
+  const hostname = url.hostname.toLowerCase()
+  const key = `https://${hostname}`
+  const resolvedTenantId = tenantId ?? (await resolveTenantByDomain(hostname))
+  if (resolvedTenantId === ROOT_TENANT_ID) {
+    // A removed or disabled domain must not keep its instance in memory.
+    mcpInstancesByDomain.delete(key)
+    return null
+  }
+  const cached = mcpInstancesByDomain.get(key)
+  if (cached) {
+    return cached
+  }
+  const instance = createAuth({ onUserCreated, publicOrigin: key })
+  mcpInstancesByDomain.set(key, instance)
+  return instance
 }

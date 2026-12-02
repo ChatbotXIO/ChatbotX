@@ -199,6 +199,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
         clientId: mcpAccessToken.clientId,
         userId: mcpAccessToken.userId,
         workspaceId: requestedWorkspaceId,
+        tenantId: mcpAccessToken.tenantId,
       })
 
       if (oauth.kind === "invalidToken") {
@@ -207,6 +208,12 @@ export const workspaceTokenAuthMidddleware = base.middleware(
       if (oauth.kind === "forbidden") {
         throw new ORPCError("FORBIDDEN", {
           message: "Account has no access to this workspace",
+        })
+      }
+      if (oauth.kind === "tenantMismatch") {
+        throw new ORPCError("FORBIDDEN", {
+          message:
+            "This MCP connection was authorized on a different domain than this workspace. Reconnect the MCP client on the workspace's own domain.",
         })
       }
       if (oauth.kind === "workspaceSelectionRequired") {

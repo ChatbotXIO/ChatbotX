@@ -88,6 +88,12 @@ export const env = createEnv({
     CHATBOTX_MCP_OAUTH_ENABLED: z.enum(["true", "false"]).default("true"),
     CHATBOTX_MCP_OAUTH_ISSUER: z.url().optional(),
     CHATBOTX_MCP_PUBLIC_URL: z.url().optional(),
+    // White-label MCP OAuth: also serve `/mcp/messages` and `/mcp/sse` on
+    // reseller custom domains. The origin comes from X-Forwarded-Host/-Proto
+    // (set by the proxy); each domain is its own OAuth issuer and resource.
+    // The builder remains the authority: a host with no active tenant never
+    // verifies a token. Connector profiles stay platform-only.
+    CHATBOTX_MCP_MULTI_HOST: z.stringbool().default(false),
     CHATBOTX_MCP_SERVER_NAME: z.string().optional(),
     CHATBOTX_MCP_SERVER_INSTRUCTIONS: z
       .string()

@@ -13,13 +13,74 @@ const env = vi.hoisted(() => ({
 }))
 vi.mock("@/env", () => ({ env }))
 
-const getMetadata = async (path: string[]) =>
-  await GET(new Request("https://app.chatbotx.io"), {
-    params: Promise.resolve({ path }),
+const tenant = vi.hoisted(() => ({ id: "1" }))
+vi.mock("@chatbotx.io/auth/tenant", () => ({
+  resolveTenantByDomain: async () => tenant.id,
+}))
+
+const getMetadata = async (
+  path: string[],
+  origin = "https://app.chatbotx.io",
+) =>
+  await GET(
+    new Request(origin, {
+      headers: {
+        "x-forwarded-host": new URL(origin).host,
+        "x-forwarded-proto": new URL(origin).protocol.replace(":", ""),
+      },
+    }),
+    {
+      params: Promise.resolve({ path }),
+    },
+  )
+
+describe("OAuth protected resource discovery on a reseller domain", () => {
+  beforeEach(() => {
+    tenant.id = "42"
   })
+
+  test("advertises the domain's own origin as resource and issuer", async () => {
+    const response = await getMetadata(
+      ["mcp", "messages"],
+      "https://chat.acme.com",
+    )
+
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({
+      authorization_servers: ["https://chat.acme.com"],
+      bearer_methods_supported: ["header"],
+      resource: "https://chat.acme.com/mcp",
+    })
+  })
+
+  test("404s instead of throwing for a non-loopback http origin", async () => {
+    const response = await getMetadata(["mcp"], "http://chat.acme.com")
+
+    expect(response.status).toBe(404)
+  })
+
+  test("404s a port-qualified custom-domain origin", async () => {
+    const response = await getMetadata(["mcp"], "https://chat.acme.com:8443")
+
+    expect(response.status).toBe(404)
+  })
+
+  test.each([
+    ["openai"],
+    ["claude"],
+  ])("404s the %s connector profile", async (profile) => {
+    const response = await getMetadata(
+      ["mcp", profile],
+      "https://chat.acme.com",
+    )
+
+    expect(response.status).toBe(404)
+  })
+})
 
 describe("OAuth protected resource discovery", () => {
   beforeEach(() => {
+    tenant.id = "1"
     env.MCP_PUBLIC_URL = undefined
   })
 

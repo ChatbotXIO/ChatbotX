@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   assertAuthorizableWorkspace: vi.fn(),
   bindConsentWorkspace: vi.fn(),
   calls: [] as string[],
+  getMcpAuthForHost: vi.fn(),
+  resolveRequestTenantId: vi.fn(),
   oauth2Consent: vi.fn(),
   revokeGrant: vi.fn(),
   verifyMcpOAuthQuery: vi.fn(),
@@ -29,6 +31,15 @@ vi.mock("@/lib/auth/auth", () => ({
     $context: Promise.resolve({ baseURL: "http://localhost:3123/api/auth/" }),
     api: { oauth2Consent: mocks.oauth2Consent },
   },
+}))
+vi.mock("@/lib/auth/auth-instances", () => ({
+  getMcpAuthForHost: mocks.getMcpAuthForHost,
+}))
+vi.mock("@/features/mcp-oauth/lib/mcp-oauth", () => ({
+  resolveMcpHostOrigin: vi.fn().mockResolvedValue("https://app.example.com"),
+}))
+vi.mock("@/lib/tenant/request-tenant", () => ({
+  resolveRequestTenantId: mocks.resolveRequestTenantId,
 }))
 vi.mock("@/lib/safe-action", () => ({
   authActionClient: {
@@ -57,6 +68,8 @@ describe("submitOAuthConsentAction", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.calls.length = 0
+    mocks.getMcpAuthForHost.mockResolvedValue(null)
+    mocks.resolveRequestTenantId.mockResolvedValue("1")
     mocks.verifyMcpOAuthQuery.mockResolvedValue({
       clientId: "claude",
       scopes: ["openid"],
@@ -90,7 +103,37 @@ describe("submitOAuthConsentAction", () => {
       clientId: "claude",
       user: { email: "owner@example.com", id: "user-1" },
       workspaceId: "ws-2",
+      hostTenantId: "1",
     })
+  })
+
+  test("on a reseller domain consent runs on the host instance and is tenant-bound", async () => {
+    const hostConsent = vi
+      .fn()
+      .mockResolvedValue({ url: "https://claude.ai/callback?code=host" })
+    mocks.getMcpAuthForHost.mockResolvedValue({
+      $context: Promise.resolve({
+        baseURL: "https://chat.reseller.test/api/auth",
+      }),
+      api: { oauth2Consent: hostConsent },
+    })
+    mocks.resolveRequestTenantId.mockResolvedValue("42")
+
+    await callAction({
+      accept: true,
+      oauthQuery: "client_id=claude&sig=signature",
+      workspaceId: "ws-2",
+    })
+
+    expect(mocks.getMcpAuthForHost).toHaveBeenCalledWith(
+      "https://app.example.com",
+      "42",
+    )
+    expect(hostConsent).toHaveBeenCalledOnce()
+    expect(mocks.oauth2Consent).not.toHaveBeenCalled()
+    expect(mocks.assertAuthorizableWorkspace).toHaveBeenCalledWith(
+      expect.objectContaining({ hostTenantId: "42" }),
+    )
   })
 
   test("passes a request carrying the session so Better Auth can run authorize", async () => {

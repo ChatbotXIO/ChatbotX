@@ -42,6 +42,8 @@ vi.mock("@/lib/auth/auth-instances", () => ({
 }))
 
 const getDomainFromHeader = vi.fn()
+vi.mock("@chatbotx.io/database/schema", () => ({ ROOT_TENANT_ID: "1" }))
+
 vi.mock("@/lib/domain", () => ({ getDomainFromHeader }))
 
 const { resolveAuthPageOptions, resolveGenericOAuthButton } = await import(
@@ -114,5 +116,30 @@ describe("resolveAuthPageOptions — signUpAllowed", () => {
 
     expect(options.signUpAllowed).toBe(true)
     expect(resolveInvitationFromCookie).toHaveBeenCalledWith("tenant-acme")
+  })
+})
+
+describe("resolveAuthPageOptions — MCP OAuth resume", () => {
+  test("hides social and SSO buttons on a tenant host", async () => {
+    resolveGenericOAuthConfig.mockReturnValue({ providerId: "oidc" })
+
+    const options = await resolveAuthPageOptions({ oauthResume: true })
+
+    expect(options.enabledProviders).toEqual([])
+    expect(options.genericOAuth).toBeNull()
+  })
+
+  test("keeps them on the platform host", async () => {
+    resolveTenantByDomain.mockResolvedValue("1")
+
+    const options = await resolveAuthPageOptions({ oauthResume: true })
+
+    expect(options.enabledProviders).toEqual(["google"])
+  })
+
+  test("keeps them on a tenant host outside the OAuth flow", async () => {
+    const options = await resolveAuthPageOptions()
+
+    expect(options.enabledProviders).toEqual(["google"])
   })
 })

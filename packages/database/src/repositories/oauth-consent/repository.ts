@@ -6,16 +6,32 @@ import {
   eq,
   gt,
   isNull,
+  or,
   sql,
 } from "../../client"
 import {
   oauthClientModel,
   oauthConsentModel,
   oauthRefreshTokenModel,
+  workspaceModel,
 } from "../../schema"
 
 class OAuthConsentRepository {
-  async listGivenByUser(userId: string, now: Date, tx: DatabaseClient = db) {
+  /**
+   * Grants the user gave, newest first. With `tenantId`, only grants bound to
+   * a workspace of that tenant, plus legacy grants not yet bound to one.
+   */
+  async listGivenByUser({
+    userId,
+    now,
+    tenantId,
+    tx = db,
+  }: {
+    userId: string
+    now: Date
+    tenantId?: string
+    tx?: DatabaseClient
+  }) {
     const activeTokens = tx
       .select({
         activeUntil: sql<Date | null>`max(${oauthRefreshTokenModel.expiresAt})`
@@ -61,7 +77,21 @@ class OAuthConsentRepository {
         activeTokens,
         eq(oauthConsentModel.clientId, activeTokens.clientId),
       )
-      .where(eq(oauthConsentModel.userId, userId))
+      .leftJoin(
+        workspaceModel,
+        eq(oauthConsentModel.workspaceId, workspaceModel.id),
+      )
+      .where(
+        and(
+          eq(oauthConsentModel.userId, userId),
+          tenantId
+            ? or(
+                isNull(oauthConsentModel.workspaceId),
+                eq(workspaceModel.tenantId, tenantId),
+              )
+            : undefined,
+        ),
+      )
       .orderBy(desc(oauthConsentModel.createdAt))
   }
 

@@ -64,7 +64,13 @@ vi.mock("@chatbotx.io/redis", () => ({
 }))
 
 const user = { id: "user-1", email: "owner@example.com" }
-const workspace = { id: "workspace-1", name: "Workspace", ownerId: user.id }
+const TENANT_ID = "tenant-root"
+const workspace = {
+  id: "workspace-1",
+  name: "Workspace",
+  ownerId: user.id,
+  tenantId: TENANT_ID,
+}
 const activeClient = { clientId: "client-1", disabled: false }
 
 const makeAdminAccess = () => {
@@ -98,6 +104,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({
       kind: "principal",
@@ -121,6 +128,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "invalidToken" })
     expect(mocks.findUserById).not.toHaveBeenCalled()
@@ -135,6 +143,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "invalidToken" })
   })
@@ -146,6 +155,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "invalidToken" })
   })
@@ -156,6 +166,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
         clientId: "client-1",
         userId: user.id,
         workspaceId: "other-workspace",
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "forbidden" })
     expect(mocks.findMembership).not.toHaveBeenCalled()
@@ -174,6 +185,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "forbidden" })
   })
@@ -190,6 +202,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "forbidden" })
   })
@@ -202,6 +215,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "forbidden" })
   })
@@ -212,6 +226,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
         clientId: "client-1",
         userId: user.id,
         workspaceId: workspace.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toMatchObject({ kind: "principal" })
   })
@@ -226,6 +241,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({
       kind: "principal",
@@ -256,6 +272,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({ kind: "forbidden" })
   })
@@ -266,12 +283,20 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       {
         permissions: {},
         role: "owner",
-        workspace: { id: "workspace-1", name: "Workspace" },
+        workspace: {
+          id: "workspace-1",
+          name: "Workspace",
+          tenantId: TENANT_ID,
+        },
       },
       {
         permissions: { superAdmin: true },
         role: "agent",
-        workspace: { id: "workspace-2", name: "Second workspace" },
+        workspace: {
+          id: "workspace-2",
+          name: "Second workspace",
+          tenantId: TENANT_ID,
+        },
       },
     ])
 
@@ -279,6 +304,7 @@ describe("mcpOAuthService.resolvePrincipal", () => {
       mcpOAuthService.resolvePrincipal({
         clientId: "client-1",
         userId: user.id,
+        tenantId: TENANT_ID,
       }),
     ).resolves.toEqual({
       kind: "workspaceSelectionRequired",
@@ -287,6 +313,73 @@ describe("mcpOAuthService.resolvePrincipal", () => {
         { id: "workspace-2", name: "Second workspace" },
       ],
     })
+  })
+})
+
+describe("mcpOAuthService tenant scoping", () => {
+  test("reports tenantMismatch for a token whose tenant differs from the workspace's tenant, without revoking", async () => {
+    await expect(
+      mcpOAuthService.resolvePrincipal({
+        clientId: "client-1",
+        userId: user.id,
+        tenantId: "tenant-other",
+      }),
+    ).resolves.toEqual({ kind: "tenantMismatch" })
+    expect(mocks.transaction).not.toHaveBeenCalled()
+  })
+
+  test("auto-selects the only workspace inside the token's tenant", async () => {
+    mocks.findLatestConsent.mockResolvedValueOnce({ workspaceId: null })
+    const other = { ...workspace, id: "workspace-2", tenantId: "tenant-other" }
+    const asMember = (item: typeof workspace) => ({
+      permissions: {},
+      role: "owner",
+      workspace: item,
+      workspaceId: item.id,
+    })
+    mocks.listMemberships.mockResolvedValue([
+      asMember(workspace),
+      asMember(other),
+    ])
+
+    await expect(
+      mcpOAuthService.resolvePrincipal({
+        clientId: "client-1",
+        userId: user.id,
+        tenantId: TENANT_ID,
+      }),
+    ).resolves.toMatchObject({ kind: "principal" })
+  })
+
+  test("lists only the host tenant's workspaces on the consent screen", async () => {
+    const other = { ...workspace, id: "workspace-2", tenantId: "tenant-other" }
+    mocks.listMemberships.mockResolvedValue(
+      [workspace, other].map((item) => ({
+        permissions: {},
+        role: "owner",
+        workspace: item,
+        workspaceId: item.id,
+      })),
+    )
+
+    await expect(
+      mcpOAuthService.listAuthorizableWorkspaces({
+        userId: user.id,
+        tenantId: "tenant-other",
+      }),
+    ).resolves.toEqual([{ id: "workspace-2", name: "Workspace" }])
+  })
+
+  test("refuses to bind a workspace of another tenant", async () => {
+    await expect(
+      mcpOAuthService.bindConsentWorkspace({
+        clientId: "client-1",
+        user,
+        workspaceId: workspace.id,
+        hostTenantId: "tenant-other",
+      }),
+    ).rejects.toMatchObject({ code: "forbidden" })
+    expect(mocks.setConsentWorkspace).not.toHaveBeenCalled()
   })
 })
 
@@ -299,6 +392,7 @@ describe("mcpOAuthService.bindConsentWorkspace", () => {
         clientId: "client-1",
         user,
         workspaceId: workspace.id,
+        hostTenantId: TENANT_ID,
       }),
     ).resolves.toBeUndefined()
 
@@ -323,6 +417,7 @@ describe("mcpOAuthService.bindConsentWorkspace", () => {
         clientId: "client-1",
         user,
         workspaceId: workspace.id,
+        hostTenantId: TENANT_ID,
       }),
     ).rejects.toMatchObject({ code: "forbidden" })
     expect(mocks.setConsentWorkspace).not.toHaveBeenCalled()
@@ -346,6 +441,7 @@ describe("mcpOAuthService.bindConsentWorkspace", () => {
         clientId: "client-1",
         user,
         workspaceId: workspace.id,
+        hostTenantId: TENANT_ID,
       }),
     ).rejects.toMatchObject({ code: "forbidden" })
     expect(mocks.setConsentWorkspace).not.toHaveBeenCalled()
@@ -359,6 +455,7 @@ describe("mcpOAuthService.bindConsentWorkspace", () => {
         clientId: "client-1",
         user,
         workspaceId: workspace.id,
+        hostTenantId: TENANT_ID,
       }),
     ).rejects.toMatchObject({ code: "notFound" })
   })
@@ -380,7 +477,10 @@ describe("mcpOAuthService grants", () => {
     ])
 
     await expect(
-      mcpOAuthService.listGrantsForUser({ userId: user.id }),
+      mcpOAuthService.listGrantsForUser({
+        tenantId: TENANT_ID,
+        userId: user.id,
+      }),
     ).resolves.toEqual([
       {
         activeUntil: null,

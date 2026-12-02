@@ -10,7 +10,9 @@ const render = (clause: SQL) => dialect.sqlToQuery(clause)
 const createSelectTx = (rows: unknown[]) => {
   const orderBy = vi.fn().mockResolvedValue(rows)
   const where = vi.fn().mockReturnValue({ orderBy })
-  const leftJoin = vi.fn().mockReturnValue({ where })
+  const leftJoin: ReturnType<typeof vi.fn> = vi
+    .fn()
+    .mockReturnValue({ leftJoin: vi.fn().mockReturnValue({ where }), where })
   const innerJoin = vi.fn().mockReturnValue({ leftJoin })
   const from = vi.fn().mockReturnValue({ innerJoin })
 
@@ -38,7 +40,7 @@ describe("oauthConsentRepository.listGivenByUser", () => {
     const { activeTokenWhere, orderBy, select, tx, where } = createSelectTx([])
 
     await expect(
-      oauthConsentRepository.listGivenByUser("user-1", now, tx),
+      oauthConsentRepository.listGivenByUser({ now, tx, userId: "user-1" }),
     ).resolves.toEqual([])
 
     const consentPredicate = render(where.mock.calls[0]?.[0] as SQL)

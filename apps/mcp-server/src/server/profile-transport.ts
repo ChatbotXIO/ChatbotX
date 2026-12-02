@@ -9,6 +9,7 @@ import { resolveHeaderValue } from "../http-headers"
 import {
   buildWwwAuthenticate,
   type ConnectorProfile,
+  isCustomHostRequest,
   resolveProfileResourceUrl,
 } from "../oauth"
 import { introspectToken } from "../token-introspection"
@@ -244,6 +245,11 @@ export const createProfileTransport = (
   }
 
   const dispatch: ProfileRequestHandler = async (req, res, createMcpServer) => {
+    // Connector profiles are platform plugins: not served on a custom domain.
+    if (isCustomHostRequest(req)) {
+      writePlainText(res, 404, "Not Found")
+      return
+    }
     const origin = resolveHeaderValue(req.headers.origin) || undefined
     if (origin && !parseAllowedOrigins(config.allowedOrigins()).has(origin)) {
       writePlainText(res, 403, "Forbidden origin")

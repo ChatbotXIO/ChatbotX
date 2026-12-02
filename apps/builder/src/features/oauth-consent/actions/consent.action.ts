@@ -4,9 +4,12 @@ import { verifyMcpOAuthQuery } from "@chatbotx.io/auth/mcp-resource"
 import { mcpOAuthService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { headers } from "next/headers"
+import { resolveMcpHostOrigin } from "@/features/mcp-oauth/lib/mcp-oauth"
 import { auth } from "@/lib/auth/auth"
+import { getMcpAuthForHost } from "@/lib/auth/auth-instances"
 import { logger } from "@/lib/log"
 import { authActionClient } from "@/lib/safe-action"
+import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 import { oauthConsentRequest } from "../schema/consent"
 
 const TRAILING_SLASHES = /\/+$/
@@ -16,11 +19,19 @@ const TRAILING_SLASHES = /\/+$/
 // from its headers, so a server-side call must carry one. Passing a Request
 // makes Better Auth default to returning a Response, which a server action
 // cannot serialize, so ask for the JSON `{ redirect, url }` body instead.
-const recordConsent = async (accept: boolean, oauthQuery: string) => {
+const recordConsent = async (
+  accept: boolean,
+  oauthQuery: string,
+  tenantId: string,
+) => {
   const requestHeaders = new Headers(await headers())
   requestHeaders.set("accept", "application/json")
-  const { baseURL } = await auth.$context
-  return await auth.api.oauth2Consent({
+  // On a reseller domain consent runs on that domain's instance so the final
+  // /oauth2/authorize issues a code for its issuer and resource.
+  const instance =
+    (await getMcpAuthForHost(await resolveMcpHostOrigin(), tenantId)) ?? auth
+  const { baseURL } = await instance.$context
+  return await instance.api.oauth2Consent({
     asResponse: false,
     body: { accept, oauth_query: oauthQuery },
     headers: requestHeaders,
@@ -37,8 +48,9 @@ const recordConsent = async (accept: boolean, oauthQuery: string) => {
 export const submitOAuthConsentAction = authActionClient
   .inputSchema(oauthConsentRequest)
   .action(async ({ ctx, parsedInput }) => {
+    const hostTenantId = await resolveRequestTenantId()
     if (!parsedInput.accept) {
-      return await recordConsent(false, parsedInput.oauthQuery)
+      return await recordConsent(false, parsedInput.oauthQuery, hostTenantId)
     }
 
     const verified = await verifyMcpOAuthQuery(parsedInput.oauthQuery)
@@ -53,12 +65,17 @@ export const submitOAuthConsentAction = authActionClient
       clientId: verified.clientId,
       user: ctx.user,
       workspaceId: parsedInput.workspaceId,
+      hostTenantId,
     }
 
     // Check the pick before approving so a refused workspace never leaves a
     // consent behind.
     await mcpOAuthService.assertAuthorizableWorkspace(binding)
-    const result = await recordConsent(true, parsedInput.oauthQuery)
+    const result = await recordConsent(
+      true,
+      parsedInput.oauthQuery,
+      hostTenantId,
+    )
     // Bind before the redirect reaches the client. Better Auth reuses a stored
     // consent without showing this page again, so an unbound one must not
     // survive a failed bind: revoke it and let the next attempt re-prompt.

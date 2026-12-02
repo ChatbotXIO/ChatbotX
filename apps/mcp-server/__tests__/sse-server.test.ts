@@ -629,6 +629,101 @@ describe("createRequestListener OAuth gate", () => {
     }
   })
 
+  test("multi-host: an OAuth token only authenticates on the origin it was issued for", async () => {
+    process.env.CHATBOTX_MCP_MULTI_HOST = "true"
+    process.env.CHATBOTX_MCP_PUBLIC_URL = "https://app.example.com/mcp"
+    const introspectToken = vi.fn(async () => ({
+      status: "ok",
+      data: {
+        permission: "full",
+        principal: {
+          audience: "https://chat.reseller.test/mcp",
+          clientId: "client-1",
+          credentialType: "oauth",
+          issuer: "https://chat.reseller.test",
+          subject: "user-a",
+        },
+        scopes: null,
+        workspaceId: "ws-1",
+      },
+    }))
+    vi.doMock("../src/token-introspection", () => ({ introspectToken }))
+    const { createRequestListener } = await import("../src/server/sse-server")
+    const { McpServer } = await import(
+      "@modelcontextprotocol/sdk/server/mcp.js"
+    )
+    const requestServer = await startRequestServer(
+      createRequestListener(
+        (() => new McpServer({ name: "test", version: "1.0.0" })) as never,
+      ),
+    )
+    const post = (host: string) =>
+      fetch(`${requestServer.url}/messages`, {
+        body: JSON.stringify(initializeBody),
+        headers: {
+          accept: "application/json, text/event-stream",
+          authorization: "Bearer token-a",
+          "content-type": "application/json",
+          "x-forwarded-host": host,
+          "x-forwarded-proto": "https",
+        },
+        method: "POST",
+      })
+
+    try {
+      const wrongHost = await post("app.example.com")
+      await wrongHost.text()
+      expect(wrongHost.status).toBe(401)
+
+      const ownHost = await post("chat.reseller.test")
+      await ownHost.text()
+      expect(ownHost.status).toBe(200)
+    } finally {
+      await requestServer.close()
+    }
+  })
+
+  test("without multi-host, a custom-domain token is rejected on the platform host", async () => {
+    delete process.env.CHATBOTX_MCP_MULTI_HOST
+    process.env.CHATBOTX_MCP_PUBLIC_URL = "https://app.example.com/mcp"
+    const introspectToken = vi.fn(async () => ({
+      status: "ok",
+      data: {
+        permission: "full",
+        principal: {
+          audience: "https://chat.reseller.test/mcp",
+          clientId: "client-1",
+          credentialType: "oauth",
+          issuer: "https://chat.reseller.test",
+          subject: "user-a",
+        },
+        scopes: null,
+        workspaceId: "ws-1",
+      },
+    }))
+    vi.doMock("../src/token-introspection", () => ({ introspectToken }))
+    const { createRequestListener } = await import("../src/server/sse-server")
+    const requestServer = await startRequestServer(
+      createRequestListener(vi.fn() as never),
+    )
+
+    try {
+      const response = await fetch(`${requestServer.url}/messages`, {
+        body: JSON.stringify(initializeBody),
+        headers: {
+          accept: "application/json, text/event-stream",
+          authorization: "Bearer token-a",
+          "content-type": "application/json",
+        },
+        method: "POST",
+      })
+      await response.text()
+      expect(response.status).toBe(401)
+    } finally {
+      await requestServer.close()
+    }
+  })
+
   test("serves OAuth protected-resource metadata without authentication", async () => {
     const { createRequestListener } = await import("../src/server/sse-server")
     const requestServer = await startRequestServer(

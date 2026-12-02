@@ -43,12 +43,14 @@ const CopyableSnippet = ({ copyLabel, label, value }: CopyableSnippetProps) => {
 }
 
 type McpAdvancedConfigProps = {
+  showStdio?: boolean
   snippets: McpConnectSnippets
   workspaceId: string
 }
 
 /** Raw endpoints and configs for any other MCP-compatible client. */
 export const McpAdvancedConfig = ({
+  showStdio = true,
   snippets,
   workspaceId,
 }: McpAdvancedConfigProps) => {
@@ -75,22 +77,24 @@ export const McpAdvancedConfig = ({
           label={t("clients.claudeDesktop")}
           value={snippets.claudeDesktop}
         />
-        <div className="space-y-2">
-          <CopyableSnippet
-            copyLabel={copyLabel}
-            label={t("clients.stdio")}
-            value={snippets.stdio}
-          />
-          <p className="text-muted-foreground text-sm">
-            {t("clients.stdioHint")}{" "}
-            <Link
-              className="underline underline-offset-4"
-              href={`/space/${workspaceId}/settings/integrations/workspace-token`}
-            >
-              {common("workspaceToken.title")}
-            </Link>
-          </p>
-        </div>
+        {showStdio ? (
+          <div className="space-y-2">
+            <CopyableSnippet
+              copyLabel={copyLabel}
+              label={t("clients.stdio")}
+              value={snippets.stdio}
+            />
+            <p className="text-muted-foreground text-sm">
+              {t("clients.stdioHint")}{" "}
+              <Link
+                className="underline underline-offset-4"
+                href={`/space/${workspaceId}/settings/integrations/workspace-token`}
+              >
+                {common("workspaceToken.title")}
+              </Link>
+            </p>
+          </div>
+        ) : null}
       </div>
     </div>
   )

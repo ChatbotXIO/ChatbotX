@@ -9,13 +9,56 @@ export const protectedResourcePrefix = "/.well-known/oauth-protected-resource"
 const apiPathSuffixPattern = /\/api\/?$/
 const trailingSlashPattern = /\/$/
 
-const resolveIssuer = () =>
+/**
+ * With `CHATBOTX_MCP_MULTI_HOST`, the public origin of a request that came in
+ * on a host other than the platform's (`CHATBOTX_MCP_PUBLIC_URL`), from the
+ * proxy's forwarded headers; otherwise null. Only the first forwarded value
+ * counts and it must parse as a bare `https` origin on the default port.
+ */
+const resolveCustomHostOrigin = (req: IncomingMessage): string | null => {
+  const publicUrl = env.CHATBOTX_MCP_PUBLIC_URL
+  if (!(env.CHATBOTX_MCP_MULTI_HOST && publicUrl)) {
+    return null
+  }
+  const host = resolveHeaderValue(req.headers["x-forwarded-host"])
+    .split(",")[0]
+    ?.trim()
+  if (!host) {
+    return null
+  }
+  const protocol =
+    resolveHeaderValue(req.headers["x-forwarded-proto"])
+      .split(",")[0]
+      ?.trim() || "https"
+  let origin: URL
+  try {
+    origin = new URL(`${protocol}://${host}`)
+  } catch {
+    return null
+  }
+  if (origin.host === new URL(publicUrl).host) {
+    return null
+  }
+  // The builder only issues custom-domain tokens for `https` on the default
+  // port, so any other origin cannot have a matching audience.
+  if (origin.protocol !== "https:" || origin.port !== "") {
+    return null
+  }
+  return origin.origin
+}
+
+/** Whether the request arrived on a reseller custom domain (multi-host only). */
+export const isCustomHostRequest = (req: IncomingMessage): boolean =>
+  resolveCustomHostOrigin(req) !== null
+
+const resolveIssuer = (req: IncomingMessage) =>
+  resolveCustomHostOrigin(req) ??
   (
     env.CHATBOTX_MCP_OAUTH_ISSUER ??
     env.CHATBOTX_API_URL.replace(apiPathSuffixPattern, "")
   ).replace(trailingSlashPattern, "")
 
-const resolvePublicOrigin = (req: IncomingMessage): string => {
+const platformOrigin = (req: IncomingMessage): string => {
   const publicUrl = env.CHATBOTX_MCP_PUBLIC_URL
   if (publicUrl) {
     return new URL(publicUrl).origin
@@ -30,7 +73,10 @@ const resolvePublicOrigin = (req: IncomingMessage): string => {
   return `${protocol}://${host}`
 }
 
-const resolveMcpResourceUrl = (req: IncomingMessage): string =>
+const resolvePublicOrigin = (req: IncomingMessage): string =>
+  resolveCustomHostOrigin(req) ?? platformOrigin(req)
+
+export const resolveMcpResourceUrl = (req: IncomingMessage): string =>
   new URL("/mcp", resolvePublicOrigin(req))
     .toString()
     .replace(trailingSlashPattern, "")
@@ -50,7 +96,9 @@ export type ConnectorProfile = (typeof CONNECTOR_PROFILES)[number]
 export const resolveProfileResourceUrl = (
   req: IncomingMessage,
   profile: ConnectorProfile,
-): string => `${resolveMcpResourceUrl(req)}/${profile}`
+): string =>
+  // Profiles are platform plugins: always pinned to the platform origin.
+  `${new URL("/mcp", platformOrigin(req)).toString().replace(trailingSlashPattern, "")}/${profile}`
 
 /**
  * Whether a verified token audience is a connector-profile resource
@@ -98,7 +146,7 @@ export const buildProtectedResourceMetadata = (
     resource: profile
       ? resolveProfileResourceUrl(req, profile)
       : resolveMcpResourceUrl(req),
-    authorization_servers: [resolveIssuer()],
+    authorization_servers: [resolveIssuer(req)],
     scopes_supported: oauthScopes,
     bearer_methods_supported: ["header"],
   }

@@ -3,11 +3,27 @@ import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import { env } from "@/env"
-import { getMcpPublicUrl } from "@/features/mcp-oauth/lib/mcp-oauth"
+import {
+  getMcpPublicUrl,
+  resolveMcpHostOrigin,
+} from "@/features/mcp-oauth/lib/mcp-oauth"
 import { ManageMcpConnector } from "@/features/mcp-oauth/manage-mcp-connector"
 import { toMcpOAuthGrantDto } from "@/features/mcp-oauth/schema/grant-dto"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
 import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
+
+const resolveWhiteLabelConnect = async (): Promise<{
+  builderUrl: string
+  mcpUrl: string
+} | null> => {
+  const origin = await resolveMcpHostOrigin()
+  try {
+    return { builderUrl: origin, mcpUrl: getMcpPublicUrl(origin) }
+  } catch {
+    // A non-loopback http: origin has no valid MCP resource.
+    return null
+  }
+}
 
 export default async function McpConnectorSettingsPage(props: {
   params: Promise<{ workspaceId: string }>
@@ -22,20 +38,25 @@ export default async function McpConnectorSettingsPage(props: {
     notFound()
   }
 
+  const tenantId = await resolveRequestTenantId()
   const grants = await mcpOAuthService.listGrantsForUser({
+    tenantId,
     userId: userAndWorkspace.user.id,
   })
-  // The MCP endpoint and its OAuth sign-in live on the platform host only, so
-  // a white-label domain shows no connect URLs (they would name the platform).
-  const connect =
-    (await resolveRequestTenantId()) === ROOT_TENANT_ID
-      ? { builderUrl: env.BETTER_AUTH_URL, mcpUrl: getMcpPublicUrl() }
-      : null
+  // The platform host connects to the platform MCP endpoint. A white-label
+  // domain connects to its own origin (its own issuer and `/mcp` resource);
+  // `resolveRequestTenantId` is root unless the domain and tenant are active,
+  // so a disabled domain or suspended tenant keeps the "not available" notice.
+  const isWhiteLabel = tenantId !== ROOT_TENANT_ID
+  const connect = isWhiteLabel
+    ? await resolveWhiteLabelConnect()
+    : { builderUrl: env.BETTER_AUTH_URL, mcpUrl: getMcpPublicUrl() }
 
   return (
     <ManageMcpConnector
       connect={connect}
       grants={grants.map(toMcpOAuthGrantDto)}
+      isWhiteLabel={isWhiteLabel}
       workspaceId={workspaceId}
     />
   )

@@ -10,6 +10,7 @@ const RESELLER_HOST = "chat.acme.com"
 const {
   defaultHandler,
   hasEnterpriseFeatures,
+  mockGetMcpAuthForHost,
   mockGetSocialAuthForTenant,
   mockResolveOAuthStateCallbackURL,
   mockResolveRelayTarget,
@@ -22,6 +23,7 @@ const {
 } = vi.hoisted(() => ({
   defaultHandler: vi.fn(() => new Response("default")),
   hasEnterpriseFeatures: vi.fn(),
+  mockGetMcpAuthForHost: vi.fn(),
   mockGetSocialAuthForTenant: vi.fn(),
   mockResolveOAuthStateCallbackURL: vi.fn(),
   mockResolveRelayTarget: vi.fn(),
@@ -67,6 +69,7 @@ vi.mock("@chatbotx.io/auth/tenant", () => ({
 vi.mock("@chatbotx.io/utils", () => ({
   // The route uses the public URL for host comparison; in tests the request
   // URL already carries the public host.
+  getPublicOriginFromRequest: (request: Request) => new URL(request.url).origin,
   getPublicUrlFromRequest: (request: Request) => new URL(request.url),
 }))
 
@@ -76,7 +79,10 @@ vi.mock("@/lib/auth/auth", () => ({
   auth: { handler: defaultHandler },
 }))
 
+vi.mock("@chatbotx.io/database/schema", () => ({ ROOT_TENANT_ID: "1" }))
+
 vi.mock("@/lib/auth/auth-instances", () => ({
+  getMcpAuthForHost: mockGetMcpAuthForHost,
   getSocialAuthForTenant: mockGetSocialAuthForTenant,
 }))
 
@@ -108,6 +114,90 @@ beforeEach(() => {
   assertApiNotRateLimited.mockResolvedValue(undefined)
   mockGetSocialAuthForTenant.mockResolvedValue({ handler: socialHandler })
   mockResolveTenantByDomain.mockResolvedValue("1")
+  mockGetMcpAuthForHost.mockResolvedValue(null)
+})
+
+describe("auth route — MCP OAuth instance per host", () => {
+  const mcpHandler = vi.fn(() => new Response("mcp-host"))
+
+  test("a reseller domain serves /oauth2/* from its own instance", async () => {
+    mockResolveTenantByDomain.mockResolvedValue("42")
+    mockGetMcpAuthForHost.mockResolvedValue({ handler: mcpHandler })
+
+    const response = await GET(
+      new Request(`https://${RESELLER_HOST}/api/auth/oauth2/authorize`, {
+        headers: { "x-domain": RESELLER_HOST },
+      }),
+    )
+
+    expect(await response.text()).toBe("mcp-host")
+    expect(mockGetMcpAuthForHost).toHaveBeenCalledWith(
+      `https://${RESELLER_HOST}`,
+      "42",
+    )
+    expect(defaultHandler).not.toHaveBeenCalled()
+  })
+
+  test("the platform host keeps the default instance", async () => {
+    const response = await GET(
+      new Request(`https://${PLATFORM_HOST}/api/auth/oauth2/authorize`, {
+        headers: { "x-domain": PLATFORM_HOST },
+      }),
+    )
+
+    expect(await response.text()).toBe("default")
+    expect(mockGetMcpAuthForHost).not.toHaveBeenCalled()
+  })
+
+  test("a sign-in carrying oauth_query on a reseller domain uses its instance", async () => {
+    mockResolveTenantByDomain.mockResolvedValue("42")
+    mockGetMcpAuthForHost.mockResolvedValue({ handler: mcpHandler })
+
+    const response = await POST(
+      new Request(`https://${RESELLER_HOST}/api/auth/sign-in/email`, {
+        body: JSON.stringify({ oauth_query: "client_id=c&sig=s" }),
+        headers: {
+          "content-type": "application/json",
+          "x-domain": RESELLER_HOST,
+        },
+        method: "POST",
+      }),
+    )
+
+    expect(await response.text()).toBe("mcp-host")
+    expect(defaultHandler).not.toHaveBeenCalled()
+  })
+
+  test("a sign-in without oauth_query keeps the default instance", async () => {
+    mockResolveTenantByDomain.mockResolvedValue("42")
+
+    await POST(
+      new Request(`https://${RESELLER_HOST}/api/auth/sign-in/email`, {
+        body: JSON.stringify({ email: "a@b.c" }),
+        headers: {
+          "content-type": "application/json",
+          "x-domain": RESELLER_HOST,
+        },
+        method: "POST",
+      }),
+    )
+
+    expect(mockGetMcpAuthForHost).not.toHaveBeenCalled()
+    expect(defaultHandler).toHaveBeenCalled()
+  })
+
+  test("non-OAuth paths on a reseller domain use the default instance", async () => {
+    mockResolveTenantByDomain.mockResolvedValue("42")
+
+    await GET(
+      new Request(`https://${RESELLER_HOST}/api/auth/get-session`, {
+        headers: { "x-domain": RESELLER_HOST },
+      }),
+    )
+
+    expect(mockGetMcpAuthForHost).not.toHaveBeenCalled()
+    expect(defaultHandler).toHaveBeenCalled()
+  })
 })
 
 describe("auth route — white-label relay", () => {

@@ -107,3 +107,75 @@ describe("isConnectorProfileAudience", () => {
     expect(isConnectorProfileAudience("not a url")).toBe(false)
   })
 })
+
+describe("multi-host OAuth (CHATBOTX_MCP_MULTI_HOST)", () => {
+  const customHost = {
+    "x-forwarded-host": "chat.reseller.test",
+    "x-forwarded-proto": "https",
+  }
+
+  beforeEach(() => {
+    process.env.CHATBOTX_MCP_PUBLIC_URL = "https://app.example.com/mcp"
+  })
+
+  test("a custom host is its own issuer and resource when enabled", async () => {
+    process.env.CHATBOTX_MCP_MULTI_HOST = "true"
+    const { buildProtectedResourceMetadata, isCustomHostRequest } =
+      await loadOAuth()
+
+    expect(isCustomHostRequest(request(customHost))).toBe(true)
+    expect(buildProtectedResourceMetadata(request(customHost))).toMatchObject({
+      resource: "https://chat.reseller.test/mcp",
+      authorization_servers: ["https://chat.reseller.test"],
+    })
+  })
+
+  test("the platform host keeps the platform issuer", async () => {
+    process.env.CHATBOTX_MCP_MULTI_HOST = "true"
+    const { buildProtectedResourceMetadata, isCustomHostRequest } =
+      await loadOAuth()
+    const platform = request({
+      "x-forwarded-host": "app.example.com",
+      "x-forwarded-proto": "https",
+    })
+
+    expect(isCustomHostRequest(platform)).toBe(false)
+    expect(buildProtectedResourceMetadata(platform)).toMatchObject({
+      resource: "https://app.example.com/mcp",
+      authorization_servers: ["https://builder.example.com"],
+    })
+  })
+
+  test.each([
+    ["chat.reseller.test:8443", "https"],
+    ["chat.reseller.test", "http"],
+  ])("does not treat %s over %s as a custom host", async (host, proto) => {
+    process.env.CHATBOTX_MCP_MULTI_HOST = "true"
+    const { isCustomHostRequest } = await loadOAuth()
+
+    expect(
+      isCustomHostRequest(
+        request({ "x-forwarded-host": host, "x-forwarded-proto": proto }),
+      ),
+    ).toBe(false)
+  })
+
+  test("ignores forwarded hosts when disabled", async () => {
+    const { buildProtectedResourceMetadata, isCustomHostRequest } =
+      await loadOAuth()
+
+    expect(isCustomHostRequest(request(customHost))).toBe(false)
+    expect(buildProtectedResourceMetadata(request(customHost))).toMatchObject({
+      resource: "https://app.example.com/mcp",
+    })
+  })
+
+  test("connector profile resources stay pinned to the platform", async () => {
+    process.env.CHATBOTX_MCP_MULTI_HOST = "true"
+    const { resolveProfileResourceUrl } = await loadOAuth()
+
+    expect(resolveProfileResourceUrl(request(customHost), "claude")).toBe(
+      "https://app.example.com/mcp/claude",
+    )
+  })
+})

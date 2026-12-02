@@ -310,6 +310,16 @@ export const resolveTenantSettingsByDomain = async (
     return getDefaultSettings()
   }
 
+  // The platform's own host is never a reseller custom domain — skip the
+  // `CustomDomain` lookup.
+  const builderUrl = integrationContextEnv().NEXT_PUBLIC_BUILDER_URL
+  if (
+    URL.canParse(builderUrl) &&
+    new URL(builderUrl).hostname === domain.toLowerCase()
+  ) {
+    return getDefaultSettings()
+  }
+
   const customDomain = await customDomainService.findActiveByDomain(domain)
   if (!customDomain) {
     return getDefaultSettings()
