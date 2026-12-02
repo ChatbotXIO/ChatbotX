@@ -97,9 +97,10 @@ const listConversationsQueryRequest = z.object({
   ),
   keyword: z
     .string()
+    .max(200)
     .optional()
     .describe(
-      "Case-insensitive substring match against the conversation's contact.",
+      "Case-insensitive match against the conversation's contact name, email, or phone. A multi-word keyword matches when every word appears in the contact's first or last name, in any order (max 6 words).",
     ),
   botEnabled: z
     .preprocess((val) => {

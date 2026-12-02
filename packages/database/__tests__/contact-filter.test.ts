@@ -4230,6 +4230,44 @@ describe("buildSmartKeywordWhere", () => {
     expect(words?.[1]?.OR[0]?.firstName.ilike).toBe(likeContains("50%_off"))
   })
 
+  test("collapses duplicate words back to a flat per-column match", () => {
+    expect(
+      buildSmartKeywordWhere("John john", { includeSourceId: false }),
+    ).toEqual({
+      OR: [
+        { firstName: { ilike: "%john%" } },
+        { lastName: { ilike: "%john%" } },
+      ],
+    })
+  })
+
+  test("caps the number of words that become name conditions", () => {
+    const where = buildSmartKeywordWhere("a1 b2 c3 d4 e5 f6 g7 h8 i9 j0", {
+      includeSourceId: false,
+    }) as { OR: Array<{ AND: unknown[] }> }
+
+    expect(where.OR[0]?.AND).toHaveLength(6)
+  })
+
+  test("falls back to per-word name matching when phone is hidden", () => {
+    const where = buildSmartKeywordWhere("0901 234 567", {
+      includeEmailAndPhone: false,
+      includeSourceId: false,
+    }) as { OR: Array<{ AND: unknown[] }> }
+
+    expect(where.OR[0]?.AND).toHaveLength(3)
+  })
+
+  test("renders one ILIKE per word on both name columns", () => {
+    const query = renderContactWhere({
+      workspaceId: "ws-1",
+      ...buildSmartKeywordWhere("John Smith", { includeSourceId: false }),
+    })
+
+    expect(query.params).toEqual(expect.arrayContaining(["%john%", "%smith%"]))
+    expect(query.sql.match(/ILIKE/gi)).toHaveLength(4)
+  })
+
   test("still matches the full multi-word keyword against sourceId", () => {
     const query = renderContactWhere({
       workspaceId: "ws-1",

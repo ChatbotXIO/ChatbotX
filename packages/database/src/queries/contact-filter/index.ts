@@ -272,6 +272,9 @@ const buildCouponTopicWhere = (
 }
 
 const WHITESPACE_PATTERN = /\s+/
+// Each word adds two ILIKE checks; cap them so a pasted sentence can't build a
+// huge predicate.
+const MAX_KEYWORD_WORDS = 6
 const EMAIL_KEYWORD_PATTERN = /@/
 const PHONE_KEYWORD_PATTERN = /^[+\d\s\-()]+$/
 const PURE_DIGITS_KEYWORD_PATTERN = /^\d+$/
@@ -306,9 +309,12 @@ export const buildSmartKeywordWhere = (
   // keyword and render a fully unfiltered list.
   //
   // A multi-word keyword ("Nguyen Van") often spans firstName and lastName, so
-  // every word must match one of the two columns, in any order. A single word
-  // keeps the plain per-column match.
-  const words = normalizedKeyword.split(WHITESPACE_PATTERN)
+  // every word must match one of the two columns, in any order. Words are
+  // deduplicated and capped; a single word keeps the plain per-column match.
+  const words = [...new Set(normalizedKeyword.split(WHITESPACE_PATTERN))].slice(
+    0,
+    MAX_KEYWORD_WORDS,
+  )
   const namesAndSourceIdWhere: ContactWhere = {
     OR: [
       ...(words.length > 1
@@ -323,8 +329,8 @@ export const buildSmartKeywordWhere = (
             },
           ]
         : [
-            { firstName: { ilike: likeKeyword } },
-            { lastName: { ilike: likeKeyword } },
+            { firstName: { ilike: likeContains(words[0] ?? "") } },
+            { lastName: { ilike: likeContains(words[0] ?? "") } },
           ]),
       ...(sourceIdWhere ? [sourceIdWhere] : []),
     ],
