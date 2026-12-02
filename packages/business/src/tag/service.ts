@@ -144,6 +144,8 @@ class TagService extends BaseService {
     contactId?: string | null
     /** Only tags that have a color. */
     coloredOnly?: boolean
+    /** Only these tags. */
+    ids?: string[]
   }) {
     return await tagRepository.listOptions(input)
   }

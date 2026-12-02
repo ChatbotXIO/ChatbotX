@@ -10,7 +10,7 @@ import { useMemo } from "react"
 import { useFormContext } from "react-hook-form"
 import { getContactInfoTypeOptions } from "@/features/contact-filter/components/contact-filter-config"
 import { useSequenceOptions } from "@/features/sequences/provider/sequence-hook"
-import { useTagSelectOptions } from "@/features/tags/provider/tag-hook"
+import { TagComboboxField } from "@/features/tags/components/tag-picker-field"
 import { CategoryReferenceCondition } from "./category-reference-condition"
 import { CustomFieldValueChanged } from "./custom-field-value-changed"
 import { DateTimeBasedTrigger } from "./date-time-based-trigger"
@@ -28,7 +28,6 @@ export const ConditionEditor = ({
   type: TriggerEventType
 }) => {
   const t = useTranslations()
-  const tagOptions = useTagSelectOptions()
   const contactInfoTypeOptions = useMemo(
     () => getContactInfoTypeOptions(t),
     [t],
@@ -53,15 +52,7 @@ export const ConditionEditor = ({
   switch (type) {
     case triggerEventTypes.enum.tagApplied:
     case triggerEventTypes.enum.tagRemoved: {
-      return (
-        <ComboboxField
-          emptyText={t("actions.noRecordFound")}
-          name={`${parentName}.sourceId`}
-          options={tagOptions}
-          placeholder={t("actions.pleaseSelect")}
-          popoverClassName="w-[var(--anchor-width)]"
-        />
-      )
+      return <TagComboboxField name={`${parentName}.sourceId`} />
     }
     case triggerEventTypes.enum.contactInfoUpdated:
       return (
