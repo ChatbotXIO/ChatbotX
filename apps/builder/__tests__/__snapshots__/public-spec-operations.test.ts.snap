@@ -4789,6 +4789,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "zaloPersonal.getHistorySync",
+    "path": "/v1/zalo-personal/{id}/history-sync",
+  },
+  {
+    "method": "GET",
     "operationId": "zaloPersonal.getQrLogin",
     "path": "/v1/zalo-personal/qr-logins/{id}",
   },
@@ -4806,6 +4811,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "zaloPersonal.sendFriendRequest",
     "path": "/v1/zalo-personal/{id}/friend-requests",
+  },
+  {
+    "method": "PUT",
+    "operationId": "zaloPersonal.setHistorySync",
+    "path": "/v1/zalo-personal/{id}/history-sync",
   },
   {
     "method": "POST",

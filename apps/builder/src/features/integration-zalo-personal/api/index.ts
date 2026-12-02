@@ -6,16 +6,20 @@ import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import {
   cancelZaloPersonalQrLogin,
+  getZaloPersonalHistorySync,
   getZaloPersonalQrLogin,
   reconnectZaloPersonalAccount,
+  setZaloPersonalHistorySync,
   startZaloPersonalQrLogin,
 } from "../lib/manage-zalo-personal"
 import {
   zaloPersonalAccountIdRequest,
   zaloPersonalQrLoginIdRequest,
+  zaloPersonalSetHistorySyncRequest,
 } from "../schema/request"
 import {
   zaloPersonalAccountResource,
+  zaloPersonalHistorySyncResource,
   zaloPersonalQrLoginResource,
 } from "../schema/resource"
 
@@ -113,6 +117,43 @@ export const zaloPersonalAPI = {
       return await reconnectZaloPersonalAccount({
         workspaceId: input.workspaceId,
         id: input.id,
+      })
+    }),
+
+  getHistorySync: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/zalo-personal/{id}/history-sync",
+      summary: "Get Zalo personal old message sync",
+      tags: ["Zalo personal"],
+    })
+    .input(workspaceRequest.merge(zaloPersonalAccountIdRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(zaloPersonalHistorySyncResource)
+    .handler(({ input }) =>
+      getZaloPersonalHistorySync({
+        workspaceId: input.workspaceId,
+        id: input.id,
+      }),
+    ),
+
+  setHistorySync: authorizedAPI
+    .route({
+      method: "PUT",
+      path: "/workspaces/{workspaceId}/zalo-personal/{id}/history-sync",
+      summary: "Set Zalo personal old message sync",
+      tags: ["Zalo personal"],
+    })
+    .input(workspaceRequest.merge(zaloPersonalSetHistorySyncRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(zaloPersonalHistorySyncResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await setZaloPersonalHistorySync({
+        workspaceId: input.workspaceId,
+        id: input.id,
+        enabled: input.enabled,
+        aiReadsSyncedHistory: input.aiReadsSyncedHistory,
       })
     }),
 }

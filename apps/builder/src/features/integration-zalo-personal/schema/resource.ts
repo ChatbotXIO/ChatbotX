@@ -87,3 +87,44 @@ export const zaloPersonalFoundUserResource = z.object({
     })
     .nullable(),
 })
+
+export const zaloPersonalHistorySyncResource = z.object({
+  enabled: z.boolean().describe("Whether old message sync is on."),
+  aiReadsSyncedHistory: z
+    .boolean()
+    .describe(
+      "Whether the AI may read the synced old messages. When false, an AI agent starts from the first new message.",
+    ),
+  run: z
+    .object({
+      id: z.string(),
+      status: z
+        .string()
+        .describe(
+          "`init`: waiting for the account's listener (starts within a minute when the account is connected). `running`, then `succeeded`, `partial` (some chats failed, see `error`) or `failed`.",
+        ),
+      startedAt: z.date().nullable(),
+      finishedAt: z.date().nullable(),
+      pagesRead: z
+        .number()
+        .describe("Pages of old messages Zalo returned so far."),
+      importedContactCount: z.number(),
+      importedMessageCount: z.number(),
+      skippedCount: z
+        .number()
+        .describe(
+          "Messages already in the inbox, older than 90 days, or without a time.",
+        ),
+      failedCount: z.number().describe("Chats that could not be written."),
+      oldestSyncedAt: z
+        .date()
+        .nullable()
+        .describe("Time of the oldest message reached so far."),
+      error: z.string().nullable(),
+    })
+    .nullable()
+    .describe("The newest sync run, or null when none has run."),
+})
+export type ZaloPersonalHistorySyncResource = z.infer<
+  typeof zaloPersonalHistorySyncResource
+>

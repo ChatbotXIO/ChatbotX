@@ -1,0 +1,201 @@
+"use client"
+
+import { Alert, AlertDescription } from "@chatbotx.io/ui/components/ui/alert"
+import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@chatbotx.io/ui/components/ui/dialog"
+import { Label } from "@chatbotx.io/ui/components/ui/label"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Loader2Icon } from "lucide-react"
+import { useFormatter, useTranslations } from "next-intl"
+import { useId, useState } from "react"
+import { toast } from "sonner"
+import { orpc } from "@/lib/orpc/query"
+import type { ZaloPersonalHistorySyncResource } from "../schema/resource"
+
+type Run = NonNullable<ZaloPersonalHistorySyncResource["run"]>
+
+const POLL_INTERVAL_MS = 5000
+
+const LIVE_STATUSES = new Set(["init", "running"])
+
+const STATUS_KEYS: Record<string, string> = {
+  init: "zaloPersonal.historySync.status.waiting",
+  running: "zaloPersonal.historySync.status.running",
+  succeeded: "zaloPersonal.historySync.status.succeeded",
+  partial: "zaloPersonal.historySync.status.partial",
+  failed: "zaloPersonal.historySync.status.failed",
+}
+
+const isLive = (data: ZaloPersonalHistorySyncResource | undefined) =>
+  Boolean(data?.run && LIVE_STATUSES.has(data.run.status))
+
+/**
+ * Old message sync of one personal Zalo account: start it (with whether the
+ * AI may read the old messages), follow its progress, or stop it. Opened from
+ * the account row, and once by itself after a new account is connected.
+ */
+export function ZaloPersonalHistorySyncDialog({
+  workspaceId,
+  accountId,
+  open,
+  onOpenChange,
+}: {
+  workspaceId: string
+  accountId: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const t = useTranslations()
+  const queryClient = useQueryClient()
+  const aiCheckboxId = useId()
+  const [aiReadsSyncedHistory, setAiReadsSyncedHistory] = useState(false)
+
+  const queryOptions = orpc.zaloPersonalAPI.getHistorySync.queryOptions({
+    input: { workspaceId, id: accountId },
+    enabled: open,
+    refetchInterval: (query) =>
+      isLive(query.state.data) ? POLL_INTERVAL_MS : false,
+  })
+  const syncQuery = useQuery(queryOptions)
+  const data = syncQuery.data
+
+  const setSync = useMutation(
+    orpc.zaloPersonalAPI.setHistorySync.mutationOptions({
+      onSuccess: (next) => {
+        queryClient.setQueryData(queryOptions.queryKey, next)
+        toast.success(
+          t(
+            next.enabled
+              ? "zaloPersonal.historySync.started"
+              : "zaloPersonal.historySync.stopped",
+          ),
+        )
+      },
+      onError: (error) =>
+        toast.error(error.message || t("zaloPersonal.errors.generic")),
+    }),
+  )
+
+  const live = isLive(data)
+
+  return (
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("zaloPersonal.historySync.title")}</DialogTitle>
+          <DialogDescription>
+            {t("zaloPersonal.historySync.description")}
+          </DialogDescription>
+        </DialogHeader>
+
+        {syncQuery.isPending ? (
+          <Loader2Icon className="mx-auto animate-spin" />
+        ) : (
+          <div className="flex flex-col gap-3 text-sm">
+            <ul className="list-disc space-y-1 ps-5 text-muted-foreground">
+              <li>{t("zaloPersonal.historySync.noteWindow")}</li>
+              <li>{t("zaloPersonal.historySync.noteNoAutomation")}</li>
+              <li>{t("zaloPersonal.historySync.noteListener")}</li>
+            </ul>
+
+            {data?.run && <RunProgress run={data.run} />}
+
+            {!live && (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  checked={aiReadsSyncedHistory}
+                  id={aiCheckboxId}
+                  onCheckedChange={(checked) =>
+                    setAiReadsSyncedHistory(checked === true)
+                  }
+                />
+                <Label htmlFor={aiCheckboxId}>
+                  {t("zaloPersonal.historySync.aiReads")}
+                </Label>
+              </div>
+            )}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button onClick={() => onOpenChange(false)} variant="ghost">
+            {t("zaloPersonal.historySync.close")}
+          </Button>
+          {live ? (
+            <Button
+              disabled={setSync.isPending}
+              onClick={() =>
+                setSync.mutate({ workspaceId, id: accountId, enabled: false })
+              }
+              variant="destructive"
+            >
+              {setSync.isPending && <Loader2Icon className="animate-spin" />}
+              {t("zaloPersonal.historySync.stop")}
+            </Button>
+          ) : (
+            <Button
+              disabled={setSync.isPending || syncQuery.isPending}
+              onClick={() =>
+                setSync.mutate({
+                  workspaceId,
+                  id: accountId,
+                  enabled: true,
+                  aiReadsSyncedHistory,
+                })
+              }
+            >
+              {setSync.isPending && <Loader2Icon className="animate-spin" />}
+              {t(
+                data?.run
+                  ? "zaloPersonal.historySync.startAgain"
+                  : "zaloPersonal.historySync.start",
+              )}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function RunProgress({ run }: { run: Run }) {
+  const t = useTranslations()
+  const format = useFormatter()
+  const statusKey = STATUS_KEYS[run.status] ?? STATUS_KEYS.failed
+  return (
+    <div className="flex flex-col gap-1 rounded-md border p-3">
+      <div className="flex items-center gap-2 font-medium">
+        {LIVE_STATUSES.has(run.status) && (
+          <Loader2Icon className="size-4 animate-spin" />
+        )}
+        {t(statusKey)}
+      </div>
+      <div className="text-muted-foreground">
+        {t("zaloPersonal.historySync.counts", {
+          contacts: run.importedContactCount,
+          messages: run.importedMessageCount,
+        })}
+      </div>
+      {run.oldestSyncedAt && (
+        <div className="text-muted-foreground">
+          {t("zaloPersonal.historySync.reachedBack", {
+            date: format.dateTime(run.oldestSyncedAt, { dateStyle: "medium" }),
+          })}
+        </div>
+      )}
+      {run.error && run.status !== "succeeded" && (
+        <Alert variant="destructive">
+          <AlertDescription>{run.error}</AlertDescription>
+        </Alert>
+      )}
+    </div>
+  )
+}

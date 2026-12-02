@@ -62,10 +62,13 @@ export function ZaloPersonalQrDialog({
   workspaceId,
   open,
   onOpenChange,
+  onConnected,
 }: {
   workspaceId: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** After a login connected (a new account or a renewed one). */
+  onConnected?: (login: ZaloPersonalQrLoginResource) => void
 }) {
   const t = useTranslations()
   const invalidateAccounts = useInvalidateZaloPersonal()
@@ -128,8 +131,16 @@ export function ZaloPersonalQrDialog({
     )
     invalidateAccounts()
     invalidateInboxes()
+    onConnected?.(login)
     resetAndClose()
-  }, [login, t, invalidateAccounts, invalidateInboxes, resetAndClose])
+  }, [
+    login,
+    t,
+    invalidateAccounts,
+    invalidateInboxes,
+    onConnected,
+    resetAndClose,
+  ])
 
   const handleOpenChange = (next: boolean) => {
     if (next) {

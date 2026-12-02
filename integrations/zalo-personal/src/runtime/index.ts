@@ -3,12 +3,17 @@
  * the worker imports this subpath; the builder never holds a Zalo socket.
  */
 export {
+  HISTORY_REQUEST_TIMEOUT_MS,
   startZaloListener,
   type ZaloListenerEndReason,
   type ZaloListenerHandle,
   type ZaloListenerHandlers,
 } from "./listener"
-export { toZaloPersonalPayload } from "./payload"
+export {
+  toZaloHistoryPage,
+  toZaloPersonalPayload,
+  type ZaloHistoryPage,
+} from "./payload"
 export {
   runZaloQrLogin,
   ZALO_QR_LIFETIME_MS,

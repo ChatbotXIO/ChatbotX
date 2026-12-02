@@ -5940,6 +5940,30 @@
       "otherUser": "Alt client",
       "zaloUserId": "Id utilizator Zalo",
       "zaloUserIdHint": "Un id de utilizator Zalo sau o variabilă care conține unul."
+    },
+    "historySync": {
+      "open": "Mesaje vechi",
+      "title": "Sincronizează mesajele vechi",
+      "description": "Importă conversațiile Zalo 1:1 ale acestui cont în inbox, cu contactele și orele originale.",
+      "noteWindow": "Merge până la 90 de zile în urmă. Conversațiile de grup sunt omise. Cât de departe merge depinde de Zalo.",
+      "noteNoAutomation": "Mesajele vechi nu pornesc niciodată fluxuri, reguli de cuvinte cheie, răspunsuri AI sau notificări, iar mesajele existente nu sunt duplicate.",
+      "noteListener": "Sincronizarea rulează cât timp contul este conectat și pornește în cel mult un minut.",
+      "aiReads": "Permite AI-ului să citească mesajele vechi",
+      "start": "Pornește sincronizarea",
+      "startAgain": "Sincronizează din nou",
+      "stop": "Oprește sincronizarea",
+      "close": "Închide",
+      "started": "Sincronizarea mesajelor vechi a pornit",
+      "stopped": "Sincronizarea mesajelor vechi a fost oprită",
+      "counts": "{contacts} contacte și {messages} mesaje importate",
+      "reachedBack": "A ajuns până la {date}",
+      "status": {
+        "waiting": "Se așteaptă conectarea contului",
+        "running": "Se sincronizează…",
+        "succeeded": "Gata",
+        "partial": "Gata, unele conversații au eșuat",
+        "failed": "Eșuat"
+      }
     }
   },
   "telegram": {

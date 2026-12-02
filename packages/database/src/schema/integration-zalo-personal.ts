@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   jsonb,
   pgTable,
@@ -34,6 +35,10 @@ export const integrationZaloPersonalModel = pgTable(
     /** Why the listener last stopped; cleared when it connects again. */
     lastError: text(),
     lastConnectedAt: timestamp(timestampConfig),
+    /** Old message sync is on (a `CoexistSyncRun` with channel `zaloPersonal`). */
+    coexistEnabled: boolean().notNull().default(false),
+    /** When false, the AI ignores the synced history (see Messenger's column). */
+    coexistAiReadsSyncedHistory: boolean().notNull().default(false),
     workspaceId: bigintAsString()
       .notNull()
       .references(() => workspaceModel.id, {

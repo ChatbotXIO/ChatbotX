@@ -5940,6 +5940,30 @@
       "otherUser": "Andere klant",
       "zaloUserId": "Zalo-gebruikers-id",
       "zaloUserIdHint": "Een Zalo-gebruikers-id of een variabele die er een bevat."
+    },
+    "historySync": {
+      "open": "Oude berichten",
+      "title": "Oude berichten synchroniseren",
+      "description": "Importeert de 1-op-1 Zalo-chats van dit account in de inbox, met de contacten en de oorspronkelijke tijden.",
+      "noteWindow": "Gaat tot 90 dagen terug. Groepschats worden overgeslagen. Hoe ver terug bepaalt Zalo.",
+      "noteNoAutomation": "Oude berichten starten nooit flows, trefwoordregels, AI-antwoorden of meldingen, en bestaande berichten worden niet dubbel opgeslagen.",
+      "noteListener": "De synchronisatie loopt zolang het account verbonden is en start binnen een minuut.",
+      "aiReads": "AI mag de oude berichten lezen",
+      "start": "Synchronisatie starten",
+      "startAgain": "Opnieuw synchroniseren",
+      "stop": "Synchronisatie stoppen",
+      "close": "Sluiten",
+      "started": "Synchronisatie van oude berichten gestart",
+      "stopped": "Synchronisatie van oude berichten gestopt",
+      "counts": "{contacts} contacten en {messages} berichten geïmporteerd",
+      "reachedBack": "Teruggegaan tot {date}",
+      "status": {
+        "waiting": "Wacht tot het account verbindt",
+        "running": "Synchroniseren…",
+        "succeeded": "Klaar",
+        "partial": "Klaar, sommige chats mislukt",
+        "failed": "Mislukt"
+      }
     }
   },
   "telegram": {

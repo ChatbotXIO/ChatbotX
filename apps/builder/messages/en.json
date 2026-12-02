@@ -6673,6 +6673,30 @@
       "otherUser": "Another customer",
       "zaloUserId": "Zalo user id",
       "zaloUserIdHint": "A Zalo user id or a variable holding one."
+    },
+    "historySync": {
+      "open": "Old messages",
+      "title": "Sync old messages",
+      "description": "Import this account's 1:1 Zalo chats into the inbox, with the contacts and the original times.",
+      "noteWindow": "Goes back up to 90 days. Group chats are skipped. How far back Zalo answers is up to Zalo.",
+      "noteNoAutomation": "Old messages never start flows, keyword rules, AI replies or notifications, and messages already in the inbox are not duplicated.",
+      "noteListener": "The sync runs while the account is connected and starts within a minute.",
+      "aiReads": "Let the AI read the old messages",
+      "start": "Start sync",
+      "startAgain": "Sync again",
+      "stop": "Stop sync",
+      "close": "Close",
+      "started": "Old message sync started",
+      "stopped": "Old message sync stopped",
+      "counts": "{contacts} contacts and {messages} messages imported",
+      "reachedBack": "Reached back to {date}",
+      "status": {
+        "waiting": "Waiting for the account to connect",
+        "running": "Syncing…",
+        "succeeded": "Done",
+        "partial": "Done, some chats failed",
+        "failed": "Failed"
+      }
     }
   },
   "telegram": {

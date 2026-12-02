@@ -58,6 +58,25 @@ Any worker process can send: it logs in with the stored session over HTTP (cache
 
 Every message ID a send returns is stored for 10 minutes (`ctx.ephemeral`, key `own:<msgId>`). The receive path drops an echo with a stored ID before it downloads anything. An echo that wins the race is still deduplicated by its `sourceId` and `isEchoOfOwnSend`.
 
+## Old message sync
+
+Imports the account's 1:1 chats of the last 90 days into its inbox: a contact per person (name and avatar from `getUserInfo`, falling back to the name on their messages) and their messages at the original times. Group chats are skipped. It reuses the coexist history machinery (`CoexistSyncRun`, channel `zaloPersonal`, columns `coexistEnabled` / `coexistAiReadsSyncedHistory` on `IntegrationZaloPersonal`) and writes through `bulkImportMessages`, so imported messages start no flow, keyword rule, AI reply, notification or realtime event, and a message already stored (same `sourceId`) is skipped. By default the AI ignores the synced history (`aiMarkerMessageId`), as for Messenger.
+
+**Why the listener drives it.** Zalo hands old messages out only on the account's socket (`requestOldMessages`, cmd 510, answered by `old_messages`), and the listener holds the only socket. So the run's strategy is `listener` (`coexistJobStrategies`): `pickDueRuns` never picks it (`excludeChannels`), and every supervisor sweep lists the claimable runs of the accounts it holds and connected (`findClaimableRunsForIntegrations`), then runs `runZaloPersonalHistorySync` (`apps/worker/src/zalo-personal/history-sync.ts`) for each, one at a time per account:
+
+1. Claims the run (`claimRunWithNewToken`; every later write carries the claim token, so a run turned off or taken over stops writing).
+2. Asks for a page (`handle.requestHistory(cursor)`, 30 s timeout). Zalo returns recent messages of every chat mixed; the cursor of the next request is the oldest message id of the page (group messages count, so a page of only groups still moves back).
+3. Writes the page (contacts, then each chat), stores the cursor in `resumeCursor` and the counters, waits 2 s, and asks again.
+4. Ends `succeeded` (or `partial`/`failed` from the per-chat failures) on an empty page, a page older than 90 days, a page that did not move back, or after 200 pages.
+
+A listener that stops, a lost lease, or a request Zalo does not answer hands the run back (`resetForRetry`: `init`, cursor kept); the next process to hold the connected account resumes it. Disconnecting the account or turning the sync off fails the live run.
+
+Media in old messages is copied like live media (`toZaloPersonalIncomingMessage`, four at a time); a link Zalo no longer serves keeps the message with the Zalo link.
+
+**Unverified.** How much Zalo returns per page, whether `lastId` pages back, and how far back it goes are not documented. Measure it on a test account before relying on it: stop that account's listener, then `pnpm --filter worker probe:zalo-history <zaloUserId> [maxPages]` (read-only). Tune `ZALO_HISTORY_WINDOW_MS`, `ZALO_HISTORY_MAX_PAGES` and `ZALO_HISTORY_PAGE_PAUSE_MS` from what it shows.
+
+Builder: the **Old messages** button on each account row, and a prompt right after a new account is connected by QR.
+
 ## Flow steps
 
 - **Find/Add ZaloUser** (`zaloPersonalFindUser`): looks a phone number (variables allowed) up with the chosen account, or the conversation's own one when `inboxId` is null. Success = a Zalo user uses the number; error = nobody does, the number is not valid, there is no account, or Zalo refused. On success it optionally saves the user's Zalo ID, name and avatar to custom fields of the contact running the flow, creates the user as a contact of the account's inbox (`integrationZaloPersonalService.findOrCreateContact`, source `direct`), and sends a friend request. A failing extra never changes the branch.
@@ -77,6 +96,7 @@ The three field IDs are registered as `customField` references (`reference-field
 | `delete` | `DELETE /v1/zalo-personal/{id}` |
 | `findUser` | `POST /v1/zalo-personal/{id}/find-user` |
 | `sendFriendRequest` | `POST /v1/zalo-personal/{id}/friend-requests` |
+| `getHistorySync`, `setHistorySync` | `GET`/`PUT /v1/zalo-personal/{id}/history-sync` |
 
 Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimited` (429), `zaloPersonalUnavailable` (503) and `zaloPersonalRequestFailed` (400). The generic `POST /v1/connections` refuses this provider (`connectionWrongStrategy`): a QR scan is the only way in.
 
@@ -85,7 +105,8 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
 2. Deploy the `low` worker: it hosts the `zaloPersonal` QR-login queue and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none. `worker zalo-personal` still exists for a deployment that wants Zalo in its own process; never import it next to `low` in one process.
 3. Deploy the builder.
+4. Old message sync: apply `20261202102210_add_zalo_personal_history_sync` (adds `zaloPersonal` to the `coexistChannel` enum and the two `coexist*` columns) before the worker and builder that use it.
 
 ## Not supported (yet)
 
-Group chats, sending stickers or voice messages, message recalls and reactions, broadcasts, buttons and quick replies, Bot API triggers specific to Zalo personal, reading old history at connect.
+Group chats, sending stickers or voice messages, message recalls and reactions, broadcasts, buttons and quick replies, Bot API triggers specific to Zalo personal, old group chat history.

@@ -58,6 +58,14 @@ export type CoexistJobStrategy =
       mode: "buffered"
       action: typeof IntegrationJobAction.coexistWhatsappFlush
     }
+  | {
+      /**
+       * No job: the account's message listener (one process holds it) claims
+       * and drives the run, because only its socket can ask Zalo for old
+       * messages. The scheduler never picks these runs.
+       */
+      mode: "listener"
+    }
 
 export const coexistJobStrategies = {
   messenger: {
@@ -72,7 +80,15 @@ export const coexistJobStrategies = {
     mode: "buffered",
     action: IntegrationJobAction.coexistWhatsappFlush,
   },
+  zaloPersonal: { mode: "listener" },
 } satisfies Record<CoexistChannel, CoexistJobStrategy>
+
+/** Channels the scheduler must leave alone (`pickDueRuns.excludeChannels`). */
+export const LISTENER_DRIVEN_COEXIST_CHANNELS = (
+  Object.entries(coexistJobStrategies) as [CoexistChannel, CoexistJobStrategy][]
+)
+  .filter(([, strategy]) => strategy.mode === "listener")
+  .map(([channel]) => channel)
 
 class CoexistService extends BaseService {
   /**
@@ -208,12 +224,16 @@ class CoexistService extends BaseService {
     return coexistSyncRunRepository.markMaxAttemptsFailed(input)
   }
 
+  /** Never picks a listener-driven channel's runs (see `coexistJobStrategies`). */
   pickDueRuns(input: {
     type: CoexistRunType
     batchSize: number
     maxAttempts: number
   }): Promise<PickedCoexistRun[]> {
-    return coexistSyncRunRepository.pickDueRuns(input)
+    return coexistSyncRunRepository.pickDueRuns({
+      ...input,
+      excludeChannels: LISTENER_DRIVEN_COEXIST_CHANNELS,
+    })
   }
 
   /**
@@ -230,6 +250,16 @@ class CoexistService extends BaseService {
     fromStatuses?: CoexistRunStatus[]
   }): Promise<CoexistSyncRunModel | null> {
     return coexistSyncRunRepository.claimRunWithNewToken(input)
+  }
+
+  /** See the repository: runs a listener-driven channel's holder should drive. */
+  findClaimableRunsForIntegrations(input: {
+    channel: CoexistChannel
+    integrationIds: string[]
+  }): Promise<
+    Pick<CoexistSyncRunModel, "id" | "integrationId" | "workspaceId">[]
+  > {
+    return coexistSyncRunRepository.findClaimableRunsForIntegrations(input)
   }
 
   findRunById(input: { runId: string }): Promise<CoexistSyncRunModel | null> {

@@ -5986,6 +5986,30 @@
       "otherUser": "其他客戶",
       "zaloUserId": "Zalo 使用者 ID",
       "zaloUserIdHint": "Zalo 使用者 ID 或包含該 ID 的變數。"
+    },
+    "historySync": {
+      "open": "舊訊息",
+      "title": "同步舊訊息",
+      "description": "將此帳號的 Zalo 一對一聊天匯入收件匣，包含聯絡人與原始時間。",
+      "noteWindow": "最多回溯 90 天。略過群組聊天。能回溯多遠取決於 Zalo。",
+      "noteNoAutomation": "舊訊息不會觸發流程、關鍵字規則、AI 回覆或通知，收件匣中已有的訊息不會重複。",
+      "noteListener": "同步在帳號連線期間執行，一分鐘內開始。",
+      "aiReads": "允許 AI 讀取舊訊息",
+      "start": "開始同步",
+      "startAgain": "重新同步",
+      "stop": "停止同步",
+      "close": "關閉",
+      "started": "已開始同步舊訊息",
+      "stopped": "已停止同步舊訊息",
+      "counts": "已匯入 {contacts} 位聯絡人和 {messages} 則訊息",
+      "reachedBack": "已回溯到 {date}",
+      "status": {
+        "waiting": "等待帳號連線",
+        "running": "同步中…",
+        "succeeded": "已完成",
+        "partial": "已完成，部分聊天失敗",
+        "failed": "失敗"
+      }
     }
   },
   "telegram": {

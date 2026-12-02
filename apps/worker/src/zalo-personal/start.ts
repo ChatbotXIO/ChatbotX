@@ -1,5 +1,6 @@
 import {
   buildIntegrationEphemeralStore,
+  coexistService,
   integrationZaloPersonalService,
   withBlockedOwnerGuard,
   zaloPersonalQrSessionStore,
@@ -26,6 +27,7 @@ import { createQueueWorker } from "../lib/create-queue-worker"
 import { logger } from "../lib/logger"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { onShutdown } from "../lib/shutdown"
+import { runZaloPersonalHistorySync } from "./history-sync"
 import { ZaloPersonalListenerSupervisor } from "./listener-supervisor"
 import { abortActiveZaloQrLogins, processZaloPersonalQrLogin } from "./qr-login"
 
@@ -125,6 +127,30 @@ const startListenerSupervisor = () => {
         upload.fileUrl,
         UPLOAD_DONE_TTL_SECONDS,
       ),
+    history: {
+      listRuns: (integrationIds) =>
+        coexistService.findClaimableRunsForIntegrations({
+          channel: channelTypes.enum.zaloPersonal,
+          integrationIds,
+        }),
+      sync: async ({ runId, target, handle, isHeld }) => {
+        await withBlockedOwnerGuard(target.workspaceId, () =>
+          runJobWithAuditContext(
+            {
+              workspaceId: target.workspaceId,
+              source: "zaloPersonal:historySync",
+            },
+            () =>
+              runZaloPersonalHistorySync({
+                runId,
+                target,
+                source: handle,
+                isHeld,
+              }),
+          ),
+        )
+      },
+    },
     markListening: (target) =>
       integrationZaloPersonalService.markListening({
         id: target.id,

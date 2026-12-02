@@ -258,7 +258,14 @@ export const CALL_CAPABLE_CHANNELS: ChannelType[] = channelTypes.options
  * this list can never drift, and `@chatbotx.io/business` needs the same list
  * without adding a database dependency.
  */
-export const coexistChannels = z.enum(["whatsapp", "messenger", "instagram"])
+export const coexistChannels = z.enum([
+  "whatsapp",
+  "messenger",
+  "instagram",
+  // Not Meta coexistence: a personal Zalo account's old 1:1 chats, pulled by
+  // the account's listener (docs/zalo-personal.md, "Old message sync").
+  "zaloPersonal",
+])
 
 export type CoexistChannel = z.infer<typeof coexistChannels>
 

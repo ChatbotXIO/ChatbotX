@@ -81,6 +81,15 @@ const coexistRunEnqueuers = {
       jobIdSuffix,
     )
   },
+  // Driven by the account's listener (`zalo-personal/history-sync.ts`);
+  // `pickDueRuns` never returns these runs, so this only guards the table.
+  zaloPersonal: (run) => {
+    log.warn(
+      { runId: run.id },
+      "scanCoexistRuns: Zalo personal runs are driven by the listener",
+    )
+    return Promise.resolve()
+  },
 } satisfies Record<CoexistChannel, CoexistRunEnqueuer>
 
 async function enqueueRun(

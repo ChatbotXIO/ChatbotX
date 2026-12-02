@@ -8770,6 +8770,30 @@
       "otherUser": "Annan kund",
       "zaloUserId": "Zalo-användar-id",
       "zaloUserIdHint": "Ett Zalo-användar-id eller en variabel som innehåller ett."
+    },
+    "historySync": {
+      "open": "Gamla meddelanden",
+      "title": "Synkronisera gamla meddelanden",
+      "description": "Importerar kontots 1:1-chattar i Zalo till inkorgen, med kontakterna och de ursprungliga tiderna.",
+      "noteWindow": "Går upp till 90 dagar tillbaka. Gruppchattar hoppas över. Hur långt tillbaka avgörs av Zalo.",
+      "noteNoAutomation": "Gamla meddelanden startar aldrig flöden, nyckelordsregler, AI-svar eller aviseringar, och befintliga meddelanden dubbleras inte.",
+      "noteListener": "Synkroniseringen körs medan kontot är anslutet och startar inom en minut.",
+      "aiReads": "Låt AI läsa de gamla meddelandena",
+      "start": "Starta synkronisering",
+      "startAgain": "Synkronisera igen",
+      "stop": "Stoppa synkronisering",
+      "close": "Stäng",
+      "started": "Synkronisering av gamla meddelanden startad",
+      "stopped": "Synkronisering av gamla meddelanden stoppad",
+      "counts": "{contacts} kontakter och {messages} meddelanden importerade",
+      "reachedBack": "Nådde tillbaka till {date}",
+      "status": {
+        "waiting": "Väntar på att kontot ansluter",
+        "running": "Synkroniserar…",
+        "succeeded": "Klart",
+        "partial": "Klart, vissa chattar misslyckades",
+        "failed": "Misslyckades"
+      }
     }
   },
   "bookingWebview": {

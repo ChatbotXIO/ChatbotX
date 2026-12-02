@@ -5940,6 +5940,30 @@
       "otherUser": "Başka müşteri",
       "zaloUserId": "Zalo kullanıcı kimliği",
       "zaloUserIdHint": "Bir Zalo kullanıcı kimliği veya onu içeren bir değişken."
+    },
+    "historySync": {
+      "open": "Eski mesajlar",
+      "title": "Eski mesajları senkronize et",
+      "description": "Bu hesabın bire bir Zalo sohbetlerini kişiler ve orijinal zamanlarla birlikte gelen kutusuna aktarır.",
+      "noteWindow": "90 güne kadar geriye gider. Grup sohbetleri atlanır. Ne kadar geriye gidileceğine Zalo karar verir.",
+      "noteNoAutomation": "Eski mesajlar akışları, anahtar kelime kurallarını, yapay zekâ yanıtlarını veya bildirimleri asla başlatmaz ve mevcut mesajlar çoğaltılmaz.",
+      "noteListener": "Senkronizasyon hesap bağlıyken çalışır ve bir dakika içinde başlar.",
+      "aiReads": "Yapay zekânın eski mesajları okumasına izin ver",
+      "start": "Senkronizasyonu başlat",
+      "startAgain": "Yeniden senkronize et",
+      "stop": "Senkronizasyonu durdur",
+      "close": "Kapat",
+      "started": "Eski mesaj senkronizasyonu başladı",
+      "stopped": "Eski mesaj senkronizasyonu durduruldu",
+      "counts": "{contacts} kişi ve {messages} mesaj aktarıldı",
+      "reachedBack": "{date} tarihine kadar gidildi",
+      "status": {
+        "waiting": "Hesabın bağlanması bekleniyor",
+        "running": "Senkronize ediliyor…",
+        "succeeded": "Tamamlandı",
+        "partial": "Tamamlandı, bazı sohbetler başarısız",
+        "failed": "Başarısız"
+      }
     }
   },
   "telegram": {

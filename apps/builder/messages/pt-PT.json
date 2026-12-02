@@ -5940,6 +5940,30 @@
       "otherUser": "Outro cliente",
       "zaloUserId": "Id de utilizador Zalo",
       "zaloUserIdHint": "Um id de utilizador Zalo ou uma variável que contenha um."
+    },
+    "historySync": {
+      "open": "Mensagens antigas",
+      "title": "Sincronizar mensagens antigas",
+      "description": "Importa as conversas 1:1 do Zalo desta conta para a caixa de entrada, com os contactos e as horas originais.",
+      "noteWindow": "Recua até 90 dias. As conversas de grupo são ignoradas. Até onde recua depende do Zalo.",
+      "noteNoAutomation": "As mensagens antigas nunca iniciam fluxos, regras de palavras-chave, respostas de IA ou notificações, e as mensagens existentes não são duplicadas.",
+      "noteListener": "A sincronização corre enquanto a conta está ligada e começa dentro de um minuto.",
+      "aiReads": "Permitir que a IA leia as mensagens antigas",
+      "start": "Iniciar sincronização",
+      "startAgain": "Sincronizar novamente",
+      "stop": "Parar sincronização",
+      "close": "Fechar",
+      "started": "Sincronização de mensagens antigas iniciada",
+      "stopped": "Sincronização de mensagens antigas parada",
+      "counts": "{contacts} contactos e {messages} mensagens importados",
+      "reachedBack": "Recuou até {date}",
+      "status": {
+        "waiting": "A aguardar que a conta se ligue",
+        "running": "A sincronizar…",
+        "succeeded": "Concluído",
+        "partial": "Concluído, algumas conversas falharam",
+        "failed": "Falhou"
+      }
     }
   },
   "telegram": {

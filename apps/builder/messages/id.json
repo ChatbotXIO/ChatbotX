@@ -5940,6 +5940,30 @@
       "otherUser": "Pelanggan lain",
       "zaloUserId": "ID pengguna Zalo",
       "zaloUserIdHint": "ID pengguna Zalo atau variabel yang berisi ID tersebut."
+    },
+    "historySync": {
+      "open": "Pesan lama",
+      "title": "Sinkronkan pesan lama",
+      "description": "Impor obrolan Zalo 1:1 akun ini ke kotak masuk, beserta kontak dan waktu aslinya.",
+      "noteWindow": "Mundur hingga 90 hari. Obrolan grup dilewati. Seberapa jauh ke belakang ditentukan Zalo.",
+      "noteNoAutomation": "Pesan lama tidak pernah menjalankan alur, aturan kata kunci, balasan AI, atau notifikasi, dan pesan yang sudah ada tidak diduplikasi.",
+      "noteListener": "Sinkronisasi berjalan saat akun terhubung dan dimulai dalam satu menit.",
+      "aiReads": "Izinkan AI membaca pesan lama",
+      "start": "Mulai sinkronisasi",
+      "startAgain": "Sinkronkan lagi",
+      "stop": "Hentikan sinkronisasi",
+      "close": "Tutup",
+      "started": "Sinkronisasi pesan lama dimulai",
+      "stopped": "Sinkronisasi pesan lama dihentikan",
+      "counts": "{contacts} kontak dan {messages} pesan diimpor",
+      "reachedBack": "Mencapai {date}",
+      "status": {
+        "waiting": "Menunggu akun terhubung",
+        "running": "Menyinkronkan…",
+        "succeeded": "Selesai",
+        "partial": "Selesai, beberapa obrolan gagal",
+        "failed": "Gagal"
+      }
     }
   },
   "telegram": {

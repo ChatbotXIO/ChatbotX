@@ -5940,6 +5940,30 @@
       "otherUser": "Autre client",
       "zaloUserId": "Id utilisateur Zalo",
       "zaloUserIdHint": "Un id utilisateur Zalo ou une variable qui en contient un."
+    },
+    "historySync": {
+      "open": "Anciens messages",
+      "title": "Synchroniser les anciens messages",
+      "description": "Importe les discussions Zalo 1:1 de ce compte dans la boîte de réception, avec les contacts et les heures d'origine.",
+      "noteWindow": "Remonte jusqu'à 90 jours. Les discussions de groupe sont ignorées. La profondeur dépend de Zalo.",
+      "noteNoAutomation": "Les anciens messages ne déclenchent jamais de flux, de règles de mots-clés, de réponses IA ni de notifications, et les messages existants ne sont pas dupliqués.",
+      "noteListener": "La synchronisation s'exécute tant que le compte est connecté et démarre en moins d'une minute.",
+      "aiReads": "Autoriser l'IA à lire les anciens messages",
+      "start": "Lancer la synchronisation",
+      "startAgain": "Synchroniser à nouveau",
+      "stop": "Arrêter la synchronisation",
+      "close": "Fermer",
+      "started": "Synchronisation des anciens messages lancée",
+      "stopped": "Synchronisation des anciens messages arrêtée",
+      "counts": "{contacts} contacts et {messages} messages importés",
+      "reachedBack": "Remonté jusqu'au {date}",
+      "status": {
+        "waiting": "En attente de la connexion du compte",
+        "running": "Synchronisation…",
+        "succeeded": "Terminé",
+        "partial": "Terminé, certaines discussions ont échoué",
+        "failed": "Échec"
+      }
     }
   },
   "telegram": {

@@ -284,7 +284,10 @@ const coexistStatusResponse = z.object({
  * sync (history import) for a channel, through the same services as the
  * builder's toggle.
  */
-export const createCoexistRoute = (channel: CoexistChannel) => {
+export const createCoexistRoute = (
+  // Zalo personal has its own `zaloPersonal.*HistorySync` procedures.
+  channel: Exclude<CoexistChannel, "zaloPersonal">,
+) => {
   const label = channelLabels[channel]
   const listOperation = channelListOperations[channel]
   return {

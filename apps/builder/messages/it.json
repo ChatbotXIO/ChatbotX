@@ -5940,6 +5940,30 @@
       "otherUser": "Altro cliente",
       "zaloUserId": "Id utente Zalo",
       "zaloUserIdHint": "Un id utente Zalo o una variabile che lo contiene."
+    },
+    "historySync": {
+      "open": "Messaggi vecchi",
+      "title": "Sincronizza i messaggi vecchi",
+      "description": "Importa le chat Zalo 1:1 di questo account nella posta in arrivo, con i contatti e gli orari originali.",
+      "noteWindow": "Risale fino a 90 giorni. Le chat di gruppo vengono saltate. Quanto indietro dipende da Zalo.",
+      "noteNoAutomation": "I messaggi vecchi non avviano mai flussi, regole di parole chiave, risposte IA o notifiche, e i messaggi esistenti non vengono duplicati.",
+      "noteListener": "La sincronizzazione funziona mentre l'account è connesso e parte entro un minuto.",
+      "aiReads": "Consenti all'IA di leggere i messaggi vecchi",
+      "start": "Avvia sincronizzazione",
+      "startAgain": "Sincronizza di nuovo",
+      "stop": "Interrompi sincronizzazione",
+      "close": "Chiudi",
+      "started": "Sincronizzazione dei messaggi vecchi avviata",
+      "stopped": "Sincronizzazione dei messaggi vecchi interrotta",
+      "counts": "{contacts} contatti e {messages} messaggi importati",
+      "reachedBack": "Arrivato fino al {date}",
+      "status": {
+        "waiting": "In attesa che l'account si connetta",
+        "running": "Sincronizzazione…",
+        "succeeded": "Completato",
+        "partial": "Completato, alcune chat non riuscite",
+        "failed": "Non riuscito"
+      }
     }
   },
   "telegram": {
