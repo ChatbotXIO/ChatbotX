@@ -10790,8 +10790,7 @@
       "finish": "Afslut",
       "resetPoints": "Nulstil point",
       "triggerRewards": "Udløs belønninger",
-      "viewParticipants": "Se deltagere",
-      "copyLink": "Kopiér offentligt link"
+      "viewParticipants": "Se deltagere"
     },
     "confirm": {
       "publishTitle": "Udgiv denne rangliste?",
@@ -14896,5 +14895,12 @@
       "description": "Det fjernes fra AI'en med det samme og kan ikke fortrydes.",
       "confirm": "Fjern"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Kort link",
+    "fullLink": "Fuldt link",
+    "copyShortLink": "Kopiér kort link",
+    "copyFullLink": "Kopiér fuldt link",
+    "hint": "Korte links passer til tekstbeskeder. Det fulde link indeholder selve tokenet: brug det, hvor tokenet skal stå sidst i URL'en, fx en knap i en Messenger-skabelon."
   }
 }

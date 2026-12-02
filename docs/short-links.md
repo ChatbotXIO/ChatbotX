@@ -15,6 +15,22 @@ of the message.
 domain pointed at the builder), else the broker origin. The redirect target is
 always the broker origin, so the tool pages behave exactly as before.
 
+## Short and full links in the builder and API
+
+Every place that offers a tool's public link offers both forms, each with its
+own copy action. This covers the edit page's public URL section (`PublicUrlSection`
+with `fullUrl`), the leaderboard row menu ("Copy short link" / "Copy full link") and
+the Mini Apps table menu. The public API returns both as well:
+
+| Tool | Short | Full |
+|------|-------|------|
+| Leaderboard | `viewUrl`, `getViewLink.url` | `fullViewUrl`, `getViewLink.fullUrl` (signed for `contactId` when given) |
+| Minigame | `playUrl` | `fullPlayUrl` |
+| Mini App | `publicUrl` | `fullPublicUrl` |
+
+Use the full link where the token itself must end the URL, such as a Messenger
+template URL button.
+
 ## How it works
 
 - The variable is filled when the message is sent

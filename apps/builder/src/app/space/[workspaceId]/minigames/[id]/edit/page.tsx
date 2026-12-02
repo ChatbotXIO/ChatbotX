@@ -1,6 +1,9 @@
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
-import { buildMinigamePlayUrl } from "@/features/minigames/lib/play-url"
+import {
+  buildMinigameFullPlayUrl,
+  buildMinigamePlayUrl,
+} from "@/features/minigames/lib/play-url"
 import { MinigameForm } from "@/features/minigames/minigame-form"
 import { findMinigame } from "@/features/minigames/queries"
 import { LockedContent } from "@/features/templates/components/locked-editor"
@@ -25,6 +28,7 @@ export default async function EditMinigamePage({
   }
 
   const publicUrl = buildMinigamePlayUrl(minigame.id)
+  const fullPublicUrl = buildMinigameFullPlayUrl(minigame.id)
 
   return (
     <LockedEditorGuard
@@ -34,6 +38,7 @@ export default async function EditMinigamePage({
     >
       <LockedContent>
         <MinigameForm
+          fullPublicUrl={fullPublicUrl}
           minigame={minigame}
           mode="edit"
           publicUrl={publicUrl}

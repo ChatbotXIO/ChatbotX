@@ -1,6 +1,6 @@
 import {
+  createLeaderboardViewLinksForContact,
   getLeaderboardTop,
-  issueLeaderboardViewCodeForContact,
   leaderboardParticipantService,
   leaderboardService,
   listTelegramLeaderboardChats,
@@ -17,7 +17,10 @@ import {
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { toLeaderboardResource } from "../lib/to-resource"
-import { buildLeaderboardViewUrl } from "../lib/view-url"
+import {
+  buildLeaderboardFullViewUrl,
+  buildLeaderboardViewUrl,
+} from "../lib/view-url"
 import {
   adjustLeaderboardScoreRequest,
   leaderboardContactInput,
@@ -295,7 +298,7 @@ export const leaderboardsPublicRouter = {
       method: "GET",
       path: "/v1/leaderboards/{id}/view-link",
       summary: "Get public leaderboard link",
-      description: `Returns the public leaderboard page URL. The URL is the short link \`<origin>/lb/<code>\`. Without \`contactId\` it holds \`{{leaderboard_code:<id>}}\`, which a flow fills per contact with their personal code; with \`contactId\` (from \`contacts.list\`) it already carries that contact's code. ${ID_HINT}`,
+      description: `Returns the public leaderboard page as a short link \`url\` (\`<origin>/lb/<code>\`) and a full link \`fullUrl\` (\`/leaderboards?leaderboardId=<id>&token=<token>\`). Without \`contactId\` they hold \`{{leaderboard_code:<id>}}\` / \`{{leaderboard_view_token}}\`, which a flow fills per contact; with \`contactId\` (from \`contacts.list\`) they already carry that contact's code and signed token. ${ID_HINT}`,
       tags,
     })
     .input(leaderboardViewLinkRequest)
@@ -306,22 +309,25 @@ export const leaderboardsPublicRouter = {
         workspaceId: context.workspace.id,
         id: input.id,
       })
-      if (!input.contactId) {
-        return {
-          url: buildLeaderboardViewUrl(leaderboard.id),
-          personalized: false,
-        }
+      const anonymous = {
+        url: buildLeaderboardViewUrl(leaderboard.id),
+        fullUrl: buildLeaderboardFullViewUrl(leaderboard.id),
+        personalized: false,
       }
-      const code = await issueLeaderboardViewCodeForContact({
+      if (!input.contactId) {
+        return anonymous
+      }
+      const links = await createLeaderboardViewLinksForContact({
         leaderboard,
         contactId: input.contactId,
       })
-      return code
+      return links
         ? {
-            url: buildLeaderboardViewUrl(leaderboard.id, code),
+            url: buildLeaderboardViewUrl(leaderboard.id, links.code),
+            fullUrl: buildLeaderboardFullViewUrl(leaderboard.id, links.token),
             personalized: true,
           }
-        : { url: buildLeaderboardViewUrl(leaderboard.id), personalized: false }
+        : anonymous
     }),
 
   export: workspaceTokenAuthAPI

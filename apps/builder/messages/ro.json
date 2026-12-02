@@ -10790,8 +10790,7 @@
       "finish": "Încheie",
       "resetPoints": "Resetează punctele",
       "triggerRewards": "Trimite recompensele",
-      "viewParticipants": "Vezi participanții",
-      "copyLink": "Copiază linkul public"
+      "viewParticipants": "Vezi participanții"
     },
     "confirm": {
       "publishTitle": "Publici acest clasament?",
@@ -14896,5 +14895,12 @@
       "description": "Este eliminat imediat din AI și nu poate fi anulat.",
       "confirm": "Elimină"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Link scurt",
+    "fullLink": "Link complet",
+    "copyShortLink": "Copiază linkul scurt",
+    "copyFullLink": "Copiază linkul complet",
+    "hint": "Linkurile scurte sunt potrivite pentru mesajele text. Linkul complet conține tokenul în sine: folosește-l acolo unde tokenul trebuie să încheie URL-ul, de exemplu la un buton dintr-un șablon Messenger."
   }
 }

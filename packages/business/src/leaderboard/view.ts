@@ -3,7 +3,10 @@ import {
   leaderboardRepository,
 } from "@chatbotx.io/database/repositories"
 import type { LeaderboardModel } from "@chatbotx.io/database/types"
-import { verifyLeaderboardViewToken } from "@chatbotx.io/encryption/leaderboard-view-token"
+import {
+  signLeaderboardViewToken,
+  verifyLeaderboardViewToken,
+} from "@chatbotx.io/encryption/leaderboard-view-token"
 import { contactInboxService } from "../contact-inbox/service"
 import { notFoundException } from "../errors"
 import { logger } from "../logger"
@@ -39,23 +42,32 @@ async function findViewerContactInbox(input: {
 }
 
 /**
- * The short-link code (`/lb/<code>`) for one contact, or null when the
- * contact has no channel to attach it to.
+ * One contact's personal links to a leaderboard: the short-link `code`
+ * (`/lb/<code>`) and a signed view `token` for the full link, both on the
+ * leaderboard's host channel. Null when the contact has no channel to attach
+ * them to.
  */
-export async function issueLeaderboardViewCodeForContact(input: {
+export async function createLeaderboardViewLinksForContact(input: {
   leaderboard: Pick<LeaderboardModel, "id" | "workspaceId" | "inboxId">
   contactId: string
-}): Promise<string | null> {
+}): Promise<{ code: string; token: string } | null> {
   const contactInbox = await findViewerContactInbox(input)
   if (!contactInbox) {
     return null
   }
-  return await issueShortLinkCode({
-    target: { kind: "leaderboard", id: input.leaderboard.id },
+  const identity = {
     workspaceId: input.leaderboard.workspaceId,
     contactId: input.contactId,
     contactInboxId: contactInbox.id,
-  })
+  }
+  const [code, token] = await Promise.all([
+    issueShortLinkCode({
+      target: { kind: "leaderboard", id: input.leaderboard.id },
+      ...identity,
+    }),
+    signLeaderboardViewToken(identity),
+  ])
+  return { code, token }
 }
 
 /** Admin/API Top N with real names (no masking). */

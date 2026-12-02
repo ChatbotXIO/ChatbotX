@@ -42,7 +42,7 @@ describe("buildLeaderboardMenu", () => {
   )("%s shows exactly its allowed actions plus participants and public link", (_status, actions) => {
     const menu = buildLeaderboardMenu(actions)
     expect([...menu].sort()).toEqual(
-      [...actions, "viewParticipants", "copyLink"].sort(),
+      [...actions, "viewParticipants", "copyLink", "copyFullLink"].sort(),
     )
   })
 
@@ -154,7 +154,11 @@ describe("leaderboard admin UI", () => {
       root.render(
         withProviders(
           <FormHarness platform={platform}>
-            <GeneralSettings platform={platform} viewUrl={null} />
+            <GeneralSettings
+              fullViewUrl={null}
+              platform={platform}
+              viewUrl={null}
+            />
           </FormHarness>,
         ),
       )

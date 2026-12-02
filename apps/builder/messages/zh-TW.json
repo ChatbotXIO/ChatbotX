@@ -10790,8 +10790,7 @@
       "finish": "結束",
       "resetPoints": "重設點數",
       "triggerRewards": "發送獎勵",
-      "viewParticipants": "檢視參與者",
-      "copyLink": "複製公開連結"
+      "viewParticipants": "檢視參與者"
     },
     "confirm": {
       "publishTitle": "發佈此排行榜？",
@@ -14896,5 +14895,12 @@
       "description": "它會立即從 AI 中刪除，且無法復原。",
       "confirm": "刪除"
     }
+  },
+  "publicLinks": {
+    "shortLink": "短連結",
+    "fullLink": "完整連結",
+    "copyShortLink": "複製短連結",
+    "copyFullLink": "複製完整連結",
+    "hint": "短連結適合在文字訊息中傳送。完整連結直接帶有權杖：在權杖必須位於 URL 結尾的地方使用，例如 Messenger 範本按鈕。"
   }
 }

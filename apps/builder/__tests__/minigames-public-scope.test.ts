@@ -56,6 +56,7 @@ vi.mock("@/env", () => ({ isCloud: () => true }))
 
 vi.mock("@/features/minigames/lib/play-url", () => ({
   buildMinigamePlayUrl: (id: string) => `play:${id}`,
+  buildMinigameFullPlayUrl: (id: string) => `full:${id}`,
 }))
 
 // `@/orpc` also exports `authorizedAPI`, which pulls in the full better-auth

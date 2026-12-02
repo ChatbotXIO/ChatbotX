@@ -66,11 +66,18 @@ export const leaderboardViewLinkRequest = leaderboardIdInput.extend({
 })
 
 export const leaderboardViewLinkResponse = z.object({
-  url: z.string().describe("Public leaderboard page URL."),
+  url: z
+    .string()
+    .describe("Short public leaderboard link (`<origin>/lb/<code>`)."),
+  fullUrl: z
+    .string()
+    .describe(
+      "The same page as a full link with the token in the URL (`/leaderboards?leaderboardId=<id>&token=<token>`).",
+    ),
   personalized: z
     .boolean()
     .describe(
-      "true when the URL carries `contactId`'s personal code; false when it still holds the `{{leaderboard_code:<id>}}` variable for a flow to fill.",
+      "true when the links carry `contactId`'s personal code and token; false when they still hold the variables for a flow to fill.",
     ),
 })
 

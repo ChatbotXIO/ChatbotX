@@ -10790,8 +10790,7 @@
       "finish": "Selesaikan",
       "resetPoints": "Reset poin",
       "triggerRewards": "Kirim hadiah",
-      "viewParticipants": "Lihat peserta",
-      "copyLink": "Salin tautan publik"
+      "viewParticipants": "Lihat peserta"
     },
     "confirm": {
       "publishTitle": "Publikasikan papan peringkat ini?",
@@ -14896,5 +14895,12 @@
       "description": "Langsung dihapus dari AI dan tidak bisa dibatalkan.",
       "confirm": "Hapus"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Tautan pendek",
+    "fullLink": "Tautan lengkap",
+    "copyShortLink": "Salin tautan pendek",
+    "copyFullLink": "Salin tautan lengkap",
+    "hint": "Tautan pendek cocok untuk pesan teks. Tautan lengkap memuat token itu sendiri: gunakan saat token harus berada di akhir URL, misalnya tombol template Messenger."
   }
 }

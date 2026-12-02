@@ -54,7 +54,8 @@ const MENU_ITEM_CONFIG = {
     icon: UsersIcon,
     labelKey: "leaderboards.menu.viewParticipants",
   },
-  copyLink: { icon: CopyIcon, labelKey: "leaderboards.menu.copyLink" },
+  copyLink: { icon: CopyIcon, labelKey: "publicLinks.copyShortLink" },
+  copyFullLink: { icon: CopyIcon, labelKey: "publicLinks.copyFullLink" },
   export: { icon: DownloadIcon, labelKey: "actions.export" },
   triggerRewards: {
     icon: GiftIcon,
@@ -179,6 +180,9 @@ export function LeaderboardRowMenu({
         return
       case "copyLink":
         handleCopy(leaderboard.viewUrl)
+        return
+      case "copyFullLink":
+        handleCopy(leaderboard.fullViewUrl)
         return
       case "publish":
       case "pause":

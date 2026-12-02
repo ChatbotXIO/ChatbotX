@@ -10806,8 +10806,7 @@
       "finish": "Finish",
       "resetPoints": "Reset points",
       "triggerRewards": "Trigger rewards",
-      "viewParticipants": "View participants",
-      "copyLink": "Copy public link"
+      "viewParticipants": "View participants"
     },
     "confirm": {
       "publishTitle": "Publish this leaderboard?",
@@ -14896,5 +14895,12 @@
       "description": "It's removed from the AI right away and can't be undone.",
       "confirm": "Remove"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Short link",
+    "fullLink": "Full link",
+    "copyShortLink": "Copy short link",
+    "copyFullLink": "Copy full link",
+    "hint": "Short links fit text messages. The full link carries the token itself: use it where the token must end the URL, such as a Messenger template button."
   }
 }

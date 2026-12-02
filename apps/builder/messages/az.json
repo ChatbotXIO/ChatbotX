@@ -10806,8 +10806,7 @@
       "finish": "Bitir",
       "resetPoints": "Xalları sıfırla",
       "triggerRewards": "Mükafatları göndər",
-      "viewParticipants": "İştirakçılara bax",
-      "copyLink": "İctimai linki kopyala"
+      "viewParticipants": "İştirakçılara bax"
     },
     "confirm": {
       "publishTitle": "Bu liderlər cədvəli dərc edilsin?",
@@ -14896,5 +14895,12 @@
       "description": "Dərhal süni intellektdən silinir və geri qaytarıla bilməz.",
       "confirm": "Sil"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Qısa link",
+    "fullLink": "Tam link",
+    "copyShortLink": "Qısa linki kopyala",
+    "copyFullLink": "Tam linki kopyala",
+    "hint": "Qısa linklər mətn mesajları üçün uyğundur. Tam link tokenin özünü daşıyır: tokenin URL-in sonunda olmalı olduğu yerdə, məsələn Messenger şablon düyməsində istifadə edin."
   }
 }

@@ -7,21 +7,20 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { useCopyToClipboard } from "usehooks-ts"
 
-/** Read-only public link with a copy button, shown at the bottom of an edit page. */
-export function PublicUrlSection({
-  publicUrl,
+function CopyableUrl({
   label,
-  hint,
+  url,
+  copyLabel,
 }: {
-  publicUrl: string
   label: string
-  hint: string
+  url: string
+  copyLabel: string
 }) {
   const t = useTranslations()
   const [, copy] = useCopyToClipboard()
 
   const handleCopy = () => {
-    copy(publicUrl)
+    copy(url)
       .then(() => {
         toast.success(t("messages.copiedToClipboard"))
       })
@@ -31,21 +30,69 @@ export function PublicUrlSection({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="flex min-w-0 items-center gap-2">
-        <p className="flex-none font-medium text-sm">{label}</p>
-        <Input className="min-w-0 max-w-md" readOnly value={publicUrl} />
-        <Button
-          aria-label={t("actions.copyUrl")}
-          onClick={handleCopy}
-          size="icon"
-          type="button"
-          variant="secondary"
-        >
-          <CopyIcon className="size-4" />
-        </Button>
+    <div className="flex min-w-0 items-center gap-2">
+      <p className="flex-none font-medium text-sm">{label}</p>
+      <Input className="min-w-0 max-w-md" readOnly value={url} />
+      <Button
+        aria-label={copyLabel}
+        onClick={handleCopy}
+        size="icon"
+        type="button"
+        variant="secondary"
+      >
+        <CopyIcon className="size-4" />
+      </Button>
+    </div>
+  )
+}
+
+/**
+ * Read-only public link with a copy button, shown at the bottom of an edit
+ * page. With `fullUrl`, `publicUrl` is the short link and both are offered,
+ * each with its own copy button.
+ */
+export function PublicUrlSection({
+  publicUrl,
+  fullUrl,
+  label,
+  hint,
+}: {
+  publicUrl: string
+  fullUrl?: string
+  label: string
+  hint: string
+}) {
+  const t = useTranslations()
+
+  if (!fullUrl) {
+    return (
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <CopyableUrl
+          copyLabel={t("actions.copyUrl")}
+          label={label}
+          url={publicUrl}
+        />
+        <p className="text-muted-foreground text-xs">{hint}</p>
       </div>
-      <p className="text-muted-foreground text-xs">{hint}</p>
+    )
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <p className="font-medium text-sm">{label}</p>
+      <CopyableUrl
+        copyLabel={t("publicLinks.copyShortLink")}
+        label={t("publicLinks.shortLink")}
+        url={publicUrl}
+      />
+      <CopyableUrl
+        copyLabel={t("publicLinks.copyFullLink")}
+        label={t("publicLinks.fullLink")}
+        url={fullUrl}
+      />
+      <p className="text-muted-foreground text-xs">
+        {hint} {t("publicLinks.hint")}
+      </p>
     </div>
   )
 }

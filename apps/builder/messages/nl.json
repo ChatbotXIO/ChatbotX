@@ -10790,8 +10790,7 @@
       "finish": "Afronden",
       "resetPoints": "Punten resetten",
       "triggerRewards": "Beloningen versturen",
-      "viewParticipants": "Deelnemers bekijken",
-      "copyLink": "Openbare link kopiëren"
+      "viewParticipants": "Deelnemers bekijken"
     },
     "confirm": {
       "publishTitle": "Deze ranglijst publiceren?",
@@ -14896,5 +14895,12 @@
       "description": "Het wordt direct uit de AI verwijderd en kan niet ongedaan worden gemaakt.",
       "confirm": "Verwijderen"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Korte link",
+    "fullLink": "Volledige link",
+    "copyShortLink": "Korte link kopiëren",
+    "copyFullLink": "Volledige link kopiëren",
+    "hint": "Korte links passen in tekstberichten. De volledige link bevat het token zelf: gebruik hem waar het token aan het einde van de URL moet staan, zoals een knop in een Messenger-sjabloon."
   }
 }

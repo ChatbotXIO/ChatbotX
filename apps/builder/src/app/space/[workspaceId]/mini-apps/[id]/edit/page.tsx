@@ -1,7 +1,10 @@
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import { MiniAppEditor } from "@/features/mini-apps/editor/mini-app-editor"
-import { buildMiniAppShortUrl } from "@/features/mini-apps/lib/public-url"
+import {
+  buildMiniAppPublicUrl,
+  buildMiniAppShortUrl,
+} from "@/features/mini-apps/lib/public-url"
 import {
   findMiniApp,
   listWhatsappPublishTargets,
@@ -34,6 +37,7 @@ export default async function EditMiniAppPage({
       workspaceId={workspaceId}
     >
       <MiniAppEditor
+        fullPublicUrl={buildMiniAppPublicUrl(miniApp.id)}
         initialDefinition={miniApp.definition}
         initialName={miniApp.name}
         // Remount after a save so the editor starts from the stored version.

@@ -4,7 +4,10 @@ import type { leaderboardActionNames } from "../schema/resource"
 export type LeaderboardActionName = z.infer<typeof leaderboardActionNames>
 
 /** Menu entries that are always offered, whatever the status. */
-export type LeaderboardMenuExtra = "viewParticipants" | "copyLink"
+export type LeaderboardMenuExtra =
+  | "viewParticipants"
+  | "copyLink"
+  | "copyFullLink"
 
 export type LeaderboardMenuItem = LeaderboardActionName | LeaderboardMenuExtra
 
@@ -16,6 +19,7 @@ const MENU_ORDER: readonly LeaderboardMenuItem[] = [
   "pause",
   "viewParticipants",
   "copyLink",
+  "copyFullLink",
   "export",
   "triggerRewards",
   "finish",
@@ -32,8 +36,8 @@ export const DANGER_MENU_ITEMS: readonly LeaderboardMenuItem[] = [
 /**
  * The row menu for a leaderboard: exactly the actions its status allows
  * (`availableActions`, computed server-side from
- * `LEADERBOARD_ACTIONS_BY_STATUS`) plus "View participants" and "Copy
- * public link", in a stable order.
+ * `LEADERBOARD_ACTIONS_BY_STATUS`) plus "View participants" and the two
+ * "Copy … link" entries (short and full), in a stable order.
  */
 export function buildLeaderboardMenu(
   availableActions: readonly LeaderboardActionName[],
@@ -42,6 +46,7 @@ export function buildLeaderboardMenu(
     ...availableActions,
     "viewParticipants",
     "copyLink",
+    "copyFullLink",
   ])
   return MENU_ORDER.filter((item) => allowed.has(item))
 }

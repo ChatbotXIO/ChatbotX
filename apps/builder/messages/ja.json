@@ -10790,8 +10790,7 @@
       "finish": "終了する",
       "resetPoints": "ポイントをリセット",
       "triggerRewards": "報酬を送信",
-      "viewParticipants": "参加者を表示",
-      "copyLink": "公開リンクをコピー"
+      "viewParticipants": "参加者を表示"
     },
     "confirm": {
       "publishTitle": "このリーダーボードを公開しますか？",
@@ -14896,5 +14895,12 @@
       "description": "AI からすぐに削除され、元に戻せません。",
       "confirm": "削除"
     }
+  },
+  "publicLinks": {
+    "shortLink": "短縮リンク",
+    "fullLink": "完全なリンク",
+    "copyShortLink": "短縮リンクをコピー",
+    "copyFullLink": "完全なリンクをコピー",
+    "hint": "短縮リンクはテキストメッセージに適しています。完全なリンクにはトークン自体が含まれます。Messenger テンプレートのボタンなど、URL の末尾にトークンが必要な場所で使用してください。"
   }
 }

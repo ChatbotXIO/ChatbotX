@@ -10790,8 +10790,7 @@
       "finish": "Termina",
       "resetPoints": "Azzera i punti",
       "triggerRewards": "Invia i premi",
-      "viewParticipants": "Visualizza partecipanti",
-      "copyLink": "Copia link pubblico"
+      "viewParticipants": "Visualizza partecipanti"
     },
     "confirm": {
       "publishTitle": "Pubblicare questa classifica?",
@@ -14896,5 +14895,12 @@
       "description": "Viene rimosso subito dall'IA e non si può annullare.",
       "confirm": "Rimuovi"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Link breve",
+    "fullLink": "Link completo",
+    "copyShortLink": "Copia link breve",
+    "copyFullLink": "Copia link completo",
+    "hint": "I link brevi sono adatti ai messaggi di testo. Il link completo contiene il token stesso: usalo dove il token deve chiudere l'URL, ad esempio in un pulsante di un modello Messenger."
   }
 }

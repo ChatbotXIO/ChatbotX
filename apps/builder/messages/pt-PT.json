@@ -10790,8 +10790,7 @@
       "finish": "Terminar",
       "resetPoints": "Repor pontos",
       "triggerRewards": "Enviar recompensas",
-      "viewParticipants": "Ver participantes",
-      "copyLink": "Copiar ligação pública"
+      "viewParticipants": "Ver participantes"
     },
     "confirm": {
       "publishTitle": "Publicar esta classificação?",
@@ -14896,5 +14895,12 @@
       "description": "É removido da IA de imediato e não pode ser anulado.",
       "confirm": "Remover"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Ligação curta",
+    "fullLink": "Ligação completa",
+    "copyShortLink": "Copiar ligação curta",
+    "copyFullLink": "Copiar ligação completa",
+    "hint": "As ligações curtas são adequadas para mensagens de texto. A ligação completa contém o próprio token: use-a quando o token tiver de terminar o URL, como num botão de modelo do Messenger."
   }
 }

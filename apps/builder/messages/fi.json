@@ -10790,8 +10790,7 @@
       "finish": "Päätä",
       "resetPoints": "Nollaa pisteet",
       "triggerRewards": "Lähetä palkinnot",
-      "viewParticipants": "Näytä osallistujat",
-      "copyLink": "Kopioi julkinen linkki"
+      "viewParticipants": "Näytä osallistujat"
     },
     "confirm": {
       "publishTitle": "Julkaistaanko tämä tulostaulu?",
@@ -14896,5 +14895,12 @@
       "description": "Se poistetaan tekoälyltä heti, eikä poistoa voi perua.",
       "confirm": "Poista"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Lyhyt linkki",
+    "fullLink": "Koko linkki",
+    "copyShortLink": "Kopioi lyhyt linkki",
+    "copyFullLink": "Kopioi koko linkki",
+    "hint": "Lyhyet linkit sopivat tekstiviesteihin. Koko linkki sisältää itse tunnisteen: käytä sitä, kun tunnisteen on oltava URL-osoitteen lopussa, esimerkiksi Messenger-mallin painikkeessa."
   }
 }

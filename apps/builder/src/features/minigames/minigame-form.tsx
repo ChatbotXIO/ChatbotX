@@ -63,7 +63,10 @@ type MinigameFormProps =
       mode: "edit"
       minigame: MinigameResource
       workspaceId: string
+      /** Short public link (`/mg/<code>`). */
       publicUrl: string
+      /** Full public link with the token in the URL. */
+      fullPublicUrl: string
     }
 
 export function MinigameForm(props: MinigameFormProps) {
@@ -541,6 +544,7 @@ export function MinigameForm(props: MinigameFormProps) {
         {isEdit && (
           <div className="sticky bottom-0 z-10 mt-auto border-t bg-background px-6 py-3">
             <PublicUrlSection
+              fullUrl={props.fullPublicUrl}
               hint={t("minigames.publicUrl.hint")}
               label={t("minigames.publicUrl.label")}
               publicUrl={props.publicUrl}

@@ -13,9 +13,10 @@ export const buildMiniAppShortUrl = (miniAppId: string): string =>
   buildShortLinkUrl("miniApp", miniAppId)
 
 /**
- * The full token link, `/mini-apps?id=<id>&token={{mini_app_token}}`. Kept for
- * Messenger templates, whose URL button can only vary a trailing suffix — the
- * token — and for links already sent in this form.
+ * The full token link (`fullPublicUrl`, "Full link"),
+ * `/mini-apps?id=<id>&token={{mini_app_token}}`. Needed by Messenger templates,
+ * whose URL button can only vary a trailing suffix — the token — and links
+ * already sent in this form keep working.
  */
 export const buildMiniAppPublicUrl = (miniAppId: string): string =>
   `${getBrokerOrigin()}/mini-apps?id=${miniAppId}&token={{mini_app_token}}`
