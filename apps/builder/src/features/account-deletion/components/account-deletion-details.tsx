@@ -8,13 +8,13 @@ import { useTranslations } from "next-intl"
 import { OwnedWorkspaceList } from "./owned-workspace-list"
 
 type AccountDeletionDetailsProps = {
-  isReseller?: boolean
+  isReseller: boolean
   ownedWorkspaces: { id: string; name: string }[]
   totalWorkspaces: number
 }
 
 export const AccountDeletionDetails = ({
-  isReseller = false,
+  isReseller,
   ownedWorkspaces,
   totalWorkspaces,
 }: AccountDeletionDetailsProps) => {

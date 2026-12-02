@@ -1,4 +1,4 @@
-import { tenantService, workspaceService } from "@chatbotx.io/business"
+import { userService } from "@chatbotx.io/business"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { ArrowLeftIcon } from "lucide-react"
 import Link from "next/link"
@@ -25,16 +25,11 @@ export default async function AccountPage() {
     userId: user.id,
   })
 
-  const isReseller = Boolean(await tenantService.findByOwner(user.id))
-
-  const subAccounts = isReseller
-    ? await workspaceService.listTenantSubAccountWorkspaces({
-        limit: 3,
-        resellerId: user.id,
-      })
-    : { total: 0, workspaces: [] }
-  const ownedWorkspaces = [...ownWorkspaces, ...subAccounts.workspaces]
-  const totalWorkspaces = ownWorkspaces.length + subAccounts.total
+  const { isReseller, ownedWorkspaces, totalWorkspaces } =
+    await userService.getAccountDeletionOverview({
+      ownWorkspaces,
+      userId: user.id,
+    })
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-8">

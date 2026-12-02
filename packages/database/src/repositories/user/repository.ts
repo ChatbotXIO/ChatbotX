@@ -1,6 +1,7 @@
 import { alias } from "drizzle-orm/pg-core"
 import {
   and,
+  asc,
   type DatabaseClient,
   db,
   eq,
@@ -146,23 +147,17 @@ class UserRepository {
           ne(userModel.id, owner.id),
         ),
       )
+      .orderBy(asc(userModel.id))
       .limit(input.limit)
   }
 
   /** True once the user has asked for account deletion. */
-  async isDeletionRequested(userId: string): Promise<boolean> {
-    const [row] = await db
+  async isDeletionRequested(
+    userId: string,
+    client: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await client
       .select({ at: userModel.deletionRequestedAt })
-      .from(userModel)
-      .where(eq(userModel.id, userId))
-      .limit(1)
-    return Boolean(row?.at)
-  }
-
-  /** True once billing was closed for this user's deletion request. */
-  async isBillingClosed(userId: string): Promise<boolean> {
-    const [row] = await db
-      .select({ at: userModel.billingClosedAt })
       .from(userModel)
       .where(eq(userModel.id, userId))
       .limit(1)
@@ -173,11 +168,14 @@ class UserRepository {
    * Stamps `billingClosedAt` on a user who asked for deletion, keeping the
    * first stamp. Returns false when the user is gone or never asked.
    */
-  async markBillingClosed(input: {
-    userId: string
-    closedAt: Date
-  }): Promise<boolean> {
-    const rows = await db
+  async markBillingClosed(
+    input: {
+      userId: string
+      closedAt: Date
+    },
+    client: DatabaseClient = db,
+  ): Promise<boolean> {
+    const rows = await client
       .update(userModel)
       .set({
         billingClosedAt: sql`COALESCE(${userModel.billingClosedAt}, ${input.closedAt})`,

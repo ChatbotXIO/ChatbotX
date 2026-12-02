@@ -1,4 +1,4 @@
-import { tenantService, workspaceService } from "@chatbotx.io/business"
+import { userService } from "@chatbotx.io/business"
 import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
@@ -62,18 +62,11 @@ export default async function AccountDeletionPage({
     userId: userAndWorkspaces.user.id,
   })
 
-  const isReseller = Boolean(
-    await tenantService.findByOwner(userAndWorkspaces.user.id),
-  )
-
-  const subAccounts = isReseller
-    ? await workspaceService.listTenantSubAccountWorkspaces({
-        limit: 3,
-        resellerId: userAndWorkspaces.user.id,
-      })
-    : { total: 0, workspaces: [] }
-  const ownedWorkspaces = [...ownWorkspaces, ...subAccounts.workspaces]
-  const totalWorkspaces = ownWorkspaces.length + subAccounts.total
+  const { isReseller, ownedWorkspaces, totalWorkspaces } =
+    await userService.getAccountDeletionOverview({
+      ownWorkspaces,
+      userId: userAndWorkspaces.user.id,
+    })
 
   return (
     <AccountDeletionShell>

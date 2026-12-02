@@ -149,7 +149,11 @@ afterEach(() => {
 const render = () => {
   act(() =>
     root.render(
-      <DeleteAccountDialog ownedWorkspaces={[]} totalWorkspaces={0} />,
+      <DeleteAccountDialog
+        isReseller={false}
+        ownedWorkspaces={[]}
+        totalWorkspaces={0}
+      />,
     ),
   )
 }

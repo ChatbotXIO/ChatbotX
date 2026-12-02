@@ -179,6 +179,7 @@ class WorkspaceService extends BaseService {
   async listTenantSubAccountWorkspaces(props: {
     limit: number
     resellerId: string
+    tenantId: string
   }): Promise<{
     total: number
     workspaces: Array<{ id: string; name: string }>

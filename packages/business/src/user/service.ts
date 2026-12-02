@@ -332,6 +332,40 @@ class UserService extends BaseService {
   }
 
   /**
+   * What deleting the account takes with it, for the confirmation UI: the
+   * user's own workspaces plus, for a reseller, a sample and the total of the
+   * sub-account workspaces of their tenant.
+   */
+  async getAccountDeletionOverview(props: {
+    userId: string
+    ownWorkspaces: Array<{ id: string; name: string }>
+    sampleLimit?: number
+  }): Promise<{
+    isReseller: boolean
+    ownedWorkspaces: Array<{ id: string; name: string }>
+    totalWorkspaces: number
+  }> {
+    const tenant = await tenantService.findByOwner(props.userId)
+    if (!tenant) {
+      return {
+        isReseller: false,
+        ownedWorkspaces: props.ownWorkspaces,
+        totalWorkspaces: props.ownWorkspaces.length,
+      }
+    }
+    const subAccounts = await workspaceService.listTenantSubAccountWorkspaces({
+      limit: props.sampleLimit ?? 3,
+      resellerId: props.userId,
+      tenantId: tenant.id,
+    })
+    return {
+      isReseller: true,
+      ownedWorkspaces: [...props.ownWorkspaces, ...subAccounts.workspaces],
+      totalWorkspaces: props.ownWorkspaces.length + subAccounts.total,
+    }
+  }
+
+  /**
    * On cloud, asks the enterprise quota-worker to cancel the user's
    * subscription (immediately, no refund) and stamp `billingClosedAt`. Best
    * effort: the purge gate re-requests it until the stamp exists.
@@ -341,10 +375,21 @@ class UserService extends BaseService {
       return
     }
     try {
-      await quotaQueue.add(QuotaJobAction.closeBillingForDeletedUser, {
-        type: QuotaJobAction.closeBillingForDeletedUser,
-        data: { userId },
-      })
+      // One pending job per user: the purge retry re-requests every hour and
+      // must not pile up duplicates. Removed on finish so a later retry can
+      // enqueue again.
+      await quotaQueue.add(
+        QuotaJobAction.closeBillingForDeletedUser,
+        {
+          type: QuotaJobAction.closeBillingForDeletedUser,
+          data: { userId },
+        },
+        {
+          jobId: `closeBilling:${userId}`,
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      )
     } catch (error) {
       logger.error(
         { err: error, userId },
@@ -354,9 +399,11 @@ class UserService extends BaseService {
   }
 
   /**
-   * Called by the enterprise quota-worker once every subscription of a user
-   * who asked for deletion is canceled. Returns false when the user is gone or
-   * never asked for deletion.
+   * Cross-repo contract (enterprise quota-worker): called once the user has no
+   * running subscription. A user without one (free, trial without a card,
+   * already canceled) is stamped right away; `trialing` / `active` /
+   * `past_due` subscriptions are canceled immediately, without refund, first.
+   * Returns false when the user is gone or never asked for deletion.
    */
   async markBillingClosed(userId: string): Promise<boolean> {
     return await userRepository.markBillingClosed({
@@ -439,7 +486,7 @@ class UserService extends BaseService {
       // Billing lives in the enterprise control plane. Purging first would
       // leave the subscription charging a deleted user, and would cascade away
       // the usage and the reseller's Stripe key needed to close it.
-      if (isCloud() && !(await userRepository.isBillingClosed(userId))) {
+      if (isCloud() && !user.billingClosedAt) {
         await this.requestBillingClosure(userId)
         await userRepository.postponePurge({
           userId,
@@ -524,10 +571,6 @@ class UserService extends BaseService {
             tx,
           }))
         ) {
-          if (tenant) {
-            // Roll the tenant delete back together with the user.
-            throw new Error("account-deletion: owner no longer due")
-          }
           return "notDue" as const
         }
 

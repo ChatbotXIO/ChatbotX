@@ -15,13 +15,13 @@ import { AccountDeletionDetails } from "./account-deletion-details"
 import { AccountDeletionForm } from "./account-deletion-form"
 
 type DeleteAccountDialogProps = {
-  isReseller?: boolean
+  isReseller: boolean
   ownedWorkspaces: { id: string; name: string }[]
   totalWorkspaces: number
 }
 
 export const DeleteAccountDialog = ({
-  isReseller = false,
+  isReseller,
   ownedWorkspaces,
   totalWorkspaces,
 }: DeleteAccountDialogProps) => {

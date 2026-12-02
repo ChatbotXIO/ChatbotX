@@ -10,12 +10,7 @@ import {
   notExists,
   sql,
 } from "../../client"
-import {
-  inboxModel,
-  tenantModel,
-  userModel,
-  workspaceModel,
-} from "../../schema"
+import { inboxModel, workspaceModel } from "../../schema"
 import type { WorkspaceModel } from "../../types"
 
 /** What a workspace deletion request needs from the locked row. */
@@ -169,18 +164,16 @@ export const workspaceRepository = {
    * excluding the reseller's own. Deleting the reseller schedules all of them.
    */
   async listTenantSubAccountWorkspaces(
-    input: { limit: number; resellerId: string },
+    input: { limit: number; resellerId: string; tenantId: string },
     tx: DatabaseClient = db,
   ): Promise<Array<{ id: string; name: string }>> {
     return await tx
       .select({ id: workspaceModel.id, name: workspaceModel.name })
       .from(workspaceModel)
-      .innerJoin(userModel, eq(userModel.id, workspaceModel.ownerId))
-      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
       .where(
         and(
-          eq(tenantModel.ownerId, input.resellerId),
-          ne(userModel.id, input.resellerId),
+          eq(workspaceModel.tenantId, input.tenantId),
+          ne(workspaceModel.ownerId, input.resellerId),
         ),
       )
       .orderBy(asc(workspaceModel.id))
@@ -188,18 +181,16 @@ export const workspaceRepository = {
   },
 
   async countTenantSubAccountWorkspaces(
-    input: { resellerId: string },
+    input: { resellerId: string; tenantId: string },
     tx: DatabaseClient = db,
   ): Promise<number> {
     const [row] = await tx
       .select({ total: count() })
       .from(workspaceModel)
-      .innerJoin(userModel, eq(userModel.id, workspaceModel.ownerId))
-      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
       .where(
         and(
-          eq(tenantModel.ownerId, input.resellerId),
-          ne(userModel.id, input.resellerId),
+          eq(workspaceModel.tenantId, input.tenantId),
+          ne(workspaceModel.ownerId, input.resellerId),
         ),
       )
     return row?.total ?? 0

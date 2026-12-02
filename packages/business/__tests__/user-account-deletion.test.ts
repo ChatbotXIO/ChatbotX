@@ -586,6 +586,11 @@ describe("account deletion billing closure", () => {
         type: QuotaJobAction.closeBillingForDeletedUser,
         data: { userId: "user-1" },
       },
+      {
+        jobId: "closeBilling:user-1",
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
     )
   })
 
@@ -616,8 +621,10 @@ describe("account deletion billing closure", () => {
 
   test("on cloud, keeps a due user pending and re-requests closure until billing is closed", async () => {
     vi.stubEnv("NEXT_PUBLIC_EDITION", "cloud")
-    vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
-    vi.spyOn(userRepository, "isBillingClosed").mockResolvedValue(false)
+    vi.spyOn(userService, "findById").mockResolvedValue({
+      ...dueUser,
+      billingClosedAt: null,
+    } as never)
     const listByOwner = vi.spyOn(workspaceRepository, "listByOwner")
     const deleteIfDue = vi.spyOn(userRepository, "deleteIfDue")
 
@@ -628,6 +635,7 @@ describe("account deletion billing closure", () => {
     expect(quotaQueue.add).toHaveBeenCalledWith(
       QuotaJobAction.closeBillingForDeletedUser,
       expect.objectContaining({ data: { userId: "user-1" } }),
+      expect.objectContaining({ jobId: "closeBilling:user-1" }),
     )
     expect(userRepository.postponePurge).toHaveBeenCalledWith({
       userId: "user-1",
@@ -639,8 +647,10 @@ describe("account deletion billing closure", () => {
 
   test("on cloud, purges once billing is closed", async () => {
     vi.stubEnv("NEXT_PUBLIC_EDITION", "cloud")
-    vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
-    vi.spyOn(userRepository, "isBillingClosed").mockResolvedValue(true)
+    vi.spyOn(userService, "findById").mockResolvedValue({
+      ...dueUser,
+      billingClosedAt: new Date("2026-11-12T11:00:00.000Z"),
+    } as never)
     vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
     vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
     vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
@@ -659,7 +669,6 @@ describe("account deletion billing closure", () => {
   test("off cloud, the purge never waits on billing", async () => {
     vi.stubEnv("NEXT_PUBLIC_EDITION", "community")
     vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
-    const isBillingClosed = vi.spyOn(userRepository, "isBillingClosed")
     vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
     vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
     vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
@@ -672,7 +681,7 @@ describe("account deletion billing closure", () => {
     await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
       "deleted",
     )
-    expect(isBillingClosed).not.toHaveBeenCalled()
+    expect(quotaQueue.add).not.toHaveBeenCalled()
   })
 
   test("markBillingClosed stamps the user through the repository", async () => {

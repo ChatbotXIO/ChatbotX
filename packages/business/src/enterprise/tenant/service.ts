@@ -44,6 +44,24 @@ type TenantBrandingData = {
 /** Tag shared by `findByOwner`'s cache entry and every write that must bust it. */
 const ownerCacheTag = (ownerId: string) => `tenant:owner:${ownerId}`
 
+const statusCacheTags = (tenantId: string, ownerId: string): string[] => [
+  idCacheTag(tenantId),
+  ownerCacheTag(ownerId),
+]
+
+/** Best-effort cache bust: logs and swallows a failure. */
+async function bustTenantCaches(
+  tags: string[],
+  logCtx: Record<string, unknown>,
+  message: string,
+): Promise<void> {
+  try {
+    await invalidateCacheByTags(tags)
+  } catch (error) {
+    logger.error({ err: error, ...logCtx }, message)
+  }
+}
+
 /** Tag shared by `findById`'s cache entry and every write that must bust it. */
 const idCacheTag = (tenantId: string) => `tenant:${tenantId}`
 
@@ -231,10 +249,7 @@ export const tenantService = {
   async setStatusByOwner(ownerId: string, status: TenantStatus): Promise<void> {
     const tenantId = await tenantRepository.setStatusByOwner(ownerId, status)
     if (tenantId) {
-      await invalidateCacheByTags([
-        idCacheTag(tenantId),
-        ownerCacheTag(ownerId),
-      ])
+      await invalidateCacheByTags(statusCacheTags(tenantId, ownerId))
     }
   },
 
@@ -247,21 +262,17 @@ export const tenantService = {
     ownerId: string
     domains: string[]
   }): Promise<void> {
-    try {
-      await invalidateCacheByTags([
-        idCacheTag(input.tenantId),
-        ownerCacheTag(input.ownerId),
+    await bustTenantCaches(
+      [
+        ...statusCacheTags(input.tenantId, input.ownerId),
         tenantHelpCacheTag(input.tenantId),
         customDomainCacheTags.tenant(input.tenantId),
         customDomainCacheTags.active,
         ...input.domains.map(customDomainCacheTags.domain),
-      ])
-    } catch (error) {
-      logger.error(
-        { err: error, tenantId: input.tenantId },
-        "account-deletion: failed to invalidate deleted tenant caches",
-      )
-    }
+      ],
+      { tenantId: input.tenantId },
+      "account-deletion: failed to invalidate deleted tenant caches",
+    )
   },
 
   /**
@@ -272,17 +283,11 @@ export const tenantService = {
     tenantId: string,
     ownerId: string,
   ): Promise<void> {
-    try {
-      await invalidateCacheByTags([
-        idCacheTag(tenantId),
-        ownerCacheTag(ownerId),
-      ])
-    } catch (error) {
-      logger.error(
-        { err: error, tenantId, ownerId },
-        "tenant: failed to invalidate status caches",
-      )
-    }
+    await bustTenantCaches(
+      statusCacheTags(tenantId, ownerId),
+      { tenantId, ownerId },
+      "tenant: failed to invalidate status caches",
+    )
   },
 
   /**
