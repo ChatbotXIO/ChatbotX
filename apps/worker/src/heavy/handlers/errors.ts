@@ -1,3 +1,4 @@
+import { findAiPlatformError } from "@chatbotx.io/ai/platform-model"
 import { UnrecoverableError } from "bullmq"
 import { z } from "zod"
 
@@ -34,6 +35,11 @@ export function isRetryableHeavyError(error: unknown): boolean {
   if (error instanceof ExpectedHeavyStepError) {
     return false
   }
+  // A platform-key admission rejection (however the AI SDK wrapped it) is
+  // final for this attempt: retrying would be rejected the same way.
+  if (findAiPlatformError(error)) {
+    return false
+  }
   if (error instanceof UnrecoverableError) {
     return false
   }
@@ -52,8 +58,9 @@ export function isRetryableHeavyError(error: unknown): boolean {
   return metadata?.code ? transientCodes.has(metadata.code.toUpperCase()) : true
 }
 
-export function isExpectedHeavyStepError(
-  error: unknown,
-): error is ExpectedHeavyStepError {
-  return error instanceof ExpectedHeavyStepError
+export function isExpectedHeavyStepError(error: unknown): boolean {
+  return (
+    error instanceof ExpectedHeavyStepError ||
+    findAiPlatformError(error) !== null
+  )
 }

@@ -25,6 +25,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useForm, useFormContext } from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
+import { StepPlatformModelNotice } from "@/features/integration-ai/components/platform-model-filter"
 
 type AIModelDialogProps = {
   parentName: string
@@ -106,6 +107,10 @@ export const AIModelDialog = ({ parentName }: AIModelDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
+              <StepPlatformModelNotice
+                capability="textToSpeech"
+                provider="openai"
+              />
               <TiptapEditorField
                 description={t("validation.maxCharacters", {
                   max: AI_TEXT_TO_SPEECH_MESSAGE_MAX_LENGTH,

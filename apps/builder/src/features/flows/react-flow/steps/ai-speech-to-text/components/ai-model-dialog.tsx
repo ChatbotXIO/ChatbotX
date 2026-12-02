@@ -31,6 +31,7 @@ import { useEffect, useState } from "react"
 import { useForm, useFormContext } from "react-hook-form"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
+import { StepPlatformModelNotice } from "@/features/integration-ai/components/platform-model-filter"
 
 // Values stay the English names the Meta API takes; only labels are translated.
 const museLanguageLabelKeys = {
@@ -118,6 +119,10 @@ export const AIModelDialog = ({ parentName, provider }: AIModelDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
+              <StepPlatformModelNotice
+                capability="speechToText"
+                provider={provider}
+              />
               {provider === "openai" && (
                 <SelectField
                   label={t("fields.model.label")}

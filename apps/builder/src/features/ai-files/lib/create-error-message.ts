@@ -35,6 +35,12 @@ export async function toAIFileCreateActionError(
   }
   const t = await getTranslations()
   if (error.code === "noEmbeddingProvider") {
+    // A platform key whose policy has no enabled embedding model: a provider
+    // is connected, so "connect OpenAI or Gemini" would mislead.
+    const reason = (error.data as { reason?: unknown } | undefined)?.reason
+    if (reason === "modelNotEnabled") {
+      return new ChatbotXException(t("aiFiles.embeddingModelNotEnabled"))
+    }
     return new ChatbotXException(t("aiFiles.noEmbeddingProvider"))
   }
   if (!(error instanceof AIFileCreateException)) {

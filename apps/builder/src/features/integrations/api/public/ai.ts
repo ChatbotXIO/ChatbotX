@@ -1,24 +1,33 @@
 import { aiProviders } from "@chatbotx.io/ai"
-import { aiIntegrationService } from "@chatbotx.io/ai/server"
 import {
+  type AIIntegrationDisplay,
+  aiIntegrationService,
+  findAIIntegrationForDisplay,
+} from "@chatbotx.io/ai/server"
+import {
+  aiPlatformCredentialService,
   connectionStateService,
   integrationClaudeService,
   integrationDeepSeekService,
   integrationGeminiService,
   integrationMuseService,
   integrationOpenAIService,
+  integrationOpenRouterService,
 } from "@chatbotx.io/business"
 import { notFoundException } from "@chatbotx.io/business/errors"
 import { connectionService } from "@chatbotx.io/connections"
 import {
   possibleErrorsOnFindingResource,
+  possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
+  possibleErrorsOnUpdatingAiProvider,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   type AiProviderPathParam,
   connectAiProviderRequest,
   getAiProviderRequest,
+  listAiPlatformProvidersResponse,
   publicAiProviderResource,
   updateAiProviderRequest,
 } from "../../schema/ai-provider"
@@ -31,17 +40,32 @@ type AiProviderRow = {
   temperature: number | null
   maxOutputTokens: number
   autoReply: boolean
-  auth: unknown
 }
 
-const toResource = (row: AiProviderRow) => ({
+/** Key-free DTO: `hasApiKey` is true only for the workspace's own key. */
+const toResource = (row: AIIntegrationDisplay) => ({
   id: row.id,
   model: row.model,
   temperature: row.temperature,
   maxOutputTokens: row.maxOutputTokens,
   autoReply: row.autoReply,
-  hasApiKey: Boolean(row.auth),
+  credentialSource:
+    row.credentialSource === "platform"
+      ? ("platform" as const)
+      : ("own" as const),
+  hasApiKey: row.hasOwnKey,
 })
+
+const findResourceOrFail = async (
+  workspaceId: string,
+  provider: AiProviderPathParam,
+) => {
+  const row = await findAIIntegrationForDisplay({ workspaceId, provider })
+  if (!row) {
+    throw notFoundException(`${provider} integration not found`)
+  }
+  return toResource(row)
+}
 
 const aiProviderServices = {
   claude: integrationClaudeService,
@@ -49,6 +73,7 @@ const aiProviderServices = {
   gemini: integrationGeminiService,
   muse: integrationMuseService,
   openai: integrationOpenAIService,
+  openrouter: integrationOpenRouterService,
 } satisfies Record<
   AiProviderPathParam,
   {
@@ -73,6 +98,8 @@ const aiProviderAutoReplyUpdaters = {
     integrationMuseService.update({ workspaceId }, { autoReply }),
   openai: ({ workspaceId, id, autoReply }) =>
     integrationOpenAIService.update({ workspaceId, id }, { autoReply }),
+  openrouter: ({ workspaceId, autoReply }) =>
+    integrationOpenRouterService.update(workspaceId, { autoReply }),
 } satisfies Record<
   AiProviderPathParam,
   (props: {
@@ -89,20 +116,32 @@ export const integrationsAiPublicRouter = {
       path: "/v1/integrations/ai/{provider}",
       summary: "Get AI provider integration",
       description:
-        "Returns one AI provider's connected model and settings, without exposing the stored API key. Use `integrations.connectAiProvider` to configure it.",
+        "Returns one AI provider's connected model and settings, and whether it runs on the workspace's own key or the platform key (`credentialSource`), without ever exposing a key. Use `connections.create` to connect it and `integrations.updateAiProvider` to switch the key source.",
       tags: ["Integrations"],
     })
     .input(getAiProviderRequest)
     .output(publicAiProviderResource)
     .errors(possibleErrorsOnFindingResource)
-    .handler(async ({ context, input }) => {
-      const service = aiProviderServices[input.provider]
-      const row = await service.findByWorkspaceId(context.workspace.id)
-      if (!row) {
-        throw notFoundException(`${input.provider} integration not found`)
-      }
-      return toResource(row)
-    }),
+    .handler(async ({ context, input }) =>
+      findResourceOrFail(context.workspace.id, input.provider),
+    ),
+
+  listAiPlatformProviders: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/integrations/ai-platform-providers",
+      summary: "List platform AI providers",
+      description:
+        "Lists the AI providers whose shared platform API key this workspace can use instead of its own (`credentialSource: platform`). Each entry says whether it is `available` now, the `reason` when not. Opting in needs `acceptedPlatformKey: true`. `models` lists the models the workspace may use on the platform key and the bot messages each provider call deducts; any other model is refused. Never returns a key and never calls a provider.",
+      tags: ["Integrations"],
+    })
+    .output(listAiPlatformProvidersResponse)
+    .errors(possibleErrorsOnListingResource)
+    .handler(async ({ context }) => ({
+      data: await aiPlatformCredentialService.listAvailability({
+        workspaceId: context.workspace.id,
+      }),
+    })),
 
   connectAiProvider: workspaceTokenAuthAPI
     .route({
@@ -110,7 +149,7 @@ export const integrationsAiPublicRouter = {
       path: "/v1/integrations/ai/{provider}",
       summary: "Connect or update AI provider integration",
       description:
-        "Deprecated — use `POST /v1/connections` instead. Upserts the AI provider integration for the workspace — connects it if not already configured, otherwise replaces the stored configuration (including the API key).",
+        "Deprecated — use `POST /v1/connections` instead. Upserts the AI provider integration for the workspace — connects it if not already configured, otherwise replaces the stored configuration (including the API key). Always stores your own API key; on a provider using the platform key this switches it back to your own key. Use `PATCH` with `credentialSource` to choose the platform key.",
       deprecated: true,
       tags: ["Integrations"],
     })
@@ -118,8 +157,6 @@ export const integrationsAiPublicRouter = {
     .output(publicAiProviderResource)
     .errors(possibleErrorsOnMutatingResource)
     .handler(async ({ context, input }) => {
-      const service = aiProviderServices[input.provider]
-
       // `allowUpdate: true` — this route has always upserted (replacing an
       // already-connected provider's stored API key/config on repeat
       // calls), unlike the strict "reject if already connected" semantics
@@ -141,11 +178,7 @@ export const integrationsAiPublicRouter = {
         aiProviders.enum[input.provider],
       )
 
-      const row = await service.findByWorkspaceId(context.workspace.id)
-      if (!row) {
-        throw notFoundException(`${input.provider} integration not found`)
-      }
-      return toResource(row)
+      return await findResourceOrFail(context.workspace.id, input.provider)
     }),
 
   updateAiProvider: workspaceTokenAuthAPI
@@ -154,18 +187,36 @@ export const integrationsAiPublicRouter = {
       path: "/v1/integrations/ai/{provider}",
       summary: "Update AI provider settings",
       description:
-        "Turns the AI Reply switch (`autoReply`) on or off for one connected AI provider. Turning it on makes the provider start answering real inbound messages. Only this switch changes — model and API key are untouched. Connect the provider first with `connections.create` (or `integrations.connectAiProvider`); read the current value with `integrations.getAiProvider`. Supports claude, deepseek, gemini, muse and openai; OpenRouter and OpenAI-compatible integrations are not supported by this operation yet.",
+        "Updates one connected AI provider (claude, deepseek, gemini, muse, openai or openrouter). `autoReply` turns the AI Reply switch on or off — on, the provider starts answering real inbound messages. `credentialSource` switches where the API key comes from: `own` with `apiKey` (verified first), or `platform` with `acceptedPlatformKey: true` to use the platform's shared key (see `integrations.listAiPlatformProviders`); switching to `platform` deletes the stored own key. Omitted fields are left unchanged; the model and token settings are never changed here. Connect the provider first with `connections.create`; read the result with `integrations.getAiProvider`. OpenAI-compatible integrations are not supported by this operation.",
       tags: ["Integrations"],
     })
     .input(updateAiProviderRequest)
     .output(publicAiProviderResource)
-    .errors(possibleErrorsOnMutatingResource)
+    .errors(possibleErrorsOnUpdatingAiProvider)
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
       const service = aiProviderServices[input.provider]
       const existing = await service.findByWorkspaceId(workspaceId)
       if (!existing) {
         throw notFoundException(`${input.provider} integration not found`)
+      }
+
+      // Same path as the Connect dialog: the provider's `fromCredentials`
+      // (own key verified; platform → pointer only) plus the platform opt-in
+      // gate and confirmation check inside `connectFromCredentials`.
+      if (input.credentialSource) {
+        await connectionService.connectFromCredentials({
+          workspaceId,
+          provider: input.provider,
+          config:
+            input.credentialSource === "platform"
+              ? {
+                  credentialSource: "platform",
+                  acceptedPlatformKey: input.acceptedPlatformKey,
+                }
+              : { credentialSource: "own", apiKey: input.apiKey },
+          allowUpdate: true,
+        })
       }
 
       // PATCH merges a partial change: an omitted `autoReply` is left as is.
@@ -175,20 +226,18 @@ export const integrationsAiPublicRouter = {
           id: existing.id,
           autoReply: input.autoReply,
         })
+      }
 
+      if (input.credentialSource || input.autoReply !== undefined) {
         // Required: the worker reads AI integrations through a cache, so
-        // without this the new value only applies once the TTL expires.
+        // without this the change only applies once the TTL expires.
         await aiIntegrationService.invalidateCache(
           workspaceId,
           aiProviders.enum[input.provider],
         )
       }
 
-      const row = await service.findByWorkspaceId(workspaceId)
-      if (!row) {
-        throw notFoundException(`${input.provider} integration not found`)
-      }
-      return toResource(row)
+      return await findResourceOrFail(workspaceId, input.provider)
     }),
 
   disconnectAiProvider: workspaceTokenAuthAPI

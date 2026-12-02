@@ -15,7 +15,14 @@ import { env } from "../../env"
  * trial owner, and off-cloud there is no billing path to recover from that.
  */
 /** Scheduler names of jobs that no longer exist (the AhaChat import sweeper). */
-const RETIRED_SCHEDULERS = ["scanAhachatImportRuns"] as const
+const RETIRED_SCHEDULERS = [
+  "scanAhachatImportRuns",
+  // Platform AI per-request ledger (removed before release): its sweep and
+  // retention rollup. A scheduler persisted in Redis would fire into an
+  // unknown job type.
+  "sweepStalePlatformAiUsage",
+  "rollupPlatformAiUsage",
+] as const
 
 const CLOUD_ONLY_SCHEDULERS = [
   ScheduleJobData.syncUserQuota,
@@ -61,6 +68,7 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   reconcileMetaCatalogSyncs: 48,
   recoverSocialPostTargets: 50,
   pollSmtpInboxes: 52,
+  flushPlatformAiUsage: 54,
 } as const satisfies Partial<Record<keyof typeof ScheduleJobData, number>>
 
 // Job names (the values call sites pass) that have an offset. Intersecting with
@@ -936,6 +944,21 @@ export const registerSchedules = async () => {
       name: ScheduleJobData.sweepStaleWhatsappCalls,
       data: {
         type: ScheduleJobData.sweepStaleWhatsappCalls,
+        data: {},
+      },
+    },
+  )
+
+  // Platform AI surcharge: Redis breakdown counters -> PlatformAiUsageDaily.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.flushPlatformAiUsage,
+    {
+      pattern: everyMinuteAtOffset(ScheduleJobData.flushPlatformAiUsage),
+    },
+    {
+      name: ScheduleJobData.flushPlatformAiUsage,
+      data: {
+        type: ScheduleJobData.flushPlatformAiUsage,
         data: {},
       },
     },

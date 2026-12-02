@@ -49,7 +49,7 @@ vi.mock("../src/connection/record-refreshed-auth", () => ({
   recordRefreshedAuth: vi.fn(),
 }))
 
-vi.mock("../src/google-ads/owner", () => ({
+vi.mock("../src/platform-credential/credential-owner", () => ({
   resolveCredentialOwnerIdForWorkspace,
 }))
 

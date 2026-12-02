@@ -1,8 +1,8 @@
 import {
   type AIProviderInstance,
+  aiIntegrationService,
   createAIProviderInstance,
   createOpenaiCompatibleModelInstance,
-  getAIIntegrationInDB,
 } from "@chatbotx.io/ai/server"
 import { integrationOpenaiCompatibleService } from "@chatbotx.io/business"
 import type {
@@ -10,6 +10,7 @@ import type {
   AIAgentOpenaiCompatibleProviderModel,
   AIAgentProvider,
 } from "@chatbotx.io/database/partials"
+import { normalizeLegacyAIModelId } from "@chatbotx.io/database/partials/ai-models/legacy"
 import type { LanguageModel } from "ai"
 import { logger } from "../logger"
 
@@ -67,7 +68,10 @@ export async function createReplyModel(props: {
     }
   }
 
-  const integration = await getAIIntegrationInDB({
+  // Runtime boundary: a platform-managed row comes back with an in-memory
+  // grant (its provider instance admits every HTTP request), or `null` when
+  // the platform key is unavailable — skipped like a missing integration.
+  const integration = await aiIntegrationService.findBy({
     workspaceId,
     provider: providerInfo.provider,
     autoReply: true,
@@ -76,18 +80,25 @@ export async function createReplyModel(props: {
   if (!integration) {
     logger.debug(
       { workspaceId, provider: providerInfo.provider },
-      "[automated-response] provider skipped: no auto-reply-enabled integration found",
+      "[automated-response] provider skipped: no usable auto-reply-enabled integration found",
     )
     return null
   }
 
+  // Same id the save gates and the policy use (`createAIModelInstance`): a
+  // stored legacy id must not be refused as "not enabled" on a platform key.
+  const modelId = normalizeLegacyAIModelId(
+    providerInfo.provider,
+    providerInfo.model,
+  )
   const providerInstance = createAIProviderInstance({
     model: integration,
     provider: providerInfo.provider,
+    call: { model: modelId, capability: "chat" },
   })
 
   return {
-    model: providerInstance(providerInfo.model),
+    model: providerInstance(modelId),
     providerInstance,
   }
 }

@@ -2254,7 +2254,16 @@
     "editSchedule": "編輯排程"
   },
   "errors": {
-    "superAdminRequired": "您需要是工作區的超級管理員才能執行此操作。"
+    "superAdminRequired": "您需要是工作區的超級管理員才能執行此操作。",
+    "aiApiKeyInvalid": "API 金鑰無效。",
+    "aiPlatformKeyNotConfirmed": "請確認您要使用平台金鑰。",
+    "aiPlatformUnavailable": {
+      "notConfigured": "此供應商的平台金鑰無法使用。",
+      "disabled": "此供應商的平台金鑰已暫時關閉。",
+      "workspaceDeleting": "此工作區正在刪除，因此無法使用平台金鑰。",
+      "credentialUnreadable": "目前無法讀取此供應商的平台金鑰。請聯絡支援。"
+    },
+    "aiPlatformModelNotEnabled": "模型 {model} 未在平台金鑰中啟用。請選擇已啟用的模型，或使用您自己的 API 金鑰。"
   },
   "states": {
     "success": "成功",
@@ -2364,6 +2373,7 @@
     "description": "讓您的Agent程式存取 PDF、檔案等",
     "title": "知識",
     "noEmbeddingProvider": "尚未設定嵌入提供者。AI 檔案嵌入需要 OpenAI 或 Gemini 整合；DeepSeek 和 Claude 不支援嵌入模型。",
+    "embeddingModelNotEnabled": "平台 AI 金鑰未啟用嵌入模型，因此無法處理知識檔案。請聯絡管理員啟用。",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4734,7 +4744,24 @@
     }
   },
   "integrations": {
-    "title": "整合"
+    "title": "整合",
+    "platformSource": {
+      "platform": "使用平台金鑰",
+      "platformDescription": "無需輸入金鑰。運作方式與您自己的金鑰完全相同；用量由平台計費。",
+      "confirmTitle": "使用平台金鑰？",
+      "confirmDescription": "此工作區的 AI 請求將使用平台的共用 API 金鑰（而非您自己的金鑰）傳送給供應商。您的對話內容由該供應商處理，用量由平台計費。",
+      "confirmCancel": "取消",
+      "confirmAction": "使用平台金鑰",
+      "badge": "平台金鑰",
+      "reason": {
+        "notConfigured": "平台金鑰無法使用。",
+        "disabled": "平台金鑰已暫時關閉。",
+        "workspaceDeleting": "該工作區正在刪除。",
+        "credentialUnreadable": "無法讀取平台金鑰。請聯絡支援。"
+      },
+      "noModelEnabled": "平台金鑰尚未啟用任何模型。請聯絡管理員，或使用您自己的 API 金鑰。",
+      "modelNotEnabled": "模型 {model} 未在平台金鑰中啟用。在您選擇已啟用的模型之前，此步驟會失敗，且無法發布。"
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5137,7 +5164,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "聯絡人內容",
-    "contextProviderWarning": "所選的聯絡人欄位值會傳送給 AI Router 供應商。"
+    "contextProviderWarning": "所選的聯絡人欄位值會傳送給 AI Router 供應商。",
+    "platformModels": "使用平台金鑰時，只能使用以下模型：{models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "貼文 ID",
     "commentText": "留言文字",
     "commentId": "留言 ID"
+  },
+  "platformAiProviders": {
+    "title": "AI 供應商",
+    "description": "經銷商帳戶以外的工作區可以選擇的共用 API 金鑰，無需自行輸入金鑰。使用平台金鑰的工作區與使用自己的金鑰時完全一樣；費用向平台計費。經銷商帳戶的工作區從不使用這些金鑰。",
+    "ownerDescription": "您自己的 API 金鑰，由供應商向您計費。每個開啟「使用平台金鑰」的子帳戶都會使用它們，任何變更（儲存、取代、關閉、刪除）都會同時套用到所有子帳戶。沒有金鑰，或金鑰被關閉或刪除時，子帳戶無法透過平台金鑰使用 AI（絕不會為其使用 ChatbotX 自己的金鑰），但仍可使用自己的 API 金鑰。",
+    "agentSection": {
+      "title": "AI Agent 供應商",
+      "description": "供選擇平台金鑰的、經銷商帳戶以外的工作區的 AI Agent、AI Reply、流程、圖片、音訊和 AI Files 使用。",
+      "ownerDescription": "供選擇平台金鑰的您的子帳戶的 AI Agent、AI Reply、流程、圖片、音訊和 AI Files 使用。"
+    },
+    "routerSection": {
+      "title": "AI Router 供應商",
+      "description": "供選擇平台金鑰的、經銷商帳戶以外的工作區的 AI Router 連線使用。金鑰只會傳送到供應商的固定端點。",
+      "ownerDescription": "供選擇平台金鑰的您的子帳戶的 AI Router 連線使用。金鑰只會傳送到供應商的固定端點。"
+    },
+    "status": {
+      "enabled": "已啟用",
+      "disabled": "已停用",
+      "notConfigured": "尚未設定平台金鑰。"
+    },
+    "fields": {
+      "apiKey": "API 金鑰",
+      "enabled": "可供工作區使用",
+      "enabledDescription": "關閉後，經銷商帳戶以外的工作區將立即無法使用此金鑰。工作區會保留其設定。",
+      "ownerEnabledDescription": "關閉後，您的所有子帳戶將立即無法使用此金鑰。它們會保留各自的設定。"
+    },
+    "errors": {
+      "apiKeyRequired": "請輸入 API 金鑰。",
+      "gateDisabled": "此伺服器上已關閉平台 AI 供應商。"
+    },
+    "modelPolicy": {
+      "title": "模型與扣除量 — {provider}",
+      "description": "使用此金鑰的工作區只能選擇並執行此處啟用的模型。",
+      "perCallNotice": "無論長度為何，每次呼叫供應商都會套用扣除。",
+      "propagationNotice": "變更通常會立即生效，最遲 30 秒後生效。",
+      "noModelEnabled": "尚未啟用任何模型 — 工作區無法使用此金鑰的 AI。",
+      "modelCount": "{count, plural, other {已啟用 # 個模型}}",
+      "enableForWorkspaces": "對工作區啟用",
+      "deductionLabel": "每次呼叫扣除的訊息數",
+      "empty": "尚未新增任何模型。",
+      "bulk": {
+        "label": "每個模型的扣除量",
+        "placeholder": "例如 2",
+        "action": "啟用此供應商的所有模型"
+      },
+      "capabilities": {
+        "chat": "聊天（AI 代理、產生文字、擷取資料、分析圖片、翻譯）",
+        "imageGenerate": "產生圖片",
+        "imageEdit": "編輯圖片",
+        "speechToText": "語音轉文字",
+        "textToSpeech": "文字轉語音",
+        "embedding": "嵌入（AI 檔案、知識搜尋）",
+        "routerEvaluation": "AI 路由器評估",
+        "imageSegment": "分割圖片"
+      },
+      "unitWarnings": {
+        "embedding": "AI 檔案的每個區塊與每次知識查詢都算作一次呼叫。設為 0 則嵌入維持免費。",
+        "routerEvaluation": "AI 路由器評估的每則傳入訊息，以及每則受審核的留言，都算作一次呼叫。"
+      },
+      "errors": {
+        "invalid": "模型設定無效。請檢查已啟用的模型及其扣除量。",
+        "requiredModel": "{capability, select, routerEvaluation {開啟金鑰前，請至少啟用一個 AI 路由器評估模型。} other {開啟金鑰前，請至少啟用一個聊天模型。}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI 智慧助理",

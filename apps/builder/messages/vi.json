@@ -161,7 +161,16 @@
     "editSchedule": "Sửa lịch"
   },
   "errors": {
-    "superAdminRequired": "Bạn cần là super admin của workspace để thực hiện thao tác này."
+    "superAdminRequired": "Bạn cần là super admin của workspace để thực hiện thao tác này.",
+    "aiApiKeyInvalid": "Khóa API không hợp lệ.",
+    "aiPlatformKeyNotConfirmed": "Hãy xác nhận bạn muốn dùng khóa của nền tảng.",
+    "aiPlatformModelNotEnabled": "Model {model} chưa được bật cho khóa nền tảng. Hãy chọn một model đã bật hoặc dùng khóa API của bạn.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Khóa nền tảng của nhà cung cấp này không khả dụng.",
+      "disabled": "Khóa nền tảng của nhà cung cấp này đang tạm tắt.",
+      "workspaceDeleting": "Workspace này đang được xóa nên không thể dùng khóa nền tảng.",
+      "credentialUnreadable": "Hiện không đọc được khóa nền tảng của nhà cung cấp này. Hãy liên hệ bộ phận hỗ trợ."
+    }
   },
   "inboxTranslation": {
     "settings": {
@@ -401,6 +410,7 @@
     "description": "Cho phép Agents của bạn truy cập PDF, Docs và nhiều hơn nữa",
     "title": "Knowledge",
     "noEmbeddingProvider": "Chưa cấu hình nhà cung cấp embedding. Tính năng AI File yêu cầu tích hợp OpenAI hoặc Gemini. DeepSeek, Claude và Muse không hỗ trợ mô hình embedding.",
+    "embeddingModelNotEnabled": "Model embedding chưa được bật cho khóa AI của nền tảng nên chưa thể xử lý tệp kiến thức. Hãy nhờ quản trị viên bật model này.",
     "testQuery": {
       "title": "Thử truy vấn",
       "description": "Chọn file, đặt câu hỏi và xem chunk nào trả lời. Chỉ mô phỏng khâu tìm kiếm, không tạo câu trả lời của AI.",
@@ -4486,7 +4496,24 @@
     }
   },
   "integrations": {
-    "title": "Tích hợp"
+    "title": "Tích hợp",
+    "platformSource": {
+      "platform": "Dùng khóa nền tảng",
+      "platformDescription": "Không cần nhập khóa. Hoạt động giống hệt khóa của riêng bạn; việc sử dụng do nền tảng tính phí.",
+      "confirmTitle": "Dùng khóa nền tảng?",
+      "confirmDescription": "Các yêu cầu AI từ workspace này sẽ được gửi tới nhà cung cấp bằng khóa API dùng chung của nền tảng thay vì khóa của bạn. Nội dung hội thoại của bạn được nhà cung cấp đó xử lý, và việc sử dụng do nền tảng tính phí.",
+      "confirmCancel": "Hủy",
+      "confirmAction": "Dùng khóa nền tảng",
+      "badge": "Khóa nền tảng",
+      "reason": {
+        "notConfigured": "Khóa nền tảng không khả dụng.",
+        "disabled": "Khóa nền tảng đang tạm tắt.",
+        "workspaceDeleting": "Workspace đang được xóa.",
+        "credentialUnreadable": "Không đọc được khóa nền tảng. Hãy liên hệ bộ phận hỗ trợ."
+      },
+      "noModelEnabled": "Chưa có model nào được bật cho khóa nền tảng. Hãy liên hệ quản trị viên hoặc dùng khóa API của bạn.",
+      "modelNotEnabled": "Model {model} chưa được bật cho khóa nền tảng. Bước này sẽ lỗi cho tới khi bạn chọn model đã bật; không thể xuất bản."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5133,7 +5160,8 @@
     "toolDescription": "Tạo profile dùng lại cho flow step AI Router.",
     "title": "AI Router",
     "contactContext": "Ngữ cảnh liên hệ",
-    "contextProviderWarning": "Các giá trị custom field liên hệ được chọn sẽ gửi đến provider AI Router."
+    "contextProviderWarning": "Các giá trị custom field liên hệ được chọn sẽ gửi đến provider AI Router.",
+    "platformModels": "Trên khóa nền tảng chỉ dùng được các model này: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "ID bài đăng",
     "commentText": "Nội dung bình luận",
     "commentId": "ID bình luận"
+  },
+  "platformAiProviders": {
+    "title": "Nhà cung cấp AI",
+    "description": "Các khóa API dùng chung mà workspace ngoài tài khoản đại lý có thể chọn thay vì tự nhập khóa. Workspace dùng khóa nền tảng hoạt động giống hệt khi dùng khóa riêng; chi phí được tính cho nền tảng. Workspace của tài khoản đại lý không bao giờ dùng các khóa này.",
+    "ownerDescription": "Các khóa API của riêng bạn, do nhà cung cấp tính phí cho bạn. Mọi tài khoản con bật “Dùng khóa nền tảng” đều dùng chúng, và mọi thay đổi (lưu, thay thế, tắt, xóa) áp dụng cho tất cả cùng lúc. Nếu không có khóa, hoặc khóa bị tắt hay bị xóa, các tài khoản con sẽ không có AI qua khóa nền tảng (khóa riêng của ChatbotX không bao giờ được dùng cho họ) và vẫn có thể dùng khóa API của riêng mình.",
+    "agentSection": {
+      "title": "Nhà cung cấp AI Agent",
+      "description": "Được AI Agent, AI Reply, luồng, hình ảnh, âm thanh và AI Files của các workspace ngoài tài khoản đại lý chọn khóa nền tảng sử dụng.",
+      "ownerDescription": "Được AI Agent, AI Reply, luồng, hình ảnh, âm thanh và AI Files của các tài khoản con của bạn chọn khóa nền tảng sử dụng."
+    },
+    "routerSection": {
+      "title": "Nhà cung cấp AI Router",
+      "description": "Được các kết nối AI Router của workspace ngoài tài khoản đại lý chọn khóa nền tảng sử dụng. Khóa chỉ được gửi tới endpoint cố định của nhà cung cấp.",
+      "ownerDescription": "Được các kết nối AI Router của tài khoản con của bạn chọn khóa nền tảng sử dụng. Khóa chỉ được gửi tới endpoint cố định của nhà cung cấp."
+    },
+    "status": {
+      "enabled": "Đang bật",
+      "disabled": "Tắt",
+      "notConfigured": "Chưa cấu hình khóa nền tảng."
+    },
+    "fields": {
+      "apiKey": "Khóa API",
+      "enabled": "Khả dụng cho workspace",
+      "enabledDescription": "Tắt để workspace ngoài tài khoản đại lý ngừng dùng khóa này ngay lập tức. Các workspace vẫn giữ cài đặt của mình.",
+      "ownerEnabledDescription": "Tắt để tất cả tài khoản con của bạn ngừng dùng khóa này ngay lập tức. Chúng vẫn giữ cài đặt của mình."
+    },
+    "errors": {
+      "apiKeyRequired": "Hãy nhập khóa API.",
+      "gateDisabled": "Các nhà cung cấp AI của nền tảng đang tắt trên máy chủ này."
+    },
+    "modelPolicy": {
+      "title": "Model và mức trừ — {provider}",
+      "description": "Workspace dùng khóa này chỉ chọn và chạy được các model bật ở đây.",
+      "perCallNotice": "Áp dụng cho mỗi lần gọi, bất kể độ dài.",
+      "propagationNotice": "Thay đổi thường có hiệu lực ngay, chậm nhất sau 30 giây.",
+      "noModelEnabled": "Chưa bật model nào — workspace chưa dùng được AI qua khóa này.",
+      "modelCount": "{count, plural, one {Đã bật # model} other {Đã bật # model}}",
+      "enableForWorkspaces": "Bật cho workspace",
+      "deductionLabel": "Trừ tin nhắn mỗi lần gọi",
+      "empty": "Chưa thêm model nào.",
+      "bulk": {
+        "label": "Mức trừ cho mọi model",
+        "placeholder": "ví dụ 2",
+        "action": "Bật tất cả model của nhà cung cấp"
+      },
+      "capabilities": {
+        "chat": "Chat (AI Agent, Tạo văn bản, Trích xuất dữ liệu, Phân tích ảnh, dịch)",
+        "imageGenerate": "Tạo ảnh",
+        "imageEdit": "Sửa ảnh",
+        "speechToText": "Chuyển giọng nói thành văn bản",
+        "textToSpeech": "Chuyển văn bản thành giọng nói",
+        "embedding": "Embedding (AI Files, tìm kiếm tri thức)",
+        "routerEvaluation": "Đánh giá của AI Router",
+        "imageSegment": "Tách vùng ảnh"
+      },
+      "unitWarnings": {
+        "embedding": "Mỗi chunk của AI File và mỗi lần tra tri thức là một lần gọi. Đặt 0 để embedding miễn phí.",
+        "routerEvaluation": "Mỗi tin nhắn đến được AI Router đánh giá, và mỗi bình luận được kiểm duyệt, là một lần gọi."
+      },
+      "errors": {
+        "invalid": "Cấu hình model không hợp lệ. Hãy kiểm tra các model đã bật và mức trừ.",
+        "requiredModel": "{capability, select, routerEvaluation {Hãy bật ít nhất một model đánh giá AI Router trước khi bật khóa.} other {Hãy bật ít nhất một model chat trước khi bật khóa.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Tác nhân Meta AI",

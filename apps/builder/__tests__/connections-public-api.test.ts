@@ -52,6 +52,13 @@ const { workspaceTokenAuthAPIForScope, capturedProcedures } = vi.hoisted(() => {
 
 vi.mock("@/orpc", () => ({ workspaceTokenAuthAPIForScope }))
 
+const invalidateAIIntegrationCache = vi.hoisted(() =>
+  vi.fn(async () => undefined),
+)
+vi.mock("@chatbotx.io/ai/integration-cache", () => ({
+  invalidateAIIntegrationCache,
+}))
+
 const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   getForWorkspace: vi.fn(),
@@ -310,6 +317,37 @@ describe("GET /v1/connection-providers", () => {
   })
 })
 
+describe("DELETE /v1/connections/{id} AI cache", () => {
+  test("clears the cached AI integration of an AI-key provider only", async () => {
+    const procedure = findProcedure("DELETE", "/v1/connections/{id}")
+    mocks.getForWorkspace.mockResolvedValueOnce({
+      id: "c-ai",
+      provider: "openai",
+    })
+    connectionServiceMocks.disconnect.mockResolvedValueOnce({
+      id: "c-ai",
+      provider: "openai",
+    })
+    await procedure.handler?.({ context, input: { id: "c-ai" } })
+    expect(invalidateAIIntegrationCache).toHaveBeenCalledWith(
+      "workspace-1",
+      "openai",
+    )
+
+    invalidateAIIntegrationCache.mockClear()
+    mocks.getForWorkspace.mockResolvedValueOnce({
+      id: "c-ch",
+      provider: "messenger",
+    })
+    connectionServiceMocks.disconnect.mockResolvedValueOnce({
+      id: "c-ch",
+      provider: "messenger",
+    })
+    await procedure.handler?.({ context, input: { id: "c-ch" } })
+    expect(invalidateAIIntegrationCache).not.toHaveBeenCalled()
+  })
+})
+
 describe.each([
   {
     httpMethod: "DELETE",
@@ -410,6 +448,11 @@ describe("POST /v1/connections", () => {
       secret: null,
     })
     expect(connectionServiceMocks.startSession).not.toHaveBeenCalled()
+    // An AI-key provider's cached integration is cleared after connecting.
+    expect(invalidateAIIntegrationCache).toHaveBeenCalledWith(
+      "workspace-1",
+      "claude",
+    )
   })
 
   test("creates a webchat immediately through the self-serve connector", async () => {

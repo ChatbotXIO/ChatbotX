@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { use } from "react"
 import { AiIntegrationConnect } from "@/features/integration-ai/components/ai-integration-connect"
+import { AiPlatformSourceStatus } from "@/features/integration-ai/components/ai-platform-source-status"
 import { useWorkspaceId } from "@/hooks/routing"
 import { updateIntegrationOpenRouterAction } from "./actions/update.action"
 import { OpenRouterConnectDialog } from "./openrouter-connect-dialog"
@@ -49,6 +50,12 @@ export const OpenRouterConnect = ({ promises }: OpenRouterConnectProps) => {
       isConnected={isConnected}
       isToggling={isPending}
       onToggleAutoReply={(autoReply) => execute({ autoReply })}
+      statusSlot={
+        <AiPlatformSourceStatus
+          auth={integrationOpenrouter?.auth}
+          provider="openrouter"
+        />
+      }
     />
   )
 }

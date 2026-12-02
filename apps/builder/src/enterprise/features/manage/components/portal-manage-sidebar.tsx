@@ -15,6 +15,7 @@ import {
   MailIcon,
   PaletteIcon,
   RadioTowerIcon,
+  SparklesIcon,
   StoreIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -28,6 +29,12 @@ const PORTAL_PREFIX = "/portal"
 type Props = {
   /** Whether this user is an active reseller rather than a credentials-only user. */
   canManageReseller: boolean
+  /**
+   * Whether to show "AI Providers" (the user's own AI keys). Off while the
+   * platform AI gate is off and for sub-accounts, whose workspaces never use
+   * their own key.
+   */
+  aiProvidersEnabled: boolean
   /** The reseller's capability flags — SaaS items are filtered by them. */
   flags: PortalSaasFlags
   /**
@@ -46,6 +53,7 @@ type Props = {
  */
 export function PortalManageSidebar({
   canManageReseller,
+  aiProvidersEnabled,
   flags,
   pricing,
 }: Props) {
@@ -65,6 +73,15 @@ export function PortalManageSidebar({
       url: "/manage/platform-credentials",
       icon: Grid2x2PlusIcon,
     },
+    ...(aiProvidersEnabled
+      ? [
+          {
+            title: t("platformAiProviders.title"),
+            url: "/manage/ai-providers",
+            icon: SparklesIcon,
+          },
+        ]
+      : []),
     ...(canManageReseller
       ? [
           {

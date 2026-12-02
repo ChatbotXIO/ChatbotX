@@ -7,6 +7,9 @@ export const decisionProviderKinds = z.enum([
 ])
 export type DecisionProviderKind = z.infer<typeof decisionProviderKinds>
 
+export const decisionCredentialSources = z.enum(["workspace", "platform"])
+export type DecisionCredentialSource = z.infer<typeof decisionCredentialSources>
+
 export const decisionConnectionStatuses = z.enum(["enabled", "disabled"])
 export type DecisionConnectionStatus = z.infer<
   typeof decisionConnectionStatuses

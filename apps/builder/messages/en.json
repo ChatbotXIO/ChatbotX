@@ -161,7 +161,16 @@
     "editSchedule": "Edit schedule"
   },
   "errors": {
-    "superAdminRequired": "You need to be a workspace super admin to do this."
+    "superAdminRequired": "You need to be a workspace super admin to do this.",
+    "aiApiKeyInvalid": "The API key is invalid.",
+    "aiPlatformKeyNotConfirmed": "Confirm that you want to use the platform key.",
+    "aiPlatformModelNotEnabled": "The model {model} is not enabled for the platform key. Choose an enabled model or use your own API key.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "The platform key for this provider is not available.",
+      "disabled": "The platform key for this provider is temporarily turned off.",
+      "workspaceDeleting": "This workspace is being deleted, so the platform key cannot be used.",
+      "credentialUnreadable": "The platform key for this provider cannot be read right now. Contact support."
+    }
   },
   "inboxTranslation": {
     "settings": {
@@ -401,6 +410,7 @@
     "description": "Give Your Agents Access to PDFs, Docs, and More",
     "title": "Knowledge",
     "noEmbeddingProvider": "No embedding provider configured. AI file embeddings require OpenAI or Gemini integration. DeepSeek, Claude and Muse do not support embedding models.",
+    "embeddingModelNotEnabled": "The embedding model is not enabled for the platform AI key, so knowledge files cannot be processed. Ask your administrator to enable it.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -5177,7 +5187,24 @@
     }
   },
   "integrations": {
-    "title": "Integrations"
+    "title": "Integrations",
+    "platformSource": {
+      "platform": "Use the platform key",
+      "platformDescription": "No key to enter. Works exactly like your own key; usage is billed by the platform.",
+      "confirmTitle": "Use the platform key?",
+      "confirmDescription": "AI requests from this workspace will be sent to the provider using the platform's shared API key instead of your own. Your conversation content is processed by that provider, and usage is billed by the platform.",
+      "confirmCancel": "Cancel",
+      "confirmAction": "Use the platform key",
+      "badge": "Platform key",
+      "reason": {
+        "notConfigured": "The platform key is not available.",
+        "disabled": "The platform key is temporarily turned off.",
+        "workspaceDeleting": "The workspace is being deleted.",
+        "credentialUnreadable": "The platform key cannot be read. Contact support."
+      },
+      "noModelEnabled": "No model is enabled for the platform key yet. Ask your administrator, or use your own API key.",
+      "modelNotEnabled": "The model {model} is not enabled for the platform key. This step fails until you choose an enabled model; publishing is refused."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5824,7 +5851,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Contact context",
-    "contextProviderWarning": "Selected contact-field values are sent to the AI Router provider."
+    "contextProviderWarning": "Selected contact-field values are sent to the AI Router provider.",
+    "platformModels": "On the platform key only these models can be used: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "Post ID",
     "commentText": "Comment text",
     "commentId": "Comment ID"
+  },
+  "platformAiProviders": {
+    "title": "AI Providers",
+    "description": "Shared API keys that workspaces outside reseller accounts can choose instead of entering their own. A workspace on a platform key can only use the models enabled here, and each provider call deducts the set number of bot messages from its quota. Workspaces of reseller accounts never use these keys.",
+    "ownerDescription": "Your own API keys, billed by the provider to you. Every sub-account that turns on \"Use the platform key\" uses them, and a change (save, replace, turn off, delete) applies to all of them at once. Sub-accounts only have AI on the platform key once you have entered a key and enabled at least one model for it. Deleting a key also deletes its model settings; replacing the key keeps them. The AI deduction per call only counts against the limit you give each sub-account, never against your own pool. Without a key, or with it turned off or deleted, sub-accounts have no AI on the platform key (ChatbotX's own key is never used for them) and can still use their own API key.",
+    "agentSection": {
+      "title": "AI Agent providers",
+      "description": "Used by AI Agents, AI Reply, flows, image, audio and AI Files of workspaces outside reseller accounts that choose the platform key.",
+      "ownerDescription": "Used by AI Agents, AI Reply, flows, image, audio and AI Files of your sub-accounts that choose the platform key."
+    },
+    "routerSection": {
+      "title": "AI Router providers",
+      "description": "Used by AI Router connections of workspaces outside reseller accounts that choose the platform key. The key is only ever sent to the provider's fixed endpoint.",
+      "ownerDescription": "Used by AI Router connections of your sub-accounts that choose the platform key. The key is only ever sent to the provider's fixed endpoint."
+    },
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "notConfigured": "No platform key configured."
+    },
+    "fields": {
+      "apiKey": "API key",
+      "enabled": "Available to workspaces",
+      "enabledDescription": "Turn off to stop workspaces outside reseller accounts from using this key right away. Workspaces keep their setting.",
+      "ownerEnabledDescription": "Turn off to stop all your sub-accounts from using this key right away. They keep their setting."
+    },
+    "errors": {
+      "apiKeyRequired": "Enter an API key.",
+      "gateDisabled": "Platform AI providers are turned off on this server."
+    },
+    "modelPolicy": {
+      "title": "Models and deductions — {provider}",
+      "description": "Workspaces using this key can only choose and run the models enabled here.",
+      "perCallNotice": "The deduction applies to every provider call, whatever its length.",
+      "propagationNotice": "Changes usually apply at once, at the latest after 30 seconds.",
+      "noModelEnabled": "No model enabled yet — workspaces cannot use AI with this key.",
+      "modelCount": "{count, plural, one {# model enabled} other {# models enabled}}",
+      "enableForWorkspaces": "Enable for workspaces",
+      "deductionLabel": "Messages deducted per call",
+      "empty": "No model added yet.",
+      "bulk": {
+        "label": "Deduction for every model",
+        "placeholder": "e.g. 2",
+        "action": "Enable all models of this provider"
+      },
+      "capabilities": {
+        "chat": "Chat (AI Agent, Generate Text, Extract Data, Analyze Image, translation)",
+        "imageGenerate": "Generate image",
+        "imageEdit": "Edit image",
+        "speechToText": "Speech to text",
+        "textToSpeech": "Text to speech",
+        "embedding": "Embedding (AI Files, knowledge search)",
+        "routerEvaluation": "AI Router evaluation",
+        "imageSegment": "Segment image"
+      },
+      "unitWarnings": {
+        "embedding": "Every chunk of an AI File and every knowledge lookup is one call. 0 keeps embedding free.",
+        "routerEvaluation": "Every incoming message AI Router evaluates, and every moderated comment, is one call."
+      },
+      "errors": {
+        "invalid": "The model settings are invalid. Check the enabled models and their deductions.",
+        "requiredModel": "{capability, select, routerEvaluation {Enable at least one AI Router evaluation model before turning the key on.} other {Enable at least one chat model before turning the key on.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI agent",

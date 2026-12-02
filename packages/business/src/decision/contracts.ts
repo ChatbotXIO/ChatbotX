@@ -272,6 +272,7 @@ export const evaluateDecisionThreshold = (input: {
 export const decisionConnectionSafeSchema = z
   .object({
     credentialConfigured: z.literal(true),
+    credentialSource: z.enum(["workspace", "platform"]),
     defaultModel: z.string().nullable(),
     endpoint: z.string().nullable(),
     id: z.string(),

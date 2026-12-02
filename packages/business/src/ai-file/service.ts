@@ -20,6 +20,7 @@ import {
   aiFileChunkingConfig,
   aiFileProcessingRun,
   aiFileProcessingRunErrorCodes,
+  knowledgeEmbeddingModelByProvider,
   type ResolvedAIFileChunkingConfig,
   resolveAIFileChunkingConfig,
 } from "@chatbotx.io/database/partials"
@@ -40,6 +41,7 @@ import {
   AI_FILE_MAX_UPLOAD_BYTES,
   isGenericMimeType,
   isKnowledgeMimeType,
+  isPlatformManagedAuth,
   knowledgeMimeTypeFromFilename,
   normalizeBaseMimeType,
 } from "@chatbotx.io/sdk"
@@ -52,6 +54,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import { normalizeError } from "universal-error-normalizer"
 import { z } from "zod"
+import { aiPlatformCredentialService } from "../ai-platform-credential/service"
 import { BaseService } from "../base.service"
 import {
   ChatbotXException,
@@ -355,11 +358,11 @@ class AiFileService extends BaseService {
   }
 
   async assertEmbeddingProviderConfigured(workspaceId: string): Promise<void> {
-    const [hasOpenAI, hasGemini] = await Promise.all([
+    const [openai, gemini] = await Promise.all([
       integrationOpenAIService.findByWorkspaceId(workspaceId),
       integrationGeminiService.findByWorkspaceId(workspaceId),
     ])
-    if (!(hasOpenAI || hasGemini)) {
+    if (!(openai || gemini)) {
       // Kept as its own "noEmbeddingProvider" code (rather than the generic
       // "businessError") so the private create action can catch it and
       // surface a translated message via next-intl — see
@@ -369,6 +372,47 @@ class AiFileService extends BaseService {
         "noEmbeddingProvider",
         400,
       )
+    }
+    // Same choice as `resolveEmbeddingModel`: the OpenAI row wins whenever it
+    // exists. A platform-managed row whose key is unavailable fails here, at
+    // create time, instead of in the worker — display check only, no admission
+    // and no provider call.
+    const selected = openai
+      ? { row: openai, provider: "openai" as const }
+      : { row: gemini, provider: "gemini" as const }
+    if (selected.row && isPlatformManagedAuth(selected.row.auth)) {
+      const availability = await aiPlatformCredentialService.getAvailability({
+        workspaceId,
+        provider: selected.provider,
+      })
+      if (!availability.available) {
+        const error = new ChatbotXException(
+          "The platform key of the workspace's embedding provider is unavailable.",
+          "noEmbeddingProvider",
+          400,
+        )
+        error.data = { reason: availability.reason ?? "notConfigured" }
+        throw error
+      }
+      // The key is on, but the admin may have enabled only chat models. The
+      // runtime gate would then refuse every chunk's embed call and leave the
+      // file in `error` until a reindex, so refuse it here. `models` is the
+      // enabled policy of the serving credential (no extra query).
+      const embeddingModel =
+        knowledgeEmbeddingModelByProvider[selected.provider]
+      const enabled = availability.models.some(
+        (entry) =>
+          entry.capability === "embedding" && entry.model === embeddingModel,
+      )
+      if (!enabled) {
+        const error = new ChatbotXException(
+          "The embedding model is not enabled for the platform key of the workspace's embedding provider.",
+          "noEmbeddingProvider",
+          400,
+        )
+        error.data = { reason: "modelNotEnabled", model: embeddingModel }
+        throw error
+      }
     }
   }
 

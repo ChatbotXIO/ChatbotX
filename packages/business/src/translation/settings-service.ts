@@ -5,6 +5,7 @@ import {
 import { inboxTranslationSettingsRepository } from "@chatbotx.io/database/repositories"
 import type { InboxTranslationSettingsModel } from "@chatbotx.io/database/types"
 import { withCache } from "@chatbotx.io/redis"
+import { assertPlatformChatModelAllowed } from "../ai-platform-credential/flow-models"
 import { BaseService } from "../base.service"
 import { validationException } from "../errors"
 
@@ -88,6 +89,13 @@ class InboxTranslationSettingsService extends BaseService {
         "modelConfig",
         "Choose an AI integration and model before enabling translation",
       )
+    }
+    if (modelConfig && "provider" in modelConfig) {
+      await assertPlatformChatModelAllowed({
+        workspaceId,
+        provider: modelConfig.provider,
+        model: modelConfig.model,
+      })
     }
 
     const saved = await inboxTranslationSettingsRepository.upsert({

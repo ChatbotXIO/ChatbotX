@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
     kind: "object",
     ...options,
   })),
-  getAIIntegrationInDB: vi.fn(),
+  findRuntimeAIIntegration: vi.fn(),
   createAIModelInstance: vi.fn(),
 }))
 
@@ -17,8 +17,11 @@ vi.mock("ai", () => ({
 }))
 
 vi.mock("../src/server/factory", () => ({
-  getAIIntegrationInDB: mocks.getAIIntegrationInDB,
   createAIModelInstance: mocks.createAIModelInstance,
+}))
+vi.mock("../src/server/runtime-integration", () => ({
+  findRuntimeAIIntegration: mocks.findRuntimeAIIntegration,
+  findAIIntegrationForDisplay: mocks.findRuntimeAIIntegration,
 }))
 
 vi.mock("../src/logger", () => ({
@@ -39,7 +42,7 @@ const summarize = () =>
 describe("generateCallSummary", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.getAIIntegrationInDB.mockResolvedValue({ id: "integration-1" })
+    mocks.findRuntimeAIIntegration.mockResolvedValue({ id: "integration-1" })
     mocks.createAIModelInstance.mockReturnValue("model")
   })
 

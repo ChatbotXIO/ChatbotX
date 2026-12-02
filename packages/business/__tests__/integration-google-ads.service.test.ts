@@ -30,7 +30,7 @@ vi.mock("@chatbotx.io/integration-google-ads", async (importOriginal) => {
 vi.mock("../src/platform-credential/service", () => ({
   platformCredentialService: { resolveForOwner: mocks.resolveForOwner },
 }))
-vi.mock("../src/google-ads/owner", () => ({
+vi.mock("../src/platform-credential/credential-owner", () => ({
   resolveCredentialOwnerIdForWorkspace: mocks.resolveOwner,
 }))
 vi.mock("../src/integration-context/build-context", () => ({

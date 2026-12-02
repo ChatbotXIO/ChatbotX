@@ -16,7 +16,12 @@ import type {
 } from "@chatbotx.io/ui/components/form/select-field"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
-import type { FieldValues } from "react-hook-form"
+import { type FieldValues, useWatch } from "react-hook-form"
+import {
+  filterPlatformModelOptions,
+  PlatformModelNotice,
+  usePlatformModelFilter,
+} from "@/features/integration-ai/components/platform-model-filter"
 
 const modelOptions: Record<AIProvider, SelectOption[]> = {
   openai: openaiModelOptions,
@@ -35,19 +40,26 @@ export const AIModelSelect = (props: AIModelSelectProps) => {
   const { provider, ...rest } = props
   const t = useTranslations()
 
+  const { allowed } = usePlatformModelFilter(provider, "chat")
+  const model = useWatch({ name: rest.name }) as string | undefined
   const options = useMemo(
     () =>
-      provider === "openaiCompatible" ? [] : (modelOptions[provider] ?? []),
-    [provider],
+      provider === "openaiCompatible"
+        ? []
+        : filterPlatformModelOptions(modelOptions[provider] ?? [], allowed),
+    [provider, allowed],
   )
 
   return (
-    <ComboboxField
-      emptyText={t("actions.noRecordFound")}
-      label={t("fields.model.label")}
-      options={options}
-      placeholder={t("actions.pleaseSelect")}
-      {...rest}
-    />
+    <div className="space-y-1">
+      <ComboboxField
+        emptyText={t("actions.noRecordFound")}
+        label={t("fields.model.label")}
+        options={options}
+        placeholder={t("actions.pleaseSelect")}
+        {...rest}
+      />
+      <PlatformModelNotice allowed={allowed} model={model} />
+    </div>
   )
 }

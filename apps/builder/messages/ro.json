@@ -1375,7 +1375,24 @@
     }
   },
   "integrations": {
-    "title": "Integrări"
+    "title": "Integrări",
+    "platformSource": {
+      "platform": "Folosește cheia platformei",
+      "platformDescription": "Nu trebuie să introduci nicio cheie. Funcționează exact ca propria ta cheie; utilizarea este facturată de platformă.",
+      "confirmTitle": "Folosești cheia platformei?",
+      "confirmDescription": "Cererile AI din acest spațiu de lucru vor fi trimise furnizorului cu cheia API partajată a platformei, în loc de cheia ta. Conținutul conversațiilor tale este procesat de acel furnizor, iar utilizarea este facturată de platformă.",
+      "confirmCancel": "Anulează",
+      "confirmAction": "Folosește cheia platformei",
+      "badge": "Cheia platformei",
+      "reason": {
+        "notConfigured": "Cheia platformei nu este disponibilă.",
+        "disabled": "Cheia platformei este dezactivată temporar.",
+        "workspaceDeleting": "Spațiul de lucru este în curs de ștergere.",
+        "credentialUnreadable": "Cheia platformei nu poate fi citită. Contactează suportul."
+      },
+      "noModelEnabled": "Niciun model nu este încă activat pentru cheia platformei. Întreabă administratorul sau folosește propria cheie API.",
+      "modelNotEnabled": "Modelul {model} nu este activat pentru cheia platformei. Acest pas eșuează până când alegi un model activat; publicarea este refuzată."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -1684,7 +1701,16 @@
     "editSchedule": "Editează programarea"
   },
   "errors": {
-    "superAdminRequired": "Trebuie să fii superadministrator al spațiului de lucru pentru a face acest lucru."
+    "superAdminRequired": "Trebuie să fii superadministrator al spațiului de lucru pentru a face acest lucru.",
+    "aiApiKeyInvalid": "Cheia API nu este validă.",
+    "aiPlatformKeyNotConfirmed": "Confirmă că vrei să folosești cheia platformei.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Cheia platformei pentru acest furnizor nu este disponibilă.",
+      "disabled": "Cheia platformei pentru acest furnizor este dezactivată temporar.",
+      "workspaceDeleting": "Acest spațiu de lucru este în curs de ștergere, deci cheia platformei nu poate fi folosită.",
+      "credentialUnreadable": "Cheia platformei pentru acest furnizor nu poate fi citită momentan. Contactează suportul."
+    },
+    "aiPlatformModelNotEnabled": "Modelul {model} nu este activat pentru cheia platformei. Alege un model activat sau folosește propria cheie API."
   },
   "states": {
     "success": "Succes",
@@ -1794,6 +1820,7 @@
     "description": "Oferă agenților acces la PDF-uri, documente și altele",
     "title": "Cunoștințe",
     "noEmbeddingProvider": "Nu este configurat niciun furnizor de încorporări. Încorporările fișierelor AI necesită integrarea OpenAI sau Gemini. DeepSeek și Claude nu acceptă modele de încorporare.",
+    "embeddingModelNotEnabled": "Modelul de embedding nu este activat pentru cheia AI a platformei, deci fișierele de cunoștințe nu pot fi procesate. Cere administratorului să îl activeze.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -5091,7 +5118,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Contextul contactului",
-    "contextProviderWarning": "Valorile selectate ale câmpurilor de contact sunt trimise furnizorului AI Router."
+    "contextProviderWarning": "Valorile selectate ale câmpurilor de contact sunt trimise furnizorului AI Router.",
+    "platformModels": "Cu cheia platformei pot fi folosite doar aceste modele: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "ID-ul postării",
     "commentText": "Textul comentariului",
     "commentId": "ID-ul comentariului"
+  },
+  "platformAiProviders": {
+    "title": "Furnizori AI",
+    "description": "Chei API partajate pe care spațiile de lucru din afara conturilor de reseller le pot alege în loc să le introducă pe ale lor. Un spațiu de lucru care folosește o cheie a platformei se comportă exact ca cu propria cheie; costul este facturat platformei. Spațiile de lucru ale conturilor de reseller nu folosesc niciodată aceste chei.",
+    "ownerDescription": "Propriile tale chei API, facturate de furnizor pe numele tău. Fiecare sub-cont care activează „Folosește cheia platformei” le folosește, iar orice modificare (salvare, înlocuire, dezactivare, ștergere) se aplică tuturor odată. Fără cheie, sau cu cheia dezactivată ori ștearsă, sub-conturile nu au AI pe cheia platformei (cheia proprie a ChatbotX nu este folosită niciodată pentru ele) și pot folosi în continuare propria cheie API.",
+    "agentSection": {
+      "title": "Furnizori de agenți AI",
+      "description": "Folosită de agenții AI, AI Reply, fluxurile, imaginile, audio și AI Files ale spațiilor de lucru din afara conturilor de reseller care aleg cheia platformei.",
+      "ownerDescription": "Folosită de agenții AI, AI Reply, fluxurile, imaginile, audio și AI Files ale sub-conturilor tale care aleg cheia platformei."
+    },
+    "routerSection": {
+      "title": "Furnizori AI Router",
+      "description": "Folosită de conexiunile AI Router ale spațiilor de lucru din afara conturilor de reseller care aleg cheia platformei. Cheia este trimisă doar către endpoint-ul fix al furnizorului.",
+      "ownerDescription": "Folosită de conexiunile AI Router ale sub-conturilor tale care aleg cheia platformei. Cheia este trimisă doar către endpoint-ul fix al furnizorului."
+    },
+    "status": {
+      "enabled": "Activat",
+      "disabled": "Dezactivat",
+      "notConfigured": "Nicio cheie a platformei configurată."
+    },
+    "fields": {
+      "apiKey": "Cheie API",
+      "enabled": "Disponibilă pentru spațiile de lucru",
+      "enabledDescription": "Dezactivează pentru a opri imediat spațiile de lucru din afara conturilor de reseller să folosească această cheie. Spațiile de lucru își păstrează setarea.",
+      "ownerEnabledDescription": "Dezactivează pentru a opri imediat toate sub-conturile tale să folosească această cheie. Ele își păstrează setarea."
+    },
+    "errors": {
+      "apiKeyRequired": "Introdu o cheie API.",
+      "gateDisabled": "Furnizorii AI ai platformei sunt dezactivați pe acest server."
+    },
+    "modelPolicy": {
+      "title": "Modele și deduceri — {provider}",
+      "description": "Spațiile de lucru care folosesc această cheie pot alege și rula doar modelele activate aici.",
+      "perCallNotice": "Deducerea se aplică fiecărui apel către furnizor, indiferent de lungimea lui.",
+      "propagationNotice": "Modificările se aplică de obicei imediat, cel târziu după 30 de secunde.",
+      "noModelEnabled": "Niciun model activat încă — spațiile de lucru nu pot folosi IA cu această cheie.",
+      "modelCount": "{count, plural, one {# model activat} few {# modele activate} other {# de modele activate}}",
+      "enableForWorkspaces": "Activează pentru spațiile de lucru",
+      "deductionLabel": "Mesaje deduse pe apel",
+      "empty": "Niciun model adăugat încă.",
+      "bulk": {
+        "label": "Deducere pentru fiecare model",
+        "placeholder": "ex. 2",
+        "action": "Activează toate modelele acestui furnizor"
+      },
+      "capabilities": {
+        "chat": "Chat (Agent IA, generare de text, extragere de date, analiză de imagini, traducere)",
+        "imageGenerate": "Generează imagine",
+        "imageEdit": "Editează imaginea",
+        "speechToText": "Vorbire în text",
+        "textToSpeech": "Text în vorbire",
+        "embedding": "Embedding (fișiere IA, căutare în cunoștințe)",
+        "routerEvaluation": "Evaluare AI Router",
+        "imageSegment": "Segmentează imaginea"
+      },
+      "unitWarnings": {
+        "embedding": "Fiecare fragment dintr-un fișier IA și fiecare căutare în cunoștințe contează ca un apel. Cu 0, embedding-ul rămâne gratuit.",
+        "routerEvaluation": "Fiecare mesaj primit pe care îl evaluează AI Router și fiecare comentariu moderat contează ca un apel."
+      },
+      "errors": {
+        "invalid": "Setările modelelor sunt nevalide. Verifică modelele activate și deducerile lor.",
+        "requiredModel": "{capability, select, routerEvaluation {Activează cel puțin un model de evaluare AI Router înainte de a porni cheia.} other {Activează cel puțin un model de chat înainte de a porni cheia.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Agent Meta AI",

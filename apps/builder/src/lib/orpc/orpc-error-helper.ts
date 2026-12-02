@@ -1,3 +1,4 @@
+import { aiPlatformUnavailableReasons } from "@chatbotx.io/business/ai-platform-credential"
 import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
 import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
@@ -83,7 +84,26 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "translationNotSent" satisfies typeof TRANSLATION_NOT_SENT_CODE,
   "feedNotParseable",
   "templateInvalid",
+  "aiPlatformUnavailable",
+  "aiPlatformKeyNotConfirmed",
 ])
+
+/**
+ * Platform AI key opt-in (`credentialSource: "platform"`): `data.reason` says
+ * why the platform key cannot be used now. `aiPlatformKeyNotConfirmed` means
+ * `acceptedPlatformKey: true` was not sent. See `aiPlatformCredentialService`.
+ */
+export const aiPlatformErrors = {
+  aiPlatformUnavailable: {
+    message: "The platform AI key for this provider is unavailable",
+    status: 409,
+    data: z.object({ reason: aiPlatformUnavailableReasons }),
+  },
+  aiPlatformKeyNotConfirmed: {
+    message: "Confirm the use of the platform key to use it",
+    status: 422,
+  },
+} satisfies ErrorMap
 
 /**
  * A loose schema for oRPC's own `BAD_REQUEST` issue shape. `validateORPCError`
@@ -673,12 +693,19 @@ const decisionValidationErrors = {
 
 export const possibleErrorsOnCreatingDecisionConnection = {
   ...decisionValidationErrors,
+  ...aiPlatformErrors,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
 export const possibleErrorsOnMutatingDecisionConnection = {
   notFound,
   ...decisionValidationErrors,
+  ...aiPlatformErrors,
+  aiPlatformProviderKindLocked: {
+    message:
+      "The provider and endpoint are fixed for a platform AI Router connection",
+    status: 422,
+  },
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -1568,7 +1595,16 @@ export const possibleErrorsOnCreatingConnection = {
   connectionNotConfigured,
   connectionProviderUnavailable,
   channelHidden,
+  ...aiPlatformErrors,
   ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** `PATCH /v1/integrations/ai/{provider}`: switching the key source can hit the platform opt-in gate or a rejected own key. */
+export const possibleErrorsOnUpdatingAiProvider = {
+  ...possibleErrorsOnMutatingResource,
+  connectionCredentialsRejected,
+  connectionProviderUnavailable,
+  ...aiPlatformErrors,
 } satisfies ErrorMap
 
 /** `POST /v1/line-channels`: credentials rejected by LINE, channel already connected elsewhere, LINE unavailable. */

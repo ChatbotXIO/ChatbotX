@@ -161,7 +161,16 @@
     "editSchedule": "Muokkaa aikataulua"
   },
   "errors": {
-    "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän."
+    "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän.",
+    "aiApiKeyInvalid": "API-avain on virheellinen.",
+    "aiPlatformKeyNotConfirmed": "Vahvista, että haluat käyttää alustan avainta.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Tämän palveluntarjoajan alustan avain ei ole saatavilla.",
+      "disabled": "Tämän palveluntarjoajan alustan avain on tilapäisesti pois käytöstä.",
+      "workspaceDeleting": "Tämä työtila poistetaan, joten alustan avainta ei voi käyttää.",
+      "credentialUnreadable": "Tämän palveluntarjoajan alustan avainta ei voi lukea juuri nyt. Ota yhteyttä tukeen."
+    },
+    "aiPlatformModelNotEnabled": "Malli {model} ei ole käytössä alustan avaimelle. Valitse käytössä oleva malli tai käytä omaa API-avaintasi."
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "Anna agenteillesi pääsy PDF-tiedostoihin, asiakirjoihin ja muuhun sisältöön",
     "title": "Tietämys",
     "noEmbeddingProvider": "Upotuspalveluntarjoajaa ei ole määritetty. AI-tiedostojen upotukset edellyttävät OpenAI- tai Gemini-integraatiota. DeepSeek ja Claude eivät tue upotusmalleja.",
+    "embeddingModelNotEnabled": "Upotusmallia ei ole otettu käyttöön alustan tekoälyavaimelle, joten tietotiedostoja ei voi käsitellä. Pyydä ylläpitäjää ottamaan se käyttöön.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4287,7 +4297,24 @@
     }
   },
   "integrations": {
-    "title": "Integraatiot"
+    "title": "Integraatiot",
+    "platformSource": {
+      "platform": "Käytä alustan avainta",
+      "platformDescription": "Avainta ei tarvitse syöttää. Toimii täsmälleen kuin oma avaimesi; käytön laskuttaa alusta.",
+      "confirmTitle": "Käytetäänkö alustan avainta?",
+      "confirmDescription": "Tämän työtilan tekoälypyynnöt lähetetään palveluntarjoajalle alustan jaetulla API-avaimella omasi sijaan. Palveluntarjoaja käsittelee keskustelujesi sisältöä, ja käytön laskuttaa alusta.",
+      "confirmCancel": "Peruuta",
+      "confirmAction": "Käytä alustan avainta",
+      "badge": "Alustan avain",
+      "reason": {
+        "notConfigured": "Alustan avain ei ole saatavilla.",
+        "disabled": "Alustan avain on tilapäisesti pois käytöstä.",
+        "workspaceDeleting": "Työtilaa poistetaan.",
+        "credentialUnreadable": "Alustan avainta ei voi lukea. Ota yhteyttä tukeen."
+      },
+      "noModelEnabled": "Alustan avaimelle ei ole vielä otettu käyttöön yhtään mallia. Kysy ylläpitäjältäsi tai käytä omaa API-avaintasi.",
+      "modelNotEnabled": "Malli {model} ei ole käytössä alustan avaimelle. Tämä vaihe epäonnistuu, kunnes valitset käytössä olevan mallin; julkaiseminen estetään."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5091,7 +5118,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Yhteystiedon konteksti",
-    "contextProviderWarning": "Valitut yhteystietokenttien arvot lähetetään AI Router -palveluntarjoajalle."
+    "contextProviderWarning": "Valitut yhteystietokenttien arvot lähetetään AI Router -palveluntarjoajalle.",
+    "platformModels": "Alustan avaimella voi käyttää vain näitä malleja: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "Julkaisun tunnus",
     "commentText": "Kommentin teksti",
     "commentId": "Kommentin tunnus"
+  },
+  "platformAiProviders": {
+    "title": "AI-palveluntarjoajat",
+    "description": "Jaetut API-avaimet, jotka jälleenmyyjätilien ulkopuoliset työtilat voivat valita omien avaintensa syöttämisen sijaan. Alustan avainta käyttävä työtila toimii täsmälleen kuten omalla avaimellaan; kustannus laskutetaan alustalta. Jälleenmyyjätilien työtilat eivät koskaan käytä näitä avaimia.",
+    "ownerDescription": "Omat API-avaimesi, jotka palveluntarjoaja laskuttaa sinulta. Jokainen alatili, joka ottaa käyttöön asetuksen “Käytä alustan avainta”, käyttää niitä, ja muutos (tallennus, korvaus, käytöstä poisto, poisto) koskee kaikkia kerralla. Ilman avainta tai jos se on poistettu käytöstä tai poistettu, alatileillä ei ole tekoälyä alustan avaimella (ChatbotXin omaa avainta ei koskaan käytetä niille), ja ne voivat silti käyttää omaa API-avaintaan.",
+    "agentSection": {
+      "title": "AI-agenttien palveluntarjoajat",
+      "description": "AI-agentit, AI Reply, flowt, kuva, ääni ja AI Files käyttävät tätä jälleenmyyjätilien ulkopuolisissa työtiloissa, jotka valitsevat alustan avaimen.",
+      "ownerDescription": "AI-agentit, AI Reply, flowt, kuva, ääni ja AI Files käyttävät tätä alatileillänne, jotka valitsevat alustan avaimen."
+    },
+    "routerSection": {
+      "title": "AI Router -palveluntarjoajat",
+      "description": "AI Router -yhteydet käyttävät tätä jälleenmyyjätilien ulkopuolisissa työtiloissa, jotka valitsevat alustan avaimen. Avain lähetetään vain palveluntarjoajan kiinteään päätepisteeseen.",
+      "ownerDescription": "AI Router -yhteydet käyttävät tätä alatileillänne, jotka valitsevat alustan avaimen. Avain lähetetään vain palveluntarjoajan kiinteään päätepisteeseen."
+    },
+    "status": {
+      "enabled": "Käytössä",
+      "disabled": "Ei käytössä",
+      "notConfigured": "Alustan avainta ei ole määritetty."
+    },
+    "fields": {
+      "apiKey": "API-avain",
+      "enabled": "Työtilojen saatavilla",
+      "enabledDescription": "Poista käytöstä, jotta jälleenmyyjätilien ulkopuoliset työtilat lakkaavat käyttämästä tätä avainta heti. Työtilat säilyttävät asetuksensa.",
+      "ownerEnabledDescription": "Poista käytöstä, jotta kaikki alatilisi lakkaavat käyttämästä tätä avainta heti. Ne säilyttävät asetuksensa."
+    },
+    "errors": {
+      "apiKeyRequired": "Syötä API-avain.",
+      "gateDisabled": "Alustan AI-palveluntarjoajat on poistettu käytöstä tällä palvelimella."
+    },
+    "modelPolicy": {
+      "title": "Mallit ja vähennykset — {provider}",
+      "description": "Tätä avainta käyttävät työtilat voivat valita ja ajaa vain tässä käyttöön otettuja malleja.",
+      "perCallNotice": "Vähennys koskee jokaista palveluntarjoajan kutsua pituudesta riippumatta.",
+      "propagationNotice": "Muutokset tulevat yleensä voimaan heti, viimeistään 30 sekunnin kuluttua.",
+      "noModelEnabled": "Mallia ei ole vielä otettu käyttöön — työtilat eivät voi käyttää tekoälyä tällä avaimella.",
+      "modelCount": "{count, plural, one {# malli käytössä} other {# mallia käytössä}}",
+      "enableForWorkspaces": "Ota käyttöön työtiloille",
+      "deductionLabel": "Kutsua kohden vähennettävät viestit",
+      "empty": "Malleja ei ole vielä lisätty.",
+      "bulk": {
+        "label": "Vähennys jokaiselle mallille",
+        "placeholder": "esim. 2",
+        "action": "Ota käyttöön kaikki tämän palveluntarjoajan mallit"
+      },
+      "capabilities": {
+        "chat": "Chat (tekoälyagentti, tekstin luonti, tietojen poiminta, kuvan analysointi, käännös)",
+        "imageGenerate": "Luo kuva",
+        "imageEdit": "Muokkaa kuvaa",
+        "speechToText": "Puhe tekstiksi",
+        "textToSpeech": "Teksti puheeksi",
+        "embedding": "Upotus (tekoälytiedostot, tietohaku)",
+        "routerEvaluation": "AI Router -arviointi",
+        "imageSegment": "Segmentoi kuva"
+      },
+      "unitWarnings": {
+        "embedding": "Jokainen tekoälytiedoston osa ja jokainen tietohaku on yksi kutsu. Arvolla 0 upotus pysyy ilmaisena.",
+        "routerEvaluation": "Jokainen saapuva viesti, jonka AI Router arvioi, ja jokainen moderoitu kommentti on yksi kutsu."
+      },
+      "errors": {
+        "invalid": "Mallin asetukset ovat virheelliset. Tarkista käytössä olevat mallit ja niiden vähennykset.",
+        "requiredModel": "{capability, select, routerEvaluation {Ota käyttöön vähintään yksi AI Router -arviointimalli, ennen kuin otat avaimen käyttöön.} other {Ota käyttöön vähintään yksi chat-malli, ennen kuin otat avaimen käyttöön.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI -agentti",

@@ -161,7 +161,16 @@
     "editSchedule": "スケジュールを編集"
   },
   "errors": {
-    "superAdminRequired": "この操作を行うには、ワークスペースのスーパー管理者である必要があります。"
+    "superAdminRequired": "この操作を行うには、ワークスペースのスーパー管理者である必要があります。",
+    "aiApiKeyInvalid": "APIキーが無効です。",
+    "aiPlatformKeyNotConfirmed": "プラットフォームキーを使用することを確認してください。",
+    "aiPlatformUnavailable": {
+      "notConfigured": "このプロバイダーのプラットフォームキーは利用できません。",
+      "disabled": "このプロバイダーのプラットフォームキーは一時的にオフになっています。",
+      "workspaceDeleting": "このワークスペースは削除中のため、プラットフォームキーを使用できません。",
+      "credentialUnreadable": "このプロバイダーのプラットフォームキーを現在読み取れません。サポートにお問い合わせください。"
+    },
+    "aiPlatformModelNotEnabled": "モデル {model} はプラットフォームキーで有効になっていません。有効なモデルを選択するか、ご自身のAPIキーを使用してください。"
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "エージェントがPDFやドキュメントなどを利用できるようにします",
     "title": "ナレッジ",
     "noEmbeddingProvider": "埋め込みプロバイダーが設定されていません。AIファイルの埋め込みにはOpenAIまたはGeminiとの連携が必要です。DeepSeekとClaudeは埋め込みモデルに対応していません。",
+    "embeddingModelNotEnabled": "プラットフォームのAIキーで埋め込みモデルが有効になっていないため、ナレッジファイルを処理できません。管理者に有効化を依頼してください。",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4287,7 +4297,24 @@
     }
   },
   "integrations": {
-    "title": "連携"
+    "title": "連携",
+    "platformSource": {
+      "platform": "プラットフォームキーを使用",
+      "platformDescription": "キーの入力は不要です。ご自身のキーとまったく同じように動作し、利用料金はプラットフォームに請求されます。",
+      "confirmTitle": "プラットフォームキーを使用しますか？",
+      "confirmDescription": "このワークスペースからのAIリクエストは、ご自身のキーではなくプラットフォームの共有APIキーを使ってプロバイダーに送信されます。会話の内容はそのプロバイダーによって処理され、利用料金はプラットフォームに請求されます。",
+      "confirmCancel": "キャンセル",
+      "confirmAction": "プラットフォームキーを使用",
+      "badge": "プラットフォームキー",
+      "reason": {
+        "notConfigured": "プラットフォームキーは利用できません。",
+        "disabled": "プラットフォームキーは一時的にオフになっています。",
+        "workspaceDeleting": "ワークスペースは削除中です。",
+        "credentialUnreadable": "プラットフォームキーを読み取れません。サポートにお問い合わせください。"
+      },
+      "noModelEnabled": "プラットフォームキーで有効なモデルがまだありません。管理者に問い合わせるか、ご自身のAPIキーを使用してください。",
+      "modelNotEnabled": "モデル {model} はプラットフォームキーで有効になっていません。有効なモデルを選択するまでこのステップは失敗し、公開は拒否されます。"
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5068,7 +5095,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "連絡先のコンテキスト",
-    "contextProviderWarning": "選択した連絡先フィールドの値は AI Router プロバイダーに送信されます。"
+    "contextProviderWarning": "選択した連絡先フィールドの値は AI Router プロバイダーに送信されます。",
+    "platformModels": "プラットフォームキーでは次のモデルのみ使用できます: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "投稿ID",
     "commentText": "コメントのテキスト",
     "commentId": "コメントID"
+  },
+  "platformAiProviders": {
+    "title": "AIプロバイダー",
+    "description": "リセラーアカウント以外のワークスペースが、自分のキーを入力する代わりに選択できる共有APIキーです。プラットフォームキーを使用するワークスペースは、自分のキーを使う場合とまったく同じように動作し、費用はプラットフォームに請求されます。リセラーアカウントのワークスペースがこれらのキーを使用することはありません。",
+    "ownerDescription": "プロバイダーからあなたに請求される、ご自身のAPIキーです。「プラットフォームキーを使用」をオンにしたすべてのサブアカウントがこれらを使用し、変更（保存、置き換え、オフ、削除）はすべてに一度に適用されます。キーがない場合、またはオフや削除の場合、サブアカウントはプラットフォームキーでAIを使用できません（ChatbotX独自のキーが使われることはありません）が、ご自身のAPIキーは引き続き使用できます。",
+    "agentSection": {
+      "title": "AIエージェントのプロバイダー",
+      "description": "プラットフォームキーを選択した、リセラーアカウント以外のワークスペースのAIエージェント、AI Reply、フロー、画像、音声、AI Filesで使用されます。",
+      "ownerDescription": "プラットフォームキーを選択したサブアカウントのAIエージェント、AI Reply、フロー、画像、音声、AI Filesで使用されます。"
+    },
+    "routerSection": {
+      "title": "AI Routerのプロバイダー",
+      "description": "プラットフォームキーを選択した、リセラーアカウント以外のワークスペースのAI Router接続で使用されます。キーはプロバイダーの固定エンドポイントにのみ送信されます。",
+      "ownerDescription": "プラットフォームキーを選択したサブアカウントのAI Router接続で使用されます。キーはプロバイダーの固定エンドポイントにのみ送信されます。"
+    },
+    "status": {
+      "enabled": "有効",
+      "disabled": "無効",
+      "notConfigured": "プラットフォームキーが設定されていません。"
+    },
+    "fields": {
+      "apiKey": "APIキー",
+      "enabled": "ワークスペースで利用可能",
+      "enabledDescription": "オフにすると、リセラーアカウント以外のワークスペースはこのキーをすぐに使用できなくなります。ワークスペースの設定は保持されます。",
+      "ownerEnabledDescription": "オフにすると、すべてのサブアカウントはこのキーをすぐに使用できなくなります。各サブアカウントの設定は保持されます。"
+    },
+    "errors": {
+      "apiKeyRequired": "APIキーを入力してください。",
+      "gateDisabled": "このサーバーではプラットフォームのAIプロバイダーがオフになっています。"
+    },
+    "modelPolicy": {
+      "title": "モデルと差引 — {provider}",
+      "description": "このキーを使用するワークスペースは、ここで有効にしたモデルのみ選択・実行できます。",
+      "perCallNotice": "差引は、長さに関係なくプロバイダーへの呼び出しごとに適用されます。",
+      "propagationNotice": "変更は通常すぐに反映され、遅くとも30秒以内に反映されます。",
+      "noModelEnabled": "有効なモデルがまだありません — ワークスペースはこのキーでAIを使用できません。",
+      "modelCount": "{count, plural, other {#個のモデルが有効}}",
+      "enableForWorkspaces": "ワークスペースで有効にする",
+      "deductionLabel": "1回の呼び出しごとに差し引くメッセージ数",
+      "empty": "モデルはまだ追加されていません。",
+      "bulk": {
+        "label": "すべてのモデルの差引",
+        "placeholder": "例: 2",
+        "action": "このプロバイダーのすべてのモデルを有効にする"
+      },
+      "capabilities": {
+        "chat": "チャット（AIエージェント、テキスト生成、データ抽出、画像分析、翻訳）",
+        "imageGenerate": "画像を生成",
+        "imageEdit": "画像を編集",
+        "speechToText": "音声からテキスト",
+        "textToSpeech": "テキストから音声",
+        "embedding": "エンベディング（AIファイル、ナレッジ検索）",
+        "routerEvaluation": "AIルーターの評価",
+        "imageSegment": "画像をセグメント化"
+      },
+      "unitWarnings": {
+        "embedding": "AIファイルの各チャンクとナレッジ検索1回につき、1回の呼び出しとして数えます。0にするとエンベディングは無料のままです。",
+        "routerEvaluation": "AIルーターが評価する受信メッセージ1件と、モデレートされたコメント1件につき、1回の呼び出しとして数えます。"
+      },
+      "errors": {
+        "invalid": "モデル設定が無効です。有効なモデルとその差引を確認してください。",
+        "requiredModel": "{capability, select, routerEvaluation {キーをオンにする前に、AIルーターの評価モデルを1つ以上有効にしてください。} other {キーをオンにする前に、チャットモデルを1つ以上有効にしてください。}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI エージェント",

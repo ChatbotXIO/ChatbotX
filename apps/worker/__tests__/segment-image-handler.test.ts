@@ -19,8 +19,21 @@ vi.mock("@chatbotx.io/ai", () => ({
 }))
 vi.mock("@chatbotx.io/ai/server", () => ({
   aiIntegrationService: { findBy: mocks.aiFindBy },
+  // Mirrors the real helper for a workspace (BYOK) row.
+  resolveDirectProviderAccess: (integration: {
+    auth?: { authType?: string; secretText?: string }
+  }) => {
+    if (
+      integration.auth?.authType !== "secretText" ||
+      !integration.auth.secretText
+    ) {
+      throw new Error("Invalid AI integration auth configuration")
+    }
+    return { apiKey: integration.auth.secretText, fetch: undefined }
+  },
 }))
 vi.mock("@chatbotx.io/ai/sam", () => ({
+  SAM_MODEL: "sam-3.1",
   segmentImage: mocks.segmentImage,
 }))
 vi.mock("@chatbotx.io/business", () => ({

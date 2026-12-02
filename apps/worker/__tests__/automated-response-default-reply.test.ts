@@ -113,10 +113,12 @@ vi.mock("@chatbotx.io/ai/server", () => ({
   createOpenaiCompatibleModelInstance: vi.fn(() => ({
     type: "openai-compatible-model",
   })),
-  getAIIntegrationInDB: vi.fn(async () => ({
-    id: "integration-1",
-    apiKey: "key",
-  })),
+  aiIntegrationService: {
+    findBy: vi.fn(async () => ({
+      id: "integration-1",
+      apiKey: "key",
+    })),
+  },
   getAIToolset: vi.fn(async () => ({
     tools: { some_tool: {} },
     cleanup: undefined,

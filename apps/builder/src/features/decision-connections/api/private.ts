@@ -1,8 +1,10 @@
+import { aiPlatformCredentialService } from "@chatbotx.io/business"
 import { z } from "zod"
 import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import { listDecisionConnections } from "../queries/list-decision-connections.query"
+import { publicDecisionPlatformProviderSchema } from "../schema/public"
 
 const enabledDecisionConnectionSchema = z
   .object({
@@ -14,6 +16,22 @@ const enabledDecisionConnectionSchema = z
   .strict()
 
 export const decisionConnectionsAuthenticatedAPI = {
+  listPlatformProviders: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/decision-connections/platform-providers",
+      summary: "List available platform AI Router providers",
+      tags: ["AI Router"],
+    })
+    .input(withWorkspaceIdSchema)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(z.object({ data: z.array(publicDecisionPlatformProviderSchema) }))
+    .handler(async ({ input }) => ({
+      data: await aiPlatformCredentialService.listRouterAvailability({
+        workspaceId: input.workspaceId,
+      }),
+    })),
+
   /**
    * The enabled AI Router connections, for pickers in client forms (comment
    * automation AI moderation). Same read as the settings page and the public

@@ -161,7 +161,16 @@
     "editSchedule": "ערוך לוח זמנים"
   },
   "errors": {
-    "superAdminRequired": "עליכם להיות מנהל-על של סביבת העבודה כדי לבצע פעולה זו."
+    "superAdminRequired": "עליכם להיות מנהל-על של סביבת העבודה כדי לבצע פעולה זו.",
+    "aiApiKeyInvalid": "מפתח ה-API אינו תקין.",
+    "aiPlatformKeyNotConfirmed": "אשר שברצונך להשתמש במפתח הפלטפורמה.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "מפתח הפלטפורמה של ספק זה אינו זמין.",
+      "disabled": "מפתח הפלטפורמה של ספק זה כבוי זמנית.",
+      "workspaceDeleting": "סביבת העבודה הזו נמחקת, ולכן לא ניתן להשתמש במפתח הפלטפורמה.",
+      "credentialUnreadable": "לא ניתן לקרוא כרגע את מפתח הפלטפורמה של ספק זה. פנה לתמיכה."
+    },
+    "aiPlatformModelNotEnabled": "המודל {model} אינו מופעל עבור מפתח הפלטפורמה. בחרו מודל מופעל או השתמשו במפתח ה-API שלכם."
   },
   "inboxTranslation": {
     "settings": {
@@ -359,6 +368,7 @@
     "description": "העניקו לסוכנים שלכם גישה לקובצי PDF, למסמכים ועוד",
     "title": "ידע",
     "noEmbeddingProvider": "לא הוגדר ספק הטמעות. הטמעות של קובצי AI דורשות שילוב OpenAI או Gemini. ‏DeepSeek ו-Claude אינם תומכים במודלים של הטמעות.",
+    "embeddingModelNotEnabled": "מודל ה-embedding אינו מופעל עבור מפתח ה-AI של הפלטפורמה, ולכן לא ניתן לעבד קובצי ידע. בקשו מהמנהל להפעיל אותו.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -1850,7 +1860,24 @@
     }
   },
   "integrations": {
-    "title": "שילובים"
+    "title": "שילובים",
+    "platformSource": {
+      "platform": "שימוש במפתח הפלטפורמה",
+      "platformDescription": "אין צורך להזין מפתח. פועל בדיוק כמו המפתח שלך; השימוש מחויב על ידי הפלטפורמה.",
+      "confirmTitle": "להשתמש במפתח הפלטפורמה?",
+      "confirmDescription": "בקשות AI מסביבת עבודה זו יישלחו לספק באמצעות מפתח ה-API המשותף של הפלטפורמה במקום המפתח שלך. תוכן השיחות שלך מעובד על ידי הספק, והשימוש מחויב על ידי הפלטפורמה.",
+      "confirmCancel": "ביטול",
+      "confirmAction": "שימוש במפתח הפלטפורמה",
+      "badge": "מפתח פלטפורמה",
+      "reason": {
+        "notConfigured": "מפתח הפלטפורמה אינו זמין.",
+        "disabled": "מפתח הפלטפורמה כבוי זמנית.",
+        "workspaceDeleting": "סביבת העבודה נמחקת.",
+        "credentialUnreadable": "לא ניתן לקרוא את מפתח הפלטפורמה. פנה לתמיכה."
+      },
+      "noModelEnabled": "עדיין לא הופעל מודל עבור מפתח הפלטפורמה. פנו למנהל המערכת או השתמשו במפתח ה-API שלכם.",
+      "modelNotEnabled": "המודל {model} אינו מופעל עבור מפתח הפלטפורמה. השלב הזה ייכשל עד שתבחרו מודל מופעל; הפרסום יידחה."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -2654,7 +2681,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "הקשר איש הקשר",
-    "contextProviderWarning": "ערכי שדות איש קשר שנבחרו נשלחים לספק AI Router."
+    "contextProviderWarning": "ערכי שדות איש קשר שנבחרו נשלחים לספק AI Router.",
+    "platformModels": "במפתח הפלטפורמה ניתן להשתמש רק במודלים האלה: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "מזהה הפוסט",
     "commentText": "טקסט התגובה",
     "commentId": "מזהה התגובה"
+  },
+  "platformAiProviders": {
+    "title": "ספקי AI",
+    "description": "מפתחות API משותפים שסביבות עבודה שאינן של חשבונות משווקים יכולות לבחור במקום להזין מפתחות משלהן. סביבת עבודה שמשתמשת במפתח פלטפורמה פועלת בדיוק כמו עם המפתח שלה; העלות מחויבת לפלטפורמה. סביבות עבודה של חשבונות משווקים לעולם אינן משתמשות במפתחות אלה.",
+    "ownerDescription": "מפתחות ה-API שלך, שהספק מחייב אותך עליהם. כל חשבון משנה שמפעיל את \"שימוש במפתח הפלטפורמה\" משתמש בהם, וכל שינוי (שמירה, החלפה, כיבוי, מחיקה) חל על כולם בבת אחת. ללא מפתח, או כשהוא כבוי או נמחק, לחשבונות המשנה אין AI במפתח הפלטפורמה (המפתח של ChatbotX עצמה לעולם אינו משמש עבורם) והם עדיין יכולים להשתמש במפתח ה-API שלהם.",
+    "agentSection": {
+      "title": "ספקי סוכני AI",
+      "description": "משמש סוכני AI, AI Reply, תהליכים, תמונה, אודיו ו-AI Files בסביבות עבודה שאינן של חשבונות משווקים ובוחרות במפתח הפלטפורמה.",
+      "ownerDescription": "משמש סוכני AI, AI Reply, תהליכים, תמונה, אודיו ו-AI Files בחשבונות המשנה שלך שבוחרים במפתח הפלטפורמה."
+    },
+    "routerSection": {
+      "title": "ספקי AI Router",
+      "description": "משמש חיבורי AI Router בסביבות עבודה שאינן של חשבונות משווקים ובוחרות במפתח הפלטפורמה. המפתח נשלח רק לנקודת הקצה הקבועה של הספק.",
+      "ownerDescription": "משמש חיבורי AI Router בחשבונות המשנה שלך שבוחרים במפתח הפלטפורמה. המפתח נשלח רק לנקודת הקצה הקבועה של הספק."
+    },
+    "status": {
+      "enabled": "מופעל",
+      "disabled": "מושבת",
+      "notConfigured": "לא הוגדר מפתח פלטפורמה."
+    },
+    "fields": {
+      "apiKey": "מפתח API",
+      "enabled": "זמין לסביבות עבודה",
+      "enabledDescription": "כבה כדי למנוע מיד מסביבות עבודה שאינן של חשבונות משווקים להשתמש במפתח זה. סביבות העבודה שומרות על ההגדרה שלהן.",
+      "ownerEnabledDescription": "כבה כדי למנוע מיד מכל חשבונות המשנה שלך להשתמש במפתח זה. הם שומרים על ההגדרה שלהם."
+    },
+    "errors": {
+      "apiKeyRequired": "הזן מפתח API.",
+      "gateDisabled": "ספקי ה-AI של הפלטפורמה כבויים בשרת זה."
+    },
+    "modelPolicy": {
+      "title": "מודלים וניכויים — {provider}",
+      "description": "סביבות עבודה המשתמשות במפתח הזה יכולות לבחור ולהריץ רק את המודלים שהופעלו כאן.",
+      "perCallNotice": "הניכוי חל על כל קריאה לספק, ללא קשר לאורכה.",
+      "propagationNotice": "שינויים נכנסים לתוקף בדרך כלל מיד, ולכל המאוחר לאחר 30 שניות.",
+      "noModelEnabled": "עדיין לא הופעל מודל — סביבות עבודה אינן יכולות להשתמש ב-AI עם המפתח הזה.",
+      "modelCount": "{count, plural, one {# מודל מופעל} two {# מודלים מופעלים} other {# מודלים מופעלים}}",
+      "enableForWorkspaces": "הפעלה עבור סביבות עבודה",
+      "deductionLabel": "הודעות שמנוכות לכל קריאה",
+      "empty": "עדיין לא נוסף מודל.",
+      "bulk": {
+        "label": "ניכוי לכל מודל",
+        "placeholder": "למשל 2",
+        "action": "הפעלת כל המודלים של הספק הזה"
+      },
+      "capabilities": {
+        "chat": "צ׳אט (סוכן AI, יצירת טקסט, חילוץ נתונים, ניתוח תמונה, תרגום)",
+        "imageGenerate": "יצירת תמונה",
+        "imageEdit": "עריכת תמונה",
+        "speechToText": "דיבור לטקסט",
+        "textToSpeech": "טקסט לדיבור",
+        "embedding": "הטמעה (קובצי AI, חיפוש ידע)",
+        "routerEvaluation": "הערכת נתב AI",
+        "imageSegment": "פילוח תמונה"
+      },
+      "unitWarnings": {
+        "embedding": "כל מקטע של קובץ AI וכל חיפוש ידע נחשבים לקריאה אחת. עם 0 ההטמעה נשארת חינמית.",
+        "routerEvaluation": "כל הודעה נכנסת שנתב ה-AI מעריך וכל תגובה שעברה מודרציה נחשבות לקריאה אחת."
+      },
+      "errors": {
+        "invalid": "הגדרות המודל אינן תקינות. בדקו את המודלים המופעלים ואת הניכויים שלהם.",
+        "requiredModel": "{capability, select, routerEvaluation {הפעילו לפחות מודל הערכה אחד של נתב ה-AI לפני הפעלת המפתח.} other {הפעילו לפחות מודל צ׳אט אחד לפני הפעלת המפתח.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "סוכן Meta AI",

@@ -41,11 +41,12 @@ vi.mock("ai", async (importOriginal) => ({
 }))
 
 vi.mock("../src/ai-agent/lib/embedding-model", () => ({
+  EmbeddingProviderNotConfiguredError: class extends Error {},
   resolveEmbeddingModel: mocks.resolveEmbeddingModel,
 }))
 
 vi.mock("../src/lib/logger", () => ({
-  logger: { error: mocks.loggerError },
+  logger: { error: mocks.loggerError, warn: vi.fn() },
 }))
 
 describe("processPendingEmbedding", () => {

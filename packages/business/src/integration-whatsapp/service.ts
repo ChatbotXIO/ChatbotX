@@ -40,13 +40,13 @@ import {
 import { notFoundException } from "../errors"
 import { externalAgentConnectorService } from "../external-agent-connector/service"
 import { flowService } from "../flow/service"
-import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { logger } from "../logger"
 import { createDatasetWithFallback } from "../meta-conversions/dataset-fallback"
 import {
   metaConversionsService,
   resolveCapiScopeStateForChannel,
 } from "../meta-conversions/service"
+import { resolveCredentialOwnerIdForWorkspace } from "../platform-credential/credential-owner"
 import { platformCredentialService } from "../platform-credential/service"
 import { assertReferencable } from "../template/installed-resource.service"
 import { withTemplateLockedTransaction } from "../template/template-resource-locks"

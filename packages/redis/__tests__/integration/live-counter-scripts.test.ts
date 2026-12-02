@@ -126,6 +126,42 @@ describe.skipIf(!redisUrl)("live counter scripts against Redis", () => {
     await expect(client.hgetall(key)).resolves.toEqual(before)
   })
 
+  test("admitWithinLimit admits count units only when count + headroom fits", async () => {
+    const key = uniqueKey()
+    await client.hset(key, "mac", "4")
+
+    // 4 + 5 + 1 = 10 > 9: refused, nothing written.
+    await expect(
+      store.admitWithinLimit(key, "mac", 9, { count: 5, headroom: 1 }),
+    ).resolves.toEqual({ status: "refused", value: 4 })
+    await expect(client.hget(key, "mac")).resolves.toBe("4")
+
+    // 4 + 5 + 1 = 10 <= 10: admitted, and only `count` is written.
+    await expect(
+      store.admitWithinLimit(key, "mac", 10, { count: 5, headroom: 1 }),
+    ).resolves.toEqual({ status: "admitted", value: 9 })
+    await expect(client.hget(key, "mac")).resolves.toBe("9")
+  })
+
+  test("admitWithinLimit counts an unlimited metric by count", async () => {
+    const key = uniqueKey()
+    await client.hset(key, "mac", "1")
+
+    await expect(
+      store.admitWithinLimit(key, "mac", null, { count: 5, headroom: 1 }),
+    ).resolves.toEqual({ status: "admitted", value: 6 })
+  })
+
+  test("admitWithinLimit rejects a non-positive count without writing", async () => {
+    const key = uniqueKey()
+    await client.hset(key, "mac", "1")
+
+    await expect(
+      store.admitWithinLimit(key, "mac", 10, { count: 0 }),
+    ).rejects.toThrow("not an integer")
+    await expect(client.hget(key, "mac")).resolves.toBe("1")
+  })
+
   test("admitWithinLimit admits exactly the available concurrent slots", async () => {
     const key = uniqueKey()
     await client.hset(key, "mac", "0")

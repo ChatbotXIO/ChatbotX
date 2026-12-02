@@ -1,0 +1,573 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "20a5901f-a111-4005-8059-565354e6a7cf",
+  "prevIds": [
+    "76241a23-2007-43d9-81da-9dabc79479b0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "DecisionCredentialSource"
+      ],
+      "writes": [
+        "s|enum|public.DecisionCredentialSource",
+        "n|enum|public.DecisionCredentialSource",
+        "e|enum|public.DecisionCredentialSource",
+        "n|type|public.DecisionCredentialSource"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "PlatformAiCredentialKind"
+      ],
+      "writes": [
+        "s|enum|public.PlatformAiCredentialKind",
+        "n|enum|public.PlatformAiCredentialKind",
+        "e|enum|public.PlatformAiCredentialKind",
+        "n|type|public.PlatformAiCredentialKind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "PlatformAiCredentialProvider"
+      ],
+      "writes": [
+        "s|enum|public.PlatformAiCredentialProvider",
+        "n|enum|public.PlatformAiCredentialProvider",
+        "e|enum|public.PlatformAiCredentialProvider",
+        "n|type|public.PlatformAiCredentialProvider"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiCredential"
+      ],
+      "writes": [
+        "s|tbl|public.PlatformAiCredential",
+        "n|tbl|public.PlatformAiCredential",
+        "e|tbl|public.PlatformAiCredential",
+        "n|rel|public.PlatformAiCredential",
+        "n|type|public.PlatformAiCredential",
+        "n|rel|public.PlatformAiCredential_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.PlatformAiCredentialKind",
+        "n|enum|public.PlatformAiCredentialProvider"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "DecisionConnection",
+        "credentialSource"
+      ],
+      "writes": [
+        "s|col|public.DecisionConnection.credentialSource",
+        "n|col|public.DecisionConnection.credentialSource",
+        "e|col|public.DecisionConnection.credentialSource"
+      ],
+      "reads": [
+        "n|tbl|public.DecisionConnection",
+        "n|sch|public",
+        "n|enum|public.DecisionCredentialSource"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "DecisionConnection",
+        "credential"
+      ],
+      "writes": [
+        "s|colprop|public.DecisionConnection.credential.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.DecisionConnection",
+        "n|sch|public",
+        "n|col|public.DecisionConnection.credential"
+      ],
+      "sqlHash": "5d692fe78f9f1f60"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiCredential",
+        "PlatformAiCredential_platform_kind_provider_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiCredential_platform_kind_provider_key",
+        "n|idx|public.PlatformAiCredential_platform_kind_provider_key",
+        "e|idx|public.PlatformAiCredential_platform_kind_provider_key",
+        "n|rel|public.PlatformAiCredential_platform_kind_provider_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiCredential",
+        "n|sch|public",
+        "n|col|public.PlatformAiCredential.kind",
+        "n|col|public.PlatformAiCredential.provider"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiCredential",
+        "PlatformAiCredential_user_kind_provider_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiCredential_user_kind_provider_key",
+        "n|idx|public.PlatformAiCredential_user_kind_provider_key",
+        "e|idx|public.PlatformAiCredential_user_kind_provider_key",
+        "n|rel|public.PlatformAiCredential_user_kind_provider_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiCredential",
+        "n|sch|public",
+        "n|col|public.PlatformAiCredential.userId",
+        "n|col|public.PlatformAiCredential.kind",
+        "n|col|public.PlatformAiCredential.provider"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiCredential",
+        "PlatformAiCredential_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiCredential_userId_idx",
+        "n|idx|public.PlatformAiCredential_userId_idx",
+        "e|idx|public.PlatformAiCredential_userId_idx",
+        "n|rel|public.PlatformAiCredential_userId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiCredential",
+        "n|sch|public",
+        "n|col|public.PlatformAiCredential.userId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiCredential"
+      ],
+      "writes": [
+        "s|fk|public.PlatformAiCredential.PlatformAiCredential_userId_User_id_fkey",
+        "n|fk|public.PlatformAiCredential.PlatformAiCredential_userId_User_id_fkey",
+        "e|fk|public.PlatformAiCredential.PlatformAiCredential_userId_User_id_fkey",
+        "n|con|public.PlatformAiCredential.PlatformAiCredential_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiCredential",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.PlatformAiCredential.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "DecisionConnection"
+      ],
+      "writes": [
+        "s|ck|public.DecisionConnection.DecisionConnection_credential_source_check",
+        "n|ck|public.DecisionConnection.DecisionConnection_credential_source_check",
+        "e|ck|public.DecisionConnection.DecisionConnection_credential_source_check",
+        "n|con|public.DecisionConnection.DecisionConnection_credential_source_check"
+      ],
+      "reads": [
+        "n|tbl|public.DecisionConnection",
+        "n|sch|public",
+        "n|col|public.DecisionConnection.credentialSource",
+        "n|col|public.DecisionConnection.credential",
+        "n|col|public.DecisionConnection.providerKind",
+        "n|col|public.DecisionConnection.endpoint"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PlatformAiCredential",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "DecisionCredentialSource",
+        "values": [
+          "workspace",
+          "platform"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PlatformAiCredentialKind",
+        "values": [
+          "agent",
+          "router"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PlatformAiCredentialProvider",
+        "values": [
+          "openai",
+          "gemini",
+          "claude",
+          "deepseek",
+          "muse",
+          "typesafe"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "DecisionConnection",
+        "name": "credentialSource",
+        "type": "DecisionCredentialSource",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'workspace'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "userId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "kind",
+        "type": "PlatformAiCredentialKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "provider",
+        "type": "PlatformAiCredentialProvider",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "secret",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "PlatformAiCredential_platform_kind_provider_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "PlatformAiCredential_user_kind_provider_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "PlatformAiCredential_userId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "PlatformAiCredential_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "PlatformAiCredential_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "DecisionConnection",
+        "name": "DecisionConnection_credential_source_check",
+        "value": "(\"credentialSource\" = 'workspace' AND \"credential\" IS NOT NULL) OR (\"credentialSource\" = 'platform' AND \"credential\" IS NULL AND \"providerKind\" = 'typesafe' AND \"endpoint\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCredential",
+        "name": "PlatformAiCredential_kind_provider_check",
+        "value": "(\"kind\" = 'agent' AND \"provider\" IN ('openai', 'gemini', 'claude', 'deepseek', 'muse')) OR (\"kind\" = 'router' AND \"provider\" = 'typesafe')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"DecisionConnection\",\"credential\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

@@ -1876,7 +1876,16 @@
     "editSchedule": "Modifica pianificazione"
   },
   "errors": {
-    "superAdminRequired": "Devi essere super admin dello spazio di lavoro per farlo."
+    "superAdminRequired": "Devi essere super admin dello spazio di lavoro per farlo.",
+    "aiApiKeyInvalid": "La chiave API non è valida.",
+    "aiPlatformKeyNotConfirmed": "Conferma di voler usare la chiave della piattaforma.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "La chiave della piattaforma per questo provider non è disponibile.",
+      "disabled": "La chiave della piattaforma per questo provider è temporaneamente disattivata.",
+      "workspaceDeleting": "Questo spazio di lavoro è in fase di eliminazione, quindi la chiave della piattaforma non può essere usata.",
+      "credentialUnreadable": "La chiave della piattaforma per questo provider non può essere letta al momento. Contatta il supporto."
+    },
+    "aiPlatformModelNotEnabled": "Il modello {model} non è abilitato per la chiave della piattaforma. Scegli un modello abilitato o usa la tua chiave API."
   },
   "inboxTranslation": {
     "settings": {
@@ -2074,6 +2083,7 @@
     "description": "Consenti ai tuoi agenti di accedere a PDF, documenti e altro",
     "title": "Conoscenza",
     "noEmbeddingProvider": "Nessun provider di embedding configurato. Gli embedding dei file IA richiedono l'integrazione con OpenAI o Gemini. DeepSeek e Claude non supportano i modelli di embedding.",
+    "embeddingModelNotEnabled": "Il modello di embedding non è abilitato per la chiave IA della piattaforma, quindi i file di conoscenza non possono essere elaborati. Chiedi all'amministratore di abilitarlo.",
     "testQuery": {
       "title": "Test query",
       "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
@@ -4287,7 +4297,24 @@
     }
   },
   "integrations": {
-    "title": "Integrazioni"
+    "title": "Integrazioni",
+    "platformSource": {
+      "platform": "Usa la chiave della piattaforma",
+      "platformDescription": "Nessuna chiave da inserire. Funziona esattamente come la tua chiave; l’utilizzo è fatturato dalla piattaforma.",
+      "confirmTitle": "Usare la chiave della piattaforma?",
+      "confirmDescription": "Le richieste IA di questo spazio di lavoro verranno inviate al provider con la chiave API condivisa della piattaforma anziché con la tua. Il contenuto delle tue conversazioni viene elaborato da quel provider e l’utilizzo è fatturato dalla piattaforma.",
+      "confirmCancel": "Annulla",
+      "confirmAction": "Usa la chiave della piattaforma",
+      "badge": "Chiave della piattaforma",
+      "reason": {
+        "notConfigured": "La chiave della piattaforma non è disponibile.",
+        "disabled": "La chiave della piattaforma è temporaneamente disattivata.",
+        "workspaceDeleting": "Lo spazio di lavoro è in fase di eliminazione.",
+        "credentialUnreadable": "La chiave della piattaforma non può essere letta. Contatta il supporto."
+      },
+      "noModelEnabled": "Nessun modello è ancora abilitato per la chiave della piattaforma. Rivolgiti al tuo amministratore o usa la tua chiave API.",
+      "modelNotEnabled": "Il modello {model} non è abilitato per la chiave della piattaforma. Questo passaggio non riesce finché non scegli un modello abilitato; la pubblicazione viene rifiutata."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -5091,7 +5118,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Contesto del contatto",
-    "contextProviderWarning": "I valori dei campi contatto selezionati vengono inviati al provider AI Router."
+    "contextProviderWarning": "I valori dei campi contatto selezionati vengono inviati al provider AI Router.",
+    "platformModels": "Con la chiave della piattaforma si possono usare solo questi modelli: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "ID del post",
     "commentText": "Testo del commento",
     "commentId": "ID del commento"
+  },
+  "platformAiProviders": {
+    "title": "Provider IA",
+    "description": "Chiavi API condivise che gli spazi di lavoro esterni agli account rivenditore possono scegliere invece di inserire le proprie. Uno spazio di lavoro che usa una chiave della piattaforma si comporta esattamente come con la propria chiave; il costo è fatturato alla piattaforma. Gli spazi di lavoro degli account rivenditore non usano mai queste chiavi.",
+    "ownerDescription": "Le tue chiavi API, fatturate a te dal provider. Ogni sotto-account che attiva «Usa la chiave della piattaforma» le usa e ogni modifica (salvataggio, sostituzione, disattivazione, eliminazione) si applica a tutti contemporaneamente. Senza chiave, o con la chiave disattivata o eliminata, i sotto-account non hanno IA sulla chiave della piattaforma (la chiave di ChatbotX non viene mai usata per loro) e possono comunque usare la propria chiave API.",
+    "agentSection": {
+      "title": "Provider di agenti IA",
+      "description": "Usata da agenti IA, AI Reply, flussi, immagini, audio e AI Files degli spazi di lavoro esterni agli account rivenditore che scelgono la chiave della piattaforma.",
+      "ownerDescription": "Usata da agenti IA, AI Reply, flussi, immagini, audio e AI Files dei tuoi sotto-account che scelgono la chiave della piattaforma."
+    },
+    "routerSection": {
+      "title": "Provider di AI Router",
+      "description": "Usata dalle connessioni AI Router degli spazi di lavoro esterni agli account rivenditore che scelgono la chiave della piattaforma. La chiave viene inviata solo all’endpoint fisso del provider.",
+      "ownerDescription": "Usata dalle connessioni AI Router dei tuoi sotto-account che scelgono la chiave della piattaforma. La chiave viene inviata solo all’endpoint fisso del provider."
+    },
+    "status": {
+      "enabled": "Attivo",
+      "disabled": "Disattivato",
+      "notConfigured": "Nessuna chiave della piattaforma configurata."
+    },
+    "fields": {
+      "apiKey": "Chiave API",
+      "enabled": "Disponibile per gli spazi di lavoro",
+      "enabledDescription": "Disattiva per impedire subito agli spazi di lavoro esterni agli account rivenditore di usare questa chiave. Gli spazi di lavoro mantengono la loro impostazione.",
+      "ownerEnabledDescription": "Disattiva per impedire subito a tutti i tuoi sotto-account di usare questa chiave. Mantengono la loro impostazione."
+    },
+    "errors": {
+      "apiKeyRequired": "Inserisci una chiave API.",
+      "gateDisabled": "I provider IA della piattaforma sono disattivati su questo server."
+    },
+    "modelPolicy": {
+      "title": "Modelli e detrazioni — {provider}",
+      "description": "Gli spazi di lavoro che usano questa chiave possono scegliere ed eseguire solo i modelli abilitati qui.",
+      "perCallNotice": "La detrazione si applica a ogni chiamata al provider, indipendentemente dalla sua lunghezza.",
+      "propagationNotice": "Le modifiche di solito si applicano subito, al massimo dopo 30 secondi.",
+      "noModelEnabled": "Nessun modello ancora abilitato: gli spazi di lavoro non possono usare l’IA con questa chiave.",
+      "modelCount": "{count, plural, one {# modello abilitato} other {# modelli abilitati}}",
+      "enableForWorkspaces": "Abilita per gli spazi di lavoro",
+      "deductionLabel": "Messaggi detratti per chiamata",
+      "empty": "Nessun modello ancora aggiunto.",
+      "bulk": {
+        "label": "Detrazione per ogni modello",
+        "placeholder": "es. 2",
+        "action": "Abilita tutti i modelli di questo provider"
+      },
+      "capabilities": {
+        "chat": "Chat (Agente IA, generazione di testo, estrazione di dati, analisi di immagini, traduzione)",
+        "imageGenerate": "Genera immagine",
+        "imageEdit": "Modifica immagine",
+        "speechToText": "Da voce a testo",
+        "textToSpeech": "Da testo a voce",
+        "embedding": "Embedding (file IA, ricerca nella conoscenza)",
+        "routerEvaluation": "Valutazione del router IA",
+        "imageSegment": "Segmenta immagine"
+      },
+      "unitWarnings": {
+        "embedding": "Ogni blocco di un file IA e ogni ricerca nella conoscenza conta come una chiamata. Con 0 l’embedding resta gratuito.",
+        "routerEvaluation": "Ogni messaggio in arrivo valutato dal router IA e ogni commento moderato conta come una chiamata."
+      },
+      "errors": {
+        "invalid": "Le impostazioni dei modelli non sono valide. Controlla i modelli abilitati e le relative detrazioni.",
+        "requiredModel": "{capability, select, routerEvaluation {Abilita almeno un modello di valutazione del router IA prima di attivare la chiave.} other {Abilita almeno un modello di chat prima di attivare la chiave.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Agente Meta AI",

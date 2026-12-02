@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { use } from "react"
 import { AiIntegrationConnect } from "@/features/integration-ai/components/ai-integration-connect"
+import { AiPlatformSourceStatus } from "@/features/integration-ai/components/ai-platform-source-status"
 import { useWorkspaceId } from "@/hooks/routing"
 import { updateIntegrationDeepSeekAction } from "./actions/update.action"
 import { DeepSeekConnectDialog } from "./deepseek-connect-dialog"
@@ -45,6 +46,12 @@ export const DeepSeekConnect = ({ promises }: DeepSeekAIManageProps) => {
       isConnected={isConnected}
       isToggling={isPending}
       onToggleAutoReply={(autoReply) => execute({ autoReply })}
+      statusSlot={
+        <AiPlatformSourceStatus
+          auth={integrationDeepseek?.auth}
+          provider="deepseek"
+        />
+      }
     />
   )
 }

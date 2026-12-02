@@ -17,6 +17,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { sanitizeOptionalReturnUrl } from "@/lib/oauth-referer"
 import { resolveChannelPolicy } from "@/lib/workspace/resolve-visible-channels"
+import { invalidateAiIntegrationCacheFor } from "./invalidate-ai-integration-cache"
 import { resolveOAuthCredential } from "./resolve-connect-credential"
 
 /**
@@ -125,6 +126,7 @@ export const startConnect = async (input: {
       config: input.config ?? {},
       actorUserId: input.actor.actorUserId,
     })
+    await invalidateAiIntegrationCacheFor(input.workspaceId, input.provider)
     return { connection, session: null, secret: null }
   }
 

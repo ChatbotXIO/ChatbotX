@@ -183,9 +183,7 @@ describe("inspectMuseWav", () => {
   })
 })
 
-const integration = {
-  auth: { authType: "secretText", secretText: "muse-key" },
-}
+const apiKey = "muse-key"
 
 const okBody = {
   sessionId: "session-1",
@@ -218,7 +216,7 @@ function run(
     result: transcribeWithMuse({
       audio: makeWav(),
       fetch: fetchMock,
-      integration,
+      apiKey,
       model: "muse-voice-transcribe-1.0",
       sessionId: "job-1",
       signal: new AbortController().signal,
@@ -370,7 +368,7 @@ describe("transcribeWithMuse", () => {
 
   test("rejects invalid credentials without calling Meta", async () => {
     const { fetchMock, result } = run(jsonResponse(okBody), {
-      integration: { auth: { authType: "secretText", secretText: "" } },
+      apiKey: "",
     })
     const error = await captureError(result)
     expect(error).toMatchObject({ code: "invalid_auth", retryable: false })

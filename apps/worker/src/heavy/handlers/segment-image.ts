@@ -1,13 +1,19 @@
 import { aiProviders, aiTimeouts } from "@chatbotx.io/ai"
-import { type SegmentationBox, segmentImage } from "@chatbotx.io/ai/sam"
-import { aiIntegrationService } from "@chatbotx.io/ai/server"
+import {
+  SAM_MODEL,
+  type SegmentationBox,
+  segmentImage,
+} from "@chatbotx.io/ai/sam"
+import {
+  aiIntegrationService,
+  resolveDirectProviderAccess,
+} from "@chatbotx.io/ai/server"
 import { resolveTenantSettings } from "@chatbotx.io/business"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
 import {
   type AISegmentImageSchema,
   getAIGeneratedImagePath,
 } from "@chatbotx.io/flow-config"
-import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import type {
   HeavyStepOutputValue,
   HeavyStepResultData,
@@ -205,7 +211,9 @@ async function renderCrop(
   return output
 }
 
-async function resolveMuseApiKey(workspaceId: string): Promise<string> {
+async function resolveMuseAccess(
+  workspaceId: string,
+): Promise<{ apiKey: string; fetch: typeof fetch | undefined }> {
   const aiConfig = await aiIntegrationService.findBy({
     workspaceId,
     provider: aiProviders.enum.muse,
@@ -213,11 +221,17 @@ async function resolveMuseApiKey(workspaceId: string): Promise<string> {
   if (!aiConfig) {
     throw new ExpectedHeavyStepError("Muse integration not found")
   }
-  const auth = secretTextAuthSchema.safeParse(aiConfig.auth)
-  if (!auth.success) {
-    throw new ExpectedHeavyStepError("Muse integration has no API key")
+  try {
+    // Platform key: `fetch` is the admission fetch and must reach `ky`.
+    return resolveDirectProviderAccess(aiConfig, {
+      provider: aiProviders.enum.muse,
+      call: { model: SAM_MODEL, capability: "imageSegment" },
+    })
+  } catch (error) {
+    throw new ExpectedHeavyStepError("Muse integration has no API key", {
+      cause: error,
+    })
   }
-  return auth.data.secretText
 }
 
 export async function segmentImageOutput({
@@ -259,13 +273,14 @@ export async function segmentImageOutput({
       throw new ExpectedHeavyStepError("Source field has no image URL")
     }
 
-    const apiKey = await resolveMuseApiKey(conversation.workspaceId)
+    const museAccess = await resolveMuseAccess(conversation.workspaceId)
     const image = await normalizeImage(
       await downloadImage(sourceUrl.data, controller.signal),
     )
 
     const segmentation = await segmentImage({
-      apiKey,
+      apiKey: museAccess.apiKey,
+      fetch: museAccess.fetch,
       image: image.buffer,
       mimeType: image.mimeType,
       signal: controller.signal,

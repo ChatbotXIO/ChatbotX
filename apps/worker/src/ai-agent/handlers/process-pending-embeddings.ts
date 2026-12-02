@@ -1,4 +1,5 @@
 import { isInvalidApiKeyError } from "@chatbotx.io/ai"
+import { findAiPlatformError } from "@chatbotx.io/ai/platform-model"
 import type { EmbeddingProvider } from "@chatbotx.io/ai/server"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import { db, eq, findOrFail } from "@chatbotx.io/database/client"
@@ -7,7 +8,10 @@ import { aiEmbeddingModel } from "@chatbotx.io/database/schema"
 import type { AIJobProcessPendingEmbedding } from "@chatbotx.io/worker-config"
 import { embed } from "ai"
 import { UnrecoverableError } from "bullmq"
-import { resolveEmbeddingModel } from "../../ai-agent/lib/embedding-model"
+import {
+  EmbeddingProviderNotConfiguredError,
+  resolveEmbeddingModel,
+} from "../../ai-agent/lib/embedding-model"
 import { aiErrorLogProvider } from "../../integration/handlers/shared/ai-error-log-provider"
 import { logger } from "../../lib/logger"
 
@@ -52,6 +56,39 @@ export async function processPendingEmbedding(
       })
       .where(eq(aiEmbeddingModel.id, aiEmbedding.id))
   } catch (error) {
+    // The workspace's embedding provider runs on a platform key that is
+    // unavailable (resolve) or was rejected right before sending (admission).
+    // Never switch provider — that would mix vector spaces — and never retry:
+    // the chunk goes to `error` and a reindex puts it back to `pending`.
+    const platformError = findAiPlatformError(error)
+    const platformReason =
+      platformError?.reason ??
+      (error instanceof EmbeddingProviderNotConfiguredError
+        ? error.reason
+        : undefined)
+    if (platformReason) {
+      if (platformError && provider) {
+        // Resolve-time unavailability is already on the Error Log.
+        await logProviderError({
+          provider: aiErrorLogProvider(provider),
+          workspaceId: aiEmbedding.workspaceId,
+          error: platformError,
+        })
+      }
+      logger.warn(
+        {
+          embeddingId: aiEmbedding.id,
+          workspaceId: aiEmbedding.workspaceId,
+          provider,
+          reason: platformReason,
+          credentialSource: "platform",
+        },
+        "processPendingEmbedding: platform AI key unavailable",
+      )
+      throw new UnrecoverableError(
+        `Platform embedding provider unavailable (${platformReason})`,
+      )
+    }
     if (provider && isInvalidApiKeyError(error)) {
       // Every retry would be rejected the same way. Surface it on the
       // workspace's Error Logs, then fail without retrying: the worker's

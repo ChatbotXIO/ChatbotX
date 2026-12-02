@@ -165,7 +165,16 @@
     "editSchedule": "Redigera schema"
   },
   "errors": {
-    "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta."
+    "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta.",
+    "aiApiKeyInvalid": "API-nyckeln är ogiltig.",
+    "aiPlatformKeyNotConfirmed": "Bekräfta att du vill använda plattformsnyckeln.",
+    "aiPlatformUnavailable": {
+      "notConfigured": "Plattformsnyckeln för den här leverantören är inte tillgänglig.",
+      "disabled": "Plattformsnyckeln för den här leverantören är tillfälligt avstängd.",
+      "workspaceDeleting": "Den här arbetsytan håller på att raderas, så plattformsnyckeln kan inte användas.",
+      "credentialUnreadable": "Plattformsnyckeln för den här leverantören kan inte läsas just nu. Kontakta supporten."
+    },
+    "aiPlatformModelNotEnabled": "Modellen {model} är inte aktiverad för plattformsnyckeln. Välj en aktiverad modell eller använd din egen API-nyckel."
   },
   "activeCampaign": {
     "automations": {
@@ -318,6 +327,7 @@
     },
     "description": "Ge dina agenter åtkomst till PDF-filer, dokument och annat",
     "noEmbeddingProvider": "Ingen leverantör för inbäddningar har konfigurerats. AI-filinbäddningar kräver en OpenAI- eller Gemini-integration. DeepSeek och Claude stöder inte inbäddningsmodeller.",
+    "embeddingModelNotEnabled": "Embedding-modellen är inte aktiverad för plattformens AI-nyckel, så kunskapsfiler kan inte bearbetas. Be administratören aktivera den.",
     "title": "Kunskap",
     "testQuery": {
       "title": "Test query",
@@ -5296,7 +5306,24 @@
     }
   },
   "integrations": {
-    "title": "Integrationer"
+    "title": "Integrationer",
+    "platformSource": {
+      "platform": "Använd plattformsnyckeln",
+      "platformDescription": "Ingen nyckel att ange. Fungerar precis som din egen nyckel; användningen faktureras av plattformen.",
+      "confirmTitle": "Använda plattformsnyckeln?",
+      "confirmDescription": "AI-förfrågningar från den här arbetsytan skickas till leverantören med plattformens delade API-nyckel i stället för din egen. Innehållet i dina konversationer behandlas av leverantören och användningen faktureras av plattformen.",
+      "confirmCancel": "Avbryt",
+      "confirmAction": "Använd plattformsnyckeln",
+      "badge": "Plattformsnyckel",
+      "reason": {
+        "notConfigured": "Plattformsnyckeln är inte tillgänglig.",
+        "disabled": "Plattformsnyckeln är tillfälligt avstängd.",
+        "workspaceDeleting": "Arbetsytan håller på att raderas.",
+        "credentialUnreadable": "Plattformsnyckeln kan inte läsas. Kontakta supporten."
+      },
+      "noModelEnabled": "Ingen modell är aktiverad för plattformsnyckeln ännu. Fråga din administratör eller använd din egen API-nyckel.",
+      "modelNotEnabled": "Modellen {model} är inte aktiverad för plattformsnyckeln. Det här steget misslyckas tills du väljer en aktiverad modell; publicering nekas."
+    }
   },
   "aiHandover": {
     "title": "Meta Business AI",
@@ -6369,7 +6396,8 @@
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
     "title": "AI Router",
     "contactContext": "Kontaktkontext",
-    "contextProviderWarning": "Valda kontaktfältsvärden skickas till AI Router-leverantören."
+    "contextProviderWarning": "Valda kontaktfältsvärden skickas till AI Router-leverantören.",
+    "platformModels": "Med plattformsnyckeln kan bara dessa modeller användas: {models}"
   },
   "openrouter": {
     "autoReply": {
@@ -13959,6 +13987,70 @@
     "postId": "Inläggs-ID",
     "commentText": "Kommentartext",
     "commentId": "Kommentar-ID"
+  },
+  "platformAiProviders": {
+    "title": "AI-leverantörer",
+    "description": "Delade API-nycklar som arbetsytor utanför återförsäljarkonton kan välja i stället för att ange sina egna. En arbetsyta som använder en plattformsnyckel beter sig precis som med sin egen nyckel; kostnaden faktureras plattformen. Arbetsytor som tillhör återförsäljarkonton använder aldrig dessa nycklar.",
+    "ownerDescription": "Dina egna API-nycklar, som leverantören fakturerar dig för. Varje underkonto som slår på ”Använd plattformsnyckeln” använder dem, och en ändring (spara, ersätt, stäng av, radera) gäller alla på en gång. Utan nyckel, eller om den är avstängd eller raderad, har underkonton ingen AI via plattformsnyckeln (ChatbotX egen nyckel används aldrig för dem) och kan fortfarande använda sin egen API-nyckel.",
+    "agentSection": {
+      "title": "Leverantörer av AI-agenter",
+      "description": "Används av AI-agenter, AI Reply, flöden, bild, ljud och AI Files för arbetsytor utanför återförsäljarkonton som väljer plattformsnyckeln.",
+      "ownerDescription": "Används av AI-agenter, AI Reply, flöden, bild, ljud och AI Files för dina underkonton som väljer plattformsnyckeln."
+    },
+    "routerSection": {
+      "title": "Leverantörer av AI Router",
+      "description": "Används av AI Router-anslutningar för arbetsytor utanför återförsäljarkonton som väljer plattformsnyckeln. Nyckeln skickas bara till leverantörens fasta slutpunkt.",
+      "ownerDescription": "Används av AI Router-anslutningar för dina underkonton som väljer plattformsnyckeln. Nyckeln skickas bara till leverantörens fasta slutpunkt."
+    },
+    "status": {
+      "enabled": "Aktiverad",
+      "disabled": "Inaktiverad",
+      "notConfigured": "Ingen plattformsnyckel har konfigurerats."
+    },
+    "fields": {
+      "apiKey": "API-nyckel",
+      "enabled": "Tillgänglig för arbetsytor",
+      "enabledDescription": "Stäng av för att direkt hindra arbetsytor utanför återförsäljarkonton från att använda den här nyckeln. Arbetsytorna behåller sin inställning.",
+      "ownerEnabledDescription": "Stäng av för att direkt hindra alla dina underkonton från att använda den här nyckeln. De behåller sin inställning."
+    },
+    "errors": {
+      "apiKeyRequired": "Ange en API-nyckel.",
+      "gateDisabled": "Plattformens AI-leverantörer är avstängda på den här servern."
+    },
+    "modelPolicy": {
+      "title": "Modeller och avdrag — {provider}",
+      "description": "Arbetsytor som använder den här nyckeln kan bara välja och köra de modeller som är aktiverade här.",
+      "perCallNotice": "Avdraget gäller varje anrop till leverantören, oavsett längd.",
+      "propagationNotice": "Ändringar börjar vanligtvis gälla direkt, senast efter 30 sekunder.",
+      "noModelEnabled": "Ingen modell aktiverad ännu — arbetsytor kan inte använda AI med den här nyckeln.",
+      "modelCount": "{count, plural, one {# modell aktiverad} other {# modeller aktiverade}}",
+      "enableForWorkspaces": "Aktivera för arbetsytor",
+      "deductionLabel": "Meddelanden som dras av per anrop",
+      "empty": "Ingen modell har lagts till ännu.",
+      "bulk": {
+        "label": "Avdrag för varje modell",
+        "placeholder": "t.ex. 2",
+        "action": "Aktivera alla modeller från den här leverantören"
+      },
+      "capabilities": {
+        "chat": "Chatt (AI-agent, generera text, extrahera data, analysera bild, översättning)",
+        "imageGenerate": "Generera bild",
+        "imageEdit": "Redigera bild",
+        "speechToText": "Tal till text",
+        "textToSpeech": "Text till tal",
+        "embedding": "Embedding (AI-filer, kunskapssökning)",
+        "routerEvaluation": "AI Router-utvärdering",
+        "imageSegment": "Segmentera bild"
+      },
+      "unitWarnings": {
+        "embedding": "Varje del av en AI-fil och varje kunskapsuppslag räknas som ett anrop. Med 0 förblir embedding gratis.",
+        "routerEvaluation": "Varje inkommande meddelande som AI Router utvärderar och varje modererad kommentar räknas som ett anrop."
+      },
+      "errors": {
+        "invalid": "Modellinställningarna är ogiltiga. Kontrollera de aktiverade modellerna och deras avdrag.",
+        "requiredModel": "{capability, select, routerEvaluation {Aktivera minst en AI Router-utvärderingsmodell innan du slår på nyckeln.} other {Aktivera minst en chattmodell innan du slår på nyckeln.}}"
+      }
+    }
   },
   "metaBusinessAgent": {
     "title": "Meta AI-agent",

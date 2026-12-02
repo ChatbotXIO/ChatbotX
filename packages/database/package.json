@@ -60,6 +60,7 @@
     "./keys": "./src/keys.ts",
     "./partials": "./src/partials/index.ts",
     "./partials/keyword-condition-schema": "./src/partials/keyword-condition-schema.ts",
+    "./partials/ai-models/*": "./src/partials/ai-models/*.ts",
     "./statement-timeout": "./src/statement-timeout.ts",
     "./queries": "./src/queries/index.ts",
     "./queries/contact-filter": "./src/queries/contact-filter/index.ts",

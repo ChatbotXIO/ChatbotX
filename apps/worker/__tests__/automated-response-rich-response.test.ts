@@ -106,7 +106,7 @@ vi.mock("@chatbotx.io/ai/server", () => ({
   appendUnavailableWebSearchPolicy: (p: string) => p,
   createAIProviderInstance: createAIProviderInstanceMock,
   createOpenaiCompatibleModelInstance: createOpenaiCompatibleModelInstanceMock,
-  getAIIntegrationInDB: getAIIntegrationInDBMock,
+  aiIntegrationService: { findBy: getAIIntegrationInDBMock },
   getAIToolset: vi.fn(async () => ({
     tools: {},
     cleanup: undefined,

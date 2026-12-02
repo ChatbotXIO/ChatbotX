@@ -1,8 +1,10 @@
 "use client"
 
 import type { DecisionConnectionSafe } from "@chatbotx.io/business"
+import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Switch } from "@chatbotx.io/ui/components/ui/switch"
+import { useQuery } from "@tanstack/react-query"
 import { CheckCircle2Icon, Loader2Icon, XCircleIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
@@ -12,12 +14,21 @@ import { SettingRow } from "@/components/setting-row"
 import { testDecisionConnectionAction } from "@/features/decision-connections/actions/test-decision-connection.action"
 import { toggleDecisionConnectionAction } from "@/features/decision-connections/actions/toggle-decision-connection.action"
 import { useWorkspaceId } from "@/hooks/routing"
+import { orpc } from "@/lib/orpc/query"
 import { DecisionConnectionDialog } from "./connection-dialog"
 import { decisionProviderLabelKeyByKind } from "./provider-labels"
 
 type DecisionConnectionsSettingsProps = {
   connections: DecisionConnectionSafe[]
 }
+
+const platformReasonKey = {
+  credentialUnreadable:
+    "integrations.platformSource.reason.credentialUnreadable",
+  disabled: "integrations.platformSource.reason.disabled",
+  notConfigured: "integrations.platformSource.reason.notConfigured",
+  workspaceDeleting: "integrations.platformSource.reason.workspaceDeleting",
+} as const
 
 export function DecisionConnectionsSettings({
   connections,
@@ -93,6 +104,14 @@ function DecisionConnectionRow({
   )
   const model = connection.defaultModel ?? connection.modelCatalog[0]
   const testStatus = connection.lastTest.status
+  const { data: platformProviders } = useQuery(
+    orpc.decisionConnectionsAPI.listPlatformProviders.queryOptions({
+      input: { workspaceId },
+    }),
+  )
+  const platformProvider = platformProviders?.data.find(
+    (provider) => provider.provider === connection.providerKind,
+  )
 
   return (
     <SettingRow
@@ -117,6 +136,20 @@ function DecisionConnectionRow({
           {t("actions.testNow")}
         </Button>
         <DecisionConnectionDialog connection={connection} />
+        {connection.credentialSource === "platform" && (
+          <>
+            <Badge variant="secondary">
+              {t("integrations.platformSource.badge")}
+            </Badge>
+            {platformProvider && !platformProvider.available && (
+              <span className="text-destructive text-xs">
+                {t(
+                  platformReasonKey[platformProvider.reason ?? "notConfigured"],
+                )}
+              </span>
+            )}
+          </>
+        )}
         {testStatus === "passed" && (
           <CheckCircle2Icon
             aria-label={t("decision.testPassed")}
