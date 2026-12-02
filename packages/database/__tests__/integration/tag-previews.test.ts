@@ -298,6 +298,7 @@ describe.skipIf(!databaseUrl)("tag previews by contact", () => {
         perPage?: number
         contactId?: string
         coloredOnly?: boolean
+        ids?: string[]
       } = {},
     ) =>
       tagRepository.listOptions(
@@ -349,6 +350,26 @@ describe.skipIf(!databaseUrl)("tag previews by contact", () => {
       expect(
         (await options({ name: "%" })).data.map((tag) => tag.name),
       ).toEqual(["100%"])
+    })
+
+    test("ids lists only those tags, live ones of the workspace, in rows and page count", async () => {
+      const [a, b, gone] = await createTags(fixture.workspaceId, [
+        "a",
+        "b",
+        "gone",
+      ])
+      const [foreign] = await createTags(fixture.otherWorkspaceId, ["foreign"])
+      await createTags(fixture.workspaceId, ["c"])
+      await database()
+        .update(schema.tagModel)
+        .set({ deletedAt: new Date() })
+        .where(eq(schema.tagModel.id, (gone as { id: string }).id))
+      const ids = [a, b, gone, foreign].map((tag) => (tag as { id: string }).id)
+
+      const page = await options({ ids, perPage: 1 })
+
+      expect(page.data.map((tag) => tag.name)).toEqual(["a"])
+      expect(page.pageCount).toBe(2)
     })
 
     test("coloredOnly lists only tags with a color, in rows and page count", async () => {

@@ -73,6 +73,8 @@ export const tagRepository = {
       contactId?: string | null
       /** Only tags that have a color (`color IS NOT NULL`), rows and count alike. */
       coloredOnly?: boolean
+      /** Only these tags, rows and count alike. */
+      ids?: string[]
     },
     tx: DatabaseClient = db,
   ): Promise<TagOptionPage> {
@@ -81,6 +83,7 @@ export const tagRepository = {
       isNull(tagModel.deletedAt),
       input.name ? ilike(tagModel.name, likeContains(input.name)) : undefined,
       input.coloredOnly ? isNotNull(tagModel.color) : undefined,
+      input.ids ? anyOf(tagModel.id, input.ids) : undefined,
     )
     const { contactId } = input
     const optionColumns = {

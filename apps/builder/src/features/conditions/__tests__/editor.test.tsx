@@ -19,7 +19,10 @@ vi.mock("@chatbotx.io/ui/components/form/input-field", () => ({
 // tests can assert which field a condition type uses. Like the real pickers, a
 // user's choice also reaches `triggerValueChange`.
 const { createFieldMock } = vi.hoisted(() => ({
-  createFieldMock: async (component: "select" | "combobox") => {
+  createFieldMock: async (
+    component: "select" | "combobox" | "tag-picker",
+    fixedOptions?: { label: string; value: string }[],
+  ) => {
     const { useFormContext } = await import("react-hook-form")
 
     return ({
@@ -28,7 +31,7 @@ const { createFieldMock } = vi.hoisted(() => ({
       triggerValueChange,
     }: {
       name: string
-      options: { label: string; value: string }[]
+      options?: { label: string; value: string }[]
       triggerValueChange?: (value: string) => void
     }) => {
       const form = useFormContext()
@@ -45,7 +48,7 @@ const { createFieldMock } = vi.hoisted(() => ({
             triggerValueChange?.(event.target.value)
           }}
         >
-          {options.map((option) => (
+          {(options ?? fixedOptions ?? []).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
@@ -71,11 +74,13 @@ vi.mock("@/features/sequences/provider/sequence-hook", () => ({
   ],
 }))
 
-vi.mock("@/features/tags/provider/tag-hook", () => ({
-  useTagSelectOptions: () => [
+// The real picker searches tags on the server, so it needs a query client; the
+// mock stands in for it with the page of tags the server would return.
+vi.mock("@/features/tags/components/tag-picker-field", async () => ({
+  TagComboboxField: await createFieldMock("tag-picker", [
     { label: "VIP", value: "tag-1" },
     { label: "Lead", value: "tag-2" },
-  ],
+  ]),
 }))
 
 vi.mock("@/features/pipelines/lib/use-pipeline-options", () => ({
@@ -215,7 +220,7 @@ describe("ConditionEditor", () => {
   test.each([
     triggerEventTypes.enum.tagApplied,
     triggerEventTypes.enum.tagRemoved,
-  ])("uses a searchable combobox for %s tag conditions and saves the tag id", async (type) => {
+  ])("uses the server-searching tag picker for %s tag conditions and saves the tag id", async (type) => {
     const onSubmit = vi.fn()
     render(
       <TestConditionEditor
@@ -228,16 +233,7 @@ describe("ConditionEditor", () => {
     const select = container.querySelector(
       'select[name="conditions.0.sourceId"]',
     ) as HTMLSelectElement
-    expect(select.getAttribute("data-component")).toBe("combobox")
-    expect(
-      Array.from(select.querySelectorAll("option")).map((option) => ({
-        label: option.textContent,
-        value: option.getAttribute("value"),
-      })),
-    ).toEqual([
-      { label: "VIP", value: "tag-1" },
-      { label: "Lead", value: "tag-2" },
-    ])
+    expect(select.getAttribute("data-component")).toBe("tag-picker")
     expect(select.value).toBe("tag-2")
 
     act(() => {

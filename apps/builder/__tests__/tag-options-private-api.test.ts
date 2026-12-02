@@ -185,6 +185,24 @@ describe("listTagOptionsRequest", () => {
     })
   })
 
+  test("accepts up to one page of ids and rejects more", () => {
+    const ids = (count: number) =>
+      Array.from({ length: count }, (_, index) => String(index + 1))
+
+    expect(
+      listTagOptionsRequest.safeParse({
+        workspaceId: "1",
+        ids: ids(TAG_OPTIONS_MAX_PER_PAGE),
+      }).success,
+    ).toBe(true)
+    expect(
+      listTagOptionsRequest.safeParse({
+        workspaceId: "1",
+        ids: ids(TAG_OPTIONS_MAX_PER_PAGE + 1),
+      }).success,
+    ).toBe(false)
+  })
+
   test("rejects a page size above the maximum", () => {
     expect(
       listTagOptionsRequest.safeParse({
