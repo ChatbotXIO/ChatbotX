@@ -1,7 +1,6 @@
 import {
   and,
   asc,
-  count,
   type DatabaseClient,
   db,
   eq,
@@ -163,12 +162,20 @@ export const workspaceRepository = {
    * Workspaces owned by the sub-accounts (users of the tenant) of a reseller,
    * excluding the reseller's own. Deleting the reseller schedules all of them.
    */
+  /** A page of sub-account workspaces plus the total, in one query. */
   async listTenantSubAccountWorkspaces(
     input: { limit: number; resellerId: string; tenantId: string },
     tx: DatabaseClient = db,
-  ): Promise<Array<{ id: string; name: string }>> {
-    return await tx
-      .select({ id: workspaceModel.id, name: workspaceModel.name })
+  ): Promise<{
+    total: number
+    workspaces: Array<{ id: string; name: string }>
+  }> {
+    const rows = await tx
+      .select({
+        id: workspaceModel.id,
+        name: workspaceModel.name,
+        total: sql<number>`count(*) over()`.mapWith(Number),
+      })
       .from(workspaceModel)
       .where(
         and(
@@ -178,21 +185,9 @@ export const workspaceRepository = {
       )
       .orderBy(asc(workspaceModel.id))
       .limit(input.limit)
-  },
-
-  async countTenantSubAccountWorkspaces(
-    input: { resellerId: string; tenantId: string },
-    tx: DatabaseClient = db,
-  ): Promise<number> {
-    const [row] = await tx
-      .select({ total: count() })
-      .from(workspaceModel)
-      .where(
-        and(
-          eq(workspaceModel.tenantId, input.tenantId),
-          ne(workspaceModel.ownerId, input.resellerId),
-        ),
-      )
-    return row?.total ?? 0
+    return {
+      total: rows[0]?.total ?? 0,
+      workspaces: rows.map(({ id, name }) => ({ id, name })),
+    }
   },
 }

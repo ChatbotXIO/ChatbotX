@@ -199,20 +199,40 @@ class UserService extends BaseService {
   async requestTenantSubAccountDeletions(props?: {
     limit?: number
   }): Promise<number> {
-    const pending = await userRepository.listTenantSubAccountsAwaitingDeletion({
-      limit: props?.limit ?? 100,
-    })
+    const batchSize = props?.limit ?? 100
     let scheduled = 0
-    for (const { userId, ownerId } of pending) {
-      try {
-        await this.scheduleAccountDeletion({ actorId: ownerId, userId })
-        scheduled += 1
-      } catch (error) {
-        logger.error(
-          { err: error, userId, ownerId },
-          "account-deletion: failed to schedule tenant sub-account",
-        )
+    let failed = 0
+    // Keyset-page through every pending user: a user that keeps failing stays
+    // in the pending set, so a plain `limit` would starve everyone after it.
+    let afterUserId: string | undefined
+    for (;;) {
+      const pending =
+        await userRepository.listTenantSubAccountsAwaitingDeletion({
+          afterUserId,
+          limit: batchSize,
+        })
+      for (const { userId, ownerId } of pending) {
+        try {
+          await this.scheduleAccountDeletion({ actorId: ownerId, userId })
+          scheduled += 1
+        } catch (error) {
+          failed += 1
+          logger.error(
+            { err: error, userId, ownerId },
+            "account-deletion: failed to schedule tenant sub-account",
+          )
+        }
       }
+      if (pending.length < batchSize) {
+        break
+      }
+      afterUserId = pending.at(-1)?.userId
+    }
+    if (failed > 0) {
+      logger.warn(
+        { failed, scheduled },
+        "account-deletion: tenant sub-account sweep had failures",
+      )
     }
     return scheduled
   }
@@ -339,7 +359,6 @@ class UserService extends BaseService {
   async getAccountDeletionOverview(props: {
     userId: string
     ownWorkspaces: Array<{ id: string; name: string }>
-    sampleLimit?: number
   }): Promise<{
     isReseller: boolean
     ownedWorkspaces: Array<{ id: string; name: string }>
@@ -354,7 +373,7 @@ class UserService extends BaseService {
       }
     }
     const subAccounts = await workspaceService.listTenantSubAccountWorkspaces({
-      limit: props.sampleLimit ?? 3,
+      limit: 3,
       resellerId: props.userId,
       tenantId: tenant.id,
     })
@@ -385,7 +404,7 @@ class UserService extends BaseService {
           data: { userId },
         },
         {
-          jobId: `closeBilling:${userId}`,
+          jobId: `closeBilling-${userId}`,
           removeOnComplete: true,
           removeOnFail: true,
         },
@@ -571,6 +590,13 @@ class UserService extends BaseService {
             tx,
           }))
         ) {
+          if (tenant) {
+            // Account and tenant are already deleted in this transaction:
+            // throw so it rolls back instead of committing a partial delete.
+            throw new Error(
+              "account-deletion: user no longer due after tenant delete",
+            )
+          }
           return "notDue" as const
         }
 

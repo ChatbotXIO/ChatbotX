@@ -35,7 +35,7 @@ export const QuotaJobAction = {
   // then stamps `User.billingClosedAt`; on cloud the purge waits for that stamp.
   // A user with no running subscription (free, trial without a card, already
   // canceled) is stamped right away; `trialing` / `active` / `past_due` ones
-  // are canceled first. Enqueued with jobId `closeBilling:<userId>`.
+  // are canceled first. Enqueued with jobId `closeBilling-<userId>`.
   closeBillingForDeletedUser: "closeBillingForDeletedUser",
 } as const
 

@@ -38,6 +38,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
   tenantRepository: {
     setStatusByOwner: async () => (await mocks.returning())[0]?.id,
+    activateByOwnerUnlessDeleting: async () => (await mocks.returning())[0]?.id,
   },
 }))
 

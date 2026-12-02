@@ -131,7 +131,7 @@ class UserRepository {
    * deletion but who have not been scheduled themselves. The owner is excluded.
    */
   async listTenantSubAccountsAwaitingDeletion(
-    input: { limit: number },
+    input: { limit: number; afterUserId?: string },
     client: DatabaseClient = db,
   ): Promise<Array<{ userId: string; ownerId: string }>> {
     const owner = alias(userModel, "tenantOwner")
@@ -145,23 +145,11 @@ class UserRepository {
           isNotNull(owner.deletionRequestedAt),
           isNull(userModel.deletionRequestedAt),
           ne(userModel.id, owner.id),
+          input.afterUserId ? gt(userModel.id, input.afterUserId) : undefined,
         ),
       )
       .orderBy(asc(userModel.id))
       .limit(input.limit)
-  }
-
-  /** True once the user has asked for account deletion. */
-  async isDeletionRequested(
-    userId: string,
-    client: DatabaseClient = db,
-  ): Promise<boolean> {
-    const [row] = await client
-      .select({ at: userModel.deletionRequestedAt })
-      .from(userModel)
-      .where(eq(userModel.id, userId))
-      .limit(1)
-    return Boolean(row?.at)
   }
 
   /**

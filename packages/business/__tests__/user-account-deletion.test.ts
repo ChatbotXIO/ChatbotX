@@ -429,6 +429,31 @@ describe("userService reseller account deletion", () => {
     expect(invalidate).not.toHaveBeenCalled()
   })
 
+  test("pages past a permanently failing sub-account so later ones are still scheduled", async () => {
+    const list = vi
+      .spyOn(userRepository, "listTenantSubAccountsAwaitingDeletion")
+      .mockResolvedValueOnce([{ userId: "sub-1", ownerId: "owner-1" }])
+      .mockResolvedValueOnce([{ userId: "sub-2", ownerId: "owner-1" }])
+      .mockResolvedValueOnce([])
+    vi.spyOn(
+      userService as unknown as {
+        scheduleAccountDeletion: (props: unknown) => Promise<unknown>
+      },
+      "scheduleAccountDeletion",
+    )
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockResolvedValueOnce({})
+
+    await expect(
+      userService.requestTenantSubAccountDeletions({ limit: 1 }),
+    ).resolves.toBe(1)
+
+    expect(list).toHaveBeenNthCalledWith(2, {
+      afterUserId: "sub-1",
+      limit: 1,
+    })
+  })
+
   test("requests each sub-account as the owner and continues past a failure", async () => {
     vi.spyOn(
       userRepository,
@@ -587,7 +612,7 @@ describe("account deletion billing closure", () => {
         data: { userId: "user-1" },
       },
       {
-        jobId: "closeBilling:user-1",
+        jobId: "closeBilling-user-1",
         removeOnComplete: true,
         removeOnFail: true,
       },
@@ -635,7 +660,7 @@ describe("account deletion billing closure", () => {
     expect(quotaQueue.add).toHaveBeenCalledWith(
       QuotaJobAction.closeBillingForDeletedUser,
       expect.objectContaining({ data: { userId: "user-1" } }),
-      expect.objectContaining({ jobId: "closeBilling:user-1" }),
+      expect.objectContaining({ jobId: "closeBilling-user-1" }),
     )
     expect(userRepository.postponePurge).toHaveBeenCalledWith({
       userId: "user-1",

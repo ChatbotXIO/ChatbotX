@@ -1,6 +1,7 @@
-import { type DatabaseClient, db, eq, sql } from "../../client"
+import { and, type DatabaseClient, db, eq, sql } from "../../client"
 import {
   customDomainModel,
+  templateModel,
   tenantModel,
   userModel,
   workspaceModel,
@@ -40,6 +41,10 @@ class TenantRepository {
           SELECT 1 FROM ${workspaceModel}
           WHERE ${workspaceModel.tenantId} = ${input.tenantId}
         )
+        OR EXISTS (
+          SELECT 1 FROM ${templateModel}
+          WHERE ${templateModel.tenantId} = ${input.tenantId}
+        )
       ) AS found
     `)
     return Boolean(result.rows[0]?.found)
@@ -66,6 +71,32 @@ class TenantRepository {
       .update(tenantModel)
       .set({ status })
       .where(eq(tenantModel.ownerId, ownerId))
+      .returning({ id: tenantModel.id })
+    return updated?.id
+  }
+
+  /**
+   * Activate the owner's tenant unless the owner asked to delete their account.
+   * The deletion check is part of the UPDATE so it cannot race the request
+   * transaction that suspends the tenant. Returns the id when activated.
+   */
+  async activateByOwnerUnlessDeleting(
+    ownerId: string,
+    client: DatabaseClient = db,
+  ): Promise<string | undefined> {
+    const [updated] = await client
+      .update(tenantModel)
+      .set({ status: "active" })
+      .where(
+        and(
+          eq(tenantModel.ownerId, ownerId),
+          sql`NOT EXISTS (
+            SELECT 1 FROM ${userModel}
+            WHERE ${userModel.id} = ${ownerId}
+              AND ${userModel.deletionRequestedAt} IS NOT NULL
+          )`,
+        ),
+      )
       .returning({ id: tenantModel.id })
     return updated?.id
   }

@@ -184,11 +184,7 @@ class WorkspaceService extends BaseService {
     total: number
     workspaces: Array<{ id: string; name: string }>
   }> {
-    const [workspaces, total] = await Promise.all([
-      workspaceRepository.listTenantSubAccountWorkspaces(props),
-      workspaceRepository.countTenantSubAccountWorkspaces(props),
-    ])
-    return { total, workspaces }
+    return await workspaceRepository.listTenantSubAccountWorkspaces(props)
   }
 
   async findActiveByOwner(props: {

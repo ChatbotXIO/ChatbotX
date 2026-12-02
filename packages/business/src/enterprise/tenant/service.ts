@@ -8,7 +8,6 @@ import {
   connectionRepository,
   inboxRepository,
   tenantRepository,
-  userRepository,
 } from "@chatbotx.io/database/repositories"
 import { tenantModel } from "@chatbotx.io/database/schema"
 import { invalidateCacheByTags, withCache } from "@chatbotx.io/redis"
@@ -44,6 +43,9 @@ type TenantBrandingData = {
 /** Tag shared by `findByOwner`'s cache entry and every write that must bust it. */
 const ownerCacheTag = (ownerId: string) => `tenant:owner:${ownerId}`
 
+/** Tag shared by `findById`'s cache entry and every write that must bust it. */
+const idCacheTag = (tenantId: string) => `tenant:${tenantId}`
+
 const statusCacheTags = (tenantId: string, ownerId: string): string[] => [
   idCacheTag(tenantId),
   ownerCacheTag(ownerId),
@@ -61,9 +63,6 @@ async function bustTenantCaches(
     logger.error({ err: error, ...logCtx }, message)
   }
 }
-
-/** Tag shared by `findById`'s cache entry and every write that must bust it. */
-const idCacheTag = (tenantId: string) => `tenant:${tenantId}`
 
 /**
  * Read/write access to the `Tenant` row (identity + lifecycle + branding). A
@@ -192,17 +191,10 @@ export const tenantService = {
    * concurrent calls are safe.
    */
   async reconcileOwnerEntitlement(ownerId: string): Promise<void> {
-    const [hasWhiteLabel, tenant, deletionRequested] = await Promise.all([
+    const [hasWhiteLabel, tenant] = await Promise.all([
       userQuotaService.hasWhiteLabelEntitlement(ownerId),
       this.findByOwner(ownerId),
-      userRepository.isDeletionRequested(ownerId),
     ])
-
-    // An owner who asked to delete their account must stay suspended: never
-    // reactivate or provision a tenant for them while the purge is pending.
-    if (deletionRequested) {
-      return
-    }
 
     if (hasWhiteLabel) {
       if (!tenant) {
@@ -336,7 +328,14 @@ export const tenantService = {
     if (!tenant) {
       return
     }
-    await this.setStatusByOwner(ownerId, "active")
+    // An owner who asked to delete their account stays suspended; the check
+    // lives in the UPDATE so it cannot race the deletion request.
+    const activatedId =
+      await tenantRepository.activateByOwnerUnlessDeleting(ownerId)
+    if (!activatedId) {
+      return
+    }
+    await invalidateCacheByTags(statusCacheTags(activatedId, ownerId))
     const pausedConnections = await connectionRepository.listPausedByOwner({
       ownerId,
       tenantId: tenant.id,
