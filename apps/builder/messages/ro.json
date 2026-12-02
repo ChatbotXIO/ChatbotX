@@ -4633,6 +4633,8 @@
     "changeHideState": "Schimbă starea de ascundere",
     "commentHidden": "Acest comentariu a fost ascuns",
     "commentMediaUnavailable": "Acest comentariu conține un GIF, un sticker sau o imagine care nu poate fi afișată",
+    "unsupportedContent": "Acest mesaj (de exemplu un GIF sau un mesaj vocal) nu poate fi afișat aici. Deschide aplicația pentru a-l vedea.",
+    "unsupportedContentPreview": "A trimis un mesaj neacceptat",
     "messageDeleted": "Mesajul a fost șters.",
     "sendFailed": "Trimiterea a eșuat",
     "repliedToStory": "A răspuns la story-ul tău",

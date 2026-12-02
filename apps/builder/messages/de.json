@@ -4633,6 +4633,8 @@
     "changeHideState": "Sichtbarkeitsstatus ändern",
     "commentHidden": "Dieser Kommentar wurde ausgeblendet",
     "commentMediaUnavailable": "Dieser Kommentar enthält ein GIF, einen Sticker oder ein Bild, das nicht angezeigt werden kann",
+    "unsupportedContent": "Diese Nachricht (z. B. ein GIF oder eine Sprachnachricht) kann hier nicht angezeigt werden. Öffne die App, um sie anzusehen.",
+    "unsupportedContentPreview": "Hat eine nicht unterstützte Nachricht gesendet",
     "messageDeleted": "Die Nachricht wurde gelöscht.",
     "sendFailed": "Senden fehlgeschlagen",
     "repliedToStory": "Hat auf deine Story geantwortet",

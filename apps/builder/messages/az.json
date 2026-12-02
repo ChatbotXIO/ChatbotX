@@ -5366,6 +5366,8 @@
     "changeHideState": "Gizlədilmə vəziyyətini dəyiş",
     "commentHidden": "Bu şərh gizlədilib",
     "commentMediaUnavailable": "Bu şərhdə göstərilməsi mümkün olmayan GIF, stiker və ya şəkil var",
+    "unsupportedContent": "Bu mesaj (məsələn, GIF və ya səsli mesaj) burada göstərilə bilməz. Baxmaq üçün tətbiqi açın.",
+    "unsupportedContentPreview": "Dəstəklənməyən mesaj göndərdi",
     "messageDeleted": "Mesaj silinib.",
     "sendFailed": "Göndərmək mümkün olmadı",
     "repliedToStory": "Hekayənizə cavab verdi",

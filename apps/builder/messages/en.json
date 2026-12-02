@@ -5366,6 +5366,8 @@
     "changeHideState": "Change hide state",
     "commentHidden": "This comment was hidden",
     "commentMediaUnavailable": "This comment contains a GIF, sticker or image that can't be displayed",
+    "unsupportedContent": "This message (such as a GIF or voice message) can't be shown here. Open the app to view it.",
+    "unsupportedContentPreview": "Sent an unsupported message",
     "messageDeleted": "The message has been deleted.",
     "sendFailed": "Failed to send",
     "repliedToStory": "Replied to your story",

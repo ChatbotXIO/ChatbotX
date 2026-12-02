@@ -4633,6 +4633,8 @@
     "changeHideState": "Vaihda piilotustilaa",
     "commentHidden": "Tämä kommentti piilotettiin",
     "commentMediaUnavailable": "Tämä kommentti sisältää GIF-kuvan, tarran tai kuvan, jota ei voi näyttää",
+    "unsupportedContent": "Tätä viestiä (esim. GIF tai ääniviesti) ei voi näyttää tässä. Avaa sovellus nähdäksesi sen.",
+    "unsupportedContentPreview": "Lähetti viestin, jota ei tueta",
     "messageDeleted": "Viesti on poistettu.",
     "sendFailed": "Lähetys epäonnistui",
     "repliedToStory": "Vastasi tarinaasi",

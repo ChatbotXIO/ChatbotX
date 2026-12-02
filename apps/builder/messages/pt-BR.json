@@ -4610,6 +4610,8 @@
     "changeHideState": "Alterar estado de ocultação",
     "commentHidden": "Este comentário foi ocultado",
     "commentMediaUnavailable": "Este comentário contém um GIF, figurinha ou imagem que não pode ser exibido",
+    "unsupportedContent": "Esta mensagem (como um GIF ou mensagem de voz) não pode ser exibida aqui. Abra o aplicativo para vê-la.",
+    "unsupportedContentPreview": "Enviou uma mensagem não suportada",
     "messageDeleted": "A mensagem foi excluída.",
     "sendFailed": "Falha ao enviar",
     "repliedToStory": "Respondeu ao seu story",

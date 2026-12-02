@@ -4633,6 +4633,8 @@
     "changeHideState": "Verbergstatus wijzigen",
     "commentHidden": "Deze opmerking is verborgen",
     "commentMediaUnavailable": "Deze reactie bevat een GIF, sticker of afbeelding die niet kan worden weergegeven",
+    "unsupportedContent": "Dit bericht (zoals een GIF of spraakbericht) kan hier niet worden weergegeven. Open de app om het te bekijken.",
+    "unsupportedContentPreview": "Heeft een niet-ondersteund bericht gestuurd",
     "messageDeleted": "Het bericht is verwijderd.",
     "sendFailed": "Verzenden mislukt",
     "repliedToStory": "Heeft op je story gereageerd",

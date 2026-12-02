@@ -638,6 +638,7 @@ export type IncomingMessage = {
     | MessageWhatsappFlowResponseEntity
     | MessageStoryReplyEntity
     | MessageSharedPostEntity
+    | MessageUnsupportedContentEntity
     | MessageWhatsappCallEntity
     | MessageWhatsappCallPermissionReplyEntity
     | MessageWhatsappPaymentMethodEntity
@@ -697,6 +698,29 @@ export type MessageSharedPostEntity = {
     url?: string
   }
 }
+
+/**
+ * Carried on an inbound message whose content the channel never hands over:
+ * TikTok reports a GIF or voice message as `type: "other"` with no text, media
+ * or id to fetch it by, and no endpoint returns it later. The row is still kept
+ * so the agent knows the contact wrote; the inbox renders a "view it in the
+ * app" notice instead of an empty bubble.
+ *
+ * `channelContentType` is the channel's own label, verbatim, so a type the
+ * channel starts sending later can be told apart in the data without a deploy.
+ */
+export type MessageUnsupportedContentEntity = {
+  type: "unsupported_content"
+  channelContentType: string
+}
+
+export const isMessageUnsupportedContentEntity = (
+  value: unknown,
+): value is MessageUnsupportedContentEntity =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  value.type === "unsupported_content"
 
 /**
  * Written when a WhatsApp call terminates. The single progressive activity message for a

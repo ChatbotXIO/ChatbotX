@@ -107,7 +107,12 @@ describe("receiveMessage — shared posts", () => {
 
     expect(result.message.sourceId).toBe("u5Buqc6lAghuOelnHUZV88DK2A==")
     expect(result.message.text).toBeUndefined()
-    expect(result.message.contentAttributes).toBeUndefined()
+    // Nothing left to show, so the inbox gets the "view it in the app" notice
+    // rather than a blank bubble.
+    expect(result.message.contentAttributes).toEqual({
+      type: "unsupported_content",
+      channelContentType: "share_post",
+    })
   })
 
   test("leaves a plain text message untouched", async () => {
@@ -130,8 +135,35 @@ describe("receiveMessage — shared posts", () => {
     expect(result.message.attachments).toEqual([])
     expect(logger.warn).toHaveBeenCalledWith(
       expect.objectContaining({ contentType: "some_future_type" }),
-      expect.stringContaining("empty message row"),
+      expect.stringContaining("no displayable content"),
     )
+  })
+})
+
+describe("receiveMessage — unsupported content", () => {
+  // Production (2026-12-02): a GIF or voice message sent from the TikTok app
+  // arrives as `type: "other"` with no text, no media and nothing any endpoint
+  // can fetch. It used to be stored as a blank row, leaving an inbox
+  // conversation whose messages all rendered as nothing.
+  test("marks a GIF or voice message as unsupported content", async () => {
+    const result = await run(
+      "im_receive_msg",
+      inboundContent({
+        type: "other",
+        text: undefined,
+        message_id: "u5FnqsmuDgdqMOFgHE5c8raIuQ==",
+        scene_type: 0,
+        is_follower: false,
+        message_tag: { source: "APP" },
+      }),
+    )
+
+    expect(result.message.text).toBeUndefined()
+    expect(result.message.attachments).toEqual([])
+    expect(result.message.contentAttributes).toEqual({
+      type: "unsupported_content",
+      channelContentType: "other",
+    })
   })
 })
 

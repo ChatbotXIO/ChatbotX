@@ -361,3 +361,22 @@ describe("resolveLastMessagePreview channel post share", () => {
     )
   })
 })
+
+describe("resolveLastMessagePreview unsupported content", () => {
+  // A TikTok GIF or voice message carries no text, media or caption; without
+  // this label the conversation list showed a blank line.
+  test("names a message the channel sent no content for", () => {
+    expect(
+      resolveLastMessagePreview(
+        {
+          text: null,
+          contentAttributes: {
+            type: "unsupported_content",
+            channelContentType: "other",
+          },
+        } as never,
+        t,
+      ),
+    ).toBe("Sent an unsupported message")
+  })
+})

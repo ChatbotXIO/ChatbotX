@@ -4633,6 +4633,8 @@
     "changeHideState": "Change hide state",
     "commentHidden": "Denne kommentar var hidden",
     "commentMediaUnavailable": "Denne kommentar indeholder en GIF, et klistermærke eller et billede, der ikke kan vises",
+    "unsupportedContent": "Denne besked (f.eks. en GIF eller talebesked) kan ikke vises her. Åbn appen for at se den.",
+    "unsupportedContentPreview": "Sendte en besked, der ikke understøttes",
     "messageDeleted": "Den besked har been slettet.",
     "sendFailed": "Afsendelse mislykkedes",
     "repliedToStory": "Svarede på din story",

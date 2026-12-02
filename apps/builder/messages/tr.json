@@ -4633,6 +4633,8 @@
     "changeHideState": "Gizleme durumunu değiştir",
     "commentHidden": "Bu yorum gizlendi",
     "commentMediaUnavailable": "Bu yorum görüntülenemeyen bir GIF, çıkartma veya görsel içeriyor",
+    "unsupportedContent": "Bu mesaj (ör. GIF veya sesli mesaj) burada gösterilemiyor. Görüntülemek için uygulamayı açın.",
+    "unsupportedContentPreview": "Desteklenmeyen bir mesaj gönderdi",
     "messageDeleted": "Mesaj silindi.",
     "sendFailed": "Gönderilemedi",
     "repliedToStory": "Hikayenize yanıt verdi",

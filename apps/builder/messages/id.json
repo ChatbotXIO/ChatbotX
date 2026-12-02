@@ -4633,6 +4633,8 @@
     "changeHideState": "Ubah status sembunyikan",
     "commentHidden": "Komentar ini disembunyikan",
     "commentMediaUnavailable": "Komentar ini berisi GIF, stiker, atau gambar yang tidak dapat ditampilkan",
+    "unsupportedContent": "Pesan ini (seperti GIF atau pesan suara) tidak dapat ditampilkan di sini. Buka aplikasi untuk melihatnya.",
+    "unsupportedContentPreview": "Mengirim pesan yang tidak didukung",
     "messageDeleted": "Pesan telah dihapus.",
     "sendFailed": "Gagal mengirim",
     "repliedToStory": "Membalas story Anda",

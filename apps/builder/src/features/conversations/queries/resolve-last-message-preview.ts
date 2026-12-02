@@ -2,6 +2,7 @@ import {
   getInboundOrder,
   getWhatsappCallEntity,
   isMessageChannelPostEntity,
+  isMessageUnsupportedContentEntity,
   resolveWhatsappCallActivityLabelKey,
   type WhatsappCallActivityLabelKey,
 } from "@chatbotx.io/sdk"
@@ -127,6 +128,12 @@ export function resolveLastMessagePreview(
     message?.attachmentCount ?? message?.attachments?.length ?? 0
   if (attachmentCount > 0) {
     return t("messages.sentAttachments", { count: attachmentCount })
+  }
+
+  // A TikTok GIF or voice message arrives with no content at all; the list
+  // names it instead of showing a blank line.
+  if (isMessageUnsupportedContentEntity(contentAttributes)) {
+    return t("messages.unsupportedContentPreview")
   }
 
   return EMPTY_PREVIEW
