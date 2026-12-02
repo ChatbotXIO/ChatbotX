@@ -308,6 +308,8 @@ export type LeaderboardScoreEventModel =
   typeof schema.leaderboardScoreEventModel.$inferSelect
 export type LeaderboardAuditLogModel =
   typeof schema.leaderboardAuditLogModel.$inferSelect
+export type LeaderboardViewLinkModel =
+  typeof schema.leaderboardViewLinkModel.$inferSelect
 export type MagicLinkModel = typeof schema.magicLinkModel.$inferSelect
 export type IntegrationInstagramModel =
   typeof schema.integrationInstagramModel.$inferSelect

@@ -69,6 +69,7 @@
     "./meta-conversions/connection-state": "./src/meta-conversions/connection-state.ts",
     "./meta-conversions/housekeeping": "./src/meta-conversions/housekeeping.ts",
     "./leaderboard": "./src/leaderboard/index.ts",
+    "./leaderboard/view-link": "./src/leaderboard/view-link.ts",
     "./pipeline": "./src/pipeline/index.ts",
     "./pipeline/variable-targets": "./src/pipeline/variable-targets.ts",
     "./minigame": "./src/minigame/index.ts",

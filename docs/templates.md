@@ -174,7 +174,8 @@ before the builder.
   template; without it the leaderboard is **skipped, never widened**. Uninstall hard-deletes
   the copy and drops its Redis ranking after the commit (the public delete is soft).
 - Public links to these tools in copied text are rewritten like the G1 tools'
-  (`minigames?minigameId=`, `mini-apps?id=`, `leaderboards?leaderboardId=`, tokens kept).
+  (`minigames?minigameId=`, `mini-apps?id=`, `leaderboards?leaderboardId=`, tokens kept),
+  and the short leaderboard link's `{{leaderboard_code:<id>}}` follows the copied leaderboard.
 
 ### Ecommerce extras (opening hours, vendors, discount codes, store settings)
 

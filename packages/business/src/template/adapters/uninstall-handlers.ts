@@ -826,9 +826,10 @@ const minigameHandler: ResourceUninstallHandler = {
 const leaderboardHandler: ResourceUninstallHandler = {
   ...drainTables({
     parentColumn: "leaderboardId",
-    // Participants (composite key) and the audit log are drained too: left to
-    // the parent's ON DELETE CASCADE they would be one unbounded delete under
-    // the uninstall's statement timeout, rolled back on every retry.
+    // Participants, short view links (composite keys) and the audit log are
+    // drained too: left to the parent's ON DELETE CASCADE they would be one
+    // unbounded delete under the uninstall's statement timeout, rolled back
+    // on every retry.
     tables: [
       { table: "LeaderboardScoreEvent", primaryKey: ["createdAt", "id"] },
       {
@@ -836,6 +837,10 @@ const leaderboardHandler: ResourceUninstallHandler = {
         primaryKey: ["leaderboardId", "contactId"],
       },
       "LeaderboardAuditLog",
+      {
+        table: "LeaderboardViewLink",
+        primaryKey: ["leaderboardId", "contactInboxId"],
+      },
     ],
   }),
   // A paused campaign takes no new score while it drains.

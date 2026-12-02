@@ -61,7 +61,7 @@ export const leaderboardResource = z.object({
   viewUrl: z
     .string()
     .describe(
-      "Public leaderboard page. Send it from a flow as-is: `{{leaderboard_view_token}}` is filled per contact so the page shows their rank and referral link; opened elsewhere it shows the board without a personal bar.",
+      "Short public leaderboard link (`<origin>/lb/{{leaderboard_code:<id>}}`). Send it from a flow as-is: the variable is filled per contact with a 10-character code so the page shows their rank and referral link; opened elsewhere it shows the board without a personal bar.",
     ),
 })
 

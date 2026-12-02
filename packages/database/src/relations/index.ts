@@ -132,6 +132,7 @@ import { integrationZaloPersonalRelations } from "./integration-zalo-personal"
 import { leaderboardRelations } from "./leaderboard"
 import { leaderboardAuditLogRelations } from "./leaderboard-audit-log"
 import { leaderboardParticipantRelations } from "./leaderboard-participant"
+import { leaderboardViewLinkRelations } from "./leaderboard-view-link"
 import { magicLinkRelations } from "./magic-link"
 import { mediaLibraryFileRelations } from "./media-library-file"
 import { mediaLibraryFolderRelations } from "./media-library-folder"
@@ -417,6 +418,7 @@ export const relations = {
   ...leaderboardRelations,
   ...leaderboardParticipantRelations,
   ...leaderboardAuditLogRelations,
+  ...leaderboardViewLinkRelations,
   ...workingHoursRelations,
   ...analyticsAgentResponseEventRelations,
   ...pipelineRelations,

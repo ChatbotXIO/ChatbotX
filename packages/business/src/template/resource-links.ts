@@ -66,6 +66,8 @@ const DYNAMIC_IMAGE_LINK_PATTERN = /dynamic-images\?dynamicImageId=(\d+)/g
 const MINIGAME_LINK_PATTERN = /minigames\?minigameId=(\d+)/g
 const MINI_APP_LINK_PATTERN = /mini-apps\?id=(\d+)/g
 const LEADERBOARD_LINK_PATTERN = /leaderboards\?leaderboardId=(\d+)/g
+const LEADERBOARD_CODE_TOKEN_PATTERN =
+  /\{\{\s*leaderboard_code:\s*(\d+)\s*\}\}/g
 
 /**
  * Links a flow, keyword, trigger or other copied text can hold that carry a
@@ -151,6 +153,18 @@ export const RESOURCE_LINK_PATTERNS: readonly ResourceLinkPattern[] = [
       return target === undefined
         ? null
         : `leaderboards?leaderboardId=${target}`
+    },
+  },
+  {
+    // `<origin>/lb/{{leaderboard_code:<id>}}`: the short personal link, whose
+    // leaderboard id rides in the variable rather than in the URL.
+    kind: "leaderboard",
+    match: LEADERBOARD_CODE_TOKEN_PATTERN,
+    dependencyCategory: "leaderboards",
+    reportsUnresolved: true,
+    rewrite: ([, id], context) => {
+      const target = context.idMaps.leaderboard?.get(id)
+      return target === undefined ? null : `{{leaderboard_code:${target}}}`
     },
   },
   {

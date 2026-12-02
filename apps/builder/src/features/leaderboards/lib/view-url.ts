@@ -1,16 +1,20 @@
 import { getBrokerOrigin } from "@/lib/oauth-broker"
 
-/** Variable the flow engine fills with the contact's signed view token. */
-export const LEADERBOARD_VIEW_TOKEN_VARIABLE = "{{leaderboard_view_token}}"
+/**
+ * Variable the flow engine fills with the contact's short-link code (see
+ * `@chatbotx.io/business/leaderboard/view-link`). Kept as a literal here so
+ * this module stays importable without the business package.
+ */
+export const leaderboardCodeVariable = (leaderboardId: string): string =>
+  `{{leaderboard_code:${leaderboardId}}}`
 
 /**
  * The public leaderboard link the builder's "Copy link" shows and the public
- * API returns, so the two cannot drift. `token` is either the
- * `{{leaderboard_view_token}}` variable (filled per contact when a flow sends
- * it) or an already-signed token.
+ * API returns, so the two cannot drift: `<origin>/lb/<code>`. `code` is either
+ * an issued short code or, by default, the `{{leaderboard_code:<id>}}`
+ * variable a flow fills per contact.
  */
 export const buildLeaderboardViewUrl = (
   leaderboardId: string,
-  token: string = LEADERBOARD_VIEW_TOKEN_VARIABLE,
-): string =>
-  `${getBrokerOrigin()}/leaderboards?leaderboardId=${leaderboardId}&token=${token}`
+  code: string = leaderboardCodeVariable(leaderboardId),
+): string => `${getBrokerOrigin()}/lb/${code}`

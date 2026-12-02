@@ -3,10 +3,7 @@ import {
   leaderboardRepository,
 } from "@chatbotx.io/database/repositories"
 import type { LeaderboardModel } from "@chatbotx.io/database/types"
-import {
-  signLeaderboardViewToken,
-  verifyLeaderboardViewToken,
-} from "@chatbotx.io/encryption/leaderboard-view-token"
+import { verifyLeaderboardViewToken } from "@chatbotx.io/encryption/leaderboard-view-token"
 import { contactInboxService } from "../contact-inbox/service"
 import { notFoundException } from "../errors"
 import { logger } from "../logger"
@@ -15,31 +12,46 @@ import {
   type LeaderboardPublicEntry,
   leaderboardRankingService,
 } from "./ranking"
+import { issueLeaderboardViewCode } from "./view-link"
 
 export const LEADERBOARD_PUBLIC_TOP_SIZE = 50
 
 /**
- * Signs a personal view token for one contact on the leaderboard's host
- * channel, or null when the contact has never talked to that channel (the
- * link then opens the board without a personal bar).
+ * The contact inbox a personal link is built for: the one on the
+ * leaderboard's host channel, else any of the contact's channels; null when
+ * the contact has never talked to any channel.
  */
-export async function signLeaderboardViewTokenForContact(input: {
+async function findViewerContactInbox(input: {
   leaderboard: Pick<LeaderboardModel, "workspaceId" | "inboxId">
   contactId: string
-}): Promise<string | null> {
+}) {
   const contactInboxes = await contactInboxService.listByContactId({
     workspaceId: input.leaderboard.workspaceId,
     contactId: input.contactId,
   })
-  const contactInbox =
+  return (
     contactInboxes.find(
       (candidate) => candidate.inboxId === input.leaderboard.inboxId,
-    ) ?? contactInboxes[0]
+    ) ??
+    contactInboxes[0] ??
+    null
+  )
+}
+
+/**
+ * The short-link code (`/lb/<code>`) for one contact, or null when the
+ * contact has no channel to attach it to.
+ */
+export async function issueLeaderboardViewCodeForContact(input: {
+  leaderboard: Pick<LeaderboardModel, "id" | "workspaceId" | "inboxId">
+  contactId: string
+}): Promise<string | null> {
+  const contactInbox = await findViewerContactInbox(input)
   if (!contactInbox) {
     return null
   }
-  return await signLeaderboardViewToken({
-    workspaceId: input.leaderboard.workspaceId,
+  return await issueLeaderboardViewCode({
+    leaderboard: input.leaderboard,
     contactId: input.contactId,
     contactInboxId: contactInbox.id,
   })

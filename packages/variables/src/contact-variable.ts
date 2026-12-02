@@ -1,4 +1,8 @@
 import { workspaceService } from "@chatbotx.io/business"
+import {
+  isLeaderboardCodeVariable,
+  resolveLeaderboardCodeVariable,
+} from "@chatbotx.io/business/leaderboard/view-link"
 import { db } from "@chatbotx.io/database/client"
 import {
   type SystemFieldType,
@@ -128,6 +132,19 @@ const postCommentResolver: VariableResolver = {
     await resolvePostCommentVariable(context, variable, timezone),
 }
 
+// `{{leaderboard_code:<id>}}`: the contact's short personal leaderboard link
+// code (`/lb/<code>`), issued for the channel the message goes out on.
+const leaderboardCodeResolver: VariableResolver = {
+  matches: (variable) => isLeaderboardCodeVariable(variable),
+  resolve: async (variable, context) =>
+    await resolveLeaderboardCodeVariable({
+      variable,
+      workspaceId: context.contact.workspaceId,
+      contactId: context.contact.id,
+      contactInboxId: context.contactInbox?.id ?? null,
+    }),
+}
+
 const variableResolvers = [
   systemFieldResolver,
   rawCustomFieldResolver,
@@ -136,6 +153,7 @@ const variableResolvers = [
   pipelineResolver,
   postCommentResolver,
   couponResolver,
+  leaderboardCodeResolver,
 ] as const satisfies readonly VariableResolver[]
 
 type GetAllProps = {

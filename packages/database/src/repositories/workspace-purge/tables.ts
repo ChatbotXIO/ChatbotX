@@ -16,6 +16,8 @@ export const HEAVY_WORKSPACE_TABLES = [
   "ContactReferralEvent",
   "LeaderboardAuditLog",
   "LeaderboardParticipant",
+  // One short link per (leaderboard, contact inbox) a flow ever sent.
+  "LeaderboardViewLink",
   "AIConversationEmbedding",
   "AIEmbedding",
   // Items before their run; mappings can reach tens of thousands per page.

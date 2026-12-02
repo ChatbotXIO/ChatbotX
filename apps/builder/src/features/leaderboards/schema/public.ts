@@ -61,7 +61,7 @@ export const leaderboardViewLinkRequest = leaderboardIdInput.extend({
     .string()
     .optional()
     .describe(
-      "Optional contact id (from `contacts.list`): returns a link already signed for that contact, so it opens with their rank and referral button.",
+      "Optional contact id (from `contacts.list`): returns that contact's personal short link, so it opens with their rank and referral button.",
     ),
 })
 
@@ -70,7 +70,7 @@ export const leaderboardViewLinkResponse = z.object({
   personalized: z
     .boolean()
     .describe(
-      "true when the URL carries a signed token for `contactId`; false when it still holds the `{{leaderboard_view_token}}` variable for a flow to fill.",
+      "true when the URL carries `contactId`'s personal code; false when it still holds the `{{leaderboard_code:<id>}}` variable for a flow to fill.",
     ),
 })
 

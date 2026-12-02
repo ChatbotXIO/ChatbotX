@@ -1,9 +1,9 @@
 import {
   getLeaderboardTop,
+  issueLeaderboardViewCodeForContact,
   leaderboardParticipantService,
   leaderboardService,
   listTelegramLeaderboardChats,
-  signLeaderboardViewTokenForContact,
   triggerLeaderboardRewards,
 } from "@chatbotx.io/business/leaderboard"
 import { uploader } from "@chatbotx.io/filesystem"
@@ -295,7 +295,7 @@ export const leaderboardsPublicRouter = {
       method: "GET",
       path: "/v1/leaderboards/{id}/view-link",
       summary: "Get public leaderboard link",
-      description: `Returns the public leaderboard page URL. Without \`contactId\` the URL holds \`{{leaderboard_view_token}}\`, which a flow fills per contact; with \`contactId\` (from \`contacts.list\`) it is already signed for that contact. ${ID_HINT}`,
+      description: `Returns the public leaderboard page URL. The URL is the short link \`<origin>/lb/<code>\`. Without \`contactId\` it holds \`{{leaderboard_code:<id>}}\`, which a flow fills per contact with their personal code; with \`contactId\` (from \`contacts.list\`) it already carries that contact's code. ${ID_HINT}`,
       tags,
     })
     .input(leaderboardViewLinkRequest)
@@ -312,13 +312,13 @@ export const leaderboardsPublicRouter = {
           personalized: false,
         }
       }
-      const token = await signLeaderboardViewTokenForContact({
+      const code = await issueLeaderboardViewCodeForContact({
         leaderboard,
         contactId: input.contactId,
       })
-      return token
+      return code
         ? {
-            url: buildLeaderboardViewUrl(leaderboard.id, token),
+            url: buildLeaderboardViewUrl(leaderboard.id, code),
             personalized: true,
           }
         : { url: buildLeaderboardViewUrl(leaderboard.id), personalized: false }

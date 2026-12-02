@@ -400,6 +400,7 @@ export const OWN_CHILD_TABLES: readonly { table: string; column: string }[] = [
   { table: "MinigameContact", column: "minigameId" },
   { table: "LeaderboardParticipant", column: "leaderboardId" },
   { table: "LeaderboardAuditLog", column: "leaderboardId" },
+  { table: "LeaderboardViewLink", column: "leaderboardId" },
   { table: "InboundWebhookRequest", column: "inboundWebhookId" },
   { table: "SavedReplyImage", column: "savedReplyId" },
   { table: "ContactOnSequence", column: "sequenceId" },
