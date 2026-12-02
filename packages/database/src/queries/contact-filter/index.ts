@@ -271,6 +271,10 @@ const buildCouponTopicWhere = (
   return {}
 }
 
+const WHITESPACE_PATTERN = /\s+/
+// Each word adds two ILIKE checks; cap them so a pasted sentence can't build a
+// huge predicate.
+const MAX_KEYWORD_WORDS = 6
 const EMAIL_KEYWORD_PATTERN = /@/
 const PHONE_KEYWORD_PATTERN = /^[+\d\s\-()]+$/
 const PURE_DIGITS_KEYWORD_PATTERN = /^\d+$/
@@ -303,10 +307,31 @@ export const buildSmartKeywordWhere = (
   // When the scope hides email/phone, email- and phone-like inputs fall back
   // here instead of returning {} — an empty where would silently drop the
   // keyword and render a fully unfiltered list.
+  //
+  // A multi-word keyword ("Nguyen Van") often spans firstName and lastName, so
+  // every word must match one of the two columns, in any order. Words are
+  // deduplicated and capped; a single word keeps the plain per-column match.
+  const words = [...new Set(normalizedKeyword.split(WHITESPACE_PATTERN))].slice(
+    0,
+    MAX_KEYWORD_WORDS,
+  )
   const namesAndSourceIdWhere: ContactWhere = {
     OR: [
-      { firstName: { ilike: likeKeyword } },
-      { lastName: { ilike: likeKeyword } },
+      ...(words.length > 1
+        ? [
+            {
+              AND: words.map((word) => ({
+                OR: [
+                  { firstName: { ilike: likeContains(word) } },
+                  { lastName: { ilike: likeContains(word) } },
+                ],
+              })),
+            },
+          ]
+        : [
+            { firstName: { ilike: likeContains(words[0] ?? "") } },
+            { lastName: { ilike: likeContains(words[0] ?? "") } },
+          ]),
       ...(sourceIdWhere ? [sourceIdWhere] : []),
     ],
   }
