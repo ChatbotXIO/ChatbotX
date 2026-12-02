@@ -5,11 +5,11 @@ import {
   db,
   eq,
   gt,
+  inArray,
   isNotNull,
   isNull,
   isUniqueViolationError,
   lte,
-  ne,
   sql,
 } from "../../client"
 import type {
@@ -132,22 +132,50 @@ class UserRepository {
   async listTenantSubAccountsAwaitingDeletion(input: {
     limit: number
   }): Promise<Array<{ userId: string; ownerId: string }>> {
+    // Step 1: the (small) set of tenants whose owner asked for deletion.
     const owner = alias(userModel, "tenantOwner")
-    const rows = await db
-      .select({ userId: userModel.id, ownerId: owner.id })
-      .from(userModel)
-      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
+    const tenants = await db
+      .select({ tenantId: tenantModel.id, ownerId: owner.id })
+      .from(tenantModel)
       .innerJoin(owner, eq(owner.id, tenantModel.ownerId))
+      .where(isNotNull(owner.deletionRequestedAt))
+    if (tenants.length === 0) {
+      return []
+    }
+
+    const ownerByTenant = new Map(
+      tenants.map((row) => [row.tenantId, row.ownerId]),
+    )
+    // Step 2: their not-yet-scheduled users, via User_tenantId_idx.
+    const rows = await db
+      .select({ userId: userModel.id, tenantId: userModel.tenantId })
+      .from(userModel)
       .where(
         and(
-          isNotNull(owner.deletionRequestedAt),
+          inArray(userModel.tenantId, [...ownerByTenant.keys()]),
           isNull(userModel.deletionRequestedAt),
-          ne(userModel.id, owner.id),
         ),
       )
       .orderBy(userModel.id)
-      .limit(input.limit)
-    return rows
+      .limit(input.limit + tenants.length)
+    const result: Array<{ userId: string; ownerId: string }> = []
+    for (const row of rows) {
+      const ownerId = row.tenantId ? ownerByTenant.get(row.tenantId) : undefined
+      if (ownerId && ownerId !== row.userId) {
+        result.push({ userId: row.userId, ownerId })
+      }
+    }
+    return result.slice(0, input.limit)
+  }
+
+  /** True once the user has asked for account deletion. */
+  async isDeletionRequested(userId: string): Promise<boolean> {
+    const [row] = await db
+      .select({ at: userModel.deletionRequestedAt })
+      .from(userModel)
+      .where(eq(userModel.id, userId))
+      .limit(1)
+    return Boolean(row?.at)
   }
 
   async markDeletionRequested(

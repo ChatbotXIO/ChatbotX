@@ -56,6 +56,17 @@ describe("purgeDeletedUsers", () => {
     ).toBeLessThan(mocks.listDueDeletedUserIds.mock.invocationCallOrder[0])
   })
 
+  test("still purges due users when the sub-account cascade throws", async () => {
+    mocks.requestTenantSubAccountDeletions.mockRejectedValue(new Error("boom"))
+    mocks.listDueDeletedUserIds.mockResolvedValue(["user-1"])
+    mocks.purgeDeletedUser.mockResolvedValue("deleted")
+
+    await purgeDeletedUsers()
+
+    expect(mocks.purgeDeletedUser).toHaveBeenCalledWith("user-1")
+    expect(mocks.error).toHaveBeenCalled()
+  })
+
   test("purges a bounded batch and records completed work", async () => {
     mocks.listDueDeletedUserIds.mockResolvedValue(["user-1", "user-2"])
     mocks.purgeDeletedUser

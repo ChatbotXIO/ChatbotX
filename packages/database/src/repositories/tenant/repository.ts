@@ -63,6 +63,20 @@ class TenantRepository {
     return rows.map((row) => row.domain)
   }
 
+  /** Flip the status of the tenant owned by `ownerId`; returns its id. */
+  async setStatusByOwner(
+    ownerId: string,
+    status: "active" | "suspended",
+    client: DatabaseClient = db,
+  ): Promise<string | undefined> {
+    const [updated] = await client
+      .update(tenantModel)
+      .set({ status })
+      .where(eq(tenantModel.ownerId, ownerId))
+      .returning({ id: tenantModel.id })
+    return updated?.id
+  }
+
   async deleteById(tenantId: string, client: DatabaseClient): Promise<void> {
     await client.delete(tenantModel).where(eq(tenantModel.id, tenantId))
   }

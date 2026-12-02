@@ -33,7 +33,7 @@ import { userModel } from "@chatbotx.io/database/schema"
 import { setLocalStatementTimeout } from "@chatbotx.io/database/statement-timeout"
 import type { UserModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
-import { withCache } from "@chatbotx.io/redis"
+import { invalidateCacheByTags, withCache } from "@chatbotx.io/redis"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { BaseService } from "../base.service"
 import { tenantService } from "../enterprise/tenant/service"
@@ -240,6 +240,7 @@ class UserService extends BaseService {
 
       const ownedTenant = await tenantRepository.findByOwner(props.userId, tx)
       const ownsTenant = Boolean(ownedTenant)
+      let suspendedTenantId: string | undefined
 
       if (user.deletionRequestedAt && user.scheduledDeletionAt) {
         await userRepository.clearConnectionAuthorizations(props.userId, tx)
@@ -248,10 +249,21 @@ class UserService extends BaseService {
           removedMembers: [],
           scheduledDeletionAt: user.scheduledDeletionAt,
           scheduledWorkspaceIds: [],
+          suspendedTenantId: undefined,
         }
       }
 
       const scheduledWorkspaceIds: string[] = []
+
+      if (ownedTenant) {
+        // Suspend atomically with the deletion request so a crash cannot leave
+        // a deleting owner with an active tenant.
+        suspendedTenantId = await tenantRepository.setStatusByOwner(
+          props.userId,
+          "suspended",
+          tx,
+        )
+      }
 
       const ownedWorkspaces = await workspaceRepository.listByOwner(
         { ownerId: props.userId },
@@ -309,8 +321,22 @@ class UserService extends BaseService {
         removedMembers,
         scheduledDeletionAt,
         scheduledWorkspaceIds,
+        suspendedTenantId,
       }
     })
+
+    if (result.suspendedTenantId) {
+      try {
+        await invalidateCacheByTags(
+          tenantService.statusCacheTags(result.suspendedTenantId, props.userId),
+        )
+      } catch (error) {
+        logger.error(
+          { err: error, userId: props.userId },
+          "account-deletion: failed to invalidate suspended tenant caches",
+        )
+      }
+    }
 
     await Promise.all(
       result.scheduledWorkspaceIds.map(
@@ -426,14 +452,16 @@ class UserService extends BaseService {
       }
 
       const tenant = await tenantRepository.findByOwner(userId)
-      if (
-        tenant &&
-        ((await tenantRepository.hasSubAccounts({
-          tenantId: tenant.id,
-          ownerId: userId,
-        })) ||
-          (await tenantRepository.hasWorkspaces(tenant.id)))
-      ) {
+      const [hasSubAccounts, hasTenantWorkspaces] = tenant
+        ? await Promise.all([
+            tenantRepository.hasSubAccounts({
+              tenantId: tenant.id,
+              ownerId: userId,
+            }),
+            tenantRepository.hasWorkspaces(tenant.id),
+          ])
+        : [false, false]
+      if (tenant && (hasSubAccounts || hasTenantWorkspaces)) {
         await userRepository.postponePurge({
           userId,
           until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
@@ -507,7 +535,7 @@ class UserService extends BaseService {
       })
 
       if (outcome === "deleted" && tenant) {
-        await this.invalidateDeletedTenantCaches({
+        await tenantService.invalidateDeletedTenant({
           tenantId: tenant.id,
           ownerId: userId,
           domains: tenantDomains,
@@ -527,21 +555,6 @@ class UserService extends BaseService {
         )
       }
       throw error
-    }
-  }
-
-  private async invalidateDeletedTenantCaches(input: {
-    tenantId: string
-    ownerId: string
-    domains: string[]
-  }): Promise<void> {
-    try {
-      await tenantService.invalidateDeletedTenant(input)
-    } catch (error) {
-      logger.error(
-        { err: error, tenantId: input.tenantId },
-        "account-deletion: failed to invalidate deleted tenant caches",
-      )
     }
   }
 

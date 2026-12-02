@@ -396,6 +396,9 @@ describe("userService reseller account deletion", () => {
     const suspend = vi
       .spyOn(tenantService, "setStatusByOwner")
       .mockResolvedValue()
+    const suspendInTx = vi
+      .spyOn(tenantRepository, "setStatusByOwner")
+      .mockResolvedValue("tenant-1")
     mockTransaction(tenantTransaction({ id: "tenant-1" }))
 
     await expect(
@@ -405,6 +408,11 @@ describe("userService reseller account deletion", () => {
       }),
     ).resolves.toEqual({ scheduledDeletionAt: expect.any(Date) })
 
+    expect(suspendInTx).toHaveBeenCalledWith(
+      "user-1",
+      "suspended",
+      expect.anything(),
+    )
     expect(suspend).toHaveBeenCalledWith("user-1", "suspended")
   })
 

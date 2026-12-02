@@ -10,7 +10,9 @@ type HelpItemData = {
   position?: number
 }
 
-const cacheTag = (tenantId: string) => `tenant-help:${tenantId}`
+export const tenantHelpCacheTag = (tenantId: string) =>
+  `tenant-help:${tenantId}`
+const cacheTag = tenantHelpCacheTag
 
 export const tenantHelpItemService = {
   listByTenant(tenantId: string) {

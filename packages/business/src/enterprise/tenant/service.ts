@@ -7,6 +7,7 @@ import {
 import {
   connectionRepository,
   inboxRepository,
+  userRepository,
 } from "@chatbotx.io/database/repositories"
 import { tenantModel } from "@chatbotx.io/database/schema"
 import { invalidateCacheByTags, withCache } from "@chatbotx.io/redis"
@@ -16,6 +17,8 @@ import { logger } from "../../logger"
 import type { EmailTemplate } from "../../platform/settings"
 import { userQuotaService } from "../../user-quota/service"
 import { workspaceLifecycleService } from "../../workspace-lifecycle/service"
+import { customDomainCacheTags } from "../custom-domain/service"
+import { tenantHelpCacheTag } from "../tenant-help-item/service"
 
 type TenantStatus = "active" | "suspended"
 
@@ -167,10 +170,17 @@ export const tenantService = {
    * concurrent calls are safe.
    */
   async reconcileOwnerEntitlement(ownerId: string): Promise<void> {
-    const [hasWhiteLabel, tenant] = await Promise.all([
+    const [hasWhiteLabel, tenant, deletionRequested] = await Promise.all([
       userQuotaService.hasWhiteLabelEntitlement(ownerId),
       this.findByOwner(ownerId),
+      userRepository.isDeletionRequested(ownerId),
     ])
+
+    // An owner who asked to delete their account must stay suspended: never
+    // reactivate or provision a tenant for them while the purge is pending.
+    if (deletionRequested) {
+      return
+    }
 
     if (hasWhiteLabel) {
       if (!tenant) {
@@ -237,14 +247,26 @@ export const tenantService = {
     ownerId: string
     domains: string[]
   }): Promise<void> {
-    await invalidateCacheByTags([
-      `tenant:${input.tenantId}`,
-      ownerCacheTag(input.ownerId),
-      `tenant-help:${input.tenantId}`,
-      `cd:tenant:${input.tenantId}`,
-      "cd:active:all",
-      ...input.domains.map((domain) => `cd:domain:${domain}`),
-    ])
+    try {
+      await invalidateCacheByTags([
+        `tenant:${input.tenantId}`,
+        ownerCacheTag(input.ownerId),
+        tenantHelpCacheTag(input.tenantId),
+        customDomainCacheTags.tenant(input.tenantId),
+        customDomainCacheTags.active,
+        ...input.domains.map(customDomainCacheTags.domain),
+      ])
+    } catch (error) {
+      logger.error(
+        { err: error, tenantId: input.tenantId },
+        "account-deletion: failed to invalidate deleted tenant caches",
+      )
+    }
+  },
+
+  /** Cache tags busted whenever the tenant owned by `ownerId` changes status. */
+  statusCacheTags(tenantId: string, ownerId: string): string[] {
+    return [`tenant:${tenantId}`, ownerCacheTag(ownerId)]
   },
 
   /**

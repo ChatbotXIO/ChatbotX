@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 const state = {
+  deletionRequested: false,
   hasWhiteLabel: false,
   tenant: null as { status: string } | null,
   activeTenantRows: [] as { ownerId: string | null }[],
@@ -43,6 +44,13 @@ vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
   invalidateCacheByTags: vi.fn(async () => undefined),
 }))
 
+vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  userRepository: {
+    isDeletionRequested: vi.fn(async () => state.deletionRequested),
+  },
+}))
+
 vi.mock("../src/user-quota/service", () => ({
   userQuotaService: {
     hasWhiteLabelEntitlement: vi.fn(async () => state.hasWhiteLabel),
@@ -58,6 +66,7 @@ describe("tenantService.reconcileOwnerEntitlement", () => {
 
   beforeEach(() => {
     state.hasWhiteLabel = false
+    state.deletionRequested = false
     state.tenant = null
     vi.spyOn(tenantService, "findByOwner").mockImplementation(
       () =>
@@ -95,6 +104,18 @@ describe("tenantService.reconcileOwnerEntitlement", () => {
 
     expect(reactivateSpy).toHaveBeenCalledWith("owner-1")
     expect(provisionSpy).not.toHaveBeenCalled()
+    expect(downgradeSpy).not.toHaveBeenCalled()
+  })
+
+  test("owner who requested deletion keeps a suspended tenant suspended", async () => {
+    state.hasWhiteLabel = true
+    state.deletionRequested = true
+    state.tenant = { status: "suspended" }
+
+    await tenantService.reconcileOwnerEntitlement("owner-1")
+
+    expect(provisionSpy).not.toHaveBeenCalled()
+    expect(reactivateSpy).not.toHaveBeenCalled()
     expect(downgradeSpy).not.toHaveBeenCalled()
   })
 
