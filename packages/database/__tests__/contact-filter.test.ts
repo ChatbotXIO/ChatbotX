@@ -4180,6 +4180,71 @@ describe("applyContactFilter — buildContactWhere base", () => {
 })
 
 describe("buildSmartKeywordWhere", () => {
+  test("keeps a single-word name keyword as a flat per-column match", () => {
+    const where = buildSmartKeywordWhere("John", { includeSourceId: false })
+
+    expect(where).toEqual({
+      OR: [
+        { firstName: { ilike: "%john%" } },
+        { lastName: { ilike: "%john%" } },
+      ],
+    })
+  })
+
+  test("requires every word of a multi-word name to match first or last name", () => {
+    const where = buildSmartKeywordWhere("John Smith", {
+      includeSourceId: false,
+    })
+
+    expect(where).toEqual({
+      OR: [
+        {
+          AND: [
+            {
+              OR: [
+                { firstName: { ilike: "%john%" } },
+                { lastName: { ilike: "%john%" } },
+              ],
+            },
+            {
+              OR: [
+                { firstName: { ilike: "%smith%" } },
+                { lastName: { ilike: "%smith%" } },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+  })
+
+  test("collapses extra whitespace between words and escapes each word", () => {
+    const where = buildSmartKeywordWhere("  John \t  50%_off  ", {
+      includeSourceId: false,
+    }) as {
+      OR: Array<{ AND: Array<{ OR: Array<{ firstName: { ilike: string } }> }> }>
+    }
+
+    const words = where.OR[0]?.AND
+    expect(words).toHaveLength(2)
+    expect(words?.[1]?.OR[0]?.firstName.ilike).toBe(likeContains("50%_off"))
+  })
+
+  test("still matches the full multi-word keyword against sourceId", () => {
+    const query = renderContactWhere({
+      workspaceId: "ws-1",
+      ...buildSmartKeywordWhere("John Smith"),
+    })
+
+    expect(query.params).toContain("John Smith")
+  })
+
+  test("routes a phone number with spaces to the phone branch, not names", () => {
+    expect(buildSmartKeywordWhere("0901 234 567")).toEqual({
+      phoneNumber: { ilike: "%0901234567%" },
+    })
+  })
+
   test("searches email-like input by email only when email is visible", () => {
     expect(buildSmartKeywordWhere("john@x.com")).toEqual({
       email: { ilike: "%john@x.com%" },

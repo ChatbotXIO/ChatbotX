@@ -271,6 +271,7 @@ const buildCouponTopicWhere = (
   return {}
 }
 
+const WHITESPACE_PATTERN = /\s+/
 const EMAIL_KEYWORD_PATTERN = /@/
 const PHONE_KEYWORD_PATTERN = /^[+\d\s\-()]+$/
 const PURE_DIGITS_KEYWORD_PATTERN = /^\d+$/
@@ -303,10 +304,28 @@ export const buildSmartKeywordWhere = (
   // When the scope hides email/phone, email- and phone-like inputs fall back
   // here instead of returning {} — an empty where would silently drop the
   // keyword and render a fully unfiltered list.
+  //
+  // A multi-word keyword ("Nguyen Van") often spans firstName and lastName, so
+  // every word must match one of the two columns, in any order. A single word
+  // keeps the plain per-column match.
+  const words = normalizedKeyword.split(WHITESPACE_PATTERN)
   const namesAndSourceIdWhere: ContactWhere = {
     OR: [
-      { firstName: { ilike: likeKeyword } },
-      { lastName: { ilike: likeKeyword } },
+      ...(words.length > 1
+        ? [
+            {
+              AND: words.map((word) => ({
+                OR: [
+                  { firstName: { ilike: likeContains(word) } },
+                  { lastName: { ilike: likeContains(word) } },
+                ],
+              })),
+            },
+          ]
+        : [
+            { firstName: { ilike: likeKeyword } },
+            { lastName: { ilike: likeKeyword } },
+          ]),
       ...(sourceIdWhere ? [sourceIdWhere] : []),
     ],
   }
