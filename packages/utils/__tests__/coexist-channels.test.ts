@@ -30,6 +30,11 @@ describe("isCoexistChannel", () => {
 describe("COEXIST_CHANNELS", () => {
   test("matches coexistChannels.options exactly", () => {
     expect(COEXIST_CHANNELS).toEqual(coexistChannels.options)
-    expect(COEXIST_CHANNELS).toEqual(["whatsapp", "messenger", "instagram"])
+    expect(COEXIST_CHANNELS).toEqual([
+      "whatsapp",
+      "messenger",
+      "instagram",
+      "zaloPersonal",
+    ])
   })
 })
