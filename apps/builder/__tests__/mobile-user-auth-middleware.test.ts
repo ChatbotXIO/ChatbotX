@@ -95,10 +95,12 @@ describe("mobile user auth middleware (/v1/me)", () => {
       ...dbUser,
       deletionRequestedAt: new Date("2026-11-12T00:00:00.000Z"),
       scheduledDeletionAt: new Date("2026-11-13T00:00:00.000Z"),
+      billingClosedAt: new Date("2026-11-12T01:00:00.000Z"),
     } as never)
 
     expect(sessionUser).not.toHaveProperty("deletionRequestedAt")
     expect(sessionUser).not.toHaveProperty("scheduledDeletionAt")
+    expect(sessionUser).not.toHaveProperty("billingClosedAt")
   })
 
   test("never exposes the encrypted connection authorization backup", async () => {

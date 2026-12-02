@@ -12534,7 +12534,10 @@
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Työtilat, jotka poistetaan",
+    "moreWorkspaces": "ja {count} muuta",
     "noWorkspaces": "Et omista yhtään työtilaa.",
     "warningGracePeriod": "Poisto alkaa 24 tunnin lisäajan jälkeen.",
     "warningIrreversible": "Tätä toimintoa ei voi palauttaa.",
@@ -12561,6 +12564,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },

@@ -176,6 +176,20 @@ class WorkspaceService extends BaseService {
     )
   }
 
+  async listTenantSubAccountWorkspaces(props: {
+    limit: number
+    resellerId: string
+  }): Promise<{
+    total: number
+    workspaces: Array<{ id: string; name: string }>
+  }> {
+    const [workspaces, total] = await Promise.all([
+      workspaceRepository.listTenantSubAccountWorkspaces(props),
+      workspaceRepository.countTenantSubAccountWorkspaces(props),
+    ])
+    return { total, workspaces }
+  }
+
   async findActiveByOwner(props: {
     ownerId: string
     tx?: DatabaseClient

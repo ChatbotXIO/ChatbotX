@@ -159,6 +159,39 @@ class UserRepository {
     return Boolean(row?.at)
   }
 
+  /** True once billing was closed for this user's deletion request. */
+  async isBillingClosed(userId: string): Promise<boolean> {
+    const [row] = await db
+      .select({ at: userModel.billingClosedAt })
+      .from(userModel)
+      .where(eq(userModel.id, userId))
+      .limit(1)
+    return Boolean(row?.at)
+  }
+
+  /**
+   * Stamps `billingClosedAt` on a user who asked for deletion, keeping the
+   * first stamp. Returns false when the user is gone or never asked.
+   */
+  async markBillingClosed(input: {
+    userId: string
+    closedAt: Date
+  }): Promise<boolean> {
+    const rows = await db
+      .update(userModel)
+      .set({
+        billingClosedAt: sql`COALESCE(${userModel.billingClosedAt}, ${input.closedAt})`,
+      })
+      .where(
+        and(
+          eq(userModel.id, input.userId),
+          isNotNull(userModel.deletionRequestedAt),
+        ),
+      )
+      .returning({ id: userModel.id })
+    return rows.length > 0
+  }
+
   async markDeletionRequested(
     input: {
       userId: string

@@ -12550,7 +12550,10 @@
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Tài khoản reseller, các workspace bạn sở hữu và mọi sub-account thuộc reseller của bạn sẽ bị xoá.",
+    "warningReseller": "Tất cả sub-account của reseller và toàn bộ dữ liệu của họ (workspace, liên hệ, hội thoại, kênh...) sẽ bị xoá vĩnh viễn. Người dùng sub-account sẽ mất quyền truy cập.",
     "workspacesTitle": "Không gian làm việc sẽ bị xoá",
+    "moreWorkspaces": "và {count} workspace khác",
     "noWorkspaces": "Bạn không sở hữu không gian làm việc nào.",
     "warningGracePeriod": "Việc xoá bắt đầu sau thời gian ân hạn 24 giờ.",
     "warningIrreversible": "Không thể khôi phục thao tác này.",
@@ -12577,6 +12580,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Xoá tài khoản của bạn, {count, plural, =0 {0 workspace} one {# workspace} other {# workspace}} bạn sở hữu và mọi sub-account thuộc reseller của bạn cùng toàn bộ dữ liệu của họ.",
       "openSettings": "Delete account"
     }
   },

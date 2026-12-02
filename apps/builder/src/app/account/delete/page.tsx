@@ -1,3 +1,4 @@
+import { tenantService, workspaceService } from "@chatbotx.io/business"
 import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
@@ -56,10 +57,23 @@ export default async function AccountDeletionPage({
     redirect("/auth/sign-in")
   }
 
-  const ownedWorkspaces = getOwnedWorkspaces({
+  const ownWorkspaces = getOwnedWorkspaces({
     allWorkspaceMembers: userAndWorkspaces.allWorkspaceMembers,
     userId: userAndWorkspaces.user.id,
   })
+
+  const isReseller = Boolean(
+    await tenantService.findByOwner(userAndWorkspaces.user.id),
+  )
+
+  const subAccounts = isReseller
+    ? await workspaceService.listTenantSubAccountWorkspaces({
+        limit: 3,
+        resellerId: userAndWorkspaces.user.id,
+      })
+    : { total: 0, workspaces: [] }
+  const ownedWorkspaces = [...ownWorkspaces, ...subAccounts.workspaces]
+  const totalWorkspaces = ownWorkspaces.length + subAccounts.total
 
   return (
     <AccountDeletionShell>
@@ -70,14 +84,20 @@ export default async function AccountDeletionPage({
           </div>
           <div className="space-y-1">
             <CardTitle>{t("title")}</CardTitle>
-            <CardDescription>{t("description")}</CardDescription>
+            <CardDescription>
+              {t(isReseller ? "resellerDescription" : "description")}
+            </CardDescription>
             <p className="text-muted-foreground text-sm">
               {t("signedInAs", { email: userAndWorkspaces.user.email })}
             </p>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          <AccountDeletionDetails ownedWorkspaces={ownedWorkspaces} />
+          <AccountDeletionDetails
+            isReseller={isReseller}
+            ownedWorkspaces={ownedWorkspaces}
+            totalWorkspaces={totalWorkspaces}
+          />
           <Separator />
           <AccountDeletionForm />
         </CardContent>

@@ -35,9 +35,11 @@ import type { UserModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
 import type { AuthValue } from "@chatbotx.io/sdk"
+import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
+import { isCloud } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
@@ -323,9 +325,44 @@ class UserService extends BaseService {
     await workspaceMemberService.finalizeAccountDeletionMembershipRemovals(
       result.removedMembers,
     )
+    await this.requestBillingClosure(props.userId)
     return {
       scheduledDeletionAt: result.scheduledDeletionAt,
     }
+  }
+
+  /**
+   * On cloud, asks the enterprise quota-worker to cancel the user's
+   * subscription (immediately, no refund) and stamp `billingClosedAt`. Best
+   * effort: the purge gate re-requests it until the stamp exists.
+   */
+  private async requestBillingClosure(userId: string): Promise<void> {
+    if (!isCloud()) {
+      return
+    }
+    try {
+      await quotaQueue.add(QuotaJobAction.closeBillingForDeletedUser, {
+        type: QuotaJobAction.closeBillingForDeletedUser,
+        data: { userId },
+      })
+    } catch (error) {
+      logger.error(
+        { err: error, userId },
+        "account-deletion: failed to request billing closure",
+      )
+    }
+  }
+
+  /**
+   * Called by the enterprise quota-worker once every subscription of a user
+   * who asked for deletion is canceled. Returns false when the user is gone or
+   * never asked for deletion.
+   */
+  async markBillingClosed(userId: string): Promise<boolean> {
+    return await userRepository.markBillingClosed({
+      userId,
+      closedAt: new Date(),
+    })
   }
 
   async listDueDeletedUserIds(props?: {
@@ -399,6 +436,18 @@ class UserService extends BaseService {
     const deletionRequestedAt = user.deletionRequestedAt
 
     try {
+      // Billing lives in the enterprise control plane. Purging first would
+      // leave the subscription charging a deleted user, and would cascade away
+      // the usage and the reseller's Stripe key needed to close it.
+      if (isCloud() && !(await userRepository.isBillingClosed(userId))) {
+        await this.requestBillingClosure(userId)
+        await userRepository.postponePurge({
+          userId,
+          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
+        })
+        return "pending"
+      }
+
       const ownedWorkspaces = await workspaceRepository.listByOwner({
         ownerId: userId,
       })

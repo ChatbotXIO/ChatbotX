@@ -30,6 +30,9 @@ export const userModel = pgTable(
     mustChangePassword: boolean().default(false).notNull(),
     deletionRequestedAt: timestamp(timestampConfig),
     scheduledDeletionAt: timestamp(timestampConfig),
+    // Set by the enterprise billing worker once every subscription of a user
+    // who asked for deletion is canceled; on cloud the purge waits for it.
+    billingClosedAt: timestamp(timestampConfig),
     // Backup of the user's latest provider authorization (one encrypted entry
     // per provider), kept independently of Connection/channel rows. Nullable,
     // no default: existing rows need no rewrite.

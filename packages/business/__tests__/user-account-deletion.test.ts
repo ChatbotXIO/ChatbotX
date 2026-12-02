@@ -16,6 +16,7 @@ import {
   userRepository,
   workspaceRepository,
 } from "@chatbotx.io/database/repositories"
+import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { tenantService } from "../src/enterprise/tenant/service"
 import { resourceDeletionLogService } from "../src/resource-deletion-log/service"
@@ -540,6 +541,149 @@ describe("userService reseller account deletion", () => {
       tenantId: "tenant-1",
       ownerId: "user-1",
       domains: ["chat.acme.com"],
+    })
+  })
+})
+
+describe("account deletion billing closure", () => {
+  beforeEach(() => {
+    vi.spyOn(tenantRepository, "findByOwner").mockResolvedValue(undefined)
+    vi.spyOn(userRepository, "postponePurge").mockResolvedValue()
+    vi.spyOn(quotaQueue, "add").mockResolvedValue("" as never)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  const stubRepeatedRequest = () => {
+    vi.spyOn(userRepository, "findForAccountDeletion").mockResolvedValue(
+      dueUser as never,
+    )
+    vi.spyOn(
+      userRepository,
+      "clearConnectionAuthorizations",
+    ).mockResolvedValue()
+    vi.spyOn(
+      workspaceMemberService,
+      "finalizeAccountDeletionMembershipRemovals",
+    ).mockResolvedValue()
+    mockTransaction()
+  }
+
+  test("on cloud, a deletion request asks the quota worker to close billing", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "cloud")
+    stubRepeatedRequest()
+
+    await userService.requestAccountDeletion({
+      actor: { userId: "user-1" },
+      userId: "user-1",
+    })
+
+    expect(quotaQueue.add).toHaveBeenCalledWith(
+      QuotaJobAction.closeBillingForDeletedUser,
+      {
+        type: QuotaJobAction.closeBillingForDeletedUser,
+        data: { userId: "user-1" },
+      },
+    )
+  })
+
+  test("a failed enqueue does not fail the deletion request", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "cloud")
+    stubRepeatedRequest()
+    vi.mocked(quotaQueue.add).mockRejectedValue(new Error("redis down"))
+
+    await expect(
+      userService.requestAccountDeletion({
+        actor: { userId: "user-1" },
+        userId: "user-1",
+      }),
+    ).resolves.toEqual({ scheduledDeletionAt: dueUser.scheduledDeletionAt })
+  })
+
+  test("off cloud, no billing job is requested", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "community")
+    stubRepeatedRequest()
+
+    await userService.requestAccountDeletion({
+      actor: { userId: "user-1" },
+      userId: "user-1",
+    })
+
+    expect(quotaQueue.add).not.toHaveBeenCalled()
+  })
+
+  test("on cloud, keeps a due user pending and re-requests closure until billing is closed", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "cloud")
+    vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
+    vi.spyOn(userRepository, "isBillingClosed").mockResolvedValue(false)
+    const listByOwner = vi.spyOn(workspaceRepository, "listByOwner")
+    const deleteIfDue = vi.spyOn(userRepository, "deleteIfDue")
+
+    await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
+      "pending",
+    )
+
+    expect(quotaQueue.add).toHaveBeenCalledWith(
+      QuotaJobAction.closeBillingForDeletedUser,
+      expect.objectContaining({ data: { userId: "user-1" } }),
+    )
+    expect(userRepository.postponePurge).toHaveBeenCalledWith({
+      userId: "user-1",
+      until: new Date("2026-11-12T13:00:00.000Z"),
+    })
+    expect(listByOwner).not.toHaveBeenCalled()
+    expect(deleteIfDue).not.toHaveBeenCalled()
+  })
+
+  test("on cloud, purges once billing is closed", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "cloud")
+    vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
+    vi.spyOn(userRepository, "isBillingClosed").mockResolvedValue(true)
+    vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
+    vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+    vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
+    vi.spyOn(resourceDeletionLogService, "findPendingId").mockResolvedValue(
+      "log-1",
+    )
+    vi.spyOn(resourceDeletionLogService, "completePending").mockResolvedValue()
+    mockTransaction()
+
+    await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
+      "deleted",
+    )
+    expect(quotaQueue.add).not.toHaveBeenCalled()
+  })
+
+  test("off cloud, the purge never waits on billing", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "community")
+    vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
+    const isBillingClosed = vi.spyOn(userRepository, "isBillingClosed")
+    vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
+    vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+    vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
+    vi.spyOn(resourceDeletionLogService, "findPendingId").mockResolvedValue(
+      "log-1",
+    )
+    vi.spyOn(resourceDeletionLogService, "completePending").mockResolvedValue()
+    mockTransaction()
+
+    await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
+      "deleted",
+    )
+    expect(isBillingClosed).not.toHaveBeenCalled()
+  })
+
+  test("markBillingClosed stamps the user through the repository", async () => {
+    const markBillingClosed = vi
+      .spyOn(userRepository, "markBillingClosed")
+      .mockResolvedValue(true)
+
+    await expect(userService.markBillingClosed("user-1")).resolves.toBe(true)
+    expect(markBillingClosed).toHaveBeenCalledWith({
+      userId: "user-1",
+      closedAt: new Date("2026-11-12T12:00:00.000Z"),
     })
   })
 })

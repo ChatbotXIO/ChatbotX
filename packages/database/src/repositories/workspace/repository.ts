@@ -1,14 +1,21 @@
 import {
   and,
   asc,
+  count,
   type DatabaseClient,
   db,
   eq,
   isNull,
+  ne,
   notExists,
   sql,
 } from "../../client"
-import { inboxModel, workspaceModel } from "../../schema"
+import {
+  inboxModel,
+  tenantModel,
+  userModel,
+  workspaceModel,
+} from "../../schema"
 import type { WorkspaceModel } from "../../types"
 
 /** What a workspace deletion request needs from the locked row. */
@@ -155,5 +162,46 @@ export const workspaceRepository = {
       .from(workspaceModel)
       .where(eq(workspaceModel.ownerId, input.ownerId))
       .orderBy(asc(workspaceModel.id))
+  },
+
+  /**
+   * Workspaces owned by the sub-accounts (users of the tenant) of a reseller,
+   * excluding the reseller's own. Deleting the reseller schedules all of them.
+   */
+  async listTenantSubAccountWorkspaces(
+    input: { limit: number; resellerId: string },
+    tx: DatabaseClient = db,
+  ): Promise<Array<{ id: string; name: string }>> {
+    return await tx
+      .select({ id: workspaceModel.id, name: workspaceModel.name })
+      .from(workspaceModel)
+      .innerJoin(userModel, eq(userModel.id, workspaceModel.ownerId))
+      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
+      .where(
+        and(
+          eq(tenantModel.ownerId, input.resellerId),
+          ne(userModel.id, input.resellerId),
+        ),
+      )
+      .orderBy(asc(workspaceModel.id))
+      .limit(input.limit)
+  },
+
+  async countTenantSubAccountWorkspaces(
+    input: { resellerId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const [row] = await tx
+      .select({ total: count() })
+      .from(workspaceModel)
+      .innerJoin(userModel, eq(userModel.id, workspaceModel.ownerId))
+      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
+      .where(
+        and(
+          eq(tenantModel.ownerId, input.resellerId),
+          ne(userModel.id, input.resellerId),
+        ),
+      )
+    return row?.total ?? 0
   },
 }
