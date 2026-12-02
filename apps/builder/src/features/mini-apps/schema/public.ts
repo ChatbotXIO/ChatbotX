@@ -87,7 +87,7 @@ export const miniAppSummaryPublicResource = z.object({
   publicUrl: z
     .string()
     .describe(
-      "Public link that renders the Mini App on the web, for any channel. Send it from a flow as-is: `{{mini_app_token}}` is filled per contact so answers are attributed; opened elsewhere it works anonymously.",
+      "Short public link that renders the Mini App on the web, for any channel: `<origin>/ma/{{mini_app_code:<id>}}`. Send it from a flow as-is: the variable is filled per contact with a 10-character code and the link redirects to the Mini App with a signed token, so answers are attributed; opened elsewhere it works anonymously. In a Messenger template URL button, use the Mini App button instead (it needs the token form).",
     ),
   createdAt: z.date(),
   updatedAt: z.date(),

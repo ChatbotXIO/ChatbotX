@@ -8,11 +8,11 @@ import { contactInboxService } from "../contact-inbox/service"
 import { notFoundException } from "../errors"
 import { logger } from "../logger"
 import { encodeRef } from "../referral/utils"
+import { issueShortLinkCode } from "../short-link"
 import {
   type LeaderboardPublicEntry,
   leaderboardRankingService,
 } from "./ranking"
-import { issueLeaderboardViewCode } from "./view-link"
 
 export const LEADERBOARD_PUBLIC_TOP_SIZE = 50
 
@@ -50,8 +50,9 @@ export async function issueLeaderboardViewCodeForContact(input: {
   if (!contactInbox) {
     return null
   }
-  return await issueLeaderboardViewCode({
-    leaderboard: input.leaderboard,
+  return await issueShortLinkCode({
+    target: { kind: "leaderboard", id: input.leaderboard.id },
+    workspaceId: input.leaderboard.workspaceId,
     contactId: input.contactId,
     contactInboxId: contactInbox.id,
   })

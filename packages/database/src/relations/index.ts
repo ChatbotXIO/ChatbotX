@@ -132,7 +132,6 @@ import { integrationZaloPersonalRelations } from "./integration-zalo-personal"
 import { leaderboardRelations } from "./leaderboard"
 import { leaderboardAuditLogRelations } from "./leaderboard-audit-log"
 import { leaderboardParticipantRelations } from "./leaderboard-participant"
-import { leaderboardViewLinkRelations } from "./leaderboard-view-link"
 import { magicLinkRelations } from "./magic-link"
 import { mediaLibraryFileRelations } from "./media-library-file"
 import { mediaLibraryFolderRelations } from "./media-library-folder"
@@ -171,6 +170,7 @@ import { savedReplyImageRelations } from "./saved-reply-image"
 import { sequenceRelations } from "./sequence"
 import { sequenceDispatchRelations } from "./sequence-dispatch"
 import { sequenceStepRelations } from "./sequence-step"
+import { shortLinkRelations } from "./short-link"
 import { socialAccountRelations } from "./social-account"
 import { socialPostRelations } from "./social-post"
 import { socialPostFeedRelations } from "./social-post-feed"
@@ -418,7 +418,7 @@ export const relations = {
   ...leaderboardRelations,
   ...leaderboardParticipantRelations,
   ...leaderboardAuditLogRelations,
-  ...leaderboardViewLinkRelations,
+  ...shortLinkRelations,
   ...workingHoursRelations,
   ...analyticsAgentResponseEventRelations,
   ...pipelineRelations,

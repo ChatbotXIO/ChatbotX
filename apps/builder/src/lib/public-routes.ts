@@ -17,8 +17,11 @@ export const PUBLIC_ROUTES = [
   "/minigames",
   // Public leaderboard page; the personal bar is attributed only via a signed token.
   "/leaderboards",
-  // Short personal leaderboard link (`/lb/<code>`); the code stands in for the token.
+  // Short personal tool links (`/lb/`, `/mg/`, `/ma/<code>`): each redirects to
+  // the public page above with a token minted from the code.
   "/lb",
+  "/mg",
+  "/ma",
   // Public Mini App runner; submissions are attributed only via a signed token.
   "/mini-apps",
   // Invitation codes are enrollment capabilities; accepting still requires a session.

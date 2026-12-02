@@ -67,7 +67,7 @@ vi.mock("@/features/mini-apps/lib/delete-mini-apps", () => ({
   deleteMiniApps,
 }))
 vi.mock("@/features/mini-apps/lib/public-url", () => ({
-  buildMiniAppPublicUrl: (id: string) => `url:${id}`,
+  buildMiniAppShortUrl: (id: string) => `url:${id}`,
 }))
 vi.mock("@/lib/log", () => ({ logger: { warn: vi.fn(), error: vi.fn() } }))
 vi.mock("@/lib/rate-limit/api-rate-limit", () => ({ assertApiNotRateLimited }))

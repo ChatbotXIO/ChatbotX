@@ -85,6 +85,17 @@ describe("rewriteResourceLinksDeep", () => {
     })
   })
 
+  test("the short minigame and Mini App variables follow their copied tools", () => {
+    expect(
+      rewriteResourceLinksDeep(
+        "https://x.io/mg/{{minigame_code:13}} https://x.io/ma/{{mini_app_code:14}}",
+        context,
+      ),
+    ).toBe(
+      "https://x.io/mg/{{minigame_code:23}} https://x.io/ma/{{mini_app_code:24}}",
+    )
+  })
+
   test("a link to a tool that did not come along is left as written and reported", () => {
     const unresolved = vi.fn()
     const text =
@@ -134,12 +145,18 @@ describe("collectResourceLinkDependencies", () => {
     ])
   })
 
-  test("a {{leaderboard_code:<id>}} token pulls its leaderboard in", () => {
+  test("a short-link variable pulls its tool in", () => {
     expect(
       collectResourceLinkDependencies(
-        "https://x.io/lb/{{leaderboard_code:15}}",
+        "https://x.io/lb/{{leaderboard_code:15}} https://x.io/mg/{{minigame_code:13}} https://x.io/ma/{{mini_app_code:14}}",
       ),
-    ).toEqual([{ category: "leaderboards", sourceId: "15" }])
+    ).toEqual(
+      expect.arrayContaining([
+        { category: "leaderboards", sourceId: "15" },
+        { category: "minigames", sourceId: "13" },
+        { category: "miniApps", sourceId: "14" },
+      ]),
+    )
   })
 
   test("an id past the bigint range is ignored, and one scan is capped", () => {

@@ -175,7 +175,8 @@ before the builder.
   the copy and drops its Redis ranking after the commit (the public delete is soft).
 - Public links to these tools in copied text are rewritten like the G1 tools'
   (`minigames?minigameId=`, `mini-apps?id=`, `leaderboards?leaderboardId=`, tokens kept),
-  and the short leaderboard link's `{{leaderboard_code:<id>}}` follows the copied leaderboard.
+  and the short links' `{{leaderboard_code:<id>}}` / `{{minigame_code:<id>}}` / `{{mini_app_code:<id>}}`
+  follow the copied tool (`docs/short-links.md`).
 
 ### Ecommerce extras (opening hours, vendors, discount codes, store settings)
 

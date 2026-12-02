@@ -1356,7 +1356,7 @@ chatbotx leaderboards start add <id>                    # Resume a paused leader
 chatbotx leaderboards finish add <id>                   # Freeze scores (also automatic at endsAt)
 chatbotx leaderboards reset-point add <id>              # Danger: every score → 0 (active only)
 chatbotx leaderboards top list <id>                     # [--limit] current top N with names
-chatbotx leaderboards view-link list <id>               # [--contactId] public page URL (signed for that contact when given)
+chatbotx leaderboards view-link list <id>               # [--contactId] short public link /lb/<code> (that contact's code when given)
 chatbotx leaderboards export add <id>                   # Queue participants CSV → fileId
 chatbotx leaderboards find-by-exports <fileId>          # Export status + downloadUrl
 chatbotx leaderboards trigger-reward add <id>           # Send the reward flow to the top N (finished only, once)

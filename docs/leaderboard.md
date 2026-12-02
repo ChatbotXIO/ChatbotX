@@ -137,23 +137,8 @@ only through a signed view token.
 ## Short personal link (`/lb/<code>`)
 
 The link the builder copies, the welcome flow sends and `leaderboards.getViewLink`
-returns is `<origin>/lb/{{leaderboard_code:<leaderboardId>}}`. When a flow sends
-it, the variable is filled with a 10-character base62 code stored in
-`LeaderboardViewLink`, one row per (leaderboard, contact inbox): every send
-reuses the same code and pushes `expiresAt` 30 days forward. `/lb/<code>` mints
-the signed view token server-side and renders the same page as
-`/leaderboards`, so the long token never travels in a message (it used to be
-~500 characters, which made contacts wary of tapping it).
-
-- No channel identity at send time → the variable fills the leaderboard id and
-  `/lb/<id>` opens the board without a personal bar; so does an unfilled
-  `{{leaderboard_code:<id>}}` or an expired code.
-- The contact is read from the contact inbox when the link is opened, so a
-  link sent before a contact merge follows the surviving contact.
-- The older `/leaderboards?leaderboardId=<id>&token={{leaderboard_view_token}}`
-  link keeps working for flows that already hold it.
-- Rows go with their leaderboard (template uninstall drains them in batches),
-  contact inbox, contact or workspace (drained by the workspace purge).
+returns is `<short>/lb/{{leaderboard_code:<leaderboardId>}}`; it redirects to
+this page with a freshly signed view token. See `docs/short-links.md`.
 
 ## Webhook trust for scoring sources
 

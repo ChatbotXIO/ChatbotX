@@ -767,7 +767,11 @@ const miniAppDependents = withProbedKind(
 const miniAppHandler: ResourceUninstallHandler = {
   ...drainTables({
     parentColumn: "miniAppId",
-    tables: ["MiniAppSubmission", "MiniAppUpload"],
+    tables: [
+      "MiniAppSubmission",
+      "MiniAppUpload",
+      { table: "ShortLink", primaryKey: ["code"] },
+    ],
   }),
   ...flagHandlers(miniAppModel, { key: "enabled", frozen: false }),
   protectedDependents: miniAppDependents,
@@ -780,8 +784,12 @@ const miniAppHandler: ResourceUninstallHandler = {
 const minigameHandler: ResourceUninstallHandler = {
   ...drainTables({
     parentColumn: "minigameId",
-    tables: ["MinigamePlay", "MinigameContact"],
-    // Neither table carries a workspaceId; the minigame ids are the workspace's.
+    tables: [
+      "MinigamePlay",
+      "MinigameContact",
+      { table: "ShortLink", primaryKey: ["code"] },
+    ],
+    // Plays and players carry no workspaceId; the minigame ids are the workspace's.
     workspaceScoped: false,
   }),
   ...flagHandlers(minigameModel, { key: "enabled", frozen: false }),
@@ -826,7 +834,7 @@ const minigameHandler: ResourceUninstallHandler = {
 const leaderboardHandler: ResourceUninstallHandler = {
   ...drainTables({
     parentColumn: "leaderboardId",
-    // Participants, short view links (composite keys) and the audit log are
+    // Participants (composite key), short links and the audit log are
     // drained too: left to the parent's ON DELETE CASCADE they would be one
     // unbounded delete under the uninstall's statement timeout, rolled back
     // on every retry.
@@ -837,10 +845,7 @@ const leaderboardHandler: ResourceUninstallHandler = {
         primaryKey: ["leaderboardId", "contactId"],
       },
       "LeaderboardAuditLog",
-      {
-        table: "LeaderboardViewLink",
-        primaryKey: ["leaderboardId", "contactInboxId"],
-      },
+      { table: "ShortLink", primaryKey: ["code"] },
     ],
   }),
   // A paused campaign takes no new score while it drains.

@@ -60,7 +60,11 @@ const COUPON_PREFIX = "coupon:"
 const BOT_FIELD_PREFIX = "bot_field:"
 const PIPELINE_PREFIX = "pipelines."
 const RAW_PREFIX = "raw:"
-const LEADERBOARD_CODE_PREFIX = "leaderboard_code:"
+const SHORT_LINK_PREFIXES = [
+  "leaderboard_code:",
+  "minigame_code:",
+  "mini_app_code:",
+]
 
 export type ManifestReferences = {
   tagIds: Set<string>
@@ -84,7 +88,7 @@ export type ManifestReferences = {
  * The custom-field name a `{{token}}` addresses, or `null` when the token is
  * something else. Mirrors the runtime's resolver order
  * (`variables/src/contact-variable.ts`): a system field wins over a custom
- * field of the same name, and coupon / pipeline / bot-field / leaderboard-code
+ * field of the same name, and coupon / pipeline / bot-field / short-link
  * tokens never reach the custom-field resolver.
  */
 export const customFieldNameFromToken = (token: string): string | null => {
@@ -93,7 +97,7 @@ export const customFieldNameFromToken = (token: string): string | null => {
     name.startsWith(COUPON_PREFIX) ||
     name.startsWith(BOT_FIELD_PREFIX) ||
     name.startsWith(PIPELINE_PREFIX) ||
-    name.startsWith(LEADERBOARD_CODE_PREFIX)
+    SHORT_LINK_PREFIXES.some((prefix) => name.startsWith(prefix))
   ) {
     return null
   }

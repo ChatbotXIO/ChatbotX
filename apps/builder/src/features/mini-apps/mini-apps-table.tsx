@@ -51,7 +51,7 @@ import { PublishWhatsappDialog } from "./components/publish-whatsapp-dialog"
 import { WhatsappPublicationBadge } from "./components/whatsapp-publication-badge"
 import { CreateMiniAppDialog } from "./create-mini-app-dialog"
 import { DeleteMiniAppsDialog } from "./delete-mini-apps-dialog"
-import { buildMiniAppPublicUrl } from "./lib/public-url"
+import { buildMiniAppShortUrl } from "./lib/public-url"
 import { miniAppEditPath, miniAppSubmissionsPath } from "./lib/routes"
 import type { listMiniApps, WhatsappPublishTarget } from "./queries"
 
@@ -143,7 +143,7 @@ function MiniAppRowActions({
           {t("miniApps.table.copyJson")}
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={() => handleCopy(buildMiniAppPublicUrl(miniAppId))}
+          onClick={() => handleCopy(buildMiniAppShortUrl(miniAppId))}
         >
           <LinkIcon />
           {t("actions.copyUrl")}

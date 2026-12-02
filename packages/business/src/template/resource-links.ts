@@ -68,6 +68,8 @@ const MINI_APP_LINK_PATTERN = /mini-apps\?id=(\d+)/g
 const LEADERBOARD_LINK_PATTERN = /leaderboards\?leaderboardId=(\d+)/g
 const LEADERBOARD_CODE_TOKEN_PATTERN =
   /\{\{\s*leaderboard_code:\s*(\d+)\s*\}\}/g
+const MINIGAME_CODE_TOKEN_PATTERN = /\{\{\s*minigame_code:\s*(\d+)\s*\}\}/g
+const MINI_APP_CODE_TOKEN_PATTERN = /\{\{\s*mini_app_code:\s*(\d+)\s*\}\}/g
 
 /**
  * Links a flow, keyword, trigger or other copied text can hold that carry a
@@ -165,6 +167,28 @@ export const RESOURCE_LINK_PATTERNS: readonly ResourceLinkPattern[] = [
     rewrite: ([, id], context) => {
       const target = context.idMaps.leaderboard?.get(id)
       return target === undefined ? null : `{{leaderboard_code:${target}}}`
+    },
+  },
+  {
+    // `<origin>/mg/{{minigame_code:<id>}}`: the short personal play link.
+    kind: "minigame",
+    match: MINIGAME_CODE_TOKEN_PATTERN,
+    dependencyCategory: "minigames",
+    reportsUnresolved: true,
+    rewrite: ([, id], context) => {
+      const target = context.idMaps.minigame?.get(id)
+      return target === undefined ? null : `{{minigame_code:${target}}}`
+    },
+  },
+  {
+    // `<origin>/ma/{{mini_app_code:<id>}}`: the short personal Mini App link.
+    kind: "miniApp",
+    match: MINI_APP_CODE_TOKEN_PATTERN,
+    dependencyCategory: "miniApps",
+    reportsUnresolved: true,
+    rewrite: ([, id], context) => {
+      const target = context.idMaps.miniApp?.get(id)
+      return target === undefined ? null : `{{mini_app_code:${target}}}`
     },
   },
   {
