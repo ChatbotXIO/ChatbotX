@@ -5,11 +5,11 @@ import {
   db,
   eq,
   gt,
-  inArray,
   isNotNull,
   isNull,
   isUniqueViolationError,
   lte,
+  ne,
   sql,
 } from "../../client"
 import type {
@@ -129,43 +129,24 @@ class UserRepository {
    * Sub-accounts of a reseller tenant whose owner has asked for account
    * deletion but who have not been scheduled themselves. The owner is excluded.
    */
-  async listTenantSubAccountsAwaitingDeletion(input: {
-    limit: number
-  }): Promise<Array<{ userId: string; ownerId: string }>> {
-    // Step 1: the (small) set of tenants whose owner asked for deletion.
+  async listTenantSubAccountsAwaitingDeletion(
+    input: { limit: number },
+    client: DatabaseClient = db,
+  ): Promise<Array<{ userId: string; ownerId: string }>> {
     const owner = alias(userModel, "tenantOwner")
-    const tenants = await db
-      .select({ tenantId: tenantModel.id, ownerId: owner.id })
-      .from(tenantModel)
-      .innerJoin(owner, eq(owner.id, tenantModel.ownerId))
-      .where(isNotNull(owner.deletionRequestedAt))
-    if (tenants.length === 0) {
-      return []
-    }
-
-    const ownerByTenant = new Map(
-      tenants.map((row) => [row.tenantId, row.ownerId]),
-    )
-    // Step 2: their not-yet-scheduled users, via User_tenantId_idx.
-    const rows = await db
-      .select({ userId: userModel.id, tenantId: userModel.tenantId })
+    return await client
+      .select({ userId: userModel.id, ownerId: owner.id })
       .from(userModel)
+      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
+      .innerJoin(owner, eq(owner.id, tenantModel.ownerId))
       .where(
         and(
-          inArray(userModel.tenantId, [...ownerByTenant.keys()]),
+          isNotNull(owner.deletionRequestedAt),
           isNull(userModel.deletionRequestedAt),
+          ne(userModel.id, owner.id),
         ),
       )
-      .orderBy(userModel.id)
-      .limit(input.limit + tenants.length)
-    const result: Array<{ userId: string; ownerId: string }> = []
-    for (const row of rows) {
-      const ownerId = row.tenantId ? ownerByTenant.get(row.tenantId) : undefined
-      if (ownerId && ownerId !== row.userId) {
-        result.push({ userId: row.userId, ownerId })
-      }
-    }
-    return result.slice(0, input.limit)
+      .limit(input.limit)
   }
 
   /** True once the user has asked for account deletion. */

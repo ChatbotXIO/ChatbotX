@@ -17,7 +17,7 @@ export const customDomainService = {
         db.query.customDomainModel.findFirst({
           where: { domain, status: "active" },
         }),
-      { tags: [`cd:domain:${domain}`] },
+      { tags: [customDomainCacheTags.domain(domain)] },
     )
   },
 
@@ -37,7 +37,7 @@ export const customDomainService = {
           where: { status: "active" },
           columns: { domain: true },
         }),
-      { tags: ["cd:active:all"], ttl: 60 },
+      { tags: [customDomainCacheTags.active], ttl: 60 },
     )
     return rows.map((row) => row.domain)
   },
@@ -50,8 +50,9 @@ export const customDomainService = {
           where: { tenantId },
         }),
       {
-        tags: [`cd:tenant:${tenantId}`],
-        dynamicTags: (results) => results.map((r) => `cd:domain:${r.domain}`),
+        tags: [customDomainCacheTags.tenant(tenantId)],
+        dynamicTags: (results) =>
+          results.map((r) => customDomainCacheTags.domain(r.domain)),
       },
     )
   },
@@ -68,8 +69,9 @@ export const customDomainService = {
           where: { tenantId, status: "active" },
         }),
       {
-        tags: [`cd:tenant:${tenantId}`],
-        dynamicTags: (result) => (result ? [`cd:domain:${result.domain}`] : []),
+        tags: [customDomainCacheTags.tenant(tenantId)],
+        dynamicTags: (result) =>
+          result ? [customDomainCacheTags.domain(result.domain)] : [],
       },
     )
   },

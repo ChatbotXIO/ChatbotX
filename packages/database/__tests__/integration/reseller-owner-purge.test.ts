@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import type { DatabaseClient } from "../../src/client"
 import { relations } from "../../src/relations"
 import { tenantRepository } from "../../src/repositories/tenant/repository"
+import { userRepository } from "../../src/repositories/user/repository"
 // biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
 import * as schema from "../../src/schema"
 import { realDatabaseUrl } from "./database-url"
@@ -126,6 +127,73 @@ describe.skipIf(!databaseUrl)("reseller owner purge against Postgres", () => {
       ).resolves.toBe(tenant.id)
       const row = await tenantRepository.findById(tenant.id, tx)
       expect(row?.status).toBe("suspended")
+    })
+  })
+
+  test("listTenantSubAccountsAwaitingDeletion skips the owner and already-requested users", async () => {
+    await withRolledBackTransaction(client, async (tx) => {
+      const suffix = `${Date.now()}-${Math.random()}`
+      const [owner] = await tx
+        .insert(schema.userModel)
+        .values({
+          email: `sweep-owner-${suffix}@example.test`,
+          deletionRequestedAt: new Date(),
+        })
+        .returning({ id: schema.userModel.id })
+      const [tenant] = await tx
+        .insert(schema.tenantModel)
+        .values({ ownerId: owner.id })
+        .returning({ id: schema.tenantModel.id })
+      await tx
+        .update(schema.userModel)
+        .set({ tenantId: tenant.id })
+        .where(eq(schema.userModel.id, owner.id))
+      const [pending] = await tx
+        .insert(schema.userModel)
+        .values({
+          email: `sweep-pending-${suffix}@example.test`,
+          tenantId: tenant.id,
+        })
+        .returning({ id: schema.userModel.id })
+      await tx.insert(schema.userModel).values({
+        email: `sweep-requested-${suffix}@example.test`,
+        tenantId: tenant.id,
+        deletionRequestedAt: new Date(),
+      })
+
+      const rows = await userRepository.listTenantSubAccountsAwaitingDeletion(
+        { limit: 1000 },
+        tx,
+      )
+      expect(rows.filter((row) => row.ownerId === owner.id)).toEqual([
+        { userId: pending.id, ownerId: owner.id },
+      ])
+    })
+  })
+
+  test("hasDependents is true for a sub-account and false when empty", async () => {
+    await withRolledBackTransaction(client, async (tx) => {
+      const suffix = `${Date.now()}-${Math.random()}`
+      const [owner] = await tx
+        .insert(schema.userModel)
+        .values({ email: `dependents-owner-${suffix}@example.test` })
+        .returning({ id: schema.userModel.id })
+      const [tenant] = await tx
+        .insert(schema.tenantModel)
+        .values({ ownerId: owner.id })
+        .returning({ id: schema.tenantModel.id })
+      const input = { tenantId: tenant.id, ownerId: owner.id }
+
+      await expect(tenantRepository.hasDependents(input, tx)).resolves.toBe(
+        false,
+      )
+      await tx.insert(schema.userModel).values({
+        email: `dependents-sub-${suffix}@example.test`,
+        tenantId: tenant.id,
+      })
+      await expect(tenantRepository.hasDependents(input, tx)).resolves.toBe(
+        true,
+      )
     })
   })
 })

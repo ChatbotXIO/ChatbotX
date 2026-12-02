@@ -1,4 +1,4 @@
-import { and, type DatabaseClient, db, eq, ne } from "../../client"
+import { type DatabaseClient, db, eq, sql } from "../../client"
 import {
   customDomainModel,
   tenantModel,
@@ -21,35 +21,28 @@ class TenantRepository {
     })
   }
 
-  /** True while any user other than the tenant owner still belongs to the tenant. */
-  async hasSubAccounts(
+  /**
+   * True while any user other than the tenant owner, or any workspace, is still
+   * attached to the tenant. One round-trip for the purge guard.
+   */
+  async hasDependents(
     input: { tenantId: string; ownerId: string },
     client: DatabaseClient = db,
   ): Promise<boolean> {
-    const [row] = await client
-      .select({ id: userModel.id })
-      .from(userModel)
-      .where(
-        and(
-          eq(userModel.tenantId, input.tenantId),
-          ne(userModel.id, input.ownerId),
-        ),
-      )
-      .limit(1)
-    return row !== undefined
-  }
-
-  /** True while any workspace is still attached to the tenant. */
-  async hasWorkspaces(
-    tenantId: string,
-    client: DatabaseClient = db,
-  ): Promise<boolean> {
-    const [row] = await client
-      .select({ id: workspaceModel.id })
-      .from(workspaceModel)
-      .where(eq(workspaceModel.tenantId, tenantId))
-      .limit(1)
-    return row !== undefined
+    const result = await client.execute<{ found: boolean }>(sql`
+      SELECT (
+        EXISTS (
+          SELECT 1 FROM ${userModel}
+          WHERE ${userModel.tenantId} = ${input.tenantId}
+            AND ${userModel.id} <> ${input.ownerId}
+        )
+        OR EXISTS (
+          SELECT 1 FROM ${workspaceModel}
+          WHERE ${workspaceModel.tenantId} = ${input.tenantId}
+        )
+      ) AS found
+    `)
+    return Boolean(result.rows[0]?.found)
   }
 
   async listCustomDomainNames(

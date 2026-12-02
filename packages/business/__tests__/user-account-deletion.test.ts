@@ -30,6 +30,7 @@ const dueUser = {
 }
 
 beforeEach(() => {
+  vi.spyOn(tenantRepository, "setStatusByOwner").mockResolvedValue(undefined)
   vi.useFakeTimers()
   vi.setSystemTime(new Date("2026-11-12T12:00:00.000Z"))
 })
@@ -386,19 +387,14 @@ const tenantTransaction = (tenant: unknown) => ({
 })
 
 describe("userService reseller account deletion", () => {
-  test("schedules a reseller and suspends its tenant", async () => {
+  test("schedules a reseller and suspends its tenant in the transaction", async () => {
     stubScheduleSideEffects()
-    vi.spyOn(tenantRepository, "findByOwner").mockResolvedValue({
-      id: "tenant-1",
-      ownerId: "user-1",
-      status: "active",
-    })
-    const suspend = vi
-      .spyOn(tenantService, "setStatusByOwner")
-      .mockResolvedValue()
     const suspendInTx = vi
       .spyOn(tenantRepository, "setStatusByOwner")
       .mockResolvedValue("tenant-1")
+    const invalidate = vi
+      .spyOn(tenantService, "invalidateStatusCaches")
+      .mockResolvedValue()
     mockTransaction(tenantTransaction({ id: "tenant-1" }))
 
     await expect(
@@ -413,14 +409,14 @@ describe("userService reseller account deletion", () => {
       "suspended",
       expect.anything(),
     )
-    expect(suspend).toHaveBeenCalledWith("user-1", "suspended")
+    expect(invalidate).toHaveBeenCalledWith("tenant-1", "user-1")
   })
 
-  test("does not suspend a tenant for a non-reseller", async () => {
+  test("does not bust tenant caches for a non-reseller", async () => {
     stubScheduleSideEffects()
-    vi.spyOn(tenantRepository, "findByOwner").mockResolvedValue(undefined)
-    const suspend = vi
-      .spyOn(tenantService, "setStatusByOwner")
+    vi.spyOn(tenantRepository, "setStatusByOwner").mockResolvedValue(undefined)
+    const invalidate = vi
+      .spyOn(tenantService, "invalidateStatusCaches")
       .mockResolvedValue()
     mockTransaction(tenantTransaction(undefined))
 
@@ -429,7 +425,7 @@ describe("userService reseller account deletion", () => {
       userId: "user-1",
     })
 
-    expect(suspend).not.toHaveBeenCalled()
+    expect(invalidate).not.toHaveBeenCalled()
   })
 
   test("requests each sub-account as the owner and continues past a failure", async () => {
@@ -440,9 +436,6 @@ describe("userService reseller account deletion", () => {
       { userId: "sub-1", ownerId: "owner-1" },
       { userId: "sub-2", ownerId: "owner-1" },
     ])
-    const suspend = vi
-      .spyOn(tenantService, "setStatusByOwner")
-      .mockResolvedValue()
     const schedule = vi
       .spyOn(
         userService as unknown as {
@@ -457,8 +450,6 @@ describe("userService reseller account deletion", () => {
       userService.requestTenantSubAccountDeletions({ limit: 10 }),
     ).resolves.toBe(1)
 
-    expect(suspend).toHaveBeenCalledTimes(1)
-    expect(suspend).toHaveBeenCalledWith("owner-1", "suspended")
     expect(schedule).toHaveBeenNthCalledWith(1, {
       actorId: "owner-1",
       userId: "sub-1",
@@ -477,8 +468,7 @@ describe("userService reseller account deletion", () => {
       ownerId: "user-1",
       status: "suspended",
     })
-    vi.spyOn(tenantRepository, "hasSubAccounts").mockResolvedValue(true)
-    vi.spyOn(tenantRepository, "hasWorkspaces").mockResolvedValue(false)
+    vi.spyOn(tenantRepository, "hasDependents").mockResolvedValue(true)
     vi.spyOn(userRepository, "postponePurge").mockResolvedValue()
 
     await expect(userService.purgeDeletedUser("user-1")).resolves.toBe(
@@ -495,8 +485,7 @@ describe("userService reseller account deletion", () => {
       ownerId: "user-1",
       status: "suspended",
     })
-    vi.spyOn(tenantRepository, "hasSubAccounts").mockResolvedValue(false)
-    vi.spyOn(tenantRepository, "hasWorkspaces").mockResolvedValue(true)
+    vi.spyOn(tenantRepository, "hasDependents").mockResolvedValue(true)
     vi.spyOn(userRepository, "postponePurge").mockResolvedValue()
 
     await expect(userService.purgeDeletedUser("user-1")).resolves.toBe(
@@ -513,8 +502,7 @@ describe("userService reseller account deletion", () => {
       ownerId: "user-1",
       status: "suspended",
     })
-    vi.spyOn(tenantRepository, "hasSubAccounts").mockResolvedValue(false)
-    vi.spyOn(tenantRepository, "hasWorkspaces").mockResolvedValue(false)
+    vi.spyOn(tenantRepository, "hasDependents").mockResolvedValue(false)
     vi.spyOn(tenantRepository, "listCustomDomainNames").mockResolvedValue([
       "chat.acme.com",
     ])
