@@ -14,6 +14,7 @@ import { AwsClient } from "aws4fetch"
 import { keys } from "../keys"
 import { buildCopySource } from "./copy-source"
 import { normalizeMimeType } from "./mime-type"
+import { encodeStorageKey } from "./storage-key"
 
 const env = keys()
 
@@ -104,7 +105,7 @@ export class Uploader {
     return (
       await client.sign(
         new Request(
-          `${env.S3_ENDPOINT}/${env.S3_BUCKET}/${filePath}?X-Amz-Expires=${5 * 60}`,
+          `${env.S3_ENDPOINT}/${env.S3_BUCKET}/${encodeStorageKey(filePath)}?X-Amz-Expires=${5 * 60}`,
           {
             method: "PUT",
           },
@@ -130,7 +131,7 @@ export class Uploader {
     return (
       await client.sign(
         new Request(
-          `${env.S3_ENDPOINT}/${env.S3_BUCKET}/${filePath}?X-Amz-Expires=${expiresInSeconds}`,
+          `${env.S3_ENDPOINT}/${env.S3_BUCKET}/${encodeStorageKey(filePath)}?X-Amz-Expires=${expiresInSeconds}`,
           {
             method: "GET",
           },
