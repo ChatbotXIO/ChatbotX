@@ -82,6 +82,7 @@ const makeHarness = (capacity = 10): Harness => {
     },
     isSessionError: (error) => error instanceof SessionError,
     enqueueMessage: vi.fn(() => Promise.resolve()),
+    recordUploadDone: vi.fn(() => Promise.resolve()),
     markListening: vi.fn(() => Promise.resolve()),
     markStopped: vi.fn(() => Promise.resolve()),
     log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -262,6 +263,19 @@ describe("ZaloPersonalListenerSupervisor", () => {
     expect(harness.deps.enqueueMessage).toHaveBeenCalledWith(
       expect.objectContaining({ id: "1" }),
       expect.objectContaining({ msgId: "m1" }),
+    )
+  })
+
+  it("records a finished file upload for the send waiting on it", async () => {
+    harness.setTargets([target("1")])
+    await supervisor.sweep()
+    await flush()
+    harness.handlers
+      .get("uid-1")
+      ?.onUploadDone?.({ fileId: "f1", fileUrl: "https://zalo.test/f1" })
+    expect(harness.deps.recordUploadDone).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1" }),
+      { fileId: "f1", fileUrl: "https://zalo.test/f1" },
     )
   })
 

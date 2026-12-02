@@ -2,7 +2,10 @@ import type {
   ZaloPersonalListenerError,
   ZaloPersonalListenTarget,
 } from "@chatbotx.io/business"
-import type { ZaloPersonalMessagePayload } from "@chatbotx.io/integration-zalo-personal"
+import type {
+  ZaloPersonalMessagePayload,
+  ZaloUploadDone,
+} from "@chatbotx.io/integration-zalo-personal"
 import type {
   ZaloListenerEndReason,
   ZaloListenerHandle,
@@ -50,6 +53,11 @@ export type SupervisorDeps = {
   enqueueMessage: (
     target: ZaloPersonalListenTarget,
     payload: ZaloPersonalMessagePayload,
+  ) => Promise<void>
+  /** Stores a `file_done` event for the send waiting on that upload. */
+  recordUploadDone: (
+    target: ZaloPersonalListenTarget,
+    upload: ZaloUploadDone,
   ) => Promise<void>
   markListening: (target: ZaloPersonalListenTarget) => Promise<void>
   markStopped: (
@@ -208,6 +216,14 @@ export class ZaloPersonalListenerSupervisor {
             this.deps.log.error(
               { err: error, integrationId: target.id, msgId: payload.msgId },
               "Queueing a Zalo personal message failed",
+            )
+          })
+        },
+        onUploadDone: (upload) => {
+          this.deps.recordUploadDone(target, upload).catch((error: unknown) => {
+            this.deps.log.error(
+              { err: error, integrationId: target.id, fileId: upload.fileId },
+              "Recording a Zalo personal file upload failed",
             )
           })
         },

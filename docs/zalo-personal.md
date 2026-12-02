@@ -54,6 +54,8 @@ Env (`apps/worker/src/env.ts`): `ZALO_PERSONAL_QR_CONCURRENCY` (20), `ZALO_PERSO
 
 Any worker process can send: it logs in with the stored session over HTTP (cached per process for 10 minutes, keyed by the session's IV so a new scan is picked up; a failed login is never cached) and does not touch the listener socket. A login Zalo refuses marks the connection offline (`authStore.markOffline`). Media for outgoing messages is downloaded through the SSRF-vetted `guardedGet` (no private addresses, every redirect re-checked, ≤ 25 MB) because Zalo Web uploads bytes, not URLs.
 
+**Non-image uploads need the listener.** Zalo Web uploads a video, voice clip or any other file in two steps: the HTTP upload answers with a `fileId`, and the file's URL arrives later as a `file_done` event (cmd 601) on the account's socket. `zca-js` waits for that event on the API that uploaded, which in a send process has no socket (Zalo allows one per account, and the listener holds it). So the listener stores every `file_done` in the integration's ephemeral store (`upload-done:<fileId>`, 10 minutes, written through `buildIntegrationEphemeralStore`), and the send polls it every second and hands it to its waiting upload (`withUploadRelay`, `lib/upload-relay.ts`). A send gives up after 90 seconds with a non-retryable error naming the listener, instead of hanging: an account whose listener is not connected can send text and photos but not files. Photos and GIFs answer in the HTTP response and do not wait.
+
 Every message ID a send returns is stored for 10 minutes (`ctx.ephemeral`, key `own:<msgId>`). The receive path drops an echo with a stored ID before it downloads anything. An echo that wins the race is still deduplicated by its `sourceId` and `isEchoOfOwnSend`.
 
 ## Flow steps
