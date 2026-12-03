@@ -704,7 +704,7 @@ describe("account deletion billing closure", () => {
 
     expect(quotaQueue.add).toHaveBeenCalledWith(
       QuotaJobAction.closeBillingForDeletedUser,
-      expect.objectContaining({ data: { userId: "user-1" } }),
+      expect.objectContaining({ data: { userId: "user-1", purgeDue: true } }),
       expect.objectContaining({ jobId: "closeBilling-user-1" }),
     )
     expect(userRepository.postponePurge).toHaveBeenCalledWith({
