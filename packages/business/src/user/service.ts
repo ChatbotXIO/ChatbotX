@@ -192,26 +192,45 @@ class UserService extends BaseService {
   }
 
   /**
-   * Requests deletion of every sub-account whose reseller owner already asked
-   * to be deleted. One failing user is logged and skipped so it cannot block
-   * the rest of the batch. Returns how many were scheduled.
+   * Requests deletion of sub-accounts whose reseller owner already asked to be
+   * deleted, at most `maxUsers` per run (the rest wait for the next run). One
+   * failing user is logged and skipped so it cannot block the rest. Returns how
+   * many were scheduled.
    */
   async requestTenantSubAccountDeletions(props?: {
     limit?: number
+    maxUsers?: number
   }): Promise<number> {
     const batchSize = props?.limit ?? 100
+    const maxUsers = props?.maxUsers ?? 500
+    const deletingTenants = await tenantRepository.listDeletingOwnerTenants()
+    if (deletingTenants.length === 0) {
+      return 0
+    }
+    const ownerByTenant = new Map(
+      deletingTenants.map(({ tenantId, ownerId }) => [tenantId, ownerId]),
+    )
+    const tenantIds = [...ownerByTenant.keys()]
+
     let scheduled = 0
     let failed = 0
-    // Keyset-page through every pending user: a user that keeps failing stays
-    // in the pending set, so a plain `limit` would starve everyone after it.
+    let processed = 0
+    // Keyset-page through pending users: a user that keeps failing stays in
+    // the pending set, so a plain `limit` would starve everyone after it.
     let afterUserId: string | undefined
-    for (;;) {
+    while (processed < maxUsers) {
       const pending =
         await userRepository.listTenantSubAccountsAwaitingDeletion({
+          tenantIds,
           afterUserId,
-          limit: batchSize,
+          limit: Math.min(batchSize, maxUsers - processed),
         })
-      for (const { userId, ownerId } of pending) {
+      for (const { userId, tenantId } of pending) {
+        processed += 1
+        const ownerId = ownerByTenant.get(tenantId)
+        if (!ownerId || ownerId === userId) {
+          continue
+        }
         try {
           await this.scheduleAccountDeletion({ actorId: ownerId, userId })
           scheduled += 1
@@ -223,7 +242,7 @@ class UserService extends BaseService {
           )
         }
       }
-      if (pending.length < batchSize) {
+      if (pending.length === 0) {
         break
       }
       afterUserId = pending.at(-1)?.userId
@@ -372,11 +391,12 @@ class UserService extends BaseService {
         totalWorkspaces: props.ownWorkspaces.length,
       }
     }
-    const subAccounts = await workspaceService.listTenantSubAccountWorkspaces({
-      limit: 3,
-      resellerId: props.userId,
-      tenantId: tenant.id,
-    })
+    const subAccounts =
+      await workspaceRepository.listTenantSubAccountWorkspaces({
+        limit: 3,
+        resellerId: props.userId,
+        tenantId: tenant.id,
+      })
     return {
       isReseller: true,
       ownedWorkspaces: [...props.ownWorkspaces, ...subAccounts.workspaces],
@@ -561,43 +581,36 @@ class UserService extends BaseService {
         return "pending"
       }
 
-      const tenantDomains = tenant
-        ? await tenantRepository.listCustomDomainNames(tenant.id)
-        : []
+      let tenantDomains: string[] = []
 
       const outcome = await db.transaction(async (tx) => {
         await setLocalStatementTimeout(tx, USER_FINAL_DELETE_STATEMENT_TIMEOUT)
 
+        const locked = await userRepository.findForAccountDeletion(userId, tx)
+        if (
+          !(
+            locked?.deletionRequestedAt &&
+            locked.scheduledDeletionAt &&
+            locked.scheduledDeletionAt <= now
+          )
+        ) {
+          return "notDue" as const
+        }
+
         if (tenant) {
-          const locked = await userRepository.findForAccountDeletion(userId, tx)
-          if (
-            !(
-              locked?.deletionRequestedAt &&
-              locked.scheduledDeletionAt &&
-              locked.scheduledDeletionAt <= now
-            )
-          ) {
-            return "notDue" as const
-          }
           await authAccountRepository.deleteByUserId(userId, tx)
+          tenantDomains = await tenantRepository.deleteCustomDomains(
+            tenant.id,
+            tx,
+          )
           await tenantRepository.deleteById(tenant.id, tx)
         }
 
-        if (
-          !(await userRepository.deleteIfDue({
-            userId,
-            now,
-            tx,
-          }))
-        ) {
-          if (tenant) {
-            // Account and tenant are already deleted in this transaction:
-            // throw so it rolls back instead of committing a partial delete.
-            throw new Error(
-              "account-deletion: user no longer due after tenant delete",
-            )
-          }
-          return "notDue" as const
+        // Due under the row lock, so a false here is an invariant violation:
+        // throw so the transaction rolls back instead of committing a partial
+        // delete.
+        if (!(await userRepository.deleteIfDue({ userId, now, tx }))) {
+          throw new Error("account-deletion: user no longer due under lock")
         }
 
         const pendingLogId = await resourceDeletionLogService.findPendingId({

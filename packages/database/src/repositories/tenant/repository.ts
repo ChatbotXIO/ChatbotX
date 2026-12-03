@@ -1,4 +1,4 @@
-import { and, type DatabaseClient, db, eq, sql } from "../../client"
+import { and, type DatabaseClient, db, eq, isNotNull, sql } from "../../client"
 import {
   customDomainModel,
   templateModel,
@@ -50,14 +50,30 @@ class TenantRepository {
     return Boolean(result.rows[0]?.found)
   }
 
-  async listCustomDomainNames(
-    tenantId: string,
+  /**
+   * Tenants whose owner asked for account deletion. Reads the small `Tenant`
+   * table and joins the owner by primary key, so it never scans `User`.
+   */
+  async listDeletingOwnerTenants(
     client: DatabaseClient = db,
+  ): Promise<Array<{ tenantId: string; ownerId: string }>> {
+    const rows = await client
+      .select({ tenantId: tenantModel.id, ownerId: userModel.id })
+      .from(tenantModel)
+      .innerJoin(userModel, eq(userModel.id, tenantModel.ownerId))
+      .where(isNotNull(userModel.deletionRequestedAt))
+    return rows
+  }
+
+  /** Deletes the tenant's custom domains and returns their names. */
+  async deleteCustomDomains(
+    tenantId: string,
+    client: DatabaseClient,
   ): Promise<string[]> {
     const rows = await client
-      .select({ domain: customDomainModel.domain })
-      .from(customDomainModel)
+      .delete(customDomainModel)
       .where(eq(customDomainModel.tenantId, tenantId))
+      .returning({ domain: customDomainModel.domain })
     return rows.map((row) => row.domain)
   }
 

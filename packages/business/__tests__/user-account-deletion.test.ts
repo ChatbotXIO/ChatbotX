@@ -327,6 +327,9 @@ describe("userService.purgeDeletedUser", () => {
     vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
     vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
     vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+    vi.spyOn(userRepository, "findForAccountDeletion").mockResolvedValue(
+      dueUser as never,
+    )
     vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
     vi.spyOn(resourceDeletionLogService, "findPendingId").mockResolvedValue(
       "deletion-log-1",
@@ -430,10 +433,13 @@ describe("userService reseller account deletion", () => {
   })
 
   test("pages past a permanently failing sub-account so later ones are still scheduled", async () => {
+    vi.spyOn(tenantRepository, "listDeletingOwnerTenants").mockResolvedValue([
+      { tenantId: "tenant-1", ownerId: "owner-1" },
+    ])
     const list = vi
       .spyOn(userRepository, "listTenantSubAccountsAwaitingDeletion")
-      .mockResolvedValueOnce([{ userId: "sub-1", ownerId: "owner-1" }])
-      .mockResolvedValueOnce([{ userId: "sub-2", ownerId: "owner-1" }])
+      .mockResolvedValueOnce([{ userId: "sub-1", tenantId: "tenant-1" }])
+      .mockResolvedValueOnce([{ userId: "sub-2", tenantId: "tenant-1" }])
       .mockResolvedValueOnce([])
     vi.spyOn(
       userService as unknown as {
@@ -449,19 +455,58 @@ describe("userService reseller account deletion", () => {
     ).resolves.toBe(1)
 
     expect(list).toHaveBeenNthCalledWith(2, {
+      tenantIds: ["tenant-1"],
       afterUserId: "sub-1",
       limit: 1,
     })
   })
 
-  test("requests each sub-account as the owner and continues past a failure", async () => {
+  test("stops after maxUsers and leaves the rest for the next run", async () => {
+    vi.spyOn(tenantRepository, "listDeletingOwnerTenants").mockResolvedValue([
+      { tenantId: "tenant-1", ownerId: "owner-1" },
+    ])
+    const list = vi
+      .spyOn(userRepository, "listTenantSubAccountsAwaitingDeletion")
+      .mockResolvedValueOnce([
+        { userId: "sub-1", tenantId: "tenant-1" },
+        { userId: "sub-2", tenantId: "tenant-1" },
+      ])
+      .mockResolvedValue([{ userId: "sub-3", tenantId: "tenant-1" }])
     vi.spyOn(
+      userService as unknown as {
+        scheduleAccountDeletion: (props: unknown) => Promise<unknown>
+      },
+      "scheduleAccountDeletion",
+    ).mockResolvedValue({})
+
+    await expect(
+      userService.requestTenantSubAccountDeletions({ limit: 2, maxUsers: 2 }),
+    ).resolves.toBe(2)
+    expect(list).toHaveBeenCalledTimes(1)
+  })
+
+  test("returns early when no reseller owner is deleting", async () => {
+    vi.spyOn(tenantRepository, "listDeletingOwnerTenants").mockResolvedValue([])
+    const list = vi.spyOn(
       userRepository,
       "listTenantSubAccountsAwaitingDeletion",
-    ).mockResolvedValue([
-      { userId: "sub-1", ownerId: "owner-1" },
-      { userId: "sub-2", ownerId: "owner-1" },
+    )
+    await expect(userService.requestTenantSubAccountDeletions()).resolves.toBe(
+      0,
+    )
+    expect(list).not.toHaveBeenCalled()
+  })
+
+  test("requests each sub-account as the owner and continues past a failure", async () => {
+    vi.spyOn(tenantRepository, "listDeletingOwnerTenants").mockResolvedValue([
+      { tenantId: "tenant-1", ownerId: "owner-1" },
     ])
+    vi.spyOn(userRepository, "listTenantSubAccountsAwaitingDeletion")
+      .mockResolvedValueOnce([
+        { userId: "sub-1", tenantId: "tenant-1" },
+        { userId: "sub-2", tenantId: "tenant-1" },
+      ])
+      .mockResolvedValue([])
     const schedule = vi
       .spyOn(
         userService as unknown as {
@@ -529,7 +574,7 @@ describe("userService reseller account deletion", () => {
       status: "suspended",
     })
     vi.spyOn(tenantRepository, "hasDependents").mockResolvedValue(false)
-    vi.spyOn(tenantRepository, "listCustomDomainNames").mockResolvedValue([
+    vi.spyOn(tenantRepository, "deleteCustomDomains").mockResolvedValue([
       "chat.acme.com",
     ])
     vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
@@ -678,6 +723,9 @@ describe("account deletion billing closure", () => {
     } as never)
     vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
     vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+    vi.spyOn(userRepository, "findForAccountDeletion").mockResolvedValue(
+      dueUser as never,
+    )
     vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
     vi.spyOn(resourceDeletionLogService, "findPendingId").mockResolvedValue(
       "log-1",
@@ -696,6 +744,9 @@ describe("account deletion billing closure", () => {
     vi.spyOn(userService, "findById").mockResolvedValue(dueUser as never)
     vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
     vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+    vi.spyOn(userRepository, "findForAccountDeletion").mockResolvedValue(
+      dueUser as never,
+    )
     vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
     vi.spyOn(resourceDeletionLogService, "findPendingId").mockResolvedValue(
       "log-1",

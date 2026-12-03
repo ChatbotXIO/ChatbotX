@@ -1,0 +1,1 @@
+CREATE INDEX "Account_tenantId_idx" ON "Account" ("tenantId");

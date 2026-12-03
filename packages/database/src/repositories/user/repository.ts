@@ -1,4 +1,3 @@
-import { alias } from "drizzle-orm/pg-core"
 import {
   and,
   asc,
@@ -6,11 +5,11 @@ import {
   db,
   eq,
   gt,
+  inArray,
   isNotNull,
   isNull,
   isUniqueViolationError,
   lte,
-  ne,
   sql,
 } from "../../client"
 import type {
@@ -18,7 +17,7 @@ import type {
   UserConnectionAuthorizations,
 } from "../../partials/connection"
 import type { IntegrationType } from "../../partials/integration"
-import { accountModel, tenantModel, userModel } from "../../schema"
+import { accountModel, userModel } from "../../schema"
 import type { UserModel } from "../../types"
 import { userColumnsWithoutSecrets } from "./columns"
 
@@ -127,24 +126,24 @@ class UserRepository {
   }
 
   /**
-   * Sub-accounts of a reseller tenant whose owner has asked for account
-   * deletion but who have not been scheduled themselves. The owner is excluded.
+   * Users of the given tenants who have not asked for deletion themselves,
+   * keyset-paged by id (uses `User_tenantId_idx`). The caller passes only
+   * tenants whose owner is deleting and skips the owner by id.
    */
   async listTenantSubAccountsAwaitingDeletion(
-    input: { limit: number; afterUserId?: string },
+    input: { tenantIds: string[]; limit: number; afterUserId?: string },
     client: DatabaseClient = db,
-  ): Promise<Array<{ userId: string; ownerId: string }>> {
-    const owner = alias(userModel, "tenantOwner")
+  ): Promise<Array<{ userId: string; tenantId: string }>> {
+    if (input.tenantIds.length === 0) {
+      return []
+    }
     return await client
-      .select({ userId: userModel.id, ownerId: owner.id })
+      .select({ userId: userModel.id, tenantId: userModel.tenantId })
       .from(userModel)
-      .innerJoin(tenantModel, eq(tenantModel.id, userModel.tenantId))
-      .innerJoin(owner, eq(owner.id, tenantModel.ownerId))
       .where(
         and(
-          isNotNull(owner.deletionRequestedAt),
+          inArray(userModel.tenantId, input.tenantIds),
           isNull(userModel.deletionRequestedAt),
-          ne(userModel.id, owner.id),
           input.afterUserId ? gt(userModel.id, input.afterUserId) : undefined,
         ),
       )

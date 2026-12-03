@@ -161,13 +161,42 @@ describe.skipIf(!databaseUrl)("reseller owner purge against Postgres", () => {
         deletionRequestedAt: new Date(),
       })
 
+      const deleting = await tenantRepository.listDeletingOwnerTenants(tx)
+      expect(deleting).toContainEqual({
+        tenantId: tenant.id,
+        ownerId: owner.id,
+      })
+
       const rows = await userRepository.listTenantSubAccountsAwaitingDeletion(
-        { limit: 1000 },
+        { tenantIds: [tenant.id], limit: 1000 },
         tx,
       )
-      expect(rows.filter((row) => row.ownerId === owner.id)).toEqual([
-        { userId: pending.id, ownerId: owner.id },
-      ])
+      expect(rows).toEqual([{ userId: pending.id, tenantId: tenant.id }])
+    })
+  })
+
+  test("deleteCustomDomains removes and returns the tenant's domains", async () => {
+    await withRolledBackTransaction(client, async (tx) => {
+      const suffix = `${Date.now()}-${Math.random()}`
+      const [owner] = await tx
+        .insert(schema.userModel)
+        .values({ email: `domains-owner-${suffix}@example.test` })
+        .returning({ id: schema.userModel.id })
+      const [tenant] = await tx
+        .insert(schema.tenantModel)
+        .values({ ownerId: owner.id })
+        .returning({ id: schema.tenantModel.id })
+      const domain = `d-${suffix}.example.test`
+      await tx
+        .insert(schema.customDomainModel)
+        .values({ domain, tenantId: tenant.id })
+
+      await expect(
+        tenantRepository.deleteCustomDomains(tenant.id, tx),
+      ).resolves.toEqual([domain])
+      await expect(
+        tenantRepository.deleteCustomDomains(tenant.id, tx),
+      ).resolves.toEqual([])
     })
   })
 

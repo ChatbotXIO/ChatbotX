@@ -161,8 +161,8 @@ export const workspaceRepository = {
   /**
    * Workspaces owned by the sub-accounts (users of the tenant) of a reseller,
    * excluding the reseller's own. Deleting the reseller schedules all of them.
+   * Returns a page plus the total in one query.
    */
-  /** A page of sub-account workspaces plus the total, in one query. */
   async listTenantSubAccountWorkspaces(
     input: { limit: number; resellerId: string; tenantId: string },
     tx: DatabaseClient = db,
