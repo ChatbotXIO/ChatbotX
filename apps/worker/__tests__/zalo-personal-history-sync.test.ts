@@ -316,6 +316,64 @@ describe("runZaloPersonalHistorySync", () => {
     expect(mocks.markFailed).not.toHaveBeenCalled()
   })
 
+  it("retries a failed write on our side instead of blaming the phone", async () => {
+    const phone = fakePhone({})
+    phone.listConversations.mockRejectedValue(
+      new PhoneSyncError("local_error", "deadlock detected"),
+    )
+
+    await drive(phone)
+
+    expect(mocks.resetForRetry).toHaveBeenCalledWith(
+      expect.objectContaining({ currentError: "deadlock detected" }),
+    )
+    expect(mocks.markFailed).not.toHaveBeenCalled()
+  })
+
+  it("does not count a listener move as a spent attempt", async () => {
+    vi.useFakeTimers()
+    try {
+      mocks.claimRun.mockResolvedValue(claimedRun({ attempts: 2 }))
+      const phone = fakePhone({})
+      phone.listConversations.mockImplementation(
+        ({ signal }: { signal: AbortSignal }) =>
+          new Promise((_, reject) => {
+            signal.addEventListener("abort", () =>
+              reject(new PhoneSyncError("aborted", "Zalo phone sync stopped")),
+            )
+          }),
+      )
+
+      const done = drive(phone, () => false)
+      await vi.advanceTimersByTimeAsync(5000)
+      await done
+
+      expect(progressFields()).toEqual(
+        expect.arrayContaining([expect.objectContaining({ attempts: 3 })]),
+      )
+      // The attempt this run took is handed back with it.
+      expect(mocks.resetForRetry).toHaveBeenCalledWith(
+        expect.objectContaining({ fields: { attempts: 2 } }),
+      )
+      expect(mocks.markFailed).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("counts a real failure as a spent attempt", async () => {
+    const phone = fakePhone({})
+    phone.listConversations.mockRejectedValue(
+      new PhoneSyncError("request_failed", "Zalo refused the sync request"),
+    )
+
+    await drive(phone)
+
+    expect(mocks.resetForRetry).toHaveBeenCalledWith(
+      expect.not.objectContaining({ fields: expect.anything() }),
+    )
+  })
+
   it("gives up after the attempts are spent", async () => {
     mocks.claimRun.mockResolvedValue(claimedRun({ attempts: 3 }))
     const phone = fakePhone({})

@@ -112,9 +112,16 @@ export const createPhoneSyncClient = (deps: {
         deps.api,
         oneOne.map((conversation) => conversation.convId),
       )
+      // The account's own "My Cloud" notes: the live listener drops them too.
+      const ownId = String(deps.api.getOwnId())
       const byGlobalId = new Map<string, PhoneConversation>()
+      const selfIds = new Set<string>()
       for (const conversation of oneOne) {
         const uid = uids.get(conversation.convId)
+        if (uid === ownId) {
+          selfIds.add(conversation.convId)
+          continue
+        }
         if (uid) {
           byGlobalId.set(conversation.convId, {
             globalId: conversation.convId,
@@ -128,7 +135,10 @@ export const createPhoneSyncClient = (deps: {
       )
       return {
         conversations,
-        unresolved: new Set(oneOne.map((c) => c.convId)).size - byGlobalId.size,
+        unresolved:
+          new Set(oneOne.map((c) => c.convId)).size -
+          byGlobalId.size -
+          selfIds.size,
       }
     },
 

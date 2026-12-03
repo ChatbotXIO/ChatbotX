@@ -1,4 +1,5 @@
 import { zstdDecompressSync } from "node:zlib"
+import { guardedGet, readCapped } from "@chatbotx.io/business/net/guarded-get"
 import {
   decodeConversationChunk,
   decodeMessageChunk,
@@ -12,6 +13,7 @@ export const SYNC_BATCH_TYPE = { message: 1, metadataEmbedded: 2 } as const
 
 const DOWNLOAD_TIMEOUT_MS = 60_000
 const DOWNLOAD_ATTEMPTS = 3
+const MAX_REDIRECTS = 3
 /** A batch file is a few MB at most; refuse anything far beyond that. */
 const MAX_BATCH_BYTES = 200 * 1024 * 1024
 
@@ -41,6 +43,35 @@ const sleep = (ms: number) =>
     setTimeout(resolve, ms)
   })
 
+/** A download that asking again will not fix: refused address, oversized. */
+class BatchDownloadRefused extends Error {}
+
+const downloadBatchOnce = async (url: string): Promise<Uint8Array> => {
+  // The link comes from a socket event: go through the SSRF-vetted GET so it
+  // can never reach a private address, and stop reading past the size cap.
+  const { response } = await guardedGet({
+    start: url,
+    headers: { accept: "*/*" },
+    maxRedirects: MAX_REDIRECTS,
+    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+    fail: (failure) => {
+      const message = `Zalo sync batch download failed: ${failure}`
+      return failure === "timeout" || failure === "unreachable"
+        ? new Error(message)
+        : new BatchDownloadRefused(message)
+    },
+  })
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => undefined)
+    throw new Error(`Zalo sync batch download failed: ${response.status}`)
+  }
+  return await readCapped(
+    response,
+    MAX_BATCH_BYTES,
+    () => new BatchDownloadRefused("Zalo sync batch is too large"),
+  )
+}
+
 /** The batch file the phone uploaded; the link needs no credentials. */
 export const downloadBatchFile = async (url: string): Promise<Uint8Array> => {
   if (!url.startsWith("https://")) {
@@ -49,23 +80,12 @@ export const downloadBatchFile = async (url: string): Promise<Uint8Array> => {
   let lastError: unknown
   for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt += 1) {
     try {
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-      })
-      if (!response.ok) {
-        throw new Error(`Zalo sync batch download failed: ${response.status}`)
-      }
-      const length = Number(response.headers.get("content-length") ?? 0)
-      if (length > MAX_BATCH_BYTES) {
-        throw new Error("Zalo sync batch is too large")
-      }
-      const body = new Uint8Array(await response.arrayBuffer())
-      if (body.byteLength > MAX_BATCH_BYTES) {
-        throw new Error("Zalo sync batch is too large")
-      }
-      return body
+      return await downloadBatchOnce(url)
     } catch (error) {
       lastError = error
+      if (error instanceof BatchDownloadRefused) {
+        break
+      }
       if (attempt < DOWNLOAD_ATTEMPTS) {
         await sleep(1000 * attempt)
       }

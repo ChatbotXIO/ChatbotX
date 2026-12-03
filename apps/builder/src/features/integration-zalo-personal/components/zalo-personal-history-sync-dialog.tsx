@@ -74,7 +74,9 @@ export function ZaloPersonalHistorySyncDialog({
   const t = useTranslations()
   const queryClient = useQueryClient()
   const aiCheckboxId = useId()
-  const [aiReadsSyncedHistory, setAiReadsSyncedHistory] = useState(false)
+  // `null` until the user ticks the box: it shows the stored choice, so
+  // syncing again never turns that choice off by itself.
+  const [aiChoice, setAiChoice] = useState<boolean | null>(null)
 
   const queryOptions = orpc.zaloPersonalAPI.getHistorySync.queryOptions({
     input: { workspaceId, id: accountId },
@@ -84,11 +86,20 @@ export function ZaloPersonalHistorySyncDialog({
   })
   const syncQuery = useQuery(queryOptions)
   const data = syncQuery.data
+  const aiReadsSyncedHistory = aiChoice ?? data?.aiReadsSyncedHistory ?? false
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setAiChoice(null)
+    }
+    onOpenChange(next)
+  }
 
   const setSync = useMutation(
     orpc.zaloPersonalAPI.setHistorySync.mutationOptions({
       onSuccess: (next) => {
         queryClient.setQueryData(queryOptions.queryKey, next)
+        setAiChoice(null)
         toast.success(
           t(
             next.enabled
@@ -105,7 +116,7 @@ export function ZaloPersonalHistorySyncDialog({
   const live = isLive(data)
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
+    <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("zaloPersonal.historySync.title")}</DialogTitle>
@@ -131,9 +142,7 @@ export function ZaloPersonalHistorySyncDialog({
                 <Checkbox
                   checked={aiReadsSyncedHistory}
                   id={aiCheckboxId}
-                  onCheckedChange={(checked) =>
-                    setAiReadsSyncedHistory(checked === true)
-                  }
+                  onCheckedChange={(checked) => setAiChoice(checked === true)}
                 />
                 <Label htmlFor={aiCheckboxId}>
                   {t("zaloPersonal.historySync.aiReads")}
@@ -144,7 +153,7 @@ export function ZaloPersonalHistorySyncDialog({
         )}
 
         <DialogFooter>
-          <Button onClick={() => onOpenChange(false)} variant="ghost">
+          <Button onClick={() => handleOpenChange(false)} variant="ghost">
             {t("zaloPersonal.historySync.close")}
           </Button>
           {live ? (

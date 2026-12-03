@@ -82,13 +82,19 @@ export type PhoneSyncFailure =
   | "batch_timeout"
   | "request_failed"
   | "transfer_error"
+  /** Downloading or writing a batch failed on our side; worth retrying. */
+  | "local_error"
   | "aborted"
 
 export class PhoneSyncError extends Error {
   readonly reason: PhoneSyncFailure
 
-  constructor(reason: PhoneSyncFailure, message: string) {
-    super(message)
+  constructor(
+    reason: PhoneSyncFailure,
+    message: string,
+    options?: { cause?: unknown },
+  ) {
+    super(message, options)
     this.name = "PhoneSyncError"
     this.reason = reason
   }
@@ -236,11 +242,17 @@ export const runPhoneSyncSession = (
       resolve({ batches: nextIdx })
     }
 
+    // Times the phone's silence only: while a batch is being downloaded and
+    // written the timer does not fire, and `drain` starts it again after.
     const wait = (ms: number, reason: PhoneSyncFailure) => {
       if (timer) {
         clearTimeout(timer)
       }
       timer = setTimeout(() => {
+        timer = null
+        if (processing) {
+          return
+        }
         finish(new PhoneSyncError(reason, `Zalo phone sync: ${reason}`))
       }, ms)
     }
@@ -276,16 +288,22 @@ export const runPhoneSyncSession = (
           error instanceof PhoneSyncError
             ? error
             : new PhoneSyncError(
-                "transfer_error",
+                "local_error",
                 error instanceof Error ? error.message : "Unreadable batch",
+                { cause: error },
               ),
         )
       } finally {
         processing = false
       }
-      if (!settled && received.has(nextIdx)) {
-        drain()
+      if (settled) {
+        return
       }
+      if (received.has(nextIdx)) {
+        drain()
+        return
+      }
+      wait(timeouts.batchMs, "batch_timeout")
     }
 
     const onStatus = (status: number) => {

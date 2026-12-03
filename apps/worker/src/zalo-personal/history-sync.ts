@@ -306,7 +306,8 @@ const STEP_BY_STATUS: Record<PhoneSyncStatus, string> = {
 const isFinalPhoneFailure = (error: unknown): error is PhoneSyncError =>
   error instanceof PhoneSyncError &&
   error.reason !== "aborted" &&
-  error.reason !== "request_failed"
+  error.reason !== "request_failed" &&
+  error.reason !== "local_error"
 
 /** Writes progress; `false` when the run was turned off or taken over. */
 type Progress = (
@@ -418,8 +419,11 @@ export const runZaloPersonalHistorySync = async (input: {
     }
     return kept > 0
   }
+  // A listener move (deploy, restart, lost lease) is not a failed attempt.
+  let lostHold = false
   const holdCheck = setInterval(() => {
     if (!input.isHeld()) {
+      lostHold = true
       abort.abort()
     }
   }, HOLD_CHECK_MS)
@@ -494,6 +498,7 @@ export const runZaloPersonalHistorySync = async (input: {
     await coexistService.resetForRetry({
       runId: run.id,
       currentError: errorText(error),
+      ...(lostHold ? { fields: { attempts: run.attempts ?? 0 } } : {}),
       expect,
     })
   } finally {

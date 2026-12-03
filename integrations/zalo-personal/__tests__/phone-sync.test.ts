@@ -7,6 +7,7 @@ import { BatchDecoder, SYNC_BATCH_TYPE } from "../src/runtime/phone-sync/batch"
 import { createPhoneSyncChannel } from "../src/runtime/phone-sync/channel"
 import { toPhoneSyncPayload } from "../src/runtime/phone-sync/convert"
 import { resolveGlobalIds } from "../src/runtime/phone-sync/ids"
+import { createPhoneSyncClient } from "../src/runtime/phone-sync/index"
 import type { SyncMessage } from "../src/runtime/phone-sync/proto"
 import {
   PHONE_STATUS,
@@ -20,6 +21,18 @@ import {
   loadZproto,
   type ZprotoKeyPair,
 } from "../src/runtime/phone-sync/zproto"
+
+// The SSRF-vetted GET resolves DNS for real: here it goes to the stubbed fetch.
+const guardedGet = vi.hoisted(() =>
+  vi.fn(async (input: { start: string; fail: (failure: string) => Error }) => ({
+    finalUrl: input.start,
+    response: await fetch(input.start),
+  })),
+)
+vi.mock("@chatbotx.io/business/net/guarded-get", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  guardedGet,
+}))
 
 // --- a tiny protobuf writer, to play the phone's side -----------------------
 
@@ -595,6 +608,189 @@ describe("runPhoneSyncSession", () => {
     push("transfer_status", { status: PHONE_STATUS.waitingConfirm })
     await vi.advanceTimersByTimeAsync(1001)
     await failure
+  })
+
+  const quickTimeouts = { confirmMs: 1000, batchMs: 1000, idleMs: 1000 }
+
+  const announce = (
+    push: (act: string, data: Record<string, unknown>) => void,
+    syncId: string,
+    idx: number,
+    isLast: boolean,
+  ) =>
+    push("upload_batch", {
+      syncId,
+      idx,
+      isLast,
+      msgUrl: `https://f.zdn.vn/${idx}`,
+      batchType: SYNC_BATCH_TYPE.message,
+    })
+
+  it("does not time out while a slow batch is still being written", async () => {
+    vi.useFakeTimers()
+    const { zproto, identity, channel, push, requests, files } = await setup()
+    files.set("https://f.zdn.vn/0", new Uint8Array([1]))
+    files.set("https://f.zdn.vn/1", new Uint8Array([1]))
+    let releaseSlowBatch: () => void = () => undefined
+    const slowBatch = new Promise<void>((resolve) => {
+      releaseSlowBatch = resolve
+    })
+    let calls = 0
+    const done = runPhoneSyncSession({
+      channel,
+      zproto,
+      identity,
+      type: "message",
+      queries: [],
+      deviceName: "ChatbotX",
+      requestIndex: 1,
+      onBatch: () => {
+        calls += 1
+        return calls === 1 ? slowBatch : Promise.resolve()
+      },
+      timeouts: quickTimeouts,
+    })
+    await vi.waitFor(() => expect(requests).toHaveLength(1))
+    const { syncId } = sentRequest(requests)
+    push("transfer_status", { status: PHONE_STATUS.confirmed })
+    announce(push, syncId, 0, false)
+    announce(push, syncId, 1, true)
+    // Writing batch 0 takes far longer than the phone's silence allowance.
+    await vi.advanceTimersByTimeAsync(5000)
+    releaseSlowBatch()
+    await expect(done).resolves.toEqual({ batches: 2 })
+  })
+
+  it("still times out when the phone goes silent with nothing left to write", async () => {
+    vi.useFakeTimers()
+    const { zproto, identity, channel, push, requests, files } = await setup()
+    files.set("https://f.zdn.vn/0", new Uint8Array([1]))
+    const done = runPhoneSyncSession({
+      channel,
+      zproto,
+      identity,
+      type: "message",
+      queries: [],
+      deviceName: "ChatbotX",
+      requestIndex: 1,
+      onBatch: async () => undefined,
+      timeouts: quickTimeouts,
+    })
+    const failure = expect(done).rejects.toEqual(
+      expect.objectContaining({ reason: "batch_timeout" }),
+    )
+    await vi.waitFor(() => expect(requests).toHaveLength(1))
+    const { syncId } = sentRequest(requests)
+    push("transfer_status", { status: PHONE_STATUS.confirmed })
+    announce(push, syncId, 0, false)
+    await vi.advanceTimersByTimeAsync(1001)
+    await failure
+  })
+
+  it("reports a failed write as our own error, not the phone's", async () => {
+    const { zproto, identity, channel, push, requests, files } = await setup()
+    files.set("https://f.zdn.vn/0", new Uint8Array([1]))
+    const done = runPhoneSyncSession({
+      channel,
+      zproto,
+      identity,
+      type: "message",
+      queries: [],
+      deviceName: "ChatbotX",
+      requestIndex: 1,
+      onBatch: () => Promise.reject(new Error("deadlock detected")),
+    })
+    await vi.waitFor(() => expect(requests).toHaveLength(1))
+    const { syncId } = sentRequest(requests)
+    announce(push, syncId, 0, true)
+    await expect(done).rejects.toEqual(
+      expect.objectContaining({ reason: "local_error" }),
+    )
+  })
+
+  it("downloads batches through the SSRF guard and never retries a refused address", async () => {
+    const { zproto, identity, channel, push, requests } = await setup()
+    guardedGet.mockClear()
+    guardedGet.mockImplementationOnce((input) => {
+      throw input.fail("blocked")
+    })
+    const done = runPhoneSyncSession({
+      channel,
+      zproto,
+      identity,
+      type: "message",
+      queries: [],
+      deviceName: "ChatbotX",
+      requestIndex: 1,
+      onBatch: async () => undefined,
+    })
+    await vi.waitFor(() => expect(requests).toHaveLength(1))
+    const { syncId } = sentRequest(requests)
+    announce(push, syncId, 0, true)
+    await expect(done).rejects.toEqual(
+      expect.objectContaining({ reason: "local_error" }),
+    )
+    expect(guardedGet).toHaveBeenCalledTimes(1)
+  })
+
+  it("leaves the owner's own My Cloud chat out of the conversation list", async () => {
+    const { channel, push, requests, files } = await setup()
+    const api = {
+      getOwnId: () => "uid-SELF",
+      zpwServiceMap: { profile: ["https://tt-profile-wpa.chat.zalo.me"] },
+      custom(name: string, handler: (input: unknown) => unknown) {
+        ;(this as Record<string, unknown>)[name] = (props: {
+          globalIds: string[]
+        }) =>
+          handler({
+            props,
+            utils: {
+              encodeAES: (value: string) => value,
+              makeURL: (url: string) => url,
+              request: async () => props.globalIds,
+              resolve: async (ids: string[]) => ({
+                data: Object.fromEntries(ids.map((id) => [id, `uid-${id}`])),
+              }),
+            },
+          })
+      },
+    }
+    const client = createPhoneSyncClient({ channel, api: api as never })
+    const listed = client.listConversations({ fromTs: 0, toTs: 100 })
+
+    await vi.waitFor(() => expect(requests).toHaveLength(1))
+    const request = requests[0]?.data.data as {
+      syncId: string
+      ek: string
+      ik: string
+    }
+    const phone = await phoneFor({
+      identity: {
+        publicKey: new Uint8Array(Buffer.from(request.ik, "base64")),
+      } as ZprotoKeyPair,
+      ephemeralPublic: new Uint8Array(Buffer.from(request.ek, "base64")),
+    })
+    files.set(
+      "https://f.zdn.vn/0",
+      phone.metadataBatch(
+        conversationChunk([
+          { convId: "FRIEND", convType: 1, lastTs: 5 },
+          { convId: "SELF", convType: 1, lastTs: 6 },
+        ]),
+      ),
+    )
+    push("upload_batch", {
+      syncId: request.syncId,
+      idx: 0,
+      isLast: true,
+      msgUrl: "https://f.zdn.vn/0",
+      batchType: SYNC_BATCH_TYPE.metadataEmbedded,
+    })
+
+    await expect(listed).resolves.toEqual({
+      conversations: [{ globalId: "FRIEND", uid: "uid-FRIEND", lastTs: 5 }],
+      unresolved: 0,
+    })
   })
 
   it("wakes an idle phone up instead of failing at once", async () => {

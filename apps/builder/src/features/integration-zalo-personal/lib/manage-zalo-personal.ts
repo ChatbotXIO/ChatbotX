@@ -341,10 +341,18 @@ export async function setZaloPersonalHistorySync(
     ? await coexistService.enable({
         ...scope,
         triggerSource: "manual",
-        aiReadsSyncedHistory: props.aiReadsSyncedHistory ?? false,
+        // Left out = keep the stored choice; `enable` only writes a boolean.
+        aiReadsSyncedHistory: props.aiReadsSyncedHistory,
       })
     : await coexistService.disable(scope)
   if (!result.success) {
+    if (result.reason === "contact_import_running") {
+      throw new ChatbotXException(
+        "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+        "coexistContactImportRunning",
+        409,
+      )
+    }
     throw notFoundException("Zalo personal account not found")
   }
   await auditService.record({

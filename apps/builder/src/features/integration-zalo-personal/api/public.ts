@@ -5,6 +5,7 @@ import {
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
+  possibleErrorsOnSettingZaloPersonalHistorySync,
   possibleErrorsOnStartingZaloPersonalQrLogin,
   possibleErrorsOnZaloPersonalRequest,
 } from "@/lib/orpc/orpc-error-helper"
@@ -239,7 +240,7 @@ export const zaloPersonalPublicRouter = {
     })
     .input(zaloPersonalSetHistorySyncRequest)
     .output(zaloPersonalHistorySyncResource)
-    .errors(possibleErrorsOnMutatingResource)
+    .errors(possibleErrorsOnSettingZaloPersonalHistorySync)
     .handler(({ context, input }) =>
       setZaloPersonalHistorySync({
         workspaceId: context.workspace.id,

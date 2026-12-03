@@ -55,6 +55,6 @@ export const zaloPersonalSetHistorySyncRequest =
       .boolean()
       .optional()
       .describe(
-        "Only when enabling: let the AI read the synced old messages (default false).",
+        "Only when enabling: let the AI read the synced old messages. Left out, the account keeps its current choice (false until set).",
       ),
   })
