@@ -357,13 +357,33 @@ const locationMessage = (
   }
 }
 
+/** Shown for message kinds Zalo only renders in its own app (cards, …). */
+const UNSUPPORTED_MESSAGE_TEXT =
+  "Tin nhắn không hỗ trợ, vui lòng mở Zalo app để xem"
+
+/** Zalo cards (`chat.webcontent`): no text ChatbotX can show. */
+const UNSUPPORTED_MESSAGE_TYPES: ReadonlySet<string> = new Set([
+  "chat.webcontent",
+  "chat.webcontent.v2",
+])
+
+/**
+ * Zalo's internal action names that ride in a message's title or
+ * description (a call log carries `sendBubbleMessage` next to "Cuộc gọi"):
+ * never text a person wrote.
+ */
+const INTERNAL_PARTS: ReadonlySet<string> = new Set(["sendBubbleMessage"])
+
 const linkMessage = (
   base: Omit<IncomingMessage, "contentType">,
   payload: ZaloPersonalMessagePayload,
 ): IncomingMessage => {
   const content = readAttachmentContent(payload.content)
   const parts = [content.title, content.description, content.href].filter(
-    (part): part is string => Boolean(part),
+    (part): part is string =>
+      typeof part === "string" &&
+      part !== "" &&
+      !INTERNAL_PARTS.has(part.trim()),
   )
   return textMessage(
     base,
@@ -381,6 +401,9 @@ export const toIncomingMessage = (
       ? messageTypes.enum.outgoing
       : messageTypes.enum.incoming,
     attachments: [],
+  }
+  if (UNSUPPORTED_MESSAGE_TYPES.has(payload.msgType)) {
+    return textMessage(base, UNSUPPORTED_MESSAGE_TEXT)
   }
   switch (payload.msgType) {
     case "webchat":

@@ -264,6 +264,30 @@ describe("toIncomingMessage", () => {
     ).toBe("Sản phẩm\nhttps://shop.vn/a")
   })
 
+  it("shows a call log without Zalo's internal action name", async () => {
+    const message = await toIncomingMessage(
+      ctx,
+      payload({
+        msgType: "chat.recommended",
+        content: { title: "sendBubbleMessage", description: "Cuộc gọi" },
+      }),
+    )
+    expect(message.text).toBe("Cuộc gọi")
+  })
+
+  it.each([
+    "chat.webcontent",
+    "chat.webcontent.v2",
+  ])("asks to open the Zalo app for a %s card", async (msgType) => {
+    const message = await toIncomingMessage(
+      ctx,
+      payload({ msgType, content: { action: "show.profile" } }),
+    )
+    expect(message.text).toBe(
+      "Tin nhắn không hỗ trợ, vui lòng mở Zalo app để xem",
+    )
+  })
+
   it("survives a broken params string", async () => {
     const message = await toIncomingMessage(
       ctx,
