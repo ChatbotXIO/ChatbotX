@@ -19,7 +19,7 @@ import {
 } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
@@ -63,19 +63,7 @@ export function ZaloPersonalManage({
     orpc.zaloPersonalAPI.list.queryOptions({ input: { workspaceId } }),
   )
   const accounts = accountsQuery.data?.data ?? []
-  // A newly connected account is offered its old message sync once.
-  const [newInboxId, setNewInboxId] = useState<string | null>(null)
   const [historyAccountId, setHistoryAccountId] = useState<string | null>(null)
-  useEffect(() => {
-    if (!newInboxId) {
-      return
-    }
-    const account = accounts.find((item) => item.inboxId === newInboxId)
-    if (account) {
-      setNewInboxId(null)
-      setHistoryAccountId(account.id)
-    }
-  }, [accounts, newInboxId])
 
   return (
     <div className="flex flex-col gap-2">
@@ -134,9 +122,12 @@ export function ZaloPersonalManage({
       </div>
 
       <ZaloPersonalQrDialog
+        // A newly connected account is offered its old message sync once,
+        // straight away: the login already names the account, so this does
+        // not wait for the account list to reload.
         onConnected={(login) => {
-          if (!login.reconnected && login.inboxId) {
-            setNewInboxId(login.inboxId)
+          if (!login.reconnected && login.accountId) {
+            setHistoryAccountId(login.accountId)
           }
         }}
         onOpenChange={setQrOpen}
