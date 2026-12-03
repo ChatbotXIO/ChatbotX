@@ -209,7 +209,7 @@ export function LeaderboardRowMenu({
             </Button>
           }
         />
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-max min-w-48">
           {items.map((item, index) => {
             const config = MENU_ITEM_CONFIG[item]
             const isDanger = DANGER_MENU_ITEMS.includes(item)

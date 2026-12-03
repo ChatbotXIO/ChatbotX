@@ -124,7 +124,7 @@ function MiniAppRowActions({
           </Button>
         }
       />
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-max min-w-48">
         <DropdownMenuItem
           onClick={() => router.push(miniAppEditPath(workspaceId, miniAppId))}
         >
