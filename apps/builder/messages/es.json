@@ -5940,6 +5940,38 @@
       "otherUser": "Otro cliente",
       "zaloUserId": "Id de usuario de Zalo",
       "zaloUserIdHint": "Un id de usuario de Zalo o una variable que lo contenga."
+    },
+    "historySync": {
+      "open": "Mensajes antiguos",
+      "title": "Sincronizar mensajes antiguos",
+      "description": "Importa los chats 1:1 de Zalo de esta cuenta a la bandeja de entrada, con los contactos y las horas originales.",
+      "noteWindow": "Retrocede hasta 90 días. Se omiten los chats de grupo. Hasta dónde llega depende de Zalo.",
+      "noteNoAutomation": "Los mensajes antiguos nunca inician flujos, reglas de palabras clave, respuestas de IA ni notificaciones, y no se duplican los mensajes existentes.",
+      "noteListener": "Necesita el teléfono con esta cuenta de Zalo: confirmas la sincronización en la app de Zalo. Empieza en menos de un minuto mientras la cuenta está conectada.",
+      "aiReads": "Permitir que la IA lea los mensajes antiguos",
+      "start": "Iniciar sincronización",
+      "startAgain": "Sincronizar de nuevo",
+      "stop": "Detener sincronización",
+      "close": "Cerrar",
+      "started": "Sincronización de mensajes antiguos iniciada",
+      "stopped": "Sincronización de mensajes antiguos detenida",
+      "counts": "{contacts} contactos y {messages} mensajes importados",
+      "status": {
+        "waiting": "Esperando a que la cuenta se conecte",
+        "confirmOnPhone": "Abre la app de Zalo en el teléfono y toca “Sync now”",
+        "running": "Sincronizando, mantén abierta la app de Zalo",
+        "succeeded": "Listo",
+        "partial": "Listo, algunos chats fallaron",
+        "failed": "Falló"
+      },
+      "phoneError": {
+        "rejected": "Cancelaste la sincronización.",
+        "busy": "El teléfono está ocupado con otra sincronización o copia de seguridad. Inténtalo más tarde.",
+        "lowStorage": "El teléfono tiene poco almacenamiento.",
+        "loggedOut": "Zalo cerró la sesión en el teléfono.",
+        "timeout": "El teléfono no respondió a tiempo. Abre la app de Zalo e inténtalo de nuevo.",
+        "transfer": "El teléfono no pudo enviar los mensajes. Inténtalo de nuevo."
+      }
     }
   },
   "telegram": {

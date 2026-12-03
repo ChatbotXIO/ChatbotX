@@ -8770,6 +8770,38 @@
       "otherUser": "其他客户",
       "zaloUserId": "Zalo 用户 ID",
       "zaloUserIdHint": "Zalo 用户 ID 或包含该 ID 的变量。"
+    },
+    "historySync": {
+      "open": "旧消息",
+      "title": "同步旧消息",
+      "description": "将此账号的 Zalo 一对一聊天导入收件箱，包括联系人和原始时间。",
+      "noteWindow": "最多回溯 90 天。跳过群聊。能回溯多远取决于 Zalo。",
+      "noteNoAutomation": "旧消息不会触发流程、关键词规则、AI 回复或通知，收件箱中已有的消息不会重复。",
+      "noteListener": "需要登录此 Zalo 账号的手机：你在 Zalo App 中确认同步。账号连接期间，一分钟内开始。",
+      "aiReads": "允许 AI 读取旧消息",
+      "start": "开始同步",
+      "startAgain": "重新同步",
+      "stop": "停止同步",
+      "close": "关闭",
+      "started": "已开始同步旧消息",
+      "stopped": "已停止同步旧消息",
+      "counts": "已导入 {contacts} 个联系人和 {messages} 条消息",
+      "status": {
+        "waiting": "等待账号连接",
+        "confirmOnPhone": "在手机上打开 Zalo App，点击“Sync now”",
+        "running": "正在同步，请保持 Zalo App 打开",
+        "succeeded": "已完成",
+        "partial": "已完成，部分聊天失败",
+        "failed": "失败"
+      },
+      "phoneError": {
+        "rejected": "你已取消同步。",
+        "busy": "手机正在进行其他同步或备份，请稍后重试。",
+        "lowStorage": "手机存储空间不足。",
+        "loggedOut": "手机上的 Zalo 已退出登录。",
+        "timeout": "手机未及时响应。请打开 Zalo App 后重试。",
+        "transfer": "手机无法发送消息，请重试。"
+      }
     }
   },
   "metaConversions": {

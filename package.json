@@ -64,6 +64,9 @@
         "@types/node",
         "typescript"
       ]
+    },
+    "patchedDependencies": {
+      "zca-js@2.2.0": "patches/zca-js@2.2.0.patch"
     }
   }
 }

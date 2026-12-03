@@ -6673,6 +6673,38 @@
       "otherUser": "Başqa müştəri",
       "zaloUserId": "Zalo istifadəçi ID-si",
       "zaloUserIdHint": "Zalo istifadəçi ID-si və ya onu saxlayan dəyişən."
+    },
+    "historySync": {
+      "open": "Köhnə mesajlar",
+      "title": "Köhnə mesajları sinxronlaşdır",
+      "description": "Bu hesabın təkbətək Zalo söhbətlərini kontaktlar və orijinal vaxtla birlikdə gələnlər qutusuna idxal edin.",
+      "noteWindow": "90 günə qədər geri gedir. Qrup söhbətləri atlanır. Nə qədər geri getmək Zalo-dan asılıdır.",
+      "noteNoAutomation": "Köhnə mesajlar axınları, açar söz qaydalarını, AI cavablarını və ya bildirişləri işə salmır, mövcud mesajlar təkrarlanmır.",
+      "noteListener": "Bu Zalo hesabı ilə daxil olunmuş telefon lazımdır: sinxronlaşdırmanı Zalo tətbiqində təsdiqləyirsiniz. Hesab qoşulu olduqda bir dəqiqə ərzində başlayır.",
+      "aiReads": "AI köhnə mesajları oxuya bilsin",
+      "start": "Sinxronlaşdırmanı başlat",
+      "startAgain": "Yenidən sinxronlaşdır",
+      "stop": "Sinxronlaşdırmanı dayandır",
+      "close": "Bağla",
+      "started": "Köhnə mesajların sinxronlaşdırılması başladı",
+      "stopped": "Köhnə mesajların sinxronlaşdırılması dayandırıldı",
+      "counts": "{contacts} kontakt və {messages} mesaj idxal edildi",
+      "status": {
+        "waiting": "Hesabın qoşulması gözlənilir",
+        "confirmOnPhone": "Telefonda Zalo tətbiqini açın və “Sync now” düyməsinə toxunun",
+        "running": "Sinxronlaşdırılır, Zalo tətbiqini açıq saxlayın",
+        "succeeded": "Hazırdır",
+        "partial": "Hazırdır, bəzi söhbətlər uğursuz oldu",
+        "failed": "Uğursuz oldu"
+      },
+      "phoneError": {
+        "rejected": "Sinxronlaşdırmanı ləğv etdiniz.",
+        "busy": "Telefon başqa sinxronlaşdırma və ya ehtiyat nüsxə ilə məşğuldur. Sonra yenidən cəhd edin.",
+        "lowStorage": "Telefonda yaddaş azdır.",
+        "loggedOut": "Telefonda Zalo-dan çıxış edilib.",
+        "timeout": "Telefon vaxtında cavab vermədi. Zalo tətbiqini açın və yenidən cəhd edin.",
+        "transfer": "Telefon mesajları göndərə bilmədi. Yenidən cəhd edin."
+      }
     }
   },
   "telegram": {

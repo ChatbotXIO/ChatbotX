@@ -7,6 +7,8 @@ import type {
   ZaloPersonalMessagePayload,
 } from "../schema"
 import { toZaloPersonalPayload } from "./payload"
+import { createPhoneSyncClient, type PhoneSyncClient } from "./phone-sync"
+import { createPhoneSyncChannel } from "./phone-sync/channel"
 
 /**
  * Why a listener ended for good (after the library's own reconnects):
@@ -33,6 +35,11 @@ export type ZaloListenerHandlers = {
 export type ZaloListenerHandle = {
   zaloUserId: string
   stop: () => void
+  /**
+   * Copies message history from the account's phone over this socket ("Đồng
+   * bộ tin nhắn"); see `phone-sync/`. Unusable once the listener stopped.
+   */
+  phoneSync: PhoneSyncClient
 }
 
 const REPLACED_CODES = new Set<number>([
@@ -56,12 +63,14 @@ export const startZaloListener = async (
   const { listener } = api
   let stopped = false
   let ended = false
+  const phoneSyncChannel = createPhoneSyncChannel(listener)
 
   const stop = () => {
     if (stopped) {
       return
     }
     stopped = true
+    phoneSyncChannel.close()
     try {
       listener.stop()
     } catch (error) {
@@ -130,5 +139,9 @@ export const startZaloListener = async (
   })
 
   listener.start({ retryOnClose: true })
-  return { zaloUserId: ownUserId, stop }
+  return {
+    zaloUserId: ownUserId,
+    stop,
+    phoneSync: createPhoneSyncClient({ channel: phoneSyncChannel, api }),
+  }
 }

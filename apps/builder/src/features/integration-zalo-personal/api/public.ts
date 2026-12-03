@@ -5,6 +5,7 @@ import {
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
+  possibleErrorsOnSettingZaloPersonalHistorySync,
   possibleErrorsOnStartingZaloPersonalQrLogin,
   possibleErrorsOnZaloPersonalRequest,
 } from "@/lib/orpc/orpc-error-helper"
@@ -13,9 +14,11 @@ import {
   cancelZaloPersonalQrLogin,
   disconnectZaloPersonalAccount,
   findZaloPersonalUser,
+  getZaloPersonalHistorySync,
   getZaloPersonalQrLogin,
   reconnectZaloPersonalAccount,
   sendZaloPersonalFriendRequest,
+  setZaloPersonalHistorySync,
   startZaloPersonalQrLogin,
 } from "../lib/manage-zalo-personal"
 import {
@@ -23,10 +26,12 @@ import {
   zaloPersonalFindUserRequest,
   zaloPersonalFriendRequestRequest,
   zaloPersonalQrLoginIdRequest,
+  zaloPersonalSetHistorySyncRequest,
 } from "../schema/request"
 import {
   zaloPersonalAccountResource,
   zaloPersonalFoundUserResource,
+  zaloPersonalHistorySyncResource,
   zaloPersonalQrLoginResource,
 } from "../schema/resource"
 
@@ -204,4 +209,44 @@ export const zaloPersonalPublicRouter = {
         message: input.message,
       })
     }),
+
+  getHistorySync: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/zalo-personal/{id}/history-sync",
+      summary: "Get Zalo personal old message sync",
+      description:
+        "Returns whether old message sync is on for a personal Zalo account and its newest run with progress counters (`run: null` if it never ran). Poll it after `zaloPersonal.setHistorySync`.",
+      tags: ["Channels"],
+    })
+    .input(zaloPersonalAccountIdRequest)
+    .output(zaloPersonalHistorySyncResource)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(({ context, input }) =>
+      getZaloPersonalHistorySync({
+        workspaceId: context.workspace.id,
+        id: input.id,
+      }),
+    ),
+
+  setHistorySync: workspaceTokenAuthAPI
+    .route({
+      method: "PUT",
+      path: "/v1/zalo-personal/{id}/history-sync",
+      summary: "Set Zalo personal old message sync",
+      description:
+        "Turns old message sync on or off for a personal Zalo account. On: imports the account's 1:1 chats of the last 90 days into its inbox (contacts and messages, at their original times; group chats are skipped). Imported messages never start flows, keyword rules, AI replies or notifications, and messages already in the inbox are not duplicated. The account's listener runs the sync, so it starts within a minute while the account is connected (`status: connected` in `zaloPersonal.get`) and waits otherwise. How far back Zalo answers is up to Zalo. Off: stops a running sync; what was imported stays. Read progress with `zaloPersonal.getHistorySync`.",
+      tags: ["Channels"],
+    })
+    .input(zaloPersonalSetHistorySyncRequest)
+    .output(zaloPersonalHistorySyncResource)
+    .errors(possibleErrorsOnSettingZaloPersonalHistorySync)
+    .handler(({ context, input }) =>
+      setZaloPersonalHistorySync({
+        workspaceId: context.workspace.id,
+        id: input.id,
+        enabled: input.enabled,
+        aiReadsSyncedHistory: input.aiReadsSyncedHistory,
+      }),
+    ),
 }

@@ -11,10 +11,15 @@ import {
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { Loader2Icon, PlusCircleIcon, QrCodeIcon } from "lucide-react"
+import {
+  HistoryIcon,
+  Loader2Icon,
+  PlusCircleIcon,
+  QrCodeIcon,
+} from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
@@ -22,6 +27,7 @@ import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
 import { useInvalidateZaloPersonal } from "./components/use-invalidate-zalo-personal"
 import { ZaloPersonalDisconnect } from "./components/zalo-personal-disconnect"
+import { ZaloPersonalHistorySyncDialog } from "./components/zalo-personal-history-sync-dialog"
 import { ZaloPersonalQrDialog } from "./components/zalo-personal-qr-dialog"
 import { ZALO_PERSONAL_CONNECT_PARAM } from "./lib/constants"
 import type { ZaloPersonalAccountResource } from "./schema/resource"
@@ -57,6 +63,19 @@ export function ZaloPersonalManage({
     orpc.zaloPersonalAPI.list.queryOptions({ input: { workspaceId } }),
   )
   const accounts = accountsQuery.data?.data ?? []
+  // A newly connected account is offered its old message sync once.
+  const [newInboxId, setNewInboxId] = useState<string | null>(null)
+  const [historyAccountId, setHistoryAccountId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!newInboxId) {
+      return
+    }
+    const account = accounts.find((item) => item.inboxId === newInboxId)
+    if (account) {
+      setNewInboxId(null)
+      setHistoryAccountId(account.id)
+    }
+  }, [accounts, newInboxId])
 
   return (
     <div className="flex flex-col gap-2">
@@ -86,7 +105,7 @@ export function ZaloPersonalManage({
               <TableHead>{t("fields.name.label")}</TableHead>
               <TableHead>{t("zaloPersonal.statusLabel")}</TableHead>
               <TableHead>{t("inboxes.markReadOnOutbound.label")}</TableHead>
-              <TableHead className="w-72" />
+              <TableHead className="w-96" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -94,6 +113,7 @@ export function ZaloPersonalManage({
               <AccountRow
                 account={account}
                 key={account.id}
+                onOpenHistory={() => setHistoryAccountId(account.id)}
                 onScanAgain={() => setQrOpen(true)}
                 workspaceId={workspaceId}
               />
@@ -114,10 +134,28 @@ export function ZaloPersonalManage({
       </div>
 
       <ZaloPersonalQrDialog
+        onConnected={(login) => {
+          if (!login.reconnected && login.inboxId) {
+            setNewInboxId(login.inboxId)
+          }
+        }}
         onOpenChange={setQrOpen}
         open={qrOpen}
         workspaceId={workspaceId}
       />
+
+      {historyAccountId && (
+        <ZaloPersonalHistorySyncDialog
+          accountId={historyAccountId}
+          onOpenChange={(open) => {
+            if (!open) {
+              setHistoryAccountId(null)
+            }
+          }}
+          open
+          workspaceId={workspaceId}
+        />
+      )}
     </div>
   )
 }
@@ -126,10 +164,12 @@ function AccountRow({
   account,
   workspaceId,
   onScanAgain,
+  onOpenHistory,
 }: {
   account: ZaloPersonalAccountResource
   workspaceId: string
   onScanAgain: () => void
+  onOpenHistory: () => void
 }) {
   const t = useTranslations()
   const invalidateAccounts = useInvalidateZaloPersonal()
@@ -181,7 +221,7 @@ function AccountRow({
           workspaceId={workspaceId}
         />
       </TableCell>
-      <TableCell className="flex w-72 justify-end gap-2">
+      <TableCell className="flex w-96 justify-end gap-2">
         {needsReconnect && account.lastError === "session_replaced" && (
           <Button
             disabled={reconnect.isPending}
@@ -199,6 +239,10 @@ function AccountRow({
             {t("zaloPersonal.scanAgain")}
           </Button>
         )}
+        <Button onClick={onOpenHistory} size="sm" variant="outline">
+          <HistoryIcon />
+          {t("zaloPersonal.historySync.open")}
+        </Button>
         <ZaloPersonalDisconnect integrationId={account.id} />
       </TableCell>
     </TableRow>

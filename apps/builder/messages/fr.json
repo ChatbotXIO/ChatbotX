@@ -5940,6 +5940,38 @@
       "otherUser": "Autre client",
       "zaloUserId": "Id utilisateur Zalo",
       "zaloUserIdHint": "Un id utilisateur Zalo ou une variable qui en contient un."
+    },
+    "historySync": {
+      "open": "Anciens messages",
+      "title": "Synchroniser les anciens messages",
+      "description": "Importe les discussions Zalo 1:1 de ce compte dans la boîte de réception, avec les contacts et les heures d'origine.",
+      "noteWindow": "Remonte jusqu'à 90 jours. Les discussions de groupe sont ignorées. La profondeur dépend de Zalo.",
+      "noteNoAutomation": "Les anciens messages ne déclenchent jamais de flux, de règles de mots-clés, de réponses IA ni de notifications, et les messages existants ne sont pas dupliqués.",
+      "noteListener": "Nécessite le téléphone connecté à ce compte Zalo : vous confirmez la synchronisation dans l'app Zalo. Elle démarre en moins d'une minute tant que le compte est connecté.",
+      "aiReads": "Autoriser l'IA à lire les anciens messages",
+      "start": "Lancer la synchronisation",
+      "startAgain": "Synchroniser à nouveau",
+      "stop": "Arrêter la synchronisation",
+      "close": "Fermer",
+      "started": "Synchronisation des anciens messages lancée",
+      "stopped": "Synchronisation des anciens messages arrêtée",
+      "counts": "{contacts} contacts et {messages} messages importés",
+      "status": {
+        "waiting": "En attente de la connexion du compte",
+        "confirmOnPhone": "Ouvrez l'app Zalo sur le téléphone et touchez « Sync now »",
+        "running": "Synchronisation en cours, gardez l'app Zalo ouverte",
+        "succeeded": "Terminé",
+        "partial": "Terminé, certaines discussions ont échoué",
+        "failed": "Échec"
+      },
+      "phoneError": {
+        "rejected": "Vous avez annulé la synchronisation.",
+        "busy": "Le téléphone est occupé par une autre synchronisation ou sauvegarde. Réessayez plus tard.",
+        "lowStorage": "Le stockage du téléphone est presque plein.",
+        "loggedOut": "Zalo est déconnecté sur le téléphone.",
+        "timeout": "Le téléphone n'a pas répondu à temps. Ouvrez l'app Zalo et réessayez.",
+        "transfer": "Le téléphone n'a pas pu envoyer les messages. Réessayez."
+      }
     }
   },
   "telegram": {

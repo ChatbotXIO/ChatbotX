@@ -244,6 +244,23 @@ describe("CoexistSyncRun type-discriminator scoping", () => {
     expect(bound).toContain("coexist")
   })
 
+  test("pickDueRuns binds excluded (listener-driven) channels as parameters", async () => {
+    const execute = vi.fn().mockResolvedValue({ rows: [] })
+    const repository = new CoexistSyncRunRepository()
+
+    await repository.pickDueRuns({
+      type: "coexist",
+      batchSize: 10,
+      maxAttempts: 5,
+      excludeChannels: ["zaloPersonal"],
+      tx: { execute } as never,
+    })
+
+    const query = execute.mock.calls[0]?.[0]
+    expect(JSON.stringify(query)).toContain("channel NOT IN")
+    expect(emittedValues(query)).toContain("zaloPersonal")
+  })
+
   test("pickDueRuns has no released-claim clause unless a grace is passed (coexist unchanged)", async () => {
     const execute = vi.fn().mockResolvedValue({ rows: [] })
     const repository = new CoexistSyncRunRepository()

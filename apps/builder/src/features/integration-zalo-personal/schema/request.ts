@@ -47,3 +47,14 @@ export const zaloPersonalFriendRequestRequest =
       .max(ZALO_FRIEND_REQUEST_MESSAGE_MAX)
       .describe("Greeting sent with the friend request (required by Zalo)."),
   })
+
+export const zaloPersonalSetHistorySyncRequest =
+  zaloPersonalAccountIdRequest.extend({
+    enabled: z.boolean().describe("Turn old message sync on or off."),
+    aiReadsSyncedHistory: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only when enabling: let the AI read the synced old messages. Left out, the account keeps its current choice (false until set).",
+      ),
+  })

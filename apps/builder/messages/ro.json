@@ -5940,6 +5940,38 @@
       "otherUser": "Alt client",
       "zaloUserId": "Id utilizator Zalo",
       "zaloUserIdHint": "Un id de utilizator Zalo sau o variabilă care conține unul."
+    },
+    "historySync": {
+      "open": "Mesaje vechi",
+      "title": "Sincronizează mesajele vechi",
+      "description": "Importă conversațiile Zalo 1:1 ale acestui cont în inbox, cu contactele și orele originale.",
+      "noteWindow": "Merge până la 90 de zile în urmă. Conversațiile de grup sunt omise. Cât de departe merge depinde de Zalo.",
+      "noteNoAutomation": "Mesajele vechi nu pornesc niciodată fluxuri, reguli de cuvinte cheie, răspunsuri AI sau notificări, iar mesajele existente nu sunt duplicate.",
+      "noteListener": "Necesită telefonul cu acest cont Zalo: confirmi sincronizarea în aplicația Zalo. Pornește în cel mult un minut cât timp contul este conectat.",
+      "aiReads": "Permite AI-ului să citească mesajele vechi",
+      "start": "Pornește sincronizarea",
+      "startAgain": "Sincronizează din nou",
+      "stop": "Oprește sincronizarea",
+      "close": "Închide",
+      "started": "Sincronizarea mesajelor vechi a pornit",
+      "stopped": "Sincronizarea mesajelor vechi a fost oprită",
+      "counts": "{contacts} contacte și {messages} mesaje importate",
+      "status": {
+        "waiting": "Se așteaptă conectarea contului",
+        "confirmOnPhone": "Deschide aplicația Zalo pe telefon și atinge „Sync now”",
+        "running": "Se sincronizează, păstrează aplicația Zalo deschisă",
+        "succeeded": "Gata",
+        "partial": "Gata, unele conversații au eșuat",
+        "failed": "Eșuat"
+      },
+      "phoneError": {
+        "rejected": "Ai anulat sincronizarea.",
+        "busy": "Telefonul este ocupat cu altă sincronizare sau copie de rezervă. Încearcă mai târziu.",
+        "lowStorage": "Telefonul are puțin spațiu de stocare.",
+        "loggedOut": "Zalo este deconectat pe telefon.",
+        "timeout": "Telefonul nu a răspuns la timp. Deschide aplicația Zalo și încearcă din nou.",
+        "transfer": "Telefonul nu a putut trimite mesajele. Încearcă din nou."
+      }
     }
   },
   "telegram": {

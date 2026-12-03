@@ -944,6 +944,16 @@ export const possibleErrorsOnSettingCoexist = {
   },
 } satisfies ErrorMap
 
+/** Zalo personal old message sync: a contact import still holds the inbox (409). */
+export const possibleErrorsOnSettingZaloPersonalHistorySync = {
+  ...possibleErrorsOnMutatingResource,
+  coexistContactImportRunning: {
+    message:
+      "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+    status: 409,
+  },
+} satisfies ErrorMap
+
 /** Conversions API test event: Meta or the channel refused it (422). */
 export const possibleErrorsOnSettingCapiDataset = {
   ...possibleErrorsOnMutatingResource,

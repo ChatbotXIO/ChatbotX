@@ -1,11 +1,15 @@
 import {
+  coexistService,
   integrationZaloPersonalService,
   workspaceService,
   type ZaloPersonalQrSession,
   zaloPersonalQrSessionStore,
 } from "@chatbotx.io/business"
 import { auditService } from "@chatbotx.io/business/audit"
-import { ChatbotXException } from "@chatbotx.io/business/errors"
+import {
+  ChatbotXException,
+  notFoundException,
+} from "@chatbotx.io/business/errors"
 import type { UserModel } from "@chatbotx.io/database/types"
 import type { ZaloPersonalAuthValue } from "@chatbotx.io/integration-zalo-personal"
 import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
@@ -18,7 +22,10 @@ import { resolveConnectOwnerId } from "@/features/channel-connect/lib/resolve-co
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { integrations } from "@/integration"
 import { logger } from "@/lib/log"
-import type { ZaloPersonalQrLoginResource } from "../schema/resource"
+import type {
+  ZaloPersonalHistorySyncResource,
+  ZaloPersonalQrLoginResource,
+} from "../schema/resource"
 
 type AccountRef = { workspaceId: string; id: string }
 
@@ -259,4 +266,98 @@ export async function sendZaloPersonalFriendRequest(
     { workspaceId: props.workspaceId, accountId: props.id },
     "Zalo personal friend request sent",
   )
+}
+
+const HISTORY_CHANNEL = "zaloPersonal" as const
+
+/** The worker's `currentStep` once the phone is sending messages. */
+const RECEIVING_STEP = "phone_receiving"
+
+const toHistoryPhase = (run: {
+  status: string
+  currentStep: string | null
+}): NonNullable<ZaloPersonalHistorySyncResource["run"]>["phase"] => {
+  if (run.status === "init") {
+    return "waiting_listener"
+  }
+  if (run.status === "running") {
+    return run.currentStep === RECEIVING_STEP ? "syncing" : "waiting_phone"
+  }
+  return "done"
+}
+
+/**
+ * Whether old message sync is on for an account, and its newest run. Shared
+ * by the public API and the builder.
+ */
+export async function getZaloPersonalHistorySync(
+  ref: AccountRef,
+): Promise<ZaloPersonalHistorySyncResource> {
+  const scope = {
+    workspaceId: ref.workspaceId,
+    integrationId: ref.id,
+    channel: HISTORY_CHANNEL,
+  }
+  const integration = await coexistService.findIntegrationForCoexist(scope)
+  if (integration?.channel !== HISTORY_CHANNEL) {
+    throw notFoundException("Zalo personal account not found")
+  }
+  const run = await coexistService.findLatestRun(scope)
+  return {
+    enabled: integration.coexistEnabled,
+    aiReadsSyncedHistory: integration.coexistAiReadsSyncedHistory,
+    run: run
+      ? {
+          id: run.id,
+          status: run.status,
+          phase: toHistoryPhase(run),
+          startedAt: run.startedAt,
+          finishedAt: run.finishedAt,
+          chatsTotal: run.totalScan ?? 0,
+          chatsDone: run.currentScan ?? 0,
+          importedContactCount: run.importedContactCount,
+          importedMessageCount: run.importedMessageCount,
+          skippedCount: run.skippedCount,
+          failedCount: run.failedCount,
+          error: run.currentError,
+        }
+      : null,
+  }
+}
+
+/**
+ * Turns old message sync on (starting or reusing a run, which the account's
+ * listener picks up within a minute) or off (stopping the live run).
+ */
+export async function setZaloPersonalHistorySync(
+  props: AccountRef & { enabled: boolean; aiReadsSyncedHistory?: boolean },
+): Promise<ZaloPersonalHistorySyncResource> {
+  const scope = {
+    workspaceId: props.workspaceId,
+    integrationId: props.id,
+    channel: HISTORY_CHANNEL,
+  }
+  const result = props.enabled
+    ? await coexistService.enable({
+        ...scope,
+        triggerSource: "manual",
+        // Left out = keep the stored choice; `enable` only writes a boolean.
+        aiReadsSyncedHistory: props.aiReadsSyncedHistory,
+      })
+    : await coexistService.disable(scope)
+  if (!result.success) {
+    if (result.reason === "contact_import_running") {
+      throw new ChatbotXException(
+        "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+        "coexistContactImportRunning",
+        409,
+      )
+    }
+    throw notFoundException("Zalo personal account not found")
+  }
+  await auditService.record({
+    action: "update",
+    detail: `${props.enabled ? "started" : "stopped"} old message sync for the Zalo personal account (#${props.id})`,
+  })
+  return await getZaloPersonalHistorySync(props)
 }

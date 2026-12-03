@@ -5940,6 +5940,38 @@
       "otherUser": "Toinen asiakas",
       "zaloUserId": "Zalo-käyttäjätunnus",
       "zaloUserIdHint": "Zalo-käyttäjätunnus tai muuttuja, joka sisältää sen."
+    },
+    "historySync": {
+      "open": "Vanhat viestit",
+      "title": "Synkronoi vanhat viestit",
+      "description": "Tuo tämän tilin kahdenkeskiset Zalo-keskustelut saapuneisiin yhteystietoineen ja alkuperäisine aikoineen.",
+      "noteWindow": "Enintään 90 päivää taaksepäin. Ryhmäkeskustelut ohitetaan. Zalo päättää, kuinka kauas taaksepäin päästään.",
+      "noteNoAutomation": "Vanhat viestit eivät koskaan käynnistä kulkuja, avainsanasääntöjä, tekoälyvastauksia tai ilmoituksia, eikä olemassa olevia viestejä kahdenneta.",
+      "noteListener": "Vaatii puhelimen, jossa tämä Zalo-tili on: vahvistat synkronoinnin Zalo-sovelluksessa. Se alkaa minuutin sisällä, kun tili on yhdistettynä.",
+      "aiReads": "Anna tekoälyn lukea vanhat viestit",
+      "start": "Aloita synkronointi",
+      "startAgain": "Synkronoi uudelleen",
+      "stop": "Lopeta synkronointi",
+      "close": "Sulje",
+      "started": "Vanhojen viestien synkronointi aloitettu",
+      "stopped": "Vanhojen viestien synkronointi lopetettu",
+      "counts": "{contacts} yhteystietoa ja {messages} viestiä tuotu",
+      "status": {
+        "waiting": "Odottaa tilin yhdistämistä",
+        "confirmOnPhone": "Avaa Zalo-sovellus puhelimessa ja napauta “Sync now”",
+        "running": "Synkronoidaan, pidä Zalo-sovellus auki",
+        "succeeded": "Valmis",
+        "partial": "Valmis, osa keskusteluista epäonnistui",
+        "failed": "Epäonnistui"
+      },
+      "phoneError": {
+        "rejected": "Peruutit synkronoinnin.",
+        "busy": "Puhelin on varattu toiseen synkronointiin tai varmuuskopiointiin. Yritä myöhemmin uudelleen.",
+        "lowStorage": "Puhelimen tallennustila on vähissä.",
+        "loggedOut": "Zalo on kirjautunut ulos puhelimessa.",
+        "timeout": "Puhelin ei vastannut ajoissa. Avaa Zalo-sovellus ja yritä uudelleen.",
+        "transfer": "Puhelin ei voinut lähettää viestejä. Yritä uudelleen."
+      }
     }
   },
   "telegram": {

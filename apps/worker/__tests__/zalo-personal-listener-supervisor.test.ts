@@ -78,7 +78,11 @@ const makeHarness = (capacity = 10): Harness => {
       handlers.set(uid, listenerHandlers)
       const stop = vi.fn()
       stops.set(uid, stop)
-      return Promise.resolve<ZaloListenerHandle>({ zaloUserId: uid, stop })
+      return Promise.resolve<ZaloListenerHandle>({
+        zaloUserId: uid,
+        stop,
+        phoneSync: {} as never,
+      })
     },
     isSessionError: (error) => error instanceof SessionError,
     enqueueMessage: vi.fn(() => Promise.resolve()),
@@ -293,5 +297,76 @@ describe("ZaloPersonalListenerSupervisor", () => {
     await flush()
     expect(stop).toHaveBeenCalled()
     expect(harness.leases.has(listenerLeaseKey("1"))).toBe(false)
+  })
+
+  describe("old message sync", () => {
+    const withHistory = () => {
+      const sync = vi.fn(() => Promise.resolve())
+      const listRuns = vi.fn((ids: string[]) =>
+        Promise.resolve(
+          ids.includes("1") ? [{ id: "run-1", integrationId: "1" }] : [],
+        ),
+      )
+      harness.deps.history = { listRuns, sync }
+      supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+      return { sync, listRuns }
+    }
+
+    it("drives a due run of a held account once its socket is connected", async () => {
+      const { sync, listRuns } = withHistory()
+      harness.setTargets([target("1"), target("2")])
+      await supervisor.sweep()
+      await flush()
+      // Not connected yet: nothing is asked of Zalo.
+      expect(listRuns).not.toHaveBeenCalled()
+
+      harness.handlers.get("uid-1")?.onConnected?.()
+      harness.handlers.get("uid-2")?.onConnected?.()
+      await supervisor.sweep()
+      await flush()
+
+      expect(listRuns).toHaveBeenCalledWith(["1", "2"])
+      expect(sync).toHaveBeenCalledTimes(1)
+      expect(sync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          runId: "run-1",
+          target: expect.objectContaining({ id: "1" }),
+        }),
+      )
+      const [{ isHeld }] = sync.mock.calls[0] as unknown as [
+        { isHeld: () => boolean },
+      ]
+      expect(isHeld()).toBe(true)
+    })
+
+    it("does not start a second sync while one runs", async () => {
+      const { sync } = withHistory()
+      sync.mockImplementation(() => new Promise(() => undefined))
+      harness.setTargets([target("1")])
+      await supervisor.sweep()
+      await flush()
+      harness.handlers.get("uid-1")?.onConnected?.()
+      await supervisor.sweep()
+      await supervisor.sweep()
+      await flush()
+      expect(sync).toHaveBeenCalledTimes(1)
+    })
+
+    it("tells a running sync once the account is dropped", async () => {
+      const { sync } = withHistory()
+      sync.mockImplementation(() => new Promise(() => undefined))
+      harness.setTargets([target("1")])
+      await supervisor.sweep()
+      await flush()
+      harness.handlers.get("uid-1")?.onConnected?.()
+      await supervisor.sweep()
+      await flush()
+      const [{ isHeld }] = sync.mock.calls[0] as unknown as [
+        { isHeld: () => boolean },
+      ]
+      harness.setTargets([])
+      await supervisor.sweep()
+      expect(isHeld()).toBe(false)
+    })
   })
 })

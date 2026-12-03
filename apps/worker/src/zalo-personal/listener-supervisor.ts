@@ -59,6 +59,22 @@ export type SupervisorDeps = {
     target: ZaloPersonalListenTarget,
     upload: ZaloUploadDone,
   ) => Promise<void>
+  /**
+   * Old message sync (`history-sync.ts`). Optional so a deployment or a test
+   * can leave it out. `listHistoryRuns` names the claimable runs of accounts
+   * this process holds; `syncHistory` drives one to its end.
+   */
+  history?: {
+    listRuns: (
+      integrationIds: string[],
+    ) => Promise<{ id: string; integrationId: string }[]>
+    sync: (input: {
+      runId: string
+      target: ZaloPersonalListenTarget
+      handle: ZaloListenerHandle
+      isHeld: () => boolean
+    }) => Promise<void>
+  }
   markListening: (target: ZaloPersonalListenTarget) => Promise<void>
   markStopped: (
     target: ZaloPersonalListenTarget,
@@ -79,6 +95,8 @@ type Held = {
   handle: ZaloListenerHandle | null
   /** Bumped on every stop, so a late start or end of an old socket is ignored. */
   generation: number
+  /** The socket reported `connected` (requests can go out on it). */
+  connected: boolean
 }
 
 export const listenerLeaseKey = (integrationId: string): string =>
@@ -100,6 +118,8 @@ export class ZaloPersonalListenerSupervisor {
   private generation = 0
   private sweeping: Promise<void> | null = null
   private stopped = false
+  /** Accounts whose old message sync runs in this process right now. */
+  private readonly syncingHistory = new Set<string>()
 
   private readonly deps: SupervisorDeps
 
@@ -186,6 +206,67 @@ export class ZaloPersonalListenerSupervisor {
         this.start(target)
       }
     }
+
+    await this.driveHistory()
+  }
+
+  /** Starts the old message sync of every held, connected account that has one due. */
+  private async driveHistory(): Promise<void> {
+    const history = this.deps.history
+    if (!history || this.stopped) {
+      return
+    }
+    const ready = [...this.held.values()].filter(
+      (held) =>
+        held.handle &&
+        held.connected &&
+        !this.syncingHistory.has(held.target.id),
+    )
+    if (ready.length === 0) {
+      return
+    }
+    let runs: { id: string; integrationId: string }[]
+    try {
+      runs = await history.listRuns(ready.map((held) => held.target.id))
+    } catch (error) {
+      this.deps.log.warn(
+        { err: error },
+        "Listing Zalo personal history runs failed",
+      )
+      return
+    }
+    for (const held of ready) {
+      const run = runs.find((item) => item.integrationId === held.target.id)
+      if (run && held.handle) {
+        this.syncHistory(held, run.id, held.handle)
+      }
+    }
+  }
+
+  private syncHistory(
+    held: Held,
+    runId: string,
+    handle: ZaloListenerHandle,
+  ): void {
+    const { target, generation } = held
+    this.syncingHistory.add(target.id)
+    this.deps.history
+      ?.sync({
+        runId,
+        target,
+        handle,
+        isHeld: () =>
+          !this.stopped && this.held.get(target.id)?.generation === generation,
+      })
+      .catch((error: unknown) => {
+        this.deps.log.error(
+          { err: error, integrationId: target.id, runId },
+          "Zalo personal history sync failed",
+        )
+      })
+      .finally(() => {
+        this.syncingHistory.delete(target.id)
+      })
   }
 
   private async safely(call: () => Promise<boolean>): Promise<boolean> {
@@ -205,6 +286,7 @@ export class ZaloPersonalListenerSupervisor {
       fingerprint: authFingerprint(target.auth),
       handle: null,
       generation,
+      connected: false,
     }
     this.held.set(target.id, held)
     const isCurrent = () => this.held.get(target.id)?.generation === generation
@@ -231,6 +313,7 @@ export class ZaloPersonalListenerSupervisor {
           if (!isCurrent()) {
             return
           }
+          held.connected = true
           this.failures.delete(target.id)
           this.deps.markListening(target).catch((error: unknown) => {
             this.deps.log.warn(

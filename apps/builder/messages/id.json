@@ -5940,6 +5940,38 @@
       "otherUser": "Pelanggan lain",
       "zaloUserId": "ID pengguna Zalo",
       "zaloUserIdHint": "ID pengguna Zalo atau variabel yang berisi ID tersebut."
+    },
+    "historySync": {
+      "open": "Pesan lama",
+      "title": "Sinkronkan pesan lama",
+      "description": "Impor obrolan Zalo 1:1 akun ini ke kotak masuk, beserta kontak dan waktu aslinya.",
+      "noteWindow": "Mundur hingga 90 hari. Obrolan grup dilewati. Seberapa jauh ke belakang ditentukan Zalo.",
+      "noteNoAutomation": "Pesan lama tidak pernah menjalankan alur, aturan kata kunci, balasan AI, atau notifikasi, dan pesan yang sudah ada tidak diduplikasi.",
+      "noteListener": "Memerlukan ponsel yang masuk dengan akun Zalo ini: Anda mengonfirmasi sinkronisasi di aplikasi Zalo. Dimulai dalam satu menit selama akun terhubung.",
+      "aiReads": "Izinkan AI membaca pesan lama",
+      "start": "Mulai sinkronisasi",
+      "startAgain": "Sinkronkan lagi",
+      "stop": "Hentikan sinkronisasi",
+      "close": "Tutup",
+      "started": "Sinkronisasi pesan lama dimulai",
+      "stopped": "Sinkronisasi pesan lama dihentikan",
+      "counts": "{contacts} kontak dan {messages} pesan diimpor",
+      "status": {
+        "waiting": "Menunggu akun terhubung",
+        "confirmOnPhone": "Buka aplikasi Zalo di ponsel lalu ketuk “Sync now”",
+        "running": "Menyinkronkan, biarkan aplikasi Zalo tetap terbuka",
+        "succeeded": "Selesai",
+        "partial": "Selesai, beberapa obrolan gagal",
+        "failed": "Gagal"
+      },
+      "phoneError": {
+        "rejected": "Anda membatalkan sinkronisasi.",
+        "busy": "Ponsel sedang sibuk dengan sinkronisasi atau cadangan lain. Coba lagi nanti.",
+        "lowStorage": "Penyimpanan ponsel hampir penuh.",
+        "loggedOut": "Zalo sudah keluar di ponsel.",
+        "timeout": "Ponsel tidak merespons tepat waktu. Buka aplikasi Zalo lalu coba lagi.",
+        "transfer": "Ponsel tidak dapat mengirim pesan. Coba lagi."
+      }
     }
   },
   "telegram": {

@@ -10,6 +10,15 @@ export {
 } from "./listener"
 export { toZaloPersonalPayload } from "./payload"
 export {
+  createPhoneSyncClient,
+  PHONE_SYNC_CONVERSATIONS_PER_REQUEST,
+  type PhoneConversation,
+  type PhoneSyncClient,
+  PhoneSyncError,
+  type PhoneSyncFailure,
+  type PhoneSyncStatus,
+} from "./phone-sync"
+export {
   runZaloQrLogin,
   ZALO_QR_LIFETIME_MS,
   ZaloQrLoginError,

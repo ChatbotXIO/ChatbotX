@@ -9,13 +9,15 @@ Zalo has no API for personal accounts. The channel uses the community library [`
 - Zalo can change that protocol at any time and break the channel. The version is pinned (`zca-js: 2.2.0` in the `pnpm-workspace.yaml` catalog); upgrade deliberately and test against a real account.
 - Zalo restricts or locks accounts that send a lot, message strangers, send many friend requests or look up many phone numbers. Nothing here enforces a quota beyond Zalo's own refusals (mapped to `RATE_LIMITED`). Broadcasts are deliberately not offered for this channel.
 - Using an unofficial client may break Zalo's terms. That is a product decision, not a technical one.
+- `zca-js` is patched (`patches/zca-js@2.2.0.patch`, applied by pnpm): the QR login presents itself as Zalo Web, and the listener emits every socket frame as `raw_frame` for the old message sync. Re-apply the patch on an upgrade.
+- The old message sync runs Zalo's own sync crypto (a WebAssembly file from Zalo Web, see "Old message sync"), with the same caveats.
 
 ## What it does
 
 | Area | Behavior |
 |---|---|
 | Connect | QR login driven by the worker (see below). Scanning an account the workspace already has renews its login on the same inbox. One account belongs to one workspace (`IntegrationZaloPersonal_zaloUserId_key`). |
-| Receive | 1:1 chats only: group messages, recalls and the owner's own "My Cloud" notes are dropped. Text, photo (HD link preferred), GIF, video, voice, file, sticker (`[sticker]`), link and contact card (as text), location. Media is copied to storage; when that fails (too large: > 25 MB, or Zalo slow) the message keeps Zalo's CDN link instead of being lost. |
+| Receive | 1:1 chats only: group messages, recalls and the owner's own "My Cloud" notes are dropped. Text, photo (HD link preferred), GIF, video, voice, file, sticker (`[sticker]`), link and contact card (as text), location. Media is copied to storage; when that fails (too large: > 25 MB, or Zalo slow) the message keeps Zalo's CDN link instead of being lost. Photos Zalo stores as JPEG XL (`/jxl/….jxl`, which browsers do not show) are fetched as JPEG (`/jpg/….jpg`, as Zalo Web does; `lib/media-url.ts`). |
 | Owner's own messages | Messages the owner types on the phone or desktop arrive as echoes (`messageType: outgoing`, `incomingMessageEcho` on the `low` queue). They show in the inbox and run "Page" keyword rules (the SmaxAI "Keywords → tin của chính chủ" trigger). Echoes of ChatbotX's own sends are dropped (see "Echo dedup"). |
 | Send | Inbox, AI agents and flows: text (split at 2 000 characters), photos (albums of up to 10), GIF, files. Video and audio steps go out as files: Zalo Web's video message needs a thumbnail URL and its voice message a Zalo-hosted file. No buttons or quick replies. |
 | Flow policy | `packages/flow-config/src/channel-rules/policies/zalo-personal.ts`: text ≤ 640 characters (the product's card limit), every media step `noButtons` (publish rejects a button instead of dropping it). |
@@ -58,6 +60,32 @@ Any worker process can send: it logs in with the stored session over HTTP (cache
 
 Every message ID a send returns is stored for 10 minutes (`ctx.ephemeral`, key `own:<msgId>`). The receive path drops an echo with a stored ID before it downloads anything. An echo that wins the race is still deduplicated by its `sourceId` and `isEchoOfOwnSend`.
 
+## Old message sync
+
+Imports the account's 1:1 chats of the last 90 days into its inbox: a contact per person (name and avatar from `getUserInfo`) and their messages at the original times. Group chats are skipped. It reuses the coexist history machinery (`CoexistSyncRun`, channel `zaloPersonal`, columns `coexistEnabled` / `coexistAiReadsSyncedHistory` on `IntegrationZaloPersonal`) and writes through `bulkImportMessages`, so imported messages start no flow, keyword rule, AI reply, notification or realtime event, and a message already stored (same `sourceId`) is skipped. By default the AI ignores the synced history (`aiMarkerMessageId`), as for Messenger.
+
+**Where the history comes from.** Zalo keeps 1:1 history on the phone, not on its servers: `requestOldMessages` (cmd 510) only replays the offline queue of this socket and returns nothing old. The sync does what Zalo Web's "Đồng bộ tin nhắn" does (its "sync v2"), in `integrations/zalo-personal/src/runtime/phone-sync/`:
+
+1. Over the account's socket, a request (cmd 590) carries this device's identity key and a fresh ephemeral key, the kind of data (`conversation` or `message`), and the queries (`partition`, `from`/`to` in ms, `limit`). A `transfer_after_login` one-time key (the QR login's "Đồng bộ tin nhắn sang thiết bị này" box) is passed as `tempKey` when Zalo sent one in the last 10 minutes.
+2. Zalo reports the phone with `transfer_sync2` control events (cmd 601): `transfer_status` (`3` waiting for the user to tap "Đồng bộ ngay", `4`/`5` confirmed, `1` active, `2` idle → woken with cmd 592, `6`–`10` refused, busy, low storage, logged out), then `upload_batch` per batch (`syncId`, `idx`, `isLast`, `msgUrl`, `batchType`).
+3. Each batch is a file on Zalo's CDN (no credentials): `[uint32 length][chunk]…`. The first batch (`batchType` 2) carries the session key; every chunk is decrypted, zstd-decompressed (`node:zlib`) and decoded as protobuf (`Sync2.Conversation` / `Sync2.Message`, `proto.ts`). Batches are handled strictly in order. cmd 591 ends the session.
+4. People are named by Zalo "global ids"; `GET {profile}/api/gid/decrypt` turns them into uids (`ids.ts`).
+
+The decryption is Zalo's own WebAssembly build (`libzproto_wasm_bg.5ea0fb2c9af4a45bc7882b71307b6f83.wasm`, embedded in `zproto-wasm.ts` with its SHA-256) behind a typed port of its glue (`zproto.ts`). If Zalo changes the protocol, refresh both together from Zalo Web's `sync-v2-worker` bundle; `__tests__/phone-sync.test.ts` plays the phone's side with the same library. The zca-js patch (`patches/zca-js@2.2.0.patch`) adds the `raw_frame` event the channel reads, and makes the QR login a Zalo Web login (`continue=https://chat.zalo.me/`) so the phone offers the transfer box.
+
+**Why the listener drives it.** Zalo allows one socket per account and the listener holds it. So the run's strategy is `listener` (`coexistJobStrategies`): `pickDueRuns` never picks it (`excludeChannels`), and every supervisor sweep lists the claimable runs of the accounts it holds and connected (`findClaimableRunsForIntegrations`), then runs `runZaloPersonalHistorySync` (`apps/worker/src/zalo-personal/history-sync.ts`) for each, one at a time per account:
+
+1. Claims the run (`claimRunWithNewToken`; every later write carries the claim token, so a run turned off or taken over stops writing). Gives up after `ZALO_HISTORY_MAX_ATTEMPTS` (3) claims.
+2. Asks the phone for its chat list in the window, keeps the 1:1 chats Zalo can name (`totalScan`; the others count as skipped).
+3. Asks for their messages, 30 chats per request (Zalo Web's cap), and writes each batch (contacts, then each chat). The phone may ask the user to confirm again for each request.
+4. Ends `succeeded` (or `partial`/`failed` from the per-chat failures).
+
+`currentStep` follows the phone (`phone_requested`, `phone_waiting_confirm`, `phone_receiving`); the API's `run.phase` reads it as `waiting_listener` / `waiting_phone` / `syncing` / `done`, and the builder shows "Mở Zalo App bấm Đồng bộ ngay" while it waits. A refusal or silence from the phone fails the run with `currentError: phone:<reason>` (`rejected`, `phone_busy`, `phone_low_storage`, `phone_logged_out`, `confirm_timeout` after 5 minutes, `batch_timeout` after a minute of phone silence or 3 idle minutes — the time spent downloading and writing a batch on our side never counts, `transfer_error` when the phone or Zalo reports a failed batch); the builder shows each as a sentence. A failed download or write on our side (`local_error`: a database blip, a CDN error) is retried, not blamed on the phone. Batch files are fetched through the SSRF-vetted `guardedGet` and read with a size cap. The owner's own "My Cloud" chat is never imported. A listener that stops or a lost lease hands the run back (`resetForRetry`) without spending one of its 3 attempts; the next holder starts it again (messages already imported are skipped). `setHistorySync` answers 409 `coexistContactImportRunning` while a contact import holds the inbox, and keeps the stored `aiReadsSyncedHistory` when the caller leaves it out. Disconnecting the account or turning the sync off fails the live run.
+
+Media in old messages is copied like live media (`toZaloPersonalIncomingMessage`, four at a time). Zalo's CDN deletes photos and files after a few weeks, before the 90 days are up: media Zalo answers 404 for (every link, the thumbnail included) becomes the text `[Ảnh đã hết hạn trên Zalo]` (or video, voice, file). Zalo Web itself only syncs the last few days.
+
+Builder: the **Old messages** button on each account row, and a prompt right after a new account is connected by QR.
+
 ## Flow steps
 
 - **Find/Add ZaloUser** (`zaloPersonalFindUser`): looks a phone number (variables allowed) up with the chosen account, or the conversation's own one when `inboxId` is null. Success = a Zalo user uses the number; error = nobody does, the number is not valid, there is no account, or Zalo refused. On success it optionally saves the user's Zalo ID, name and avatar to custom fields of the contact running the flow, creates the user as a contact of the account's inbox (`integrationZaloPersonalService.findOrCreateContact`, source `direct`), and sends a friend request. A failing extra never changes the branch.
@@ -77,6 +105,7 @@ The three field IDs are registered as `customField` references (`reference-field
 | `delete` | `DELETE /v1/zalo-personal/{id}` |
 | `findUser` | `POST /v1/zalo-personal/{id}/find-user` |
 | `sendFriendRequest` | `POST /v1/zalo-personal/{id}/friend-requests` |
+| `getHistorySync`, `setHistorySync` | `GET`/`PUT /v1/zalo-personal/{id}/history-sync` |
 
 Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimited` (429), `zaloPersonalUnavailable` (503) and `zaloPersonalRequestFailed` (400). The generic `POST /v1/connections` refuses this provider (`connectionWrongStrategy`): a QR scan is the only way in.
 
@@ -85,7 +114,8 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
 2. Deploy the `low` worker: it hosts the `zaloPersonal` QR-login queue and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none. `worker zalo-personal` still exists for a deployment that wants Zalo in its own process; never import it next to `low` in one process.
 3. Deploy the builder.
+4. Old message sync: apply `20261202102210_add_zalo_personal_history_sync` (adds `zaloPersonal` to the `coexistChannel` enum and the two `coexist*` columns) before the worker and builder that use it.
 
 ## Not supported (yet)
 
-Group chats, sending stickers or voice messages, message recalls and reactions, broadcasts, buttons and quick replies, Bot API triggers specific to Zalo personal, reading old history at connect.
+Group chats, sending stickers or voice messages, message recalls and reactions, broadcasts, buttons and quick replies, Bot API triggers specific to Zalo personal, old group chat history.

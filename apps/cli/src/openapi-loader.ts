@@ -202,6 +202,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/zalo-personal/{id}/find-user": "zalo-personal:find-user",
   "POST /v1/zalo-personal/{id}/friend-requests":
     "zalo-personal:send-friend-request",
+  "GET /v1/zalo-personal/{id}/history-sync": "zalo-personal:history-sync:get",
+  "PUT /v1/zalo-personal/{id}/history-sync": "zalo-personal:history-sync:set",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":

@@ -5982,6 +5982,38 @@
       "otherUser": "Khách hàng khác",
       "zaloUserId": "ID Zalo của khách",
       "zaloUserIdHint": "ID người dùng Zalo hoặc biến chứa ID đó."
+    },
+    "historySync": {
+      "open": "Tin nhắn cũ",
+      "title": "Đồng bộ tin nhắn cũ",
+      "description": "Đưa các cuộc trò chuyện 1-1 cũ của tài khoản Zalo này vào Inbox, kèm khách hàng và đúng thời gian gốc.",
+      "noteWindow": "Lấy lại tối đa 90 ngày. Bỏ qua chat nhóm. Lấy được xa đến đâu là do Zalo.",
+      "noteNoAutomation": "Tin cũ không chạy flow, từ khoá, AI hay gửi thông báo, và tin đã có trong Inbox không bị lưu trùng.",
+      "noteListener": "Cần điện thoại đang đăng nhập tài khoản Zalo này: bạn xác nhận đồng bộ trong Zalo App. Việc đồng bộ bắt đầu trong vòng một phút khi tài khoản đang kết nối.",
+      "aiReads": "Cho AI đọc tin nhắn cũ",
+      "start": "Bắt đầu đồng bộ",
+      "startAgain": "Đồng bộ lại",
+      "stop": "Dừng đồng bộ",
+      "close": "Đóng",
+      "started": "Đã bắt đầu đồng bộ tin nhắn cũ",
+      "stopped": "Đã dừng đồng bộ tin nhắn cũ",
+      "counts": "Đã nhập {contacts} khách hàng và {messages} tin nhắn",
+      "status": {
+        "waiting": "Đang chờ tài khoản kết nối",
+        "confirmOnPhone": "Mở Zalo App bấm Đồng bộ ngay",
+        "running": "Đang đồng bộ, vui lòng giữ App Zalo",
+        "succeeded": "Xong",
+        "partial": "Xong, một số cuộc trò chuyện bị lỗi",
+        "failed": "Thất bại"
+      },
+      "phoneError": {
+        "rejected": "Bạn đã huỷ đồng bộ",
+        "busy": "Điện thoại đang bận đồng bộ hoặc sao lưu. Hãy thử lại sau.",
+        "lowStorage": "Điện thoại sắp hết bộ nhớ.",
+        "loggedOut": "Zalo trên điện thoại đã đăng xuất.",
+        "timeout": "Điện thoại không phản hồi kịp. Mở Zalo App rồi thử lại.",
+        "transfer": "Điện thoại không gửi được tin nhắn. Hãy thử lại."
+      }
     }
   },
   "telegram": {

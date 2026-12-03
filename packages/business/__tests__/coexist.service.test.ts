@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
+  pickDueRuns: vi.fn(),
   createRun: vi.fn(),
   findLiveRun: vi.fn(),
   lockIntegration: vi.fn(),
@@ -33,7 +34,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     markMaxAttemptsFailed: vi.fn(),
     markPartial: vi.fn(),
     markSucceeded: vi.fn(),
-    pickDueRuns: vi.fn(),
+    pickDueRuns: mocks.pickDueRuns,
     setIntegrationCoexistEnabled: mocks.setIntegrationCoexistEnabled,
     tearDownActiveRunsForIntegration: mocks.tearDownActiveRunsForIntegration,
     updateProgress: vi.fn(),
@@ -335,6 +336,22 @@ describe("coexistService", () => {
       messenger: { mode: "pull", action: "coexistMessengerSync" },
       instagram: { mode: "pull", action: "coexistInstagramSync" },
       whatsapp: { mode: "buffered", action: "coexistWhatsappFlush" },
+      zaloPersonal: { mode: "listener" },
+    })
+  })
+
+  test("the scheduler never picks listener-driven runs", async () => {
+    mocks.pickDueRuns.mockResolvedValue([])
+    await coexistService.pickDueRuns({
+      type: "coexist",
+      batchSize: 10,
+      maxAttempts: 5,
+    })
+    expect(mocks.pickDueRuns).toHaveBeenCalledWith({
+      type: "coexist",
+      batchSize: 10,
+      maxAttempts: 5,
+      excludeChannels: ["zaloPersonal"],
     })
   })
 })

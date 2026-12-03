@@ -1,0 +1,156 @@
+diff --git a/dist/apis/listen.js b/dist/apis/listen.js
+index ce5d95e1ea1791f5225e7d4a6f2cd734f0c2d67d..e437aa0f7a3cef247d079ed980c8f51784d6a78c 100644
+--- a/dist/apis/listen.js
++++ b/dist/apis/listen.js
+@@ -154,6 +154,15 @@ export class Listener extends EventEmitter {
+                 if (decodedData.length == 0)
+                     return;
+                 const parsed = JSON.parse(decodedData);
++                // ChatbotX: every frame, for commands the library does not handle
++                // (the phone message sync). `decode` decrypts its data on demand.
++                this.emit("raw_frame", {
++                    version,
++                    cmd,
++                    subCmd,
++                    parsed,
++                    decode: () => decodeEventData(parsed, this.cipherKey),
++                });
+                 if (version == 1 && cmd == 1 && subCmd == 1 && hasOwn(parsed, "key")) {
+                     this.cipherKey = parsed.key;
+                     this.emit("cipher_key", parsed.key);
+diff --git a/dist/apis/loginQR.js b/dist/apis/loginQR.js
+index 740581189bde5a0a49810d2e4ea22d7d49920ce0..17f0c998651ad9a28427ce3d791629df845611c1 100644
+--- a/dist/apis/loginQR.js
++++ b/dist/apis/loginQR.js
+@@ -39,7 +39,7 @@ async function loadLoginPage(ctx) {
+ }
+ async function getLoginInfo(ctx, version) {
+     const form = new URLSearchParams();
+-    form.append("continue", "https://zalo.me/pc");
++    form.append("continue", "https://chat.zalo.me/");
+     form.append("v", version);
+     return await request(ctx, "https://id.zalo.me/account/logininfo", {
+         headers: {
+@@ -53,7 +53,7 @@ async function getLoginInfo(ctx, version) {
+             "sec-fetch-dest": "empty",
+             "sec-fetch-mode": "cors",
+             "sec-fetch-site": "same-origin",
+-            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc",
++            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F",
+             "Referrer-Policy": "strict-origin-when-cross-origin",
+         },
+         body: form,
+@@ -65,7 +65,7 @@ async function getLoginInfo(ctx, version) {
+ async function verifyClient(ctx, version) {
+     const form = new URLSearchParams();
+     form.append("type", "device");
+-    form.append("continue", "https://zalo.me/pc");
++    form.append("continue", "https://chat.zalo.me/");
+     form.append("v", version);
+     return await request(ctx, "https://id.zalo.me/account/verify-client", {
+         headers: {
+@@ -79,7 +79,7 @@ async function verifyClient(ctx, version) {
+             "sec-fetch-dest": "empty",
+             "sec-fetch-mode": "cors",
+             "sec-fetch-site": "same-origin",
+-            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc",
++            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F",
+             "Referrer-Policy": "strict-origin-when-cross-origin",
+         },
+         body: form,
+@@ -90,7 +90,7 @@ async function verifyClient(ctx, version) {
+ }
+ async function generate(ctx, version) {
+     const form = new URLSearchParams();
+-    form.append("continue", "https://zalo.me/pc");
++    form.append("continue", "https://chat.zalo.me/");
+     form.append("v", version);
+     return await request(ctx, "https://id.zalo.me/account/authen/qr/generate", {
+         headers: {
+@@ -104,7 +104,7 @@ async function generate(ctx, version) {
+             "sec-fetch-dest": "empty",
+             "sec-fetch-mode": "cors",
+             "sec-fetch-site": "same-origin",
+-            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc",
++            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F",
+             "Referrer-Policy": "strict-origin-when-cross-origin",
+         },
+         body: form,
+diff --git a/dist/cjs/apis/listen.cjs b/dist/cjs/apis/listen.cjs
+index 1e8be5688e3684404b1452a4a2743db4d8a69fd6..58694bb289a2d182587e568357bddd0fc547a761 100644
+--- a/dist/cjs/apis/listen.cjs
++++ b/dist/cjs/apis/listen.cjs
+@@ -167,6 +167,15 @@ class Listener extends EventEmitter {
+                 if (decodedData.length == 0)
+                     return;
+                 const parsed = JSON.parse(decodedData);
++                // ChatbotX: every frame, for commands the library does not handle
++                // (the phone message sync). `decode` decrypts its data on demand.
++                this.emit("raw_frame", {
++                    version,
++                    cmd,
++                    subCmd,
++                    parsed,
++                    decode: () => utils.decodeEventData(parsed, this.cipherKey),
++                });
+                 if (version == 1 && cmd == 1 && subCmd == 1 && utils.hasOwn(parsed, "key")) {
+                     this.cipherKey = parsed.key;
+                     this.emit("cipher_key", parsed.key);
+diff --git a/dist/cjs/apis/loginQR.cjs b/dist/cjs/apis/loginQR.cjs
+index dbd08ed872fbcd4e708b3164f19c84d0ce16928f..24b11288055404d40899f1ecc47e812426b8e2ce 100644
+--- a/dist/cjs/apis/loginQR.cjs
++++ b/dist/cjs/apis/loginQR.cjs
+@@ -42,7 +42,7 @@ async function loadLoginPage(ctx) {
+ }
+ async function getLoginInfo(ctx, version) {
+     const form = new URLSearchParams();
+-    form.append("continue", "https://zalo.me/pc");
++    form.append("continue", "https://chat.zalo.me/");
+     form.append("v", version);
+     return await utils.request(ctx, "https://id.zalo.me/account/logininfo", {
+         headers: {
+@@ -56,7 +56,7 @@ async function getLoginInfo(ctx, version) {
+             "sec-fetch-dest": "empty",
+             "sec-fetch-mode": "cors",
+             "sec-fetch-site": "same-origin",
+-            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc",
++            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F",
+             "Referrer-Policy": "strict-origin-when-cross-origin",
+         },
+         body: form,
+@@ -68,7 +68,7 @@ async function getLoginInfo(ctx, version) {
+ async function verifyClient(ctx, version) {
+     const form = new URLSearchParams();
+     form.append("type", "device");
+-    form.append("continue", "https://zalo.me/pc");
++    form.append("continue", "https://chat.zalo.me/");
+     form.append("v", version);
+     return await utils.request(ctx, "https://id.zalo.me/account/verify-client", {
+         headers: {
+@@ -82,7 +82,7 @@ async function verifyClient(ctx, version) {
+             "sec-fetch-dest": "empty",
+             "sec-fetch-mode": "cors",
+             "sec-fetch-site": "same-origin",
+-            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc",
++            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F",
+             "Referrer-Policy": "strict-origin-when-cross-origin",
+         },
+         body: form,
+@@ -93,7 +93,7 @@ async function verifyClient(ctx, version) {
+ }
+ async function generate(ctx, version) {
+     const form = new URLSearchParams();
+-    form.append("continue", "https://zalo.me/pc");
++    form.append("continue", "https://chat.zalo.me/");
+     form.append("v", version);
+     return await utils.request(ctx, "https://id.zalo.me/account/authen/qr/generate", {
+         headers: {
+@@ -107,7 +107,7 @@ async function generate(ctx, version) {
+             "sec-fetch-dest": "empty",
+             "sec-fetch-mode": "cors",
+             "sec-fetch-site": "same-origin",
+-            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc",
++            Referer: "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F",
+             "Referrer-Policy": "strict-origin-when-cross-origin",
+         },
+         body: form,

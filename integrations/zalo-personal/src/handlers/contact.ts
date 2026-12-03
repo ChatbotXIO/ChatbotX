@@ -1,4 +1,4 @@
-import type { ContactHandlers } from "@chatbotx.io/sdk"
+import type { ContactHandlers, IncomingContact } from "@chatbotx.io/sdk"
 import type { API } from "zca-js"
 import { withZaloApi } from "../lib/with-api"
 import type { ZaloPersonalAuthValue } from "../schema"
@@ -39,26 +39,57 @@ export const fetchZaloProfile = async (
   return pickProfile(info?.changed_profiles, uid)
 }
 
+const toIncomingContact = (
+  sourceId: string,
+  profile: ZaloProfile | undefined,
+): IncomingContact => {
+  const gender = ZALO_GENDERS[profile?.gender ?? -1]
+  const name = nonEmpty(profile?.displayName ?? profile?.zaloName)
+  const avatar = nonEmpty(profile?.avatar)
+  const phoneNumber = nonEmpty(profile?.phoneNumber)
+  return {
+    sourceId,
+    ...(name ? { firstName: name } : {}),
+    ...(avatar ? { avatar } : {}),
+    ...(phoneNumber ? { phoneNumber } : {}),
+    ...(gender ? { gender } : {}),
+  }
+}
+
 const getProfile: ContactHandlers<ZaloPersonalAuthValue>["getProfile"] =
   async ({ ctx, data: { sourceId } }) => {
     const profile = await withZaloApi(ctx, (api) =>
       fetchZaloProfile(api, sourceId),
     )
-    const gender = ZALO_GENDERS[profile?.gender ?? -1]
-    return {
-      sourceId,
-      ...(nonEmpty(profile?.displayName ?? profile?.zaloName)
-        ? { firstName: nonEmpty(profile?.displayName ?? profile?.zaloName) }
-        : {}),
-      ...(nonEmpty(profile?.avatar)
-        ? { avatar: nonEmpty(profile?.avatar) }
-        : {}),
-      ...(nonEmpty(profile?.phoneNumber)
-        ? { phoneNumber: nonEmpty(profile?.phoneNumber) }
-        : {}),
-      ...(gender ? { gender } : {}),
+    return toIncomingContact(sourceId, profile)
+  }
+
+/** Users per `getUserInfo` call when many profiles are read at once. */
+const PROFILE_BATCH = 50
+
+/**
+ * The contacts for many Zalo users, read in batches (the old message sync
+ * creates a contact per person it finds). A user Zalo returns no profile for
+ * still gets a contact with only the id.
+ */
+export const fetchZaloPersonalContacts = async (
+  auth: ZaloPersonalAuthValue,
+  uids: string[],
+): Promise<Map<string, IncomingContact>> => {
+  const contacts = new Map<string, IncomingContact>()
+  const unique = [...new Set(uids)]
+  for (let start = 0; start < unique.length; start += PROFILE_BATCH) {
+    const batch = unique.slice(start, start + PROFILE_BATCH)
+    const info = await withZaloApi({ auth }, (api) => api.getUserInfo(batch))
+    for (const uid of batch) {
+      contacts.set(
+        uid,
+        toIncomingContact(uid, pickProfile(info?.changed_profiles, uid)),
+      )
     }
   }
+  return contacts
+}
 
 const getContactProfilePicUrl: ContactHandlers<ZaloPersonalAuthValue>["getContactProfilePicUrl"] =
   async ({ ctx, data: { sourceId } }) => {

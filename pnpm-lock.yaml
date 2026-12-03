@@ -148,6 +148,11 @@ overrides:
   google-auth-library: ^10.7.0
   '@codemirror/state': 6.7.0
 
+patchedDependencies:
+  zca-js@2.2.0:
+    hash: a0188aa6b004b4a822882e90c506df0ef861953d03bfee9a66a492350716b700
+    path: patches/zca-js@2.2.0.patch
+
 importers:
 
   .:
@@ -2349,7 +2354,7 @@ importers:
         version: 2.0.3
       zca-js:
         specifier: 'catalog:'
-        version: 2.2.0
+        version: 2.2.0(patch_hash=a0188aa6b004b4a822882e90c506df0ef861953d03bfee9a66a492350716b700)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -19350,7 +19355,7 @@ snapshots:
 
   yocto-queue@1.2.2: {}
 
-  zca-js@2.2.0:
+  zca-js@2.2.0(patch_hash=a0188aa6b004b4a822882e90c506df0ef861953d03bfee9a66a492350716b700):
     dependencies:
       crypto-js: 4.2.0
       form-data: 4.0.5
