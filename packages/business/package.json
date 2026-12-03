@@ -70,6 +70,7 @@
     "./meta-conversions/housekeeping": "./src/meta-conversions/housekeeping.ts",
     "./leaderboard": "./src/leaderboard/index.ts",
     "./pipeline": "./src/pipeline/index.ts",
+    "./short-link": "./src/short-link/index.ts",
     "./pipeline/variable-targets": "./src/pipeline/variable-targets.ts",
     "./minigame": "./src/minigame/index.ts",
     "./poll": "./src/poll/index.ts",

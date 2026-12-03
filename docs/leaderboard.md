@@ -132,7 +132,13 @@ the friend is new to that leaderboard. The ref is unsigned: the credit path
 checks workspace ownership, self-referral, bans and the daily cap. A welcome
 flow (auto-created on create when referral is on) greets the friend with
 `{{referral_name}}` and a button to the page; the page identifies a viewer
-only through the signed `{{leaderboard_view_token}}`.
+only through a signed view token.
+
+## Short personal link (`/lb/<code>`)
+
+The link the builder copies, the welcome flow sends and `leaderboards.getViewLink`
+returns is `<short>/lb/{{leaderboard_code:<leaderboardId>}}`; it redirects to
+this page with a freshly signed view token. See `docs/short-links.md`.
 
 ## Webhook trust for scoring sources
 

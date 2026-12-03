@@ -10790,8 +10790,7 @@
       "finish": "结束",
       "resetPoints": "重置积分",
       "triggerRewards": "发放奖励",
-      "viewParticipants": "查看参与者",
-      "copyLink": "复制公开链接"
+      "viewParticipants": "查看参与者"
     },
     "confirm": {
       "publishTitle": "发布此排行榜？",
@@ -14899,5 +14898,12 @@
       "description": "它会立即从 AI 中删除，且无法撤销。",
       "confirm": "删除"
     }
+  },
+  "publicLinks": {
+    "shortLink": "短链接",
+    "fullLink": "完整链接",
+    "copyShortLink": "复制短链接",
+    "copyFullLink": "复制完整链接",
+    "hint": "短链接适合在文字消息中发送。完整链接直接带有令牌：在令牌必须位于 URL 末尾的地方使用，例如 Messenger 模板按钮。"
   }
 }

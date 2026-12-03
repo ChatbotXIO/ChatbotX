@@ -40,8 +40,10 @@ import { useUnsavedGuard } from "./use-unsaved-guard"
 export type MiniAppEditorProps = {
   workspaceId: string
   miniAppId: string
-  /** The shareable link of the Mini App. */
+  /** The short shareable link of the Mini App (`/ma/<code>`). */
   publicUrl?: string
+  /** The full link, with the token in the URL. */
+  fullPublicUrl?: string
   initialName: string
   initialDefinition: MiniAppDefinition
   publishTargets: WhatsappPublishTarget[]
@@ -67,6 +69,7 @@ function EditorBody({
   workspaceId,
   miniAppId,
   publicUrl,
+  fullPublicUrl,
   publishTargets,
 }: Omit<MiniAppEditorProps, "initialName" | "initialDefinition">) {
   const t = useTranslations()
@@ -163,6 +166,7 @@ function EditorBody({
           <div className="min-w-0 flex-1">
             {publicUrl ? (
               <PublicUrlSection
+                fullUrl={fullPublicUrl}
                 hint={t("miniApps.publicUrl.hint")}
                 label={t("miniApps.publicUrl.label")}
                 publicUrl={publicUrl}
@@ -206,6 +210,7 @@ export function MiniAppEditor(props: MiniAppEditorProps) {
       initial={{ name: props.initialName, definition: props.initialDefinition }}
     >
       <EditorBody
+        fullPublicUrl={props.fullPublicUrl}
         miniAppId={props.miniAppId}
         publicUrl={props.publicUrl}
         publishTargets={props.publishTargets}

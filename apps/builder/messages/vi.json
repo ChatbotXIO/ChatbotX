@@ -10806,8 +10806,7 @@
       "finish": "Kết thúc",
       "resetPoints": "Đặt lại điểm",
       "triggerRewards": "Gửi phần thưởng",
-      "viewParticipants": "Xem người chơi",
-      "copyLink": "Sao chép liên kết công khai"
+      "viewParticipants": "Xem người chơi"
     },
     "confirm": {
       "publishTitle": "Xuất bản bảng xếp hạng này?",
@@ -14899,5 +14898,12 @@
       "description": "Mục này sẽ bị xoá khỏi AI ngay và không thể hoàn tác.",
       "confirm": "Xoá"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Link ngắn",
+    "fullLink": "Link đầy đủ",
+    "copyShortLink": "Copy link ngắn",
+    "copyFullLink": "Copy link đầy đủ",
+    "hint": "Link ngắn phù hợp để gửi trong tin nhắn. Link đầy đủ chứa sẵn token: dùng khi token phải nằm cuối URL, ví dụ nút trong Messenger template."
   }
 }

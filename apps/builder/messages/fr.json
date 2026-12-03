@@ -10790,8 +10790,7 @@
       "finish": "Terminer",
       "resetPoints": "Réinitialiser les points",
       "triggerRewards": "Envoyer les récompenses",
-      "viewParticipants": "Voir les participants",
-      "copyLink": "Copier le lien public"
+      "viewParticipants": "Voir les participants"
     },
     "confirm": {
       "publishTitle": "Publier ce classement ?",
@@ -14899,5 +14898,12 @@
       "description": "L'élément est retiré de l'IA immédiatement et ne peut pas être rétabli.",
       "confirm": "Supprimer"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Lien court",
+    "fullLink": "Lien complet",
+    "copyShortLink": "Copier le lien court",
+    "copyFullLink": "Copier le lien complet",
+    "hint": "Les liens courts conviennent aux messages texte. Le lien complet contient le jeton lui-même : utilisez-le lorsque le jeton doit terminer l'URL, par exemple dans un bouton de modèle Messenger."
   }
 }

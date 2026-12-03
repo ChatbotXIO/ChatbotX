@@ -11,6 +11,7 @@ import { contactInboxService } from "../contact-inbox/service"
 import { notFoundException } from "../errors"
 import { logger } from "../logger"
 import { encodeRef } from "../referral/utils"
+import { issueShortLinkCode } from "../short-link"
 import {
   type LeaderboardPublicEntry,
   leaderboardRankingService,
@@ -19,30 +20,54 @@ import {
 export const LEADERBOARD_PUBLIC_TOP_SIZE = 50
 
 /**
- * Signs a personal view token for one contact on the leaderboard's host
- * channel, or null when the contact has never talked to that channel (the
- * link then opens the board without a personal bar).
+ * The contact inbox a personal link is built for: the one on the
+ * leaderboard's host channel, else any of the contact's channels; null when
+ * the contact has never talked to any channel.
  */
-export async function signLeaderboardViewTokenForContact(input: {
+async function findViewerContactInbox(input: {
   leaderboard: Pick<LeaderboardModel, "workspaceId" | "inboxId">
   contactId: string
-}): Promise<string | null> {
+}) {
   const contactInboxes = await contactInboxService.listByContactId({
     workspaceId: input.leaderboard.workspaceId,
     contactId: input.contactId,
   })
-  const contactInbox =
+  return (
     contactInboxes.find(
       (candidate) => candidate.inboxId === input.leaderboard.inboxId,
-    ) ?? contactInboxes[0]
+    ) ??
+    contactInboxes[0] ??
+    null
+  )
+}
+
+/**
+ * One contact's personal links to a leaderboard: the short-link `code`
+ * (`/lb/<code>`) and a signed view `token` for the full link, both on the
+ * leaderboard's host channel. Null when the contact has no channel to attach
+ * them to.
+ */
+export async function createLeaderboardViewLinksForContact(input: {
+  leaderboard: Pick<LeaderboardModel, "id" | "workspaceId" | "inboxId">
+  contactId: string
+}): Promise<{ code: string; token: string } | null> {
+  const contactInbox = await findViewerContactInbox(input)
   if (!contactInbox) {
     return null
   }
-  return await signLeaderboardViewToken({
+  const identity = {
     workspaceId: input.leaderboard.workspaceId,
     contactId: input.contactId,
     contactInboxId: contactInbox.id,
-  })
+  }
+  const [code, token] = await Promise.all([
+    issueShortLinkCode({
+      target: { kind: "leaderboard", id: input.leaderboard.id },
+      ...identity,
+    }),
+    signLeaderboardViewToken(identity),
+  ])
+  return { code, token }
 }
 
 /** Admin/API Top N with real names (no masking). */

@@ -10790,8 +10790,7 @@
       "finish": "Beenden",
       "resetPoints": "Punkte zurücksetzen",
       "triggerRewards": "Prämien auslösen",
-      "viewParticipants": "Teilnehmer ansehen",
-      "copyLink": "Öffentlichen Link kopieren"
+      "viewParticipants": "Teilnehmer ansehen"
     },
     "confirm": {
       "publishTitle": "Diese Bestenliste veröffentlichen?",
@@ -14899,5 +14898,12 @@
       "description": "Es wird sofort aus der KI entfernt und kann nicht rückgängig gemacht werden.",
       "confirm": "Entfernen"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Kurzlink",
+    "fullLink": "Vollständiger Link",
+    "copyShortLink": "Kurzlink kopieren",
+    "copyFullLink": "Vollständigen Link kopieren",
+    "hint": "Kurzlinks eignen sich für Textnachrichten. Der vollständige Link enthält das Token selbst: Verwende ihn, wo das Token am Ende der URL stehen muss, etwa bei einem Button einer Messenger-Vorlage."
   }
 }

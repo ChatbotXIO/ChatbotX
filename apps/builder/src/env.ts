@@ -46,6 +46,10 @@ export const env = createEnv({
     // relay back to the originating domain. Optional — falls back to
     // NEXT_PUBLIC_BUILDER_URL via getBrokerUrl().
     NEXT_PUBLIC_BROKER_URL: z.url().optional(),
+    // Short domain for personal tool links (`/lb/`, `/mg/`, `/ma/`), e.g.
+    // https://cbx.to, pointed at this app. Optional — falls back to the broker
+    // origin, which is where these links lived before.
+    NEXT_PUBLIC_SHORT_LINK_URL: z.url().optional(),
     NEXT_PUBLIC_EDITION: editionRule,
     NEXT_PUBLIC_INTERNAL_STORAGE_URL: z
       .url()
@@ -69,6 +73,7 @@ export const env = createEnv({
     NEXT_PUBLIC_BUILDER_URL:
       clientEnv("NEXT_PUBLIC_BUILDER_URL") || "http://localhost:3123",
     NEXT_PUBLIC_BROKER_URL: clientEnv("NEXT_PUBLIC_BROKER_URL"),
+    NEXT_PUBLIC_SHORT_LINK_URL: clientEnv("NEXT_PUBLIC_SHORT_LINK_URL"),
     NEXT_PUBLIC_INTERNAL_STORAGE_URL:
       clientEnv("NEXT_PUBLIC_INTERNAL_STORAGE_URL") ||
       "http://localhost:9000/chatbotx/",

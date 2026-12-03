@@ -10790,8 +10790,7 @@
       "finish": "Avsluta",
       "resetPoints": "Nollställ poäng",
       "triggerRewards": "Skicka belöningar",
-      "viewParticipants": "Visa deltagare",
-      "copyLink": "Kopiera publik länk"
+      "viewParticipants": "Visa deltagare"
     },
     "confirm": {
       "publishTitle": "Publicera den här topplistan?",
@@ -14899,5 +14898,12 @@
       "description": "Det tas bort från AI:n direkt och kan inte ångras.",
       "confirm": "Ta bort"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Kort länk",
+    "fullLink": "Fullständig länk",
+    "copyShortLink": "Kopiera kort länk",
+    "copyFullLink": "Kopiera fullständig länk",
+    "hint": "Korta länkar passar i textmeddelanden. Den fullständiga länken innehåller själva token: använd den där token måste stå sist i URL:en, till exempel en knapp i en Messenger-mall."
   }
 }

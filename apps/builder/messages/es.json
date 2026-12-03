@@ -10790,8 +10790,7 @@
       "finish": "Finalizar",
       "resetPoints": "Restablecer puntos",
       "triggerRewards": "Enviar premios",
-      "viewParticipants": "Ver participantes",
-      "copyLink": "Copiar enlace público"
+      "viewParticipants": "Ver participantes"
     },
     "confirm": {
       "publishTitle": "¿Publicar esta tabla de clasificación?",
@@ -14899,5 +14898,12 @@
       "description": "Se quita de la IA al instante y no se puede deshacer.",
       "confirm": "Quitar"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Enlace corto",
+    "fullLink": "Enlace completo",
+    "copyShortLink": "Copiar enlace corto",
+    "copyFullLink": "Copiar enlace completo",
+    "hint": "Los enlaces cortos sirven para mensajes de texto. El enlace completo lleva el token: úsalo donde el token deba ir al final de la URL, como en un botón de plantilla de Messenger."
   }
 }

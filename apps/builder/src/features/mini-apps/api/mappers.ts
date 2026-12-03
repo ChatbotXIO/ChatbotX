@@ -4,7 +4,7 @@ import type {
   MiniAppPublicationModel,
 } from "@chatbotx.io/database/types"
 import { collectCustomFieldMappings, locateIssues } from "@chatbotx.io/mini-app"
-import { buildMiniAppPublicUrl } from "../lib/public-url"
+import { buildMiniAppPublicUrl, buildMiniAppShortUrl } from "../lib/public-url"
 
 /** Response shapes shared by the public API and the builder actions. */
 
@@ -20,7 +20,8 @@ export const toSummary = (
   submissionsCount: miniApp.submissionsCount,
   createdAt: miniApp.createdAt,
   updatedAt: miniApp.updatedAt,
-  publicUrl: buildMiniAppPublicUrl(miniApp.id),
+  publicUrl: buildMiniAppShortUrl(miniApp.id),
+  fullPublicUrl: buildMiniAppPublicUrl(miniApp.id),
 })
 
 /** Validation issues addressed by Flow JSON screen id and path. */

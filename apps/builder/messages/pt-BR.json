@@ -10790,8 +10790,7 @@
       "finish": "Encerrar",
       "resetPoints": "Zerar pontos",
       "triggerRewards": "Enviar recompensas",
-      "viewParticipants": "Ver participantes",
-      "copyLink": "Copiar link público"
+      "viewParticipants": "Ver participantes"
     },
     "confirm": {
       "publishTitle": "Publicar este ranking?",
@@ -14899,5 +14898,12 @@
       "description": "Será removido da IA na hora e não pode ser desfeito.",
       "confirm": "Remover"
     }
+  },
+  "publicLinks": {
+    "shortLink": "Link curto",
+    "fullLink": "Link completo",
+    "copyShortLink": "Copiar link curto",
+    "copyFullLink": "Copiar link completo",
+    "hint": "Links curtos são ideais para mensagens de texto. O link completo leva o próprio token: use-o onde o token precisa ficar no fim da URL, como em um botão de modelo do Messenger."
   }
 }

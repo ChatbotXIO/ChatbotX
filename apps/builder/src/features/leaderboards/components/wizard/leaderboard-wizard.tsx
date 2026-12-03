@@ -271,6 +271,7 @@ export function LeaderboardWizard({
     )()
 
   const viewUrl = leaderboard?.viewUrl ?? null
+  const fullViewUrl = leaderboard?.fullViewUrl ?? null
 
   return (
     <Form {...form}>
@@ -296,6 +297,7 @@ export function LeaderboardWizard({
         ) : null}
         {step === 2 ? (
           <StepConfig
+            fullViewUrl={fullViewUrl}
             hostLocked={hostLocked}
             minigameOptions={minigameOptions}
             onPlatformChange={handlePlatformChange}
