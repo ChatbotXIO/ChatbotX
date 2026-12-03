@@ -89,7 +89,6 @@ describe("flow query hooks", () => {
       expect(mockPrivateListFlows).toHaveBeenCalledWith(
         {
           workspaceId: "workspace-1",
-          perPage: 999_999_999,
           active: true,
           startType: "sendWaTemplateMessage",
         },
