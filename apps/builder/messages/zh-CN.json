@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner}已将此会话交还给您",
       "selfHandling": "您现在正在处理此会话",
       "takenOver": "您已接管此会话",
+      "botTookOver": "机器人已接管此聊天",
       "released": "对话已释放",
-      "passed": "对话已转交给升级处理合作伙伴",
+      "passed": "对话已转交给其他应用",
       "serviceRejected": "消息未发送：{owner} 正在处理此对话"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "只有工作区超级管理员可以更改此项。",
     "done": "完成",
     "checkAgain": "重新检查",
-    "note": "上线后，Meta AI 会优先回复新会话。你的团队可以在 Inbox 中接管任何会话。文件、网站和高级选项仍在 <manager>WhatsApp Manager</manager> 中管理。",
+    "note": "开启后，Meta AI 会优先回复新会话。你的团队可以在 Inbox 中接管任何会话。账单和路由在 <manager>WhatsApp Manager</manager> 中管理。",
     "status": {
-      "live": "已上线",
       "off": "已关闭",
-      "testNumbers": "仅限测试号码",
-      "liveDescription": "正在此号码上回复客户。你的团队可以在 Inbox 中接管任何会话。",
-      "offDescription": "已设置并测试，但尚未回复客户。对回复满意后即可上线。",
-      "testNumbersDescription": "仅回复测试号码。上线后将回复所有客户。",
-      "progress": "已完成 {done}/4",
-      "goLive": "上线",
-      "turnOff": "关闭"
+      "turnOff": "关闭",
+      "onTestNumbers": "已开启 · 仅限测试号码",
+      "onEveryone": "已开启 · 所有人",
+      "essentials": "基本信息已完成：{done}/{total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "此号码无法使用 Meta AI",
         "reason": "Meta 提示：“{reason}”",
-        "noReason": "Meta 暂未为此号码提供 Meta AI。"
+        "noReason": "Meta 目前不为此号码提供 Meta AI。这并非你的设置有问题。请稍后再检查。",
+        "technicalDetails": "技术详情"
       },
       "noAccess": {
         "title": "无法为此号码连接 Meta AI",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "无法加载 Meta AI 智能体",
         "description": "Meta 没有响应。请稍后重试。"
+      },
+      "missingEssentials": "请添加下方的基本信息，让 AI 能够更好地回答。你已经可以试用测试聊天了。",
+      "offReady": "可以试用了。在测试聊天中问它几个问题吧。",
+      "offTried": "接下来，添加你自己的手机号，就可以在真实的 WhatsApp 上试用了。",
+      "offWithTesters": "{count, plural, one {已添加 # 个测试号码} other {已添加 # 个测试号码}}。开启后，AI 只会回复这些号码。",
+      "onTestNoTesters": "已开启，但还没有测试号码 — 没有人会收到 AI 回复。",
+      "onTest": "正在回复你的 {count, plural, one {# 个测试号码} other {# 个测试号码}}。AI 不会回复其他任何人。",
+      "onTestMember": "正在回复 {count, plural, one {# 个测试号码} other {# 个测试号码}}。",
+      "onEveryone": "正在回复所有人。发送一条测试消息，确认回复能够送达。你的团队可以在 Inbox 中接管。",
+      "instructionsInReview": "Meta 正在审核你的指令。你可以先试试测试聊天。",
+      "onTestUnknownCount": "正在回复你的测试号码。AI 不会回复其他任何人。",
+      "preparingStale": {
+        "title": "Meta 仍在准备中",
+        "description": "Meta 花的时间比平时长。请一分钟后再检查。"
       }
     },
     "checklist": {
-      "title": "智能体掌握的信息",
-      "description": "Meta 的 AI 只会根据你在这里添加的内容回答。",
       "businessInfo": {
         "title": "企业信息",
         "empty": "告诉智能体你的企业是做什么的",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# 条指令} other {# 条指令}}",
         "active": "{count} 条已生效",
         "inReview": "{count} 条审核中",
-        "blocked": "{count} 条已被拦截"
+        "blocked": "{count} 条已被拦截",
+        "inReviewHelp": "Meta 正在审核。这可能需要一些时间；你可以先试试测试聊天。",
+        "blockedHelp": "Meta 已将其拦截。请编辑并删除电话号码或 ID 等私人信息。"
       },
       "storeConnection": {
-        "title": "店铺连接",
-        "notConnected": "可选 · 让智能体查询你的商品和营业时间",
-        "connecting": "正在连接…",
-        "connected": "已连接 · 商品和营业时间",
-        "failed": "上次连接尝试失败",
-        "disconnecting": "正在断开连接…"
+        "title": "店铺连接"
       }
     },
     "testChat": {
       "title": "试用你的智能体",
       "description": "免费。绝不会发送给客户。",
       "newChat": "新对话",
+      "newChatConfirm": {
+        "title": "开始新的对话？",
+        "description": "此对话将被清除。",
+        "confirm": "开始新对话"
+      },
       "inputLabel": "以客户身份发送消息",
       "placeholder": "像客户一样提问…",
       "starterHours": "你们的营业时间是什么时候？",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "对于上一个问题，智能体会转交给你的团队：缺少相关信息。",
       "handoverOther": "对于上一个问题，智能体会转交给你的团队。",
       "addBusinessInfo": "添加到企业信息",
-      "noReply": "智能体选择不回答：{reason}"
+      "steps": {
+        "title": "AI 为什么这样回答？",
+        "model": "思考了回复内容",
+        "tool": "使用了 {toolName}",
+        "toolWithStatus": "使用了 {toolName} — {status}",
+        "statusSuccess": "成功",
+        "statusError": "失败",
+        "statusTimeout": "超时",
+        "seconds": "{seconds} 秒",
+        "totalSeconds": "共 {seconds} 秒",
+        "technicalDetails": "技术详情",
+        "rawToolName": "Meta 中的工具名称",
+        "toolInput": "工具输入",
+        "toolOutput": "工具输出",
+        "modelOutput": "模型输出预览",
+        "turnId": "轮次 {turnId}",
+        "truncated": "部分文字过长，已被截断。",
+        "unavailable": "此条回复没有可用的详情。",
+        "seeAll": "查看此聊天中的所有步骤",
+        "checkAgain": "重新检查",
+        "loadMore": "加载更多"
+      },
+      "components": {
+        "previewLabel": "预览 — 不可点击",
+        "technicalDetails": "技术详情",
+        "catalog": "商品目录",
+        "image": "图片",
+        "video": "视频",
+        "document": "文档",
+        "flow": "打开 WhatsApp 表单",
+        "unsupported": "无法预览",
+        "product": "商品",
+        "productCount": "{count, plural, one {# 件商品} other {# 件商品}}",
+        "technical": {
+          "id": "组件 ID",
+          "host": "链接主机",
+          "imageHost": "图片主机",
+          "flowId": "Flow ID",
+          "productIds": "商品 ID",
+          "originalType": "Meta 发送的类型"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI 没有回复。",
+        "handedOver": "它已把此聊天转交给你的团队，因此不再回复。",
+        "generic": "它选择不回答这条消息。",
+        "startNewChat": "开始新的聊天以再次测试"
+      },
+      "addFaqHint": "要解决此问题，请添加涵盖这个问题的常见问题或指令。"
     },
     "businessInfo": {
       "title": "企业信息",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "让 Meta AI 回复客户？",
-      "description": "Meta AI 将回复此号码上的新会话。你的团队当前正在处理的会话仍由你们负责。",
-      "descriptionForNumber": "Meta AI 将回复 <phone>{phoneNumber}</phone> 上的<strong>新</strong>会话。你的团队当前正在处理的会话仍由你们负责。",
-      "takeOver": "你的团队可以在 Inbox 中接管任何会话。",
       "visible": "你可以在 Inbox 中看到 Meta AI 的会话。",
       "notVisible": "在需要真人介入之前，你在 Inbox 中看不到 Meta AI 的会话。",
       "turnOnVisibility": "在 Business Suite 中开启可见性",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → 你的账号 → Conversation routing",
-      "pauses": "Meta AI 正在处理的会话中，流程、关键词和 AI 智能体会暂停。群发消息仍会发送。",
-      "billing": "Meta 会就 AI 会话向企业收费。",
-      "payment": "在 AI 能回复所有人之前，Meta 需要先绑定支付方式。",
+      "payment": "Meta 拒绝了为所有人开启 AI。这通常意味着 Meta Business Agent 账户没有付款方式。请添加一个（账单和付款 → 账户 → Meta Business Agent 账户），并检查对话路由。",
       "addBilling": "在 Meta Billing 中添加",
-      "routing": "请将 Meta Business Agent 选为此号码的主要回复方。",
+      "routing": "请选择 Meta Business Agent 作为此号码的首要回复方。",
       "review": "Meta 仍在审核此智能体。审核完成后请重试。",
       "openBusinessSuite": "打开 Business Suite",
-      "afterFixing": "在 Meta 中修复后，请再次点击“上线”。"
+      "afterFixing": "在 Meta 中修复后，请再次点击“{action}”。"
     },
     "disable": {
       "title": "关闭 Meta AI？",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta 可能已保存此更改，但无法确认。请先刷新并核对，再重试。",
       "businessInfoReset": "Meta 在清除某个字段时清空了您的商家信息，且未能恢复其余内容。请重新填写。",
       "conflict": "Meta 同时更改了此项。请重试。",
-      "paymentRequired": "在 AI 能回复所有人之前，Meta 需要先绑定支付方式。",
-      "routingSetupRequired": "请在 Meta 中将 Meta Business Agent 选为此号码的主要回复方。",
+      "paymentRequired": "Meta 拒绝了为所有人开启 AI。这通常意味着 Meta Business Agent 账户没有付款方式。请添加一个（账单和付款 → 账户 → Meta Business Agent 账户），并检查对话路由。",
+      "routingSetupRequired": "请在 Meta 中选择 Meta Business Agent 作为此号码的首要回复方。",
       "reviewRequired": "Meta 仍在审核此智能体。审核完成后请重试。",
-      "storeEmpty": "请先在你的店铺中至少添加一件商品。"
+      "storeEmpty": "请先在你的店铺中至少添加一件商品。",
+      "budgetChanged": "限额已在其他地方被修改。请重新加载后再试。",
+      "budgetInvalid": "这些限额无效。请检查每一行。",
+      "connectorManaged": "此连接由 ChatbotX 管理，因此无法在此处更改。",
+      "fileChanged": "文件在上传后发生了变化。请重新上传。",
+      "fileTooLarge": "文件超过 100 MB。",
+      "fileTypeUnsupported": "Meta 不接受此类型的文件。",
+      "nameTaken": "已存在同名的连接或操作。",
+      "testNumbersFull": "测试列表已满。请先移除一个号码再添加新的。",
+      "tooManyUploads": "未完成的上传过多。请等待其中一个完成。",
+      "unexpectedResponse": "Meta 的回复我们无法解读。请稍后再试。",
+      "uploadNotFound": "此上传已不存在。请重新上传文件。",
+      "workspaceDeletionStarted": "此工作区正在被删除。"
+    },
+    "optional": "选填",
+    "adminOnlyNote": "只有管理员可以更改此项",
+    "actions": {
+      "addBusinessInfo": "添加企业信息",
+      "addFaqs": "添加常见问题",
+      "addInstructions": "添加指令",
+      "tryTestChat": "在测试聊天中试用",
+      "addPhoneAsTestNumber": "将你的手机添加为测试号码",
+      "turnOnForTestNumbers": "对测试号码开启",
+      "addTestNumber": "添加测试号码",
+      "messageFromTestPhone": "用测试手机给你的企业发消息",
+      "answerEveryone": "回复所有人",
+      "editInstructions": "编辑指令"
+    },
+    "setup": {
+      "change": "更改",
+      "toggleSection": "显示或隐藏此部分",
+      "unavailable": "暂时无法检查",
+      "pills": {
+        "done": "已完成",
+        "toDo": "待办",
+        "none": "无",
+        "unknown": "未知",
+        "connected": "已连接",
+        "connecting": "正在连接…",
+        "disconnecting": "正在断开连接…",
+        "failed": "失败",
+        "notConnected": "未连接",
+        "reading": "正在读取…",
+        "stillReading": "仍在读取",
+        "ready": "已就绪",
+        "problem": "有问题",
+        "needsAttention": "需要处理",
+        "off": "已关闭",
+        "testOnly": "仅限测试",
+        "everyone": "所有人",
+        "flagged": "{count} 项待检查",
+        "default": "默认",
+        "customised": "已自定义",
+        "inReview": "审核中",
+        "blocked": "已被拦截"
+      },
+      "knows": {
+        "title": "1 · AI 了解什么",
+        "description": "它只会根据你在这里添加的内容来回答。"
+      },
+      "canDo": {
+        "title": "2 · AI 能做什么",
+        "description": "让它帮客户查询信息。"
+      },
+      "answers": {
+        "title": "3 · AI 回复谁",
+        "description": "先从你自己的手机开始，再向所有人开放。"
+      },
+      "files": {
+        "title": "文件",
+        "added": "已添加 {count} 个",
+        "summary": "{count, plural, one {已添加 # 个文件} other {已添加 # 个文件}}",
+        "empty": "AI 可以阅读的价目表、指南和政策"
+      },
+      "websites": {
+        "title": "网站",
+        "summary": "{count, plural, one {# 个网站} other {# 个网站}}",
+        "readingNote": "读取可能需要几分钟",
+        "stillReadingNote": "超过 1 小时 — 请检查网站是否公开",
+        "failedNote": "{count} 个无法读取",
+        "empty": "让 AI 阅读你的网站"
+      },
+      "store": {
+        "title": "你的 ChatbotX 商店",
+        "connected": "商品、库存和营业时间 · 订单和联系人保持私密",
+        "connecting": "正在连接…",
+        "disconnecting": "正在断开连接…",
+        "failed": "上一次连接尝试失败",
+        "notConnected": "让 AI 查询你的商品和营业时间",
+        "stale": "仍在连接 Meta。请一分钟后再检查。"
+      },
+      "connections": {
+        "title": "连接你自己的 API（面向开发者）",
+        "empty": "让 AI 调用你自己的系统，例如订单状态或预约",
+        "summary": "{count, plural, one {# 个连接} other {# 个连接}}",
+        "problems": "{count} 个需要处理"
+      },
+      "audience": {
+        "title": "回复对象",
+        "everyone": "所有人",
+        "testNumbers": "仅限测试号码（{count}）",
+        "testNumbersUnknown": "仅限测试号码",
+        "offWithTesters": "开启后仅限测试号码（{count}）",
+        "offNobody": "无人 — AI 已关闭"
+      },
+      "noReply": {
+        "title": "未见回复",
+        "autoTaken": "过去 7 天内，机器人接管了 {count, plural, one {# 个聊天} other {# 个聊天}}",
+        "flagged": "{count, plural, one {# 个聊天需要} other {# 个聊天需要}}人工处理（机器人无法将其接回）",
+        "pending": "{count, plural, one {# 位客户正在} other {# 位客户正在}}等待回复（不足 5 分钟）",
+        "allClear": "测试列表之外的每位客户都收到了回复",
+        "allClearEveryone": "没有客户在等待回复",
+        "monitoringUnavailable": "我们无法判断测试名单之外的客户是否收到了回复。ChatbotX 需要能够接回并查看聊天：请在 Meta 中检查对话路由。",
+        "idle": "仅在 AI 只回复测试号码时检查",
+        "openInbox": "在 Inbox 中打开",
+        "openRouting": "打开路由设置"
+      },
+      "behaviour": {
+        "title": "转交与跟进",
+        "letsGo": "AI 在把聊天转交给你的团队后会退出",
+        "keepsChat": "AI 在把聊天转交给你的团队后仍会保留该聊天",
+        "followUpOn": "跟进沉默的客户",
+        "followUpOff": "不跟进",
+        "phrases": "{count, plural, one {# 个要避免的短语} other {# 个要避免的短语}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI 使用限额",
+        "description": "适用于你的企业资产组合中的所有号码。",
+        "noLimit": "无限额 · 适用于整个 {portfolio} 资产组合",
+        "limits": "{count, plural, one {# 项限额} other {# 项限额}} · 适用于整个 {portfolio} 资产组合",
+        "unknown": "我们找不到此号码所属的企业资产组合",
+        "loadFailed": "无法加载你的使用上限。",
+        "noLimitUnnamed": "无上限 · 适用于你的整个商业账户",
+        "limitsUnnamed": "{count, plural, one {# 项上限} other {# 项上限}} · 适用于你的整个商业账户"
+      }
+    },
+    "goLive": {
+      "title": "安全上线",
+      "description": "先在你自己的手机上试用 AI。在你选择“回复所有人”之前，其他客户不会收到 AI 回复；机器人大约会在 5 分钟后回复他们。",
+      "back": "返回",
+      "next": {
+        "next": "下一步",
+        "doneNext": "已完成，下一步",
+        "itWorks": "运行正常，下一步",
+        "turnOn": "对测试号码开启",
+        "checkRouting": "检查路由",
+        "tryAgain": "重试",
+        "answerEveryone": "回复所有人",
+        "finish": "完成"
+      },
+      "steps": {
+        "testChat": {
+          "title": "在测试聊天中试用",
+          "body": "问问客户通常会问的问题。不会向任何人发送任何内容。"
+        },
+        "testNumbers": {
+          "title": "添加测试号码",
+          "body": "添加你自己的 WhatsApp 号码（最多 20 人）。一开始只有这些号码会收到 AI 回复。"
+        },
+        "routing": {
+          "title": "检查路由",
+          "body": "开启是实时生效的更改，即使只针对测试号码：ChatbotX 将不再是此号码上聊天的首要回复方。"
+        },
+        "turnOn": {
+          "title": "对测试号码开启",
+          "body": "我们只对测试号码开启 AI，然后向 Meta 确认发生了哪些变化。"
+        },
+        "testPhone": {
+          "title": "用测试手机发消息",
+          "body": "用测试手机向 {phoneNumber} 发起一个新聊天。\n检查 AI 是否回复，然后在 Inbox 中接管该聊天。"
+        },
+        "everyone": {
+          "title": "回复所有人",
+          "body": "AI 会回复每一个新聊天。你的团队仍可在 Inbox 中接管。"
+        },
+        "confirmReply": {
+          "title": "确认一次真实回复",
+          "body": "用一部不是测试号码的手机发送一条消息，并检查 AI 是否回复。"
+        }
+      },
+      "testNumbers": {
+        "count": "目前已有 {count, plural, one {# 个测试号码} other {# 个测试号码}}"
+      },
+      "routing": {
+        "heading": "开启之前 · 此号码当前的路由",
+        "answers": "ChatbotX 目前负责：",
+        "noRoles": "ChatbotX 尚未设置为处理此号码上的任何聊天。",
+        "escalationHeld": "ChatbotX 可以自动接回聊天。",
+        "escalationMissing": "ChatbotX 无法在此号码上自动接回聊天。",
+        "fix": "在 Business Suite 中修复"
+      },
+      "missing": {
+        "escalation": "ChatbotX 无法从 AI 手中接回聊天",
+        "monitoring": "回复监测不可用",
+        "testList": "无法读取测试列表"
+      },
+      "warning": {
+        "wontReply": "开启仅限测试期间，测试列表之外的客户不会收到回复（{reasons}）。请使用单独的测试号码。",
+        "mayNotReply": "开启仅限测试期间，测试列表之外的客户可能收不到回复（{reasons}）。请使用单独的测试号码。",
+        "mayWait": "测试名单之外的客户可能需要等待约 5 分钟，机器人才会回复。"
+      },
+      "verify": {
+        "heading": "开启之后 · 发生了哪些变化",
+        "checking": "正在向 Meta 确认…",
+        "failed": "无法确认路由 — 请重试。",
+        "lost": "ChatbotX 不再拥有这些权限：",
+        "held": "ChatbotX 仍拥有这些权限：",
+        "heldNone": "ChatbotX 现在在此号码上没有任何路由权限。",
+        "failedWhy": "如果 Meta 响应较慢，或此号码尚未设置对话路由，就可能出现这种情况。请重试，或在 Meta 中检查相关设置。"
+      },
+      "everyone": {
+        "locked": "在第 4 步确认路由之前处于锁定状态。",
+        "payment": "只有为 Meta Business Agent 添加了付款方式后，客户才会收到 AI 回复 — 消息付款方式并不够。在 WhatsApp Manager 中：账单和付款 → 账户 → Meta Business Agent 账户。",
+        "openBilling": "打开账单"
+      }
+    },
+    "audience": {
+      "title": "AI 回复谁",
+      "description": "仅限新聊天或空闲聊天。你的团队可以在 Inbox 中接管任何聊天。",
+      "answer": "回复",
+      "testNumbersOnly": "仅限测试号码",
+      "testNumbersOnlyHint": "只有你的测试号码会收到 AI 回复；开启期间，其他客户不会收到任何 AI 回复。无需付款方式。",
+      "everyone": "所有人",
+      "everyoneHint": "需要在 WhatsApp Manager 中添加 Meta Business Agent 付款方式，否则客户将收不到 AI 回复。",
+      "testNumbers": "测试号码",
+      "count": "{count}/{max}",
+      "remove": "移除 {phone}",
+      "addNumber": "添加 WhatsApp 号码",
+      "addNumberHint": "请包含国家/地区代码。我们会帮你格式化。",
+      "full": "列表已满。请先移除一个号码再添加新的。",
+      "alreadyPresent": "{phone} 已是测试号码。",
+      "noPhoneNumber": "没有电话号码的客户",
+      "everyoneLocked": "若要在 AI 开启时回复所有人，请先检查路由。"
+    },
+    "behaviour": {
+      "title": "转交与跟进",
+      "description": "AI 如何转交聊天、如何跟进，以及它绝不会说的话。",
+      "letGo": "转交后退出",
+      "letGoHint": "AI 把聊天转交给你的团队后会退出。",
+      "letGoOffWarning": "AI 在转交后仍会保留聊天；需要有人在收件箱中使用“接管”。",
+      "handoffMessage": "转交消息",
+      "handoffMessageHint": "AI 移交对话时客户看到的内容。",
+      "handoffMessageOffNote": "关闭期间，Meta 不会保留移交消息。",
+      "handoffModes": {
+        "default": "Meta 的默认消息",
+        "aiWritten": "让 AI 为每个聊天撰写",
+        "custom": "你自己的消息"
+      },
+      "customMessage": "你的转交消息",
+      "customMessageRequired": "请写下客户应当看到的消息。",
+      "followUp": "跟进",
+      "followUpHint": "如果客户不再回复，AI 会在你选择的时间之后跟进。",
+      "followUpDelay": "跟进前等待",
+      "pickDelay": "选择时间",
+      "followUpDelayRequired": "请选择跟进前要等待多久。",
+      "delays": {
+        "5m": "5 分钟后",
+        "15m": "15 分钟后",
+        "30m": "30 分钟后",
+        "1h": "1 小时后",
+        "2h": "2 小时后",
+        "8h": "8 小时后",
+        "24h": "24 小时后"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# 小时} other {# 小时}}",
+        "minutes": "{count, plural, one {# 分钟} other {# 分钟}}",
+        "seconds": "{count, plural, one {# 秒} other {# 秒}}"
+      },
+      "currentInterval": "当前设置为 {interval}。选择一个时间即可更改。",
+      "followUpMessage": "跟进消息（选填）",
+      "followUpMessagePlaceholder": "留空则由 AI 自行措辞。",
+      "followUpOffWarning": "关闭跟进会清除其在 Meta 的时间和消息 — 下次需要重新设置。",
+      "phrases": "要避免的短语",
+      "phrasesHint": "如果回复包含这些短语中的任意一个（需完全一致），AI 就不会发送该回复。",
+      "addPhrase": "添加短语",
+      "removePhrase": "移除“{phrase}”",
+      "on": "开",
+      "off": "关"
+    },
+    "usageLimits": {
+      "title": "AI 使用限额",
+      "description": "设置 AI 在滚动周期内可使用的量。",
+      "portfolioNote": "适用于 {name} 企业资产组合中的所有号码，而不仅是此号码。",
+      "portfolioNoteUnnamed": "适用于此企业资产组合中的所有号码，而不仅是此号码。",
+      "limitReached": "达到上限后，AI 会先完成当前回复，然后默默停止回复，并把聊天转交给你的团队，直到该周期重置。发生这种情况时 Meta 不会提醒你。",
+      "noLimit": "无限额 — AI 可以不受上限地回复。",
+      "portfolioUnknown": "我们找不到此号码所属的企业资产组合，因此无法显示限额。",
+      "units": {
+        "aiReplies": "每个聊天的 AI 回复数",
+        "tokens": "AI 使用量（整个商业账户）"
+      },
+      "hints": {
+        "aiReplies": "按聊天计算：在任意滚动 {days, plural, one {1 天} other {# 天}}内，每个客户聊天最多可获得 {limit, number} 条 AI 回复。",
+        "tokens": "按整个商业账户统计：在任意连续 {days, plural, one {1 天} other {# 天}} 内，AI 使用量最多 {limit, number} 个单位。"
+      },
+      "window": "{days, plural, one {# 天} other {# 天}}",
+      "count": "统计内容",
+      "limit": "限额",
+      "every": "每",
+      "remove": "移除限额 {number}",
+      "period": "限定在活动期间（选填）",
+      "periodHint": "开始和结束日期；期间不能长于时间窗口。日期使用 WhatsApp 账号的时区。",
+      "startDate": "开始日期",
+      "endDate": "结束日期",
+      "add": "添加限额",
+      "save": "保存限额",
+      "changedElsewhere": "限额已在其他地方被修改（例如在 WhatsApp Manager 中）。保存前请重新加载。",
+      "reload": "重新加载",
+      "changedWhileSaving": "保存时限额发生了变化 — 请检查。",
+      "issues": {
+        "limitInvalid": "限额必须大于或等于 1。",
+        "periodIncomplete": "请同时填写开始和结束日期，或都不填。",
+        "periodOrder": "结束日期早于开始日期。",
+        "periodTooLong": "期间不能长于时间窗口。",
+        "duplicate": "另一项限额已在相同的时间窗口和期间内统计了同样的内容。"
+      },
+      "summary": "每 {days, plural, one {1 天} other {# 天}} {limit, number}"
+    },
+    "websites": {
+      "title": "网站",
+      "description": "AI 会阅读这些页面并保持更新。读取可能需要几分钟。",
+      "address": "网站地址",
+      "crawlLabel": "要读取哪些页面",
+      "wholeSite": "整个网站",
+      "onlyThesePages": "仅限这些页面",
+      "pageAddresses": "页面地址",
+      "onePerLine": "每行一个地址。",
+      "skipTitle": "跳过部分页面（选填）",
+      "onlyAddressContains": "只读取地址包含以下内容的页面…",
+      "skipAddressContains": "跳过地址包含以下内容的页面…",
+      "onlySubdomains": "只读取这些子域名",
+      "skipSubdomains": "跳过这些子域名",
+      "skipHint": "每行一个，例如 /blog 或 /admin。地址包含该内容的页面将被匹配。",
+      "rules": "仅限公共互联网上的 https 地址。",
+      "savingRestarts": "保存会重新开始读取。",
+      "add": "添加网站",
+      "editWebsite": "编辑网站",
+      "removeWebsite": "移除网站",
+      "readAgo": "读取于 {time}",
+      "status": {
+        "waitingToStart": "等待开始",
+        "reading": "正在读取… 这可能需要几分钟",
+        "stillReading": "1 小时后仍在读取 — 请检查网站是否公开",
+        "ready": "已就绪 — {count, plural, one {# 个页面} other {# 个页面}}",
+        "readyNoData": "已读取，但没有找到可用内容 — 请检查页面是否有文字",
+        "failed": "无法读取此网站。请确认该地址能在浏览器中打开，然后点击重试。",
+        "unknown": "暂时无法判断 — 请稍后再检查"
+      },
+      "errors": {
+        "addressInvalid": "这不是有效的网站地址。请检查后重试。",
+        "addressNotHttps": "只能读取 https 地址。请将 http:// 改为 https://。",
+        "addressCredentials": "请从地址中删除用户名和密码。",
+        "pagesRequired": "请至少添加一个页面地址。"
+      },
+      "technicalDetails": "技术详情"
+    },
+    "files": {
+      "title": "文件",
+      "description": "AI 可以阅读的价目表、指南和政策。支持 PDF、Word 或图片，每个最大 {size} MB。",
+      "dropZone": "将文件拖到此处，或点击选择",
+      "uploading": "正在上传 · {percent}%",
+      "added": "已添加",
+      "addedOutside": "在 ChatbotX 之外添加",
+      "sending": "正在发送给 Meta…",
+      "sendingStale": "正在发送给 Meta… 仍在处理 — 请稍后检查",
+      "notSure": "我们不确定它是否已到达 Meta。重试之前请先检查。",
+      "checkStatus": "检查状态",
+      "uploadAgain": "重新上传",
+      "secondCopyWarning": "可能会多出一份副本",
+      "removeFile": "移除文件",
+      "dismiss": "忽略",
+      "footerNote": "“已添加”表示 Meta 已收到文件。Meta 不会告知它何时读完 — 请在测试聊天中提个问题试试。",
+      "errors": {
+        "unknown": "无法添加此文件。请重新上传。",
+        "unsupportedType": "只能添加 PDF、Word 或图片文件。请选择其他文件。",
+        "tooLarge": "此文件超过 {size} MB。请选择更小的文件。",
+        "uploadFailed": "文件没有上传完成。请检查网络连接后重试。",
+        "targetUnavailable": "我们发送此文件时 Meta 不可用。请几分钟后重新上传。",
+        "retriesExhausted": "我们多次尝试将此文件发送给 Meta，但都没有成功。请稍后重新上传。",
+        "fileChanged": "文件在上传过程中发生了变化。请先完成编辑，再重新上传。",
+        "expired": "上传耗时过长，已过期。请重新上传文件。",
+        "objectMissing": "文件没有上传完成。请重新上传。",
+        "sizeMismatch": "收到的文件大小与预期不符。请重新上传。",
+        "fileTooLarge": "此文件超过 {size} MB。请使用更小的文件。",
+        "contentRejected": "Meta 不接受此文件。请检查文件类型与名称是否一致（PDF 应以 .pdf 结尾），然后重新上传。",
+        "accessDenied": "Meta 未允许 ChatbotX 向此号码添加文件。请重新连接 WhatsApp，然后再次上传。",
+        "notReady": "此号码尚未准备好接收文件。请先完成 AI 智能体的设置，然后再上传。"
+      },
+      "tryAgain": "重试"
+    },
+    "connections": {
+      "title": "连接你自己的 API",
+      "description": "面向开发者：让 AI 调用你的系统，例如订单状态或预约。",
+      "new": "新建连接",
+      "close": "关闭",
+      "errors": "错误",
+      "refresh": "刷新操作",
+      "replaceKey": "更换密钥",
+      "checkAgain": "重新检查",
+      "managed": "由 ChatbotX 管理",
+      "managedHint": "此处为只读。请在“你的 ChatbotX 商店”中更改。",
+      "expiredHint": "更换 API 密钥以重新连接。",
+      "oauthSet": "已设置 OAuth 凭据。“已连接”并不能证明登录可用，请运行一次测试。",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP 服务器",
+      "mcpReading": "MCP 服务器 · 正在读取操作…",
+      "mcpReady": "MCP 服务器 · {count, plural, one {找到 # 个操作} other {找到 # 个操作}}",
+      "lastRefreshed": "上次刷新：{when}",
+      "mcpRefreshFailed": "无法刷新操作。",
+      "mcpRefreshFailedKept": "无法刷新 — 仍在使用之前的 {count, plural, one {# 个操作} other {# 个操作}}。",
+      "status": {
+        "active": "已连接",
+        "pendingOauth": "等待登录",
+        "expired": "密钥已过期",
+        "error": "错误"
+      },
+      "auth": {
+        "none": "无需登录",
+        "apiKey": "API 密钥",
+        "oauth": "OAuth",
+        "other": "其他登录方式"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "新建连接",
+      "titleEdit": "编辑连接",
+      "name": "名称",
+      "nameHint": "仅限字母、数字和 _",
+      "type": "类型",
+      "typeHint": "HTTP API：由你描述每个操作。MCP 服务器：操作会自动发现。",
+      "typeLocked": "创建后无法更改",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP 服务器"
+      },
+      "description": "它的作用（AI 会阅读此内容）",
+      "baseUrl": "基础 URL",
+      "baseUrlHint": "仅限公共互联网上的 https",
+      "managed": "此连接由 ChatbotX 管理。请在“你的 ChatbotX 商店”中更改。",
+      "close": "关闭",
+      "delete": "删除连接",
+      "deleteTitle": "删除 {name}？",
+      "deleteDescription": "AI 将不再调用此 API，其操作也会被移除。此操作无法撤销。",
+      "issues": {
+        "nameInvalid": "名称请使用字母、数字和单个下划线，且不能以下划线开头或结尾。",
+        "descriptionRequired": "请描述此连接的作用。",
+        "baseUrlNotHttps": "基础 URL 必须以 https:// 开头。",
+        "injectionIncomplete": "请输入客户登录信息的字段名称。"
+      },
+      "signIn": {
+        "title": "登录",
+        "apiKey": "API 密钥 · {keys}",
+        "oauth": "OAuth 客户端凭据",
+        "oauthSet": "已设置 OAuth 凭据",
+        "none": "无需登录",
+        "other": "其他类型的登录",
+        "replace": "更换凭据…",
+        "saveCredentials": "保存凭据"
+      },
+      "credentials": {
+        "kind": "登录类型",
+        "kinds": {
+          "apiKey": "API 密钥",
+          "oauth": "OAuth 客户端凭据",
+          "none": "无"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "表单",
+          "json": "JSON"
+        },
+        "sendIn": "发送位置",
+        "keyName": "名称",
+        "prefix": "前缀",
+        "keyValue": "值",
+        "newValue": "新值",
+        "addKey": "添加密钥",
+        "removeKey": "移除密钥 {position}",
+        "tokenUrl": "Token URL",
+        "clientId": "客户端 ID",
+        "clientSecret": "客户端密钥",
+        "scopes": "Scope（用空格分隔）",
+        "contentType": "Token 请求格式",
+        "replaceWarning": "这会替换此连接的所有密钥。你没有在此列出的密钥都会被移除。",
+        "replaceOauthWarning": "这会替换已保存的客户端 ID 和密钥。",
+        "issues": {
+          "keyIncomplete": "每个密钥都需要名称和值。",
+          "keyHidden": "请输入真实的密钥。隐藏的值无法发送。",
+          "oauthIncomplete": "请输入 Token URL、客户端 ID 和客户端密钥。",
+          "tokenUrlNotHttps": "Token URL 必须以 https:// 开头。"
+        }
+      },
+      "advanced": {
+        "title": "高级",
+        "requiresCertificate": "该服务需要客户端证书",
+        "certificateSummary": "客户端证书：{subject} · 到期时间 {expires}",
+        "addCertificate": "添加证书…",
+        "replaceCertificate": "更换证书…",
+        "saveCertificate": "保存证书",
+        "certificateInvalid": "请以 PEM 文本粘贴证书和密钥，以 -----BEGIN 开头。",
+        "clientCertificate": "客户端证书",
+        "clientKey": "私钥",
+        "caCertificate": "证书颁发机构（选填）",
+        "loadFile": "从文件加载 {name}",
+        "userAuth": "将客户的登录信息传递给你的 API",
+        "injectionLocation": "登录信息放在哪里",
+        "injectionField": "字段名称",
+        "injectionPrefix": "前缀",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "路径",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "操作",
+        "add": "添加操作",
+        "edit": "编辑 {name}",
+        "remove": "删除 {name}",
+        "removeTitle": "删除操作 {name}？",
+        "removeDescription": "AI 将无法再使用此操作。"
+      }
+    },
+    "toolEditor": {
+      "titleNew": "新建操作",
+      "titleEdit": "操作：{name}",
+      "subtitle": "连接 {name} · AI 会根据描述决定何时使用",
+      "name": "名称",
+      "description": "何时使用",
+      "method": "方法",
+      "path": "路径",
+      "addPlaceholder": "将 {name} 添加为输入项",
+      "inputs": "输入项",
+      "addInput": "添加输入项",
+      "inputName": "输入项名称",
+      "inputWhere": "{name} 放在哪里",
+      "inputType": "{name} 的类型",
+      "removeInput": "移除输入项 {name}",
+      "required": "必填",
+      "requiredOf": "{name} 为必填",
+      "requiresUserAuth": "需要客户已登录",
+      "advanced": "高级（通过 API 设置）",
+      "responseShaping": "响应整形：{count, plural, one {# 个步骤} other {# 个步骤}} · 此处只读，保存时会保留。",
+      "signInAction": "客户登录步骤 · 此处只读，保存时会保留。",
+      "save": "保存操作",
+      "types": {
+        "string": "文本",
+        "integer": "整数",
+        "number": "数字",
+        "boolean": "是 / 否"
+      },
+      "where": {
+        "path": "路径",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "{name} 的值来自",
+        "agent": "AI 向客户询问",
+        "fixed": "固定值",
+        "conversation": "来自会话：{field}",
+        "fixedValue": "{name} 的固定值"
+      },
+      "conversationFields": {
+        "customerPhone": "客户电话",
+        "customerPhoneNational": "客户电话（国内格式）",
+        "customerIdentityHash": "客户 ID（哈希）",
+        "currentStatusId": "当前聊天状态",
+        "customerBsuid": "客户的 WhatsApp 用户 ID",
+        "customerMessage": "客户的消息",
+        "whatsappConversationId": "WhatsApp 聊天 ID",
+        "whatsappMessageId": "WhatsApp 消息 ID",
+        "instagramUserId": "Instagram 客户 ID",
+        "instagramConversationId": "Instagram 聊天 ID",
+        "requestId": "请求 ID"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "带有嵌套分组和列表的 JSON 字段。分组和列表不能设置固定值。",
+        "addField": "添加字段",
+        "fieldName": "字段名称",
+        "unnamed": "字段",
+        "object": "字段分组",
+        "array": "列表",
+        "listItems": "列表中的每一项",
+        "typeOf": "{name} 的类型",
+        "descriptionOf": "{name} 是什么",
+        "descriptionPlaceholder": "它是什么（AI 会阅读此内容）",
+        "requiredOf": "{name} 为必填",
+        "removeField": "移除字段 {name}"
+      },
+      "issues": {
+        "nameRequired": "请为操作命名。",
+        "descriptionRequired": "请说明何时使用此操作。",
+        "pathMustStartWithSlash": "路径必须以 / 开头。",
+        "placeholderWithoutInput": "路径中有花括号括起来的 {name}，但没有同名的输入项。",
+        "inputWithoutPlaceholder": "路径输入项 {name} 不在路径中。请在花括号中写成 {name}。",
+        "inputNameRequired": "每个输入项都需要名称。",
+        "inputNameDuplicate": "有两个输入项都叫 {name}。",
+        "fixedValueInvalid": "{name} 的固定值与其类型不符。"
+      },
+      "test": {
+        "title": "测试此操作",
+        "run": "运行测试",
+        "sample": "示例 — 在真实聊天中，此值来自会话（{field}）",
+        "fixed": "由操作固定",
+        "booleanPlaceholder": "true 或 false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "你有未保存的更改。测试运行的是已保存的操作。",
+        "missing": "测试前请先填写 {name}。",
+        "notInteger": "{name} 必须是整数。",
+        "notNumber": "{name} 必须是数字。",
+        "notBoolean": "{name} 必须是 true 或 false。",
+        "notJson": "{name} 必须是有效的 JSON。",
+        "answered": "你的 API 返回了 {status}",
+        "answeredNoStatus": "你的 API 做出了响应",
+        "failed": "你的 API 出错：{message}",
+        "unknown": "我们无法确认结果 — 未重试。再次运行前请先检查你的 API。",
+        "truncated": "响应被截断。",
+        "sensitive": "结果可能包含客户数据，不会被保存。"
+      }
+    },
+    "logs": {
+      "title": "日志 · {name}",
+      "description": "AI 在真实会话中对你的 API 发起的调用。",
+      "summary": "摘要",
+      "events": "事件",
+      "range": "时间范围",
+      "ranges": {
+        "day": "过去 24 小时",
+        "week": "过去 7 天"
+      },
+      "calls": "调用",
+      "succeeded": "成功",
+      "slowest": "最慢的 5%",
+      "seconds": "{value} 秒",
+      "times": "{count, plural, one {# 次} other {# 次}}",
+      "unknownFailure": "未知错误",
+      "empty": "此期间没有调用。",
+      "truncated": "消息被截断。",
+      "lagNote": "最近的调用和测试运行可能还没有显示在这里。如果是测试，请在操作编辑器中查看结果。"
+    },
+    "confirmRemove": {
+      "title": "删除“{name}”？",
+      "description": "它会立即从 AI 中删除，且无法撤销。",
+      "confirm": "删除"
     }
   }
 }

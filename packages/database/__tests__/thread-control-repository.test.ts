@@ -75,6 +75,10 @@ describe("contactInboxRepository.applyThreadControlTransition", () => {
       threadPreviousOwnerRole: null,
       threadControlUpdatedAt: OCCURRED_AT,
       threadControlLastEvent: "standbyReceived",
+      // No provenance or recovery given: both are written null (never left stale).
+      threadOwnerRoleSource: null,
+      threadOwnerRoleObservedAt: null,
+      threadRecovery: null,
     })
     expect(row).toEqual({ id: "ci-1" })
   })

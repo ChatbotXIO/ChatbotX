@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connection logs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 780px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); display: flex; justify-content: flex-end">
+<aside role="dialog" aria-labelledby="lg-h" style="width: 520px; height: 780px; background: #ffffff; box-shadow: -10px 0 40px rgba(0, 0, 0, 0.2); display: flex; flex-direction: column">
+<div style="padding: 20px 22px 10px 22px; display: flex; flex-direction: column; gap: 4px">
+<h2 id="lg-h" style="margin: 0; font-size: 18px; font-weight: 600">Logs · order_status</h2>
+<span style="font-size: 13px; color: #52525b">Calls the AI made to your API in real conversations.</span>
+</div>
+<div style="padding: 0 22px 10px 22px; display: flex; gap: 8px; align-items: center">
+<div role="tablist" style="display: flex; gap: 4px; background: #f4f4f5; border-radius: 8px; padding: 3px">
+<button type="button" role="tab" aria-selected="true" style="height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: #ffffff; font-size: 13px; font-weight: 600">Summary</button>
+<button type="button" role="tab" aria-selected="false" style="height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font-size: 13px">Events</button>
+</div>
+<select aria-label="Time range" style="margin-left: auto; height: 34px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 13px; background: #ffffff"><option>Last 24 hours</option><option>Last 7 days</option></select>
+</div>
+<div style="margin: 0 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #52525b">Calls</div><div style="font-size: 20px; font-weight: 600">312</div></div>
+<div style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #52525b">Succeeded</div><div style="font-size: 20px; font-weight: 600">96%</div></div>
+<div style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px"><div style="font-size: 12px; color: #52525b">Slowest 5%</div><div style="font-size: 20px; font-weight: 600">2.4 s</div></div>
+</div>
+<ul style="list-style: none; margin: 12px 22px 0 22px; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Not found · 9 times</span><span style="font-size: 13px; color: #52525b">check_order · last seen 14:02 · your API returned 404 for unknown order numbers</span></li>
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Timed out · 3 times</span><span style="font-size: 13px; color: #52525b">check_order · last seen 11:40 · calls must answer within 30 seconds</span></li>
+</ul>
+<p style="margin: 12px 22px 0 22px; font-size: 12px; color: #52525b; line-height: 1.5">Recent calls and test runs may not show here yet. For a test, see the result in the action editor.</p>
+<p style="margin: 8px 22px 0 22px; font-size: 12px; color: #52525b">Empty: “No calls in this period.”</p>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} ti ha restituito questa conversazione",
       "selfHandling": "Ora stai gestendo questa conversazione",
       "takenOver": "Hai preso in carico questa conversazione",
+      "botTookOver": "Il bot ha preso in carico questa chat",
       "released": "Conversazione rilasciata",
-      "passed": "Conversazione passata al partner di escalation",
+      "passed": "Conversazione passata a un'altra app",
       "serviceRejected": "Messaggio non inviato: {owner} sta gestendo questa conversazione"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Solo i super amministratori dello spazio di lavoro possono modificarlo.",
     "done": "Fatto",
     "checkAgain": "Ricontrolla",
-    "note": "Quando è attivo, Meta AI risponde per primo alle nuove conversazioni. Il tuo team può subentrare in qualsiasi conversazione da Inbox. File, siti web e opzioni avanzate restano in <manager>WhatsApp Manager</manager>.",
+    "note": "Quando è attivo, Meta AI risponde per primo alle nuove conversazioni. Il tuo team può subentrare in qualsiasi conversazione da Inbox. Fatturazione e instradamento si gestiscono in <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Attivo",
       "off": "Disattivato",
-      "testNumbers": "Solo numeri di prova",
-      "liveDescription": "Risponde ai clienti su questo numero. Il tuo team può subentrare in qualsiasi conversazione da Inbox.",
-      "offDescription": "Configurato e testato, ma non risponde ancora ai clienti. Attivalo quando le risposte ti convincono.",
-      "testNumbersDescription": "Risponde solo ai numeri di prova. Attivalo per rispondere a tutti i clienti.",
-      "progress": "{done} su 4 completati",
-      "goLive": "Attiva",
-      "turnOff": "Disattiva"
+      "turnOff": "Disattiva",
+      "onTestNumbers": "Attivo · solo numeri di test",
+      "onEveryone": "Attivo · tutti",
+      "essentials": "Informazioni di base: {done} su {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI non è disponibile per questo numero",
         "reason": "Meta indica: “{reason}”",
-        "noReason": "Meta non offre ancora Meta AI per questo numero."
+        "noReason": "Meta al momento non offre Meta AI per questo numero. Non c'è nulla che non vada nella tua configurazione. Ricontrolla più tardi.",
+        "technicalDetails": "Dettagli tecnici"
       },
       "noAccess": {
         "title": "Impossibile raggiungere Meta AI per questo numero",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Impossibile caricare l'agente Meta AI",
         "description": "Meta non ha risposto. Riprova tra un momento."
+      },
+      "missingEssentials": "Aggiungi le informazioni di base qui sotto così l'IA potrà rispondere bene. Puoi già provare la chat di prova.",
+      "offReady": "Pronto per la prova. Falle qualche domanda nella chat di test.",
+      "offTried": "Poi aggiungi il tuo telefono per provarla su WhatsApp reale.",
+      "offWithTesters": "{count, plural, one {# numero di test aggiunto} other {# numeri di test aggiunti}}. Attiva per far rispondere l'IA solo a loro.",
+      "onTestNoTesters": "Attivo, ma ancora nessun numero di test — nessuno riceve risposte dall'IA.",
+      "onTest": "Risponde a {count, plural, one {# tuo numero di test} other {# tuoi numeri di test}}. L'IA non risponde a nessun altro.",
+      "onTestMember": "Risponde a {count, plural, one {# numero di test} other {# numeri di test}}.",
+      "onEveryone": "Risponde a tutti. Invia un messaggio di test per verificare che le risposte arrivino. Il tuo team può subentrare da Inbox.",
+      "instructionsInReview": "Meta sta esaminando le tue istruzioni. Nel frattempo puoi provare la chat di prova.",
+      "onTestUnknownCount": "Risponde ai tuoi numeri di prova. L'IA non risponde a nessun altro.",
+      "preparingStale": {
+        "title": "Meta lo sta ancora preparando",
+        "description": "Meta ci sta mettendo più del solito. Ricontrolla tra un minuto."
       }
     },
     "checklist": {
-      "title": "Cosa sa l'agente",
-      "description": "L'IA di Meta risponde solo in base a ciò che aggiungi qui.",
       "businessInfo": {
         "title": "Informazioni sull'attività",
         "empty": "Spiega all'agente cos'è e di cosa si occupa la tua attività",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# istruzione} other {# istruzioni}}",
         "active": "{count} attive",
         "inReview": "{count} in revisione",
-        "blocked": "{count} bloccate"
+        "blocked": "{count} bloccate",
+        "inReviewHelp": "Meta la sta esaminando. Può richiedere un po' di tempo; nel frattempo prova la chat di prova.",
+        "blockedHelp": "Meta l'ha bloccata. Modificala e rimuovi i dati privati, come numeri di telefono o ID."
       },
       "storeConnection": {
-        "title": "Connessione al negozio",
-        "notConnected": "Facoltativo · permetti all'agente di consultare i tuoi prodotti e gli orari di apertura",
-        "connecting": "Connessione in corso…",
-        "connected": "Connesso · prodotti e orari di apertura",
-        "failed": "L'ultimo tentativo di connessione non è riuscito",
-        "disconnecting": "Disconnessione in corso…"
+        "title": "Connessione al negozio"
       }
     },
     "testChat": {
       "title": "Prova il tuo agente",
       "description": "Gratis. Mai inviato ai clienti.",
       "newChat": "Nuova chat",
+      "newChatConfirm": {
+        "title": "Iniziare una nuova chat?",
+        "description": "Questa conversazione verrà cancellata.",
+        "confirm": "Inizia nuova chat"
+      },
       "inputLabel": "Scrivi come cliente",
       "placeholder": "Chiedi come farebbe un cliente…",
       "starterHours": "Quali sono i vostri orari di apertura?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Per l'ultima domanda l'agente passerebbe la conversazione al tuo team: mancano delle informazioni.",
       "handoverOther": "Per l'ultima domanda l'agente passerebbe la conversazione al tuo team.",
       "addBusinessInfo": "Aggiungila alle informazioni sull'attività",
-      "noReply": "L'agente ha scelto di non rispondere: {reason}"
+      "steps": {
+        "title": "Perché l'IA ha risposto così?",
+        "model": "Ha pensato alla risposta",
+        "tool": "Ha usato {toolName}",
+        "toolWithStatus": "Ha usato {toolName} — {status}",
+        "statusSuccess": "riuscito",
+        "statusError": "non riuscito",
+        "statusTimeout": "scaduto",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s in totale",
+        "technicalDetails": "Dettagli tecnici",
+        "rawToolName": "Nome dello strumento secondo Meta",
+        "toolInput": "Input dello strumento",
+        "toolOutput": "Output dello strumento",
+        "modelOutput": "Anteprima dell'output del modello",
+        "turnId": "turno {turnId}",
+        "truncated": "Parte del testo è stata tagliata perché troppo lunga.",
+        "unavailable": "I dettagli non sono disponibili per questa risposta.",
+        "seeAll": "Vedi tutti i passaggi di questa chat",
+        "checkAgain": "Ricontrolla",
+        "loadMore": "Carica altro"
+      },
+      "components": {
+        "previewLabel": "Anteprima — non cliccabile",
+        "technicalDetails": "Dettagli tecnici",
+        "catalog": "Catalogo",
+        "image": "Immagine",
+        "video": "Video",
+        "document": "Documento",
+        "flow": "Apre un modulo WhatsApp",
+        "unsupported": "Anteprima non disponibile",
+        "product": "Prodotto",
+        "productCount": "{count, plural, one {# prodotto} other {# prodotti}}",
+        "technical": {
+          "id": "ID del componente",
+          "host": "Host del link",
+          "imageHost": "Host dell'immagine",
+          "flowId": "ID del Flow",
+          "productIds": "ID dei prodotti",
+          "originalType": "Tipo inviato da Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "L'IA non ha risposto.",
+        "handedOver": "Ha passato questa chat al tuo team, quindi ha smesso di rispondere.",
+        "generic": "Ha scelto di non rispondere a questo messaggio.",
+        "startNewChat": "Avvia una nuova chat per provare di nuovo"
+      },
+      "addFaqHint": "Per risolvere, aggiungi una FAQ o un'istruzione che copra questa domanda."
     },
     "businessInfo": {
       "title": "Informazioni sull'attività",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Lasciare che Meta AI risponda ai clienti?",
-      "description": "Meta AI risponderà alle nuove conversazioni su questo numero. Le conversazioni in cui il tuo team è già coinvolto restano a lui.",
-      "descriptionForNumber": "Meta AI risponderà alle <strong>nuove</strong> conversazioni su <phone>{phoneNumber}</phone>. Le conversazioni in cui il tuo team è già coinvolto restano a lui.",
-      "takeOver": "Il tuo team può subentrare in qualsiasi conversazione da Inbox.",
       "visible": "Vedrai le conversazioni di Meta AI in Inbox.",
       "notVisible": "Non vedrai le conversazioni di Meta AI in Inbox finché non serve una persona.",
       "turnOnVisibility": "Attiva la visibilità in Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → il tuo account → Conversation routing",
-      "pauses": "Flow, parole chiave e agente IA vengono sospesi nelle conversazioni gestite da Meta AI. I broadcast vengono comunque inviati.",
-      "billing": "Meta fattura all'attività le conversazioni con l'IA.",
-      "payment": "Meta richiede un metodo di pagamento prima che l'IA possa rispondere a tutti.",
+      "payment": "Meta ha rifiutato di attivare l'IA per tutti. Di solito significa che l'account Meta Business Agent non ha un metodo di pagamento. Aggiungine uno (Fatturazione e pagamenti → Account → Account Meta Business Agent) e controlla l'instradamento delle conversazioni.",
       "addBilling": "Aggiungi in Meta Billing",
-      "routing": "Scegli Meta Business Agent come risponditore principale per questo numero.",
+      "routing": "Scegli Meta Business Agent come primo a rispondere su questo numero.",
       "review": "Meta sta ancora esaminando questo agente. Riprova quando la revisione sarà terminata.",
       "openBusinessSuite": "Apri Business Suite",
-      "afterFixing": "Dopo aver risolto su Meta, premi di nuovo Attiva."
+      "afterFixing": "Dopo aver risolto in Meta, premi di nuovo «{action}»."
     },
     "disable": {
       "title": "Disattivare Meta AI?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta potrebbe aver salvato questa modifica, ma non è stato possibile confermarlo. Ricarica e verifica prima di riprovare.",
       "businessInfoReset": "Meta ha svuotato le informazioni della tua attività rimuovendo un campo e non è riuscita a salvare il resto. Inseriscile di nuovo.",
       "conflict": "Meta ha modificato questo elemento contemporaneamente. Riprova.",
-      "paymentRequired": "Meta richiede un metodo di pagamento prima che l'IA possa rispondere a tutti.",
-      "routingSetupRequired": "Scegli Meta Business Agent come risponditore principale per questo numero in Meta.",
+      "paymentRequired": "Meta ha rifiutato di attivare l'IA per tutti. Di solito significa che l'account Meta Business Agent non ha un metodo di pagamento. Aggiungine uno (Fatturazione e pagamenti → Account → Account Meta Business Agent) e controlla l'instradamento delle conversazioni.",
+      "routingSetupRequired": "In Meta, scegli Meta Business Agent come primo a rispondere su questo numero.",
       "reviewRequired": "Meta sta ancora esaminando questo agente. Riprova quando la revisione sarà terminata.",
-      "storeEmpty": "Aggiungi prima almeno un prodotto al tuo negozio."
+      "storeEmpty": "Aggiungi prima almeno un prodotto al tuo negozio.",
+      "budgetChanged": "I limiti sono cambiati altrove. Ricaricali e riprova.",
+      "budgetInvalid": "Questi limiti non sono validi. Controlla ogni riga.",
+      "connectorManaged": "ChatbotX gestisce questa connessione, quindi non può essere modificata qui.",
+      "fileChanged": "Il file è cambiato dopo il caricamento. Caricalo di nuovo.",
+      "fileTooLarge": "Il file supera i 100 MB.",
+      "fileTypeUnsupported": "Meta non accetta questo tipo di file.",
+      "nameTaken": "Esiste già una connessione o un'azione con questo nome.",
+      "testNumbersFull": "L'elenco di test è pieno. Rimuovi un numero per aggiungerne un altro.",
+      "tooManyUploads": "Troppi caricamenti sono incompleti. Aspetta che uno finisca.",
+      "unexpectedResponse": "Meta ha risposto in un modo che non siamo riusciti a leggere. Riprova tra un momento.",
+      "uploadNotFound": "Questo caricamento non esiste più. Carica di nuovo il file.",
+      "workspaceDeletionStarted": "Questo spazio di lavoro è in fase di eliminazione."
+    },
+    "optional": "Facoltativo",
+    "adminOnlyNote": "Solo gli amministratori possono modificarlo",
+    "actions": {
+      "addBusinessInfo": "Aggiungi info aziendali",
+      "addFaqs": "Aggiungi FAQ",
+      "addInstructions": "Aggiungi istruzioni",
+      "tryTestChat": "Provala nella chat di test",
+      "addPhoneAsTestNumber": "Aggiungi il tuo telefono come numero di test",
+      "turnOnForTestNumbers": "Attiva per i numeri di test",
+      "addTestNumber": "Aggiungi un numero di test",
+      "messageFromTestPhone": "Scrivi alla tua azienda da un telefono di test",
+      "answerEveryone": "Rispondi a tutti",
+      "editInstructions": "Modifica le istruzioni"
+    },
+    "setup": {
+      "change": "Modifica",
+      "toggleSection": "Mostra o nascondi questa sezione",
+      "unavailable": "Impossibile controllare al momento",
+      "pills": {
+        "done": "Fatto",
+        "toDo": "Da fare",
+        "none": "Nessuno",
+        "unknown": "Sconosciuto",
+        "connected": "Connesso",
+        "connecting": "Connessione…",
+        "disconnecting": "Disconnessione…",
+        "failed": "Non riuscito",
+        "notConnected": "Non connesso",
+        "reading": "Lettura…",
+        "stillReading": "Lettura ancora in corso",
+        "ready": "Pronto",
+        "problem": "Problema",
+        "needsAttention": "Richiede attenzione",
+        "off": "Disattivato",
+        "testOnly": "Solo test",
+        "everyone": "Tutti",
+        "flagged": "{count} da controllare",
+        "default": "Predefinito",
+        "customised": "Personalizzato",
+        "inReview": "In revisione",
+        "blocked": "Bloccata"
+      },
+      "knows": {
+        "title": "1 · Cosa sa l'IA",
+        "description": "Risponde solo in base a ciò che aggiungi qui."
+      },
+      "canDo": {
+        "title": "2 · Cosa può fare l'IA",
+        "description": "Lascia che cerchi informazioni per i clienti."
+      },
+      "answers": {
+        "title": "3 · A chi risponde l'IA",
+        "description": "Inizia con il tuo telefono, poi aprila a tutti."
+      },
+      "files": {
+        "title": "File",
+        "added": "{count} aggiunti",
+        "summary": "{count, plural, one {# file aggiunto} other {# file aggiunti}}",
+        "empty": "Listini, guide e policy che l'IA può leggere"
+      },
+      "websites": {
+        "title": "Siti web",
+        "summary": "{count, plural, one {# sito} other {# siti}}",
+        "readingNote": "la lettura può richiedere diversi minuti",
+        "stillReadingNote": "oltre 1 ora — controlla che il sito sia pubblico",
+        "failedNote": "{count} non sono stati letti",
+        "empty": "Lascia che l'IA legga il tuo sito web"
+      },
+      "store": {
+        "title": "Il tuo negozio ChatbotX",
+        "connected": "Prodotti, scorte e orari di apertura · ordini e contatti restano privati",
+        "connecting": "Connessione…",
+        "disconnecting": "Disconnessione…",
+        "failed": "L'ultimo tentativo di connessione non è riuscito",
+        "notConnected": "Lascia che l'IA consulti i tuoi prodotti e gli orari di apertura",
+        "stale": "Connessione ancora in corso su Meta. Ricontrolla tra un minuto."
+      },
+      "connections": {
+        "title": "Collega la tua API (per sviluppatori)",
+        "empty": "Lascia che l'IA chiami i tuoi sistemi, ad esempio per lo stato degli ordini o le prenotazioni",
+        "summary": "{count, plural, one {# connessione} other {# connessioni}}",
+        "problems": "{count} richiedono attenzione"
+      },
+      "audience": {
+        "title": "Risposte",
+        "everyone": "Tutti",
+        "testNumbers": "Solo numeri di test ({count})",
+        "testNumbersUnknown": "Solo numeri di test",
+        "offWithTesters": "Solo numeri di test ({count}) una volta attivata",
+        "offNobody": "Nessuno — l'IA è disattivata"
+      },
+      "noReply": {
+        "title": "Nessuna risposta rilevata",
+        "autoTaken": "Il bot ha preso in carico {count, plural, one {# chat} other {# chat}} negli ultimi 7 giorni",
+        "flagged": "{count, plural, one {# chat richiede} other {# chat richiedono}} una persona (il bot non è riuscito a riprendere il controllo)",
+        "pending": "{count, plural, one {# cliente è} other {# clienti sono}} in attesa di una risposta (meno di 5 minuti)",
+        "allClear": "Ogni cliente fuori dall'elenco di test ha ricevuto una risposta",
+        "allClearEveryone": "Nessun cliente è in attesa di una risposta",
+        "monitoringUnavailable": "Non possiamo sapere se i clienti fuori dalla lista di prova hanno ricevuto risposta. ChatbotX deve poter riprendere le chat e vederle: controlla l'instradamento delle conversazioni in Meta.",
+        "idle": "Controllato solo mentre l'IA risponde solo ai numeri di test",
+        "openInbox": "Apri in Inbox",
+        "openRouting": "Apri le impostazioni di instradamento"
+      },
+      "behaviour": {
+        "title": "Passaggio al team e follow-up",
+        "letsGo": "L'IA si fa da parte dopo aver passato la chat al tuo team",
+        "keepsChat": "L'IA mantiene la chat dopo averla passata al tuo team",
+        "followUpOn": "fa follow-up ai clienti silenziosi",
+        "followUpOff": "nessun follow-up",
+        "phrases": "{count, plural, one {# frase da evitare} other {# frasi da evitare}}"
+      },
+      "usageLimits": {
+        "title": "4 · Limiti di utilizzo dell'IA",
+        "description": "Si applica a ogni numero del tuo portfolio aziendale.",
+        "noLimit": "Nessun limite · si applica all'intero portfolio {portfolio}",
+        "limits": "{count, plural, one {# limite} other {# limiti}} · si applica all'intero portfolio {portfolio}",
+        "unknown": "Non abbiamo trovato il portfolio aziendale di questo numero",
+        "loadFailed": "Non siamo riusciti a caricare i tuoi limiti di utilizzo.",
+        "noLimitUnnamed": "Nessun limite · si applica a tutto il tuo account aziendale",
+        "limitsUnnamed": "{count, plural, one {# limite} other {# limiti}} · si applica a tutto il tuo account aziendale"
+      }
+    },
+    "goLive": {
+      "title": "Vai online in sicurezza",
+      "description": "Prova prima l'IA sul tuo telefono. Finché non scegli “Rispondi a tutti”, gli altri clienti non ricevono risposte dell'IA; il bot può rispondere loro circa 5 minuti dopo.",
+      "back": "Indietro",
+      "next": {
+        "next": "Avanti",
+        "doneNext": "Fatto, avanti",
+        "itWorks": "Funziona, avanti",
+        "turnOn": "Attiva per i numeri di test",
+        "checkRouting": "Controlla l'instradamento",
+        "tryAgain": "Riprova",
+        "answerEveryone": "Rispondi a tutti",
+        "finish": "Fine"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Provala nella chat di test",
+          "body": "Chiedi ciò che i clienti chiedono di solito. Non viene inviato nulla a nessuno."
+        },
+        "testNumbers": {
+          "title": "Aggiungi numeri di test",
+          "body": "Aggiungi il tuo numero WhatsApp (fino a 20 persone). All'inizio solo questi numeri ricevono risposte dall'IA."
+        },
+        "routing": {
+          "title": "Controlla l'instradamento",
+          "body": "L'attivazione è una modifica in tempo reale, anche per i numeri di prova: ChatbotX smette di essere il primo a rispondere alle chat su questo numero."
+        },
+        "turnOn": {
+          "title": "Attiva per i numeri di test",
+          "body": "Attiviamo l'IA solo per i numeri di test, poi verifichiamo con Meta cosa è cambiato."
+        },
+        "testPhone": {
+          "title": "Scrivi da un telefono di test",
+          "body": "Da un telefono di test, avvia una nuova chat con {phoneNumber}.\nVerifica che l'IA risponda, poi prendi in carico la chat da Inbox."
+        },
+        "everyone": {
+          "title": "Rispondi a tutti",
+          "body": "L'IA risponde a ogni nuova chat. Il tuo team può comunque subentrare da Inbox."
+        },
+        "confirmReply": {
+          "title": "Conferma una risposta reale",
+          "body": "Invia un messaggio da un telefono che non è un numero di test e verifica che l'IA risponda."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# numero di test} other {# numeri di test}} finora"
+      },
+      "routing": {
+        "heading": "Prima di attivare · instradamento attuale di questo numero",
+        "answers": "ChatbotX gestisce attualmente:",
+        "noRoles": "ChatbotX non è configurato per gestire nessuna chat su questo numero.",
+        "escalationHeld": "ChatbotX può riprendere le chat automaticamente.",
+        "escalationMissing": "ChatbotX non può riprendere le chat automaticamente su questo numero.",
+        "fix": "Correggi in Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX non può riprendere le chat dall'IA",
+        "monitoring": "il monitoraggio delle risposte non è disponibile",
+        "testList": "non è stato possibile leggere l'elenco di test"
+      },
+      "warning": {
+        "wontReply": "I clienti fuori dall'elenco di test non riceveranno risposte finché è attiva la modalità solo test ({reasons}). Usa un numero di test separato.",
+        "mayNotReply": "I clienti fuori dall'elenco di test potrebbero non ricevere risposte finché è attiva la modalità solo test ({reasons}). Usa un numero di test separato.",
+        "mayWait": "I clienti fuori dalla lista di test possono attendere circa 5 minuti prima che il bot risponda."
+      },
+      "verify": {
+        "heading": "Dopo l'attivazione · cosa è cambiato",
+        "checking": "Verifica con Meta in corso…",
+        "failed": "Impossibile confermare l'instradamento — riprova.",
+        "lost": "ChatbotX non ha più questi permessi:",
+        "held": "ChatbotX ha ancora questi permessi:",
+        "heldNone": "ChatbotX ora non ha permessi di instradamento su questo numero.",
+        "failedWhy": "Può succedere se Meta è lenta o se l'instradamento delle conversazioni non è ancora configurato per questo numero. Riprova o controlla le impostazioni in Meta."
+      },
+      "everyone": {
+        "locked": "Bloccato finché l'instradamento non è confermato al passaggio 4.",
+        "payment": "I clienti ricevono risposte dall'IA solo dopo che è stato aggiunto un metodo di pagamento per Meta Business Agent — un metodo di pagamento per la messaggistica non basta. In WhatsApp Manager: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "Apri la fatturazione"
+      }
+    },
+    "audience": {
+      "title": "A chi risponde l'IA",
+      "description": "Solo chat nuove o inattive. Il tuo team può subentrare in qualsiasi chat da Inbox.",
+      "answer": "Rispondi",
+      "testNumbersOnly": "Solo numeri di test",
+      "testNumbersOnlyHint": "Solo i tuoi numeri di test ricevono risposte dell'IA; gli altri clienti non ne ricevono finché questa modalità è attiva. Nessun metodo di pagamento necessario.",
+      "everyone": "Tutti",
+      "everyoneHint": "Richiede un metodo di pagamento Meta Business Agent in WhatsApp Manager, altrimenti i clienti non riceveranno risposte dall'IA.",
+      "testNumbers": "Numeri di test",
+      "count": "{count} su {max}",
+      "remove": "Rimuovi {phone}",
+      "addNumber": "Aggiungi un numero WhatsApp",
+      "addNumberHint": "Includi il prefisso internazionale. Lo formattiamo noi.",
+      "full": "L'elenco è pieno. Rimuovi un numero per aggiungerne un altro.",
+      "alreadyPresent": "{phone} è già un numero di test.",
+      "noPhoneNumber": "Cliente senza numero di telefono",
+      "everyoneLocked": "Per rispondere a tutti mentre l'IA è attiva, controlla prima l'instradamento."
+    },
+    "behaviour": {
+      "title": "Passaggio al team e follow-up",
+      "description": "Come l'IA passa una chat, fa follow-up e cosa non dice mai.",
+      "letGo": "Fatti da parte dopo il passaggio",
+      "letGoHint": "Dopo aver passato la chat al tuo team, l'IA si fa da parte.",
+      "letGoOffWarning": "L'IA mantiene la chat dopo il passaggio; una persona deve usare Prendi in carico nella Inbox.",
+      "handoffMessage": "Messaggio di passaggio",
+      "handoffMessageHint": "Ciò che vede il cliente quando l'IA passa la chat.",
+      "handoffMessageOffNote": "Meta non conserva alcun messaggio di passaggio finché questa opzione è disattivata.",
+      "handoffModes": {
+        "default": "Messaggio predefinito di Meta",
+        "aiWritten": "Lascia che l'IA lo scriva per ogni chat",
+        "custom": "Un tuo messaggio"
+      },
+      "customMessage": "Il tuo messaggio di passaggio",
+      "customMessageRequired": "Scrivi il messaggio che il cliente deve vedere.",
+      "followUp": "Follow-up",
+      "followUpHint": "Se un cliente smette di rispondere, l'IA fa follow-up dopo il tempo che scegli.",
+      "followUpDelay": "Attesa prima del follow-up",
+      "pickDelay": "Scegli un tempo",
+      "followUpDelayRequired": "Scegli quanto attendere prima del follow-up.",
+      "delays": {
+        "5m": "Dopo 5 minuti",
+        "15m": "Dopo 15 minuti",
+        "30m": "Dopo 30 minuti",
+        "1h": "Dopo 1 ora",
+        "2h": "Dopo 2 ore",
+        "8h": "Dopo 8 ore",
+        "24h": "Dopo 24 ore"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# ora} other {# ore}}",
+        "minutes": "{count, plural, one {# minuto} other {# minuti}}",
+        "seconds": "{count, plural, one {# secondo} other {# secondi}}"
+      },
+      "currentInterval": "Attualmente impostato su {interval}. Scegli un tempo per cambiarlo.",
+      "followUpMessage": "Messaggio di follow-up (facoltativo)",
+      "followUpMessagePlaceholder": "Lascia vuoto per lasciare che sia l'IA a formularlo.",
+      "followUpOffWarning": "Disattivare il follow-up cancella il suo tempo e il suo messaggio su Meta — dovrai reimpostarli la prossima volta.",
+      "phrases": "Frasi da evitare",
+      "phrasesHint": "Se una risposta contiene una di queste frasi esatte, l'IA non la invia.",
+      "addPhrase": "Aggiungi una frase",
+      "removePhrase": "Rimuovi \"{phrase}\"",
+      "on": "Attivo",
+      "off": "Disattivato"
+    },
+    "usageLimits": {
+      "title": "Limiti di utilizzo dell'IA",
+      "description": "Imposta quanto può usare l'IA in un periodo mobile.",
+      "portfolioNote": "Si applica a ogni numero del portfolio aziendale {name}, non solo a questo.",
+      "portfolioNoteUnnamed": "Si applica a ogni numero di questo portfolio aziendale, non solo a questo.",
+      "limitReached": "Quando si raggiunge un limite, l'IA termina la risposta in corso, poi smette di rispondere senza avvisare e passa le chat al tuo team fino al ripristino del periodo. Meta non ti avvisa quando succede.",
+      "noLimit": "Nessun limite — l'IA può rispondere senza tetto.",
+      "portfolioUnknown": "Non abbiamo trovato il portfolio aziendale di questo numero, quindi i limiti non possono essere mostrati.",
+      "units": {
+        "aiReplies": "Risposte dell'IA per chat",
+        "tokens": "Utilizzo dell'IA (intero account aziendale)"
+      },
+      "hints": {
+        "aiReplies": "Conteggio per chat: ogni chat cliente può ricevere al massimo {limit, number} risposte dell'IA in qualsiasi periodo mobile di {days, plural, one {un giorno} other {# giorni}}.",
+        "tokens": "Conteggiato su tutto il tuo account aziendale: al massimo {limit, number} unità di utilizzo dell'IA in qualsiasi periodo mobile di {days, plural, one {un giorno} other {# giorni}}."
+      },
+      "window": "{days, plural, one {# giorno} other {# giorni}}",
+      "count": "Cosa contare",
+      "limit": "Limite",
+      "every": "Ogni",
+      "remove": "Rimuovi il limite {number}",
+      "period": "Limita a un periodo di campagna (facoltativo)",
+      "periodHint": "Date di inizio e fine; il periodo non può essere più lungo della finestra. Le date usano il fuso orario dell'account WhatsApp.",
+      "startDate": "Data di inizio",
+      "endDate": "Data di fine",
+      "add": "Aggiungi un limite",
+      "save": "Salva i limiti",
+      "changedElsewhere": "I limiti sono cambiati altrove (ad esempio in WhatsApp Manager). Ricarica prima di salvare.",
+      "reload": "Ricarica",
+      "changedWhileSaving": "I limiti sono cambiati durante il salvataggio — controllali.",
+      "issues": {
+        "limitInvalid": "Il limite deve essere almeno 1.",
+        "periodIncomplete": "Aggiungi sia la data di inizio sia quella di fine, oppure nessuna.",
+        "periodOrder": "La data di fine è precedente alla data di inizio.",
+        "periodTooLong": "Il periodo non può essere più lungo della finestra.",
+        "duplicate": "Un altro limite conta già la stessa cosa sulla stessa finestra e sullo stesso periodo."
+      },
+      "summary": "{limit, number} per {days, plural, one {giorno} other {# giorni}}"
+    },
+    "websites": {
+      "title": "Siti web",
+      "description": "L'IA legge queste pagine e le tiene aggiornate. La lettura può richiedere diversi minuti.",
+      "address": "Indirizzo del sito web",
+      "crawlLabel": "Quali pagine leggere",
+      "wholeSite": "Tutto il sito",
+      "onlyThesePages": "Solo queste pagine",
+      "pageAddresses": "Indirizzi delle pagine",
+      "onePerLine": "Un indirizzo per riga.",
+      "skipTitle": "Salta alcune pagine (facoltativo)",
+      "onlyAddressContains": "Leggi solo le pagine il cui indirizzo contiene…",
+      "skipAddressContains": "Salta le pagine il cui indirizzo contiene…",
+      "onlySubdomains": "Leggi solo questi sottodomini",
+      "skipSubdomains": "Salta questi sottodomini",
+      "skipHint": "Uno per riga, ad esempio /blog o /admin. Corrispondono le pagine il cui indirizzo lo contiene.",
+      "rules": "Solo indirizzi https su internet pubblico.",
+      "savingRestarts": "Il salvataggio riavvia la lettura.",
+      "add": "Aggiungi sito web",
+      "editWebsite": "Modifica sito web",
+      "removeWebsite": "Rimuovi sito web",
+      "readAgo": "letto {time}",
+      "status": {
+        "waitingToStart": "In attesa di iniziare",
+        "reading": "Lettura… può richiedere diversi minuti",
+        "stillReading": "Lettura ancora in corso dopo 1 ora — controlla che il sito sia pubblico",
+        "ready": "Pronto — {count, plural, one {# pagina} other {# pagine}}",
+        "readyNoData": "Letto, ma non è stato trovato nulla di utilizzabile — controlla che la pagina contenga testo",
+        "failed": "Non siamo riusciti a leggere questo sito. Controlla che l'indirizzo si apra in un browser, poi premi Riprova.",
+        "unknown": "Non possiamo ancora dirlo — ricontrolla più tardi"
+      },
+      "errors": {
+        "addressInvalid": "Questo non è un indirizzo di sito web. Controllalo e riprova.",
+        "addressNotHttps": "Si possono leggere solo indirizzi https. Cambia http:// in https://.",
+        "addressCredentials": "Rimuovi nome utente e password dall'indirizzo.",
+        "pagesRequired": "Aggiungi almeno un indirizzo di pagina."
+      },
+      "technicalDetails": "Dettagli tecnici"
+    },
+    "files": {
+      "title": "File",
+      "description": "Listini, guide e policy che l'IA può leggere. PDF, Word o immagini, fino a {size} MB ciascuno.",
+      "dropZone": "Trascina qui un file o sceglilo",
+      "uploading": "Caricamento · {percent}%",
+      "added": "Aggiunto",
+      "addedOutside": "Aggiunto al di fuori di ChatbotX",
+      "sending": "Invio a Meta…",
+      "sendingStale": "Invio a Meta… ancora in elaborazione — ricontrolla più tardi",
+      "notSure": "Non siamo sicuri che sia arrivato a Meta. Controlla prima di riprovare.",
+      "checkStatus": "Controlla lo stato",
+      "uploadAgain": "Carica di nuovo",
+      "secondCopyWarning": "potrebbe aggiungere una seconda copia",
+      "removeFile": "Rimuovi il file",
+      "dismiss": "Chiudi",
+      "footerNote": "“Aggiunto” significa che Meta ha il file. Meta non segnala quando ha finito di leggerlo — prova una domanda nella chat di test.",
+      "errors": {
+        "unknown": "Non è stato possibile aggiungere questo file. Caricalo di nuovo.",
+        "unsupportedType": "Si possono aggiungere solo file PDF, Word o immagini. Scegli un altro file.",
+        "tooLarge": "Questo file supera {size} MB. Scegline uno più piccolo.",
+        "uploadFailed": "Il caricamento del file non è terminato. Controlla la connessione e riprova.",
+        "targetUnavailable": "Meta non era disponibile quando abbiamo provato a inviare questo file. Caricalo di nuovo tra qualche minuto.",
+        "retriesExhausted": "Abbiamo provato più volte a inviare questo file a Meta, senza successo. Caricalo di nuovo più tardi.",
+        "fileChanged": "Il file è cambiato durante il caricamento. Finisci di modificarlo, poi caricalo di nuovo.",
+        "expired": "Il caricamento ha richiesto troppo tempo ed è scaduto. Carica di nuovo il file.",
+        "objectMissing": "Il caricamento del file non è terminato. Caricalo di nuovo.",
+        "sizeMismatch": "Il file arrivato non aveva la dimensione prevista. Caricalo di nuovo.",
+        "fileTooLarge": "Questo file supera {size} MB. Usa un file più piccolo.",
+        "contentRejected": "Meta non ha accettato questo file. Controlla che il tipo corrisponda al nome (un PDF dovrebbe finire con .pdf), poi caricalo di nuovo.",
+        "accessDenied": "Meta non ha permesso a ChatbotX di aggiungere file a questo numero. Ricollega WhatsApp, poi carica di nuovo.",
+        "notReady": "Questo numero non è ancora pronto per i file. Completa la configurazione dell'agente IA, poi carica di nuovo."
+      },
+      "tryAgain": "Riprova"
+    },
+    "connections": {
+      "title": "Collega la tua API",
+      "description": "Per sviluppatori: lascia che l'IA chiami i tuoi sistemi, ad esempio per lo stato degli ordini o le prenotazioni.",
+      "new": "Nuova connessione",
+      "close": "Chiudi",
+      "errors": "Errori",
+      "refresh": "Aggiorna le azioni",
+      "replaceKey": "Sostituisci la chiave",
+      "checkAgain": "Ricontrolla",
+      "managed": "Gestita da ChatbotX",
+      "managedHint": "Sola lettura qui. Modificala in “Il tuo negozio ChatbotX”.",
+      "expiredHint": "Sostituisci la chiave API per riconnetterti.",
+      "oauthSet": "Credenziali OAuth impostate. “Connesso” non prova che l'accesso funzioni, quindi esegui un test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "Server MCP",
+      "mcpReading": "Server MCP · lettura delle azioni…",
+      "mcpReady": "Server MCP · {count, plural, one {# azione trovata} other {# azioni trovate}}",
+      "lastRefreshed": "ultimo aggiornamento {when}",
+      "mcpRefreshFailed": "Impossibile aggiornare le azioni.",
+      "mcpRefreshFailedKept": "Impossibile aggiornare — {count, plural, one {si usa ancora # azione precedente} other {si usano ancora # azioni precedenti}}.",
+      "status": {
+        "active": "Connesso",
+        "pendingOauth": "In attesa di accesso",
+        "expired": "Chiave scaduta",
+        "error": "Errore"
+      },
+      "auth": {
+        "none": "Nessun accesso",
+        "apiKey": "Chiave API",
+        "oauth": "OAuth",
+        "other": "Altro accesso"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Nuova connessione",
+      "titleEdit": "Modifica connessione",
+      "name": "Nome",
+      "nameHint": "Solo lettere, numeri e _",
+      "type": "Tipo",
+      "typeHint": "API HTTP: descrivi tu ogni azione. Server MCP: le azioni vengono trovate per te.",
+      "typeLocked": "Non modificabile dopo la creazione",
+      "protocols": {
+        "http": "API HTTP",
+        "mcp": "Server MCP"
+      },
+      "description": "Cosa fa (l'IA legge questo)",
+      "baseUrl": "URL di base",
+      "baseUrlHint": "Solo https su internet pubblico",
+      "managed": "Questa connessione è gestita da ChatbotX. Modificala in “Il tuo negozio ChatbotX”.",
+      "close": "Chiudi",
+      "delete": "Elimina connessione",
+      "deleteTitle": "Eliminare {name}?",
+      "deleteDescription": "L'IA smette di chiamare questa API e le sue azioni vengono rimosse. Questa operazione non può essere annullata.",
+      "issues": {
+        "nameInvalid": "Usa lettere, numeri e singoli trattini bassi per il nome, non all'inizio o alla fine.",
+        "descriptionRequired": "Descrivi cosa fa la connessione.",
+        "baseUrlNotHttps": "L'URL di base deve iniziare con https://.",
+        "injectionIncomplete": "Inserisci il nome del campo per l'accesso del cliente."
+      },
+      "signIn": {
+        "title": "Accesso",
+        "apiKey": "Chiave API · {keys}",
+        "oauth": "Credenziali client OAuth",
+        "oauthSet": "Credenziali OAuth impostate",
+        "none": "Nessun accesso",
+        "other": "Un altro tipo di accesso",
+        "replace": "Sostituisci le credenziali…",
+        "saveCredentials": "Salva le credenziali"
+      },
+      "credentials": {
+        "kind": "Tipo di accesso",
+        "kinds": {
+          "apiKey": "Chiave API",
+          "oauth": "Credenziali client OAuth",
+          "none": "Nessuno"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Modulo",
+          "json": "JSON"
+        },
+        "sendIn": "Invia in",
+        "keyName": "Nome",
+        "prefix": "Prefisso",
+        "keyValue": "Valore",
+        "newValue": "Nuovo valore",
+        "addKey": "Aggiungi chiave",
+        "removeKey": "Rimuovi la chiave {position}",
+        "tokenUrl": "URL del token",
+        "clientId": "ID client",
+        "clientSecret": "Segreto client",
+        "scopes": "Scope (separati da spazi)",
+        "contentType": "Formato della richiesta del token",
+        "replaceWarning": "Questo sostituisce tutte le chiavi di questa connessione. Qualsiasi chiave non elencata qui viene rimossa.",
+        "replaceOauthWarning": "Questo sostituisce l'ID client e il segreto salvati.",
+        "issues": {
+          "keyIncomplete": "Ogni chiave deve avere un nome e un valore.",
+          "keyHidden": "Inserisci la chiave reale. I valori nascosti non possono essere inviati.",
+          "oauthIncomplete": "Inserisci l'URL del token, l'ID client e il segreto client.",
+          "tokenUrlNotHttps": "L'URL del token deve iniziare con https://."
+        }
+      },
+      "advanced": {
+        "title": "Avanzate",
+        "requiresCertificate": "Il servizio richiede un certificato client",
+        "certificateSummary": "Certificato client: {subject} · scade il {expires}",
+        "addCertificate": "Aggiungi certificato…",
+        "replaceCertificate": "Sostituisci certificato…",
+        "saveCertificate": "Salva certificato",
+        "certificateInvalid": "Incolla il certificato e la chiave come testo PEM, a partire da -----BEGIN.",
+        "clientCertificate": "Certificato client",
+        "clientKey": "Chiave privata",
+        "caCertificate": "Autorità di certificazione (facoltativo)",
+        "loadFile": "Carica {name} da un file",
+        "userAuth": "Passa l'accesso del cliente alla tua API",
+        "injectionLocation": "Dove va l'accesso",
+        "injectionField": "Nome del campo",
+        "injectionPrefix": "Prefisso",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Percorso",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Azioni",
+        "add": "Aggiungi azione",
+        "edit": "Modifica {name}",
+        "remove": "Elimina {name}",
+        "removeTitle": "Eliminare l'azione {name}?",
+        "removeDescription": "L'IA non potrà più usare questa azione."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Nuova azione",
+      "titleEdit": "Azione: {name}",
+      "subtitle": "Connessione {name} · l'IA decide quando usarla in base alla descrizione",
+      "name": "Nome",
+      "description": "Quando usarla",
+      "method": "Metodo",
+      "path": "Percorso",
+      "addPlaceholder": "Aggiungi {name} come input",
+      "inputs": "Input",
+      "addInput": "Aggiungi input",
+      "inputName": "Nome dell'input",
+      "inputWhere": "Dove va {name}",
+      "inputType": "Tipo di {name}",
+      "removeInput": "Rimuovi l'input {name}",
+      "required": "Obbligatorio",
+      "requiredOf": "{name} è obbligatorio",
+      "requiresUserAuth": "Richiede che il cliente abbia effettuato l'accesso",
+      "advanced": "Avanzate (impostate tramite API)",
+      "responseShaping": "Modellazione della risposta: {count, plural, one {# passaggio} other {# passaggi}} · sola lettura qui, conservata al salvataggio.",
+      "signInAction": "Passaggio di accesso del cliente · sola lettura qui, conservato al salvataggio.",
+      "save": "Salva azione",
+      "types": {
+        "string": "Testo",
+        "integer": "Numero intero",
+        "number": "Numero",
+        "boolean": "Sì / no"
+      },
+      "where": {
+        "path": "Percorso",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Il valore di {name} proviene da",
+        "agent": "L'IA lo chiede al cliente",
+        "fixed": "Valore fisso",
+        "conversation": "Dalla conversazione: {field}",
+        "fixedValue": "Valore fisso per {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "telefono del cliente",
+        "customerPhoneNational": "telefono del cliente (formato nazionale)",
+        "customerIdentityHash": "ID del cliente (hash)",
+        "currentStatusId": "stato attuale della chat",
+        "customerBsuid": "ID utente WhatsApp del cliente",
+        "customerMessage": "messaggio del cliente",
+        "whatsappConversationId": "ID della chat WhatsApp",
+        "whatsappMessageId": "ID del messaggio WhatsApp",
+        "instagramUserId": "ID cliente Instagram",
+        "instagramConversationId": "ID della chat Instagram",
+        "requestId": "ID della richiesta"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "Campi JSON con gruppi annidati ed elenchi. Gruppi ed elenchi non possono avere un valore fisso.",
+        "addField": "Aggiungi campo",
+        "fieldName": "Nome del campo",
+        "unnamed": "campo",
+        "object": "Gruppo di campi",
+        "array": "Elenco",
+        "listItems": "Ogni elemento dell'elenco",
+        "typeOf": "Tipo di {name}",
+        "descriptionOf": "Cos'è {name}",
+        "descriptionPlaceholder": "Cos'è (l'IA legge questo)",
+        "requiredOf": "{name} è obbligatorio",
+        "removeField": "Rimuovi il campo {name}"
+      },
+      "issues": {
+        "nameRequired": "Dai un nome all'azione.",
+        "descriptionRequired": "Indica quando usare l'azione.",
+        "pathMustStartWithSlash": "Il percorso deve iniziare con /.",
+        "placeholderWithoutInput": "Il percorso contiene {name} tra parentesi graffe ma nessun input con quel nome.",
+        "inputWithoutPlaceholder": "L'input di percorso {name} non è nel percorso. Scrivilo come {name} tra parentesi graffe.",
+        "inputNameRequired": "Ogni input deve avere un nome.",
+        "inputNameDuplicate": "Due input si chiamano {name}.",
+        "fixedValueInvalid": "Il valore fisso di {name} non corrisponde al suo tipo."
+      },
+      "test": {
+        "title": "Testa questa azione",
+        "run": "Esegui il test",
+        "sample": "Esempio — nelle chat reali proviene dalla conversazione ({field})",
+        "fixed": "Fissato dall'azione",
+        "booleanPlaceholder": "true o false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Hai modifiche non salvate. Il test esegue l'azione salvata.",
+        "missing": "Compila {name} prima di testare.",
+        "notInteger": "{name} deve essere un numero intero.",
+        "notNumber": "{name} deve essere un numero.",
+        "notBoolean": "{name} deve essere true o false.",
+        "notJson": "{name} deve essere un JSON valido.",
+        "answered": "La tua API ha risposto {status}",
+        "answeredNoStatus": "La tua API ha risposto",
+        "failed": "La tua API non è riuscita: {message}",
+        "unknown": "Non siamo riusciti a confermare il risultato — nessun nuovo tentativo. Controlla la tua API prima di eseguire di nuovo.",
+        "truncated": "La risposta è stata troncata.",
+        "sensitive": "I risultati possono contenere dati dei clienti. Non vengono salvati."
+      }
+    },
+    "logs": {
+      "title": "Log · {name}",
+      "description": "Chiamate fatte dall'IA alla tua API nelle conversazioni reali.",
+      "summary": "Riepilogo",
+      "events": "Eventi",
+      "range": "Intervallo di tempo",
+      "ranges": {
+        "day": "Ultime 24 ore",
+        "week": "Ultimi 7 giorni"
+      },
+      "calls": "Chiamate",
+      "succeeded": "Riuscite",
+      "slowest": "5% più lente",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# volta} other {# volte}}",
+      "unknownFailure": "Errore sconosciuto",
+      "empty": "Nessuna chiamata in questo periodo.",
+      "truncated": "Il messaggio è stato troncato.",
+      "lagNote": "Le chiamate recenti e le esecuzioni di test potrebbero non comparire ancora qui. Per un test, vedi il risultato nell'editor dell'azione."
+    },
+    "confirmRemove": {
+      "title": "Rimuovere “{name}”?",
+      "description": "Viene rimosso subito dall'IA e non si può annullare.",
+      "confirm": "Rimuovi"
     }
   }
 }

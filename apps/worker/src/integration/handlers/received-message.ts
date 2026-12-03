@@ -356,6 +356,12 @@ export const receiveMessage = async (
    * lost when an earlier attempt failed after the save. `null` otherwise.
    */
   standbyCopy: MessageWithAttachments | null
+  /**
+   * The thread's "no reply seen" outcome as read when the message arrived (an
+   * uncached read, milliseconds old), so a standby echo costs no write on a
+   * thread with no watch.
+   */
+  aiReplyWatchOutcome: ContactInboxModel["aiReplyWatchOutcome"] | null
 } | null> => {
   setWebhookExecutionContext({ source: "webhook" })
 
@@ -1079,6 +1085,7 @@ export const receiveMessage = async (
     suppressAutomation,
     stepInputSkipHandled: isStepInputSkipTap,
     standbyCopy,
+    aiReplyWatchOutcome: contactInbox.aiReplyWatchOutcome ?? null,
   }
 }
 

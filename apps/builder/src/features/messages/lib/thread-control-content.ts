@@ -2,11 +2,16 @@ import {
   parseThreadControlRole,
   type ThreadControlEvent,
   threadControlEvents,
+  threadControlRoles,
+  threadRecoveryReasons,
 } from "@chatbotx.io/database/partials"
 import { threadControlContextSchema } from "@chatbotx.io/sdk"
 import type { useTranslations } from "next-intl"
 import { z } from "zod"
-import { resolveThreadOwnerLabel } from "@/features/conversations/utils/thread-control"
+import {
+  resolveThreadOwnerLabel,
+  THREAD_CONTROL_ROLE_LABEL_KEYS,
+} from "@/features/conversations/utils/thread-control"
 
 /**
  * Client-side readers of the conversation-routing rows the thread-control
@@ -18,6 +23,8 @@ import { resolveThreadOwnerLabel } from "@/features/conversations/utils/thread-c
 const threadControlActivitySchema = z.object({
   type: z.literal("threadControl"),
   event: threadControlEvents,
+  // Set when the bot took the thread on its own (agent off, or no reply seen).
+  recoveryReason: threadRecoveryReasons.nullish(),
   ownerRole: z.string().nullish(),
   previousOwnerRole: z.string().nullish(),
 })
@@ -68,6 +75,9 @@ const DIVIDER_KEYS = {
   serviceRejected: "conversationRouting.divider.serviceRejected",
 } as const satisfies Record<ThreadControlEvent, string>
 
+/** An automatic take reads the same whatever triggered it: the reason is audit data, not wording. */
+const RECOVERY_DIVIDER_KEY = "conversationRouting.divider.botTookOver"
+
 /**
  * The localized sentence of a routing activity row, shared by the timeline
  * divider and the conversation-list preview. Owners named in it are always
@@ -78,6 +88,9 @@ export function formatThreadControlActivity(
   t: ReturnType<typeof useTranslations>,
   brand: string,
 ): string {
+  if (activity.recoveryReason) {
+    return t(RECOVERY_DIVIDER_KEY)
+  }
   const owner = resolveThreadOwnerLabel(
     t,
     "standby",
@@ -88,5 +101,18 @@ export function formatThreadControlActivity(
     "standby",
     parseThreadControlRole(activity.previousOwnerRole),
   )
+  const target =
+    activity.event === "passed"
+      ? parseThreadControlRole(activity.ownerRole)
+      : null
+  if (target === threadControlRoles.enum.escalation) {
+    return t("conversationRouting.pass.success")
+  }
+  if (target) {
+    // A pass stores the role it handed the thread to; name it like the toast does.
+    return t("conversationRouting.pass.successTargeted", {
+      role: t(THREAD_CONTROL_ROLE_LABEL_KEYS[target]),
+    })
+  }
   return t(DIVIDER_KEYS[activity.event], { brand, owner, previousOwner })
 }

@@ -20,7 +20,7 @@
 `queueNames` (`packages/worker-config/src/lib/types.ts:3`) also declares `broadcast` and
 `quota`, which have queues but no dedicated worker entry — their jobs are consumed by the
 workers above. Some queues get their own `Worker` (own concurrency) hosted inside an existing
-process: `profileSnapshot`, `leaderboard`, `contactInfoCapture`, `postPublish` (composed-post publishing) and `zaloPersonal` (QR logins, plus the Zalo listener supervisor) in `src/low/worker.ts`, and `template` (template
+process: `profileSnapshot`, `leaderboard`, `contactInfoCapture`, `postPublish` (composed-post publishing), `zaloPersonal` (QR logins, plus the Zalo listener supervisor) and `temporaryFileDelivery` (staged `TemporaryFile`s delivered to a destination, today Meta Business Agent knowledge files; a new destination is registered in `src/temporary-file/destinations.ts`; `TEMPORARY_FILE_DELIVERY_CONCURRENCY`, global limiter `TEMPORARY_FILE_DELIVERY_MAX_PER_MINUTE`) in `src/low/worker.ts`, and `template` (template
 install, sync, uninstall and fan-out) and `channelPostExport` (the "read from channel" comment exports of posts, concurrency `CHANNEL_POST_EXPORT_WORKER_CONCURRENCY`) in `src/default/worker.ts`. Marketing Messages
 campaign steps have their own `marketingMessage` worker, while schedule crons enqueue them.
 Check `apps/worker/tsdown.config.ts` for the authoritative entry list.

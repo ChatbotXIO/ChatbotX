@@ -7,10 +7,19 @@ import { useTranslations } from "next-intl"
  */
 const ERROR_MESSAGE_KEYS = {
   conflict: "metaBusinessAgent.errors.conflict",
+  metaBusinessAgentBudgetChanged: "metaBusinessAgent.errors.budgetChanged",
+  metaBusinessAgentBudgetInvalid: "metaBusinessAgent.errors.budgetInvalid",
   metaBusinessAgentBusy: "metaBusinessAgent.errors.busy",
   metaBusinessAgentBusinessInfoReset:
     "metaBusinessAgent.errors.businessInfoReset",
+  metaBusinessAgentConnectorManaged:
+    "metaBusinessAgent.errors.connectorManaged",
   metaBusinessAgentContentRejected: "metaBusinessAgent.errors.contentRejected",
+  metaBusinessAgentFileChanged: "metaBusinessAgent.errors.fileChanged",
+  metaBusinessAgentFileTooLarge: "metaBusinessAgent.errors.fileTooLarge",
+  metaBusinessAgentFileTypeUnsupported:
+    "metaBusinessAgent.errors.fileTypeUnsupported",
+  metaBusinessAgentNameTaken: "metaBusinessAgent.errors.nameTaken",
   metaBusinessAgentNoAccess: "metaBusinessAgent.errors.noAccess",
   metaBusinessAgentNotSetUp: "metaBusinessAgent.errors.notSetUp",
   metaBusinessAgentOutcomeUnknown: "metaBusinessAgent.errors.outcomeUnknown",
@@ -21,7 +30,13 @@ const ERROR_MESSAGE_KEYS = {
     "metaBusinessAgent.errors.routingSetupRequired",
   metaBusinessAgentStoreEmpty: "metaBusinessAgent.errors.storeEmpty",
   metaBusinessAgentTermsRequired: "metaBusinessAgent.errors.termsRequired",
+  metaBusinessAgentTestNumbersFull: "metaBusinessAgent.errors.testNumbersFull",
+  metaBusinessAgentTooManyUploads: "metaBusinessAgent.errors.tooManyUploads",
   metaBusinessAgentUnavailable: "metaBusinessAgent.errors.unavailable",
+  metaBusinessAgentUnexpectedResponse:
+    "metaBusinessAgent.errors.unexpectedResponse",
+  metaBusinessAgentUploadNotFound: "metaBusinessAgent.errors.uploadNotFound",
+  workspaceDeletionStarted: "metaBusinessAgent.errors.workspaceDeletionStarted",
   tooManyRequests: "metaBusinessAgent.errors.rateLimited",
 } as const
 

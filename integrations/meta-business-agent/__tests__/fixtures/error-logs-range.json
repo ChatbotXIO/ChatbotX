@@ -1,0 +1,5 @@
+{
+  "title": "Bad request",
+  "detail": "Time range must not exceed 7 days. Received 8.<n> days.",
+  "status": 400
+}

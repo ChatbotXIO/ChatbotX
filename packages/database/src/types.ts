@@ -232,6 +232,7 @@ export type WebhookExecutionModel =
   typeof schema.webhookExecutionModel.$inferSelect
 export type ExternalAgentConnectorModel =
   typeof schema.externalAgentConnectorModel.$inferSelect
+export type TemporaryFileModel = typeof schema.temporaryFileModel.$inferSelect
 export type ExternalWebhookModel =
   typeof schema.externalWebhookModel.$inferSelect
 export type ContactInboxModel = typeof schema.contactInboxModel.$inferSelect

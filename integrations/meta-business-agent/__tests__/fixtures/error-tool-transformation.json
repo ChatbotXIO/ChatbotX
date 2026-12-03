@@ -1,0 +1,5 @@
+{
+  "title": "Invalid transformation_spec",
+  "detail": "truncate: params.field must be a non-empty key without surrounding whitespace",
+  "status": 400
+}

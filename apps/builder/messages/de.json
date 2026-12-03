@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} hat diese Unterhaltung an Sie zurückgegeben",
       "selfHandling": "Sie bearbeiten diese Unterhaltung jetzt",
       "takenOver": "Sie haben diese Unterhaltung übernommen",
+      "botTookOver": "Der Bot hat diesen Chat übernommen",
       "released": "Konversation freigegeben",
-      "passed": "Konversation an den Eskalationspartner übergeben",
+      "passed": "Unterhaltung an eine andere App übergeben",
       "serviceRejected": "Nachricht nicht gesendet: {owner} bearbeitet diese Konversation"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Nur Super-Admins des Workspace können dies ändern.",
     "done": "Fertig",
     "checkAgain": "Erneut prüfen",
-    "note": "Sobald der Agent live ist, beantwortet Meta AI neue Unterhaltungen zuerst. Ihr Team kann jede Unterhaltung im Posteingang übernehmen. Dateien, Websites und erweiterte Optionen bleiben im <manager>WhatsApp Manager</manager>.",
+    "note": "Wenn aktiviert, beantwortet Meta AI neue Unterhaltungen zuerst. Ihr Team kann jede Unterhaltung im Posteingang übernehmen. Abrechnung und Weiterleitung verwalten Sie im <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Live",
       "off": "Aus",
-      "testNumbers": "Nur Testnummern",
-      "liveDescription": "Beantwortet Kundenanfragen auf dieser Nummer. Ihr Team kann jede Unterhaltung im Posteingang übernehmen.",
-      "offDescription": "Eingerichtet und getestet, antwortet aber noch nicht an Kunden. Schalten Sie live, sobald Sie mit den Antworten zufrieden sind.",
-      "testNumbersDescription": "Antwortet nur an Testnummern. Schalten Sie live, um alle Kunden zu beantworten.",
-      "progress": "{done} von 4 erledigt",
-      "goLive": "Live schalten",
-      "turnOff": "Ausschalten"
+      "turnOff": "Ausschalten",
+      "onTestNumbers": "Ein · nur Testnummern",
+      "onEveryone": "Ein · alle",
+      "essentials": "Grundlagen erledigt: {done} von {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI ist für diese Nummer nicht verfügbar",
         "reason": "Meta meldet: „{reason}“",
-        "noReason": "Meta bietet Meta AI für diese Nummer noch nicht an."
+        "noReason": "Meta bietet Meta AI für diese Nummer derzeit nicht an. An Ihrer Einrichtung liegt es nicht. Prüfen Sie später erneut.",
+        "technicalDetails": "Technische Details"
       },
       "noAccess": {
         "title": "Meta AI ist für diese Nummer nicht erreichbar",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Der Meta-AI-Agent konnte nicht geladen werden",
         "description": "Meta hat nicht geantwortet. Versuchen Sie es gleich noch einmal."
+      },
+      "missingEssentials": "Fügen Sie unten das Wichtigste hinzu, damit die KI gut antworten kann. Den Testchat können Sie schon ausprobieren.",
+      "offReady": "Bereit zum Ausprobieren. Stellen Sie ihr ein paar Fragen im Testchat.",
+      "offTried": "Fügen Sie als Nächstes Ihr eigenes Handy hinzu, um es auf echtem WhatsApp zu testen.",
+      "offWithTesters": "{count, plural, one {# Testnummer hinzugefügt} other {# Testnummern hinzugefügt}}. Schalten Sie ein, damit die KI nur diesen antwortet.",
+      "onTestNoTesters": "Eingeschaltet, aber noch keine Testnummern – niemand erhält KI-Antworten.",
+      "onTest": "Antwortet auf {count, plural, one {Ihre # Testnummer} other {Ihre # Testnummern}}. Die KI antwortet niemandem sonst.",
+      "onTestMember": "Antwortet auf {count, plural, one {# Testnummer} other {# Testnummern}}.",
+      "onEveryone": "Antwortet allen. Senden Sie eine Testnachricht, um zu prüfen, ob Antworten ankommen. Ihr Team kann im Posteingang übernehmen.",
+      "instructionsInReview": "Meta prüft Ihre Anweisungen. Sie können in der Zwischenzeit den Testchat ausprobieren.",
+      "onTestUnknownCount": "Antwortet auf Ihre Testnummern. Die KI antwortet niemandem sonst.",
+      "preparingStale": {
+        "title": "Meta bereitet noch vor",
+        "description": "Meta braucht länger als üblich. Prüfen Sie in einer Minute erneut."
       }
     },
     "checklist": {
-      "title": "Was der Agent weiß",
-      "description": "Die KI von Meta antwortet nur auf Grundlage dessen, was Sie hier hinzufügen.",
       "businessInfo": {
         "title": "Unternehmensinfos",
         "empty": "Sagen Sie dem Agent, was Ihr Unternehmen ist und tut",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# Anweisung} other {# Anweisungen}}",
         "active": "{count} aktiv",
         "inReview": "{count} in Prüfung",
-        "blocked": "{count} blockiert"
+        "blocked": "{count} blockiert",
+        "inReviewHelp": "Meta prüft sie. Das kann dauern; probieren Sie in der Zwischenzeit den Testchat aus.",
+        "blockedHelp": "Meta hat sie blockiert. Bearbeiten Sie sie und entfernen Sie private Angaben wie Telefonnummern oder IDs."
       },
       "storeConnection": {
-        "title": "Shop-Verbindung",
-        "notConnected": "Optional · der Agent kann Ihre Produkte und Öffnungszeiten abrufen",
-        "connecting": "Verbindung wird hergestellt…",
-        "connected": "Verbunden · Produkte und Öffnungszeiten",
-        "failed": "Der letzte Verbindungsversuch ist fehlgeschlagen",
-        "disconnecting": "Verbindung wird getrennt…"
+        "title": "Shop-Verbindung"
       }
     },
     "testChat": {
       "title": "Agent ausprobieren",
       "description": "Kostenlos. Wird nie an Kunden gesendet.",
       "newChat": "Neuer Chat",
+      "newChatConfirm": {
+        "title": "Neuen Chat starten?",
+        "description": "Dieser Chat wird gelöscht.",
+        "confirm": "Neuen Chat starten"
+      },
       "inputLabel": "Nachricht als Kunde",
       "placeholder": "Fragen Sie wie ein Kunde…",
       "starterHours": "Wie sind Ihre Öffnungszeiten?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Bei der letzten Frage würde der Agent an Ihr Team übergeben: Es fehlen Informationen.",
       "handoverOther": "Bei der letzten Frage würde der Agent an Ihr Team übergeben.",
       "addBusinessInfo": "Zu den Unternehmensinfos hinzufügen",
-      "noReply": "Der Agent hat sich gegen eine Antwort entschieden: {reason}"
+      "steps": {
+        "title": "Warum hat die KI so geantwortet?",
+        "model": "Hat über die Antwort nachgedacht",
+        "tool": "{toolName} verwendet",
+        "toolWithStatus": "{toolName} verwendet – {status}",
+        "statusSuccess": "erfolgreich",
+        "statusError": "fehlgeschlagen",
+        "statusTimeout": "Zeitüberschreitung",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s gesamt",
+        "technicalDetails": "Technische Details",
+        "rawToolName": "Tool-Name von Meta",
+        "toolInput": "Tool-Eingabe",
+        "toolOutput": "Tool-Ausgabe",
+        "modelOutput": "Vorschau der Modellausgabe",
+        "turnId": "Durchgang {turnId}",
+        "truncated": "Einiger Text wurde gekürzt, weil er zu lang war.",
+        "unavailable": "Für diese Antwort sind keine Details verfügbar.",
+        "seeAll": "Alle Schritte in diesem Chat anzeigen",
+        "checkAgain": "Erneut prüfen",
+        "loadMore": "Mehr laden"
+      },
+      "components": {
+        "previewLabel": "Vorschau – nicht anklickbar",
+        "technicalDetails": "Technische Details",
+        "catalog": "Katalog",
+        "image": "Bild",
+        "video": "Video",
+        "document": "Dokument",
+        "flow": "Öffnet ein WhatsApp-Formular",
+        "unsupported": "Vorschau nicht verfügbar",
+        "product": "Produkt",
+        "productCount": "{count, plural, one {# Produkt} other {# Produkte}}",
+        "technical": {
+          "id": "Komponenten-ID",
+          "host": "Link-Host",
+          "imageHost": "Bild-Host",
+          "flowId": "Flow-ID",
+          "productIds": "Produkt-IDs",
+          "originalType": "Von Meta gesendeter Typ"
+        }
+      },
+      "noReplyReasons": {
+        "title": "Die KI hat nicht geantwortet.",
+        "handedOver": "Sie hat den Chat an Ihr Team übergeben und antwortet deshalb nicht mehr.",
+        "generic": "Sie hat sich entschieden, diese Nachricht nicht zu beantworten.",
+        "startNewChat": "Neuen Chat starten, um erneut zu testen"
+      },
+      "addFaqHint": "Um das zu beheben, fügen Sie eine FAQ oder Anweisung hinzu, die diese Frage abdeckt."
     },
     "businessInfo": {
       "title": "Unternehmensinfos",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Meta AI Kunden beantworten lassen?",
-      "description": "Meta AI beantwortet neue Unterhaltungen auf dieser Nummer. Unterhaltungen, in denen Ihr Team gerade aktiv ist, bleiben bei Ihnen.",
-      "descriptionForNumber": "Meta AI beantwortet <strong>neue</strong> Unterhaltungen auf <phone>{phoneNumber}</phone>. Unterhaltungen, in denen Ihr Team gerade aktiv ist, bleiben bei Ihnen.",
-      "takeOver": "Ihr Team kann jede Unterhaltung im Posteingang übernehmen.",
       "visible": "Die Unterhaltungen von Meta AI sehen Sie im Posteingang.",
       "notVisible": "Die Unterhaltungen von Meta AI sehen Sie im Posteingang erst, wenn ein Mensch gebraucht wird.",
       "turnOnVisibility": "Sichtbarkeit in der Business Suite aktivieren",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → Ihr Konto → Conversation routing",
-      "pauses": "Flows, Schlüsselwörter und der KI-Agent pausieren in Unterhaltungen, die Meta AI bearbeitet. Broadcasts werden weiterhin gesendet.",
-      "billing": "Meta stellt dem Unternehmen KI-Unterhaltungen in Rechnung.",
-      "payment": "Meta benötigt eine Zahlungsmethode, bevor die KI alle beantworten kann.",
+      "payment": "Meta hat das Einschalten der KI für alle abgelehnt. Das bedeutet meist, dass das Meta Business Agent-Konto keine Zahlungsmethode hat. Fügen Sie eine hinzu (Abrechnung & Zahlungen → Konten → Meta Business Agent-Konten) und prüfen Sie das Konversations-Routing.",
       "addBilling": "In Meta Billing hinzufügen",
-      "routing": "Wählen Sie Meta Business Agent als Hauptantwortgeber für diese Nummer.",
+      "routing": "Wählen Sie Meta Business Agent als Erstantwort für diese Nummer.",
       "review": "Meta prüft diesen Agent noch. Versuchen Sie es erneut, sobald die Prüfung abgeschlossen ist.",
       "openBusinessSuite": "Business Suite öffnen",
-      "afterFixing": "Klicken Sie nach der Behebung bei Meta erneut auf „Live schalten“."
+      "afterFixing": "Nachdem Sie das bei Meta behoben haben, wählen Sie erneut „{action}“."
     },
     "disable": {
       "title": "Meta AI ausschalten?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta hat diese Änderung möglicherweise gespeichert, dies konnte aber nicht bestätigt werden. Laden Sie die Seite neu und prüfen Sie den Stand, bevor Sie es erneut versuchen.",
       "businessInfoReset": "Meta hat Ihre Unternehmensinfos beim Entfernen eines Felds geleert und konnte den Rest nicht wieder speichern. Bitte geben Sie sie erneut ein.",
       "conflict": "Meta hat dies gleichzeitig geändert. Versuchen Sie es erneut.",
-      "paymentRequired": "Meta benötigt eine Zahlungsmethode, bevor die KI alle beantworten kann.",
-      "routingSetupRequired": "Wählen Sie in Meta den Meta Business Agent als Hauptantwortgeber für diese Nummer.",
+      "paymentRequired": "Meta hat das Einschalten der KI für alle abgelehnt. Das bedeutet meist, dass das Meta Business Agent-Konto keine Zahlungsmethode hat. Fügen Sie eine hinzu (Abrechnung & Zahlungen → Konten → Meta Business Agent-Konten) und prüfen Sie das Konversations-Routing.",
+      "routingSetupRequired": "Wählen Sie bei Meta Meta Business Agent als Erstantwort für diese Nummer.",
       "reviewRequired": "Meta prüft diesen Agent noch. Versuchen Sie es erneut, sobald die Prüfung abgeschlossen ist.",
-      "storeEmpty": "Fügen Sie zuerst mindestens ein Produkt zu Ihrem Shop hinzu."
+      "storeEmpty": "Fügen Sie zuerst mindestens ein Produkt zu Ihrem Shop hinzu.",
+      "budgetChanged": "Die Limits wurden an anderer Stelle geändert. Laden Sie sie neu und versuchen Sie es erneut.",
+      "budgetInvalid": "Diese Limits sind ungültig. Prüfen Sie jede Zeile.",
+      "connectorManaged": "ChatbotX verwaltet diese Verbindung, sie kann hier nicht geändert werden.",
+      "fileChanged": "Die Datei wurde nach dem Hochladen geändert. Laden Sie sie erneut hoch.",
+      "fileTooLarge": "Die Datei ist größer als 100 MB.",
+      "fileTypeUnsupported": "Meta akzeptiert diesen Dateityp nicht.",
+      "nameTaken": "Eine Verbindung oder Aktion mit diesem Namen existiert bereits.",
+      "testNumbersFull": "Die Testliste ist voll. Entfernen Sie eine Nummer, um eine weitere hinzuzufügen.",
+      "tooManyUploads": "Zu viele Uploads sind unvollständig. Warten Sie, bis einer abgeschlossen ist.",
+      "unexpectedResponse": "Meta hat in einer Form geantwortet, die wir nicht lesen konnten. Versuchen Sie es gleich noch einmal.",
+      "uploadNotFound": "Dieser Upload existiert nicht mehr. Laden Sie die Datei erneut hoch.",
+      "workspaceDeletionStarted": "Dieser Workspace wird gerade gelöscht."
+    },
+    "optional": "Optional",
+    "adminOnlyNote": "Nur Admins können dies ändern",
+    "actions": {
+      "addBusinessInfo": "Unternehmensinfos hinzufügen",
+      "addFaqs": "FAQs hinzufügen",
+      "addInstructions": "Anweisungen hinzufügen",
+      "tryTestChat": "Im Testchat ausprobieren",
+      "addPhoneAsTestNumber": "Eigenes Handy als Testnummer hinzufügen",
+      "turnOnForTestNumbers": "Für Testnummern einschalten",
+      "addTestNumber": "Testnummer hinzufügen",
+      "messageFromTestPhone": "Ihr Unternehmen von einem Testhandy aus anschreiben",
+      "answerEveryone": "Allen antworten",
+      "editInstructions": "Anweisungen bearbeiten"
+    },
+    "setup": {
+      "change": "Ändern",
+      "toggleSection": "Bereich ein- oder ausblenden",
+      "unavailable": "Konnte gerade nicht geprüft werden",
+      "pills": {
+        "done": "Erledigt",
+        "toDo": "Offen",
+        "none": "Keine",
+        "unknown": "Unbekannt",
+        "connected": "Verbunden",
+        "connecting": "Verbindung wird hergestellt …",
+        "disconnecting": "Verbindung wird getrennt …",
+        "failed": "Fehlgeschlagen",
+        "notConnected": "Nicht verbunden",
+        "reading": "Wird gelesen …",
+        "stillReading": "Wird noch gelesen",
+        "ready": "Bereit",
+        "problem": "Problem",
+        "needsAttention": "Braucht Aufmerksamkeit",
+        "off": "Aus",
+        "testOnly": "Nur Test",
+        "everyone": "Alle",
+        "flagged": "{count} zu prüfen",
+        "default": "Standard",
+        "customised": "Angepasst",
+        "inReview": "In Prüfung",
+        "blocked": "Blockiert"
+      },
+      "knows": {
+        "title": "1 · Was die KI weiß",
+        "description": "Sie antwortet nur mit dem, was Sie hier hinzufügen."
+      },
+      "canDo": {
+        "title": "2 · Was die KI kann",
+        "description": "Lassen Sie sie Dinge für Kunden nachschlagen."
+      },
+      "answers": {
+        "title": "3 · Wem die KI antwortet",
+        "description": "Beginnen Sie mit Ihrem eigenen Handy und öffnen Sie sie dann für alle."
+      },
+      "files": {
+        "title": "Dateien",
+        "added": "{count} hinzugefügt",
+        "summary": "{count, plural, one {# Datei hinzugefügt} other {# Dateien hinzugefügt}}",
+        "empty": "Preislisten, Anleitungen und Richtlinien, die die KI lesen kann"
+      },
+      "websites": {
+        "title": "Websites",
+        "summary": "{count, plural, one {# Seite} other {# Seiten}}",
+        "readingNote": "das Lesen kann einige Minuten dauern",
+        "stillReadingNote": "über 1 Stunde — prüfe, ob die Seite öffentlich ist",
+        "failedNote": "{count} konnten nicht gelesen werden",
+        "empty": "Lassen Sie die KI Ihre Website lesen"
+      },
+      "store": {
+        "title": "Ihr ChatbotX-Shop",
+        "connected": "Produkte, Bestand und Öffnungszeiten · Bestellungen und Kontakte bleiben privat",
+        "connecting": "Verbindung wird hergestellt …",
+        "disconnecting": "Verbindung wird getrennt …",
+        "failed": "Der letzte Verbindungsversuch ist fehlgeschlagen",
+        "notConnected": "Lassen Sie die KI Ihre Produkte und Öffnungszeiten nachschlagen",
+        "stale": "Die Verbindung bei Meta läuft noch. Prüfen Sie in einer Minute erneut."
+      },
+      "connections": {
+        "title": "Eigene API verbinden (für Entwickler)",
+        "empty": "Lassen Sie die KI Ihre eigenen Systeme aufrufen, z. B. für Bestellstatus oder Buchungen",
+        "summary": "{count, plural, one {# Verbindung} other {# Verbindungen}}",
+        "problems": "{count} brauchen Aufmerksamkeit"
+      },
+      "audience": {
+        "title": "Antworten",
+        "everyone": "Alle",
+        "testNumbers": "Nur Testnummern ({count})",
+        "testNumbersUnknown": "Nur Testnummern",
+        "offWithTesters": "Nur Testnummern ({count}) nach dem Einschalten",
+        "offNobody": "Niemand – die KI ist aus"
+      },
+      "noReply": {
+        "title": "Keine Antwort gesehen",
+        "autoTaken": "Der Bot hat in den letzten 7 Tagen {count, plural, one {# Chat} other {# Chats}} übernommen",
+        "flagged": "{count, plural, one {# Chat braucht} other {# Chats brauchen}} einen Menschen (der Bot konnte nicht zurückholen)",
+        "pending": "{count, plural, one {# Kunde wartet} other {# Kunden warten}} auf eine Antwort (unter 5 Minuten)",
+        "allClear": "Jeder Kunde außerhalb der Testliste hat eine Antwort erhalten",
+        "allClearEveryone": "Kein Kunde wartet auf eine Antwort",
+        "monitoringUnavailable": "Wir können nicht erkennen, ob Kunden außerhalb der Testliste eine Antwort erhalten haben. ChatbotX muss Chats zurücknehmen und sehen können: Prüfen Sie das Konversations-Routing bei Meta.",
+        "idle": "Wird nur geprüft, solange die KI nur Testnummern beantwortet",
+        "openInbox": "Im Posteingang öffnen",
+        "openRouting": "Routing-Einstellungen öffnen"
+      },
+      "behaviour": {
+        "title": "Übergabe und Nachfassen",
+        "letsGo": "Die KI hält sich zurück, nachdem sie den Chat an Ihr Team übergeben hat",
+        "keepsChat": "Die KI behält den Chat, nachdem sie ihn an Ihr Team übergeben hat",
+        "followUpOn": "fasst bei stillen Kunden nach",
+        "followUpOff": "kein Nachfassen",
+        "phrases": "{count, plural, one {# Formulierung vermeiden} other {# Formulierungen vermeiden}}"
+      },
+      "usageLimits": {
+        "title": "4 · KI-Nutzungslimits",
+        "description": "Gilt für jede Nummer in Ihrem Business-Portfolio.",
+        "noLimit": "Kein Limit · gilt für das gesamte {portfolio}-Portfolio",
+        "limits": "{count, plural, one {# Limit} other {# Limits}} · gilt für das gesamte {portfolio}-Portfolio",
+        "unknown": "Wir konnten das Business-Portfolio dieser Nummer nicht finden",
+        "loadFailed": "Ihre Nutzungslimits konnten nicht geladen werden.",
+        "noLimitUnnamed": "Kein Limit · gilt für Ihr gesamtes Unternehmenskonto",
+        "limitsUnnamed": "{count, plural, one {# Limit} other {# Limits}} · gilt für Ihr gesamtes Unternehmenskonto"
+      }
+    },
+    "goLive": {
+      "title": "Sicher live gehen",
+      "description": "Probieren Sie die KI zuerst auf Ihrem eigenen Telefon aus. Bis Sie „Allen antworten“ wählen, erhalten andere Kunden keine KI-Antwort; der Bot antwortet ihnen möglicherweise etwa 5 Minuten später.",
+      "back": "Zurück",
+      "next": {
+        "next": "Weiter",
+        "doneNext": "Erledigt, weiter",
+        "itWorks": "Es funktioniert, weiter",
+        "turnOn": "Für Testnummern einschalten",
+        "checkRouting": "Weiterleitung prüfen",
+        "tryAgain": "Erneut versuchen",
+        "answerEveryone": "Allen antworten",
+        "finish": "Fertig"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Im Testchat ausprobieren",
+          "body": "Fragen Sie, was Kunden üblicherweise fragen. Es wird nichts an andere gesendet."
+        },
+        "testNumbers": {
+          "title": "Testnummern hinzufügen",
+          "body": "Fügen Sie Ihre eigene WhatsApp-Nummer hinzu (bis zu 20 Personen). Zunächst erhalten nur diese Nummern KI-Antworten."
+        },
+        "routing": {
+          "title": "Weiterleitung prüfen",
+          "body": "Das Einschalten ist eine Live-Änderung, auch für Testnummern: ChatbotX antwortet auf dieser Nummer nicht mehr als Erstes auf Chats."
+        },
+        "turnOn": {
+          "title": "Für Testnummern einschalten",
+          "body": "Wir schalten die KI nur für Testnummern ein und prüfen dann bei Meta, was sich geändert hat."
+        },
+        "testPhone": {
+          "title": "Nachricht von einem Testhandy",
+          "body": "Starten Sie von einem Testhandy aus einen neuen Chat mit {phoneNumber}.\nPrüfen Sie, ob die KI antwortet, und übernehmen Sie den Chat dann im Posteingang."
+        },
+        "everyone": {
+          "title": "Allen antworten",
+          "body": "Die KI beantwortet jeden neuen Chat. Ihr Team kann weiterhin im Posteingang übernehmen."
+        },
+        "confirmReply": {
+          "title": "Echte Antwort bestätigen",
+          "body": "Senden Sie eine Nachricht von einem Handy, das keine Testnummer ist, und prüfen Sie, ob die KI antwortet."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# Testnummer} other {# Testnummern}} bisher"
+      },
+      "routing": {
+        "heading": "Vor dem Einschalten · aktuelle Weiterleitung für diese Nummer",
+        "answers": "ChatbotX übernimmt derzeit:",
+        "noRoles": "ChatbotX ist nicht für die Bearbeitung von Chats auf dieser Nummer eingerichtet.",
+        "escalationHeld": "ChatbotX kann Chats automatisch zurückholen.",
+        "escalationMissing": "ChatbotX kann Chats für diese Nummer nicht automatisch zurückholen.",
+        "fix": "In der Business Suite beheben"
+      },
+      "missing": {
+        "escalation": "ChatbotX kann Chats nicht von der KI zurücknehmen",
+        "monitoring": "die Antwortüberwachung ist nicht verfügbar",
+        "testList": "die Testliste konnte nicht gelesen werden"
+      },
+      "warning": {
+        "wontReply": "Kunden außerhalb der Testliste erhalten keine Antworten, solange „Nur Test“ aktiv ist ({reasons}). Verwenden Sie eine separate Testnummer.",
+        "mayNotReply": "Kunden außerhalb der Testliste erhalten möglicherweise keine Antworten, solange „Nur Test“ aktiv ist ({reasons}). Verwenden Sie eine separate Testnummer.",
+        "mayWait": "Kunden außerhalb der Testliste müssen möglicherweise etwa 5 Minuten warten, bis der Bot antwortet."
+      },
+      "verify": {
+        "heading": "Nach dem Einschalten · was sich geändert hat",
+        "checking": "Prüfung bei Meta läuft …",
+        "failed": "Weiterleitung konnte nicht bestätigt werden – versuchen Sie es erneut.",
+        "lost": "ChatbotX hat diese Berechtigungen nicht mehr:",
+        "held": "ChatbotX hat weiterhin diese Berechtigungen:",
+        "heldNone": "ChatbotX hat auf dieser Nummer jetzt keine Routing-Berechtigungen.",
+        "failedWhy": "Das kann passieren, wenn Meta langsam ist oder das Konversations-Routing für diese Nummer noch nicht eingerichtet ist. Versuchen Sie es erneut oder prüfen Sie die Einstellungen bei Meta."
+      },
+      "everyone": {
+        "locked": "Gesperrt, bis die Weiterleitung in Schritt 4 bestätigt ist.",
+        "payment": "Kunden erhalten erst dann KI-Antworten, wenn für den Meta Business Agent eine Zahlungsmethode hinterlegt ist – eine Zahlungsmethode für Nachrichten reicht nicht aus. Im WhatsApp Manager: Abrechnung & Zahlungen → Konten → Meta-Business-Agent-Konten.",
+        "openBilling": "Abrechnung öffnen"
+      }
+    },
+    "audience": {
+      "title": "Wem die KI antwortet",
+      "description": "Nur neue oder inaktive Chats. Ihr Team kann jeden Chat im Posteingang übernehmen.",
+      "answer": "Antworten",
+      "testNumbersOnly": "Nur Testnummern",
+      "testNumbersOnlyHint": "Nur Ihre Testnummern erhalten KI-Antworten; andere Kunden erhalten keine, solange dies aktiv ist. Keine Zahlungsmethode nötig.",
+      "everyone": "Alle",
+      "everyoneHint": "Erfordert eine Zahlungsmethode für den Meta Business Agent im WhatsApp Manager, sonst erhalten Kunden keine KI-Antworten.",
+      "testNumbers": "Testnummern",
+      "count": "{count} von {max}",
+      "remove": "{phone} entfernen",
+      "addNumber": "WhatsApp-Nummer hinzufügen",
+      "addNumberHint": "Mit Ländervorwahl eingeben. Wir formatieren sie für Sie.",
+      "full": "Die Liste ist voll. Entfernen Sie eine Nummer, um eine weitere hinzuzufügen.",
+      "alreadyPresent": "{phone} ist bereits eine Testnummer.",
+      "noPhoneNumber": "Kunde ohne Telefonnummer",
+      "everyoneLocked": "Um alle zu beantworten, solange die KI an ist, prüfen Sie zuerst das Routing."
+    },
+    "behaviour": {
+      "title": "Übergabe und Nachfassen",
+      "description": "Wie die KI einen Chat übergibt, nachfasst und was sie nie sagt.",
+      "letGo": "Nach der Übergabe zurückhalten",
+      "letGoHint": "Nachdem die KI den Chat an Ihr Team übergeben hat, hält sie sich zurück.",
+      "letGoOffWarning": "Die KI behält den Chat nach der Übergabe; eine Person muss in der Inbox „Übernehmen“ verwenden.",
+      "handoffMessage": "Übergabenachricht",
+      "handoffMessageHint": "Das sieht der Kunde, wenn die KI den Chat übergibt.",
+      "handoffMessageOffNote": "Meta speichert keine Übergabenachricht, solange dies aus ist.",
+      "handoffModes": {
+        "default": "Standardnachricht von Meta",
+        "aiWritten": "Die KI formuliert sie für jeden Chat",
+        "custom": "Ihre eigene Nachricht"
+      },
+      "customMessage": "Ihre Übergabenachricht",
+      "customMessageRequired": "Schreiben Sie die Nachricht, die der Kunde sehen soll.",
+      "followUp": "Nachfassen",
+      "followUpHint": "Wenn ein Kunde nicht mehr antwortet, fasst die KI nach der von Ihnen gewählten Zeit nach.",
+      "followUpDelay": "Wartezeit vor dem Nachfassen",
+      "pickDelay": "Zeit wählen",
+      "followUpDelayRequired": "Wählen Sie, wie lange vor dem Nachfassen gewartet werden soll.",
+      "delays": {
+        "5m": "Nach 5 Minuten",
+        "15m": "Nach 15 Minuten",
+        "30m": "Nach 30 Minuten",
+        "1h": "Nach 1 Stunde",
+        "2h": "Nach 2 Stunden",
+        "8h": "Nach 8 Stunden",
+        "24h": "Nach 24 Stunden"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
+        "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
+        "seconds": "{count, plural, one {# Sekunde} other {# Sekunden}}"
+      },
+      "currentInterval": "Aktuell eingestellt auf {interval}. Wählen Sie eine Zeit, um sie zu ändern.",
+      "followUpMessage": "Nachfass-Nachricht (optional)",
+      "followUpMessagePlaceholder": "Leer lassen, damit die KI sie formuliert.",
+      "followUpOffWarning": "Wenn Sie das Nachfassen ausschalten, werden Zeit und Nachricht bei Meta gelöscht – Sie müssen sie beim nächsten Mal neu festlegen.",
+      "phrases": "Zu vermeidende Formulierungen",
+      "phrasesHint": "Enthält eine Antwort eine dieser exakten Formulierungen, sendet die KI diese Antwort nicht.",
+      "addPhrase": "Formulierung hinzufügen",
+      "removePhrase": "„{phrase}“ entfernen",
+      "on": "Ein",
+      "off": "Aus"
+    },
+    "usageLimits": {
+      "title": "KI-Nutzungslimits",
+      "description": "Legen Sie fest, wie viel die KI in einem gleitenden Zeitraum nutzen darf.",
+      "portfolioNote": "Gilt für jede Nummer im Business-Portfolio {name}, nicht nur für diese.",
+      "portfolioNoteUnnamed": "Gilt für jede Nummer in diesem Business-Portfolio, nicht nur für diese.",
+      "limitReached": "Wird ein Limit erreicht, beendet die KI ihre aktuelle Antwort, antwortet dann kommentarlos nicht mehr und übergibt Chats an Ihr Team, bis der Zeitraum zurückgesetzt wird. Meta warnt Sie dabei nicht.",
+      "noLimit": "Kein Limit – die KI kann ohne Obergrenze antworten.",
+      "portfolioUnknown": "Wir konnten das Business-Portfolio dieser Nummer nicht finden, daher können keine Limits angezeigt werden.",
+      "units": {
+        "aiReplies": "KI-Antworten pro Chat",
+        "tokens": "KI-Nutzung (gesamtes Unternehmenskonto)"
+      },
+      "hints": {
+        "aiReplies": "Pro Chat gezählt: Jeder Kunden-Chat kann in jedem gleitenden {days, plural, one {Tag} other {# Tagen}} höchstens {limit, number} KI-Antworten erhalten.",
+        "tokens": "Wird über Ihr gesamtes Unternehmenskonto gezählt: höchstens {limit, number} Einheiten KI-Nutzung in jedem gleitenden Zeitraum von {days, plural, one {einem Tag} other {# Tagen}}."
+      },
+      "window": "{days, plural, one {# Tag} other {# Tage}}",
+      "count": "Was gezählt wird",
+      "limit": "Limit",
+      "every": "Alle",
+      "remove": "Limit {number} entfernen",
+      "period": "Auf einen Kampagnenzeitraum begrenzen (optional)",
+      "periodHint": "Start- und Enddatum; der Zeitraum darf nicht länger sein als das Zeitfenster. Datumsangaben nutzen die Zeitzone des WhatsApp-Kontos.",
+      "startDate": "Startdatum",
+      "endDate": "Enddatum",
+      "add": "Limit hinzufügen",
+      "save": "Limits speichern",
+      "changedElsewhere": "Die Limits wurden an anderer Stelle geändert (z. B. im WhatsApp Manager). Laden Sie sie vor dem Speichern neu.",
+      "reload": "Neu laden",
+      "changedWhileSaving": "Die Limits haben sich beim Speichern geändert – bitte prüfen Sie sie.",
+      "issues": {
+        "limitInvalid": "Das Limit muss mindestens 1 betragen.",
+        "periodIncomplete": "Geben Sie Start- und Enddatum an oder keines von beiden.",
+        "periodOrder": "Das Enddatum liegt vor dem Startdatum.",
+        "periodTooLong": "Der Zeitraum darf nicht länger sein als das Zeitfenster.",
+        "duplicate": "Ein anderes Limit zählt bereits dasselbe im selben Zeitfenster und Zeitraum."
+      },
+      "summary": "{limit, number} pro {days, plural, one {Tag} other {# Tage}}"
+    },
+    "websites": {
+      "title": "Websites",
+      "description": "Die KI liest diese Seiten und hält sie aktuell. Das Lesen kann einige Minuten dauern.",
+      "address": "Website-Adresse",
+      "crawlLabel": "Welche Seiten gelesen werden",
+      "wholeSite": "Ganze Website",
+      "onlyThesePages": "Nur diese Seiten",
+      "pageAddresses": "Seitenadressen",
+      "onePerLine": "Eine Adresse pro Zeile.",
+      "skipTitle": "Einige Seiten überspringen (optional)",
+      "onlyAddressContains": "Nur Seiten lesen, deren Adresse Folgendes enthält …",
+      "skipAddressContains": "Seiten überspringen, deren Adresse Folgendes enthält …",
+      "onlySubdomains": "Nur diese Subdomains lesen",
+      "skipSubdomains": "Diese Subdomains überspringen",
+      "skipHint": "Eine pro Zeile, z. B. /blog oder /admin. Seiten, deren Adresse den Eintrag enthält, werden erfasst.",
+      "rules": "Nur https-Adressen im öffentlichen Internet.",
+      "savingRestarts": "Beim Speichern beginnt das Lesen von vorn.",
+      "add": "Website hinzufügen",
+      "editWebsite": "Website bearbeiten",
+      "removeWebsite": "Website entfernen",
+      "readAgo": "gelesen {time}",
+      "status": {
+        "waitingToStart": "Wartet auf den Start",
+        "reading": "Wird gelesen … das kann einige Minuten dauern",
+        "stillReading": "Wird nach 1 Stunde noch gelesen — prüfe, ob die Seite öffentlich ist",
+        "ready": "Bereit – {count, plural, one {# Seite} other {# Seiten}}",
+        "readyNoData": "Gelesen, aber nichts Brauchbares gefunden – prüfen Sie, ob die Seite Text enthält",
+        "failed": "Diese Website konnte nicht gelesen werden. Prüfen Sie, ob sich die Adresse im Browser öffnen lässt, und wählen Sie dann Erneut versuchen.",
+        "unknown": "Das lässt sich noch nicht sagen – prüfen Sie später erneut"
+      },
+      "errors": {
+        "addressInvalid": "Das ist keine Website-Adresse. Prüfen Sie sie und versuchen Sie es erneut.",
+        "addressNotHttps": "Nur https-Adressen können gelesen werden. Ändern Sie http:// in https://.",
+        "addressCredentials": "Entfernen Sie Benutzername und Passwort aus der Adresse.",
+        "pagesRequired": "Fügen Sie mindestens eine Seitenadresse hinzu."
+      },
+      "technicalDetails": "Technische Details"
+    },
+    "files": {
+      "title": "Dateien",
+      "description": "Preislisten, Anleitungen und Richtlinien, die die KI lesen kann. PDF, Word oder Bilder, jeweils bis zu {size} MB.",
+      "dropZone": "Datei hier ablegen oder auswählen",
+      "uploading": "Wird hochgeladen · {percent}%",
+      "added": "Hinzugefügt",
+      "addedOutside": "Außerhalb von ChatbotX hinzugefügt",
+      "sending": "Wird an Meta gesendet …",
+      "sendingStale": "Wird an Meta gesendet … wird noch verarbeitet – später prüfen",
+      "notSure": "Wir sind nicht sicher, ob dies bei Meta angekommen ist. Prüfen Sie es, bevor Sie es erneut versuchen.",
+      "checkStatus": "Status prüfen",
+      "uploadAgain": "Erneut hochladen",
+      "secondCopyWarning": "kann eine zweite Kopie hinzufügen",
+      "removeFile": "Datei entfernen",
+      "dismiss": "Schließen",
+      "footerNote": "„Hinzugefügt“ bedeutet, dass Meta die Datei hat. Meta meldet nicht, wann das Lesen abgeschlossen ist – probieren Sie eine Frage im Testchat aus.",
+      "errors": {
+        "unknown": "Diese Datei konnte nicht hinzugefügt werden. Laden Sie sie erneut hoch.",
+        "unsupportedType": "Nur PDF-, Word- oder Bilddateien können hinzugefügt werden. Wählen Sie eine andere Datei.",
+        "tooLarge": "Diese Datei ist größer als {size} MB. Wählen Sie eine kleinere.",
+        "uploadFailed": "Die Datei wurde nicht vollständig hochgeladen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "targetUnavailable": "Meta war nicht verfügbar, als wir diese Datei senden wollten. Laden Sie sie in ein paar Minuten erneut hoch.",
+        "retriesExhausted": "Wir haben mehrmals versucht, diese Datei an Meta zu senden, es hat nicht geklappt. Laden Sie sie später erneut hoch.",
+        "fileChanged": "Die Datei wurde während des Hochladens geändert. Beenden Sie die Bearbeitung und laden Sie sie dann erneut hoch.",
+        "expired": "Der Upload hat zu lange gedauert und ist abgelaufen. Laden Sie die Datei erneut hoch.",
+        "objectMissing": "Die Datei wurde nicht vollständig hochgeladen. Laden Sie sie erneut hoch.",
+        "sizeMismatch": "Die angekommene Datei hatte nicht die erwartete Größe. Laden Sie sie erneut hoch.",
+        "fileTooLarge": "Diese Datei ist größer als {size} MB. Verwenden Sie eine kleinere Datei.",
+        "contentRejected": "Meta hat diese Datei nicht akzeptiert. Prüfen Sie, ob der Typ zum Namen passt (eine PDF sollte auf .pdf enden), und laden Sie sie erneut hoch.",
+        "accessDenied": "Meta hat ChatbotX nicht erlaubt, Dateien zu dieser Nummer hinzuzufügen. Verbinden Sie WhatsApp erneut und laden Sie die Datei dann noch einmal hoch.",
+        "notReady": "Diese Nummer ist noch nicht bereit für Dateien. Schließen Sie die Einrichtung des KI-Agenten ab und laden Sie dann erneut hoch."
+      },
+      "tryAgain": "Erneut versuchen"
+    },
+    "connections": {
+      "title": "Eigene API verbinden",
+      "description": "Für Entwickler: Lassen Sie die KI Ihre Systeme aufrufen, z. B. für Bestellstatus oder Buchungen.",
+      "new": "Neue Verbindung",
+      "close": "Schließen",
+      "errors": "Fehler",
+      "refresh": "Aktionen aktualisieren",
+      "replaceKey": "Schlüssel ersetzen",
+      "checkAgain": "Erneut prüfen",
+      "managed": "Von ChatbotX verwaltet",
+      "managedHint": "Hier nur lesbar. Ändern Sie es unter „Ihr ChatbotX-Shop“.",
+      "expiredHint": "Ersetzen Sie den API-Schlüssel, um die Verbindung wiederherzustellen.",
+      "oauthSet": "OAuth-Zugangsdaten festgelegt. „Verbunden“ beweist nicht, dass die Anmeldung funktioniert – führen Sie einen Test aus.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP-Server",
+      "mcpReading": "MCP-Server · Aktionen werden gelesen …",
+      "mcpReady": "MCP-Server · {count, plural, one {# Aktion gefunden} other {# Aktionen gefunden}}",
+      "lastRefreshed": "zuletzt aktualisiert {when}",
+      "mcpRefreshFailed": "Die Aktionen konnten nicht aktualisiert werden.",
+      "mcpRefreshFailedKept": "Aktualisierung fehlgeschlagen – es {count, plural, one {wird weiterhin # frühere Aktion} other {werden weiterhin # frühere Aktionen}} verwendet.",
+      "status": {
+        "active": "Verbunden",
+        "pendingOauth": "Wartet auf Anmeldung",
+        "expired": "Schlüssel abgelaufen",
+        "error": "Fehler"
+      },
+      "auth": {
+        "none": "Keine Anmeldung",
+        "apiKey": "API-Schlüssel",
+        "oauth": "OAuth",
+        "other": "Andere Anmeldung"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Neue Verbindung",
+      "titleEdit": "Verbindung bearbeiten",
+      "name": "Name",
+      "nameHint": "Nur Buchstaben, Zahlen und _",
+      "type": "Typ",
+      "typeHint": "HTTP-API: Sie beschreiben jede Aktion. MCP-Server: Die Aktionen werden für Sie gefunden.",
+      "typeLocked": "Nach dem Erstellen nicht änderbar",
+      "protocols": {
+        "http": "HTTP-API",
+        "mcp": "MCP-Server"
+      },
+      "description": "Was sie tut (die KI liest dies)",
+      "baseUrl": "Basis-URL",
+      "baseUrlHint": "Nur https im öffentlichen Internet",
+      "managed": "Diese Verbindung wird von ChatbotX verwaltet. Ändern Sie sie unter „Ihr ChatbotX-Shop“.",
+      "close": "Schließen",
+      "delete": "Verbindung löschen",
+      "deleteTitle": "{name} löschen?",
+      "deleteDescription": "Die KI ruft diese API nicht mehr auf und ihre Aktionen werden entfernt. Dies kann nicht rückgängig gemacht werden.",
+      "issues": {
+        "nameInvalid": "Verwenden Sie für den Namen Buchstaben, Zahlen und einzelne Unterstriche, nicht am Anfang oder Ende.",
+        "descriptionRequired": "Beschreiben Sie, was die Verbindung tut.",
+        "baseUrlNotHttps": "Die Basis-URL muss mit https:// beginnen.",
+        "injectionIncomplete": "Geben Sie den Feldnamen für die Anmeldung des Kunden ein."
+      },
+      "signIn": {
+        "title": "Anmeldung",
+        "apiKey": "API-Schlüssel · {keys}",
+        "oauth": "OAuth-Client-Zugangsdaten",
+        "oauthSet": "OAuth-Zugangsdaten festgelegt",
+        "none": "Keine Anmeldung",
+        "other": "Eine andere Art der Anmeldung",
+        "replace": "Zugangsdaten ersetzen …",
+        "saveCredentials": "Zugangsdaten speichern"
+      },
+      "credentials": {
+        "kind": "Anmeldetyp",
+        "kinds": {
+          "apiKey": "API-Schlüssel",
+          "oauth": "OAuth-Client-Zugangsdaten",
+          "none": "Keine"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Formular",
+          "json": "JSON"
+        },
+        "sendIn": "Senden in",
+        "keyName": "Name",
+        "prefix": "Präfix",
+        "keyValue": "Wert",
+        "newValue": "Neuer Wert",
+        "addKey": "Schlüssel hinzufügen",
+        "removeKey": "Schlüssel {position} entfernen",
+        "tokenUrl": "Token-URL",
+        "clientId": "Client-ID",
+        "clientSecret": "Client-Secret",
+        "scopes": "Scopes (durch Leerzeichen getrennt)",
+        "contentType": "Format der Token-Anfrage",
+        "replaceWarning": "Dies ersetzt alle Schlüssel dieser Verbindung. Jeder Schlüssel, den Sie hier nicht auflisten, wird entfernt.",
+        "replaceOauthWarning": "Dies ersetzt die gespeicherte Client-ID und das Secret.",
+        "issues": {
+          "keyIncomplete": "Jeder Schlüssel braucht einen Namen und einen Wert.",
+          "keyHidden": "Geben Sie den echten Schlüssel ein. Ausgeblendete Werte können nicht gesendet werden.",
+          "oauthIncomplete": "Geben Sie Token-URL, Client-ID und Client-Secret ein.",
+          "tokenUrlNotHttps": "Die Token-URL muss mit https:// beginnen."
+        }
+      },
+      "advanced": {
+        "title": "Erweitert",
+        "requiresCertificate": "Der Dienst benötigt ein Client-Zertifikat",
+        "certificateSummary": "Client-Zertifikat: {subject} · läuft ab am {expires}",
+        "addCertificate": "Zertifikat hinzufügen …",
+        "replaceCertificate": "Zertifikat ersetzen …",
+        "saveCertificate": "Zertifikat speichern",
+        "certificateInvalid": "Fügen Sie Zertifikat und Schlüssel als PEM-Text ein, beginnend mit -----BEGIN.",
+        "clientCertificate": "Client-Zertifikat",
+        "clientKey": "Privater Schlüssel",
+        "caCertificate": "Zertifizierungsstelle (optional)",
+        "loadFile": "{name} aus einer Datei laden",
+        "userAuth": "Anmeldung des Kunden an Ihre API weitergeben",
+        "injectionLocation": "Wohin die Anmeldung kommt",
+        "injectionField": "Feldname",
+        "injectionPrefix": "Präfix",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Pfad",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Aktionen",
+        "add": "Aktion hinzufügen",
+        "edit": "{name} bearbeiten",
+        "remove": "{name} löschen",
+        "removeTitle": "Aktion {name} löschen?",
+        "removeDescription": "Die KI kann diese Aktion nicht mehr verwenden."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Neue Aktion",
+      "titleEdit": "Aktion: {name}",
+      "subtitle": "Verbindung {name} · die KI entscheidet anhand der Beschreibung, wann sie genutzt wird",
+      "name": "Name",
+      "description": "Wann sie verwendet wird",
+      "method": "Methode",
+      "path": "Pfad",
+      "addPlaceholder": "{name} als Eingabe hinzufügen",
+      "inputs": "Eingaben",
+      "addInput": "Eingabe hinzufügen",
+      "inputName": "Name der Eingabe",
+      "inputWhere": "Wohin {name} kommt",
+      "inputType": "Typ von {name}",
+      "removeInput": "Eingabe {name} entfernen",
+      "required": "Erforderlich",
+      "requiredOf": "{name} ist erforderlich",
+      "requiresUserAuth": "Der Kunde muss angemeldet sein",
+      "advanced": "Erweitert (per API festlegen)",
+      "responseShaping": "Antwortaufbereitung: {count, plural, one {# Schritt} other {# Schritte}} · hier nur lesbar, bleibt beim Speichern erhalten.",
+      "signInAction": "Anmeldeschritt des Kunden · hier nur lesbar, bleibt beim Speichern erhalten.",
+      "save": "Aktion speichern",
+      "types": {
+        "string": "Text",
+        "integer": "Ganze Zahl",
+        "number": "Zahl",
+        "boolean": "Ja / Nein"
+      },
+      "where": {
+        "path": "Pfad",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Der Wert für {name} kommt von",
+        "agent": "Die KI fragt den Kunden",
+        "fixed": "Fester Wert",
+        "conversation": "Aus der Unterhaltung: {field}",
+        "fixedValue": "Fester Wert für {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "Telefonnummer des Kunden",
+        "customerPhoneNational": "Telefonnummer des Kunden (nationales Format)",
+        "customerIdentityHash": "Kunden-ID (gehasht)",
+        "currentStatusId": "aktueller Chat-Status",
+        "customerBsuid": "WhatsApp-Nutzer-ID des Kunden",
+        "customerMessage": "Nachricht des Kunden",
+        "whatsappConversationId": "WhatsApp-Chat-ID",
+        "whatsappMessageId": "WhatsApp-Nachrichten-ID",
+        "instagramUserId": "Instagram-Kunden-ID",
+        "instagramConversationId": "Instagram-Chat-ID",
+        "requestId": "Anfrage-ID"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "JSON-Felder mit verschachtelten Gruppen und Listen. Gruppen und Listen können keinen festen Wert haben.",
+        "addField": "Feld hinzufügen",
+        "fieldName": "Feldname",
+        "unnamed": "Feld",
+        "object": "Gruppe von Feldern",
+        "array": "Liste",
+        "listItems": "Jedes Element der Liste",
+        "typeOf": "Typ von {name}",
+        "descriptionOf": "Was {name} ist",
+        "descriptionPlaceholder": "Was es ist (die KI liest dies)",
+        "requiredOf": "{name} ist erforderlich",
+        "removeField": "Feld {name} entfernen"
+      },
+      "issues": {
+        "nameRequired": "Geben Sie der Aktion einen Namen.",
+        "descriptionRequired": "Geben Sie an, wann die Aktion verwendet wird.",
+        "pathMustStartWithSlash": "Der Pfad muss mit / beginnen.",
+        "placeholderWithoutInput": "Der Pfad enthält {name} in geschweiften Klammern, aber es gibt keine Eingabe mit diesem Namen.",
+        "inputWithoutPlaceholder": "Die Pfad-Eingabe {name} steht nicht im Pfad. Schreiben Sie sie als {name} in geschweiften Klammern.",
+        "inputNameRequired": "Jede Eingabe braucht einen Namen.",
+        "inputNameDuplicate": "Zwei Eingaben heißen {name}.",
+        "fixedValueInvalid": "Der feste Wert von {name} passt nicht zu seinem Typ."
+      },
+      "test": {
+        "title": "Diese Aktion testen",
+        "run": "Test ausführen",
+        "sample": "Beispiel – in echten Chats stammt dies aus der Unterhaltung ({field})",
+        "fixed": "Von der Aktion festgelegt",
+        "booleanPlaceholder": "true oder false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Sie haben ungespeicherte Änderungen. Der Test führt die gespeicherte Aktion aus.",
+        "missing": "Füllen Sie {name} aus, bevor Sie testen.",
+        "notInteger": "{name} muss eine ganze Zahl sein.",
+        "notNumber": "{name} muss eine Zahl sein.",
+        "notBoolean": "{name} muss true oder false sein.",
+        "notJson": "{name} muss gültiges JSON sein.",
+        "answered": "Ihre API hat mit {status} geantwortet",
+        "answeredNoStatus": "Ihre API hat geantwortet",
+        "failed": "Ihre API ist fehlgeschlagen: {message}",
+        "unknown": "Wir konnten das Ergebnis nicht bestätigen – es wurde nicht wiederholt. Prüfen Sie Ihre API, bevor Sie erneut ausführen.",
+        "truncated": "Die Antwort wurde gekürzt.",
+        "sensitive": "Ergebnisse können Kundendaten enthalten. Sie werden nicht gespeichert."
+      }
+    },
+    "logs": {
+      "title": "Protokolle · {name}",
+      "description": "Aufrufe, die die KI in echten Unterhaltungen an Ihre API gemacht hat.",
+      "summary": "Zusammenfassung",
+      "events": "Ereignisse",
+      "range": "Zeitraum",
+      "ranges": {
+        "day": "Letzte 24 Stunden",
+        "week": "Letzte 7 Tage"
+      },
+      "calls": "Aufrufe",
+      "succeeded": "Erfolgreich",
+      "slowest": "Langsamste 5 %",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# Mal} other {# Mal}}",
+      "unknownFailure": "Unbekannter Fehler",
+      "empty": "In diesem Zeitraum gab es keine Aufrufe.",
+      "truncated": "Die Nachricht wurde gekürzt.",
+      "lagNote": "Aktuelle Aufrufe und Testläufe werden hier möglicherweise noch nicht angezeigt. Das Ergebnis eines Tests sehen Sie im Aktionseditor."
+    },
+    "confirmRemove": {
+      "title": "„{name}“ entfernen?",
+      "description": "Es wird sofort aus der KI entfernt und kann nicht rückgängig gemacht werden.",
+      "confirm": "Entfernen"
     }
   }
 }

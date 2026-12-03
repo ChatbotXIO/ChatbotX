@@ -22,6 +22,48 @@ export type ThreadControlRole = z.infer<typeof threadControlRoles>
 export const threadControlActions = z.enum(["take", "release", "pass"])
 export type ThreadControlAction = z.infer<typeof threadControlActions>
 
+/**
+ * Where the stored `threadOwnerRole` of a contact inbox came from. Only a
+ * `metaEvent` or an `ourAction` is proof of the owner; `inferredLiveEveryone`
+ * was guessed while the agent answered everyone.
+ */
+export const threadOwnerRoleSources = z.enum([
+  "metaEvent",
+  "ourAction",
+  "inferredLiveEveryone",
+])
+export type ThreadOwnerRoleSource = z.infer<typeof threadOwnerRoleSources>
+
+/** The stored owner label with where it came from and when it was last observed. */
+export type OwnerRoleProvenance = {
+  source: ThreadOwnerRoleSource
+  observedAt: Date
+}
+
+/** Why ChatbotX took a thread back automatically. */
+export const threadRecoveryReasons = z.enum(["agentOff", "testOnlyNoReply"])
+export type ThreadRecoveryReason = z.infer<typeof threadRecoveryReasons>
+
+/**
+ * Written with every automatic take: the reason, and the ownership version
+ * (`threadControlUpdatedAt`, ISO string as it went through JSON; `null` when the
+ * thread had never observed routing) of the thread that was taken. A replay is
+ * allowed only while the thread still carries our take.
+ */
+export const threadRecoverySchema = z.object({
+  recoveryReason: threadRecoveryReasons,
+  takenThreadControlUpdatedAt: z.string().nullable(),
+})
+export type ThreadRecovery = z.infer<typeof threadRecoverySchema>
+
+/**
+ * Outcome of the "no reply seen" watch on a contact inbox: `pending` while the
+ * 5 minute window runs, then `autoTaken` (we took the thread) or `flagged`
+ * (a take was not allowed). `null` = no watch.
+ */
+export const aiReplyWatchOutcomes = z.enum(["pending", "autoTaken", "flagged"])
+export type AiReplyWatchOutcome = z.infer<typeof aiReplyWatchOutcomes>
+
 /** Meta caps the free-form handover `metadata` note at 2000 characters. */
 export const THREAD_CONTROL_METADATA_MAX_LENGTH = 2000
 
@@ -223,6 +265,12 @@ export const routingRolesSnapshotSchema = z.object({
   isStandby: z.boolean(),
   /** ISO time of the last successful check. */
   checkedAt: z.string(),
+  /**
+   * ISO time of the last FAILED check, kept beside the last good answer. A
+   * snapshot is fresh only while no failure is newer than `checkedAt`; the next
+   * successful check replaces the whole snapshot, so it clears itself.
+   */
+  lastSyncFailedAt: z.string().optional(),
 })
 export type RoutingRolesSnapshot = z.infer<typeof routingRolesSnapshotSchema>
 

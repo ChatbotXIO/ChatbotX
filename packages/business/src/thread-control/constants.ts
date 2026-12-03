@@ -1,8 +1,7 @@
-import type { ThreadControlEvent } from "@chatbotx.io/database/partials"
-import {
-  isThreadControlChannel,
-  type ThreadControlChannel,
-} from "@chatbotx.io/utils/channel"
+import type {
+  ThreadControlEvent,
+  ThreadControlRole,
+} from "@chatbotx.io/database/partials"
 
 /**
  * Events that prove another responder shares the number (or that an explicit
@@ -47,29 +46,36 @@ export const THREAD_CONTROL_ACTIVITY_TEXT: Record<ThreadControlEvent, string> =
       "Message not sent: another app is handling this conversation",
   }
 
-/**
- * Per-channel wording where a channel's routing model has its own vocabulary
- * (WhatsApp hands the thread to the "escalation partner"). Only the events a
- * channel words differently are listed; everything else falls back to the
- * neutral text above. Keyed by `ThreadControlChannel`, so shared code never
- * branches on a channel name.
- */
-const THREAD_CONTROL_ACTIVITY_TEXT_BY_CHANNEL: Partial<
-  Record<ThreadControlChannel, Partial<Record<ThreadControlEvent, string>>>
-> = {
-  whatsapp: {
-    passed: "Conversation passed to the escalation partner",
-  },
+/** English name of a routing role in the plain-text pass divider. */
+const THREAD_CONTROL_ROLE_TEXT: Record<ThreadControlRole, string> = {
+  ai_agent: "Meta AI",
+  ctwa: "Click-to-WhatsApp ads",
+  customer_service: "Customer service",
+  escalation: "the escalation partner",
+  marketing: "Marketing",
+  utility: "Utility",
 }
 
-/** The plain-text divider of `event` on `channel` (neutral unless the channel words it itself). */
+/**
+ * The plain-text divider of `event`. `ownerRole` is the role the thread moved
+ * to: for a pass it is the target, so the text names who got the conversation
+ * (the same rule for every channel, matching the localized divider); without
+ * one it stays neutral.
+ */
 export const resolveThreadControlActivityText = (
   event: ThreadControlEvent,
-  channel: string,
+  ownerRole: ThreadControlRole | null = null,
 ): string =>
-  (isThreadControlChannel(channel)
-    ? THREAD_CONTROL_ACTIVITY_TEXT_BY_CHANNEL[channel]?.[event]
-    : undefined) ?? THREAD_CONTROL_ACTIVITY_TEXT[event]
+  event === "passed" && ownerRole
+    ? `Conversation passed to ${THREAD_CONTROL_ROLE_TEXT[ownerRole]}`
+    : THREAD_CONTROL_ACTIVITY_TEXT[event]
+
+/**
+ * Plain-text divider of an AUTOMATIC take-back, neutral on purpose: it must read
+ * the same whether the agent was switched off or its reply never showed up, and
+ * never names the cause.
+ */
+export const THREAD_CONTROL_RECOVERY_ACTIVITY_TEXT = "Bot took over this chat"
 
 export const THREAD_CONTROL_ACTIVITY_TYPE = "threadControl"
 export const THREAD_CONTROL_CONTEXT_TYPE = "threadControlContext"

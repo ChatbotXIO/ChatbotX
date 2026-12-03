@@ -7,6 +7,7 @@ import type {
   Skill as MetaSkill,
   SkillStatus as MetaSkillStatus,
   TestReply as MetaTestReply,
+  UiComponent as MetaUiComponent,
 } from "@chatbotx.io/integration-meta-business-agent"
 
 /**
@@ -112,9 +113,18 @@ export const CHECKLIST_ITEM_DONE = {
   (checklist: AgentChecklist) => boolean
 >
 
-export const countDoneChecklistItems = (checklist: AgentChecklist): number =>
-  Object.values(CHECKLIST_ITEM_DONE).filter((isDone) => isDone(checklist))
-    .length
+/** The setup items the agent cannot answer well without; the rest (store, files, websites...) is optional. */
+export const ESSENTIAL_CHECKLIST_ITEMS = [
+  "businessInfo",
+  "faqs",
+  "instructions",
+] as const satisfies readonly (keyof AgentChecklist)[]
+
+/** "Essentials: x of 3". */
+export const countDoneEssentialItems = (checklist: AgentChecklist): number =>
+  ESSENTIAL_CHECKLIST_ITEMS.filter((item) =>
+    CHECKLIST_ITEM_DONE[item](checklist),
+  ).length
 
 export type AgentOverview = {
   status: AgentStatus
@@ -127,12 +137,113 @@ export type AgentOverview = {
 export const HANDOVER_REASONS = ["missingInformation", "other"] as const
 export type HandoverReason = (typeof HANDOVER_REASONS)[number]
 
+/**
+ * What a simulated reply shows. Media is never fetched: only text and hosts
+ * reach the preview, and the raw ids stay in the "Technical details" fields.
+ */
+type TestUiComponentBase = { id: string | null }
+export type ReplyButtonsComponent = TestUiComponentBase & {
+  type: "replyButtons"
+  bodyText: string
+  buttons: string[]
+}
+export type ListComponent = TestUiComponentBase & {
+  type: "list"
+  bodyText: string
+  buttonText: string
+  rows: { title: string; description: string | null }[]
+}
+export type CtaUrlComponent = TestUiComponentBase & {
+  type: "ctaUrl"
+  bodyText: string
+  buttonLabel: string
+  host: string | null
+}
+export type CatalogMessageComponent = TestUiComponentBase & {
+  type: "catalogMessage"
+  bodyText: string
+}
+export type MultiProductComponent = TestUiComponentBase & {
+  type: "multiProduct"
+  headerText: string
+  bodyText: string
+  productRetailerIds: string[]
+}
+export type MediaComponent = TestUiComponentBase & {
+  type: "image" | "video"
+  caption: string | null
+  host: string | null
+}
+export type DocumentComponent = TestUiComponentBase & {
+  type: "document"
+  fileName: string | null
+  caption: string | null
+  host: string | null
+}
+export type LocationComponent = TestUiComponentBase & {
+  type: "location"
+  name: string | null
+  address: string | null
+  latitude: number
+  longitude: number
+}
+export type LocationRequestComponent = TestUiComponentBase & {
+  type: "locationRequest"
+  bodyText: string
+}
+export type QuickReplyCarouselComponent = TestUiComponentBase & {
+  type: "carouselQuickReply" | "carouselMultiQuickReply"
+  bodyText: string
+  cards: { text: string; imageHost: string | null; buttons: string[] }[]
+}
+export type UrlCarouselComponent = TestUiComponentBase & {
+  type: "carouselUrl"
+  bodyText: string
+  cards: {
+    text: string
+    imageHost: string | null
+    buttonLabel: string
+    host: string | null
+  }[]
+}
+export type FlowComponent = TestUiComponentBase & {
+  type: "flow"
+  flowId: number
+}
+/** A type Meta added after this mapper, or a known one whose content could not be read. */
+export type UnsupportedComponent = TestUiComponentBase & {
+  type: "unsupported"
+  originalType: string
+}
+export type TestUiComponent =
+  | ReplyButtonsComponent
+  | ListComponent
+  | CtaUrlComponent
+  | CatalogMessageComponent
+  | MultiProductComponent
+  | MediaComponent
+  | DocumentComponent
+  | LocationComponent
+  | LocationRequestComponent
+  | QuickReplyCarouselComponent
+  | UrlCarouselComponent
+  | FlowComponent
+  | UnsupportedComponent
+
 export type TestReply = {
+  /** Meta's id of the reply (`<conversation_id>_<ms>`). */
+  messageId: string
   reply: string
   conversationId: string
   quickReplies: string[]
   handoverReason: HandoverReason | null
   noReplyReason: string | null
+  productVariantIds: string[]
+  uiComponents: TestUiComponent[]
+  /** Always true: the output is simulated and does not confirm delivery. */
+  simulated: true
+  /** When the reply was produced (Meta sends seconds). */
+  repliedAt: Date | null
 }
 
 const META_MISSING_INFORMATION_HANDOFF = "business_missing_info"
@@ -141,7 +252,7 @@ const isBlank = (value: string | null | undefined): boolean =>
   value === null || value === undefined || value.trim() === ""
 
 /** Meta reports an empty field as `""`; here an empty field is `null`. */
-const blankToNull = (value: string | null | undefined): string | null =>
+export const blankToNull = (value: string | null | undefined): string | null =>
   isBlank(value) ? null : (value ?? null)
 
 export const toBusinessInfo = (meta: MetaBusinessInfo): BusinessInfo => ({
@@ -229,6 +340,187 @@ export const toMetaSkillInput = (input: InstructionInput) => ({
   skill: input.instructions,
 })
 
+export const SECONDS_TO_MS = 1000
+
+/** The host of a URL a component carries; the URL itself is never shown. */
+const hostOf = (url: string | null | undefined): string | null => {
+  if (!url) {
+    return null
+  }
+  try {
+    return new URL(url).host
+  } catch {
+    return null
+  }
+}
+
+const unsupportedComponent = (
+  component: MetaUiComponent,
+): UnsupportedComponent => ({
+  type: "unsupported",
+  id: component.id ?? null,
+  originalType:
+    component.component_type === "unsupported"
+      ? component.original_type
+      : component.component_type,
+})
+
+/** One mapper per documented `component_type`; each returns `null` for a component with no content. */
+const toTestUiComponent = (
+  component: MetaUiComponent,
+): TestUiComponent | null => {
+  const id = component.id ?? null
+  switch (component.component_type) {
+    case "interactive_reply_buttons":
+      return component.interactive_reply_buttons
+        ? {
+            type: "replyButtons",
+            id,
+            bodyText: component.interactive_reply_buttons.body_text,
+            buttons: component.interactive_reply_buttons.buttons.map(
+              (button) => button.title,
+            ),
+          }
+        : null
+    case "interactive_list":
+      return component.interactive_list
+        ? {
+            type: "list",
+            id,
+            bodyText: component.interactive_list.body_text,
+            buttonText: component.interactive_list.button_text,
+            rows: component.interactive_list.rows.map((row) => ({
+              title: row.title,
+              description: row.description ?? null,
+            })),
+          }
+        : null
+    case "cta_url":
+      return component.cta_url
+        ? {
+            type: "ctaUrl",
+            id,
+            bodyText: component.cta_url.body_text,
+            buttonLabel: component.cta_url.button_label_text,
+            host: hostOf(component.cta_url.button_url),
+          }
+        : null
+    case "catalog_message":
+      return component.catalog_message
+        ? {
+            type: "catalogMessage",
+            id,
+            bodyText: component.catalog_message.body_text,
+          }
+        : null
+    case "multi_product":
+      return component.multi_product
+        ? {
+            type: "multiProduct",
+            id,
+            headerText: component.multi_product.header_text,
+            bodyText: component.multi_product.body_text,
+            productRetailerIds: component.multi_product.product_retailer_ids,
+          }
+        : null
+    case "image":
+      return component.image
+        ? {
+            type: "image",
+            id,
+            caption: blankToNull(component.image.body_text),
+            host: hostOf(component.image.image_url),
+          }
+        : null
+    case "video":
+      return component.video
+        ? {
+            type: "video",
+            id,
+            caption: blankToNull(component.video.caption),
+            host: hostOf(component.video.video_url),
+          }
+        : null
+    case "document":
+      return component.document
+        ? {
+            type: "document",
+            id,
+            fileName: blankToNull(component.document.filename),
+            caption: blankToNull(component.document.caption),
+            host: hostOf(component.document.document_url),
+          }
+        : null
+    case "location":
+      return component.location
+        ? {
+            type: "location",
+            id,
+            name: blankToNull(component.location.name),
+            address: blankToNull(component.location.address),
+            latitude: component.location.latitude,
+            longitude: component.location.longitude,
+          }
+        : null
+    case "location_request":
+      return component.location_request
+        ? {
+            type: "locationRequest",
+            id,
+            bodyText: component.location_request.body_text,
+          }
+        : null
+    case "carousel_quick_reply":
+      return component.carousel_quick_reply
+        ? {
+            type: "carouselQuickReply",
+            id,
+            bodyText: component.carousel_quick_reply.body_text,
+            cards: component.carousel_quick_reply.cards.map((card) => ({
+              text: card.card_text,
+              imageHost: hostOf(card.image_url),
+              buttons: [card.button_text],
+            })),
+          }
+        : null
+    case "carousel_multi_quick_reply":
+      return component.carousel_multi_quick_reply
+        ? {
+            type: "carouselMultiQuickReply",
+            id,
+            bodyText: component.carousel_multi_quick_reply.body_text,
+            cards: component.carousel_multi_quick_reply.cards.map((card) => ({
+              text: card.card_text,
+              imageHost: hostOf(card.image_url),
+              buttons: card.buttons.map((button) => button.button_text),
+            })),
+          }
+        : null
+    case "carousel_url":
+      return component.carousel_url
+        ? {
+            type: "carouselUrl",
+            id,
+            bodyText: component.carousel_url.body_text,
+            cards: component.carousel_url.cards.map((card) => ({
+              text: card.card_text,
+              imageHost: hostOf(card.image_url),
+              buttonLabel: card.button_display_text,
+              host: hostOf(card.button_url),
+            })),
+          }
+        : null
+    case "flow":
+      return component.flow
+        ? { type: "flow", id, flowId: component.flow.flow_id }
+        : null
+    case "unsupported":
+      return null
+    default:
+      return component satisfies never
+  }
+}
+
 export const toTestReply = (meta: MetaTestReply): TestReply => {
   let handoverReason: HandoverReason | null = null
   if (meta.handoff_reason) {
@@ -238,11 +530,22 @@ export const toTestReply = (meta: MetaTestReply): TestReply => {
         : "other"
   }
   return {
+    messageId: meta.message_id,
     reply: meta.agent_response,
     conversationId: meta.conversation_id,
     quickReplies: meta.quick_replies ?? [],
     handoverReason,
     noReplyReason: meta.no_response_reason ?? null,
+    productVariantIds: meta.product_variant_ids ?? [],
+    uiComponents: (meta.ui_components ?? []).map(
+      (component) =>
+        toTestUiComponent(component) ?? unsupportedComponent(component),
+    ),
+    simulated: true,
+    repliedAt:
+      meta.timestamp === null || meta.timestamp === undefined
+        ? null
+        : new Date(meta.timestamp * SECONDS_TO_MS),
   }
 }
 
@@ -274,3 +577,38 @@ export const toStoreConnection = (
         errorCode: row.lastErrorCode ?? null,
       }
     : NOT_CONNECTED_STORE_CONNECTION
+
+// ---------------------------------------------------------- Diagnostic data
+
+/** Diagnostic text can hold customer data: each free-text field is cut at 64 KB of UTF-8, with a flag. */
+export const DIAGNOSTIC_TEXT_MAX_BYTES = 64 * 1024
+
+export type DiagnosticText = { text: string | null; truncated: boolean }
+
+const UTF8_CONTINUATION_MIN = 0x80
+const UTF8_CONTINUATION_MAX = 0xbf
+
+/** Cuts at the byte limit, backing off so a multi-byte character is never split. */
+export const truncateDiagnostic = (
+  value: string | null | undefined,
+): DiagnosticText => {
+  if (value === null || value === undefined) {
+    return { text: null, truncated: false }
+  }
+  const bytes = new TextEncoder().encode(value)
+  if (bytes.length <= DIAGNOSTIC_TEXT_MAX_BYTES) {
+    return { text: value, truncated: false }
+  }
+  let end = DIAGNOSTIC_TEXT_MAX_BYTES
+  while (
+    end > 0 &&
+    (bytes[end] ?? 0) >= UTF8_CONTINUATION_MIN &&
+    (bytes[end] ?? 0) <= UTF8_CONTINUATION_MAX
+  ) {
+    end -= 1
+  }
+  return {
+    text: new TextDecoder().decode(bytes.subarray(0, end)),
+    truncated: true,
+  }
+}

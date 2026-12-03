@@ -10255,8 +10255,9 @@
       "handedOver": "{previousOwner} handed this conversation back to you",
       "selfHandling": "You are now handling this conversation",
       "takenOver": "You took over this conversation",
+      "botTookOver": "Bot took over this chat",
       "released": "Conversation released",
-      "passed": "Conversation passed to the escalation partner",
+      "passed": "Söhbət başqa tətbiqə ötürüldü",
       "serviceRejected": "Message not sent: {owner} is handling this conversation"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Bunu yalnız iş sahəsinin super adminləri dəyişə bilər.",
     "done": "Hazırdır",
     "checkAgain": "Yenidən yoxla",
-    "note": "Aktiv olduqda Meta AI yeni söhbətlərə ilk o cavab verir. Komandanız istənilən söhbəti Inbox-da öz üzərinə götürə bilər. Fayllar, vebsaytlar və qabaqcıl seçimlər <manager>WhatsApp Manager</manager>-də qalır.",
+    "note": "Aktiv olduqda Meta AI yeni söhbətlərə ilk o cavab verir. Komandanız istənilən söhbəti Gələnlər qutusunda öz üzərinə götürə bilər. Ödəniş və yönləndirmə <manager>WhatsApp Manager</manager>-də idarə olunur.",
     "status": {
-      "live": "Aktiv",
       "off": "Söndürülüb",
-      "testNumbers": "Yalnız test nömrələri",
-      "liveDescription": "Bu nömrədə müştərilərə cavab verir. Komandanız istənilən söhbəti Inbox-da öz üzərinə götürə bilər.",
-      "offDescription": "Quraşdırılıb və sınaqdan keçirilib, lakin hələ müştərilərə cavab vermir. Cavablardan razı qaldıqda aktivləşdirin.",
-      "testNumbersDescription": "Yalnız test nömrələrinə cavab verir. Bütün müştərilərə cavab vermək üçün aktivləşdirin.",
-      "progress": "4 addımdan {done}-i tamamlandı",
-      "goLive": "Aktivləşdir",
-      "turnOff": "Söndür"
+      "turnOff": "Söndür",
+      "onTestNumbers": "Aktiv · yalnız test nömrələri",
+      "onEveryone": "Aktiv · hamı",
+      "essentials": "Əsaslar tamamlandı: {done} / {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI bu nömrə üçün mövcud deyil",
         "reason": "Meta bildirir: “{reason}”",
-        "noReason": "Meta hələlik bu nömrə üçün Meta AI təklif etmir."
+        "noReason": "Meta hazırda bu nömrə üçün Meta AI təklif etmir. Qurulumunuzda heç bir problem yoxdur. Sonra yenidən yoxlayın.",
+        "technicalDetails": "Texniki detallar"
       },
       "noAccess": {
         "title": "Bu nömrə üçün Meta AI-yə çatmaq mümkün deyil",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Meta AI agentini yükləmək mümkün olmadı",
         "description": "Meta cavab vermədi. Bir az sonra yenidən cəhd edin."
+      },
+      "missingEssentials": "Süni intellektin yaxşı cavab verməsi üçün aşağıdakı əsasları əlavə edin. Test çatını artıq sınaya bilərsiniz.",
+      "offReady": "Sınamağa hazırdır. Test söhbətində ona bir neçə sual verin.",
+      "offTried": "İndi real WhatsApp-da sınamaq üçün öz telefonunuzu əlavə edin.",
+      "offWithTesters": "{count, plural, one {# test nömrəsi əlavə edildi} other {# test nömrəsi əlavə edildi}}. AI-nin yalnız onlara cavab verməsi üçün aktiv edin.",
+      "onTestNoTesters": "Aktivdir, amma hələ test nömrəsi yoxdur — heç kim AI cavabı almır.",
+      "onTest": "{count, plural, one {# test nömrənizə} other {# test nömrənizə}} cavab verir. AI başqa heç kimə cavab vermir.",
+      "onTestMember": "{count, plural, one {# test nömrəsinə} other {# test nömrəsinə}} cavab verir.",
+      "onEveryone": "Hamıya cavab verir. Cavabların çatdığını yoxlamaq üçün test mesajı göndərin. Komandanız Gələnlər qutusunda söhbəti öz üzərinə götürə bilər.",
+      "instructionsInReview": "Meta təlimatlarınızı nəzərdən keçirir. Bu arada test çatını sınaya bilərsiniz.",
+      "onTestUnknownCount": "Test nömrələrinizə cavab verir. Süni intellekt başqa heç kimə cavab vermir.",
+      "preparingStale": {
+        "title": "Meta hələ də hazırlayır",
+        "description": "Meta adi haldan uzun çəkir. Bir dəqiqə sonra yenidən yoxlayın."
       }
     },
     "checklist": {
-      "title": "Agentin bildikləri",
-      "description": "Meta-nın süni intellekti yalnız burada əlavə etdiklərinizə əsasən cavab verir.",
       "businessInfo": {
         "title": "Biznes məlumatı",
         "empty": "Agentə biznesinizin nə olduğunu və nə ilə məşğul olduğunu deyin",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# təlimat} other {# təlimat}}",
         "active": "{count} aktiv",
         "inReview": "{count} yoxlanışda",
-        "blocked": "{count} bloklanıb"
+        "blocked": "{count} bloklanıb",
+        "inReviewHelp": "Meta onu nəzərdən keçirir. Bu bir qədər çəkə bilər; bu arada test çatını sınayın.",
+        "blockedHelp": "Meta onu blokladı. Onu redaktə edin və telefon nömrələri və ya ID-lər kimi şəxsi məlumatları silin."
       },
       "storeConnection": {
-        "title": "Mağaza bağlantısı",
-        "notConnected": "İxtiyari · agentə məhsullarınıza və iş saatlarınıza baxmağa icazə verin",
-        "connecting": "Qoşulur…",
-        "connected": "Qoşulub · məhsullar və iş saatları",
-        "failed": "Son qoşulma cəhdi uğursuz oldu",
-        "disconnecting": "Bağlantı kəsilir…"
+        "title": "Mağaza bağlantısı"
       }
     },
     "testChat": {
       "title": "Agentinizi sınayın",
       "description": "Pulsuzdur. Heç vaxt müştərilərə göndərilmir.",
       "newChat": "Yeni söhbət",
+      "newChatConfirm": {
+        "title": "Yeni söhbət başlansın?",
+        "description": "Bu söhbət silinəcək.",
+        "confirm": "Yeni söhbət başlat"
+      },
       "inputLabel": "Müştəri kimi mesaj yazın",
       "placeholder": "Müştəri kimi soruşun…",
       "starterHours": "İş saatlarınız necədir?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Son sual üçün agent söhbəti komandanıza ötürərdi: məlumat çatışmır.",
       "handoverOther": "Son sual üçün agent söhbəti komandanıza ötürərdi.",
       "addBusinessInfo": "Biznes məlumatına əlavə et",
-      "noReply": "Agent cavab verməməyi seçdi: {reason}"
+      "steps": {
+        "title": "AI niyə belə cavab verdi?",
+        "model": "Cavab barədə düşündü",
+        "tool": "{toolName} istifadə etdi",
+        "toolWithStatus": "{toolName} istifadə etdi — {status}",
+        "statusSuccess": "uğurlu oldu",
+        "statusError": "uğursuz oldu",
+        "statusTimeout": "vaxt bitdi",
+        "seconds": "{seconds} san",
+        "totalSeconds": "cəmi {seconds} san",
+        "technicalDetails": "Texniki detallar",
+        "rawToolName": "Meta-nın verdiyi alət adı",
+        "toolInput": "Alətin girişi",
+        "toolOutput": "Alətin çıxışı",
+        "modelOutput": "Modelin çıxışının önbaxışı",
+        "turnId": "növbə {turnId}",
+        "truncated": "Mətnin bir hissəsi çox uzun olduğu üçün kəsildi.",
+        "unavailable": "Bu cavab üçün detallar mövcud deyil.",
+        "seeAll": "Bu söhbətdəki bütün addımlara bax",
+        "checkAgain": "Yenidən yoxla",
+        "loadMore": "Daha çox yüklə"
+      },
+      "components": {
+        "previewLabel": "Önbaxış — kliklənmir",
+        "technicalDetails": "Texniki detallar",
+        "catalog": "Kataloq",
+        "image": "Şəkil",
+        "video": "Video",
+        "document": "Sənəd",
+        "flow": "WhatsApp formasını açır",
+        "unsupported": "Önbaxış mövcud deyil",
+        "product": "Məhsul",
+        "productCount": "{count, plural, one {# məhsul} other {# məhsul}}",
+        "technical": {
+          "id": "Komponent id-si",
+          "host": "Link hostu",
+          "imageHost": "Şəkil hostu",
+          "flowId": "Flow id-si",
+          "productIds": "Məhsul id-ləri",
+          "originalType": "Meta-nın göndərdiyi tip"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI cavab vermədi.",
+        "handedOver": "Bu söhbəti komandanıza ötürdü və buna görə cavab verməyi dayandırdı.",
+        "generic": "Bu mesaja cavab verməmək qərarına gəldi.",
+        "startNewChat": "Yenidən sınamaq üçün yeni söhbət başladın"
+      },
+      "addFaqHint": "Bunu düzəltmək üçün bu sualı əhatə edən tez-tez verilən sual və ya təlimat əlavə edin."
     },
     "businessInfo": {
       "title": "Biznes məlumatı",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Meta AI müştərilərə cavab versin?",
-      "description": "Meta AI bu nömrədə yeni söhbətlərə cavab verəcək. Komandanızın hazırda iştirak etdiyi söhbətlər sizdə qalır.",
-      "descriptionForNumber": "Meta AI <phone>{phoneNumber}</phone> nömrəsində <strong>yeni</strong> söhbətlərə cavab verəcək. Komandanızın hazırda iştirak etdiyi söhbətlər sizdə qalır.",
-      "takeOver": "Komandanız istənilən söhbəti Inbox-da öz üzərinə götürə bilər.",
       "visible": "Meta AI-nin söhbətlərini Inbox-da görəcəksiniz.",
       "notVisible": "Bir insana ehtiyac yaranmayana qədər Meta AI-nin söhbətlərini Inbox-da görməyəcəksiniz.",
       "turnOnVisibility": "Business Suite-də görünürlüyü aktivləşdir",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → hesabınız → Conversation routing",
-      "pauses": "Meta AI-nin idarə etdiyi söhbətlərdə axınlar, açar sözlər və AI agenti dayandırılır. Kütləvi mesajlar yenə də göndərilir.",
-      "billing": "Meta biznesə AI söhbətləri üçün hesab kəsir.",
-      "payment": "AI hamıya cavab verməzdən əvvəl Meta ödəniş üsulu tələb edir.",
+      "payment": "Meta süni intellekti hamı üçün aktiv etməkdən imtina etdi. Bu, adətən Meta Business Agent hesabında ödəniş üsulunun olmaması deməkdir. Onu əlavə edin (Faktura və ödənişlər → Hesablar → Meta Business Agent hesabları) və söhbət yönləndirməsini yoxlayın.",
       "addBilling": "Meta Billing-də əlavə et",
-      "routing": "Bu nömrə üçün əsas cavabverən olaraq Meta Business Agent seçin.",
+      "routing": "Bu nömrədə ilk cavab verən kimi Meta Business Agent-i seçin.",
       "review": "Meta bu agenti hələ də yoxlayır. Yoxlama bitdikdən sonra yenidən cəhd edin.",
       "openBusinessSuite": "Business Suite-i aç",
-      "afterFixing": "Meta-da düzəltdikdən sonra yenidən Aktivləşdir düyməsini basın."
+      "afterFixing": "Meta-da düzəltdikdən sonra yenidən “{action}” düyməsinə basın."
     },
     "disable": {
       "title": "Meta AI söndürülsün?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta bu dəyişikliyi saxlamış ola bilər, lakin təsdiqləmək mümkün olmadı. Yenidən cəhd etməzdən əvvəl səhifəni yeniləyin və yoxlayın.",
       "businessInfoReset": "Meta sahəni silərkən biznes məlumatını təmizlədi və qalanını geri saxlaya bilmədi. Onu yenidən daxil edin.",
       "conflict": "Meta bunu eyni anda dəyişdi. Yenidən cəhd edin.",
-      "paymentRequired": "AI hamıya cavab verməzdən əvvəl Meta ödəniş üsulu tələb edir.",
-      "routingSetupRequired": "Meta-da bu nömrə üçün əsas cavabverən olaraq Meta Business Agent seçin.",
+      "paymentRequired": "Meta süni intellekti hamı üçün aktiv etməkdən imtina etdi. Bu, adətən Meta Business Agent hesabında ödəniş üsulunun olmaması deməkdir. Onu əlavə edin (Faktura və ödənişlər → Hesablar → Meta Business Agent hesabları) və söhbət yönləndirməsini yoxlayın.",
+      "routingSetupRequired": "Meta-da bu nömrədə ilk cavab verən kimi Meta Business Agent-i seçin.",
       "reviewRequired": "Meta bu agenti hələ də yoxlayır. Yoxlama bitdikdən sonra yenidən cəhd edin.",
-      "storeEmpty": "Əvvəlcə mağazanıza ən azı bir məhsul əlavə edin."
+      "storeEmpty": "Əvvəlcə mağazanıza ən azı bir məhsul əlavə edin.",
+      "budgetChanged": "Limitlər başqa yerdə dəyişdirilib. Onları yenidən yükləyin və təkrar cəhd edin.",
+      "budgetInvalid": "Bu limitlər yararsızdır. Hər sətri yoxlayın.",
+      "connectorManaged": "Bu bağlantını ChatbotX idarə edir, ona görə burada dəyişdirmək olmur.",
+      "fileChanged": "Fayl yükləndikdən sonra dəyişdirilib. Onu yenidən yükləyin.",
+      "fileTooLarge": "Fayl 100 MB-dan böyükdür.",
+      "fileTypeUnsupported": "Meta bu fayl tipini qəbul etmir.",
+      "nameTaken": "Bu adda bağlantı və ya əməliyyat artıq mövcuddur.",
+      "testNumbersFull": "Test siyahısı doludur. Başqa nömrə əlavə etmək üçün birini silin.",
+      "tooManyUploads": "Çox sayda yükləmə tamamlanmayıb. Birinin bitməsini gözləyin.",
+      "unexpectedResponse": "Meta bizim oxuya bilmədiyimiz şəkildə cavab verdi. Bir az sonra yenidən cəhd edin.",
+      "uploadNotFound": "Bu yükləmə artıq mövcud deyil. Faylı yenidən yükləyin.",
+      "workspaceDeletionStarted": "Bu iş sahəsi silinir."
+    },
+    "optional": "İstəyə bağlı",
+    "adminOnlyNote": "Bunu yalnız adminlər dəyişə bilər",
+    "actions": {
+      "addBusinessInfo": "Biznes məlumatı əlavə et",
+      "addFaqs": "Tez-tez verilən suallar əlavə et",
+      "addInstructions": "Təlimatlar əlavə et",
+      "tryTestChat": "Test söhbətində sına",
+      "addPhoneAsTestNumber": "Telefonunuzu test nömrəsi kimi əlavə edin",
+      "turnOnForTestNumbers": "Test nömrələri üçün aktiv et",
+      "addTestNumber": "Test nömrəsi əlavə et",
+      "messageFromTestPhone": "Test telefonundan bizneslərinizə yazın",
+      "answerEveryone": "Hamıya cavab ver",
+      "editInstructions": "Təlimatları redaktə et"
+    },
+    "setup": {
+      "change": "Dəyiş",
+      "toggleSection": "Bu bölməni göstər və ya gizlət",
+      "unavailable": "İndi bunu yoxlamaq mümkün olmadı",
+      "pills": {
+        "done": "Hazırdır",
+        "toDo": "Görüləcək",
+        "none": "Yoxdur",
+        "unknown": "Naməlum",
+        "connected": "Qoşulub",
+        "connecting": "Qoşulur…",
+        "disconnecting": "Ayrılır…",
+        "failed": "Uğursuz oldu",
+        "notConnected": "Qoşulmayıb",
+        "reading": "Oxunur…",
+        "stillReading": "Hələ oxunur",
+        "ready": "Hazırdır",
+        "problem": "Problem",
+        "needsAttention": "Diqqət tələb edir",
+        "off": "Deaktiv",
+        "testOnly": "Yalnız test",
+        "everyone": "Hamı",
+        "flagged": "{count} yoxlanmalıdır",
+        "default": "Defolt",
+        "customised": "Fərdiləşdirilib",
+        "inReview": "Yoxlanışda",
+        "blocked": "Bloklanıb"
+      },
+      "knows": {
+        "title": "1 · AI nələri bilir",
+        "description": "Yalnız burada əlavə etdiyiniz məlumata əsasən cavab verir."
+      },
+      "canDo": {
+        "title": "2 · AI nə edə bilir",
+        "description": "Müştərilər üçün məlumat axtarmasına icazə verin."
+      },
+      "answers": {
+        "title": "3 · AI kimə cavab verir",
+        "description": "Öz telefonunuzdan başlayın, sonra hamıya açın."
+      },
+      "files": {
+        "title": "Fayllar",
+        "added": "{count} əlavə edildi",
+        "summary": "{count, plural, one {# fayl əlavə edildi} other {# fayl əlavə edildi}}",
+        "empty": "AI-nin oxuya biləcəyi qiymət siyahıları, bələdçilər və qaydalar"
+      },
+      "websites": {
+        "title": "Vebsaytlar",
+        "summary": "{count, plural, one {# sayt} other {# sayt}}",
+        "readingNote": "oxunması bir neçə dəqiqə çəkə bilər",
+        "stillReadingNote": "1 saatdan çox — saytın açıq olduğunu yoxlayın",
+        "failedNote": "{count} oxuna bilmədi",
+        "empty": "AI vebsaytınızı oxusun"
+      },
+      "store": {
+        "title": "ChatbotX mağazanız",
+        "connected": "Məhsullar, stok və iş saatları · sifarişlər və kontaktlar gizli qalır",
+        "connecting": "Qoşulur…",
+        "disconnecting": "Ayrılır…",
+        "failed": "Son qoşulma cəhdi uğursuz oldu",
+        "notConnected": "AI məhsullarınızı və iş saatlarınızı axtarıb tapsın",
+        "stale": "Meta ilə qoşulma hələ davam edir. Bir dəqiqə sonra yenidən yoxlayın."
+      },
+      "connections": {
+        "title": "Öz API-nizi qoşun (developerlər üçün)",
+        "empty": "AI öz sistemlərinizə müraciət etsin, məsələn sifariş statusu və ya rezervasiyalar üçün",
+        "summary": "{count, plural, one {# bağlantı} other {# bağlantı}}",
+        "problems": "{count} diqqət tələb edir"
+      },
+      "audience": {
+        "title": "Cavab verir",
+        "everyone": "Hamı",
+        "testNumbers": "Yalnız test nömrələri ({count})",
+        "testNumbersUnknown": "Yalnız test nömrələri",
+        "offWithTesters": "Aktiv ediləndən sonra yalnız test nömrələri ({count})",
+        "offNobody": "Heç kim — AI deaktivdir"
+      },
+      "noReply": {
+        "title": "Cavab görünmür",
+        "autoTaken": "Bot son 7 gündə {count, plural, one {# söhbəti} other {# söhbəti}} öz üzərinə götürdü",
+        "flagged": "{count, plural, one {# söhbət} other {# söhbət}} üçün insan lazımdır (bot onları geri ala bilmədi)",
+        "pending": "{count, plural, one {# müştəri} other {# müştəri}} cavab gözləyir (5 dəqiqədən az)",
+        "allClear": "Test siyahısından kənar bütün müştərilər cavab alıb",
+        "allClearEveryone": "Heç bir müştəri cavab gözləmir",
+        "monitoringUnavailable": "Test siyahısından kənar müştərilərin cavab alıb-almadığını bilmirik. ChatbotX söhbətləri geri ala və görə bilməlidir: Meta-da Söhbət yönləndirməsini yoxlayın.",
+        "idle": "Yalnız AI yalnız test nömrələrinə cavab verdiyi müddətdə yoxlanılır",
+        "openInbox": "Gələnlər qutusunda aç",
+        "openRouting": "Yönləndirmə parametrlərini aç"
+      },
+      "behaviour": {
+        "title": "Ötürmə və təqib",
+        "letsGo": "Süni intellekt söhbəti komandanıza ötürdükdən sonra kənara çəkilir",
+        "keepsChat": "Süni intellekt söhbəti komandanıza ötürdükdən sonra da saxlayır",
+        "followUpOn": "susan müştərilərə təqib mesajı göndərir",
+        "followUpOff": "təqib yoxdur",
+        "phrases": "{count, plural, one {# ifadədən qaçın} other {# ifadədən qaçın}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI istifadə limitləri",
+        "description": "Biznes portfelinizdəki hər nömrəyə tətbiq olunur.",
+        "noLimit": "Limit yoxdur · bütün {portfolio} portfelinə tətbiq olunur",
+        "limits": "{count, plural, one {# limit} other {# limit}} · bütün {portfolio} portfelinə tətbiq olunur",
+        "unknown": "Bu nömrənin biznes portfelini tapa bilmədik",
+        "loadFailed": "İstifadə limitlərinizi yükləyə bilmədik.",
+        "noLimitUnnamed": "Limit yoxdur · bütün biznes hesabınıza şamil olur",
+        "limitsUnnamed": "{count, plural, one {# limit} other {# limit}} · bütün biznes hesabınıza şamil olur"
+      }
+    },
+    "goLive": {
+      "title": "Təhlükəsiz şəkildə canlıya keçin",
+      "description": "Əvvəlcə AI-ı öz telefonunuzda sınayın. “Hamıya cavab ver” seçənə qədər digər müştərilər AI cavabı almır; bot onlara təxminən 5 dəqiqə sonra cavab verə bilər.",
+      "back": "Geri",
+      "next": {
+        "next": "Növbəti",
+        "doneNext": "Hazırdır, növbəti",
+        "itWorks": "İşləyir, növbəti",
+        "turnOn": "Test nömrələri üçün aktiv et",
+        "checkRouting": "Yönləndirməni yoxla",
+        "tryAgain": "Yenidən cəhd et",
+        "answerEveryone": "Hamıya cavab ver",
+        "finish": "Bitir"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Test söhbətində sına",
+          "body": "Müştərilərin adətən soruşduğu sualları verin. Heç kimə heç nə göndərilmir."
+        },
+        "testNumbers": {
+          "title": "Test nömrələri əlavə et",
+          "body": "Öz WhatsApp nömrənizi əlavə edin (20 nəfərə qədər). Əvvəlcə yalnız bu nömrələr AI cavabı alır."
+        },
+        "routing": {
+          "title": "Yönləndirməni yoxla",
+          "body": "Aktiv etmək test nömrələri üçün belə canlı dəyişiklikdir: ChatbotX bu nömrədə söhbətlərə ilk cavab verən olmaqdan çıxır."
+        },
+        "turnOn": {
+          "title": "Test nömrələri üçün aktiv et",
+          "body": "AI-ni yalnız test nömrələri üçün aktiv edirik, sonra Meta ilə nəyin dəyişdiyini yoxlayırıq."
+        },
+        "testPhone": {
+          "title": "Test telefonundan mesaj",
+          "body": "Test telefonundan {phoneNumber} ilə yeni söhbət başladın.\nAI-nin cavab verdiyini yoxlayın, sonra söhbəti Gələnlər qutusunda öz üzərinizə götürün."
+        },
+        "everyone": {
+          "title": "Hamıya cavab ver",
+          "body": "AI hər yeni söhbətə cavab verir. Komandanız yenə də Gələnlər qutusunda söhbəti öz üzərinə götürə bilər."
+        },
+        "confirmReply": {
+          "title": "Real cavabı təsdiqləyin",
+          "body": "Test nömrəsi olmayan telefondan bir mesaj göndərin və AI-nin cavab verdiyini yoxlayın."
+        }
+      },
+      "testNumbers": {
+        "count": "indiyədək {count, plural, one {# test nömrəsi} other {# test nömrəsi}}"
+      },
+      "routing": {
+        "heading": "Aktiv etməzdən əvvəl · bu nömrədə hazırkı yönləndirmə",
+        "answers": "ChatbotX hazırda bunları idarə edir:",
+        "noRoles": "ChatbotX bu nömrədə heç bir söhbəti idarə etmək üçün qurulmayıb.",
+        "escalationHeld": "ChatbotX söhbətləri avtomatik geri ala bilər.",
+        "escalationMissing": "ChatbotX bu nömrədə söhbətləri avtomatik geri ala bilmir.",
+        "fix": "Business Suite-də düzəlt"
+      },
+      "missing": {
+        "escalation": "ChatbotX söhbətləri süni intellektdən geri ala bilmir",
+        "monitoring": "cavab monitorinqi əlçatmazdır",
+        "testList": "test siyahısını oxumaq mümkün olmadı"
+      },
+      "warning": {
+        "wontReply": "Yalnız test rejimi aktiv olduqda test siyahısından kənar müştərilər cavab almayacaq ({reasons}). Ayrıca test nömrəsindən istifadə edin.",
+        "mayNotReply": "Yalnız test rejimi aktiv olduqda test siyahısından kənar müştərilər cavab almaya bilər ({reasons}). Ayrıca test nömrəsindən istifadə edin.",
+        "mayWait": "Test siyahısından kənardakı müştərilər botun cavabını təxminən 5 dəqiqə gözləyə bilər."
+      },
+      "verify": {
+        "heading": "Aktiv etdikdən sonra · nələr dəyişdi",
+        "checking": "Meta ilə yoxlanılır…",
+        "failed": "Yönləndirməni təsdiqləmək mümkün olmadı — yenidən cəhd edin.",
+        "lost": "ChatbotX artıq bu icazələrə malik deyil:",
+        "held": "ChatbotX hələ də bu icazələrə malikdir:",
+        "heldNone": "ChatbotX-in indi bu nömrədə heç bir yönləndirmə icazəsi yoxdur.",
+        "failedWhy": "Bu, Meta yavaş olduqda və ya bu nömrə üçün söhbət yönləndirməsi hələ qurulmadıqda baş verə bilər. Yenidən cəhd edin və ya Meta-dakı parametrləri yoxlayın."
+      },
+      "everyone": {
+        "locked": "Yönləndirmə 4-cü addımda təsdiqlənənə qədər kilidlidir.",
+        "payment": "Müştərilər yalnız Meta Business Agent üçün ödəniş üsulu əlavə edildikdən sonra AI cavabı alır — mesajlaşma ödəniş üsulu kifayət deyil. WhatsApp Manager-də: Ödənişlər → Hesablar → Meta Business Agent hesabları.",
+        "openBilling": "Ödənişləri aç"
+      }
+    },
+    "audience": {
+      "title": "AI kimə cavab verir",
+      "description": "Yalnız yeni və ya passiv söhbətlər. Komandanız istənilən söhbəti Gələnlər qutusunda öz üzərinə götürə bilər.",
+      "answer": "Cavab ver",
+      "testNumbersOnly": "Yalnız test nömrələri",
+      "testNumbersOnlyHint": "Yalnız test nömrələriniz AI cavabları alır; bu rejim aktiv olduqda digər müştərilər heç bir AI cavabı almır. Ödəniş üsulu lazım deyil.",
+      "everyone": "Hamı",
+      "everyoneHint": "WhatsApp Manager-də Meta Business Agent ödəniş üsulu lazımdır, əks halda müştərilər AI cavabı almayacaq.",
+      "testNumbers": "Test nömrələri",
+      "count": "{count} / {max}",
+      "remove": "{phone} nömrəsini sil",
+      "addNumber": "WhatsApp nömrəsi əlavə et",
+      "addNumberHint": "Ölkə kodunu daxil edin. Formatı özümüz düzəldirik.",
+      "full": "Siyahı doludur. Başqa nömrə əlavə etmək üçün birini silin.",
+      "alreadyPresent": "{phone} artıq test nömrəsidir.",
+      "noPhoneNumber": "Telefon nömrəsi olmayan müştəri",
+      "everyoneLocked": "Süni intellekt aktiv olarkən hamıya cavab vermək üçün əvvəlcə yönləndirməni yoxlayın."
+    },
+    "behaviour": {
+      "title": "Ötürmə və təqib",
+      "description": "AI söhbəti necə ötürür, necə təqib edir və nəyi heç vaxt deməz.",
+      "letGo": "Ötürdükdən sonra kənara çəkil",
+      "letGoHint": "Süni intellekt söhbəti komandanıza ötürdükdən sonra kənara çəkilir.",
+      "letGoOffWarning": "Süni intellekt ötürdükdən sonra da söhbəti saxlayır; bir şəxs Gələn qutusunda Götür düyməsini istifadə etməlidir.",
+      "handoffMessage": "Ötürmə mesajı",
+      "handoffMessageHint": "AI söhbəti təhvil verəndə müştərinin gördüyü mətn.",
+      "handoffMessageOffNote": "Bu söndürülü olduqda Meta təhvil mesajını saxlamır.",
+      "handoffModes": {
+        "default": "Meta-nın defolt mesajı",
+        "aiWritten": "AI hər söhbət üçün özü yazsın",
+        "custom": "Öz mesajınız"
+      },
+      "customMessage": "Sizin ötürmə mesajınız",
+      "customMessageRequired": "Müştərinin görəcəyi mesajı yazın.",
+      "followUp": "Təqib",
+      "followUpHint": "Müştəri cavab verməyi dayandırarsa, AI seçdiyiniz vaxtdan sonra təqib edir.",
+      "followUpDelay": "Təqibdən əvvəl gözləmə müddəti",
+      "pickDelay": "Vaxt seçin",
+      "followUpDelayRequired": "Təqibdən əvvəl nə qədər gözləyəcəyini seçin.",
+      "delays": {
+        "5m": "5 dəqiqədən sonra",
+        "15m": "15 dəqiqədən sonra",
+        "30m": "30 dəqiqədən sonra",
+        "1h": "1 saatdan sonra",
+        "2h": "2 saatdan sonra",
+        "8h": "8 saatdan sonra",
+        "24h": "24 saatdan sonra"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# saat} other {# saat}}",
+        "minutes": "{count, plural, one {# dəqiqə} other {# dəqiqə}}",
+        "seconds": "{count, plural, one {# saniyə} other {# saniyə}}"
+      },
+      "currentInterval": "Hazırda {interval} təyin edilib. Dəyişmək üçün vaxt seçin.",
+      "followUpMessage": "Təqib mesajı (istəyə bağlı)",
+      "followUpMessagePlaceholder": "AI-nin özü yazması üçün boş buraxın.",
+      "followUpOffWarning": "Təqibi söndürmək onun vaxtını və mesajını Meta-da silir — növbəti dəfə onları yenidən təyin edəcəksiniz.",
+      "phrases": "Qaçınılacaq ifadələr",
+      "phrasesHint": "Cavabda bu dəqiq ifadələrdən biri olarsa, AI həmin cavabı göndərmir.",
+      "addPhrase": "İfadə əlavə et",
+      "removePhrase": "“{phrase}” ifadəsini sil",
+      "on": "Aktiv",
+      "off": "Deaktiv"
+    },
+    "usageLimits": {
+      "title": "AI istifadə limitləri",
+      "description": "AI-nin hərəkətli dövrdə nə qədər istifadə edə biləcəyini təyin edin.",
+      "portfolioNote": "Yalnız bu nömrəyə deyil, {name} biznes portfelindəki hər nömrəyə tətbiq olunur.",
+      "portfolioNoteUnnamed": "Yalnız bu nömrəyə deyil, bu biznes portfelindəki hər nömrəyə tətbiq olunur.",
+      "limitReached": "Limitə çatdıqda süni intellekt cari cavabını bitirir, sonra səssizcə cavab verməyi dayandırır və dövr sıfırlanana qədər söhbətləri komandanıza ötürür. Bu baş verəndə Meta sizi xəbərdar etmir.",
+      "noLimit": "Limit yoxdur — AI məhdudiyyətsiz cavab verə bilər.",
+      "portfolioUnknown": "Bu nömrənin biznes portfelini tapa bilmədik, ona görə limitləri göstərmək olmur.",
+      "units": {
+        "aiReplies": "Söhbət başına AI cavabları",
+        "tokens": "Süni intellekt istifadəsi (bütün biznes hesabı)"
+      },
+      "hints": {
+        "aiReplies": "Hər söhbət üçün sayılır: hər müştəri söhbəti istənilən hərəkətli {days, plural, one {gündə} other {# gündə}} ən çox {limit, number} AI cavabı ala bilər.",
+        "tokens": "Bütün biznes hesabınız üzrə hesablanır: istənilən {days, plural, one {gün} other {# gün}} ərzində ən çox {limit, number} vahid süni intellekt istifadəsi."
+      },
+      "window": "{days, plural, one {# gün} other {# gün}}",
+      "count": "Nə sayılsın",
+      "limit": "Limit",
+      "every": "Hər",
+      "remove": "{number} nömrəli limiti sil",
+      "period": "Kampaniya dövrü ilə məhdudlaşdır (istəyə bağlı)",
+      "periodHint": "Başlanğıc və bitmə tarixləri; dövr pəncərədən uzun ola bilməz. Tarixlər WhatsApp hesabının saat qurşağından istifadə edir.",
+      "startDate": "Başlanğıc tarixi",
+      "endDate": "Bitmə tarixi",
+      "add": "Limit əlavə et",
+      "save": "Limitləri saxla",
+      "changedElsewhere": "Limitlər başqa yerdə dəyişdirilib (məsələn, WhatsApp Manager-də). Saxlamazdan əvvəl yenidən yükləyin.",
+      "reload": "Yenidən yüklə",
+      "changedWhileSaving": "Limitlər saxlanılarkən dəyişdi — onları nəzərdən keçirin.",
+      "issues": {
+        "limitInvalid": "Limit 1 və ya daha çox olmalıdır.",
+        "periodIncomplete": "Həm başlanğıc, həm bitmə tarixini əlavə edin, ya da heç birini.",
+        "periodOrder": "Bitmə tarixi başlanğıc tarixindən əvvəldir.",
+        "periodTooLong": "Dövr pəncərədən uzun ola bilməz.",
+        "duplicate": "Başqa bir limit eyni pəncərədə və dövrdə artıq eyni şeyi sayır."
+      },
+      "summary": "{days, plural, one {gündə} other {# gündə}} {limit, number}"
+    },
+    "websites": {
+      "title": "Vebsaytlar",
+      "description": "AI bu səhifələri oxuyur və aktual saxlayır. Oxunması bir neçə dəqiqə çəkə bilər.",
+      "address": "Vebsayt ünvanı",
+      "crawlLabel": "Hansı səhifələr oxunsun",
+      "wholeSite": "Bütün sayt",
+      "onlyThesePages": "Yalnız bu səhifələr",
+      "pageAddresses": "Səhifə ünvanları",
+      "onePerLine": "Hər sətirdə bir ünvan.",
+      "skipTitle": "Bəzi səhifələri keç (istəyə bağlı)",
+      "onlyAddressContains": "Yalnız ünvanında bunlar olan səhifələri oxu…",
+      "skipAddressContains": "Ünvanında bunlar olan səhifələri keç…",
+      "onlySubdomains": "Yalnız bu subdomenləri oxu",
+      "skipSubdomains": "Bu subdomenləri keç",
+      "skipHint": "Hər sətirdə bir dənə, məsələn /blog və ya /admin. Ünvanında bunlar olan səhifələr uyğun sayılır.",
+      "rules": "Yalnız açıq internetdəki https ünvanları.",
+      "savingRestarts": "Saxlamaq oxumanı yenidən başladır.",
+      "add": "Vebsayt əlavə et",
+      "editWebsite": "Vebsaytı redaktə et",
+      "removeWebsite": "Vebsaytı sil",
+      "readAgo": "{time} oxunub",
+      "status": {
+        "waitingToStart": "Başlamağı gözləyir",
+        "reading": "Oxunur… bu bir neçə dəqiqə çəkə bilər",
+        "stillReading": "1 saatdan sonra hələ oxunur — saytın açıq olduğunu yoxlayın",
+        "ready": "Hazırdır — {count, plural, one {# səhifə} other {# səhifə}}",
+        "readyNoData": "Oxundu, amma işə yarar heç nə tapılmadı — səhifədə mətn olduğunu yoxlayın",
+        "failed": "Bu saytı oxuya bilmədik. Ünvanın brauzerdə açıldığını yoxlayın, sonra Yenidən cəhd et düyməsinə basın.",
+        "unknown": "Hələ deyə bilmirik — bir az sonra yenidən yoxlayın"
+      },
+      "errors": {
+        "addressInvalid": "Bu vebsayt ünvanı deyil. Yoxlayın və yenidən cəhd edin.",
+        "addressNotHttps": "Yalnız https ünvanları oxuna bilər. http:// əvəzinə https:// yazın.",
+        "addressCredentials": "İstifadəçi adını və parolu ünvandan silin.",
+        "pagesRequired": "Ən azı bir səhifə ünvanı əlavə edin."
+      },
+      "technicalDetails": "Texniki detallar"
+    },
+    "files": {
+      "title": "Fayllar",
+      "description": "AI-nin oxuya biləcəyi qiymət siyahıları, bələdçilər və qaydalar. PDF, Word və ya şəkillər, hər biri {size} MB-a qədər.",
+      "dropZone": "Faylı bura buraxın və ya seçin",
+      "uploading": "Yüklənir · {percent}%",
+      "added": "Əlavə edildi",
+      "addedOutside": "ChatbotX-dən kənarda əlavə edilib",
+      "sending": "Meta-ya göndərilir…",
+      "sendingStale": "Meta-ya göndərilir… hələ də emal olunur — sonra yoxlayın",
+      "notSure": "Bunun Meta-ya çatdığına əmin deyilik. Yenidən cəhd etməzdən əvvəl yoxlayın.",
+      "checkStatus": "Statusu yoxla",
+      "uploadAgain": "Yenidən yüklə",
+      "secondCopyWarning": "ikinci nüsxə əlavə edə bilər",
+      "removeFile": "Faylı sil",
+      "dismiss": "Bağla",
+      "footerNote": "“Əlavə edildi” Meta-da faylın olması deməkdir. Meta oxumanın nə vaxt bitdiyini bildirmir — test söhbətində bir sual sınayın.",
+      "errors": {
+        "unknown": "Bu fayl əlavə oluna bilmədi. Onu yenidən yükləyin.",
+        "unsupportedType": "Yalnız PDF, Word və ya şəkil faylları əlavə oluna bilər. Başqa fayl seçin.",
+        "tooLarge": "Bu fayl {size} MB-dan böyükdür. Daha kiçik fayl seçin.",
+        "uploadFailed": "Fayl yüklənməni tamamlamadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+        "targetUnavailable": "Bu faylı göndərməyə çalışarkən Meta əlçatmaz idi. Bir neçə dəqiqə sonra yenidən yükləyin.",
+        "retriesExhausted": "Bu faylı Meta-ya göndərməyə bir neçə dəfə cəhd etdik, alınmadı. Sonra yenidən yükləyin.",
+        "fileChanged": "Fayl yüklənərkən dəyişdirildi. Redaktəni bitirin, sonra yenidən yükləyin.",
+        "expired": "Yükləmə çox uzun çəkdi və vaxtı bitdi. Faylı yenidən yükləyin.",
+        "objectMissing": "Fayl yüklənməni tamamlamadı. Onu yenidən yükləyin.",
+        "sizeMismatch": "Çatan faylın ölçüsü gözlədiyimiz kimi deyildi. Onu yenidən yükləyin.",
+        "fileTooLarge": "Bu fayl {size} MB-dan böyükdür. Daha kiçik fayldan istifadə edin.",
+        "contentRejected": "Meta bu faylı qəbul etmədi. Tipinin adına uyğun olduğunu yoxlayın (PDF .pdf ilə bitməlidir), sonra yenidən yükləyin.",
+        "accessDenied": "Meta ChatbotX-ə bu nömrəyə fayl əlavə etməyə icazə vermədi. WhatsApp-ı yenidən bağlayın, sonra yenidən yükləyin.",
+        "notReady": "Bu nömrə hələ fayllar üçün hazır deyil. AI agentinin qurulmasını tamamlayın, sonra yenidən yükləyin."
+      },
+      "tryAgain": "Yenidən cəhd edin"
+    },
+    "connections": {
+      "title": "Öz API-nizi qoşun",
+      "description": "Developerlər üçün: AI sistemlərinizə müraciət etsin, məsələn sifariş statusu və ya rezervasiyalar üçün.",
+      "new": "Yeni bağlantı",
+      "close": "Bağla",
+      "errors": "Xətalar",
+      "refresh": "Əməliyyatları yenilə",
+      "replaceKey": "Açarı dəyiş",
+      "checkAgain": "Yenidən yoxla",
+      "managed": "ChatbotX tərəfindən idarə olunur",
+      "managedHint": "Burada yalnız oxumaq olar. “ChatbotX mağazanız” bölməsində dəyişin.",
+      "expiredHint": "Yenidən qoşulmaq üçün API açarını dəyişin.",
+      "oauthSet": "OAuth etimadnaməsi təyin edilib. “Qoşulub” girişin işlədiyini sübut etmir, ona görə test edin.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP server",
+      "mcpReading": "MCP server · əməliyyatlar oxunur…",
+      "mcpReady": "MCP server · {count, plural, one {# əməliyyat tapıldı} other {# əməliyyat tapıldı}}",
+      "lastRefreshed": "son yenilənmə {when}",
+      "mcpRefreshFailed": "Əməliyyatları yeniləmək mümkün olmadı.",
+      "mcpRefreshFailedKept": "Yeniləmək mümkün olmadı — hələ də {count, plural, one {# əvvəlki əməliyyatdan} other {# əvvəlki əməliyyatdan}} istifadə olunur.",
+      "status": {
+        "active": "Qoşulub",
+        "pendingOauth": "Girişi gözləyir",
+        "expired": "Açarın vaxtı bitib",
+        "error": "Xəta"
+      },
+      "auth": {
+        "none": "Giriş yoxdur",
+        "apiKey": "API açarı",
+        "oauth": "OAuth",
+        "other": "Digər giriş"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Yeni bağlantı",
+      "titleEdit": "Bağlantını redaktə et",
+      "name": "Ad",
+      "nameHint": "Yalnız hərflər, rəqəmlər və _",
+      "type": "Tip",
+      "typeHint": "HTTP API: hər əməliyyatı siz təsvir edirsiniz. MCP server: əməliyyatlar sizin üçün tapılır.",
+      "typeLocked": "Yaradıldıqdan sonra dəyişdirilə bilməz",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP server"
+      },
+      "description": "Nə edir (AI bunu oxuyur)",
+      "baseUrl": "Əsas URL",
+      "baseUrlHint": "Yalnız açıq internetdə https",
+      "managed": "Bu bağlantını ChatbotX idarə edir. “ChatbotX mağazanız” bölməsində dəyişin.",
+      "close": "Bağla",
+      "delete": "Bağlantını sil",
+      "deleteTitle": "{name} silinsin?",
+      "deleteDescription": "AI bu API-yə müraciət etməyi dayandırır və onun əməliyyatları silinir. Bunu geri qaytarmaq olmaz.",
+      "issues": {
+        "nameInvalid": "Ad üçün hərflər, rəqəmlər və tək alt xətt işlədin, əvvəldə və ya sonda olmasın.",
+        "descriptionRequired": "Bağlantının nə etdiyini təsvir edin.",
+        "baseUrlNotHttps": "Əsas URL https:// ilə başlamalıdır.",
+        "injectionIncomplete": "Müştərinin girişi üçün sahə adını daxil edin."
+      },
+      "signIn": {
+        "title": "Giriş",
+        "apiKey": "API açarı · {keys}",
+        "oauth": "OAuth müştəri etimadnaməsi",
+        "oauthSet": "OAuth etimadnaməsi təyin edilib",
+        "none": "Giriş yoxdur",
+        "other": "Başqa növ giriş",
+        "replace": "Etimadnaməni dəyiş…",
+        "saveCredentials": "Etimadnaməni saxla"
+      },
+      "credentials": {
+        "kind": "Giriş tipi",
+        "kinds": {
+          "apiKey": "API açarı",
+          "oauth": "OAuth müştəri etimadnaməsi",
+          "none": "Yoxdur"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Form",
+          "json": "JSON"
+        },
+        "sendIn": "Göndərmə yeri",
+        "keyName": "Ad",
+        "prefix": "Prefiks",
+        "keyValue": "Dəyər",
+        "newValue": "Yeni dəyər",
+        "addKey": "Açar əlavə et",
+        "removeKey": "{position} nömrəli açarı sil",
+        "tokenUrl": "Token URL",
+        "clientId": "Müştəri ID-si",
+        "clientSecret": "Müştəri sirri",
+        "scopes": "Scope-lar (boşluqla ayrılır)",
+        "contentType": "Token sorğusu formatı",
+        "replaceWarning": "Bu, bu bağlantının bütün açarlarını əvəz edir. Burada göstərmədiyiniz hər açar silinir.",
+        "replaceOauthWarning": "Bu, saxlanılmış müştəri ID-sini və sirrini əvəz edir.",
+        "issues": {
+          "keyIncomplete": "Hər açarın adı və dəyəri olmalıdır.",
+          "keyHidden": "Real açarı daxil edin. Gizli dəyərlər göndərilə bilməz.",
+          "oauthIncomplete": "Token URL-ni, müştəri ID-sini və müştəri sirrini daxil edin.",
+          "tokenUrlNotHttps": "Token URL https:// ilə başlamalıdır."
+        }
+      },
+      "advanced": {
+        "title": "Qabaqcıl",
+        "requiresCertificate": "Xidmət müştəri sertifikatı tələb edir",
+        "certificateSummary": "Müştəri sertifikatı: {subject} · bitir {expires}",
+        "addCertificate": "Sertifikat əlavə et…",
+        "replaceCertificate": "Sertifikatı dəyiş…",
+        "saveCertificate": "Sertifikatı saxla",
+        "certificateInvalid": "Sertifikatı və açarı -----BEGIN ilə başlayan PEM mətni kimi yapışdırın.",
+        "clientCertificate": "Müştəri sertifikatı",
+        "clientKey": "Şəxsi açar",
+        "caCertificate": "Sertifikat orqanı (istəyə bağlı)",
+        "loadFile": "{name} faylını fayldan yüklə",
+        "userAuth": "Müştərinin girişini API-nizə ötür",
+        "injectionLocation": "Giriş harada yerləşir",
+        "injectionField": "Sahə adı",
+        "injectionPrefix": "Prefiks",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Yol",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Əməliyyatlar",
+        "add": "Əməliyyat əlavə et",
+        "edit": "{name} redaktə et",
+        "remove": "{name} sil",
+        "removeTitle": "{name} əməliyyatı silinsin?",
+        "removeDescription": "AI bu əməliyyatdan artıq istifadə edə bilməz."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Yeni əməliyyat",
+      "titleEdit": "Əməliyyat: {name}",
+      "subtitle": "{name} bağlantısı · AI təsvirə əsasən nə vaxt istifadə edəcəyinə özü qərar verir",
+      "name": "Ad",
+      "description": "Nə vaxt istifadə olunur",
+      "method": "Metod",
+      "path": "Yol",
+      "addPlaceholder": "{name} giriş kimi əlavə et",
+      "inputs": "Girişlər",
+      "addInput": "Giriş əlavə et",
+      "inputName": "Girişin adı",
+      "inputWhere": "{name} harada yerləşir",
+      "inputType": "{name} tipi",
+      "removeInput": "{name} girişini sil",
+      "required": "Məcburi",
+      "requiredOf": "{name} məcburidir",
+      "requiresUserAuth": "Müştərinin daxil olmuş olmasını tələb edir",
+      "advanced": "Qabaqcıl (API ilə təyin edilir)",
+      "responseShaping": "Cavabın formalaşdırılması: {count, plural, one {# addım} other {# addım}} · burada yalnız oxumaq olar, saxladıqda qalır.",
+      "signInAction": "Müştərinin giriş addımı · burada yalnız oxumaq olar, saxladıqda qalır.",
+      "save": "Əməliyyatı saxla",
+      "types": {
+        "string": "Mətn",
+        "integer": "Tam ədəd",
+        "number": "Ədəd",
+        "boolean": "Bəli / Xeyr"
+      },
+      "where": {
+        "path": "Yol",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "{name} üçün dəyər haradan gəlir",
+        "agent": "AI müştəridən soruşur",
+        "fixed": "Sabit dəyər",
+        "conversation": "Söhbətdən: {field}",
+        "fixedValue": "{name} üçün sabit dəyər"
+      },
+      "conversationFields": {
+        "customerPhone": "müştərinin telefonu",
+        "customerPhoneNational": "müştərinin telefonu (milli format)",
+        "customerIdentityHash": "müştəri ID-si (heşlənmiş)",
+        "currentStatusId": "cari söhbət statusu",
+        "customerBsuid": "müştərinin WhatsApp istifadəçi ID-si",
+        "customerMessage": "müştərinin mesajı",
+        "whatsappConversationId": "WhatsApp söhbət ID-si",
+        "whatsappMessageId": "WhatsApp mesaj ID-si",
+        "instagramUserId": "Instagram müştəri ID-si",
+        "instagramConversationId": "Instagram söhbət ID-si",
+        "requestId": "sorğu ID-si"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "İç-içə qruplar və siyahılarla JSON sahələri. Qrupların və siyahıların sabit dəyəri ola bilməz.",
+        "addField": "Sahə əlavə et",
+        "fieldName": "Sahə adı",
+        "unnamed": "sahə",
+        "object": "Sahələr qrupu",
+        "array": "Siyahı",
+        "listItems": "Siyahının hər elementi",
+        "typeOf": "{name} tipi",
+        "descriptionOf": "{name} nədir",
+        "descriptionPlaceholder": "Nə olduğu (AI bunu oxuyur)",
+        "requiredOf": "{name} məcburidir",
+        "removeField": "{name} sahəsini sil"
+      },
+      "issues": {
+        "nameRequired": "Əməliyyata ad verin.",
+        "descriptionRequired": "Əməliyyatın nə vaxt istifadə olunacağını yazın.",
+        "pathMustStartWithSlash": "Yol / ilə başlamalıdır.",
+        "placeholderWithoutInput": "Yolda fiqurlu mötərizədə {name} var, amma bu adda giriş yoxdur.",
+        "inputWithoutPlaceholder": "{name} yol girişi yolda yoxdur. Onu fiqurlu mötərizədə {name} kimi yazın.",
+        "inputNameRequired": "Hər girişin adı olmalıdır.",
+        "inputNameDuplicate": "İki girişin adı {name}-dir.",
+        "fixedValueInvalid": "{name} üçün sabit dəyər tipinə uyğun deyil."
+      },
+      "test": {
+        "title": "Bu əməliyyatı test et",
+        "run": "Testi işlət",
+        "sample": "Nümunə — real söhbətlərdə bu söhbətdən gəlir ({field})",
+        "fixed": "Əməliyyat tərəfindən sabitlənib",
+        "booleanPlaceholder": "true və ya false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Saxlanılmamış dəyişiklikləriniz var. Test saxlanılmış əməliyyatı işlədir.",
+        "missing": "Testdən əvvəl {name} sahəsini doldurun.",
+        "notInteger": "{name} tam ədəd olmalıdır.",
+        "notNumber": "{name} ədəd olmalıdır.",
+        "notBoolean": "{name} true və ya false olmalıdır.",
+        "notJson": "{name} yararlı JSON olmalıdır.",
+        "answered": "API-niz {status} ilə cavab verdi",
+        "answeredNoStatus": "API-niz cavab verdi",
+        "failed": "API-niz uğursuz oldu: {message}",
+        "unknown": "Nəticəni təsdiqləyə bilmədik — təkrar cəhd olunmadı. Yenidən işlətməzdən əvvəl API-nizi yoxlayın.",
+        "truncated": "Cavab kəsildi.",
+        "sensitive": "Nəticələrdə müştəri məlumatları ola bilər. Onlar saxlanılmır."
+      }
+    },
+    "logs": {
+      "title": "Loglar · {name}",
+      "description": "AI-nin real söhbətlərdə API-nizə etdiyi müraciətlər.",
+      "summary": "Xülasə",
+      "events": "Hadisələr",
+      "range": "Vaxt aralığı",
+      "ranges": {
+        "day": "Son 24 saat",
+        "week": "Son 7 gün"
+      },
+      "calls": "Müraciətlər",
+      "succeeded": "Uğurlu",
+      "slowest": "Ən yavaş 5%",
+      "seconds": "{value} san",
+      "times": "{count, plural, one {# dəfə} other {# dəfə}}",
+      "unknownFailure": "Naməlum xəta",
+      "empty": "Bu dövrdə müraciət yoxdur.",
+      "truncated": "Mesaj kəsildi.",
+      "lagNote": "Son müraciətlər və test işə salmaları burada hələ görünməyə bilər. Test üçün nəticəni əməliyyat redaktorunda görün."
+    },
+    "confirmRemove": {
+      "title": "“{name}” silinsin?",
+      "description": "Dərhal süni intellektdən silinir və geri qaytarıla bilməz.",
+      "confirm": "Sil"
     }
   }
 }

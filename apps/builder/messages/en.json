@@ -10255,8 +10255,9 @@
       "handedOver": "{previousOwner} handed this conversation back to you",
       "selfHandling": "You are now handling this conversation",
       "takenOver": "You took over this conversation",
+      "botTookOver": "The bot took over this chat",
       "released": "Conversation released",
-      "passed": "Conversation passed to the escalation partner",
+      "passed": "Conversation passed to another app",
       "serviceRejected": "Message not sent: {owner} is handling this conversation"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Only workspace super admins can change this.",
     "done": "Done",
     "checkAgain": "Check again",
-    "note": "When live, Meta AI answers new conversations first. Your team can take over any conversation in Inbox. Files, websites and advanced options stay in <manager>WhatsApp Manager</manager>.",
+    "note": "When on, Meta AI answers new conversations first. Your team can take over any conversation in Inbox. Billing and routing are managed in <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Live",
       "off": "Off",
-      "testNumbers": "Test numbers only",
-      "liveDescription": "Answering customers on this number. Your team can take over any conversation in Inbox.",
-      "offDescription": "Set up and tested, but not answering customers yet. Go live when you are happy with the answers.",
-      "testNumbersDescription": "Answering test numbers only. Go live to answer all customers.",
-      "progress": "{done} of 4 done",
-      "goLive": "Go live",
-      "turnOff": "Turn off"
+      "turnOff": "Turn off",
+      "onTestNumbers": "On · test numbers only",
+      "onEveryone": "On · everyone",
+      "essentials": "Basics done: {done} of {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI isn't available for this number",
         "reason": "Meta says: “{reason}”",
-        "noReason": "Meta doesn't offer Meta AI for this number yet."
+        "noReason": "Meta doesn't offer Meta AI for this number right now. Nothing is wrong with your setup. Check again later.",
+        "technicalDetails": "Technical details"
       },
       "noAccess": {
         "title": "Can't reach Meta AI for this number",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Couldn't load the Meta AI agent",
         "description": "Meta didn't answer. Try again in a moment."
+      },
+      "missingEssentials": "Add the basics below so the AI can answer well. You can already try the test chat.",
+      "offReady": "Ready to try. Ask it a few questions in the test chat.",
+      "offTried": "Next, add your own phone so you can try it on real WhatsApp.",
+      "offWithTesters": "{count, plural, one {# test number added} other {# test numbers added}}. Turn on to let the AI answer only them.",
+      "onTestNoTesters": "On, but no test numbers yet — nobody gets AI replies.",
+      "onTest": "Answering your {count, plural, one {# test number} other {# test numbers}}. The AI doesn't reply to anyone else.",
+      "onTestMember": "Answering {count, plural, one {# test number} other {# test numbers}}.",
+      "onEveryone": "Answering everyone. Send a test message to confirm replies arrive. Your team can take over in Inbox.",
+      "instructionsInReview": "Meta is reviewing your instructions. You can try the test chat meanwhile.",
+      "onTestUnknownCount": "Answering your test numbers. The AI doesn't reply to anyone else.",
+      "preparingStale": {
+        "title": "Still preparing at Meta",
+        "description": "Meta is taking longer than usual. Check again in a minute."
       }
     },
     "checklist": {
-      "title": "What the agent knows",
-      "description": "Meta's AI answers only from what you add here.",
       "businessInfo": {
         "title": "Business info",
         "empty": "Tell the agent what your business is and does",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# instruction} other {# instructions}}",
         "active": "{count} active",
         "inReview": "{count} in review",
-        "blocked": "{count} blocked"
+        "blocked": "{count} blocked",
+        "inReviewHelp": "Meta is reviewing it. This can take a while; try the test chat meanwhile.",
+        "blockedHelp": "Meta blocked it. Edit it and remove private details such as phone numbers or IDs."
       },
       "storeConnection": {
-        "title": "Store connection",
-        "notConnected": "Optional · let the agent look up your products and opening hours",
-        "connecting": "Connecting…",
-        "connected": "Connected · products and opening hours",
-        "failed": "The last connection attempt failed",
-        "disconnecting": "Disconnecting…"
+        "title": "Store connection"
       }
     },
     "testChat": {
       "title": "Try your agent",
       "description": "Free. Never sent to customers.",
       "newChat": "New chat",
+      "newChatConfirm": {
+        "title": "Start a new chat?",
+        "description": "This conversation will be cleared.",
+        "confirm": "Start new chat"
+      },
       "inputLabel": "Message as a customer",
       "placeholder": "Ask like a customer would…",
       "starterHours": "What are your opening hours?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "For the last question the agent would hand over to your team: it's missing information.",
       "handoverOther": "For the last question the agent would hand over to your team.",
       "addBusinessInfo": "Add it to Business info",
-      "noReply": "The agent chose not to answer: {reason}"
+      "steps": {
+        "title": "Why did the AI answer this way?",
+        "model": "Thought about the reply",
+        "tool": "Used {toolName}",
+        "toolWithStatus": "Used {toolName} — {status}",
+        "statusSuccess": "succeeded",
+        "statusError": "failed",
+        "statusTimeout": "timed out",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s total",
+        "technicalDetails": "Technical details",
+        "rawToolName": "Tool name from Meta",
+        "toolInput": "Tool input",
+        "toolOutput": "Tool output",
+        "modelOutput": "Model output preview",
+        "turnId": "turn {turnId}",
+        "truncated": "Some text was cut because it was too long.",
+        "unavailable": "Details aren't available for this reply.",
+        "seeAll": "See all steps in this chat",
+        "checkAgain": "Check again",
+        "loadMore": "Load more"
+      },
+      "components": {
+        "previewLabel": "Preview — not clickable",
+        "technicalDetails": "Technical details",
+        "catalog": "Catalog",
+        "image": "Image",
+        "video": "Video",
+        "document": "Document",
+        "flow": "Opens a WhatsApp form",
+        "unsupported": "Preview not available",
+        "product": "Product",
+        "productCount": "{count, plural, one {# product} other {# products}}",
+        "technical": {
+          "id": "Component id",
+          "host": "Link host",
+          "imageHost": "Image host",
+          "flowId": "Flow id",
+          "productIds": "Product ids",
+          "originalType": "Type sent by Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "The AI didn't reply.",
+        "handedOver": "It handed this chat to your team, so it stopped replying.",
+        "generic": "It chose not to answer this message.",
+        "startNewChat": "Start a new chat to test again"
+      },
+      "addFaqHint": "To fix this, add an FAQ or instruction that covers this question."
     },
     "businessInfo": {
       "title": "Business info",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Let Meta AI answer customers?",
-      "description": "Meta AI will answer new conversations on this number. Conversations your team is in right now stay with you.",
-      "descriptionForNumber": "Meta AI will answer <strong>new</strong> conversations on <phone>{phoneNumber}</phone>. Conversations your team is in right now stay with you.",
-      "takeOver": "Your team can take over any conversation in Inbox.",
       "visible": "You'll see Meta AI's conversations in Inbox.",
       "notVisible": "You won't see Meta AI's conversations in Inbox until a person is needed.",
       "turnOnVisibility": "Turn on visibility in Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → your account → Conversation routing",
-      "pauses": "Flows, keywords and the AI agent pause in conversations Meta AI is handling. Broadcasts still send.",
-      "billing": "Meta bills the business for AI conversations.",
-      "payment": "Meta needs a payment method before AI can answer everyone.",
+      "payment": "Meta refused to turn on the AI for everyone. This usually means the Meta Business Agent account has no payment method. Add one (Billing & payments → Accounts → Meta Business Agent accounts) and check conversation routing.",
       "addBilling": "Add in Meta Billing",
-      "routing": "Choose Meta Business Agent as the main responder for this number.",
+      "routing": "Choose Meta Business Agent to answer first on this number.",
       "review": "Meta is still reviewing this agent. Try again once the review is done.",
       "openBusinessSuite": "Open Business Suite",
-      "afterFixing": "After fixing it in Meta, press Go live again."
+      "afterFixing": "After fixing it in Meta, press “{action}” again."
     },
     "disable": {
       "title": "Turn off Meta AI?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta may have saved this change but it couldn't be confirmed. Reload and check before trying again.",
       "businessInfoReset": "Meta cleared your business info while removing a field and couldn't save the rest back. Enter it again.",
       "conflict": "Meta changed this at the same time. Try again.",
-      "paymentRequired": "Meta needs a payment method before AI can answer everyone.",
-      "routingSetupRequired": "Choose Meta Business Agent as the main responder for this number in Meta.",
+      "paymentRequired": "Meta refused to turn on the AI for everyone. This usually means the Meta Business Agent account has no payment method. Add one (Billing & payments → Accounts → Meta Business Agent accounts) and check conversation routing.",
+      "routingSetupRequired": "Choose Meta Business Agent to answer first on this number in Meta.",
       "reviewRequired": "Meta is still reviewing this agent. Try again once the review is done.",
-      "storeEmpty": "Add at least one product to your store first."
+      "storeEmpty": "Add at least one product to your store first.",
+      "budgetChanged": "The limits changed elsewhere. Reload them and try again.",
+      "budgetInvalid": "These limits aren't valid. Check each row.",
+      "connectorManaged": "ChatbotX manages this connection, so it can't be changed here.",
+      "fileChanged": "The file changed after it was uploaded. Upload it again.",
+      "fileTooLarge": "The file is larger than 100 MB.",
+      "fileTypeUnsupported": "Meta doesn't accept this type of file.",
+      "nameTaken": "A connection or action with this name already exists.",
+      "testNumbersFull": "The test list is full. Remove a number to add another.",
+      "tooManyUploads": "Too many uploads are unfinished. Wait for one to finish.",
+      "unexpectedResponse": "Meta answered in a way we couldn't read. Try again in a moment.",
+      "uploadNotFound": "This upload no longer exists. Upload the file again.",
+      "workspaceDeletionStarted": "This workspace is being deleted."
+    },
+    "optional": "Optional",
+    "adminOnlyNote": "Only admins can change this",
+    "actions": {
+      "addBusinessInfo": "Add business info",
+      "addFaqs": "Add FAQs",
+      "addInstructions": "Add instructions",
+      "tryTestChat": "Try it in the test chat",
+      "addPhoneAsTestNumber": "Add your phone as a test number",
+      "turnOnForTestNumbers": "Turn on for test numbers",
+      "addTestNumber": "Add a test number",
+      "messageFromTestPhone": "Message your business from a test phone",
+      "answerEveryone": "Answer everyone",
+      "editInstructions": "Edit instructions"
+    },
+    "setup": {
+      "change": "Change",
+      "toggleSection": "Show or hide this section",
+      "unavailable": "Couldn't check this right now",
+      "pills": {
+        "done": "Done",
+        "toDo": "To do",
+        "none": "None",
+        "unknown": "Unknown",
+        "connected": "Connected",
+        "connecting": "Connecting…",
+        "disconnecting": "Disconnecting…",
+        "failed": "Failed",
+        "notConnected": "Not connected",
+        "reading": "Reading…",
+        "stillReading": "Still reading",
+        "ready": "Ready",
+        "problem": "Problem",
+        "needsAttention": "Needs attention",
+        "off": "Off",
+        "testOnly": "Test only",
+        "everyone": "Everyone",
+        "flagged": "{count} to check",
+        "default": "Default",
+        "customised": "Customised",
+        "inReview": "In review",
+        "blocked": "Blocked"
+      },
+      "knows": {
+        "title": "1 · What the AI knows",
+        "description": "It answers only from what you add here."
+      },
+      "canDo": {
+        "title": "2 · What the AI can do",
+        "description": "Let it look things up for customers."
+      },
+      "answers": {
+        "title": "3 · Who the AI answers",
+        "description": "Start with your own phone, then open it to everyone."
+      },
+      "files": {
+        "title": "Files",
+        "added": "{count} added",
+        "summary": "{count, plural, one {# file added} other {# files added}}",
+        "empty": "Price lists, guides and policies the AI can read"
+      },
+      "websites": {
+        "title": "Websites",
+        "summary": "{count, plural, one {# site} other {# sites}}",
+        "readingNote": "reading can take several minutes",
+        "stillReadingNote": "over 1 hour — check the site is public",
+        "failedNote": "{count} couldn't be read",
+        "empty": "Let the AI read your website"
+      },
+      "store": {
+        "title": "Your ChatbotX store",
+        "connected": "Products, stock and opening hours · orders and contacts stay private",
+        "connecting": "Connecting…",
+        "disconnecting": "Disconnecting…",
+        "failed": "The last connection attempt failed",
+        "notConnected": "Let the AI look up your products and opening hours",
+        "stale": "Still connecting at Meta. Check again in a minute."
+      },
+      "connections": {
+        "title": "Connect your own API (for developers)",
+        "empty": "Let the AI call your own systems, for example order status or bookings",
+        "summary": "{count, plural, one {# connection} other {# connections}}",
+        "problems": "{count} need attention"
+      },
+      "audience": {
+        "title": "Answers",
+        "everyone": "Everyone",
+        "testNumbers": "Test numbers only ({count})",
+        "testNumbersUnknown": "Test numbers only",
+        "offWithTesters": "Test numbers only ({count}) once turned on",
+        "offNobody": "Nobody — the AI is off"
+      },
+      "noReply": {
+        "title": "No reply seen",
+        "autoTaken": "Bot took over {count, plural, one {# chat} other {# chats}} in the last 7 days",
+        "flagged": "{count, plural, one {# chat needs} other {# chats need}} a person (the bot could not take over)",
+        "pending": "{count, plural, one {# customer is} other {# customers are}} waiting for a reply (under 5 minutes)",
+        "allClear": "Every customer outside the test list got a reply",
+        "allClearEveryone": "No customer is waiting for a reply",
+        "monitoringUnavailable": "We can't tell whether customers outside the test list got a reply. ChatbotX needs to be able to take chats back and see them: check Conversation routing in Meta.",
+        "idle": "Checked only while the AI answers test numbers only",
+        "openInbox": "Open in Inbox",
+        "openRouting": "Open routing settings"
+      },
+      "behaviour": {
+        "title": "Handover and follow-up",
+        "letsGo": "The AI steps aside after it hands the chat to your team",
+        "keepsChat": "The AI keeps the chat after it hands it to your team",
+        "followUpOn": "follows up silent customers",
+        "followUpOff": "no follow-up",
+        "phrases": "{count, plural, one {# phrase to avoid} other {# phrases to avoid}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI usage limits",
+        "description": "Applies to every number in your business portfolio.",
+        "noLimit": "No limit · applies to the whole {portfolio} portfolio",
+        "limits": "{count, plural, one {# limit} other {# limits}} · applies to the whole {portfolio} portfolio",
+        "unknown": "We couldn't find this number's business portfolio",
+        "loadFailed": "We couldn't load your usage limits.",
+        "noLimitUnnamed": "No limit · applies to your whole business account",
+        "limitsUnnamed": "{count, plural, one {# limit} other {# limits}} · applies to your whole business account"
+      }
+    },
+    "goLive": {
+      "title": "Go live safely",
+      "description": "Try the AI on your own phone first. Until you choose “Answer everyone”, other customers get no AI reply; the bot may answer them about 5 minutes later.",
+      "back": "Back",
+      "next": {
+        "next": "Next",
+        "doneNext": "Done, next",
+        "itWorks": "It works, next",
+        "turnOn": "Turn on for test numbers",
+        "checkRouting": "Check routing",
+        "tryAgain": "Try again",
+        "answerEveryone": "Answer everyone",
+        "finish": "Finish"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Try it in the test chat",
+          "body": "Ask what customers usually ask. Nothing is sent to anyone."
+        },
+        "testNumbers": {
+          "title": "Add test numbers",
+          "body": "Add your own WhatsApp number (up to 20 people). Only these numbers get AI replies at first."
+        },
+        "routing": {
+          "title": "Check routing",
+          "body": "Turning on is a live change, even for test numbers: ChatbotX stops being the first to answer chats on this number."
+        },
+        "turnOn": {
+          "title": "Turn on for test numbers",
+          "body": "We turn the AI on for test numbers only, then check with Meta what changed."
+        },
+        "testPhone": {
+          "title": "Message from a test phone",
+          "body": "From a test phone, start a new chat with {phoneNumber}.\nCheck that the AI replies, then take the chat over in Inbox."
+        },
+        "everyone": {
+          "title": "Answer everyone",
+          "body": "The AI answers every new chat. Your team can still take over in Inbox."
+        },
+        "confirmReply": {
+          "title": "Confirm a real reply",
+          "body": "Send one message from a phone that is not a test number and check the AI replies."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# test number} other {# test numbers}} so far"
+      },
+      "routing": {
+        "heading": "Before you turn on · routing on this number now",
+        "answers": "ChatbotX currently handles:",
+        "noRoles": "ChatbotX isn't set up to handle any chats on this number.",
+        "escalationHeld": "ChatbotX can take chats back automatically.",
+        "escalationMissing": "ChatbotX can't take chats back automatically on this number.",
+        "fix": "Fix in Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX can't take chats back from the AI",
+        "monitoring": "reply monitoring is unavailable",
+        "testList": "the test list couldn't be read"
+      },
+      "warning": {
+        "wontReply": "Customers outside the test list won't get replies while test-only is on ({reasons}). Use a separate test number.",
+        "mayNotReply": "Customers outside the test list may not get replies while test-only is on ({reasons}). Use a separate test number.",
+        "mayWait": "Customers outside the test list may wait about 5 minutes before the bot answers."
+      },
+      "verify": {
+        "heading": "After turning on · what changed",
+        "checking": "Checking with Meta…",
+        "failed": "Couldn't confirm routing — try again.",
+        "lost": "ChatbotX no longer has these permissions:",
+        "held": "ChatbotX still has these permissions:",
+        "heldNone": "ChatbotX has no routing permissions on this number now.",
+        "failedWhy": "This can happen if Meta is slow, or if conversation routing isn't set up for this number yet. Try again, or check the settings in Meta."
+      },
+      "everyone": {
+        "locked": "Locked until routing is confirmed in step 4.",
+        "payment": "Customers only get AI replies once a payment method is added for Meta Business Agent — a messaging payment method is not enough. In WhatsApp Manager: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "Open billing"
+      }
+    },
+    "audience": {
+      "title": "Who the AI answers",
+      "description": "Only new or idle chats. Your team can take over any chat in Inbox.",
+      "answer": "Answer",
+      "testNumbersOnly": "Test numbers only",
+      "testNumbersOnlyHint": "Only your test numbers get AI replies; other customers get none while this is on. No payment method needed.",
+      "everyone": "Everyone",
+      "everyoneHint": "Needs a Meta Business Agent payment method in WhatsApp Manager, or customers won't get AI replies.",
+      "testNumbers": "Test numbers",
+      "count": "{count} of {max}",
+      "remove": "Remove {phone}",
+      "addNumber": "Add a WhatsApp number",
+      "addNumberHint": "Include the country code. We format it for you.",
+      "full": "The list is full. Remove a number to add another.",
+      "alreadyPresent": "{phone} is already a test number.",
+      "noPhoneNumber": "Customer without a phone number",
+      "everyoneLocked": "To answer everyone while the AI is on, check the routing first."
+    },
+    "behaviour": {
+      "title": "Handover and follow-up",
+      "description": "How the AI hands a chat over, follows up and what it never says.",
+      "letGo": "Step aside after handing over",
+      "letGoHint": "After it hands the chat to your team, the AI steps aside.",
+      "letGoOffWarning": "The AI keeps the chat after handing it over; a person must use Take over in Inbox.",
+      "handoffMessage": "Hand-over message",
+      "handoffMessageHint": "What the customer sees when the AI hands the chat over.",
+      "handoffMessageOffNote": "Meta keeps no handoff message while this is off.",
+      "handoffModes": {
+        "default": "Meta's default message",
+        "aiWritten": "Let the AI write it for each chat",
+        "custom": "Your own message"
+      },
+      "customMessage": "Your hand-over message",
+      "customMessageRequired": "Write the message the customer should see.",
+      "followUp": "Follow-up",
+      "followUpHint": "If a customer stops replying, the AI follows up after the time you pick.",
+      "followUpDelay": "Wait before following up",
+      "pickDelay": "Pick a time",
+      "followUpDelayRequired": "Pick how long to wait before following up.",
+      "delays": {
+        "5m": "After 5 minutes",
+        "15m": "After 15 minutes",
+        "30m": "After 30 minutes",
+        "1h": "After 1 hour",
+        "2h": "After 2 hours",
+        "8h": "After 8 hours",
+        "24h": "After 24 hours"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# hour} other {# hours}}",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "seconds": "{count, plural, one {# second} other {# seconds}}"
+      },
+      "currentInterval": "Currently set to {interval}. Pick a time to change it.",
+      "followUpMessage": "Follow-up message (optional)",
+      "followUpMessagePlaceholder": "Leave empty to let the AI word it.",
+      "followUpOffWarning": "Turning follow-up off clears its time and message at Meta — you'll set them again next time.",
+      "phrases": "Phrases to avoid",
+      "phrasesHint": "If a reply contains one of these exact phrases, the AI does not send that reply.",
+      "addPhrase": "Add a phrase",
+      "removePhrase": "Remove \"{phrase}\"",
+      "on": "On",
+      "off": "Off"
+    },
+    "usageLimits": {
+      "title": "AI usage limits",
+      "description": "Set how much the AI may use in a rolling period.",
+      "portfolioNote": "Applies to every number in the {name} business portfolio, not just this one.",
+      "portfolioNoteUnnamed": "Applies to every number in this business portfolio, not just this one.",
+      "limitReached": "When a limit is reached, the AI finishes its current reply, then silently stops replying and hands chats to your team until the period resets. Meta doesn't warn you when this happens.",
+      "noLimit": "No limit — the AI can answer without a cap.",
+      "portfolioUnknown": "We couldn't find this number's business portfolio, so limits can't be shown.",
+      "units": {
+        "aiReplies": "AI replies per chat",
+        "tokens": "AI usage (whole business account)"
+      },
+      "hints": {
+        "aiReplies": "Counted per chat: each customer chat can get at most {limit, number} AI replies in any rolling {days, plural, one {day} other {# days}}.",
+        "tokens": "Counted across your whole business account: at most {limit, number} units of AI usage in any rolling {days, plural, one {day} other {# days}}."
+      },
+      "window": "{days, plural, one {# day} other {# days}}",
+      "count": "What to count",
+      "limit": "Limit",
+      "every": "Every",
+      "remove": "Remove limit {number}",
+      "period": "Limit to a campaign period (optional)",
+      "periodHint": "Start and end dates; the period can't be longer than the window. Dates use the WhatsApp account's time zone.",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "add": "Add a limit",
+      "save": "Save limits",
+      "changedElsewhere": "Limits changed elsewhere (for example in WhatsApp Manager). Reload before saving.",
+      "reload": "Reload",
+      "changedWhileSaving": "Limits changed while saving — review them.",
+      "issues": {
+        "limitInvalid": "Limit must be 1 or more.",
+        "periodIncomplete": "Add both a start and an end date, or neither.",
+        "periodOrder": "The end date is before the start date.",
+        "periodTooLong": "The period can't be longer than the window.",
+        "duplicate": "Another limit already counts the same thing over the same window and period."
+      },
+      "summary": "{limit, number} per {days, plural, one {day} other {# days}}"
+    },
+    "websites": {
+      "title": "Websites",
+      "description": "The AI reads these pages and keeps them up to date. Reading can take several minutes.",
+      "address": "Website address",
+      "crawlLabel": "Which pages to read",
+      "wholeSite": "Whole site",
+      "onlyThesePages": "Only these pages",
+      "pageAddresses": "Page addresses",
+      "onePerLine": "One address per line.",
+      "skipTitle": "Skip some pages (optional)",
+      "onlyAddressContains": "Only read pages whose address contains…",
+      "skipAddressContains": "Skip pages whose address contains…",
+      "onlySubdomains": "Only read these subdomains",
+      "skipSubdomains": "Skip these subdomains",
+      "skipHint": "One per line, for example /blog or /admin. Pages whose address contains it are matched.",
+      "rules": "Only https addresses on the public internet.",
+      "savingRestarts": "Saving restarts reading.",
+      "add": "Add website",
+      "editWebsite": "Edit website",
+      "removeWebsite": "Remove website",
+      "readAgo": "read {time}",
+      "status": {
+        "waitingToStart": "Waiting to start",
+        "reading": "Reading… this can take several minutes",
+        "stillReading": "Still reading after 1 hour — check the site is public",
+        "ready": "Ready — {count, plural, one {# page} other {# pages}}",
+        "readyNoData": "Read, but nothing usable found — check the page has text",
+        "failed": "We couldn't read this site. Check that the address opens in a browser, then press Retry.",
+        "unknown": "We can't tell yet — check again later"
+      },
+      "errors": {
+        "addressInvalid": "This isn't a website address. Check it and try again.",
+        "addressNotHttps": "Only https addresses can be read. Change http:// to https://.",
+        "addressCredentials": "Remove the user name and password from the address.",
+        "pagesRequired": "Add at least one page address."
+      },
+      "technicalDetails": "Technical details"
+    },
+    "files": {
+      "title": "Files",
+      "description": "Price lists, guides and policies the AI can read. PDF, Word or images, up to {size} MB each.",
+      "dropZone": "Drop a file here or choose one",
+      "uploading": "Uploading · {percent}%",
+      "added": "Added",
+      "addedOutside": "Added outside ChatbotX",
+      "sending": "Sending to Meta…",
+      "sendingStale": "Sending to Meta… still processing — check later",
+      "notSure": "We're not sure this reached Meta. Check before trying again.",
+      "checkStatus": "Check status",
+      "uploadAgain": "Upload again",
+      "secondCopyWarning": "may add a second copy",
+      "removeFile": "Remove file",
+      "dismiss": "Dismiss",
+      "footerNote": "“Added” means Meta has the file. Meta doesn't report when it has finished reading it — try a question in the test chat.",
+      "errors": {
+        "unknown": "This file couldn't be added. Upload it again.",
+        "unsupportedType": "Only PDF, Word or image files can be added. Choose another file.",
+        "tooLarge": "This file is larger than {size} MB. Choose a smaller one.",
+        "uploadFailed": "The file didn't finish uploading. Check your connection and try again.",
+        "targetUnavailable": "Meta wasn't available when we tried to send this file. Upload it again in a few minutes.",
+        "retriesExhausted": "We tried several times to send this file to Meta and it didn't work. Upload it again later.",
+        "fileChanged": "The file changed while it was uploading. Finish editing it, then upload it again.",
+        "expired": "The upload took too long and expired. Upload the file again.",
+        "objectMissing": "The file didn't finish uploading. Upload it again.",
+        "sizeMismatch": "The file that arrived wasn't the size we expected. Upload it again.",
+        "fileTooLarge": "This file is larger than {size} MB. Use a smaller file.",
+        "contentRejected": "Meta didn't accept this file. Check that its type matches its name (a PDF should end in .pdf), then upload it again.",
+        "accessDenied": "Meta didn't let ChatbotX add files to this number. Reconnect WhatsApp, then upload again.",
+        "notReady": "This number isn't ready for files yet. Finish setting up the AI agent, then upload again."
+      },
+      "tryAgain": "Try again"
+    },
+    "connections": {
+      "title": "Connect your own API",
+      "description": "For developers: let the AI call your systems, e.g. order status or bookings.",
+      "new": "New connection",
+      "close": "Close",
+      "errors": "Errors",
+      "refresh": "Refresh actions",
+      "replaceKey": "Replace key",
+      "checkAgain": "Check again",
+      "managed": "Managed by ChatbotX",
+      "managedHint": "Read-only here. Change it under “Your ChatbotX store”.",
+      "expiredHint": "Replace the API key to reconnect.",
+      "oauthSet": "OAuth credentials set. “Connected” doesn't prove the login works, so run a test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP server",
+      "mcpReading": "MCP server · reading actions…",
+      "mcpReady": "MCP server · {count, plural, one {# action found} other {# actions found}}",
+      "lastRefreshed": "last refreshed {when}",
+      "mcpRefreshFailed": "Couldn't refresh the actions.",
+      "mcpRefreshFailedKept": "Couldn't refresh — still using {count, plural, one {# earlier action} other {# earlier actions}}.",
+      "status": {
+        "active": "Connected",
+        "pendingOauth": "Waiting for sign-in",
+        "expired": "Key expired",
+        "error": "Error"
+      },
+      "auth": {
+        "none": "No sign-in",
+        "apiKey": "API key",
+        "oauth": "OAuth",
+        "other": "Other sign-in"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "New connection",
+      "titleEdit": "Edit connection",
+      "name": "Name",
+      "nameHint": "Letters, numbers and _ only",
+      "type": "Type",
+      "typeHint": "HTTP API: you describe each action. MCP server: the actions are found for you.",
+      "typeLocked": "Can't change after creating",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP server"
+      },
+      "description": "What it does (the AI reads this)",
+      "baseUrl": "Base URL",
+      "baseUrlHint": "https on the public internet only",
+      "managed": "This connection is managed by ChatbotX. Change it under “Your ChatbotX store”.",
+      "close": "Close",
+      "delete": "Delete connection",
+      "deleteTitle": "Delete {name}?",
+      "deleteDescription": "The AI stops calling this API and its actions are removed. This can't be undone.",
+      "issues": {
+        "nameInvalid": "Use letters, numbers and single underscores for the name, not at the start or end.",
+        "descriptionRequired": "Describe what the connection does.",
+        "baseUrlNotHttps": "The base URL must start with https://.",
+        "injectionIncomplete": "Enter the field name for the customer's sign-in."
+      },
+      "signIn": {
+        "title": "Sign-in",
+        "apiKey": "API key · {keys}",
+        "oauth": "OAuth client credentials",
+        "oauthSet": "OAuth credentials set",
+        "none": "No sign-in",
+        "other": "Another kind of sign-in",
+        "replace": "Replace credentials…",
+        "saveCredentials": "Save credentials"
+      },
+      "credentials": {
+        "kind": "Sign-in type",
+        "kinds": {
+          "apiKey": "API key",
+          "oauth": "OAuth client credentials",
+          "none": "None"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Form",
+          "json": "JSON"
+        },
+        "sendIn": "Send in",
+        "keyName": "Name",
+        "prefix": "Prefix",
+        "keyValue": "Value",
+        "newValue": "New value",
+        "addKey": "Add key",
+        "removeKey": "Remove key {position}",
+        "tokenUrl": "Token URL",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "scopes": "Scopes (separated by spaces)",
+        "contentType": "Token request format",
+        "replaceWarning": "This replaces all keys for this connection. Any key you don't list here is removed.",
+        "replaceOauthWarning": "This replaces the saved client ID and secret.",
+        "issues": {
+          "keyIncomplete": "Every key needs a name and a value.",
+          "keyHidden": "Enter the real key. Hidden values can't be sent.",
+          "oauthIncomplete": "Enter the token URL, client ID and client secret.",
+          "tokenUrlNotHttps": "The token URL must start with https://."
+        }
+      },
+      "advanced": {
+        "title": "Advanced",
+        "requiresCertificate": "The service needs a client certificate",
+        "certificateSummary": "Client certificate: {subject} · expires {expires}",
+        "addCertificate": "Add certificate…",
+        "replaceCertificate": "Replace certificate…",
+        "saveCertificate": "Save certificate",
+        "certificateInvalid": "Paste the certificate and key as PEM text, starting with -----BEGIN.",
+        "clientCertificate": "Client certificate",
+        "clientKey": "Private key",
+        "caCertificate": "Certificate authority (optional)",
+        "loadFile": "Load {name} from a file",
+        "userAuth": "Pass the customer's sign-in to your API",
+        "injectionLocation": "Where the sign-in goes",
+        "injectionField": "Field name",
+        "injectionPrefix": "Prefix",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Path",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Actions",
+        "add": "Add action",
+        "edit": "Edit {name}",
+        "remove": "Delete {name}",
+        "removeTitle": "Delete action {name}?",
+        "removeDescription": "The AI can no longer use this action."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "New action",
+      "titleEdit": "Action: {name}",
+      "subtitle": "Connection {name} · the AI decides when to use it from the description",
+      "name": "Name",
+      "description": "When to use it",
+      "method": "Method",
+      "path": "Path",
+      "addPlaceholder": "Add {name} as an input",
+      "inputs": "Inputs",
+      "addInput": "Add input",
+      "inputName": "Input name",
+      "inputWhere": "Where {name} goes",
+      "inputType": "Type of {name}",
+      "removeInput": "Remove input {name}",
+      "required": "Required",
+      "requiredOf": "{name} is required",
+      "requiresUserAuth": "Needs the customer to be signed in",
+      "advanced": "Advanced (set through the API)",
+      "responseShaping": "Response shaping: {count, plural, one {# step} other {# steps}} · read-only here, kept when you save.",
+      "signInAction": "Customer sign-in step · read-only here, kept when you save.",
+      "save": "Save action",
+      "types": {
+        "string": "Text",
+        "integer": "Whole number",
+        "number": "Number",
+        "boolean": "Yes / no"
+      },
+      "where": {
+        "path": "Path",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Value for {name} comes from",
+        "agent": "The AI asks the customer",
+        "fixed": "Fixed value",
+        "conversation": "From the conversation: {field}",
+        "fixedValue": "Fixed value for {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "customer phone",
+        "customerPhoneNational": "customer phone (national format)",
+        "customerIdentityHash": "customer ID (hashed)",
+        "currentStatusId": "current chat status",
+        "customerBsuid": "customer WhatsApp user ID",
+        "customerMessage": "customer's message",
+        "whatsappConversationId": "WhatsApp chat ID",
+        "whatsappMessageId": "WhatsApp message ID",
+        "instagramUserId": "Instagram customer ID",
+        "instagramConversationId": "Instagram chat ID",
+        "requestId": "request ID"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "JSON fields with nested groups and lists. Groups and lists can't have a fixed value.",
+        "addField": "Add field",
+        "fieldName": "Field name",
+        "unnamed": "field",
+        "object": "Group of fields",
+        "array": "List",
+        "listItems": "Each item in the list",
+        "typeOf": "Type of {name}",
+        "descriptionOf": "What {name} is",
+        "descriptionPlaceholder": "What it is (the AI reads this)",
+        "requiredOf": "{name} is required",
+        "removeField": "Remove field {name}"
+      },
+      "issues": {
+        "nameRequired": "Give the action a name.",
+        "descriptionRequired": "Say when to use the action.",
+        "pathMustStartWithSlash": "The path must start with /.",
+        "placeholderWithoutInput": "The path has {name} in braces but no input with that name.",
+        "inputWithoutPlaceholder": "The path input {name} is not in the path. Write it as {name} in braces.",
+        "inputNameRequired": "Every input needs a name.",
+        "inputNameDuplicate": "Two inputs are named {name}.",
+        "fixedValueInvalid": "The fixed value of {name} doesn't match its type."
+      },
+      "test": {
+        "title": "Test this action",
+        "run": "Run test",
+        "sample": "Sample — in real chats this comes from the conversation ({field})",
+        "fixed": "Fixed by the action",
+        "booleanPlaceholder": "true or false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "You have unsaved changes. The test runs the saved action.",
+        "missing": "Fill in {name} before testing.",
+        "notInteger": "{name} must be a whole number.",
+        "notNumber": "{name} must be a number.",
+        "notBoolean": "{name} must be true or false.",
+        "notJson": "{name} must be valid JSON.",
+        "answered": "Your API answered {status}",
+        "answeredNoStatus": "Your API answered",
+        "failed": "Your API failed: {message}",
+        "unknown": "We couldn't confirm the result — not retried. Check your API before running again.",
+        "truncated": "The answer was cut short.",
+        "sensitive": "Results can contain customer data. They are not saved."
+      }
+    },
+    "logs": {
+      "title": "Logs · {name}",
+      "description": "Calls the AI made to your API in real conversations.",
+      "summary": "Summary",
+      "events": "Events",
+      "range": "Time range",
+      "ranges": {
+        "day": "Last 24 hours",
+        "week": "Last 7 days"
+      },
+      "calls": "Calls",
+      "succeeded": "Succeeded",
+      "slowest": "Slowest 5%",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# time} other {# times}}",
+      "unknownFailure": "Unknown error",
+      "empty": "No calls in this period.",
+      "truncated": "The message was cut short.",
+      "lagNote": "Recent calls and test runs may not show here yet. For a test, see the result in the action editor."
+    },
+    "confirmRemove": {
+      "title": "Remove “{name}”?",
+      "description": "It's removed from the AI right away and can't be undone.",
+      "confirm": "Remove"
     }
   }
 }

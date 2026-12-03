@@ -94,6 +94,8 @@
     "./translation/noise-filter": "./src/translation/noise-filter.ts",
     "./translation/skip-reasons": "./src/translation/skip-reasons.ts",
     "./workspace": "./src/workspace/index.ts",
+    "./meta-business-agent/echo-attributes": "./src/meta-business-agent/echo-attributes.ts",
+    "./meta-business-agent/constants": "./src/meta-business-agent/constants.ts",
     "./meta-business-agent/schema": "./src/meta-business-agent/schema.ts",
     "./webshop/product-view": "./src/webshop/product-view.ts",
     "./workspace-api-token/credentials": "./src/workspace-api-token/credentials.ts",

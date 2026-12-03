@@ -793,7 +793,7 @@ export const possibleErrorsOnStartingContactImport = {
 
 /**
  * A read that uses POST because its filter body does not fit a query string.
- * It is exempt from idempotency (`IDEMPOTENCY_EXEMPT_READ_PATHS`), so it does
+ * It is exempt from idempotency (`IDEMPOTENCY_EXEMPT_PATHS`), so it does
  * not declare the idempotency codes.
  */
 export const possibleErrorsOnReadingWithBody = {
@@ -2189,6 +2189,11 @@ const metaBusinessAgentFailures = {
     message: "Another change to this number's agent is running",
     status: 409,
   },
+  metaBusinessAgentUnexpectedResponse: {
+    message:
+      "Meta's AI agent service answered in a way this platform cannot read",
+    status: 502,
+  },
 } satisfies ErrorMap
 
 /** Reads of a number's agent (overview, business info, FAQs, instructions). */
@@ -2217,6 +2222,76 @@ export const possibleErrorsOnMetaBusinessAgentWrite = {
   conflict: {
     message: "Meta changed this at the same time",
     status: 409,
+  },
+} satisfies ErrorMap
+
+/** Adding to the test list: Meta allows 20 entries. */
+export const possibleErrorsOnMetaBusinessAgentTestNumbers = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentTestNumbersFull: {
+    message: "The test list is full",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Custom connections and their tools: the store's own connection is never editable. */
+export const possibleErrorsOnMetaBusinessAgentConnectors = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentConnectorManaged: {
+    message: "This platform manages this connection: it cannot be changed here",
+    status: 409,
+  },
+  metaBusinessAgentNameTaken: {
+    message: "A connection or tool with this name already exists",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Reading one upload: the record may not exist. */
+export const possibleErrorsOnMetaBusinessAgentFileUploadRead = {
+  ...possibleErrorsOnMetaBusinessAgentRead,
+  metaBusinessAgentUploadNotFound: {
+    message: "Upload not found",
+    status: 404,
+  },
+} satisfies ErrorMap
+
+/** Knowledge files: an upload record and the checks before it reaches Meta. */
+export const possibleErrorsOnMetaBusinessAgentFiles = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  ...possibleErrorsOnMetaBusinessAgentFileUploadRead,
+  workspaceDeletionStarted: {
+    message: "Workspace deletion is already in progress",
+    status: 409,
+  },
+  metaBusinessAgentFileTooLarge: {
+    message: "The file is larger than Meta accepts",
+    status: 413,
+  },
+  metaBusinessAgentFileTypeUnsupported: {
+    message: "Meta does not accept this file type",
+    status: 422,
+  },
+  metaBusinessAgentTooManyUploads: {
+    message: "Too many uploads are unfinished: wait for one to finish",
+    status: 429,
+  },
+  metaBusinessAgentFileChanged: {
+    message: "The file changed after it was uploaded",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Usage limits of the business portfolio. */
+export const possibleErrorsOnMetaBusinessAgentBudget = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentBudgetChanged: {
+    message: "The budgets changed elsewhere: reload them",
+    status: 409,
+  },
+  metaBusinessAgentBudgetInvalid: {
+    message: "These budgets are not valid",
+    status: 422,
   },
 } satisfies ErrorMap
 

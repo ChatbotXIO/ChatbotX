@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   purgeWorkspaceActivity: vi.fn(),
   purgeWorkspacePosts: vi.fn(),
   purgeWorkspaceExportFiles: vi.fn(),
+  purgeWorkspaceFileUploads: vi.fn(),
   dispatchAuditRecord: vi.fn(),
   hasLiveUninstallTouchingWorkspace: vi.fn(async () => false),
   bumpTemplateStoreVersion: vi.fn(async () => undefined),
@@ -221,6 +222,12 @@ vi.mock("../../export-file/service", () => ({
   },
 }))
 
+vi.mock("../../temporary-file/service", () => ({
+  temporaryFileService: {
+    purgeWorkspace: mocks.purgeWorkspaceFileUploads,
+  },
+}))
+
 vi.mock("../../contact-inbox-post/service", () => ({
   contactInboxPostService: {
     purgeWorkspace: mocks.purgeWorkspacePosts,
@@ -303,6 +310,11 @@ beforeEach(() => {
   mocks.purgeWorkspaceHeavyData.mockResolvedValue(0)
   mocks.purgeWorkspaceExportFiles.mockReset()
   mocks.purgeWorkspaceExportFiles.mockResolvedValue({
+    complete: true,
+    deleted: 0,
+  })
+  mocks.purgeWorkspaceFileUploads.mockReset()
+  mocks.purgeWorkspaceFileUploads.mockResolvedValue({
     complete: true,
     deleted: 0,
   })
@@ -672,6 +684,26 @@ describe("WorkspaceService.purgeDueScheduled", () => {
     ).resolves.toBe(0)
 
     expect(mocks.purgeWorkspaceExportFiles).toHaveBeenCalledWith({
+      deadlineAt: expect.any(Number),
+      workspaceId: "w1",
+    })
+    expect(mocks.workspaceDelete).not.toHaveBeenCalled()
+    expect(mocks.purgeWorkspacePosts).not.toHaveBeenCalled()
+  })
+
+  test("defers a fenced workspace when its file upload drain is incomplete", async () => {
+    const claimedRows = [{ id: "w1", ownerId: "o1", tenantId: "t1" }]
+    setupPurgeTransactions(claimedRows)
+    mocks.purgeWorkspaceFileUploads.mockResolvedValue({
+      complete: false,
+      deleted: 2,
+    })
+
+    await expect(
+      workspaceService.purgeDueScheduled({ chunkSize: 1, maxChunks: 1 }),
+    ).resolves.toBe(0)
+
+    expect(mocks.purgeWorkspaceFileUploads).toHaveBeenCalledWith({
       deadlineAt: expect.any(Number),
       workspaceId: "w1",
     })

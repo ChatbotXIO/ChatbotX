@@ -1,8 +1,18 @@
-import { threadControlService } from "@chatbotx.io/business"
+import {
+  canReplayAfterAutoTake,
+  threadControlService,
+} from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { requestThreadControlAction } from "@chatbotx.io/channel-registry/thread-control"
-import { threadControlRoles } from "@chatbotx.io/database/partials"
-import { type AiAgentIdentity, ChannelError } from "@chatbotx.io/sdk"
+import {
+  type ThreadRecoveryReason,
+  threadControlRoles,
+} from "@chatbotx.io/database/partials"
+import {
+  type AiAgentIdentity,
+  ChannelError,
+  ThreadControlTakeRefusedError,
+} from "@chatbotx.io/sdk"
 import {
   type AiHandoverTakeBackData,
   type AiHandoverTakeBackJobData,
@@ -10,6 +20,8 @@ import {
   integrationQueue,
 } from "@chatbotx.io/worker-config"
 import { logger } from "../../lib/logger"
+import { authorizeAgentOffTake } from "../../meta-business-agent/agent-off-take"
+import { recoverFromSignal } from "../../meta-business-agent/recovery"
 import {
   parseTakeBackChannel,
   TAKE_BACK_DUE_CHECKS,
@@ -39,14 +51,16 @@ type EnqueueTakeBackProps = {
     conversationId: string
     contactInboxId: string
     messageType: string
+    /** When the message arrived (stored copy); the evidence window of a take ends here. */
+    createdAt?: Date | string
   }
 }
 
 /**
  * What the take-back still has to do for a thread:
- * - `take`: the AI agent holds it (standby): take it, then replay;
- * - `replay`: this app already took it from the AI agent (an earlier message of
- *   a burst, or a retry after the take): replay only;
+ * - `take`: the AI agent may hold it (standby): take it, then replay;
+ * - `replay`: this app already took it (an earlier message of a burst, or a
+ *   retry after the take): replay only;
  * - `null`: nothing. A thread a partner holds, an idle one, or one owned for
  *   any other reason is never touched.
  */
@@ -60,29 +74,14 @@ const readAiAgentIdentity = (
     ? data.aiAgentIdentity
     : { kind: "appId", appId: data.aiAgentAppId }
 
-const wasHeldByAiAgent = (
+/**
+ * Messenger names the AI by an app id: a thread is the AI's when its label says
+ * so, and ours to replay when we took it from that app.
+ */
+const resolveAppIdStage = (
   current: NonNullable<CurrentThreadState>,
-  identity: AiAgentIdentity,
-): boolean => {
-  switch (identity.kind) {
-    case "appId":
-      return current.previousOwnerAppId === identity.appId
-    case "role":
-      return current.previousOwnerRole === threadControlRoles.enum.ai_agent
-    default: {
-      const _exhaustive: never = identity
-      return _exhaustive
-    }
-  }
-}
-
-const resolveStage = (
-  current: CurrentThreadState,
-  identity: AiAgentIdentity,
+  appId: string,
 ): TakeBackStage | null => {
-  if (!current) {
-    return null
-  }
   if (
     current.state === "standby" &&
     current.ownerRole === threadControlRoles.enum.ai_agent
@@ -92,8 +91,89 @@ const resolveStage = (
   const isTakenFromAiAgent =
     current.state === "owned" &&
     current.lastEvent === "taken" &&
-    wasHeldByAiAgent(current, identity)
+    current.previousOwnerAppId === appId
   return isTakenFromAiAgent ? "replay" : null
+}
+
+/**
+ * WhatsApp has no reliable AI label (no API names a thread's owner): a standby
+ * thread is a take CANDIDATE whatever it says, and the owner-evidence rule decides
+ * right before the take (`authorizeAgentOffTake`). A replay needs OUR automatic
+ * take (`threadRecovery`), whoever held the thread before it: a person's take or
+ * a later handover clears it.
+ */
+const resolveRoleStage = (
+  current: NonNullable<CurrentThreadState>,
+): TakeBackStage | null => {
+  if (current.state === "standby") {
+    return "take"
+  }
+  return canReplayAfterAutoTake(current) ? "replay" : null
+}
+
+const resolveStage = (
+  current: CurrentThreadState,
+  identity: AiAgentIdentity,
+): TakeBackStage | null => {
+  if (!current) {
+    return null
+  }
+  switch (identity.kind) {
+    case "appId":
+      return resolveAppIdStage(current, identity.appId)
+    case "role":
+      return resolveRoleStage(current)
+    default: {
+      const _exhaustive: never = identity
+      return _exhaustive
+    }
+  }
+}
+
+/**
+ * What a take needs beyond the stage, per identity kind. Messenger takes only
+ * from a thread its label says the AI holds, with no extra rule. WhatsApp takes
+ * on the owner-evidence rule (`authorizeAgentOffTake`), records the take as
+ * automatic (a replay needs it), and answers Meta's refusal (a number without
+ * the take role) with the recovery signal that suspends automatic takes.
+ */
+type TakePolicy = {
+  /** Why the take is recorded as automatic; `undefined` = recorded as an ordinary take. */
+  recoveryReason: ThreadRecoveryReason | undefined
+  authorize: (
+    data: AiHandoverTakeBackJobData,
+    current: NonNullable<CurrentThreadState>,
+  ) => Promise<boolean>
+  /** After the channel refused the take, and the thread is not ours. */
+  onRefused: (data: AiHandoverTakeBackJobData, err: unknown) => Promise<void>
+}
+
+const TAKE_POLICIES: Record<AiAgentIdentity["kind"], TakePolicy> = {
+  appId: {
+    recoveryReason: undefined,
+    authorize: () => Promise.resolve(true),
+    onRefused: () => Promise.resolve(),
+  },
+  role: {
+    recoveryReason: "agentOff",
+    authorize: (data, current) =>
+      authorizeAgentOffTake({
+        workspaceId: data.workspaceId,
+        inboxId: data.inboxId,
+        contactInboxId: data.contactInboxId,
+        messageId: data.messageId,
+        // Jobs queued before this field existed judge the evidence against now.
+        customerMessageAt: data.customerMessageAt
+          ? new Date(data.customerMessageAt)
+          : new Date(),
+        evidence: current.ownerEvidence,
+      }),
+    onRefused: async (data, err) => {
+      if (err instanceof ThreadControlTakeRefusedError) {
+        await recoverFromSignal("takeRefusedNoRole", data)
+      }
+    },
+  },
 }
 
 /**
@@ -192,6 +272,9 @@ export async function enqueueAiHandoverTakeBackIfDue(
     threadControlUpdatedAt:
       current.threadControlUpdatedAt?.toISOString() ?? null,
     ownerReplayPayload,
+    ...(standbyCopy.createdAt
+      ? { customerMessageAt: new Date(standbyCopy.createdAt).toISOString() }
+      : {}),
   }
   if (disablement === "unknown") {
     await deferTakeBack(data)
@@ -230,22 +313,45 @@ const deferTakeBack = async (
   )
 }
 
-const replayAsOwnerDelivery = async (
-  data: AiHandoverTakeBackJobData,
+type OwnerReplay = {
+  integrationType: string
+  integrationIdentifier: string
+  /** The stored standby copy's id: names the replay job, so a message replays once. */
+  messageId: string
+  payload: unknown
+}
+
+/**
+ * Replays a customer message as a regular (owner) delivery, so the bot answers
+ * it once the thread is ours. Shared by the agent-off take-back and the
+ * test-only reply watch (one id per message: the two never replay it twice).
+ */
+export const enqueueOwnerReplay = async (
+  replay: OwnerReplay,
 ): Promise<void> => {
   await integrationQueue.add(
     IntegrationJobAction.incomingMessage,
     {
       type: IntegrationJobAction.incomingMessage,
       data: {
-        integrationType: data.integrationType,
-        integrationIdentifier: data.integrationIdentifier,
-        payload: data.ownerReplayPayload,
+        integrationType: replay.integrationType,
+        integrationIdentifier: replay.integrationIdentifier,
+        payload: replay.payload,
       },
     },
-    { jobId: replayJobId(data.messageId) },
+    { jobId: replayJobId(replay.messageId) },
   )
 }
+
+const replayAsOwnerDelivery = (
+  data: AiHandoverTakeBackJobData,
+): Promise<void> =>
+  enqueueOwnerReplay({
+    integrationType: data.integrationType,
+    integrationIdentifier: data.integrationIdentifier,
+    messageId: data.messageId,
+    payload: data.ownerReplayPayload,
+  })
 
 const readCurrent = (
   data: AiHandoverTakeBackJobData,
@@ -258,16 +364,22 @@ const readCurrent = (
 /**
  * Takes the thread at the version the job was queued for. Resolves the thread
  * version (`threadControlUpdatedAt`, ISO) this app now holds it at, or `null`
- * when it does not. A newer event (the AI handing back, a partner taking over)
- * wins and nothing is taken. A refusal a retry cannot fix resolves `null`,
- * except when a concurrent take of the same burst already got us the thread:
- * then it is ours and the message must still be replayed. A retryable channel
- * error rethrows so the job retries.
+ * when it does not. The policy of the identity may refuse first (a clear other
+ * owner, or a routing state that cannot take). A newer event (the AI handing
+ * back, a partner taking over) wins and nothing is taken. A refusal a retry
+ * cannot fix resolves `null`, except when a concurrent take of the same burst
+ * already got us the thread: then it is ours and the message must still be
+ * replayed. A retryable channel error rethrows so the job retries.
  */
 const takeThread = async (
   data: AiHandoverTakeBackJobData,
   identity: AiAgentIdentity,
+  current: NonNullable<CurrentThreadState>,
 ): Promise<TakenThread | null> => {
+  const policy = TAKE_POLICIES[identity.kind]
+  if (!(await policy.authorize(data, current))) {
+    return null
+  }
   try {
     const snapshot = await requestThreadControlAction({
       workspaceId: data.workspaceId,
@@ -278,6 +390,9 @@ const takeThread = async (
       expectedThreadControlUpdatedAt: data.threadControlUpdatedAt
         ? new Date(data.threadControlUpdatedAt)
         : null,
+      ...(policy.recoveryReason
+        ? { recoveryReason: policy.recoveryReason }
+        : {}),
     })
     // Owned through OUR take. An owned snapshot from anything else (the AI
     // handing the thread back between the read and the take, whose hand-back
@@ -290,10 +405,11 @@ const takeThread = async (
     if (!isPermanentThreadControlFailure(err)) {
       throw err
     }
-    const current = await readCurrent(data)
-    if (resolveStage(current, identity) === "replay") {
-      return { version: current?.threadControlUpdatedAt?.toISOString() ?? null }
+    const latest = await readCurrent(data)
+    if (resolveStage(latest, identity) === "replay") {
+      return { version: latest?.threadControlUpdatedAt?.toISOString() ?? null }
     }
+    await policy.onRefused(data, err)
     logger.warn(
       { err, contactInboxId: data.contactInboxId },
       "AI take-back was refused; the AI keeps the thread and the bot stays silent",
@@ -403,7 +519,8 @@ export async function runAiHandoverTakeBack(
     await finishReplay(data, identity, threadVersion, persistJobData)
     return
   }
-  const taken = await takeThread(data, identity)
+  // `stage === "take"` implies a current state (resolveStage returned non-null).
+  const taken = current ? await takeThread(data, identity, current) : null
   if (taken) {
     await finishReplay(data, identity, taken.version, persistJobData)
   }

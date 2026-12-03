@@ -38,6 +38,7 @@ export type ApiRateLimitScope =
   | "external-agent-preauth"
   | "external-agent"
   | "meta-business-agent-test"
+  | "meta-business-agent-tool-run"
 
 type ApiRateLimitInput = {
   scope: ApiRateLimitScope

@@ -1230,9 +1230,46 @@ chatbotx inboxes store-connection list <inboxId>          # Products/opening-hou
 chatbotx inboxes store-connection update <inboxId>        # Connect the store (PUT; needs a visible product; takes tens of seconds)
 chatbotx inboxes store-connection delete <inboxId>        # Disconnect; the token stops working at once
 chatbotx inboxes test-message add <inboxId> --message <text> [--conversationId <id>]   # Try the agent as a customer; 60/hour per inbox
-chatbotx inboxes enabled update <inboxId>                 # Turn the agent on for everyone (PUT)
+chatbotx inboxes enabled update <inboxId> [--audience everyone|testNumbersOnly]   # Turn the agent on (PUT); without --audience the number keeps its current audience
 chatbotx inboxes enabled delete <inboxId>                 # Turn it off; conversations it held return to the bot on the customer's next message
+chatbotx inboxes setup-summary list <inboxId>             # Counts for the optional setup; a failing part is {state: unavailable}
+chatbotx inboxes audience list <inboxId>                  # Who the agent answers + the test list
+chatbotx inboxes audience update <inboxId> --audience everyone|testNumbersOnly
+chatbotx inboxes test-number add <inboxId> --phoneNumber <+84...> | --bsuid <id>   # Exactly one; a repeat returns alreadyPresent
+chatbotx inboxes test-number delete <inboxId> <testNumberId>
+chatbotx inboxes no-reply-chats list <inboxId>            # [--outcome pending|autoTaken|flagged --cursor --limit] test-only chats with no reply seen
+chatbotx inboxes behaviour list <inboxId>
+chatbotx inboxes behaviour update <inboxId> --releaseAfterHandoff <bool> --handoffMessage <json> --followUp <json> --neverSayPhrases <json>   # Send at least one
+chatbotx inboxes websites list <inboxId>
+chatbotx inboxes website add <inboxId> --crawl wholeSite|onlyTheseUrls --url <https url> [--urls <json>]   # Public https only
+chatbotx inboxes websites update <inboxId> <websiteId> --crawl --url [--urls]   # PUT: send every field
+chatbotx inboxes website delete <inboxId> <websiteId>
+chatbotx inboxes files list <inboxId>
+chatbotx inboxes upload add <inboxId> --fileName <name.pdf> --sizeBytes <n>   # Returns uploadUrl: PUT the bytes within 5 minutes
+chatbotx inboxes complete add <inboxId> <uploadId>        # Starts sending the file to Meta (202); then poll `inboxes upload get`
+chatbotx inboxes upload get <inboxId> <uploadId>
+chatbotx inboxes upload delete <inboxId> <uploadId>       # Clears a failed upload that never reached Meta (no Meta file); anything else is refused
+chatbotx inboxes check add <inboxId> <uploadId>           # Settles an outcomeUnknown upload by listing Meta's files
+chatbotx inboxes file delete <inboxId> <fileId>
+chatbotx inboxes connectors list <inboxId>
+chatbotx inboxes connector get|delete <inboxId> <connectorId>
+chatbotx inboxes connector add <inboxId> --name --description --baseUrl --protocol http|mcp --auth <json>   # Secrets are write-only
+chatbotx inboxes connectors update <inboxId> <connectorId> --description --baseUrl --userAuthInjection --requiresCertificate
+chatbotx inboxes credentials update <inboxId> <connectorId> --credentials <json>   # Replaces the WHOLE credential set
+chatbotx inboxes certificate update <inboxId> <connectorId> --clientCertificate <pem> --clientKey <pem> [--caCertificate <pem>]
+chatbotx inboxes tool-refresh add <inboxId> <connectorId> # MCP only; sync: ready|pending|error
+chatbotx inboxes logs list <inboxId> <connectorId> --view events|summary [--since --until --toolId --limit --topN --includeStats true]   # Full-access token only
+chatbotx inboxes tools list <inboxId> <connectorId>
+chatbotx inboxes tool get|delete <inboxId> <connectorId> <toolId>
+chatbotx inboxes tool add <inboxId> <connectorId> --name --description --request <json> --requiresUserAuth <bool>   # Not for MCP or the store connection
+chatbotx inboxes tools update <inboxId> <connectorId> <toolId> [--name --description --request --requiresUserAuth]
+chatbotx inboxes test-run add <inboxId> <connectorId> <toolId> --input <json>   # Calls the real service once; full-access token; 20/min per inbox; never retried
+chatbotx inboxes steps list <inboxId> <conversationId>    # Why the agent answered a test chat; full-access token only
+chatbotx inboxes budget list <inboxId>                    # Usage limits of the business portfolio (+ version)
+chatbotx inboxes budget update <inboxId> --expectedVersion <v> --budgets <json>   # Replaces the whole list
 ```
+
+Diagnostic data (`logs`, `test-run`, `steps`) can hold customer data or tokens: a `read_only` token is refused even on a GET, nothing is cached or replayed for an `Idempotency-Key`, and each text field is cut at 64 KB (`truncated: true`). Deletes stay allowed on a trial-expired workspace.
 
 ### Conversation thread control (scope `inbox`)
 

@@ -35,6 +35,35 @@ export const CHECKLIST = {
   instructions: { active: 1, inReview: 1, blocked: 0 },
   storeConnection: { status: "notConnected" },
 }
+export const setupSummary = (overrides: Record<string, unknown> = {}) => ({
+  audience: { state: "ready", audience: "testNumbersOnly" },
+  testNumbers: { state: "ready", count: 2, max: 20 },
+  behaviour: {
+    state: "ready",
+    releaseAfterHandoff: true,
+    followUp: "off",
+    neverSayCount: 0,
+  },
+  websites: {
+    state: "ready",
+    total: 0,
+    reading: 0,
+    stillReading: 0,
+    ready: 0,
+    failed: 0,
+  },
+  files: { state: "ready", count: 0 },
+  connections: { state: "ready", count: 0, withProblems: 0 },
+  noReplySeen: {
+    state: "ready",
+    pending: 0,
+    autoTaken7d: 0,
+    flagged: 0,
+    monitoring: "available",
+  },
+  checkedAt: new Date(),
+  ...overrides,
+})
 export const overview = (status: string, withChecklist = true) => ({
   status,
   unavailableReason: null,
@@ -65,6 +94,10 @@ export const panelHarness = () => {
     })
   const setOverview = (status: string, withChecklist = true) => {
     state.queries["mba.get"] = { data: overview(status, withChecklist) }
+    state.queries["mba.getSetupSummary"] = { data: setupSummary() }
+  }
+  const setSummary = (overrides: Record<string, unknown>) => {
+    state.queries["mba.getSetupSummary"] = { data: setupSummary(overrides) }
   }
   const buttonsByText = (text: string) =>
     Array.from(container.querySelectorAll("button")).filter((button) =>
@@ -121,6 +154,8 @@ export const panelHarness = () => {
   beforeEach(() => {
     vi.clearAllMocks()
     resetState()
+    // "Tried the test chat" is remembered in the browser: not across tests.
+    window.localStorage.clear()
     document.body.appendChild(container)
     root = createRoot(container)
   })
@@ -134,6 +169,7 @@ export const panelHarness = () => {
     container,
     render,
     setOverview,
+    setSummary,
     buttonsByText,
     buttonByText,
     click,

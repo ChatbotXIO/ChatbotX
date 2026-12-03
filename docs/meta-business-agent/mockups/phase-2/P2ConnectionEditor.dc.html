@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connection editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}
+button,input,select,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 960px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="ce-h" style="width: 620px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 8px 24px"><h2 id="ce-h" style="margin: 0; font-size: 18px; font-weight: 600">Edit connection</h2></div>
+
+<div style="padding: 8px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Name<input value="order_status" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px; font-weight: 400"><span style="font-size: 12px; color: #52525b; font-weight: 400">Letters, numbers and _ only</span></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Type<select disabled style="height: 40px; border: 1px solid #e4e4e7; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #f4f4f5"><option>HTTP API</option></select><span style="font-size: 12px; color: #52525b; font-weight: 400">Can't change after creating</span></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">What it does (the AI reads this)<textarea rows="2" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 400; resize: none">Looks up a customer's order status by order number.</textarea></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Base URL<input value="https://api.bananashoes.com.br" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px; font-weight: 400"><span style="font-size: 12px; color: #52525b; font-weight: 400">https on the public internet only</span></label>
+</div>
+
+<div style="margin: 6px 24px 0 24px; border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; font-weight: 600">Sign-in</span><span style="font-size: 13px; color: #52525b">API key · header X-Api-Key: Key ••••••••</span></div>
+<button type="button" style="align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Replace credentials…</button>
+<div style="border-top: 1px dashed #e4e4e7; padding-top: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #52525b">REPLACE CREDENTIALS (opened)</span>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Sign-in type<select style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #ffffff"><option>API key</option><option>OAuth client credentials</option><option>None</option></select></label>
+<div style="display: grid; grid-template-columns: 110px 1fr 80px 1fr; gap: 6px; font-size: 12px; color: #52525b; font-weight: 600"><span>Send in</span><span>Name</span><span>Prefix</span><span>Value</span></div>
+<div style="display: grid; grid-template-columns: 110px 1fr 80px 1fr; gap: 6px">
+<select aria-label="Send in" style="height: 36px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 13px; background: #ffffff"><option>Header</option></select>
+<input aria-label="Name" value="X-Api-Key" style="height: 36px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 13px">
+<input aria-label="Prefix" value="Key " style="height: 36px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 13px">
+<input aria-label="Value" type="password" placeholder="New value" style="height: 36px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 13px">
+</div>
+<span role="note" style="font-size: 12px; color: #92400e">This replaces all keys for this connection. Any key you don't list here is removed.</span>
+</div>
+</div>
+
+<details style="margin: 10px 24px 0 24px; font-size: 13px"><summary style="cursor: pointer; font-weight: 600">Advanced</summary>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; color: #3f3f46">
+<span>Client certificate (mTLS): CN=api-client · expires 12 Jan 2027 · <a href="#">Replace certificate</a></span>
+<span>Pass the customer's sign-in to your API: off · <a href="#">Set up</a></span>
+</div>
+</details>
+
+<div style="margin-top: 14px; padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: space-between">
+<button type="button" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #fecaca; background: #ffffff; color: #b91c1c; font-size: 14px">Delete connection</button>
+<div style="display: flex; gap: 10px">
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Cancel</button>
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Save</button>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

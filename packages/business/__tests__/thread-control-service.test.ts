@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   enqueueIntegrationJob: vi.fn(),
   loggerWarn: vi.fn(),
   bulkUpdateTracking: vi.fn(),
+  clearWatch: vi.fn(),
 }))
 
 vi.mock("../src/contact-inbox/service", () => ({
@@ -37,6 +38,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     setStandbyThreadOwnerExpiresAt: mocks.setStandbyThreadOwnerExpiresAt,
     promoteStandbyToOwnerDelivery: mocks.promoteStandbyToOwnerDelivery,
   },
+  contactInboxAiReplyWatchRepository: { clear: mocks.clearWatch },
   inboxRepository: { touchThreadControlSeen: mocks.touchThreadControlSeen },
   createMessageRepository: mocks.createMessageRepository,
 }))
@@ -118,6 +120,7 @@ beforeEach(() => {
   mocks.touchThreadControlSeen.mockResolvedValue(true)
   mocks.enqueueIntegrationJob.mockResolvedValue(undefined)
   mocks.bulkUpdateTracking.mockResolvedValue(null)
+  mocks.clearWatch.mockResolvedValue(null)
 })
 
 describe("threadControlService.recordEvent — lastMessageAt bump", () => {
@@ -231,6 +234,9 @@ describe("threadControlService.recordEvent", () => {
       // New standby session (the thread was `owned` before): any stale expiry is
       // cleared rather than inherited.
       threadOwnerExpiresAt: null,
+      // A Meta handover that names the owner is evidence; no automatic take stored.
+      ownerRoleProvenance: { source: "metaEvent", observedAt: occurredAt },
+      recovery: null,
       occurredAt,
     })
     expect(result).toMatchObject({ eventApplied: true, stateChanged: true })
@@ -1979,6 +1985,8 @@ describe("threadControlService.resolveCurrentState", () => {
       previousOwnerAppId: null,
       previousOwnerRole: null,
       threadControlUpdatedAt: ago(HOUR),
+      recovery: null,
+      ownerEvidence: { role: null, source: null, observedAt: null },
     })
     expect(mocks.findModelByIdForWorkspace).toHaveBeenCalledWith({
       id: "ci-1",
@@ -2069,6 +2077,49 @@ describe("threadControlService.resolveCurrentState", () => {
     await expect(
       threadControlService.resolveCurrentState(input),
     ).resolves.toBeNull()
+  })
+
+  describe("ownerEvidence: the last observed owner an automatic take is decided on", () => {
+    const observedAt = ago(2 * HOUR)
+
+    test("carries the role with how it was learned and when", async () => {
+      mocks.findModelByIdForWorkspace.mockResolvedValue(
+        makeContactInbox({
+          threadControlState: "standby",
+          threadOwnerRole: "customer_service",
+          threadOwnerRoleSource: "metaEvent",
+          threadOwnerRoleObservedAt: observedAt,
+          threadControlUpdatedAt: ago(HOUR),
+        }),
+      )
+
+      await expect(
+        threadControlService.resolveCurrentState(input),
+      ).resolves.toMatchObject({
+        ownerEvidence: {
+          role: "customer_service",
+          source: "metaEvent",
+          observedAt,
+        },
+      })
+    })
+
+    test("a role with no provenance is no evidence (a row without a source is unknown)", async () => {
+      mocks.findModelByIdForWorkspace.mockResolvedValue(
+        makeContactInbox({
+          threadControlState: "standby",
+          threadOwnerRole: "ai_agent",
+          threadControlUpdatedAt: ago(HOUR),
+        }),
+      )
+
+      await expect(
+        threadControlService.resolveCurrentState(input),
+      ).resolves.toMatchObject({
+        ownerRole: "ai_agent",
+        ownerEvidence: { role: null, source: null, observedAt: null },
+      })
+    })
   })
 })
 
@@ -3251,5 +3302,78 @@ describe("threadControlService.recordInboundDelivery - unnamed standby owner", (
     })
 
     expect(resolver).not.toHaveBeenCalled()
+  })
+})
+
+describe("threadControlService.requestAction - reply watch", () => {
+  const take = (
+    recoveryReason?: "agentOff",
+    isStale = false,
+    aiReplyWatchOutcome: "pending" | "flagged" | null = "pending",
+  ) => {
+    mocks.findModelByIdForWorkspace.mockResolvedValue(
+      makeContactInbox({ aiReplyWatchOutcome }),
+    )
+    mocks.applyThreadControlTransition.mockResolvedValue(
+      isStale ? null : appliedRow("taken", null, NOW),
+    )
+    return threadControlService.requestAction({
+      workspaceId: "ws-1",
+      contactInboxId: "ci-1",
+      conversationId: "conv-1",
+      action: "take",
+      applyOnChannel: () => Promise.resolve({ ownerRole: null }),
+      ...(recoveryReason ? { recoveryReason } : {}),
+    })
+  }
+
+  test("a human take clears a pending or flagged watch (generation bump)", async () => {
+    await take()
+    expect(mocks.clearWatch).toHaveBeenCalledWith({
+      id: "ci-1",
+      workspaceId: "ws-1",
+      fromOutcomes: ["pending", "flagged"],
+    })
+  })
+
+  test("a take on a thread with no watch costs no clear query", async () => {
+    await take(undefined, false, null)
+    expect(mocks.clearWatch).not.toHaveBeenCalled()
+  })
+
+  test("an automatic take leaves the watch to its own job", async () => {
+    await take("agentOff")
+    expect(mocks.clearWatch).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "release",
+    "pass",
+  ] as const)("a %s never clears it", async (action) => {
+    mocks.findModelByIdForWorkspace.mockResolvedValue(makeContactInbox())
+    mocks.applyThreadControlTransition.mockResolvedValue(
+      appliedRow(action === "release" ? "released" : "passed", null, NOW),
+    )
+    await threadControlService.requestAction({
+      workspaceId: "ws-1",
+      contactInboxId: "ci-1",
+      conversationId: "conv-1",
+      action,
+      applyOnChannel: () => Promise.resolve({ ownerRole: null }),
+    })
+    expect(mocks.clearWatch).not.toHaveBeenCalled()
+  })
+
+  test("a stale take (a newer event won) clears nothing", async () => {
+    await take(undefined, true)
+    expect(mocks.clearWatch).not.toHaveBeenCalled()
+  })
+
+  test("a failure while clearing is logged and never fails the take", async () => {
+    mocks.clearWatch.mockRejectedValue(new Error("db down"))
+    await expect(take()).resolves.toMatchObject({
+      threadControlLastEvent: "taken",
+    })
+    expect(mocks.loggerWarn).toHaveBeenCalled()
   })
 })

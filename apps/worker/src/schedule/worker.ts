@@ -9,6 +9,12 @@ import { logger } from "../lib/logger"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { runWorker } from "../lib/shutdown"
 import {
+  clearExpiredReplyWatchOutcomes,
+  recoverStaleReplyWatches,
+} from "../meta-business-agent/reply-watch-sweeps"
+import { recoverTemporaryFiles } from "../temporary-file/recovery"
+import { purgeTemporaryFiles } from "../temporary-file/retention"
+import {
   cleanupTriggerExecutions,
   scanDateTimeTriggers,
 } from "../trigger/datetime-trigger-scanner"
@@ -344,6 +350,27 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.sweepStaleWhatsappCalls:
               await sweepStaleWhatsappCalls()
+              return
+
+            // Not workspace-scoped: sweeps every workspace's temporary files;
+            // each row's destination call runs behind its own blocked-owner guard.
+            case ScheduleJobData.recoverTemporaryFiles:
+              await recoverTemporaryFiles()
+              return
+
+            case ScheduleJobData.purgeTemporaryFiles:
+              await purgeTemporaryFiles()
+              return
+
+            // Meta Business Agent test-only mode: re-queues the job of a stale
+            // "no reply seen" watch.
+            case ScheduleJobData.recoverStaleReplyWatches:
+              await recoverStaleReplyWatches()
+              return
+
+            // Clears the old `autoTaken` reply-watch outcomes.
+            case ScheduleJobData.clearExpiredReplyWatchOutcomes:
+              await clearExpiredReplyWatchOutcomes()
               return
 
             case ScheduleJobData.refreshChannelTokens:

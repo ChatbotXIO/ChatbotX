@@ -1,5 +1,5 @@
 import { delay, HttpResponse, http } from "msw"
-import { describe, expect, test } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 import { z } from "zod"
 import { MetaBusinessAgentException } from "../src/exception"
 import { metaBusinessAgentClient } from "../src/lib/http-client"
@@ -275,5 +275,149 @@ describe("metaBusinessAgentClient", () => {
       }),
     )
     expect(calls).toBe(1)
+  })
+})
+
+describe("metaBusinessAgentClient non-JSON bodies and query", () => {
+  test("sends a string body with its own content type and no JSON encoding", async () => {
+    let received: { type: string | null; text: string } | undefined
+    server.use(
+      http.post(entityUrl("raw"), async ({ request }) => {
+        received = {
+          type: request.headers.get("content-type"),
+          text: await request.text(),
+        }
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+    await metaBusinessAgentClient.request(okSchema, {
+      ...base,
+      method: "post",
+      path: "raw",
+      body: "a=1",
+      headers: { "Content-Type": "text/plain" },
+    })
+    expect(received).toEqual({ type: "text/plain", text: "a=1" })
+  })
+
+  test("a caller header can never replace the Authorization header", async () => {
+    let authorization: string | null = null
+    server.use(
+      http.post(entityUrl("raw"), ({ request }) => {
+        authorization = request.headers.get("authorization")
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+    await metaBusinessAgentClient.request(okSchema, {
+      ...base,
+      method: "post",
+      path: "raw",
+      body: "x",
+      headers: { Authorization: "Bearer attacker" },
+    })
+    expect(authorization).toBe(`Bearer ${ACCESS_TOKEN}`)
+  })
+
+  test("sends a streamed body with duplex half", async () => {
+    let text = ""
+    server.use(
+      http.post(entityUrl("stream"), async ({ request }) => {
+        text = await request.text()
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("ab"))
+        controller.enqueue(new TextEncoder().encode("cd"))
+        controller.close()
+      },
+    })
+    await metaBusinessAgentClient.request(okSchema, {
+      ...base,
+      method: "post",
+      path: "stream",
+      body: stream,
+      duplex: "half",
+    })
+    expect(text).toBe("abcd")
+  })
+
+  test("leaves undefined query values out and encodes the rest", async () => {
+    let search = ""
+    server.use(
+      http.get(entityUrl("q"), ({ request }) => {
+        search = new URL(request.url).search
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+    await metaBusinessAgentClient.request(okSchema, {
+      ...base,
+      method: "get",
+      path: "q",
+      searchParams: { a: "x y", b: undefined, c: 0, d: false },
+    })
+    expect(search).toBe("?a=x+y&c=0&d=false")
+  })
+
+  test("a JSON call is unchanged: JSON body and content type, no query", async () => {
+    let received:
+      | { type: string | null; body: unknown; search: string }
+      | undefined
+    server.use(
+      http.post(entityUrl("json"), async ({ request }) => {
+        received = {
+          type: request.headers.get("content-type"),
+          body: await request.json(),
+          search: new URL(request.url).search,
+        }
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+    await metaBusinessAgentClient.request(okSchema, {
+      ...base,
+      method: "post",
+      path: "json",
+      json: { a: 1 },
+    })
+    expect(received).toEqual({
+      type: "application/json",
+      body: { a: 1 },
+      search: "",
+    })
+  })
+})
+
+describe("metaBusinessAgentClient network failures", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  // undici's shape; ky wraps it in a NetworkError, which the client must see through.
+  const failWith = (code: string) =>
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(
+      new TypeError("fetch failed", {
+        cause: Object.assign(new Error(`connect ${code}`), { code }),
+      }),
+    )
+
+  test.each([
+    ["ECONNREFUSED", false],
+    ["ENOTFOUND", false],
+    ["EAI_AGAIN", false],
+    ["ECONNRESET", true],
+  ])("a %s failure is outcomeUnknown=%s", async (code, unknown) => {
+    failWith(code)
+    const error = await capture(
+      metaBusinessAgentClient.request(okSchema, {
+        ...base,
+        method: "post",
+        path: "ping",
+        json: {},
+      }),
+    )
+    expect(error).toBeInstanceOf(MetaBusinessAgentException)
+    expect(error).toMatchObject({
+      code: "unavailable",
+      outcomeUnknown: unknown,
+    })
   })
 })

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handover and follow-up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+button,input,select,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 880px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="bh-h" style="width: 600px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 6px 24px">
+<h2 id="bh-h" style="margin: 0; font-size: 18px; font-weight: 600">Handover and follow-up<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></h2>
+</div>
+
+<div style="padding: 12px 24px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="bh-take" style="font-size: 14px; font-weight: 600">Let go after handoff</label>
+<span style="font-size: 13px; color: #52525b; line-height: 1.45">When the AI can't help, it hands the chat to your team.</span>
+<span style="font-size: 12px; color: #92400e; line-height: 1.45">If off: the AI keeps the chat after its handoff message; your team must take over from Inbox.</span>
+</div>
+<input id="bh-take" type="checkbox" checked role="switch" style="width: 40px; height: 22px">
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">Handoff message</span>
+<span style="font-size: 13px; color: #52525b">What the customer sees when the AI hands the chat over.</span>
+<label style="display: flex; gap: 8px; font-size: 14px"><input type="radio" name="hm">Meta's default message</label>
+<label style="display: flex; gap: 8px; font-size: 14px"><input type="radio" name="hm">Let the AI write it for each chat</label>
+<label style="display: flex; gap: 8px; font-size: 14px"><input type="radio" name="hm" checked>Your own message</label>
+<label for="bh-msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your handoff message</label>
+<textarea id="bh-msg" rows="2" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 10px 12px; font-size: 14px; resize: none">A teammate will reply here shortly. Thanks for waiting!</textarea>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="bh-fu" style="font-size: 14px; font-weight: 600">Follow-up</label>
+<span style="font-size: 13px; color: #52525b">If a customer stops replying, the AI follows up after the time you pick.</span>
+</div>
+<input id="bh-fu" type="checkbox" checked role="switch" style="width: 40px; height: 22px">
+</div>
+<div style="display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px">
+<label for="bh-delay" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Wait before following up</label>
+<select id="bh-delay" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 10px; font-size: 14px; background: #ffffff"><option>After 1 hour</option></select>
+<label for="bh-fum" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Follow-up message</label>
+<input id="bh-fum" placeholder="Optional message, e.g. Still there?" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+<span style="font-size: 12px; color: #52525b">Turning follow-up off clears its time and message at Meta — you'll set them again next time.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">Phrases to avoid</span>
+<span style="font-size: 13px; color: #52525b">If a reply contains one of these exact phrases, the AI does not send that reply.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e4e4e7; border-radius: 999px; padding: 4px 6px 4px 10px; font-size: 13px">guaranteed refund<button type="button" aria-label="Remove guaranteed refund" style="width: 22px; height: 22px; border: 0; background: transparent; cursor: pointer">×</button></span>
+<span style="display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e4e4e7; border-radius: 999px; padding: 4px 6px 4px 10px; font-size: 13px">free shipping worldwide<button type="button" aria-label="Remove free shipping worldwide" style="width: 22px; height: 22px; border: 0; background: transparent; cursor: pointer">×</button></span>
+</div>
+<label for="bh-ph" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Add a phrase</label>
+<input id="bh-ph" placeholder="Add a phrase and press Enter" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+</div>
+</div>
+
+<div style="padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: flex-end; gap: 10px">
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Cancel</button>
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Save</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

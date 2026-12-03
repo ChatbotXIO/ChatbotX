@@ -1,0 +1,10 @@
+[
+  {
+    "id": "<id>",
+    "consumer_phone_number": "<phone>"
+  },
+  {
+    "id": "<id>",
+    "consumer_bsuid": "<bsuid>"
+  }
+]

@@ -24,6 +24,7 @@ const workerState = vi.hoisted(() => ({
   updateContactAvatar: vi.fn(async () => undefined),
   captureContactProfileSnapshot: vi.fn(async () => undefined),
   processContactInfoCapture: vi.fn(async () => undefined),
+  processTemporaryFileDeliveryJob: vi.fn(async () => undefined),
   receiveComment: vi.fn(async () => undefined),
   handleMessageStatus: vi.fn(async () => undefined),
   contactMarkAsRead: vi.fn(async () => undefined),
@@ -82,6 +83,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
       leaderboard: "leaderboard",
       contactInfoCapture: "contactInfoCapture",
       postPublish: "postPublish",
+      temporaryFileDelivery: "temporaryFileDelivery",
     },
   },
   closeAllQueueEvents: vi.fn(async () => undefined),
@@ -123,7 +125,17 @@ vi.mock("../src/env", () => ({
     LEADERBOARD_WORKER_CONCURRENCY: 10,
     CONTACT_INFO_CAPTURE_CONCURRENCY: 2,
     CONTACT_INFO_CAPTURE_JOBS_PER_SECOND: 20,
+    TEMPORARY_FILE_DELIVERY_CONCURRENCY: 2,
+    TEMPORARY_FILE_DELIVERY_MAX_PER_MINUTE: 30,
   },
+}))
+
+vi.mock("../src/temporary-file/errors", () => ({
+  logDeliveryJobFailed: vi.fn(),
+}))
+
+vi.mock("../src/temporary-file/process-job", () => ({
+  processTemporaryFileDeliveryJob: workerState.processTemporaryFileDeliveryJob,
 }))
 
 vi.mock("../src/lib/bootstrap", () => ({
@@ -195,7 +207,7 @@ vi.mock("../src/zalo-personal/start", () => ({
 // Importing the worker module boots it exactly once (ESM module cache).
 await import("../src/low/worker")
 await vi.waitFor(() => {
-  expect(workerState.capturedWorkers).toHaveLength(5)
+  expect(workerState.capturedWorkers).toHaveLength(6)
 })
 
 describe("low worker process boot", () => {
@@ -224,7 +236,7 @@ describe("low worker process boot", () => {
   })
 
   test("boots the low Worker at the env-tunable concurrency plus the dedicated profileSnapshot and leaderboard Workers", () => {
-    expect(workerState.capturedWorkers).toHaveLength(5)
+    expect(workerState.capturedWorkers).toHaveLength(6)
     expect(workerState.capturedWorkers[0]?.queueName).toBe("low")
     expect(workerState.capturedWorkers[0]?.options.concurrency).toBe(30)
     expect(workerState.capturedWorkers[1]?.queueName).toBe("profileSnapshot")
@@ -232,6 +244,26 @@ describe("low worker process boot", () => {
     expect(workerState.capturedWorkers[2]?.options.concurrency).toBe(10)
     expect(workerState.capturedWorkers[3]?.queueName).toBe("contactInfoCapture")
     expect(workerState.capturedWorkers[4]?.queueName).toBe("postPublish")
+    expect(workerState.capturedWorkers[5]?.queueName).toBe(
+      "temporaryFileDelivery",
+    )
+  })
+
+  test("the temporaryFileDelivery Worker is small and carries the global per-minute limiter", () => {
+    const worker = workerState.capturedWorkers[5]
+
+    expect(worker?.options.concurrency).toBe(2)
+    expect(worker?.options.limiter).toEqual({ max: 30, duration: 60_000 })
+  })
+
+  test("routes a temporaryFileDelivery job to its handler", async () => {
+    const job = { data: { type: "upload", data: { workspaceId: "ws-9" } } }
+
+    await workerState.capturedWorkers[5]?.processor(job)
+
+    expect(workerState.processTemporaryFileDeliveryJob).toHaveBeenCalledWith(
+      job,
+    )
   })
 
   test("the contactInfoCapture Worker is small and rate limited", () => {
@@ -322,7 +354,7 @@ describe("low worker process boot", () => {
     await vi.waitFor(() => {
       expect(exit).toHaveBeenCalledWith(0)
     })
-    expect(workerState.workerClose).toHaveBeenCalledTimes(5)
+    expect(workerState.workerClose).toHaveBeenCalledTimes(6)
     exit.mockRestore()
   })
 

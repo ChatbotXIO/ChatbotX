@@ -15,6 +15,7 @@ import {
 import { getWhatsappClient } from "../client"
 import {
   parseHandoverEvent,
+  readProviderTimestamp,
   type ThreadControlJobPayload,
   threadControlPayloadKinds,
   toOwnerDeliveryRaw,
@@ -206,9 +207,15 @@ const resolveThreadControlEvent = (
   // app takes the thread back (Meta does not resend it): the same delivery,
   // rewrapped from `standby` into a regular `messages` one.
   const ownerRaw = toOwnerDeliveryRaw(receivePayload.data.raw)
+  const providerTimestamp = readProviderTimestamp(
+    receivePayload.data.message.timestamp,
+  )
   return {
     kind: "standbyMessage",
     receivePayload: receivePayload.data,
+    ...(providerTimestamp
+      ? { providerTimestamp: new Date(providerTimestamp) }
+      : {}),
     ...(ownerRaw
       ? {
           ownerReplayPayload: { ...receivePayload.data, raw: ownerRaw },

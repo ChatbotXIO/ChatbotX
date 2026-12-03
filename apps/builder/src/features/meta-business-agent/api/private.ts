@@ -5,19 +5,15 @@ import {
   possibleErrorsOnMetaBusinessAgentStoreConnection,
   possibleErrorsOnMetaBusinessAgentWrite,
 } from "@/lib/orpc/orpc-error-helper"
-import {
-  workspaceAuthorizedMidddleware,
-  workspacePermissionMiddleware,
-} from "@/middlewares/auth"
+import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import { metaBusinessAgentOperations as operations } from "../lib/operations"
 import { setRetryAfterOnError } from "../lib/set-retry-after"
 import {
   agentOverviewResource,
-  inboxIdShape,
   metaBusinessAgentPrivateInboxRequest,
-  workspaceIdShape,
 } from "../schema/agent"
+import { enableShape } from "../schema/audience"
 import {
   businessInfoPatchShape,
   businessInfoResource,
@@ -38,22 +34,21 @@ import {
 } from "../schema/knowledge"
 import { storeConnectionResource } from "../schema/store-connection"
 import { sendTestMessageShape, testReplyResource } from "../schema/test-message"
+import {
+  BASE,
+  inWorkspace,
+  inWorkspaceInbox,
+  superAdminOnly,
+  tags,
+} from "./private-base"
+import { metaBusinessAgentConnectorsPrivateRouter } from "./private-connectors"
+import { metaBusinessAgentSetupPrivateRouter } from "./private-setup"
 
-// The agent tab's session procedures: the same operations as the public API.
-// Every member may read; changing anything is a super admin's action (the
-// token-based public API has no member roles: its `full` token is the
-// equivalent).
 const api = authorizedAPI.use(setRetryAfterOnError)
 
-const BASE = "/workspaces/{workspaceId}/inboxes/{inboxId}/meta-business-agent"
-const tags = ["Integrations"]
-
-const inWorkspaceInbox = { ...workspaceIdShape, ...inboxIdShape }
-
-const inWorkspace = (input: { workspaceId: string }) => input.workspaceId
-const superAdminOnly = workspacePermissionMiddleware("superAdmin")
-
 export const metaBusinessAgentAPIs = {
+  ...metaBusinessAgentSetupPrivateRouter,
+  ...metaBusinessAgentConnectorsPrivateRouter,
   get: api
     .route({
       method: "GET",
@@ -336,12 +331,17 @@ export const metaBusinessAgentAPIs = {
       summary: "Turn on a number's Meta AI agent",
       tags,
     })
-    .input(metaBusinessAgentPrivateInboxRequest)
+    .input(z.object({ ...inWorkspaceInbox, ...enableShape }))
     .output(agentOverviewResource)
     .errors(possibleErrorsOnMetaBusinessAgentRollout)
     .use(workspaceAuthorizedMidddleware, inWorkspace)
     .use(superAdminOnly, inWorkspace)
-    .handler(({ input }) => operations.enable(input)),
+    .handler(({ input }) =>
+      operations.enable(
+        { workspaceId: input.workspaceId, inboxId: input.inboxId },
+        input.audience,
+      ),
+    ),
 
   disable: api
     .route({

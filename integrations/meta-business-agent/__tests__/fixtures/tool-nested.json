@@ -1,0 +1,59 @@
+{
+  "id": "<id>",
+  "name": "echo_order",
+  "description": "Echo an order lookup for probe",
+  "request_definition": {
+    "method": "POST",
+    "path": "/anything/{orderId}",
+    "path_parameters": {
+      "orderId": {
+        "type": "string",
+        "description": "Order id"
+      }
+    },
+    "query_parameters": {
+      "lang": {
+        "type": "string",
+        "description": "Language",
+        "required": false,
+        "binding": {
+          "kind": "default",
+          "value": "en"
+        }
+      }
+    },
+    "headers": {
+      "X-Customer": {
+        "type": "string",
+        "description": "Customer phone",
+        "binding": {
+          "kind": "macro",
+          "macro": "WHATSAPP_PHONE_NUMBER"
+        }
+      }
+    },
+    "body": {
+      "content_type": "application/json",
+      "params": {
+        "items": {
+          "type": "array",
+          "description": "Items",
+          "items": "{\"type\":\"object\",\"properties\":{\"qty\":\"{\\\"type\\\":\\\"integer\\\"}\",\"sku\":\"{\\\"type\\\":\\\"string\\\"}\"}}"
+        },
+        "meta": {
+          "type": "object",
+          "description": "Meta",
+          "properties": {
+            "source": "{\"type\":\"string\",\"description\":\"src\"}"
+          }
+        },
+        "note": {
+          "type": "string",
+          "description": "Free note"
+        }
+      },
+      "required": ["note"]
+    }
+  },
+  "user_auth_required": false
+}

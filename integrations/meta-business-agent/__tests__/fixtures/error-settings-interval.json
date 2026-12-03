@@ -1,0 +1,5 @@
+{
+  "title": "JSON Schema Validation Error",
+  "detail": "Your request has violated JSON schema constraint 'enum' for the JSON field 'followup.followup_interval_in_seconds', please check the JSON schema for the JSON field 'followup.followup_interval_in_seconds' and make sure your request is valid for expected : '[0, 300, 900, 1800, 3600, 7200, 28800, 86400]' but got '123'",
+  "status": 400
+}

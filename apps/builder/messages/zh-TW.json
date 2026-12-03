@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner}已將此對話交還給您",
       "selfHandling": "您現在正在處理此對話",
       "takenOver": "您已接管此對話",
+      "botTookOver": "機器人已接管此聊天",
       "released": "對話已釋放",
-      "passed": "對話已轉交給升級處理合作夥伴",
+      "passed": "對話已轉交給其他應用程式",
       "serviceRejected": "訊息未傳送：{owner} 正在處理此對話"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "只有工作區超級管理員可以變更此設定。",
     "done": "完成",
     "checkAgain": "重新檢查",
-    "note": "上線後，Meta AI 會優先回覆新對話。你的團隊可以在 Inbox 中接手任何對話。檔案、網站和進階選項仍在 <manager>WhatsApp Manager</manager> 中管理。",
+    "note": "開啟後，Meta AI 會優先回覆新對話。你的團隊可以在 Inbox 中接手任何對話。帳單和路由在 <manager>WhatsApp Manager</manager> 中管理。",
     "status": {
-      "live": "已上線",
       "off": "已關閉",
-      "testNumbers": "僅限測試號碼",
-      "liveDescription": "正在此號碼上回覆客戶。你的團隊可以在 Inbox 中接手任何對話。",
-      "offDescription": "已設定並測試，但尚未回覆客戶。對回覆滿意後即可上線。",
-      "testNumbersDescription": "僅回覆測試號碼。上線後將回覆所有客戶。",
-      "progress": "已完成 {done}/4",
-      "goLive": "上線",
-      "turnOff": "關閉"
+      "turnOff": "關閉",
+      "onTestNumbers": "已開啟 · 僅限測試號碼",
+      "onEveryone": "已開啟 · 所有人",
+      "essentials": "基本資訊已完成：{done}/{total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "此號碼無法使用 Meta AI",
         "reason": "Meta 表示：「{reason}」",
-        "noReason": "Meta 目前尚未為此號碼提供 Meta AI。"
+        "noReason": "Meta 目前不為此號碼提供 Meta AI。這並非你的設定有問題。請稍後再檢查。",
+        "technicalDetails": "技術詳細資料"
       },
       "noAccess": {
         "title": "無法為此號碼連線 Meta AI",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "無法載入 Meta AI 智慧助理",
         "description": "Meta 沒有回應。請稍後再試。"
+      },
+      "missingEssentials": "請新增下方的基本資訊，讓 AI 能夠更好地回答。你已經可以試用測試聊天了。",
+      "offReady": "可以試用了。在測試聊天中問它幾個問題吧。",
+      "offTried": "接下來，新增你自己的手機號碼，就可以在真實的 WhatsApp 上試用了。",
+      "offWithTesters": "{count, plural, one {已新增 # 個測試號碼} other {已新增 # 個測試號碼}}。開啟後，AI 只會回覆這些號碼。",
+      "onTestNoTesters": "已開啟，但還沒有測試號碼 — 沒有人會收到 AI 回覆。",
+      "onTest": "正在回覆你的 {count, plural, one {# 個測試號碼} other {# 個測試號碼}}。AI 不會回覆其他任何人。",
+      "onTestMember": "正在回覆 {count, plural, one {# 個測試號碼} other {# 個測試號碼}}。",
+      "onEveryone": "正在回覆所有人。傳送一則測試訊息，確認回覆能夠送達。你的團隊可以在 Inbox 中接手。",
+      "instructionsInReview": "Meta 正在審核你的指示。你可以先試試測試聊天。",
+      "onTestUnknownCount": "正在回覆你的測試號碼。AI 不會回覆其他任何人。",
+      "preparingStale": {
+        "title": "Meta 仍在準備中",
+        "description": "Meta 花的時間比平常長。請一分鐘後再檢查。"
       }
     },
     "checklist": {
-      "title": "智慧助理掌握的資訊",
-      "description": "Meta 的 AI 只會根據你在這裡新增的內容回答。",
       "businessInfo": {
         "title": "商家資訊",
         "empty": "告訴智慧助理你的商家是做什麼的",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# 則指示} other {# 則指示}}",
         "active": "{count} 則已生效",
         "inReview": "{count} 則審核中",
-        "blocked": "{count} 則已遭封鎖"
+        "blocked": "{count} 則已遭封鎖",
+        "inReviewHelp": "Meta 正在審核。這可能需要一些時間；你可以先試試測試聊天。",
+        "blockedHelp": "Meta 已將其封鎖。請編輯並刪除電話號碼或 ID 等私人資訊。"
       },
       "storeConnection": {
-        "title": "商店連線",
-        "notConnected": "選填 · 讓智慧助理查詢你的商品和營業時間",
-        "connecting": "連線中…",
-        "connected": "已連線 · 商品和營業時間",
-        "failed": "上次連線嘗試失敗",
-        "disconnecting": "正在中斷連線…"
+        "title": "商店連線"
       }
     },
     "testChat": {
       "title": "試用你的智慧助理",
       "description": "免費。絕不會傳送給客戶。",
       "newChat": "新對話",
+      "newChatConfirm": {
+        "title": "開始新的對話？",
+        "description": "此對話將被清除。",
+        "confirm": "開始新對話"
+      },
       "inputLabel": "以客戶身分傳送訊息",
       "placeholder": "像客戶一樣提問…",
       "starterHours": "你們的營業時間是什麼時候？",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "對於上一個問題，智慧助理會轉交給你的團隊：缺少相關資訊。",
       "handoverOther": "對於上一個問題，智慧助理會轉交給你的團隊。",
       "addBusinessInfo": "新增到商家資訊",
-      "noReply": "智慧助理選擇不回答：{reason}"
+      "steps": {
+        "title": "AI 為什麼這樣回答？",
+        "model": "思考了回覆內容",
+        "tool": "使用了 {toolName}",
+        "toolWithStatus": "使用了 {toolName} — {status}",
+        "statusSuccess": "成功",
+        "statusError": "失敗",
+        "statusTimeout": "逾時",
+        "seconds": "{seconds} 秒",
+        "totalSeconds": "共 {seconds} 秒",
+        "technicalDetails": "技術詳細資料",
+        "rawToolName": "Meta 中的工具名稱",
+        "toolInput": "工具輸入",
+        "toolOutput": "工具輸出",
+        "modelOutput": "模型輸出預覽",
+        "turnId": "輪次 {turnId}",
+        "truncated": "部分文字過長，已被截斷。",
+        "unavailable": "這則回覆沒有可用的詳細資料。",
+        "seeAll": "查看此聊天中的所有步驟",
+        "checkAgain": "重新檢查",
+        "loadMore": "載入更多"
+      },
+      "components": {
+        "previewLabel": "預覽 — 無法點擊",
+        "technicalDetails": "技術詳細資料",
+        "catalog": "商品目錄",
+        "image": "圖片",
+        "video": "影片",
+        "document": "文件",
+        "flow": "開啟 WhatsApp 表單",
+        "unsupported": "無法預覽",
+        "product": "商品",
+        "productCount": "{count, plural, one {# 件商品} other {# 件商品}}",
+        "technical": {
+          "id": "元件 ID",
+          "host": "連結主機",
+          "imageHost": "圖片主機",
+          "flowId": "Flow ID",
+          "productIds": "商品 ID",
+          "originalType": "Meta 傳送的類型"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI 沒有回覆。",
+        "handedOver": "它已將此聊天轉交給你的團隊，因此不再回覆。",
+        "generic": "它選擇不回答這則訊息。",
+        "startNewChat": "開始新的聊天以再次測試"
+      },
+      "addFaqHint": "要解決此問題，請新增涵蓋這個問題的常見問題或指示。"
     },
     "businessInfo": {
       "title": "商家資訊",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "讓 Meta AI 回覆客戶？",
-      "description": "Meta AI 將回覆此號碼上的新對話。你的團隊目前正在處理的對話仍由你們負責。",
-      "descriptionForNumber": "Meta AI 將回覆 <phone>{phoneNumber}</phone> 上的<strong>新</strong>對話。你的團隊目前正在處理的對話仍由你們負責。",
-      "takeOver": "你的團隊可以在 Inbox 中接手任何對話。",
       "visible": "你可以在 Inbox 中看到 Meta AI 的對話。",
       "notVisible": "在需要真人介入之前，你在 Inbox 中看不到 Meta AI 的對話。",
       "turnOnVisibility": "在 Business Suite 中開啟可見度",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → 你的帳號 → Conversation routing",
-      "pauses": "Meta AI 正在處理的對話中，流程、關鍵字和 AI 智慧助理會暫停。群發訊息仍會傳送。",
-      "billing": "Meta 會就 AI 對話向商家收費。",
-      "payment": "在 AI 能回覆所有人之前，Meta 需要先綁定付款方式。",
+      "payment": "Meta 拒絕了為所有人開啟 AI。這通常表示 Meta Business Agent 帳戶沒有付款方式。請新增一個（帳單與付款 → 帳戶 → Meta Business Agent 帳戶），並檢查對話路由。",
       "addBilling": "在 Meta Billing 中新增",
-      "routing": "請將 Meta Business Agent 選為此號碼的主要回覆者。",
+      "routing": "請選擇 Meta Business Agent 作為此號碼的首要回覆方。",
       "review": "Meta 仍在審核此智慧助理。審核完成後請再試一次。",
       "openBusinessSuite": "開啟 Business Suite",
-      "afterFixing": "在 Meta 中修正後，請再按一次「上線」。"
+      "afterFixing": "在 Meta 中修復後，請再次點擊「{action}」。"
     },
     "disable": {
       "title": "關閉 Meta AI？",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta 可能已儲存此變更，但無法確認。請先重新載入並確認，再重試。",
       "businessInfoReset": "Meta 在清除某個欄位時清空了您的商家資訊，且未能還原其餘內容。請重新填寫。",
       "conflict": "Meta 同時變更了此項目。請再試一次。",
-      "paymentRequired": "在 AI 能回覆所有人之前，Meta 需要先綁定付款方式。",
-      "routingSetupRequired": "請在 Meta 中將 Meta Business Agent 選為此號碼的主要回覆者。",
+      "paymentRequired": "Meta 拒絕了為所有人開啟 AI。這通常表示 Meta Business Agent 帳戶沒有付款方式。請新增一個（帳單與付款 → 帳戶 → Meta Business Agent 帳戶），並檢查對話路由。",
+      "routingSetupRequired": "請在 Meta 中選擇 Meta Business Agent 作為此號碼的首要回覆方。",
       "reviewRequired": "Meta 仍在審核此智慧助理。審核完成後請再試一次。",
-      "storeEmpty": "請先在你的商店中至少新增一件商品。"
+      "storeEmpty": "請先在你的商店中至少新增一件商品。",
+      "budgetChanged": "限額已在其他地方被修改。請重新載入後再試。",
+      "budgetInvalid": "這些限額無效。請檢查每一列。",
+      "connectorManaged": "此連線由 ChatbotX 管理，因此無法在此處變更。",
+      "fileChanged": "檔案在上傳後發生了變化。請重新上傳。",
+      "fileTooLarge": "檔案超過 100 MB。",
+      "fileTypeUnsupported": "Meta 不接受此類型的檔案。",
+      "nameTaken": "已存在同名的連線或操作。",
+      "testNumbersFull": "測試清單已滿。請先移除一個號碼再新增新的。",
+      "tooManyUploads": "未完成的上傳過多。請等待其中一個完成。",
+      "unexpectedResponse": "Meta 的回應我們無法解讀。請稍後再試。",
+      "uploadNotFound": "此上傳已不存在。請重新上傳檔案。",
+      "workspaceDeletionStarted": "此工作區正在被刪除。"
+    },
+    "optional": "選填",
+    "adminOnlyNote": "只有管理員可以變更此設定",
+    "actions": {
+      "addBusinessInfo": "新增商家資訊",
+      "addFaqs": "新增常見問題",
+      "addInstructions": "新增指示",
+      "tryTestChat": "在測試聊天中試用",
+      "addPhoneAsTestNumber": "將你的手機新增為測試號碼",
+      "turnOnForTestNumbers": "對測試號碼開啟",
+      "addTestNumber": "新增測試號碼",
+      "messageFromTestPhone": "用測試手機傳訊息給你的商家",
+      "answerEveryone": "回覆所有人",
+      "editInstructions": "編輯指示"
+    },
+    "setup": {
+      "change": "變更",
+      "toggleSection": "顯示或隱藏此區段",
+      "unavailable": "暫時無法檢查",
+      "pills": {
+        "done": "已完成",
+        "toDo": "待辦",
+        "none": "無",
+        "unknown": "未知",
+        "connected": "已連線",
+        "connecting": "連線中…",
+        "disconnecting": "正在中斷連線…",
+        "failed": "失敗",
+        "notConnected": "未連線",
+        "reading": "讀取中…",
+        "stillReading": "仍在讀取",
+        "ready": "已就緒",
+        "problem": "有問題",
+        "needsAttention": "需要處理",
+        "off": "已關閉",
+        "testOnly": "僅限測試",
+        "everyone": "所有人",
+        "flagged": "{count} 項待檢查",
+        "default": "預設",
+        "customised": "已自訂",
+        "inReview": "審核中",
+        "blocked": "已遭封鎖"
+      },
+      "knows": {
+        "title": "1 · AI 了解什麼",
+        "description": "它只會根據你在這裡新增的內容來回答。"
+      },
+      "canDo": {
+        "title": "2 · AI 能做什麼",
+        "description": "讓它幫客戶查詢資訊。"
+      },
+      "answers": {
+        "title": "3 · AI 回覆誰",
+        "description": "先從你自己的手機開始，再向所有人開放。"
+      },
+      "files": {
+        "title": "檔案",
+        "added": "已新增 {count} 個",
+        "summary": "{count, plural, one {已新增 # 個檔案} other {已新增 # 個檔案}}",
+        "empty": "AI 可以閱讀的價目表、指南和政策"
+      },
+      "websites": {
+        "title": "網站",
+        "summary": "{count, plural, one {# 個網站} other {# 個網站}}",
+        "readingNote": "讀取可能需要幾分鐘",
+        "stillReadingNote": "超過 1 小時 — 請檢查網站是否公開",
+        "failedNote": "{count} 個無法讀取",
+        "empty": "讓 AI 閱讀你的網站"
+      },
+      "store": {
+        "title": "你的 ChatbotX 商店",
+        "connected": "商品、庫存和營業時間 · 訂單和聯絡人保持私密",
+        "connecting": "連線中…",
+        "disconnecting": "正在中斷連線…",
+        "failed": "上一次連線嘗試失敗",
+        "notConnected": "讓 AI 查詢你的商品和營業時間",
+        "stale": "仍在連線 Meta。請一分鐘後再檢查。"
+      },
+      "connections": {
+        "title": "連接你自己的 API（開發人員適用）",
+        "empty": "讓 AI 呼叫你自己的系統，例如訂單狀態或預約",
+        "summary": "{count, plural, one {# 個連線} other {# 個連線}}",
+        "problems": "{count} 個需要處理"
+      },
+      "audience": {
+        "title": "回覆對象",
+        "everyone": "所有人",
+        "testNumbers": "僅限測試號碼（{count}）",
+        "testNumbersUnknown": "僅限測試號碼",
+        "offWithTesters": "開啟後僅限測試號碼（{count}）",
+        "offNobody": "無人 — AI 已關閉"
+      },
+      "noReply": {
+        "title": "未見回覆",
+        "autoTaken": "過去 7 天內，機器人接手了 {count, plural, one {# 個聊天} other {# 個聊天}}",
+        "flagged": "{count, plural, one {# 個聊天需要} other {# 個聊天需要}}人工處理（機器人無法將其接回）",
+        "pending": "{count, plural, one {# 位客戶正在} other {# 位客戶正在}}等待回覆（不到 5 分鐘）",
+        "allClear": "測試清單以外的每位客戶都收到了回覆",
+        "allClearEveryone": "沒有客戶在等待回覆",
+        "monitoringUnavailable": "我們無法判斷測試名單之外的客戶是否收到了回覆。ChatbotX 需要能夠接回並查看聊天：請在 Meta 中檢查對話路由。",
+        "idle": "僅在 AI 只回覆測試號碼時檢查",
+        "openInbox": "在 Inbox 中開啟",
+        "openRouting": "開啟路由設定"
+      },
+      "behaviour": {
+        "title": "轉交與跟進",
+        "letsGo": "AI 在把聊天轉交給你的團隊後會退出",
+        "keepsChat": "AI 在把聊天轉交給你的團隊後仍會保留該聊天",
+        "followUpOn": "跟進沉默的客戶",
+        "followUpOff": "不跟進",
+        "phrases": "{count, plural, one {# 個要避免的片語} other {# 個要避免的片語}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI 使用限額",
+        "description": "適用於你的商家資產組合中的所有號碼。",
+        "noLimit": "無限額 · 適用於整個 {portfolio} 資產組合",
+        "limits": "{count, plural, one {# 項限額} other {# 項限額}} · 適用於整個 {portfolio} 資產組合",
+        "unknown": "我們找不到此號碼所屬的商家資產組合",
+        "loadFailed": "無法載入你的使用上限。",
+        "noLimitUnnamed": "無上限 · 適用於你的整個商業帳戶",
+        "limitsUnnamed": "{count, plural, one {# 項上限} other {# 項上限}} · 適用於你的整個商業帳戶"
+      }
+    },
+    "goLive": {
+      "title": "安全上線",
+      "description": "先在你自己的手機上試用 AI。在你選擇「回覆所有人」之前，其他客戶不會收到 AI 回覆；機器人大約會在 5 分鐘後回覆他們。",
+      "back": "返回",
+      "next": {
+        "next": "下一步",
+        "doneNext": "已完成，下一步",
+        "itWorks": "運作正常，下一步",
+        "turnOn": "對測試號碼開啟",
+        "checkRouting": "檢查路由",
+        "tryAgain": "重試",
+        "answerEveryone": "回覆所有人",
+        "finish": "完成"
+      },
+      "steps": {
+        "testChat": {
+          "title": "在測試聊天中試用",
+          "body": "問問客戶通常會問的問題。不會向任何人傳送任何內容。"
+        },
+        "testNumbers": {
+          "title": "新增測試號碼",
+          "body": "新增你自己的 WhatsApp 號碼（最多 20 人）。一開始只有這些號碼會收到 AI 回覆。"
+        },
+        "routing": {
+          "title": "檢查路由",
+          "body": "開啟是即時生效的變更，即使只針對測試號碼：ChatbotX 將不再是此號碼上聊天的首要回覆方。"
+        },
+        "turnOn": {
+          "title": "對測試號碼開啟",
+          "body": "我們只對測試號碼開啟 AI，然後向 Meta 確認發生了哪些變化。"
+        },
+        "testPhone": {
+          "title": "用測試手機傳訊息",
+          "body": "用測試手機向 {phoneNumber} 發起一個新聊天。\n檢查 AI 是否回覆，然後在 Inbox 中接手該聊天。"
+        },
+        "everyone": {
+          "title": "回覆所有人",
+          "body": "AI 會回覆每一個新聊天。你的團隊仍可在 Inbox 中接手。"
+        },
+        "confirmReply": {
+          "title": "確認一次真實回覆",
+          "body": "用一支不是測試號碼的手機傳送一則訊息，並檢查 AI 是否回覆。"
+        }
+      },
+      "testNumbers": {
+        "count": "目前已有 {count, plural, one {# 個測試號碼} other {# 個測試號碼}}"
+      },
+      "routing": {
+        "heading": "開啟之前 · 此號碼目前的路由",
+        "answers": "ChatbotX 目前負責：",
+        "noRoles": "ChatbotX 尚未設定為處理此號碼上的任何聊天。",
+        "escalationHeld": "ChatbotX 可以自動接回聊天。",
+        "escalationMissing": "ChatbotX 無法在此號碼上自動接回聊天。",
+        "fix": "在 Business Suite 中修正"
+      },
+      "missing": {
+        "escalation": "ChatbotX 無法從 AI 手中接回聊天",
+        "monitoring": "回覆監測無法使用",
+        "testList": "無法讀取測試清單"
+      },
+      "warning": {
+        "wontReply": "開啟僅限測試期間，測試清單以外的客戶不會收到回覆（{reasons}）。請使用另一個測試號碼。",
+        "mayNotReply": "開啟僅限測試期間，測試清單以外的客戶可能收不到回覆（{reasons}）。請使用另一個測試號碼。",
+        "mayWait": "測試名單之外的客戶可能需要等待約 5 分鐘，機器人才會回覆。"
+      },
+      "verify": {
+        "heading": "開啟之後 · 發生了哪些變化",
+        "checking": "正在向 Meta 確認…",
+        "failed": "無法確認路由 — 請重試。",
+        "lost": "ChatbotX 不再擁有這些權限：",
+        "held": "ChatbotX 仍擁有這些權限：",
+        "heldNone": "ChatbotX 現在在此號碼上沒有任何路由權限。",
+        "failedWhy": "如果 Meta 回應較慢，或此號碼尚未設定對話路由，就可能出現這種情況。請重試，或在 Meta 中檢查相關設定。"
+      },
+      "everyone": {
+        "locked": "在第 4 步確認路由之前處於鎖定狀態。",
+        "payment": "只有為 Meta Business Agent 新增了付款方式後，客戶才會收到 AI 回覆 — 訊息付款方式並不夠。在 WhatsApp Manager 中：帳單和付款 → 帳號 → Meta Business Agent 帳號。",
+        "openBilling": "開啟帳單"
+      }
+    },
+    "audience": {
+      "title": "AI 回覆誰",
+      "description": "僅限新聊天或閒置聊天。你的團隊可以在 Inbox 中接手任何聊天。",
+      "answer": "回覆",
+      "testNumbersOnly": "僅限測試號碼",
+      "testNumbersOnlyHint": "只有你的測試號碼會收到 AI 回覆；開啟期間，其他客戶不會收到任何 AI 回覆。不需要付款方式。",
+      "everyone": "所有人",
+      "everyoneHint": "需要在 WhatsApp Manager 中新增 Meta Business Agent 付款方式，否則客戶將收不到 AI 回覆。",
+      "testNumbers": "測試號碼",
+      "count": "{count}/{max}",
+      "remove": "移除 {phone}",
+      "addNumber": "新增 WhatsApp 號碼",
+      "addNumberHint": "請包含國家/地區代碼。我們會幫你格式化。",
+      "full": "清單已滿。請先移除一個號碼再新增新的。",
+      "alreadyPresent": "{phone} 已是測試號碼。",
+      "noPhoneNumber": "沒有電話號碼的客戶",
+      "everyoneLocked": "若要在 AI 開啟時回覆所有人，請先檢查路由。"
+    },
+    "behaviour": {
+      "title": "轉交與跟進",
+      "description": "AI 如何轉交聊天、如何跟進，以及它絕不會說的話。",
+      "letGo": "轉交後退出",
+      "letGoHint": "AI 把聊天轉交給你的團隊後會退出。",
+      "letGoOffWarning": "AI 在轉交後仍會保留聊天；需要有人在收件匣中使用「接管」。",
+      "handoffMessage": "轉交訊息",
+      "handoffMessageHint": "AI 移交對話時客戶看到的內容。",
+      "handoffMessageOffNote": "關閉期間，Meta 不會保留移交訊息。",
+      "handoffModes": {
+        "default": "Meta 的預設訊息",
+        "aiWritten": "讓 AI 為每個聊天撰寫",
+        "custom": "你自己的訊息"
+      },
+      "customMessage": "你的轉交訊息",
+      "customMessageRequired": "請寫下客戶應該看到的訊息。",
+      "followUp": "跟進",
+      "followUpHint": "如果客戶不再回覆，AI 會在你選擇的時間之後跟進。",
+      "followUpDelay": "跟進前等待",
+      "pickDelay": "選擇時間",
+      "followUpDelayRequired": "請選擇跟進前要等待多久。",
+      "delays": {
+        "5m": "5 分鐘後",
+        "15m": "15 分鐘後",
+        "30m": "30 分鐘後",
+        "1h": "1 小時後",
+        "2h": "2 小時後",
+        "8h": "8 小時後",
+        "24h": "24 小時後"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# 小時} other {# 小時}}",
+        "minutes": "{count, plural, one {# 分鐘} other {# 分鐘}}",
+        "seconds": "{count, plural, one {# 秒} other {# 秒}}"
+      },
+      "currentInterval": "目前設定為 {interval}。選擇一個時間即可變更。",
+      "followUpMessage": "跟進訊息（選填）",
+      "followUpMessagePlaceholder": "留空則由 AI 自行措辭。",
+      "followUpOffWarning": "關閉跟進會清除其在 Meta 的時間和訊息 — 下次需要重新設定。",
+      "phrases": "要避免的片語",
+      "phrasesHint": "如果回覆包含這些片語中的任何一個（需完全一致），AI 就不會傳送該回覆。",
+      "addPhrase": "新增片語",
+      "removePhrase": "移除「{phrase}」",
+      "on": "開",
+      "off": "關"
+    },
+    "usageLimits": {
+      "title": "AI 使用限額",
+      "description": "設定 AI 在滾動週期內可使用的量。",
+      "portfolioNote": "適用於 {name} 商家資產組合中的所有號碼，而不只是此號碼。",
+      "portfolioNoteUnnamed": "適用於此商家資產組合中的所有號碼，而不只是此號碼。",
+      "limitReached": "達到上限後，AI 會先完成目前回覆，然後默默停止回覆，並把聊天轉交給你的團隊，直到該週期重置。發生這種情況時 Meta 不會提醒你。",
+      "noLimit": "無限額 — AI 可以不受上限地回覆。",
+      "portfolioUnknown": "我們找不到此號碼所屬的商家資產組合，因此無法顯示限額。",
+      "units": {
+        "aiReplies": "每個聊天的 AI 回覆數",
+        "tokens": "AI 使用量（整個商業帳戶）"
+      },
+      "hints": {
+        "aiReplies": "依聊天計算：在任意滾動 {days, plural, one {1 天} other {# 天}}內，每個客戶聊天最多可獲得 {limit, number} 則 AI 回覆。",
+        "tokens": "按整個商業帳戶統計：在任意連續 {days, plural, one {1 天} other {# 天}} 內，AI 使用量最多 {limit, number} 個單位。"
+      },
+      "window": "{days, plural, one {# 天} other {# 天}}",
+      "count": "計算內容",
+      "limit": "限額",
+      "every": "每",
+      "remove": "移除限額 {number}",
+      "period": "限定在活動期間（選填）",
+      "periodHint": "開始和結束日期；期間不能長於時間範圍。日期使用 WhatsApp 帳號的時區。",
+      "startDate": "開始日期",
+      "endDate": "結束日期",
+      "add": "新增限額",
+      "save": "儲存限額",
+      "changedElsewhere": "限額已在其他地方被修改（例如在 WhatsApp Manager 中）。儲存前請重新載入。",
+      "reload": "重新載入",
+      "changedWhileSaving": "儲存時限額發生了變化 — 請檢查。",
+      "issues": {
+        "limitInvalid": "限額必須大於或等於 1。",
+        "periodIncomplete": "請同時填寫開始和結束日期，或都不填。",
+        "periodOrder": "結束日期早於開始日期。",
+        "periodTooLong": "期間不能長於時間範圍。",
+        "duplicate": "另一項限額已在相同的時間範圍和期間內計算了同樣的內容。"
+      },
+      "summary": "每 {days, plural, one {1 天} other {# 天}} {limit, number}"
+    },
+    "websites": {
+      "title": "網站",
+      "description": "AI 會閱讀這些頁面並保持更新。讀取可能需要幾分鐘。",
+      "address": "網站網址",
+      "crawlLabel": "要讀取哪些頁面",
+      "wholeSite": "整個網站",
+      "onlyThesePages": "僅限這些頁面",
+      "pageAddresses": "頁面網址",
+      "onePerLine": "每行一個網址。",
+      "skipTitle": "略過部分頁面（選填）",
+      "onlyAddressContains": "只讀取網址包含以下內容的頁面…",
+      "skipAddressContains": "略過網址包含以下內容的頁面…",
+      "onlySubdomains": "只讀取這些子網域",
+      "skipSubdomains": "略過這些子網域",
+      "skipHint": "每行一個，例如 /blog 或 /admin。網址包含該內容的頁面將被比對到。",
+      "rules": "僅限公開網際網路上的 https 網址。",
+      "savingRestarts": "儲存會重新開始讀取。",
+      "add": "新增網站",
+      "editWebsite": "編輯網站",
+      "removeWebsite": "移除網站",
+      "readAgo": "讀取於 {time}",
+      "status": {
+        "waitingToStart": "等待開始",
+        "reading": "讀取中… 這可能需要幾分鐘",
+        "stillReading": "1 小時後仍在讀取 — 請檢查網站是否公開",
+        "ready": "已就緒 — {count, plural, one {# 個頁面} other {# 個頁面}}",
+        "readyNoData": "已讀取，但沒有找到可用內容 — 請檢查頁面是否有文字",
+        "failed": "無法讀取此網站。請確認該網址能在瀏覽器中開啟，然後點擊重試。",
+        "unknown": "暫時無法判斷 — 請稍後再檢查"
+      },
+      "errors": {
+        "addressInvalid": "這不是有效的網站網址。請檢查後重試。",
+        "addressNotHttps": "只能讀取 https 網址。請將 http:// 改為 https://。",
+        "addressCredentials": "請從網址中刪除使用者名稱和密碼。",
+        "pagesRequired": "請至少新增一個頁面網址。"
+      },
+      "technicalDetails": "技術詳細資料"
+    },
+    "files": {
+      "title": "檔案",
+      "description": "AI 可以閱讀的價目表、指南和政策。支援 PDF、Word 或圖片，每個最大 {size} MB。",
+      "dropZone": "將檔案拖曳到此處，或點擊選擇",
+      "uploading": "上傳中 · {percent}%",
+      "added": "已新增",
+      "addedOutside": "在 ChatbotX 之外新增",
+      "sending": "正在傳送給 Meta…",
+      "sendingStale": "正在傳送給 Meta… 仍在處理 — 請稍後檢查",
+      "notSure": "我們不確定它是否已送達 Meta。重試之前請先檢查。",
+      "checkStatus": "檢查狀態",
+      "uploadAgain": "重新上傳",
+      "secondCopyWarning": "可能會多出一份副本",
+      "removeFile": "移除檔案",
+      "dismiss": "關閉",
+      "footerNote": "「已新增」表示 Meta 已收到檔案。Meta 不會告知它何時讀完 — 請在測試聊天中問個問題試試。",
+      "errors": {
+        "unknown": "無法新增此檔案。請重新上傳。",
+        "unsupportedType": "只能新增 PDF、Word 或圖片檔案。請選擇其他檔案。",
+        "tooLarge": "此檔案超過 {size} MB。請選擇較小的檔案。",
+        "uploadFailed": "檔案沒有上傳完成。請檢查網路連線後重試。",
+        "targetUnavailable": "我們傳送此檔案時 Meta 無法使用。請幾分鐘後重新上傳。",
+        "retriesExhausted": "我們多次嘗試將此檔案傳送給 Meta，但都沒有成功。請稍後重新上傳。",
+        "fileChanged": "檔案在上傳過程中發生了變化。請先完成編輯，再重新上傳。",
+        "expired": "上傳耗時過長，已過期。請重新上傳檔案。",
+        "objectMissing": "檔案沒有上傳完成。請重新上傳。",
+        "sizeMismatch": "收到的檔案大小與預期不符。請重新上傳。",
+        "fileTooLarge": "此檔案超過 {size} MB。請使用較小的檔案。",
+        "contentRejected": "Meta 不接受此檔案。請檢查檔案類型與名稱是否一致（PDF 應以 .pdf 結尾），然後重新上傳。",
+        "accessDenied": "Meta 未允許 ChatbotX 向此號碼新增檔案。請重新連接 WhatsApp，然後再次上傳。",
+        "notReady": "此號碼尚未準備好接收檔案。請先完成 AI 智慧助理的設定，然後再上傳。"
+      },
+      "tryAgain": "重試"
+    },
+    "connections": {
+      "title": "連接你自己的 API",
+      "description": "開發人員適用：讓 AI 呼叫你的系統，例如訂單狀態或預約。",
+      "new": "新增連線",
+      "close": "關閉",
+      "errors": "錯誤",
+      "refresh": "重新整理操作",
+      "replaceKey": "更換金鑰",
+      "checkAgain": "重新檢查",
+      "managed": "由 ChatbotX 管理",
+      "managedHint": "此處為唯讀。請在「你的 ChatbotX 商店」中變更。",
+      "expiredHint": "更換 API 金鑰以重新連線。",
+      "oauthSet": "已設定 OAuth 憑證。「已連線」並不能證明登入可用，請執行一次測試。",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP 伺服器",
+      "mcpReading": "MCP 伺服器 · 正在讀取操作…",
+      "mcpReady": "MCP 伺服器 · {count, plural, one {找到 # 個操作} other {找到 # 個操作}}",
+      "lastRefreshed": "上次重新整理：{when}",
+      "mcpRefreshFailed": "無法重新整理操作。",
+      "mcpRefreshFailedKept": "無法重新整理 — 仍在使用先前的 {count, plural, one {# 個操作} other {# 個操作}}。",
+      "status": {
+        "active": "已連線",
+        "pendingOauth": "等待登入",
+        "expired": "金鑰已過期",
+        "error": "錯誤"
+      },
+      "auth": {
+        "none": "無需登入",
+        "apiKey": "API 金鑰",
+        "oauth": "OAuth",
+        "other": "其他登入方式"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "新增連線",
+      "titleEdit": "編輯連線",
+      "name": "名稱",
+      "nameHint": "僅限字母、數字和 _",
+      "type": "類型",
+      "typeHint": "HTTP API：由你描述每個操作。MCP 伺服器：操作會自動找到。",
+      "typeLocked": "建立後無法變更",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP 伺服器"
+      },
+      "description": "它的用途（AI 會閱讀此內容）",
+      "baseUrl": "基礎 URL",
+      "baseUrlHint": "僅限公開網際網路上的 https",
+      "managed": "此連線由 ChatbotX 管理。請在「你的 ChatbotX 商店」中變更。",
+      "close": "關閉",
+      "delete": "刪除連線",
+      "deleteTitle": "刪除 {name}？",
+      "deleteDescription": "AI 將不再呼叫此 API，其操作也會被移除。此操作無法復原。",
+      "issues": {
+        "nameInvalid": "名稱請使用字母、數字和單個底線，且不能以底線開頭或結尾。",
+        "descriptionRequired": "請描述此連線的用途。",
+        "baseUrlNotHttps": "基礎 URL 必須以 https:// 開頭。",
+        "injectionIncomplete": "請輸入客戶登入資訊的欄位名稱。"
+      },
+      "signIn": {
+        "title": "登入",
+        "apiKey": "API 金鑰 · {keys}",
+        "oauth": "OAuth 用戶端憑證",
+        "oauthSet": "已設定 OAuth 憑證",
+        "none": "無需登入",
+        "other": "其他類型的登入",
+        "replace": "更換憑證…",
+        "saveCredentials": "儲存憑證"
+      },
+      "credentials": {
+        "kind": "登入類型",
+        "kinds": {
+          "apiKey": "API 金鑰",
+          "oauth": "OAuth 用戶端憑證",
+          "none": "無"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "表單",
+          "json": "JSON"
+        },
+        "sendIn": "傳送位置",
+        "keyName": "名稱",
+        "prefix": "前綴",
+        "keyValue": "值",
+        "newValue": "新值",
+        "addKey": "新增金鑰",
+        "removeKey": "移除金鑰 {position}",
+        "tokenUrl": "Token URL",
+        "clientId": "用戶端 ID",
+        "clientSecret": "用戶端密鑰",
+        "scopes": "Scope（以空格分隔）",
+        "contentType": "Token 請求格式",
+        "replaceWarning": "這會取代此連線的所有金鑰。你沒有在此列出的金鑰都會被移除。",
+        "replaceOauthWarning": "這會取代已儲存的用戶端 ID 和密鑰。",
+        "issues": {
+          "keyIncomplete": "每個金鑰都需要名稱和值。",
+          "keyHidden": "請輸入真實的金鑰。隱藏的值無法傳送。",
+          "oauthIncomplete": "請輸入 Token URL、用戶端 ID 和用戶端密鑰。",
+          "tokenUrlNotHttps": "Token URL 必須以 https:// 開頭。"
+        }
+      },
+      "advanced": {
+        "title": "進階",
+        "requiresCertificate": "該服務需要用戶端憑證",
+        "certificateSummary": "用戶端憑證：{subject} · 到期時間 {expires}",
+        "addCertificate": "新增憑證…",
+        "replaceCertificate": "更換憑證…",
+        "saveCertificate": "儲存憑證",
+        "certificateInvalid": "請以 PEM 文字貼上憑證和金鑰，以 -----BEGIN 開頭。",
+        "clientCertificate": "用戶端憑證",
+        "clientKey": "私密金鑰",
+        "caCertificate": "憑證授權單位（選填）",
+        "loadFile": "從檔案載入 {name}",
+        "userAuth": "將客戶的登入資訊傳遞給你的 API",
+        "injectionLocation": "登入資訊放在哪裡",
+        "injectionField": "欄位名稱",
+        "injectionPrefix": "前綴",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "路徑",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "操作",
+        "add": "新增操作",
+        "edit": "編輯 {name}",
+        "remove": "刪除 {name}",
+        "removeTitle": "刪除操作 {name}？",
+        "removeDescription": "AI 將無法再使用此操作。"
+      }
+    },
+    "toolEditor": {
+      "titleNew": "新增操作",
+      "titleEdit": "操作：{name}",
+      "subtitle": "連線 {name} · AI 會根據描述決定何時使用",
+      "name": "名稱",
+      "description": "何時使用",
+      "method": "方法",
+      "path": "路徑",
+      "addPlaceholder": "將 {name} 新增為輸入項",
+      "inputs": "輸入項",
+      "addInput": "新增輸入項",
+      "inputName": "輸入項名稱",
+      "inputWhere": "{name} 放在哪裡",
+      "inputType": "{name} 的類型",
+      "removeInput": "移除輸入項 {name}",
+      "required": "必填",
+      "requiredOf": "{name} 為必填",
+      "requiresUserAuth": "需要客戶已登入",
+      "advanced": "進階（透過 API 設定）",
+      "responseShaping": "回應整形：{count, plural, one {# 個步驟} other {# 個步驟}} · 此處唯讀，儲存時會保留。",
+      "signInAction": "客戶登入步驟 · 此處唯讀，儲存時會保留。",
+      "save": "儲存操作",
+      "types": {
+        "string": "文字",
+        "integer": "整數",
+        "number": "數字",
+        "boolean": "是 / 否"
+      },
+      "where": {
+        "path": "路徑",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "{name} 的值來自",
+        "agent": "AI 向客戶詢問",
+        "fixed": "固定值",
+        "conversation": "來自對話：{field}",
+        "fixedValue": "{name} 的固定值"
+      },
+      "conversationFields": {
+        "customerPhone": "客戶電話",
+        "customerPhoneNational": "客戶電話（國內格式）",
+        "customerIdentityHash": "客戶 ID（雜湊）",
+        "currentStatusId": "目前聊天狀態",
+        "customerBsuid": "客戶的 WhatsApp 使用者 ID",
+        "customerMessage": "客戶的訊息",
+        "whatsappConversationId": "WhatsApp 聊天 ID",
+        "whatsappMessageId": "WhatsApp 訊息 ID",
+        "instagramUserId": "Instagram 客戶 ID",
+        "instagramConversationId": "Instagram 聊天 ID",
+        "requestId": "請求 ID"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "帶有巢狀群組和清單的 JSON 欄位。群組和清單不能設定固定值。",
+        "addField": "新增欄位",
+        "fieldName": "欄位名稱",
+        "unnamed": "欄位",
+        "object": "欄位群組",
+        "array": "清單",
+        "listItems": "清單中的每一項",
+        "typeOf": "{name} 的類型",
+        "descriptionOf": "{name} 是什麼",
+        "descriptionPlaceholder": "它是什麼（AI 會閱讀此內容）",
+        "requiredOf": "{name} 為必填",
+        "removeField": "移除欄位 {name}"
+      },
+      "issues": {
+        "nameRequired": "請為操作命名。",
+        "descriptionRequired": "請說明何時使用此操作。",
+        "pathMustStartWithSlash": "路徑必須以 / 開頭。",
+        "placeholderWithoutInput": "路徑中有大括號括起來的 {name}，但沒有同名的輸入項。",
+        "inputWithoutPlaceholder": "路徑輸入項 {name} 不在路徑中。請在大括號中寫成 {name}。",
+        "inputNameRequired": "每個輸入項都需要名稱。",
+        "inputNameDuplicate": "有兩個輸入項都叫 {name}。",
+        "fixedValueInvalid": "{name} 的固定值與其類型不符。"
+      },
+      "test": {
+        "title": "測試此操作",
+        "run": "執行測試",
+        "sample": "範例 — 在真實聊天中，此值來自對話（{field}）",
+        "fixed": "由操作固定",
+        "booleanPlaceholder": "true 或 false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "你有未儲存的變更。測試執行的是已儲存的操作。",
+        "missing": "測試前請先填寫 {name}。",
+        "notInteger": "{name} 必須是整數。",
+        "notNumber": "{name} 必須是數字。",
+        "notBoolean": "{name} 必須是 true 或 false。",
+        "notJson": "{name} 必須是有效的 JSON。",
+        "answered": "你的 API 回傳了 {status}",
+        "answeredNoStatus": "你的 API 做出了回應",
+        "failed": "你的 API 發生錯誤：{message}",
+        "unknown": "我們無法確認結果 — 未重試。再次執行前請先檢查你的 API。",
+        "truncated": "回應被截斷。",
+        "sensitive": "結果可能包含客戶資料，不會被儲存。"
+      }
+    },
+    "logs": {
+      "title": "記錄 · {name}",
+      "description": "AI 在真實對話中對你的 API 發起的呼叫。",
+      "summary": "摘要",
+      "events": "事件",
+      "range": "時間範圍",
+      "ranges": {
+        "day": "過去 24 小時",
+        "week": "過去 7 天"
+      },
+      "calls": "呼叫",
+      "succeeded": "成功",
+      "slowest": "最慢的 5%",
+      "seconds": "{value} 秒",
+      "times": "{count, plural, one {# 次} other {# 次}}",
+      "unknownFailure": "未知錯誤",
+      "empty": "此期間沒有呼叫。",
+      "truncated": "訊息被截斷。",
+      "lagNote": "最近的呼叫和測試執行可能還沒有顯示在這裡。如果是測試，請在操作編輯器中查看結果。"
+    },
+    "confirmRemove": {
+      "title": "刪除「{name}」？",
+      "description": "它會立即從 AI 中刪除，且無法復原。",
+      "confirm": "刪除"
     }
   }
 }

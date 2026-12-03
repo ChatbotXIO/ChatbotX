@@ -1,0 +1,123 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3b43556e-3aca-4642-a930-f66885f95135",
+  "prevIds": [
+    "df9a0c95-1372-4e70-b236-c0950d90522b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ContactInbox",
+        "ContactInbox_inboxId_aiReplyWatchOutcome_idx"
+      ],
+      "writes": [
+        "s|idx|public.ContactInbox_inboxId_aiReplyWatchOutcome_idx",
+        "n|idx|public.ContactInbox_inboxId_aiReplyWatchOutcome_idx",
+        "e|idx|public.ContactInbox_inboxId_aiReplyWatchOutcome_idx",
+        "n|rel|public.ContactInbox_inboxId_aiReplyWatchOutcome_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ContactInbox",
+        "n|sch|public",
+        "n|col|public.ContactInbox.inboxId",
+        "n|col|public.ContactInbox.aiReplyWatchOutcome"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ContactInbox",
+        "ContactInbox_aiReplyWatchOutcome_since_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.ContactInbox_aiReplyWatchOutcome_since_id_idx",
+        "n|idx|public.ContactInbox_aiReplyWatchOutcome_since_id_idx",
+        "e|idx|public.ContactInbox_aiReplyWatchOutcome_since_id_idx",
+        "n|rel|public.ContactInbox_aiReplyWatchOutcome_since_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ContactInbox",
+        "n|sch|public",
+        "n|col|public.ContactInbox.aiReplyWatchOutcome",
+        "n|col|public.ContactInbox.aiReplyWatchSince",
+        "n|col|public.ContactInbox.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactInbox",
+        "name": "ContactInbox_inboxId_aiReplyWatchOutcome_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "inboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "aiReplyWatchOutcome",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"aiReplyWatchOutcome\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactInbox",
+        "name": "ContactInbox_aiReplyWatchOutcome_since_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "aiReplyWatchOutcome",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "aiReplyWatchSince",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"aiReplyWatchOutcome\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

@@ -12,16 +12,25 @@ import {
   type FaqInput,
   faqListSchema,
   faqSchema,
+  type KnowledgeFile,
+  knowledgeFileListSchema,
+  knowledgeFileSchema,
   type Skill,
   type SkillInput,
   skillListSchema,
   skillSchema,
+  type Website,
+  type WebsiteInput,
+  websiteListSchema,
+  websiteSchema,
 } from "../schemas"
 
 const noContentSchema = z.undefined()
 const BUSINESS_INFO_PATH = "agent_config/business_info"
 const FAQ_PATH = "agent_config/faq"
 const SKILLS_PATH = "agent_config/skills"
+const WEBSITES_PATH = "agent_config/websites"
+const FILES_PATH = "agent_config/files"
 
 export const getBusinessInfo = (
   credentials: MetaBusinessAgentCredentials,
@@ -141,4 +150,90 @@ export const deleteSkill = async (
     ...credentials,
     method: "delete",
     path: `${SKILLS_PATH}/${pathSegment(skillId)}`,
+  })
+
+export const listWebsites = (
+  credentials: MetaBusinessAgentCredentials,
+): Promise<Website[]> =>
+  metaBusinessAgentClient.request(websiteListSchema, {
+    ...credentials,
+    method: "get",
+    path: WEBSITES_PATH,
+  })
+
+export const getWebsite = async (
+  credentials: MetaBusinessAgentCredentials,
+  websiteId: string,
+): Promise<Website> =>
+  metaBusinessAgentClient.request(websiteSchema, {
+    ...credentials,
+    method: "get",
+    path: `${WEBSITES_PATH}/${pathSegment(websiteId)}`,
+  })
+
+/** Starts in `pending`; Meta accepts any URL here (it does not check the host). */
+export const createWebsite = (
+  credentials: MetaBusinessAgentCredentials,
+  input: WebsiteInput,
+): Promise<Website> =>
+  metaBusinessAgentClient.request(websiteSchema, {
+    ...credentials,
+    method: "post",
+    path: WEBSITES_PATH,
+    json: input,
+  })
+
+/** Saving restarts the crawl (status goes back to `pending`); send every field. */
+export const updateWebsite = async (
+  credentials: MetaBusinessAgentCredentials,
+  websiteId: string,
+  input: WebsiteInput,
+): Promise<Website> =>
+  metaBusinessAgentClient.request(websiteSchema, {
+    ...credentials,
+    method: "put",
+    path: `${WEBSITES_PATH}/${pathSegment(websiteId)}`,
+    json: input,
+  })
+
+/** Deleting twice is a 500 (not a 404): treat a 5xx as unknown and re-list. */
+export const deleteWebsite = async (
+  credentials: MetaBusinessAgentCredentials,
+  websiteId: string,
+): Promise<void> =>
+  metaBusinessAgentClient.request(noContentSchema, {
+    ...credentials,
+    method: "delete",
+    path: `${WEBSITES_PATH}/${pathSegment(websiteId)}`,
+  })
+
+/** Uploading goes through `node/file-upload`, which is Node-only. */
+export const listFiles = (
+  credentials: MetaBusinessAgentCredentials,
+): Promise<KnowledgeFile[]> =>
+  metaBusinessAgentClient.request(knowledgeFileListSchema, {
+    ...credentials,
+    method: "get",
+    path: FILES_PATH,
+  })
+
+export const getFile = async (
+  credentials: MetaBusinessAgentCredentials,
+  fileId: string,
+): Promise<KnowledgeFile> =>
+  metaBusinessAgentClient.request(knowledgeFileSchema, {
+    ...credentials,
+    method: "get",
+    path: `${FILES_PATH}/${pathSegment(fileId)}`,
+  })
+
+/** A second delete is a 404 (`notFound`). */
+export const deleteFile = async (
+  credentials: MetaBusinessAgentCredentials,
+  fileId: string,
+): Promise<void> =>
+  metaBusinessAgentClient.request(noContentSchema, {
+    ...credentials,
+    method: "delete",
+    path: `${FILES_PATH}/${pathSegment(fileId)}`,
   })

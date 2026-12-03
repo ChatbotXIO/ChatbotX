@@ -74,4 +74,18 @@ describe("per-call timeout", () => {
       sendTestMessage(base, { message: "Do you have jeans?" }),
     ).resolves.toMatchObject({ conversation_id: expect.any(String) })
   })
+
+  test("runConnectorTool waits past the instance default for a slow upstream", async () => {
+    server.use(
+      http.post(entityUrl("agent_connectors/c1/tools/t1/run"), async () => {
+        await delay(SLOW_RESPONSE_MS)
+        return HttpResponse.json(fixture("tool-run"))
+      }),
+    )
+    const { runConnectorTool } = await import("../src/apis/connectors")
+
+    await expect(runConnectorTool(base, "c1", "t1")).resolves.toMatchObject({
+      status: "success",
+    })
+  })
 })

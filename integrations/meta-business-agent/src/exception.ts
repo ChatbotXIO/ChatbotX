@@ -149,7 +149,9 @@ export class MetaBusinessAgentException extends Error {
   /**
    * True when the write may or may not have been applied: no HTTP answer at
    * all (timeout, dropped connection, unreadable 2xx body) or a 5xx. A caller
-   * must reconcile instead of repeating it.
+   * must reconcile instead of repeating it. The exception is a connection
+   * that was never made (refused, unresolvable host): nothing was sent, so
+   * this is false.
    */
   readonly outcomeUnknown: boolean
 
@@ -174,7 +176,38 @@ export class MetaBusinessAgentException extends Error {
   }
 }
 
-/** Wraps a ky failure: no HTTP answer is outcome-unknown; a 5xx is too (see the exception). */
+/** Socket errors raised before any byte left: the request was provably never applied. */
+const NEVER_SENT_ERROR_CODES: ReadonlySet<string> = new Set([
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "EAI_AGAIN",
+])
+
+/** ky wraps undici's error, which wraps the socket error: look a few levels down. */
+const MAX_CAUSE_DEPTH = 3
+
+const isNeverSent = (originError: unknown): boolean => {
+  let current: unknown = originError
+  for (let depth = 0; depth <= MAX_CAUSE_DEPTH; depth += 1) {
+    const { code, cause } = (current ?? {}) as {
+      code?: unknown
+      cause?: unknown
+    }
+    if (typeof code === "string" && NEVER_SENT_ERROR_CODES.has(code)) {
+      return true
+    }
+    if (cause === undefined) {
+      return false
+    }
+    current = cause
+  }
+  return false
+}
+
+/**
+ * Wraps a ky failure: no HTTP answer is outcome-unknown (unless the connection
+ * was never made); a 5xx is too (see the exception).
+ */
 export const toMetaBusinessAgentException = (
   originError: unknown,
 ): MetaBusinessAgentException => {
@@ -184,7 +217,9 @@ export const toMetaBusinessAgentException = (
   return new MetaBusinessAgentException(
     parseMetaBusinessAgentError(originError),
     {
-      outcomeUnknown: isKyHttpError(originError) ? undefined : true,
+      outcomeUnknown: isKyHttpError(originError)
+        ? undefined
+        : !isNeverSent(originError),
     },
   )
 }

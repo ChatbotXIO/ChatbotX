@@ -1,0 +1,19 @@
+{
+  "agent_id": "<id>",
+  "channel": "whatsapp",
+  "rollout": {
+    "enabled": false
+  },
+  "never_say_phrases": [],
+  "handoff": {
+    "enabled": true,
+    "message": "[probe] A teammate will reply soon.",
+    "message_selection": "CUSTOM"
+  },
+  "followup": {
+    "enabled": true,
+    "followup_interval_in_seconds": 900,
+    "message": "[probe] Still there?"
+  },
+  "ai_audience": "EVERYONE"
+}

@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} החזיר אליך את השיחה הזו",
       "selfHandling": "אתה מטפל כעת בשיחה זו",
       "takenOver": "השתלטת על השיחה הזו",
+      "botTookOver": "הבוט השתלט על הצ'אט הזה",
       "released": "השיחה שוחררה",
-      "passed": "השיחה הועברה לשותף ההסלמה",
+      "passed": "השיחה הועברה לאפליקציה אחרת",
       "serviceRejected": "ההודעה לא נשלחה: {owner} מטפל בשיחה הזו"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "רק מנהלי-על של סביבת העבודה יכולים לשנות זאת.",
     "done": "סיום",
     "checkAgain": "בדיקה חוזרת",
-    "note": "כשהסוכן פעיל, Meta AI עונה ראשון לשיחות חדשות. הצוות שלך יכול להשתלט על כל שיחה ב-Inbox. קבצים, אתרים ואפשרויות מתקדמות נשארים ב-<manager>WhatsApp Manager</manager>.",
+    "note": "כשהאפשרות פעילה, Meta AI עונה ראשון לשיחות חדשות. הצוות שלך יכול להשתלט על כל שיחה ב-Inbox. חיוב וניתוב מנוהלים ב-<manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "פעיל",
       "off": "כבוי",
-      "testNumbers": "מספרי בדיקה בלבד",
-      "liveDescription": "עונה ללקוחות במספר הזה. הצוות שלך יכול להשתלט על כל שיחה ב-Inbox.",
-      "offDescription": "הוגדר ונבדק, אך עדיין לא עונה ללקוחות. הפעילו אותו כשאתם מרוצים מהתשובות.",
-      "testNumbersDescription": "עונה למספרי בדיקה בלבד. הפעילו כדי לענות לכל הלקוחות.",
-      "progress": "{done} מתוך 4 הושלמו",
-      "goLive": "הפעלה",
-      "turnOff": "כיבוי"
+      "turnOff": "כיבוי",
+      "onTestNumbers": "פעיל · מספרי בדיקה בלבד",
+      "onEveryone": "פעיל · כולם",
+      "essentials": "הבסיס הושלם: {done} מתוך {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI אינו זמין עבור המספר הזה",
         "reason": "Meta מדווחת: “{reason}”",
-        "noReason": "Meta עדיין לא מציעה את Meta AI עבור המספר הזה."
+        "noReason": "Meta לא מציעה כרגע את Meta AI למספר הזה. אין שום בעיה בהגדרות שלכם. בדקו שוב מאוחר יותר.",
+        "technicalDetails": "פרטים טכניים"
       },
       "noAccess": {
         "title": "אין גישה ל-Meta AI עבור המספר הזה",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "לא ניתן לטעון את סוכן Meta AI",
         "description": "Meta לא ענתה. נסו שוב בעוד רגע."
+      },
+      "missingEssentials": "הוסיפו את הבסיס למטה כדי שה-AI יוכל לענות היטב. אפשר כבר לנסות את צ'אט הבדיקה.",
+      "offReady": "מוכן לניסיון. שאלו אותו כמה שאלות בצ'אט הבדיקה.",
+      "offTried": "בשלב הבא, הוסיפו את הטלפון שלכם כדי לנסות אותו ב-WhatsApp אמיתי.",
+      "offWithTesters": "{count, plural, one {נוסף מספר בדיקה #} other {נוספו # מספרי בדיקה}}. הפעילו כדי שה-AI יענה רק להם.",
+      "onTestNoTesters": "פעיל, אבל עדיין אין מספרי בדיקה — אף אחד לא מקבל תשובות מה-AI.",
+      "onTest": "עונה ל-{count, plural, one {# מספר הבדיקה שלכם} other {# מספרי הבדיקה שלכם}}. ה-AI לא עונה לאף אחד אחר.",
+      "onTestMember": "עונה ל-{count, plural, one {מספר בדיקה #} other {# מספרי בדיקה}}.",
+      "onEveryone": "עונה לכולם. שלחו הודעת בדיקה כדי לוודא שהתשובות מגיעות. הצוות שלך יכול להשתלט ב-Inbox.",
+      "instructionsInReview": "Meta בודקת את ההוראות שלך. בינתיים אפשר לנסות את צ'אט הבדיקה.",
+      "onTestUnknownCount": "עונה למספרי הבדיקה שלך. ה-AI לא עונה לאף אחד אחר.",
+      "preparingStale": {
+        "title": "Meta עדיין מכינה את הסוכן",
+        "description": "Meta לוקחת יותר זמן מהרגיל. בדקו שוב בעוד דקה."
       }
     },
     "checklist": {
-      "title": "מה הסוכן יודע",
-      "description": "ה-AI של Meta עונה רק על סמך מה שתוסיפו כאן.",
       "businessInfo": {
         "title": "פרטי העסק",
         "empty": "ספרו לסוכן מהו העסק שלכם ומה הוא עושה",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# הנחיה} other {# הנחיות}}",
         "active": "{count} פעילות",
         "inReview": "{count} בבדיקה",
-        "blocked": "{count} חסומות"
+        "blocked": "{count} חסומות",
+        "inReviewHelp": "Meta בודקת אותה. זה עשוי לקחת זמן; בינתיים נסו את צ'אט הבדיקה.",
+        "blockedHelp": "Meta חסמה אותה. ערכו אותה והסירו פרטים פרטיים כמו מספרי טלפון או מזהים."
       },
       "storeConnection": {
-        "title": "חיבור לחנות",
-        "notConnected": "אופציונלי · אפשרו לסוכן לחפש את המוצרים ושעות הפעילות שלכם",
-        "connecting": "מתחבר…",
-        "connected": "מחובר · מוצרים ושעות פעילות",
-        "failed": "ניסיון החיבור האחרון נכשל",
-        "disconnecting": "מתנתק…"
+        "title": "חיבור לחנות"
       }
     },
     "testChat": {
       "title": "נסו את הסוכן שלכם",
       "description": "בחינם. לא נשלח ללקוחות לעולם.",
       "newChat": "שיחה חדשה",
+      "newChatConfirm": {
+        "title": "להתחיל צ'אט חדש?",
+        "description": "השיחה הזו תימחק.",
+        "confirm": "התחלת צ'אט חדש"
+      },
       "inputLabel": "כתבו הודעה כלקוח",
       "placeholder": "שאלו כפי שלקוח היה שואל…",
       "starterHours": "מהן שעות הפעילות שלכם?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "בשאלה האחרונה הסוכן היה מעביר את השיחה לצוות שלכם: חסר לו מידע.",
       "handoverOther": "בשאלה האחרונה הסוכן היה מעביר את השיחה לצוות שלכם.",
       "addBusinessInfo": "הוספה לפרטי העסק",
-      "noReply": "הסוכן בחר שלא לענות: {reason}"
+      "steps": {
+        "title": "למה ה-AI ענה כך?",
+        "model": "חשב על התשובה",
+        "tool": "השתמש ב-{toolName}",
+        "toolWithStatus": "השתמש ב-{toolName} — {status}",
+        "statusSuccess": "הצליח",
+        "statusError": "נכשל",
+        "statusTimeout": "תם הזמן",
+        "seconds": "{seconds} שנ'",
+        "totalSeconds": "{seconds} שנ' בסך הכול",
+        "technicalDetails": "פרטים טכניים",
+        "rawToolName": "שם הכלי אצל Meta",
+        "toolInput": "קלט הכלי",
+        "toolOutput": "פלט הכלי",
+        "modelOutput": "תצוגה מקדימה של פלט המודל",
+        "turnId": "סבב {turnId}",
+        "truncated": "חלק מהטקסט נחתך כי היה ארוך מדי.",
+        "unavailable": "הפרטים אינם זמינים לתשובה זו.",
+        "seeAll": "הצגת כל השלבים בצ'אט הזה",
+        "checkAgain": "בדיקה חוזרת",
+        "loadMore": "טעינת עוד"
+      },
+      "components": {
+        "previewLabel": "תצוגה מקדימה — לא ניתן ללחוץ",
+        "technicalDetails": "פרטים טכניים",
+        "catalog": "קטלוג",
+        "image": "תמונה",
+        "video": "סרטון",
+        "document": "מסמך",
+        "flow": "פותח טופס WhatsApp",
+        "unsupported": "תצוגה מקדימה לא זמינה",
+        "product": "מוצר",
+        "productCount": "{count, plural, one {מוצר #} other {# מוצרים}}",
+        "technical": {
+          "id": "מזהה רכיב",
+          "host": "מארח הקישור",
+          "imageHost": "מארח התמונה",
+          "flowId": "מזהה Flow",
+          "productIds": "מזהי מוצרים",
+          "originalType": "סוג שנשלח מ-Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "ה-AI לא ענה.",
+        "handedOver": "הוא העביר את הצ'אט הזה לצוות שלך, ולכן הפסיק לענות.",
+        "generic": "הוא בחר שלא לענות להודעה הזו.",
+        "startNewChat": "התחילו צ'אט חדש כדי לבדוק שוב"
+      },
+      "addFaqHint": "כדי לתקן זאת, הוסיפו שאלה נפוצה או הוראה שמכסה את השאלה הזו."
     },
     "businessInfo": {
       "title": "פרטי העסק",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "לתת ל-Meta AI לענות ללקוחות?",
-      "description": "Meta AI יענה לשיחות חדשות במספר הזה. שיחות שהצוות שלכם מטפל בהן כרגע יישארו אצלכם.",
-      "descriptionForNumber": "Meta AI יענה לשיחות <strong>חדשות</strong> ב-<phone>{phoneNumber}</phone>. שיחות שהצוות שלכם מטפל בהן כרגע יישארו אצלכם.",
-      "takeOver": "הצוות שלכם יכול להשתלט על כל שיחה ב-Inbox.",
       "visible": "תראו את השיחות של Meta AI ב-Inbox.",
       "notVisible": "לא תראו את השיחות של Meta AI ב-Inbox עד שיידרש אדם.",
       "turnOnVisibility": "הפעלת הנראות ב-Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → החשבון שלכם → Conversation routing",
-      "pauses": "פלואים, מילות מפתח וסוכן ה-AI מושהים בשיחות ש-Meta AI מטפל בהן. שליחות תפוצה עדיין נשלחות.",
-      "billing": "Meta מחייבת את העסק על שיחות AI.",
-      "payment": "Meta דורשת אמצעי תשלום לפני שה-AI יוכל לענות לכולם.",
+      "payment": "Meta סירבה להפעיל את ה-AI עבור כולם. זה בדרך כלל אומר שלחשבון Meta Business Agent אין אמצעי תשלום. הוסיפו אחד (חיוב ותשלומים ← חשבונות ← חשבונות Meta Business Agent) ובדקו את ניתוב השיחות.",
       "addBilling": "הוספה ב-Meta Billing",
-      "routing": "בחרו ב-Meta Business Agent כמגיב הראשי עבור המספר הזה.",
+      "routing": "בחרו ב-Meta Business Agent כמי שעונה ראשון במספר הזה.",
       "review": "Meta עדיין בודקת את הסוכן הזה. נסו שוב כשהבדיקה תסתיים.",
       "openBusinessSuite": "פתיחת Business Suite",
-      "afterFixing": "אחרי התיקון ב-Meta, לחצו שוב על הפעלה."
+      "afterFixing": "לאחר שתתקנו זאת ב-Meta, לחצו שוב על ״{action}״."
     },
     "disable": {
       "title": "לכבות את Meta AI?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "ייתכן ש-Meta שמרה את השינוי, אך לא ניתן היה לאשר זאת. טענו מחדש ובדקו לפני שתנסו שוב.",
       "businessInfoReset": "Meta ניקתה את פרטי העסק בזמן הסרת שדה ולא הצליחה לשמור את השאר. יש להזין אותם מחדש.",
       "conflict": "Meta שינתה זאת באותו זמן. נסו שוב.",
-      "paymentRequired": "Meta דורשת אמצעי תשלום לפני שה-AI יוכל לענות לכולם.",
-      "routingSetupRequired": "בחרו ב-Meta Business Agent כמגיב הראשי עבור המספר הזה בתוך Meta.",
+      "paymentRequired": "Meta סירבה להפעיל את ה-AI עבור כולם. זה בדרך כלל אומר שלחשבון Meta Business Agent אין אמצעי תשלום. הוסיפו אחד (חיוב ותשלומים ← חשבונות ← חשבונות Meta Business Agent) ובדקו את ניתוב השיחות.",
+      "routingSetupRequired": "ב-Meta, בחרו ב-Meta Business Agent כמי שעונה ראשון במספר הזה.",
       "reviewRequired": "Meta עדיין בודקת את הסוכן הזה. נסו שוב כשהבדיקה תסתיים.",
-      "storeEmpty": "הוסיפו תחילה לפחות מוצר אחד לחנות שלכם."
+      "storeEmpty": "הוסיפו תחילה לפחות מוצר אחד לחנות שלכם.",
+      "budgetChanged": "המגבלות השתנו במקום אחר. טענו אותן מחדש ונסו שוב.",
+      "budgetInvalid": "המגבלות האלה אינן תקינות. בדקו כל שורה.",
+      "connectorManaged": "ChatbotX מנהל את החיבור הזה, ולכן אי אפשר לשנות אותו כאן.",
+      "fileChanged": "הקובץ השתנה לאחר ההעלאה. העלו אותו שוב.",
+      "fileTooLarge": "הקובץ גדול מ-100 MB.",
+      "fileTypeUnsupported": "Meta לא מקבלת סוג קובץ זה.",
+      "nameTaken": "כבר קיים חיבור או פעולה בשם הזה.",
+      "testNumbersFull": "רשימת הבדיקה מלאה. הסירו מספר כדי להוסיף אחר.",
+      "tooManyUploads": "יותר מדי העלאות לא הסתיימו. המתינו עד שאחת תסתיים.",
+      "unexpectedResponse": "Meta ענתה באופן שלא הצלחנו לקרוא. נסו שוב בעוד רגע.",
+      "uploadNotFound": "ההעלאה הזו כבר לא קיימת. העלו את הקובץ שוב.",
+      "workspaceDeletionStarted": "סביבת העבודה הזו נמחקת כעת."
+    },
+    "optional": "אופציונלי",
+    "adminOnlyNote": "רק מנהלים יכולים לשנות זאת",
+    "actions": {
+      "addBusinessInfo": "הוספת פרטי העסק",
+      "addFaqs": "הוספת שאלות נפוצות",
+      "addInstructions": "הוספת הנחיות",
+      "tryTestChat": "נסו בצ'אט הבדיקה",
+      "addPhoneAsTestNumber": "הוסיפו את הטלפון שלכם כמספר בדיקה",
+      "turnOnForTestNumbers": "הפעלה למספרי בדיקה",
+      "addTestNumber": "הוספת מספר בדיקה",
+      "messageFromTestPhone": "שלחו הודעה לעסק שלכם מטלפון בדיקה",
+      "answerEveryone": "מענה לכולם",
+      "editInstructions": "עריכת הוראות"
+    },
+    "setup": {
+      "change": "שינוי",
+      "toggleSection": "הצגה או הסתרה של הקטע הזה",
+      "unavailable": "לא ניתן לבדוק כרגע",
+      "pills": {
+        "done": "בוצע",
+        "toDo": "לביצוע",
+        "none": "אין",
+        "unknown": "לא ידוע",
+        "connected": "מחובר",
+        "connecting": "מתחבר…",
+        "disconnecting": "מתנתק…",
+        "failed": "נכשל",
+        "notConnected": "לא מחובר",
+        "reading": "קורא…",
+        "stillReading": "עדיין קורא",
+        "ready": "מוכן",
+        "problem": "בעיה",
+        "needsAttention": "דורש תשומת לב",
+        "off": "כבוי",
+        "testOnly": "בדיקה בלבד",
+        "everyone": "כולם",
+        "flagged": "{count} לבדיקה",
+        "default": "ברירת מחדל",
+        "customised": "מותאם אישית",
+        "inReview": "בבדיקה",
+        "blocked": "חסומה"
+      },
+      "knows": {
+        "title": "1 · מה ה-AI יודע",
+        "description": "הוא עונה רק על סמך מה שתוסיפו כאן."
+      },
+      "canDo": {
+        "title": "2 · מה ה-AI יכול לעשות",
+        "description": "תנו לו לחפש מידע עבור לקוחות."
+      },
+      "answers": {
+        "title": "3 · למי ה-AI עונה",
+        "description": "התחילו עם הטלפון שלכם, ואז פתחו לכולם."
+      },
+      "files": {
+        "title": "קבצים",
+        "added": "{count} נוספו",
+        "summary": "{count, plural, one {נוסף קובץ #} other {נוספו # קבצים}}",
+        "empty": "מחירונים, מדריכים ומדיניות שה-AI יכול לקרוא"
+      },
+      "websites": {
+        "title": "אתרים",
+        "summary": "{count, plural, one {אתר #} other {# אתרים}}",
+        "readingNote": "הקריאה עשויה להימשך כמה דקות",
+        "stillReadingNote": "יותר משעה — בדקו שהאתר ציבורי",
+        "failedNote": "{count} לא ניתן היה לקרוא",
+        "empty": "תנו ל-AI לקרוא את האתר שלכם"
+      },
+      "store": {
+        "title": "חנות ChatbotX שלכם",
+        "connected": "מוצרים, מלאי ושעות פעילות · הזמנות ואנשי קשר נשארים פרטיים",
+        "connecting": "מתחבר…",
+        "disconnecting": "מתנתק…",
+        "failed": "ניסיון החיבור האחרון נכשל",
+        "notConnected": "תנו ל-AI לחפש את המוצרים ושעות הפעילות שלכם",
+        "stale": "החיבור אצל Meta עדיין בתהליך. בדקו שוב בעוד דקה."
+      },
+      "connections": {
+        "title": "חיבור ה-API שלכם (למפתחים)",
+        "empty": "תנו ל-AI לפנות למערכות שלכם, למשל סטטוס הזמנה או הזמנות תורים",
+        "summary": "{count, plural, one {חיבור #} other {# חיבורים}}",
+        "problems": "{count} דורשים תשומת לב"
+      },
+      "audience": {
+        "title": "תשובות",
+        "everyone": "כולם",
+        "testNumbers": "מספרי בדיקה בלבד ({count})",
+        "testNumbersUnknown": "מספרי בדיקה בלבד",
+        "offWithTesters": "מספרי בדיקה בלבד ({count}) לאחר ההפעלה",
+        "offNobody": "אף אחד — ה-AI כבוי"
+      },
+      "noReply": {
+        "title": "לא נראתה תשובה",
+        "autoTaken": "הבוט השתלט על {count, plural, one {שיחה #} other {# שיחות}} ב-7 הימים האחרונים",
+        "flagged": "{count, plural, one {שיחה # דורשת} other {# שיחות דורשות}} אדם (הבוט לא הצליח לקחת בחזרה)",
+        "pending": "{count, plural, one {לקוח # ממתין} other {# לקוחות ממתינים}} לתשובה (פחות מ-5 דקות)",
+        "allClear": "כל לקוח מחוץ לרשימת הבדיקה קיבל תשובה",
+        "allClearEveryone": "אף לקוח לא ממתין לתשובה",
+        "monitoringUnavailable": "אין לנו דרך לדעת אם לקוחות מחוץ לרשימת הבדיקה קיבלו תשובה. ChatbotX צריך להיות מסוגל לקחת שיחות בחזרה ולראות אותן: בדקו את ניתוב השיחות ב-Meta.",
+        "idle": "נבדק רק כאשר ה-AI עונה למספרי בדיקה בלבד",
+        "openInbox": "פתיחה ב-Inbox",
+        "openRouting": "פתיחת הגדרות הניתוב"
+      },
+      "behaviour": {
+        "title": "העברה ומעקב",
+        "letsGo": "ה-AI נסוג לאחר שהעביר את השיחה לצוות שלכם",
+        "keepsChat": "ה-AI ממשיך לטפל בשיחה גם לאחר שהעביר אותה לצוות שלכם",
+        "followUpOn": "יוצר קשר עם לקוחות שותקים",
+        "followUpOff": "ללא מעקב",
+        "phrases": "{count, plural, one {ביטוי # להימנע ממנו} other {# ביטויים להימנע מהם}}"
+      },
+      "usageLimits": {
+        "title": "4 · מגבלות שימוש ב-AI",
+        "description": "חל על כל מספר בתיק העסקי שלכם.",
+        "noLimit": "ללא מגבלה · חל על כל התיק העסקי {portfolio}",
+        "limits": "{count, plural, one {מגבלה #} other {# מגבלות}} · חל על כל התיק העסקי {portfolio}",
+        "unknown": "לא מצאנו את התיק העסקי של המספר הזה",
+        "loadFailed": "לא הצלחנו לטעון את מגבלות השימוש שלך.",
+        "noLimitUnnamed": "ללא מגבלה · חל על כל חשבון העסק שלך",
+        "limitsUnnamed": "{count, plural, one {מגבלה #} other {# מגבלות}} · חל על כל חשבון העסק שלך"
+      }
+    },
+    "goLive": {
+      "title": "יציאה לאוויר בבטחה",
+      "description": "נסו קודם את ה-AI בטלפון שלכם. עד שתבחרו ב-“מענה לכולם”, לקוחות אחרים לא יקבלו תשובה מה-AI; הבוט עשוי לענות להם כ-5 דקות מאוחר יותר.",
+      "back": "חזרה",
+      "next": {
+        "next": "הבא",
+        "doneNext": "בוצע, הבא",
+        "itWorks": "זה עובד, הבא",
+        "turnOn": "הפעלה למספרי בדיקה",
+        "checkRouting": "בדיקת ניתוב",
+        "tryAgain": "נסו שוב",
+        "answerEveryone": "מענה לכולם",
+        "finish": "סיום"
+      },
+      "steps": {
+        "testChat": {
+          "title": "נסו בצ'אט הבדיקה",
+          "body": "שאלו את מה שלקוחות בדרך כלל שואלים. שום דבר לא נשלח לאף אחד."
+        },
+        "testNumbers": {
+          "title": "הוספת מספרי בדיקה",
+          "body": "הוסיפו את מספר ה-WhatsApp שלכם (עד 20 אנשים). בהתחלה רק המספרים האלה מקבלים תשובות מה-AI."
+        },
+        "routing": {
+          "title": "בדיקת ניתוב",
+          "body": "ההפעלה היא שינוי חי, גם עבור מספרי בדיקה: ChatbotX מפסיק להיות הראשון שעונה לשיחות במספר הזה."
+        },
+        "turnOn": {
+          "title": "הפעלה למספרי בדיקה",
+          "body": "אנחנו מפעילים את ה-AI למספרי בדיקה בלבד, ואז בודקים מול Meta מה השתנה."
+        },
+        "testPhone": {
+          "title": "הודעה מטלפון בדיקה",
+          "body": "מטלפון בדיקה, התחילו צ'אט חדש עם {phoneNumber}.\nוודאו שה-AI עונה, ואז השתלטו על הצ'אט ב-Inbox."
+        },
+        "everyone": {
+          "title": "מענה לכולם",
+          "body": "ה-AI עונה לכל צ'אט חדש. הצוות שלך עדיין יכול להשתלט ב-Inbox."
+        },
+        "confirmReply": {
+          "title": "אישור תשובה אמיתית",
+          "body": "שלחו הודעה אחת מטלפון שאינו מספר בדיקה וודאו שה-AI עונה."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {מספר בדיקה #} other {# מספרי בדיקה}} עד כה"
+      },
+      "routing": {
+        "heading": "לפני ההפעלה · הניתוב במספר הזה כרגע",
+        "answers": "ChatbotX מטפל כרגע ב:",
+        "noRoles": "ChatbotX לא מוגדר לטפל באף שיחה במספר הזה.",
+        "escalationHeld": "ChatbotX יכול לקחת צ'אטים בחזרה אוטומטית.",
+        "escalationMissing": "ChatbotX לא יכול לקחת צ'אטים בחזרה אוטומטית במספר הזה.",
+        "fix": "תיקון ב-Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX לא יכול לקחת שיחות בחזרה מה-AI",
+        "monitoring": "ניטור תשובות לא זמין",
+        "testList": "לא ניתן היה לקרוא את רשימת הבדיקה"
+      },
+      "warning": {
+        "wontReply": "לקוחות מחוץ לרשימת הבדיקה לא יקבלו תשובות בזמן שמצב בדיקה בלבד פעיל ({reasons}). השתמשו במספר בדיקה נפרד.",
+        "mayNotReply": "לקוחות מחוץ לרשימת הבדיקה עשויים לא לקבל תשובות בזמן שמצב בדיקה בלבד פעיל ({reasons}). השתמשו במספר בדיקה נפרד.",
+        "mayWait": "לקוחות מחוץ לרשימת הבדיקה עשויים להמתין כ-5 דקות עד שהבוט יענה."
+      },
+      "verify": {
+        "heading": "אחרי ההפעלה · מה השתנה",
+        "checking": "בודק מול Meta…",
+        "failed": "לא ניתן היה לאשר את הניתוב — נסו שוב.",
+        "lost": "ל-ChatbotX כבר אין את ההרשאות האלה:",
+        "held": "ל-ChatbotX עדיין יש את ההרשאות האלה:",
+        "heldNone": "ל-ChatbotX אין כעת הרשאות ניתוב במספר הזה.",
+        "failedWhy": "זה יכול לקרות אם Meta איטית או אם ניתוב השיחות עדיין לא הוגדר למספר הזה. נסו שוב או בדקו את ההגדרות ב-Meta."
+      },
+      "everyone": {
+        "locked": "נעול עד שהניתוב יאושר בשלב 4.",
+        "payment": "לקוחות מקבלים תשובות מה-AI רק לאחר שנוספה אמצעי תשלום עבור Meta Business Agent — אמצעי תשלום להודעות אינו מספיק. ב-WhatsApp Manager: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "פתיחת החיוב"
+      }
+    },
+    "audience": {
+      "title": "למי ה-AI עונה",
+      "description": "רק לצ'אטים חדשים או לא פעילים. הצוות שלך יכול להשתלט על כל צ'אט ב-Inbox.",
+      "answer": "מענה",
+      "testNumbersOnly": "מספרי בדיקה בלבד",
+      "testNumbersOnlyHint": "רק מספרי הבדיקה שלכם מקבלים תשובות מה-AI; לקוחות אחרים לא מקבלים תשובה מה-AI כל עוד האפשרות הזו פעילה. לא נדרש אמצעי תשלום.",
+      "everyone": "כולם",
+      "everyoneHint": "נדרש אמצעי תשלום של Meta Business Agent ב-WhatsApp Manager, אחרת לקוחות לא יקבלו תשובות מה-AI.",
+      "testNumbers": "מספרי בדיקה",
+      "count": "{count} מתוך {max}",
+      "remove": "הסרת {phone}",
+      "addNumber": "הוספת מספר WhatsApp",
+      "addNumberHint": "כללו את קידומת המדינה. אנחנו מעצבים אותו עבורכם.",
+      "full": "הרשימה מלאה. הסירו מספר כדי להוסיף אחר.",
+      "alreadyPresent": "{phone} כבר מספר בדיקה.",
+      "noPhoneNumber": "לקוח ללא מספר טלפון",
+      "everyoneLocked": "כדי לענות לכולם בזמן שה-AI פועל, בדקו קודם את הניתוב."
+    },
+    "behaviour": {
+      "title": "העברה ומעקב",
+      "description": "איך ה-AI מעביר צ'אט, יוצר קשר חוזר ומה הוא אף פעם לא אומר.",
+      "letGo": "לסגת לאחר ההעברה",
+      "letGoHint": "לאחר שה-AI מעביר את השיחה לצוות שלכם, הוא נסוג.",
+      "letGoOffWarning": "ה-AI ממשיך לטפל בשיחה לאחר ההעברה; אדם צריך להשתמש ב'קחו פיקוד' בתיבת הדואר.",
+      "handoffMessage": "הודעת העברה",
+      "handoffMessageHint": "מה שהלקוח רואה כאשר ה-AI מעביר את השיחה.",
+      "handoffMessageOffNote": "Meta אינה שומרת הודעת העברה כל עוד האפשרות כבויה.",
+      "handoffModes": {
+        "default": "הודעת ברירת המחדל של Meta",
+        "aiWritten": "תנו ל-AI לכתוב אותה בכל צ'אט",
+        "custom": "הודעה משלכם"
+      },
+      "customMessage": "הודעת ההעברה שלכם",
+      "customMessageRequired": "כתבו את ההודעה שהלקוח צריך לראות.",
+      "followUp": "מעקב",
+      "followUpHint": "אם לקוח מפסיק לענות, ה-AI יוצר קשר חוזר אחרי הזמן שתבחרו.",
+      "followUpDelay": "זמן המתנה לפני מעקב",
+      "pickDelay": "בחרו זמן",
+      "followUpDelayRequired": "בחרו כמה זמן להמתין לפני מעקב.",
+      "delays": {
+        "5m": "אחרי 5 דקות",
+        "15m": "אחרי 15 דקות",
+        "30m": "אחרי 30 דקות",
+        "1h": "אחרי שעה",
+        "2h": "אחרי שעתיים",
+        "8h": "אחרי 8 שעות",
+        "24h": "אחרי 24 שעות"
+      },
+      "interval": {
+        "hours": "{count, plural, one {שעה #} other {# שעות}}",
+        "minutes": "{count, plural, one {דקה #} other {# דקות}}",
+        "seconds": "{count, plural, one {שנייה #} other {# שניות}}"
+      },
+      "currentInterval": "מוגדר כעת ל-{interval}. בחרו זמן כדי לשנות.",
+      "followUpMessage": "הודעת מעקב (אופציונלי)",
+      "followUpMessagePlaceholder": "השאירו ריק כדי שה-AI ינסח אותה.",
+      "followUpOffWarning": "כיבוי המעקב מנקה את הזמן וההודעה שלו ב-Meta — תגדירו אותם שוב בפעם הבאה.",
+      "phrases": "ביטויים להימנע מהם",
+      "phrasesHint": "אם תשובה מכילה אחד מהביטויים המדויקים האלה, ה-AI לא שולח אותה.",
+      "addPhrase": "הוספת ביטוי",
+      "removePhrase": "הסרת \"{phrase}\"",
+      "on": "פעיל",
+      "off": "כבוי"
+    },
+    "usageLimits": {
+      "title": "מגבלות שימוש ב-AI",
+      "description": "קבעו כמה ה-AI רשאי להשתמש בתקופה מתגלגלת.",
+      "portfolioNote": "חל על כל מספר בתיק העסקי {name}, לא רק על המספר הזה.",
+      "portfolioNoteUnnamed": "חל על כל מספר בתיק העסקי הזה, לא רק על המספר הזה.",
+      "limitReached": "כשמגיעים למגבלה, ה-AI מסיים את התשובה הנוכחית, ואז מפסיק לענות בשקט ומעביר שיחות לצוות שלכם עד שהתקופה מתאפסת. Meta לא מתריעה על כך.",
+      "noLimit": "ללא מגבלה — ה-AI יכול לענות ללא תקרה.",
+      "portfolioUnknown": "לא מצאנו את התיק העסקי של המספר הזה, ולכן אי אפשר להציג מגבלות.",
+      "units": {
+        "aiReplies": "תשובות AI לכל צ'אט",
+        "tokens": "שימוש ב-AI (כל חשבון העסק)"
+      },
+      "hints": {
+        "aiReplies": "נספר לכל צ'אט: כל צ'אט לקוח יכול לקבל לכל היותר {limit, number} תשובות AI בכל תקופה מתגלגלת של {days, plural, one {יום} other {# ימים}}.",
+        "tokens": "נספר בכל חשבון העסק שלכם: לכל היותר {limit, number} יחידות שימוש ב-AI בכל תקופה נעה של {days, plural, one {יום} other {# ימים}}."
+      },
+      "window": "{days, plural, one {יום #} other {# ימים}}",
+      "count": "מה לספור",
+      "limit": "מגבלה",
+      "every": "כל",
+      "remove": "הסרת מגבלה {number}",
+      "period": "הגבלה לתקופת קמפיין (אופציונלי)",
+      "periodHint": "תאריכי התחלה וסיום; התקופה לא יכולה להיות ארוכה מהחלון. התאריכים משתמשים באזור הזמן של חשבון WhatsApp.",
+      "startDate": "תאריך התחלה",
+      "endDate": "תאריך סיום",
+      "add": "הוספת מגבלה",
+      "save": "שמירת מגבלות",
+      "changedElsewhere": "המגבלות השתנו במקום אחר (למשל ב-WhatsApp Manager). טענו מחדש לפני השמירה.",
+      "reload": "טעינה מחדש",
+      "changedWhileSaving": "המגבלות השתנו בזמן השמירה — עברו עליהן.",
+      "issues": {
+        "limitInvalid": "המגבלה חייבת להיות 1 ומעלה.",
+        "periodIncomplete": "הוסיפו גם תאריך התחלה וגם תאריך סיום, או אף אחד מהם.",
+        "periodOrder": "תאריך הסיום קודם לתאריך ההתחלה.",
+        "periodTooLong": "התקופה לא יכולה להיות ארוכה מהחלון.",
+        "duplicate": "מגבלה אחרת כבר סופרת את אותו הדבר באותו חלון ובאותה תקופה."
+      },
+      "summary": "{limit, number} ל{days, plural, one {יום} other {-# ימים}}"
+    },
+    "websites": {
+      "title": "אתרים",
+      "description": "ה-AI קורא את הדפים האלה ומשאיר אותם מעודכנים. הקריאה עשויה להימשך כמה דקות.",
+      "address": "כתובת האתר",
+      "crawlLabel": "אילו דפים לקרוא",
+      "wholeSite": "כל האתר",
+      "onlyThesePages": "רק הדפים האלה",
+      "pageAddresses": "כתובות הדפים",
+      "onePerLine": "כתובת אחת בכל שורה.",
+      "skipTitle": "דילוג על חלק מהדפים (אופציונלי)",
+      "onlyAddressContains": "קריאה של דפים שהכתובת שלהם מכילה בלבד…",
+      "skipAddressContains": "דילוג על דפים שהכתובת שלהם מכילה…",
+      "onlySubdomains": "קריאה של תת-הדומיינים האלה בלבד",
+      "skipSubdomains": "דילוג על תת-הדומיינים האלה",
+      "skipHint": "אחד בכל שורה, למשל /blog או /admin. דפים שהכתובת שלהם מכילה אותו תואמים.",
+      "rules": "כתובות https באינטרנט הציבורי בלבד.",
+      "savingRestarts": "השמירה מתחילה את הקריאה מחדש.",
+      "add": "הוספת אתר",
+      "editWebsite": "עריכת אתר",
+      "removeWebsite": "הסרת אתר",
+      "readAgo": "נקרא {time}",
+      "status": {
+        "waitingToStart": "ממתין להתחלה",
+        "reading": "קורא… זה יכול להימשך כמה דקות",
+        "stillReading": "עדיין קורא אחרי שעה — בדקו שהאתר ציבורי",
+        "ready": "מוכן — {count, plural, one {דף #} other {# דפים}}",
+        "readyNoData": "נקרא, אבל לא נמצא תוכן שמיש — ודאו שבדף יש טקסט",
+        "failed": "לא הצלחנו לקרוא את האתר הזה. ודאו שהכתובת נפתחת בדפדפן ואז לחצו על נסה שוב.",
+        "unknown": "עדיין אי אפשר לדעת — בדקו שוב מאוחר יותר"
+      },
+      "errors": {
+        "addressInvalid": "זו לא כתובת אתר. בדקו אותה ונסו שוב.",
+        "addressNotHttps": "אפשר לקרוא רק כתובות https. שנו את http:// ל-https://.",
+        "addressCredentials": "הסירו את שם המשתמש והסיסמה מהכתובת.",
+        "pagesRequired": "הוסיפו לפחות כתובת דף אחת."
+      },
+      "technicalDetails": "פרטים טכניים"
+    },
+    "files": {
+      "title": "קבצים",
+      "description": "מחירונים, מדריכים ומדיניות שה-AI יכול לקרוא. PDF, Word או תמונות, עד {size} MB לכל קובץ.",
+      "dropZone": "גררו קובץ לכאן או בחרו אחד",
+      "uploading": "מעלה · {percent}%",
+      "added": "נוסף",
+      "addedOutside": "נוסף מחוץ ל-ChatbotX",
+      "sending": "שולח ל-Meta…",
+      "sendingStale": "שולח ל-Meta… עדיין בעיבוד — בדקו מאוחר יותר",
+      "notSure": "איננו בטוחים שזה הגיע ל-Meta. בדקו לפני שתנסו שוב.",
+      "checkStatus": "בדיקת סטטוס",
+      "uploadAgain": "העלאה מחדש",
+      "secondCopyWarning": "עלול להוסיף עותק שני",
+      "removeFile": "הסרת הקובץ",
+      "dismiss": "סגירה",
+      "footerNote": "“נוסף” אומר ש-Meta קיבלה את הקובץ. Meta לא מדווחת מתי סיימה לקרוא אותו — נסו שאלה בצ'אט הבדיקה.",
+      "errors": {
+        "unknown": "לא ניתן היה להוסיף את הקובץ הזה. העלו אותו שוב.",
+        "unsupportedType": "אפשר להוסיף רק קובצי PDF, Word או תמונה. בחרו קובץ אחר.",
+        "tooLarge": "הקובץ הזה גדול מ-{size} MB. בחרו קובץ קטן יותר.",
+        "uploadFailed": "העלאת הקובץ לא הסתיימה. בדקו את החיבור ונסו שוב.",
+        "targetUnavailable": "Meta לא הייתה זמינה כשניסינו לשלוח את הקובץ הזה. העלו אותו שוב בעוד כמה דקות.",
+        "retriesExhausted": "ניסינו כמה פעמים לשלוח את הקובץ הזה ל-Meta וזה לא עבד. העלו אותו שוב מאוחר יותר.",
+        "fileChanged": "הקובץ השתנה בזמן ההעלאה. סיימו לערוך אותו ואז העלו אותו שוב.",
+        "expired": "ההעלאה ארכה זמן רב מדי ופגה. העלו את הקובץ שוב.",
+        "objectMissing": "העלאת הקובץ לא הסתיימה. העלו אותו שוב.",
+        "sizeMismatch": "הקובץ שהגיע לא היה בגודל שציפינו לו. העלו אותו שוב.",
+        "fileTooLarge": "הקובץ הזה גדול מ-{size} MB. השתמשו בקובץ קטן יותר.",
+        "contentRejected": "Meta לא קיבלה את הקובץ הזה. ודאו שהסוג שלו תואם לשם (קובץ PDF צריך להסתיים ב-.pdf) ואז העלו אותו שוב.",
+        "accessDenied": "Meta לא אפשרה ל-ChatbotX להוסיף קבצים למספר הזה. חברו מחדש את WhatsApp ואז העלו שוב.",
+        "notReady": "המספר הזה עדיין לא מוכן לקבצים. סיימו להגדיר את סוכן ה-AI ואז העלו שוב."
+      },
+      "tryAgain": "נסו שוב"
+    },
+    "connections": {
+      "title": "חיבור ה-API שלכם",
+      "description": "למפתחים: תנו ל-AI לפנות למערכות שלכם, למשל סטטוס הזמנה או הזמנות תורים.",
+      "new": "חיבור חדש",
+      "close": "סגירה",
+      "errors": "שגיאות",
+      "refresh": "רענון פעולות",
+      "replaceKey": "החלפת מפתח",
+      "checkAgain": "בדיקה חוזרת",
+      "managed": "מנוהל על ידי ChatbotX",
+      "managedHint": "לקריאה בלבד כאן. שנו אותו תחת “חנות ChatbotX שלכם”.",
+      "expiredHint": "החליפו את מפתח ה-API כדי להתחבר מחדש.",
+      "oauthSet": "פרטי OAuth הוגדרו. “מחובר” לא מוכיח שההתחברות עובדת, ולכן הריצו בדיקה.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "שרת MCP",
+      "mcpReading": "שרת MCP · קורא פעולות…",
+      "mcpReady": "שרת MCP · {count, plural, one {נמצאה פעולה #} other {נמצאו # פעולות}}",
+      "lastRefreshed": "רועננה לאחרונה {when}",
+      "mcpRefreshFailed": "לא ניתן היה לרענן את הפעולות.",
+      "mcpRefreshFailedKept": "לא ניתן היה לרענן — עדיין משתמשים ב-{count, plural, one {פעולה קודמת #} other {# פעולות קודמות}}.",
+      "status": {
+        "active": "מחובר",
+        "pendingOauth": "ממתין להתחברות",
+        "expired": "המפתח פג תוקף",
+        "error": "שגיאה"
+      },
+      "auth": {
+        "none": "ללא התחברות",
+        "apiKey": "מפתח API",
+        "oauth": "OAuth",
+        "other": "התחברות אחרת"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "חיבור חדש",
+      "titleEdit": "עריכת חיבור",
+      "name": "שם",
+      "nameHint": "אותיות, מספרים ו-_ בלבד",
+      "type": "סוג",
+      "typeHint": "HTTP API: אתם מתארים כל פעולה. שרת MCP: הפעולות נמצאות עבורכם.",
+      "typeLocked": "אי אפשר לשנות לאחר היצירה",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "שרת MCP"
+      },
+      "description": "מה הוא עושה (ה-AI קורא זאת)",
+      "baseUrl": "כתובת בסיס",
+      "baseUrlHint": "https באינטרנט הציבורי בלבד",
+      "managed": "החיבור הזה מנוהל על ידי ChatbotX. שנו אותו תחת “חנות ChatbotX שלכם”.",
+      "close": "סגירה",
+      "delete": "מחיקת חיבור",
+      "deleteTitle": "למחוק את {name}?",
+      "deleteDescription": "ה-AI מפסיק לפנות ל-API הזה והפעולות שלו מוסרות. אי אפשר לבטל זאת.",
+      "issues": {
+        "nameInvalid": "השתמשו באותיות, מספרים וקווים תחתונים בודדים בשם, לא בהתחלה או בסוף.",
+        "descriptionRequired": "תארו מה החיבור עושה.",
+        "baseUrlNotHttps": "כתובת הבסיס חייבת להתחיל ב-https://.",
+        "injectionIncomplete": "הזינו את שם השדה להתחברות הלקוח."
+      },
+      "signIn": {
+        "title": "התחברות",
+        "apiKey": "מפתח API · {keys}",
+        "oauth": "פרטי לקוח OAuth",
+        "oauthSet": "פרטי OAuth הוגדרו",
+        "none": "ללא התחברות",
+        "other": "סוג התחברות אחר",
+        "replace": "החלפת פרטים…",
+        "saveCredentials": "שמירת פרטים"
+      },
+      "credentials": {
+        "kind": "סוג התחברות",
+        "kinds": {
+          "apiKey": "מפתח API",
+          "oauth": "פרטי לקוח OAuth",
+          "none": "אין"
+        },
+        "locations": {
+          "header": "כותרת",
+          "query": "שאילתה",
+          "body": "גוף"
+        },
+        "contentTypes": {
+          "form": "טופס",
+          "json": "JSON"
+        },
+        "sendIn": "שליחה ב",
+        "keyName": "שם",
+        "prefix": "קידומת",
+        "keyValue": "ערך",
+        "newValue": "ערך חדש",
+        "addKey": "הוספת מפתח",
+        "removeKey": "הסרת מפתח {position}",
+        "tokenUrl": "כתובת אסימון",
+        "clientId": "מזהה לקוח",
+        "clientSecret": "סוד לקוח",
+        "scopes": "היקפים (מופרדים ברווחים)",
+        "contentType": "פורמט בקשת האסימון",
+        "replaceWarning": "פעולה זו מחליפה את כל המפתחות של החיבור הזה. כל מפתח שלא תרשמו כאן יוסר.",
+        "replaceOauthWarning": "פעולה זו מחליפה את מזהה הלקוח והסוד שנשמרו.",
+        "issues": {
+          "keyIncomplete": "לכל מפתח חייבים להיות שם וערך.",
+          "keyHidden": "הזינו את המפתח האמיתי. אי אפשר לשלוח ערכים מוסתרים.",
+          "oauthIncomplete": "הזינו את כתובת האסימון, מזהה הלקוח וסוד הלקוח.",
+          "tokenUrlNotHttps": "כתובת האסימון חייבת להתחיל ב-https://."
+        }
+      },
+      "advanced": {
+        "title": "מתקדם",
+        "requiresCertificate": "השירות דורש אישור לקוח",
+        "certificateSummary": "אישור לקוח: {subject} · פג תוקף ב-{expires}",
+        "addCertificate": "הוספת אישור…",
+        "replaceCertificate": "החלפת אישור…",
+        "saveCertificate": "שמירת אישור",
+        "certificateInvalid": "הדביקו את האישור והמפתח כטקסט PEM, החל מ------BEGIN.",
+        "clientCertificate": "אישור לקוח",
+        "clientKey": "מפתח פרטי",
+        "caCertificate": "רשות אישורים (אופציונלי)",
+        "loadFile": "טעינת {name} מקובץ",
+        "userAuth": "העברת ההתחברות של הלקוח ל-API שלכם",
+        "injectionLocation": "לאן ההתחברות נכנסת",
+        "injectionField": "שם השדה",
+        "injectionPrefix": "קידומת",
+        "injectionLocations": {
+          "body": "גוף",
+          "headers": "כותרת",
+          "path": "נתיב",
+          "query": "שאילתה"
+        }
+      },
+      "tools": {
+        "title": "פעולות",
+        "add": "הוספת פעולה",
+        "edit": "עריכת {name}",
+        "remove": "מחיקת {name}",
+        "removeTitle": "למחוק את הפעולה {name}?",
+        "removeDescription": "ה-AI לא יוכל עוד להשתמש בפעולה הזו."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "פעולה חדשה",
+      "titleEdit": "פעולה: {name}",
+      "subtitle": "חיבור {name} · ה-AI מחליט מתי להשתמש בה לפי התיאור",
+      "name": "שם",
+      "description": "מתי להשתמש בה",
+      "method": "שיטה",
+      "path": "נתיב",
+      "addPlaceholder": "הוספת {name} כקלט",
+      "inputs": "קלטים",
+      "addInput": "הוספת קלט",
+      "inputName": "שם הקלט",
+      "inputWhere": "לאן {name} נכנס",
+      "inputType": "סוג של {name}",
+      "removeInput": "הסרת הקלט {name}",
+      "required": "חובה",
+      "requiredOf": "{name} הוא חובה",
+      "requiresUserAuth": "דורש שהלקוח יהיה מחובר",
+      "advanced": "מתקדם (מוגדר דרך ה-API)",
+      "responseShaping": "עיצוב התשובה: {count, plural, one {שלב #} other {# שלבים}} · לקריאה בלבד כאן, נשמר כשאתם שומרים.",
+      "signInAction": "שלב התחברות הלקוח · לקריאה בלבד כאן, נשמר כשאתם שומרים.",
+      "save": "שמירת הפעולה",
+      "types": {
+        "string": "טקסט",
+        "integer": "מספר שלם",
+        "number": "מספר",
+        "boolean": "כן / לא"
+      },
+      "where": {
+        "path": "נתיב",
+        "query": "שאילתה",
+        "header": "כותרת"
+      },
+      "source": {
+        "label": "הערך של {name} מגיע מ",
+        "agent": "ה-AI שואל את הלקוח",
+        "fixed": "ערך קבוע",
+        "conversation": "מהשיחה: {field}",
+        "fixedValue": "ערך קבוע עבור {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "טלפון הלקוח",
+        "customerPhoneNational": "טלפון הלקוח (פורמט מקומי)",
+        "customerIdentityHash": "מזהה הלקוח (מגובב)",
+        "currentStatusId": "סטטוס הצ'אט הנוכחי",
+        "customerBsuid": "מזהה משתמש WhatsApp של הלקוח",
+        "customerMessage": "הודעת הלקוח",
+        "whatsappConversationId": "מזהה צ'אט WhatsApp",
+        "whatsappMessageId": "מזהה הודעת WhatsApp",
+        "instagramUserId": "מזהה לקוח באינסטגרם",
+        "instagramConversationId": "מזהה צ'אט באינסטגרם",
+        "requestId": "מזהה בקשה"
+      },
+      "body": {
+        "title": "גוף",
+        "hint": "שדות JSON עם קבוצות מקוננות ורשימות. לקבוצות ורשימות אי אפשר לתת ערך קבוע.",
+        "addField": "הוספת שדה",
+        "fieldName": "שם השדה",
+        "unnamed": "שדה",
+        "object": "קבוצת שדות",
+        "array": "רשימה",
+        "listItems": "כל פריט ברשימה",
+        "typeOf": "סוג של {name}",
+        "descriptionOf": "מהו {name}",
+        "descriptionPlaceholder": "מהו (ה-AI קורא זאת)",
+        "requiredOf": "{name} הוא חובה",
+        "removeField": "הסרת השדה {name}"
+      },
+      "issues": {
+        "nameRequired": "תנו שם לפעולה.",
+        "descriptionRequired": "כתבו מתי להשתמש בפעולה.",
+        "pathMustStartWithSlash": "הנתיב חייב להתחיל ב-/.",
+        "placeholderWithoutInput": "בנתיב יש {name} בסוגריים מסולסלים אבל אין קלט בשם הזה.",
+        "inputWithoutPlaceholder": "קלט הנתיב {name} אינו בנתיב. כתבו אותו כ-{name} בסוגריים מסולסלים.",
+        "inputNameRequired": "לכל קלט חייב להיות שם.",
+        "inputNameDuplicate": "שני קלטים נקראים {name}.",
+        "fixedValueInvalid": "הערך הקבוע של {name} אינו תואם לסוג שלו."
+      },
+      "test": {
+        "title": "בדיקת הפעולה הזו",
+        "run": "הרצת בדיקה",
+        "sample": "דוגמה — בצ'אטים אמיתיים זה מגיע מהשיחה ({field})",
+        "fixed": "נקבע על ידי הפעולה",
+        "booleanPlaceholder": "true או false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "יש לכם שינויים שלא נשמרו. הבדיקה מריצה את הפעולה השמורה.",
+        "missing": "מלאו את {name} לפני הבדיקה.",
+        "notInteger": "{name} חייב להיות מספר שלם.",
+        "notNumber": "{name} חייב להיות מספר.",
+        "notBoolean": "{name} חייב להיות true או false.",
+        "notJson": "{name} חייב להיות JSON תקין.",
+        "answered": "ה-API שלכם ענה {status}",
+        "answeredNoStatus": "ה-API שלכם ענה",
+        "failed": "ה-API שלכם נכשל: {message}",
+        "unknown": "לא הצלחנו לאשר את התוצאה — לא נוסה שוב. בדקו את ה-API שלכם לפני שתריצו שוב.",
+        "truncated": "התשובה נחתכה.",
+        "sensitive": "התוצאות עשויות להכיל נתוני לקוחות. הן לא נשמרות."
+      }
+    },
+    "logs": {
+      "title": "יומנים · {name}",
+      "description": "קריאות שה-AI ביצע ל-API שלכם בשיחות אמיתיות.",
+      "summary": "סיכום",
+      "events": "אירועים",
+      "range": "טווח זמן",
+      "ranges": {
+        "day": "24 השעות האחרונות",
+        "week": "7 הימים האחרונים"
+      },
+      "calls": "קריאות",
+      "succeeded": "הצליחו",
+      "slowest": "5% האיטיות ביותר",
+      "seconds": "{value} שנ'",
+      "times": "{count, plural, one {פעם #} other {# פעמים}}",
+      "unknownFailure": "שגיאה לא ידועה",
+      "empty": "אין קריאות בתקופה הזו.",
+      "truncated": "ההודעה נחתכה.",
+      "lagNote": "קריאות אחרונות והרצות בדיקה אולי עדיין לא מופיעות כאן. לבדיקה, ראו את התוצאה בעורך הפעולה."
+    },
+    "confirmRemove": {
+      "title": "להסיר את “{name}”?",
+      "description": "הפריט יוסר מה-AI מיד ולא ניתן לבטל זאת.",
+      "confirm": "הסרה"
     }
   }
 }

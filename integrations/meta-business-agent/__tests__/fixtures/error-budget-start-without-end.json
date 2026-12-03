@@ -1,0 +1,5 @@
+{
+  "title": "Bad Request",
+  "detail": "Invalid budget with start_date=2026-12-02 and no end_date; a budget with a start date must also set an end date, so the campaign can be checked to fit inside its time window. Without that check the cap would start refilling once the campaign outran the window.",
+  "status": 400
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Invalid request_definition",
+  "detail": "request_definition.body.params.meta.binding is not allowed for type \"object\".",
+  "status": 400
+}

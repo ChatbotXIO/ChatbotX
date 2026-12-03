@@ -18,9 +18,11 @@ import {
 } from "../../client"
 import {
   eventsOutrankedBy,
+  type OwnerRoleProvenance,
   THREAD_CONTROL_TRANSITIONS,
   type ThreadControlEvent,
   type ThreadControlRole,
+  type ThreadRecovery,
 } from "../../partials/thread-control"
 import { adConversationPredicate } from "../../queries/ad-referral"
 import {
@@ -251,6 +253,17 @@ export type ApplyThreadControlTransitionInput = {
    * not part of ownership identity, so it is never in the transition guard.
    */
   threadOwnerExpiresAt?: Date | null | undefined
+  /**
+   * Where `ownerRole` came from and when it was observed. Written in the same
+   * guarded UPDATE as the role, so a stale event never leaves a label behind;
+   * absent/null clears both columns (no role, or one with no provenance).
+   */
+  ownerRoleProvenance?: OwnerRoleProvenance | null
+  /**
+   * Set only by an automatic take-back. Every other applied transition clears
+   * it (absent/null), so a replay can never outlive the take it belongs to.
+   */
+  recovery?: ThreadRecovery | null
   /** Meta event time for webhook events, `now` for our own calls. */
   occurredAt: Date
 }
@@ -1047,6 +1060,10 @@ export const contactInboxRepository = {
         threadPreviousOwnerRole: input.previousOwnerRole ?? null,
         threadControlUpdatedAt: input.occurredAt,
         threadControlLastEvent: input.event,
+        threadOwnerRoleSource: input.ownerRoleProvenance?.source ?? null,
+        threadOwnerRoleObservedAt:
+          input.ownerRoleProvenance?.observedAt ?? null,
+        threadRecovery: input.recovery ?? null,
         ...(input.threadOwnerExpiresAt === undefined
           ? {}
           : { threadOwnerExpiresAt: input.threadOwnerExpiresAt }),
@@ -1093,6 +1110,7 @@ export const contactInboxRepository = {
       ownerRole: ThreadControlRole | null
       previousOwnerAppId?: string | null
       threadOwnerExpiresAt?: Date | null | undefined
+      ownerRoleProvenance?: OwnerRoleProvenance | null
       occurredAt: Date
     },
     tx: DatabaseClient = db,
@@ -1102,6 +1120,10 @@ export const contactInboxRepository = {
       .set({
         threadControlState: THREAD_CONTROL_TRANSITIONS.inboundReceived,
         threadOwnerRole: input.ownerRole,
+        threadOwnerRoleSource: input.ownerRoleProvenance?.source ?? null,
+        threadOwnerRoleObservedAt:
+          input.ownerRoleProvenance?.observedAt ?? null,
+        threadRecovery: null,
         threadOwnerAppId: null,
         threadPreviousOwnerAppId: input.previousOwnerAppId ?? null,
         threadControlUpdatedAt: input.occurredAt,

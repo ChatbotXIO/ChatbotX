@@ -21,12 +21,14 @@ import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-vi
 import { env } from "../env"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
-import { hasExhaustedAttempts } from "../lib/job-attempts"
+import { hasExhaustedAttempts, isFinalAttempt } from "../lib/job-attempts"
 import { deferOnLockContention } from "../lib/lock-contention-deferral"
 import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { onShutdown, runWorker } from "../lib/shutdown"
+import { runMetaReplyWatch } from "../meta-business-agent/reply-watch-job"
+import { runMetaReplyWatchReplay } from "../meta-business-agent/reply-watch-replay-job"
 import { integrationService } from "../services/integrations"
 import { mintRandomFlowExecutionKey } from "./flow-execution-key"
 import { handleAdsAutomaticEvent } from "./handlers/ads-automatic-event"
@@ -594,6 +596,18 @@ function startIntegrationWorker() {
                   data,
                 }),
               )
+              return
+            }
+            case IntegrationJobAction.metaReplyWatch: {
+              await runMetaReplyWatch(job.data.data, {
+                isFinalAttempt: isFinalAttempt(job),
+              })
+              return
+            }
+            case IntegrationJobAction.metaReplyWatchReplay: {
+              await runMetaReplyWatchReplay(job.data.data, {
+                isFinalAttempt: isFinalAttempt(job),
+              })
               return
             }
             case IntegrationJobAction.createMessage: {

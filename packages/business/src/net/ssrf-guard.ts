@@ -202,12 +202,33 @@ const isBlockedIp = (ip: string): boolean => {
 }
 
 type DohAnswer = { type: number; data: string }
-type DohResponse = { Answer?: DohAnswer[] }
+type DohResponse = { Status?: number; Answer?: DohAnswer[] }
 
-const resolveHostname = async (hostname: string): Promise<string[]> => {
+/** DNS response codes (RFC 1035): no error, and "the name does not exist". */
+const DNS_STATUS_NOERROR = 0
+const DNS_STATUS_NXDOMAIN = 3
+
+type DnsQuery = {
+  queryType: "A" | "AAAA"
+  recordType: number
+  /** A failed lookup of a query that is not required counts as "no answers" instead of failing the check. */
+  isRequired: boolean
+}
+
+const DNS_QUERIES: readonly DnsQuery[] = [
+  { queryType: "A", recordType: DNS_RECORD_TYPE_A, isRequired: true },
+  // Hosts with no (or a broken) IPv6 setup are common: only answers that DID
+  // resolve are checked, a failed AAAA lookup is no worse than before.
+  { queryType: "AAAA", recordType: DNS_RECORD_TYPE_AAAA, isRequired: false },
+]
+
+const resolveRecords = async (
+  hostname: string,
+  { queryType, recordType }: DnsQuery,
+): Promise<string[]> => {
   const url = new URL(DOH_ENDPOINT)
   url.searchParams.set("name", hostname)
-  url.searchParams.set("type", "A")
+  url.searchParams.set("type", queryType)
 
   const response = await fetch(url, {
     headers: { accept: "application/dns-json" },
@@ -219,14 +240,41 @@ const resolveHostname = async (hostname: string): Promise<string[]> => {
   }
 
   const body = (await response.json()) as DohResponse
+  const status = body.Status ?? DNS_STATUS_NOERROR
+  // NOERROR with no answers (NODATA) and NXDOMAIN are answers; SERVFAIL, REFUSED and the rest are not.
+  if (status !== DNS_STATUS_NOERROR && status !== DNS_STATUS_NXDOMAIN) {
+    throw new Error(`DoH lookup failed with DNS status ${status}`)
+  }
   return (body.Answer ?? [])
-    .filter(
-      (answer) =>
-        answer.type === DNS_RECORD_TYPE_A ||
-        answer.type === DNS_RECORD_TYPE_AAAA,
-    )
+    .filter((answer) => answer.type === recordType)
     .map((answer) => answer.data)
 }
+
+const resolveRecordsOrNone = async (
+  hostname: string,
+  query: DnsQuery,
+): Promise<string[]> => {
+  try {
+    return await resolveRecords(hostname, query)
+  } catch (err) {
+    if (query.isRequired) {
+      throw err
+    }
+    return []
+  }
+}
+
+/**
+ * Every A and AAAA answer: a host with a public A record and a private AAAA one
+ * must not pass, because the socket may connect over IPv6. A failed A lookup
+ * rejects (unsafe); a failed or empty AAAA lookup just contributes no answers.
+ */
+const resolveHostname = async (hostname: string): Promise<string[]> =>
+  (
+    await Promise.all(
+      DNS_QUERIES.map((query) => resolveRecordsOrNone(hostname, query)),
+    )
+  ).flat()
 
 export type SsrfCheckResult =
   | { unsafe: true }

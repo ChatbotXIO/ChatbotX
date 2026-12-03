@@ -1,0 +1,5 @@
+{
+  "title": "Invalid request",
+  "detail": "The provided phone number is not valid",
+  "status": 400
+}

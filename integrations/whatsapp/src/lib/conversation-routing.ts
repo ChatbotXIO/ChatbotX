@@ -1,3 +1,7 @@
+import type {
+  EchoKind,
+  StandbyEchoAttributes,
+} from "@chatbotx.io/business/meta-business-agent/echo-attributes"
 import {
   contentTypes,
   type IncomingContact,
@@ -126,6 +130,18 @@ const rawHistoryItemSchema = z.looseObject({
   message: z.unknown().optional(),
   message_echo: z.unknown().optional(),
 })
+
+/**
+ * The provider's own time of a webhook item (Unix seconds), as an ISO string.
+ * Unlike `metaSecondsToDate` there is NO clock fallback: an item without a usable
+ * timestamp must not be ordered against a reply watch with the receive time.
+ */
+export const readProviderTimestamp = (value: unknown): string | undefined => {
+  const seconds = Number(toTimestampString(value))
+  return Number.isFinite(seconds) && seconds > 0
+    ? new Date(seconds * 1000).toISOString()
+    : undefined
+}
 
 const rawHistoryContextSchema = z.object({
   type: z.literal("history"),
@@ -555,6 +571,15 @@ export const parseStandbyEcho = (
   const to = asString(sent.to)
   const recipient = asString(sent.recipient)
   const sourceId = to ?? recipient ?? ""
+  // A template (a marketing send is not an answer) or any Service message.
+  const echoKind: EchoKind = isTemplateEcho(echo) ? "template" : "service"
+  const providerTimestamp = readProviderTimestamp(echo.timestamp)
+  const attributes: StandbyEchoAttributes = {
+    threadControlEcho: true,
+    echoKind,
+    // Absent when Meta sent none: such an echo can never clear a reply watch.
+    ...(providerTimestamp ? { providerTimestamp } : {}),
+  }
 
   return {
     message: {
@@ -562,7 +587,7 @@ export const parseStandbyEcho = (
       messageType: messageTypes.enum.outgoing,
       contentType: contentTypes.enum.text,
       text: readEchoText(echo),
-      contentAttributes: { threadControlEcho: true },
+      contentAttributes: attributes,
     },
     contact: {
       sourceId,

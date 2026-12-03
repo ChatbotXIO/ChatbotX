@@ -1,0 +1,5 @@
+{
+  "title": "JSON Schema Validation Error",
+  "detail": "Your request has violated JSON schema constraint 'required' for the JSON field 'handoff', please check the JSON schema for the JSON field 'handoff' and make sure your request is valid for missing : 'enabled'",
+  "status": 400
+}

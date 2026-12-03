@@ -50,6 +50,8 @@ export const DefaultJobAction = {
   retryRealtimeMemberRevoke: "retryRealtimeMemberRevoke",
   processPipelineStageBulk: "processPipelineStageBulk",
   externalAgentConnectorCleanup: "externalAgentConnectorCleanup",
+  metaRoutingRefresh: "metaRoutingRefresh",
+  metaClearInferredOwnerLabels: "metaClearInferredOwnerLabels",
 } as const
 
 export const syncExternalCalendarEventJobId = (
@@ -417,7 +419,85 @@ export const enqueueExternalAgentConnectorCleanup = async (
   )
 }
 
+/**
+ * Meta Business Agent: re-reads the routing roles a number holds (what automatic
+ * take-back needs fresh). Queued when the inline refresh of a take decision
+ * failed or timed out, and after a refused send or take.
+ */
+export type JobMetaRoutingRefresh = {
+  type: typeof DefaultJobAction.metaRoutingRefresh
+  data: { workspaceId: string; inboxId: string }
+}
+
+export const metaRoutingRefreshJobId = (inboxId: string): string =>
+  `mba-routing-refresh-${inboxId}`
+
+/** A refresh of one number is queued at most this often. */
+export const META_ROUTING_REFRESH_THROTTLE_MS = 60_000
+
+/**
+ * Throttled per inbox with BullMQ's own deduplication (`ttl`): a burst of
+ * refused sends or takes costs one Meta call a minute per number, never one per
+ * message. The job itself is removed as soon as it ends (an age-based removal
+ * only runs when ANOTHER job with an age finishes, so it could not bound this).
+ */
+export const enqueueMetaRoutingRefresh = async (
+  data: JobMetaRoutingRefresh["data"],
+): Promise<void> => {
+  await defaultQueue.add(
+    DefaultJobAction.metaRoutingRefresh,
+    { type: DefaultJobAction.metaRoutingRefresh, data },
+    {
+      deduplication: {
+        id: metaRoutingRefreshJobId(data.inboxId),
+        ttl: META_ROUTING_REFRESH_THROTTLE_MS,
+      },
+      attempts: 3,
+      backoff: { type: "exponential", delay: 30_000 },
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  )
+}
+
+/**
+ * Meta Business Agent: forgets the owner labels of an inbox that were only
+ * guessed while the agent answered everyone (after the audience or the test list
+ * changed). A bounded keyset drain, so it never runs on the request path.
+ */
+export type JobMetaClearInferredOwnerLabels = {
+  type: typeof DefaultJobAction.metaClearInferredOwnerLabels
+  data: { workspaceId: string; inboxId: string }
+}
+
+export const metaClearInferredOwnerLabelsJobId = (inboxId: string): string =>
+  `mba-clear-inferred-${inboxId}`
+
+/**
+ * One job per inbox while it waits or runs. The job reads the labels when it
+ * runs, so a second change queued behind it is covered; only a change that lands
+ * while a drain is mid-run can leave a label the drain already passed, which the
+ * evidence rule reads as "unclear: take it back" exactly as it would the AI's.
+ */
+export const enqueueMetaClearInferredOwnerLabels = async (
+  data: JobMetaClearInferredOwnerLabels["data"],
+): Promise<void> => {
+  await defaultQueue.add(
+    DefaultJobAction.metaClearInferredOwnerLabels,
+    { type: DefaultJobAction.metaClearInferredOwnerLabels, data },
+    {
+      jobId: metaClearInferredOwnerLabelsJobId(data.inboxId),
+      attempts: 3,
+      backoff: { type: "exponential", delay: 30_000 },
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  )
+}
+
 export type DefaultJobData =
+  | JobMetaRoutingRefresh
+  | JobMetaClearInferredOwnerLabels
   | JobExternalAgentConnectorCleanup
   | JobProcessPipelineStageBulk
   | JobRetryRealtimeMemberRevoke

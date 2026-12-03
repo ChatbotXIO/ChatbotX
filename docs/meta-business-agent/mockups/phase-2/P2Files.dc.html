@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Files</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 820px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="fl-h" style="width: 620px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 8px 24px; display: flex; flex-direction: column; gap: 6px">
+<h2 id="fl-h" style="margin: 0; font-size: 18px; font-weight: 600">Files<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></h2>
+<p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.5">Price lists, guides and policies the AI can read. PDF, Word or images, up to 100 MB each.</p>
+</div>
+
+<label style="margin: 8px 24px; border: 2px dashed #d4d4d8; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg>
+<span style="font-size: 14px; font-weight: 600">Drop a file here or choose one</span>
+<span style="font-size: 12px; color: #52525b">.pdf .doc .docx .png .jpg .jpeg</span>
+<input type="file" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">
+</label>
+
+<ul style="list-style: none; margin: 4px 24px 0 24px; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">price-list-2026.pdf</span><span style="font-size: 13px; color: #166534">Added</span></div>
+<button type="button" aria-label="Remove price-list-2026.pdf" style="width: 32px; height: 32px; border: 1px solid #e4e4e7; background: #ffffff; border-radius: 8px">×</button>
+</li>
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between"><span style="font-size: 14px; font-weight: 500">catalogue-full.pdf</span><span style="font-size: 13px; color: #52525b">Uploading · 64%</span></div>
+<div style="height: 6px; background: #f4f4f5; border-radius: 999px"><div style="width: 64%; height: 6px; background: #2563eb; border-radius: 999px"></div></div>
+</li>
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">returns-policy.docx</span><span style="font-size: 13px; color: #52525b">Sending to Meta… still processing — check later</span></div>
+</li>
+<li style="border: 1px solid #fde68a; background: #fffbeb; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">size-chart.png</span><span style="font-size: 13px; color: #78350f">We're not sure this reached Meta. Check before trying again.</span></div>
+<div style="display: flex; gap: 8px; align-items: center"><button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 13px; font-weight: 600">Check status</button><button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Upload again</button><span style="font-size: 12px; color: #78350f">may add a second copy</span></div>
+</li>
+<li style="border: 1px solid #fecaca; background: #fef2f2; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">menu.pdf.docx</span><span style="font-size: 13px; color: #b91c1c">Meta says the file is a PDF but its name ends in .docx. Rename it and upload again.</span></div>
+<button type="button" aria-label="Dismiss menu.pdf.docx" style="width: 32px; height: 32px; border: 1px solid #e4e4e7; background: #ffffff; border-radius: 8px">×</button>
+</li>
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">faq-from-whatsapp-manager.pdf</span><span style="font-size: 13px; color: #52525b">Added outside ChatbotX</span></div>
+<button type="button" aria-label="Remove faq-from-whatsapp-manager.pdf" style="width: 32px; height: 32px; border: 1px solid #e4e4e7; background: #ffffff; border-radius: 8px">×</button>
+</li>
+</ul>
+<p style="margin: 12px 24px 0 24px; font-size: 12px; color: #52525b">“Added” means Meta has the file. Meta doesn't report when it has finished reading it — try a question in the test chat.</p>
+<div style="margin-top: 14px; padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: flex-end"><button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Close</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

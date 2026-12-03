@@ -326,3 +326,19 @@ export const workspaceTokenAuthMidddleware = base.middleware(
     )
   },
 )
+
+/**
+ * For data that can hold customer content or secrets (test-chat steps, connector
+ * logs, tool test-run output): a `read_only` token is refused even on a GET.
+ * Chain it after `workspaceTokenAuthMidddleware`, which sets `apiToken`.
+ */
+export const requireFullAccessToken = base.middleware(
+  async ({ context, next }) => {
+    if (context.apiToken?.permission !== "full") {
+      throw new ORPCError("FORBIDDEN", {
+        message: "This operation needs a full-access token",
+      })
+    }
+    return await next()
+  },
+)

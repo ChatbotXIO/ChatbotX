@@ -18,18 +18,10 @@ vi.mock("@chatbotx.io/business", () => ({
   })),
 }))
 
-vi.mock("@chatbotx.io/database/partials", () => ({
-  fileContextTypes: { enum: { generic: "generic", import: "import" } },
-  fileStatuses: { enum: { pending: "pending" } },
-  importTypes: { options: ["contact"] },
-  uploadTypes: {
-    enum: {
-      import: "import",
-      generic: "generic",
-      adsCampaignCreative: "adsCampaignCreative",
-    },
-    options: ["import", "generic", "adsCampaignCreative"],
-  },
+// The real partials and the real request schema run: the schema is what rejects
+// path traversal and encoded separators.
+vi.mock("@chatbotx.io/database/partials", async (importActual) => ({
+  ...(await importActual<typeof import("@chatbotx.io/database/partials")>()),
 }))
 
 vi.mock("@chatbotx.io/database/schema", () => ({ fileModel: {} }))
@@ -38,12 +30,9 @@ vi.mock("@chatbotx.io/filesystem", () => ({
   uploader: { getPresignedUpload },
 }))
 
-vi.mock("@chatbotx.io/utils", () => ({ createId: () => "file-1" }))
-
-vi.mock("@/features/import/schema/presign", () => ({
-  presignImportUploadRequest: {
-    parse: (value: unknown) => value,
-  },
+vi.mock("@chatbotx.io/utils", async (importActual) => ({
+  ...(await importActual<typeof import("@chatbotx.io/utils")>()),
+  createId: () => "file-1",
 }))
 
 vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
@@ -118,6 +107,23 @@ describe("POST /api/presigned-upload", () => {
       publicUrl: "https://cdn.example.com/workspaces/1/logo.png",
       path: "workspaces/1/logo.png",
     })
+  })
+
+  test.each([
+    [
+      "a traversal into another namespace",
+      "workspaces/1/../../temporary-files/x/y.pdf",
+    ],
+    [
+      "its percent-encoded form",
+      "workspaces/1/%2e%2e%2f%2e%2e%2ftemporary-files/x/y.pdf",
+    ],
+    ["encoded separators", "workspaces/1/..%2F..%2Ftemporary-files/x/y.pdf"],
+  ])("rejects %s before anything is signed or stored", async (_name, path) => {
+    await expect(POST(asNextRequest({ ...validBody, path }))).rejects.toThrow()
+
+    expect(getPresignedUpload).not.toHaveBeenCalled()
+    expect(createFile).not.toHaveBeenCalled()
   })
 
   test("rejects the upload when the workspace is frozen", async () => {

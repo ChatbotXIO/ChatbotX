@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe go-live steps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 760px; height: 1100px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="gls-h" style="width: 640px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 8px 24px; display: flex; flex-direction: column; gap: 6px">
+<h2 id="gls-h" style="margin: 0; font-size: 18px; font-weight: 600">Go live safely</h2>
+<p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.5">Try the AI on your own phone first. Until you choose “Answer everyone”, other customers get no AI reply; the bot may answer them about 5 minutes later.</p>
+</div>
+
+<ol style="list-style: none; margin: 0; padding: 8px 24px 4px 24px; display: flex; flex-direction: column; gap: 0">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="7">
+<li style="display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid #f4f4f5">
+<span style="{{ st.badgeStyle }}">{{ st.badge }}</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="{{ st.titleStyle }}">{{ st.title }}</span>
+<sc-if value="{{ st.open }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #3f3f46; line-height: 1.5; white-space: pre-line">{{ st.body }}</span>
+</sc-if>
+</div>
+</li>
+</sc-for>
+</ol>
+
+<sc-if value="{{ onRouting }}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 24px 8px 24px; border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<span style="font-weight: 600">Before you turn on · routing on this number now</span>
+<span style="color: #3f3f46">ChatbotX answers: customer service, marketing, utility, CTWA, calls</span>
+<sc-if value="{{ escHeld }}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="#16a34a"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>ChatbotX can take chats back automatically (escalation partner)</span></sc-if>
+<sc-if value="{{ escMissing }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="#f59e0b"></circle><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg><span>ChatbotX can't take chats back on this number — it isn't the escalation partner. <a href="#">Fix in WhatsApp Manager ↗</a></span></span></sc-if>
+<sc-if value="{{ monOk }}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="#16a34a"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>Reply monitoring available (AI chats are visible to ChatbotX)</span></sc-if>
+<sc-if value="{{ monMissing }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="#f59e0b"></circle><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg><span>Reply monitoring unavailable — AI chats aren't visible to ChatbotX. <a href="#">Turn on visibility in WhatsApp Manager ↗</a></span></span></sc-if>
+<span style="color: #78350f; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 10px; line-height: 1.5">{{ warningText }}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ onVerify }}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 24px 8px 24px; border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<span style="font-weight: 600">After turning on · what changed</span>
+<sc-if value="{{ verifyPassed }}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="#16a34a"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>AI is on for test numbers only (confirmed with Meta)</span>
+<span style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="#f59e0b"></circle><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>ChatbotX no longer holds: customer service, marketing, utility, CTWA</span>
+<span style="color: #52525b">ChatbotX still holds: escalation, calls</span>
+</sc-if>
+<sc-if value="{{ verifyFailed }}" hint-placeholder-val="{{ false }}">
+<span role="alert" style="display: flex; gap: 8px; color: #b91c1c"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="11" fill="#f59e0b"></circle><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>Couldn't confirm routing — try again. “Answer everyone” stays locked until this is confirmed.</span>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ everyoneLocked }}" hint-placeholder-val="{{ false }}">
+<div role="note" style="margin: 0 24px 8px 24px; background: #f4f4f5; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #3f3f46">Locked until routing is confirmed in step 4.</div>
+</sc-if>
+
+<sc-if value="{{ onEveryone }}" hint-placeholder-val="{{ false }}">
+<div role="note" style="margin: 0 24px 8px 24px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #78350f; line-height: 1.5">Customers only get AI replies once a payment method is added for <strong>Meta Business Agent</strong> — a messaging payment method is not enough. In WhatsApp Manager: Billing &amp; payments → Accounts → Meta Business Agent accounts. <a href="#">Open billing ↗</a></div>
+</sc-if>
+
+<div style="padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: space-between; align-items: center">
+<button type="button" onClick="{{ back }}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Back</button>
+<button type="button" onClick="{{ next }}" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">{{ nextLabel }}</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"escalation":{"editor":"enum","options":["held","missing"],"default":"held"},"monitoring":{"editor":"enum","options":["available","unavailable"],"default":"available"},"verify":{"editor":"enum","options":["passed","failed"],"default":"passed"},"$preview":{"width":760,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { at: 2 }; }
+  renderVals() {
+    var self = this;
+    var at = this.state.at;
+    var esc = (this.props.escalation ?? 'held') === 'held';
+    var mon = (this.props.monitoring ?? 'available') === 'available';
+    var verifyOk = (this.props.verify ?? 'passed') === 'passed';
+    var missing = [];
+    if (!esc) missing.push('ChatbotX is not the escalation partner');
+    if (!mon) missing.push('reply monitoring is unavailable');
+    var warningText = !esc
+      ? 'Customers outside the test list won\u2019t get replies while test-only is on (' + missing.join(', ') + '). Use a separate test number.'
+      : missing.length
+        ? 'Customers outside the test list may not get replies while test-only is on (' + missing.join(', ') + '). Use a separate test number.'
+        : 'Customers outside the test list may wait about 5 minutes before the bot answers.';
+    var defs = [
+      ['Try it in the test chat', 'Ask what customers usually ask. Nothing is sent to anyone.', 'Done, next'],
+      ['Add test numbers', 'Add your own WhatsApp number (up to 20 people). Only these numbers get AI replies at first.', 'Next'],
+      ['Check routing', 'Turning on is a live change, even for test numbers: ChatbotX stops being the main responder on this number.', 'Next'],
+      ['Turn on for test numbers', 'We turn the AI on for test numbers only, then check with Meta what changed.', verifyOk ? 'Next' : 'Try again'],
+      ['Message from a test phone', 'From a test phone, start a new chat with +55 88 7607-2472.\nCheck that the AI replies, then take the chat over in Inbox.', 'It works, next'],
+      ['Answer everyone', 'The AI answers every new chat. Your team can still take over in Inbox.', 'Answer everyone'],
+      ['Confirm a real reply', 'Send one message from a phone that is not a test number and check the AI replies.', 'Finish']
+    ];
+    var steps = defs.map(function (d, i) {
+      var done = i < at, cur = i === at;
+      return {
+        badge: done ? '✓' : String(i + 1),
+        badgeStyle: 'flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; ' + (done ? 'background: #16a34a; color: #ffffff' : cur ? 'background: #18181b; color: #ffffff' : 'background: #f4f4f5; color: #52525b'),
+        title: d[0],
+        titleStyle: 'font-size: 14px; font-weight: ' + (cur ? '600' : '500') + '; color: ' + (done || cur ? '#18181b' : '#71717a'),
+        open: cur,
+        body: d[1]
+      };
+    });
+    return {
+      steps: steps,
+      onRouting: at === 2,
+      escHeld: esc, escMissing: !esc, monOk: mon, monMissing: !mon,
+      warningText: warningText,
+      onVerify: at === 3,
+      verifyPassed: verifyOk, verifyFailed: !verifyOk,
+      everyoneLocked: at === 5 && !verifyOk,
+      onEveryone: at === 5 && verifyOk,
+      nextLabel: defs[at][2],
+      next: function () { if ((self.state.at === 3 || self.state.at === 5) && !verifyOk) return; self.setState({ at: Math.min(6, self.state.at + 1) }); },
+      back: function () { self.setState({ at: Math.max(0, self.state.at - 1) }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

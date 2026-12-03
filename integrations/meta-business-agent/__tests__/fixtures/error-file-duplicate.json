@@ -1,0 +1,5 @@
+{
+  "title": "Duplicate File",
+  "detail": "A file with the same name already exists.",
+  "status": 409
+}

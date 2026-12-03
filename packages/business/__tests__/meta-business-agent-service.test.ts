@@ -27,6 +27,10 @@ const mocks = vi.hoisted(() => ({
   lockCalls: [] as { key: string; retryTimeoutInSeconds?: number }[],
   lockBusy: new Set<string>(),
   invalidateCacheByTags: vi.fn(),
+  zadd: vi.fn(),
+  expire: vi.fn(),
+  zrem: vi.fn(),
+  zrangebyscore: vi.fn(),
 }))
 
 class FakeLockAcquisitionError extends Error {
@@ -61,6 +65,12 @@ vi.mock("@chatbotx.io/redis", () => ({
       }
     }
     return mocks.invalidateCacheByTags(tags)
+  },
+  distributedStore: {
+    zadd: mocks.zadd,
+    expire: mocks.expire,
+    zrem: mocks.zrem,
+    zrangebyscore: mocks.zrangebyscore,
   },
   distributedLock: {
     // Same-key callers run one after another, like the real lock.
@@ -149,10 +159,13 @@ beforeEach(() => {
   mocks.findIntegration.mockResolvedValue({
     id: TARGET.integrationId,
     phoneNumberId: TARGET.entityId,
+    wabaId: TARGET.accountId,
+    businessId: "",
     auth: { tokens: { accessToken: TARGET.accessToken } },
   })
   mocks.findConnector.mockResolvedValue(null)
   mocks.invalidateCacheByTags.mockResolvedValue(undefined)
+  mocks.zrangebyscore.mockResolvedValue([])
   gateway.afterRolloutChanged.mockResolvedValue(undefined)
 })
 
@@ -441,21 +454,150 @@ describe("getOverview", () => {
 })
 
 describe("rollout", () => {
-  test("enable turns it on for everyone, runs the channel sync, then returns a fresh overview", async () => {
+  test("enable without an audience keeps the current one, runs the channel sync, then returns a fresh overview", async () => {
     gateway.updateSettings.mockResolvedValue(settings())
     configureAgent()
 
     const overview = await metaBusinessAgentService.enable(request)
 
+    expect(gateway.updateSettings).toHaveBeenCalledTimes(1)
     expect(gateway.updateSettings).toHaveBeenCalledWith(TARGET, {
       rollout: { enabled: true },
-      ai_audience: "EVERYONE",
     })
     expect(gateway.afterRolloutChanged).toHaveBeenCalledWith(TARGET)
     expect(overview.status).toBe("live")
     expect(mocks.lockedKeys).toContain(
       `meta-business-agent:${INBOX_ID}:rollout`,
     )
+  })
+
+  test("enable with an audience sets it, confirms it, then switches the rollout on, all under the settings lock", async () => {
+    const order: string[] = []
+    gateway.updateSettings.mockImplementation((_target, patch) => {
+      order.push(JSON.stringify(patch))
+      return Promise.resolve(settings())
+    })
+    gateway.getSettings.mockImplementation(() => {
+      order.push("read")
+      return Promise.resolve([settings({ ai_audience: "ALLOWLISTED_ONLY" })])
+    })
+    gateway.getEligibility.mockResolvedValue({ is_eligible: true })
+    gateway.getBusinessInfo.mockResolvedValue(BUSINESS_INFO)
+    gateway.listFaqs.mockResolvedValue([metaFaq()])
+    gateway.listSkills.mockResolvedValue([metaSkill()])
+
+    await metaBusinessAgentService.enable({
+      ...request,
+      audience: "testNumbersOnly",
+    })
+
+    expect(order.slice(0, 3)).toEqual([
+      JSON.stringify({ ai_audience: "ALLOWLISTED_ONLY" }),
+      "read",
+      JSON.stringify({ rollout: { enabled: true } }),
+    ])
+  })
+
+  test("enable never switches the rollout on when a successful write's answer and the re-read both show another audience", async () => {
+    gateway.updateSettings.mockResolvedValue(
+      settings({ ai_audience: "EVERYONE" }),
+    )
+    gateway.getSettings.mockResolvedValue([
+      settings({ ai_audience: "EVERYONE" }),
+    ])
+
+    await expect(
+      metaBusinessAgentService.enable({
+        ...request,
+        audience: "testNumbersOnly",
+      }),
+    ).rejects.toMatchObject({ code: "metaBusinessAgentUnexpectedResponse" })
+
+    expect(gateway.updateSettings).toHaveBeenCalledTimes(1)
+    expect(gateway.updateSettings).not.toHaveBeenCalledWith(TARGET, {
+      rollout: { enabled: true },
+    })
+  })
+
+  test("enable goes on when a successful write's answer lacks the audience but the re-read shows it", async () => {
+    gateway.updateSettings.mockResolvedValue(settings({ ai_audience: null }))
+    gateway.getSettings.mockResolvedValue([
+      settings({ ai_audience: "ALLOWLISTED_ONLY" }),
+    ])
+    gateway.getEligibility.mockResolvedValue({ is_eligible: true })
+    gateway.getBusinessInfo.mockResolvedValue(BUSINESS_INFO)
+    gateway.listFaqs.mockResolvedValue([metaFaq()])
+    gateway.listSkills.mockResolvedValue([metaSkill()])
+
+    await metaBusinessAgentService.enable({
+      ...request,
+      audience: "testNumbersOnly",
+    })
+
+    expect(gateway.updateSettings).toHaveBeenLastCalledWith(TARGET, {
+      rollout: { enabled: true },
+    })
+  })
+
+  test("enable skips the re-read when the write's own answer shows the audience", async () => {
+    gateway.updateSettings.mockResolvedValue(
+      settings({ ai_audience: "ALLOWLISTED_ONLY" }),
+    )
+    gateway.getSettings.mockResolvedValue([
+      settings({ ai_audience: "ALLOWLISTED_ONLY" }),
+    ])
+    gateway.getEligibility.mockResolvedValue({ is_eligible: true })
+    gateway.getBusinessInfo.mockResolvedValue(BUSINESS_INFO)
+    gateway.listFaqs.mockResolvedValue([metaFaq()])
+    gateway.listSkills.mockResolvedValue([metaSkill()])
+
+    await metaBusinessAgentService.enable({
+      ...request,
+      audience: "testNumbersOnly",
+    })
+
+    expect(gateway.updateSettings).toHaveBeenCalledTimes(2)
+  })
+
+  test("enable never switches the rollout on when an unknown audience write reads back as another audience", async () => {
+    gateway.updateSettings.mockRejectedValue(unknownOutcome())
+    gateway.getSettings.mockResolvedValue([
+      settings({ ai_audience: "EVERYONE" }),
+    ])
+
+    await expect(
+      metaBusinessAgentService.enable({
+        ...request,
+        audience: "testNumbersOnly",
+      }),
+    ).rejects.toMatchObject({ code: "metaBusinessAgentOutcomeUnknown" })
+
+    expect(gateway.updateSettings).toHaveBeenCalledTimes(1)
+    expect(gateway.updateSettings).not.toHaveBeenCalledWith(TARGET, {
+      rollout: { enabled: true },
+    })
+  })
+
+  test("enable goes on when an unknown audience write reads back as the audience set", async () => {
+    gateway.updateSettings
+      .mockRejectedValueOnce(unknownOutcome())
+      .mockResolvedValue(settings())
+    gateway.getSettings.mockResolvedValue([
+      settings({ ai_audience: "ALLOWLISTED_ONLY" }),
+    ])
+    gateway.getEligibility.mockResolvedValue({ is_eligible: true })
+    gateway.getBusinessInfo.mockResolvedValue(BUSINESS_INFO)
+    gateway.listFaqs.mockResolvedValue([metaFaq()])
+    gateway.listSkills.mockResolvedValue([metaSkill()])
+
+    await metaBusinessAgentService.enable({
+      ...request,
+      audience: "testNumbersOnly",
+    })
+
+    expect(gateway.updateSettings).toHaveBeenLastCalledWith(TARGET, {
+      rollout: { enabled: true },
+    })
   })
 
   test("a failing channel sync is logged and does not fail enable", async () => {
@@ -517,11 +659,80 @@ describe("rollout", () => {
     ],
   ])("enable maps %s to its named error", async (_name, failure, code) => {
     gateway.updateSettings.mockRejectedValue(failure)
+    gateway.getSettings.mockResolvedValue([settings()])
 
     await expect(
       metaBusinessAgentService.enable(request),
     ).rejects.toMatchObject({ code, httpStatusCode: 409 })
     expect(gateway.afterRolloutChanged).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["everyone", "everyone", "metaBusinessAgentPaymentRequired"],
+    [
+      "test numbers only",
+      "testNumbersOnly",
+      "metaBusinessAgentContentRejected",
+    ],
+  ] as const)("enable with %s: Meta's plain 400 reads as %s", async (_label, audience, code) => {
+    gateway.updateSettings.mockRejectedValue(
+      metaFailure("invalidRequest", { httpStatusCode: 400, detail: "pay up" }),
+    )
+    gateway.getSettings.mockResolvedValue([settings()])
+
+    await expect(
+      metaBusinessAgentService.enable({ ...request, audience }),
+    ).rejects.toMatchObject({ code })
+  })
+
+  test.each([
+    ["EVERYONE", "metaBusinessAgentPaymentRequired"],
+    ["ALLOWLISTED_ONLY", "metaBusinessAgentContentRejected"],
+  ] as const)("enable keeping the current audience (%s): the 400 reads as %s", async (current, code) => {
+    gateway.updateSettings.mockRejectedValue(
+      metaFailure("invalidRequest", { httpStatusCode: 400 }),
+    )
+    gateway.getSettings.mockResolvedValue([settings({ ai_audience: current })])
+
+    await expect(
+      metaBusinessAgentService.enable(request),
+    ).rejects.toMatchObject({ code })
+  })
+
+  test("the payment error keeps Meta's sanitised detail", async () => {
+    gateway.updateSettings.mockRejectedValue(
+      metaFailure("invalidRequest", {
+        httpStatusCode: 400,
+        detail: "Add billing",
+      }),
+    )
+
+    await expect(
+      metaBusinessAgentService.enable({ ...request, audience: "everyone" }),
+    ).rejects.toMatchObject({
+      code: "metaBusinessAgentPaymentRequired",
+      message: expect.stringContaining("Add billing"),
+    })
+  })
+
+  test("a 422 on enabling for everyone keeps its own meaning", async () => {
+    gateway.updateSettings.mockRejectedValue(
+      metaFailure("invalidRequest", { httpStatusCode: 422 }),
+    )
+
+    await expect(
+      metaBusinessAgentService.enable({ ...request, audience: "everyone" }),
+    ).rejects.toMatchObject({ code: "metaBusinessAgentContentRejected" })
+  })
+
+  test("disable never reads a 400 as a payment problem", async () => {
+    gateway.updateSettings.mockRejectedValue(
+      metaFailure("invalidRequest", { httpStatusCode: 400 }),
+    )
+
+    await expect(
+      metaBusinessAgentService.disable(request),
+    ).rejects.toMatchObject({ code: "metaBusinessAgentContentRejected" })
   })
 
   test("a rollout that cannot get its lock is busy with Retry-After 2", async () => {

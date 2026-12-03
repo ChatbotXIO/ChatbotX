@@ -150,6 +150,7 @@ describe("getRedisConnection queue-group routing", () => {
       postPublish: "bulk",
       channelPostExport: "bulk",
       zaloPersonal: "hot",
+      temporaryFileDelivery: "bulk",
     })
   })
 })

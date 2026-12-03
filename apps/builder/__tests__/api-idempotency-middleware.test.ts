@@ -2,6 +2,10 @@
 
 import type * as RedisModule from "@chatbotx.io/redis"
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import {
+  META_BUSINESS_AGENT_TOOL_PATH,
+  META_BUSINESS_AGENT_TOOLS_PATH,
+} from "@/features/meta-business-agent/api/public-base"
 import type * as IdempotencyModule from "@/lib/idempotency/api-idempotency"
 import type { BaseContext } from "@/middlewares/context"
 
@@ -94,6 +98,33 @@ describe("apiIdempotencyMiddleware", () => {
     mocks.claim.mockResolvedValue({ kind: "claimed", claimId: "claim-1" })
     mocks.complete.mockResolvedValue(undefined)
     mocks.release.mockResolvedValue(undefined)
+  })
+
+  test.each([
+    ["POST", META_BUSINESS_AGENT_TOOLS_PATH],
+    ["PATCH", META_BUSINESS_AGENT_TOOL_PATH],
+  ])("a tool %s whose answer holds a fixed credential is never stored for a replay", async (method, path) => {
+    const secret = "Bearer sk-live-FIXED-CREDENTIAL"
+    const tool = { id: "t1", fixedValues: { Authorization: secret } }
+    const next = vi.fn().mockResolvedValue({ output: tool })
+
+    const result = await middleware(
+      {
+        context: {
+          headers: new Headers({ "Idempotency-Key": "key-1" }),
+          apiCredentialId: "api-token:1",
+        },
+        next,
+        path: ["metaBusinessAgent", "createTool"],
+        procedure: { "~orpc": { route: { method, path } } },
+      },
+      { name: "tool" },
+      vi.fn(),
+    )
+
+    expect(result).toEqual({ output: tool })
+    expect(mocks.claim).not.toHaveBeenCalled()
+    expect(mocks.complete).not.toHaveBeenCalled()
   })
 
   test("skips requests without a key", async () => {

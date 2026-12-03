@@ -28,6 +28,13 @@ vi.mock("@/lib/orpc/query", async () =>
   (await import("./meta-business-agent-panel.mocks")).orpcQueryMock(),
 )
 
+const replyDefaults = {
+  messageId: "m-1",
+  productVariantIds: [],
+  uiComponents: [],
+  simulated: true,
+}
+
 describe("Meta AI agent test chat", () => {
   const h = panelHarness()
   const {
@@ -60,6 +67,7 @@ describe("Meta AI agent test chat", () => {
       })
     }
     const reply = (overrides: object = {}) => ({
+      ...replyDefaults,
       reply: "Hello",
       conversationId: "conv-1",
       quickReplies: [],
@@ -90,9 +98,62 @@ describe("Meta AI agent test chat", () => {
         conversationId: "conv-1",
       })
       click(buttonByText("testChat.newChat"))
+      click(buttonByText("newChatConfirm.confirm"))
       await type("fresh")
       const last = state.mutations["mba.sendTestMessage"].mutate.mock.lastCall
       expect(last?.[0]).not.toHaveProperty("conversationId")
+    })
+
+    test("New chat asks first once the chat has messages, and Cancel keeps it", async () => {
+      setOverview("off")
+      render()
+      await type("hi")
+      await act(async () =>
+        state.mutations["mba.sendTestMessage"].options.onSuccess(reply()),
+      )
+      click(buttonByText("testChat.newChat"))
+      expect(container.textContent).toContain("newChatConfirm.title")
+      click(buttonByText("actions.cancel"))
+      expect(container.textContent).not.toContain("newChatConfirm.title")
+      expect(container.textContent).toContain("Hello")
+    })
+
+    test("New chat on an empty chat does not ask", () => {
+      setOverview("off")
+      render()
+      click(buttonByText("testChat.newChat"))
+      expect(container.textContent).not.toContain("newChatConfirm.title")
+    })
+
+    test.each([
+      ["a handover with no missing info", { handoverReason: "other" }],
+      ["a reply the agent chose not to give", { noReplyReason: "SOME_CODE" }],
+    ])("%s suggests teaching the agent, with a button to the FAQs", async (_label, overrides) => {
+      setOverview("off")
+      render()
+      await type("hi")
+      await act(async () =>
+        state.mutations["mba.sendTestMessage"].options.onSuccess(
+          reply({ reply: "", ...overrides }),
+        ),
+      )
+      expect(container.textContent).toContain("testChat.addFaqHint")
+      click(buttonByText("actions.addFaqs"))
+      expect(container.querySelector('[data-testid="dialog"]')).not.toBeNull()
+      expect(container.textContent).toContain("faqs.title")
+    })
+
+    test("a chat Meta handed over already (the eligibility check) is fixed by a new chat, not an FAQ", async () => {
+      setOverview("off")
+      render()
+      await type("hi")
+      await act(async () =>
+        state.mutations["mba.sendTestMessage"].options.onSuccess(
+          reply({ reply: "", noReplyReason: "ELIGIBILITY_CHECK_FAILED" }),
+        ),
+      )
+      expect(container.textContent).not.toContain("testChat.addFaqHint")
+      expect(buttonByText("noReplyReasons.startNewChat")).toBeDefined()
     })
 
     test("shows the handover hint, quick replies and errors", async () => {
@@ -173,6 +234,7 @@ describe("Meta AI agent test chat", () => {
       })
       await act(async () =>
         state.mutations["mba.sendTestMessage"].options.onSuccess({
+          ...replyDefaults,
           reply: "Hello",
           conversationId: "c",
           quickReplies: [],
@@ -195,6 +257,7 @@ describe("Meta AI agent test chat", () => {
       await submit(input)
       await act(async () =>
         state.mutations["mba.sendTestMessage"].options.onSuccess({
+          ...replyDefaults,
           reply: "Hello",
           conversationId: "c",
           quickReplies: ["Yes please"],

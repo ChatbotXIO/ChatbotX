@@ -977,11 +977,23 @@ class IntegrationWhatsappService extends BaseService {
       throw notFoundException("WhatsApp integration not found")
     }
     const auth = integration.auth as WhatsappAuthValue
-    const answer = await input.fetchRoutingRoles({
-      accessToken: auth.tokens.accessToken,
-      version: auth.version,
-      phoneNumberId: integration.phoneNumberId,
-    })
+    let answer: RoutingRolesProviderAnswer
+    try {
+      answer = await input.fetchRoutingRoles({
+        accessToken: auth.tokens.accessToken,
+        version: auth.version,
+        phoneNumberId: integration.phoneNumberId,
+      })
+    } catch (error) {
+      // Kept beside the last good snapshot: automatic take-back treats a
+      // snapshot with a newer failure as not fresh and refreshes before acting.
+      await integrationWhatsappRepository.markRoutingRolesSyncFailed({
+        id,
+        workspaceId,
+        failedAt: checkedAt,
+      })
+      throw error
+    }
     const snapshot: RoutingRolesSnapshot = { ...answer, checkedAt }
     const stored =
       await integrationWhatsappRepository.updateRoutingRolesIfNewer({
@@ -1024,6 +1036,64 @@ class IntegrationWhatsappService extends BaseService {
     const integration =
       await integrationWhatsappRepository.findByInboxIdForWorkspace(input)
     return readRoutingRoles(integration?.routingRoles)
+  }
+
+  /**
+   * What automatic take-back reads for the number behind an inbox: the stored
+   * roles and whether a `2494191` suspended it. `null` when the inbox is not a
+   * WhatsApp number of the workspace. One row read, no provider call.
+   */
+  async findAutoTakeStateByInbox(input: {
+    inboxId: string
+    workspaceId: string
+  }): Promise<{
+    routingRoles: RoutingRolesSnapshot | null
+    autoTakeSuspendedAt: Date | null
+  } | null> {
+    const integration =
+      await integrationWhatsappRepository.findByInboxIdForWorkspace(input)
+    return integration
+      ? {
+          routingRoles: readRoutingRoles(integration.routingRoles),
+          autoTakeSuspendedAt: integration.autoTakeSuspendedAt ?? null,
+        }
+      : null
+  }
+
+  /** Marks a failed roles check beside the last good snapshot of the number behind an inbox. */
+  async markRoutingSyncFailedByInbox(input: {
+    inboxId: string
+    workspaceId: string
+    failedAt: Date
+  }): Promise<void> {
+    const integration =
+      await integrationWhatsappRepository.findByInboxIdForWorkspace(input)
+    if (!integration) {
+      return
+    }
+    await integrationWhatsappRepository.markRoutingRolesSyncFailed({
+      id: integration.id,
+      workspaceId: input.workspaceId,
+      failedAt: input.failedAt.toISOString(),
+    })
+  }
+
+  /** Suspends automatic take-back on the number behind an inbox (Meta refused a take: no `escalation`). */
+  async suspendAutoTakeByInbox(input: {
+    inboxId: string
+    workspaceId: string
+    suspendedAt: Date
+  }): Promise<void> {
+    const integration =
+      await integrationWhatsappRepository.findByInboxIdForWorkspace(input)
+    if (!integration) {
+      return
+    }
+    await integrationWhatsappRepository.suspendAutoTake({
+      id: integration.id,
+      workspaceId: input.workspaceId,
+      suspendedAt: input.suspendedAt,
+    })
   }
 
   /**

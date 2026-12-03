@@ -300,6 +300,49 @@ describe("receiveThreadControlEvent handler", () => {
     expect(readThreadControlReceiveInfo(replay.raw).delivery).toBe("owner")
   })
 
+  it("carries the provider's own time of the customer's standby message, for the reply watch", async () => {
+    const [item] = extractConversationRoutingPayloads(
+      envelope(
+        standbyValue({
+          messages: [standbyMessage("wamid.k")],
+          contacts: [contactFor()],
+        }),
+        "standby",
+      ),
+    )
+
+    const result = await receiveEvent({
+      kind: "standbyMessage",
+      body: item?.body,
+    })
+
+    // standbyMessage() is stamped 1755700000 (Unix seconds).
+    expect(result).toMatchObject({
+      providerTimestamp: new Date(1_755_700_000 * 1000),
+    })
+  })
+
+  it("leaves the provider time absent when Meta sent none (never the receive time)", async () => {
+    const { timestamp: _timestamp, ...withoutTimestamp } =
+      standbyMessage("wamid.k")
+    const [item] = extractConversationRoutingPayloads(
+      envelope(
+        standbyValue({
+          messages: [withoutTimestamp],
+          contacts: [contactFor()],
+        }),
+        "standby",
+      ),
+    )
+
+    const result = await receiveEvent({
+      kind: "standbyMessage",
+      body: item?.body,
+    })
+
+    expect(result).not.toHaveProperty("providerTimestamp")
+  })
+
   it("returns the body unchanged, with no replay, for a standbyEcho job (an echo is never a customer message)", async () => {
     const [item] = extractConversationRoutingPayloads(
       envelope(

@@ -45,9 +45,7 @@ describe("MetaBusinessAgentPanel", () => {
     click,
     invalidatedKeys,
     text,
-    precedes,
     slot,
-    hasIcon,
     inOrder,
     textNode,
   } = h
@@ -74,11 +72,15 @@ describe("MetaBusinessAgentPanel", () => {
     expect(container.textContent).not.toContain("testChat.title")
   })
 
-  test("unavailable shows Meta's reason", () => {
+  test("unavailable leads with plain words and keeps Meta's text in technical details", () => {
     state.queries["mba.get"] = {
       data: { ...overview("unavailable", false), unavailableReason: "No" },
     }
     render()
+    expect(text()).toContain("states.unavailable.noReason")
+    expect(buttonByText("checkAgain")).toBeDefined()
+    expect(container.textContent).not.toContain('"reason":"No"')
+    click(buttonByText("states.unavailable.technicalDetails"))
     expect(container.textContent).toContain('"reason":"No"')
   })
 
@@ -139,33 +141,845 @@ describe("MetaBusinessAgentPanel", () => {
     expect(buttonByText("states.notSetUp.action")).toBeUndefined()
   })
 
-  test("off: progress, checklist rows, test chat and Go live", () => {
-    setOverview("off")
-    render()
-    expect(container.textContent).toContain('"done":3')
-    expect(container.textContent).toContain("status.off")
-    expect(container.textContent).toContain("checklist.instructions.title")
-    expect(container.textContent).toContain("testChat.title")
-    expect(buttonByText("status.goLive")).toBeDefined()
-    expect(buttonByText("status.turnOff")).toBeUndefined()
+  const fixtureChecklist = (overrides: Record<string, unknown> = {}) => ({
+    ...overview("off"),
+    checklist: { ...CHECKLIST, ...overrides },
+  })
+  const DONE_INSTRUCTIONS = {
+    instructions: { active: 1, inReview: 0, blocked: 0 },
+  }
+  const NO_INSTRUCTIONS = {
+    instructions: { active: 0, inReview: 1, blocked: 0 },
+  }
+  const reply = {
+    reply: "hi",
+    conversationId: "c-1",
+    quickReplies: [],
+    handoverReason: null,
+    noReplyReason: null,
+    messageId: "m-1",
+    productVariantIds: [],
+    uiComponents: [],
+    simulated: true,
+  }
+  const cardAction = () => slot("card-action")[0]
+
+  describe("primary action per state", () => {
+    test.each([
+      [
+        "missing essentials",
+        "off",
+        { instructions: { active: 0, inReview: 0, blocked: 0 } },
+        2,
+        "actions.addInstructions",
+      ],
+      ["ready to try", "off", DONE_INSTRUCTIONS, 0, "actions.tryTestChat"],
+      [
+        "off with test numbers",
+        "off",
+        DONE_INSTRUCTIONS,
+        2,
+        "actions.turnOnForTestNumbers",
+      ],
+      [
+        "on, no test numbers",
+        "liveForTestNumbers",
+        DONE_INSTRUCTIONS,
+        0,
+        "actions.addTestNumber",
+      ],
+      [
+        "on for test numbers",
+        "liveForTestNumbers",
+        DONE_INSTRUCTIONS,
+        2,
+        "actions.messageFromTestPhone",
+      ],
+      ["on for everyone", "live", DONE_INSTRUCTIONS, 2, "status.turnOff"],
+    ])("%s: the card offers %s", (_label, status, checklist, count, expected) => {
+      state.queries["mba.get"] = {
+        data: {
+          ...overview(status),
+          checklist: { ...CHECKLIST, ...checklist },
+        },
+      }
+      h.setSummary({ testNumbers: { state: "ready", count, max: 20 } })
+      render()
+      expect(cardAction().textContent).toContain(expected)
+    })
+
+    test("on for test numbers also offers Answer everyone as the secondary action", () => {
+      state.queries["mba.get"] = { data: fixtureChecklist(DONE_INSTRUCTIONS) }
+      state.queries["mba.get"] = {
+        data: {
+          ...overview("liveForTestNumbers"),
+          checklist: { ...CHECKLIST, ...DONE_INSTRUCTIONS },
+        },
+      }
+      render()
+      expect(buttonByText("actions.answerEveryone")).toBeDefined()
+    })
+
+    test("after a test chat reply, with no test numbers, the card offers to add the phone", async () => {
+      state.queries["mba.get"] = { data: fixtureChecklist(DONE_INSTRUCTIONS) }
+      h.setSummary({ testNumbers: { state: "ready", count: 0, max: 20 } })
+      render()
+      expect(cardAction().textContent).toContain("actions.tryTestChat")
+      await act(async () => {
+        await state.mutations["mba.sendTestMessage"].options.onSuccess(reply)
+      })
+      expect(cardAction().textContent).toContain("actions.addPhoneAsTestNumber")
+    })
+
+    test("instructions in Meta's review: the card says so and offers the test chat", () => {
+      state.queries["mba.get"] = { data: fixtureChecklist(NO_INSTRUCTIONS) }
+      render()
+      expect(text()).toContain("states.instructionsInReview")
+      expect(cardAction().textContent).toContain("actions.tryTestChat")
+      expect(cardAction().textContent).not.toContain("addInstructions")
+    })
+
+    test("instructions Meta blocked: the card offers to edit them", () => {
+      state.queries["mba.get"] = {
+        data: fixtureChecklist({
+          instructions: { active: 0, inReview: 0, blocked: 1 },
+        }),
+      }
+      render()
+      expect(cardAction().textContent).toContain("actions.editInstructions")
+    })
+
+    test("an unreadable test list never claims a count", () => {
+      state.queries["mba.get"] = {
+        data: {
+          ...overview("liveForTestNumbers"),
+          checklist: { ...CHECKLIST, ...DONE_INSTRUCTIONS },
+        },
+      }
+      h.setSummary({ testNumbers: { state: "unavailable" } })
+      render()
+      expect(text()).toContain("states.onTestUnknownCount")
+      expect(text()).not.toContain('states.onTest:{"count":0}')
+    })
+
+    test("a test chat reply is remembered in this browser", async () => {
+      state.queries["mba.get"] = { data: fixtureChecklist(DONE_INSTRUCTIONS) }
+      h.setSummary({ testNumbers: { state: "ready", count: 0, max: 20 } })
+      render()
+      await act(async () => {
+        await state.mutations["mba.sendTestMessage"].options.onSuccess(reply)
+      })
+      expect(window.localStorage.getItem("mba-tried-test-chat:inbox-1")).toBe(
+        "1",
+      )
+    })
+
+    test("after a reload the card still knows the test chat was tried", () => {
+      window.localStorage.setItem("mba-tried-test-chat:inbox-1", "1")
+      state.queries["mba.get"] = { data: fixtureChecklist(DONE_INSTRUCTIONS) }
+      h.setSummary({ testNumbers: { state: "ready", count: 0, max: 20 } })
+      render()
+      expect(cardAction().textContent).toContain("actions.addPhoneAsTestNumber")
+    })
+
+    test("an unreadable test list falls back to the plain state description", () => {
+      state.queries["mba.get"] = {
+        data: {
+          ...overview("liveForTestNumbers"),
+          checklist: { ...CHECKLIST, ...DONE_INSTRUCTIONS },
+        },
+      }
+      h.setSummary({ testNumbers: { state: "unavailable" } })
+      render()
+      expect(cardAction().textContent).toContain("actions.messageFromTestPhone")
+    })
+
+    test.each([
+      [
+        "turn on for test numbers",
+        "off",
+        2,
+        "actions.turnOnForTestNumbers",
+        "goLive.steps.turnOn.body",
+      ],
+      [
+        "add a test number",
+        "liveForTestNumbers",
+        0,
+        "actions.addTestNumber",
+        "dialog",
+      ],
+      ["turn off", "live", 2, "status.turnOff", "disable.title"],
+    ])("clicking %s opens its dialog", (_label, status, count, button, expected) => {
+      state.queries["mba.get"] = {
+        data: {
+          ...overview(status),
+          checklist: { ...CHECKLIST, ...DONE_INSTRUCTIONS },
+        },
+      }
+      h.setSummary({ testNumbers: { state: "ready", count, max: 20 } })
+      render()
+      click(buttonByText(button))
+      if (expected === "dialog") {
+        expect(container.querySelector('[data-testid="dialog"]')).not.toBeNull()
+      } else {
+        expect(container.textContent).toContain(expected)
+      }
+    })
+
+    test("loadFailed offers Check again as its only action", () => {
+      render()
+      click(buttonByText("checkAgain"))
+      expect(state.refetch).toHaveBeenCalled()
+    })
+
+    test.each([
+      [
+        "in review",
+        { active: 0, inReview: 1, blocked: 0 },
+        "setup.pills.inReview",
+        "checklist.instructions.inReviewHelp",
+        "actions.manage",
+      ],
+      [
+        "blocked",
+        { active: 0, inReview: 0, blocked: 1 },
+        "setup.pills.blocked",
+        "checklist.instructions.blockedHelp",
+        "actions.edit",
+      ],
+    ])("the instructions row says when they are %s, never just 'To do'", (_label, instructions, pill, help, action) => {
+      state.queries["mba.get"] = { data: fixtureChecklist({ instructions }) }
+      render()
+      const row = Array.from(container.querySelectorAll("li")).find((li) =>
+        li.textContent?.includes("checklist.instructions.title"),
+      )
+      expect(row?.textContent).toContain(pill)
+      expect(row?.textContent).toContain(help)
+      expect(row?.textContent).not.toContain("setup.pills.toDo")
+      expect(row?.textContent).toContain(action)
+    })
+
+    test("Essentials counts the three essentials only", () => {
+      state.queries["mba.get"] = { data: fixtureChecklist(NO_INSTRUCTIONS) }
+      render()
+      expect(text()).toContain('status.essentials:{"done":2,"total":3}')
+    })
   })
 
-  test("liveForTestNumbers offers Go live and an amber pill", () => {
-    setOverview("liveForTestNumbers")
-    render()
-    expect(container.textContent).toContain("status.testNumbers")
-    expect(buttonByText("status.goLive")).toBeDefined()
+  describe("members", () => {
+    test("see no buttons on the card or the essentials, only a note", () => {
+      setOverview("liveForTestNumbers")
+      render(false)
+      expect(cardAction().querySelector("button")).toBeNull()
+      expect(cardAction().textContent).toContain("adminOnlyNote")
+      expect(buttonByText("actions.edit")).toBeUndefined()
+      expect(buttonByText("actions.connect")).toBeUndefined()
+    })
+
+    test("can open the read-only dialogs through View", () => {
+      setOverview("off")
+      render(false)
+      expect(buttonsByText("actions.view").length).toBeGreaterThanOrEqual(5)
+    })
+
+    test("the member description of test-only reads shorter", () => {
+      setOverview("liveForTestNumbers")
+      render(false)
+      expect(text()).toContain("states.onTestMember")
+    })
+
+    test("the test chat has no input to type in, only the admin note", () => {
+      setOverview("off")
+      render(false)
+      expect(container.querySelector("input")).toBeNull()
+      expect(text()).toContain("metaBusinessAgent.adminOnly")
+    })
   })
 
-  test("members see the controls disabled", () => {
-    setOverview("off")
-    render(false)
-    expect(buttonByText("status.goLive").disabled).toBe(true)
-    expect(buttonByText("actions.edit").disabled).toBe(true)
-    expect(buttonByText("actions.connect").disabled).toBe(true)
-    expect(
-      (container.querySelector("input") as HTMLInputElement).disabled,
-    ).toBe(true)
+  describe("setup sections", () => {
+    test("run what the AI knows, can do, who it answers, then usage limits", () => {
+      setOverview("off")
+      render()
+      const titles = ["knows", "canDo", "answers", "usageLimits"].map((key) =>
+        textNode(`metaBusinessAgent.setup.${key}.title`),
+      )
+      expect(inOrder(titles)).toBe(true)
+    })
+
+    test("rows run business info, FAQs, instructions, files, websites", () => {
+      setOverview("off")
+      render()
+      const titles = [
+        "checklist.businessInfo.title",
+        "checklist.faqs.title",
+        "checklist.instructions.title",
+        "setup.files.title",
+        "setup.websites.title",
+      ].map((key) => textNode(`metaBusinessAgent.${key}`))
+      expect(inOrder(titles)).toBe(true)
+    })
+
+    test("the status card, sections, note, then the test chat", () => {
+      setOverview("off")
+      render()
+      expect(
+        inOrder([
+          titleOf("metaBusinessAgent.title"),
+          titleOf("metaBusinessAgent.setup.knows.title"),
+          textNode("metaBusinessAgent.note"),
+          titleOf("metaBusinessAgent.testChat.title"),
+        ]),
+      ).toBe(true)
+    })
+
+    test("only the optional parts carry the Optional badge", () => {
+      setOverview("off")
+      render()
+      const badges = text().split("metaBusinessAgent.optional").length - 1
+      // files, websites, store, own API, answers, handover, usage limits
+      expect(badges).toBe(7)
+    })
+
+    test("the usage limits section is collapsed until opened, then names the portfolio", () => {
+      setOverview("off")
+      state.queries["mba.getBudget"] = {
+        data: {
+          state: "available",
+          appliesTo: "businessPortfolio",
+          portfolioName: "Banana",
+          version: "v",
+          budgets: [],
+        },
+      }
+      render()
+      const toggles = container.querySelectorAll(
+        'button[aria-label="metaBusinessAgent.setup.toggleSection"]',
+      )
+      click(toggles.item(toggles.length - 1))
+      expect(text()).toContain(
+        'setup.usageLimits.noLimit:{"portfolio":"Banana"}',
+      )
+    })
+
+    test("a portfolio without a name reads as the whole business account, never blank", () => {
+      setOverview("off")
+      state.queries["mba.getBudget"] = {
+        data: {
+          state: "available",
+          appliesTo: "businessPortfolio",
+          portfolioName: null,
+          version: "v",
+          budgets: [],
+        },
+      }
+      render()
+      const toggles = container.querySelectorAll(
+        'button[aria-label="metaBusinessAgent.setup.toggleSection"]',
+      )
+      click(toggles.item(toggles.length - 1))
+      expect(text()).toContain("setup.usageLimits.noLimitUnnamed")
+      expect(text()).not.toContain("setup.usageLimits.noLimit:")
+    })
+
+    test("limits that fail to load say so and can be checked again", () => {
+      setOverview("off")
+      state.queries["mba.getBudget"] = {
+        isError: true,
+        error: new Error("down"),
+      }
+      render()
+      const toggles = container.querySelectorAll(
+        'button[aria-label="metaBusinessAgent.setup.toggleSection"]',
+      )
+      click(toggles.item(toggles.length - 1))
+      expect(text()).toContain("setup.usageLimits.loadFailed")
+      click(buttonByText("checkAgain"))
+      expect(state.refetch).toHaveBeenCalled()
+    })
+
+    test("the usage limits section says what happens when a limit is reached", () => {
+      setOverview("off")
+      render()
+      const toggles = container.querySelectorAll(
+        'button[aria-label="metaBusinessAgent.setup.toggleSection"]',
+      )
+      click(toggles.item(toggles.length - 1))
+      expect(text()).toContain("usageLimits.limitReached")
+    })
+
+    test("a section the summary could not read shows Unknown and no counts", () => {
+      setOverview("off")
+      h.setSummary({ files: { state: "unavailable" } })
+      render()
+      expect(text()).toContain("setup.pills.unknown")
+      expect(text()).toContain("setup.unavailable")
+    })
+
+    test("rows that depend on the summary show skeletons while it loads", () => {
+      setOverview("off")
+      state.queries["mba.getSetupSummary"] = { isPending: true }
+      render()
+      expect(
+        container.querySelectorAll('[data-slot="skeleton"]').length,
+      ).toBeGreaterThan(0)
+      expect(text()).not.toContain("setup.pills.none")
+    })
+
+    test("the files row counts files and opens its dialog", () => {
+      setOverview("off")
+      h.setSummary({ files: { state: "ready", count: 2 } })
+      render()
+      expect(text()).toContain('setup.files.added:{"count":2}')
+    })
+
+    test("a website that is still reading shows Reading and the slow note", () => {
+      setOverview("off")
+      h.setSummary({
+        websites: {
+          state: "ready",
+          total: 1,
+          reading: 1,
+          stillReading: 0,
+          ready: 0,
+          failed: 0,
+        },
+      })
+      render()
+      expect(text()).toContain("setup.pills.reading")
+      expect(text()).toContain("setup.websites.readingNote")
+    })
+
+    test("a website Meta has read for over an hour shows Still reading and what to check", () => {
+      setOverview("off")
+      h.setSummary({
+        websites: {
+          state: "ready",
+          total: 1,
+          reading: 0,
+          stillReading: 1,
+          ready: 0,
+          failed: 0,
+        },
+      })
+      render()
+      expect(text()).toContain("setup.pills.stillReading")
+      expect(text()).toContain("setup.websites.stillReadingNote")
+      expect(text()).not.toContain("setup.websites.readingNote")
+    })
+
+    test("a connection that needs attention is flagged", () => {
+      setOverview("off")
+      h.setSummary({
+        connections: { state: "ready", count: 2, withProblems: 1 },
+      })
+      render()
+      expect(text()).toContain("setup.pills.needsAttention")
+      expect(text()).toContain('setup.connections.problems:{"count":1}')
+    })
+
+    test("the handover row reads the default as Default, a change as Customised", () => {
+      setOverview("off")
+      render()
+      expect(text()).toContain("setup.pills.default")
+    })
+
+    test("a custom handover shows Customised", () => {
+      setOverview("off")
+      h.setSummary({
+        behaviour: {
+          state: "ready",
+          releaseAfterHandoff: false,
+          followUp: "on",
+          neverSayCount: 2,
+        },
+      })
+      render()
+      expect(text()).toContain("setup.pills.customised")
+      expect(text()).toContain("setup.behaviour.keepsChat")
+    })
+  })
+
+  describe("answers rows", () => {
+    test.each([
+      ["off", "setup.audience.offWithTesters"],
+      ["liveForTestNumbers", "setup.audience.testNumbers"],
+      ["live", "setup.audience.everyone"],
+    ])("%s with test numbers: %s", (status, expected) => {
+      setOverview(status)
+      render()
+      expect(text()).toContain(expected)
+    })
+
+    test("off with no test numbers says nobody is answered", () => {
+      setOverview("off")
+      h.setSummary({ testNumbers: { state: "ready", count: 0, max: 20 } })
+      render()
+      expect(text()).toContain("setup.audience.offNobody")
+    })
+  })
+
+  describe("no reply seen row", () => {
+    test("counts what the bot took over and what needs a person, with an Inbox link", () => {
+      setOverview("liveForTestNumbers")
+      h.setSummary({
+        noReplySeen: {
+          state: "ready",
+          pending: 0,
+          autoTaken7d: 3,
+          flagged: 1,
+          monitoring: "available",
+        },
+      })
+      render()
+      expect(text()).toContain('setup.noReply.autoTaken:{"count":3}')
+      expect(text()).toContain('setup.noReply.flagged:{"count":1}')
+      expect(
+        container.querySelector('a[href="/space/ws-1/inbox"]'),
+      ).not.toBeNull()
+    })
+
+    test("the Inbox link is a button of the row, so a long summary cannot hide it", () => {
+      setOverview("liveForTestNumbers")
+      h.setSummary({
+        noReplySeen: {
+          state: "ready",
+          pending: 1,
+          autoTaken7d: 0,
+          flagged: 0,
+          monitoring: "available",
+        },
+      })
+      render()
+      const link = container.querySelector('a[href="/space/ws-1/inbox"]')
+      expect(link?.closest("li")?.querySelector(".break-words")).not.toBeNull()
+      expect(link?.closest(".break-words")).toBeNull()
+    })
+
+    test("all clear shows no link", () => {
+      setOverview("liveForTestNumbers")
+      render()
+      expect(text()).toContain("setup.noReply.allClear")
+      expect(container.querySelector('a[href="/space/ws-1/inbox"]')).toBeNull()
+    })
+
+    const unavailableSummary = (counts: {
+      autoTaken7d: number
+      flagged: number
+      pending: number
+    }) =>
+      h.setSummary({
+        noReplySeen: { state: "ready", monitoring: "unavailable", ...counts },
+      })
+    const none = { autoTaken7d: 0, flagged: 0, pending: 0 }
+
+    test("agent off with monitoring unavailable shows a neutral row, no warning", () => {
+      setOverview("off")
+      unavailableSummary(none)
+      render()
+      expect(text()).toContain("setup.noReply.idle")
+      expect(text()).not.toContain("setup.noReply.monitoringUnavailable")
+      const idleRow = Array.from(container.querySelectorAll("li")).find((li) =>
+        li.textContent?.includes("setup.noReply.idle"),
+      )
+      expect(idleRow?.textContent).toContain("setup.pills.off")
+      expect(idleRow?.querySelector('[data-slot="skeleton"]')).toBeNull()
+    })
+
+    test("agent off with monitoring unavailable still shows earlier counts", () => {
+      setOverview("off")
+      unavailableSummary({ ...none, autoTaken7d: 2 })
+      render()
+      expect(text()).toContain('setup.noReply.autoTaken:{"count":2}')
+      expect(text()).not.toContain("setup.noReply.idle")
+      expect(text()).not.toContain("setup.noReply.monitoringUnavailable")
+    })
+
+    test("agent live with monitoring unavailable keeps the warning", () => {
+      setOverview("live")
+      unavailableSummary(none)
+      render()
+      expect(text()).toContain("setup.noReply.monitoringUnavailable")
+      expect(text()).not.toContain("setup.noReply.idle")
+    })
+
+    test("monitoring unavailable links to the routing settings, where it is fixed", () => {
+      setOverview("live")
+      unavailableSummary(none)
+      render()
+      expect(
+        container.querySelector(`a[href="${LINKS.routing}"]`)?.textContent,
+      ).toContain("setup.noReply.openRouting")
+    })
+
+    test("a summary that could not be read has no routing link", () => {
+      setOverview("live")
+      h.setSummary({ noReplySeen: { state: "unavailable" } })
+      render()
+      expect(text()).toContain("setup.unavailable")
+      expect(container.querySelector(`a[href="${LINKS.routing}"]`)).toBeNull()
+    })
+
+    test("monitoring unavailable says it cannot see replies", () => {
+      setOverview("liveForTestNumbers")
+      h.setSummary({
+        noReplySeen: {
+          state: "ready",
+          pending: 0,
+          autoTaken7d: 0,
+          flagged: 0,
+          monitoring: "unavailable",
+        },
+      })
+      render()
+      expect(text()).toContain("setup.noReply.monitoringUnavailable")
+    })
+  })
+
+  describe("loading and failure states", () => {
+    test("notSupported shows its card with no Set up button or checklist", () => {
+      setOverview("notSupported", false)
+      render()
+      expect(container.textContent).toContain("states.notSupported.description")
+      expect(buttonByText("states.notSetUp.action")).toBeUndefined()
+      expect(container.textContent).not.toContain("setup.knows.title")
+    })
+
+    test("loadFailed shows Meta's rate-limit message and can check again", () => {
+      state.queries["mba.get"] = {
+        isError: true,
+        error: new ORPCError("metaBusinessAgentRateLimited"),
+      }
+      render()
+      expect(container.textContent).toContain("states.loadFailed.title")
+      expect(container.textContent).toContain(
+        "metaBusinessAgent.errors.rateLimited",
+      )
+      click(buttonByText("checkAgain"))
+      expect(state.refetch).toHaveBeenCalled()
+    })
+
+    test("loadFailed with an unrelated error shows no raw message", () => {
+      state.queries["mba.get"] = {
+        isError: true,
+        error: new ORPCError("conflict"),
+      }
+      render()
+      expect(container.textContent).toContain("states.loadFailed.title")
+      expect(container.textContent).not.toContain("errors.conflict")
+    })
+  })
+
+  describe("preparing poll", () => {
+    const startPreparing = async () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      setOverview("notSetUp", false)
+      render()
+      await act(async () => {
+        await state.mutations["mba.setup"].options.onSuccess({
+          status: "notSetUp",
+        })
+      })
+    }
+    const interval = (status: string) =>
+      state.queryOptions["mba.get"].refetchInterval?.({
+        state: { data: { status } },
+      })
+
+    test("polls every 4 s while notSetUp within 90 s", async () => {
+      await startPreparing()
+      expect(interval("notSetUp")).toBe(4000)
+      expect(container.textContent).toContain("states.preparing.title")
+    })
+
+    test("stops polling once the status changes", async () => {
+      await startPreparing()
+      expect(interval("off")).toBe(false)
+    })
+
+    test("stops polling after 90 s", async () => {
+      await startPreparing()
+      expect(interval("notSetUp")).toBe(4000)
+      vi.setSystemTime(Date.now() + 91_000)
+      expect(interval("notSetUp")).toBe(false)
+    })
+
+    test("once polling gave up, the card says Meta is still preparing and offers Check again", async () => {
+      await startPreparing()
+      interval("notSetUp")
+      vi.setSystemTime(Date.now() + 91_000)
+      interval("notSetUp")
+      render()
+      expect(text()).toContain("states.preparingStale.title")
+      expect(buttonByText("states.notSetUp.action")).toBeUndefined()
+      click(buttonByText("checkAgain"))
+      expect(state.refetch).toHaveBeenCalled()
+    })
+
+    test("polls while the store connection is disconnecting or connecting, not once settled", () => {
+      setOverview("off")
+      render()
+      const poll = (storeStatus: string) =>
+        state.queryOptions["mba.get"].refetchInterval?.({
+          state: {
+            data: {
+              status: "off",
+              checklist: { storeConnection: { status: storeStatus } },
+            },
+          },
+        })
+      expect(poll("disconnecting")).toBe(4000)
+      expect(poll("connecting")).toBe(4000)
+      expect(poll("connected")).toBe(false)
+    })
+
+    test("a store still connecting after the poll gave up offers Check again", () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      state.queries["mba.get"] = {
+        data: {
+          ...overview("off"),
+          checklist: {
+            ...CHECKLIST,
+            storeConnection: { status: "connecting" },
+          },
+        },
+      }
+      h.setSummary({})
+      const poll = () =>
+        state.queryOptions["mba.get"]?.refetchInterval?.({
+          state: { data: state.queries["mba.get"].data },
+        })
+      render()
+      poll()
+      vi.setSystemTime(Date.now() + 91_000)
+      poll()
+      render()
+      expect(text()).toContain("setup.store.stale")
+      click(buttonByText("checkAgain"))
+      expect(state.refetch).toHaveBeenCalled()
+    })
+
+    test("a store that failed says why, in plain words", () => {
+      state.queries["mba.get"] = {
+        data: {
+          ...overview("off"),
+          checklist: { ...CHECKLIST, storeConnection: { status: "failed" } },
+        },
+      }
+      h.setSummary({})
+      state.queries["mba.getStoreConnection"] = {
+        data: { status: "failed", errorCode: "invalidAppUrl" },
+      }
+      render()
+      expect(text()).toContain("setup.store.failed")
+      expect(text()).toContain("storeConnection.errors.invalidAppUrl")
+    })
+
+    test("the setup summary polls while a website is being read, then stops", () => {
+      setOverview("off")
+      render()
+      const poll = (reading: number, stillReading = 0) =>
+        state.queryOptions["mba.getSetupSummary"]?.refetchInterval?.({
+          state: {
+            data: { websites: { state: "ready", reading, stillReading } },
+          },
+        })
+      expect(poll(1)).toBe(5000)
+      expect(poll(0, 1)).toBe(5000)
+      expect(poll(0)).toBe(false)
+    })
+
+    test("a website still reading after the poll gave up offers Check again, which restarts it", () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      setOverview("off")
+      const reading = {
+        websites: {
+          state: "ready",
+          total: 1,
+          reading: 1,
+          stillReading: 0,
+          ready: 0,
+          failed: 0,
+        },
+      }
+      h.setSummary(reading)
+      const poll = () =>
+        state.queryOptions["mba.getSetupSummary"]?.refetchInterval?.({
+          state: { data: reading },
+        })
+      render()
+      expect(poll()).toBe(5000)
+      vi.setSystemTime(Date.now() + 121_000)
+      expect(poll()).toBe(false)
+      render()
+      const row = Array.from(container.querySelectorAll("li")).find((li) =>
+        li.textContent?.includes("setup.websites.title"),
+      )
+      click(
+        Array.from(row?.querySelectorAll("button") ?? []).find((button) =>
+          button.textContent?.includes("checkAgain"),
+        ) as Element,
+      )
+      expect(state.refetch).toHaveBeenCalled()
+      expect(poll()).toBe(5000)
+    })
+
+    test("opening the websites dialog starts a new bounded window", () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      setOverview("off")
+      const reading = {
+        websites: {
+          state: "ready",
+          total: 1,
+          reading: 1,
+          stillReading: 0,
+          ready: 0,
+          failed: 0,
+        },
+      }
+      h.setSummary(reading)
+      const poll = () =>
+        state.queryOptions["mba.getSetupSummary"]?.refetchInterval?.({
+          state: { data: reading },
+        })
+      render()
+      poll()
+      vi.setSystemTime(Date.now() + 121_000)
+      expect(poll()).toBe(false)
+      const manage = Array.from(container.querySelectorAll("li"))
+        .find((li) => li.textContent?.includes("setup.websites.title"))
+        ?.querySelector("button:last-of-type")
+      click(manage as Element)
+      expect(poll()).toBe(5000)
+    })
+
+    test("the store connection poll stops after 90 s", () => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      setOverview("off")
+      render()
+      const poll = () =>
+        state.queryOptions["mba.get"].refetchInterval?.({
+          state: {
+            data: {
+              status: "off",
+              checklist: { storeConnection: { status: "disconnecting" } },
+            },
+          },
+        })
+      expect(poll()).toBe(4000)
+      vi.setSystemTime(Date.now() + 91_000)
+      expect(poll()).toBe(false)
+    })
+
+    test("does not poll before a setup was started", () => {
+      setOverview("notSetUp", false)
+      render()
+      expect(
+        state.queryOptions["mba.get"].refetchInterval?.({
+          state: { data: { status: "notSetUp" } },
+        }),
+      ).toBe(false)
+    })
   })
 
   test("store: connect confirms and a failed attempt shows its code message", async () => {
@@ -279,135 +1093,6 @@ describe("MetaBusinessAgentPanel", () => {
     })
   })
 
-  describe("checklist done count", () => {
-    test.each([
-      ["blocked", { active: 0, inReview: 0, blocked: 1 }],
-      ["in review", { active: 0, inReview: 1, blocked: 0 }],
-    ])("an instruction only %s is not done", (_label, instructions) => {
-      state.queries["mba.get"] = {
-        data: {
-          ...overview("off"),
-          checklist: { ...CHECKLIST, instructions },
-        },
-      }
-      render()
-      expect(container.textContent).toContain('"done":2')
-    })
-  })
-
-  describe("loading and failure states", () => {
-    test("notSupported shows its card with no Set up button or checklist", () => {
-      setOverview("notSupported", false)
-      render()
-      expect(container.textContent).toContain("states.notSupported.description")
-      expect(buttonByText("states.notSetUp.action")).toBeUndefined()
-      expect(container.textContent).not.toContain("checklist.title")
-    })
-
-    test("loadFailed shows Meta's rate-limit message and can check again", () => {
-      state.queries["mba.get"] = {
-        isError: true,
-        error: new ORPCError("metaBusinessAgentRateLimited"),
-      }
-      render()
-      expect(container.textContent).toContain("states.loadFailed.title")
-      expect(container.textContent).toContain(
-        "metaBusinessAgent.errors.rateLimited",
-      )
-      click(buttonByText("checkAgain"))
-      expect(state.refetch).toHaveBeenCalled()
-    })
-
-    test("loadFailed with an unrelated error shows no raw message", () => {
-      state.queries["mba.get"] = {
-        isError: true,
-        error: new ORPCError("conflict"),
-      }
-      render()
-      expect(container.textContent).toContain("states.loadFailed.title")
-      expect(container.textContent).not.toContain("errors.conflict")
-    })
-  })
-
-  describe("preparing poll", () => {
-    const startPreparing = async () => {
-      vi.useFakeTimers({ toFake: ["Date"] })
-      setOverview("notSetUp", false)
-      render()
-      await act(async () => {
-        await state.mutations["mba.setup"].options.onSuccess({
-          status: "notSetUp",
-        })
-      })
-    }
-    const interval = (status: string) =>
-      state.queryOptions["mba.get"].refetchInterval?.({
-        state: { data: { status } },
-      })
-
-    test("polls every 4 s while notSetUp within 90 s", async () => {
-      await startPreparing()
-      expect(interval("notSetUp")).toBe(4000)
-      expect(container.textContent).toContain("states.preparing.title")
-    })
-
-    test("stops polling once the status changes", async () => {
-      await startPreparing()
-      expect(interval("off")).toBe(false)
-    })
-
-    test("stops polling after 90 s and falls back to the Set up card", async () => {
-      await startPreparing()
-      vi.setSystemTime(Date.now() + 91_000)
-      expect(interval("notSetUp")).toBe(false)
-    })
-
-    test("polls while the store connection is disconnecting or connecting, not once settled", () => {
-      setOverview("off")
-      render()
-      const poll = (storeStatus: string) =>
-        state.queryOptions["mba.get"].refetchInterval?.({
-          state: {
-            data: {
-              status: "off",
-              checklist: { storeConnection: { status: storeStatus } },
-            },
-          },
-        })
-      expect(poll("disconnecting")).toBe(4000)
-      expect(poll("connecting")).toBe(4000)
-      expect(poll("connected")).toBe(false)
-    })
-
-    test("the store connection poll stops after 90 s", () => {
-      vi.useFakeTimers({ toFake: ["Date"] })
-      setOverview("off")
-      render()
-      const poll = () =>
-        state.queryOptions["mba.get"].refetchInterval?.({
-          state: {
-            data: {
-              status: "off",
-              checklist: { storeConnection: { status: "disconnecting" } },
-            },
-          },
-        })
-      expect(poll()).toBe(4000)
-      vi.setSystemTime(Date.now() + 91_000)
-      expect(poll()).toBe(false)
-    })
-
-    test("does not poll before a setup was started", () => {
-      setOverview("notSetUp", false)
-      render()
-      expect(
-        state.queryOptions["mba.get"].refetchInterval?.({
-          state: { data: { status: "notSetUp" } },
-        }),
-      ).toBe(false)
-    })
-  })
-
   describe("closing one dialog", () => {
     test("a late success from a dismissed dialog does not close the dialog open now", async () => {
       setOverview("off")
@@ -479,113 +1164,6 @@ describe("MetaBusinessAgentPanel", () => {
       )
       expect(invalidatedKeys()).toContain("getStoreConnection")
       expect(invalidatedKeys()).toContain("get")
-    })
-  })
-
-  describe("mockup conformance", () => {
-    test("progress is one row: bar grows, text keeps its width", () => {
-      setOverview("off")
-      render()
-      const bar = container.querySelector('[data-slot="progress"]')
-      const row = bar?.parentElement
-      expect(row?.className).toContain("flex items-center")
-      expect(bar?.className).toContain("flex-1")
-      expect(row?.lastElementChild?.className).toContain("shrink-0")
-      expect(row?.textContent).toContain('"done":3')
-    })
-
-    test("preparing puts the spinner in the title row, not in the card action", () => {
-      setOverview("notSetUp", false)
-      state.pending["mba.setup"] = true
-      render()
-      const title = slot("card-title")[0]
-      const spinner = container.querySelector('[aria-label="actions.loading"]')
-      expect(title.contains(spinner)).toBe(true)
-      expect(title.firstElementChild).toBe(spinner)
-      expect(slot("card-action")).toHaveLength(0)
-    })
-
-    test.each([
-      "notSetUp",
-      "unavailable",
-      "noAccess",
-    ])("%s: the action sits below the description, not in the card action", (status) => {
-      setOverview(status, false)
-      render()
-      const action = container.querySelector("button, a[href]") as HTMLElement
-      expect(slot("card-action")).toHaveLength(0)
-      expect(action).not.toBeNull()
-      expect(precedes(slot("card-description")[0], action)).toBe(true)
-    })
-
-    test("loadFailed: Check again sits below the description", () => {
-      render()
-      const action = buttonByText("checkAgain")
-      expect(slot("card-action")).toHaveLength(0)
-      expect(precedes(slot("card-description")[0], action)).toBe(true)
-    })
-
-    test.each([
-      "off",
-      "live",
-      "liveForTestNumbers",
-    ])("%s keeps its main action in the card action", (status) => {
-      setOverview(status)
-      render()
-      expect(slot("card-action")[0]?.querySelector("button")).not.toBeNull()
-    })
-
-    test("the terms link carries a trailing icon", () => {
-      setOverview("termsRequired", false)
-      render()
-      const terms = container.querySelector(
-        `a[href="${LINKS.whatsappManager}"]`,
-      )
-      expect(terms?.lastElementChild?.getAttribute("aria-hidden")).toBe("true")
-      expect(hasIcon(terms)).toBe(true)
-    })
-
-    test("the note link carries a trailing icon", () => {
-      setOverview("off")
-      render()
-      expect(
-        hasIcon(container.querySelector(`a[href="${LINKS.whatsappManager}"]`)),
-      ).toBe(true)
-    })
-
-    test("the instructions summary reads total, then statuses joined by commas", () => {
-      setOverview("off")
-      render()
-      const total = 'metaBusinessAgent.checklist.instructions.total:{"count":2}'
-      const active =
-        'metaBusinessAgent.checklist.instructions.active:{"count":1}'
-      const inReview =
-        'metaBusinessAgent.checklist.instructions.inReview:{"count":1}'
-      expect(text()).toContain(`${total} · ${active}, ${inReview}`)
-    })
-
-    test("checklist rows run business info, FAQs, instructions, store", () => {
-      setOverview("off")
-      render()
-      const keys = ["businessInfo", "faqs", "instructions", "storeConnection"]
-      const titles = keys.map((key) =>
-        textNode(`metaBusinessAgent.checklist.${key}.title`),
-      )
-      expect(titles.every((node) => node !== null)).toBe(true)
-      expect(inOrder(titles)).toBe(true)
-    })
-
-    test("status card, checklist, note, then test chat", () => {
-      setOverview("off")
-      render()
-      expect(
-        inOrder([
-          titleOf("metaBusinessAgent.title"),
-          titleOf("metaBusinessAgent.checklist.title"),
-          textNode("metaBusinessAgent.note"),
-          titleOf("metaBusinessAgent.testChat.title"),
-        ]),
-      ).toBe(true)
     })
   })
 })

@@ -22,6 +22,7 @@ import {
   type ProviderAccountTarget,
   ROOT_TENANT_ID,
   type RoutingRolesSnapshot,
+  threadControlRoles,
   type WhatsappCallHoursSnapshot,
 } from "../../partials"
 import {
@@ -967,7 +968,11 @@ class IntegrationWhatsappRepository {
   /**
    * Stores a routing-roles snapshot unless a newer one (by `checkedAt`) is
    * already stored: two syncs answered out of order never let the older Meta
-   * answer win. `null` when the row is missing or a newer snapshot kept it.
+   * answer win. A `lastSyncFailedAt` newer than the snapshot is kept. `null` when the row is missing or a newer snapshot kept it.
+   * The same statement lifts the auto-take suspension (`2494191`) when the
+   * snapshot shows `escalation` AND was obtained after the refusal: only a later
+   * successful refresh that shows the role clears it, and no read-then-write can
+   * interleave.
    */
   async updateRoutingRolesIfNewer(
     input: WorkspaceIntegrationRef & { routingRoles: RoutingRolesSnapshot },
@@ -975,11 +980,75 @@ class IntegrationWhatsappRepository {
   ): Promise<IntegrationWhatsappModel | null> {
     const [row] = await tx
       .update(integrationWhatsappModel)
-      .set({ routingRoles: input.routingRoles })
+      .set({
+        // A failure newer than this snapshot's lookup (`checkedAt`) survives the
+        // write, decided in the statement so a failure recorded meanwhile is
+        // never erased by an older successful answer.
+        routingRoles: sql`CASE WHEN COALESCE(${integrationWhatsappModel.routingRoles} ->> 'lastSyncFailedAt', '') > ${input.routingRoles.checkedAt} THEN ${JSON.stringify(input.routingRoles)}::jsonb || jsonb_build_object('lastSyncFailedAt', ${integrationWhatsappModel.routingRoles} ->> 'lastSyncFailedAt') ELSE ${JSON.stringify(input.routingRoles)}::jsonb END`,
+        ...(input.routingRoles.enabled &&
+        input.routingRoles.roles.includes(threadControlRoles.enum.escalation)
+          ? {
+              // Only an answer obtained AFTER the refusal lifts it: a sync that
+              // started before a 2494191 (checkedAt is the lookup's start) is older
+              // than the refusal and must not undo it.
+              autoTakeSuspendedAt: sql`CASE WHEN ${integrationWhatsappModel.autoTakeSuspendedAt} < ${input.routingRoles.checkedAt}::timestamptz THEN NULL ELSE ${integrationWhatsappModel.autoTakeSuspendedAt} END`,
+            }
+          : {}),
+      })
       .where(
         and(
           workspaceIntegrationFilter(input),
           sql`COALESCE(${integrationWhatsappModel.routingRoles} ->> 'checkedAt', '') < ${input.routingRoles.checkedAt}`,
+        ),
+      )
+      .returning()
+
+    return row ?? null
+  }
+
+  /**
+   * Records a failed roles check beside the last good snapshot
+   * (`routingRoles.lastSyncFailedAt`), keeping the newest failure time. A row
+   * that never had a snapshot has nothing to mark: it already reads as not
+   * fresh. `null` when nothing was written.
+   */
+  async markRoutingRolesSyncFailed(
+    input: WorkspaceIntegrationRef & { failedAt: string },
+    tx: DatabaseClient = db,
+  ): Promise<IntegrationWhatsappModel | null> {
+    const [row] = await tx
+      .update(integrationWhatsappModel)
+      .set({
+        routingRoles: sql`jsonb_set(${integrationWhatsappModel.routingRoles}, '{lastSyncFailedAt}', to_jsonb(${input.failedAt}::text))`,
+      })
+      .where(
+        and(
+          workspaceIntegrationFilter(input),
+          sql`${integrationWhatsappModel.routingRoles} IS NOT NULL`,
+          sql`COALESCE(${integrationWhatsappModel.routingRoles} ->> 'lastSyncFailedAt', '') < ${input.failedAt}`,
+        ),
+      )
+      .returning()
+
+    return row ?? null
+  }
+
+  /**
+   * Suspends automatic take-back after Meta rejected a `take` with 2494191
+   * (this app does not hold `escalation`). Keeps the first suspension time;
+   * `null` when the row is missing or already suspended.
+   */
+  async suspendAutoTake(
+    input: WorkspaceIntegrationRef & { suspendedAt: Date },
+    tx: DatabaseClient = db,
+  ): Promise<IntegrationWhatsappModel | null> {
+    const [row] = await tx
+      .update(integrationWhatsappModel)
+      .set({ autoTakeSuspendedAt: input.suspendedAt })
+      .where(
+        and(
+          workspaceIntegrationFilter(input),
+          isNull(integrationWhatsappModel.autoTakeSuspendedAt),
         ),
       )
       .returning()

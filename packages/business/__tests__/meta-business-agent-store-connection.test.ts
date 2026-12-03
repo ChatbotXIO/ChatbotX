@@ -224,6 +224,8 @@ beforeEach(() => {
   mocks.findIntegration.mockResolvedValue({
     id: TARGET.integrationId,
     phoneNumberId: TARGET.entityId,
+    wabaId: TARGET.accountId,
+    businessId: "",
     auth: { tokens: { accessToken: TARGET.accessToken } },
   })
   mocks.listProducts.mockResolvedValue({ data: [{ id: "p-1" }] })

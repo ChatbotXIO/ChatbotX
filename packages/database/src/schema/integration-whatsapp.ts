@@ -158,6 +158,12 @@ export const integrationWhatsappModel = pgTable(
      * that may `take`).
      */
     routingRoles: jsonb().$type<RoutingRolesSnapshot>(),
+    /**
+     * Set when Meta rejects a `take` with 2494191 (this app does not hold
+     * `escalation`); automatic take-back stays off until a roles refresh shows
+     * `escalation` and clears it. `null` = not suspended.
+     */
+    autoTakeSuspendedAt: timestamp(timestampConfig),
     workspaceId: bigintAsString()
       .notNull()
       .references(() => workspaceModel.id, {

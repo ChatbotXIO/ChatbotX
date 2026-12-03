@@ -617,6 +617,12 @@ export type ThreadControlWebhookResult =
       ownerReplayPayload?: unknown
       /** How the channel names its AI agent, to recognise a thread this app took from it. */
       aiAgentIdentity?: AiAgentIdentity
+      /**
+       * The provider's own time of the customer's message; absent when it sent
+       * none (never replaced by the receive time, which could not be ordered
+       * against another responder's reply).
+       */
+      providerTimestamp?: Date
     }
 export type MessageType = z.infer<typeof messageTypes>
 

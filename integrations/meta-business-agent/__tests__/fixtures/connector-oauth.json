@@ -1,0 +1,15 @@
+{
+  "id": "<id>",
+  "name": "mba_probe_oauth",
+  "description": "OAuth test",
+  "base_url": "https://httpbin.org",
+  "auth_type": "OAUTH2_CLIENT_CREDENTIALS",
+  "connection_status": {
+    "status": "ACTIVE",
+    "error_message": null
+  },
+  "connector_protocol": "HTTP",
+  "mcp_tool_sync": null,
+  "auth_config": null,
+  "mtls_config": null
+}
