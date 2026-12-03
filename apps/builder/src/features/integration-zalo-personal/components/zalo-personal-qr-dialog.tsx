@@ -261,13 +261,16 @@ function QrPlaceholder({
       <p className="text-center text-neutral-500 text-sm">{finishedMessage}</p>
     )
   }
+  // Scanned: the phone confirms, then the worker logs in and stores the
+  // account, which can take a while, so it reads as work in progress.
   if (status === "scanned") {
     return (
-      <p className="text-center text-sm">
+      <div className="flex flex-col items-center gap-2 text-center text-sm">
+        <Loader2Icon className="animate-spin text-neutral-500" />
         {scannedName
           ? t("zaloPersonal.qr.scannedBy", { name: scannedName })
           : t("zaloPersonal.qr.scanned")}
-      </p>
+      </div>
     )
   }
   return (
