@@ -29,10 +29,12 @@ function CopyableUrl({
       })
   }
 
+  // A grid row (`contents`): the parent grid lines the labels, inputs and
+  // copy buttons up in columns, whatever each label's length.
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <p className="flex-none font-medium text-sm">{label}</p>
-      <Input className="min-w-0 max-w-md" readOnly value={url} />
+    <div className="contents">
+      <p className="font-medium text-sm">{label}</p>
+      <Input className="min-w-0" readOnly value={url} />
       <Button
         aria-label={copyLabel}
         onClick={handleCopy}
@@ -45,6 +47,9 @@ function CopyableUrl({
     </div>
   )
 }
+
+const URL_GRID_CLASS =
+  "grid min-w-0 grid-cols-[auto_minmax(0,28rem)_auto] items-center gap-2"
 
 /**
  * Read-only public link with a copy button, shown at the bottom of an edit
@@ -67,11 +72,13 @@ export function PublicUrlSection({
   if (!fullUrl) {
     return (
       <div className="flex min-w-0 flex-col gap-1.5">
-        <CopyableUrl
-          copyLabel={t("actions.copyUrl")}
-          label={label}
-          url={publicUrl}
-        />
+        <div className={URL_GRID_CLASS}>
+          <CopyableUrl
+            copyLabel={t("actions.copyUrl")}
+            label={label}
+            url={publicUrl}
+          />
+        </div>
         <p className="text-muted-foreground text-xs">{hint}</p>
       </div>
     )
@@ -80,16 +87,18 @@ export function PublicUrlSection({
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <p className="font-medium text-sm">{label}</p>
-      <CopyableUrl
-        copyLabel={t("publicLinks.copyShortLink")}
-        label={t("publicLinks.shortLink")}
-        url={publicUrl}
-      />
-      <CopyableUrl
-        copyLabel={t("publicLinks.copyFullLink")}
-        label={t("publicLinks.fullLink")}
-        url={fullUrl}
-      />
+      <div className={URL_GRID_CLASS}>
+        <CopyableUrl
+          copyLabel={t("publicLinks.copyShortLink")}
+          label={t("publicLinks.shortLink")}
+          url={publicUrl}
+        />
+        <CopyableUrl
+          copyLabel={t("publicLinks.copyFullLink")}
+          label={t("publicLinks.fullLink")}
+          url={fullUrl}
+        />
+      </div>
       <p className="text-muted-foreground text-xs">
         {hint} {t("publicLinks.hint")}
       </p>
