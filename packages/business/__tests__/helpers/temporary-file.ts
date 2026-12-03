@@ -1,0 +1,37 @@
+import type { TemporaryFileModel } from "@chatbotx.io/database/types"
+
+/** A complete, explicitly typed row; override only what a test is about. */
+export const temporaryFileRow = (
+  overrides: Partial<TemporaryFileModel> = {},
+): TemporaryFileModel => ({
+  id: "up-1",
+  createdAt: new Date("2026-12-01T10:00:00.000Z"),
+  updatedAt: new Date("2026-12-01T11:40:00.000Z"),
+  workspaceId: "ws-1",
+  inboxId: "inbox-1",
+  createdByUserId: null,
+  purpose: "metaBusinessAgentKnowledge",
+  status: "queued",
+  revision: 4,
+  enqueueGeneration: 2,
+  leaseExpiresAt: null,
+  nextActionAt: null,
+  errorCode: null,
+  finishedAt: null,
+  storagePath: "temporary-files/ws-1/metaBusinessAgentKnowledge/inbox-1/up-1",
+  storageETag: null,
+  originalFileName: "a.pdf",
+  mimeType: "application/pdf",
+  sizeBytes: "1000",
+  verifiedAt: null,
+  presignExpiresAt: new Date("2026-12-01T11:00:00.000Z"),
+  storageFinalizeAfter: new Date("2026-12-01T11:10:00.000Z"),
+  storageCleanupAt: null,
+  storageDeletedAt: null,
+  deleteAfterAt: null,
+  destinationScopeKey: "phone-1",
+  destinationName: "a-0123456789ab.pdf",
+  externalId: null,
+  metadata: {},
+  ...overrides,
+})

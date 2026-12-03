@@ -10255,8 +10255,9 @@
       "handedOver": "{previousOwner} đã bàn giao hội thoại này lại cho bạn",
       "selfHandling": "Bạn đang xử lý hội thoại này",
       "takenOver": "Bạn đã tiếp quản hội thoại này",
+      "botTookOver": "Bot đã tiếp quản cuộc trò chuyện này",
       "released": "Đã trả quyền xử lý hội thoại",
-      "passed": "Đã chuyển hội thoại cho đối tác xử lý nâng cao",
+      "passed": "Đã chuyển cuộc trò chuyện sang ứng dụng khác",
       "serviceRejected": "Tin nhắn chưa được gửi: {owner} đang xử lý hội thoại này"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Chỉ siêu quản trị viên của không gian làm việc mới có thể thay đổi mục này.",
     "done": "Xong",
     "checkAgain": "Kiểm tra lại",
-    "note": "Khi hoạt động, Meta AI sẽ trả lời các cuộc trò chuyện mới trước. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox. Tệp, trang web và các tùy chọn nâng cao vẫn nằm trong <manager>WhatsApp Manager</manager>.",
+    "note": "Khi bật, Meta AI sẽ trả lời các cuộc trò chuyện mới trước. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox. Thanh toán và định tuyến được quản lý trong <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Đang hoạt động",
       "off": "Tắt",
-      "testNumbers": "Chỉ số điện thoại thử nghiệm",
-      "liveDescription": "Đang trả lời khách hàng trên số này. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox.",
-      "offDescription": "Đã thiết lập và thử nghiệm, nhưng chưa trả lời khách hàng. Hãy bật hoạt động khi bạn hài lòng với các câu trả lời.",
-      "testNumbersDescription": "Chỉ trả lời các số điện thoại thử nghiệm. Hãy bật hoạt động để trả lời tất cả khách hàng.",
-      "progress": "Đã xong {done}/4",
-      "goLive": "Bật hoạt động",
-      "turnOff": "Tắt"
+      "turnOff": "Tắt",
+      "onTestNumbers": "Bật · chỉ số thử nghiệm",
+      "onEveryone": "Bật · tất cả mọi người",
+      "essentials": "Thông tin cơ bản đã xong: {done}/{total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI không khả dụng cho số này",
         "reason": "Meta cho biết: “{reason}”",
-        "noReason": "Meta chưa cung cấp Meta AI cho số này."
+        "noReason": "Hiện Meta không cung cấp Meta AI cho số này. Thiết lập của bạn không có vấn đề gì. Hãy kiểm tra lại sau.",
+        "technicalDetails": "Chi tiết kỹ thuật"
       },
       "noAccess": {
         "title": "Không thể kết nối Meta AI cho số này",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Không thể tải tác nhân Meta AI",
         "description": "Meta không phản hồi. Hãy thử lại sau ít phút."
+      },
+      "missingEssentials": "Hãy thêm các thông tin cơ bản bên dưới để AI trả lời tốt. Bạn đã có thể thử khung chat thử nghiệm.",
+      "offReady": "Sẵn sàng dùng thử. Hãy hỏi vài câu trong khung chat thử nghiệm.",
+      "offTried": "Tiếp theo, hãy thêm số điện thoại của bạn để dùng thử trên WhatsApp thật.",
+      "offWithTesters": "{count, plural, one {Đã thêm # số thử nghiệm} other {Đã thêm # số thử nghiệm}}. Hãy bật để AI chỉ trả lời các số này.",
+      "onTest": "Đang trả lời {count, plural, one {# số thử nghiệm} other {# số thử nghiệm}} của bạn. AI không trả lời bất kỳ ai khác.",
+      "onTestNoTesters": "Đã bật, nhưng chưa có số thử nghiệm nào — không ai nhận được câu trả lời của AI.",
+      "onTestMember": "Đang trả lời {count, plural, one {# số thử nghiệm} other {# số thử nghiệm}}.",
+      "onEveryone": "Đang trả lời tất cả mọi người. Hãy gửi một tin nhắn thử để xác nhận câu trả lời được gửi đến. Đội ngũ của bạn có thể tiếp quản trong Inbox.",
+      "instructionsInReview": "Meta đang xem xét hướng dẫn của bạn. Trong lúc đó, bạn có thể thử trong khung chat thử nghiệm.",
+      "onTestUnknownCount": "Đang trả lời các số thử nghiệm của bạn. AI không trả lời bất kỳ ai khác.",
+      "preparingStale": {
+        "title": "Meta vẫn đang chuẩn bị",
+        "description": "Meta đang mất nhiều thời gian hơn thường lệ. Hãy kiểm tra lại sau một phút."
       }
     },
     "checklist": {
-      "title": "Những gì tác nhân biết",
-      "description": "AI của Meta chỉ trả lời dựa trên những gì bạn thêm vào đây.",
       "businessInfo": {
         "title": "Thông tin doanh nghiệp",
         "empty": "Cho tác nhân biết doanh nghiệp của bạn là gì và làm gì",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# hướng dẫn} other {# hướng dẫn}}",
         "active": "{count} đang hoạt động",
         "inReview": "{count} đang được xem xét",
-        "blocked": "{count} bị chặn"
+        "blocked": "{count} bị chặn",
+        "inReviewHelp": "Meta đang xem xét. Việc này có thể mất một lúc; trong lúc đó hãy thử khung chat thử nghiệm.",
+        "blockedHelp": "Meta đã chặn hướng dẫn này. Hãy chỉnh sửa và xóa các thông tin riêng tư như số điện thoại hoặc ID."
       },
       "storeConnection": {
-        "title": "Kết nối cửa hàng",
-        "notConnected": "Tùy chọn · cho phép tác nhân tra cứu sản phẩm và giờ mở cửa của bạn",
-        "connecting": "Đang kết nối…",
-        "connected": "Đã kết nối · sản phẩm và giờ mở cửa",
-        "failed": "Lần kết nối gần nhất không thành công",
-        "disconnecting": "Đang ngắt kết nối…"
+        "title": "Kết nối cửa hàng"
       }
     },
     "testChat": {
       "title": "Thử tác nhân của bạn",
       "description": "Miễn phí. Không bao giờ gửi đến khách hàng.",
       "newChat": "Cuộc trò chuyện mới",
+      "newChatConfirm": {
+        "title": "Bắt đầu cuộc chat mới?",
+        "description": "Cuộc trò chuyện này sẽ bị xoá.",
+        "confirm": "Bắt đầu chat mới"
+      },
       "inputLabel": "Nhắn tin với vai trò khách hàng",
       "placeholder": "Hỏi như một khách hàng…",
       "starterHours": "Giờ mở cửa của bạn là khi nào?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Với câu hỏi vừa rồi, tác nhân sẽ chuyển cho đội ngũ của bạn: thiếu thông tin.",
       "handoverOther": "Với câu hỏi vừa rồi, tác nhân sẽ chuyển cho đội ngũ của bạn.",
       "addBusinessInfo": "Thêm vào Thông tin doanh nghiệp",
-      "noReply": "Tác nhân đã chọn không trả lời: {reason}"
+      "steps": {
+        "title": "Vì sao AI trả lời như vậy?",
+        "model": "Đã suy nghĩ về câu trả lời",
+        "tool": "Đã dùng {toolName}",
+        "toolWithStatus": "Đã dùng {toolName} — {status}",
+        "statusSuccess": "thành công",
+        "statusError": "thất bại",
+        "statusTimeout": "hết thời gian chờ",
+        "seconds": "{seconds} giây",
+        "totalSeconds": "tổng {seconds} giây",
+        "technicalDetails": "Chi tiết kỹ thuật",
+        "rawToolName": "Tên công cụ theo Meta",
+        "toolInput": "Dữ liệu đầu vào của công cụ",
+        "toolOutput": "Dữ liệu đầu ra của công cụ",
+        "modelOutput": "Xem trước đầu ra của mô hình",
+        "turnId": "lượt {turnId}",
+        "truncated": "Một số văn bản đã bị cắt bớt vì quá dài.",
+        "unavailable": "Không có chi tiết cho câu trả lời này.",
+        "seeAll": "Xem tất cả các bước trong cuộc trò chuyện này",
+        "checkAgain": "Kiểm tra lại",
+        "loadMore": "Tải thêm"
+      },
+      "components": {
+        "previewLabel": "Xem trước — không thể nhấp",
+        "technicalDetails": "Chi tiết kỹ thuật",
+        "catalog": "Danh mục",
+        "image": "Hình ảnh",
+        "video": "Video",
+        "document": "Tài liệu",
+        "flow": "Mở một biểu mẫu WhatsApp",
+        "unsupported": "Không có bản xem trước",
+        "product": "Sản phẩm",
+        "productCount": "{count, plural, one {# sản phẩm} other {# sản phẩm}}",
+        "technical": {
+          "id": "ID thành phần",
+          "host": "Máy chủ của liên kết",
+          "imageHost": "Máy chủ của hình ảnh",
+          "flowId": "ID Flow",
+          "productIds": "ID sản phẩm",
+          "originalType": "Loại do Meta gửi"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI đã không trả lời.",
+        "handedOver": "AI đã chuyển cuộc trò chuyện này cho đội ngũ của bạn nên đã ngừng trả lời.",
+        "generic": "AI đã chọn không trả lời tin nhắn này.",
+        "startNewChat": "Bắt đầu cuộc trò chuyện mới để thử lại"
+      },
+      "addFaqHint": "Để khắc phục, hãy thêm một câu hỏi thường gặp hoặc hướng dẫn bao quát câu hỏi này."
     },
     "businessInfo": {
       "title": "Thông tin doanh nghiệp",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Để Meta AI trả lời khách hàng?",
-      "description": "Meta AI sẽ trả lời các cuộc trò chuyện mới trên số này. Những cuộc trò chuyện đội ngũ của bạn đang tham gia sẽ vẫn do bạn xử lý.",
-      "descriptionForNumber": "Meta AI sẽ trả lời các cuộc trò chuyện <strong>mới</strong> trên <phone>{phoneNumber}</phone>. Những cuộc trò chuyện đội ngũ của bạn đang tham gia sẽ vẫn do bạn xử lý.",
-      "takeOver": "Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox.",
       "visible": "Bạn sẽ thấy các cuộc trò chuyện của Meta AI trong Inbox.",
       "notVisible": "Bạn sẽ không thấy các cuộc trò chuyện của Meta AI trong Inbox cho đến khi cần có người xử lý.",
       "turnOnVisibility": "Bật chế độ hiển thị trong Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → tài khoản của bạn → Conversation routing",
-      "pauses": "Luồng, từ khóa và tác nhân AI sẽ tạm dừng trong các cuộc trò chuyện Meta AI đang xử lý. Tin nhắn hàng loạt vẫn được gửi.",
-      "billing": "Meta tính phí doanh nghiệp cho các cuộc trò chuyện AI.",
-      "payment": "Meta cần có phương thức thanh toán trước khi AI có thể trả lời tất cả mọi người.",
+      "payment": "Meta đã từ chối bật AI cho tất cả mọi người. Điều này thường có nghĩa là tài khoản Meta Business Agent chưa có phương thức thanh toán. Hãy thêm một phương thức (Thanh toán → Tài khoản → Tài khoản Meta Business Agent) và kiểm tra định tuyến hội thoại.",
       "addBilling": "Thêm trong Meta Billing",
-      "routing": "Chọn Meta Business Agent làm bên trả lời chính cho số này.",
+      "routing": "Hãy chọn Meta Business Agent làm bên trả lời đầu tiên cho số này.",
       "review": "Meta vẫn đang xem xét tác nhân này. Hãy thử lại khi quá trình xem xét hoàn tất.",
       "openBusinessSuite": "Mở Business Suite",
-      "afterFixing": "Sau khi khắc phục trong Meta, hãy nhấn Bật hoạt động lần nữa."
+      "afterFixing": "Sau khi khắc phục trong Meta, hãy bấm “{action}” lần nữa."
     },
     "disable": {
       "title": "Tắt Meta AI?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta có thể đã lưu thay đổi này nhưng không thể xác nhận. Hãy tải lại và kiểm tra trước khi thử lại.",
       "businessInfoReset": "Meta đã xóa thông tin doanh nghiệp khi bỏ một trường và không lưu lại được phần còn lại. Hãy nhập lại.",
       "conflict": "Meta đã thay đổi mục này cùng lúc. Hãy thử lại.",
-      "paymentRequired": "Meta cần có phương thức thanh toán trước khi AI có thể trả lời tất cả mọi người.",
-      "routingSetupRequired": "Hãy chọn Meta Business Agent làm bên trả lời chính cho số này trong Meta.",
+      "paymentRequired": "Meta đã từ chối bật AI cho tất cả mọi người. Điều này thường có nghĩa là tài khoản Meta Business Agent chưa có phương thức thanh toán. Hãy thêm một phương thức (Thanh toán → Tài khoản → Tài khoản Meta Business Agent) và kiểm tra định tuyến hội thoại.",
+      "routingSetupRequired": "Trong Meta, hãy chọn Meta Business Agent làm bên trả lời đầu tiên cho số này.",
       "reviewRequired": "Meta vẫn đang xem xét tác nhân này. Hãy thử lại khi quá trình xem xét hoàn tất.",
-      "storeEmpty": "Hãy thêm ít nhất một sản phẩm vào cửa hàng của bạn trước."
+      "storeEmpty": "Hãy thêm ít nhất một sản phẩm vào cửa hàng của bạn trước.",
+      "budgetChanged": "Các giới hạn đã được thay đổi ở nơi khác. Hãy tải lại và thử lại.",
+      "budgetInvalid": "Các giới hạn này không hợp lệ. Hãy kiểm tra từng dòng.",
+      "connectorManaged": "ChatbotX quản lý kết nối này nên không thể thay đổi tại đây.",
+      "fileChanged": "Tệp đã thay đổi sau khi tải lên. Hãy tải lên lại.",
+      "fileTooLarge": "Tệp lớn hơn 100 MB.",
+      "fileTypeUnsupported": "Meta không chấp nhận loại tệp này.",
+      "nameTaken": "Đã có một kết nối hoặc hành động với tên này.",
+      "testNumbersFull": "Danh sách thử nghiệm đã đầy. Hãy xóa một số để thêm số khác.",
+      "tooManyUploads": "Có quá nhiều lượt tải lên chưa hoàn tất. Hãy chờ một lượt hoàn tất.",
+      "unexpectedResponse": "Meta phản hồi theo cách chúng tôi không đọc được. Hãy thử lại sau ít phút.",
+      "uploadNotFound": "Lượt tải lên này không còn tồn tại. Hãy tải tệp lên lại.",
+      "workspaceDeletionStarted": "Không gian làm việc này đang bị xóa."
+    },
+    "optional": "Không bắt buộc",
+    "adminOnlyNote": "Chỉ quản trị viên mới có thể thay đổi mục này",
+    "actions": {
+      "addBusinessInfo": "Thêm thông tin doanh nghiệp",
+      "addFaqs": "Thêm câu hỏi thường gặp",
+      "addInstructions": "Thêm hướng dẫn",
+      "tryTestChat": "Dùng thử trong chat thử nghiệm",
+      "addPhoneAsTestNumber": "Thêm điện thoại của bạn làm số thử nghiệm",
+      "turnOnForTestNumbers": "Bật cho số thử nghiệm",
+      "addTestNumber": "Thêm số thử nghiệm",
+      "messageFromTestPhone": "Nhắn tin cho doanh nghiệp của bạn từ điện thoại thử nghiệm",
+      "answerEveryone": "Trả lời tất cả mọi người",
+      "editInstructions": "Chỉnh sửa hướng dẫn"
+    },
+    "setup": {
+      "change": "Thay đổi",
+      "toggleSection": "Hiện hoặc ẩn phần này",
+      "unavailable": "Hiện không thể kiểm tra mục này",
+      "pills": {
+        "done": "Xong",
+        "toDo": "Cần làm",
+        "none": "Không có",
+        "unknown": "Không rõ",
+        "connected": "Đã kết nối",
+        "connecting": "Đang kết nối…",
+        "disconnecting": "Đang ngắt kết nối…",
+        "failed": "Thất bại",
+        "notConnected": "Chưa kết nối",
+        "reading": "Đang đọc…",
+        "stillReading": "Vẫn đang đọc",
+        "ready": "Sẵn sàng",
+        "problem": "Có sự cố",
+        "needsAttention": "Cần chú ý",
+        "off": "Tắt",
+        "testOnly": "Chỉ thử nghiệm",
+        "everyone": "Tất cả mọi người",
+        "flagged": "{count} cần kiểm tra",
+        "default": "Mặc định",
+        "customised": "Đã tùy chỉnh",
+        "inReview": "Đang xem xét",
+        "blocked": "Bị chặn"
+      },
+      "knows": {
+        "title": "1 · Những gì AI biết",
+        "description": "AI chỉ trả lời dựa trên những gì bạn thêm vào đây."
+      },
+      "canDo": {
+        "title": "2 · Những gì AI có thể làm",
+        "description": "Cho phép AI tra cứu thông tin giúp khách hàng."
+      },
+      "answers": {
+        "title": "3 · AI trả lời ai",
+        "description": "Hãy bắt đầu với điện thoại của bạn, sau đó mở cho tất cả mọi người."
+      },
+      "files": {
+        "title": "Tệp",
+        "added": "Đã thêm {count}",
+        "summary": "{count, plural, one {Đã thêm # tệp} other {Đã thêm # tệp}}",
+        "empty": "Bảng giá, hướng dẫn và chính sách mà AI có thể đọc"
+      },
+      "websites": {
+        "title": "Trang web",
+        "summary": "{count, plural, one {# trang web} other {# trang web}}",
+        "readingNote": "việc đọc có thể mất vài phút",
+        "stillReadingNote": "hơn 1 giờ — kiểm tra trang có công khai không",
+        "failedNote": "{count} trang không đọc được",
+        "empty": "Để AI đọc trang web của bạn"
+      },
+      "store": {
+        "title": "Cửa hàng ChatbotX của bạn",
+        "connected": "Sản phẩm, tồn kho và giờ mở cửa · đơn hàng và liên hệ vẫn được giữ riêng tư",
+        "connecting": "Đang kết nối…",
+        "disconnecting": "Đang ngắt kết nối…",
+        "failed": "Lần kết nối gần nhất không thành công",
+        "notConnected": "Để AI tra cứu sản phẩm và giờ mở cửa của bạn",
+        "stale": "Vẫn đang kết nối với Meta. Hãy kiểm tra lại sau một phút."
+      },
+      "connections": {
+        "title": "Kết nối API của riêng bạn (dành cho nhà phát triển)",
+        "empty": "Để AI gọi hệ thống của riêng bạn, ví dụ trạng thái đơn hàng hoặc lịch đặt chỗ",
+        "summary": "{count, plural, one {# kết nối} other {# kết nối}}",
+        "problems": "{count} cần chú ý"
+      },
+      "audience": {
+        "title": "Trả lời",
+        "everyone": "Tất cả mọi người",
+        "testNumbers": "Chỉ số thử nghiệm ({count})",
+        "testNumbersUnknown": "Chỉ số thử nghiệm",
+        "offWithTesters": "Chỉ số thử nghiệm ({count}) sau khi bật",
+        "offNobody": "Không ai — AI đang tắt"
+      },
+      "noReply": {
+        "title": "Chưa thấy phản hồi",
+        "autoTaken": "Bot đã tiếp quản {count, plural, one {# cuộc trò chuyện} other {# cuộc trò chuyện}} trong 7 ngày qua",
+        "flagged": "{count, plural, one {# cuộc trò chuyện cần} other {# cuộc trò chuyện cần}} một người xử lý (bot không thể nhận lại)",
+        "pending": "{count, plural, one {# khách hàng đang} other {# khách hàng đang}} chờ phản hồi (dưới 5 phút)",
+        "allClear": "Mọi khách hàng ngoài danh sách thử nghiệm đều đã nhận được phản hồi",
+        "allClearEveryone": "Không có khách hàng nào đang chờ phản hồi",
+        "monitoringUnavailable": "Chúng tôi không biết khách hàng ngoài danh sách thử nghiệm có được trả lời hay không. ChatbotX cần có thể nhận lại và xem các cuộc trò chuyện: hãy kiểm tra Định tuyến hội thoại trong Meta.",
+        "idle": "Chỉ kiểm tra khi AI chỉ trả lời các số thử nghiệm",
+        "openInbox": "Mở trong Inbox",
+        "openRouting": "Mở cài đặt định tuyến"
+      },
+      "behaviour": {
+        "title": "Bàn giao và theo dõi",
+        "letsGo": "AI rút lui sau khi chuyển cuộc trò chuyện cho nhóm của bạn",
+        "keepsChat": "AI vẫn giữ cuộc trò chuyện sau khi chuyển cho nhóm của bạn",
+        "followUpOn": "nhắn lại cho khách hàng im lặng",
+        "followUpOff": "không nhắn lại",
+        "phrases": "{count, plural, one {# cụm từ cần tránh} other {# cụm từ cần tránh}}"
+      },
+      "usageLimits": {
+        "title": "4 · Giới hạn sử dụng AI",
+        "description": "Áp dụng cho mọi số trong danh mục doanh nghiệp của bạn.",
+        "noLimit": "Không giới hạn · áp dụng cho toàn bộ danh mục {portfolio}",
+        "limits": "{count, plural, one {# giới hạn} other {# giới hạn}} · áp dụng cho toàn bộ danh mục {portfolio}",
+        "unknown": "Chúng tôi không tìm thấy danh mục doanh nghiệp của số này",
+        "loadFailed": "Chúng tôi không tải được giới hạn sử dụng của bạn.",
+        "noLimitUnnamed": "Không giới hạn · áp dụng cho toàn bộ tài khoản doanh nghiệp của bạn",
+        "limitsUnnamed": "{count, plural, one {# giới hạn} other {# giới hạn}} · áp dụng cho toàn bộ tài khoản doanh nghiệp của bạn"
+      }
+    },
+    "goLive": {
+      "title": "Đưa vào hoạt động an toàn",
+      "description": "Hãy thử AI trên điện thoại của bạn trước. Cho đến khi bạn chọn “Trả lời tất cả mọi người”, khách hàng khác không nhận được phản hồi từ AI; bot có thể trả lời họ khoảng 5 phút sau.",
+      "back": "Quay lại",
+      "next": {
+        "next": "Tiếp theo",
+        "doneNext": "Xong, tiếp theo",
+        "itWorks": "Hoạt động tốt, tiếp theo",
+        "turnOn": "Bật cho số thử nghiệm",
+        "checkRouting": "Kiểm tra định tuyến",
+        "tryAgain": "Thử lại",
+        "answerEveryone": "Trả lời tất cả mọi người",
+        "finish": "Hoàn tất"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Dùng thử trong chat thử nghiệm",
+          "body": "Hãy hỏi những điều khách hàng thường hỏi. Không có gì được gửi đến bất kỳ ai."
+        },
+        "testNumbers": {
+          "title": "Thêm số thử nghiệm",
+          "body": "Hãy thêm số WhatsApp của bạn (tối đa 20 người). Lúc đầu chỉ những số này nhận được câu trả lời của AI."
+        },
+        "routing": {
+          "title": "Kiểm tra định tuyến",
+          "body": "Bật là thay đổi trực tiếp, kể cả với số thử nghiệm: ChatbotX không còn là bên trả lời đầu tiên cho các cuộc trò chuyện trên số này."
+        },
+        "turnOn": {
+          "title": "Bật cho số thử nghiệm",
+          "body": "Chúng tôi bật AI chỉ cho các số thử nghiệm, sau đó kiểm tra với Meta xem điều gì đã thay đổi."
+        },
+        "testPhone": {
+          "title": "Nhắn tin từ điện thoại thử nghiệm",
+          "body": "Từ điện thoại thử nghiệm, hãy bắt đầu cuộc trò chuyện mới với {phoneNumber}.\nKiểm tra xem AI có trả lời không, rồi tiếp quản cuộc trò chuyện trong Inbox."
+        },
+        "everyone": {
+          "title": "Trả lời tất cả mọi người",
+          "body": "AI trả lời mọi cuộc trò chuyện mới. Đội ngũ của bạn vẫn có thể tiếp quản trong Inbox."
+        },
+        "confirmReply": {
+          "title": "Xác nhận một câu trả lời thật",
+          "body": "Hãy gửi một tin nhắn từ điện thoại không phải số thử nghiệm và kiểm tra xem AI có trả lời không."
+        }
+      },
+      "testNumbers": {
+        "count": "Hiện có {count, plural, one {# số thử nghiệm} other {# số thử nghiệm}}"
+      },
+      "routing": {
+        "heading": "Trước khi bật · định tuyến hiện tại trên số này",
+        "answers": "ChatbotX hiện đang xử lý:",
+        "noRoles": "ChatbotX chưa được thiết lập để xử lý bất kỳ cuộc trò chuyện nào trên số này.",
+        "escalationHeld": "ChatbotX có thể tự động nhận lại các cuộc trò chuyện.",
+        "escalationMissing": "ChatbotX không thể tự động nhận lại các cuộc trò chuyện trên số này.",
+        "fix": "Khắc phục trong Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX không thể nhận lại cuộc trò chuyện từ AI",
+        "monitoring": "không có tính năng theo dõi phản hồi",
+        "testList": "không đọc được danh sách thử nghiệm"
+      },
+      "warning": {
+        "wontReply": "Khách hàng ngoài danh sách thử nghiệm sẽ không nhận được phản hồi khi chế độ chỉ thử nghiệm đang bật ({reasons}). Hãy dùng một số thử nghiệm riêng.",
+        "mayNotReply": "Khách hàng ngoài danh sách thử nghiệm có thể không nhận được phản hồi khi chế độ chỉ thử nghiệm đang bật ({reasons}). Hãy dùng một số thử nghiệm riêng.",
+        "mayWait": "Khách hàng ngoài danh sách thử nghiệm có thể phải chờ khoảng 5 phút trước khi bot trả lời."
+      },
+      "verify": {
+        "heading": "Sau khi bật · những gì đã thay đổi",
+        "checking": "Đang kiểm tra với Meta…",
+        "failed": "Không thể xác nhận định tuyến — hãy thử lại.",
+        "lost": "ChatbotX không còn các quyền này:",
+        "held": "ChatbotX vẫn còn các quyền này:",
+        "heldNone": "ChatbotX hiện không có quyền định tuyến nào trên số này.",
+        "failedWhy": "Điều này có thể xảy ra nếu Meta phản hồi chậm hoặc nếu định tuyến hội thoại chưa được thiết lập cho số này. Hãy thử lại, hoặc kiểm tra cài đặt trong Meta."
+      },
+      "everyone": {
+        "locked": "Bị khóa cho đến khi định tuyến được xác nhận ở bước 4.",
+        "payment": "Khách hàng chỉ nhận được câu trả lời của AI sau khi thêm phương thức thanh toán cho Meta Business Agent — phương thức thanh toán nhắn tin là chưa đủ. Trong WhatsApp Manager: Thanh toán → Tài khoản → Tài khoản Meta Business Agent.",
+        "openBilling": "Mở trang thanh toán"
+      }
+    },
+    "audience": {
+      "title": "AI trả lời ai",
+      "description": "Chỉ các cuộc trò chuyện mới hoặc đang nhàn rỗi. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox.",
+      "answer": "Trả lời",
+      "testNumbersOnly": "Chỉ số thử nghiệm",
+      "testNumbersOnlyHint": "Chỉ các số thử nghiệm của bạn nhận được phản hồi từ AI; khách hàng khác không nhận được phản hồi nào từ AI khi chế độ này đang bật. Không cần phương thức thanh toán.",
+      "everyone": "Tất cả mọi người",
+      "everyoneHint": "Cần phương thức thanh toán Meta Business Agent trong WhatsApp Manager, nếu không khách hàng sẽ không nhận được câu trả lời của AI.",
+      "testNumbers": "Số thử nghiệm",
+      "count": "{count}/{max}",
+      "remove": "Xóa {phone}",
+      "addNumber": "Thêm số WhatsApp",
+      "addNumberHint": "Hãy nhập cả mã quốc gia. Chúng tôi sẽ định dạng giúp bạn.",
+      "full": "Danh sách đã đầy. Hãy xóa một số để thêm số khác.",
+      "alreadyPresent": "{phone} đã là số thử nghiệm.",
+      "noPhoneNumber": "Khách hàng không có số điện thoại",
+      "everyoneLocked": "Để trả lời mọi người khi AI đang bật, hãy kiểm tra định tuyến trước."
+    },
+    "behaviour": {
+      "title": "Bàn giao và theo dõi",
+      "description": "Cách AI bàn giao cuộc trò chuyện, nhắn lại và những điều AI không bao giờ nói.",
+      "letGo": "Rút lui sau khi bàn giao",
+      "letGoHint": "Sau khi chuyển cuộc trò chuyện cho nhóm của bạn, AI sẽ rút lui.",
+      "letGoOffWarning": "AI vẫn giữ cuộc trò chuyện sau khi chuyển; một người phải dùng Tiếp quản trong Hộp thư.",
+      "handoffMessage": "Tin nhắn bàn giao",
+      "handoffMessageHint": "Điều khách hàng thấy khi AI bàn giao cuộc trò chuyện.",
+      "handoffMessageOffNote": "Khi tùy chọn này tắt, Meta không lưu tin nhắn bàn giao.",
+      "handoffModes": {
+        "default": "Tin nhắn mặc định của Meta",
+        "aiWritten": "Để AI viết cho từng cuộc trò chuyện",
+        "custom": "Tin nhắn của riêng bạn"
+      },
+      "customMessage": "Tin nhắn bàn giao của bạn",
+      "customMessageRequired": "Hãy viết tin nhắn mà khách hàng sẽ thấy.",
+      "followUp": "Nhắn lại",
+      "followUpHint": "Nếu khách hàng ngừng trả lời, AI sẽ nhắn lại sau khoảng thời gian bạn chọn.",
+      "followUpDelay": "Thời gian chờ trước khi nhắn lại",
+      "pickDelay": "Chọn một khoảng thời gian",
+      "followUpDelayRequired": "Hãy chọn thời gian chờ trước khi nhắn lại.",
+      "delays": {
+        "5m": "Sau 5 phút",
+        "15m": "Sau 15 phút",
+        "30m": "Sau 30 phút",
+        "1h": "Sau 1 giờ",
+        "2h": "Sau 2 giờ",
+        "8h": "Sau 8 giờ",
+        "24h": "Sau 24 giờ"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# giờ} other {# giờ}}",
+        "minutes": "{count, plural, one {# phút} other {# phút}}",
+        "seconds": "{count, plural, one {# giây} other {# giây}}"
+      },
+      "currentInterval": "Hiện đặt là {interval}. Hãy chọn một khoảng thời gian để thay đổi.",
+      "followUpMessage": "Tin nhắn nhắn lại (không bắt buộc)",
+      "followUpMessagePlaceholder": "Để trống để AI tự viết.",
+      "followUpOffWarning": "Tắt tính năng nhắn lại sẽ xóa thời gian và tin nhắn của nó tại Meta — bạn sẽ phải đặt lại vào lần sau.",
+      "phrases": "Cụm từ cần tránh",
+      "phrasesHint": "Nếu một câu trả lời chứa đúng một trong các cụm từ này, AI sẽ không gửi câu trả lời đó.",
+      "addPhrase": "Thêm cụm từ",
+      "removePhrase": "Xóa \"{phrase}\"",
+      "on": "Bật",
+      "off": "Tắt"
+    },
+    "usageLimits": {
+      "title": "Giới hạn sử dụng AI",
+      "description": "Đặt mức AI được sử dụng trong một khoảng thời gian trượt.",
+      "portfolioNote": "Áp dụng cho mọi số trong danh mục doanh nghiệp {name}, không chỉ số này.",
+      "portfolioNoteUnnamed": "Áp dụng cho mọi số trong danh mục doanh nghiệp này, không chỉ số này.",
+      "limitReached": "Khi đạt giới hạn, AI hoàn tất câu trả lời hiện tại, rồi lặng lẽ ngừng trả lời và chuyển các cuộc trò chuyện cho nhóm của bạn cho đến khi chu kỳ đặt lại. Meta không cảnh báo khi điều này xảy ra.",
+      "noLimit": "Không giới hạn — AI có thể trả lời không bị chặn trên.",
+      "portfolioUnknown": "Chúng tôi không tìm thấy danh mục doanh nghiệp của số này nên không thể hiển thị giới hạn.",
+      "units": {
+        "aiReplies": "Câu trả lời AI mỗi cuộc trò chuyện",
+        "tokens": "Mức dùng AI (toàn bộ tài khoản doanh nghiệp)"
+      },
+      "hints": {
+        "aiReplies": "Tính theo từng cuộc trò chuyện: mỗi cuộc trò chuyện với khách hàng nhận tối đa {limit, number} câu trả lời AI trong bất kỳ khoảng {days, plural, one {1 ngày} other {# ngày}} trượt nào.",
+        "tokens": "Được tính trên toàn bộ tài khoản doanh nghiệp của bạn: tối đa {limit, number} đơn vị sử dụng AI trong bất kỳ khoảng {days, plural, one {một ngày} other {# ngày}} liên tiếp nào."
+      },
+      "window": "{days, plural, one {# ngày} other {# ngày}}",
+      "count": "Nội dung cần đếm",
+      "limit": "Giới hạn",
+      "every": "Mỗi",
+      "remove": "Xóa giới hạn {number}",
+      "period": "Giới hạn trong một giai đoạn chiến dịch (không bắt buộc)",
+      "periodHint": "Ngày bắt đầu và ngày kết thúc; giai đoạn không được dài hơn khoảng thời gian. Ngày theo múi giờ của tài khoản WhatsApp.",
+      "startDate": "Ngày bắt đầu",
+      "endDate": "Ngày kết thúc",
+      "add": "Thêm giới hạn",
+      "save": "Lưu giới hạn",
+      "changedElsewhere": "Các giới hạn đã được thay đổi ở nơi khác (ví dụ trong WhatsApp Manager). Hãy tải lại trước khi lưu.",
+      "reload": "Tải lại",
+      "changedWhileSaving": "Các giới hạn đã thay đổi trong lúc lưu — hãy xem lại.",
+      "issues": {
+        "limitInvalid": "Giới hạn phải từ 1 trở lên.",
+        "periodIncomplete": "Hãy thêm cả ngày bắt đầu và ngày kết thúc, hoặc không thêm ngày nào.",
+        "periodOrder": "Ngày kết thúc trước ngày bắt đầu.",
+        "periodTooLong": "Giai đoạn không được dài hơn khoảng thời gian.",
+        "duplicate": "Một giới hạn khác đã đếm cùng nội dung trong cùng khoảng thời gian và giai đoạn."
+      },
+      "summary": "{limit, number} mỗi {days, plural, one {1 ngày} other {# ngày}}"
+    },
+    "websites": {
+      "title": "Trang web",
+      "description": "AI đọc các trang này và luôn cập nhật chúng. Việc đọc có thể mất vài phút.",
+      "address": "Địa chỉ trang web",
+      "crawlLabel": "Những trang cần đọc",
+      "wholeSite": "Toàn bộ trang web",
+      "onlyThesePages": "Chỉ các trang này",
+      "pageAddresses": "Địa chỉ các trang",
+      "onePerLine": "Mỗi dòng một địa chỉ.",
+      "skipTitle": "Bỏ qua một số trang (không bắt buộc)",
+      "onlyAddressContains": "Chỉ đọc các trang có địa chỉ chứa…",
+      "skipAddressContains": "Bỏ qua các trang có địa chỉ chứa…",
+      "onlySubdomains": "Chỉ đọc các tên miền phụ này",
+      "skipSubdomains": "Bỏ qua các tên miền phụ này",
+      "skipHint": "Mỗi dòng một mục, ví dụ /blog hoặc /admin. Các trang có địa chỉ chứa mục đó sẽ được khớp.",
+      "rules": "Chỉ nhận địa chỉ https trên internet công khai.",
+      "savingRestarts": "Lưu sẽ khởi động lại việc đọc.",
+      "add": "Thêm trang web",
+      "editWebsite": "Sửa trang web",
+      "removeWebsite": "Xóa trang web",
+      "readAgo": "đã đọc {time}",
+      "status": {
+        "waitingToStart": "Đang chờ bắt đầu",
+        "reading": "Đang đọc… việc này có thể mất vài phút",
+        "stillReading": "Vẫn đang đọc sau 1 giờ — kiểm tra trang có công khai không",
+        "ready": "Sẵn sàng — {count, plural, one {# trang} other {# trang}}",
+        "readyNoData": "Đã đọc, nhưng không tìm thấy nội dung dùng được — hãy kiểm tra trang có văn bản",
+        "failed": "Chúng tôi không đọc được trang web này. Hãy kiểm tra địa chỉ có mở được trong trình duyệt không, rồi bấm Thử lại.",
+        "unknown": "Chúng tôi chưa thể xác định — hãy kiểm tra lại sau"
+      },
+      "errors": {
+        "addressInvalid": "Đây không phải địa chỉ trang web. Hãy kiểm tra và thử lại.",
+        "addressNotHttps": "Chỉ đọc được địa chỉ https. Hãy đổi http:// thành https://.",
+        "addressCredentials": "Hãy xóa tên người dùng và mật khẩu khỏi địa chỉ.",
+        "pagesRequired": "Hãy thêm ít nhất một địa chỉ trang."
+      },
+      "technicalDetails": "Chi tiết kỹ thuật"
+    },
+    "files": {
+      "title": "Tệp",
+      "description": "Bảng giá, hướng dẫn và chính sách mà AI có thể đọc. PDF, Word hoặc hình ảnh, tối đa {size} MB mỗi tệp.",
+      "dropZone": "Thả tệp vào đây hoặc chọn một tệp",
+      "uploading": "Đang tải lên · {percent}%",
+      "added": "Đã thêm",
+      "addedOutside": "Được thêm bên ngoài ChatbotX",
+      "sending": "Đang gửi đến Meta…",
+      "sendingStale": "Đang gửi đến Meta… vẫn đang xử lý — hãy kiểm tra sau",
+      "notSure": "Chúng tôi không chắc tệp đã đến được Meta. Hãy kiểm tra trước khi thử lại.",
+      "checkStatus": "Kiểm tra trạng thái",
+      "uploadAgain": "Tải lên lại",
+      "secondCopyWarning": "có thể tạo thêm một bản sao thứ hai",
+      "removeFile": "Xóa tệp",
+      "dismiss": "Đóng",
+      "footerNote": "“Đã thêm” nghĩa là Meta đã có tệp. Meta không báo khi đã đọc xong — hãy thử đặt một câu hỏi trong chat thử nghiệm.",
+      "errors": {
+        "unknown": "Không thể thêm tệp này. Hãy tải lên lại.",
+        "unsupportedType": "Chỉ có thể thêm tệp PDF, Word hoặc hình ảnh. Hãy chọn tệp khác.",
+        "tooLarge": "Tệp này lớn hơn {size} MB. Hãy chọn tệp nhỏ hơn.",
+        "uploadFailed": "Tệp chưa tải lên xong. Hãy kiểm tra kết nối và thử lại.",
+        "targetUnavailable": "Meta không khả dụng khi chúng tôi gửi tệp này. Hãy tải lên lại sau vài phút.",
+        "retriesExhausted": "Chúng tôi đã thử gửi tệp này đến Meta nhiều lần nhưng không được. Hãy tải lên lại sau.",
+        "fileChanged": "Tệp đã thay đổi trong lúc tải lên. Hãy chỉnh sửa xong rồi tải lên lại.",
+        "expired": "Việc tải lên mất quá nhiều thời gian và đã hết hạn. Hãy tải tệp lên lại.",
+        "objectMissing": "Tệp chưa tải lên xong. Hãy tải lên lại.",
+        "sizeMismatch": "Tệp nhận được không có kích thước như chúng tôi mong đợi. Hãy tải lên lại.",
+        "fileTooLarge": "Tệp này lớn hơn {size} MB. Hãy dùng tệp nhỏ hơn.",
+        "contentRejected": "Meta không chấp nhận tệp này. Hãy kiểm tra loại tệp khớp với tên (tệp PDF phải kết thúc bằng .pdf), rồi tải lên lại.",
+        "accessDenied": "Meta không cho phép ChatbotX thêm tệp vào số này. Hãy kết nối lại WhatsApp rồi tải lên lại.",
+        "notReady": "Số này chưa sẵn sàng nhận tệp. Hãy hoàn tất thiết lập tác nhân AI, rồi tải lên lại."
+      },
+      "tryAgain": "Thử lại"
+    },
+    "connections": {
+      "title": "Kết nối API của riêng bạn",
+      "description": "Dành cho nhà phát triển: để AI gọi hệ thống của bạn, ví dụ trạng thái đơn hàng hoặc lịch đặt chỗ.",
+      "new": "Kết nối mới",
+      "close": "Đóng",
+      "errors": "Lỗi",
+      "refresh": "Làm mới hành động",
+      "replaceKey": "Thay khóa",
+      "checkAgain": "Kiểm tra lại",
+      "managed": "Do ChatbotX quản lý",
+      "managedHint": "Chỉ xem tại đây. Hãy thay đổi trong mục “Cửa hàng ChatbotX của bạn”.",
+      "expiredHint": "Hãy thay khóa API để kết nối lại.",
+      "oauthSet": "Đã đặt thông tin xác thực OAuth. “Đã kết nối” không chứng minh việc đăng nhập hoạt động, vì vậy hãy chạy thử.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "Máy chủ MCP",
+      "mcpReading": "Máy chủ MCP · đang đọc các hành động…",
+      "mcpReady": "Máy chủ MCP · {count, plural, one {tìm thấy # hành động} other {tìm thấy # hành động}}",
+      "lastRefreshed": "làm mới lần cuối {when}",
+      "mcpRefreshFailed": "Không thể làm mới các hành động.",
+      "mcpRefreshFailedKept": "Không thể làm mới — vẫn đang dùng {count, plural, one {# hành động trước đó} other {# hành động trước đó}}.",
+      "status": {
+        "active": "Đã kết nối",
+        "pendingOauth": "Đang chờ đăng nhập",
+        "expired": "Khóa đã hết hạn",
+        "error": "Lỗi"
+      },
+      "auth": {
+        "none": "Không đăng nhập",
+        "apiKey": "Khóa API",
+        "oauth": "OAuth",
+        "other": "Cách đăng nhập khác"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Kết nối mới",
+      "titleEdit": "Sửa kết nối",
+      "name": "Tên",
+      "nameHint": "Chỉ gồm chữ cái, chữ số và _",
+      "type": "Loại",
+      "typeHint": "HTTP API: bạn tự mô tả từng hành động. Máy chủ MCP: các hành động được tự động tìm thấy.",
+      "typeLocked": "Không thể thay đổi sau khi tạo",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "Máy chủ MCP"
+      },
+      "description": "Chức năng của nó (AI sẽ đọc phần này)",
+      "baseUrl": "URL gốc",
+      "baseUrlHint": "Chỉ https trên internet công khai",
+      "managed": "Kết nối này do ChatbotX quản lý. Hãy thay đổi trong mục “Cửa hàng ChatbotX của bạn”.",
+      "close": "Đóng",
+      "delete": "Xóa kết nối",
+      "deleteTitle": "Xóa {name}?",
+      "deleteDescription": "AI sẽ ngừng gọi API này và các hành động của nó sẽ bị xóa. Không thể hoàn tác.",
+      "issues": {
+        "nameInvalid": "Hãy dùng chữ cái, chữ số và dấu gạch dưới đơn cho tên, không đặt ở đầu hoặc cuối.",
+        "descriptionRequired": "Hãy mô tả chức năng của kết nối.",
+        "baseUrlNotHttps": "URL gốc phải bắt đầu bằng https://.",
+        "injectionIncomplete": "Hãy nhập tên trường cho thông tin đăng nhập của khách hàng."
+      },
+      "signIn": {
+        "title": "Đăng nhập",
+        "apiKey": "Khóa API · {keys}",
+        "oauth": "Thông tin xác thực máy khách OAuth",
+        "oauthSet": "Đã đặt thông tin xác thực OAuth",
+        "none": "Không đăng nhập",
+        "other": "Một kiểu đăng nhập khác",
+        "replace": "Thay thông tin xác thực…",
+        "saveCredentials": "Lưu thông tin xác thực"
+      },
+      "credentials": {
+        "kind": "Kiểu đăng nhập",
+        "kinds": {
+          "apiKey": "Khóa API",
+          "oauth": "Thông tin xác thực máy khách OAuth",
+          "none": "Không có"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Biểu mẫu",
+          "json": "JSON"
+        },
+        "sendIn": "Gửi trong",
+        "keyName": "Tên",
+        "prefix": "Tiền tố",
+        "keyValue": "Giá trị",
+        "newValue": "Giá trị mới",
+        "addKey": "Thêm khóa",
+        "removeKey": "Xóa khóa {position}",
+        "tokenUrl": "URL token",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "scopes": "Scope (cách nhau bằng dấu cách)",
+        "contentType": "Định dạng yêu cầu token",
+        "replaceWarning": "Thao tác này thay thế mọi khóa của kết nối này. Khóa nào bạn không liệt kê ở đây sẽ bị xóa.",
+        "replaceOauthWarning": "Thao tác này thay thế client ID và secret đã lưu.",
+        "issues": {
+          "keyIncomplete": "Mỗi khóa cần có tên và giá trị.",
+          "keyHidden": "Hãy nhập khóa thật. Không thể gửi giá trị bị ẩn.",
+          "oauthIncomplete": "Hãy nhập URL token, client ID và client secret.",
+          "tokenUrlNotHttps": "URL token phải bắt đầu bằng https://."
+        }
+      },
+      "advanced": {
+        "title": "Nâng cao",
+        "requiresCertificate": "Dịch vụ cần chứng chỉ máy khách",
+        "certificateSummary": "Chứng chỉ máy khách: {subject} · hết hạn {expires}",
+        "addCertificate": "Thêm chứng chỉ…",
+        "replaceCertificate": "Thay chứng chỉ…",
+        "saveCertificate": "Lưu chứng chỉ",
+        "certificateInvalid": "Hãy dán chứng chỉ và khóa dưới dạng văn bản PEM, bắt đầu bằng -----BEGIN.",
+        "clientCertificate": "Chứng chỉ máy khách",
+        "clientKey": "Khóa riêng tư",
+        "caCertificate": "Tổ chức cấp chứng chỉ (không bắt buộc)",
+        "loadFile": "Tải {name} từ tệp",
+        "userAuth": "Chuyển thông tin đăng nhập của khách hàng đến API của bạn",
+        "injectionLocation": "Vị trí đặt thông tin đăng nhập",
+        "injectionField": "Tên trường",
+        "injectionPrefix": "Tiền tố",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Đường dẫn",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Hành động",
+        "add": "Thêm hành động",
+        "edit": "Sửa {name}",
+        "remove": "Xóa {name}",
+        "removeTitle": "Xóa hành động {name}?",
+        "removeDescription": "AI sẽ không thể dùng hành động này nữa."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Hành động mới",
+      "titleEdit": "Hành động: {name}",
+      "subtitle": "Kết nối {name} · AI quyết định khi nào dùng dựa trên phần mô tả",
+      "name": "Tên",
+      "description": "Khi nào dùng",
+      "method": "Phương thức",
+      "path": "Đường dẫn",
+      "addPlaceholder": "Thêm {name} làm đầu vào",
+      "inputs": "Đầu vào",
+      "addInput": "Thêm đầu vào",
+      "inputName": "Tên đầu vào",
+      "inputWhere": "{name} được đặt ở đâu",
+      "inputType": "Kiểu của {name}",
+      "removeInput": "Xóa đầu vào {name}",
+      "required": "Bắt buộc",
+      "requiredOf": "{name} là bắt buộc",
+      "requiresUserAuth": "Yêu cầu khách hàng đã đăng nhập",
+      "advanced": "Nâng cao (thiết lập qua API)",
+      "responseShaping": "Định dạng phản hồi: {count, plural, one {# bước} other {# bước}} · chỉ xem tại đây, được giữ nguyên khi bạn lưu.",
+      "signInAction": "Bước đăng nhập của khách hàng · chỉ xem tại đây, được giữ nguyên khi bạn lưu.",
+      "save": "Lưu hành động",
+      "types": {
+        "string": "Văn bản",
+        "integer": "Số nguyên",
+        "number": "Số",
+        "boolean": "Có / không"
+      },
+      "where": {
+        "path": "Đường dẫn",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Giá trị của {name} lấy từ",
+        "agent": "AI hỏi khách hàng",
+        "fixed": "Giá trị cố định",
+        "conversation": "Từ cuộc trò chuyện: {field}",
+        "fixedValue": "Giá trị cố định cho {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "số điện thoại của khách hàng",
+        "customerPhoneNational": "số điện thoại của khách hàng (định dạng quốc gia)",
+        "customerIdentityHash": "ID khách hàng (đã băm)",
+        "currentStatusId": "trạng thái cuộc trò chuyện hiện tại",
+        "customerBsuid": "ID người dùng WhatsApp của khách hàng",
+        "customerMessage": "tin nhắn của khách hàng",
+        "whatsappConversationId": "ID cuộc trò chuyện WhatsApp",
+        "whatsappMessageId": "ID tin nhắn WhatsApp",
+        "instagramUserId": "ID khách hàng Instagram",
+        "instagramConversationId": "ID cuộc trò chuyện Instagram",
+        "requestId": "ID yêu cầu"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "Các trường JSON có nhóm và danh sách lồng nhau. Nhóm và danh sách không thể có giá trị cố định.",
+        "addField": "Thêm trường",
+        "fieldName": "Tên trường",
+        "unnamed": "trường",
+        "object": "Nhóm trường",
+        "array": "Danh sách",
+        "listItems": "Mỗi mục trong danh sách",
+        "typeOf": "Kiểu của {name}",
+        "descriptionOf": "{name} là gì",
+        "descriptionPlaceholder": "Nó là gì (AI sẽ đọc phần này)",
+        "requiredOf": "{name} là bắt buộc",
+        "removeField": "Xóa trường {name}"
+      },
+      "issues": {
+        "nameRequired": "Hãy đặt tên cho hành động.",
+        "descriptionRequired": "Hãy cho biết khi nào dùng hành động này.",
+        "pathMustStartWithSlash": "Đường dẫn phải bắt đầu bằng /.",
+        "placeholderWithoutInput": "Đường dẫn có {name} trong dấu ngoặc nhọn nhưng không có đầu vào nào có tên đó.",
+        "inputWithoutPlaceholder": "Đầu vào đường dẫn {name} không có trong đường dẫn. Hãy viết là {name} trong dấu ngoặc nhọn.",
+        "inputNameRequired": "Mỗi đầu vào cần có tên.",
+        "inputNameDuplicate": "Có hai đầu vào cùng tên {name}.",
+        "fixedValueInvalid": "Giá trị cố định của {name} không khớp với kiểu của nó."
+      },
+      "test": {
+        "title": "Chạy thử hành động này",
+        "run": "Chạy thử",
+        "sample": "Mẫu — trong các cuộc trò chuyện thật, giá trị này lấy từ cuộc trò chuyện ({field})",
+        "fixed": "Do hành động cố định",
+        "booleanPlaceholder": "true hoặc false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Bạn có thay đổi chưa lưu. Bài chạy thử sẽ chạy hành động đã lưu.",
+        "missing": "Hãy điền {name} trước khi chạy thử.",
+        "notInteger": "{name} phải là số nguyên.",
+        "notNumber": "{name} phải là một số.",
+        "notBoolean": "{name} phải là true hoặc false.",
+        "notJson": "{name} phải là JSON hợp lệ.",
+        "answered": "API của bạn đã phản hồi {status}",
+        "answeredNoStatus": "API của bạn đã phản hồi",
+        "failed": "API của bạn gặp lỗi: {message}",
+        "unknown": "Chúng tôi không thể xác nhận kết quả — không thử lại. Hãy kiểm tra API của bạn trước khi chạy lại.",
+        "truncated": "Phản hồi đã bị cắt bớt.",
+        "sensitive": "Kết quả có thể chứa dữ liệu khách hàng. Chúng không được lưu."
+      }
+    },
+    "logs": {
+      "title": "Nhật ký · {name}",
+      "description": "Các lệnh gọi AI đã thực hiện đến API của bạn trong các cuộc trò chuyện thật.",
+      "summary": "Tóm tắt",
+      "events": "Sự kiện",
+      "range": "Khoảng thời gian",
+      "ranges": {
+        "day": "24 giờ qua",
+        "week": "7 ngày qua"
+      },
+      "calls": "Lệnh gọi",
+      "succeeded": "Thành công",
+      "slowest": "5% chậm nhất",
+      "seconds": "{value} giây",
+      "times": "{count, plural, one {# lần} other {# lần}}",
+      "unknownFailure": "Lỗi không xác định",
+      "empty": "Không có lệnh gọi nào trong khoảng thời gian này.",
+      "truncated": "Tin nhắn đã bị cắt bớt.",
+      "lagNote": "Các lệnh gọi và lần chạy thử gần đây có thể chưa hiện ở đây. Với bài chạy thử, hãy xem kết quả trong trình sửa hành động."
+    },
+    "confirmRemove": {
+      "title": "Xoá “{name}”?",
+      "description": "Mục này sẽ bị xoá khỏi AI ngay và không thể hoàn tác.",
+      "confirm": "Xoá"
     }
   }
 }

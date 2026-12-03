@@ -1,0 +1,5 @@
+{
+  "title": "JSON Schema Validation Error",
+  "detail": "Your request has violated JSON schema constraint 'required' for the main request body(JSON root), please check the JSON schema for the main request body(JSON root) and make sure your request is valid for missing : 'url'",
+  "status": 400
+}

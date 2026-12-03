@@ -10,7 +10,7 @@ import {
 } from "@orpc/openapi"
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4"
 import { beforeAll, describe, expect, test, vi } from "vitest"
-import { IDEMPOTENCY_EXEMPT_READ_PATHS } from "@/lib/idempotency/constants"
+import { IDEMPOTENCY_EXEMPT_PATHS } from "@/lib/idempotency/constants"
 
 // `@/routers/public` transitively imports every feature's `api/public.ts`,
 // which pulls in `@chatbotx.io/database/client` (opens a real `pg.Pool` at
@@ -1082,9 +1082,7 @@ describe("public API spec — declared codes match what the mapper throws", () =
     const writeMethods = ["POST", "PUT", "PATCH", "DELETE"]
     const writesMissingCodes = procedures
       .filter((procedure) => writeMethods.includes(procedure.method))
-      .filter(
-        (procedure) => !IDEMPOTENCY_EXEMPT_READ_PATHS.has(procedure.routePath),
-      )
+      .filter((procedure) => !IDEMPOTENCY_EXEMPT_PATHS.has(procedure.routePath))
       .map((procedure) => ({
         path: procedure.path,
         absent: idempotencyCodes.filter(

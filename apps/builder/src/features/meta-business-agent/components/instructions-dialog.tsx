@@ -15,6 +15,7 @@ import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { useQuery } from "@tanstack/react-query"
 import { PencilIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 import { orpc } from "@/lib/orpc/query"
 import { useKnowledgeDraft } from "../hooks/use-knowledge-draft"
 import { useMetaBusinessAgentErrorMessage } from "../lib/error-message"
@@ -25,6 +26,10 @@ import {
   MAX_INSTRUCTIONS_LENGTH,
   MAX_WHEN_TO_USE_LENGTH,
 } from "../schema/knowledge"
+import {
+  ConfirmRemoveDialog,
+  type RemovalTarget,
+} from "./confirm-remove-dialog"
 
 type InstructionsDialogProps = {
   open: boolean
@@ -98,6 +103,7 @@ export function InstructionsDialog({
     removedId: (variables) => variables.instructionId,
     onOpenChange,
   })
+  const [removing, setRemoving] = useState<RemovalTarget | null>(null)
   const list = useQuery(
     orpc.metaBusinessAgentAPIs.listInstructions.queryOptions({
       enabled: open,
@@ -196,13 +202,7 @@ export function InstructionsDialog({
                 <Button
                   aria-label={t("actions.delete")}
                   disabled={isBusy}
-                  onClick={() =>
-                    remove.mutate({
-                      workspaceId,
-                      inboxId,
-                      instructionId: item.id,
-                    })
-                  }
+                  onClick={() => setRemoving({ id: item.id, name: item.name })}
                   size="icon"
                   type="button"
                   variant="ghost"
@@ -297,6 +297,13 @@ export function InstructionsDialog({
             {error}
           </p>
         ) : null}
+        <ConfirmRemoveDialog
+          onClose={() => setRemoving(null)}
+          onConfirm={(instructionId) =>
+            remove.mutate({ workspaceId, inboxId, instructionId })
+          }
+          target={removing}
+        />
       </DialogContent>
     </Dialog>
   )

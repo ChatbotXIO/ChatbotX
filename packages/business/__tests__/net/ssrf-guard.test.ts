@@ -10,8 +10,26 @@ const dohJsonResponse = (records: { type: number; data: string }[]) =>
     headers: { "content-type": "application/dns-json" },
   })
 
+/** A DoH answer carrying only a DNS response code (2 = SERVFAIL, 3 = NXDOMAIN). */
+const dohStatusResponse = (status: number) =>
+  new Response(JSON.stringify({ Status: status }), {
+    status: 200,
+    headers: { "content-type": "application/dns-json" },
+  })
+
 const A_RECORD = 1
+const AAAA_RECORD = 28
 const IMAGE_URL_CONTEXT_PATTERN = /image URL/
+
+type DnsAnswers = { a?: string[]; aaaa?: string[] }
+
+/** Answers each DoH query by its `type` parameter with a fresh response. */
+const mockDns = ({ a = [], aaaa = [] }: DnsAnswers) =>
+  fetchMock.mockImplementation(async (url: URL) =>
+    url.searchParams.get("type") === "AAAA"
+      ? dohJsonResponse(aaaa.map((data) => ({ type: AAAA_RECORD, data })))
+      : dohJsonResponse(a.map((data) => ({ type: A_RECORD, data }))),
+  )
 
 let fetchMock: ReturnType<typeof vi.fn>
 
@@ -52,10 +70,68 @@ describe("isSsrfUnsafeUrl", () => {
   })
 
   test("rejects a hostname that resolves to a private IP (DNS rebinding)", async () => {
-    fetchMock.mockResolvedValue(
-      dohJsonResponse([{ type: A_RECORD, data: "169.254.169.254" }]),
-    )
+    mockDns({ a: ["169.254.169.254"] })
     expect(await isSsrfUnsafeUrl("http://attacker.example.com/")).toBe(true)
+  })
+
+  test("rejects a host with a public A record and a private AAAA record", async () => {
+    mockDns({ a: ["93.184.216.34"], aaaa: ["fd00::1"] })
+    expect(await isSsrfUnsafeUrl("http://dual-stack.example.com/")).toBe(true)
+  })
+
+  test("allows a host with a public A record and no AAAA record", async () => {
+    mockDns({ a: ["93.184.216.34"] })
+    expect(await isSsrfUnsafeUrl("http://v4-only.example.com/")).toBe(false)
+  })
+
+  test("allows a host with only a public AAAA record", async () => {
+    mockDns({ aaaa: ["2606:4700:4700::1111"] })
+    expect(await isSsrfUnsafeUrl("http://v6-only.example.com/")).toBe(false)
+  })
+
+  test("allows a host with a public A record when the AAAA lookup fails (HTTP 500)", async () => {
+    fetchMock.mockImplementation(async (url: URL) =>
+      url.searchParams.get("type") === "AAAA"
+        ? new Response("", { status: 500 })
+        : dohJsonResponse([{ type: A_RECORD, data: "93.184.216.34" }]),
+    )
+    const result = await checkSsrfSafety("http://flaky-aaaa.example.com/")
+    expect(result).toEqual({ unsafe: false, resolvedIps: ["93.184.216.34"] })
+  })
+
+  test("allows a host with a public A record when the AAAA lookup times out", async () => {
+    fetchMock.mockImplementation((url: URL) =>
+      url.searchParams.get("type") === "AAAA"
+        ? Promise.reject(new DOMException("timed out", "TimeoutError"))
+        : Promise.resolve(
+            dohJsonResponse([{ type: A_RECORD, data: "93.184.216.34" }]),
+          ),
+    )
+    expect(await isSsrfUnsafeUrl("http://slow-aaaa.example.com/")).toBe(false)
+  })
+
+  test("allows a host with a public A record when the AAAA answer is SERVFAIL (Status 2)", async () => {
+    fetchMock.mockImplementation(async (url: URL) =>
+      url.searchParams.get("type") === "AAAA"
+        ? dohStatusResponse(2)
+        : dohJsonResponse([{ type: A_RECORD, data: "93.184.216.34" }]),
+    )
+    const result = await checkSsrfSafety("http://servfail-aaaa.example.com/")
+    expect(result).toEqual({ unsafe: false, resolvedIps: ["93.184.216.34"] })
+  })
+
+  test("rejects when the A answer is SERVFAIL, whatever AAAA says", async () => {
+    fetchMock.mockImplementation(async (url: URL) =>
+      url.searchParams.get("type") === "AAAA"
+        ? dohJsonResponse([{ type: AAAA_RECORD, data: "2606:4700:4700::1111" }])
+        : dohStatusResponse(2),
+    )
+    expect(await isSsrfUnsafeUrl("http://servfail-a.example.com/")).toBe(true)
+  })
+
+  test("a successful empty AAAA answer (NODATA) is fine", async () => {
+    mockDns({ a: ["93.184.216.34"], aaaa: [] })
+    expect(await isSsrfUnsafeUrl("http://nodata-aaaa.example.com/")).toBe(false)
   })
 
   test("rejects when DNS resolution fails", async () => {
@@ -73,14 +149,12 @@ describe("isSsrfUnsafeUrl", () => {
   })
 
   test("rejects when DNS returns no records", async () => {
-    fetchMock.mockResolvedValue(dohJsonResponse([]))
+    mockDns({})
     expect(await isSsrfUnsafeUrl("http://no-records.example.com/")).toBe(true)
   })
 
   test("allows a public IP resolved via DNS", async () => {
-    fetchMock.mockResolvedValue(
-      dohJsonResponse([{ type: A_RECORD, data: "93.184.216.34" }]),
-    )
+    mockDns({ a: ["93.184.216.34"] })
     expect(await isSsrfUnsafeUrl("https://public.example.com/")).toBe(false)
   })
 
@@ -112,9 +186,7 @@ describe("isSsrfUnsafeUrl", () => {
 
 describe("checkSsrfSafety", () => {
   test("returns the resolved IPs alongside a safe verdict", async () => {
-    fetchMock.mockResolvedValue(
-      dohJsonResponse([{ type: A_RECORD, data: "93.184.216.34" }]),
-    )
+    mockDns({ a: ["93.184.216.34"] })
     const result = await checkSsrfSafety("https://public.example.com/")
     expect(result).toEqual({ unsafe: false, resolvedIps: ["93.184.216.34"] })
   })
@@ -186,7 +258,7 @@ describe("IPv6 literals", () => {
 
   test("a DNS answer carrying a link-local or mapped address blocks the host", async () => {
     for (const data of ["febf::1", "::ffff:192.168.0.10"]) {
-      fetchMock.mockResolvedValueOnce(dohJsonResponse([{ data, type: 28 }]))
+      mockDns({ aaaa: [data] })
 
       expect(await isSsrfUnsafeUrl("http://rebind.example/")).toBe(true)
     }

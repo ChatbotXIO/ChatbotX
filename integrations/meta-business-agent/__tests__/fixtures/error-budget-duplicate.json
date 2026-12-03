@@ -1,0 +1,5 @@
+{
+  "title": "Bad Request",
+  "detail": "Duplicate budget for unit_type=ai_turn time_window=one_day scope=conversation start_date= end_date=; each (unit_type, time_window, scope, start_date, end_date) may have at most one budget.",
+  "status": 400
+}

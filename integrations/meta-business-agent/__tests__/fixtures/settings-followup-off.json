@@ -1,0 +1,14 @@
+{
+  "agent_id": "<id>",
+  "channel": "whatsapp",
+  "rollout": {
+    "enabled": false
+  },
+  "never_say_phrases": ["[probe] guaranteed refund"],
+  "handoff": {
+    "enabled": true,
+    "message": "[probe] A teammate will reply soon.",
+    "message_selection": "CUSTOM"
+  },
+  "ai_audience": "EVERYONE"
+}

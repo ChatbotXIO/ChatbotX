@@ -1,0 +1,5 @@
+{
+  "title": "Invalid value, expected at least 1",
+  "detail": "max_budget",
+  "status": 400
+}

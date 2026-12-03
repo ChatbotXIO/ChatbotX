@@ -79,6 +79,7 @@ import {
   willSendRetry,
 } from "../utils/retry"
 import { reconcileChannelSendError } from "./channel-send-error-reconcilers"
+import { clearReplyWatchAfterServiceSend } from "./reply-watch-service-send"
 
 // Keep private comment replies aligned with sendMessageToChannel's isPrivateReply
 // routing below and packages/business/src/message/create-outgoing.ts's DM routing.
@@ -222,7 +223,8 @@ export const recordDeliveredWhenNoReceipts = async (props: {
  * the owner (Meta treats the escalation partner's send as an implicit take).
  * A never-observed thread is left alone, and an owned one costs nothing. The
  * send already happened, so a bookkeeping failure is logged, never rethrown
- * (a retry would send twice).
+ * (a retry would send twice). A Service send also answers a pending or flagged
+ * "no reply seen" watch of the thread, whoever owns it.
  */
 const recordServiceSent = async (props: {
   conversation: Pick<ConversationModel, "id" | "workspaceId">
@@ -238,6 +240,12 @@ const recordServiceSent = async (props: {
   dispatchedAt: Date
 }): Promise<void> => {
   const { conversation, contactInbox, isTemplateMessage, dispatchedAt } = props
+  await clearReplyWatchAfterServiceSend({
+    workspaceId: conversation.workspaceId,
+    contactInbox,
+    isTemplateMessage,
+    dispatchedAt,
+  })
   const state = resolveThreadControlState({
     ...readThreadControlColumns(contactInbox),
     now: new Date(),

@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner}がこの会話をあなたに戻しました",
       "selfHandling": "この会話の対応を開始しました",
       "takenOver": "この会話を引き継ぎました",
+      "botTookOver": "ボットがこのチャットを引き継ぎました",
       "released": "会話を解放しました",
-      "passed": "会話をエスカレーションパートナーに渡しました",
+      "passed": "会話を別のアプリに引き継ぎました",
       "serviceRejected": "メッセージを送信できませんでした：{owner}がこの会話に対応中です"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "この設定を変更できるのはワークスペースのスーパー管理者のみです。",
     "done": "完了",
     "checkAgain": "再確認",
-    "note": "公開中は、新しい会話にまず Meta AI が対応します。チームは Inbox からいつでも会話を引き継げます。ファイル、ウェブサイト、詳細オプションは <manager>WhatsApp Manager</manager> で管理します。",
+    "note": "オンにすると、新しい会話にまず Meta AI が対応します。チームは Inbox からどの会話でも引き継げます。課金とルーティングは <manager>WhatsApp Manager</manager> で管理します。",
     "status": {
-      "live": "公開中",
       "off": "オフ",
-      "testNumbers": "テスト番号のみ",
-      "liveDescription": "この番号でお客様に対応しています。チームは Inbox からいつでも会話を引き継げます。",
-      "offDescription": "設定とテストは完了していますが、まだお客様には対応していません。回答に問題がなければ公開してください。",
-      "testNumbersDescription": "テスト番号にのみ対応しています。すべてのお客様に対応するには公開してください。",
-      "progress": "4 件中 {done} 件完了",
-      "goLive": "公開する",
-      "turnOff": "オフにする"
+      "turnOff": "オフにする",
+      "onTestNumbers": "オン · テスト番号のみ",
+      "onEveryone": "オン · すべての人",
+      "essentials": "基本項目：{done} / {total} 完了"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "この番号では Meta AI を利用できません",
         "reason": "Meta からのメッセージ：「{reason}」",
-        "noReason": "この番号では、まだ Meta AI が提供されていません。"
+        "noReason": "現在、Meta はこの番号向けに Meta AI を提供していません。設定に問題はありません。後でもう一度確認してください。",
+        "technicalDetails": "技術的な詳細"
       },
       "noAccess": {
         "title": "この番号の Meta AI に接続できません",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Meta AI エージェントを読み込めませんでした",
         "description": "Meta から応答がありません。しばらくしてからもう一度お試しください。"
+      },
+      "missingEssentials": "AI が適切に答えられるよう、以下の基本情報を追加してください。テストチャットはすぐにお試しいただけます。",
+      "offReady": "試す準備ができました。テストチャットでいくつか質問してみましょう。",
+      "offTried": "次に、実際の WhatsApp で試せるようにご自身の電話番号を追加しましょう。",
+      "offWithTesters": "{count, plural, one {# 件のテスト番号を追加済み} other {# 件のテスト番号を追加済み}}。オンにすると、AI はそれらの番号にだけ返信します。",
+      "onTestNoTesters": "オンですが、テスト番号がまだありません — 誰にも AI の返信は届きません。",
+      "onTest": "{count, plural, one {# 件のテスト番号} other {# 件のテスト番号}}に返信中です。それ以外の人には AI は返信しません。",
+      "onTestMember": "{count, plural, one {# 件のテスト番号} other {# 件のテスト番号}}に返信中です。",
+      "onEveryone": "すべての人に返信中です。テストメッセージを送って、返信が届くか確認しましょう。チームは Inbox から引き継げます。",
+      "instructionsInReview": "Meta が指示を審査中です。その間にテストチャットをお試しいただけます。",
+      "onTestUnknownCount": "テスト用の番号に応答しています。AI はそれ以外の相手には返信しません。",
+      "preparingStale": {
+        "title": "Meta で準備中です",
+        "description": "Meta の処理にいつもより時間がかかっています。1 分後にもう一度確認してください。"
       }
     },
     "checklist": {
-      "title": "エージェントが把握している内容",
-      "description": "Meta の AI は、ここに追加された内容のみをもとに回答します。",
       "businessInfo": {
         "title": "ビジネス情報",
         "empty": "ビジネスの内容と事業内容をエージェントに伝えてください",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# 件の指示} other {# 件の指示}}",
         "active": "{count} 件が有効",
         "inReview": "{count} 件が審査中",
-        "blocked": "{count} 件がブロック済み"
+        "blocked": "{count} 件がブロック済み",
+        "inReviewHelp": "Meta が審査中です。時間がかかることがあります。その間にテストチャットをお試しください。",
+        "blockedHelp": "Meta によってブロックされました。内容を編集し、電話番号や ID などの個人情報を削除してください。"
       },
       "storeConnection": {
-        "title": "ストア連携",
-        "notConnected": "任意 · エージェントが商品や営業時間を参照できるようになります",
-        "connecting": "接続中…",
-        "connected": "接続済み · 商品と営業時間",
-        "failed": "前回の接続に失敗しました",
-        "disconnecting": "切断中…"
+        "title": "ストア連携"
       }
     },
     "testChat": {
       "title": "エージェントを試す",
       "description": "無料です。お客様には送信されません。",
       "newChat": "新しいチャット",
+      "newChatConfirm": {
+        "title": "新しいチャットを始めますか？",
+        "description": "この会話は消去されます。",
+        "confirm": "新しいチャットを開始"
+      },
       "inputLabel": "お客様としてメッセージを入力",
       "placeholder": "お客様のように質問してみましょう…",
       "starterHours": "営業時間を教えてください。",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "直前の質問については、情報が不足しているため、エージェントはチームに引き継ぎます。",
       "handoverOther": "直前の質問については、エージェントはチームに引き継ぎます。",
       "addBusinessInfo": "ビジネス情報に追加",
-      "noReply": "エージェントは回答しないことを選択しました：{reason}"
+      "steps": {
+        "title": "AI がこのように答えた理由",
+        "model": "返信を考えました",
+        "tool": "{toolName} を使用しました",
+        "toolWithStatus": "{toolName} を使用しました — {status}",
+        "statusSuccess": "成功",
+        "statusError": "失敗",
+        "statusTimeout": "タイムアウト",
+        "seconds": "{seconds} 秒",
+        "totalSeconds": "合計 {seconds} 秒",
+        "technicalDetails": "技術的な詳細",
+        "rawToolName": "Meta 上のツール名",
+        "toolInput": "アクションの入力",
+        "toolOutput": "アクションの出力",
+        "modelOutput": "モデル出力のプレビュー",
+        "turnId": "ターン {turnId}",
+        "truncated": "長すぎるため、一部のテキストを省略しました。",
+        "unavailable": "この返信の詳細は利用できません。",
+        "seeAll": "このチャットのすべてのステップを見る",
+        "checkAgain": "再確認",
+        "loadMore": "さらに読み込む"
+      },
+      "components": {
+        "previewLabel": "プレビュー — クリックできません",
+        "technicalDetails": "技術的な詳細",
+        "catalog": "カタログ",
+        "image": "画像",
+        "video": "動画",
+        "document": "ドキュメント",
+        "flow": "WhatsApp のフォームを開く",
+        "unsupported": "プレビューは利用できません",
+        "product": "商品",
+        "productCount": "{count, plural, one {# 件の商品} other {# 件の商品}}",
+        "technical": {
+          "id": "コンポーネント ID",
+          "host": "リンクのホスト",
+          "imageHost": "画像のホスト",
+          "flowId": "Flow ID",
+          "productIds": "商品 ID",
+          "originalType": "Meta が送信したタイプ"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI は返信しませんでした。",
+        "handedOver": "この会話をチームに引き継いだため、返信を停止しました。",
+        "generic": "このメッセージには回答しないと判断しました。",
+        "startNewChat": "新しいチャットを開始してもう一度テスト"
+      },
+      "addFaqHint": "解決するには、この質問に対応する FAQ または指示を追加してください。"
     },
     "businessInfo": {
       "title": "ビジネス情報",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Meta AI にお客様対応を任せますか？",
-      "description": "Meta AI がこの番号の新しい会話に対応します。チームが現在対応中の会話は引き続きチームが担当します。",
-      "descriptionForNumber": "Meta AI が <phone>{phoneNumber}</phone> の<strong>新しい</strong>会話に対応します。チームが現在対応中の会話は引き続きチームが担当します。",
-      "takeOver": "チームは Inbox からいつでも会話を引き継げます。",
       "visible": "Meta AI の会話を Inbox で確認できます。",
       "notVisible": "担当者の対応が必要になるまで、Meta AI の会話は Inbox に表示されません。",
       "turnOnVisibility": "Business Suite で表示をオンにする",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → 対象のアカウント → Conversation routing",
-      "pauses": "Meta AI が対応中の会話では、フロー、キーワード、AI エージェントが一時停止します。一斉配信は引き続き送信されます。",
-      "billing": "AI による会話の料金は Meta からビジネスに請求されます。",
-      "payment": "すべてのお客様に AI が対応するには、Meta での支払い方法の登録が必要です。",
+      "payment": "Meta は全員向けの AI のオンを拒否しました。これは通常、Meta Business Agent アカウントに支払い方法がないことを意味します。支払い方法を追加し（請求と支払い → アカウント → Meta Business Agent アカウント）、会話ルーティングを確認してください。",
       "addBilling": "Meta Billing で追加",
-      "routing": "この番号のメイン対応者として Meta Business Agent を選択してください。",
+      "routing": "この番号で最初に応答する担当として Meta Business Agent を選択してください。",
       "review": "Meta がこのエージェントをまだ審査中です。審査完了後にもう一度お試しください。",
       "openBusinessSuite": "Business Suite を開く",
-      "afterFixing": "Meta で修正したら、もう一度「公開する」を押してください。"
+      "afterFixing": "Meta で修正したら、もう一度「{action}」を押してください。"
     },
     "disable": {
       "title": "Meta AI をオフにしますか？",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta ではこの変更が保存された可能性がありますが、確認できませんでした。再読み込みして確認してから、もう一度お試しください。",
       "businessInfoReset": "フィールドを削除する際にMetaがビジネス情報を消去し、残りを保存し直せませんでした。もう一度入力してください。",
       "conflict": "Meta 側で同時に変更されました。もう一度お試しください。",
-      "paymentRequired": "すべてのお客様に AI が対応するには、Meta での支払い方法の登録が必要です。",
-      "routingSetupRequired": "Meta で、この番号のメイン対応者として Meta Business Agent を選択してください。",
+      "paymentRequired": "Meta は全員向けの AI のオンを拒否しました。これは通常、Meta Business Agent アカウントに支払い方法がないことを意味します。支払い方法を追加し（請求と支払い → アカウント → Meta Business Agent アカウント）、会話ルーティングを確認してください。",
+      "routingSetupRequired": "Meta で、この番号で最初に応答する担当として Meta Business Agent を選択してください。",
       "reviewRequired": "Meta がこのエージェントをまだ審査中です。審査完了後にもう一度お試しください。",
-      "storeEmpty": "まずストアに商品を 1 つ以上追加してください。"
+      "storeEmpty": "まずストアに商品を 1 つ以上追加してください。",
+      "budgetChanged": "上限が別の場所で変更されました。再読み込みしてもう一度お試しください。",
+      "budgetInvalid": "これらの上限は無効です。各行を確認してください。",
+      "connectorManaged": "この接続は ChatbotX が管理しているため、ここでは変更できません。",
+      "fileChanged": "アップロード後にファイルが変更されました。もう一度アップロードしてください。",
+      "fileTooLarge": "ファイルが 100 MB を超えています。",
+      "fileTypeUnsupported": "Meta はこの種類のファイルを受け付けません。",
+      "nameTaken": "この名前の接続またはアクションはすでに存在します。",
+      "testNumbersFull": "テストリストがいっぱいです。番号を削除してから追加してください。",
+      "tooManyUploads": "未完了のアップロードが多すぎます。どれか 1 つが終わるまでお待ちください。",
+      "unexpectedResponse": "Meta の応答を読み取れませんでした。しばらくしてからもう一度お試しください。",
+      "uploadNotFound": "このアップロードは存在しなくなりました。ファイルをもう一度アップロードしてください。",
+      "workspaceDeletionStarted": "このワークスペースは削除中です。"
+    },
+    "optional": "任意",
+    "adminOnlyNote": "変更できるのは管理者のみです",
+    "actions": {
+      "addBusinessInfo": "ビジネス情報を追加",
+      "addFaqs": "よくある質問を追加",
+      "addInstructions": "指示を追加",
+      "tryTestChat": "テストチャットで試す",
+      "addPhoneAsTestNumber": "ご自身の電話をテスト番号として追加",
+      "turnOnForTestNumbers": "テスト番号向けにオンにする",
+      "addTestNumber": "テスト番号を追加",
+      "messageFromTestPhone": "テスト用の電話からビジネスにメッセージを送る",
+      "answerEveryone": "すべての人に返信する",
+      "editInstructions": "指示を編集"
+    },
+    "setup": {
+      "change": "変更",
+      "toggleSection": "このセクションを表示 / 非表示",
+      "unavailable": "現在は確認できません",
+      "pills": {
+        "done": "完了",
+        "toDo": "未対応",
+        "none": "なし",
+        "unknown": "不明",
+        "connected": "接続済み",
+        "connecting": "接続中…",
+        "disconnecting": "切断中…",
+        "failed": "失敗",
+        "notConnected": "未接続",
+        "reading": "読み取り中…",
+        "stillReading": "まだ読み取り中",
+        "ready": "準備完了",
+        "problem": "問題あり",
+        "needsAttention": "要確認",
+        "off": "オフ",
+        "testOnly": "テストのみ",
+        "everyone": "すべての人",
+        "flagged": "{count} 件要確認",
+        "default": "デフォルト",
+        "customised": "カスタム",
+        "inReview": "審査中",
+        "blocked": "ブロック済み"
+      },
+      "knows": {
+        "title": "1 · AI が知っていること",
+        "description": "AI は、ここに追加した内容だけをもとに回答します。"
+      },
+      "canDo": {
+        "title": "2 · AI にできること",
+        "description": "お客様のために情報を調べられるようにします。"
+      },
+      "answers": {
+        "title": "3 · AI が返信する相手",
+        "description": "まずご自身の電話から始めて、その後すべての人に広げましょう。"
+      },
+      "files": {
+        "title": "ファイル",
+        "added": "{count} 件追加済み",
+        "summary": "{count, plural, one {# 件のファイルを追加済み} other {# 件のファイルを追加済み}}",
+        "empty": "AI が読める価格表、ガイド、ポリシー"
+      },
+      "websites": {
+        "title": "ウェブサイト",
+        "summary": "{count, plural, one {# 件のサイト} other {# 件のサイト}}",
+        "readingNote": "読み取りには数分かかることがあります",
+        "stillReadingNote": "1時間以上 — サイトが公開されているか確認してください",
+        "failedNote": "{count} 件は読み取れませんでした",
+        "empty": "AI にウェブサイトを読み取らせる"
+      },
+      "store": {
+        "title": "ChatbotX ストア",
+        "connected": "商品、在庫、営業時間 · 注文と連絡先は非公開のままです",
+        "connecting": "接続中…",
+        "disconnecting": "切断中…",
+        "failed": "前回の接続に失敗しました",
+        "notConnected": "AI に商品や営業時間を調べさせる",
+        "stale": "Meta での接続がまだ完了していません。1 分後にもう一度確認してください。"
+      },
+      "connections": {
+        "title": "独自の API を接続（開発者向け）",
+        "empty": "AI が注文状況や予約など、お客様のシステムを呼び出せるようにします",
+        "summary": "{count, plural, one {# 件の接続} other {# 件の接続}}",
+        "problems": "{count} 件が要確認"
+      },
+      "audience": {
+        "title": "返信先",
+        "everyone": "すべての人",
+        "testNumbers": "テスト番号のみ（{count}）",
+        "testNumbersUnknown": "テスト番号のみ",
+        "offWithTesters": "オンにするとテスト番号のみ（{count}）",
+        "offNobody": "誰にも返信しません — AI はオフです"
+      },
+      "noReply": {
+        "title": "返信が見られない会話",
+        "autoTaken": "過去 7 日間にボットが {count, plural, one {# 件の会話} other {# 件の会話}}を引き継ぎました",
+        "flagged": "{count, plural, one {# 件の会話} other {# 件の会話}}に担当者が必要です（ボットが引き戻せませんでした）",
+        "pending": "{count, plural, one {# 人のお客様} other {# 人のお客様}}が返信を待っています（5 分未満）",
+        "allClear": "テストリスト外のお客様全員に返信がありました",
+        "allClearEveryone": "返信を待っているお客様はいません",
+        "monitoringUnavailable": "テストリスト外のお客様に返信が届いたかどうか確認できません。ChatbotX が会話を引き継ぎ直し、内容を見られる必要があります。Meta の会話ルーティングを確認してください。",
+        "idle": "AI がテスト番号のみに応答している間だけ確認されます",
+        "openInbox": "Inbox で開く",
+        "openRouting": "ルーティング設定を開く"
+      },
+      "behaviour": {
+        "title": "引き継ぎとフォローアップ",
+        "letsGo": "AI はチャットをチームに引き継いだ後、対応から外れます",
+        "keepsChat": "AI はチャットをチームに引き継いだ後も会話を保持します",
+        "followUpOn": "返信のないお客様にフォローアップします",
+        "followUpOff": "フォローアップなし",
+        "phrases": "{count, plural, one {# 件の避けるフレーズ} other {# 件の避けるフレーズ}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI の利用上限",
+        "description": "ビジネスポートフォリオ内のすべての番号に適用されます。",
+        "noLimit": "上限なし · {portfolio} ポートフォリオ全体に適用",
+        "limits": "{count, plural, one {# 件の上限} other {# 件の上限}} · {portfolio} ポートフォリオ全体に適用",
+        "unknown": "この番号のビジネスポートフォリオが見つかりませんでした",
+        "loadFailed": "使用上限を読み込めませんでした。",
+        "noLimitUnnamed": "上限なし · ビジネスアカウント全体に適用されます",
+        "limitsUnnamed": "{count, plural, one {# 件の上限} other {# 件の上限}} · ビジネスアカウント全体に適用されます"
+      }
+    },
+    "goLive": {
+      "title": "安全に公開する",
+      "description": "まずはご自身のスマートフォンで AI を試してください。「すべての人に返信する」を選ぶまで、他のお客様には AI の返信は届きません。ボットが約 5 分後に対応する場合があります。",
+      "back": "戻る",
+      "next": {
+        "next": "次へ",
+        "doneNext": "完了、次へ",
+        "itWorks": "動作しました、次へ",
+        "turnOn": "テスト番号向けにオンにする",
+        "checkRouting": "ルーティングを確認",
+        "tryAgain": "もう一度試す",
+        "answerEveryone": "すべての人に返信する",
+        "finish": "完了"
+      },
+      "steps": {
+        "testChat": {
+          "title": "テストチャットで試す",
+          "body": "お客様がよく聞くことを質問してみましょう。誰にも送信されません。"
+        },
+        "testNumbers": {
+          "title": "テスト番号を追加",
+          "body": "ご自身の WhatsApp 番号を追加します（最大 20 人）。最初は、これらの番号にだけ AI が返信します。"
+        },
+        "routing": {
+          "title": "ルーティングを確認",
+          "body": "オンにするとテスト用の番号でも実際に変更が反映されます。この番号のチャットに最初に応答するのは ChatbotX ではなくなります。"
+        },
+        "turnOn": {
+          "title": "テスト番号向けにオンにする",
+          "body": "テスト番号のみ AI をオンにし、変更内容を Meta に確認します。"
+        },
+        "testPhone": {
+          "title": "テスト用の電話からメッセージを送る",
+          "body": "テスト用の電話から、{phoneNumber} に新しいチャットを開始します。\nAI が返信することを確認してから、Inbox で会話を引き継ぎましょう。"
+        },
+        "everyone": {
+          "title": "すべての人に返信する",
+          "body": "AI はすべての新しい会話に返信します。チームは引き続き Inbox から引き継げます。"
+        },
+        "confirmReply": {
+          "title": "実際の返信を確認",
+          "body": "テスト番号ではない電話から 1 件メッセージを送り、AI が返信することを確認します。"
+        }
+      },
+      "testNumbers": {
+        "count": "現在 {count, plural, one {# 件のテスト番号} other {# 件のテスト番号}}"
+      },
+      "routing": {
+        "heading": "オンにする前に · この番号の現在のルーティング",
+        "answers": "ChatbotX が現在担当しているもの：",
+        "noRoles": "ChatbotX はこの番号のチャットを担当するよう設定されていません。",
+        "escalationHeld": "ChatbotX は会話を自動で引き戻せます。",
+        "escalationMissing": "この番号では、ChatbotX は会話を自動で引き戻せません。",
+        "fix": "Business Suite で修正"
+      },
+      "missing": {
+        "escalation": "ChatbotX が AI から会話を引き継ぎ直せない",
+        "monitoring": "返信の監視を利用できません",
+        "testList": "テストリストを読み取れませんでした"
+      },
+      "warning": {
+        "wontReply": "テスト番号のみがオンの間、テストリスト外のお客様には返信されません（{reasons}）。別のテスト用番号をお使いください。",
+        "mayNotReply": "テスト番号のみがオンの間、テストリスト外のお客様には返信されない場合があります（{reasons}）。別のテスト用番号をお使いください。",
+        "mayWait": "テストリスト外のお客様は、ボットが応答するまで約 5 分待つ場合があります。"
+      },
+      "verify": {
+        "heading": "オンにした後 · 変更内容",
+        "checking": "Meta に確認中…",
+        "failed": "ルーティングを確認できませんでした — もう一度お試しください。",
+        "lost": "ChatbotX は次の権限を失いました：",
+        "held": "ChatbotX は引き続き次の権限を持っています：",
+        "heldNone": "ChatbotX はこの番号のルーティング権限を持っていません。",
+        "failedWhy": "Meta の応答が遅い場合や、この番号の会話ルーティングがまだ設定されていない場合に起こることがあります。もう一度お試しいただくか、Meta の設定をご確認ください。"
+      },
+      "everyone": {
+        "locked": "ステップ 4 でルーティングが確認されるまでロックされています。",
+        "payment": "お客様に AI の返信が届くのは、Meta Business Agent の支払い方法を追加した後だけです — メッセージ用の支払い方法では不十分です。WhatsApp Manager：課金と支払い → アカウント → Meta Business Agent アカウント。",
+        "openBilling": "課金を開く"
+      }
+    },
+    "audience": {
+      "title": "AI が返信する相手",
+      "description": "新規または動きのない会話のみ。チームは Inbox からどの会話でも引き継げます。",
+      "answer": "返信先",
+      "testNumbersOnly": "テスト番号のみ",
+      "testNumbersOnlyHint": "AI が返信するのはテスト番号のみで、これがオンの間、他のお客様には AI の返信が届きません。支払い方法は不要です。",
+      "everyone": "すべての人",
+      "everyoneHint": "WhatsApp Manager で Meta Business Agent の支払い方法が必要です。ないと、お客様に AI の返信は届きません。",
+      "testNumbers": "テスト番号",
+      "count": "{count} / {max}",
+      "remove": "{phone} を削除",
+      "addNumber": "WhatsApp 番号を追加",
+      "addNumberHint": "国番号を含めてください。形式は自動で整えます。",
+      "full": "リストがいっぱいです。番号を削除してから追加してください。",
+      "alreadyPresent": "{phone} はすでにテスト番号です。",
+      "noPhoneNumber": "電話番号のないお客様",
+      "everyoneLocked": "AI がオンの間にすべての人へ応答するには、まずルーティングを確認してください。"
+    },
+    "behaviour": {
+      "title": "引き継ぎとフォローアップ",
+      "description": "AI が会話を引き継ぐ方法、フォローアップの方法、絶対に言わないことを設定します。",
+      "letGo": "引き継いだ後は対応から外れる",
+      "letGoHint": "AI がチャットをチームに引き継いだ後は、対応から外れます。",
+      "letGoOffWarning": "AI は引き継いだ後もチャットを保持します。受信トレイで担当者が「引き継ぐ」を使う必要があります。",
+      "handoffMessage": "引き継ぎメッセージ",
+      "handoffMessageHint": "AI が会話を引き継ぐときにお客様に表示される内容です。",
+      "handoffMessageOffNote": "これがオフの間、Meta は引き継ぎメッセージを保持しません。",
+      "handoffModes": {
+        "default": "Meta のデフォルトメッセージ",
+        "aiWritten": "会話ごとに AI が作成する",
+        "custom": "独自のメッセージ"
+      },
+      "customMessage": "あなたの引き継ぎメッセージ",
+      "customMessageRequired": "お客様に表示するメッセージを入力してください。",
+      "followUp": "フォローアップ",
+      "followUpHint": "お客様からの返信が止まったら、選んだ時間の後に AI がフォローアップします。",
+      "followUpDelay": "フォローアップまでの待ち時間",
+      "pickDelay": "時間を選択",
+      "followUpDelayRequired": "フォローアップまでの待ち時間を選択してください。",
+      "delays": {
+        "5m": "5 分後",
+        "15m": "15 分後",
+        "30m": "30 分後",
+        "1h": "1 時間後",
+        "2h": "2 時間後",
+        "8h": "8 時間後",
+        "24h": "24 時間後"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# 時間} other {# 時間}}",
+        "minutes": "{count, plural, one {# 分} other {# 分}}",
+        "seconds": "{count, plural, one {# 秒} other {# 秒}}"
+      },
+      "currentInterval": "現在は {interval} に設定されています。変更するには時間を選択してください。",
+      "followUpMessage": "フォローアップメッセージ（任意）",
+      "followUpMessagePlaceholder": "空欄にすると、AI が文面を考えます。",
+      "followUpOffWarning": "フォローアップをオフにすると、Meta 側の時間とメッセージが消去されます — 次回は再設定が必要です。",
+      "phrases": "避けるフレーズ",
+      "phrasesHint": "返信にこれらのフレーズがそのまま含まれている場合、AI はその返信を送信しません。",
+      "addPhrase": "フレーズを追加",
+      "removePhrase": "「{phrase}」を削除",
+      "on": "オン",
+      "off": "オフ"
+    },
+    "usageLimits": {
+      "title": "AI の利用上限",
+      "description": "一定期間に AI が使える量を設定します。",
+      "portfolioNote": "この番号だけでなく、{name} ビジネスポートフォリオ内のすべての番号に適用されます。",
+      "portfolioNoteUnnamed": "この番号だけでなく、このビジネスポートフォリオ内のすべての番号に適用されます。",
+      "limitReached": "上限に達すると、AI は現在の返信を終えた後、通知なく返信を停止し、期間がリセットされるまでチャットをチームに引き継ぎます。この状態になっても Meta から警告は届きません。",
+      "noLimit": "上限なし — AI は制限なく返信できます。",
+      "portfolioUnknown": "この番号のビジネスポートフォリオが見つからないため、上限を表示できません。",
+      "units": {
+        "aiReplies": "チャットごとの AI 返信数",
+        "tokens": "AI の使用量（ビジネスアカウント全体）"
+      },
+      "hints": {
+        "aiReplies": "チャットごとに集計：お客様 1 人のチャットで、直近 {days, plural, one {1 日間} other {# 日間}}に AI が返信できるのは最大 {limit, number} 件です。",
+        "tokens": "ビジネスアカウント全体で集計されます。任意の{days, plural, one {1 日} other {# 日}}の期間内に、AI の使用量は最大 {limit, number} です。"
+      },
+      "window": "{days, plural, one {# 日間} other {# 日間}}",
+      "count": "集計対象",
+      "limit": "上限",
+      "every": "期間",
+      "remove": "上限 {number} を削除",
+      "period": "キャンペーン期間に限定（任意）",
+      "periodHint": "開始日と終了日。期間は上記の期間より長くできません。日付は WhatsApp アカウントのタイムゾーンを使用します。",
+      "startDate": "開始日",
+      "endDate": "終了日",
+      "add": "上限を追加",
+      "save": "上限を保存",
+      "changedElsewhere": "上限が別の場所（WhatsApp Manager など）で変更されました。保存する前に再読み込みしてください。",
+      "reload": "再読み込み",
+      "changedWhileSaving": "保存中に上限が変更されました — 内容を確認してください。",
+      "issues": {
+        "limitInvalid": "上限は 1 以上にしてください。",
+        "periodIncomplete": "開始日と終了日の両方を入力するか、両方とも空欄にしてください。",
+        "periodOrder": "終了日が開始日より前です。",
+        "periodTooLong": "期間は上記の期間より長くできません。",
+        "duplicate": "同じ対象・同じ期間・同じ区間を集計する上限がすでにあります。"
+      },
+      "summary": "{days, plural, one {1 日} other {# 日}}あたり {limit, number}"
+    },
+    "websites": {
+      "title": "ウェブサイト",
+      "description": "AI はこれらのページを読み取り、最新の状態に保ちます。読み取りには数分かかることがあります。",
+      "address": "ウェブサイトのアドレス",
+      "crawlLabel": "読み取るページ",
+      "wholeSite": "サイト全体",
+      "onlyThesePages": "これらのページのみ",
+      "pageAddresses": "ページのアドレス",
+      "onePerLine": "1 行に 1 つのアドレスを入力してください。",
+      "skipTitle": "一部のページを除外（任意）",
+      "onlyAddressContains": "アドレスに次を含むページのみ読み取る…",
+      "skipAddressContains": "アドレスに次を含むページを除外する…",
+      "onlySubdomains": "これらのサブドメインのみ読み取る",
+      "skipSubdomains": "これらのサブドメインを除外する",
+      "skipHint": "1 行に 1 つ入力します（例：/blog、/admin）。アドレスにそれを含むページが対象になります。",
+      "rules": "インターネット上で公開されている https アドレスのみ。",
+      "savingRestarts": "保存すると、読み取りが最初からやり直されます。",
+      "add": "ウェブサイトを追加",
+      "editWebsite": "ウェブサイトを編集",
+      "removeWebsite": "ウェブサイトを削除",
+      "readAgo": "{time}に読み取り",
+      "status": {
+        "waitingToStart": "開始待ち",
+        "reading": "読み取り中… 数分かかることがあります",
+        "stillReading": "1時間経ってもまだ読み取り中 — サイトが公開されているか確認してください",
+        "ready": "準備完了 — {count, plural, one {# ページ} other {# ページ}}",
+        "readyNoData": "読み取りましたが、使える内容が見つかりませんでした — ページにテキストがあるか確認してください",
+        "failed": "このサイトを読み取れませんでした。アドレスがブラウザで開けることを確認してから、「再試行」を押してください。",
+        "unknown": "まだ判断できません — 後でもう一度確認してください"
+      },
+      "errors": {
+        "addressInvalid": "ウェブサイトのアドレスではありません。確認してもう一度お試しください。",
+        "addressNotHttps": "読み取れるのは https アドレスのみです。http:// を https:// に変更してください。",
+        "addressCredentials": "アドレスからユーザー名とパスワードを削除してください。",
+        "pagesRequired": "ページのアドレスを 1 つ以上追加してください。"
+      },
+      "technicalDetails": "技術的な詳細"
+    },
+    "files": {
+      "title": "ファイル",
+      "description": "AI が読める価格表、ガイド、ポリシー。PDF、Word、画像に対応し、1 件あたり最大 {size} MB です。",
+      "dropZone": "ここにファイルをドロップするか、ファイルを選択してください",
+      "uploading": "アップロード中 · {percent}%",
+      "added": "追加済み",
+      "addedOutside": "ChatbotX の外で追加済み",
+      "sending": "Meta に送信中…",
+      "sendingStale": "Meta に送信中… まだ処理中です — 後で確認してください",
+      "notSure": "Meta に届いたか確認できません。もう一度試す前に確認してください。",
+      "checkStatus": "状態を確認",
+      "uploadAgain": "再アップロード",
+      "secondCopyWarning": "コピーが重複する可能性があります",
+      "removeFile": "ファイルを削除",
+      "dismiss": "閉じる",
+      "footerNote": "「追加済み」は、Meta がファイルを受け取ったことを意味します。Meta は読み取りの完了を通知しないため、テストチャットで質問して確かめてください。",
+      "errors": {
+        "unknown": "このファイルを追加できませんでした。もう一度アップロードしてください。",
+        "unsupportedType": "追加できるのは PDF、Word、画像ファイルのみです。別のファイルを選択してください。",
+        "tooLarge": "このファイルは {size} MB を超えています。より小さいファイルを選択してください。",
+        "uploadFailed": "ファイルのアップロードが完了しませんでした。接続を確認してもう一度お試しください。",
+        "targetUnavailable": "このファイルを送信しようとした際、Meta が利用できませんでした。数分後にもう一度アップロードしてください。",
+        "retriesExhausted": "このファイルを Meta に何度か送信しましたが、成功しませんでした。後でもう一度アップロードしてください。",
+        "fileChanged": "アップロード中にファイルが変更されました。編集を終えてから、もう一度アップロードしてください。",
+        "expired": "アップロードに時間がかかりすぎて期限切れになりました。ファイルをもう一度アップロードしてください。",
+        "objectMissing": "ファイルのアップロードが完了しませんでした。もう一度アップロードしてください。",
+        "sizeMismatch": "届いたファイルのサイズが想定と異なりました。もう一度アップロードしてください。",
+        "fileTooLarge": "このファイルは {size} MB を超えています。より小さいファイルを使用してください。",
+        "contentRejected": "Meta がこのファイルを受け付けませんでした。種類と名前が一致しているか確認し（PDF は .pdf で終わる必要があります）、もう一度アップロードしてください。",
+        "accessDenied": "Meta が ChatbotX によるこの番号へのファイル追加を許可しませんでした。WhatsApp を再接続してから、もう一度アップロードしてください。",
+        "notReady": "この番号はまだファイルを受け付ける準備ができていません。AI エージェントの設定を完了してから、もう一度アップロードしてください。"
+      },
+      "tryAgain": "再試行"
+    },
+    "connections": {
+      "title": "独自の API を接続",
+      "description": "開発者向け：AI が注文状況や予約など、お客様のシステムを呼び出せるようにします。",
+      "new": "新しい接続",
+      "close": "閉じる",
+      "errors": "エラー",
+      "refresh": "アクションを更新",
+      "replaceKey": "キーを置き換える",
+      "checkAgain": "再確認",
+      "managed": "ChatbotX が管理",
+      "managedHint": "ここでは読み取り専用です。「ChatbotX ストア」で変更してください。",
+      "expiredHint": "再接続するには、API キーを置き換えてください。",
+      "oauthSet": "OAuth 認証情報が設定されています。「接続済み」はログインが機能する証明ではないため、テストを実行してください。",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP サーバー",
+      "mcpReading": "MCP サーバー · アクションを読み取り中…",
+      "mcpReady": "MCP サーバー · {count, plural, one {# 件のアクションが見つかりました} other {# 件のアクションが見つかりました}}",
+      "lastRefreshed": "最終更新 {when}",
+      "mcpRefreshFailed": "アクションを更新できませんでした。",
+      "mcpRefreshFailedKept": "更新できませんでした — 以前の {count, plural, one {# 件のアクション} other {# 件のアクション}}を引き続き使用しています。",
+      "status": {
+        "active": "接続済み",
+        "pendingOauth": "サインイン待ち",
+        "expired": "キーの期限切れ",
+        "error": "エラー"
+      },
+      "auth": {
+        "none": "サインインなし",
+        "apiKey": "API キー",
+        "oauth": "OAuth",
+        "other": "その他のサインイン"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "新しい接続",
+      "titleEdit": "接続を編集",
+      "name": "名前",
+      "nameHint": "英数字と _ のみ",
+      "type": "種類",
+      "typeHint": "HTTP API：各アクションを自分で記述します。MCP サーバー：アクションは自動で検出されます。",
+      "typeLocked": "作成後は変更できません",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP サーバー"
+      },
+      "description": "何をするか（AI が読み取ります）",
+      "baseUrl": "ベース URL",
+      "baseUrlHint": "インターネット上で公開されている https のみ",
+      "managed": "この接続は ChatbotX が管理しています。「ChatbotX ストア」で変更してください。",
+      "close": "閉じる",
+      "delete": "接続を削除",
+      "deleteTitle": "{name} を削除しますか？",
+      "deleteDescription": "AI はこの API の呼び出しを停止し、そのアクションも削除されます。この操作は元に戻せません。",
+      "issues": {
+        "nameInvalid": "名前には英数字と、先頭・末尾以外の単一のアンダースコアを使用してください。",
+        "descriptionRequired": "この接続が何をするか入力してください。",
+        "baseUrlNotHttps": "ベース URL は https:// で始まる必要があります。",
+        "injectionIncomplete": "お客様のサインイン用のフィールド名を入力してください。"
+      },
+      "signIn": {
+        "title": "サインイン",
+        "apiKey": "API キー · {keys}",
+        "oauth": "OAuth クライアント認証情報",
+        "oauthSet": "OAuth 認証情報が設定されています",
+        "none": "サインインなし",
+        "other": "その他の種類のサインイン",
+        "replace": "認証情報を置き換える…",
+        "saveCredentials": "認証情報を保存"
+      },
+      "credentials": {
+        "kind": "サインインの種類",
+        "kinds": {
+          "apiKey": "API キー",
+          "oauth": "OAuth クライアント認証情報",
+          "none": "なし"
+        },
+        "locations": {
+          "header": "ヘッダー",
+          "query": "クエリ",
+          "body": "ボディ"
+        },
+        "contentTypes": {
+          "form": "フォーム",
+          "json": "JSON"
+        },
+        "sendIn": "送信先",
+        "keyName": "名前",
+        "prefix": "プレフィックス",
+        "keyValue": "値",
+        "newValue": "新しい値",
+        "addKey": "キーを追加",
+        "removeKey": "キー {position} を削除",
+        "tokenUrl": "トークン URL",
+        "clientId": "クライアント ID",
+        "clientSecret": "クライアントシークレット",
+        "scopes": "スコープ（スペース区切り）",
+        "contentType": "トークンリクエストの形式",
+        "replaceWarning": "この接続のすべてのキーが置き換えられます。ここに記載しないキーは削除されます。",
+        "replaceOauthWarning": "保存済みのクライアント ID とシークレットが置き換えられます。",
+        "issues": {
+          "keyIncomplete": "すべてのキーに名前と値が必要です。",
+          "keyHidden": "実際のキーを入力してください。非表示の値は送信できません。",
+          "oauthIncomplete": "トークン URL、クライアント ID、クライアントシークレットを入力してください。",
+          "tokenUrlNotHttps": "トークン URL は https:// で始まる必要があります。"
+        }
+      },
+      "advanced": {
+        "title": "詳細設定",
+        "requiresCertificate": "このサービスにはクライアント証明書が必要です",
+        "certificateSummary": "クライアント証明書：{subject} · 有効期限 {expires}",
+        "addCertificate": "証明書を追加…",
+        "replaceCertificate": "証明書を置き換える…",
+        "saveCertificate": "証明書を保存",
+        "certificateInvalid": "証明書とキーを、-----BEGIN で始まる PEM テキストとして貼り付けてください。",
+        "clientCertificate": "クライアント証明書",
+        "clientKey": "秘密鍵",
+        "caCertificate": "認証局（任意）",
+        "loadFile": "{name} をファイルから読み込む",
+        "userAuth": "お客様のサインインを API に渡す",
+        "injectionLocation": "サインインの渡し先",
+        "injectionField": "フィールド名",
+        "injectionPrefix": "プレフィックス",
+        "injectionLocations": {
+          "body": "ボディ",
+          "headers": "ヘッダー",
+          "path": "パス",
+          "query": "クエリ"
+        }
+      },
+      "tools": {
+        "title": "アクション",
+        "add": "アクションを追加",
+        "edit": "{name} を編集",
+        "remove": "{name} を削除",
+        "removeTitle": "アクション {name} を削除しますか？",
+        "removeDescription": "AI はこのアクションを使えなくなります。"
+      }
+    },
+    "toolEditor": {
+      "titleNew": "新しいアクション",
+      "titleEdit": "アクション：{name}",
+      "subtitle": "接続 {name} · AI は説明をもとに、使うタイミングを判断します",
+      "name": "名前",
+      "description": "使うタイミング",
+      "method": "メソッド",
+      "path": "パス",
+      "addPlaceholder": "{name} を入力として追加",
+      "inputs": "入力",
+      "addInput": "入力を追加",
+      "inputName": "入力名",
+      "inputWhere": "{name} の送信先",
+      "inputType": "{name} の型",
+      "removeInput": "入力 {name} を削除",
+      "required": "必須",
+      "requiredOf": "{name} は必須です",
+      "requiresUserAuth": "お客様のサインインが必要",
+      "advanced": "詳細（API で設定）",
+      "responseShaping": "レスポンスの整形：{count, plural, one {# ステップ} other {# ステップ}} · ここでは読み取り専用で、保存しても保持されます。",
+      "signInAction": "お客様のサインイン手順 · ここでは読み取り専用で、保存しても保持されます。",
+      "save": "アクションを保存",
+      "types": {
+        "string": "テキスト",
+        "integer": "整数",
+        "number": "数値",
+        "boolean": "はい / いいえ"
+      },
+      "where": {
+        "path": "パス",
+        "query": "クエリ",
+        "header": "ヘッダー"
+      },
+      "source": {
+        "label": "{name} の値の取得元",
+        "agent": "AI がお客様に尋ねる",
+        "fixed": "固定値",
+        "conversation": "会話から：{field}",
+        "fixedValue": "{name} の固定値"
+      },
+      "conversationFields": {
+        "customerPhone": "お客様の電話番号",
+        "customerPhoneNational": "お客様の電話番号（国内形式）",
+        "customerIdentityHash": "お客様 ID（ハッシュ化）",
+        "currentStatusId": "現在のチャットのステータス",
+        "customerBsuid": "お客様の WhatsApp ユーザー ID",
+        "customerMessage": "お客様のメッセージ",
+        "whatsappConversationId": "WhatsApp のチャット ID",
+        "whatsappMessageId": "WhatsApp のメッセージ ID",
+        "instagramUserId": "Instagram のお客様 ID",
+        "instagramConversationId": "Instagram のチャット ID",
+        "requestId": "リクエスト ID"
+      },
+      "body": {
+        "title": "ボディ",
+        "hint": "入れ子のグループやリストを含む JSON フィールドです。グループとリストには固定値を設定できません。",
+        "addField": "フィールドを追加",
+        "fieldName": "フィールド名",
+        "unnamed": "フィールド",
+        "object": "フィールドのグループ",
+        "array": "リスト",
+        "listItems": "リストの各項目",
+        "typeOf": "{name} の型",
+        "descriptionOf": "{name} の内容",
+        "descriptionPlaceholder": "内容（AI が読み取ります）",
+        "requiredOf": "{name} は必須です",
+        "removeField": "フィールド {name} を削除"
+      },
+      "issues": {
+        "nameRequired": "アクションに名前を付けてください。",
+        "descriptionRequired": "アクションを使うタイミングを入力してください。",
+        "pathMustStartWithSlash": "パスは / で始まる必要があります。",
+        "placeholderWithoutInput": "パスに波かっこで囲まれた {name} がありますが、その名前の入力がありません。",
+        "inputWithoutPlaceholder": "パス入力 {name} がパスにありません。波かっこで囲んで {name} と書いてください。",
+        "inputNameRequired": "すべての入力に名前が必要です。",
+        "inputNameDuplicate": "{name} という名前の入力が 2 つあります。",
+        "fixedValueInvalid": "{name} の固定値が型と一致しません。"
+      },
+      "test": {
+        "title": "このアクションをテスト",
+        "run": "テストを実行",
+        "sample": "サンプル — 実際のチャットでは会話から取得されます（{field}）",
+        "fixed": "アクションで固定",
+        "booleanPlaceholder": "true または false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "未保存の変更があります。テストは保存済みのアクションで実行されます。",
+        "missing": "テストする前に {name} を入力してください。",
+        "notInteger": "{name} は整数にしてください。",
+        "notNumber": "{name} は数値にしてください。",
+        "notBoolean": "{name} は true または false にしてください。",
+        "notJson": "{name} は有効な JSON にしてください。",
+        "answered": "API の応答：{status}",
+        "answeredNoStatus": "API が応答しました",
+        "failed": "API が失敗しました：{message}",
+        "unknown": "結果を確認できませんでした — 再試行はしていません。もう一度実行する前に API を確認してください。",
+        "truncated": "応答は途中で省略されました。",
+        "sensitive": "結果にはお客様のデータが含まれる場合があります。結果は保存されません。"
+      }
+    },
+    "logs": {
+      "title": "ログ · {name}",
+      "description": "実際の会話で AI が API に対して行った呼び出しです。",
+      "summary": "概要",
+      "events": "イベント",
+      "range": "期間",
+      "ranges": {
+        "day": "過去 24 時間",
+        "week": "過去 7 日間"
+      },
+      "calls": "呼び出し",
+      "succeeded": "成功",
+      "slowest": "遅い方から 5%",
+      "seconds": "{value} 秒",
+      "times": "{count, plural, one {# 回} other {# 回}}",
+      "unknownFailure": "不明なエラー",
+      "empty": "この期間の呼び出しはありません。",
+      "truncated": "メッセージは途中で省略されました。",
+      "lagNote": "最近の呼び出しやテスト実行は、まだここに表示されない場合があります。テストの結果は、アクションの編集画面で確認してください。"
+    },
+    "confirmRemove": {
+      "title": "「{name}」を削除しますか？",
+      "description": "AI からすぐに削除され、元に戻せません。",
+      "confirm": "削除"
     }
   }
 }

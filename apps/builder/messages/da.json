@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} gav denne samtale tilbage til dig",
       "selfHandling": "Du håndterer nu denne samtale",
       "takenOver": "Du overtog denne samtale",
+      "botTookOver": "Botten overtog denne chat",
       "released": "Samtalen er frigivet",
-      "passed": "Samtalen er sendt videre til eskaleringspartneren",
+      "passed": "Samtalen blev overdraget til en anden app",
       "serviceRejected": "Beskeden blev ikke sendt: {owner} håndterer denne samtale"
     },
     "context": {
@@ -13962,20 +13963,16 @@
   },
   "metaBusinessAgent": {
     "title": "Meta AI-agent",
-    "adminOnly": "Kun superadministratorer i workspacet kan ændre dette.",
+    "adminOnly": "Kun workspace-superadministratorer kan ændre dette.",
     "done": "Færdig",
     "checkAgain": "Tjek igen",
-    "note": "Når agenten er live, besvarer Meta AI nye samtaler først. Dit team kan overtage enhver samtale i Indbakken. Filer, websteder og avancerede indstillinger forbliver i <manager>WhatsApp Manager</manager>.",
+    "note": "Når den er slået til, besvarer Meta AI nye samtaler først. Dit team kan overtage enhver samtale i Indbakken. Fakturering og routing administreres i <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Live",
       "off": "Slået fra",
-      "testNumbers": "Kun testnumre",
-      "liveDescription": "Besvarer kunder på dette nummer. Dit team kan overtage enhver samtale i Indbakken.",
-      "offDescription": "Sat op og testet, men besvarer endnu ikke kunder. Gå live, når du er tilfreds med svarene.",
-      "testNumbersDescription": "Besvarer kun testnumre. Gå live for at besvare alle kunder.",
-      "progress": "{done} af 4 udført",
-      "goLive": "Gå live",
-      "turnOff": "Slå fra"
+      "turnOff": "Slå fra",
+      "onTestNumbers": "Til · kun testnumre",
+      "onEveryone": "Til · alle",
+      "essentials": "Grundlæggende gjort: {done} af {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI er ikke tilgængelig for dette nummer",
         "reason": "Meta oplyser: “{reason}”",
-        "noReason": "Meta tilbyder endnu ikke Meta AI til dette nummer."
+        "noReason": "Meta tilbyder ikke Meta AI til dette nummer lige nu. Der er ikke noget galt med din opsætning. Tjek igen senere.",
+        "technicalDetails": "Tekniske detaljer"
       },
       "noAccess": {
         "title": "Kan ikke nå Meta AI for dette nummer",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Meta AI-agenten kunne ikke indlæses",
         "description": "Meta svarede ikke. Prøv igen om lidt."
+      },
+      "missingEssentials": "Tilføj grundoplysningerne nedenfor, så AI'en kan svare godt. Du kan allerede prøve testchatten.",
+      "offReady": "Klar til at prøve. Stil den et par spørgsmål i testchatten.",
+      "offTried": "Tilføj næste gang din egen telefon, så du kan prøve den på rigtig WhatsApp.",
+      "offWithTesters": "{count, plural, one {# testnummer tilføjet} other {# testnumre tilføjet}}. Slå til, så AI'en kun svarer dem.",
+      "onTestNoTesters": "Slået til, men der er ingen testnumre endnu – ingen får AI-svar.",
+      "onTest": "Svarer på {count, plural, one {dit # testnummer} other {dine # testnumre}}. AI'en svarer ikke til andre.",
+      "onTestMember": "Svarer på {count, plural, one {# testnummer} other {# testnumre}}.",
+      "onEveryone": "Svarer alle. Send en testbesked for at bekræfte, at svarene kommer frem. Dit team kan overtage i Indbakken.",
+      "instructionsInReview": "Meta gennemgår dine instruktioner. Du kan prøve testchatten i mellemtiden.",
+      "onTestUnknownCount": "Svarer på dine testnumre. AI'en svarer ikke andre.",
+      "preparingStale": {
+        "title": "Meta er stadig ved at forberede",
+        "description": "Meta er længere om det end normalt. Tjek igen om et minut."
       }
     },
     "checklist": {
-      "title": "Hvad agenten ved",
-      "description": "Metas AI svarer kun ud fra det, du tilføjer her.",
       "businessInfo": {
         "title": "Virksomhedsoplysninger",
         "empty": "Fortæl agenten, hvad din virksomhed er og laver",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# instruktion} other {# instruktioner}}",
         "active": "{count} aktive",
         "inReview": "{count} under gennemgang",
-        "blocked": "{count} blokeret"
+        "blocked": "{count} blokeret",
+        "inReviewHelp": "Meta gennemgår den. Det kan tage et stykke tid; prøv testchatten i mellemtiden.",
+        "blockedHelp": "Meta har blokeret den. Rediger den og fjern private oplysninger som telefonnumre eller id'er."
       },
       "storeConnection": {
-        "title": "Butiksforbindelse",
-        "notConnected": "Valgfrit · lad agenten slå dine produkter og åbningstider op",
-        "connecting": "Forbinder…",
-        "connected": "Forbundet · produkter og åbningstider",
-        "failed": "Det seneste forbindelsesforsøg mislykkedes",
-        "disconnecting": "Afbryder forbindelsen…"
+        "title": "Butiksforbindelse"
       }
     },
     "testChat": {
       "title": "Prøv din agent",
       "description": "Gratis. Sendes aldrig til kunder.",
       "newChat": "Ny chat",
+      "newChatConfirm": {
+        "title": "Start en ny chat?",
+        "description": "Denne samtale bliver ryddet.",
+        "confirm": "Start ny chat"
+      },
       "inputLabel": "Skriv som en kunde",
       "placeholder": "Spørg, som en kunde ville gøre…",
       "starterHours": "Hvad er jeres åbningstider?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Ved det sidste spørgsmål ville agenten overdrage til dit team: der mangler oplysninger.",
       "handoverOther": "Ved det sidste spørgsmål ville agenten overdrage til dit team.",
       "addBusinessInfo": "Tilføj det under Virksomhedsoplysninger",
-      "noReply": "Agenten valgte ikke at svare: {reason}"
+      "steps": {
+        "title": "Hvorfor svarede AI'en sådan?",
+        "model": "Tænkte over svaret",
+        "tool": "Brugte {toolName}",
+        "toolWithStatus": "Brugte {toolName} – {status}",
+        "statusSuccess": "lykkedes",
+        "statusError": "mislykkedes",
+        "statusTimeout": "fik timeout",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s i alt",
+        "technicalDetails": "Tekniske detaljer",
+        "rawToolName": "Værktøjsnavn fra Meta",
+        "toolInput": "Værktøjets input",
+        "toolOutput": "Værktøjets output",
+        "modelOutput": "Forhåndsvisning af modellens output",
+        "turnId": "tur {turnId}",
+        "truncated": "Noget tekst blev afkortet, fordi den var for lang.",
+        "unavailable": "Detaljer er ikke tilgængelige for dette svar.",
+        "seeAll": "Se alle trin i denne chat",
+        "checkAgain": "Tjek igen",
+        "loadMore": "Indlæs mere"
+      },
+      "components": {
+        "previewLabel": "Forhåndsvisning – kan ikke klikkes",
+        "technicalDetails": "Tekniske detaljer",
+        "catalog": "Katalog",
+        "image": "Billede",
+        "video": "Video",
+        "document": "Dokument",
+        "flow": "Åbner en WhatsApp-formular",
+        "unsupported": "Forhåndsvisning ikke tilgængelig",
+        "product": "Produkt",
+        "productCount": "{count, plural, one {# produkt} other {# produkter}}",
+        "technical": {
+          "id": "Komponent-id",
+          "host": "Linkets vært",
+          "imageHost": "Billedets vært",
+          "flowId": "Flow-id",
+          "productIds": "Produkt-id'er",
+          "originalType": "Type sendt af Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI'en svarede ikke.",
+        "handedOver": "Den overdrog denne chat til dit team og stoppede derfor med at svare.",
+        "generic": "Den valgte ikke at svare på denne besked.",
+        "startNewChat": "Start en ny chat for at teste igen"
+      },
+      "addFaqHint": "For at rette det skal du tilføje en FAQ eller instruktion, der dækker dette spørgsmål."
     },
     "businessInfo": {
       "title": "Virksomhedsoplysninger",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Lad Meta AI besvare kunder?",
-      "description": "Meta AI besvarer nye samtaler på dette nummer. Samtaler, som dit team er i gang med lige nu, forbliver hos jer.",
-      "descriptionForNumber": "Meta AI besvarer <strong>nye</strong> samtaler på <phone>{phoneNumber}</phone>. Samtaler, som dit team er i gang med lige nu, forbliver hos jer.",
-      "takeOver": "Dit team kan overtage enhver samtale i Indbakken.",
       "visible": "Du kan se Meta AI's samtaler i Indbakken.",
       "notVisible": "Du kan ikke se Meta AI's samtaler i Indbakken, før der er brug for et menneske.",
       "turnOnVisibility": "Slå synlighed til i Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → din konto → Conversation routing",
-      "pauses": "Flows, nøgleord og AI-agenten sættes på pause i samtaler, som Meta AI håndterer. Broadcasts sendes stadig.",
-      "billing": "Meta fakturerer virksomheden for AI-samtaler.",
-      "payment": "Meta kræver en betalingsmetode, før AI kan svare alle.",
+      "payment": "Meta afviste at slå AI til for alle. Det betyder normalt, at Meta Business Agent-kontoen ikke har en betalingsmetode. Tilføj en (Fakturering og betalinger → Konti → Meta Business Agent-konti), og tjek samtalerouting.",
       "addBilling": "Tilføj i Meta Billing",
-      "routing": "Vælg Meta Business Agent som primær svarer for dette nummer.",
+      "routing": "Vælg Meta Business Agent som den, der svarer først på dette nummer.",
       "review": "Meta gennemgår stadig denne agent. Prøv igen, når gennemgangen er færdig.",
       "openBusinessSuite": "Åbn Business Suite",
-      "afterFixing": "Når det er rettet hos Meta, skal du trykke på Gå live igen."
+      "afterFixing": "Når du har rettet det hos Meta, så tryk på “{action}” igen."
     },
     "disable": {
       "title": "Slå Meta AI fra?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta har muligvis gemt ændringen, men det kunne ikke bekræftes. Genindlæs og tjek, før du prøver igen.",
       "businessInfoReset": "Meta ryddede dine virksomhedsoplysninger, da et felt blev fjernet, og kunne ikke gemme resten igen. Indtast dem igen.",
       "conflict": "Meta ændrede det samme på samme tid. Prøv igen.",
-      "paymentRequired": "Meta kræver en betalingsmetode, før AI kan svare alle.",
-      "routingSetupRequired": "Vælg Meta Business Agent som primær svarer for dette nummer hos Meta.",
+      "paymentRequired": "Meta afviste at slå AI til for alle. Det betyder normalt, at Meta Business Agent-kontoen ikke har en betalingsmetode. Tilføj en (Fakturering og betalinger → Konti → Meta Business Agent-konti), og tjek samtalerouting.",
+      "routingSetupRequired": "Vælg Meta Business Agent som den, der svarer først på dette nummer, hos Meta.",
       "reviewRequired": "Meta gennemgår stadig denne agent. Prøv igen, når gennemgangen er færdig.",
-      "storeEmpty": "Tilføj først mindst ét produkt til din butik."
+      "storeEmpty": "Tilføj først mindst ét produkt til din butik.",
+      "budgetChanged": "Grænserne blev ændret et andet sted. Indlæs dem igen, og prøv igen.",
+      "budgetInvalid": "Disse grænser er ugyldige. Tjek hver række.",
+      "connectorManaged": "ChatbotX administrerer denne forbindelse, så den kan ikke ændres her.",
+      "fileChanged": "Filen blev ændret, efter den blev uploadet. Upload den igen.",
+      "fileTooLarge": "Filen er større end 100 MB.",
+      "fileTypeUnsupported": "Meta accepterer ikke denne filtype.",
+      "nameTaken": "Der findes allerede en forbindelse eller handling med dette navn.",
+      "testNumbersFull": "Testlisten er fuld. Fjern et nummer for at tilføje et andet.",
+      "tooManyUploads": "For mange uploads er ikke færdige. Vent, til én er færdig.",
+      "unexpectedResponse": "Meta svarede på en måde, vi ikke kunne læse. Prøv igen om lidt.",
+      "uploadNotFound": "Denne upload findes ikke længere. Upload filen igen.",
+      "workspaceDeletionStarted": "Dette workspace er ved at blive slettet."
+    },
+    "optional": "Valgfrit",
+    "adminOnlyNote": "Kun administratorer kan ændre dette",
+    "actions": {
+      "addBusinessInfo": "Tilføj virksomhedsoplysninger",
+      "addFaqs": "Tilføj FAQ",
+      "addInstructions": "Tilføj instruktioner",
+      "tryTestChat": "Prøv i testchatten",
+      "addPhoneAsTestNumber": "Tilføj din telefon som testnummer",
+      "turnOnForTestNumbers": "Slå til for testnumre",
+      "addTestNumber": "Tilføj et testnummer",
+      "messageFromTestPhone": "Skriv til din virksomhed fra en testtelefon",
+      "answerEveryone": "Svar alle",
+      "editInstructions": "Rediger instruktioner"
+    },
+    "setup": {
+      "change": "Skift",
+      "toggleSection": "Vis eller skjul denne sektion",
+      "unavailable": "Kunne ikke tjekkes lige nu",
+      "pills": {
+        "done": "Færdig",
+        "toDo": "Mangler",
+        "none": "Ingen",
+        "unknown": "Ukendt",
+        "connected": "Forbundet",
+        "connecting": "Forbinder…",
+        "disconnecting": "Afbryder…",
+        "failed": "Mislykkedes",
+        "notConnected": "Ikke forbundet",
+        "reading": "Læser…",
+        "stillReading": "Læser stadig",
+        "ready": "Klar",
+        "problem": "Problem",
+        "needsAttention": "Kræver opmærksomhed",
+        "off": "Fra",
+        "testOnly": "Kun test",
+        "everyone": "Alle",
+        "flagged": "{count} at tjekke",
+        "default": "Standard",
+        "customised": "Tilpasset",
+        "inReview": "Under gennemgang",
+        "blocked": "Blokeret"
+      },
+      "knows": {
+        "title": "1 · Hvad AI'en ved",
+        "description": "Den svarer kun ud fra det, du tilføjer her."
+      },
+      "canDo": {
+        "title": "2 · Hvad AI'en kan",
+        "description": "Lad den slå ting op for kunder."
+      },
+      "answers": {
+        "title": "3 · Hvem AI'en svarer",
+        "description": "Start med din egen telefon, og åbn den derefter for alle."
+      },
+      "files": {
+        "title": "Filer",
+        "added": "{count} tilføjet",
+        "summary": "{count, plural, one {# fil tilføjet} other {# filer tilføjet}}",
+        "empty": "Prislister, vejledninger og politikker, som AI'en kan læse"
+      },
+      "websites": {
+        "title": "Websteder",
+        "summary": "{count, plural, one {# websted} other {# websteder}}",
+        "readingNote": "læsning kan tage flere minutter",
+        "stillReadingNote": "over 1 time — tjek at siden er offentlig",
+        "failedNote": "{count} kunne ikke læses",
+        "empty": "Lad AI'en læse dit websted"
+      },
+      "store": {
+        "title": "Din ChatbotX-butik",
+        "connected": "Produkter, lagerstatus og åbningstider · ordrer og kontakter forbliver private",
+        "connecting": "Forbinder…",
+        "disconnecting": "Afbryder…",
+        "failed": "Det seneste forsøg på at forbinde mislykkedes",
+        "notConnected": "Lad AI'en slå dine produkter og åbningstider op",
+        "stale": "Forbinder stadig hos Meta. Tjek igen om et minut."
+      },
+      "connections": {
+        "title": "Forbind din egen API (til udviklere)",
+        "empty": "Lad AI'en kalde dine egne systemer, for eksempel til ordrestatus eller bookinger",
+        "summary": "{count, plural, one {# forbindelse} other {# forbindelser}}",
+        "problems": "{count} kræver opmærksomhed"
+      },
+      "audience": {
+        "title": "Svar",
+        "everyone": "Alle",
+        "testNumbers": "Kun testnumre ({count})",
+        "testNumbersUnknown": "Kun testnumre",
+        "offWithTesters": "Kun testnumre ({count}), når den er slået til",
+        "offNobody": "Ingen – AI'en er slået fra"
+      },
+      "noReply": {
+        "title": "Intet svar set",
+        "autoTaken": "Botten overtog {count, plural, one {# chat} other {# chats}} inden for de seneste 7 dage",
+        "flagged": "{count, plural, one {# chat kræver} other {# chats kræver}} en person (botten kunne ikke tage tilbage)",
+        "pending": "{count, plural, one {# kunde venter} other {# kunder venter}} på et svar (under 5 minutter)",
+        "allClear": "Alle kunder uden for testlisten fik et svar",
+        "allClearEveryone": "Ingen kunder venter på et svar",
+        "monitoringUnavailable": "Vi kan ikke se, om kunder uden for testlisten fik svar. ChatbotX skal kunne tage chats tilbage og se dem: tjek Samtalerouting hos Meta.",
+        "idle": "Kontrolleres kun, mens AI'en kun svarer til testnumre",
+        "openInbox": "Åbn i Indbakken",
+        "openRouting": "Åbn routingindstillinger"
+      },
+      "behaviour": {
+        "title": "Overdragelse og opfølgning",
+        "letsGo": "AI'en træder til side, når den har overdraget chatten til dit team",
+        "keepsChat": "AI'en beholder chatten, efter at den har overdraget den til dit team",
+        "followUpOn": "følger op på tavse kunder",
+        "followUpOff": "ingen opfølgning",
+        "phrases": "{count, plural, one {# sætning at undgå} other {# sætninger at undgå}}"
+      },
+      "usageLimits": {
+        "title": "4 · Grænser for AI-brug",
+        "description": "Gælder for alle numre i din virksomhedsportefølje.",
+        "noLimit": "Ingen grænse · gælder for hele {portfolio}-porteføljen",
+        "limits": "{count, plural, one {# grænse} other {# grænser}} · gælder for hele {portfolio}-porteføljen",
+        "unknown": "Vi kunne ikke finde dette nummers virksomhedsportefølje",
+        "loadFailed": "Vi kunne ikke indlæse dine forbrugsgrænser.",
+        "noLimitUnnamed": "Ingen grænse · gælder hele din virksomhedskonto",
+        "limitsUnnamed": "{count, plural, one {# grænse} other {# grænser}} · gælder hele din virksomhedskonto"
+      }
+    },
+    "goLive": {
+      "title": "Gå live på en sikker måde",
+      "description": "Prøv først AI'en på din egen telefon. Indtil du vælger “Svar alle”, får andre kunder intet AI-svar; botten svarer dem muligvis omkring 5 minutter senere.",
+      "back": "Tilbage",
+      "next": {
+        "next": "Næste",
+        "doneNext": "Færdig, næste",
+        "itWorks": "Det virker, næste",
+        "turnOn": "Slå til for testnumre",
+        "checkRouting": "Tjek routing",
+        "tryAgain": "Prøv igen",
+        "answerEveryone": "Svar alle",
+        "finish": "Afslut"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Prøv i testchatten",
+          "body": "Spørg om det, kunder plejer at spørge om. Intet bliver sendt til nogen."
+        },
+        "testNumbers": {
+          "title": "Tilføj testnumre",
+          "body": "Tilføj dit eget WhatsApp-nummer (op til 20 personer). I starten får kun disse numre AI-svar."
+        },
+        "routing": {
+          "title": "Tjek routing",
+          "body": "Det er en live ændring at slå til, også for testnumre: ChatbotX holder op med at være den første, der svarer på chats på dette nummer."
+        },
+        "turnOn": {
+          "title": "Slå til for testnumre",
+          "body": "Vi slår AI'en til kun for testnumre og tjekker derefter hos Meta, hvad der er ændret."
+        },
+        "testPhone": {
+          "title": "Besked fra en testtelefon",
+          "body": "Start en ny chat med {phoneNumber} fra en testtelefon.\nTjek, at AI'en svarer, og overtag derefter chatten i Indbakken."
+        },
+        "everyone": {
+          "title": "Svar alle",
+          "body": "AI'en besvarer alle nye chats. Dit team kan stadig overtage i Indbakken."
+        },
+        "confirmReply": {
+          "title": "Bekræft et rigtigt svar",
+          "body": "Send én besked fra en telefon, der ikke er et testnummer, og tjek, at AI'en svarer."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# testnummer} other {# testnumre}} indtil videre"
+      },
+      "routing": {
+        "heading": "Før du slår til · routing på dette nummer lige nu",
+        "answers": "ChatbotX håndterer i øjeblikket:",
+        "noRoles": "ChatbotX er ikke sat op til at håndtere nogen chats på dette nummer.",
+        "escalationHeld": "ChatbotX kan automatisk tage chats tilbage.",
+        "escalationMissing": "ChatbotX kan ikke automatisk tage chats tilbage på dette nummer.",
+        "fix": "Ret i Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX kan ikke tage chats tilbage fra AI'en",
+        "monitoring": "overvågning af svar er ikke tilgængelig",
+        "testList": "testlisten kunne ikke læses"
+      },
+      "warning": {
+        "wontReply": "Kunder uden for testlisten får ikke svar, mens kun-test er slået til ({reasons}). Brug et separat testnummer.",
+        "mayNotReply": "Kunder uden for testlisten får muligvis ikke svar, mens kun-test er slået til ({reasons}). Brug et separat testnummer.",
+        "mayWait": "Kunder uden for testlisten kan vente omkring 5 minutter, før botten svarer."
+      },
+      "verify": {
+        "heading": "Efter du har slået til · hvad der er ændret",
+        "checking": "Tjekker hos Meta…",
+        "failed": "Kunne ikke bekræfte routing – prøv igen.",
+        "lost": "ChatbotX har ikke længere disse tilladelser:",
+        "held": "ChatbotX har stadig disse tilladelser:",
+        "heldNone": "ChatbotX har nu ingen routingtilladelser på dette nummer.",
+        "failedWhy": "Det kan ske, hvis Meta er langsom, eller hvis samtalerouting endnu ikke er sat op for dette nummer. Prøv igen, eller tjek indstillingerne hos Meta."
+      },
+      "everyone": {
+        "locked": "Låst, indtil routing er bekræftet i trin 4.",
+        "payment": "Kunder får først AI-svar, når der er tilføjet en betalingsmetode til Meta Business Agent – en betalingsmetode til beskeder er ikke nok. I WhatsApp Manager: Fakturering og betalinger → Konti → Meta Business Agent-konti.",
+        "openBilling": "Åbn fakturering"
+      }
+    },
+    "audience": {
+      "title": "Hvem AI'en svarer",
+      "description": "Kun nye eller inaktive chats. Dit team kan overtage enhver chat i Indbakken.",
+      "answer": "Svar",
+      "testNumbersOnly": "Kun testnumre",
+      "testNumbersOnlyHint": "Kun dine testnumre får AI-svar; andre kunder får ingen, mens dette er slået til. Ingen betalingsmetode nødvendig.",
+      "everyone": "Alle",
+      "everyoneHint": "Kræver en betalingsmetode til Meta Business Agent i WhatsApp Manager, ellers får kunder ikke AI-svar.",
+      "testNumbers": "Testnumre",
+      "count": "{count} af {max}",
+      "remove": "Fjern {phone}",
+      "addNumber": "Tilføj et WhatsApp-nummer",
+      "addNumberHint": "Inkluder landekoden. Vi formaterer det for dig.",
+      "full": "Listen er fuld. Fjern et nummer for at tilføje et andet.",
+      "alreadyPresent": "{phone} er allerede et testnummer.",
+      "noPhoneNumber": "Kunde uden telefonnummer",
+      "everyoneLocked": "For at svare alle, mens AI'en er slået til, skal du først tjekke routingen."
+    },
+    "behaviour": {
+      "title": "Overdragelse og opfølgning",
+      "description": "Hvordan AI'en overdrager en chat, følger op, og hvad den aldrig siger.",
+      "letGo": "Træd til side efter overdragelsen",
+      "letGoHint": "Når AI'en har overdraget chatten til dit team, træder den til side.",
+      "letGoOffWarning": "AI'en beholder chatten efter overdragelsen; en person skal bruge Overtag i Indbakken.",
+      "handoffMessage": "Overdragelsesbesked",
+      "handoffMessageHint": "Det kunden ser, når AI'en overdrager samtalen.",
+      "handoffMessageOffNote": "Meta gemmer ingen overdragelsesbesked, mens dette er slået fra.",
+      "handoffModes": {
+        "default": "Metas standardbesked",
+        "aiWritten": "Lad AI'en skrive den til hver chat",
+        "custom": "Din egen besked"
+      },
+      "customMessage": "Din overdragelsesbesked",
+      "customMessageRequired": "Skriv den besked, kunden skal se.",
+      "followUp": "Opfølgning",
+      "followUpHint": "Hvis en kunde holder op med at svare, følger AI'en op efter det tidspunkt, du vælger.",
+      "followUpDelay": "Ventetid før opfølgning",
+      "pickDelay": "Vælg et tidspunkt",
+      "followUpDelayRequired": "Vælg, hvor længe der skal ventes, før der følges op.",
+      "delays": {
+        "5m": "Efter 5 minutter",
+        "15m": "Efter 15 minutter",
+        "30m": "Efter 30 minutter",
+        "1h": "Efter 1 time",
+        "2h": "Efter 2 timer",
+        "8h": "Efter 8 timer",
+        "24h": "Efter 24 timer"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# time} other {# timer}}",
+        "minutes": "{count, plural, one {# minut} other {# minutter}}",
+        "seconds": "{count, plural, one {# sekund} other {# sekunder}}"
+      },
+      "currentInterval": "Er i øjeblikket sat til {interval}. Vælg et tidspunkt for at ændre det.",
+      "followUpMessage": "Opfølgningsbesked (valgfri)",
+      "followUpMessagePlaceholder": "Lad feltet stå tomt, så AI'en selv formulerer den.",
+      "followUpOffWarning": "Hvis du slår opfølgning fra, ryddes tidspunkt og besked hos Meta – du skal indstille dem igen næste gang.",
+      "phrases": "Sætninger at undgå",
+      "phrasesHint": "Hvis et svar indeholder en af disse præcise sætninger, sender AI'en ikke det svar.",
+      "addPhrase": "Tilføj en sætning",
+      "removePhrase": "Fjern “{phrase}”",
+      "on": "Til",
+      "off": "Fra"
+    },
+    "usageLimits": {
+      "title": "Grænser for AI-brug",
+      "description": "Angiv, hvor meget AI'en må bruge i en rullende periode.",
+      "portfolioNote": "Gælder for alle numre i virksomhedsporteføljen {name}, ikke kun dette.",
+      "portfolioNoteUnnamed": "Gælder for alle numre i denne virksomhedsportefølje, ikke kun dette.",
+      "limitReached": "Når en grænse nås, afslutter AI'en sit nuværende svar og holder derefter stille op med at svare og overdrager chats til dit team, indtil perioden nulstilles. Meta advarer dig ikke, når det sker.",
+      "noLimit": "Ingen grænse – AI'en kan svare uden loft.",
+      "portfolioUnknown": "Vi kunne ikke finde dette nummers virksomhedsportefølje, så grænser kan ikke vises.",
+      "units": {
+        "aiReplies": "AI-svar pr. chat",
+        "tokens": "AI-forbrug (hele virksomhedskontoen)"
+      },
+      "hints": {
+        "aiReplies": "Tælles pr. chat: Hver kundechat kan højst få {limit, number} AI-svar i enhver rullende periode på {days, plural, one {en dag} other {# dage}}.",
+        "tokens": "Tælles på tværs af hele din virksomhedskonto: højst {limit, number} enheder AI-forbrug i en løbende periode på {days, plural, one {en dag} other {# dage}}."
+      },
+      "window": "{days, plural, one {# dag} other {# dage}}",
+      "count": "Hvad der skal tælles",
+      "limit": "Grænse",
+      "every": "Hver",
+      "remove": "Fjern grænse {number}",
+      "period": "Begræns til en kampagneperiode (valgfrit)",
+      "periodHint": "Start- og slutdato; perioden må ikke være længere end tidsvinduet. Datoer bruger WhatsApp-kontoens tidszone.",
+      "startDate": "Startdato",
+      "endDate": "Slutdato",
+      "add": "Tilføj en grænse",
+      "save": "Gem grænser",
+      "changedElsewhere": "Grænserne blev ændret et andet sted (for eksempel i WhatsApp Manager). Indlæs dem igen, før du gemmer.",
+      "reload": "Indlæs igen",
+      "changedWhileSaving": "Grænserne blev ændret, mens du gemte – gennemgå dem.",
+      "issues": {
+        "limitInvalid": "Grænsen skal være 1 eller mere.",
+        "periodIncomplete": "Angiv både en start- og en slutdato, eller ingen af dem.",
+        "periodOrder": "Slutdatoen ligger før startdatoen.",
+        "periodTooLong": "Perioden må ikke være længere end tidsvinduet.",
+        "duplicate": "En anden grænse tæller allerede det samme i samme tidsvindue og periode."
+      },
+      "summary": "{limit, number} pr. {days, plural, one {dag} other {# dage}}"
+    },
+    "websites": {
+      "title": "Websteder",
+      "description": "AI'en læser disse sider og holder dem opdateret. Læsning kan tage flere minutter.",
+      "address": "Webstedets adresse",
+      "crawlLabel": "Hvilke sider der skal læses",
+      "wholeSite": "Hele webstedet",
+      "onlyThesePages": "Kun disse sider",
+      "pageAddresses": "Sideadresser",
+      "onePerLine": "Én adresse pr. linje.",
+      "skipTitle": "Spring nogle sider over (valgfrit)",
+      "onlyAddressContains": "Læs kun sider, hvis adresse indeholder…",
+      "skipAddressContains": "Spring sider over, hvis adresse indeholder…",
+      "onlySubdomains": "Læs kun disse underdomæner",
+      "skipSubdomains": "Spring disse underdomæner over",
+      "skipHint": "Én pr. linje, for eksempel /blog eller /admin. Sider, hvis adresse indeholder det, matches.",
+      "rules": "Kun https-adresser på det offentlige internet.",
+      "savingRestarts": "Når du gemmer, starter læsningen forfra.",
+      "add": "Tilføj websted",
+      "editWebsite": "Rediger websted",
+      "removeWebsite": "Fjern websted",
+      "readAgo": "læst {time}",
+      "status": {
+        "waitingToStart": "Venter på at starte",
+        "reading": "Læser… det kan tage flere minutter",
+        "stillReading": "Læser stadig efter 1 time — tjek at siden er offentlig",
+        "ready": "Klar – {count, plural, one {# side} other {# sider}}",
+        "readyNoData": "Læst, men intet brugbart fundet – tjek, at siden har tekst",
+        "failed": "Vi kunne ikke læse dette websted. Tjek, at adressen kan åbnes i en browser, og tryk derefter på Prøv igen.",
+        "unknown": "Vi kan ikke sige det endnu – tjek igen senere"
+      },
+      "errors": {
+        "addressInvalid": "Det er ikke en webstedsadresse. Tjek den, og prøv igen.",
+        "addressNotHttps": "Kun https-adresser kan læses. Ret http:// til https://.",
+        "addressCredentials": "Fjern brugernavn og adgangskode fra adressen.",
+        "pagesRequired": "Tilføj mindst én sideadresse."
+      },
+      "technicalDetails": "Tekniske detaljer"
+    },
+    "files": {
+      "title": "Filer",
+      "description": "Prislister, vejledninger og politikker, som AI'en kan læse. PDF, Word eller billeder, op til {size} MB hver.",
+      "dropZone": "Slip en fil her, eller vælg en",
+      "uploading": "Uploader · {percent}%",
+      "added": "Tilføjet",
+      "addedOutside": "Tilføjet uden for ChatbotX",
+      "sending": "Sender til Meta…",
+      "sendingStale": "Sender til Meta… behandles stadig – tjek senere",
+      "notSure": "Vi er ikke sikre på, at dette nåede frem til Meta. Tjek, før du prøver igen.",
+      "checkStatus": "Tjek status",
+      "uploadAgain": "Upload igen",
+      "secondCopyWarning": "kan tilføje en ekstra kopi",
+      "removeFile": "Fjern fil",
+      "dismiss": "Afvis",
+      "footerNote": "“Tilføjet” betyder, at Meta har filen. Meta oplyser ikke, hvornår den er færdig med at læse den – prøv et spørgsmål i testchatten.",
+      "errors": {
+        "unknown": "Denne fil kunne ikke tilføjes. Upload den igen.",
+        "unsupportedType": "Kun PDF-, Word- eller billedfiler kan tilføjes. Vælg en anden fil.",
+        "tooLarge": "Denne fil er større end {size} MB. Vælg en mindre.",
+        "uploadFailed": "Filen blev ikke færdig med at uploade. Tjek din forbindelse, og prøv igen.",
+        "targetUnavailable": "Meta var ikke tilgængelig, da vi forsøgte at sende denne fil. Upload den igen om et par minutter.",
+        "retriesExhausted": "Vi forsøgte flere gange at sende denne fil til Meta, men det lykkedes ikke. Upload den igen senere.",
+        "fileChanged": "Filen blev ændret under upload. Gør dig færdig med at redigere den, og upload den derefter igen.",
+        "expired": "Uploaden tog for lang tid og udløb. Upload filen igen.",
+        "objectMissing": "Filen blev ikke færdig med at uploade. Upload den igen.",
+        "sizeMismatch": "Filen, der ankom, havde ikke den forventede størrelse. Upload den igen.",
+        "fileTooLarge": "Denne fil er større end {size} MB. Brug en mindre fil.",
+        "contentRejected": "Meta accepterede ikke denne fil. Tjek, at typen passer til navnet (en PDF skal ende på .pdf), og upload den igen.",
+        "accessDenied": "Meta tillod ikke ChatbotX at tilføje filer til dette nummer. Tilslut WhatsApp igen, og upload derefter igen.",
+        "notReady": "Dette nummer er ikke klar til filer endnu. Gør opsætningen af AI-agenten færdig, og upload derefter igen."
+      },
+      "tryAgain": "Prøv igen"
+    },
+    "connections": {
+      "title": "Forbind din egen API",
+      "description": "Til udviklere: Lad AI'en kalde dine systemer, f.eks. til ordrestatus eller bookinger.",
+      "new": "Ny forbindelse",
+      "close": "Luk",
+      "errors": "Fejl",
+      "refresh": "Opdater handlinger",
+      "replaceKey": "Udskift nøgle",
+      "checkAgain": "Tjek igen",
+      "managed": "Administreres af ChatbotX",
+      "managedHint": "Skrivebeskyttet her. Ret det under “Din ChatbotX-butik”.",
+      "expiredHint": "Udskift API-nøglen for at forbinde igen.",
+      "oauthSet": "OAuth-legitimationsoplysninger er angivet. “Forbundet” beviser ikke, at login virker, så kør en test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP-server",
+      "mcpReading": "MCP-server · læser handlinger…",
+      "mcpReady": "MCP-server · {count, plural, one {# handling fundet} other {# handlinger fundet}}",
+      "lastRefreshed": "sidst opdateret {when}",
+      "mcpRefreshFailed": "Kunne ikke opdatere handlingerne.",
+      "mcpRefreshFailedKept": "Kunne ikke opdatere – bruger stadig {count, plural, one {# tidligere handling} other {# tidligere handlinger}}.",
+      "status": {
+        "active": "Forbundet",
+        "pendingOauth": "Venter på login",
+        "expired": "Nøglen er udløbet",
+        "error": "Fejl"
+      },
+      "auth": {
+        "none": "Intet login",
+        "apiKey": "API-nøgle",
+        "oauth": "OAuth",
+        "other": "Andet login"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Ny forbindelse",
+      "titleEdit": "Rediger forbindelse",
+      "name": "Navn",
+      "nameHint": "Kun bogstaver, tal og _",
+      "type": "Type",
+      "typeHint": "HTTP API: Du beskriver hver handling. MCP-server: Handlingerne findes automatisk.",
+      "typeLocked": "Kan ikke ændres efter oprettelsen",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP-server"
+      },
+      "description": "Hvad den gør (AI'en læser dette)",
+      "baseUrl": "Basis-URL",
+      "baseUrlHint": "Kun https på det offentlige internet",
+      "managed": "Denne forbindelse administreres af ChatbotX. Ret den under “Din ChatbotX-butik”.",
+      "close": "Luk",
+      "delete": "Slet forbindelse",
+      "deleteTitle": "Slet {name}?",
+      "deleteDescription": "AI'en holder op med at kalde denne API, og dens handlinger fjernes. Dette kan ikke fortrydes.",
+      "issues": {
+        "nameInvalid": "Brug bogstaver, tal og enkelte understregninger i navnet, ikke i begyndelsen eller slutningen.",
+        "descriptionRequired": "Beskriv, hvad forbindelsen gør.",
+        "baseUrlNotHttps": "Basis-URL'en skal starte med https://.",
+        "injectionIncomplete": "Angiv feltnavnet for kundens login."
+      },
+      "signIn": {
+        "title": "Login",
+        "apiKey": "API-nøgle · {keys}",
+        "oauth": "OAuth-klientoplysninger",
+        "oauthSet": "OAuth-legitimationsoplysninger er angivet",
+        "none": "Intet login",
+        "other": "En anden type login",
+        "replace": "Udskift legitimationsoplysninger…",
+        "saveCredentials": "Gem legitimationsoplysninger"
+      },
+      "credentials": {
+        "kind": "Logintype",
+        "kinds": {
+          "apiKey": "API-nøgle",
+          "oauth": "OAuth-klientoplysninger",
+          "none": "Ingen"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Formular",
+          "json": "JSON"
+        },
+        "sendIn": "Send i",
+        "keyName": "Navn",
+        "prefix": "Præfiks",
+        "keyValue": "Værdi",
+        "newValue": "Ny værdi",
+        "addKey": "Tilføj nøgle",
+        "removeKey": "Fjern nøgle {position}",
+        "tokenUrl": "Token-URL",
+        "clientId": "Klient-id",
+        "clientSecret": "Klienthemmelighed",
+        "scopes": "Scopes (adskilt af mellemrum)",
+        "contentType": "Format for tokenanmodning",
+        "replaceWarning": "Dette erstatter alle nøgler for denne forbindelse. Enhver nøgle, du ikke angiver her, fjernes.",
+        "replaceOauthWarning": "Dette erstatter det gemte klient-id og den gemte hemmelighed.",
+        "issues": {
+          "keyIncomplete": "Hver nøgle skal have et navn og en værdi.",
+          "keyHidden": "Angiv den rigtige nøgle. Skjulte værdier kan ikke sendes.",
+          "oauthIncomplete": "Angiv token-URL, klient-id og klienthemmelighed.",
+          "tokenUrlNotHttps": "Token-URL'en skal starte med https://."
+        }
+      },
+      "advanced": {
+        "title": "Avanceret",
+        "requiresCertificate": "Tjenesten kræver et klientcertifikat",
+        "certificateSummary": "Klientcertifikat: {subject} · udløber {expires}",
+        "addCertificate": "Tilføj certifikat…",
+        "replaceCertificate": "Udskift certifikat…",
+        "saveCertificate": "Gem certifikat",
+        "certificateInvalid": "Indsæt certifikatet og nøglen som PEM-tekst, der starter med -----BEGIN.",
+        "clientCertificate": "Klientcertifikat",
+        "clientKey": "Privat nøgle",
+        "caCertificate": "Certifikatudsteder (valgfrit)",
+        "loadFile": "Indlæs {name} fra en fil",
+        "userAuth": "Videregiv kundens login til din API",
+        "injectionLocation": "Hvor loginnet placeres",
+        "injectionField": "Feltnavn",
+        "injectionPrefix": "Præfiks",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Sti",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Handlinger",
+        "add": "Tilføj handling",
+        "edit": "Rediger {name}",
+        "remove": "Slet {name}",
+        "removeTitle": "Slet handlingen {name}?",
+        "removeDescription": "AI'en kan ikke længere bruge denne handling."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Ny handling",
+      "titleEdit": "Handling: {name}",
+      "subtitle": "Forbindelse {name} · AI'en afgør ud fra beskrivelsen, hvornår den skal bruges",
+      "name": "Navn",
+      "description": "Hvornår den skal bruges",
+      "method": "Metode",
+      "path": "Sti",
+      "addPlaceholder": "Tilføj {name} som input",
+      "inputs": "Input",
+      "addInput": "Tilføj input",
+      "inputName": "Inputnavn",
+      "inputWhere": "Hvor {name} placeres",
+      "inputType": "Type for {name}",
+      "removeInput": "Fjern input {name}",
+      "required": "Påkrævet",
+      "requiredOf": "{name} er påkrævet",
+      "requiresUserAuth": "Kræver, at kunden er logget ind",
+      "advanced": "Avanceret (angives via API'en)",
+      "responseShaping": "Svarbehandling: {count, plural, one {# trin} other {# trin}} · skrivebeskyttet her, bevares, når du gemmer.",
+      "signInAction": "Trin til kundens login · skrivebeskyttet her, bevares, når du gemmer.",
+      "save": "Gem handling",
+      "types": {
+        "string": "Tekst",
+        "integer": "Heltal",
+        "number": "Tal",
+        "boolean": "Ja / nej"
+      },
+      "where": {
+        "path": "Sti",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Værdien for {name} kommer fra",
+        "agent": "AI'en spørger kunden",
+        "fixed": "Fast værdi",
+        "conversation": "Fra samtalen: {field}",
+        "fixedValue": "Fast værdi for {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "kundens telefonnummer",
+        "customerPhoneNational": "kundens telefonnummer (national format)",
+        "customerIdentityHash": "kunde-id (hashet)",
+        "currentStatusId": "aktuel chatstatus",
+        "customerBsuid": "kundens WhatsApp-bruger-id",
+        "customerMessage": "kundens besked",
+        "whatsappConversationId": "WhatsApp-chat-id",
+        "whatsappMessageId": "WhatsApp-besked-id",
+        "instagramUserId": "Instagram-kunde-id",
+        "instagramConversationId": "Instagram-chat-id",
+        "requestId": "anmodnings-id"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "JSON-felter med indlejrede grupper og lister. Grupper og lister kan ikke have en fast værdi.",
+        "addField": "Tilføj felt",
+        "fieldName": "Feltnavn",
+        "unnamed": "felt",
+        "object": "Gruppe af felter",
+        "array": "Liste",
+        "listItems": "Hvert element på listen",
+        "typeOf": "Type for {name}",
+        "descriptionOf": "Hvad {name} er",
+        "descriptionPlaceholder": "Hvad det er (AI'en læser dette)",
+        "requiredOf": "{name} er påkrævet",
+        "removeField": "Fjern feltet {name}"
+      },
+      "issues": {
+        "nameRequired": "Giv handlingen et navn.",
+        "descriptionRequired": "Angiv, hvornår handlingen skal bruges.",
+        "pathMustStartWithSlash": "Stien skal starte med /.",
+        "placeholderWithoutInput": "Stien har {name} i tuborgklammer, men der er intet input med det navn.",
+        "inputWithoutPlaceholder": "Stiinputtet {name} står ikke i stien. Skriv det som {name} i tuborgklammer.",
+        "inputNameRequired": "Hvert input skal have et navn.",
+        "inputNameDuplicate": "To inputs hedder {name}.",
+        "fixedValueInvalid": "Den faste værdi for {name} passer ikke til dens type."
+      },
+      "test": {
+        "title": "Test denne handling",
+        "run": "Kør test",
+        "sample": "Eksempel – i rigtige chats kommer dette fra samtalen ({field})",
+        "fixed": "Fastlagt af handlingen",
+        "booleanPlaceholder": "true eller false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Du har ændringer, der ikke er gemt. Testen kører den gemte handling.",
+        "missing": "Udfyld {name}, før du tester.",
+        "notInteger": "{name} skal være et heltal.",
+        "notNumber": "{name} skal være et tal.",
+        "notBoolean": "{name} skal være true eller false.",
+        "notJson": "{name} skal være gyldig JSON.",
+        "answered": "Din API svarede {status}",
+        "answeredNoStatus": "Din API svarede",
+        "failed": "Din API fejlede: {message}",
+        "unknown": "Vi kunne ikke bekræfte resultatet – der blev ikke prøvet igen. Tjek din API, før du kører igen.",
+        "truncated": "Svaret blev afkortet.",
+        "sensitive": "Resultater kan indeholde kundedata. De gemmes ikke."
+      }
+    },
+    "logs": {
+      "title": "Logs · {name}",
+      "description": "Kald, AI'en har foretaget til din API i rigtige samtaler.",
+      "summary": "Oversigt",
+      "events": "Hændelser",
+      "range": "Tidsrum",
+      "ranges": {
+        "day": "Seneste 24 timer",
+        "week": "Seneste 7 dage"
+      },
+      "calls": "Kald",
+      "succeeded": "Lykkedes",
+      "slowest": "Langsomste 5 %",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# gang} other {# gange}}",
+      "unknownFailure": "Ukendt fejl",
+      "empty": "Ingen kald i denne periode.",
+      "truncated": "Beskeden blev afkortet.",
+      "lagNote": "Seneste kald og testkørsler vises muligvis ikke her endnu. Se resultatet af en test i handlingseditoren."
+    },
+    "confirmRemove": {
+      "title": "Fjern “{name}”?",
+      "description": "Det fjernes fra AI'en med det samme og kan ikke fortrydes.",
+      "confirm": "Fjern"
     }
   }
 }

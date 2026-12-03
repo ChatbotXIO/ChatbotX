@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} palautti tämän keskustelun sinulle",
       "selfHandling": "Hoidat nyt tätä keskustelua",
       "takenOver": "Otit tämän keskustelun hoitaaksesi",
+      "botTookOver": "Botti otti tämän keskustelun hoitaakseen",
       "released": "Keskustelu vapautettu",
-      "passed": "Keskustelu siirretty eskalointikumppanille",
+      "passed": "Keskustelu siirrettiin toiselle sovellukselle",
       "serviceRejected": "Viestiä ei lähetetty: {owner} käsittelee tätä keskustelua"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Vain työtilan pääkäyttäjät voivat muuttaa tätä.",
     "done": "Valmis",
     "checkAgain": "Tarkista uudelleen",
-    "note": "Kun agentti on käytössä, Meta AI vastaa uusiin keskusteluihin ensin. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa. Tiedostot, verkkosivustot ja lisäasetukset pysyvät <manager>WhatsApp Managerissa</manager>.",
+    "note": "Kun tämä on päällä, Meta AI vastaa uusiin keskusteluihin ensin. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa. Laskutusta ja reititystä hallitaan <manager>WhatsApp Managerissa</manager>.",
     "status": {
-      "live": "Käytössä",
       "off": "Pois päältä",
-      "testNumbers": "Vain testinumerot",
-      "liveDescription": "Vastaa asiakkaille tässä numerossa. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa.",
-      "offDescription": "Määritetty ja testattu, mutta ei vielä vastaa asiakkaille. Ota käyttöön, kun vastaukset tuntuvat hyviltä.",
-      "testNumbersDescription": "Vastaa vain testinumeroille. Ota käyttöön vastataksesi kaikille asiakkaille.",
-      "progress": "{done}/4 valmiina",
-      "goLive": "Ota käyttöön",
-      "turnOff": "Poista käytöstä"
+      "turnOff": "Poista käytöstä",
+      "onTestNumbers": "Päällä · vain testinumerot",
+      "onEveryone": "Päällä · kaikille",
+      "essentials": "Perusasiat valmiina: {done} / {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI ei ole käytettävissä tässä numerossa",
         "reason": "Meta kertoo: ”{reason}”",
-        "noReason": "Meta ei vielä tarjoa Meta AI:ta tälle numerolle."
+        "noReason": "Meta ei tarjoa Meta AI:ta tälle numerolle juuri nyt. Asetuksissasi ei ole vikaa. Tarkista myöhemmin uudelleen.",
+        "technicalDetails": "Tekniset tiedot"
       },
       "noAccess": {
         "title": "Meta AI:hin ei saada yhteyttä tässä numerossa",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Meta AI -agentin lataaminen epäonnistui",
         "description": "Meta ei vastannut. Yritä hetken kuluttua uudelleen."
+      },
+      "missingEssentials": "Lisää alla olevat perustiedot, jotta tekoäly osaa vastata hyvin. Voit jo kokeilla testikeskustelua.",
+      "offReady": "Valmis kokeiltavaksi. Esitä sille muutama kysymys testikeskustelussa.",
+      "offTried": "Lisää seuraavaksi oma puhelimesi, jotta voit kokeilla sitä oikeassa WhatsAppissa.",
+      "offWithTesters": "{count, plural, one {# testinumero lisätty} other {# testinumeroa lisätty}}. Ota käyttöön, niin tekoäly vastaa vain niille.",
+      "onTestNoTesters": "Päällä, mutta testinumeroita ei ole vielä — kukaan ei saa tekoälyn vastauksia.",
+      "onTest": "Vastaa {count, plural, one {# testinumerollesi} other {# testinumerollesi}}. Tekoäly ei vastaa kenellekään muulle.",
+      "onTestMember": "Vastaa {count, plural, one {# testinumerolle} other {# testinumerolle}}.",
+      "onEveryone": "Vastaa kaikille. Lähetä testiviesti varmistaaksesi, että vastaukset tulevat perille. Tiimisi voi ottaa keskustelun hoitaakseen Inboxissa.",
+      "instructionsInReview": "Meta tarkistaa ohjeesi. Voit kokeilla testikeskustelua sillä välin.",
+      "onTestUnknownCount": "Vastaa testinumeroihisi. Tekoäly ei vastaa kenellekään muulle.",
+      "preparingStale": {
+        "title": "Meta valmistelee vielä",
+        "description": "Meta kestää tavallista kauemmin. Tarkista uudelleen minuutin kuluttua."
       }
     },
     "checklist": {
-      "title": "Mitä agentti tietää",
-      "description": "Metan tekoäly vastaa vain sen perusteella, mitä lisäät tänne.",
       "businessInfo": {
         "title": "Yrityksen tiedot",
         "empty": "Kerro agentille, mikä yrityksesi on ja mitä se tekee",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# ohje} other {# ohjetta}}",
         "active": "{count} aktiivista",
         "inReview": "{count} tarkistettavana",
-        "blocked": "{count} estetty"
+        "blocked": "{count} estetty",
+        "inReviewHelp": "Meta tarkistaa sen. Se voi kestää hetken; kokeile testikeskustelua sillä välin.",
+        "blockedHelp": "Meta esti sen. Muokkaa sitä ja poista yksityiset tiedot, kuten puhelinnumerot tai tunnukset."
       },
       "storeConnection": {
-        "title": "Kauppayhteys",
-        "notConnected": "Valinnainen · anna agentin hakea tuotteesi ja aukioloaikasi",
-        "connecting": "Yhdistetään…",
-        "connected": "Yhdistetty · tuotteet ja aukioloajat",
-        "failed": "Viimeisin yhdistämisyritys epäonnistui",
-        "disconnecting": "Katkaistaan yhteyttä…"
+        "title": "Kauppayhteys"
       }
     },
     "testChat": {
       "title": "Kokeile agenttiasi",
       "description": "Maksuton. Ei koskaan lähetetä asiakkaille.",
       "newChat": "Uusi keskustelu",
+      "newChatConfirm": {
+        "title": "Aloitetaanko uusi keskustelu?",
+        "description": "Tämä keskustelu tyhjennetään.",
+        "confirm": "Aloita uusi keskustelu"
+      },
       "inputLabel": "Kirjoita viesti asiakkaana",
       "placeholder": "Kysy kuten asiakas kysyisi…",
       "starterHours": "Mitkä ovat aukioloaikanne?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Viimeisen kysymyksen kohdalla agentti siirtäisi keskustelun tiimillesi: tietoja puuttuu.",
       "handoverOther": "Viimeisen kysymyksen kohdalla agentti siirtäisi keskustelun tiimillesi.",
       "addBusinessInfo": "Lisää se yrityksen tietoihin",
-      "noReply": "Agentti päätti olla vastaamatta: {reason}"
+      "steps": {
+        "title": "Miksi tekoäly vastasi näin?",
+        "model": "Mietti vastausta",
+        "tool": "Käytti: {toolName}",
+        "toolWithStatus": "Käytti: {toolName} — {status}",
+        "statusSuccess": "onnistui",
+        "statusError": "epäonnistui",
+        "statusTimeout": "aikakatkaistiin",
+        "seconds": "{seconds} s",
+        "totalSeconds": "yhteensä {seconds} s",
+        "technicalDetails": "Tekniset tiedot",
+        "rawToolName": "Metan antama työkalun nimi",
+        "toolInput": "Toiminnon syöte",
+        "toolOutput": "Toiminnon tulos",
+        "modelOutput": "Mallin vastauksen esikatselu",
+        "turnId": "vuoro {turnId}",
+        "truncated": "Osa tekstistä leikattiin, koska se oli liian pitkä.",
+        "unavailable": "Tämän vastauksen tietoja ei ole saatavilla.",
+        "seeAll": "Näytä kaikki tämän keskustelun vaiheet",
+        "checkAgain": "Tarkista uudelleen",
+        "loadMore": "Näytä lisää"
+      },
+      "components": {
+        "previewLabel": "Esikatselu — ei klikattavissa",
+        "technicalDetails": "Tekniset tiedot",
+        "catalog": "Tuoteluettelo",
+        "image": "Kuva",
+        "video": "Video",
+        "document": "Asiakirja",
+        "flow": "Avaa WhatsApp-lomakkeen",
+        "unsupported": "Esikatselu ei ole saatavilla",
+        "product": "Tuote",
+        "productCount": "{count, plural, one {# tuote} other {# tuotetta}}",
+        "technical": {
+          "id": "Komponentin tunnus",
+          "host": "Linkin isäntä",
+          "imageHost": "Kuvan isäntä",
+          "flowId": "Flow-tunnus",
+          "productIds": "Tuotetunnukset",
+          "originalType": "Metan lähettämä tyyppi"
+        }
+      },
+      "noReplyReasons": {
+        "title": "Tekoäly ei vastannut.",
+        "handedOver": "Se luovutti keskustelun tiimillesi, joten se lopetti vastaamisen.",
+        "generic": "Se päätti olla vastaamatta tähän viestiin.",
+        "startNewChat": "Aloita uusi keskustelu testataksesi uudelleen"
+      },
+      "addFaqHint": "Korjaa tämä lisäämällä UKK tai ohje, joka kattaa tämän kysymyksen."
     },
     "businessInfo": {
       "title": "Yrityksen tiedot",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Annetaanko Meta AI:n vastata asiakkaille?",
-      "description": "Meta AI vastaa tämän numeron uusiin keskusteluihin. Keskustelut, joissa tiimisi on parhaillaan mukana, pysyvät teillä.",
-      "descriptionForNumber": "Meta AI vastaa numeron <phone>{phoneNumber}</phone> <strong>uusiin</strong> keskusteluihin. Keskustelut, joissa tiimisi on parhaillaan mukana, pysyvät teillä.",
-      "takeOver": "Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa.",
       "visible": "Näet Meta AI:n keskustelut Inboxissa.",
       "notVisible": "Et näe Meta AI:n keskusteluja Inboxissa, ennen kuin ihmistä tarvitaan.",
       "turnOnVisibility": "Ota näkyvyys käyttöön Business Suitessa",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → tilisi → Conversation routing",
-      "pauses": "Flow-automaatiot, avainsanat ja tekoälyagentti pysähtyvät keskusteluissa, joita Meta AI hoitaa. Joukkolähetykset lähtevät edelleen.",
-      "billing": "Meta laskuttaa yritystä tekoälykeskusteluista.",
-      "payment": "Meta tarvitsee maksutavan, ennen kuin tekoäly voi vastata kaikille.",
+      "payment": "Meta kieltäytyi ottamasta tekoälyä käyttöön kaikille. Tämä tarkoittaa yleensä, ettei Meta Business Agent -tilillä ole maksutapaa. Lisää sellainen (Laskutus ja maksut → Tilit → Meta Business Agent -tilit) ja tarkista keskustelujen reititys.",
       "addBilling": "Lisää Meta Billingissä",
-      "routing": "Valitse Meta Business Agent tämän numeron pääasialliseksi vastaajaksi.",
+      "routing": "Valitse Meta Business Agent vastaamaan ensimmäisenä tähän numeroon.",
       "review": "Meta tarkistaa agenttia vielä. Yritä uudelleen, kun tarkistus on valmis.",
       "openBusinessSuite": "Avaa Business Suite",
-      "afterFixing": "Kun olet korjannut asian Metassa, paina Ota käyttöön uudelleen."
+      "afterFixing": "Kun olet korjannut asian Metassa, paina uudelleen ”{action}”."
     },
     "disable": {
       "title": "Poistetaanko Meta AI käytöstä?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta on voinut tallentaa tämän muutoksen, mutta sitä ei voitu vahvistaa. Lataa sivu uudelleen ja tarkista tilanne ennen uutta yritystä.",
       "businessInfoReset": "Meta tyhjensi yritystietosi kenttää poistettaessa eikä pystynyt tallentamaan loppuja takaisin. Syötä ne uudelleen.",
       "conflict": "Meta muutti tätä samaan aikaan. Yritä uudelleen.",
-      "paymentRequired": "Meta tarvitsee maksutavan, ennen kuin tekoäly voi vastata kaikille.",
-      "routingSetupRequired": "Valitse Metassa Meta Business Agent tämän numeron pääasialliseksi vastaajaksi.",
+      "paymentRequired": "Meta kieltäytyi ottamasta tekoälyä käyttöön kaikille. Tämä tarkoittaa yleensä, ettei Meta Business Agent -tilillä ole maksutapaa. Lisää sellainen (Laskutus ja maksut → Tilit → Meta Business Agent -tilit) ja tarkista keskustelujen reititys.",
+      "routingSetupRequired": "Valitse Metassa Meta Business Agent vastaamaan ensimmäisenä tähän numeroon.",
       "reviewRequired": "Meta tarkistaa agenttia vielä. Yritä uudelleen, kun tarkistus on valmis.",
-      "storeEmpty": "Lisää ensin kauppaasi vähintään yksi tuote."
+      "storeEmpty": "Lisää ensin kauppaasi vähintään yksi tuote.",
+      "budgetChanged": "Rajat muuttuivat muualla. Lataa ne uudelleen ja yritä uudelleen.",
+      "budgetInvalid": "Nämä rajat eivät kelpaa. Tarkista jokainen rivi.",
+      "connectorManaged": "ChatbotX hallinnoi tätä yhteyttä, joten sitä ei voi muuttaa täällä.",
+      "fileChanged": "Tiedosto muuttui lähetyksen jälkeen. Lähetä se uudelleen.",
+      "fileTooLarge": "Tiedosto on yli 100 Mt.",
+      "fileTypeUnsupported": "Meta ei hyväksy tämän tyyppistä tiedostoa.",
+      "nameTaken": "Samanniminen yhteys tai toiminto on jo olemassa.",
+      "testNumbersFull": "Testilista on täynnä. Poista numero, jotta voit lisätä toisen.",
+      "tooManyUploads": "Liian monta lähetystä on kesken. Odota, että yksi valmistuu.",
+      "unexpectedResponse": "Meta vastasi tavalla, jota emme voineet lukea. Yritä hetken kuluttua uudelleen.",
+      "uploadNotFound": "Tätä lähetystä ei ole enää olemassa. Lähetä tiedosto uudelleen.",
+      "workspaceDeletionStarted": "Tämä työtila poistetaan parhaillaan."
+    },
+    "optional": "Valinnainen",
+    "adminOnlyNote": "Vain pääkäyttäjät voivat muuttaa tätä",
+    "actions": {
+      "addBusinessInfo": "Lisää yritystiedot",
+      "addFaqs": "Lisää UKK",
+      "addInstructions": "Lisää ohjeet",
+      "tryTestChat": "Kokeile testikeskustelussa",
+      "addPhoneAsTestNumber": "Lisää oma puhelimesi testinumeroksi",
+      "turnOnForTestNumbers": "Ota käyttöön testinumeroille",
+      "addTestNumber": "Lisää testinumero",
+      "messageFromTestPhone": "Lähetä viesti yritykselle testipuhelimesta",
+      "answerEveryone": "Vastaa kaikille",
+      "editInstructions": "Muokkaa ohjeita"
+    },
+    "setup": {
+      "change": "Muuta",
+      "toggleSection": "Näytä tai piilota tämä osio",
+      "unavailable": "Tämän tarkistus ei onnistunut juuri nyt",
+      "pills": {
+        "done": "Valmis",
+        "toDo": "Tehtävä",
+        "none": "Ei mitään",
+        "unknown": "Tuntematon",
+        "connected": "Yhdistetty",
+        "connecting": "Yhdistetään…",
+        "disconnecting": "Katkaistaan yhteyttä…",
+        "failed": "Epäonnistui",
+        "notConnected": "Ei yhdistetty",
+        "reading": "Luetaan…",
+        "stillReading": "Luetaan yhä",
+        "ready": "Valmis",
+        "problem": "Ongelma",
+        "needsAttention": "Vaatii huomiota",
+        "off": "Pois päältä",
+        "testOnly": "Vain testi",
+        "everyone": "Kaikki",
+        "flagged": "{count} tarkistettavana",
+        "default": "Oletus",
+        "customised": "Muokattu",
+        "inReview": "Tarkistettavana",
+        "blocked": "Estetty"
+      },
+      "knows": {
+        "title": "1 · Mitä tekoäly tietää",
+        "description": "Se vastaa vain sen perusteella, mitä lisäät tähän."
+      },
+      "canDo": {
+        "title": "2 · Mitä tekoäly osaa tehdä",
+        "description": "Anna sen hakea asiakkaille tietoja."
+      },
+      "answers": {
+        "title": "3 · Kenelle tekoäly vastaa",
+        "description": "Aloita omalla puhelimellasi ja avaa se sitten kaikille."
+      },
+      "files": {
+        "title": "Tiedostot",
+        "added": "{count} lisätty",
+        "summary": "{count, plural, one {# tiedosto lisätty} other {# tiedostoa lisätty}}",
+        "empty": "Hinnastot, oppaat ja käytännöt, joita tekoäly voi lukea"
+      },
+      "websites": {
+        "title": "Verkkosivustot",
+        "summary": "{count, plural, one {# sivusto} other {# sivustoa}}",
+        "readingNote": "lukeminen voi kestää useita minuutteja",
+        "stillReadingNote": "yli 1 tunti — tarkista, että sivusto on julkinen",
+        "failedNote": "{count} ei voitu lukea",
+        "empty": "Anna tekoälyn lukea verkkosivustosi"
+      },
+      "store": {
+        "title": "ChatbotX-kauppasi",
+        "connected": "Tuotteet, varasto ja aukioloajat · tilaukset ja yhteystiedot pysyvät yksityisinä",
+        "connecting": "Yhdistetään…",
+        "disconnecting": "Katkaistaan yhteyttä…",
+        "failed": "Viimeisin yhteysyritys epäonnistui",
+        "notConnected": "Anna tekoälyn hakea tuotteesi ja aukioloaikasi",
+        "stale": "Yhdistäminen Metassa on vielä kesken. Tarkista uudelleen minuutin kuluttua."
+      },
+      "connections": {
+        "title": "Yhdistä oma API (kehittäjille)",
+        "empty": "Anna tekoälyn kutsua omia järjestelmiäsi, esimerkiksi tilauksen tilaa tai varauksia",
+        "summary": "{count, plural, one {# yhteys} other {# yhteyttä}}",
+        "problems": "{count} vaatii huomiota"
+      },
+      "audience": {
+        "title": "Vastaukset",
+        "everyone": "Kaikki",
+        "testNumbers": "Vain testinumerot ({count})",
+        "testNumbersUnknown": "Vain testinumerot",
+        "offWithTesters": "Vain testinumerot ({count}), kun käytössä",
+        "offNobody": "Ei kukaan — tekoäly on pois päältä"
+      },
+      "noReply": {
+        "title": "Vastausta ei näkynyt",
+        "autoTaken": "Botti otti hoitaakseen {count, plural, one {# keskustelun} other {# keskustelua}} viimeisen 7 päivän aikana",
+        "flagged": "{count, plural, one {# keskustelu tarvitsee} other {# keskustelua tarvitsee}} ihmisen (botti ei voinut ottaa takaisin)",
+        "pending": "{count, plural, one {# asiakas odottaa} other {# asiakasta odottaa}} vastausta (alle 5 minuuttia)",
+        "allClear": "Jokainen testilistan ulkopuolinen asiakas sai vastauksen",
+        "allClearEveryone": "Yksikään asiakas ei odota vastausta",
+        "monitoringUnavailable": "Emme näe, saivatko testilistan ulkopuoliset asiakkaat vastauksen. ChatbotX:n täytyy pystyä ottamaan keskustelut takaisin ja näkemään ne: tarkista keskustelujen reititys Metassa.",
+        "idle": "Tarkistetaan vain, kun tekoäly vastaa pelkästään testinumeroihin",
+        "openInbox": "Avaa Inboxissa",
+        "openRouting": "Avaa reititysasetukset"
+      },
+      "behaviour": {
+        "title": "Luovutus ja seuranta",
+        "letsGo": "Tekoäly väistyy, kun se on siirtänyt keskustelun tiimillesi",
+        "keepsChat": "Tekoäly pitää keskustelun, vaikka se on siirtänyt sen tiimillesi",
+        "followUpOn": "seuraa hiljaisia asiakkaita",
+        "followUpOff": "ei seurantaa",
+        "phrases": "{count, plural, one {# vältettävä ilmaus} other {# vältettävää ilmausta}}"
+      },
+      "usageLimits": {
+        "title": "4 · Tekoälyn käyttörajat",
+        "description": "Koskee kaikkia yritysportfoliosi numeroita.",
+        "noLimit": "Ei rajaa · koskee koko {portfolio}-portfoliota",
+        "limits": "{count, plural, one {# raja} other {# rajaa}} · koskee koko {portfolio}-portfoliota",
+        "unknown": "Emme löytäneet tämän numeron yritysportfoliota",
+        "loadFailed": "Käyttörajojasi ei voitu ladata.",
+        "noLimitUnnamed": "Ei rajaa · koskee koko yritystiliäsi",
+        "limitsUnnamed": "{count, plural, one {# raja} other {# rajaa}} · koskee koko yritystiliäsi"
+      }
+    },
+    "goLive": {
+      "title": "Ota käyttöön turvallisesti",
+      "description": "Kokeile tekoälyä ensin omalla puhelimellasi. Kunnes valitset “Vastaa kaikille”, muut asiakkaat eivät saa tekoälyn vastausta; botti voi vastata heille noin 5 minuutin kuluttua.",
+      "back": "Takaisin",
+      "next": {
+        "next": "Seuraava",
+        "doneNext": "Valmis, seuraava",
+        "itWorks": "Toimii, seuraava",
+        "turnOn": "Ota käyttöön testinumeroille",
+        "checkRouting": "Tarkista reititys",
+        "tryAgain": "Yritä uudelleen",
+        "answerEveryone": "Vastaa kaikille",
+        "finish": "Valmis"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Kokeile testikeskustelussa",
+          "body": "Kysy, mitä asiakkaat yleensä kysyvät. Mitään ei lähetetä kenellekään."
+        },
+        "testNumbers": {
+          "title": "Lisää testinumeroita",
+          "body": "Lisää oma WhatsApp-numerosi (enintään 20 henkilöä). Aluksi vain nämä numerot saavat tekoälyn vastauksia."
+        },
+        "routing": {
+          "title": "Tarkista reititys",
+          "body": "Päälle kytkeminen on live-muutos myös testinumeroille: ChatbotX lakkaa vastaamasta keskusteluihin ensimmäisenä tällä numerolla."
+        },
+        "turnOn": {
+          "title": "Ota käyttöön testinumeroille",
+          "body": "Otamme tekoälyn käyttöön vain testinumeroille ja tarkistamme sitten Metalta, mikä muuttui."
+        },
+        "testPhone": {
+          "title": "Lähetä viesti testipuhelimesta",
+          "body": "Aloita testipuhelimesta uusi keskustelu numeroon {phoneNumber}.\nTarkista, että tekoäly vastaa, ja ota sitten keskustelu hoitaaksesi Inboxissa."
+        },
+        "everyone": {
+          "title": "Vastaa kaikille",
+          "body": "Tekoäly vastaa jokaiseen uuteen keskusteluun. Tiimisi voi edelleen ottaa keskustelun hoitaakseen Inboxissa."
+        },
+        "confirmReply": {
+          "title": "Vahvista oikea vastaus",
+          "body": "Lähetä yksi viesti puhelimesta, joka ei ole testinumero, ja tarkista, että tekoäly vastaa."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# testinumero} other {# testinumeroa}} toistaiseksi"
+      },
+      "routing": {
+        "heading": "Ennen käyttöönottoa · tämän numeron reititys nyt",
+        "answers": "ChatbotX hoitaa tällä hetkellä:",
+        "noRoles": "ChatbotX:ää ei ole määritetty hoitamaan keskusteluja tällä numerolla.",
+        "escalationHeld": "ChatbotX voi ottaa keskustelut takaisin automaattisesti.",
+        "escalationMissing": "ChatbotX ei voi ottaa keskusteluja takaisin automaattisesti tässä numerossa.",
+        "fix": "Korjaa Business Suitessa"
+      },
+      "missing": {
+        "escalation": "ChatbotX ei voi ottaa keskusteluja takaisin tekoälyltä",
+        "monitoring": "vastausten seuranta ei ole käytettävissä",
+        "testList": "testilistaa ei voitu lukea"
+      },
+      "warning": {
+        "wontReply": "Testilistan ulkopuoliset asiakkaat eivät saa vastauksia, kun vain testi on päällä ({reasons}). Käytä erillistä testinumeroa.",
+        "mayNotReply": "Testilistan ulkopuoliset asiakkaat eivät välttämättä saa vastauksia, kun vain testi on päällä ({reasons}). Käytä erillistä testinumeroa.",
+        "mayWait": "Testilistan ulkopuoliset asiakkaat voivat odottaa noin 5 minuuttia ennen kuin botti vastaa."
+      },
+      "verify": {
+        "heading": "Käyttöönoton jälkeen · mikä muuttui",
+        "checking": "Tarkistetaan Metalta…",
+        "failed": "Reititystä ei voitu vahvistaa — yritä uudelleen.",
+        "lost": "ChatbotX:llä ei enää ole näitä oikeuksia:",
+        "held": "ChatbotX:llä on edelleen nämä oikeudet:",
+        "heldNone": "ChatbotX:llä ei ole nyt reititysoikeuksia tällä numerolla.",
+        "failedWhy": "Näin voi käydä, jos Meta on hidas tai jos keskustelujen reititystä ei ole vielä otettu käyttöön tälle numerolle. Yritä uudelleen tai tarkista asetukset Metassa."
+      },
+      "everyone": {
+        "locked": "Lukittu, kunnes reititys on vahvistettu vaiheessa 4.",
+        "payment": "Asiakkaat saavat tekoälyn vastauksia vasta, kun Meta Business Agentille on lisätty maksutapa — viestinnän maksutapa ei riitä. WhatsApp Managerissa: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "Avaa laskutus"
+      }
+    },
+    "audience": {
+      "title": "Kenelle tekoäly vastaa",
+      "description": "Vain uusiin tai joutilaisiin keskusteluihin. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa.",
+      "answer": "Vastaa",
+      "testNumbersOnly": "Vain testinumerot",
+      "testNumbersOnlyHint": "Vain testinumerosi saavat tekoälyn vastauksia; muut asiakkaat eivät saa tekoälyn vastausta, kun tämä on päällä. Maksutapaa ei tarvita.",
+      "everyone": "Kaikki",
+      "everyoneHint": "Vaatii Meta Business Agent -maksutavan WhatsApp Managerissa, muuten asiakkaat eivät saa tekoälyn vastauksia.",
+      "testNumbers": "Testinumerot",
+      "count": "{count}/{max}",
+      "remove": "Poista {phone}",
+      "addNumber": "Lisää WhatsApp-numero",
+      "addNumberHint": "Lisää maatunnus. Muotoilemme numeron puolestasi.",
+      "full": "Lista on täynnä. Poista numero, jotta voit lisätä toisen.",
+      "alreadyPresent": "{phone} on jo testinumero.",
+      "noPhoneNumber": "Asiakas ilman puhelinnumeroa",
+      "everyoneLocked": "Jos haluat vastata kaikille tekoälyn ollessa päällä, tarkista ensin reititys."
+    },
+    "behaviour": {
+      "title": "Luovutus ja seuranta",
+      "description": "Miten tekoäly luovuttaa keskustelun, seuraa asiakkaita ja mitä se ei koskaan sano.",
+      "letGo": "Väisty luovutuksen jälkeen",
+      "letGoHint": "Kun tekoäly on siirtänyt keskustelun tiimillesi, se väistyy.",
+      "letGoOffWarning": "Tekoäly pitää keskustelun luovutuksen jälkeen; ihmisen on käytettävä Inboxissa Ota haltuun -toimintoa.",
+      "handoffMessage": "Luovutusviesti",
+      "handoffMessageHint": "Mitä asiakas näkee, kun tekoäly luovuttaa keskustelun.",
+      "handoffMessageOffNote": "Meta ei säilytä luovutusviestiä, kun tämä on pois päältä.",
+      "handoffModes": {
+        "default": "Metan oletusviesti",
+        "aiWritten": "Anna tekoälyn kirjoittaa se jokaiseen keskusteluun",
+        "custom": "Oma viesti"
+      },
+      "customMessage": "Oma luovutusviestisi",
+      "customMessageRequired": "Kirjoita viesti, jonka asiakas näkee.",
+      "followUp": "Seuranta",
+      "followUpHint": "Jos asiakas lakkaa vastaamasta, tekoäly ottaa yhteyttä uudelleen valitsemasi ajan kuluttua.",
+      "followUpDelay": "Odotusaika ennen seurantaa",
+      "pickDelay": "Valitse aika",
+      "followUpDelayRequired": "Valitse, kuinka kauan odotetaan ennen seurantaa.",
+      "delays": {
+        "5m": "5 minuutin kuluttua",
+        "15m": "15 minuutin kuluttua",
+        "30m": "30 minuutin kuluttua",
+        "1h": "1 tunnin kuluttua",
+        "2h": "2 tunnin kuluttua",
+        "8h": "8 tunnin kuluttua",
+        "24h": "24 tunnin kuluttua"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# tunti} other {# tuntia}}",
+        "minutes": "{count, plural, one {# minuutti} other {# minuuttia}}",
+        "seconds": "{count, plural, one {# sekunti} other {# sekuntia}}"
+      },
+      "currentInterval": "Tällä hetkellä asetettu: {interval}. Valitse aika muuttaaksesi sitä.",
+      "followUpMessage": "Seurantaviesti (valinnainen)",
+      "followUpMessagePlaceholder": "Jätä tyhjäksi, niin tekoäly muotoilee sen.",
+      "followUpOffWarning": "Seurannan poistaminen tyhjentää sen ajan ja viestin Metalla — asetat ne uudelleen ensi kerralla.",
+      "phrases": "Vältettävät ilmaukset",
+      "phrasesHint": "Jos vastaus sisältää jonkin näistä täsmällisistä ilmauksista, tekoäly ei lähetä sitä vastausta.",
+      "addPhrase": "Lisää ilmaus",
+      "removePhrase": "Poista \"{phrase}\"",
+      "on": "Päällä",
+      "off": "Pois päältä"
+    },
+    "usageLimits": {
+      "title": "Tekoälyn käyttörajat",
+      "description": "Aseta, kuinka paljon tekoäly saa käyttää liukuvan jakson aikana.",
+      "portfolioNote": "Koskee kaikkia {name}-yritysportfolion numeroita, ei vain tätä.",
+      "portfolioNoteUnnamed": "Koskee kaikkia tämän yritysportfolion numeroita, ei vain tätä.",
+      "limitReached": "Kun raja saavutetaan, tekoäly viimeistelee nykyisen vastauksensa, lopettaa sitten vastaamisen ilman ilmoitusta ja siirtää keskustelut tiimillesi, kunnes jakso nollautuu. Meta ei varoita tästä.",
+      "noLimit": "Ei rajaa — tekoäly voi vastata ilman ylärajaa.",
+      "portfolioUnknown": "Emme löytäneet tämän numeron yritysportfoliota, joten rajoja ei voi näyttää.",
+      "units": {
+        "aiReplies": "Tekoälyn vastaukset keskustelua kohden",
+        "tokens": "Tekoälyn käyttö (koko yritystili)"
+      },
+      "hints": {
+        "aiReplies": "Lasketaan keskustelukohtaisesti: jokainen asiakaskeskustelu voi saada enintään {limit, number} tekoälyn vastausta missä tahansa liukuvassa {days, plural, one {päivässä} other {# päivässä}}.",
+        "tokens": "Lasketaan koko yritystilisi yli: enintään {limit, number} tekoälyn käyttöyksikköä missä tahansa {days, plural, one {yhden päivän} other {# päivän}} liukuvassa jaksossa."
+      },
+      "window": "{days, plural, one {# päivä} other {# päivää}}",
+      "count": "Mitä lasketaan",
+      "limit": "Raja",
+      "every": "Joka",
+      "remove": "Poista raja {number}",
+      "period": "Rajaa kampanjajaksoon (valinnainen)",
+      "periodHint": "Alkamis- ja päättymispäivä; jakso ei voi olla ikkunaa pidempi. Päivämäärät käyttävät WhatsApp-tilin aikavyöhykettä.",
+      "startDate": "Alkamispäivä",
+      "endDate": "Päättymispäivä",
+      "add": "Lisää raja",
+      "save": "Tallenna rajat",
+      "changedElsewhere": "Rajat muuttuivat muualla (esimerkiksi WhatsApp Managerissa). Lataa uudelleen ennen tallennusta.",
+      "reload": "Lataa uudelleen",
+      "changedWhileSaving": "Rajat muuttuivat tallennuksen aikana — tarkista ne.",
+      "issues": {
+        "limitInvalid": "Rajan on oltava vähintään 1.",
+        "periodIncomplete": "Lisää sekä alkamis- että päättymispäivä tai kumpikaan.",
+        "periodOrder": "Päättymispäivä on ennen alkamispäivää.",
+        "periodTooLong": "Jakso ei voi olla ikkunaa pidempi.",
+        "duplicate": "Toinen raja laskee jo saman asian samassa ikkunassa ja jaksossa."
+      },
+      "summary": "{limit, number} / {days, plural, one {päivä} other {# päivää}}"
+    },
+    "websites": {
+      "title": "Verkkosivustot",
+      "description": "Tekoäly lukee nämä sivut ja pitää ne ajan tasalla. Lukeminen voi kestää useita minuutteja.",
+      "address": "Verkkosivuston osoite",
+      "crawlLabel": "Mitkä sivut luetaan",
+      "wholeSite": "Koko sivusto",
+      "onlyThesePages": "Vain nämä sivut",
+      "pageAddresses": "Sivujen osoitteet",
+      "onePerLine": "Yksi osoite riville.",
+      "skipTitle": "Ohita joitakin sivuja (valinnainen)",
+      "onlyAddressContains": "Lue vain sivut, joiden osoite sisältää…",
+      "skipAddressContains": "Ohita sivut, joiden osoite sisältää…",
+      "onlySubdomains": "Lue vain nämä aliverkkotunnukset",
+      "skipSubdomains": "Ohita nämä aliverkkotunnukset",
+      "skipHint": "Yksi riville, esimerkiksi /blog tai /admin. Sivut, joiden osoite sisältää sen, täsmäävät.",
+      "rules": "Vain julkisen internetin https-osoitteet.",
+      "savingRestarts": "Tallennus aloittaa lukemisen alusta.",
+      "add": "Lisää verkkosivusto",
+      "editWebsite": "Muokkaa verkkosivustoa",
+      "removeWebsite": "Poista verkkosivusto",
+      "readAgo": "luettu {time}",
+      "status": {
+        "waitingToStart": "Odottaa aloitusta",
+        "reading": "Luetaan… tämä voi kestää useita minuutteja",
+        "stillReading": "Luetaan yhä 1 tunnin jälkeen — tarkista, että sivusto on julkinen",
+        "ready": "Valmis — {count, plural, one {# sivu} other {# sivua}}",
+        "readyNoData": "Luettu, mutta mitään käyttökelpoista ei löytynyt — tarkista, että sivulla on tekstiä",
+        "failed": "Tätä sivustoa ei voitu lukea. Tarkista, että osoite aukeaa selaimessa, ja paina sitten Yritä uudelleen.",
+        "unknown": "Emme vielä tiedä — tarkista myöhemmin uudelleen"
+      },
+      "errors": {
+        "addressInvalid": "Tämä ei ole verkkosivuston osoite. Tarkista se ja yritä uudelleen.",
+        "addressNotHttps": "Vain https-osoitteet voidaan lukea. Vaihda http:// muotoon https://.",
+        "addressCredentials": "Poista käyttäjänimi ja salasana osoitteesta.",
+        "pagesRequired": "Lisää vähintään yksi sivun osoite."
+      },
+      "technicalDetails": "Tekniset tiedot"
+    },
+    "files": {
+      "title": "Tiedostot",
+      "description": "Hinnastot, oppaat ja käytännöt, joita tekoäly voi lukea. PDF, Word tai kuvat, enintään {size} Mt kukin.",
+      "dropZone": "Pudota tiedosto tähän tai valitse yksi",
+      "uploading": "Lähetetään · {percent} %",
+      "added": "Lisätty",
+      "addedOutside": "Lisätty ChatbotX:n ulkopuolella",
+      "sending": "Lähetetään Metalle…",
+      "sendingStale": "Lähetetään Metalle… käsittely kesken — tarkista myöhemmin",
+      "notSure": "Emme ole varmoja, että tämä tavoitti Metan. Tarkista ennen uutta yritystä.",
+      "checkStatus": "Tarkista tila",
+      "uploadAgain": "Lähetä uudelleen",
+      "secondCopyWarning": "voi lisätä toisen kopion",
+      "removeFile": "Poista tiedosto",
+      "dismiss": "Sulje",
+      "footerNote": "“Lisätty” tarkoittaa, että Metalla on tiedosto. Meta ei ilmoita, kun se on lukenut sen loppuun — kokeile kysymystä testikeskustelussa.",
+      "errors": {
+        "unknown": "Tätä tiedostoa ei voitu lisätä. Lähetä se uudelleen.",
+        "unsupportedType": "Vain PDF-, Word- tai kuvatiedostoja voi lisätä. Valitse toinen tiedosto.",
+        "tooLarge": "Tämä tiedosto on yli {size} Mt. Valitse pienempi.",
+        "uploadFailed": "Tiedoston lähetys ei valmistunut. Tarkista yhteytesi ja yritä uudelleen.",
+        "targetUnavailable": "Meta ei ollut käytettävissä, kun yritimme lähettää tätä tiedostoa. Lähetä se uudelleen muutaman minuutin kuluttua.",
+        "retriesExhausted": "Yritimme lähettää tämän tiedoston Metalle useita kertoja, eikä se onnistunut. Lähetä se uudelleen myöhemmin.",
+        "fileChanged": "Tiedosto muuttui lähetyksen aikana. Viimeistele sen muokkaus ja lähetä se sitten uudelleen.",
+        "expired": "Lähetys kesti liian kauan ja vanheni. Lähetä tiedosto uudelleen.",
+        "objectMissing": "Tiedoston lähetys ei valmistunut. Lähetä se uudelleen.",
+        "sizeMismatch": "Perille tullut tiedosto ei ollut odottamamme kokoinen. Lähetä se uudelleen.",
+        "fileTooLarge": "Tämä tiedosto on yli {size} Mt. Käytä pienempää tiedostoa.",
+        "contentRejected": "Meta ei hyväksynyt tätä tiedostoa. Tarkista, että sen tyyppi vastaa nimeä (PDF:n pitäisi päättyä .pdf), ja lähetä se sitten uudelleen.",
+        "accessDenied": "Meta ei sallinut ChatbotX:n lisätä tiedostoja tähän numeroon. Yhdistä WhatsApp uudelleen ja lataa sitten uudelleen.",
+        "notReady": "Tämä numero ei ole vielä valmis tiedostoille. Viimeistele tekoälyagentin määritys ja lähetä sitten uudelleen."
+      },
+      "tryAgain": "Yritä uudelleen"
+    },
+    "connections": {
+      "title": "Yhdistä oma API",
+      "description": "Kehittäjille: anna tekoälyn kutsua järjestelmiäsi, esim. tilauksen tilaa tai varauksia.",
+      "new": "Uusi yhteys",
+      "close": "Sulje",
+      "errors": "Virheet",
+      "refresh": "Päivitä toiminnot",
+      "replaceKey": "Vaihda avain",
+      "checkAgain": "Tarkista uudelleen",
+      "managed": "ChatbotX:n hallinnoima",
+      "managedHint": "Vain luku täällä. Muuta kohdassa “ChatbotX-kauppasi”.",
+      "expiredHint": "Vaihda API-avain yhdistääksesi uudelleen.",
+      "oauthSet": "OAuth-tunnukset asetettu. “Yhdistetty” ei todista, että kirjautuminen toimii, joten suorita testi.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP-palvelin",
+      "mcpReading": "MCP-palvelin · luetaan toimintoja…",
+      "mcpReady": "MCP-palvelin · {count, plural, one {# toiminto löytyi} other {# toimintoa löytyi}}",
+      "lastRefreshed": "viimeksi päivitetty {when}",
+      "mcpRefreshFailed": "Toimintoja ei voitu päivittää.",
+      "mcpRefreshFailedKept": "Päivitys ei onnistunut — käytössä edelleen {count, plural, one {# aiempi toiminto} other {# aiempaa toimintoa}}.",
+      "status": {
+        "active": "Yhdistetty",
+        "pendingOauth": "Odottaa kirjautumista",
+        "expired": "Avain vanhentunut",
+        "error": "Virhe"
+      },
+      "auth": {
+        "none": "Ei kirjautumista",
+        "apiKey": "API-avain",
+        "oauth": "OAuth",
+        "other": "Muu kirjautuminen"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Uusi yhteys",
+      "titleEdit": "Muokkaa yhteyttä",
+      "name": "Nimi",
+      "nameHint": "Vain kirjaimia, numeroita ja _",
+      "type": "Tyyppi",
+      "typeHint": "HTTP API: kuvaat jokaisen toiminnon itse. MCP-palvelin: toiminnot löydetään puolestasi.",
+      "typeLocked": "Ei voi muuttaa luomisen jälkeen",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP-palvelin"
+      },
+      "description": "Mitä se tekee (tekoäly lukee tämän)",
+      "baseUrl": "Perus-URL",
+      "baseUrlHint": "Vain https julkisessa internetissä",
+      "managed": "ChatbotX hallinnoi tätä yhteyttä. Muuta kohdassa “ChatbotX-kauppasi”.",
+      "close": "Sulje",
+      "delete": "Poista yhteys",
+      "deleteTitle": "Poistetaanko {name}?",
+      "deleteDescription": "Tekoäly lakkaa kutsumasta tätä API:a ja sen toiminnot poistetaan. Tätä ei voi perua.",
+      "issues": {
+        "nameInvalid": "Käytä nimessä kirjaimia, numeroita ja yksittäisiä alaviivoja, ei alussa tai lopussa.",
+        "descriptionRequired": "Kuvaile, mitä yhteys tekee.",
+        "baseUrlNotHttps": "Perus-URL:n on alettava https://.",
+        "injectionIncomplete": "Anna asiakkaan kirjautumisen kentän nimi."
+      },
+      "signIn": {
+        "title": "Kirjautuminen",
+        "apiKey": "API-avain · {keys}",
+        "oauth": "OAuth-asiakastunnukset",
+        "oauthSet": "OAuth-tunnukset asetettu",
+        "none": "Ei kirjautumista",
+        "other": "Toisenlainen kirjautuminen",
+        "replace": "Vaihda tunnukset…",
+        "saveCredentials": "Tallenna tunnukset"
+      },
+      "credentials": {
+        "kind": "Kirjautumisen tyyppi",
+        "kinds": {
+          "apiKey": "API-avain",
+          "oauth": "OAuth-asiakastunnukset",
+          "none": "Ei mitään"
+        },
+        "locations": {
+          "header": "Otsake",
+          "query": "Kysely",
+          "body": "Runko"
+        },
+        "contentTypes": {
+          "form": "Lomake",
+          "json": "JSON"
+        },
+        "sendIn": "Lähetä kohdassa",
+        "keyName": "Nimi",
+        "prefix": "Etuliite",
+        "keyValue": "Arvo",
+        "newValue": "Uusi arvo",
+        "addKey": "Lisää avain",
+        "removeKey": "Poista avain {position}",
+        "tokenUrl": "Token-URL",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "scopes": "Scopet (erotettu välilyönnein)",
+        "contentType": "Token-pyynnön muoto",
+        "replaceWarning": "Tämä korvaa kaikki tämän yhteyden avaimet. Avaimet, joita et listaa tähän, poistetaan.",
+        "replaceOauthWarning": "Tämä korvaa tallennetun client ID:n ja secretin.",
+        "issues": {
+          "keyIncomplete": "Jokaisella avaimella on oltava nimi ja arvo.",
+          "keyHidden": "Anna oikea avain. Piilotettuja arvoja ei voi lähettää.",
+          "oauthIncomplete": "Anna token-URL, client ID ja client secret.",
+          "tokenUrlNotHttps": "Token-URL:n on alettava https://."
+        }
+      },
+      "advanced": {
+        "title": "Lisäasetukset",
+        "requiresCertificate": "Palvelu vaatii asiakasvarmenteen",
+        "certificateSummary": "Asiakasvarmenne: {subject} · vanhenee {expires}",
+        "addCertificate": "Lisää varmenne…",
+        "replaceCertificate": "Vaihda varmenne…",
+        "saveCertificate": "Tallenna varmenne",
+        "certificateInvalid": "Liitä varmenne ja avain PEM-tekstinä alkaen -----BEGIN.",
+        "clientCertificate": "Asiakasvarmenne",
+        "clientKey": "Yksityinen avain",
+        "caCertificate": "Varmentaja (valinnainen)",
+        "loadFile": "Lataa {name} tiedostosta",
+        "userAuth": "Välitä asiakkaan kirjautuminen API:llesi",
+        "injectionLocation": "Mihin kirjautuminen menee",
+        "injectionField": "Kentän nimi",
+        "injectionPrefix": "Etuliite",
+        "injectionLocations": {
+          "body": "Runko",
+          "headers": "Otsake",
+          "path": "Polku",
+          "query": "Kysely"
+        }
+      },
+      "tools": {
+        "title": "Toiminnot",
+        "add": "Lisää toiminto",
+        "edit": "Muokkaa {name}",
+        "remove": "Poista {name}",
+        "removeTitle": "Poistetaanko toiminto {name}?",
+        "removeDescription": "Tekoäly ei voi enää käyttää tätä toimintoa."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Uusi toiminto",
+      "titleEdit": "Toiminto: {name}",
+      "subtitle": "Yhteys {name} · tekoäly päättää kuvauksen perusteella, milloin sitä käytetään",
+      "name": "Nimi",
+      "description": "Milloin sitä käytetään",
+      "method": "Metodi",
+      "path": "Polku",
+      "addPlaceholder": "Lisää {name} syötteeksi",
+      "inputs": "Syötteet",
+      "addInput": "Lisää syöte",
+      "inputName": "Syötteen nimi",
+      "inputWhere": "Minne {name} menee",
+      "inputType": "Kohteen {name} tyyppi",
+      "removeInput": "Poista syöte {name}",
+      "required": "Pakollinen",
+      "requiredOf": "{name} on pakollinen",
+      "requiresUserAuth": "Vaatii, että asiakas on kirjautunut",
+      "advanced": "Lisäasetukset (asetetaan API:n kautta)",
+      "responseShaping": "Vastauksen muokkaus: {count, plural, one {# vaihe} other {# vaihetta}} · vain luku täällä, säilyy tallennettaessa.",
+      "signInAction": "Asiakkaan kirjautumisvaihe · vain luku täällä, säilyy tallennettaessa.",
+      "save": "Tallenna toiminto",
+      "types": {
+        "string": "Teksti",
+        "integer": "Kokonaisluku",
+        "number": "Luku",
+        "boolean": "Kyllä / ei"
+      },
+      "where": {
+        "path": "Polku",
+        "query": "Kysely",
+        "header": "Otsake"
+      },
+      "source": {
+        "label": "Kohteen {name} arvo tulee",
+        "agent": "Tekoäly kysyy asiakkaalta",
+        "fixed": "Kiinteä arvo",
+        "conversation": "Keskustelusta: {field}",
+        "fixedValue": "Kiinteä arvo kohteelle {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "asiakkaan puhelinnumero",
+        "customerPhoneNational": "asiakkaan puhelinnumero (kansallinen muoto)",
+        "customerIdentityHash": "asiakkaan tunnus (tiivistetty)",
+        "currentStatusId": "keskustelun nykyinen tila",
+        "customerBsuid": "asiakkaan WhatsApp-käyttäjätunnus",
+        "customerMessage": "asiakkaan viesti",
+        "whatsappConversationId": "WhatsApp-keskustelun tunnus",
+        "whatsappMessageId": "WhatsApp-viestin tunnus",
+        "instagramUserId": "Instagram-asiakkaan tunnus",
+        "instagramConversationId": "Instagram-keskustelun tunnus",
+        "requestId": "pyynnön tunnus"
+      },
+      "body": {
+        "title": "Runko",
+        "hint": "JSON-kenttiä sisäkkäisine ryhmineen ja listoineen. Ryhmillä ja listoilla ei voi olla kiinteää arvoa.",
+        "addField": "Lisää kenttä",
+        "fieldName": "Kentän nimi",
+        "unnamed": "kenttä",
+        "object": "Kenttäryhmä",
+        "array": "Lista",
+        "listItems": "Jokainen listan kohde",
+        "typeOf": "Kohteen {name} tyyppi",
+        "descriptionOf": "Mikä {name} on",
+        "descriptionPlaceholder": "Mikä se on (tekoäly lukee tämän)",
+        "requiredOf": "{name} on pakollinen",
+        "removeField": "Poista kenttä {name}"
+      },
+      "issues": {
+        "nameRequired": "Anna toiminnolle nimi.",
+        "descriptionRequired": "Kerro, milloin toimintoa käytetään.",
+        "pathMustStartWithSlash": "Polun on alettava merkillä /.",
+        "placeholderWithoutInput": "Polussa on {name} aaltosulkeissa, mutta ei samannimistä syötettä.",
+        "inputWithoutPlaceholder": "Polun syöte {name} ei ole polussa. Kirjoita se muodossa {name} aaltosulkeissa.",
+        "inputNameRequired": "Jokaisella syötteellä on oltava nimi.",
+        "inputNameDuplicate": "Kaksi syötettä on nimetty {name}.",
+        "fixedValueInvalid": "Kohteen {name} kiinteä arvo ei vastaa sen tyyppiä."
+      },
+      "test": {
+        "title": "Testaa tämä toiminto",
+        "run": "Suorita testi",
+        "sample": "Esimerkki — oikeissa keskusteluissa tämä tulee keskustelusta ({field})",
+        "fixed": "Toiminnon kiinnittämä",
+        "booleanPlaceholder": "true tai false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Sinulla on tallentamattomia muutoksia. Testi suorittaa tallennetun toiminnon.",
+        "missing": "Täytä {name} ennen testausta.",
+        "notInteger": "{name} on oltava kokonaisluku.",
+        "notNumber": "{name} on oltava luku.",
+        "notBoolean": "{name} on oltava true tai false.",
+        "notJson": "{name} on oltava kelvollista JSONia.",
+        "answered": "API:si vastasi {status}",
+        "answeredNoStatus": "API:si vastasi",
+        "failed": "API:si epäonnistui: {message}",
+        "unknown": "Emme voineet vahvistaa tulosta — ei yritetty uudelleen. Tarkista API:si ennen uutta suoritusta.",
+        "truncated": "Vastaus katkaistiin.",
+        "sensitive": "Tulokset voivat sisältää asiakastietoja. Niitä ei tallenneta."
+      }
+    },
+    "logs": {
+      "title": "Lokit · {name}",
+      "description": "Tekoälyn tekemät kutsut API:illesi oikeissa keskusteluissa.",
+      "summary": "Yhteenveto",
+      "events": "Tapahtumat",
+      "range": "Aikaväli",
+      "ranges": {
+        "day": "Viimeiset 24 tuntia",
+        "week": "Viimeiset 7 päivää"
+      },
+      "calls": "Kutsut",
+      "succeeded": "Onnistui",
+      "slowest": "Hitain 5 %",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# kerta} other {# kertaa}}",
+      "unknownFailure": "Tuntematon virhe",
+      "empty": "Ei kutsuja tällä jaksolla.",
+      "truncated": "Viesti katkaistiin.",
+      "lagNote": "Viimeaikaiset kutsut ja testiajot eivät ehkä näy tässä vielä. Testin tuloksen näet toimintoeditorissa."
+    },
+    "confirmRemove": {
+      "title": "Poistetaanko “{name}”?",
+      "description": "Se poistetaan tekoälyltä heti, eikä poistoa voi perua.",
+      "confirm": "Poista"
     }
   }
 }

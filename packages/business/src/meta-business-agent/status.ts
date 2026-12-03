@@ -2,6 +2,9 @@ import type {
   AgentSettings,
   AiAudience,
 } from "@chatbotx.io/integration-meta-business-agent"
+import type { Audience } from "./audience"
+import { metaBusinessAgentNotSetUpException } from "./errors"
+import type { MetaBusinessAgentRequest } from "./runtime"
 import type {
   AgentChecklist,
   AgentDisablement,
@@ -12,6 +15,10 @@ import type {
   StoreConnection,
 } from "./schema"
 import { countFilledBusinessInfoFields } from "./schema"
+import type { MetaBusinessAgentTarget } from "./target"
+
+/** `Audience` while the agent answers customers, else why there is none to name. */
+export type AudienceReading = Audience | "off" | "unknown"
 
 /** Why a number cannot be asked about its agent at all. */
 export type BlockedProbe = {
@@ -51,7 +58,29 @@ const LIVE_STATUS_BY_AUDIENCE: Record<AiAudience, AgentStatus> = {
 }
 
 /** A switched-on agent whose audience Meta did not report is not claimed to be live. */
-const DEFAULT_AUDIENCE: AiAudience = "ALLOWLISTED_ONLY"
+export const DEFAULT_AUDIENCE: AiAudience = "ALLOWLISTED_ONLY"
+
+/** Settings of the number's own channel; Meta lists one entry per channel. */
+export const settingsForTarget = (
+  settings: AgentSettings[],
+  target: MetaBusinessAgentTarget,
+): AgentSettings | undefined =>
+  settings.find((entry) => entry.channel === target.channel) ?? settings[0]
+
+/** The number's settings; none means no agent was onboarded yet. */
+export const readSettings = async (
+  request: MetaBusinessAgentRequest,
+  target: MetaBusinessAgentTarget,
+): Promise<AgentSettings> => {
+  const settings = settingsForTarget(
+    await request.gateway.getSettings(target),
+    target,
+  )
+  if (!settings) {
+    throw metaBusinessAgentNotSetUpException()
+  }
+  return settings
+}
 
 export const resolveAgentStatus = (probe: AgentProbe): ResolvedAgentStatus => {
   switch (probe.kind) {
@@ -115,6 +144,23 @@ export const LIVENESS_BY_STATUS: Record<AgentStatus, AgentLiveness> = {
   live: "live",
   liveForTestNumbers: "notLive",
 }
+
+/**
+ * Who the agent answers right now, from the status: `off` is a positive "answers
+ * nobody", `unknown` is a status that says nothing (no access, terms), which a
+ * caller must retry instead of acting on.
+ */
+export const AUDIENCE_READING_BY_STATUS: Record<AgentStatus, AudienceReading> =
+  {
+    notSupported: "off",
+    unavailable: "off",
+    termsRequired: "unknown",
+    noAccess: "unknown",
+    notSetUp: "off",
+    off: "off",
+    live: "everyone",
+    liveForTestNumbers: "testNumbersOnly",
+  }
 
 /** The same statuses read as "configured and switched off" (the take-back condition). */
 export const DISABLEMENT_BY_STATUS: Record<AgentStatus, AgentDisablement> = {

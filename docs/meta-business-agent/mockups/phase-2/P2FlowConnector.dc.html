@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>F3 · Connect your own API: lifecycle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 700px; background: #fafafa">
+<svg role="img" aria-label="From Create connection to Sign-in" width="47" height="8" viewBox="0 0 47 8" preserveAspectRatio="none" style="position: absolute; left: 296px; top: 164px; width: 47px; height: 8px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8378" stroke="none" style="stroke: none; fill: #8a8378; fill: context-stroke"/></marker></defs><path d="M 0 4 L 43 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Sign-in to Add actions" width="47" height="8" viewBox="0 0 47 8" preserveAspectRatio="none" style="position: absolute; left: 576px; top: 164px; width: 47px; height: 8px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8378" stroke="none" style="stroke: none; fill: #8a8378; fill: context-stroke"/></marker></defs><path d="M 0 4 L 43 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Add actions to Test an action" width="47" height="8" viewBox="0 0 47 8" preserveAspectRatio="none" style="position: absolute; left: 856px; top: 164px; width: 47px; height: 8px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8378" stroke="none" style="stroke: none; fill: #8a8378; fill: context-stroke"/></marker></defs><path d="M 0 4 L 43 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From Test an action to Live chats" width="8" height="103" viewBox="0 0 8 103" preserveAspectRatio="none" style="position: absolute; left: 1016px; top: 216px; width: 8px; height: 103px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8378" stroke="none" style="stroke: none; fill: #8a8378; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 99" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Live chats to Errors page" width="47" height="8" viewBox="0 0 47 8" preserveAspectRatio="none" style="position: absolute; left: 857px; top: 364px; width: 47px; height: 8px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8a8378" stroke="none" style="stroke: none; fill: #8a8378; fill: context-stroke"/></marker></defs><path d="M 47 4 L 4 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<div style="position: absolute; left: 64px; top: 40px; font-size: 24px; font-weight: 600">F3 · Connect your own API: lifecycle</div>
+<div style="position: absolute; left: 64px; top: 120px; width: 232px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #ffffff; border: 1px solid #d4d4d8; border-radius: 10px"><span>Create connection:<br>name, https URL,<br>HTTP or MCP</span></div>
+<div style="position: absolute; left: 344px; top: 120px; width: 232px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px"><span>Sign-in: API key, OAuth<br>or none — secrets go<br>to Meta only</span></div>
+<div style="position: absolute; left: 624px; top: 120px; width: 232px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #ffffff; border: 1px solid #d4d4d8; border-radius: 10px"><span>Add actions (HTTP)<br>or refresh actions (MCP)</span></div>
+<div style="position: absolute; left: 904px; top: 120px; width: 232px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #ffffff; border: 1px solid #d4d4d8; border-radius: 10px"><span>Test an action:<br>check inputs first,<br>read Meta's inner result</span></div>
+<div style="position: absolute; left: 904px; top: 320px; width: 232px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px"><span>Live chats:<br>the AI calls your API</span></div>
+<div style="position: absolute; left: 624px; top: 320px; width: 232px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #ffffff; border: 1px solid #d4d4d8; border-radius: 10px"><span>Errors page:<br>real chats only,<br>may lag a little</span></div>
+<div style="position: absolute; left: 64px; top: 500px; width: 512px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px"><span>Store connection made by ChatbotX is read-only here:<br>edits, keys, actions and refresh are refused</span></div>
+<div style="position: absolute; left: 624px; top: 500px; width: 512px; height: 96px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 19px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px"><span>Replace credentials = replace the whole set;<br>masked ******** values are never sent back</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

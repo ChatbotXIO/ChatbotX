@@ -1,0 +1,5 @@
+{
+  "title": "Bad Request",
+  "detail": "file_name declares the extension \".docx\" but the uploaded content is a PDF. Correct the extension in file_name, or upload a file that matches it.",
+  "status": 400
+}

@@ -940,4 +940,64 @@ export const registerSchedules = async () => {
       },
     },
   )
+
+  // Temporary files: recovery every 5 minutes, storage cleanup and row
+  // retention once a day.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.recoverTemporaryFiles,
+    {
+      pattern: "*/5 * * * *",
+    },
+    {
+      name: ScheduleJobData.recoverTemporaryFiles,
+      data: {
+        type: ScheduleJobData.recoverTemporaryFiles,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.purgeTemporaryFiles,
+    {
+      pattern: "45 4 * * *",
+    },
+    {
+      name: ScheduleJobData.purgeTemporaryFiles,
+      data: {
+        type: ScheduleJobData.purgeTemporaryFiles,
+        data: {},
+      },
+    },
+  )
+
+  // Meta Business Agent reply watches: the stale-watch recovery every 5 minutes,
+  // the old outcomes cleared once a day.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.recoverStaleReplyWatches,
+    {
+      pattern: "*/5 * * * *",
+    },
+    {
+      name: ScheduleJobData.recoverStaleReplyWatches,
+      data: {
+        type: ScheduleJobData.recoverStaleReplyWatches,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.clearExpiredReplyWatchOutcomes,
+    {
+      pattern: "45 4 * * *",
+    },
+    {
+      name: ScheduleJobData.clearExpiredReplyWatchOutcomes,
+      data: {
+        type: ScheduleJobData.clearExpiredReplyWatchOutcomes,
+        data: {},
+      },
+    },
+  )
 }

@@ -1,0 +1,13 @@
+{
+  "data": [],
+  "stats": {
+    "start_count": 0,
+    "success_count": 0,
+    "exception_count": 0,
+    "success_rate": 1,
+    "avg_latency_s": 0,
+    "p95_latency_s": 0,
+    "p99_latency_s": 0,
+    "time_window_seconds": 86400
+  }
+}

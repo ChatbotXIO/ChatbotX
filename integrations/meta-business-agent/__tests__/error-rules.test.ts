@@ -108,6 +108,24 @@ describe("error rules", () => {
       ),
     ).toBe("invalidRequest")
   })
+
+  test.each<[string, MetaBusinessAgentErrorCode]>([
+    ["error-allowlist-invalid", "invalidRequest"],
+    ["error-allowlist-not-found", "notFound"],
+    ["error-file-duplicate", "alreadyExists"],
+    ["error-file-type", "invalidRequest"],
+    ["error-file-mismatch", "invalidRequest"],
+    ["error-budget-duplicate", "invalidRequest"],
+    ["error-budget-zero", "invalidRequest"],
+    ["error-connector-invalid", "invalidRequest"],
+    ["error-certificate-invalid", "invalidRequest"],
+    ["error-logs-range", "invalidRequest"],
+    ["error-tool-binding", "invalidRequest"],
+    ["error-tool-not-found", "notFound"],
+    ["error-settings-interval", "invalidRequest"],
+  ])("recorded %s classifies as %s", (name, expected) => {
+    expect(classifyMetaBusinessAgentError(fromFixture(name))).toBe(expected)
+  })
 })
 
 describe("exception", () => {

@@ -1,0 +1,5 @@
+{
+  "title": "Invalid connector request",
+  "detail": "The request is not valid for this connector.",
+  "status": 400
+}

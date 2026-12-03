@@ -57,6 +57,7 @@ import {
   stageTenantDefaultInstall,
 } from "../template/installation-stage"
 import { bumpTemplateStoreVersion } from "../template/store-cache"
+import { temporaryFileService } from "../temporary-file/service"
 import { userQuotaService } from "../user-quota/service"
 import { workspaceDeletionRecordService } from "../workspace-deletion-record/service"
 import { withPurgeTimeouts } from "../workspace-lifecycle/purge-batch"
@@ -841,6 +842,18 @@ class WorkspaceService extends BaseService {
       })
       if (!exportFilePurge.complete) {
         throw new WorkspacePurgeIncompleteError(fencedWorkspace.id, "File")
+      }
+
+      // Staged temporary files hold stored objects the cascade would orphan.
+      const fileUploadPurge = await temporaryFileService.purgeWorkspace({
+        deadlineAt,
+        workspaceId: fencedWorkspace.id,
+      })
+      if (!fileUploadPurge.complete) {
+        throw new WorkspacePurgeIncompleteError(
+          fencedWorkspace.id,
+          "TemporaryFile",
+        )
       }
 
       const postPurge = await contactInboxPostService.purgeWorkspace({

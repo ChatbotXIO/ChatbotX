@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connections</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 780px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="cn-h" style="width: 620px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 8px 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="cn-h" style="margin: 0; font-size: 18px; font-weight: 600">Connect your own API<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></h2>
+<p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.5">For developers: let the AI call your systems, e.g. order status or bookings.</p>
+</div>
+<button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 13px; font-weight: 600; white-space: nowrap">New connection</button>
+</div>
+
+<ul style="list-style: none; margin: 8px 24px 0 24px; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Your ChatbotX store <span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border-radius: 999px; padding: 2px 8px; margin-left: 6px">Managed by ChatbotX</span></span><span style="font-size: 13px; color: #52525b">3 actions · read-only here, change it under “Your ChatbotX store”</span></div>
+</li>
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">order_status <span style="font-size: 11px; font-weight: 600; color: #166534; background: #dcfce7; border-radius: 999px; padding: 2px 8px; margin-left: 6px">Connected</span></span><span style="font-size: 13px; color: #52525b">HTTP · https://api.bananashoes.com.br · API key · 2 actions</span></div>
+<div style="display: flex; gap: 6px"><button type="button" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Edit</button><button type="button" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Errors</button></div>
+</li>
+<li style="border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">docs_assistant <span style="font-size: 11px; font-weight: 600; color: #166534; background: #dcfce7; border-radius: 999px; padding: 2px 8px; margin-left: 6px">Connected</span></span><span style="font-size: 13px; color: #52525b">MCP server · 3 actions found · last refreshed 5 min ago</span></div>
+<button type="button" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Refresh actions</button>
+</li>
+<li style="border: 1px solid #fde68a; background: #fffbeb; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">crm_lookup <span style="font-size: 11px; font-weight: 600; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 2px 8px; margin-left: 6px">Key expired</span></span><span style="font-size: 13px; color: #78350f">Replace the API key to reconnect.</span></div>
+<button type="button" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 13px; font-weight: 600">Replace key</button>
+</li>
+</ul>
+<div style="margin: 12px 24px 0 24px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #52525b">NOTES</span>
+<div style="font-size: 13px; background: #f4f4f5; border-radius: 8px; padding: 10px 12px">OAuth connections show “OAuth credentials set”. Meta does not return them, and “Connected” does not prove the login works — run a test.</div>
+<div style="font-size: 13px; background: #f4f4f5; border-radius: 8px; padding: 10px 12px">MCP refresh that fails keeps the previous actions: “Couldn't refresh — still using 3 earlier actions.”</div>
+</div>
+<div style="margin-top: 14px; padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: flex-end"><button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Close</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

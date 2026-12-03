@@ -15,6 +15,7 @@ import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { useQuery } from "@tanstack/react-query"
 import { PencilIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 import { orpc } from "@/lib/orpc/query"
 import { useKnowledgeDraft } from "../hooks/use-knowledge-draft"
 import {
@@ -23,6 +24,10 @@ import {
   useMetaBusinessAgentErrorMessage,
 } from "../lib/error-message"
 import { MAX_INFO_LENGTH, MAX_QUESTION_LENGTH } from "../schema/knowledge"
+import {
+  ConfirmRemoveDialog,
+  type RemovalTarget,
+} from "./confirm-remove-dialog"
 
 type FaqsDialogProps = {
   open: boolean
@@ -71,6 +76,7 @@ export function FaqsDialog({
         : null,
     onOpenChange,
   })
+  const [removing, setRemoving] = useState<RemovalTarget | null>(null)
   const faqs = useQuery(
     orpc.metaBusinessAgentAPIs.listFaqs.queryOptions({
       enabled: open,
@@ -197,9 +203,7 @@ export function FaqsDialog({
               <Button
                 aria-label={t("metaBusinessAgent.faqs.deleteQuestion")}
                 disabled={isBusy}
-                onClick={() =>
-                  remove.mutate({ workspaceId, inboxId, faqId: faq.id })
-                }
+                onClick={() => setRemoving({ id: faq.id, name: faq.question })}
                 size="icon"
                 type="button"
                 variant="ghost"
@@ -223,6 +227,11 @@ export function FaqsDialog({
             {t("metaBusinessAgent.done")}
           </Button>
         </DialogFooter>
+        <ConfirmRemoveDialog
+          onClose={() => setRemoving(null)}
+          onConfirm={(faqId) => remove.mutate({ workspaceId, inboxId, faqId })}
+          target={removing}
+        />
       </DialogContent>
     </Dialog>
   )

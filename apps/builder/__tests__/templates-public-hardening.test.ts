@@ -57,7 +57,7 @@ vi.mock("@/middlewares/auth", () => ({ authMiddleware: vi.fn() }))
 const { call } = await import("@orpc/server")
 const { templatesPublicRouter, templateInstallationsPublicRouter } =
   await import("../src/features/templates/api/public")
-const { IDEMPOTENCY_EXEMPT_READ_PATHS } = await import(
+const { IDEMPOTENCY_EXEMPT_PATHS } = await import(
   "../src/lib/idempotency/constants"
 )
 
@@ -315,13 +315,13 @@ describe("idempotency applies to template writes only", () => {
     "/v1/template-installations/{id}/sync",
     "/v1/template-installations/{id}/uninstall",
   ])("%s keeps the Idempotency-Key guard", (path) => {
-    expect(IDEMPOTENCY_EXEMPT_READ_PATHS.has(path)).toBe(false)
+    expect(IDEMPOTENCY_EXEMPT_PATHS.has(path)).toBe(false)
   })
 
   test.each([
     "/v1/templates/dependencies-preview",
     "/v1/templates/locked-resources",
   ])("the read-only %s is exempt, so a replay never returns stale data", (path) => {
-    expect(IDEMPOTENCY_EXEMPT_READ_PATHS.has(path)).toBe(true)
+    expect(IDEMPOTENCY_EXEMPT_PATHS.has(path)).toBe(true)
   })
 })

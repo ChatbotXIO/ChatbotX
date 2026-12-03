@@ -4,13 +4,16 @@ import {
   isMetaBusinessAgentFailure,
   isMetaBusinessAgentFailureCode,
   metaBusinessAgentBusinessInfoResetException,
-  metaBusinessAgentOutcomeUnknownException,
-  metaBusinessAgentUnavailableException,
 } from "./errors"
 import {
   isInstructionNameVariant,
   normalizeInstructionName,
 } from "./instruction-name"
+import {
+  deleteIfPresent,
+  findExistingCreate,
+  writeOnce,
+} from "./knowledge-write"
 import {
   callMeta,
   invalidateOverview,
@@ -38,72 +41,6 @@ import {
 import type { MetaBusinessAgentTarget } from "./target"
 
 /**
- * A create or update whose answer never arrived (timeout, 5xx) may still have
- * been applied. It is never sent again: the list is read and the item matched
- * exactly. One match is the result; none means Meta did not apply it (the
- * caller may retry); several cannot be told apart; a list that fails too leaves
- * the outcome unknown.
- */
-const reconcileUnknownOutcome = async <TItem>(
-  error: unknown,
-  list: () => Promise<TItem[]>,
-  isMatch: (item: TItem) => boolean,
-): Promise<TItem> => {
-  if (!(isMetaBusinessAgentFailure(error) && error.outcomeUnknown)) {
-    throw error
-  }
-  let items: TItem[]
-  try {
-    items = await list()
-  } catch (listError) {
-    // Neither the write's answer nor the list arrived: it may or may not have
-    // been applied, and only a later create's own list check can tell.
-    logger.warn(
-      { err: listError },
-      "Could not reconcile an unknown Meta Business Agent knowledge write",
-    )
-    throw metaBusinessAgentOutcomeUnknownException()
-  }
-  const matches = items.filter(isMatch)
-  if (matches.length === 1 && matches[0]) {
-    return matches[0]
-  }
-  throw matches.length === 0
-    ? metaBusinessAgentUnavailableException()
-    : metaBusinessAgentOutcomeUnknownException()
-}
-
-/**
- * The item a create already produced, found by the pre-create list: exactly one
- * match is the result, none means create. Several cannot be told apart (an
- * earlier ambiguous outcome, or genuine duplicates), so the result stays unknown
- * instead of pointing at an arbitrary one.
- */
-const findExistingCreate = <TItem>(
-  items: TItem[],
-  isMatch: (item: TItem) => boolean,
-): TItem | null => {
-  const matches = items.filter(isMatch)
-  if (matches.length > 1) {
-    throw metaBusinessAgentOutcomeUnknownException()
-  }
-  return matches[0] ?? null
-}
-
-/** Sends the change once; an unknown outcome is reconciled by listing, never re-sent. */
-const writeOnce = async <TItem>(
-  send: () => Promise<TItem>,
-  list: () => Promise<TItem[]>,
-  isMatch: (item: TItem) => boolean,
-): Promise<TItem> => {
-  try {
-    return await send()
-  } catch (error) {
-    return await reconcileUnknownOutcome(error, list, isMatch)
-  }
-}
-
-/**
  * The items an unknown-outcome UPDATE of `targetId` may be reconciled with: the
  * target itself, or, only when the target is gone (Meta may give an edited item a
  * new id), an item that was not on the number before the write. An item that
@@ -122,17 +59,6 @@ const updateCandidates = <TItem extends { id: string }>(
   )
 }
 
-/** Deleting what is already gone is the goal reached. */
-const deleteIfPresent = async (remove: () => Promise<void>): Promise<void> => {
-  try {
-    await remove()
-  } catch (error) {
-    if (!isMetaBusinessAgentFailureCode(error, "notFound")) {
-      throw error
-    }
-  }
-}
-
 const listFaqs = async (
   target: MetaBusinessAgentTarget,
   request: MetaBusinessAgentRequest,
@@ -143,7 +69,7 @@ const listInstructions = async (
   request: MetaBusinessAgentRequest,
 ) => (await request.gateway.listSkills(target)).map(toInstruction)
 
-const findOrThrow = <TItem extends { id: string }>(
+export const findOrThrow = <TItem extends { id: string }>(
   items: TItem[],
   id: string,
 ): TItem => {
@@ -225,7 +151,7 @@ const mergeAndPutBusinessInfo = async (
 }
 
 /** One locked knowledge write; the cached overview is dropped whatever the outcome. */
-const writeKnowledge = async <TResult>(
+export const writeKnowledge = async <TResult>(
   request: MetaBusinessAgentRequest,
   write: (target: MetaBusinessAgentTarget) => Promise<TResult>,
 ): Promise<TResult> => {

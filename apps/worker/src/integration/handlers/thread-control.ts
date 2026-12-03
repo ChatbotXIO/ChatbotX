@@ -21,11 +21,14 @@ import {
   type ThreadControlWebhookEvent,
   type ThreadControlWebhookResult,
 } from "@chatbotx.io/sdk"
+import { parseMetaBusinessAgentChannel } from "@chatbotx.io/utils/channel"
 import type {
   IntegrationJobThreadControlAction,
   IntegrationJobThreadControlEvent,
 } from "@chatbotx.io/worker-config"
 import { logger } from "../../lib/logger"
+import { recoverFromSignal } from "../../meta-business-agent/recovery"
+import { trackStandbyForReplyWatch } from "../../meta-business-agent/standby-reply-watch"
 import {
   allIntegrations,
   type IntegrationRow,
@@ -226,6 +229,24 @@ const handleHandover = async (context: HandoverContext): Promise<void> => {
     await storeChannelThreadExpiry({ context, thread, row })
   }
 
+  // A handover TO us ends a "no reply seen" watch: nobody is waited on any more.
+  // The row read before the event says whether a watch exists, so a thread
+  // without one costs nothing.
+  if (
+    eventApplied &&
+    event.event === "controlPassed" &&
+    thread.contactInbox.aiReplyWatchOutcome != null &&
+    parseMetaBusinessAgentChannel(inbox.channel)
+  ) {
+    await recoverFromSignal("controlPassedToUs", {
+      workspaceId: inbox.workspaceId,
+      inboxId: inbox.id,
+      contactInboxId: thread.contactInbox.id,
+      conversationId: thread.conversation.id,
+      contactInbox: thread.contactInbox,
+    })
+  }
+
   // Only a handover TO us starts the flow, and only the first time it lands:
   // a fresh Meta redelivery is applied (idempotently) but must not start it
   // again. Our own retry must, because the previous attempt may have died
@@ -379,6 +400,18 @@ const receiveStandbyMessage = async (
     ownerReplayPayload: result.ownerReplayPayload,
     aiAgentIdentity: result.aiAgentIdentity,
     standbyCopy: received.standbyCopy,
+  })
+  // Test-only mode: a customer outside the test list may start the 5 minute
+  // "no reply seen" watch, and another responder's reply ends one.
+  await trackStandbyForReplyWatch({
+    workspaceId: received.conversation.workspaceId,
+    inboxId: inbox.id,
+    integrationType: data.integrationType,
+    integrationIdentifier: data.integrationIdentifier,
+    ownerReplayPayload: result.ownerReplayPayload,
+    providerTimestamp: result.providerTimestamp,
+    standbyCopy: received.standbyCopy,
+    aiReplyWatchOutcome: received.aiReplyWatchOutcome,
   })
 }
 

@@ -254,6 +254,21 @@ export const env = createEnv({
       .default(200),
     // Off: this process holds no Zalo socket (other replicas still can).
     ZALO_PERSONAL_LISTENER_ENABLED: z.stringbool().default(true),
+    // Temporary-file deliveries (today: knowledge files to Meta's agent): each streams up to 100 MB for up
+    // to 10 minutes, so few run at once per process; the per-minute limit is
+    // global (BullMQ keeps it in Redis, across every worker process).
+    TEMPORARY_FILE_DELIVERY_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(10)
+      .default(2),
+    TEMPORARY_FILE_DELIVERY_MAX_PER_MINUTE: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(600)
+      .default(30),
   },
   runtimeEnv: process.env,
   skipValidation: process.env.SKIP_ENV_CHECK === "true",

@@ -18,11 +18,16 @@ import {
   timestampConfig,
 } from "../partials/shared"
 import {
+  type AiReplyWatchOutcome,
+  aiReplyWatchOutcomes,
   type ThreadControlEvent,
   type ThreadControlRole,
   type ThreadControlState,
+  type ThreadOwnerRoleSource,
+  type ThreadRecovery,
   threadControlEvents,
   threadControlStates,
+  threadOwnerRoleSources,
 } from "../partials/thread-control"
 import { contactModel } from "./contact"
 import { inboxModel } from "./inbox"
@@ -83,6 +88,16 @@ export const threadControlStateEnum = pgEnum(
 export const threadControlEventEnum = pgEnum(
   "threadControlEvent",
   threadControlEvents.options as [string, ...string[]],
+)
+
+export const threadOwnerRoleSourceEnum = pgEnum(
+  "threadOwnerRoleSource",
+  threadOwnerRoleSources.options as [string, ...string[]],
+)
+
+export const aiReplyWatchOutcomeEnum = pgEnum(
+  "aiReplyWatchOutcome",
+  aiReplyWatchOutcomes.options as [string, ...string[]],
 )
 
 export const contactInboxProfileSnapshotState = pgEnum(
@@ -184,6 +199,21 @@ export const contactInboxModel = pgTable(
     // Role of the owner BEFORE the last change (role-based channels: WhatsApp),
     // so a take-back replays only a thread the AI agent role held.
     threadPreviousOwnerRole: text().$type<ThreadControlRole>(),
+    // Where `threadOwnerRole` came from. NULL = unknown (never recorded).
+    threadOwnerRoleSource:
+      threadOwnerRoleSourceEnum().$type<ThreadOwnerRoleSource>(),
+    // When that owner label was last observed.
+    threadOwnerRoleObservedAt: timestamp(timestampConfig),
+    // Set with every automatic take-back (why, and which thread version), so a
+    // replay is allowed only on a thread that still carries our take.
+    threadRecovery: jsonb().$type<ThreadRecovery>(),
+    // "No reply seen" watch (Meta Business Agent test-only mode): when the first
+    // unanswered inbound arrived, which message it was (the one to replay), the
+    // CAS generation, and the outcome. All NULL = no watch.
+    aiReplyWatchSince: timestamp(timestampConfig),
+    aiReplyWatchMessageId: bigintAsString(),
+    aiReplyWatchGeneration: integer(),
+    aiReplyWatchOutcome: aiReplyWatchOutcomeEnum().$type<AiReplyWatchOutcome>(),
   },
   (table) => [
     uniqueIndex(CONTACT_INBOX_SOURCE_ID_KEY).using(
@@ -229,6 +259,26 @@ export const contactInboxModel = pgTable(
       .where(
         sql`${table.threadControlState} = 'standby' AND ${table.threadOwnerRole} = 'ai_agent'`,
       ),
+    // The per-inbox reads (setup summary, listings) touch only rows with a watch
+    // outcome; the index holds only those rows.
+    index("ContactInbox_inboxId_aiReplyWatchOutcome_idx")
+      .using(
+        "btree",
+        table.inboxId.asc().nullsLast(),
+        table.aiReplyWatchOutcome.asc().nullsLast(),
+      )
+      .where(sql`${table.aiReplyWatchOutcome} IS NOT NULL`),
+    // The two sweeps across every inbox (the recovery of lost `pending` jobs and
+    // the 7 day `autoTaken` retention) filter by outcome and start time: they
+    // range-scan this index instead of the table. Rows with no watch are not in it.
+    index("ContactInbox_aiReplyWatchOutcome_since_id_idx")
+      .using(
+        "btree",
+        table.aiReplyWatchOutcome.asc().nullsLast(),
+        table.aiReplyWatchSince.asc().nullsLast(),
+        table.id.asc().nullsLast(),
+      )
+      .where(sql`${table.aiReplyWatchOutcome} IS NOT NULL`),
     index("ContactInbox_contactId_lastIncomingMessageAt_idx").using(
       "btree",
       table.contactId.asc().nullsLast(),

@@ -36,7 +36,7 @@ const isKnownRoutingRole = (
 ): role is keyof typeof ROUTING_ROLE_LABEL_KEYS =>
   Object.hasOwn(ROUTING_ROLE_LABEL_KEYS, role)
 
-const routingRoleLabel = (t: Translate, role: string): string =>
+export const routingRoleLabel = (t: Translate, role: string): string =>
   isKnownRoutingRole(role)
     ? t(ROUTING_ROLE_LABEL_KEYS[role])
     : t("conversationRouting.roles.other")

@@ -1,0 +1,5 @@
+{
+  "title": "Bad Request",
+  "detail": "Invalid budget: the range 2026-12-02 to 2026-12-10 spans 9 days, which is longer than its time_window=one_day (1 days). Usage is only totalled over the time window, so the cap would start refilling 1 day(s) in. Use a time window at least as long as the range, or shorten the range. The longest window available is 30 days.",
+  "status": 400
+}

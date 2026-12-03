@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} ți-a returnat această conversație",
       "selfHandling": "Acum gestionezi această conversație",
       "takenOver": "Ai preluat această conversație",
+      "botTookOver": "Botul a preluat acest chat",
       "released": "Conversație eliberată",
-      "passed": "Conversație transferată partenerului de escaladare",
+      "passed": "Conversația a fost predată altei aplicații",
       "serviceRejected": "Mesaj netrimis: {owner} gestionează această conversație"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Doar super-administratorii spațiului de lucru pot modifica acest lucru.",
     "done": "Gata",
     "checkAgain": "Verifică din nou",
-    "note": "Când este activ, Meta AI răspunde primul la conversațiile noi. Echipa ta poate prelua orice conversație în Inbox. Fișierele, site-urile web și opțiunile avansate rămân în <manager>WhatsApp Manager</manager>.",
+    "note": "Când este activat, Meta AI răspunde primul la conversațiile noi. Echipa ta poate prelua orice conversație în Inbox. Facturarea și rutarea se gestionează în <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Activ",
       "off": "Dezactivat",
-      "testNumbers": "Doar numere de test",
-      "liveDescription": "Răspunde clienților pe acest număr. Echipa ta poate prelua orice conversație în Inbox.",
-      "offDescription": "Configurat și testat, dar nu răspunde încă clienților. Activează-l când ești mulțumit de răspunsuri.",
-      "testNumbersDescription": "Răspunde doar numerelor de test. Activează-l pentru a răspunde tuturor clienților.",
-      "progress": "{done} din 4 finalizate",
-      "goLive": "Activează",
-      "turnOff": "Dezactivează"
+      "turnOff": "Dezactivează",
+      "onTestNumbers": "Activat · doar numere de test",
+      "onEveryone": "Activat · toată lumea",
+      "essentials": "Informații de bază: {done} din {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI nu este disponibil pentru acest număr",
         "reason": "Meta spune: „{reason}”",
-        "noReason": "Meta nu oferă încă Meta AI pentru acest număr."
+        "noReason": "Meta nu oferă momentan Meta AI pentru acest număr. Nu e nicio problemă cu configurarea ta. Verifică din nou mai târziu.",
+        "technicalDetails": "Detalii tehnice"
       },
       "noAccess": {
         "title": "Nu se poate accesa Meta AI pentru acest număr",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Agentul Meta AI nu a putut fi încărcat",
         "description": "Meta nu a răspuns. Încearcă din nou peste câteva momente."
+      },
+      "missingEssentials": "Adaugă informațiile de bază de mai jos pentru ca IA să poată răspunde bine. Poți încerca deja chatul de test.",
+      "offReady": "Gata de încercat. Pune-i câteva întrebări în conversația de test.",
+      "offTried": "Apoi, adaugă-ți propriul telefon ca să îl poți încerca pe WhatsApp real.",
+      "offWithTesters": "{count, plural, one {# număr de test adăugat} other {# de numere de test adăugate}}. Activează ca AI-ul să răspundă doar acestora.",
+      "onTestNoTesters": "Activat, dar încă fără numere de test — nimeni nu primește răspunsuri de la AI.",
+      "onTest": "Răspunde la {count, plural, one {# număr de test al tău} other {# de numere de test ale tale}}. AI-ul nu răspunde nimănui altcuiva.",
+      "onTestMember": "Răspunde la {count, plural, one {# număr de test} other {# de numere de test}}.",
+      "onEveryone": "Răspunde tuturor. Trimite un mesaj de test ca să confirmi că răspunsurile ajung. Echipa ta poate prelua în Inbox.",
+      "instructionsInReview": "Meta îți analizează instrucțiunile. Între timp poți încerca chatul de test.",
+      "onTestUnknownCount": "Răspunde numerelor tale de test. IA nu răspunde nimănui altcuiva.",
+      "preparingStale": {
+        "title": "Meta încă pregătește agentul",
+        "description": "Meta durează mai mult decât de obicei. Verifică din nou peste un minut."
       }
     },
     "checklist": {
-      "title": "Ce știe agentul",
-      "description": "AI-ul Meta răspunde doar pe baza a ceea ce adaugi aici.",
       "businessInfo": {
         "title": "Informații despre afacere",
         "empty": "Spune-i agentului ce este și ce face afacerea ta",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# instrucțiune} other {# instrucțiuni}}",
         "active": "{count} active",
         "inReview": "{count} în analiză",
-        "blocked": "{count} blocate"
+        "blocked": "{count} blocate",
+        "inReviewHelp": "Meta o analizează. Poate dura puțin; între timp încearcă chatul de test.",
+        "blockedHelp": "Meta a blocat-o. Editeaz-o și elimină detaliile private, precum numere de telefon sau ID-uri."
       },
       "storeConnection": {
-        "title": "Conexiunea magazinului",
-        "notConnected": "Opțional · permite agentului să consulte produsele și programul tău",
-        "connecting": "Se conectează…",
-        "connected": "Conectat · produse și program de funcționare",
-        "failed": "Ultima încercare de conectare a eșuat",
-        "disconnecting": "Se deconectează…"
+        "title": "Conexiunea magazinului"
       }
     },
     "testChat": {
       "title": "Încearcă-ți agentul",
       "description": "Gratuit. Nu se trimite niciodată clienților.",
       "newChat": "Conversație nouă",
+      "newChatConfirm": {
+        "title": "Începi un chat nou?",
+        "description": "Această conversație va fi ștearsă.",
+        "confirm": "Începe chat nou"
+      },
       "inputLabel": "Trimite un mesaj ca client",
       "placeholder": "Întreabă așa cum ar face un client…",
       "starterHours": "Care este programul de funcționare?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Pentru ultima întrebare, agentul ar preda conversația echipei tale: lipsesc informații.",
       "handoverOther": "Pentru ultima întrebare, agentul ar preda conversația echipei tale.",
       "addBusinessInfo": "Adaugă în Informații despre afacere",
-      "noReply": "Agentul a ales să nu răspundă: {reason}"
+      "steps": {
+        "title": "De ce a răspuns AI-ul așa?",
+        "model": "S-a gândit la răspuns",
+        "tool": "A folosit {toolName}",
+        "toolWithStatus": "A folosit {toolName} — {status}",
+        "statusSuccess": "cu succes",
+        "statusError": "fără succes",
+        "statusTimeout": "a expirat timpul",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s în total",
+        "technicalDetails": "Detalii tehnice",
+        "rawToolName": "Numele instrumentului la Meta",
+        "toolInput": "Datele de intrare ale acțiunii",
+        "toolOutput": "Datele de ieșire ale acțiunii",
+        "modelOutput": "Previzualizare a răspunsului modelului",
+        "turnId": "tura {turnId}",
+        "truncated": "O parte din text a fost tăiată pentru că era prea lungă.",
+        "unavailable": "Detaliile nu sunt disponibile pentru acest răspuns.",
+        "seeAll": "Vezi toți pașii din această conversație",
+        "checkAgain": "Verifică din nou",
+        "loadMore": "Încarcă mai multe"
+      },
+      "components": {
+        "previewLabel": "Previzualizare — nu se poate apăsa",
+        "technicalDetails": "Detalii tehnice",
+        "catalog": "Catalog",
+        "image": "Imagine",
+        "video": "Video",
+        "document": "Document",
+        "flow": "Deschide un formular WhatsApp",
+        "unsupported": "Previzualizare indisponibilă",
+        "product": "Produs",
+        "productCount": "{count, plural, one {# produs} other {# de produse}}",
+        "technical": {
+          "id": "ID-ul componentei",
+          "host": "Gazda linkului",
+          "imageHost": "Gazda imaginii",
+          "flowId": "ID-ul Flow",
+          "productIds": "ID-urile produselor",
+          "originalType": "Tipul trimis de Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI-ul nu a răspuns.",
+        "handedOver": "A predat această conversație echipei tale, așa că nu mai răspunde.",
+        "generic": "A ales să nu răspundă la acest mesaj.",
+        "startNewChat": "Începe o conversație nouă ca să testezi din nou"
+      },
+      "addFaqHint": "Pentru a remedia, adaugă o întrebare frecventă sau o instrucțiune care acoperă această întrebare."
     },
     "businessInfo": {
       "title": "Informații despre afacere",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Lași Meta AI să răspundă clienților?",
-      "description": "Meta AI va răspunde la conversațiile noi de pe acest număr. Conversațiile în care este implicată acum echipa ta rămân la voi.",
-      "descriptionForNumber": "Meta AI va răspunde la conversațiile <strong>noi</strong> de pe <phone>{phoneNumber}</phone>. Conversațiile în care este implicată acum echipa ta rămân la voi.",
-      "takeOver": "Echipa ta poate prelua orice conversație în Inbox.",
       "visible": "Vei vedea conversațiile Meta AI în Inbox.",
       "notVisible": "Nu vei vedea conversațiile Meta AI în Inbox până când nu este nevoie de o persoană.",
       "turnOnVisibility": "Activează vizibilitatea în Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → contul tău → Conversation routing",
-      "pauses": "Fluxurile, cuvintele-cheie și agentul AI se opresc în conversațiile pe care le gestionează Meta AI. Transmisiile se trimit în continuare.",
-      "billing": "Meta facturează afacerii conversațiile AI.",
-      "payment": "Meta are nevoie de o metodă de plată înainte ca AI-ul să poată răspunde tuturor.",
+      "payment": "Meta a refuzat să pornească IA pentru toți. Aceasta înseamnă de obicei că contul Meta Business Agent nu are o metodă de plată. Adaugă una (Facturare și plăți → Conturi → Conturi Meta Business Agent) și verifică rutarea conversațiilor.",
       "addBilling": "Adaugă în Meta Billing",
-      "routing": "Alege Meta Business Agent ca principal responsabil de răspunsuri pentru acest număr.",
+      "routing": "Alege Meta Business Agent să răspundă primul pe acest număr.",
       "review": "Meta încă analizează acest agent. Încearcă din nou după finalizarea analizei.",
       "openBusinessSuite": "Deschide Business Suite",
-      "afterFixing": "După ce remediezi în Meta, apasă din nou pe Activează."
+      "afterFixing": "După ce remediezi în Meta, apasă din nou „{action}”."
     },
     "disable": {
       "title": "Dezactivezi Meta AI?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Este posibil ca Meta să fi salvat această modificare, dar nu s-a putut confirma. Reîncarcă pagina și verifică înainte de a încerca din nou.",
       "businessInfoReset": "Meta a șters informațiile despre afacerea ta la eliminarea unui câmp și nu a putut salva restul. Introdu-le din nou.",
       "conflict": "Meta a modificat acest lucru în același timp. Încearcă din nou.",
-      "paymentRequired": "Meta are nevoie de o metodă de plată înainte ca AI-ul să poată răspunde tuturor.",
-      "routingSetupRequired": "În Meta, alege Meta Business Agent ca principal responsabil de răspunsuri pentru acest număr.",
+      "paymentRequired": "Meta a refuzat să pornească IA pentru toți. Aceasta înseamnă de obicei că contul Meta Business Agent nu are o metodă de plată. Adaugă una (Facturare și plăți → Conturi → Conturi Meta Business Agent) și verifică rutarea conversațiilor.",
+      "routingSetupRequired": "În Meta, alege Meta Business Agent să răspundă primul pe acest număr.",
       "reviewRequired": "Meta încă analizează acest agent. Încearcă din nou după finalizarea analizei.",
-      "storeEmpty": "Mai întâi adaugă cel puțin un produs în magazinul tău."
+      "storeEmpty": "Mai întâi adaugă cel puțin un produs în magazinul tău.",
+      "budgetChanged": "Limitele au fost modificate în altă parte. Reîncarcă-le și încearcă din nou.",
+      "budgetInvalid": "Aceste limite nu sunt valide. Verifică fiecare rând.",
+      "connectorManaged": "ChatbotX gestionează această conexiune, deci nu poate fi modificată aici.",
+      "fileChanged": "Fișierul s-a modificat după încărcare. Încarcă-l din nou.",
+      "fileTooLarge": "Fișierul este mai mare de 100 MB.",
+      "fileTypeUnsupported": "Meta nu acceptă acest tip de fișier.",
+      "nameTaken": "Există deja o conexiune sau o acțiune cu acest nume.",
+      "testNumbersFull": "Lista de test este plină. Elimină un număr ca să adaugi altul.",
+      "tooManyUploads": "Prea multe încărcări sunt neterminate. Așteaptă să se termine una.",
+      "unexpectedResponse": "Meta a răspuns într-un mod pe care nu l-am putut citi. Încearcă din nou peste câteva momente.",
+      "uploadNotFound": "Această încărcare nu mai există. Încarcă fișierul din nou.",
+      "workspaceDeletionStarted": "Acest spațiu de lucru este în curs de ștergere."
+    },
+    "optional": "Opțional",
+    "adminOnlyNote": "Doar administratorii pot modifica acest lucru",
+    "actions": {
+      "addBusinessInfo": "Adaugă informații despre afacere",
+      "addFaqs": "Adaugă întrebări frecvente",
+      "addInstructions": "Adaugă instrucțiuni",
+      "tryTestChat": "Încearcă în conversația de test",
+      "addPhoneAsTestNumber": "Adaugă-ți telefonul ca număr de test",
+      "turnOnForTestNumbers": "Activează pentru numerele de test",
+      "addTestNumber": "Adaugă un număr de test",
+      "messageFromTestPhone": "Scrie afacerii tale de pe un telefon de test",
+      "answerEveryone": "Răspunde tuturor",
+      "editInstructions": "Editează instrucțiunile"
+    },
+    "setup": {
+      "change": "Schimbă",
+      "toggleSection": "Afișează sau ascunde această secțiune",
+      "unavailable": "Nu am putut verifica acum",
+      "pills": {
+        "done": "Gata",
+        "toDo": "De făcut",
+        "none": "Niciunul",
+        "unknown": "Necunoscut",
+        "connected": "Conectat",
+        "connecting": "Se conectează…",
+        "disconnecting": "Se deconectează…",
+        "failed": "Eșuat",
+        "notConnected": "Neconectat",
+        "reading": "Se citește…",
+        "stillReading": "Încă se citește",
+        "ready": "Pregătit",
+        "problem": "Problemă",
+        "needsAttention": "Necesită atenție",
+        "off": "Dezactivat",
+        "testOnly": "Doar test",
+        "everyone": "Toată lumea",
+        "flagged": "{count} de verificat",
+        "default": "Implicit",
+        "customised": "Personalizat",
+        "inReview": "În analiză",
+        "blocked": "Blocată"
+      },
+      "knows": {
+        "title": "1 · Ce știe AI-ul",
+        "description": "Răspunde doar pe baza a ceea ce adaugi aici."
+      },
+      "canDo": {
+        "title": "2 · Ce poate face AI-ul",
+        "description": "Lasă-l să caute lucruri pentru clienți."
+      },
+      "answers": {
+        "title": "3 · Cui îi răspunde AI-ul",
+        "description": "Începe cu propriul telefon, apoi deschide-l pentru toată lumea."
+      },
+      "files": {
+        "title": "Fișiere",
+        "added": "{count} adăugate",
+        "summary": "{count, plural, one {# fișier adăugat} other {# de fișiere adăugate}}",
+        "empty": "Liste de prețuri, ghiduri și politici pe care AI-ul le poate citi"
+      },
+      "websites": {
+        "title": "Site-uri web",
+        "summary": "{count, plural, one {# site} other {# de site-uri}}",
+        "readingNote": "citirea poate dura câteva minute",
+        "stillReadingNote": "peste 1 oră — verifică dacă site-ul este public",
+        "failedNote": "{count} nu au putut fi citite",
+        "empty": "Lasă AI-ul să citească site-ul tău"
+      },
+      "store": {
+        "title": "Magazinul tău ChatbotX",
+        "connected": "Produse, stoc și program de funcționare · comenzile și contactele rămân private",
+        "connecting": "Se conectează…",
+        "disconnecting": "Se deconectează…",
+        "failed": "Ultima încercare de conectare a eșuat",
+        "notConnected": "Lasă AI-ul să caute produsele și programul tău de funcționare",
+        "stale": "Încă se conectează la Meta. Verifică din nou peste un minut."
+      },
+      "connections": {
+        "title": "Conectează-ți propriul API (pentru dezvoltatori)",
+        "empty": "Lasă AI-ul să apeleze propriile tale sisteme, de exemplu pentru starea comenzilor sau rezervări",
+        "summary": "{count, plural, one {# conexiune} other {# de conexiuni}}",
+        "problems": "{count} necesită atenție"
+      },
+      "audience": {
+        "title": "Răspunde",
+        "everyone": "Toată lumea",
+        "testNumbers": "Doar numere de test ({count})",
+        "testNumbersUnknown": "Doar numere de test",
+        "offWithTesters": "Doar numere de test ({count}) după activare",
+        "offNobody": "Nimănui — AI-ul este dezactivat"
+      },
+      "noReply": {
+        "title": "Niciun răspuns observat",
+        "autoTaken": "Botul a preluat {count, plural, one {# conversație} other {# de conversații}} în ultimele 7 zile",
+        "flagged": "{count, plural, one {# conversație are} other {# de conversații au}} nevoie de o persoană (botul nu a putut prelua conversația)",
+        "pending": "{count, plural, one {# client așteaptă} other {# de clienți așteaptă}} un răspuns (sub 5 minute)",
+        "allClear": "Toți clienții din afara listei de test au primit un răspuns",
+        "allClearEveryone": "Niciun client nu așteaptă un răspuns",
+        "monitoringUnavailable": "Nu putem spune dacă clienții din afara listei de test au primit răspuns. ChatbotX trebuie să poată prelua înapoi chaturile și să le vadă: verifică Rutarea conversațiilor în Meta.",
+        "idle": "Se verifică doar cât timp AI-ul răspunde numai numerelor de test",
+        "openInbox": "Deschide în Inbox",
+        "openRouting": "Deschide setările de rutare"
+      },
+      "behaviour": {
+        "title": "Predare și urmărire",
+        "letsGo": "IA se retrage după ce predă chatul echipei tale",
+        "keepsChat": "IA păstrează chatul după ce îl predă echipei tale",
+        "followUpOn": "urmărește clienții care nu mai răspund",
+        "followUpOff": "fără urmărire",
+        "phrases": "{count, plural, one {# expresie de evitat} other {# de expresii de evitat}}"
+      },
+      "usageLimits": {
+        "title": "4 · Limite de utilizare a AI-ului",
+        "description": "Se aplică fiecărui număr din portofoliul tău de afaceri.",
+        "noLimit": "Fără limită · se aplică întregului portofoliu {portfolio}",
+        "limits": "{count, plural, one {# limită} other {# de limite}} · se aplică întregului portofoliu {portfolio}",
+        "unknown": "Nu am găsit portofoliul de afaceri al acestui număr",
+        "loadFailed": "Nu am putut încărca limitele tale de utilizare.",
+        "noLimitUnnamed": "Fără limită · se aplică întregului tău cont de afaceri",
+        "limitsUnnamed": "{count, plural, one {# limită} other {# limite}} · se aplică întregului tău cont de afaceri"
+      }
+    },
+    "goLive": {
+      "title": "Lansează în siguranță",
+      "description": "Încearcă mai întâi AI-ul pe propriul telefon. Până alegi „Răspunde tuturor”, ceilalți clienți nu primesc răspuns de la AI; botul le poate răspunde după aproximativ 5 minute.",
+      "back": "Înapoi",
+      "next": {
+        "next": "Înainte",
+        "doneNext": "Gata, înainte",
+        "itWorks": "Funcționează, înainte",
+        "turnOn": "Activează pentru numerele de test",
+        "checkRouting": "Verifică rutarea",
+        "tryAgain": "Încearcă din nou",
+        "answerEveryone": "Răspunde tuturor",
+        "finish": "Finalizează"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Încearcă în conversația de test",
+          "body": "Întreabă ce întreabă de obicei clienții. Nu se trimite nimic nimănui."
+        },
+        "testNumbers": {
+          "title": "Adaugă numere de test",
+          "body": "Adaugă propriul tău număr WhatsApp (până la 20 de persoane). La început, doar aceste numere primesc răspunsuri de la AI."
+        },
+        "routing": {
+          "title": "Verifică rutarea",
+          "body": "Pornirea este o schimbare live, chiar și pentru numerele de test: ChatbotX nu mai este primul care răspunde la chaturile de pe acest număr."
+        },
+        "turnOn": {
+          "title": "Activează pentru numerele de test",
+          "body": "Activăm AI-ul doar pentru numerele de test, apoi verificăm la Meta ce s-a schimbat."
+        },
+        "testPhone": {
+          "title": "Trimite un mesaj de pe un telefon de test",
+          "body": "De pe un telefon de test, începe o conversație nouă cu {phoneNumber}.\nVerifică dacă AI-ul răspunde, apoi preia conversația în Inbox."
+        },
+        "everyone": {
+          "title": "Răspunde tuturor",
+          "body": "AI-ul răspunde la fiecare conversație nouă. Echipa ta poate în continuare să preia în Inbox."
+        },
+        "confirmReply": {
+          "title": "Confirmă un răspuns real",
+          "body": "Trimite un mesaj de pe un telefon care nu este număr de test și verifică dacă AI-ul răspunde."
+        }
+      },
+      "testNumbers": {
+        "count": "până acum: {count, plural, one {# număr de test} other {# de numere de test}}"
+      },
+      "routing": {
+        "heading": "Înainte de activare · rutarea de pe acest număr acum",
+        "answers": "ChatbotX gestionează în prezent:",
+        "noRoles": "ChatbotX nu este configurat să gestioneze niciun chat pe acest număr.",
+        "escalationHeld": "ChatbotX poate prelua conversațiile înapoi automat.",
+        "escalationMissing": "ChatbotX nu poate prelua conversațiile înapoi automat pe acest număr.",
+        "fix": "Remediază în Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX nu poate prelua înapoi chaturile de la IA",
+        "monitoring": "monitorizarea răspunsurilor nu este disponibilă",
+        "testList": "lista de test nu a putut fi citită"
+      },
+      "warning": {
+        "wontReply": "Clienții din afara listei de test nu vor primi răspunsuri cât timp este activat modul doar test ({reasons}). Folosește un număr de test separat.",
+        "mayNotReply": "Clienții din afara listei de test pot să nu primească răspunsuri cât timp este activat modul doar test ({reasons}). Folosește un număr de test separat.",
+        "mayWait": "Clienții din afara listei de test pot aștepta aproximativ 5 minute până răspunde botul."
+      },
+      "verify": {
+        "heading": "După activare · ce s-a schimbat",
+        "checking": "Se verifică la Meta…",
+        "failed": "Nu am putut confirma rutarea — încearcă din nou.",
+        "lost": "ChatbotX nu mai are aceste permisiuni:",
+        "held": "ChatbotX are în continuare aceste permisiuni:",
+        "heldNone": "ChatbotX nu are acum permisiuni de rutare pe acest număr.",
+        "failedWhy": "Se poate întâmpla dacă Meta este lentă sau dacă rutarea conversațiilor nu este încă configurată pentru acest număr. Încearcă din nou sau verifică setările în Meta."
+      },
+      "everyone": {
+        "locked": "Blocat până când rutarea este confirmată la pasul 4.",
+        "payment": "Clienții primesc răspunsuri de la AI abia după ce este adăugată o metodă de plată pentru Meta Business Agent — o metodă de plată pentru mesaje nu este suficientă. În WhatsApp Manager: Facturare și plăți → Conturi → Conturi Meta Business Agent.",
+        "openBilling": "Deschide facturarea"
+      }
+    },
+    "audience": {
+      "title": "Cui îi răspunde AI-ul",
+      "description": "Doar conversațiile noi sau inactive. Echipa ta poate prelua orice conversație în Inbox.",
+      "answer": "Răspunde",
+      "testNumbersOnly": "Doar numere de test",
+      "testNumbersOnlyHint": "Doar numerele tale de test primesc răspunsuri de la AI; ceilalți clienți nu primesc niciunul cât timp este activat. Nu este nevoie de metodă de plată.",
+      "everyone": "Toată lumea",
+      "everyoneHint": "Necesită o metodă de plată pentru Meta Business Agent în WhatsApp Manager, altfel clienții nu primesc răspunsuri de la AI.",
+      "testNumbers": "Numere de test",
+      "count": "{count} din {max}",
+      "remove": "Elimină {phone}",
+      "addNumber": "Adaugă un număr WhatsApp",
+      "addNumberHint": "Include prefixul țării. Îl formatăm noi pentru tine.",
+      "full": "Lista este plină. Elimină un număr ca să adaugi altul.",
+      "alreadyPresent": "{phone} este deja un număr de test.",
+      "noPhoneNumber": "Client fără număr de telefon",
+      "everyoneLocked": "Pentru a răspunde tuturor cât timp IA este pornită, verifică mai întâi rutarea."
+    },
+    "behaviour": {
+      "title": "Predare și urmărire",
+      "description": "Cum predă AI-ul o conversație, cum face urmărirea și ce nu spune niciodată.",
+      "letGo": "Retrage-te după predare",
+      "letGoHint": "După ce predă chatul echipei tale, IA se retrage.",
+      "letGoOffWarning": "IA păstrează chatul după predare; o persoană trebuie să folosească Preia în Inbox.",
+      "handoffMessage": "Mesaj de predare",
+      "handoffMessageHint": "Ce vede clientul când AI-ul predă conversația.",
+      "handoffMessageOffNote": "Meta nu păstrează niciun mesaj de predare cât timp aceasta este dezactivată.",
+      "handoffModes": {
+        "default": "Mesajul implicit Meta",
+        "aiWritten": "Lasă AI-ul să îl scrie pentru fiecare conversație",
+        "custom": "Propriul tău mesaj"
+      },
+      "customMessage": "Mesajul tău de predare",
+      "customMessageRequired": "Scrie mesajul pe care ar trebui să îl vadă clientul.",
+      "followUp": "Urmărire",
+      "followUpHint": "Dacă un client nu mai răspunde, AI-ul îl urmărește după timpul pe care îl alegi.",
+      "followUpDelay": "Așteaptă înainte de urmărire",
+      "pickDelay": "Alege un timp",
+      "followUpDelayRequired": "Alege cât să se aștepte înainte de urmărire.",
+      "delays": {
+        "5m": "După 5 minute",
+        "15m": "După 15 minute",
+        "30m": "După 30 de minute",
+        "1h": "După 1 oră",
+        "2h": "După 2 ore",
+        "8h": "După 8 ore",
+        "24h": "După 24 de ore"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# oră} other {# de ore}}",
+        "minutes": "{count, plural, one {# minut} other {# de minute}}",
+        "seconds": "{count, plural, one {# secundă} other {# de secunde}}"
+      },
+      "currentInterval": "Setat acum la {interval}. Alege un timp ca să îl schimbi.",
+      "followUpMessage": "Mesaj de urmărire (opțional)",
+      "followUpMessagePlaceholder": "Lasă gol ca AI-ul să îl formuleze.",
+      "followUpOffWarning": "Dezactivarea urmăririi șterge timpul și mesajul la Meta — le vei seta din nou data viitoare.",
+      "phrases": "Expresii de evitat",
+      "phrasesHint": "Dacă un răspuns conține exact una dintre aceste expresii, AI-ul nu trimite acel răspuns.",
+      "addPhrase": "Adaugă o expresie",
+      "removePhrase": "Elimină „{phrase}”",
+      "on": "Activat",
+      "off": "Dezactivat"
+    },
+    "usageLimits": {
+      "title": "Limite de utilizare a AI-ului",
+      "description": "Setează cât poate folosi AI-ul într-o perioadă glisantă.",
+      "portfolioNote": "Se aplică fiecărui număr din portofoliul de afaceri {name}, nu doar acestuia.",
+      "portfolioNoteUnnamed": "Se aplică fiecărui număr din acest portofoliu de afaceri, nu doar acestuia.",
+      "limitReached": "Când se atinge o limită, IA își termină răspunsul curent, apoi nu mai răspunde fără nicio avertizare și predă chaturile echipei tale până la resetarea perioadei. Meta nu te avertizează când se întâmplă.",
+      "noLimit": "Fără limită — AI-ul poate răspunde fără plafon.",
+      "portfolioUnknown": "Nu am găsit portofoliul de afaceri al acestui număr, deci limitele nu pot fi afișate.",
+      "units": {
+        "aiReplies": "Răspunsuri AI pe conversație",
+        "tokens": "Utilizare IA (întregul cont de afaceri)"
+      },
+      "hints": {
+        "aiReplies": "Numărate pe conversație: fiecare conversație cu un client poate primi cel mult {limit, number} răspunsuri AI în orice {days, plural, one {zi} other {perioadă de # de zile}} glisantă.",
+        "tokens": "Se numără pe întregul tău cont de afaceri: cel mult {limit, number} unități de utilizare IA în orice perioadă glisantă de {days, plural, one {o zi} other {# zile}}."
+      },
+      "window": "{days, plural, one {# zi} other {# de zile}}",
+      "count": "Ce să se numere",
+      "limit": "Limită",
+      "every": "La fiecare",
+      "remove": "Elimină limita {number}",
+      "period": "Limitează la o perioadă de campanie (opțional)",
+      "periodHint": "Date de început și de sfârșit; perioada nu poate fi mai lungă decât fereastra. Datele folosesc fusul orar al contului WhatsApp.",
+      "startDate": "Data de început",
+      "endDate": "Data de sfârșit",
+      "add": "Adaugă o limită",
+      "save": "Salvează limitele",
+      "changedElsewhere": "Limitele au fost modificate în altă parte (de exemplu în WhatsApp Manager). Reîncarcă înainte de a salva.",
+      "reload": "Reîncarcă",
+      "changedWhileSaving": "Limitele s-au schimbat în timpul salvării — verifică-le.",
+      "issues": {
+        "limitInvalid": "Limita trebuie să fie 1 sau mai mare.",
+        "periodIncomplete": "Adaugă atât data de început, cât și data de sfârșit, sau niciuna.",
+        "periodOrder": "Data de sfârșit este înainte de data de început.",
+        "periodTooLong": "Perioada nu poate fi mai lungă decât fereastra.",
+        "duplicate": "O altă limită numără deja același lucru pe aceeași fereastră și aceeași perioadă."
+      },
+      "summary": "{limit, number} pe {days, plural, one {zi} other {# de zile}}"
+    },
+    "websites": {
+      "title": "Site-uri web",
+      "description": "AI-ul citește aceste pagini și le ține la zi. Citirea poate dura câteva minute.",
+      "address": "Adresa site-ului",
+      "crawlLabel": "Ce pagini să citească",
+      "wholeSite": "Întregul site",
+      "onlyThesePages": "Doar aceste pagini",
+      "pageAddresses": "Adresele paginilor",
+      "onePerLine": "O adresă pe rând.",
+      "skipTitle": "Ignoră unele pagini (opțional)",
+      "onlyAddressContains": "Citește doar paginile a căror adresă conține…",
+      "skipAddressContains": "Ignoră paginile a căror adresă conține…",
+      "onlySubdomains": "Citește doar aceste subdomenii",
+      "skipSubdomains": "Ignoră aceste subdomenii",
+      "skipHint": "Câte una pe rând, de exemplu /blog sau /admin. Se potrivesc paginile a căror adresă o conține.",
+      "rules": "Doar adrese https de pe internetul public.",
+      "savingRestarts": "Salvarea repornește citirea.",
+      "add": "Adaugă site",
+      "editWebsite": "Editează site-ul",
+      "removeWebsite": "Elimină site-ul",
+      "readAgo": "citit {time}",
+      "status": {
+        "waitingToStart": "Se așteaptă pornirea",
+        "reading": "Se citește… poate dura câteva minute",
+        "stillReading": "Încă se citește după 1 oră — verifică dacă site-ul este public",
+        "ready": "Pregătit — {count, plural, one {# pagină} other {# de pagini}}",
+        "readyNoData": "Citit, dar nu s-a găsit nimic util — verifică dacă pagina conține text",
+        "failed": "Nu am putut citi acest site. Verifică dacă adresa se deschide într-un browser, apoi apasă Reîncearcă.",
+        "unknown": "Încă nu putem spune — verifică din nou mai târziu"
+      },
+      "errors": {
+        "addressInvalid": "Aceasta nu este o adresă de site. Verifică-o și încearcă din nou.",
+        "addressNotHttps": "Se pot citi doar adresele https. Schimbă http:// în https://.",
+        "addressCredentials": "Elimină numele de utilizator și parola din adresă.",
+        "pagesRequired": "Adaugă cel puțin o adresă de pagină."
+      },
+      "technicalDetails": "Detalii tehnice"
+    },
+    "files": {
+      "title": "Fișiere",
+      "description": "Liste de prețuri, ghiduri și politici pe care AI-ul le poate citi. PDF, Word sau imagini, până la {size} MB fiecare.",
+      "dropZone": "Trage un fișier aici sau alege unul",
+      "uploading": "Se încarcă · {percent}%",
+      "added": "Adăugat",
+      "addedOutside": "Adăugat în afara ChatbotX",
+      "sending": "Se trimite la Meta…",
+      "sendingStale": "Se trimite la Meta… încă se procesează — verifică mai târziu",
+      "notSure": "Nu suntem siguri că a ajuns la Meta. Verifică înainte de a încerca din nou.",
+      "checkStatus": "Verifică starea",
+      "uploadAgain": "Încarcă din nou",
+      "secondCopyWarning": "poate adăuga o a doua copie",
+      "removeFile": "Elimină fișierul",
+      "dismiss": "Închide",
+      "footerNote": "„Adăugat” înseamnă că Meta are fișierul. Meta nu anunță când a terminat de citit — încearcă o întrebare în conversația de test.",
+      "errors": {
+        "unknown": "Acest fișier nu a putut fi adăugat. Încarcă-l din nou.",
+        "unsupportedType": "Se pot adăuga doar fișiere PDF, Word sau imagini. Alege alt fișier.",
+        "tooLarge": "Acest fișier este mai mare de {size} MB. Alege unul mai mic.",
+        "uploadFailed": "Fișierul nu s-a încărcat complet. Verifică conexiunea și încearcă din nou.",
+        "targetUnavailable": "Meta nu era disponibil când am încercat să trimitem acest fișier. Încarcă-l din nou peste câteva minute.",
+        "retriesExhausted": "Am încercat de mai multe ori să trimitem acest fișier la Meta, dar nu a mers. Încarcă-l din nou mai târziu.",
+        "fileChanged": "Fișierul s-a modificat în timpul încărcării. Termină de editat, apoi încarcă-l din nou.",
+        "expired": "Încărcarea a durat prea mult și a expirat. Încarcă fișierul din nou.",
+        "objectMissing": "Fișierul nu s-a încărcat complet. Încarcă-l din nou.",
+        "sizeMismatch": "Fișierul ajuns nu avea dimensiunea așteptată. Încarcă-l din nou.",
+        "fileTooLarge": "Acest fișier este mai mare de {size} MB. Folosește un fișier mai mic.",
+        "contentRejected": "Meta nu a acceptat acest fișier. Verifică dacă tipul se potrivește cu numele (un PDF trebuie să se termine în .pdf), apoi încarcă-l din nou.",
+        "accessDenied": "Meta nu a permis ChatbotX să adauge fișiere la acest număr. Reconectează WhatsApp, apoi încarcă din nou.",
+        "notReady": "Acest număr nu este încă pregătit pentru fișiere. Termină configurarea agentului AI, apoi încarcă din nou."
+      },
+      "tryAgain": "Încearcă din nou"
+    },
+    "connections": {
+      "title": "Conectează-ți propriul API",
+      "description": "Pentru dezvoltatori: lasă AI-ul să apeleze sistemele tale, de exemplu pentru starea comenzilor sau rezervări.",
+      "new": "Conexiune nouă",
+      "close": "Închide",
+      "errors": "Erori",
+      "refresh": "Reîmprospătează acțiunile",
+      "replaceKey": "Înlocuiește cheia",
+      "checkAgain": "Verifică din nou",
+      "managed": "Gestionat de ChatbotX",
+      "managedHint": "Doar pentru citire aici. Modifică-l la „Magazinul tău ChatbotX”.",
+      "expiredHint": "Înlocuiește cheia API pentru a reconecta.",
+      "oauthSet": "Datele de autentificare OAuth sunt setate. „Conectat” nu dovedește că autentificarea funcționează, așa că rulează un test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "Server MCP",
+      "mcpReading": "Server MCP · se citesc acțiunile…",
+      "mcpReady": "Server MCP · {count, plural, one {# acțiune găsită} other {# de acțiuni găsite}}",
+      "lastRefreshed": "ultima reîmprospătare {when}",
+      "mcpRefreshFailed": "Nu s-au putut reîmprospăta acțiunile.",
+      "mcpRefreshFailedKept": "Nu s-a putut reîmprospăta — se folosesc în continuare {count, plural, one {# acțiune anterioară} other {# de acțiuni anterioare}}.",
+      "status": {
+        "active": "Conectat",
+        "pendingOauth": "Se așteaptă autentificarea",
+        "expired": "Cheie expirată",
+        "error": "Eroare"
+      },
+      "auth": {
+        "none": "Fără autentificare",
+        "apiKey": "Cheie API",
+        "oauth": "OAuth",
+        "other": "Altă autentificare"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Conexiune nouă",
+      "titleEdit": "Editează conexiunea",
+      "name": "Nume",
+      "nameHint": "Doar litere, cifre și _",
+      "type": "Tip",
+      "typeHint": "API HTTP: descrii tu fiecare acțiune. Server MCP: acțiunile sunt găsite pentru tine.",
+      "typeLocked": "Nu se poate schimba după creare",
+      "protocols": {
+        "http": "API HTTP",
+        "mcp": "Server MCP"
+      },
+      "description": "Ce face (AI-ul citește asta)",
+      "baseUrl": "URL de bază",
+      "baseUrlHint": "Doar https pe internetul public",
+      "managed": "Această conexiune este gestionată de ChatbotX. Modifică-o la „Magazinul tău ChatbotX”.",
+      "close": "Închide",
+      "delete": "Șterge conexiunea",
+      "deleteTitle": "Ștergi {name}?",
+      "deleteDescription": "AI-ul nu va mai apela acest API, iar acțiunile sale sunt eliminate. Acest lucru nu poate fi anulat.",
+      "issues": {
+        "nameInvalid": "Folosește litere, cifre și un singur underscore în nume, nu la început sau la sfârșit.",
+        "descriptionRequired": "Descrie ce face conexiunea.",
+        "baseUrlNotHttps": "URL-ul de bază trebuie să înceapă cu https://.",
+        "injectionIncomplete": "Introdu numele câmpului pentru autentificarea clientului."
+      },
+      "signIn": {
+        "title": "Autentificare",
+        "apiKey": "Cheie API · {keys}",
+        "oauth": "Date de autentificare client OAuth",
+        "oauthSet": "Datele de autentificare OAuth sunt setate",
+        "none": "Fără autentificare",
+        "other": "Alt tip de autentificare",
+        "replace": "Înlocuiește datele de autentificare…",
+        "saveCredentials": "Salvează datele de autentificare"
+      },
+      "credentials": {
+        "kind": "Tip de autentificare",
+        "kinds": {
+          "apiKey": "Cheie API",
+          "oauth": "Date de autentificare client OAuth",
+          "none": "Niciuna"
+        },
+        "locations": {
+          "header": "Antet",
+          "query": "Query",
+          "body": "Corp"
+        },
+        "contentTypes": {
+          "form": "Formular",
+          "json": "JSON"
+        },
+        "sendIn": "Trimite în",
+        "keyName": "Nume",
+        "prefix": "Prefix",
+        "keyValue": "Valoare",
+        "newValue": "Valoare nouă",
+        "addKey": "Adaugă cheie",
+        "removeKey": "Elimină cheia {position}",
+        "tokenUrl": "URL token",
+        "clientId": "ID client",
+        "clientSecret": "Secret client",
+        "scopes": "Scopuri (separate prin spații)",
+        "contentType": "Formatul cererii de token",
+        "replaceWarning": "Aceasta înlocuiește toate cheile acestei conexiuni. Orice cheie pe care nu o treci aici este eliminată.",
+        "replaceOauthWarning": "Aceasta înlocuiește ID-ul și secretul clientului salvate.",
+        "issues": {
+          "keyIncomplete": "Fiecare cheie are nevoie de un nume și de o valoare.",
+          "keyHidden": "Introdu cheia reală. Valorile ascunse nu pot fi trimise.",
+          "oauthIncomplete": "Introdu URL-ul token, ID-ul clientului și secretul clientului.",
+          "tokenUrlNotHttps": "URL-ul token trebuie să înceapă cu https://."
+        }
+      },
+      "advanced": {
+        "title": "Avansat",
+        "requiresCertificate": "Serviciul are nevoie de un certificat de client",
+        "certificateSummary": "Certificat de client: {subject} · expiră {expires}",
+        "addCertificate": "Adaugă certificat…",
+        "replaceCertificate": "Înlocuiește certificatul…",
+        "saveCertificate": "Salvează certificatul",
+        "certificateInvalid": "Lipește certificatul și cheia ca text PEM, începând cu -----BEGIN.",
+        "clientCertificate": "Certificat de client",
+        "clientKey": "Cheie privată",
+        "caCertificate": "Autoritate de certificare (opțional)",
+        "loadFile": "Încarcă {name} dintr-un fișier",
+        "userAuth": "Transmite autentificarea clientului către API-ul tău",
+        "injectionLocation": "Unde se pune autentificarea",
+        "injectionField": "Nume câmp",
+        "injectionPrefix": "Prefix",
+        "injectionLocations": {
+          "body": "Corp",
+          "headers": "Antet",
+          "path": "Cale",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Acțiuni",
+        "add": "Adaugă acțiune",
+        "edit": "Editează {name}",
+        "remove": "Șterge {name}",
+        "removeTitle": "Ștergi acțiunea {name}?",
+        "removeDescription": "AI-ul nu va mai putea folosi această acțiune."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Acțiune nouă",
+      "titleEdit": "Acțiune: {name}",
+      "subtitle": "Conexiunea {name} · AI-ul decide când o folosește pe baza descrierii",
+      "name": "Nume",
+      "description": "Când se folosește",
+      "method": "Metodă",
+      "path": "Cale",
+      "addPlaceholder": "Adaugă {name} ca intrare",
+      "inputs": "Intrări",
+      "addInput": "Adaugă intrare",
+      "inputName": "Numele intrării",
+      "inputWhere": "Unde se pune {name}",
+      "inputType": "Tipul lui {name}",
+      "removeInput": "Elimină intrarea {name}",
+      "required": "Obligatoriu",
+      "requiredOf": "{name} este obligatoriu",
+      "requiresUserAuth": "Clientul trebuie să fie autentificat",
+      "advanced": "Avansat (se setează prin API)",
+      "responseShaping": "Modelarea răspunsului: {count, plural, one {# pas} other {# de pași}} · doar pentru citire aici, se păstrează la salvare.",
+      "signInAction": "Pasul de autentificare a clientului · doar pentru citire aici, se păstrează la salvare.",
+      "save": "Salvează acțiunea",
+      "types": {
+        "string": "Text",
+        "integer": "Număr întreg",
+        "number": "Număr",
+        "boolean": "Da / nu"
+      },
+      "where": {
+        "path": "Cale",
+        "query": "Query",
+        "header": "Antet"
+      },
+      "source": {
+        "label": "Valoarea pentru {name} vine de la",
+        "agent": "AI-ul întreabă clientul",
+        "fixed": "Valoare fixă",
+        "conversation": "Din conversație: {field}",
+        "fixedValue": "Valoare fixă pentru {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "telefonul clientului",
+        "customerPhoneNational": "telefonul clientului (format național)",
+        "customerIdentityHash": "ID-ul clientului (cu hash)",
+        "currentStatusId": "starea curentă a conversației",
+        "customerBsuid": "ID-ul de utilizator WhatsApp al clientului",
+        "customerMessage": "mesajul clientului",
+        "whatsappConversationId": "ID-ul conversației WhatsApp",
+        "whatsappMessageId": "ID-ul mesajului WhatsApp",
+        "instagramUserId": "ID-ul clientului pe Instagram",
+        "instagramConversationId": "ID-ul conversației Instagram",
+        "requestId": "ID-ul cererii"
+      },
+      "body": {
+        "title": "Corp",
+        "hint": "Câmpuri JSON cu grupuri imbricate și liste. Grupurile și listele nu pot avea o valoare fixă.",
+        "addField": "Adaugă câmp",
+        "fieldName": "Nume câmp",
+        "unnamed": "câmp",
+        "object": "Grup de câmpuri",
+        "array": "Listă",
+        "listItems": "Fiecare element din listă",
+        "typeOf": "Tipul lui {name}",
+        "descriptionOf": "Ce este {name}",
+        "descriptionPlaceholder": "Ce este (AI-ul citește asta)",
+        "requiredOf": "{name} este obligatoriu",
+        "removeField": "Elimină câmpul {name}"
+      },
+      "issues": {
+        "nameRequired": "Dă-i acțiunii un nume.",
+        "descriptionRequired": "Spune când să se folosească acțiunea.",
+        "pathMustStartWithSlash": "Calea trebuie să înceapă cu /.",
+        "placeholderWithoutInput": "Calea conține {name} între acolade, dar nu există nicio intrare cu acest nume.",
+        "inputWithoutPlaceholder": "Intrarea de cale {name} nu este în cale. Scrie-o ca {name} între acolade.",
+        "inputNameRequired": "Fiecare intrare are nevoie de un nume.",
+        "inputNameDuplicate": "Două intrări se numesc {name}.",
+        "fixedValueInvalid": "Valoarea fixă pentru {name} nu se potrivește cu tipul."
+      },
+      "test": {
+        "title": "Testează această acțiune",
+        "run": "Rulează testul",
+        "sample": "Exemplu — în conversațiile reale vine din conversație ({field})",
+        "fixed": "Fixat de acțiune",
+        "booleanPlaceholder": "true sau false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Ai modificări nesalvate. Testul rulează acțiunea salvată.",
+        "missing": "Completează {name} înainte de test.",
+        "notInteger": "{name} trebuie să fie un număr întreg.",
+        "notNumber": "{name} trebuie să fie un număr.",
+        "notBoolean": "{name} trebuie să fie true sau false.",
+        "notJson": "{name} trebuie să fie JSON valid.",
+        "answered": "API-ul tău a răspuns {status}",
+        "answeredNoStatus": "API-ul tău a răspuns",
+        "failed": "API-ul tău a eșuat: {message}",
+        "unknown": "Nu am putut confirma rezultatul — nu s-a reîncercat. Verifică API-ul înainte de a rula din nou.",
+        "truncated": "Răspunsul a fost tăiat.",
+        "sensitive": "Rezultatele pot conține date ale clienților. Nu sunt salvate."
+      }
+    },
+    "logs": {
+      "title": "Jurnale · {name}",
+      "description": "Apelurile pe care AI-ul le-a făcut către API-ul tău în conversații reale.",
+      "summary": "Rezumat",
+      "events": "Evenimente",
+      "range": "Interval de timp",
+      "ranges": {
+        "day": "Ultimele 24 de ore",
+        "week": "Ultimele 7 zile"
+      },
+      "calls": "Apeluri",
+      "succeeded": "Reușite",
+      "slowest": "Cele mai lente 5%",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# dată} other {# de ori}}",
+      "unknownFailure": "Eroare necunoscută",
+      "empty": "Niciun apel în această perioadă.",
+      "truncated": "Mesajul a fost tăiat.",
+      "lagNote": "Apelurile recente și rulările de test pot să nu apară încă aici. Pentru un test, vezi rezultatul în editorul acțiunii."
+    },
+    "confirmRemove": {
+      "title": "Elimini „{name}”?",
+      "description": "Este eliminat imediat din AI și nu poate fi anulat.",
+      "confirm": "Elimină"
     }
   }
 }

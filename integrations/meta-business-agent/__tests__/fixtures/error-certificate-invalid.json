@@ -1,0 +1,5 @@
+{
+  "title": "Invalid certificate",
+  "detail": "The supplied certificate or key is not valid.",
+  "status": 400
+}

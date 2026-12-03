@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} menyerahkan kembali percakapan ini kepada Anda",
       "selfHandling": "Anda sekarang menangani percakapan ini",
       "takenOver": "Anda mengambil alih percakapan ini",
+      "botTookOver": "Bot mengambil alih obrolan ini",
       "released": "Percakapan dilepaskan",
-      "passed": "Percakapan diteruskan ke mitra eskalasi",
+      "passed": "Percakapan diteruskan ke aplikasi lain",
       "serviceRejected": "Pesan tidak terkirim: {owner} sedang menangani percakapan ini"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Hanya super admin ruang kerja yang dapat mengubah ini.",
     "done": "Selesai",
     "checkAgain": "Periksa lagi",
-    "note": "Saat aktif, Meta AI menjawab percakapan baru lebih dulu. Tim Anda dapat mengambil alih percakapan apa pun di Inbox. File, situs web, dan opsi lanjutan tetap ada di <manager>WhatsApp Manager</manager>.",
+    "note": "Saat aktif, Meta AI menjawab percakapan baru lebih dulu. Tim Anda dapat mengambil alih percakapan apa pun di Inbox. Penagihan dan perutean dikelola di <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Aktif",
       "off": "Nonaktif",
-      "testNumbers": "Hanya nomor uji coba",
-      "liveDescription": "Menjawab pelanggan di nomor ini. Tim Anda dapat mengambil alih percakapan apa pun di Inbox.",
-      "offDescription": "Sudah disiapkan dan diuji, tetapi belum menjawab pelanggan. Aktifkan setelah Anda puas dengan jawabannya.",
-      "testNumbersDescription": "Hanya menjawab nomor uji coba. Aktifkan untuk menjawab semua pelanggan.",
-      "progress": "{done} dari 4 selesai",
-      "goLive": "Aktifkan",
-      "turnOff": "Nonaktifkan"
+      "turnOff": "Nonaktifkan",
+      "onTestNumbers": "Aktif · hanya nomor uji coba",
+      "onEveryone": "Aktif · semua orang",
+      "essentials": "Dasar selesai: {done} dari {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI tidak tersedia untuk nomor ini",
         "reason": "Meta menyatakan: “{reason}”",
-        "noReason": "Meta belum menawarkan Meta AI untuk nomor ini."
+        "noReason": "Meta saat ini tidak menawarkan Meta AI untuk nomor ini. Tidak ada yang salah dengan pengaturan Anda. Periksa lagi nanti.",
+        "technicalDetails": "Detail teknis"
       },
       "noAccess": {
         "title": "Tidak dapat menjangkau Meta AI untuk nomor ini",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "Gagal memuat agen Meta AI",
         "description": "Meta tidak merespons. Coba lagi sebentar lagi."
+      },
+      "missingEssentials": "Tambahkan hal-hal dasar di bawah agar AI bisa menjawab dengan baik. Anda sudah bisa mencoba chat uji coba.",
+      "offReady": "Siap dicoba. Ajukan beberapa pertanyaan di chat uji coba.",
+      "offTried": "Selanjutnya, tambahkan ponsel Anda sendiri agar bisa mencobanya di WhatsApp sungguhan.",
+      "offWithTesters": "{count, plural, one {# nomor uji coba ditambahkan} other {# nomor uji coba ditambahkan}}. Aktifkan agar AI hanya menjawab mereka.",
+      "onTestNoTesters": "Aktif, tetapi belum ada nomor uji coba — tidak ada yang mendapat balasan AI.",
+      "onTest": "Menjawab {count, plural, one {# nomor uji coba} other {# nomor uji coba}} Anda. AI tidak membalas siapa pun yang lain.",
+      "onTestMember": "Menjawab {count, plural, one {# nomor uji coba} other {# nomor uji coba}}.",
+      "onEveryone": "Menjawab semua orang. Kirim pesan uji coba untuk memastikan balasan sampai. Tim Anda dapat mengambil alih di Inbox.",
+      "instructionsInReview": "Meta sedang meninjau instruksi Anda. Sementara itu, Anda bisa mencoba chat uji coba.",
+      "onTestUnknownCount": "Menjawab nomor uji coba Anda. AI tidak membalas siapa pun yang lain.",
+      "preparingStale": {
+        "title": "Meta masih menyiapkan",
+        "description": "Meta membutuhkan waktu lebih lama dari biasanya. Periksa lagi dalam satu menit."
       }
     },
     "checklist": {
-      "title": "Yang diketahui agen",
-      "description": "AI Meta hanya menjawab berdasarkan apa yang Anda tambahkan di sini.",
       "businessInfo": {
         "title": "Info bisnis",
         "empty": "Beri tahu agen tentang bisnis Anda dan apa yang dilakukannya",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# instruksi} other {# instruksi}}",
         "active": "{count} aktif",
         "inReview": "{count} dalam peninjauan",
-        "blocked": "{count} diblokir"
+        "blocked": "{count} diblokir",
+        "inReviewHelp": "Meta sedang meninjaunya. Ini bisa memakan waktu; sementara itu coba chat uji coba.",
+        "blockedHelp": "Meta memblokirnya. Edit dan hapus detail pribadi seperti nomor telepon atau ID."
       },
       "storeConnection": {
-        "title": "Koneksi toko",
-        "notConnected": "Opsional · izinkan agen mencari produk dan jam buka Anda",
-        "connecting": "Menghubungkan…",
-        "connected": "Terhubung · produk dan jam buka",
-        "failed": "Upaya koneksi terakhir gagal",
-        "disconnecting": "Memutuskan koneksi…"
+        "title": "Koneksi toko"
       }
     },
     "testChat": {
       "title": "Coba agen Anda",
       "description": "Gratis. Tidak pernah dikirim ke pelanggan.",
       "newChat": "Obrolan baru",
+      "newChatConfirm": {
+        "title": "Mulai chat baru?",
+        "description": "Percakapan ini akan dihapus.",
+        "confirm": "Mulai chat baru"
+      },
       "inputLabel": "Kirim pesan sebagai pelanggan",
       "placeholder": "Tanya seperti pelanggan…",
       "starterHours": "Jam berapa toko Anda buka?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Untuk pertanyaan terakhir, agen akan menyerahkan percakapan ke tim Anda: ada informasi yang kurang.",
       "handoverOther": "Untuk pertanyaan terakhir, agen akan menyerahkan percakapan ke tim Anda.",
       "addBusinessInfo": "Tambahkan ke Info bisnis",
-      "noReply": "Agen memilih untuk tidak menjawab: {reason}"
+      "steps": {
+        "title": "Mengapa AI menjawab seperti ini?",
+        "model": "Memikirkan balasan",
+        "tool": "Menggunakan {toolName}",
+        "toolWithStatus": "Menggunakan {toolName} — {status}",
+        "statusSuccess": "berhasil",
+        "statusError": "gagal",
+        "statusTimeout": "waktu habis",
+        "seconds": "{seconds} dtk",
+        "totalSeconds": "total {seconds} dtk",
+        "technicalDetails": "Detail teknis",
+        "rawToolName": "Nama alat dari Meta",
+        "toolInput": "Input alat",
+        "toolOutput": "Output alat",
+        "modelOutput": "Pratinjau output model",
+        "turnId": "giliran {turnId}",
+        "truncated": "Sebagian teks dipotong karena terlalu panjang.",
+        "unavailable": "Detail tidak tersedia untuk balasan ini.",
+        "seeAll": "Lihat semua langkah di chat ini",
+        "checkAgain": "Periksa lagi",
+        "loadMore": "Muat lebih banyak"
+      },
+      "components": {
+        "previewLabel": "Pratinjau — tidak dapat diklik",
+        "technicalDetails": "Detail teknis",
+        "catalog": "Katalog",
+        "image": "Gambar",
+        "video": "Video",
+        "document": "Dokumen",
+        "flow": "Membuka formulir WhatsApp",
+        "unsupported": "Pratinjau tidak tersedia",
+        "product": "Produk",
+        "productCount": "{count, plural, one {# produk} other {# produk}}",
+        "technical": {
+          "id": "ID komponen",
+          "host": "Host tautan",
+          "imageHost": "Host gambar",
+          "flowId": "ID Flow",
+          "productIds": "ID produk",
+          "originalType": "Jenis yang dikirim Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI tidak membalas.",
+        "handedOver": "AI menyerahkan chat ini ke tim Anda, sehingga berhenti membalas.",
+        "generic": "AI memilih untuk tidak menjawab pesan ini.",
+        "startNewChat": "Mulai chat baru untuk menguji lagi"
+      },
+      "addFaqHint": "Untuk memperbaikinya, tambahkan FAQ atau instruksi yang mencakup pertanyaan ini."
     },
     "businessInfo": {
       "title": "Info bisnis",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Biarkan Meta AI menjawab pelanggan?",
-      "description": "Meta AI akan menjawab percakapan baru di nomor ini. Percakapan yang sedang ditangani tim Anda tetap bersama Anda.",
-      "descriptionForNumber": "Meta AI akan menjawab percakapan <strong>baru</strong> di <phone>{phoneNumber}</phone>. Percakapan yang sedang ditangani tim Anda tetap bersama Anda.",
-      "takeOver": "Tim Anda dapat mengambil alih percakapan apa pun di Inbox.",
       "visible": "Anda akan melihat percakapan Meta AI di Inbox.",
       "notVisible": "Anda tidak akan melihat percakapan Meta AI di Inbox sampai seorang agen manusia dibutuhkan.",
       "turnOnVisibility": "Aktifkan visibilitas di Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → akun Anda → Conversation routing",
-      "pauses": "Flow, kata kunci, dan agen AI dijeda dalam percakapan yang ditangani Meta AI. Broadcast tetap terkirim.",
-      "billing": "Meta menagih bisnis untuk percakapan AI.",
-      "payment": "Meta memerlukan metode pembayaran sebelum AI dapat menjawab semua orang.",
+      "payment": "Meta menolak mengaktifkan AI untuk semua orang. Ini biasanya berarti akun Meta Business Agent belum memiliki metode pembayaran. Tambahkan satu (Penagihan & pembayaran → Akun → Akun Meta Business Agent) dan periksa perutean percakapan.",
       "addBilling": "Tambahkan di Meta Billing",
-      "routing": "Pilih Meta Business Agent sebagai penjawab utama untuk nomor ini.",
+      "routing": "Pilih Meta Business Agent untuk menjawab pertama di nomor ini.",
       "review": "Meta masih meninjau agen ini. Coba lagi setelah peninjauan selesai.",
       "openBusinessSuite": "Buka Business Suite",
-      "afterFixing": "Setelah memperbaikinya di Meta, tekan Aktifkan lagi."
+      "afterFixing": "Setelah memperbaikinya di Meta, tekan “{action}” lagi."
     },
     "disable": {
       "title": "Nonaktifkan Meta AI?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta mungkin telah menyimpan perubahan ini, tetapi tidak dapat dikonfirmasi. Muat ulang dan periksa sebelum mencoba lagi.",
       "businessInfoReset": "Meta mengosongkan info bisnis Anda saat menghapus satu kolom dan tidak dapat menyimpan sisanya kembali. Masukkan lagi.",
       "conflict": "Meta mengubah ini pada saat yang sama. Coba lagi.",
-      "paymentRequired": "Meta memerlukan metode pembayaran sebelum AI dapat menjawab semua orang.",
-      "routingSetupRequired": "Pilih Meta Business Agent sebagai penjawab utama untuk nomor ini di Meta.",
+      "paymentRequired": "Meta menolak mengaktifkan AI untuk semua orang. Ini biasanya berarti akun Meta Business Agent belum memiliki metode pembayaran. Tambahkan satu (Penagihan & pembayaran → Akun → Akun Meta Business Agent) dan periksa perutean percakapan.",
+      "routingSetupRequired": "Di Meta, pilih Meta Business Agent untuk menjawab pertama di nomor ini.",
       "reviewRequired": "Meta masih meninjau agen ini. Coba lagi setelah peninjauan selesai.",
-      "storeEmpty": "Tambahkan dulu setidaknya satu produk ke toko Anda."
+      "storeEmpty": "Tambahkan dulu setidaknya satu produk ke toko Anda.",
+      "budgetChanged": "Batas berubah di tempat lain. Muat ulang lalu coba lagi.",
+      "budgetInvalid": "Batas ini tidak valid. Periksa setiap baris.",
+      "connectorManaged": "ChatbotX mengelola koneksi ini, jadi tidak dapat diubah di sini.",
+      "fileChanged": "File berubah setelah diunggah. Unggah lagi.",
+      "fileTooLarge": "Ukuran file lebih dari 100 MB.",
+      "fileTypeUnsupported": "Meta tidak menerima jenis file ini.",
+      "nameTaken": "Koneksi atau tindakan dengan nama ini sudah ada.",
+      "testNumbersFull": "Daftar uji coba penuh. Hapus satu nomor untuk menambahkan yang lain.",
+      "tooManyUploads": "Terlalu banyak unggahan yang belum selesai. Tunggu hingga salah satunya selesai.",
+      "unexpectedResponse": "Meta menjawab dengan cara yang tidak dapat kami baca. Coba lagi sebentar lagi.",
+      "uploadNotFound": "Unggahan ini sudah tidak ada. Unggah ulang file tersebut.",
+      "workspaceDeletionStarted": "Ruang kerja ini sedang dihapus."
+    },
+    "optional": "Opsional",
+    "adminOnlyNote": "Hanya admin yang dapat mengubah ini",
+    "actions": {
+      "addBusinessInfo": "Tambahkan info bisnis",
+      "addFaqs": "Tambahkan FAQ",
+      "addInstructions": "Tambahkan instruksi",
+      "tryTestChat": "Coba di chat uji coba",
+      "addPhoneAsTestNumber": "Tambahkan ponsel Anda sebagai nomor uji coba",
+      "turnOnForTestNumbers": "Aktifkan untuk nomor uji coba",
+      "addTestNumber": "Tambahkan nomor uji coba",
+      "messageFromTestPhone": "Kirim pesan ke bisnis Anda dari ponsel uji coba",
+      "answerEveryone": "Jawab semua orang",
+      "editInstructions": "Edit instruksi"
+    },
+    "setup": {
+      "change": "Ubah",
+      "toggleSection": "Tampilkan atau sembunyikan bagian ini",
+      "unavailable": "Tidak dapat memeriksa saat ini",
+      "pills": {
+        "done": "Selesai",
+        "toDo": "Perlu dilakukan",
+        "none": "Tidak ada",
+        "unknown": "Tidak diketahui",
+        "connected": "Terhubung",
+        "connecting": "Menghubungkan…",
+        "disconnecting": "Memutuskan…",
+        "failed": "Gagal",
+        "notConnected": "Tidak terhubung",
+        "reading": "Membaca…",
+        "stillReading": "Masih membaca",
+        "ready": "Siap",
+        "problem": "Masalah",
+        "needsAttention": "Perlu perhatian",
+        "off": "Nonaktif",
+        "testOnly": "Hanya uji coba",
+        "everyone": "Semua orang",
+        "flagged": "{count} perlu diperiksa",
+        "default": "Default",
+        "customised": "Disesuaikan",
+        "inReview": "Dalam peninjauan",
+        "blocked": "Diblokir"
+      },
+      "knows": {
+        "title": "1 · Yang diketahui AI",
+        "description": "AI hanya menjawab dari apa yang Anda tambahkan di sini."
+      },
+      "canDo": {
+        "title": "2 · Yang dapat dilakukan AI",
+        "description": "Biarkan AI mencari informasi untuk pelanggan."
+      },
+      "answers": {
+        "title": "3 · Siapa yang dijawab AI",
+        "description": "Mulai dengan ponsel Anda sendiri, lalu buka untuk semua orang."
+      },
+      "files": {
+        "title": "File",
+        "added": "{count} ditambahkan",
+        "summary": "{count, plural, one {# file ditambahkan} other {# file ditambahkan}}",
+        "empty": "Daftar harga, panduan, dan kebijakan yang dapat dibaca AI"
+      },
+      "websites": {
+        "title": "Situs web",
+        "summary": "{count, plural, one {# situs} other {# situs}}",
+        "readingNote": "membaca bisa memakan waktu beberapa menit",
+        "stillReadingNote": "lebih dari 1 jam — pastikan situs bersifat publik",
+        "failedNote": "{count} tidak dapat dibaca",
+        "empty": "Biarkan AI membaca situs web Anda"
+      },
+      "store": {
+        "title": "Toko ChatbotX Anda",
+        "connected": "Produk, stok, dan jam buka · pesanan dan kontak tetap privat",
+        "connecting": "Menghubungkan…",
+        "disconnecting": "Memutuskan…",
+        "failed": "Upaya koneksi terakhir gagal",
+        "notConnected": "Biarkan AI melihat produk dan jam buka Anda",
+        "stale": "Masih menyambung di Meta. Periksa lagi dalam satu menit."
+      },
+      "connections": {
+        "title": "Hubungkan API Anda sendiri (untuk developer)",
+        "empty": "Biarkan AI memanggil sistem Anda sendiri, misalnya status pesanan atau pemesanan",
+        "summary": "{count, plural, one {# koneksi} other {# koneksi}}",
+        "problems": "{count} perlu perhatian"
+      },
+      "audience": {
+        "title": "Jawaban",
+        "everyone": "Semua orang",
+        "testNumbers": "Hanya nomor uji coba ({count})",
+        "testNumbersUnknown": "Hanya nomor uji coba",
+        "offWithTesters": "Hanya nomor uji coba ({count}) setelah diaktifkan",
+        "offNobody": "Tidak ada — AI nonaktif"
+      },
+      "noReply": {
+        "title": "Belum terlihat balasan",
+        "autoTaken": "Bot mengambil alih {count, plural, one {# chat} other {# chat}} dalam 7 hari terakhir",
+        "flagged": "{count, plural, one {# chat memerlukan} other {# chat memerlukan}} seseorang (bot tidak dapat mengambilnya kembali)",
+        "pending": "{count, plural, one {# pelanggan menunggu} other {# pelanggan menunggu}} balasan (kurang dari 5 menit)",
+        "allClear": "Setiap pelanggan di luar daftar uji coba mendapat balasan",
+        "allClearEveryone": "Tidak ada pelanggan yang menunggu balasan",
+        "monitoringUnavailable": "Kami tidak dapat mengetahui apakah pelanggan di luar daftar uji coba mendapat balasan. ChatbotX harus bisa mengambil alih chat kembali dan melihatnya: periksa Perutean percakapan di Meta.",
+        "idle": "Hanya diperiksa saat AI hanya menjawab nomor uji coba",
+        "openInbox": "Buka di Inbox",
+        "openRouting": "Buka pengaturan perutean"
+      },
+      "behaviour": {
+        "title": "Serah terima dan tindak lanjut",
+        "letsGo": "AI mundur setelah menyerahkan chat ke tim Anda",
+        "keepsChat": "AI tetap memegang chat setelah menyerahkannya ke tim Anda",
+        "followUpOn": "menindaklanjuti pelanggan yang diam",
+        "followUpOff": "tanpa tindak lanjut",
+        "phrases": "{count, plural, one {# frasa yang dihindari} other {# frasa yang dihindari}}"
+      },
+      "usageLimits": {
+        "title": "4 · Batas penggunaan AI",
+        "description": "Berlaku untuk semua nomor di portofolio bisnis Anda.",
+        "noLimit": "Tanpa batas · berlaku untuk seluruh portofolio {portfolio}",
+        "limits": "{count, plural, one {# batas} other {# batas}} · berlaku untuk seluruh portofolio {portfolio}",
+        "unknown": "Kami tidak menemukan portofolio bisnis untuk nomor ini",
+        "loadFailed": "Kami tidak dapat memuat batas penggunaan Anda.",
+        "noLimitUnnamed": "Tanpa batas · berlaku untuk seluruh akun bisnis Anda",
+        "limitsUnnamed": "{count, plural, one {# batas} other {# batas}} · berlaku untuk seluruh akun bisnis Anda"
+      }
+    },
+    "goLive": {
+      "title": "Tayang dengan aman",
+      "description": "Coba AI di ponsel Anda sendiri dulu. Sampai Anda memilih “Jawab semua orang”, pelanggan lain tidak mendapat balasan AI; bot mungkin menjawab mereka sekitar 5 menit kemudian.",
+      "back": "Kembali",
+      "next": {
+        "next": "Berikutnya",
+        "doneNext": "Selesai, berikutnya",
+        "itWorks": "Berhasil, berikutnya",
+        "turnOn": "Aktifkan untuk nomor uji coba",
+        "checkRouting": "Periksa perutean",
+        "tryAgain": "Coba lagi",
+        "answerEveryone": "Jawab semua orang",
+        "finish": "Selesai"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Coba di chat uji coba",
+          "body": "Tanyakan hal yang biasa ditanyakan pelanggan. Tidak ada yang dikirim ke siapa pun."
+        },
+        "testNumbers": {
+          "title": "Tambahkan nomor uji coba",
+          "body": "Tambahkan nomor WhatsApp Anda sendiri (hingga 20 orang). Pada awalnya hanya nomor ini yang mendapat balasan AI."
+        },
+        "routing": {
+          "title": "Periksa perutean",
+          "body": "Mengaktifkan adalah perubahan langsung, bahkan untuk nomor uji coba: ChatbotX tidak lagi menjadi yang pertama menjawab chat di nomor ini."
+        },
+        "turnOn": {
+          "title": "Aktifkan untuk nomor uji coba",
+          "body": "Kami mengaktifkan AI hanya untuk nomor uji coba, lalu memeriksa ke Meta apa yang berubah."
+        },
+        "testPhone": {
+          "title": "Kirim pesan dari ponsel uji coba",
+          "body": "Dari ponsel uji coba, mulai chat baru dengan {phoneNumber}.\nPastikan AI membalas, lalu ambil alih chat di Inbox."
+        },
+        "everyone": {
+          "title": "Jawab semua orang",
+          "body": "AI menjawab setiap chat baru. Tim Anda tetap dapat mengambil alih di Inbox."
+        },
+        "confirmReply": {
+          "title": "Konfirmasi balasan nyata",
+          "body": "Kirim satu pesan dari ponsel yang bukan nomor uji coba dan pastikan AI membalas."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# nomor uji coba} other {# nomor uji coba}} sejauh ini"
+      },
+      "routing": {
+        "heading": "Sebelum mengaktifkan · perutean di nomor ini saat ini",
+        "answers": "ChatbotX saat ini menangani:",
+        "noRoles": "ChatbotX tidak diatur untuk menangani chat apa pun di nomor ini.",
+        "escalationHeld": "ChatbotX dapat mengambil alih chat kembali secara otomatis.",
+        "escalationMissing": "ChatbotX tidak dapat mengambil alih chat kembali secara otomatis di nomor ini.",
+        "fix": "Perbaiki di Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX tidak dapat mengambil alih chat kembali dari AI",
+        "monitoring": "pemantauan balasan tidak tersedia",
+        "testList": "daftar uji coba tidak dapat dibaca"
+      },
+      "warning": {
+        "wontReply": "Pelanggan di luar daftar uji coba tidak akan mendapat balasan selama mode hanya uji coba aktif ({reasons}). Gunakan nomor uji coba terpisah.",
+        "mayNotReply": "Pelanggan di luar daftar uji coba mungkin tidak mendapat balasan selama mode hanya uji coba aktif ({reasons}). Gunakan nomor uji coba terpisah.",
+        "mayWait": "Pelanggan di luar daftar uji coba mungkin menunggu sekitar 5 menit sebelum bot menjawab."
+      },
+      "verify": {
+        "heading": "Setelah mengaktifkan · apa yang berubah",
+        "checking": "Memeriksa ke Meta…",
+        "failed": "Tidak dapat mengonfirmasi perutean — coba lagi.",
+        "lost": "ChatbotX tidak lagi memiliki izin ini:",
+        "held": "ChatbotX masih memiliki izin ini:",
+        "heldNone": "ChatbotX sekarang tidak memiliki izin perutean di nomor ini.",
+        "failedWhy": "Ini bisa terjadi jika Meta lambat, atau jika perutean percakapan belum diatur untuk nomor ini. Coba lagi, atau periksa pengaturan di Meta."
+      },
+      "everyone": {
+        "locked": "Terkunci sampai perutean dikonfirmasi di langkah 4.",
+        "payment": "Pelanggan baru mendapat balasan AI setelah metode pembayaran ditambahkan untuk Meta Business Agent — metode pembayaran untuk pesan saja tidak cukup. Di WhatsApp Manager: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "Buka penagihan"
+      }
+    },
+    "audience": {
+      "title": "Siapa yang dijawab AI",
+      "description": "Hanya chat baru atau yang tidak aktif. Tim Anda dapat mengambil alih chat mana pun di Inbox.",
+      "answer": "Jawab",
+      "testNumbersOnly": "Hanya nomor uji coba",
+      "testNumbersOnlyHint": "Hanya nomor uji coba Anda yang mendapat balasan AI; pelanggan lain tidak mendapat balasan AI selama ini aktif. Tidak perlu metode pembayaran.",
+      "everyone": "Semua orang",
+      "everyoneHint": "Memerlukan metode pembayaran Meta Business Agent di WhatsApp Manager, atau pelanggan tidak akan mendapat balasan AI.",
+      "testNumbers": "Nomor uji coba",
+      "count": "{count} dari {max}",
+      "remove": "Hapus {phone}",
+      "addNumber": "Tambahkan nomor WhatsApp",
+      "addNumberHint": "Sertakan kode negara. Kami yang memformatnya.",
+      "full": "Daftar penuh. Hapus satu nomor untuk menambahkan yang lain.",
+      "alreadyPresent": "{phone} sudah menjadi nomor uji coba.",
+      "noPhoneNumber": "Pelanggan tanpa nomor telepon",
+      "everyoneLocked": "Untuk membalas semua orang saat AI aktif, periksa perutean terlebih dahulu."
+    },
+    "behaviour": {
+      "title": "Serah terima dan tindak lanjut",
+      "description": "Cara AI menyerahkan chat, menindaklanjuti, dan hal yang tidak pernah dikatakannya.",
+      "letGo": "Mundur setelah menyerahkan",
+      "letGoHint": "Setelah menyerahkan chat ke tim Anda, AI akan mundur.",
+      "letGoOffWarning": "AI tetap memegang chat setelah menyerahkan; seseorang harus memakai Ambil alih di Kotak Masuk.",
+      "handoffMessage": "Pesan serah terima",
+      "handoffMessageHint": "Yang dilihat pelanggan saat AI menyerahkan obrolan.",
+      "handoffMessageOffNote": "Meta tidak menyimpan pesan serah terima selama ini dinonaktifkan.",
+      "handoffModes": {
+        "default": "Pesan default Meta",
+        "aiWritten": "Biarkan AI menulisnya untuk setiap chat",
+        "custom": "Pesan Anda sendiri"
+      },
+      "customMessage": "Pesan serah terima Anda",
+      "customMessageRequired": "Tulis pesan yang harus dilihat pelanggan.",
+      "followUp": "Tindak lanjut",
+      "followUpHint": "Jika pelanggan berhenti membalas, AI menindaklanjuti setelah waktu yang Anda pilih.",
+      "followUpDelay": "Tunggu sebelum menindaklanjuti",
+      "pickDelay": "Pilih waktu",
+      "followUpDelayRequired": "Pilih berapa lama menunggu sebelum menindaklanjuti.",
+      "delays": {
+        "5m": "Setelah 5 menit",
+        "15m": "Setelah 15 menit",
+        "30m": "Setelah 30 menit",
+        "1h": "Setelah 1 jam",
+        "2h": "Setelah 2 jam",
+        "8h": "Setelah 8 jam",
+        "24h": "Setelah 24 jam"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# jam} other {# jam}}",
+        "minutes": "{count, plural, one {# menit} other {# menit}}",
+        "seconds": "{count, plural, one {# detik} other {# detik}}"
+      },
+      "currentInterval": "Saat ini diatur ke {interval}. Pilih waktu untuk mengubahnya.",
+      "followUpMessage": "Pesan tindak lanjut (opsional)",
+      "followUpMessagePlaceholder": "Kosongkan agar AI yang menyusunnya.",
+      "followUpOffWarning": "Menonaktifkan tindak lanjut akan menghapus waktu dan pesannya di Meta — Anda akan mengaturnya lagi lain kali.",
+      "phrases": "Frasa yang dihindari",
+      "phrasesHint": "Jika balasan memuat salah satu frasa persis ini, AI tidak mengirim balasan tersebut.",
+      "addPhrase": "Tambahkan frasa",
+      "removePhrase": "Hapus \"{phrase}\"",
+      "on": "Aktif",
+      "off": "Nonaktif"
+    },
+    "usageLimits": {
+      "title": "Batas penggunaan AI",
+      "description": "Atur seberapa banyak AI boleh digunakan dalam periode bergulir.",
+      "portfolioNote": "Berlaku untuk semua nomor di portofolio bisnis {name}, bukan hanya nomor ini.",
+      "portfolioNoteUnnamed": "Berlaku untuk semua nomor di portofolio bisnis ini, bukan hanya nomor ini.",
+      "limitReached": "Saat batas tercapai, AI menyelesaikan balasan yang sedang berjalan, lalu berhenti membalas tanpa pemberitahuan dan menyerahkan chat ke tim Anda sampai periode direset. Meta tidak memperingatkan Anda saat ini terjadi.",
+      "noLimit": "Tanpa batas — AI dapat menjawab tanpa batas atas.",
+      "portfolioUnknown": "Kami tidak menemukan portofolio bisnis untuk nomor ini, sehingga batas tidak dapat ditampilkan.",
+      "units": {
+        "aiReplies": "Balasan AI per chat",
+        "tokens": "Penggunaan AI (seluruh akun bisnis)"
+      },
+      "hints": {
+        "aiReplies": "Dihitung per chat: setiap chat pelanggan dapat mendapat paling banyak {limit, number} balasan AI dalam setiap periode bergulir {days, plural, one {1 hari} other {# hari}}.",
+        "tokens": "Dihitung di seluruh akun bisnis Anda: paling banyak {limit, number} unit penggunaan AI dalam setiap periode bergulir {days, plural, one {satu hari} other {# hari}}."
+      },
+      "window": "{days, plural, one {# hari} other {# hari}}",
+      "count": "Yang dihitung",
+      "limit": "Batas",
+      "every": "Setiap",
+      "remove": "Hapus batas {number}",
+      "period": "Batasi ke periode kampanye (opsional)",
+      "periodHint": "Tanggal mulai dan akhir; periode tidak boleh lebih panjang dari jendela. Tanggal menggunakan zona waktu akun WhatsApp.",
+      "startDate": "Tanggal mulai",
+      "endDate": "Tanggal akhir",
+      "add": "Tambahkan batas",
+      "save": "Simpan batas",
+      "changedElsewhere": "Batas berubah di tempat lain (misalnya di WhatsApp Manager). Muat ulang sebelum menyimpan.",
+      "reload": "Muat ulang",
+      "changedWhileSaving": "Batas berubah saat menyimpan — periksa kembali.",
+      "issues": {
+        "limitInvalid": "Batas harus 1 atau lebih.",
+        "periodIncomplete": "Tambahkan tanggal mulai dan akhir, atau tidak sama sekali.",
+        "periodOrder": "Tanggal akhir sebelum tanggal mulai.",
+        "periodTooLong": "Periode tidak boleh lebih panjang dari jendela.",
+        "duplicate": "Batas lain sudah menghitung hal yang sama pada jendela dan periode yang sama."
+      },
+      "summary": "{limit, number} per {days, plural, one {1 hari} other {# hari}}"
+    },
+    "websites": {
+      "title": "Situs web",
+      "description": "AI membaca halaman-halaman ini dan menjaganya tetap mutakhir. Membaca bisa memakan waktu beberapa menit.",
+      "address": "Alamat situs web",
+      "crawlLabel": "Halaman yang dibaca",
+      "wholeSite": "Seluruh situs",
+      "onlyThesePages": "Hanya halaman ini",
+      "pageAddresses": "Alamat halaman",
+      "onePerLine": "Satu alamat per baris.",
+      "skipTitle": "Lewati beberapa halaman (opsional)",
+      "onlyAddressContains": "Baca hanya halaman yang alamatnya memuat…",
+      "skipAddressContains": "Lewati halaman yang alamatnya memuat…",
+      "onlySubdomains": "Baca hanya subdomain ini",
+      "skipSubdomains": "Lewati subdomain ini",
+      "skipHint": "Satu per baris, misalnya /blog atau /admin. Halaman yang alamatnya memuat teks itu akan cocok.",
+      "rules": "Hanya alamat https di internet publik.",
+      "savingRestarts": "Menyimpan akan memulai ulang pembacaan.",
+      "add": "Tambahkan situs web",
+      "editWebsite": "Ubah situs web",
+      "removeWebsite": "Hapus situs web",
+      "readAgo": "dibaca {time}",
+      "status": {
+        "waitingToStart": "Menunggu dimulai",
+        "reading": "Membaca… ini bisa memakan waktu beberapa menit",
+        "stillReading": "Masih membaca setelah 1 jam — pastikan situs bersifat publik",
+        "ready": "Siap — {count, plural, one {# halaman} other {# halaman}}",
+        "readyNoData": "Sudah dibaca, tetapi tidak ada yang dapat digunakan — pastikan halaman berisi teks",
+        "failed": "Kami tidak dapat membaca situs ini. Pastikan alamatnya bisa dibuka di browser, lalu tekan Coba lagi.",
+        "unknown": "Kami belum bisa memastikan — periksa lagi nanti"
+      },
+      "errors": {
+        "addressInvalid": "Ini bukan alamat situs web. Periksa dan coba lagi.",
+        "addressNotHttps": "Hanya alamat https yang dapat dibaca. Ubah http:// menjadi https://.",
+        "addressCredentials": "Hapus nama pengguna dan kata sandi dari alamat.",
+        "pagesRequired": "Tambahkan setidaknya satu alamat halaman."
+      },
+      "technicalDetails": "Detail teknis"
+    },
+    "files": {
+      "title": "File",
+      "description": "Daftar harga, panduan, dan kebijakan yang dapat dibaca AI. PDF, Word, atau gambar, maksimal {size} MB per file.",
+      "dropZone": "Letakkan file di sini atau pilih satu",
+      "uploading": "Mengunggah · {percent}%",
+      "added": "Ditambahkan",
+      "addedOutside": "Ditambahkan di luar ChatbotX",
+      "sending": "Mengirim ke Meta…",
+      "sendingStale": "Mengirim ke Meta… masih diproses — periksa nanti",
+      "notSure": "Kami tidak yakin ini sampai ke Meta. Periksa sebelum mencoba lagi.",
+      "checkStatus": "Periksa status",
+      "uploadAgain": "Unggah lagi",
+      "secondCopyWarning": "dapat menambahkan salinan kedua",
+      "removeFile": "Hapus file",
+      "dismiss": "Tutup",
+      "footerNote": "“Ditambahkan” berarti Meta sudah memiliki file tersebut. Meta tidak memberi tahu kapan selesai membacanya — coba ajukan pertanyaan di chat uji coba.",
+      "errors": {
+        "unknown": "File ini tidak dapat ditambahkan. Unggah lagi.",
+        "unsupportedType": "Hanya file PDF, Word, atau gambar yang dapat ditambahkan. Pilih file lain.",
+        "tooLarge": "File ini lebih besar dari {size} MB. Pilih yang lebih kecil.",
+        "uploadFailed": "File tidak selesai diunggah. Periksa koneksi Anda lalu coba lagi.",
+        "targetUnavailable": "Meta tidak tersedia saat kami mencoba mengirim file ini. Unggah lagi dalam beberapa menit.",
+        "retriesExhausted": "Kami sudah mencoba beberapa kali mengirim file ini ke Meta tetapi tidak berhasil. Unggah lagi nanti.",
+        "fileChanged": "File berubah saat diunggah. Selesaikan pengeditannya, lalu unggah lagi.",
+        "expired": "Pengunggahan terlalu lama dan kedaluwarsa. Unggah file lagi.",
+        "objectMissing": "File tidak selesai diunggah. Unggah lagi.",
+        "sizeMismatch": "File yang diterima tidak sesuai ukuran yang kami harapkan. Unggah lagi.",
+        "fileTooLarge": "File ini lebih besar dari {size} MB. Gunakan file yang lebih kecil.",
+        "contentRejected": "Meta tidak menerima file ini. Periksa bahwa jenisnya sesuai dengan namanya (PDF harus berakhiran .pdf), lalu unggah lagi.",
+        "accessDenied": "Meta tidak mengizinkan ChatbotX menambahkan file ke nomor ini. Hubungkan ulang WhatsApp, lalu unggah lagi.",
+        "notReady": "Nomor ini belum siap untuk file. Selesaikan penyiapan agen AI, lalu unggah lagi."
+      },
+      "tryAgain": "Coba lagi"
+    },
+    "connections": {
+      "title": "Hubungkan API Anda sendiri",
+      "description": "Untuk developer: biarkan AI memanggil sistem Anda, misalnya status pesanan atau pemesanan.",
+      "new": "Koneksi baru",
+      "close": "Tutup",
+      "errors": "Error",
+      "refresh": "Segarkan tindakan",
+      "replaceKey": "Ganti kunci",
+      "checkAgain": "Periksa lagi",
+      "managed": "Dikelola oleh ChatbotX",
+      "managedHint": "Hanya baca di sini. Ubah di “Toko ChatbotX Anda”.",
+      "expiredHint": "Ganti kunci API untuk menghubungkan kembali.",
+      "oauthSet": "Kredensial OAuth sudah diatur. “Terhubung” tidak membuktikan login berfungsi, jadi jalankan uji coba.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "Server MCP",
+      "mcpReading": "Server MCP · membaca tindakan…",
+      "mcpReady": "Server MCP · {count, plural, one {# tindakan ditemukan} other {# tindakan ditemukan}}",
+      "lastRefreshed": "terakhir disegarkan {when}",
+      "mcpRefreshFailed": "Tidak dapat menyegarkan tindakan.",
+      "mcpRefreshFailedKept": "Tidak dapat menyegarkan — masih menggunakan {count, plural, one {# tindakan sebelumnya} other {# tindakan sebelumnya}}.",
+      "status": {
+        "active": "Terhubung",
+        "pendingOauth": "Menunggu login",
+        "expired": "Kunci kedaluwarsa",
+        "error": "Error"
+      },
+      "auth": {
+        "none": "Tanpa login",
+        "apiKey": "Kunci API",
+        "oauth": "OAuth",
+        "other": "Login lainnya"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Koneksi baru",
+      "titleEdit": "Ubah koneksi",
+      "name": "Nama",
+      "nameHint": "Hanya huruf, angka, dan _",
+      "type": "Jenis",
+      "typeHint": "API HTTP: Anda mendeskripsikan setiap tindakan. Server MCP: tindakan ditemukan untuk Anda.",
+      "typeLocked": "Tidak dapat diubah setelah dibuat",
+      "protocols": {
+        "http": "API HTTP",
+        "mcp": "Server MCP"
+      },
+      "description": "Fungsinya (dibaca oleh AI)",
+      "baseUrl": "URL dasar",
+      "baseUrlHint": "Hanya https di internet publik",
+      "managed": "Koneksi ini dikelola oleh ChatbotX. Ubah di “Toko ChatbotX Anda”.",
+      "close": "Tutup",
+      "delete": "Hapus koneksi",
+      "deleteTitle": "Hapus {name}?",
+      "deleteDescription": "AI berhenti memanggil API ini dan tindakannya dihapus. Tindakan ini tidak dapat dibatalkan.",
+      "issues": {
+        "nameInvalid": "Gunakan huruf, angka, dan garis bawah tunggal untuk nama, tidak di awal atau akhir.",
+        "descriptionRequired": "Jelaskan fungsi koneksi ini.",
+        "baseUrlNotHttps": "URL dasar harus diawali https://.",
+        "injectionIncomplete": "Masukkan nama kolom untuk login pelanggan."
+      },
+      "signIn": {
+        "title": "Login",
+        "apiKey": "Kunci API · {keys}",
+        "oauth": "Kredensial klien OAuth",
+        "oauthSet": "Kredensial OAuth sudah diatur",
+        "none": "Tanpa login",
+        "other": "Jenis login lainnya",
+        "replace": "Ganti kredensial…",
+        "saveCredentials": "Simpan kredensial"
+      },
+      "credentials": {
+        "kind": "Jenis login",
+        "kinds": {
+          "apiKey": "Kunci API",
+          "oauth": "Kredensial klien OAuth",
+          "none": "Tidak ada"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Formulir",
+          "json": "JSON"
+        },
+        "sendIn": "Kirim di",
+        "keyName": "Nama",
+        "prefix": "Awalan",
+        "keyValue": "Nilai",
+        "newValue": "Nilai baru",
+        "addKey": "Tambah kunci",
+        "removeKey": "Hapus kunci {position}",
+        "tokenUrl": "URL token",
+        "clientId": "ID klien",
+        "clientSecret": "Rahasia klien",
+        "scopes": "Scope (dipisahkan spasi)",
+        "contentType": "Format permintaan token",
+        "replaceWarning": "Ini menggantikan semua kunci untuk koneksi ini. Kunci yang tidak Anda cantumkan di sini akan dihapus.",
+        "replaceOauthWarning": "Ini menggantikan ID klien dan rahasia yang tersimpan.",
+        "issues": {
+          "keyIncomplete": "Setiap kunci harus memiliki nama dan nilai.",
+          "keyHidden": "Masukkan kunci yang sebenarnya. Nilai yang disembunyikan tidak dapat dikirim.",
+          "oauthIncomplete": "Masukkan URL token, ID klien, dan rahasia klien.",
+          "tokenUrlNotHttps": "URL token harus diawali https://."
+        }
+      },
+      "advanced": {
+        "title": "Lanjutan",
+        "requiresCertificate": "Layanan memerlukan sertifikat klien",
+        "certificateSummary": "Sertifikat klien: {subject} · kedaluwarsa {expires}",
+        "addCertificate": "Tambah sertifikat…",
+        "replaceCertificate": "Ganti sertifikat…",
+        "saveCertificate": "Simpan sertifikat",
+        "certificateInvalid": "Tempel sertifikat dan kunci sebagai teks PEM, dimulai dengan -----BEGIN.",
+        "clientCertificate": "Sertifikat klien",
+        "clientKey": "Kunci privat",
+        "caCertificate": "Otoritas sertifikat (opsional)",
+        "loadFile": "Muat {name} dari file",
+        "userAuth": "Teruskan login pelanggan ke API Anda",
+        "injectionLocation": "Tempat login diletakkan",
+        "injectionField": "Nama kolom",
+        "injectionPrefix": "Awalan",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Path",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Tindakan",
+        "add": "Tambah tindakan",
+        "edit": "Ubah {name}",
+        "remove": "Hapus {name}",
+        "removeTitle": "Hapus tindakan {name}?",
+        "removeDescription": "AI tidak dapat lagi menggunakan tindakan ini."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Tindakan baru",
+      "titleEdit": "Tindakan: {name}",
+      "subtitle": "Koneksi {name} · AI memutuskan kapan menggunakannya berdasarkan deskripsi",
+      "name": "Nama",
+      "description": "Kapan digunakan",
+      "method": "Metode",
+      "path": "Path",
+      "addPlaceholder": "Tambahkan {name} sebagai input",
+      "inputs": "Input",
+      "addInput": "Tambah input",
+      "inputName": "Nama input",
+      "inputWhere": "Tempat {name} diletakkan",
+      "inputType": "Jenis {name}",
+      "removeInput": "Hapus input {name}",
+      "required": "Wajib",
+      "requiredOf": "{name} wajib diisi",
+      "requiresUserAuth": "Memerlukan pelanggan sudah login",
+      "advanced": "Lanjutan (diatur melalui API)",
+      "responseShaping": "Pembentukan respons: {count, plural, one {# langkah} other {# langkah}} · hanya baca di sini, tetap tersimpan saat Anda menyimpan.",
+      "signInAction": "Langkah login pelanggan · hanya baca di sini, tetap tersimpan saat Anda menyimpan.",
+      "save": "Simpan tindakan",
+      "types": {
+        "string": "Teks",
+        "integer": "Bilangan bulat",
+        "number": "Angka",
+        "boolean": "Ya / tidak"
+      },
+      "where": {
+        "path": "Path",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Nilai untuk {name} berasal dari",
+        "agent": "AI bertanya kepada pelanggan",
+        "fixed": "Nilai tetap",
+        "conversation": "Dari percakapan: {field}",
+        "fixedValue": "Nilai tetap untuk {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "telepon pelanggan",
+        "customerPhoneNational": "telepon pelanggan (format nasional)",
+        "customerIdentityHash": "ID pelanggan (di-hash)",
+        "currentStatusId": "status chat saat ini",
+        "customerBsuid": "ID pengguna WhatsApp pelanggan",
+        "customerMessage": "pesan pelanggan",
+        "whatsappConversationId": "ID chat WhatsApp",
+        "whatsappMessageId": "ID pesan WhatsApp",
+        "instagramUserId": "ID pelanggan Instagram",
+        "instagramConversationId": "ID chat Instagram",
+        "requestId": "ID permintaan"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "Kolom JSON dengan grup bersarang dan daftar. Grup dan daftar tidak dapat memiliki nilai tetap.",
+        "addField": "Tambah kolom",
+        "fieldName": "Nama kolom",
+        "unnamed": "kolom",
+        "object": "Grup kolom",
+        "array": "Daftar",
+        "listItems": "Setiap item dalam daftar",
+        "typeOf": "Jenis {name}",
+        "descriptionOf": "Apa itu {name}",
+        "descriptionPlaceholder": "Apa itu (dibaca oleh AI)",
+        "requiredOf": "{name} wajib diisi",
+        "removeField": "Hapus kolom {name}"
+      },
+      "issues": {
+        "nameRequired": "Beri nama tindakan.",
+        "descriptionRequired": "Jelaskan kapan tindakan ini digunakan.",
+        "pathMustStartWithSlash": "Path harus diawali dengan /.",
+        "placeholderWithoutInput": "Path memuat {name} dalam kurung kurawal tetapi tidak ada input dengan nama itu.",
+        "inputWithoutPlaceholder": "Input path {name} tidak ada di path. Tulis sebagai {name} dalam kurung kurawal.",
+        "inputNameRequired": "Setiap input harus memiliki nama.",
+        "inputNameDuplicate": "Dua input bernama {name}.",
+        "fixedValueInvalid": "Nilai tetap {name} tidak cocok dengan jenisnya."
+      },
+      "test": {
+        "title": "Uji tindakan ini",
+        "run": "Jalankan uji coba",
+        "sample": "Contoh — di chat sungguhan, ini berasal dari percakapan ({field})",
+        "fixed": "Ditetapkan oleh tindakan",
+        "booleanPlaceholder": "true atau false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Anda memiliki perubahan yang belum disimpan. Uji coba menjalankan tindakan yang tersimpan.",
+        "missing": "Isi {name} sebelum menguji.",
+        "notInteger": "{name} harus berupa bilangan bulat.",
+        "notNumber": "{name} harus berupa angka.",
+        "notBoolean": "{name} harus true atau false.",
+        "notJson": "{name} harus berupa JSON yang valid.",
+        "answered": "API Anda menjawab {status}",
+        "answeredNoStatus": "API Anda menjawab",
+        "failed": "API Anda gagal: {message}",
+        "unknown": "Kami tidak dapat mengonfirmasi hasilnya — tidak dicoba ulang. Periksa API Anda sebelum menjalankan lagi.",
+        "truncated": "Jawaban terpotong.",
+        "sensitive": "Hasil dapat berisi data pelanggan. Hasil tidak disimpan."
+      }
+    },
+    "logs": {
+      "title": "Log · {name}",
+      "description": "Panggilan yang dilakukan AI ke API Anda dalam percakapan sungguhan.",
+      "summary": "Ringkasan",
+      "events": "Peristiwa",
+      "range": "Rentang waktu",
+      "ranges": {
+        "day": "24 jam terakhir",
+        "week": "7 hari terakhir"
+      },
+      "calls": "Panggilan",
+      "succeeded": "Berhasil",
+      "slowest": "5% terlambat",
+      "seconds": "{value} dtk",
+      "times": "{count, plural, one {# kali} other {# kali}}",
+      "unknownFailure": "Error tidak diketahui",
+      "empty": "Tidak ada panggilan pada periode ini.",
+      "truncated": "Pesan terpotong.",
+      "lagNote": "Panggilan terbaru dan uji coba mungkin belum muncul di sini. Untuk uji coba, lihat hasilnya di editor tindakan."
+    },
+    "confirmRemove": {
+      "title": "Hapus “{name}”?",
+      "description": "Langsung dihapus dari AI dan tidak bisa dibatalkan.",
+      "confirm": "Hapus"
     }
   }
 }

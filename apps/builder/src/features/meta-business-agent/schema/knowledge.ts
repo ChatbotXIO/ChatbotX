@@ -4,7 +4,7 @@ import { z } from "zod"
 export const MAX_INFO_LENGTH = 2000
 // Meta's ids are numeric strings. They are placed in a Meta URL path, so only
 // URL-safe characters are accepted (no `.`, which would allow `..`).
-const RESOURCE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
+export const RESOURCE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 export const MAX_QUESTION_LENGTH = 500
 export const MAX_INSTRUCTION_NAME_LENGTH = 64
 export const MAX_WHEN_TO_USE_LENGTH = 1024
@@ -33,7 +33,7 @@ export const businessInfoPatchShape = {
 }
 
 /** An empty PATCH is a mistake, not a no-op worth a Meta call. */
-const hasChange =
+export const hasChange =
   <TField extends string>(fields: readonly TField[]) =>
   (patch: Partial<Record<TField, unknown>>) =>
     fields.some((field) => patch[field] !== undefined)

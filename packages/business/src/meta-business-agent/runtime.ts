@@ -2,6 +2,7 @@ import {
   distributedLock,
   invalidateCacheByTags,
   isLockAcquisitionError,
+  withCache,
 } from "@chatbotx.io/redis"
 import {
   META_BUSINESS_AGENT_CHANNEL_POLICIES,
@@ -20,11 +21,23 @@ import {
 import type { MetaBusinessAgentGateway } from "./gateway"
 import type { MetaBusinessAgentTarget } from "./target"
 
+/**
+ * Schedules the background clear of owner labels that were only inferred while
+ * the agent answered everyone (a deduplicated job per inbox, run by the worker).
+ * Injected so the request path never does the clearing itself.
+ */
+type ScheduleInferredOwnerLabelClear = (input: {
+  workspaceId: string
+  inboxId: string
+}) => Promise<void>
+
 /** Who is asking about which number, and the provider calls to use. */
 export type MetaBusinessAgentRequest = {
   workspaceId: string
   inboxId: string
   gateway: MetaBusinessAgentGateway
+  /** Absent where nothing changes the audience (workers, reads): the clear is then not scheduled. */
+  scheduleInferredOwnerLabelClear?: ScheduleInferredOwnerLabelClear
 }
 
 /** An inbox of the workspace whose channel Meta's agent does not cover. */
@@ -116,14 +129,17 @@ const lockKey = (inboxId: string, name: string) =>
   `meta-business-agent:${inboxId}:${name}`
 
 /**
- * One lock per kind of change to a number's agent. The store connection's
+ * One lock per kind of change to a number's agent. `settings` guards every
+ * settings PUT (rollout, audience, behaviour) and the test-number list;
+ * `connectors` guards every connection and tool change and is the store
+ * connection's lock too (one lock, so no ordering problem). The store connection's
  * budget covers its longest path (about ten Meta calls of up to 15 s plus the 35 s tool run; the lock renews itself while the work runs);
  * every step is also its own compare-and-set stage, so resuming after a lock
  * expiry is safe. A test message never waits: a second one on the same chat is
  * "busy".
  */
 export const META_BUSINESS_AGENT_LOCKS = {
-  rollout: (inboxId: string): LockSpec => ({
+  settings: (inboxId: string): LockSpec => ({
     key: lockKey(inboxId, "rollout"),
     timeoutInSeconds: 30,
     retryTimeoutInSeconds: 5,
@@ -133,9 +149,15 @@ export const META_BUSINESS_AGENT_LOCKS = {
     timeoutInSeconds: 30,
     retryTimeoutInSeconds: 5,
   }),
-  storeConnection: (inboxId: string): LockSpec => ({
+  connectors: (inboxId: string): LockSpec => ({
     key: lockKey(inboxId, "store-connection"),
     timeoutInSeconds: 180,
+    retryTimeoutInSeconds: 5,
+  }),
+  /** Budgets belong to the portfolio, which every number of the business shares. */
+  budget: (portfolioId: string): LockSpec => ({
+    key: `meta-business-agent:budget:${portfolioId}`,
+    timeoutInSeconds: 30,
     retryTimeoutInSeconds: 5,
   }),
   testMessage: (
@@ -145,6 +167,22 @@ export const META_BUSINESS_AGENT_LOCKS = {
     key: lockKey(inboxId, `test:${conversationId ?? "new"}`),
     timeoutInSeconds: 90,
     retryTimeoutInSeconds: 0,
+  }),
+  /**
+   * One inline roles refresh per number at a time. Every take decision on a
+   * stale snapshot would otherwise start its own (up to 10 s) Meta call; a
+   * waiter holds on for the holder's refresh and then reuses what it stored.
+   */
+  routingRefresh: (inboxId: string): LockSpec => ({
+    key: lockKey(inboxId, "routing-refresh"),
+    timeoutInSeconds: 30,
+    retryTimeoutInSeconds: 15,
+  }),
+  /** The test-number list load: apart from `overviewLoad`, so a slow status load never turns arriving customers into "unknown". */
+  allowlistLoad: (inboxId: string): LockSpec => ({
+    key: lockKey(inboxId, "allowlist-load"),
+    timeoutInSeconds: 20,
+    retryTimeoutInSeconds: 20,
   }),
   overviewLoad: (inboxId: string): LockSpec => ({
     key: lockKey(inboxId, "overview-load"),
@@ -180,6 +218,22 @@ export const callMeta = async <TResult>(
   }
 }
 
+/**
+ * `callMeta` for an operation that sends a secret (a connector's credentials, a
+ * certificate key, a tool run input): a failure keeps only its status, code and
+ * trace id, so nothing Meta echoed can reach a log or an error.
+ */
+export const callMetaRedacted = async <TResult>(
+  operation: MetaBusinessAgentOperation,
+  fn: () => Promise<TResult>,
+): Promise<TResult> => {
+  try {
+    return await fn()
+  } catch (error) {
+    throw mapMetaBusinessAgentFailure(error, operation, { redact: true })
+  }
+}
+
 /** A locked write: the lock, then the Meta calls with their failures mapped. */
 export const runLockedWrite = <TResult>(
   lock: LockSpec,
@@ -195,8 +249,37 @@ export const statusCacheKey = (inboxId: string) =>
 /** A failed overview load, remembered briefly (same tag, so a write drops it): a failing Meta must not cost one timeout per message. */
 export const overviewUnknownCacheKey = (inboxId: string) =>
   `meta-business-agent:overview-unknown:${inboxId}`
+/** The number's test list (same tag, so an add, a remove or an audience change drops it). */
+export const allowlistCacheKey = (inboxId: string) =>
+  `meta-business-agent:allowlist:${inboxId}`
+/** Remembers that the test list could not be read (same tag, so a write drops it). */
+export const allowlistFailureCacheKey = (inboxId: string) =>
+  `meta-business-agent:allowlist-failed:${inboxId}`
 export const overviewCacheTag = (inboxId: string) =>
   `meta-business-agent:${inboxId}`
+/** The optional-setup summary (same tag, so a write drops it). */
+export const setupSummaryCacheKey = (inboxId: string) =>
+  `meta-business-agent:setup-summary:${inboxId}`
+/** The business portfolio behind a number (same tag). */
+export const portfolioCacheKey = (inboxId: string) =>
+  `meta-business-agent:portfolio:${inboxId}`
+
+/** Short enough that a change made in Meta's console shows up soon; writes drop it at once. */
+const OVERVIEW_CACHE_TTL_SECONDS = 30
+
+export const overviewCacheOptions = (inboxId: string) => ({
+  ttl: OVERVIEW_CACHE_TTL_SECONDS,
+  tags: [overviewCacheTag(inboxId)],
+})
+
+export type OverviewCacheOptions = ReturnType<typeof overviewCacheOptions>
+
+/** `withCache` never stores a null result, so a null loader is a lock-free read. */
+export const peekCache = <T>(
+  key: string,
+  options: OverviewCacheOptions,
+): Promise<T | null> =>
+  withCache<T | null>(key, () => Promise.resolve(null), options)
 
 /**
  * Drops the number's cached overview after a write. It takes the overview-load
@@ -208,8 +291,11 @@ export const overviewCacheTag = (inboxId: string) =>
 export const invalidateOverview = async (inboxId: string): Promise<void> => {
   const tags = [overviewCacheTag(inboxId)]
   try {
+    // Both loaders' locks: a load that read before the write must not store after it.
     await runLocked(META_BUSINESS_AGENT_LOCKS.overviewLoad(inboxId), () =>
-      invalidateCacheByTags(tags),
+      runLocked(META_BUSINESS_AGENT_LOCKS.allowlistLoad(inboxId), () =>
+        invalidateCacheByTags(tags),
+      ),
     )
     return
   } catch (err) {
@@ -224,6 +310,25 @@ export const invalidateOverview = async (inboxId: string): Promise<void> => {
     logger.warn(
       { err, inboxId },
       "Meta Business Agent cache invalidation failed",
+    )
+  }
+}
+
+/**
+ * Lets the channel refresh its own bookkeeping after the rollout or audience
+ * changed (WhatsApp re-reads its routing roles). A failure is logged only: the
+ * change already happened at Meta.
+ */
+export const runAfterRolloutChanged = async (
+  request: MetaBusinessAgentRequest,
+  target: MetaBusinessAgentTarget,
+): Promise<void> => {
+  try {
+    await request.gateway.afterRolloutChanged(target)
+  } catch (err) {
+    logger.warn(
+      { err, inboxId: request.inboxId },
+      "Meta Business Agent post-rollout sync failed",
     )
   }
 }

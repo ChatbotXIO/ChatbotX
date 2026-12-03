@@ -1,0 +1,5 @@
+{
+  "title": "Invalid request",
+  "detail": "WhatsApp entities require exactly one non-empty consumer_phone_number or consumer_bsuid, and must not include consumer_instagram_username",
+  "status": 400
+}

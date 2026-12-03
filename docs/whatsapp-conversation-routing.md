@@ -248,8 +248,39 @@ can be read. Accepted trade-off: "definitely not live" and "unknown" both store 
 role, so a partner-held standby thread could be labelled `ai_agent` if the agent
 becomes live while it is still standby. A thread stored as standby keeps its role
 when it only went idle by time (24 h, no expiry on WhatsApp). Only the
-`ai_agent` role makes the thread eligible for the take-back after the agent is
-switched off; an unknown owner is never taken (it could be another BSP).
+`ai_agent` role is learned, and no label is proof of the present owner: no API
+names a thread's owner. See "Automatic take-back decision" below for what
+decides a take.
+
+**Automatic take-back decision (D1 and the reply watch).** The agent-off take-back
+no longer asks "does the label say Meta AI holds it". Right before every automatic
+take, `authorizeAgentOffTake` (worker) calls `resolveAutoTake` (business) with the
+thread's last observed owner (`resolveCurrentState().ownerEvidence`: role, how it
+was learned, when) and the customer message's time (`customerMessageAt` on the job,
+the stored copy's arrival time). A role another responder holds, observed in the 24 h
+before the message, is not taken; Meta AI, our own role, no evidence or older
+evidence is. ChatbotX must also hold the take role per a fresh routing snapshot:
+otherwise there is no take and the thread is flagged (`flagThreadForPerson`, the same
+`flagged` outcome the "No reply seen" panel counts). The take is recorded with
+`recoveryReason: "agentOff"`, and a replay needs that automatic take
+(`canReplayAfterAutoTake`), whoever held the thread before it; a person's take or any
+later transition clears it. Messenger keeps its app-id rule. Test-only mode uses the
+same gate from the `metaReplyWatch` job (queue `integration`, job id
+`mba-reply-watch-{contactInboxId}-{generation}`, 5 minutes, 3 attempts, kept a day):
+`armReplyWatchForStandbyMessage` runs per standby customer message (cheap checks
+first: the cached audience, then one primary-key read of the thread, stored data,
+and one Meta read of the test list once per burst), another responder's Service echo
+(`echoKind` and `providerTimestamp` stored on the message) or our own Service send
+clears a watch, and the recovery sweep (every 5 minutes, with the knowledge-file
+sweep) queues the job again, without a replay payload, for a pending watch older than
+6 minutes whose job is missing. The retention sweep clears `autoTaken` outcomes after
+7 days. Recovery signals are mapped in one place: a 131070 on a Service send, a
+2494191 on a take (both queue a deduped `metaRoutingRefresh` job on the default queue,
+at most one a minute per number) and a `control_passed` to us. A standby delivery for
+a thread we thought ours is already recorded as "owner unknown" by the standby
+decision of `recordInboundDelivery`, so it needs no second write. The audience change
+schedules the deduped `metaClearInferredOwnerLabels` job (`enqueueMetaClearInferredOwnerLabels`).
+The first unanswered message of a burst rides in the watch job; every later message of the burst gets its own delayed `metaReplyWatchReplay` job (id `mba-reply-watch-replay-{messageId}`, queued by the standby ingestion when the arming verdict is `alreadyWatching`, `sameBurst` or `lostRace`). It retries with backoff while the watch is `pending`, replays through the same once-per-message replay id only when the thread carries our `testOnlyNoReply` take and the watch ended `autoTaken`, and drops otherwise (a person's take, a late reply, a refused take); it never takes a thread. A standby Service echo clears a watch only when the thread's outcome (read with the message) is `pending` or `flagged`: no write otherwise. After a failed routing refresh, no inline refresh is tried for a minute (fail closed, the throttled background refresh retries).
 
 The take-back's due check is tri-state too (`metaBusinessAgentService.readDisablement`:
 `disabled` / `notDisabled` / `unknown`). A take happens only when the disable is
@@ -263,8 +294,8 @@ keeps its boolean check, mapped to due / not due. A job with a role identity (Wh
 
 **Accepted residual risk.** The confirmation is saved right after our own take, for every role job. If that save fails (`job.updateData`), or the worker dies between the take committing and the save, and an operator re-enables the Meta Business Agent before the job retries, the retry reads a thread taken from the AI with no confirmation, finds the agent live and stops (notDisabled), exactly like a burst sibling. The customer's message is stored and visible in the Inbox but is not replayed to the bot. Telling our own take apart from a human's would need a durable take-operation id on the thread transition (a schema change); the window is one job retry wide and needs a second, deliberate operator action inside it, so it is accepted. Our own take stores the role it took the thread from (`threadPreviousOwnerRole`, kept on a repeated take), which is how a retry after a failed replay enqueue still recognises the thread as taken from the AI. A thread that is `standby` with no known owner is
 asked again by each later unnamed standby delivery (the agent live then records
-`ai_agent`, so it is relabelled and taken back on disable from that point on);
-until such a delivery arrives it is not taken back.
+`ai_agent` as an inferred label); an unknown owner is taken like any other ("unclear:
+take it back"), see "Automatic take-back decision".
 
 **Meta request ids.** Every successful `thread_control` call logs Meta's
 `request_id`, every refusal its code and `fbtrace_id` (Partner Testing Guide

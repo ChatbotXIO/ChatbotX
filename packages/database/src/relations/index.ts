@@ -186,6 +186,7 @@ import { templateInstalledResourceRelations } from "./template-installed-resourc
 import { templateStoreRelations } from "./template-store"
 import { templateUninstallOperationRelations } from "./template-uninstall-operation"
 import { templateVersionRelations } from "./template-version"
+import { temporaryFileRelations } from "./temporary-file"
 import { triggerRelations } from "./trigger"
 import { conditionRelations } from "./trigger-condition"
 import { triggerContactHistoryRelations } from "./trigger-contact-history"
@@ -364,6 +365,7 @@ export const relations = {
   ...webhookRelations,
   ...webhookExecutionRelations,
   ...externalAgentConnectorRelations,
+  ...temporaryFileRelations,
   ...externalWebhookRelations,
   ...conditionRelations,
   ...triggerStatsRelations,

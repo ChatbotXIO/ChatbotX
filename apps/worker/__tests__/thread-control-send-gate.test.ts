@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   findWhatsappFlowSourceId: vi.fn(),
   loggerWarn: vi.fn(),
   loggerInfo: vi.fn(),
+  recoverFromSignal: vi.fn(),
+  clearWatchOnReply: vi.fn(),
 }))
 
 const REJECTION_CODE = 1_234_567
@@ -41,7 +43,14 @@ vi.mock("@chatbotx.io/business", () => ({
     recordEvent: mocks.recordEvent,
     refreshForRouting: mocks.refreshForRouting,
   },
+  clearWatchOnReply: mocks.clearWatchOnReply,
   whatsappFlowService: { findSourceId: mocks.findWhatsappFlowSourceId },
+}))
+
+// The recovery table (131070 -> "not ours, owner unknown") lives in business;
+// this file only checks that the send path maps the error onto its signal.
+vi.mock("../src/meta-business-agent/recovery", () => ({
+  recoverFromSignal: mocks.recoverFromSignal,
 }))
 
 vi.mock("@chatbotx.io/channel-registry/thread-control", () => ({
@@ -413,12 +422,13 @@ describe("send gate — sendMessageToChannel (Service messages)", () => {
       lastIncomingMessageAt: iso(HOUR),
     })
 
-    expect(mocks.recordEvent).toHaveBeenCalledWith(
+    expect(mocks.recoverFromSignal).toHaveBeenCalledExactlyOnceWith(
+      "serviceSendRejectedNotOwner",
       expect.objectContaining({
         workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        contactInboxId: "ci-1",
         conversationId: "conv-1",
-        event: "serviceRejected",
-        occurredAt: NOW,
       }),
     )
     expect(mocks.updateSendError).toHaveBeenCalledTimes(1)
@@ -448,7 +458,56 @@ describe("send gate — sendMessageToChannel (Service messages)", () => {
 
     await sendDirect(baseContactInbox)
 
-    expect(mocks.recordEvent).not.toHaveBeenCalled()
+    expect(mocks.recoverFromSignal).not.toHaveBeenCalled()
+  })
+
+  test("a failing recovery write never masks the send error", async () => {
+    mocks.runChannelHandler.mockRejectedValue(rejection(REJECTION_CODE))
+    mocks.recoverFromSignal.mockRejectedValue(new Error("db down"))
+
+    const result = await sendDirect(baseContactInbox)
+
+    expect(result).toEqual({ messageIds: [], sentCount: 0 })
+    expect(mocks.updateSendError).toHaveBeenCalledTimes(1)
+    expect(mocks.loggerWarn).toHaveBeenCalled()
+  })
+
+  describe("a Service send answers a reply watch", () => {
+    test("an accepted send on a thread with a pending watch clears it, stamped with the dispatch time", async () => {
+      await sendDirect({ ...baseContactInbox, aiReplyWatchOutcome: "pending" })
+
+      expect(mocks.clearWatchOnReply).toHaveBeenCalledExactlyOnceWith({
+        workspaceId: "ws-1",
+        contactInboxId: "ci-1",
+        reply: { echoKind: "service", providerTimestamp: expect.any(Date) },
+      })
+    })
+
+    test("a thread without a watch costs no write", async () => {
+      await sendDirect(baseContactInbox)
+
+      expect(mocks.clearWatchOnReply).not.toHaveBeenCalled()
+    })
+
+    test("a rejected send answers nothing", async () => {
+      mocks.runChannelHandler.mockRejectedValue(rejection(REJECTION_CODE))
+
+      await sendDirect({ ...baseContactInbox, aiReplyWatchOutcome: "pending" })
+
+      expect(mocks.clearWatchOnReply).not.toHaveBeenCalled()
+    })
+
+    test("a failure clearing the watch is logged and never fails a delivered send", async () => {
+      mocks.clearWatchOnReply.mockRejectedValue(new Error("db down"))
+
+      const result = await sendDirect({
+        ...baseContactInbox,
+        aiReplyWatchOutcome: "flagged",
+      })
+
+      expect(result).toEqual({ messageIds: ["mid-1"], sentCount: 1 })
+      expect(mocks.loggerWarn).toHaveBeenCalled()
+    })
   })
 })
 
@@ -542,11 +601,9 @@ describe("send gate — sendFlowStepToChannel", () => {
       }),
     ).rejects.toBe(error)
 
-    expect(mocks.recordEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        event: "serviceRejected",
-        conversationId: "conv-1",
-      }),
+    expect(mocks.recoverFromSignal).toHaveBeenCalledExactlyOnceWith(
+      "serviceSendRejectedNotOwner",
+      expect.objectContaining({ conversationId: "conv-1" }),
     )
   })
 

@@ -1,0 +1,10 @@
+{
+  "id": "<id>",
+  "name": "get_status",
+  "description": "Status 500",
+  "request_definition": {
+    "method": "GET",
+    "path": "/status/500"
+  },
+  "user_auth_required": false
+}

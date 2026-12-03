@@ -1,0 +1,5 @@
+{
+  "title": "Invalid request_definition",
+  "detail": "request_definition.path_parameters is missing path parameter \"other\".",
+  "status": 400
+}

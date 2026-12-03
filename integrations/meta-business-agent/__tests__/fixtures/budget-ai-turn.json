@@ -1,0 +1,10 @@
+{
+  "budgets": [
+    {
+      "budget_id": "<id>",
+      "unit_type": "ai_turn",
+      "time_window": "one_day",
+      "max_budget": 500
+    }
+  ]
+}

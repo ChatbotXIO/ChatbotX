@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who the AI answers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 780px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="tn-h" style="width: 600px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 10px 24px; display: flex; flex-direction: column; gap: 6px">
+<h2 id="tn-h" style="margin: 0; font-size: 18px; font-weight: 600">Who the AI answers<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></h2>
+<p style="margin: 0; font-size: 14px; color: #52525b; line-height: 1.5">Only new or idle chats. Your team can take over any chat in Inbox.</p>
+</div>
+
+<fieldset style="margin: 0 24px; border: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Answer</legend>
+<label style="display: flex; gap: 12px; align-items: flex-start; border: 2px solid #18181b; border-radius: 10px; padding: 12px 14px; cursor: pointer">
+<input type="radio" name="aud" checked style="margin-top: 3px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Test numbers only</span><span style="font-size: 13px; color: #52525b">Only your test numbers get AI replies; other customers get none while this is on. No payment method needed.</span></span>
+</label>
+<label style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #d4d4d8; border-radius: 10px; padding: 12px 14px; cursor: pointer">
+<input type="radio" name="aud" style="margin-top: 3px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Everyone</span><span style="font-size: 13px; color: #52525b">Needs a Meta Business Agent payment method in WhatsApp Manager, or customers won't get AI replies.</span></span>
+</label>
+</fieldset>
+
+<div style="padding: 18px 24px 6px 24px; display: flex; align-items: baseline; justify-content: space-between">
+<h3 style="margin: 0; font-size: 15px; font-weight: 600">Test numbers</h3>
+<span style="font-size: 13px; color: #52525b">2 of 20</span>
+</div>
+<ul style="list-style: none; margin: 0 24px; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<li style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #e4e4e7; border-radius: 8px; padding: 8px 10px; font-size: 14px">+84 96 448 48 39 <button type="button" aria-label="Remove +84 96 448 48 39" style="width: 32px; height: 32px; border: 0; background: transparent; border-radius: 6px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></li>
+<li style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #e4e4e7; border-radius: 8px; padding: 8px 10px; font-size: 14px">+55 85 9 9876-5432 <button type="button" aria-label="Remove +55 85 9 9876-5432" style="width: 32px; height: 32px; border: 0; background: transparent; border-radius: 6px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></li>
+</ul>
+<form style="margin: 10px 24px 0 24px; display: flex; flex-direction: column; gap: 6px">
+<label for="tn-add" style="font-size: 13px; font-weight: 500">Add a WhatsApp number</label>
+<div style="display: flex; gap: 8px">
+<input id="tn-add" value="" placeholder="+84 96 448 48 39" style="flex-grow: 1; height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px">
+<button type="submit" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Add</button>
+</div>
+<span role="status" style="font-size: 13px; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 6px 10px">+84 96 448 48 39 is already a test number.</span>
+<span style="font-size: 12px; color: #52525b">Include the country code. We format it for you.</span>
+</form>
+
+<div style="margin: 16px 24px 0 24px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #52525b">OTHER STATES</span>
+<div style="font-size: 13px; color: #3f3f46; background: #f4f4f5; border-radius: 8px; padding: 10px 12px">20 of 20 — remove a number to add another. (Add button disabled.)</div>
+<div style="font-size: 13px; color: #3f3f46; background: #f4f4f5; border-radius: 8px; padding: 10px 12px">Member: list shown read-only · “Only admins can change this”.</div>
+</div>
+
+<div style="margin-top: 16px; padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: flex-end; gap: 10px">
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Cancel</button>
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Save</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

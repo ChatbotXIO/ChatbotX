@@ -1,0 +1,14 @@
+{
+  "id": "<id>",
+  "url": "https://example.com/",
+  "crawl_status": "in_progress",
+  "crawl_error": "",
+  "pages_crawled": 0,
+  "last_crawled_at": 1,
+  "created_at": 1,
+  "included_sub_domains": [],
+  "included_url_patterns": [],
+  "excluded_sub_domains": [],
+  "excluded_url_patterns": [],
+  "single_urls": ["https://example.com/"]
+}

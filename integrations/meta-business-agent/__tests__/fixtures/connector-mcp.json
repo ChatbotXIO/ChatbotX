@@ -1,0 +1,21 @@
+{
+  "id": "<id>",
+  "name": "mba_probe_mcp",
+  "description": "Public MCP probe",
+  "base_url": "https://mcp.deepwiki.com/mcp",
+  "auth_type": "NONE",
+  "connection_status": {
+    "status": "ACTIVE",
+    "error_message": null
+  },
+  "connector_protocol": "MCP",
+  "mcp_tool_sync": {
+    "status": "READY",
+    "last_attempted_at": 1,
+    "last_successful_at": 1,
+    "fingerprint": "<fingerprint>",
+    "tool_count": 3
+  },
+  "auth_config": null,
+  "mtls_config": null
+}

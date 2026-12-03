@@ -10239,8 +10239,9 @@
       "handedOver": "{previousOwner} heeft dit gesprek aan jou teruggegeven",
       "selfHandling": "Je behandelt dit gesprek nu",
       "takenOver": "Je hebt dit gesprek overgenomen",
+      "botTookOver": "De bot heeft deze chat overgenomen",
       "released": "Gesprek vrijgegeven",
-      "passed": "Gesprek doorgegeven aan de escalatiepartner",
+      "passed": "Gesprek doorgegeven aan een andere app",
       "serviceRejected": "Bericht niet verzonden: {owner} behandelt dit gesprek"
     },
     "context": {
@@ -13965,17 +13966,13 @@
     "adminOnly": "Alleen superbeheerders van de werkruimte kunnen dit wijzigen.",
     "done": "Klaar",
     "checkAgain": "Opnieuw controleren",
-    "note": "Zodra de agent live is, beantwoordt Meta AI nieuwe gesprekken als eerste. Je team kan elk gesprek overnemen in Inbox. Bestanden, websites en geavanceerde opties beheer je in <manager>WhatsApp Manager</manager>.",
+    "note": "Als dit aanstaat, beantwoordt Meta AI nieuwe gesprekken als eerste. Je team kan elk gesprek overnemen in Inbox. Facturering en routing beheer je in <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Live",
       "off": "Uit",
-      "testNumbers": "Alleen testnummers",
-      "liveDescription": "Beantwoordt klanten op dit nummer. Je team kan elk gesprek overnemen in Inbox.",
-      "offDescription": "Ingesteld en getest, maar beantwoordt nog geen klanten. Ga live zodra je tevreden bent met de antwoorden.",
-      "testNumbersDescription": "Beantwoordt alleen testnummers. Ga live om alle klanten te beantwoorden.",
-      "progress": "{done} van 4 voltooid",
-      "goLive": "Live zetten",
-      "turnOff": "Uitschakelen"
+      "turnOff": "Uitschakelen",
+      "onTestNumbers": "Aan · alleen testnummers",
+      "onEveryone": "Aan · iedereen",
+      "essentials": "Basis klaar: {done} van {total}"
     },
     "states": {
       "notSetUp": {
@@ -13995,7 +13992,8 @@
       "unavailable": {
         "title": "Meta AI is niet beschikbaar voor dit nummer",
         "reason": "Meta meldt: “{reason}”",
-        "noReason": "Meta biedt Meta AI nog niet aan voor dit nummer."
+        "noReason": "Meta biedt Meta AI op dit moment niet aan voor dit nummer. Er is niets mis met je instellingen. Controleer het later opnieuw.",
+        "technicalDetails": "Technische details"
       },
       "noAccess": {
         "title": "Meta AI is niet bereikbaar voor dit nummer",
@@ -14009,11 +14007,23 @@
       "loadFailed": {
         "title": "De Meta AI-agent kon niet worden geladen",
         "description": "Meta reageerde niet. Probeer het zo meteen opnieuw."
+      },
+      "missingEssentials": "Voeg hieronder de basis toe zodat de AI goed kan antwoorden. De testchat kun je al proberen.",
+      "offReady": "Klaar om uit te proberen. Stel een paar vragen in de testchat.",
+      "offTried": "Voeg nu je eigen telefoon toe, zodat je het op echte WhatsApp kunt proberen.",
+      "offWithTesters": "{count, plural, one {# testnummer toegevoegd} other {# testnummers toegevoegd}}. Zet aan om de AI alleen die te laten beantwoorden.",
+      "onTestNoTesters": "Aan, maar nog geen testnummers — niemand krijgt AI-antwoorden.",
+      "onTest": "Beantwoordt je {count, plural, one {# testnummer} other {# testnummers}}. De AI antwoordt niemand anders.",
+      "onTestMember": "Beantwoordt {count, plural, one {# testnummer} other {# testnummers}}.",
+      "onEveryone": "Beantwoordt iedereen. Stuur een testbericht om te controleren of antwoorden aankomen. Je team kan overnemen in Inbox.",
+      "instructionsInReview": "Meta beoordeelt je instructies. Je kunt ondertussen de testchat proberen.",
+      "onTestUnknownCount": "Beantwoordt je testnummers. De AI reageert niet op anderen.",
+      "preparingStale": {
+        "title": "Meta is nog bezig met voorbereiden",
+        "description": "Meta doet er langer over dan normaal. Controleer het over een minuut opnieuw."
       }
     },
     "checklist": {
-      "title": "Wat de agent weet",
-      "description": "De AI van Meta antwoordt alleen op basis van wat je hier toevoegt.",
       "businessInfo": {
         "title": "Bedrijfsgegevens",
         "empty": "Vertel de agent wat je bedrijf is en doet",
@@ -14030,21 +14040,23 @@
         "total": "{count, plural, one {# instructie} other {# instructies}}",
         "active": "{count} actief",
         "inReview": "{count} in beoordeling",
-        "blocked": "{count} geblokkeerd"
+        "blocked": "{count} geblokkeerd",
+        "inReviewHelp": "Meta beoordeelt hem. Dat kan even duren; probeer ondertussen de testchat.",
+        "blockedHelp": "Meta heeft hem geblokkeerd. Bewerk hem en haal privégegevens zoals telefoonnummers of id's weg."
       },
       "storeConnection": {
-        "title": "Winkelkoppeling",
-        "notConnected": "Optioneel · laat de agent je producten en openingstijden opzoeken",
-        "connecting": "Verbinden…",
-        "connected": "Gekoppeld · producten en openingstijden",
-        "failed": "De laatste verbindingspoging is mislukt",
-        "disconnecting": "Ontkoppelen…"
+        "title": "Winkelkoppeling"
       }
     },
     "testChat": {
       "title": "Probeer je agent uit",
       "description": "Gratis. Wordt nooit naar klanten gestuurd.",
       "newChat": "Nieuwe chat",
+      "newChatConfirm": {
+        "title": "Nieuwe chat starten?",
+        "description": "Dit gesprek wordt gewist.",
+        "confirm": "Nieuwe chat starten"
+      },
       "inputLabel": "Stuur een bericht als klant",
       "placeholder": "Vraag het zoals een klant zou doen…",
       "starterHours": "Wat zijn jullie openingstijden?",
@@ -14052,7 +14064,55 @@
       "handoverMissing": "Bij de laatste vraag zou de agent het overdragen aan je team: er ontbreekt informatie.",
       "handoverOther": "Bij de laatste vraag zou de agent het overdragen aan je team.",
       "addBusinessInfo": "Toevoegen aan Bedrijfsgegevens",
-      "noReply": "De agent heeft ervoor gekozen niet te antwoorden: {reason}"
+      "steps": {
+        "title": "Waarom antwoordde de AI zo?",
+        "model": "Nagedacht over het antwoord",
+        "tool": "{toolName} gebruikt",
+        "toolWithStatus": "{toolName} gebruikt — {status}",
+        "statusSuccess": "gelukt",
+        "statusError": "mislukt",
+        "statusTimeout": "time-out",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s in totaal",
+        "technicalDetails": "Technische details",
+        "rawToolName": "Toolnaam van Meta",
+        "toolInput": "Invoer van de actie",
+        "toolOutput": "Uitvoer van de actie",
+        "modelOutput": "Voorbeeld van de uitvoer van het model",
+        "turnId": "beurt {turnId}",
+        "truncated": "Een deel van de tekst is ingekort omdat die te lang was.",
+        "unavailable": "Er zijn geen details beschikbaar voor dit antwoord.",
+        "seeAll": "Bekijk alle stappen in deze chat",
+        "checkAgain": "Opnieuw controleren",
+        "loadMore": "Meer laden"
+      },
+      "components": {
+        "previewLabel": "Voorbeeld — niet klikbaar",
+        "technicalDetails": "Technische details",
+        "catalog": "Catalogus",
+        "image": "Afbeelding",
+        "video": "Video",
+        "document": "Document",
+        "flow": "Opent een WhatsApp-formulier",
+        "unsupported": "Voorbeeld niet beschikbaar",
+        "product": "Product",
+        "productCount": "{count, plural, one {# product} other {# producten}}",
+        "technical": {
+          "id": "Component-id",
+          "host": "Linkhost",
+          "imageHost": "Afbeeldingshost",
+          "flowId": "Flow-id",
+          "productIds": "Product-id's",
+          "originalType": "Type verzonden door Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "De AI heeft niet geantwoord.",
+        "handedOver": "Het heeft deze chat overgedragen aan je team en antwoordt daarom niet meer.",
+        "generic": "Het heeft ervoor gekozen dit bericht niet te beantwoorden.",
+        "startNewChat": "Start een nieuwe chat om opnieuw te testen"
+      },
+      "addFaqHint": "Los dit op door een veelgestelde vraag of instructie toe te voegen die deze vraag dekt."
     },
     "businessInfo": {
       "title": "Bedrijfsgegevens",
@@ -14120,22 +14180,16 @@
       }
     },
     "enable": {
-      "title": "Meta AI klanten laten beantwoorden?",
-      "description": "Meta AI beantwoordt nieuwe gesprekken op dit nummer. Gesprekken waar je team nu mee bezig is, blijven bij jullie.",
-      "descriptionForNumber": "Meta AI beantwoordt <strong>nieuwe</strong> gesprekken op <phone>{phoneNumber}</phone>. Gesprekken waar je team nu mee bezig is, blijven bij jullie.",
-      "takeOver": "Je team kan elk gesprek overnemen in Inbox.",
       "visible": "Je ziet de gesprekken van Meta AI in Inbox.",
       "notVisible": "Je ziet de gesprekken van Meta AI pas in Inbox wanneer er een persoon nodig is.",
       "turnOnVisibility": "Zichtbaarheid inschakelen in Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → je account → Conversation routing",
-      "pauses": "Flows, trefwoorden en de AI-agent worden gepauzeerd in gesprekken die Meta AI afhandelt. Broadcasts worden nog steeds verzonden.",
-      "billing": "Meta brengt AI-gesprekken in rekening bij het bedrijf.",
-      "payment": "Meta heeft een betaalmethode nodig voordat AI iedereen kan beantwoorden.",
+      "payment": "Meta weigerde de AI voor iedereen in te schakelen. Dit betekent meestal dat het Meta Business Agent-account geen betaalmethode heeft. Voeg er een toe (Facturering en betalingen → Accounts → Meta Business Agent-accounts) en controleer de gespreksroutering.",
       "addBilling": "Toevoegen in Meta Billing",
-      "routing": "Kies Meta Business Agent als hoofdbeantwoorder voor dit nummer.",
+      "routing": "Kies Meta Business Agent als eerste beantwoorder op dit nummer.",
       "review": "Meta beoordeelt deze agent nog. Probeer het opnieuw zodra de beoordeling klaar is.",
       "openBusinessSuite": "Business Suite openen",
-      "afterFixing": "Druk na het oplossen in Meta opnieuw op Live zetten."
+      "afterFixing": "Nadat je dit bij Meta hebt opgelost, kies je opnieuw “{action}”."
     },
     "disable": {
       "title": "Meta AI uitschakelen?",
@@ -14154,10 +14208,661 @@
       "outcomeUnknown": "Meta heeft deze wijziging mogelijk opgeslagen, maar dit kon niet worden bevestigd. Laad de pagina opnieuw en controleer het voordat je het nogmaals probeert.",
       "businessInfoReset": "Meta heeft je bedrijfsinfo gewist bij het verwijderen van een veld en kon de rest niet terugzetten. Voer het opnieuw in.",
       "conflict": "Meta heeft dit tegelijkertijd gewijzigd. Probeer het opnieuw.",
-      "paymentRequired": "Meta heeft een betaalmethode nodig voordat AI iedereen kan beantwoorden.",
-      "routingSetupRequired": "Kies in Meta Meta Business Agent als hoofdbeantwoorder voor dit nummer.",
+      "paymentRequired": "Meta weigerde de AI voor iedereen in te schakelen. Dit betekent meestal dat het Meta Business Agent-account geen betaalmethode heeft. Voeg er een toe (Facturering en betalingen → Accounts → Meta Business Agent-accounts) en controleer de gespreksroutering.",
+      "routingSetupRequired": "Kies in Meta Meta Business Agent als eerste beantwoorder op dit nummer.",
       "reviewRequired": "Meta beoordeelt deze agent nog. Probeer het opnieuw zodra de beoordeling klaar is.",
-      "storeEmpty": "Voeg eerst minstens één product toe aan je winkel."
+      "storeEmpty": "Voeg eerst minstens één product toe aan je winkel.",
+      "budgetChanged": "De limieten zijn elders gewijzigd. Laad ze opnieuw en probeer het nog eens.",
+      "budgetInvalid": "Deze limieten zijn niet geldig. Controleer elke rij.",
+      "connectorManaged": "ChatbotX beheert deze koppeling, dus je kunt hem hier niet wijzigen.",
+      "fileChanged": "Het bestand is gewijzigd na het uploaden. Upload het opnieuw.",
+      "fileTooLarge": "Het bestand is groter dan 100 MB.",
+      "fileTypeUnsupported": "Meta accepteert dit type bestand niet.",
+      "nameTaken": "Er bestaat al een koppeling of actie met deze naam.",
+      "testNumbersFull": "De testlijst is vol. Verwijder een nummer om een ander toe te voegen.",
+      "tooManyUploads": "Er zijn te veel uploads niet afgerond. Wacht tot er een klaar is.",
+      "unexpectedResponse": "Meta antwoordde op een manier die we niet konden lezen. Probeer het zo meteen opnieuw.",
+      "uploadNotFound": "Deze upload bestaat niet meer. Upload het bestand opnieuw.",
+      "workspaceDeletionStarted": "Deze werkruimte wordt verwijderd."
+    },
+    "optional": "Optioneel",
+    "adminOnlyNote": "Alleen beheerders kunnen dit wijzigen",
+    "actions": {
+      "addBusinessInfo": "Bedrijfsgegevens toevoegen",
+      "addFaqs": "Veelgestelde vragen toevoegen",
+      "addInstructions": "Instructies toevoegen",
+      "tryTestChat": "Probeer het in de testchat",
+      "addPhoneAsTestNumber": "Voeg je telefoon toe als testnummer",
+      "turnOnForTestNumbers": "Aanzetten voor testnummers",
+      "addTestNumber": "Testnummer toevoegen",
+      "messageFromTestPhone": "Stuur je bedrijf een bericht vanaf een testtelefoon",
+      "answerEveryone": "Iedereen beantwoorden",
+      "editInstructions": "Instructies bewerken"
+    },
+    "setup": {
+      "change": "Wijzigen",
+      "toggleSection": "Deze sectie tonen of verbergen",
+      "unavailable": "Kon dit nu niet controleren",
+      "pills": {
+        "done": "Klaar",
+        "toDo": "Te doen",
+        "none": "Geen",
+        "unknown": "Onbekend",
+        "connected": "Gekoppeld",
+        "connecting": "Koppelen…",
+        "disconnecting": "Ontkoppelen…",
+        "failed": "Mislukt",
+        "notConnected": "Niet gekoppeld",
+        "reading": "Lezen…",
+        "stillReading": "Nog bezig met lezen",
+        "ready": "Gereed",
+        "problem": "Probleem",
+        "needsAttention": "Aandacht nodig",
+        "off": "Uit",
+        "testOnly": "Alleen test",
+        "everyone": "Iedereen",
+        "flagged": "{count} te controleren",
+        "default": "Standaard",
+        "customised": "Aangepast",
+        "inReview": "In beoordeling",
+        "blocked": "Geblokkeerd"
+      },
+      "knows": {
+        "title": "1 · Wat de AI weet",
+        "description": "Het antwoordt alleen op basis van wat je hier toevoegt."
+      },
+      "canDo": {
+        "title": "2 · Wat de AI kan doen",
+        "description": "Laat het dingen opzoeken voor klanten."
+      },
+      "answers": {
+        "title": "3 · Wie de AI beantwoordt",
+        "description": "Begin met je eigen telefoon en open het daarna voor iedereen."
+      },
+      "files": {
+        "title": "Bestanden",
+        "added": "{count} toegevoegd",
+        "summary": "{count, plural, one {# bestand toegevoegd} other {# bestanden toegevoegd}}",
+        "empty": "Prijslijsten, handleidingen en beleid die de AI kan lezen"
+      },
+      "websites": {
+        "title": "Websites",
+        "summary": "{count, plural, one {# site} other {# sites}}",
+        "readingNote": "lezen kan enkele minuten duren",
+        "stillReadingNote": "meer dan 1 uur — controleer of de site openbaar is",
+        "failedNote": "{count} konden niet worden gelezen",
+        "empty": "Laat de AI je website lezen"
+      },
+      "store": {
+        "title": "Je ChatbotX-winkel",
+        "connected": "Producten, voorraad en openingstijden · bestellingen en contacten blijven privé",
+        "connecting": "Koppelen…",
+        "disconnecting": "Ontkoppelen…",
+        "failed": "De laatste koppelpoging is mislukt",
+        "notConnected": "Laat de AI je producten en openingstijden opzoeken",
+        "stale": "Verbinding met Meta is nog bezig. Controleer het over een minuut opnieuw."
+      },
+      "connections": {
+        "title": "Koppel je eigen API (voor ontwikkelaars)",
+        "empty": "Laat de AI je eigen systemen aanroepen, bijvoorbeeld voor orderstatus of boekingen",
+        "summary": "{count, plural, one {# koppeling} other {# koppelingen}}",
+        "problems": "{count} hebben aandacht nodig"
+      },
+      "audience": {
+        "title": "Beantwoordt",
+        "everyone": "Iedereen",
+        "testNumbers": "Alleen testnummers ({count})",
+        "testNumbersUnknown": "Alleen testnummers",
+        "offWithTesters": "Alleen testnummers ({count}) zodra aangezet",
+        "offNobody": "Niemand — de AI staat uit"
+      },
+      "noReply": {
+        "title": "Geen antwoord gezien",
+        "autoTaken": "De bot heeft de afgelopen 7 dagen {count, plural, one {# chat} other {# chats}} overgenomen",
+        "flagged": "{count, plural, one {# chat heeft} other {# chats hebben}} een persoon nodig (de bot kon niet terugnemen)",
+        "pending": "{count, plural, one {# klant wacht} other {# klanten wachten}} op een antwoord (minder dan 5 minuten)",
+        "allClear": "Elke klant buiten de testlijst heeft een antwoord gekregen",
+        "allClearEveryone": "Geen enkele klant wacht op een antwoord",
+        "monitoringUnavailable": "We kunnen niet zien of klanten buiten de testlijst een antwoord kregen. ChatbotX moet chats kunnen terugnemen en zien: controleer Gespreksroutering bij Meta.",
+        "idle": "Wordt alleen gecontroleerd terwijl de AI alleen testnummers beantwoordt",
+        "openInbox": "Openen in Inbox",
+        "openRouting": "Routeringsinstellingen openen"
+      },
+      "behaviour": {
+        "title": "Overdracht en opvolging",
+        "letsGo": "De AI treedt terug nadat ze de chat aan je team heeft overgedragen",
+        "keepsChat": "De AI houdt de chat vast nadat ze die aan je team heeft overgedragen",
+        "followUpOn": "volgt stille klanten op",
+        "followUpOff": "geen opvolging",
+        "phrases": "{count, plural, one {# zin om te vermijden} other {# zinnen om te vermijden}}"
+      },
+      "usageLimits": {
+        "title": "4 · Gebruikslimieten voor AI",
+        "description": "Geldt voor elk nummer in je bedrijfsportfolio.",
+        "noLimit": "Geen limiet · geldt voor het hele {portfolio}-portfolio",
+        "limits": "{count, plural, one {# limiet} other {# limieten}} · geldt voor het hele {portfolio}-portfolio",
+        "unknown": "We konden het bedrijfsportfolio van dit nummer niet vinden",
+        "loadFailed": "We konden je gebruikslimieten niet laden.",
+        "noLimitUnnamed": "Geen limiet · geldt voor je hele zakelijke account",
+        "limitsUnnamed": "{count, plural, one {# limiet} other {# limieten}} · geldt voor je hele zakelijke account"
+      }
+    },
+    "goLive": {
+      "title": "Veilig live gaan",
+      "description": "Probeer de AI eerst op je eigen telefoon. Totdat je “Iedereen beantwoorden” kiest, krijgen andere klanten geen AI-antwoord; de bot antwoordt hen mogelijk ongeveer 5 minuten later.",
+      "back": "Terug",
+      "next": {
+        "next": "Volgende",
+        "doneNext": "Klaar, volgende",
+        "itWorks": "Het werkt, volgende",
+        "turnOn": "Aanzetten voor testnummers",
+        "checkRouting": "Routing controleren",
+        "tryAgain": "Opnieuw proberen",
+        "answerEveryone": "Iedereen beantwoorden",
+        "finish": "Voltooien"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Probeer het in de testchat",
+          "body": "Vraag wat klanten meestal vragen. Er wordt niets naar iemand verstuurd."
+        },
+        "testNumbers": {
+          "title": "Testnummers toevoegen",
+          "body": "Voeg je eigen WhatsApp-nummer toe (tot 20 personen). In het begin krijgen alleen deze nummers AI-antwoorden."
+        },
+        "routing": {
+          "title": "Routing controleren",
+          "body": "Inschakelen is een live wijziging, ook voor testnummers: ChatbotX is niet langer de eerste die chats op dit nummer beantwoordt."
+        },
+        "turnOn": {
+          "title": "Aanzetten voor testnummers",
+          "body": "We zetten de AI alleen aan voor testnummers en controleren daarna bij Meta wat er is veranderd."
+        },
+        "testPhone": {
+          "title": "Bericht sturen vanaf een testtelefoon",
+          "body": "Start vanaf een testtelefoon een nieuwe chat met {phoneNumber}.\nControleer of de AI antwoordt en neem de chat daarna over in Inbox."
+        },
+        "everyone": {
+          "title": "Iedereen beantwoorden",
+          "body": "De AI beantwoordt elke nieuwe chat. Je team kan nog steeds overnemen in Inbox."
+        },
+        "confirmReply": {
+          "title": "Bevestig een echt antwoord",
+          "body": "Stuur één bericht vanaf een telefoon die geen testnummer is en controleer of de AI antwoordt."
+        }
+      },
+      "testNumbers": {
+        "count": "tot nu toe {count, plural, one {# testnummer} other {# testnummers}}"
+      },
+      "routing": {
+        "heading": "Voordat je aanzet · routing op dit nummer nu",
+        "answers": "ChatbotX handelt momenteel af:",
+        "noRoles": "ChatbotX is niet ingesteld om chats op dit nummer af te handelen.",
+        "escalationHeld": "ChatbotX kan chats automatisch terugnemen.",
+        "escalationMissing": "ChatbotX kan op dit nummer geen chats automatisch terugnemen.",
+        "fix": "Herstellen in Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX kan chats niet terugnemen van de AI",
+        "monitoring": "antwoordcontrole is niet beschikbaar",
+        "testList": "de testlijst kon niet worden gelezen"
+      },
+      "warning": {
+        "wontReply": "Klanten buiten de testlijst krijgen geen antwoord zolang alleen-test aanstaat ({reasons}). Gebruik een apart testnummer.",
+        "mayNotReply": "Klanten buiten de testlijst krijgen mogelijk geen antwoord zolang alleen-test aanstaat ({reasons}). Gebruik een apart testnummer.",
+        "mayWait": "Klanten buiten de testlijst moeten mogelijk ongeveer 5 minuten wachten voordat de bot antwoordt."
+      },
+      "verify": {
+        "heading": "Na het aanzetten · wat er is veranderd",
+        "checking": "Controleren bij Meta…",
+        "failed": "Kon de routing niet bevestigen — probeer het opnieuw.",
+        "lost": "ChatbotX heeft deze rechten niet meer:",
+        "held": "ChatbotX heeft deze rechten nog:",
+        "heldNone": "ChatbotX heeft nu geen routeringsrechten op dit nummer.",
+        "failedWhy": "Dit kan gebeuren als Meta traag is of als gespreksroutering voor dit nummer nog niet is ingesteld. Probeer het opnieuw of controleer de instellingen bij Meta."
+      },
+      "everyone": {
+        "locked": "Vergrendeld totdat de routing is bevestigd in stap 4.",
+        "payment": "Klanten krijgen pas AI-antwoorden als er een betaalmethode is toegevoegd voor Meta Business Agent — een betaalmethode voor berichten is niet genoeg. In WhatsApp Manager: Facturering en betalingen → Accounts → Meta Business Agent-accounts.",
+        "openBilling": "Facturering openen"
+      }
+    },
+    "audience": {
+      "title": "Wie de AI beantwoordt",
+      "description": "Alleen nieuwe of inactieve chats. Je team kan elke chat overnemen in Inbox.",
+      "answer": "Beantwoordt",
+      "testNumbersOnly": "Alleen testnummers",
+      "testNumbersOnlyHint": "Alleen je testnummers krijgen AI-antwoorden; andere klanten krijgen er geen zolang dit aanstaat. Geen betaalmethode nodig.",
+      "everyone": "Iedereen",
+      "everyoneHint": "Vereist een betaalmethode voor Meta Business Agent in WhatsApp Manager, anders krijgen klanten geen AI-antwoorden.",
+      "testNumbers": "Testnummers",
+      "count": "{count} van {max}",
+      "remove": "{phone} verwijderen",
+      "addNumber": "Een WhatsApp-nummer toevoegen",
+      "addNumberHint": "Voeg de landcode toe. Wij zorgen voor de opmaak.",
+      "full": "De lijst is vol. Verwijder een nummer om een ander toe te voegen.",
+      "alreadyPresent": "{phone} is al een testnummer.",
+      "noPhoneNumber": "Klant zonder telefoonnummer",
+      "everyoneLocked": "Om iedereen te beantwoorden terwijl de AI aan staat, controleer je eerst de routering."
+    },
+    "behaviour": {
+      "title": "Overdracht en opvolging",
+      "description": "Hoe de AI een chat overdraagt, opvolgt en wat het nooit zegt.",
+      "letGo": "Terugtreden na de overdracht",
+      "letGoHint": "Nadat de AI de chat aan je team heeft overgedragen, treedt ze terug.",
+      "letGoOffWarning": "De AI houdt de chat vast na de overdracht; een persoon moet in Inbox Overnemen gebruiken.",
+      "handoffMessage": "Overdrachtsbericht",
+      "handoffMessageHint": "Wat de klant ziet wanneer de AI het gesprek overdraagt.",
+      "handoffMessageOffNote": "Meta bewaart geen overdrachtsbericht zolang dit uit staat.",
+      "handoffModes": {
+        "default": "Standaardbericht van Meta",
+        "aiWritten": "Laat de AI het voor elke chat schrijven",
+        "custom": "Je eigen bericht"
+      },
+      "customMessage": "Je overdrachtsbericht",
+      "customMessageRequired": "Schrijf het bericht dat de klant moet zien.",
+      "followUp": "Opvolging",
+      "followUpHint": "Als een klant niet meer reageert, volgt de AI op na de tijd die je kiest.",
+      "followUpDelay": "Wachten voor opvolging",
+      "pickDelay": "Kies een tijd",
+      "followUpDelayRequired": "Kies hoe lang er gewacht wordt voordat er wordt opgevolgd.",
+      "delays": {
+        "5m": "Na 5 minuten",
+        "15m": "Na 15 minuten",
+        "30m": "Na 30 minuten",
+        "1h": "Na 1 uur",
+        "2h": "Na 2 uur",
+        "8h": "Na 8 uur",
+        "24h": "Na 24 uur"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# uur} other {# uur}}",
+        "minutes": "{count, plural, one {# minuut} other {# minuten}}",
+        "seconds": "{count, plural, one {# seconde} other {# seconden}}"
+      },
+      "currentInterval": "Nu ingesteld op {interval}. Kies een tijd om dit te wijzigen.",
+      "followUpMessage": "Opvolgbericht (optioneel)",
+      "followUpMessagePlaceholder": "Laat leeg om de AI het te laten formuleren.",
+      "followUpOffWarning": "Als je opvolging uitzet, worden de tijd en het bericht bij Meta gewist — je stelt ze de volgende keer opnieuw in.",
+      "phrases": "Zinnen om te vermijden",
+      "phrasesHint": "Als een antwoord een van deze exacte zinnen bevat, verstuurt de AI dat antwoord niet.",
+      "addPhrase": "Een zin toevoegen",
+      "removePhrase": "“{phrase}” verwijderen",
+      "on": "Aan",
+      "off": "Uit"
+    },
+    "usageLimits": {
+      "title": "Gebruikslimieten voor AI",
+      "description": "Stel in hoeveel de AI mag gebruiken binnen een doorlopende periode.",
+      "portfolioNote": "Geldt voor elk nummer in het bedrijfsportfolio {name}, niet alleen voor dit nummer.",
+      "portfolioNoteUnnamed": "Geldt voor elk nummer in dit bedrijfsportfolio, niet alleen voor dit nummer.",
+      "limitReached": "Wanneer een limiet is bereikt, rondt de AI het huidige antwoord af, stopt daarna zonder melding met antwoorden en draagt chats over aan je team tot de periode opnieuw begint. Meta waarschuwt je hier niet voor.",
+      "noLimit": "Geen limiet — de AI kan zonder maximum antwoorden.",
+      "portfolioUnknown": "We konden het bedrijfsportfolio van dit nummer niet vinden, dus limieten kunnen niet worden getoond.",
+      "units": {
+        "aiReplies": "AI-antwoorden per chat",
+        "tokens": "AI-gebruik (hele zakelijke account)"
+      },
+      "hints": {
+        "aiReplies": "Geteld per chat: elke klantchat kan in elke doorlopende {days, plural, one {dag} other {# dagen}} maximaal {limit, number} AI-antwoorden krijgen.",
+        "tokens": "Geteld over je hele zakelijke account: maximaal {limit, number} eenheden AI-gebruik in elke voortschrijdende periode van {days, plural, one {een dag} other {# dagen}}."
+      },
+      "window": "{days, plural, one {# dag} other {# dagen}}",
+      "count": "Wat te tellen",
+      "limit": "Limiet",
+      "every": "Per",
+      "remove": "Limiet {number} verwijderen",
+      "period": "Beperken tot een campagneperiode (optioneel)",
+      "periodHint": "Begin- en einddatum; de periode mag niet langer zijn dan het venster. Datums volgen de tijdzone van het WhatsApp-account.",
+      "startDate": "Begindatum",
+      "endDate": "Einddatum",
+      "add": "Een limiet toevoegen",
+      "save": "Limieten opslaan",
+      "changedElsewhere": "De limieten zijn elders gewijzigd (bijvoorbeeld in WhatsApp Manager). Laad opnieuw voordat je opslaat.",
+      "reload": "Opnieuw laden",
+      "changedWhileSaving": "De limieten zijn gewijzigd tijdens het opslaan — controleer ze.",
+      "issues": {
+        "limitInvalid": "De limiet moet 1 of meer zijn.",
+        "periodIncomplete": "Vul zowel een begin- als een einddatum in, of geen van beide.",
+        "periodOrder": "De einddatum ligt voor de begindatum.",
+        "periodTooLong": "De periode mag niet langer zijn dan het venster.",
+        "duplicate": "Een andere limiet telt al hetzelfde over hetzelfde venster en dezelfde periode."
+      },
+      "summary": "{limit, number} per {days, plural, one {dag} other {# dagen}}"
+    },
+    "websites": {
+      "title": "Websites",
+      "description": "De AI leest deze pagina's en houdt ze up-to-date. Lezen kan enkele minuten duren.",
+      "address": "Websiteadres",
+      "crawlLabel": "Welke pagina's te lezen",
+      "wholeSite": "Hele site",
+      "onlyThesePages": "Alleen deze pagina's",
+      "pageAddresses": "Pagina-adressen",
+      "onePerLine": "Eén adres per regel.",
+      "skipTitle": "Sla sommige pagina's over (optioneel)",
+      "onlyAddressContains": "Lees alleen pagina's waarvan het adres dit bevat…",
+      "skipAddressContains": "Sla pagina's over waarvan het adres dit bevat…",
+      "onlySubdomains": "Lees alleen deze subdomeinen",
+      "skipSubdomains": "Sla deze subdomeinen over",
+      "skipHint": "Eén per regel, bijvoorbeeld /blog of /admin. Pagina's waarvan het adres dit bevat, komen overeen.",
+      "rules": "Alleen https-adressen op het openbare internet.",
+      "savingRestarts": "Opslaan start het lezen opnieuw.",
+      "add": "Website toevoegen",
+      "editWebsite": "Website bewerken",
+      "removeWebsite": "Website verwijderen",
+      "readAgo": "gelezen {time}",
+      "status": {
+        "waitingToStart": "Wacht op start",
+        "reading": "Lezen… dit kan enkele minuten duren",
+        "stillReading": "Na 1 uur nog bezig met lezen — controleer of de site openbaar is",
+        "ready": "Gereed — {count, plural, one {# pagina} other {# pagina's}}",
+        "readyNoData": "Gelezen, maar niets bruikbaars gevonden — controleer of de pagina tekst bevat",
+        "failed": "We konden deze site niet lezen. Controleer of het adres in een browser opent en kies dan Opnieuw proberen.",
+        "unknown": "We weten het nog niet — controleer later opnieuw"
+      },
+      "errors": {
+        "addressInvalid": "Dit is geen websiteadres. Controleer het en probeer het opnieuw.",
+        "addressNotHttps": "Alleen https-adressen kunnen worden gelezen. Wijzig http:// in https://.",
+        "addressCredentials": "Verwijder de gebruikersnaam en het wachtwoord uit het adres.",
+        "pagesRequired": "Voeg ten minste één pagina-adres toe."
+      },
+      "technicalDetails": "Technische details"
+    },
+    "files": {
+      "title": "Bestanden",
+      "description": "Prijslijsten, handleidingen en beleid die de AI kan lezen. PDF, Word of afbeeldingen, maximaal {size} MB per bestand.",
+      "dropZone": "Sleep hier een bestand naartoe of kies er een",
+      "uploading": "Uploaden · {percent}%",
+      "added": "Toegevoegd",
+      "addedOutside": "Buiten ChatbotX toegevoegd",
+      "sending": "Verzenden naar Meta…",
+      "sendingStale": "Verzenden naar Meta… wordt nog verwerkt — controleer later",
+      "notSure": "We weten niet zeker of dit Meta heeft bereikt. Controleer dit voordat je het opnieuw probeert.",
+      "checkStatus": "Status controleren",
+      "uploadAgain": "Opnieuw uploaden",
+      "secondCopyWarning": "kan een tweede kopie toevoegen",
+      "removeFile": "Bestand verwijderen",
+      "dismiss": "Sluiten",
+      "footerNote": "“Toegevoegd” betekent dat Meta het bestand heeft. Meta meldt niet wanneer het klaar is met lezen — probeer een vraag in de testchat.",
+      "errors": {
+        "unknown": "Dit bestand kon niet worden toegevoegd. Upload het opnieuw.",
+        "unsupportedType": "Alleen PDF-, Word- of afbeeldingsbestanden kunnen worden toegevoegd. Kies een ander bestand.",
+        "tooLarge": "Dit bestand is groter dan {size} MB. Kies een kleiner bestand.",
+        "uploadFailed": "Het bestand is niet volledig geüpload. Controleer je verbinding en probeer het opnieuw.",
+        "targetUnavailable": "Meta was niet beschikbaar toen we dit bestand probeerden te verzenden. Upload het over een paar minuten opnieuw.",
+        "retriesExhausted": "We hebben het meerdere keren geprobeerd om dit bestand naar Meta te sturen, maar het is niet gelukt. Upload het later opnieuw.",
+        "fileChanged": "Het bestand is gewijzigd tijdens het uploaden. Rond het bewerken af en upload het daarna opnieuw.",
+        "expired": "Het uploaden duurde te lang en is verlopen. Upload het bestand opnieuw.",
+        "objectMissing": "Het bestand is niet volledig geüpload. Upload het opnieuw.",
+        "sizeMismatch": "Het bestand dat aankwam had niet de verwachte grootte. Upload het opnieuw.",
+        "fileTooLarge": "Dit bestand is groter dan {size} MB. Gebruik een kleiner bestand.",
+        "contentRejected": "Meta heeft dit bestand niet geaccepteerd. Controleer of het type bij de naam past (een PDF moet eindigen op .pdf) en upload het daarna opnieuw.",
+        "accessDenied": "Meta liet ChatbotX geen bestanden aan dit nummer toevoegen. Koppel WhatsApp opnieuw en upload daarna opnieuw.",
+        "notReady": "Dit nummer is nog niet klaar voor bestanden. Rond de installatie van de AI-agent af en upload daarna opnieuw."
+      },
+      "tryAgain": "Opnieuw proberen"
+    },
+    "connections": {
+      "title": "Koppel je eigen API",
+      "description": "Voor ontwikkelaars: laat de AI je systemen aanroepen, bijvoorbeeld voor orderstatus of boekingen.",
+      "new": "Nieuwe koppeling",
+      "close": "Sluiten",
+      "errors": "Fouten",
+      "refresh": "Acties vernieuwen",
+      "replaceKey": "Sleutel vervangen",
+      "checkAgain": "Opnieuw controleren",
+      "managed": "Beheerd door ChatbotX",
+      "managedHint": "Hier alleen-lezen. Wijzig het onder “Je ChatbotX-winkel”.",
+      "expiredHint": "Vervang de API-sleutel om opnieuw te koppelen.",
+      "oauthSet": "OAuth-gegevens ingesteld. “Gekoppeld” bewijst niet dat het inloggen werkt, dus voer een test uit.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP-server",
+      "mcpReading": "MCP-server · acties lezen…",
+      "mcpReady": "MCP-server · {count, plural, one {# actie gevonden} other {# acties gevonden}}",
+      "lastRefreshed": "laatst vernieuwd {when}",
+      "mcpRefreshFailed": "Kon de acties niet vernieuwen.",
+      "mcpRefreshFailedKept": "Vernieuwen mislukt — er wordt nog {count, plural, one {# eerdere actie} other {# eerdere acties}} gebruikt.",
+      "status": {
+        "active": "Gekoppeld",
+        "pendingOauth": "Wacht op inloggen",
+        "expired": "Sleutel verlopen",
+        "error": "Fout"
+      },
+      "auth": {
+        "none": "Geen inlog",
+        "apiKey": "API-sleutel",
+        "oauth": "OAuth",
+        "other": "Andere inlog"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Nieuwe koppeling",
+      "titleEdit": "Koppeling bewerken",
+      "name": "Naam",
+      "nameHint": "Alleen letters, cijfers en _",
+      "type": "Type",
+      "typeHint": "HTTP API: je beschrijft elke actie. MCP-server: de acties worden voor je gevonden.",
+      "typeLocked": "Kan na het aanmaken niet worden gewijzigd",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP-server"
+      },
+      "description": "Wat het doet (de AI leest dit)",
+      "baseUrl": "Basis-URL",
+      "baseUrlHint": "Alleen https op het openbare internet",
+      "managed": "Deze koppeling wordt beheerd door ChatbotX. Wijzig hem onder “Je ChatbotX-winkel”.",
+      "close": "Sluiten",
+      "delete": "Koppeling verwijderen",
+      "deleteTitle": "{name} verwijderen?",
+      "deleteDescription": "De AI stopt met het aanroepen van deze API en de acties worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "issues": {
+        "nameInvalid": "Gebruik letters, cijfers en enkele underscores voor de naam, niet aan het begin of einde.",
+        "descriptionRequired": "Beschrijf wat de koppeling doet.",
+        "baseUrlNotHttps": "De basis-URL moet beginnen met https://.",
+        "injectionIncomplete": "Vul de veldnaam voor de inlog van de klant in."
+      },
+      "signIn": {
+        "title": "Inloggen",
+        "apiKey": "API-sleutel · {keys}",
+        "oauth": "OAuth-clientgegevens",
+        "oauthSet": "OAuth-gegevens ingesteld",
+        "none": "Geen inlog",
+        "other": "Een andere vorm van inloggen",
+        "replace": "Gegevens vervangen…",
+        "saveCredentials": "Gegevens opslaan"
+      },
+      "credentials": {
+        "kind": "Type inlog",
+        "kinds": {
+          "apiKey": "API-sleutel",
+          "oauth": "OAuth-clientgegevens",
+          "none": "Geen"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Formulier",
+          "json": "JSON"
+        },
+        "sendIn": "Verzenden in",
+        "keyName": "Naam",
+        "prefix": "Voorvoegsel",
+        "keyValue": "Waarde",
+        "newValue": "Nieuwe waarde",
+        "addKey": "Sleutel toevoegen",
+        "removeKey": "Sleutel {position} verwijderen",
+        "tokenUrl": "Token-URL",
+        "clientId": "Client-ID",
+        "clientSecret": "Client secret",
+        "scopes": "Scopes (gescheiden door spaties)",
+        "contentType": "Formaat van het tokenverzoek",
+        "replaceWarning": "Dit vervangt alle sleutels van deze koppeling. Elke sleutel die je hier niet opgeeft, wordt verwijderd.",
+        "replaceOauthWarning": "Dit vervangt de opgeslagen client-ID en het secret.",
+        "issues": {
+          "keyIncomplete": "Elke sleutel heeft een naam en een waarde nodig.",
+          "keyHidden": "Voer de echte sleutel in. Verborgen waarden kunnen niet worden verzonden.",
+          "oauthIncomplete": "Voer de token-URL, client-ID en client secret in.",
+          "tokenUrlNotHttps": "De token-URL moet beginnen met https://."
+        }
+      },
+      "advanced": {
+        "title": "Geavanceerd",
+        "requiresCertificate": "De service heeft een clientcertificaat nodig",
+        "certificateSummary": "Clientcertificaat: {subject} · verloopt {expires}",
+        "addCertificate": "Certificaat toevoegen…",
+        "replaceCertificate": "Certificaat vervangen…",
+        "saveCertificate": "Certificaat opslaan",
+        "certificateInvalid": "Plak het certificaat en de sleutel als PEM-tekst, beginnend met -----BEGIN.",
+        "clientCertificate": "Clientcertificaat",
+        "clientKey": "Privésleutel",
+        "caCertificate": "Certificeringsinstantie (optioneel)",
+        "loadFile": "{name} laden uit een bestand",
+        "userAuth": "Geef de inlog van de klant door aan je API",
+        "injectionLocation": "Waar de inlog naartoe gaat",
+        "injectionField": "Veldnaam",
+        "injectionPrefix": "Voorvoegsel",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Pad",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Acties",
+        "add": "Actie toevoegen",
+        "edit": "{name} bewerken",
+        "remove": "{name} verwijderen",
+        "removeTitle": "Actie {name} verwijderen?",
+        "removeDescription": "De AI kan deze actie niet meer gebruiken."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Nieuwe actie",
+      "titleEdit": "Actie: {name}",
+      "subtitle": "Koppeling {name} · de AI bepaalt aan de hand van de beschrijving wanneer het deze gebruikt",
+      "name": "Naam",
+      "description": "Wanneer te gebruiken",
+      "method": "Methode",
+      "path": "Pad",
+      "addPlaceholder": "{name} toevoegen als invoer",
+      "inputs": "Invoer",
+      "addInput": "Invoer toevoegen",
+      "inputName": "Naam van de invoer",
+      "inputWhere": "Waar {name} naartoe gaat",
+      "inputType": "Type van {name}",
+      "removeInput": "Invoer {name} verwijderen",
+      "required": "Verplicht",
+      "requiredOf": "{name} is verplicht",
+      "requiresUserAuth": "Klant moet ingelogd zijn",
+      "advanced": "Geavanceerd (instellen via de API)",
+      "responseShaping": "Antwoord vormgeven: {count, plural, one {# stap} other {# stappen}} · hier alleen-lezen, blijft behouden bij opslaan.",
+      "signInAction": "Inlogstap voor de klant · hier alleen-lezen, blijft behouden bij opslaan.",
+      "save": "Actie opslaan",
+      "types": {
+        "string": "Tekst",
+        "integer": "Geheel getal",
+        "number": "Getal",
+        "boolean": "Ja / nee"
+      },
+      "where": {
+        "path": "Pad",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "De waarde voor {name} komt van",
+        "agent": "De AI vraagt het aan de klant",
+        "fixed": "Vaste waarde",
+        "conversation": "Uit het gesprek: {field}",
+        "fixedValue": "Vaste waarde voor {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "telefoonnummer van de klant",
+        "customerPhoneNational": "telefoonnummer van de klant (nationaal formaat)",
+        "customerIdentityHash": "klant-ID (gehasht)",
+        "currentStatusId": "huidige chatstatus",
+        "customerBsuid": "WhatsApp-gebruikers-ID van de klant",
+        "customerMessage": "bericht van de klant",
+        "whatsappConversationId": "WhatsApp-chat-ID",
+        "whatsappMessageId": "WhatsApp-bericht-ID",
+        "instagramUserId": "Instagram-klant-ID",
+        "instagramConversationId": "Instagram-chat-ID",
+        "requestId": "verzoek-ID"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "JSON-velden met geneste groepen en lijsten. Groepen en lijsten kunnen geen vaste waarde hebben.",
+        "addField": "Veld toevoegen",
+        "fieldName": "Veldnaam",
+        "unnamed": "veld",
+        "object": "Groep velden",
+        "array": "Lijst",
+        "listItems": "Elk item in de lijst",
+        "typeOf": "Type van {name}",
+        "descriptionOf": "Wat {name} is",
+        "descriptionPlaceholder": "Wat het is (de AI leest dit)",
+        "requiredOf": "{name} is verplicht",
+        "removeField": "Veld {name} verwijderen"
+      },
+      "issues": {
+        "nameRequired": "Geef de actie een naam.",
+        "descriptionRequired": "Geef aan wanneer de actie gebruikt moet worden.",
+        "pathMustStartWithSlash": "Het pad moet beginnen met /.",
+        "placeholderWithoutInput": "Het pad bevat {name} tussen accolades, maar er is geen invoer met die naam.",
+        "inputWithoutPlaceholder": "De padinvoer {name} staat niet in het pad. Schrijf het als {name} tussen accolades.",
+        "inputNameRequired": "Elke invoer heeft een naam nodig.",
+        "inputNameDuplicate": "Twee invoeren heten {name}.",
+        "fixedValueInvalid": "De vaste waarde van {name} komt niet overeen met het type."
+      },
+      "test": {
+        "title": "Deze actie testen",
+        "run": "Test uitvoeren",
+        "sample": "Voorbeeld — in echte chats komt dit uit het gesprek ({field})",
+        "fixed": "Vast ingesteld door de actie",
+        "booleanPlaceholder": "true of false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Je hebt niet-opgeslagen wijzigingen. De test voert de opgeslagen actie uit.",
+        "missing": "Vul {name} in voordat je test.",
+        "notInteger": "{name} moet een geheel getal zijn.",
+        "notNumber": "{name} moet een getal zijn.",
+        "notBoolean": "{name} moet true of false zijn.",
+        "notJson": "{name} moet geldige JSON zijn.",
+        "answered": "Je API antwoordde {status}",
+        "answeredNoStatus": "Je API antwoordde",
+        "failed": "Je API is mislukt: {message}",
+        "unknown": "We konden het resultaat niet bevestigen — niet opnieuw geprobeerd. Controleer je API voordat je het opnieuw uitvoert.",
+        "truncated": "Het antwoord is ingekort.",
+        "sensitive": "Resultaten kunnen klantgegevens bevatten. Ze worden niet opgeslagen."
+      }
+    },
+    "logs": {
+      "title": "Logs · {name}",
+      "description": "Aanroepen die de AI in echte gesprekken naar je API deed.",
+      "summary": "Overzicht",
+      "events": "Gebeurtenissen",
+      "range": "Tijdsbereik",
+      "ranges": {
+        "day": "Laatste 24 uur",
+        "week": "Laatste 7 dagen"
+      },
+      "calls": "Aanroepen",
+      "succeeded": "Gelukt",
+      "slowest": "Traagste 5%",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# keer} other {# keer}}",
+      "unknownFailure": "Onbekende fout",
+      "empty": "Geen aanroepen in deze periode.",
+      "truncated": "Het bericht is ingekort.",
+      "lagNote": "Recente aanroepen en testuitvoeringen verschijnen hier mogelijk nog niet. Bekijk het resultaat van een test in de actie-editor."
+    },
+    "confirmRemove": {
+      "title": "“{name}” verwijderen?",
+      "description": "Het wordt direct uit de AI verwijderd en kan niet ongedaan worden gemaakt.",
+      "confirm": "Verwijderen"
     }
   }
 }

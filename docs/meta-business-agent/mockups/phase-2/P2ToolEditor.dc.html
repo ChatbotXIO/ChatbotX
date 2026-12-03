@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Action editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}
+button,input,select,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 900px; height: 1040px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="te-h" style="width: 820px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 6px 24px; display: flex; flex-direction: column; gap: 4px"><h2 id="te-h" style="margin: 0; font-size: 18px; font-weight: 600">Action: check_order</h2><span style="font-size: 13px; color: #52525b">Connection order_status · the AI decides when to use it from the description</span></div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0">
+<div style="padding: 10px 24px; display: flex; flex-direction: column; gap: 12px; border-right: 1px solid #f4f4f5">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">When to use it<textarea rows="2" style="border: 1px solid #d4d4d8; border-radius: 8px; padding: 8px 10px; font-size: 14px; font-weight: 400; resize: none">Use when a customer asks where their order is. Needs the order number.</textarea></label>
+<div style="display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px">
+<select aria-label="Method" style="height: 38px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 14px; background: #ffffff"><option>GET</option></select>
+<input aria-label="Path" value="/orders/{orderNumber}" style="height: 38px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 10px; font-size: 14px; font-family: ui-monospace, monospace">
+</div>
+<span style="font-size: 13px; font-weight: 600">Inputs</span>
+<div style="display: grid; grid-template-columns: 1fr 70px 82px 1.3fr; gap: 6px; font-size: 12px; color: #52525b; font-weight: 600"><span>Name</span><span>Where</span><span>Type</span><span>Value comes from</span></div>
+<div style="display: grid; grid-template-columns: 1fr 70px 82px 1.3fr; gap: 6px; font-size: 13px; align-items: center">
+<span style="font-family: ui-monospace, monospace">orderNumber</span><span>path</span><span>text</span><select aria-label="Source for orderNumber" style="height: 34px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 13px; background: #ffffff"><option>The AI asks the customer</option></select>
+<span style="font-family: ui-monospace, monospace">phone</span><span>header</span><span>text</span><select aria-label="Source for phone" style="height: 34px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 13px; background: #ffffff"><option>From the conversation: customer phone</option></select>
+<span style="font-family: ui-monospace, monospace">lang</span><span>query</span><span>text</span><select aria-label="Source for lang" style="height: 34px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 13px; background: #ffffff"><option>Fixed value: pt</option></select>
+</div>
+<button type="button" style="align-self: flex-start; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px dashed #a1a1aa; background: #ffffff; font-size: 13px">+ Add input</button>
+<span style="font-size: 12px; color: #52525b">Body (POST/PUT/PATCH): JSON fields with nested objects and lists; objects and lists can't have a fixed value.</span>
+<label style="display: flex; gap: 8px; font-size: 13px; align-items: center"><input type="checkbox">Needs the customer to be signed in</label>
+<details style="font-size: 13px; color: #3f3f46"><summary style="cursor: pointer">Advanced (set through the API)</summary><span style="display: block; margin-top: 6px; color: #52525b">Response shaping: 1 step · read-only here, kept when you save.</span></details>
+</div>
+
+<div style="padding: 10px 24px; display: flex; flex-direction: column; gap: 10px; background: #fafafa">
+<span style="font-size: 14px; font-weight: 600">Test this action</span>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">orderNumber<input value="A1024" style="height: 36px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 10px; font-size: 13px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">phone <span style="font-weight: 400; color: #52525b">Sample — in real chats this comes from the conversation</span><input value="+5585999990000" style="height: 36px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 10px; font-size: 13px; font-weight: 400"></label>
+<button type="button" style="align-self: flex-start; height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 13px; font-weight: 600">Run test</button>
+<div style="border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #166534">Your API answered 200</div>
+<pre style="margin: 0; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; padding: 8px 10px; font-size: 12px; white-space: pre-wrap">{ "status": "shipped", "eta": "2026-12-04" }</pre>
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #52525b">OTHER RESULTS</span>
+<div style="border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #b91c1c">Your API failed: External service error</div>
+<div style="border: 1px solid #fde68a; background: #fffbeb; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #78350f">We couldn't confirm the result — not retried. Check your API before running again.</div>
+<div style="border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #b91c1c">Fill in orderNumber before testing.</div>
+<span style="font-size: 12px; color: #92400e">Results can contain customer data. They are not saved.</span>
+</div>
+</div>
+
+<div style="padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: flex-end; gap: 10px">
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Cancel</button>
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Save action</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

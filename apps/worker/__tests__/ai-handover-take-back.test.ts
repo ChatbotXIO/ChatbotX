@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   integrationQueueAdd: vi.fn(),
   loggerInfo: vi.fn(),
   loggerWarn: vi.fn(),
+  authorizeAgentOffTake: vi.fn(),
+  recoverFromSignal: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -24,6 +26,23 @@ vi.mock("@chatbotx.io/business", () => ({
     readDisablement: mocks.readDisablement,
   },
   threadControlService: { resolveCurrentState: mocks.resolveCurrentState },
+  // The real rule is unit-tested in business: an automatic take leaves `recovery` set.
+  canReplayAfterAutoTake: (
+    current: {
+      state: string
+      lastEvent: string | null
+      recovery?: unknown
+    } | null,
+  ) =>
+    current?.state === "owned" &&
+    current.lastEvent === "taken" &&
+    current.recovery != null,
+}))
+vi.mock("../src/meta-business-agent/agent-off-take", () => ({
+  authorizeAgentOffTake: mocks.authorizeAgentOffTake,
+}))
+vi.mock("../src/meta-business-agent/recovery", () => ({
+  recoverFromSignal: mocks.recoverFromSignal,
 }))
 vi.mock("@chatbotx.io/channel-registry/thread-control", () => ({
   requestThreadControlAction: mocks.requestThreadControlAction,
@@ -91,6 +110,7 @@ const jobData = {
   ownerReplayPayload: REPLAY,
 }
 
+const NO_EVIDENCE = { role: null, source: null, observedAt: null }
 /** The AI agent holds the thread. */
 const heldByAi = {
   state: "standby",
@@ -99,6 +119,8 @@ const heldByAi = {
   previousOwnerAppId: null,
   previousOwnerRole: null,
   threadControlUpdatedAt: UPDATED_AT,
+  recovery: null,
+  ownerEvidence: NO_EVIDENCE,
 }
 /** This app already took the thread from the AI agent. */
 const takenFromAi = {
@@ -108,12 +130,18 @@ const takenFromAi = {
   previousOwnerAppId: AI_APP_ID,
   previousOwnerRole: null,
   threadControlUpdatedAt: UPDATED_AT,
+  recovery: null,
+  ownerEvidence: NO_EVIDENCE,
 }
-/** WhatsApp: this app took the thread from Meta's agent (a role, no app id). */
+/** WhatsApp: this app took the thread back on its own (`threadRecovery` set), whoever held it before. */
 const takenFromAiRole = {
   ...takenFromAi,
   previousOwnerAppId: null,
   previousOwnerRole: "ai_agent",
+  recovery: {
+    recoveryReason: "agentOff",
+    takenThreadControlUpdatedAt: UPDATED_AT.toISOString(),
+  },
 }
 const { aiAgentAppId: _legacyAppId, ...roleJobData } = jobData
 const WA_REPLAY_JOB = {
@@ -145,6 +173,8 @@ beforeEach(() => {
     threadControlLastEvent: "taken",
   })
   mocks.integrationQueueAdd.mockResolvedValue(undefined)
+  mocks.authorizeAgentOffTake.mockResolvedValue(true)
+  mocks.recoverFromSignal.mockResolvedValue(undefined)
 })
 
 describe("enqueueAiHandoverTakeBackIfDue", () => {
@@ -241,16 +271,31 @@ describe("enqueueAiHandoverTakeBackIfDue", () => {
       integrationType: "whatsapp",
       aiAgentIdentity: ROLE_IDENTITY,
     })
-    for (const current of [
-      { ...heldByAi, ownerRole: "escalation" },
-      { ...heldByAi, state: "idle" },
-      null,
-    ]) {
+    for (const current of [{ ...heldByAi, state: "idle" }, null]) {
       mocks.resolveCurrentState.mockResolvedValue(current)
       await enqueueAiHandoverTakeBackIfDue(whatsapp)
     }
 
     expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  // D1: no API names a WhatsApp thread's owner, so ANY standby thread is a take
+  // candidate and the owner-evidence rule decides right before the take.
+  test("a WhatsApp standby thread is a candidate whatever its label says (the evidence rule decides in the job)", async () => {
+    mocks.readDisablement.mockResolvedValue("unknown")
+    mocks.resolveCurrentState.mockResolvedValue({
+      ...heldByAi,
+      ownerRole: "escalation",
+    })
+
+    await enqueueAiHandoverTakeBackIfDue(
+      enqueueProps({
+        integrationType: "whatsapp",
+        aiAgentIdentity: ROLE_IDENTITY,
+      }),
+    )
+
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(1)
   })
 
   test.each([
@@ -716,18 +761,28 @@ describe("WhatsApp take-back (Meta Business Agent, identity by role)", () => {
     expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(1)
   })
 
+  // D1: a replay needs OUR automatic take (`threadRecovery`), whoever held the
+  // thread before it.
+  test.each([
+    ["a human agent", "human_agent"],
+    ["a partner", "escalation"],
+    ["nobody known", null],
+  ])("replays after our automatic take whatever the previous owner was (%s)", async (_label, previousOwnerRole) => {
+    mocks.resolveCurrentState.mockResolvedValue({
+      ...takenFromAiRole,
+      previousOwnerRole,
+    })
+
+    await enqueueAiHandoverTakeBackIfDue(waProps())
+    await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(2)
+  })
+
   test.each([
     [
-      "a human took it from another role",
-      { ...takenFromAiRole, previousOwnerRole: "human_agent" },
-    ],
-    [
-      "a partner took it",
-      { ...takenFromAiRole, previousOwnerRole: "escalation" },
-    ],
-    [
-      "the previous owner is unknown",
-      { ...takenFromAiRole, previousOwnerRole: null },
+      "a person took it (no automatic take is recorded)",
+      { ...takenFromAiRole, recovery: null },
     ],
     [
       "it was owned through a hand-over, not a take",
@@ -756,6 +811,8 @@ describe("WhatsApp take-back (Meta Business Agent, identity by role)", () => {
       conversationId: "conv-1",
       action: "take",
       expectedThreadControlUpdatedAt: UPDATED_AT,
+      // D1: the take is recorded as automatic, which is what lets a replay follow.
+      recoveryReason: "agentOff",
     })
     expect(mocks.integrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
       "incomingMessage",
@@ -907,5 +964,156 @@ describe("Messenger (appId identity) take-back replays are unchanged", () => {
       ...replayCall(),
     )
     expect(persist).not.toHaveBeenCalled()
+  })
+})
+
+describe("D1: the agent-off take-back decides on owner evidence, not on an AI label", () => {
+  const CUSTOMER_AT = new Date("2026-10-01T09:00:30.000Z")
+  const evidence = {
+    role: "customer_service",
+    source: "metaEvent",
+    observedAt: new Date("2026-10-01T08:00:00.000Z"),
+  }
+  const roleJob = {
+    ...WA_REPLAY_JOB,
+    customerMessageAt: CUSTOMER_AT.toISOString(),
+  }
+
+  test("the enqueue carries the customer's message time, for the 24 h evidence window", async () => {
+    await enqueueAiHandoverTakeBackIfDue(
+      enqueueProps({
+        integrationType: "whatsapp",
+        aiAgentIdentity: ROLE_IDENTITY,
+        standbyCopy: {
+          id: "msg-1",
+          conversationId: "conv-1",
+          contactInboxId: "ci-1",
+          messageType: "incoming",
+          createdAt: CUSTOMER_AT,
+        },
+      }),
+    )
+
+    expect(
+      mocks.integrationQueueAdd.mock.calls[0][1].data.customerMessageAt,
+    ).toBe(CUSTOMER_AT.toISOString())
+  })
+
+  test("the gate gets the thread's last observed owner, the message time and the ids; a take it allows is recorded as automatic", async () => {
+    mocks.resolveCurrentState.mockResolvedValue({
+      ...heldByAi,
+      ownerEvidence: evidence,
+    })
+
+    await runAiHandoverTakeBack(roleJob)
+
+    expect(mocks.authorizeAgentOffTake).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+      contactInboxId: "ci-1",
+      messageId: "msg-1",
+      customerMessageAt: CUSTOMER_AT,
+      evidence,
+    })
+    expect(mocks.requestThreadControlAction).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "take", recoveryReason: "agentOff" }),
+    )
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(1)
+  })
+
+  test("a job queued before the message time was carried is judged against the time it runs", async () => {
+    await runAiHandoverTakeBack(WA_REPLAY_JOB)
+
+    const { customerMessageAt } = mocks.authorizeAgentOffTake.mock.calls[0][0]
+    expect(customerMessageAt).toBeInstanceOf(Date)
+    expect(Date.now() - customerMessageAt.getTime()).toBeLessThan(5000)
+  })
+
+  test("a clear other owner (or a routing state that cannot take) is not taken and not replayed; the job completes", async () => {
+    mocks.authorizeAgentOffTake.mockResolvedValue(false)
+
+    await expect(runAiHandoverTakeBack(roleJob)).resolves.toBeUndefined()
+
+    expect(mocks.requestThreadControlAction).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("the gate is asked only for a take: a replay of our own automatic take never re-decides", async () => {
+    mocks.resolveCurrentState.mockResolvedValue(takenFromAiRole)
+
+    await runAiHandoverTakeBack(roleJob)
+
+    expect(mocks.authorizeAgentOffTake).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(1)
+  })
+
+  test("Meta refusing the take (2494191) records the recovery signal and replays nothing", async () => {
+    mocks.requestThreadControlAction.mockRejectedValue(
+      new ThreadControlTakeRefusedError(
+        "refused",
+        ChannelErrorCategory.PERMISSION_DENIED,
+      ),
+    )
+
+    await runAiHandoverTakeBack(roleJob)
+
+    expect(mocks.recoverFromSignal).toHaveBeenCalledExactlyOnceWith(
+      "takeRefusedNoRole",
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        contactInboxId: "ci-1",
+        conversationId: "conv-1",
+      }),
+    )
+    expect(mocks.integrationQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("another permanent failure is not a missing take role: no recovery signal", async () => {
+    mocks.requestThreadControlAction.mockRejectedValue(
+      new ChannelError("nope", ChannelErrorCategory.PERMISSION_DENIED),
+    )
+
+    await runAiHandoverTakeBack(roleJob)
+
+    expect(mocks.recoverFromSignal).not.toHaveBeenCalled()
+  })
+
+  test("a refusal because a concurrent take of the burst already got us the thread is not a missing role", async () => {
+    mocks.resolveCurrentState
+      .mockResolvedValueOnce(heldByAi)
+      .mockResolvedValueOnce(takenFromAiRole)
+    mocks.requestThreadControlAction.mockRejectedValue(
+      new ThreadControlTakeRefusedError(
+        "already owner",
+        ChannelErrorCategory.PERMISSION_DENIED,
+      ),
+    )
+
+    await runAiHandoverTakeBack(roleJob)
+
+    expect(mocks.recoverFromSignal).not.toHaveBeenCalled()
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledTimes(1)
+  })
+
+  test("Messenger keeps its own rule: no evidence gate, no recovery signal, an ordinary take", async () => {
+    mocks.requestThreadControlAction.mockRejectedValue(
+      new ThreadControlTakeRefusedError(
+        "refused",
+        ChannelErrorCategory.PERMISSION_DENIED,
+      ),
+    )
+
+    await runAiHandoverTakeBack(jobData)
+
+    expect(mocks.authorizeAgentOffTake).not.toHaveBeenCalled()
+    expect(mocks.recoverFromSignal).not.toHaveBeenCalled()
+    expect(mocks.requestThreadControlAction).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      contactInboxId: "ci-1",
+      conversationId: "conv-1",
+      action: "take",
+      expectedThreadControlUpdatedAt: UPDATED_AT,
+    })
   })
 })

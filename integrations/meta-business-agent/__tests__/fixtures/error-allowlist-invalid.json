@@ -1,0 +1,5 @@
+{
+  "title": "Invalid request",
+  "detail": "The request or consumer identifier is invalid",
+  "status": 400
+}

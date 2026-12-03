@@ -1,6 +1,6 @@
 "use client"
 
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { CheckCircle2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
@@ -26,18 +26,25 @@ export function DisableAgentDialog({
   const t = useTranslations()
   const errorMessage = useMetaBusinessAgentErrorMessage()
   const invalidate = useInvalidateMetaBusinessAgent()
+  const queryClient = useQueryClient()
+  // Turning off changes the routing roles: a cached snapshot must not become
+  // the "before" of the next go-live.
+  const refreshRoles = () =>
+    queryClient.invalidateQueries({
+      queryKey: orpc.integrationWhatsappAPIs.getWhatsappRoutingRolesAPI.key(),
+    })
 
   const disable = useMutation(
     orpc.metaBusinessAgentAPIs.disable.mutationOptions({
       onSuccess: async () => {
-        await invalidate("agent")
+        await Promise.all([invalidate("agent"), refreshRoles()])
         toast.success(t("messages.savedSuccessfully"))
         onOpenChange(false)
       },
       // The rollback may have succeeded at Meta before a later step failed.
       onError: async (error) => {
         toast.error(errorMessage(error))
-        await invalidate("agent")
+        await Promise.all([invalidate("agent"), refreshRoles()])
       },
     }),
   )

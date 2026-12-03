@@ -175,12 +175,19 @@ export class Uploader {
     })
   }
 
+  /**
+   * `ifMatch` reads the object only while its ETag is still that value; any
+   * other object state fails with S3's `PreconditionFailed` (412), so a file
+   * replaced after it was checked is never read.
+   */
   async getObjectStream(
     path: string,
+    options: { ifMatch?: string } = {},
   ): Promise<{ stream: Readable; contentLength?: number }> {
     const command = new GetObjectCommand({
       Bucket: env.S3_BUCKET,
       Key: path,
+      ...(options.ifMatch === undefined ? {} : { IfMatch: options.ifMatch }),
     })
 
     const response = await this.#client.send(command)

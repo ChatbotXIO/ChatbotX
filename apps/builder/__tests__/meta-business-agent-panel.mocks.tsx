@@ -22,14 +22,7 @@ export type MutationRecord = {
   isPending: boolean
 }
 type OverviewQueryOptions = {
-  refetchInterval?: (query: {
-    state: {
-      data?: {
-        status: string
-        checklist?: { storeConnection: { status: string } }
-      }
-    }
-  }) => number | false
+  refetchInterval?: (query: { state: { data?: unknown } }) => number | false
 }
 type QueryRecord = {
   data?: unknown
