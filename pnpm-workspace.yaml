@@ -34,7 +34,7 @@ catalog:
   dotenv-cli: "^11.0.0"
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6
-  fast-xml-parser: ^5.7.3
+  fast-xml-parser: ^5.12.1
   google-auth-library: "^10.6.2"
   https-proxy-agent: "^7.0.6"
   image-size: "^2.0.3"
