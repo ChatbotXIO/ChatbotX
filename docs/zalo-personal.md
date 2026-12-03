@@ -39,7 +39,7 @@ Zalo has no API for personal accounts. The channel uses the community library [`
 
 ## Listener supervisor
 
-Zalo pushes nothing over HTTP: each connected account needs a live Zalo Web socket. `apps/worker/src/zalo-personal/listener-supervisor.ts` runs in every worker process that hosts Zalo personal: the `low` worker (`worker low`, and so `worker core` / `worker standalone`), or the optional dedicated `worker zalo-personal`:
+Zalo pushes nothing over HTTP: each connected account needs a live Zalo Web socket. `apps/worker/src/zalo-personal/listener-supervisor.ts` runs in every worker process that hosts Zalo personal: the `low` worker (`worker low`, and so `worker core` / `worker standalone`). There is no dedicated Zalo personal worker:
 
 - Every 20 s it reads the accounts whose `Connection` is active, claims free ones with a Redis lease (`zalo-personal:listener:<id>`, 60 s, renewed each sweep, owner-checked renew/release) up to `ZALO_PERSONAL_MAX_LISTENERS` per process, and opens their sockets. Exactly one process holds an account: two sockets make Zalo close one, which would look like the user opening Zalo Web.
 - It closes sockets of accounts that left the active set, restarts one whose login changed (a new QR scan), and drops one whose lease it lost.
@@ -112,7 +112,7 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 ## Deploy
 
 1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
-2. Deploy the `low` worker: it hosts the `zaloPersonal` QR-login queue and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none. `worker zalo-personal` still exists for a deployment that wants Zalo in its own process; never import it next to `low` in one process.
+2. Deploy the `low` worker: it hosts the `zaloPersonal` QR-login queue and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none.
 3. Deploy the builder.
 4. Old message sync: apply `20261202102210_add_zalo_personal_history_sync` (adds `zaloPersonal` to the `coexistChannel` enum and the two `coexist*` columns) before the worker and builder that use it.
 

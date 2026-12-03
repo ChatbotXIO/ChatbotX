@@ -188,9 +188,8 @@ const startListenerSupervisor = () => {
 /**
  * Starts the `zaloPersonal` QR-login consumer and the listener supervisor.
  * Hosted by the `low` worker process (`low/worker.ts`): both are light,
- * mostly-idle I/O that never competes with latency-sensitive queues.
- * `zalo-personal/worker.ts` still runs them alone when a deployment wants a
- * dedicated process; never load both in one process.
+ * mostly-idle I/O that never competes with latency-sensitive queues. There
+ * is no dedicated Zalo personal process; call this once per process.
  */
 export function startZaloPersonalWorker() {
   startQrLoginWorker()
