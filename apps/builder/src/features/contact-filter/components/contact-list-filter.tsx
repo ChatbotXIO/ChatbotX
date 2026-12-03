@@ -2,6 +2,7 @@
 
 import type { ContactFilterField } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import type { DateTimePickerProps } from "@chatbotx.io/ui/components/ui/date-picker"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { FilterIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -50,6 +51,7 @@ type ContactListFilterPanelProps = {
   onFilterChange: (filter: ContactFilterCriteria) => void
   excludeFields?: ContactFilterField[]
   inboxChannel?: string
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 const EMPTY_EXCLUDE_FIELDS: ContactFilterField[] = []
@@ -60,6 +62,7 @@ export function ContactListFilterPanel({
   onFilterChange,
   excludeFields = EMPTY_EXCLUDE_FIELDS,
   inboxChannel,
+  hourCycle,
 }: ContactListFilterPanelProps) {
   const t = useTranslations()
   const { configs, conditionOptions, operatorLabelByValue } =
@@ -173,6 +176,7 @@ export function ContactListFilterPanel({
         <ContactFilterConditionForm
           conditionOptions={conditionOptions}
           configs={filteredConfigs}
+          hourCycle={hourCycle}
           onAdd={handleAddCondition}
         />
 
@@ -181,6 +185,7 @@ export function ContactListFilterPanel({
             condition={editingCondition}
             conditionOptions={conditionOptions}
             configs={filteredConfigs}
+            hourCycle={hourCycle}
             key={editingIndex}
             onClose={() => setEditingIndex(null)}
             onSubmit={(data) => {

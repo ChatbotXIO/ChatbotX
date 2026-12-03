@@ -34,6 +34,7 @@ import { isCloud } from "@/env"
 import { AnalyticsApiProvider } from "@/features/analytics/components/analytics-api-provider"
 import { CouponTopicStoreProvider } from "@/features/coupons/provider/coupon-topic-store-context"
 import { getTenantSettings } from "@/features/tenant/utils"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
 import { enforcePasswordCurrent } from "@/lib/auth/require-password-current"
 import {
@@ -211,9 +212,13 @@ export default async function WorkspaceLayout({
                   callingEnabled={realtimeGates.callingEnabled}
                   realtimeEnabled={realtimeGates.realtimeEnabled}
                 >
-                  <NavigationPendingBoundary>
-                    {children}
-                  </NavigationPendingBoundary>
+                  <WorkspaceDisplaySettingsProvider
+                    timeDisplayFormat={targetWorkspace.timeDisplayFormat}
+                  >
+                    <NavigationPendingBoundary>
+                      {children}
+                    </NavigationPendingBoundary>
+                  </WorkspaceDisplaySettingsProvider>
                 </WorkspaceRealtimeShell>
               </CouponTopicStoreProvider>
             </AnalyticsApiProvider>

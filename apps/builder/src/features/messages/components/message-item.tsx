@@ -38,7 +38,6 @@ import {
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { format } from "date-fns"
 import {
   BotIcon,
   CopyIcon,
@@ -67,6 +66,7 @@ import {
   OutgoingTranslationStatus,
   useOutgoingTranslationStatus,
 } from "@/features/translation/components/outgoing-translation-status"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { getEmailSubject } from "../lib/get-email-subject"
 import {
   getSentPaymentRequests,
@@ -151,6 +151,8 @@ export type MessageItemTranslation = {
   footer: ReactNode
 }
 
+const TOOLTIP_DATE_PATTERN = "yyyy/MM/dd"
+
 export const MessageItem = (props: MessageItemProps) => {
   const {
     message,
@@ -169,6 +171,7 @@ export const MessageItem = (props: MessageItemProps) => {
   } = props
   const t = useTranslations("messages")
   const tRouting = useTranslations("conversationRouting")
+  const { formatClock } = useTimeDisplayFormat()
   const [isEditing, setIsEditing] = useState(false)
   // Only an agent's own message in this tab has one; the guest widget never.
   const outgoingTranslationStatus = useOutgoingTranslationStatus(
@@ -501,12 +504,15 @@ export const MessageItem = (props: MessageItemProps) => {
                 dateTime={createdAt.toISOString()}
                 suppressHydrationWarning
               >
-                {format(createdAt, "HH:mm")}
+                {formatClock(createdAt)}
               </time>
             }
           />
           <TooltipContent side="top">
-            {format(createdAt, "yyyy/MM/dd HH:mm:ss")}
+            {formatClock(createdAt, {
+              datePattern: TOOLTIP_DATE_PATTERN,
+              withSeconds: true,
+            })}
           </TooltipContent>
         </Tooltip>
       )}

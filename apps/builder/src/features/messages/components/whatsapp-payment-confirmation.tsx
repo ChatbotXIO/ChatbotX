@@ -2,7 +2,9 @@
 
 import type { MessageWhatsappPaymentMethodEntity } from "@chatbotx.io/sdk"
 import { CircleCheckIcon } from "lucide-react"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
+import { getBrowserTimezone } from "@/features/contact-filter/lib/timezone"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 /** Meta's `payment_method` for a one-click (saved card) confirmation. */
 const OFFSITE_CARD_PAY = "offsite_card_pay"
@@ -14,7 +16,7 @@ const MS_PER_SECOND = 1000
  * `1e300`) overflows to an invalid date, and formatting one throws.
  */
 function formatConfirmedAt(
-  locale: string,
+  formatDateTime: ReturnType<typeof useTimeDisplayFormat>["formatDateTime"],
   paymentTimestamp: number | undefined,
 ): string | null {
   if (typeof paymentTimestamp !== "number") {
@@ -24,10 +26,12 @@ function formatConfirmedAt(
   if (Number.isNaN(date.getTime())) {
     return null
   }
-  return new Intl.DateTimeFormat(locale, {
+  // Browser zone, not next-intl's (cookie/UTC): this has always been local time.
+  return formatDateTime(date, {
     dateStyle: "short",
     timeStyle: "short",
-  }).format(date)
+    timeZone: getBrowserTimezone(),
+  })
 }
 
 /**
@@ -43,9 +47,9 @@ export function WhatsappPaymentConfirmation({
   entity: MessageWhatsappPaymentMethodEntity
 }) {
   const t = useTranslations("messages.paymentConfirmation")
-  const locale = useLocale()
+  const { formatDateTime } = useTimeDisplayFormat()
   const isCard = entity.paymentMethod === OFFSITE_CARD_PAY
-  const confirmedAt = formatConfirmedAt(locale, entity.paymentTimestamp)
+  const confirmedAt = formatConfirmedAt(formatDateTime, entity.paymentTimestamp)
 
   return (
     <div className="mx-auto flex w-fit max-w-full flex-col items-center gap-1 rounded-xl border border-emerald-600/30 bg-emerald-50 px-4 py-2.5 text-center text-sm dark:border-emerald-400/30 dark:bg-emerald-950/40">

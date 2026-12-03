@@ -12,7 +12,10 @@ import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { PaperclipIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { CustomFieldValueInput } from "@/features/custom-fields/components/custom-field-value-input"
+import {
+  CustomFieldValueInput,
+  type CustomFieldValueInputProps,
+} from "@/features/custom-fields/components/custom-field-value-input"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import { useContactAssigneeMultiSelectOptions } from "@/features/users/provider/user-hook"
 import { ITEM_VALUE_DECIMALS } from "../../lib/add-item-form"
@@ -22,13 +25,15 @@ import type { BoardField, BoardPipeline } from "../board/types"
 
 export type AttachedFile = { id: string; name: string }
 
-type AddItemDetailsFormProps = {
+export type AddItemDetailsFormProps = {
   workspaceId: string
   pipeline: Pick<BoardPipeline, "currency" | "settings">
   openStages: Array<{ id: string; name: string }>
   fields: Pick<BoardField, "id" | "name" | "type" | "required">[]
   files: AttachedFile[]
   onFilesChange: (files: AttachedFile[]) => void
+  /** Workspace clock preference for datetime pickers; omitted = 24-hour (the board). */
+  datePickerProps?: CustomFieldValueInputProps["datePickerProps"]
 }
 
 /** Step 2 of the add-item sheet: every field of the new item (inside a `<Form>`). */
@@ -39,6 +44,7 @@ export function AddItemDetailsForm({
   fields,
   files,
   onFilesChange,
+  datePickerProps,
 }: AddItemDetailsFormProps) {
   const t = useTranslations("pipelines")
   const { visibleFeatures, statusLabels } = pipeline.settings
@@ -162,6 +168,7 @@ export function AddItemDetailsForm({
               </span>
             </Label>
             <CustomFieldValueInput
+              datePickerProps={datePickerProps}
               labelledBy="add-item-due-date"
               name="dueDate"
               type="datetime"
@@ -184,6 +191,7 @@ export function AddItemDetailsForm({
             )}
           </Label>
           <CustomFieldValueInput
+            datePickerProps={datePickerProps}
             labelledBy={`add-item-field-${field.id}`}
             maxLength={MAX_FIELD_VALUE_LENGTH}
             name={`fieldValues.${field.id}`}

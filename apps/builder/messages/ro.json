@@ -3632,6 +3632,14 @@
     "thisMonth": {
       "label": "Luna aceasta"
     },
+    "timeDisplayFormat": {
+      "description": "Cum sunt afișate orele pentru membri în Inbox.",
+      "label": "Format oră",
+      "options": {
+        "24-hour": "24 de ore",
+        "12-hour": "12 ore"
+      }
+    },
     "timezone": {
       "description": "Contactelor li se atribuie acest fus orar atunci când fusul lor orar este necunoscut.",
       "label": "Fus orar"

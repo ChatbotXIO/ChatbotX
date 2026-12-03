@@ -1,16 +1,24 @@
 // @vitest-environment jsdom
 
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { ContactAdReferralsList } from "@/features/contacts/components/contact-ad-referrals-list"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 const listAdReferrals = vi.hoisted(() => vi.fn())
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => (key: string) => key,
-  useFormatter: () => ({ dateTime: () => "Oct 20, 2026, 8:00 AM" }),
+  useFormatter: () => ({
+    dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en", { timeZone: "UTC", ...options }).format(
+        value,
+      ),
+  }),
 }))
 
 vi.mock("@/features/inboxes/lib/channel-label", () => ({
@@ -60,12 +68,16 @@ describe("ContactAdReferralsList", () => {
     container.remove()
   })
 
-  const renderList = async () => {
+  const renderList = async (
+    timeDisplayFormat: TimeDisplayFormat = "24-hour",
+  ) => {
     act(() => {
       root.render(
-        <QueryClientProvider client={queryClient}>
-          <ContactAdReferralsList contactId="c-1" workspaceId="ws-1" />
-        </QueryClientProvider>,
+        <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
+          <QueryClientProvider client={queryClient}>
+            <ContactAdReferralsList contactId="c-1" workspaceId="ws-1" />
+          </QueryClientProvider>
+        </WorkspaceDisplaySettingsProvider>,
       )
     })
     await vi.waitFor(() => expect(listAdReferrals).toHaveBeenCalled())
@@ -95,9 +107,26 @@ describe("ContactAdReferralsList", () => {
     )
     expect(container.textContent).toContain("120")
     expect(container.textContent).toContain("label:messenger")
-    expect(container.textContent).toContain("Oct 20, 2026, 8:00 AM")
     expect(container.querySelector("a")?.getAttribute("href")).toBe(
       "https://fb.me/ad",
+    )
+  })
+
+  test.each([
+    ["24-hour", "08:00"],
+    ["12-hour", "8:00 AM"],
+  ] as const)("shows the time in the workspace %s format", async (timeDisplayFormat, time) => {
+    listAdReferrals.mockResolvedValue({
+      data: [referral()],
+      nextCursor: null,
+    })
+
+    await renderList(timeDisplayFormat)
+
+    await vi.waitFor(() =>
+      expect(container.textContent?.replaceAll("\u202f", " ")).toContain(
+        `Oct 20, 2026, ${time}`,
+      ),
     )
   })
 

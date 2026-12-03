@@ -45,3 +45,34 @@ describe("updateWorkspaceAdvancedRequest.defaultReplyFrequency", () => {
     expect(result.data?.defaultReplyFrequency).toBeUndefined()
   })
 })
+
+describe("updateWorkspaceAdvancedRequest.timeDisplayFormat", () => {
+  test.each([
+    "24-hour",
+    "12-hour",
+  ] as const)("accepts '%s'", (timeDisplayFormat) => {
+    const result = updateWorkspaceAdvancedRequest.safeParse({
+      ...validBase,
+      timeDisplayFormat,
+    })
+
+    expect(result.success).toBe(true)
+    expect(result.data?.timeDisplayFormat).toBe(timeDisplayFormat)
+  })
+
+  test("rejects an invalid format string", () => {
+    const result = updateWorkspaceAdvancedRequest.safeParse({
+      ...validBase,
+      timeDisplayFormat: "military",
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  test("accepts a missing format (a stale client must not reset the stored value)", () => {
+    const result = updateWorkspaceAdvancedRequest.safeParse(validBase)
+
+    expect(result.success).toBe(true)
+    expect(result.data?.timeDisplayFormat).toBeUndefined()
+  })
+})

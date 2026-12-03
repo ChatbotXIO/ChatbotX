@@ -711,10 +711,12 @@ an endpoint's scope.
 
 - **Workspace settings (scope `settings`)** — the 13th scope, added for
   `GET/PATCH /v1/workspace/settings`: the Default Reply flow (id) and its frequency, the bot
-  reply delay (3–180 s or null), Conversions API Limited Data Use and the logo
-  URL. They change what the workspace sends to customers and reports to Meta,
-  so they sit outside the resource-area scopes. The service writes a strict
-  allow-list of those five columns (`workspaceService.updateSettings`), so a
+  reply delay (3–180 s or null), Conversions API Limited Data Use, the logo
+  URL and the Settings → Advanced values (target country, language, timezone,
+  clock time format `24-hour`/`12-hour`, brand color, development mode). They
+  change what the workspace sends to customers and reports to Meta, so they sit
+  outside the resource-area scopes. The service writes a strict
+  allow-list of those eleven columns (`workspaceService.updateSettings`), so a
   token can never touch the name, plan, status, owner or tenant. Only
   `scopes: null` tokens gain the scope automatically; pick it explicitly for
   restricted tokens. No migration: scopes are stored as plain text. `logo` is read back as an absolute URL (uploaded logos are stored as storage paths) and written as an http(s) URL; an external URL is loaded by every member's browser, so set only images you trust. An empty PATCH returns the settings unchanged.

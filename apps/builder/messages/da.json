@@ -2197,6 +2197,14 @@
     "thisMonth": {
       "label": "Denne måned"
     },
+    "timeDisplayFormat": {
+      "description": "Hvordan klokkeslæt vises for medlemmer i indbakken.",
+      "label": "Tidsformat",
+      "options": {
+        "24-hour": "24-timers",
+        "12-hour": "12-timers"
+      }
+    },
     "timezone": {
       "description": "Kontakter er tildelt denne tidszone når den kontakt tidszone er unknown.",
       "label": "Tidszone"

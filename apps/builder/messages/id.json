@@ -2197,6 +2197,14 @@
     "thisMonth": {
       "label": "Bulan ini"
     },
+    "timeDisplayFormat": {
+      "description": "Cara jam ditampilkan kepada anggota di Kotak Masuk.",
+      "label": "Format waktu",
+      "options": {
+        "24-hour": "24 jam",
+        "12-hour": "12 jam"
+      }
+    },
     "timezone": {
       "description": "Kontak diberi zona waktu ini ketika zona waktu kontak tidak diketahui.",
       "label": "Zona waktu"

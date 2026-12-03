@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import type { ListConversationItemResource } from "@/features/conversations/schema/resource"
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations:
     () =>
     (key: string, values?: { names?: string; overflow?: string | number }) => {

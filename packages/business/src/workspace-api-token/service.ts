@@ -15,6 +15,7 @@ import { BaseService } from "../base.service"
 import { ChatbotXException } from "../errors"
 import { logger } from "../logger"
 import { workspaceService } from "../workspace/service"
+import { WORKSPACE_ROW_CACHE_VERSION } from "../workspace-member/service"
 import { generateWorkspaceToken } from "./credentials"
 
 export const MAX_WORKSPACE_API_TOKENS = 10
@@ -69,7 +70,7 @@ class WorkspaceApiTokenService extends BaseService {
     // dropping either tag would let one of those writes serve stale data
     // for the rest of this entry's TTL.
     return await withCache(
-      `workspace-api-tokens:hash:${tokenHash}`,
+      `workspace-api-tokens:hash:${WORKSPACE_ROW_CACHE_VERSION}:${tokenHash}`,
       async () => {
         const apiToken = await workspaceApiTokenRepository.findByTokenHash(
           tokenHash,

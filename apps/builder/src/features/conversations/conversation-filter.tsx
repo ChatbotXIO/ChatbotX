@@ -33,6 +33,7 @@ import { ContactFilterDialog } from "../contact-filter"
 import { useConfiguredInboxTypeOptions } from "../inboxes/provider/inbox-hook"
 import { useResponseSlaEnabled } from "../response-sla/provider/response-sla-hook"
 import { useContactAssigneeOptions } from "../users/provider/user-hook"
+import { useTimeDisplayFormat } from "../workspaces/provider/workspace-display-settings-provider"
 
 // Channel is picked in the top-level filter above, so the contact filter's own
 // "Channel" condition is redundant here; the Inbox condition is scoped to that
@@ -45,6 +46,7 @@ export function ConversationFilter({
   canViewEmailAndPhone?: boolean
 }) {
   const t = useTranslations()
+  const { datePickerProps } = useTimeDisplayFormat()
   const [open, setOpen] = useState(false)
   const { filters } = useChatStore((state) => state)
   const { control } = useFormContext()
@@ -165,6 +167,7 @@ export function ConversationFilter({
           <ContactFilterDialog
             btnTitle={t("fields.contactFilter.moreOptions")}
             excludeFields={excludedFilterFields}
+            hourCycle={datePickerProps.hourCycle}
             inboxChannel={watchedChannel}
             onSubmitted={(submitted) => {
               if (submitted.conditions.length > 0) {

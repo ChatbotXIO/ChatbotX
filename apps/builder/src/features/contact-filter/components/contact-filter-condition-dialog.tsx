@@ -17,6 +17,7 @@ import {
   type SelectOption,
 } from "@chatbotx.io/ui/components/form/select-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import type { DateTimePickerProps } from "@chatbotx.io/ui/components/ui/date-picker"
 import {
   Dialog,
   DialogContent,
@@ -298,6 +299,7 @@ type ContactFilterValueFieldsProps = {
   example?: string
   /** How a pasted list is read; set only for fields whose list is typed, not picked. */
   textList?: TextListConfig
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 type FreeTextInputKind = "text" | "number" | "date" | "datetime" | "boolean"
@@ -308,6 +310,7 @@ type FilterValueInputProps = {
   enableVariables: boolean
   label?: string
   placeholder?: string
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 type ValueRenderContext = {
@@ -315,6 +318,7 @@ type ValueRenderContext = {
   valueOptions: SelectOption[]
   example?: string
   textList?: TextListConfig
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 const FILTER_VALUE_INPUT_CONFIG = {
@@ -393,6 +397,7 @@ const FilterValueInput = ({
   enableVariables,
   label,
   placeholder: examplePlaceholder,
+  hourCycle,
 }: FilterValueInputProps) => {
   const t = useTranslations()
   const inputConfig = FILTER_VALUE_INPUT_CONFIG[kind]
@@ -425,7 +430,12 @@ const FilterValueInput = ({
   // `condition.datetimePlaceholder`).
   if (kind === "date" || kind === "datetime" || kind === "boolean") {
     return (
-      <FieldValuePickerPopover kind={kind} name={name} withSeconds={false}>
+      <FieldValuePickerPopover
+        hourCycle={hourCycle}
+        kind={kind}
+        name={name}
+        withSeconds={false}
+      >
         {renderInput}
       </FieldValuePickerPopover>
     )
@@ -437,9 +447,11 @@ const FilterValueInput = ({
 const IntervalValueInput = ({
   kind,
   enableVariables,
+  hourCycle,
 }: {
   kind: "number" | "datetime"
   enableVariables: boolean
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }) => {
   const t = useTranslations()
 
@@ -447,12 +459,14 @@ const IntervalValueInput = ({
     <div className="flex flex-col gap-2">
       <FilterValueInput
         enableVariables={enableVariables}
+        hourCycle={hourCycle}
         kind={kind}
         label={t("fields.from.label")}
         name="value.0"
       />
       <FilterValueInput
         enableVariables={enableVariables}
+        hourCycle={hourCycle}
         kind={kind}
         label={t("fields.to.label")}
         name="value.1"
@@ -520,9 +534,10 @@ const VALUE_INPUT_RENDERERS = {
       name="value"
     />
   ),
-  datetime: ({ enableVariables }) => (
+  datetime: ({ enableVariables, hourCycle }) => (
     <FilterValueInput
       enableVariables={enableVariables}
+      hourCycle={hourCycle}
       kind="datetime"
       name="value"
     />
@@ -537,8 +552,12 @@ const VALUE_INPUT_RENDERERS = {
   numberInterval: ({ enableVariables }) => (
     <IntervalValueInput enableVariables={enableVariables} kind="number" />
   ),
-  datetimeInterval: ({ enableVariables }) => (
-    <IntervalValueInput enableVariables={enableVariables} kind="datetime" />
+  datetimeInterval: ({ enableVariables, hourCycle }) => (
+    <IntervalValueInput
+      enableVariables={enableVariables}
+      hourCycle={hourCycle}
+      kind="datetime"
+    />
   ),
 } as const satisfies Record<
   ValueInputKind,
@@ -619,6 +638,7 @@ const ContactFilterValueFields = ({
   enableVariables,
   example,
   textList,
+  hourCycle,
 }: ContactFilterValueFieldsProps) => {
   const kind = resolveValueInputKind(customFieldInput, valueType)
 
@@ -655,6 +675,7 @@ const ContactFilterValueFields = ({
     valueOptions,
     example,
     textList,
+    hourCycle,
   })
 }
 
@@ -732,6 +753,7 @@ type ContactFilterConditionDialogProps = {
   configs: FieldConfig[]
   conditionOptions: ConditionOption[]
   enableVariables?: boolean
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 export const ContactFilterConditionDialog = ({
@@ -743,6 +765,7 @@ export const ContactFilterConditionDialog = ({
   configs,
   conditionOptions,
   enableVariables = false,
+  hourCycle,
 }: ContactFilterConditionDialogProps) => {
   const t = useTranslations()
   const form = useForm<ContactFilterConditionFormDraft>({
@@ -996,6 +1019,7 @@ export const ContactFilterConditionDialog = ({
                   customFieldInput={resolvedFieldInput}
                   enableVariables={enableVariables}
                   example={activeConfig?.identifier?.example}
+                  hourCycle={hourCycle}
                   isChannelPost={activeConfig?.optionSource === "channelPosts"}
                   isDynamicField={Boolean(
                     activeConfig?.customFieldId || activeConfig?.botFieldId,
@@ -1059,6 +1083,7 @@ type ContactFilterConditionEditDialogProps = {
   configs: FieldConfig[]
   conditionOptions: ConditionOption[]
   enableVariables?: boolean
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 export const ContactFilterConditionEditDialog = ({
@@ -1068,6 +1093,7 @@ export const ContactFilterConditionEditDialog = ({
   configs,
   conditionOptions,
   enableVariables = false,
+  hourCycle,
 }: ContactFilterConditionEditDialogProps) => {
   const t = useTranslations()
 
@@ -1076,6 +1102,7 @@ export const ContactFilterConditionEditDialog = ({
       conditionOptions={conditionOptions}
       configs={configs}
       enableVariables={enableVariables}
+      hourCycle={hourCycle}
       initialDraft={buildDraftFromCondition(condition)}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) {

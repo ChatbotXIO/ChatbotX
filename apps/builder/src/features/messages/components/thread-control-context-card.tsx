@@ -3,10 +3,10 @@
 import type { ThreadControlHistoryItem } from "@chatbotx.io/sdk"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import { format } from "date-fns"
 import { SparklesIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import type { ThreadControlContextCard as ThreadControlContextCardData } from "../lib/thread-control-content"
 
 /** History rows shown before "Show all". */
@@ -18,16 +18,17 @@ const SENDER_LABEL_KEYS = {
   business: "conversationRouting.context.business",
 } as const satisfies Record<ThreadControlHistoryItem["sender"], string>
 
-const formatHistoryTime = (timestamp: string | undefined): string | null => {
+const toHistoryDate = (timestamp: string | undefined): Date | null => {
   const seconds = Number(timestamp)
   if (!(timestamp && Number.isFinite(seconds))) {
     return null
   }
-  return format(new Date(seconds * SECONDS_TO_MS), "HH:mm")
+  return new Date(seconds * SECONDS_TO_MS)
 }
 
 const HistoryRows = ({ items }: { items: ThreadControlHistoryItem[] }) => {
   const t = useTranslations()
+  const { formatClock } = useTimeDisplayFormat()
   const [isExpanded, setIsExpanded] = useState(false)
   const visibleItems = isExpanded
     ? items
@@ -37,7 +38,7 @@ const HistoryRows = ({ items }: { items: ThreadControlHistoryItem[] }) => {
     <div className="flex flex-col gap-1.5">
       <ul className="flex flex-col gap-1.5">
         {visibleItems.map((item, index) => {
-          const time = formatHistoryTime(item.timestamp)
+          const at = toHistoryDate(item.timestamp)
           return (
             // History items carry no id; their order is the identity.
             // biome-ignore lint/suspicious/noArrayIndexKey: static, ordered list
@@ -45,9 +46,9 @@ const HistoryRows = ({ items }: { items: ThreadControlHistoryItem[] }) => {
               <span className="font-medium">
                 {t(SENDER_LABEL_KEYS[item.sender])}
               </span>
-              {time && (
+              {at && (
                 <span className="ms-1.5 text-muted-foreground text-xs">
-                  {time}
+                  {formatClock(at)}
                 </span>
               )}
               <p className="wrap-break-word whitespace-pre-line text-foreground/90">

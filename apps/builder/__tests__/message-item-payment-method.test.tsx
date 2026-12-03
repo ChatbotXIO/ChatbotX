@@ -1,19 +1,32 @@
 import type { TenantSettings } from "@chatbotx.io/business"
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { MessageItem } from "@/features/messages/components/message-item"
 import type { MessageResourceWithRelations } from "@/features/messages/schema/resource"
 import { TenantProvider } from "@/features/tenant/tenant-settings-provider"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 /**
  * Echoes the key back, plus any interpolated values, so assertions never
  * depend on the English copy yet still see what reached the label.
  */
 vi.mock("next-intl", () => ({
+  useFormatter: () => ({
+    dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en", {
+        timeZone: "UTC",
+        ...options,
+      }).format(value),
+  }),
   useTranslations: () => (key: string, values?: Record<string, unknown>) =>
     values ? `${key}(${Object.values(values).join(",")})` : key,
   useLocale: () => "en",
+}))
+
+vi.mock("@/features/contact-filter/lib/timezone", () => ({
+  getBrowserTimezone: () => "Asia/Tokyo",
 }))
 
 // Same rationale as message-item-send-error.test.tsx.
@@ -40,15 +53,22 @@ const tenantSettings = {
   storageUrl: "https://cdn.example.com",
 } as unknown as TenantSettings
 
-const renderItem = (message: MessageResourceWithRelations) => {
+const renderItem = (
+  message: MessageResourceWithRelations,
+  timeDisplayFormat?: TimeDisplayFormat,
+) => {
   container = document.createElement("div")
   document.body.appendChild(container)
   root = createRoot(container)
   act(() => {
     root?.render(
-      <TenantProvider settings={tenantSettings}>
-        <MessageItem message={message} />
-      </TenantProvider>,
+      <WorkspaceDisplaySettingsProvider
+        timeDisplayFormat={timeDisplayFormat ?? "24-hour"}
+      >
+        <TenantProvider settings={tenantSettings}>
+          <MessageItem message={message} />
+        </TenantProvider>
+      </WorkspaceDisplaySettingsProvider>,
     )
   })
   return container
@@ -109,6 +129,20 @@ describe("MessageItem one-click payment confirmation", () => {
     expect(el.textContent).toContain("reference(order-77)")
     expect(el.textContent).not.toContain("cred_secret_999")
     expect(el.textContent).not.toContain("RAW-PREVIEW-TEXT")
+  })
+
+  test.each([
+    ["24-hour", "04:42"],
+    ["12-hour", "4:42 AM"],
+  ] as const)("shows the confirmation time in the workspace %s format", (format, time) => {
+    const el = renderItem(
+      paymentMessage({ paymentTimestamp: 1_726_170_122 }),
+      format,
+    )
+
+    // 1_726_170_122 = 2024-09-12 19:42:02 UTC. The stub formatter defaults to UTC
+    // (like next-intl without a cookie); the browser zone (Tokyo, +9) must win.
+    expect(el.textContent?.replaceAll("\u202f", " ")).toContain(time)
   })
 
   test.each([

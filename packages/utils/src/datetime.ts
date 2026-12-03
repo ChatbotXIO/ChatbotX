@@ -1,5 +1,10 @@
 import { addDays, addMinutes, addSeconds, format, parseISO } from "date-fns"
-import { formatInTimeZone, fromZonedTime, toZonedTime } from "date-fns-tz"
+import {
+  formatInTimeZone,
+  fromZonedTime,
+  toDate,
+  toZonedTime,
+} from "date-fns-tz"
 
 // ===========================================================================
 // Constants & vocabulary
@@ -340,13 +345,54 @@ const temporalCustomFieldNormalizationHandlers = {
   (value: string, timezone: string) => string | null
 >
 
+/**
+ * Renders a datetime instant for display in an already-resolved `timezone`. A
+ * surface passes one to show something other than `DATE_TIME_FORMAT` (e.g. the
+ * workspace's 12-hour clock); exports and variables pass none.
+ */
+export type DatetimeDisplayFormatter = (
+  instant: Date,
+  timezone: string,
+) => string
+
+const formatDatetimeWith = (
+  value: string,
+  timezone: string,
+  formatInstant: DatetimeDisplayFormatter,
+): string => {
+  try {
+    const resolvedTimezone = resolveFilterTimezone(timezone)
+    // Parsed exactly as `formatInTimeZone` parses it (`toDate` with the zone),
+    // so a zone-less value is read as wall clock in `timezone` and an impossible
+    // date like 2026-02-30 stays invalid instead of rolling into March.
+    const instant = toDate(value, { timeZone: resolvedTimezone })
+    // Same degradation as `formatWithFallback`: a corrupt stored value shows
+    // as the raw string instead of crashing the render around it.
+    return Number.isNaN(instant.getTime())
+      ? value
+      : formatInstant(instant, resolvedTimezone)
+  } catch {
+    return value
+  }
+}
+
 const temporalCustomFieldFormattingHandlers = {
   date: (value: string) => datePartOf(value),
-  datetime: (value: string, timezone: string) =>
-    formatWithFallback(value, timezone, DATE_TIME_FORMAT),
+  datetime: (
+    value: string,
+    timezone: string,
+    formatInstant?: DatetimeDisplayFormatter,
+  ) =>
+    formatInstant
+      ? formatDatetimeWith(value, timezone, formatInstant)
+      : formatWithFallback(value, timezone, DATE_TIME_FORMAT),
 } as const satisfies Record<
   TemporalCustomFieldType,
-  (value: string, timezone: string) => string
+  (
+    value: string,
+    timezone: string,
+    formatInstant?: DatetimeDisplayFormatter,
+  ) => string
 >
 
 export const isTemporalCustomFieldType = (
@@ -373,6 +419,8 @@ export function formatCustomFieldValueInTimeZone(
   type: string,
   value: string | null | undefined,
   timezone: string,
+  /** Display override for a `datetime` value; exports and variables keep `DATE_TIME_FORMAT`. */
+  formatDatetime?: DatetimeDisplayFormatter,
 ): string {
   if (!value) {
     return ""
@@ -382,7 +430,11 @@ export function formatCustomFieldValueInTimeZone(
     return value
   }
 
-  return temporalCustomFieldFormattingHandlers[type](value, timezone)
+  return temporalCustomFieldFormattingHandlers[type](
+    value,
+    timezone,
+    formatDatetime,
+  )
 }
 
 export function resolveTemporalCustomFieldFormValue(

@@ -58,3 +58,48 @@ describe("loadOpenApiSpecForCli with a cache from an older CLI", () => {
     ])
   })
 })
+
+describe("loadOpenApiSpecForCli body params", () => {
+  test("PATCH /v1/workspace/settings exposes timeDisplayFormat as a body flag", async () => {
+    const apiUrl = "https://spec.example.com/api"
+    const spec = {
+      servers: [{ url: apiUrl }],
+      paths: {
+        "/v1/workspace/settings": {
+          patch: {
+            operationId: "workspaceSettings.update",
+            summary: "Update workspace settings",
+            requestBody: {
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      timeDisplayFormat: {
+                        type: "string",
+                        enum: ["24-hour", "12-hour"],
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    }
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => spec })),
+    )
+
+    const [update] = await loadOpenApiSpecForCli(apiUrl, true)
+    vi.unstubAllGlobals()
+
+    expect(update?.commandName).toBe("workspace:settings:update")
+    expect(update?.bodyParamNames).toEqual(["timeDisplayFormat"])
+    expect(update?.inputSchema.properties.timeDisplayFormat).toMatchObject({
+      enum: ["24-hour", "12-hour"],
+    })
+  })
+})

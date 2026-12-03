@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
@@ -14,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   refetch: vi.fn(),
   toastSuccess: vi.fn(),
   callbacks: null as ActionCallbacks | null,
+  timeDisplayFormat: "24-hour" as TimeDisplayFormat,
+  locale: "en",
   availability: {
     data: undefined as
       | undefined
@@ -27,8 +30,17 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("next-intl", () => ({
+  useLocale: () => mocks.locale,
   useTranslations: () => (key: string) => key,
 }))
+vi.mock(
+  "@/features/workspaces/provider/workspace-display-settings-provider",
+  () => ({
+    useTimeDisplayFormat: () => ({
+      timeDisplayFormat: mocks.timeDisplayFormat,
+    }),
+  }),
+)
 vi.mock("sonner", () => ({
   toast: { success: mocks.toastSuccess, error: vi.fn() },
 }))
@@ -89,14 +101,21 @@ vi.mock(
 )
 vi.mock("@/features/booking-webview/components/slot-picker", () => ({
   SlotTimezoneSelect: () => null,
-  SlotPicker: (props: { onSelectSlot: (startAt: string | null) => void }) => (
+  SlotPicker: (props: {
+    onSelectSlot: (startAt: string | null) => void
+    labelOptions?: { timeDisplayFormat: string; locale: string }
+  }) => (
     <button
+      data-slot-locale={props.labelOptions?.locale}
+      data-slot-time-format={props.labelOptions?.timeDisplayFormat}
       data-testid="pick-slot"
       onClick={() => props.onSelectSlot("2026-11-10T09:00:00.000Z")}
       type="button"
     />
   ),
 }))
+
+const DAY_PERIOD = /AM|PM/
 
 let container: HTMLDivElement
 let root: Root
@@ -107,6 +126,8 @@ beforeEach(() => {
     globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true
   vi.clearAllMocks()
+  mocks.timeDisplayFormat = "24-hour"
+  mocks.locale = "en"
   mocks.availability = {
     data: {
       timezone: "Asia/Ho_Chi_Minh",
@@ -180,6 +201,44 @@ describe("CreateContactAppointmentDialog", () => {
     expect(container.textContent).not.toContain(
       "appointments.create.noConversationHint",
     )
+  })
+
+  test.each([
+    ["24-hour", false],
+    ["12-hour", true],
+  ] as const)("shows the %s workspace format on the slots and the footer label", (format, isTwelveHour) => {
+    mocks.timeDisplayFormat = format
+    render({ conversationId: "conv-1" })
+    click("pick-calendar")
+    click("pick-slot")
+
+    expect(
+      container
+        .querySelector("[data-testid=pick-slot]")
+        ?.getAttribute("data-slot-time-format"),
+    ).toBe(format)
+    const footer = container.querySelector("p.truncate")?.textContent ?? ""
+    expect(DAY_PERIOD.test(footer)).toBe(isTwelveHour)
+    expect(footer.includes("16:00")).toBe(!isTwelveHour)
+    act(() => submitButton()?.click())
+    expect(mocks.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ startAt: "2026-11-10T09:00:00.000Z" }),
+    )
+  })
+
+  test("12-hour footer label uses the member's UI language", () => {
+    mocks.timeDisplayFormat = "12-hour"
+    mocks.locale = "vi"
+    render({ conversationId: "conv-1" })
+    click("pick-calendar")
+    click("pick-slot")
+
+    expect(
+      container
+        .querySelector("[data-testid=pick-slot]")
+        ?.getAttribute("data-slot-locale"),
+    ).toBe("vi")
+    expect(container.querySelector("p.truncate")?.textContent).toContain("CH")
   })
 
   test("warns that the contact gets no confirmation without a conversation", () => {

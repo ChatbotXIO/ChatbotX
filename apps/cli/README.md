@@ -1297,7 +1297,7 @@ chatbotx conversations thread-control add <id> --contactInboxId <id> --action ta
 ```bash
 chatbotx workspace settings get                       # Get workspace settings
 chatbotx workspace settings update --defaultReply --defaultReplyFrequency --smartResponseDelaySeconds --capiLimitedDataUse --logo
-                                                    # also --targetCountry --language --timezone --brandColor --developmentMode
+                                                    # also --targetCountry --language --timezone --timeDisplayFormat 24-hour|12-hour --brandColor --developmentMode
 ```
 
 ### `whatsapp` calls (scope `integrations`)

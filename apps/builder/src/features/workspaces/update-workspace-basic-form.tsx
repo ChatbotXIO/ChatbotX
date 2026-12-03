@@ -80,7 +80,7 @@ export function UpdateWorkspaceBasicForm({
       <CardContent>
         <Form {...form}>
           <form
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-6 md:gap-2"
             onSubmit={handleSubmitWithAction}
           >
             <SettingRow

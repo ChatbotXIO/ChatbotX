@@ -1,6 +1,8 @@
-import { describe, expect, test } from "vitest"
+import { formatInTimeZone } from "date-fns-tz"
+import { describe, expect, test, vi } from "vitest"
 import {
   currentTemporalLiteral,
+  DATE_TIME_FORMAT,
   DEFAULT_FILTER_TIMEZONE,
   datePartOf,
   detectTemporalPrecision,
@@ -9,6 +11,7 @@ import {
   filterValueToUtcInstantWindow,
   filterValueToUtcIso,
   formatCustomFieldValueInTimeZone,
+  formatWithFallback,
   hasExplicitOffset,
   hasTimeComponent,
   isRealCalendarDate,
@@ -110,6 +113,111 @@ describe("datetime utilities", () => {
     ).toBe("not-a-timestamp")
   })
 
+  test("formats a datetime with the default pattern when no formatter is given", () => {
+    expect(
+      formatCustomFieldValueInTimeZone("datetime", "2026-07-22T08:30:00Z", VN),
+    ).toBe("2026-07-22 15:30:00")
+  })
+
+  test("hands a datetime instant and its resolved timezone to a display formatter", () => {
+    const formatter = vi.fn(
+      (instant: Date, timezone: string) =>
+        `${instant.toISOString()}@${timezone}`,
+    )
+
+    expect(
+      formatCustomFieldValueInTimeZone(
+        "datetime",
+        "2026-07-22T08:30:00Z",
+        VN,
+        formatter,
+      ),
+    ).toBe(`2026-07-22T08:30:00.000Z@${VN}`)
+    expect(
+      formatCustomFieldValueInTimeZone(
+        "datetime",
+        "2026-07-22T08:30:00Z",
+        "not-a-zone",
+        formatter,
+      ),
+    ).toBe("2026-07-22T08:30:00.000Z@UTC")
+  })
+
+  test("a display formatter parses a stored value exactly like the default display does", () => {
+    const sameInstantFormatter = (instant: Date, timezone: string) =>
+      formatInTimeZone(instant, timezone, DATE_TIME_FORMAT)
+
+    for (const stored of [
+      "2026-07-22",
+      "2026-07-22 09:30:00",
+      "2026-07-22T08:30:00Z",
+      "2026-07-22T08:30:00+07:00",
+      "2026-02-30T14:05:00Z",
+      "not-a-timestamp",
+    ]) {
+      expect(
+        formatCustomFieldValueInTimeZone(
+          "datetime",
+          stored,
+          VN,
+          sameInstantFormatter,
+        ),
+      ).toBe(formatWithFallback(stored, VN, DATE_TIME_FORMAT))
+    }
+  })
+
+  test("a date-only datetime is midnight in the field timezone and an impossible date stays raw", () => {
+    const formatter = (instant: Date, timezone: string) =>
+      formatInTimeZone(instant, timezone, DATE_TIME_FORMAT)
+
+    expect(
+      formatCustomFieldValueInTimeZone("datetime", "2026-07-22", VN, formatter),
+    ).toBe("2026-07-22 00:00:00")
+    expect(
+      formatCustomFieldValueInTimeZone(
+        "datetime",
+        "2026-02-30T14:05:00Z",
+        VN,
+        formatter,
+      ),
+    ).toBe("2026-02-30T14:05:00Z")
+  })
+
+  test("a display formatter is ignored for dates and never sees a corrupt value", () => {
+    const formatter = vi.fn(() => "formatted")
+
+    expect(
+      formatCustomFieldValueInTimeZone(
+        "date",
+        "2026-07-22T00:00:00+07:00",
+        VN,
+        formatter,
+      ),
+    ).toBe("2026-07-22")
+    expect(
+      formatCustomFieldValueInTimeZone(
+        "datetime",
+        "not-a-timestamp",
+        VN,
+        formatter,
+      ),
+    ).toBe("not-a-timestamp")
+    expect(formatter).not.toHaveBeenCalled()
+  })
+
+  test("a throwing display formatter degrades to the raw value", () => {
+    expect(
+      formatCustomFieldValueInTimeZone(
+        "datetime",
+        "2026-07-22T08:30:00Z",
+        VN,
+        () => {
+          throw new RangeError("bad zone")
+        },
+      ),
+    ).toBe("2026-07-22T08:30:00Z")
+  })
+
   test("converts date values to the start of the calendar day in the source timezone", () => {
     expect(filterValueToUtcDayStartIso("2026-07-22", VN)).toBe(
       "2026-07-21T17:00:00.000Z",
@@ -205,6 +313,12 @@ describe("datetime utilities", () => {
     expect(formatCustomFieldValueInTimeZone("shortText", "hello", VN)).toBe(
       "hello",
     )
+  })
+
+  test("a display formatter leaves non-temporal values alone", () => {
+    expect(
+      formatCustomFieldValueInTimeZone("shortText", "hello", VN, () => "x"),
+    ).toBe("hello")
   })
 
   test("normalizes a date value to an offset-preserved start of day", () => {

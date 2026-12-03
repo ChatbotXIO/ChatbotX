@@ -242,7 +242,7 @@ function TranslationSettingsForm(
       <CardContent>
         <Form {...form}>
           <form
-            className="flex flex-col gap-2"
+            className="flex flex-col gap-6 md:gap-2"
             onSubmit={form.handleSubmit(submit)}
           >
             <div className="mb-1">
@@ -277,11 +277,7 @@ function TranslationSettingsForm(
               description={t("enabled.description")}
               label={t("enabled.label")}
             >
-              <SwitchField
-                className="mt-1.5"
-                disabled={!canManage}
-                name="enabled"
-              />
+              <SwitchField disabled={!canManage} name="enabled" />
             </SettingRow>
 
             <SettingRow

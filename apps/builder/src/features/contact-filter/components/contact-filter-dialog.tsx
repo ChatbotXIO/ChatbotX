@@ -2,6 +2,7 @@
 
 import type { ContactFilterField } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import type { DateTimePickerProps } from "@chatbotx.io/ui/components/ui/date-picker"
 import {
   Dialog,
   DialogContent,
@@ -32,6 +33,7 @@ type ContactFilterDialogCoreProps = {
   trigger?: ReactElement
   excludeFields?: ContactFilterField[]
   inboxChannel?: string
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 const ContactFilterDialogCore = ({
@@ -42,6 +44,7 @@ const ContactFilterDialogCore = ({
   btnTitle,
   excludeFields,
   inboxChannel,
+  hourCycle,
 }: ContactFilterDialogCoreProps) => {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
@@ -97,6 +100,7 @@ const ContactFilterDialogCore = ({
           <ContactListFilterPanel
             excludeFields={excludeFields}
             filter={draft}
+            hourCycle={hourCycle}
             inboxChannel={inboxChannel}
             onFilterChange={setDraft}
           />
@@ -130,6 +134,7 @@ export const ContactFilterDialog = (props: ContactFilterDialogProps = {}) => {
       <ContactFilterDialogCore
         btnTitle={props.btnTitle}
         excludeFields={props.excludeFields}
+        hourCycle={props.hourCycle}
         inboxChannel={props.inboxChannel}
         onApply={props.onApply}
         onSubmitted={props.onSubmitted}
@@ -143,6 +148,7 @@ export const ContactFilterDialog = (props: ContactFilterDialogProps = {}) => {
     <ContactFilterDialogWithFormContext
       btnTitle={props.btnTitle}
       excludeFields={props.excludeFields}
+      hourCycle={props.hourCycle}
       inboxChannel={props.inboxChannel}
       onSubmitted={props.onSubmitted}
       trigger={props.trigger}
@@ -156,12 +162,14 @@ const ContactFilterDialogWithFormContext = ({
   onSubmitted,
   excludeFields,
   inboxChannel,
+  hourCycle,
 }: {
   trigger?: ReactElement
   btnTitle?: string
   onSubmitted?: (submitted: ContactFilterCriteria) => void
   excludeFields?: ContactFilterField[]
   inboxChannel?: string
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }) => {
   const { control, setValue } = useFormContext()
   const value =
@@ -174,6 +182,7 @@ const ContactFilterDialogWithFormContext = ({
     <ContactFilterDialogCore
       btnTitle={btnTitle}
       excludeFields={excludeFields}
+      hourCycle={hourCycle}
       inboxChannel={inboxChannel}
       onApply={(next) => setValue("contactFilter", next)}
       onSubmitted={onSubmitted}

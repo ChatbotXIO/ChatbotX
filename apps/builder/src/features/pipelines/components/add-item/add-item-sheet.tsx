@@ -29,7 +29,11 @@ import {
 import { itemNounKeys } from "../../lib/item-noun"
 import { usePipelineAction } from "../../lib/use-pipeline-action"
 import type { BoardField, BoardPipeline } from "../board/types"
-import { AddItemDetailsForm, type AttachedFile } from "./add-item-details-form"
+import {
+  AddItemDetailsForm,
+  type AddItemDetailsFormProps,
+  type AttachedFile,
+} from "./add-item-details-form"
 import { AddItemStepper } from "./add-item-stepper"
 import { ContactStep, type PickedContact } from "./contact-step"
 
@@ -47,6 +51,8 @@ type AddItemSheetProps = {
    * save without unmounting, so a request in flight still completes.
    */
   disabled?: boolean
+  /** Workspace clock preference for datetime pickers; only the Inbox entry passes it. */
+  datePickerProps?: AddItemDetailsFormProps["datePickerProps"]
 }
 
 export function AddItemSheet({
@@ -58,6 +64,7 @@ export function AddItemSheet({
   onOpenChange,
   initialContact,
   disabled = false,
+  datePickerProps,
 }: AddItemSheetProps) {
   const t = useTranslations("pipelines")
   const tc = useTranslations("actions")
@@ -226,6 +233,7 @@ export function AddItemSheet({
                 <span className="h-px flex-1 bg-border" />
               </div>
               <AddItemDetailsForm
+                datePickerProps={datePickerProps}
                 fields={fields}
                 files={files}
                 onFilesChange={setFiles}

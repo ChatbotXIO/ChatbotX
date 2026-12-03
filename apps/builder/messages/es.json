@@ -2354,6 +2354,14 @@
     "thisMonth": {
       "label": "Este mes"
     },
+    "timeDisplayFormat": {
+      "description": "Cómo ven la hora los miembros en la Bandeja de entrada.",
+      "label": "Formato de hora",
+      "options": {
+        "24-hour": "24 horas",
+        "12-hour": "12 horas"
+      }
+    },
     "timezone": {
       "description": "A los contactos se les asigna esta zona horaria cuando se desconoce la suya.",
       "label": "Zona horaria"

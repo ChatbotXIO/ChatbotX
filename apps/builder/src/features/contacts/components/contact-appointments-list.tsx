@@ -2,8 +2,9 @@
 
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { CalendarClockIcon } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import type { ContactAppointmentResource } from "@/features/appointments/schema/resource"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 const statusVariant = (status: ContactAppointmentResource["status"]) =>
   status === "scheduled" ? "secondary" : "outline"
@@ -19,7 +20,7 @@ export const ContactAppointmentsList = ({
   appointments: ContactAppointmentResource[]
 }) => {
   const t = useTranslations("appointments")
-  const formatter = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
 
   if (appointments.length === 0) {
     return (
@@ -42,7 +43,7 @@ export const ContactAppointmentsList = ({
           <CalendarClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">
-              {formatter.dateTime(new Date(appointment.startAt), {
+              {formatDateTime(new Date(appointment.startAt), {
                 dateStyle: "medium",
                 timeStyle: "short",
                 timeZone: appointment.inviteeTimezone,

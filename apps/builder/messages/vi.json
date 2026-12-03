@@ -2364,6 +2364,14 @@
       "label": "Văn bản",
       "placeholder": "Nhập văn bản"
     },
+    "timeDisplayFormat": {
+      "description": "Cách hiển thị giờ cho các thành viên trong Hộp thư.",
+      "label": "Định dạng giờ",
+      "options": {
+        "24-hour": "24 giờ",
+        "12-hour": "12 giờ"
+      }
+    },
     "timezone": {
       "description": "Liên hệ được gán múi giờ này khi múi giờ liên hệ không xác định.",
       "label": "Múi giờ"

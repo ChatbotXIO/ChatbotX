@@ -2197,6 +2197,14 @@
     "thisMonth": {
       "label": "Este mês"
     },
+    "timeDisplayFormat": {
+      "description": "Como as horas aparecem aos membros na Caixa de entrada.",
+      "label": "Formato da hora",
+      "options": {
+        "24-hour": "24 horas",
+        "12-hour": "12 horas"
+      }
+    },
     "timezone": {
       "description": "Este fuso horário é atribuído aos contactos quando o respetivo fuso horário é desconhecido.",
       "label": "Fuso horário"

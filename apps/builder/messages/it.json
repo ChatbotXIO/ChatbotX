@@ -886,6 +886,14 @@
     "thisMonth": {
       "label": "Questo mese"
     },
+    "timeDisplayFormat": {
+      "description": "Come viene mostrata l'ora ai membri nella Posta in arrivo.",
+      "label": "Formato dell'ora",
+      "options": {
+        "24-hour": "24 ore",
+        "12-hour": "12 ore"
+      }
+    },
     "timezone": {
       "description": "Questo fuso orario viene assegnato ai contatti quando il loro fuso orario è sconosciuto.",
       "label": "Fuso orario"

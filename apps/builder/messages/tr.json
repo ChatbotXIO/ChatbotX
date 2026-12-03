@@ -2354,6 +2354,14 @@
     "thisMonth": {
       "label": "Bu ay"
     },
+    "timeDisplayFormat": {
+      "description": "Gelen kutusunda üyelere saatin nasıl gösterileceği.",
+      "label": "Saat biçimi",
+      "options": {
+        "24-hour": "24 saatlik",
+        "12-hour": "12 saatlik"
+      }
+    },
     "timezone": {
       "description": "Kişinin saat dilimi bilinmediğinde kişilere bu saat dilimi atanır.",
       "label": "Saat Dilimi"

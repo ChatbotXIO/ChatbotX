@@ -6,6 +6,7 @@ import { PlusIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { orpc } from "@/lib/orpc/query"
 import { concernsContact } from "../../lib/contact-panel-refresh"
 import { itemNounKeys } from "../../lib/item-noun"
@@ -26,6 +27,7 @@ export function ContactPipelinesSection({
   contactName: string
 }) {
   const t = useTranslations("pipelines")
+  const { datePickerProps } = useTimeDisplayFormat()
   const [pipelineId, setPipelineId] = useState("")
   const [isAdding, setIsAdding] = useState(false)
   const items = useQuery(
@@ -121,6 +123,7 @@ export function ContactPipelinesSection({
       </div>
       {detail.data ? (
         <AddItemSheet
+          datePickerProps={datePickerProps}
           disabled={!canAdd}
           fields={detail.data.fields}
           initialContact={{ id: contactId, name: contactName }}
