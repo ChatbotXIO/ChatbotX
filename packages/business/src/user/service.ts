@@ -406,10 +406,14 @@ class UserService extends BaseService {
 
   /**
    * On cloud, asks the enterprise quota-worker to cancel the user's
-   * subscription (immediately, no refund) and stamp `billingClosedAt`. Best
-   * effort: the purge gate re-requests it until the stamp exists.
+   * subscription (immediately, no refund). With `purgeDue` (the purge gate
+   * only) the worker also stamps `billingClosedAt`. Best effort: the purge
+   * gate re-requests it until the stamp exists.
    */
-  private async requestBillingClosure(userId: string): Promise<void> {
+  private async requestBillingClosure(
+    userId: string,
+    { purgeDue = false }: { purgeDue?: boolean } = {},
+  ): Promise<void> {
     if (!isCloud()) {
       return
     }
@@ -421,7 +425,7 @@ class UserService extends BaseService {
         QuotaJobAction.closeBillingForDeletedUser,
         {
           type: QuotaJobAction.closeBillingForDeletedUser,
-          data: { userId },
+          data: purgeDue ? { userId, purgeDue } : { userId },
         },
         {
           jobId: `closeBilling-${userId}`,
@@ -438,10 +442,10 @@ class UserService extends BaseService {
   }
 
   /**
-   * Cross-repo contract (enterprise quota-worker): called once the user has no
-   * running subscription. A user without one (free, trial without a card,
-   * already canceled) is stamped right away; `trialing` / `active` /
-   * `past_due` subscriptions are canceled immediately, without refund, first.
+   * Cross-repo contract (enterprise quota-worker): called on a `purgeDue` job
+   * once the user has no running subscription (any is canceled immediately,
+   * without refund, first). Never called on the request-time job, so a
+   * subscription created during the grace period is still caught.
    * Returns false when the user is gone or never asked for deletion.
    */
   async markBillingClosed(userId: string): Promise<boolean> {
@@ -522,18 +526,6 @@ class UserService extends BaseService {
     const deletionRequestedAt = user.deletionRequestedAt
 
     try {
-      // Billing lives in the enterprise control plane. Purging first would
-      // leave the subscription charging a deleted user, and would cascade away
-      // the usage and the reseller's Stripe key needed to close it.
-      if (isCloud() && !user.billingClosedAt) {
-        await this.requestBillingClosure(userId)
-        await userRepository.postponePurge({
-          userId,
-          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
-        })
-        return "pending"
-      }
-
       const ownedWorkspaces = await workspaceRepository.listByOwner({
         ownerId: userId,
       })
@@ -574,6 +566,21 @@ class UserService extends BaseService {
       }
 
       if (!(await this.drainUserReferences(userId))) {
+        await userRepository.postponePurge({
+          userId,
+          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
+        })
+        return "pending"
+      }
+
+      // Billing lives in the enterprise control plane. Purging first would
+      // leave the subscription charging a deleted user, and would cascade away
+      // the usage and the reseller's Stripe key needed to close it. This runs
+      // after every other gate: the stamp is kept once written, so stamping
+      // earlier would let a subscription created while those gates postpone
+      // the purge (hours or days) survive the delete.
+      if (isCloud() && !user.billingClosedAt) {
+        await this.requestBillingClosure(userId, { purgeDue: true })
         await userRepository.postponePurge({
           userId,
           until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
