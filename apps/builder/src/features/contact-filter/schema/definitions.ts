@@ -1,5 +1,6 @@
 import type { ContactFilterField } from "@chatbotx.io/database/partials"
 import { contactFilterFields } from "@chatbotx.io/database/partials"
+import { contactIdentifierFilterFields } from "@chatbotx.io/utils/contact-identifier"
 import { staticFieldFilter } from "./static-field-filter"
 
 /**
@@ -76,8 +77,10 @@ export const isFieldOnSurface = (
   surface: ContactFilterSurface,
 ): boolean => !def.surfaces || def.surfaces.includes(surface)
 
-const conditionSchemaForDef = (def: ContactFilterFieldDefinition) =>
-  staticFieldFilter(def.field)
+const conditionSchemaForDef = (
+  def: ContactFilterFieldDefinition,
+  surface: ContactFilterSurface,
+) => staticFieldFilter(def.field, { surface })
 
 /**
  * One row per supported filter field: drives Zod `contactFilter` conditions and UI `FieldConfig`.
@@ -87,6 +90,20 @@ const conditionSchemaForDef = (def: ContactFilterFieldDefinition) =>
  */
 export const CONTACT_FILTER_FIELD_DEFINITIONS = [
   // --- Contact info (ungrouped, rendered first in the picker) ---
+  {
+    field: contactFilterFields.enum.contactId,
+    schemaKind: "text",
+    optionSource: "none",
+  },
+  // --- Channel identifiers: one per registry entry (utils/contact-identifier).
+  // Listed before the Instagram fields so IGSID leads its group. ---
+  ...contactIdentifierFilterFields.options.map(
+    (field): ContactFilterFieldDefinition => ({
+      field,
+      schemaKind: "text",
+      optionSource: "none",
+    }),
+  ),
   {
     field: contactFilterFields.enum.locale,
     schemaKind: "multiSelect",
@@ -490,7 +507,7 @@ export const CONTACT_FILTER_FIELD_DEFINITIONS = [
 const conditionSchemasForSurface = (surface: ContactFilterSurface) =>
   CONTACT_FILTER_FIELD_DEFINITIONS.filter((def) =>
     isFieldOnSurface(def, surface),
-  ).map((def) => conditionSchemaForDef(def))
+  ).map((def) => conditionSchemaForDef(def, surface))
 
 export const contactFilterConditionSchemas =
   conditionSchemasForSurface("contacts")

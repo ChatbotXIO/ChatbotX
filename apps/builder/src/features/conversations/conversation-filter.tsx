@@ -4,6 +4,7 @@ import {
   contactFilterFields,
   conversationStatuses,
 } from "@chatbotx.io/database/partials"
+import { EMAIL_PHONE_FILTER_FIELDS } from "@chatbotx.io/database/queries/contact-filter/permission"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import { MultiSelectField } from "@chatbotx.io/ui/components/form/multi-select-field"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
@@ -29,7 +30,6 @@ import { useMemo, useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { useChatStore } from "../chat/store/chat-store-provider"
 import { ContactFilterDialog } from "../contact-filter"
-import { EMAIL_PHONE_RESTRICTED_FILTER_FIELDS } from "../contact-filter/lib/restricted-fields"
 import { useConfiguredInboxTypeOptions } from "../inboxes/provider/inbox-hook"
 import { useResponseSlaEnabled } from "../response-sla/provider/response-sla-hook"
 import { useContactAssigneeOptions } from "../users/provider/user-hook"
@@ -60,7 +60,7 @@ export function ConversationFilter({
     () =>
       canViewEmailAndPhone
         ? EXCLUDED_FILTER_FIELDS
-        : [...EXCLUDED_FILTER_FIELDS, ...EMAIL_PHONE_RESTRICTED_FILTER_FIELDS],
+        : [...EXCLUDED_FILTER_FIELDS, ...EMAIL_PHONE_FILTER_FIELDS],
     [canViewEmailAndPhone],
   )
 

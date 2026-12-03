@@ -1,3 +1,4 @@
+import { contactIdentifierFilterFields } from "@chatbotx.io/utils/contact-identifier"
 import {
   BOOLEAN_FALSY_LITERALS,
   BOOLEAN_LITERAL_PATTERN_SOURCE,
@@ -7,7 +8,7 @@ import {
 import type { SQL } from "drizzle-orm"
 import { alias, PgDialect } from "drizzle-orm/pg-core"
 import { describe, expect, test } from "vitest"
-import { operatorTypes } from "../src/partials"
+import { contactFilterFields, operatorTypes } from "../src/partials"
 import {
   applyContactFilter,
   buildContactInboxContactFilterSQL,
@@ -18,6 +19,7 @@ import {
   contactInboxHasDmSQL,
   parseConversationAssigneeValues,
   pruneEmailPhoneFilterConditions,
+  usesRestrictedFields,
 } from "../src/queries/contact-filter"
 import { isValidDateTimeFilterValue } from "../src/queries/contact-filter/value-format"
 import { relationsFilterToSQL } from "../src/relations-filter"
@@ -85,6 +87,8 @@ describe("contact filter permission helpers", () => {
         { field: "emailWasVerified", operator: "eq", value: "true" },
         { field: "optedInForEmail", operator: "eq", value: "true" },
         { field: "existingContact", operator: "eq", value: "true" },
+        { field: "phoneWasVerified", operator: "eq", value: "true" },
+        { field: "optedInForSms", operator: "eq", value: "true" },
         { field: "fullName", operator: "contains", value: "Ada" },
       ],
     }
@@ -162,6 +166,33 @@ describe("contact filter permission helpers", () => {
         false,
       ),
     ).toEqual({ operator: "and", timezone: "America/New_York", conditions: [] })
+  })
+})
+
+describe("usesRestrictedFields", () => {
+  const conditionOn = (field: string) => ({
+    operator: "and" as const,
+    conditions: [{ field, operator: "eq", value: "x" }],
+  })
+
+  test.each([
+    "email",
+    "hasContactInfo",
+    "phoneWasVerified",
+    "optedInForSms",
+    "whatsappId",
+  ])("is true for a %s condition when the caller cannot view them", (field) => {
+    expect(usesRestrictedFields(conditionOn(field), false)).toBe(true)
+  })
+
+  test("is false when the caller may view email and phone", () => {
+    expect(usesRestrictedFields(conditionOn("email"), true)).toBe(false)
+  })
+
+  test("is false for a filter without restricted fields or without a filter", () => {
+    expect(usesRestrictedFields(conditionOn("fullName"), false)).toBe(false)
+    expect(usesRestrictedFields(null, false)).toBe(false)
+    expect(usesRestrictedFields(undefined, false)).toBe(false)
   })
 })
 
@@ -4714,5 +4745,312 @@ describe("isWithinWorkingHours predicate", () => {
 
     expect(text.startsWith("NOT (")).toBe(true)
     expect(text).toContain('"Conversation"."contactId" = "Contact"."id"')
+  })
+})
+
+const EXISTS_PREFIX = /^EXISTS \(/
+const NOT_EXISTS_PREFIX = /^NOT EXISTS \(/
+
+describe("contact identifier and contactId conditions", () => {
+  const WORKSPACE_ID = "77"
+  const renderCondition = (
+    condition: Record<string, unknown>,
+    workspaceId?: string,
+  ) => {
+    const where = applyContactFilter(
+      { operator: "and", conditions: [condition] },
+      workspaceId,
+    )
+    const raw = (where as { AND?: Array<{ RAW?: unknown }> }).AND?.[0]?.RAW
+    expect(typeof raw).toBe("function")
+    return new PgDialect().sqlToQuery(
+      (raw as (table: typeof contactModel) => SQL)(contactModel),
+    )
+  }
+
+  test.each([
+    ["whatsappId", "whatsapp", "sourceId"],
+    ["whatsappBsuid", "whatsapp", "sourceUserId"],
+    ["messengerPsid", "messenger", "sourceId"],
+  ] as const)("%s matches %s.%s with positive operators as EXISTS and negative ones as NOT EXISTS", (field, channel, column) => {
+    const positives = [
+      { operator: "eq", value: "123" },
+      { operator: "in", value: ["123", "456"] },
+      { operator: "isNotEmpty" },
+    ]
+    const negatives = [
+      { operator: "ne", value: "123" },
+      { operator: "notIn", value: ["123", "456"] },
+      { operator: "isEmpty" },
+    ]
+    for (const condition of positives) {
+      const query = renderCondition({ field, ...condition }, WORKSPACE_ID)
+      expect(query.sql).toMatch(EXISTS_PREFIX)
+      expect(query.sql).toContain(`"ContactInbox"."${column}"`)
+      expect(query.sql).toContain('"ContactInbox"."contactId" =')
+      expect(query.params).toContain(channel)
+    }
+    for (const condition of negatives) {
+      const query = renderCondition({ field, ...condition }, WORKSPACE_ID)
+      expect(query.sql).toMatch(NOT_EXISTS_PREFIX)
+      expect(query.params).toContain(channel)
+    }
+  })
+
+  test("binds values as parameters and never interpolates them", () => {
+    const value = 'x\'; DROP TABLE "Contact"; --'
+    const query = renderCondition(
+      { field: "messengerPsid", operator: "eq", value },
+      WORKSPACE_ID,
+    )
+    expect(query.sql).not.toContain("DROP TABLE")
+    expect(query.params).toContain(value)
+  })
+
+  test("normalizes a WhatsApp ID to digits before binding", () => {
+    const query = renderCondition(
+      { field: "whatsappId", operator: "eq", value: "+84 912-345-678" },
+      WORKSPACE_ID,
+    )
+    expect(query.params).toContain("84912345678")
+    expect(query.params).not.toContain("+84 912-345-678")
+  })
+
+  test("deduplicates list values after normalization", () => {
+    const query = renderCondition(
+      {
+        field: "whatsappId",
+        operator: "in",
+        value: ["+84 912 345 678", "84912345678", "0000"],
+      },
+      WORKSPACE_ID,
+    )
+    expect(
+      query.params.filter((param) => param === "84912345678"),
+    ).toHaveLength(1)
+    expect(query.params).toContain("0000")
+  })
+
+  test("excludes BSUID-keyed rows for the WhatsApp ID only", () => {
+    const keyed =
+      '("ContactInbox"."sourceUserId" IS NULL OR "ContactInbox"."sourceId" <> "ContactInbox"."sourceUserId")'
+    expect(
+      renderCondition(
+        { field: "whatsappId", operator: "eq", value: "84912345678" },
+        WORKSPACE_ID,
+      ).sql,
+    ).toContain(keyed)
+    expect(
+      renderCondition(
+        { field: "whatsappBsuid", operator: "eq", value: "US.1" },
+        WORKSPACE_ID,
+      ).sql,
+    ).not.toContain(keyed)
+    expect(
+      renderCondition(
+        { field: "messengerPsid", operator: "eq", value: "1" },
+        WORKSPACE_ID,
+      ).sql,
+    ).not.toContain(keyed)
+  })
+
+  test("scopes the channel's inboxes to the workspace when it is known", () => {
+    const scoped = renderCondition(
+      { field: "messengerPsid", operator: "eq", value: "1" },
+      WORKSPACE_ID,
+    )
+    expect(scoped.sql).toContain('FROM "Inbox"')
+    expect(scoped.sql).toContain('"Inbox"."workspaceId" =')
+    expect(scoped.params).toContain(WORKSPACE_ID)
+    expect(
+      renderCondition({ field: "messengerPsid", operator: "eq", value: "1" })
+        .sql,
+    ).not.toContain('FROM "Inbox"')
+  })
+
+  test("isEmpty and isNotEmpty test the column for NULL and empty text", () => {
+    const query = renderCondition(
+      { field: "whatsappBsuid", operator: "isEmpty" },
+      WORKSPACE_ID,
+    )
+    expect(query.sql).toContain(
+      '"ContactInbox"."sourceUserId" IS NOT NULL AND "ContactInbox"."sourceUserId" <> \'\'',
+    )
+  })
+
+  test.each([
+    ["unsupported operator", { operator: "contains", value: "1" }],
+    ["scalar for a list operator", { operator: "in", value: "1" }],
+    ["list for a scalar operator", { operator: "eq", value: ["1"] }],
+    ["missing value", { operator: "eq" }],
+    ["blank value", { operator: "eq", value: "   " }],
+    ["empty list", { operator: "in", value: [] }],
+    ["non-string item", { operator: "in", value: [1] }],
+  ] as const)("fails closed to FALSE for %s", (_label, condition) => {
+    expect(
+      renderCondition({ field: "messengerPsid", ...condition }, WORKSPACE_ID)
+        .sql,
+    ).toBe("FALSE")
+  })
+
+  test("fails closed for a WhatsApp ID without digits", () => {
+    expect(
+      renderCondition(
+        { field: "whatsappId", operator: "eq", value: "n/a" },
+        WORKSPACE_ID,
+      ).sql,
+    ).toBe("FALSE")
+  })
+
+  test.each([
+    ["ne", { operator: "ne", value: "{{deleted_psid}}" }],
+    ["notIn", { operator: "notIn", value: ["1", "{{deleted_psid}}"] }],
+    ["eq", { operator: "eq", value: "psid-{{x}}" }],
+  ] as const)("an unresolved placeholder fails closed to FALSE for %s", (_label, condition) => {
+    expect(
+      renderCondition({ field: "messengerPsid", ...condition }, WORKSPACE_ID)
+        .sql,
+    ).toBe("FALSE")
+  })
+
+  test("a WhatsApp ID never reads digits out of an unresolved variable name", () => {
+    expect(
+      renderCondition(
+        { field: "whatsappId", operator: "eq", value: "{{phone_2}}" },
+        WORKSPACE_ID,
+      ).sql,
+    ).toBe("FALSE")
+  })
+
+  test.each([
+    ["in", "whatsappId", ["84912345678", ""]],
+    ["notIn", "whatsappId", ["84912345678", ""]],
+    ["in", "whatsappId", ["84912345678", "n/a"]],
+    ["notIn", "whatsappId", ["84912345678", "n/a"]],
+    ["notIn", "messengerPsid", ["1", "  "]],
+  ] as const)("%s fails closed when any %s list entry is invalid: %j", (operator, field, value) => {
+    expect(
+      renderCondition({ field, operator, value: [...value] }, WORKSPACE_ID).sql,
+    ).toBe("FALSE")
+  })
+
+  test("caps distinct values at 500 and raw values at 2500", () => {
+    const distinct = (count: number) =>
+      Array.from({ length: count }, (_, index) => `${index + 1}`)
+    const sqlFor = (value: string[]) =>
+      renderCondition(
+        { field: "messengerPsid", operator: "in", value },
+        WORKSPACE_ID,
+      ).sql
+    expect(sqlFor(distinct(500))).not.toBe("FALSE")
+    expect(sqlFor(distinct(501))).toBe("FALSE")
+    expect(sqlFor(Array.from({ length: 2500 }, () => "1"))).not.toBe("FALSE")
+    expect(sqlFor(Array.from({ length: 2501 }, () => "1"))).toBe("FALSE")
+    expect(
+      renderCondition({
+        field: "contactId",
+        operator: "in",
+        value: distinct(501),
+      }).sql,
+    ).toBe("FALSE")
+  })
+
+  test("contactId compares the contact primary key and dedupes ids", () => {
+    const eqWhere = applyContactFilter({
+      operator: "and",
+      conditions: [{ field: "contactId", operator: "eq", value: "123" }],
+    })
+    expect(renderContactWhere(eqWhere).params).toEqual(["123"])
+
+    const inWhere = applyContactFilter({
+      operator: "and",
+      conditions: [
+        { field: "contactId", operator: "in", value: ["1", "2", "1"] },
+      ],
+    })
+    expect(renderContactWhere(inWhere).params).toEqual(["1", "2"])
+
+    for (const operator of ["ne", "notIn"] as const) {
+      const where = applyContactFilter({
+        operator: "and",
+        conditions: [
+          {
+            field: "contactId",
+            operator,
+            value: operator === "ne" ? "9" : ["9"],
+          },
+        ],
+      })
+      expect(renderContactWhere(where).sql.toLowerCase()).toContain(
+        operator === "ne" ? '"contact"."id" <> $1' : '"contact"."id" not in',
+      )
+    }
+  })
+
+  test("contactId trims padded ids before validating and deduping", () => {
+    const eqWhere = applyContactFilter({
+      operator: "and",
+      conditions: [{ field: "contactId", operator: "eq", value: " 123 " }],
+    })
+    expect(renderContactWhere(eqWhere).params).toEqual(["123"])
+
+    const neWhere = applyContactFilter({
+      operator: "and",
+      conditions: [{ field: "contactId", operator: "ne", value: " 123 " }],
+    })
+    expect(renderContactWhere(neWhere).params).toEqual(["123"])
+
+    const inWhere = applyContactFilter({
+      operator: "and",
+      conditions: [
+        { field: "contactId", operator: "in", value: [" 1", "2 ", "1"] },
+      ],
+    })
+    expect(renderContactWhere(inWhere).params).toEqual(["1", "2"])
+  })
+
+  test.each([
+    ["non-bigint id", { operator: "eq", value: "abc" }],
+    ["too large id", { operator: "eq", value: "9223372036854775808" }],
+    ["one bad id in a list", { operator: "in", value: ["1", "x"] }],
+    ["unsupported operator", { operator: "contains", value: "1" }],
+    ["missing value", { operator: "eq" }],
+    ["empty list", { operator: "in", value: [] }],
+    ["scalar for a list operator", { operator: "in", value: "1" }],
+    ["list for a scalar operator", { operator: "eq", value: ["1"] }],
+  ] as const)("contactId fails closed to FALSE for %s", (_label, condition) => {
+    expect(renderCondition({ field: "contactId", ...condition }).sql).toBe(
+      "FALSE",
+    )
+  })
+
+  test("pruning phone access drops the WhatsApp ID but keeps other identifiers", () => {
+    expect(
+      pruneEmailPhoneFilterConditions(
+        {
+          operator: "and",
+          conditions: [
+            { field: "whatsappId", operator: "eq", value: "84912345678" },
+            { field: "whatsappBsuid", operator: "eq", value: "US.1" },
+            { field: "messengerPsid", operator: "eq", value: "1" },
+          ],
+        },
+        false,
+      ),
+    ).toEqual({
+      operator: "and",
+      conditions: [
+        { field: "whatsappBsuid", operator: "eq", value: "US.1" },
+        { field: "messengerPsid", operator: "eq", value: "1" },
+      ],
+    })
+  })
+
+  test("no registry field or contactId collides with a pre-existing filter field", () => {
+    const options: readonly string[] = contactFilterFields.options
+    expect(new Set(options).size).toBe(options.length)
+    for (const field of contactIdentifierFilterFields.options) {
+      expect(options).toContain(field)
+    }
   })
 })

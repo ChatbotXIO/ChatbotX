@@ -928,7 +928,9 @@
         "undo": "Geri al",
         "error": "Bu göndərişi artıq dəyişmək olmaz"
       }
-    }
+    },
+    "restrictedFilterNote": "Bu auditoriya görməyə icazəniz olmayan şərtlərdən istifadə edir, ona görə də onu saxlaya və ya göndərə bilməzsiniz. İş sahəsinin adminindən dəyişməsini xahiş edin.",
+    "receiversUnavailable": "Say əlçatan deyil"
   },
   "commentAutomation": {
     "stats": {
@@ -1247,7 +1249,6 @@
     },
     "fieldGroups": {
       "opportunity": "Satış imkanı",
-      "instagram": "Instagram",
       "analytics": "Analitika",
       "facebookInstagramComment": "Facebook/Instagram şərhi",
       "broadcastWhatsapp": "Kütləvi göndəriş (WhatsApp)",
@@ -1324,6 +1325,31 @@
         "has": "Var",
         "hasNo": "Yoxdur"
       }
+    },
+    "moreValues": "+{count} daha",
+    "valueExample": "məs. {example}",
+    "textList": {
+      "label": "ID siyahısı",
+      "placeholder": "ID-ləri yapışdırın, hər sətirdə bir ədəd və ya vergüllə ayrılmış",
+      "placeholderLines": "ID-ləri yapışdırın, hər sətirdə bir ədəd",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# təkrar silindi} other {# təkrar silindi}}",
+      "invalid": "{count, plural, one {# yanlış} other {# yanlış}}",
+      "invalidValues": "Yanlış: {values}",
+      "overLimit": "Çox ID var. Hər şərt üçün limit {max}-dir; yadda saxlamaq üçün {extra} ədədini silin.",
+      "clearAll": "Hamısını təmizlə"
+    },
+    "identifier": {
+      "negativeHint": "{field} olmayan kontaktlar da uyğun gəlir."
+    },
+    "exactMatch": {
+      "invalid": "Yanlış {field}.",
+      "variablesNotAllowed": "Dəyişənlər yalnız axının Şərt addımında istifadə oluna bilər.",
+      "tooLong": "Çox uzundur. Limit {max} simvoldur."
+    },
+    "restricted": {
+      "value": "Gizlidir",
+      "label": "Bu şərti görmək və ya dəyişmək üçün icazəniz yoxdur."
     }
   },
   "channels": {
@@ -1897,10 +1923,10 @@
       "label": "Kontakt ID-si"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (Səhifəyə aid ID)",
+      "igsid": "IGSID (Instagram-a aid ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (Biznesə aid istifadəçi ID)",
       "zaloUserId": "Zalo istifadəçi ID",
       "telegramChatId": "Telegram çat ID",
       "tiktokUserId": "TikTok istifadəçi ID",

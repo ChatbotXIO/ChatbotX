@@ -32,9 +32,29 @@ condition schema and the UI config. Operator rules live in two places that must 
    - Zod validation: `STATIC_OPERATOR_RULES` in `schema/static-field-filter.ts`
    - UI enablement: `staticFieldRules` in `components/static-field-filter-config.ts`
 4. **Backend SQL** — add a `case` to `buildConditionWhere`
-   (`packages/database/src/queries/contact-filter/index.ts:412`; it takes
+   (`packages/database/src/queries/contact-filter/index.ts`; it takes
    `(condition, context)`). Without it the field silently produces **no condition**
    (the `default: return {}` branch).
+   **Channel identifier fields** (WhatsApp ID, BSUID, PSID, IGSID, ...) are not added
+   by hand: they come from the registry in `packages/utils/src/contact-identifier.ts`.
+   To add one:
+   - add an entry to `CHANNEL_CONTACT_IDENTITIES` (label key, normalization, `example`,
+     `filterField`; `freeText` for ids the sender chooses; `revealsPhoneNumber` and
+     `excludesSourceUserIdKeyedRows` where they apply) and the field's literal to
+     `contactIdentifierFilterFields`;
+   - add the label key to the `ContactIdentityLabelKey` union and to `en.json` and every
+     locale file when it is new (`fields.channelIdentity.*`).
+   The rest derives from the registry: `contactFilterFields` spreads the enum,
+   `buildConditionWhere` dispatches to `buildContactIdentifierWhere`
+   (`queries/contact-filter/contact-identifier.ts`), `getExactMatchField` drives the
+   Zod rules, the UI operator rules, the paste box and discovery, and
+   `EMAIL_PHONE_FILTER_FIELDS` derives phone-revealing ids from `revealsPhoneNumber`.
+   A member without email/phone permission cannot filter on those fields (nor on `phoneWasVerified`,
+   `optedInForSms` or a phone-revealing id): reads prune them (`pruneEmailPhoneFilterConditions`, so the
+   status of a phone cannot be probed) and broadcast writes refuse them (`usesRestrictedFields`).
+   The picker group is generated too: a channel's ids get a group named after the
+   channel (heading `fields.<channel>.label`; Instagram's join the existing Instagram
+   group in `contact-filter-config.ts`), so a new channel needs no picker edit.
 5. **Options / group** (if not `none`) — wire the option source in
    `use-contact-filter-configs.ts` / `contact-filter-config.ts`; group is assigned
    by `getContactFilterFieldGroup`.

@@ -511,9 +511,9 @@ describe("public API spec — operation naming guard", () => {
       "contacts.listMessages",
       "contacts.getMessage",
       "contacts.refreshProfile",
-      // Deprecated aliases sharing `contacts.list`'s response schema
-      // (`contactResponse`/`listContactsResponse`/`publicListContactsResponse`)
-      // — same pre-existing leak, not new.
+      // `contacts.search` (POST-body variant of `contacts.list`) and the
+      // deprecated `contacts.findByCustomField` share its response schema —
+      // same pre-existing leak, not new.
       "contacts.search",
       "contacts.findByCustomField",
       "conversations.list",

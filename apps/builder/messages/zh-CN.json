@@ -1152,7 +1152,9 @@
         "undo": "撤销",
         "error": "此次发送已无法更改"
       }
-    }
+    },
+    "restrictedFilterNote": "此受众使用了你无权查看的条件，因此无法保存或发送。请联系工作区管理员进行更改。",
+    "receiversUnavailable": "数量不可用"
   },
   "commentAutomation": {
     "stats": {
@@ -1497,7 +1499,6 @@
       "ecommerce": "电子商务",
       "email": "电子邮件",
       "facebookInstagramComment": "Facebook / Instagram 留言",
-      "instagram": "Instagram",
       "opportunity": "机会",
       "sms": "短信",
       "systemFields": "系统字段",
@@ -1686,6 +1687,31 @@
         "has": "有",
         "hasNo": "没有"
       }
+    },
+    "moreValues": "另外 {count} 个",
+    "valueExample": "例如 {example}",
+    "textList": {
+      "label": "ID 列表",
+      "placeholder": "粘贴 ID，每行一个或用逗号分隔",
+      "placeholderLines": "粘贴 ID，每行一个",
+      "count": "{count, plural, one {# 个 ID} other {# 个 ID}}",
+      "duplicates": "{count, plural, one {已移除 # 个重复项} other {已移除 # 个重复项}}",
+      "invalid": "{count, plural, one {# 个无效} other {# 个无效}}",
+      "invalidValues": "无效：{values}",
+      "overLimit": "ID 过多。每个条件最多 {max} 个；请删除 {extra} 个后再保存。",
+      "clearAll": "全部清除"
+    },
+    "identifier": {
+      "negativeHint": "没有{field}的联系人也会匹配。"
+    },
+    "exactMatch": {
+      "invalid": "{field}无效。",
+      "variablesNotAllowed": "变量只能用于流程的条件步骤。",
+      "tooLong": "太长了。上限为 {max} 个字符。"
+    },
+    "restricted": {
+      "value": "已隐藏",
+      "label": "你无权查看或更改此条件。"
     }
   },
   "contacts": {
@@ -2705,10 +2731,10 @@
       "label": "联系人 ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (主页范围 ID)",
+      "igsid": "IGSID (Instagram 范围 ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (企业范围用户 ID)",
       "zaloUserId": "Zalo 用户 ID",
       "telegramChatId": "Telegram 聊天 ID",
       "tiktokUserId": "TikTok 用户 ID",

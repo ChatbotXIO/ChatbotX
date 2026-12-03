@@ -2,15 +2,31 @@ import {
   type OperatorType,
   operatorTypes,
 } from "@chatbotx.io/database/partials"
+import {
+  EXACT_MATCH_FIELDS,
+  getExactMatchField,
+  normalizeExactMatchInput,
+} from "@chatbotx.io/utils/contact-identifier"
 import type { ConditionOption, FieldConfig } from "./contact-filter-config"
-import type { CustomFieldValueInputConfig } from "./custom-field-filter-config"
+import type { CustomFieldValueInputKind } from "./custom-field-filter-config"
+import type { ResolvedValueInput } from "./value-input-kind"
 
-type StaticFieldValueInputKind = CustomFieldValueInputConfig["kind"] | "field"
+type StaticFieldValueInputKind =
+  | CustomFieldValueInputKind
+  | "field"
+  | "textList"
 
 type StaticFieldRule = {
   enabledOperators: readonly OperatorType[]
   singleInput: StaticFieldValueInputKind
   intervalInput?: StaticFieldValueInputKind
+  /** Input for `in`/`notIn`, when it differs from `singleInput`. */
+  setInput?: StaticFieldValueInputKind
+  /**
+   * List `enabledOperators` first, in their order (the first is the default for
+   * a new condition). Omitted: `STATIC_FIELD_OPERATOR_ORDER` applies.
+   */
+  enabledOperatorsFirst?: true
 }
 
 const STATIC_FIELD_OPERATOR_ORDER = [
@@ -142,7 +158,25 @@ const datePresenceRule = {
   ],
 } as const satisfies StaticFieldRule
 
+// Exact-match fields (a contact id, channel ids): one typed value for is / is
+// not, a pasted list for is any of / is none of.
+const exactMatchRule = (
+  enabledOperators: readonly OperatorType[],
+): StaticFieldRule => ({
+  enabledOperators,
+  singleInput: "text",
+  setInput: "textList",
+  // `is` first and the default, as the shape map lists them.
+  enabledOperatorsFirst: true,
+})
+
 export const staticFieldRules: Record<string, StaticFieldRule> = {
+  ...Object.fromEntries(
+    [...EXACT_MATCH_FIELDS].map(([field, { operators }]) => [
+      field,
+      exactMatchRule(operators),
+    ]),
+  ),
   locale: dropdownRule,
   language: relationSetRule,
   country: dropdownRule,
@@ -294,6 +328,17 @@ const getDefaultValueForInputKind = (
   }
 }
 
+/** The rule's own leading operators, then every other one (shown disabled). */
+const operatorDisplayOrder = (rule: StaticFieldRule): OperatorType[] => {
+  const leading = rule.enabledOperatorsFirst ? rule.enabledOperators : []
+  return [
+    ...leading,
+    ...STATIC_FIELD_OPERATOR_ORDER.filter(
+      (operator) => !leading.includes(operator),
+    ),
+  ]
+}
+
 export const getStaticFieldConditionOptions = (
   config: FieldConfig,
   conditionOptions: ConditionOption[],
@@ -304,7 +349,7 @@ export const getStaticFieldConditionOptions = (
     conditionOptions.map((option) => [option.value, option]),
   )
 
-  return STATIC_FIELD_OPERATOR_ORDER.map((operator) => {
+  return operatorDisplayOrder(rule).map((operator) => {
     const option = optionByOperator.get(operator)
     return {
       value: operator,
@@ -314,10 +359,22 @@ export const getStaticFieldConditionOptions = (
   })
 }
 
+const resolveInputKind = (
+  rule: StaticFieldRule,
+  operator: string | undefined,
+): StaticFieldValueInputKind => {
+  if (isIntervalOperator(operator) && rule.intervalInput) {
+    return rule.intervalInput
+  }
+  return isSetOperator(operator) && rule.setInput
+    ? rule.setInput
+    : rule.singleInput
+}
+
 export const getStaticFieldValueInputConfig = (
   config: FieldConfig | undefined,
   operator: string | undefined,
-): CustomFieldValueInputConfig | undefined => {
+): ResolvedValueInput | undefined => {
   if (
     !config ||
     config.customFieldId ||
@@ -331,10 +388,7 @@ export const getStaticFieldValueInputConfig = (
   }
 
   const rule = getStaticFieldRule(config)
-  const kind =
-    isIntervalOperator(operator) && rule.intervalInput
-      ? rule.intervalInput
-      : rule.singleInput
+  const kind = resolveInputKind(rule, operator)
 
   if (kind === "field") {
     return
@@ -367,4 +421,33 @@ export const staticFieldOperatorRequiresArrayValue = (
     input?.kind === "numberInterval" ||
     input?.kind === "datetimeInterval"
   )
+}
+
+/** How a pasted list of ids is read, for a field that matches an id exactly. */
+export type TextListConfig = {
+  /** Turns one pasted value into what is stored, or `null` when it is not a valid id. */
+  normalize: (raw: string) => string | null
+  /** Ids the sender chooses may hold commas, so only line breaks separate them. */
+  freeText: boolean
+}
+
+/**
+ * A contact id must be a numeric id, a channel id goes through the registry's
+ * normalization (a WhatsApp ID keeps its digits). With variables on (flow
+ * Condition step) a channel id's `{{variable}}` is kept as typed and resolved at
+ * run time.
+ */
+export const getTextListConfig = (
+  config: FieldConfig | undefined,
+  enableVariables: boolean,
+): TextListConfig | undefined => {
+  const exactMatchField = config && getExactMatchField(config.name)
+  if (!exactMatchField) {
+    return
+  }
+  return {
+    normalize: (raw) =>
+      normalizeExactMatchInput(exactMatchField, raw, enableVariables),
+    freeText: exactMatchField.identifier?.kind.freeText === true,
+  }
 }

@@ -62,6 +62,7 @@ import {
   contactInboxHasDmSQL,
   contactInboxInteractedWithin24hSQL,
   pruneEmailPhoneFilterConditions,
+  usesRestrictedFields,
 } from "@chatbotx.io/database/queries"
 import {
   type BroadcastListInput,
@@ -130,6 +131,7 @@ import {
 import { contactInboxService } from "../contact-inbox/service"
 import { type CountOutcome, countByMode } from "../count-mode"
 import {
+  BroadcastRestrictedFilterException,
   BroadcastValidationException,
   type BroadcastValidationField,
   ChatbotXException,
@@ -450,8 +452,8 @@ export const resolveBroadcastTargetsToPersist = (
 /**
  * Runtime shape-check for `Broadcast.contactFilter`, an untyped jsonb column
  * (`unknown`, not `ContactFilterCriteriaInput`) — used by
- * `resendWithPruning` before handing a persisted filter to
- * `pruneEmailPhoneFilterConditions`.
+ * `resend` before handing a persisted filter to the insert (after
+ * `assertNoRestrictedContactFilter` has refused any restricted condition).
  *
  * `operator` is checked against the exact `"and" | "or"` union the type
  * declares, not merely for presence: `applyContactFilter` branches only on
@@ -499,6 +501,20 @@ const isContactFilterShape = (
     const { field } = condition as { field?: unknown }
     return contactFilterFields.safeParse(field).success
   })
+}
+
+/**
+ * A caller who may not view email, phone or WhatsApp ID must not send, copy or
+ * change an audience filter that uses them: dropping those conditions would
+ * silently widen the audience, so the write is refused instead.
+ */
+const assertNoRestrictedContactFilter = (
+  contactFilter: ContactFilterCriteriaInput | null | undefined,
+  canViewEmailAndPhone: boolean,
+): void => {
+  if (usesRestrictedFields(contactFilter, canViewEmailAndPhone)) {
+    throw new BroadcastRestrictedFilterException()
+  }
 }
 
 /** A repeating broadcast cannot be armed without its rule. */
@@ -1126,7 +1142,7 @@ class BroadcastService extends BaseService {
     // `process-broadcast-contacts`) emits no audit record either — so a
     // future schedule currently produces no "launch" entry at any point.
     // Reconstructing launch history from the audit log will miss those.
-    // Run post-commit (mirrors `update`/`updateDraft`/`resendWithPruning`) so
+    // Run post-commit (mirrors `update`/`updateDraft`/`resend`) so
     // the audit enqueue's Redis round-trip never holds the Postgres
     // transaction — and its row locks — open.
     if (input.schedulesType === "now") {
@@ -2177,6 +2193,7 @@ class BroadcastService extends BaseService {
     data: UpdateDraftBroadcastData,
     canViewEmailAndPhone: boolean,
   ) {
+    assertNoRestrictedContactFilter(data.contactFilter, canViewEmailAndPhone)
     const targetMode = resolveBroadcastTargetMode(data.targets)
     const legacyColumns =
       targetMode === "targets"
@@ -2200,11 +2217,7 @@ class BroadcastService extends BaseService {
       subaction: data.subaction,
       targetMode,
       ...legacyColumns,
-      contactFilter:
-        pruneEmailPhoneFilterConditions(
-          data.contactFilter,
-          canViewEmailAndPhone,
-        ) ?? null,
+      contactFilter: data.contactFilter ?? null,
       schedulesType: data.schedulesType,
       // Persist the minute-truncated time the schema validated against.
       schedulesAt: startOfMinute(new Date(data.schedulesAt ?? new Date())),
@@ -2275,10 +2288,8 @@ class BroadcastService extends BaseService {
       sourceName: source.name,
     })
     const contactFilter =
-      pruneEmailPhoneFilterConditions(
-        source.contactFilter as ContactFilterCriteriaInput | null,
-        input.canViewEmailAndPhone,
-      ) ?? null
+      source.contactFilter as ContactFilterCriteriaInput | null
+    assertNoRestrictedContactFilter(contactFilter, input.canViewEmailAndPhone)
 
     const cloned = await db.transaction(async (tx) => {
       const [clone] = await tx
@@ -2450,6 +2461,8 @@ class BroadcastService extends BaseService {
         })
       }
 
+      await this.assertStoredFilterViewable(tx, input)
+
       const write = async (override?: { sendRatePerMinute: number }) => {
         const [updated] = await tx
           .update(broadcastModel)
@@ -2521,6 +2534,40 @@ class BroadcastService extends BaseService {
     return { id: row.id, status }
   }
 
+  /**
+   * A restricted caller may not edit a draft whose stored filter uses fields
+   * they cannot view: the form never shows them, so saving would drop them.
+   * Read under the row lock inside the write's transaction, so an admin adding
+   * a restricted condition cannot slip in between this check and the write.
+   */
+  private async assertStoredFilterViewable(
+    tx: DatabaseClient,
+    input: {
+      workspaceId: string
+      broadcastId: string
+      canViewEmailAndPhone: boolean
+    },
+  ): Promise<void> {
+    if (input.canViewEmailAndPhone) {
+      return
+    }
+    const [stored] = await tx
+      .select({ contactFilter: broadcastModel.contactFilter })
+      .from(broadcastModel)
+      .where(this.draftScope(input.workspaceId, input.broadcastId))
+      .for("update")
+      .limit(1)
+    // No locked row means no filter was judged: the write that follows could
+    // still match a row that became a draft after this read.
+    if (!stored) {
+      throw new ChatbotXException("Broadcast is not a draft")
+    }
+    assertNoRestrictedContactFilter(
+      stored.contactFilter as ContactFilterCriteriaInput | null,
+      input.canViewEmailAndPhone,
+    )
+  }
+
   /** The `updateDraft` write for a repeating broadcast: store the rule first (it locks the series), then the draft, then arm. */
   private async updateRecurringDraft(
     tx: DatabaseClient,
@@ -2556,6 +2603,8 @@ class BroadcastService extends BaseService {
       broadcastId,
       rule: data.recurrence,
     })
+    // The series is locked now; the broadcast row is locked after it.
+    await this.assertStoredFilterViewable(tx, input)
 
     const [updated] = await tx
       .update(broadcastModel)
@@ -3600,10 +3649,10 @@ class BroadcastService extends BaseService {
 
   /**
    * Runs the resend existence/status guards up front so the caller can
-   * safely read `contactFilter` for pruning before the resend write — a
+   * safely read `contactFilter` for the restricted-field check before the resend write — a
    * foreign or soft-deleted id, or a broadcast that isn't sent/failed,
    * throws here instead of the caller processing a row it shouldn't see.
-   * Private: the only caller is `resendWithPruning` below, and a caller
+   * Private: the only caller is `resend` below, and a caller
    * with a pre-loaded row could otherwise bypass this guard entirely.
    */
   private async assertResendable(input: {
@@ -3629,19 +3678,20 @@ class BroadcastService extends BaseService {
 
   /**
    * Clones a `sent`/`failed` broadcast as a new immediately-scheduled one,
-   * pruning the email/phone contact-filter fields the private
-   * `resendBroadcastAction` used to prune inline, so the public API and the
-   * builder UI share one code path (invariant #9). A caller with
-   * `canViewEmailAndPhone: true` (every workspace-token caller, per plan
-   * decision) short-circuits `pruneEmailPhoneFilterConditions` to
-   * `contactFilter ?? undefined` — the persisted filter still needs a
-   * minimal runtime shape-check first because `Broadcast.contactFilter` is
-   * an untyped jsonb column (`unknown`, not `ContactFilterCriteriaInput`).
+   * so the public API and the builder UI share one code path (invariant #9).
+   * A caller without `canViewEmailAndPhone` is refused
+   * (`BroadcastRestrictedFilterException`, 403 `broadcastRestrictedFilter`,
+   * via `usesRestrictedFields`) when the source filter uses a restricted
+   * field, instead of silently dropping it and widening the audience. Every
+   * workspace-token caller has `canViewEmailAndPhone: true` (per plan
+   * decision). The persisted filter still needs a minimal runtime
+   * shape-check because `Broadcast.contactFilter` is an untyped jsonb column
+   * (`unknown`, not `ContactFilterCriteriaInput`).
    * The transaction wraps the insert plus a copy of the source's per-page
    * `BroadcastTarget` rows, so a multi-page broadcast resends to the same
    * pages instead of falling back to the whole channel.
    */
-  async resendWithPruning(input: {
+  async resend(input: {
     workspaceId: string
     id: string
     canViewEmailAndPhone: boolean
@@ -3652,10 +3702,13 @@ class BroadcastService extends BaseService {
     })
 
     const persisted = broadcast.contactFilter as unknown
-    const contactFilter = pruneEmailPhoneFilterConditions(
-      isContactFilterShape(persisted) ? persisted : undefined,
+    assertNoRestrictedContactFilter(
+      persisted as ContactFilterCriteriaInput | null,
       input.canViewEmailAndPhone,
     )
+    const contactFilter = isContactFilterShape(persisted)
+      ? persisted
+      : undefined
 
     const insert = async (
       tx: DatabaseClient,

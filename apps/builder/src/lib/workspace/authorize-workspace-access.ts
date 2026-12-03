@@ -16,6 +16,7 @@ import {
   FILTER_VALUE_LABELS_POST_PATH,
   FILTER_VALUE_LABELS_TOKEN_PATH,
 } from "@/features/contact-filter/lib/api-paths"
+import { CONTACTS_SEARCH_TOKEN_PATH } from "@/features/contacts/lib/api-paths"
 import { CONVERSATIONS_LIST_POST_PATH } from "@/features/conversations/lib/api-paths"
 import {
   POST_FEED_BULK_DELETE_POST_PATH,
@@ -93,6 +94,12 @@ const READ_ONLY_TOKEN_ALLOWED_METHODS = new Set<HTTPMethod>(["GET", "HEAD"])
  *   per entity type, too large for a GET query string. Primary-key lookups
  *   that only read, so the filter's names keep resolving on a trial-expired
  *   workspace. Trial gate only — not reviewed for read_only-token exposure.
+ * - `CONTACTS_SEARCH_TOKEN_PATH` (`/v1/contacts/search`): the same read as
+ *   `GET /v1/contacts` (`contacts.list`), with the long `contactFilter` in
+ *   the body because hundreds of ids do not fit a query string. It applies
+ *   the same caller scope and field pruning, writes nothing, and so is open
+ *   both on a trial-expired workspace and for `read_only` tokens, exactly
+ *   like the GET it mirrors.
  * - `BROADCAST_AUDIENCE_PREVIEW_TOKEN_PATH`
  *   (`/v1/broadcasts/audience/preview`): the audience filter is a JSON
  *   body, so POST. They only select contact inboxes and never write, so they
@@ -127,6 +134,8 @@ const READ_ONLY_TOKEN_ALLOWED_POST_PATHS = new Set<string>([
   ADS_CAMPAIGNS_INSIGHTS_PATH,
   // Tag-id -> name lookup only: a primary-key read, no writes.
   FILTER_VALUE_LABELS_TOKEN_PATH,
+  // `contacts.list` with the filter in the body: the same read, no writes.
+  CONTACTS_SEARCH_TOKEN_PATH,
   // Template previews: reads that use POST for their body.
   "/v1/templates/dependencies-preview",
   "/v1/templates/locked-resources",
@@ -261,6 +270,7 @@ const READ_ONLY_POST_PATHS = new Set<string>([
   CONVERSATIONS_LIST_POST_PATH,
   FILTER_VALUE_LABELS_POST_PATH,
   FILTER_VALUE_LABELS_TOKEN_PATH,
+  CONTACTS_SEARCH_TOKEN_PATH,
   BROADCAST_STOP_TOKEN_PATH,
   MARKETING_MESSAGE_STOP_TOKEN_PATH,
   CONTACT_SCAN_CANCEL_TOKEN_PATH,

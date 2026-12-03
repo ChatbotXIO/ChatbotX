@@ -404,10 +404,10 @@
       "label": "ID contatto"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID specifico della Pagina)",
+      "igsid": "IGSID (ID specifico di Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID utente specifico dell’azienda)",
       "zaloUserId": "ID utente Zalo",
       "telegramChatId": "ID chat Telegram",
       "tiktokUserId": "ID utente TikTok",
@@ -2601,7 +2601,9 @@
         "undo": "Annulla",
         "error": "Questo invio non può più essere modificato"
       }
-    }
+    },
+    "restrictedFilterNote": "Questo pubblico usa condizioni che non hai l'autorizzazione a visualizzare, quindi non puoi salvarlo o inviarlo. Chiedi a un amministratore dell'area di lavoro di modificarlo.",
+    "receiversUnavailable": "Conteggio non disponibile"
   },
   "commentAutomation": {
     "stats": {
@@ -2920,7 +2922,6 @@
     },
     "fieldGroups": {
       "opportunity": "Opportunità",
-      "instagram": "Instagram",
       "analytics": "Analisi",
       "facebookInstagramComment": "Commento Facebook/Instagram",
       "broadcastWhatsapp": "Broadcast (WhatsApp)",
@@ -2997,6 +2998,31 @@
         "has": "Ha",
         "hasNo": "Non ha"
       }
+    },
+    "moreValues": "+{count} altri",
+    "valueExample": "es. {example}",
+    "textList": {
+      "label": "Elenco di ID",
+      "placeholder": "Incolla gli ID, uno per riga o separati da virgole",
+      "placeholderLines": "Incolla gli ID, uno per riga",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# duplicato rimosso} other {# duplicati rimossi}}",
+      "invalid": "{count, plural, one {# non valido} other {# non validi}}",
+      "invalidValues": "Non validi: {values}",
+      "overLimit": "Troppi ID. Il limite è {max} per condizione; rimuovine {extra} per salvare.",
+      "clearAll": "Cancella tutto"
+    },
+    "identifier": {
+      "negativeHint": "Corrispondono anche i contatti senza {field}."
+    },
+    "exactMatch": {
+      "invalid": "{field} non valido.",
+      "variablesNotAllowed": "Le variabili possono essere usate solo in un passaggio Condizione di un flusso.",
+      "tooLong": "Troppo lungo. Il limite è di {max} caratteri."
+    },
+    "restricted": {
+      "value": "Nascosto",
+      "label": "Non hai l'autorizzazione per visualizzare o modificare questa condizione."
     }
   },
   "flows": {

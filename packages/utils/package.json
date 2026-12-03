@@ -39,6 +39,7 @@
     "./post-metrics": "./src/post-metrics.ts",
     "./posting-slots": "./src/posting-slots.ts",
     "./connection": "./src/connection.ts",
+    "./contact-identifier": "./src/contact-identifier.ts",
     "./contact-filter-value-format": "./src/contact-filter-value-format.ts",
     "./conversation": "./src/conversation.ts",
     "./country-currency": "./src/country-currency.ts",

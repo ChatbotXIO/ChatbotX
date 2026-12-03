@@ -1,3 +1,7 @@
+import {
+  type ContactIdentifierFilterField,
+  contactIdentifierFilterFields,
+} from "@chatbotx.io/utils/contact-identifier"
 import { EXTERNAL_REFERENCE_KIND } from "./external-reference-kind"
 
 /**
@@ -17,7 +21,26 @@ export type ContactFilterFieldReference = {
   readonly kind: string
 }
 
+// Channel ids (WhatsApp ID, BSUID, PSID, ...) are third-party ids this product
+// never owns; a numeric PSID must not be mistaken for one of our ids.
+const CHANNEL_IDENTIFIER_REFERENCES = Object.fromEntries(
+  contactIdentifierFilterFields.options.map((field) => [
+    field,
+    { kind: EXTERNAL_REFERENCE_KIND },
+  ]),
+) as Record<
+  ContactIdentifierFilterField,
+  { readonly kind: typeof EXTERNAL_REFERENCE_KIND }
+>
+
 export const CONTACT_FILTER_FIELD_REFERENCE = {
+  ...CHANNEL_IDENTIFIER_REFERENCES,
+  // `contactId` is deliberately absent. `Contact.id` is a global primary key
+  // and every filter query is scoped by the workspace, so in another workspace
+  // an `eq`/`in` on it matches nobody and a `ne`/`notIn` matches everyone: kept
+  // verbatim it never broadens the original meaning. Stripping it would leave a
+  // `{ field, operator }` row with no value (invalid), and dropping a positive
+  // condition would turn "only contact X" into "everyone".
   inbox: { kind: "inbox" },
   tags: { kind: "tag" },
   subscribedToDripCampaign: { kind: "sequence" },

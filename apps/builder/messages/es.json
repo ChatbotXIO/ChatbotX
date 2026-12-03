@@ -886,7 +886,9 @@
         "undo": "Deshacer",
         "error": "Este envío ya no se puede cambiar"
       }
-    }
+    },
+    "restrictedFilterNote": "Esta audiencia usa condiciones que no tienes permiso para ver, por lo que no puedes guardarla ni enviarla. Pide a un administrador del espacio de trabajo que la cambie.",
+    "receiversUnavailable": "Recuento no disponible"
   },
   "commentAutomation": {
     "stats": {
@@ -1205,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "Oportunidad",
-      "instagram": "Instagram",
       "analytics": "Analíticas",
       "facebookInstagramComment": "Facebook/Instagram Comentario",
       "broadcastWhatsapp": "Difusión (WhatsApp)",
@@ -1282,6 +1283,31 @@
         "has": "Tiene",
         "hasNo": "No tiene"
       }
+    },
+    "moreValues": "+{count} más",
+    "valueExample": "p. ej.: {example}",
+    "textList": {
+      "label": "Lista de IDs",
+      "placeholder": "Pega los IDs, uno por línea o separados por comas",
+      "placeholderLines": "Pega los IDs, uno por línea",
+      "count": "{count, plural, one {# ID} other {# IDs}}",
+      "duplicates": "{count, plural, one {# duplicado eliminado} other {# duplicados eliminados}}",
+      "invalid": "{count, plural, one {# no válido} other {# no válidos}}",
+      "invalidValues": "No válidos: {values}",
+      "overLimit": "Demasiados IDs. El límite es {max} por condición; quita {extra} para guardar.",
+      "clearAll": "Borrar todo"
+    },
+    "identifier": {
+      "negativeHint": "Los contactos sin {field} también coinciden."
+    },
+    "exactMatch": {
+      "invalid": "{field} no válido.",
+      "variablesNotAllowed": "Las variables solo se pueden usar en un paso de Condición de un flujo.",
+      "tooLong": "Demasiado largo. El límite es de {max} caracteres."
+    },
+    "restricted": {
+      "value": "Oculto",
+      "label": "No tienes permiso para ver ni cambiar esta condición."
     }
   },
   "channels": {
@@ -1846,10 +1872,10 @@
       "label": "ID del contacto"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID por página)",
+      "igsid": "IGSID (ID por Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID de usuario por empresa)",
       "zaloUserId": "ID de usuario de Zalo",
       "telegramChatId": "ID de chat de Telegram",
       "tiktokUserId": "ID de usuario de TikTok",

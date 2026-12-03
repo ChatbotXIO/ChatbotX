@@ -1,6 +1,7 @@
 "use client"
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
+import { EMAIL_PHONE_FILTER_FIELDS } from "@chatbotx.io/database/queries/contact-filter/permission"
 import { DataTable } from "@chatbotx.io/ui/components/data-table/data-table"
 import { DataTableColumnHeader } from "@chatbotx.io/ui/components/data-table/data-table-column-header"
 import { DataTableSkeleton } from "@chatbotx.io/ui/components/data-table/data-table-skeleton"
@@ -24,7 +25,6 @@ import {
   ContactListFilterPanel,
   useContactFilterQueryState,
 } from "@/features/contact-filter"
-import { EMAIL_PHONE_RESTRICTED_FILTER_FIELDS } from "@/features/contact-filter/lib/restricted-fields"
 import { getUserName } from "../users/schema/resource"
 import { ContactNameCell } from "./components/contact-name-cell"
 import { CONTACTS_DEFAULT_PER_PAGE } from "./constants"
@@ -116,8 +116,7 @@ export function ContactsTable({
     isContactFilterActive,
   )
   const excludedFilterFields = useMemo(
-    () =>
-      canViewEmailAndPhone ? [] : [...EMAIL_PHONE_RESTRICTED_FILTER_FIELDS],
+    () => (canViewEmailAndPhone ? [] : [...EMAIL_PHONE_FILTER_FIELDS]),
     [canViewEmailAndPhone],
   )
 

@@ -6790,10 +6790,10 @@
       "label": "מזהה איש קשר"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (מזהה ייחודי לדף)",
+      "igsid": "IGSID (מזהה ייחודי ל-Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (מזהה משתמש ייחודי לעסק)",
       "zaloUserId": "מזהה משתמש ב-Zalo",
       "telegramChatId": "מזהה צ'אט ב-Telegram",
       "tiktokUserId": "מזהה משתמש ב-TikTok",
@@ -8406,7 +8406,9 @@
         "undo": "ביטול",
         "error": "לא ניתן לשנות את השליחה הזו יותר"
       }
-    }
+    },
+    "restrictedFilterNote": "קהל זה משתמש בתנאים שאין לך הרשאה להציג, ולכן אי אפשר לשמור או לשלוח אותו. בקש ממנהל סביבת העבודה לשנות אותו.",
+    "receiversUnavailable": "הספירה אינה זמינה"
   },
   "commentAutomation": {
     "stats": {
@@ -8725,7 +8727,6 @@
     },
     "fieldGroups": {
       "opportunity": "הזדמנות",
-      "instagram": "Instagram",
       "analytics": "נתונים אנליטיים",
       "facebookInstagramComment": "תגובה ב-Facebook/Instagram",
       "broadcastWhatsapp": "שידור (WhatsApp)",
@@ -8802,6 +8803,31 @@
         "has": "יש",
         "hasNo": "אין"
       }
+    },
+    "moreValues": "+{count} נוספים",
+    "valueExample": "לדוגמה: {example}",
+    "textList": {
+      "label": "רשימת מזהים",
+      "placeholder": "הדביקו מזהים, אחד בכל שורה או מופרדים בפסיקים",
+      "placeholderLines": "הדביקו מזהים, אחד בכל שורה",
+      "count": "{count, plural, one {מזהה #} other {# מזהים}}",
+      "duplicates": "{count, plural, one {# כפילות הוסרה} other {# כפילויות הוסרו}}",
+      "invalid": "{count, plural, one {# לא תקין} other {# לא תקינים}}",
+      "invalidValues": "לא תקינים: {values}",
+      "overLimit": "יותר מדי מזהים. המגבלה היא {max} לכל תנאי; הסירו {extra} כדי לשמור.",
+      "clearAll": "נקה הכול"
+    },
+    "identifier": {
+      "negativeHint": "אנשי קשר ללא {field} יתאימו גם הם."
+    },
+    "exactMatch": {
+      "invalid": "{field} לא תקין.",
+      "variablesNotAllowed": "ניתן להשתמש במשתנים רק בשלב תנאי בתוך זרימה.",
+      "tooLong": "ארוך מדי. המגבלה היא {max} תווים."
+    },
+    "restricted": {
+      "value": "מוסתר",
+      "label": "אין לך הרשאה להציג או לשנות תנאי זה."
     }
   },
   "bookingWebview": {

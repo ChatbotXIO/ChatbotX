@@ -886,7 +886,9 @@
         "undo": "Annuler",
         "error": "Cet envoi ne peut plus être modifié"
       }
-    }
+    },
+    "restrictedFilterNote": "Cette audience utilise des conditions que vous n'avez pas l'autorisation d'afficher ; vous ne pouvez donc ni l'enregistrer ni l'envoyer. Demandez à un administrateur de l'espace de travail de la modifier.",
+    "receiversUnavailable": "Nombre indisponible"
   },
   "commentAutomation": {
     "stats": {
@@ -1205,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "Opportunité",
-      "instagram": "Instagram",
       "analytics": "Analyses",
       "facebookInstagramComment": "Commentaire Facebook/Instagram",
       "broadcastWhatsapp": "Diffusion (WhatsApp)",
@@ -1282,6 +1283,31 @@
         "has": "Possède",
         "hasNo": "Ne possède aucun"
       }
+    },
+    "moreValues": "+{count} de plus",
+    "valueExample": "p. ex. {example}",
+    "textList": {
+      "label": "Liste d'ID",
+      "placeholder": "Collez les ID, un par ligne ou séparés par des virgules",
+      "placeholderLines": "Collez les ID, un par ligne",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# doublon supprimé} other {# doublons supprimés}}",
+      "invalid": "{count, plural, one {# invalide} other {# invalides}}",
+      "invalidValues": "Non valides : {values}",
+      "overLimit": "Trop d'ID. La limite est de {max} par condition ; supprimez-en {extra} pour enregistrer.",
+      "clearAll": "Tout effacer"
+    },
+    "identifier": {
+      "negativeHint": "Les contacts sans {field} correspondent aussi."
+    },
+    "exactMatch": {
+      "invalid": "{field} non valide.",
+      "variablesNotAllowed": "Les variables ne peuvent être utilisées que dans une étape Condition d'un flux.",
+      "tooLong": "Trop long. La limite est de {max} caractères."
+    },
+    "restricted": {
+      "value": "Masqué",
+      "label": "Vous n'avez pas l'autorisation d'afficher ou de modifier cette condition."
     }
   },
   "fields": {
@@ -1689,10 +1715,10 @@
       "label": "Identifiant du contact"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID propre à la Page)",
+      "igsid": "IGSID (ID propre à Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID utilisateur propre à l’entreprise)",
       "zaloUserId": "ID utilisateur Zalo",
       "telegramChatId": "ID de chat Telegram",
       "tiktokUserId": "ID utilisateur TikTok",

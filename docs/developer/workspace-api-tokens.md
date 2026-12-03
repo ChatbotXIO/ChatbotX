@@ -257,7 +257,7 @@ is a breaking change for any existing API-token caller — the public surface
 is under a compatibility guarantee. Instead of deleting the old route
 outright, add it back as a `deprecated: true` alias that delegates to the
 same handler/service call as its canonical sibling (no duplicated business
-logic): see `inboxes.listChannels`, `contacts.search`,
+logic): see `inboxes.listChannels`,
 `contacts.findByCustomField`, `contacts.setCustomFieldLegacy`,
 `contacts.updateLegacy`, `ads.toggleRuleStatus`, `ads.updateRuleLegacy`,
 `botFields.bulkUpdate`, `templateMessages.list`, and `broadcasts.clone` for
@@ -572,8 +572,10 @@ an endpoint's scope.
   - *`GET /v1/broadcasts/{idOrName}/audience` returns full contact PII*
     (email, phone, gender) with no field-level gating, including for a
     `read_only` token — unlike the write paths (`create`/`updateDraft`/
-    `resendWithPruning`), which prune email/phone *filter conditions*
-    through `pruneEmailPhoneFilterConditions` before persisting. This is
+    `resend`/`cloneBroadcast`), which refuse a filter with email/phone
+    (and phone-revealing) *filter conditions* a member without that
+    permission may not use (`BroadcastRestrictedFilterException`, 403
+    `broadcastRestrictedFilter`, via `usesRestrictedFields`). This is
     deliberate, not an oversight: minting any workspace token already
     requires workspace superAdmin, who has full contact PII in the UI
     regardless. A `read_only` `broadcasts` token is still, in effect, a bulk

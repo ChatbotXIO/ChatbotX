@@ -67,6 +67,19 @@ describe("contactFilterParentsOf (shared with the uninstall probe)", () => {
     expect(parents.some((parent) => parent.resourceId === "12345")).toBe(false)
   })
 
+  test("channel ids and contactId never name a copied parent", () => {
+    expect(
+      contactFilterParentsOf({
+        operator: "and",
+        conditions: [
+          { field: "messengerPsid", operator: "eq", value: "6012345678901234" },
+          { field: "whatsappId", operator: "in", value: ["84912345678"] },
+          { field: "contactId", operator: "in", value: ["123456789"] },
+        ],
+      }),
+    ).toEqual([])
+  })
+
   test("a null or malformed filter has no parents", () => {
     expect(contactFilterParentsOf(null)).toEqual([])
     expect(contactFilterParentsOf({ conditions: "x" })).toEqual([])

@@ -928,7 +928,9 @@
         "undo": "Undo",
         "error": "This run can no longer be changed"
       }
-    }
+    },
+    "restrictedFilterNote": "This audience uses conditions you do not have permission to view, so you cannot save or send it. Ask a workspace admin to change it.",
+    "receiversUnavailable": "Count unavailable"
   },
   "commentAutomation": {
     "stats": {
@@ -1247,7 +1249,6 @@
     },
     "fieldGroups": {
       "opportunity": "Opportunity",
-      "instagram": "Instagram",
       "analytics": "Analytics",
       "facebookInstagramComment": "Facebook/Instagram Comment",
       "broadcastWhatsapp": "Broadcast (WhatsApp)",
@@ -1324,6 +1325,31 @@
         "has": "Has",
         "hasNo": "Has no"
       }
+    },
+    "moreValues": "+{count} more",
+    "valueExample": "e.g. {example}",
+    "textList": {
+      "label": "List of IDs",
+      "placeholder": "Paste IDs, one per line or separated by commas",
+      "placeholderLines": "Paste IDs, one per line",
+      "count": "{count, plural, one {# ID} other {# IDs}}",
+      "duplicates": "{count, plural, one {# duplicate removed} other {# duplicates removed}}",
+      "invalid": "{count, plural, one {# invalid} other {# invalid}}",
+      "invalidValues": "Not valid: {values}",
+      "overLimit": "Too many IDs. The limit is {max} per condition; remove {extra} to save.",
+      "clearAll": "Clear all"
+    },
+    "identifier": {
+      "negativeHint": "Contacts without a {field} also match."
+    },
+    "exactMatch": {
+      "invalid": "Not a valid {field}.",
+      "variablesNotAllowed": "Variables can only be used in a flow Condition step.",
+      "tooLong": "Too long. The limit is {max} characters."
+    },
+    "restricted": {
+      "value": "Hidden",
+      "label": "You do not have permission to view or change this condition."
     }
   },
   "channels": {
@@ -1897,10 +1923,10 @@
       "label": "Contact ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (Page-Scoped ID)",
+      "igsid": "IGSID (Instagram-Scoped ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (Business-Scoped User ID)",
       "zaloUserId": "Zalo User ID",
       "lineUserId": "LINE User ID",
       "telegramChatId": "Telegram Chat ID",
