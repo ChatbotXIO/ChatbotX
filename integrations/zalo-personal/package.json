@@ -10,7 +10,9 @@
     "@chatbotx.io/logger": "workspace:*",
     "@chatbotx.io/sdk": "workspace:*",
     "@chatbotx.io/utils": "workspace:*",
+    "https-proxy-agent": "catalog:",
     "image-size": "catalog:",
+    "undici": "catalog:",
     "zca-js": "catalog:",
     "zod": "catalog:"
   },

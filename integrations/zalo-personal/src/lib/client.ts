@@ -1,6 +1,7 @@
 import { type API, type Credentials, Zalo } from "zca-js"
 import type { ZaloPersonalAuthValue } from "../schema"
 import { toZaloPersonalLoginError } from "./error-mapper"
+import { resolveZaloProxyOptions } from "./proxy"
 import { readZaloPersonalSession } from "./session"
 
 /**
@@ -24,10 +25,17 @@ const sessionFingerprint = (auth: ZaloPersonalAuthValue): string =>
 
 /**
  * `zca-js` client options. `checkUpdate` would call npm on every login and
- * `logging` writes to `console`; neither belongs in a server.
+ * `logging` writes to `console`; neither belongs in a server. Every client
+ * (QR login, stored-session login, its API calls and listener socket) goes
+ * through `ZALO_PERSONAL_PROXY_URL` when it is set.
  */
 export const createZaloClient = (): Zalo =>
-  new Zalo({ selfListen: true, checkUpdate: false, logging: false })
+  new Zalo({
+    selfListen: true,
+    checkUpdate: false,
+    logging: false,
+    ...resolveZaloProxyOptions(),
+  })
 
 /** Logs in with the stored session, without the per-process cache. */
 export const loginWithSession = async (

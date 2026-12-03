@@ -179,7 +179,9 @@ export function ZaloPersonalQrDialog({
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-3">
-          <div className="flex size-56 items-center justify-center rounded-md border bg-white p-2">
+          {/* The QR needs a white box in both themes, so its text gets fixed
+              dark colours: the theme's own are pale in dark mode. */}
+          <div className="flex size-56 items-center justify-center rounded-md border bg-white p-2 text-neutral-900">
             {login?.status === "qr" && login.qrImage ? (
               // biome-ignore lint/performance/noImgElement: a data URL, nothing for next/image to optimize
               <img
@@ -256,9 +258,7 @@ function QrPlaceholder({
   const t = useTranslations()
   if (finishedMessage) {
     return (
-      <p className="text-center text-muted-foreground text-sm">
-        {finishedMessage}
-      </p>
+      <p className="text-center text-neutral-500 text-sm">{finishedMessage}</p>
     )
   }
   if (status === "scanned") {
@@ -271,7 +271,7 @@ function QrPlaceholder({
     )
   }
   return (
-    <div className="flex flex-col items-center gap-2 text-muted-foreground text-sm">
+    <div className="flex flex-col items-center gap-2 text-neutral-500 text-sm">
       <Loader2Icon className="animate-spin" />
       {t("zaloPersonal.qr.preparing")}
     </div>
