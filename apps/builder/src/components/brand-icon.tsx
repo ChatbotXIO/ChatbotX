@@ -27,6 +27,9 @@ export const BrandIcon = ({
     return <div className={cn(className, "h-8 w-auto")} />
   }
 
+  // Default icon is a black glyph (needs inverting on dark); a tenant-uploaded
+  // favicon is full-colour and must keep its own pixels.
+  const invertFavicon = faviconUrl.endsWith("/brand/icon_black.svg")
   const logoUrl = currentTheme === "dark" ? logoLightUrl : logoDarkUrl
 
   // Tenant logos are uploads of any size and aspect ratio, sized here by CSS
@@ -41,7 +44,7 @@ export const BrandIcon = ({
         alt={alt}
         className={cn(
           className,
-          "brand-expanded h-8 w-auto group-data-[collapsible=icon]:hidden",
+          "brand-expanded h-8 w-auto max-w-40 object-contain object-left group-data-[collapsible=icon]:hidden",
         )}
         height={32}
         src={logoUrl}
@@ -53,7 +56,8 @@ export const BrandIcon = ({
         alt={alt}
         className={cn(
           className,
-          "brand-collapsed hidden h-8 w-(--sidebar-width-icon) group-data-[collapsible=icon]:block dark:invert",
+          "brand-collapsed hidden size-8 rounded-md object-contain group-data-[collapsible=icon]:block",
+          invertFavicon && "dark:invert",
         )}
         height={32}
         loading="eager"
