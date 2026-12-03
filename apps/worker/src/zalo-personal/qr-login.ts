@@ -12,7 +12,10 @@ import {
   runZaloQrLogin,
   ZaloQrLoginError,
 } from "@chatbotx.io/integration-zalo-personal/runtime"
+import type { LowJobZaloPersonalQrLogin } from "@chatbotx.io/worker-config"
+import { DelayedError, type Job } from "bullmq"
 import { normalizeError } from "universal-error-normalizer"
+import { env } from "../env"
 import { logger } from "../lib/logger"
 
 /** How often a running login checks whether the user cancelled it. */
@@ -164,5 +167,51 @@ export const processZaloPersonalQrLogin = async (
   } finally {
     clearInterval(cancelPoll)
     activeLogins.delete(controller)
+  }
+}
+
+/** How long a login waits when this process already runs its share. */
+const QR_LOGIN_DEFER_MS = 5000
+
+/** Logins this process has taken on, counted before their first await. */
+let runningLogins = 0
+
+/**
+ * Runs one QR login as a `low` job. A login waits minutes on a person, so a
+ * process runs at most `ZALO_PERSONAL_QR_CONCURRENCY` of them and parks the
+ * next one in the delayed set: logins never fill the slots that receipts,
+ * echoes and media backfills share. Parking needs the worker's lock `token`;
+ * without one the login runs.
+ */
+export const runZaloPersonalQrLoginJob = async (
+  job: Pick<Job, "moveToDelayed">,
+  token: string | undefined,
+  data: LowJobZaloPersonalQrLogin["data"],
+): Promise<void> => {
+  if (runningLogins >= env.ZALO_PERSONAL_QR_CONCURRENCY && token) {
+    await job.moveToDelayed(Date.now() + QR_LOGIN_DEFER_MS, token)
+    throw new DelayedError()
+  }
+  runningLogins += 1
+  try {
+    const session = await zaloPersonalQrSessionStore.getById(data.sessionId)
+    if (!session) {
+      // Expired, or the builder writes to another Redis (REDIS_CACHE_URL).
+      logger.warn(
+        { sessionId: data.sessionId },
+        "Zalo personal QR login session not found",
+      )
+      return
+    }
+    if (session.workspaceId !== data.workspaceId) {
+      logger.warn(
+        { sessionId: data.sessionId, workspaceId: data.workspaceId },
+        "Zalo personal QR login job names another workspace",
+      )
+      return
+    }
+    await processZaloPersonalQrLogin(data.sessionId)
+  } finally {
+    runningLogins -= 1
   }
 }

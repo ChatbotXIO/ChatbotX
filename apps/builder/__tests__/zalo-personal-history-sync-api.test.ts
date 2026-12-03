@@ -24,9 +24,7 @@ vi.mock("@chatbotx.io/business/audit", () => ({
   auditService: { record: mocks.record },
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
-  ZaloPersonalJobAction: {},
-  zaloPersonalQrLoginJobId: vi.fn(),
-  zaloPersonalQueue: {},
+  enqueueZaloPersonalQrLogin: vi.fn(),
 }))
 vi.mock("@/features/channel-connect/lib/resolve-connect-owner", () => ({
   resolveConnectOwnerId: vi.fn(),

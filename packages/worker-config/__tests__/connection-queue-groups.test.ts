@@ -149,7 +149,6 @@ describe("getRedisConnection queue-group routing", () => {
       contactInfoCapture: "bulk",
       postPublish: "bulk",
       channelPostExport: "bulk",
-      zaloPersonal: "hot",
       temporaryFileDelivery: "bulk",
     })
   })

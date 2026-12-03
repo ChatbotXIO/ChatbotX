@@ -13,11 +13,7 @@ import {
 import type { UserModel } from "@chatbotx.io/database/types"
 import type { ZaloPersonalAuthValue } from "@chatbotx.io/integration-zalo-personal"
 import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
-import {
-  ZaloPersonalJobAction,
-  zaloPersonalQrLoginJobId,
-  zaloPersonalQueue,
-} from "@chatbotx.io/worker-config"
+import { enqueueZaloPersonalQrLogin } from "@chatbotx.io/worker-config"
 import { resolveConnectOwnerId } from "@/features/channel-connect/lib/resolve-connect-owner"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { integrations } from "@/integration"
@@ -123,11 +119,10 @@ export async function startZaloPersonalQrLogin(props: {
     workspaceId: props.workspaceId,
     userId: actorUserId,
   })
-  await zaloPersonalQueue.add(
-    ZaloPersonalJobAction.qrLogin,
-    { type: ZaloPersonalJobAction.qrLogin, data: { sessionId: session.id } },
-    { jobId: zaloPersonalQrLoginJobId(session.id) },
-  )
+  await enqueueZaloPersonalQrLogin({
+    sessionId: session.id,
+    workspaceId: props.workspaceId,
+  })
   return toQrLoginResource(session)
 }
 
