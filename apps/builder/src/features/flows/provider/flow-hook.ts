@@ -4,7 +4,6 @@ import { useCallback, useMemo } from "react"
 import type { FlowVersionResource } from "@/features/flow-versions/schema/resource"
 import { useWorkspaceId } from "@/hooks/routing"
 import { orpc } from "@/lib/orpc/query"
-import { maxPerPage } from "@/lib/shared-request"
 
 export type FlowStateFilter = {
   startType?: string
@@ -18,9 +17,11 @@ export const useFlows = (
 ) =>
   useQuery(
     orpc.flowsAPI.privateListFlowsAPI.queryOptions({
+      // No `page`/`perPage`: the server then returns every flow in one call.
+      // A large `perPage` is capped at 50, which hid the remaining flows from
+      // every flow picker.
       input: {
         workspaceId: workspaceId ?? "",
-        perPage: maxPerPage,
         active: true,
         ...options?.filter,
       },
