@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   info: vi.fn(),
   listDueDeletedUserIds: vi.fn(),
   purgeDeletedUser: vi.fn(),
+  requestTenantSubAccountDeletions: vi.fn(),
   runExclusive: vi.fn(
     async ({ fn }: { fn: () => Promise<void> }) => await fn(),
   ),
@@ -15,6 +16,7 @@ vi.mock("@chatbotx.io/business", () => ({
   userService: {
     listDueDeletedUserIds: mocks.listDueDeletedUserIds,
     purgeDeletedUser: mocks.purgeDeletedUser,
+    requestTenantSubAccountDeletions: mocks.requestTenantSubAccountDeletions,
   },
 }))
 vi.mock("@chatbotx.io/logger", () => ({
@@ -37,9 +39,34 @@ const { purgeDeletedUsers } = await import(
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.listDueDeletedUserIds.mockResolvedValue([])
+  mocks.requestTenantSubAccountDeletions.mockResolvedValue(0)
 })
 
 describe("purgeDeletedUsers", () => {
+  test("schedules tenant sub-accounts before listing due users", async () => {
+    mocks.requestTenantSubAccountDeletions.mockResolvedValue(2)
+
+    await purgeDeletedUsers()
+
+    expect(mocks.requestTenantSubAccountDeletions).toHaveBeenCalledWith({
+      limit: 100,
+    })
+    expect(
+      mocks.requestTenantSubAccountDeletions.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.listDueDeletedUserIds.mock.invocationCallOrder[0])
+  })
+
+  test("still purges due users when the sub-account cascade throws", async () => {
+    mocks.requestTenantSubAccountDeletions.mockRejectedValue(new Error("boom"))
+    mocks.listDueDeletedUserIds.mockResolvedValue(["user-1"])
+    mocks.purgeDeletedUser.mockResolvedValue("deleted")
+
+    await purgeDeletedUsers()
+
+    expect(mocks.purgeDeletedUser).toHaveBeenCalledWith("user-1")
+    expect(mocks.error).toHaveBeenCalled()
+  })
+
   test("purges a bounded batch and records completed work", async () => {
     mocks.listDueDeletedUserIds.mockResolvedValue(["user-1", "user-2"])
     mocks.purgeDeletedUser

@@ -5,6 +5,7 @@ import {
   db,
   eq,
   isNull,
+  ne,
   notExists,
   sql,
 } from "../../client"
@@ -155,5 +156,38 @@ export const workspaceRepository = {
       .from(workspaceModel)
       .where(eq(workspaceModel.ownerId, input.ownerId))
       .orderBy(asc(workspaceModel.id))
+  },
+
+  /**
+   * Workspaces owned by the sub-accounts (users of the tenant) of a reseller,
+   * excluding the reseller's own. Deleting the reseller schedules all of them.
+   * Returns a page plus the total in one query.
+   */
+  async listTenantSubAccountWorkspaces(
+    input: { limit: number; resellerId: string; tenantId: string },
+    tx: DatabaseClient = db,
+  ): Promise<{
+    total: number
+    workspaces: Array<{ id: string; name: string }>
+  }> {
+    const rows = await tx
+      .select({
+        id: workspaceModel.id,
+        name: workspaceModel.name,
+        total: sql<number>`count(*) over()`.mapWith(Number),
+      })
+      .from(workspaceModel)
+      .where(
+        and(
+          eq(workspaceModel.tenantId, input.tenantId),
+          ne(workspaceModel.ownerId, input.resellerId),
+        ),
+      )
+      .orderBy(asc(workspaceModel.id))
+      .limit(input.limit)
+    return {
+      total: rows[0]?.total ?? 0,
+      workspaces: rows.map(({ id, name }) => ({ id, name })),
+    }
   },
 }

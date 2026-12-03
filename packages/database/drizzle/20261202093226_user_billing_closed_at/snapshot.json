@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "709da2bb-4f4f-4d82-b33a-c004c805f992",
+  "prevIds": [
+    "d51639a9-7682-4898-8ccf-33f3d31f2824"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "billingClosedAt"
+      ],
+      "writes": [
+        "s|col|public.User.billingClosedAt",
+        "n|col|public.User.billingClosedAt",
+        "e|col|public.User.billingClosedAt"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "User",
+        "name": "billingClosedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

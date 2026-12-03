@@ -1,0 +1,56 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0ff23baa-a39c-437c-b152-d2ab91974d78",
+  "prevIds": [
+    "709da2bb-4f4f-4d82-b33a-c004c805f992"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Account",
+        "Account_tenantId_idx"
+      ],
+      "writes": [
+        "s|idx|public.Account_tenantId_idx",
+        "n|idx|public.Account_tenantId_idx",
+        "e|idx|public.Account_tenantId_idx",
+        "n|rel|public.Account_tenantId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.Account",
+        "n|sch|public",
+        "n|col|public.Account.tenantId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Account",
+        "name": "Account_tenantId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenantId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

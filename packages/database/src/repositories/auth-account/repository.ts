@@ -45,6 +45,15 @@ class AuthAccountRepository {
       .set({ accessToken: null, idToken: null, refreshToken: null })
       .where(eq(accountModel.userId, userId))
   }
+
+  /**
+   * Removes every linked account of a user. Needed before deleting a reseller's
+   * `Tenant`: `Account.tenantId` is `restrict`, and the owner's older accounts
+   * may still carry the reseller tenant id.
+   */
+  async deleteByUserId(userId: string, tx: DatabaseClient = db): Promise<void> {
+    await tx.delete(accountModel).where(eq(accountModel.userId, userId))
+  }
 }
 
 export const authAccountRepository = new AuthAccountRepository()

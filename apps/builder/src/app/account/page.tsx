@@ -1,3 +1,4 @@
+import { userService } from "@chatbotx.io/business"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { ArrowLeftIcon } from "lucide-react"
 import Link from "next/link"
@@ -19,10 +20,16 @@ export default async function AccountPage() {
   const { user } = userAndWorkspaces
   enforcePasswordCurrent(user)
 
-  const ownedWorkspaces = getOwnedWorkspaces({
+  const ownWorkspaces = getOwnedWorkspaces({
     allWorkspaceMembers: userAndWorkspaces.allWorkspaceMembers,
     userId: user.id,
   })
+
+  const { isReseller, ownedWorkspaces, totalWorkspaces } =
+    await userService.getAccountDeletionOverview({
+      ownWorkspaces,
+      userId: user.id,
+    })
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-8">
@@ -70,12 +77,21 @@ export default async function AccountPage() {
           <div className="space-y-1">
             <h2 className="font-semibold text-lg">{t("dangerZone.title")}</h2>
             <p className="text-muted-foreground text-sm">
-              {t("dangerZone.description", { count: ownedWorkspaces.length })}
+              {t(
+                isReseller
+                  ? "dangerZone.resellerDescription"
+                  : "dangerZone.description",
+                { count: totalWorkspaces },
+              )}
             </p>
           </div>
           <Card className="border-destructive/40">
             <CardContent className="pt-6">
-              <DeleteAccountDialog ownedWorkspaces={ownedWorkspaces} />
+              <DeleteAccountDialog
+                isReseller={isReseller}
+                ownedWorkspaces={ownedWorkspaces}
+                totalWorkspaces={totalWorkspaces}
+              />
             </CardContent>
           </Card>
         </section>

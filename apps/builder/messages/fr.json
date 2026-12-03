@@ -12654,7 +12654,10 @@
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Espaces de travail qui seront supprimés",
+    "moreWorkspaces": "et {count} autres",
     "noWorkspaces": "Vous ne possédez aucun espace de travail.",
     "warningGracePeriod": "La suppression commence après un délai de grâce de 24 heures.",
     "warningIrreversible": "Cette action est irréversible.",
@@ -12663,7 +12666,6 @@
     "confirmationLabel": "Confirmation",
     "confirmationHint": "Saisissez <code>DELETE</code> pour confirmer.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Annuler",
     "backToSignIn": "Retour à la connexion",
@@ -12682,6 +12684,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },

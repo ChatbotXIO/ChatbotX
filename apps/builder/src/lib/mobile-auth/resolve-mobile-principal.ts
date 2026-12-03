@@ -85,6 +85,7 @@ export const toSessionUser = (
   user: UserModel & Partial<UserSecretColumns>,
 ): SessionUser => {
   const {
+    billingClosedAt: _billingClosedAt,
     connectionAuthorizations: _connectionAuthorizations,
     deletionRequestedAt: _deletionRequestedAt,
     scheduledDeletionAt: _scheduledDeletionAt,

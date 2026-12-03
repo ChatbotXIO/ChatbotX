@@ -76,7 +76,6 @@ const LEGACY_UNINDEXED_FKS = [
   "AppointmentCalendarReminder:flowId",
   "AppointmentReminderDispatch:workspaceId",
   "AppointmentReminderDispatch:reminderConfigId",
-  "Account:tenantId",
   "Invitation:workspaceId",
   "Invitation:invitedBy",
   "AutomatedResponse:folderId",

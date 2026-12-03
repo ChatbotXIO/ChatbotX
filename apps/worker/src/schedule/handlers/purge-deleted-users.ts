@@ -28,6 +28,22 @@ export async function purgeDeletedUsers(): Promise<void> {
       timeoutInSeconds: LOCK_TTL_SECONDS,
       retryTimeoutInSeconds: LOCK_ACQUIRE_RETRY_SECONDS,
       fn: async () => {
+        try {
+          const cascaded = await userService.requestTenantSubAccountDeletions({
+            limit: BATCH_SIZE,
+          })
+          if (cascaded > 0) {
+            log.info(
+              { cascaded },
+              "purgeDeletedUsers: scheduled tenant sub-accounts for deletion",
+            )
+          }
+        } catch (error) {
+          log.error(
+            { err: error },
+            "purgeDeletedUsers: tenant sub-account cascade failed",
+          )
+        }
         const userIds = await userService.listDueDeletedUserIds({
           limit: BATCH_SIZE,
         })

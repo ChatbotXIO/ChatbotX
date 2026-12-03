@@ -7,10 +7,14 @@ type OwnedWorkspace = {
   name: string
 }
 
+const VISIBLE_WORKSPACES = 3
+
 export const OwnedWorkspaceList = ({
   ownedWorkspaces,
+  totalWorkspaces,
 }: {
   ownedWorkspaces: OwnedWorkspace[]
+  totalWorkspaces: number
 }) => {
   const t = useTranslations("accountDeletion")
 
@@ -20,13 +24,13 @@ export const OwnedWorkspaceList = ({
         <h2 className="font-medium text-sm" id="owned-workspaces-title">
           {t("workspacesTitle")}
         </h2>
-        <Badge variant="secondary">{ownedWorkspaces.length}</Badge>
+        <Badge variant="secondary">{totalWorkspaces}</Badge>
       </div>
-      {ownedWorkspaces.length === 0 ? (
+      {totalWorkspaces === 0 ? (
         <p className="text-muted-foreground text-sm">{t("noWorkspaces")}</p>
       ) : (
-        <ul className="max-h-48 space-y-2 overflow-y-auto">
-          {ownedWorkspaces.map((workspace) => (
+        <ul className="space-y-2">
+          {ownedWorkspaces.slice(0, VISIBLE_WORKSPACES).map((workspace) => (
             <li
               className="flex items-center gap-3 rounded-md border p-3"
               key={workspace.id}
@@ -40,6 +44,13 @@ export const OwnedWorkspaceList = ({
               <span className="truncate text-sm">{workspace.name}</span>
             </li>
           ))}
+          {totalWorkspaces > VISIBLE_WORKSPACES ? (
+            <li className="px-1 text-muted-foreground text-sm">
+              {t("moreWorkspaces", {
+                count: totalWorkspaces - VISIBLE_WORKSPACES,
+              })}
+            </li>
+          ) : null}
         </ul>
       )}
     </section>

@@ -15,11 +15,15 @@ import { AccountDeletionDetails } from "./account-deletion-details"
 import { AccountDeletionForm } from "./account-deletion-form"
 
 type DeleteAccountDialogProps = {
+  isReseller: boolean
   ownedWorkspaces: { id: string; name: string }[]
+  totalWorkspaces: number
 }
 
 export const DeleteAccountDialog = ({
+  isReseller,
   ownedWorkspaces,
+  totalWorkspaces,
 }: DeleteAccountDialogProps) => {
   const t = useTranslations("account")
   const [open, setOpen] = useState(false)
@@ -46,12 +50,16 @@ export const DeleteAccountDialog = ({
           </Button>
         }
       />
-      <DialogContent className="max-w-lg" showCloseButton={!isSubmitting}>
+      <DialogContent className="sm:max-w-2xl" showCloseButton={!isSubmitting}>
         <DialogHeader>
           <DialogTitle>{t("dangerZone.title")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-6">
-          <AccountDeletionDetails ownedWorkspaces={ownedWorkspaces} />
+          <AccountDeletionDetails
+            isReseller={isReseller}
+            ownedWorkspaces={ownedWorkspaces}
+            totalWorkspaces={totalWorkspaces}
+          />
           <Separator />
           <AccountDeletionForm
             onCancel={() => setOpen(false)}
