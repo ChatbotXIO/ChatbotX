@@ -526,18 +526,6 @@ class UserService extends BaseService {
     const deletionRequestedAt = user.deletionRequestedAt
 
     try {
-      // Billing lives in the enterprise control plane. Purging first would
-      // leave the subscription charging a deleted user, and would cascade away
-      // the usage and the reseller's Stripe key needed to close it.
-      if (isCloud() && !user.billingClosedAt) {
-        await this.requestBillingClosure(userId, { purgeDue: true })
-        await userRepository.postponePurge({
-          userId,
-          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
-        })
-        return "pending"
-      }
-
       const ownedWorkspaces = await workspaceRepository.listByOwner({
         ownerId: userId,
       })
@@ -578,6 +566,21 @@ class UserService extends BaseService {
       }
 
       if (!(await this.drainUserReferences(userId))) {
+        await userRepository.postponePurge({
+          userId,
+          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
+        })
+        return "pending"
+      }
+
+      // Billing lives in the enterprise control plane. Purging first would
+      // leave the subscription charging a deleted user, and would cascade away
+      // the usage and the reseller's Stripe key needed to close it. This runs
+      // after every other gate: the stamp is kept once written, so stamping
+      // earlier would let a subscription created while those gates postpone
+      // the purge (hours or days) survive the delete.
+      if (isCloud() && !user.billingClosedAt) {
+        await this.requestBillingClosure(userId, { purgeDue: true })
         await userRepository.postponePurge({
           userId,
           until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),

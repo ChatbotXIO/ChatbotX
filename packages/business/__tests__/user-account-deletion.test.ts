@@ -695,7 +695,8 @@ describe("account deletion billing closure", () => {
       ...dueUser,
       billingClosedAt: null,
     } as never)
-    const listByOwner = vi.spyOn(workspaceRepository, "listByOwner")
+    vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
+    vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
     const deleteIfDue = vi.spyOn(userRepository, "deleteIfDue")
 
     await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
@@ -711,8 +712,22 @@ describe("account deletion billing closure", () => {
       userId: "user-1",
       until: new Date("2026-11-12T13:00:00.000Z"),
     })
-    expect(listByOwner).not.toHaveBeenCalled()
     expect(deleteIfDue).not.toHaveBeenCalled()
+  })
+
+  test("on cloud, does not request the billing stamp while another purge gate is pending", async () => {
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "cloud")
+    vi.spyOn(userService, "findById").mockResolvedValue({
+      ...dueUser,
+      billingClosedAt: null,
+    } as never)
+    vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
+    vi.spyOn(userService, "drainUserReferences").mockResolvedValue(false)
+
+    await expect(userService.purgeDeletedUser(dueUser.id)).resolves.toBe(
+      "pending",
+    )
+    expect(quotaQueue.add).not.toHaveBeenCalled()
   })
 
   test("on cloud, purges once billing is closed", async () => {
