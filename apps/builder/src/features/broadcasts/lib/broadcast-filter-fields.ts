@@ -7,7 +7,7 @@ import {
   contactFilterFields,
   requiresRecentInteractionWindow,
 } from "@chatbotx.io/database/partials"
-import { EMAIL_PHONE_RESTRICTED_FILTER_FIELDS } from "@/features/contact-filter/lib/restricted-fields"
+import { EMAIL_PHONE_FILTER_FIELDS } from "@chatbotx.io/database/queries/contact-filter/permission"
 
 const CHANNEL_SCOPED_EXCLUDED_FIELDS = [
   contactFilterFields.enum.currentChannel,
@@ -32,6 +32,19 @@ const isTemplateMessageSubaction = (
   subaction: BroadcastSubaction | null | undefined,
 ): boolean => (subaction ? TEMPLATE_MESSAGE_SUBACTIONS.has(subaction) : false)
 
+const NO_RESTRICTED_FIELDS: ContactFilterField[] = []
+const RESTRICTED_FIELDS: ContactFilterField[] = [...EMAIL_PHONE_FILTER_FIELDS]
+
+/**
+ * The filter fields a member without email/phone permission may not use. They
+ * are hidden from the condition picker, and a stored condition on one is shown
+ * locked (the broadcast service refuses to save or send it).
+ */
+export const getBroadcastRestrictedFilterFields = (
+  canViewEmailAndPhone = true,
+): ContactFilterField[] =>
+  canViewEmailAndPhone ? NO_RESTRICTED_FIELDS : RESTRICTED_FIELDS
+
 export const getBroadcastExcludedFilterFields = ({
   channel,
   canViewEmailAndPhone = true,
@@ -41,9 +54,8 @@ export const getBroadcastExcludedFilterFields = ({
   canViewEmailAndPhone?: boolean
   subaction?: BroadcastSubaction | null
 } = {}): ContactFilterField[] => {
-  const permissionExcludedFields = canViewEmailAndPhone
-    ? []
-    : [...EMAIL_PHONE_RESTRICTED_FILTER_FIELDS]
+  const permissionExcludedFields =
+    getBroadcastRestrictedFilterFields(canViewEmailAndPhone)
 
   if (!channel || channel === channelTypes.enum.omnichannel) {
     return permissionExcludedFields

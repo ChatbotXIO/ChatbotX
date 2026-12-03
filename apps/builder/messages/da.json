@@ -886,7 +886,9 @@
         "undo": "Fortryd",
         "error": "Denne udsendelse kan ikke længere ændres"
       }
-    }
+    },
+    "restrictedFilterNote": "Denne målgruppe bruger betingelser, du ikke har tilladelse til at se, så du kan ikke gemme eller sende den. Bed en administrator af arbejdsområdet om at ændre den.",
+    "receiversUnavailable": "Antal er ikke tilgængeligt"
   },
   "commentAutomation": {
     "stats": {
@@ -1205,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "Salgsmulighed",
-      "instagram": "Instagram",
       "analytics": "Analyse",
       "facebookInstagramComment": "Facebook-/Instagram-kommentar",
       "broadcastWhatsapp": "Udsendelse (WhatsApp)",
@@ -1282,6 +1283,31 @@
         "has": "Har",
         "hasNo": "Har ingen"
       }
+    },
+    "moreValues": "+{count} flere",
+    "valueExample": "f.eks. {example}",
+    "textList": {
+      "label": "Liste over ID'er",
+      "placeholder": "Indsæt ID'er, ét pr. linje eller adskilt med komma",
+      "placeholderLines": "Indsæt ID'er, ét pr. linje",
+      "count": "{count, plural, one {# ID} other {# ID'er}}",
+      "duplicates": "{count, plural, one {# dublet fjernet} other {# dubletter fjernet}}",
+      "invalid": "{count, plural, one {# ugyldig} other {# ugyldige}}",
+      "invalidValues": "Ugyldige: {values}",
+      "overLimit": "For mange ID'er. Grænsen er {max} pr. betingelse; fjern {extra} for at gemme.",
+      "clearAll": "Ryd alle"
+    },
+    "identifier": {
+      "negativeHint": "Kontakter uden {field} matcher også."
+    },
+    "exactMatch": {
+      "invalid": "Ugyldig {field}.",
+      "variablesNotAllowed": "Variabler kan kun bruges i et flows betingelsestrin.",
+      "tooLong": "For lang. Grænsen er {max} tegn."
+    },
+    "restricted": {
+      "value": "Skjult",
+      "label": "Du har ikke tilladelse til at se eller ændre denne betingelse."
     }
   },
   "fields": {
@@ -1689,10 +1715,10 @@
       "label": "Kontakt Id"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (sidebaseret ID)",
+      "igsid": "IGSID (Instagram-baseret ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (virksomhedsbaseret bruger-ID)",
       "zaloUserId": "Zalo Bruger-ID",
       "telegramChatId": "Telegram Chat-ID",
       "tiktokUserId": "TikTok Bruger-ID",

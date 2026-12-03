@@ -103,6 +103,7 @@ vi.mock("@chatbotx.io/database/queries", () => ({
   buildContactInboxContactFilterSQL: vi.fn(),
   contactInboxInteractedWithin24hSQL: vi.fn(),
   pruneEmailPhoneFilterConditions: vi.fn(),
+  usesRestrictedFields: vi.fn(() => false),
 }))
 
 vi.mock("@chatbotx.io/database/utils", () => ({
@@ -286,7 +287,7 @@ describe("promoteAfterPrepare", () => {
   })
 
   test("returns false when the epoch CAS loses the race (resumeCount moved on)", async () => {
-    updateReturning.mockReturnValue([])
+    updateReturning.mockReturnValue(false)
 
     const result = await broadcastService.promoteAfterPrepare({
       broadcastId: "b-1",

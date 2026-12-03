@@ -1,4 +1,7 @@
 import { formFieldTypes } from "@chatbotx.io/database/partials"
+import { channelTypes } from "@chatbotx.io/utils/channel"
+import { MAX_EXACT_MATCH_LIST_VALUES } from "@chatbotx.io/utils/contact-filter-value-format"
+import { contactIdentifierNormalizations } from "@chatbotx.io/utils/contact-identifier"
 import { z } from "zod"
 import { CONTACT_FILTER_SURFACES } from "./definitions"
 
@@ -39,6 +42,26 @@ const contactFilterFieldValueSourcePublicResource = z.object({
     ),
 })
 
+const contactFilterFieldIdentifierPublicResource = z.object({
+  channel: channelTypes.describe(
+    "Channel whose contacts this id belongs to. Only that channel's inboxes are matched.",
+  ),
+  normalization: contactIdentifierNormalizations.describe(
+    "How a value is normalized before matching: `digitsOnly` keeps the digits (`+84 912-345-678` matches `84912345678`), `lowercase` lowercases, `asSent` compares the trimmed value as is. Matching is exact and case-sensitive after that.",
+  ),
+  maxListValues: z
+    .literal(MAX_EXACT_MATCH_LIST_VALUES)
+    .describe(
+      "Most values an `in`/`notIn` condition accepts (also on `contacts.search`). Duplicates are accepted and ignored. Send long lists through `contacts.search` (POST body) instead of the `contacts.list` query string.",
+    ),
+  matches: z
+    .literal("current")
+    .describe(
+      "Only a contact's current id matches; an id the contact has since rotated away from does not.",
+    ),
+  example: z.string().describe("A sample value."),
+})
+
 const contactFilterFieldPublicResource = z.object({
   field: z.string(),
   schemaKind: z.enum([
@@ -51,6 +74,17 @@ const contactFilterFieldPublicResource = z.object({
   ]),
   optionSource: z.string(),
   operators: z.array(z.string()),
+  valueShapes: z
+    .record(z.string(), z.enum(["scalar", "list", "none"]))
+    .optional()
+    .describe(
+      "Present on `contactId` and the channel id fields: the value each operator takes. `scalar` = one string, `list` = a non-empty array of strings, `none` = omit `value`. On the channel id fields, the negative operators (`ne`, `notIn`, `isEmpty`) also match contacts that have no id on that channel.",
+    ),
+  identifier: contactFilterFieldIdentifierPublicResource
+    .optional()
+    .describe(
+      "Present on the channel id fields (WhatsApp ID, BSUID, PSID, ...).",
+    ),
   valueSource: contactFilterFieldValueSourcePublicResource
     .optional()
     .describe(

@@ -2321,7 +2321,9 @@
         "undo": "Anulează",
         "error": "Această trimitere nu mai poate fi modificată"
       }
-    }
+    },
+    "restrictedFilterNote": "Acest public folosește condiții pe care nu aveți permisiunea să le vedeți, deci nu îl puteți salva sau trimite. Cereți unui administrator al spațiului de lucru să îl modifice.",
+    "receiversUnavailable": "Numărul nu este disponibil"
   },
   "commentAutomation": {
     "stats": {
@@ -2640,7 +2642,6 @@
     },
     "fieldGroups": {
       "opportunity": "Oportunitate",
-      "instagram": "Instagram",
       "analytics": "Analize",
       "facebookInstagramComment": "Comentariu Facebook/Instagram",
       "broadcastWhatsapp": "Difuzare (WhatsApp)",
@@ -2717,6 +2718,31 @@
         "has": "Are",
         "hasNo": "Nu are"
       }
+    },
+    "moreValues": "+{count} în plus",
+    "valueExample": "de ex. {example}",
+    "textList": {
+      "label": "Listă de ID-uri",
+      "placeholder": "Lipiți ID-urile, câte unul pe rând sau separate prin virgulă",
+      "placeholderLines": "Lipiți ID-urile, câte unul pe rând",
+      "count": "{count, plural, one {# ID} other {# ID-uri}}",
+      "duplicates": "{count, plural, one {# duplicat eliminat} other {# duplicate eliminate}}",
+      "invalid": "{count, plural, one {# invalid} other {# invalide}}",
+      "invalidValues": "Invalide: {values}",
+      "overLimit": "Prea multe ID-uri. Limita este {max} per condiție; eliminați {extra} pentru a salva.",
+      "clearAll": "Șterge tot"
+    },
+    "identifier": {
+      "negativeHint": "Se potrivesc și contactele fără {field}."
+    },
+    "exactMatch": {
+      "invalid": "{field} nevalid.",
+      "variablesNotAllowed": "Variabilele pot fi folosite doar într-un pas Condiție dintr-un flux.",
+      "tooLong": "Prea lung. Limita este de {max} de caractere."
+    },
+    "restricted": {
+      "value": "Ascuns",
+      "label": "Nu aveți permisiunea de a vedea sau de a modifica această condiție."
     }
   },
   "fields": {
@@ -3124,10 +3150,10 @@
       "label": "ID contact"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID specific Paginii)",
+      "igsid": "IGSID (ID specific Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID de utilizator specific afacerii)",
       "zaloUserId": "ID utilizator Zalo",
       "telegramChatId": "ID chat Telegram",
       "tiktokUserId": "ID utilizator TikTok",

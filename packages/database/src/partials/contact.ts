@@ -1,3 +1,4 @@
+import { contactIdentifierFilterFields } from "@chatbotx.io/utils/contact-identifier"
 import z from "zod"
 
 export const contactSources = z.enum([
@@ -249,6 +250,8 @@ export const contactInfoFilterValues = z.enum([
 export type ContactInfoFilterValue = z.infer<typeof contactInfoFilterValues>
 
 export const contactFilterFields = z.enum([
+  "contactId",
+  ...contactIdentifierFilterFields.options,
   "fullName",
   "country",
   "continent",

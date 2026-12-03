@@ -928,7 +928,9 @@
         "undo": "Hoàn tác",
         "error": "Lần gửi này không thể thay đổi được nữa"
       }
-    }
+    },
+    "restrictedFilterNote": "Tập đối tượng này dùng các điều kiện bạn không có quyền xem nên không thể lưu hoặc gửi. Hãy nhờ quản trị viên không gian làm việc thay đổi.",
+    "receiversUnavailable": "Không có số lượng"
   },
   "commentAutomation": {
     "stats": {
@@ -1247,7 +1249,6 @@
     },
     "fieldGroups": {
       "opportunity": "Cơ hội",
-      "instagram": "Instagram",
       "analytics": "Phân tích",
       "facebookInstagramComment": "Bình luận Facebook/Instagram",
       "broadcastWhatsapp": "Broadcast (WhatsApp)",
@@ -1324,6 +1325,31 @@
         "has": "Có",
         "hasNo": "Không có"
       }
+    },
+    "moreValues": "+{count} giá trị khác",
+    "valueExample": "ví dụ: {example}",
+    "textList": {
+      "label": "Danh sách ID",
+      "placeholder": "Dán ID, mỗi dòng một ID hoặc cách nhau bằng dấu phẩy",
+      "placeholderLines": "Dán ID, mỗi dòng một ID",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# ID trùng đã loại} other {# ID trùng đã loại}}",
+      "invalid": "{count, plural, one {# không hợp lệ} other {# không hợp lệ}}",
+      "invalidValues": "Không hợp lệ: {values}",
+      "overLimit": "Quá nhiều ID. Tối đa {max} mỗi điều kiện; hãy xóa bớt {extra} để lưu.",
+      "clearAll": "Xóa tất cả"
+    },
+    "identifier": {
+      "negativeHint": "Liên hệ không có {field} cũng khớp."
+    },
+    "exactMatch": {
+      "invalid": "{field} không hợp lệ.",
+      "variablesNotAllowed": "Biến chỉ có thể dùng trong bước Điều kiện của luồng.",
+      "tooLong": "Quá dài. Giới hạn là {max} ký tự."
+    },
+    "restricted": {
+      "value": "Đã ẩn",
+      "label": "Bạn không có quyền xem hoặc thay đổi điều kiện này."
     }
   },
   "channels": {
@@ -1889,10 +1915,10 @@
       "label": "ID Liên hệ"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID theo Trang)",
+      "igsid": "IGSID (ID theo Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID người dùng theo doanh nghiệp)",
       "zaloUserId": "ID người dùng Zalo",
       "telegramChatId": "Chat ID Telegram",
       "tiktokUserId": "ID người dùng TikTok",

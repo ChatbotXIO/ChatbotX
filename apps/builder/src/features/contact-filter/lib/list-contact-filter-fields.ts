@@ -12,6 +12,8 @@ import {
   isContactActivityFilterField,
 } from "@chatbotx.io/database/partials"
 import { isContactActivityFiltersEnabled } from "@chatbotx.io/database/queries/contact-filter"
+import { MAX_EXACT_MATCH_LIST_VALUES } from "@chatbotx.io/utils/contact-filter-value-format"
+import { getExactMatchField } from "@chatbotx.io/utils/contact-identifier"
 import {
   CONTACT_FILTER_FIELD_DEFINITIONS,
   type ContactFilterSurface,
@@ -54,6 +56,29 @@ const valueSourceForField = (
     fixedValues: [],
     valueFormat: field === "lastDelivered" ? "datetime" : "text",
     trackingStartedAt: CONTACT_ACTIVITY_TRACKING_STARTED_AT,
+  }
+}
+
+/** The value shapes and sample of an exact-match field (`contactId`, channel ids). */
+const exactMatchMetadata = (
+  field: string,
+): Pick<ContactFilterFieldPublicResource, "valueShapes" | "identifier"> => {
+  const exactMatchField = getExactMatchField(field)
+  if (!exactMatchField) {
+    return {}
+  }
+  const { operatorShapes, identifier } = exactMatchField
+  return {
+    valueShapes: operatorShapes,
+    ...(identifier && {
+      identifier: {
+        channel: identifier.channel,
+        normalization: identifier.kind.normalization,
+        maxListValues: MAX_EXACT_MATCH_LIST_VALUES,
+        matches: "current",
+        example: identifier.kind.example,
+      },
+    }),
   }
 }
 
@@ -110,6 +135,7 @@ export async function listContactFilterFieldsForAPI(props: {
     optionSource: def.optionSource as string,
     operators: enabledOperatorsForStaticField(def.field) as string[],
     valueSource: valueSourceForField(def.field),
+    ...exactMatchMetadata(def.field),
   }))
 
   return {

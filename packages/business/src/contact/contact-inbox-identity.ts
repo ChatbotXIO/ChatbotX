@@ -1,6 +1,10 @@
 import { type ChannelType, channelTypes } from "@chatbotx.io/database/partials"
 import { createId } from "@chatbotx.io/utils"
 import {
+  CHANNEL_CONTACT_IDENTITIES,
+  normalizeContactIdentity,
+} from "@chatbotx.io/utils/contact-identifier"
+import {
   CONTACT_LOOKUP_ORDER,
   type ContactIdentityKind,
 } from "@chatbotx.io/utils/inbound-webhook-channel"
@@ -35,42 +39,20 @@ export const identityValue = (
 /** The one identity a contact is searched by. */
 export type ContactLookupKey = { kind: ContactIdentityKind; value: string }
 
-const NON_DIGITS_PATTERN = /\D/g
-
-const asSent = (raw: string): string | null => raw
-
 /**
  * How a channel writes a contact's external id into `ContactInbox.sourceId`,
  * given the id as a sender spells it. The one set of rules behind both creating
- * a contact and finding one, so the two cannot disagree. Exhaustive on purpose.
+ * a contact and finding one, so the two cannot disagree. Derived from the
+ * channel identity registry, which is exhaustive per channel; a channel that
+ * never owns a ContactInbox (omnichannel) has no source id.
  */
-const SOURCE_ID_NORMALIZER: Record<
-  ChannelType,
-  (raw: string) => string | null
-> = {
-  // `wa_id` is the E.164 digits without the "+".
-  whatsapp: (raw) => raw.replace(NON_DIGITS_PATTERN, "") || null,
-  // Threads contacts are keyed by the commenter's lower-cased username.
-  threads: (raw) => raw.toLowerCase(),
-  omnichannel: () => null,
-  smtp: asSent,
-  // Webchat ids are minted when the contact is created; a sender can still
-  // quote one back to find that contact.
-  webchat: asSent,
-  messenger: asSent,
-  instagram: asSent,
-  telegram: asSent,
-  zalo: asSent,
-  zaloPersonal: asSent,
-  line: asSent,
-  tiktok: asSent,
-  api: asSent,
-}
-
 export const normalizeContactInboxSourceId = (
   channel: ChannelType,
   raw: string,
-): string | null => SOURCE_ID_NORMALIZER[channel](raw)
+): string | null => {
+  const identity = CHANNEL_CONTACT_IDENTITIES[channel].sourceId
+  return identity ? normalizeContactIdentity(identity.normalization, raw) : null
+}
 
 /**
  * The identity a contact is searched by: the first kind in lookup order that

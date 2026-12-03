@@ -886,7 +886,9 @@
         "undo": "Ongedaan maken",
         "error": "Deze verzending kan niet meer worden gewijzigd"
       }
-    }
+    },
+    "restrictedFilterNote": "Dit publiek gebruikt voorwaarden die je niet mag bekijken, dus je kunt het niet opslaan of verzenden. Vraag een beheerder van de werkruimte om het te wijzigen.",
+    "receiversUnavailable": "Aantal niet beschikbaar"
   },
   "commentAutomation": {
     "stats": {
@@ -1471,10 +1473,10 @@
       "label": "Contact-ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (paginagebonden ID)",
+      "igsid": "IGSID (Instagram-gebonden ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (bedrijfsgebonden gebruikers-ID)",
       "zaloUserId": "Zalo-gebruikers-ID",
       "telegramChatId": "Telegram-chat-ID",
       "tiktokUserId": "TikTok-gebruikers-ID",
@@ -2920,7 +2922,6 @@
     },
     "fieldGroups": {
       "opportunity": "Verkoopkans",
-      "instagram": "Instagram",
       "analytics": "Analyses",
       "facebookInstagramComment": "Facebook-/Instagram-opmerking",
       "broadcastWhatsapp": "Broadcast (WhatsApp)",
@@ -2997,6 +2998,31 @@
         "has": "Heeft",
         "hasNo": "Heeft geen"
       }
+    },
+    "moreValues": "+{count} meer",
+    "valueExample": "bijv. {example}",
+    "textList": {
+      "label": "Lijst met ID's",
+      "placeholder": "Plak ID's, één per regel of gescheiden door komma's",
+      "placeholderLines": "Plak ID's, één per regel",
+      "count": "{count, plural, one {# ID} other {# ID's}}",
+      "duplicates": "{count, plural, one {# duplicaat verwijderd} other {# duplicaten verwijderd}}",
+      "invalid": "{count, plural, one {# ongeldig} other {# ongeldig}}",
+      "invalidValues": "Ongeldig: {values}",
+      "overLimit": "Te veel ID's. De limiet is {max} per voorwaarde; verwijder er {extra} om op te slaan.",
+      "clearAll": "Alles wissen"
+    },
+    "identifier": {
+      "negativeHint": "Contacten zonder {field} komen ook overeen."
+    },
+    "exactMatch": {
+      "invalid": "Ongeldige {field}.",
+      "variablesNotAllowed": "Variabelen kunnen alleen worden gebruikt in een Voorwaarde-stap van een flow.",
+      "tooLong": "Te lang. De limiet is {max} tekens."
+    },
+    "restricted": {
+      "value": "Verborgen",
+      "label": "Je hebt geen toestemming om deze voorwaarde te bekijken of te wijzigen."
     }
   },
   "flows": {

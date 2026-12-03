@@ -886,7 +886,9 @@
         "undo": "Geri al",
         "error": "Bu gönderim artık değiştirilemez"
       }
-    }
+    },
+    "restrictedFilterNote": "Bu kitle, görüntüleme izniniz olmayan koşullar kullanıyor; bu yüzden kaydedemez veya gönderemezsiniz. Çalışma alanı yöneticisinden değiştirmesini isteyin.",
+    "receiversUnavailable": "Sayı kullanılamıyor"
   },
   "commentAutomation": {
     "stats": {
@@ -1205,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "Fırsat",
-      "instagram": "Instagram",
       "analytics": "Analizler",
       "facebookInstagramComment": "Facebook/Instagram Yorumu",
       "broadcastWhatsapp": "Toplu Gönderim (WhatsApp)",
@@ -1282,6 +1283,31 @@
         "has": "Var",
         "hasNo": "Yok"
       }
+    },
+    "moreValues": "+{count} daha",
+    "valueExample": "ör. {example}",
+    "textList": {
+      "label": "Kimlik listesi",
+      "placeholder": "Kimlikleri yapıştırın, her satıra bir tane veya virgülle ayırarak",
+      "placeholderLines": "Kimlikleri yapıştırın, her satıra bir tane",
+      "count": "{count, plural, one {# kimlik} other {# kimlik}}",
+      "duplicates": "{count, plural, one {# yinelenen kaldırıldı} other {# yinelenen kaldırıldı}}",
+      "invalid": "{count, plural, one {# geçersiz} other {# geçersiz}}",
+      "invalidValues": "Geçersiz: {values}",
+      "overLimit": "Çok fazla kimlik. Koşul başına sınır {max}; kaydetmek için {extra} tanesini kaldırın.",
+      "clearAll": "Tümünü temizle"
+    },
+    "identifier": {
+      "negativeHint": "{field} alanı olmayan kişiler de eşleşir."
+    },
+    "exactMatch": {
+      "invalid": "Geçersiz {field}.",
+      "variablesNotAllowed": "Değişkenler yalnızca bir akışın Koşul adımında kullanılabilir.",
+      "tooLong": "Çok uzun. Sınır {max} karakterdir."
+    },
+    "restricted": {
+      "value": "Gizli",
+      "label": "Bu koşulu görüntüleme veya değiştirme izniniz yok."
     }
   },
   "channels": {
@@ -1846,10 +1872,10 @@
       "label": "Kişi Kimliği"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (Sayfaya özel kimlik)",
+      "igsid": "IGSID (Instagram’a özel kimlik)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (İşletmeye özel kullanıcı kimliği)",
       "zaloUserId": "Zalo Kullanıcı Kimliği",
       "telegramChatId": "Telegram Sohbet Kimliği",
       "tiktokUserId": "TikTok Kullanıcı Kimliği",

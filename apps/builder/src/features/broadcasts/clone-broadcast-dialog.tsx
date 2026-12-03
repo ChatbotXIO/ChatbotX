@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { toast } from "sonner"
 import { cloneBroadcastAction } from "./actions/clone-broadcast.action"
+import { isBroadcastRestrictedFilterOutcome } from "./lib/broadcast-restricted-filter"
 
 export function CloneBroadcastDialog({
   broadcast,
@@ -38,7 +39,11 @@ export function CloneBroadcastDialog({
       broadcast?.id ?? "",
     ),
     {
-      onSuccess: () => {
+      onSuccess: ({ data }) => {
+        if (isBroadcastRestrictedFilterOutcome(data)) {
+          toast.error(t("broadcasts.restrictedFilterNote"))
+          return
+        }
         toast.success(t("messages.duplicatedSuccess", { feature }))
         onOpenChange(false)
         onSuccess?.()

@@ -1,4 +1,5 @@
 import { AI_FILES_SEARCH_TOKEN_PATH } from "@/features/ai-files/lib/api-paths"
+import { CONTACTS_SEARCH_TOKEN_PATH } from "@/features/contacts/lib/api-paths"
 import {
   META_BUSINESS_AGENT_TOOL_PATH,
   META_BUSINESS_AGENT_TOOL_TEST_RUN_PATH,
@@ -20,6 +21,9 @@ export const IDEMPOTENCY_RETENTION_HOURS = 24
 export const IDEMPOTENCY_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   // Search reflects the current index; replaying a cached result would be stale.
   AI_FILES_SEARCH_TOKEN_PATH,
+  // A contact list read with its filter in the body: the rows change as contacts
+  // do, and a stored replay would keep contact data for 24 hours.
+  CONTACTS_SEARCH_TOKEN_PATH,
   "/v1/broadcasts/audience/preview",
   // Next run times depend on the current time, so a replayed response would go stale.
   "/v1/broadcasts/preview-recurrence",

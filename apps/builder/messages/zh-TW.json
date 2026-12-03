@@ -412,10 +412,10 @@
       "label": "聯絡人 ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (粉絲專頁範圍 ID)",
+      "igsid": "IGSID (Instagram 範圍 ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (企業範圍用戶 ID)",
       "zaloUserId": "Zalo 使用者 ID",
       "telegramChatId": "Telegram 聊天 ID",
       "tiktokUserId": "TikTok 使用者 ID",
@@ -2891,7 +2891,9 @@
         "undo": "復原",
         "error": "此次發送已無法變更"
       }
-    }
+    },
+    "restrictedFilterNote": "此受眾使用了你無權檢視的條件，因此無法儲存或傳送。請聯絡工作區管理員進行變更。",
+    "receiversUnavailable": "數量無法使用"
   },
   "commentAutomation": {
     "stats": {
@@ -3210,7 +3212,6 @@
     },
     "fieldGroups": {
       "opportunity": "機會",
-      "instagram": "Instagram",
       "analytics": "分析",
       "facebookInstagramComment": "Facebook / Instagram 留言",
       "broadcastWhatsapp": "廣播 (WhatsApp)",
@@ -3287,6 +3288,31 @@
         "has": "有",
         "hasNo": "沒有"
       }
+    },
+    "moreValues": "另外 {count} 個",
+    "valueExample": "例如 {example}",
+    "textList": {
+      "label": "ID 清單",
+      "placeholder": "貼上 ID，每行一個或以逗號分隔",
+      "placeholderLines": "貼上 ID，每行一個",
+      "count": "{count, plural, one {# 個 ID} other {# 個 ID}}",
+      "duplicates": "{count, plural, one {已移除 # 個重複項} other {已移除 # 個重複項}}",
+      "invalid": "{count, plural, one {# 個無效} other {# 個無效}}",
+      "invalidValues": "無效：{values}",
+      "overLimit": "ID 過多。每個條件最多 {max} 個；請刪除 {extra} 個後再儲存。",
+      "clearAll": "全部清除"
+    },
+    "identifier": {
+      "negativeHint": "沒有{field}的聯絡人也會符合。"
+    },
+    "exactMatch": {
+      "invalid": "{field}無效。",
+      "variablesNotAllowed": "變數只能用於流程的條件步驟。",
+      "tooLong": "太長了。上限為 {max} 個字元。"
+    },
+    "restricted": {
+      "value": "已隱藏",
+      "label": "你沒有檢視或變更此條件的權限。"
     }
   },
   "channels": {

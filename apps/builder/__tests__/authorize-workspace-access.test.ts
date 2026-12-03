@@ -379,6 +379,16 @@ describe("isReadOnlyTokenAllowedMethod", () => {
     ).toBe(false)
   })
 
+  test("allows POST to contacts.search for a read_only token, and still blocks a contact mutation", () => {
+    expect(isReadOnlyTokenAllowedMethod("POST", "/v1/contacts/search")).toBe(
+      true,
+    )
+    expect(isReadOnlyTokenAllowedMethod("POST", "/v1/contacts")).toBe(false)
+    expect(isReadOnlyTokenAllowedMethod("PATCH", "/v1/contacts/{id}")).toBe(
+      false,
+    )
+  })
+
   test("does not let a read_only token run the broadcast audience preview", () => {
     expect(
       isReadOnlyTokenAllowedMethod("POST", "/v1/broadcasts/audience/preview"),
@@ -410,6 +420,26 @@ describe("isReadOnlyTokenAllowedMethod", () => {
 })
 
 describe("assertWorkspaceOwnerAccessForMethod", () => {
+  test("keeps contacts.search open on a trial-expired workspace, and creating a contact refused", async () => {
+    isCloud.mockReturnValue(true)
+    getAccessState.mockResolvedValue({ blocked: true, reason: "status" })
+
+    await expect(
+      assertWorkspaceOwnerAccessForMethod({
+        method: "POST",
+        ownerId: "owner-1",
+        path: "/v1/contacts/search",
+      }),
+    ).resolves.toBeUndefined()
+    await expect(
+      assertWorkspaceOwnerAccessForMethod({
+        method: "POST",
+        ownerId: "owner-1",
+        path: "/v1/contacts",
+      }),
+    ).rejects.toThrow("Trial expired")
+  })
+
   test("allows the conversations list POST path for a trial-expired workspace", async () => {
     isCloud.mockReturnValue(true)
     getAccessState.mockResolvedValue({ blocked: true, reason: "status" })

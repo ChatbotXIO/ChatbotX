@@ -280,6 +280,21 @@ export class BroadcastValidationException extends ChatbotXException {
   }
 }
 
+/**
+ * A caller who may not view email, phone or WhatsApp ID tried to send, copy or
+ * change an audience filter that uses them. Its own code, so the app layer can
+ * show a translated message instead of this English text.
+ */
+export class BroadcastRestrictedFilterException extends ChatbotXException {
+  constructor() {
+    super(
+      "This audience filter uses fields you cannot view, so it cannot be sent, copied or changed from your account.",
+      "broadcastRestrictedFilter",
+      403,
+    )
+  }
+}
+
 export const notFoundException = (message: string) =>
   new ChatbotXException(message, "notFound", 404)
 

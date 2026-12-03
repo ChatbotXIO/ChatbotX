@@ -1,4 +1,12 @@
 // @vitest-environment node
+import {
+  CONTACT_ID_OPERATOR_SHAPES,
+  EXACT_MATCH_OPERATOR_SHAPES,
+} from "@chatbotx.io/utils/contact-filter-value-format"
+import {
+  CONTACT_IDENTIFIER_FILTERS,
+  contactIdentifierFilterFields,
+} from "@chatbotx.io/utils/contact-identifier"
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 const {
@@ -123,6 +131,47 @@ describe("listContactFilterFieldsForAPI", () => {
     expect(await names("contacts")).not.toContain("isWithinWorkingHours")
     expect(await names("flowCondition")).toContain("isWithinWorkingHours")
     expect(await names("flowCondition")).toContain("email")
+  })
+
+  describe("contact id and channel identifier fields", () => {
+    const listFor = async (surface?: "contacts" | "flowCondition") => {
+      customFieldList.mockResolvedValue({ data: [] })
+      botFieldList.mockResolvedValue({ data: [] })
+      tagListActive.mockResolvedValue([])
+      return (
+        await listContactFilterFieldsForAPI({ workspaceId: "ws-1", surface })
+      ).staticFields
+    }
+
+    test.each([
+      undefined,
+      "contacts",
+      "flowCondition",
+    ] as const)("lists contactId and every channel id field with its registry metadata on surface %s", async (surface) => {
+      const fields = await listFor(surface)
+
+      const contactId = fields.find((f) => f.field === "contactId")
+      expect(contactId?.valueShapes).toEqual(CONTACT_ID_OPERATOR_SHAPES)
+      expect(contactId?.identifier).toBeUndefined()
+
+      for (const field of contactIdentifierFilterFields.options) {
+        const { channel, kind } = CONTACT_IDENTIFIER_FILTERS[field]
+        const listed = fields.find((f) => f.field === field)
+        expect(listed?.valueShapes).toEqual(EXACT_MATCH_OPERATOR_SHAPES)
+        expect(listed?.identifier).toMatchObject({
+          channel,
+          normalization: kind.normalization,
+          example: kind.example,
+        })
+      }
+    })
+
+    test("only the id fields carry value shapes and identifier metadata", async () => {
+      const email = (await listFor()).find((f) => f.field === "email")
+
+      expect(email?.valueShapes).toBeUndefined()
+      expect(email?.identifier).toBeUndefined()
+    })
   })
 
   describe("activity-backed fields", () => {

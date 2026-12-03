@@ -208,6 +208,7 @@ The `<identifier>` parameter (`packages/business/src/contact/utils.ts` `parseCon
 ```bash
 # Basic CRUD
 chatbotx contacts list                               # [--page --perPage --sort --keyword --contactFilter]
+chatbotx contacts search                             # Same filter as `list`, in the request body: use it for long `contactFilter`s (`in`/`notIn` with up to 500 ids per condition) [--page --perPage --sort --keyword --contactFilter --withCount]
 chatbotx contacts create --email <email>             # [--phoneNumber --sourceUserId --contactId --firstName --lastName]  (WhatsApp: a phone number, a BSUID in --sourceUserId, or both)
 chatbotx contacts count                              # Count matching filter [--page --perPage --sort --keyword --contactFilter]
 chatbotx contacts get <identifier>
@@ -221,12 +222,23 @@ chatbotx contacts unblock <identifier>
 chatbotx contacts filter-fields                      # Field/operator reference for --contactFilter
                                                      # [--surface flowCondition] also lists flow-only fields (isWithinWorkingHours)
                                                      # `pipelineItems` = pipelines + stages and the shapes of `pipelineItem` conditions
+                                                     # `contactId` and the channel id fields (whatsappId, whatsappBsuid, messengerPsid, instagramIgsid, ...) list `valueShapes` and, for channel ids, an `identifier` block (channel, normalization, example)
 chatbotx contacts ad-referrals <identifier>           # Ads the contact came from [--perPage --cursor]
 chatbotx contacts touchpoints <identifier>            # How the contact came in and the tools they took part in, newest first [--perPage --cursor --kinds poll,minigame]
 chatbotx contacts broadcasts list <identifier>        # Broadcasts sent to the contact, newest first [--perPage --cursor --search]
 chatbotx contacts meta-capi-event add <identifier>    --eventName Purchase --value 19.99 [--currency USD --orderId ORD-1 --inboxId --idempotencyKey]
                                                      # Send a Meta Conversions API signal for the contact (LeadSubmitted: --email or --phone); returns the final status (sent / failed + failureReason); no retry
 chatbotx meta-capi-events get <id>                    # Stored outcome of that event: status, failureReason, sentAt
+
+# Find contacts by id: `contactId` and each channel's id field take exact matches only
+# (eq, ne, in, notIn; channel ids also isEmpty, isNotEmpty). Ids are matched after normalization
+# (a WhatsApp ID keeps its digits), only against a contact's current id; `in`/`notIn` take up to 500 values.
+# ne, notIn and isEmpty also match contacts that have no id on that channel.
+chatbotx contacts list --contactFilter '{"operator":"and","conditions":[{"field":"whatsappId","operator":"eq","value":"+84 912 345 678"}]}'
+chatbotx contacts list --contactFilter '{"operator":"and","conditions":[{"field":"whatsappBsuid","operator":"in","value":["US.13491208655302741918"]}]}'
+chatbotx contacts list --contactFilter '{"operator":"and","conditions":[{"field":"contactId","operator":"eq","value":"123456789"}]}'
+# A long `in` list: use `search` with the same --contactFilter (the total is included; pass --withCount false to skip it)
+chatbotx contacts search --contactFilter '{"operator":"and","conditions":[{"field":"messengerPsid","operator":"in","value":["psid-1","psid-2"]}]}'
 
 # Discover IDs accepted by contactFilter.commentedOnPost
 chatbotx channel-posts list                           # [--limit --search --inboxId --cursor]

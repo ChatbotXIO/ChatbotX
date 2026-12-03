@@ -964,7 +964,9 @@
         "undo": "Ångra",
         "error": "Det här utskicket kan inte längre ändras"
       }
-    }
+    },
+    "restrictedFilterNote": "Den här målgruppen använder villkor som du inte har behörighet att se, så du kan inte spara eller skicka den. Be en administratör för arbetsytan att ändra den.",
+    "receiversUnavailable": "Antalet är inte tillgängligt"
   },
   "commentAutomation": {
     "stats": {
@@ -1299,7 +1301,6 @@
       "ecommerce": "E-handel",
       "email": "E-post",
       "facebookInstagramComment": "Facebook-/Instagram-kommentar",
-      "instagram": "Instagram",
       "opportunity": "Affärsmöjlighet",
       "sms": "SMS",
       "ctwaAds": "Annonser",
@@ -1498,6 +1499,31 @@
         "has": "Har",
         "hasNo": "Har inget"
       }
+    },
+    "moreValues": "+{count} till",
+    "valueExample": "t.ex. {example}",
+    "textList": {
+      "label": "ID-lista",
+      "placeholder": "Klistra in ID:n, ett per rad eller åtskilda med kommatecken",
+      "placeholderLines": "Klistra in ID:n, ett per rad",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# dubblett borttagen} other {# dubbletter borttagna}}",
+      "invalid": "{count, plural, one {# ogiltigt} other {# ogiltiga}}",
+      "invalidValues": "Ogiltiga: {values}",
+      "overLimit": "För många ID. Gränsen är {max} per villkor; ta bort {extra} för att spara.",
+      "clearAll": "Rensa allt"
+    },
+    "identifier": {
+      "negativeHint": "Kontakter utan {field} matchar också."
+    },
+    "exactMatch": {
+      "invalid": "Ogiltigt {field}.",
+      "variablesNotAllowed": "Variabler kan bara användas i ett villkorssteg i ett flöde.",
+      "tooLong": "För långt. Gränsen är {max} tecken."
+    },
+    "restricted": {
+      "value": "Dold",
+      "label": "Du har inte behörighet att visa eller ändra det här villkoret."
     }
   },
   "contacts": {
@@ -2705,10 +2731,10 @@
       "label": "Kontakt-ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (sidspecifikt ID)",
+      "igsid": "IGSID (Instagram-specifikt ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (företagsspecifikt användar-ID)",
       "zaloUserId": "Zalo-användar-ID",
       "telegramChatId": "Telegram-chatt-ID",
       "tiktokUserId": "TikTok-användar-ID",

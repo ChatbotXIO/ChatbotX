@@ -886,7 +886,9 @@
         "undo": "تراجع",
         "error": "لم يعد بالإمكان تغيير هذا الإرسال"
       }
-    }
+    },
+    "restrictedFilterNote": "يستخدم هذا الجمهور شروطًا لا تملك إذن عرضها، لذا لا يمكنك حفظه أو إرساله. اطلب من مسؤول مساحة العمل تغييره.",
+    "receiversUnavailable": "العدد غير متاح"
   },
   "commentAutomation": {
     "stats": {
@@ -1205,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "الفرصة",
-      "instagram": "إنستغرام",
       "analytics": "التحليلات",
       "facebookInstagramComment": "تعليق فيسبوك/إنستغرام",
       "broadcastWhatsapp": "البث (واتساب)",
@@ -1282,6 +1283,31 @@
         "has": "لديه",
         "hasNo": "ليس لديه"
       }
+    },
+    "moreValues": "+{count} أخرى",
+    "valueExample": "مثال: {example}",
+    "textList": {
+      "label": "قائمة المعرّفات",
+      "placeholder": "الصق المعرّفات، واحدًا في كل سطر أو مفصولة بفواصل",
+      "placeholderLines": "الصق المعرّفات، واحدًا في كل سطر",
+      "count": "{count, plural, one {# معرّف} other {# معرّفات}}",
+      "duplicates": "{count, plural, one {تمت إزالة # مكرر} other {تمت إزالة # مكررات}}",
+      "invalid": "{count, plural, one {# غير صالح} other {# غير صالحة}}",
+      "invalidValues": "غير صالحة: {values}",
+      "overLimit": "عدد المعرّفات كبير جدًا. الحد الأقصى {max} لكل شرط؛ أزل {extra} للحفظ.",
+      "clearAll": "مسح الكل"
+    },
+    "identifier": {
+      "negativeHint": "جهات الاتصال التي ليس لديها {field} تتطابق أيضًا."
+    },
+    "exactMatch": {
+      "invalid": "{field} غير صالح.",
+      "variablesNotAllowed": "يمكن استخدام المتغيرات فقط في خطوة الشرط داخل التدفق.",
+      "tooLong": "طويل جدًا. الحد الأقصى هو {max} حرفًا."
+    },
+    "restricted": {
+      "value": "مخفي",
+      "label": "ليس لديك إذن لعرض هذا الشرط أو تغييره."
     }
   },
   "channels": {
@@ -1846,10 +1872,10 @@
       "label": "معرّف جهة الاتصال"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (معرّف خاص بالصفحة)",
+      "igsid": "IGSID (معرّف خاص بـ Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (معرّف مستخدم خاص بالنشاط التجاري)",
       "zaloUserId": "معرّف مستخدم Zalo",
       "telegramChatId": "معرّف دردشة Telegram",
       "tiktokUserId": "معرّف مستخدم TikTok",

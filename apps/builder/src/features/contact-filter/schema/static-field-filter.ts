@@ -6,9 +6,15 @@ import {
   parseContactActivityReferences,
 } from "@chatbotx.io/database/partials"
 import { zodBigintIdAsString } from "@chatbotx.io/utils"
+import {
+  exactMatchValueIssue,
+  getExactMatchField,
+  MAX_CONTACT_IDENTIFIER_LENGTH,
+} from "@chatbotx.io/utils/contact-identifier"
 import { normalizeForMatch } from "@chatbotx.io/utils/normalize-for-match"
 import { z } from "zod"
 import { isChannelPostId } from "@/features/channel-posts/schema"
+import type { ContactFilterSurface } from "./definitions"
 import { sampleStringSchema } from "./shared"
 
 const VALUELESS_OPERATORS = [
@@ -218,7 +224,9 @@ const STATIC_OPERATOR_RULES: Record<string, readonly OperatorType[]> = {
 export const enabledOperatorsForStaticField = (
   field: string,
 ): readonly OperatorType[] =>
-  STATIC_OPERATOR_RULES[field] ?? TEXT_FREE_OPERATORS
+  getExactMatchField(field)?.operators ??
+  STATIC_OPERATOR_RULES[field] ??
+  TEXT_FREE_OPERATORS
 
 const isValuelessOperator = (operator: OperatorType): boolean =>
   (VALUELESS_OPERATORS as readonly OperatorType[]).includes(operator)
@@ -233,8 +241,28 @@ const hasValue = (value: unknown): boolean =>
       value.every((item) => typeof item === "string" && item)
     : typeof value === "string" && value.length > 0
 
-export const staticFieldFilter = <T extends string>(field: T) =>
-  z
+type StaticFieldFilterOptions = {
+  /** Where the condition is used; defaults to `contacts`. */
+  surface?: ContactFilterSurface
+}
+
+// An id is not free text: the schema bounds it by `MAX_CONTACT_IDENTIFIER_LENGTH`
+// (what can be stored and arrive inbound), not the 255 of a typed text value.
+const identifierValueSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_CONTACT_IDENTIFIER_LENGTH)
+
+export const staticFieldFilter = <T extends string>(
+  field: T,
+  { surface = "contacts" }: StaticFieldFilterOptions = {},
+) => {
+  const exactMatchField = getExactMatchField(field)
+  const valueSchema = exactMatchField
+    ? identifierValueSchema
+    : sampleStringSchema
+  return z
     .object({
       field: z
         .literal(field)
@@ -246,9 +274,9 @@ export const staticFieldFilter = <T extends string>(field: T) =>
       ),
       value: z
         .union([
-          sampleStringSchema,
-          z.array(sampleStringSchema),
-          z.tuple([sampleStringSchema, sampleStringSchema]),
+          valueSchema,
+          z.array(valueSchema),
+          z.tuple([valueSchema, valueSchema]),
         ])
         .optional()
         .describe(
@@ -256,8 +284,7 @@ export const staticFieldFilter = <T extends string>(field: T) =>
         ),
     })
     .superRefine((condition, ctx) => {
-      const enabledOperators =
-        STATIC_OPERATOR_RULES[field] ?? TEXT_FREE_OPERATORS
+      const enabledOperators = enabledOperatorsForStaticField(field)
       if (!enabledOperators.includes(condition.operator)) {
         ctx.addIssue({
           code: "custom",
@@ -268,6 +295,21 @@ export const staticFieldFilter = <T extends string>(field: T) =>
       }
 
       if (isValuelessOperator(condition.operator)) {
+        return
+      }
+
+      if (exactMatchField) {
+        // The flow Condition step resolves `{{variables}}` before matching, so a
+        // placeholder is a value there; every other surface rejects it, as an
+        // unresolved one would match nobody.
+        const message = exactMatchValueIssue(field, exactMatchField, {
+          operator: condition.operator,
+          value: condition.value,
+          allowPlaceholders: surface === "flowCondition",
+        })
+        if (message) {
+          ctx.addIssue({ code: "custom", message, path: ["value"] })
+        }
         return
       }
 
@@ -337,3 +379,4 @@ export const staticFieldFilter = <T extends string>(field: T) =>
         })
       }
     })
+}

@@ -47,6 +47,7 @@ vi.mock("@chatbotx.io/database/queries", () => ({
   buildContactInboxContactFilterSQL: vi.fn(),
   contactInboxInteractedWithin24hSQL: vi.fn(),
   pruneEmailPhoneFilterConditions: vi.fn(),
+  usesRestrictedFields: vi.fn(() => false),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
