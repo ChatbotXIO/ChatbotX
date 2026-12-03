@@ -54,7 +54,7 @@ Env (`apps/worker/src/env.ts`): `ZALO_PERSONAL_QR_CONCURRENCY` (10 logins per `l
 
 ### Proxy (`ZALO_PERSONAL_PROXY_URL`)
 
-Zalo checks where a QR login comes from when the phone confirms it. A Zalo Web login (the `continue=https://chat.zalo.me/` our zca-js patch sets, which old message sync needs) started from a data-centre address outside Vietnam is scanned, then refused on the phone: the dialog shows "Scanned", then "The QR code expired". Set `ZALO_PERSONAL_PROXY_URL` to a forward proxy in Vietnam and every zca-js client goes through it (`integrations/zalo-personal/src/lib/proxy.ts`): the QR login, stored-session logins and API calls (undici `fetch` with a `ProxyAgent`, passed as zca-js `polyfill`, since Node's own `fetch` ignores `agent`) and the listener socket (`HttpsProxyAgent`, zca-js `agent`).
+Optional. Set `ZALO_PERSONAL_PROXY_URL` to a forward proxy and every zca-js client goes through it (`integrations/zalo-personal/src/lib/proxy.ts`), so Zalo sees one fixed address (e.g. a Vietnamese one) for every account instead of the server's: the QR login, stored-session logins and API calls (undici `fetch` with a `ProxyAgent`, passed as zca-js `polyfill`, since Node's own `fetch` ignores `agent`) and the listener socket (`HttpsProxyAgent`, zca-js `agent`). It is not needed for the QR login itself: that works from a data-centre address.
 
 - It must be a forward proxy that accepts `CONNECT` (Squid, tinyproxy, 3proxy), reached directly: a website, a reverse proxy, or a name proxied by Cloudflare answers `CONNECT` with 400.
 - Format `http://user:pass@host:port` (`https://` only when the proxy itself speaks TLS). Any other scheme stops the client with an error that never echoes the value.
@@ -81,7 +81,7 @@ Imports the account's 1:1 chats of the last 90 days into its inbox: a contact pe
 3. Each batch is a file on Zalo's CDN (no credentials): `[uint32 length][chunk]…`. The first batch (`batchType` 2) carries the session key; every chunk is decrypted, zstd-decompressed (`node:zlib`) and decoded as protobuf (`Sync2.Conversation` / `Sync2.Message`, `proto.ts`). Batches are handled strictly in order. cmd 591 ends the session.
 4. People are named by Zalo "global ids"; `GET {profile}/api/gid/decrypt` turns them into uids (`ids.ts`).
 
-The decryption is Zalo's own WebAssembly build (`libzproto_wasm_bg.5ea0fb2c9af4a45bc7882b71307b6f83.wasm`, embedded in `zproto-wasm.ts` with its SHA-256) behind a typed port of its glue (`zproto.ts`). If Zalo changes the protocol, refresh both together from Zalo Web's `sync-v2-worker` bundle; `__tests__/phone-sync.test.ts` plays the phone's side with the same library. The zca-js patch (`patches/zca-js@2.2.0.patch`) adds the `raw_frame` event the channel reads, and makes the QR login a Zalo Web login (`continue=https://chat.zalo.me/`) so the phone offers the transfer box.
+The decryption is Zalo's own WebAssembly build (`libzproto_wasm_bg.5ea0fb2c9af4a45bc7882b71307b6f83.wasm`, embedded in `zproto-wasm.ts` with its SHA-256) behind a typed port of its glue (`zproto.ts`). If Zalo changes the protocol, refresh both together from Zalo Web's `sync-v2-worker` bundle; `__tests__/phone-sync.test.ts` plays the phone's side with the same library. The zca-js patch (`patches/zca-js@2.2.0.patch`) adds the `raw_frame` event the channel reads. It leaves the QR login as zca-js ships it (`continue=https://zalo.me/pc`): a Zalo Web login (`continue=https://chat.zalo.me/`) is scanned but the phone never offers the confirm button, so the dialog goes "Scanned" → "The QR code expired" and no account can connect (seen on 2026-12-03, from Vietnamese addresses too).
 
 **Why the listener drives it.** Zalo allows one socket per account and the listener holds it. So the run's strategy is `listener` (`coexistJobStrategies`): `pickDueRuns` never picks it (`excludeChannels`), and every supervisor sweep lists the claimable runs of the accounts it holds and connected (`findClaimableRunsForIntegrations`), then runs `runZaloPersonalHistorySync` (`apps/worker/src/zalo-personal/history-sync.ts`) for each, one at a time per account:
 
@@ -124,7 +124,7 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
 2. Deploy the `low` worker: it runs the QR logins (`low` jobs) and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`, the way `leaderboard/` is), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none.
 3. Deploy the builder.
-4. On a server outside Vietnam, set `ZALO_PERSONAL_PROXY_URL` on the worker and the builder (see "Proxy" above) before connecting accounts.
+4. Optional: to reach Zalo from a fixed address, set `ZALO_PERSONAL_PROXY_URL` on the worker and the builder (see "Proxy" above) before connecting accounts. Switching it later moves every account to a new address, which Zalo may log out.
 5. Old message sync: apply `20261202102210_add_zalo_personal_history_sync` (adds `zaloPersonal` to the `coexistChannel` enum and the two `coexist*` columns) before the worker and builder that use it.
 
 ## Not supported (yet)

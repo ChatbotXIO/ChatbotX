@@ -156,7 +156,7 @@ overrides:
 
 patchedDependencies:
   zca-js@2.2.0:
-    hash: a0188aa6b004b4a822882e90c506df0ef861953d03bfee9a66a492350716b700
+    hash: c6369af2a6bd0d96fc540770574dda877021819f4a31fc020346e21345f60cab
     path: patches/zca-js@2.2.0.patch
 
 importers:
@@ -2366,7 +2366,7 @@ importers:
         version: 8.12.3
       zca-js:
         specifier: 'catalog:'
-        version: 2.2.0(patch_hash=a0188aa6b004b4a822882e90c506df0ef861953d03bfee9a66a492350716b700)
+        version: 2.2.0(patch_hash=c6369af2a6bd0d96fc540770574dda877021819f4a31fc020346e21345f60cab)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -19361,7 +19361,7 @@ snapshots:
 
   yocto-queue@1.2.2: {}
 
-  zca-js@2.2.0(patch_hash=a0188aa6b004b4a822882e90c506df0ef861953d03bfee9a66a492350716b700):
+  zca-js@2.2.0(patch_hash=c6369af2a6bd0d96fc540770574dda877021819f4a31fc020346e21345f60cab):
     dependencies:
       crypto-js: 4.2.0
       form-data: 4.0.5

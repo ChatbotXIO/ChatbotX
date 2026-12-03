@@ -3,11 +3,10 @@ import { ProxyAgent, fetch as undiciFetch } from "undici"
 import type { Zalo } from "zca-js"
 
 /**
- * A forward proxy (one that accepts `CONNECT`) every Zalo request goes
- * through, e.g. `http://user:pass@203.0.113.7:3128`. Zalo refuses a Zalo Web
- * QR login confirmed from an address it does not trust (a data-centre IP
- * abroad), so a server outside Vietnam sends through a Vietnamese one. Unset:
- * the server's own address.
+ * Optional forward proxy (one that accepts `CONNECT`) every Zalo request goes
+ * through, e.g. `http://user:pass@203.0.113.7:3128`, so Zalo sees one fixed
+ * address (e.g. a Vietnamese one) instead of the server's. Unset: the
+ * server's own address.
  */
 export const ZALO_PERSONAL_PROXY_URL_ENV = "ZALO_PERSONAL_PROXY_URL"
 
