@@ -2197,6 +2197,14 @@
     "thisMonth": {
       "label": "Ce mois-ci"
     },
+    "timeDisplayFormat": {
+      "description": "Comment l'heure s'affiche pour les membres dans la boîte de réception.",
+      "label": "Format de l'heure",
+      "options": {
+        "24-hour": "24 heures",
+        "12-hour": "12 heures"
+      }
+    },
     "timezone": {
       "description": "Ce fuseau horaire est attribué aux contacts dont le fuseau est inconnu.",
       "label": "Fuseau horaire"

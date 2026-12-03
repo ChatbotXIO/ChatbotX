@@ -886,6 +886,14 @@
     "thisMonth": {
       "label": "本月"
     },
+    "timeDisplayFormat": {
+      "description": "收件匣中向成員顯示時間的方式。",
+      "label": "時間格式",
+      "options": {
+        "24-hour": "24 小時制",
+        "12-hour": "12 小時制"
+      }
+    },
     "timezone": {
       "description": "聯絡人將套用此時區。",
       "label": "時區"

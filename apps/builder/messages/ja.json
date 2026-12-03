@@ -2197,6 +2197,14 @@
     "thisMonth": {
       "label": "今月"
     },
+    "timeDisplayFormat": {
+      "description": "受信トレイでメンバーに表示される時刻の形式です。",
+      "label": "時刻の形式",
+      "options": {
+        "24-hour": "24時間制",
+        "12-hour": "12時間制"
+      }
+    },
     "timezone": {
       "description": "連絡先のタイムゾーンが不明な場合、このタイムゾーンが割り当てられます。",
       "label": "タイムゾーン"

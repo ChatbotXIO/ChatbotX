@@ -1,0 +1,2 @@
+CREATE TYPE "timeDisplayFormat" AS ENUM('24-hour', '12-hour');--> statement-breakpoint
+ALTER TABLE "Workspace" ADD COLUMN "timeDisplayFormat" "timeDisplayFormat" DEFAULT '24-hour'::"timeDisplayFormat" NOT NULL;

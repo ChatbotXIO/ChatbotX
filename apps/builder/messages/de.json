@@ -2197,6 +2197,14 @@
     "thisMonth": {
       "label": "Dieser Monat"
     },
+    "timeDisplayFormat": {
+      "description": "Wie Uhrzeiten für Mitglieder im Posteingang angezeigt werden.",
+      "label": "Zeitformat",
+      "options": {
+        "24-hour": "24-Stunden",
+        "12-hour": "12-Stunden"
+      }
+    },
     "timezone": {
       "description": "Kontakten wird diese Zeitzone zugewiesen, wenn ihre Zeitzone unbekannt ist.",
       "label": "Zeitzone"

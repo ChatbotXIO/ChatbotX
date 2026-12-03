@@ -384,3 +384,17 @@ describe("workspaceMemberService user relation reads", () => {
     expect(mocks.findFirst.mock.calls[0]?.[0]?.with.user).toEqual(projection)
   })
 })
+
+const VERSIONED_MEMBER_KEY = /^users:user-1:workspace-members:v\d+$/
+
+describe("workspaceMemberService.listByUserId cache key", () => {
+  test("is versioned while the invalidation tag stays unversioned", async () => {
+    vi.mocked(withCache).mockImplementationOnce(async () => [])
+
+    await workspaceMemberService.listByUserId({ userId: "user-1" })
+
+    const [key, , options] = vi.mocked(withCache).mock.calls.at(-1) ?? []
+    expect(key).toMatch(VERSIONED_MEMBER_KEY)
+    expect(options?.tags).toEqual(["users:user-1:workspace-members"])
+  })
+})

@@ -1,5 +1,6 @@
 import { format, parse } from "date-fns"
 import type { FieldPath, FieldValues } from "react-hook-form"
+import { toTwelveHourPattern } from "../../lib/twelve-hour-pattern"
 import { DateTimePicker, type DateTimePickerProps } from "../ui/date-picker"
 import { FormFieldWrapper } from "./field-wrapper"
 
@@ -99,6 +100,7 @@ export function DateTimePickerField<T extends FieldValues>(
     formItemClassName,
     dateTimeFormat = "yyyy-MM-dd HH:mm:ss",
     saveFormat = "formatted",
+    displayFormat,
     ...rest
   } = props
 
@@ -141,7 +143,14 @@ export function DateTimePickerField<T extends FieldValues>(
 
         return (
           <DateTimePicker
-            displayFormat={{ hour24: dateTimeFormat }}
+            displayFormat={{
+              hour24: dateTimeFormat,
+              // Only a 12-hour picker needs it; 24-hour output stays as before.
+              ...(rest.hourCycle === 12 && {
+                hour12: toTwelveHourPattern(dateTimeFormat),
+              }),
+              ...displayFormat,
+            }}
             {...rest}
             onChange={handleChange}
             value={getDateValue()}

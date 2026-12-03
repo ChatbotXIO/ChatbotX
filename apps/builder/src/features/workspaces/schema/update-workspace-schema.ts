@@ -1,6 +1,7 @@
 import {
   defaultReplyFrequencies,
   isSmartResponseDelayOption,
+  timeDisplayFormats,
 } from "@chatbotx.io/database/partials"
 import { z } from "zod"
 import { allCountryCodes, allLanguageCodes, allTimezoneCodes } from "./types"
@@ -52,6 +53,9 @@ export const updateWorkspaceAdvancedRequest = z.object({
   targetCountry: z.enum(allCountryCodes as [string, ...string[]]),
   language: z.enum(allLanguageCodes as [string, ...string[]]),
   timezone: z.enum(allTimezoneCodes as [string, ...string[]]),
+  // Optional for the same stale-client reason as `defaultReplyFrequency`:
+  // `undefined` leaves the stored format untouched.
+  timeDisplayFormat: timeDisplayFormats.optional(),
   brandColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   developmentMode: z.boolean(),
   // Meta Conversions API Limited Data Use (plan #3) — optional so a stale

@@ -12,9 +12,10 @@ import {
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { PROVIDER_LABELS } from "@/features/social-accounts/lib/connections"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { useWorkspaceId } from "@/hooks/routing"
 import {
   INBOX_ICON_CONFIG,
@@ -215,7 +216,7 @@ export function ConversationPageStrip({
   conversation: ListConversationItemResource
 }) {
   const t = useTranslations("conversationPages")
-  const format = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
   const workspaceId = useWorkspaceId()
   const latestMessage = conversation.messages?.[0]
   const pages = useMemo(
@@ -280,7 +281,7 @@ export function ConversationPageStrip({
             {t("lastMessage")}
           </span>
           <time className="text-xs" dateTime={lastMessageAt.toISOString()}>
-            {format.dateTime(lastMessageAt, LAST_MESSAGE_TIME_FORMAT)}
+            {formatDateTime(lastMessageAt, LAST_MESSAGE_TIME_FORMAT)}
           </time>
         </div>
       )}

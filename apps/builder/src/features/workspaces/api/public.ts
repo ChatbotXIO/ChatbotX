@@ -3,6 +3,8 @@ import {
   defaultReplyFrequencies,
   isSmartResponseDelayOption,
   SMART_RESPONSE_DELAY_OPTIONS,
+  type TimeDisplayFormat,
+  timeDisplayFormats,
 } from "@chatbotx.io/database/partials"
 import { getPublicFileUrl, zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
@@ -11,6 +13,7 @@ import {
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { timeDisplayFormatDescription } from "../schema/resource"
 import {
   allCountryCodes,
   allLanguageCodes,
@@ -56,6 +59,7 @@ const advancedSettingsResourceFields = {
     .describe(`${targetCountryDescription} Null when never set.`),
   language: z.string().describe(languageDescription),
   timezone: z.string().describe(timezoneDescription),
+  timeDisplayFormat: timeDisplayFormats.describe(timeDisplayFormatDescription),
   brandColor: z.string().describe(brandColorDescription),
   developmentMode: z.boolean().describe(developmentModeDescription),
 }
@@ -79,6 +83,9 @@ const advancedSettingsUpdateFields = {
     })
     .optional()
     .describe(timezoneDescription),
+  timeDisplayFormat: timeDisplayFormats
+    .optional()
+    .describe(timeDisplayFormatDescription),
   brandColor: z
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/)
@@ -140,6 +147,7 @@ const toResource = (
     targetCountry: string | null
     language: string
     timezone: string
+    timeDisplayFormat: TimeDisplayFormat
     brandColor: string
     developmentMode: boolean
   },
@@ -154,6 +162,7 @@ const toResource = (
     targetCountry: workspace.targetCountry,
     language: workspace.language,
     timezone: workspace.timezone,
+    timeDisplayFormat: workspace.timeDisplayFormat,
     brandColor: workspace.brandColor,
     developmentMode: workspace.developmentMode,
   })
@@ -165,7 +174,7 @@ export const workspaceSettingsPublicRouter = {
       path: "/v1/workspace/settings",
       summary: "Get workspace settings",
       description:
-        "Returns the workspace settings editable through the API: the Default Reply flow and its frequency, the bot reply delay, Meta Conversions API Limited Data Use, the logo URL, and the Settings → Advanced values (target country, default language and timezone, brand color, development mode). Change them with `workspaceSettings.update`.",
+        "Returns the workspace settings editable through the API: the Default Reply flow and its frequency, the bot reply delay, Meta Conversions API Limited Data Use, the logo URL, and the Settings → Advanced values (target country, default language and timezone, clock time format, brand color, development mode). Change them with `workspaceSettings.update`.",
       tags: ["Workspace"],
     })
     .output(workspaceSettingsResource)
@@ -184,7 +193,7 @@ export const workspaceSettingsPublicRouter = {
       path: "/v1/workspace/settings",
       summary: "Update workspace settings",
       description:
-        "Changes the Default Reply flow/frequency, the bot reply delay, Conversions API Limited Data Use, the logo, or the Settings → Advanced values (target country, default language and timezone, brand color, development mode). Only the fields you send change. It cannot change the workspace's name, plan, status, owner or members. Read the current values with `workspaceSettings.get` first.",
+        "Changes the Default Reply flow/frequency, the bot reply delay, Conversions API Limited Data Use, the logo, or the Settings → Advanced values (target country, default language and timezone, clock time format, brand color, development mode). Only the fields you send change. It cannot change the workspace's name, plan, status, owner or members. Read the current values with `workspaceSettings.get` first.",
       tags: ["Workspace"],
     })
     .input(updateWorkspaceSettingsRequest)

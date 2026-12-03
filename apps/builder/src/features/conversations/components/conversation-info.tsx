@@ -2,17 +2,27 @@
 
 import { buildPostLink } from "@chatbotx.io/business/utils"
 import type { ChannelType } from "@chatbotx.io/database/partials"
-import { formatDate } from "@chatbotx.io/ui/lib/format"
+import { isValid } from "date-fns"
 import Image from "next/image"
 import Link from "next/link"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { useChatStore } from "@/features/chat/store/chat-store-provider"
+import { getBrowserTimezone } from "@/features/contact-filter/lib/timezone"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { useWorkspaceId } from "@/hooks/routing"
+
+const POST_CREATED_AT_FORMAT = {
+  hour: "2-digit",
+  minute: "2-digit",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+} as const
 
 export function ConversationInfo() {
   const t = useTranslations()
-  const locale = useLocale()
+  const { formatDateTime } = useTimeDisplayFormat()
   const workspaceId = useWorkspaceId()
   const { activePost, loadActivePost, activeConversationId, conversations } =
     useChatStore((state) => state)
@@ -38,6 +48,8 @@ export function ConversationInfo() {
     return null
   }
 
+  const createdAt = activePost.createdAt ? new Date(activePost.createdAt) : null
+
   return (
     <div className="border-b py-3">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -61,15 +73,12 @@ export function ConversationInfo() {
             width={100}
           />
         )}
-        {activePost.createdAt && (
+        {createdAt && isValid(createdAt) && (
           <span className="text-[11px] text-muted-foreground">
-            {formatDate(activePost.createdAt, {
-              hour: "2-digit",
-              minute: "2-digit",
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              locale,
+            {formatDateTime(createdAt, {
+              ...POST_CREATED_AT_FORMAT,
+              // Browser zone, not next-intl's (cookie/UTC): this has always been local time.
+              timeZone: getBrowserTimezone(),
             })}
           </span>
         )}

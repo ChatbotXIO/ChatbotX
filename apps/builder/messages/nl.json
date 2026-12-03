@@ -1955,6 +1955,14 @@
     "thisMonth": {
       "label": "Deze maand"
     },
+    "timeDisplayFormat": {
+      "description": "Hoe kloktijden aan leden worden getoond in de Inbox.",
+      "label": "Tijdnotatie",
+      "options": {
+        "24-hour": "24-uurs",
+        "12-hour": "12-uurs"
+      }
+    },
     "timezone": {
       "description": "Contacten krijgen deze tijdzone toegewezen wanneer hun tijdzone onbekend is.",
       "label": "Tijdzone"

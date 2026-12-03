@@ -19,6 +19,7 @@ import {
   getDateKey,
   groupSlotsByDate,
   type Slot,
+  type SlotLabelOptions,
   timezoneOptions,
 } from "../lib/slots"
 
@@ -72,6 +73,8 @@ type SlotPickerProps = {
   /** Called when the user picks a day or a time, e.g. to clear a stale error. */
   onInteract?: () => void
   disabled?: boolean
+  /** Inbox clock preference and UI language for the time buttons; omitted = browser locale default. */
+  labelOptions?: SlotLabelOptions
 }
 
 /**
@@ -87,6 +90,7 @@ export function SlotPicker({
   onSelectSlot,
   onInteract,
   disabled,
+  labelOptions,
 }: SlotPickerProps) {
   const t = useTranslations("bookingWebview")
   const [selectedDate, setSelectedDate] = useState<string | null>(() =>
@@ -187,9 +191,11 @@ export function SlotPicker({
               type="button"
               variant={selectedSlot === slot.startAt ? "default" : "outline"}
             >
-              <span>{formatTimeLabel(slot.startAt, selectedTimezone)}</span>
+              <span>
+                {formatTimeLabel(slot.startAt, selectedTimezone, labelOptions)}
+              </span>
               <span className="text-xs opacity-70">
-                {formatTimeLabel(slot.endAt, selectedTimezone)}
+                {formatTimeLabel(slot.endAt, selectedTimezone, labelOptions)}
               </span>
             </Button>
           ))}

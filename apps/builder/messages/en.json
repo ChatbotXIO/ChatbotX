@@ -2405,6 +2405,14 @@
     "thisMonth": {
       "label": "This month"
     },
+    "timeDisplayFormat": {
+      "description": "How clock times appear to members in the Inbox.",
+      "label": "Time format",
+      "options": {
+        "24-hour": "24-hour",
+        "12-hour": "12-hour"
+      }
+    },
     "timezone": {
       "description": "Contacts are assigned this timezone when the contact timezone is unknown.",
       "label": "Timezone"

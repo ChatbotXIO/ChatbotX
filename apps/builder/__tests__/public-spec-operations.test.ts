@@ -1304,3 +1304,24 @@ describe("public API spec — AI file processing runs", () => {
     ).toContain("coalesced")
   })
 })
+
+describe("public API spec — workspace settings time format", () => {
+  test("settings get and update document the timeDisplayFormat enum", () => {
+    const update = operations.find(
+      (op) => op.operationId === "workspaceSettings.update",
+    )
+    const input = update?.bodySchema?.properties?.timeDisplayFormat
+    const output = (
+      responseSchemasByOperationId["workspaceSettings.get"] as {
+        properties?: Record<string, { enum?: string[]; description?: string }>
+      }
+    ).properties?.timeDisplayFormat
+
+    expect(input?.enum).toEqual(["24-hour", "12-hour"])
+    expect(update?.bodySchema?.required ?? []).not.toContain(
+      "timeDisplayFormat",
+    )
+    expect(output?.enum).toEqual(["24-hour", "12-hour"])
+    expect(output?.description).toContain("Inbox")
+  })
+})

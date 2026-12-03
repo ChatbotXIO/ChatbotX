@@ -2197,6 +2197,14 @@
     "thisMonth": {
       "label": "Tämä kuukausi"
     },
+    "timeDisplayFormat": {
+      "description": "Miten kellonajat näkyvät jäsenille Saapuneet-näkymässä.",
+      "label": "Aikamuoto",
+      "options": {
+        "24-hour": "24 tuntia",
+        "12-hour": "12 tuntia"
+      }
+    },
     "timezone": {
       "description": "Yhteystiedoille määritetään tämä aikavyöhyke, kun yhteystiedon aikavyöhykettä ei tunneta.",
       "label": "Aikavyöhyke"

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form"
 import { describe, expect, test, vi } from "vitest"
 
 vi.mock("next-intl", () => ({
+  useFormatter: () => ({ dateTime: () => "" }),
   useLocale: () => "en",
   useTranslations: () => (key: string) => key,
 }))
@@ -20,6 +21,10 @@ vi.mock("@/features/media-library/components/media-library-trigger", () => ({
 
 import { AddItemDetailsForm } from "@/features/pipelines/components/add-item/add-item-details-form"
 import { initialAddItemFormValues } from "@/features/pipelines/lib/add-item-form"
+import {
+  useTimeDisplayFormat,
+  WorkspaceDisplaySettingsProvider,
+} from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 const settings = (value: boolean, priority: boolean, dueDate: boolean) =>
   ({
@@ -48,6 +53,28 @@ function Host({
         onFilesChange={() => undefined}
         openStages={[{ id: "s1", name: "New" }]}
         pipeline={{ currency: "USD", settings: settings(...features) }}
+        workspaceId="ws"
+      />
+    </Form>
+  )
+}
+
+// Same wiring as the Inbox entry: the workspace value read from the hook is
+// handed down; the board mounts the form without it.
+function InboxHost({ dueDate }: { dueDate: string }) {
+  const { datePickerProps } = useTimeDisplayFormat()
+  const form = useForm({
+    defaultValues: { ...initialAddItemFormValues([]), dueDate },
+  })
+  return (
+    <Form {...form}>
+      <AddItemDetailsForm
+        datePickerProps={datePickerProps}
+        fields={[]}
+        files={[]}
+        onFilesChange={() => undefined}
+        openStages={[]}
+        pipeline={{ currency: "USD", settings: settings(false, false, true) }}
         workspaceId="ws"
       />
     </Form>
@@ -102,6 +129,53 @@ describe("AddItemDetailsForm", () => {
       input.dispatchEvent(new Event("input", { bubbles: true }))
     })
     expect(form?.getValues("value")).toBe(1.1234)
+    unmount()
+  })
+
+  test("shows the due date in the workspace clock format and keeps the stored instant", () => {
+    const due = new Date(2026, 10, 10, 14, 5, 0)
+    const { container, unmount } = mount(
+      <WorkspaceDisplaySettingsProvider timeDisplayFormat="12-hour">
+        <InboxHost dueDate={due.toISOString()} />
+      </WorkspaceDisplaySettingsProvider>,
+    )
+    expect(container.textContent).toContain("2026-11-10 2:05:00 PM")
+    expect(container.textContent).not.toContain("14:05")
+    unmount()
+
+    const twentyFour = mount(
+      <WorkspaceDisplaySettingsProvider timeDisplayFormat="24-hour">
+        <InboxHost dueDate={due.toISOString()} />
+      </WorkspaceDisplaySettingsProvider>,
+    )
+    expect(twentyFour.container.textContent).toContain("2026-11-10 14:05:00")
+    twentyFour.unmount()
+  })
+
+  test("without datePickerProps (the board) the due date keeps today's 24-hour display", () => {
+    const due = new Date(2026, 10, 10, 14, 5, 0).toISOString()
+    function BoardHost() {
+      const form = useForm({
+        defaultValues: { ...initialAddItemFormValues([]), dueDate: due },
+      })
+      return (
+        <Form {...form}>
+          <AddItemDetailsForm
+            fields={[]}
+            files={[]}
+            onFilesChange={() => undefined}
+            openStages={[]}
+            pipeline={{
+              currency: "USD",
+              settings: settings(false, false, true),
+            }}
+            workspaceId="ws"
+          />
+        </Form>
+      )
+    }
+    const { container, unmount } = mount(<BoardHost />)
+    expect(container.textContent).toContain("2026-11-10 14:05:00")
     unmount()
   })
 

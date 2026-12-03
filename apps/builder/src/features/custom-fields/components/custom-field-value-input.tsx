@@ -12,12 +12,13 @@ import { resolveTemporalCustomFieldSaveFormat } from "@chatbotx.io/utils/datetim
 import { useLocale, useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { useForm, useFormContext } from "react-hook-form"
+import type { DatePickerProps } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { toDateFnsLocale } from "@/lib/date-fns-locale"
 import { storedDateToDay } from "../lib/field-date"
 
 const DAY_FORMAT = "yyyy-MM-dd"
 
-type CustomFieldValueInputProps = {
+export type CustomFieldValueInputProps = {
   type: CustomFieldType
   /** react-hook-form field path holding the value as a string. */
   name: string
@@ -28,6 +29,12 @@ type CustomFieldValueInputProps = {
   labelledBy?: string
   /** Text length cap of the caller's contract (none by default). */
   maxLength?: number
+  /**
+   * Workspace clock preference for the datetime picker (from
+   * `useTimeDisplayFormat`). Omitted = 24-hour. Only the display changes; the
+   * stored value stays a UTC ISO instant.
+   */
+  datePickerProps?: DatePickerProps
 }
 
 /**
@@ -44,6 +51,7 @@ export function CustomFieldValueInput({
   ariaLabel,
   labelledBy,
   maxLength,
+  datePickerProps,
 }: CustomFieldValueInputProps) {
   const t = useTranslations("actions")
   const locale = useLocale()
@@ -115,6 +123,7 @@ export function CustomFieldValueInput({
             name={name}
             required={required}
             saveFormat={resolveTemporalCustomFieldSaveFormat(type)}
+            {...(type === "datetime" && datePickerProps)}
           />
           {required ? null : (
             // The picker cannot deselect, so an optional date needs a way back to empty.

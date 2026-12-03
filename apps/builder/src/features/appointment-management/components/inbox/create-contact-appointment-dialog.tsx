@@ -11,7 +11,7 @@ import {
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { useQuery } from "@tanstack/react-query"
 import { CalendarPlusIcon, Loader2Icon } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
@@ -23,7 +23,9 @@ import {
 import {
   DEFAULT_SLOT_WINDOW_DAYS,
   formatFullLabel,
+  type SlotLabelOptions,
 } from "@/features/booking-webview/lib/slots"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { orpc } from "@/lib/orpc/query"
 import { bookContactAppointmentAction } from "../../actions/book-contact-appointment.action"
 import { useInvalidateAppointments } from "../../lib/use-invalidate-appointments"
@@ -55,6 +57,9 @@ export function CreateContactAppointmentDialog({
 }: CreateContactAppointmentDialogProps) {
   const t = useTranslations()
   const invalidateAppointments = useInvalidateAppointments()
+  const { timeDisplayFormat } = useTimeDisplayFormat()
+  const locale = useLocale()
+  const labelOptions: SlotLabelOptions = { timeDisplayFormat, locale }
   const [calendarId, setCalendarId] = useState<string | null>(null)
   const [timezoneOverride, setTimezoneOverride] = useState<string | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
@@ -202,6 +207,7 @@ export function CreateContactAppointmentDialog({
               <SlotPicker
                 disabled={isPending}
                 key={calendarId}
+                labelOptions={labelOptions}
                 onInteract={() => setSlotError(null)}
                 onSelectSlot={setSelectedSlot}
                 selectedSlot={selectedSlot}
@@ -216,7 +222,7 @@ export function CreateContactAppointmentDialog({
         <DialogFooter className="items-center gap-3 sm:justify-between">
           <p className="truncate text-sm">
             {selectedSlot
-              ? formatFullLabel(selectedSlot, selectedTimezone)
+              ? formatFullLabel(selectedSlot, selectedTimezone, labelOptions)
               : t("bookingWebview.noSelection")}
           </p>
           <div className="flex gap-2">

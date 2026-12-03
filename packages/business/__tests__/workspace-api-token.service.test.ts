@@ -94,6 +94,9 @@ const workspaceService = {
   findById: vi.fn(async () => ({ id: "ws-1", name: "Acme", token: null })),
 }
 vi.mock("../src/workspace/service", () => ({ workspaceService }))
+vi.mock("../src/workspace-member/service", () => ({
+  WORKSPACE_ROW_CACHE_VERSION: "v2",
+}))
 
 const {
   workspaceApiTokenService,
@@ -198,7 +201,7 @@ describe("workspaceApiTokenService.findWorkspaceByTokenHash", () => {
     })
 
     expect(withCache).toHaveBeenCalledWith(
-      `workspace-api-tokens:hash:${TOKEN_HASH}`,
+      `workspace-api-tokens:hash:v2:${TOKEN_HASH}`,
       expect.any(Function),
       expect.objectContaining({
         ttl: 300,

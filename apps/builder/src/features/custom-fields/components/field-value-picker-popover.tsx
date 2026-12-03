@@ -2,7 +2,10 @@
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Calendar } from "@chatbotx.io/ui/components/ui/calendar"
-import { TimePicker } from "@chatbotx.io/ui/components/ui/date-picker"
+import {
+  type DateTimePickerProps,
+  TimePicker,
+} from "@chatbotx.io/ui/components/ui/date-picker"
 import {
   Popover,
   PopoverContent,
@@ -31,6 +34,8 @@ type FieldValuePickerPopoverProps = {
    * local offset). Keep `withSeconds` in step with the pattern.
    */
   valueFormat?: string
+  /** Hour cycle of the datetime time picker. Defaults to 24; display only. */
+  hourCycle?: DateTimePickerProps["hourCycle"]
   /**
    * Renders the wrapped free-text input. The `inputKey` MUST be passed as the
    * input's `key`: the tiptap editor only reads the form value on mount, so a
@@ -52,6 +57,7 @@ export function FieldValuePickerPopover({
   name,
   withSeconds = true,
   valueFormat: customValueFormat,
+  hourCycle = 24,
   children,
 }: FieldValuePickerPopoverProps) {
   const t = useTranslations()
@@ -177,7 +183,7 @@ export function FieldValuePickerPopover({
                 <TimePicker
                   date={timePickerBase}
                   granularity={withSeconds ? "second" : "minute"}
-                  hourCycle={24}
+                  hourCycle={hourCycle}
                   onChange={applyPickedDate}
                 />
               </div>

@@ -3853,6 +3853,14 @@
       "featureCommentsDescription": "Ta emot kommentarer för kommentarsautomatisering: offentligt svar, gilla och dölj.",
       "featuresReconnectHint": "Ändringar gäller för konton som ansluts från och med nu. Anslut befintliga konton igen för att uppdatera deras behörigheter."
     },
+    "timeDisplayFormat": {
+      "description": "Hur klockslag visas för medlemmar i inkorgen.",
+      "label": "Tidsformat",
+      "options": {
+        "24-hour": "24-timmars",
+        "12-hour": "12-timmars"
+      }
+    },
     "timezone": {
       "description": "Kontakter tilldelas den här tidszonen när kontaktens tidszon är okänd.",
       "label": "Tidszon"

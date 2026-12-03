@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -8,8 +9,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 const listBroadcastsMock = vi.hoisted(() => vi.fn())
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => (key: string) => key,
-  useFormatter: () => ({ dateTime: () => "formatted time" }),
+  useFormatter: () => ({
+    dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en", { timeZone: "UTC", ...options }).format(
+        value,
+      ),
+  }),
 }))
 vi.mock("next/link", () => ({
   default: ({
@@ -54,6 +61,7 @@ vi.mock("@/lib/orpc/query", () => ({
 }))
 
 import { ContactBroadcastsList } from "@/features/contacts/components/contact-broadcasts-list"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 const broadcast = (overrides: Record<string, unknown> = {}) => ({
   broadcastId: "9",
@@ -74,16 +82,21 @@ describe("ContactBroadcastsList", () => {
   let root: Root
   let queryClient: QueryClient
 
-  const render = (canOpenBroadcast = true) => {
+  const render = (
+    canOpenBroadcast = true,
+    timeDisplayFormat: TimeDisplayFormat = "24-hour",
+  ) => {
     act(() => {
       root.render(
-        <QueryClientProvider client={queryClient}>
-          <ContactBroadcastsList
-            canOpenBroadcast={canOpenBroadcast}
-            contactId="contact-1"
-            workspaceId="ws-1"
-          />
-        </QueryClientProvider>,
+        <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
+          <QueryClientProvider client={queryClient}>
+            <ContactBroadcastsList
+              canOpenBroadcast={canOpenBroadcast}
+              contactId="contact-1"
+              workspaceId="ws-1"
+            />
+          </QueryClientProvider>
+        </WorkspaceDisplaySettingsProvider>,
       )
     })
   }
@@ -151,7 +164,24 @@ describe("ContactBroadcastsList", () => {
     expect(text).toContain("broadcasts.stats.failed")
     expect(text).toContain("label:messenger")
     expect(text).toContain("label:whatsapp")
-    expect(text).toContain("formatted time")
+  })
+
+  test.each([
+    ["24-hour", "08:00"],
+    ["12-hour", "8:00 AM"],
+  ] as const)("shows the time in the workspace %s format", async (timeDisplayFormat, time) => {
+    listBroadcastsMock.mockResolvedValueOnce({
+      data: [broadcast()],
+      nextCursor: null,
+    })
+
+    render(true, timeDisplayFormat)
+
+    await vi.waitFor(() =>
+      expect(container.textContent?.replaceAll("\u202f", " ")).toContain(
+        `Oct 20, 2026, ${time}`,
+      ),
+    )
   })
 
   test("links the name to that broadcast for a member who may open Broadcasts", async () => {

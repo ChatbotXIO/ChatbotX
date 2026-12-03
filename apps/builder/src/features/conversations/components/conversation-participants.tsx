@@ -10,6 +10,7 @@ import {
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { useFormatter, useTranslations } from "next-intl"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { useWorkspaceId } from "@/hooks/routing"
 import { useConversationParticipants } from "../hooks/use-conversation-participants"
 import {
@@ -56,6 +57,7 @@ export function ConversationParticipants({
   const t = useTranslations("conversationParticipants")
   const tShared = useTranslations()
   const format = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
   const workspaceId = useWorkspaceId()
   const query = useConversationParticipants(workspaceId, conversation.id)
 
@@ -74,7 +76,7 @@ export function ConversationParticipants({
     return name ? givenNameOf(name) : nameOf(participant)
   }
   const timeOf = (participant: ConversationParticipantResource) =>
-    format.dateTime(participant.lastRepliedAt, REPLY_TIME_FORMAT)
+    formatDateTime(participant.lastRepliedAt, REPLY_TIME_FORMAT)
 
   // Three given names, then how many more are loaded ("+2"; "+2+" while the
   // list has another page; a bare "+" when only more pages are left). Falls back to the row's preview, which has no page.

@@ -66,6 +66,7 @@ import {
   workspaceLifecycleService,
 } from "../workspace-lifecycle/service"
 import {
+  WORKSPACE_ROW_CACHE_VERSION,
   workspaceMemberCacheTag,
   workspaceMemberService,
   workspaceRosterCacheTag,
@@ -135,6 +136,7 @@ const WORKSPACE_SETTINGS_KEYS = [
   "targetCountry",
   "language",
   "timezone",
+  "timeDisplayFormat",
   "brandColor",
   "developmentMode",
 ] as const
@@ -165,7 +167,7 @@ class WorkspaceService extends BaseService {
     const { where, tx = db } = props
 
     return await withCache(
-      `workspaces:${stableKey(props.where)}`,
+      `workspaces:${WORKSPACE_ROW_CACHE_VERSION}:${stableKey(props.where)}`,
       async () =>
         await tx.query.workspaceModel.findFirst({
           where,
@@ -314,6 +316,7 @@ class WorkspaceService extends BaseService {
         | "targetCountry"
         | "language"
         | "timezone"
+        | "timeDisplayFormat"
         | "brandColor"
         | "developmentMode"
       >

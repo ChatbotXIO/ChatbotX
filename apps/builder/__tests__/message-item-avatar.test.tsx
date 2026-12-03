@@ -6,6 +6,11 @@ import type { MessageResourceWithRelations } from "@/features/messages/schema/re
 
 /** Echoes the key back so assertions never depend on the English copy. */
 vi.mock("next-intl", () => ({
+  useFormatter: () => ({
+    dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en", options).format(value),
+  }),
+  useLocale: () => "en",
   useTranslations: () => (key: string) => key,
 }))
 

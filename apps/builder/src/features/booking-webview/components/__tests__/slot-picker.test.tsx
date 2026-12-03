@@ -28,6 +28,8 @@ const slots = [
   { startAt: "2026-11-12T09:00:00.000Z", endAt: "2026-11-12T09:30:00.000Z" },
 ]
 
+const DAY_PERIOD = /AM|PM/
+
 let container: HTMLDivElement
 let root: Root
 
@@ -73,6 +75,42 @@ describe("SlotPicker", () => {
     expect(calendar.props?.disabled(new Date(2026, 10, 12, 12))).toBe(false)
   })
 
+  test.each([
+    ["24-hour", "09:00"],
+    ["12-hour", "9:00"],
+  ] as const)("renders the %s time labels", (timeDisplayFormat, label) => {
+    render({
+      onSelectSlot: vi.fn(),
+      labelOptions: { timeDisplayFormat, locale: "en" },
+    })
+
+    const first = timeButtons()[0]?.textContent ?? ""
+    expect(first).toContain(label)
+    expect(DAY_PERIOD.test(first)).toBe(timeDisplayFormat === "12-hour")
+  })
+
+  test("12-hour labels use the member's UI language, not the browser's", () => {
+    render({
+      onSelectSlot: vi.fn(),
+      labelOptions: { timeDisplayFormat: "12-hour", locale: "vi" },
+    })
+
+    expect(timeButtons()[0]?.textContent).toContain("SA")
+    expect(timeButtons()[0]?.textContent).not.toMatch(DAY_PERIOD)
+  })
+
+  test("keeps the browser locale default without label options", () => {
+    render({ onSelectSlot: vi.fn() })
+
+    expect(timeButtons()[0]?.textContent).toContain(
+      new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }).format(new Date(slots[0]?.startAt ?? "")),
+    )
+  })
+
   test("reports a chosen time and the interaction", () => {
     const onSelectSlot = vi.fn()
     const onInteract = vi.fn()
@@ -82,6 +120,18 @@ describe("SlotPicker", () => {
 
     expect(onSelectSlot).toHaveBeenLastCalledWith("2026-11-10T10:00:00.000Z")
     expect(onInteract).toHaveBeenCalled()
+  })
+
+  test("reports the same ISO start in 12-hour mode", () => {
+    const onSelectSlot = vi.fn()
+    render({
+      onSelectSlot,
+      labelOptions: { timeDisplayFormat: "12-hour", locale: "en" },
+    })
+
+    act(() => timeButtons()[1]?.click())
+
+    expect(onSelectSlot).toHaveBeenLastCalledWith("2026-11-10T10:00:00.000Z")
   })
 
   test("clears the chosen slot when another day is picked", () => {

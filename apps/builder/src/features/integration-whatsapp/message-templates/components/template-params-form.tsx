@@ -46,6 +46,7 @@ import {
   collectFlowOutputs,
 } from "@/features/integration-whatsapp/flows/lib/build-flow-field-mappings"
 import type { WhatsappFlowScreenResource } from "@/features/integration-whatsapp/flows/schema/query"
+import type { DatePickerProps } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { useWorkspaceId } from "@/hooks/routing"
 import { client } from "@/lib/orpc/orpc"
 import {
@@ -58,6 +59,12 @@ import { PaymentRequestParamField } from "./payment-request-param-field"
 type TemplateParamsFormProps = {
   components: TemplateComponent[]
   parentName: string
+  /**
+   * Clock format of the limited-time-offer expiry picker. Only the Inbox passes
+   * it (the workspace clock preference); broadcasts and flows keep the 24-hour
+   * default.
+   */
+  datePickerProps?: DatePickerProps
 }
 
 function getFieldName(param: ParameterInfo, parentName: string): string {
@@ -506,7 +513,13 @@ function CarouselParamField({
   return null
 }
 
-function LimitedTimeOfferField({ fieldName }: { fieldName: string }) {
+function LimitedTimeOfferField({
+  fieldName,
+  datePickerProps,
+}: {
+  fieldName: string
+  datePickerProps?: DatePickerProps
+}) {
   const t = useTranslations()
   const { control } = useFormContext()
   // Computed per render (not module scope) so the cutoff keeps advancing
@@ -524,6 +537,7 @@ function LimitedTimeOfferField({ fieldName }: { fieldName: string }) {
         name={`${fieldName}.expiration_time_ms`}
         render={({ field }) => (
           <DateTimePicker
+            {...datePickerProps}
             disabled={disablePastDates}
             granularity="minute"
             onChange={(date) =>
@@ -577,6 +591,7 @@ function LocationParamField({ fieldName }: { fieldName: string }) {
 export function TemplateParamsForm({
   components,
   parentName,
+  datePickerProps,
 }: TemplateParamsFormProps) {
   const t = useTranslations()
   const { getValues, setValue } = useFormContext()
@@ -661,7 +676,13 @@ export function TemplateParamsForm({
         }
 
         if (param.type === "limited_time_offer") {
-          return <LimitedTimeOfferField fieldName={fieldName} key={key} />
+          return (
+            <LimitedTimeOfferField
+              datePickerProps={datePickerProps}
+              fieldName={fieldName}
+              key={key}
+            />
+          )
         }
 
         if (param.format === "location") {

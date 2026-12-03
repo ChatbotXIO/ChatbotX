@@ -30,6 +30,9 @@ export const defaultReplyFrequencies = z.enum([
 ])
 export type DefaultReplyFrequency = z.infer<typeof defaultReplyFrequencies>
 
+export const timeDisplayFormats = z.enum(["24-hour", "12-hour"])
+export type TimeDisplayFormat = z.infer<typeof timeDisplayFormats>
+
 export const workspaceMemberPermissionsSchema = z.object({
   superAdmin: z.boolean(),
   analytics: z.boolean(),
