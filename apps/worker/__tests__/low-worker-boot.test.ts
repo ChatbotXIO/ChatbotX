@@ -199,7 +199,7 @@ vi.mock("../src/integration/handlers/received-message", () => ({
 
 // Zalo personal has its own tests; here only that `low` starts it.
 vi.mock("../src/zalo-personal/start", () => ({
-  startZaloPersonalWorker: () => {
+  startZaloPersonal: () => {
     workerState.zaloPersonalStarts += 1
   },
 }))

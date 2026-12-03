@@ -58,9 +58,6 @@ export const queueGroupByName: Record<QueueName, QueueGroup> = {
   postPublish: "bulk",
   // Channel comment exports: long reads that wait on the channel, never latency-critical.
   channelPostExport: "bulk",
-  // Zalo personal QR logins: each waits minutes on a person scanning a code,
-  // so they get their own queue instead of holding shared slots.
-  zaloPersonal: "hot",
   // Temporary-file deliveries: long streamed destination calls, rate limited, never latency-critical.
   temporaryFileDelivery: "bulk",
 }
