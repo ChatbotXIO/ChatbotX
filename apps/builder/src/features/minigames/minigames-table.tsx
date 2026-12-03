@@ -29,6 +29,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import {
   CopyPlusIcon,
   HistoryIcon,
+  LinkIcon,
   MoreHorizontalIcon,
   PencilIcon,
   Trash2Icon,
@@ -44,10 +45,12 @@ import {
   TemplateLockedList,
   UndeletableGuard,
 } from "@/features/templates/components/lock-context"
+import { useClipboard } from "@/hooks/use-clipboard"
 import { enableMinigameAction } from "./actions/enable-minigame.action"
 import { DuplicateMinigameDialog } from "./components/duplicate-minigame-dialog"
 import { MINIGAME_TYPE_CONFIGS } from "./constants"
 import { DeleteMinigamesDialog } from "./delete-minigames"
+import { buildMinigameFullPlayUrl, buildMinigamePlayUrl } from "./lib/play-url"
 import { MinigamesTableToolbarActions } from "./minigames-table-toolbar-actions"
 import type { ListMinigamesResponse } from "./schema/query"
 import type { MinigameResource } from "./schema/resource"
@@ -85,6 +88,7 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
   const t = useTranslations()
   const router = useRouter()
   const locale = useLocale()
+  const { handleCopy } = useClipboard()
   const [{ data, pageCount }] = use(promises)
 
   const [rowAction, setRowAction] =
@@ -295,6 +299,23 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
               </LockedGuard>
 
               <DropdownMenuItem
+                onClick={() =>
+                  handleCopy(buildMinigamePlayUrl(row.original.id))
+                }
+              >
+                <LinkIcon />
+                {t("publicLinks.copyShortLink")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  handleCopy(buildMinigameFullPlayUrl(row.original.id))
+                }
+              >
+                <LinkIcon />
+                {t("publicLinks.copyFullLink")}
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
                 render={
                   <Link
                     href={`/space/${workspaceId}/minigames/${row.original.id}/history`}
@@ -324,7 +345,7 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
         enableHiding: false,
       },
     ],
-    [t, router, workspaceId, locale],
+    [t, router, workspaceId, locale, handleCopy],
   )
 
   const { table } = useDataTable({

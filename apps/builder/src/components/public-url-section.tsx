@@ -49,7 +49,7 @@ function CopyableUrl({
 }
 
 const URL_GRID_CLASS =
-  "grid min-w-0 grid-cols-[auto_minmax(0,28rem)_auto] items-center gap-2"
+  "grid min-w-0 grid-cols-[auto_minmax(0,28rem)_auto] items-center justify-start gap-2"
 
 /**
  * Read-only public link with a copy button, shown at the bottom of an edit
