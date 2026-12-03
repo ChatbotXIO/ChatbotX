@@ -52,6 +52,16 @@ Zalo pushes nothing over HTTP: each connected account needs a live Zalo Web sock
 
 Env (`apps/worker/src/env.ts`): `ZALO_PERSONAL_QR_CONCURRENCY` (10 logins per `low` process), `ZALO_PERSONAL_MAX_LISTENERS` (200 per process; add replicas past it), `ZALO_PERSONAL_LISTENER_ENABLED` (true; false keeps a process from holding sockets).
 
+### Proxy (`ZALO_PERSONAL_PROXY_URL`)
+
+Zalo checks where a QR login comes from when the phone confirms it. A Zalo Web login (the `continue=https://chat.zalo.me/` our zca-js patch sets, which old message sync needs) started from a data-centre address outside Vietnam is scanned, then refused on the phone: the dialog shows "Scanned", then "The QR code expired". Set `ZALO_PERSONAL_PROXY_URL` to a forward proxy in Vietnam and every zca-js client goes through it (`integrations/zalo-personal/src/lib/proxy.ts`): the QR login, stored-session logins and API calls (undici `fetch` with a `ProxyAgent`, passed as zca-js `polyfill`, since Node's own `fetch` ignores `agent`) and the listener socket (`HttpsProxyAgent`, zca-js `agent`).
+
+- It must be a forward proxy that accepts `CONNECT` (Squid, tinyproxy, 3proxy), reached directly: a website, a reverse proxy, or a name proxied by Cloudflare answers `CONNECT` with 400.
+- Format `http://user:pass@host:port` (`https://` only when the proxy itself speaks TLS). Any other scheme stops the client with an error that never echoes the value.
+- Set it on the worker (QR logins, listeners, sends) and on the builder (reconnect, find by phone, friend requests), so one account is always seen from one address.
+- Check it from the server first: `curl -sS -x "$ZALO_PERSONAL_PROXY_URL" https://ipinfo.io/json` must show `"country": "VN"`.
+- Unset: Zalo is reached from the server's own address.
+
 ## Sending and echo dedup
 
 Any worker process can send: it logs in with the stored session over HTTP (cached per process for 10 minutes, keyed by the session's IV so a new scan is picked up; a failed login is never cached) and does not touch the listener socket. A login Zalo refuses marks the connection offline (`authStore.markOffline`). Media for outgoing messages is downloaded through the SSRF-vetted `guardedGet` (no private addresses, every redirect re-checked, ≤ 25 MB) because Zalo Web uploads bytes, not URLs.
@@ -114,7 +124,8 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
 2. Deploy the `low` worker: it runs the QR logins (`low` jobs) and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`, the way `leaderboard/` is), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none.
 3. Deploy the builder.
-4. Old message sync: apply `20261202102210_add_zalo_personal_history_sync` (adds `zaloPersonal` to the `coexistChannel` enum and the two `coexist*` columns) before the worker and builder that use it.
+4. On a server outside Vietnam, set `ZALO_PERSONAL_PROXY_URL` on the worker and the builder (see "Proxy" above) before connecting accounts.
+5. Old message sync: apply `20261202102210_add_zalo_personal_history_sync` (adds `zaloPersonal` to the `coexistChannel` enum and the two `coexist*` columns) before the worker and builder that use it.
 
 ## Not supported (yet)
 
