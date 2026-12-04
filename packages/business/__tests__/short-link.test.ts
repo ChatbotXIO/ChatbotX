@@ -47,6 +47,8 @@ vi.mock("@chatbotx.io/encryption/shop-token", () => ({
 }))
 
 const {
+  isAppointmentTokenVariable,
+  resolveAppointmentTokenVariable,
   isShortLinkCode,
   issueShortLinkCode,
   parseShortLinkVariable,
@@ -381,5 +383,55 @@ describe("appointment and shop short links", () => {
       contactInboxId: "2",
       conversationId: null,
     })
+  })
+})
+
+describe("resolveAppointmentTokenVariable", () => {
+  test("signs a booking token for the contact's channel and conversation", async () => {
+    expect(isAppointmentTokenVariable(" appointment_token:18 ")).toBe(true)
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:18",
+        ...identity,
+      }),
+    ).resolves.toBe("ap-token")
+    expect(mocks.isCalendarBookable).toHaveBeenCalledWith({
+      workspaceId: "100",
+      calendarId: "18",
+    })
+    expect(mocks.signAppointmentWebviewToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "inbox",
+        calendarId: "18",
+        contactId: "1",
+        contactInboxId: "2",
+        conversationId: "50",
+      }),
+      24 * 60 * 60 * 1000,
+    )
+  })
+
+  test("renders empty without a channel, a valid id or a bookable calendar", async () => {
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:18",
+        ...identity,
+        contactInboxId: null,
+      }),
+    ).resolves.toBe("")
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:abc",
+        ...identity,
+      }),
+    ).resolves.toBe("")
+    mocks.isCalendarBookable.mockResolvedValueOnce(false)
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:18",
+        ...identity,
+      }),
+    ).resolves.toBe("")
+    expect(mocks.signAppointmentWebviewToken).not.toHaveBeenCalled()
   })
 })

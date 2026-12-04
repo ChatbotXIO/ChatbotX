@@ -18,6 +18,7 @@ import {
 import type { DataTableRowAction } from "@chatbotx.io/ui/types/data-table"
 import type { ColumnDef } from "@tanstack/react-table"
 import {
+  CopyIcon,
   CopyPlusIcon,
   EllipsisVerticalIcon,
   LinkIcon,
@@ -33,9 +34,10 @@ import {
   LockedGuard,
   UndeletableGuard,
 } from "@/features/templates/components/lock-context"
+import { useTenantSettings } from "@/features/tenant"
 import { useClipboard } from "@/hooks/use-clipboard"
-import { buildShortLinkUrl } from "@/lib/short-link"
 import { updateAppointmentCalendarActiveAction } from "../actions/update-appointment-calendar-active.action"
+import { buildCalendarFullUrl, buildCalendarShortUrl } from "../lib/booking-url"
 import type { AppointmentCalendarListItem } from "../schema/resource"
 
 type Props = {
@@ -72,26 +74,38 @@ function ActiveCell({
 }
 
 /**
- * Copies the calendar's short personal booking link,
- * `<short origin>/ap/{{appointment_code:<id>}}`: filled per contact when a
- * flow sends it, it opens the booking picker signed for that contact.
+ * "Copy short link" (`/ap/{{appointment_code:<id>}}`) and "Copy full link"
+ * (`/booking/picker?token={{appointment_token:<id>}}`): both are filled per
+ * contact when a flow sends them and open the booking picker signed for that
+ * contact.
  */
-function CopyCalendarLinkMenuItem({
+function CopyCalendarLinkMenuItems({
   calendar,
-  label,
+  shortLabel,
+  fullLabel,
 }: {
   calendar: AppointmentCalendarListItem
-  label: string
+  shortLabel: string
+  fullLabel: string
 }) {
+  const { appUrl } = useTenantSettings()
   const { handleCopy } = useClipboard()
 
   return (
-    <DropdownMenuItem
-      onClick={() => handleCopy(buildShortLinkUrl("appointment", calendar.id))}
-    >
-      <LinkIcon />
-      {label}
-    </DropdownMenuItem>
+    <>
+      <DropdownMenuItem
+        onClick={() => handleCopy(buildCalendarShortUrl(calendar.id))}
+      >
+        <LinkIcon />
+        {shortLabel}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        onClick={() => handleCopy(buildCalendarFullUrl(appUrl, calendar.id))}
+      >
+        <CopyIcon />
+        {fullLabel}
+      </DropdownMenuItem>
+    </>
   )
 }
 
@@ -190,9 +204,10 @@ export function getAppointmentCalendarColumns({
             }
           />
           <DropdownMenuContent align="end">
-            <CopyCalendarLinkMenuItem
+            <CopyCalendarLinkMenuItems
               calendar={row.original}
-              label={t("publicLinks.copyShortLink")}
+              fullLabel={t("publicLinks.copyFullLink")}
+              shortLabel={t("publicLinks.copyShortLink")}
             />
             <LockedGuard resourceId={row.original.id}>
               {(locked) => (

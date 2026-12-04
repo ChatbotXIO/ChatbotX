@@ -100,11 +100,11 @@ describe("rewriteResourceLinksDeep", () => {
   test("the short booking variable follows its copied calendar, the shop variable the target workspace", () => {
     expect(
       rewriteResourceLinksDeep(
-        "https://x.io/ap/{{appointment_code:16}} https://x.io/sp/{{shop_code:100}}/cart https://x.io/sp/{{shop_code:300}}",
+        "https://x.io/ap/{{appointment_code:16}} https://x.io/booking/picker?token={{appointment_token:16}} https://x.io/sp/{{shop_code:100}}/cart https://x.io/sp/{{shop_code:300}}",
         context,
       ),
     ).toBe(
-      "https://x.io/ap/{{appointment_code:26}} https://x.io/sp/{{shop_code:200}}/cart https://x.io/sp/{{shop_code:300}}",
+      "https://x.io/ap/{{appointment_code:26}} https://x.io/booking/picker?token={{appointment_token:26}} https://x.io/sp/{{shop_code:200}}/cart https://x.io/sp/{{shop_code:300}}",
     )
     const unresolved = vi.fn()
     rewriteResourceLinksDeep("{{appointment_code:99}}", context, unresolved)

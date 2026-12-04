@@ -1,6 +1,8 @@
 import { workspaceService } from "@chatbotx.io/business"
 import {
+  isAppointmentTokenVariable,
   isShortLinkVariable,
+  resolveAppointmentTokenVariable,
   resolveShortLinkVariable,
 } from "@chatbotx.io/business/short-link"
 import { db } from "@chatbotx.io/database/client"
@@ -146,6 +148,19 @@ const shortLinkResolver: VariableResolver = {
     }),
 }
 
+// `{{appointment_token:<calendarId>}}`: the booking token of a full booking
+// link (`/booking/picker?token=…`), signed for the contact at send time.
+const appointmentTokenResolver: VariableResolver = {
+  matches: (variable) => isAppointmentTokenVariable(variable),
+  resolve: async (variable, context) =>
+    await resolveAppointmentTokenVariable({
+      variable,
+      workspaceId: context.contact.workspaceId,
+      contactId: context.contact.id,
+      contactInboxId: context.contactInbox?.id ?? null,
+    }),
+}
+
 const variableResolvers = [
   systemFieldResolver,
   rawCustomFieldResolver,
@@ -155,6 +170,7 @@ const variableResolvers = [
   postCommentResolver,
   couponResolver,
   shortLinkResolver,
+  appointmentTokenResolver,
 ] as const satisfies readonly VariableResolver[]
 
 type GetAllProps = {

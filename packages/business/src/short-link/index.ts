@@ -269,6 +269,44 @@ const signAppointmentTokenFor = async (input: {
   )
 }
 
+const APPOINTMENT_TOKEN_PREFIX = "appointment_token:"
+
+/**
+ * `{{appointment_token:<calendarId>}}`: the booking token itself, for a full
+ * booking link (`/booking/picker?token=…`) where the token must end the URL.
+ */
+export const isAppointmentTokenVariable = (variable: string): boolean =>
+  variable.trim().startsWith(APPOINTMENT_TOKEN_PREFIX)
+
+/**
+ * Value of `{{appointment_token:<calendarId>}}`: a booking token for the
+ * contact, signed at send time as an inbox booking link is (valid 24 hours).
+ * "" when the id names no bookable calendar of this workspace, or the contact
+ * has no channel or direct conversation for the confirmation to go to.
+ */
+export async function resolveAppointmentTokenVariable(input: {
+  variable: string
+  workspaceId: string
+  contactId: string
+  contactInboxId: string | null
+}): Promise<string> {
+  const calendarId = input.variable
+    .trim()
+    .slice(APPOINTMENT_TOKEN_PREFIX.length)
+    .trim()
+  if (!(isBigintId(calendarId) && input.contactInboxId)) {
+    return ""
+  }
+  return (
+    (await signAppointmentTokenFor({
+      calendarId,
+      workspaceId: input.workspaceId,
+      contactId: input.contactId,
+      contactInboxId: input.contactInboxId,
+    })) ?? ""
+  )
+}
+
 /** The tool's own signed token for the contact, or null when it needs a channel the link lacks. */
 const signTokenFor = async (input: {
   target: ShortLinkTarget

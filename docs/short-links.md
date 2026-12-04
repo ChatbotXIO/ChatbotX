@@ -24,17 +24,19 @@ workspace's own app URL (white-label aware), as its full link does.
 Every place that offers a tool's public link offers both forms, each with its
 own copy action. This covers the edit page's public URL section (`PublicUrlSection`
 with `fullUrl`), the leaderboard row menu ("Copy short link" / "Copy full link") and
-the Mini Apps table menu, the Ecommerce shop link dialog and the product /
-vendor / category row menus. The appointment calendars table offers only the
-short link: `/booking/<slug>` is not a booking page yet, and a booking needs a
-token signed for one contact. The public API returns both as well:
+the Mini Apps table menu, the Ecommerce shop link dialog, the product /
+vendor / category row menus and the appointment calendars table. A calendar's
+full link is `<app>/booking/picker?token={{appointment_token:<id>}}`: the
+variable is a booking token signed per contact at send time (same rules as
+the short link below; "" when it cannot be signed). `/booking/<slug>` is not a
+booking page yet. The public API returns both as well:
 
 | Tool | Short | Full |
 |------|-------|------|
 | Leaderboard | `viewUrl`, `getViewLink.url` | `fullViewUrl`, `getViewLink.fullUrl` (signed for `contactId` when given) |
 | Minigame | `playUrl` | `fullPlayUrl` |
 | Mini App | `publicUrl` | `fullPublicUrl` |
-| Appointment | `appointmentCalendars.list/get` `shortUrl` | — |
+| Appointment | `appointmentCalendars.list/get` `shortUrl` | `fullUrl` |
 | Web shop | `webshop.getLink` `shortButtonUrl` | `buttonUrl` |
 
 Use the full link where the token itself must end the URL, such as a Messenger
@@ -84,7 +86,8 @@ template URL button.
   soft-deleted, so their links stay until the workspace goes and open nothing.
 - Workspace purge drains `ShortLink` (`HEAVY_WORKSPACE_TABLES`); template
   uninstall drains it with each tool (`OWN_CHILD_TABLES` + the tool's handler).
-- Template install rewrites `{{<kind>_code:<id>}}` to the copied tool
+- Template install rewrites `{{<kind>_code:<id>}}` (and
+  `{{appointment_token:<id>}}`) to the copied tool
   (`RESOURCE_LINK_PATTERNS`); these tokens are never read as custom fields.
 
 ## Adding a tool

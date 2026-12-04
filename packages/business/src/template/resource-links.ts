@@ -74,6 +74,7 @@ const MINIGAME_CODE_TOKEN_PATTERN = /\{\{\s*minigame_code:\s*(\d+)\s*\}\}/g
 const MINI_APP_CODE_TOKEN_PATTERN = /\{\{\s*mini_app_code:\s*(\d+)\s*\}\}/g
 const APPOINTMENT_CODE_TOKEN_PATTERN =
   /\{\{\s*appointment_code:\s*(\d+)\s*\}\}/g
+const APPOINTMENT_TOKEN_PATTERN = /\{\{\s*appointment_token:\s*(\d+)\s*\}\}/g
 const SHOP_CODE_TOKEN_PATTERN = /\{\{\s*shop_code:\s*(\d+)\s*\}\}/g
 
 /**
@@ -205,6 +206,17 @@ export const RESOURCE_LINK_PATTERNS: readonly ResourceLinkPattern[] = [
     rewrite: ([, id], context) => {
       const target = context.idMaps.calendar?.get(id)
       return target === undefined ? null : `{{appointment_code:${target}}}`
+    },
+  },
+  {
+    // `<origin>/booking/picker?token={{appointment_token:<calendarId>}}`: the
+    // full personal booking link.
+    kind: "calendar",
+    match: APPOINTMENT_TOKEN_PATTERN,
+    reportsUnresolved: true,
+    rewrite: ([, id], context) => {
+      const target = context.idMaps.calendar?.get(id)
+      return target === undefined ? null : `{{appointment_token:${target}}}`
     },
   },
   {

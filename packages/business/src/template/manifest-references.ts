@@ -65,6 +65,7 @@ const SHORT_LINK_PREFIXES = [
   "minigame_code:",
   "mini_app_code:",
   "appointment_code:",
+  "appointment_token:",
   "shop_code:",
 ]
 
