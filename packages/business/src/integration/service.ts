@@ -19,6 +19,7 @@ import {
   integrationTiktokModel,
   integrationWhatsappModel,
   integrationZaloModel,
+  integrationZaloPersonalModel,
 } from "@chatbotx.io/database/schema"
 import type { IntegrationModel } from "@chatbotx.io/database/types"
 import { createId } from "@chatbotx.io/utils"
@@ -33,6 +34,7 @@ export type TokenRefreshErrorChannel =
   | "whatsapp"
   | "threads"
   | "line"
+  | "zaloPersonal"
 
 export type TokenRefreshErrorIntegration = {
   id: string
@@ -112,105 +114,131 @@ class IntegrationService extends BaseService {
    * The returned `id` is therefore the channel's own
    * `Integration<Channel>.id` — the public contract this deprecated
    * endpoint has always returned, not `Connection.id`.
+   *
+   * Zalo personal accounts have no token to refresh: theirs is the reason the
+   * message listener stopped (`IntegrationZaloPersonal.lastError`: the proxy
+   * stopped working, the session expired or was replaced), as a code the UI
+   * translates.
    */
   async findTokenRefreshErrorsByWorkspaceId(
     workspaceId: string,
   ): Promise<TokenRefreshErrorIntegration[]> {
-    const [zalos, tiktoks, instagrams, messengers, whatsapps, threads, lines] =
-      await Promise.all([
-        db
-          .select({
-            id: integrationZaloModel.id,
-            name: integrationZaloModel.name,
-            error: integrationZaloModel.tokenRefreshError,
-          })
-          .from(integrationZaloModel)
-          .where(
-            and(
-              eq(integrationZaloModel.workspaceId, workspaceId),
-              isNotNull(integrationZaloModel.tokenRefreshError),
-            ),
+    const [
+      zalos,
+      tiktoks,
+      instagrams,
+      messengers,
+      whatsapps,
+      threads,
+      lines,
+      zaloPersonals,
+    ] = await Promise.all([
+      db
+        .select({
+          id: integrationZaloModel.id,
+          name: integrationZaloModel.name,
+          error: integrationZaloModel.tokenRefreshError,
+        })
+        .from(integrationZaloModel)
+        .where(
+          and(
+            eq(integrationZaloModel.workspaceId, workspaceId),
+            isNotNull(integrationZaloModel.tokenRefreshError),
           ),
-        db
-          .select({
-            id: integrationTiktokModel.id,
-            name: integrationTiktokModel.name,
-            error: integrationTiktokModel.tokenRefreshError,
-          })
-          .from(integrationTiktokModel)
-          .where(
-            and(
-              eq(integrationTiktokModel.workspaceId, workspaceId),
-              isNotNull(integrationTiktokModel.tokenRefreshError),
-            ),
+        ),
+      db
+        .select({
+          id: integrationTiktokModel.id,
+          name: integrationTiktokModel.name,
+          error: integrationTiktokModel.tokenRefreshError,
+        })
+        .from(integrationTiktokModel)
+        .where(
+          and(
+            eq(integrationTiktokModel.workspaceId, workspaceId),
+            isNotNull(integrationTiktokModel.tokenRefreshError),
           ),
-        db
-          .select({
-            id: integrationInstagramModel.id,
-            name: integrationInstagramModel.name,
-            error: integrationInstagramModel.tokenRefreshError,
-            type: integrationInstagramModel.type,
-          })
-          .from(integrationInstagramModel)
-          .where(
-            and(
-              eq(integrationInstagramModel.workspaceId, workspaceId),
-              isNotNull(integrationInstagramModel.tokenRefreshError),
-            ),
+        ),
+      db
+        .select({
+          id: integrationInstagramModel.id,
+          name: integrationInstagramModel.name,
+          error: integrationInstagramModel.tokenRefreshError,
+          type: integrationInstagramModel.type,
+        })
+        .from(integrationInstagramModel)
+        .where(
+          and(
+            eq(integrationInstagramModel.workspaceId, workspaceId),
+            isNotNull(integrationInstagramModel.tokenRefreshError),
           ),
-        db
-          .select({
-            id: integrationMessengerModel.id,
-            name: integrationMessengerModel.name,
-            error: integrationMessengerModel.tokenRefreshError,
-          })
-          .from(integrationMessengerModel)
-          .where(
-            and(
-              eq(integrationMessengerModel.workspaceId, workspaceId),
-              isNotNull(integrationMessengerModel.tokenRefreshError),
-            ),
+        ),
+      db
+        .select({
+          id: integrationMessengerModel.id,
+          name: integrationMessengerModel.name,
+          error: integrationMessengerModel.tokenRefreshError,
+        })
+        .from(integrationMessengerModel)
+        .where(
+          and(
+            eq(integrationMessengerModel.workspaceId, workspaceId),
+            isNotNull(integrationMessengerModel.tokenRefreshError),
           ),
-        db
-          .select({
-            id: integrationWhatsappModel.id,
-            name: integrationWhatsappModel.name,
-            error: integrationWhatsappModel.tokenRefreshError,
-          })
-          .from(integrationWhatsappModel)
-          .where(
-            and(
-              eq(integrationWhatsappModel.workspaceId, workspaceId),
-              isNotNull(integrationWhatsappModel.tokenRefreshError),
-            ),
+        ),
+      db
+        .select({
+          id: integrationWhatsappModel.id,
+          name: integrationWhatsappModel.name,
+          error: integrationWhatsappModel.tokenRefreshError,
+        })
+        .from(integrationWhatsappModel)
+        .where(
+          and(
+            eq(integrationWhatsappModel.workspaceId, workspaceId),
+            isNotNull(integrationWhatsappModel.tokenRefreshError),
           ),
-        db
-          .select({
-            id: integrationThreadsModel.id,
-            name: integrationThreadsModel.name,
-            error: integrationThreadsModel.tokenRefreshError,
-          })
-          .from(integrationThreadsModel)
-          .where(
-            and(
-              eq(integrationThreadsModel.workspaceId, workspaceId),
-              isNotNull(integrationThreadsModel.tokenRefreshError),
-            ),
+        ),
+      db
+        .select({
+          id: integrationThreadsModel.id,
+          name: integrationThreadsModel.name,
+          error: integrationThreadsModel.tokenRefreshError,
+        })
+        .from(integrationThreadsModel)
+        .where(
+          and(
+            eq(integrationThreadsModel.workspaceId, workspaceId),
+            isNotNull(integrationThreadsModel.tokenRefreshError),
           ),
-        db
-          .select({
-            id: integrationLineModel.id,
-            name: integrationLineModel.name,
-            error: integrationLineModel.tokenRefreshError,
-          })
-          .from(integrationLineModel)
-          .where(
-            and(
-              eq(integrationLineModel.workspaceId, workspaceId),
-              isNotNull(integrationLineModel.tokenRefreshError),
-            ),
+        ),
+      db
+        .select({
+          id: integrationLineModel.id,
+          name: integrationLineModel.name,
+          error: integrationLineModel.tokenRefreshError,
+        })
+        .from(integrationLineModel)
+        .where(
+          and(
+            eq(integrationLineModel.workspaceId, workspaceId),
+            isNotNull(integrationLineModel.tokenRefreshError),
           ),
-      ])
+        ),
+      db
+        .select({
+          id: integrationZaloPersonalModel.id,
+          name: integrationZaloPersonalModel.name,
+          error: integrationZaloPersonalModel.lastError,
+        })
+        .from(integrationZaloPersonalModel)
+        .where(
+          and(
+            eq(integrationZaloPersonalModel.workspaceId, workspaceId),
+            isNotNull(integrationZaloPersonalModel.lastError),
+          ),
+        ),
+    ])
 
     return [
       ...zalos.map((row) => ({
@@ -255,6 +283,12 @@ class IntegrationService extends BaseService {
       ...lines.map((row) => ({
         id: row.id,
         channel: "line" as const,
+        name: row.name,
+        error: row.error as string,
+      })),
+      ...zaloPersonals.map((row) => ({
+        id: row.id,
+        channel: "zaloPersonal" as const,
         name: row.name,
         error: row.error as string,
       })),

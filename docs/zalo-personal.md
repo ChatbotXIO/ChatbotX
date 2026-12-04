@@ -28,7 +28,7 @@ Zalo has no API for personal accounts. The channel uses the community library [`
 
 ## Stored login
 
-`IntegrationZaloPersonal.auth` is `{ authType: "custom", zaloUserId, session }`. `session` is the Zalo Web session (cookies, device id, user agent) encrypted with `encryptUtils` (AES-GCM, AAD `zaloPersonal:<zaloUserId>`, so a blob copied onto another account's row does not decrypt). It is never logged or returned by an API. The connect path records the authorization backup (`userService.recordConnectionAuthorization`, invariant 26). Disconnecting deletes the row and with it the session; the `Connection` row stays (`keep_row`) so a later scan revives it.
+`IntegrationZaloPersonal.auth` is `{ authType: "custom", zaloUserId, session, proxy? }`. `session` is the Zalo Web session (cookies, device id, user agent) encrypted with `encryptUtils` (AES-GCM, AAD `zaloPersonal:<zaloUserId>`, so a blob copied onto another account's row does not decrypt). It is never logged or returned by an API. `proxy`, when set, is the channel's own proxy URL, encrypted the same way (AAD `zaloPersonal:proxy:<zaloUserId>`); see "Proxy" below. The connect path records the authorization backup (`userService.recordConnectionAuthorization`, invariant 26). Disconnecting deletes the row and with it the session; the `Connection` row stays (`keep_row`) so a later scan revives it.
 
 ## QR login
 
@@ -52,15 +52,18 @@ Zalo pushes nothing over HTTP: each connected account needs a live Zalo Web sock
 
 Env (`apps/worker/src/env.ts`): `ZALO_PERSONAL_QR_CONCURRENCY` (10 logins per `low` process), `ZALO_PERSONAL_MAX_LISTENERS` (200 per process; add replicas past it), `ZALO_PERSONAL_LISTENER_ENABLED` (true; false keeps a process from holding sockets).
 
-### Proxy (`ZALO_PERSONAL_PROXY_URL`)
+### Proxy (one per channel)
 
-Optional. Set `ZALO_PERSONAL_PROXY_URL` to a forward proxy and every zca-js client goes through it (`integrations/zalo-personal/src/lib/proxy.ts`), so Zalo sees one fixed address (e.g. a Vietnamese one) for every account instead of the server's: the QR login, stored-session logins and API calls (undici `fetch` with a `ProxyAgent`, passed as zca-js `polyfill`, since Node's own `fetch` ignores `agent`) and the listener socket (`HttpsProxyAgent`, zca-js `agent`). It is not needed for the QR login itself: that works from a data-centre address.
+Each channel can have **its own** forward proxy; there is no shared or per-workspace proxy (the old `ZALO_PERSONAL_PROXY_URL` is gone). With one, every Zalo call of that account goes through it: the stored-session logins and API calls (undici `fetch` with a `ProxyAgent`, passed as zca-js `polyfill`, since Node's own `fetch` ignores `agent`), the listener socket (`HttpsProxyAgent`, zca-js `agent`), old message sync, lookups, friend requests and a QR re-scan of that account. Without one, the server's own address. Code: `integrations/zalo-personal/src/lib/proxy.ts` (options, encryption) and `lib/proxy-check.ts` (the test, Node-only, package subpath `./proxy-check`).
 
-- It must be a forward proxy that accepts `CONNECT` (Squid, tinyproxy, 3proxy), reached directly: a website, a reverse proxy, or a name proxied by Cloudflare answers `CONNECT` with 400.
-- Format `http://user:pass@host:port` (`https://` only when the proxy itself speaks TLS). Any other scheme stops the client with an error that never echoes the value.
-- Set it on the worker (QR logins, listeners, sends) and on the builder (reconnect, find by phone, friend requests), so one account is always seen from one address.
-- Check it from the server first: `curl -sS -x "$ZALO_PERSONAL_PROXY_URL" https://ipinfo.io/json` must show `"country": "VN"`.
-- Unset: Zalo is reached from the server's own address.
+- **Old message sync needs it.** Zalo refuses the phone transfer from foreign (data-centre) addresses, so `setHistorySync` with `enabled: true` answers 409 `zaloPersonalProxyRequired` on a channel without a proxy. Removing the proxy stops a running sync, and the listener supervisor never starts a run on an account without a proxy (a run enabled before it waits until one is set).
+- **Where it lives.** Encrypted in `auth.proxy`, not in a column: every path that hands the channel its auth (sends, flow steps, the listener, verification) carries it along. A QR re-scan keeps it (`replaceSession` merges the stored `proxy` into the new auth in SQL); `setProxy` changes only `auth.proxy`, in one statement. The URL never reaches a log, an error, Redis, job data or an API answer: the API shows `proxy: { host, port, hasAuth }`. The authorization backup (`recordConnectionAuthorization`) holds the session only, never the proxy: a channel restored from it has no proxy until one is set again.
+- **Format.** A forward proxy that accepts `CONNECT` (Squid, tinyproxy, 3proxy), reached directly: `http://user:pass@host:port` (`https://` only when the proxy itself speaks TLS). A website, a reverse proxy or a name proxied by Cloudflare answers `CONNECT` with 400.
+- **Test** (`zaloPersonal.testProxy`, 10 per minute per workspace, shared with `setProxy`): refuses an address that is or resolves to a private, loopback, link-local or metadata address (`blocked`, the shared `ssrf-guard`), then sends `CONNECT id.zalo.me:443` itself (undici loses a 407 behind a generic error) and completes a verified TLS handshake through the tunnel, within 10 s. Reasons: `invalidUrl`, `blocked`, `unreachable`, `authFailed` (407), `rejected`, `zaloUnreachable`, `timeout`. In the builder it is registered from the Node route handlers (`register-zalo-proxy-tester.ts`), never imported by the Edge-traced router graph (invariant 25).
+- **Set** (`zaloPersonal.setProxy`): tests the proxy, then checks the stored login with Zalo through it (`verifySession`), because Zalo may sign an account out when its address changes. Zalo accepts → saved; the listener sees the new fingerprint and reopens the socket through the proxy. Zalo refuses → the proxy is saved anyway, the account becomes `session_expired` and the call answers 409 `zaloPersonalSessionExpired`: a QR re-scan with `accountId` goes through the new proxy. Zalo unreachable → nothing saved (503).
+- **A dead proxy.** The listener supervisor counts failures in a row (failed starts, dropped sockets). At every third (`PROXY_CHECK_AFTER_FAILURES`, a minute or more apart through the back-off) of an account with a proxy, it tests the proxy; a failed test stops the account with `lastError: proxy_unreachable` (`Connection` → `needs_reauth`, reason `verify_failed`), so no replica keeps retrying. The account appears in the workspace's lost-connection dialog (`integrationService.findTokenRefreshErrorsByWorkspaceId`, channel `zaloPersonal`, error = the code), whose button opens `settings/channels/zaloPersonal?proxy=<id>`, the account's proxy dialog. Saving a working proxy resumes it (`reactivate`).
+- **UI flow.** After a new account connects: "Sync old messages?" (says a proxy in Vietnam is needed and then carries all of the channel's messages) → Skip, or Sync → proxy dialog (Test, Save only after a passing test of what is typed) → old message sync dialog. A channel without a proxy asking for its old messages goes through the same steps. Each row has a Proxy button (host:port shown, never the password).
+- **Media downloads** for outgoing messages still go out from the server (`guardedGet`), not through the proxy: they fetch the workspace's own files, not Zalo.
 
 ## Sending and echo dedup
 
@@ -116,6 +119,10 @@ The three field IDs are registered as `customField` references (`reference-field
 | `findUser` | `POST /v1/zalo-personal/{id}/find-user` |
 | `sendFriendRequest` | `POST /v1/zalo-personal/{id}/friend-requests` |
 | `getHistorySync`, `setHistorySync` | `GET`/`PUT /v1/zalo-personal/{id}/history-sync` |
+| `testProxy` | `POST /v1/zalo-personal/proxy-tests` |
+| `setProxy` | `PUT /v1/zalo-personal/{id}/proxy` |
+
+Proxy: `testProxy` is `POST /v1/zalo-personal/proxy-tests`, `setProxy` is `PUT /v1/zalo-personal/{id}/proxy` (errors `zaloPersonalProxyFailed` 400, `tooManyRequests` 429, plus Zalo's below); `startQrLogin` takes `accountId` to re-scan an account through its proxy; `list`/`get` return `proxy` and `lastError: proxy_unreachable`.
 
 Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimited` (429), `zaloPersonalUnavailable` (503) and `zaloPersonalRequestFailed` (400). The generic `POST /v1/connections` refuses this provider (`connectionWrongStrategy`): a QR scan is the only way in.
 
@@ -124,7 +131,7 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 1. Apply the migration `20261201074459_add_integration_zalo_personal` (creates `IntegrationZaloPersonal`).
 2. Deploy the `low` worker: it runs the QR logins (`low` jobs) and the listener supervisor (`apps/worker/src/zalo-personal/start.ts`, started from `low/worker.ts`, the way `leaderboard/` is), so no extra container is needed. Each `low` replica holds up to `ZALO_PERSONAL_MAX_LISTENERS` sockets; give its container memory for them, or set `ZALO_PERSONAL_LISTENER_ENABLED=false` on replicas that should hold none.
 3. Deploy the builder.
-4. Optional: to reach Zalo from a fixed address, set `ZALO_PERSONAL_PROXY_URL` on the worker and the builder (see "Proxy" above) before connecting accounts. Switching it later moves every account to a new address, which Zalo may log out.
+4. Per-channel proxy (no migration: it lives in `auth`): deploy the worker and the builder together, then remove `ZALO_PERSONAL_PROXY_URL` from every environment; it is no longer read. Accounts connected while it was set now reach Zalo from the server's own address until someone sets their proxy; Zalo may sign some out (scan again), and old message sync waits for a proxy.
 5. Old message sync: apply `20261202102210_add_zalo_personal_history_sync` (adds `zaloPersonal` to the `coexistChannel` enum and the two `coexist*` columns) before the worker and builder that use it.
 
 ## Not supported (yet)

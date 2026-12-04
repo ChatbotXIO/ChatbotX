@@ -1,4 +1,3 @@
-import { integrationZaloPersonalService } from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
@@ -8,18 +7,25 @@ import {
   cancelZaloPersonalQrLogin,
   getZaloPersonalHistorySync,
   getZaloPersonalQrLogin,
+  listZaloPersonalAccounts,
   reconnectZaloPersonalAccount,
   setZaloPersonalHistorySync,
+  setZaloPersonalProxy,
   startZaloPersonalQrLogin,
+  testZaloPersonalProxy,
 } from "../lib/manage-zalo-personal"
 import {
   zaloPersonalAccountIdRequest,
   zaloPersonalQrLoginIdRequest,
   zaloPersonalSetHistorySyncRequest,
+  zaloPersonalSetProxyRequest,
+  zaloPersonalStartQrLoginRequest,
+  zaloPersonalTestProxyRequest,
 } from "../schema/request"
 import {
   zaloPersonalAccountResource,
   zaloPersonalHistorySyncResource,
+  zaloPersonalProxyTestResource,
   zaloPersonalQrLoginResource,
 } from "../schema/resource"
 
@@ -42,7 +48,7 @@ export const zaloPersonalAPI = {
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(z.object({ data: z.array(zaloPersonalAccountResource) }))
     .handler(async ({ input }) => ({
-      data: await integrationZaloPersonalService.listWithStatus({
+      data: await listZaloPersonalAccounts({
         workspaceId: input.workspaceId,
       }),
     })),
@@ -54,7 +60,7 @@ export const zaloPersonalAPI = {
       summary: "Start Zalo personal QR login",
       tags: ["Zalo personal"],
     })
-    .input(workspaceRequest)
+    .input(workspaceRequest.merge(zaloPersonalStartQrLoginRequest))
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(zaloPersonalQrLoginResource)
     .handler(async ({ input, context }) => {
@@ -62,6 +68,7 @@ export const zaloPersonalAPI = {
       return await startZaloPersonalQrLogin({
         workspaceId: input.workspaceId,
         user: context.user,
+        accountId: input.accountId,
       })
     }),
 
@@ -117,6 +124,43 @@ export const zaloPersonalAPI = {
       return await reconnectZaloPersonalAccount({
         workspaceId: input.workspaceId,
         id: input.id,
+      })
+    }),
+
+  testProxy: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/zalo-personal/proxy-tests",
+      summary: "Test Zalo personal proxy",
+      tags: ["Zalo personal"],
+    })
+    .input(workspaceRequest.merge(zaloPersonalTestProxyRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(zaloPersonalProxyTestResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await testZaloPersonalProxy({
+        workspaceId: input.workspaceId,
+        proxyUrl: input.proxyUrl,
+      })
+    }),
+
+  setProxy: authorizedAPI
+    .route({
+      method: "PUT",
+      path: "/workspaces/{workspaceId}/zalo-personal/{id}/proxy",
+      summary: "Set Zalo personal proxy",
+      tags: ["Zalo personal"],
+    })
+    .input(workspaceRequest.merge(zaloPersonalSetProxyRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(zaloPersonalAccountResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await setZaloPersonalProxy({
+        workspaceId: input.workspaceId,
+        id: input.id,
+        proxyUrl: input.proxyUrl,
       })
     }),
 

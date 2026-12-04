@@ -58,3 +58,39 @@ export const zaloPersonalSetHistorySyncRequest =
         "Only when enabling: let the AI read the synced old messages. Left out, the account keeps its current choice (false until set).",
       ),
   })
+
+const HTTP_URL_PREFIX = /^https?:\/\//i
+
+/**
+ * A forward proxy URL. Checked loosely here (scheme, length); the server
+ * parses it fully and never echoes it back, since it holds a password.
+ */
+const proxyUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2048)
+  .regex(HTTP_URL_PREFIX, "Use http://user:password@host:port")
+  .describe(
+    "Forward proxy that accepts CONNECT, in a Vietnamese network: `http://user:password@host:port` (or `https://`). Never returned by the API.",
+  )
+
+export const zaloPersonalTestProxyRequest = z.object({
+  proxyUrl: proxyUrlSchema,
+})
+
+export const zaloPersonalSetProxyRequest = zaloPersonalAccountIdRequest.extend({
+  proxyUrl: proxyUrlSchema
+    .nullable()
+    .describe(
+      "The channel's proxy (`http://user:password@host:port`), or `null` to remove it (stops old message sync). Never returned by the API.",
+    ),
+})
+
+export const zaloPersonalStartQrLoginRequest = z.object({
+  accountId: zodBigintAsString()
+    .optional()
+    .describe(
+      "Re-scan this account (id from `zaloPersonal.list`): the login goes through the account's own proxy. Leave out to connect a new account.",
+    ),
+})

@@ -6658,7 +6658,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo no longer accepts this login (logged out or expired). Scan a new QR code.",
-      "sessionReplaced": "Zalo Web was opened elsewhere, so messages stopped. Reconnect to resume (this signs that Zalo Web out)."
+      "sessionReplaced": "Zalo Web was opened elsewhere, so messages stopped. Reconnect to resume (this signs that Zalo Web out).",
+      "proxyUnreachable": "This channel's proxy stopped working, so messages stopped. Fix the proxy to resume."
     },
     "errors": {
       "generic": "Something went wrong. Please try again."
@@ -6739,6 +6740,42 @@
         "timeout": "The phone did not answer in time. Open the Zalo app and try again.",
         "transfer": "The phone could not send the messages. Try again."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Fix proxy",
+      "title": "Proxy for this Zalo account",
+      "description": "Everything this channel does on Zalo goes through this proxy: receiving and sending messages, old message sync, lookups and friend requests. Use a proxy in Vietnam.",
+      "current": "Current proxy: {address}",
+      "none": "No proxy: this channel uses the server's address.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "No proxy",
+      "urlLabel": "Proxy address",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Test",
+      "save": "Save",
+      "remove": "Remove proxy",
+      "removed": "Proxy removed",
+      "saved": "Proxy saved",
+      "testOk": "Zalo can be reached through this proxy ({ms} ms).",
+      "testFirst": "Test the proxy before saving.",
+      "needsRescan": "Zalo signed this account out after its address changed. Scan the QR code again.",
+      "reasons": {
+        "invalidUrl": "Not a valid proxy address. Use http://user:password@IP:port.",
+        "blocked": "This address is private or internal and cannot be used.",
+        "unreachable": "Nothing answers at this address. Check the IP and port.",
+        "authFailed": "Wrong user name or password.",
+        "rejected": "The proxy refused to connect to Zalo.",
+        "zaloUnreachable": "The proxy could not reach Zalo.",
+        "timeout": "The proxy did not answer in time."
+      }
+    },
+    "syncOffer": {
+      "title": "Sync old messages?",
+      "description": "Old message sync copies this account's chats from the last 90 days into the inbox.",
+      "proxyNote": "Zalo only allows this through a proxy in Vietnam. That proxy is then used for all of this channel's messages, not only the sync.",
+      "skip": "Skip",
+      "sync": "Sync"
     }
   },
   "telegram": {

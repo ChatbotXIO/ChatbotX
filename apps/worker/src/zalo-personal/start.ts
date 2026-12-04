@@ -9,6 +9,7 @@ import {
   UPLOAD_DONE_TTL_SECONDS,
   uploadDoneKey,
 } from "@chatbotx.io/integration-zalo-personal"
+import { testZaloAccountProxy } from "@chatbotx.io/integration-zalo-personal/proxy-check"
 import { startZaloListener } from "@chatbotx.io/integration-zalo-personal/runtime"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
@@ -68,6 +69,8 @@ const startListenerSupervisor = () => {
         handlers,
       ),
     isSessionError: isZaloPersonalSessionError,
+    checkProxy: (auth) =>
+      testZaloAccountProxy(auth as Parameters<typeof testZaloAccountProxy>[0]),
     enqueueMessage: async (target, payload) => {
       const data = {
         integrationType: "zaloPersonal",

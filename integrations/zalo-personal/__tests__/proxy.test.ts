@@ -2,11 +2,14 @@ import { once } from "node:events"
 import { createServer, request as httpRequest, type Server } from "node:http"
 import { type AddressInfo, connect, type Socket } from "node:net"
 import { HttpsProxyAgent } from "https-proxy-agent"
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import {
-  resolveZaloProxyOptions,
-  ZALO_PERSONAL_PROXY_URL_ENV,
+  buildZaloProxyOptions,
+  describeZaloProxy,
+  parseZaloProxyUrl,
+  ZaloProxyUrlError,
 } from "../src/lib/proxy"
+import { testZaloProxy } from "../src/lib/proxy-check"
 
 const PASSWORD = /s3cret/
 
@@ -19,9 +22,10 @@ const listen = async (server: Server): Promise<number> => {
 /**
  * A forward proxy like Squid or tinyproxy: tunnels `CONNECT` (every https
  * call, which is all of Zalo) and relays plain http requests, recording the
- * `host:port` each one went to.
+ * `host:port` each one went to. With `connectStatus`, it answers every
+ * `CONNECT` with that status instead of a tunnel.
  */
-const startConnectProxy = async () => {
+const startConnectProxy = async (options: { connectStatus?: number } = {}) => {
   const targets: string[] = []
   const sockets = new Set<Socket>()
   const server = createServer((request, response) => {
@@ -44,6 +48,10 @@ const startConnectProxy = async () => {
   server.on("connect", (request, clientSocket: Socket, head) => {
     const target = request.url ?? ""
     targets.push(target)
+    if (options.connectStatus) {
+      clientSocket.end(`HTTP/1.1 ${options.connectStatus} No\r\n\r\n`)
+      return
+    }
     const [host, port] = target.split(":")
     const upstream = connect(Number(port), host, () => {
       clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n")
@@ -71,11 +79,11 @@ const startConnectProxy = async () => {
   }
 }
 
-describe("resolveZaloProxyOptions", () => {
-  const previous = process.env[ZALO_PERSONAL_PROXY_URL_ENV]
+describe("buildZaloProxyOptions", () => {
   let upstream: Server
   let upstreamPort: number
   let proxy: Awaited<ReturnType<typeof startConnectProxy>>
+  let otherProxy: Awaited<ReturnType<typeof startConnectProxy>>
 
   beforeAll(async () => {
     upstream = createServer((request, response) => {
@@ -84,31 +92,23 @@ describe("resolveZaloProxyOptions", () => {
     })
     upstreamPort = await listen(upstream)
     proxy = await startConnectProxy()
+    otherProxy = await startConnectProxy()
   })
 
   afterAll(async () => {
     await proxy.close()
+    await otherProxy.close()
     upstream.close()
   })
 
-  afterEach(() => {
-    if (previous === undefined) {
-      delete process.env[ZALO_PERSONAL_PROXY_URL_ENV]
-    } else {
-      process.env[ZALO_PERSONAL_PROXY_URL_ENV] = previous
-    }
-  })
-
-  it("adds nothing when no proxy is set, so zca-js keeps its defaults", () => {
-    delete process.env[ZALO_PERSONAL_PROXY_URL_ENV]
-    expect(resolveZaloProxyOptions()).toEqual({})
-    process.env[ZALO_PERSONAL_PROXY_URL_ENV] = "   "
-    expect(resolveZaloProxyOptions()).toEqual({})
+  it("adds nothing without a proxy, so zca-js keeps its defaults", () => {
+    expect(buildZaloProxyOptions(null)).toEqual({})
+    expect(buildZaloProxyOptions(undefined)).toEqual({})
+    expect(buildZaloProxyOptions("")).toEqual({})
   })
 
   it("sends zca-js HTTP calls through the proxy, keeping every cookie", async () => {
-    process.env[ZALO_PERSONAL_PROXY_URL_ENV] = proxy.url
-    const { polyfill } = resolveZaloProxyOptions()
+    const { polyfill } = buildZaloProxyOptions(proxy.url)
     expect(polyfill).toBeTypeOf("function")
     proxy.targets.length = 0
 
@@ -127,8 +127,7 @@ describe("resolveZaloProxyOptions", () => {
   })
 
   it("gives the listener socket an agent that tunnels through the proxy", async () => {
-    process.env[ZALO_PERSONAL_PROXY_URL_ENV] = proxy.url
-    const { agent } = resolveZaloProxyOptions()
+    const { agent } = buildZaloProxyOptions(proxy.url)
     expect(agent).toBeInstanceOf(HttpsProxyAgent)
     proxy.targets.length = 0
 
@@ -152,20 +151,123 @@ describe("resolveZaloProxyOptions", () => {
     expect(proxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
   })
 
-  it("reuses one set of proxy clients per URL", () => {
-    process.env[ZALO_PERSONAL_PROXY_URL_ENV] = proxy.url
-    expect(resolveZaloProxyOptions()).toBe(resolveZaloProxyOptions())
+  it("keeps two channels' proxies apart and reuses one set per URL", async () => {
+    expect(buildZaloProxyOptions(proxy.url)).toBe(
+      buildZaloProxyOptions(proxy.url),
+    )
+    const first = buildZaloProxyOptions(proxy.url).polyfill as typeof fetch
+    const second = buildZaloProxyOptions(otherProxy.url)
+      .polyfill as typeof fetch
+    proxy.targets.length = 0
+    otherProxy.targets.length = 0
+
+    await (await first(`http://127.0.0.1:${upstreamPort}/one`)).text()
+    await (await second(`http://127.0.0.1:${upstreamPort}/two`)).text()
+
+    expect(proxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
+    expect(otherProxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
   })
 
   it.each([
     "user:s3cret@203.0.113.7:3128",
     "socks5://user:s3cret@203.0.113.7:1080",
     "http://user:s3cret@ bad host",
+    "http://user:s3cret@203.0.113.7:3128/path",
   ])("rejects %s without echoing its password", (value) => {
-    process.env[ZALO_PERSONAL_PROXY_URL_ENV] = value
-    expect(() => resolveZaloProxyOptions()).toThrowError(
-      `${ZALO_PERSONAL_PROXY_URL_ENV} must be an http:// or https:// proxy URL`,
+    expect(() => buildZaloProxyOptions(value)).toThrowError(ZaloProxyUrlError)
+    expect(() => buildZaloProxyOptions(value)).not.toThrowError(PASSWORD)
+  })
+})
+
+describe("describeZaloProxy", () => {
+  it("shows the host and port, never the password", () => {
+    expect(describeZaloProxy("http://user:s3cret@203.0.113.7:3128")).toEqual({
+      host: "203.0.113.7",
+      port: 3128,
+      hasAuth: true,
+    })
+    expect(describeZaloProxy("https://proxy.example")).toEqual({
+      host: "proxy.example",
+      port: 443,
+      hasAuth: false,
+    })
+    expect(parseZaloProxyUrl(" http://[::1]:8080 ").hostname).toBe("[::1]")
+  })
+})
+
+describe("testZaloProxy", () => {
+  let plainUpstream: Server
+  let target: { host: string; port: number }
+  const proxies: Awaited<ReturnType<typeof startConnectProxy>>[] = []
+  const start = async (options?: { connectStatus?: number }) => {
+    const proxy = await startConnectProxy(options)
+    proxies.push(proxy)
+    return proxy
+  }
+
+  beforeAll(async () => {
+    // Answers in plain HTTP: a TLS handshake through the tunnel fails, as it
+    // would when the tunnel does not reach Zalo.
+    plainUpstream = createServer((_request, response) => response.end("no"))
+    target = { host: "127.0.0.1", port: await listen(plainUpstream) }
+  })
+
+  afterAll(async () => {
+    await Promise.all(proxies.map((proxy) => proxy.close()))
+    plainUpstream.close()
+  })
+
+  it("refuses a malformed URL", async () => {
+    expect(await testZaloProxy("socks5://203.0.113.7:1080")).toEqual({
+      ok: false,
+      reason: "invalidUrl",
+    })
+  })
+
+  it("reports a proxy nothing answers at", async () => {
+    const server = createServer()
+    const port = await listen(server)
+    server.close()
+    await once(server, "close")
+    expect(await testZaloProxy(`http://127.0.0.1:${port}`, { target })).toEqual(
+      { ok: false, reason: "unreachable" },
     )
-    expect(() => resolveZaloProxyOptions()).not.toThrowError(PASSWORD)
+  })
+
+  it("tells a refused password apart from a refused tunnel", async () => {
+    const needsAuth = await start({ connectStatus: 407 })
+    const forbidden = await start({ connectStatus: 403 })
+    expect(
+      await testZaloProxy(needsAuth.url.replace("//", "//u:s3cret@"), {
+        target,
+      }),
+    ).toEqual({ ok: false, reason: "authFailed" })
+    expect(await testZaloProxy(forbidden.url, { target })).toEqual({
+      ok: false,
+      reason: "rejected",
+    })
+  })
+
+  it("reports a tunnel that does not reach a TLS server", async () => {
+    const proxy = await start()
+    expect(await testZaloProxy(proxy.url, { target })).toEqual({
+      ok: false,
+      reason: "zaloUnreachable",
+    })
+    expect(proxy.targets).toEqual([`127.0.0.1:${target.port}`])
+  })
+
+  it("gives up after the timeout", async () => {
+    // Accepts the connection and never answers.
+    const silent = createServer()
+    silent.on("connect", () => undefined)
+    const port = await listen(silent)
+    const result = await testZaloProxy(`http://127.0.0.1:${port}`, {
+      target,
+      timeoutMs: 200,
+    })
+    silent.closeAllConnections()
+    silent.close()
+    expect(result).toEqual({ ok: false, reason: "timeout" })
   })
 })

@@ -5925,7 +5925,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo accepterer ikke længere dette login (logget ud eller udløbet). Scan en ny QR-kode.",
-      "sessionReplaced": "Zalo Web blev åbnet et andet sted, så beskederne stoppede. Forbind igen for at fortsætte (det Zalo Web bliver logget ud)."
+      "sessionReplaced": "Zalo Web blev åbnet et andet sted, så beskederne stoppede. Forbind igen for at fortsætte (det Zalo Web bliver logget ud).",
+      "proxyUnreachable": "Denne kanals proxy virker ikke længere, så beskederne er stoppet. Ret proxyen for at fortsætte."
     },
     "errors": {
       "generic": "Noget gik galt. Prøv igen."
@@ -6006,6 +6007,42 @@
         "timeout": "Telefonen svarede ikke i tide. Åbn Zalo-appen, og prøv igen.",
         "transfer": "Telefonen kunne ikke sende beskederne. Prøv igen."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Ret proxy",
+      "title": "Proxy til denne Zalo-konto",
+      "description": "Alt, hvad denne kanal gør på Zalo, går gennem denne proxy: modtage og sende beskeder, synkronisere gamle beskeder, opslag og venneanmodninger. Brug en proxy i Vietnam.",
+      "current": "Nuværende proxy: {address}",
+      "none": "Ingen proxy: kanalen bruger serverens adresse.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Ingen proxy",
+      "urlLabel": "Proxyadresse",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Test",
+      "save": "Gem",
+      "remove": "Fjern proxy",
+      "removed": "Proxy fjernet",
+      "saved": "Proxy gemt",
+      "testOk": "Zalo kan nås gennem denne proxy ({ms} ms).",
+      "testFirst": "Test proxyen, før du gemmer.",
+      "needsRescan": "Zalo loggede kontoen ud, efter adressen ændrede sig. Scan QR-koden igen.",
+      "reasons": {
+        "invalidUrl": "Ikke en gyldig proxyadresse. Brug http://bruger:adgangskode@IP:port.",
+        "blocked": "Denne adresse er privat eller intern og kan ikke bruges.",
+        "unreachable": "Intet svarer på denne adresse. Tjek IP og port.",
+        "authFailed": "Forkert brugernavn eller adgangskode.",
+        "rejected": "Proxyen afviste at forbinde til Zalo.",
+        "zaloUnreachable": "Proxyen kunne ikke nå Zalo.",
+        "timeout": "Proxyen svarede ikke i tide."
+      }
+    },
+    "syncOffer": {
+      "title": "Synkroniser gamle beskeder?",
+      "description": "Synkroniseringen kopierer kontoens chats fra de seneste 90 dage til indbakken.",
+      "proxyNote": "Zalo tillader det kun gennem en proxy i Vietnam. Den proxy bruges derefter til alle kanalens beskeder, ikke kun til synkroniseringen.",
+      "skip": "Spring over",
+      "sync": "Synkroniser"
     }
   },
   "telegram": {

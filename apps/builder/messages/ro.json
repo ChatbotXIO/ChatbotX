@@ -5925,7 +5925,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo nu mai acceptă această autentificare (deconectat sau expirat). Scanează un cod QR nou.",
-      "sessionReplaced": "Zalo Web a fost deschis în altă parte, așa că mesajele s-au oprit. Reconectează pentru a continua (acel Zalo Web va fi deconectat)."
+      "sessionReplaced": "Zalo Web a fost deschis în altă parte, așa că mesajele s-au oprit. Reconectează pentru a continua (acel Zalo Web va fi deconectat).",
+      "proxyUnreachable": "Proxy-ul acestui canal nu mai funcționează, așa că mesajele s-au oprit. Corectează proxy-ul pentru a relua."
     },
     "errors": {
       "generic": "A apărut o eroare. Încearcă din nou."
@@ -6006,6 +6007,42 @@
         "timeout": "Telefonul nu a răspuns la timp. Deschide aplicația Zalo și încearcă din nou.",
         "transfer": "Telefonul nu a putut trimite mesajele. Încearcă din nou."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Corectează proxy-ul",
+      "title": "Proxy pentru acest cont Zalo",
+      "description": "Tot ce face acest canal pe Zalo trece prin acest proxy: primirea și trimiterea mesajelor, sincronizarea mesajelor vechi, căutări și cereri de prietenie. Folosește un proxy din Vietnam.",
+      "current": "Proxy actual: {address}",
+      "none": "Fără proxy: canalul folosește adresa serverului.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Fără proxy",
+      "urlLabel": "Adresa proxy-ului",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testează",
+      "save": "Salvează",
+      "remove": "Elimină proxy-ul",
+      "removed": "Proxy eliminat",
+      "saved": "Proxy salvat",
+      "testOk": "Zalo poate fi accesat prin acest proxy ({ms} ms).",
+      "testFirst": "Testează proxy-ul înainte de a salva.",
+      "needsRescan": "Zalo a deconectat contul după schimbarea adresei. Scanează din nou codul QR.",
+      "reasons": {
+        "invalidUrl": "Adresă de proxy invalidă. Folosește http://utilizator:parolă@IP:port.",
+        "blocked": "Această adresă este privată sau internă și nu poate fi folosită.",
+        "unreachable": "Nu răspunde nimic la această adresă. Verifică IP-ul și portul.",
+        "authFailed": "Nume de utilizator sau parolă greșite.",
+        "rejected": "Proxy-ul a refuzat conectarea la Zalo.",
+        "zaloUnreachable": "Proxy-ul nu a putut ajunge la Zalo.",
+        "timeout": "Proxy-ul nu a răspuns la timp."
+      }
+    },
+    "syncOffer": {
+      "title": "Sincronizezi mesajele vechi?",
+      "description": "Sincronizarea copiază în inbox conversațiile acestui cont din ultimele 90 de zile.",
+      "proxyNote": "Zalo permite asta doar printr-un proxy din Vietnam. Acel proxy este apoi folosit pentru toate mesajele canalului, nu doar pentru sincronizare.",
+      "skip": "Omite",
+      "sync": "Sincronizează"
     }
   },
   "telegram": {

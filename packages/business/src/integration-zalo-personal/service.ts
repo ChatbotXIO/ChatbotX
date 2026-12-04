@@ -49,13 +49,18 @@ import { logger } from "../logger"
 
 /**
  * Structural copy of `@chatbotx.io/integration-zalo-personal`'s auth (business
- * does not depend on integration packages): the Zalo Web session, encrypted.
+ * does not depend on integration packages): the Zalo Web session and, when
+ * the channel has one, its own proxy URL, both encrypted.
  */
 export type ZaloPersonalIntegrationAuth = {
   authType: "custom"
   zaloUserId: string
   session: Record<string, unknown>
+  proxy?: ZaloPersonalEncryptedProxy
 }
+
+/** The channel's proxy URL as stored in `auth.proxy`: an encrypted blob. */
+export type ZaloPersonalEncryptedProxy = Record<string, unknown>
 
 export type ZaloPersonalProfile = {
   displayName: string
@@ -69,10 +74,13 @@ export type ZaloPersonalProfile = {
  *   phone, expired). A new QR scan is the only fix.
  * - `session_replaced`: another Zalo Web session (chat.zalo.me, another
  *   server) took over. "Reconnect" can reuse the session.
+ * - `proxy_unreachable`: the channel's own proxy stopped working (down,
+ *   password changed, no longer tunnels to Zalo). Fixed by editing the proxy.
  */
 export const zaloPersonalListenerErrors = {
   sessionExpired: "session_expired",
   sessionReplaced: "session_replaced",
+  proxyUnreachable: "proxy_unreachable",
 } as const
 export type ZaloPersonalListenerError =
   (typeof zaloPersonalListenerErrors)[keyof typeof zaloPersonalListenerErrors]
@@ -92,6 +100,11 @@ export type ZaloPersonalAccountWithStatus = Pick<
 > & {
   lastError: ZaloPersonalListenerError | null
   status: ConnectionStatus
+  /**
+   * The encrypted proxy blob, for the caller to describe (host and port)
+   * server-side. Never send it to a client as is.
+   */
+  proxy: ZaloPersonalEncryptedProxy | null
 }
 
 /** What the worker's listener supervisor needs per connected account. */
@@ -99,6 +112,16 @@ export type ZaloPersonalListenTarget = Pick<
   IntegrationZaloPersonalModel,
   "id" | "workspaceId" | "inboxId" | "zaloUserId" | "auth"
 >
+
+/**
+ * A new session from a QR scan keeps the channel's proxy: the scan replaces
+ * the login, not the address the channel goes out from. A proxy in the new
+ * auth (a re-scan made through it) wins over the stored one.
+ */
+const keepStoredProxy = (auth: ZaloPersonalIntegrationAuth): SQL =>
+  sql`(CASE WHEN ${integrationZaloPersonalModel.auth} ? 'proxy'
+    THEN jsonb_build_object('proxy', ${integrationZaloPersonalModel.auth} -> 'proxy')
+    ELSE '{}'::jsonb END) || ${JSON.stringify(auth)}::jsonb`
 
 const activeConnectionExists = () =>
   exists(
@@ -171,6 +194,7 @@ class IntegrationZaloPersonalService extends BaseService {
         lastConnectedAt: integrationZaloPersonalModel.lastConnectedAt,
         createdAt: integrationZaloPersonalModel.createdAt,
         status: connectionModel.status,
+        proxy: sql<ZaloPersonalEncryptedProxy | null>`${integrationZaloPersonalModel.auth} -> 'proxy'`,
       })
       .from(integrationZaloPersonalModel)
       .leftJoin(
@@ -321,7 +345,7 @@ class IntegrationZaloPersonalService extends BaseService {
         await tx
           .update(integrationZaloPersonalModel)
           .set({
-            auth,
+            auth: keepStoredProxy(auth),
             name: profile.displayName,
             avatar: profile.avatar,
             phoneNumber: profile.phoneNumber,
@@ -497,7 +521,59 @@ class IntegrationZaloPersonalService extends BaseService {
       provider: "zaloPersonal",
       identifier: row.zaloUserId,
       workspaceId: props.workspaceId,
-      reason: "token_revoked",
+      // The session is fine; the channel could not reach Zalo through the
+      // proxy it must use. `lastError` keeps the exact reason.
+      reason:
+        props.error === zaloPersonalListenerErrors.proxyUnreachable
+          ? "verify_failed"
+          : "token_revoked",
+    })
+  }
+
+  /**
+   * Sets (or, with `null`, removes) the channel's own proxy: `proxy` is the
+   * URL already encrypted for this account. Changes only `auth.proxy`, in one
+   * statement, so a QR scan landing at the same time keeps its session. The
+   * caller has checked the session works through the new proxy; a channel
+   * stopped for its old proxy is connected again.
+   */
+  async setProxy(props: {
+    workspaceId: string
+    id: string
+    proxy: ZaloPersonalEncryptedProxy | null
+  }): Promise<void> {
+    const where = and(
+      eq(integrationZaloPersonalModel.id, props.id),
+      eq(integrationZaloPersonalModel.workspaceId, props.workspaceId),
+    )
+    const [row] = await db
+      .update(integrationZaloPersonalModel)
+      .set({
+        auth: props.proxy
+          ? sql`${integrationZaloPersonalModel.auth} || jsonb_build_object('proxy', ${JSON.stringify(props.proxy)}::jsonb)`
+          : sql`${integrationZaloPersonalModel.auth} - 'proxy'`,
+      })
+      .where(where)
+      .returning({ lastError: integrationZaloPersonalModel.lastError })
+    if (!row) {
+      throw notFoundException("Zalo personal account not found")
+    }
+    if (row.lastError === zaloPersonalListenerErrors.proxyUnreachable) {
+      await this.reactivate({ id: props.id, workspaceId: props.workspaceId })
+    }
+  }
+
+  /**
+   * The session can not be used through the channel's proxy (Zalo refused
+   * it after the address changed): a QR scan is due.
+   */
+  async markSessionExpired(props: {
+    id: string
+    workspaceId: string
+  }): Promise<void> {
+    await this.markListenerStopped({
+      ...props,
+      error: zaloPersonalListenerErrors.sessionExpired,
     })
   }
 

@@ -5967,7 +5967,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Hãy quét mã QR mới.",
-      "sessionReplaced": "Zalo Web đã được mở ở nơi khác nên tin nhắn bị dừng. Bấm Kết nối lại để tiếp tục (Zalo Web kia sẽ bị đăng xuất)."
+      "sessionReplaced": "Zalo Web đã được mở ở nơi khác nên tin nhắn bị dừng. Bấm Kết nối lại để tiếp tục (Zalo Web kia sẽ bị đăng xuất).",
+      "proxyUnreachable": "Proxy của kênh này không dùng được nên tin nhắn đã ngừng. Sửa proxy để chạy lại."
     },
     "errors": {
       "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
@@ -6048,6 +6049,42 @@
         "timeout": "Điện thoại không phản hồi kịp. Mở Zalo App rồi thử lại.",
         "transfer": "Điện thoại không gửi được tin nhắn. Hãy thử lại."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Sửa proxy",
+      "title": "Proxy cho tài khoản Zalo này",
+      "description": "Mọi việc của kênh trên Zalo đều đi qua proxy này: nhận và gửi tin, đồng bộ tin nhắn cũ, tìm người và kết bạn. Hãy dùng proxy ở Việt Nam.",
+      "current": "Proxy hiện tại: {address}",
+      "none": "Chưa có proxy: kênh dùng địa chỉ của máy chủ.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Chưa có proxy",
+      "urlLabel": "Địa chỉ proxy",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Kiểm tra",
+      "save": "Lưu",
+      "remove": "Gỡ proxy",
+      "removed": "Đã gỡ proxy",
+      "saved": "Đã lưu proxy",
+      "testOk": "Kết nối tới Zalo được qua proxy này ({ms} ms).",
+      "testFirst": "Hãy kiểm tra proxy trước khi lưu.",
+      "needsRescan": "Zalo đã đăng xuất tài khoản này khi đổi địa chỉ. Hãy quét lại mã QR.",
+      "reasons": {
+        "invalidUrl": "Địa chỉ proxy không đúng. Dùng dạng http://tên:mật-khẩu@IP:cổng.",
+        "blocked": "Địa chỉ này là địa chỉ nội bộ, không dùng được.",
+        "unreachable": "Không có gì trả lời ở địa chỉ này. Kiểm tra lại IP và cổng.",
+        "authFailed": "Sai tên đăng nhập hoặc mật khẩu.",
+        "rejected": "Proxy từ chối kết nối tới Zalo.",
+        "zaloUnreachable": "Proxy không tới được Zalo.",
+        "timeout": "Proxy không trả lời kịp."
+      }
+    },
+    "syncOffer": {
+      "title": "Đồng bộ tin nhắn cũ?",
+      "description": "Đồng bộ sẽ chép các cuộc trò chuyện 90 ngày gần nhất của tài khoản này vào hộp thư.",
+      "proxyNote": "Zalo chỉ cho làm việc này qua proxy ở Việt Nam. Proxy đó sau đó được dùng cho mọi tin nhắn của kênh, không chỉ việc đồng bộ.",
+      "skip": "Bỏ qua",
+      "sync": "Đồng bộ"
     }
   },
   "telegram": {

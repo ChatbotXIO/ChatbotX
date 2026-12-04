@@ -5925,7 +5925,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo accepteert deze aanmelding niet meer (afgemeld of verlopen). Scan een nieuwe QR-code.",
-      "sessionReplaced": "Zalo Web is ergens anders geopend, dus berichten zijn gestopt. Koppel opnieuw om verder te gaan (die Zalo Web wordt afgemeld)."
+      "sessionReplaced": "Zalo Web is ergens anders geopend, dus berichten zijn gestopt. Koppel opnieuw om verder te gaan (die Zalo Web wordt afgemeld).",
+      "proxyUnreachable": "De proxy van dit kanaal werkt niet meer, dus berichten zijn gestopt. Herstel de proxy om verder te gaan."
     },
     "errors": {
       "generic": "Er ging iets mis. Probeer het opnieuw."
@@ -6006,6 +6007,42 @@
         "timeout": "De telefoon reageerde niet op tijd. Open de Zalo-app en probeer het opnieuw.",
         "transfer": "De telefoon kon de berichten niet versturen. Probeer het opnieuw."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Proxy herstellen",
+      "title": "Proxy voor dit Zalo-account",
+      "description": "Alles wat dit kanaal op Zalo doet, gaat via deze proxy: berichten ontvangen en verzenden, oude berichten synchroniseren, opzoeken en vriendschapsverzoeken. Gebruik een proxy in Vietnam.",
+      "current": "Huidige proxy: {address}",
+      "none": "Geen proxy: dit kanaal gebruikt het adres van de server.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Geen proxy",
+      "urlLabel": "Proxyadres",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testen",
+      "save": "Opslaan",
+      "remove": "Proxy verwijderen",
+      "removed": "Proxy verwijderd",
+      "saved": "Proxy opgeslagen",
+      "testOk": "Zalo is bereikbaar via deze proxy ({ms} ms).",
+      "testFirst": "Test de proxy voordat je opslaat.",
+      "needsRescan": "Zalo heeft dit account afgemeld nadat het adres veranderde. Scan de QR-code opnieuw.",
+      "reasons": {
+        "invalidUrl": "Geen geldig proxyadres. Gebruik http://gebruiker:wachtwoord@IP:poort.",
+        "blocked": "Dit adres is privé of intern en kan niet worden gebruikt.",
+        "unreachable": "Er antwoordt niets op dit adres. Controleer IP en poort.",
+        "authFailed": "Onjuiste gebruikersnaam of wachtwoord.",
+        "rejected": "De proxy weigerde verbinding met Zalo.",
+        "zaloUnreachable": "De proxy kon Zalo niet bereiken.",
+        "timeout": "De proxy antwoordde niet op tijd."
+      }
+    },
+    "syncOffer": {
+      "title": "Oude berichten synchroniseren?",
+      "description": "Synchroniseren kopieert de chats van dit account van de afgelopen 90 dagen naar de inbox.",
+      "proxyNote": "Zalo staat dit alleen toe via een proxy in Vietnam. Die proxy wordt daarna gebruikt voor alle berichten van dit kanaal, niet alleen voor de synchronisatie.",
+      "skip": "Overslaan",
+      "sync": "Synchroniseren"
     }
   },
   "telegram": {

@@ -5,7 +5,16 @@ import {
 import { connectionStatuses } from "@chatbotx.io/database/partials"
 import { z } from "zod"
 
-/** Never includes the stored Zalo session. */
+/** The channel's proxy as it may be shown: never the password or full URL. */
+export const zaloPersonalProxySummaryResource = z.object({
+  host: z.string().describe("Proxy host name or IP."),
+  port: z.number().int().describe("Proxy port."),
+  hasAuth: z
+    .boolean()
+    .describe("Whether the proxy URL carries a user name and password."),
+})
+
+/** Never includes the stored Zalo session or the proxy URL. */
 export const zaloPersonalAccountResource = z.object({
   id: z.string().describe("Zalo personal account (integration) id."),
   inboxId: z.string().describe("Inbox this account feeds. See `inboxes.list`."),
@@ -17,10 +26,15 @@ export const zaloPersonalAccountResource = z.object({
     "`connected`: messages flow. `needs_reauth`: Zalo closed the session; see `lastError` and use `zaloPersonal.reconnect` or a new QR login. `paused`/`disconnected`: not in use.",
   ),
   lastError: z
-    .enum(["session_expired", "session_replaced"])
+    .enum(["session_expired", "session_replaced", "proxy_unreachable"])
     .nullable()
     .describe(
-      "Why messages stopped: `session_expired` = Zalo no longer accepts the login (scan a new QR with `zaloPersonal.startQrLogin`); `session_replaced` = Zalo Web was opened elsewhere (`zaloPersonal.reconnect` can resume). Null when fine.",
+      "Why messages stopped: `session_expired` = Zalo no longer accepts the login (scan a new QR with `zaloPersonal.startQrLogin`, passing `accountId`); `session_replaced` = Zalo Web was opened elsewhere (`zaloPersonal.reconnect` can resume); `proxy_unreachable` = the channel's proxy stopped working (set a working one with `zaloPersonal.setProxy`). Null when fine.",
+    ),
+  proxy: zaloPersonalProxySummaryResource
+    .nullable()
+    .describe(
+      "The channel's own proxy, which every Zalo call of the account goes through (required for old message sync). Null: the server's own address.",
     ),
   lastConnectedAt: z
     .date()
@@ -134,4 +148,29 @@ export const zaloPersonalHistorySyncResource = z.object({
 })
 export type ZaloPersonalHistorySyncResource = z.infer<
   typeof zaloPersonalHistorySyncResource
+>
+
+export const zaloPersonalProxyTestResource = z.object({
+  ok: z.boolean().describe("Whether Zalo answered through the proxy."),
+  latencyMs: z
+    .number()
+    .nullable()
+    .describe("Time to open a tunnel and reach Zalo, when `ok`."),
+  reason: z
+    .enum([
+      "invalidUrl",
+      "blocked",
+      "unreachable",
+      "authFailed",
+      "rejected",
+      "zaloUnreachable",
+      "timeout",
+    ])
+    .nullable()
+    .describe(
+      "Why it failed: `invalidUrl` (not http(s)://host:port), `blocked` (a private or internal address), `unreachable` (nothing answers at the proxy), `authFailed` (wrong user name or password, 407), `rejected` (the proxy refused a tunnel to Zalo), `zaloUnreachable` (the tunnel did not reach Zalo), `timeout` (no answer within 10 seconds).",
+    ),
+})
+export type ZaloPersonalProxyTestResource = z.infer<
+  typeof zaloPersonalProxyTestResource
 >

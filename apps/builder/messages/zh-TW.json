@@ -5971,7 +5971,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo 不再接受此登入（已登出或已過期）。請掃描新的 QR 碼。",
-      "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。"
+      "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。",
+      "proxyUnreachable": "此頻道的代理已無法使用，訊息已停止。請修復代理以恢復。"
     },
     "errors": {
       "generic": "發生問題，請再試一次。"
@@ -6052,6 +6053,42 @@
         "timeout": "手機未及時回應。請開啟 Zalo App 後再試。",
         "transfer": "手機無法傳送訊息，請再試一次。"
       }
+    },
+    "proxy": {
+      "open": "代理",
+      "fix": "修復代理",
+      "title": "此 Zalo 帳號的代理",
+      "description": "此頻道在 Zalo 上的所有操作都會經過此代理：接收和傳送訊息、同步舊訊息、查詢使用者和好友邀請。請使用越南的代理。",
+      "current": "目前代理：{address}",
+      "none": "無代理：此頻道使用伺服器的位址。",
+      "rowLabel": "代理：{address}",
+      "rowNone": "無代理",
+      "urlLabel": "代理位址",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "測試",
+      "save": "儲存",
+      "remove": "移除代理",
+      "removed": "已移除代理",
+      "saved": "已儲存代理",
+      "testOk": "可以透過此代理連到 Zalo（{ms} 毫秒）。",
+      "testFirst": "儲存前請先測試代理。",
+      "needsRescan": "位址變更後 Zalo 已將此帳號登出。請重新掃描 QR 碼。",
+      "reasons": {
+        "invalidUrl": "代理位址無效。請使用 http://使用者:密碼@IP:連接埠。",
+        "blocked": "此位址為私有或內部位址，無法使用。",
+        "unreachable": "此位址沒有回應。請檢查 IP 和連接埠。",
+        "authFailed": "使用者名稱或密碼錯誤。",
+        "rejected": "代理拒絕連線到 Zalo。",
+        "zaloUnreachable": "代理無法連到 Zalo。",
+        "timeout": "代理未及時回應。"
+      }
+    },
+    "syncOffer": {
+      "title": "同步舊訊息？",
+      "description": "同步會將此帳號最近 90 天的聊天複製到收件匣。",
+      "proxyNote": "Zalo 只允許透過越南的代理進行同步。之後該代理會用於此頻道的所有訊息，而不只是同步。",
+      "skip": "略過",
+      "sync": "同步"
     }
   },
   "telegram": {

@@ -5925,7 +5925,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo tidak lagi menerima login ini (keluar atau kedaluwarsa). Pindai kode QR baru.",
-      "sessionReplaced": "Zalo Web dibuka di tempat lain sehingga pesan berhenti. Hubungkan ulang untuk melanjutkan (Zalo Web tersebut akan keluar)."
+      "sessionReplaced": "Zalo Web dibuka di tempat lain sehingga pesan berhenti. Hubungkan ulang untuk melanjutkan (Zalo Web tersebut akan keluar).",
+      "proxyUnreachable": "Proxy kanal ini berhenti berfungsi sehingga pesan berhenti. Perbaiki proxy untuk melanjutkan."
     },
     "errors": {
       "generic": "Terjadi kesalahan. Silakan coba lagi."
@@ -6006,6 +6007,42 @@
         "timeout": "Ponsel tidak merespons tepat waktu. Buka aplikasi Zalo lalu coba lagi.",
         "transfer": "Ponsel tidak dapat mengirim pesan. Coba lagi."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Perbaiki proxy",
+      "title": "Proxy untuk akun Zalo ini",
+      "description": "Semua yang dilakukan kanal ini di Zalo melewati proxy ini: menerima dan mengirim pesan, sinkronisasi pesan lama, pencarian, dan permintaan pertemanan. Gunakan proxy di Vietnam.",
+      "current": "Proxy saat ini: {address}",
+      "none": "Tanpa proxy: kanal ini memakai alamat server.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Tanpa proxy",
+      "urlLabel": "Alamat proxy",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Uji",
+      "save": "Simpan",
+      "remove": "Hapus proxy",
+      "removed": "Proxy dihapus",
+      "saved": "Proxy disimpan",
+      "testOk": "Zalo dapat dijangkau melalui proxy ini ({ms} ms).",
+      "testFirst": "Uji proxy sebelum menyimpan.",
+      "needsRescan": "Zalo mengeluarkan akun ini setelah alamatnya berubah. Pindai kode QR lagi.",
+      "reasons": {
+        "invalidUrl": "Alamat proxy tidak valid. Gunakan http://pengguna:sandi@IP:port.",
+        "blocked": "Alamat ini privat atau internal dan tidak dapat dipakai.",
+        "unreachable": "Tidak ada yang menjawab di alamat ini. Periksa IP dan port.",
+        "authFailed": "Nama pengguna atau sandi salah.",
+        "rejected": "Proxy menolak terhubung ke Zalo.",
+        "zaloUnreachable": "Proxy tidak dapat menjangkau Zalo.",
+        "timeout": "Proxy tidak menjawab tepat waktu."
+      }
+    },
+    "syncOffer": {
+      "title": "Sinkronkan pesan lama?",
+      "description": "Sinkronisasi menyalin obrolan akun ini dari 90 hari terakhir ke kotak masuk.",
+      "proxyNote": "Zalo hanya mengizinkannya melalui proxy di Vietnam. Proxy itu lalu dipakai untuk semua pesan kanal ini, bukan hanya untuk sinkronisasi.",
+      "skip": "Lewati",
+      "sync": "Sinkronkan"
     }
   },
   "telegram": {

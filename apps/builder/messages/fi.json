@@ -5925,7 +5925,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Skannaa uusi QR-koodi.",
-      "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos)."
+      "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos).",
+      "proxyUnreachable": "Tämän kanavan välityspalvelin lakkasi toimimasta, joten viestit pysähtyivät. Korjaa välityspalvelin jatkaaksesi."
     },
     "errors": {
       "generic": "Jokin meni vikaan. Yritä uudelleen."
@@ -6006,6 +6007,42 @@
         "timeout": "Puhelin ei vastannut ajoissa. Avaa Zalo-sovellus ja yritä uudelleen.",
         "transfer": "Puhelin ei voinut lähettää viestejä. Yritä uudelleen."
       }
+    },
+    "proxy": {
+      "open": "Välityspalvelin",
+      "fix": "Korjaa välityspalvelin",
+      "title": "Tämän Zalo-tilin välityspalvelin",
+      "description": "Kaikki, mitä tämä kanava tekee Zalossa, kulkee tämän välityspalvelimen kautta: viestien vastaanotto ja lähetys, vanhojen viestien synkronointi, haut ja kaveripyynnöt. Käytä Vietnamissa olevaa välityspalvelinta.",
+      "current": "Nykyinen välityspalvelin: {address}",
+      "none": "Ei välityspalvelinta: kanava käyttää palvelimen osoitetta.",
+      "rowLabel": "Välityspalvelin: {address}",
+      "rowNone": "Ei välityspalvelinta",
+      "urlLabel": "Välityspalvelimen osoite",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testaa",
+      "save": "Tallenna",
+      "remove": "Poista välityspalvelin",
+      "removed": "Välityspalvelin poistettu",
+      "saved": "Välityspalvelin tallennettu",
+      "testOk": "Zaloon saadaan yhteys tämän välityspalvelimen kautta ({ms} ms).",
+      "testFirst": "Testaa välityspalvelin ennen tallennusta.",
+      "needsRescan": "Zalo kirjasi tilin ulos osoitteen vaihduttua. Skannaa QR-koodi uudelleen.",
+      "reasons": {
+        "invalidUrl": "Virheellinen välityspalvelimen osoite. Käytä muotoa http://käyttäjä:salasana@IP:portti.",
+        "blocked": "Osoite on yksityinen tai sisäinen, eikä sitä voi käyttää.",
+        "unreachable": "Tästä osoitteesta ei vastata. Tarkista IP ja portti.",
+        "authFailed": "Väärä käyttäjätunnus tai salasana.",
+        "rejected": "Välityspalvelin kieltäytyi yhdistämästä Zaloon.",
+        "zaloUnreachable": "Välityspalvelin ei tavoittanut Zaloa.",
+        "timeout": "Välityspalvelin ei vastannut ajoissa."
+      }
+    },
+    "syncOffer": {
+      "title": "Synkronoidaanko vanhat viestit?",
+      "description": "Synkronointi kopioi tilin viimeisen 90 päivän keskustelut saapuneisiin.",
+      "proxyNote": "Zalo sallii tämän vain Vietnamissa olevan välityspalvelimen kautta. Sitä käytetään sen jälkeen kaikkiin kanavan viesteihin, ei vain synkronointiin.",
+      "skip": "Ohita",
+      "sync": "Synkronoi"
     }
   },
   "telegram": {

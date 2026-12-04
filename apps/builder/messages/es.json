@@ -5925,7 +5925,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo ya no acepta este inicio de sesión (cerrado o caducado). Escanea un nuevo código QR.",
-      "sessionReplaced": "Se abrió Zalo Web en otro lugar y los mensajes se detuvieron. Reconecta para continuar (se cerrará ese Zalo Web)."
+      "sessionReplaced": "Se abrió Zalo Web en otro lugar y los mensajes se detuvieron. Reconecta para continuar (se cerrará ese Zalo Web).",
+      "proxyUnreachable": "El proxy de este canal dejó de funcionar y los mensajes se detuvieron. Corrige el proxy para reanudar."
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo."
@@ -6006,6 +6007,42 @@
         "timeout": "El teléfono no respondió a tiempo. Abre la app de Zalo e inténtalo de nuevo.",
         "transfer": "El teléfono no pudo enviar los mensajes. Inténtalo de nuevo."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Corregir proxy",
+      "title": "Proxy de esta cuenta de Zalo",
+      "description": "Todo lo que este canal hace en Zalo pasa por este proxy: recibir y enviar mensajes, sincronizar mensajes antiguos, búsquedas y solicitudes de amistad. Usa un proxy en Vietnam.",
+      "current": "Proxy actual: {address}",
+      "none": "Sin proxy: este canal usa la dirección del servidor.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Sin proxy",
+      "urlLabel": "Dirección del proxy",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Probar",
+      "save": "Guardar",
+      "remove": "Quitar proxy",
+      "removed": "Proxy quitado",
+      "saved": "Proxy guardado",
+      "testOk": "Se puede llegar a Zalo a través de este proxy ({ms} ms).",
+      "testFirst": "Prueba el proxy antes de guardarlo.",
+      "needsRescan": "Zalo cerró la sesión de esta cuenta al cambiar su dirección. Escanea el código QR de nuevo.",
+      "reasons": {
+        "invalidUrl": "No es una dirección de proxy válida. Usa http://usuario:contraseña@IP:puerto.",
+        "blocked": "Esta dirección es privada o interna y no se puede usar.",
+        "unreachable": "Nada responde en esta dirección. Revisa la IP y el puerto.",
+        "authFailed": "Usuario o contraseña incorrectos.",
+        "rejected": "El proxy rechazó conectar con Zalo.",
+        "zaloUnreachable": "El proxy no pudo llegar a Zalo.",
+        "timeout": "El proxy no respondió a tiempo."
+      }
+    },
+    "syncOffer": {
+      "title": "¿Sincronizar mensajes antiguos?",
+      "description": "La sincronización copia en la bandeja de entrada los chats de esta cuenta de los últimos 90 días.",
+      "proxyNote": "Zalo solo lo permite a través de un proxy en Vietnam. Ese proxy se usará después para todos los mensajes de este canal, no solo para la sincronización.",
+      "skip": "Omitir",
+      "sync": "Sincronizar"
     }
   },
   "telegram": {

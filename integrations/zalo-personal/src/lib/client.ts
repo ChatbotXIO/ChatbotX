@@ -1,7 +1,7 @@
 import { type API, type Credentials, Zalo } from "zca-js"
 import type { ZaloPersonalAuthValue } from "../schema"
 import { toZaloPersonalLoginError } from "./error-mapper"
-import { resolveZaloProxyOptions } from "./proxy"
+import { buildZaloProxyOptions, readZaloProxyUrl } from "./proxy"
 import { readZaloPersonalSession } from "./session"
 
 /**
@@ -17,33 +17,44 @@ type CachedApi = { fingerprint: string; api: Promise<API>; expiresAt: number }
 const apiCache = new Map<string, CachedApi>()
 
 /**
- * Identifies the stored session: a new QR login re-encrypts the session with
- * a fresh IV, so a cached login from the old cookies is never reused.
+ * Identifies the stored session and proxy: a new QR login or a new proxy
+ * re-encrypts with a fresh IV, so a cached login from the old cookies, or
+ * one going out through the old proxy, is never reused.
  */
 const sessionFingerprint = (auth: ZaloPersonalAuthValue): string =>
-  `${auth.session.iv}:${auth.session.tag}`
+  [
+    auth.session.iv,
+    auth.session.tag,
+    auth.proxy ? `${auth.proxy.iv}:${auth.proxy.tag}` : "direct",
+  ].join(":")
 
 /**
  * `zca-js` client options. `checkUpdate` would call npm on every login and
- * `logging` writes to `console`; neither belongs in a server. Every client
- * (QR login, stored-session login, its API calls and listener socket) goes
- * through `ZALO_PERSONAL_PROXY_URL` when it is set.
+ * `logging` writes to `console`; neither belongs in a server. With a proxy
+ * URL, the client (its login, API calls and listener socket) goes through
+ * that proxy; without one, out of the server's own address.
  */
-export const createZaloClient = (): Zalo =>
+export const createZaloClient = (proxyUrl?: string | null): Zalo =>
   new Zalo({
     selfListen: true,
     checkUpdate: false,
     logging: false,
-    ...resolveZaloProxyOptions(),
+    ...buildZaloProxyOptions(proxyUrl),
   })
 
-/** Logs in with the stored session, without the per-process cache. */
+/**
+ * Logs in with the stored session, through the account's own proxy when it
+ * has one, without the per-process cache.
+ */
 export const loginWithSession = async (
   auth: ZaloPersonalAuthValue,
 ): Promise<API> => {
-  const session = await readZaloPersonalSession(auth)
+  const [session, proxyUrl] = await Promise.all([
+    readZaloPersonalSession(auth),
+    readZaloProxyUrl(auth),
+  ])
   try {
-    return await createZaloClient().login({
+    return await createZaloClient(proxyUrl).login({
       cookie: session.cookie as Credentials["cookie"],
       imei: session.imei,
       userAgent: session.userAgent,

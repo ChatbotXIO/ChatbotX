@@ -60,11 +60,14 @@ const useSecondsLeft = (
  */
 export function ZaloPersonalQrDialog({
   workspaceId,
+  accountId,
   open,
   onOpenChange,
   onConnected,
 }: {
   workspaceId: string
+  /** A re-scan of this account: the login goes through its own proxy. */
+  accountId?: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
   /** After a login connected (a new account or a renewed one). */
@@ -110,8 +113,8 @@ export function ZaloPersonalQrDialog({
 
   const startLogin = useCallback(() => {
     setLoginId(null)
-    start.mutate({ workspaceId })
-  }, [start, workspaceId])
+    start.mutate({ workspaceId, accountId: accountId ?? undefined })
+  }, [start, workspaceId, accountId])
 
   // One login per opening of the dialog.
   useEffect(() => {

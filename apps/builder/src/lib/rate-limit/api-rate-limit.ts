@@ -31,6 +31,7 @@ export type ApiRateLimitScope =
   | "ai-file-search-rate-limit"
   | "ai-file-reindex-rate-limit"
   | "ai-file-create-url-rate-limit"
+  | "zalo-personal-proxy-test-rate-limit"
   | "mcp-client-registration"
   | "mobile-user-rate-limit"
   | "mobile-token-password-ip-rate-limit"

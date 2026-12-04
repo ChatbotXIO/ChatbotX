@@ -948,6 +948,11 @@ export const possibleErrorsOnSettingZaloPersonalHistorySync = {
       "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
     status: 409,
   },
+  zaloPersonalProxyRequired: {
+    message:
+      "Old message sync needs the channel to use a proxy in Vietnam. Set one with zaloPersonal.setProxy first.",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 /** Conversions API test event: Meta or the channel refused it (422). */
@@ -1627,6 +1632,28 @@ export const possibleErrorsOnZaloPersonalRequest = {
   businessError,
   ...zaloPersonalErrors,
   ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+const zaloPersonalProxyTestRateLimited = {
+  tooManyRequests: {
+    message: "Too many proxy tests. Wait a minute.",
+    status: 429,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnTestingZaloPersonalProxy = {
+  businessError,
+  ...zaloPersonalProxyTestRateLimited,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnSettingZaloPersonalProxy = {
+  ...possibleErrorsOnZaloPersonalRequest,
+  ...zaloPersonalProxyTestRateLimited,
+  zaloPersonalProxyFailed: {
+    message: "The proxy does not work. Check it with zaloPersonal.testProxy.",
+    status: 400,
+  },
 } satisfies ErrorMap
 
 export const possibleErrorsOnReconnectingConnection = {
