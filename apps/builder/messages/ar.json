@@ -14939,5 +14939,29 @@
     "copyShortLink": "نسخ الرابط القصير",
     "copyFullLink": "نسخ الرابط الكامل",
     "hint": "الروابط القصيرة مناسبة للرسائل النصية. يحمل الرابط الكامل الرمز نفسه: استخدمه حيث يجب أن ينتهي الرابط بالرمز، مثل زر قالب Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "تنسيق النص",
+    "moreStyles": "مزيد من التنسيق",
+    "formattingNotShown": "{channel} لا يعرض هذا التنسيق",
+    "styles": {
+      "bold": "غامق",
+      "italic": "مائل",
+      "strikethrough": "يتوسطه خط",
+      "inlineCode": "رمز برمجي",
+      "monospace": "خط ثابت العرض",
+      "quote": "اقتباس",
+      "bulletList": "قائمة نقطية",
+      "numberedList": "قائمة مرقمة"
+    },
+    "guide": {
+      "title": "دليل التنسيق",
+      "description": "اكتب الرموز حول النص أو استخدم الأزرار. لا يتم تغيير المتغيرات أبدًا.",
+      "sample": "نص"
+    },
+    "notes": {
+      "some": "{channel}: {styles} فقط",
+      "none": "{channel} يعرض الرموز كما كُتبت"
+    }
   }
 }

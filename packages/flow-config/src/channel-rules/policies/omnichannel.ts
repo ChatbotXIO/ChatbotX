@@ -12,5 +12,6 @@ export const omnichannelFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 1000,
   },
+  textFormatting: null,
   supported: omnichannelDeliverableStepTypes,
 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { previewTextFormatting } from "@chatbotx.io/flow-config"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { cn } from "@chatbotx.io/ui/lib/utils"
@@ -110,6 +111,9 @@ export function MessageList() {
   const activeChannel = conversations.find(
     (conversation) => conversation.id === activeConversationId,
   )?.contactInboxes?.[0]?.channel
+  // Bubbles show formatting the way the contact's channel renders it, so the
+  // inbox matches what the contact sees.
+  const bubbleFormatting = previewTextFormatting(activeChannel)
 
   const { execute: deleteMessage } = useAction(
     deleteMessageAction.bind(null, workspaceId, activeConversationId ?? ""),
@@ -396,6 +400,9 @@ export function MessageList() {
                   renderResend={(failed) => (
                     <ResendMessageButton message={failed} />
                   )}
+                  textFormatting={
+                    message.type === "comment" ? undefined : bubbleFormatting
+                  }
                   translation={translation}
                 />
               )}

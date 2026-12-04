@@ -14939,5 +14939,29 @@
     "copyShortLink": "复制短链接",
     "copyFullLink": "复制完整链接",
     "hint": "短链接适合在文字消息中发送。完整链接直接带有令牌：在令牌必须位于 URL 末尾的地方使用，例如 Messenger 模板按钮。"
+  },
+  "textFormatting": {
+    "toolbarLabel": "文本格式",
+    "moreStyles": "更多格式",
+    "formattingNotShown": "{channel} 不会显示此格式",
+    "styles": {
+      "bold": "粗体",
+      "italic": "斜体",
+      "strikethrough": "删除线",
+      "inlineCode": "代码",
+      "monospace": "等宽",
+      "quote": "引用",
+      "bulletList": "项目符号列表",
+      "numberedList": "编号列表"
+    },
+    "guide": {
+      "title": "格式指南",
+      "description": "在文字前后输入符号，或使用按钮。变量不会被更改。",
+      "sample": "文本"
+    },
+    "notes": {
+      "some": "{channel}：仅 {styles}",
+      "none": "{channel} 按原样显示符号"
+    }
   }
 }

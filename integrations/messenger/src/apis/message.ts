@@ -1,3 +1,4 @@
+import { formatMetaMessageText } from "@chatbotx.io/utils/meta-text-formatting"
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
 import { facebookGraphClient } from "../lib/http-client"
@@ -13,6 +14,7 @@ export const sendMessage = (
 ): Promise<FacebookSendMessageResponse> => {
   const { version = DEFAULT_API_VERSION } = auth
   const endpoint = `${version}/me/messages`
+  const { message } = payload
 
   return rescue(endpoint, () =>
     facebookGraphClient.post<FacebookSendMessageResponse>(endpoint, {
@@ -20,7 +22,9 @@ export const sendMessage = (
         "Content-Type": "application/json",
         Authorization: `Bearer ${auth.tokens.accessToken}`,
       },
-      json: payload,
+      json: message
+        ? { ...payload, message: formatMetaMessageText(message) }
+        : payload,
       retry: 0,
     }),
   )

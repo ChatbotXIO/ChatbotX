@@ -14939,5 +14939,29 @@
     "copyShortLink": "Copiar enlace corto",
     "copyFullLink": "Copiar enlace completo",
     "hint": "Los enlaces cortos sirven para mensajes de texto. El enlace completo lleva el token: úsalo donde el token deba ir al final de la URL, como en un botón de plantilla de Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Formato de texto",
+    "moreStyles": "Más formatos",
+    "formattingNotShown": "{channel} no muestra este formato",
+    "styles": {
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "strikethrough": "Tachado",
+      "inlineCode": "Código",
+      "monospace": "Monoespaciado",
+      "quote": "Cita",
+      "bulletList": "Lista con viñetas",
+      "numberedList": "Lista numerada"
+    },
+    "guide": {
+      "title": "Guía de formato",
+      "description": "Escribe los símbolos alrededor del texto o usa los botones. Las variables nunca se modifican.",
+      "sample": "texto"
+    },
+    "notes": {
+      "some": "{channel}: solo {styles}",
+      "none": "{channel} muestra los símbolos tal cual"
+    }
   }
 }

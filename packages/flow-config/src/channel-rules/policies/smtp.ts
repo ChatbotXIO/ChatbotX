@@ -15,5 +15,6 @@ export const smtpFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 6000,
   },
+  textFormatting: null,
   noButtons: [stepTypes.enum.sendText],
 })

@@ -16,6 +16,19 @@ export const telegramFlowPolicy = defineChannelFlowPolicy({
     text: 4096,
     caption: 1024,
   },
+  textFormatting: {
+    delivery: "converted",
+    styles: [
+      "bold",
+      "italic",
+      "strikethrough",
+      "inlineCode",
+      "monospace",
+      "quote",
+    ],
+    nestsStyles: true,
+    removedStyles: [],
+  },
   mediaNotes: [stepTypes.enum.sendAudio, stepTypes.enum.sendVideo],
   nativeButtonTypes: [buttonTypes.enum.copyText],
   supported: [

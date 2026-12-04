@@ -10,6 +10,7 @@ export const zaloFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 2000,
   },
+  textFormatting: null,
   nativeButtonTypes: [buttonTypes.enum.callPhoneNumber],
   supported: [
     stepTypes.enum.sendText,

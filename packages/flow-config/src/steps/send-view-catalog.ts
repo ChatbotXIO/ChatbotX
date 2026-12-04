@@ -1,4 +1,5 @@
 import { createId } from "@chatbotx.io/utils"
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import {
   SEND_VIEW_CATALOG_FOOTER_MAX,
@@ -34,7 +35,7 @@ export const sendViewCatalogStepSchema = baseStepSchema.extend({
       flowValidationCodes.sendViewCatalogBodyTooLong,
     )
     .meta({
-      description: `Message text shown above the catalog button (max ${SEND_VIEW_CATALOG_TEXT_MAX} characters, counted in UTF-16 units so an emoji may count as 2). May include \`{{variable}}\` placeholders.`,
+      description: `Message text shown above the catalog button (max ${SEND_VIEW_CATALOG_TEXT_MAX} characters, counted in UTF-16 units so an emoji may count as 2). May include \`{{variable}}\` placeholders. ${TEXT_FORMATTING_DESCRIPTION}`,
       maxLength: SEND_VIEW_CATALOG_TEXT_MAX,
     }),
   footer: z

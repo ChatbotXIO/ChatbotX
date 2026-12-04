@@ -14939,5 +14939,29 @@
     "copyShortLink": "Copier le lien court",
     "copyFullLink": "Copier le lien complet",
     "hint": "Les liens courts conviennent aux messages texte. Le lien complet contient le jeton lui-même : utilisez-le lorsque le jeton doit terminer l'URL, par exemple dans un bouton de modèle Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Mise en forme du texte",
+    "moreStyles": "Plus de mises en forme",
+    "formattingNotShown": "{channel} n'affiche pas cette mise en forme",
+    "styles": {
+      "bold": "Gras",
+      "italic": "Italique",
+      "strikethrough": "Barré",
+      "inlineCode": "Code",
+      "monospace": "Chasse fixe",
+      "quote": "Citation",
+      "bulletList": "Liste à puces",
+      "numberedList": "Liste numérotée"
+    },
+    "guide": {
+      "title": "Guide de mise en forme",
+      "description": "Tapez les symboles autour de votre texte ou utilisez les boutons. Les variables ne sont jamais modifiées.",
+      "sample": "texte"
+    },
+    "notes": {
+      "some": "{channel} : {styles} uniquement",
+      "none": "{channel} affiche les symboles tels quels"
+    }
   }
 }

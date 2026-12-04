@@ -8,4 +8,5 @@ export const threadsFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 500,
   },
+  textFormatting: null,
 })

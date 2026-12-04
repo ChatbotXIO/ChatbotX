@@ -14939,5 +14939,29 @@
     "copyShortLink": "Copy short link",
     "copyFullLink": "Copy full link",
     "hint": "Short links fit text messages. The full link carries the token itself: use it where the token must end the URL, such as a Messenger template button."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Text formatting",
+    "moreStyles": "More formatting",
+    "formattingNotShown": "{channel} doesn't show this formatting",
+    "styles": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inlineCode": "Code",
+      "monospace": "Monospace",
+      "quote": "Quote",
+      "bulletList": "Bulleted list",
+      "numberedList": "Numbered list"
+    },
+    "guide": {
+      "title": "Formatting guide",
+      "description": "Type the symbols around your text, or use the buttons. Variables are never changed.",
+      "sample": "text"
+    },
+    "notes": {
+      "some": "{channel}: {styles} only",
+      "none": "{channel} shows symbols as typed"
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import { countMessageCharacters } from "../channel-rules/characters"
 import { SEND_CAPTION_MAX } from "../channel-rules/media-caption-rules"
@@ -17,7 +18,7 @@ export const mediaCaptionSchema = z
   )
   .optional()
   .describe(
-    "Optional caption sent on the media message itself. May include `{{variable}}` placeholders. Only channels whose capabilities declare `limits.caption` accept it (Telegram: 1024 characters).",
+    `Optional caption sent on the media message itself. May include \`{{variable}}\` placeholders. Only channels whose capabilities declare \`limits.caption\` accept it (Telegram: 1024 characters). ${TEXT_FORMATTING_DESCRIPTION}`,
   )
 
 /**

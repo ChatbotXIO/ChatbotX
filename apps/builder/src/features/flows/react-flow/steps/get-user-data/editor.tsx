@@ -33,6 +33,8 @@ import DelayUnitSelect from "../wait/components/delay-unit-select"
 
 type GetUserDataStepFormProps = {
   parentName: string
+  /** The node's channel; this form is nested and has no `beforeStep` of its own. */
+  channel?: string | null
   onSuccess?: () => void
   onCancel?: () => void
 }
@@ -53,6 +55,7 @@ function supportsContactHint(replyFormat: string): boolean {
 
 const GetUserDataStepForm = ({
   parentName,
+  channel,
   onSuccess,
   onCancel,
 }: GetUserDataStepFormProps) => {
@@ -141,9 +144,11 @@ const GetUserDataStepForm = ({
         />
 
         <TiptapEditorField
+          channel={channel}
           includeBotFieldVariables
           label={t("fields.retryMessage.label")}
           name="retryMessage"
+          textFormatting
         />
 
         <InputField
@@ -212,15 +217,19 @@ const GetUserDataStepForm = ({
 const GetUserDataStepEditor = ({ parentName }: { parentName: string }) => {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
+  // Read here, in the node form: the dialog's own form has no `beforeStep`.
+  const channel = useWatch({ name: "beforeStep.channel" })
 
   return (
     <BaseStepEditor icon={KeyboardIcon} title={t("flows.actions.getUserData")}>
       <div className="flex flex-col gap-3">
         <TiptapEditorField
+          channel={channel}
           includeBotFieldVariables
           label={t("fields.messages.label")}
           name={`${parentName}.message`}
           required
+          textFormatting
         />
 
         <Dialog onOpenChange={setOpen} open={open}>
@@ -240,6 +249,7 @@ const GetUserDataStepEditor = ({ parentName }: { parentName: string }) => {
             </DialogHeader>
 
             <GetUserDataStepForm
+              channel={channel}
               onCancel={() => setOpen(false)}
               onSuccess={() => setOpen(false)}
               parentName={parentName}

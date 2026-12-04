@@ -5,6 +5,7 @@ import {
   fieldOperationApiNames,
   fieldOperationByApiName,
 } from "@chatbotx.io/utils/custom-field-operation"
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import { countMessageCharacters } from "../channel-rules/characters"
 import {
@@ -248,7 +249,7 @@ const sendStepSpecSchema = z
       )
       .optional()
       .meta({
-        description: `Text message body (max ${MAX_SPEC_TEXT_LENGTH} characters). Exactly one of text/imageUrl/fileUrl is required.`,
+        description: `Text message body (max ${MAX_SPEC_TEXT_LENGTH} characters). ${TEXT_FORMATTING_DESCRIPTION} Exactly one of text/imageUrl/fileUrl is required.`,
         maxLength: MAX_SPEC_TEXT_LENGTH,
       }),
     imageUrl: z

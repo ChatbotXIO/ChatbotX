@@ -14939,5 +14939,29 @@
     "copyShortLink": "Kısa bağlantıyı kopyala",
     "copyFullLink": "Tam bağlantıyı kopyala",
     "hint": "Kısa bağlantılar metin mesajları için uygundur. Tam bağlantı token'ın kendisini taşır: token'ın URL'nin sonunda olması gereken yerlerde, örneğin bir Messenger şablon düğmesinde kullanın."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Metin biçimlendirme",
+    "moreStyles": "Daha fazla biçim",
+    "formattingNotShown": "{channel} bu biçimlendirmeyi göstermez",
+    "styles": {
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "strikethrough": "Üstü çizili",
+      "inlineCode": "Kod",
+      "monospace": "Eş aralıklı",
+      "quote": "Alıntı",
+      "bulletList": "Madde işaretli liste",
+      "numberedList": "Numaralı liste"
+    },
+    "guide": {
+      "title": "Biçimlendirme kılavuzu",
+      "description": "Simgeleri metnin çevresine yazın veya düğmeleri kullanın. Değişkenler asla değiştirilmez.",
+      "sample": "metin"
+    },
+    "notes": {
+      "some": "{channel}: yalnızca {styles}",
+      "none": "{channel} simgeleri yazıldığı gibi gösterir"
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { formatMetaMessageText } from "@chatbotx.io/utils/meta-text-formatting"
 import { usagePauseMs } from "@chatbotx.io/utils/meta-usage"
 import { DEFAULT_API_VERSION } from "../constants"
 import { InstagramException, rescue } from "../exception"
@@ -123,7 +124,10 @@ export const sendPrivateReplyMessage = async (
       },
       json: {
         recipient: { comment_id: commentId },
-        message: { ...message, metadata: INSTAGRAM_MESSAGE_METADATA },
+        message: {
+          ...formatMetaMessageText(message),
+          metadata: INSTAGRAM_MESSAGE_METADATA,
+        },
       },
       retry: 0,
     }),

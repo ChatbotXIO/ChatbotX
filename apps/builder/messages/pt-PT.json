@@ -14939,5 +14939,29 @@
     "copyShortLink": "Copiar ligação curta",
     "copyFullLink": "Copiar ligação completa",
     "hint": "As ligações curtas são adequadas para mensagens de texto. A ligação completa contém o próprio token: use-a quando o token tiver de terminar o URL, como num botão de modelo do Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Formatação de texto",
+    "moreStyles": "Mais formatações",
+    "formattingNotShown": "{channel} não mostra esta formatação",
+    "styles": {
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "strikethrough": "Rasurado",
+      "inlineCode": "Código",
+      "monospace": "Monoespaçado",
+      "quote": "Citação",
+      "bulletList": "Lista com marcadores",
+      "numberedList": "Lista numerada"
+    },
+    "guide": {
+      "title": "Guia de formatação",
+      "description": "Escreva os símbolos à volta do texto ou use os botões. As variáveis nunca são alteradas.",
+      "sample": "texto"
+    },
+    "notes": {
+      "some": "{channel}: apenas {styles}",
+      "none": "{channel} mostra os símbolos tal como escritos"
+    }
   }
 }

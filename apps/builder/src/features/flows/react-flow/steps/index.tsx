@@ -247,15 +247,20 @@ export const DynamicStepViewer = memo(
     type,
     data,
     nodeId,
+    channel,
     ...props
   }: {
     type: StepType
     // biome-ignore lint/suspicious/noExplicitAny: safe ignore
     data: any
     nodeId?: string
+    /** The node's channel, for viewers that preview channel-specific output. */
+    channel?: string
   }) => {
     const Element = allSteps[type]?.viewer
 
-    return Element ? <Element data={data} nodeId={nodeId} {...props} /> : null
+    return Element ? (
+      <Element channel={channel} data={data} nodeId={nodeId} {...props} />
+    ) : null
   },
 )

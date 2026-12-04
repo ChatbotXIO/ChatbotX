@@ -14939,5 +14939,29 @@
     "copyShortLink": "Kurzlink kopieren",
     "copyFullLink": "Vollständigen Link kopieren",
     "hint": "Kurzlinks eignen sich für Textnachrichten. Der vollständige Link enthält das Token selbst: Verwende ihn, wo das Token am Ende der URL stehen muss, etwa bei einem Button einer Messenger-Vorlage."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Textformatierung",
+    "moreStyles": "Weitere Formatierung",
+    "formattingNotShown": "{channel} zeigt diese Formatierung nicht an",
+    "styles": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "strikethrough": "Durchgestrichen",
+      "inlineCode": "Code",
+      "monospace": "Festbreitenschrift",
+      "quote": "Zitat",
+      "bulletList": "Aufzählung",
+      "numberedList": "Nummerierte Liste"
+    },
+    "guide": {
+      "title": "Formatierungshilfe",
+      "description": "Tippe die Zeichen um deinen Text oder nutze die Schaltflächen. Variablen werden nie verändert.",
+      "sample": "Text"
+    },
+    "notes": {
+      "some": "{channel}: nur {styles}",
+      "none": "{channel} zeigt die Symbole wie eingegeben"
+    }
   }
 }

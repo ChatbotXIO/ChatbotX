@@ -1,5 +1,6 @@
 import { createId, zodBigintAsString } from "@chatbotx.io/utils"
 import type { CustomFieldType } from "@chatbotx.io/utils/custom-field"
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import { flowValidationCodes } from "../validation-codes"
 import { baseStepSchema } from "./base"
@@ -67,7 +68,12 @@ export const whatsappFlowStepSchema = baseStepSchema.extend({
   stepType: z
     .literal(stepTypes.enum.whatsappFlow)
     .describe('Step type discriminator: "whatsappFlow".'),
-  text: z.string().trim().min(1).max(WHATSAPP_FLOW_BODY_MAX),
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(WHATSAPP_FLOW_BODY_MAX)
+    .describe(`Message body. ${TEXT_FORMATTING_DESCRIPTION}`),
   // The button is the CTA that opens the WhatsApp Flow, so it cannot dial.
   buttons: z
     .array(buttonStepSchema)

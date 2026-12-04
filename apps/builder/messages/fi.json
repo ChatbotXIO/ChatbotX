@@ -14939,5 +14939,29 @@
     "copyShortLink": "Kopioi lyhyt linkki",
     "copyFullLink": "Kopioi koko linkki",
     "hint": "Lyhyet linkit sopivat tekstiviesteihin. Koko linkki sisältää itse tunnisteen: käytä sitä, kun tunnisteen on oltava URL-osoitteen lopussa, esimerkiksi Messenger-mallin painikkeessa."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Tekstin muotoilu",
+    "moreStyles": "Lisää muotoiluja",
+    "formattingNotShown": "{channel} ei näytä tätä muotoilua",
+    "styles": {
+      "bold": "Lihavointi",
+      "italic": "Kursiivi",
+      "strikethrough": "Yliviivaus",
+      "inlineCode": "Koodi",
+      "monospace": "Tasalevyinen",
+      "quote": "Lainaus",
+      "bulletList": "Luettelomerkein",
+      "numberedList": "Numeroitu luettelo"
+    },
+    "guide": {
+      "title": "Muotoiluopas",
+      "description": "Kirjoita merkit tekstin ympärille tai käytä painikkeita. Muuttujia ei koskaan muuteta.",
+      "sample": "teksti"
+    },
+    "notes": {
+      "some": "{channel}: vain {styles}",
+      "none": "{channel} näyttää merkit sellaisinaan"
+    }
   }
 }

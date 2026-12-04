@@ -1,10 +1,11 @@
 import type { ChannelType } from "@chatbotx.io/utils/channel"
+import type { TextFormatStyle } from "@chatbotx.io/utils/text-formatting"
 import type { ButtonStyle, ButtonType } from "../../steps/button"
 import { type StepType, stepTypes } from "../../steps/step-action"
 import type { ChannelPostShareCapability } from "../channel-post-share-rules"
 import type { ProductMessageCapability } from "../product-message-rules"
 
-export const CHANNEL_POLICY_VERSION = 6
+export const CHANNEL_POLICY_VERSION = 7
 
 export const stepSupport = {
   full: "full",
@@ -188,6 +189,32 @@ export type ButtonStyleSupport = {
   default: ButtonStyle
 }
 
+export const textFormattingDeliveries = [
+  "native",
+  "converted",
+  "rendered",
+] as const
+
+/**
+ * How a channel delivers message text formatting (WhatsApp syntax, see
+ * `@chatbotx.io/utils/text-formatting`): `native` sends the text in the
+ * channel's own reading of that syntax (the channel may still remove markers it
+ * does not render), `converted` rewrites it into the channel's own syntax at
+ * send time, `rendered` sends the text as typed because ChatbotX's own widget
+ * renders the formatting. `styles` are the ones that render; the flow preview
+ * and the inbox bubbles show them. `removedStyles` are the ones whose markers
+ * are removed at send time, leaving their text unformatted; any other style is
+ * sent as typed, markers included. `nestsStyles` is false when the app renders
+ * only the outermost style of nested pairs (`*_x_*` shows bold, with the `_` as
+ * typed).
+ */
+export type TextFormattingSupport = {
+  delivery: (typeof textFormattingDeliveries)[number]
+  nestsStyles: boolean
+  removedStyles: readonly TextFormatStyle[]
+  styles: readonly TextFormatStyle[]
+}
+
 export type ChannelFlowPolicy = {
   limits: {
     /**
@@ -241,6 +268,13 @@ export type ChannelFlowPolicy = {
    * never gates publish on any channel.
    */
   buttonStyles: ButtonStyleSupport | null
+  /**
+   * Styles that render on every text payload the enabled flow fields can
+   * produce on this channel (plain text, text + buttons, interactive body,
+   * media caption). null = sent as typed (markers may show). Informational:
+   * never gates publish.
+   */
+  textFormatting: TextFormattingSupport | null
   steps: Record<StepType, StepSupport>
   /** Present only on channels that can render `sendProducts`. */
   productMessages?: ProductMessageCapability
@@ -262,6 +296,8 @@ type ChannelFlowPolicyDefinition = {
   quickRepliesShareButtonSlots?: boolean
   nativeButtonTypes?: readonly ButtonType[]
   buttonStyles?: ButtonStyleSupport
+  /** Required so a new channel has to decide; `null` = sent as typed. */
+  textFormatting: TextFormattingSupport | null
   productMessages?: ProductMessageCapability
   channelPostShare?: ChannelPostShareCapability
   supported?: readonly ChannelDeliverableStepType[]
@@ -298,6 +334,7 @@ export const defineChannelFlowPolicy = (
       definition.quickRepliesShareButtonSlots ?? false,
     nativeButtonTypes: definition.nativeButtonTypes ?? [],
     buttonStyles: definition.buttonStyles ?? null,
+    textFormatting: definition.textFormatting,
     steps,
     ...(definition.productMessages
       ? { productMessages: definition.productMessages }

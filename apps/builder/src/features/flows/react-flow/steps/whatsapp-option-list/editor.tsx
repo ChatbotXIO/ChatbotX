@@ -26,6 +26,7 @@ const WhatsappOptionListStepEditor = ({
 }: WhatsappOptionListStepEditorProps) => {
   const t = useTranslations()
   const { control, setValue, getValues } = useFormContext()
+  const channel = useWatch({ control, name: "beforeStep.channel" })
   const buttonLabel = useWatch({
     control,
     name: `${parentName}.buttonLabel`,
@@ -115,8 +116,10 @@ const WhatsappOptionListStepEditor = ({
     <div className="items-center justify-center overflow-hidden rounded-lg">
       <div className="bg-secondary px-4 py-2">
         <TiptapEditorField
+          channel={channel}
           includeBotFieldVariables
           name={`${parentName}.text`}
+          textFormatting
         />
       </div>
 

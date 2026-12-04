@@ -1,6 +1,7 @@
 "use client"
 
 import { isResendableMessage } from "@chatbotx.io/database/partials"
+import type { PreviewTextFormatting } from "@chatbotx.io/flow-config"
 import type {
   MessageButtonTemplate,
   MessageStoryReplyEntity,
@@ -57,6 +58,7 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { type ReactNode, useState } from "react"
 import { useCopyToClipboard } from "usehooks-ts"
+import { FormattedText } from "@/components/formatted-text"
 import type { AttachmentResource } from "@/features/attachments/schema/resource"
 import { useAttachmentSource } from "@/features/attachments/utils"
 import { contactDisplayName } from "@/features/contacts/lib/contact-display-name"
@@ -91,6 +93,13 @@ import { WhatsappCallCard } from "./whatsapp-call-card"
 import { WhatsappFlowResponseCard } from "./whatsapp-flow-response-card"
 import { WhatsappPaymentConfirmation } from "./whatsapp-payment-confirmation"
 import { WhatsappPaymentRequestCard } from "./whatsapp-payment-request-card"
+
+/** A bubble that shows the text exactly as stored. */
+const RAW_TEXT: PreviewTextFormatting = {
+  styles: [],
+  removedStyles: [],
+  nestsStyles: true,
+}
 
 type MessageItemProps = {
   message: MessageResourceWithRelations
@@ -139,6 +148,12 @@ type MessageItemProps = {
    * under the bubble's end edge (see `findLatestMessageIdByAuthor`).
    */
   authorMarker?: ConversationParticipantResource
+  /**
+   * How the bubble shows message text formatting: the way the contact's
+   * channel renders it. Omitted keeps the raw text (a comment, or a channel
+   * that formats nothing).
+   */
+  textFormatting?: PreviewTextFormatting
 }
 
 /**
@@ -168,6 +183,7 @@ export const MessageItem = (props: MessageItemProps) => {
     onEdit,
     translation,
     authorMarker,
+    textFormatting = RAW_TEXT,
   } = props
   const t = useTranslations("messages")
   const tRouting = useTranslations("conversationRouting")
@@ -359,7 +375,10 @@ export const MessageItem = (props: MessageItemProps) => {
                         {t("messageDeleted")}
                       </span>
                     ) : (
-                      (translation?.mainText ?? message.text)
+                      <FormattedText
+                        {...textFormatting}
+                        text={translation?.mainText ?? message.text ?? ""}
+                      />
                     )}
                   </pre>
                   {!isDeleted && translation?.footer}

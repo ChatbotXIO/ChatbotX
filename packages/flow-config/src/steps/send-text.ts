@@ -1,4 +1,5 @@
 import { createId } from "@chatbotx.io/utils"
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import { countMessageCharacters } from "../channel-rules/characters"
 import { SEND_TEXT_MAX } from "../channel-rules/send-text-length-rules"
@@ -36,7 +37,7 @@ export const sendTextStepSchema = baseStepSchema.extend({
       flowValidationCodes.sendTextTooLongForChannel,
     )
     .describe(
-      "Message text. May include `{{variable}}` placeholders; the maximum length depends on the target channel.",
+      `Message text. May include \`{{variable}}\` placeholders; the maximum length depends on the target channel. ${TEXT_FORMATTING_DESCRIPTION}`,
     ),
   buttons: z
     .array(buttonStepSchema)

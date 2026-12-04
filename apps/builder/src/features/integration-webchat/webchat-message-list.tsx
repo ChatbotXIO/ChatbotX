@@ -1,11 +1,14 @@
 "use client"
 
+import { previewTextFormatting } from "@chatbotx.io/flow-config"
+
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from "@chatbotx.io/ui/components/ui/avatar"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
+import { channelTypes } from "@chatbotx.io/utils/channel"
 import { BotIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
@@ -23,6 +26,8 @@ import { useGuestSessionStore } from "./providers/store/guest-session-provider"
 const MESSAGE_LIST_PER_PAGE = 50
 
 const TYPING_INDICATOR_ID = "__typing-indicator__" as const
+
+const WEBCHAT_TEXT_FORMATTING = previewTextFormatting(channelTypes.enum.webchat)
 
 export function WebchatMessageList() {
   const {
@@ -92,6 +97,7 @@ export function WebchatMessageList() {
                 key={item.id}
                 message={item as MessageResourceWithRelations}
                 onPostback={sendPostback}
+                textFormatting={WEBCHAT_TEXT_FORMATTING}
               />
             )}
           </div>

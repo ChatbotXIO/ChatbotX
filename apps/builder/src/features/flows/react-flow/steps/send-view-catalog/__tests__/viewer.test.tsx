@@ -7,6 +7,19 @@ import SendViewCatalogStepViewer from "../viewer"
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
+  useFormatter: () => ({ list: (items: string[]) => items.join("+") }),
+}))
+
+vi.mock("@chatbotx.io/ui/components/ui/tooltip", () => ({
+  Tooltip: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  TooltipTrigger: ({
+    children,
+    "data-slot": dataSlot,
+  }: {
+    children: React.ReactNode
+    "data-slot"?: string
+  }) => <span data-slot={dataSlot}>{children}</span>,
+  TooltipContent: () => null,
 }))
 
 vi.mock("@/features/coupons/provider/use-coupon-topic-options", () => ({

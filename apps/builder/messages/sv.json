@@ -14939,5 +14939,29 @@
     "copyShortLink": "Kopiera kort länk",
     "copyFullLink": "Kopiera fullständig länk",
     "hint": "Korta länkar passar i textmeddelanden. Den fullständiga länken innehåller själva token: använd den där token måste stå sist i URL:en, till exempel en knapp i en Messenger-mall."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Textformatering",
+    "moreStyles": "Fler format",
+    "formattingNotShown": "{channel} visar inte den här formateringen",
+    "styles": {
+      "bold": "Fet",
+      "italic": "Kursiv",
+      "strikethrough": "Genomstruken",
+      "inlineCode": "Kod",
+      "monospace": "Monospace",
+      "quote": "Citat",
+      "bulletList": "Punktlista",
+      "numberedList": "Numrerad lista"
+    },
+    "guide": {
+      "title": "Formateringsguide",
+      "description": "Skriv tecknen runt texten eller använd knapparna. Variabler ändras aldrig.",
+      "sample": "text"
+    },
+    "notes": {
+      "some": "{channel}: endast {styles}",
+      "none": "{channel} visar symbolerna som de skrivs"
+    }
   }
 }

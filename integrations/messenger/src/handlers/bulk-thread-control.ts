@@ -8,6 +8,7 @@ import {
   SdkException,
   threadControlRoles,
 } from "@chatbotx.io/sdk"
+import { formatMetaMessageText } from "@chatbotx.io/utils/meta-text-formatting"
 import {
   GRAPH_BATCH_MAX_ITEMS,
   type GraphBatchRequest,
@@ -113,7 +114,7 @@ const takeRequest = (
     relativeUrl: "me/messages",
     body: buildMessagePayload({
       contact,
-      message: { text },
+      message: formatMetaMessageText({ text }),
       messagingType: policy.messagingType,
       tag: policy.tag,
     }),
