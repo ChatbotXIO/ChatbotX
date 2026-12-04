@@ -13,7 +13,9 @@ import {
 import {
   type FlowListInput,
   flowRepository,
+  integrationMessengerRepository,
   integrationWhatsappRepository,
+  messengerMessageTemplateRepository,
   reflinkRepository,
   whatsappMessageTemplateRepository,
 } from "@chatbotx.io/database/repositories"
@@ -319,11 +321,40 @@ class FlowService extends BaseService {
     sendableWhenClosed?: boolean
   }): Promise<T[]> {
     const options = { sendableWhenClosed: input.sendableWhenClosed }
+    // A closed window only sends approved templates, so ownership is checked
+    // against approved ones then.
+    const status = input.sendableWhenClosed ? "APPROVED" : undefined
     const byStep = filterFlowsByStartStepType(
       input.flows,
       input.startType,
       options,
     )
+
+    if (input.startType === stepTypes.enum.sendMessengerTemplateMessage) {
+      if (!input.inboxId) {
+        return byStep
+      }
+      const integration =
+        await integrationMessengerRepository.findWorkspaceIntegrationByInboxId({
+          workspaceId: input.workspaceId,
+          inboxId: input.inboxId,
+        })
+      if (!integration) {
+        return []
+      }
+      const templateIds =
+        await messengerMessageTemplateRepository.listIdsByIntegration({
+          integrationMessengerId: integration.id,
+          status,
+        })
+      return filterFlowsByTemplateIds(
+        byStep,
+        templateIds,
+        options,
+        input.startType,
+      )
+    }
+
     const isChannelScoped =
       input.startType === stepTypes.enum.sendWaTemplateMessage &&
       Boolean(input.integrationWhatsappId || input.inboxId)
@@ -337,6 +368,7 @@ class FlowService extends BaseService {
     const templateIds =
       await whatsappMessageTemplateRepository.listIdsByIntegration({
         integrationWhatsappId,
+        status,
       })
     return filterFlowsByTemplateIds(byStep, templateIds, options)
   }

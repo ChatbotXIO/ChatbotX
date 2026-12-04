@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   findIntegration: vi.fn(),
   findIntegrationByInbox: vi.fn(),
   listTemplateIds: vi.fn(),
+  findMessengerByInbox: vi.fn(),
+  listMessengerTemplateIds: vi.fn(),
   filterOptions: [] as unknown[],
 }))
 
@@ -24,12 +26,23 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   whatsappMessageTemplateRepository: {
     listIdsByIntegration: mocks.listTemplateIds,
   },
+  integrationMessengerRepository: {
+    findWorkspaceIntegrationByInboxId: mocks.findMessengerByInbox,
+  },
+  messengerMessageTemplateRepository: {
+    listIdsByIntegration: mocks.listMessengerTemplateIds,
+  },
 }))
 vi.mock("@chatbotx.io/database/partials", () => ({ rootFolderId: "0" }))
 vi.mock("@chatbotx.io/database/schema", () => ({}))
 vi.mock("@chatbotx.io/utils", () => ({ createId: vi.fn() }))
 vi.mock("@chatbotx.io/flow-config", () => ({
-  stepTypes: { enum: { sendWaTemplateMessage: "sendWaTemplateMessage" } },
+  stepTypes: {
+    enum: {
+      sendWaTemplateMessage: "sendWaTemplateMessage",
+      sendMessengerTemplateMessage: "sendMessengerTemplateMessage",
+    },
+  },
 }))
 // The start-node matching itself is covered by the filters' own tests; here a
 // flow "matches" when its `match` flag says so, and template filtering keeps
@@ -201,6 +214,7 @@ describe("flowService.list", () => {
     })
     expect(mocks.listTemplateIds).toHaveBeenCalledWith({
       integrationWhatsappId: "42",
+      status: undefined,
     })
     expect(result.data.map((item) => item.id)).toEqual(["2"])
   })
@@ -253,7 +267,86 @@ describe("flowService.list", () => {
       { sendableWhenClosed: true },
       { sendableWhenClosed: true },
     ])
+    expect(mocks.listTemplateIds).toHaveBeenCalledWith({
+      integrationWhatsappId: "wa-1",
+      status: "APPROVED",
+    })
     expect(result.data.map((item) => item.id)).toEqual(["1"])
+  })
+
+  describe("Messenger with an inbox id", () => {
+    test("keeps the flows whose template belongs to the page", async () => {
+      mocks.listWithVersions.mockResolvedValue([
+        flow("1", true, "t-1"),
+        flow("2", true, "t-2"),
+      ])
+      mocks.findMessengerByInbox.mockResolvedValue({ id: "5" })
+      mocks.listMessengerTemplateIds.mockResolvedValue(["t-2"])
+
+      const result = await flowService.list({
+        workspaceId: "ws-1",
+        startType: "sendMessengerTemplateMessage",
+        inboxId: "7",
+      })
+
+      expect(mocks.findMessengerByInbox).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        inboxId: "7",
+      })
+      expect(mocks.listMessengerTemplateIds).toHaveBeenCalledWith({
+        integrationMessengerId: "5",
+        status: undefined,
+      })
+      expect(result.data.map((item) => item.id)).toEqual(["2"])
+    })
+
+    test("an inbox that is not a Messenger page matches nothing", async () => {
+      mocks.listWithVersions.mockResolvedValue([flow("1", true, "t-1")])
+      mocks.findMessengerByInbox.mockResolvedValue(null)
+
+      const result = await flowService.list({
+        workspaceId: "ws-1",
+        startType: "sendMessengerTemplateMessage",
+        inboxId: "7",
+      })
+
+      expect(result.data).toEqual([])
+      expect(mocks.listMessengerTemplateIds).not.toHaveBeenCalled()
+    })
+
+    test("asks for APPROVED templates only with sendableWhenClosed", async () => {
+      mocks.listWithVersions.mockResolvedValue([flow("1", true, "t-1")])
+      mocks.findMessengerByInbox.mockResolvedValue({ id: "5" })
+      mocks.listMessengerTemplateIds.mockResolvedValue(["t-1"])
+
+      await flowService.list({
+        workspaceId: "ws-1",
+        startType: "sendMessengerTemplateMessage",
+        inboxId: "7",
+        sendableWhenClosed: true,
+      })
+
+      expect(mocks.listMessengerTemplateIds).toHaveBeenCalledWith({
+        integrationMessengerId: "5",
+        status: "APPROVED",
+      })
+    })
+  })
+
+  test("Messenger without an inbox id is not scoped to a page", async () => {
+    mocks.listWithVersions.mockResolvedValue([
+      flow("1", true, "t-1"),
+      flow("2", false, "t-2"),
+    ])
+
+    const result = await flowService.list({
+      workspaceId: "ws-1",
+      startType: "sendMessengerTemplateMessage",
+    })
+
+    expect(result.data.map((item) => item.id)).toEqual(["1"])
+    expect(mocks.findMessengerByInbox).not.toHaveBeenCalled()
+    expect(mocks.listMessengerTemplateIds).not.toHaveBeenCalled()
   })
 
   test("without sendableWhenClosed, active is not forced", async () => {

@@ -170,6 +170,34 @@ describe("flow filters", () => {
     expect(filterFlowsByTemplateIds([currentTemplateFlow], [])).toEqual([])
   })
 
+  test("filters Messenger template flows by the given step type", () => {
+    const messenger = stepTypes.enum.sendMessengerTemplateMessage
+    const own = flowWithSteps("own", [
+      { stepType: messenger, template: { id: "t-1" } },
+    ])
+    const otherPage = flowWithSteps("other-page", [
+      { stepType: messenger, template: { id: "t-2" } },
+    ])
+    const whatsapp = flowWithSteps("whatsapp", [
+      {
+        stepType: stepTypes.enum.sendWaTemplateMessage,
+        template: { id: "t-1" },
+      },
+    ])
+
+    expect(
+      filterFlowsByTemplateIds(
+        [own, otherPage, whatsapp],
+        ["t-1"],
+        {},
+        messenger,
+      ).map((flow) => flow.id),
+    ).toEqual(["own"])
+    expect(
+      filterFlowsByTemplateIds([own, whatsapp], ["t-1"]).map((flow) => flow.id),
+    ).toEqual(["whatsapp"])
+  })
+
   describe("sendableWhenClosed", () => {
     const WA = stepTypes.enum.sendWaTemplateMessage
     const open = { sendableWhenClosed: true }

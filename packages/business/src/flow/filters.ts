@@ -114,16 +114,15 @@ export function filterFlowsByTemplateIds<T extends FlowWithNodeVersions>(
   flows: T[],
   templateIds: string[],
   options: SendableWhenClosedOption = {},
+  stepType: string = stepTypes.enum.sendWaTemplateMessage,
 ): T[] {
   if (!Array.isArray(flows) || templateIds.length === 0) {
     return []
   }
 
-  const whatsappTemplateStepTypes = resolveStepTypeMatches(
-    stepTypes.enum.sendWaTemplateMessage,
-  )
+  const templateStepTypes = resolveStepTypeMatches(stepType)
   const isTemplateStepBound = (step: StepWithTemplate | undefined): boolean => {
-    if (!whatsappTemplateStepTypes.includes(step?.stepType ?? "")) {
+    if (!templateStepTypes.includes(step?.stepType ?? "")) {
       return false
     }
     const templateId = step?.template?.id
