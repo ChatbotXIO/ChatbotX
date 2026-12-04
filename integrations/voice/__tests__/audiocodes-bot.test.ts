@@ -655,6 +655,49 @@ describe.skipIf(!redisUrl)("handleAudioCodesActivities", () => {
       expect(pushed()).toEqual([[HANGUP]])
       expect(queue.add).not.toHaveBeenCalled()
     })
+
+    it("a played transfer is recorded and re-sent as the transfer", async () => {
+      const callId = newCall()
+      await seed(callId)
+      const queue = makeQueue()
+
+      const result = await voiceCallSessionStore.deliverItem(
+        callId,
+        { kind: "hangup", transferTo: "+14155552671" },
+        null,
+        NOW,
+      )
+      expect(result.outcome).toBe("play")
+      const session = await voiceCallSessionStore.get(callId)
+      expect(session?.hangingUp).toBe(true)
+      expect(session?.transferTo).toBe("+14155552671")
+
+      await handle(callId, [noUserInput], { queue, now: NOW + 10_000 })
+
+      expect(pushed()).toEqual([
+        [
+          {
+            type: "event",
+            name: "transfer",
+            activityParams: { transferTarget: "tel:+14155552671" },
+          },
+        ],
+      ])
+    })
+
+    it("a requeued transfer clears the recorded target", async () => {
+      const callId = newCall()
+      await seed(callId)
+      const item = { kind: "hangup" as const, transferTo: "+14155552671" }
+
+      await voiceCallSessionStore.deliverItem(callId, item, null, NOW)
+      await voiceCallSessionStore.requeueFront(callId, [item])
+
+      const session = await voiceCallSessionStore.get(callId)
+      expect(session?.hangingUp).toBe(false)
+      expect(session?.transferTo).toBeNull()
+      expect(session?.queue).toEqual([{ ...item, noted: true }])
+    })
   })
 
   describe("ending", () => {

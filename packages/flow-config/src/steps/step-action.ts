@@ -160,6 +160,7 @@ export const stepTypes = z.enum([
   "zaloPersonalFriendRequest",
   // Voice
   "voiceHangUp",
+  "voiceTransferCall",
 ])
 
 export type StepType = z.infer<typeof stepTypes>

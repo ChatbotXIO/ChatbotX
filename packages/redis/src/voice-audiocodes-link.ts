@@ -38,6 +38,11 @@ export type AudioCodesActivity =
     }
   | { type: "event"; name: "config"; sessionParams: Record<string, unknown> }
   | { type: "event"; name: "hangup" }
+  | {
+      type: "event"
+      name: "transfer"
+      activityParams: { transferTarget: string }
+    }
 
 export const audiocodesConfig = (
   sessionParams: Record<string, unknown>,
@@ -58,6 +63,24 @@ export const audiocodesHangup = (): AudioCodesActivity => ({
   type: "event",
   name: "hangup",
 })
+
+/**
+ * Transfers the call (SIP REFER) to an E.164 number. LiveHub needs a
+ * "Transfer" routing rule on the bot connection for it to reach the number.
+ */
+export const audiocodesTransfer = (
+  phoneNumber: string,
+): AudioCodesActivity => ({
+  type: "event",
+  name: "transfer",
+  activityParams: { transferTarget: `tel:${phoneNumber}` },
+})
+
+/** The call's last frame: a transfer when there is a target, else a hang up. */
+export const audiocodesEndCall = (
+  transferTo?: string | null,
+): AudioCodesActivity =>
+  transferTo ? audiocodesTransfer(transferTo) : audiocodesHangup()
 
 /** Ack after a DTMF value while collecting: keeps LiveHub listening. */
 export const AUDIOCODES_CONFIG_ACK = audiocodesConfig({})

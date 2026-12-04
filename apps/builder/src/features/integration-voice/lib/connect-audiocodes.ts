@@ -5,13 +5,13 @@ import {
 import { auditService } from "@chatbotx.io/business/audit"
 import { notFoundException } from "@chatbotx.io/business/errors"
 import type { UserModel } from "@chatbotx.io/database/types"
+import { resolveConnectOwnerIdForCaller } from "@/features/channel-connect/lib/resolve-connect-owner-for-caller"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import type {
   AudioCodesEndpointResource,
   AudioCodesNumberConnectResult,
 } from "../schema/resource"
 import { audiocodesBotUrl } from "./audiocodes-urls"
-import { resolveOwnerId } from "./resolve-owner"
 import { voiceWebhookBaseUrlForConnect } from "./webhook-base-url"
 
 const REASON_BY_STATUS = {
@@ -51,7 +51,7 @@ export async function connectAudioCodes(input: {
   const { workspaceId, user } = input
   const phoneNumbers = [...new Set(input.phoneNumbers)]
 
-  const ownerId = await resolveOwnerId({ workspaceId, user })
+  const ownerId = await resolveConnectOwnerIdForCaller({ workspaceId, user })
   await assertChannelCreatable(workspaceId, "voice")
 
   const connected = await voiceIntegrationService.connectAudioCodesNumbers({

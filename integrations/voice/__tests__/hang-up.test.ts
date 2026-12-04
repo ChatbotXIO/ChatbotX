@@ -20,7 +20,7 @@ vi.mock("@chatbotx.io/encryption", () => ({
   encryptUtils: { decryptText: vi.fn(async () => "token") },
 }))
 
-import { hangUpCall } from "../src/handlers/conversation/hang-up"
+import { hangUpCall, transferCall } from "../src/handlers/conversation/hang-up"
 
 const CALL_URL = "https://api.twilio.com/2010-04-01/Accounts/AC1/Calls/CA1.json"
 const HELD_THEN_HANGUP = /<Say[^>]*>Enter your number\.<\/Say><Hangup\/>/
@@ -151,5 +151,66 @@ describe("voice hangUpCall (audiocodes)", () => {
     await hangUpCall({ ctx: makeAudioCodesCtx(), data: { contact } })
 
     expect(link.push).not.toHaveBeenCalled()
+  })
+})
+
+describe("voice transferCall", () => {
+  const data = { contact, phoneNumber: "+14155552671" }
+  const transferItem = { kind: "hangup", transferTo: "+14155552671" }
+
+  it("twilio, idle: speaks held text then dials the number", async () => {
+    store.findActiveCallId.mockResolvedValue("CA1")
+    store.deliverItem.mockResolvedValueOnce({
+      outcome: "play",
+      played: [
+        { kind: "say", text: "Connecting you.", digitMap: {} },
+        transferItem,
+      ],
+    } as never)
+    const bodies: URLSearchParams[] = []
+    server.use(
+      http.post(CALL_URL, async ({ request }) => {
+        bodies.push(new URLSearchParams(await request.text()))
+        return HttpResponse.json({})
+      }),
+    )
+
+    await transferCall({ ctx: makeCtx(), data })
+
+    expect(store.deliverItem).toHaveBeenCalledWith("CA1", transferItem, null)
+    const twiml = bodies[0]?.get("Twiml") ?? ""
+    expect(twiml).toContain("Connecting you.</Say>")
+    expect(twiml).toContain("<Dial><Number>+14155552671</Number></Dial>")
+    expect(twiml).not.toContain("<Hangup/>")
+  })
+
+  it("twilio, busy: queues the transfer behind playback", async () => {
+    store.findActiveCallId.mockResolvedValue("CA1")
+    store.deliver.mockResolvedValue("queued")
+
+    await transferCall({ ctx: makeCtx(), data })
+
+    expect(store.deliver).toHaveBeenCalledWith("CA1", transferItem, null)
+  })
+
+  it("audiocodes, idle: pushes a transfer event to tel:", async () => {
+    store.findActiveCallId.mockResolvedValue("call-1")
+    store.deliver.mockResolvedValue("play")
+
+    await transferCall({ ctx: makeAudioCodesCtx(), data })
+
+    expect(link.push).toHaveBeenCalledWith("call-1", [
+      {
+        type: "event",
+        name: "transfer",
+        activityParams: { transferTarget: "tel:+14155552671" },
+      },
+    ])
+  })
+
+  it("without a live call returns silently", async () => {
+    store.findActiveCallId.mockResolvedValue(null)
+    await transferCall({ ctx: makeCtx(), data })
+    expect(store.deliver).not.toHaveBeenCalled()
   })
 })

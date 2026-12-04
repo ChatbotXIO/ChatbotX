@@ -342,8 +342,26 @@ describe.skipIf(!redisUrl)("voice call session store against Redis", () => {
       items: [],
       done: false,
       hangingUp: true,
+      transferTo: null,
     })
     expect(await store.deliver(base.callId, say("late"), null)).toBe("missing")
+  })
+
+  test("takeNext on a call already transferring returns the transfer target", async () => {
+    const base = await make()
+    await store.deliver(base.callId, say("a"), null)
+    await store.deliver(
+      base.callId,
+      { kind: "hangup", transferTo: "+15550001111" },
+      null,
+    )
+    await store.takeNext(base.callId)
+    expect(await store.takeNext(base.callId)).toEqual({
+      items: [],
+      done: false,
+      hangingUp: true,
+      transferTo: "+15550001111",
+    })
   })
 
   test("a hangup played by deliver marks the call hanging up", async () => {

@@ -68,7 +68,6 @@ export { createRedisConnection } from "./redis-client"
 export type {
   VoiceCallSession,
   VoiceCallSessionStore,
-  VoiceDeliverResult,
   VoiceProvider,
   VoiceQueueItem,
 } from "./voice-call-session-store"
@@ -91,9 +90,11 @@ export {
   AUDIOCODES_CONFIG_ACK,
   AUDIOCODES_NOTIFY_CHANNEL,
   audiocodesConfig,
+  audiocodesEndCall,
   audiocodesFrame,
   audiocodesHangup,
   audiocodesMessage,
+  audiocodesTransfer,
   voiceAudioCodesLinkFactory,
 } from "./voice-audiocodes-link"
 export const voiceAudioCodesLink = voiceAudioCodesLinkFactory(

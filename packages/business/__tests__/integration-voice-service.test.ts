@@ -233,6 +233,7 @@ describe("voiceIntegrationService", () => {
       workspaceId: "ws-1",
       inboxId: "inbox-9",
       name: "Main line",
+      provider: "twilio",
     })
     mockFindByProviderSourceId.mockResolvedValueOnce({ id: "conn-9" } as never)
     const onNumberConnected = vi.fn(async () => undefined)
@@ -275,6 +276,7 @@ describe("voiceIntegrationService", () => {
       workspaceId: "ws-1",
       inboxId: "inbox-9",
       name: "Main line",
+      provider: "twilio",
     })
     const results = await voiceIntegrationService.connectTwilioNumbers({
       workspaceId: "ws-1",
@@ -304,6 +306,32 @@ describe("voiceIntegrationService", () => {
       { phoneNumber: "+15550000001", status: "duplicated" },
     ])
     expect(mockCreateInbox).not.toHaveBeenCalled()
+  })
+
+  test("reports a number this workspace holds through audiocodes as duplicated, leaving the row alone", async () => {
+    mockFindFirst.mockResolvedValueOnce({
+      id: "integration-9",
+      workspaceId: "ws-1",
+      inboxId: "inbox-9",
+      name: "Main line",
+      provider: "audiocodes",
+    })
+    const onNumberConnected = vi.fn()
+    const results = await voiceIntegrationService.connectTwilioNumbers({
+      workspaceId: "ws-1",
+      ownerId: "owner-1",
+      createdBy: "user-1",
+      accountSid: "AC1",
+      authToken: "secret-token",
+      numbers: [numbers[0]],
+      onNumberConnected,
+    })
+    expect(results).toEqual([
+      { phoneNumber: "+15550000001", status: "duplicated" },
+    ])
+    expect(mockUpsertConnectionRow).not.toHaveBeenCalled()
+    expect(mockCreateInbox).not.toHaveBeenCalled()
+    expect(onNumberConnected).not.toHaveBeenCalled()
   })
 
   test("decryptTwilioAuthToken round-trips the stored token", async () => {

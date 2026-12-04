@@ -74,11 +74,19 @@ describe("voiceCallSessionStoreFactory", () => {
       done: false,
       hangingUp: false,
     })
-    client.voiceCallTakeNext.mockResolvedValueOnce([2] as never)
+    client.voiceCallTakeNext.mockResolvedValueOnce([2, ""] as never)
     await expect(store.takeNext("CA1")).resolves.toEqual({
       items: [],
       done: false,
       hangingUp: true,
+      transferTo: null,
+    })
+    client.voiceCallTakeNext.mockResolvedValueOnce([2, "+15550001111"] as never)
+    await expect(store.takeNext("CA1")).resolves.toEqual({
+      items: [],
+      done: false,
+      hangingUp: true,
+      transferTo: "+15550001111",
     })
     client.voiceCallTakeNext.mockResolvedValueOnce(false as never)
     await expect(store.takeNext("CA1")).resolves.toBeNull()

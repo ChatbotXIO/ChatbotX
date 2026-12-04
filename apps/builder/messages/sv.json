@@ -4326,6 +4326,8 @@
       "disableMessengerComposer": "Inaktivera Messenger-redigeraren",
       "voice": "Röst",
       "voiceHangUp": "Lägg på",
+      "voiceTransferCall": "Koppla samtal",
+      "voiceTransferCallHint": "Samtalet kopplas till det här numret. Inget efter den här åtgärden sägs i samtalet.",
       "dripSubscribeSubscriber": "Lägg till kontakt i Drip",
       "emailActions": "E-poståtgärder",
       "enableMessengerComposer": "Aktivera Messenger-redigeraren",

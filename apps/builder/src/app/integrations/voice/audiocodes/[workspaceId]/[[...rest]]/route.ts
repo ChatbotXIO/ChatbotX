@@ -147,10 +147,12 @@ async function handleActivities(
   workspaceId: string,
   conversationId: string,
 ) {
-  const body = (await req.json().catch(() => null)) as {
-    activities?: AudioCodesActivityIn[]
-  } | null
-  const { freezeReason } = await resolveWorkspaceFreezeReasonById(workspaceId)
+  const [body, { freezeReason }] = await Promise.all([
+    req.json().catch(() => null) as Promise<{
+      activities?: AudioCodesActivityIn[]
+    } | null>,
+    resolveWorkspaceFreezeReasonById(workspaceId),
+  ])
   await handleAudioCodesActivities({
     workspaceId,
     conversationId,

@@ -4086,6 +4086,8 @@
       "disableMessengerComposer": "Messenger mesaj yazma sahəsini söndür",
       "voice": "Səs",
       "voiceHangUp": "Zəngi bitir",
+      "voiceTransferCall": "Zəngi yönləndir",
+      "voiceTransferCallHint": "Zəng bu nömrəyə yönləndirilir. Bu əməliyyatdan sonra zəngdə heç nə səsləndirilmir.",
       "setMessengerPersona": "Təmsilçi profilini təyin et",
       "updateMessengerContactData": "Kontakt məlumatlarını yenilə",
       "sendAudio": "Səs göndər",

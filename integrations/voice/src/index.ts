@@ -1,7 +1,6 @@
 export { resolveAudioCodesInbox } from "./audiocodes/inbox"
 export * from "./constants"
 export {
-  AUDIOCODES_NO_INPUT_MS,
   type AudioCodesActivityIn,
   endAudioCodesCall,
   type HandleAudioCodesActivitiesProps,

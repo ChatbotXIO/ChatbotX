@@ -9,6 +9,9 @@ import {
   splitSpeech,
 } from "../src/twilio/twiml"
 
+const SAY_THEN_DIAL =
+  /<Say[^>]*>Connecting you\.<\/Say><Dial><Number>\+14155552671<\/Number><\/Dial><\/Response>$/
+
 describe("twiml", () => {
   it("speak escapes text and redirects to next", () => {
     const x = speakTwiml({
@@ -101,6 +104,15 @@ describe("twiml", () => {
     expect(hangupTwiml()).toContain("<Hangup/>")
     expect(hangupTwiml({ text: "bye" })).toContain(">bye</Say>")
     expect(rejectTwiml()).toContain("<Reject/>")
+  })
+
+  it("transfers with Dial instead of hanging up when given a number", () => {
+    const xml = hangupTwiml({
+      text: "Connecting you.",
+      transferTo: "+14155552671",
+    })
+    expect(xml).toMatch(SAY_THEN_DIAL)
+    expect(xml).not.toContain("<Hangup/>")
   })
 })
 

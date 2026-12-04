@@ -344,6 +344,17 @@ export type ConversationHandlers<IAuth extends AuthValue> = {
     void
   >
   /**
+   * Transfers the live call of a voice contact to `phoneNumber` (E.164),
+   * after what was queued before it has been spoken (voice channel only).
+   */
+  transferCall?: Handler<
+    {
+      ctx: Context<IAuth>
+      data: { contact: OutgoingContact; phoneNumber: string }
+    },
+    void
+  >
+  /**
    * Conversation routing: take/release/pass the thread with the channel.
    * Returns the owner role after the action. Throws a `ChannelError` when the
    * channel rejects the call.

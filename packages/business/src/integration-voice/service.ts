@@ -155,11 +155,14 @@ class VoiceIntegrationService extends BaseService {
         where: { phoneNumber },
       })
       if (taken) {
-        // Connecting a number this workspace already holds is a reconnect: it
-        // saves the new credentials (a rotated Auth Token is otherwise stuck,
-        // and every webhook signature check fails). Only a number another
-        // workspace holds is a duplicate.
-        if (taken.workspaceId !== workspaceId) {
+        // Connecting a Twilio number this workspace already holds is a
+        // reconnect: it saves the new credentials (a rotated Auth Token is
+        // otherwise stuck, and every webhook signature check fails). A number
+        // another workspace holds, or one this workspace holds through another
+        // provider (AudioCodes), is a duplicate: rewriting that row to Twilio
+        // would skip recording the number's own Twilio voice config.
+        // Mirrors the AudioCodes path.
+        if (taken.workspaceId !== workspaceId || taken.provider !== "twilio") {
           return { phoneNumber, status: "duplicated" }
         }
         return await this.reconnectTwilioNumber({ ...input, row: taken })

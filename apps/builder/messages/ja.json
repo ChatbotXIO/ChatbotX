@@ -3143,6 +3143,8 @@
       "disableMessengerComposer": "Messenger入力欄を無効化",
       "voice": "音声",
       "voiceHangUp": "通話を終了",
+      "voiceTransferCall": "通話を転送",
+      "voiceTransferCallHint": "通話はこの番号に転送されます。このアクション以降の内容は通話で読み上げられません。",
       "setMessengerPersona": "ペルソナを設定",
       "updateMessengerContactData": "連絡先データを更新",
       "sendAudio": "音声を送信",

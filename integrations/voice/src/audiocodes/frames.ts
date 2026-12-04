@@ -1,6 +1,6 @@
 import {
   type AudioCodesActivity,
-  audiocodesHangup,
+  audiocodesEndCall,
   audiocodesMessage,
   type VoiceQueueItem,
 } from "@chatbotx.io/redis"
@@ -13,7 +13,7 @@ const isSay = (item: VoiceQueueItem): item is SayItem => item.kind === "say"
  * The LiveHub activities for one batch the store says to play: the says as
  * one message (its id is the batch's `playbackId`, which LiveHub echoes on
  * `playFinished`), barge-in allowed when the batch ends in a question, then a
- * hangup when the batch ends the call.
+ * hangup (or a transfer) when the batch ends the call.
  */
 export function speakActivities(
   items: VoiceQueueItem[],
@@ -31,8 +31,9 @@ export function speakActivities(
       ),
     )
   }
-  if (items.at(-1)?.kind === "hangup") {
-    activities.push(audiocodesHangup())
+  const last = items.at(-1)
+  if (last?.kind === "hangup") {
+    activities.push(audiocodesEndCall(last.transferTo))
   }
   return activities
 }

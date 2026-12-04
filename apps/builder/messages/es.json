@@ -3350,6 +3350,8 @@
       "disableMessengerComposer": "Desactivar Messenger Composer",
       "voice": "Voz",
       "voiceHangUp": "Colgar",
+      "voiceTransferCall": "Transferir llamada",
+      "voiceTransferCallHint": "La llamada se transfiere a este número. Nada después de esta acción se reproduce en la llamada.",
       "setMessengerPersona": "Establecer Persona",
       "updateMessengerContactData": "Actualizar Contacto Datos",
       "sendAudio": "Enviar audio",

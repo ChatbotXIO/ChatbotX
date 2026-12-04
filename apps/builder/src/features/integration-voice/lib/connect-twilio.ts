@@ -26,6 +26,7 @@ import {
   voiceTwilioUrl,
   voiceTwilioUrlPrefix,
 } from "@chatbotx.io/integration-voice"
+import { resolveConnectOwnerIdForCaller } from "@/features/channel-connect/lib/resolve-connect-owner-for-caller"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { logger } from "@/lib/log"
 import type {
@@ -33,7 +34,6 @@ import type {
   TwilioNumberResource,
   VoiceChannelResource,
 } from "../schema/resource"
-import { resolveOwnerId } from "./resolve-owner"
 import { voiceWebhookBaseUrlForConnect } from "./webhook-base-url"
 
 export const TWILIO_AUTH_FAILED = "TWILIO_AUTH_FAILED"
@@ -195,7 +195,7 @@ export async function connectTwilio(input: {
   const { workspaceId, user, accountSid, authToken } = input
   const creds: TwilioCreds = { accountSid, authToken }
 
-  const ownerId = await resolveOwnerId({ workspaceId, user })
+  const ownerId = await resolveConnectOwnerIdForCaller({ workspaceId, user })
   await assertChannelCreatable(workspaceId, "voice")
   const available = await loadTwilioNumbers(creds)
 
@@ -219,11 +219,14 @@ export async function connectTwilio(input: {
     )
 
   const webhookBaseUrl = voiceWebhookBaseUrlForConnect()
+  const numbers = picked.map((number) => ({
+    sid: number.sid,
+    phoneNumber: number.phoneNumber,
+    friendlyName: number.friendlyName,
+    previousVoiceConfig: toPreviousVoiceConfig(number, webhookBaseUrl),
+  }))
   const previousBySid = new Map(
-    picked.map((number) => [
-      number.sid,
-      toPreviousVoiceConfig(number, webhookBaseUrl),
-    ]),
+    numbers.map((number) => [number.sid, number.previousVoiceConfig]),
   )
   const connected = await voiceIntegrationService.connectTwilioNumbers({
     workspaceId,
@@ -232,12 +235,7 @@ export async function connectTwilio(input: {
     accountSid,
     authToken,
     webhookBaseUrl,
-    numbers: picked.map((number) => ({
-      sid: number.sid,
-      phoneNumber: number.phoneNumber,
-      friendlyName: number.friendlyName,
-      previousVoiceConfig: toPreviousVoiceConfig(number, webhookBaseUrl),
-    })),
+    numbers,
     onNumberConnected: async ({ inboxId, numberSid, reconnect }) => {
       try {
         await configureTwilioNumber(creds, numberSid, {

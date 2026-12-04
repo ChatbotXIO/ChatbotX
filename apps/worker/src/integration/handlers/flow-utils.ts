@@ -254,6 +254,7 @@ export const STEP_PRODUCES_MESSAGE: Record<StepType, boolean> = {
   enableMessengerComposer: false,
   disableMessengerComposer: false,
   voiceHangUp: false,
+  voiceTransferCall: false,
   setMessengerPersona: false,
   updateMessengerContactData: false,
 

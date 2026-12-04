@@ -3394,6 +3394,8 @@
       "disableMessengerComposer": "Tắt ô nhập tin nhắn Messenger",
       "voice": "Giọng nói",
       "voiceHangUp": "Cúp máy",
+      "voiceTransferCall": "Chuyển cuộc gọi",
+      "voiceTransferCallHint": "Cuộc gọi được chuyển tới số này. Không có nội dung nào sau hành động này được phát trong cuộc gọi.",
       "setMessengerPersona": "Thiết lập cá nhân hoá (Personas)",
       "updateMessengerContactData": "Cập nhật dữ liệu liên hệ",
       "sendAudio": "Gửi âm thanh",

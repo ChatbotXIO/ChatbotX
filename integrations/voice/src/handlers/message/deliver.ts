@@ -149,10 +149,13 @@ async function playOnLine(
   ) {
     count -= 1
   }
-  await voiceCallSessionStore.requeueFront(callId, items.slice(count))
   // The store only answers "play" when the call was idle, i.e. listening:
   // this update interrupts that listen (spurious-recognition window).
-  await voiceCallSessionStore.markInterrupted(callId, Date.now())
+  // Independent fields, each written atomically: no ordering between them.
+  await Promise.all([
+    voiceCallSessionStore.requeueFront(callId, items.slice(count)),
+    voiceCallSessionStore.markInterrupted(callId, Date.now()),
+  ])
   return await updateLiveCall(creds, callId, twimlFor(items.slice(0, count)))
 }
 

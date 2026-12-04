@@ -3143,6 +3143,8 @@
       "disableMessengerComposer": "Messenger-invoerveld uitschakelen",
       "voice": "Spraak",
       "voiceHangUp": "Ophangen",
+      "voiceTransferCall": "Gesprek doorverbinden",
+      "voiceTransferCallHint": "Het gesprek wordt doorverbonden naar dit nummer. Na deze actie wordt er niets meer uitgesproken in het gesprek.",
       "setMessengerPersona": "Persona instellen",
       "updateMessengerContactData": "Contactgegevens bijwerken",
       "sendAudio": "Audio verzenden",

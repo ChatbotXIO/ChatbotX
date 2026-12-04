@@ -114,6 +114,14 @@ describe("perform action Voice group", () => {
     expect(
       groups.find((g) => g.label === "flows.actions.voice")?.children,
     ).toContainEqual(expect.objectContaining({ stepType: "voiceHangUp" }))
+    expect(
+      groups.find((g) => g.label === "flows.actions.voice")?.children,
+    ).toContainEqual(
+      expect.objectContaining({
+        label: "flows.actions.voiceTransferCall",
+        stepType: "voiceTransferCall",
+      }),
+    )
     expect(groups.some((g) => g.label === "flows.actions.messenger")).toBe(
       false,
     )

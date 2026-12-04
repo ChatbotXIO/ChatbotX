@@ -12,14 +12,12 @@ import {
   speakTwiml,
 } from "../twilio/twiml"
 import { type VoiceTwilioAction, voiceTwilioUrl } from "../twilio/urls"
+import { hasMenu, isAnswer, keypadDecision, MAX_REPROMPTS } from "./call-rules"
 import {
-  hasMenu,
-  IDLE_HANGUP_MS,
-  isAnswer,
-  keypadDecision,
-  MAX_REPROMPTS,
-  PENDING_HANGUP_MS,
-} from "./call-rules"
+  enqueueInbound,
+  hasPendingChallenge,
+  silenceShouldHangUp,
+} from "./shared"
 
 /** `X-Twilio-Signature` did not match; the route answers 403. */
 export class TwilioSignatureError extends SdkException {
@@ -131,34 +129,7 @@ type Ctx = HandleTwilioWebhookProps & {
 }
 
 const callerFrom = (params: Record<string, string>): string | null =>
-  params.From ? params.From : null
-
-const enqueueInbound = async (
-  ctx: Ctx,
-  name: "incomingMessage" | "voiceCallStarted",
-  payload: VoiceInboundPayload,
-) =>
-  await ctx.queue.add(name, {
-    type: name,
-    data: {
-      integrationType: "voice",
-      integrationIdentifier: ctx.config.inboxId,
-      payload,
-    },
-  })
-
-/** Whether a Get User Data question is pending; read at most once per request. */
-const hasPendingChallenge = (
-  ctx: Ctx,
-  session: Pick<Session, "conversationId">,
-): Promise<boolean> => {
-  const { conversationId } = session
-  if (!conversationId) {
-    return Promise.resolve(false)
-  }
-  ctx.pendingChallenge ??= ctx.loadPendingChallenge(conversationId)
-  return ctx.pendingChallenge
-}
+  params.From || null
 
 /**
  * A pending Get User Data question wins (keys until `#`, spec §5.1.4): a
@@ -202,10 +173,24 @@ const flushHeldAnswer = async (ctx: Ctx): Promise<boolean> => {
     logger.warn({ err, callId: ctx.callId }, "voice: unreadable held answer")
     return false
   }
-  await enqueueInbound(ctx, "incomingMessage", payload)
+  await enqueueInbound(
+    ctx.queue,
+    ctx.config.inboxId,
+    "incomingMessage",
+    payload,
+  )
   await voiceCallSessionStore.clearInputExpectation(ctx.callId)
   return true
 }
+
+/**
+ * The answer for a call whose hang up was already handed to Twilio: the same
+ * end again, so a transfer stays a transfer (an update that failed after
+ * markHangingUp, or a webhook racing it, must not turn it into a hang up).
+ * Counterpart: `audiocodesEndCall(session.transferTo)` in audiocodes-bot.ts.
+ */
+const endAgainTwiml = (session: { transferTo: string | null } | null) =>
+  hangupTwiml({ transferTo: session?.transferTo ?? null })
 
 /**
  * Answers with a hang up and records it, so a webhook racing this one (a key
@@ -233,7 +218,7 @@ const resumeFromQueue = async (
   // Gone, or a hang up was already handed to Twilio (takeNext marks a popped
   // hang up itself).
   if (!next || next.hangingUp) {
-    return hangupTwiml()
+    return hangupTwiml({ transferTo: next?.transferTo ?? null })
   }
   if (next.done) {
     const session = await voiceCallSessionStore.get(ctx.callId)
@@ -253,8 +238,12 @@ const resumeFromQueue = async (
   const texts = next.items.flatMap((item) =>
     item.kind === "say" && item.text ? [item.text] : [],
   )
-  if (next.items.at(-1)?.kind === "hangup") {
-    return hangupTwiml(texts.length > 0 ? { text: texts.join(" ") } : undefined)
+  const last = next.items.at(-1)
+  if (last?.kind === "hangup") {
+    return hangupTwiml({
+      ...(texts.length > 0 ? { text: texts.join(" ") } : {}),
+      transferTo: last.transferTo,
+    })
   }
   // The batch's last say decides how input is gathered: a question's prompt
   // waits 5 s for the answer, anything else spoken while a question is
@@ -280,7 +269,7 @@ async function onVoice(ctx: Ctx): Promise<string> {
   })
   if (created === "created") {
     try {
-      await enqueueInbound(ctx, "voiceCallStarted", {
+      await enqueueInbound(ctx.queue, ctx.config.inboxId, "voiceCallStarted", {
         kind: "callStarted",
         provider: "twilio",
         callId: ctx.callId,
@@ -298,7 +287,7 @@ async function onVoice(ctx: Ctx): Promise<string> {
     // Re-entry for a call that is already ending.
     const session = await voiceCallSessionStore.get(ctx.callId)
     if (session?.hangingUp) {
-      return hangupTwiml()
+      return endAgainTwiml(session)
     }
   }
   return listen(ctx, "speech")
@@ -429,14 +418,14 @@ async function onGather(ctx: Ctx): Promise<string> {
   const first = await voiceCallSessionStore.get(ctx.callId)
   // A hang up was already handed to Twilio: the input answers nothing.
   if (!first || first.hangingUp) {
-    return hangupTwiml()
+    return endAgainTwiml(first)
   }
   const challenge = await hasPendingChallenge(ctx, first)
   // Re-read after the database call: a racing /next may have handed a hang up
   // to Twilio meanwhile.
   const session = await voiceCallSessionStore.get(ctx.callId)
   if (!session || session.hangingUp) {
-    return hangupTwiml()
+    return endAgainTwiml(session)
   }
 
   // The question was written meanwhile: an answer held from before goes now,
@@ -464,7 +453,12 @@ async function onGather(ctx: Ctx): Promise<string> {
         JSON.stringify(payload),
       ))
     if (!held) {
-      await enqueueInbound(ctx, "incomingMessage", payload)
+      await enqueueInbound(
+        ctx.queue,
+        ctx.config.inboxId,
+        "incomingMessage",
+        payload,
+      )
     }
     // Answered: the menu and the pending window no longer apply (§6.4).
     await voiceCallSessionStore.clearInputExpectation(ctx.callId)
@@ -488,12 +482,13 @@ async function onNext(ctx: Ctx): Promise<string> {
   return await resumeFromQueue(ctx)
 }
 
-// Counterpart: `onNoUserInput` in audiocodes-bot.ts (silence tick) has its own
-// copy of this decision; they differ on purpose (TwiML vs frames), mirror changes.
+// Counterpart: `onNoUserInput` in audiocodes-bot.ts (silence tick). The menu /
+// idle decision is shared (`silenceShouldHangUp`); the playing and challenge
+// branches differ on purpose (TwiML vs frames), so mirror changes there.
 async function onSilence(ctx: Ctx): Promise<string> {
   const session = await voiceCallSessionStore.get(ctx.callId)
   if (!session || session.hangingUp) {
-    return hangupTwiml()
+    return endAgainTwiml(session)
   }
 
   if (session.playing) {
@@ -527,27 +522,13 @@ async function onSilence(ctx: Ctx): Promise<string> {
     return await repromptOrHangUp(ctx, mode)
   }
 
-  if (menu) {
-    // The window starts with the listen block this first silence ends (one
-    // LISTEN_WINDOW_MS ago), never before the last outgoing message, so the
-    // caller is listened to for 60 s in total, not 60 s plus the first block.
-    let since = session.pendingSince
-    if (since === null || since < session.lastOutgoingAt) {
-      since = Math.max(session.lastOutgoingAt, ctx.now - LISTEN_WINDOW_MS)
-      await voiceCallSessionStore.setPending(ctx.callId, since)
-    }
-    return ctx.now - since >= PENDING_HANGUP_MS
-      ? await hangUp(ctx)
-      : listen(ctx, mode)
-  }
-
-  if (session.pendingSince !== null) {
-    await voiceCallSessionStore.setPending(ctx.callId, null)
-  }
-  const lastActivity = Math.max(session.lastOutgoingAt, session.startedAt)
-  const idle =
-    session.queue.length === 0 && ctx.now - lastActivity >= IDLE_HANGUP_MS
-  return idle ? await hangUp(ctx) : listen(ctx, mode)
+  const shouldHangUp = await silenceShouldHangUp({
+    callId: ctx.callId,
+    session,
+    now: ctx.now,
+    listenWindowMs: LISTEN_WINDOW_MS,
+  })
+  return shouldHangUp ? await hangUp(ctx) : listen(ctx, mode)
 }
 
 /**
@@ -577,7 +558,8 @@ async function repromptOrHangUp(ctx: Ctx, mode: ListenMode): Promise<string> {
     case "exhausted":
       return await hangUp(ctx)
     default:
-      return hangupTwiml()
+      // Gone, or already hanging up (possibly as a transfer).
+      return endAgainTwiml(await voiceCallSessionStore.get(ctx.callId))
   }
 }
 

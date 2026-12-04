@@ -74,6 +74,7 @@ import { unsubscribeBroadcastStepSchema } from "./steps/unsubscribe-broadcast"
 import { unsubscribeSequenceStepSchema } from "./steps/unsubscribe-sequence"
 import { updateMessengerContactDataStepSchema } from "./steps/update-messenger-contact-data"
 import { voiceHangUpStepSchema } from "./steps/voice-hang-up"
+import { voiceTransferCallStepSchema } from "./steps/voice-transfer-call"
 import {
   zaloPersonalFindUserStepSchema,
   zaloPersonalFriendRequestStepSchema,
@@ -175,7 +176,7 @@ const messengerSteps = [
   updateMessengerContactDataStepSchema,
 ]
 
-const voiceSteps = [voiceHangUpStepSchema]
+const voiceSteps = [voiceHangUpStepSchema, voiceTransferCallStepSchema]
 
 const googleAdsSteps = [sendGoogleAdsConversionSchema]
 

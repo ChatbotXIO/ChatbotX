@@ -23,12 +23,14 @@ import {
   isProactiveOutboundMetadata,
   type MarkConversationAsReadStepSchema,
   type MarkConversationAsUnreadStepSchema,
+  normalizeDialablePhoneNumber,
   type ThreadControlStepSchema,
   type TypingStepSchema,
   type UnarchiveConversationStepSchema,
   type UnassignConversationStepSchema,
   type UnfollowConversationStepSchema,
   type VoiceHangUpStepSchema,
+  type VoiceTransferCallStepSchema,
 } from "@chatbotx.io/flow-config"
 import { resolveContactVariablesDeep } from "@chatbotx.io/variables"
 import { subHours } from "date-fns"
@@ -509,6 +511,66 @@ export async function stepVoiceHangUp({
         conversationId: conversation.id,
       },
       "stepVoiceHangUp: hang up failed",
+    )
+  }
+}
+
+/**
+ * Transfers the live voice call to the step's number (its `{{variables}}`
+ * resolved, then checked as a complete international number); other channels
+ * have no call to transfer. An invalid number transfers nothing.
+ */
+export async function stepVoiceTransferCall({
+  conversation,
+  contactInbox,
+  step,
+  appointmentId,
+  sentByUserId,
+}: ExecuteStepProps<VoiceTransferCallStepSchema>): Promise<void> {
+  if (contactInbox.channel !== channelTypes.enum.voice) {
+    return
+  }
+
+  const logContext = {
+    workspaceId: conversation.workspaceId,
+    conversationId: conversation.id,
+    stepId: step.id,
+  }
+
+  try {
+    const resolvedNumber = await resolveContactVariablesDeep(
+      conversation.contactId,
+      step.phoneNumber,
+      {
+        contactInbox,
+        conversation,
+        ...(appointmentId ? { appointmentId } : {}),
+        ...(sentByUserId ? { sentByUserId } : {}),
+      },
+    )
+    const phoneNumber = normalizeDialablePhoneNumber(resolvedNumber)
+    if (!phoneNumber) {
+      logger.warn(
+        logContext,
+        "stepVoiceTransferCall: the number is not a valid international number",
+      )
+      return
+    }
+
+    const { integration, ctx } =
+      await resolveIntegrationContextFromContactInbox({
+        workspaceId: conversation.workspaceId,
+        contactInbox,
+      })
+
+    await integration.runChannelHandler("conversation", "transferCall", {
+      ctx,
+      data: { contact: contactInbox, phoneNumber },
+    })
+  } catch (error) {
+    logger.warn(
+      { err: error, ...logContext },
+      "stepVoiceTransferCall: transfer failed",
     )
   }
 }

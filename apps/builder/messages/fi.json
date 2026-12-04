@@ -3143,6 +3143,8 @@
       "disableMessengerComposer": "Poista Messengerin kirjoituskenttä käytöstä",
       "voice": "Ääni",
       "voiceHangUp": "Lopeta puhelu",
+      "voiceTransferCall": "Siirrä puhelu",
+      "voiceTransferCallHint": "Puhelu siirretään tähän numeroon. Tämän toiminnon jälkeen puhelussa ei sanota mitään.",
       "setMessengerPersona": "Aseta persoona",
       "updateMessengerContactData": "Päivitä yhteystiedot",
       "sendAudio": "Lähetä ääni",

@@ -134,6 +134,7 @@ export const stepExecutionKinds = {
   enableMessengerComposer: "worker",
   disableMessengerComposer: "worker",
   voiceHangUp: "worker",
+  voiceTransferCall: "worker",
   setMessengerPersona: "worker",
   updateMessengerContactData: "worker",
   zaloPersonalFindUser: "worker",

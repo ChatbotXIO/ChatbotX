@@ -3350,6 +3350,8 @@
       "disableMessengerComposer": "تعطيل محرر الرسائل في Messenger",
       "voice": "الصوت",
       "voiceHangUp": "إنهاء المكالمة",
+      "voiceTransferCall": "تحويل المكالمة",
+      "voiceTransferCallHint": "يتم تحويل المكالمة إلى هذا الرقم. لا يُنطق أي شيء بعد هذا الإجراء في المكالمة.",
       "setMessengerPersona": "تعيين الشخصية",
       "updateMessengerContactData": "تحديث بيانات جهة الاتصال",
       "sendAudio": "إرسال ملف صوتي",

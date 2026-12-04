@@ -3143,6 +3143,8 @@
       "disableMessengerComposer": "Messenger-Composer deaktivieren",
       "voice": "Sprache",
       "voiceHangUp": "Auflegen",
+      "voiceTransferCall": "Anruf weiterleiten",
+      "voiceTransferCallHint": "Der Anruf wird an diese Nummer weitergeleitet. Nach dieser Aktion wird im Anruf nichts mehr gesprochen.",
       "setMessengerPersona": "Persona festlegen",
       "updateMessengerContactData": "Kontaktdaten aktualisieren",
       "sendAudio": "Audio senden",

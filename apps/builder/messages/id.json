@@ -3143,6 +3143,8 @@
       "disableMessengerComposer": "Nonaktifkan Penulis Pesan Messenger",
       "voice": "Suara",
       "voiceHangUp": "Tutup telepon",
+      "voiceTransferCall": "Alihkan panggilan",
+      "voiceTransferCallHint": "Panggilan dialihkan ke nomor ini. Tidak ada yang diucapkan dalam panggilan setelah tindakan ini.",
       "setMessengerPersona": "Atur Persona",
       "updateMessengerContactData": "Perbarui Data Kontak",
       "sendAudio": "Kirim Audio",

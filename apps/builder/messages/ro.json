@@ -109,6 +109,8 @@
       "disableMessengerComposer": "Dezactivează editorul Messenger",
       "voice": "Voce",
       "voiceHangUp": "Închide apelul",
+      "voiceTransferCall": "Transferă apelul",
+      "voiceTransferCallHint": "Apelul este transferat către acest număr. Nimic după această acțiune nu este rostit în apel.",
       "setMessengerPersona": "Setează persona",
       "updateMessengerContactData": "Actualizează datele contactului",
       "sendAudio": "Trimite conținut audio",

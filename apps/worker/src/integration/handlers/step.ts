@@ -116,6 +116,7 @@ import {
   stepUnassignConversation,
   stepUnfollowConversation,
   stepVoiceHangUp,
+  stepVoiceTransferCall,
 } from "./step-handlers"
 import {
   countCharacters,
@@ -608,6 +609,7 @@ export const flowStepHandlers: Record<
   [stepTypes.enum.enableMessengerComposer]: enableMessengerComposer,
   [stepTypes.enum.disableMessengerComposer]: disableMessengerComposer,
   [stepTypes.enum.voiceHangUp]: stepVoiceHangUp,
+  [stepTypes.enum.voiceTransferCall]: stepVoiceTransferCall,
   [stepTypes.enum.setMessengerPersona]: setMessengerPersona,
   [stepTypes.enum.updateMessengerContactData]: updateMessengerContactData,
   [stepTypes.enum.findPlacesNearMe]: (props) =>

@@ -37,6 +37,25 @@ describe("speakActivities", () => {
     ])
   })
 
+  it("ends with a transfer event when the hangup carries a number", () => {
+    expect(
+      speakActivities(
+        [
+          say("Connecting you."),
+          { kind: "hangup", transferTo: "+14155552671" } as never,
+        ],
+        "pb",
+      ),
+    ).toEqual([
+      { type: "message", id: "pb", text: "Connecting you." },
+      {
+        type: "event",
+        name: "transfer",
+        activityParams: { transferTarget: "tel:+14155552671" },
+      },
+    ])
+  })
+
   it("hangup-only batch", () => {
     expect(speakActivities([{ kind: "hangup" } as never], "pb")).toEqual([
       { type: "event", name: "hangup" },

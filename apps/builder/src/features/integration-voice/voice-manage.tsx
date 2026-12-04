@@ -59,6 +59,7 @@ export function VoiceManage({
             <TableRow>
               <TableHead>{t("fields.name.label")}</TableHead>
               <TableHead>{t("channels.voice.phoneNumber")}</TableHead>
+              <TableHead>{t("channels.voice.providerLabel")}</TableHead>
               <TableHead className="w-40" />
             </TableRow>
           </TableHeader>
@@ -67,6 +68,11 @@ export function VoiceManage({
               <TableRow key={channel.id}>
                 <TableCell>{channel.name}</TableCell>
                 <TableCell>{channel.phoneNumber}</TableCell>
+                <TableCell>
+                  {channel.provider === "audiocodes"
+                    ? t("channels.voice.providerAudioCodes")
+                    : t("channels.voice.providerTwilio")}
+                </TableCell>
                 <TableCell className="flex w-40 justify-end gap-2">
                   <VoiceDisconnect integrationId={channel.id} />
                 </TableCell>
@@ -74,7 +80,7 @@ export function VoiceManage({
             ))}
             {voiceChannels.length === 0 && (
               <TableRow>
-                <TableCell colSpan={3}>{t("analytics.noData")}</TableCell>
+                <TableCell colSpan={4}>{t("analytics.noData")}</TableCell>
               </TableRow>
             )}
           </TableBody>

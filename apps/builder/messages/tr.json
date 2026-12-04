@@ -3350,6 +3350,8 @@
       "disableMessengerComposer": "Messenger Yazı Alanını Devre Dışı Bırak",
       "voice": "Ses",
       "voiceHangUp": "Aramayı bitir",
+      "voiceTransferCall": "Aramayı aktar",
+      "voiceTransferCallHint": "Arama bu numaraya aktarılır. Bu işlemden sonraki hiçbir şey aramada seslendirilmez.",
       "setMessengerPersona": "Persona Ayarla",
       "updateMessengerContactData": "Kişi Verisini Güncelle",
       "sendAudio": "Ses Gönder",

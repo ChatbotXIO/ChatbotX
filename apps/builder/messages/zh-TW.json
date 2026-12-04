@@ -3641,6 +3641,8 @@
       "disableMessengerComposer": "停用 Messenger 作曲家",
       "voice": "語音",
       "voiceHangUp": "結束通話",
+      "voiceTransferCall": "轉接通話",
+      "voiceTransferCallHint": "通話將轉接到此號碼。此動作之後的內容不會在通話中播放。",
       "setMessengerPersona": "設定角色",
       "updateMessengerContactData": "更新聯絡人資料",
       "sendAudio": "傳送音頻",

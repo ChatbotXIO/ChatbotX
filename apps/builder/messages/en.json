@@ -4086,6 +4086,8 @@
       "disableMessengerComposer": "Disable Messenger Composer",
       "voice": "Voice",
       "voiceHangUp": "Hang up",
+      "voiceTransferCall": "Transfer call",
+      "voiceTransferCallHint": "The call is transferred to this number. Nothing after this action is spoken on the call.",
       "setMessengerPersona": "Set Persona",
       "updateMessengerContactData": "Update Contact Data",
       "sendAudio": "Send Audio",

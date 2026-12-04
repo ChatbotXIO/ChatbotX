@@ -154,8 +154,19 @@ export function speakTwiml(p: {
   return `${HEADER}<Response><Gather ${SPEAK_GATHER[mode]} action="${esc(speakGatherUrl(p.gatherUrl, mode))}" method="POST">${p.texts.map(say).join("")}</Gather><Redirect method="POST">${esc(p.nextUrl)}</Redirect></Response>`
 }
 
-export function hangupTwiml(p?: { text?: string }): string {
-  return `${HEADER}<Response>${p?.text ? say(p.text) : ""}<Hangup/></Response>`
+/**
+ * The call's last document: speaks `text`, then hangs up, or transfers the
+ * call to `transferTo` (E.164). A `<Dial>` with no action ends the call when
+ * the transferred leg ends, so nothing follows it.
+ */
+export function hangupTwiml(p?: {
+  text?: string
+  transferTo?: string | null
+}): string {
+  const end = p?.transferTo
+    ? `<Dial><Number>${esc(p.transferTo)}</Number></Dial>`
+    : "<Hangup/>"
+  return `${HEADER}<Response>${p?.text ? say(p.text) : ""}${end}</Response>`
 }
 
 export function rejectTwiml(): string {

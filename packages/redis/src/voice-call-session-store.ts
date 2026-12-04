@@ -33,7 +33,14 @@ export type VoiceQueueItem =
       /** Already recorded as played (requeued after a split); not recorded again. */
       noted?: boolean
     }
-  | { kind: "hangup" }
+  | {
+      kind: "hangup"
+      /**
+       * E.164 number the call is transferred to instead of being hung up.
+       * Still the call's last item: the bot leaves the call either way.
+       */
+      transferTo?: string
+    }
 
 export type VoiceCallSession = {
   provider: VoiceProvider
@@ -55,6 +62,12 @@ export type VoiceCallSession = {
    * answers with a hang up and routes no input; deliver reports "missing".
    */
   hangingUp: boolean
+  /**
+   * The number the call is being transferred to, when the hang up handed to
+   * the provider is a transfer; null for a plain hang up. A lost frame is
+   * re-sent as the same transfer, not as a hang up.
+   */
+  transferTo: string | null
   /**
    * Keys of a keypad answer typed across several speak documents while a
    * question is pending, not yet ended by `#`. Submitted with the rest of the
@@ -151,7 +164,10 @@ end
 -- prompt texts (instruction + question) kept for a re-prompt on silence.
 local function notePlayed(s, item)
   if hasMenu(item) then s.digitMap = item.digitMap end
-  if item.kind == 'hangup' then s.hangingUp = true end
+  if item.kind == 'hangup' then
+    s.hangingUp = true
+    s.transferTo = item.transferTo
+  end
   if item.kind ~= 'say' or item.noted then return end
   if item.promptPart then
     local build = asList(s.promptBuild)
@@ -225,13 +241,15 @@ return out
 // Invariant: every returned batch stamps lastOutgoingAt=now; empty queue -> playing=false, done; otherwise pops items up to and
 // including the first hangup (never past it), playing stays true and digitMap
 // follows the last popped say that carries a menu (see HAS_MENU_LUA).
-// A call already hanging up returns {2} and changes nothing.
-// Returns {done, itemJson...}, {2}, or false if missing.
+// A call already hanging up returns {2, transferTo or ''} and changes nothing.
+// Returns {done, itemJson...}, {2, transferTo}, or false if missing.
 const TAKE_NEXT_LUA = `${HAS_MENU_LUA}
 local raw = redis.call('GET', KEYS[1])
 if not raw then return false end
 local s = cjson.decode(raw)
-if s.hangingUp then return {2} end
+if s.hangingUp then
+  return {2, type(s.transferTo) == 'string' and s.transferTo or ''}
+end
 if ARGV[5] and ARGV[5] ~= '' and s.playbackId ~= ARGV[5] then return {3} end
 local out = {}
 local held = asList(s.held)
@@ -433,7 +451,10 @@ for i = 1, #items do
   items[i].noted = true
   -- A requeued hangup never reached the line: notePlayed's hangingUp must
   -- not stop the resume that takes it (and the goodbye before it).
-  if items[i].kind == 'hangup' then s.hangingUp = false end
+  if items[i].kind == 'hangup' then
+    s.hangingUp = false
+    s.transferTo = nil
+  end
   q[#q + 1] = items[i]
 end
 local old = s.queue
@@ -487,8 +508,12 @@ local s = cjson.decode(raw)
 if s.hangingUp then return 0 end
 local want = ARGV[1] == '1'
 local changed = (s.dtmfCollect == true) ~= want
-s.dtmfCollect = want
-redis.call('SET', KEYS[1], cjson.encode(s), 'EX', tonumber(ARGV[2]))
+if changed then
+  s.dtmfCollect = want
+  redis.call('SET', KEYS[1], cjson.encode(s), 'EX', tonumber(ARGV[2]))
+else
+  redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
+end
 local idx = 'voice:active:' .. s.inboxId .. ':' .. s.contactSourceId
 if redis.call('GET', idx) == s.callId then redis.call('EXPIRE', idx, tonumber(ARGV[2])) end
 if changed then return 1 end
@@ -694,6 +719,7 @@ function normalizeSession(raw: VoiceCallSession): VoiceCallSession {
     queue,
     digitMap,
     hangingUp: raw.hangingUp === true,
+    transferTo: typeof raw.transferTo === "string" ? raw.transferTo : null,
     keyBuffer: typeof raw.keyBuffer === "string" ? raw.keyBuffer : "",
     expectingAnswer: raw.expectingAnswer === true,
     heldAnswer: typeof raw.heldAnswer === "string" ? raw.heldAnswer : null,
@@ -747,6 +773,7 @@ export const voiceCallSessionStoreFactory = (
         lastInterruptAt: 0,
         pendingSince: null,
         hangingUp: false,
+        transferTo: null,
         keyBuffer: "",
         expectingAnswer: false,
         heldAnswer: null,
@@ -921,6 +948,8 @@ export const voiceCallSessionStoreFactory = (
       done: boolean
       /** The call is already hanging up: answer with a hang up. */
       hangingUp: boolean
+      /** With `hangingUp`: the number the hang up transfers to, if any. */
+      transferTo?: string | null
       /** `finishedPlaybackId` was not the current playback: nothing changed. */
       stale?: boolean
     } | null> {
@@ -939,7 +968,16 @@ export const voiceCallSessionStoreFactory = (
       }
       const [flag, ...encoded] = result
       if (Number(flag) === 2) {
-        return { items: [], done: false, hangingUp: true }
+        const [transferTo] = encoded
+        return {
+          items: [],
+          done: false,
+          hangingUp: true,
+          transferTo:
+            typeof transferTo === "string" && transferTo !== ""
+              ? transferTo
+              : null,
+        }
       }
       if (Number(flag) === 3) {
         return { items: [], done: false, hangingUp: false, stale: true }

@@ -1,5 +1,6 @@
-import { hangUpCall } from "./hang-up"
+import { hangUpCall, transferCall } from "./hang-up"
 
 export const conversationHandlers = {
   hangUpCall,
+  transferCall,
 }

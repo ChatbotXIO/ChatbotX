@@ -3,6 +3,7 @@ import {
   AUDIOCODES_COLLECT_OFF_PARAMS,
   AUDIOCODES_CONFIG_ACK,
   audiocodesConfig,
+  audiocodesEndCall,
   audiocodesHangup,
   audiocodesMessage,
   type VoiceCallSession,
@@ -16,13 +17,16 @@ import { logger } from "../lib/logger"
 import { type VoiceInboundPayload, voiceContactSourceId } from "../schema"
 import {
   hasMenu,
-  IDLE_HANGUP_MS,
   isAnswer,
   keypadDecision,
   MAX_REPROMPTS,
-  PENDING_HANGUP_MS,
   VOICE_CALL_FALLBACK_TEXT,
 } from "./call-rules"
+import {
+  enqueueInbound,
+  hasPendingChallenge,
+  silenceShouldHangUp,
+} from "./shared"
 
 /**
  * LiveHub sends `noUserInput` this long after playback ends with no input
@@ -78,39 +82,6 @@ const callerOf = (session: Pick<Session, "contactSourceId">): string | null =>
     ? null
     : session.contactSourceId
 
-const enqueueInbound = async (
-  queue: ContextQueue,
-  inboxId: string,
-  name: "incomingMessage" | "voiceCallStarted",
-  payload: VoiceInboundPayload,
-) =>
-  await queue.add(name, {
-    type: name,
-    data: {
-      integrationType: "voice",
-      integrationIdentifier: inboxId,
-      payload,
-    },
-  })
-
-const push = (
-  callId: string,
-  activities: Parameters<typeof voiceAudioCodesLink.push>[1],
-) => voiceAudioCodesLink.push(callId, activities)
-
-/** Whether a Get User Data question is pending; read at most once per activity. */
-const hasPendingChallenge = (
-  ctx: Ctx,
-  session: Pick<Session, "conversationId">,
-): Promise<boolean> => {
-  const { conversationId } = session
-  if (!conversationId) {
-    return Promise.resolve(false)
-  }
-  ctx.pendingChallenge ??= ctx.loadPendingChallenge(conversationId)
-  return ctx.pendingChallenge
-}
-
 /**
  * Submits an answer given before the question's challenge existed (see
  * `heldAnswer`). Taken atomically, so it is submitted once.
@@ -139,7 +110,9 @@ const flushHeldAnswer = async (
 /** An answer was accepted: DTMF collection is no longer needed. */
 const collectOff = async (callId: string): Promise<void> => {
   if (await voiceCallSessionStore.setDtmfCollect(callId, false)) {
-    await push(callId, [audiocodesConfig(AUDIOCODES_COLLECT_OFF_PARAMS)])
+    await voiceAudioCodesLink.push(callId, [
+      audiocodesConfig(AUDIOCODES_COLLECT_OFF_PARAMS),
+    ])
   }
 }
 
@@ -151,7 +124,7 @@ const collectOff = async (callId: string): Promise<void> => {
 const hangUp = async (ctx: Ctx, session: Session): Promise<void> => {
   await flushHeldAnswer(ctx.queue, ctx.callId, session.inboxId)
   await voiceCallSessionStore.markHangingUp(ctx.callId)
-  await push(ctx.callId, [audiocodesHangup()])
+  await voiceAudioCodesLink.push(ctx.callId, [audiocodesHangup()])
 }
 
 /**
@@ -174,7 +147,7 @@ export async function handleAudioCodesActivities(
       // No session, or one already hanging up: the earlier hangup frame may
       // have been lost (a barge-in discards it). LiveHub sends noUserInput
       // only on a live call, so re-send it.
-      await push(base.callId, [audiocodesHangup()])
+      await voiceAudioCodesLink.push(base.callId, [audiocodesHangup()])
     }
     return
   }
@@ -235,7 +208,7 @@ async function onStart(
   )
   const inboxId = await ctx.resolveInbox(callee)
   if (!inboxId) {
-    await push(ctx.callId, [
+    await voiceAudioCodesLink.push(ctx.callId, [
       audiocodesMessage(createId(), VOICE_CALL_FALLBACK_TEXT),
       audiocodesHangup(),
     ])
@@ -438,7 +411,7 @@ async function onDtmf(ctx: Ctx, activity: AudioCodesActivityIn): Promise<void> {
   // LiveHub ignores keys after a collected value for ~15 s unless the bot
   // answers; an empty config counts as an answer (POC #12).
   if (session.dtmfCollect) {
-    await push(ctx.callId, [AUDIOCODES_CONFIG_ACK])
+    await voiceAudioCodesLink.push(ctx.callId, [AUDIOCODES_CONFIG_ACK])
   }
   const value = typeof activity.value === "string" ? activity.value.trim() : ""
   const finishedOnHash = value.endsWith("#")
@@ -497,22 +470,25 @@ async function onPlayFinished(
  * every timeout.
  */
 async function onNoUserInput(ctx: Ctx): Promise<void> {
-  // Keep in sync with Twilio's `onSilence` (twilio-webhook.ts): the silence /
-  // keypad decision exists in both handlers. They differ on purpose (LiveHub
-  // ticks are POSTed activities with a 10 s resume and a 60 s menu-only
-  // window; Twilio answers with TwiML), but a change here must be mirrored.
+  // Counterpart of Twilio's `onSilence` (twilio-webhook.ts). The menu / idle
+  // decision is shared (`silenceShouldHangUp`); the playing and challenge
+  // branches differ on purpose (LiveHub ticks are POSTed activities with a
+  // 10 s resume; Twilio answers with TwiML), so mirror changes there.
   const session = await voiceCallSessionStore.get(ctx.callId)
   if (!session) {
     // LiveHub sends noUserInput only on a live call. With no session the
     // call is a no-inbox fallback (its hangup may have been discarded by a
     // barge-in) or a start whose enqueue failed: neither should stay up.
-    await push(ctx.callId, [audiocodesHangup()])
+    await voiceAudioCodesLink.push(ctx.callId, [audiocodesHangup()])
     return
   }
   if (session.hangingUp) {
     // A hang-up push may have failed after markHangingUp. LiveHub only sends
-    // this after playback, and a delivered hangup ends the call: no loop.
-    await push(ctx.callId, [audiocodesHangup()])
+    // this after playback, and a delivered hangup ends the call: no loop. A
+    // transfer is re-sent as the same transfer.
+    await voiceAudioCodesLink.push(ctx.callId, [
+      audiocodesEndCall(session.transferTo),
+    ])
     return
   }
 
@@ -547,25 +523,13 @@ async function onNoUserInput(ctx: Ctx): Promise<void> {
     return
   }
 
-  if (hasMenu(session)) {
-    // The window starts with the no-input period this first tick ends,
-    // never before the last outgoing message: 60 s of listening in total.
-    let since = session.pendingSince
-    if (since === null || since < session.lastOutgoingAt) {
-      since = Math.max(session.lastOutgoingAt, ctx.now - AUDIOCODES_NO_INPUT_MS)
-      await voiceCallSessionStore.setPending(ctx.callId, since)
-    }
-    if (ctx.now - since >= PENDING_HANGUP_MS) {
-      await hangUp(ctx, session)
-    }
-    return
-  }
-
-  if (session.pendingSince !== null) {
-    await voiceCallSessionStore.setPending(ctx.callId, null)
-  }
-  const lastActivity = Math.max(session.lastOutgoingAt, session.startedAt)
-  if (session.queue.length === 0 && ctx.now - lastActivity >= IDLE_HANGUP_MS) {
+  const shouldHangUp = await silenceShouldHangUp({
+    callId: ctx.callId,
+    session,
+    now: ctx.now,
+    listenWindowMs: AUDIOCODES_NO_INPUT_MS,
+  })
+  if (shouldHangUp) {
     await hangUp(ctx, session)
   }
 }
@@ -585,7 +549,7 @@ async function repromptOrHangUp(ctx: Ctx, session: Session): Promise<void> {
   )
   switch (r.outcome) {
     case "speak":
-      await push(ctx.callId, [
+      await voiceAudioCodesLink.push(ctx.callId, [
         audiocodesMessage(playbackId, r.texts.join(" "), true),
       ])
       return

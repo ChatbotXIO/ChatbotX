@@ -4326,6 +4326,8 @@
       "disableMessengerComposer": "停用 Messenger 作曲家",
       "voice": "语音",
       "voiceHangUp": "挂断",
+      "voiceTransferCall": "转接通话",
+      "voiceTransferCallHint": "通话将转接到此号码。此操作之后的内容不会在通话中播放。",
       "dripSubscribeSubscriber": "将联系人加入 Drip",
       "emailActions": "电子邮件操作",
       "enableMessengerComposer": "激活 Messenger 作曲家",

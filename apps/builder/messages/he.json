@@ -672,6 +672,8 @@
       "disableMessengerComposer": "השבתת מחבר ההודעות של Messenger",
       "voice": "קול",
       "voiceHangUp": "סיים שיחה",
+      "voiceTransferCall": "העבר שיחה",
+      "voiceTransferCallHint": "השיחה מועברת למספר הזה. שום דבר אחרי פעולה זו לא יושמע בשיחה.",
       "setMessengerPersona": "הגדרת פרסונה",
       "updateMessengerContactData": "עדכון נתוני איש קשר",
       "sendAudio": "שליחת שמע",

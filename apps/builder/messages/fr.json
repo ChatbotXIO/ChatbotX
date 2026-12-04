@@ -3143,6 +3143,8 @@
       "disableMessengerComposer": "Désactiver la zone de saisie Messenger",
       "voice": "Voix",
       "voiceHangUp": "Raccrocher",
+      "voiceTransferCall": "Transférer l'appel",
+      "voiceTransferCallHint": "L'appel est transféré vers ce numéro. Rien n'est prononcé dans l'appel après cette action.",
       "setMessengerPersona": "Définir la persona",
       "updateMessengerContactData": "Mettre à jour les données du contact",
       "sendAudio": "Envoyer un fichier audio",

@@ -493,8 +493,9 @@ class ConversationService extends BaseService {
     conversationId: string
     workspaceId: string
   }): Promise<boolean> {
-    const conversation = await this.findByUncached({
+    const conversation = await db.query.conversationModel.findFirst({
       where: { id: props.conversationId, workspaceId: props.workspaceId },
+      columns: { additionalAttributes: true },
     })
     const attributes = conversation?.additionalAttributes as
       | ConversationAttributes

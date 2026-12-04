@@ -10,7 +10,7 @@ type Item =
       held?: boolean
       promptPart?: boolean
     }
-  | { kind: "hangup" }
+  | { kind: "hangup"; transferTo?: string }
 
 type Session = {
   provider: "twilio"
@@ -27,6 +27,7 @@ type Session = {
   lastInterruptAt: number
   pendingSince: number | null
   hangingUp: boolean
+  transferTo: string | null
   keyBuffer: string
   expectingAnswer: boolean
   heldAnswer: string | null
@@ -56,6 +57,7 @@ const makeFakeStore = () => {
       lastInterruptAt: 0,
       pendingSince: null,
       hangingUp: false,
+      transferTo: null,
       keyBuffer: "",
       expectingAnswer: false,
       heldAnswer: null,
@@ -78,7 +80,12 @@ const makeFakeStore = () => {
       return null
     }
     if (s.hangingUp) {
-      return { items: [], done: false, hangingUp: true }
+      return {
+        items: [],
+        done: false,
+        hangingUp: true,
+        transferTo: s.transferTo,
+      }
     }
     if (
       s.queue.length === 0 &&
@@ -99,6 +106,7 @@ const makeFakeStore = () => {
       items.push(item)
       if (item.kind === "hangup") {
         s.hangingUp = true
+        s.transferTo = item.transferTo ?? null
         break
       }
     }
@@ -279,6 +287,7 @@ const seed = (patch: Partial<Session> = {}) => {
     lastInterruptAt: 0,
     pendingSince: null,
     hangingUp: false,
+    transferTo: null,
     keyBuffer: "",
     expectingAnswer: false,
     heldAnswer: null,
@@ -1489,5 +1498,43 @@ describe("handleTwilioWebhook", () => {
       "incomingMessage",
       digitsAnswer("42", null),
     )
+  })
+  describe("a transfer already handed to Twilio stays a transfer", () => {
+    const DIAL = "<Dial><Number>+15550001111</Number></Dial>"
+
+    it.each([
+      ["silence", {}],
+      ["next", {}],
+      ["gather", { Digits: "1" }],
+      ["gather", { SpeechResult: "hello", Confidence: "0.9" }],
+    ] as const)("%s answers with the same Dial %o", async (action, params) => {
+      seed({ hangingUp: true, transferTo: "+15550001111", playing: true })
+      const queue = makeQueue()
+      const twiml = await run({ action, params, queue })
+      expect(twiml).toContain(DIAL)
+      expect(isHangup(twiml)).toBe(false)
+      expect(queue.add).not.toHaveBeenCalled()
+    })
+
+    it("voice re-entry answers with the same Dial", async () => {
+      seed({ hangingUp: true, transferTo: "+15550001111" })
+      const twiml = await run({ action: "voice" })
+      expect(twiml).toContain(DIAL)
+    })
+
+    it("silence with a pending question answers with the same Dial", async () => {
+      seed({ hangingUp: true, transferTo: "+15550001111" })
+      const twiml = await run({
+        action: "silence",
+        loadPendingChallenge: async () => true,
+      })
+      expect(twiml).toContain(DIAL)
+    })
+
+    it("a plain hang up still answers with Hangup", async () => {
+      seed({ hangingUp: true, transferTo: null, playing: true })
+      expect(isHangup(await run({ action: "silence" }))).toBe(true)
+      expect(isHangup(await run({ action: "next" }))).toBe(true)
+    })
   })
 })
