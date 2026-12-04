@@ -6658,7 +6658,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo bu girişi artıq qəbul etmir (çıxış edilib və ya müddəti bitib). Yeni QR kodu skan edin.",
-      "sessionReplaced": "Zalo Web başqa yerdə açıldığı üçün mesajlar dayandı. Davam etmək üçün yenidən qoşun (həmin Zalo Web-dən çıxış ediləcək)."
+      "sessionReplaced": "Zalo Web başqa yerdə açıldığı üçün mesajlar dayandı. Davam etmək üçün yenidən qoşun (həmin Zalo Web-dən çıxış ediləcək).",
+      "proxyUnreachable": "Bu kanalın proksisi işləmir, ona görə mesajlar dayandı. Davam etmək üçün proksini düzəldin."
     },
     "errors": {
       "generic": "Xəta baş verdi. Yenidən cəhd edin."
@@ -6739,6 +6740,42 @@
         "timeout": "Telefon vaxtında cavab vermədi. Zalo tətbiqini açın və yenidən cəhd edin.",
         "transfer": "Telefon mesajları göndərə bilmədi. Yenidən cəhd edin."
       }
+    },
+    "proxy": {
+      "open": "Proksi",
+      "fix": "Proksini düzəlt",
+      "title": "Bu Zalo hesabı üçün proksi",
+      "description": "Bu kanalın Zalo-da etdiyi hər şey bu proksidən keçir: mesajların alınması və göndərilməsi, köhnə mesajların sinxronizasiyası, axtarışlar və dostluq sorğuları. Vyetnamda olan proksi istifadə edin.",
+      "current": "Cari proksi: {address}",
+      "none": "Proksi yoxdur: kanal serverin ünvanından istifadə edir.",
+      "rowLabel": "Proksi: {address}",
+      "rowNone": "Proksi yoxdur",
+      "urlLabel": "Proksi ünvanı",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Yoxla",
+      "save": "Yadda saxla",
+      "remove": "Proksini sil",
+      "removed": "Proksi silindi",
+      "saved": "Proksi yadda saxlanıldı",
+      "testOk": "Zalo-ya bu proksi ilə çatmaq olur ({ms} ms).",
+      "testFirst": "Yadda saxlamazdan əvvəl proksini yoxlayın.",
+      "needsRescan": "Ünvan dəyişdikdən sonra Zalo bu hesabdan çıxış etdi. QR kodu yenidən skan edin.",
+      "reasons": {
+        "invalidUrl": "Proksi ünvanı düzgün deyil. http://istifadəçi:parol@IP:port formasından istifadə edin.",
+        "blocked": "Bu ünvan şəxsi və ya daxilidir, istifadə edilə bilməz.",
+        "unreachable": "Bu ünvanda heç nə cavab vermir. IP və portu yoxlayın.",
+        "authFailed": "İstifadəçi adı və ya parol səhvdir.",
+        "rejected": "Proksi Zalo-ya qoşulmağı rədd etdi.",
+        "zaloUnreachable": "Proksi Zalo-ya çata bilmədi.",
+        "timeout": "Proksi vaxtında cavab vermədi."
+      }
+    },
+    "syncOffer": {
+      "title": "Köhnə mesajlar sinxronlaşdırılsın?",
+      "description": "Sinxronizasiya bu hesabın son 90 gündəki söhbətlərini gələnlər qutusuna köçürür.",
+      "proxyNote": "Zalo buna yalnız Vyetnamdakı proksi ilə icazə verir. Həmin proksi sonra yalnız sinxronizasiya üçün deyil, kanalın bütün mesajları üçün istifadə olunur.",
+      "skip": "Keç",
+      "sync": "Sinxronlaşdır"
     }
   },
   "telegram": {

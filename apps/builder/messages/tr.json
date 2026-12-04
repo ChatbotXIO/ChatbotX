@@ -5925,7 +5925,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo bu oturumu artık kabul etmiyor (çıkış yapıldı veya süresi doldu). Yeni bir QR kodu tarayın.",
-      "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır)."
+      "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır).",
+      "proxyUnreachable": "Bu kanalın proxy'si çalışmıyor, bu yüzden mesajlar durdu. Devam etmek için proxy'yi düzeltin."
     },
     "errors": {
       "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
@@ -6006,6 +6007,42 @@
         "timeout": "Telefon zamanında yanıt vermedi. Zalo uygulamasını açıp tekrar deneyin.",
         "transfer": "Telefon mesajları gönderemedi. Tekrar deneyin."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Proxy'yi düzelt",
+      "title": "Bu Zalo hesabının proxy'si",
+      "description": "Bu kanalın Zalo'da yaptığı her şey bu proxy üzerinden geçer: mesaj alma ve gönderme, eski mesajları eşitleme, aramalar ve arkadaşlık istekleri. Vietnam'da bir proxy kullanın.",
+      "current": "Geçerli proxy: {address}",
+      "none": "Proxy yok: kanal sunucunun adresini kullanır.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Proxy yok",
+      "urlLabel": "Proxy adresi",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Test et",
+      "save": "Kaydet",
+      "remove": "Proxy'yi kaldır",
+      "removed": "Proxy kaldırıldı",
+      "saved": "Proxy kaydedildi",
+      "testOk": "Zalo'ya bu proxy üzerinden ulaşılabiliyor ({ms} ms).",
+      "testFirst": "Kaydetmeden önce proxy'yi test edin.",
+      "needsRescan": "Adres değişince Zalo bu hesabın oturumunu kapattı. QR kodunu yeniden tarayın.",
+      "reasons": {
+        "invalidUrl": "Geçerli bir proxy adresi değil. http://kullanici:sifre@IP:port biçimini kullanın.",
+        "blocked": "Bu adres özel veya dahili, kullanılamaz.",
+        "unreachable": "Bu adreste yanıt veren yok. IP ve portu kontrol edin.",
+        "authFailed": "Kullanıcı adı veya şifre yanlış.",
+        "rejected": "Proxy Zalo'ya bağlanmayı reddetti.",
+        "zaloUnreachable": "Proxy Zalo'ya ulaşamadı.",
+        "timeout": "Proxy zamanında yanıt vermedi."
+      }
+    },
+    "syncOffer": {
+      "title": "Eski mesajlar eşitlensin mi?",
+      "description": "Eşitleme, bu hesabın son 90 gündeki sohbetlerini gelen kutusuna kopyalar.",
+      "proxyNote": "Zalo buna yalnızca Vietnam'daki bir proxy üzerinden izin verir. Bu proxy daha sonra yalnızca eşitleme için değil, kanalın tüm mesajları için kullanılır.",
+      "skip": "Atla",
+      "sync": "Eşitle"
     }
   },
   "telegram": {

@@ -8755,7 +8755,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo 不再接受此登录（已退出或已过期）。请扫描新的二维码。",
-      "sessionReplaced": "Zalo Web 在其他地方打开，消息已停止。重新连接即可恢复（该 Zalo Web 将被退出）。"
+      "sessionReplaced": "Zalo Web 在其他地方打开，消息已停止。重新连接即可恢复（该 Zalo Web 将被退出）。",
+      "proxyUnreachable": "此渠道的代理已无法使用，消息已停止。请修复代理以恢复。"
     },
     "errors": {
       "generic": "出现问题，请重试。"
@@ -8836,6 +8837,42 @@
         "timeout": "手机未及时响应。请打开 Zalo App 后重试。",
         "transfer": "手机无法发送消息，请重试。"
       }
+    },
+    "proxy": {
+      "open": "代理",
+      "fix": "修复代理",
+      "title": "此 Zalo 账号的代理",
+      "description": "此渠道在 Zalo 上的所有操作都经过此代理：接收和发送消息、同步历史消息、查找用户和好友请求。请使用越南的代理。",
+      "current": "当前代理：{address}",
+      "none": "无代理：此渠道使用服务器的地址。",
+      "rowLabel": "代理：{address}",
+      "rowNone": "无代理",
+      "urlLabel": "代理地址",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "测试",
+      "save": "保存",
+      "remove": "移除代理",
+      "removed": "已移除代理",
+      "saved": "已保存代理",
+      "testOk": "可以通过此代理访问 Zalo（{ms} 毫秒）。",
+      "testFirst": "保存前请先测试代理。",
+      "needsRescan": "地址变更后 Zalo 已将此账号登出。请重新扫描二维码。",
+      "reasons": {
+        "invalidUrl": "代理地址无效。请使用 http://用户名:密码@IP:端口。",
+        "blocked": "此地址为私有或内部地址，无法使用。",
+        "unreachable": "此地址无响应。请检查 IP 和端口。",
+        "authFailed": "用户名或密码错误。",
+        "rejected": "代理拒绝连接到 Zalo。",
+        "zaloUnreachable": "代理无法访问 Zalo。",
+        "timeout": "代理未及时响应。"
+      }
+    },
+    "syncOffer": {
+      "title": "同步历史消息？",
+      "description": "同步会将此账号最近 90 天的聊天复制到收件箱。",
+      "proxyNote": "Zalo 只允许通过越南的代理进行同步。之后该代理将用于此渠道的所有消息，而不仅是同步。",
+      "skip": "跳过",
+      "sync": "同步"
     }
   },
   "metaConversions": {

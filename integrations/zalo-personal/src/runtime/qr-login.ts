@@ -42,11 +42,14 @@ const nonEmpty = (value: unknown): string | null =>
  * Runs one QR login. `onEvent` reports the QR image (base64 PNG) and the
  * scan; the promise settles with the new session or a `ZaloQrLoginError`.
  * A QR that expires is not renewed here: the caller starts a new login, so
- * an abandoned dialog never keeps a login running.
+ * an abandoned dialog never keeps a login running. `proxyUrl`: a re-scan of
+ * a channel that has its own proxy logs in through it, so the new session
+ * starts from the address it will be used from.
  */
 export const runZaloQrLogin = async (input: {
   onEvent: (event: ZaloQrLoginEvent) => void | Promise<void>
   signal?: AbortSignal
+  proxyUrl?: string | null
 }): Promise<ZaloQrLoginResult> => {
   let failure: ZaloQrLoginFailure | null = null
   let abortLogin: (() => unknown) | null = null
@@ -90,7 +93,7 @@ export const runZaloQrLogin = async (input: {
 
   let api: API
   try {
-    const login = createZaloClient().loginQR({}, (event) => {
+    const login = createZaloClient(input.proxyUrl).loginQR({}, (event) => {
       if (event.actions) {
         abortLogin = event.actions.abort
       }

@@ -7,7 +7,11 @@ import {
   zaloPersonalQrSessionStore,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
-import { buildZaloPersonalAuth } from "@chatbotx.io/integration-zalo-personal"
+import {
+  buildZaloPersonalAuth,
+  readZaloProxyUrl,
+  type ZaloPersonalAuthValue,
+} from "@chatbotx.io/integration-zalo-personal"
 import {
   runZaloQrLogin,
   ZaloQrLoginError,
@@ -38,6 +42,25 @@ const toErrorCode = (error: unknown): ZaloPersonalQrErrorCode =>
   error instanceof ChatbotXException && KNOWN_ERROR_CODES.has(error.code)
     ? (error.code as ZaloPersonalQrErrorCode)
     : "unknown"
+
+/**
+ * A re-scan of an account that has its own proxy logs in through it, so the
+ * new session starts from the address it will be used from. A new account,
+ * or one without a proxy, logs in from the server's own address.
+ */
+const readAccountProxyUrl = async (session: {
+  workspaceId: string
+  accountId?: string | null
+}): Promise<string | null> => {
+  if (!session.accountId) {
+    return null
+  }
+  const row = await integrationZaloPersonalService.findById({
+    id: session.accountId,
+    workspaceId: session.workspaceId,
+  })
+  return await readZaloProxyUrl(row.auth as ZaloPersonalAuthValue)
+}
 
 /**
  * Drives one QR login: publishes the QR and the scan to the login's Redis
@@ -74,6 +97,7 @@ export const processZaloPersonalQrLogin = async (
   try {
     const result = await runZaloQrLogin({
       signal: controller.signal,
+      proxyUrl: await readAccountProxyUrl(session),
       onEvent: async (event) => {
         if (event.type === "qr") {
           await zaloPersonalQrSessionStore.update(sessionId, {

@@ -12,6 +12,7 @@ const tableData = vi.hoisted(
       ["whatsapp", []],
       ["threads", []],
       ["line", []],
+      ["zaloPersonal", []],
     ]),
 )
 
@@ -91,6 +92,13 @@ vi.mock("@chatbotx.io/database/schema", () => ({
     workspaceId: "workspaceId",
     tokenRefreshError: "tokenRefreshError",
   },
+  integrationZaloPersonalModel: {
+    __channel: "zaloPersonal",
+    id: "id",
+    name: "name",
+    workspaceId: "workspaceId",
+    lastError: "lastError",
+  },
   integrationMetaCatalogModel: {},
   integrationModel: {},
 }))
@@ -105,6 +113,24 @@ beforeEach(() => {
 })
 
 describe("integrationService.findTokenRefreshErrorsByWorkspaceId", () => {
+  it("lists a Zalo personal account whose listener stopped, with the reason code", async () => {
+    setRows("zaloPersonal", [
+      { id: "zp-1", name: "Shop Zalo", error: "proxy_unreachable" },
+    ])
+
+    const result =
+      await integrationService.findTokenRefreshErrorsByWorkspaceId("ws-1")
+
+    expect(result).toEqual([
+      {
+        id: "zp-1",
+        channel: "zaloPersonal",
+        name: "Shop Zalo",
+        error: "proxy_unreachable",
+      },
+    ])
+  })
+
   it("reads the channel's own tokenRefreshError column — the field the refresh crons actually write (regression: Connection.lastError is never set by the crons and was always empty)", async () => {
     setRows("messenger", [
       { id: "int-1", name: "My Page", error: "refresh failed" },

@@ -37,6 +37,17 @@ type Harness = {
   failNextStart: (error: unknown) => void
 }
 
+const withProxy = (
+  id: string,
+  proxyIv = "proxy-iv-1",
+): ZaloPersonalListenTarget => {
+  const base = target(id)
+  return {
+    ...base,
+    auth: { ...base.auth, proxy: { iv: proxyIv, tag: "p" } },
+  }
+}
+
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 const makeHarness = (capacity = 10): Harness => {
@@ -314,7 +325,7 @@ describe("ZaloPersonalListenerSupervisor", () => {
 
     it("drives a due run of a held account once its socket is connected", async () => {
       const { sync, listRuns } = withHistory()
-      harness.setTargets([target("1"), target("2")])
+      harness.setTargets([withProxy("1"), withProxy("2")])
       await supervisor.sweep()
       await flush()
       // Not connected yet: nothing is asked of Zalo.
@@ -342,7 +353,7 @@ describe("ZaloPersonalListenerSupervisor", () => {
     it("does not start a second sync while one runs", async () => {
       const { sync } = withHistory()
       sync.mockImplementation(() => new Promise(() => undefined))
-      harness.setTargets([target("1")])
+      harness.setTargets([withProxy("1")])
       await supervisor.sweep()
       await flush()
       harness.handlers.get("uid-1")?.onConnected?.()
@@ -355,7 +366,7 @@ describe("ZaloPersonalListenerSupervisor", () => {
     it("tells a running sync once the account is dropped", async () => {
       const { sync } = withHistory()
       sync.mockImplementation(() => new Promise(() => undefined))
-      harness.setTargets([target("1")])
+      harness.setTargets([withProxy("1")])
       await supervisor.sweep()
       await flush()
       harness.handlers.get("uid-1")?.onConnected?.()
@@ -368,5 +379,109 @@ describe("ZaloPersonalListenerSupervisor", () => {
       await supervisor.sweep()
       expect(isHeld()).toBe(false)
     })
+
+    it("waits for a proxy before syncing an account without one", async () => {
+      const { sync, listRuns } = withHistory()
+      harness.setTargets([target("1")])
+      await supervisor.sweep()
+      await flush()
+      harness.handlers.get("uid-1")?.onConnected?.()
+      await supervisor.sweep()
+      await flush()
+      expect(listRuns).not.toHaveBeenCalled()
+      expect(sync).not.toHaveBeenCalled()
+    })
+  })
+})
+
+describe("ZaloPersonalListenerSupervisor with a channel proxy", () => {
+  /** Fails `times` starts in a row, sweeping past each back-off. */
+  const failStarts = async (
+    harness: Harness,
+    supervisor: ZaloPersonalListenerSupervisor,
+    times: number,
+  ) => {
+    for (let attempt = 0; attempt < times; attempt++) {
+      harness.failNextStart(new Error("fetch failed"))
+      await supervisor.sweep()
+      await flush()
+      harness.advance(RESTART_BACKOFF_MS.at(-1) ?? 0)
+    }
+  }
+
+  it("tests the proxy at the third failure in a row and stops the account when it is dead", async () => {
+    const harness = makeHarness()
+    const checkProxy = vi.fn(() => Promise.resolve({ ok: false }))
+    harness.deps.checkProxy = checkProxy
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+    harness.setTargets([withProxy("1")])
+
+    await failStarts(harness, supervisor, 2)
+    expect(checkProxy).not.toHaveBeenCalled()
+
+    await failStarts(harness, supervisor, 1)
+    expect(checkProxy).toHaveBeenCalledTimes(1)
+    expect(harness.deps.markStopped).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1" }),
+      "proxy_unreachable",
+    )
+  })
+
+  it("tests the proxy again every third failure after it answered", async () => {
+    const harness = makeHarness()
+    const checkProxy = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false })
+    harness.deps.checkProxy = checkProxy
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+    harness.setTargets([withProxy("1")])
+
+    await failStarts(harness, supervisor, 3)
+    expect(checkProxy).toHaveBeenCalledTimes(1)
+    expect(harness.deps.markStopped).not.toHaveBeenCalled()
+
+    await failStarts(harness, supervisor, 3)
+    expect(checkProxy).toHaveBeenCalledTimes(2)
+    expect(harness.deps.markStopped).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "1" }),
+      "proxy_unreachable",
+    )
+  })
+
+  it("keeps retrying when the proxy answers or the account has none", async () => {
+    const harness = makeHarness()
+    const checkProxy = vi.fn((auth: ZaloPersonalListenTarget["auth"]) =>
+      Promise.resolve(
+        (auth as { proxy?: unknown }).proxy ? { ok: true } : null,
+      ),
+    )
+    harness.deps.checkProxy = checkProxy
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+
+    harness.setTargets([withProxy("1")])
+    await failStarts(harness, supervisor, 3)
+    harness.setTargets([target("2")])
+    await failStarts(harness, supervisor, 3)
+
+    expect(checkProxy).toHaveBeenCalledTimes(2)
+    expect(harness.deps.markStopped).not.toHaveBeenCalled()
+  })
+
+  it("reopens the socket through a new proxy", async () => {
+    const harness = makeHarness()
+    const supervisor = new ZaloPersonalListenerSupervisor(harness.deps)
+    harness.setTargets([withProxy("1", "proxy-old")])
+    await supervisor.sweep()
+    await flush()
+    const firstStop = harness.stops.get("uid-1")
+
+    harness.setTargets([withProxy("1", "proxy-new")])
+    await supervisor.sweep()
+    expect(firstStop).toHaveBeenCalled()
+    await supervisor.sweep()
+    await flush()
+    expect(supervisor.heldIds()).toEqual(["1"])
+    expect(harness.stops.get("uid-1")).not.toBe(firstStop)
   })
 })

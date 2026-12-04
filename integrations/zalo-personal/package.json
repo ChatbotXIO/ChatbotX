@@ -26,6 +26,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
+    "./proxy-check": "./src/lib/proxy-check.ts",
     "./runtime": "./src/runtime/index.ts"
   },
   "scripts": {

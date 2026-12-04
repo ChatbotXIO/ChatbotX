@@ -8755,7 +8755,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo godtar inte längre den här inloggningen (utloggad eller utgången). Skanna en ny QR-kod.",
-      "sessionReplaced": "Zalo Web öppnades någon annanstans, så meddelandena stoppades. Återanslut för att fortsätta (det Zalo Web loggas ut)."
+      "sessionReplaced": "Zalo Web öppnades någon annanstans, så meddelandena stoppades. Återanslut för att fortsätta (det Zalo Web loggas ut).",
+      "proxyUnreachable": "Kanalens proxy fungerar inte längre, så meddelandena har stoppats. Åtgärda proxyn för att fortsätta."
     },
     "errors": {
       "generic": "Något gick fel. Försök igen."
@@ -8836,6 +8837,42 @@
         "timeout": "Telefonen svarade inte i tid. Öppna Zalo-appen och försök igen.",
         "transfer": "Telefonen kunde inte skicka meddelandena. Försök igen."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Åtgärda proxy",
+      "title": "Proxy för det här Zalo-kontot",
+      "description": "Allt kanalen gör på Zalo går via den här proxyn: ta emot och skicka meddelanden, synka gamla meddelanden, sökningar och vänförfrågningar. Använd en proxy i Vietnam.",
+      "current": "Nuvarande proxy: {address}",
+      "none": "Ingen proxy: kanalen använder serverns adress.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Ingen proxy",
+      "urlLabel": "Proxyadress",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testa",
+      "save": "Spara",
+      "remove": "Ta bort proxy",
+      "removed": "Proxy borttagen",
+      "saved": "Proxy sparad",
+      "testOk": "Zalo kan nås via den här proxyn ({ms} ms).",
+      "testFirst": "Testa proxyn innan du sparar.",
+      "needsRescan": "Zalo loggade ut kontot efter att adressen ändrades. Skanna QR-koden igen.",
+      "reasons": {
+        "invalidUrl": "Ingen giltig proxyadress. Använd http://användare:lösenord@IP:port.",
+        "blocked": "Adressen är privat eller intern och kan inte användas.",
+        "unreachable": "Inget svarar på den här adressen. Kontrollera IP och port.",
+        "authFailed": "Fel användarnamn eller lösenord.",
+        "rejected": "Proxyn vägrade ansluta till Zalo.",
+        "zaloUnreachable": "Proxyn kunde inte nå Zalo.",
+        "timeout": "Proxyn svarade inte i tid."
+      }
+    },
+    "syncOffer": {
+      "title": "Synka gamla meddelanden?",
+      "description": "Synkningen kopierar kontots chattar från de senaste 90 dagarna till inkorgen.",
+      "proxyNote": "Zalo tillåter det bara via en proxy i Vietnam. Den proxyn används sedan för alla kanalens meddelanden, inte bara för synkningen.",
+      "skip": "Hoppa över",
+      "sync": "Synka"
     }
   },
   "bookingWebview": {

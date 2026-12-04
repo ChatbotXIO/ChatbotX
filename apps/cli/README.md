@@ -1825,7 +1825,7 @@ chatbotx line-channels test-webhook add <id>   # POST /v1/line-channels/{id}/tes
 A personal Zalo account (not a Zalo OA), connected by QR scan. Unofficial: see `docs/zalo-personal.md`.
 
 ```bash
-chatbotx zalo-personal qr-login start            # returns a QR login id; poll it:
+chatbotx zalo-personal qr-login start            # returns a QR login id; poll it (--accountId <id> re-scans through that account's proxy):
 chatbotx zalo-personal qr-login get <id>         # status qr → show qrImage (base64 PNG); connected → inboxId
 chatbotx zalo-personal qr-login cancel <id>
 chatbotx zalo-personal list|get <id>
@@ -1835,6 +1835,8 @@ chatbotx zalo-personal find-user <id> --phoneNumber 0912345678
 chatbotx zalo-personal send-friend-request <id> --userId <zaloUserId> --message "Chào bạn"
 chatbotx zalo-personal history-sync set <id> --enabled true   # import old 1:1 chats (90 days); --aiReadsSyncedHistory true to let the AI read them
 chatbotx zalo-personal history-sync get <id>                  # progress: run.phase, run.status, chatsDone/chatsTotal, importedMessageCount
+chatbotx zalo-personal proxy test --proxyUrl http://user:pass@203.0.113.7:3128   # ok + latencyMs, or reason (authFailed, unreachable, …)
+chatbotx zalo-personal proxy set <id> --proxyUrl http://user:pass@203.0.113.7:3128  # the channel's own proxy (needed for history-sync); --proxyUrl null removes it
 ```
 
 The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.

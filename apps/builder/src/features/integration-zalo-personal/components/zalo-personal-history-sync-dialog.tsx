@@ -65,11 +65,14 @@ export function ZaloPersonalHistorySyncDialog({
   accountId,
   open,
   onOpenChange,
+  onProxyRequired,
 }: {
   workspaceId: string
   accountId: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** The channel has no proxy (removed meanwhile): sync needs one first. */
+  onProxyRequired?: () => void
 }) {
   const t = useTranslations()
   const queryClient = useQueryClient()
@@ -108,8 +111,14 @@ export function ZaloPersonalHistorySyncDialog({
           ),
         )
       },
-      onError: (error) =>
-        toast.error(error.message || t("zaloPersonal.errors.generic")),
+      onError: (error) => {
+        if ("code" in error && error.code === "zaloPersonalProxyRequired") {
+          toast.error(t("zaloPersonal.syncOffer.proxyNote"))
+          onProxyRequired?.()
+          return
+        }
+        toast.error(error.message || t("zaloPersonal.errors.generic"))
+      },
     }),
   )
 
