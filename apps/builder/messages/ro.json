@@ -14976,5 +14976,29 @@
     "copyShortLink": "Copiază linkul scurt",
     "copyFullLink": "Copiază linkul complet",
     "hint": "Linkurile scurte sunt potrivite pentru mesajele text. Linkul complet conține tokenul în sine: folosește-l acolo unde tokenul trebuie să încheie URL-ul, de exemplu la un buton dintr-un șablon Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Formatarea textului",
+    "moreStyles": "Mai multe formatări",
+    "formattingNotShown": "{channel} nu afișează această formatare",
+    "styles": {
+      "bold": "Aldin",
+      "italic": "Cursiv",
+      "strikethrough": "Tăiat",
+      "inlineCode": "Cod",
+      "monospace": "Monospațiat",
+      "quote": "Citat",
+      "bulletList": "Listă cu buline",
+      "numberedList": "Listă numerotată"
+    },
+    "guide": {
+      "title": "Ghid de formatare",
+      "description": "Tastează simbolurile în jurul textului sau folosește butoanele. Variabilele nu sunt modificate niciodată.",
+      "sample": "text"
+    },
+    "notes": {
+      "some": "{channel}: doar {styles}",
+      "none": "{channel} afișează simbolurile ca atare"
+    }
   }
 }

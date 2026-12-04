@@ -14,6 +14,7 @@ export const zaloPersonalFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 640,
   },
+  textFormatting: null,
   supported: [stepTypes.enum.sendMultipleImages, stepTypes.enum.sendGif],
   noButtons: [
     stepTypes.enum.sendText,

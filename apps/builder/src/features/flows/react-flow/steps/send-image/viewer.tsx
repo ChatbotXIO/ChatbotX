@@ -10,10 +10,12 @@ import { ButtonGroupViewer } from "../button/viewer"
 
 type SendImageStepViewerProps = {
   data: SendImageStepSchema
+  /** The node's channel; decides which formatting the caption preview shows. */
+  channel?: string
 }
 
 const SendImageStepViewer = (props: SendImageStepViewerProps) => {
-  const { data } = props
+  const { data, channel } = props
   const { url: previewUrl, hasError } = useDynamicImagePreview(data.url)
 
   return (
@@ -33,6 +35,7 @@ const SendImageStepViewer = (props: SendImageStepViewerProps) => {
         )}
         <MediaStepOptionsPreview
           caption={data.caption}
+          channel={channel}
           stepType={data.stepType}
         />
         {data.buttons.length > 0 && <ButtonGroupViewer data={data.buttons} />}

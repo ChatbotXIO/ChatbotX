@@ -21,6 +21,7 @@ const WhatsappFlowStepEditor = ({
 }: WhatsappFlowStepEditorProps) => {
   const t = useTranslations()
   const { control, setValue } = useFormContext()
+  const channel = useWatch({ control, name: "beforeStep.channel" })
   const buttonLabel = useWatch({
     control,
     name: `${parentName}.buttons.0.label`,
@@ -96,10 +97,12 @@ const WhatsappFlowStepEditor = ({
 
       <div className="space-y-3 bg-secondary px-4 py-2">
         <TiptapEditorField
+          channel={channel}
           includeBotFieldVariables
           includeCouponVariables
           includePipelineVariables
           name={`${parentName}.text`}
+          textFormatting
         />
       </div>
 

@@ -31,6 +31,14 @@ export const NodeViewer = memo((props: NodeViewerProps) => {
   const t = useTranslations()
 
   const nodeConfig = allNodesConfig[type]?.(t)
+  // Only nodes with a `chooseChannel` beforeStep carry a channel; `in` narrows
+  // the union that React Flow's `Node<Data>` does not discriminate by `type`.
+  const beforeStep =
+    data.details && "beforeStep" in data.details
+      ? data.details.beforeStep
+      : null
+  const channel =
+    beforeStep && "channel" in beforeStep ? beforeStep.channel : undefined
 
   return data.details && nodeConfig ? (
     <>
@@ -67,6 +75,7 @@ export const NodeViewer = memo((props: NodeViewerProps) => {
             data.details.steps.length > 0 &&
             data.details.steps.map((stepItem) => (
               <DynamicStepViewer
+                channel={channel}
                 data={stepItem}
                 key={stepItem.id}
                 nodeId={id}

@@ -20,7 +20,7 @@ import {
   toQuickReplyActions,
   withQuickReplies,
 } from "./send-quick-reply"
-import { convertFlowStepText, textMessages } from "./send-text"
+import { convertFlowStepText, formattedTextMessages } from "./send-text"
 
 /** Telegram's list plus `sendCard`, which LINE renders as a flex bubble. */
 export const handledFlowStepTypes = [
@@ -86,7 +86,7 @@ export const sendFlowStep: MessageHandlers<LineAuthValue>["sendFlowStep"] =
 export const sendMessage: MessageHandlers<LineAuthValue>["sendMessage"] =
   async ({ ctx, data: { contact, message, quickReplies } }) => {
     const messages: LineMessage[] = message.text
-      ? textMessages(message.text)
+      ? formattedTextMessages(message.text)
       : []
     if (message.contentType === contentTypes.enum.text) {
       messages.push(...(message.attachments ?? []).flatMap(attachmentMessages))

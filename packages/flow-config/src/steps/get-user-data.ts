@@ -1,4 +1,5 @@
 import { createId, zodBigintAsString } from "@chatbotx.io/utils"
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import {
   skipStateDefaultFn,
@@ -39,7 +40,14 @@ export const getUserDataStepSchema = z.object({
   stepType: z
     .literal(stepTypes.enum.getUserData)
     .describe('Step type discriminator: "getUserData".'),
-  message: z.string().trim().min(1).max(255),
+  message: z
+    .string()
+    .trim()
+    .min(1)
+    .max(255)
+    .describe(
+      `The question sent to the contact. ${TEXT_FORMATTING_DESCRIPTION}`,
+    ),
   replyFormat: z.string().pipe(z.enum(ReplyFormat)),
   outputFieldId: z.string().trim().min(1),
   retryMessage: z
@@ -48,7 +56,7 @@ export const getUserDataStepSchema = z.object({
     .max(255)
     .default("")
     .describe(
-      "Sent when the reply is invalid, before the question is asked again. Empty sends only the question.",
+      `Sent when the reply is invalid, before the question is asked again. Empty sends only the question. ${TEXT_FORMATTING_DESCRIPTION}`,
     ),
   skipButtonLabel: z
     .string()

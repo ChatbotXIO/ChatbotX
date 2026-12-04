@@ -243,6 +243,41 @@ describe("sendText", () => {
     expect(messages.map((m) => m.text)).toEqual([head, "😀b"])
   })
 
+  test.each([
+    ["an accent typed as a combining mark", "e\u0301"],
+    ["a joined emoji", "👨\u200d👩\u200d👧"],
+    ["a flag", "🇻🇳"],
+  ])("text split never cuts %s in half", (_name, cluster) => {
+    const head = "a".repeat(LINE_LIMITS.textMessage - 1)
+    const messages = convertFlowStepText(
+      textStep(`${head}${cluster}b`),
+      FLOW_ID,
+    )
+    expect(messages.map((m) => m.text)).toEqual([head, `${cluster}b`])
+  })
+
+  test("a split at whitespace keeps a combining mark on its space", () => {
+    const text = `${"a".repeat(4900)} \u0301${"b".repeat(200)}`
+    const messages = convertFlowStepText(textStep(text), FLOW_ID)
+    const texts = messages.map((m) => m.text as string)
+    expect(texts.join("")).toBe(text)
+    expect(texts.every((part) => !part.startsWith("\u0301"))).toBe(true)
+  })
+
+  test("text split never cuts a flag in a run of flags", () => {
+    const flags = "🇻🇳".repeat(1251)
+    const messages = convertFlowStepText(textStep(`ab${flags}`), FLOW_ID)
+    const texts = messages.map((m) => m.text as string)
+    expect(texts.join("")).toBe(`ab${flags}`)
+    expect(texts[0]).toBe(`ab${"🇻🇳".repeat(1249)}`)
+  })
+
+  test("truncate never splits a joined emoji, even at the start", () => {
+    expect(truncate("ab👍🏽", 5)).toBe("ab…")
+    expect(truncate("👍🏽x", 3)).toBe("…")
+    expect(truncate("🇻🇳x", 3)).toBe("…")
+  })
+
   test("text length is counted in UTF-16 units (emoji count as 2)", () => {
     const emojis = LINE_LIMITS.textMessage / 2 + 1
     const messages = convertFlowStepText(textStep("😀".repeat(emojis)), FLOW_ID)

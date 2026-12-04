@@ -36,6 +36,10 @@ export type TiptapEditorFieldProps = {
   maxLength?: number
   /** Suppress the inline error message (e.g. when the parent shows it translated). */
   hideMessage?: boolean
+  /** The node's channel, passed by the host; the field does no form lookup. */
+  channel?: string | null
+  /** Opt in to the formatting toolbar and channel note (message text fields). */
+  textFormatting?: boolean
 }
 
 export const TiptapEditorField = ({
@@ -55,6 +59,8 @@ export const TiptapEditorField = ({
   enableEmoji = true,
   maxLength,
   hideMessage = false,
+  channel,
+  textFormatting = false,
 }: TiptapEditorFieldProps) => {
   const { control, getValues } = useFormContext()
   const t = useTranslations("fields")
@@ -84,6 +90,7 @@ export const TiptapEditorField = ({
           ) : null}
           <FormControl>
             <TiptapEditor
+              channel={channel}
               channels={channels}
               enableEmoji={enableEmoji}
               includeBotFieldVariables={includeBotFieldVariables}
@@ -95,12 +102,14 @@ export const TiptapEditorField = ({
               onChange={field.onChange}
               placeholder={placeholder}
               showEmojiPicker={showEmojiPicker}
+              textFormatting={textFormatting}
               toolbarEnd={
                 maxLength ? (
                   <CharacterCounter
+                    className={textFormatting ? "text-[11px]" : undefined}
                     max={maxLength}
                     value={field.value}
-                    variant="inverted"
+                    variant={textFormatting ? "default" : "inverted"}
                   />
                 ) : null
               }

@@ -14976,5 +14976,29 @@
     "copyShortLink": "短縮リンクをコピー",
     "copyFullLink": "完全なリンクをコピー",
     "hint": "短縮リンクはテキストメッセージに適しています。完全なリンクにはトークン自体が含まれます。Messenger テンプレートのボタンなど、URL の末尾にトークンが必要な場所で使用してください。"
+  },
+  "textFormatting": {
+    "toolbarLabel": "テキストの書式",
+    "moreStyles": "その他の書式",
+    "formattingNotShown": "{channel}ではこの書式は表示されません",
+    "styles": {
+      "bold": "太字",
+      "italic": "斜体",
+      "strikethrough": "取り消し線",
+      "inlineCode": "コード",
+      "monospace": "等幅",
+      "quote": "引用",
+      "bulletList": "箇条書き",
+      "numberedList": "番号付きリスト"
+    },
+    "guide": {
+      "title": "書式ガイド",
+      "description": "テキストの前後に記号を入力するか、ボタンを使ってください。変数が変更されることはありません。",
+      "sample": "テキスト"
+    },
+    "notes": {
+      "some": "{channel}: {styles} のみ",
+      "none": "{channel} では記号がそのまま表示されます"
+    }
   }
 }

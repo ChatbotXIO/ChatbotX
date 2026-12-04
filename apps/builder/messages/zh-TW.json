@@ -14976,5 +14976,29 @@
     "copyShortLink": "複製短連結",
     "copyFullLink": "複製完整連結",
     "hint": "短連結適合在文字訊息中傳送。完整連結直接帶有權杖：在權杖必須位於 URL 結尾的地方使用，例如 Messenger 範本按鈕。"
+  },
+  "textFormatting": {
+    "toolbarLabel": "文字格式",
+    "moreStyles": "更多格式",
+    "formattingNotShown": "{channel} 不會顯示此格式",
+    "styles": {
+      "bold": "粗體",
+      "italic": "斜體",
+      "strikethrough": "刪除線",
+      "inlineCode": "程式碼",
+      "monospace": "等寬",
+      "quote": "引用",
+      "bulletList": "項目符號清單",
+      "numberedList": "編號清單"
+    },
+    "guide": {
+      "title": "格式指南",
+      "description": "在文字前後輸入符號，或使用按鈕。變數不會被更改。",
+      "sample": "文字"
+    },
+    "notes": {
+      "some": "{channel}：僅 {styles}",
+      "none": "{channel} 會依原樣顯示符號"
+    }
   }
 }

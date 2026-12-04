@@ -14976,5 +14976,29 @@
     "copyShortLink": "העתקת קישור קצר",
     "copyFullLink": "העתקת קישור מלא",
     "hint": "קישורים קצרים מתאימים להודעות טקסט. הקישור המלא כולל את האסימון עצמו: השתמשו בו כשהאסימון חייב להופיע בסוף הכתובת, למשל בכפתור של תבנית Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "עיצוב טקסט",
+    "moreStyles": "עוד אפשרויות עיצוב",
+    "formattingNotShown": "{channel} אינו מציג עיצוב זה",
+    "styles": {
+      "bold": "מודגש",
+      "italic": "נטוי",
+      "strikethrough": "קו חוצה",
+      "inlineCode": "קוד",
+      "monospace": "רוחב קבוע",
+      "quote": "ציטוט",
+      "bulletList": "רשימת תבליטים",
+      "numberedList": "רשימה ממוספרת"
+    },
+    "guide": {
+      "title": "מדריך עיצוב",
+      "description": "הקלידו את הסימנים סביב הטקסט או השתמשו בכפתורים. משתנים אינם משתנים לעולם.",
+      "sample": "טקסט"
+    },
+    "notes": {
+      "some": "{channel}: {styles} בלבד",
+      "none": "{channel} מציג את הסמלים כפי שהוקלדו"
+    }
   }
 }

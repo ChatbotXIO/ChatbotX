@@ -14976,5 +14976,29 @@
     "copyShortLink": "Qısa linki kopyala",
     "copyFullLink": "Tam linki kopyala",
     "hint": "Qısa linklər mətn mesajları üçün uyğundur. Tam link tokenin özünü daşıyır: tokenin URL-in sonunda olmalı olduğu yerdə, məsələn Messenger şablon düyməsində istifadə edin."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Mətn formatı",
+    "moreStyles": "Daha çox format",
+    "formattingNotShown": "{channel} bu formatı göstərmir",
+    "styles": {
+      "bold": "Qalın",
+      "italic": "Kursiv",
+      "strikethrough": "Üstündən xətt",
+      "inlineCode": "Kod",
+      "monospace": "Monospace",
+      "quote": "Sitat",
+      "bulletList": "Markerli siyahı",
+      "numberedList": "Nömrəli siyahı"
+    },
+    "guide": {
+      "title": "Format bələdçisi",
+      "description": "Simvolları mətnin ətrafına yazın və ya düymələrdən istifadə edin. Dəyişənlər heç vaxt dəyişdirilmir.",
+      "sample": "mətn"
+    },
+    "notes": {
+      "some": "{channel}: yalnız {styles}",
+      "none": "{channel} simvolları yazıldığı kimi göstərir"
+    }
   }
 }

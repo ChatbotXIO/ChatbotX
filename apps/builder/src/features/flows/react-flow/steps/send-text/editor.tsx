@@ -35,12 +35,14 @@ const SendTextStepEditor = (props: SendTextStepEditorProps) => {
     <div className="items-center justify-center overflow-hidden rounded-lg">
       <div className="bg-secondary px-4 py-2">
         <TiptapEditorField
+          channel={channel}
           includeBotFieldVariables
           includeCouponVariables
           includePipelineVariables
           includePostCommentVariables
           maxLength={limits.text}
           name={`${parentName}.text`}
+          textFormatting
         />
         <TiktokTitleNotice parentName={parentName} />
       </div>

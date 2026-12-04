@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 const LOCKING_FIELDSET = "fieldset:disabled"
 
@@ -9,8 +9,13 @@ const LOCKING_FIELDSET = "fieldset:disabled"
  * read-only; make it editable again once the lock clears. A surrounding
  * fieldset can flip `disabled` without this component re-rendering, so the
  * ancestors' `disabled` attributes are observed and the state re-applied then.
+ *
+ * Returns whether the editor is locked right now, so controls around it
+ * (a formatting toolbar) can disable themselves.
  */
-export function useReadOnlyWhenLocked(editor: Editor | null) {
+export function useReadOnlyWhenLocked(editor: Editor | null): boolean {
+  const [isLocked, setIsLocked] = useState(false)
+
   useEffect(() => {
     if (!editor || editor.isDestroyed) {
       return
@@ -21,6 +26,7 @@ export function useReadOnlyWhenLocked(editor: Editor | null) {
         return
       }
       const readOnly = Boolean(dom.closest(LOCKING_FIELDSET))
+      setIsLocked(readOnly)
       if (editor.isEditable === readOnly) {
         // No update event: it would call the field's onChange (before the
         // initial content loads, with "") and dirty the form.
@@ -40,4 +46,6 @@ export function useReadOnlyWhenLocked(editor: Editor | null) {
     }
     return () => observer.disconnect()
   }, [editor])
+
+  return isLocked
 }

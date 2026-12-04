@@ -112,6 +112,7 @@ const WhatsappCallButtonStepEditor = ({
   parentName,
 }: WhatsappCallButtonStepEditorProps) => {
   const { control, setValue } = useFormContext()
+  const channel = useWatch({ control, name: "beforeStep.channel" })
   const buttonLabel = useWatch({
     control,
     name: `${parentName}.buttonLabel`,
@@ -129,7 +130,11 @@ const WhatsappCallButtonStepEditor = ({
   return (
     <div className="items-center justify-center overflow-hidden rounded-lg">
       <div className="bg-secondary px-4 py-2">
-        <TiptapEditorField name={`${parentName}.text`} />
+        <TiptapEditorField
+          channel={channel}
+          name={`${parentName}.text`}
+          textFormatting
+        />
       </div>
 
       <div className="bg-slate-200 px-3 py-2 dark:bg-neutral-900">

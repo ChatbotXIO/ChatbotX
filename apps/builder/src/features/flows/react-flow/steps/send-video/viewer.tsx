@@ -8,10 +8,12 @@ import { ButtonGroupViewer } from "../button/viewer"
 
 type SendVideoStepViewerProps = {
   data: SendVideoStepSchema
+  /** The node's channel; decides which formatting the caption preview shows. */
+  channel?: string
 }
 
 const SendVideoStepViewer = (props: SendVideoStepViewerProps) => {
-  const { data } = props
+  const { data, channel } = props
 
   return (
     <Card className="overflow-hidden p-0">
@@ -25,6 +27,7 @@ const SendVideoStepViewer = (props: SendVideoStepViewerProps) => {
         <MediaStepOptionsPreview
           asNote={data.asNote}
           caption={data.caption}
+          channel={channel}
           stepType={data.stepType}
         />
         {data.buttons.length > 0 && <ButtonGroupViewer data={data.buttons} />}

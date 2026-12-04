@@ -14976,5 +14976,29 @@
     "copyShortLink": "Kopiér kort link",
     "copyFullLink": "Kopiér fuldt link",
     "hint": "Korte links passer til tekstbeskeder. Det fulde link indeholder selve tokenet: brug det, hvor tokenet skal stå sidst i URL'en, fx en knap i en Messenger-skabelon."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Tekstformatering",
+    "moreStyles": "Flere formater",
+    "formattingNotShown": "{channel} viser ikke denne formatering",
+    "styles": {
+      "bold": "Fed",
+      "italic": "Kursiv",
+      "strikethrough": "Gennemstreget",
+      "inlineCode": "Kode",
+      "monospace": "Monospace",
+      "quote": "Citat",
+      "bulletList": "Punktliste",
+      "numberedList": "Nummereret liste"
+    },
+    "guide": {
+      "title": "Formateringsguide",
+      "description": "Skriv tegnene omkring teksten, eller brug knapperne. Variabler ændres aldrig.",
+      "sample": "tekst"
+    },
+    "notes": {
+      "some": "{channel}: kun {styles}",
+      "none": "{channel} viser symbolerne som skrevet"
+    }
   }
 }

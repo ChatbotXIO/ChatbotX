@@ -14976,5 +14976,29 @@
     "copyShortLink": "Copy link ngắn",
     "copyFullLink": "Copy link đầy đủ",
     "hint": "Link ngắn phù hợp để gửi trong tin nhắn. Link đầy đủ chứa sẵn token: dùng khi token phải nằm cuối URL, ví dụ nút trong Messenger template."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Định dạng văn bản",
+    "moreStyles": "Thêm định dạng",
+    "formattingNotShown": "{channel} không hiển thị định dạng này",
+    "styles": {
+      "bold": "In đậm",
+      "italic": "In nghiêng",
+      "strikethrough": "Gạch ngang",
+      "inlineCode": "Mã",
+      "monospace": "Monospace",
+      "quote": "Trích dẫn",
+      "bulletList": "Danh sách dấu đầu dòng",
+      "numberedList": "Danh sách đánh số"
+    },
+    "guide": {
+      "title": "Hướng dẫn định dạng",
+      "description": "Gõ ký hiệu quanh văn bản hoặc dùng các nút. Biến không bao giờ bị thay đổi.",
+      "sample": "văn bản"
+    },
+    "notes": {
+      "some": "{channel}: chỉ {styles}",
+      "none": "{channel} hiển thị ký hiệu như đã nhập"
+    }
   }
 }

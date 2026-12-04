@@ -14976,5 +14976,29 @@
     "copyShortLink": "Korte link kopiëren",
     "copyFullLink": "Volledige link kopiëren",
     "hint": "Korte links passen in tekstberichten. De volledige link bevat het token zelf: gebruik hem waar het token aan het einde van de URL moet staan, zoals een knop in een Messenger-sjabloon."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Tekstopmaak",
+    "moreStyles": "Meer opmaak",
+    "formattingNotShown": "{channel} toont deze opmaak niet",
+    "styles": {
+      "bold": "Vet",
+      "italic": "Cursief",
+      "strikethrough": "Doorgestreept",
+      "inlineCode": "Code",
+      "monospace": "Monospace",
+      "quote": "Citaat",
+      "bulletList": "Lijst met opsommingstekens",
+      "numberedList": "Genummerde lijst"
+    },
+    "guide": {
+      "title": "Opmaakgids",
+      "description": "Typ de tekens rond je tekst of gebruik de knoppen. Variabelen worden nooit gewijzigd.",
+      "sample": "tekst"
+    },
+    "notes": {
+      "some": "{channel}: alleen {styles}",
+      "none": "{channel} toont de symbolen zoals getypt"
+    }
   }
 }

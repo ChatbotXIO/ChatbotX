@@ -61,6 +61,8 @@ export {
   mediaNoteStepTypes,
   type StepSupport,
   stepSupport,
+  type TextFormattingSupport,
+  textFormattingDeliveries,
 } from "./define"
 export { LINE_BUTTON_STYLES } from "./line"
 export { TIKTOK_CARD_TITLE_MAX } from "./tiktok"

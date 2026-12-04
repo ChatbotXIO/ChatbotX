@@ -121,6 +121,7 @@ describe("flow message coupon variables", () => {
       // to the omnichannel budget.
       maxLength: resolveSendTextLengthLimits({ channel: "omnichannel" }).text,
       name: "step.text",
+      textFormatting: true,
     })
   })
 
@@ -132,6 +133,7 @@ describe("flow message coupon variables", () => {
       includeCouponVariables: true,
       includePipelineVariables: true,
       name: "step.text",
+      textFormatting: true,
     })
   })
 })

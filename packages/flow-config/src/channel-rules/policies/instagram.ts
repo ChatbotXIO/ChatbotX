@@ -10,6 +10,12 @@ export const instagramFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 1000,
   },
+  textFormatting: {
+    delivery: "native",
+    styles: ["bold", "italic", "strikethrough"],
+    nestsStyles: true,
+    removedStyles: ["inlineCode", "monospace", "quote"],
+  },
   supported: [
     stepTypes.enum.sendText,
     stepTypes.enum.sendImage,

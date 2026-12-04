@@ -60,7 +60,7 @@ export const capabilitiesPublicRouter = {
       path: "/v1/capabilities",
       summary: "Discover workspace capabilities",
       description:
-        "Returns compact workspace reference data and FlowSpec authoring capabilities. Before writing a channel-bound FlowSpec, pass `channel` to receive the selected channel policy, supported block IDs, limits, and Builder/FlowSpec surface flags. Use `include` (comma-separated) to narrow the response; omit it for the default flow-authoring capabilities. Call this before `flows.create`, `flows.publish`, `flows.updateDraft`, or `flows.validate` so referenced names resolve to real workspace entities.",
+        "Returns compact workspace reference data and FlowSpec authoring capabilities. Before writing a channel-bound FlowSpec, pass `channel` to receive the selected channel policy, supported block IDs, limits, `textFormatting` (the message styles the channel renders, written in WhatsApp syntax inside `text`; null means sent as typed), and Builder/FlowSpec surface flags. `flowSpec.textFormattingByChannel` gives the same for every channel, to check an omnichannel flow. Use `include` (comma-separated) to narrow the response; omit it for the default flow-authoring capabilities. Call this before `flows.create`, `flows.publish`, `flows.updateDraft`, or `flows.validate` so referenced names resolve to real workspace entities.",
       tags: ["Capabilities"],
       spec: mcpSpec({
         alwaysVisible: true,

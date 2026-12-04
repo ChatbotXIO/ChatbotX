@@ -15,7 +15,9 @@ export type SendTextLengthLimits = {
   text: number
 }
 
-const resolveChannelKey = (channel: string | null | undefined): ChannelType => {
+export const resolveChannelKey = (
+  channel: string | null | undefined,
+): ChannelType => {
   const parsed = channelTypes.safeParse(channel)
 
   return parsed.success ? parsed.data : channelTypes.enum.omnichannel
