@@ -1,0 +1,351 @@
+// @vitest-environment node
+
+/**
+ * Real-Postgres coverage for the connect-link repository's atomic guards:
+ * single-winner consume, session binding, SKIP LOCKED callback claims and
+ * purge. Transactional fixtures roll back; the two-connection races commit a
+ * fixture and delete its workspace (links cascade) afterwards.
+ */
+
+import { eq, sql } from "drizzle-orm"
+import { drizzle } from "drizzle-orm/node-postgres"
+import { Client } from "pg"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
+import type { DatabaseClient } from "../../src/client"
+import { relations } from "../../src/relations"
+import { connectLinkRepository } from "../../src/repositories/connect-link/repository"
+// biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
+import * as schema from "../../src/schema"
+import { realDatabaseUrl } from "./database-url"
+
+const databaseUrl = realDatabaseUrl()
+
+class RollbackSignal extends Error {}
+
+const createDatabase = (client: Client) =>
+  drizzle({ client, schema, relations })
+
+const withRolledBackTransaction = async (
+  db: ReturnType<typeof createDatabase>,
+  fn: (tx: DatabaseClient) => Promise<void>,
+): Promise<void> => {
+  try {
+    await db.transaction(async (tx) => {
+      await fn(tx)
+      throw new RollbackSignal()
+    })
+  } catch (error) {
+    if (!(error instanceof RollbackSignal)) {
+      throw error
+    }
+  }
+}
+
+const FUTURE = new Date(Date.now() + 60 * 60 * 1000)
+const PAST = new Date(Date.now() - 60 * 60 * 1000)
+let counter = 0
+
+const seedWorkspace = async (tx: DatabaseClient) => {
+  const [owner] = await tx
+    .insert(schema.userModel)
+    .values({ email: `cl-${Date.now()}-${Math.random()}@example.test` })
+    .returning({ id: schema.userModel.id })
+  const [workspace] = await tx
+    .insert(schema.workspaceModel)
+    .values({ name: "connect-link-test", ownerId: owner.id })
+    .returning({ id: schema.workspaceModel.id })
+  return { workspaceId: workspace.id, ownerId: owner.id }
+}
+
+const seedLink = async (
+  tx: DatabaseClient,
+  workspaceId: string,
+  overrides: Partial<typeof schema.connectLinkModel.$inferInsert> = {},
+) => {
+  counter += 1
+  return await connectLinkRepository.insert(
+    {
+      workspaceId,
+      provider: "messenger",
+      tokenHash: `cl-hash-${Date.now()}-${counter}-${Math.random()}`,
+      tokenPrefix: "cbx_cl_test",
+      expiresAt: FUTURE,
+      ...overrides,
+    },
+    tx,
+  )
+}
+
+const consumeInput = (id: string, sessionId: string) => ({
+  id,
+  sessionId,
+  resultConnectionId: "conn-1",
+})
+
+describe.skipIf(!databaseUrl)("ConnectLink repository against Postgres", () => {
+  let client: Client
+
+  beforeAll(async () => {
+    client = new Client({ connectionString: databaseUrl as string })
+    await client.connect()
+  })
+
+  afterAll(async () => {
+    await client.end()
+  })
+
+  const run = (fn: (tx: DatabaseClient) => Promise<void>) =>
+    withRolledBackTransaction(createDatabase(client), fn)
+
+  describe("consume", () => {
+    test("consumes a bound, claimable link exactly once", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId)
+        await connectLinkRepository.bindSession(
+          { id: link.id, sessionId: "s1" },
+          tx,
+        )
+
+        const first = await connectLinkRepository.consume(
+          consumeInput(link.id, "s1"),
+          tx,
+        )
+        const second = await connectLinkRepository.consume(
+          consumeInput(link.id, "s1"),
+          tx,
+        )
+
+        expect(first?.consumedAt).toBeTruthy()
+        expect(second).toBeUndefined()
+      }))
+
+    test.each([
+      ["revoked", { revokedAt: PAST }],
+      ["expired", { expiresAt: PAST }],
+      ["already consumed", { consumedAt: PAST }],
+    ])("fails for a %s link", (_name, overrides) =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId, {
+          ...overrides,
+          activeSessionId: "s1",
+        })
+
+        await expect(
+          connectLinkRepository.consume(consumeInput(link.id, "s1"), tx),
+        ).resolves.toBeUndefined()
+      }))
+
+    test("fails for a session that is not the bound one", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId, {
+          activeSessionId: "s1",
+        })
+
+        await expect(
+          connectLinkRepository.consume(consumeInput(link.id, "other"), tx),
+        ).resolves.toBeUndefined()
+      }))
+
+    test("of two concurrent commits only one wins", async () => {
+      const second = new Client({ connectionString: databaseUrl as string })
+      await second.connect()
+      const dbA = createDatabase(client)
+      const dbB = createDatabase(second)
+      const { workspaceId, ownerId } = await seedWorkspace(
+        dbA as unknown as DatabaseClient,
+      )
+      try {
+        const link = await seedLink(
+          dbA as unknown as DatabaseClient,
+          workspaceId,
+          {
+            activeSessionId: "s1",
+          },
+        )
+        const results = await Promise.all([
+          connectLinkRepository.consume(
+            consumeInput(link.id, "s1"),
+            dbA as unknown as DatabaseClient,
+          ),
+          connectLinkRepository.consume(
+            consumeInput(link.id, "s1"),
+            dbB as unknown as DatabaseClient,
+          ),
+        ])
+        expect(results.filter(Boolean)).toHaveLength(1)
+      } finally {
+        await dbA
+          .delete(schema.workspaceModel)
+          .where(eq(schema.workspaceModel.id, workspaceId))
+        await dbA
+          .delete(schema.userModel)
+          .where(eq(schema.userModel.id, ownerId))
+        await second.end()
+      }
+    })
+  })
+
+  describe("bindSession", () => {
+    test("binds an unbound link and refuses a second, different session", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId)
+
+        const first = await connectLinkRepository.bindSession(
+          { id: link.id, sessionId: "s1" },
+          tx,
+        )
+        const second = await connectLinkRepository.bindSession(
+          { id: link.id, sessionId: "s2" },
+          tx,
+        )
+
+        expect(first?.activeSessionId).toBe("s1")
+        expect(second).toBeUndefined()
+      }))
+
+    test("replaces the bound session only when replaceSessionId matches", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId, {
+          activeSessionId: "s1",
+        })
+
+        const wrong = await connectLinkRepository.bindSession(
+          { id: link.id, sessionId: "s2", replaceSessionId: "nope" },
+          tx,
+        )
+        const right = await connectLinkRepository.bindSession(
+          { id: link.id, sessionId: "s2", replaceSessionId: "s1" },
+          tx,
+        )
+
+        expect(wrong).toBeUndefined()
+        expect(right?.activeSessionId).toBe("s2")
+      }))
+
+    test("never binds a revoked link", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId, { revokedAt: PAST })
+
+        await expect(
+          connectLinkRepository.bindSession(
+            { id: link.id, sessionId: "s1" },
+            tx,
+          ),
+        ).resolves.toBeUndefined()
+      }))
+  })
+
+  describe("claimDueCallbacks", () => {
+    test("two concurrent claimers receive disjoint rows", async () => {
+      const dbA = createDatabase(client)
+      const { workspaceId, ownerId } = await seedWorkspace(
+        dbA as unknown as DatabaseClient,
+      )
+      try {
+        const ids: string[] = []
+        for (let i = 0; i < 4; i += 1) {
+          const link = await seedLink(
+            dbA as unknown as DatabaseClient,
+            workspaceId,
+            {
+              consumedAt: PAST,
+              callbackUrl: "https://agency.example/hook",
+              callbackNextAttemptAt: PAST,
+            },
+          )
+          ids.push(link.id)
+        }
+
+        // Hold the first claimer's row locks open inside a transaction while
+        // the second claimer runs, so SKIP LOCKED is what separates them.
+        const outcome = await dbA.transaction(async (txA) => {
+          const claimedA = await connectLinkRepository.claimDueCallbacks(
+            { limit: 2, leaseSeconds: 120 },
+            txA as unknown as DatabaseClient,
+          )
+          const other = new Client({ connectionString: databaseUrl as string })
+          await other.connect()
+          try {
+            const claimedB = await connectLinkRepository.claimDueCallbacks(
+              { limit: 2, leaseSeconds: 120 },
+              createDatabase(other) as unknown as DatabaseClient,
+            )
+            return { claimedA, claimedB }
+          } finally {
+            await other.end()
+          }
+        })
+
+        const own = (rows: { id: string }[]) =>
+          rows.map((row) => row.id).filter((id) => ids.includes(id))
+        const a = own(outcome.claimedA)
+        const b = own(outcome.claimedB)
+        expect(a).toHaveLength(2)
+        expect(b).toHaveLength(2)
+        expect(new Set([...a, ...b]).size).toBe(4)
+      } finally {
+        await dbA
+          .delete(schema.workspaceModel)
+          .where(eq(schema.workspaceModel.id, workspaceId))
+        await dbA
+          .delete(schema.userModel)
+          .where(eq(schema.userModel.id, ownerId))
+      }
+    })
+  })
+
+  describe("purgeFinished", () => {
+    const aged = async (
+      tx: DatabaseClient,
+      id: string,
+      column: "revokedAt" | "consumedAt",
+    ) => {
+      await tx.execute(
+        sql`UPDATE "ConnectLink" SET ${sql.identifier(column)} = now() - interval '200 days' WHERE "id" = ${id}`,
+      )
+    }
+
+    test("deletes a revoked link past retention even when a callback URL was set", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId, {
+          callbackUrl: "https://agency.example/hook",
+        })
+        await aged(tx, link.id, "revokedAt")
+
+        const purged = await connectLinkRepository.purgeFinished(
+          { olderThanDays: 90, limit: 500 },
+          tx,
+        )
+
+        expect(purged).toBeGreaterThanOrEqual(1)
+        await expect(
+          connectLinkRepository.findById({ id: link.id }, tx),
+        ).resolves.toBeUndefined()
+      }))
+
+    test("keeps a consumed link whose callback is still owed", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId, {
+          callbackUrl: "https://agency.example/hook",
+        })
+        await aged(tx, link.id, "consumedAt")
+
+        await connectLinkRepository.purgeFinished(
+          { olderThanDays: 90, limit: 500 },
+          tx,
+        )
+
+        await expect(
+          connectLinkRepository.findById({ id: link.id }, tx),
+        ).resolves.toMatchObject({ id: link.id })
+      }))
+  })
+})

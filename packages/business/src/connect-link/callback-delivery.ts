@@ -92,8 +92,18 @@ type DeliveryOutcome = "delivered" | "retry" | "gaveUp"
 
 const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
   const event = buildCallbackEvent(link)
-  const secret = await connectLinkService.readCallbackSecret(link)
+  let secret: string | null | undefined
+  try {
+    secret = await connectLinkService.readCallbackSecret(link)
+  } catch (err) {
+    logger.error({ err, linkId: link.id }, "connect link secret unreadable")
+    return "gaveUp"
+  }
   if (!(event && link.callbackUrl && secret)) {
+    logger.warn(
+      { linkId: link.id },
+      "connect link callback missing event, url or secret; giving up",
+    )
     return "gaveUp"
   }
   let ok = false
@@ -104,6 +114,10 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
       // The guard answers "unsafe" for a blocked address and for a transient
       // lookup failure alike, so retry with backoff: a blocked host is never
       // POSTed to, and a one-off DNS outage must not drop the terminal event.
+      logger.warn(
+        { linkId: link.id, attempts: link.callbackAttempts },
+        "connect link callback blocked by SSRF guard or unresolved; will retry",
+      )
       return "retry"
     }
     const body = JSON.stringify(event)
@@ -125,6 +139,12 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
       },
     })
     ok = status >= 200 && status < 300
+    if (!ok) {
+      logger.warn(
+        { linkId: link.id, status, attempts: link.callbackAttempts },
+        "connect link callback endpoint returned a non-2xx status",
+      )
+    }
   } catch (err) {
     logger.warn(
       { err, linkId: link.id, attempts: link.callbackAttempts },
@@ -158,20 +178,47 @@ export const deliverDueConnectLinkCallbacks = async (input: {
       id: link.id,
       leaseSeconds: LEASE_SECONDS,
     })
-    const outcome = await deliverOne(link)
-    if (outcome === "delivered") {
-      await connectLinkRepository.markCallbackDelivered({ id: link.id })
-      totals.delivered += 1
-      continue
+    try {
+      const outcome = await deliverOne(link)
+      if (outcome === "delivered") {
+        await connectLinkRepository.markCallbackDelivered({ id: link.id })
+        totals.delivered += 1
+        continue
+      }
+      const attempts = link.callbackAttempts + 1
+      const giveUp = outcome === "gaveUp" || attempts >= CALLBACK_MAX_ATTEMPTS
+      await connectLinkRepository.recordCallbackFailure({
+        id: link.id,
+        retryInSeconds: callbackBackoffSeconds(attempts),
+        giveUp,
+      })
+      if (giveUp) {
+        logger.error(
+          { linkId: link.id, attempts, outcome },
+          "connect link callback given up",
+        )
+      }
+      totals[giveUp ? "gaveUp" : "retried"] += 1
+    } catch (err) {
+      // One bad row must not block the rest of the batch.
+      logger.error(
+        { err, linkId: link.id },
+        "connect link callback delivery crashed",
+      )
+      try {
+        await connectLinkRepository.recordCallbackFailure({
+          id: link.id,
+          retryInSeconds: callbackBackoffSeconds(link.callbackAttempts + 1),
+          giveUp: link.callbackAttempts + 1 >= CALLBACK_MAX_ATTEMPTS,
+        })
+      } catch (recordErr) {
+        logger.error(
+          { err: recordErr, linkId: link.id },
+          "connect link callback failure could not be recorded",
+        )
+      }
+      totals.retried += 1
     }
-    const attempts = link.callbackAttempts + 1
-    const giveUp = outcome === "gaveUp" || attempts >= CALLBACK_MAX_ATTEMPTS
-    await connectLinkRepository.recordCallbackFailure({
-      id: link.id,
-      retryInSeconds: callbackBackoffSeconds(attempts),
-      giveUp,
-    })
-    totals[giveUp ? "gaveUp" : "retried"] += 1
   }
   return totals
 }

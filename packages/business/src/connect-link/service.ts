@@ -19,6 +19,8 @@ import {
 import { logger } from "../logger"
 import { hashToken } from "../workspace-api-token/credentials"
 
+const NUMERIC_ID_PATTERN = /^\d{1,20}$/
+
 export const CONNECT_LINK_TOKEN_PREFIX = "cbx_cl_"
 const MAX_CALLBACK_URL_LENGTH = 2048
 const TOKEN_BYTES = 32
@@ -245,7 +247,7 @@ class ConnectLinkService extends BaseService {
     cookie: string | undefined,
   ): Promise<ConnectLinkModel | undefined> {
     const [linkId, nonce] = cookie?.split(".") ?? []
-    if (!(linkId && nonce)) {
+    if (!(linkId && nonce && NUMERIC_ID_PATTERN.test(linkId))) {
       return
     }
     const link = await connectLinkRepository.findById({ id: linkId })

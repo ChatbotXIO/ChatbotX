@@ -291,7 +291,7 @@ export const connectLinkRepository = {
       DELETE FROM "ConnectLink" WHERE "id" IN (
         SELECT "id" FROM "ConnectLink"
         WHERE COALESCE("consumedAt", "revokedAt", "expiresAt") < now() - make_interval(days => ${input.olderThanDays})
-          AND ("callbackUrl" IS NULL OR "callbackDeliveredAt" IS NOT NULL OR "callbackGaveUpAt" IS NOT NULL)
+          AND ("revokedAt" IS NOT NULL OR "callbackUrl" IS NULL OR "callbackDeliveredAt" IS NOT NULL OR "callbackGaveUpAt" IS NOT NULL)
         LIMIT ${input.limit}
       ) RETURNING "id"
     `)

@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   listExpiredUnrecorded: vi.fn(),
   recordExpiry: vi.fn(),
   purgeFinished: vi.fn(async () => 0),
+  findById: vi.fn(),
   pinnedPost: vi.fn(),
   checkSsrfSafety: vi.fn(),
   audit: vi.fn(async () => undefined),
@@ -34,6 +35,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listExpiredUnrecorded: mocks.listExpiredUnrecorded,
     recordExpiry: mocks.recordExpiry,
     purgeFinished: mocks.purgeFinished,
+    findById: mocks.findById,
   },
 }))
 vi.mock("@chatbotx.io/database/partials", () => ({
@@ -307,6 +309,22 @@ describe("deliverDueConnectLinkCallbacks", () => {
     expect(totals.gaveUp).toBe(0)
   })
 
+  test("a row whose secret cannot be decrypted is given up and the batch continues", async () => {
+    const { encryptUtils } = await import("@chatbotx.io/encryption")
+    vi.mocked(encryptUtils.decryptObject).mockRejectedValueOnce(
+      new Error("bad ciphertext"),
+    )
+    mocks.claimDueCallbacks.mockResolvedValue([due, { ...due, id: "link-2" }])
+    mocks.pinnedPost.mockResolvedValue({ status: 204 })
+    const totals = await deliverDueConnectLinkCallbacks({})
+    expect(totals.gaveUp).toBe(1)
+    expect(totals.delivered).toBe(1)
+    expect(mocks.recordCallbackFailure).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "link-1", giveUp: true }),
+    )
+    expect(mocks.markCallbackDelivered).toHaveBeenCalledWith({ id: "link-2" })
+  })
+
   test("renews the claim before each delivery", async () => {
     mocks.pinnedPost.mockResolvedValue({ status: 204 })
     await deliverDueConnectLinkCallbacks({})
@@ -332,5 +350,15 @@ describe("sweepConnectLinks", () => {
     mocks.recordExpiry.mockResolvedValueOnce(true).mockResolvedValueOnce(false)
     const result = await sweepConnectLinks()
     expect(result.expired).toBe(1)
+  })
+})
+
+describe("connectLinkService.findByBrowserCookie", () => {
+  test("a malformed cookie never reaches the repository", async () => {
+    mocks.findById.mockClear()
+    expect(
+      await connectLinkService.findByBrowserCookie("abc.x"),
+    ).toBeUndefined()
+    expect(mocks.findById).not.toHaveBeenCalled()
   })
 })

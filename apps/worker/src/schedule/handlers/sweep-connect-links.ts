@@ -29,10 +29,23 @@ export async function sweepConnectLinksJob(): Promise<void> {
       timeoutInSeconds: LOCK_TIMEOUT_SECONDS,
       retryTimeoutInSeconds: LOCK_ACQUIRE_RETRY_SECONDS,
       fn: async () => {
-        const swept = await sweepConnectLinks()
-        const delivery = await deliverDueConnectLinkCallbacks({
-          isBlocked: isBlockedWorkspace,
-        })
+        const errors: unknown[] = []
+        let swept = { expired: 0, purged: 0 }
+        let delivery = { delivered: 0, retried: 0, gaveUp: 0 }
+        try {
+          swept = await sweepConnectLinks()
+        } catch (err) {
+          log.error({ err }, "sweepConnectLinks: sweep failed")
+          errors.push(err)
+        }
+        try {
+          delivery = await deliverDueConnectLinkCallbacks({
+            isBlocked: isBlockedWorkspace,
+          })
+        } catch (err) {
+          log.error({ err }, "sweepConnectLinks: callback delivery failed")
+          errors.push(err)
+        }
         if (
           swept.expired ||
           swept.purged ||
@@ -41,6 +54,9 @@ export async function sweepConnectLinksJob(): Promise<void> {
           delivery.gaveUp
         ) {
           log.info({ ...swept, ...delivery }, "sweepConnectLinks: done")
+        }
+        if (errors.length > 0) {
+          throw errors[0]
         }
       },
     })

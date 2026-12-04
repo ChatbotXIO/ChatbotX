@@ -1,4 +1,5 @@
 import { connectLinkService } from "@chatbotx.io/business/connect-link"
+import { ORPCError } from "@orpc/server"
 import { assertTokenScopeForProvider } from "@/features/connections/lib/connection-scope"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
@@ -127,8 +128,11 @@ export const connectLinksPublicRouter = {
                 link.provider,
               )
               return true
-            } catch {
-              return false
+            } catch (err) {
+              if (err instanceof ORPCError && err.code === "FORBIDDEN") {
+                return false
+              }
+              throw err
             }
           })
           .map(toConnectLinkResource),

@@ -4,6 +4,7 @@ import {
   isWorkspaceScheduledForDeletion,
   workspaceService,
 } from "@chatbotx.io/business"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { connectionService } from "@chatbotx.io/connections"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
@@ -55,7 +56,11 @@ export async function startConnectLinkAction(formData: FormData) {
       await setConnectLinkCookie(started.cookie)
     }
   } catch (err) {
-    logger.warn({ err }, "connect link could not be started")
+    if (err instanceof ChatbotXException) {
+      logger.warn({ err }, "connect link could not be started")
+    } else {
+      logger.error({ err }, "connect link could not be started")
+    }
     redirect(`/connect-link/${encodeURIComponent(token)}?error=unavailable`)
   }
   redirect(target)
@@ -110,7 +115,11 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
       actorUserId: state.link.issuerUserId,
     })
   } catch (err) {
-    logger.warn({ err, linkId: state.link.id }, "connect link target failed")
+    if (err instanceof ChatbotXException) {
+      logger.warn({ err, linkId: state.link.id }, "connect link target failed")
+    } else {
+      logger.error({ err, linkId: state.link.id }, "connect link target failed")
+    }
     redirect(`${CONTINUE_PATH}?error=unavailable`)
   }
   redirect(CONTINUE_PATH)
