@@ -93,23 +93,29 @@
 
 ## ✨ Features
 
-- **Omnichannel:** WhatsApp, Facebook, Instagram, Threads, TikTok, Telegram, Zalo, Email, API, and Webchat
-- **Visual Flow Builder:** Drag-and-drop chatbot builder with 15+ node types
-- **AI Agents:** OpenAI, Claude, Gemini, DeepSeek, OpenRouter, NVIDIA NIM, and Local LLMs
-- **Live Chat Inbox:** Real-time inbox with human takeover and conversation assignment
-- **Contact CRM:** Manage contacts with tags, custom fields, and segmentation
-- **Broadcasting:** Send targeted messages to specific contact segments
-- **Sequences:** Automate drip campaigns with scheduled messages and auto-enrollment
-- **Team Management:** Invite team members, assign roles, and manage permissions
-- **Rich Messaging:** Media, files, buttons, quick replies, catalogs, locations, and carousel cards
-- **Comment-to-DM:** Automatically message users who comment with specific keywords
-- **Comment Automation:** Auto-reply, like, and hide comments on Messenger, Instagram, Threads, and TikTok posts (on Threads: public reply and hide only — it has no DM or like API)
-- **A/B Testing:** Test and optimize different message flows
-- **Triggers:** Execute actions based on events within your bot
-- **Webhooks & HTTP:** Integrate external APIs directly into your flows
-- **Growth Tools:** Generate conversation starter links for each platform
-- **Analytics:** Track performance metrics, user engagement, and campaign results
-- **APIs, CLI, and MCP:** Build advanced agent workflows with MCP-compatible clients
+- **Omnichannel Messaging:** WhatsApp (Cloud API & Coexistence), Facebook Messenger, Instagram, Threads, TikTok, Telegram, LINE, Zalo (OA & Personal), two-way Email (SMTP), Webchat, and API Channel
+- **Visual Flow Builder:** Drag-and-drop omnichannel and channel-specific flow builder with conditions, smart waits, follow-ups, A/B split testing, sandboxed JavaScript execution, dynamic JSON content, draft/publish version history, and flow import/export
+- **AI Agents:** Bring-your-own-key multi-model agents (OpenAI, Claude, Gemini, DeepSeek, Meta Muse, OpenRouter, and OpenAI-compatible/local LLMs like NVIDIA NIM, Ollama, and LM Studio) with RAG Knowledge Bases (documents & URLs), AI Functions, external MCP Servers, autonomous AI Actions, multimodal tools (vision, audio, image generation/editing/segmentation), and rich responses
+- **AI Router:** Low-latency intent classification, lead scoring, and conversation routing powered by TypeSafe Jev (Choice, Score, Noul) with calibrated confidence thresholds for global routing, flow branching, and comment moderation
+- **Live Chat Inbox & Voice Calling:** Real-time shared inbox with bot/human handover, auto-assignment, saved replies, two-way AI translation, internal notes, working hours, holidays & response SLAs, and native WhatsApp WebRTC voice calling (recording, transcripts, and AI summaries)
+- **Contact CRM:** Unified customer profiles with tags (two-way Messenger & Zalo OA sync), custom & bot fields, advanced segmentation, bulk actions, CSV import/export, and automatic historical conversation scanning
+- **Pipelines (Kanban CRM):** Visual Kanban boards for sales deals, support tickets, and custom workflows with stages, deal values, priorities, due dates, file attachments, internal comments, flow automation, and MCP control
+- **Broadcasts & Sequences:** Scheduled and recurring omnichannel/multi-page broadcasts with rate limits, audience previews, and approved templates (WhatsApp, Messenger Utility, Facebook Marketing Messages), plus automated drip sequences
+- **Rich Messaging & Dynamic Images:** Text with Spintax, multi-image albums, media/files, cards, carousels, buttons, quick replies, locations, WhatsApp lists & payment requests, Messenger personas & persistent menus, and personalized dynamic images per contact
+- **Comment & Story Automation:** Auto-reply, Comment-to-DM, like, hide, and AI moderation across Facebook, Instagram, Threads, and TikTok posts & livestreams (on Threads: public reply and hide only — no DM or like API), plus Instagram Story replies & mentions
+- **Social Post Publishing:** Create, schedule, publish, and manage posts (text, links, images, videos, carousels, reels, and stories) across Facebook, Instagram, Threads, and TikTok with AI post generation, posting slots, feeds, and post analytics
+- **Built-in Ecommerce:** Webview storefront, product catalog (variants, categories, vendors), discount codes, order management, Stripe & PayPal checkout, two-way Meta Catalog sync, and native Shopify & WooCommerce store integrations
+- **Mini Apps & WhatsApp Flows:** No-code multi-screen form builder with 24 components, file uploads, custom field mapping, native WhatsApp Flows publishing, and shareable cross-channel links
+- **Gamification & Viral Campaigns:** 5 interactive minigames (Lucky Wheel, Jackpot, Gashapon, Draw Lots, Scratch Off) with prize odds and referral rewards, plus Leaderboards and Coupon distribution
+- **Growth & Engagement Tools:** Entry Point Links (Reflinks) with embeddable chat widgets, Magic Links with UTM tracking, QR Code Generator, Bot Simulator, Questionnaires, Poll Manager, Places Near Me, and a workspace Media Library
+- **Appointment Scheduling:** Booking calendars with real-time availability, Google Calendar sync, shareable booking links, inbox booking, and automated reminders
+- **Ads & Conversion Tracking:** In-app Click-to-Message Ads (Messenger, WhatsApp, Instagram), Facebook Lead Ads automation, Facebook Custom Audiences, Meta Conversions API (CAPI), and Google Ads offline conversion tracking
+- **Triggers, Keywords & Webhooks:** Event-driven triggers, inbound/outbound keyword matching (including audio), outbound webhooks, inbound webhooks, and external HTTP/API requests
+- **Third-Party Integrations:** Native integrations with Google Sheets (bi-directional), Make.com, n8n, Meta Business AI, and email marketing platforms (Mailchimp, Klaviyo, ActiveCampaign, SendGrid, GetResponse, MailerLite, Moosend, Drip)
+- **Templates & Template Store:** Package 20 resource types (flows, AI agents, tools, products, calendars, and more) into shareable links with view-only copyright locks, one-click install, auto-sync updates, and tenant template stores
+- **Analytics & Error Logs:** Real-time dashboards for contacts, bot vs. human performance, agent productivity, flows, broadcasts, sequences, comment automation, social posts, ecommerce sales, and Click-to-Chat ad ROI/ROAS, plus provider-attributed error logs
+- **Team Management, White Label & Enterprise:** Granular role-based permissions (assigned-only views & PII masking), inbox teams, audit logs, multi-language UI with RTL support, MIT self-hosting via Docker, White Label SaaS portal (custom domain, branding, plans, Stripe billing), and Enterprise OIDC SSO
+- **APIs, CLI, and MCP:** Public REST API with 1,000+ endpoints, official CLI (chatbotx), and hosted/self-hosted MCP server (chatbotx-mcp) with OAuth 2.0, human-in-the-loop safeguards, FlowSpec DSL, and plugins/skills for Claude, ChatGPT, Cursor, Codex, VS Code, Gemini CLI, Antigravity, Windsurf, Grok, OpenClaw, and Hermes
 
 | ![AI Agents and Flows](.github/assets/readme/1-ai-agents-and-flows.webp) | ![Live Chat and Team](.github/assets/readme/2-live-chat-and-team.webp) |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
