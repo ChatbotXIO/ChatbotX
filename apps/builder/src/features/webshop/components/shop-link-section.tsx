@@ -35,16 +35,14 @@ export type ShopButtonLinks = {
 /** How long the copy button shows its check mark. */
 const COPIED_FEEDBACK_MS = 2000
 
-/** One link of the dialog: what it opens, the link and its Copy button. */
-function ShopLinkRow({
-  icon: Icon,
+/** A read-only link with its Copy button. */
+function CopyableShopUrl({
   label,
-  hint,
+  copyLabel,
   url,
 }: {
-  icon: LucideIcon
   label: string
-  hint: string
+  copyLabel: string
   url: string
 }) {
   const t = useTranslations()
@@ -71,6 +69,48 @@ function ShopLinkRow({
   }
 
   return (
+    <div className="flex items-center gap-2">
+      <span className="w-20 flex-none text-muted-foreground text-xs">
+        {label}
+      </span>
+      <Input
+        aria-label={label}
+        className="min-w-0 flex-1 bg-muted/40 font-mono text-xs"
+        onFocus={(event) => event.currentTarget.select()}
+        readOnly
+        value={url}
+      />
+      <Button
+        aria-label={copyLabel}
+        className="w-24 flex-none"
+        onClick={handleCopy}
+        type="button"
+        variant="outline"
+      >
+        {copied ? <CheckIcon className="text-primary" /> : <CopyIcon />}
+        {t("actions.copy")}
+      </Button>
+    </div>
+  )
+}
+
+/** One link of the dialog: what it opens, its short and full links, each with a Copy button. */
+function ShopLinkRow({
+  icon: Icon,
+  label,
+  hint,
+  shortUrl,
+  url,
+}: {
+  icon: LucideIcon
+  label: string
+  hint: string
+  shortUrl: string
+  url: string
+}) {
+  const t = useTranslations("publicLinks")
+
+  return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
         <div className="flex size-9 flex-none items-center justify-center rounded-md bg-primary/10 text-primary">
@@ -81,45 +121,40 @@ function ShopLinkRow({
           <p className="text-muted-foreground text-xs">{hint}</p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Input
-          aria-label={label}
-          className="min-w-0 flex-1 bg-muted/40 font-mono text-xs"
-          onFocus={(event) => event.currentTarget.select()}
-          readOnly
-          value={url}
-        />
-        <Button
-          aria-label={t("actions.copyUrl")}
-          className="w-24 flex-none"
-          onClick={handleCopy}
-          type="button"
-          variant="outline"
-        >
-          {copied ? <CheckIcon className="text-primary" /> : <CopyIcon />}
-          {t("actions.copy")}
-        </Button>
-      </div>
+      <CopyableShopUrl
+        copyLabel={t("copyShortLink")}
+        label={t("shortLink")}
+        url={shortUrl}
+      />
+      <CopyableShopUrl
+        copyLabel={t("copyFullLink")}
+        label={t("fullLink")}
+        url={url}
+      />
     </div>
   )
 }
 
 /**
  * The shop's links, like a Mini App's Public URL: copied into a flow,
- * broadcast or sequence button, each `{{shop_token}}` is signed for each
- * contact who gets it. "Get link" lists the shop, cart and categories links;
+ * broadcast or sequence button, each link (short `{{shop_code:…}}` or full
+ * `{{shop_token}}`) is filled for each contact who gets it. "Get link" lists the shop, cart and categories links;
  * Preview opens the shop as customers see it (it cannot order). All come from
  * `webshop.getLink` without a contact. Rendered as the bar pinned to the
  * bottom of every Ecommerce page.
  */
 export function ShopLinkSection({
   buttonUrls,
+  shortButtonUrls,
   previewUrl,
 }: {
   buttonUrls: ShopButtonLinks
+  /** The same pages as short links (`/sp/{{shop_code:<workspaceId>}}…`). */
+  shortButtonUrls: ShopButtonLinks
   previewUrl: string
 }) {
   const t = useTranslations("webshopLinks")
+  const tLinks = useTranslations("publicLinks")
   const [open, setOpen] = useState(false)
   const links = [
     {
@@ -128,6 +163,7 @@ export function ShopLinkSection({
       label: t("shopLink.label"),
       hint: t("dialog.shopHint"),
       url: buttonUrls.shop,
+      shortUrl: shortButtonUrls.shop,
     },
     {
       key: "cart",
@@ -135,6 +171,7 @@ export function ShopLinkSection({
       label: t("cartLink.label"),
       hint: t("cartLink.hint"),
       url: buttonUrls.cart,
+      shortUrl: shortButtonUrls.cart,
     },
     {
       key: "categories",
@@ -142,6 +179,7 @@ export function ShopLinkSection({
       label: t("categoriesLink.label"),
       hint: t("categoriesLink.hint"),
       url: buttonUrls.categories,
+      shortUrl: shortButtonUrls.categories,
     },
   ]
 
@@ -178,7 +216,9 @@ export function ShopLinkSection({
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{t("dialog.title")}</DialogTitle>
-            <DialogDescription>{t("dialog.description")}</DialogDescription>
+            <DialogDescription>
+              {t("dialog.description")} {tLinks("hint")}
+            </DialogDescription>
           </DialogHeader>
           <div className="divide-y overflow-hidden rounded-lg border">
             {links.map((link) => (
@@ -187,6 +227,7 @@ export function ShopLinkSection({
                 icon={link.icon}
                 key={link.key}
                 label={link.label}
+                shortUrl={link.shortUrl}
                 url={link.url}
               />
             ))}

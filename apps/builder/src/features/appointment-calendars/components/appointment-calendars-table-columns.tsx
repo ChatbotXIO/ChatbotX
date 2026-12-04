@@ -18,6 +18,7 @@ import {
 import type { DataTableRowAction } from "@chatbotx.io/ui/types/data-table"
 import type { ColumnDef } from "@tanstack/react-table"
 import {
+  CopyIcon,
   CopyPlusIcon,
   EllipsisVerticalIcon,
   LinkIcon,
@@ -36,6 +37,7 @@ import {
 import { useTenantSettings } from "@/features/tenant"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { updateAppointmentCalendarActiveAction } from "../actions/update-appointment-calendar-active.action"
+import { buildCalendarFullUrl, buildCalendarShortUrl } from "../lib/booking-url"
 import type { AppointmentCalendarListItem } from "../schema/resource"
 
 type Props = {
@@ -71,22 +73,39 @@ function ActiveCell({
   )
 }
 
-function CopyCalendarLinkMenuItem({
+/**
+ * "Copy short link" (`/ap/{{appointment_code:<id>}}`) and "Copy full link"
+ * (`/booking/picker?token={{appointment_token:<id>}}`): both are filled per
+ * contact when a flow sends them and open the booking picker signed for that
+ * contact.
+ */
+function CopyCalendarLinkMenuItems({
   calendar,
-  label,
+  shortLabel,
+  fullLabel,
 }: {
   calendar: AppointmentCalendarListItem
-  label: string
+  shortLabel: string
+  fullLabel: string
 }) {
   const { appUrl } = useTenantSettings()
   const { handleCopy } = useClipboard()
-  const url = `${appUrl}/booking/${calendar.publicLinkSlug}`
 
   return (
-    <DropdownMenuItem onClick={() => handleCopy(url)}>
-      <LinkIcon />
-      {label}
-    </DropdownMenuItem>
+    <>
+      <DropdownMenuItem
+        onClick={() => handleCopy(buildCalendarShortUrl(calendar.id))}
+      >
+        <LinkIcon />
+        {shortLabel}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        onClick={() => handleCopy(buildCalendarFullUrl(appUrl, calendar.id))}
+      >
+        <CopyIcon />
+        {fullLabel}
+      </DropdownMenuItem>
+    </>
   )
 }
 
@@ -185,9 +204,10 @@ export function getAppointmentCalendarColumns({
             }
           />
           <DropdownMenuContent align="end">
-            <CopyCalendarLinkMenuItem
+            <CopyCalendarLinkMenuItems
               calendar={row.original}
-              label={t("actions.copyUrl")}
+              fullLabel={t("publicLinks.copyFullLink")}
+              shortLabel={t("publicLinks.copyShortLink")}
             />
             <LockedGuard resourceId={row.original.id}>
               {(locked) => (

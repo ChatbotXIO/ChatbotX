@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
   signLeaderboardViewToken: vi.fn(),
   signMinigamePlayToken: vi.fn(),
   signMiniAppToken: vi.fn(),
+  signAppointmentWebviewToken: vi.fn(),
+  signShopToken: vi.fn(),
+  isCalendarBookable: vi.fn(),
+  findDmConversationId: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -17,6 +21,8 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     upsert: mocks.upsert,
     findByCode: mocks.findByCode,
     targetExists: mocks.targetExists,
+    isCalendarBookable: mocks.isCalendarBookable,
+    findDmConversationId: mocks.findDmConversationId,
   },
   contactInboxRepository: {
     findFullByIdForWorkspace: mocks.findFullByIdForWorkspace,
@@ -31,8 +37,18 @@ vi.mock("@chatbotx.io/encryption/minigame-play-token", () => ({
 vi.mock("@chatbotx.io/encryption/mini-app-token", () => ({
   signMiniAppToken: mocks.signMiniAppToken,
 }))
+vi.mock("@chatbotx.io/encryption/appointment-webview-token", () => ({
+  APPOINTMENT_INBOX_LINK_TTL_MS: 24 * 60 * 60 * 1000,
+  signAppointmentWebviewToken: mocks.signAppointmentWebviewToken,
+}))
+vi.mock("@chatbotx.io/encryption/shop-token", () => ({
+  SHOP_TOKEN_TTL_MS: 7 * 24 * 60 * 60 * 1000,
+  signShopToken: mocks.signShopToken,
+}))
 
 const {
+  isAppointmentTokenVariable,
+  resolveAppointmentTokenVariable,
   isShortLinkCode,
   issueShortLinkCode,
   parseShortLinkVariable,
@@ -50,6 +66,8 @@ const liveLink = {
   leaderboardId: null,
   minigameId: null,
   miniAppId: null,
+  appointmentCalendarId: null,
+  shopWorkspaceId: null,
   expiresAt: new Date(Date.now() + 60_000),
 }
 
@@ -61,6 +79,10 @@ beforeEach(() => {
   mocks.signLeaderboardViewToken.mockResolvedValue("lb-token")
   mocks.signMinigamePlayToken.mockResolvedValue("mg-token")
   mocks.signMiniAppToken.mockResolvedValue("ma-token")
+  mocks.signAppointmentWebviewToken.mockResolvedValue("ap-token")
+  mocks.signShopToken.mockResolvedValue("sp-token")
+  mocks.isCalendarBookable.mockResolvedValue(true)
+  mocks.findDmConversationId.mockResolvedValue("50")
 })
 
 describe("parseShortLinkVariable", () => {
@@ -76,6 +98,14 @@ describe("parseShortLinkVariable", () => {
     expect(parseShortLinkVariable("mini_app_code:17")).toEqual({
       kind: "miniApp",
       id: "17",
+    })
+    expect(parseShortLinkVariable("appointment_code:18")).toEqual({
+      kind: "appointment",
+      id: "18",
+    })
+    expect(parseShortLinkVariable("shop_code:100")).toEqual({
+      kind: "shop",
+      id: "100",
     })
   })
 
@@ -202,6 +232,7 @@ describe("resolveShortLinkCode", () => {
       resolveShortLinkCode({ kind: "minigame", code: "Abc1234567" }),
     ).resolves.toEqual({
       target: { kind: "minigame", id: "16" },
+      workspaceId: "100",
       token: "mg-token",
     })
     expect(mocks.signMinigamePlayToken).toHaveBeenCalledWith({
@@ -221,6 +252,7 @@ describe("resolveShortLinkCode", () => {
       resolveShortLinkCode({ kind: "miniApp", code: "Abc1234567" }),
     ).resolves.toEqual({
       target: { kind: "miniApp", id: "17" },
+      workspaceId: "100",
       token: "ma-token",
     })
     expect(mocks.signMiniAppToken).toHaveBeenCalledWith({
@@ -239,6 +271,7 @@ describe("resolveShortLinkCode", () => {
       resolveShortLinkCode({ kind: "leaderboard", code: "Abc1234567" }),
     ).resolves.toEqual({
       target: { kind: "leaderboard", id: "15" },
+      workspaceId: "100",
       token: null,
     })
 
@@ -248,8 +281,157 @@ describe("resolveShortLinkCode", () => {
       resolveShortLinkCode({ kind: "leaderboard", code: "Abc1234567" }),
     ).resolves.toEqual({
       target: { kind: "leaderboard", id: "15" },
+      workspaceId: "100",
       token: null,
     })
     expect(mocks.signLeaderboardViewToken).not.toHaveBeenCalled()
+  })
+})
+
+describe("appointment and shop short links", () => {
+  test("a shop variable always links the sending workspace's shop", async () => {
+    await resolveShortLinkVariable({
+      variable: "shop_code:999",
+      ...identity,
+      contactInboxId: null,
+    })
+    expect(mocks.targetExists).toHaveBeenCalledWith({
+      target: { kind: "shop", id: "100" },
+      workspaceId: "100",
+    })
+    expect(mocks.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        target: { kind: "shop", id: "100" },
+        contactInboxId: null,
+      }),
+    )
+  })
+
+  test("an appointment variable falls back to the calendar id without a channel", async () => {
+    await expect(
+      resolveShortLinkVariable({
+        variable: "appointment_code:18",
+        ...identity,
+        contactInboxId: null,
+      }),
+    ).resolves.toBe("18")
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("a live appointment code signs an inbox booking token for the contact's conversation", async () => {
+    mocks.findByCode.mockResolvedValue({
+      ...liveLink,
+      appointmentCalendarId: "18",
+    })
+    await expect(
+      resolveShortLinkCode({ kind: "appointment", code: "Abc1234567" }),
+    ).resolves.toEqual({
+      target: { kind: "appointment", id: "18" },
+      workspaceId: "100",
+      token: "ap-token",
+    })
+    expect(mocks.findDmConversationId).toHaveBeenCalledWith({
+      workspaceId: "100",
+      contactId: "9",
+    })
+    expect(mocks.signAppointmentWebviewToken).toHaveBeenCalledWith(
+      {
+        source: "inbox",
+        mode: "book",
+        workspaceId: "100",
+        calendarId: "18",
+        contactId: "9",
+        conversationId: "50",
+        contactInboxId: "2",
+      },
+      24 * 60 * 60 * 1000,
+    )
+  })
+
+  test("an appointment code opens no booking when the calendar is off or there is no conversation", async () => {
+    mocks.findByCode.mockResolvedValue({
+      ...liveLink,
+      appointmentCalendarId: "18",
+    })
+    mocks.isCalendarBookable.mockResolvedValueOnce(false)
+    await expect(
+      resolveShortLinkCode({ kind: "appointment", code: "Abc1234567" }),
+    ).resolves.toMatchObject({ token: null })
+
+    mocks.findDmConversationId.mockResolvedValueOnce(null)
+    await expect(
+      resolveShortLinkCode({ kind: "appointment", code: "Abc1234567" }),
+    ).resolves.toMatchObject({ token: null })
+    expect(mocks.signAppointmentWebviewToken).not.toHaveBeenCalled()
+  })
+
+  test("a live shop code signs a shop token for the contact", async () => {
+    mocks.findByCode.mockResolvedValue({
+      ...liveLink,
+      shopWorkspaceId: "100",
+    })
+    await expect(
+      resolveShortLinkCode({ kind: "shop", code: "Abc1234567" }),
+    ).resolves.toEqual({
+      target: { kind: "shop", id: "100" },
+      workspaceId: "100",
+      token: "sp-token",
+    })
+    expect(mocks.signShopToken).toHaveBeenCalledWith({
+      workspaceId: "100",
+      contactId: "9",
+      contactInboxId: "2",
+      conversationId: null,
+    })
+  })
+})
+
+describe("resolveAppointmentTokenVariable", () => {
+  test("signs a booking token for the contact's channel and conversation", async () => {
+    expect(isAppointmentTokenVariable(" appointment_token:18 ")).toBe(true)
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:18",
+        ...identity,
+      }),
+    ).resolves.toBe("ap-token")
+    expect(mocks.isCalendarBookable).toHaveBeenCalledWith({
+      workspaceId: "100",
+      calendarId: "18",
+    })
+    expect(mocks.signAppointmentWebviewToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "inbox",
+        calendarId: "18",
+        contactId: "1",
+        contactInboxId: "2",
+        conversationId: "50",
+      }),
+      24 * 60 * 60 * 1000,
+    )
+  })
+
+  test("renders empty without a channel, a valid id or a bookable calendar", async () => {
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:18",
+        ...identity,
+        contactInboxId: null,
+      }),
+    ).resolves.toBe("")
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:abc",
+        ...identity,
+      }),
+    ).resolves.toBe("")
+    mocks.isCalendarBookable.mockResolvedValueOnce(false)
+    await expect(
+      resolveAppointmentTokenVariable({
+        variable: "appointment_token:18",
+        ...identity,
+      }),
+    ).resolves.toBe("")
+    expect(mocks.signAppointmentWebviewToken).not.toHaveBeenCalled()
   })
 })

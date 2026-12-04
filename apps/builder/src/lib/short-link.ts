@@ -1,7 +1,12 @@
 import { env } from "@/env"
 import { getBrokerOrigin } from "@/lib/oauth-broker"
 
-export type ShortLinkKind = "leaderboard" | "minigame" | "miniApp"
+export type ShortLinkKind =
+  | "leaderboard"
+  | "minigame"
+  | "miniApp"
+  | "appointment"
+  | "shop"
 
 /**
  * The short path and fill variable of each tool's personal link. Mirrors
@@ -13,6 +18,8 @@ export const SHORT_LINK_ROUTES = {
   leaderboard: { path: "lb", variablePrefix: "leaderboard_code:" },
   minigame: { path: "mg", variablePrefix: "minigame_code:" },
   miniApp: { path: "ma", variablePrefix: "mini_app_code:" },
+  appointment: { path: "ap", variablePrefix: "appointment_code:" },
+  shop: { path: "sp", variablePrefix: "shop_code:" },
 } as const satisfies Record<
   ShortLinkKind,
   { path: string; variablePrefix: string }

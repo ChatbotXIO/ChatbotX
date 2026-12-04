@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   resolveShortLinkCode: vi.fn(),
+  resolveWorkspaceAppUrl: vi.fn(),
   env: { NEXT_PUBLIC_SHORT_LINK_URL: undefined as string | undefined },
 }))
 
@@ -12,6 +13,30 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/env", () => ({ env: mocks.env }))
 vi.mock("@/lib/oauth-broker", () => ({
   getBrokerOrigin: () => "https://app.test",
+}))
+vi.mock("@chatbotx.io/business", () => ({
+  resolveWorkspaceAppUrl: mocks.resolveWorkspaceAppUrl,
+  // The real builder's shape, kept minimal: path, then the query in order.
+  buildWebshopUrl: (input: {
+    appUrl: string
+    workspaceId: string
+    token: string
+    page?: string
+    productId?: string
+    vendorId?: string | null
+    categoryId?: string | null
+  }) => {
+    let page = input.page ? `/${input.page}` : ""
+    if (input.productId) {
+      page = `/products/${input.productId}`
+    }
+    const query = [
+      `token=${input.token}`,
+      ...(input.vendorId ? [`vendor=${input.vendorId}`] : []),
+      ...(input.categoryId ? [`category=${input.categoryId}`] : []),
+    ].join("&")
+    return `${input.appUrl}/shop/${input.workspaceId}${page}?${query}`
+  },
 }))
 vi.mock("@chatbotx.io/business/short-link", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -26,6 +51,7 @@ const { redirectShortLink } = await import("@/lib/short-link-redirect")
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.env.NEXT_PUBLIC_SHORT_LINK_URL = undefined
+  mocks.resolveWorkspaceAppUrl.mockResolvedValue("https://brand.test")
 })
 
 describe("short link routes", () => {
@@ -103,5 +129,93 @@ describe("redirectShortLink", () => {
     await expect(
       location(redirectShortLink("minigame", "Zzz1234567")),
     ).resolves.toBe("https://app.test/minigames")
+  })
+})
+
+describe("redirectShortLink for appointments", () => {
+  const location = async (promise: Promise<Response>) =>
+    (await promise).headers.get("location")
+
+  test("a live code opens the booking picker on the workspace's domain", async () => {
+    mocks.resolveShortLinkCode.mockResolvedValue({
+      target: { kind: "appointment", id: "18" },
+      workspaceId: "100",
+      token: "ap-token",
+    })
+    await expect(
+      location(redirectShortLink("appointment", "Abc1234567")),
+    ).resolves.toBe("https://brand.test/booking/picker?token=ap-token")
+    expect(mocks.resolveWorkspaceAppUrl).toHaveBeenCalledWith({
+      workspaceId: "100",
+    })
+  })
+
+  test("without a token the picker shows its own invalid-link page", async () => {
+    await expect(
+      location(redirectShortLink("appointment", "18")),
+    ).resolves.toBe("https://app.test/booking/picker")
+    mocks.resolveShortLinkCode.mockResolvedValue({
+      target: { kind: "appointment", id: "18" },
+      workspaceId: "100",
+      token: null,
+    })
+    await expect(
+      location(redirectShortLink("appointment", "Abc1234567")),
+    ).resolves.toBe("https://brand.test/booking/picker")
+  })
+})
+
+describe("redirectShortLink for the web shop", () => {
+  const location = async (promise: Promise<Response>) =>
+    (await promise).headers.get("location")
+
+  test("keeps the page and filters the link names", async () => {
+    mocks.resolveShortLinkCode.mockResolvedValue({
+      target: { kind: "shop", id: "100" },
+      workspaceId: "100",
+      token: "sp/token",
+    })
+    await expect(
+      location(
+        redirectShortLink("shop", "Abc1234567", {
+          page: ["products", "42"],
+          searchParams: new URLSearchParams("vendor=5&category=6"),
+        }),
+      ),
+    ).resolves.toBe(
+      "https://brand.test/shop/100/products/42?token=sp%2Ftoken&vendor=5&category=6",
+    )
+    await expect(
+      location(redirectShortLink("shop", "Abc1234567", { page: ["cart"] })),
+    ).resolves.toBe("https://brand.test/shop/100/cart?token=sp%2Ftoken")
+  })
+
+  test("an unknown page opens the front page", async () => {
+    mocks.resolveShortLinkCode.mockResolvedValue({
+      target: { kind: "shop", id: "100" },
+      workspaceId: "100",
+      token: "t",
+    })
+    await expect(
+      location(redirectShortLink("shop", "Abc1234567", { page: ["../admin"] })),
+    ).resolves.toBe("https://brand.test/shop/100?token=t")
+  })
+
+  test("never mints a preview token for a bare or unfilled link", async () => {
+    await expect(
+      location(
+        redirectShortLink("shop", encodeURIComponent("{{shop_code:100}}"), {
+          page: ["categories"],
+        }),
+      ),
+    ).resolves.toBe("https://app.test/shop/100/categories?token=")
+    expect(mocks.resolveShortLinkCode).not.toHaveBeenCalled()
+  })
+
+  test("an unknown code lands on /shop", async () => {
+    mocks.resolveShortLinkCode.mockResolvedValue(null)
+    await expect(
+      location(redirectShortLink("shop", "Zzz1234567")),
+    ).resolves.toBe("https://app.test/shop")
   })
 })

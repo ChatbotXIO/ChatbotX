@@ -443,17 +443,19 @@ verified workspace, falls back to the viewer's language.
 **Shop link (how a merchant gets the URL for a flow).** Like a Mini App's
 Public URL, a bar pinned to the bottom of every Ecommerce page (it stays in
 view while the page scrolls) has **Get link** and Preview. Get link opens a
-dialog with three links to copy: the shop
-(`https://<app>/shop/<workspaceId>?token={{shop_token}}`), the cart
-(`/cart`) and the categories (`/categories`). Pasted into a button of a flow, broadcast or sequence, the
-`{{shop_token}}` is signed for each contact who receives it, so they order as
-themselves. A product's edit page pins its own Public URL (its
-`/products/<id>` page) to the bottom, beside Save. **Preview / Get Link** in the row menu of a product, vendor or
-category do the same for that page: Preview opens a preview link (browses,
-never orders); Get Link copies the URL with `?token={{shop_token}}` — a
-product opens `/products/<id>`, a vendor or category adds `&vendor=` /
-`&category=`. `webshop.getLink` returns both (`productId`, `vendorId`,
-`categoryId`).
+dialog with three links to copy, each as a short and a full link: the shop
+(short `https://<short>/sp/{{shop_code:<workspaceId>}}`, full
+`https://<app>/shop/<workspaceId>?token={{shop_token}}`), the cart
+(`/cart`) and the categories (`/categories`). Pasted into a button or text of
+a flow, broadcast or sequence, the link is filled for each contact who
+receives it, so they order as themselves (see `docs/short-links.md`). A
+product's edit page pins its own short and full links (its `/products/<id>`
+page) to the bottom, beside Save. **Preview / Copy short link / Copy full
+link** in the row menu of a product, vendor or category do the same for that
+page: Preview opens a preview link (browses, never orders); the copy items
+copy the short or the full URL — a product opens `/products/<id>`, a vendor
+or category adds `vendor=` / `category=`. `webshop.getLink` returns all of
+them (`productId`, `vendorId`, `categoryId`; `shortButtonUrl`, `buttonUrl`).
 
 ## Trigger and webhook events
 

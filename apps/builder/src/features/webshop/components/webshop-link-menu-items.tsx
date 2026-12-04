@@ -1,7 +1,7 @@
 "use client"
 
 import { DropdownMenuItem } from "@chatbotx.io/ui/components/ui/dropdown-menu"
-import { EyeIcon, LinkIcon } from "lucide-react"
+import { CopyIcon, EyeIcon, LinkIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { toast } from "sonner"
@@ -9,8 +9,9 @@ import { getWebshopLinksAction } from "../actions/get-webshop-links.action"
 
 /**
  * "Preview" opens the shop page of a product, vendor or category as customers
- * see it; "Get Link" copies the link to put on a bot button, which carries
- * `{{shop_token}}` so each contact shops as themselves.
+ * see it; "Copy short link" / "Copy full link" copy the link to put on a bot
+ * button — short (`{{shop_code:…}}`) or full (`{{shop_token}}`) — filled for
+ * each contact so they shop as themselves.
  */
 export function WebshopLinkMenuItems({
   workspaceId,
@@ -20,6 +21,7 @@ export function WebshopLinkMenuItems({
   target: { productId: string } | { vendorId: string } | { categoryId: string }
 }) {
   const t = useTranslations("webshopLinks")
+  const tLinks = useTranslations("publicLinks")
   const { executeAsync, isPending } = useAction(
     getWebshopLinksAction.bind(null, workspaceId),
   )
@@ -49,13 +51,15 @@ export function WebshopLinkMenuItems({
     }
   }
 
-  const copyLink = async () => {
+  const copyLink = async (form: "short" | "full") => {
     const links = await fetchLinks()
     if (!links) {
       return
     }
     try {
-      await navigator.clipboard.writeText(links.buttonUrl)
+      await navigator.clipboard.writeText(
+        form === "short" ? links.shortButtonUrl : links.buttonUrl,
+      )
       toast.success(t("copied"))
     } catch {
       toast.error(t("copyError"))
@@ -68,9 +72,13 @@ export function WebshopLinkMenuItems({
         <EyeIcon className="me-2 h-4 w-4" />
         {t("preview")}
       </DropdownMenuItem>
-      <DropdownMenuItem disabled={isPending} onClick={copyLink}>
+      <DropdownMenuItem disabled={isPending} onClick={() => copyLink("short")}>
         <LinkIcon className="me-2 h-4 w-4" />
-        {t("getLink")}
+        {tLinks("copyShortLink")}
+      </DropdownMenuItem>
+      <DropdownMenuItem disabled={isPending} onClick={() => copyLink("full")}>
+        <CopyIcon className="me-2 h-4 w-4" />
+        {tLinks("copyFullLink")}
       </DropdownMenuItem>
     </>
   )

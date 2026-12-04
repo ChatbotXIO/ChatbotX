@@ -1,0 +1,300 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d203f8b0-6f64-43a2-9edf-2f62e60b1a35",
+  "prevIds": [
+    "15fe7505-4393-4caa-9aa7-f3bc2e045a6d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ShortLink",
+        "appointmentCalendarId"
+      ],
+      "writes": [
+        "s|col|public.ShortLink.appointmentCalendarId",
+        "n|col|public.ShortLink.appointmentCalendarId",
+        "e|col|public.ShortLink.appointmentCalendarId"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ShortLink",
+        "shopWorkspaceId"
+      ],
+      "writes": [
+        "s|col|public.ShortLink.shopWorkspaceId",
+        "n|col|public.ShortLink.shopWorkspaceId",
+        "e|col|public.ShortLink.shopWorkspaceId"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_appointmentCalendarId_contactInboxId_key"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_appointmentCalendarId_contactInboxId_key",
+        "n|idx|public.ShortLink_appointmentCalendarId_contactInboxId_key",
+        "e|idx|public.ShortLink_appointmentCalendarId_contactInboxId_key",
+        "n|rel|public.ShortLink_appointmentCalendarId_contactInboxId_key"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.appointmentCalendarId",
+        "n|col|public.ShortLink.contactInboxId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_shopWorkspaceId_contactId_key"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_shopWorkspaceId_contactId_key",
+        "n|idx|public.ShortLink_shopWorkspaceId_contactId_key",
+        "e|idx|public.ShortLink_shopWorkspaceId_contactId_key",
+        "n|rel|public.ShortLink_shopWorkspaceId_contactId_key"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.shopWorkspaceId",
+        "n|col|public.ShortLink.contactId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_appointmentCalendarId_AppointmentCalendar_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_appointmentCalendarId_AppointmentCalendar_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_appointmentCalendarId_AppointmentCalendar_id_fkey",
+        "n|con|public.ShortLink.ShortLink_appointmentCalendarId_AppointmentCalendar_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.AppointmentCalendar",
+        "n|sch|public",
+        "n|col|public.ShortLink.appointmentCalendarId",
+        "n|col|public.AppointmentCalendar.id",
+        "e|uniqueness|public.AppointmentCalendar.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_shopWorkspaceId_Workspace_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_shopWorkspaceId_Workspace_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_shopWorkspaceId_Workspace_id_fkey",
+        "n|con|public.ShortLink.ShortLink_shopWorkspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.ShortLink.shopWorkspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|ck|public.ShortLink.ShortLink_one_target_check"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.leaderboardId",
+        "n|col|public.ShortLink.minigameId",
+        "n|col|public.ShortLink.miniAppId",
+        "n|col|public.ShortLink.appointmentCalendarId",
+        "n|col|public.ShortLink.shopWorkspaceId",
+        "e|col|public.ShortLink.leaderboardId",
+        "e|col|public.ShortLink.minigameId",
+        "e|col|public.ShortLink.miniAppId"
+      ],
+      "sqlHash": "b44fb1c6a0d59a22"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "appointmentCalendarId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "shopWorkspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_appointmentCalendarId_contactInboxId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "appointmentCalendarId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactInboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"appointmentCalendarId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_shopWorkspaceId_contactId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "shopWorkspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"shopWorkspaceId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_appointmentCalendarId_AppointmentCalendar_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "appointmentCalendarId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AppointmentCalendar",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_shopWorkspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "shopWorkspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"ShortLink\",\"ShortLink_one_target_check\"]",
+      "set": {
+        "value": "num_nonnulls(\"leaderboardId\", \"minigameId\", \"miniAppId\", \"appointmentCalendarId\", \"shopWorkspaceId\") = 1"
+      }
+    }
+  ]
+}

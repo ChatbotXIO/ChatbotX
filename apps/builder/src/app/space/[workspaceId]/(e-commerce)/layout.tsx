@@ -4,6 +4,7 @@ import { type ReactNode, Suspense } from "react"
 import { EcommerceFooterLayout } from "@/features/products/components/ecommerce-footer"
 import { EcommerceTabs } from "@/features/products/components/ecommerce-tabs"
 import { ShopLinkSection } from "@/features/webshop/components/shop-link-section"
+import { buildShopShortUrl } from "@/features/webshop/lib/short-url"
 import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 
@@ -34,6 +35,13 @@ export default async function ProductsPage({
         <ShopLinkSection
           buttonUrls={shareLinks.buttonUrls}
           previewUrl={shareLinks.previewUrl}
+          shortButtonUrls={{
+            shop: buildShopShortUrl(data.workspaceId),
+            cart: buildShopShortUrl(data.workspaceId, { page: "cart" }),
+            categories: buildShopShortUrl(data.workspaceId, {
+              page: "categories",
+            }),
+          }}
         />
       }
     >

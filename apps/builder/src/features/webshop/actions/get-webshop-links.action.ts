@@ -4,6 +4,7 @@ import { createWebshopLink } from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { workspaceActionClient } from "@/lib/safe-action"
+import { buildShopShortUrl } from "../lib/short-url"
 
 /**
  * The merchant's Preview / Get Link for a product's, a vendor's or a
@@ -21,5 +22,9 @@ export const getWebshopLinksAction = workspaceActionClient
   )
   .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) => {
     const link = await createWebshopLink({ workspaceId, ...parsedInput })
-    return { previewUrl: link.url, buttonUrl: link.buttonUrl }
+    return {
+      previewUrl: link.url,
+      buttonUrl: link.buttonUrl,
+      shortButtonUrl: buildShopShortUrl(workspaceId, parsedInput),
+    }
   })

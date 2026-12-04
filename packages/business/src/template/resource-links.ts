@@ -32,6 +32,8 @@ type ResourceLinkPattern = {
     | "miniApp"
     | "minigame"
     | "leaderboard"
+    | "calendar"
+    | "shop"
   /** Global regex; the match is the part of the text that changes. */
   match: RegExp
   /**
@@ -70,6 +72,10 @@ const LEADERBOARD_CODE_TOKEN_PATTERN =
   /\{\{\s*leaderboard_code:\s*(\d+)\s*\}\}/g
 const MINIGAME_CODE_TOKEN_PATTERN = /\{\{\s*minigame_code:\s*(\d+)\s*\}\}/g
 const MINI_APP_CODE_TOKEN_PATTERN = /\{\{\s*mini_app_code:\s*(\d+)\s*\}\}/g
+const APPOINTMENT_CODE_TOKEN_PATTERN =
+  /\{\{\s*appointment_code:\s*(\d+)\s*\}\}/g
+const APPOINTMENT_TOKEN_PATTERN = /\{\{\s*appointment_token:\s*(\d+)\s*\}\}/g
+const SHOP_CODE_TOKEN_PATTERN = /\{\{\s*shop_code:\s*(\d+)\s*\}\}/g
 
 /**
  * Links a flow, keyword, trigger or other copied text can hold that carry a
@@ -190,6 +196,40 @@ export const RESOURCE_LINK_PATTERNS: readonly ResourceLinkPattern[] = [
       const target = context.idMaps.miniApp?.get(id)
       return target === undefined ? null : `{{mini_app_code:${target}}}`
     },
+  },
+  {
+    // `<origin>/ap/{{appointment_code:<calendarId>}}`: the short personal
+    // booking link. Calendars install before every text that can send it.
+    kind: "calendar",
+    match: APPOINTMENT_CODE_TOKEN_PATTERN,
+    reportsUnresolved: true,
+    rewrite: ([, id], context) => {
+      const target = context.idMaps.calendar?.get(id)
+      return target === undefined ? null : `{{appointment_code:${target}}}`
+    },
+  },
+  {
+    // `<origin>/booking/picker?token={{appointment_token:<calendarId>}}`: the
+    // full personal booking link.
+    kind: "calendar",
+    match: APPOINTMENT_TOKEN_PATTERN,
+    reportsUnresolved: true,
+    rewrite: ([, id], context) => {
+      const target = context.idMaps.calendar?.get(id)
+      return target === undefined ? null : `{{appointment_token:${target}}}`
+    },
+  },
+  {
+    // `<origin>/sp/{{shop_code:<workspaceId>}}`: the short personal shop link.
+    // A send always uses its own workspace's shop; the id is rewritten so an
+    // unfilled link opens the right shop too.
+    kind: "shop",
+    match: SHOP_CODE_TOKEN_PATTERN,
+    reportsUnresolved: false,
+    rewrite: ([whole, workspaceId], context) =>
+      workspaceId === context.sourceWorkspaceId
+        ? `{{shop_code:${context.targetWorkspaceId}}}`
+        : whole,
   },
   {
     // `pl_<base62 pollId>`: the payload of a poll deep link on a channel.
