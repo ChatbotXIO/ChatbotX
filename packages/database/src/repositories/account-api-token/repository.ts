@@ -114,10 +114,12 @@ export const accountApiTokenRepository = {
   async deleteAllForUser(
     userId: string,
     tx: DatabaseClient = db,
-  ): Promise<void> {
-    await tx
+  ): Promise<string[]> {
+    const rows = await tx
       .delete(accountApiTokenModel)
       .where(eq(accountApiTokenModel.userId, userId))
+      .returning({ id: accountApiTokenModel.id })
+    return rows.map((row) => row.id)
   },
 
   /** Writes `lastUsedAt` at most once per interval, keeping the auth path read-mostly. */

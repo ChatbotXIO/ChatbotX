@@ -50,18 +50,26 @@ export const failSession = async (
       errorCode,
       ...(statuses ? { statuses } : {}),
     })
-    // A failed or denied attempt keeps the invitation retryable.
-    if (session.connectLinkId) {
-      await connectLinkService.releaseSession({
-        id: session.connectLinkId,
-        sessionId: session.id,
-      })
-    }
   } catch (err) {
     logger.error(
       { err, sessionId: session.id, provider: session.provider, errorCode },
       "connection OAuth: failed to record terminal connect-session state",
     )
+  }
+  // A failed or denied attempt keeps the invitation retryable, even when
+  // recording the failure itself threw.
+  if (session.connectLinkId) {
+    try {
+      await connectLinkService.releaseSession({
+        id: session.connectLinkId,
+        sessionId: session.id,
+      })
+    } catch (err) {
+      logger.error(
+        { err, sessionId: session.id, connectLinkId: session.connectLinkId },
+        "connection OAuth: failed to release connect link after failure",
+      )
+    }
   }
 }
 

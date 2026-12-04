@@ -110,6 +110,16 @@ describe("selectConnectLinkTargetAction outcomes", () => {
     expect(await submit()).toBe(`/connect-link/continue?error=${reason}`)
   })
 
+  test("an inProgress outcome continues without failing the in-flight session", async () => {
+    mocks.connectTargets.mockResolvedValue({
+      outcomes: [
+        { targetId: "page-1", status: "failed", reason: "inProgress" },
+      ],
+    })
+    expect(await submit()).toBe("/connect-link/continue")
+    expect(mocks.failSession).not.toHaveBeenCalled()
+  })
+
   test("terminal reasons release the link through failSession", async () => {
     mocks.connectTargets.mockResolvedValue({
       outcomes: [{ targetId: "page-1", status: "failed", reason: "unknown" }],

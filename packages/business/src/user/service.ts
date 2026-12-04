@@ -17,6 +17,7 @@ import {
   accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
+  connectLinkRepository,
   contactNoteRepository,
   conversationParticipantRepository,
   mobileRefreshTokenRepository,
@@ -333,7 +334,17 @@ class UserService extends BaseService {
         tx,
       )
       await userDeviceTokenRepository.deleteByUserId(props.userId, tx)
-      await accountApiTokenRepository.deleteAllForUser(props.userId, tx)
+      const deletedTokenIds = await accountApiTokenRepository.deleteAllForUser(
+        props.userId,
+        tx,
+      )
+      // Links issued by these tokens die with them, in the same transaction.
+      for (const tokenId of deletedTokenIds) {
+        await connectLinkRepository.revokeByIssuerCredential(
+          { issuerCredentialId: `account:${tokenId}` },
+          tx,
+        )
+      }
       await oauthAccessTokenRepository.deleteByUserId(props.userId, tx)
       await oauthConsentRepository.deleteByUserId(props.userId, tx)
       await oauthRefreshTokenRepository.deleteByUserId(props.userId, tx)

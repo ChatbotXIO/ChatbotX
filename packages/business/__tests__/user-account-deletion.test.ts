@@ -5,6 +5,7 @@ import {
   accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
+  connectLinkRepository,
   contactNoteRepository,
   conversationParticipantRepository,
   mobileRefreshTokenRepository,
@@ -34,7 +35,7 @@ const dueUser = {
 
 beforeEach(() => {
   vi.spyOn(tenantRepository, "setStatusByOwner").mockResolvedValue(undefined)
-  vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue()
+  vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue([])
   vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
   vi.useFakeTimers()
   vi.setSystemTime(new Date("2026-11-12T12:00:00.000Z"))
@@ -130,7 +131,13 @@ describe("userService.requestAccountDeletion", () => {
       "revokeAllForUser",
     ).mockResolvedValue()
     vi.spyOn(userDeviceTokenRepository, "deleteByUserId").mockResolvedValue()
-    vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue()
+    vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue([
+      "t1",
+      "t2",
+    ])
+    const revoke = vi
+      .spyOn(connectLinkRepository, "revokeByIssuerCredential")
+      .mockResolvedValue(undefined as never)
     vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
     vi.spyOn(oauthAccessTokenRepository, "deleteByUserId").mockResolvedValue(0)
     vi.spyOn(oauthConsentRepository, "deleteByUserId").mockResolvedValue(0)
@@ -158,6 +165,12 @@ describe("userService.requestAccountDeletion", () => {
       "user-1",
       transaction,
     )
+    for (const id of ["t1", "t2"]) {
+      expect(revoke).toHaveBeenCalledWith(
+        { issuerCredentialId: `account:${id}` },
+        transaction,
+      )
+    }
     // The token-row cache is busted after commit so revocation is immediate.
     expect(accountApiTokenService.invalidateForUser).toHaveBeenCalledWith(
       "user-1",
@@ -221,7 +234,9 @@ describe("userService.requestAccountDeletion", () => {
       "revokeAllForUser",
     ).mockResolvedValue()
     vi.spyOn(userDeviceTokenRepository, "deleteByUserId").mockResolvedValue()
-    vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue()
+    vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue(
+      [],
+    )
     vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
     vi.spyOn(oauthAccessTokenRepository, "deleteByUserId").mockResolvedValue(0)
     vi.spyOn(oauthConsentRepository, "deleteByUserId").mockResolvedValue(0)

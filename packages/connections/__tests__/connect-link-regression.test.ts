@@ -327,6 +327,25 @@ describe("failSession", () => {
     expect(mocks.releaseSession).not.toHaveBeenCalled()
   })
 
+  it("still releases the link when recording the failure throws", async () => {
+    mocks.connectSessionFail.mockRejectedValueOnce(new Error("db down"))
+    await expect(
+      failSession(
+        {
+          id: "s1",
+          workspaceId: "ws-1",
+          provider: "messenger",
+          connectLinkId: "link-1",
+        },
+        "providerRejected" as never,
+      ),
+    ).resolves.toBeUndefined()
+    expect(mocks.releaseSession).toHaveBeenCalledWith({
+      id: "link-1",
+      sessionId: "s1",
+    })
+  })
+
   it("releases the link so the invitation stays retryable", async () => {
     await failSession(
       {

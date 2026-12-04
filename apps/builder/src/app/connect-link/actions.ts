@@ -38,8 +38,13 @@ type ConnectFailureReason =
 
 const connectFailureReason = (
   outcomes: { status: string; reason?: string }[],
-): ConnectFailureReason => {
+): ConnectFailureReason | undefined => {
   const first = outcomes[0]
+  // Another request is already connecting this target: not a failure, and the
+  // in-flight attempt must not be failed from under it.
+  if (first?.reason === "inProgress") {
+    return
+  }
   if (first?.status === "limitReached") {
     return "limitReached"
   }
