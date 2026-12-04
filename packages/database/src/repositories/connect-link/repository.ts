@@ -201,6 +201,7 @@ export const connectLinkRepository = {
           sql`${connectLinkModel.expiresAt} <= now()`,
         ),
       )
+      .orderBy(connectLinkModel.expiresAt)
       .limit(input.limit)
   },
 
@@ -219,6 +220,8 @@ export const connectLinkRepository = {
         and(
           eq(connectLinkModel.id, input.id),
           isNull(connectLinkModel.expiredRecordedAt),
+          isNull(connectLinkModel.consumedAt),
+          isNull(connectLinkModel.revokedAt),
         ),
       )
       .returning({ id: connectLinkModel.id })

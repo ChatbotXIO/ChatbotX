@@ -184,6 +184,11 @@ const main = async (): Promise<void> => {
   // that would intercept --help and exit before commands are registered.
   const rawArgs = process.argv.slice(2)
   const readFlag = (name: string): string | undefined => {
+    const prefix = `--${name}=`
+    const inline = rawArgs.find((arg) => arg.startsWith(prefix))
+    if (inline !== undefined) {
+      return inline.slice(prefix.length)
+    }
     const idx = rawArgs.indexOf(`--${name}`)
     return idx !== -1 && idx + 1 < rawArgs.length ? rawArgs[idx + 1] : undefined
   }
@@ -197,7 +202,16 @@ const main = async (): Promise<void> => {
   let config: CliConfig
   try {
     config = getConfig(configOverrides)
-  } catch {
+  } catch (err) {
+    // Only an unset key/url is "not configured yet"; anything else (such as a
+    // malformed workspace id) must reach the user instead of vanishing.
+    if (!(err instanceof Error && err.message.startsWith("Missing API"))) {
+      process.stderr.write(
+        `${err instanceof Error ? err.message : String(err)}\n`,
+      )
+      process.exitCode = 1
+      return
+    }
     // Config not set yet — only config command will work
     await cli
       .demandCommand(1, "You need at least one command")

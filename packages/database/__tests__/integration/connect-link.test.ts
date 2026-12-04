@@ -348,4 +348,194 @@ describe.skipIf(!databaseUrl)("ConnectLink repository against Postgres", () => {
         ).resolves.toMatchObject({ id: link.id })
       }))
   })
+
+  describe("workspace scoping", () => {
+    test("findByIdForWorkspace, revoke and listByWorkspace refuse another workspace's link", () =>
+      run(async (tx) => {
+        const a = await seedWorkspace(tx)
+        const b = await seedWorkspace(tx)
+        const link = await seedLink(tx, a.workspaceId)
+
+        await expect(
+          connectLinkRepository.findByIdForWorkspace(
+            { id: link.id, workspaceId: b.workspaceId },
+            tx,
+          ),
+        ).resolves.toBeUndefined()
+        await expect(
+          connectLinkRepository.revoke(
+            { id: link.id, workspaceId: b.workspaceId },
+            tx,
+          ),
+        ).resolves.toBeUndefined()
+        await expect(
+          connectLinkRepository.listByWorkspace(
+            { workspaceId: b.workspaceId, limit: 50 },
+            tx,
+          ),
+        ).resolves.toEqual([])
+        await expect(
+          connectLinkRepository.findByIdForWorkspace(
+            { id: link.id, workspaceId: a.workspaceId },
+            tx,
+          ),
+        ).resolves.toMatchObject({ id: link.id, revokedAt: null })
+      }))
+  })
+
+  describe("expiry", () => {
+    test("recordExpiry queues a callback only when a URL is set, and only once", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const withUrl = await seedLink(tx, workspaceId, {
+          expiresAt: PAST,
+          callbackUrl: "https://agency.example/hook",
+        })
+        const withoutUrl = await seedLink(tx, workspaceId, { expiresAt: PAST })
+
+        await expect(
+          connectLinkRepository.recordExpiry({ id: withUrl.id }, tx),
+        ).resolves.toBe(true)
+        await expect(
+          connectLinkRepository.recordExpiry({ id: withUrl.id }, tx),
+        ).resolves.toBe(false)
+        await connectLinkRepository.recordExpiry({ id: withoutUrl.id }, tx)
+
+        const afterUrl = await connectLinkRepository.findById(
+          { id: withUrl.id },
+          tx,
+        )
+        const afterNoUrl = await connectLinkRepository.findById(
+          { id: withoutUrl.id },
+          tx,
+        )
+        expect(afterUrl?.callbackNextAttemptAt).toBeTruthy()
+        expect(afterNoUrl?.callbackNextAttemptAt).toBeNull()
+      }))
+
+    test("recordExpiry on a revoked or consumed link changes nothing", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const revoked = await seedLink(tx, workspaceId, {
+          expiresAt: PAST,
+          revokedAt: PAST,
+          callbackUrl: "https://agency.example/hook",
+        })
+        const consumed = await seedLink(tx, workspaceId, {
+          expiresAt: PAST,
+          consumedAt: PAST,
+          callbackUrl: "https://agency.example/hook",
+        })
+
+        await expect(
+          connectLinkRepository.recordExpiry({ id: revoked.id }, tx),
+        ).resolves.toBe(false)
+        await expect(
+          connectLinkRepository.recordExpiry({ id: consumed.id }, tx),
+        ).resolves.toBe(false)
+        const after = await connectLinkRepository.findById(
+          { id: revoked.id },
+          tx,
+        )
+        expect(after?.callbackNextAttemptAt).toBeNull()
+        expect(after?.expiredRecordedAt).toBeNull()
+      }))
+
+    test("listExpiredUnrecorded excludes consumed, revoked and unexpired links", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const due = await seedLink(tx, workspaceId, { expiresAt: PAST })
+        const consumed = await seedLink(tx, workspaceId, {
+          expiresAt: PAST,
+          consumedAt: PAST,
+        })
+        const revoked = await seedLink(tx, workspaceId, {
+          expiresAt: PAST,
+          revokedAt: PAST,
+        })
+        const live = await seedLink(tx, workspaceId)
+
+        const ids = (
+          await connectLinkRepository.listExpiredUnrecorded(
+            { limit: 100_000 },
+            tx,
+          )
+        ).map((row) => row.id)
+
+        expect(ids).toContain(due.id)
+        for (const excluded of [consumed, revoked, live]) {
+          expect(ids).not.toContain(excluded.id)
+        }
+      }))
+  })
+
+  describe("revokeByIssuerCredential", () => {
+    test("revokes pending links and leaves consumed ones alone", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const credential = `account:test-${Date.now()}-${Math.random()}`
+        const pending = await seedLink(tx, workspaceId, {
+          issuerCredentialId: credential,
+        })
+        const consumed = await seedLink(tx, workspaceId, {
+          issuerCredentialId: credential,
+          consumedAt: PAST,
+        })
+
+        await expect(
+          connectLinkRepository.revokeByIssuerCredential(
+            { issuerCredentialId: credential },
+            tx,
+          ),
+        ).resolves.toBe(1)
+
+        expect(
+          (await connectLinkRepository.findById({ id: pending.id }, tx))
+            ?.revokedAt,
+        ).toBeTruthy()
+        expect(
+          (await connectLinkRepository.findById({ id: consumed.id }, tx))
+            ?.revokedAt,
+        ).toBeNull()
+      }))
+  })
+
+  describe("claimDueCallbacks eligibility", () => {
+    test("skips delivered, given-up and URL-less links", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const base = {
+          consumedAt: PAST,
+          callbackNextAttemptAt: PAST,
+        }
+        const url = "https://agency.example/hook"
+        const eligible = await seedLink(tx, workspaceId, {
+          ...base,
+          callbackUrl: url,
+        })
+        const delivered = await seedLink(tx, workspaceId, {
+          ...base,
+          callbackUrl: url,
+          callbackDeliveredAt: PAST,
+        })
+        const gaveUp = await seedLink(tx, workspaceId, {
+          ...base,
+          callbackUrl: url,
+          callbackGaveUpAt: PAST,
+        })
+        const noUrl = await seedLink(tx, workspaceId, base)
+
+        const claimed = (
+          await connectLinkRepository.claimDueCallbacks(
+            { limit: 100_000, leaseSeconds: 120 },
+            tx,
+          )
+        ).map((row) => row.id)
+
+        expect(claimed).toContain(eligible.id)
+        for (const skipped of [delivered, gaveUp, noUrl]) {
+          expect(claimed).not.toContain(skipped.id)
+        }
+      }))
+  })
 })

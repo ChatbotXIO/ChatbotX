@@ -10,6 +10,7 @@ import {
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { issueConnectLink } from "../lib/issue-connect-link"
+import { resolveIssuer } from "../lib/resolve-issuer"
 import { toConnectLinkResource } from "../lib/to-resource"
 import {
   createConnectLinkRequest,
@@ -22,44 +23,10 @@ import {
   createdConnectLinkResource,
 } from "../schema/resource"
 
-const SYNTHETIC_ACCOUNT_CREDENTIAL_PREFIX = "account:"
-
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope([
   "channels",
   "integrations",
 ])
-
-const NUMERIC_ID = /^\d{1,20}$/
-
-/**
- * Attribution columns for the calling credential: a workspace API token (a
- * numeric row id, FK-safe), an account token (synthetic id, user recorded), or
- * a user-bound credential such as MCP OAuth or mobile (user recorded).
- */
-const resolveIssuer = (context: {
-  apiToken: { id: string }
-  user?: { id: string }
-}) => {
-  if (context.apiToken.id.startsWith(SYNTHETIC_ACCOUNT_CREDENTIAL_PREFIX)) {
-    return {
-      issuerUserId: context.user?.id ?? null,
-      issuerTokenId: null,
-      issuerCredentialId: context.apiToken.id,
-    }
-  }
-  if (NUMERIC_ID.test(context.apiToken.id)) {
-    return {
-      issuerUserId: null,
-      issuerTokenId: context.apiToken.id,
-      issuerCredentialId: null,
-    }
-  }
-  return {
-    issuerUserId: context.user?.id ?? null,
-    issuerTokenId: null,
-    issuerCredentialId: context.apiToken.id,
-  }
-}
 
 export const connectLinksPublicRouter = {
   create: workspaceTokenAuthAPI

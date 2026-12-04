@@ -13,6 +13,17 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 }
 
+const SELECT_ERROR_KEYS = {
+  limitReached: "errorLimitReached",
+  duplicated: "errorDuplicated",
+  unavailable: "errorUnavailable",
+  providerRejected: "errorProviderRejected",
+  internal: "errorInternal",
+} as const
+
+const selectErrorKey = (error: string) =>
+  SELECT_ERROR_KEYS[error as keyof typeof SELECT_ERROR_KEYS] ?? "startFailed"
+
 type Props = {
   searchParams: Promise<{ connect_error?: string; error?: string }>
 }
@@ -45,7 +56,7 @@ export default async function ConnectLinkContinuePage(props: Props) {
         >
           {error ? (
             <p className="mt-3 text-destructive text-sm" role="alert">
-              {t("startFailed")}
+              {t(selectErrorKey(error))}
             </p>
           ) : null}
           <ul className="mt-6 space-y-2">

@@ -8023,7 +8023,12 @@
     "failedDescription": "Något gick fel vid anslutningen. Försök igen.",
     "scopeMissingTitle": "Behörigheter saknas",
     "scopeMissingDescription": "Vissa begärda behörigheter godkändes inte. Försök igen och godkänn alla.",
-    "tryAgain": "Försök igen"
+    "tryAgain": "Försök igen",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

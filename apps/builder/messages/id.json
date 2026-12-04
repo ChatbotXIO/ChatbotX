@@ -8183,7 +8183,12 @@
     "failedDescription": "Terjadi kesalahan saat menghubungkan. Coba lagi.",
     "scopeMissingTitle": "Izin kurang",
     "scopeMissingDescription": "Beberapa izin yang diminta tidak disetujui. Coba lagi dan setujui semuanya.",
-    "tryAgain": "Coba lagi"
+    "tryAgain": "Coba lagi",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

@@ -1,5 +1,11 @@
-import { workspaceService } from "@chatbotx.io/business"
-import { notFoundException } from "@chatbotx.io/business/errors"
+import {
+  isWorkspaceScheduledForDeletion,
+  workspaceService,
+} from "@chatbotx.io/business"
+import {
+  conflictException,
+  notFoundException,
+} from "@chatbotx.io/business/errors"
 import { z } from "zod"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
@@ -164,7 +170,22 @@ export const workspacesPublicRouter = {
     .output(workspaceResource)
     .errors(possibleErrorsOnMutatingResource)
     .handler(async ({ context, input }) => {
-      await requireOwnedWorkspace({ id: input.id, ownerId: context.user.id })
+      const workspace = await requireOwnedWorkspace({
+        id: input.id,
+        ownerId: context.user.id,
+      })
+      const denial = await checkWorkspaceOwnerAccess({
+        ownerId: context.user.id,
+      })
+      if (denial) {
+        throw workspaceAccessDenialException(denial)
+      }
+      if (isWorkspaceScheduledForDeletion(workspace)) {
+        throw conflictException(
+          "Workspace is scheduled for deletion",
+          "workspaceScheduledForDeletion",
+        )
+      }
       return await workspaceService.update({
         id: input.id,
         data: { name: input.name },

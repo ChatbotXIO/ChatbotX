@@ -23,6 +23,10 @@ export const setConfig = (argv: ArgumentsCamelCase<ConfigSetArgs>): void => {
       ? argv.allowSelfSignedCert
       : undefined
 
+  if (typeof argv.workspace === "string" && argv.workspace.trim() === "") {
+    throw new Error("Workspace id is empty; pass a numeric id to --workspace")
+  }
+
   if (!(apiKey || apiUrl || workspace || allowSelfSignedCert !== undefined)) {
     throw new Error(
       "Provide at least one option: --apiKey, --apiUrl, --workspace, or --allowSelfSignedCert",

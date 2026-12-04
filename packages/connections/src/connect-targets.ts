@@ -90,6 +90,22 @@ const toFailureOutcome = (input: {
       reason: "alreadyConnected",
     }
   }
+  if (
+    input.err instanceof ChatbotXException &&
+    input.err.code === "connectLinkUnavailable"
+  ) {
+    // Revoked, expired or rebound while the visitor was choosing: expected.
+    logger.warn(
+      { err: input.err, targetId: input.targetId, provider: input.provider },
+      "connectTargets: connect link no longer usable",
+    )
+    return {
+      targetId: input.targetId,
+      status: "failed",
+      reason: "unknown",
+      detail: "This connect link is no longer valid.",
+    }
+  }
   const providerError = toConnectionProviderError(input.err)
   if (providerError instanceof ConnectionProviderRejectedError) {
     logger.warn(

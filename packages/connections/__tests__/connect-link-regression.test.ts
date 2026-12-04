@@ -82,7 +82,11 @@ vi.mock("@chatbotx.io/business/errors", () => ({
     error instanceof Error ? error.message : fallback,
 }))
 
-vi.mock("@chatbotx.io/database/client", () => ({ db: {} }))
+vi.mock("@chatbotx.io/database/client", () => ({
+  db: {},
+  isUniqueViolationError: () => false,
+  toLoggableDatabaseError: (err: unknown) => err,
+}))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   connectionRepository: {
     findByProviderSourceId: mocks.findByProviderSourceId,
@@ -278,6 +282,36 @@ describe("connectTargets with connectLinkId", () => {
     expect(mocks.recordResults).toHaveBeenCalledWith(
       expect.objectContaining({ resultConnectionIds: [] }),
     )
+  })
+})
+
+describe("connectTargets when the link is revoked mid-selection", () => {
+  it("reports a failed outcome and logs a warning, not an error", async () => {
+    const { logger } = await import("../src/logger")
+    mocks.findByIdForWorkspace.mockResolvedValue({
+      ...session,
+      connectLinkId: "link-1",
+      encryptedAuth: await encryptCandidates(),
+    })
+    mocks.connectAndPersist.mockRejectedValue(
+      new MockChatbotXException("gone", "connectLinkUnavailable"),
+    )
+
+    const result = await connectTargets({
+      sessionId: session.id,
+      workspaceId: session.workspaceId,
+      targetIds: ["page-1"],
+    })
+
+    expect(result.outcomes).toEqual([
+      expect.objectContaining({
+        targetId: "page-1",
+        status: "failed",
+        reason: "unknown",
+      }),
+    ])
+    expect(logger.warn).toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 })
 

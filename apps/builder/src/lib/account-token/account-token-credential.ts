@@ -28,7 +28,7 @@ export type AccountPrincipal = {
 
 /**
  * Resolves a `cbx_acc_` bearer to its live user. Fails closed: an unknown,
- * expired or revoked token, a deleted account, or a blocked account is the
+ * expired or revoked token, or an account with a pending deletion request is the
  * same 401 so token state is not revealed.
  */
 export const authenticateAccountBearer = async (

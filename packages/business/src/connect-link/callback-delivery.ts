@@ -6,9 +6,13 @@ import { checkSsrfSafety } from "../net/ssrf-guard"
 import { connectLinkService, deriveConnectLinkStatus } from "./service"
 
 /**
+ * Connect-link callback delivery and the expiry sweep.
+ *
  * Node-only (undici). Deliberately NOT re-exported from `./index`: import it
  * from `@chatbotx.io/business/connect-link/callback-delivery` in worker code
- * only (AGENTS.md invariant 25).
+ * only (AGENTS.md invariant 25). Workspace-scoped work honors invariant 15 via
+ * `isBlocked`: a blocked owner is a bare skip, so the row is retried once its
+ * lease lapses and never dead-letters.
  */
 
 export const CALLBACK_MAX_ATTEMPTS = 8
@@ -34,7 +38,7 @@ export type ConnectLinkCallbackEvent = {
   occurredAt: string
 }
 
-/** Stable across retries: one terminal event per link. */
+/** One terminal event per link; `eventId` is stable across retries, `occurredAt` is not. */
 export const buildCallbackEvent = (
   link: ConnectLinkModel,
 ): ConnectLinkCallbackEvent | null => {
@@ -170,15 +174,15 @@ export const deliverDueConnectLinkCallbacks = async (input: {
   })
   const totals = { delivered: 0, retried: 0, gaveUp: 0 }
   for (const link of claimed) {
-    if (await input.isBlocked?.(link.workspaceId)) {
-      continue
-    }
-    // Deliveries run one after another; keep this row's claim alive.
-    await connectLinkRepository.extendCallbackLease({
-      id: link.id,
-      leaseSeconds: LEASE_SECONDS,
-    })
     try {
+      if (await input.isBlocked?.(link.workspaceId)) {
+        continue
+      }
+      // Deliveries run one after another; keep this row's claim alive.
+      await connectLinkRepository.extendCallbackLease({
+        id: link.id,
+        leaseSeconds: LEASE_SECONDS,
+      })
       const outcome = await deliverOne(link)
       if (outcome === "delivered") {
         await connectLinkRepository.markCallbackDelivered({ id: link.id })
@@ -232,14 +236,24 @@ export const sweepConnectLinks = async (): Promise<{
     limit: EXPIRY_BATCH,
   })
   let expired = 0
+  let failed = 0
   for (const link of due) {
-    if (await connectLinkRepository.recordExpiry({ id: link.id })) {
-      expired += 1
+    // One poison row must not stall the rest of the sweep or the purge.
+    try {
+      if (await connectLinkRepository.recordExpiry({ id: link.id })) {
+        expired += 1
+      }
+    } catch (err) {
+      failed += 1
+      logger.error({ err, linkId: link.id }, "connect link expiry failed")
     }
   }
   const purged = await connectLinkRepository.purgeFinished({
     olderThanDays: RETENTION_DAYS,
     limit: PURGE_LIMIT,
   })
+  if (failed > 0) {
+    logger.warn({ failed, expired }, "connect link sweep had failures")
+  }
   return { expired, purged }
 }

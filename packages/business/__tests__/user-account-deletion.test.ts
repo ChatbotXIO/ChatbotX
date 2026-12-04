@@ -34,6 +34,8 @@ const dueUser = {
 
 beforeEach(() => {
   vi.spyOn(tenantRepository, "setStatusByOwner").mockResolvedValue(undefined)
+  vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue()
+  vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
   vi.useFakeTimers()
   vi.setSystemTime(new Date("2026-11-12T12:00:00.000Z"))
 })

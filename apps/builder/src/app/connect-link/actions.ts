@@ -5,7 +5,7 @@ import {
   workspaceService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
-import { connectionService } from "@chatbotx.io/connections"
+import { connectionService, failSession } from "@chatbotx.io/connections"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { z } from "zod"
@@ -28,6 +28,32 @@ const tokenSchema = z.string().regex(LINK_TOKEN_PATTERN)
 const targetIdSchema = z.string().min(1).max(500)
 
 const CONTINUE_PATH = "/connect-link/continue"
+
+type ConnectFailureReason =
+  | "limitReached"
+  | "duplicated"
+  | "unavailable"
+  | "providerRejected"
+  | "internal"
+
+const connectFailureReason = (
+  outcomes: { status: string; reason?: string }[],
+): ConnectFailureReason => {
+  const first = outcomes[0]
+  if (first?.status === "limitReached") {
+    return "limitReached"
+  }
+  if (first?.status === "duplicated") {
+    return "duplicated"
+  }
+  if (first?.reason === "providerRejected") {
+    return "providerRejected"
+  }
+  if (first?.reason === "internalError") {
+    return "internal"
+  }
+  return "unavailable"
+}
 
 /** Starts the authorization. A failure goes back to the landing page, never a stack trace. */
 export async function startConnectLinkAction(formData: FormData) {
@@ -107,13 +133,20 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
   if (!(await isLinkStillUsable(state.link))) {
     redirect(`${CONTINUE_PATH}?error=unavailable`)
   }
+  let failureReason: ConnectFailureReason | undefined
   try {
-    await connectionService.connectTargets({
+    const result = await connectionService.connectTargets({
       sessionId: state.session.id,
       workspaceId: state.link.workspaceId,
       targetIds: [parsed.data],
       actorUserId: state.link.issuerUserId,
     })
+    if (
+      !result.outcomes.some((outcome) => outcome.status === "connected") &&
+      result.outcomes.length > 0
+    ) {
+      failureReason = connectFailureReason(result.outcomes)
+    }
   } catch (err) {
     if (err instanceof ChatbotXException) {
       logger.warn({ err, linkId: state.link.id }, "connect link target failed")
@@ -121,6 +154,17 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
       logger.error({ err, linkId: state.link.id }, "connect link target failed")
     }
     redirect(`${CONTINUE_PATH}?error=unavailable`)
+  }
+  if (failureReason) {
+    // Terminal reasons release the link so the visitor is not stuck on a
+    // picker that can never succeed.
+    if (failureReason === "unavailable" || failureReason === "limitReached") {
+      await failSession(
+        state.session,
+        failureReason === "limitReached" ? "quota_exceeded" : "expired",
+      )
+    }
+    redirect(`${CONTINUE_PATH}?error=${failureReason}`)
   }
   redirect(CONTINUE_PATH)
 }

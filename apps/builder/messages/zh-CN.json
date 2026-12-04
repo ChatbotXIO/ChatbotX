@@ -8023,7 +8023,12 @@
     "failedDescription": "连接时出现问题，请重试。",
     "scopeMissingTitle": "缺少权限",
     "scopeMissingDescription": "部分请求的权限未获批准，请重试并批准全部权限。",
-    "tryAgain": "重试"
+    "tryAgain": "重试",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

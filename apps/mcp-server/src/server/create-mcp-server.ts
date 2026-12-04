@@ -39,21 +39,6 @@ import {
   META_TOOLS,
 } from "./meta-tools"
 
-const OPENAI_SECURITY_SCHEMES = [{ type: "oauth2" }]
-
-/**
- * Catalog access for the OpenAI profile: the reviewed tools cover a fraction
- * of the API, so `search_tools` + `call_tool` reach the rest. `get_guide` is
- * excluded because the profile serves its own.
- */
-const OPENAI_META_TOOLS = META_TOOLS.filter(
-  (tool) => tool.name !== "get_guide",
-).map((tool) => ({
-  ...tool,
-  securitySchemes: OPENAI_SECURITY_SCHEMES,
-  _meta: { securitySchemes: OPENAI_SECURITY_SCHEMES },
-}))
-
 export type McpProfile = "default" | "openai" | "claude"
 
 export type CreateMcpServerOptions = {
@@ -192,10 +177,7 @@ export const createMcpServer = (
     mcpServer.server.setRequestHandler(ListToolsRequestSchema, async () => {
       await refreshOpenApiSpecIfStale()
       return {
-        tools: [
-          ...listOpenAiTools(await introspectCaller(getCredentials())),
-          ...OPENAI_META_TOOLS,
-        ],
+        tools: listOpenAiTools(await introspectCaller(getCredentials())),
       }
     })
     mcpServer.server.setRequestHandler(
@@ -206,18 +188,11 @@ export const createMcpServer = (
         if (name === "get_guide") {
           return handleOpenAiGuide(toolArgs)
         }
-        if (name === "search_tools") {
-          await refreshOpenApiSpecIfStale()
-          return handleSearchTools(toolArgs)
-        }
         const credentials = getCredentials()
         if (!credentials) {
           return errorResult(NO_CREDENTIAL_MESSAGE)
         }
         await refreshOpenApiSpecIfStale()
-        if (name === "call_tool") {
-          return await handleCallTool(toolArgs, credentials)
-        }
         return await executeOpenAiTool(name, toolArgs, credentials)
       },
     )

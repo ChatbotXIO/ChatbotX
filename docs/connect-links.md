@@ -106,8 +106,9 @@ same `issueConnectLink` function (invariant 23).
 3. Provider consent, then `/connect-link/continue`: a picker for the one
    account (or an error / retry), then a neutral completion state.
 
-Landing, start and select are IP-rate-limited. The pages send
-`Referrer-Policy: no-referrer` and `noindex`.
+Landing, start and select are IP-rate-limited. The pages carry
+`<meta name="referrer" content="no-referrer">` and a `noindex` robots `<meta>`
+tag (page metadata, not response headers).
 
 ### Concurrency and exactly-once
 
@@ -146,19 +147,24 @@ not followed, 10 s timeout.
 Headers: `x-chatbotx-event-id` (`{linkId}:{connected|expired}`, identical on
 every retry), `x-chatbotx-timestamp`, `x-chatbotx-signature` =
 `sha256=` HMAC-SHA256 over `{timestamp}.{body}` keyed by `callbackSecret`.
-Retries back off exponentially (30 s doubling, capped at 6 h) for 8 attempts,
-then stop. The claim lease is renewed before each delivery. An unresolvable or
+Delivery makes 8 attempts in total, waiting 60 s, 2 min, 4 min and so on,
+doubling up to about 64 min before the last attempt; the 6 h cap is never
+reached by those 8 attempts. A blocked/frozen workspace is a bare return
+(invariant 15): the row is retried once its lease lapses. The claim lease is
+renewed before each delivery. An unresolvable or
 blocked host is retried (a transient DNS failure must not drop the event) but
 never POSTed to; IPv6-only hosts are not supported (A lookup only).
 
 Receivers should verify the HMAC in constant time, reject timestamps older
-than about 5 minutes, and dedupe on `x-chatbotx-event-id`. A blocked/frozen workspace is a bare return (invariant 15). Delivery
-is at-least-once: dedupe on `eventId`.
+than about 5 minutes, and dedupe on `x-chatbotx-event-id` (delivery is
+at-least-once).
 
 ### Retention
 
-Finished links (consumed, revoked or expired, with their callback delivered or
-abandoned) are deleted 90 days after the event. Status stays pollable until
+Finished links are deleted 90 days after the event, measured from
+`COALESCE(consumedAt, revokedAt, expiresAt)`. A consumed or expired link waits
+for its callback to be delivered or abandoned; a revoked link is purged without
+waiting for its callback. Status stays pollable until
 then. Workspace deletion cascades (`ConnectLink.workspaceId` is indexed).
 
 ## Provider inventory

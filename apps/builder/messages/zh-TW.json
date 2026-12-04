@@ -8229,7 +8229,12 @@
     "failedDescription": "連結時發生問題，請重試。",
     "scopeMissingTitle": "缺少權限",
     "scopeMissingDescription": "部分要求的權限未獲核准，請重試並核准全部權限。",
-    "tryAgain": "重試"
+    "tryAgain": "重試",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

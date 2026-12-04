@@ -282,6 +282,22 @@ describe("deliverDueConnectLinkCallbacks", () => {
     expect(mocks.markCallbackDelivered).toHaveBeenCalledWith({ id: "link-1" })
   })
 
+  test("a throwing isBlocked on one row does not stall the next row", async () => {
+    mocks.claimDueCallbacks.mockResolvedValue([
+      { ...due, id: "bad" },
+      { ...due, id: "good" },
+    ])
+    mocks.pinnedPost.mockResolvedValue({ status: 204 })
+    const isBlocked = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("lookup failed"))
+      .mockResolvedValueOnce(false)
+    const totals = await deliverDueConnectLinkCallbacks({ isBlocked })
+    expect(totals.retried).toBe(1)
+    expect(totals.delivered).toBe(1)
+    expect(mocks.markCallbackDelivered).toHaveBeenCalledWith({ id: "good" })
+  })
+
   test("retries a failing endpoint with the same event id", async () => {
     mocks.pinnedPost.mockResolvedValue({ status: 500 })
     const totals = await deliverDueConnectLinkCallbacks({})
@@ -350,6 +366,19 @@ describe("sweepConnectLinks", () => {
     mocks.recordExpiry.mockResolvedValueOnce(true).mockResolvedValueOnce(false)
     const result = await sweepConnectLinks()
     expect(result.expired).toBe(1)
+  })
+
+  test("a throwing recordExpiry does not stop later rows or the purge", async () => {
+    mocks.purgeFinished.mockClear()
+    mocks.recordExpiry.mockReset()
+    mocks.listExpiredUnrecorded.mockResolvedValue([{ id: "a" }, { id: "b" }])
+    mocks.recordExpiry
+      .mockRejectedValueOnce(new Error("poison row"))
+      .mockResolvedValueOnce(true)
+    const result = await sweepConnectLinks()
+    expect(result.expired).toBe(1)
+    expect(mocks.recordExpiry).toHaveBeenCalledTimes(2)
+    expect(mocks.purgeFinished).toHaveBeenCalledTimes(1)
   })
 })
 

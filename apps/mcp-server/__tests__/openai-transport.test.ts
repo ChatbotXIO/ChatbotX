@@ -183,7 +183,7 @@ describe("OpenAI transport sessions", () => {
     return id
   }
 
-  test("lists the reviewed tools plus catalog access and DELETE closes the session", async () => {
+  test("lists exactly the fixed tools and DELETE closes the session", async () => {
     const id = await start()
     const list = await post(
       { ...bearer, "Mcp-Protocol-Version": "2025-06-18", "Mcp-Session-Id": id },
@@ -191,8 +191,7 @@ describe("OpenAI transport sessions", () => {
     )
     const text = await list.text()
     expect(text).toContain("contacts_send_message")
-    expect(text).toContain("search_tools")
-    expect(text).toContain("call_tool")
+    expect(text).not.toContain("search_tools")
     const del = await fetch(`${base}/openai`, {
       headers: {
         ...bearer,
