@@ -77,7 +77,10 @@ share `startsWithStepType` (`packages/business/src/flow/filters.ts`), so:
 - it implies active flows only (the gate refuses inactive ones);
 - with `inboxId`, the server also keeps only flows whose template belongs to
   that inbox's WhatsApp number or Messenger page and is `APPROVED`, so clients
-  that cannot read flow nodes (mobile) get a list the gate will accept.
+  that cannot read flow nodes (mobile) get a list the send will actually
+  deliver. The front gate (`assertManualSendWindowOpen`) only checks the first
+  step type; template ownership and `APPROVED` are enforced by the worker at
+  send time.
 
 Without the flag the list keeps its looser behavior (draft or published, any
 step), which broadcasts and agents rely on.

@@ -1,4 +1,5 @@
 import { type DatabaseClient, db } from "../../client"
+import type { WhatsappTemplateStatus } from "../../partials"
 
 export const whatsappMessageTemplateRepository = {
   /**
@@ -9,7 +10,7 @@ export const whatsappMessageTemplateRepository = {
    * (e.g. `APPROVED`).
    */
   async listIdsByIntegration(
-    input: { integrationWhatsappId: string; status?: string },
+    input: { integrationWhatsappId: string; status?: WhatsappTemplateStatus },
     tx: DatabaseClient = db,
   ): Promise<string[]> {
     const templates = await tx.query.whatsappMessageTemplateModel.findMany({

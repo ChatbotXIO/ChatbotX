@@ -249,6 +249,34 @@ describe("flow filters", () => {
       expect(filterFlowsByTemplateIds([flow], ["other"], open)).toEqual([])
     })
 
+    test("Messenger template step: published version, first step only", () => {
+      const MSG = stepTypes.enum.sendMessengerTemplateMessage
+      const published = versioned("pub", [
+        { steps: [{ stepType: MSG, template: { id: "t1" } }], isLatest: true },
+      ])
+      const draftOnly = versioned("draft", [
+        {
+          steps: [{ stepType: MSG, template: { id: "t1" } }],
+          isDraft: true,
+          isLatest: false,
+        },
+      ])
+      const notFirst = versioned("late", [
+        {
+          steps: [
+            { stepType: "sendText" },
+            { stepType: MSG, template: { id: "t1" } },
+          ],
+          isLatest: true,
+        },
+      ])
+      const flows = [published, draftOnly, notFirst]
+      expect(
+        filterFlowsByTemplateIds(flows, ["t1"], open, MSG).map((f) => f.id),
+      ).toEqual(["pub"])
+      expect(filterFlowsByTemplateIds(flows, ["other"], open, MSG)).toEqual([])
+    })
+
     test("startsWithStepType honours nodeId and aliases", () => {
       const nodes = [
         {

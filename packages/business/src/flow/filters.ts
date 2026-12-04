@@ -121,12 +121,13 @@ export function filterFlowsByTemplateIds<T extends FlowWithNodeVersions>(
   }
 
   const templateStepTypes = resolveStepTypeMatches(stepType)
+  const templateIdSet = new Set(templateIds)
   const isTemplateStepBound = (step: StepWithTemplate | undefined): boolean => {
     if (!templateStepTypes.includes(step?.stepType ?? "")) {
       return false
     }
     const templateId = step?.template?.id
-    return typeof templateId === "string" && templateIds.includes(templateId)
+    return typeof templateId === "string" && templateIdSet.has(templateId)
   }
 
   if (options.sendableWhenClosed) {

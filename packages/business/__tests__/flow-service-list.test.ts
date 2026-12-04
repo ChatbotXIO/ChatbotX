@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   findIntegration: vi.fn(),
   findIntegrationByInbox: vi.fn(),
   listTemplateIds: vi.fn(),
-  findMessengerByInbox: vi.fn(),
   listMessengerTemplateIds: vi.fn(),
   filterOptions: [] as unknown[],
 }))
@@ -26,11 +25,8 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   whatsappMessageTemplateRepository: {
     listIdsByIntegration: mocks.listTemplateIds,
   },
-  integrationMessengerRepository: {
-    findWorkspaceIntegrationByInboxId: mocks.findMessengerByInbox,
-  },
   messengerMessageTemplateRepository: {
-    listIdsByIntegration: mocks.listMessengerTemplateIds,
+    listIdsByInbox: mocks.listMessengerTemplateIds,
   },
 }))
 vi.mock("@chatbotx.io/database/partials", () => ({ rootFolderId: "0" }))
@@ -280,7 +276,6 @@ describe("flowService.list", () => {
         flow("1", true, "t-1"),
         flow("2", true, "t-2"),
       ])
-      mocks.findMessengerByInbox.mockResolvedValue({ id: "5" })
       mocks.listMessengerTemplateIds.mockResolvedValue(["t-2"])
 
       const result = await flowService.list({
@@ -289,12 +284,9 @@ describe("flowService.list", () => {
         inboxId: "7",
       })
 
-      expect(mocks.findMessengerByInbox).toHaveBeenCalledWith({
+      expect(mocks.listMessengerTemplateIds).toHaveBeenCalledWith({
         workspaceId: "ws-1",
         inboxId: "7",
-      })
-      expect(mocks.listMessengerTemplateIds).toHaveBeenCalledWith({
-        integrationMessengerId: "5",
         status: undefined,
       })
       expect(result.data.map((item) => item.id)).toEqual(["2"])
@@ -302,7 +294,7 @@ describe("flowService.list", () => {
 
     test("an inbox that is not a Messenger page matches nothing", async () => {
       mocks.listWithVersions.mockResolvedValue([flow("1", true, "t-1")])
-      mocks.findMessengerByInbox.mockResolvedValue(null)
+      mocks.listMessengerTemplateIds.mockResolvedValue([])
 
       const result = await flowService.list({
         workspaceId: "ws-1",
@@ -311,12 +303,10 @@ describe("flowService.list", () => {
       })
 
       expect(result.data).toEqual([])
-      expect(mocks.listMessengerTemplateIds).not.toHaveBeenCalled()
     })
 
     test("asks for APPROVED templates only with sendableWhenClosed", async () => {
       mocks.listWithVersions.mockResolvedValue([flow("1", true, "t-1")])
-      mocks.findMessengerByInbox.mockResolvedValue({ id: "5" })
       mocks.listMessengerTemplateIds.mockResolvedValue(["t-1"])
 
       await flowService.list({
@@ -327,7 +317,8 @@ describe("flowService.list", () => {
       })
 
       expect(mocks.listMessengerTemplateIds).toHaveBeenCalledWith({
-        integrationMessengerId: "5",
+        workspaceId: "ws-1",
+        inboxId: "7",
         status: "APPROVED",
       })
     })
@@ -345,7 +336,6 @@ describe("flowService.list", () => {
     })
 
     expect(result.data.map((item) => item.id)).toEqual(["1"])
-    expect(mocks.findMessengerByInbox).not.toHaveBeenCalled()
     expect(mocks.listMessengerTemplateIds).not.toHaveBeenCalled()
   })
 
