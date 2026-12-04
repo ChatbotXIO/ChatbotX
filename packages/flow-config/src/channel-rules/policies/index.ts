@@ -49,6 +49,14 @@ export const isNativeButtonType = (
 ): boolean =>
   getChannelFlowPolicy(channel)?.nativeButtonTypes.includes(buttonType) ?? false
 
+/**
+ * Whether the builder offers adding node quick replies on this channel (Zalo
+ * OA and Zalo personal do not). True for an unknown channel.
+ */
+export const channelOffersQuickReplies = (
+  channel: string | null | undefined,
+): boolean => getChannelFlowPolicy(channel)?.quickReplies ?? true
+
 export {
   type ButtonContainer,
   type ButtonStyleSupport,

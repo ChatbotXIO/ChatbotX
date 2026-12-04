@@ -11,6 +11,8 @@ export const zaloFlowPolicy = defineChannelFlowPolicy({
     text: 2000,
   },
   textFormatting: null,
+  // The builder does not offer node quick replies on this channel.
+  quickReplies: false,
   nativeButtonTypes: [buttonTypes.enum.callPhoneNumber],
   supported: [
     stepTypes.enum.sendText,

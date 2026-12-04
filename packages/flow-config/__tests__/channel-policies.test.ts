@@ -2,7 +2,10 @@ import { channelTypes } from "@chatbotx.io/utils/channel"
 import { describe, expect, test } from "vitest"
 import { refineStepsByChannel } from "../src/channel-rules/channel-step-refinement"
 import { resolveMediaStepSupport } from "../src/channel-rules/media-step-rules"
-import { CHANNEL_FLOW_POLICIES } from "../src/channel-rules/policies"
+import {
+  CHANNEL_FLOW_POLICIES,
+  channelOffersQuickReplies,
+} from "../src/channel-rules/policies"
 import { resolveSendTextLengthLimits } from "../src/channel-rules/send-text-length-rules"
 import {
   type SendMessageNodeSchema,
@@ -228,5 +231,28 @@ describe("channel flow policies", () => {
     })
 
     expect(collectIssues(node)).toEqual([])
+  })
+})
+
+describe("channelOffersQuickReplies", () => {
+  test("is false for Zalo OA and Zalo personal", () => {
+    expect(channelOffersQuickReplies(channelTypes.enum.zalo)).toBe(false)
+    expect(channelOffersQuickReplies(channelTypes.enum.zaloPersonal)).toBe(
+      false,
+    )
+  })
+
+  test("is true for every other channel and for an unknown one", () => {
+    for (const channel of channelTypes.options) {
+      if (
+        channel === channelTypes.enum.zalo ||
+        channel === channelTypes.enum.zaloPersonal
+      ) {
+        continue
+      }
+      expect(channelOffersQuickReplies(channel)).toBe(true)
+    }
+    expect(channelOffersQuickReplies(undefined)).toBe(true)
+    expect(channelOffersQuickReplies("legacy-channel")).toBe(true)
   })
 })

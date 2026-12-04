@@ -253,6 +253,13 @@ export type ChannelFlowPolicy = {
    * channel without notes, where publish refuses `asNote`.
    */
   mediaNotes: readonly MediaNoteStepType[]
+  /**
+   * Whether the builder offers node quick replies on this channel. False hides
+   * the "Quick reply" button in the node editor; quick replies already saved on
+   * a node stay visible there so they can be removed. Informational: it never
+   * gates publish or sending.
+   */
+  quickReplies: boolean
   quickRepliesShareButtonSlots: boolean
   /**
    * Button types the channel renders as a native control on step and card
@@ -293,6 +300,7 @@ export type MediaNoteStepType = (typeof mediaNoteStepTypes)[number]
 type ChannelFlowPolicyDefinition = {
   limits: ChannelFlowPolicy["limits"]
   mediaNotes?: readonly MediaNoteStepType[]
+  quickReplies?: boolean
   quickRepliesShareButtonSlots?: boolean
   nativeButtonTypes?: readonly ButtonType[]
   buttonStyles?: ButtonStyleSupport
@@ -330,6 +338,7 @@ export const defineChannelFlowPolicy = (
   return {
     limits: definition.limits,
     mediaNotes: definition.mediaNotes ?? [],
+    quickReplies: definition.quickReplies ?? true,
     quickRepliesShareButtonSlots:
       definition.quickRepliesShareButtonSlots ?? false,
     nativeButtonTypes: definition.nativeButtonTypes ?? [],
