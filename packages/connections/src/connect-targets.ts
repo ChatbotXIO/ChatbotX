@@ -423,9 +423,9 @@ export const connectTargets = async (input: {
       { err, sessionId: session.id, connectionIds },
       "connectTargets: failed to record collected results",
     )
-    if (!flowFailed) {
-      throw err
-    }
+    // The connections are already committed: report their real outcomes
+    // instead of failing a connect that succeeded. The session row keeps the
+    // stale state, which the logged error above lets operators reconcile.
   }
   if (flowFailed) {
     throw flowError

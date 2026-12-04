@@ -361,7 +361,7 @@ describe("deliverDueConnectLinkCallbacks", () => {
     expect(totals.gaveUp).toBe(0)
   })
 
-  test("a row whose secret cannot be decrypted is given up and the batch continues", async () => {
+  test("a row whose secret cannot be read is retried and the batch continues", async () => {
     const { encryptUtils } = await import("@chatbotx.io/encryption")
     vi.mocked(encryptUtils.decryptObject).mockRejectedValueOnce(
       new Error("bad ciphertext"),
@@ -369,10 +369,11 @@ describe("deliverDueConnectLinkCallbacks", () => {
     mocks.claimDueCallbacks.mockResolvedValue([due, { ...due, id: "link-2" }])
     mocks.pinnedPost.mockResolvedValue({ status: 204 })
     const totals = await deliverDueConnectLinkCallbacks({})
-    expect(totals.gaveUp).toBe(1)
+    expect(totals.retried).toBe(1)
+    expect(totals.gaveUp).toBe(0)
     expect(totals.delivered).toBe(1)
     expect(mocks.recordCallbackFailure).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "link-1", giveUp: true }),
+      expect.objectContaining({ id: "link-1", giveUp: false }),
     )
     expect(mocks.markCallbackDelivered).toHaveBeenCalledWith({ id: "link-2" })
   })

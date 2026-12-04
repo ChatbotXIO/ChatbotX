@@ -13,6 +13,7 @@ import { oo } from "@orpc/openapi"
 import { ORPCError, onError, ValidationError } from "@orpc/server"
 import { ActionValidationError } from "next-safe-action"
 import { z } from "zod"
+import { assertAccountScope } from "@/lib/account-token/require-account-scope"
 import { logger } from "./lib/log"
 import type { OperationObjectWithMcp } from "./lib/orpc/mcp-annotations"
 import {
@@ -232,11 +233,7 @@ export const workspaceTokenAuthAPIForScope = (
  */
 const requireAccountScope = (scope: AccountApiTokenScope) =>
   base.middleware(async ({ context, next }) => {
-    if (!context.accountToken?.scopes.includes(scope)) {
-      throw new ORPCError("FORBIDDEN", {
-        message: `Token is not authorized for the '${scope}' scope`,
-      })
-    }
+    assertAccountScope(context.accountToken, scope)
     return await next()
   })
 

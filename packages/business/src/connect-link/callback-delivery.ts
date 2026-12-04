@@ -105,8 +105,13 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
   try {
     secret = await connectLinkService.readCallbackSecret(link)
   } catch (err) {
-    logger.error({ err, linkId: link.id }, "connect link secret unreadable")
-    return "gaveUp"
+    // May be a transient key/KMS failure: retry with backoff (attempts are
+    // capped by the caller) rather than dropping the terminal event.
+    logger.error(
+      { err, linkId: link.id },
+      "connect link secret unreadable; will retry",
+    )
+    return "retry"
   }
   if (!(event && link.callbackUrl && secret)) {
     logger.warn(

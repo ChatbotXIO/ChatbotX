@@ -135,7 +135,15 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
   if (state.kind !== "selecting") {
     redirect(CONTINUE_PATH)
   }
-  if (!(await isLinkStillUsable(state.link))) {
+  let linkUsable: boolean
+  try {
+    linkUsable = await isLinkStillUsable(state.link)
+  } catch (err) {
+    // A lookup failure is transient: do not fail the session, let the visitor retry.
+    logger.error({ err, linkId: state.link.id }, "connect link recheck failed")
+    redirect(`${CONTINUE_PATH}?error=unavailable`)
+  }
+  if (!linkUsable) {
     logger.warn(
       { linkId: state.link.id, workspaceId: state.link.workspaceId },
       "connect link no longer usable at commit; failing its session",

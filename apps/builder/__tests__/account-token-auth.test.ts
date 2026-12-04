@@ -101,7 +101,7 @@ const accountToken = (permission: "full" | "read_only" = "full") => ({
   id: "tok-1",
   userId: "u1",
   permission,
-  scopes: ["provisioning"],
+  scopes: ["workspaces:provision"],
   expiresAt: null,
 })
 
