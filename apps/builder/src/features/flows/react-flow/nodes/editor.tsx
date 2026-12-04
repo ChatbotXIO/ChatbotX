@@ -2,6 +2,7 @@ import type { FlowNode, NodeType, StepType } from "@chatbotx.io/flow-config"
 import {
   buttonStepDefaultFn,
   buttonTypes,
+  channelOffersQuickReplies,
   disabledCopyActionTypes,
   hiddenActionsStepTypes,
   MAX_QUICK_REPLIES,
@@ -105,6 +106,9 @@ const replaceIds = (data: unknown): unknown => {
 const NodeEditorQuickReplies = ({ nodeId }: { nodeId: string }) => {
   const t = useTranslations()
   const { control } = useFormContext()
+  // Zalo OA and Zalo personal hide the add button; quick replies already on
+  // the node stay listed so they can be removed.
+  const channel = useWatch({ control, name: "beforeStep.channel" })
 
   const {
     fields: quickReplies,
@@ -145,26 +149,27 @@ const NodeEditorQuickReplies = ({ nodeId }: { nodeId: string }) => {
           ))}
         </SortableContent>
       </Sortable>
-      {quickReplies.length < MAX_QUICK_REPLIES ? (
-        <Button
-          onClick={() =>
-            appendQuickReply(
-              buttonStepDefaultFn({
-                label: `${t("fields.quickReply.label")} #${quickReplies.length + 1}`,
-              }),
-            )
-          }
-          type="button"
-          variant="dashed"
-        >
-          <PlusIcon />
-          {t("fields.quickReply.label")}
-        </Button>
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          {t("flows.quickReplies.limitReached", { max: MAX_QUICK_REPLIES })}
-        </p>
-      )}
+      {channelOffersQuickReplies(channel) &&
+        (quickReplies.length < MAX_QUICK_REPLIES ? (
+          <Button
+            onClick={() =>
+              appendQuickReply(
+                buttonStepDefaultFn({
+                  label: `${t("fields.quickReply.label")} #${quickReplies.length + 1}`,
+                }),
+              )
+            }
+            type="button"
+            variant="dashed"
+          >
+            <PlusIcon />
+            {t("fields.quickReply.label")}
+          </Button>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {t("flows.quickReplies.limitReached", { max: MAX_QUICK_REPLIES })}
+          </p>
+        ))}
       {quickReplies.length > 0 && <QuickReplySettingsDialog />}
       <QuickReplySettingsEdgeSyncs
         hasQuickReplies={quickReplies.length > 0}
