@@ -33,8 +33,8 @@ import {
   LockedGuard,
   UndeletableGuard,
 } from "@/features/templates/components/lock-context"
-import { useTenantSettings } from "@/features/tenant"
 import { useClipboard } from "@/hooks/use-clipboard"
+import { buildShortLinkUrl } from "@/lib/short-link"
 import { updateAppointmentCalendarActiveAction } from "../actions/update-appointment-calendar-active.action"
 import type { AppointmentCalendarListItem } from "../schema/resource"
 
@@ -71,6 +71,11 @@ function ActiveCell({
   )
 }
 
+/**
+ * Copies the calendar's short personal booking link,
+ * `<short origin>/ap/{{appointment_code:<id>}}`: filled per contact when a
+ * flow sends it, it opens the booking picker signed for that contact.
+ */
 function CopyCalendarLinkMenuItem({
   calendar,
   label,
@@ -78,12 +83,12 @@ function CopyCalendarLinkMenuItem({
   calendar: AppointmentCalendarListItem
   label: string
 }) {
-  const { appUrl } = useTenantSettings()
   const { handleCopy } = useClipboard()
-  const url = `${appUrl}/booking/${calendar.publicLinkSlug}`
 
   return (
-    <DropdownMenuItem onClick={() => handleCopy(url)}>
+    <DropdownMenuItem
+      onClick={() => handleCopy(buildShortLinkUrl("appointment", calendar.id))}
+    >
       <LinkIcon />
       {label}
     </DropdownMenuItem>
@@ -187,7 +192,7 @@ export function getAppointmentCalendarColumns({
           <DropdownMenuContent align="end">
             <CopyCalendarLinkMenuItem
               calendar={row.original}
-              label={t("actions.copyUrl")}
+              label={t("publicLinks.copyShortLink")}
             />
             <LockedGuard resourceId={row.original.id}>
               {(locked) => (

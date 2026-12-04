@@ -128,6 +128,7 @@ describe("GET /v1/appointment-calendars", () => {
           id: "cal-1",
           publicLinkSlug: "sales",
           publicUrl: "https://tenant.example/booking/sales",
+          shortUrl: "http://localhost:3123/ap/{{appointment_code:cal-1}}",
         },
       ],
       pageCount: 1,
@@ -163,6 +164,7 @@ describe("GET /v1/appointment-calendars/{id}", () => {
       id: "cal-1",
       publicLinkSlug: "sales",
       publicUrl: "https://tenant.example/booking/sales",
+      shortUrl: "http://localhost:3123/ap/{{appointment_code:cal-1}}",
     })
 
     expect(appointmentCalendarService.getForEdit).toHaveBeenCalledWith({

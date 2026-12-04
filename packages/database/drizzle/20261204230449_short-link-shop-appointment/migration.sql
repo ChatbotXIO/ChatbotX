@@ -1,0 +1,7 @@
+ALTER TABLE "ShortLink" ADD COLUMN "appointmentCalendarId" bigint;--> statement-breakpoint
+ALTER TABLE "ShortLink" ADD COLUMN "shopWorkspaceId" bigint;--> statement-breakpoint
+CREATE UNIQUE INDEX "ShortLink_appointmentCalendarId_contactInboxId_key" ON "ShortLink" ("appointmentCalendarId","contactInboxId") WHERE "appointmentCalendarId" IS NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "ShortLink_shopWorkspaceId_contactId_key" ON "ShortLink" ("shopWorkspaceId","contactId") WHERE "shopWorkspaceId" IS NOT NULL;--> statement-breakpoint
+ALTER TABLE "ShortLink" ADD CONSTRAINT "ShortLink_appointmentCalendarId_AppointmentCalendar_id_fkey" FOREIGN KEY ("appointmentCalendarId") REFERENCES "AppointmentCalendar"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "ShortLink" ADD CONSTRAINT "ShortLink_shopWorkspaceId_Workspace_id_fkey" FOREIGN KEY ("shopWorkspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "ShortLink" DROP CONSTRAINT "ShortLink_one_target_check", ADD CONSTRAINT "ShortLink_one_target_check" CHECK (num_nonnulls("leaderboardId", "minigameId", "miniAppId", "appointmentCalendarId", "shopWorkspaceId") = 1);

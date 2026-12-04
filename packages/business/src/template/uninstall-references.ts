@@ -376,6 +376,7 @@ export const OWN_CHILD_TABLES: readonly { table: string; column: string }[] = [
   { table: "Appointment", column: "calendarId" },
   { table: "AppointmentCalendarAvailability", column: "calendarId" },
   { table: "AppointmentCalendarReminder", column: "calendarId" },
+  { table: "ShortLink", column: "appointmentCalendarId" },
   { table: "QuestionnaireQuestion", column: "questionnaireId" },
   { table: "QuestionnaireSubmission", column: "questionnaireId" },
   { table: "Coupon", column: "topicId" },

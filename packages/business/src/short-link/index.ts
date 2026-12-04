@@ -5,9 +5,17 @@ import {
   shortLinkRepository,
 } from "@chatbotx.io/database/repositories"
 import { isBigintId } from "@chatbotx.io/database/utils"
+import {
+  APPOINTMENT_INBOX_LINK_TTL_MS,
+  signAppointmentWebviewToken,
+} from "@chatbotx.io/encryption/appointment-webview-token"
 import { signLeaderboardViewToken } from "@chatbotx.io/encryption/leaderboard-view-token"
 import { signMiniAppToken } from "@chatbotx.io/encryption/mini-app-token"
 import { signMinigamePlayToken } from "@chatbotx.io/encryption/minigame-play-token"
+import {
+  SHOP_TOKEN_TTL_MS,
+  signShopToken,
+} from "@chatbotx.io/encryption/shop-token"
 
 export type {
   ShortLinkKind,
@@ -29,6 +37,15 @@ export const SHORT_LINK_KINDS = {
   },
   minigame: { variablePrefix: "minigame_code:", path: "mg", ttlMs: DAY_MS },
   miniApp: { variablePrefix: "mini_app_code:", path: "ma", ttlMs: 7 * DAY_MS },
+  appointment: {
+    variablePrefix: "appointment_code:",
+    path: "ap",
+    ttlMs: APPOINTMENT_INBOX_LINK_TTL_MS,
+  },
+  // `shop_code:<workspaceId>`: a shop is the workspace's own, so the id only
+  // lets an unfilled link open the right shop; a send always uses its own
+  // workspace (a flow copied by a template still names the source one).
+  shop: { variablePrefix: "shop_code:", path: "sp", ttlMs: SHOP_TOKEN_TTL_MS },
 } as const satisfies Record<
   ShortLinkKind,
   { variablePrefix: string; path: string; ttlMs: number }
@@ -50,7 +67,11 @@ export const isShortLinkVariable = (variable: string): boolean => {
   )
 }
 
-/** The tool a `leaderboard_code:<id>` / `minigame_code:<id>` / `mini_app_code:<id>` token names, or null. */
+/**
+ * The tool a `leaderboard_code:<id>` / `minigame_code:<id>` /
+ * `mini_app_code:<id>` / `appointment_code:<id>` / `shop_code:<id>` token
+ * names, or null.
+ */
 export const parseShortLinkVariable = (
   variable: string,
 ): ShortLinkTarget | null => {
@@ -123,8 +144,13 @@ export async function issueShortLinkCode(input: {
   throw new Error("Could not issue a unique short link code")
 }
 
-/** Leaderboard and minigame tokens name a channel identity; a Mini App token only the contact. */
-const needsContactInbox = (kind: ShortLinkKind): boolean => kind !== "miniApp"
+/**
+ * Leaderboard, minigame and appointment tokens name a channel identity; Mini
+ * App and shop tokens only the contact (a shop link keeps the channel when
+ * there is one, for the order messages).
+ */
+const needsContactInbox = (kind: ShortLinkKind): boolean =>
+  kind !== "miniApp" && kind !== "shop"
 
 /**
  * Value of a short-link variable: the contact's personal code, or the tool id
@@ -138,10 +164,12 @@ export async function resolveShortLinkVariable(input: {
   contactId: string
   contactInboxId: string | null
 }): Promise<string> {
-  const target = parseShortLinkVariable(input.variable)
-  if (!target) {
+  const parsed = parseShortLinkVariable(input.variable)
+  if (!parsed) {
     return ""
   }
+  const target: ShortLinkTarget =
+    parsed.kind === "shop" ? { kind: "shop", id: input.workspaceId } : parsed
   const exists = await shortLinkRepository.targetExists({
     target,
     workspaceId: input.workspaceId,
@@ -164,6 +192,8 @@ const targetOf = (link: {
   leaderboardId: string | null
   minigameId: string | null
   miniAppId: string | null
+  appointmentCalendarId: string | null
+  shopWorkspaceId: string | null
 }): ShortLinkTarget | null => {
   if (link.leaderboardId) {
     return { kind: "leaderboard", id: link.leaderboardId }
@@ -173,6 +203,12 @@ const targetOf = (link: {
   }
   if (link.miniAppId) {
     return { kind: "miniApp", id: link.miniAppId }
+  }
+  if (link.appointmentCalendarId) {
+    return { kind: "appointment", id: link.appointmentCalendarId }
+  }
+  if (link.shopWorkspaceId) {
+    return { kind: "shop", id: link.shopWorkspaceId }
   }
   return null
 }
@@ -195,14 +231,53 @@ const resolveIdentity = async (link: {
     : null
 }
 
+/**
+ * A booking token for the contact, as an inbox booking link signs it. Null
+ * when the calendar no longer takes bookings or the contact has no direct
+ * conversation for the confirmation to go to.
+ */
+const signAppointmentTokenFor = async (input: {
+  calendarId: string
+  workspaceId: string
+  contactId: string
+  contactInboxId: string
+}): Promise<string | null> => {
+  const [bookable, conversationId] = await Promise.all([
+    shortLinkRepository.isCalendarBookable({
+      workspaceId: input.workspaceId,
+      calendarId: input.calendarId,
+    }),
+    shortLinkRepository.findDmConversationId({
+      workspaceId: input.workspaceId,
+      contactId: input.contactId,
+    }),
+  ])
+  if (!(bookable && conversationId)) {
+    return null
+  }
+  return await signAppointmentWebviewToken(
+    {
+      source: "inbox",
+      mode: "book",
+      workspaceId: input.workspaceId,
+      calendarId: input.calendarId,
+      contactId: input.contactId,
+      conversationId,
+      contactInboxId: input.contactInboxId,
+    },
+    APPOINTMENT_INBOX_LINK_TTL_MS,
+  )
+}
+
 /** The tool's own signed token for the contact, or null when it needs a channel the link lacks. */
 const signTokenFor = async (input: {
-  kind: ShortLinkKind
+  target: ShortLinkTarget
   workspaceId: string
   contactId: string
   contactInboxId: string | null
 }): Promise<string | null> => {
-  const { kind, workspaceId, contactId, contactInboxId } = input
+  const { target, workspaceId, contactId, contactInboxId } = input
+  const kind = target.kind
   switch (kind) {
     case "leaderboard":
       return contactInboxId
@@ -222,6 +297,24 @@ const signTokenFor = async (input: {
         : null
     case "miniApp":
       return await signMiniAppToken({ workspaceId, contactId })
+    case "appointment":
+      return contactInboxId
+        ? await signAppointmentTokenFor({
+            calendarId: target.id,
+            workspaceId,
+            contactId,
+            contactInboxId,
+          })
+        : null
+    // The conversation is resolved when the order is placed, as for
+    // `{{shop_token}}`.
+    case "shop":
+      return await signShopToken({
+        workspaceId,
+        contactId,
+        contactInboxId,
+        conversationId: null,
+      })
     default: {
       const exhaustive: never = kind
       throw new Error(`Unhandled short link kind: ${String(exhaustive)}`)
@@ -239,7 +332,11 @@ const signTokenFor = async (input: {
 export async function resolveShortLinkCode(input: {
   kind: ShortLinkKind
   code: string
-}): Promise<{ target: ShortLinkTarget; token: string | null } | null> {
+}): Promise<{
+  target: ShortLinkTarget
+  workspaceId: string
+  token: string | null
+} | null> {
   if (!isShortLinkCode(input.code)) {
     return null
   }
@@ -248,19 +345,17 @@ export async function resolveShortLinkCode(input: {
   if (!(link && target) || target.kind !== input.kind) {
     return null
   }
+  const { workspaceId } = link
   if (link.expiresAt.getTime() < Date.now()) {
-    return { target, token: null }
+    return { target, workspaceId, token: null }
   }
   const identity = await resolveIdentity(link)
   if (!identity) {
-    return { target, token: null }
+    return { target, workspaceId, token: null }
   }
   return {
     target,
-    token: await signTokenFor({
-      kind: target.kind,
-      workspaceId: link.workspaceId,
-      ...identity,
-    }),
+    workspaceId,
+    token: await signTokenFor({ target, workspaceId, ...identity }),
   }
 }

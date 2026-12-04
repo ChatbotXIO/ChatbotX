@@ -16,6 +16,7 @@ const context = {
     minigame: new Map([["13", "23"]]),
     miniApp: new Map([["14", "24"]]),
     leaderboard: new Map([["15", "25"]]),
+    calendar: new Map([["16", "26"]]),
   },
   magicLinkNameBindings: new Map([["promo", "promo-copy"]]),
 }
@@ -94,6 +95,23 @@ describe("rewriteResourceLinksDeep", () => {
     ).toBe(
       "https://x.io/mg/{{minigame_code:23}} https://x.io/ma/{{mini_app_code:24}}",
     )
+  })
+
+  test("the short booking variable follows its copied calendar, the shop variable the target workspace", () => {
+    expect(
+      rewriteResourceLinksDeep(
+        "https://x.io/ap/{{appointment_code:16}} https://x.io/sp/{{shop_code:100}}/cart https://x.io/sp/{{shop_code:300}}",
+        context,
+      ),
+    ).toBe(
+      "https://x.io/ap/{{appointment_code:26}} https://x.io/sp/{{shop_code:200}}/cart https://x.io/sp/{{shop_code:300}}",
+    )
+    const unresolved = vi.fn()
+    rewriteResourceLinksDeep("{{appointment_code:99}}", context, unresolved)
+    expect(unresolved).toHaveBeenCalledWith({
+      kind: "calendar",
+      link: "{{appointment_code:99}}",
+    })
   })
 
   test("a link to a tool that did not come along is left as written and reported", () => {

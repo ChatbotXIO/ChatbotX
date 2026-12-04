@@ -64,6 +64,8 @@ const SHORT_LINK_PREFIXES = [
   "leaderboard_code:",
   "minigame_code:",
   "mini_app_code:",
+  "appointment_code:",
+  "shop_code:",
 ]
 
 export type ManifestReferences = {
