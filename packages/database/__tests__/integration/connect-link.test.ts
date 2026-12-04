@@ -70,6 +70,8 @@ const seedLink = async (
       tokenHash: `cl-hash-${Date.now()}-${counter}-${Math.random()}`,
       tokenPrefix: "cbx_cl_test",
       expiresAt: FUTURE,
+      // CHECK: a consumed link always records its resulting connection.
+      ...(overrides.consumedAt ? { resultConnectionId: "conn-seed" } : {}),
       ...overrides,
     },
     tx,
@@ -207,24 +209,38 @@ describe.skipIf(!databaseUrl)("ConnectLink repository against Postgres", () => {
         expect(second).toBeUndefined()
       }))
 
-    test("replaces the bound session only when replaceSessionId matches", () =>
+    test("release keeps the browser nonce so the returning browser still resolves its link", () =>
       run(async (tx) => {
         const { workspaceId } = await seedWorkspace(tx)
         const link = await seedLink(tx, workspaceId, {
           activeSessionId: "s1",
+          activeBrowserNonceHash: "hash-1",
         })
 
-        const wrong = await connectLinkRepository.bindSession(
-          { id: link.id, sessionId: "s2", replaceSessionId: "nope" },
+        await connectLinkRepository.releaseSession(
+          { id: link.id, sessionId: "s1" },
           tx,
         )
-        const right = await connectLinkRepository.bindSession(
-          { id: link.id, sessionId: "s2", replaceSessionId: "s1" },
-          tx,
-        )
+        const after = await connectLinkRepository.findById({ id: link.id }, tx)
 
-        expect(wrong).toBeUndefined()
-        expect(right?.activeSessionId).toBe("s2")
+        expect(after?.activeSessionId).toBeNull()
+        expect(after?.activeBrowserNonceHash).toBe("hash-1")
+      }))
+
+    test("an expired link cannot be revoked", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        const link = await seedLink(tx, workspaceId, { expiresAt: PAST })
+
+        await expect(
+          connectLinkRepository.revoke({ id: link.id, workspaceId }, tx),
+        ).resolves.toBeUndefined()
+        await expect(
+          connectLinkRepository.revokeByIssuerCredential(
+            { issuerCredentialId: "account:none" },
+            tx,
+          ),
+        ).resolves.toBe(0)
       }))
 
     test("never binds a revoked link", () =>
@@ -307,7 +323,7 @@ describe.skipIf(!databaseUrl)("ConnectLink repository against Postgres", () => {
       column: "revokedAt" | "consumedAt",
     ) => {
       await tx.execute(
-        sql`UPDATE "ConnectLink" SET ${sql.identifier(column)} = now() - interval '200 days' WHERE "id" = ${id}`,
+        sql`UPDATE "ConnectLink" SET ${sql.identifier(column)} = now() - interval '200 days', "resultConnectionId" = COALESCE("resultConnectionId", ${column === "consumedAt" ? "conn-seed" : null}) WHERE "id" = ${id}`,
       )
     }
 

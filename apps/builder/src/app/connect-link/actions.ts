@@ -131,6 +131,13 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
     redirect(CONTINUE_PATH)
   }
   if (!(await isLinkStillUsable(state.link))) {
+    logger.warn(
+      { linkId: state.link.id, workspaceId: state.link.workspaceId },
+      "connect link no longer usable at commit; failing its session",
+    )
+    // Release the session so the link is not left "in progress" for a visitor
+    // who can only ever get this same error again.
+    await failSession(state.session, "expired")
     redirect(`${CONTINUE_PATH}?error=unavailable`)
   }
   let failureReason: ConnectFailureReason | undefined

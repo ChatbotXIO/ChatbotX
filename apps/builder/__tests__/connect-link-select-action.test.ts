@@ -118,6 +118,14 @@ describe("selectConnectLinkTargetAction outcomes", () => {
     expect(mocks.failSession).toHaveBeenCalledTimes(1)
   })
 
+  test("a link no longer usable at commit fails its session and says so", async () => {
+    mocks.findWorkspace.mockResolvedValue({ id: "ws-1", ownerId: "o1" })
+    mocks.ownerAccess.mockResolvedValueOnce("blocked" as never)
+    expect(await submit()).toBe("/connect-link/continue?error=unavailable")
+    expect(mocks.failSession).toHaveBeenCalledWith(state.session, "expired")
+    expect(mocks.connectTargets).not.toHaveBeenCalled()
+  })
+
   test("a duplicate keeps the picker without failing the session", async () => {
     mocks.connectTargets.mockResolvedValue({
       outcomes: [

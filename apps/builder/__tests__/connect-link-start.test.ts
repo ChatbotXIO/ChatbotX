@@ -155,6 +155,21 @@ describe("startConnectLinkSession", () => {
     })
   })
 
+  test("a non-redirect next action cancels the session before binding", async () => {
+    mocks.startSession.mockResolvedValue({
+      session: { id: "s1" },
+      nextAction: { type: "none" },
+    })
+    await expect(startConnectLinkSession("t")).rejects.toThrow(
+      "connectLinkUnavailable",
+    )
+    expect(mocks.bindSession).not.toHaveBeenCalled()
+    expect(mocks.cancel).toHaveBeenCalledWith({
+      id: "s1",
+      workspaceId: "ws-1",
+    })
+  })
+
   test("losing the bind race cancels the orphan session", async () => {
     mocks.bindSession.mockResolvedValue(false)
     await expect(startConnectLinkSession("t")).rejects.toThrow(

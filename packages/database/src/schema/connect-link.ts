@@ -120,5 +120,15 @@ export const connectLinkModel = pgTable(
       "ConnectLink_reconnect_requires_target_check",
       sql`${table.purpose} <> 'reconnect' OR ${table.reconnectConnectionId} IS NOT NULL`,
     ),
+    // A link ends in exactly one terminal state, and a consumed link always
+    // records the connection it produced.
+    check(
+      "ConnectLink_single_terminal_state_check",
+      sql`${table.revokedAt} IS NULL OR ${table.consumedAt} IS NULL`,
+    ),
+    check(
+      "ConnectLink_consumed_has_result_check",
+      sql`${table.consumedAt} IS NULL OR ${table.resultConnectionId} IS NOT NULL`,
+    ),
   ],
 )

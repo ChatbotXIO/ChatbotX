@@ -95,7 +95,13 @@ export default async function ConnectLinkContinuePage(props: Props) {
             missingScope ? "scopeMissingDescription" : "failedDescription",
           )}
           title={t(missingScope ? "scopeMissingTitle" : "failedTitle")}
-        />
+        >
+          {error ? (
+            <p className="mt-3 text-destructive text-sm" role="alert">
+              {t(selectErrorKey(error))}
+            </p>
+          ) : null}
+        </ConnectLinkShell>
       )
     }
     default: {

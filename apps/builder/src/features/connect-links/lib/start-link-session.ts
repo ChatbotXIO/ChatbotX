@@ -45,7 +45,8 @@ const IN_FLIGHT = new Set(["pending", "authorized", "awaiting_selection"])
  *
  * Concurrency: the session is created first and then bound with a
  * compare-and-set on `ConnectLink.activeSessionId`; the loser of a race
- * cancels its own session, so one link never has two live sessions.
+ * cancels its own session, so the link is only ever bound to one session. A
+ * loser's session exists briefly (until it is cancelled) before that.
  */
 export const startConnectLinkSession = async (
   token: string,
@@ -136,6 +137,16 @@ export const startConnectLinkSession = async (
           purpose: "connect",
         })
 
+  // Check before binding: binding first would lock the link to a session
+  // whose browser never receives a cookie or a redirect.
+  if (nextAction.type !== "open_url") {
+    await connectSessionService.cancel({
+      id: session.id,
+      workspaceId: link.workspaceId,
+    })
+    throw connectLinkUnavailableException()
+  }
+
   const browserNonce = connectLinkService.newBrowserNonce()
   const bound = await connectLinkService.bindSession({
     id: link.id,
@@ -148,9 +159,6 @@ export const startConnectLinkSession = async (
       workspaceId: link.workspaceId,
     })
     throw connectLinkUnavailableException()
-  }
-  if (nextAction.type !== "open_url") {
-    throw connectionNotConfiguredException(link.provider)
   }
   return { redirectTo: nextAction.url, cookie: `${link.id}.${browserNonce}` }
 }

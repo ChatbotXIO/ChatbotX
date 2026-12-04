@@ -15,6 +15,20 @@ export const connectLinkResource = z.object({
   reconnectConnectionId: z.string().nullable(),
   tokenPrefix: z.string(),
   callbackUrl: z.string().nullable(),
+  callbackStatus: z
+    .enum(["pending", "delivered", "failed"])
+    .nullable()
+    .describe(
+      "Delivery of the terminal (`connected` / `expired`) callback; null when the link has no callback URL. `failed` means every retry was used up and the event was dropped: read the link's `status` instead.",
+    ),
+  callbackAttempts: z
+    .number()
+    .int()
+    .describe("Delivery attempts made so far (failed ones only)."),
+  callbackSettledAt: z
+    .string()
+    .nullable()
+    .describe("When the callback was delivered or given up on."),
   expiresAt: z.string(),
   createdAt: z.string(),
   connectedAt: z.string().nullable(),

@@ -19,7 +19,8 @@ export const CALLBACK_MAX_ATTEMPTS = 8
 const CLAIM_LIMIT = 20
 const LEASE_SECONDS = 120
 const REQUEST_TIMEOUT_MS = 10_000
-const BASE_BACKOFF_SECONDS = 30
+// Wait after the first failed attempt; doubles per attempt (60 s … 3840 s over the 7 retries).
+const BASE_BACKOFF_SECONDS = 60
 const MAX_BACKOFF_SECONDS = 6 * 60 * 60
 const RETENTION_DAYS = 90
 const PURGE_LIMIT = 500
@@ -89,8 +90,12 @@ export const signCallbackBody = async (input: {
   return `sha256=${toHex(new Uint8Array(signature))}`
 }
 
-export const callbackBackoffSeconds = (attemptsSoFar: number): number =>
-  Math.min(BASE_BACKOFF_SECONDS * 2 ** attemptsSoFar, MAX_BACKOFF_SECONDS)
+/** `attempts` is the number of attempts made so far, this failure included (>= 1). */
+export const callbackBackoffSeconds = (attempts: number): number =>
+  Math.min(
+    BASE_BACKOFF_SECONDS * 2 ** (Math.max(attempts, 1) - 1),
+    MAX_BACKOFF_SECONDS,
+  )
 
 type DeliveryOutcome = "delivered" | "retry" | "gaveUp"
 
@@ -158,6 +163,27 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
   return ok ? "delivered" : "retry"
 }
 
+const recordFailure = async (
+  link: ConnectLinkModel,
+  outcome: Exclude<DeliveryOutcome, "delivered">,
+  totals: { retried: number; gaveUp: number },
+): Promise<void> => {
+  const attempts = link.callbackAttempts + 1
+  const giveUp = outcome === "gaveUp" || attempts >= CALLBACK_MAX_ATTEMPTS
+  await connectLinkRepository.recordCallbackFailure({
+    id: link.id,
+    retryInSeconds: callbackBackoffSeconds(attempts),
+    giveUp,
+  })
+  if (giveUp) {
+    logger.error(
+      { linkId: link.id, attempts, outcome },
+      "connect link callback given up",
+    )
+  }
+  totals[giveUp ? "gaveUp" : "retried"] += 1
+}
+
 /**
  * Delivers every callback that is due. Runs per scanner tick: rows are
  * claimed with a lease (`SKIP LOCKED`), so two workers never post one event at
@@ -174,35 +200,40 @@ export const deliverDueConnectLinkCallbacks = async (input: {
   })
   const totals = { delivered: 0, retried: 0, gaveUp: 0 }
   for (const link of claimed) {
+    // Infrastructure checks first: a failure here says nothing about the
+    // agency's endpoint, so it must neither burn an attempt nor give up. The
+    // row is simply picked up again once its lease lapses (invariant 15).
+    let owned: boolean
     try {
       if (await input.isBlocked?.(link.workspaceId)) {
         continue
       }
-      // Deliveries run one after another; keep this row's claim alive.
-      await connectLinkRepository.extendCallbackLease({
+      // Deliveries run one after another and a POST can take 10 s: re-claim
+      // this row right before sending. If its lease already lapsed and another
+      // scanner took it, skip it instead of posting the same event twice.
+      owned = await connectLinkRepository.reclaimCallback({
         id: link.id,
+        expectedNextAttemptAt: link.callbackNextAttemptAt ?? new Date(),
         leaseSeconds: LEASE_SECONDS,
       })
+    } catch (err) {
+      logger.error(
+        { err, linkId: link.id },
+        "connect link callback pre-delivery check failed; leaving for the next scan",
+      )
+      continue
+    }
+    if (!owned) {
+      continue
+    }
+    try {
       const outcome = await deliverOne(link)
       if (outcome === "delivered") {
         await connectLinkRepository.markCallbackDelivered({ id: link.id })
         totals.delivered += 1
         continue
       }
-      const attempts = link.callbackAttempts + 1
-      const giveUp = outcome === "gaveUp" || attempts >= CALLBACK_MAX_ATTEMPTS
-      await connectLinkRepository.recordCallbackFailure({
-        id: link.id,
-        retryInSeconds: callbackBackoffSeconds(attempts),
-        giveUp,
-      })
-      if (giveUp) {
-        logger.error(
-          { linkId: link.id, attempts, outcome },
-          "connect link callback given up",
-        )
-      }
-      totals[giveUp ? "gaveUp" : "retried"] += 1
+      await recordFailure(link, outcome, totals)
     } catch (err) {
       // One bad row must not block the rest of the batch.
       logger.error(
@@ -210,18 +241,14 @@ export const deliverDueConnectLinkCallbacks = async (input: {
         "connect link callback delivery crashed",
       )
       try {
-        await connectLinkRepository.recordCallbackFailure({
-          id: link.id,
-          retryInSeconds: callbackBackoffSeconds(link.callbackAttempts + 1),
-          giveUp: link.callbackAttempts + 1 >= CALLBACK_MAX_ATTEMPTS,
-        })
+        await recordFailure(link, "retry", totals)
       } catch (recordErr) {
         logger.error(
           { err: recordErr, linkId: link.id },
           "connect link callback failure could not be recorded",
         )
+        totals.retried += 1
       }
-      totals.retried += 1
     }
   }
   return totals

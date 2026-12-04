@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   })),
   claimDueCallbacks: vi.fn(),
   markCallbackDelivered: vi.fn(async () => undefined),
-  extendCallbackLease: vi.fn(async () => undefined),
+  reclaimCallback: vi.fn(async () => true),
   recordCallbackFailure: vi.fn(async () => undefined),
   listExpiredUnrecorded: vi.fn(),
   recordExpiry: vi.fn(),
@@ -30,7 +30,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     insert: mocks.insert,
     claimDueCallbacks: mocks.claimDueCallbacks,
     markCallbackDelivered: mocks.markCallbackDelivered,
-    extendCallbackLease: mocks.extendCallbackLease,
+    reclaimCallback: mocks.reclaimCallback,
     recordCallbackFailure: mocks.recordCallbackFailure,
     listExpiredUnrecorded: mocks.listExpiredUnrecorded,
     recordExpiry: mocks.recordExpiry,
@@ -125,7 +125,26 @@ describe("deriveConnectLinkStatus", () => {
 })
 
 describe("connectLinkService.create", () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.checkSsrfSafety.mockResolvedValue({
+      unsafe: false,
+      resolvedIps: ["203.0.113.10"],
+    })
+  })
+
+  test("rejects a callback URL that resolves to a non-public address at creation", async () => {
+    mocks.checkSsrfSafety.mockResolvedValue({ unsafe: true })
+    await expect(
+      connectLinkService.create({
+        workspaceId: "ws-1",
+        provider: "tiktok",
+        callbackUrl: "https://internal.example/hook",
+        issuerTokenId: "tok-1",
+      }),
+    ).rejects.toThrow("public address")
+    expect(mocks.insert).not.toHaveBeenCalled()
+  })
 
   test("stores only the token hash and returns the plaintext once", async () => {
     const { link, token } = await connectLinkService.create({
@@ -251,9 +270,22 @@ describe("callback events", () => {
     expect(a).toMatch(SIGNATURE_PATTERN)
     expect(new Set([a, b, c]).size).toBe(3)
   })
+  test("signature matches a fixed known answer (the format agencies verify)", async () => {
+    // Independently computed: HMAC-SHA256("k", '1700000000.{"a":1}').
+    expect(
+      await signCallbackBody({
+        secret: "k",
+        timestamp: "1700000000",
+        body: '{"a":1}',
+      }),
+    ).toBe(
+      "sha256=1b6ad1bc9bf48c52ce01939866d5877c6cc4e87ddad27e16673cb8c4964394a3",
+    )
+  })
   test("backoff doubles and caps", () => {
-    expect(callbackBackoffSeconds(0)).toBe(30)
     expect(callbackBackoffSeconds(1)).toBe(60)
+    expect(callbackBackoffSeconds(2)).toBe(120)
+    expect(callbackBackoffSeconds(7)).toBe(3840)
     expect(callbackBackoffSeconds(30)).toBe(6 * 60 * 60)
   })
 })
@@ -293,7 +325,11 @@ describe("deliverDueConnectLinkCallbacks", () => {
       .mockRejectedValueOnce(new Error("lookup failed"))
       .mockResolvedValueOnce(false)
     const totals = await deliverDueConnectLinkCallbacks({ isBlocked })
-    expect(totals.retried).toBe(1)
+    // The failed lookup is infrastructure, not the agency's fault: no attempt burned.
+    expect(totals.retried).toBe(0)
+    expect(mocks.recordCallbackFailure).not.toHaveBeenCalledWith(
+      expect.objectContaining({ id: "bad" }),
+    )
     expect(totals.delivered).toBe(1)
     expect(mocks.markCallbackDelivered).toHaveBeenCalledWith({ id: "good" })
   })
@@ -341,13 +377,39 @@ describe("deliverDueConnectLinkCallbacks", () => {
     expect(mocks.markCallbackDelivered).toHaveBeenCalledWith({ id: "link-2" })
   })
 
-  test("renews the claim before each delivery", async () => {
+  test("re-claims each row with the value it was claimed with before posting", async () => {
+    const claimedAt = new Date("2026-01-01T00:02:00.000Z")
+    mocks.claimDueCallbacks.mockResolvedValue([
+      { ...due, callbackNextAttemptAt: claimedAt },
+    ])
     mocks.pinnedPost.mockResolvedValue({ status: 204 })
     await deliverDueConnectLinkCallbacks({})
-    expect(mocks.extendCallbackLease).toHaveBeenCalledWith({
+    expect(mocks.reclaimCallback).toHaveBeenCalledWith({
       id: "link-1",
+      expectedNextAttemptAt: claimedAt,
       leaseSeconds: 120,
     })
+  })
+
+  test("skips a row another scanner already took over: no POST, no attempt burned", async () => {
+    mocks.reclaimCallback.mockResolvedValueOnce(false)
+    const totals = await deliverDueConnectLinkCallbacks({})
+    expect(mocks.pinnedPost).not.toHaveBeenCalled()
+    expect(mocks.recordCallbackFailure).not.toHaveBeenCalled()
+    expect(totals).toEqual({ delivered: 0, retried: 0, gaveUp: 0 })
+  })
+
+  test("an infrastructure error before sending neither burns an attempt nor gives up", async () => {
+    mocks.reclaimCallback.mockRejectedValueOnce(new Error("db down"))
+    const totals = await deliverDueConnectLinkCallbacks({})
+    expect(mocks.pinnedPost).not.toHaveBeenCalled()
+    expect(mocks.recordCallbackFailure).not.toHaveBeenCalled()
+    expect(totals).toEqual({ delivered: 0, retried: 0, gaveUp: 0 })
+
+    await deliverDueConnectLinkCallbacks({
+      isBlocked: () => Promise.reject(new Error("redis down")),
+    })
+    expect(mocks.recordCallbackFailure).not.toHaveBeenCalled()
   })
 
   test("skips a blocked workspace without touching its row", async () => {

@@ -1,0 +1,2 @@
+ALTER TABLE "ConnectLink" ADD CONSTRAINT "ConnectLink_single_terminal_state_check" CHECK ("revokedAt" IS NULL OR "consumedAt" IS NULL);--> statement-breakpoint
+ALTER TABLE "ConnectLink" ADD CONSTRAINT "ConnectLink_consumed_has_result_check" CHECK ("consumedAt" IS NULL OR "resultConnectionId" IS NOT NULL);

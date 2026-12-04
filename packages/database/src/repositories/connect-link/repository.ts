@@ -6,7 +6,6 @@ import {
   eq,
   isNull,
   lt,
-  or,
   sql,
 } from "../../client"
 import { connectLinkModel } from "../../schema"
@@ -14,8 +13,8 @@ import type { ConnectLinkModel } from "../../types"
 
 /**
  * A link is claimable while it is neither revoked, consumed nor expired. A
- * previous session binding is only replaceable when that session is terminal
- * or gone (`activeSessionId` is cleared by the service on failure).
+ * session can only be bound while the link has no active session
+ * (`activeSessionId` is cleared by the service when a session fails).
  */
 const claimableLink = () =>
   sql`${connectLinkModel.revokedAt} IS NULL AND ${connectLinkModel.consumedAt} IS NULL AND ${connectLinkModel.expiresAt} > now()`
@@ -74,7 +73,11 @@ export const connectLinkRepository = {
       .limit(input.limit)
   },
 
-  /** Revokes a link that is not already revoked. Returns the row, or undefined if nothing changed. */
+  /**
+   * Revokes a link that is still live (not revoked, consumed or expired).
+   * Returns the row, or undefined if nothing changed. An expired link keeps
+   * its `expired` status so its expiry callback is still owed.
+   */
   async revoke(
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,
@@ -90,8 +93,7 @@ export const connectLinkRepository = {
         and(
           eq(connectLinkModel.id, input.id),
           eq(connectLinkModel.workspaceId, input.workspaceId),
-          isNull(connectLinkModel.revokedAt),
-          isNull(connectLinkModel.consumedAt),
+          claimableLink(),
         ),
       )
       .returning()
@@ -100,13 +102,12 @@ export const connectLinkRepository = {
 
   /**
    * Atomically binds a session to the link. Succeeds only while the link is
-   * claimable and either unbound or already bound to `replaceSessionId`.
+   * claimable and has no active session.
    */
   async bindSession(
     input: {
       id: string
       sessionId: string
-      replaceSessionId?: string | null
       browserNonceHash?: string | null
     },
     tx: DatabaseClient = db,
@@ -121,26 +122,26 @@ export const connectLinkRepository = {
         and(
           eq(connectLinkModel.id, input.id),
           claimableLink(),
-          input.replaceSessionId
-            ? or(
-                isNull(connectLinkModel.activeSessionId),
-                eq(connectLinkModel.activeSessionId, input.replaceSessionId),
-              )
-            : isNull(connectLinkModel.activeSessionId),
+          isNull(connectLinkModel.activeSessionId),
         ),
       )
       .returning()
     return row
   },
 
-  /** Clears the binding (denied consent / failed session) so the link stays retryable. */
+  /**
+   * Clears the session binding (denied consent / failed session) so the link
+   * stays retryable. The browser nonce hash is kept on purpose: the browser
+   * that returns from the provider must still resolve its link to see why the
+   * attempt failed. The next `bindSession` overwrites it.
+   */
   async releaseSession(
     input: { id: string; sessionId: string },
     tx: DatabaseClient = db,
   ): Promise<void> {
     await tx
       .update(connectLinkModel)
-      .set({ activeSessionId: null, activeBrowserNonceHash: null })
+      .set({ activeSessionId: null })
       .where(
         and(
           eq(connectLinkModel.id, input.id),
@@ -316,20 +317,26 @@ export const connectLinkRepository = {
       .where(
         and(
           eq(connectLinkModel.issuerCredentialId, input.issuerCredentialId),
-          isNull(connectLinkModel.revokedAt),
-          isNull(connectLinkModel.consumedAt),
+          claimableLink(),
         ),
       )
       .returning({ id: connectLinkModel.id })
     return rows.length
   },
 
-  /** Pushes the next attempt out so a slow batch cannot lose its claim to another worker. */
-  async extendCallbackLease(
-    input: { id: string; leaseSeconds: number },
+  /**
+   * Re-claims one already-claimed row right before its POST. Succeeds only
+   * while the row is still owed and `callbackNextAttemptAt` is still the value
+   * this scanner claimed it with, so a slow batch whose lease lapsed (and was
+   * claimed again by another scanner) skips the row instead of posting the
+   * same event twice. Compared at millisecond precision: JS dates carry no
+   * microseconds.
+   */
+  async reclaimCallback(
+    input: { id: string; expectedNextAttemptAt: Date; leaseSeconds: number },
     tx: DatabaseClient = db,
-  ): Promise<void> {
-    await tx
+  ): Promise<boolean> {
+    const rows = await tx
       .update(connectLinkModel)
       .set({
         callbackNextAttemptAt: sql`now() + make_interval(secs => ${input.leaseSeconds})`,
@@ -338,7 +345,11 @@ export const connectLinkRepository = {
         and(
           eq(connectLinkModel.id, input.id),
           isNull(connectLinkModel.callbackDeliveredAt),
+          isNull(connectLinkModel.callbackGaveUpAt),
+          sql`date_trunc('milliseconds', ${connectLinkModel.callbackNextAttemptAt}) = date_trunc('milliseconds', ${input.expectedNextAttemptAt.toISOString()}::timestamptz)`,
         ),
       )
+      .returning({ id: connectLinkModel.id })
+    return rows.length > 0
   },
 }

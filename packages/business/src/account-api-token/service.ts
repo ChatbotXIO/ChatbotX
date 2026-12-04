@@ -94,21 +94,24 @@ class AccountApiTokenService extends BaseService {
   }
 
   async deleteToken(props: { userId: string; id: string }): Promise<boolean> {
-    const deleted = await accountApiTokenRepository.deleteByIdForUser(props)
-    if (deleted) {
-      await this.invalidateForUser(props.userId)
-      // Killing a compromised agency token must not leave its outstanding
-      // links (up to 30 days) usable.
-      try {
-        await connectLinkRepository.revokeByIssuerCredential({
-          issuerCredentialId: `account:${props.id}`,
-        })
-      } catch (err) {
-        logger.error(
-          { err, userId: props.userId, id: props.id },
-          "Failed to revoke connect links issued by a deleted account token",
+    // One transaction: if the token's outstanding links (up to 30 days) cannot
+    // be revoked, the token is not deleted either, so a compromised agency
+    // token never ends up gone while its links stay usable.
+    const deleted = await db.transaction(async (tx: DatabaseClient) => {
+      const removed = await accountApiTokenRepository.deleteByIdForUser(
+        props,
+        tx,
+      )
+      if (removed) {
+        await connectLinkRepository.revokeByIssuerCredential(
+          { issuerCredentialId: `account:${props.id}` },
+          tx,
         )
       }
+      return removed
+    })
+    if (deleted) {
+      await this.invalidateForUser(props.userId)
       try {
         await this.audit("delete", `deleted account API token "${props.id}"`)
       } catch (err) {

@@ -17,6 +17,7 @@ import {
   notFoundException,
 } from "../errors"
 import { logger } from "../logger"
+import { checkSsrfSafety } from "../net/ssrf-guard"
 import { hashToken } from "../workspace-api-token/credentials"
 
 const NUMERIC_ID_PATTERN = /^\d{1,20}$/
@@ -51,7 +52,7 @@ const invalidCallbackUrlException = () =>
     400,
   )
 
-const validateCallbackUrl = (callbackUrl: string | null | undefined) => {
+const validateCallbackUrl = async (callbackUrl: string | null | undefined) => {
   if (!callbackUrl) {
     return null
   }
@@ -67,10 +68,25 @@ const validateCallbackUrl = (callbackUrl: string | null | undefined) => {
   if (url.protocol !== "https:" || url.username || url.password) {
     throw invalidCallbackUrlException()
   }
+  // Delivery pins and re-checks the address; checking here too turns a URL
+  // that can never be delivered (private / loopback / unresolvable) into an
+  // immediate 400 instead of ~2 hours of silent retries.
+  const safety = await checkSsrfSafety(url.toString())
+  if (safety.unsafe) {
+    throw new ChatbotXException(
+      "Callback URL must resolve to a public address.",
+      "validation",
+      400,
+    )
+  }
   return url.toString()
 }
 
-/** Derived status — revoked wins over consumed, which wins over expiry. */
+/**
+ * Derived status, checked in the order revoked → connected → expired. That is
+ * only how a row is read: `revoke` and `consume` both require a live,
+ * unexpired link, so a link never actually carries two terminal marks.
+ */
 export const deriveConnectLinkStatus = (
   link: Pick<
     ConnectLinkModel,
@@ -131,7 +147,7 @@ class ConnectLinkService extends BaseService {
         400,
       )
     }
-    const callbackUrl = validateCallbackUrl(input.callbackUrl)
+    const callbackUrl = await validateCallbackUrl(input.callbackUrl)
     const id = createId()
     const token = `${CONNECT_LINK_TOKEN_PREFIX}${randomToken(TOKEN_BYTES)}`
     const callbackSecret = callbackUrl ? randomToken(SECRET_BYTES) : null
@@ -221,7 +237,6 @@ class ConnectLinkService extends BaseService {
   async bindSession(input: {
     id: string
     sessionId: string
-    replaceSessionId?: string | null
     browserNonce?: string
   }): Promise<boolean> {
     const { browserNonce, ...rest } = input

@@ -80,7 +80,10 @@ returns the link with `url: null` and `callbackSecret: null`, so revoke and
 re-issue if the URL was lost.
 
 Status (`connectLinks.get`): `pending` → `in_progress` → `connected`, or
-`expired` / `revoked`. Revoked beats consumed beats expired. `connected`
+`expired` / `revoked`. The status is read in the order revoked → connected →
+expired, but only a live, unexpired link can be revoked or consumed, so a link
+never carries two terminal marks: an expired link stays `expired` (its expiry
+callback is still owed). `connected`
 carries `connectionId`, `inboxId`, `externalAccountId`.
 
 Issuing needs the same permission as connecting a channel (workspace token with
@@ -120,13 +123,19 @@ tag (page metadata, not response headers).
   (`connectAndPersist`'s `onPersisted`, and the reconnect transaction): expiry,
   revocation and binding are rechecked in the same statement. A revoked or
   expired link rolls the whole connect back, quota included.
-- A failed or denied attempt (`failSession`) releases the binding, so an
-  otherwise-valid link stays retryable.
-- A link whose issuer was deleted is unusable (attribution must survive).
+- A failed or denied attempt (`failSession`) releases the binding
+  (`activeSessionId` only; the browser nonce hash stays), so an otherwise-valid
+  link stays retryable and the returning browser still sees why it failed
+  (`/connect-link/continue?error=…`). The next start overwrites the nonce.
+- A link with no issuer user and no issuer workspace token is unusable
+  (attribution must survive). A link issued by an account token keeps its
+  `issuerUserId` (the owner) and is covered by the account-token revocation
+  below, not by this rule.
 - Standing is rechecked at commit (`selectConnectLinkTargetAction`): issuer
   present, workspace not scheduled for deletion, owner not blocked.
 - Deleting an account API token revokes every still-claimable link it issued
-  (`issuerCredentialId = account:<id>`).
+  (`issuerCredentialId = account:<id>`) **in the same transaction** as the
+  delete: if the revoke fails, the token is not deleted.
 
 ### Reconnect
 
@@ -142,7 +151,9 @@ consuming or expiring a link sets `callbackNextAttemptAt` in the same write.
 The `sweepConnectLinks` schedule (every minute, locked) records each expiry
 once, then claims due rows (`FOR UPDATE SKIP LOCKED`, 2-minute lease) and POSTs
 with an SSRF check and a connection **pinned to the validated IP**, redirects
-not followed, 10 s timeout.
+not followed, 10 s timeout. The URL gets the same SSRF check when the link is
+created (a private / loopback / unresolvable host is a 400), so a URL that can
+never be delivered is rejected up front.
 
 Headers: `x-chatbotx-event-id` (`{linkId}:{connected|expired}`, identical on
 every retry), `x-chatbotx-timestamp`, `x-chatbotx-signature` =
@@ -150,8 +161,14 @@ every retry), `x-chatbotx-timestamp`, `x-chatbotx-signature` =
 Delivery makes 8 attempts in total, waiting 60 s, 2 min, 4 min and so on,
 doubling up to about 64 min before the last attempt; the 6 h cap is never
 reached by those 8 attempts. A blocked/frozen workspace is a bare return
-(invariant 15): the row is retried once its lease lapses. The claim lease is
-renewed before each delivery. An unresolvable or
+(invariant 15): the row is retried once its lease lapses, **every 2 minutes
+for as long as the workspace stays blocked** (no attempt is burned and the row
+never gives up). The same holds for an infrastructure error before sending. Right
+before each POST the row is re-claimed with a conditional update on the value
+it was claimed with; a row another scanner took over since is skipped, so a slow
+batch cannot post one event twice. `connectLinks.get` / `list` report
+`callbackStatus` (`pending`, `delivered`, `failed`), `callbackAttempts` and
+`callbackSettledAt`. An unresolvable or
 blocked host is retried (a transient DNS failure must not drop the event) but
 never POSTed to; IPv6-only hosts are not supported (A lookup only).
 
