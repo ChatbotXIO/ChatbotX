@@ -277,7 +277,8 @@ const resolveHostname = async (hostname: string): Promise<string[]> =>
   ).flat()
 
 export type SsrfCheckResult =
-  | { unsafe: true }
+  /** `reason: "lookupFailed"`: DNS could not answer, so the host was not judged (retryable); absent: the URL itself is blocked. */
+  | { unsafe: true; reason?: "lookupFailed" }
   | { unsafe: false; resolvedIps: string[] }
 
 type UrlHostCheck =
@@ -341,7 +342,7 @@ export const checkSsrfSafety = async (
     }
     return { unsafe: false, resolvedIps }
   } catch {
-    return { unsafe: true }
+    return { unsafe: true, reason: "lookupFailed" }
   }
 }
 

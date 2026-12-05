@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_API_TOKEN_PREFIX,
   INBOUND_WEBHOOK_TOKEN_PREFIX,
   type TokenHash,
 } from "@chatbotx.io/database/partials"
@@ -81,6 +82,10 @@ export const generateApiChannelToken = (): Promise<ApiChannelCredentials> =>
  */
 export const generateWorkspaceToken = (): Promise<ApiChannelCredentials> =>
   generateBearerToken(WORKSPACE_TOKEN_PREFIX)
+
+/** Account-wide agency token (`cbx_acc_<random>`); spans every workspace the user owns. */
+export const generateAccountToken = (): Promise<ApiChannelCredentials> =>
+  generateBearerToken(ACCOUNT_API_TOKEN_PREFIX)
 
 /**
  * Credential ChatbotX issues to an outside AI (`cbx_agt_<43 base64url chars>`)

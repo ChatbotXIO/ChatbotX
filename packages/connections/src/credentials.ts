@@ -201,6 +201,7 @@ export const reconnect = async (
     platformOwnerId?: string | null
     originHost?: string | null
     returnUrl?: string | null
+    connectLinkId?: string | null
   } & ConnectSessionActor,
 ): Promise<{
   session: ConnectSessionModel
@@ -221,6 +222,7 @@ export const reconnect = async (
     platformOwnerId: input.platformOwnerId,
     originHost: input.originHost,
     returnUrl: input.returnUrl,
+    connectLinkId: input.connectLinkId,
     ...actor,
   })
 }

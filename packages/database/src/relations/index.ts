@@ -1,3 +1,4 @@
+import { accountApiTokenRelations } from "./account-api-token"
 import { adsConversionEventRelations } from "./ads-conversion-event"
 import { adsConversionRuleRelations } from "./ads-conversion-rule"
 import { aiAgentRelations } from "./ai-agent"
@@ -37,6 +38,7 @@ import { commentAutomationEventRelations } from "./comment-automation-event"
 import { commentAutomationMissRelations } from "./comment-automation-miss"
 import { commentAutomationReplyRelations } from "./comment-automation-reply"
 import { commentModerationLogRelations } from "./comment-moderation-log"
+import { connectLinkRelations } from "./connect-link"
 import { connectSessionRelations } from "./connect-session"
 import { connectionRelations } from "./connection"
 import { contactRelations } from "./contact"
@@ -215,6 +217,7 @@ export const relations = {
   ...integrationApiRelations,
   ...contactSyncRelations,
   ...connectionRelations,
+  ...connectLinkRelations,
   ...connectSessionRelations,
   ...adsConversionEventRelations,
   ...metaCapiEventRelations,
@@ -245,6 +248,7 @@ export const relations = {
   ...accountRelations,
   ...userRelations,
   ...workspaceRelations,
+  ...accountApiTokenRelations,
   ...workspaceApiTokenRelations,
   ...workspaceBotMessageUsageRelations,
   ...workspaceDeletionRecordRelations,

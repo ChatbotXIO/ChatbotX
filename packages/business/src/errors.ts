@@ -388,6 +388,14 @@ export const channelDuplicatedException = () =>
 export const credentialMissingException = (message: string) =>
   new ChatbotXException(message, "credentialMissing")
 
+/** The connect link was revoked, expired, already used, or bound to another session. */
+export const connectLinkUnavailableException = () =>
+  new ChatbotXException(
+    "This connect link is no longer valid.",
+    "connectLinkUnavailable",
+    410,
+  )
+
 /**
  * A connect flow's session (the `ConnectSession` row for Messenger/Instagram,
  * or a WhatsApp signup session) is missing, expired, or otherwise unusable —

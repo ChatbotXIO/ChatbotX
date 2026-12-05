@@ -198,7 +198,7 @@ const findProcedure = (method: string, path: string): CapturedProcedure => {
 
 const context = {
   workspace: { id: "workspace-1", ownerId: "owner-1" },
-  apiToken: { id: "token-1" },
+  apiToken: { id: "token-1", kind: "workspace" },
 }
 
 beforeEach(() => {
@@ -492,6 +492,34 @@ describe("POST /v1/connections", () => {
       session: { id: "session-1", sessionResource: true },
       secret: null,
     })
+  })
+
+  test("an account token starts the session as its user, never with the synthetic token id (FK to WorkspaceApiToken)", async () => {
+    mocks.resolveChannelPolicy.mockResolvedValueOnce({
+      ownerId: "owner-1",
+      creatable: ["messenger"],
+      visibleChannels: ["messenger"],
+    })
+    mocks.resolveOAuthCredential.mockResolvedValueOnce({
+      credential: { clientId: "id" },
+      callbackUrl: "https://app.example.test/integrations/messenger/callback",
+    })
+    connectionServiceMocks.startSession.mockResolvedValueOnce({
+      session: { id: "session-1" },
+    })
+
+    await procedure.handler?.({
+      context: {
+        ...context,
+        apiToken: { id: "account:9", kind: "account" },
+        accountToken: { id: "9", userId: "user-5" },
+      },
+      input: { provider: "messenger" },
+    })
+
+    const [call] = connectionServiceMocks.startSession.mock.calls.at(-1) ?? []
+    expect(call).toMatchObject({ actorUserId: "user-5" })
+    expect(call).not.toHaveProperty("actorTokenId")
   })
 
   test("throws channelHidden when the channel is outside the tenant's visibleChannels policy", async () => {

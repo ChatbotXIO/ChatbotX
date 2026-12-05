@@ -49,6 +49,9 @@ const WORKSPACE_TOKEN_SECURITY_SCHEMES = new Set([
   "bearerAuth",
   "developerAccessToken",
   "tokenInSearchParams",
+  // Account tokens are bearer tokens too: account-level operations
+  // (`/v1/workspaces`) must reach CLI/MCP users, who hold exactly one.
+  "accountApiToken",
 ])
 
 /**

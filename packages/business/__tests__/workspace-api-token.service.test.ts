@@ -27,7 +27,10 @@ const findDefaultByWorkspaceId = vi.fn(async (): Promise<unknown> => null)
 const insertDefault = vi.fn(async (): Promise<unknown> => null)
 const setEncryptedToken = vi.fn(async (): Promise<void> => undefined)
 
+const revokeByIssuerToken = vi.fn(async (): Promise<number> => 0)
+
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  connectLinkRepository: { revokeByIssuerToken },
   workspaceApiTokenRepository: {
     findByTokenHash,
     listByWorkspaceId,
@@ -409,6 +412,38 @@ describe("workspaceApiTokenService.createToken", () => {
 })
 
 describe("workspaceApiTokenService.deleteToken", () => {
+  test("revokes the links the token issued in the same transaction as the delete", async () => {
+    deleteByIdForWorkspace.mockResolvedValue(true)
+
+    await workspaceApiTokenService.deleteToken({
+      workspaceId: "ws-1",
+      id: "t-1",
+    })
+
+    expect(transaction).toHaveBeenCalledTimes(1)
+    expect(revokeByIssuerToken).toHaveBeenCalledWith(
+      { issuerTokenId: "t-1" },
+      db,
+    )
+  })
+
+  test("uses the caller's transaction instead of opening one", async () => {
+    deleteByIdForWorkspace.mockResolvedValue(true)
+    const tx = {} as never
+
+    await workspaceApiTokenService.deleteToken({
+      workspaceId: "ws-1",
+      id: "t-1",
+      tx,
+    })
+
+    expect(transaction).not.toHaveBeenCalled()
+    expect(revokeByIssuerToken).toHaveBeenCalledWith(
+      { issuerTokenId: "t-1" },
+      tx,
+    )
+  })
+
   test("audits and invalidates the workspace's token cache tag when a row was actually deleted", async () => {
     deleteByIdForWorkspace.mockResolvedValue(true)
 

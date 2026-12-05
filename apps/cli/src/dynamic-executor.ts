@@ -67,7 +67,7 @@ const takesJson = (schema: BodyPropertySchema | undefined): boolean =>
 export async function executeDynamicCommand(
   tool: DynamicTool,
   params: Record<string, CliParamValue>,
-  config: { apiKey: string; apiUrl: string },
+  config: { apiKey: string; apiUrl: string; workspaceId?: string },
 ): Promise<void> {
   let path = tool.pathTemplate
 
@@ -127,6 +127,8 @@ export async function executeDynamicCommand(
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${config.apiKey}`,
+      // Account API tokens act inside one workspace; other tokens ignore it.
+      ...(config.workspaceId ? { "x-workspace-id": config.workspaceId } : {}),
     },
     body: sendBody ? JSON.stringify(body) : undefined,
   })

@@ -61,6 +61,7 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   reconcileMetaCatalogSyncs: 48,
   recoverSocialPostTargets: 50,
   pollSmtpInboxes: 52,
+  sweepConnectLinks: 54,
 } as const satisfies Partial<Record<keyof typeof ScheduleJobData, number>>
 
 // Job names (the values call sites pass) that have an offset. Intersecting with
@@ -521,6 +522,20 @@ export const registerSchedules = async () => {
       name: ScheduleJobData.refreshSocialAccountTokens,
       data: {
         type: ScheduleJobData.refreshSocialAccountTokens,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.sweepConnectLinks,
+    {
+      pattern: everyMinuteAtOffset(ScheduleJobData.sweepConnectLinks),
+    },
+    {
+      name: ScheduleJobData.sweepConnectLinks,
+      data: {
+        type: ScheduleJobData.sweepConnectLinks,
         data: {},
       },
     },

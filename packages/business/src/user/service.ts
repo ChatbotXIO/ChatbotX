@@ -14,8 +14,10 @@ import {
   userConnectionAuthorizationAad,
 } from "@chatbotx.io/database/partials"
 import {
+  accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
+  connectLinkRepository,
   contactNoteRepository,
   conversationParticipantRepository,
   mobileRefreshTokenRepository,
@@ -36,6 +38,8 @@ import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
+import { accountCredentialId } from "../account-api-token/credential-id"
+import { accountApiTokenService } from "../account-api-token/service"
 import { BaseService } from "../base.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
@@ -331,6 +335,22 @@ class UserService extends BaseService {
         tx,
       )
       await userDeviceTokenRepository.deleteByUserId(props.userId, tx)
+      const deletedTokenIds = await accountApiTokenRepository.deleteAllForUser(
+        props.userId,
+        tx,
+      )
+      // Links issued by these tokens die with them, in the same transaction.
+      for (const tokenId of deletedTokenIds) {
+        await connectLinkRepository.revokeByIssuerCredential(
+          { issuerCredentialId: accountCredentialId(tokenId) },
+          tx,
+        )
+      }
+      // Links the user issued directly (builder session, MCP OAuth, mobile).
+      await connectLinkRepository.revokeByIssuerUser(
+        { issuerUserId: props.userId },
+        tx,
+      )
       await oauthAccessTokenRepository.deleteByUserId(props.userId, tx)
       await oauthConsentRepository.deleteByUserId(props.userId, tx)
       await oauthRefreshTokenRepository.deleteByUserId(props.userId, tx)
@@ -352,6 +372,7 @@ class UserService extends BaseService {
       )
     }
 
+    await accountApiTokenService.invalidateForUser(props.userId)
     await Promise.all(
       result.scheduledWorkspaceIds.map(
         async (id) =>

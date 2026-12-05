@@ -68,11 +68,14 @@ export type WorkspaceMemberModel =
   typeof schema.workspaceMemberModel.$inferSelect
 export type WorkspaceApiTokenModel =
   typeof schema.workspaceApiTokenModel.$inferSelect
+export type AccountApiTokenModel =
+  typeof schema.accountApiTokenModel.$inferSelect
 export type OAuthClientModel = typeof schema.oauthClientModel.$inferSelect
 export type UserQuotaModel = typeof schema.userQuotaModel.$inferSelect
 export type WorkspaceUsageModel = typeof schema.workspaceUsageModel.$inferSelect
 export type ContactModel = typeof schema.contactModel.$inferSelect
 export type ConnectionModel = typeof schema.connectionModel.$inferSelect
+export type ConnectLinkModel = typeof schema.connectLinkModel.$inferSelect
 export type ConnectSessionModel = typeof schema.connectSessionModel.$inferSelect
 export type ConversationModel = typeof schema.conversationModel.$inferSelect
 export type CouponTopicModel = typeof schema.couponTopicModel.$inferSelect

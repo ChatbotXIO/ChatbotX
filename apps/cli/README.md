@@ -61,6 +61,7 @@ Available on every command:
 |---|---|
 | `--apiKey` | Override API key for this run |
 | `--apiUrl` | Override API URL for this run |
+| `--workspace` | Workspace id sent as `x-workspace-id` (also `CHATBOTX_WORKSPACE_ID`, or `config set --workspace`). Needed when the API key is an account API token (`cbx_acc_…`) acting inside one workspace |
 | `--allowSelfSignedCert` | Disable TLS cert validation |
 | `--refresh-spec` | Force re-fetch the OpenAPI spec (clears cache) |
 
@@ -614,6 +615,34 @@ chatbotx ai-agents update <id>                       # Same fields as create, al
                                                      # --isDefault true makes it the workspace default (previous default is unset)
 chatbotx ai-agents delete <id>
 ```
+
+---
+
+### `workspaces` / `connect-links` (agency onboarding; account API token)
+
+Create an account API token in Account settings, then:
+
+```bash
+chatbotx config set --apiKey cbx_acc_... --apiUrl https://app.chatbotx.io/api
+
+# Account level — no workspace needed (scope `workspaces:provision`)
+chatbotx workspaces create --name "Client A" --timezone Asia/Ho_Chi_Minh   # store the returned id against your client id
+chatbotx workspaces list [--cursor <nextCursor>] [--limit 50]              # owned workspaces only
+chatbotx workspaces get <id>
+chatbotx workspaces update <id> --name "Client A Ltd"                      # scope `workspaces:rename`
+chatbotx workspaces delete <id>                                            # scope `workspaces:delete`; schedules deletion
+
+# Inside one workspace — pass --workspace (scope `connect_links`)
+chatbotx connect-links create --workspace <id> --provider instagram [--expiresInDays 7] [--callbackUrl https://...]
+chatbotx connect-links create --workspace <id> --provider tiktok --reconnectConnectionId <connectionId>
+chatbotx connect-links get <linkId> --workspace <id>                       # poll: pending → in_progress → connected | expired | revoked
+chatbotx connect-links list --workspace <id>
+chatbotx connect-links delete <linkId> --workspace <id>                    # revoke
+```
+
+`connect-links create` returns the `url` (and `callbackSecret` with a callback) **once**. One link
+authorizes one provider and one external account — create a separate link per provider.
+See `docs/connect-links.md`.
 
 ---
 

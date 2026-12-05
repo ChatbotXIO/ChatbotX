@@ -1,6 +1,8 @@
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
+import { ConnectLinkDialog } from "@/features/connect-links/components/connect-link-dialog"
+import { connectLinkProviders } from "@/features/connect-links/lib/link-providers"
 import { resolveVisibleChannels } from "@/lib/workspace/resolve-visible-channels"
 import { ChannelsAccordionShell } from "./channels-accordion-shell"
 
@@ -26,8 +28,16 @@ export default async function SettingsChannelsLayout(
   }
 
   return (
-    <ChannelsAccordionShell visibleChannels={visibleChannels}>
-      {props.children}
-    </ChannelsAccordionShell>
+    <>
+      <div className="mb-3 flex justify-end">
+        <ConnectLinkDialog
+          providers={connectLinkProviders(visibleChannels)}
+          workspaceId={workspaceId}
+        />
+      </div>
+      <ChannelsAccordionShell visibleChannels={visibleChannels}>
+        {props.children}
+      </ChannelsAccordionShell>
+    </>
   )
 }

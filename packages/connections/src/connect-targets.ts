@@ -1,3 +1,4 @@
+import { connectLinkService } from "@chatbotx.io/business/connect-link"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import {
   isActiveConnectionStatus,
@@ -37,7 +38,8 @@ import { logger } from "./logger"
 
 /** Records a session's terminal failure best-effort; a persistence failure here never masks the original error. */
 export const failSession = async (
-  session: Pick<ConnectSessionModel, "id" | "workspaceId" | "provider">,
+  session: Pick<ConnectSessionModel, "id" | "workspaceId" | "provider"> &
+    Partial<Pick<ConnectSessionModel, "connectLinkId">>,
   errorCode: Parameters<typeof connectSessionService.fail>[0]["errorCode"],
   statuses?: Parameters<typeof connectSessionService.fail>[0]["statuses"],
 ): Promise<void> => {
@@ -53,6 +55,21 @@ export const failSession = async (
       { err, sessionId: session.id, provider: session.provider, errorCode },
       "connection OAuth: failed to record terminal connect-session state",
     )
+  }
+  // A failed or denied attempt keeps the invitation retryable, even when
+  // recording the failure itself threw.
+  if (session.connectLinkId) {
+    try {
+      await connectLinkService.releaseSession({
+        id: session.connectLinkId,
+        sessionId: session.id,
+      })
+    } catch (err) {
+      logger.error(
+        { err, sessionId: session.id, connectLinkId: session.connectLinkId },
+        "connection OAuth: failed to release connect link after failure",
+      )
+    }
   }
 }
 
@@ -79,6 +96,22 @@ const toFailureOutcome = (input: {
       targetId: input.targetId,
       status: "duplicated",
       reason: "alreadyConnected",
+    }
+  }
+  if (
+    input.err instanceof ChatbotXException &&
+    input.err.code === "connectLinkUnavailable"
+  ) {
+    // Revoked, expired or rebound while the visitor was choosing: expected.
+    logger.warn(
+      { err: input.err, targetId: input.targetId, provider: input.provider },
+      "connectTargets: connect link no longer usable",
+    )
+    return {
+      targetId: input.targetId,
+      status: "failed",
+      reason: "unknown",
+      detail: "This connect link is no longer valid.",
     }
   }
   const providerError = toConnectionProviderError(input.err)
@@ -126,8 +159,9 @@ const connectCandidate = async (input: {
   candidate: ConnectionCandidate
   ownerId: string | undefined
   actorUserId?: string | null
+  connectLink?: { id: string; sessionId: string }
 }): Promise<ConnectionModel> => {
-  const { adapter } = input
+  const { adapter, connectLink } = input
   const { provider } = adapter
   const auth = input.candidate.auth
   const descriptor = provider.describe(auth)
@@ -154,6 +188,18 @@ const connectCandidate = async (input: {
       ownerId: input.ownerId,
       actorUserId: input.actorUserId,
       missingOwnerError: notFoundException("Workspace owner not found"),
+      onPersisted: connectLink
+        ? async (tx, connection, inboxId) => {
+            await connectLinkService.consumeOrThrow({
+              id: connectLink.id,
+              sessionId: connectLink.sessionId,
+              resultConnectionId: connection.id,
+              resultInboxId: inboxId ?? connection.inboxId ?? null,
+              resultExternalAccountId: descriptor.sourceId,
+              tx,
+            })
+          }
+        : undefined,
     })
   } catch (err) {
     // `upsertConnectionRow` already converts its own `Connection` unique
@@ -236,6 +282,21 @@ export const connectTargets = async (input: {
     )
   }
 
+  // One invitation authorizes exactly one external account.
+  if (session.connectLinkId) {
+    if (input.targetIds.length !== 1) {
+      throw new ChatbotXException(
+        "A connect link authorizes exactly one account.",
+        "validation",
+        400,
+      )
+    }
+    await connectLinkService.assertBoundToSession({
+      id: session.connectLinkId,
+      sessionId: session.id,
+    })
+  }
+
   const candidates = await encryptUtils.decryptObject(
     session.encryptedAuth,
     encryptedCandidatesSchema,
@@ -313,6 +374,9 @@ export const connectTargets = async (input: {
           candidate,
           ownerId,
           actorUserId: input.actorUserId,
+          connectLink: session.connectLinkId
+            ? { id: session.connectLinkId, sessionId: session.id }
+            : undefined,
         })
         connections.push(connection)
         outcomes.push(
@@ -359,9 +423,9 @@ export const connectTargets = async (input: {
       { err, sessionId: session.id, connectionIds },
       "connectTargets: failed to record collected results",
     )
-    if (!flowFailed) {
-      throw err
-    }
+    // The connections are already committed: report their real outcomes
+    // instead of failing a connect that succeeded. The session row keeps the
+    // stale state, which the logged error above lets operators reconcile.
   }
   if (flowFailed) {
     throw flowError

@@ -449,7 +449,7 @@ describe("public API spec — operation naming guard", () => {
     }
   })
 
-  test("every non-channel operation requires only workspace-token schemes, except the mobile-only ones", () => {
+  test("every non-channel operation requires only workspace-token schemes, except the mobile-only and account-only ones", () => {
     // The `/v1/me` surface and the realtime connect token only work with a
     // native mobile app access token (a workspace API token or MCP token has no
     // member identity there), so they declare that scheme and the CLI/MCP
@@ -471,6 +471,12 @@ describe("public API spec — operation naming guard", () => {
     for (const op of nonChannelOps) {
       if (mobileOnlyPaths.has(op.path)) {
         expect(op.security).toEqual([{ mobileAppToken: [] }])
+      } else if (
+        op.path === "/v1/workspaces" ||
+        op.path.startsWith("/v1/workspaces/")
+      ) {
+        // Account-level: only an account API token acts for an account.
+        expect(op.security).toEqual([{ accountApiToken: [] }])
       } else {
         expect(op.security).toBeUndefined()
       }
