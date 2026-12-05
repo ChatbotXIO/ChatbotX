@@ -10,7 +10,6 @@ import {
   WA_TEMPLATE_STATUS_BUTTON_COUNT,
 } from "@chatbotx.io/flow-config"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
-import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFieldArray, useFormContext } from "react-hook-form"
@@ -196,10 +195,12 @@ function SendWaTemplateMessageStepEditor(
           required={true}
         />
 
-        <SelectField
+        <ComboboxField
+          emptyText={t("actions.noRecordFound")}
           name={`${parentName}.template.id`}
           options={templateOptions}
           placeholder={t("flows.fields.selectTemplatePlaceholder")}
+          searchPlaceholder={t("actions.search")}
           triggerValueChange={handleTemplateChange}
         />
 
