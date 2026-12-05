@@ -5988,7 +5988,7 @@
       "startAgain": "Yeniden senkronize et",
       "stop": "Senkronizasyonu durdur",
       "close": "Kapat",
-      "started": "Eski mesaj senkronizasyonu başladı",
+      "started": "Mesaj senkronizasyonu başladı, bağlantıyı korumak için Zalo uygulamasının her zaman açık olduğundan emin olun",
       "stopped": "Eski mesaj senkronizasyonu durduruldu",
       "counts": "{contacts} kişi ve {messages} mesaj aktarıldı",
       "status": {

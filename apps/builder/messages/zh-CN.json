@@ -8883,7 +8883,7 @@
       "startAgain": "重新同步",
       "stop": "停止同步",
       "close": "关闭",
-      "started": "已开始同步旧消息",
+      "started": "已开始同步消息，请确保 Zalo 应用始终保持打开以维持连接",
       "stopped": "已停止同步旧消息",
       "counts": "已导入 {contacts} 个联系人和 {messages} 条消息",
       "status": {

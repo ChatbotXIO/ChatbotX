@@ -5988,7 +5988,7 @@
       "startAgain": "Synkronoi uudelleen",
       "stop": "Lopeta synkronointi",
       "close": "Sulje",
-      "started": "Vanhojen viestien synkronointi aloitettu",
+      "started": "Viestien synkronointi aloitettu. Pidä Zalo-sovellus aina auki, jotta yhteys säilyy",
       "stopped": "Vanhojen viestien synkronointi lopetettu",
       "counts": "{contacts} yhteystietoa ja {messages} viestiä tuotu",
       "status": {

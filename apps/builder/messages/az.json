@@ -6721,7 +6721,7 @@
       "startAgain": "Yenidən sinxronlaşdır",
       "stop": "Sinxronlaşdırmanı dayandır",
       "close": "Bağla",
-      "started": "Köhnə mesajların sinxronlaşdırılması başladı",
+      "started": "Mesajların sinxronlaşdırılması başladı, bağlantını saxlamaq üçün Zalo tətbiqinin həmişə açıq olduğundan əmin olun",
       "stopped": "Köhnə mesajların sinxronlaşdırılması dayandırıldı",
       "counts": "{contacts} kontakt və {messages} mesaj idxal edildi",
       "status": {

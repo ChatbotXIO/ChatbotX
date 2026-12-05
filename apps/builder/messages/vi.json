@@ -6030,7 +6030,7 @@
       "startAgain": "Đồng bộ lại",
       "stop": "Dừng đồng bộ",
       "close": "Đóng",
-      "started": "Đã bắt đầu đồng bộ tin nhắn cũ",
+      "started": "Bắt đầu đồng bộ tin nhắn, đảm bảo App Zalo luôn được mở để giữ kết nối",
       "stopped": "Đã dừng đồng bộ tin nhắn cũ",
       "counts": "Đã nhập {contacts} khách hàng và {messages} tin nhắn",
       "status": {

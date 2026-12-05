@@ -8883,7 +8883,7 @@
       "startAgain": "Synkronisera igen",
       "stop": "Stoppa synkronisering",
       "close": "Stäng",
-      "started": "Synkronisering av gamla meddelanden startad",
+      "started": "Synkronisering av meddelanden startad. Håll Zalo-appen öppen hela tiden för att behålla anslutningen",
       "stopped": "Synkronisering av gamla meddelanden stoppad",
       "counts": "{contacts} kontakter och {messages} meddelanden importerade",
       "status": {

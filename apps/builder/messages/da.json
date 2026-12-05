@@ -5988,7 +5988,7 @@
       "startAgain": "Synkroniser igen",
       "stop": "Stop synkronisering",
       "close": "Luk",
-      "started": "Synkronisering af gamle beskeder startet",
+      "started": "Synkronisering af beskeder startet. Sørg for, at Zalo-appen altid er åben for at holde forbindelsen",
       "stopped": "Synkronisering af gamle beskeder stoppet",
       "counts": "{contacts} kontakter og {messages} beskeder importeret",
       "status": {

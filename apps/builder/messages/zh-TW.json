@@ -6034,7 +6034,7 @@
       "startAgain": "重新同步",
       "stop": "停止同步",
       "close": "關閉",
-      "started": "已開始同步舊訊息",
+      "started": "已開始同步訊息，請確保 Zalo 應用程式始終保持開啟以維持連線",
       "stopped": "已停止同步舊訊息",
       "counts": "已匯入 {contacts} 位聯絡人和 {messages} 則訊息",
       "status": {

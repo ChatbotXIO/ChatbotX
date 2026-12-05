@@ -15,7 +15,7 @@ import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
 import type { ZaloPersonalHistorySyncResource } from "../schema/resource"
@@ -55,6 +55,20 @@ const PHONE_ERROR_PREFIX = "phone:"
 const isLive = (data: ZaloPersonalHistorySyncResource | undefined) =>
   Boolean(data?.run && LIVE_STATUSES.has(data.run.status))
 
+const FINISHED_OK_STATUSES = new Set(["succeeded", "partial"])
+
+/**
+ * Whether a run just started has got past the phone: `started` once messages
+ * arrive (or it already finished well between two polls), `failed` when it
+ * ended without that, `pending` while it still waits.
+ */
+const syncStartOutcome = (run: Run): "pending" | "started" | "failed" => {
+  if (run.phase === "syncing" || FINISHED_OK_STATUSES.has(run.status)) {
+    return "started"
+  }
+  return LIVE_STATUSES.has(run.status) ? "pending" : "failed"
+}
+
 /**
  * Old message sync of one personal Zalo account: start it (with whether the
  * AI may read the old messages), follow its progress, or stop it. Opened from
@@ -80,6 +94,9 @@ export function ZaloPersonalHistorySyncDialog({
   // `null` until the user ticks the box: it shows the stored choice, so
   // syncing again never turns that choice off by itself.
   const [aiChoice, setAiChoice] = useState<boolean | null>(null)
+  // Set after Start: the dialog stays open (showing "confirm on the phone")
+  // until the phone confirms and messages start arriving.
+  const [awaitingSyncStart, setAwaitingSyncStart] = useState(false)
 
   const queryOptions = orpc.zaloPersonalAPI.getHistorySync.queryOptions({
     input: { workspaceId, id: accountId },
@@ -94,22 +111,38 @@ export function ZaloPersonalHistorySyncDialog({
   const handleOpenChange = (next: boolean) => {
     if (!next) {
       setAiChoice(null)
+      setAwaitingSyncStart(false)
     }
     onOpenChange(next)
   }
+
+  useEffect(() => {
+    if (!(awaitingSyncStart && data?.run)) {
+      return
+    }
+    const outcome = syncStartOutcome(data.run)
+    if (outcome === "pending") {
+      return
+    }
+    setAwaitingSyncStart(false)
+    if (outcome === "started") {
+      toast.success(t("zaloPersonal.historySync.started"))
+      onOpenChange(false)
+    }
+  }, [awaitingSyncStart, data?.run, onOpenChange, t])
 
   const setSync = useMutation(
     orpc.zaloPersonalAPI.setHistorySync.mutationOptions({
       onSuccess: (next) => {
         queryClient.setQueryData(queryOptions.queryKey, next)
         setAiChoice(null)
-        toast.success(
-          t(
-            next.enabled
-              ? "zaloPersonal.historySync.started"
-              : "zaloPersonal.historySync.stopped",
-          ),
-        )
+        if (next.enabled) {
+          // Close only once the phone has confirmed and messages flow in.
+          setAwaitingSyncStart(true)
+          return
+        }
+        setAwaitingSyncStart(false)
+        toast.success(t("zaloPersonal.historySync.stopped"))
       },
       onError: (error) => {
         if ("code" in error && error.code === "zaloPersonalProxyRequired") {
@@ -217,12 +250,14 @@ function RunProgress({ run }: { run: Run }) {
         )}
         {t(statusKey)}
       </div>
-      <div className="text-muted-foreground">
-        {t("zaloPersonal.historySync.counts", {
-          contacts: run.importedContactCount,
-          messages: run.importedMessageCount,
-        })}
-      </div>
+      {run.phase !== "waiting_listener" && (
+        <div className="text-muted-foreground">
+          {t("zaloPersonal.historySync.counts", {
+            contacts: run.importedContactCount,
+            messages: run.importedMessageCount,
+          })}
+        </div>
+      )}
       {run.error && run.status !== "succeeded" && (
         <Alert variant="destructive">
           <AlertDescription>
