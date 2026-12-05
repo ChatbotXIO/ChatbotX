@@ -5988,7 +5988,7 @@
       "startAgain": "Sinkronkan lagi",
       "stop": "Hentikan sinkronisasi",
       "close": "Tutup",
-      "started": "Sinkronisasi pesan lama dimulai",
+      "started": "Sinkronisasi pesan dimulai, pastikan aplikasi Zalo selalu terbuka agar koneksi tetap terjaga",
       "stopped": "Sinkronisasi pesan lama dihentikan",
       "counts": "{contacts} kontak dan {messages} pesan diimpor",
       "status": {

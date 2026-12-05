@@ -5988,7 +5988,7 @@
       "startAgain": "Sincronizează din nou",
       "stop": "Oprește sincronizarea",
       "close": "Închide",
-      "started": "Sincronizarea mesajelor vechi a pornit",
+      "started": "Sincronizarea mesajelor a pornit. Păstrează aplicația Zalo mereu deschisă pentru a menține conexiunea",
       "stopped": "Sincronizarea mesajelor vechi a fost oprită",
       "counts": "{contacts} contacte și {messages} mesaje importate",
       "status": {

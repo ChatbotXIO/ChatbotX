@@ -6721,7 +6721,7 @@
       "startAgain": "Sync again",
       "stop": "Stop sync",
       "close": "Close",
-      "started": "Old message sync started",
+      "started": "Message sync started. Keep the Zalo app open to stay connected",
       "stopped": "Old message sync stopped",
       "counts": "{contacts} contacts and {messages} messages imported",
       "status": {

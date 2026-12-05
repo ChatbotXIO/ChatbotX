@@ -5988,7 +5988,7 @@
       "startAgain": "Opnieuw synchroniseren",
       "stop": "Synchronisatie stoppen",
       "close": "Sluiten",
-      "started": "Synchronisatie van oude berichten gestart",
+      "started": "Synchronisatie van berichten gestart. Houd de Zalo-app altijd open om verbonden te blijven",
       "stopped": "Synchronisatie van oude berichten gestopt",
       "counts": "{contacts} contacten en {messages} berichten geïmporteerd",
       "status": {
