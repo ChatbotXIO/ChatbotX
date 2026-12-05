@@ -39,6 +39,7 @@ vi.mock("../../platform-credential/service", () => ({
 }))
 
 vi.mock("../service", () => ({
+  invalidateStripePlatformVerified: async () => undefined,
   stripeConnectWebhookPath: (id: string) =>
     `/api/payments/stripe/webhook/${id}`,
 }))

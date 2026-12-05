@@ -22,6 +22,7 @@ export {
   deleteStripeConnectWebhook,
   ensureStripeConnectWebhook,
   exchangeStripeCode,
+  isPlatformStripeAccountVerified,
   isStripeLiveKey,
   isStripeSecretKey,
   parseStripeAccountWebhook,

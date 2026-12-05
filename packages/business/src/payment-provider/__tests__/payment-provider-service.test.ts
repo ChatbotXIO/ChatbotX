@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   findDecryptedById: vi.fn(),
   exchangeStripeCode: vi.fn(),
   readStripeAccount: vi.fn(),
+  isPlatformStripeAccountVerified: vi.fn(),
+  withCache: vi.fn(),
   deauthorizeStripe: vi.fn(),
   connectPaypal: vi.fn(),
   disconnectPaypal: vi.fn(),
@@ -72,6 +74,10 @@ vi.mock("@chatbotx.io/payments", () => ({
     mocks.createStripeAccountWebhook(...args),
   deleteStripeAccountWebhook: (...args: unknown[]) =>
     mocks.deleteStripeAccountWebhook(...args),
+  isPlatformStripeAccountVerified: (...args: unknown[]) =>
+    mocks.isPlatformStripeAccountVerified(...args),
+  isStripeLiveKey: (key: string) =>
+    key.startsWith("sk_live_") || key.startsWith("rk_live_"),
   isStripeSecretKey: (key: string) =>
     key.startsWith("sk_") || key.startsWith("rk_"),
   createStripeGateway: (...args: unknown[]) =>
@@ -90,6 +96,8 @@ vi.mock("@chatbotx.io/redis", () => ({
     get: (...args: unknown[]) => mocks.get(...args),
   },
   invalidateCacheByTags: vi.fn(),
+  invalidateCacheKeys: vi.fn(),
+  withCache: (...args: unknown[]) => mocks.withCache(...args),
 }))
 
 vi.mock("../../platform-credential/service", () => ({
@@ -167,6 +175,10 @@ beforeEach(() => {
     secret: "whsec_new",
   })
   mocks.deleteStripeAccountWebhook.mockResolvedValue(undefined)
+  mocks.withCache.mockImplementation(
+    async (_key: string, fn: () => Promise<unknown>) => await fn(),
+  )
+  mocks.isPlatformStripeAccountVerified.mockResolvedValue(true)
   mocks.runExclusive.mockImplementation(
     async ({ fn }: { fn: () => Promise<unknown> }) => await fn(),
   )
@@ -301,6 +313,44 @@ describe("paymentProviderService — Stripe Connect", () => {
       clientId: "ca_1",
       accountId: "acct_old",
     })
+  })
+})
+
+describe("paymentProviderService.isStripeAvailable", () => {
+  const livePlatform = {
+    ...platformCredential,
+    config: { secretKey: "sk_live_platform", connectClientId: "ca_1" },
+  }
+
+  test("a live key of a verified account offers Stripe Connect", async () => {
+    mocks.resolveForOwner.mockResolvedValue(livePlatform)
+    expect(await paymentProviderService.isStripeAvailable("owner1")).toBe(true)
+    expect(mocks.isPlatformStripeAccountVerified).toHaveBeenCalledWith(
+      "sk_live_platform",
+    )
+  })
+
+  test("a test key never offers it, without asking Stripe", async () => {
+    expect(await paymentProviderService.isStripeAvailable("owner1")).toBe(false)
+    expect(mocks.isPlatformStripeAccountVerified).not.toHaveBeenCalled()
+  })
+
+  test("an account Stripe has not verified does not offer it", async () => {
+    mocks.resolveForOwner.mockResolvedValue(livePlatform)
+    mocks.isPlatformStripeAccountVerified.mockResolvedValue(false)
+    expect(await paymentProviderService.isStripeAvailable("owner1")).toBe(false)
+  })
+
+  test("Stripe not answering reads as not available", async () => {
+    mocks.resolveForOwner.mockResolvedValue(livePlatform)
+    mocks.isPlatformStripeAccountVerified.mockRejectedValue(new Error("down"))
+    expect(await paymentProviderService.isStripeAvailable("owner1")).toBe(false)
+  })
+
+  test("a connect link is refused on a test key", async () => {
+    await expect(
+      paymentProviderService.resolveConnectableStripePlatform("owner1"),
+    ).rejects.toThrow()
   })
 })
 
