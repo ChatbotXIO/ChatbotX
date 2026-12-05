@@ -32,9 +32,11 @@ export async function createStripeConnectLink(input: {
   returnTo: string
   email?: string | null
 }): Promise<{ url: string; expiresAt: Date }> {
-  const platform = await paymentProviderService.resolveStripePlatform(
-    await resolveOwnerForWorkspace(input.workspace),
-  )
+  // Only a live, verified platform account: what `isStripeAvailable` shows.
+  const platform =
+    await paymentProviderService.resolveConnectableStripePlatform(
+      await resolveOwnerForWorkspace(input.workspace),
+    )
   const redirectUri = await buildProviderCallbackUrl(
     { userId: platform.userId },
     STRIPE_CONNECT_CALLBACK_PATH,

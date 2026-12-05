@@ -20,6 +20,8 @@ import {
   deleteStripeAccountWebhook,
   disconnectPaypal,
   exchangeStripeCode,
+  isPlatformStripeAccountVerified,
+  isStripeLiveKey,
   isStripeSecretKey,
   type PaymentGateway,
   type PaypalSecret,
@@ -27,7 +29,12 @@ import {
   readStripeKeyAccount,
   type StripeKeySecret,
 } from "@chatbotx.io/payments"
-import { distributedLock, distributedStore } from "@chatbotx.io/redis"
+import {
+  distributedLock,
+  distributedStore,
+  invalidateCacheKeys,
+  withCache,
+} from "@chatbotx.io/redis"
 import { joinAppUrl } from "@chatbotx.io/utils/web-url"
 import { z } from "zod"
 import { BaseService } from "../base.service"
@@ -157,6 +164,17 @@ export type StripeConnectState = {
   userId: string
 }
 
+/** How long a platform account's verified status is kept before Stripe is asked again. */
+const STRIPE_PLATFORM_VERIFIED_TTL_SECONDS = 10 * 60
+/** A "not verified yet" answer is kept briefly: the account may be verified any minute. */
+const STRIPE_PLATFORM_UNVERIFIED_TTL_SECONDS = 60
+const stripePlatformVerifiedKey = (credentialId: string) =>
+  `stripe-platform-verified:${credentialId}`
+
+/** Forgets a platform account's verified status, after its Stripe settings change. */
+export const invalidateStripePlatformVerified = async (credentialId: string) =>
+  await invalidateCacheKeys(stripePlatformVerifiedKey(credentialId))
+
 const STRIPE_CONNECT_STATE_TTL_SECONDS = 15 * 60
 const STRIPE_CONNECT_STATE_PATTERN = /^[A-Za-z0-9_-]{43}$/
 const stripeConnectStateKey = (state: string) => `stripe-connect:${state}`
@@ -225,12 +243,61 @@ class PaymentProviderService extends BaseService {
     }
   }
 
-  /** Whether the owner's platform can connect Stripe stores at all. */
+  /**
+   * Whether the owner's platform can connect Stripe stores: its Stripe
+   * Connect app is set up with a live key of a verified Stripe account. A
+   * test key, or an account Stripe has not verified, does not offer it.
+   */
   async isStripeAvailable(ownerId: string): Promise<boolean> {
+    let platform: StripePlatform
     try {
-      await this.resolveStripePlatform(ownerId)
-      return true
+      platform = await this.resolveStripePlatform(ownerId)
     } catch {
+      return false
+    }
+    return await this.isStripePlatformVerified(platform)
+  }
+
+  /**
+   * The platform's Stripe Connect app, only when stores may connect through
+   * it (see `isStripeAvailable`); refused as not configured otherwise.
+   */
+  async resolveConnectableStripePlatform(
+    ownerId: string,
+  ): Promise<StripePlatform> {
+    const platform = await this.resolveStripePlatform(ownerId)
+    if (!(await this.isStripePlatformVerified(platform))) {
+      throw stripePlatformNotConfiguredException()
+    }
+    return platform
+  }
+
+  /**
+   * A live key of a Stripe account that is verified. Stripe's answer is
+   * cached; when Stripe cannot be reached the account counts as not verified
+   * (and is asked again next time).
+   */
+  private async isStripePlatformVerified(
+    platform: StripePlatform,
+  ): Promise<boolean> {
+    if (!isStripeLiveKey(platform.secretKey)) {
+      return false
+    }
+    try {
+      return await withCache(
+        stripePlatformVerifiedKey(platform.credentialId),
+        async () => await isPlatformStripeAccountVerified(platform.secretKey),
+        {
+          ttl: STRIPE_PLATFORM_VERIFIED_TTL_SECONDS,
+          ttlFor: (verified) =>
+            verified ? undefined : STRIPE_PLATFORM_UNVERIFIED_TTL_SECONDS,
+        },
+      )
+    } catch (err) {
+      logger.warn(
+        { err, platformCredentialId: platform.credentialId },
+        "[payments] could not read the platform Stripe account",
+      )
       return false
     }
   }
