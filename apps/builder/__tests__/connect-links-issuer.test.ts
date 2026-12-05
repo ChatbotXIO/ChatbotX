@@ -35,7 +35,10 @@ describe("resolveIssuer", () => {
 
   test("account token keeps the synthetic credential id and user", () => {
     expect(
-      resolveIssuer({ apiToken: { id: "account:abc" }, user: { id: "u1" } }),
+      resolveIssuer({
+        apiToken: { id: "account:abc", kind: "account" },
+        user: { id: "u1" },
+      }),
     ).toEqual({
       issuerUserId: "u1",
       issuerTokenId: null,

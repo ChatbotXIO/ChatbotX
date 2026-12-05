@@ -20,7 +20,10 @@ Source issue: [#1220](https://github.com/ChatbotXIO/ChatbotX/issues/1220).
 
 Created in **Account settings → API tokens for all workspaces**. Plaintext is
 shown once; only the SHA-256 digest is stored. Max 10 per user. All of a user's
-tokens are deleted in the account-deletion transaction.
+tokens are deleted in the account-deletion transaction, and so is every
+still-live connect link the user issued (by a token, or directly): deleting an
+account also revokes its links. Deleting a single account token or workspace API
+token likewise revokes the links it issued, in the same transaction.
 
 `scopes` is an explicit allow-list (never `NULL`, so a scope added later never
 widens a token):
@@ -161,16 +164,22 @@ every retry), `x-chatbotx-timestamp`, `x-chatbotx-signature` =
 Delivery makes 8 attempts in total, waiting 60 s, 2 min, 4 min and so on,
 doubling up to about 64 min before the last attempt; the 6 h cap is never
 reached by those 8 attempts. A blocked/frozen workspace is a bare return
-(invariant 15): the row is retried once its lease lapses, **every 2 minutes
-for as long as the workspace stays blocked** (no attempt is burned and the row
+(invariant 15): the row is retried once its lease lapses, **every 2 to 3 minutes
+(the 2-minute lease plus up to one scanner tick) for as long as the workspace stays blocked** (no attempt is burned and the row
 never gives up). The same holds for an infrastructure error before sending. Right
 before each POST the row is re-claimed with a conditional update on the value
 it was claimed with; a row another scanner took over since is skipped, so a slow
 batch cannot post one event twice. `connectLinks.get` / `list` report
 `callbackStatus` (`pending`, `delivered`, `failed`), `callbackAttempts` and
-`callbackSettledAt`. An unresolvable or
-blocked host is retried (a transient DNS failure must not drop the event) but
-never POSTed to; IPv6-only hosts are not supported (A lookup only).
+`callbackSettledAt`, plus `callbackLastError` (`http_<status>`,
+`blocked_or_unresolved`, `request_failed`, …; never a response body). A `404` or
+`410` answer is final: the row gives up at once instead of using the remaining
+attempts. An unresolvable or blocked host is retried (a transient DNS failure
+must not drop the event) but never POSTed to; those retries **do count** toward
+the 8 attempts. IPv6-only hosts are not supported (A lookup only). A callback
+URL whose DNS lookup fails when the link is created answers `503` (retry), not a
+`400`; only a blocked/private address is a `400`. A revoked link sends no
+callback. `occurredAt` and `eventId` are identical on every retry.
 
 Receivers should verify the HMAC in constant time, reject timestamps older
 than about 5 minutes, and dedupe on `x-chatbotx-event-id` (delivery is
@@ -209,8 +218,9 @@ These are defaults, not decisions the platform owner has signed off:
 - **Billable unit**: each newly connected external account consumes the existing
   channel quota unit of its workspace owner.
 - **Reconnect** of an existing connection consumes nothing extra.
-- **Branding**: the link URL uses the tenant's custom domain when the credential
-  owner has one; the landing page is neutral, with the provider name and the
+- **Branding**: the link URL uses the origin the issuer is on (builder URL or the
+  tenant's own domain); only a request with no origin (API/CLI/MCP) falls back
+  to the tenant's custom domain, then the broker; the landing page is neutral, with the provider name and the
   workspace name. Provider consent screens are owned by the provider and show
   the platform's (or reseller's) app.
 - **Sizing**: peak provisioning, reconnect storms and message/comment traffic

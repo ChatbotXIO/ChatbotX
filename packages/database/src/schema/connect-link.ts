@@ -82,6 +82,9 @@ export const connectLinkModel = pgTable(
     callbackAttempts: integer().notNull().default(0),
     callbackDeliveredAt: timestamp(timestampConfig),
     callbackGaveUpAt: timestamp(timestampConfig),
+    // Short fixed code for the latest failed attempt (never a response body);
+    // null while no attempt failed or once delivered.
+    callbackLastError: text(),
   },
   (table) => [
     index("ConnectLink_workspaceId_idx").using(

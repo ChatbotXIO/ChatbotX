@@ -138,6 +138,7 @@ export const resolveAccountWorkspacePrincipal = async (props: {
       permission: accountToken.permission,
       scopes: hasData ? null : CONNECT_WORKSPACE_SCOPES,
       isDefault: false,
+      kind: "account",
     },
   }
 }

@@ -37,6 +37,7 @@ beforeEach(() => {
   vi.spyOn(tenantRepository, "setStatusByOwner").mockResolvedValue(undefined)
   vi.spyOn(accountApiTokenRepository, "deleteAllForUser").mockResolvedValue([])
   vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
+  vi.spyOn(connectLinkRepository, "revokeByIssuerUser").mockResolvedValue(0)
   vi.useFakeTimers()
   vi.setSystemTime(new Date("2026-11-12T12:00:00.000Z"))
 })
@@ -163,6 +164,11 @@ describe("userService.requestAccountDeletion", () => {
     // Agency credentials die in the same transaction as the request.
     expect(accountApiTokenRepository.deleteAllForUser).toHaveBeenCalledWith(
       "user-1",
+      transaction,
+    )
+    // Links the user issued directly die in the same transaction too.
+    expect(connectLinkRepository.revokeByIssuerUser).toHaveBeenCalledWith(
+      { issuerUserId: "user-1" },
       transaction,
     )
     for (const id of ["t1", "t2"]) {

@@ -4,7 +4,10 @@ import type {
   WorkspaceApiTokenPermission,
   WorkspaceApiTokenScope,
 } from "@chatbotx.io/database/partials"
-import { workspaceApiTokenRepository } from "@chatbotx.io/database/repositories"
+import {
+  connectLinkRepository,
+  workspaceApiTokenRepository,
+} from "@chatbotx.io/database/repositories"
 import type {
   WorkspaceApiTokenModel,
   WorkspaceModel,
@@ -192,12 +195,23 @@ class WorkspaceApiTokenService extends BaseService {
     id: string
     tx?: DatabaseClient
   }): Promise<boolean> {
-    const { workspaceId, id, tx = db } = props
+    const { workspaceId, id } = props
 
-    const deleted = await workspaceApiTokenRepository.deleteByIdForWorkspace(
-      { id, workspaceId },
-      tx,
-    )
+    // One transaction: links this token issued die with it, never left
+    // "pending" but unusable (the FK would null the issuer on delete).
+    const remove = async (client: DatabaseClient): Promise<boolean> => {
+      await connectLinkRepository.revokeByIssuerToken(
+        { issuerTokenId: id },
+        client,
+      )
+      return await workspaceApiTokenRepository.deleteByIdForWorkspace(
+        { id, workspaceId },
+        client,
+      )
+    }
+    const deleted = props.tx
+      ? await remove(props.tx)
+      : await db.transaction(remove)
 
     if (deleted) {
       // Best-effort: a Redis failure here must not fail the delete that

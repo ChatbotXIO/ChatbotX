@@ -18,7 +18,16 @@ import type { SessionUser } from "@/lib/auth/utils"
 export type RequestApiToken = Pick<
   WorkspaceApiTokenModel,
   "id" | "workspaceId" | "permission" | "scopes" | "isDefault"
->
+> & {
+  /**
+   * Which credential produced this principal. Only `workspace` carries a real
+   * `WorkspaceApiToken` row id; every other kind has a synthetic `id` that must
+   * never be written to a column with an FK to that table.
+   */
+  kind: RequestCredentialKind
+}
+
+export type RequestCredentialKind = "workspace" | "account" | "mobile" | "oauth"
 
 /** Projection of the account API token behind a request (no hash). */
 export type RequestAccountToken = Pick<

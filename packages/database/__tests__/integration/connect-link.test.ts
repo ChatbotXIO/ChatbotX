@@ -516,6 +516,78 @@ describe.skipIf(!databaseUrl)("ConnectLink repository against Postgres", () => {
       }))
   })
 
+  describe("revokeByIssuerToken / revokeByIssuerUser", () => {
+    test("revoke only the matching issuer's live links", () =>
+      run(async (tx) => {
+        const { workspaceId, ownerId } = await seedWorkspace(tx)
+        const [token] = await tx
+          .insert(schema.workspaceApiTokenModel)
+          .values({
+            workspaceId,
+            name: "issuer",
+            tokenHash: `h-${Date.now()}-${Math.random()}`,
+            tokenPrefix: "cbx_ws_test",
+            permission: "full",
+          } as never)
+          .returning({ id: schema.workspaceApiTokenModel.id })
+        const byToken = await seedLink(tx, workspaceId, {
+          issuerTokenId: token.id,
+        })
+        const byUser = await seedLink(tx, workspaceId, {
+          issuerUserId: ownerId,
+        })
+        const other = await seedLink(tx, workspaceId)
+
+        await expect(
+          connectLinkRepository.revokeByIssuerToken(
+            { issuerTokenId: token.id },
+            tx,
+          ),
+        ).resolves.toBe(1)
+        await expect(
+          connectLinkRepository.revokeByIssuerUser(
+            { issuerUserId: ownerId },
+            tx,
+          ),
+        ).resolves.toBe(1)
+
+        for (const [link, revoked] of [
+          [byToken, true],
+          [byUser, true],
+          [other, false],
+        ] as const) {
+          expect(
+            Boolean(
+              (await connectLinkRepository.findById({ id: link.id }, tx))
+                ?.revokedAt,
+            ),
+          ).toBe(revoked)
+        }
+      }))
+  })
+
+  describe("expiry already recorded", () => {
+    test("a link whose expiry was recorded can no longer be bound or consumed", () =>
+      run(async (tx) => {
+        const { workspaceId } = await seedWorkspace(tx)
+        // Not yet past its deadline, but its expiry is already recorded: the
+        // expiry callback is owed, so the link must not also complete.
+        const link = await seedLink(tx, workspaceId, {
+          expiredRecordedAt: new Date(),
+        })
+
+        await expect(
+          connectLinkRepository.bindSession(
+            { id: link.id, sessionId: "s1" },
+            tx,
+          ),
+        ).resolves.toBeUndefined()
+        await expect(
+          connectLinkRepository.consume(consumeInput(link.id, "s1"), tx),
+        ).resolves.toBeUndefined()
+      }))
+  })
+
   describe("claimDueCallbacks eligibility", () => {
     test("skips delivered, given-up and URL-less links", () =>
       run(async (tx) => {

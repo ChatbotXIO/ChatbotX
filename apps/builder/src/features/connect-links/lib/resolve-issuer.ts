@@ -1,5 +1,3 @@
-const SYNTHETIC_ACCOUNT_CREDENTIAL_PREFIX = "account:"
-
 const NUMERIC_ID = /^\d{1,20}$/
 
 /**
@@ -8,18 +6,21 @@ const NUMERIC_ID = /^\d{1,20}$/
  * a user-bound credential such as MCP OAuth or mobile (user recorded).
  */
 export const resolveIssuer = (context: {
-  apiToken: { id: string }
+  apiToken: { id: string; kind?: string }
   user?: { id: string }
   oauthPrincipal?: { subject: string }
 }) => {
-  if (context.apiToken.id.startsWith(SYNTHETIC_ACCOUNT_CREDENTIAL_PREFIX)) {
+  if (context.apiToken.kind === "account") {
     return {
       issuerUserId: context.user?.id ?? null,
       issuerTokenId: null,
       issuerCredentialId: context.apiToken.id,
     }
   }
-  if (NUMERIC_ID.test(context.apiToken.id)) {
+  if (
+    (context.apiToken.kind ?? "workspace") === "workspace" &&
+    NUMERIC_ID.test(context.apiToken.id)
+  ) {
     return {
       issuerUserId: null,
       issuerTokenId: context.apiToken.id,

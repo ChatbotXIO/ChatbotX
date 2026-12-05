@@ -332,6 +332,7 @@ describe("workspaceTokenAuthMidddleware", () => {
           permission: "full",
           scopes: undefined,
           isDefault: undefined,
+          kind: "workspace",
         },
         apiCredentialId: "api-token:token-1",
       },
@@ -374,6 +375,7 @@ describe("workspaceTokenAuthMidddleware", () => {
           permission: "full",
           scopes: null,
           isDefault: false,
+          kind: "oauth",
         },
         apiCredentialId: "mcp-oauth:client-oauth",
         oauthPrincipal: {

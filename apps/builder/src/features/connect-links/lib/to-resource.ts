@@ -27,6 +27,7 @@ export const toConnectLinkResource = (
   callbackUrl: row.callbackUrl,
   callbackStatus: callbackStatusOf(row),
   callbackAttempts: row.callbackAttempts,
+  callbackLastError: row.callbackLastError,
   callbackSettledAt:
     (row.callbackDeliveredAt ?? row.callbackGaveUpAt)?.toISOString() ?? null,
   expiresAt: row.expiresAt.toISOString(),

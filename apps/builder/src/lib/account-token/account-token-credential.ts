@@ -1,5 +1,6 @@
 import "server-only"
 import { accountApiTokenService, userService } from "@chatbotx.io/business"
+
 import { hashToken } from "@chatbotx.io/business/workspace-api-token/credentials"
 import { ACCOUNT_API_TOKEN_PREFIX } from "@chatbotx.io/database/partials"
 import type {
@@ -8,12 +9,10 @@ import type {
 } from "@chatbotx.io/database/types"
 import { ORPCError } from "@orpc/server"
 
+export { accountCredentialId } from "@chatbotx.io/business/account-api-token/credential-id"
+
 export const isAccountTokenCandidate = (token: string): boolean =>
   token.startsWith(ACCOUNT_API_TOKEN_PREFIX)
-
-/** Synthetic credential id: never stored in a workspace-token foreign key. */
-export const accountCredentialId = (tokenId: string): string =>
-  `account:${tokenId}`
 
 export const invalidAccountTokenError = () =>
   new ORPCError("INVALID_CHATBOT_TOKEN", {

@@ -34,6 +34,7 @@
     "./coexist": "./src/coexist/index.ts",
     "./coexist/history": "./src/coexist/history-window.ts",
     "./account-api-token": "./src/account-api-token/index.ts",
+    "./account-api-token/credential-id": "./src/account-api-token/credential-id.ts",
     "./connect-link": "./src/connect-link/index.ts",
     "./connect-link/callback-delivery": "./src/connect-link/callback-delivery.ts",
     "./connect-session": "./src/connect-session/index.ts",

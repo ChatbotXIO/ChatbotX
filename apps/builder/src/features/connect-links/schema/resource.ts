@@ -25,6 +25,12 @@ export const connectLinkResource = z.object({
     .number()
     .int()
     .describe("Delivery attempts made so far (failed ones only)."),
+  callbackLastError: z
+    .string()
+    .nullable()
+    .describe(
+      "Why the latest callback attempt failed (`http_<status>`, `blocked_or_unresolved`, `request_failed`, ...); null when none failed. A 404 or 410 answer is final: no further attempts.",
+    ),
   callbackSettledAt: z
     .string()
     .nullable()

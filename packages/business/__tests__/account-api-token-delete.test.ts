@@ -37,6 +37,9 @@ vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }))
 
+const { accountCredentialId } = await import(
+  "../src/account-api-token/credential-id"
+)
 const { accountApiTokenService } = await import(
   "../src/account-api-token/service"
 )
@@ -57,9 +60,11 @@ describe("accountApiTokenService.deleteToken", () => {
       mocks.tx,
     )
     expect(mocks.revokeByIssuerCredential).toHaveBeenCalledWith(
-      { issuerCredentialId: "account:42" },
+      { issuerCredentialId: accountCredentialId("42") },
       mocks.tx,
     )
+    // The id stored on a link at issue time is the same shared helper's output.
+    expect(accountCredentialId("42")).toBe("account:42")
   })
 
   test("a failed link revoke fails the delete (rolled back) and leaves the cache alone", async () => {

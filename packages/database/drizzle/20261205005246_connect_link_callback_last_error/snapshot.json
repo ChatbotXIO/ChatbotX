@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ac93cc63-5e03-4630-8d6a-606654606c80",
+  "prevIds": [
+    "3b7369e4-7cdb-4b03-8d62-c585e8a5c4c2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ConnectLink",
+        "callbackLastError"
+      ],
+      "writes": [
+        "s|col|public.ConnectLink.callbackLastError",
+        "n|col|public.ConnectLink.callbackLastError",
+        "e|col|public.ConnectLink.callbackLastError"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "callbackLastError",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

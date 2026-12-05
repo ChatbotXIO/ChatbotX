@@ -72,6 +72,18 @@ const validateCallbackUrl = async (callbackUrl: string | null | undefined) => {
   // that can never be delivered (private / loopback / unresolvable) into an
   // immediate 400 instead of ~2 hours of silent retries.
   const safety = await checkSsrfSafety(url.toString())
+  if (safety.unsafe && safety.reason === "lookupFailed") {
+    // Not the caller's mistake: the resolver could not answer. Retryable.
+    logger.warn(
+      { host: url.hostname },
+      "Connect link callback URL could not be resolved",
+    )
+    throw new ChatbotXException(
+      "Callback URL could not be checked right now. Try again shortly.",
+      "serviceUnavailable",
+      503,
+    )
+  }
   if (safety.unsafe) {
     throw new ChatbotXException(
       "Callback URL must resolve to a public address.",
@@ -256,7 +268,10 @@ class ConnectLinkService extends BaseService {
   /**
    * Resolves the cookie `"<linkId>.<nonce>"` to its link, only when the nonce
    * is the one bound to the link's active session. The cookie never holds the
-   * link token, and a second visitor to the same link cannot adopt it.
+   * link token, and a second visitor to the same link cannot adopt it. The
+   * nonce hash survives `releaseSession` on purpose, so the cookie still
+   * matches after the session ended (failed or denied) and that browser can
+   * see why; the next `bindSession` replaces it.
    */
   async findByBrowserCookie(
     cookie: string | undefined,

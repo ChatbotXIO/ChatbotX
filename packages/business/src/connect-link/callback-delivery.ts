@@ -39,7 +39,7 @@ export type ConnectLinkCallbackEvent = {
   occurredAt: string
 }
 
-/** One terminal event per link; `eventId` is stable across retries, `occurredAt` is not. */
+/** One terminal event per link; `eventId` and `occurredAt` (the stored consume / expiry time) are both stable across retries. */
 export const buildCallbackEvent = (
   link: ConnectLinkModel,
 ): ConnectLinkCallbackEvent | null => {
@@ -97,7 +97,12 @@ export const callbackBackoffSeconds = (attempts: number): number =>
     MAX_BACKOFF_SECONDS,
   )
 
-type DeliveryOutcome = "delivered" | "retry" | "gaveUp"
+type DeliveryOutcome =
+  | { kind: "delivered" }
+  | { kind: "retry" | "gaveUp"; error: string }
+
+/** The endpoint says the URL is gone for good: more attempts cannot succeed. */
+const PERMANENT_FAILURE_STATUSES = new Set([404, 410])
 
 const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
   const event = buildCallbackEvent(link)
@@ -111,16 +116,16 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
       { err, linkId: link.id },
       "connect link secret unreadable; will retry",
     )
-    return "retry"
+    return { kind: "retry", error: "secret_unreadable" }
   }
   if (!(event && link.callbackUrl && secret)) {
     logger.warn(
       { linkId: link.id },
       "connect link callback missing event, url or secret; giving up",
     )
-    return "gaveUp"
+    return { kind: "gaveUp", error: "missing_event_url_or_secret" }
   }
-  let ok = false
+  let error = "request_failed"
   try {
     const safety = await checkSsrfSafety(link.callbackUrl)
     const address = safety.unsafe ? undefined : safety.resolvedIps[0]
@@ -132,7 +137,7 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
         { linkId: link.id, attempts: link.callbackAttempts },
         "connect link callback blocked by SSRF guard or unresolved; will retry",
       )
-      return "retry"
+      return { kind: "retry", error: "blocked_or_unresolved" }
     }
     const body = JSON.stringify(event)
     const timestamp = String(Math.floor(Date.now() / 1000))
@@ -152,12 +157,16 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
         }),
       },
     })
-    ok = status >= 200 && status < 300
-    if (!ok) {
-      logger.warn(
-        { linkId: link.id, status, attempts: link.callbackAttempts },
-        "connect link callback endpoint returned a non-2xx status",
-      )
+    if (status >= 200 && status < 300) {
+      return { kind: "delivered" }
+    }
+    logger.warn(
+      { linkId: link.id, status, attempts: link.callbackAttempts },
+      "connect link callback endpoint returned a non-2xx status",
+    )
+    error = `http_${status}`
+    if (PERMANENT_FAILURE_STATUSES.has(status)) {
+      return { kind: "gaveUp", error }
     }
   } catch (err) {
     logger.warn(
@@ -165,20 +174,21 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
       "connect link callback delivery failed",
     )
   }
-  return ok ? "delivered" : "retry"
+  return { kind: "retry", error }
 }
 
 const recordFailure = async (
   link: ConnectLinkModel,
-  outcome: Exclude<DeliveryOutcome, "delivered">,
+  outcome: Exclude<DeliveryOutcome, { kind: "delivered" }>,
   totals: { retried: number; gaveUp: number },
 ): Promise<void> => {
   const attempts = link.callbackAttempts + 1
-  const giveUp = outcome === "gaveUp" || attempts >= CALLBACK_MAX_ATTEMPTS
+  const giveUp = outcome.kind === "gaveUp" || attempts >= CALLBACK_MAX_ATTEMPTS
   await connectLinkRepository.recordCallbackFailure({
     id: link.id,
     retryInSeconds: callbackBackoffSeconds(attempts),
     giveUp,
+    error: outcome.error,
   })
   if (giveUp) {
     logger.error(
@@ -233,7 +243,7 @@ export const deliverDueConnectLinkCallbacks = async (input: {
     }
     try {
       const outcome = await deliverOne(link)
-      if (outcome === "delivered") {
+      if (outcome.kind === "delivered") {
         await connectLinkRepository.markCallbackDelivered({ id: link.id })
         totals.delivered += 1
         continue
@@ -246,7 +256,11 @@ export const deliverDueConnectLinkCallbacks = async (input: {
         "connect link callback delivery crashed",
       )
       try {
-        await recordFailure(link, "retry", totals)
+        await recordFailure(
+          link,
+          { kind: "retry", error: "delivery_crashed" },
+          totals,
+        )
       } catch (recordErr) {
         logger.error(
           { err: recordErr, linkId: link.id },

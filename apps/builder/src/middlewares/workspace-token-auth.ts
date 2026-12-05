@@ -173,6 +173,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
           permission: workspaceTokenAuth.apiToken.permission,
           scopes: workspaceTokenAuth.apiToken.scopes,
           isDefault: workspaceTokenAuth.apiToken.isDefault,
+          kind: "workspace",
         },
         // API-token calls are attributed to the workspace owner because an
         // opaque token has no individual user identity to audit.
@@ -264,6 +265,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
           permission: "full",
           scopes: null,
           isDefault: false,
+          kind: "oauth",
         },
         audit: {
           userId: oauth.principal.user.id,

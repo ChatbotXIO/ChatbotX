@@ -14,6 +14,7 @@ import { withCache } from "@chatbotx.io/redis"
 import { BaseService } from "../base.service"
 import { ChatbotXException } from "../errors"
 import { logger } from "../logger"
+import { accountCredentialId } from "./credential-id"
 
 /**
  * Worst-case window a revoked token keeps authenticating (at most this long) if the tag
@@ -104,7 +105,7 @@ class AccountApiTokenService extends BaseService {
       )
       if (removed) {
         await connectLinkRepository.revokeByIssuerCredential(
-          { issuerCredentialId: `account:${props.id}` },
+          { issuerCredentialId: accountCredentialId(props.id) },
           tx,
         )
       }

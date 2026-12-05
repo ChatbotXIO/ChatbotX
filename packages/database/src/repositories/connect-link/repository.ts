@@ -6,18 +6,39 @@ import {
   eq,
   isNull,
   lt,
+  type SQL,
   sql,
 } from "../../client"
 import { connectLinkModel } from "../../schema"
 import type { ConnectLinkModel } from "../../types"
 
 /**
- * A link is claimable while it is neither revoked, consumed nor expired. A
+ * A link is claimable while it is neither revoked, consumed nor expired, and
+ * its expiry has not been recorded (the expiry callback is owed from then on,
+ * so the link must not also complete). `clock_timestamp()` rather than `now()`:
+ * `now()` is the transaction start, which would let a long transaction claim a
+ * link that expired while it ran. A
  * session can only be bound while the link has no active session
  * (`activeSessionId` is cleared by the service when a session fails).
  */
 const claimableLink = () =>
-  sql`${connectLinkModel.revokedAt} IS NULL AND ${connectLinkModel.consumedAt} IS NULL AND ${connectLinkModel.expiresAt} > now()`
+  sql`${connectLinkModel.revokedAt} IS NULL AND ${connectLinkModel.consumedAt} IS NULL AND ${connectLinkModel.expiredRecordedAt} IS NULL AND ${connectLinkModel.expiresAt} > clock_timestamp()`
+
+const revokeClaimableWhere = async (
+  issuer: SQL,
+  tx: DatabaseClient,
+): Promise<number> => {
+  const rows = await tx
+    .update(connectLinkModel)
+    .set({
+      revokedAt: sql`now()`,
+      activeSessionId: null,
+      activeBrowserNonceHash: null,
+    })
+    .where(and(issuer, claimableLink()))
+    .returning({ id: connectLinkModel.id })
+  return rows.length
+}
 
 export const connectLinkRepository = {
   async insert(
@@ -267,13 +288,18 @@ export const connectLinkRepository = {
   ): Promise<void> {
     await tx
       .update(connectLinkModel)
-      .set({ callbackDeliveredAt: sql`now()` })
+      .set({ callbackDeliveredAt: sql`now()`, callbackLastError: null })
       .where(eq(connectLinkModel.id, input.id))
   },
 
   /** Records a failed attempt; gives up (no further retries) once `giveUp` is set. */
   async recordCallbackFailure(
-    input: { id: string; retryInSeconds: number; giveUp: boolean },
+    input: {
+      id: string
+      retryInSeconds: number
+      giveUp: boolean
+      error: string
+    },
     tx: DatabaseClient = db,
   ): Promise<void> {
     await tx
@@ -282,6 +308,7 @@ export const connectLinkRepository = {
         callbackAttempts: sql`${connectLinkModel.callbackAttempts} + 1`,
         callbackNextAttemptAt: sql`now() + make_interval(secs => ${input.retryInSeconds})`,
         callbackGaveUpAt: input.giveUp ? sql`now()` : null,
+        callbackLastError: input.error,
       })
       .where(eq(connectLinkModel.id, input.id))
   },
@@ -307,21 +334,32 @@ export const connectLinkRepository = {
     input: { issuerCredentialId: string },
     tx: DatabaseClient = db,
   ): Promise<number> {
-    const rows = await tx
-      .update(connectLinkModel)
-      .set({
-        revokedAt: sql`now()`,
-        activeSessionId: null,
-        activeBrowserNonceHash: null,
-      })
-      .where(
-        and(
-          eq(connectLinkModel.issuerCredentialId, input.issuerCredentialId),
-          claimableLink(),
-        ),
-      )
-      .returning({ id: connectLinkModel.id })
-    return rows.length
+    return await revokeClaimableWhere(
+      eq(connectLinkModel.issuerCredentialId, input.issuerCredentialId),
+      tx,
+    )
+  },
+
+  /** Revokes every still-claimable link a workspace API token issued (the token is being deleted). */
+  async revokeByIssuerToken(
+    input: { issuerTokenId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    return await revokeClaimableWhere(
+      eq(connectLinkModel.issuerTokenId, input.issuerTokenId),
+      tx,
+    )
+  },
+
+  /** Revokes every still-claimable link a user issued (the account is being deleted). */
+  async revokeByIssuerUser(
+    input: { issuerUserId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    return await revokeClaimableWhere(
+      eq(connectLinkModel.issuerUserId, input.issuerUserId),
+      tx,
+    )
   },
 
   /**

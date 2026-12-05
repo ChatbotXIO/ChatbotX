@@ -146,6 +146,22 @@ describe("connectLinkService.create", () => {
     expect(mocks.insert).not.toHaveBeenCalled()
   })
 
+  test("answers a retryable 503, not a 400, when DNS could not answer", async () => {
+    mocks.checkSsrfSafety.mockResolvedValue({
+      unsafe: true,
+      reason: "lookupFailed",
+    })
+    await expect(
+      connectLinkService.create({
+        workspaceId: "ws-1",
+        provider: "tiktok",
+        callbackUrl: "https://flaky.example/hook",
+        issuerTokenId: "tok-1",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 503 })
+    expect(mocks.insert).not.toHaveBeenCalled()
+  })
+
   test("stores only the token hash and returns the plaintext once", async () => {
     const { link, token } = await connectLinkService.create({
       workspaceId: "ws-1",
@@ -342,7 +358,20 @@ describe("deliverDueConnectLinkCallbacks", () => {
       id: "link-1",
       retryInSeconds: 60,
       giveUp: false,
+      error: "http_500",
     })
+  })
+
+  test.each([
+    404, 410,
+  ])("a %i answer gives up at once and records why", async (status) => {
+    mocks.pinnedPost.mockResolvedValue({ status })
+    const totals = await deliverDueConnectLinkCallbacks({})
+    expect(totals.gaveUp).toBe(1)
+    expect(totals.retried).toBe(0)
+    expect(mocks.recordCallbackFailure).toHaveBeenCalledWith(
+      expect.objectContaining({ giveUp: true, error: `http_${status}` }),
+    )
   })
 
   test("gives up after the last attempt", async () => {
