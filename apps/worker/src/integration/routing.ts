@@ -1,4 +1,7 @@
-import type { ConversationAttributes } from "@chatbotx.io/database/partials"
+import {
+  type ConversationAttributes,
+  channelTypes,
+} from "@chatbotx.io/database/partials"
 import type { ConversationModel } from "@chatbotx.io/database/types"
 
 type IncomingRoutingDecision =
@@ -31,8 +34,27 @@ export async function shouldRunStoryMentionAutomation(props: {
   return await props.isConversationActive(props.conversation)
 }
 
+/**
+ * On a voice call only a pending Get User Data question (`step` challenge)
+ * consumes what the caller says or keys in; nothing else starts automation
+ * (no keyword/AI reply, no handoff re-entry, no quick-reply retry). Menu keys
+ * arrive as quick-reply actions and are routed by their own handler.
+ */
+function resolveVoiceRouting(
+  conversation: ConversationModel,
+  isActive: boolean,
+): IncomingRoutingDecision {
+  const challenge = getPendingChallenge(conversation)
+  if (isActive && challenge?.type === "step") {
+    return { type: "challenge", conversation, challenge }
+  }
+  return { type: "none" }
+}
+
 export async function resolveIncomingTextRouting(props: {
   conversation: ConversationModel
+  /** The inbox channel; `voice` follows its own rule (see `resolveVoiceRouting`). */
+  channel?: string
   // A pending challenge (e.g. Get User Data) accepts any actionable reply —
   // text, an uploaded attachment, or a shared location.
   hasActionableInput: boolean
@@ -47,6 +69,12 @@ export async function resolveIncomingTextRouting(props: {
   }
 
   const conversation = props.conversation
+  if (props.channel === channelTypes.enum.voice) {
+    return resolveVoiceRouting(
+      conversation,
+      await props.isConversationActive(conversation),
+    )
+  }
   if (!(await props.isConversationActive(conversation))) {
     if (getPendingChallenge(conversation)) {
       return { type: "none" }

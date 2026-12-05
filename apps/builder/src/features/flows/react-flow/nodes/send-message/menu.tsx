@@ -75,7 +75,13 @@ const ALL_MENU_ITEMS = (
     icon: KeyboardIcon,
     stepType: stepTypes.enum.getUserData,
     // Author copy: a new step starts with the Skip label in the UI language.
-    props: { skipButtonLabel: t("states.skip") },
+    // Voice has no quick replies, so no Skip label.
+    props: {
+      skipButtonLabel:
+        menuData?.beforeStep?.channel === channelTypes.enum.voice
+          ? ""
+          : t("states.skip"),
+    },
   },
   sendGif: {
     label: t("flows.actions.sendGif"),
@@ -159,7 +165,10 @@ const ALL_MENU_ITEMS = (
     label: t("flows.actions.actions"),
     icon: ZapIcon,
     stepType: null,
-    children: performActionMenus(t),
+    children: performActionMenus(
+      t,
+      menuData?.beforeStep?.channel as ChannelType | undefined,
+    ),
   },
 })
 
@@ -180,6 +189,8 @@ const BASE_MENU_ORDER = [
   "sendFile",
   "actions",
 ] as const
+
+export const VOICE_MENU_ORDER = ["sendText", "getUserData", "actions"] as const
 
 const WHATSAPP_MENU_EXTRAS = [
   "whatsappFlow",
@@ -231,11 +242,15 @@ export const sendMessageEditorMenus = (
   const policy =
     getChannelFlowPolicy(channel) ?? CHANNEL_FLOW_POLICIES.omnichannel
   const allMenuItems = ALL_MENU_ITEMS(t, menuData)
-  const menuOrder =
+  const includesWhatsappExtras =
     channel === channelTypes.enum.whatsapp ||
     channel === channelTypes.enum.omnichannel
-      ? [...BASE_MENU_ORDER, ...WHATSAPP_MENU_EXTRAS]
-      : BASE_MENU_ORDER
+  let menuOrder: readonly string[] = BASE_MENU_ORDER
+  if (channel === channelTypes.enum.voice) {
+    menuOrder = VOICE_MENU_ORDER
+  } else if (includesWhatsappExtras) {
+    menuOrder = [...BASE_MENU_ORDER, ...WHATSAPP_MENU_EXTRAS]
+  }
 
   return menuOrder.flatMap((key) => {
     if (
@@ -252,4 +267,5 @@ export const sendMessageEditorMenus = (
 
 export const sendMessageEditorMenusWithButton = (
   t: TranslationFn,
-): MenuItem[] => performActionMenus(t)
+  channel?: ChannelType | string | null,
+): MenuItem[] => performActionMenus(t, channel)

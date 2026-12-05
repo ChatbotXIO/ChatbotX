@@ -3141,6 +3141,10 @@
       "setMessengerUserPersistentMenu": "Aseta käyttäjän pysyvä valikko",
       "enableMessengerComposer": "Ota Messengerin kirjoituskenttä käyttöön",
       "disableMessengerComposer": "Poista Messengerin kirjoituskenttä käytöstä",
+      "voice": "Ääni",
+      "voiceHangUp": "Lopeta puhelu",
+      "voiceTransferCall": "Siirrä puhelu",
+      "voiceTransferCallHint": "Puhelu siirretään tähän numeroon. Tämän toiminnon jälkeen puhelussa ei sanota mitään.",
       "setMessengerPersona": "Aseta persoona",
       "updateMessengerContactData": "Päivitä yhteystiedot",
       "sendAudio": "Lähetä ääni",
@@ -3591,6 +3595,9 @@
         "inboxMismatch": "Tämä julkaisu kuuluu toiseen saapuneet-kansioon"
       },
       "noMatch": "Haulla ei löytynyt julkaisuja."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4566,6 +4573,56 @@
         "duplicate": "Kaksoisvalinta"
       },
       "progressLabel": "Edistyminen"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Syötä Account SID ja Auth Token Twilio Consolesta ja valitse sitten yhdistettävät numerot. Jokaisesta numerosta tulee oma Voice-saapuneet-kansio.",
+      "loadNumbers": "Lataa numerot",
+      "numbersLabel": "Puhelinnumerot",
+      "noNumbers": "Tältä Twilio-tililtä ei löytynyt puhelinnumeroita.",
+      "alreadyConnected": "Jo yhdistetty",
+      "notVoiceCapable": "Tämä numero ei voi vastaanottaa puheluita.",
+      "inUseWarning": "Tällä hetkellä käytössä: {url}. Yhdistäminen korvaa sen; yhteyden katkaiseminen palauttaa sen.",
+      "defaultReplyNote": "Puhelut suorittavat Oletusvastaus-kulkusi (Asetukset → Yleiset). Rakenna se Voice-kanavalla.",
+      "authFailed": "Twilio hylkäsi Account SID:n tai Auth Tokenin.",
+      "channelHidden": "Voice ei ole käytettävissä tässä työtilassa.",
+      "phoneNumber": "Puhelinnumero",
+      "done": "Valmis",
+      "status": {
+        "connected": "Yhdistetty",
+        "duplicated": "Jo yhdistetty",
+        "failed": "Epäonnistui"
+      },
+      "trunkNotSupported": "Tämä numero reititetään SIP-trunkin kautta. Irrota se trunkista Twiliossa, jotta voit yhdistää sen.",
+      "reason": {
+        "notFound": "Numeroa ei löytynyt tältä Twilio-tililtä.",
+        "notVoiceCapable": "Tämä numero ei voi vastaanottaa puheluita.",
+        "trunkAttached": "Reititetään SIP-trunkin kautta. Irrota se ensin trunkista Twiliossa.",
+        "duplicated": "Jo yhdistetty tässä tai toisessa työtilassa.",
+        "unknown": "Jokin meni pieleen. Yritä uudelleen."
+      },
+      "providerLabel": "Palveluntarjoaja",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Syötä puhelinnumerot, joihin soittajat soittavat (bottiisi ohjatut LiveHub-numerot), kansainvälisessä muodossa. Jokaisesta numerosta tulee oma Voice-postilaatikkonsa.",
+      "phoneNumbersLabel": "Puhelinnumerot",
+      "addNumber": "Lisää numero",
+      "removeNumber": "Poista numero",
+      "invalidPhoneNumber": "Käytä kansainvälistä muotoa, esimerkiksi +15551234567.",
+      "botUrlLabel": "Botin URL",
+      "tokenLabel": "Suojaustunnus",
+      "tokenShownOnce": "Kopioi tämä tunnus nyt. Se näytetään vain kerran, eikä sitä voi lukea uudelleen.",
+      "tokenPrefixInfo": "Nykyinen tunnus alkaa merkeillä {prefix}",
+      "tokenRegenerated": "Uusi tunnus luotu.",
+      "regenerateTitle": "Luodaanko tunnus uudelleen?",
+      "regenerateWarning": "Nykyinen tunnus lakkaa toimimasta heti. Päivitä se LiveHubissa, tai puhelut epäonnistuvat.",
+      "endpointTitle": "LiveHub-yhteys",
+      "stepsTitle": "LiveHubin määritys",
+      "liveHubStep1": "Avaa Bot connections ja valitse Add.",
+      "liveHubStep2": "Valitse \"AudioCodes Bot API\" ja HTTP-tila.",
+      "liveHubStep3": "Liitä botin URL ja yllä oleva suojaustunnus.",
+      "liveHubStep4": "Ohjaa numerosi tälle botille. DTMF ei vaadi asetusta."
     }
   },
   "workspace": {
@@ -4835,6 +4892,7 @@
     },
     "savedReplyTextOrImageRequired": "Lisää tekstiä tai vähintään yksi kuva",
     "imagesNotSupportedOnChannel": "{channel} ei voi lähettää kuvia tässä keskustelussa",
+    "voiceComposerDisabled": "Puhelun aikana ei voi lähettää viestejä.",
     "tooManyImagesOnChannel": "{channel} voi lähettää enintään {max} kuvaa tässä keskustelussa",
     "savedReplyImagesRemoved": "Kuvat, joita ei voi lähettää täällä, poistettiin",
     "onlyImagesAllowed": "Vain kuvia voi lisätä",

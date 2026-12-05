@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest"
 import {
   ChannelError,
+  isVoiceCallEndedError,
   ThreadControlTakeRefusedError,
+  VoiceCallEndedError,
 } from "../src/lib/channel-error"
 import { ChannelErrorCategory } from "../src/lib/channel-error-codes"
 
@@ -96,5 +98,15 @@ describe("ThreadControlTakeRefusedError.fromChannelError", () => {
 
     expect(wrapped.getOriginError()).toBe(origin)
     expect(wrapped.code).toBe(2_494_191)
+  })
+})
+
+describe("VoiceCallEndedError", () => {
+  test("is a non-retryable ChannelError recognised by its guard", () => {
+    const err = new VoiceCallEndedError()
+    expect(err).toBeInstanceOf(ChannelError)
+    expect(err.isRetryable).toBe(false)
+    expect(isVoiceCallEndedError(err)).toBe(true)
+    expect(isVoiceCallEndedError(new Error("x"))).toBe(false)
   })
 })

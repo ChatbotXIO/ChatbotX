@@ -30,6 +30,7 @@ import {
   integrationTelegramModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationVoiceModel,
   integrationWebchatModel,
   integrationWhatsappModel,
   integrationZaloModel,
@@ -836,6 +837,19 @@ class WorkspaceLifecycleService extends BaseService {
         await finish(integrations?.telegram)
         return
       }
+      case channelTypes.enum.voice: {
+        if (removeIntegrationRow && inbox.integrationVoice) {
+          await tx
+            .delete(integrationVoiceModel)
+            .where(eq(integrationVoiceModel.id, inbox.integrationVoice.id))
+        }
+        // The voice disconnect puts the number back on its previous provider
+        // config (best effort, see `inboxToAuth`). A pause keeps the number
+        // pointed at the inbox: the inbox survives and calls are refused while
+        // the workspace is frozen.
+        await finish(removeIntegrationRow ? integrations?.voice : undefined)
+        return
+      }
       case channelTypes.enum.instagram: {
         if (removeIntegrationRow && inbox.integrationInstagram) {
           // Both Instagram variants run coexist history, including the
@@ -939,6 +953,22 @@ const inboxToAuth = (inbox: InboxWithIntegrations): unknown => {
       return inbox.integrationInstagram?.auth
     case channelTypes.enum.threads:
       return inbox.integrationThreads?.auth
+    case channelTypes.enum.voice: {
+      const row = inbox.integrationVoice
+      // The voice integration's `disconnect` restores the number's previous
+      // provider config, which lives on the row next to `auth`
+      // (`VoiceDisconnectAuth` in @chatbotx.io/integration-voice).
+      return row
+        ? {
+            ...row.auth,
+            voiceNumber: {
+              provider: row.provider,
+              providerNumberId: row.providerNumberId,
+              previousVoiceConfig: row.previousVoiceConfig,
+            },
+          }
+        : null
+    }
     default:
       return null
   }

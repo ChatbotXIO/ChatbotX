@@ -1450,6 +1450,56 @@
         "duplicate": "Təkrarlanan seçim"
       },
       "progressLabel": "Gedişat"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console-dan Account SID və Auth Token daxil edin, sonra qoşulacaq nömrələri seçin. Hər nömrə öz Voice gələnlər qutusuna çevrilir.",
+      "loadNumbers": "Nömrələri yüklə",
+      "numbersLabel": "Telefon nömrələri",
+      "noNumbers": "Bu Twilio hesabında telefon nömrəsi tapılmadı.",
+      "alreadyConnected": "Artıq qoşulub",
+      "notVoiceCapable": "Bu nömrə zəng qəbul edə bilmir.",
+      "inUseWarning": "Hazırda {url} tərəfindən istifadə olunur. Qoşulmaq onu əvəz edir; ayırmaq bərpa edir.",
+      "defaultReplyNote": "Zənglər Standart Cavab axınınızı işlədir (Parametrlər → Ümumi). Onu Voice kanalı ilə qurun.",
+      "authFailed": "Twilio Account SID və ya Auth Token-i rədd etdi.",
+      "channelHidden": "Voice bu iş sahəsi üçün mövcud deyil.",
+      "phoneNumber": "Telefon nömrəsi",
+      "done": "Hazırdır",
+      "status": {
+        "connected": "Qoşuldu",
+        "duplicated": "Artıq qoşulub",
+        "failed": "Uğursuz oldu"
+      },
+      "trunkNotSupported": "Bu nömrə SIP trunk vasitəsilə yönləndirilir. Qoşmaq üçün onu Twilio-da trunk-dan ayırın.",
+      "reason": {
+        "notFound": "Nömrə bu Twilio hesabında tapılmadı.",
+        "notVoiceCapable": "Bu nömrə zəng qəbul edə bilmir.",
+        "trunkAttached": "SIP trunk vasitəsilə yönləndirilir. Əvvəlcə onu Twilio-da trunk-dan ayırın.",
+        "duplicated": "Artıq bu və ya başqa iş sahəsində qoşulub.",
+        "unknown": "Xəta baş verdi. Yenidən cəhd edin."
+      },
+      "providerLabel": "Provayder",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Zəng edənlərin yığdığı telefon nömrələrini (botunuza yönləndirilmiş LiveHub nömrələrini) beynəlxalq formatda daxil edin. Hər nömrə öz Voice gələnlər qutusuna çevrilir.",
+      "phoneNumbersLabel": "Telefon nömrələri",
+      "addNumber": "Nömrə əlavə et",
+      "removeNumber": "Nömrəni sil",
+      "invalidPhoneNumber": "Beynəlxalq formatdan istifadə edin, məsələn +15551234567.",
+      "botUrlLabel": "Bot URL-i",
+      "tokenLabel": "Təhlükəsizlik tokeni",
+      "tokenShownOnce": "Bu tokeni indi kopyalayın. O yalnız bir dəfə göstərilir və yenidən oxunmur.",
+      "tokenPrefixInfo": "Cari token {prefix} ilə başlayır",
+      "tokenRegenerated": "Yeni token yaradıldı.",
+      "regenerateTitle": "Token yenidən yaradılsın?",
+      "regenerateWarning": "Cari token dərhal işləməyi dayandırır. Onu LiveHub-da yeniləyin, əks halda zənglər uğursuz olacaq.",
+      "endpointTitle": "LiveHub bağlantısı",
+      "stepsTitle": "LiveHub-ı qurun",
+      "liveHubStep1": "Bot connections açın və Add seçin.",
+      "liveHubStep2": "\"AudioCodes Bot API\" və HTTP rejimini seçin.",
+      "liveHubStep3": "Yuxarıdakı Bot URL-ni və Təhlükəsizlik tokenini yapışdırın.",
+      "liveHubStep4": "Nömrələrinizi bu bota yönləndirin. DTMF üçün heç bir ayar lazım deyil."
     }
   },
   "workspace": {
@@ -4034,6 +4084,10 @@
       "setMessengerUserPersistentMenu": "İstifadəçinin daimi menyusunu təyin et",
       "enableMessengerComposer": "Messenger mesaj yazma sahəsini aktivləşdir",
       "disableMessengerComposer": "Messenger mesaj yazma sahəsini söndür",
+      "voice": "Səs",
+      "voiceHangUp": "Zəngi bitir",
+      "voiceTransferCall": "Zəngi yönləndir",
+      "voiceTransferCallHint": "Zəng bu nömrəyə yönləndirilir. Bu əməliyyatdan sonra zəngdə heç nə səsləndirilmir.",
       "setMessengerPersona": "Təmsilçi profilini təyin et",
       "updateMessengerContactData": "Kontakt məlumatlarını yenilə",
       "sendAudio": "Səs göndər",
@@ -4481,6 +4535,9 @@
         "inboxMismatch": "Bu paylaşım başqa gələnlər qutusuna məxsusdur"
       },
       "noMatch": "Axtarışınıza uyğun paylaşım tapılmadı."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -5568,6 +5625,7 @@
     },
     "savedReplyTextOrImageRequired": "Mətn və ya ən azı bir şəkil əlavə edin",
     "imagesNotSupportedOnChannel": "{channel} bu söhbətdə şəkil göndərə bilmir",
+    "voiceComposerDisabled": "Telefon zəngi zamanı mesaj göndərə bilməzsiniz.",
     "tooManyImagesOnChannel": "{channel} bu söhbətdə ən çox {max} şəkil göndərə bilər",
     "savedReplyImagesRemoved": "Burada göndərilə bilməyən şəkillər silindi",
     "onlyImagesAllowed": "Yalnız şəkil əlavə etmək olar",

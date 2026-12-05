@@ -75,6 +75,7 @@ import {
   armQuickReplySettings,
   clearQuickReplyChallengeOnTap,
   clearQuickReplyPendingOnFlowEntry,
+  clearVoiceStepChallengeOnTap,
 } from "./quick-reply-settings"
 import { executeRichActions } from "./rich-response/action-executor"
 import { richButtonPayloadSchema } from "./rich-response/button-payload"
@@ -603,6 +604,9 @@ async function runNodeSteps(
         quickReplies:
           quickReplyCarrier?.id === currentStep.id ? quickReplies : undefined,
         steps: [currentStep],
+        precedesStepQuestion: details.steps
+          .slice(startIdx + 1)
+          .some((s) => s.stepType === stepTypes.enum.getUserData),
       },
       isContinuingBranchStep
         ? { shouldDeferContinuingBranch: true }
@@ -1131,6 +1135,11 @@ async function runFlowAction(
   // Every tap ends a pending quick reply retry, whatever it then resolves to.
   await clearQuickReplyChallengeOnTap({
     workspaceId: conversation.workspaceId,
+    conversation,
+  })
+  await clearVoiceStepChallengeOnTap({
+    workspaceId: conversation.workspaceId,
+    channel: contactInbox.channel,
     conversation,
   })
   const flowExecutionKey = resolveFlowExecutionKey(options, {

@@ -102,6 +102,8 @@ import { unfollowConversationStep } from "./unfollow-conversation"
 import { unsubscribeBroadcastStep } from "./unsubscribe-broadcast"
 import { unsubscribeSequenceStep } from "./unsubscribe-sequence"
 import { updateMessengerContactDataStep } from "./update-messenger-contact-data"
+import { voiceHangUpStep } from "./voice-hang-up"
+import { voiceTransferCallStep } from "./voice-transfer-call"
 import { waitStep } from "./wait"
 import whatsappCallButtonStep from "./whatsapp-call-button"
 import whatsappFlowStep from "./whatsapp-flow"
@@ -227,6 +229,8 @@ export const allSteps: Record<StepType, StepDefinition<any> | undefined> = {
     setMessengerUserPersistentMenuStep,
   [stepTypes.enum.enableMessengerComposer]: enableMessengerComposerStep,
   [stepTypes.enum.disableMessengerComposer]: disableMessengerComposerStep,
+  [stepTypes.enum.voiceHangUp]: voiceHangUpStep,
+  [stepTypes.enum.voiceTransferCall]: voiceTransferCallStep,
   [stepTypes.enum.setMessengerPersona]: setMessengerPersonaStep,
   [stepTypes.enum.zaloPersonalFindUser]: zaloPersonalFindUserStep,
   [stepTypes.enum.zaloPersonalFriendRequest]: zaloPersonalFriendRequestStep,

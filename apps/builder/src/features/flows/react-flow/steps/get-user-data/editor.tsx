@@ -1,6 +1,9 @@
 "use client"
 
-import type { CustomFieldType } from "@chatbotx.io/database/partials"
+import {
+  type CustomFieldType,
+  channelTypes,
+} from "@chatbotx.io/database/partials"
 import {
   type GetUserDataStepSchema,
   getUserDataStepSchema,
@@ -85,6 +88,8 @@ const GetUserDataStepForm = ({
     [t],
   )
 
+  const isVoice =
+    getParentValues("beforeStep")?.channel === channelTypes.enum.voice
   const autoSkip = useWatch({ name: "autoSkip", control: form.control })
   const replyFormat = useWatch({ name: "replyFormat", control: form.control })
   const outputFieldTypes = resolveOutputFieldTypes(replyFormat)
@@ -151,10 +156,16 @@ const GetUserDataStepForm = ({
           textFormatting
         />
 
-        <InputField
-          label={t("fields.skipButtonLabel.label")}
-          name="skipButtonLabel"
-        />
+        {isVoice ? (
+          <p className="text-muted-foreground text-sm">
+            {t("flows.getUserData.voiceHint")}
+          </p>
+        ) : (
+          <InputField
+            label={t("fields.skipButtonLabel.label")}
+            name="skipButtonLabel"
+          />
+        )}
 
         {showHintAvailable && (
           <SwitchField

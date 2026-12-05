@@ -1450,6 +1450,56 @@
         "duplicate": "Duplicate selection"
       },
       "progressLabel": "Progress"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Enter the Account SID and Auth Token from your Twilio Console, then pick the numbers to connect. Each number becomes its own Voice inbox.",
+      "loadNumbers": "Load numbers",
+      "numbersLabel": "Phone numbers",
+      "noNumbers": "No phone numbers found on this Twilio account.",
+      "alreadyConnected": "Already connected",
+      "notVoiceCapable": "This number can't take calls.",
+      "inUseWarning": "Currently used by {url}. Connecting replaces it; disconnecting restores it.",
+      "defaultReplyNote": "Calls run your Default Reply flow (Settings → General). Build it with the Voice channel.",
+      "authFailed": "Twilio rejected the Account SID or Auth Token.",
+      "channelHidden": "Voice is not available for this workspace.",
+      "phoneNumber": "Phone number",
+      "done": "Done",
+      "status": {
+        "connected": "Connected",
+        "duplicated": "Already connected",
+        "failed": "Failed"
+      },
+      "trunkNotSupported": "This number is routed by a SIP trunk. Detach it from the trunk in Twilio to connect it.",
+      "reason": {
+        "notFound": "Number not found on this Twilio account.",
+        "notVoiceCapable": "This number can't take calls.",
+        "trunkAttached": "Routed by a SIP trunk. Detach it from the trunk in Twilio first.",
+        "duplicated": "Already connected in this or another workspace.",
+        "unknown": "Something went wrong. Please try again."
+      },
+      "providerLabel": "Provider",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Enter the phone numbers callers dial (the LiveHub numbers routed to your bot), in international format. Each number becomes its own Voice inbox.",
+      "phoneNumbersLabel": "Phone numbers",
+      "addNumber": "Add number",
+      "removeNumber": "Remove number",
+      "invalidPhoneNumber": "Use international format, for example +15551234567.",
+      "botUrlLabel": "Bot URL",
+      "tokenLabel": "Security token",
+      "tokenShownOnce": "Copy this token now. It is shown only once and can't be read again.",
+      "tokenPrefixInfo": "The current token starts with {prefix}",
+      "tokenRegenerated": "New token generated.",
+      "regenerateTitle": "Regenerate the token?",
+      "regenerateWarning": "The current token stops working at once. Update it in LiveHub or calls will fail.",
+      "endpointTitle": "LiveHub connection",
+      "stepsTitle": "Set up LiveHub",
+      "liveHubStep1": "Open Bot connections and choose Add.",
+      "liveHubStep2": "Choose \"AudioCodes Bot API\" and select HTTP mode.",
+      "liveHubStep3": "Paste the Bot URL and the Security token from above.",
+      "liveHubStep4": "Route your numbers to this bot. DTMF needs no setting."
     }
   },
   "workspace": {
@@ -4034,6 +4084,10 @@
       "setMessengerUserPersistentMenu": "Set User Persistent Menu",
       "enableMessengerComposer": "Enable Messenger Composer",
       "disableMessengerComposer": "Disable Messenger Composer",
+      "voice": "Voice",
+      "voiceHangUp": "Hang up",
+      "voiceTransferCall": "Transfer call",
+      "voiceTransferCallHint": "The call is transferred to this number. Nothing after this action is spoken on the call.",
       "setMessengerPersona": "Set Persona",
       "updateMessengerContactData": "Update Contact Data",
       "sendAudio": "Send Audio",
@@ -4481,6 +4535,9 @@
         "inboxMismatch": "This post belongs to another inbox"
       },
       "noMatch": "No posts match your search."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -5568,6 +5625,7 @@
     },
     "savedReplyTextOrImageRequired": "Add text or at least one image",
     "imagesNotSupportedOnChannel": "{channel} can't send images in this conversation",
+    "voiceComposerDisabled": "You can't send messages into a phone call.",
     "tooManyImagesOnChannel": "{channel} can send at most {max} image(s) in this conversation",
     "savedReplyImagesRemoved": "Images that can't be sent here were removed",
     "onlyImagesAllowed": "Only images can be added",

@@ -37,6 +37,10 @@ export const inboxRelations = defineRelationsPart(schema, (r) => ({
       from: r.inboxModel.id,
       to: r.integrationTelegramModel.inboxId,
     }),
+    integrationVoice: r.one.integrationVoiceModel({
+      from: r.inboxModel.id,
+      to: r.integrationVoiceModel.inboxId,
+    }),
     integrationSmtp: r.one.integrationSmtpModel({
       from: r.inboxModel.id,
       to: r.integrationSmtpModel.inboxId,

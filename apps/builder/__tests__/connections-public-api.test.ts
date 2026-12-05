@@ -761,6 +761,32 @@ describe("DELETE /v1/connect-sessions/{id}", () => {
   })
 })
 
+describe("public connections API rejects the dedicated-only voice provider", () => {
+  test("DELETE /v1/connections/{id} rejects a voice connection", async () => {
+    mocks.getForWorkspace.mockResolvedValueOnce({
+      id: "conn-1",
+      provider: "voice",
+    })
+    await expect(
+      findProcedure("DELETE", "/v1/connections/{id}").handler?.({
+        context,
+        input: { id: "conn-1" },
+      }),
+    ).rejects.toMatchObject({ code: "connectionProviderDedicatedOnly" })
+    expect(connectionServiceMocks.disconnect).not.toHaveBeenCalled()
+  })
+
+  test("POST /v1/connections rejects voice before any connect work", async () => {
+    await expect(
+      findProcedure("POST", "/v1/connections").handler?.({
+        context,
+        input: { provider: "voice", config: {} },
+      }),
+    ).rejects.toMatchObject({ code: "connectionProviderDedicatedOnly" })
+    expect(connectionServiceMocks.connectFromCredentials).not.toHaveBeenCalled()
+  })
+})
+
 describe("public connections API rejects the dedicated-only googleAds provider", () => {
   const rejected = { code: "connectionProviderDedicatedOnly" }
 

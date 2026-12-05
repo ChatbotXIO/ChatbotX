@@ -132,6 +132,9 @@ async function firstSendMessage(
   // Unset until the challenge is written: a failed write has no cycle to own.
   let ownedChallengeId: string | undefined
   try {
+    // Keep this order: the challenge must exist before the prompt is sent.
+    // Voice reads it from the conversation at send time to speak the question
+    // in keypad/speech answer mode (`voiceAnswerHints` in send-message.ts).
     await writeChallenge(props, { attempts: 1, challengeId, startedAt })
     ownedChallengeId = challengeId
     // Armed after the challenge exists: a short deadline can fire before the

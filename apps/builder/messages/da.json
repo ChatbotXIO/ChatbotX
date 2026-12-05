@@ -3141,6 +3141,10 @@
       "setMessengerUserPersistentMenu": "Set Bruger Persistent Menu",
       "enableMessengerComposer": "Aktivér Messenger Composer",
       "disableMessengerComposer": "Disable Messenger Composer",
+      "voice": "Stemme",
+      "voiceHangUp": "Læg på",
+      "voiceTransferCall": "Viderestil opkald",
+      "voiceTransferCallHint": "Opkaldet viderestilles til dette nummer. Intet efter denne handling bliver sagt i opkaldet.",
       "setMessengerPersona": "Set Persona",
       "updateMessengerContactData": "Opdater Kontakt Data",
       "sendAudio": "Send Lyd",
@@ -3591,6 +3595,9 @@
         "inboxMismatch": "Dette opslag tilhører en anden indbakke"
       },
       "noMatch": "Ingen opslag matcher din søgning."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4566,6 +4573,56 @@
         "duplicate": "Dobbelt valg"
       },
       "progressLabel": "Fremskridt"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Indtast Account SID og Auth Token fra din Twilio Console, og vælg derefter de numre, der skal forbindes. Hvert nummer bliver sin egen Voice-indbakke.",
+      "loadNumbers": "Indlæs numre",
+      "numbersLabel": "Telefonnumre",
+      "noNumbers": "Der blev ikke fundet nogen telefonnumre på denne Twilio-konto.",
+      "alreadyConnected": "Allerede forbundet",
+      "notVoiceCapable": "Dette nummer kan ikke modtage opkald.",
+      "inUseWarning": "Bruges i øjeblikket af {url}. Forbindelse erstatter det; afbrydelse gendanner det.",
+      "defaultReplyNote": "Opkald kører dit Standardsvar-flow (Indstillinger → Generelt). Byg det med Voice-kanalen.",
+      "authFailed": "Twilio afviste Account SID eller Auth Token.",
+      "channelHidden": "Voice er ikke tilgængelig for dette workspace.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Færdig",
+      "status": {
+        "connected": "Forbundet",
+        "duplicated": "Allerede forbundet",
+        "failed": "Mislykkedes"
+      },
+      "trunkNotSupported": "Dette nummer dirigeres af en SIP-trunk. Fjern det fra trunken i Twilio for at forbinde det.",
+      "reason": {
+        "notFound": "Nummeret blev ikke fundet på denne Twilio-konto.",
+        "notVoiceCapable": "Dette nummer kan ikke modtage opkald.",
+        "trunkAttached": "Dirigeres af en SIP-trunk. Fjern det fra trunken i Twilio først.",
+        "duplicated": "Allerede forbundet i dette eller et andet workspace.",
+        "unknown": "Noget gik galt. Prøv igen."
+      },
+      "providerLabel": "Udbyder",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Indtast de telefonnumre, som opkaldere ringer til (LiveHub-numrene, der er dirigeret til din bot), i internationalt format. Hvert nummer bliver sin egen Voice-indbakke.",
+      "phoneNumbersLabel": "Telefonnumre",
+      "addNumber": "Tilføj nummer",
+      "removeNumber": "Fjern nummer",
+      "invalidPhoneNumber": "Brug internationalt format, for eksempel +15551234567.",
+      "botUrlLabel": "Bot-URL",
+      "tokenLabel": "Sikkerhedstoken",
+      "tokenShownOnce": "Kopiér dette token nu. Det vises kun én gang og kan ikke læses igen.",
+      "tokenPrefixInfo": "Det nuværende token starter med {prefix}",
+      "tokenRegenerated": "Nyt token genereret.",
+      "regenerateTitle": "Generér token igen?",
+      "regenerateWarning": "Det nuværende token holder op med at virke med det samme. Opdatér det i LiveHub, ellers fejler opkaldene.",
+      "endpointTitle": "LiveHub-forbindelse",
+      "stepsTitle": "Opsæt LiveHub",
+      "liveHubStep1": "Åbn Bot connections, og vælg Add.",
+      "liveHubStep2": "Vælg \"AudioCodes Bot API\", og vælg HTTP-tilstand.",
+      "liveHubStep3": "Indsæt bot-URL'en og sikkerhedstokenet ovenfra.",
+      "liveHubStep4": "Rut dine numre til denne bot. DTMF kræver ingen indstilling."
     }
   },
   "workspace": {
@@ -4835,6 +4892,7 @@
     },
     "savedReplyTextOrImageRequired": "Tilføj tekst eller mindst ét billede",
     "imagesNotSupportedOnChannel": "{channel} kan ikke sende billeder i denne samtale",
+    "voiceComposerDisabled": "Du kan ikke sende beskeder ind i et telefonopkald.",
     "tooManyImagesOnChannel": "{channel} kan højst sende {max} billede(r) i denne samtale",
     "savedReplyImagesRemoved": "Billeder, der ikke kan sendes her, blev fjernet",
     "onlyImagesAllowed": "Kun billeder kan tilføjes",

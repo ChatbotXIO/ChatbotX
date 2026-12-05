@@ -7,6 +7,7 @@ import {
 const API_TOKEN_PREFIX = "cbx_api_"
 const WORKSPACE_TOKEN_PREFIX = "cbx_ws_"
 const EXTERNAL_AGENT_TOKEN_PREFIX = "cbx_agt_"
+const VOICE_AUDIOCODES_TOKEN_PREFIX = "cbx_voice_"
 const TOKEN_BYTES = 32
 const SIGNING_SECRET_BYTES = 32
 // Must exceed the longest token prefix literal so the stored prefix carries
@@ -95,6 +96,14 @@ export const generateAccountToken = (): Promise<ApiChannelCredentials> =>
  */
 export const generateExternalAgentToken = (): Promise<ApiChannelCredentials> =>
   generateBearerToken(EXTERNAL_AGENT_TOKEN_PREFIX)
+
+/**
+ * Workspace-level AudioCodes LiveHub endpoint token (`cbx_voice_<random>`),
+ * shown once and stored as a hash plus display prefix.
+ */
+export const generateVoiceAudioCodesToken =
+  (): Promise<ApiChannelCredentials> =>
+    generateBearerToken(VOICE_AUDIOCODES_TOKEN_PREFIX)
 
 /**
  * Capability token embedded in an inbound webhook URL (`/api/hooks/<token>`).

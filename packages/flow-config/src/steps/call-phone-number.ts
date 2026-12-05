@@ -44,7 +44,7 @@ const isE164PhoneNumber = (value: string): boolean =>
  * embedding `{{variables}}` that resolves to one at send time. A literal is
  * validated here with the same rule the worker applies to the resolved value.
  */
-const isValidAuthoredPhoneNumber = (value: string): boolean =>
+export const isValidAuthoredPhoneNumber = (value: string): boolean =>
   containsVariablePlaceholder(value)
     ? value.length <= PHONE_NUMBER_EXPRESSION_MAX
     : isE164PhoneNumber(value)

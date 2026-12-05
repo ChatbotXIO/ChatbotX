@@ -1,5 +1,5 @@
 import {
-  type ChannelErrorCategory,
+  ChannelErrorCategory,
   type ChannelErrorReason,
   PERMANENT_CATEGORIES,
   RETRYABLE_CATEGORIES,
@@ -66,3 +66,21 @@ export class ThreadControlTakeRefusedError extends ChannelError {
     }).setOriginError(error.getOriginError())
   }
 }
+
+/**
+ * A send to a voice contact whose call is no longer live (the caller hung up,
+ * or the provider reports the call is not in progress). Not a failed send:
+ * the message has nowhere to go, so it is never retried.
+ */
+export class VoiceCallEndedError extends ChannelError {
+  constructor(message = "The voice call has ended") {
+    super(message, ChannelErrorCategory.NOT_FOUND, {
+      code: "voice_call_ended",
+      httpStatusCode: 410,
+    })
+    this.name = "VoiceCallEndedError"
+  }
+}
+
+export const isVoiceCallEndedError = (e: unknown): e is VoiceCallEndedError =>
+  e instanceof VoiceCallEndedError

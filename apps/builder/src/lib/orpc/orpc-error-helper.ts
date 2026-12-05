@@ -70,6 +70,12 @@ export const imagesNotSupportedOnChannel = {
   data: imagesNotSupportedOnChannelDataSchema,
 }
 
+/** A manual or API send into a Voice conversation: a call carries no typed messages. */
+export const voiceSendNotSupported = {
+  message: "Messages can't be sent into a voice call",
+  status: 422,
+}
+
 export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   BROADCAST_PLAN_LIMIT_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
@@ -719,6 +725,7 @@ export const possibleErrorsOnSendingMessage = {
   [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
   [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
   ...possibleErrorsOnClosedMessagingWindow,
+  VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
 } satisfies ErrorMap
 
 /** WhatsApp calling settings/hours: Meta or the local mirror failing is a 502. */
@@ -1194,6 +1201,8 @@ export const possibleErrorsOnCreatingBookingLink = {
   notFound,
   appointmentCalendarInactive,
   ...possibleErrorsOnCreatingResource,
+  // `send=true` into a voice conversation (a call carries no typed messages).
+  VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
 } satisfies ErrorMap
 
 /**
@@ -1680,6 +1689,35 @@ export const possibleErrorsOnSettingZaloPersonalProxy = {
     message: "The proxy does not work. Check it with zaloPersonal.testProxy.",
     status: 400,
   },
+} satisfies ErrorMap
+
+/** Twilio rejected the Account SID / Auth Token of a Voice connect (`TWILIO_AUTH_FAILED`). */
+const twilioAuthFailed = {
+  message: "Twilio rejected the Account SID or Auth Token",
+  status: 422,
+}
+
+/** `POST /v1/voice-channels/twilio/numbers`: list a Twilio account's numbers. */
+export const possibleErrorsOnListingTwilioNumbers = {
+  notFound,
+  businessError,
+  connectionProviderUnavailable,
+  TWILIO_AUTH_FAILED: twilioAuthFailed,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** `POST /v1/voice-channels/twilio`: credentials rejected, channel hidden, Twilio unavailable. */
+export const possibleErrorsOnConnectingTwilioVoice = {
+  ...possibleErrorsOnListingTwilioNumbers,
+  channelHidden,
+} satisfies ErrorMap
+
+/** `POST /v1/voice-channels/audiocodes`: channel hidden or over quota; no provider call. */
+export const possibleErrorsOnConnectingAudioCodesVoice = {
+  notFound,
+  businessError,
+  channelHidden,
+  ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
 export const possibleErrorsOnReconnectingConnection = {

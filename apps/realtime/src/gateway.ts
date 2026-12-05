@@ -1,6 +1,6 @@
 import uWS from "uWebSockets.js"
 import { getRealtimeStreamShard } from "@chatbotx.io/realtime-protocol"
-import type { Redis } from "@chatbotx.io/redis"
+import { cacheConnections, type Redis } from "@chatbotx.io/redis"
 import {
   createRealtimeDelivery,
   type GuestSocketData,
@@ -22,6 +22,16 @@ import {
 } from "./lib/realtime-metrics"
 import { logger } from "./logger"
 import { createStreamReader } from "./stream-reader"
+import { createVoiceAudioCodesSocket } from "./voice-audiocodes-socket"
+
+/** Logged, never thrown: must not mask the error the close is already throwing. */
+const closeCacheConnection = async (): Promise<void> => {
+  try {
+    await cacheConnections.destroy()
+  } catch (error) {
+    logger.warn({ err: error }, "Closing the cache Redis connection failed")
+  }
+}
 
 const PRESENCE_REPORT_CONCURRENCY = 16
 const CONNECTION_LIFETIME_JITTER_RATIO = 0.15
@@ -103,6 +113,8 @@ export const createRealtimeGateway = (
         connectionLifetimeMs *
         CONNECTION_LIFETIME_JITTER_RATIO,
     )
+  let voiceSubscriber: Redis | undefined
+  let voiceAudioCodesSocket: { close: () => Promise<void> } | undefined
   let heartbeat: NodeJS.Timeout | undefined
   let presenceHeartbeat: NodeJS.Timeout | undefined
   let metricsTimer: NodeJS.Timeout | undefined
@@ -339,12 +351,26 @@ export const createRealtimeGateway = (
       delivery.closeAll(nextOverloadRetryAfterMs())
       app.close()
       try {
+        await voiceAudioCodesSocket?.close()
         await streamReader.close()
       } finally {
+        voiceSubscriber?.disconnect()
         redis.disconnect()
+        if (voiceSubscriber) {
+          // `listen` opened the shared cache connection; left open, its
+          // socket keeps the process alive until the forced-exit timer.
+          await closeCacheConnection()
+        }
       }
     },
     listen: async (host, port) => {
+      // AudioCodes frames are pushed through the cache connection (the one
+      // `voiceAudioCodesLink` uses), so the notify subscriber duplicates it.
+      voiceSubscriber = (await cacheConnections.useExisting()).duplicate()
+      voiceAudioCodesSocket = createVoiceAudioCodesSocket({
+        app,
+        subscriber: voiceSubscriber,
+      })
       const { promise, reject, resolve } = Promise.withResolvers<number>()
       app.listen(host, port, (listenSocket) => {
         if (!listenSocket) {

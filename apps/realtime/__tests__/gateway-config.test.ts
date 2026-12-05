@@ -31,4 +31,19 @@ describe("resolveRealtimeGatewayConfig", () => {
       }),
     ).toThrow()
   })
+
+  test("accepts REDIS_CACHE_URL and rejects an invalid one", () => {
+    expect(() =>
+      resolveRealtimeGatewayConfig({
+        ...gatewayEnvironment,
+        REDIS_CACHE_URL: "redis://localhost:6381",
+      }),
+    ).not.toThrow()
+    expect(() =>
+      resolveRealtimeGatewayConfig({
+        ...gatewayEnvironment,
+        REDIS_CACHE_URL: "not-a-url",
+      }),
+    ).toThrow()
+  })
 })

@@ -65,6 +65,7 @@ import { logDiagnostic } from "@chatbotx.io/logger"
 import { RealtimeEventType } from "@chatbotx.io/realtime-protocol"
 import {
   IntegrationException,
+  isVoiceCallEndedError,
   type MessageButtonTemplate,
   type MessageCardTemplate,
   type SendFlowStepData,
@@ -577,6 +578,8 @@ export async function sendFlowStep({
   richResponse,
   quickReplies,
   presetQuickReplies,
+  stepQuestion,
+  precedesStepQuestion,
   sendFrom,
   sentByUserId,
   commentAnchor,
@@ -1199,6 +1202,8 @@ export async function sendFlowStep({
           messageId: message?.id,
           messageCreatedAt: message?.createdAt,
           sendFrom,
+          stepQuestion,
+          precedesStepQuestion,
           // Comment-anchored private replies are supported on Messenger and
           // Instagram (both variants collapse to the "instagram" channel),
           // which share Meta's comment_id-anchored Send API — defensive
@@ -1307,6 +1312,21 @@ export async function sendFlowStep({
       })
     }
   } catch (error) {
+    // The voice caller hung up: not a failed send. The row is removed and
+    // nothing is recorded — no `message:failed` (Error Log), no fallback
+    // analytics.
+    if (isVoiceCallEndedError(error)) {
+      await settleFailedOutgoingMessage({
+        message,
+        conversationId: conversation.id,
+        workspaceId: conversation.workspaceId,
+        errorMessage: error.message,
+        sendFrom,
+        silent: isBulkOutbound,
+        willRetry: false,
+      })
+      return
+    }
     const parsedError = await parseSendError(error)
 
     logger.error(
