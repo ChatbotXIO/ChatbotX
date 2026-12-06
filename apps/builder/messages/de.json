@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Kann Werbeaktionen enthalten und wird nur an Benutzer gesendet, die Ihrem Bot in den letzten 24 Stunden eine Nachricht gesendet haben. TikTok-Broadcasts unterstützen nur Text und Bilder."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Persönlich",
+      "description": "Verwende diesen Nachrichtentyp, wenn du einen Broadcast an deine Zalo-Persönlich-Kontakte senden möchtest."
+    },
     "flowType": {
       "flow": {
         "title": "Flow",

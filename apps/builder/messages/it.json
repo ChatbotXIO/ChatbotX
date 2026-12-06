@@ -2446,6 +2446,10 @@
       "title": "TikTok",
       "description": "Può contenere promozioni e verrà inviato solo agli utenti che hanno contattato il tuo bot nelle ultime 24 ore. I broadcast TikTok supportano solo testo e immagini."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personale",
+      "description": "Usa questo tipo di messaggio se vuoi inviare un broadcast ai tuoi contatti Zalo Personale."
+    },
     "flowType": {
       "flow": {
         "title": "Flusso",

@@ -1001,6 +1001,10 @@
       "description": "可能包含促销消息，并且只会发送给过去 24 小时内向您的机器人发送消息的用户。TikTok 广播仅支持文本和影像。",
       "title": "TikTok"
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo 个人",
+      "description": "如果要向您的 Zalo 个人联系人发送群发消息，请使用此消息类型。"
+    },
     "title": "广播",
     "whatsappTemplateMessage": {
       "description": "将 WhatsApp 消息范本发送给您的联系人",

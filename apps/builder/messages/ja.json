@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "プロモーションを含めることができ、過去24時間以内にボットへメッセージを送ったユーザーにのみ送信されます。TikTokの一斉配信ではテキストと画像のみ使用できます。"
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo 個人",
+      "description": "Zalo 個人の連絡先にブロードキャストを送信する場合は、このメッセージタイプを使用します。"
+    },
     "flowType": {
       "flow": {
         "title": "フロー",

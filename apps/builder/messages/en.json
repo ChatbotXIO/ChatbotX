@@ -765,6 +765,10 @@
       "title": "TikTok",
       "description": "May contain promotions and will only be sent to users who messaged your bot within the last 24h. TikTok broadcasts support text and images only."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personal",
+      "description": "Use this message type if you want to send a broadcast to your Zalo Personal contacts."
+    },
     "flowType": {
       "flow": {
         "title": "Flow",

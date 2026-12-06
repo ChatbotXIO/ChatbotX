@@ -765,6 +765,10 @@
       "title": "TikTok",
       "description": "Reklam təklifləri ehtiva edə bilər və yalnız son 24 saat ərzində botunuza mesaj göndərmiş istifadəçilərə göndəriləcək. TikTok kütləvi göndərişləri yalnız mətn və şəkilləri dəstəkləyir."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Şəxsi",
+      "description": "Zalo Şəxsi kontaktlarınıza yayım göndərmək istəyirsinizsə, bu mesaj növündən istifadə edin."
+    },
     "flowType": {
       "flow": {
         "title": "Axın",

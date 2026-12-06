@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Pode conter promoções e será enviada apenas a utilizadores que enviaram mensagens ao seu bot nas últimas 24 horas. As transmissões do TikTok suportam apenas texto e imagens."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Pessoal",
+      "description": "Utilize este tipo de mensagem se quiser enviar uma difusão para os seus contactos do Zalo Pessoal."
+    },
     "flowType": {
       "flow": {
         "title": "Fluxo",

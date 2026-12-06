@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Peut contenir des promotions et ne sera envoyé qu’aux utilisateurs ayant contacté votre bot au cours des dernières 24 h. Les diffusions TikTok ne prennent en charge que le texte et les images."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personnel",
+      "description": "Utilisez ce type de message si vous souhaitez envoyer une diffusion à vos contacts Zalo Personnel."
+    },
     "flowType": {
       "flow": {
         "title": "Flux",

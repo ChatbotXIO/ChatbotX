@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Voi sisältää kampanjoita, ja lähetys toimitetaan vain käyttäjille, jotka lähettivät botillesi viestin viimeisten 24 tunnin aikana. TikTok-joukkolähetykset tukevat vain tekstiä ja kuvia."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Henkilökohtainen",
+      "description": "Käytä tätä viestityyppiä, jos haluat lähettää joukkoviestin Zalo Henkilökohtainen -yhteyshenkilöillesi."
+    },
     "flowType": {
       "flow": {
         "title": "Flow",

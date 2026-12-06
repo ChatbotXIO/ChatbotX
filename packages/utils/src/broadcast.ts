@@ -20,6 +20,7 @@ export const broadcastSubactions = z.enum([
   "telegramAllContacts",
   "lineAllContacts",
   "tiktokActiveContacts",
+  "zaloPersonalAllContacts",
 ])
 export type BroadcastSubaction = z.infer<typeof broadcastSubactions>
 

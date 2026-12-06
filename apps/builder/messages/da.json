@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Kan indeholde kampagner og sendes kun til brugere, der har skrevet til din bot inden for de seneste 24 timer. TikTok-udsendelser understøtter kun tekst og billeder."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personlig",
+      "description": "Brug denne beskedtype, hvis du vil sende en broadcast til dine Zalo Personlig-kontakter."
+    },
     "flowType": {
       "flow": {
         "title": "Flow",
