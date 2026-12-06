@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Kan promoties bevatten en wordt alleen verzonden naar gebruikers die je bot in de afgelopen 24 uur een bericht hebben gestuurd. TikTok-broadcasts ondersteunen alleen tekst en afbeeldingen."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Persoonlijk",
+      "description": "Stuur een broadcast vanaf je persoonlijke Zalo-account naar contacten die er al mee chatten. Hij wordt altijd langzaam verzonden, maximaal {rate} berichten per minuut, omdat Zalo accounts kan blokkeren die snel veel mensen berichten."
+    },
     "flowType": {
       "flow": {
         "title": "Flow",

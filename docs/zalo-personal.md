@@ -7,7 +7,7 @@ A personal Zalo account (a person's own Zalo, not a Zalo Official Account) used 
 Zalo has no API for personal accounts. The channel uses the community library [`zca-js`](https://github.com/RFS-ADRENO/zca-js) (MIT), which speaks Zalo Web's private protocol:
 
 - Zalo can change that protocol at any time and break the channel. The version is pinned (`zca-js: 2.2.0` in the `pnpm-workspace.yaml` catalog); upgrade deliberately and test against a real account.
-- Zalo restricts or locks accounts that send a lot, message strangers, send many friend requests or look up many phone numbers. Nothing here enforces a quota beyond Zalo's own refusals (mapped to `RATE_LIMITED`). Broadcasts are deliberately not offered for this channel.
+- Zalo restricts or locks accounts that send a lot, message strangers, send many friend requests or look up many phone numbers. Nothing here enforces a quota beyond Zalo's own refusals (mapped to `RATE_LIMITED`), except for broadcasts, which are always sent slowly (see [Broadcasts](#broadcasts)).
 - Using an unofficial client may break Zalo's terms. That is a product decision, not a technical one.
 - `zca-js` is patched (`patches/zca-js@2.2.0.patch`, applied by pnpm): the QR login presents itself as Zalo Web, and the listener emits every socket frame as `raw_frame` for the old message sync. Re-apply the patch on an upgrade.
 - The old message sync runs Zalo's own sync crypto (a WebAssembly file from Zalo Web, see "Old message sync"), with the same caveats.
@@ -106,6 +106,14 @@ Builder: the **Old messages** button on each account row, and a prompt right aft
 
 The three field IDs are registered as `customField` references (`reference-fields.ts`), so templates and flow import remap them.
 
+## Broadcasts
+
+A broadcast can be sent from one or more personal Zalo accounts (channel `zaloPersonal`, subaction `zaloPersonalAllContacts`, flow only: there are no templates). The audience rules are the same as every channel's (`docs/broadcasts.md`): by default only contacts who already have a direct chat with the account, with no 24-hour window.
+
+- **Always slow.** The channel's broadcast capability (`packages/database/src/partials/broadcast.ts`) carries `maxSendRatePerMinute` = `BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE` (10). `resolveBroadcastSendRatePerMinute` uses it when the broadcast sets no rate and caps any higher rate, so a value sent through the API, CLI or MCP cannot go faster; the create form offers no higher value. The rate is per broadcast, shared by all its accounts.
+- **Strangers.** A **Last interaction** → **Has no value** condition also reaches contacts of the account who never wrote to it (for example ones made by Find/Add ZaloUser). Messaging strangers is what Zalo locks accounts for most; Zalo may also refuse the message, which shows as failed.
+- A send needs the account's session to be signed in; while it is signed out, sends fail and show as failed in the statistics.
+
 ## Public API
 
 | Operation | Route |
@@ -136,4 +144,4 @@ Zalo's refusals map to `zaloPersonalSessionExpired` (409), `zaloPersonalRateLimi
 
 ## Not supported (yet)
 
-Group chats, sending stickers or voice messages, message recalls and reactions, broadcasts, buttons and quick replies, Bot API triggers specific to Zalo personal, old group chat history.
+Group chats, sending stickers or voice messages, message recalls and reactions, buttons and quick replies, Bot API triggers specific to Zalo personal, old group chat history.

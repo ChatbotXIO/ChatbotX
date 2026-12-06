@@ -2158,6 +2158,10 @@
       "title": "TikTok",
       "description": "Poate conține promoții și va fi trimisă numai utilizatorilor care au trimis mesaje botului în ultimele 24 de ore. Difuzările TikTok acceptă numai text și imagini."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personal",
+      "description": "Trimite o difuzare din contul tău personal Zalo către contactele care conversează deja cu el. Este trimisă mereu încet, cel mult {rate} mesaje pe minut, deoarece Zalo poate bloca conturile care scriu rapid multor persoane."
+    },
     "flowType": {
       "flow": {
         "title": "Flux",

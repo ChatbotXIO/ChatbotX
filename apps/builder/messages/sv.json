@@ -813,6 +813,10 @@
       "description": "Kan innehålla kampanjer och skickas endast till användare som har skickat meddelanden till din bot under de senaste 24 timmarna. TikTok-utskick stöder endast text och bilder.",
       "title": "TikTok"
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personlig",
+      "description": "Skicka ett utskick från ditt personliga Zalo-konto till kontakter som redan chattar med det. Det skickas alltid långsamt, högst {rate} meddelanden per minut, eftersom Zalo kan låsa konton som skriver till många personer snabbt."
+    },
     "title": "Utskick",
     "whatsappTemplateMessage": {
       "description": "Skicka ett WhatsApp-mallmeddelande till dina kontakter",

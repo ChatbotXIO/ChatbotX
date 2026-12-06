@@ -117,6 +117,9 @@ export const isBroadcastOutcomeGraceElapsed = (input: {
   input.now.getTime() - input.handoffCompletedAt.getTime() >=
   BROADCAST_OUTCOME_GRACE_MS
 
+/** Send-rate ceiling for a personal Zalo account (see its channel capability). */
+export const BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE = 10
+
 type BroadcastAudienceRule = {
   requiresRecentInteractionWindow: boolean
 }
@@ -134,6 +137,7 @@ export const broadcastSubactionAudienceRules: Record<
   telegramAllContacts: { requiresRecentInteractionWindow: false },
   lineAllContacts: { requiresRecentInteractionWindow: false },
   tiktokActiveContacts: { requiresRecentInteractionWindow: true },
+  zaloPersonalAllContacts: { requiresRecentInteractionWindow: false },
 }
 
 export const requiresRecentInteractionWindow = (
@@ -150,6 +154,12 @@ export type BroadcastChannelCapability = {
   // Only Messenger/WhatsApp expose a template-message broadcast; other channels
   // are flow-only. Keeping this on the registry is the single source of truth.
   supportsTemplateBroadcast: boolean
+  /**
+   * Highest recipients-per-minute this channel is sent at, whatever the
+   * broadcast asks for; also the rate used when it asks for none. Unset means
+   * the product-wide limits apply.
+   */
+  maxSendRatePerMinute?: number
 }
 
 export const broadcastChannelCapabilities: readonly BroadcastChannelCapability[] =
@@ -201,6 +211,16 @@ export const broadcastChannelCapabilities: readonly BroadcastChannelCapability[]
       subactions: ["tiktokActiveContacts"],
       defaultSubaction: "tiktokActiveContacts",
       supportsTemplateBroadcast: false,
+    },
+    {
+      // A personal Zalo account sent from through the unofficial Zalo Web
+      // client: Zalo locks accounts that message many people quickly, so the
+      // channel is always sent slowly (see docs/zalo-personal.md).
+      channel: "zaloPersonal",
+      subactions: ["zaloPersonalAllContacts"],
+      defaultSubaction: "zaloPersonalAllContacts",
+      supportsTemplateBroadcast: false,
+      maxSendRatePerMinute: BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE,
     },
   ]
 
@@ -606,11 +626,30 @@ export const normalizeBroadcastSendLimit = (
   sendRatePerMinute: input.sendRatePerMinute ?? null,
 })
 
-/** The recipients-per-tick rate to use: the stored value, else the default. */
+/** The highest rate a channel's broadcasts are sent at; null when only the product limits apply. */
+export const resolveChannelMaxSendRatePerMinute = (
+  channel: string | null | undefined,
+): number | null =>
+  broadcastChannelCapabilities.find(
+    (capability) => capability.channel === channel,
+  )?.maxSendRatePerMinute ?? null
+
+/**
+ * The recipients-per-tick rate to use: the stored value, else the default,
+ * never above the channel's own ceiling.
+ */
 export const resolveBroadcastSendRatePerMinute = (
-  broadcast: Pick<BroadcastSendLimit, "sendRatePerMinute">,
-): number =>
-  broadcast.sendRatePerMinute ?? BROADCAST_DEFAULT_SEND_RATE_PER_MINUTE
+  broadcast: Pick<BroadcastSendLimit, "sendRatePerMinute"> & {
+    channel?: string | null
+  },
+): number => {
+  const channelMax = resolveChannelMaxSendRatePerMinute(broadcast.channel)
+  const requested =
+    broadcast.sendRatePerMinute ??
+    channelMax ??
+    BROADCAST_DEFAULT_SEND_RATE_PER_MINUTE
+  return channelMax == null ? requested : Math.min(requested, channelMax)
+}
 
 /** Submitted activation rate wins; omission preserves the stored column value. */
 export const resolveActivationSendRate = (input: {

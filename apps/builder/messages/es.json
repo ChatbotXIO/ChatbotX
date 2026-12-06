@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Puede contener promociones y solo se enviará a usuarios que hayan escrito a tu bot durante las últimas 24 horas. Las difusiones de TikTok solo admiten texto e imágenes."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personal",
+      "description": "Envía una difusión desde tu cuenta personal de Zalo a los contactos que ya chatean con ella. Siempre se envía despacio, como máximo {rate} mensajes por minuto, porque Zalo puede bloquear las cuentas que escriben a muchas personas rápidamente."
+    },
     "flowType": {
       "flow": {
         "title": "Flujo",

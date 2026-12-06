@@ -765,6 +765,10 @@
       "title": "TikTok",
       "description": "Có thể chứa khuyến mãi và chỉ được gửi cho người dùng đã nhắn tin cho bot của bạn trong vòng 24 giờ qua. Broadcast TikTok chỉ hỗ trợ văn bản và hình ảnh."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Cá nhân",
+      "description": "Gửi broadcast từ tài khoản Zalo cá nhân tới những người đã từng trò chuyện với tài khoản. Tin luôn được gửi chậm, tối đa {rate} tin mỗi phút, vì Zalo có thể khoá tài khoản nhắn cho nhiều người trong thời gian ngắn."
+    },
     "flowType": {
       "flow": {
         "title": "Luồng",

@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Dapat berisi promosi dan hanya akan dikirim kepada pengguna yang mengirim pesan ke bot Anda dalam 24 jam terakhir. Broadcast TikTok hanya mendukung teks dan gambar."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Pribadi",
+      "description": "Kirim siaran dari akun Zalo pribadi Anda ke kontak yang sudah mengobrol dengannya. Selalu dikirim perlahan, paling banyak {rate} pesan per menit, karena Zalo dapat mengunci akun yang mengirim pesan ke banyak orang dengan cepat."
+    },
     "flowType": {
       "flow": {
         "title": "Flow",

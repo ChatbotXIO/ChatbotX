@@ -5,6 +5,7 @@ import {
   BROADCAST_DISPATCH_WINDOW_MS,
   BROADCAST_MAX_SEND_RATE_PER_MINUTE,
   BROADCAST_OUTCOME_GRACE_MS,
+  BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE,
   broadcastChannelCapabilities,
   broadcastOccurrenceOutcomes,
   broadcastOccurrenceReasons,
@@ -30,6 +31,7 @@ import {
   resolveBroadcastAudienceRange,
   resolveBroadcastSendRatePerMinute,
   resolveBroadcastTerminalStatus,
+  resolveChannelMaxSendRatePerMinute,
   resolveSubmittedSendRatePatch,
 } from "../src/partials/broadcast"
 
@@ -108,6 +110,21 @@ describe("broadcastChannelCapabilities", () => {
       defaultSubaction: broadcastSubactions.enum.tiktokActiveContacts,
     })
     expect(findBroadcastChannelCapability("webchat")).toBeUndefined()
+  })
+
+  test("offers Zalo personal broadcasts to everyone with a direct chat, at its own slow rate", () => {
+    expect(findBroadcastChannelCapability("zaloPersonal")).toMatchObject({
+      channel: "zaloPersonal",
+      subactions: [broadcastSubactions.enum.zaloPersonalAllContacts],
+      defaultSubaction: broadcastSubactions.enum.zaloPersonalAllContacts,
+      supportsTemplateBroadcast: false,
+      maxSendRatePerMinute: BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE,
+    })
+    expect(
+      requiresRecentInteractionWindow(
+        broadcastSubactions.enum.zaloPersonalAllContacts,
+      ),
+    ).toBe(false)
   })
 
   test("marks only Messenger and WhatsApp as supporting template broadcasts", () => {
@@ -520,6 +537,41 @@ describe("resolveBroadcastSendRatePerMinute", () => {
     expect(resolveBroadcastSendRatePerMinute({ sendRatePerMinute: 750 })).toBe(
       750,
     )
+  })
+
+  test("keeps a channel without its own ceiling on the product limits", () => {
+    expect(resolveChannelMaxSendRatePerMinute("messenger")).toBeNull()
+    expect(resolveChannelMaxSendRatePerMinute(null)).toBeNull()
+    expect(
+      resolveBroadcastSendRatePerMinute({
+        channel: "messenger",
+        sendRatePerMinute: 750,
+      }),
+    ).toBe(750)
+  })
+
+  test("sends Zalo personal at its ceiling when unset and never above it", () => {
+    expect(resolveChannelMaxSendRatePerMinute("zaloPersonal")).toBe(
+      BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE,
+    )
+    expect(
+      resolveBroadcastSendRatePerMinute({
+        channel: "zaloPersonal",
+        sendRatePerMinute: null,
+      }),
+    ).toBe(BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE)
+    expect(
+      resolveBroadcastSendRatePerMinute({
+        channel: "zaloPersonal",
+        sendRatePerMinute: 500,
+      }),
+    ).toBe(BROADCAST_ZALO_PERSONAL_MAX_SEND_RATE_PER_MINUTE)
+    expect(
+      resolveBroadcastSendRatePerMinute({
+        channel: "zaloPersonal",
+        sendRatePerMinute: 3,
+      }),
+    ).toBe(3)
   })
 })
 

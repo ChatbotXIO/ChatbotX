@@ -2736,6 +2736,10 @@
       "title": "TikTok",
       "description": "可能包含促銷訊息，並且只會傳送給過去 24 小時內向您的機器人傳送訊息的使用者。TikTok 廣播僅支援文字和影像。"
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo 個人",
+      "description": "從您的個人 Zalo 帳號向已與其聊天的聯絡人發送群發訊息。由於 Zalo 可能會鎖定短時間內傳訊息給大量使用者的帳號，群發一律慢速發送，每分鐘最多 {rate} 則。"
+    },
     "flowType": {
       "flow": {
         "title": "流程",

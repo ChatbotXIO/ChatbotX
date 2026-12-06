@@ -6,6 +6,7 @@ import {
   BROADCAST_MAX_SEND_RATE_PER_MINUTE,
   type BroadcastPlanPolicy,
   resolveApplicablePolicy,
+  resolveChannelMaxSendRatePerMinute,
 } from "@chatbotx.io/database/partials"
 import { InputNumberField } from "@chatbotx.io/ui/components/form/input-number-field"
 import { useTranslations } from "next-intl"
@@ -41,11 +42,14 @@ export function BroadcastSendLimitFields({
   // The untyped context is shared with the virtual `audienceRange` path
   // below, so the watched value is narrowed here instead of typed there.
   const watchedChannel: unknown = useWatch({ control, name: "channel" })
+  const channel = typeof watchedChannel === "string" ? watchedChannel : ""
+  // A channel with its own ceiling (Zalo personal) is never sent faster, so
+  // the field offers no higher value and shows the ceiling as its default.
+  const channelMaxSendRate = resolveChannelMaxSendRatePerMinute(channel)
   const sendRatePlaceholder =
-    resolveApplicablePolicy(
-      planPolicy,
-      typeof watchedChannel === "string" ? watchedChannel : "",
-    )?.maxSendRatePerMinute ?? BROADCAST_DEFAULT_SEND_RATE_PER_MINUTE
+    channelMaxSendRate ??
+    resolveApplicablePolicy(planPolicy, channel)?.maxSendRatePerMinute ??
+    BROADCAST_DEFAULT_SEND_RATE_PER_MINUTE
 
   // In `mode: "onChange"`, react-hook-form's per-field validation only ever
   // copies the changed field's OWN error back into `formState.errors`
@@ -110,7 +114,7 @@ export function BroadcastSendLimitFields({
         </span>
         <InputNumberField
           formItemClassName={RANGE_FIELD_CLASS_NAME}
-          max={BROADCAST_MAX_SEND_RATE_PER_MINUTE}
+          max={channelMaxSendRate ?? BROADCAST_MAX_SEND_RATE_PER_MINUTE}
           min={1}
           name="sendRatePerMinute"
           placeholder={String(sendRatePlaceholder)}

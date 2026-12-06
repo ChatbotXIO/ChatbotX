@@ -723,6 +723,10 @@
       "title": "TikTok",
       "description": "Promosyonlar içerebilir ve yalnızca son 24 saat içinde botunuza mesaj gönderen kullanıcılara gönderilir. TikTok toplu gönderimleri yalnızca metin ve görselleri destekler."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Kişisel",
+      "description": "Kişisel Zalo hesabınızdan, onunla zaten sohbet eden kişilere yayın gönderin. Zalo, kısa sürede çok kişiye mesaj atan hesapları kilitleyebileceği için her zaman yavaş, dakikada en fazla {rate} mesaj olarak gönderilir."
+    },
     "flowType": {
       "flow": {
         "title": "Akış",
