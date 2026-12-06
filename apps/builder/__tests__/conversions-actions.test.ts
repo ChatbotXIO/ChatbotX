@@ -81,9 +81,9 @@ vi.mock("@chatbotx.io/business", async () => ({
     getEvent: mocks.getEvent,
     updateSettings: mocks.updateSettings,
   },
+  batchCreate: mocks.batchCreateRules,
   adsConversionService: {
     remove: mocks.removeRule,
-    batchCreate: mocks.batchCreateRules,
     createFromRequest: mocks.createConversionRule,
     updateFromRequest: mocks.updateConversionRule,
   },

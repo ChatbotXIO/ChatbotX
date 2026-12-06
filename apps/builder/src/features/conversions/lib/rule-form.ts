@@ -133,7 +133,7 @@ export function normalizeDraft(draft: RuleDraft): RuleDraft {
     eventType,
     valueSource,
     value: valueSource === "fixed" ? draft.value : "",
-    currency: valueSource === "none" ? "" : draft.currency,
+    currency: valueSource === "fixed" ? draft.currency : "",
     frequency: hasFrequency(draft.trigger) ? draft.frequency : "oncePerDay",
   }
 }
@@ -229,7 +229,7 @@ export function draftIssue(draft: RuleDraft): DraftIssue | null {
   if (valueIssue) {
     return valueIssue
   }
-  if (draft.valueSource !== "none" && draft.currency === "") {
+  if (draft.valueSource === "fixed" && draft.currency === "") {
     return "currencyMissing"
   }
   return null
@@ -246,7 +246,7 @@ export function ruleFieldsOf(draft: RuleDraft): RuleFields {
     trigger: draft.trigger,
     valueSource: draft.valueSource,
     ...(draft.valueSource === "fixed" ? { value: draft.value.trim() } : {}),
-    ...(draft.valueSource === "none" ? {} : { currency: draft.currency }),
+    ...(draft.valueSource === "fixed" ? { currency: draft.currency } : {}),
     ...(hasFrequency(draft.trigger) ? { frequency: draft.frequency } : {}),
   }
 }
@@ -261,6 +261,6 @@ export function updateFieldsOf(
   return {
     ...ruleFieldsOf(draft),
     value: draft.valueSource === "fixed" ? draft.value.trim() : null,
-    currency: draft.valueSource === "none" ? null : draft.currency,
+    currency: draft.valueSource === "fixed" ? draft.currency : null,
   }
 }

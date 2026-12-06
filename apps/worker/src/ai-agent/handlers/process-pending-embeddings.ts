@@ -1,12 +1,13 @@
 import { isInvalidApiKeyError } from "@chatbotx.io/ai"
 import type { EmbeddingProvider } from "@chatbotx.io/ai/server"
+import { aiFileService } from "@chatbotx.io/business"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import { db, eq, findOrFail } from "@chatbotx.io/database/client"
 import { aiEmbeddingStatuses } from "@chatbotx.io/database/partials"
 import { aiEmbeddingModel } from "@chatbotx.io/database/schema"
 import type { AIJobProcessPendingEmbedding } from "@chatbotx.io/worker-config"
 import { embed } from "ai"
-import { UnrecoverableError } from "bullmq"
+import { normalizeError } from "universal-error-normalizer"
 import { resolveEmbeddingModel } from "../../ai-agent/lib/embedding-model"
 import { aiErrorLogProvider } from "../../integration/handlers/shared/ai-error-log-provider"
 import { logger } from "../../lib/logger"
@@ -52,28 +53,26 @@ export async function processPendingEmbedding(
       })
       .where(eq(aiEmbeddingModel.id, aiEmbedding.id))
   } catch (error) {
+    // Log only, never throw: a provider failure (no credits, bad key, outage)
+    // must not fail the job, or BullMQ retries it and logs it again per
+    // attempt. Mark the chunk `error` instead so its file does not read
+    // "processing" for ever; `aiFiles.reindex` puts it back to `pending`.
     if (provider && isInvalidApiKeyError(error)) {
-      // Every retry would be rejected the same way. Surface it on the
-      // workspace's Error Logs, then fail without retrying: the worker's
-      // `failed` hook logs the job and marks the chunk `error`, which a
-      // reindex puts back to `pending` once the key is fixed.
       await logProviderError({
         provider: aiErrorLogProvider(provider),
         workspaceId: aiEmbedding.workspaceId,
         error,
       })
-      throw new UnrecoverableError(
-        `Embedding provider rejected the API key: ${error.message}`,
-      )
     }
 
     logger.error(
-      error,
+      { err: normalizeError(error) },
       `processPendingEmbedding item failed for embeddingId: ${aiEmbedding.id}`,
     )
 
-    // Preserve the pending state and let BullMQ retry transient provider
-    // failures. Acknowledging this job would make the reconciler skip it.
-    throw error
+    await aiFileService.markEmbeddingFailed({
+      embeddingId: aiEmbedding.id,
+      workspaceId: aiEmbedding.workspaceId,
+    })
   }
 }

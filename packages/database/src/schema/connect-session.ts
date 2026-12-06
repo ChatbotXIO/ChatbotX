@@ -31,6 +31,7 @@ import {
   timestampConfig,
 } from "../partials/shared"
 import { userModel } from "./auth-user"
+import { connectLinkModel } from "./connect-link"
 import { connectionModel } from "./connection"
 import { workspaceModel } from "./workspace"
 import { workspaceApiTokenModel } from "./workspace-api-token"
@@ -64,6 +65,12 @@ export const connectSessionModel = pgTable(
       onUpdate: "cascade",
     }),
     actorTokenId: bigintAsString().references(() => workspaceApiTokenModel.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // Set when the session was started from a durable connect link. Nulling on
+    // link deletion keeps the session; the link row is the invitation record.
+    connectLinkId: bigintAsString().references(() => connectLinkModel.id, {
       onDelete: "set null",
       onUpdate: "cascade",
     }),
@@ -109,6 +116,10 @@ export const connectSessionModel = pgTable(
     index("ConnectSession_targetConnectionId_idx").using(
       "btree",
       table.targetConnectionId.asc().nullsLast(),
+    ),
+    index("ConnectSession_connectLinkId_idx").using(
+      "btree",
+      table.connectLinkId.asc().nullsLast(),
     ),
     index("ConnectSession_expiresAt_idx").using(
       "btree",

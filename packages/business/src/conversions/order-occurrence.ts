@@ -26,9 +26,15 @@ export const alreadySentSchema = z.object({
   by: conversionSources.describe("How the earlier event was sent."),
   eventId: z
     .string()
-    .describe("The earlier event, readable with `conversionEvents.get`."),
+    .optional()
+    .describe(
+      "The earlier event, readable with `conversionEvents.get`. Absent in a `dryRun` when the earlier event is another event of the same call (nothing is stored).",
+    ),
 })
-export type AlreadySent = z.infer<typeof alreadySentSchema>
+/** What an answer carries; a dry run of two events of one order names no id for the earlier one. */
+export type AlreadySentResult = z.infer<typeof alreadySentSchema>
+/** A stored event holds the occurrence, so its id is always known. */
+export type AlreadySent = Required<AlreadySentResult>
 
 const publicIdByStore = {
   metaCapi: metaCapiEventPublicId,

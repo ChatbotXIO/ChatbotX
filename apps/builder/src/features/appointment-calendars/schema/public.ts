@@ -43,7 +43,22 @@ export const appointmentCalendarPublicResource = appointmentCalendarResource
     updatedAt: true,
   })
   .extend({
-    publicUrl: z.string().url(),
+    publicUrl: z
+      .string()
+      .url()
+      .describe(
+        "The calendar's public page. Not a booking page yet; send `shortUrl` or `fullUrl` to let a contact book.",
+      ),
+    shortUrl: z
+      .string()
+      .describe(
+        "Short personal booking link for a flow, broadcast or sequence message, `<short domain>/ap/{{appointment_code:<id>}}`: filled with a short code for each contact the message is sent to, and opens the booking picker signed for them (valid 24 hours after each send). The contact needs a direct conversation; the calendar must be active.",
+      ),
+    fullUrl: z
+      .string()
+      .describe(
+        "The same booking link in full, `<app>/booking/picker?token={{appointment_token:<id>}}`: the booking token is signed for each contact the message is sent to (valid 24 hours). Use it where the token must end the URL, such as a Messenger template URL button; prefer `shortUrl` in text messages.",
+      ),
   })
 export type AppointmentCalendarPublicResource = z.infer<
   typeof appointmentCalendarPublicResource

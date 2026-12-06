@@ -31,6 +31,9 @@ const WORKSPACE_TOKEN_SECURITY_SCHEMES = new Set([
   "bearerAuth",
   "developerAccessToken",
   "tokenInSearchParams",
+  // Account tokens are bearer tokens too: account-level operations
+  // (`/v1/workspaces`) must reach CLI/MCP users, who hold exactly one.
+  "accountApiToken",
 ])
 
 /**
@@ -209,6 +212,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "zalo-personal:send-friend-request",
   "GET /v1/zalo-personal/{id}/history-sync": "zalo-personal:history-sync:get",
   "PUT /v1/zalo-personal/{id}/history-sync": "zalo-personal:history-sync:set",
+  "POST /v1/zalo-personal/proxy-tests": "zalo-personal:proxy:test",
+  "PUT /v1/zalo-personal/{id}/proxy": "zalo-personal:proxy:set",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":

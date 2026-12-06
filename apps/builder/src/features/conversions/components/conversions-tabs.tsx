@@ -26,14 +26,14 @@ export function ConversionsTabs({ workspaceId }: { workspaceId: string }) {
       active: pathname.startsWith(`${base}/events`),
     },
     {
-      href: `${base}/destinations`,
-      label: t("conversions.tabs.destinations"),
-      active: pathname.startsWith(`${base}/destinations`),
-    },
-    {
       href: `${base}/sources`,
       label: t("conversions.tabs.sources"),
       active: pathname.startsWith(`${base}/sources`),
+    },
+    {
+      href: `${base}/destinations`,
+      label: t("conversions.tabs.destinations"),
+      active: pathname.startsWith(`${base}/destinations`),
     },
   ]
 

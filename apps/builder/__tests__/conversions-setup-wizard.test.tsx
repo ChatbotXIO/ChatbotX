@@ -95,6 +95,7 @@ describe("SetupWizard", () => {
         <SetupWizard
           destinationKey="meta:messenger:1"
           onClose={onClose}
+          onEditConnection={vi.fn()}
           onStepChange={onStepChange}
           step={step}
           whatsapp={whatsapp}
@@ -127,21 +128,51 @@ describe("SetupWizard", () => {
     expect(onStepChange).toHaveBeenCalledWith("connect")
   })
 
-  test("the stepper wraps its labels instead of cutting them, one column on a phone and five from small screens up", () => {
+  test("the steps are a vertical list beside the content, each with its status, and a dropdown on a phone", () => {
     mocks.query.value.data = metaDestination("whenToSend", {
       whenToSend: "actionNeeded",
     })
     render(null)
 
     const list = document.querySelector("ol") as HTMLElement
-    expect(list.className).toContain("grid-cols-1")
-    expect(list.className).toContain("sm:grid-cols-5")
-    for (const label of Array.from(
-      list.querySelectorAll("button > span:last-child"),
-    )) {
+    expect(list.className).toContain("flex-col")
+    expect(list.className).toContain("sm:flex")
+    const rows = Array.from(list.querySelectorAll("li button"))
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "1. actions.connectconversions.drawer.stepStatus.done",
+      "2. conversions.wizard.steps.whenToSendconversions.drawer.stepStatus.actionNeeded",
+      "3. conversions.wizard.steps.testSendconversions.drawer.stepStatus.done",
+      "4. conversions.wizard.steps.liveconversions.drawer.stepStatus.done",
+      "5. conversions.wizard.steps.receivingconversions.drawer.stepStatus.done",
+    ])
+    for (const label of Array.from(list.querySelectorAll("button span"))) {
       expect(label.className).not.toContain("truncate")
-      expect(label.className).toContain("break-words")
     }
+    expect(
+      document.querySelector('[aria-label="conversions.wizard.title"]'),
+    ).not.toBeNull()
+  })
+
+  test("the footer moves one step back or forward, has no Back on the first step, and closes on the last", () => {
+    mocks.query.value.data = metaDestination(null, {})
+    const footerButton = (label: string) =>
+      Array.from(document.querySelectorAll("button")).find(
+        (button) => button.textContent === label,
+      )
+
+    render("connect")
+    expect(footerButton("actions.back")).toBeUndefined()
+    act(() => footerButton("actions.next")?.click())
+    expect(onStepChange).toHaveBeenLastCalledWith("whenToSend")
+
+    render("testSend")
+    act(() => footerButton("actions.back")?.click())
+    expect(onStepChange).toHaveBeenLastCalledWith("whenToSend")
+
+    render("receiving")
+    expect(footerButton("actions.next")).toBeUndefined()
+    act(() => footerButton("conversions.rule.dialog.done")?.click())
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   test("a recommended step that is not done does not look like one that needs action", () => {

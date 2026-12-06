@@ -266,13 +266,6 @@ export function SendEventCustomerStep(props: CustomerStepProps) {
         ]}
         value={draft.kind}
       />
-      <p className="text-muted-foreground text-sm">
-        {t(
-          draft.kind === "chat"
-            ? "conversions.send.customer.chatHelp"
-            : "conversions.send.customer.inStoreHelp",
-        )}
-      </p>
       {draft.kind === "chat" ? (
         <ChatCustomer draft={draft} update={update} />
       ) : (

@@ -32,7 +32,12 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   enqueueIntegrationJob: vi.fn(),
 }))
 
-const { adsConversionService } = await import("../src/ads-conversion/service")
+const {
+  listAllChannelExportRows,
+  listExportRows,
+  listRetargetContacts,
+  resolveRetargetSource,
+} = await import("../src/ads-conversion/event-reads")
 const { resetHistoryReadiness } = await import(
   "../src/conversions/history-readiness"
 )
@@ -58,7 +63,7 @@ beforeEach(() => {
 
 describe("AdsConversionService.listExportRows channel default", () => {
   test("defaults to whatsapp when channel and every integration id are absent", async () => {
-    await adsConversionService.listExportRows(baseInput)
+    await listExportRows(baseInput)
 
     expect(mocks.listAdsExportRows).toHaveBeenCalledWith(
       expect.objectContaining({ channel: "whatsapp", event: "lead" }),
@@ -71,7 +76,7 @@ describe("AdsConversionService.listExportRows channel default", () => {
     ["instagram", { integrationInstagramId: "333" }, "meta:instagram:7"],
     ["whatsapp", { integrationWhatsappId: "333" }, "meta:whatsapp:7"],
   ])("leaves channel undefined and narrows to the destination when a %s integration id is present", async (_channel, ids, key) => {
-    await adsConversionService.listExportRows({ ...baseInput, ...ids })
+    await listExportRows({ ...baseInput, ...ids })
 
     expect(mocks.listAdsExportRows).toHaveBeenCalledWith(
       expect.objectContaining({ channel: undefined, destinationKeys: [key] }),
@@ -80,7 +85,7 @@ describe("AdsConversionService.listExportRows channel default", () => {
   })
 
   test("never overrides an explicit channel", async () => {
-    await adsConversionService.listExportRows({
+    await listExportRows({
       ...baseInput,
       channel: "messenger",
     })
@@ -94,14 +99,14 @@ describe("AdsConversionService.listExportRows channel default", () => {
   test("reads leads and purchases from the working table until the history backfill is done", async () => {
     mocks.findBackfillState.mockResolvedValue(null)
 
-    await adsConversionService.listExportRows(baseInput)
+    await listExportRows(baseInput)
 
     expect(mocks.listExportSegmentRows).toHaveBeenCalledTimes(1)
     expect(mocks.listAdsExportRows).not.toHaveBeenCalled()
   })
 
   test("reads the conversations segment from the contact inboxes, not from history", async () => {
-    await adsConversionService.listExportRows({
+    await listExportRows({
       ...baseInput,
       segment: "conversations",
     })
@@ -113,7 +118,7 @@ describe("AdsConversionService.listExportRows channel default", () => {
 
 describe("AdsConversionService.listAllChannelExportRows", () => {
   test("applies no channel filter and asks for each row's channel", async () => {
-    await adsConversionService.listAllChannelExportRows({
+    await listAllChannelExportRows({
       workspaceId: "1",
       segment: "purchases",
       since: baseInput.since,
@@ -141,10 +146,10 @@ describe("AdsConversionService.listRetargetContacts", () => {
   }
 
   test("reads the per-contact summary, never defaults the channel (any-channel saved filter semantics) and has no age limit", async () => {
-    await adsConversionService.listRetargetContacts({
+    await listRetargetContacts({
       ...input,
       since: new Date("2000-01-01T00:00:00.000Z"),
-      source: await adsConversionService.resolveRetargetSource(),
+      source: await resolveRetargetSource(),
     })
 
     expect(mocks.listContactsBySegment).toHaveBeenCalledTimes(1)
@@ -155,7 +160,7 @@ describe("AdsConversionService.listRetargetContacts", () => {
   })
 
   test("a run that chose the working table keeps it even once the backfill is done: the sources page by different cursors", async () => {
-    await adsConversionService.listRetargetContacts({
+    await listRetargetContacts({
       ...input,
       source: "workingTable",
     })
@@ -165,17 +170,15 @@ describe("AdsConversionService.listRetargetContacts", () => {
   })
 
   test("resolves the source from the backfill state", async () => {
-    await expect(adsConversionService.resolveRetargetSource()).resolves.toBe(
-      "summary",
-    )
+    await expect(resolveRetargetSource()).resolves.toBe("summary")
   })
 
   test("reads the working table until the history backfill is done", async () => {
     mocks.findBackfillState.mockResolvedValue(null)
 
-    await adsConversionService.listRetargetContacts({
+    await listRetargetContacts({
       ...input,
-      source: await adsConversionService.resolveRetargetSource(),
+      source: await resolveRetargetSource(),
     })
 
     expect(mocks.listExportSegmentRows).toHaveBeenCalledTimes(1)

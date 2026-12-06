@@ -5,6 +5,8 @@ import {
   type WorkspaceIdRequestParams,
   workspaceIdrequestParams,
 } from "@/features/common/schema"
+import { assertSuperAdminPermission } from "@/lib/auth/assert-workspace-super-admin"
+import type { PermissionsInput } from "@/lib/auth/permission-routes"
 import {
   workspaceActionClient,
   workspaceActionClientAllowScheduledDeletion,
@@ -26,10 +28,13 @@ export const updateWorkspaceBasicAction =
       async ({
         bindArgsParsedInputs: [workspaceId],
         parsedInput,
+        ctx,
       }: {
         bindArgsParsedInputs: WorkspaceIdRequestParams
         parsedInput: UpdateWorkspaceBasicRequest
+        ctx: { workspaceMemberPermissions: PermissionsInput }
       }) => {
+        await assertSuperAdminPermission(ctx.workspaceMemberPermissions)
         await workspaceService.update({ id: workspaceId, data: parsedInput })
       },
     )
@@ -42,10 +47,13 @@ export const updateWorkspaceAdvancedAction =
       async ({
         bindArgsParsedInputs: [workspaceId],
         parsedInput,
+        ctx,
       }: {
         bindArgsParsedInputs: WorkspaceIdRequestParams
         parsedInput: UpdateWorkspaceAdvancedRequest
+        ctx: { workspaceMemberPermissions: PermissionsInput }
       }) => {
+        await assertSuperAdminPermission(ctx.workspaceMemberPermissions)
         // Same service method as the public settings route. The form sends ""
         // when no Default Reply flow is picked; that clears it.
         await workspaceService.updateSettings({

@@ -59,7 +59,11 @@ export const ruleEquivalenceKey = (rule: RuleEquivalenceInput): string =>
   JSON.stringify([
     ruleTriggerKey(rule),
     rule.valueSource,
-    rule.value === null ? null : canonicalDecimal(rule.value),
-    rule.currency?.toUpperCase() ?? null,
+    rule.valueSource === "fixed" && rule.value !== null
+      ? canonicalDecimal(rule.value)
+      : null,
+    rule.valueSource === "fixed"
+      ? (rule.currency?.toUpperCase() ?? null)
+      : null,
     rule.frequency,
   ])

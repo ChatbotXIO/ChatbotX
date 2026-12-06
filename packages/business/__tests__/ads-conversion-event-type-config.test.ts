@@ -51,7 +51,7 @@ describe("defaultEventTypeByOrderStatus", () => {
           rule({
             eventType,
             valueSource: config.requiresValue ? "orderTotal" : "none",
-            currency: config.requiresValue ? "USD" : null,
+            currency: null,
           }),
         ),
       ).toBeNull()
@@ -62,7 +62,7 @@ describe("defaultEventTypeByOrderStatus", () => {
 describe("findRuleValueIssue", () => {
   test.each([
     [rule({ eventType: "lead", triggerType: "contactReplied" }), null],
-    [rule({ valueSource: "orderTotal", currency: "USD" }), null],
+    [rule({ valueSource: "orderTotal" }), null],
     [
       rule({
         eventType: "purchase",
@@ -100,7 +100,19 @@ describe("findRuleValueIssue", () => {
       rule({ valueSource: "orderTotal", value: "5", currency: "USD" }),
       "valueNotAllowed",
     ],
-    [rule({ valueSource: "orderTotal" }), "currencyRequired"],
+    [
+      rule({ valueSource: "orderTotal", currency: "USD" }),
+      "currencyNotAllowed",
+    ],
+    [
+      rule({
+        eventType: "purchase",
+        triggerType: "contactReplied",
+        valueSource: "fixed",
+        value: "10",
+      }),
+      "currencyRequired",
+    ],
     [
       rule({
         eventType: "purchase",

@@ -24,6 +24,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
 }))
+vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
+vi.mock("@/features/inboxes/hooks/use-inbox-avatars", () => ({
+  useInboxAvatars: () => new Map(),
+}))
 vi.mock("@/features/conversions/hooks/use-conversions", () => ({
   useConversionDestinations: (input: unknown) => {
     mocks.lastInput = input
@@ -153,7 +157,17 @@ describe("Send event destination picker", () => {
       "conversions.send.customer.destinationPlaceholder",
     )
     const items = container.querySelectorAll('[data-testid^="item-"]')
-    expect(Array.from(items, (item) => item.textContent)).toEqual([
+    // The text a reader gets: the decorative page picture is aria-hidden.
+    const readText = (item: Element) => {
+      const copy = item.cloneNode(true) as Element
+      for (const hidden of Array.from(
+        copy.querySelectorAll('[aria-hidden="true"]'),
+      )) {
+        hidden.remove()
+      }
+      return copy.textContent
+    }
+    expect(Array.from(items, readText)).toEqual([
       "conversions.kind.messenger · Shop A",
     ])
     act(() => {

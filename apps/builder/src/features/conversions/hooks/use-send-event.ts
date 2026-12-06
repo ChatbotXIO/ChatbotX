@@ -182,7 +182,7 @@ export function useSendEvent({
         offline.execute(request())
       }
     },
-    /** The same event, posted to Meta's Test events only (nothing is stored). */
+    /** The same event sent to Meta with a test code; no ChatbotX history. Meta may use it for ad measurement. */
     sendTest: (testEventCode: string) => {
       isChecking.current = false
       if (draft.kind === "chat") {

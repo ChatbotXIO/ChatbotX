@@ -17,14 +17,12 @@ import {
 } from "./schema"
 import { adsConversionService } from "./service"
 
-/** The amount a test of an order-total rule posts, as the Test Events sample does. */
-const ORDER_TOTAL_TEST_VALUE = "100"
-
 /** The value a rule of each value source would send, for its test. */
 const testValueByValueSource = {
   none: () => null,
   fixed: (rule) => rule.value,
-  orderTotal: () => ORDER_TOTAL_TEST_VALUE,
+  // A test has no order from which to take a total and currency.
+  orderTotal: () => null,
 } satisfies Record<
   AdsConversionRuleValueSource,
   (rule: AdsConversionRuleModel) => string | null

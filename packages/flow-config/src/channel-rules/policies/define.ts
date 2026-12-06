@@ -1,10 +1,12 @@
 import type { ChannelType } from "@chatbotx.io/utils/channel"
+import type { TextFormatStyle } from "@chatbotx.io/utils/text-formatting"
 import type { ButtonStyle, ButtonType } from "../../steps/button"
+import { MAX_QUICK_REPLIES } from "../../steps/send-quick-reply"
 import { type StepType, stepTypes } from "../../steps/step-action"
 import type { ChannelPostShareCapability } from "../channel-post-share-rules"
 import type { ProductMessageCapability } from "../product-message-rules"
 
-export const CHANNEL_POLICY_VERSION = 6
+export const CHANNEL_POLICY_VERSION = 7
 
 export const stepSupport = {
   full: "full",
@@ -16,7 +18,7 @@ export type StepSupport = (typeof stepSupport)[keyof typeof stepSupport]
 
 type StepExecutionKind = "channel" | "worker"
 
-const stepExecutionKinds = {
+export const stepExecutionKinds = {
   landingPage: "worker",
   chooseChannel: "worker",
   sendText: "channel",
@@ -131,6 +133,8 @@ const stepExecutionKinds = {
   setMessengerUserPersistentMenu: "worker",
   enableMessengerComposer: "worker",
   disableMessengerComposer: "worker",
+  voiceHangUp: "worker",
+  voiceTransferCall: "worker",
   setMessengerPersona: "worker",
   updateMessengerContactData: "worker",
   zaloPersonalFindUser: "worker",
@@ -188,6 +192,32 @@ export type ButtonStyleSupport = {
   default: ButtonStyle
 }
 
+export const textFormattingDeliveries = [
+  "native",
+  "converted",
+  "rendered",
+] as const
+
+/**
+ * How a channel delivers message text formatting (WhatsApp syntax, see
+ * `@chatbotx.io/utils/text-formatting`): `native` sends the text in the
+ * channel's own reading of that syntax (the channel may still remove markers it
+ * does not render), `converted` rewrites it into the channel's own syntax at
+ * send time, `rendered` sends the text as typed because ChatbotX's own widget
+ * renders the formatting. `styles` are the ones that render; the flow preview
+ * and the inbox bubbles show them. `removedStyles` are the ones whose markers
+ * are removed at send time, leaving their text unformatted; any other style is
+ * sent as typed, markers included. `nestsStyles` is false when the app renders
+ * only the outermost style of nested pairs (`*_x_*` shows bold, with the `_` as
+ * typed).
+ */
+export type TextFormattingSupport = {
+  delivery: (typeof textFormattingDeliveries)[number]
+  nestsStyles: boolean
+  removedStyles: readonly TextFormatStyle[]
+  styles: readonly TextFormatStyle[]
+}
+
 export type ChannelFlowPolicy = {
   limits: {
     /**
@@ -211,6 +241,11 @@ export type ChannelFlowPolicy = {
     buttonLabel: number
     cardTitle?: number
     text: number
+    /**
+     * Quick replies one `sendMessage` node may carry. Optional: a channel
+     * without its own number inherits `MAX_QUICK_REPLIES` (the schema ceiling).
+     */
+    quickReplyCount?: number
     /** Declared only by channels that can deliver `sendViewCatalog`. */
     viewCatalog?: { footer: number; text: number }
     /**
@@ -226,6 +261,13 @@ export type ChannelFlowPolicy = {
    * channel without notes, where publish refuses `asNote`.
    */
   mediaNotes: readonly MediaNoteStepType[]
+  /**
+   * Whether the builder offers node quick replies on this channel. False hides
+   * the "Quick reply" button in the node editor; quick replies already saved on
+   * a node stay visible there so they can be removed. Informational: it never
+   * gates publish or sending.
+   */
+  quickReplies: boolean
   quickRepliesShareButtonSlots: boolean
   /**
    * Button types the channel renders as a native control on step and card
@@ -241,6 +283,13 @@ export type ChannelFlowPolicy = {
    * never gates publish on any channel.
    */
   buttonStyles: ButtonStyleSupport | null
+  /**
+   * Styles that render on every text payload the enabled flow fields can
+   * produce on this channel (plain text, text + buttons, interactive body,
+   * media caption). null = sent as typed (markers may show). Informational:
+   * never gates publish.
+   */
+  textFormatting: TextFormattingSupport | null
   steps: Record<StepType, StepSupport>
   /** Present only on channels that can render `sendProducts`. */
   productMessages?: ProductMessageCapability
@@ -259,9 +308,12 @@ export type MediaNoteStepType = (typeof mediaNoteStepTypes)[number]
 type ChannelFlowPolicyDefinition = {
   limits: ChannelFlowPolicy["limits"]
   mediaNotes?: readonly MediaNoteStepType[]
+  quickReplies?: boolean
   quickRepliesShareButtonSlots?: boolean
   nativeButtonTypes?: readonly ButtonType[]
   buttonStyles?: ButtonStyleSupport
+  /** Required so a new channel has to decide; `null` = sent as typed. */
+  textFormatting: TextFormattingSupport | null
   productMessages?: ProductMessageCapability
   channelPostShare?: ChannelPostShareCapability
   supported?: readonly ChannelDeliverableStepType[]
@@ -294,10 +346,12 @@ export const defineChannelFlowPolicy = (
   return {
     limits: definition.limits,
     mediaNotes: definition.mediaNotes ?? [],
+    quickReplies: definition.quickReplies ?? true,
     quickRepliesShareButtonSlots:
       definition.quickRepliesShareButtonSlots ?? false,
     nativeButtonTypes: definition.nativeButtonTypes ?? [],
     buttonStyles: definition.buttonStyles ?? null,
+    textFormatting: definition.textFormatting,
     steps,
     ...(definition.productMessages
       ? { productMessages: definition.productMessages }
@@ -332,3 +386,11 @@ export const getButtonCountLimit = (
   container === buttonContainers.card
     ? policy.limits.cardButtonCount
     : policy.limits.buttonCount
+
+/**
+ * The one reading of a policy's quick-reply limit: its own `quickReplyCount`,
+ * else the schema ceiling `MAX_QUICK_REPLIES`.
+ */
+export const getQuickReplyCountLimit = (
+  policy: Pick<ChannelFlowPolicy, "limits">,
+): number => policy.limits.quickReplyCount ?? MAX_QUICK_REPLIES

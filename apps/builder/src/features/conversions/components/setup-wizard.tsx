@@ -6,12 +6,12 @@ import {
   conversionSetupStepKeySchema,
   isMetaSetup,
 } from "@chatbotx.io/business/conversions/setup-vocabulary"
-import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
@@ -19,6 +19,7 @@ import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
   CheckIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
   ClockIcon,
   LockIcon,
@@ -35,10 +36,12 @@ import {
   firstUnfinishedStep,
   setupStepLabelKey,
   stepDisplayStatus,
+  stepStatusKey,
 } from "../lib/destination-status"
 import { destinationKindLabelKey } from "../lib/event-display"
 import { isDestinationNotFound } from "../lib/event-errors"
 import type { WhatsappConnectData } from "./destination-connect-button"
+import { FilterSelect } from "./filter-select"
 import { SectionError } from "./section-error"
 import { ConnectStep } from "./wizard-connect-step"
 import { RulesStep } from "./wizard-rules-step"
@@ -65,8 +68,16 @@ type SetupWizardProps = {
   whatsapp: WhatsappConnectData
   onStepChange: (step: ConversionSetupStepKey) => void
   onClose: () => void
+  /** Opens Edit connection (over the wizard) for a connected destination. */
+  onEditConnection: (destinationKey: string) => void
 }
 
+/**
+ * The steps as a vertical list beside the step's content: each one names its
+ * status, and the list grows downward when a step is added. A long label wraps
+ * inside its own row, never cut. On a phone the list becomes one dropdown above
+ * the content.
+ */
 function Stepper({
   destination,
   current,
@@ -78,43 +89,69 @@ function Stepper({
 }) {
   const t = useTranslations()
   const steps = isMetaSetup(destination.setup) ? destination.setup.steps : []
+  const items = STEP_KEYS.map((key, index) => {
+    const found = steps.find((step) => step.key === key)
+    return {
+      key,
+      label: `${index + 1}. ${t(setupStepLabelKey[key])}`,
+      status: found ? stepDisplayStatus(found) : "blocked",
+    } as const
+  })
   return (
-    <ol className="grid grid-cols-1 gap-1.5 sm:grid-cols-5">
-      {STEP_KEYS.map((key, index) => {
-        const found = steps.find((step) => step.key === key)
-        const status = found ? stepDisplayStatus(found) : "blocked"
-        const Icon = stepIcon[status]
-        return (
-          <li className="min-w-0 flex-1" key={key}>
-            <button
-              aria-current={key === current ? "step" : undefined}
-              className={cn(
-                "flex h-full w-full items-start gap-2 rounded-lg border px-2.5 py-2 text-start text-sm transition-colors hover:bg-muted",
-                key === current && "border-primary bg-primary/5",
-              )}
-              onClick={() => onSelect(key)}
-              type="button"
-            >
-              <span
+    <>
+      <div className="sm:hidden">
+        <FilterSelect
+          label={t("conversions.wizard.title")}
+          onChange={onSelect}
+          options={items.map(({ key, label }) => ({ value: key, label }))}
+          value={current}
+        />
+      </div>
+      <ol className="hidden flex-col gap-1 self-start sm:sticky sm:top-0 sm:flex">
+        {items.map(({ key, label, status }) => {
+          const Icon = stepIcon[status]
+          return (
+            <li key={key}>
+              <button
+                aria-current={key === current ? "step" : undefined}
                 className={cn(
-                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-xs",
-                  status === "done" && "bg-emerald-500 text-white",
-                  status === "actionNeeded" && "bg-amber-500 text-white",
-                  status !== "done" &&
-                    status !== "actionNeeded" &&
-                    "bg-muted text-muted-foreground",
+                  "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-start transition-colors hover:bg-muted",
+                  key === current && "bg-muted",
                 )}
+                onClick={() => onSelect(key)}
+                type="button"
               >
-                <Icon aria-hidden="true" className="size-3" />
-              </span>
-              <span className="min-w-0 break-words leading-tight">
-                {index + 1}. {t(setupStepLabelKey[key])}
-              </span>
-            </button>
-          </li>
-        )
-      })}
-    </ol>
+                <span
+                  className={cn(
+                    "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full",
+                    status === "done" && "bg-emerald-500 text-white",
+                    status === "actionNeeded" && "bg-amber-500 text-white",
+                    status !== "done" &&
+                      status !== "actionNeeded" &&
+                      "bg-muted-foreground/15 text-muted-foreground",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-3" />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span
+                    className={cn(
+                      "break-words text-sm",
+                      key === current && "font-medium",
+                    )}
+                  >
+                    {label}
+                  </span>
+                  <span className="break-words text-muted-foreground text-xs">
+                    {t(stepStatusKey[status])}
+                  </span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </>
   )
 }
 
@@ -129,6 +166,7 @@ export function SetupWizard({
   whatsapp,
   onStepChange,
   onClose,
+  onEditConnection,
 }: SetupWizardProps) {
   const t = useTranslations()
   const query = useConversionDestination(destinationKey, onClose)
@@ -141,6 +179,7 @@ export function SetupWizard({
   }
 
   let body: ReactNode
+  let footer: ReactNode = null
   let current: ConversionSetupStepKey = step ?? "connect"
   if (query.isPending) {
     body = <Skeleton className="h-40 w-full" />
@@ -157,46 +196,36 @@ export function SetupWizard({
       ? destination.setup.steps.find((candidate) => candidate.key === current)
           ?.status
       : undefined
-    const next = STEP_KEYS[STEP_KEYS.indexOf(current) + 1]
+    const index = STEP_KEYS.indexOf(current)
+    const previous = STEP_KEYS[index - 1]
+    const next = STEP_KEYS[index + 1]
     const bodies = {
       connect: (
         <ConnectStep
           destination={destination}
           onChanged={invalidate}
+          onEditConnection={onEditConnection}
           whatsapp={whatsapp}
         />
       ),
       whenToSend: (
         <RulesStep destination={destination} onChanged={invalidate} />
       ),
-      testSend: (
-        <TestStep
-          destination={destination}
-          onChanged={invalidate}
-          onSkip={() => next && onStepChange(next)}
-        />
-      ),
+      testSend: <TestStep destination={destination} onChanged={invalidate} />,
       live: <LiveStep destination={destination} onChanged={invalidate} />,
       receiving: (
         <ReceivingStep destination={destination} onChanged={invalidate} />
       ),
     } as const satisfies Record<ConversionSetupStepKey, ReactNode>
     body = (
-      <div className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6">
         <Stepper
           current={current}
           destination={destination}
           onSelect={onStepChange}
         />
-        <div className="flex flex-col gap-3 rounded-xl border p-4">
-          <div className="flex items-center gap-2">
-            <h3 className="font-semibold">{t(setupStepLabelKey[current])}</h3>
-            {current === "testSend" ? (
-              <Badge variant="secondary">
-                {t("conversions.wizard.recommended")}
-              </Badge>
-            ) : null}
-          </div>
+        {/* The step itself, beside the list: no card of its own, one rule between. */}
+        <div className="flex min-w-0 flex-col gap-3 sm:min-h-64 sm:border-s sm:ps-6">
           {stepStatus === "blocked" && current !== "connect" ? (
             <p className="text-muted-foreground text-sm">
               {t("conversions.wizard.blocked")}
@@ -205,26 +234,40 @@ export function SetupWizard({
             bodies[current]
           )}
         </div>
-        {next ? (
-          <div className="flex justify-end">
-            <Button
-              onClick={() => onStepChange(next)}
-              type="button"
-              variant="outline"
-            >
-              {t("actions.next")}
-              <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
-            </Button>
-          </div>
-        ) : null}
       </div>
+    )
+    footer = (
+      <DialogFooter className="sticky -bottom-4 z-10 bg-popover sm:justify-between">
+        {previous ? (
+          <Button
+            onClick={() => onStepChange(previous)}
+            type="button"
+            variant="ghost"
+          >
+            <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
+            {t("actions.back")}
+          </Button>
+        ) : (
+          <span aria-hidden="true" className="hidden sm:block" />
+        )}
+        {next ? (
+          <Button onClick={() => onStepChange(next)} type="button">
+            {t("actions.next")}
+            <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
+          </Button>
+        ) : (
+          <Button onClick={onClose} type="button">
+            {t("conversions.rule.dialog.done")}
+          </Button>
+        )}
+      </DialogFooter>
     )
   }
 
   const kind = destination ? destinationKindOf(destination) : null
   return (
     <Dialog onOpenChange={(open) => !open && onClose()} open>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{t("conversions.wizard.title")}</DialogTitle>
           <DialogDescription>
@@ -234,6 +277,7 @@ export function SetupWizard({
           </DialogDescription>
         </DialogHeader>
         {body}
+        {footer}
       </DialogContent>
     </Dialog>
   )

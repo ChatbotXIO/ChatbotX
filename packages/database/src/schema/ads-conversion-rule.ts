@@ -224,7 +224,7 @@ export const adsConversionRuleModel = pgTable(
     ),
     check(
       "AdsConversionRule_currency_valueSource_check",
-      sql`(${table.valueSource} = 'none') = (${table.currency} IS NULL)`,
+      sql`(${table.valueSource} = 'fixed') = (${table.currency} IS NOT NULL)`,
     ),
     check(
       "AdsConversionRule_value_nonnegative_check",

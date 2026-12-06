@@ -4,7 +4,10 @@ import type {
   WorkspaceApiTokenPermission,
   WorkspaceApiTokenScope,
 } from "@chatbotx.io/database/partials"
-import { workspaceApiTokenRepository } from "@chatbotx.io/database/repositories"
+import {
+  connectLinkRepository,
+  workspaceApiTokenRepository,
+} from "@chatbotx.io/database/repositories"
 import type {
   WorkspaceApiTokenModel,
   WorkspaceModel,
@@ -15,6 +18,7 @@ import { BaseService } from "../base.service"
 import { ChatbotXException } from "../errors"
 import { logger } from "../logger"
 import { workspaceService } from "../workspace/service"
+import { WORKSPACE_ROW_CACHE_VERSION } from "../workspace-member/service"
 import { generateWorkspaceToken } from "./credentials"
 
 export const MAX_WORKSPACE_API_TOKENS = 10
@@ -69,7 +73,7 @@ class WorkspaceApiTokenService extends BaseService {
     // dropping either tag would let one of those writes serve stale data
     // for the rest of this entry's TTL.
     return await withCache(
-      `workspace-api-tokens:hash:${tokenHash}`,
+      `workspace-api-tokens:hash:${WORKSPACE_ROW_CACHE_VERSION}:${tokenHash}`,
       async () => {
         const apiToken = await workspaceApiTokenRepository.findByTokenHash(
           tokenHash,
@@ -191,12 +195,23 @@ class WorkspaceApiTokenService extends BaseService {
     id: string
     tx?: DatabaseClient
   }): Promise<boolean> {
-    const { workspaceId, id, tx = db } = props
+    const { workspaceId, id } = props
 
-    const deleted = await workspaceApiTokenRepository.deleteByIdForWorkspace(
-      { id, workspaceId },
-      tx,
-    )
+    // One transaction: links this token issued die with it, never left
+    // "pending" but unusable (the FK would null the issuer on delete).
+    const remove = async (client: DatabaseClient): Promise<boolean> => {
+      await connectLinkRepository.revokeByIssuerToken(
+        { issuerTokenId: id },
+        client,
+      )
+      return await workspaceApiTokenRepository.deleteByIdForWorkspace(
+        { id, workspaceId },
+        client,
+      )
+    }
+    const deleted = props.tx
+      ? await remove(props.tx)
+      : await db.transaction(remove)
 
     if (deleted) {
       // Best-effort: a Redis failure here must not fail the delete that

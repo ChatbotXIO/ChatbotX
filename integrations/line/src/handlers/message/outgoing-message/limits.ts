@@ -43,12 +43,39 @@ export const LINE_LIMITS = {
 const isHighSurrogate = (code: number): boolean =>
   code >= 0xd8_00 && code <= 0xdb_ff
 
+/** A cut that never ends on the first half of a surrogate pair. */
+export const surrogateSafeCut = (value: string, max: number): number =>
+  max > 0 && isHighSurrogate(value.charCodeAt(max - 1)) ? max - 1 : max
+
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+
+/** UTF-16 units in one code point. */
+const CODE_POINT_MAX_LENGTH = 2
+
+/**
+ * Offsets where `value` can be cut without splitting a character as the reader
+ * sees it: an accent typed as a combining mark, a joined emoji, a flag or a
+ * surrogate pair.
+ */
+export const graphemeBoundaries = (value: string): Set<number> =>
+  new Set([...graphemes.segment(value)].map(({ index }) => index))
+
 /**
  * Index to cut `value` at so the head is at most `max` UTF-16 units and never
- * ends on the first half of a surrogate pair.
+ * splits a character. Text is segmented from its start (a flag pairs its
+ * regional indicators counting from there) through the code point after the
+ * cut, which is all a boundary at the cut depends on. 0 when the first
+ * character alone is longer than `max`.
  */
-export const safeCutIndex = (value: string, max: number): number =>
-  max > 0 && isHighSurrogate(value.charCodeAt(max - 1)) ? max - 1 : max
+export const safeCutIndex = (value: string, max: number): number => {
+  if (max <= 0 || max >= value.length) {
+    return max
+  }
+  const boundaries = graphemeBoundaries(
+    value.slice(0, max + CODE_POINT_MAX_LENGTH),
+  )
+  return Math.max(...[...boundaries].filter((offset) => offset <= max))
+}
 
 /**
  * Cuts to `max` UTF-16 units (`String.length`, conservative against LINE's

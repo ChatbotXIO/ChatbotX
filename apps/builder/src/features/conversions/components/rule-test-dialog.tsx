@@ -31,7 +31,7 @@ type PickedContact = { id: string; name: string }
 
 /**
  * Sends one sample of this rule to Meta Test Events with a code used for this
- * send only: nothing is stored and no real conversion is counted. The sample is
+ * send: nothing is stored in ChatbotX; Meta may use it for ad measurement. The sample is
  * about a customer the member names.
  */
 export function RuleTestDialog({
@@ -72,7 +72,7 @@ export function RuleTestDialog({
           <DialogTitle>{t("conversions.rule.test.title")}</DialogTitle>
           <DialogDescription>{describeRule(t, format, rule)}</DialogDescription>
         </DialogHeader>
-        <p className="text-sm">{t("conversions.rule.test.description")}</p>
+        <p className="text-sm">{t("conversions.wizard.test.description")}</p>
         <TestCodeField channel="messaging" onChange={setCode} value={code} />
         {access.canSearchContacts ? (
           <div className="flex flex-col gap-2 rounded-lg border p-3">

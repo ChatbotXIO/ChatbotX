@@ -70,6 +70,8 @@ vi.mock("@chatbotx.io/worker-config", async () => ({
 }))
 
 const { adsConversionService } = await import("../src/ads-conversion/service")
+const { batchCreate, suggestRulesForDestination, suggestRulesForDestinations } =
+  await import("../src/ads-conversion/rule-batch")
 
 const READ_AT = new Date("2026-12-03T10:00:00.000Z")
 
@@ -122,6 +124,58 @@ beforeEach(() => {
 })
 
 describe("optimistic concurrency (expectedUpdatedAt)", () => {
+  test("an existing order-total rule accepts an omitted currency and clears a legacy one", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue({
+      ...storedRule,
+      eventType: "purchase",
+      trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+      valueSource: "orderTotal",
+      currency: "USD",
+    })
+
+    await adsConversionService.update({
+      id: "301",
+      workspaceId: "1",
+      markAs: "paid order",
+    })
+
+    expect(mocks.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: expect.objectContaining({ currency: null }),
+      }),
+      undefined,
+    )
+  })
+
+  test("switching to order total clears a fixed value and currency", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue({
+      ...storedRule,
+      eventType: "purchase",
+      trigger: { type: "contactReplied", firstReplyOnly: false },
+      valueSource: "fixed",
+      value: "10",
+      currency: "USD",
+    })
+
+    await adsConversionService.update({
+      id: "301",
+      workspaceId: "1",
+      trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+      valueSource: "orderTotal",
+    })
+
+    expect(mocks.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: expect.objectContaining({
+          valueSource: "orderTotal",
+          value: null,
+          currency: null,
+        }),
+      }),
+      undefined,
+    )
+  })
+
   test("update hands the expected version to the repository's compare-and-swap", async () => {
     await adsConversionService.update({
       id: "301",
@@ -360,7 +414,7 @@ describe("batchCreate", () => {
         destination("meta:messenger:2", { integrationId: "202" }),
       )
 
-    const results = await adsConversionService.batchCreate(
+    const results = await batchCreate(
       {
         workspaceId: "1",
         rule,
@@ -399,7 +453,7 @@ describe("batchCreate", () => {
         { ...storedRule, id: "88", trigger: rule.trigger },
       ])
 
-    const results = await adsConversionService.batchCreate({
+    const results = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: [
@@ -431,7 +485,7 @@ describe("batchCreate", () => {
         { ...storedRule, id: "77", trigger: rule.trigger },
       ])
 
-    const results = await adsConversionService.batchCreate({
+    const results = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: ["meta:messenger:1", "meta:messenger:2"],
@@ -452,13 +506,13 @@ describe("batchCreate", () => {
       { ...storedRule, id: "77", trigger: rule.trigger },
     ])
 
-    const existing = await adsConversionService.batchCreate({
+    const existing = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: ["meta:messenger:1"],
     })
     mocks.listByWorkspace.mockResolvedValue([])
-    const preview = await adsConversionService.batchCreate({
+    const preview = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: ["meta:messenger:1"],
@@ -480,7 +534,7 @@ describe("batchCreate", () => {
         { ...storedRule, id: "77", trigger: rule.trigger },
       ])
 
-    const results = await adsConversionService.batchCreate({
+    const results = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: ["meta:messenger:0123", "meta:messenger:123"],
@@ -509,7 +563,7 @@ describe("batchCreate", () => {
     }
     mocks.listOwnedTemplateIds.mockResolvedValueOnce(["own"])
 
-    const [rejected] = await adsConversionService.batchCreate({
+    const [rejected] = await batchCreate({
       workspaceId: "1",
       rule: templateRule,
       destinationKeys: ["meta:messenger:1"],
@@ -530,7 +584,7 @@ describe("batchCreate", () => {
     expect(mocks.create).not.toHaveBeenCalled()
 
     mocks.listOwnedTemplateIds.mockResolvedValueOnce(["own", "foreign"])
-    const [created] = await adsConversionService.batchCreate({
+    const [created] = await batchCreate({
       workspaceId: "1",
       rule: templateRule,
       destinationKeys: ["meta:messenger:1"],
@@ -550,7 +604,7 @@ describe("batchCreate", () => {
       .mockRejectedValueOnce(new Error("db hiccup"))
       .mockResolvedValueOnce(["1"])
 
-    const results = await adsConversionService.batchCreate({
+    const results = await batchCreate({
       workspaceId: "1",
       rule: {
         eventType: "lead",
@@ -577,7 +631,7 @@ describe("batchCreate", () => {
       },
     ])
 
-    const results = await adsConversionService.batchCreate({
+    const results = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: ["meta:messenger:1"],
@@ -601,7 +655,7 @@ describe("batchCreate", () => {
       { ...storedRule, valueSource: "fixed", value: "5", currency: "USD" },
     ])
 
-    const [result] = await adsConversionService.batchCreate({
+    const [result] = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: ["meta:messenger:1"],
@@ -618,7 +672,7 @@ describe("batchCreate", () => {
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ ...storedRule, id: "999" }])
 
-    const results = await adsConversionService.batchCreate({
+    const results = await batchCreate({
       workspaceId: "1",
       rule,
       destinationKeys: ["meta:messenger:1", "meta:messenger:1"],
@@ -645,7 +699,7 @@ describe("batchCreate", () => {
 
     mocks.listOwnedTemplateIds.mockResolvedValue(["tpl"])
 
-    const results = await adsConversionService.batchCreate({
+    const results = await batchCreate({
       workspaceId: "1",
       rule: {
         eventType: "lead",
@@ -673,7 +727,7 @@ describe("batchCreate", () => {
       destination("meta:messenger:1"),
     )
 
-    const [result] = await adsConversionService.batchCreate({
+    const [result] = await batchCreate({
       workspaceId: "1",
       rule: {
         eventType: "purchase",
@@ -690,9 +744,29 @@ describe("batchCreate", () => {
     })
   })
 
+  test("creates the paid-order starter suggestion", async () => {
+    mocks.resolveRuleDestination.mockResolvedValue(
+      destination("meta:messenger:1"),
+    )
+
+    const [result] = await batchCreate({
+      workspaceId: "1",
+      rule: {
+        eventType: "purchase",
+        trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+        valueSource: "orderTotal",
+        value: null,
+        currency: null,
+      },
+      destinationKeys: ["meta:messenger:1"],
+    })
+
+    expect(result?.status).toBe("created")
+  })
+
   test("refuses more than 50 destinations", async () => {
     await expect(
-      adsConversionService.batchCreate({
+      batchCreate({
         workspaceId: "1",
         rule,
         destinationKeys: Array.from(
@@ -755,7 +829,7 @@ describe("suggestRulesForDestination", () => {
     mocks.listEnabledRuleGroups.mockResolvedValue([otherRow("202")])
 
     await expect(
-      adsConversionService.suggestRulesForDestination({
+      suggestRulesForDestination({
         workspaceId: "1",
         destinationKey: "meta:messenger:201",
       }),
@@ -770,7 +844,7 @@ describe("suggestRulesForDestination", () => {
       otherRow("201", { trigger: { type: "tagApplied", tagIds: ["t7"] } }),
     ])
 
-    const suggestions = await adsConversionService.suggestRulesForDestination({
+    const suggestions = await suggestRulesForDestination({
       workspaceId: "1",
       destinationKey: "meta:messenger:201",
     })
@@ -795,7 +869,7 @@ describe("suggestRulesForDestination", () => {
 
   test("a batch costs the same reads as one key and resolves each key by its canonical inbox id", async () => {
     mocks.listEnabledRuleGroups.mockResolvedValue([otherRow("202")])
-    await adsConversionService.suggestRulesForDestination({
+    await suggestRulesForDestination({
       workspaceId: "1",
       destinationKey: "meta:messenger:201",
     })
@@ -813,7 +887,7 @@ describe("suggestRulesForDestination", () => {
       "meta:messenger:202",
       ...Array.from({ length: 18 }, (_, i) => `meta:messenger:9${i}`),
     ]
-    const results = await adsConversionService.suggestRulesForDestinations({
+    const results = await suggestRulesForDestinations({
       workspaceId: "1",
       destinationKeys: keys,
     })
@@ -841,7 +915,7 @@ describe("suggestRulesForDestination", () => {
       }),
     ])
 
-    const suggestions = await adsConversionService.suggestRulesForDestination({
+    const suggestions = await suggestRulesForDestination({
       workspaceId: "1",
       destinationKey: "meta:messenger:201",
     })
@@ -852,7 +926,7 @@ describe("suggestRulesForDestination", () => {
   })
 
   test("nothing to suggest gives the starter rules; a destination that is not in the workspace is a 404", async () => {
-    const suggestions = await adsConversionService.suggestRulesForDestination({
+    const suggestions = await suggestRulesForDestination({
       workspaceId: "1",
       destinationKey: "meta:messenger:201",
     })
@@ -860,7 +934,7 @@ describe("suggestRulesForDestination", () => {
     expect(suggestions.length).toBeGreaterThan(0)
 
     await expect(
-      adsConversionService.suggestRulesForDestination({
+      suggestRulesForDestination({
         workspaceId: "1",
         destinationKey: "meta:messenger:9",
       }),
@@ -873,7 +947,7 @@ describe("suggestRulesForDestination", () => {
   test("applies nothing", async () => {
     mocks.listEnabledRuleGroups.mockResolvedValue([otherRow("202")])
 
-    await adsConversionService.suggestRulesForDestination({
+    await suggestRulesForDestination({
       workspaceId: "1",
       destinationKey: "meta:messenger:201",
     })

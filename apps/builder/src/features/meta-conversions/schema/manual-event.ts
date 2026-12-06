@@ -105,7 +105,7 @@ const createMetaCapiEventShape = z.object({
   testEventCode: metaCapiTestEventCodeSchema
     .optional()
     .describe(
-      "The code Events Manager shows under Test events. The event is sent to Meta Test Events only: nothing is stored or counted and the code is never kept. Ignored with `dryRun`.",
+      "The code Events Manager shows under Test events. The event is sent to Meta with a test code (also shown in Test events; Meta may use it for ad measurement): nothing is stored or counted in this workspace and the code is never kept. Use test codes only for testing. Ignored with `dryRun`.",
     ),
   value: z
     .union([z.string(), z.number()])
@@ -177,7 +177,7 @@ const checkedEventResponse = z.object({
     .literal(true)
     .optional()
     .describe(
-      "Present when `testEventCode` was sent: the event reached Meta Test Events (nothing stored or counted). `dryRun` is true because no real event was sent.",
+      "Present when `testEventCode` was sent: the event reached Meta Test Events (nothing stored or counted in this workspace). `dryRun` is true for compatibility because no event was stored in this workspace; a real event was sent to Meta.",
     ),
 })
 

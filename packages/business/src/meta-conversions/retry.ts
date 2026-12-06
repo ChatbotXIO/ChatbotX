@@ -308,7 +308,8 @@ export function retryRefusalOf(
 /**
  * Why a Meta event cannot be resent now, or null when it can: not while in
  * flight, never a test (a test send, or a send made while the destination's
- * Page-wide test mode was on, which Meta did not count: `history.isTest`), and
+ * Page-wide test mode was on: `history.isTest`). ChatbotX excludes these from
+ * its statistics, but Meta may use them for ad measurement. Resend is allowed
  * only inside the age window. A deliberate resend of `outcomeUnknown` is
  * allowed, it is the way past the retry rule.
  */

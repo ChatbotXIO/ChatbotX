@@ -449,7 +449,7 @@ describe("public API spec — operation naming guard", () => {
     }
   })
 
-  test("every non-channel operation requires only workspace-token schemes, except the mobile-only ones", () => {
+  test("every non-channel operation requires only workspace-token schemes, except the mobile-only and account-only ones", () => {
     // The `/v1/me` surface and the realtime connect token only work with a
     // native mobile app access token (a workspace API token or MCP token has no
     // member identity there), so they declare that scheme and the CLI/MCP
@@ -471,6 +471,12 @@ describe("public API spec — operation naming guard", () => {
     for (const op of nonChannelOps) {
       if (mobileOnlyPaths.has(op.path)) {
         expect(op.security).toEqual([{ mobileAppToken: [] }])
+      } else if (
+        op.path === "/v1/workspaces" ||
+        op.path.startsWith("/v1/workspaces/")
+      ) {
+        // Account-level: only an account API token acts for an account.
+        expect(op.security).toEqual([{ accountApiToken: [] }])
       } else {
         expect(op.security).toBeUndefined()
       }
@@ -511,9 +517,9 @@ describe("public API spec — operation naming guard", () => {
       "contacts.listMessages",
       "contacts.getMessage",
       "contacts.refreshProfile",
-      // Deprecated aliases sharing `contacts.list`'s response schema
-      // (`contactResponse`/`listContactsResponse`/`publicListContactsResponse`)
-      // — same pre-existing leak, not new.
+      // `contacts.search` (POST-body variant of `contacts.list`) and the
+      // deprecated `contacts.findByCustomField` share its response schema —
+      // same pre-existing leak, not new.
       "contacts.search",
       "contacts.findByCustomField",
       "conversations.list",
@@ -1304,5 +1310,26 @@ describe("public API spec — AI file processing runs", () => {
     expect(
       JSON.stringify(responseSchemasByOperationId["aiFiles.reindex"]),
     ).toContain("coalesced")
+  })
+})
+
+describe("public API spec — workspace settings time format", () => {
+  test("settings get and update document the timeDisplayFormat enum", () => {
+    const update = operations.find(
+      (op) => op.operationId === "workspaceSettings.update",
+    )
+    const input = update?.bodySchema?.properties?.timeDisplayFormat
+    const output = (
+      responseSchemasByOperationId["workspaceSettings.get"] as {
+        properties?: Record<string, { enum?: string[]; description?: string }>
+      }
+    ).properties?.timeDisplayFormat
+
+    expect(input?.enum).toEqual(["24-hour", "12-hour"])
+    expect(update?.bodySchema?.required ?? []).not.toContain(
+      "timeDisplayFormat",
+    )
+    expect(output?.enum).toEqual(["24-hour", "12-hour"])
+    expect(output?.description).toContain("Inbox")
   })
 })

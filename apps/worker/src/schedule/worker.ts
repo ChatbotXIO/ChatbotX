@@ -24,11 +24,9 @@ import {
 } from "../webhook/datetime-webhook-scanner"
 import { clearExpiredSupportAccess } from "./handlers/clear-expired-support-access"
 import {
-  adsConversionPendingRedrive,
-  conversionHistoryBackfill,
-  conversionHousekeeping,
-  conversionStatsRollup,
   conversionsMaintenance,
+  dispatchConversionSchedule,
+  isConversionScheduleJob,
 } from "./handlers/conversions"
 import { dispatchMarketingMessages } from "./handlers/dispatch-marketing-messages"
 import { dispatchProfileSnapshots } from "./handlers/dispatch-profile-snapshots"
@@ -88,6 +86,7 @@ import { scanContactScans } from "./handlers/scan-contact-scans"
 import { scanContactSyncRuns } from "./handlers/scan-contact-sync-runs"
 import { scanSmartDelay } from "./handlers/scan-smart-delay"
 import { scanSocialPostFeeds } from "./handlers/scan-social-post-feeds"
+import { sweepConnectLinksJob } from "./handlers/sweep-connect-links"
 import { sweepStaleWhatsappCalls } from "./handlers/sweep-stale-whatsapp-calls"
 import { syncUserQuota } from "./handlers/sync-user-quota"
 import { teardownExpiredTrial } from "./handlers/teardown-expired-trial"
@@ -111,6 +110,10 @@ async function startScheduleWorker() {
       runJobWithAuditContext(
         { source: `schedule:${job.data.type}` },
         async () => {
+          if (isConversionScheduleJob(job.data)) {
+            await dispatchConversionSchedule(job.data.type)
+            return
+          }
           switch (job.data.type) {
             case ScheduleJobData.enqueueBroadcast:
               await enqueueBroadcast()
@@ -253,6 +256,10 @@ async function startScheduleWorker() {
               await refreshSocialAccountTokens()
               return
 
+            case ScheduleJobData.sweepConnectLinks:
+              await sweepConnectLinksJob()
+              return
+
             case ScheduleJobData.pollSmtpInboxes:
               await pollSmtpInboxes()
               return
@@ -299,22 +306,6 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.metaCapiHousekeeping:
               await conversionsMaintenance()
-              return
-
-            case ScheduleJobData.conversionStatsRollup:
-              await conversionStatsRollup()
-              return
-
-            case ScheduleJobData.conversionHousekeeping:
-              await conversionHousekeeping()
-              return
-
-            case ScheduleJobData.conversionHistoryBackfill:
-              await conversionHistoryBackfill()
-              return
-
-            case ScheduleJobData.adsConversionPendingRedrive:
-              await adsConversionPendingRedrive()
               return
 
             case ScheduleJobData.googleAdsSyncSetups:

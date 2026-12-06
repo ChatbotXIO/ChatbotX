@@ -148,7 +148,7 @@ export const sendConversionEventsRequest = z.object({
     "True checks every event and reports what would happen (`created`, `replayed` or `rejected`) without storing or sending anything and without reserving any `eventId`.",
   ),
   testEventCode: sendFields.testEventCode.describe(
-    "The code Meta Events Manager shows under Test events. The events go to Test Events only, nothing is stored, and the code is never kept.",
+    "The code Meta Events Manager shows under Test events. The events go to Meta and also appear in Test events. Meta may use them for targeting and ad measurement. Nothing is stored in this workspace, and the code is never kept. Use test codes only for testing.",
   ),
   events: sendFields.events.describe(
     `The events to send, at most ${MAX_OFFLINE_EVENTS_PER_CALL} per call. Each event gets its own result, and one bad event never fails the others.`,

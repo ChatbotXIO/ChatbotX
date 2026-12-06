@@ -55,6 +55,9 @@ const { retryMetaCapiEvent, resendMetaCapiEvent } = await import(
 const { adsConversionService } = await import(
   "../../src/ads-conversion/service"
 )
+const { batchCreate, suggestRulesForDestination } = await import(
+  "../../src/ads-conversion/rule-batch"
+)
 
 /** The shared Vitest preset uses a non-routable port so DB suites self-skip. */
 const databaseUrl = realDatabaseUrl()
@@ -634,11 +637,11 @@ describe.skipIf(!databaseUrl)(
         }
 
         const [one, two] = await Promise.all([
-          adsConversionService.batchCreate(batch, {
+          batchCreate(batch, {
             kind: "member",
             userId: editor,
           }),
-          adsConversionService.batchCreate(
+          batchCreate(
             {
               ...batch,
               rule: {
@@ -681,7 +684,7 @@ describe.skipIf(!databaseUrl)(
           ),
         ).toBe(true)
 
-        const retry = await adsConversionService.batchCreate(batch, {
+        const retry = await batchCreate(batch, {
           kind: "member",
           userId: editor,
         })
@@ -695,7 +698,7 @@ describe.skipIf(!databaseUrl)(
         const c = await seedDestination("alias", "ds-ALIAS")
         const alias = c.key.replace(TRAILING_ID, "0$1")
         const send = (key: string) =>
-          adsConversionService.batchCreate({
+          batchCreate({
             workspaceId,
             rule: {
               eventType: "lead",
@@ -719,7 +722,7 @@ describe.skipIf(!databaseUrl)(
           .set({ capiDisconnectedAt: new Date() })
           .where(eq(integrationMessengerModel.id, disconnected.integrationId))
 
-        const results = await adsConversionService.batchCreate({
+        const results = await batchCreate({
           workspaceId,
           rule: {
             eventType: "lead",
@@ -745,7 +748,7 @@ describe.skipIf(!databaseUrl)(
         const editor = await seedUser("suggester")
         const c = await seedDestination("suggest-target", "ds-S")
         const tag = `suggest-${Math.random()}`
-        await adsConversionService.batchCreate(
+        await batchCreate(
           {
             workspaceId,
             rule: {
@@ -757,18 +760,17 @@ describe.skipIf(!databaseUrl)(
           { kind: "member", userId: editor },
         )
 
-        const suggestions =
-          await adsConversionService.suggestRulesForDestination({
-            workspaceId,
-            destinationKey: c.key,
-          })
+        const suggestions = await suggestRulesForDestination({
+          workspaceId,
+          destinationKey: c.key,
+        })
         const suggested = suggestions.find(
           (s) =>
             s.trigger.type === "tagApplied" && s.trigger.tagIds.includes(tag),
         )
         expect(suggested).toMatchObject({ usedByCount: 2, origin: "workspace" })
 
-        await adsConversionService.batchCreate(
+        await batchCreate(
           {
             workspaceId,
             rule: {
@@ -779,7 +781,7 @@ describe.skipIf(!databaseUrl)(
           },
           { kind: "member", userId: editor },
         )
-        const after = await adsConversionService.suggestRulesForDestination({
+        const after = await suggestRulesForDestination({
           workspaceId,
           destinationKey: c.key,
         })
@@ -795,7 +797,7 @@ describe.skipIf(!databaseUrl)(
         const target = await seedDestination("sugg-filter-target", "ds-F1")
         const lost = await seedDestination("sugg-filter-lost", "ds-F2")
         const tag = `lost-${Math.random()}`
-        await adsConversionService.batchCreate({
+        await batchCreate({
           workspaceId,
           rule: {
             eventType: "lead",
@@ -826,11 +828,10 @@ describe.skipIf(!databaseUrl)(
           .set({ capiDisconnectedAt: new Date() })
           .where(eq(integrationMessengerModel.id, lost.integrationId))
 
-        const suggestions =
-          await adsConversionService.suggestRulesForDestination({
-            workspaceId,
-            destinationKey: target.key,
-          })
+        const suggestions = await suggestRulesForDestination({
+          workspaceId,
+          destinationKey: target.key,
+        })
 
         expect(suggestions.map((s) => s.trigger.type)).not.toContain(
           "templateSent",

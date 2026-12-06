@@ -10,6 +10,8 @@ const recordConnectionAuthorization = vi.hoisted(() => vi.fn())
 const findOwnerUserIdByWorkspaceId = vi.hoisted(() => vi.fn())
 const runZaloQrLogin = vi.hoisted(() => vi.fn())
 const buildZaloPersonalAuth = vi.hoisted(() => vi.fn())
+const readZaloProxyUrl = vi.hoisted(() => vi.fn())
+const findById = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/business", () => ({
   TERMINAL_ZALO_PERSONAL_QR_STATUSES: new Set([
@@ -20,7 +22,7 @@ vi.mock("@chatbotx.io/business", () => ({
     "failed",
   ]),
   zaloPersonalQrSessionStore: store,
-  integrationZaloPersonalService: { connectFromQr },
+  integrationZaloPersonalService: { connectFromQr, findById },
   userService: { recordConnectionAuthorization },
   workspaceMemberService: { findOwnerUserIdByWorkspaceId },
 }))
@@ -38,6 +40,7 @@ vi.mock("@chatbotx.io/business/errors", () => {
 
 vi.mock("@chatbotx.io/integration-zalo-personal", () => ({
   buildZaloPersonalAuth,
+  readZaloProxyUrl,
 }))
 
 vi.mock("@chatbotx.io/integration-zalo-personal/runtime", () => {
@@ -51,9 +54,13 @@ vi.mock("@chatbotx.io/integration-zalo-personal/runtime", () => {
   return { runZaloQrLogin, ZaloQrLoginError }
 })
 
-const { processZaloPersonalQrLogin } = await import(
+// One login per process, so the second one in a test is parked.
+vi.mock("../src/env", () => ({ env: { ZALO_PERSONAL_QR_CONCURRENCY: 1 } }))
+
+const { processZaloPersonalQrLogin, runZaloPersonalQrLoginJob } = await import(
   "../src/zalo-personal/qr-login"
 )
+const { DelayedError } = await import("bullmq")
 const { ChatbotXException } = await import("@chatbotx.io/business/errors")
 const { ZaloQrLoginError } = await import(
   "@chatbotx.io/integration-zalo-personal/runtime"
@@ -81,6 +88,36 @@ beforeEach(() => {
 })
 
 describe("processZaloPersonalQrLogin", () => {
+  it("logs a re-scan in through the account's own proxy, never a new one", async () => {
+    store.getById.mockResolvedValue({ ...pendingSession, accountId: "i1" })
+    findById.mockResolvedValue({ auth: { zaloUserId: "uid-1", proxy: {} } })
+    readZaloProxyUrl.mockResolvedValue("http://proxy.example:3128")
+    runZaloQrLogin.mockResolvedValue(loginResult)
+    connectFromQr.mockResolvedValue({
+      integrationId: "i1",
+      inboxId: "in1",
+      reconnected: true,
+    })
+
+    await processZaloPersonalQrLogin("s1")
+
+    expect(findById).toHaveBeenCalledWith({ id: "i1", workspaceId: "w1" })
+    expect(runZaloQrLogin).toHaveBeenCalledWith(
+      expect.objectContaining({ proxyUrl: "http://proxy.example:3128" }),
+    )
+
+    vi.clearAllMocks()
+    store.getById.mockResolvedValue(pendingSession)
+    store.isCancelRequested.mockResolvedValue(false)
+    findOwnerUserIdByWorkspaceId.mockResolvedValue("owner-1")
+    runZaloQrLogin.mockResolvedValue(loginResult)
+    await processZaloPersonalQrLogin("s1")
+    expect(findById).not.toHaveBeenCalled()
+    expect(runZaloQrLogin).toHaveBeenCalledWith(
+      expect.objectContaining({ proxyUrl: null }),
+    )
+  })
+
   it("publishes the QR, stores the account and records the authorization", async () => {
     runZaloQrLogin.mockImplementation(async ({ onEvent }) => {
       await onEvent({ type: "qr", image: "PNG", expiresAt: 1_700_000_000_000 })
@@ -182,6 +219,59 @@ describe("processZaloPersonalQrLogin", () => {
     await processZaloPersonalQrLogin("s1")
     store.getById.mockResolvedValue(null)
     await processZaloPersonalQrLogin("s1")
+    expect(runZaloQrLogin).not.toHaveBeenCalled()
+  })
+})
+
+describe("runZaloPersonalQrLoginJob", () => {
+  const jobData = { sessionId: "s1", workspaceId: "w1" }
+  const fakeJob = () => ({
+    moveToDelayed: vi.fn().mockResolvedValue(undefined),
+  })
+
+  it("parks a login while this process already runs its share", async () => {
+    let finishFirst: (value: typeof loginResult) => void = () => undefined
+    runZaloQrLogin.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishFirst = resolve
+      }),
+    )
+    connectFromQr.mockResolvedValue({
+      inboxId: "inbox-1",
+      integrationId: "int-1",
+      reconnected: false,
+    })
+    const first = runZaloPersonalQrLoginJob(fakeJob(), "token-1", jobData)
+    await vi.waitFor(() => expect(runZaloQrLogin).toHaveBeenCalledTimes(1))
+
+    const second = fakeJob()
+    await expect(
+      runZaloPersonalQrLoginJob(second, "token-2", jobData),
+    ).rejects.toBeInstanceOf(DelayedError)
+    expect(second.moveToDelayed).toHaveBeenCalledWith(
+      expect.any(Number),
+      "token-2",
+    )
+    expect(runZaloQrLogin).toHaveBeenCalledTimes(1)
+
+    finishFirst(loginResult)
+    await first
+    // The slot is free again: the next login runs.
+    await runZaloPersonalQrLoginJob(fakeJob(), "token-3", jobData)
+    expect(runZaloQrLogin).toHaveBeenCalledTimes(2)
+  })
+
+  it("ignores a job whose workspace is not the login's", async () => {
+    await runZaloPersonalQrLoginJob(fakeJob(), "token-1", {
+      sessionId: "s1",
+      workspaceId: "other",
+    })
+    expect(runZaloQrLogin).not.toHaveBeenCalled()
+  })
+
+  it("ends quietly when the login expired from Redis", async () => {
+    store.getById.mockResolvedValue(null)
+    await runZaloPersonalQrLoginJob(fakeJob(), "token-1", jobData)
     expect(runZaloQrLogin).not.toHaveBeenCalled()
   })
 })

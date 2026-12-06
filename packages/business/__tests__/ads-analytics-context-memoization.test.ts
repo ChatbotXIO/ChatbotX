@@ -25,10 +25,8 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("../src/ads-conversion", () => ({
-  adsConversionService: {
-    getCtwaFunnel: mocks.getCtwaFunnel,
-    getCtwaFunnelTimeseries: mocks.getCtwaFunnelTimeseries,
-  },
+  getCtwaFunnel: mocks.getCtwaFunnel,
+  getCtwaFunnelTimeseries: mocks.getCtwaFunnelTimeseries,
   isAdsEligibleChannel: (channel: unknown) =>
     channel === "whatsapp" ||
     channel === "messenger" ||

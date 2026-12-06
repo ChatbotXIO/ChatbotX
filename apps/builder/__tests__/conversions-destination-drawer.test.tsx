@@ -9,6 +9,7 @@ import { makeConversionsAccess } from "./helpers/conversions-access"
 
 const mocks = vi.hoisted(() => ({
   getDestination: vi.fn(),
+  listRules: vi.fn(),
 }))
 
 vi.mock("next-intl", () => ({
@@ -37,15 +38,33 @@ vi.mock("@/lib/orpc/query", () => {
         listRules: {
           queryOptions: () => ({
             queryKey: ["listRules"],
-            queryFn: async () => ({ data: [] }),
+            queryFn: () => mocks.listRules(),
           }),
         },
       },
     },
   }
 })
-vi.mock("@/features/conversions/components/drawer-technical", () => ({
-  TechnicalDetails: () => null,
+vi.mock("@/features/conversions/components/auto-send-rule-list", () => ({
+  AutoSendRuleList: ({
+    rules,
+    layout,
+    presetDestinationKey,
+  }: {
+    rules: { id: string }[]
+    layout: string
+    presetDestinationKey: string
+  }) => (
+    <ul
+      data-layout={layout}
+      data-preset={presetDestinationKey}
+      data-testid="rule-list"
+    >
+      {rules.map((rule) => (
+        <li key={rule.id}>{`rule-${rule.id}`}</li>
+      ))}
+    </ul>
+  ),
 }))
 vi.mock(
   "@/features/meta-conversions/components/capi-disconnect-dialog",
@@ -148,6 +167,8 @@ describe("Destination drawer", () => {
     document.body.append(container)
     root = createRoot(container)
     mocks.getDestination.mockReset()
+    mocks.listRules.mockReset()
+    mocks.listRules.mockResolvedValue({ data: [] })
   })
 
   afterEach(() => {
@@ -161,6 +182,7 @@ describe("Destination drawer", () => {
     onClose = vi.fn(),
     onEdit = vi.fn(),
     onSendEvent = vi.fn(),
+    onOpenWizard = vi.fn(),
   ) => {
     act(() => {
       root.render(
@@ -170,7 +192,7 @@ describe("Destination drawer", () => {
               destinationKey="meta:messenger:1"
               onClose={onClose}
               onEdit={onEdit}
-              onOpenWizard={vi.fn()}
+              onOpenWizard={onOpenWizard}
               onSendEvent={onSendEvent}
             />
           </ConversionsAccessProvider>
@@ -183,12 +205,19 @@ describe("Destination drawer", () => {
   const hasDisconnect = () =>
     document.body.textContent?.includes("disconnect-stub")
 
-  test("Disconnect is offered for a connected destination", async () => {
+  test("connection settings are not repeated in the drawer: no Disconnect, no dataset fields; Edit connection opens them", async () => {
     mocks.getDestination.mockResolvedValue(destination("facebookLogin", null))
 
     await render()
 
-    expect(hasDisconnect()).toBe(true)
+    expect(hasDisconnect()).toBe(false)
+    expect(document.body.querySelector("input")).toBeNull()
+    expect(document.body.textContent).not.toContain(
+      "conversions.drawer.technical.",
+    )
+    expect(document.body.textContent).toContain(
+      "conversions.destinations.actions.edit",
+    )
   })
 
   test("Edit opens the destination's settings dialog for a connected destination only", async () => {
@@ -260,17 +289,52 @@ describe("Destination drawer", () => {
     expect(rows[2]).toContain("conversions.drawer.stepStatus.actionNeeded")
   })
 
-  test("a destination with no rules says so instead of counting 0 of 0", async () => {
+  test("a destination with no rules says so in the Auto send box, with Add rule that opens When to send", async () => {
     mocks.getDestination.mockResolvedValue(destination("facebookLogin", null))
+    const onOpenWizard = vi.fn()
 
-    await render()
+    await render(vi.fn(), vi.fn(), vi.fn(), onOpenWizard)
 
+    expect(document.body.textContent).toContain("conversions.autoSend.title")
     expect(document.body.textContent).toContain(
       "conversions.destinations.noRules",
     )
     expect(document.body.textContent).not.toContain(
-      "conversions.drawer.autoSend",
+      "conversions.destinations.autoSendValue",
     )
+    const add = Array.from(document.body.querySelectorAll("button")).find(
+      (button) =>
+        button.textContent === "conversions.destinations.actions.addRule",
+    ) as HTMLButtonElement
+    act(() => add.click())
+    expect(onOpenWizard).toHaveBeenCalledWith("whenToSend")
+  })
+
+  test("the Auto send box lists only this destination's rules, as rows that can be edited and deleted", async () => {
+    mocks.getDestination.mockResolvedValue({
+      ...destination("facebookLogin", null),
+      autoSendRules: { enabled: 1, total: 1 },
+    })
+    const rule = (id: string, integrationMessengerId: string | null) => ({
+      id,
+      channel: "messenger",
+      integrationMessengerId,
+      integrationInstagramId: null,
+      integrationWhatsappId: null,
+    })
+    mocks.listRules.mockResolvedValue({
+      data: [rule("7", "1"), rule("8", "2")],
+    })
+
+    await render()
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    const list = document.body.querySelector("[data-testid=rule-list]")
+    expect(list?.getAttribute("data-layout")).toBe("rows")
+    expect(list?.getAttribute("data-preset")).toBe("meta:messenger:1")
+    expect(list?.textContent).toBe("rule-7")
   })
 
   test("a first connect that failed leaves nothing to disconnect", async () => {

@@ -54,6 +54,11 @@ export type ExecuteMultipleStepsProps = {
   commentAnchor?: CommentAnchor
   appointmentId?: string
   flowExecutionKey?: string
+  /**
+   * A later step of the node being run is a Get User Data question; message
+   * steps pass it on so voice listens for the answer while they are spoken.
+   */
+  precedesStepQuestion?: boolean
   /** When the job running these steps was due (`jobScheduledAt`); never part of a payload. */
   scheduledAt?: Date
 }
@@ -250,6 +255,8 @@ export const STEP_PRODUCES_MESSAGE: Record<StepType, boolean> = {
   setMessengerUserPersistentMenu: false,
   enableMessengerComposer: false,
   disableMessengerComposer: false,
+  voiceHangUp: false,
+  voiceTransferCall: false,
   setMessengerPersona: false,
   updateMessengerContactData: false,
 

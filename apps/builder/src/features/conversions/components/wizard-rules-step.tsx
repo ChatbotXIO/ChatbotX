@@ -1,15 +1,20 @@
 "use client"
 
 import type { ConversionDestinationItem } from "@chatbotx.io/business"
-import { Badge } from "@chatbotx.io/ui/components/ui/badge"
+import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
 import {
   useConversionRules,
   useDestinationRuleSuggestions,
 } from "../hooks/use-conversions"
+import { disabledReasonFor } from "../lib/access"
 import { ownRulesOf } from "../lib/destination-rules"
-import { describeRule } from "../lib/rule-sentence"
+import { AutoSendRuleList } from "./auto-send-rule-list"
+import { useConversionsAccess } from "./conversions-access-provider"
+import { DisabledReasonHint } from "./disabled-reason-hint"
+import { RuleDialog } from "./rule-dialog"
 import { RuleSuggestions } from "./rule-suggestions"
 import { SectionError } from "./section-error"
 
@@ -19,12 +24,14 @@ type StepProps = {
 }
 
 /**
- * Step 2: the destination's own rules, then the rules its sibling destinations
- * use. Nothing is applied without a click; applying skips equivalent rules.
+ * Step 2: the destination's own rules (switch, edit, test and delete them in
+ * place), then the rules its sibling destinations use. Nothing is applied without a click; applying skips equivalent rules.
  */
 export function RulesStep({ destination, onChanged }: StepProps) {
   const t = useTranslations()
-  const format = useFormatter()
+  const access = useConversionsAccess()
+  const writeReason = disabledReasonFor(access, "write")
+  const [creating, setCreating] = useState(false)
   const rules = useConversionRules()
   const suggestions = useDestinationRuleSuggestions(
     destination.destinationKey,
@@ -51,31 +58,30 @@ export function RulesStep({ destination, onChanged }: StepProps) {
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-2">
-        <h4 className="font-medium text-sm">
-          {t("conversions.wizard.rules.yours")}
-        </h4>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="font-medium text-sm">
+            {t("conversions.wizard.rules.yours")}
+          </h4>
+          <Button
+            disabled={writeReason !== null}
+            onClick={() => setCreating(true)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {t("conversions.destinations.addRule")}
+          </Button>
+        </div>
+        <DisabledReasonHint reason={writeReason} />
         {ownRules.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             {t("conversions.wizard.rules.none")}
           </p>
         ) : (
-          <ul className="flex flex-col gap-1.5">
-            {ownRules.map((rule) => (
-              <li
-                className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
-                key={rule.id}
-              >
-                <span>{describeRule(t, format, rule)}</span>
-                <Badge variant={rule.enabled ? "secondary" : "outline"}>
-                  {t(
-                    rule.enabled
-                      ? "conversions.wizard.rules.on"
-                      : "conversions.wizard.rules.off",
-                  )}
-                </Badge>
-              </li>
-            ))}
-          </ul>
+          <AutoSendRuleList
+            presetDestinationKey={destination.destinationKey}
+            rules={ownRules}
+          />
         )}
         <p className="text-muted-foreground text-xs">
           {t("conversions.wizard.rules.flowNote")}
@@ -87,6 +93,13 @@ export function RulesStep({ destination, onChanged }: StepProps) {
         onChanged={onChanged}
         suggestions={suggested}
       />
+
+      {creating ? (
+        <RuleDialog
+          onClose={() => setCreating(false)}
+          presetDestinationKey={destination.destinationKey}
+        />
+      ) : null}
     </div>
   )
 }

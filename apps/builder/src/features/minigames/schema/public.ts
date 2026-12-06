@@ -21,7 +21,12 @@ export const minigamePublicResource = minigameResource
     playUrl: z
       .string()
       .describe(
-        "Public play link (the dashboard's Copy URL). Put it in a flow button or message as-is: `{{minigame_play_token}}` is filled per contact when the flow sends it, which is how a play is attributed. Opened outside a flow, the token is missing and the page cannot identify the player.",
+        "Short public play link (the dashboard's Copy URL), `<origin>/mg/{{minigame_code:<id>}}`. Put it in a flow button or message as-is: the variable is filled per contact with a 10-character code when the flow sends it, and the link redirects to the play page with a signed token, which is how a play is attributed. Opened outside a flow, the page cannot identify the player.",
+      ),
+    fullPlayUrl: z
+      .string()
+      .describe(
+        "The same play page as a full link, `<origin>/minigames?minigameId=<id>&token={{minigame_play_token}}`: the token itself ends the URL, as a Messenger template URL button requires. Prefer `playUrl` in messages.",
       ),
   })
 

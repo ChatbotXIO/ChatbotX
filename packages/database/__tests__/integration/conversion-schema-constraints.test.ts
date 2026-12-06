@@ -334,16 +334,16 @@ describe.skipIf(!databaseUrl)("Conversions schema constraints", () => {
           rule(t, { valueSource: "fixed", value: "10", currency: "USD" }),
         ),
       ).toBe(undefined)
+      // An order total takes value and currency from the order, so the rule stores neither.
       expect(
-        await violation(tx, (t) =>
-          rule(t, { valueSource: "orderTotal", currency: "USD" }),
-        ),
+        await violation(tx, (t) => rule(t, { valueSource: "orderTotal" })),
       ).toBe(undefined)
       for (const bad of [
         { valueSource: "fixed", currency: "USD" },
+        { valueSource: "fixed", value: "10" },
         { valueSource: "none", value: "1" },
         { valueSource: "none", currency: "USD" },
-        { valueSource: "orderTotal" },
+        { valueSource: "orderTotal", currency: "USD" },
         { valueSource: "fixed", value: "-1", currency: "USD" },
       ] as const) {
         expect(await violation(tx, (t) => rule(t, bad))).toBe(CHECK_VIOLATION)

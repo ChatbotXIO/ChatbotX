@@ -18,6 +18,7 @@ import {
 } from "../hooks/use-conversions"
 import { disabledReasonFor } from "../lib/access"
 import { forgetBulkTargets, readBulkTargets } from "../lib/bulk-targets"
+import { batchRejectionLabelKey } from "../lib/rule-errors"
 import { describeRule } from "../lib/rule-sentence"
 import { useConversionsAccess } from "./conversions-access-provider"
 import { DisabledReasonHint } from "./disabled-reason-hint"
@@ -59,6 +60,9 @@ function ApplyRules({
     const result = await applyRules(rules, destinations)
     invalidate()
     setFailedTargets(result.failedTargets)
+    if (result.rejectionCodes.length > 0) {
+      toast.error(t(batchRejectionLabelKey(result.rejectionCodes[0])))
+    }
     if (result.failedTargets.length === 0) {
       setIsDone(true)
       forgetBulkTargets(workspaceId)

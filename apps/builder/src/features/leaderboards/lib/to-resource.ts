@@ -1,6 +1,9 @@
 import { LEADERBOARD_ACTIONS_BY_STATUS } from "@chatbotx.io/business/leaderboard"
 import type { LeaderboardModel } from "@chatbotx.io/database/types"
-import { buildLeaderboardViewUrl } from "./view-url"
+import {
+  buildLeaderboardFullViewUrl,
+  buildLeaderboardViewUrl,
+} from "./view-url"
 
 type LeaderboardWithStats = LeaderboardModel & {
   stats?: { participants: number; totalPoints: number; newToday: number }
@@ -37,4 +40,5 @@ export const toLeaderboardResource = (leaderboard: LeaderboardWithStats) => ({
   },
   availableActions: [...LEADERBOARD_ACTIONS_BY_STATUS[leaderboard.status]],
   viewUrl: buildLeaderboardViewUrl(leaderboard.id),
+  fullViewUrl: buildLeaderboardFullViewUrl(leaderboard.id),
 })

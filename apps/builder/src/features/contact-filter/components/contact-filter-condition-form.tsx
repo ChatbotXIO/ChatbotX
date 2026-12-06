@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import type { DateTimePickerProps } from "@chatbotx.io/ui/components/ui/date-picker"
 import { PlusIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useState } from "react"
@@ -21,6 +22,7 @@ type ContactFilterConditionFormProps = {
   configs: FieldConfig[]
   conditionOptions: ConditionOption[]
   enableVariables?: boolean
+  hourCycle?: DateTimePickerProps["hourCycle"]
 }
 
 export const ContactFilterConditionForm = ({
@@ -28,6 +30,7 @@ export const ContactFilterConditionForm = ({
   configs,
   conditionOptions,
   enableVariables = false,
+  hourCycle,
 }: ContactFilterConditionFormProps) => {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
@@ -63,6 +66,7 @@ export const ContactFilterConditionForm = ({
         conditionOptions={conditionOptions}
         configs={configs}
         enableVariables={enableVariables}
+        hourCycle={hourCycle}
         initialDraft={getInitialDraft()}
         key={String(open)}
         onOpenChange={setOpen}

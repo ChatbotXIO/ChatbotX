@@ -255,10 +255,10 @@ export const listDestinationsInput = z.object({
   channel: metaCapiChannelSchema.optional(),
   hasAdCustomers: z.boolean().optional(),
   connected: z
-    .boolean()
+    .literal(true)
     .optional()
     .describe(
-      "Only Meta destinations an offline send can use now (connected and supported); Google Ads is left out. Use it to find a valid destinationKey.",
+      "When true, only Meta destinations an offline send can use now (connected and supported); Google Ads is left out. Use it to find a valid destinationKey.",
     ),
   search: z.string().trim().min(1).max(100).optional(),
   sort: z.enum(["operational", "adCustomers"]).default("operational"),

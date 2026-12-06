@@ -2,7 +2,7 @@ import type { SendQuickReplyStepSchema } from "@chatbotx.io/flow-config"
 import { type LineAction, toLineActions } from "./actions"
 import type { LineMessage } from "./dispatch"
 import { LINE_LIMITS } from "./limits"
-import { textMessages } from "./send-text"
+import { formattedTextMessages } from "./send-text"
 
 /**
  * Quick reply item actions. Same mapping as flex button actions: links and call
@@ -34,6 +34,6 @@ export const convertFlowStepQuickReply = (
   flowId: string,
 ): LineMessage[] =>
   withQuickReplies(
-    textMessages(step.message),
+    formattedTextMessages(step.message),
     toQuickReplyActions(step.buttons.map((button) => ({ flowId, button }))),
   )

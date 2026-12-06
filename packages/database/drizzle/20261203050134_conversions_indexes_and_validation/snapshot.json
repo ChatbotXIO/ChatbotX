@@ -6693,7 +6693,7 @@
         "schema": "public",
         "table": "AdsConversionRule",
         "name": "AdsConversionRule_currency_valueSource_check",
-        "value": "(\"valueSource\" = 'none') = (\"currency\" IS NULL)",
+        "value": "(\"valueSource\" = 'fixed') = (\"currency\" IS NOT NULL)",
         "entityType": "checks"
       }
     },

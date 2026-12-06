@@ -15,7 +15,7 @@ type DispatchContactEventInput = {
   createdById: string | undefined
   /** True checks whether the event would go out; nothing is stored or sent. */
   dryRun: boolean
-  /** Sends the event to Meta Test events only; nothing is stored and no key applies. */
+  /** Sends the event to Meta with a test code (also shown in Test events; Meta may use it for ad measurement); nothing is stored and no key applies. */
   testEventCode: string | undefined
   /** Read only when the event is really sent, so a check or a test never reads or reserves a key. */
   resolveIdempotencyKey: () => string | undefined | Promise<string | undefined>

@@ -9,6 +9,7 @@ import {
 import { SwitchField } from "@chatbotx.io/ui/components/form/switch-field"
 import { useTranslations } from "next-intl"
 import { useFormContext, useWatch } from "react-hook-form"
+import { ChannelFormattedText } from "@/components/channel-formatted-text"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { resolveFlowValidationCodeKey } from "../../flow-validation-message"
 
@@ -58,6 +59,7 @@ export const MediaCaptionField = ({ parentName }: MediaStepOptionProps) => {
   return (
     <div className="flex flex-col gap-1 pt-2 focus-within:pb-8">
       <TiptapEditorField
+        channel={channel}
         hideMessage
         includeBotFieldVariables
         includeCouponVariables
@@ -67,6 +69,7 @@ export const MediaCaptionField = ({ parentName }: MediaStepOptionProps) => {
         maxLength={limit}
         name={`${parentName}.caption`}
         required={false}
+        textFormatting
       />
       {isVideoNote && (
         <p className="text-muted-foreground text-xs">
@@ -117,9 +120,11 @@ export const MediaStepOptionsPreview = (props: {
   caption?: string
   asNote?: boolean
   stepType: string
+  /** The node's channel; decides which formatting the caption preview shows. */
+  channel?: string
 }) => {
   const t = useTranslations()
-  const { caption, asNote, stepType } = props
+  const { caption, asNote, stepType, channel } = props
   return (
     <>
       {asNote && (
@@ -133,7 +138,7 @@ export const MediaStepOptionsPreview = (props: {
       )}
       {hasMediaCaption(caption) && (
         <p className="wrap-anywhere whitespace-pre-line bg-gray-200 px-4 py-2 dark:bg-neutral-600">
-          {caption}
+          <ChannelFormattedText channel={channel} text={caption ?? ""} />
         </p>
       )}
     </>

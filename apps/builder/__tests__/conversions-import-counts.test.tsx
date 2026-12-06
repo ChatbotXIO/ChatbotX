@@ -148,7 +148,7 @@ describe("the import detail of a preview", () => {
     const preview = container.textContent ?? ""
 
     expect(preview).toContain("conversions.imports.reasons.wouldOffline")
-    expect(preview).toContain("conversions.imports.preview.inStoreNote")
+    expect(preview).toContain("conversions.imports.detail.inStoreNote")
     expect(preview).toContain("conversions.imports.groups.needsEventId")
     expect(preview).not.toContain("conversions.imports.reasons.offline")
 

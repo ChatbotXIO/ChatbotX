@@ -99,6 +99,12 @@ export const imagesNotSupportedOnChannel = {
   data: imagesNotSupportedOnChannelDataSchema,
 }
 
+/** A manual or API send into a Voice conversation: a call carries no typed messages. */
+export const voiceSendNotSupported = {
+  message: "Messages can't be sent into a voice call",
+  status: 422,
+}
+
 export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   BROADCAST_PLAN_LIMIT_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
@@ -752,6 +758,7 @@ export const possibleErrorsOnSendingMessage = {
   [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
   [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
   ...possibleErrorsOnClosedMessagingWindow,
+  VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
 } satisfies ErrorMap
 
 /** WhatsApp calling settings/hours: Meta or the local mirror failing is a 502. */
@@ -984,6 +991,11 @@ export const possibleErrorsOnSettingZaloPersonalHistorySync = {
   coexistContactImportRunning: {
     message:
       "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+    status: 409,
+  },
+  zaloPersonalProxyRequired: {
+    message:
+      "Old message sync needs the channel to use a proxy in Vietnam. Set one with zaloPersonal.setProxy first.",
     status: 409,
   },
 } satisfies ErrorMap
@@ -1261,6 +1273,8 @@ export const possibleErrorsOnCreatingBookingLink = {
   notFound,
   appointmentCalendarInactive,
   ...possibleErrorsOnCreatingResource,
+  // `send=true` into a voice conversation (a call carries no typed messages).
+  VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
 } satisfies ErrorMap
 
 /**
@@ -1649,6 +1663,32 @@ export const possibleErrorsOnCreatingConnection = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** `POST /v1/workspaces`: the owner's workspace quota, trial or MAC gate refused the create. */
+export const possibleErrorsOnCreatingWorkspace = {
+  businessError,
+  workspaceLimitReached: {
+    message: "Workspace limit reached for this plan",
+    status: 400,
+  },
+  trialExpired: { message: "Trial expired", status: 403 },
+  macLimitReached: {
+    message: "Monthly active contact limit reached",
+    status: 403,
+  },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** `POST /v1/connect-links`: provider not connectable by link, target missing, or the workspace policy refuses it. */
+export const possibleErrorsOnCreatingConnectLink = {
+  businessError,
+  notFound,
+  connectionNotOAuth,
+  connectionNotConfigured,
+  connectionProviderDedicatedOnly,
+  channelHidden,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
 /** `POST /v1/line-channels`: credentials rejected by LINE, channel already connected elsewhere, LINE unavailable. */
 export const possibleErrorsOnConnectingLine = {
   notFound,
@@ -1698,6 +1738,57 @@ export const possibleErrorsOnZaloPersonalRequest = {
   notFound,
   businessError,
   ...zaloPersonalErrors,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+const zaloPersonalProxyTestRateLimited = {
+  tooManyRequests: {
+    message: "Too many proxy tests. Wait a minute.",
+    status: 429,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnTestingZaloPersonalProxy = {
+  businessError,
+  ...zaloPersonalProxyTestRateLimited,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnSettingZaloPersonalProxy = {
+  ...possibleErrorsOnZaloPersonalRequest,
+  ...zaloPersonalProxyTestRateLimited,
+  zaloPersonalProxyFailed: {
+    message: "The proxy does not work. Check it with zaloPersonal.testProxy.",
+    status: 400,
+  },
+} satisfies ErrorMap
+
+/** Twilio rejected the Account SID / Auth Token of a Voice connect (`TWILIO_AUTH_FAILED`). */
+const twilioAuthFailed = {
+  message: "Twilio rejected the Account SID or Auth Token",
+  status: 422,
+}
+
+/** `POST /v1/voice-channels/twilio/numbers`: list a Twilio account's numbers. */
+export const possibleErrorsOnListingTwilioNumbers = {
+  notFound,
+  businessError,
+  connectionProviderUnavailable,
+  TWILIO_AUTH_FAILED: twilioAuthFailed,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** `POST /v1/voice-channels/twilio`: credentials rejected, channel hidden, Twilio unavailable. */
+export const possibleErrorsOnConnectingTwilioVoice = {
+  ...possibleErrorsOnListingTwilioNumbers,
+  channelHidden,
+} satisfies ErrorMap
+
+/** `POST /v1/voice-channels/audiocodes`: channel hidden or over quota; no provider call. */
+export const possibleErrorsOnConnectingAudioCodesVoice = {
+  notFound,
+  businessError,
+  channelHidden,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 

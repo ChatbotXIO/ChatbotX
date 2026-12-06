@@ -64,6 +64,7 @@ describe("templateChannelsSchema", () => {
       "webchat",
       "smtp",
       "api",
+      "voice",
     ])
   })
 })

@@ -105,7 +105,7 @@ describe("conversion rule triggers", () => {
 describe("conversion rule value inputs", () => {
   test.each([
     { valueSource: "fixed", value: "19.99", currency: "usd" },
-    { valueSource: "orderTotal", currency: "EUR" },
+    { valueSource: "orderTotal" },
     { valueSource: "none" },
   ])("accepts %j", (value) => {
     expect(

@@ -4,38 +4,24 @@ import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { PlusIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useAction } from "next-safe-action/hooks"
 import { parseAsString, useQueryState } from "nuqs"
 import { useState } from "react"
-import { toast } from "sonner"
-import { ConfirmDialog } from "@/components/confirm-dialog"
-import { useWorkspaceId } from "@/hooks/routing"
-import { deleteConversionRuleAction } from "../actions/rule"
 import {
   useConversionRules,
   useDestinationRuleSuggestions,
   useInvalidateRules,
 } from "../hooks/use-conversions"
-import { useRuleStats, useRuleTriggerLabels } from "../hooks/use-sources"
 import { disabledReasonFor } from "../lib/access"
-import type { RuleListItem } from "../lib/rule-form"
-import { AutoSendRow } from "./auto-send-row"
+import { AutoSendRuleList } from "./auto-send-rule-list"
 import { useConversionsAccess } from "./conversions-access-provider"
 import { DestinationSelect } from "./destination-select"
 import { DisabledReasonHint } from "./disabled-reason-hint"
 import { RuleDialog } from "./rule-dialog"
 import { RuleSuggestions } from "./rule-suggestions"
-import { RuleTestDialog } from "./rule-test-dialog"
 import { SectionError } from "./section-error"
 
 const FILTER_LABEL_ID = "conversions-auto-send-filter"
 const SKELETON_ROWS = ["a", "b", "c"]
-
-type Editing =
-  | { kind: "create" }
-  | { kind: "edit"; rule: RuleListItem }
-  | { kind: "test"; rule: RuleListItem }
-  | { kind: "delete"; rule: RuleListItem }
 
 /**
  * Auto send: every rule as a sentence with its on/off switch and what it did in
@@ -45,7 +31,6 @@ type Editing =
  */
 export function AutoSendSection() {
   const t = useTranslations()
-  const workspaceId = useWorkspaceId()
   const access = useConversionsAccess()
   const writeReason = disabledReasonFor(access, "write")
   const invalidate = useInvalidateRules()
@@ -53,31 +38,13 @@ export function AutoSendSection() {
     "destination",
     parseAsString,
   )
-  const [editing, setEditing] = useState<Editing | null>(null)
+  const [creating, setCreating] = useState(false)
   const rules = useConversionRules()
-  const stats = useRuleStats()
   const suggestions = useDestinationRuleSuggestions(destinationKey, true)
-  const remove = useAction(deleteConversionRuleAction.bind(null, workspaceId), {
-    onSuccess: () => {
-      setEditing(null)
-      toast.success(t("conversions.autoSend.deleted"))
-      invalidate()
-    },
-    onError: () => {
-      setEditing(null)
-      toast.error(t("conversions.error.actionFailed"))
-    },
-  })
-
   const all = rules.data?.data ?? []
-  const names = useRuleTriggerLabels(all.map(({ trigger }) => trigger))
   const visible = destinationKey
     ? all.filter((rule) => rule.destination?.key === destinationKey)
     : all
-  const statByRule = new Map(
-    (stats.data?.data ?? []).map((stat) => [stat.ruleId, stat]),
-  )
-
   if (rules.isError) {
     return (
       <SectionError
@@ -101,7 +68,7 @@ export function AutoSendSection() {
         <div className="flex flex-col items-end gap-1">
           <Button
             disabled={writeReason !== null}
-            onClick={() => setEditing({ kind: "create" })}
+            onClick={() => setCreating(true)}
             type="button"
           >
             <PlusIcon aria-hidden="true" />
@@ -139,13 +106,6 @@ export function AutoSendSection() {
         </div>
       ) : null}
 
-      {stats.isError ? (
-        <SectionError
-          onRetry={() => stats.refetch()}
-          title={t("conversions.autoSend.statsTitle")}
-        />
-      ) : null}
-
       {rules.isSuccess && visible.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
           <p className="font-medium">
@@ -170,7 +130,7 @@ export function AutoSendSection() {
               </p>
               <Button
                 disabled={writeReason !== null}
-                onClick={() => setEditing({ kind: "create" })}
+                onClick={() => setCreating(true)}
                 type="button"
               >
                 {t("conversions.destinations.addRule")}
@@ -181,21 +141,10 @@ export function AutoSendSection() {
         </div>
       ) : null}
 
-      {visible.length > 0 ? (
-        <ul className="flex flex-col gap-2">
-          {visible.map((rule) => (
-            <AutoSendRow
-              key={rule.id}
-              names={names.data}
-              onDelete={() => setEditing({ kind: "delete", rule })}
-              onEdit={() => setEditing({ kind: "edit", rule })}
-              onTest={() => setEditing({ kind: "test", rule })}
-              rule={rule}
-              stat={statByRule.get(rule.id)}
-            />
-          ))}
-        </ul>
-      ) : null}
+      <AutoSendRuleList
+        presetDestinationKey={destinationKey ?? undefined}
+        rules={visible}
+      />
 
       {destinationKey && suggestions.data ? (
         <RuleSuggestions
@@ -207,34 +156,12 @@ export function AutoSendSection() {
         />
       ) : null}
 
-      {editing?.kind === "create" || editing?.kind === "edit" ? (
+      {creating ? (
         <RuleDialog
-          onClose={() => setEditing(null)}
+          onClose={() => setCreating(false)}
           presetDestinationKey={destinationKey ?? undefined}
-          rule={editing.kind === "edit" ? editing.rule : undefined}
         />
       ) : null}
-      {editing?.kind === "test" ? (
-        <RuleTestDialog onClose={() => setEditing(null)} rule={editing.rule} />
-      ) : null}
-      <ConfirmDialog
-        confirmLabel={t("actions.delete")}
-        description={t("conversions.autoSend.deleteWarning")}
-        destructive
-        isPending={remove.isPending}
-        onConfirm={() => {
-          if (editing?.kind === "delete") {
-            remove.execute({ id: editing.rule.id })
-          }
-        }}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditing(null)
-          }
-        }}
-        open={editing?.kind === "delete"}
-        title={t("conversions.autoSend.deleteTitle")}
-      />
     </section>
   )
 }

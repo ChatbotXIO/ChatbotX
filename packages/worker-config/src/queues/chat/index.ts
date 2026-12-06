@@ -119,6 +119,19 @@ export type ChatJobSendFlowStep = {
      */
     presetQuickReplies?: MessageButtonTemplate[]
     /**
+     * Set by Get User Data on its question prompt only (not on the retry
+     * message or other companions), so voice can collect an answer typed or
+     * spoken while the question is asked.
+     */
+    stepQuestion?: boolean
+    /**
+     * Set by the flow runner when a later step of the same node is a Get User
+     * Data question, so this message is its instruction text ("Enter your
+     * number, then press hash"): voice already listens for the answer while
+     * it is spoken.
+     */
+    precedesStepQuestion?: boolean
+    /**
      * Set by the flow runner for a `sendWaTemplateMessage` step: the delivery
      * statuses whose button leads somewhere (actions or a connected node), so
      * the send records them as status branches of the message it produces.

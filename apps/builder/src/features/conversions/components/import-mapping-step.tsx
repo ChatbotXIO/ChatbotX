@@ -74,45 +74,52 @@ export function ImportMappingStep({
         {t("conversions.imports.map.description")}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
-        {IMPORT_FIELDS.map((field) => (
-          <div className="flex flex-col gap-1.5 text-sm" key={field}>
-            <span className="font-medium">{t(importFieldLabelKey[field])}</span>
-            <Select
-              disabled={disabled}
-              items={columnItems}
-              onValueChange={(next) =>
-                onChange({
-                  ...settings,
-                  columnMap: withColumn(
-                    settings.columnMap,
-                    field,
-                    typeof next === "string" && next !== NO_COLUMN
-                      ? next
-                      : null,
-                  ),
-                })
-              }
-              value={settings.columnMap[field] ?? NO_COLUMN}
-            >
-              <SelectTrigger
-                aria-label={t(importFieldLabelKey[field])}
-                className="w-full"
+        {IMPORT_FIELDS.map((field) => {
+          const hintKey = importFieldHintKey[field]
+          return (
+            <div className="flex flex-col gap-1.5 text-sm" key={field}>
+              <span className="font-medium">
+                {t(importFieldLabelKey[field])}
+              </span>
+              <Select
+                disabled={disabled}
+                items={columnItems}
+                onValueChange={(next) =>
+                  onChange({
+                    ...settings,
+                    columnMap: withColumn(
+                      settings.columnMap,
+                      field,
+                      typeof next === "string" && next !== NO_COLUMN
+                        ? next
+                        : null,
+                    ),
+                  })
+                }
+                value={settings.columnMap[field] ?? NO_COLUMN}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {columnItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <span className="text-muted-foreground text-xs">
-              {t(importFieldHintKey[field])}
-            </span>
-          </div>
-        ))}
+                <SelectTrigger
+                  aria-label={t(importFieldLabelKey[field])}
+                  className="w-full"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {columnItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {hintKey ? (
+                <span className="text-muted-foreground text-xs">
+                  {t(hintKey)}
+                </span>
+              ) : null}
+            </div>
+          )
+        })}
       </div>
 
       {settings.columnMap.eventName ? null : (
@@ -146,9 +153,6 @@ export function ImportMappingStep({
               ))}
             </SelectContent>
           </Select>
-          <span className="text-muted-foreground text-xs">
-            {t("conversions.imports.map.defaultEventHint")}
-          </span>
         </div>
       )}
 

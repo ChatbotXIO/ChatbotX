@@ -91,7 +91,8 @@ const IN_FLIGHT_STATUSES: ReadonlySet<string> = new Set(["pending", "sending"])
  * event may take the key over:
  * - failed with an answer or before a request was sent, any `skipped_*`, or expired:
  *   it never reached Meta;
- * - sent with a test event code (history `isTest`): Meta did not count it;
+ * - sent with a test event code (history `isTest`): excluded from ChatbotX
+ *   statistics; Meta may still use it for ad measurement;
  * - the event is gone from both stores while history would still have it: nothing live.
  * Never: in flight (`pending`/`sending`), sent live, or failed `outcomeUnknown` (the
  * request may have been accepted; only an explicit resend may risk a duplicate), nor an

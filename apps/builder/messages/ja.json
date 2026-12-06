@@ -724,6 +724,10 @@
       "title": "TikTok",
       "description": "プロモーションを含めることができ、過去24時間以内にボットへメッセージを送ったユーザーにのみ送信されます。TikTokの一斉配信ではテキストと画像のみ使用できます。"
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo 個人",
+      "description": "Zalo 個人の連絡先にブロードキャストを送信する場合は、このメッセージタイプを使用します。"
+    },
     "flowType": {
       "flow": {
         "title": "フロー",
@@ -887,7 +891,9 @@
         "undo": "取り消し",
         "error": "この配信はもう変更できません"
       }
-    }
+    },
+    "restrictedFilterNote": "このオーディエンスには表示権限のない条件が含まれているため、保存も送信もできません。ワークスペースの管理者に変更を依頼してください。",
+    "receiversUnavailable": "件数は利用できません"
   },
   "commentAutomation": {
     "stats": {
@@ -1206,7 +1212,6 @@
     },
     "fieldGroups": {
       "opportunity": "商談",
-      "instagram": "Instagram",
       "analytics": "分析",
       "facebookInstagramComment": "Facebook／Instagramコメント",
       "broadcastWhatsapp": "一斉配信（WhatsApp）",
@@ -1283,6 +1288,31 @@
         "has": "あり",
         "hasNo": "なし"
       }
+    },
+    "moreValues": "ほか{count}件",
+    "valueExample": "例: {example}",
+    "textList": {
+      "label": "IDリスト",
+      "placeholder": "IDを貼り付けてください。1行に1つ、またはカンマ区切り",
+      "placeholderLines": "IDを貼り付けてください。1行に1つ",
+      "count": "{count, plural, one {#件のID} other {#件のID}}",
+      "duplicates": "{count, plural, one {重複#件を削除} other {重複#件を削除}}",
+      "invalid": "{count, plural, one {無効#件} other {無効#件}}",
+      "invalidValues": "無効: {values}",
+      "overLimit": "IDが多すぎます。1つの条件につき上限は{max}件です。保存するには{extra}件削除してください。",
+      "clearAll": "すべてクリア"
+    },
+    "identifier": {
+      "negativeHint": "{field}を持たない連絡先も一致します。"
+    },
+    "exactMatch": {
+      "invalid": "{field}が無効です。",
+      "variablesNotAllowed": "変数はフローの条件ステップでのみ使用できます。",
+      "tooLong": "長すぎます。上限は{max}文字です。"
+    },
+    "restricted": {
+      "value": "非表示",
+      "label": "この条件を表示または変更する権限がありません。"
     }
   },
   "fields": {
@@ -1690,10 +1720,10 @@
       "label": "連絡先ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ページスコープID)",
+      "igsid": "IGSID (InstagramスコープID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ビジネススコープのユーザーID)",
       "zaloUserId": "ZaloユーザーID",
       "telegramChatId": "TelegramチャットID",
       "tiktokUserId": "TikTokユーザーID",
@@ -2172,6 +2202,14 @@
     "thisMonth": {
       "label": "今月"
     },
+    "timeDisplayFormat": {
+      "description": "受信トレイでメンバーに表示される時刻の形式です。",
+      "label": "時刻の形式",
+      "options": {
+        "24-hour": "24時間制",
+        "12-hour": "12時間制"
+      }
+    },
     "timezone": {
       "description": "連絡先のタイムゾーンが不明な場合、このタイムゾーンが割り当てられます。",
       "label": "タイムゾーン"
@@ -2342,7 +2380,7 @@
       "conversions": "Conversions",
       "triggersDescription": "トリガーの作成、編集、削除ができます。",
       "webhooksDescription": "Webhookの作成、編集、削除ができます。",
-      "conversionsDescription": "広告プラットフォーム向けのコンバージョンの送信、インポート、自動化ができます。分析の権限を持つメンバーも閲覧できます。"
+      "conversionsDescription": "コンバージョンの送信、インポート、自動化ができます。分析の権限を持つメンバーは閲覧できます。"
     },
     "member": {
       "label": "メンバー"
@@ -3115,6 +3153,10 @@
       "setMessengerUserPersistentMenu": "ユーザーの固定メニューを設定",
       "enableMessengerComposer": "Messenger入力欄を有効化",
       "disableMessengerComposer": "Messenger入力欄を無効化",
+      "voice": "音声",
+      "voiceHangUp": "通話を終了",
+      "voiceTransferCall": "通話を転送",
+      "voiceTransferCallHint": "通話はこの番号に転送されます。このアクション以降の内容は通話で読み上げられません。",
       "setMessengerPersona": "ペルソナを設定",
       "updateMessengerContactData": "連絡先データを更新",
       "sendAudio": "音声を送信",
@@ -3565,6 +3607,9 @@
         "inboxMismatch": "この投稿は別の受信トレイのものです"
       },
       "noMatch": "検索に一致する投稿がありません。"
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4464,6 +4509,56 @@
         "duplicate": "選択が重複しています"
       },
       "progressLabel": "進行状況"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console の Account SID と Auth Token を入力し、接続する番号を選択してください。各番号がそれぞれ Voice の受信箱になります。",
+      "loadNumbers": "番号を読み込む",
+      "numbersLabel": "電話番号",
+      "noNumbers": "この Twilio アカウントに電話番号が見つかりません。",
+      "alreadyConnected": "接続済み",
+      "notVoiceCapable": "この番号は通話を受けられません。",
+      "inUseWarning": "現在 {url} で使用中です。接続すると置き換えられ、切断すると元に戻ります。",
+      "defaultReplyNote": "通話ではデフォルト返信フロー(設定 → 一般)が実行されます。Voice チャネルで作成してください。",
+      "authFailed": "Twilio が Account SID または Auth Token を拒否しました。",
+      "channelHidden": "このワークスペースでは Voice を利用できません。",
+      "phoneNumber": "電話番号",
+      "done": "完了",
+      "status": {
+        "connected": "接続済み",
+        "duplicated": "すでに接続済み",
+        "failed": "失敗"
+      },
+      "trunkNotSupported": "この番号は SIP トランク経由でルーティングされています。接続するには Twilio でトランクから外してください。",
+      "reason": {
+        "notFound": "この Twilio アカウントに番号が見つかりません。",
+        "notVoiceCapable": "この番号は通話を受けられません。",
+        "trunkAttached": "SIP トランク経由でルーティングされています。先に Twilio でトランクから外してください。",
+        "duplicated": "このワークスペースまたは別のワークスペースで接続済みです。",
+        "unknown": "問題が発生しました。もう一度お試しください。"
+      },
+      "providerLabel": "プロバイダー",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "発信者がダイヤルする電話番号（ボットにルーティングされた LiveHub の番号）を国際形式で入力してください。各番号がそれぞれ独立した Voice 受信トレイになります。",
+      "phoneNumbersLabel": "電話番号",
+      "addNumber": "番号を追加",
+      "removeNumber": "番号を削除",
+      "invalidPhoneNumber": "国際形式で入力してください(例: +15551234567)。",
+      "botUrlLabel": "ボット URL",
+      "tokenLabel": "セキュリティトークン",
+      "tokenShownOnce": "このトークンを今すぐコピーしてください。表示されるのは1回だけで、再表示はできません。",
+      "tokenPrefixInfo": "現在のトークンは {prefix} で始まります",
+      "tokenRegenerated": "新しいトークンを生成しました。",
+      "regenerateTitle": "トークンを再生成しますか?",
+      "regenerateWarning": "現在のトークンはただちに無効になります。LiveHub で更新しないと通話が失敗します。",
+      "endpointTitle": "LiveHub 接続",
+      "stepsTitle": "LiveHub を設定",
+      "liveHubStep1": "Bot connections を開き、Add を選択します。",
+      "liveHubStep2": "「AudioCodes Bot API」を選び、HTTP モードを選択します。",
+      "liveHubStep3": "上のボット URL とセキュリティトークンを貼り付けます。",
+      "liveHubStep4": "番号をこのボットにルーティングします。DTMF の設定は不要です。"
     }
   },
   "workspace": {
@@ -4733,6 +4828,7 @@
     },
     "savedReplyTextOrImageRequired": "テキストまたは画像を1枚以上追加してください",
     "imagesNotSupportedOnChannel": "{channel} はこの会話で画像を送信できません",
+    "voiceComposerDisabled": "通話中にメッセージを送信することはできません。",
     "tooManyImagesOnChannel": "{channel} はこの会話で最大 {max} 枚の画像を送信できます",
     "savedReplyImagesRemoved": "ここで送信できない画像を削除しました",
     "onlyImagesAllowed": "追加できるのは画像のみです",
@@ -5823,7 +5919,8 @@
     },
     "lastError": {
       "sessionExpired": "Zaloがこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。新しいQRコードをスキャンしてください。",
-      "sessionReplaced": "Zalo Webが別の場所で開かれたため、メッセージが止まりました。再接続すると再開します（そのZalo Webはログアウトされます）。"
+      "sessionReplaced": "Zalo Webが別の場所で開かれたため、メッセージが止まりました。再接続すると再開します（そのZalo Webはログアウトされます）。",
+      "proxyUnreachable": "このチャネルのプロキシが動作しなくなったため、メッセージが止まりました。再開するにはプロキシを修正してください。"
     },
     "errors": {
       "generic": "問題が発生しました。もう一度お試しください。"
@@ -5885,7 +5982,7 @@
       "startAgain": "再同期",
       "stop": "同期を停止",
       "close": "閉じる",
-      "started": "過去のメッセージの同期を開始しました",
+      "started": "メッセージの同期を開始しました。接続を維持するため、Zaloアプリを常に開いたままにしてください",
       "stopped": "過去のメッセージの同期を停止しました",
       "counts": "連絡先{contacts}件、メッセージ{messages}件を取り込みました",
       "status": {
@@ -5904,6 +6001,42 @@
         "timeout": "スマートフォンが時間内に応答しませんでした。Zaloアプリを開いてもう一度お試しください。",
         "transfer": "スマートフォンがメッセージを送信できませんでした。もう一度お試しください。"
       }
+    },
+    "proxy": {
+      "open": "プロキシ",
+      "fix": "プロキシを修正",
+      "title": "このZaloアカウントのプロキシ",
+      "description": "このチャネルがZaloで行うことはすべてこのプロキシを経由します：メッセージの受信と送信、過去のメッセージの同期、検索、友達リクエスト。ベトナムのプロキシを使ってください。",
+      "current": "現在のプロキシ：{address}",
+      "none": "プロキシなし：このチャネルはサーバーのアドレスを使います。",
+      "rowLabel": "プロキシ：{address}",
+      "rowNone": "プロキシなし",
+      "urlLabel": "プロキシのアドレス",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "テスト",
+      "save": "保存",
+      "remove": "プロキシを削除",
+      "removed": "プロキシを削除しました",
+      "saved": "プロキシを保存しました",
+      "testOk": "このプロキシ経由でZaloに接続できます（{ms} ms）。",
+      "testFirst": "保存する前にプロキシをテストしてください。",
+      "needsRescan": "アドレスが変わったため、Zaloがこのアカウントをログアウトしました。QRコードをもう一度読み取ってください。",
+      "reasons": {
+        "invalidUrl": "プロキシのアドレスが正しくありません。http://ユーザー:パスワード@IP:ポート の形式で入力してください。",
+        "blocked": "このアドレスはプライベートまたは内部のアドレスのため使えません。",
+        "unreachable": "このアドレスから応答がありません。IPとポートを確認してください。",
+        "authFailed": "ユーザー名またはパスワードが違います。",
+        "rejected": "プロキシがZaloへの接続を拒否しました。",
+        "zaloUnreachable": "プロキシがZaloに届きませんでした。",
+        "timeout": "プロキシが時間内に応答しませんでした。"
+      }
+    },
+    "syncOffer": {
+      "title": "過去のメッセージを同期しますか？",
+      "description": "同期すると、このアカウントの直近90日間のチャットが受信トレイにコピーされます。",
+      "proxyNote": "Zaloはベトナムのプロキシ経由でのみこれを許可します。そのプロキシは同期だけでなく、このチャネルのすべてのメッセージに使われます。",
+      "skip": "スキップ",
+      "sync": "同期"
     }
   },
   "telegram": {
@@ -8046,6 +8179,71 @@
     "unavailableTitle": "配信を停止できません。",
     "unavailableDescription": "このワークスペースは利用できなくなりました。"
   },
+  "accountApiTokens": {
+    "title": "全ワークスペース用APIトークン",
+    "description": "代理店や自動化向けのアカウント全体のトークンです。1つのトークンで、所有するすべてのワークスペースにワークスペースの作成や接続リンクの発行ができます。",
+    "hint": "トークンは、選択した権限の範囲で、あなたが所有するワークスペース上であなたとして動作します。表示されるのは一度だけです。安全に保管してください。",
+    "createDialogTitle": "アカウントAPIトークンを作成",
+    "createDialogDescription": "このトークンに許可する操作を正確に選択してください。データアクセス、名前変更、削除は必要な場合のみ付与してください。",
+    "namePlaceholder": "例：代理店オンボーディング",
+    "scopesLabel": "権限",
+    "lastUsed": "最終使用",
+    "never": "未使用",
+    "empty": "アカウントAPIトークンはまだありません。",
+    "featureName": "アカウントAPIトークン",
+    "scopes": {
+      "provision": "ワークスペースの作成と一覧",
+      "connectLinks": "接続リンクの管理",
+      "rename": "ワークスペース名の変更",
+      "delete": "ワークスペースの削除",
+      "workspaceData": "ワークスペースデータへのアクセス（受信トレイ、連絡先、フローなど）"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "接続リンク",
+    "title": "接続リンクを作成",
+    "description": "このリンクをアカウントの所有者に送ってください。ログイン不要で承認でき、アカウントはこのワークスペースに追加されます。",
+    "providerLabel": "アカウントの種類",
+    "expiresLabel": "リンクの有効期間",
+    "days": "{count, plural, one {#日} other {#日}}",
+    "create": "リンクを作成",
+    "linkLabel": "接続リンク",
+    "shownOnce": "表示されるのは一度だけです。今すぐコピーしてください。有効期限：{date}",
+    "copy": "リンクをコピー",
+    "done": "完了",
+    "viaFacebook": "{provider}（Facebook経由）"
+  },
+  "connectLinkPage": {
+    "landingTitle": "{provider}アカウントを接続",
+    "landingDescription": "{provider}アカウントを{workspace}に接続するよう招待されました。{provider}でログインしてアクセスを承認してください。ここでのアカウントは不要です。",
+    "resumeDescription": "{provider}の接続はすでに進行中です。続きから再開してください。",
+    "continueButton": "{provider}で続行",
+    "startFailed": "接続を開始できませんでした。もう一度お試しいただくか、新しいリンクをご依頼ください。",
+    "rateLimitedTitle": "試行回数が多すぎます",
+    "rateLimitedDescription": "しばらく待ってからもう一度お試しください。",
+    "doneTitle": "接続しました！",
+    "doneDescription": "アカウントが接続されました。このウィンドウは閉じて構いません。",
+    "revokedTitle": "このリンクは取り消されました",
+    "revokedDescription": "リンクの送信者が取り消しました。新しいリンクをご依頼ください。",
+    "expiredTitle": "このリンクは期限切れです",
+    "expiredDescription": "リンクの送信者に新しいリンクをご依頼ください。",
+    "invalidTitle": "このリンクは無効です",
+    "invalidDescription": "リンクが無効か、すでに使用されています。",
+    "pickTitle": "{provider}アカウントを選択",
+    "pickDescription": "接続するアカウントを選んでください。このリンクで接続できるのは1つのアカウントのみです。",
+    "processingTitle": "完了処理中…",
+    "processingDescription": "このページは自動で更新されます。接続済みと表示されたら閉じて構いません。",
+    "failedTitle": "接続に失敗しました",
+    "failedDescription": "接続中に問題が発生しました。もう一度お試しください。",
+    "scopeMissingTitle": "権限が不足しています",
+    "scopeMissingDescription": "要求された権限の一部が承認されませんでした。もう一度お試しいただき、すべて承認してください。",
+    "tryAgain": "もう一度試す",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -8637,7 +8835,6 @@
   "conversions": {
     "destinations": {
       "add": "送信先を追加",
-      "addDescription": "まだ接続されていない送信先を選択してください。",
       "addEmpty": "すべての送信先が接続済みです。",
       "autoSendValue": "{total}件中{enabled}件が有効",
       "chips": {
@@ -8653,7 +8850,7 @@
       },
       "empty": {
         "cta": "チャンネルを接続",
-        "description": "Messengerページ、Instagramアカウント、またはWhatsApp番号を接続して、広告のコンバージョンをレポートします。",
+        "description": "Messenger、Instagram、WhatsApp を接続して、広告のコンバージョンを報告します。",
         "title": "送信先はまだありません"
       },
       "filteredEmpty": "このフィルターに一致する送信先はありません",
@@ -8668,19 +8865,19 @@
         "addRule": "送信ルールを追加",
         "continueSetup": "設定を続ける"
       },
-      "addRule": "ルールを追加"
+      "addRule": "ルールを追加",
+      "suggestion": "おすすめ:"
     },
     "disabled": {
       "expired": "トライアルの有効期限が切れました。利用するにはアップグレードしてください。",
       "noPermission": "この操作を行う権限がありません。",
       "superAdminRequired": "ワークスペース管理者のみが実行できます。",
-      "limitedContacts": "あなたのアクセス権は一部の連絡先のみです。インポートにはすべての連絡先へのアクセスが必要です。"
+      "limitedContacts": "インポートにはすべての連絡先へのアクセスが必要です。"
     },
     "disconnect": {
-      "description": "ChatbotXはこのページへのイベント送信と自動送信を停止します。イベント履歴、自動送信ルール、Metaのデータセットは保持されます。再開するには再接続してください。"
+      "description": "自動送信を含むすべての送信を停止します。履歴、ルール、Metaのデータセットは保持されます。"
     },
     "drawer": {
-      "autoSend": "自動送信：{total}件中{enabled}件のルールが有効",
       "failed": "失敗",
       "lastSent": "最後のイベントの送信：{when}",
       "neverSent": "まだイベントは送信されていません",
@@ -8693,7 +8890,7 @@
         "recommended": "推奨"
       },
       "technical": {
-        "customTitle": "自分のデータセットIDとアクセストークンで接続",
+        "customTitle": "自分のデータセットIDとアクセストークンを使用",
         "dataset": "データセットID",
         "method": "接続方法",
         "methodChannelLogin": "チャンネル自体のログイン",
@@ -8706,8 +8903,7 @@
         "datasetWarning": "今後のイベントはこのデータセットに配信されます。",
         "title": "技術的な詳細",
         "methodFacebookLogin": "Conversions用のFacebookログイン",
-        "methodCustomDataset": "お客様自身のデータセットIDとアクセストークン",
-        "testModeHint": "テストモードは、この宛先のすべてのイベントに影響するため、「接続を編集」で設定します。"
+        "methodCustomDataset": "お客様自身のデータセットIDとアクセストークン"
       }
     },
     "error": {
@@ -8750,7 +8946,7 @@
       },
       "empty": {
         "connect": "送信先を接続",
-        "description": "チャットでの購入やリードをMetaに送り返すと、広告が似た顧客をより多く見つけられます。",
+        "description": "チャットでの購入やリードを報告して、広告が似た顧客を見つけられるようにします。",
         "title": "成果をMetaにレポート"
       },
       "filters": {
@@ -8793,7 +8989,7 @@
       "highFailureRate": "過去24時間に多くのイベントが失敗しました。",
       "reconnect": "Metaの権限が期限切れです。送信を続けるには再接続してください。",
       "testFailed": "最後のテスト送信に失敗しました。",
-      "testModeOn": "テストモードをオフにするまで、イベントはカウントされません。"
+      "testModeOn": "テストモードがオンです。Metaはこれらのイベントを引き続き使用します。テスト後はオフにしてください。"
     },
     "rule": {
       "contactInfo": {
@@ -8822,11 +9018,10 @@
         "templateSent": "テンプレートメッセージが送信された"
       },
       "saved": "ルールを保存しました",
-      "warnings": "保存しました。{count, plural, one {他に#件のルールまたはトリガーが同じイベントを送信しているため、同じコンバージョンが重複して送信される可能性があります。} other {他に#件のルールまたはトリガーが同じイベントを送信しているため、同じコンバージョンが重複して送信される可能性があります。}}",
+      "warnings": "保存しました。他の{count, plural, one {#件のルールまたはトリガー} other {#件のルールまたはトリガー}}が同じイベントを報告しているため、コンバージョンが2回送信される可能性があります。",
       "dialog": {
         "createTitle": "自動送信ルールを追加",
         "editTitle": "自動送信ルールを編集",
-        "description": "送信するタイミングと、Metaに送る内容を選択してください。",
         "done": "完了"
       },
       "errors": {
@@ -8836,9 +9031,7 @@
       },
       "apply": {
         "label": "適用先",
-        "thisDestination": "この送信先",
         "chooseDestinations": "送信先を選択",
-        "pickDestination": "送信先を選択",
         "selected": "{max}件中{count}件を選択",
         "review": "確認",
         "confirm": "{rules, plural, one {#件の送信先に#件のルールを作成} other {#件の送信先に#件のルールを作成}}",
@@ -8851,6 +9044,8 @@
           "destinationNotConnected": "この送信先は接続されていません。",
           "templateNotInDestination": "このルールのテンプレートが別の送信先のものです。",
           "invalidRule": "このルールはここでは使用できません。",
+          "currencyRequired": "固定値の通貨を選択してください。",
+          "currencyNotAllowed": "通貨を削除してください。注文合計には注文の通貨が使われます。",
           "other": "問題が発生しました。この送信先でもう一度お試しください。"
         }
       },
@@ -8878,16 +9073,12 @@
         "frequency": {
           "label": "頻度",
           "oncePerDay": "顧客ごとに1日1回",
-          "everyOccurrence": "発生するたびに",
-          "oncePerDayHelp": "何回発生しても、1つのチャットにつき1日1件のコンバージョンになります。",
-          "everyOccurrenceHelp": "タグの追加、キーワードの一致、返信、テンプレートの送信のたびに1件のコンバージョンになります。"
+          "everyOccurrence": "発生するたびに"
         },
-        "preview": "このルールの動作：",
-        "fixedValueInvalid": "19.99 のような数字だけの金額を入力してください(負の値や大きすぎる値は不可)。"
+        "fixedValueInvalid": "19.99 のような有効な金額を入力してください。"
       },
       "test": {
         "title": "テストを送信",
-        "description": "入力したコードで、このルールのサンプルを1件、MetaのTest Eventsに送信します。何も保存されず、実際のコンバージョンとしてカウントされません。",
         "pickContact": "サンプルの対象となる顧客を選択してください。"
       },
       "orderStatusOptions": {
@@ -8923,22 +9114,20 @@
     "wizard": {
       "blocked": "まず接続を完了してください。",
       "connect": {
-        "advanced": "詳細設定：自分のデータセットIDとアクセストークンを使用",
         "connected": "接続済み。",
-        "notConfigured": "プラットフォーム管理者がWhatsAppコンバージョンをまだ設定していません。設定を完了するよう依頼してください。",
-        "unsupported": "Instagramログインで接続したInstagramアカウントはコンバージョンを送信できません。代わりにFacebook経由でアカウントを接続してください。"
+        "notConfigured": "プラットフォーム管理者にWhatsAppコンバージョンの設定を依頼してください。",
+        "unsupported": "Instagramログインで接続したアカウントはコンバージョンを送信できません。代わりにFacebook経由で接続してください。"
       },
       "description": "この送信先を順番に設定します。",
       "live": {
         "on": "本番：イベントはMetaでカウントされます。",
-        "testModeOn": "テストモードがオンのため、Metaはイベントをカウントしません。本番にするにはオフにしてください。"
+        "testModeOn": "テストモードがオンです。Metaはこれらのイベントを引き続き使用します。テスト後はオフにしてください。"
       },
       "receiving": {
         "done": "Metaはイベントを受信しています。最新：{when}。",
-        "explain": "イベントはルールに一致したときやフローが実行されたときに送信されます。最初の顧客が条件を満たすとすぐにここに表示されます。",
+        "explain": "顧客がルールまたはフローに一致するとイベントが表示されます。",
         "waiting": "最初のイベントを待機中"
       },
-      "recommended": "おすすめ",
       "rules": {
         "applied": "ルールを追加しました。",
         "apply": "この送信先に適用",
@@ -8948,7 +9137,6 @@
         "off": "オフ",
         "on": "オン",
         "others": "他の送信先が使っているルール",
-        "rejected": "このルールはこの送信先に追加できません。",
         "starter": "おすすめのルール",
         "usedBy": "{count, plural, one {#件の送信先が使用} other {#件の送信先が使用}}",
         "yours": "この送信先のルール"
@@ -8962,23 +9150,23 @@
       "test": {
         "changeContact": "変更",
         "codeLabel": "テストコード",
-        "description": "接続を確認するため、Metaのテストイベントにサンプルイベントを1件送信します。何もカウントされません。",
+        "customerPlaceholder": "顧客を選択",
+        "description": "この顧客の実際のイベントをMetaに送信します。テストイベントにも表示されます。",
         "errors": {
-          "contactNoConversation": "この顧客はテストに使用できません。この送信先とのチャットが、Metaが照合できる形で行われていません。別の顧客を選択してください。",
+          "contactNoConversation": "Metaがこの顧客のチャットを照合できません。別の顧客を選んでください。",
           "contactNotFound": "その顧客が見つかりませんでした。",
           "failed": "テストイベントを送信できませんでした。もう一度お試しください。",
           "sampleCustomerRequired": "テストに使う顧客を選択してください。",
           "testEventCodeInvalid": "イベントマネージャの「テストイベント」に表示されるテストコードを使用してください。"
         },
         "getCode": "イベントマネージャでコードを取得",
-        "noContactAccess": "開ける顧客でのみテストできますが、あなたには連絡先へのアクセス権がありません。連絡先にアクセスできる人にテストの送信を依頼してください。",
+        "noContactAccess": "連絡先へのアクセス権がありません。権限のある人に依頼してください。",
         "send": "テストを送信",
         "sent": "テストを送信しました。イベントマネージャ → テストイベントを確認してください。",
-        "skip": "スキップ",
         "channelHint": {
-          "messaging": "Events Manager → Test events で Messaging チャネルを選ぶと、このコードが表示されます。",
-          "offline": "Events Manager → Test events で Offline チャネルを選ぶと、このコードが表示されます。",
-          "either": "Events Manager → Test events で、チャット顧客には Messaging チャネル、店舗販売には Offline チャネルを選んでください。"
+          "messaging": "Messagingチャネルのコードを使用してください。",
+          "offline": "Offlineチャネルのコードを使用してください。",
+          "either": "チャット顧客にはMessagingのコード、店舗販売にはOfflineのコードを使用してください。"
         },
         "needCustomer": "テストを送る顧客を選んでください。",
         "needCode": "テストを送るにはテストコードを入力してください。"
@@ -8988,8 +9176,7 @@
     "bulk": {
       "barLabel": "まとめて接続",
       "selected": "{count, plural, one {#件の送信先を選択中} other {#件の送信先を選択中}}",
-      "oneConfirmation": "Facebookでの確認は、すべてまとめて1回だけです。",
-      "split": "MessengerとInstagramはそれぞれMetaの確認が必要です。先にこちらを接続してから、残りを選択してください。",
+      "split": "MessengerとInstagramは別々に接続します。先にこちらを接続してください。",
       "select": "{name}を選択",
       "columnLabel": "まとめて接続するために選択",
       "connectMessenger": "{count, plural, one {Messengerページ#件を接続} other {Messengerページ#件を接続}}",
@@ -8998,25 +9185,19 @@
         "title": "まとめて接続の結果",
         "allConnected": "{count, plural, one {#件の送信先を接続しました} other {#件の送信先を接続しました}}",
         "summary": "{connected}件接続済み · {failed, plural, one {#件は対応が必要} other {#件は対応が必要}}",
-        "failedHelp": "接続できなかったものは理由とともに下で強調表示されています。1件ずつ再試行してください。",
+        "failedHelp": "接続できなかった送信先は1件ずつ再試行してください。",
         "showFailed": "表示",
         "dismiss": "閉じる",
-        "applyPrompt": "ほかの送信先で使っている{rules, plural, one {#件のルール} other {#件のルール}}を、接続したばかりの{destinations, plural, one {#件の送信先} other {#件の送信先}}に適用しますか?",
+        "applyPrompt": "ほかの送信先の{rules, plural, one {#件のルール} other {#件のルール}}を、新しい{destinations, plural, one {#件の送信先} other {#件の送信先}}にコピーしますか？",
         "preview": "ルールをプレビュー",
-        "applyNote": "同等のルールがある送信先はスキップされます。適用するまで何も作成されません。",
+        "applyNote": "送信先にすでにあるルールはスキップされます。",
         "apply": "{count, plural, one {#件の送信先に適用} other {#件の送信先に適用}}",
         "applied": "{count, plural, one {#件のルールを作成しました} other {#件のルールを作成しました}}",
         "applyFailed": "{count, plural, one {#件の宛先がすべてのルールを受け付けませんでした} other {#件の宛先がすべてのルールを受け付けませんでした}}"
       }
     },
-    "edit": {
-      "title": "宛先を編集"
-    },
     "connect": {
-      "what": "接続すると、これらのチャットでの購入やリードが Meta に送り返され、広告が似た購入者をより多く見つけられるようになります。履歴とルールはそのまま残ります。",
-      "confirmationFacebook": "Facebook で 1 回確認します。",
-      "confirmationWhatsapp": "WhatsApp のポップアップで確認します。",
-      "confirmationAny": "Messenger と Instagram: Facebook での確認が 1 回。WhatsApp: WhatsApp のポップアップ。"
+      "what": "これらのチャットでの購入やリードをMetaに報告します。履歴とルールは保持されます。"
     },
     "events": {
       "sendEvent": "イベントを送信",
@@ -9031,8 +9212,7 @@
       "matchedInStore": "店舗または電話での販売",
       "filteredEmpty": "これらの条件に一致するイベントはありません。",
       "empty": {
-        "title": "まだイベントがありません",
-        "description": "送信先が Meta または Google にイベントを送ると、ここに表示されます。"
+        "title": "まだイベントがありません"
       },
       "filters": {
         "title": "フィルター",
@@ -9073,7 +9253,7 @@
         "noAccount": "受信用の Google 広告アカウントが設定されていません。"
       },
       "actions": {
-        "retried": "再試行しています。まもなくステータスが更新されます。",
+        "retried": "再試行中…",
         "resend": "新しいイベントとして送信",
         "resendConfirm": "新しいイベントとして送信",
         "resendWarning": "Meta がコンバージョンをもう 1 件カウントする可能性があります。顧客が本当にもう一度行った場合のみ使ってください。",
@@ -9081,12 +9261,12 @@
         "refusals": {
           "notFound": "このイベントはもう存在しません。",
           "notRetryable": "このイベントは今は再試行できません。ページを更新してもう一度お試しください。",
-          "orderEventSentAgain": "この注文のイベントは、より新しいイベントによって再送信されたため、これは履歴としてのみ残されます。",
-          "resentAsCopy": "このイベントはすでに新しいイベントとして再送信されているため、再試行できません。イベントのタイムラインからコピーを開いてください。",
+          "orderEventSentAgain": "より新しいイベントがこの注文をすでに報告しています。",
+          "resentAsCopy": "すでに新しいイベントとして再送信されました。タイムラインから開いてください。",
           "stillSending": "このイベントはまだ送信中です。",
           "testEvent": "テストイベントは再送信できません。",
           "tooOld": "Meta はこれほど古いイベントをもう受け付けません。",
-          "contactNotAccessible": "このイベントの顧客にアクセスできないため、再試行や再送信はできません。ワークスペース管理者に連絡先へのアクセスを依頼してください。",
+          "contactNotAccessible": "この顧客へのアクセス権がありません。ワークスペース管理者に依頼してください。",
           "assignedContactsOnly": "割り当てられた連絡先のみに制限されたメンバーは、店頭イベントを再送信できません。"
         }
       },
@@ -9117,7 +9297,7 @@
           "attempts": "試行回数",
           "errorCode": "保存されたエラー"
         },
-        "testNotice": "これはテスト送信のため、カウントされません。テストを送るつもりでなかった場合は、送信先のテストモードを確認してください。",
+        "testNotice": "テスト送信：この集計には含まれませんが、Metaが使用する場合があります。",
         "checkTestMode": "テストモードを確認",
         "importRow": "{row} 行目",
         "productLine": "{id} × {quantity} · {price}",
@@ -9137,14 +9317,12 @@
       "customer": {
         "kind": "顧客の種類",
         "chat": "チャットした顧客",
-        "chatHelp": "チャットしたことのある顧客を検索します。イベントはその顧客の最新の会話を通じて送られます。",
-        "inStoreHelp": "チャットしていない顧客向けです。送信先を選び、電話番号またはメールを入力してください。",
         "destination": "送信先",
         "phone": "電話番号",
         "email": "メール",
-        "hashed": "電話番号とメールは、ChatbotX を出る前にハッシュ化されます。",
-        "noConversation": "この顧客にはまだ会話がないため、送信経路がありません。",
-        "otherDestination": "この顧客は、ここを開いた送信先とは別の送信先でチャットしています。",
+        "hashed": "電話番号またはメールを入力してください。どちらも送信前にハッシュ化されます。",
+        "noConversation": "この顧客にはまだ会話がありません。",
+        "otherDestination": "この顧客は別の送信先でチャットしています。",
         "notConnected": "この送信先は接続されていないため、まだイベントを送信できません。",
         "loadFailed": "この顧客の会話を読み込めませんでした。",
         "destinationPlaceholder": "送信先を選択",
@@ -9158,10 +9336,10 @@
         "pickOrder": "顧客の注文から選ぶ",
         "fromOrder": "金額と商品は注文 #{number} から取得します。",
         "currency": "通貨",
-        "leadIdentifier": "Meta は顧客の電話番号またはメールでリードを照合します。少なくとも 1 つ入力してください。",
+        "leadIdentifier": "Metaがリードを照合できるよう、電話番号またはメールを入力してください。",
         "when": "発生日時",
-        "whenHelp": "今の場合は空のままにします。Meta は {days} 日以内の店舗販売を受け付けます。",
-        "chatWindow": "現在の時刻を使う場合は空欄のままにします（注文を選んだ場合は、注文がそのステータスになった時刻）。Meta は {days} 日前までのチャットイベントを受け付けます。",
+        "whenHelp": "空欄は現在を意味します。最大{days}日前まで。",
+        "chatWindow": "空欄は現在、または注文のステータス時刻を意味します。最大{days}日前まで。",
         "moreDetails": "Meta 向けの詳細",
         "actionSource": "Meta には次の形式で届きます：{source}。",
         "orderNumber": "注文番号（任意）",
@@ -9178,15 +9356,14 @@
         "checkAgain": "もう一度確認",
         "testCode": "テストコード（Meta イベントマネージャから）",
         "sendTest": "テストを送信",
-        "testHelp": "テストでは、このイベントそのものを Meta のテストイベントにのみ送信し、カウントされません。コードは 1 回だけ使われ、保存されません。",
         "whenNow": "今すぐ",
         "whenFromOrder": "注文がこのステータスになった時刻"
       },
       "result": {
         "sent": "Meta に送信しました。",
         "testSent": "テストを送信しました。イベントマネージャの「テストイベント」で確認してください。",
-        "replayed": "このイベントはすでに送信済みのため、新しく送信されたものはありません。",
-        "alreadySent": "この注文のイベントはすでにこの送信先に送信済みのため、新しく送信されたものはありません。",
+        "replayed": "送信済みです。新たに送信されたものはありません。",
+        "alreadySent": "この注文のイベントはすでにここに送信済みです。新たに送信されたものはありません。",
         "queued": "キューに入りました。まもなく Meta に送信されます。",
         "viewEvent": "イベントを見る"
       },
@@ -9201,7 +9378,7 @@
         "rateLimited": "短時間に送信が多すぎます。少し待ってからもう一度お試しください。",
         "testEventFailed": "Meta がテストイベントを受け付けませんでした。テストコードを確認してもう一度お試しください。",
         "valueInvalid": "0 より大きい値を入力してください。",
-        "orderNumberNotAllowed": "注文へのアクセス権がないため、注文を報告できません。管理者に依頼するか、金額を直接入力してください。",
+        "orderNumberNotAllowed": "注文へのアクセス権がありません。金額を直接入力してください。",
         "noClickId": "送信できません: この顧客は広告経由ではなく、照合できる電話番号やメールアドレスもありません。"
       }
     },
@@ -9212,13 +9389,13 @@
     },
     "autoSend": {
       "title": "自動送信",
-      "eligibility": "この顧客がMeta広告経由の場合にのみ自動で送信されます。",
+      "eligibility": "Meta広告経由の顧客にのみ送信されます。",
       "allDestinations": "すべての送信先",
       "filterLabel": "ルールを絞り込む",
       "filteredEmpty": "この送信先にはまだルールがありません",
       "empty": {
         "title": "自動送信ルールはまだありません",
-        "description": "ルールを設定すると、注文の支払い時などにコンバージョンが自動でMetaに送信されます。最初のルールを追加しましょう。"
+        "description": "例：注文の支払い時にPurchaseを送信します。"
       },
       "toggle": "ルールのオン/オフ",
       "menu": "ルールの操作",
@@ -9239,17 +9416,17 @@
       "editedByUnknown": "最終編集者：—"
     },
     "imports": {
-      "description": "過去の売上やリードをスプレッドシートから送信します。1行が1件のイベントになります。",
+      "description": "過去の売上やリードをインポートします。1行が1件のイベントです。",
       "new": "新規インポート",
       "details": "詳細",
       "page": "{page} / {total} ページ",
       "progress": "{processed} / {total} 行",
-      "started": "インポートを開始しました。一覧で進行状況を確認できます。",
+      "started": "インポートを開始しました。",
       "start": "インポートを開始",
       "previewButton": "プレビュー",
       "empty": {
         "title": "インポートはまだありません",
-        "description": "売上データのCSVまたはExcelファイルをアップロードして、Metaに送信します。先にプレビューが表示され、開始するまで何も送信されません。"
+        "description": "送信前にプレビューが表示されます。"
       },
       "steps": {
         "file": "ファイル",
@@ -9287,21 +9464,18 @@
         "eventId": "イベントID"
       },
       "fieldHints": {
-        "eventTime": "売上またはリードの日時。",
         "eventName": "例：purchase や lead。",
-        "customer": "顧客の照合に使います。電話番号、メール、顧客IDのいずれかが必要です。",
+        "customer": "電話番号、メール、顧客IDのいずれか1つ以上。",
         "psid": "この送信先とチャットした顧客と照合します。",
-        "value": "売上の金額。",
         "currency": "空欄の場合はストアの通貨を使います。",
-        "orderNumber": "任意。注文一覧に表示される番号です。注文の金額、商品、日時がそこから取得されます。",
+        "orderNumber": "任意。その注文から金額、商品、日時を取得します。",
         "orderId": "任意。注文に付けた独自のIDです。",
         "eventId": "任意。同じファイルを再度アップロードしても二重送信されません。"
       },
       "map": {
-        "description": "ファイルのどの列が何にあたるかを指定してください。わかりやすい名前の列はすでに選択されています。",
+        "description": "列を対応付けてください。認識できた列はすでに選択されています。",
         "noColumn": "ファイルにない",
         "defaultEvent": "すべての行のイベント",
-        "defaultEventHint": "ファイルにイベント列がないため、すべての行がこのイベントとして送信されます。",
         "defaultCurrency": "通貨がない行の通貨",
         "storeCurrency": "ストアの通貨",
         "allowDuplicates": "イベントIDも注文IDもない行を送信する",
@@ -9320,8 +9494,7 @@
         "checking": "ファイルを確認中...",
         "failed": "プレビューを完了できませんでした。",
         "summary": "{total}行を読み取りました。{sent}件が送信されます。",
-        "inStoreNote": "チャット顧客と一致しない電話番号またはメールアドレスの行は、店頭販売として送信されます。",
-        "nothingSent": "これはプレビューです。何も保存・送信されていません。",
+        "nothingSent": "プレビューのみ：何も送信されていません。",
         "nothingToSend": "このファイルの行は1件も送信できません。"
       },
       "reasons": {
@@ -9342,10 +9515,10 @@
         "titlePartial": "使用できなかった{total}行のうち最初の{shown}行"
       },
       "detail": {
-        "byReason": "各行の処理結果",
-        "inStoreNote": "電話番号またはメールがあってもチャットの顧客と一致しない行は、除外されずに店舗での売上として送信されます。",
+        "byReason": "行ごとの結果",
+        "inStoreNote": "チャット顧客と一致しない電話番号やメールは、店舗販売として扱われます。",
         "downloadErrors": "これらの行をダウンロード（{count}）",
-        "viewEvents": "このインポートのイベントを見る",
+        "viewEvents": "インポートしたイベントを見る",
         "errorsLimited": "ファイルには、使用できなかった{total}行のうち最初の{shown}行が含まれます。"
       },
       "stop": {
@@ -9366,8 +9539,7 @@
       },
       "sample": {
         "title": "1行でテスト",
-        "description": "ファイルの最初の{scanned}行のうち、インポートできる最初の1行を、テストコードを使ってMetaのテストイベントに送信します。何も保存されず、実際のコンバージョンとして数えられません。",
-        "button": "サンプル1行をテスト送信",
+        "button": "テスト行を送信",
         "sent": "{row}行目を{event}（{matched}）としてテストイベントに送信しました。",
         "rowRefused": "最初の{scanned}行はどれも送信できません。{row}行目：{reason}",
         "matchedChat": "チャット顧客",
@@ -9387,7 +9559,7 @@
         "destinationGone": "送信先は存在しなくなりました。",
         "destinationNotConnected": "この送信先ではConversions APIが接続されていません。",
         "importFailed": "インポートに失敗しました。もう一度試すか、サポートにお問い合わせください。",
-        "importTooManyRows": "ファイルの行数が 1 回のインポートで受け付けられる上限を超えたため、上限で停止しました。上限を超えた分はインポートされていません。ファイルを分割して残りをインポートしてください。"
+        "importTooManyRows": "行数の上限で停止しました。ファイルを分割して残りの行をインポートしてください。"
       },
       "errorCodes": {
         "rowNoCustomer": "この行には電話番号・メール・顧客IDがありません。",
@@ -9422,23 +9594,21 @@
       }
     },
     "otherSources": {
-      "description": "イベントをMetaに送るその他の方法です。ここでルールを設定する必要はありません。",
       "sentLately": "{days}日間で送信",
-      "manual": "自分で報告したい売上は、イベント画面または顧客のチャットから送信できます。",
-      "flow": "フローにMetaステップを追加します。顧客がそのステップに到達するとイベントが送信されます。",
-      "trigger": "トリガーにMetaアクションを追加します。トリガーが実行されるたびにイベントが送信されます。"
+      "manual": "イベント画面または顧客のチャットから、売上を自分で報告できます。",
+      "flow": "顧客がフローのMetaステップに到達すると送信されます。",
+      "trigger": "Metaアクション付きのトリガーが実行されると送信されます。"
     },
     "settings": {
       "title": "コンバージョン設定",
-      "description": "複数の方法で報告できる場合の、注文のカウント方法を選択します。",
       "saved": "設定を保存しました",
       "oncePerOrder": {
         "title": "注文ごとに1回",
-        "help": "発送済みなどの各注文イベントは、送信方法にかかわらず1回だけ報告されます。売上の二重カウントを避けるのにおすすめです。"
+        "help": "各注文イベントは、送信方法にかかわらず1回だけ報告されます。"
       },
       "perSource": {
         "title": "送信方法ごとに1回",
-        "help": "自動送信、手動送信、インポートがそれぞれ注文を報告するため、1件の注文が複数回カウントされることがあります。"
+        "help": "自動送信、手動送信、インポートはそれぞれ別に報告するため、1件の注文が複数回カウントされることがあります。"
       }
     }
   },
@@ -9882,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Messenger、Instagram、WhatsApp の会話からコンバージョンイベントを Meta に送信します。",
-    "datasetId": "データセットID",
     "reconnect": "権限を再連携",
     "connectViaFacebook": "Facebook 経由で連携",
     "unsupportedExplanation": "この Instagram アカウントは Instagram ビジネスログインで連携されています。Meta Conversions API を利用するには、Facebook 経由でアカウントを連携してください。",
@@ -9896,12 +10065,6 @@
       "unsupported": "非対応",
       "notConnected": "未連携",
       "reconnect": "再接続が必要です"
-    },
-    "statusDescriptions": {
-      "ready": "この連携の Conversions API イベントは Meta に送信されます。",
-      "unsupported": "Instagram 向け Meta Conversions API には、Facebook ログイン(ビジネス向け)で連携したアカウントが必要です。",
-      "notConnected": "Conversions API は、広告のパフォーマンスを向上させるために Meta とデータを共有できる Meta ビジネスツールです。",
-      "reconnect": "Conversions API の権限の有効期限が切れたため、イベントの送信は一時停止中です。データセットとテスト設定は保持されています。再接続すると送信を再開できます。"
     },
     "errors": {
       "reconnect": "Meta CAPI の再連携を開始できませんでした。",
@@ -10038,20 +10201,20 @@
     },
     "testEvents": {
       "title": "テストイベント",
-      "description": "Events Manager → Test events から test_event_code を貼り付けます。設定されている間、このチャネルのすべてのイベントは完全なペイロード（値、通貨、コンテンツID）とともに Test events ビューに振り分けられ、レポートにはカウントされません。完了したらクリアしてください。",
+      "description": "イベントマネージャ → テストイベントからコードを貼り付けてください。削除するまですべてのイベントに付加され、Metaは引き続き使用します。テスト後は削除してください。",
       "codeLabel": "テストイベントコード",
       "codePlaceholder": "例: TEST12345",
       "save": "コードを保存",
       "clear": "クリア",
       "saved": "テストイベントコードを保存しました。",
-      "cleared": "テストイベントコードをクリアしました。イベントは再びライブになります。",
+      "cleared": "テストコードを削除しました。今後のイベントはコードなしで送信されます。",
       "send": "テストイベントを送信",
       "sent": "テストイベントを送信しました。1分以内にEvents ManagerのTest eventsに表示されます。",
       "sendHint": "入力したメッセージングIDにサンプルのPurchase（100 USD）を1件送信します。保存済みの連絡先は使用しません。",
-      "activeNotice": "テストモードが有効です。コードをクリアするまで、このチャネルのイベントはレポートにカウントされません。",
+      "activeNotice": "テストモードがオンです。Metaはこれらのイベントを引き続き使用します。テスト後はオフにしてください。",
       "openTestEvents": "Test events を開く",
       "dialogTitle": "テストイベントを送信",
-      "dialogDescription": "テストイベントコード付きでサンプルのPurchase（100 USD）を1件送信します。実際の連絡先に紐付かないよう、Events Manager → Test events → Messaging → Graph API Explorer のサンプルメッセージングIDを貼り付けてください。",
+      "dialogDescription": "サンプルの購入イベント（100 USD）をMetaに送信します。テストイベントに表示され、Metaが使用する場合があります。",
       "messagingIdLabel": {
         "messenger": "連絡先ID（page_scoped_user_id）",
         "instagram": "連絡先ID（ig_sid）",
@@ -10061,7 +10224,7 @@
       "messagingIdHint": "英字、数字、ハイフン、アンダースコアのみ（最大512文字）。",
       "cancel": "キャンセル",
       "confirmSend": "送信",
-      "confirmOnDescription": "テストモードをオフにするまで、この送信先のイベントはカウントされません。"
+      "confirmOnDescription": "すべてのイベントにテストコードが付加されます。Metaは引き続き使用します。テスト後はテストモードをオフにしてください。"
     },
     "connect": {
       "button": "Conversions API を接続",
@@ -10091,7 +10254,7 @@
       "identifierLabel": "メールまたは電話番号",
       "currencyLabel": "通貨",
       "testMode": "テストモードがオンです。イベントは広告ではなく、イベントマネージャ → テストイベントに送られます。",
-      "noPermission": "シグナルを送信するにはコンバージョンの権限が必要です。ワークスペースの管理者に有効にしてもらってください。",
+      "noPermission": "シグナルを送信するには、ワークスペース管理者にコンバージョンの権限を依頼してください。",
       "loadFailed": "Conversions APIの状態を読み込めませんでした。",
       "sendFailed": "シグナルを送信できませんでした。もう一度お試しください。",
       "openErrorLog": "エラーログを開く",
@@ -10133,7 +10296,6 @@
       }
     },
     "summary": {
-      "managed": "Conversions API の設定は Conversions で管理します。",
       "manage": "Conversions で管理",
       "noAccess": "この設定を管理するには Conversions へのアクセス権が必要です。"
     }
@@ -11577,8 +11739,7 @@
       "finish": "終了する",
       "resetPoints": "ポイントをリセット",
       "triggerRewards": "報酬を送信",
-      "viewParticipants": "参加者を表示",
-      "copyLink": "公開リンクをコピー"
+      "viewParticipants": "参加者を表示"
     },
     "confirm": {
       "publishTitle": "このリーダーボードを公開しますか？",
@@ -15685,6 +15846,37 @@
       "title": "「{name}」を削除しますか？",
       "description": "AI からすぐに削除され、元に戻せません。",
       "confirm": "削除"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "短縮リンク",
+    "fullLink": "完全なリンク",
+    "copyShortLink": "短縮リンクをコピー",
+    "copyFullLink": "完全なリンクをコピー",
+    "hint": "短縮リンクはテキストメッセージに適しています。完全なリンクにはトークン自体が含まれます。Messenger テンプレートのボタンなど、URL の末尾にトークンが必要な場所で使用してください。"
+  },
+  "textFormatting": {
+    "toolbarLabel": "テキストの書式",
+    "moreStyles": "その他の書式",
+    "formattingNotShown": "{channel}ではこの書式は表示されません",
+    "styles": {
+      "bold": "太字",
+      "italic": "斜体",
+      "strikethrough": "取り消し線",
+      "inlineCode": "コード",
+      "monospace": "等幅",
+      "quote": "引用",
+      "bulletList": "箇条書き",
+      "numberedList": "番号付きリスト"
+    },
+    "guide": {
+      "title": "書式ガイド",
+      "description": "テキストの前後に記号を入力するか、ボタンを使ってください。変数が変更されることはありません。",
+      "sample": "テキスト"
+    },
+    "notes": {
+      "some": "{channel}: {styles} のみ",
+      "none": "{channel} では記号がそのまま表示されます"
     }
   }
 }

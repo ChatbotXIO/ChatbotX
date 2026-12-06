@@ -41,10 +41,12 @@ type ProductFormProps = {
   /** Only ever set on an existing product that has been synced with Meta. */
   metaCatalogId?: string | null
   /**
-   * An existing product's shop page for a flow button (`{{shop_token}}`
-   * signed per contact), shown like a Mini App's Public URL.
+   * An existing product's shop page for a flow button, short
+   * (`{{shop_code:…}}` filled per contact), shown like a Mini App's Public URL.
    */
   publicUrl?: string | null
+  /** The same page in full (`{{shop_token}}` signed per contact). */
+  fullPublicUrl?: string | null
 }
 
 export function ProductForm({
@@ -54,6 +56,7 @@ export function ProductForm({
   isEdit = false,
   metaCatalogId = null,
   publicUrl = null,
+  fullPublicUrl = null,
 }: ProductFormProps) {
   const t = useTranslations()
   const router = useRouter()
@@ -263,6 +266,7 @@ export function ProductForm({
             {publicUrl ? (
               <div className="min-w-0 flex-1">
                 <PublicUrlSection
+                  fullUrl={fullPublicUrl ?? undefined}
                   hint={t("webshopLinks.productLink.hint")}
                   label={t("webshopLinks.productLink.label")}
                   publicUrl={publicUrl}

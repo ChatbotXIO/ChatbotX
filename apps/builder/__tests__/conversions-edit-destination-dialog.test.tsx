@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
 
+import {
+  type ConversionSetupReasonCode,
+  reasonClassification,
+} from "@chatbotx.io/business/conversions/setup-vocabulary"
 import { ORPCError } from "@orpc/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, type ReactNode } from "react"
@@ -65,6 +69,14 @@ vi.mock(
   "@/features/meta-conversions/components/capi-test-event-dialog",
   () => ({ CapiTestEventDialog: () => null }),
 )
+vi.mock("@/features/conversions/components/connection-settings", () => ({
+  DatasetOverrides: () => <div>dataset-overrides-stub</div>,
+  ConnectionFacts: ({
+    destination,
+  }: {
+    destination: { details: { datasetId: string | null } | null }
+  }) => <dl>{`facts:${destination.details?.datasetId ?? "—"}`}</dl>,
+}))
 vi.mock("@/features/conversions/components/destination-connect-button", () => ({
   DestinationConnectButton: ({
     isReconnect,
@@ -89,7 +101,7 @@ const { ConversionsAccessProvider } = await import(
 const superAdmin = makeConversionsAccess({ isSuperAdmin: true })
 
 const destination = (
-  overrides: { reasonCode?: string; code?: string } = {},
+  overrides: { reasonCode?: ConversionSetupReasonCode; code?: string } = {},
 ) => ({
   destinationKey: "meta:messenger:1",
   platform: "meta",
@@ -97,7 +109,9 @@ const destination = (
   integrationId: "1",
   name: "Shop",
   setup: {
-    classification: overrides.reasonCode ? "needsAttention" : "ready",
+    classification: overrides.reasonCode
+      ? reasonClassification[overrides.reasonCode]
+      : "ready",
     stage: null,
     steps: [
       {
@@ -189,7 +203,7 @@ describe("Edit destination dialog", () => {
     expect(badge).toBeDefined()
   })
 
-  test("holds what the Ads tab held: status, dataset, Disconnect, Events Manager links and Test events", () => {
+  test("holds what the Ads tab held: status, dataset facts once, Disconnect, Events Manager links and Test events", () => {
     mocks.getDestination.mockReturnValue({
       data: destination({ code: "TEST1" }),
       isError: false,
@@ -197,10 +211,11 @@ describe("Edit destination dialog", () => {
     })
     render()
 
-    expect(text()).toContain("conversions.edit.title")
+    expect(text()).toContain("conversions.destinations.actions.edit")
     expect(text()).toContain("conversions.status.ready")
-    expect(text()).toContain("metaConversions.statusDescriptions.ready")
-    expect(text()).toContain("ds-1")
+    // The dataset is read once, in the connection facts.
+    expect(text().match(/ds-1/g)).toHaveLength(1)
+    expect(text()).toContain("facts:ds-1")
     expect(button("metaConversions.disconnect")).toBeDefined()
     expect(text()).toContain("metaConversions.openEventManager")
     expect(text()).toContain("metaConversions.help.delay")
@@ -274,19 +289,19 @@ describe("Edit destination dialog", () => {
 
   test("a disconnect reloads Conversions and closes the dialog; the test code write reloads it too", () => {
     const onClose = render()
-    // Order of useAction calls: disconnect, save test code, send test event.
-    const [disconnect, save, send] = mocks.actions
-
-    act(() => disconnect?.onSuccess?.({}))
-    expect(mocks.invalidate).toHaveBeenCalledTimes(1)
-    expect(onClose).toHaveBeenCalledTimes(1)
+    // Order of useAction calls: save test code, send test event, then Disconnect (rendered last).
+    const [save, send, disconnect] = mocks.actions
 
     act(() => save?.onSuccess?.({ data: { testEventCode: "T" } }))
-    expect(mocks.invalidate).toHaveBeenCalledTimes(2)
+    expect(mocks.invalidate).toHaveBeenCalledTimes(1)
 
     act(() => send?.onSuccess?.({ data: { success: true } }))
-    expect(mocks.invalidate).toHaveBeenCalledTimes(3)
+    expect(mocks.invalidate).toHaveBeenCalledTimes(2)
     act(() => send?.onError?.({ error: {} }))
+    expect(mocks.invalidate).toHaveBeenCalledTimes(3)
+    expect(onClose).not.toHaveBeenCalled()
+
+    act(() => disconnect?.onSuccess?.({}))
     expect(mocks.invalidate).toHaveBeenCalledTimes(4)
     expect(onClose).toHaveBeenCalledTimes(1)
   })
@@ -327,6 +342,29 @@ describe("Edit destination dialog", () => {
         </QueryClientProvider>,
       )
     })
-    expect(text()).not.toContain("conversions.edit.title")
+    expect(text()).not.toContain("conversions.destinations.actions.edit")
+  })
+
+  test("a super admin can move events to another dataset or their own dataset and token; others cannot", () => {
+    render()
+    expect(text()).toContain("dataset-overrides-stub")
+
+    act(() => root.unmount())
+    root = createRoot(container)
+    render(makeConversionsAccess({ isSuperAdmin: false }))
+    expect(text()).not.toContain("dataset-overrides-stub")
+  })
+
+  test("Disconnect is the last control, after the test mode settings", () => {
+    render()
+    const labels = Array.from(document.body.querySelectorAll("button")).map(
+      (candidate) => candidate.textContent ?? "",
+    )
+    const disconnectAt = labels.findIndex((label) =>
+      label.includes("metaConversions.disconnect"),
+    )
+    expect(disconnectAt).toBeGreaterThan(
+      labels.findIndex((label) => label.includes("testEvents.save")),
+    )
   })
 })

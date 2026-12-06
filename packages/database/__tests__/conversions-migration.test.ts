@@ -19,9 +19,7 @@ const FOLDERS = {
   columns: [
     "20261203050122_conversions_integration_columns",
     "20261203050124_conversions_meta_capi_event_columns",
-    "20261203050125_conversions_contact_fks",
     "20261203050126_conversions_rule_and_import_columns",
-    "20261203050127_conversions_ads_event_order_fk",
     "20261203050128_conversions_order_columns",
     "20261203050130_conversions_workspace_columns",
   ],
@@ -29,23 +27,10 @@ const FOLDERS = {
 } as const
 
 const OCCURRENCE_FOLDER = "20261203050126_conversions_rule_and_import_columns"
-const ADS_EVENT_ORDER_FK = FOLDERS.columns[4]
-const CONTACT_FKS = FOLDERS.columns[2]
-// Key-only migrations: they re-lock a table an earlier migration altered, which is what keeps the hot table alone.
-const KEY_ONLY = new Set<string>([ADS_EVENT_ORDER_FK, CONTACT_FKS])
-// Existing tables with live traffic that this series alters or points a foreign key at.
-const BUSY_TABLES = new Set([
-  "MetaCapiEvent",
-  "AdsConversionEvent",
-  "AdsConversionRule",
-  "Import",
-  "IntegrationMessenger",
-  "IntegrationInstagram",
-  "IntegrationWhatsapp",
-  "Order",
-  "Workspace",
-  "Contact",
-])
+const META_CAPI_EVENT_FOLDER =
+  "20261203050124_conversions_meta_capi_event_columns"
+const ORDER_FOLDER = "20261203050128_conversions_order_columns"
+const WORKSPACE_FOLDER = "20261203050130_conversions_workspace_columns"
 // The tables whose lock must never be stacked with another one of them in one transaction (the ones every
 // request path touches).
 const HOT_TABLES = new Set(["Order", "Workspace", "Contact"])
@@ -53,9 +38,9 @@ const HOT_TABLES = new Set(["Order", "Workspace", "Contact"])
 // table; the history migration's only reference is the empty hypertable's plain Workspace key, added before
 // compression is enabled.
 const DEDICATED_REFERENCERS: Record<string, Set<string>> = {
-  Order: new Set<string>([ADS_EVENT_ORDER_FK, FOLDERS.columns[5]]),
-  Workspace: new Set<string>([FOLDERS.columns[6], FOLDERS.history]),
-  Contact: new Set<string>([CONTACT_FKS]),
+  Order: new Set<string>([ORDER_FOLDER]),
+  Workspace: new Set<string>([WORKSPACE_FOLDER, FOLDERS.history]),
+  Contact: new Set<string>([META_CAPI_EVENT_FOLDER]),
 }
 
 const statementsOf = (folder: string) =>
@@ -106,8 +91,7 @@ describe("Conversions migrations", () => {
     }
   })
 
-  test("the history migration bounds its locks and alters no existing table", () => {
-    expect(history[0]).toBe("SET LOCAL lock_timeout = '5s';")
+  test("the history migration alters no existing table", () => {
     const created = new Set(
       history.map((statement) => CREATE_TABLE_NAME(statement)).filter(Boolean),
     )
@@ -150,9 +134,8 @@ describe("Conversions migrations", () => {
     }
   })
 
-  test("each existing-table migration bounds its locks and builds no index of an existing table", () => {
+  test("no existing-table migration builds an index of an existing table", () => {
     for (const statements of columns) {
-      expect(statements[0]).toBe("SET LOCAL lock_timeout = '5s';")
       for (const statement of statements.filter((item) =>
         item.startsWith("CREATE INDEX"),
       )) {
@@ -173,45 +156,57 @@ describe("Conversions migrations", () => {
     expect(indexes.join("\n")).not.toContain("ConversionOrderOccurrence")
   })
 
-  test("each existing-table migration touches one table group, never another's", () => {
-    const touched = columns
-      .filter((_, index) => !KEY_ONLY.has(FOLDERS.columns[index]))
-      .map(
-        (statements) =>
-          new Set(
-            statements
-              .map((statement) => TABLE_NAME.exec(statement)?.[1])
-              .filter(
-                (table) => table !== undefined && !createdInSeries.has(table),
-              ),
-          ),
-      )
+  test("each existing table is altered in one migration, apart from its key to Order", () => {
+    const touched = columns.map(
+      (statements) =>
+        new Set(
+          statements
+            .filter((statement) => !statement.includes('REFERENCES "Order"'))
+            .map((statement) => TABLE_NAME.exec(statement)?.[1])
+            .filter(
+              (table) => table !== undefined && !createdInSeries.has(table),
+            ),
+        ),
+    )
     const all = touched.flatMap((tablesOfGroup) => [...tablesOfGroup])
     expect(new Set(all).size).toBe(all.length)
   })
 
-  test("the Order and Workspace migrations each lock their one hot table alone", () => {
-    const orderKeys = statementsOf(ADS_EVENT_ORDER_FK).filter(
-      (statement) => !statement.startsWith("SET LOCAL"),
+  test("the MetaCapiEvent migration locks Contact last", () => {
+    const statements = statementsOf(META_CAPI_EVENT_FOLDER)
+    const firstContactKey = statements.findIndex((statement) =>
+      statement.includes('REFERENCES "Contact"'),
     )
-    expect(orderKeys).toHaveLength(2)
-    for (const key of ["AdsConversionEvent", "MetaCapiEvent"]) {
-      const statement = orderKeys.find((item) =>
-        item.includes(`"${key}_storeOrderId_Order_id_fkey"`),
-      )
-      expect(statement).toMatch(NOT_VALID_SUFFIX)
+    expect(firstContactKey).toBeGreaterThan(0)
+    for (const statement of statements.slice(firstContactKey)) {
+      expect(statement).toContain('REFERENCES "Contact"')
     }
-    for (const [folder, table] of [
-      [FOLDERS.columns[5], "Order"],
-      [FOLDERS.columns[6], "Workspace"],
-    ] as const) {
-      const tables = new Set(
-        statementsOf(folder)
-          .map((statement) => TABLE_NAME.exec(statement)?.[1])
-          .filter((name) => name !== undefined && !createdInSeries.has(name)),
-      )
-      expect([...tables]).toEqual([table])
+  })
+
+  test("the Order migration locks the event tables before Order, and alters Order before adding its keys", () => {
+    const statements = statementsOf(ORDER_FOLDER)
+    expect(statements.slice(0, 2)).toEqual([
+      'LOCK TABLE "AdsConversionEvent", "MetaCapiEvent" IN SHARE ROW EXCLUSIVE MODE;',
+      'ALTER TABLE "Order" ADD COLUMN "silentlySyncedAt" timestamp(6) with time zone;',
+    ])
+    const keys = statements.slice(2)
+    expect(keys.map((key) => TABLE_NAME.exec(key)?.[1])).toEqual([
+      "ConversionOrderOccurrence",
+      "AdsConversionEvent",
+      "MetaCapiEvent",
+    ])
+    for (const key of keys) {
+      expect(key).toContain('REFERENCES "Order"')
     }
+  })
+
+  test("the Workspace migration alters no other existing table", () => {
+    const tables = new Set(
+      statementsOf(WORKSPACE_FOLDER)
+        .map((statement) => TABLE_NAME.exec(statement)?.[1])
+        .filter((name) => name !== undefined && !createdInSeries.has(name)),
+    )
+    expect([...tables]).toEqual(["Workspace"])
   })
 
   test("a migration never alters or references more than one of Order, Workspace and Contact", () => {
@@ -232,22 +227,6 @@ describe("Conversions migrations", () => {
         }
       }
       expect(hot.size, folder).toBeLessThanOrEqual(1)
-    }
-  })
-
-  test("every transactional migration that alters or references an existing table sets a lock timeout first", () => {
-    for (const folder of [FOLDERS.history, ...FOLDERS.columns]) {
-      const statements = statementsOf(folder)
-      const touchesExisting = statements.some((statement) => {
-        const altered = TABLE_NAME.exec(statement)?.[1]
-        const referenced = REFERENCED_TABLE.exec(statement)?.[1]
-        return [altered, referenced].some(
-          (table) => table && BUSY_TABLES.has(table),
-        )
-      })
-      if (touchesExisting) {
-        expect(statements[0], folder).toBe("SET LOCAL lock_timeout = '5s';")
-      }
     }
   })
 

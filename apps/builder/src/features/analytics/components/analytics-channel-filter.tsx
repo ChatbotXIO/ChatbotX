@@ -14,6 +14,7 @@ import {
   type AnalyticsSectionOption,
   resolveActiveAnalyticsSection,
   sectionReadsSelectionOnServer,
+  sectionShowsSharedFilters,
 } from "../lib/analytics-sections"
 import {
   legacyAdsParsers,
@@ -56,6 +57,16 @@ export function AnalyticsChannelFilter({
   const active = resolveActiveAnalyticsSection(pathname)
   if (!active) {
     return null
+  }
+  if (!sectionShowsSharedFilters(active.section.id)) {
+    return (
+      <div className="ms-auto w-full sm:w-80">
+        <AnalyticsSectionSelect
+          canAppendUnlisted={canAppendUnlisted}
+          sections={sections}
+        />
+      </div>
+    )
   }
   const readsOnServer = sectionReadsSelectionOnServer(active.section.id)
 

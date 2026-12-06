@@ -27,12 +27,21 @@ import type {
  * A socket that ends because the user opened Zalo Web elsewhere, or a login
  * Zalo refuses, takes the account out of the active set (`needs_reauth`), so
  * no replica keeps retrying and kicking the user out. A socket that merely
- * dropped is retried with a growing pause.
+ * dropped is retried with a growing pause. An account with its own proxy
+ * gets its proxy tested at every {@link PROXY_CHECK_AFTER_FAILURES}th
+ * failure in a row; a dead proxy takes it out of the active set too
+ * (`proxy_unreachable`), until the user edits the proxy.
  */
 
 export const LEASE_TTL_SECONDS = 60
 /** Retry pauses after a dropped socket or a failed start, then the last one repeats. */
 export const RESTART_BACKOFF_MS = [5000, 30_000, 120_000, 300_000] as const
+/**
+ * Every this many consecutive failures (failed starts, dropped sockets) the
+ * account's proxy is tested. One failure can be a blip of the proxy or of
+ * Zalo; three in a row, a minute or more apart, is worth a look.
+ */
+export const PROXY_CHECK_AFTER_FAILURES = 3
 
 export type SupervisorDeps = {
   owner: string
@@ -50,6 +59,13 @@ export type SupervisorDeps = {
   ) => Promise<ZaloListenerHandle>
   /** True when the error means the stored session is dead (a QR scan is due). */
   isSessionError: (error: unknown) => boolean
+  /**
+   * Tests the account's own proxy; `null` when it has none. Optional so a
+   * test can leave it out.
+   */
+  checkProxy?: (
+    auth: ZaloPersonalListenTarget["auth"],
+  ) => Promise<{ ok: boolean } | null>
   enqueueMessage: (
     target: ZaloPersonalListenTarget,
     payload: ZaloPersonalMessagePayload,
@@ -102,12 +118,25 @@ type Held = {
 export const listenerLeaseKey = (integrationId: string): string =>
   `zalo-personal:listener:${integrationId}`
 
-/** Changes whenever the stored session does (a new QR scan re-encrypts it). */
+type StoredBlob = { iv?: unknown; tag?: unknown } | undefined
+
+const blobFingerprint = (blob: StoredBlob): string =>
+  blob ? `${String(blob.iv ?? "")}:${String(blob.tag ?? "")}` : "none"
+
+/**
+ * Changes whenever the stored session or proxy does (a new QR scan or a new
+ * proxy re-encrypts it): the socket is reopened with the new one.
+ */
 const authFingerprint = (auth: ZaloPersonalListenTarget["auth"]): string => {
-  const session = (auth as { session?: { iv?: unknown; tag?: unknown } })
-    .session
-  return `${String(session?.iv ?? "")}:${String(session?.tag ?? "")}`
+  const { session, proxy } = auth as {
+    session?: StoredBlob
+    proxy?: StoredBlob
+  }
+  return `${blobFingerprint(session)}|${blobFingerprint(proxy)}`
 }
+
+const hasProxy = (auth: ZaloPersonalListenTarget["auth"]): boolean =>
+  Boolean((auth as { proxy?: unknown }).proxy)
 
 export class ZaloPersonalListenerSupervisor {
   private readonly held = new Map<string, Held>()
@@ -167,8 +196,8 @@ export class ZaloPersonalListenerSupervisor {
         continue
       }
       if (authFingerprint(target.auth) !== held.fingerprint) {
-        // A new QR scan: restart now with the new session.
-        await this.drop(id, "session replaced by a new QR scan")
+        // A new QR scan or proxy: restart now with the new one.
+        await this.drop(id, "session or proxy changed")
         this.failures.delete(id)
         continue
       }
@@ -220,6 +249,9 @@ export class ZaloPersonalListenerSupervisor {
       (held) =>
         held.handle &&
         held.connected &&
+        // Zalo refuses the phone transfer from the server's own address: a
+        // run of an account without a proxy waits until one is set.
+        hasProxy(held.target.auth) &&
         !this.syncingHistory.has(held.target.id),
     )
     if (ready.length === 0) {
@@ -358,7 +390,7 @@ export class ZaloPersonalListenerSupervisor {
           { err: error, integrationId: target.id },
           "Zalo personal listener could not start; retrying later",
         )
-        this.backOff(target.id)
+        await this.afterFailure(target)
       })
   }
 
@@ -369,7 +401,7 @@ export class ZaloPersonalListenerSupervisor {
   ): Promise<void> {
     if (reason === "closed") {
       await this.drop(target.id, `socket closed (${code})`)
-      this.backOff(target.id)
+      await this.afterFailure(target)
       return
     }
     // "replaced": either the user opened Zalo Web, or another replica took
@@ -403,11 +435,42 @@ export class ZaloPersonalListenerSupervisor {
     }
   }
 
-  private backOff(id: string): void {
+  /**
+   * Backs off; at every {@link PROXY_CHECK_AFTER_FAILURES}th failure in a row
+   * of an account with a proxy, tests the proxy, and a dead one stops the
+   * account (`proxy_unreachable`) instead of retrying forever.
+   */
+  private async afterFailure(target: ZaloPersonalListenTarget): Promise<void> {
+    const count = this.backOff(target.id)
+    if (count % PROXY_CHECK_AFTER_FAILURES !== 0 || !this.deps.checkProxy) {
+      return
+    }
+    let result: { ok: boolean } | null
+    try {
+      result = await this.deps.checkProxy(target.auth)
+    } catch (error) {
+      this.deps.log.warn(
+        { err: error, integrationId: target.id },
+        "Testing a Zalo personal proxy failed",
+      )
+      return
+    }
+    if (result && !result.ok) {
+      this.deps.log.warn(
+        { integrationId: target.id, workspaceId: target.workspaceId },
+        "Zalo personal proxy is not working; the account waits for a new one",
+      )
+      await this.markStoppedSafely(target, "proxy_unreachable")
+    }
+  }
+
+  /** Records one more failure in a row; returns how many there are now. */
+  private backOff(id: string): number {
     const count = (this.failures.get(id)?.count ?? 0) + 1
     const pause =
       RESTART_BACKOFF_MS[Math.min(count, RESTART_BACKOFF_MS.length) - 1]
     this.failures.set(id, { count, retryAt: this.now() + pause })
+    return count
   }
 
   private async drop(

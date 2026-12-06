@@ -107,6 +107,10 @@
       "setMessengerUserPersistentMenu": "Setează meniul persistent al utilizatorului",
       "enableMessengerComposer": "Activează editorul Messenger",
       "disableMessengerComposer": "Dezactivează editorul Messenger",
+      "voice": "Voce",
+      "voiceHangUp": "Închide apelul",
+      "voiceTransferCall": "Transferă apelul",
+      "voiceTransferCallHint": "Apelul este transferat către acest număr. Nimic după această acțiune nu este rostit în apel.",
       "setMessengerPersona": "Setează persona",
       "updateMessengerContactData": "Actualizează datele contactului",
       "sendAudio": "Trimite conținut audio",
@@ -557,6 +561,9 @@
         "inboxMismatch": "Această postare aparține altei căsuțe de mesaje"
       },
       "noMatch": "Nicio postare nu corespunde căutării tale."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -2106,6 +2113,10 @@
       "title": "TikTok",
       "description": "Poate conține promoții și va fi trimisă numai utilizatorilor care au trimis mesaje botului în ultimele 24 de ore. Difuzările TikTok acceptă numai text și imagini."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personal",
+      "description": "Folosește acest tip de mesaj dacă vrei să trimiți o difuzare către contactele tale Zalo Personal."
+    },
     "flowType": {
       "flow": {
         "title": "Flux",
@@ -2269,7 +2280,9 @@
         "undo": "Anulează",
         "error": "Această trimitere nu mai poate fi modificată"
       }
-    }
+    },
+    "restrictedFilterNote": "Acest public folosește condiții pe care nu aveți permisiunea să le vedeți, deci nu îl puteți salva sau trimite. Cereți unui administrator al spațiului de lucru să îl modifice.",
+    "receiversUnavailable": "Numărul nu este disponibil"
   },
   "commentAutomation": {
     "stats": {
@@ -2588,7 +2601,6 @@
     },
     "fieldGroups": {
       "opportunity": "Oportunitate",
-      "instagram": "Instagram",
       "analytics": "Analize",
       "facebookInstagramComment": "Comentariu Facebook/Instagram",
       "broadcastWhatsapp": "Difuzare (WhatsApp)",
@@ -2665,6 +2677,31 @@
         "has": "Are",
         "hasNo": "Nu are"
       }
+    },
+    "moreValues": "+{count} în plus",
+    "valueExample": "de ex. {example}",
+    "textList": {
+      "label": "Listă de ID-uri",
+      "placeholder": "Lipiți ID-urile, câte unul pe rând sau separate prin virgulă",
+      "placeholderLines": "Lipiți ID-urile, câte unul pe rând",
+      "count": "{count, plural, one {# ID} other {# ID-uri}}",
+      "duplicates": "{count, plural, one {# duplicat eliminat} other {# duplicate eliminate}}",
+      "invalid": "{count, plural, one {# invalid} other {# invalide}}",
+      "invalidValues": "Invalide: {values}",
+      "overLimit": "Prea multe ID-uri. Limita este {max} per condiție; eliminați {extra} pentru a salva.",
+      "clearAll": "Șterge tot"
+    },
+    "identifier": {
+      "negativeHint": "Se potrivesc și contactele fără {field}."
+    },
+    "exactMatch": {
+      "invalid": "{field} nevalid.",
+      "variablesNotAllowed": "Variabilele pot fi folosite doar într-un pas Condiție dintr-un flux.",
+      "tooLong": "Prea lung. Limita este de {max} de caractere."
+    },
+    "restricted": {
+      "value": "Ascuns",
+      "label": "Nu aveți permisiunea de a vedea sau de a modifica această condiție."
     }
   },
   "fields": {
@@ -3072,10 +3109,10 @@
       "label": "ID contact"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID specific Paginii)",
+      "igsid": "IGSID (ID specific Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID de utilizator specific afacerii)",
       "zaloUserId": "ID utilizator Zalo",
       "telegramChatId": "ID chat Telegram",
       "tiktokUserId": "ID utilizator TikTok",
@@ -3554,6 +3591,14 @@
     "thisMonth": {
       "label": "Luna aceasta"
     },
+    "timeDisplayFormat": {
+      "description": "Cum sunt afișate orele pentru membri în Inbox.",
+      "label": "Format oră",
+      "options": {
+        "24-hour": "24 de ore",
+        "12-hour": "12 ore"
+      }
+    },
     "timezone": {
       "description": "Contactelor li se atribuie acest fus orar atunci când fusul lor orar este necunoscut.",
       "label": "Fus orar"
@@ -3724,7 +3769,7 @@
       "conversions": "Conversions",
       "triggersDescription": "Creează, editează și șterge declanșatoare.",
       "webhooksDescription": "Creează, editează și șterge webhook-uri.",
-      "conversionsDescription": "Trimite, importă și automatizează conversiile către platformele de reclame. Membrii cu Analize le pot vedea și ei."
+      "conversionsDescription": "Trimite, importă și automatizează conversii. Membrii cu Analize le pot vedea."
     },
     "member": {
       "label": "Membru"
@@ -4487,6 +4532,56 @@
         "duplicate": "Selecție duplicată"
       },
       "progressLabel": "Progres"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Introdu Account SID și Auth Token din Twilio Console, apoi alege numerele de conectat. Fiecare număr devine propriul inbox Voice.",
+      "loadNumbers": "Încarcă numerele",
+      "numbersLabel": "Numere de telefon",
+      "noNumbers": "Nu s-au găsit numere de telefon în acest cont Twilio.",
+      "alreadyConnected": "Deja conectat",
+      "notVoiceCapable": "Acest număr nu poate primi apeluri.",
+      "inUseWarning": "Folosit în prezent de {url}. Conectarea îl înlocuiește; deconectarea îl restaurează.",
+      "defaultReplyNote": "Apelurile rulează fluxul tău de Răspuns implicit (Setări → General). Construiește-l cu canalul Voice.",
+      "authFailed": "Twilio a respins Account SID sau Auth Token.",
+      "channelHidden": "Voice nu este disponibil pentru acest spațiu de lucru.",
+      "phoneNumber": "Număr de telefon",
+      "done": "Gata",
+      "status": {
+        "connected": "Conectat",
+        "duplicated": "Deja conectat",
+        "failed": "Eșuat"
+      },
+      "trunkNotSupported": "Acest număr este rutat printr-un SIP trunk. Detașează-l de trunk în Twilio pentru a-l conecta.",
+      "reason": {
+        "notFound": "Numărul nu a fost găsit în acest cont Twilio.",
+        "notVoiceCapable": "Acest număr nu poate primi apeluri.",
+        "trunkAttached": "Rutat printr-un SIP trunk. Detașează-l mai întâi de trunk în Twilio.",
+        "duplicated": "Deja conectat în acest spațiu de lucru sau în altul.",
+        "unknown": "Ceva nu a mers bine. Încearcă din nou."
+      },
+      "providerLabel": "Furnizor",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Introdu numerele de telefon pe care le formează apelanții (numerele LiveHub direcționate către botul tău), în format internațional. Fiecare număr devine propria căsuță Voice.",
+      "phoneNumbersLabel": "Numere de telefon",
+      "addNumber": "Adaugă număr",
+      "removeNumber": "Elimină numărul",
+      "invalidPhoneNumber": "Folosește formatul internațional, de exemplu +15551234567.",
+      "botUrlLabel": "URL-ul botului",
+      "tokenLabel": "Token de securitate",
+      "tokenShownOnce": "Copiază acest token acum. Este afișat o singură dată și nu mai poate fi citit.",
+      "tokenPrefixInfo": "Tokenul curent începe cu {prefix}",
+      "tokenRegenerated": "Token nou generat.",
+      "regenerateTitle": "Regenerezi tokenul?",
+      "regenerateWarning": "Tokenul curent încetează să funcționeze imediat. Actualizează-l în LiveHub, altfel apelurile vor eșua.",
+      "endpointTitle": "Conexiune LiveHub",
+      "stepsTitle": "Configurează LiveHub",
+      "liveHubStep1": "Deschide Bot connections și alege Add.",
+      "liveHubStep2": "Alege \"AudioCodes Bot API\" și selectează modul HTTP.",
+      "liveHubStep3": "Lipește URL-ul botului și tokenul de securitate de mai sus.",
+      "liveHubStep4": "Direcționează numerele tale către acest bot. DTMF nu necesită nicio setare."
     }
   },
   "workspace": {
@@ -4756,6 +4851,7 @@
     },
     "savedReplyTextOrImageRequired": "Adaugă text sau cel puțin o imagine",
     "imagesNotSupportedOnChannel": "{channel} nu poate trimite imagini în această conversație",
+    "voiceComposerDisabled": "Nu poți trimite mesaje într-un apel telefonic.",
     "tooManyImagesOnChannel": "{channel} poate trimite cel mult {max} imagine/imagini în această conversație",
     "savedReplyImagesRemoved": "Imaginile care nu pot fi trimise aici au fost eliminate",
     "onlyImagesAllowed": "Se pot adăuga doar imagini",
@@ -5846,7 +5942,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo nu mai acceptă această autentificare (deconectat sau expirat). Scanează un cod QR nou.",
-      "sessionReplaced": "Zalo Web a fost deschis în altă parte, așa că mesajele s-au oprit. Reconectează pentru a continua (acel Zalo Web va fi deconectat)."
+      "sessionReplaced": "Zalo Web a fost deschis în altă parte, așa că mesajele s-au oprit. Reconectează pentru a continua (acel Zalo Web va fi deconectat).",
+      "proxyUnreachable": "Proxy-ul acestui canal nu mai funcționează, așa că mesajele s-au oprit. Corectează proxy-ul pentru a relua."
     },
     "errors": {
       "generic": "A apărut o eroare. Încearcă din nou."
@@ -5908,7 +6005,7 @@
       "startAgain": "Sincronizează din nou",
       "stop": "Oprește sincronizarea",
       "close": "Închide",
-      "started": "Sincronizarea mesajelor vechi a pornit",
+      "started": "Sincronizarea mesajelor a pornit. Păstrează aplicația Zalo mereu deschisă pentru a menține conexiunea",
       "stopped": "Sincronizarea mesajelor vechi a fost oprită",
       "counts": "{contacts} contacte și {messages} mesaje importate",
       "status": {
@@ -5927,6 +6024,42 @@
         "timeout": "Telefonul nu a răspuns la timp. Deschide aplicația Zalo și încearcă din nou.",
         "transfer": "Telefonul nu a putut trimite mesajele. Încearcă din nou."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Corectează proxy-ul",
+      "title": "Proxy pentru acest cont Zalo",
+      "description": "Tot ce face acest canal pe Zalo trece prin acest proxy: primirea și trimiterea mesajelor, sincronizarea mesajelor vechi, căutări și cereri de prietenie. Folosește un proxy din Vietnam.",
+      "current": "Proxy actual: {address}",
+      "none": "Fără proxy: canalul folosește adresa serverului.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Fără proxy",
+      "urlLabel": "Adresa proxy-ului",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testează",
+      "save": "Salvează",
+      "remove": "Elimină proxy-ul",
+      "removed": "Proxy eliminat",
+      "saved": "Proxy salvat",
+      "testOk": "Zalo poate fi accesat prin acest proxy ({ms} ms).",
+      "testFirst": "Testează proxy-ul înainte de a salva.",
+      "needsRescan": "Zalo a deconectat contul după schimbarea adresei. Scanează din nou codul QR.",
+      "reasons": {
+        "invalidUrl": "Adresă de proxy invalidă. Folosește http://utilizator:parolă@IP:port.",
+        "blocked": "Această adresă este privată sau internă și nu poate fi folosită.",
+        "unreachable": "Nu răspunde nimic la această adresă. Verifică IP-ul și portul.",
+        "authFailed": "Nume de utilizator sau parolă greșite.",
+        "rejected": "Proxy-ul a refuzat conectarea la Zalo.",
+        "zaloUnreachable": "Proxy-ul nu a putut ajunge la Zalo.",
+        "timeout": "Proxy-ul nu a răspuns la timp."
+      }
+    },
+    "syncOffer": {
+      "title": "Sincronizezi mesajele vechi?",
+      "description": "Sincronizarea copiază în inbox conversațiile acestui cont din ultimele 90 de zile.",
+      "proxyNote": "Zalo permite asta doar printr-un proxy din Vietnam. Acel proxy este apoi folosit pentru toate mesajele canalului, nu doar pentru sincronizare.",
+      "skip": "Omite",
+      "sync": "Sincronizează"
     }
   },
   "telegram": {
@@ -8210,7 +8343,6 @@
   "conversions": {
     "destinations": {
       "add": "Adaugă destinație",
-      "addDescription": "Alege o destinație care nu este încă conectată.",
       "addEmpty": "Toate destinațiile sunt deja conectate.",
       "autoSendValue": "{enabled} din {total} active",
       "chips": {
@@ -8226,7 +8358,7 @@
       },
       "empty": {
         "cta": "Conectează un canal",
-        "description": "Conectează o pagină Messenger, un cont Instagram sau un număr WhatsApp pentru a raporta conversiile din reclamele tale.",
+        "description": "Conectează Messenger, Instagram sau WhatsApp pentru a raporta conversiile din reclame.",
         "title": "Încă nicio destinație"
       },
       "filteredEmpty": "Nicio destinație nu se potrivește cu aceste filtre",
@@ -8241,19 +8373,19 @@
         "addRule": "Adaugă regulă de trimitere",
         "continueSetup": "Continuă configurarea"
       },
-      "addRule": "Adaugă regulă"
+      "addRule": "Adaugă regulă",
+      "suggestion": "Sugestie:"
     },
     "disabled": {
       "expired": "Perioada ta de probă a expirat. Fă upgrade pentru a folosi aceasta.",
       "noPermission": "Nu ai permisiunea să faci asta.",
       "superAdminRequired": "Doar un administrator al spațiului de lucru poate face asta.",
-      "limitedContacts": "Accesul tău acoperă doar o parte dintre contacte. Importul cere acces la toate contactele."
+      "limitedContacts": "Importul necesită acces la toate contactele."
     },
     "disconnect": {
-      "description": "ChatbotX nu mai trimite evenimente și trimiterea automată pentru această pagină. Istoricul evenimentelor, regulile de trimitere automată și setul de date Meta se păstrează; conectează din nou pentru a relua."
+      "description": "Oprește orice trimitere, inclusiv trimiterea automată. Istoricul, regulile și setul de date Meta se păstrează."
     },
     "drawer": {
-      "autoSend": "Trimitere automată: {enabled} din {total} reguli active",
       "failed": "Eșuate",
       "lastSent": "Ultimul eveniment trimis {when}",
       "neverSent": "Niciun eveniment trimis încă",
@@ -8266,7 +8398,7 @@
         "recommended": "Recomandat"
       },
       "technical": {
-        "customTitle": "Conectează cu propriul ID de set de date și token de acces",
+        "customTitle": "Folosește propriul ID de set de date și token",
         "dataset": "ID set de date",
         "method": "Conectată prin",
         "methodChannelLogin": "Autentificarea proprie a canalului",
@@ -8279,8 +8411,7 @@
         "datasetWarning": "Evenimentele viitoare vor fi livrate în acest set de date.",
         "title": "Detalii tehnice",
         "methodFacebookLogin": "Autentificare Facebook pentru Conversions",
-        "methodCustomDataset": "ID-ul tău de set de date și token-ul de acces",
-        "testModeHint": "Modul de testare se setează în \"Editează conexiunea\", deoarece afectează toate evenimentele acestei destinații."
+        "methodCustomDataset": "ID-ul tău de set de date și token-ul de acces"
       }
     },
     "error": {
@@ -8323,7 +8454,7 @@
       },
       "empty": {
         "connect": "Conectează o destinație",
-        "description": "Trimite înapoi către Meta achizițiile și lead-urile din chaturile tale, ca reclamele tale să găsească mai mulți clienți ca ei.",
+        "description": "Raportează achiziții și lead-uri din chaturile tale, ca reclamele să găsească clienți similari.",
         "title": "Raportează rezultatele către Meta"
       },
       "filters": {
@@ -8366,7 +8497,7 @@
       "highFailureRate": "Multe evenimente au eșuat în ultimele 24 de ore.",
       "reconnect": "Permisiunea Meta a expirat. Reconectează pentru a continua trimiterea.",
       "testFailed": "Ultima trimitere de test a eșuat.",
-      "testModeOn": "Evenimentele nu sunt numărate până nu dezactivezi modul de testare."
+      "testModeOn": "Modul de testare este activ. Meta folosește în continuare aceste evenimente. Dezactivează-l după testare."
     },
     "rule": {
       "contactInfo": {
@@ -8395,11 +8526,10 @@
         "templateSent": "se trimite un mesaj șablon"
       },
       "saved": "Regulă salvată",
-      "warnings": "Salvat. {count, plural, one {# de alte reguli sau declanșatoare raportează deja același eveniment, așa că fiecare conversie poate fi trimisă de două ori.} other {# de alte reguli sau declanșatoare raportează deja același eveniment, așa că fiecare conversie poate fi trimisă de două ori.}}",
+      "warnings": "Salvat. {count, plural, one {# altă regulă sau declanșator raportează} other {# alte reguli sau declanșatoare raportează}} același eveniment, deci conversiile pot fi trimise de două ori.",
       "dialog": {
         "createTitle": "Adaugă regulă de trimitere automată",
         "editTitle": "Editează regula de trimitere automată",
-        "description": "Alege când se trimite și ce se raportează către Meta.",
         "done": "Gata"
       },
       "errors": {
@@ -8409,9 +8539,7 @@
       },
       "apply": {
         "label": "Aplică pentru",
-        "thisDestination": "Această destinație",
         "chooseDestinations": "Alege destinații",
-        "pickDestination": "Alege o destinație",
         "selected": "{count} din {max} selectate",
         "review": "Verifică",
         "confirm": "{rules, plural, one {Creează # regulă pentru # destinație} other {Creează # de reguli pentru # de destinații}}",
@@ -8424,6 +8552,8 @@
           "destinationNotConnected": "Această destinație nu este conectată.",
           "templateNotInDestination": "Un șablon al acestei reguli aparține altei destinații.",
           "invalidRule": "Această regulă nu poate fi folosită aici.",
+          "currencyRequired": "Alege o monedă pentru valoarea fixă.",
+          "currencyNotAllowed": "Elimină moneda; totalul folosește moneda comenzii.",
           "other": "Ceva nu a mers bine. Încearcă din nou această destinație."
         }
       },
@@ -8451,16 +8581,12 @@
         "frequency": {
           "label": "Cât de des",
           "oncePerDay": "O dată pe zi pentru fiecare client",
-          "everyOccurrence": "De fiecare dată când se întâmplă",
-          "oncePerDayHelp": "O conversie pe chat pe zi, indiferent de câte ori se întâmplă.",
-          "everyOccurrenceHelp": "O conversie pentru fiecare etichetă adăugată, cuvânt cheie potrivit, răspuns sau șablon trimis."
+          "everyOccurrence": "De fiecare dată când se întâmplă"
         },
-        "preview": "Această regulă va:",
-        "fixedValueInvalid": "Introdu o sumă simplă precum 19.99: doar cifre, nenegativă și nu prea mare."
+        "fixedValueInvalid": "Introdu o sumă validă, de exemplu 19.99."
       },
       "test": {
         "title": "Trimite un test",
-        "description": "Trimite un exemplu al acestei regule către Test Events din Meta, cu codul introdus. Nu se salvează nimic și nu se numără nicio conversie reală.",
         "pickContact": "Alege clientul la care se referă exemplul."
       },
       "orderStatusOptions": {
@@ -8496,22 +8622,20 @@
     "wizard": {
       "blocked": "Termină mai întâi conectarea.",
       "connect": {
-        "advanced": "Avansat: folosește propriul ID de set de date și token de acces",
         "connected": "Conectată.",
-        "notConfigured": "Administratorul platformei tale nu a configurat încă conversiile WhatsApp. Cere-i să le finalizeze.",
-        "unsupported": "Conturile Instagram conectate cu autentificarea Instagram nu pot trimite conversii. Conectează contul prin Facebook."
+        "notConfigured": "Cere administratorului platformei să configureze conversiile WhatsApp.",
+        "unsupported": "Conturile conectate cu autentificare Instagram nu pot trimite conversii. Conectează-le prin Facebook."
       },
       "description": "Configurează această destinație pas cu pas.",
       "live": {
         "on": "Live: evenimentele se numără la Meta.",
-        "testModeOn": "Modul de testare este activ, deci Meta nu numără evenimentele tale. Dezactivează-l pentru a trece live."
+        "testModeOn": "Modul de testare este activ. Meta folosește în continuare aceste evenimente. Dezactivează-l după testare."
       },
       "receiving": {
         "done": "Meta primește evenimente. Ultimul: {when}.",
-        "explain": "Evenimentele se trimit când o regulă se potrivește sau rulează un flux. Le vei vedea aici de îndată ce primul client se califică.",
+        "explain": "Evenimentele apar când un client se potrivește cu o regulă sau un flux.",
         "waiting": "Se așteaptă primul eveniment"
       },
-      "recommended": "Recomandat",
       "rules": {
         "applied": "Regulă adăugată.",
         "apply": "Aplică la această destinație",
@@ -8521,7 +8645,6 @@
         "off": "Oprită",
         "on": "Pornită",
         "others": "Reguli folosite de celelalte destinații ale tale",
-        "rejected": "Această regulă nu poate fi adăugată la această destinație.",
         "starter": "Reguli sugerate",
         "usedBy": "{count, plural, one {Folosită de # destinație} other {Folosită de # de destinații}}",
         "yours": "Reguli pentru această destinație"
@@ -8535,23 +8658,23 @@
       "test": {
         "changeContact": "Schimbă",
         "codeLabel": "Cod de test",
-        "description": "Trimite un eveniment de probă către Evenimentele de test Meta pentru a verifica conexiunea. Nu se numără nimic.",
+        "customerPlaceholder": "Alege un client",
+        "description": "Trimite către Meta un eveniment real pentru acest client. Apare și în Evenimente de test.",
         "errors": {
-          "contactNoConversation": "Acest client nu poate fi folosit pentru un test: nu a conversat cu această destinație într-un mod pe care Meta îl poate potrivi. Alege alt client.",
+          "contactNoConversation": "Meta nu poate potrivi chatul acestui client. Alege alt client.",
           "contactNotFound": "Clientul nu a fost găsit.",
           "failed": "Evenimentul de test nu a putut fi trimis. Încearcă din nou.",
           "sampleCustomerRequired": "Alege clientul cu care testezi.",
           "testEventCodeInvalid": "Folosește codul de test pe care Events Manager îl afișează la Evenimente de test."
         },
         "getCode": "Obține codul din Events Manager",
-        "noContactAccess": "Poți testa doar cu un client pe care îl poți deschide și nu ai acces la contacte. Cere cuiva cu acces la contacte să trimită testul.",
+        "noContactAccess": "Nu ai acces la contacte. Cere cuiva care are.",
         "send": "Trimite testul",
         "sent": "Test trimis. Verifică Events Manager → Evenimente de test.",
-        "skip": "Omite",
         "channelHint": {
-          "messaging": "În Events Manager → Test events, alege canalul Messaging pentru a obține acest cod.",
-          "offline": "În Events Manager → Test events, alege canalul Offline pentru a obține acest cod.",
-          "either": "În Events Manager → Test events, alege canalul Messaging pentru un client din chat sau canalul Offline pentru o vânzare în magazin."
+          "messaging": "Folosește codul canalului Messaging.",
+          "offline": "Folosește codul canalului Offline.",
+          "either": "Folosește codul Messaging pentru clienții din chat, codul Offline pentru vânzările în magazin."
         },
         "needCustomer": "Alege un client căruia să-i trimiți testul.",
         "needCode": "Introdu codul de test pentru a trimite testul."
@@ -8561,8 +8684,7 @@
     "bulk": {
       "barLabel": "Conectare în masă",
       "selected": "{count, plural, one {# destinație selectată} other {# destinații selectate}}",
-      "oneConfirmation": "Confirmi o singură dată la Facebook pentru toate.",
-      "split": "Messenger și Instagram au nevoie fiecare de o confirmare Meta. Conectează-le mai întâi pe acestea, apoi selectează-le pe celelalte.",
+      "split": "Messenger și Instagram se conectează separat. Conectează-le mai întâi.",
       "select": "Selectează {name}",
       "columnLabel": "Selectează pentru a conecta împreună",
       "connectMessenger": "{count, plural, one {Conectează # pagină Messenger} other {Conectează # pagini Messenger}}",
@@ -8571,25 +8693,19 @@
         "title": "Rezultatul conectării în masă",
         "allConnected": "{count, plural, one {# destinație conectată} other {# destinații conectate}}",
         "summary": "{connected} conectate · {failed, plural, one {# necesită atenție} other {# necesită atenție}}",
-        "failedHelp": "Cele care nu s-au conectat sunt evidențiate mai jos, cu motivul. Reîncearcă fiecare separat.",
+        "failedHelp": "Reîncearcă fiecare destinație eșuată separat.",
         "showFailed": "Arată-le",
         "dismiss": "Închide",
-        "applyPrompt": "Aplici {rules, plural, one {# regulă} other {# reguli}} folosite de celelalte destinații pentru {destinations, plural, one {# destinație tocmai conectată} other {# destinații tocmai conectate}}?",
+        "applyPrompt": "Copiezi {rules, plural, one {# regulă} other {# reguli}} de la celelalte destinații către {destinations, plural, one {# destinație nouă} other {# destinații noi}}?",
         "preview": "Previzualizează regulile",
-        "applyNote": "Destinațiile care au deja o regulă echivalentă sunt omise. Nu se creează nimic până nu aplici.",
+        "applyNote": "Regulile pe care o destinație le are deja sunt omise.",
         "apply": "{count, plural, one {Aplică pe # destinație} other {Aplică pe # destinații}}",
         "applied": "{count, plural, one {# regulă creată} other {# reguli create}}",
         "applyFailed": "{count, plural, one {# destinație nu a preluat toate regulile} other {# destinații nu au preluat toate regulile}}"
       }
     },
-    "edit": {
-      "title": "Editează destinația"
-    },
     "connect": {
-      "what": "Conectarea trimite înapoi la Meta achizițiile și lead-urile din aceste conversații, ca reclamele tale să găsească mai mulți cumpărători asemănători. Istoricul și regulile tale se păstrează.",
-      "confirmationFacebook": "Confirmi o singură dată cu Facebook.",
-      "confirmationWhatsapp": "Confirmi în fereastra pop-up WhatsApp.",
-      "confirmationAny": "Messenger și Instagram: o confirmare Facebook. WhatsApp: fereastra pop-up WhatsApp."
+      "what": "Raportează achiziții și lead-uri din aceste chaturi către Meta. Istoricul și regulile se păstrează."
     },
     "events": {
       "sendEvent": "Trimite eveniment",
@@ -8604,8 +8720,7 @@
       "matchedInStore": "Vânzare în magazin sau prin telefon",
       "filteredEmpty": "Niciun eveniment nu se potrivește cu aceste filtre.",
       "empty": {
-        "title": "Încă nu există evenimente",
-        "description": "Evenimentele apar aici când o destinație trimite unul către Meta sau Google."
+        "title": "Încă nu există evenimente"
       },
       "filters": {
         "title": "Filtre",
@@ -8646,7 +8761,7 @@
         "noAccount": "Nu este configurat niciun cont Google Ads care să îl primească."
       },
       "actions": {
-        "retried": "Se reîncearcă. Starea se actualizează într-o clipă.",
+        "retried": "Se reîncearcă…",
         "resend": "Trimite ca eveniment nou",
         "resendConfirm": "Trimite ca eveniment nou",
         "resendWarning": "Meta poate număra încă o conversie. Folosește doar dacă clientul chiar a făcut-o din nou.",
@@ -8654,12 +8769,12 @@
         "refusals": {
           "notFound": "Acest eveniment nu mai există.",
           "notRetryable": "Acest eveniment nu poate fi reîncercat acum. Reîncarcă pagina și încearcă din nou.",
-          "orderEventSentAgain": "Evenimentul acestei comenzi a fost retrimis de un eveniment mai nou, așa că acesta rămâne doar în istoric.",
-          "resentAsCopy": "Acest eveniment a fost deja retrimis ca eveniment nou, deci nu poate fi reîncercat. Deschide copia din cronologia evenimentului.",
+          "orderEventSentAgain": "Un eveniment mai nou a raportat deja această comandă.",
+          "resentAsCopy": "Deja retrimis ca eveniment nou. Deschide-l din cronologie.",
           "stillSending": "Acest eveniment încă se trimite.",
           "testEvent": "Un eveniment de test nu poate fi retrimis.",
           "tooOld": "Meta nu mai acceptă un eveniment atât de vechi.",
-          "contactNotAccessible": "Nu ai acces la clientul acestui eveniment, deci nu îl poți reîncerca sau retrimite. Cere unui administrator al spațiului de lucru acces la contacte.",
+          "contactNotAccessible": "Nu ai acces la acest client. Cere unui administrator al spațiului de lucru.",
           "assignedContactsOnly": "Membrii limitați la contactele atribuite nu pot retrimite evenimente din magazin."
         }
       },
@@ -8690,7 +8805,7 @@
           "attempts": "Încercări",
           "errorCode": "Eroare salvată"
         },
-        "testNotice": "A fost o trimitere de test, deci nu se numără. Dacă nu ai vrut să trimiți teste, verifică modul test al destinației.",
+        "testNotice": "Trimitere de test: exclusă din aceste totaluri, dar Meta o poate folosi în continuare.",
         "checkTestMode": "Verifică modul test",
         "importRow": "Rândul {row}",
         "productLine": "{id} × {quantity} · {price}",
@@ -8710,14 +8825,12 @@
       "customer": {
         "kind": "Tip de client",
         "chat": "Client din chat",
-        "chatHelp": "Caută un client care a vorbit cu tine. Evenimentul trece prin ultima lui conversație.",
-        "inStoreHelp": "Pentru un client care nu a vorbit cu tine. Alege destinația și dă un telefon sau un e-mail.",
         "destination": "Destinație",
         "phone": "Telefon",
         "email": "E-mail",
-        "hashed": "Telefonul și e-mailul sunt hash-uite înainte să părăsească ChatbotX.",
-        "noConversation": "Acest client nu are încă nicio conversație, deci nu are pe unde să se trimită.",
-        "otherDestination": "Acest client vorbește cu o altă destinație decât cea din care ai deschis aceasta.",
+        "hashed": "Introdu telefon sau e-mail. Ambele sunt criptate prin hash înainte de trimitere.",
+        "noConversation": "Acest client nu are încă nicio conversație.",
+        "otherDestination": "Acest client discută cu altă destinație.",
         "notConnected": "Această destinație nu este conectată și nu poate trimite încă evenimente.",
         "loadFailed": "Conversația acestui client nu a putut fi încărcată.",
         "destinationPlaceholder": "Alege destinația",
@@ -8731,10 +8844,10 @@
         "pickOrder": "Alege o comandă a clientului",
         "fromOrder": "Valoarea și produsele vin din comanda nr. {number}.",
         "currency": "Monedă",
-        "leadIdentifier": "Meta asociază un lead după telefonul sau e-mailul clientului: dă cel puțin unul.",
+        "leadIdentifier": "Introdu telefon sau e-mail ca Meta să potrivească lead-ul.",
         "when": "Când s-a întâmplat",
-        "whenHelp": "Lasă gol pentru acum. Meta acceptă vânzări în magazin vechi de până la {days} zile.",
-        "chatWindow": "Lasă gol pentru a folosi ora curentă (sau ora stării comenzii, când alegi o comandă). Meta acceptă evenimente de chat vechi de cel mult {days} zile.",
+        "whenHelp": "Gol înseamnă acum. Până la {days} zile în urmă.",
+        "chatWindow": "Gol înseamnă acum sau ora stării comenzii. Până la {days} zile în urmă.",
         "moreDetails": "Mai multe detalii pentru Meta",
         "actionSource": "Meta va primi asta ca: {source}.",
         "orderNumber": "Numărul comenzii (opțional)",
@@ -8751,15 +8864,14 @@
         "checkAgain": "Verifică din nou",
         "testCode": "Cod de test (din Meta Events Manager)",
         "sendTest": "Trimite test",
-        "testHelp": "Un test trimite chiar acest eveniment doar către evenimentele de test ale Meta și nu este numărat. Codul se folosește o dată și nu este salvat niciodată.",
         "whenNow": "Acum",
         "whenFromOrder": "Când comanda a ajuns la această stare"
       },
       "result": {
         "sent": "Trimis către Meta.",
         "testSent": "Test trimis. Caută-l în Evenimente de test din Events Manager.",
-        "replayed": "Acest eveniment fusese deja trimis, deci nu s-a trimis nimic nou.",
-        "alreadySent": "Evenimentul acestei comenzi a fost deja trimis către această destinație, deci nu s-a trimis nimic nou.",
+        "replayed": "Deja trimis. Nu s-a trimis nimic nou.",
+        "alreadySent": "Evenimentul acestei comenzi a fost deja trimis aici. Nu s-a trimis nimic nou.",
         "queued": "În coadă. Va fi trimis către Meta în scurt timp.",
         "viewEvent": "Vezi evenimentul"
       },
@@ -8774,7 +8886,7 @@
         "rateLimited": "Prea multe trimiteri într-un timp scurt. Așteaptă puțin și încearcă din nou.",
         "testEventFailed": "Meta nu a acceptat evenimentul de test. Verifică codul de test și încearcă din nou.",
         "valueInvalid": "Introdu o valoare mai mare decât zero.",
-        "orderNumberNotAllowed": "Nu ai acces la comenzi, deci o comandă nu poate fi raportată. Cere unui administrator sau introdu singur valoarea.",
+        "orderNumberNotAllowed": "Nu ai acces la comenzi. Introdu valoarea tu.",
         "noClickId": "Nu se poate trimite: acest client nu a venit dintr-o reclamă și nu are telefon sau e-mail pentru potrivire."
       }
     },
@@ -8785,13 +8897,13 @@
     },
     "autoSend": {
       "title": "Trimitere automată",
-      "eligibility": "Se trimite automat doar dacă acest client a venit dintr-o reclamă Meta.",
+      "eligibility": "Trimite doar pentru clienții veniți dintr-o reclamă Meta.",
       "allDestinations": "Toate destinațiile",
       "filterLabel": "Arată regulile pentru",
       "filteredEmpty": "Această destinație nu are încă reguli",
       "empty": {
         "title": "Încă nicio regulă de trimitere automată",
-        "description": "O regulă raportează singură o conversie către Meta, de exemplu când o comandă este plătită. Adaugă prima regulă pentru a începe."
+        "description": "De exemplu, trimite un Purchase când o comandă este plătită."
       },
       "toggle": "Regulă activată sau dezactivată",
       "menu": "Acțiuni pentru regulă",
@@ -8812,17 +8924,17 @@
       "editedByUnknown": "Ultima modificare de —"
     },
     "imports": {
-      "description": "Raportează vânzări sau lead-uri din trecut dintr-o foaie de calcul. Fiecare rând devine un eveniment.",
+      "description": "Importă vânzări sau lead-uri anterioare, un eveniment pe rând.",
       "new": "Import nou",
       "details": "Detalii",
       "page": "Pagina {page} din {total}",
       "progress": "{processed} / {total} rânduri",
-      "started": "Importul a început. Urmărește-l în listă.",
+      "started": "Import pornit.",
       "start": "Începe importul",
       "previewButton": "Previzualizare",
       "empty": {
         "title": "Încă niciun import",
-        "description": "Încarcă un fișier CSV sau Excel cu vânzările tale ca să le trimiți către Meta. Vezi mai întâi o previzualizare și nu se trimite nimic până nu începi."
+        "description": "Vezi o previzualizare înainte de orice trimitere."
       },
       "steps": {
         "file": "Fișier",
@@ -8860,21 +8972,18 @@
         "eventId": "ID eveniment"
       },
       "fieldHints": {
-        "eventTime": "Data și ora vânzării sau a lead-ului.",
         "eventName": "De exemplu purchase sau lead.",
-        "customer": "Folosit pentru a găsi clientul. Este necesar telefonul, e-mailul sau ID-ul clientului.",
+        "customer": "Telefon, e-mail sau ID client: cel puțin unul.",
         "psid": "Se potrivește cu clienții care au discutat cu această destinație.",
-        "value": "Cât a valorat vânzarea.",
         "currency": "Lasă gol pentru a folosi moneda magazinului.",
-        "orderNumber": "Opțional. Numărul afișat în lista ta de comenzi: suma, produsele și ora comenzii sunt preluate de acolo.",
+        "orderNumber": "Opțional. Completează suma, produsele și ora din comandă.",
         "orderId": "Opțional. Orice ID propriu pentru comandă.",
         "eventId": "Opțional. Îți permite să încarci din nou același fișier fără să trimiți de două ori."
       },
       "map": {
-        "description": "Spune-ne ce reprezintă fiecare coloană din fișier. Coloanele cu un nume cunoscut sunt deja alese.",
+        "description": "Potrivește coloanele. Cele recunoscute sunt deja alese.",
         "noColumn": "Nu este în fișierul meu",
         "defaultEvent": "Eveniment pentru fiecare rând",
-        "defaultEventHint": "Fișierul tău nu are coloană de eveniment, așa că fiecare rând este trimis ca acest eveniment.",
         "defaultCurrency": "Moneda pentru rândurile fără monedă",
         "storeCurrency": "Moneda magazinului",
         "allowDuplicates": "Trimite rândurile fără ID de eveniment sau ID de comandă",
@@ -8893,8 +9002,7 @@
         "checking": "Se verifică fișierul...",
         "failed": "Previzualizarea nu a putut fi finalizată.",
         "summary": "{total} rânduri citite. {sent} ar fi trimise.",
-        "inStoreNote": "Rândurile cu un telefon sau un e-mail care nu corespunde unui client din chat ar fi trimise ca vânzări în magazin.",
-        "nothingSent": "A fost doar o previzualizare: nu s-a salvat și nu s-a trimis nimic.",
+        "nothingSent": "Doar previzualizare: nu s-a trimis nimic.",
         "nothingToSend": "Niciun rând din acest fișier nu poate fi trimis."
       },
       "reasons": {
@@ -8915,10 +9023,10 @@
         "titlePartial": "Primele {shown} din {total} rânduri care nu au putut fi folosite"
       },
       "detail": {
-        "byReason": "Ce s-a întâmplat cu rândurile",
-        "inStoreNote": "Un rând cu telefon sau e-mail, dar fără un client potrivit din chat, este trimis ca vânzare în magazin, în loc să fie lăsat deoparte.",
+        "byReason": "Rezultate pe rânduri",
+        "inStoreNote": "Telefoanele și e-mailurile fără client potrivit din chat contează ca vânzări în magazin.",
         "downloadErrors": "Descarcă aceste rânduri ({count})",
-        "viewEvents": "Vezi evenimentele acestui import",
+        "viewEvents": "Vezi evenimentele importate",
         "errorsLimited": "Fișierul listează primele {shown} din {total} rânduri care nu au putut fi folosite."
       },
       "stop": {
@@ -8939,8 +9047,7 @@
       },
       "sample": {
         "title": "Testează cu un rând",
-        "description": "Trimite un rând din fișier (primul dintre primele {scanned} care poate fi importat) la Evenimentele de test Meta cu codul tău de test. Nu se salvează nimic și nu se numără ca o conversie reală.",
-        "button": "Trimite 1 rând de probă ca test",
+        "button": "Trimite rând de test",
         "sent": "Rândul {row} a fost trimis la Evenimente de test ca {event} ({matched}).",
         "rowRefused": "Niciunul dintre primele {scanned} rânduri nu poate fi trimis. Rândul {row}: {reason}",
         "matchedChat": "un client din chat",
@@ -8960,7 +9067,7 @@
         "destinationGone": "Destinația nu mai există.",
         "destinationNotConnected": "API-ul Conversions nu este conectat pentru această destinație.",
         "importFailed": "Importul a eșuat. Încearcă din nou sau contactează asistența.",
-        "importTooManyRows": "Fișierul are mai multe rânduri decât acceptă un import și s-a oprit la limită. Nimic peste limită nu a fost importat; împarte fișierul și importă restul."
+        "importTooManyRows": "Oprit la limita de rânduri. Împarte fișierul și importă rândurile rămase."
       },
       "errorCodes": {
         "rowNoCustomer": "Acest rând nu are telefon, e-mail sau ID de client.",
@@ -8995,23 +9102,21 @@
       }
     },
     "otherSources": {
-      "description": "Alte moduri prin care evenimentele ajung la Meta. Nu au nevoie de o regulă aici.",
       "sentLately": "trimise în {days} zile",
-      "manual": "Trimite un eveniment din Evenimente sau din chatul unui client, pentru o vânzare pe care vrei s-o raportezi tu.",
-      "flow": "Adaugă un pas Meta într-un flux. Evenimentul este trimis când un client ajunge la acel pas.",
-      "trigger": "Adaugă o acțiune Meta la un declanșator. Evenimentul este trimis ori de câte ori rulează declanșatorul."
+      "manual": "Raportează tu o vânzare din Evenimente sau din chatul unui client.",
+      "flow": "Trimis când un client ajunge la pasul Meta al unui flux.",
+      "trigger": "Trimis când rulează un declanșator cu acțiune Meta."
     },
     "settings": {
       "title": "Setări pentru conversii",
-      "description": "Alege cum este numărată o comandă atunci când ar putea-o raporta mai multe moduri.",
       "saved": "Setare salvată",
       "oncePerOrder": {
         "title": "O dată pe comandă",
-        "help": "Fiecare eveniment al comenzii, precum expediată, este raportat o singură dată, indiferent cum este trimis. Cea mai bună variantă pentru a nu număra o vânzare de două ori."
+        "help": "Fiecare eveniment de comandă este raportat o dată, indiferent cum este trimis."
       },
       "perSource": {
         "title": "O dată pentru fiecare mod de trimitere",
-        "help": "Trimiterea automată, trimiterile manuale și importurile raportează fiecare comanda separat, deci o comandă poate fi numărată de mai multe ori."
+        "help": "Trimiterea automată, trimiterea manuală și importurile raportează separat, deci o comandă poate fi numărată de mai multe ori."
       }
     }
   },
@@ -9530,6 +9635,71 @@
     "unavailableDescription": "Acest spațiu de lucru nu mai este disponibil.",
     "unavailableTitle": "Dezabonare indisponibilă."
   },
+  "accountApiTokens": {
+    "title": "Token-uri API pentru toate spațiile",
+    "description": "Token-uri la nivel de cont pentru agenții și automatizări. Un token poate crea spații și emite linkuri de conectare pentru toate spațiile pe care le deții.",
+    "hint": "Un token acționează în numele tău în spațiile pe care le deții, limitat la permisiunile alese. Se afișează o singură dată; păstrează-l în siguranță.",
+    "createDialogTitle": "Creează token API de cont",
+    "createDialogDescription": "Alege exact ce poate face acest token. Acordă acces la date, redenumire și ștergere doar când este nevoie.",
+    "namePlaceholder": "ex. Onboarding agenție",
+    "scopesLabel": "Permisiuni",
+    "lastUsed": "Ultima utilizare",
+    "never": "Niciodată",
+    "empty": "Încă nu există token-uri API de cont.",
+    "featureName": "Token API de cont",
+    "scopes": {
+      "provision": "Creează și listează spații",
+      "connectLinks": "Gestionează linkurile de conectare",
+      "rename": "Redenumește spații",
+      "delete": "Șterge spații",
+      "workspaceData": "Accesează datele spațiului (inbox, contacte, fluxuri…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "Link de conectare",
+    "title": "Creează un link de conectare",
+    "description": "Trimite acest link proprietarului unui cont. Îl autorizează fără autentificare, iar contul ajunge în acest spațiu.",
+    "providerLabel": "Tip de cont",
+    "expiresLabel": "Link valabil",
+    "days": "{count, plural, one {# zi} other {# zile}}",
+    "create": "Creează link",
+    "linkLabel": "Link de conectare",
+    "shownOnce": "Se afișează o singură dată — copiază-l acum. Expiră pe {date}.",
+    "copy": "Copiază linkul",
+    "done": "Gata",
+    "viaFacebook": "{provider} (prin Facebook)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "Conectează-ți contul {provider}",
+    "landingDescription": "Ai fost invitat să conectezi contul tău {provider} la {workspace}. Te vei autentifica cu {provider} și vei aproba accesul; nu ai nevoie de un cont aici.",
+    "resumeDescription": "Conexiunea {provider} este deja în curs. Continuă de unde ai rămas.",
+    "continueButton": "Continuă cu {provider}",
+    "startFailed": "Conexiunea nu a putut fi pornită. Încearcă din nou sau cere un link nou.",
+    "rateLimitedTitle": "Prea multe încercări",
+    "rateLimitedDescription": "Așteaptă puțin și încearcă din nou.",
+    "doneTitle": "Conectat!",
+    "doneDescription": "Contul tău este conectat. Poți închide această fereastră.",
+    "revokedTitle": "Acest link a fost anulat",
+    "revokedDescription": "Persoana care ți-a trimis linkul l-a anulat. Cere unul nou.",
+    "expiredTitle": "Acest link a expirat",
+    "expiredDescription": "Cere un link nou persoanei care ți l-a trimis.",
+    "invalidTitle": "Acest link nu mai este valid",
+    "invalidDescription": "Linkul este invalid sau a fost deja folosit.",
+    "pickTitle": "Alege contul tău {provider}",
+    "pickDescription": "Alege contul pe care vrei să îl conectezi. Cu acest link se poate conecta un singur cont.",
+    "processingTitle": "Se finalizează…",
+    "processingDescription": "Pagina se actualizează automat. O poți închide după ce apare că ești conectat.",
+    "failedTitle": "Conectarea a eșuat",
+    "failedDescription": "A apărut o problemă la conectare. Încearcă din nou.",
+    "scopeMissingTitle": "Lipsesc permisiuni",
+    "scopeMissingDescription": "Unele permisiuni cerute nu au fost aprobate. Încearcă din nou și aprobă-le pe toate.",
+    "tryAgain": "Încearcă din nou",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -9882,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Trimite evenimente de conversie din conversațiile Messenger, Instagram și WhatsApp către Meta.",
-    "datasetId": "ID set de date",
     "reconnect": "Reconectează permisiunile",
     "connectViaFacebook": "Conectează prin Facebook",
     "unsupportedExplanation": "Acest cont Instagram a fost conectat cu Instagram Business Login. Conectează contul prin Facebook pentru a folosi Meta Conversions API.",
@@ -9896,12 +10065,6 @@
       "unsupported": "Neacceptat",
       "notConnected": "Neconectat",
       "reconnect": "Este necesară reconectarea"
-    },
-    "statusDescriptions": {
-      "ready": "Evenimentele Conversions API ale acestei integrări sunt trimise către Meta.",
-      "unsupported": "Meta Conversions API pentru Instagram necesită un cont conectat prin Facebook Login for Business.",
-      "notConnected": "Conversions API este un instrument Meta Business care îți permite să partajezi date cu Meta pentru a îmbunătăți performanța anunțurilor.",
-      "reconnect": "Permisiunea Conversions API a expirat, deci evenimentele sunt în pauză. Datasetul și setările de test sunt păstrate; reconectează-te pentru a relua trimiterea."
     },
     "errors": {
       "reconnect": "Reconectarea Meta CAPI nu a putut fi pornită.",
@@ -10038,20 +10201,20 @@
     },
     "testEvents": {
       "title": "Evenimente de test",
-      "description": "Lipește test_event_code din Events Manager → Test events. Cât timp este setat, fiecare eveniment de pe acest canal este direcționat către vizualizarea Test events cu payload-ul complet (valoare, monedă, ID-uri de conținut) și nu este contorizat în rapoarte. Șterge-l când ai terminat.",
+      "description": "Lipește un cod din Managerul de evenimente → Evenimente de test. Fiecare eveniment îl include până îl ștergi, iar Meta le folosește în continuare. Șterge-l după testare.",
       "codeLabel": "Cod eveniment de test",
       "codePlaceholder": "ex. TEST12345",
       "save": "Salvează codul",
       "clear": "Șterge",
       "saved": "Codul evenimentului de test a fost salvat.",
-      "cleared": "Codul evenimentului de test a fost șters. Evenimentele sunt din nou live.",
+      "cleared": "Codul de test a fost șters. Evenimentele viitoare vor fi trimise fără el.",
       "send": "Trimite eveniment de test",
       "sent": "Eveniment de test trimis. Apare în Test events din Events Manager în cel mult un minut.",
       "sendHint": "Trimite un Purchase exemplu (100 USD) către un ID de mesagerie introdus de tine. Nu se folosește niciun contact salvat.",
-      "activeNotice": "Modul de test este activ: evenimentele de pe acest canal nu sunt contorizate în rapoarte până când codul este șters.",
+      "activeNotice": "Modul de testare este activ. Meta folosește în continuare aceste evenimente. Dezactivează-l după testare.",
       "openTestEvents": "Deschide Test events",
       "dialogTitle": "Trimite eveniment de test",
-      "dialogDescription": "Un Purchase exemplu (100 USD) este trimis cu codul tău de eveniment de test. Lipește ID-ul de mesagerie exemplu din Events Manager → Test events → Messaging → Graph API Explorer, astfel încât nimic să nu fie atribuit unui contact real.",
+      "dialogDescription": "Trimite un exemplu de achiziție (100 USD) către Meta. Apare în Evenimente de test, iar Meta îl poate folosi.",
       "messagingIdLabel": {
         "messenger": "ID contact (page_scoped_user_id)",
         "instagram": "ID contact (ig_sid)",
@@ -10061,7 +10224,7 @@
       "messagingIdHint": "Doar litere, cifre, cratime și liniuțe de subliniere (max. 512).",
       "cancel": "Anulează",
       "confirmSend": "Trimite",
-      "confirmOnDescription": "Evenimentele acestei destinații nu se vor număra până când dezactivezi modul de testare."
+      "confirmOnDescription": "Fiecare eveniment va include codul de test. Meta le folosește în continuare. Dezactivează modul de testare după testare."
     },
     "connect": {
       "button": "Conectează Conversions API",
@@ -10091,7 +10254,7 @@
       "identifierLabel": "E-mail sau telefon",
       "currencyLabel": "Monedă",
       "testMode": "Modul de testare este activ: evenimentele ajung în Events Manager → Evenimente de test, nu la reclamele tale.",
-      "noPermission": "Ai nevoie de permisiunea Conversii pentru a trimite semnale. Roagă un administrator al spațiului de lucru să o activeze pentru tine.",
+      "noPermission": "Cere unui administrator al spațiului de lucru permisiunea Conversii pentru a trimite semnale.",
       "loadFailed": "Starea Conversions API nu a putut fi încărcată.",
       "sendFailed": "Semnalul nu a putut fi trimis. Încearcă din nou.",
       "openErrorLog": "Deschide jurnalul de erori",
@@ -10133,7 +10296,6 @@
       }
     },
     "summary": {
-      "managed": "Setările Conversions API se gestionează în Conversions.",
       "manage": "Gestionează în Conversions",
       "noAccess": "Ai nevoie de acces la Conversions pentru a gestiona aceste setări."
     }
@@ -11577,8 +11739,7 @@
       "finish": "Încheie",
       "resetPoints": "Resetează punctele",
       "triggerRewards": "Trimite recompensele",
-      "viewParticipants": "Vezi participanții",
-      "copyLink": "Copiază linkul public"
+      "viewParticipants": "Vezi participanții"
     },
     "confirm": {
       "publishTitle": "Publici acest clasament?",
@@ -15685,6 +15846,37 @@
       "title": "Elimini „{name}”?",
       "description": "Este eliminat imediat din AI și nu poate fi anulat.",
       "confirm": "Elimină"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Link scurt",
+    "fullLink": "Link complet",
+    "copyShortLink": "Copiază linkul scurt",
+    "copyFullLink": "Copiază linkul complet",
+    "hint": "Linkurile scurte sunt potrivite pentru mesajele text. Linkul complet conține tokenul în sine: folosește-l acolo unde tokenul trebuie să încheie URL-ul, de exemplu la un buton dintr-un șablon Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Formatarea textului",
+    "moreStyles": "Mai multe formatări",
+    "formattingNotShown": "{channel} nu afișează această formatare",
+    "styles": {
+      "bold": "Aldin",
+      "italic": "Cursiv",
+      "strikethrough": "Tăiat",
+      "inlineCode": "Cod",
+      "monospace": "Monospațiat",
+      "quote": "Citat",
+      "bulletList": "Listă cu buline",
+      "numberedList": "Listă numerotată"
+    },
+    "guide": {
+      "title": "Ghid de formatare",
+      "description": "Tastează simbolurile în jurul textului sau folosește butoanele. Variabilele nu sunt modificate niciodată.",
+      "sample": "text"
+    },
+    "notes": {
+      "some": "{channel}: doar {styles}",
+      "none": "{channel} afișează simbolurile ca atare"
     }
   }
 }

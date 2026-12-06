@@ -17,7 +17,7 @@ rules, flow and trigger Meta steps, manual signals, order de-dup ledger) and
 |---|---|---|
 | Overview | `/conversions` | Status strip (destinations by state), **Needs attention** (only real event loss), **Worth connecting** (destinations with ad customers but no Conversions API; tick several to connect them in one go), results (events by status, purchases, leads, value per currency against the previous period, daily series, breakdown by event and by source). A part that could not be read is left out and reported, never shown as zero. |
 | Events | `/conversions/events` | One list of every platform's events, newest first: sent by hand, by Auto send rules, flows, triggers, imports or the API, plus Google Ads conversions. Search by customer name, email, phone or order number; filters for destination, event, source, status, import, rule and range. A row opens a detail with the order lines, the stored error text, the import row, the copies a resend made and the Retry / Send as new actions that are open for it. |
-| Destinations | `/conversions/destinations` | Every place conversions go (Pages, Instagram accounts, WhatsApp numbers, Google Ads) with a plain state, the setup step it is stuck on and how to fix it, events sent and failed, Auto send rules and ad customers. Add a destination with the 5-step wizard (Facebook login, or "Advanced": paste a dataset ID and access token); open a destination for its drawer (setup steps, test event, Technical details, disconnect). Bulk connect: one Facebook confirmation per channel type (Messenger or Instagram, up to 50 at once); WhatsApp is connected one number at a time. |
+| Destinations | `/conversions/destinations` | Every place conversions go (Pages, Instagram accounts, WhatsApp numbers, Google Ads) with a plain state, the setup step it is stuck on and how to fix it, events sent and failed, Auto send rules and ad customers. Add a destination with the 5-step wizard (Facebook login, or "Advanced": paste a dataset ID and access token); open a destination for its drawer (status, figures, setup steps, Auto send rules) and **Edit connection** for everything about the connection, in one place: dataset, how it is connected and who changed it last, Events Manager, reconnect, another dataset ID or your own dataset and token, Page-wide test mode and, last, Disconnect. Bulk connect: one Facebook confirmation per channel type (Messenger or Instagram, up to 50 at once); WhatsApp is connected one number at a time. |
 | Sources | `/conversions/sources` | Where conversions come from: **Auto send rules** (create, edit, enable, delete with a confirm, apply to several destinations, suggestions from the rules your other destinations use, send a test), **Imports** (upload wizard with a preview that sends nothing, a sample row to Meta Test events, history, detail, stop) and the order de-dup setting, plus links to the flow and trigger Meta steps and the contact API. |
 
 The old hidden pages `/dashboard/ads/conversion-events` and
@@ -28,6 +28,33 @@ Existing per-channel Conversions API setups carry over unchanged: nobody sets
 anything up again. The integration's Ads tab now shows a compact status card
 with "Manage in Conversions", and the Facebook login return path goes back to
 Conversions.
+
+## Test events and reporting
+
+A test code is not a sandbox switch. We send `test_event_code` at the top
+level of the same Meta `/events` request. Meta receives the event for real,
+shows it in Test events, and may use it for targeting and ad measurement.
+Use codes only for testing and remove them before production sends, as
+[Meta's Test Events guidance](https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api#testEvents)
+requires.
+
+Page-wide test mode adds the stored `capiTestEventCode` to every send. Its
+`testModeOn` reason maps to `setupNotFinished`, with a visible **Turn off test
+mode** action. It does not by itself put a destination in **Needs attention**.
+Connection and delivery failures still take precedence. The destination SQL
+classification mirrors the reason map, so Overview counts, Destinations
+filters and setup steps agree.
+
+ChatbotX excludes history rows marked `isTest` from its Overview totals,
+Events summary statistics, daily rollups, and production last-sent facts.
+Those rows remain visible in event history with a test notice. One-off test
+sends do not write event history. These are ChatbotX reporting choices, not
+claims about Meta's measurement.
+
+A customer selected for **Send test** is sent to Meta for real, including
+sample event values where the test uses them. The pre-send warning explains
+that this may affect ad measurement; it does not promise that the customer
+is unaffected. Use the preview or `dryRun` to check without sending anything.
 
 ## Permissions
 
@@ -161,7 +188,7 @@ in `apps/builder/src/features/conversions/api/{public,public-imports}.ts`,
 |---|---|---|
 | `conversions.getOverview` | `GET /conversions/overview` | `from`, `to` (default last 30 days, 13 months back at most), `platform`, `destinationKeys[]` (at most 50), `event`, `source`. Errors: `invalidRange`, `rangeTooOld`, `destinationNotFound`. A part that failed is reported in `sources` with `status: error`. |
 | `conversionSettings.get` / `.update` | `GET` / `PATCH /conversions/settings` | `orderEventDedup`. Events sent before the change are not re-examined. |
-| `conversionDestinations.list` | `GET /conversion-destinations` | Filters `classification`, `platform`, `channel`, `hasAdCustomers`, `connected`, `search`, `sort` (`adCustomers`), keyset `cursor`, `limit` (default 30, max 50). Needs-attention first. Each item carries `destinationKey` and the channel integration `id`. Errors: `invalidCursor`, `cursorFilterMismatch`. |
+| `conversionDestinations.list` | `GET /conversion-destinations` | Filters `classification`, `platform`, `channel`, `hasAdCustomers`, `connected=true` (only connected, supported Meta destinations), `search`, `sort` (`adCustomers`), keyset `cursor`, `limit` (default 30, max 50). `connected=false` is invalid. Needs-attention first. Each item carries `destinationKey` and the channel integration `id`. Errors: `invalidCursor`, `cursorFilterMismatch`. |
 | `conversionDestinations.get` | `GET /conversion-destinations/{destinationKey}` | Setup steps, counts, rules, `details` (dataset id, connection method, settings time, last editor, test mode). 404 `destinationNotFound` for a destination that no longer exists, such as `meta:{channel}:integration:{id}`; its events are still listed. |
 | `conversionEvents.list` | `GET /conversion-events` | Filters `platform`, `destinationKey`, `destinationKeys[]` (at most 50), `event` (`custom` lists every free-named event), `source`, `status`, `importId`, `ruleId`, `search`, `from`, `to`, `limit` (default 30, max 100), `cursor`. Errors: `invalidRange`, `rangeTooOld`, `invalidCursor`, `cursorFilterMismatch` (422: same filters), `searchTooShort` (3 characters; a whole order number may be shorter), `searchTooBroad` (more than 200 matching contacts), `destinationNotFound`. Items carry no email or phone. |
 | `conversionEvents.get` | `GET /conversion-events/{id}` | Ids start `mc_` (Meta), `ac_` (Auto send) or `ga_` (Google Ads). Detail adds `products`, `errorCode` (the stable failure code, same as `failure.code`; never the provider's error text), `importRow`, `createdAt`, `conversationId`, `resentAs` and `actions` (retry and resend open now, with the `reason` when not). Errors: `invalidEventId` (a malformed id, or one outside the Postgres bigint range: checked once with `isBigintId`, so it never reaches the database), `eventNotFound`. `actions.*.reason` is `contactNotAccessible` in the builder when the member's contact scope does not include the event's customer. |
@@ -170,9 +197,9 @@ in `apps/builder/src/features/conversions/api/{public,public-imports}.ts`,
 
 | Operation | Route | Notes |
 |---|---|---|
-| `conversionEvents.send` | `POST /conversion-events` | Up to 100 events per call (`MAX_OFFLINE_EVENTS_PER_CALL`): `event` (`purchase`, `lead`, `orderCreated`, `orderShipped`, `orderDelivered`, `orderCanceled`, `orderReturned`, `custom` + `customName`), a `customer` (plain email and/or phone, or an existing `contact`), and either `orderNumber` or `value` / `currency` / `products`. `occurredAt` defaults to now (or the order's time for an `orderNumber`) and reaches back 62 days for an in-store sale, 7 for a chat customer (`eventTooOld`, `eventInFuture`). One result per event (`created`, `replayed`, `rejected`, `alreadySent`): a bad event never fails the others. `dryRun` and `testEventCode` (Meta Test Events only, at most 10 events, `testBatchTooLarge`) reserve nothing. Whole-request errors: `destinationRequired`, `destinationNotFound`, `destinationNotConnected`, `testBatchTooLarge`, `testEventFailed`, `dryRunNotIdempotent`, `testNotIdempotent`, plus the shared idempotency errors. `confirm_outbound`. |
+| `conversionEvents.send` | `POST /conversion-events` | Up to 100 events per call (`MAX_OFFLINE_EVENTS_PER_CALL`): `event` (`purchase`, `lead`, `orderCreated`, `orderShipped`, `orderDelivered`, `orderCanceled`, `orderReturned`, `custom` + `customName`), a `customer` (plain email and/or phone, or an existing `contact`), and either `orderNumber` or `value` / `currency` / `products`. `occurredAt` defaults to now (or the order's time for an `orderNumber`) and reaches back 62 days for an in-store sale, 7 for a chat customer (`eventTooOld`, `eventInFuture`). One result per event (`created`, `replayed`, `rejected`, `alreadySent`): a bad event never fails the others. `dryRun` and `testEventCode` (Meta with a test code (also shown in Test events; Meta may use it for ad measurement), at most 10 events, `testBatchTooLarge`) reserve nothing. Whole-request errors: `destinationRequired`, `destinationNotFound`, `destinationNotConnected`, `testBatchTooLarge`, `testEventFailed`, `dryRunNotIdempotent`, `testNotIdempotent`, plus the shared idempotency errors. `confirm_outbound`. |
 | `conversionEvents.retry` | `POST /conversion-events/{id}/retry` | Retries a failed Meta event once within its window. Anything else is 409 `notRetryable` with `data.reason`; `orderEventSentAgain` (a newer event replaced it) shares the code. `resentAsCopy`: an event that was already resent as a copy cannot be retried (the message names the newest copy, `mc_<id>`; this is checked before `orderEventSentAgain`, so an original whose key moved to its copy reports `resentAsCopy`, never a newer event); it is checked under the original's row lock, the one a resend holds while it makes its copy, so a concurrent resend and retry never both send. The event detail reports it in `actions.retry` and the drawer hides Retry and points to the copy (`resentAs`). `confirm_outbound`. |
-| `conversionEvents.resend` | `POST /conversion-events/{id}/resend` | Sends a copy of a finished Meta event as a new one (`idempotencyKey` or header; a repeated key returns the first copy with `duplicate: true`). Same `notRetryable` family; a test event, or a send made while the destination's Page-wide test mode was on (its history row has `isTest`: Meta did not count it as a conversion), is `testEvent`, and the event detail's `actions.resend` says the same. `destinationNotConnected` and `notFound` also carry `data.reason`, like `notRetryable`, on both routes. |
+| `conversionEvents.resend` | `POST /conversion-events/{id}/resend` | Sends a copy of a finished Meta event as a new one (`idempotencyKey` or header; a repeated key returns the first copy with `duplicate: true`). Same `notRetryable` family; a test event, or a send made while the destination's Page-wide test mode was on (its history row has `isTest`: ChatbotX excludes it from its own statistics; Meta may use it for ad measurement), is `testEvent`, and the event detail's `actions.resend` says the same. `destinationNotConnected` and `notFound` also carry `data.reason`, like `notRetryable`, on both routes. |
 | `metaCapiEvents.create` | `POST /contacts/{identifier}/meta-capi-events` | The contact's own conversation. `eventName` or `event` (exactly one: `eventSelectionInvalid`), `orderNumber`, `value`, `currency`, `occurredAt` (never in the future, at most 7 days back), `dryRun`, `testEventCode`, `idempotencyKey`. Delivery is synchronous (waits up to about 10 seconds). `confirm_outbound` (new in Conversions: it was unconfirmed before). Errors include `eventTooOld`, `eventInFuture`, `testEventCodeInvalid`, `testEventFailed`, `testNotIdempotent`, `dryRunNotIdempotent`, `contactNoConversation`, `contactNotFound`, `destinationNotConnected`, `orderEventAlreadySent` (409). |
 | `metaCapiEvents.get` | `GET /meta-capi-events/{id}` | Stored outcome. |
 
@@ -208,7 +235,7 @@ The same flow as `/v1/products/imports*`, plus cancel.
 | `conversionEvents.createImportUpload` | `POST /conversion-events/imports/upload-url` | CSV up to 100,000 rows / 20 MB, XLSX up to 20,000 rows / 10 MB (`importFileTooLarge` at upload when the file is over the size limit; `importTooManyRows` when the headers are read, the import starts (an XLSX is refused before anything runs) or a row is tested and the file has more rows than that). A CSV cannot be counted without reading it: the run processes every row up to the cap (for a real import they are stored and sent), then ends `failed` with `failureCode` `importTooManyRows` (`errorMessage` names the limit); nothing past the cap is read, stored or sent, and the import detail shows the counts of the rows handled. |
 | `conversionEvents.peekImportHeaders` | `GET /conversion-events/imports/files/{fileId}/headers` | Headers and `suggestedColumnMap`. |
 | `conversionEvents.startImport` | `POST /conversion-events/imports` | `fileId`, `destinationKey`, `columnMap`, `event`, `currency`, `timezone`, `allowDuplicates`, `dryRun`. A row with an order number column resolves the order (`orderNotFound` when unknown). `dryRun` counts and sends nothing. The file's headers are always read: a `columnMap` that names a column the file does not have is 422 `conversionImportColumnMapInvalid` and the message names the missing columns. One real import per destination (409 `conversionImportAlreadyRunning`); at most 3 active imports per workspace, previews included (429 `conversionImportLimitReached`). `confirm_outbound`. |
-| `conversionEvents.testImportRow` | `POST /conversion-events/imports/test-row` | One row to Meta Test events with `testEventCode` (never stored). `rowNumber` is optional (2 to 21: the header is row 1, so only the first 20 data rows can be tested); default is the first of them the import would accept. Duplicates (events already sent, rows repeated in the file) are not checked, so a row that passes can still be `duplicate` in the import. Nothing is stored or counted. Errors: `conversionImportSampleRowRefused` (`data.reason`, `data.rowCode`), `conversionImportSampleRowNotFound` (a `rowNumber` past the end), `conversionImportFileHasNoRows`, `testEventCodeInvalid`, `testEventFailed`. `confirm_outbound`. |
+| `conversionEvents.testImportRow` | `POST /conversion-events/imports/test-row` | One row to Meta Test events with `testEventCode` (never stored). `rowNumber` is optional (2 to 21: the header is row 1, so only the first 20 data rows can be tested); default is the first of them the import would accept. Duplicates (events already sent, rows repeated in the file) are not checked, so a row that passes can still be `duplicate` in the import. Nothing is stored or counted in ChatbotX. Meta may use the event for ad measurement. Errors: `conversionImportSampleRowRefused` (`data.reason`, `data.rowCode`), `conversionImportSampleRowNotFound` (a `rowNumber` past the end), `conversionImportFileHasNoRows`, `testEventCodeInvalid`, `testEventFailed`. `confirm_outbound`. |
 | `conversionEvents.listImports` / `.getImport` | `GET /conversion-events/imports[/{id}]` | `countsByReason`, `errorSample` (at most 50 rows; each row error has a stable `code` such as `rowNoCustomer` or `eventTooOld`), `startedBy` (member, or api). Failed rows are not a server file: the browser offers the sample as a CSV. |
 | `conversionEvents.cancelImport` | `POST /conversion-events/imports/{id}/cancel` | A running import ends between batches and keeps what it stored. Allowed on an expired trial. 409 `conversionImportNotCancellable` once finished. |
 
@@ -229,11 +256,11 @@ toggles with only `enabled`; `expectedUpdatedAt` guards a concurrent edit with
   your other destinations use, most used first; creates nothing).
 - `ads.listRuleStats` `GET /ads/conversion-rules/stats` (per rule: 30-day
   sent / skipped / failed, `mainSkipReason`, last sent, last editor; test sends
-  not counted).
+  not counted in ChatbotX).
 - `ads.batchCreateRules` `POST /ads/conversion-rules/batch` (up to 50
   `destinationKeys`; per-destination `created`, `alreadyExists`, `rejected`;
   `dryRun` answers `wouldCreate`; safe to repeat).
-- `ads.testRule` `POST /ads/conversion-rules/{id}/test` (Meta Test Events only,
+- `ads.testRule` `POST /ads/conversion-rules/{id}/test` (Meta with a test code (also shown in Test events; Meta may use it for ad measurement),
   `testEventCode` never stored; the contact must have a conversation with the
   rule's destination). `contact` is required; refusals are `contactNotFound`
   (404: missing or outside the caller's scope) and `contactNoConversation`
@@ -244,6 +271,11 @@ A rule has `eventType` (`lead`, `purchase`, `orderCreated`, `orderShipped`,
 `tagApplied`, `keywordMatched`, `contactReplied`, `orderStatus`,
 `contactInfoProvided`), `destinationKey`, `frequency` and an audit of who last
 changed it (`updatedVia` member or api; `—` for a legacy rule or deleted member).
+
+Rule value storage follows the source: `fixed` requires both `value` and an ISO
+4217 `currency`; `none` stores neither; `orderTotal` also stores neither because
+the evaluator sends the matched order's `total` and non-null `currency`. Changing
+a rule away from `fixed` clears both stored fields.
 Create / update replies carry `duplicateWarnings`.
 
 ### Channel Conversions API routes (`{channel}Channels`)
@@ -334,10 +366,10 @@ list is pinned in `apps/builder/__tests__/public-spec-mcp.test.ts`.
 - `worker:schedule` must be running (the jobs above).
 - Apply the migrations `20261203050120` through `20261203050134` (the
   TimescaleDB statements are part of `050120`); never auto-apply. A development
-  or staging database that already applied an earlier version of this series (the
-  pre-split `050126` that also held the Order and Workspace statements) must reset
-  the `050120`-`050134` series first: the new `050127`, `050128` and `050130` have
-  no `IF NOT EXISTS`, so re-running them on such a database fails. After deploy
+  or staging database that already applied an earlier version of this series (one
+  with other folders or statements than the current ones) must reset the
+  `050120`-`050134` series first: its statements have no `IF NOT EXISTS`, so
+  re-running them on such a database fails. After deploy
   keep `CONVERSION_READER_PARITY` at `verify`, watch the mismatch warnings, and
   only then set `confirmed` to let the prune run.
 - A repeated `Idempotency-Key` replays the first answer for 24 hours, except on

@@ -7,6 +7,8 @@ import {
   customerSendBlocker,
   listRuleStats,
   orderService,
+  suggestRulesForDestination,
+  suggestRulesForDestinations,
   withRuleDestinations,
 } from "@chatbotx.io/business"
 import {
@@ -383,7 +385,7 @@ export const conversionsAuthenticatedAPI = {
     .use(workspaceConversionsReadMiddleware, (input) => input.workspaceId)
     .output(suggestAdsConversionRulesPublicResponse)
     .handler(async ({ input }) => ({
-      data: await adsConversionService.suggestRulesForDestination(input),
+      data: await suggestRulesForDestination(input),
     })),
 
   suggestRulesForDestinations: readAPI
@@ -412,7 +414,7 @@ export const conversionsAuthenticatedAPI = {
       }),
     )
     .handler(async ({ input }) => ({
-      data: await adsConversionService.suggestRulesForDestinations(input),
+      data: await suggestRulesForDestinations(input),
     })),
 
   listImports: readAPI

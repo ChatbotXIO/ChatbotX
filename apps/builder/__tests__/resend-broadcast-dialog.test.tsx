@@ -102,6 +102,7 @@ describe("ResendBroadcastDialog plan limit", () => {
     act(() => root.unmount())
     container.remove()
     toast.success.mockReset()
+    toast.error.mockReset()
   })
 
   test("closes the resend dialog before showing the plan-limit dialog", () => {
@@ -116,5 +117,23 @@ describe("ResendBroadcastDialog plan limit", () => {
     expect(container.querySelectorAll('[data-testid="dialog"]')).toHaveLength(1)
     expect(container.textContent).toContain("broadcasts.planLimitDialog.title")
     expect(toast.success).not.toHaveBeenCalled()
+  })
+
+  test("toasts the translated restricted-filter message, never the server's English text", () => {
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    act(() => root.render(<Harness />))
+
+    act(() =>
+      actionState.options.onSuccess?.({
+        data: { outcome: "restrictedFilter" },
+      }),
+    )
+
+    expect(toast.error).toHaveBeenCalledWith("broadcasts.restrictedFilterNote")
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(container.querySelectorAll('[data-testid="dialog"]')).toHaveLength(1)
   })
 })

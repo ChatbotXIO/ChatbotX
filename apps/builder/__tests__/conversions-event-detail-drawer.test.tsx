@@ -428,7 +428,7 @@ describe("Event detail drawer", () => {
     )
   })
 
-  test("a test event says it is not counted and points at test mode", async () => {
+  test("a test event shows the local totals notice and points at test mode", async () => {
     mocks.getEvent.mockResolvedValue(
       item({
         isTest: true,

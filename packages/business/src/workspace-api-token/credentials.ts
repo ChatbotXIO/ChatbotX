@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_API_TOKEN_PREFIX,
   INBOUND_WEBHOOK_TOKEN_PREFIX,
   type TokenHash,
 } from "@chatbotx.io/database/partials"
@@ -6,6 +7,7 @@ import {
 const API_TOKEN_PREFIX = "cbx_api_"
 const WORKSPACE_TOKEN_PREFIX = "cbx_ws_"
 const EXTERNAL_AGENT_TOKEN_PREFIX = "cbx_agt_"
+const VOICE_AUDIOCODES_TOKEN_PREFIX = "cbx_voice_"
 const TOKEN_BYTES = 32
 const SIGNING_SECRET_BYTES = 32
 // Must exceed the longest token prefix literal so the stored prefix carries
@@ -82,6 +84,10 @@ export const generateApiChannelToken = (): Promise<ApiChannelCredentials> =>
 export const generateWorkspaceToken = (): Promise<ApiChannelCredentials> =>
   generateBearerToken(WORKSPACE_TOKEN_PREFIX)
 
+/** Account-wide agency token (`cbx_acc_<random>`); spans every workspace the user owns. */
+export const generateAccountToken = (): Promise<ApiChannelCredentials> =>
+  generateBearerToken(ACCOUNT_API_TOKEN_PREFIX)
+
 /**
  * Credential ChatbotX issues to an outside AI (`cbx_agt_<43 base64url chars>`)
  * so it can call the external-agent routes. The transport validates the shape
@@ -90,6 +96,14 @@ export const generateWorkspaceToken = (): Promise<ApiChannelCredentials> =>
  */
 export const generateExternalAgentToken = (): Promise<ApiChannelCredentials> =>
   generateBearerToken(EXTERNAL_AGENT_TOKEN_PREFIX)
+
+/**
+ * Workspace-level AudioCodes LiveHub endpoint token (`cbx_voice_<random>`),
+ * shown once and stored as a hash plus display prefix.
+ */
+export const generateVoiceAudioCodesToken =
+  (): Promise<ApiChannelCredentials> =>
+    generateBearerToken(VOICE_AUDIOCODES_TOKEN_PREFIX)
 
 /**
  * Capability token embedded in an inbound webhook URL (`/api/hooks/<token>`).

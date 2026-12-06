@@ -1,4 +1,14 @@
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
+import {
+  CONTACT_ID_OPERATOR_SHAPES,
+  exceedsExactMatchLimits,
+  stringValues,
+  valueShapeOf,
+} from "@chatbotx.io/utils/contact-filter-value-format"
+import {
+  isContactIdentifierFilterField,
+  normalizeContactId,
+} from "@chatbotx.io/utils/contact-identifier"
 import { normalizeForMatch } from "@chatbotx.io/utils/normalize-for-match"
 import { type AnyColumn, inArray, type SQL, sql } from "drizzle-orm"
 import { operatorTypes } from "../../partials"
@@ -29,6 +39,10 @@ import {
   buildLastDeliveredWhere,
   buildSentMessageWhere,
 } from "./contact-activity"
+import {
+  buildContactIdentifierWhere,
+  matchesNobody,
+} from "./contact-identifier"
 import { buildContinentWhere } from "./continent"
 import { parseConversationAssigneeValues } from "./conversation-assignee"
 import {
@@ -86,6 +100,7 @@ export {
   EMAIL_PHONE_FILTER_FIELDS,
   pruneContactFilterFields,
   pruneEmailPhoneFilterConditions,
+  usesRestrictedFields,
 } from "./permission"
 export {
   buildContactInboxScopeWhere,
@@ -845,11 +860,45 @@ function buildConditionWhere(
     case "shoppingCartSubtotal":
       return buildCartValueWhere("subtotal", operator, value)
 
+    case "contactId":
+      return buildContactIdWhere(operator, value)
+
     default:
+      if (isContactIdentifierFilterField(field)) {
+        return buildContactIdentifierWhere(
+          field,
+          operator,
+          value,
+          context.workspaceId,
+        )
+      }
       return isContactActivityFilterField(field)
         ? buildContactActivityWhere(field, operator, value, context.workspaceId)
         : {}
   }
+}
+
+/**
+ * `Contact.id` by exact match. Anything that is not a bigint id, any other
+ * operator, or a value of the wrong shape matches nobody: `{}` would drop the
+ * condition and widen the audience.
+ */
+function buildContactIdWhere(operator: string, value: unknown): ContactWhere {
+  const shape = valueShapeOf(CONTACT_ID_OPERATOR_SHAPES, operator)
+  const raw = shape && stringValues(shape, value)
+  if (!raw || raw.length === 0) {
+    return matchesNobody
+  }
+  // Trimmed like the editor does, so a stored or imported " 123 " is "123".
+  const ids = raw.map(normalizeContactId)
+  if (!ids.every((id): id is string => id !== null)) {
+    return matchesNobody
+  }
+  const unique = [...new Set(ids)]
+  if (exceedsExactMatchLimits(raw.length, unique.length)) {
+    return matchesNobody
+  }
+  return buildColumnWhere("id", operator, shape === "list" ? unique : unique[0])
 }
 
 /**

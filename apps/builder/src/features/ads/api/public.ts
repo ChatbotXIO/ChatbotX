@@ -2,12 +2,19 @@ import {
   adsAnalyticsService,
   adsConversionService,
   adsRetargetService,
+  batchCreate,
   contactReferralEventService,
   conversionRuleStatSchema,
   getCachedCustomAudiences,
+  getCapiDeliverySummary,
+  getCtwaFunnel,
+  getCtwaFunnelTimeseries,
+  listAllChannelExportRows,
+  listExportRows,
   listRuleStats,
   type RuleEditor,
   resolveChannelAdAccountSources,
+  suggestRulesForDestination,
   testAdsConversionRule,
   withRuleDestinations,
 } from "@chatbotx.io/business"
@@ -254,7 +261,7 @@ const adsConversionRulesPublicRouter = {
     .output(suggestAdsConversionRulesPublicResponse)
     .errors(possibleErrorsOnSuggestingConversionRules)
     .handler(async ({ context, input }) => ({
-      data: await adsConversionService.suggestRulesForDestination({
+      data: await suggestRulesForDestination({
         workspaceId: context.workspace.id,
         destinationKey: input.destinationKey,
       }),
@@ -266,7 +273,7 @@ const adsConversionRulesPublicRouter = {
       path: "/v1/ads/conversion-rules/stats",
       summary: "Get what each Ads conversion rule sent",
       description:
-        "One entry per rule (`ads.listRules`): the events it sent, skipped and failed in the last 30 days, why most were skipped (`mainSkipReason`, e.g. `noClickId` for a customer who did not come from an ad), the last time it sent, and who last edited it. Use it to see which rules do their job. Test sends are not counted. Read events behind a rule with `conversionEvents.list` and its `ruleId` filter.",
+        "One entry per rule (`ads.listRules`): the events it sent, skipped and failed in the last 30 days, why most were skipped (`mainSkipReason`, e.g. `noClickId` for a customer who did not come from an ad), the last time it sent, and who last edited it. Use it to see which rules do their job. Test sends are excluded from these workspace statistics; Meta may still use them for ad measurement. Read events behind a rule with `conversionEvents.list` and its `ruleId` filter.",
       tags: ["Ads"],
     })
     .input(z.object({}))
@@ -289,7 +296,7 @@ const adsConversionRulesPublicRouter = {
     .output(batchCreateAdsConversionRulesPublicResponse)
     .errors(possibleErrorsOnCreatingResource)
     .handler(async ({ context, input }) => ({
-      results: await adsConversionService.batchCreate(
+      results: await batchCreate(
         { ...input, workspaceId: context.workspace.id },
         API_RULE_EDITOR,
       ),
@@ -303,7 +310,7 @@ const adsConversionRulesPublicRouter = {
       spec: mcpSpec({ hitlPolicy: "confirm_outbound" }),
       summary: "Test Ads conversion rule",
       description:
-        "Sends what the rule would report (its event, with its fixed value, or a sample value of 100 for an order-total rule) to Meta Test Events for one contact, so you can watch it arrive in Events Manager → Test events. Pass `testEventCode` (the code Events Manager shows): it is used for this call only and never stored, and nothing is ever sent to live reporting. `contact` is the customer the test is about (`id:…`, `phone:…` or `email:…`); the contact must have a conversation with the rule's destination that can carry the event, else the call fails with `contactNoConversation` (422); a contact that does not exist is `contactNotFound` (404). No conversion is recorded. Refused on a workspace whose plan has expired.",
+        "Sends what the rule would report (its event, with its fixed value, or a sample value of 100 for an order-total rule) to Meta Test Events for one contact, so you can watch it arrive in Events Manager → Test events. Pass `testEventCode` (the code Events Manager shows): it is used for this call only and never stored, and Meta receives a real event and may use it for targeting and ad measurement. Use test codes only for testing and remove them when done. `contact` is the customer the test is about (`id:…`, `phone:…` or `email:…`); the contact must have a conversation with the rule's destination that can carry the event, else the call fails with `contactNoConversation` (422); a contact that does not exist is `contactNotFound` (404). No conversion is recorded in this workspace. Refused on a workspace whose plan has expired.",
       tags: ["Ads"],
     })
     .input(
@@ -344,7 +351,7 @@ const adsAnalyticsPublicRouter = {
     .output(ctwaFunnelPublicResponse)
     .errors(possibleErrorsOnAdsRange)
     .handler(async ({ context, input }) =>
-      adsConversionService.getCtwaFunnel({
+      getCtwaFunnel({
         ...input,
         workspaceId: context.workspace.id,
       }),
@@ -363,7 +370,7 @@ const adsAnalyticsPublicRouter = {
     .output(ctwaFunnelTimeseriesPublicResponse)
     .errors(possibleErrorsOnAdsRange)
     .handler(async ({ context, input }) => ({
-      data: await adsConversionService.getCtwaFunnelTimeseries({
+      data: await getCtwaFunnelTimeseries({
         ...input,
         workspaceId: context.workspace.id,
       }),
@@ -382,7 +389,7 @@ const adsAnalyticsPublicRouter = {
     .output(capiDeliverySummaryPublicResponse)
     .errors(possibleErrorsOnAdsRange)
     .handler(async ({ context, input }) =>
-      adsConversionService.getCapiDeliverySummary({
+      getCapiDeliverySummary({
         ...input,
         workspaceId: context.workspace.id,
       }),
@@ -403,11 +410,11 @@ const adsAnalyticsPublicRouter = {
     .handler(async ({ context, input }) => {
       const { allChannels, ...rest } = input
       const { rows, hasMore } = allChannels
-        ? await adsConversionService.listAllChannelExportRows({
+        ? await listAllChannelExportRows({
             ...rest,
             workspaceId: context.workspace.id,
           })
-        : await adsConversionService.listExportRows({
+        : await listExportRows({
             ...rest,
             workspaceId: context.workspace.id,
           })

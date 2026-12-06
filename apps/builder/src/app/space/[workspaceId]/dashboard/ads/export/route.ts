@@ -1,4 +1,4 @@
-import { adsConversionService } from "@chatbotx.io/business"
+import { listAllChannelExportRows, listExportRows } from "@chatbotx.io/business"
 import { clampToRawHistory } from "@chatbotx.io/database/partials"
 import { adsConversionChannelSchema } from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
@@ -187,16 +187,15 @@ export async function GET(
       header,
       toCells: channelCells,
       fetchPage: async (afterId) => {
-        const { rows, hasMore } =
-          await adsConversionService.listAllChannelExportRows({
-            workspaceId,
-            segment: parsed.data.segment,
-            adId: parsed.data.adId,
-            since: clampToRawHistory(since),
-            until,
-            afterId,
-            limit: EXPORT_PAGE_SIZE,
-          })
+        const { rows, hasMore } = await listAllChannelExportRows({
+          workspaceId,
+          segment: parsed.data.segment,
+          adId: parsed.data.adId,
+          since: clampToRawHistory(since),
+          until,
+          afterId,
+          limit: EXPORT_PAGE_SIZE,
+        })
 
         // Each row's REAL channel, not a single request-wide label — the
         // whole point of the "all channels" export mode.
@@ -227,7 +226,7 @@ export async function GET(
   // Label-only resolution: the CSV column/filename need SOME channel word
   // even for a fully-unscoped legacy request. The query-scoping default (used
   // when the service call omits both `channel` and every integration id) now
-  // lives in `adsConversionService.listExportRows` — a single shared rule
+  // lives in `listExportRows` — a single shared rule
   // instead of two divergent copies (see AGENTS.md invariant on
   // `data-access.md`'s "no app-layer file holds a rule a worker/public API
   // would also need"). This local mirrors that same default purely for
@@ -267,8 +266,8 @@ export async function GET(
     fetchPage: async (afterId) => {
       // `channel` is passed through as the request sent it (undefined stays
       // undefined) — the query-scoping default for the fully-unscoped case
-      // now lives in `adsConversionService.listExportRows`, not here.
-      const { rows, hasMore } = await adsConversionService.listExportRows({
+      // now lives in `listExportRows`, not here.
+      const { rows, hasMore } = await listExportRows({
         workspaceId,
         segment: parsed.data.segment,
         adId: parsed.data.adId,

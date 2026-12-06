@@ -121,7 +121,7 @@ type DeliveryContext = {
   contactSourceId?: string
   /** The dataset the request went to, once resolved: snapshotted on the row. */
   datasetId?: string
-  /** The request carried a test code, so Meta did not count it as a conversion. */
+  /** Test code sent: excluded from ChatbotX statistics; Meta may use it for ad measurement. */
   carriedTestCode?: boolean
   sendStarted: boolean
 }
@@ -269,11 +269,11 @@ export function buildEventPayload<
 }
 
 /**
- * The Events Manager `test_event_code` to send with this event, if any. A
- * "Send test event" must never reach production reporting, so for a
+ * The Events Manager `test_event_code` to send with this event, if any. For a
  * `manualTest` event the integration row is re-read right here — after all
  * other pre-send work — so a clear that raced the delivery is honoured; every
- * other event uses the row already loaded for the send.
+ * other event uses the row already loaded for the send. A test code does not
+ * prevent Meta from using the event for targeting or ad measurement.
  */
 async function resolveTestEventCode(
   event: Pick<

@@ -51,6 +51,15 @@ type WorkspaceMemberWithWorkspace = WorkspaceMemberModel & {
 export const workspaceMemberCacheTag = (userId: string) =>
   `users:${userId}:workspace-members`
 
+/**
+ * Version segment of the cache KEYS that hold a full Workspace row
+ * (`workspaceService.find`, `workspaceMemberService.listByUserId` and
+ * `workspaceApiTokenService.findWorkspaceByTokenHash`). Bump when
+ * the cached Workspace row shape changes, so a 24h entry cached before the
+ * change is not served. Tags stay unversioned.
+ */
+export const WORKSPACE_ROW_CACHE_VERSION = "v3"
+
 /** Tag of the cached workspace roster (`listByWorkspaceId` and the owner lookup). */
 export const workspaceRosterCacheTag = (workspaceId: string) =>
   `workspaces:${workspaceId}:workspace-members`
@@ -256,7 +265,7 @@ export class WorkspaceMemberService extends BaseService {
     tx?: DatabaseClient
     userId: string
   }): Promise<WorkspaceMemberWithWorkspace[]> {
-    const key = workspaceMemberCacheTag(props.userId)
+    const key = `${workspaceMemberCacheTag(props.userId)}:${WORKSPACE_ROW_CACHE_VERSION}`
     return await withCache(
       key,
       async () => await this.listByUserIdUncached(props),

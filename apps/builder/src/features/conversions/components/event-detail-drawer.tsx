@@ -70,7 +70,7 @@ function FailureBlock({ event }: { event: ConversionEventDetail }) {
   )
 }
 
-/** A test send is not counted; the fix for "I did not mean to test" lives on the destination (Turn off test mode). */
+/** ChatbotX excludes test sends from its statistics; Meta may use them for ad measurement; the fix for "I did not mean to test" lives on the destination (Turn off test mode). */
 function TestNotice({ event }: { event: ConversionEventDetail }) {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()

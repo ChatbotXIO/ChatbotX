@@ -766,6 +766,10 @@
       "title": "TikTok",
       "description": "Reklam təklifləri ehtiva edə bilər və yalnız son 24 saat ərzində botunuza mesaj göndərmiş istifadəçilərə göndəriləcək. TikTok kütləvi göndərişləri yalnız mətn və şəkilləri dəstəkləyir."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Şəxsi",
+      "description": "Zalo Şəxsi kontaktlarınıza yayım göndərmək istəyirsinizsə, bu mesaj növündən istifadə edin."
+    },
     "flowType": {
       "flow": {
         "title": "Axın",
@@ -929,7 +933,9 @@
         "undo": "Geri al",
         "error": "Bu göndərişi artıq dəyişmək olmaz"
       }
-    }
+    },
+    "restrictedFilterNote": "Bu auditoriya görməyə icazəniz olmayan şərtlərdən istifadə edir, ona görə də onu saxlaya və ya göndərə bilməzsiniz. İş sahəsinin adminindən dəyişməsini xahiş edin.",
+    "receiversUnavailable": "Say əlçatan deyil"
   },
   "commentAutomation": {
     "stats": {
@@ -1248,7 +1254,6 @@
     },
     "fieldGroups": {
       "opportunity": "Satış imkanı",
-      "instagram": "Instagram",
       "analytics": "Analitika",
       "facebookInstagramComment": "Facebook/Instagram şərhi",
       "broadcastWhatsapp": "Kütləvi göndəriş (WhatsApp)",
@@ -1325,6 +1330,31 @@
         "has": "Var",
         "hasNo": "Yoxdur"
       }
+    },
+    "moreValues": "+{count} daha",
+    "valueExample": "məs. {example}",
+    "textList": {
+      "label": "ID siyahısı",
+      "placeholder": "ID-ləri yapışdırın, hər sətirdə bir ədəd və ya vergüllə ayrılmış",
+      "placeholderLines": "ID-ləri yapışdırın, hər sətirdə bir ədəd",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# təkrar silindi} other {# təkrar silindi}}",
+      "invalid": "{count, plural, one {# yanlış} other {# yanlış}}",
+      "invalidValues": "Yanlış: {values}",
+      "overLimit": "Çox ID var. Hər şərt üçün limit {max}-dir; yadda saxlamaq üçün {extra} ədədini silin.",
+      "clearAll": "Hamısını təmizlə"
+    },
+    "identifier": {
+      "negativeHint": "{field} olmayan kontaktlar da uyğun gəlir."
+    },
+    "exactMatch": {
+      "invalid": "Yanlış {field}.",
+      "variablesNotAllowed": "Dəyişənlər yalnız axının Şərt addımında istifadə oluna bilər.",
+      "tooLong": "Çox uzundur. Limit {max} simvoldur."
+    },
+    "restricted": {
+      "value": "Gizlidir",
+      "label": "Bu şərti görmək və ya dəyişmək üçün icazəniz yoxdur."
     }
   },
   "channels": {
@@ -1425,6 +1455,56 @@
         "duplicate": "Təkrarlanan seçim"
       },
       "progressLabel": "Gedişat"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console-dan Account SID və Auth Token daxil edin, sonra qoşulacaq nömrələri seçin. Hər nömrə öz Voice gələnlər qutusuna çevrilir.",
+      "loadNumbers": "Nömrələri yüklə",
+      "numbersLabel": "Telefon nömrələri",
+      "noNumbers": "Bu Twilio hesabında telefon nömrəsi tapılmadı.",
+      "alreadyConnected": "Artıq qoşulub",
+      "notVoiceCapable": "Bu nömrə zəng qəbul edə bilmir.",
+      "inUseWarning": "Hazırda {url} tərəfindən istifadə olunur. Qoşulmaq onu əvəz edir; ayırmaq bərpa edir.",
+      "defaultReplyNote": "Zənglər Standart Cavab axınınızı işlədir (Parametrlər → Ümumi). Onu Voice kanalı ilə qurun.",
+      "authFailed": "Twilio Account SID və ya Auth Token-i rədd etdi.",
+      "channelHidden": "Voice bu iş sahəsi üçün mövcud deyil.",
+      "phoneNumber": "Telefon nömrəsi",
+      "done": "Hazırdır",
+      "status": {
+        "connected": "Qoşuldu",
+        "duplicated": "Artıq qoşulub",
+        "failed": "Uğursuz oldu"
+      },
+      "trunkNotSupported": "Bu nömrə SIP trunk vasitəsilə yönləndirilir. Qoşmaq üçün onu Twilio-da trunk-dan ayırın.",
+      "reason": {
+        "notFound": "Nömrə bu Twilio hesabında tapılmadı.",
+        "notVoiceCapable": "Bu nömrə zəng qəbul edə bilmir.",
+        "trunkAttached": "SIP trunk vasitəsilə yönləndirilir. Əvvəlcə onu Twilio-da trunk-dan ayırın.",
+        "duplicated": "Artıq bu və ya başqa iş sahəsində qoşulub.",
+        "unknown": "Xəta baş verdi. Yenidən cəhd edin."
+      },
+      "providerLabel": "Provayder",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Zəng edənlərin yığdığı telefon nömrələrini (botunuza yönləndirilmiş LiveHub nömrələrini) beynəlxalq formatda daxil edin. Hər nömrə öz Voice gələnlər qutusuna çevrilir.",
+      "phoneNumbersLabel": "Telefon nömrələri",
+      "addNumber": "Nömrə əlavə et",
+      "removeNumber": "Nömrəni sil",
+      "invalidPhoneNumber": "Beynəlxalq formatdan istifadə edin, məsələn +15551234567.",
+      "botUrlLabel": "Bot URL-i",
+      "tokenLabel": "Təhlükəsizlik tokeni",
+      "tokenShownOnce": "Bu tokeni indi kopyalayın. O yalnız bir dəfə göstərilir və yenidən oxunmur.",
+      "tokenPrefixInfo": "Cari token {prefix} ilə başlayır",
+      "tokenRegenerated": "Yeni token yaradıldı.",
+      "regenerateTitle": "Token yenidən yaradılsın?",
+      "regenerateWarning": "Cari token dərhal işləməyi dayandırır. Onu LiveHub-da yeniləyin, əks halda zənglər uğursuz olacaq.",
+      "endpointTitle": "LiveHub bağlantısı",
+      "stepsTitle": "LiveHub-ı qurun",
+      "liveHubStep1": "Bot connections açın və Add seçin.",
+      "liveHubStep2": "\"AudioCodes Bot API\" və HTTP rejimini seçin.",
+      "liveHubStep3": "Yuxarıdakı Bot URL-ni və Təhlükəsizlik tokenini yapışdırın.",
+      "liveHubStep4": "Nömrələrinizi bu bota yönləndirin. DTMF üçün heç bir ayar lazım deyil."
     }
   },
   "workspace": {
@@ -1898,10 +1978,10 @@
       "label": "Kontakt ID-si"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (Səhifəyə aid ID)",
+      "igsid": "IGSID (Instagram-a aid ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (Biznesə aid istifadəçi ID)",
       "zaloUserId": "Zalo istifadəçi ID",
       "telegramChatId": "Telegram çat ID",
       "tiktokUserId": "TikTok istifadəçi ID",
@@ -2380,6 +2460,14 @@
     "thisMonth": {
       "label": "Bu ay"
     },
+    "timeDisplayFormat": {
+      "description": "Gələn qutusunda üzvlərə saatın necə göstərildiyi.",
+      "label": "Vaxt formatı",
+      "options": {
+        "24-hour": "24 saatlıq",
+        "12-hour": "12 saatlıq"
+      }
+    },
     "timezone": {
       "description": "Kontaktın saat qurşağı məlum olmadıqda ona bu saat qurşağı təyin olunur.",
       "label": "Saat qurşağı"
@@ -2550,7 +2638,7 @@
       "conversions": "Conversions",
       "triggersDescription": "Tətikləyiciləri yaratmaq, redaktə etmək və silmək.",
       "webhooksDescription": "Webhook-ları yaratmaq, redaktə etmək və silmək.",
-      "conversionsDescription": "Reklam platformaları üçün konversiyaları göndərmək, idxal etmək və avtomatlaşdırmaq. Analitika icazəsi olan üzvlər də onlara baxa bilər."
+      "conversionsDescription": "Konversiyaları göndərin, idxal edin və avtomatlaşdırın. Analitika icazəsi olan üzvlər onlara baxa bilər."
     },
     "member": {
       "label": "Üzv"
@@ -3213,7 +3301,6 @@
     },
     "title": "Conversions API",
     "description": "Messenger, Instagram və WhatsApp söhbətlərindəki çevrilmə hadisələrini Meta-ya göndərin.",
-    "datasetId": "Məlumat dəstinin ID-si",
     "reconnect": "İcazələri yenidən qoş",
     "connectViaFacebook": "Facebook vasitəsilə qoş",
     "unsupportedExplanation": "Bu Instagram hesabı Instagram Business Login ilə qoşulub. Meta Conversions API-dən istifadə etmək üçün hesabı Facebook vasitəsilə qoşun.",
@@ -3223,12 +3310,6 @@
       "unsupported": "Dəstəklənmir",
       "notConnected": "Qoşulmayıb",
       "reconnect": "Yenidən qoşulmaq lazımdır"
-    },
-    "statusDescriptions": {
-      "ready": "Bu inteqrasiyadan gələn Conversions API hadisələri Meta-ya göndərilir.",
-      "unsupported": "Instagram üçün Meta Conversions API Facebook Login for Business vasitəsilə qoşulmuş hesab tələb edir.",
-      "notConnected": "Conversions API reklamların performansını artırmaq üçün Meta ilə məlumat paylaşmağa imkan verən Meta Business Tool alətidir.",
-      "reconnect": "Conversions API icazəsinin müddəti bitib, buna görə hadisələr dayandırılıb. Dataset və test parametrləri saxlanılır; göndərməni davam etdirmək üçün yenidən qoşulun."
     },
     "errors": {
       "reconnect": "Meta CAPI-yə yenidən qoşulmanı başlatmaq mümkün olmadı.",
@@ -3365,20 +3446,20 @@
     },
     "testEvents": {
       "title": "Sınaq hadisələri",
-      "description": "Events Manager → Sınaq hadisələri bölməsindən test_event_code dəyərini yapışdırın. Bu dəyər təyin olunduğu müddətdə bu kanaldan gələn hər hadisə bütün məlumatları ilə (dəyər, valyuta, məzmun ID-ləri) Sınaq hadisələri görünüşünə yönləndirilir və hesabatlarda nəzərə alınmır. İşiniz bitdikdə dəyəri təmizləyin.",
+      "description": "Hadisələr meneceri → Test hadisələri bölməsindən kod yapışdırın. Siz silənədək hər hadisə onu daşıyır və Meta yenə də onlardan istifadə edir. Testdən sonra silin.",
       "codeLabel": "Sınaq hadisəsi kodu",
       "codePlaceholder": "Məsələn, TEST12345",
       "save": "Kodu yadda saxla",
       "clear": "Təmizlə",
       "saved": "Sınaq hadisəsi kodu yadda saxlanıldı.",
-      "cleared": "Sınaq hadisəsi kodu təmizləndi. Hadisələr yenidən adi rejimdə işləyir.",
+      "cleared": "Test kodu silindi. Növbəti hadisələr bu kod olmadan göndəriləcək.",
       "send": "Sınaq hadisəsi göndər",
       "sent": "Sınaq hadisəsi növbəyə əlavə edildi. Bir dəqiqə ərzində Events Manager-in Sınaq hadisələri bölməsində görünəcək.",
       "sendHint": "Bu kanalın ən son kontaktına bir nümunə satınalma hadisəsi (100 USD) göndərir.",
-      "activeNotice": "Sınaq rejimi aktivdir: kod təmizlənənədək bu kanaldan gələn hadisələr hesabatlarda nəzərə alınmır.",
+      "activeNotice": "Test rejimi aktivdir. Meta bu hadisələrdən yenə istifadə edir. Testdən sonra söndürün.",
       "openTestEvents": "Sınaq hadisələrini aç",
       "dialogTitle": "Sınaq hadisəsi göndər",
-      "dialogDescription": "Sınaq hadisəsi kodunuzla bir nümunə satınalma hadisəsi (100 USD) göndərilir. Heç bir hadisənin real kontakta aid edilməməsi üçün Events Manager → Sınaq hadisələri → Mesajlaşma → Graph API Explorer bölməsindən nümunə mesajlaşma ID-sini yapışdırın.",
+      "dialogDescription": "Meta-ya nümunə alış hadisəsi (100 USD) göndərir. Test hadisələri bölməsində görünür və Meta ondan istifadə edə bilər.",
       "messagingIdLabel": {
         "messenger": "Kontakt ID-si (page_scoped_user_id)",
         "instagram": "Kontakt ID-si (ig_sid)",
@@ -3388,7 +3469,7 @@
       "messagingIdHint": "Yalnız hərflər, rəqəmlər, defislər və alt xətlər (ən çox 512 simvol).",
       "cancel": "Ləğv et",
       "confirmSend": "Göndər",
-      "confirmOnDescription": "Test rejimini söndürənə qədər bu təyinatın hadisələri sayılmayacaq."
+      "confirmOnDescription": "Hər hadisə test kodunu daşıyacaq. Meta onlardan yenə istifadə edir. Testdən sonra söndürün."
     },
     "connect": {
       "button": "Conversions API-ni qoş",
@@ -3418,7 +3499,7 @@
       "identifierLabel": "E-poçt və ya telefon",
       "currencyLabel": "Valyuta",
       "testMode": "Test rejimi aktivdir: hadisələr reklamlarınıza deyil, Events Manager → Test hadisələri bölməsinə gedir.",
-      "noPermission": "Siqnal göndərmək üçün Konversiyalar icazəsi lazımdır. İş sahəsi administratorundan onu sizin üçün aktiv etməsini xahiş edin.",
+      "noPermission": "Siqnal göndərmək üçün iş sahəsi administratorundan Konversiyalar icazəsini xahiş edin.",
       "loadFailed": "Conversions API vəziyyəti yüklənə bilmədi.",
       "sendFailed": "Siqnal göndərilə bilmədi. Yenidən cəhd edin.",
       "openErrorLog": "Xəta jurnalını aç",
@@ -3460,7 +3541,6 @@
       }
     },
     "summary": {
-      "managed": "Conversions API parametrləri Conversions bölməsində idarə olunur.",
       "manage": "Conversions-da idarə et",
       "noAccess": "Bu parametrləri idarə etmək üçün Conversions icazəsi lazımdır."
     }
@@ -4017,6 +4097,10 @@
       "setMessengerUserPersistentMenu": "İstifadəçinin daimi menyusunu təyin et",
       "enableMessengerComposer": "Messenger mesaj yazma sahəsini aktivləşdir",
       "disableMessengerComposer": "Messenger mesaj yazma sahəsini söndür",
+      "voice": "Səs",
+      "voiceHangUp": "Zəngi bitir",
+      "voiceTransferCall": "Zəngi yönləndir",
+      "voiceTransferCallHint": "Zəng bu nömrəyə yönləndirilir. Bu əməliyyatdan sonra zəngdə heç nə səsləndirilmir.",
       "setMessengerPersona": "Təmsilçi profilini təyin et",
       "updateMessengerContactData": "Kontakt məlumatlarını yenilə",
       "sendAudio": "Səs göndər",
@@ -4464,6 +4548,9 @@
         "inboxMismatch": "Bu paylaşım başqa gələnlər qutusuna məxsusdur"
       },
       "noMatch": "Axtarışınıza uyğun paylaşım tapılmadı."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -5498,6 +5585,7 @@
     },
     "savedReplyTextOrImageRequired": "Mətn və ya ən azı bir şəkil əlavə edin",
     "imagesNotSupportedOnChannel": "{channel} bu söhbətdə şəkil göndərə bilmir",
+    "voiceComposerDisabled": "Telefon zəngi zamanı mesaj göndərə bilməzsiniz.",
     "tooManyImagesOnChannel": "{channel} bu söhbətdə ən çox {max} şəkil göndərə bilər",
     "savedReplyImagesRemoved": "Burada göndərilə bilməyən şəkillər silindi",
     "onlyImagesAllowed": "Yalnız şəkil əlavə etmək olar",
@@ -6588,7 +6676,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo bu girişi artıq qəbul etmir (çıxış edilib və ya müddəti bitib). Yeni QR kodu skan edin.",
-      "sessionReplaced": "Zalo Web başqa yerdə açıldığı üçün mesajlar dayandı. Davam etmək üçün yenidən qoşun (həmin Zalo Web-dən çıxış ediləcək)."
+      "sessionReplaced": "Zalo Web başqa yerdə açıldığı üçün mesajlar dayandı. Davam etmək üçün yenidən qoşun (həmin Zalo Web-dən çıxış ediləcək).",
+      "proxyUnreachable": "Bu kanalın proksisi işləmir, ona görə mesajlar dayandı. Davam etmək üçün proksini düzəldin."
     },
     "errors": {
       "generic": "Xəta baş verdi. Yenidən cəhd edin."
@@ -6650,7 +6739,7 @@
       "startAgain": "Yenidən sinxronlaşdır",
       "stop": "Sinxronlaşdırmanı dayandır",
       "close": "Bağla",
-      "started": "Köhnə mesajların sinxronlaşdırılması başladı",
+      "started": "Mesajların sinxronlaşdırılması başladı, bağlantını saxlamaq üçün Zalo tətbiqinin həmişə açıq olduğundan əmin olun",
       "stopped": "Köhnə mesajların sinxronlaşdırılması dayandırıldı",
       "counts": "{contacts} kontakt və {messages} mesaj idxal edildi",
       "status": {
@@ -6669,6 +6758,42 @@
         "timeout": "Telefon vaxtında cavab vermədi. Zalo tətbiqini açın və yenidən cəhd edin.",
         "transfer": "Telefon mesajları göndərə bilmədi. Yenidən cəhd edin."
       }
+    },
+    "proxy": {
+      "open": "Proksi",
+      "fix": "Proksini düzəlt",
+      "title": "Bu Zalo hesabı üçün proksi",
+      "description": "Bu kanalın Zalo-da etdiyi hər şey bu proksidən keçir: mesajların alınması və göndərilməsi, köhnə mesajların sinxronizasiyası, axtarışlar və dostluq sorğuları. Vyetnamda olan proksi istifadə edin.",
+      "current": "Cari proksi: {address}",
+      "none": "Proksi yoxdur: kanal serverin ünvanından istifadə edir.",
+      "rowLabel": "Proksi: {address}",
+      "rowNone": "Proksi yoxdur",
+      "urlLabel": "Proksi ünvanı",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Yoxla",
+      "save": "Yadda saxla",
+      "remove": "Proksini sil",
+      "removed": "Proksi silindi",
+      "saved": "Proksi yadda saxlanıldı",
+      "testOk": "Zalo-ya bu proksi ilə çatmaq olur ({ms} ms).",
+      "testFirst": "Yadda saxlamazdan əvvəl proksini yoxlayın.",
+      "needsRescan": "Ünvan dəyişdikdən sonra Zalo bu hesabdan çıxış etdi. QR kodu yenidən skan edin.",
+      "reasons": {
+        "invalidUrl": "Proksi ünvanı düzgün deyil. http://istifadəçi:parol@IP:port formasından istifadə edin.",
+        "blocked": "Bu ünvan şəxsi və ya daxilidir, istifadə edilə bilməz.",
+        "unreachable": "Bu ünvanda heç nə cavab vermir. IP və portu yoxlayın.",
+        "authFailed": "İstifadəçi adı və ya parol səhvdir.",
+        "rejected": "Proksi Zalo-ya qoşulmağı rədd etdi.",
+        "zaloUnreachable": "Proksi Zalo-ya çata bilmədi.",
+        "timeout": "Proksi vaxtında cavab vermədi."
+      }
+    },
+    "syncOffer": {
+      "title": "Köhnə mesajlar sinxronlaşdırılsın?",
+      "description": "Sinxronizasiya bu hesabın son 90 gündəki söhbətlərini gələnlər qutusuna köçürür.",
+      "proxyNote": "Zalo buna yalnız Vyetnamdakı proksi ilə icazə verir. Həmin proksi sonra yalnız sinxronizasiya üçün deyil, kanalın bütün mesajları üçün istifadə olunur.",
+      "skip": "Keç",
+      "sync": "Sinxronlaşdır"
     }
   },
   "telegram": {
@@ -9000,6 +9125,71 @@
     "unavailableTitle": "Abunəlikdən çıxmaq mümkün deyil.",
     "unavailableDescription": "Bu iş sahəsi artıq mövcud deyil."
   },
+  "accountApiTokens": {
+    "title": "Bütün iş sahələri üçün API tokenləri",
+    "description": "Agentliklər və avtomatlaşdırma üçün hesab səviyyəsində tokenlər. Bir token sahib olduğunuz bütün iş sahələrində iş sahəsi yarada və qoşulma keçidləri verə bilər.",
+    "hint": "Token sahib olduğunuz iş sahələrində seçdiyiniz icazələr daxilində sizin adınızdan fəaliyyət göstərir. Yalnız bir dəfə göstərilir; təhlükəsiz saxlayın.",
+    "createDialogTitle": "Hesab API tokeni yarat",
+    "createDialogDescription": "Bu tokenin tam olaraq nə edə biləcəyini seçin. Məlumat girişini, adı dəyişməyi və silməyi yalnız lazım olduqda verin.",
+    "namePlaceholder": "məs. Agentlik onboarding",
+    "scopesLabel": "İcazələr",
+    "lastUsed": "Son istifadə",
+    "never": "Heç vaxt",
+    "empty": "Hələ hesab API tokeni yoxdur.",
+    "featureName": "Hesab API tokeni",
+    "scopes": {
+      "provision": "İş sahələrini yarat və siyahıla",
+      "connectLinks": "Qoşulma keçidlərini idarə et",
+      "rename": "İş sahələrini yenidən adlandır",
+      "delete": "İş sahələrini sil",
+      "workspaceData": "İş sahəsi məlumatlarına giriş (gələnlər, kontaktlar, axınlar…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "Qoşulma keçidi",
+    "title": "Qoşulma keçidi yarat",
+    "description": "Bu keçidi hesabın sahibinə göndərin. O, daxil olmadan icazə verir və hesab bu iş sahəsinə əlavə olunur.",
+    "providerLabel": "Hesab növü",
+    "expiresLabel": "Keçid etibarlıdır",
+    "days": "{count, plural, one {# gün} other {# gün}}",
+    "create": "Keçid yarat",
+    "linkLabel": "Qoşulma keçidi",
+    "shownOnce": "Yalnız bir dəfə göstərilir — indi kopyalayın. {date} tarixində bitir.",
+    "copy": "Keçidi kopyala",
+    "done": "Hazırdır",
+    "viaFacebook": "{provider} (Facebook vasitəsilə)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "{provider} hesabınızı qoşun",
+    "landingDescription": "Sizi {provider} hesabınızı {workspace} iş sahəsinə qoşmağa dəvət etdilər. {provider} ilə daxil olub girişi təsdiq edəcəksiniz; burada hesab lazım deyil.",
+    "resumeDescription": "{provider} qoşulmanız artıq davam edir. Qaldığınız yerdən davam edin.",
+    "continueButton": "{provider} ilə davam et",
+    "startFailed": "Qoşulma başladıla bilmədi. Yenidən cəhd edin və ya yeni keçid istəyin.",
+    "rateLimitedTitle": "Çox cəhd",
+    "rateLimitedDescription": "Bir az gözləyin və yenidən cəhd edin.",
+    "doneTitle": "Qoşuldu!",
+    "doneDescription": "Hesabınız qoşuldu. Bu pəncərəni bağlaya bilərsiniz.",
+    "revokedTitle": "Bu keçid ləğv edilib",
+    "revokedDescription": "Keçidi göndərən şəxs onu ləğv edib. Yenisini istəyin.",
+    "expiredTitle": "Bu keçidin vaxtı bitib",
+    "expiredDescription": "Keçidi göndərən şəxsdən yenisini istəyin.",
+    "invalidTitle": "Bu keçid artıq etibarlı deyil",
+    "invalidDescription": "Keçid etibarsızdır və ya artıq istifadə olunub.",
+    "pickTitle": "{provider} hesabınızı seçin",
+    "pickDescription": "Qoşmaq istədiyiniz hesabı seçin. Bu keçidlə yalnız bir hesab qoşula bilər.",
+    "processingTitle": "Tamamlanır…",
+    "processingDescription": "Bu səhifə avtomatik yenilənir. Qoşulduğunuz bildirildikdə bağlaya bilərsiniz.",
+    "failedTitle": "Qoşulma uğursuz oldu",
+    "failedDescription": "Qoşularkən xəta baş verdi. Yenidən cəhd edin.",
+    "scopeMissingTitle": "İcazələr çatışmır",
+    "scopeMissingDescription": "Tələb olunan bəzi icazələr təsdiqlənmədi. Yenidən cəhd edib hamısını təsdiqləyin.",
+    "tryAgain": "Yenidən cəhd et",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -9692,7 +9882,6 @@
   "conversions": {
     "destinations": {
       "add": "Təyinat əlavə et",
-      "addDescription": "Hələ qoşulmamış təyinat seçin.",
       "addEmpty": "Bütün təyinatlar artıq qoşulub.",
       "autoSendValue": "{total} təyinatdan {enabled} aktivdir",
       "chips": {
@@ -9708,7 +9897,7 @@
       },
       "empty": {
         "cta": "Kanal qoşun",
-        "description": "Reklamlarınızdan gələn konversiyaları bildirmək üçün Messenger Səhifəsi, Instagram hesabı və ya WhatsApp nömrəsi qoşun.",
+        "description": "Reklam konversiyalarını bildirmək üçün Messenger, Instagram və ya WhatsApp qoşun.",
         "title": "Hələ təyinat yoxdur"
       },
       "filteredEmpty": "Bu filtrlərə uyğun təyinat yoxdur",
@@ -9723,19 +9912,19 @@
         "addRule": "Göndərmə qaydası əlavə et",
         "continueSetup": "Quraşdırmanı davam etdir"
       },
-      "addRule": "Qayda əlavə et"
+      "addRule": "Qayda əlavə et",
+      "suggestion": "Təklif:"
     },
     "disabled": {
       "expired": "Sınaq müddətiniz bitib. İstifadə etmək üçün yeniləyin.",
       "noPermission": "Bunu etmək üçün icazəniz yoxdur.",
       "superAdminRequired": "Bunu yalnız iş sahəsi administratoru edə bilər.",
-      "limitedContacts": "Girişiniz yalnız bəzi kontaktları əhatə edir. İdxal bütün kontaktlara giriş tələb edir."
+      "limitedContacts": "İdxal bütün kontaktlara giriş tələb edir."
     },
     "disconnect": {
-      "description": "ChatbotX bu Səhifə üçün hadisələrin və avtomatik göndərmənin göndərilməsini dayandırır. Hadisə tarixçəniz, avtomatik göndərmə qaydalarınız və Meta datasetı saxlanılır; davam etmək üçün yenidən qoşun."
+      "description": "Avtomatik göndərmə daxil olmaqla bütün göndərmələri dayandırır. Tarixçə, qaydalar və Meta dataset saxlanılır."
     },
     "drawer": {
-      "autoSend": "Avtomatik göndərmə: {total} qaydadan {enabled} aktivdir",
       "failed": "Uğursuz",
       "lastSent": "Son hadisə {when} göndərilib",
       "neverSent": "Hələ heç bir hadisə göndərilməyib",
@@ -9748,7 +9937,7 @@
         "recommended": "Tövsiyə olunur"
       },
       "technical": {
-        "customTitle": "Öz dataset ID-m və giriş tokenimlə qoş",
+        "customTitle": "Öz dataset ID-m və tokenimlə qoş",
         "dataset": "Dataset ID",
         "method": "Qoşulma üsulu",
         "methodChannelLogin": "Kanalın öz girişi",
@@ -9761,8 +9950,7 @@
         "datasetWarning": "Gələcək hadisələr bu dataset-ə çatdırılacaq.",
         "title": "Texniki təfərrüatlar",
         "methodFacebookLogin": "Conversions üçün Facebook girişi",
-        "methodCustomDataset": "Öz verilənlər dəsti ID-niz və giriş tokeniniz",
-        "testModeHint": "Test rejimi \"Bağlantını redaktə et\" bölməsində təyin olunur, çünki bu, həmin təyinat yerinin bütün hadisələrinə təsir edir."
+        "methodCustomDataset": "Öz verilənlər dəsti ID-niz və giriş tokeniniz"
       }
     },
     "error": {
@@ -9805,7 +9993,7 @@
       },
       "empty": {
         "connect": "Təyinat qoş",
-        "description": "Söhbətlərinizdəki alışları və potensial müştəriləri Meta-ya geri göndərin ki, reklamlarınız onlara bənzər daha çox müştəri tapsın.",
+        "description": "Söhbətlərinizdəki alışları və potensial müştəriləri bildirin ki, reklamlarınız bənzər müştəriləri tapsın.",
         "title": "Nəticələrinizi Meta-ya bildirin"
       },
       "filters": {
@@ -9848,7 +10036,7 @@
       "highFailureRate": "Son 24 saatda çoxlu hadisə uğursuz oldu.",
       "reconnect": "Meta icazəsinin müddəti bitib. Göndərməyə davam etmək üçün yenidən qoşun.",
       "testFailed": "Son test göndərişi uğursuz oldu.",
-      "testModeOn": "Test rejimini söndürənə qədər hadisələr sayılmır."
+      "testModeOn": "Test rejimi aktivdir. Meta bu hadisələrdən yenə istifadə edir. Testdən sonra söndürün."
     },
     "rule": {
       "contactInfo": {
@@ -9877,11 +10065,10 @@
         "templateSent": "şablon mesajı göndərilir"
       },
       "saved": "Qayda saxlanıldı",
-      "warnings": "Saxlanıldı. {count, plural, one {Daha # qayda və ya trigger artıq eyni hadisəni bildirir, ona görə hər konversiya iki dəfə göndərilə bilər.} other {Daha # qayda və ya trigger artıq eyni hadisəni bildirir, ona görə hər konversiya iki dəfə göndərilə bilər.}}",
+      "warnings": "Saxlanıldı. {count, plural, one {Daha # qayda və ya trigger} other {Daha # qayda və ya trigger}} eyni hadisəni bildirir, ona görə konversiyalar iki dəfə göndərilə bilər.",
       "dialog": {
         "createTitle": "Avtomatik göndərmə qaydası əlavə et",
         "editTitle": "Avtomatik göndərmə qaydasını redaktə et",
-        "description": "Nə vaxt göndərilsin və Meta-ya nə bildirilsin, seçin.",
         "done": "Hazırdır"
       },
       "errors": {
@@ -9891,9 +10078,7 @@
       },
       "apply": {
         "label": "Tətbiq et:",
-        "thisDestination": "Bu təyinat",
         "chooseDestinations": "Təyinatları seç",
-        "pickDestination": "Təyinat seçin",
         "selected": "{max} içindən {count} seçilib",
         "review": "Yoxla",
         "confirm": "{rules, plural, one {# təyinat üçün # qayda yarat} other {# təyinat üçün # qayda yarat}}",
@@ -9906,6 +10091,8 @@
           "destinationNotConnected": "Bu təyinat qoşulmayıb.",
           "templateNotInDestination": "Bu qaydanın şablonlarından biri başqa təyinata aiddir.",
           "invalidRule": "Bu qaydanı burada istifadə etmək olmaz.",
+          "currencyRequired": "Sabit dəyər üçün valyuta seçin.",
+          "currencyNotAllowed": "Valyutanı silin; sifariş cəmi sifarişin valyutasından istifadə edir.",
           "other": "Nəsə səhv getdi. Bu təyinatı yenidən yoxlayın."
         }
       },
@@ -9933,16 +10120,12 @@
         "frequency": {
           "label": "Nə qədər tez-tez",
           "oncePerDay": "Müştəri üçün gündə bir dəfə",
-          "everyOccurrence": "Hər baş verəndə",
-          "oncePerDayHelp": "Neçə dəfə baş verməsindən asılı olmayaraq, söhbət üçün gündə bir konversiya.",
-          "everyOccurrenceHelp": "Əlavə olunan hər etiket, uyğun gələn hər açar söz, cavab və ya göndərilən şablon üçün bir konversiya."
+          "everyOccurrence": "Hər baş verəndə"
         },
-        "preview": "Bu qayda:",
-        "fixedValueInvalid": "19.99 kimi sadə məbləğ daxil edin: yalnız rəqəmlər, mənfi olmayan və çox böyük olmayan."
+        "fixedValueInvalid": "19.99 kimi düzgün məbləğ daxil edin."
       },
       "test": {
         "title": "Test göndər",
-        "description": "Bu qaydanın bir nümunəsini daxil etdiyiniz kodla Meta-nın Test Events bölməsinə göndərir. Heç nə saxlanmır və real konversiya hesablanmır.",
         "pickContact": "Nümunənin aid olduğu müştərini seçin."
       },
       "orderStatusOptions": {
@@ -9978,22 +10161,20 @@
     "wizard": {
       "blocked": "Əvvəlcə qoşulmanı tamamlayın.",
       "connect": {
-        "advanced": "Qabaqcıl: öz dataset ID-mi və giriş tokenimi istifadə et",
         "connected": "Qoşulub.",
-        "notConfigured": "Platforma administratorunuz WhatsApp konversiyalarını hələ qurmayıb. Tamamlamasını xahiş edin.",
-        "unsupported": "Instagram girişi ilə qoşulan Instagram hesabları konversiya göndərə bilməz. Hesabı əvəzinə Facebook vasitəsilə qoşun."
+        "notConfigured": "Platforma administratorundan WhatsApp konversiyalarını qurmasını xahiş edin.",
+        "unsupported": "Instagram girişi ilə qoşulan hesablar konversiya göndərə bilməz. Əvəzinə Facebook vasitəsilə qoşun."
       },
       "description": "Bu təyinatı addım-addım quraşdırın.",
       "live": {
         "on": "Canlı: hadisələr Meta-da sayılır.",
-        "testModeOn": "Test rejimi aktivdir, ona görə Meta hadisələrinizi saymır. Canlıya keçmək üçün söndürün."
+        "testModeOn": "Test rejimi aktivdir. Meta bu hadisələrdən yenə istifadə edir. Testdən sonra söndürün."
       },
       "receiving": {
         "done": "Meta hadisələri qəbul edir. Sonuncu: {when}.",
-        "explain": "Hadisələr qayda uyğun gəldikdə və ya axın işlədikdə göndərilir. İlk müştəri uyğun olan kimi onları burada görəcəksiniz.",
+        "explain": "Müştəri qayda və ya axına uyğun gələndə hadisələr görünür.",
         "waiting": "İlk hadisə gözlənilir"
       },
-      "recommended": "Tövsiyə olunur",
       "rules": {
         "applied": "Qayda əlavə edildi.",
         "apply": "Bu təyinata tətbiq et",
@@ -10003,7 +10184,6 @@
         "off": "Söndürülü",
         "on": "Aktiv",
         "others": "Digər təyinatlarınızın istifadə etdiyi qaydalar",
-        "rejected": "Bu qayda bu təyinata əlavə edilə bilməz.",
         "starter": "Təklif olunan qaydalar",
         "usedBy": "{count, plural, one {# təyinat istifadə edir} other {# təyinat istifadə edir}}",
         "yours": "Bu təyinatın qaydaları"
@@ -10017,23 +10197,23 @@
       "test": {
         "changeContact": "Dəyiş",
         "codeLabel": "Test kodu",
-        "description": "Qoşulmanı yoxlamaq üçün Meta-nın Test hadisələrinə bir nümunə hadisə göndərin. Heç nə sayılmır.",
+        "customerPlaceholder": "Müştəri seçin",
+        "description": "Bu müştəri üçün həqiqi hadisəni Meta-ya göndərir. Test hadisələri bölməsində də görünür.",
         "errors": {
-          "contactNoConversation": "Bu müştəri test üçün istifadə edilə bilməz: o, bu təyinatla Meta-nın uyğunlaşdıra biləcəyi şəkildə söhbət etməyib. Başqa müştəri seçin.",
+          "contactNoConversation": "Meta bu müştərinin söhbətini uyğunlaşdıra bilmir. Başqa müştəri seçin.",
           "contactNotFound": "Bu müştəri tapılmadı.",
           "failed": "Test hadisəsi göndərilə bilmədi. Yenidən cəhd edin.",
           "sampleCustomerRequired": "Testi aparmaq üçün müştərini seçin.",
           "testEventCodeInvalid": "Events Manager-in Test hadisələri bölməsində göstərdiyi test kodundan istifadə edin."
         },
         "getCode": "Kodu Events Manager-dən al",
-        "noContactAccess": "Yalnız aça bildiyiniz müştəri ilə test edə bilərsiniz və kontaktlara girişiniz yoxdur. Kontaktlara girişi olan birindən testi göndərməsini xahiş edin.",
+        "noContactAccess": "Kontaktlara girişiniz yoxdur. Girişi olan birindən xahiş edin.",
         "send": "Test göndər",
         "sent": "Test göndərildi. Events Manager → Test hadisələrinə baxın.",
-        "skip": "Keç",
         "channelHint": {
-          "messaging": "Bu kodu almaq üçün Events Manager → Test events-də Messaging kanalını seçin.",
-          "offline": "Bu kodu almaq üçün Events Manager → Test events-də Offline kanalını seçin.",
-          "either": "Events Manager → Test events-də çat müştərisi üçün Messaging, mağaza satışı üçün Offline kanalını seçin."
+          "messaging": "Messaging kanalının kodundan istifadə edin.",
+          "offline": "Offline kanalının kodundan istifadə edin.",
+          "either": "Çat müştəriləri üçün Messaging kodunu, mağaza satışı üçün Offline kodunu istifadə edin."
         },
         "needCustomer": "Testi göndərmək üçün müştəri seçin.",
         "needCode": "Testi göndərmək üçün test kodunu daxil edin."
@@ -10043,8 +10223,7 @@
     "bulk": {
       "barLabel": "Toplu qoşulma",
       "selected": "{count, plural, one {# təyinat seçildi} other {# təyinat seçildi}}",
-      "oneConfirmation": "Hamısı üçün Facebook-da yalnız bir dəfə təsdiq edirsiniz.",
-      "split": "Messenger və Instagram üçün hər biri ayrıca Meta təsdiqi tələb edir. Əvvəlcə bunları qoşun, sonra qalanları seçin.",
+      "split": "Messenger və Instagram ayrıca qoşulur. Əvvəlcə bunları qoşun.",
       "select": "{name} seç",
       "columnLabel": "Birlikdə qoşmaq üçün seçin",
       "connectMessenger": "{count, plural, one {# Messenger Səhifəsini qoş} other {# Messenger Səhifəsini qoş}}",
@@ -10053,25 +10232,19 @@
         "title": "Toplu qoşulmanın nəticəsi",
         "allConnected": "{count, plural, one {# təyinat qoşuldu} other {# təyinat qoşuldu}}",
         "summary": "{connected} qoşuldu · {failed, plural, one {# diqqət tələb edir} other {# diqqət tələb edir}}",
-        "failedHelp": "Qoşulmayanlar səbəbi ilə birlikdə aşağıda vurğulanıb. Hər birini ayrıca yenidən cəhd edin.",
+        "failedHelp": "Qoşulmayan hər təyinatı ayrıca yenidən cəhd edin.",
         "showFailed": "Göstər",
         "dismiss": "Bağla",
-        "applyPrompt": "Digər təyinatlarınızın istifadə etdiyi {rules, plural, one {# qaydanı} other {# qaydanı}} yenicə qoşulmuş {destinations, plural, one {# təyinata} other {# təyinata}} tətbiq edək?",
+        "applyPrompt": "Digər təyinatlarınızdakı {rules, plural, one {# qayda} other {# qayda}} {destinations, plural, one {# yeni təyinata} other {# yeni təyinata}} kopyalansın?",
         "preview": "Qaydalara bax",
-        "applyNote": "Eyni qaydası olan təyinatlar buraxılır. Siz tətbiq edənə qədər heç nə yaradılmır.",
+        "applyNote": "Təyinatda artıq olan qaydalar buraxılır.",
         "apply": "{count, plural, one {# təyinata tətbiq et} other {# təyinata tətbiq et}}",
         "applied": "{count, plural, one {# qayda yaradıldı} other {# qayda yaradıldı}}",
         "applyFailed": "{count, plural, one {# təyinat bütün qaydaları qəbul etmədi} other {# təyinat bütün qaydaları qəbul etmədi}}"
       }
     },
-    "edit": {
-      "title": "Təyinatı redaktə et"
-    },
     "connect": {
-      "what": "Qoşulma bu söhbətlərdəki satınalmaları və potensial müştəriləri Meta-ya geri göndərir ki, reklamlarınız onlara bənzər daha çox alıcı tapsın. Tarixçəniz və qaydalarınız saxlanılır.",
-      "confirmationFacebook": "Facebook ilə bir dəfə təsdiq edirsiniz.",
-      "confirmationWhatsapp": "WhatsApp pəncərəsində təsdiq edirsiniz.",
-      "confirmationAny": "Messenger və Instagram: bir Facebook təsdiqi. WhatsApp: WhatsApp pəncərəsi."
+      "what": "Bu söhbətlərdəki alışları və potensial müştəriləri Meta-ya bildirin. Tarixçəniz və qaydalarınız saxlanılır."
     },
     "events": {
       "sendEvent": "Hadisə göndər",
@@ -10086,8 +10259,7 @@
       "matchedInStore": "Mağazada və ya telefonla satış",
       "filteredEmpty": "Bu filtrlərə uyğun hadisə yoxdur.",
       "empty": {
-        "title": "Hələ hadisə yoxdur",
-        "description": "Təyinat Meta-ya və ya Google-a hadisə göndərəndə hadisələr burada görünür."
+        "title": "Hələ hadisə yoxdur"
       },
       "filters": {
         "title": "Filtrlər",
@@ -10128,7 +10300,7 @@
         "noAccount": "Onu qəbul etmək üçün Google Ads hesabı qurulmayıb."
       },
       "actions": {
-        "retried": "Yenidən cəhd edilir. Status bir azdan yenilənəcək.",
+        "retried": "Yenidən cəhd edilir…",
         "resend": "Yeni hadisə kimi göndər",
         "resendConfirm": "Yeni hadisə kimi göndər",
         "resendWarning": "Meta bir konversiya da sayabilər. Yalnız müştəri həqiqətən yenidən etdikdə istifadə edin.",
@@ -10136,12 +10308,12 @@
         "refusals": {
           "notFound": "Bu hadisə artıq mövcud deyil.",
           "notRetryable": "Bu hadisə hazırda yenidən cəhd oluna bilmir. Səhifəni yeniləyib yenidən cəhd edin.",
-          "orderEventSentAgain": "Bu sifarişin hadisəsi daha yeni hadisə ilə yenidən göndərilib, buna görə bu hadisə yalnız tarixçədə saxlanılır.",
-          "resentAsCopy": "Bu hadisə artıq yeni hadisə kimi yenidən göndərilib, ona görə təkrar cəhd etmək olmur. Nüsxəni hadisənin zaman xəttindən açın.",
+          "orderEventSentAgain": "Daha yeni hadisə bu sifarişi artıq bildirib.",
+          "resentAsCopy": "Yeni hadisə kimi yenidən göndərilib. Zaman xəttindən açın.",
           "stillSending": "Bu hadisə hələ göndərilir.",
           "testEvent": "Test hadisəsi yenidən göndərilə bilməz.",
           "tooOld": "Meta artıq bu qədər köhnə hadisəni qəbul etmir.",
-          "contactNotAccessible": "Bu hadisənin müştərisinə girişiniz yoxdur, buna görə onu təkrar sınaya və ya yenidən göndərə bilməzsiniz. İş sahəsi administratorundan kontaktlara giriş istəyin.",
+          "contactNotAccessible": "Bu müştəriyə girişiniz yoxdur. İş sahəsi administratorundan xahiş edin.",
           "assignedContactsOnly": "Yalnız təyin olunmuş kontaktlarla məhdud üzvlər mağaza daxili hadisələri yenidən göndərə bilməz."
         }
       },
@@ -10172,7 +10344,7 @@
           "attempts": "Cəhdlər",
           "errorCode": "Saxlanılmış xəta"
         },
-        "testNotice": "Bu test göndərişi idi, ona görə sayılmır. Test göndərmək istəmirdinizsə, təyinatın test rejimini yoxlayın.",
+        "testNotice": "Test göndərişi: bu ümumi göstəricilərə daxil deyil, amma Meta ondan yenə istifadə edə bilər.",
         "checkTestMode": "Test rejimini yoxla",
         "importRow": "{row}-ci sətir",
         "productLine": "{id} × {quantity} · {price}",
@@ -10192,14 +10364,12 @@
       "customer": {
         "kind": "Müştəri növü",
         "chat": "Çat müştərisi",
-        "chatHelp": "Sizinlə yazışmış müştərini axtarın. Hadisə onun son söhbəti üzərindən gedir.",
-        "inStoreHelp": "Sizinlə yazışmamış müştəri üçün. Təyinatı seçin və telefon və ya e-poçt verin.",
         "destination": "Təyinat",
         "phone": "Telefon",
         "email": "E-poçt",
-        "hashed": "Telefon və e-poçt ChatbotX-dən çıxmazdan əvvəl hash edilir.",
-        "noConversation": "Bu müştərinin hələ söhbəti yoxdur, ona görə göndəriləcək yol yoxdur.",
-        "otherDestination": "Bu müştəri bunu açdığınız təyinatdan fərqli təyinatla yazışır.",
+        "hashed": "Telefon və ya e-poçt daxil edin. Hər ikisi göndərilməzdən əvvəl hash edilir.",
+        "noConversation": "Bu müştərinin hələ söhbəti yoxdur.",
+        "otherDestination": "Bu müştəri başqa təyinatla yazışır.",
         "notConnected": "Bu təyinat qoşulmayıb, hələ hadisə göndərə bilməz.",
         "loadFailed": "Bu müştərinin söhbəti yüklənə bilmədi.",
         "destinationPlaceholder": "Təyinat yerini seçin",
@@ -10213,10 +10383,10 @@
         "pickOrder": "Müştərinin sifarişlərindən birini seçin",
         "fromOrder": "Dəyər və məhsullar #{number} nömrəli sifarişdən gəlir.",
         "currency": "Valyuta",
-        "leadIdentifier": "Meta lead-i müştərinin telefonu və ya e-poçtu ilə uyğunlaşdırır: ən azı birini verin.",
+        "leadIdentifier": "Meta lead-i uyğunlaşdıra bilsin deyə telefon və ya e-poçt daxil edin.",
         "when": "Nə vaxt baş verdi",
-        "whenHelp": "İndi üçün boş buraxın. Meta mağaza satışlarını {days} günə qədər köhnə qəbul edir.",
-        "chatWindow": "Cari vaxtdan istifadə etmək üçün boş buraxın (və ya sifariş seçdikdə sifarişin status vaxtı). Meta ən çox {days} gün köhnə çat hadisələrini qəbul edir.",
+        "whenHelp": "Boş buraxmaq indi deməkdir. {days} günə qədər əvvəl.",
+        "chatWindow": "Boş buraxmaq indi və ya sifarişin status vaxtı deməkdir. {days} günə qədər əvvəl.",
         "moreDetails": "Meta üçün daha çox təfərrüat",
         "actionSource": "Meta bunu belə alacaq: {source}.",
         "orderNumber": "Sifariş nömrəsi (könüllü)",
@@ -10233,15 +10403,14 @@
         "checkAgain": "Yenidən yoxla",
         "testCode": "Test kodu (Meta Events Manager-dən)",
         "sendTest": "Test göndər",
-        "testHelp": "Test məhz bu hadisəni yalnız Meta-nın Test hadisələrinə göndərir və hesaba alınmır. Kod bir dəfə istifadə olunur və heç vaxt saxlanmır.",
         "whenNow": "İndi",
         "whenFromOrder": "Sifarişin bu statusa çatdığı vaxt"
       },
       "result": {
         "sent": "Meta-ya göndərildi.",
         "testSent": "Test göndərildi. Onu Events Manager-də Test hadisələri altında axtarın.",
-        "replayed": "Bu hadisə artıq göndərilmişdi, ona görə yeni heç nə göndərilmədi.",
-        "alreadySent": "Bu sifarişin hadisəsi artıq bu təyinata göndərilmişdi, ona görə yeni heç nə göndərilmədi.",
+        "replayed": "Artıq göndərilib. Yeni heç nə göndərilmədi.",
+        "alreadySent": "Bu sifarişin hadisəsi artıq bura göndərilib. Yeni heç nə göndərilmədi.",
         "queued": "Növbədədir. Qısa müddətdə Meta-ya göndəriləcək.",
         "viewEvent": "Hadisəyə bax"
       },
@@ -10256,7 +10425,7 @@
         "rateLimited": "Qısa müddətdə çox göndərmə edildi. Bir az gözləyib yenidən cəhd edin.",
         "testEventFailed": "Meta test hadisəsini qəbul etmədi. Test kodunu yoxlayıb yenidən cəhd edin.",
         "valueInvalid": "Sıfırdan böyük dəyər daxil edin.",
-        "orderNumberNotAllowed": "Sifarişlərə çıxışınız olmadığı üçün sifarişi bildirmək olmur. Adminə müraciət edin və ya dəyəri özünüz daxil edin.",
+        "orderNumberNotAllowed": "Sifarişlərə girişiniz yoxdur. Dəyəri özünüz daxil edin.",
         "noClickId": "Göndərmək mümkün deyil: bu müştəri reklamdan gəlməyib və uyğunlaşdırmaq üçün telefonu və ya e-poçtu yoxdur."
       }
     },
@@ -10267,13 +10436,13 @@
     },
     "autoSend": {
       "title": "Avtomatik göndərmə",
-      "eligibility": "Yalnız bu müştəri Meta reklamından gəlibsə avtomatik göndərilir.",
+      "eligibility": "Yalnız Meta reklamından gələn müştərilər üçün göndərir.",
       "allDestinations": "Bütün təyinatlar",
       "filterLabel": "Qaydalara bax:",
       "filteredEmpty": "Bu təyinatın hələ qaydası yoxdur",
       "empty": {
         "title": "Hələ Avtomatik göndərmə qaydası yoxdur",
-        "description": "Qayda konversiyanı özü Meta-ya bildirir, məsələn sifariş ödəniləndə. Başlamaq üçün ilk qaydanızı əlavə edin."
+        "description": "Məsələn, sifariş ödənildikdə Purchase göndərin."
       },
       "toggle": "Qayda aktiv və ya deaktiv",
       "menu": "Qayda əməliyyatları",
@@ -10294,17 +10463,17 @@
       "editedByUnknown": "Sonuncu redaktə edən: —"
     },
     "imports": {
-      "description": "Keçmiş satışları və ya lidləri cədvəldən bildirin. Hər sətir bir hadisə olur.",
+      "description": "Keçmiş satışları və ya lidləri idxal edin, hər sətir bir hadisədir.",
       "new": "Yeni idxal",
       "details": "Təfərrüatlar",
       "page": "Səhifə {page} / {total}",
       "progress": "{processed} / {total} sətir",
-      "started": "İdxal başladı. Siyahıdan izləyin.",
+      "started": "İdxal başladı.",
       "start": "İdxala başla",
       "previewButton": "Önizləmə",
       "empty": {
         "title": "Hələ idxal yoxdur",
-        "description": "Satışlarınızı Meta-ya göndərmək üçün CSV və ya Excel faylı yükləyin. Əvvəl önizləmə görəcəksiniz, başlamayana qədər heç nə göndərilmir."
+        "description": "Heç nə göndərilməzdən əvvəl önizləmə görəcəksiniz."
       },
       "steps": {
         "file": "Fayl",
@@ -10342,21 +10511,18 @@
         "eventId": "Hadisə ID-si"
       },
       "fieldHints": {
-        "eventTime": "Satışın və ya lidin tarixi və vaxtı.",
         "eventName": "Məsələn, purchase və ya lead.",
-        "customer": "Müştərini tapmaq üçün istifadə olunur. Telefon, e-poçt və ya müştəri ID-sindən biri lazımdır.",
+        "customer": "Telefon, e-poçt və ya müştəri ID-si: ən azı biri.",
         "psid": "Bu təyinatla yazışmış müştərilərlə uyğunlaşır.",
-        "value": "Satışın dəyəri.",
         "currency": "Mağaza valyutasını istifadə etmək üçün boş buraxın.",
-        "orderNumber": "İstəyə bağlı. Sifarişlər siyahınızdakı nömrə: sifarişin məbləği, məhsulları və vaxtı oradan götürülür.",
+        "orderNumber": "İstəyə bağlıdır. Məbləği, məhsulları və vaxtı həmin sifarişdən doldurur.",
         "orderId": "İstəyə bağlı. Sifariş üçün öz ID-niz.",
         "eventId": "İstəyə bağlı. Eyni faylı iki dəfə göndərmədən yenidən yükləməyə imkan verir."
       },
       "map": {
-        "description": "Faylınızdakı hər sütunun nə olduğunu bildirin. Tanış adlı sütunlar artıq seçilib.",
+        "description": "Sütunlarınızı uyğunlaşdırın. Tanınanlar artıq seçilib.",
         "noColumn": "Faylımda yoxdur",
         "defaultEvent": "Bütün sətirlər üçün hadisə",
-        "defaultEventHint": "Faylınızda hadisə sütunu yoxdur, ona görə bütün sətirlər bu hadisə kimi göndərilir.",
         "defaultCurrency": "Valyutası olmayan sətirlər üçün valyuta",
         "storeCurrency": "Mağaza valyutası",
         "allowDuplicates": "Hadisə ID-si və ya sifariş ID-si olmayan sətirləri göndər",
@@ -10375,8 +10541,7 @@
         "checking": "Faylınız yoxlanılır...",
         "failed": "Önizləməni tamamlamaq mümkün olmadı.",
         "summary": "{total} sətir oxundu. {sent} göndəriləcək.",
-        "inStoreNote": "Söhbət müştərisi ilə uyğun gəlməyən telefon nömrəsi və ya e-poçtu olan sətirlər mağaza satışı kimi göndəriləcək.",
-        "nothingSent": "Bu önizləmə idi: heç nə saxlanmadı və ya göndərilmədi.",
+        "nothingSent": "Yalnız önizləmə: heç nə göndərilmədi.",
         "nothingToSend": "Bu faylın heç bir sətri göndərilə bilməz."
       },
       "reasons": {
@@ -10397,10 +10562,10 @@
         "titlePartial": "İstifadə edilə bilməyən {total} sətrin ilk {shown} sətri"
       },
       "detail": {
-        "byReason": "Sətirlərə nə oldu",
-        "inStoreNote": "Telefon nömrəsi və ya e-poçtu olub uyğun söhbət müştərisi olmayan sətir kənarda qalmır, mağaza satışı kimi göndərilir.",
+        "byReason": "Sətir nəticələri",
+        "inStoreNote": "Uyğun çat müştərisi olmayan telefon və e-poçtlar mağaza satışı sayılır.",
         "downloadErrors": "Bu sətirləri endirin ({count})",
-        "viewEvents": "Bu idxalın hadisələrinə bax",
+        "viewEvents": "İdxal edilmiş hadisələrə bax",
         "errorsLimited": "Fayl istifadə edilə bilməyən {total} sətrin ilk {shown} sətrini göstərir."
       },
       "stop": {
@@ -10421,8 +10586,7 @@
       },
       "sample": {
         "title": "Bir sətirlə test edin",
-        "description": "Faylın bir sətrini (idxal edilə bilən ilk {scanned} sətirdən birincisini) test kodunuzla Meta-nın Test hadisələrinə göndərir. Heç nə saxlanmır və real konversiya sayılmır.",
-        "button": "1 nümunə sətri test kimi göndər",
+        "button": "Test sətri göndər",
         "sent": "{row}-ci sətir Test hadisələrinə {event} ({matched}) kimi göndərildi.",
         "rowRefused": "İlk {scanned} sətirdən heç biri göndərilə bilmir. Sətir {row}: {reason}",
         "matchedChat": "çat müştərisi",
@@ -10442,7 +10606,7 @@
         "destinationGone": "Təyinat artıq mövcud deyil.",
         "destinationNotConnected": "Bu təyinat üçün Conversions API qoşulmayıb.",
         "importFailed": "İdxal uğursuz oldu. Yenidən cəhd edin və ya dəstəklə əlaqə saxlayın.",
-        "importTooManyRows": "Faylda bir idxalın qəbul etdiyindən çox sətir var və limitdə dayandı. Limitdən sonra heç nə idxal edilmədi; faylı bölün və qalanını idxal edin."
+        "importTooManyRows": "Sətir limitində dayandı. Faylı bölün və qalan sətirləri idxal edin."
       },
       "errorCodes": {
         "rowNoCustomer": "Bu sətirdə telefon, e-poçt və ya müştəri ID-si yoxdur.",
@@ -10477,23 +10641,21 @@
       }
     },
     "otherSources": {
-      "description": "Hadisələrin Meta-ya çatdığı digər yollar. Burada qayda tələb etmir.",
       "sentLately": "{days} gündə göndərilib",
-      "manual": "Özünüz bildirmək istədiyiniz satış üçün Hadisələr bölməsindən və ya müştərinin söhbətindən hadisə göndərin.",
-      "flow": "Axına Meta addımı əlavə edin. Müştəri həmin addıma çatanda hadisə göndərilir.",
-      "trigger": "Triggerə Meta əməliyyatı əlavə edin. Trigger hər işləyəndə hadisə göndərilir."
+      "manual": "Satışı Hadisələr bölməsindən və ya müştərinin söhbətindən özünüz bildirin.",
+      "flow": "Müştəri axının Meta addımına çatanda göndərilir.",
+      "trigger": "Meta əməliyyatı olan trigger işləyəndə göndərilir."
     },
     "settings": {
       "title": "Konversiya parametrləri",
-      "description": "Sifarişi birdən çox yolla bildirmək mümkün olanda necə sayılacağını seçin.",
       "saved": "Parametr saxlanıldı",
       "oncePerOrder": {
         "title": "Sifariş başına bir dəfə",
-        "help": "Göndərilib kimi hər sifariş hadisəsi hansı yolla göndərilməsindən asılı olmayaraq bir dəfə bildirilir. Satışı iki dəfə saymamaq üçün ən yaxşısıdır."
+        "help": "Hər sifariş hadisəsi necə göndərilməsindən asılı olmayaraq bir dəfə bildirilir."
       },
       "perSource": {
         "title": "Göndərmə yolu başına bir dəfə",
-        "help": "Avtomatik göndərmə, manual göndərmələr və idxallar sifarişi ayrı-ayrılıqda bildirir, ona görə bir sifariş bir neçə dəfə sayıla bilər."
+        "help": "Avtomatik göndərmə, manual göndərmələr və idxallar ayrıca bildirir, ona görə bir sifariş birdən çox dəfə sayıla bilər."
       }
     }
   },
@@ -11593,8 +11755,7 @@
       "finish": "Bitir",
       "resetPoints": "Xalları sıfırla",
       "triggerRewards": "Mükafatları göndər",
-      "viewParticipants": "İştirakçılara bax",
-      "copyLink": "İctimai linki kopyala"
+      "viewParticipants": "İştirakçılara bax"
     },
     "confirm": {
       "publishTitle": "Bu liderlər cədvəli dərc edilsin?",
@@ -15685,6 +15846,37 @@
       "title": "“{name}” silinsin?",
       "description": "Dərhal süni intellektdən silinir və geri qaytarıla bilməz.",
       "confirm": "Sil"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Qısa link",
+    "fullLink": "Tam link",
+    "copyShortLink": "Qısa linki kopyala",
+    "copyFullLink": "Tam linki kopyala",
+    "hint": "Qısa linklər mətn mesajları üçün uyğundur. Tam link tokenin özünü daşıyır: tokenin URL-in sonunda olmalı olduğu yerdə, məsələn Messenger şablon düyməsində istifadə edin."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Mətn formatı",
+    "moreStyles": "Daha çox format",
+    "formattingNotShown": "{channel} bu formatı göstərmir",
+    "styles": {
+      "bold": "Qalın",
+      "italic": "Kursiv",
+      "strikethrough": "Üstündən xətt",
+      "inlineCode": "Kod",
+      "monospace": "Monospace",
+      "quote": "Sitat",
+      "bulletList": "Markerli siyahı",
+      "numberedList": "Nömrəli siyahı"
+    },
+    "guide": {
+      "title": "Format bələdçisi",
+      "description": "Simvolları mətnin ətrafına yazın və ya düymələrdən istifadə edin. Dəyişənlər heç vaxt dəyişdirilmir.",
+      "sample": "mətn"
+    },
+    "notes": {
+      "some": "{channel}: yalnız {styles}",
+      "none": "{channel} simvolları yazıldığı kimi göstərir"
     }
   }
 }

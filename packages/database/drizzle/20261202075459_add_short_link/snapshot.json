@@ -1,0 +1,749 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "41234740-176c-483b-b834-3fa37450eb0d",
+  "prevIds": [
+    "cb234558-192e-4eb8-bf30-ebe0f690c88a",
+    "ebf082f4-f2e0-470f-ad4d-a348d165b081"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|tbl|public.ShortLink",
+        "n|tbl|public.ShortLink",
+        "e|tbl|public.ShortLink",
+        "n|rel|public.ShortLink",
+        "n|type|public.ShortLink",
+        "n|rel|public.ShortLink_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_leaderboardId_contactInboxId_key"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_leaderboardId_contactInboxId_key",
+        "n|idx|public.ShortLink_leaderboardId_contactInboxId_key",
+        "e|idx|public.ShortLink_leaderboardId_contactInboxId_key",
+        "n|rel|public.ShortLink_leaderboardId_contactInboxId_key"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.leaderboardId",
+        "n|col|public.ShortLink.contactInboxId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_minigameId_contactInboxId_key"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_minigameId_contactInboxId_key",
+        "n|idx|public.ShortLink_minigameId_contactInboxId_key",
+        "e|idx|public.ShortLink_minigameId_contactInboxId_key",
+        "n|rel|public.ShortLink_minigameId_contactInboxId_key"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.minigameId",
+        "n|col|public.ShortLink.contactInboxId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_miniAppId_contactId_key"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_miniAppId_contactId_key",
+        "n|idx|public.ShortLink_miniAppId_contactId_key",
+        "e|idx|public.ShortLink_miniAppId_contactId_key",
+        "n|rel|public.ShortLink_miniAppId_contactId_key"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.miniAppId",
+        "n|col|public.ShortLink.contactId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_contactInboxId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_contactInboxId_idx",
+        "n|idx|public.ShortLink_contactInboxId_idx",
+        "e|idx|public.ShortLink_contactInboxId_idx",
+        "n|rel|public.ShortLink_contactInboxId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.contactInboxId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_contactId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_contactId_idx",
+        "n|idx|public.ShortLink_contactId_idx",
+        "e|idx|public.ShortLink_contactId_idx",
+        "n|rel|public.ShortLink_contactId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.contactId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ShortLink",
+        "ShortLink_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.ShortLink_workspaceId_idx",
+        "n|idx|public.ShortLink_workspaceId_idx",
+        "e|idx|public.ShortLink_workspaceId_idx",
+        "n|rel|public.ShortLink_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|col|public.ShortLink.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_workspaceId_Workspace_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_workspaceId_Workspace_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_workspaceId_Workspace_id_fkey",
+        "n|con|public.ShortLink.ShortLink_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.ShortLink.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_contactId_Contact_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_contactId_Contact_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_contactId_Contact_id_fkey",
+        "n|con|public.ShortLink.ShortLink_contactId_Contact_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.Contact",
+        "n|sch|public",
+        "n|col|public.ShortLink.contactId",
+        "n|col|public.Contact.id",
+        "e|uniqueness|public.Contact.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_contactInboxId_ContactInbox_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_contactInboxId_ContactInbox_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_contactInboxId_ContactInbox_id_fkey",
+        "n|con|public.ShortLink.ShortLink_contactInboxId_ContactInbox_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.ContactInbox",
+        "n|sch|public",
+        "n|col|public.ShortLink.contactInboxId",
+        "n|col|public.ContactInbox.id",
+        "e|uniqueness|public.ContactInbox.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_leaderboardId_Leaderboard_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_leaderboardId_Leaderboard_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_leaderboardId_Leaderboard_id_fkey",
+        "n|con|public.ShortLink.ShortLink_leaderboardId_Leaderboard_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.Leaderboard",
+        "n|sch|public",
+        "n|col|public.ShortLink.leaderboardId",
+        "n|col|public.Leaderboard.id",
+        "e|uniqueness|public.Leaderboard.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_minigameId_Minigame_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_minigameId_Minigame_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_minigameId_Minigame_id_fkey",
+        "n|con|public.ShortLink.ShortLink_minigameId_Minigame_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.Minigame",
+        "n|sch|public",
+        "n|col|public.ShortLink.minigameId",
+        "n|col|public.Minigame.id",
+        "e|uniqueness|public.Minigame.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ShortLink"
+      ],
+      "writes": [
+        "s|fk|public.ShortLink.ShortLink_miniAppId_MiniApp_id_fkey",
+        "n|fk|public.ShortLink.ShortLink_miniAppId_MiniApp_id_fkey",
+        "e|fk|public.ShortLink.ShortLink_miniAppId_MiniApp_id_fkey",
+        "n|con|public.ShortLink.ShortLink_miniAppId_MiniApp_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ShortLink",
+        "n|sch|public",
+        "n|tbl|public.MiniApp",
+        "n|sch|public",
+        "n|col|public.ShortLink.miniAppId",
+        "n|col|public.MiniApp.id",
+        "e|uniqueness|public.MiniApp.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ShortLink",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "contactId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "contactInboxId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "leaderboardId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "minigameId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "miniAppId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "expiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_leaderboardId_contactInboxId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "leaderboardId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactInboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"leaderboardId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_minigameId_contactInboxId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "minigameId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactInboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"minigameId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_miniAppId_contactId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "miniAppId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"miniAppId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_contactInboxId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "contactInboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"contactInboxId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_contactId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "contactId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_contactId_Contact_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "contactId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Contact",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_contactInboxId_ContactInbox_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "contactInboxId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ContactInbox",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_leaderboardId_Leaderboard_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "leaderboardId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Leaderboard",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_minigameId_Minigame_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "minigameId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Minigame",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_miniAppId_MiniApp_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "miniAppId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "MiniApp",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_pkey",
+        "columns": [
+          "code"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ShortLink",
+        "name": "ShortLink_one_target_check",
+        "value": "num_nonnulls(\"leaderboardId\", \"minigameId\", \"miniAppId\") = 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

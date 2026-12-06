@@ -671,6 +671,10 @@
       "setMessengerUserPersistentMenu": "הגדרת תפריט משתמש קבוע",
       "enableMessengerComposer": "הפעלת מחבר ההודעות של Messenger",
       "disableMessengerComposer": "השבתת מחבר ההודעות של Messenger",
+      "voice": "קול",
+      "voiceHangUp": "סיים שיחה",
+      "voiceTransferCall": "העבר שיחה",
+      "voiceTransferCallHint": "השיחה מועברת למספר הזה. שום דבר אחרי פעולה זו לא יושמע בשיחה.",
       "setMessengerPersona": "הגדרת פרסונה",
       "updateMessengerContactData": "עדכון נתוני איש קשר",
       "sendAudio": "שליחת שמע",
@@ -1121,6 +1125,9 @@
         "inboxMismatch": "הפוסט הזה שייך לתיבת דואר נכנס אחרת"
       },
       "noMatch": "לא נמצאו פוסטים התואמים לחיפוש שלך."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -2043,6 +2050,56 @@
         "duplicate": "בחירה כפולה"
       },
       "progressLabel": "התקדמות"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "הזינו את ה-Account SID וה-Auth Token מ-Twilio Console, ואז בחרו את המספרים לחיבור. כל מספר הופך לתיבת דואר נכנס Voice משלו.",
+      "loadNumbers": "טעינת מספרים",
+      "numbersLabel": "מספרי טלפון",
+      "noNumbers": "לא נמצאו מספרי טלפון בחשבון Twilio זה.",
+      "alreadyConnected": "כבר מחובר",
+      "notVoiceCapable": "מספר זה אינו יכול לקבל שיחות.",
+      "inUseWarning": "בשימוש כרגע על ידי {url}. חיבור מחליף אותו; ניתוק משחזר אותו.",
+      "defaultReplyNote": "שיחות מריצות את זרימת התשובה המוגדרת כברירת מחדל (הגדרות ← כללי). בנו אותה עם ערוץ Voice.",
+      "authFailed": "Twilio דחה את ה-Account SID או ה-Auth Token.",
+      "channelHidden": "Voice אינו זמין עבור סביבת עבודה זו.",
+      "phoneNumber": "מספר טלפון",
+      "done": "סיום",
+      "status": {
+        "connected": "מחובר",
+        "duplicated": "כבר מחובר",
+        "failed": "נכשל"
+      },
+      "trunkNotSupported": "מספר זה מנותב דרך SIP trunk. נתקו אותו מה-trunk ב-Twilio כדי לחבר אותו.",
+      "reason": {
+        "notFound": "המספר לא נמצא בחשבון Twilio זה.",
+        "notVoiceCapable": "מספר זה אינו יכול לקבל שיחות.",
+        "trunkAttached": "מנותב דרך SIP trunk. נתקו אותו קודם מה-trunk ב-Twilio.",
+        "duplicated": "כבר מחובר בסביבת עבודה זו או באחרת.",
+        "unknown": "משהו השתבש. נסו שוב."
+      },
+      "providerLabel": "ספק",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "הזינו את מספרי הטלפון שהמתקשרים מחייגים אליהם (מספרי LiveHub המנותבים לבוט שלכם), בפורמט בינלאומי. כל מספר הופך לתיבת Voice נפרדת.",
+      "phoneNumbersLabel": "מספרי טלפון",
+      "addNumber": "הוספת מספר",
+      "removeNumber": "הסרת המספר",
+      "invalidPhoneNumber": "השתמשו בפורמט בינלאומי, לדוגמה +15551234567.",
+      "botUrlLabel": "כתובת URL של הבוט",
+      "tokenLabel": "אסימון אבטחה",
+      "tokenShownOnce": "העתיקו את האסימון עכשיו. הוא מוצג פעם אחת בלבד ולא ניתן לקרוא אותו שוב.",
+      "tokenPrefixInfo": "האסימון הנוכחי מתחיל ב-{prefix}",
+      "tokenRegenerated": "נוצר אסימון חדש.",
+      "regenerateTitle": "ליצור את האסימון מחדש?",
+      "regenerateWarning": "האסימון הנוכחי מפסיק לעבוד מיד. עדכנו אותו ב-LiveHub, אחרת השיחות ייכשלו.",
+      "endpointTitle": "חיבור LiveHub",
+      "stepsTitle": "הגדרת LiveHub",
+      "liveHubStep1": "פתחו את Bot connections ובחרו Add.",
+      "liveHubStep2": "בחרו \"AudioCodes Bot API\" ואת מצב HTTP.",
+      "liveHubStep3": "הדביקו את כתובת ה-URL של הבוט ואת אסימון האבטחה שלמעלה.",
+      "liveHubStep4": "נתבו את המספרים שלכם לבוט הזה. DTMF אינו דורש הגדרה."
     }
   },
   "workspace": {
@@ -2312,6 +2369,7 @@
     },
     "savedReplyTextOrImageRequired": "הוסיפו טקסט או לפחות תמונה אחת",
     "imagesNotSupportedOnChannel": "{channel} לא יכול לשלוח תמונות בשיחה הזו",
+    "voiceComposerDisabled": "לא ניתן לשלוח הודעות בתוך שיחת טלפון.",
     "tooManyImagesOnChannel": "{channel} יכול לשלוח עד {max} תמונות בשיחה הזו",
     "savedReplyImagesRemoved": "תמונות שלא ניתן לשלוח כאן הוסרו",
     "onlyImagesAllowed": "ניתן להוסיף תמונות בלבד",
@@ -3402,7 +3460,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo כבר לא מקבל את ההתחברות הזו (התנתקות או תפוגה). סרקו קוד QR חדש.",
-      "sessionReplaced": "Zalo Web נפתח במקום אחר ולכן ההודעות נעצרו. חברו מחדש כדי להמשיך (Zalo Web הזה ינותק)."
+      "sessionReplaced": "Zalo Web נפתח במקום אחר ולכן ההודעות נעצרו. חברו מחדש כדי להמשיך (Zalo Web הזה ינותק).",
+      "proxyUnreachable": "הפרוקסי של הערוץ הזה הפסיק לעבוד, ולכן ההודעות נעצרו. תקנו את הפרוקסי כדי להמשיך."
     },
     "errors": {
       "generic": "משהו השתבש. נסו שוב."
@@ -3464,7 +3523,7 @@
       "startAgain": "סנכרון מחדש",
       "stop": "עצירת סנכרון",
       "close": "סגירה",
-      "started": "סנכרון ההודעות הישנות התחיל",
+      "started": "סנכרון ההודעות התחיל. ודאו שאפליקציית Zalo תמיד פתוחה כדי לשמור על החיבור",
       "stopped": "סנכרון ההודעות הישנות נעצר",
       "counts": "יובאו {contacts} אנשי קשר ו-{messages} הודעות",
       "status": {
@@ -3483,6 +3542,42 @@
         "timeout": "הטלפון לא הגיב בזמן. פתחו את אפליקציית Zalo ונסו שוב.",
         "transfer": "הטלפון לא הצליח לשלוח את ההודעות. נסו שוב."
       }
+    },
+    "proxy": {
+      "open": "פרוקסי",
+      "fix": "תיקון פרוקסי",
+      "title": "פרוקסי לחשבון Zalo הזה",
+      "description": "כל מה שהערוץ עושה ב-Zalo עובר דרך הפרוקסי הזה: קבלה ושליחה של הודעות, סנכרון הודעות ישנות, חיפושים ובקשות חברות. השתמשו בפרוקסי בווייטנאם.",
+      "current": "פרוקסי נוכחי: {address}",
+      "none": "אין פרוקסי: הערוץ משתמש בכתובת של השרת.",
+      "rowLabel": "פרוקסי: {address}",
+      "rowNone": "אין פרוקסי",
+      "urlLabel": "כתובת הפרוקסי",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "בדיקה",
+      "save": "שמירה",
+      "remove": "הסרת פרוקסי",
+      "removed": "הפרוקסי הוסר",
+      "saved": "הפרוקסי נשמר",
+      "testOk": "אפשר להגיע ל-Zalo דרך הפרוקסי הזה ({ms} ms).",
+      "testFirst": "בדקו את הפרוקסי לפני השמירה.",
+      "needsRescan": "Zalo ניתק את החשבון אחרי שהכתובת השתנתה. סרקו שוב את קוד ה-QR.",
+      "reasons": {
+        "invalidUrl": "כתובת פרוקסי לא תקינה. השתמשו ב-http://user:password@IP:port.",
+        "blocked": "הכתובת הזו פרטית או פנימית ואי אפשר להשתמש בה.",
+        "unreachable": "אף אחד לא עונה בכתובת הזו. בדקו את ה-IP והפורט.",
+        "authFailed": "שם משתמש או סיסמה שגויים.",
+        "rejected": "הפרוקסי סירב להתחבר ל-Zalo.",
+        "zaloUnreachable": "הפרוקסי לא הצליח להגיע ל-Zalo.",
+        "timeout": "הפרוקסי לא ענה בזמן."
+      }
+    },
+    "syncOffer": {
+      "title": "לסנכרן הודעות ישנות?",
+      "description": "הסנכרון מעתיק לתיבת הדואר הנכנס את השיחות של החשבון מ-90 הימים האחרונים.",
+      "proxyNote": "Zalo מאפשר זאת רק דרך פרוקסי בווייטנאם. הפרוקסי הזה ישמש אחר כך לכל ההודעות של הערוץ, לא רק לסנכרון.",
+      "skip": "דילוג",
+      "sync": "סנכרון"
     }
   },
   "telegram": {
@@ -5602,6 +5697,71 @@
     "unavailableTitle": "ביטול ההרשמה אינו זמין.",
     "unavailableDescription": "סביבת עבודה זו אינה זמינה עוד."
   },
+  "accountApiTokens": {
+    "title": "אסימוני API לכל סביבות העבודה",
+    "description": "אסימונים ברמת החשבון לסוכנויות ולאוטומציות. אסימון אחד יכול ליצור סביבות עבודה ולהנפיק קישורי חיבור לכל סביבות העבודה שבבעלותך.",
+    "hint": "האסימון פועל בשמך בסביבות העבודה שבבעלותך, בהתאם להרשאות שבחרת. הוא מוצג פעם אחת בלבד; שמור אותו במקום בטוח.",
+    "createDialogTitle": "יצירת אסימון API לחשבון",
+    "createDialogDescription": "בחר בדיוק מה האסימון הזה רשאי לעשות. הענק גישה לנתונים, שינוי שם ומחיקה רק לפי הצורך.",
+    "namePlaceholder": "למשל: הטמעת סוכנות",
+    "scopesLabel": "הרשאות",
+    "lastUsed": "שימוש אחרון",
+    "never": "אף פעם",
+    "empty": "אין עדיין אסימוני API לחשבון.",
+    "featureName": "אסימון API לחשבון",
+    "scopes": {
+      "provision": "יצירה והצגה של סביבות עבודה",
+      "connectLinks": "ניהול קישורי חיבור",
+      "rename": "שינוי שם של סביבות עבודה",
+      "delete": "מחיקת סביבות עבודה",
+      "workspaceData": "גישה לנתוני סביבת העבודה (תיבת דואר, אנשי קשר, זרימות…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "קישור חיבור",
+    "title": "יצירת קישור חיבור",
+    "description": "שלח את הקישור לבעל החשבון. הוא יאשר בלי להתחבר, והחשבון יתווסף לסביבת העבודה הזו.",
+    "providerLabel": "סוג חשבון",
+    "expiresLabel": "תוקף הקישור",
+    "days": "{count, plural, one {יום #} other {# ימים}}",
+    "create": "יצירת קישור",
+    "linkLabel": "קישור חיבור",
+    "shownOnce": "מוצג פעם אחת בלבד — העתק עכשיו. יפוג ב-{date}.",
+    "copy": "העתק קישור",
+    "done": "סיום",
+    "viaFacebook": "{provider} (דרך פייסבוק)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "חבר את חשבון ה-{provider} שלך",
+    "landingDescription": "הוזמנת לחבר את חשבון ה-{provider} שלך אל {workspace}. תתחבר עם {provider} ותאשר גישה; אין צורך בחשבון כאן.",
+    "resumeDescription": "החיבור ל-{provider} כבר מתבצע. המשך מהמקום שבו עצרת.",
+    "continueButton": "המשך עם {provider}",
+    "startFailed": "לא ניתן היה להתחיל את החיבור. נסה שוב או בקש קישור חדש.",
+    "rateLimitedTitle": "יותר מדי ניסיונות",
+    "rateLimitedDescription": "המתן רגע ונסה שוב.",
+    "doneTitle": "מחובר!",
+    "doneDescription": "החשבון שלך מחובר. אפשר לסגור את החלון.",
+    "revokedTitle": "הקישור בוטל",
+    "revokedDescription": "מי ששלח לך את הקישור ביטל אותו. בקש קישור חדש.",
+    "expiredTitle": "הקישור פג תוקף",
+    "expiredDescription": "בקש קישור חדש ממי ששלח לך אותו.",
+    "invalidTitle": "הקישור אינו תקף עוד",
+    "invalidDescription": "הקישור לא תקין או שכבר נעשה בו שימוש.",
+    "pickTitle": "בחר את חשבון ה-{provider} שלך",
+    "pickDescription": "בחר את החשבון שברצונך לחבר. אפשר לחבר חשבון אחד בלבד בקישור זה.",
+    "processingTitle": "מסיים…",
+    "processingDescription": "הדף יתעדכן אוטומטית. אפשר לסגור אותו כשמופיע שהחיבור הושלם.",
+    "failedTitle": "החיבור נכשל",
+    "failedDescription": "משהו השתבש בזמן החיבור. נסה שוב.",
+    "scopeMissingTitle": "חסרות הרשאות",
+    "scopeMissingDescription": "חלק מההרשאות שהתבקשו לא אושרו. נסה שוב ואשר את כולן.",
+    "tryAgain": "נסה שוב",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -6193,7 +6353,6 @@
   "conversions": {
     "destinations": {
       "add": "הוספת יעד",
-      "addDescription": "בחרו יעד שעדיין לא מחובר.",
       "addEmpty": "כל היעדים כבר מחוברים.",
       "autoSendValue": "{enabled} מתוך {total} פעילים",
       "chips": {
@@ -6209,7 +6368,7 @@
       },
       "empty": {
         "cta": "חיבור ערוץ",
-        "description": "חברו דף Messenger, חשבון Instagram או מספר WhatsApp כדי לדווח על המרות מהפרסומות שלכם.",
+        "description": "חברו Messenger, Instagram או WhatsApp כדי לדווח על המרות ממודעות.",
         "title": "אין יעדים עדיין"
       },
       "filteredEmpty": "אין יעדים שמתאימים למסננים אלה",
@@ -6224,19 +6383,19 @@
         "addRule": "הוספת כלל שליחה",
         "continueSetup": "המשך ההגדרה"
       },
-      "addRule": "הוספת כלל"
+      "addRule": "הוספת כלל",
+      "suggestion": "הצעה:"
     },
     "disabled": {
       "expired": "תקופת הניסיון שלכם הסתיימה. שדרגו כדי להשתמש בזה.",
       "noPermission": "אין לכם הרשאה לבצע פעולה זו.",
       "superAdminRequired": "רק מנהל סביבת העבודה יכול לבצע זאת.",
-      "limitedContacts": "ההרשאה שלך כוללת רק חלק מאנשי הקשר. ייבוא דורש גישה לכל אנשי הקשר."
+      "limitedContacts": "ייבוא דורש גישה לכל אנשי הקשר."
     },
     "disconnect": {
-      "description": "ChatbotX מפסיק לשלוח אירועים ושליחה אוטומטית עבור דף זה. היסטוריית האירועים, כללי השליחה האוטומטית ומערך הנתונים של Meta נשמרים; חברו שוב כדי לחדש."
+      "description": "עוצר כל שליחה, כולל שליחה אוטומטית. ההיסטוריה, הכללים ומערך הנתונים של Meta נשמרים."
     },
     "drawer": {
-      "autoSend": "שליחה אוטומטית: {enabled} מתוך {total} כללים פעילים",
       "failed": "נכשלו",
       "lastSent": "האירוע האחרון נשלח {when}",
       "neverSent": "עדיין לא נשלח אירוע",
@@ -6249,7 +6408,7 @@
         "recommended": "מומלץ"
       },
       "technical": {
-        "customTitle": "חיבור עם מזהה מערך הנתונים ואסימון הגישה שלי",
+        "customTitle": "שימוש במזהה מערך הנתונים ובאסימון שלי",
         "dataset": "מזהה מערך נתונים",
         "method": "מחובר באמצעות",
         "methodChannelLogin": "הכניסה של הערוץ עצמו",
@@ -6262,8 +6421,7 @@
         "datasetWarning": "אירועים עתידיים יימסרו למערך נתונים זה.",
         "title": "פרטים טכניים",
         "methodFacebookLogin": "התחברות לפייסבוק עבור Conversions",
-        "methodCustomDataset": "מזהה מערך הנתונים ואסימון הגישה שלך",
-        "testModeHint": "מצב בדיקה מוגדר ב\"עריכת החיבור\", כי הוא משפיע על כל האירועים של היעד הזה."
+        "methodCustomDataset": "מזהה מערך הנתונים ואסימון הגישה שלך"
       }
     },
     "error": {
@@ -6306,7 +6464,7 @@
       },
       "empty": {
         "connect": "חיבור יעד",
-        "description": "שלחו רכישות ולידים מהצ'אטים שלכם בחזרה ל-Meta כדי שהפרסומות שלכם ימצאו עוד לקוחות כמוהם.",
+        "description": "דווחו על רכישות ולידים מהצ׳אטים שלכם כדי שהמודעות ימצאו לקוחות דומים.",
         "title": "דווחו על התוצאות שלכם ל-Meta"
       },
       "filters": {
@@ -6349,7 +6507,7 @@
       "highFailureRate": "אירועים רבים נכשלו ב-24 השעות האחרונות.",
       "reconnect": "ההרשאה של Meta פגה. חברו מחדש כדי להמשיך לשלוח.",
       "testFailed": "שליחת הבדיקה האחרונה נכשלה.",
-      "testModeOn": "אירועים לא נספרים עד שתכבו את מצב הבדיקה."
+      "testModeOn": "מצב הבדיקה פעיל. Meta עדיין משתמשת באירועים האלה. יש לכבות אותו לאחר הבדיקה."
     },
     "rule": {
       "contactInfo": {
@@ -6378,11 +6536,10 @@
         "templateSent": "נשלחת הודעת תבנית"
       },
       "saved": "הכלל נשמר",
-      "warnings": "נשמר. {count, plural, one {# כללים או טריגרים נוספים כבר מדווחים על אותו אירוע, ולכן כל המרה עשויה להישלח פעמיים.} other {# כללים או טריגרים נוספים כבר מדווחים על אותו אירוע, ולכן כל המרה עשויה להישלח פעמיים.}}",
+      "warnings": "נשמר. {count, plural, one {כלל או טריגר נוסף (#) מדווח} other {# כללים או טריגרים נוספים מדווחים}} על אותו אירוע, ולכן ההמרות עלולות להישלח פעמיים.",
       "dialog": {
         "createTitle": "הוספת כלל שליחה אוטומטית",
         "editTitle": "עריכת כלל שליחה אוטומטית",
-        "description": "בחרו מתי לשלוח ומה לדווח ל-Meta.",
         "done": "סיום"
       },
       "errors": {
@@ -6392,9 +6549,7 @@
       },
       "apply": {
         "label": "החלה על",
-        "thisDestination": "היעד הזה",
         "chooseDestinations": "בחירת יעדים",
-        "pickDestination": "בחרו יעד",
         "selected": "{count} מתוך {max} נבחרו",
         "review": "סקירה",
         "confirm": "{rules, plural, one {יצירת כלל # עבור # יעד} other {יצירת # כללים עבור # יעדים}}",
@@ -6407,6 +6562,8 @@
           "destinationNotConnected": "היעד הזה לא מחובר.",
           "templateNotInDestination": "תבנית של הכלל הזה שייכת ליעד אחר.",
           "invalidRule": "אי אפשר להשתמש בכלל הזה כאן.",
+          "currencyRequired": "בחר מטבע לערך הקבוע.",
+          "currencyNotAllowed": "הסר את המטבע; סכום ההזמנה משתמש במטבע של ההזמנה.",
           "other": "משהו השתבש. נסו שוב עם היעד הזה."
         }
       },
@@ -6434,16 +6591,12 @@
         "frequency": {
           "label": "באיזו תדירות",
           "oncePerDay": "פעם ביום לכל לקוח",
-          "everyOccurrence": "בכל פעם שזה קורה",
-          "oncePerDayHelp": "המרה אחת לכל צ'אט ביום, בלי קשר לכמה פעמים זה קורה.",
-          "everyOccurrenceHelp": "המרה אחת על כל תגית שנוספה, מילת מפתח שהתאימה, תשובה או תבנית שנשלחה."
+          "everyOccurrence": "בכל פעם שזה קורה"
         },
-        "preview": "הכלל הזה:",
-        "fixedValueInvalid": "הזינו סכום פשוט כמו 19.99: ספרות בלבד, לא שלילי ולא גדול מדי."
+        "fixedValueInvalid": "הזינו סכום תקין, כמו 19.99."
       },
       "test": {
         "title": "שליחת בדיקה",
-        "description": "שולח דוגמה אחת של הכלל הזה אל Test Events של Meta עם הקוד שתזינו. שום דבר לא נשמר ולא נספרת המרה אמיתית.",
         "pickContact": "בחרו את הלקוח שהדוגמה מתייחסת אליו."
       },
       "orderStatusOptions": {
@@ -6479,22 +6632,20 @@
     "wizard": {
       "blocked": "סיימו קודם את החיבור.",
       "connect": {
-        "advanced": "מתקדם: שימוש במזהה מערך הנתונים ובאסימון הגישה שלי",
         "connected": "מחובר.",
-        "notConfigured": "מנהל הפלטפורמה שלכם עדיין לא הגדיר המרות WhatsApp. בקשו ממנו להשלים זאת.",
-        "unsupported": "חשבונות Instagram שחוברו באמצעות כניסה ל-Instagram לא יכולים לשלוח המרות. חברו את החשבון דרך Facebook במקום."
+        "notConfigured": "בקשו ממנהל הפלטפורמה להגדיר המרות WhatsApp.",
+        "unsupported": "חשבונות שחוברו באמצעות כניסה עם Instagram לא יכולים לשלוח המרות. חברו דרך Facebook במקום."
       },
       "description": "הגדירו את היעד הזה שלב אחר שלב.",
       "live": {
         "on": "פעיל: האירועים נספרים ב-Meta.",
-        "testModeOn": "מצב הבדיקה פעיל, ולכן Meta לא סופרת את האירועים שלכם. כבו אותו כדי לעבור למצב פעיל."
+        "testModeOn": "מצב הבדיקה פעיל. Meta עדיין משתמשת באירועים האלה. יש לכבות אותו לאחר הבדיקה."
       },
       "receiving": {
         "done": "Meta מקבלת אירועים. אחרון: {when}.",
-        "explain": "אירועים נשלחים כשכלל מתאים או כשתהליך רץ. תראו אותם כאן ברגע שהלקוח הראשון יתאים.",
+        "explain": "אירועים יופיעו כשלקוח יתאים לכלל או לזרימה.",
         "waiting": "ממתין לאירוע הראשון"
       },
-      "recommended": "מומלץ",
       "rules": {
         "applied": "הכלל נוסף.",
         "apply": "החלה על יעד זה",
@@ -6504,7 +6655,6 @@
         "off": "כבוי",
         "on": "פעיל",
         "others": "כללים שהיעדים האחרים שלכם משתמשים בהם",
-        "rejected": "לא ניתן להוסיף כלל זה ליעד זה.",
         "starter": "כללים מוצעים",
         "usedBy": "{count, plural, one {בשימוש # יעד} other {בשימוש # יעדים}}",
         "yours": "כללים ליעד זה"
@@ -6518,23 +6668,23 @@
       "test": {
         "changeContact": "שינוי",
         "codeLabel": "קוד בדיקה",
-        "description": "שלחו אירוע לדוגמה אחד לאירועי הבדיקה של Meta כדי לוודא את החיבור. שום דבר לא נספר.",
+        "customerPlaceholder": "בחרו לקוח",
+        "description": "שולח ל-Meta אירוע אמיתי של הלקוח הזה. הוא מופיע גם באירועי בדיקה.",
         "errors": {
-          "contactNoConversation": "לא ניתן להשתמש בלקוח הזה לבדיקה: הוא לא שוחח עם היעד הזה בצורה ש-Meta יכולה להתאים. בחרו לקוח אחר.",
+          "contactNoConversation": "Meta לא יכולה להתאים את הצ׳אט של הלקוח הזה. בחרו לקוח אחר.",
           "contactNotFound": "הלקוח לא נמצא.",
           "failed": "לא ניתן היה לשלוח את אירוע הבדיקה. נסו שוב.",
           "sampleCustomerRequired": "בחרו את הלקוח לבדיקה.",
           "testEventCodeInvalid": "השתמשו בקוד הבדיקה ש-Events Manager מציג תחת אירועי בדיקה."
         },
         "getCode": "קבלת הקוד ב-Events Manager",
-        "noContactAccess": "אפשר לבדוק רק עם לקוח שאפשר לפתוח, ואין לכם גישה לאנשי קשר. בקשו ממי שיש לו גישה לאנשי קשר לשלוח את הבדיקה.",
+        "noContactAccess": "אין לכם גישה לאנשי קשר. בקשו ממי שיש לו.",
         "send": "שליחת בדיקה",
         "sent": "הבדיקה נשלחה. בדקו ב-Events Manager ← אירועי בדיקה.",
-        "skip": "דילוג",
         "channelHint": {
-          "messaging": "ב-Events Manager ← Test events בחרו בערוץ Messaging כדי לקבל את הקוד הזה.",
-          "offline": "ב-Events Manager ← Test events בחרו בערוץ Offline כדי לקבל את הקוד הזה.",
-          "either": "ב-Events Manager ← Test events בחרו בערוץ Messaging עבור לקוח צ'אט או בערוץ Offline עבור מכירה בחנות."
+          "messaging": "השתמשו בקוד של ערוץ Messaging.",
+          "offline": "השתמשו בקוד של ערוץ Offline.",
+          "either": "השתמשו בקוד Messaging ללקוחות צ׳אט ובקוד Offline למכירות בחנות."
         },
         "needCustomer": "בחרו לקוח לשליחת הבדיקה.",
         "needCode": "הזינו את קוד הבדיקה כדי לשלוח את הבדיקה."
@@ -6544,8 +6694,7 @@
     "bulk": {
       "barLabel": "חיבור מרובה",
       "selected": "{count, plural, one {יעד # נבחר} other {# יעדים נבחרו}}",
-      "oneConfirmation": "מאשרים פעם אחת בפייסבוק עבור כולם.",
-      "split": "Messenger ו-Instagram דורשים כל אחד אישור Meta נפרד. חברו קודם את אלה ואז בחרו את השאר.",
+      "split": "Messenger ו-Instagram מתחברים בנפרד. חברו אותם קודם.",
       "select": "בחירת {name}",
       "columnLabel": "בחרו כדי לחבר יחד",
       "connectMessenger": "{count, plural, one {חיבור דף Messenger #} other {חיבור # דפי Messenger}}",
@@ -6554,25 +6703,19 @@
         "title": "תוצאת החיבור המרובה",
         "allConnected": "{count, plural, one {יעד # חובר} other {# יעדים חוברו}}",
         "summary": "{connected} חוברו · {failed, plural, one {# דורש תשומת לב} other {# דורשים תשומת לב}}",
-        "failedHelp": "אלה שלא חוברו מודגשים למטה עם הסיבה. נסו שוב כל אחד בנפרד.",
+        "failedHelp": "נסו שוב כל יעד שנכשל בנפרד.",
         "showFailed": "הצג",
         "dismiss": "סגור",
-        "applyPrompt": "להחיל את {rules, plural, one {הכלל #} other {# הכללים}} שהיעדים האחרים שלך משתמשים בהם על {destinations, plural, one {היעד # שחובר זה עתה} other {# היעדים שחוברו זה עתה}}?",
+        "applyPrompt": "להעתיק {rules, plural, one {כלל #} other {# כללים}} מהיעדים האחרים שלכם אל {destinations, plural, one {יעד חדש #} other {# יעדים חדשים}}?",
         "preview": "תצוגה מקדימה של הכללים",
-        "applyNote": "יעדים שכבר יש להם כלל מקביל מדולגים. שום דבר לא נוצר עד שתחילו.",
+        "applyNote": "כללים שכבר קיימים ביעד מדולגים.",
         "apply": "{count, plural, one {החלה על יעד #} other {החלה על # יעדים}}",
         "applied": "{count, plural, one {נוצר כלל #} other {נוצרו # כללים}}",
         "applyFailed": "{count, plural, one {# יעד לא קיבל את כל הכללים} other {# יעדים לא קיבלו את כל הכללים}}"
       }
     },
-    "edit": {
-      "title": "עריכת יעד"
-    },
     "connect": {
-      "what": "החיבור שולח את הרכישות והלידים מהשיחות האלה בחזרה ל-Meta, כדי שהמודעות שלכם ימצאו עוד קונים כמוהם. ההיסטוריה והכללים שלכם נשמרים.",
-      "confirmationFacebook": "מאשרים פעם אחת עם Facebook.",
-      "confirmationWhatsapp": "מאשרים בחלון הקופץ של WhatsApp.",
-      "confirmationAny": "Messenger ו-Instagram: אישור אחד ב-Facebook. WhatsApp: החלון הקופץ של WhatsApp."
+      "what": "דווחו ל-Meta על רכישות וליד מהצ׳אטים האלה. ההיסטוריה והכללים נשמרים."
     },
     "events": {
       "sendEvent": "שליחת אירוע",
@@ -6587,8 +6730,7 @@
       "matchedInStore": "מכירה בחנות או בטלפון",
       "filteredEmpty": "אין אירועים שמתאימים למסננים האלה.",
       "empty": {
-        "title": "עדיין אין אירועים",
-        "description": "אירועים יופיעו כאן ברגע שיעד ישלח אחד אל Meta או Google."
+        "title": "עדיין אין אירועים"
       },
       "filters": {
         "title": "מסננים",
@@ -6629,7 +6771,7 @@
         "noAccount": "לא הוגדר חשבון Google Ads לקבלתו."
       },
       "actions": {
-        "retried": "מנסים שוב. הסטטוס יתעדכן עוד רגע.",
+        "retried": "מנסה שוב…",
         "resend": "שליחה כאירוע חדש",
         "resendConfirm": "שליחה כאירוע חדש",
         "resendWarning": "ייתכן ש-Meta תספור המרה נוספת. השתמשו רק אם הלקוח באמת עשה זאת שוב.",
@@ -6637,12 +6779,12 @@
         "refusals": {
           "notFound": "האירוע הזה כבר לא קיים.",
           "notRetryable": "לא ניתן לנסות שוב את האירוע הזה כרגע. רענן את הדף ונסה שוב.",
-          "orderEventSentAgain": "האירוע של ההזמנה הזו נשלח שוב על ידי אירוע חדש יותר, ולכן האירוע הזה נשמר רק בהיסטוריה.",
-          "resentAsCopy": "האירוע הזה כבר נשלח מחדש כאירוע חדש, ולכן אי אפשר לנסות אותו שוב. פתחו את העותק מציר הזמן של האירוע.",
+          "orderEventSentAgain": "אירוע חדש יותר כבר דיווח על ההזמנה הזו.",
+          "resentAsCopy": "כבר נשלח מחדש כאירוע חדש. פתחו אותו מציר הזמן.",
           "stillSending": "האירוע הזה עדיין נשלח.",
           "testEvent": "אירוע בדיקה אינו ניתן לשליחה חוזרת.",
           "tooOld": "Meta כבר לא מקבלת אירוע ישן כל כך.",
-          "contactNotAccessible": "אין לכם גישה ללקוח של האירוע הזה, ולכן אי אפשר לנסות שוב או לשלוח אותו מחדש. בקשו ממנהל סביבת העבודה גישה לאנשי קשר.",
+          "contactNotAccessible": "אין לכם גישה ללקוח הזה. פנו למנהל סביבת העבודה.",
           "assignedContactsOnly": "חברים המוגבלים לאנשי הקשר שהוקצו להם אינם יכולים לשלוח מחדש אירועי חנות."
         }
       },
@@ -6673,7 +6815,7 @@
           "attempts": "ניסיונות",
           "errorCode": "שגיאה שמורה"
         },
-        "testNotice": "זו הייתה שליחת בדיקה ולכן היא לא נספרת. אם לא התכוונתם לשלוח בדיקות, בדקו את מצב הבדיקה ביעד.",
+        "testNotice": "שליחת בדיקה: אינה נכללת בסיכומים האלה, אך Meta עדיין עשויה להשתמש בה.",
         "checkTestMode": "בדיקת מצב בדיקה",
         "importRow": "שורה {row}",
         "productLine": "{id} × {quantity} · {price}",
@@ -6693,14 +6835,12 @@
       "customer": {
         "kind": "סוג לקוח",
         "chat": "לקוח מהצ׳אט",
-        "chatHelp": "חפשו לקוח ששוחח איתכם. האירוע עובר דרך השיחה האחרונה שלו.",
-        "inStoreHelp": "ללקוח שלא שוחח איתכם. בחרו את היעד והזינו טלפון או אימייל.",
         "destination": "יעד",
         "phone": "טלפון",
         "email": "אימייל",
-        "hashed": "הטלפון והאימייל עוברים גיבוב (hash) לפני שהם יוצאים מ-ChatbotX.",
-        "noConversation": "ללקוח הזה עדיין אין שיחה, ולכן אין דרך לשלוח.",
-        "otherDestination": "הלקוח הזה משוחח עם יעד אחר מזה שממנו פתחתם את זה.",
+        "hashed": "הזינו טלפון או אימייל. שניהם עוברים גיבוב לפני השליחה.",
+        "noConversation": "ללקוח הזה עדיין אין שיחה.",
+        "otherDestination": "הלקוח הזה משוחח עם יעד אחר.",
         "notConnected": "היעד הזה לא מחובר ולכן עדיין לא יכול לשלוח אירועים.",
         "loadFailed": "לא ניתן היה לטעון את השיחה של הלקוח הזה.",
         "destinationPlaceholder": "בחרו יעד",
@@ -6714,10 +6854,10 @@
         "pickOrder": "בחירת אחת מההזמנות של הלקוח",
         "fromOrder": "הערך והמוצרים מגיעים מהזמנה #{number}.",
         "currency": "מטבע",
-        "leadIdentifier": "Meta מתאימה ליד לפי הטלפון או האימייל של הלקוח: מלאו לפחות אחד.",
+        "leadIdentifier": "הזינו טלפון או אימייל כדי ש-Meta תוכל להתאים את הליד.",
         "when": "מתי זה קרה",
-        "whenHelp": "השאירו ריק לעכשיו. Meta מקבלת מכירות בחנות עד {days} ימים אחורה.",
-        "chatWindow": "השאירו ריק כדי להשתמש בזמן הנוכחי (או בזמן הסטטוס של ההזמנה כשבוחרים הזמנה). Meta מקבלת אירועי צ׳אט בני עד {days} ימים.",
+        "whenHelp": "השאירו ריק לעכשיו. עד {days} ימים אחורה.",
+        "chatWindow": "השאירו ריק לעכשיו, או לזמן סטטוס ההזמנה. עד {days} ימים אחורה.",
         "moreDetails": "פרטים נוספים עבור Meta",
         "actionSource": "Meta תקבל את זה כ: {source}.",
         "orderNumber": "מספר הזמנה (אופציונלי)",
@@ -6734,15 +6874,14 @@
         "checkAgain": "בדיקה חוזרת",
         "testCode": "קוד בדיקה (מ-Meta Events Manager)",
         "sendTest": "שליחת בדיקה",
-        "testHelp": "בדיקה שולחת את האירוע הזה עצמו רק לאירועי הבדיקה של Meta, והוא אינו נספר. הקוד משמש פעם אחת ואינו נשמר לעולם.",
         "whenNow": "עכשיו",
         "whenFromOrder": "כשההזמנה הגיעה לסטטוס הזה"
       },
       "result": {
         "sent": "נשלח ל-Meta.",
         "testSent": "הבדיקה נשלחה. חפשו אותה ב-Events Manager תחת אירועי בדיקה.",
-        "replayed": "האירוע הזה כבר נשלח, ולכן לא נשלח דבר חדש.",
-        "alreadySent": "האירוע של ההזמנה הזו כבר נשלח ליעד הזה, ולכן לא נשלח דבר חדש.",
+        "replayed": "כבר נשלח. לא נשלח דבר חדש.",
+        "alreadySent": "האירוע של ההזמנה הזו כבר נשלח לכאן. לא נשלח דבר חדש.",
         "queued": "בתור. הוא יישלח ל-Meta בעוד רגע.",
         "viewEvent": "הצג אירוע"
       },
@@ -6757,7 +6896,7 @@
         "rateLimited": "יותר מדי שליחות בזמן קצר. המתן רגע ונסה שוב.",
         "testEventFailed": "Meta לא קיבלה את אירוע הבדיקה. בדוק את קוד הבדיקה ונסה שוב.",
         "valueInvalid": "הזן ערך גדול מאפס.",
-        "orderNumberNotAllowed": "אין לך גישה להזמנות, ולכן אי אפשר לדווח על הזמנה. בקשו ממנהל, או הזינו את הערך בעצמכם.",
+        "orderNumberNotAllowed": "אין לכם גישה להזמנות. הזינו את הערך בעצמכם.",
         "noClickId": "אי אפשר לשלוח: הלקוח הזה לא הגיע ממודעה ואין לו טלפון או אימייל להתאמה."
       }
     },
@@ -6768,13 +6907,13 @@
     },
     "autoSend": {
       "title": "שליחה אוטומטית",
-      "eligibility": "נשלח אוטומטית רק כשהלקוח הגיע ממודעה של Meta.",
+      "eligibility": "נשלח רק ללקוחות שהגיעו ממודעת Meta.",
       "allDestinations": "כל היעדים",
       "filterLabel": "הצגת כללים של",
       "filteredEmpty": "ליעד הזה עדיין אין כללים",
       "empty": {
         "title": "עדיין אין כללי שליחה אוטומטית",
-        "description": "כלל מדווח ל-Meta על המרה מעצמו, למשל כשהזמנה שולמה. הוסיפו את הכלל הראשון כדי להתחיל."
+        "description": "למשל, שליחת Purchase כשהזמנה משולמת."
       },
       "toggle": "הפעלה או כיבוי של הכלל",
       "menu": "פעולות הכלל",
@@ -6795,17 +6934,17 @@
       "editedByUnknown": "נערך לאחרונה על ידי —"
     },
     "imports": {
-      "description": "דווחו על מכירות או לידים מהעבר מגיליון אלקטרוני. כל שורה הופכת לאירוע אחד.",
+      "description": "ייבאו מכירות או לידים מהעבר, אירוע אחד בכל שורה.",
       "new": "ייבוא חדש",
       "details": "פרטים",
       "page": "עמוד {page} מתוך {total}",
       "progress": "{processed} / {total} שורות",
-      "started": "הייבוא התחיל. אפשר לעקוב אחריו ברשימה.",
+      "started": "הייבוא התחיל.",
       "start": "התחלת ייבוא",
       "previewButton": "תצוגה מקדימה",
       "empty": {
         "title": "עדיין אין ייבואים",
-        "description": "העלו קובץ CSV או Excel עם המכירות שלכם כדי לשלוח אותן ל-Meta. תראו קודם תצוגה מקדימה, ושום דבר לא נשלח עד שתתחילו."
+        "description": "תראו תצוגה מקדימה לפני שיישלח משהו."
       },
       "steps": {
         "file": "קובץ",
@@ -6843,21 +6982,18 @@
         "eventId": "מזהה אירוע"
       },
       "fieldHints": {
-        "eventTime": "תאריך ושעה של המכירה או הליד.",
         "eventName": "לדוגמה purchase או lead.",
-        "customer": "משמש לאיתור הלקוח. נדרש אחד מהבאים: טלפון, אימייל או מזהה לקוח.",
+        "customer": "טלפון, אימייל או מזהה לקוח: לפחות אחד.",
         "psid": "מתאים ללקוחות ששוחחו עם היעד הזה.",
-        "value": "שווי המכירה.",
         "currency": "השאירו ריק כדי להשתמש במטבע החנות.",
-        "orderNumber": "אופציונלי. המספר שמוצג ברשימת ההזמנות שלכם: סכום ההזמנה, המוצרים והשעה נלקחים ממנה.",
+        "orderNumber": "אופציונלי. ממלא סכום, מוצרים וזמן מההזמנה.",
         "orderId": "אופציונלי. כל מזהה משלכם להזמנה.",
         "eventId": "אופציונלי. מאפשר להעלות שוב את אותו קובץ בלי לשלוח פעמיים."
       },
       "map": {
-        "description": "ציינו איזו עמודה בקובץ היא איזו. עמודות עם שם מוכר כבר נבחרו.",
+        "description": "התאימו את העמודות. עמודות מוכרות כבר נבחרו.",
         "noColumn": "לא בקובץ שלי",
         "defaultEvent": "אירוע לכל שורה",
-        "defaultEventHint": "בקובץ שלכם אין עמודת אירוע, ולכן כל שורה נשלחת כאירוע הזה.",
         "defaultCurrency": "מטבע לשורות ללא מטבע",
         "storeCurrency": "מטבע החנות",
         "allowDuplicates": "שליחת שורות ללא מזהה אירוע או מזהה הזמנה",
@@ -6876,8 +7012,7 @@
         "checking": "בודקים את הקובץ...",
         "failed": "לא ניתן היה להשלים את התצוגה המקדימה.",
         "summary": "נקראו {total} שורות. {sent} יישלחו.",
-        "inStoreNote": "שורות עם מספר טלפון או אימייל שאינם תואמים ללקוח צ'אט יישלחו כמכירות בחנות.",
-        "nothingSent": "זו הייתה תצוגה מקדימה: שום דבר לא נשמר ולא נשלח.",
+        "nothingSent": "תצוגה מקדימה בלבד: לא נשלח דבר.",
         "nothingToSend": "אי אפשר לשלוח אף שורה בקובץ הזה."
       },
       "reasons": {
@@ -6898,10 +7033,10 @@
         "titlePartial": "{shown} הראשונות מתוך {total} שורות שלא ניתן היה להשתמש בהן"
       },
       "detail": {
-        "byReason": "מה קרה לשורות",
-        "inStoreNote": "שורה עם טלפון או אימייל אבל בלי לקוח צ'אט תואם נשלחת כמכירה בחנות במקום להישאר בחוץ.",
+        "byReason": "תוצאות השורות",
+        "inStoreNote": "טלפונים ואימיילים בלי לקוח צ׳אט תואם נספרים כמכירות בחנות.",
         "downloadErrors": "הורד שורות אלה ({count})",
-        "viewEvents": "הצגת האירועים של הייבוא הזה",
+        "viewEvents": "הצגת האירועים שיובאו",
         "errorsLimited": "הקובץ מציג את {shown} הראשונות מתוך {total} שורות שלא ניתן היה להשתמש בהן."
       },
       "stop": {
@@ -6922,8 +7057,7 @@
       },
       "sample": {
         "title": "בדיקה עם שורה אחת",
-        "description": "שולח שורה אחת מהקובץ (הראשונה מבין {scanned} השורות הראשונות שאפשר לייבא) לאירועי הבדיקה של Meta עם קוד הבדיקה שלך. דבר לא נשמר והדבר לא נספר כהמרה אמיתית.",
-        "button": "שלח שורת דוגמה אחת כבדיקה",
+        "button": "שליחת שורת בדיקה",
         "sent": "שורה {row} נשלחה לאירועי הבדיקה כ-{event} ({matched}).",
         "rowRefused": "לא ניתן לשלוח אף אחת מ-{scanned} השורות הראשונות. שורה {row}: {reason}",
         "matchedChat": "לקוח צ'אט",
@@ -6943,7 +7077,7 @@
         "destinationGone": "היעד כבר לא קיים.",
         "destinationNotConnected": "Conversions API אינו מחובר ליעד זה.",
         "importFailed": "הייבוא נכשל. נסה שוב או פנה לתמיכה.",
-        "importTooManyRows": "בקובץ יש יותר שורות ממה שייבוא מקבל, ולכן הוא נעצר במגבלה. דבר מעבר למגבלה לא יובא; פצלו את הקובץ וייבאו את השאר."
+        "importTooManyRows": "נעצר במגבלת השורות. פצלו את הקובץ וייבאו את השורות הנותרות."
       },
       "errorCodes": {
         "rowNoCustomer": "אין בשורה זו טלפון, אימייל או מזהה לקוח.",
@@ -6978,23 +7112,21 @@
       }
     },
     "otherSources": {
-      "description": "דרכים נוספות שבהן אירועים מגיעים ל-Meta. הן לא דורשות כלל כאן.",
       "sentLately": "נשלחו ב-{days} ימים",
-      "manual": "שלחו אירוע מתוך אירועים, או מהצ'אט של לקוח, עבור מכירה שאתם רוצים לדווח עליה בעצמכם.",
-      "flow": "הוסיפו שלב של Meta לזרימה. האירוע נשלח כשלקוח מגיע לשלב הזה.",
-      "trigger": "הוסיפו פעולה של Meta לטריגר. האירוע נשלח בכל פעם שהטריגר רץ."
+      "manual": "דווחו בעצמכם על מכירה מאירועים או מצ׳אט של לקוח.",
+      "flow": "נשלח כשלקוח מגיע לשלב Meta בזרימה.",
+      "trigger": "נשלח כשטריגר עם פעולת Meta רץ."
     },
     "settings": {
       "title": "הגדרות המרות",
-      "description": "בחרו איך הזמנה נספרת כשיותר מדרך אחת יכולה לדווח עליה.",
       "saved": "ההגדרה נשמרה",
       "oncePerOrder": {
         "title": "פעם אחת לכל הזמנה",
-        "help": "כל אירוע הזמנה, כמו נשלחה, מדווח פעם אחת, בכל דרך שבה נשלח. הכי בטוח כדי לא לספור מכירה פעמיים."
+        "help": "כל אירוע הזמנה מדווח פעם אחת, בכל דרך שבה נשלח."
       },
       "perSource": {
         "title": "פעם אחת לכל דרך שליחה",
-        "help": "שליחה אוטומטית, שליחות ידניות וייבואים מדווחים כל אחד על ההזמנה בנפרד, ולכן הזמנה אחת עלולה להיספר יותר מפעם אחת."
+        "help": "שליחה אוטומטית, ידנית וייבוא מדווחים בנפרד, ולכן הזמנה עלולה להיספר יותר מפעם אחת."
       }
     }
   },
@@ -7561,10 +7693,10 @@
       "label": "מזהה איש קשר"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (מזהה ייחודי לדף)",
+      "igsid": "IGSID (מזהה ייחודי ל-Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (מזהה משתמש ייחודי לעסק)",
       "zaloUserId": "מזהה משתמש ב-Zalo",
       "telegramChatId": "מזהה צ'אט ב-Telegram",
       "tiktokUserId": "מזהה משתמש ב-TikTok",
@@ -8043,6 +8175,14 @@
     "thisMonth": {
       "label": "החודש"
     },
+    "timeDisplayFormat": {
+      "description": "כיצד השעות מוצגות לחברי הצוות בתיבת הדואר הנכנס.",
+      "label": "תבנית שעה",
+      "options": {
+        "24-hour": "24 שעות",
+        "12-hour": "12 שעות"
+      }
+    },
     "timezone": {
       "description": "לאנשי קשר מוקצה אזור זמן זה כאשר אזור הזמן שלהם אינו ידוע.",
       "label": "אזור זמן"
@@ -8213,7 +8353,7 @@
       "conversions": "Conversions",
       "triggersDescription": "יצירה, עריכה ומחיקה של גורמים מפעילים.",
       "webhooksDescription": "יצירה, עריכה ומחיקה של Webhooks.",
-      "conversionsDescription": "שליחה, ייבוא ואוטומציה של המרות לפלטפורמות פרסום. חברים עם הרשאת ניתוח נתונים יכולים גם לצפות בהן."
+      "conversionsDescription": "שלחו, ייבאו ואוטמטו המרות. חברים עם הרשאת אנליטיקה יכולים לצפות בהן."
     },
     "member": {
       "label": "חבר"
@@ -9021,6 +9161,10 @@
       "title": "TikTok",
       "description": "עשוי להכיל מבצעים ויישלח רק למשתמשים ששלחו הודעה לבוט שלכם ב-24 השעות האחרונות. שידורי TikTok תומכים בטקסט ובתמונות בלבד."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo אישי",
+      "description": "השתמשו בסוג הודעה זה אם ברצונכם לשלוח שידור לאנשי הקשר שלכם ב-Zalo אישי."
+    },
     "flowType": {
       "flow": {
         "title": "תהליך",
@@ -9184,7 +9328,9 @@
         "undo": "ביטול",
         "error": "לא ניתן לשנות את השליחה הזו יותר"
       }
-    }
+    },
+    "restrictedFilterNote": "קהל זה משתמש בתנאים שאין לך הרשאה להציג, ולכן אי אפשר לשמור או לשלוח אותו. בקש ממנהל סביבת העבודה לשנות אותו.",
+    "receiversUnavailable": "הספירה אינה זמינה"
   },
   "commentAutomation": {
     "stats": {
@@ -9503,7 +9649,6 @@
     },
     "fieldGroups": {
       "opportunity": "הזדמנות",
-      "instagram": "Instagram",
       "analytics": "נתונים אנליטיים",
       "facebookInstagramComment": "תגובה ב-Facebook/Instagram",
       "broadcastWhatsapp": "שידור (WhatsApp)",
@@ -9580,6 +9725,31 @@
         "has": "יש",
         "hasNo": "אין"
       }
+    },
+    "moreValues": "+{count} נוספים",
+    "valueExample": "לדוגמה: {example}",
+    "textList": {
+      "label": "רשימת מזהים",
+      "placeholder": "הדביקו מזהים, אחד בכל שורה או מופרדים בפסיקים",
+      "placeholderLines": "הדביקו מזהים, אחד בכל שורה",
+      "count": "{count, plural, one {מזהה #} other {# מזהים}}",
+      "duplicates": "{count, plural, one {# כפילות הוסרה} other {# כפילויות הוסרו}}",
+      "invalid": "{count, plural, one {# לא תקין} other {# לא תקינים}}",
+      "invalidValues": "לא תקינים: {values}",
+      "overLimit": "יותר מדי מזהים. המגבלה היא {max} לכל תנאי; הסירו {extra} כדי לשמור.",
+      "clearAll": "נקה הכול"
+    },
+    "identifier": {
+      "negativeHint": "אנשי קשר ללא {field} יתאימו גם הם."
+    },
+    "exactMatch": {
+      "invalid": "{field} לא תקין.",
+      "variablesNotAllowed": "ניתן להשתמש במשתנים רק בשלב תנאי בתוך זרימה.",
+      "tooLong": "ארוך מדי. המגבלה היא {max} תווים."
+    },
+    "restricted": {
+      "value": "מוסתר",
+      "label": "אין לך הרשאה להציג או לשנות תנאי זה."
     }
   },
   "bookingWebview": {
@@ -9882,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "שליחת אירועי המרה משיחות Messenger, Instagram ו-WhatsApp אל Meta.",
-    "datasetId": "מזהה Dataset",
     "reconnect": "חיבור מחדש להרשאות",
     "connectViaFacebook": "חיבור דרך Facebook",
     "unsupportedExplanation": "חשבון Instagram זה חובר באמצעות Instagram Business Login. חברו את החשבון דרך Facebook כדי להשתמש ב-Meta Conversions API.",
@@ -9896,12 +10065,6 @@
       "unsupported": "לא נתמך",
       "notConnected": "לא מחובר",
       "reconnect": "נדרש חיבור מחדש"
-    },
-    "statusDescriptions": {
-      "ready": "אירועי Conversions API מהאינטגרציה הזו נשלחים ל-Meta.",
-      "unsupported": "Meta Conversions API עבור Instagram דורש חשבון המחובר דרך Facebook Login for Business.",
-      "notConnected": "ה-Conversions API הוא כלי עסקי של Meta שמאפשר לכם לשתף נתונים עם Meta כדי לשפר את ביצועי המודעות.",
-      "reconnect": "ההרשאה של Conversions API פגה ולכן שליחת האירועים מושהית. מערך הנתונים והגדרות הבדיקה נשמרים; התחברו מחדש כדי להמשיך לשלוח."
     },
     "errors": {
       "reconnect": "החיבור מחדש ל-Meta CAPI נכשל.",
@@ -10038,20 +10201,20 @@
     },
     "testEvents": {
       "title": "אירועי בדיקה",
-      "description": "הדבק את test_event_code מתוך Events Manager ← Test events. כל עוד הוא מוגדר, כל אירוע מהערוץ הזה מנותב אל תצוגת Test events עם כל המטען שלו (ערך, מטבע, מזהי תוכן) ואינו נספר בדוחות. נקה אותו כשתסיים.",
+      "description": "יש להדביק קוד ממנהל האירועים ← אירועי בדיקה. הוא מצורף לכל אירוע עד להסרתו, ו-Meta עדיין משתמשת בהם. יש להסירו לאחר הבדיקה.",
       "codeLabel": "קוד אירוע בדיקה",
       "codePlaceholder": "למשל: TEST12345",
       "save": "שמור קוד",
       "clear": "נקה",
       "saved": "קוד אירוע הבדיקה נשמר.",
-      "cleared": "קוד אירוע הבדיקה נוקה. האירועים חזרו להיות פעילים.",
+      "cleared": "קוד הבדיקה הוסר. אירועים עתידיים יישלחו בלעדיו.",
       "send": "שלח אירוע בדיקה",
       "sent": "אירוע הבדיקה נשלח. הוא יופיע תחת Test events ב-Events Manager בתוך דקה.",
       "sendHint": "שולח אירוע Purchase לדוגמה אחד (100 USD) למזהה הודעות שתזין. לא נעשה שימוש באיש קשר שמור.",
-      "activeNotice": "מצב בדיקה פעיל: אירועים מהערוץ הזה לא נספרים בדוחות עד שהקוד ינוקה.",
+      "activeNotice": "מצב הבדיקה פעיל. Meta עדיין משתמשת באירועים האלה. יש לכבות אותו לאחר הבדיקה.",
       "openTestEvents": "פתח את Test events",
       "dialogTitle": "שליחת אירוע בדיקה",
-      "dialogDescription": "אירוע Purchase לדוגמה אחד (100 USD) נשלח עם קוד אירוע הבדיקה שלך. הדבק את מזהה ההודעות לדוגמה מ-Events Manager → Test events → Messaging → Graph API Explorer, כך ששום דבר לא ישויך לאיש קשר אמיתי.",
+      "dialogDescription": "שולח אירוע רכישה לדוגמה (100 דולר אמריקאי) ל-Meta. הוא מופיע באירועי בדיקה, ו-Meta עשויה להשתמש בו.",
       "messagingIdLabel": {
         "messenger": "מזהה איש קשר (page_scoped_user_id)",
         "instagram": "מזהה איש קשר (ig_sid)",
@@ -10061,7 +10224,7 @@
       "messagingIdHint": "אותיות, ספרות, מקפים וקווים תחתונים בלבד (עד 512).",
       "cancel": "ביטול",
       "confirmSend": "שליחה",
-      "confirmOnDescription": "אירועי יעד זה לא ייספרו עד שתכבו את מצב הבדיקה."
+      "confirmOnDescription": "לכל אירוע יצורף קוד הבדיקה. Meta עדיין משתמשת בהם. יש לכבות את מצב הבדיקה לאחר הבדיקה."
     },
     "connect": {
       "button": "חיבור Conversions API",
@@ -10091,7 +10254,7 @@
       "identifierLabel": "אימייל או טלפון",
       "currencyLabel": "מטבע",
       "testMode": "מצב בדיקה פעיל: האירועים נשלחים אל Events Manager ← אירועי בדיקה ולא אל המודעות שלכם.",
-      "noPermission": "נדרשת הרשאת המרות כדי לשלוח אותות. בקשו ממנהל סביבת העבודה להפעיל אותה עבורכם.",
+      "noPermission": "בקשו ממנהל סביבת העבודה הרשאת המרות כדי לשלוח אותות.",
       "loadFailed": "לא ניתן לטעון את מצב Conversions API.",
       "sendFailed": "לא ניתן היה לשלוח את האות. נסו שוב.",
       "openErrorLog": "פתיחת יומן שגיאות",
@@ -10133,7 +10296,6 @@
       }
     },
     "summary": {
-      "managed": "הגדרות Conversions API מנוהלות ב-Conversions.",
       "manage": "ניהול ב-Conversions",
       "noAccess": "נדרשת גישה ל-Conversions כדי לנהל הגדרות אלה."
     }
@@ -11577,8 +11739,7 @@
       "finish": "סיום",
       "resetPoints": "איפוס נקודות",
       "triggerRewards": "שליחת פרסים",
-      "viewParticipants": "הצגת משתתפים",
-      "copyLink": "העתקת קישור ציבורי"
+      "viewParticipants": "הצגת משתתפים"
     },
     "confirm": {
       "publishTitle": "לפרסם את לוח המובילים?",
@@ -15685,6 +15846,37 @@
       "title": "להסיר את “{name}”?",
       "description": "הפריט יוסר מה-AI מיד ולא ניתן לבטל זאת.",
       "confirm": "הסרה"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "קישור קצר",
+    "fullLink": "קישור מלא",
+    "copyShortLink": "העתקת קישור קצר",
+    "copyFullLink": "העתקת קישור מלא",
+    "hint": "קישורים קצרים מתאימים להודעות טקסט. הקישור המלא כולל את האסימון עצמו: השתמשו בו כשהאסימון חייב להופיע בסוף הכתובת, למשל בכפתור של תבנית Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "עיצוב טקסט",
+    "moreStyles": "עוד אפשרויות עיצוב",
+    "formattingNotShown": "{channel} אינו מציג עיצוב זה",
+    "styles": {
+      "bold": "מודגש",
+      "italic": "נטוי",
+      "strikethrough": "קו חוצה",
+      "inlineCode": "קוד",
+      "monospace": "רוחב קבוע",
+      "quote": "ציטוט",
+      "bulletList": "רשימת תבליטים",
+      "numberedList": "רשימה ממוספרת"
+    },
+    "guide": {
+      "title": "מדריך עיצוב",
+      "description": "הקלידו את הסימנים סביב הטקסט או השתמשו בכפתורים. משתנים אינם משתנים לעולם.",
+      "sample": "טקסט"
+    },
+    "notes": {
+      "some": "{channel}: {styles} בלבד",
+      "none": "{channel} מציג את הסמלים כפי שהוקלדו"
     }
   }
 }

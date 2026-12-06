@@ -1,4 +1,5 @@
 import type {
+  ConversionDestinationDetails,
   ConversionDestinationItem,
   ConversionDestinationKind,
 } from "@chatbotx.io/business"
@@ -13,6 +14,7 @@ import {
   isMetaSetup,
   type MetaSetup,
 } from "@chatbotx.io/business/conversions/setup-vocabulary"
+import type { ConversionsNeed } from "./access"
 
 /** Classifications in the order the status strip and the chips list them. */
 export const CLASSIFICATION_ORDER = [
@@ -127,6 +129,18 @@ export const fixActionLabelKey = {
   viewEvents: "conversions.fix.viewEvents",
 } as const satisfies Record<ConversionSetupFixAction, string>
 
+/** What a member needs to take each fix; null: anyone who can read Conversions (it only opens a page or explains). */
+export const fixActionNeed = {
+  connect: "admin",
+  reconnect: "admin",
+  retryConnect: "admin",
+  turnOffTestMode: "admin",
+  notifyAdmin: null,
+  addRule: "write",
+  sendTest: "write",
+  viewEvents: null,
+} as const satisfies Record<ConversionSetupFixAction, ConversionsNeed | null>
+
 /** The one fix button of a destination: the fix action of the step that classifies it. */
 export function fixActionOf(
   setup: DestinationSetup,
@@ -141,7 +155,7 @@ export function fixActionOf(
   )
 }
 
-/** One line of help for the reasons that lose events; null where the status label says it all. */
+/** One line of help for delivery problems and test-mode cleanup; null where the status label says it all. */
 export const reasonHelpKey = {
   notConnected: null,
   reconnect: "conversions.reasonHelp.reconnect",
@@ -170,6 +184,17 @@ export function firstUnfinishedStep(
   )
 }
 
+/** How a connected destination sends, in the drawer and the wizard's Connect step. */
+export const connectionMethodLabelKey = {
+  facebookLogin: "conversions.drawer.technical.methodFacebookLogin",
+  customDataset: "conversions.drawer.technical.methodCustomDataset",
+  dedicatedToken: "conversions.drawer.technical.methodDedicatedToken",
+  channelLogin: "conversions.drawer.technical.methodChannelLogin",
+} as const satisfies Record<
+  NonNullable<ConversionDestinationDetails["connectionMethod"]>,
+  string
+>
+
 export const setupStepLabelKey = {
   connect: "actions.connect",
   whenToSend: "conversions.wizard.steps.whenToSend",
@@ -188,3 +213,12 @@ export const stepDisplayStatus = (
   step: Pick<MetaStep, "status" | "required">,
 ): MetaStep["status"] | "recommended" =>
   !step.required && step.status === "actionNeeded" ? "recommended" : step.status
+
+/** A step's status in words, under its name in the drawer and the wizard. */
+export const stepStatusKey = {
+  done: "conversions.drawer.stepStatus.done",
+  actionNeeded: "conversions.drawer.stepStatus.actionNeeded",
+  blocked: "conversions.drawer.stepStatus.blocked",
+  waiting: "conversions.drawer.stepStatus.waiting",
+  recommended: "conversions.drawer.stepStatus.recommended",
+} as const satisfies Record<ReturnType<typeof stepDisplayStatus>, string>

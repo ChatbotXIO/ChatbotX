@@ -178,6 +178,18 @@ A decrypt failure degrades `{{api_key}}` to `null` in message rendering
    row, so a careless `logger.info({ apiToken })` in a handler cannot leak
    `tokenHash` or `encryptedToken`.
 
+### Account API tokens (`cbx_acc_`)
+
+A fourth branch of the same middleware accepts an **account** token (see
+[connect-links.md](../connect-links.md)). The prefix is checked before any hash
+lookup, so an account token never falls through to `WorkspaceApiToken`. It needs
+`x-workspace-id` (else `WORKSPACE_SELECTION_REQUIRED`), the workspace must be
+**owned** by the token's user and visible on the host's tenant, and the route
+must fit the token's grants: `workspace_data` reaches everything, `connect_links`
+alone reaches `/v1/connect-links*` plus read-only connection/provider/session/
+token routes. The context gets a synthetic `RequestApiToken` with id
+`account:<tokenId>` (never used as a workspace-token FK) and the real user.
+
 ## Adding a workspace-token endpoint
 
 There is deliberately no unscoped `workspaceTokenAuthAPI` export. Every
@@ -257,7 +269,7 @@ is a breaking change for any existing API-token caller — the public surface
 is under a compatibility guarantee. Instead of deleting the old route
 outright, add it back as a `deprecated: true` alias that delegates to the
 same handler/service call as its canonical sibling (no duplicated business
-logic): see `inboxes.listChannels`, `contacts.search`,
+logic): see `inboxes.listChannels`,
 `contacts.findByCustomField`, `contacts.setCustomFieldLegacy`,
 `contacts.updateLegacy`, `ads.toggleRuleStatus`, `ads.updateRuleLegacy`,
 `botFields.bulkUpdate`, `templateMessages.list`, and `broadcasts.clone` for
@@ -572,8 +584,10 @@ an endpoint's scope.
   - *`GET /v1/broadcasts/{idOrName}/audience` returns full contact PII*
     (email, phone, gender) with no field-level gating, including for a
     `read_only` token — unlike the write paths (`create`/`updateDraft`/
-    `resendWithPruning`), which prune email/phone *filter conditions*
-    through `pruneEmailPhoneFilterConditions` before persisting. This is
+    `resend`/`cloneBroadcast`), which refuse a filter with email/phone
+    (and phone-revealing) *filter conditions* a member without that
+    permission may not use (`BroadcastRestrictedFilterException`, 403
+    `broadcastRestrictedFilter`, via `usesRestrictedFields`). This is
     deliberate, not an oversight: minting any workspace token already
     requires workspace superAdmin, who has full contact PII in the UI
     regardless. A `read_only` `broadcasts` token is still, in effect, a bulk
@@ -709,10 +723,12 @@ an endpoint's scope.
 
 - **Workspace settings (scope `settings`)** — the 13th scope, added for
   `GET/PATCH /v1/workspace/settings`: the Default Reply flow (id) and its frequency, the bot
-  reply delay (3–180 s or null), Conversions API Limited Data Use and the logo
-  URL. They change what the workspace sends to customers and reports to Meta,
-  so they sit outside the resource-area scopes. The service writes a strict
-  allow-list of those five columns (`workspaceService.updateSettings`), so a
+  reply delay (3–180 s or null), Conversions API Limited Data Use, the logo
+  URL and the Settings → Advanced values (target country, language, timezone,
+  clock time format `24-hour`/`12-hour`, brand color, development mode). They
+  change what the workspace sends to customers and reports to Meta, so they sit
+  outside the resource-area scopes. The service writes a strict
+  allow-list of those eleven columns (`workspaceService.updateSettings`), so a
   token can never touch the name, plan, status, owner or tenant. Only
   `scopes: null` tokens gain the scope automatically; pick it explicitly for
   restricted tokens. No migration: scopes are stored as plain text. `logo` is read back as an absolute URL (uploaded logos are stored as storage paths) and written as an http(s) URL; an external URL is loaded by every member's browser, so set only images you trust. An empty PATCH returns the settings unchanged.

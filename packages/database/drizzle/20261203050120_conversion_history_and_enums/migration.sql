@@ -6,19 +6,17 @@
 -- ADD VALUE is forward-only: PostgreSQL cannot drop an enum value, so rolled-back app code simply
 -- never writes them. All tables are new and empty, so plain CREATE INDEX is safe. No existing
 -- table is altered here (the Order columns live in 050128, the Workspace columns in 050130, each
--- bounding its locks); the lock_timeout makes the brief locks the enum changes and the one foreign key
--- take on an existing table fail fast instead of queueing writers. The only existing busy table this
+-- on its own). The only existing busy table this
 -- migration references is Workspace, by the ConversionEvent key, plain and added before compression is
 -- enabled (a hypertable created empty in this transaction). Every other foreign key of the new tables
--- is added in the migration that locks its one busy table alone (Contact: 050125
--- conversions_contact_fks; Workspace: the Workspace migration), valid because its source table is empty. The hypertable
+-- is added in the migration that locks its one busy table alone (Contact: 050124; Order:
+-- 050128; Workspace: 050130), valid because its source table is empty. The hypertable
 -- setup is hand-written (drizzle-kit cannot express it) and mirrors
 -- 20260517074023_migrate_analytics_to_timescaledb_table: 30-day chunks by "occurredAt",
 -- compression segmented by "workspaceId". Accepted events are at most 62 days old, so the
 -- compression policy waits 70 days and inserts / retry updates never touch a compressed chunk.
 -- Whole chunks are dropped after 13 months. No continuous aggregate: workspace purge cannot
 -- delete from one (the rollup is the ConversionDailyStat table).
-SET LOCAL lock_timeout = '5s';--> statement-breakpoint
 ALTER TYPE "adsConversionEventType" ADD VALUE 'orderCreated';--> statement-breakpoint
 ALTER TYPE "adsConversionEventType" ADD VALUE 'orderShipped';--> statement-breakpoint
 ALTER TYPE "adsConversionEventType" ADD VALUE 'orderDelivered';--> statement-breakpoint

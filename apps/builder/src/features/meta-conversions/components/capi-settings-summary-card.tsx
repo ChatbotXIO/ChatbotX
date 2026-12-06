@@ -5,7 +5,6 @@ import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@chatbotx.io/ui/components/ui/card"
@@ -51,11 +50,8 @@ export function CapiSettingsSummaryCard({
 
   return (
     <Card>
-      <CardHeader className="gap-1.5">
+      <CardHeader>
         <CardTitle>{t("metaConversions.status.title")}</CardTitle>
-        <CardDescription>
-          {t("metaConversions.summary.managed")}
-        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="flex items-center gap-2 font-medium text-sm">

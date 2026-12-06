@@ -15,9 +15,10 @@ import {
   MessageSquareTextIcon,
 } from "lucide-react"
 import Link from "next/link"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
 import { TOOLS_CONFIG } from "@/features/tools/tools-list"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { dedupeBy } from "@/lib/dedupe-by"
 import { orpc } from "@/lib/orpc/query"
 import { toHttpUrl } from "../lib/http-url"
@@ -185,7 +186,7 @@ const TouchpointRow = ({
   workspaceId: string
 }) => {
   const t = useTranslations()
-  const formatter = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
   const tool = toolConfigOf(toolIdOf(item))
   const Icon = tool?.icon ?? OWN_ICON_OF_KIND[item.kind] ?? MessageCircleIcon
   const label = kindLabel(item, tool, t)
@@ -214,7 +215,7 @@ const TouchpointRow = ({
           </div>
         ) : null}
         <div className="truncate text-muted-foreground">
-          {formatter.dateTime(item.occurredAt, {
+          {formatDateTime(item.occurredAt, {
             dateStyle: "medium",
             timeStyle: "short",
           })}

@@ -82,9 +82,6 @@ export function BulkConnectBar({
         <p className="font-medium text-sm">
           {t("conversions.bulk.selected", { count: selection.items.length })}
         </p>
-        <p className="text-muted-foreground text-xs">
-          {t("conversions.bulk.oneConfirmation")}
-        </p>
         {state.hasSplit ? (
           <p className="text-muted-foreground text-xs" role="status">
             {t("conversions.bulk.split")}

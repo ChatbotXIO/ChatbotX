@@ -170,7 +170,7 @@ export function ContactSearchCombobox({
           <div
             aria-selected={index === active}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-left hover:bg-muted",
+              "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-muted",
               index === active && "bg-muted",
             )}
             id={optionId(index)}

@@ -88,11 +88,7 @@ export function ImportDetailDrawer({
               />
               {(item.countsByReason.offline ?? 0) > 0 ? (
                 <p className="text-muted-foreground text-xs">
-                  {t(
-                    item.dryRun
-                      ? "conversions.imports.preview.inStoreNote"
-                      : "conversions.imports.detail.inStoreNote",
-                  )}
+                  {t("conversions.imports.detail.inStoreNote")}
                 </p>
               ) : null}
             </section>

@@ -43,7 +43,8 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   enqueueIntegrationJob: vi.fn(),
 }))
 
-const { adsConversionService } = await import("../src/ads-conversion/service")
+const { getCapiDeliverySummary, getCtwaFunnel, getCtwaFunnelTimeseries } =
+  await import("../src/ads-conversion/ctwa-analytics")
 const { resetHistoryReadiness } = await import(
   "../src/conversions/history-readiness"
 )
@@ -83,7 +84,7 @@ describe("AdsConversionService.getCtwaFunnel", () => {
       until: new Date("2026-08-11T23:59:59.999Z"),
     }
 
-    await adsConversionService.getCtwaFunnel(input)
+    await getCtwaFunnel(input)
 
     expect(mocks.countCtwaConversationsByAd).toHaveBeenCalledWith(
       expect.objectContaining({ integrationWhatsappId: "9" }),
@@ -106,7 +107,7 @@ describe("AdsConversionService.getCtwaFunnel", () => {
       },
     ])
 
-    const result = await adsConversionService.getCtwaFunnel({
+    const result = await getCtwaFunnel({
       workspaceId: "1",
       since: new Date("2026-08-10T00:00:00.000Z"),
       until: new Date("2026-08-11T23:59:59.999Z"),
@@ -137,8 +138,8 @@ describe("AdsConversionService.getCtwaFunnel", () => {
       until: new Date("2026-08-11T23:59:59.999Z"),
     }
 
-    const funnel = await adsConversionService.getCtwaFunnel(range)
-    const daily = await adsConversionService.getCtwaFunnelTimeseries(range)
+    const funnel = await getCtwaFunnel(range)
+    const daily = await getCtwaFunnelTimeseries(range)
 
     expect(funnel.perAd).toContainEqual(
       expect.objectContaining({
@@ -170,7 +171,7 @@ describe("AdsConversionService.getCtwaFunnel", () => {
       },
     ])
 
-    const result = await adsConversionService.getCtwaFunnel({
+    const result = await getCtwaFunnel({
       workspaceId: "1",
       since: new Date("2026-08-10T00:00:00.000Z"),
       until: new Date("2026-08-11T23:59:59.999Z"),
@@ -210,7 +211,7 @@ describe("AdsConversionService.getCtwaFunnelTimeseries", () => {
   })
 
   test("merges conversation and event counts by (date, adId), keeping adId on every row", async () => {
-    const result = await adsConversionService.getCtwaFunnelTimeseries({
+    const result = await getCtwaFunnelTimeseries({
       workspaceId: "1",
       since: new Date("2026-08-10T00:00:00.000Z"),
       until: new Date("2026-08-11T23:59:59.999Z"),
@@ -245,7 +246,7 @@ describe("AdsConversionService.getCtwaFunnelTimeseries", () => {
       until: new Date("2026-08-11T23:59:59.999Z"),
     }
 
-    await adsConversionService.getCtwaFunnelTimeseries(input)
+    await getCtwaFunnelTimeseries(input)
 
     expect(mocks.countCtwaConversationsByDayAndAd).toHaveBeenCalledWith(
       expect.objectContaining({ integrationWhatsappId: "9" }),
@@ -258,7 +259,7 @@ describe("AdsConversionService.getCtwaFunnelTimeseries", () => {
   })
 
   test("omitting timezone leaves it undefined on the repository call (repository defaults to UTC)", async () => {
-    await adsConversionService.getCtwaFunnelTimeseries({
+    await getCtwaFunnelTimeseries({
       workspaceId: "1",
       since: new Date("2026-08-10T00:00:00.000Z"),
       until: new Date("2026-08-11T23:59:59.999Z"),
@@ -273,7 +274,7 @@ describe("AdsConversionService.getCtwaFunnelTimeseries", () => {
   })
 
   test("threads an explicit viewer timezone through to both daily repository queries", async () => {
-    await adsConversionService.getCtwaFunnelTimeseries({
+    await getCtwaFunnelTimeseries({
       workspaceId: "1",
       since: new Date("2026-08-10T00:00:00.000Z"),
       until: new Date("2026-08-11T23:59:59.999Z"),
@@ -297,7 +298,7 @@ describe("AdsConversionService.getCtwaFunnelTimeseries", () => {
     ])
     mocks.countConversionEventsByDayAndAd.mockResolvedValue([])
 
-    const result = await adsConversionService.getCtwaFunnelTimeseries({
+    const result = await getCtwaFunnelTimeseries({
       workspaceId: "1",
       since: new Date("2026-08-10T00:00:00.000Z"),
       until: new Date("2026-08-11T23:59:59.999Z"),
@@ -331,7 +332,7 @@ describe("AdsConversionService.getCapiDeliverySummary", () => {
   })
 
   test("normalizes missing CAPI statuses to zero", async () => {
-    const result = await adsConversionService.getCapiDeliverySummary({
+    const result = await getCapiDeliverySummary({
       workspaceId: "1",
       integrationWhatsappId: "9",
       since: new Date("2026-08-10T00:00:00.000Z"),
@@ -361,7 +362,7 @@ describe("AdsConversionService.getCtwaFunnel — allChannels ('All channels' def
     mocks.countAllChannelConversationsByAd.mockResolvedValue([])
     mocks.countConversionEventsByAd.mockResolvedValue([])
 
-    await adsConversionService.getCtwaFunnel({
+    await getCtwaFunnel({
       workspaceId: "1",
       allChannels: true,
       since: new Date("2026-08-10T00:00:00.000Z"),
@@ -403,7 +404,7 @@ describe("AdsConversionService.getCtwaFunnel — allChannels ('All channels' def
       },
     ])
 
-    const result = await adsConversionService.getCtwaFunnel({
+    const result = await getCtwaFunnel({
       workspaceId: "1",
       allChannels: true,
       since: new Date("2026-08-10T00:00:00.000Z"),
@@ -434,7 +435,7 @@ describe("AdsConversionService.getCtwaFunnel — allChannels ('All channels' def
       { adId: "ad-1", eventType: "lead", count: 1, purchaseValue: null },
     ])
 
-    const result = await adsConversionService.getCtwaFunnel({
+    const result = await getCtwaFunnel({
       workspaceId: "1",
       channel: "whatsapp",
       since: new Date("2026-08-10T00:00:00.000Z"),
@@ -462,7 +463,7 @@ describe("AdsConversionService.getCtwaFunnelTimeseries — allChannels", () => {
     mocks.countAllChannelConversationsByDayAndAd.mockResolvedValue([])
     mocks.countConversionEventsByDayAndAd.mockResolvedValue([])
 
-    await adsConversionService.getCtwaFunnelTimeseries({
+    await getCtwaFunnelTimeseries({
       workspaceId: "1",
       allChannels: true,
       since: new Date("2026-08-10T00:00:00.000Z"),
@@ -497,7 +498,7 @@ describe("AdsConversionService.getCtwaFunnelTimeseries — allChannels", () => {
     ])
     mocks.countConversionEventsByDayAndAd.mockResolvedValue([])
 
-    const result = await adsConversionService.getCtwaFunnelTimeseries({
+    const result = await getCtwaFunnelTimeseries({
       workspaceId: "1",
       allChannels: true,
       since: new Date("2026-08-10T00:00:00.000Z"),
@@ -531,7 +532,7 @@ describe("AdsConversionService.getCtwaFunnel — facebook channel conversations"
       { adId: "ad-1", eventType: "lead", count: 4, purchaseValue: null },
     ])
 
-    const result = await adsConversionService.getCtwaFunnel({
+    const result = await getCtwaFunnel({
       workspaceId: "1",
       channel: "facebook",
       since: new Date("2026-08-10T00:00:00.000Z"),
@@ -555,7 +556,7 @@ describe("AdsConversionService.getCtwaFunnel — facebook channel conversations"
       { date: "2026-08-10", adId: "ad-1", eventType: "lead", count: 2 },
     ])
 
-    const result = await adsConversionService.getCtwaFunnelTimeseries({
+    const result = await getCtwaFunnelTimeseries({
       workspaceId: "1",
       channel: "facebook",
       since: new Date("2026-08-10T00:00:00.000Z"),

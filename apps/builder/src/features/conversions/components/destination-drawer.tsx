@@ -6,22 +6,19 @@ import {
   hasConnection,
   isMetaSetup,
 } from "@chatbotx.io/business/conversions/setup-vocabulary"
-import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { ExternalLinkIcon } from "lucide-react"
+import { ExternalLinkIcon, ListPlusIcon, Settings2Icon } from "lucide-react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
-import { CapiDisconnectDialog } from "@/features/meta-conversions/components/capi-disconnect-dialog"
+import type { ReactNode } from "react"
 import { useWorkspaceId } from "@/hooks/routing"
 import {
   useConversionDestination,
   useConversionRules,
-  useInvalidateConversions,
 } from "../hooks/use-conversions"
-import { disabledReasonFor } from "../lib/access"
-import { disconnectActions } from "../lib/capi-channel-actions"
+import { disabledReasonFor, disabledReasonKey } from "../lib/access"
 import { ownRulesOf } from "../lib/destination-rules"
 import {
   canDisconnectDestination,
@@ -31,18 +28,15 @@ import {
   setupStepLabelKey,
   statusLabelKey,
   stepDisplayStatus,
+  stepStatusKey,
 } from "../lib/destination-status"
-import {
-  channelKindLabelKey,
-  destinationKindLabelKey,
-} from "../lib/event-display"
+import { destinationKindLabelKey } from "../lib/event-display"
 import { isDestinationNotFound } from "../lib/event-errors"
 import { conversionsEventsPath } from "../lib/event-filters"
-import { describeRule } from "../lib/rule-sentence"
+import { AutoSendRuleList } from "./auto-send-rule-list"
 import { useConversionsAccess } from "./conversions-access-provider"
 import { ConversionsDrawer } from "./conversions-drawer"
 import { DisabledReasonHint } from "./disabled-reason-hint"
-import { TechnicalDetails } from "./drawer-technical"
 
 type DestinationDrawerProps = {
   destinationKey: string
@@ -51,14 +45,6 @@ type DestinationDrawerProps = {
   onOpenWizard: (step: ConversionSetupStepKey) => void
   onEdit: (destinationKey: string) => void
 }
-
-const stepStatusKey = {
-  done: "conversions.drawer.stepStatus.done",
-  actionNeeded: "conversions.drawer.stepStatus.actionNeeded",
-  blocked: "conversions.drawer.stepStatus.blocked",
-  waiting: "conversions.drawer.stepStatus.waiting",
-  recommended: "conversions.drawer.stepStatus.recommended",
-} as const
 
 function Numbers({ destination }: { destination: ConversionDestinationItem }) {
   const t = useTranslations()
@@ -149,42 +135,63 @@ function StepList({
   )
 }
 
-function AutoSend({ destination }: { destination: ConversionDestinationItem }) {
+/** The destination's Auto send rules in their own box: switch, edit, test and delete each one; Add rule in the header. */
+function AutoSend({
+  destination,
+  onOpenWizard,
+}: {
+  destination: ConversionDestinationItem
+  onOpenWizard: (step: ConversionSetupStepKey) => void
+}) {
   const t = useTranslations()
-  const format = useFormatter()
+  const access = useConversionsAccess()
+  const writeReason = disabledReasonFor(access, "write")
   const rules = useConversionRules()
-  const own = ownRulesOf(rules.data?.data ?? [], destination)
+  const { enabled, total } = destination.autoSendRules
+  let list: ReactNode = (
+    <AutoSendRuleList
+      layout="rows"
+      presetDestinationKey={destination.destinationKey}
+      rules={ownRulesOf(rules.data?.data ?? [], destination)}
+    />
+  )
+  if (rules.isPending) {
+    list = <Skeleton className="h-10 w-full" />
+  } else if (total === 0) {
+    list = (
+      <p className="text-muted-foreground text-sm">
+        {t("conversions.destinations.noRules")}
+      </p>
+    )
+  }
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="font-medium text-sm">
-        {destination.autoSendRules.total === 0
-          ? t("conversions.destinations.noRules")
-          : t("conversions.drawer.autoSend", {
-              enabled: destination.autoSendRules.enabled,
-              total: destination.autoSendRules.total,
-            })}
-      </h3>
-      {rules.isPending ? (
-        <Skeleton className="h-10 w-full" />
-      ) : (
-        <ul className="flex flex-col gap-1">
-          {own.map((rule) => (
-            <li
-              className="flex items-center justify-between gap-2 text-sm"
-              key={rule.id}
-            >
-              <span>{describeRule(t, format, rule)}</span>
-              <Badge variant={rule.enabled ? "secondary" : "outline"}>
-                {t(
-                  rule.enabled
-                    ? "conversions.wizard.rules.on"
-                    : "conversions.wizard.rules.off",
-                )}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      )}
+    <section className="flex flex-col gap-3 rounded-lg border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h3 className="font-medium text-sm">
+            {t("conversions.autoSend.title")}
+          </h3>
+          {total > 0 ? (
+            <span className="text-muted-foreground text-xs">
+              {t("conversions.destinations.autoSendValue", { enabled, total })}
+            </span>
+          ) : null}
+        </div>
+        {hasConnection(destination.setup) ? (
+          <Button
+            disabled={writeReason !== null}
+            onClick={() => onOpenWizard("whenToSend")}
+            size="sm"
+            title={writeReason ? t(disabledReasonKey[writeReason]) : undefined}
+            type="button"
+            variant="outline"
+          >
+            <ListPlusIcon />
+            {t("conversions.destinations.actions.addRule")}
+          </Button>
+        ) : null}
+      </div>
+      {list}
     </section>
   )
 }
@@ -202,13 +209,12 @@ export function DestinationDrawer({
   const workspaceId = useWorkspaceId()
   const access = useConversionsAccess()
   const query = useConversionDestination(destinationKey, onClose)
-  const invalidate = useInvalidateConversions()
   const destination = query.data
   const kind = destination ? destinationKindOf(destination) : null
-  const cleanupReason = disabledReasonFor(access, "cleanup")
   const writeReason = disabledReasonFor(access, "write")
-  const canDisconnect = destination
-    ? canDisconnectDestination(destination)
+  // Connection settings (dataset, test mode, Disconnect) live only in Edit connection.
+  const canEdit = destination
+    ? canDisconnectDestination(destination) && destination.channel !== null
     : false
   const isUnavailable = query.isError || !(query.isPending || destination)
 
@@ -281,6 +287,17 @@ export function DestinationDrawer({
                 {t("conversions.events.sendEvent")}
               </Button>
             )}
+            {canEdit ? (
+              <Button
+                onClick={() => onEdit(destination.destinationKey)}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <Settings2Icon aria-hidden="true" />
+                {t("conversions.destinations.actions.edit")}
+              </Button>
+            ) : null}
           </div>
           <DisabledReasonHint reason={writeReason} />
           {destination.platform === "google" ? (
@@ -299,31 +316,7 @@ export function DestinationDrawer({
           ) : (
             <>
               <StepList destination={destination} onOpenWizard={onOpenWizard} />
-              <AutoSend destination={destination} />
-              <TechnicalDetails
-                destination={destination}
-                onChanged={invalidate}
-              />
-              {canDisconnect && destination.channel ? (
-                <div className="flex flex-col items-start gap-1 border-t pt-4">
-                  <Button
-                    onClick={() => onEdit(destination.destinationKey)}
-                    type="button"
-                    variant="outline"
-                  >
-                    {t("conversions.destinations.actions.edit")}
-                  </Button>
-                  <CapiDisconnectDialog
-                    disabled={cleanupReason !== null}
-                    disconnectAction={disconnectActions[destination.channel]}
-                    featureLabel={`${t(channelKindLabelKey(destination.channel))} · ${destination.name}`}
-                    integrationId={destination.integrationId}
-                    onDisconnected={invalidate}
-                    workspaceId={workspaceId}
-                  />
-                  <DisabledReasonHint reason={cleanupReason} />
-                </div>
-              ) : null}
+              <AutoSend destination={destination} onOpenWizard={onOpenWizard} />
             </>
           )}
         </>

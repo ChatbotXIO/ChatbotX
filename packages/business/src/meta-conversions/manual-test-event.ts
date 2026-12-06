@@ -45,11 +45,11 @@ export type SendManualTestEventInput = Omit<
 }
 
 /**
- * Sends the event a member is about to send to Meta's Test Events instead, with
- * the code of this request (never stored): the same validation, destination and
+ * Sends the event to Meta with this request's test code (never stored), also
+ * shown in Test Events: the same validation, destination and
  * customer as `sendManualEvent`, so the test is of the real event. Nothing is
- * stored, reserved or counted, and no `idempotencyKey` applies. A refusal is the
- * declared error `sendManualEvent` would raise; Meta's own rejection is
+ * stored, reserved or counted in ChatbotX; Meta may use it for ad measurement.
+ * No `idempotencyKey` applies. A refusal is the declared error `sendManualEvent` would raise; Meta's own rejection is
  * `testEventFailed`.
  *
  * Only the event's name, value and currency are posted: the Test Events view

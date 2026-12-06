@@ -28,7 +28,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { type ReactNode, useId, useState } from "react"
+import { type ReactNode, useState } from "react"
 import { CapiDisconnectDialog } from "@/features/meta-conversions/components/capi-disconnect-dialog"
 import { useWorkspaceId } from "@/hooks/routing"
 import {
@@ -75,10 +75,10 @@ function ItemLabel({
 }
 
 /**
- * The Actions cell of a destination row: for a destination that is not connected, a
- * compact Connect button (the wizard explains and runs the confirmation) beside a
- * "⋯" menu; every other action lives in that menu. A row with nothing to do (an
- * unavailable destination) renders nothing.
+ * The Actions cell of a destination row: only a "⋯" menu, so the column keeps one
+ * width on every row. The row's next step (Connect, Retry, Add rule…) is shown
+ * under its status. A row with nothing to do (an unavailable destination) renders
+ * nothing.
  */
 export function DestinationRowActions({
   item,
@@ -91,7 +91,6 @@ export function DestinationRowActions({
   const workspaceId = useWorkspaceId()
   const access = useConversionsAccess()
   const [disconnecting, setDisconnecting] = useState(false)
-  const adminReasonId = useId()
   const writeReason = disabledReasonFor(access, "write")
   const adminReason = disabledReasonFor(access, "admin")
   const cleanupReason = disabledReasonFor(access, "cleanup")
@@ -111,30 +110,6 @@ export function DestinationRowActions({
 
   return (
     <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-      {canConnect ? (
-        // The wrapper carries the tooltip (a disabled button swallows hover) and the
-        // reason is also read to assistive technology; the menu item shows it as text.
-        <span
-          className="max-sm:hidden"
-          title={adminReason ? t(disabledReasonKey[adminReason]) : undefined}
-        >
-          <Button
-            aria-describedby={adminReason ? adminReasonId : undefined}
-            disabled={adminReason !== null}
-            onClick={() => onOpenWizard(key, "connect")}
-            size="sm"
-            type="button"
-            variant="secondary"
-          >
-            {t(isConnectFailed ? "actions.retry" : "actions.connect")}
-          </Button>
-          {adminReason ? (
-            <span className="sr-only" id={adminReasonId}>
-              {t(disabledReasonKey[adminReason])}
-            </span>
-          ) : null}
-        </span>
-      ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger
           render={

@@ -152,7 +152,13 @@ export function ActiveButton({
   )
 }
 
-function ButtonSteps({ buttonType }: { buttonType: ButtonType }) {
+function ButtonSteps({
+  buttonType,
+  channel,
+}: {
+  buttonType: ButtonType
+  channel?: string
+}) {
   const t = useTranslations()
   const { control } = useFormContext()
   const allowsSteps = useMemo(
@@ -218,7 +224,7 @@ function ButtonSteps({ buttonType }: { buttonType: ButtonType }) {
         />
         <DropdownMenuContent className="w-max">
           <RecursiveDropdownMenu
-            data={sendMessageEditorMenusWithButton(t)}
+            data={sendMessageEditorMenusWithButton(t, channel)}
             onClick={onAddAction}
           />
         </DropdownMenuContent>
@@ -463,7 +469,7 @@ export function ButtonEditorDialog() {
                       buttonType={buttonType}
                       onChooseButton={onChooseButton}
                     />
-                    <ButtonSteps buttonType={buttonType} />
+                    <ButtonSteps buttonType={buttonType} channel={channel} />
                   </div>
                 ) : (
                   <AllButtonOptions

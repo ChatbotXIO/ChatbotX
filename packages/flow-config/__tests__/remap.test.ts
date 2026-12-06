@@ -641,6 +641,29 @@ describe("remapReferences — Condition row values", () => {
     expect(unresolved).toEqual([])
   })
 
+  test("channel ids and contactId are kept verbatim, even when numeric", () => {
+    const unresolved: string[] = []
+    const mappings = {
+      tag: new Map([["6012345678901234", "92"]]),
+      product: new Map([["123456789", "55"]]),
+    }
+    const rows = [
+      row("messengerPsid", ["6012345678901234"]),
+      row("whatsappId", ["84912345678"]),
+      row("whatsappBsuid", ["US.13491208655302741918"]),
+      row("contactId", ["123456789"]),
+    ]
+
+    for (const value of rows) {
+      expect(
+        remapReferences(value, mappings, {
+          onUnresolved: (ref) => unresolved.push(ref.entityKind),
+        }),
+      ).toEqual(value)
+    }
+    expect(unresolved).toEqual([])
+  })
+
   test("a value key without the field and operator siblings is not a Condition row", () => {
     const unresolved: string[] = []
     const value = { field: "tags", value: ["12"] }

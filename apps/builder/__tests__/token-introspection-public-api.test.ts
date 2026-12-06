@@ -74,7 +74,9 @@ beforeEach(() => {
 })
 
 test("registers the token public router under the contacts scope", () => {
-  expect(scopeArgAtImport).toBe("contacts")
+  // `channels`/`integrations` let a connect-links-only account token
+  // introspect itself.
+  expect(scopeArgAtImport).toEqual(["contacts", "channels", "integrations"])
 })
 
 describe("GET /v1/token", () => {

@@ -730,6 +730,13 @@ describe("destinations", () => {
     })
   })
 
+  test("refuses connected=false", async () => {
+    await expect(
+      invoke(conversionDestinationsPublicRouter.list, { connected: false }),
+    ).rejects.toMatchObject({ code: "invalidRequestData" })
+    expect(mocks.listDestinations).not.toHaveBeenCalled()
+  })
+
   test("the public destination output carries testModeOn but never the Page-wide test code", () => {
     expect(conversionDestinationDetailsSchema.shape).toHaveProperty(
       "testModeOn",

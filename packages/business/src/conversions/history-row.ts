@@ -172,7 +172,7 @@ export function toMetaCapiHistoryRow(
   event: MetaCapiEventModel,
   links: ConversionHistoryLinks,
   recordedAt: Date,
-  /** The send carried a Events Manager test code, so Meta did not count it as a conversion. */
+  /** Test code sent: excluded from ChatbotX statistics; Meta may use it for ad measurement. */
   options: { carriedTestCode?: boolean } = {},
 ): ConversionEventValues {
   const status = metaCapiConversionStatus[event.capiStatus]

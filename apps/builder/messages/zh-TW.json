@@ -412,10 +412,10 @@
       "label": "聯絡人 ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (粉絲專頁範圍 ID)",
+      "igsid": "IGSID (Instagram 範圍 ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (企業範圍用戶 ID)",
       "zaloUserId": "Zalo 使用者 ID",
       "telegramChatId": "Telegram 聊天 ID",
       "tiktokUserId": "TikTok 使用者 ID",
@@ -886,6 +886,14 @@
     "thisMonth": {
       "label": "本月"
     },
+    "timeDisplayFormat": {
+      "description": "收件匣中向成員顯示時間的方式。",
+      "label": "時間格式",
+      "options": {
+        "24-hour": "24 小時制",
+        "12-hour": "12 小時制"
+      }
+    },
     "timezone": {
       "description": "聯絡人將套用此時區。",
       "label": "時區"
@@ -1056,7 +1064,7 @@
       "conversions": "Conversions",
       "triggersDescription": "建立、編輯和刪除觸發器。",
       "webhooksDescription": "建立、編輯和刪除 Webhook。",
-      "conversionsDescription": "向廣告平台傳送、匯入並自動化轉換。擁有分析權限的成員也可以檢視。"
+      "conversionsDescription": "傳送、匯入並自動化轉換。擁有分析權限的成員可檢視。"
     },
     "member": {
       "label": "會員"
@@ -2019,6 +2027,7 @@
     },
     "savedReplyTextOrImageRequired": "請新增文字或至少一張圖片",
     "imagesNotSupportedOnChannel": "{channel} 無法在此對話中傳送圖片",
+    "voiceComposerDisabled": "無法向電話通話中傳送訊息。",
     "tooManyImagesOnChannel": "{channel} 在此對話中最多只能傳送 {max} 張圖片",
     "savedReplyImagesRemoved": "已移除無法在此傳送的圖片",
     "onlyImagesAllowed": "只能新增圖片",
@@ -2736,6 +2745,10 @@
       "title": "TikTok",
       "description": "可能包含促銷訊息，並且只會傳送給過去 24 小時內向您的機器人傳送訊息的使用者。TikTok 廣播僅支援文字和影像。"
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo 個人",
+      "description": "如果要向您的 Zalo 個人聯絡人發送群發訊息，請使用此訊息類型。"
+    },
     "flowType": {
       "flow": {
         "title": "流程",
@@ -2899,7 +2912,9 @@
         "undo": "復原",
         "error": "此次發送已無法變更"
       }
-    }
+    },
+    "restrictedFilterNote": "此受眾使用了你無權檢視的條件，因此無法儲存或傳送。請聯絡工作區管理員進行變更。",
+    "receiversUnavailable": "數量無法使用"
   },
   "commentAutomation": {
     "stats": {
@@ -3218,7 +3233,6 @@
     },
     "fieldGroups": {
       "opportunity": "機會",
-      "instagram": "Instagram",
       "analytics": "分析",
       "facebookInstagramComment": "Facebook / Instagram 留言",
       "broadcastWhatsapp": "廣播 (WhatsApp)",
@@ -3295,6 +3309,31 @@
         "has": "有",
         "hasNo": "沒有"
       }
+    },
+    "moreValues": "另外 {count} 個",
+    "valueExample": "例如 {example}",
+    "textList": {
+      "label": "ID 清單",
+      "placeholder": "貼上 ID，每行一個或以逗號分隔",
+      "placeholderLines": "貼上 ID，每行一個",
+      "count": "{count, plural, one {# 個 ID} other {# 個 ID}}",
+      "duplicates": "{count, plural, one {已移除 # 個重複項} other {已移除 # 個重複項}}",
+      "invalid": "{count, plural, one {# 個無效} other {# 個無效}}",
+      "invalidValues": "無效：{values}",
+      "overLimit": "ID 過多。每個條件最多 {max} 個；請刪除 {extra} 個後再儲存。",
+      "clearAll": "全部清除"
+    },
+    "identifier": {
+      "negativeHint": "沒有{field}的聯絡人也會符合。"
+    },
+    "exactMatch": {
+      "invalid": "{field}無效。",
+      "variablesNotAllowed": "變數只能用於流程的條件步驟。",
+      "tooLong": "太長了。上限為 {max} 個字元。"
+    },
+    "restricted": {
+      "value": "已隱藏",
+      "label": "你沒有檢視或變更此條件的權限。"
     }
   },
   "channels": {
@@ -3395,6 +3434,56 @@
         "duplicate": "選擇重複"
       },
       "progressLabel": "進度"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "輸入 Twilio Console 中的 Account SID 和 Auth Token,然後選擇要連接的號碼。每個號碼都會成為獨立的 Voice 收件匣。",
+      "loadNumbers": "載入號碼",
+      "numbersLabel": "電話號碼",
+      "noNumbers": "此 Twilio 帳戶中找不到電話號碼。",
+      "alreadyConnected": "已連接",
+      "notVoiceCapable": "此號碼無法接聽來電。",
+      "inUseWarning": "目前由 {url} 使用。連接後將被取代;中斷連接後將會還原。",
+      "defaultReplyNote": "來電會執行你的預設回覆流程(設定 → 一般)。請使用 Voice 頻道建立。",
+      "authFailed": "Twilio 拒絕了 Account SID 或 Auth Token。",
+      "channelHidden": "此工作區無法使用 Voice。",
+      "phoneNumber": "電話號碼",
+      "done": "完成",
+      "status": {
+        "connected": "已連接",
+        "duplicated": "已被連接",
+        "failed": "失敗"
+      },
+      "trunkNotSupported": "此號碼由 SIP 中繼路由。請先在 Twilio 中將其從中繼解除,才能連接。",
+      "reason": {
+        "notFound": "在此 Twilio 帳戶中找不到該號碼。",
+        "notVoiceCapable": "此號碼無法接聽來電。",
+        "trunkAttached": "由 SIP 中繼路由。請先在 Twilio 中將其從中繼解除。",
+        "duplicated": "已在此工作區或其他工作區中連接。",
+        "unknown": "發生問題,請再試一次。"
+      },
+      "providerLabel": "供應商",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "請以國際格式輸入來電者撥打的電話號碼（即路由到您機器人的 LiveHub 號碼）。每個號碼都會成為獨立的 Voice 收件匣。",
+      "phoneNumbersLabel": "電話號碼",
+      "addNumber": "新增號碼",
+      "removeNumber": "移除號碼",
+      "invalidPhoneNumber": "請使用國際格式,例如 +15551234567。",
+      "botUrlLabel": "機器人 URL",
+      "tokenLabel": "安全性權杖",
+      "tokenShownOnce": "請立即複製此權杖。它只會顯示一次,之後無法再次檢視。",
+      "tokenPrefixInfo": "目前的權杖以 {prefix} 開頭",
+      "tokenRegenerated": "已產生新權杖。",
+      "regenerateTitle": "重新產生權杖?",
+      "regenerateWarning": "目前的權杖會立即失效。請在 LiveHub 中更新,否則通話將失敗。",
+      "endpointTitle": "LiveHub 連線",
+      "stepsTitle": "設定 LiveHub",
+      "liveHubStep1": "開啟 Bot connections 並選擇 Add。",
+      "liveHubStep2": "選擇「AudioCodes Bot API」並選擇 HTTP 模式。",
+      "liveHubStep3": "貼上上方的機器人 URL 和安全性權杖。",
+      "liveHubStep4": "將您的號碼路由到此機器人。DTMF 不需要設定。"
     }
   },
   "workspace": {
@@ -3562,6 +3651,10 @@
       "setMessengerUserPersistentMenu": "設定使用者常駐選單",
       "enableMessengerComposer": "啟用 Messenger 作曲家",
       "disableMessengerComposer": "停用 Messenger 作曲家",
+      "voice": "語音",
+      "voiceHangUp": "結束通話",
+      "voiceTransferCall": "轉接通話",
+      "voiceTransferCallHint": "通話將轉接到此號碼。此動作之後的內容不會在通話中播放。",
       "setMessengerPersona": "設定角色",
       "updateMessengerContactData": "更新聯絡人資料",
       "sendAudio": "傳送音頻",
@@ -4012,6 +4105,9 @@
         "inboxMismatch": "此貼文屬於另一個收件匣"
       },
       "noMatch": "沒有符合搜尋的貼文。"
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -5892,7 +5988,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo 不再接受此登入（已登出或已過期）。請掃描新的 QR 碼。",
-      "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。"
+      "sessionReplaced": "Zalo Web 在其他地方開啟，訊息已停止。重新連接即可恢復（該 Zalo Web 將被登出）。",
+      "proxyUnreachable": "此頻道的代理已無法使用，訊息已停止。請修復代理以恢復。"
     },
     "errors": {
       "generic": "發生問題，請再試一次。"
@@ -5954,7 +6051,7 @@
       "startAgain": "重新同步",
       "stop": "停止同步",
       "close": "關閉",
-      "started": "已開始同步舊訊息",
+      "started": "已開始同步訊息，請確保 Zalo 應用程式始終保持開啟以維持連線",
       "stopped": "已停止同步舊訊息",
       "counts": "已匯入 {contacts} 位聯絡人和 {messages} 則訊息",
       "status": {
@@ -5973,6 +6070,42 @@
         "timeout": "手機未及時回應。請開啟 Zalo App 後再試。",
         "transfer": "手機無法傳送訊息，請再試一次。"
       }
+    },
+    "proxy": {
+      "open": "代理",
+      "fix": "修復代理",
+      "title": "此 Zalo 帳號的代理",
+      "description": "此頻道在 Zalo 上的所有操作都會經過此代理：接收和傳送訊息、同步舊訊息、查詢使用者和好友邀請。請使用越南的代理。",
+      "current": "目前代理：{address}",
+      "none": "無代理：此頻道使用伺服器的位址。",
+      "rowLabel": "代理：{address}",
+      "rowNone": "無代理",
+      "urlLabel": "代理位址",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "測試",
+      "save": "儲存",
+      "remove": "移除代理",
+      "removed": "已移除代理",
+      "saved": "已儲存代理",
+      "testOk": "可以透過此代理連到 Zalo（{ms} 毫秒）。",
+      "testFirst": "儲存前請先測試代理。",
+      "needsRescan": "位址變更後 Zalo 已將此帳號登出。請重新掃描 QR 碼。",
+      "reasons": {
+        "invalidUrl": "代理位址無效。請使用 http://使用者:密碼@IP:連接埠。",
+        "blocked": "此位址為私有或內部位址，無法使用。",
+        "unreachable": "此位址沒有回應。請檢查 IP 和連接埠。",
+        "authFailed": "使用者名稱或密碼錯誤。",
+        "rejected": "代理拒絕連線到 Zalo。",
+        "zaloUnreachable": "代理無法連到 Zalo。",
+        "timeout": "代理未及時回應。"
+      }
+    },
+    "syncOffer": {
+      "title": "同步舊訊息？",
+      "description": "同步會將此帳號最近 90 天的聊天複製到收件匣。",
+      "proxyNote": "Zalo 只允許透過越南的代理進行同步。之後該代理會用於此頻道的所有訊息，而不只是同步。",
+      "skip": "略過",
+      "sync": "同步"
     }
   },
   "telegram": {
@@ -8092,6 +8225,71 @@
     "unavailableTitle": "無法取消訂閱。",
     "unavailableDescription": "此工作區不再可用。"
   },
+  "accountApiTokens": {
+    "title": "所有工作區的 API 權杖",
+    "description": "適用於代理商與自動化的帳號層級權杖。一個權杖即可在你擁有的所有工作區建立工作區並發出連線連結。",
+    "hint": "權杖會在你擁有的工作區中以你的身分操作，權限僅限於你所選的範圍。權杖只會顯示一次，請妥善保存。",
+    "createDialogTitle": "建立帳號 API 權杖",
+    "createDialogDescription": "請精確選擇此權杖可執行的操作。僅在需要時才授予資料存取、重新命名與刪除權限。",
+    "namePlaceholder": "例如：代理商導入",
+    "scopesLabel": "權限範圍",
+    "lastUsed": "最近使用",
+    "never": "從未",
+    "empty": "尚無帳號 API 權杖。",
+    "featureName": "帳號 API 權杖",
+    "scopes": {
+      "provision": "建立並列出工作區",
+      "connectLinks": "管理連線連結",
+      "rename": "重新命名工作區",
+      "delete": "刪除工作區",
+      "workspaceData": "存取工作區資料（收件匣、聯絡人、流程等）"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "連線連結",
+    "title": "建立連線連結",
+    "description": "將此連結傳給帳號擁有者。對方無需登入即可授權，帳號會進入此工作區。",
+    "providerLabel": "帳號類型",
+    "expiresLabel": "連結有效期",
+    "days": "{count, plural, one {# 天} other {# 天}}",
+    "create": "建立連結",
+    "linkLabel": "連線連結",
+    "shownOnce": "僅顯示一次，請立即複製。將於 {date} 到期。",
+    "copy": "複製連結",
+    "done": "完成",
+    "viaFacebook": "{provider}（透過 Facebook）"
+  },
+  "connectLinkPage": {
+    "landingTitle": "連結你的 {provider} 帳號",
+    "landingDescription": "你受邀將 {provider} 帳號連結到 {workspace}。你將使用 {provider} 登入並授權存取，無需在此註冊帳號。",
+    "resumeDescription": "你的 {provider} 連結已在進行中，請從上次中斷處繼續。",
+    "continueButton": "使用 {provider} 繼續",
+    "startFailed": "無法開始連結。請重試，或向對方索取新連結。",
+    "rateLimitedTitle": "嘗試次數過多",
+    "rateLimitedDescription": "請稍候再試。",
+    "doneTitle": "已連結！",
+    "doneDescription": "你的帳號已連結，可以關閉此視窗。",
+    "revokedTitle": "此連結已被取消",
+    "revokedDescription": "寄送連結的人已取消它，請向對方索取新連結。",
+    "expiredTitle": "此連結已過期",
+    "expiredDescription": "請向寄送連結的人索取新連結。",
+    "invalidTitle": "此連結已失效",
+    "invalidDescription": "連結無效或已被使用。",
+    "pickTitle": "選擇你的 {provider} 帳號",
+    "pickDescription": "請選擇要連結的帳號。此連結只能連結一個帳號。",
+    "processingTitle": "正在完成…",
+    "processingDescription": "此頁面會自動更新，顯示已連結後即可關閉。",
+    "failedTitle": "連結失敗",
+    "failedDescription": "連結時發生問題，請重試。",
+    "scopeMissingTitle": "缺少權限",
+    "scopeMissingDescription": "部分要求的權限未獲核准，請重試並核准全部權限。",
+    "tryAgain": "重試",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -8637,7 +8835,6 @@
   "conversions": {
     "destinations": {
       "add": "新增目標",
-      "addDescription": "選擇尚未連結的目標。",
       "addEmpty": "所有目標都已連結。",
       "autoSendValue": "{total} 個中 {enabled} 個已啟用",
       "chips": {
@@ -8653,7 +8850,7 @@
       },
       "empty": {
         "cta": "連結管道",
-        "description": "連結 Messenger 粉絲專頁、Instagram 帳號或 WhatsApp 號碼，以回報廣告帶來的轉換。",
+        "description": "連結 Messenger、Instagram 或 WhatsApp，回報廣告轉換。",
         "title": "尚無目標"
       },
       "filteredEmpty": "沒有符合這些篩選條件的目標",
@@ -8668,19 +8865,19 @@
         "addRule": "新增傳送規則",
         "continueSetup": "繼續設定"
       },
-      "addRule": "新增規則"
+      "addRule": "新增規則",
+      "suggestion": "建議："
     },
     "disabled": {
       "expired": "您的試用已到期。請升級後使用。",
       "noPermission": "您沒有執行此操作的權限。",
       "superAdminRequired": "只有工作區管理員可以執行此操作。",
-      "limitedContacts": "你的權限只涵蓋部分聯絡人。匯入需要存取所有聯絡人。"
+      "limitedContacts": "匯入需要存取所有聯絡人。"
     },
     "disconnect": {
-      "description": "ChatbotX 將停止為此粉絲專頁傳送事件和自動傳送。您的事件記錄、自動傳送規則和 Meta 資料集都會保留；重新連結即可恢復。"
+      "description": "將停止所有傳送，包括自動傳送。記錄、規則和 Meta 資料集會保留。"
     },
     "drawer": {
-      "autoSend": "自動傳送：{total} 條規則中 {enabled} 條已啟用",
       "failed": "失敗",
       "lastSent": "最近一次事件傳送於 {when}",
       "neverSent": "尚未傳送任何事件",
@@ -8693,7 +8890,7 @@
         "recommended": "建議"
       },
       "technical": {
-        "customTitle": "使用我自己的資料集 ID 和存取權杖連結",
+        "customTitle": "使用我自己的資料集 ID 和權杖",
         "dataset": "資料集 ID",
         "method": "連結方式",
         "methodChannelLogin": "管道本身的登入",
@@ -8706,8 +8903,7 @@
         "datasetWarning": "日後的事件將傳送到此資料集。",
         "title": "技術詳細資料",
         "methodFacebookLogin": "用於轉換的 Facebook 登入",
-        "methodCustomDataset": "你自己的資料集 ID 和存取權杖",
-        "testModeHint": "測試模式需在「編輯連接」中設定，因為它會影響此目的地的所有事件。"
+        "methodCustomDataset": "你自己的資料集 ID 和存取權杖"
       }
     },
     "error": {
@@ -8750,7 +8946,7 @@
       },
       "empty": {
         "connect": "連結目標",
-        "description": "將聊天中的購買和潛在客戶回傳給 Meta，讓您的廣告找到更多類似的客戶。",
+        "description": "將聊天中的購買和潛在客戶回報，讓您的廣告找到更多類似客戶。",
         "title": "向 Meta 回報您的成果"
       },
       "filters": {
@@ -8793,7 +8989,7 @@
       "highFailureRate": "過去 24 小時內有許多事件失敗。",
       "reconnect": "Meta 權限已過期。請重新連結以繼續傳送。",
       "testFailed": "上次測試傳送失敗。",
-      "testModeOn": "關閉測試模式之前，事件不會被計入。"
+      "testModeOn": "測試模式已開啟。Meta 仍會使用這些事件。測試後請關閉。"
     },
     "rule": {
       "contactInfo": {
@@ -8822,11 +9018,10 @@
         "templateSent": "傳送了範本訊息"
       },
       "saved": "規則已儲存",
-      "warnings": "已儲存。{count, plural, one {另外 # 條規則或觸發器已在回報同一事件，因此每個轉換可能會傳送兩次。} other {另外 # 條規則或觸發器已在回報同一事件，因此每個轉換可能會傳送兩次。}}",
+      "warnings": "已儲存。另有 {count, plural, one {# 條規則或觸發器} other {# 條規則或觸發器}}回報同一事件，轉換可能會重複傳送。",
       "dialog": {
         "createTitle": "新增自動傳送規則",
         "editTitle": "編輯自動傳送規則",
-        "description": "選擇何時傳送，以及向 Meta 回報什麼。",
         "done": "完成"
       },
       "errors": {
@@ -8836,9 +9031,7 @@
       },
       "apply": {
         "label": "套用到",
-        "thisDestination": "此目標",
         "chooseDestinations": "選擇目標",
-        "pickDestination": "選擇一個目標",
         "selected": "已選 {count}/{max}",
         "review": "檢視確認",
         "confirm": "{rules, plural, one {建立 # 條規則，套用到 # 個目標} other {建立 # 條規則，套用到 # 個目標}}",
@@ -8851,6 +9044,8 @@
           "destinationNotConnected": "此目標尚未連接。",
           "templateNotInDestination": "此規則的某個範本屬於另一個目標。",
           "invalidRule": "此規則無法在這裡使用。",
+          "currencyRequired": "請為固定值選擇幣別。",
+          "currencyNotAllowed": "請移除幣別；訂單總額使用訂單的幣別。",
           "other": "發生錯誤。請再試一次此目標。"
         }
       },
@@ -8878,16 +9073,12 @@
         "frequency": {
           "label": "傳送頻率",
           "oncePerDay": "每位客戶每天一次",
-          "everyOccurrence": "每次發生都傳送",
-          "oncePerDayHelp": "無論發生多少次，每個聊天每天只算一次轉換。",
-          "everyOccurrenceHelp": "每新增一個標籤、每符合一次關鍵字、每次回覆或每傳送一次範本，各算一次轉換。"
+          "everyOccurrence": "每次發生都傳送"
         },
-        "preview": "此規則將：",
-        "fixedValueInvalid": "請輸入純數字金額,如 19.99:不可為負數,也不可過大。"
+        "fixedValueInvalid": "請輸入有效金額，例如 19.99。"
       },
       "test": {
         "title": "傳送測試",
-        "description": "使用你輸入的代碼，向 Meta 的 Test Events 傳送一則此規則的範例。不會儲存任何內容，也不會計入真實轉換。",
         "pickContact": "選擇範例所針對的客戶。"
       },
       "orderStatusOptions": {
@@ -8923,22 +9114,20 @@
     "wizard": {
       "blocked": "請先完成連結。",
       "connect": {
-        "advanced": "進階：使用我自己的資料集 ID 和存取權杖",
         "connected": "已連結。",
-        "notConfigured": "您的平台管理員尚未設定 WhatsApp 轉換。請請他們完成設定。",
-        "unsupported": "使用 Instagram 登入連結的 Instagram 帳號無法傳送轉換。請改為透過 Facebook 連結該帳號。"
+        "notConfigured": "請聯絡平台管理員設定 WhatsApp 轉換。",
+        "unsupported": "透過 Instagram 登入連結的帳號無法傳送轉換。請改用 Facebook 連結。"
       },
       "description": "逐步設定此目標。",
       "live": {
         "on": "正式：事件會被 Meta 計入。",
-        "testModeOn": "測試模式已開啟，因此 Meta 不會計入您的事件。關閉後即可正式上線。"
+        "testModeOn": "測試模式已開啟。Meta 仍會使用這些事件。測試後請關閉。"
       },
       "receiving": {
         "done": "Meta 正在接收事件。最近一次：{when}。",
-        "explain": "當規則符合或流程執行時會傳送事件。第一位客戶符合條件後，您會立即在這裡看到。",
+        "explain": "客戶符合規則或流程後，事件會顯示在這裡。",
         "waiting": "正在等待第一個事件"
       },
-      "recommended": "建議",
       "rules": {
         "applied": "已新增規則。",
         "apply": "套用至此目標",
@@ -8948,7 +9137,6 @@
         "off": "關",
         "on": "開",
         "others": "您其他目標正在使用的規則",
-        "rejected": "無法將此規則新增至此目標。",
         "starter": "建議的規則",
         "usedBy": "{count, plural, one {被 # 個目標使用} other {被 # 個目標使用}}",
         "yours": "此目標的規則"
@@ -8962,23 +9150,23 @@
       "test": {
         "changeContact": "變更",
         "codeLabel": "測試代碼",
-        "description": "向 Meta 的測試事件傳送一個範例事件，以檢查連結。不會計入任何數據。",
+        "customerPlaceholder": "選擇客戶",
+        "description": "向 Meta 傳送該顧客的真實事件。它也會顯示在測試事件中。",
         "errors": {
-          "contactNoConversation": "該客戶無法用於測試：他們沒有以 Meta 可比對的方式與此目的地聊天。請選擇其他客戶。",
+          "contactNoConversation": "Meta 無法比對此客戶的聊天。請選擇其他客戶。",
           "contactNotFound": "找不到該客戶。",
           "failed": "無法傳送測試事件。請重試。",
           "sampleCustomerRequired": "選擇用於測試的客戶。",
           "testEventCodeInvalid": "請使用事件管理工具在「測試事件」下顯示的測試代碼。"
         },
         "getCode": "在事件管理工具中取得代碼",
-        "noContactAccess": "您只能用自己能開啟的客戶進行測試，但您沒有聯絡人存取權限。請請有聯絡人存取權限的人傳送測試。",
+        "noContactAccess": "您無權存取聯絡人。請聯絡有權限的人。",
         "send": "傳送測試",
         "sent": "測試已傳送。請查看事件管理工具 → 測試事件。",
-        "skip": "略過",
         "channelHint": {
-          "messaging": "在 Events Manager → Test events 中選擇 Messaging 管道即可取得此代碼。",
-          "offline": "在 Events Manager → Test events 中選擇 Offline 管道即可取得此代碼。",
-          "either": "在 Events Manager → Test events 中,聊天客戶請選擇 Messaging 管道,門市銷售請選擇 Offline 管道。"
+          "messaging": "請使用 Messaging 管道的代碼。",
+          "offline": "請使用 Offline 管道的代碼。",
+          "either": "聊天客戶使用 Messaging 代碼，門市銷售使用 Offline 代碼。"
         },
         "needCustomer": "請選擇要傳送測試的客戶。",
         "needCode": "請輸入測試代碼以傳送測試。"
@@ -8988,8 +9176,7 @@
     "bulk": {
       "barLabel": "批次連結",
       "selected": "{count, plural, one {已選取 # 個目標} other {已選取 # 個目標}}",
-      "oneConfirmation": "只需在 Facebook 上統一確認一次。",
-      "split": "Messenger 和 Instagram 各需要一次 Meta 確認。請先連結這些，再選取其餘的。",
+      "split": "Messenger 和 Instagram 需分別連結。請先連結這些。",
       "select": "選取 {name}",
       "columnLabel": "選取以一起連結",
       "connectMessenger": "{count, plural, one {連結 # 個 Messenger 粉絲專頁} other {連結 # 個 Messenger 粉絲專頁}}",
@@ -8998,25 +9185,19 @@
         "title": "批次連結結果",
         "allConnected": "{count, plural, one {已連結 # 個目標} other {已連結 # 個目標}}",
         "summary": "已連結 {connected} 個 · {failed, plural, one {# 個需要處理} other {# 個需要處理}}",
-        "failedHelp": "未能連結的目標已在下方醒目標示並顯示原因。請逐一重試。",
+        "failedHelp": "請逐一重試失敗的目標。",
         "showFailed": "顯示",
         "dismiss": "關閉",
-        "applyPrompt": "要將其他目標使用的 {rules, plural, one {# 條規則} other {# 條規則}}套用到剛連結的 {destinations, plural, one {# 個目標} other {# 個目標}}嗎？",
+        "applyPrompt": "要將其他目標的 {rules, plural, one {# 條規則} other {# 條規則}}複製到{destinations, plural, one {# 個新目標} other {# 個新目標}}嗎？",
         "preview": "預覽規則",
-        "applyNote": "已有等效規則的目標會被略過。在你套用之前不會建立任何內容。",
+        "applyNote": "目標已有的規則會被略過。",
         "apply": "{count, plural, one {套用到 # 個目標} other {套用到 # 個目標}}",
         "applied": "{count, plural, one {已建立 # 條規則} other {已建立 # 條規則}}",
         "applyFailed": "{count, plural, one {# 個目的地未接受全部規則} other {# 個目的地未接受全部規則}}"
       }
     },
-    "edit": {
-      "title": "編輯目標"
-    },
     "connect": {
-      "what": "連接後，這些聊天中的購買和潛在客戶會回傳給 Meta，讓您的廣告找到更多類似的買家。您的歷史記錄和規則都會保留。",
-      "confirmationFacebook": "您只需用 Facebook 確認一次。",
-      "confirmationWhatsapp": "您在 WhatsApp 彈出視窗中確認。",
-      "confirmationAny": "Messenger 和 Instagram：用 Facebook 確認一次。WhatsApp：在 WhatsApp 彈出視窗中確認。"
+      "what": "將這些聊天中的購買和潛在客戶回報給 Meta。記錄和規則會保留。"
     },
     "events": {
       "sendEvent": "傳送事件",
@@ -9031,8 +9212,7 @@
       "matchedInStore": "門市或電話銷售",
       "filteredEmpty": "沒有符合這些篩選條件的事件。",
       "empty": {
-        "title": "還沒有事件",
-        "description": "目的地向 Meta 或 Google 傳送事件後，會顯示在這裡。"
+        "title": "還沒有事件"
       },
       "filters": {
         "title": "篩選",
@@ -9073,7 +9253,7 @@
         "noAccount": "尚未設定用來接收的 Google Ads 帳戶。"
       },
       "actions": {
-        "retried": "正在重試。狀態稍後更新。",
+        "retried": "正在重試…",
         "resend": "以新事件傳送",
         "resendConfirm": "以新事件傳送",
         "resendWarning": "Meta 可能會多計一次轉換。僅在客戶確實再次完成時使用。",
@@ -9081,12 +9261,12 @@
         "refusals": {
           "notFound": "此事件已不存在。",
           "notRetryable": "此事件目前無法重試。請重新整理頁面後再試。",
-          "orderEventSentAgain": "此訂單的事件已被較新的事件重新傳送，因此這筆僅作為歷史記錄保留。",
-          "resentAsCopy": "此事件已作為新事件重新傳送，因此無法重試。請從事件的時間軸開啟副本。",
+          "orderEventSentAgain": "已有更新的事件回報了此訂單。",
+          "resentAsCopy": "已作為新事件重新傳送。請從時間軸開啟。",
           "stillSending": "此事件仍在傳送中。",
           "testEvent": "測試事件無法重新傳送。",
           "tooOld": "Meta 不再接受這麼久以前的事件。",
-          "contactNotAccessible": "你無權存取此事件的客戶,因此無法重試或重新傳送。請聯絡工作區管理員開通聯絡人存取權限。",
+          "contactNotAccessible": "您無權存取此客戶。請聯絡工作區管理員。",
           "assignedContactsOnly": "僅限存取已指派聯絡人的成員無法重新傳送店內事件。"
         }
       },
@@ -9117,7 +9297,7 @@
           "attempts": "嘗試次數",
           "errorCode": "已儲存的錯誤"
         },
-        "testNotice": "這是測試傳送，因此不計入統計。如果你無意傳送測試，請檢查目的地的測試模式。",
+        "testNotice": "測試傳送：不計入此處統計，但 Meta 仍可能使用。",
         "checkTestMode": "檢查測試模式",
         "importRow": "第 {row} 列",
         "productLine": "{id} × {quantity} · {price}",
@@ -9137,14 +9317,12 @@
       "customer": {
         "kind": "客戶類型",
         "chat": "聊天客戶",
-        "chatHelp": "搜尋與你聊過天的客戶。事件會透過其最近一次對話傳送。",
-        "inStoreHelp": "適用於沒有與你聊天的客戶。選擇目的地並填寫電話或電子郵件。",
         "destination": "目的地",
         "phone": "電話",
         "email": "電子郵件",
-        "hashed": "電話和電子郵件在離開 ChatbotX 之前會先做雜湊處理。",
-        "noConversation": "此客戶還沒有對話，因此沒有可傳送的途徑。",
-        "otherDestination": "此客戶聊天的目的地與你開啟此視窗的目的地不同。",
+        "hashed": "請輸入電話或電子郵件。傳送前兩者都會做雜湊處理。",
+        "noConversation": "此客戶還沒有對話。",
+        "otherDestination": "此客戶正在與其他目標聊天。",
         "notConnected": "此目的地尚未連接，暫時無法傳送事件。",
         "loadFailed": "無法載入此客戶的對話。",
         "destinationPlaceholder": "選擇目的地",
@@ -9158,10 +9336,10 @@
         "pickOrder": "選擇此客戶的一筆訂單",
         "fromOrder": "金額和商品來自訂單 #{number}。",
         "currency": "幣別",
-        "leadIdentifier": "Meta 透過客戶的電話或電子郵件比對潛在客戶：請至少填寫一項。",
+        "leadIdentifier": "請輸入電話或電子郵件，以便 Meta 比對潛在客戶。",
         "when": "發生時間",
-        "whenHelp": "留空表示現在。Meta 接受不超過 {days} 天的門市銷售。",
-        "chatWindow": "留空則使用目前時間（選擇訂單時則使用訂單狀態的時間）。Meta 接受不超過 {days} 天的聊天事件。",
+        "whenHelp": "留空表示現在。最多 {days} 天前。",
+        "chatWindow": "留空表示現在，或訂單狀態的時間。最多 {days} 天前。",
         "moreDetails": "給 Meta 的更多詳細資料",
         "actionSource": "Meta 將以如下方式接收：{source}。",
         "orderNumber": "訂單編號（選填）",
@@ -9178,15 +9356,14 @@
         "checkAgain": "重新檢查",
         "testCode": "測試碼（來自 Meta 事件管理工具）",
         "sendTest": "傳送測試",
-        "testHelp": "測試只會把這個事件本身傳送到 Meta 的測試事件，不會被計入。代碼僅使用一次，絕不儲存。",
         "whenNow": "現在",
         "whenFromOrder": "訂單達到此狀態的時間"
       },
       "result": {
         "sent": "已傳送到 Meta。",
         "testSent": "測試已傳送。請在事件管理工具的「測試事件」中查看。",
-        "replayed": "此事件先前已傳送，因此沒有新增傳送。",
-        "alreadySent": "此訂單的事件已傳送到此目的地，因此沒有新增傳送。",
+        "replayed": "已傳送過，沒有新增傳送。",
+        "alreadySent": "此訂單的事件已傳送到這裡，沒有新增傳送。",
         "queued": "已排入佇列，稍後將傳送給 Meta。",
         "viewEvent": "查看事件"
       },
@@ -9201,7 +9378,7 @@
         "rateLimited": "短時間內傳送次數過多。請稍候片刻後再試。",
         "testEventFailed": "Meta 未接受測試事件。請檢查測試代碼後再試。",
         "valueInvalid": "請輸入大於零的值。",
-        "orderNumberNotAllowed": "你沒有訂單的存取權限,因此無法回報訂單。請聯絡管理員,或自行填寫金額。",
+        "orderNumberNotAllowed": "您無權存取訂單。請自行填寫金額。",
         "noClickId": "無法傳送：此客戶並非來自廣告，也沒有可用於比對的電話或電子郵件。"
       }
     },
@@ -9212,13 +9389,13 @@
     },
     "autoSend": {
       "title": "自動傳送",
-      "eligibility": "僅當該客戶來自 Meta 廣告時才會自動傳送。",
+      "eligibility": "僅對來自 Meta 廣告的客戶傳送。",
       "allDestinations": "所有目標",
       "filterLabel": "查看以下目標的規則",
       "filteredEmpty": "此目標還沒有規則",
       "empty": {
         "title": "還沒有自動傳送規則",
-        "description": "規則會自動向 Meta 回報轉換，例如訂單付款成功時。新增第一條規則即可開始。"
+        "description": "例如，訂單付款後傳送 Purchase。"
       },
       "toggle": "開啟或關閉規則",
       "menu": "規則操作",
@@ -9239,17 +9416,17 @@
       "editedByUnknown": "最後編輯者：—"
     },
     "imports": {
-      "description": "從試算表回報過去的銷售或潛在客戶。每一列會成為一個事件。",
+      "description": "回報過去的銷售或潛在客戶，每列一個事件。",
       "new": "新增匯入",
       "details": "詳細資料",
       "page": "第 {page} 頁，共 {total} 頁",
       "progress": "{processed} / {total} 列",
-      "started": "匯入已開始。可在清單中查看進度。",
+      "started": "匯入已開始。",
       "start": "開始匯入",
       "previewButton": "預覽",
       "empty": {
         "title": "還沒有匯入",
-        "description": "上傳包含銷售資料的 CSV 或 Excel 檔案，傳送給 Meta。你會先看到預覽，按下開始之前不會傳送任何內容。"
+        "description": "傳送前會先顯示預覽。"
       },
       "steps": {
         "file": "檔案",
@@ -9287,21 +9464,18 @@
         "eventId": "事件 ID"
       },
       "fieldHints": {
-        "eventTime": "銷售或潛在客戶的日期和時間。",
         "eventName": "例如 purchase 或 lead。",
-        "customer": "用於尋找客戶。電話、電子郵件或客戶 ID 至少需要一個。",
+        "customer": "電話、電子郵件或客戶 ID，至少填一項。",
         "psid": "符合與此目標聊過天的客戶。",
-        "value": "這筆銷售的價值。",
         "currency": "留空則使用商店幣別。",
-        "orderNumber": "選填。訂單清單中顯示的編號：訂單的金額、商品和時間都會從中取得。",
+        "orderNumber": "選填。從該訂單取得金額、商品和時間。",
         "orderId": "選填。你自己為訂單設定的任意 ID。",
         "eventId": "選填。讓你可以再次上傳同一檔案而不會重複傳送。"
       },
       "map": {
-        "description": "告訴我們檔案中的每一欄分別是什麼。名稱常見的欄已自動選好。",
+        "description": "對應您的欄位。已辨識的欄位已自動選好。",
         "noColumn": "我的檔案中沒有",
         "defaultEvent": "所有列使用的事件",
-        "defaultEventHint": "你的檔案沒有事件欄，因此所有列都會作為此事件傳送。",
         "defaultCurrency": "無幣別的列使用的幣別",
         "storeCurrency": "商店幣別",
         "allowDuplicates": "傳送沒有事件 ID 或訂單 ID 的列",
@@ -9320,8 +9494,7 @@
         "checking": "正在檢查你的檔案...",
         "failed": "無法完成預覽。",
         "summary": "已讀取 {total} 列，其中 {sent} 列將被傳送。",
-        "inStoreNote": "電話或電子郵件與聊天客戶不相符的列將作為門市銷售傳送。",
-        "nothingSent": "這只是預覽：沒有儲存或傳送任何內容。",
+        "nothingSent": "僅為預覽：未傳送任何內容。",
         "nothingToSend": "此檔案中沒有可以傳送的列。"
       },
       "reasons": {
@@ -9342,10 +9515,10 @@
         "titlePartial": "無法使用的 {total} 列中的前 {shown} 列"
       },
       "detail": {
-        "byReason": "各列的處理結果",
-        "inStoreNote": "有電話號碼或電子郵件但沒有符合聊天客戶的列，會作為門市銷售傳送，而不是被捨棄。",
+        "byReason": "各列結果",
+        "inStoreNote": "有電話或電子郵件但沒有符合聊天客戶的列，視為門市銷售。",
         "downloadErrors": "下載這些列（{count}）",
-        "viewEvents": "查看此次匯入的事件",
+        "viewEvents": "查看已匯入的事件",
         "errorsLimited": "檔案列出無法使用的 {total} 列中的前 {shown} 列。"
       },
       "stop": {
@@ -9366,8 +9539,7 @@
       },
       "sample": {
         "title": "用一列測試",
-        "description": "使用你的測試代碼，將檔案前 {scanned} 列中第一個可匯入的列傳送到 Meta 的測試事件。不會儲存任何內容，也不計為真實轉換。",
-        "button": "傳送 1 列範例作為測試",
+        "button": "傳送測試列",
         "sent": "第 {row} 列已作為 {event}（{matched}）傳送到測試事件。",
         "rowRefused": "前 {scanned} 列都無法傳送。第 {row} 列：{reason}",
         "matchedChat": "聊天客戶",
@@ -9387,7 +9559,7 @@
         "destinationGone": "目的地已不存在。",
         "destinationNotConnected": "此目的地未連接 Conversions API。",
         "importFailed": "匯入失敗。請重試或聯絡支援。",
-        "importTooManyRows": "檔案的列數超過單次匯入的上限,已在上限處停止。超出上限的內容未匯入;請拆分檔案並匯入其餘部分。"
+        "importTooManyRows": "已在列數上限處停止。請拆分檔案並匯入其餘列。"
       },
       "errorCodes": {
         "rowNoCustomer": "此列沒有電話、電子郵件或客戶 ID。",
@@ -9422,23 +9594,21 @@
       }
     },
     "otherSources": {
-      "description": "事件送達 Meta 的其他方式。這裡不需要規則。",
       "sentLately": "{days} 天內已傳送",
-      "manual": "對於你想自己回報的銷售，可在事件頁面或客戶的聊天中傳送事件。",
-      "flow": "在流程中新增 Meta 步驟。客戶到達該步驟時就會傳送事件。",
-      "trigger": "在觸發器中新增 Meta 動作。觸發器每次執行時都會傳送事件。"
+      "manual": "在事件頁面或客戶聊天中自行回報銷售。",
+      "flow": "客戶到達流程的 Meta 步驟時傳送。",
+      "trigger": "執行帶 Meta 動作的觸發器時傳送。"
     },
     "settings": {
       "title": "轉換設定",
-      "description": "當有多種方式都可能回報同一訂單時，選擇訂單的計數方式。",
       "saved": "設定已儲存",
       "oncePerOrder": {
         "title": "每個訂單一次",
-        "help": "每個訂單事件（例如已出貨）無論透過哪種方式傳送都只回報一次。最適合避免重複計算一筆銷售。"
+        "help": "每個訂單事件只回報一次，無論透過何種方式傳送。"
       },
       "perSource": {
         "title": "每種傳送方式一次",
-        "help": "自動傳送、手動傳送和匯入各自獨立回報訂單，因此同一訂單可能被計算多次。"
+        "help": "自動傳送、手動傳送和匯入各自回報，同一訂單可能被計算多次。"
       }
     }
   },
@@ -9882,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "將 Messenger、Instagram 和 WhatsApp 對話中的轉換事件傳送給 Meta。",
-    "datasetId": "資料集 ID",
     "reconnect": "重新連接權限",
     "connectViaFacebook": "透過 Facebook 連接",
     "unsupportedExplanation": "此 Instagram 帳戶是透過 Instagram Business Login 連接的。請透過 Facebook 連接該帳戶，以使用 Meta Conversions API。",
@@ -9896,12 +10065,6 @@
       "unsupported": "不支援",
       "notConnected": "未連接",
       "reconnect": "需要重新連線"
-    },
-    "statusDescriptions": {
-      "ready": "此整合的 Conversions API 事件會傳送到 Meta。",
-      "unsupported": "Instagram 的 Meta Conversions API 需要透過 Facebook Login for Business 連接的帳戶。",
-      "notConnected": "Conversions API 是一項 Meta 商業工具，可讓您與 Meta 分享資料，以提升廣告成效。",
-      "reconnect": "Conversions API 權限已失效，事件已暫停傳送。資料集與測試設定已保留；重新連線即可恢復傳送。"
     },
     "errors": {
       "reconnect": "無法啟動 Meta CAPI 重新連接。",
@@ -10038,20 +10201,20 @@
     },
     "testEvents": {
       "title": "測試事件",
-      "description": "貼上來自 Events Manager → Test events 的 test_event_code。設定期間,此頻道的每個事件都會連同完整資料(價值、貨幣、內容 ID)一併導向 Test events 檢視畫面,且不會計入報表。完成後請清除。",
+      "description": "貼上事件管理工具 → 測試事件中的代碼。清除前每個事件都會附上該代碼，Meta 仍會使用這些事件。測試後請清除。",
       "codeLabel": "測試事件代碼",
       "codePlaceholder": "例如：TEST12345",
       "save": "儲存代碼",
       "clear": "清除",
       "saved": "測試事件代碼已儲存。",
-      "cleared": "測試事件代碼已清除。事件已恢復正常上報。",
+      "cleared": "測試代碼已刪除。後續事件將不再附上該代碼。",
       "send": "傳送測試事件",
       "sent": "測試事件已送出。一分鐘內會出現在 Events Manager 的 Test events 中。",
       "sendHint": "向你輸入的訊息 ID 傳送一筆範例 Purchase（100 USD）。不會使用任何已儲存的聯絡人。",
-      "activeNotice": "測試模式已開啟:在清除代碼之前,此頻道的事件不會計入報表。",
+      "activeNotice": "測試模式已開啟。Meta 仍會使用這些事件。測試後請關閉。",
       "openTestEvents": "開啟 Test events",
       "dialogTitle": "傳送測試事件",
-      "dialogDescription": "將附帶你的測試事件代碼傳送一筆範例 Purchase（100 USD）。請貼上 Events Manager → Test events → Messaging → Graph API Explorer 中的範例訊息 ID，以免歸因到真實聯絡人。",
+      "dialogDescription": "向 Meta 傳送一個範例購買事件（100 USD）。它會顯示在測試事件中，Meta 可能會使用。",
       "messagingIdLabel": {
         "messenger": "聯絡人 ID（page_scoped_user_id）",
         "instagram": "聯絡人 ID（ig_sid）",
@@ -10061,7 +10224,7 @@
       "messagingIdHint": "僅限字母、數字、連字號和底線（最多 512 個字元）。",
       "cancel": "取消",
       "confirmSend": "傳送",
-      "confirmOnDescription": "在您關閉測試模式之前，此目標的事件不會被計入。"
+      "confirmOnDescription": "每個事件都會附上測試代碼，Meta 仍會使用這些事件。測試後請關閉測試模式。"
     },
     "connect": {
       "button": "連接 Conversions API",
@@ -10091,7 +10254,7 @@
       "identifierLabel": "電子郵件或電話",
       "currencyLabel": "幣別",
       "testMode": "測試模式已開啟：事件會傳送到事件管理工具 → 測試事件，而不是你的廣告。",
-      "noPermission": "傳送訊號需要「轉換」權限。請聯絡工作區管理員為你開啟。",
+      "noPermission": "請聯絡工作區管理員開通「轉換」權限以傳送訊號。",
       "loadFailed": "無法載入轉換 API 狀態。",
       "sendFailed": "訊號傳送失敗，請再試一次。",
       "openErrorLog": "開啟錯誤記錄",
@@ -10133,7 +10296,6 @@
       }
     },
     "summary": {
-      "managed": "Conversions API 設定在 Conversions 中管理。",
       "manage": "在 Conversions 中管理",
       "noAccess": "你需要 Conversions 權限才能管理這些設定。"
     }
@@ -11577,8 +11739,7 @@
       "finish": "結束",
       "resetPoints": "重設點數",
       "triggerRewards": "發送獎勵",
-      "viewParticipants": "檢視參與者",
-      "copyLink": "複製公開連結"
+      "viewParticipants": "檢視參與者"
     },
     "confirm": {
       "publishTitle": "發佈此排行榜？",
@@ -15685,6 +15846,37 @@
       "title": "刪除「{name}」？",
       "description": "它會立即從 AI 中刪除，且無法復原。",
       "confirm": "刪除"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "短連結",
+    "fullLink": "完整連結",
+    "copyShortLink": "複製短連結",
+    "copyFullLink": "複製完整連結",
+    "hint": "短連結適合在文字訊息中傳送。完整連結直接帶有權杖：在權杖必須位於 URL 結尾的地方使用，例如 Messenger 範本按鈕。"
+  },
+  "textFormatting": {
+    "toolbarLabel": "文字格式",
+    "moreStyles": "更多格式",
+    "formattingNotShown": "{channel} 不會顯示此格式",
+    "styles": {
+      "bold": "粗體",
+      "italic": "斜體",
+      "strikethrough": "刪除線",
+      "inlineCode": "程式碼",
+      "monospace": "等寬",
+      "quote": "引用",
+      "bulletList": "項目符號清單",
+      "numberedList": "編號清單"
+    },
+    "guide": {
+      "title": "格式指南",
+      "description": "在文字前後輸入符號，或使用按鈕。變數不會被更改。",
+      "sample": "文字"
+    },
+    "notes": {
+      "some": "{channel}：僅 {styles}",
+      "none": "{channel} 會依原樣顯示符號"
     }
   }
 }

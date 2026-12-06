@@ -19,6 +19,7 @@ import {
   possibleErrorsOnMutatingResource,
   possibleErrorsOnSendingMessage,
   possibleErrorsOnTranslatedSend,
+  voiceSendNotSupported,
 } from "@/lib/orpc/orpc-error-helper"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
 import {
@@ -238,6 +239,7 @@ export const contactsMessagesPublicRouter = {
     .errors({
       ...possibleErrorsOnMutatingResource,
       ...possibleErrorsOnClosedMessagingWindow,
+      VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
     })
     .handler(async ({ context, input }) => {
       const contactId = await contactIdFor(context, input.identifier)
@@ -308,6 +310,7 @@ export const contactsMessagesPublicRouter = {
     .errors({
       ...possibleErrorsOnMutatingResource,
       ...possibleErrorsOnClosedMessagingWindow,
+      VOICE_SEND_NOT_SUPPORTED: voiceSendNotSupported,
     })
     .handler(async ({ context, input }) => {
       const contactId = await contactIdFor(context, input.identifier)

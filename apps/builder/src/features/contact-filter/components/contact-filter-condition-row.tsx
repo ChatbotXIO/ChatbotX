@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import { XIcon } from "lucide-react"
+import { LockIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ContactFilterCondition } from "../schema"
 import {
@@ -17,6 +17,11 @@ type ContactFilterConditionRowProps = {
   operatorLabelByValue: Map<string, string>
   onEdit: () => void
   onRemove: () => void
+  /**
+   * The viewer may not see or change this condition (email, phone, ...): it is
+   * kept in the filter and shown with a masked value, never edited or dropped.
+   */
+  locked?: boolean
 }
 
 export const ContactFilterConditionRow = ({
@@ -25,6 +30,7 @@ export const ContactFilterConditionRow = ({
   operatorLabelByValue,
   onEdit,
   onRemove,
+  locked = false,
 }: ContactFilterConditionRowProps) => {
   const t = useTranslations()
 
@@ -111,6 +117,28 @@ export const ContactFilterConditionRow = ({
   const editLabel = [fieldLabel, operatorLabel, valueDisplay]
     .filter(Boolean)
     .join(" ")
+
+  if (locked) {
+    return (
+      <div
+        className="flex min-h-11 items-center gap-2 rounded-md border bg-muted/40 px-3"
+        title={t("condition.restricted.label")}
+      >
+        <LockIcon
+          aria-hidden="true"
+          className="size-4 shrink-0 text-muted-foreground"
+        />
+        <span className="sr-only">{t("condition.restricted.label")}</span>
+        <span className="flex flex-1 flex-wrap items-center gap-2">
+          <span className="font-medium text-sm">{fieldLabel}</span>
+          <span className="font-medium text-sm italic">{operatorLabel}</span>
+          <span className="text-muted-foreground text-sm">
+            {t("condition.restricted.value")}
+          </span>
+        </span>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-11 items-center gap-2 rounded-md border bg-background px-3 transition-colors hover:bg-muted/50">

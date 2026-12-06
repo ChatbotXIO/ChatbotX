@@ -71,15 +71,15 @@ describe("destination status wording", () => {
     expect(statusLabelKey(setup)).toBe("conversions.status.ready")
   })
 
-  test("the label is the reason whose server classification matches, so test mode beats a missing rule", () => {
+  test("test mode is unfinished setup and keeps its warning and cleanup action", () => {
     const setup = setupOf(
-      "needsAttention",
+      "setupNotFinished",
       [
         step("connect", null),
-        step("whenToSend", "noSendingSource", { fixAction: "addRule" }),
+        step("whenToSend", null),
         step("live", "testModeOn", { fixAction: "turnOffTestMode" }),
       ],
-      "whenToSend",
+      "live",
     )
     expect(classifyingReason(setup)).toBe("testModeOn")
     expect(statusLabelKey(setup)).toBe(reasonLabelKey.testModeOn)
@@ -100,7 +100,7 @@ describe("destination status wording", () => {
     expect(fixStepOf(setup)).toBe("whenToSend")
   })
 
-  test("only reasons the server classifies as needing attention carry a help line", () => {
+  test("delivery problems and test-mode cleanup carry a help line", () => {
     const withHelp = Object.entries(reasonHelpKey).filter(
       ([, key]) => key !== null,
     )
@@ -108,7 +108,7 @@ describe("destination status wording", () => {
     for (const [reason] of withHelp) {
       expect(
         reasonClassification[reason as keyof typeof reasonClassification],
-      ).toBe("needsAttention")
+      ).toBe(reason === "testModeOn" ? "setupNotFinished" : "needsAttention")
     }
   })
 

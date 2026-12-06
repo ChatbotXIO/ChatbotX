@@ -18,7 +18,7 @@ describe("rule form", () => {
     expect(draft).toMatchObject({
       eventType: "purchase",
       valueSource: "orderTotal",
-      currency: "USD",
+      currency: "",
     })
     expect(draftIssue(draft)).toBeNull()
   })
@@ -50,6 +50,7 @@ describe("rule form", () => {
     const base = normalizeDraft({
       ...newDraft("USD"),
       trigger: { type: "tagApplied", tagIds: ["t1"] },
+      currency: "USD",
     })
     expect(draftIssue({ ...base, value: "" })).toBe("valueMissing")
     expect(draftIssue({ ...base, value: "abc" })).toBe("valueInvalid")
@@ -102,7 +103,7 @@ describe("rule form", () => {
   test("an edit clears the fixed amount a rule no longer uses", () => {
     expect(updateFieldsOf(newDraft("USD"))).toMatchObject({
       value: null,
-      currency: "USD",
+      currency: null,
     })
   })
 })

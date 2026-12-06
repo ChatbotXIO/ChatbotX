@@ -55,6 +55,9 @@ vi.mock("nuqs", () => ({
   ],
 }))
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
+vi.mock("@/features/inboxes/hooks/use-inbox-avatars", () => ({
+  useInboxAvatars: () => new Map(),
+}))
 vi.mock("@/hooks/use-debounced-value", () => ({
   useDebouncedValue: (value: string) => value,
 }))
@@ -323,6 +326,13 @@ describe("DestinationsView", () => {
     }
     return reasonCode ? "needsAttention" : "ready"
   }
+  // The server pairs every reason with its fix; the ones these tests read.
+  const fixOf: Record<string, string> = {
+    notConnected: "connect",
+    connectFailed: "retryConnect",
+    reconnect: "reconnect",
+    testModeOn: "turnOffTestMode",
+  }
   const stepped = (reasonCode: string | null, stage: string | null = null) => ({
     classification: classificationOf(reasonCode),
     stage,
@@ -332,7 +342,7 @@ describe("DestinationsView", () => {
         status: reasonCode ? "actionNeeded" : "done",
         required: true,
         reasonCode,
-        fixAction: null,
+        fixAction: reasonCode ? (fixOf[reasonCode] ?? null) : null,
       },
     ],
   })
@@ -525,7 +535,7 @@ describe("DestinationsView", () => {
     ])
   })
 
-  test("a destination with no rules reads No rules, not 0 of 0", () => {
+  test("a destination without rules shows — in Auto send, with no button in the cell", () => {
     mocks.list.value = {
       ...mocks.list.value,
       data: {
@@ -541,64 +551,10 @@ describe("DestinationsView", () => {
     }
     render()
 
-    expect(container.textContent).toContain("conversions.destinations.noRules")
-    expect(container.textContent).not.toContain("autoSendValue")
-  })
-
-  test("a connected destination without rules shows No rules with an Add rule button that opens the wizard at When to send", () => {
-    mocks.list.value = {
-      ...mocks.list.value,
-      data: {
-        pages: [
-          {
-            data: [
-              row("a", "ready", { autoSendRules: { enabled: 0, total: 0 } }),
-            ],
-            nextCursor: null,
-          },
-        ],
-      },
-    }
-    mocks.params.value = { destination: "a" }
-    render({ ...access, isSuperAdmin: true })
-
-    const add = Array.from(container.querySelectorAll("tbody button")).find(
-      (button) => button.textContent === "conversions.destinations.addRule",
-    ) as HTMLButtonElement
-    act(() => add.click())
-    expect(container.querySelector('[data-testid="wizard"]')?.textContent).toBe(
-      "a|whenToSend",
-    )
-  })
-
-  test("Add rule is disabled for a member who cannot write, and absent where nothing is connected", () => {
-    const noRules = { autoSendRules: { enabled: 0, total: 0 } }
-    mocks.list.value = {
-      ...mocks.list.value,
-      data: {
-        pages: [
-          {
-            data: [
-              row("a", "ready", noRules),
-              row("n", "notConnected", {
-                ...noRules,
-                setup: stepped("notConnected", "connect"),
-              }),
-            ],
-            nextCursor: null,
-          },
-        ],
-      },
-    }
-    render({ ...access, canSend: false })
-
-    const inline = Array.from(
-      container.querySelectorAll<HTMLButtonElement>("tbody button"),
-    ).filter(
-      (button) => button.textContent === "conversions.destinations.addRule",
-    )
-    expect(inline).toHaveLength(1)
-    expect(inline[0]?.disabled).toBe(true)
+    // Auto send is the third cell from the end, before last sent and Actions.
+    const cell = Array.from(container.querySelectorAll("tbody tr td")).at(-3)
+    expect(cell?.textContent).toBe("—")
+    expect(cell?.querySelector("button")).toBeNull()
   })
 
   test("the selected chip is the one pressed", () => {
@@ -618,7 +574,7 @@ describe("DestinationsView", () => {
       ),
     ).find((button) => button.textContent === "actions.connect")
 
-  test("an unconnected row has a compact secondary Connect that opens the wizard at step 1, disabled with its reason unless the member is a super admin", () => {
+  test("an unconnected row shows Connect under its status, opening the wizard at step 1, disabled with its reason unless the member is a super admin", () => {
     mocks.list.value = {
       ...mocks.list.value,
       data: {
@@ -665,7 +621,7 @@ describe("DestinationsView", () => {
     )
   })
 
-  test("a destination whose connect failed is highlighted with its reason and a single Retry, read from the setup state", () => {
+  test("a destination whose connect failed is highlighted with its reason and a single Retry under its status, read from the setup state", () => {
     mocks.list.value = {
       ...mocks.list.value,
       data: {
@@ -692,7 +648,7 @@ describe("DestinationsView", () => {
     )
     const retry = Array.from(
       failed[0]?.querySelectorAll('button:not([role="menuitem"])') ?? [],
-    ).filter((button) => button.textContent === "actions.retry")
+    ).filter((button) => button.textContent === "conversions.fix.retryConnect")
     expect(retry).toHaveLength(1)
   })
 
@@ -801,5 +757,94 @@ describe("DestinationsView", () => {
     // The chosen destination goes into the link (`?destination=`) and the dialog closes.
     expect(mocks.setParam).toHaveBeenCalledWith("destination", "n1")
     expect(document.querySelector("li button")).toBeNull()
+  })
+
+  test("the Actions column holds only the menu; a never-connected row shows — instead of zero counts", () => {
+    mocks.list.value = {
+      ...mocks.list.value,
+      data: {
+        pages: [
+          {
+            data: [
+              row("n", "notConnected", {
+                setup: stepped("notConnected", "connect"),
+                lifetime: { sent: 0, failed: 0 },
+                autoSendRules: { enabled: 0, total: 0 },
+              }),
+            ],
+            nextCursor: null,
+          },
+        ],
+      },
+    }
+    render({ ...access, isSuperAdmin: true })
+
+    const cells = Array.from(container.querySelectorAll("tbody tr td"))
+    const actions = cells.at(-1)
+    expect(
+      actions?.querySelectorAll('button:not([role="menuitem"])'),
+    ).toHaveLength(1)
+    // Sent, failed, Auto send and last sent.
+    expect(cells.slice(-5, -1).map((cell) => cell.textContent)).toEqual([
+      "—",
+      "—",
+      "—",
+      "—",
+    ])
+  })
+
+  test("a working connection reads Connected in green with the next step as a suggestion; any other state reads as before", () => {
+    const connectStep = {
+      key: "connect",
+      status: "done",
+      required: true,
+      reasonCode: null,
+      fixAction: null,
+    }
+    mocks.list.value = {
+      ...mocks.list.value,
+      data: {
+        pages: [
+          {
+            data: [
+              row("c", "setupNotFinished", {
+                setup: {
+                  classification: "setupNotFinished",
+                  stage: "whenToSend",
+                  steps: [
+                    connectStep,
+                    {
+                      ...connectStep,
+                      key: "whenToSend",
+                      status: "actionNeeded",
+                      reasonCode: "noSendingSource",
+                      fixAction: "addRule",
+                    },
+                  ],
+                },
+              }),
+              row("r", "needsAttention", { setup: stepped("reconnect") }),
+              row("n", "notConnected", {
+                setup: stepped("notConnected", "connect"),
+              }),
+            ],
+            nextCursor: null,
+          },
+        ],
+      },
+    }
+    render({ ...access, isSuperAdmin: true })
+
+    const status = Array.from(container.querySelectorAll("tbody tr")).map(
+      (tableRow) => tableRow.querySelectorAll("td")[2],
+    )
+    expect(status.map((cell) => cell?.textContent)).toEqual([
+      "metaConversions.connectedconversions.destinations.suggestionconversions.fix.addRule",
+      "conversions.outcome.reconnectconversions.fix.reconnect",
+      "conversions.status.notConnectedactions.connect",
+    ])
+    expect(
+      status[0]?.querySelector('[aria-hidden="true"]')?.className,
+    ).toContain("emerald")
   })
 })

@@ -26,7 +26,18 @@ type CapiDisconnectDialogProps = {
    * and no button is rendered here.
    */
   controlled?: { open: boolean; onOpenChange: (open: boolean) => void }
+  /** `quiet`: red text without a filled button, for a row that has a main action beside it. */
+  appearance?: keyof typeof triggerAppearance
 }
+
+const triggerAppearance = {
+  solid: { variant: "destructive", className: undefined },
+  quiet: {
+    variant: "ghost",
+    className:
+      "text-destructive hover:bg-destructive/10 hover:text-destructive",
+  },
+} as const
 
 /**
  * Disconnect for a Meta destination: always asks first, and says what is kept
@@ -40,6 +51,7 @@ export function CapiDisconnectDialog({
   onDisconnected,
   disabled = false,
   controlled,
+  appearance = "solid",
 }: CapiDisconnectDialogProps) {
   const t = useTranslations()
   const router = useRouter()
@@ -71,9 +83,10 @@ export function CapiDisconnectDialog({
       showTrigger={controlled === undefined}
       trigger={
         <Button
+          className={triggerAppearance[appearance].className}
           disabled={disabled || disconnect.isPending}
           type="button"
-          variant="destructive"
+          variant={triggerAppearance[appearance].variant}
         >
           {disconnect.isPending ? (
             <Loader2Icon className="animate-spin" />

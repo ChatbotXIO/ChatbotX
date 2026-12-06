@@ -971,6 +971,52 @@ describe.skipIf(!databaseUrl)("Conversions repositories", () => {
         expect(stored?.markAs).toBe("a")
       }))
 
+    test("two updates in one millisecond advance the CAS token so a stale value conflicts", () =>
+      withRolledBackTransaction(db, async (tx) => {
+        const { workspaceId, ownerId, suffix } = await seedWorkspace(tx)
+        const { integrationId } = await seedMessenger(tx, workspaceId, suffix)
+        const rule = await insertRule(tx, workspaceId, integrationId)
+        const sameMillisecond = new Date("2026-12-07T01:02:03.456Z")
+        await tx
+          .update(schema.adsConversionRuleModel)
+          .set({ updatedAt: sameMillisecond })
+          .where(eq(schema.adsConversionRuleModel.id, rule.id))
+
+        const first = await adsConversionRuleRepository.update(
+          {
+            id: rule.id,
+            workspaceId,
+            values: { markAs: "first", updatedById: ownerId },
+            expectedUpdatedAt: sameMillisecond,
+          },
+          tx,
+        )
+        const stale = await adsConversionRuleRepository.update(
+          {
+            id: rule.id,
+            workspaceId,
+            values: { markAs: "stale", updatedById: ownerId },
+            expectedUpdatedAt: sameMillisecond,
+          },
+          tx,
+        )
+        const current = await adsConversionRuleRepository.update(
+          {
+            id: rule.id,
+            workspaceId,
+            values: { markAs: "current", updatedById: ownerId },
+            expectedUpdatedAt: first?.updatedAt,
+          },
+          tx,
+        )
+
+        expect(first?.updatedAt.getTime()).toBeGreaterThan(
+          sameMillisecond.getTime(),
+        )
+        expect(stale).toBeNull()
+        expect(current).toMatchObject({ markAs: "current" })
+      }))
+
     test("without a version the update is unconditional, and a foreign workspace never matches", () =>
       withRolledBackTransaction(db, async (tx) => {
         const { workspaceId, suffix } = await seedWorkspace(tx)

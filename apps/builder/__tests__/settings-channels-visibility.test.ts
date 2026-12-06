@@ -47,6 +47,15 @@ vi.mock("@/lib/workspace/preview-channels", () => ({
   filterPreviewChannels: mockFilterPreviewChannels,
 }))
 
+// The connect-link entry point is a client dialog with its own provider
+// lookups; this suite only pins which channels the accordion lists.
+vi.mock("@/features/connect-links/components/connect-link-dialog", () => ({
+  ConnectLinkDialog: () => null,
+}))
+vi.mock("@/features/connect-links/lib/link-providers", () => ({
+  connectLinkProviders: () => [],
+}))
+
 vi.mock("@/lib/platform-credential-owner", () => ({
   resolveOwnerForWorkspace: vi.fn(async () => "owner-1"),
 }))

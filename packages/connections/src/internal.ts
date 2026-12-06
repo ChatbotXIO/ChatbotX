@@ -13,7 +13,7 @@ import {
   notFoundException,
   validationException,
 } from "@chatbotx.io/business/errors"
-import { db } from "@chatbotx.io/database/client"
+import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { connectionRepository } from "@chatbotx.io/database/repositories"
 import type { ConnectionModel } from "@chatbotx.io/database/types"
@@ -330,6 +330,12 @@ export const connectAndPersist = async (input: {
   /** Reuses an inactive channel's existing `inboxId` instead of minting a new one — only `connectFromCredentials`'s revive-or-insert path does this; a fresh `connectCandidate` target never has one yet. */
   reuseExistingInboxId?: boolean
   missingOwnerError: Error
+  /** Runs inside the persisting transaction; throwing rolls the connect back. */
+  onPersisted?: (
+    tx: DatabaseClient,
+    connection: ConnectionModel,
+    inboxId: string | undefined,
+  ) => Promise<void>
 }): Promise<ConnectionModel> => {
   const { adapter, auth, descriptor, extraConfig, existing, ownerId } = input
   const { provider } = adapter
@@ -370,7 +376,7 @@ export const connectAndPersist = async (input: {
           })
           inboxId = inbox.id
         }
-        return await upsertConnectionRow({
+        const persisted = await upsertConnectionRow({
           tx,
           workspaceId: input.workspaceId,
           provider: input.provider,
@@ -385,6 +391,8 @@ export const connectAndPersist = async (input: {
           actorUserId: input.actorUserId,
           inboxId,
         })
+        await input.onPersisted?.(tx, persisted, inboxId)
+        return persisted
       }),
   )
 

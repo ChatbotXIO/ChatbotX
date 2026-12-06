@@ -184,7 +184,7 @@ const sendContactEventInput = z.object({
   occurredAt: z.coerce.date().optional(),
   /** True checks whether the send would go out; nothing is stored or sent. */
   dryRun: z.boolean(),
-  /** The code of Meta Events Manager's Test events: the event goes there only and nothing is stored. */
+  /** The code of Meta Events Manager's Test events: the event also appears there; Meta may use it for ad measurement. Nothing is stored in this workspace. */
   testEventCode: metaCapiTestEventCodeSchema.optional(),
   /** One key per dialog, so a double click or a retried request sends once. */
   idempotencyKey: z.string().trim().min(1).max(MAX_IDEMPOTENCY_KEY_LENGTH),

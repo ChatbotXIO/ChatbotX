@@ -291,8 +291,9 @@ export const finishSendingInput = z.object({
   datasetId: z.string().min(1).optional(),
   /**
    * The send carried a test code (a Page-wide one or a test send): the history
-   * row is marked `isTest`, so it is neither counted nor taken as a production
-   * send. Not stored on the working row.
+   * row is marked `isTest`, so ChatbotX excludes it from statistics and
+   * production send facts. Meta may still use it for ad measurement.
+   * Not stored on the working row.
    */
   carriedTestCode: z.boolean().optional(),
 })

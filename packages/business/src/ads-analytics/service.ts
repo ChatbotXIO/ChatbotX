@@ -3,8 +3,10 @@ import type { AdsConversionChannel } from "@chatbotx.io/database/schema"
 import { mapWithConcurrency } from "@chatbotx.io/utils"
 import {
   type AdsEligibleChannel,
-  adsConversionService,
   type CapiDeliverySummary,
+  getCapiDeliverySummary,
+  getCtwaFunnel,
+  getCtwaFunnelTimeseries,
   isAdsEligibleChannel,
 } from "../ads-conversion"
 import {
@@ -355,9 +357,7 @@ export type AdsAnalyticsTimeseriesRow = {
   spend: number | null
 }
 
-type FunnelTimeseriesRows = Awaited<
-  ReturnType<typeof adsConversionService.getCtwaFunnelTimeseries>
->
+type FunnelTimeseriesRows = Awaited<ReturnType<typeof getCtwaFunnelTimeseries>>
 
 const EMPTY_DAILY_INSIGHTS: {
   insights: DailyInsightRow[]
@@ -386,7 +386,7 @@ class AdsAnalyticsService {
     }
 
     const [funnel, insightsResult] = await Promise.all([
-      adsConversionService.getCtwaFunnel({
+      getCtwaFunnel({
         workspaceId: scope.workspaceId,
         since: clampToRawHistory(since),
         until,
@@ -418,7 +418,7 @@ class AdsAnalyticsService {
   getCapiDelivery(scope: AdsAnalyticsScope): Promise<CapiDeliverySummary> {
     const { since, until } = parseAnalyticsDateRange(scope)
 
-    return adsConversionService.getCapiDeliverySummary({
+    return getCapiDeliverySummary({
       workspaceId: scope.workspaceId,
       since: clampToRawHistory(since),
       until,
@@ -438,7 +438,7 @@ class AdsAnalyticsService {
     const [funnelRows, dailyInsightsResult] = await Promise.all([
       noMatch
         ? Promise.resolve<FunnelTimeseriesRows>([])
-        : adsConversionService.getCtwaFunnelTimeseries({
+        : getCtwaFunnelTimeseries({
             workspaceId: scope.workspaceId,
             since: clampToRawHistory(since),
             until,

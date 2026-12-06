@@ -39,6 +39,7 @@ export {
   createImportCsvParser,
   IMPORT_CSV_PARSE_OPTIONS,
   type ImportCsvRow,
+  readCsvHeaders,
 } from "./csv"
 export { extractCsvHeaders, parseCsvLine } from "./headers"
 export {

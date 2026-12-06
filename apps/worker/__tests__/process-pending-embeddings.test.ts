@@ -1,5 +1,4 @@
 import { APICallError } from "ai"
-import { UnrecoverableError } from "bullmq"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import { processPendingEmbedding } from "../src/ai-agent/handlers/process-pending-embeddings"
 
@@ -9,12 +8,17 @@ const mocks = vi.hoisted(() => ({
   isInvalidApiKeyError: vi.fn(),
   loggerError: vi.fn(),
   logProviderError: vi.fn(),
+  markEmbeddingFailed: vi.fn(),
   resolveEmbeddingModel: vi.fn(),
   update: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/ai", () => ({
   isInvalidApiKeyError: mocks.isInvalidApiKeyError,
+}))
+
+vi.mock("@chatbotx.io/business", () => ({
+  aiFileService: { markEmbeddingFailed: mocks.markEmbeddingFailed },
 }))
 
 vi.mock("@chatbotx.io/business/error-log", () => ({
@@ -44,6 +48,10 @@ vi.mock("../src/ai-agent/lib/embedding-model", () => ({
   resolveEmbeddingModel: mocks.resolveEmbeddingModel,
 }))
 
+vi.mock("universal-error-normalizer", () => ({
+  normalizeError: (error: unknown) => error,
+}))
+
 vi.mock("../src/lib/logger", () => ({
   logger: { error: mocks.loggerError },
 }))
@@ -60,19 +68,23 @@ describe("processPendingEmbedding", () => {
     mocks.isInvalidApiKeyError.mockReturnValue(false)
   })
 
-  test("keeps the embedding pending and rejects when its provider is unavailable", async () => {
+  test("logs and marks the chunk failed without throwing when its provider is unavailable", async () => {
     const providerError = new Error("embedding provider unavailable")
     mocks.resolveEmbeddingModel.mockRejectedValue(providerError)
 
     await expect(
       processPendingEmbedding({ aiEmbeddingId: "embedding-1" }),
-    ).rejects.toThrow(providerError)
+    ).resolves.toBeUndefined()
 
     expect(mocks.update).not.toHaveBeenCalled()
     expect(mocks.loggerError).toHaveBeenCalledWith(
-      providerError,
+      { err: providerError },
       "processPendingEmbedding item failed for embeddingId: embedding-1",
     )
+    expect(mocks.markEmbeddingFailed).toHaveBeenCalledWith({
+      embeddingId: "embedding-1",
+      workspaceId: "workspace-1",
+    })
   })
 
   test("does nothing for a duplicate job whose chunk is already embedded", async () => {
@@ -92,7 +104,7 @@ describe("processPendingEmbedding", () => {
     expect(mocks.update).not.toHaveBeenCalled()
   })
 
-  test("fails without retrying and records an Error Log when the key is rejected", async () => {
+  test("records an Error Log and does not throw when the key is rejected", async () => {
     const keyError = new APICallError({
       message: "Incorrect API key provided",
       url: "https://api.openai.com/v1/embeddings",
@@ -107,35 +119,32 @@ describe("processPendingEmbedding", () => {
     mocks.embed.mockRejectedValue(keyError)
     mocks.isInvalidApiKeyError.mockReturnValue(true)
 
-    const rejection = processPendingEmbedding({ aiEmbeddingId: "embedding-1" })
+    await expect(
+      processPendingEmbedding({ aiEmbeddingId: "embedding-1" }),
+    ).resolves.toBeUndefined()
 
-    await expect(rejection).rejects.toBeInstanceOf(UnrecoverableError)
-    await expect(rejection).rejects.toThrow(
-      "Embedding provider rejected the API key: Incorrect API key provided",
-    )
     expect(mocks.logProviderError).toHaveBeenCalledWith({
       provider: "openai",
       workspaceId: "workspace-1",
       error: keyError,
     })
-    expect(mocks.update).not.toHaveBeenCalled()
-    expect(mocks.loggerError).not.toHaveBeenCalled()
+    expect(mocks.markEmbeddingFailed).toHaveBeenCalledOnce()
   })
 
-  test("rethrows a retryable provider error without an Error Log", async () => {
-    const rateLimited = new Error("rate limited")
+  test("logs any other provider error without an Error Log and without throwing", async () => {
     mocks.resolveEmbeddingModel.mockResolvedValue({
       model: {},
       modelId: "text-embedding-ada-002",
       provider: "openai",
     })
-    mocks.embed.mockRejectedValue(rateLimited)
+    mocks.embed.mockRejectedValue(new Error("rate limited"))
 
     await expect(
       processPendingEmbedding({ aiEmbeddingId: "embedding-1" }),
-    ).rejects.toBe(rateLimited)
+    ).resolves.toBeUndefined()
 
     expect(mocks.logProviderError).not.toHaveBeenCalled()
     expect(mocks.loggerError).toHaveBeenCalled()
+    expect(mocks.markEmbeddingFailed).toHaveBeenCalledOnce()
   })
 })

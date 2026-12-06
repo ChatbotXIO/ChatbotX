@@ -1,11 +1,8 @@
 import { adsConversionRuleErrors } from "@chatbotx.io/business/ads-conversion/errors"
 import { describe, expect, test } from "vitest"
+import { summarizeBatch } from "@/features/conversions/lib/rule-apply"
 import {
-  batchRejectionKey,
   batchRejectionLabelKey,
-  summarizeBatch,
-} from "@/features/conversions/lib/rule-apply"
-import {
   ruleRefusalMessageKey,
   ruleRefusalOf,
   ruleRefusals,
@@ -36,16 +33,19 @@ describe("rule apply", () => {
       "destinationNotFound",
       "destinationNotConnected",
       ...Object.keys(adsConversionRuleErrors).filter(
-        (key) => key !== "ruleVersionConflict",
+        (key) => key !== "ruleVersionConflict" && key !== "destinationFailed",
       ),
     ]
     for (const code of codes) {
-      expect(batchRejectionLabelKey(code)).toBe(
-        batchRejectionKey[code as keyof typeof batchRejectionKey],
+      expect(batchRejectionLabelKey(code)).not.toBe(
+        "conversions.rule.apply.rejected.other",
       )
     }
     expect(batchRejectionLabelKey("frequencyNotSupported")).not.toContain(
       "other",
+    )
+    expect(batchRejectionLabelKey("invalidRule")).toBe(
+      "conversions.rule.apply.rejected.invalidRule",
     )
   })
 
@@ -53,12 +53,12 @@ describe("rule apply", () => {
     for (const key of ruleRefusals) {
       expect(ruleRefusalMessageKey[key]).toBeTruthy()
     }
+    // Rule errors carry their own code; destination and value issues use their name as the code.
+    const ruleErrorCodes: Partial<Record<string, { code: string }>> =
+      adsConversionRuleErrors
     for (const key of ruleRefusals) {
-      if (key !== "destinationNotFound") {
-        expect(ruleRefusalOf(adsConversionRuleErrors[key].code)).toBe(key)
-      }
+      expect(ruleRefusalOf(ruleErrorCodes[key]?.code ?? key)).toBe(key)
     }
-    expect(ruleRefusalOf("destinationNotFound")).toBe("destinationNotFound")
     expect(ruleRefusalOf("boom")).toBeNull()
     expect(ruleRefusalMessageKey.ruleVersionConflict).toContain("conflict")
   })

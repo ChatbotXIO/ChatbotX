@@ -91,6 +91,7 @@ vi.mock("@chatbotx.io/ui/components/ui/select", () => ({
 const SECTIONS: AnalyticsSectionOption[] = [
   { id: "contacts", segment: "contacts" },
   { id: "posts", segment: "posts" },
+  { id: "conversions", segment: "conversions" },
   { id: "ads-messenger", segment: "ads/messenger" },
 ]
 
@@ -137,11 +138,13 @@ describe("AnalyticsSectionSelect", () => {
     expect(items.map((item) => item.getAttribute("data-item"))).toEqual([
       "contacts",
       "posts",
+      "conversions",
       "ads-messenger",
     ])
     expect(items.map((item) => item.textContent)).toEqual([
       "analytics.contacts",
       "analytics.sections.posts",
+      "conversions.title",
       "ads.dashboardNav.messenger",
     ])
   })
@@ -164,7 +167,13 @@ describe("AnalyticsSectionSelect", () => {
       Array.from(container.querySelectorAll("[data-item]")).map((item) =>
         item.getAttribute("data-item"),
       ),
-    ).toEqual(["contacts", "posts", "ads-messenger", "ads-instagram"])
+    ).toEqual([
+      "contacts",
+      "posts",
+      "conversions",
+      "ads-messenger",
+      "ads-instagram",
+    ])
 
     expect(
       container
@@ -181,7 +190,7 @@ describe("AnalyticsSectionSelect", () => {
       Array.from(container.querySelectorAll("[data-item]")).map((item) =>
         item.getAttribute("data-item"),
       ),
-    ).toEqual(["contacts", "posts", "ads-messenger"])
+    ).toEqual(["contacts", "posts", "conversions", "ads-messenger"])
   })
 
   test("shows the current section's label in the trigger", async () => {

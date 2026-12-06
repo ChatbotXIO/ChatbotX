@@ -1,0 +1,74 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3b7369e4-7cdb-4b03-8d62-c585e8a5c4c2",
+  "prevIds": [
+    "15fe7505-4393-4caa-9aa7-f3bc2e045a6d",
+    "cf02c981-501b-48b4-a4b1-3728d788e638"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectLink"
+      ],
+      "writes": [
+        "s|ck|public.ConnectLink.ConnectLink_single_terminal_state_check",
+        "n|ck|public.ConnectLink.ConnectLink_single_terminal_state_check",
+        "e|ck|public.ConnectLink.ConnectLink_single_terminal_state_check",
+        "n|con|public.ConnectLink.ConnectLink_single_terminal_state_check"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.revokedAt",
+        "n|col|public.ConnectLink.consumedAt"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectLink"
+      ],
+      "writes": [
+        "s|ck|public.ConnectLink.ConnectLink_consumed_has_result_check",
+        "n|ck|public.ConnectLink.ConnectLink_consumed_has_result_check",
+        "e|ck|public.ConnectLink.ConnectLink_consumed_has_result_check",
+        "n|con|public.ConnectLink.ConnectLink_consumed_has_result_check"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectLink",
+        "n|sch|public",
+        "n|col|public.ConnectLink.consumedAt",
+        "n|col|public.ConnectLink.resultConnectionId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_single_terminal_state_check",
+        "value": "\"revokedAt\" IS NULL OR \"consumedAt\" IS NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectLink",
+        "name": "ConnectLink_consumed_has_result_check",
+        "value": "\"consumedAt\" IS NULL OR \"resultConnectionId\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

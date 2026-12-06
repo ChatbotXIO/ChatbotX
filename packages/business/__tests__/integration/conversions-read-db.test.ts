@@ -112,23 +112,27 @@ const seedHistory = async (
   occurredAt: Date,
   overrides: Partial<typeof conversionEventModel.$inferInsert> = {},
 ) => {
-  await tx.insert(conversionEventModel).values({
-    id: `mc_par_${unique()}`,
-    occurredAt,
-    workspaceId,
-    originStore: "adsConversion",
-    originId: `${counter}`,
-    platform: "meta",
-    destinationKey: key,
-    channel: "messenger",
-    event: "purchase",
-    providerEventName: "Purchase",
-    source: "autoSend",
-    rawSource: "rule",
-    status,
-    recordedAt: occurredAt,
-    ...overrides,
-  })
+  const [row] = await tx
+    .insert(conversionEventModel)
+    .values({
+      id: `mc_par_${unique()}`,
+      occurredAt,
+      workspaceId,
+      originStore: "adsConversion",
+      originId: `${counter}`,
+      platform: "meta",
+      destinationKey: key,
+      channel: "messenger",
+      event: "purchase",
+      providerEventName: "Purchase",
+      source: "autoSend",
+      rawSource: "rule",
+      status,
+      recordedAt: occurredAt,
+      ...overrides,
+    })
+    .returning({ id: conversionEventModel.id })
+  return row?.id ?? ""
 }
 
 /** A production send stamps the destination's last-sent column, as the terminal write does. */
@@ -514,6 +518,82 @@ describe.skipIf(!databaseUrl)("conversions service on a real database", () => {
       )
     })
   }
+
+  test("keyset pagination has no gaps or duplicates when all stores tie on occurredAt", async () => {
+    const occurredAt = new Date("2026-12-03T09:00:00.000Z")
+    const metaId = await seedHistory(
+      db,
+      workspaceId,
+      destination.key,
+      "sent",
+      occurredAt,
+      { id: `mc_tie_${unique()}`, originStore: "metaCapi", source: "offline" },
+    )
+    const autoId = await seedHistory(
+      db,
+      workspaceId,
+      destination.key,
+      "sent",
+      occurredAt,
+      { id: `ac_tie_${unique()}` },
+    )
+    const [google] = await db
+      .insert(googleAdsConversionEventModel)
+      .values({
+        workspaceId,
+        customerId: "1",
+        conversionCustomerId: "1",
+        conversionActionId: "10",
+        conversionActionCategory: "PURCHASE",
+        channel: "webchat",
+        source: "flowStep",
+        scopeId: `tie-${unique()}`,
+        clickIdType: "gclid",
+        clickId: `tie-${unique()}-abcdefghijklmnopqrstuvwxyz`,
+        googleClickReceivedAt: occurredAt,
+        occurredAt,
+        transactionId: `tie-${unique()}`,
+        uploadMethod: "dataManager",
+        status: "processed",
+        requestId: "tie",
+        sentAt: occurredAt,
+        attempt: 1,
+        processingAttempts: 0,
+      })
+      .returning({ id: googleAdsConversionEventModel.id })
+    const expected = new Set([metaId, autoId, `ga_${google?.id}`])
+    const range = {
+      workspaceId,
+      from: new Date("2026-12-03T08:59:59.000Z"),
+      to: new Date("2026-12-03T09:00:01.000Z"),
+      limit: 2,
+    }
+
+    try {
+      const first = await listEvents(range)
+      const second = await listEvents({
+        ...range,
+        cursor: first.nextCursor ?? "",
+      })
+      const ids = [...first.items, ...second.items].map((item) => item.id)
+
+      expect(ids).toHaveLength(3)
+      expect(new Set(ids)).toEqual(expected)
+      expect(second.nextCursor).toBeNull()
+    } finally {
+      // The rows are committed, so the tests after this one must not see them.
+      for (const id of [metaId, autoId]) {
+        await db
+          .delete(conversionEventModel)
+          .where(eq(conversionEventModel.id, id))
+      }
+      if (google) {
+        await db
+          .delete(googleAdsConversionEventModel)
+          .where(eq(googleAdsConversionEventModel.id, google.id))
+      }
+    }
+  })
 
   test("an event that finishes between two pages is returned once, across in-flight, history and Google", async () => {
     const base = new Date("2026-12-03T08:00:00.000Z")

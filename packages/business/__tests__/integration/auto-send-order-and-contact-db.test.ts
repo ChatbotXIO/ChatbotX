@@ -578,7 +578,7 @@ describe.skipIf(!databaseUrl)(
           eventType: "purchase",
           trigger: { type: "orderStatus", statuses: ["orderPaid"] },
           valueSource: "orderTotal",
-          currency: "USD",
+          currency: null,
         })
 
         await evaluateOrderStatusRules({
@@ -602,7 +602,7 @@ describe.skipIf(!databaseUrl)(
           eventType: "purchase",
           trigger: { type: "orderStatus", statuses: ["orderPaid"] },
           valueSource: "orderTotal",
-          currency: "USD",
+          currency: null,
         })
         const concluded = await placed(s, { status: "concluded" })
 

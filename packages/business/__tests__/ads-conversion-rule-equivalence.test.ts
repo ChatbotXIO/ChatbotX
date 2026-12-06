@@ -64,6 +64,17 @@ describe("ruleEquivalenceKey", () => {
     expect(ruleTriggerKey(withValue)).toBe(ruleTriggerKey(rule()))
     expect(ruleEquivalenceKey(withValue)).not.toBe(ruleEquivalenceKey(rule()))
   })
+
+  test("order totals ignore a legacy rule currency because the order supplies it", () => {
+    const orderTotal = rule({
+      eventType: "purchase",
+      trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+      valueSource: "orderTotal",
+    })
+    expect(ruleEquivalenceKey(orderTotal)).toBe(
+      ruleEquivalenceKey({ ...orderTotal, currency: "USD" }),
+    )
+  })
 })
 
 /** One database group: a rule configuration and the destinations that have it enabled. */
@@ -106,6 +117,18 @@ describe("suggestFromOtherDestinations", () => {
         supportedTriggerTypes: new Set(["contactReplied"]),
       }).map((s) => s.frequency),
     ).toEqual(["oncePerDay"])
+  })
+
+  test("the paid-order starter takes value and currency from the order", () => {
+    const [purchase] = starterSuggestionsFor({
+      ownKeys: new Set(),
+      supportedTriggerTypes: new Set(["orderStatus"]),
+    })
+    expect(purchase).toMatchObject({
+      valueSource: "orderTotal",
+      value: null,
+      currency: null,
+    })
   })
 
   test("groups equivalent rules, counts each destination once, most used first", () => {

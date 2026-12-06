@@ -176,7 +176,9 @@ export const createAdsConversionRuleInput = z.object({
   currency: metaCapiCurrencySchema
     .nullable()
     .optional()
-    .describe("ISO 4217 currency such as USD; required with a value source."),
+    .describe(
+      "ISO 4217 currency such as USD; required only with valueSource fixed. Omit it for none or orderTotal; an order-total rule uses the order's currency.",
+    ),
   markAs: z
     .string()
     .trim()

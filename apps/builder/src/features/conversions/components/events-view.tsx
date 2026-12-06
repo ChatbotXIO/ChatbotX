@@ -102,9 +102,6 @@ export function EventsView() {
             </Button>
           ) : (
             <>
-              <p className="max-w-prose text-muted-foreground text-sm">
-                {t("conversions.events.empty.description")}
-              </p>
               <Button
                 disabled={writeReason !== null}
                 onClick={() => setSending(true)}

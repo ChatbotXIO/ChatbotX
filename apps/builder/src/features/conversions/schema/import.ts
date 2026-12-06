@@ -96,7 +96,7 @@ export const testConversionEventImportRowRequest =
         "The row of the file to send (the header is row 1, so the first data row is 2). Omit it to send the first of the file's first 20 data rows that the import would accept.",
       ),
     testEventCode: metaCapiTestEventCodeSchema.describe(
-      "The code Events Manager shows under Test events. It is used for this call only and never stored.",
+      "The code Events Manager shows under Test events. It is used for this call only and never stored. This sends a real event to Meta, also shown in Test events; Meta may use it for ad measurement. Use test codes only for testing.",
     ),
   })
 

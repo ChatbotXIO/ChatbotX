@@ -5,16 +5,25 @@ import {
   formFieldTypes,
   operatorTypes,
 } from "@chatbotx.io/database/partials"
+import {
+  CONTACT_IDENTIFIER_FILTERS,
+  contactIdentifierFilterFields,
+} from "@chatbotx.io/utils/contact-identifier"
 import { describe, expect, test } from "vitest"
 import {
   botFieldConditionSchema,
+  contactFilterConditionSchemas,
   contactFilterCriteriaSchema,
   couponTopicConditionSchema,
   customFieldConditionSchema,
+  flowConditionFilterConditionSchemas,
   leaderboardScoreConditionSchema,
   singleContactFilterConditionSchema,
 } from "@/features/contact-filter/schema"
-import { staticFieldFilter } from "@/features/contact-filter/schema/static-field-filter"
+import {
+  enabledOperatorsForStaticField,
+  staticFieldFilter,
+} from "@/features/contact-filter/schema/static-field-filter"
 import { listContactsRequest } from "@/features/contacts/schema/query"
 
 describe("staticFieldFilter", () => {
@@ -310,6 +319,28 @@ describe("staticFieldFilter", () => {
         }).success,
       ).toBe(true)
     }
+  })
+})
+
+describe("staticFieldFilter identifier values", () => {
+  test("wires the shared id rule: an API id past 255 characters passes, a placeholder only on the flow surface", () => {
+    const condition = (value: string) => ({
+      field: "apiExternalId",
+      operator: "eq",
+      value,
+    })
+    expect(
+      staticFieldFilter("apiExternalId").safeParse(condition("x".repeat(257)))
+        .success,
+    ).toBe(true)
+    expect(
+      staticFieldFilter("apiExternalId").safeParse(condition("{{id}}")).success,
+    ).toBe(false)
+    expect(
+      staticFieldFilter("apiExternalId", {
+        surface: "flowCondition",
+      }).safeParse(condition("{{id}}")).success,
+    ).toBe(true)
   })
 })
 
@@ -844,5 +875,176 @@ describe("lastInteraction filter", () => {
 
   test("still accepts a date comparison", () => {
     expect(parse(operatorTypes.enum.gt, "2026-05-19T10:00:00Z")).toBe(true)
+  })
+})
+
+describe("contactId and channel identifier conditions", () => {
+  const parse = (
+    field: string,
+    condition: Record<string, unknown>,
+    surface?: "contacts" | "flowCondition",
+  ) => staticFieldFilter(field, { surface }).safeParse({ field, ...condition })
+
+  const range = (count: number) =>
+    Array.from({ length: count }, (_, index) => String(index + 1))
+
+  test.each(
+    contactIdentifierFilterFields.options,
+  )("%s accepts exact-match operators only", (field) => {
+    expect(enabledOperatorsForStaticField(field).toSorted()).toEqual(
+      ["eq", "ne", "in", "notIn", "isEmpty", "isNotEmpty"].toSorted(),
+    )
+    // A phone id takes no letters, so each field is given its own sample id.
+    const { example } = CONTACT_IDENTIFIER_FILTERS[field].kind
+    expect(parse(field, { operator: "eq", value: example }).success).toBe(true)
+    expect(
+      parse(field, { operator: "in", value: [example, `${example}2`] }).success,
+    ).toBe(true)
+    expect(parse(field, { operator: "isEmpty" }).success).toBe(true)
+    for (const operator of ["contains", "startsWith", "gt"] as const) {
+      expect(parse(field, { operator, value: example }).success).toBe(false)
+    }
+  })
+
+  test("contactId accepts eq/ne/in/notIn only, with no empty operators", () => {
+    expect(enabledOperatorsForStaticField("contactId").toSorted()).toEqual(
+      ["eq", "ne", "in", "notIn"].toSorted(),
+    )
+    expect(parse("contactId", { operator: "isEmpty" }).success).toBe(false)
+    expect(
+      parse("contactId", { operator: "contains", value: "1" }).success,
+    ).toBe(false)
+  })
+
+  test("rejects a value whose shape does not fit the operator", () => {
+    for (const field of ["contactId", "messengerPsid"]) {
+      expect(parse(field, { operator: "in", value: "1" }).success).toBe(false)
+      expect(parse(field, { operator: "notIn", value: "1" }).success).toBe(
+        false,
+      )
+      expect(parse(field, { operator: "eq", value: ["1", "2"] }).success).toBe(
+        false,
+      )
+      expect(parse(field, { operator: "ne", value: ["1", "2"] }).success).toBe(
+        false,
+      )
+      expect(parse(field, { operator: "eq" }).success).toBe(false)
+    }
+  })
+
+  test("accepts up to 500 values and rejects 501", () => {
+    for (const field of ["contactId", "whatsappBsuid"]) {
+      expect(parse(field, { operator: "in", value: range(500) }).success).toBe(
+        true,
+      )
+      expect(parse(field, { operator: "in", value: range(501) }).success).toBe(
+        false,
+      )
+      expect(parse(field, { operator: "in", value: [] }).success).toBe(false)
+    }
+  })
+
+  test("counts distinct ids toward the 500 cap, after normalization", () => {
+    // 501 entries with one repeat is 500 ids: accepted.
+    const withRepeat = [...range(500), "1"]
+    expect(withRepeat).toHaveLength(501)
+    for (const field of ["contactId", "whatsappBsuid"]) {
+      expect(parse(field, { operator: "in", value: withRepeat }).success).toBe(
+        true,
+      )
+    }
+    // `+84 912` and `84912` are one WhatsApp ID.
+    const phones = Array.from({ length: 500 }, (_, i) => `8490000${1000 + i}`)
+    expect(
+      parse("whatsappId", {
+        operator: "in",
+        value: [...phones, `+${phones[0]}`],
+      }).success,
+    ).toBe(true)
+    // The array itself is bounded: 2500 entries pass, 2501 do not, repeats or not.
+    const repeated = (count: number) => Array.from({ length: count }, () => "1")
+    expect(
+      parse("contactId", { operator: "in", value: repeated(2500) }).success,
+    ).toBe(true)
+    const tooMany = parse("contactId", {
+      operator: "in",
+      value: repeated(2501),
+    })
+    expect(tooMany.success).toBe(false)
+    expect(JSON.stringify(tooMany.error?.issues)).toContain("2500 entries")
+    // 501 distinct ids stay rejected.
+    expect(
+      parse("contactId", { operator: "in", value: range(501) }).success,
+    ).toBe(false)
+  })
+
+  test("contactId values must be bigint ids", () => {
+    expect(
+      parse("contactId", { operator: "eq", value: "123456789" }).success,
+    ).toBe(true)
+    for (const value of ["abc", "12.5", "-1", "9223372036854775808"]) {
+      expect(parse("contactId", { operator: "eq", value }).success).toBe(false)
+    }
+    expect(
+      parse("contactId", { operator: "in", value: ["1", "abc"] }).success,
+    ).toBe(false)
+  })
+
+  test("a WhatsApp ID with no digits is rejected, a formatted one is accepted", () => {
+    expect(parse("whatsappId", { operator: "eq", value: "n/a" }).success).toBe(
+      false,
+    )
+    expect(
+      parse("whatsappId", { operator: "eq", value: "+84 912-345-678" }).success,
+    ).toBe(true)
+    expect(
+      parse("whatsappId", { operator: "in", value: ["84912345678", "abc"] })
+        .success,
+    ).toBe(false)
+  })
+
+  test("placeholders are accepted only on the flow Condition surface", () => {
+    const withVariable = { operator: "eq", value: "{{whatsapp_id}}" }
+    expect(parse("whatsappId", withVariable, "flowCondition").success).toBe(
+      true,
+    )
+    expect(parse("whatsappId", withVariable, "contacts").success).toBe(false)
+    expect(parse("whatsappId", withVariable).success).toBe(false)
+    expect(
+      parse(
+        "messengerPsid",
+        { operator: "in", value: ["{{psid}}", "123"] },
+        "flowCondition",
+      ).success,
+    ).toBe(true)
+  })
+
+  test("contactId never accepts a placeholder", () => {
+    for (const surface of ["contacts", "flowCondition"] as const) {
+      expect(
+        parse("contactId", { operator: "eq", value: "{{user_id}}" }, surface)
+          .success,
+      ).toBe(false)
+    }
+  })
+
+  test("the flow Condition surface and contacts surface both list the new fields", () => {
+    for (const field of [
+      "contactId",
+      ...contactIdentifierFilterFields.options,
+    ]) {
+      for (const schemas of [
+        contactFilterConditionSchemas,
+        flowConditionFilterConditionSchemas,
+      ]) {
+        expect(
+          schemas.some(
+            (schema) =>
+              schema.safeParse({ field, operator: "isEmpty" }).success ||
+              schema.safeParse({ field, operator: "eq", value: "1" }).success,
+          ),
+        ).toBe(true)
+      }
+    }
   })
 })

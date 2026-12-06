@@ -152,7 +152,13 @@ export const adsConversionRuleRepository = {
   ): Promise<AdsConversionRuleModel | null> {
     const [row] = await tx
       .update(adsConversionRuleModel)
-      .set(input.values)
+      .set({
+        ...input.values,
+        updatedAt: sql`GREATEST(
+          date_trunc('milliseconds', clock_timestamp()),
+          date_trunc('milliseconds', ${adsConversionRuleModel.updatedAt}) + interval '1 millisecond'
+        )`,
+      })
       .where(
         and(
           workspaceRuleFilter(input),

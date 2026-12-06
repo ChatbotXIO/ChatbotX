@@ -96,10 +96,10 @@ vi.mock("@chatbotx.io/business", async () => ({
   withRuleDestinations: mocks.withRuleDestinations,
   listRuleStats: mocks.listRuleStats,
   orderService: { list: mocks.listOrders },
+  suggestRulesForDestination: mocks.suggestRules,
+  suggestRulesForDestinations: mocks.suggestRulesBatch,
   adsConversionService: {
     list: mocks.listRules,
-    suggestRulesForDestination: mocks.suggestRules,
-    suggestRulesForDestinations: mocks.suggestRulesBatch,
   },
 }))
 vi.mock("@chatbotx.io/business/ads-conversion/rule-options", async () => ({
@@ -267,7 +267,7 @@ describe("conversions private procedures: same services as the public routes", (
     expect(mocks.findWorkspace).toHaveBeenCalledWith(WORKSPACE_ID)
   })
 
-  test("rules and suggestions come from adsConversionService", async () => {
+  test("rules come from adsConversionService and suggestions from the rule suggester", async () => {
     await call("/rules")
     await call("/rules/suggestions", { destinationKey: "k" })
 

@@ -41,6 +41,7 @@ export function StepConfig({
   minigameOptions,
   hostLocked,
   viewUrl,
+  fullViewUrl,
 }: {
   workspaceId: string
   platform: LeaderboardPlatform
@@ -49,6 +50,7 @@ export function StepConfig({
   minigameOptions: { label: string; value: string }[]
   hostLocked: boolean
   viewUrl: string | null
+  fullViewUrl: string | null
 }) {
   const t = useTranslations()
   const inboxes = useInboxList()
@@ -151,7 +153,11 @@ export function StepConfig({
       </Card>
       <LockedContent className="flex flex-col gap-6">
         <RulesEditor platform={platform} />
-        <GeneralSettings platform={platform} viewUrl={viewUrl} />
+        <GeneralSettings
+          fullViewUrl={fullViewUrl}
+          platform={platform}
+          viewUrl={viewUrl}
+        />
         <RewardSettings />
       </LockedContent>
     </div>

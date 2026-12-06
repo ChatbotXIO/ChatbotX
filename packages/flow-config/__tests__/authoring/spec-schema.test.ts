@@ -1,3 +1,4 @@
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
 import { flowSpecSchema, flowSpecStepTypes } from "../../src"
@@ -203,7 +204,7 @@ describe("flowSpecSchema", () => {
     )
     const textSchema = findJsonSchemaNode(
       jsonSchema,
-      "Text message body (max 1000 characters). Exactly one of text/imageUrl/fileUrl is required.",
+      `Text message body (max 1000 characters). ${TEXT_FORMATTING_DESCRIPTION} Exactly one of text/imageUrl/fileUrl is required.`,
     )
 
     expect(hasJsonSchemaMaxLength(labelSchema, 64)).toBe(true)
@@ -218,7 +219,7 @@ describe("flowSpecSchema", () => {
 
     const textSchema = findJsonSchemaNode(
       jsonSchema,
-      "Message text shown above the catalog button (max 1024 characters, counted in UTF-16 units so an emoji may count as 2). May include `{{variable}}` placeholders.",
+      `Message text shown above the catalog button (max 1024 characters, counted in UTF-16 units so an emoji may count as 2). May include \`{{variable}}\` placeholders. ${TEXT_FORMATTING_DESCRIPTION}`,
     )
     const footerSchema = findJsonSchemaNode(
       jsonSchema,

@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   conversationService: {
     armQuickReplyChallenge: vi.fn(async () => true),
     clearQuickReplyChallenge: vi.fn(async () => true),
+    consumeChallenge: vi.fn(async () => true),
     ensureActive: vi.fn(async () => true),
   },
   smartDelayService: {
@@ -29,6 +30,7 @@ const {
   armQuickReplySettings,
   clearQuickReplyChallengeOnTap,
   clearQuickReplyPendingOnFlowEntry,
+  clearVoiceStepChallengeOnTap,
 } = await import("../src/integration/handlers/quick-reply-settings")
 
 const target = {
@@ -366,5 +368,76 @@ describe("clearQuickReplyChallengeOnTap", () => {
       workspaceId: "ws-1",
       conversationId: "conv-1",
     })
+  })
+})
+
+describe("clearVoiceStepChallengeOnTap", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const stepChallenge = {
+    challenge: {
+      type: "step",
+      data: { stepId: "step-1", challengeId: "ch-1", flowId: "f", nodeId: "n" },
+    },
+  }
+
+  test("a menu key on a call abandons the pending question (compare-and-clear on its id)", async () => {
+    await clearVoiceStepChallengeOnTap({
+      workspaceId: "ws-1",
+      channel: "voice",
+      conversation: { id: "conv-1", additionalAttributes: stepChallenge },
+    })
+    expect(mocks.conversationService.consumeChallenge).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      stepId: "step-1",
+      challengeId: "ch-1",
+    })
+  })
+
+  test("chat channels, no step challenge, or a legacy challenge without id: untouched", async () => {
+    await clearVoiceStepChallengeOnTap({
+      workspaceId: "ws-1",
+      channel: "messenger",
+      conversation: { id: "conv-1", additionalAttributes: stepChallenge },
+    })
+    await clearVoiceStepChallengeOnTap({
+      workspaceId: "ws-1",
+      channel: "voice",
+      conversation: {
+        id: "conv-1",
+        additionalAttributes: {
+          challenge: { type: "quickReply", data: { flowId: "f", nodeId: "n" } },
+        },
+      },
+    })
+    await clearVoiceStepChallengeOnTap({
+      workspaceId: "ws-1",
+      channel: "voice",
+      conversation: {
+        id: "conv-1",
+        additionalAttributes: {
+          challenge: {
+            type: "step",
+            data: { stepId: "s", flowId: "f", nodeId: "n" },
+          },
+        },
+      },
+    })
+    expect(mocks.conversationService.consumeChallenge).not.toHaveBeenCalled()
+  })
+
+  test("a failed clear is logged, never thrown", async () => {
+    mocks.conversationService.consumeChallenge.mockRejectedValueOnce(
+      new Error("db down"),
+    )
+    await expect(
+      clearVoiceStepChallengeOnTap({
+        workspaceId: "ws-1",
+        channel: "voice",
+        conversation: { id: "conv-1", additionalAttributes: stepChallenge },
+      }),
+    ).resolves.toBeUndefined()
+    expect(mocks.logger.warn).toHaveBeenCalled()
   })
 })

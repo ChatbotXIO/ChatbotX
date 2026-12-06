@@ -31,10 +31,25 @@ export const cacheConnections = {
     })
   },
 
+  /**
+   * Closes the shared connection. A connection that is not ready (still
+   * connecting, or reconnecting to a Redis that is down) is disconnected
+   * outright: QUIT cannot reach the server and would leave it retrying.
+   */
   async destroy(): Promise<void> {
-    if (cacheInstance) {
-      await cacheInstance.quit()
-      cacheInstance = null
+    const instance = cacheInstance
+    if (!instance) {
+      return
+    }
+    cacheInstance = null
+    if (instance.status !== "ready") {
+      instance.disconnect()
+      return
+    }
+    try {
+      await instance.quit()
+    } catch {
+      instance.disconnect()
     }
   },
 }

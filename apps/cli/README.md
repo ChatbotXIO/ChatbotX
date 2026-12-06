@@ -61,6 +61,7 @@ Available on every command:
 |---|---|
 | `--apiKey` | Override API key for this run |
 | `--apiUrl` | Override API URL for this run |
+| `--workspace` | Workspace id sent as `x-workspace-id` (also `CHATBOTX_WORKSPACE_ID`, or `config set --workspace`). Needed when the API key is an account API token (`cbx_acc_…`) acting inside one workspace |
 | `--allowSelfSignedCert` | Disable TLS cert validation |
 | `--refresh-spec` | Force re-fetch the OpenAPI spec (clears cache) |
 
@@ -208,6 +209,7 @@ The `<identifier>` parameter (`packages/business/src/contact/utils.ts` `parseCon
 ```bash
 # Basic CRUD
 chatbotx contacts list                               # [--page --perPage --sort --keyword --contactFilter]
+chatbotx contacts search                             # Same filter as `list`, in the request body: use it for long `contactFilter`s (`in`/`notIn` with up to 500 ids per condition) [--page --perPage --sort --keyword --contactFilter --withCount]
 chatbotx contacts create --email <email>             # [--phoneNumber --sourceUserId --contactId --firstName --lastName]  (WhatsApp: a phone number, a BSUID in --sourceUserId, or both)
 chatbotx contacts count                              # Count matching filter [--page --perPage --sort --keyword --contactFilter]
 chatbotx contacts get <identifier>
@@ -221,14 +223,25 @@ chatbotx contacts unblock <identifier>
 chatbotx contacts filter-fields                      # Field/operator reference for --contactFilter
                                                      # [--surface flowCondition] also lists flow-only fields (isWithinWorkingHours)
                                                      # `pipelineItems` = pipelines + stages and the shapes of `pipelineItem` conditions
+                                                     # `contactId` and the channel id fields (whatsappId, whatsappBsuid, messengerPsid, instagramIgsid, ...) list `valueShapes` and, for channel ids, an `identifier` block (channel, normalization, example)
 chatbotx contacts ad-referrals <identifier>           # Ads the contact came from [--perPage --cursor]
 chatbotx contacts touchpoints <identifier>            # How the contact came in and the tools they took part in, newest first [--perPage --cursor --kinds poll,minigame]
 chatbotx contacts broadcasts list <identifier>        # Broadcasts sent to the contact, newest first [--perPage --cursor --search]
 chatbotx contacts meta-capi-event add <identifier>    --eventName Purchase --value 19.99 [--currency USD --orderId ORD-1 --inboxId --idempotencyKey]
                                                      # Send a Meta Conversions API signal for the contact (LeadSubmitted: --email or --phone); returns the final status (sent / failed + failureReason); no retry
                                                      # Also: --event purchase|lead (friendly name, instead of --eventName), --orderNumber, --occurredAt (at most 7 days back),
-                                                     # --dryRun (check only), --testEventCode (Meta Test events only). Dry runs and test sends count toward the 5 calls / 10 s limit
+                                                     # --dryRun (check only), --testEventCode (real send to Meta, also shown in Test events; may affect ad measurement). Dry runs and test sends count toward the 5 calls / 10 s limit
 chatbotx meta-capi-events get <id>                    # Stored outcome of that event: status, failureReason, sentAt
+
+# Find contacts by id: `contactId` and each channel's id field take exact matches only
+# (eq, ne, in, notIn; channel ids also isEmpty, isNotEmpty). Ids are matched after normalization
+# (a WhatsApp ID keeps its digits), only against a contact's current id; `in`/`notIn` take up to 500 values.
+# ne, notIn and isEmpty also match contacts that have no id on that channel.
+chatbotx contacts list --contactFilter '{"operator":"and","conditions":[{"field":"whatsappId","operator":"eq","value":"+84 912 345 678"}]}'
+chatbotx contacts list --contactFilter '{"operator":"and","conditions":[{"field":"whatsappBsuid","operator":"in","value":["US.13491208655302741918"]}]}'
+chatbotx contacts list --contactFilter '{"operator":"and","conditions":[{"field":"contactId","operator":"eq","value":"123456789"}]}'
+# A long `in` list: use `search` with the same --contactFilter (the total is included; pass --withCount false to skip it)
+chatbotx contacts search --contactFilter '{"operator":"and","conditions":[{"field":"messengerPsid","operator":"in","value":["psid-1","psid-2"]}]}'
 
 # Discover IDs accepted by contactFilter.commentedOnPost
 chatbotx channel-posts list                           # [--limit --search --inboxId --cursor]
@@ -607,6 +620,34 @@ chatbotx ai-agents delete <id>
 
 ---
 
+### `workspaces` / `connect-links` (agency onboarding; account API token)
+
+Create an account API token in Account settings, then:
+
+```bash
+chatbotx config set --apiKey cbx_acc_... --apiUrl https://app.chatbotx.io/api
+
+# Account level — no workspace needed (scope `workspaces:provision`)
+chatbotx workspaces create --name "Client A" --timezone Asia/Ho_Chi_Minh   # store the returned id against your client id
+chatbotx workspaces list [--cursor <nextCursor>] [--limit 50]              # owned workspaces only
+chatbotx workspaces get <id>
+chatbotx workspaces update <id> --name "Client A Ltd"                      # scope `workspaces:rename`
+chatbotx workspaces delete <id>                                            # scope `workspaces:delete`; schedules deletion
+
+# Inside one workspace — pass --workspace (scope `connect_links`)
+chatbotx connect-links create --workspace <id> --provider instagram [--expiresInDays 7] [--callbackUrl https://...]
+chatbotx connect-links create --workspace <id> --provider tiktok --reconnectConnectionId <connectionId>
+chatbotx connect-links get <linkId> --workspace <id>                       # poll: pending → in_progress → connected | expired | revoked
+chatbotx connect-links list --workspace <id>
+chatbotx connect-links delete <linkId> --workspace <id>                    # revoke
+```
+
+`connect-links create` returns the `url` (and `callbackSecret` with a callback) **once**. One link
+authorizes one provider and one external account — create a separate link per provider.
+See `docs/connect-links.md`.
+
+---
+
 ### `integrations`
 
 ```bash
@@ -745,7 +786,7 @@ chatbotx ads delete-conversion-rule <id>
 chatbotx ads conversion-rules-suggestions --destinationKey <key>   # Rules your other destinations use that this one lacks (nothing is created)
 chatbotx ads conversion-rules-stats                  # Per rule: sent / skipped / failed in 30 days, main skip reason, last sent, last editor
 chatbotx ads conversion-rules-batch --rule '{...}' --destinationKeys <k1,k2>  # Same rule on up to 50 destinations; [--dryRun] reports wouldCreate / alreadyExists / rejected
-chatbotx ads conversion-rules-test <id> --testEventCode <code> --contact id:<id>  # Send what the rule would report to Meta Test events only
+chatbotx ads conversion-rules-test <id> --testEventCode <code> --contact id:<id>  # Send what the rule would report to Meta with a test code (also shown in Test events; Meta may use it for ad measurement)
 chatbotx ads funnel                                  # Get ad conversion funnel
 chatbotx ads funnel-timeseries                       # Get daily ad conversion funnel
 chatbotx ads capi-delivery                           # Get Conversions API delivery status
@@ -1320,7 +1361,7 @@ chatbotx conversations thread-control add <id> --contactInboxId <id> --action ta
 ```bash
 chatbotx workspace settings get                       # Get workspace settings
 chatbotx workspace settings update --defaultReply --defaultReplyFrequency --smartResponseDelaySeconds --capiLimitedDataUse --logo
-                                                    # also --targetCountry --language --timezone --brandColor --developmentMode
+                                                    # also --targetCountry --language --timezone --timeDisplayFormat 24-hour|12-hour --brandColor --developmentMode
 ```
 
 ### `whatsapp` calls (scope `integrations`)
@@ -1392,7 +1433,7 @@ chatbotx leaderboards start add <id>                    # Resume a paused leader
 chatbotx leaderboards finish add <id>                   # Freeze scores (also automatic at endsAt)
 chatbotx leaderboards reset-point add <id>              # Danger: every score → 0 (active only)
 chatbotx leaderboards top list <id>                     # [--limit] current top N with names
-chatbotx leaderboards view-link list <id>               # [--contactId] public page URL (signed for that contact when given)
+chatbotx leaderboards view-link list <id>               # [--contactId] short public link /lb/<code> (that contact's code when given)
 chatbotx leaderboards export add <id>                   # Queue participants CSV → fileId
 chatbotx leaderboards find-by-exports <fileId>          # Export status + downloadUrl
 chatbotx leaderboards trigger-reward add <id>           # Send the reward flow to the top N (finished only, once)
@@ -1849,7 +1890,7 @@ chatbotx line-channels test-webhook add <id>   # POST /v1/line-channels/{id}/tes
 A personal Zalo account (not a Zalo OA), connected by QR scan. Unofficial: see `docs/zalo-personal.md`.
 
 ```bash
-chatbotx zalo-personal qr-login start            # returns a QR login id; poll it:
+chatbotx zalo-personal qr-login start            # returns a QR login id; poll it (--accountId <id> re-scans through that account's proxy):
 chatbotx zalo-personal qr-login get <id>         # status qr → show qrImage (base64 PNG); connected → inboxId
 chatbotx zalo-personal qr-login cancel <id>
 chatbotx zalo-personal list|get <id>
@@ -1859,9 +1900,23 @@ chatbotx zalo-personal find-user <id> --phoneNumber 0912345678
 chatbotx zalo-personal send-friend-request <id> --userId <zaloUserId> --message "Chào bạn"
 chatbotx zalo-personal history-sync set <id> --enabled true   # import old 1:1 chats (90 days); --aiReadsSyncedHistory true to let the AI read them
 chatbotx zalo-personal history-sync get <id>                  # progress: run.phase, run.status, chatsDone/chatsTotal, importedMessageCount
+chatbotx zalo-personal proxy test --proxyUrl http://user:pass@203.0.113.7:3128   # ok + latencyMs, or reason (authFailed, unreachable, …)
+chatbotx zalo-personal proxy set <id> --proxyUrl http://user:pass@203.0.113.7:3128  # the channel's own proxy (needed for history-sync); --proxyUrl null removes it
 ```
 
 The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.
+
+### `voice-channels`
+
+```bash
+chatbotx voice-channels list
+chatbotx voice-channels twilio-numbers --accountSid <AC...> --authToken <token>   # POST /v1/voice-channels/twilio/numbers; lists the account's numbers
+chatbotx voice-channels twilio --accountSid <AC...> --authToken <token> --numberSids <PN...>   # POST /v1/voice-channels/twilio; one Voice inbox per number
+chatbotx voice-channels audiocodes --phoneNumbers <+E164...>   # POST /v1/voice-channels/audiocodes; one Voice inbox per number; returns the LiveHub bot URL and the token once
+chatbotx voice-channels audiocodes-endpoint   # GET /v1/voice-channels/audiocodes/endpoint; bot URL + token prefix (never the token)
+chatbotx voice-channels audiocodes-token   # POST /v1/voice-channels/audiocodes/token; new token, the old one stops working at once
+chatbotx voice-channels delete <id>   # restores the number's previous Twilio Voice URL / TwiML App
+```
 
 ---
 

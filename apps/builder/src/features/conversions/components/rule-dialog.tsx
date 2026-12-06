@@ -1,5 +1,6 @@
 "use client"
 
+import { MAX_BATCH_RULE_DESTINATIONS } from "@chatbotx.io/business/ads-conversion/schema"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -10,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
+import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { Loader2Icon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
@@ -32,13 +34,11 @@ import {
   describeDestinationRef,
 } from "../lib/destination-label"
 import { integrationOfRule } from "../lib/destination-rules"
+import { type BatchRuleResult, summarizeBatch } from "../lib/rule-apply"
 import {
-  type ApplyMode,
-  type BatchRuleResult,
   batchRejectionLabelKey,
-  summarizeBatch,
-} from "../lib/rule-apply"
-import { ruleRefusalMessageKey } from "../lib/rule-errors"
+  ruleRefusalMessageKey,
+} from "../lib/rule-errors"
 import {
   draftIssue,
   draftOf,
@@ -52,9 +52,9 @@ import {
 import { describeRule } from "../lib/rule-sentence"
 import { triggerNamesOf } from "../lib/rule-trigger-labels"
 import { useConversionsAccess } from "./conversions-access-provider"
+import { DestinationMultiSelect } from "./destination-multi-select"
 import type { DestinationPick } from "./destination-search-list"
 import { DisabledReasonHint } from "./disabled-reason-hint"
-import { RuleApplyTo } from "./rule-apply-to"
 import { RuleTriggerFields } from "./rule-trigger-fields"
 import { RuleValueFields } from "./rule-value-fields"
 
@@ -89,11 +89,14 @@ const integrationOfDestination = (
       }
     : null
 
+const APPLY_LABEL_ID = "conversions-rule-apply-to"
+
 /**
- * Creates or edits one Auto send rule. A new rule goes to one destination or to
- * the named destinations the seller ticks; for several, the server first says
- * which ones already have an equivalent rule (they are skipped) and only the
- * confirm button creates anything.
+ * Creates or edits one Auto send rule. A new rule goes to the named destinations
+ * the seller picks in one field: one is created at once; for several, the server
+ * first says which ones already have an equivalent rule (they are skipped) and
+ * only the confirm button creates anything. There is deliberately no "all
+ * destinations": it would read as "and every one I connect later".
  */
 export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
   const t = useTranslations()
@@ -105,23 +108,38 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
   const [draft, setDraft] = useState<RuleDraft>(() =>
     rule ? draftOf(rule) : newDraft(access.defaultCurrency.chat),
   )
-  const [mode, setMode] = useState<ApplyMode>("this")
-  const [singleKey, setSingleKey] = useState<string | null>(
-    presetDestinationKey ?? null,
+  // A rule opened from one destination starts on it; its name is read below.
+  const [chosen, setChosen] = useState<DestinationPick[]>(() =>
+    presetDestinationKey ? [{ key: presetDestinationKey, label: "" }] : [],
   )
-  const [chosen, setChosen] = useState<DestinationPick[]>([])
   const [phase, setPhase] = useState<Phase>({ kind: "edit" })
-
-  // The destination of a new rule: only its channel and integration are read (to offer its templates).
-  const single = useConversionDestination(
-    rule === undefined && mode === "this" ? singleKey : null,
-  ).data
   const editing = rule !== undefined
+  const isBatch = chosen.length > 1
+  const singleKey = chosen.length === 1 ? (chosen[0]?.key ?? null) : null
+
+  // The one destination of a new rule: its channel and integration offer its templates.
+  const single = useConversionDestination(editing ? null : singleKey).data
+  const preset = useConversionDestination(
+    editing ? null : (presetDestinationKey ?? null),
+  ).data
+  // The preset destination was not picked from the list, so it has no name until it is read.
+  const picked = chosen.map((pick) =>
+    pick.label === "" && preset?.destinationKey === pick.key
+      ? { ...pick, label: describeDestination(t, preset) }
+      : pick,
+  )
   const issue = draftIssue(draft)
-  const target = mode === "this" ? singleKey : (chosen[0]?.key ?? null)
   // An edit keeps the rule's own destination; only a new rule needs one picked.
   const ready =
-    reason === null && issue === null && (editing || target !== null)
+    reason === null && issue === null && (editing || chosen.length > 0)
+
+  const changeDestinations = (next: DestinationPick[]) => {
+    // A template belongs to one destination: picking several drops it.
+    if (next.length > 1 && draft.trigger.type === "templateSent") {
+      setDraft(newDraft(access.defaultCurrency.chat))
+    }
+    setChosen(next)
+  }
 
   const fail = () => toast.error(t("conversions.error.actionFailed"))
   // A refusal comes back as data, worded here; any other failure is `onError`.
@@ -188,7 +206,7 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
         expectedUpdatedAt: rule.updatedAt,
         ...updateFieldsOf(draft),
       })
-    } else if (mode === "this" && singleKey) {
+    } else if (singleKey) {
       create.execute({ destinationKey: singleKey, ...ruleFieldsOf(draft) })
     } else {
       preview.execute({
@@ -229,7 +247,7 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
     if (phase.kind === "preview" || phase.kind === "result") {
       return (
         <BatchOutcome
-          chosen={chosen}
+          chosen={picked}
           done={phase.kind === "result"}
           results={phase.results}
         />
@@ -238,25 +256,21 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
     return (
       <div className="flex flex-col gap-5">
         {editing ? null : (
-          <RuleApplyTo
-            chosen={chosen}
-            disabled={isBusy}
-            lockedKey={presetDestinationKey ?? null}
-            mode={mode}
-            onChosenChange={setChosen}
-            onModeChange={(next) => {
-              setMode(next)
-              // A template belongs to one destination: leaving it for several drops it.
-              if (next === "choose" && draft.trigger.type === "templateSent") {
-                setDraft(newDraft(access.defaultCurrency.chat))
-              }
-            }}
-            onSingleChange={setSingleKey}
-            singleKey={singleKey}
-          />
+          <div className="flex flex-col gap-1.5">
+            <Label id={APPLY_LABEL_ID}>
+              {t("conversions.rule.apply.label")}
+            </Label>
+            <DestinationMultiSelect
+              disabled={isBusy}
+              labelId={APPLY_LABEL_ID}
+              max={MAX_BATCH_RULE_DESTINATIONS}
+              onChange={changeDestinations}
+              value={picked}
+            />
+          </div>
         )}
         <RuleTriggerFields
-          allowTemplates={mode === "this"}
+          allowTemplates={!isBatch}
           destination={integration}
           disabled={isBusy}
           onChange={(trigger) =>
@@ -266,9 +280,6 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
         />
         <RuleValueFields disabled={isBusy} draft={draft} onChange={setDraft} />
         <p className="rounded-lg bg-muted/50 p-3 text-sm">
-          <span className="text-muted-foreground">
-            {t("conversions.rule.form.preview")}{" "}
-          </span>
           {sentence}
           <span className="block truncate text-muted-foreground text-xs">
             {triggerNamesOf(draft.trigger, triggerNames.data)}
@@ -285,9 +296,7 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
     if (editing) {
       return "actions.save"
     }
-    return mode === "choose"
-      ? "conversions.rule.apply.review"
-      : "actions.create"
+    return isBatch ? "conversions.rule.apply.review" : "actions.create"
   })()
   const leaveLabelKey = {
     edit: "actions.cancel",
@@ -310,9 +319,9 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
                 : "conversions.rule.dialog.createTitle",
             )}
           </DialogTitle>
-          <DialogDescription>
-            {destinationLabel ?? t("conversions.rule.dialog.description")}
-          </DialogDescription>
+          {destinationLabel ? (
+            <DialogDescription>{destinationLabel}</DialogDescription>
+          ) : null}
         </DialogHeader>
         {body}
         <DialogFooter className="flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end">

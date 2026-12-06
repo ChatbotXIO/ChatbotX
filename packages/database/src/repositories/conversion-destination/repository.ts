@@ -461,13 +461,13 @@ export const conversionDestinationRankedSql = (
             CASE WHEN "capiLastConnectFailedAt" IS NOT NULL THEN 'needsAttention' ELSE 'notConnected' END
           WHEN connection = 'reconnect' THEN 'needsAttention'
           WHEN "capiLastConnectFailedAt" IS NOT NULL
-            OR COALESCE("capiTestEventCode", '') <> ''
             OR ("attempts24h" >= ${input.highFailureMinAttempts}
                 AND "failures24h"::double precision / NULLIF("attempts24h", 0) >= ${input.highFailureRatio}::double precision)
             OR ("capiLastTestFailureCode" IS NOT NULL
                 AND ("lastSentAt" IS NULL OR COALESCE("lastSentAt" < "capiLastTestedAt", FALSE)))
             THEN 'needsAttention'
-          WHEN "enabledRules" = 0 AND NOT "hasMetaCapiEvent" THEN 'setupNotFinished'
+          WHEN COALESCE("capiTestEventCode", '') <> ''
+            OR ("enabledRules" = 0 AND NOT "hasMetaCapiEvent") THEN 'setupNotFinished'
           WHEN "lastSentAt" IS NULL THEN 'waiting'
           ELSE 'ready'
         END AS classification

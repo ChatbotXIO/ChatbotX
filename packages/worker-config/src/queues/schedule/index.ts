@@ -45,6 +45,7 @@ export const ScheduleJobData = {
   materializeSocialPostRecurrences: "materializeSocialPostRecurrences",
   scanSocialPostFeeds: "scanSocialPostFeeds",
   pollSmtpInboxes: "pollSmtpInboxes",
+  sweepConnectLinks: "sweepConnectLinks",
   scanAiHandoverBulkRuns: "scanAiHandoverBulkRuns",
   scanContactSyncRuns: "scanContactSyncRuns",
   reconcileMetaCatalogSyncs: "reconcileMetaCatalogSyncs",
@@ -328,6 +329,12 @@ export type ScheduleJobPollSmtpInboxes = {
   data: Record<string, never>
 }
 
+/** Records connect-link expiry, delivers due link callbacks and drops links past retention. */
+export type ScheduleJobSweepConnectLinks = {
+  type: typeof ScheduleJobData.sweepConnectLinks
+  data: Record<string, never>
+}
+
 export type ScheduleJobScanAiHandoverBulkRuns = {
   type: typeof ScheduleJobData.scanAiHandoverBulkRuns
   data: Record<string, never>
@@ -592,6 +599,7 @@ export type ScheduleJobData =
   | ScheduleJobMaterializeSocialPostRecurrences
   | ScheduleJobScanSocialPostFeeds
   | ScheduleJobPollSmtpInboxes
+  | ScheduleJobSweepConnectLinks
   | ScheduleJobScanAiHandoverBulkRuns
   | ScheduleJobScanContactSyncRuns
   | ScheduleJobReconcileMetaCatalogSyncs

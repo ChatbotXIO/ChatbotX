@@ -10,6 +10,7 @@ What happens to an outgoing `Message` row when the channel refuses it.
 | The Public API, CLI or MCP (member or workspace token), order notifications | `"api"` | **Removed** (hard delete, attachments too) and a realtime `messageRemoved` drops it from open timelines. The error goes to the workspace Error Log. |
 | Automations: flows, triggers, keyword/default replies, AI agent, questionnaires, comment automation, minigame, templates from flows | absent | Removed, error in the Error Log. |
 | Broadcasts and sequences | absent (bulk metadata) | Removed silently (no realtime), **no** Error Log row — the broadcast/sequence stats report it. |
+| Any send into a **voice call** whose caller has already hung up (Twilio 21220, `VoiceCallEndedError`) | any | **Settled silently** as a final failure (row removed with `messageRemoved`; the Inbox "kept" branch is unreachable for voice because Inbox and API sends into a voice conversation are refused up front with `VOICE_SEND_NOT_SUPPORTED`); no `message:failed`, no Error Log row, no retry. See `docs/voice.md`. |
 
 Only the **final** failure settles the row. While BullMQ will still retry the job,
 the row is left as it is (no error badge that would invite a duplicate Resend).

@@ -10,6 +10,8 @@ import {
 import {
   type DefaultReplyFrequency,
   defaultReplyFrequencies,
+  type TimeDisplayFormat,
+  timeDisplayFormats,
 } from "../partials"
 import { orderEventDedupValues } from "../partials/conversion-event"
 import {
@@ -34,6 +36,11 @@ export const defaultReplyFrequency = pgEnum(
   ],
 )
 
+export const timeDisplayFormat = pgEnum(
+  "timeDisplayFormat",
+  timeDisplayFormats.options as [TimeDisplayFormat, ...TimeDisplayFormat[]],
+)
+
 export const orderEventDedup = pgEnum("orderEventDedup", orderEventDedupValues)
 
 export const workspaceModel = pgTable(
@@ -46,6 +53,7 @@ export const workspaceModel = pgTable(
     targetCountry: text(),
     language: text().notNull().default("en"),
     timezone: text().notNull().default("UTC"),
+    timeDisplayFormat: timeDisplayFormat().notNull().default("24-hour"),
     brandColor: text().notNull().default("#016DFF"),
     developmentMode: boolean().default(false).notNull(),
     smartResponseDelaySeconds: integer(),

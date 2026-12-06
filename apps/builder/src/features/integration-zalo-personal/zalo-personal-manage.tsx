@@ -12,14 +12,15 @@ import {
 } from "@chatbotx.io/ui/components/ui/table"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import {
+  GlobeIcon,
   HistoryIcon,
   Loader2Icon,
   PlusCircleIcon,
   QrCodeIcon,
 } from "lucide-react"
-import { useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
@@ -28,8 +29,16 @@ import { orpc } from "@/lib/orpc/query"
 import { useInvalidateZaloPersonal } from "./components/use-invalidate-zalo-personal"
 import { ZaloPersonalDisconnect } from "./components/zalo-personal-disconnect"
 import { ZaloPersonalHistorySyncDialog } from "./components/zalo-personal-history-sync-dialog"
+import {
+  formatZaloProxyAddress,
+  ZaloPersonalProxyDialog,
+} from "./components/zalo-personal-proxy-dialog"
 import { ZaloPersonalQrDialog } from "./components/zalo-personal-qr-dialog"
-import { ZALO_PERSONAL_CONNECT_PARAM } from "./lib/constants"
+import { ZaloPersonalSyncOfferDialog } from "./components/zalo-personal-sync-offer-dialog"
+import {
+  ZALO_PERSONAL_CONNECT_PARAM,
+  ZALO_PERSONAL_PROXY_PARAM,
+} from "./lib/constants"
 import type { ZaloPersonalAccountResource } from "./schema/resource"
 
 type Status = ZaloPersonalAccountResource["status"]
@@ -42,10 +51,33 @@ const STATUS_KEYS = {
   disconnected: "zaloPersonal.status.disconnected",
 } as const satisfies Record<Status, string>
 
-const LAST_ERROR_KEYS = {
+export const ZALO_PERSONAL_LAST_ERROR_KEYS = {
   session_expired: "zaloPersonal.lastError.sessionExpired",
   session_replaced: "zaloPersonal.lastError.sessionReplaced",
-} as const
+  proxy_unreachable: "zaloPersonal.lastError.proxyUnreachable",
+} as const satisfies Record<
+  NonNullable<ZaloPersonalAccountResource["lastError"]>,
+  string
+>
+
+/** Which dialog of the old-message-sync flow is open, for which account. */
+type SyncStep =
+  | { step: "offer"; accountId: string }
+  | { step: "proxy"; accountId: string; next: "history" | null }
+  | { step: "history"; accountId: string }
+
+/** Drops `?proxy=` once its dialog opened, so a reload does not reopen it. */
+const useClearProxyParam = () => {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  return useCallback(() => {
+    const next = new URLSearchParams(searchParams.toString())
+    next.delete(ZALO_PERSONAL_PROXY_PARAM)
+    const query = next.toString()
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }, [router, pathname, searchParams])
+}
 
 export function ZaloPersonalManage({
   canCreate = true,
@@ -63,19 +95,37 @@ export function ZaloPersonalManage({
     orpc.zaloPersonalAPI.list.queryOptions({ input: { workspaceId } }),
   )
   const accounts = accountsQuery.data?.data ?? []
-  // A newly connected account is offered its old message sync once.
-  const [newInboxId, setNewInboxId] = useState<string | null>(null)
-  const [historyAccountId, setHistoryAccountId] = useState<string | null>(null)
+  const [syncStep, setSyncStep] = useState<SyncStep | null>(null)
+  // A re-scan of an existing account goes through its own proxy.
+  const [rescanAccountId, setRescanAccountId] = useState<string | null>(null)
+  const clearProxyParam = useClearProxyParam()
+  const proxyParam = searchParams.get(ZALO_PERSONAL_PROXY_PARAM)
+
+  // `?proxy=<id>` (from the lost-connection dialog) opens that account's
+  // proxy dialog once the list has it.
   useEffect(() => {
-    if (!newInboxId) {
-      return
+    if (proxyParam && accounts.some((account) => account.id === proxyParam)) {
+      setSyncStep({ step: "proxy", accountId: proxyParam, next: null })
+      clearProxyParam()
     }
-    const account = accounts.find((item) => item.inboxId === newInboxId)
-    if (account) {
-      setNewInboxId(null)
-      setHistoryAccountId(account.id)
-    }
-  }, [accounts, newInboxId])
+  }, [proxyParam, accounts, clearProxyParam])
+
+  const accountOf = (id: string) =>
+    accounts.find((account) => account.id === id)
+  const syncAccount = syncStep ? accountOf(syncStep.accountId) : undefined
+
+  /** Old messages need a proxy: a channel without one is asked first. */
+  const openHistory = (account: ZaloPersonalAccountResource) =>
+    setSyncStep(
+      account.proxy
+        ? { step: "history", accountId: account.id }
+        : { step: "offer", accountId: account.id },
+    )
+
+  const scanAgain = (accountId: string | null) => {
+    setRescanAccountId(accountId)
+    setQrOpen(true)
+  }
 
   return (
     <div className="flex flex-col gap-2">
@@ -113,8 +163,15 @@ export function ZaloPersonalManage({
               <AccountRow
                 account={account}
                 key={account.id}
-                onOpenHistory={() => setHistoryAccountId(account.id)}
-                onScanAgain={() => setQrOpen(true)}
+                onOpenHistory={() => openHistory(account)}
+                onOpenProxy={() =>
+                  setSyncStep({
+                    step: "proxy",
+                    accountId: account.id,
+                    next: null,
+                  })
+                }
+                onScanAgain={() => scanAgain(account.id)}
                 workspaceId={workspaceId}
               />
             ))}
@@ -134,24 +191,76 @@ export function ZaloPersonalManage({
       </div>
 
       <ZaloPersonalQrDialog
+        accountId={rescanAccountId}
+        // A newly connected account is asked about its old messages once,
+        // straight away: the login already names the account, so this does
+        // not wait for the account list to reload.
         onConnected={(login) => {
-          if (!login.reconnected && login.inboxId) {
-            setNewInboxId(login.inboxId)
+          if (!login.reconnected && login.accountId) {
+            setSyncStep({ step: "offer", accountId: login.accountId })
           }
         }}
-        onOpenChange={setQrOpen}
+        onOpenChange={(open) => {
+          setQrOpen(open)
+          if (!open) {
+            setRescanAccountId(null)
+          }
+        }}
         open={qrOpen}
         workspaceId={workspaceId}
       />
 
-      {historyAccountId && (
-        <ZaloPersonalHistorySyncDialog
-          accountId={historyAccountId}
+      <ZaloPersonalSyncOfferDialog
+        onSkip={() => setSyncStep(null)}
+        onSync={() =>
+          syncStep &&
+          setSyncStep(
+            syncAccount?.proxy
+              ? { step: "history", accountId: syncStep.accountId }
+              : {
+                  step: "proxy",
+                  accountId: syncStep.accountId,
+                  next: "history",
+                },
+          )
+        }
+        open={syncStep?.step === "offer"}
+      />
+
+      {syncStep?.step === "proxy" && syncAccount && (
+        <ZaloPersonalProxyDialog
+          account={syncAccount}
+          onNeedsRescan={() => scanAgain(syncAccount.id)}
           onOpenChange={(open) => {
             if (!open) {
-              setHistoryAccountId(null)
+              setSyncStep(null)
             }
           }}
+          onSaved={(saved) => {
+            if (syncStep.next === "history") {
+              setSyncStep({ step: "history", accountId: saved.id })
+            }
+          }}
+          open
+          workspaceId={workspaceId}
+        />
+      )}
+
+      {syncStep?.step === "history" && (
+        <ZaloPersonalHistorySyncDialog
+          accountId={syncStep.accountId}
+          onOpenChange={(open) => {
+            if (!open) {
+              setSyncStep(null)
+            }
+          }}
+          onProxyRequired={() =>
+            setSyncStep({
+              step: "proxy",
+              accountId: syncStep.accountId,
+              next: "history",
+            })
+          }
           open
           workspaceId={workspaceId}
         />
@@ -165,16 +274,19 @@ function AccountRow({
   workspaceId,
   onScanAgain,
   onOpenHistory,
+  onOpenProxy,
 }: {
   account: ZaloPersonalAccountResource
   workspaceId: string
   onScanAgain: () => void
   onOpenHistory: () => void
+  onOpenProxy: () => void
 }) {
   const t = useTranslations()
   const invalidateAccounts = useInvalidateZaloPersonal()
   const invalidateInboxes = useInvalidateInboxes()
   const needsReconnect = account.status === "needs_reauth"
+  const proxyBroken = account.lastError === "proxy_unreachable"
 
   const reconnect = useMutation(
     orpc.zaloPersonalAPI.reconnect.mutationOptions({
@@ -204,6 +316,13 @@ function AccountRow({
             {account.phoneNumber}
           </div>
         )}
+        <div className="text-muted-foreground text-xs">
+          {account.proxy
+            ? t("zaloPersonal.proxy.rowLabel", {
+                address: formatZaloProxyAddress(account.proxy),
+              })
+            : t("zaloPersonal.proxy.rowNone")}
+        </div>
       </TableCell>
       <TableCell>
         <Badge variant={needsReconnect ? "destructive" : "secondary"}>
@@ -211,7 +330,7 @@ function AccountRow({
         </Badge>
         {needsReconnect && account.lastError && (
           <div className="mt-1 max-w-64 text-muted-foreground text-xs">
-            {t(LAST_ERROR_KEYS[account.lastError])}
+            {t(ZALO_PERSONAL_LAST_ERROR_KEYS[account.lastError])}
           </div>
         )}
       </TableCell>
@@ -233,12 +352,22 @@ function AccountRow({
             {t("zaloPersonal.reconnect")}
           </Button>
         )}
-        {needsReconnect && (
+        {needsReconnect && !proxyBroken && (
           <Button onClick={onScanAgain} size="sm" variant="outline">
             <QrCodeIcon />
             {t("zaloPersonal.scanAgain")}
           </Button>
         )}
+        <Button
+          onClick={onOpenProxy}
+          size="sm"
+          variant={proxyBroken ? "destructive" : "outline"}
+        >
+          <GlobeIcon />
+          {t(
+            proxyBroken ? "zaloPersonal.proxy.fix" : "zaloPersonal.proxy.open",
+          )}
+        </Button>
         <Button onClick={onOpenHistory} size="sm" variant="outline">
           <HistoryIcon />
           {t("zaloPersonal.historySync.open")}

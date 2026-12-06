@@ -6,7 +6,7 @@ Instagram Direct) — and reports Leads/Purchases/Revenue on the Ads dashboard, 
 delivery back to Meta via the Conversions API (CAPI) so ad platforms can optimize
 against real chatbot outcomes.
 
-Managing it day to day (Overview, Events, Destinations, Sources, imports, the
+Managing it day to day (Overview, Events, Sources, Destinations, imports, the
 public API for all of it, storage and retention) is documented in
 `docs/conversions.md`. This file keeps the engines: attribution, Auto send rules,
 flow and trigger Meta steps, the order de-dup ledger and manual signals.
@@ -234,10 +234,15 @@ Rules are configured on Conversions → Sources and through the `ads` router (sc
 `deleteRule`, plus `ads.suggestRules` (rules your other destinations use that this one lacks),
 `ads.listRuleStats` (30-day sent / skipped / failed per rule, `mainSkipReason`, last sent, last
 editor), `ads.batchCreateRules` (the same rule on up to 50 `destinationKeys`; `dryRun` answers
-`wouldCreate` / `alreadyExists` / `rejected`) and `ads.testRule` (Meta Test Events only,
+`wouldCreate` / `alreadyExists` / `rejected`) and `ads.testRule` (Meta with a test code (also shown in Test events; Meta may use it for ad measurement),
 `confirm_outbound`). A rule is bound to a destination with `destinationKey`; `updateRule` takes
 `expectedUpdatedAt` and answers 409 `ruleVersionConflict` when someone else changed it; create and
 update replies carry `duplicateWarnings`. Full reference: `docs/conversions.md`.
+
+For rule values, only `valueSource: fixed` carries `value` and `currency` (both
+required). `none` and `orderTotal` carry neither. An `orderTotal` occurrence takes
+both fields from the order, so its rule must not pin a currency; PATCHing a rule
+to `orderTotal` clears any former fixed value and currency.
 
 ## Separate from the `sendMetaCapiEvent` / `MetaCapiEvent` pipeline
 
@@ -333,15 +338,15 @@ can supply.
   Meta `test_event_code` (Events Manager → Test events) stores it on the
   integration row (`capiTestEventCode`); while set, the worker sends it with
   every event of that integration, so Meta shows the full payload under Test
-  events and does not count the events in reporting. *Send test event* opens a
+  events. Meta may use these events for targeting and ad measurement; remove
+  the code after testing. *Send test event* opens a
   dialog asking for the person's messaging id for that channel
   (`page_scoped_user_id`, `ig_sid`, or `ctwa_clid` — Meta's Test events tab
   hands out sample values via *Messaging → channel → Graph API Explorer*) and
   `metaConversionsService.sendTestEvent` posts one sample `Purchase` (100 USD)
   synchronously with that id. It never reads a stored contact, never sends
-  hashed customer data, and never writes a `MetaCapiEvent` row, so a test can
-  neither be attributed to a real person nor become a production conversion;
-  the business layer refuses to send without a saved code. (Rows with
+  hashed customer data, and never writes a `MetaCapiEvent` row, but Meta still receives a real event and may use it for ad measurement;
+  the business layer refuses to send without a test code. (Rows with
   `source = "manualTest"` predate this and are only historical.) Meta's Test
   events view lists only `_eventName` and `_valueToSum`; `content_*`
   parameters show up under *Sampled activities*.
@@ -407,7 +412,7 @@ reachable through `search_tools` / `call_tool`):
   future, at most 7 days back: `eventInFuture`, `eventTooOld`; omitted = now, or the time the order
   reached that status). `dryRun: true` stores and sends nothing and answers `ready` with the
   `issues` that would stop it (`orderEventAlreadySent` included); `testEventCode` sends the same
-  event to Meta Test Events only (answer `dryRun: true, ready: true, testSent: true`; Meta
+  event to Meta with a test code (also shown in Test events; Meta may use it for ad measurement) (answer `dryRun: true, ready: true, testSent: true`; Meta
   refusing it is `testEventFailed`, a bad code `testEventCodeInvalid`). A dry run and a test send
   reserve nothing, so an `Idempotency-Key` header with them is `dryRunNotIdempotent` /
   `testNotIdempotent`, and both count toward the `conversionEvents.send` limit (5 calls per 10

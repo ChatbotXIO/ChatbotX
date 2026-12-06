@@ -25,9 +25,11 @@ import type { LeaderboardWizardInput } from "../../lib/wizard-schema"
 export function GeneralSettings({
   platform,
   viewUrl,
+  fullViewUrl,
 }: {
   platform: LeaderboardPlatform
   viewUrl: string | null
+  fullViewUrl: string | null
 }) {
   const t = useTranslations()
   const tagOptions = useTagSelectOptions()
@@ -91,6 +93,7 @@ export function GeneralSettings({
         ) : null}
         {viewUrl ? (
           <PublicUrlSection
+            fullUrl={fullViewUrl ?? undefined}
             hint={t("leaderboards.wizard.publicLinkHint")}
             label={t("leaderboards.wizard.publicLink")}
             publicUrl={viewUrl}

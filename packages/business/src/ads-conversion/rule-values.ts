@@ -30,6 +30,9 @@ export const editorColumns = (editor: RuleEditor) =>
     ? { updatedById: editor.userId, updatedVia: "member" as const }
     : { updatedById: null, updatedVia: "api" as const }
 
+const updatedOrExisting = <T>(updated: T | undefined, existing: T): T =>
+  updated === undefined ? existing : updated
+
 export function toInsertValues(
   input: CreateAdsConversionRuleInput,
   editor?: RuleEditor,
@@ -102,6 +105,15 @@ export function toUpdateValues(
     assertSupportedTrigger(trigger, effectiveChannel)
   }
   const effectiveTrigger = trigger ?? parseTrigger(existing.trigger)
+  const effectiveValueSource = input.valueSource ?? existing.valueSource
+  const effectiveValue =
+    effectiveValueSource === "fixed"
+      ? updatedOrExisting(input.value, existing.value)
+      : null
+  const effectiveCurrency =
+    effectiveValueSource === "fixed"
+      ? updatedOrExisting(input.currency, existing.currency)
+      : null
   if (
     mustCheckRuleValue({
       edit: input,
@@ -114,17 +126,24 @@ export function toUpdateValues(
     assertRuleValue({
       eventType: input.eventType ?? existing.eventType,
       triggerType: effectiveTrigger.type,
-      valueSource: input.valueSource ?? existing.valueSource,
-      value: input.value === undefined ? existing.value : input.value,
-      currency:
-        input.currency === undefined ? existing.currency : input.currency,
+      valueSource: effectiveValueSource,
+      value: effectiveValue,
+      currency: effectiveCurrency,
     })
   }
 
   return {
     valueSource: input.valueSource,
-    value: input.value,
-    currency: input.currency,
+    value:
+      input.valueSource !== undefined || input.value !== undefined
+        ? effectiveValue
+        : undefined,
+    currency:
+      input.valueSource !== undefined ||
+      input.currency !== undefined ||
+      (existing.valueSource !== "fixed" && existing.currency !== null)
+        ? effectiveCurrency
+        : undefined,
     frequency: updatedFrequency(input, effectiveTrigger, existing),
     channel: input.channel,
     integrationWhatsappId: input.integrationWhatsappId,

@@ -30,6 +30,9 @@ export const defaultReplyFrequencies = z.enum([
 ])
 export type DefaultReplyFrequency = z.infer<typeof defaultReplyFrequencies>
 
+export const timeDisplayFormats = z.enum(["24-hour", "12-hour"])
+export type TimeDisplayFormat = z.infer<typeof timeDisplayFormats>
+
 /**
  * `triggers` / `webhooks` / `conversions` were added after members existed (the
  * first two were `superAdmin`-only before): a stored row without them parses

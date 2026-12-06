@@ -500,7 +500,7 @@ describe("Google Ads in the destination list", () => {
       { platform: "meta" as const },
       { channel: "messenger" as const },
       { hasAdCustomers: true },
-      { connected: true },
+      { connected: true as const },
       { classification: "needsAttention" as const },
       { search: "nothing" },
     ]) {

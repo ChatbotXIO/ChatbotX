@@ -5,6 +5,7 @@ import type { ConversionSetupStepKey } from "@chatbotx.io/business/conversions/s
 import {
   classifyingReason,
   hasConnection,
+  isConnected,
 } from "@chatbotx.io/business/conversions/setup-vocabulary"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
@@ -18,11 +19,14 @@ import {
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
 import { cn } from "@chatbotx.io/ui/lib/utils"
+import { SiGoogleads, SiGoogleadsHex } from "@icons-pack/react-simple-icons"
 import { SearchIcon } from "lucide-react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import { parseAsString, parseAsStringEnum, useQueryState } from "nuqs"
-import { useState } from "react"
+import { type ReactNode, useId, useState } from "react"
+import { InboxPageAvatar } from "@/features/inboxes/components/inbox-page-avatar"
+import { useInboxAvatars } from "@/features/inboxes/hooks/use-inbox-avatars"
 import { useWorkspaceId } from "@/hooks/routing"
 import { useCapiConnectResult } from "@/hooks/use-capi-connect-result"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
@@ -42,11 +46,15 @@ import {
   classificationDotClass,
   classificationLabelKey,
   destinationKindOf,
+  fixActionLabelKey,
+  fixActionNeed,
+  fixActionOf,
   fixStepOf,
   reasonHelpKey,
   statusLabelKey,
 } from "../lib/destination-status"
 import { destinationKindLabelKey } from "../lib/event-display"
+import { conversionsEventsPath } from "../lib/event-filters"
 import { AddDestinationDialog } from "./add-destination-dialog"
 import { BulkConnectBar, BulkSelectCheckbox } from "./bulk-connect-bar"
 import { BulkConnectResult } from "./bulk-connect-result"
@@ -97,6 +105,8 @@ function chipCount(chip: Chip, counts: StatusCounts | null): number | null {
 
 type DestinationRowProps = {
   item: ConversionDestinationItem
+  /** The Page picture; null shows the channel's brand mark. */
+  avatar: string | null
   bulk: BulkConnectSelectionState
   onOpen: (key: string) => void
   onOpenWizard: (key: string, step: ConversionSetupStepKey | null) => void
@@ -105,85 +115,147 @@ type DestinationRowProps = {
   onChanged: () => void
 }
 
+/** A small text button under the status: always visible, so the next step never hides behind a hover. */
+const FIX_LINK_CLASS = "h-auto p-0 font-medium text-xs"
+
+/**
+ * Connected or not and, under it, the one thing to do next. A working connection
+ * always reads "Connected" in green, with what is left as a suggestion; any other
+ * row keeps its own state (not connected, reconnect needed, Google Ads).
+ */
 function StatusCell({
   item,
   onOpenWizard,
 }: Pick<DestinationRowProps, "item" | "onOpenWizard">) {
   const t = useTranslations()
+  const workspaceId = useWorkspaceId()
+  const access = useConversionsAccess()
+  const reasonId = useId()
+  const fix = fixActionOf(item.setup)
   const fixStep = fixStepOf(item.setup)
-  const dot = (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "size-2 shrink-0 rounded-full",
-        classificationDotClass[item.setup.classification],
-      )}
-    />
-  )
-  const label = t(statusLabelKey(item.setup))
-  return (
-    <div className="flex flex-col items-start gap-1">
-      {fixStep && item.platform !== "google" ? (
-        <button
-          className="flex items-center gap-2 text-start text-sm underline-offset-2 hover:underline"
+  const connected = isConnected(item.setup)
+  let fixControl: ReactNode = null
+  if (fix === "viewEvents") {
+    // Failing events are read in Events, not fixed in a setup step.
+    fixControl = (
+      <Button
+        className={FIX_LINK_CLASS}
+        nativeButton={false}
+        render={
+          <Link
+            href={conversionsEventsPath(workspaceId, {
+              destinations: [item.destinationKey],
+              status: "failed",
+            })}
+          />
+        }
+        variant="link"
+      >
+        {t(fixActionLabelKey.viewEvents)}
+      </Button>
+    )
+  } else if (fix) {
+    const need = fixActionNeed[fix]
+    const reason = need ? disabledReasonFor(access, need) : null
+    // The wrapper carries the tooltip (a disabled button swallows hover); the
+    // reason is also read to assistive technology.
+    fixControl = (
+      <span title={reason ? t(disabledReasonKey[reason]) : undefined}>
+        <Button
+          aria-describedby={reason ? reasonId : undefined}
+          className={FIX_LINK_CLASS}
+          disabled={reason !== null}
           onClick={() => onOpenWizard(item.destinationKey, fixStep)}
           type="button"
+          variant="link"
         >
-          {dot}
-          {label}
-        </button>
-      ) : (
-        <span className="flex items-center gap-2 text-sm">
-          {dot}
-          {label}
-        </span>
-      )}
+          {t(fixActionLabelKey[fix])}
+        </Button>
+        {reason ? (
+          <span className="sr-only" id={reasonId}>
+            {t(disabledReasonKey[reason])}
+          </span>
+        ) : null}
+      </span>
+    )
+  }
+  return (
+    <div className="flex flex-col items-start gap-0.5">
+      <span className="flex items-center gap-2 text-sm">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "size-2 shrink-0 rounded-full",
+            classificationDotClass[
+              connected ? "ready" : item.setup.classification
+            ],
+          )}
+        />
+        {t(
+          connected ? "metaConversions.connected" : statusLabelKey(item.setup),
+        )}
+      </span>
       {classifyingReason(item.setup) === "connectFailed" ? (
         <span className="text-muted-foreground text-xs">
           {t(reasonHelpKey.connectFailed)}
+        </span>
+      ) : null}
+      {fixControl ? (
+        <span className="flex items-center gap-1 ps-4 text-xs">
+          {connected ? (
+            <span className="text-muted-foreground">
+              {t("conversions.destinations.suggestion")}
+            </span>
+          ) : null}
+          {fixControl}
         </span>
       ) : null}
     </div>
   )
 }
 
-/** "N of M on", or "No rules" with an Add rule shortcut where a connected destination has none. */
-function AutoSendCell({
-  item,
-  onOpenWizard,
-}: Pick<DestinationRowProps, "item" | "onOpenWizard">) {
+/**
+ * A Meta destination that has never sent and is not connected: its zero counts
+ * would read as "connected, nothing yet", so they show "—" (a disconnected one
+ * keeps the history it has).
+ */
+const hasNoActivity = (item: ConversionDestinationItem): boolean =>
+  item.platform === "meta" &&
+  !hasConnection(item.setup) &&
+  (item.lifetime?.sent ?? 0) === 0 &&
+  (item.lifetime?.failed ?? 0) === 0 &&
+  item.autoSendRules.total === 0
+
+/** "N of M on"; "—" without rules. A rule is added from the status or the Actions menu. */
+function AutoSendCell({ item }: Pick<DestinationRowProps, "item">) {
   const t = useTranslations()
-  const access = useConversionsAccess()
-  const writeReason = disabledReasonFor(access, "write")
-  if (item.platform === "google") {
-    return "—"
-  }
   const { enabled, total } = item.autoSendRules
-  if (total > 0) {
-    return t("conversions.destinations.autoSendValue", { enabled, total })
+  return total > 0
+    ? t("conversions.destinations.autoSendValue", { enabled, total })
+    : "—"
+}
+
+/** The Page picture with its channel mark, or the Google Ads mark; hidden from screen readers (the name is next to it). */
+function DestinationAvatar({
+  item,
+  avatar,
+}: Pick<DestinationRowProps, "item" | "avatar">) {
+  if (item.channel) {
+    return <InboxPageAvatar avatar={avatar} channel={item.channel} />
   }
   return (
-    <span className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
-      {t("conversions.destinations.noRules")}
-      {hasConnection(item.setup) ? (
-        <Button
-          className="h-auto p-0"
-          disabled={writeReason !== null}
-          onClick={() => onOpenWizard(item.destinationKey, "whenToSend")}
-          size="sm"
-          title={writeReason ? t(disabledReasonKey[writeReason]) : undefined}
-          type="button"
-          variant="link"
-        >
-          {t("conversions.destinations.addRule")}
-        </Button>
-      ) : null}
+    <span
+      aria-hidden="true"
+      className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-muted"
+    >
+      <SiGoogleads className="size-3.5" color={SiGoogleadsHex} />
     </span>
   )
 }
 
 function DestinationRow({
   item,
+  avatar,
   bulk,
   onOpen,
   onOpenWizard,
@@ -194,6 +266,8 @@ function DestinationRow({
   const t = useTranslations()
   const format = useFormatter()
   const kind = destinationKindOf(item)
+  const count = (value: number | undefined) =>
+    value === undefined || hasNoActivity(item) ? "—" : format.number(value)
   // A bulk connect that did not work for this one: read from the persisted setup state.
   const isConnectFailed = classifyingReason(item.setup) === "connectFailed"
 
@@ -207,14 +281,17 @@ function DestinationRow({
       </TableCell>
       <TableCell className="max-w-36 sm:max-w-64">
         <button
-          className="flex min-w-0 flex-col text-start"
+          className="flex min-w-0 items-center gap-3 text-start"
           onClick={() => onOpen(item.destinationKey)}
           type="button"
         >
-          <span className="truncate font-medium">{item.name}</span>
-          <span className="truncate text-muted-foreground text-xs">
-            {t(destinationKindLabelKey[kind])}
-            {item.subtitle ? ` · ${item.subtitle}` : ""}
+          <DestinationAvatar avatar={avatar} item={item} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-medium">{item.name}</span>
+            <span className="truncate text-muted-foreground text-xs">
+              {t(destinationKindLabelKey[kind])}
+              {item.subtitle ? ` · ${item.subtitle}` : ""}
+            </span>
           </span>
         </button>
       </TableCell>
@@ -225,13 +302,13 @@ function DestinationRow({
         {format.number(item.adCustomers30d)}
       </TableCell>
       <TableCell className="hidden text-end tabular-nums md:table-cell">
-        {item.lifetime ? format.number(item.lifetime.sent) : "—"}
+        {count(item.lifetime?.sent)}
       </TableCell>
       <TableCell className="hidden text-end tabular-nums md:table-cell">
-        {item.lifetime ? format.number(item.lifetime.failed) : "—"}
+        {count(item.lifetime?.failed)}
       </TableCell>
       <TableCell className="hidden text-end tabular-nums lg:table-cell">
-        <AutoSendCell item={item} onOpenWizard={onOpenWizard} />
+        <AutoSendCell item={item} />
       </TableCell>
       <TableCell className="hidden text-end text-muted-foreground text-sm lg:table-cell">
         {item.lastSentAt
@@ -311,6 +388,10 @@ export function DestinationsView({
     limit: PAGE_SIZE,
   })
   const items = destinations.data?.pages.flatMap((page) => page.data) ?? []
+  const avatarByInbox = useInboxAvatars(
+    workspaceId,
+    items.flatMap((item) => (item.inboxId ? [item.inboxId] : [])),
+  )
   const hasFilters = chip !== ALL_CHIP || debouncedSearch !== ""
 
   const openDrawer = (key: string) => {
@@ -457,6 +538,11 @@ export function DestinationsView({
             <TableBody>
               {items.map((item) => (
                 <DestinationRow
+                  avatar={
+                    item.inboxId
+                      ? (avatarByInbox.get(item.inboxId)?.avatar ?? null)
+                      : null
+                  }
                   bulk={bulk}
                   item={item}
                   key={item.destinationKey}
@@ -497,6 +583,7 @@ export function DestinationsView({
         <SetupWizard
           destinationKey={link.destinationKey}
           onClose={closeAll}
+          onEditConnection={setEditing}
           onStepChange={(step) => setWizard({ step })}
           step={wizard.step}
           whatsapp={whatsapp}

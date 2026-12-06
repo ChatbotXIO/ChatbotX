@@ -39,6 +39,7 @@ vi.mock("next-intl", () => {
       Object.assign(translate, {
         has: (key: string) => lookup(key) !== undefined,
       }),
+    useLocale: () => "en",
     useFormatter: () => ({ dateTime: () => "date" }),
   }
 })

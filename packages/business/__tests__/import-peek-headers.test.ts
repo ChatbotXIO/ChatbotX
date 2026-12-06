@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   headObject: vi.fn(),
   // Set by a test to make the XLSX readers fail; otherwise the real parsers run.
   xlsxReadError: undefined as Error | undefined,
+  xlsxHeaders: undefined as string[] | undefined,
 }))
 
 const cache = vi.hoisted(() => new Map<string, unknown>())
@@ -32,10 +33,14 @@ vi.mock("@chatbotx.io/imports/parsers", async (importOriginal) => {
     await importOriginal<typeof import("@chatbotx.io/imports/parsers")>()
   return {
     ...original,
-    readXlsxHeaders: (...args: Parameters<typeof original.readXlsxHeaders>) =>
-      mocks.xlsxReadError
-        ? Promise.reject(mocks.xlsxReadError)
-        : original.readXlsxHeaders(...args),
+    readXlsxHeaders: (...args: Parameters<typeof original.readXlsxHeaders>) => {
+      if (mocks.xlsxReadError) {
+        return Promise.reject(mocks.xlsxReadError)
+      }
+      return mocks.xlsxHeaders
+        ? Promise.resolve(mocks.xlsxHeaders)
+        : original.readXlsxHeaders(...args)
+    },
     createImportRowParser: (
       ...args: Parameters<typeof original.createImportRowParser>
     ) => {
@@ -81,6 +86,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   cache.clear()
   mocks.xlsxReadError = undefined
+  mocks.xlsxHeaders = undefined
   mocks.headObject.mockResolvedValue({ ETag: '"v1"' })
 })
 
@@ -130,6 +136,22 @@ describe("peekImportHeaders cache", () => {
     expect(cache.size).toBe(0)
   })
 
+  test("a rejected HEAD falls back to the readable object without caching", async () => {
+    mocks.findFile.mockResolvedValue(csvFile)
+    mocks.headObject.mockRejectedValue(
+      Object.assign(new Error("UnknownError"), {
+        name: "Unknown",
+        $metadata: { httpStatusCode: 403 },
+      }),
+    )
+    mocks.getObjectStream.mockImplementation(async () => streamOf("name\nA\n"))
+
+    await expect(peekImportHeaders(input)).resolves.toEqual(["name"])
+    await expect(peekImportHeaders(input)).resolves.toEqual(["name"])
+    expect(mocks.getObjectStream).toHaveBeenCalledTimes(2)
+    expect(cache.size).toBe(0)
+  })
+
   test("a failed peek is not cached", async () => {
     mocks.findFile.mockResolvedValue(csvFile)
     mocks.getObjectStream.mockImplementationOnce(async () => streamOf(""))
@@ -144,6 +166,97 @@ describe("peekImportHeaders cache", () => {
 })
 
 describe("peekImportHeaders", () => {
+  describe.each([
+    "contacts",
+    "products",
+    "coupons",
+    "conversionEvents",
+  ] as const)("%s shared header corpus", (type) => {
+    test("reads BOM and quoted CSV headers from a header-only file", async () => {
+      mocks.findFile.mockResolvedValue({
+        ...csvFile,
+        subType: type,
+        fileName: `${type}.csv`,
+      })
+      mocks.getObjectStream.mockResolvedValue(
+        streamOf('\uFEFF"First, field","Second field"\n'),
+      )
+
+      await expect(peekImportHeaders({ ...input, type })).resolves.toEqual([
+        "First, field",
+        "Second field",
+      ])
+    })
+
+    test("lists a repeated CSV column name once", async () => {
+      mocks.findFile.mockResolvedValue({
+        ...csvFile,
+        subType: type,
+        fileName: `${type}.csv`,
+      })
+      mocks.getObjectStream.mockResolvedValue(
+        streamOf("Phone,Email,Phone\n1,a@b.c,2\n"),
+      )
+
+      await expect(peekImportHeaders({ ...input, type })).resolves.toEqual([
+        "Phone",
+        "Email",
+      ])
+    })
+
+    test("reads XLSX headers through the same file-type path", async () => {
+      mocks.findFile.mockResolvedValue({
+        ...csvFile,
+        subType: type,
+        fileName: `${type}.xlsx`,
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      })
+      mocks.getObjectStream.mockResolvedValue(streamOf("workbook"))
+      mocks.xlsxHeaders = ["First field", "Second field"]
+
+      const result = peekImportHeaders({ ...input, type })
+      if (type === "contacts" || type === "coupons") {
+        await expect(result).rejects.toMatchObject({
+          code: importHeaderPeekErrorCodes.unsupportedFileType,
+        })
+      } else {
+        await expect(result).resolves.toEqual(["First field", "Second field"])
+      }
+    })
+
+    test("rejects an empty CSV", async () => {
+      mocks.findFile.mockResolvedValue({
+        ...csvFile,
+        subType: type,
+        fileName: `${type}.csv`,
+      })
+      mocks.getObjectStream.mockResolvedValue(streamOf(""))
+
+      await expect(peekImportHeaders({ ...input, type })).rejects.toMatchObject(
+        {
+          code: importHeaderPeekErrorCodes.unableToReadHeaders,
+        },
+      )
+    })
+
+    test("reads the header without validating malformed later CSV data", async () => {
+      mocks.findFile.mockResolvedValue({
+        ...csvFile,
+        subType: type,
+        fileName: `${type}.csv`,
+      })
+      mocks.getObjectStream.mockResolvedValue(
+        streamOf('name,email\n"unterminated'),
+      )
+
+      await expect(peekImportHeaders({ ...input, type })).resolves.toEqual([
+        "name",
+        "email",
+      ])
+    })
+  })
+
   test("returns the first row's column names for a CSV file", async () => {
     mocks.findFile.mockResolvedValue(csvFile)
     mocks.getObjectStream.mockResolvedValue(

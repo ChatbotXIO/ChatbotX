@@ -74,14 +74,9 @@ export function ConversionSettingsSection() {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h2 className="font-semibold text-lg">
-          {t("conversions.settings.title")}
-        </h2>
-        <p className="max-w-prose text-muted-foreground text-sm">
-          {t("conversions.settings.description")}
-        </p>
-      </header>
+      <h2 className="font-semibold text-lg">
+        {t("conversions.settings.title")}
+      </h2>
       {settings.isPending ? <Skeleton className="h-32 w-full" /> : null}
       {current ? (
         <fieldset

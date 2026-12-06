@@ -482,6 +482,19 @@ export const readPlatformStripeAccountId = async (
   return account.id
 }
 
+/**
+ * Whether the platform key's Stripe account is verified: Stripe has its
+ * details and lets it take payments. A new or restricted account is not.
+ */
+export const isPlatformStripeAccountVerified = async (
+  platformSecretKey: string,
+  options?: StripeClientOptions,
+): Promise<boolean> => {
+  const client = createClient(platformSecretKey, options)
+  const account = await callStripe(() => client.accounts.retrieveCurrent())
+  return Boolean(account.details_submitted && account.charges_enabled)
+}
+
 /** Removes the platform's Connect webhook; one already gone is fine. */
 export const deleteStripeConnectWebhook = async (
   input: { platformSecretKey: string; endpointId: string },

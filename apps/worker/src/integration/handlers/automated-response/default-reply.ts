@@ -10,6 +10,7 @@ import {
   IntegrationJobAction,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
+import type { JobsOptions } from "bullmq"
 import { logger } from "../../../lib/logger"
 
 /**
@@ -27,6 +28,66 @@ export const defaultReplyTriggerResults = [
 ] as const
 export type DefaultReplyTriggerResult =
   (typeof defaultReplyTriggerResults)[number]
+
+/**
+ * The workspace's Default Reply flow when it can run: configured, active and
+ * published. `null` (logged) otherwise.
+ */
+export async function findRunnableDefaultReplyFlow(props: {
+  workspaceId: string
+  defaultReplyFlowId: string | null | undefined
+}): Promise<{ id: string } | null> {
+  const { workspaceId, defaultReplyFlowId } = props
+  if (!defaultReplyFlowId) {
+    return null
+  }
+
+  const flow = await flowService.findBy({
+    workspaceId,
+    id: defaultReplyFlowId,
+  })
+
+  if (!(flow?.active && flow.currentVersionId)) {
+    logger.warn(
+      { workspaceId, defaultReplyFlowId },
+      "[default-reply] configured default reply flow is missing, inactive, or has no published version",
+    )
+    return null
+  }
+  return flow
+}
+
+/** Enqueues the Default Reply flow as started by the contact's message. */
+export async function enqueueDefaultReplyFlow(
+  props: {
+    flowId: string
+    conversationId: string
+    contactInboxId: string
+    triggerMessageId?: string
+    triggerMessageCreatedAt?: Date
+    trackingContext?: BotResponseTrackingContext
+  },
+  opts?: JobsOptions,
+): Promise<void> {
+  const job = {
+    type: IntegrationJobAction.sendFlow,
+    data: {
+      conversationId: props.conversationId,
+      contactInboxId: props.contactInboxId,
+      flowId: props.flowId,
+      triggerMessageId: props.triggerMessageId,
+      triggerMessageCreatedAt: props.triggerMessageCreatedAt,
+      startedByContactMessage: true,
+      origin: webhookChannelOrigin(),
+      trackingContext: props.trackingContext,
+    },
+  }
+  if (opts) {
+    await integrationQueue.add(IntegrationJobAction.sendFlow, job, opts)
+    return
+  }
+  await integrationQueue.add(IntegrationJobAction.sendFlow, job)
+}
 
 export async function triggerDefaultReplyFlow(props: {
   workspaceId: string
@@ -49,20 +110,11 @@ export async function triggerDefaultReplyFlow(props: {
     trackingContext,
   } = props
 
-  if (!defaultReplyFlowId) {
-    return "skipped"
-  }
-
-  const flow = await flowService.findBy({
+  const flow = await findRunnableDefaultReplyFlow({
     workspaceId,
-    id: defaultReplyFlowId,
+    defaultReplyFlowId,
   })
-
-  if (!(flow?.active && flow.currentVersionId)) {
-    logger.warn(
-      { workspaceId, defaultReplyFlowId },
-      "[default-reply] configured default reply flow is missing, inactive, or has no published version",
-    )
+  if (!flow) {
     return "skipped"
   }
 
@@ -80,18 +132,13 @@ export async function triggerDefaultReplyFlow(props: {
   }
 
   try {
-    await integrationQueue.add(IntegrationJobAction.sendFlow, {
-      type: IntegrationJobAction.sendFlow,
-      data: {
-        conversationId: conversation.id,
-        contactInboxId: contactInbox.id,
-        flowId: flow.id,
-        triggerMessageId,
-        triggerMessageCreatedAt,
-        startedByContactMessage: true,
-        origin: webhookChannelOrigin(),
-        trackingContext,
-      },
+    await enqueueDefaultReplyFlow({
+      flowId: flow.id,
+      conversationId: conversation.id,
+      contactInboxId: contactInbox.id,
+      triggerMessageId,
+      triggerMessageCreatedAt,
+      trackingContext,
     })
   } catch (error) {
     // Roll back only a claim we actually own — a `bypassed` claim (Postgres

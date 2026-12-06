@@ -308,7 +308,9 @@ describe.skipIf(!databaseUrl)("conversion destination repository", () => {
       await seedRule(tx, workspaceId, disabledRuleOnly.integrationId, false)
       const testMode = await seedMessenger(tx, workspaceId, {
         capiTestEventCode: "TEST123",
+        capiLastSentAt: daysAgo(2),
       })
+      await seedRule(tx, workspaceId, testMode.integrationId, true)
       const reconnect = await seedMessenger(tx, workspaceId, {
         hasCapiScope: false,
       })
@@ -325,9 +327,44 @@ describe.skipIf(!databaseUrl)("conversion destination repository", () => {
       expect(await byKey(waiting)).toBe("waiting")
       expect(await byKey(ready)).toBe("ready")
       expect(await byKey(disabledRuleOnly)).toBe("setupNotFinished")
-      expect(await byKey(testMode)).toBe("needsAttention")
+      expect(await byKey(testMode)).toBe("setupNotFinished")
       expect(await byKey(reconnect)).toBe("needsAttention")
       expect(await byKey(connectFailed)).toBe("needsAttention")
+      const unfinished = await conversionDestinationRepository.listInventory(
+        {
+          ...factsInput(workspaceId),
+          classification: "setupNotFinished",
+          sort: "operational",
+          limit: 50,
+        },
+        tx,
+      )
+      expect(unfinished.map((row) => row.destinationKey)).toContain(
+        testMode.key,
+      )
+      const attention = await conversionDestinationRepository.listInventory(
+        {
+          ...factsInput(workspaceId),
+          classification: "needsAttention",
+          sort: "operational",
+          limit: 50,
+        },
+        tx,
+      )
+      expect(attention.map((row) => row.destinationKey)).not.toContain(
+        testMode.key,
+      )
+      const counts =
+        await conversionDestinationRepository.countByClassification(
+          factsInput(workspaceId),
+          tx,
+        )
+      expect(
+        counts.find((row) => row.classification === "setupNotFinished")?.count,
+      ).toBe(3)
+      expect(
+        counts.find((row) => row.classification === "needsAttention")?.count,
+      ).toBe(2)
     })
   })
 

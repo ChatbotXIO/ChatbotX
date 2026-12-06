@@ -40,8 +40,15 @@ vi.mock("@chatbotx.io/ui/components/ui/calendar", () => ({
 }))
 
 vi.mock("@chatbotx.io/ui/components/ui/date-picker", () => ({
-  TimePicker: ({ onChange }: { onChange: (date: Date) => void }) => (
+  TimePicker: ({
+    onChange,
+    hourCycle,
+  }: {
+    onChange: (date: Date) => void
+    hourCycle?: number
+  }) => (
     <button
+      data-hour-cycle={hourCycle}
       data-testid="time-pick"
       onClick={() => onChange(new Date(2026, 4, 19, 14, 5, 9))}
       type="button"
@@ -246,6 +253,34 @@ describe("FieldValuePickerPopover", () => {
 
     click(container.querySelector('[data-testid="wrapped-input"]'))
     click(container.querySelector('[data-testid="time-pick"]'))
+
+    expect(latestValue).toBe("2026-05-19 14:05")
+  })
+
+  test.each([
+    [undefined, "24"],
+    [12 as const, "12"],
+  ])("hourCycle %s drives the time picker and never changes the written value", (hourCycle, expectedCycle) => {
+    let latestValue: string | undefined
+    act(() => {
+      root.render(
+        <FormHarness onValuesChange={(value) => (latestValue = value)}>
+          <FieldValuePickerPopover
+            hourCycle={hourCycle}
+            kind="datetime"
+            name="value"
+            withSeconds={false}
+          >
+            {(inputKey) => <TrackedInput inputKey={inputKey} key={inputKey} />}
+          </FieldValuePickerPopover>
+        </FormHarness>,
+      )
+    })
+
+    click(container.querySelector('[data-testid="wrapped-input"]'))
+    const timePick = container.querySelector('[data-testid="time-pick"]')
+    expect(timePick?.getAttribute("data-hour-cycle")).toBe(expectedCycle)
+    click(timePick)
 
     expect(latestValue).toBe("2026-05-19 14:05")
   })

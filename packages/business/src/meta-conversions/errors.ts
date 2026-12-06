@@ -1,4 +1,7 @@
-import type { AlreadySent } from "../conversions/order-occurrence"
+import type {
+  AlreadySent,
+  AlreadySentResult,
+} from "../conversions/order-occurrence"
 import { DeclaredRequestError, declaredErrorBody } from "../declared-error"
 import {
   type MetaConversionsErrorKey,
@@ -37,9 +40,11 @@ export const isMetaConversionsError = (
 
 /** The refusal text naming the event that holds the order's occurrence. */
 export const orderEventAlreadySentMessage = (
-  alreadySent: AlreadySent,
+  alreadySent: AlreadySentResult,
 ): string =>
-  `${metaConversionsErrors.orderEventAlreadySent.message} It was sent by ${alreadySent.by} as ${alreadySent.eventId}.`
+  alreadySent.eventId
+    ? `${metaConversionsErrors.orderEventAlreadySent.message} It was sent by ${alreadySent.by} as ${alreadySent.eventId}.`
+    : `${metaConversionsErrors.orderEventAlreadySent.message} An earlier event of the same order in this file holds it.`
 
 /** The refusal text of a retry or resend of an event that a newer event replaced. */
 export const orderEventSentAgainMessage = (newer: AlreadySent): string =>

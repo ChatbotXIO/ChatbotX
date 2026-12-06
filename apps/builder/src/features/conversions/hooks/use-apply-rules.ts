@@ -16,6 +16,7 @@ export type RuleApplication = {
   created: number
   failedTargets: string[]
   unconnectedTargets: string[]
+  rejectionCodes: string[]
 }
 
 /**
@@ -44,6 +45,7 @@ export function useApplyRules() {
     let created = 0
     const failed = new Set<string>()
     const unconnected = new Set<string>()
+    const rejectionCodes = new Set<string>()
     for (const rule of rules) {
       const result = await action.executeAsync({
         rule: ruleOf(rule),
@@ -65,12 +67,16 @@ export function useApplyRules() {
         } else {
           failed.add(destinationKey)
         }
+        if (error?.code) {
+          rejectionCodes.add(error.code)
+        }
       }
     }
     return {
       created,
       failedTargets: [...failed],
       unconnectedTargets: [...unconnected],
+      rejectionCodes: [...rejectionCodes],
     }
   }
 

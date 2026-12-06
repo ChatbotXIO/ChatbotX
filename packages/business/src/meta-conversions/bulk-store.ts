@@ -11,7 +11,7 @@ import {
 } from "@chatbotx.io/database/repositories"
 import type { MetaCapiEventModel } from "@chatbotx.io/database/types"
 import {
-  type AlreadySent,
+  type AlreadySentResult,
   alreadySentOf,
   metaOrderOccurrence,
 } from "../conversions/order-occurrence"
@@ -59,7 +59,7 @@ export type BulkRowOutcome =
   | {
       /** `oncePerOrder`: the order's event was already sent to this destination; nothing was stored. */
       status: "alreadySent"
-      alreadySent: AlreadySent
+      alreadySent: AlreadySentResult
     }
   | { status: "disconnected" }
 
@@ -72,7 +72,7 @@ function classifyAgainst(input: {
   rows: readonly BulkEventRow[]
   inserted: ReadonlyMap<string, MetaCapiEventModel>
   existing: ReadonlyMap<string, HeldKey>
-  alreadySent: ReadonlyMap<string, AlreadySent>
+  alreadySent: ReadonlyMap<string, AlreadySentResult>
 }): BulkRowOutcome[] {
   const claimed = new Set<string>()
   return input.rows.map((row): BulkRowOutcome => {
@@ -101,6 +101,32 @@ function classifyAgainst(input: {
       originId: held?.originId ?? null,
     }
   })
+}
+
+function orderOccurrenceOf(input: {
+  row: BulkEventRow
+  dedup: OrderEventDedup
+  metaResourceId: string
+}) {
+  const values = input.row.toValues(null)
+  const target = metaOrderOccurrence({
+    dedup: input.dedup,
+    metaResourceId: input.metaResourceId,
+    source: values.source,
+    eventName: values.eventName,
+    storeOrderId: values.storeOrderId,
+  })
+  return target && values.storeOrderId
+    ? {
+        target,
+        key: {
+          channel: values.channel,
+          metaResourceId: target.metaResourceId,
+          orderId: values.storeOrderId,
+          eventType: target.eventType,
+        },
+      }
+    : undefined
 }
 
 /** Queues the send job of every event still waiting to go out, `SEND_ENQUEUE_CHUNK` at a time. */
@@ -174,15 +200,13 @@ export async function storeEventRows(input: {
       )
       // An event of an order takes the `oncePerOrder` ledger in this transaction.
       const orderOccurrences = new Map(
-        values.flatMap((row) => {
-          const target = metaOrderOccurrence({
+        rows.flatMap((row) => {
+          const occurrence = orderOccurrenceOf({
+            row,
             dedup: lock.orderEventDedup,
             metaResourceId: lock.metaResourceId,
-            source: row.source,
-            eventName: row.eventName,
-            storeOrderId: row.storeOrderId,
           })
-          return target ? [[row.sourceKey, target] as const] : []
+          return occurrence ? [[row.sourceKey, occurrence.target] as const] : []
         }),
       )
       // A batch that takes no ledger (perSource, or no order in it) is the plain insert it always was.
@@ -230,8 +254,8 @@ export async function storeEventRows(input: {
 /**
  * The same classification as `storeEventRows`, read-only: nothing is stored, queued or
  * reserved. With `oncePerOrder` a row whose order occurrence is already held is
- * `alreadySent`, as the store would answer. (Two rows of one batch naming the same
- * occurrence both preview as created: the store answers the second `alreadySent`.)
+ * `alreadySent`, as the store would answer. A later row in the batch naming the
+ * same occurrence is also `alreadySent`.
  */
 export async function previewEventRows(input: {
   workspaceId: string
@@ -286,29 +310,14 @@ async function previewOrderOccurrences(input: {
   destination: MetaDestination
   rows: readonly BulkEventRow[]
   orderEventDedup: OrderEventDedup
-}): Promise<Map<string, AlreadySent>> {
+}): Promise<Map<string, AlreadySentResult>> {
   const keyed = input.rows.flatMap((row) => {
-    const values = row.toValues(null)
-    const target = metaOrderOccurrence({
+    const occurrence = orderOccurrenceOf({
+      row,
       dedup: input.orderEventDedup,
       metaResourceId: input.destination.metaResourceId,
-      source: values.source,
-      eventName: values.eventName,
-      storeOrderId: values.storeOrderId,
     })
-    return target && values.storeOrderId
-      ? [
-          {
-            sourceKey: row.sourceKey,
-            key: {
-              channel: values.channel,
-              metaResourceId: target.metaResourceId,
-              orderId: values.storeOrderId,
-              eventType: target.eventType,
-            },
-          },
-        ]
-      : []
+    return occurrence ? [{ sourceKey: row.sourceKey, ...occurrence }] : []
   })
   if (keyed.length === 0) {
     return new Map()
@@ -319,10 +328,26 @@ async function previewOrderOccurrences(input: {
       keys: keyed.map(({ key }) => key),
     },
   )
-  return new Map(
-    keyed.flatMap(({ sourceKey, key }) => {
-      const holder = holders.get(orderOccurrenceKeyOf(key))
-      return holder ? [[sourceKey, alreadySentOf(holder)] as const] : []
-    }),
-  )
+  const refused = new Map<string, AlreadySentResult>()
+  const provisional = new Map<string, AlreadySentResult>()
+  const seenSourceKeys = new Set<string>()
+  for (const { sourceKey, key, target } of keyed) {
+    // A repeated source key is the same event again: `classifyAgainst` answers it as a replay.
+    if (seenSourceKeys.has(sourceKey)) {
+      continue
+    }
+    seenSourceKeys.add(sourceKey)
+    const occurrenceKey = orderOccurrenceKeyOf(key)
+    const holder = holders.get(occurrenceKey)
+    const earlier = provisional.get(occurrenceKey)
+    if (holder) {
+      refused.set(sourceKey, alreadySentOf(holder))
+    } else if (earlier) {
+      refused.set(sourceKey, earlier)
+    } else {
+      // An earlier event of this dry run holds it: nothing is stored, so there is no id to give.
+      provisional.set(occurrenceKey, { by: target.source })
+    }
+  }
+  return refused
 }

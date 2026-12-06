@@ -39,7 +39,12 @@ export const getWebshopLinkPublicResponse = z.object({
   buttonUrl: z
     .string()
     .describe(
-      "The same page for a bot button or flow message: it carries `{{shop_token}}`, signed for each contact the message is sent to.",
+      "The same page for a bot button or flow message (full link): it carries `{{shop_token}}`, signed for each contact the message is sent to. Use it where the token must end the URL, such as a Messenger template URL button.",
+    ),
+  shortButtonUrl: z
+    .string()
+    .describe(
+      "The short form of `buttonUrl`, `<short domain>/sp/{{shop_code:<workspaceId>}}…`: filled with a short code for each contact the message is sent to, and redirects to the shop signed for them when opened. Prefer it in text messages.",
     ),
   preview: z
     .boolean()

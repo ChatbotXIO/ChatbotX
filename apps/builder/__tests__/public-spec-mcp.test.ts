@@ -13,6 +13,7 @@ import {
   withMcpHitlPolicy,
 } from "@/lib/orpc/public-spec"
 import { CONNECTOR_PROFILES } from "../../mcp-server/src/oauth"
+import { parseToolsFromSpec } from "../../mcp-server/src/openapi-loader"
 import {
   CLAUDE_API_TOOLS,
   CLAUDE_EXCLUDED_TOOLS,
@@ -783,5 +784,19 @@ describe("default tool set", () => {
         .map((op) => op.operationId)
         .sort(),
     ).toMatchSnapshot()
+  })
+})
+
+describe("workspace settings MCP tool", () => {
+  test("workspace_settings_update takes timeDisplayFormat as an optional enum", () => {
+    const tool = parseToolsFromSpec(publicSpec as never).find(
+      (item) => item.name === "workspace_settings_update",
+    )
+
+    expect(tool?.bodyParamNames).toContain("timeDisplayFormat")
+    expect(tool?.inputSchema.properties.timeDisplayFormat).toMatchObject({
+      enum: ["24-hour", "12-hour"],
+    })
+    expect(tool?.inputSchema.required ?? []).not.toContain("timeDisplayFormat")
   })
 })

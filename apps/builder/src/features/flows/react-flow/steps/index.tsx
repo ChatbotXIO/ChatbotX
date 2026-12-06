@@ -102,6 +102,8 @@ import { unfollowConversationStep } from "./unfollow-conversation"
 import { unsubscribeBroadcastStep } from "./unsubscribe-broadcast"
 import { unsubscribeSequenceStep } from "./unsubscribe-sequence"
 import { updateMessengerContactDataStep } from "./update-messenger-contact-data"
+import { voiceHangUpStep } from "./voice-hang-up"
+import { voiceTransferCallStep } from "./voice-transfer-call"
 import { waitStep } from "./wait"
 import whatsappCallButtonStep from "./whatsapp-call-button"
 import whatsappFlowStep from "./whatsapp-flow"
@@ -227,6 +229,8 @@ export const allSteps: Record<StepType, StepDefinition<any> | undefined> = {
     setMessengerUserPersistentMenuStep,
   [stepTypes.enum.enableMessengerComposer]: enableMessengerComposerStep,
   [stepTypes.enum.disableMessengerComposer]: disableMessengerComposerStep,
+  [stepTypes.enum.voiceHangUp]: voiceHangUpStep,
+  [stepTypes.enum.voiceTransferCall]: voiceTransferCallStep,
   [stepTypes.enum.setMessengerPersona]: setMessengerPersonaStep,
   [stepTypes.enum.zaloPersonalFindUser]: zaloPersonalFindUserStep,
   [stepTypes.enum.zaloPersonalFriendRequest]: zaloPersonalFriendRequestStep,
@@ -247,15 +251,20 @@ export const DynamicStepViewer = memo(
     type,
     data,
     nodeId,
+    channel,
     ...props
   }: {
     type: StepType
     // biome-ignore lint/suspicious/noExplicitAny: safe ignore
     data: any
     nodeId?: string
+    /** The node's channel, for viewers that preview channel-specific output. */
+    channel?: string
   }) => {
     const Element = allSteps[type]?.viewer
 
-    return Element ? <Element data={data} nodeId={nodeId} {...props} /> : null
+    return Element ? (
+      <Element channel={channel} data={data} nodeId={nodeId} {...props} />
+    ) : null
   },
 )

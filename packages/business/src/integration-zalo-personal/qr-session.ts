@@ -44,6 +44,11 @@ export const zaloPersonalQrSessionSchema = z.object({
   id: z.string(),
   workspaceId: z.string(),
   userId: z.string(),
+  /**
+   * A re-scan of this account (`IntegrationZaloPersonal.id`): the login goes
+   * through the account's own proxy. Only the id: never the proxy itself.
+   */
+  accountId: z.string().nullish(),
   status: zaloPersonalQrStatuses,
   /** Base64 PNG, no `data:` prefix. */
   qrImage: z.string().nullable(),
@@ -93,12 +98,14 @@ export const zaloPersonalQrSessionStore = {
   async create(input: {
     workspaceId: string
     userId: string
+    accountId?: string | null
   }): Promise<ZaloPersonalQrSession> {
     const now = new Date().toISOString()
     const session: ZaloPersonalQrSession = {
       id: createId(),
       workspaceId: input.workspaceId,
       userId: input.userId,
+      accountId: input.accountId ?? null,
       status: "pending",
       qrImage: null,
       qrExpiresAt: null,

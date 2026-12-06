@@ -2,6 +2,7 @@ import {
   coexistService,
   integrationZaloPersonalService,
   workspaceService,
+  type ZaloPersonalAccountWithStatus,
   type ZaloPersonalQrSession,
   zaloPersonalQrSessionStore,
 } from "@chatbotx.io/business"
@@ -11,23 +12,31 @@ import {
   notFoundException,
 } from "@chatbotx.io/business/errors"
 import type { UserModel } from "@chatbotx.io/database/types"
-import type { ZaloPersonalAuthValue } from "@chatbotx.io/integration-zalo-personal"
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 import {
-  ZaloPersonalJobAction,
-  zaloPersonalQrLoginJobId,
-  zaloPersonalQueue,
-} from "@chatbotx.io/worker-config"
+  decryptZaloProxyUrl,
+  describeZaloProxy,
+  encryptZaloProxyUrl,
+  type ZaloPersonalAuthValue,
+  type ZaloProxySummary,
+} from "@chatbotx.io/integration-zalo-personal"
+import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import { enqueueZaloPersonalQrLogin } from "@chatbotx.io/worker-config"
 import { resolveConnectOwnerId } from "@/features/channel-connect/lib/resolve-connect-owner"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { integrations } from "@/integration"
 import { logger } from "@/lib/log"
+import { assertApiNotRateLimited } from "@/lib/rate-limit/api-rate-limit"
 import type {
+  ZaloPersonalAccountResource,
   ZaloPersonalHistorySyncResource,
+  ZaloPersonalProxyTestResource,
   ZaloPersonalQrLoginResource,
 } from "../schema/resource"
+import { runZaloProxyTest } from "./zalo-proxy-tester"
 
 type AccountRef = { workspaceId: string; id: string }
+
+const HISTORY_CHANNEL = "zaloPersonal" as const
 
 /**
  * Zalo's answers become typed errors the API and the UI can explain. The
@@ -73,6 +82,54 @@ const runZaloCall = async <T>(call: () => Promise<T>): Promise<T> => {
   }
 }
 
+/** Host and port of the stored proxy; never the password. */
+const summarizeProxy = async (
+  row: Pick<ZaloPersonalAccountWithStatus, "id" | "zaloUserId" | "proxy">,
+): Promise<ZaloProxySummary | null> => {
+  if (!row.proxy) {
+    return null
+  }
+  try {
+    return describeZaloProxy(
+      await decryptZaloProxyUrl(
+        row.zaloUserId,
+        row.proxy as NonNullable<ZaloPersonalAuthValue["proxy"]>,
+      ),
+    )
+  } catch (error) {
+    // A blob this server cannot read (another key): shown as no proxy, and
+    // the listener's own decrypt failure surfaces the problem.
+    logger.warn(
+      { err: error, accountId: row.id },
+      "Could not read a Zalo personal channel's proxy",
+    )
+    return null
+  }
+}
+
+const toAccountResource = async (
+  row: ZaloPersonalAccountWithStatus,
+): Promise<ZaloPersonalAccountResource> => {
+  const { proxy: _encrypted, ...account } = row
+  return { ...account, proxy: await summarizeProxy(row) }
+}
+
+/** The workspace's accounts, for the list in the UI and the public API. */
+export async function listZaloPersonalAccounts(props: {
+  workspaceId: string
+}): Promise<ZaloPersonalAccountResource[]> {
+  const rows = await integrationZaloPersonalService.listWithStatus(props)
+  return await Promise.all(rows.map(toAccountResource))
+}
+
+export async function getZaloPersonalAccount(
+  ref: AccountRef,
+): Promise<ZaloPersonalAccountResource> {
+  return await toAccountResource(
+    await integrationZaloPersonalService.getWithStatus(ref),
+  )
+}
+
 export const toQrLoginResource = (
   session: ZaloPersonalQrSession,
 ): ZaloPersonalQrLoginResource => ({
@@ -116,18 +173,27 @@ const resolveActor = async (props: {
 export async function startZaloPersonalQrLogin(props: {
   workspaceId: string
   user: Pick<UserModel, "id" | "email"> | null
+  /** Re-scan of this account: the login goes through its own proxy. */
+  accountId?: string | null
 }): Promise<ZaloPersonalQrLoginResource> {
   const { actorUserId } = await resolveActor(props)
   await assertChannelCreatable(props.workspaceId, "zaloPersonal")
+  if (props.accountId) {
+    // Not found in this workspace: a 404, never another workspace's proxy.
+    await integrationZaloPersonalService.findById({
+      workspaceId: props.workspaceId,
+      id: props.accountId,
+    })
+  }
   const session = await zaloPersonalQrSessionStore.create({
     workspaceId: props.workspaceId,
     userId: actorUserId,
+    accountId: props.accountId ?? null,
   })
-  await zaloPersonalQueue.add(
-    ZaloPersonalJobAction.qrLogin,
-    { type: ZaloPersonalJobAction.qrLogin, data: { sessionId: session.id } },
-    { jobId: zaloPersonalQrLoginJobId(session.id) },
-  )
+  await enqueueZaloPersonalQrLogin({
+    sessionId: session.id,
+    workspaceId: props.workspaceId,
+  })
   return toQrLoginResource(session)
 }
 
@@ -210,7 +276,115 @@ export async function reconnectZaloPersonalAccount(ref: AccountRef) {
     action: "connect",
     detail: `reconnected the Zalo personal account (#${ref.id})`,
   })
-  return await integrationZaloPersonalService.getWithStatus(ref)
+  return await getZaloPersonalAccount(ref)
+}
+
+/** Proxy tests per workspace per minute: each one opens sockets from the server. */
+const PROXY_TEST_LIMIT = 10
+const PROXY_TEST_WINDOW_SECONDS = 60
+
+const assertProxyTestNotRateLimited = (
+  workspaceId: string,
+  resHeaders?: Headers,
+): Promise<void> =>
+  assertApiNotRateLimited({
+    scope: "zalo-personal-proxy-test-rate-limit",
+    key: workspaceId,
+    limit: PROXY_TEST_LIMIT,
+    windowSeconds: PROXY_TEST_WINDOW_SECONDS,
+    resHeaders,
+  })
+
+/**
+ * Whether Zalo can be reached through a proxy, before it is saved. The
+ * answer never repeats the URL. Shares one rate limit with `setProxy`.
+ */
+export async function testZaloPersonalProxy(props: {
+  workspaceId: string
+  proxyUrl: string
+  resHeaders?: Headers
+}): Promise<ZaloPersonalProxyTestResource> {
+  await assertProxyTestNotRateLimited(props.workspaceId, props.resHeaders)
+  const result = await runZaloProxyTest(props.proxyUrl)
+  return result.ok
+    ? { ok: true, latencyMs: result.latencyMs, reason: null }
+    : { ok: false, latencyMs: null, reason: result.reason }
+}
+
+const proxyFailedException = (reason: string) =>
+  new ChatbotXException(
+    `The proxy does not work (${reason}). Check it with zaloPersonal.testProxy.`,
+    "zaloPersonalProxyFailed",
+    400,
+  )
+
+/**
+ * Sets the channel's own proxy (or removes it, with `null`): every Zalo call
+ * of the account then goes through it. The proxy is tested first, then the
+ * stored login is checked with Zalo through it, because Zalo may sign an
+ * account out when its address changes. A login Zalo refuses is saved with
+ * the new proxy and the account waits for a QR scan (which goes through the
+ * proxy): `zaloPersonalSessionExpired`. Removing the proxy stops a running
+ * old message sync, which needs one.
+ */
+export async function setZaloPersonalProxy(
+  props: AccountRef & { proxyUrl: string | null; resHeaders?: Headers },
+): Promise<ZaloPersonalAccountResource> {
+  // The URL holds a password: only the encrypted blob leaves this function.
+  const ref: AccountRef = { workspaceId: props.workspaceId, id: props.id }
+  const row = await integrationZaloPersonalService.findById(ref)
+  if (props.proxyUrl === null) {
+    await integrationZaloPersonalService.setProxy({ ...ref, proxy: null })
+    if (row.coexistEnabled) {
+      await coexistService.disable({
+        workspaceId: props.workspaceId,
+        integrationId: props.id,
+        channel: HISTORY_CHANNEL,
+      })
+    }
+    await auditService.record({
+      action: "update",
+      detail: `removed the proxy of the Zalo personal account (#${props.id})`,
+    })
+    return await getZaloPersonalAccount(ref)
+  }
+
+  await assertProxyTestNotRateLimited(props.workspaceId, props.resHeaders)
+  const tested = await runZaloProxyTest(props.proxyUrl)
+  if (!tested.ok) {
+    throw proxyFailedException(tested.reason)
+  }
+  const proxy = await encryptZaloProxyUrl(row.zaloUserId, props.proxyUrl)
+  const auth = { ...(row.auth as ZaloPersonalAuthValue), proxy }
+  try {
+    const verified = await integrations.zaloPersonal.runAction(
+      "verifySession",
+      { auth },
+    )
+    if (verified.zaloUserId !== row.zaloUserId) {
+      throw new ChannelError(
+        "The stored login belongs to another Zalo account",
+        ChannelErrorCategory.AUTH_FAILED,
+      )
+    }
+  } catch (error) {
+    const mapped = toZaloPersonalRequestError(error)
+    if (
+      mapped instanceof ChatbotXException &&
+      mapped.code === "zaloPersonalSessionExpired"
+    ) {
+      // Kept, so the QR re-scan goes out through the new proxy.
+      await integrationZaloPersonalService.setProxy({ ...ref, proxy })
+      await integrationZaloPersonalService.markSessionExpired(ref)
+    }
+    throw mapped
+  }
+  await integrationZaloPersonalService.setProxy({ ...ref, proxy })
+  await auditService.record({
+    action: "update",
+    detail: `set the proxy of the Zalo personal account (#${props.id})`,
+  })
+  return await getZaloPersonalAccount(ref)
 }
 
 /** Disconnects an account and its inbox; its stored login is deleted. */
@@ -267,8 +441,6 @@ export async function sendZaloPersonalFriendRequest(
     "Zalo personal friend request sent",
   )
 }
-
-const HISTORY_CHANNEL = "zaloPersonal" as const
 
 /** The worker's `currentStep` once the phone is sending messages. */
 const RECEIVING_STEP = "phone_receiving"
@@ -336,6 +508,18 @@ export async function setZaloPersonalHistorySync(
     workspaceId: props.workspaceId,
     integrationId: props.id,
     channel: HISTORY_CHANNEL,
+  }
+  if (props.enabled) {
+    // Zalo refuses old message sync from foreign (data-centre) addresses:
+    // the channel must go out through its own proxy first.
+    const row = await integrationZaloPersonalService.findById(props)
+    if (!(row.auth as ZaloPersonalAuthValue).proxy) {
+      throw new ChatbotXException(
+        "Old message sync needs the channel to use a proxy in Vietnam. Set one with zaloPersonal.setProxy first.",
+        "zaloPersonalProxyRequired",
+        409,
+      )
+    }
   }
   const result = props.enabled
     ? await coexistService.enable({

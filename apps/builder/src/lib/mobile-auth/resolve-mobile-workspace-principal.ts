@@ -70,6 +70,7 @@ export const resolveMobileWorkspacePrincipal = async (props: {
       permission: "full",
       scopes: deriveMemberScopes(member),
       isDefault: false,
+      kind: "mobile",
     },
   }
 }

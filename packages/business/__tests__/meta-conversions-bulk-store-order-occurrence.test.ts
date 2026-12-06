@@ -216,4 +216,35 @@ describe("previewing a batch", () => {
       "created",
     ])
   })
+
+  test("a repeated source key does not refuse the first row of that key", async () => {
+    const outcomes = await previewEventRows({
+      workspaceId: "1",
+      destination,
+      rows: [row("same"), row("same")],
+      orderEventDedup: "oncePerOrder",
+    })
+
+    expect(outcomes[0]?.status).toBe("created")
+    expect(outcomes[1]?.status).not.toBe("alreadySent")
+  })
+
+  test("a later row for the same order occurrence is alreadySent", async () => {
+    const outcomes = await previewEventRows({
+      workspaceId: "1",
+      destination,
+      rows: [row("first"), row("second")],
+      orderEventDedup: "oncePerOrder",
+    })
+
+    expect(outcomes.map((outcome) => outcome.status)).toEqual([
+      "created",
+      "alreadySent",
+    ])
+    // Nothing is stored in a dry run, so no event id is invented for the holder.
+    expect(outcomes[1]).toEqual({
+      status: "alreadySent",
+      alreadySent: { by: "offline" },
+    })
+  })
 })

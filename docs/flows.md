@@ -78,6 +78,82 @@ time the worker drops a caption or note the resolved channel cannot carry
 channel; the stored message shows the caption as its text. Telegram cuts a caption
 that variables grew past 1024 characters instead of failing the send.
 
+## Text formatting
+
+Authors type message text in WhatsApp's formatting syntax on every channel. One
+parser owns the syntax ([`packages/utils/src/text-formatting.ts`](../packages/utils/src/text-formatting.ts));
+each channel's policy declares what it renders (`textFormatting`) and each
+integration converts the text at send time. Formatting is informational: it never
+blocks publish.
+
+| Style | You type |
+|---|---|
+| bold | `*text*` |
+| italic | `_text_` |
+| strikethrough | `~text~` |
+| inline code | `` `text` `` |
+| monospace | ```` ```text``` ```` (may span lines) |
+| quote | `> text` at the start of a line |
+| bulleted list | `- text` or `* text` at the start of a line |
+| numbered list | `1. text` at the start of a line |
+
+URLs, emails and `{{variables}}` are never formatted, so a marker pair inside one
+stays as typed.
+
+Fields that support it: `sendText.text`, `getUserData.message` and `retryMessage`,
+the `caption` of `sendImage` / `sendVideo`, and the body `text` of
+`whatsappOptionList`, `whatsappCallButton`, `whatsappFlow` and `sendViewCatalog`.
+Card and carousel text, `sendProducts` bodies, headers, footers, button and option
+labels, email content and AI prompts are plain text.
+
+| Channel | `delivery` | Styles rendered (`styles`) | Markers removed (`removedStyles`) |
+|---|---|---|---|
+| whatsapp | native | all eight | none |
+| webchat | rendered (ChatbotX's own widget renders it) | all eight | none |
+| telegram | converted (to HTML) | bold, italic, strikethrough, inline code, monospace, quote | none |
+| messenger | native | bold, italic, strikethrough | inline code, monospace, quote |
+| instagram | native | bold, italic, strikethrough | inline code, monospace, quote |
+| line | converted (padded) | bold, italic, inline code, monospace | quote |
+| tiktok, smtp, zalo, zaloPersonal, threads, api, omnichannel | none (`null`) | text is sent as typed | none |
+
+A style in neither column is sent as typed, markers included. The flow builder's
+preview and the inbox message bubbles show text the way its channel renders it,
+so a member sees what the contact sees (comments stay as typed); in the preview an omnichannel node
+shows only the styles every formatting channel renders (bold and italic) and the
+rest as typed.
+
+What each integration does at send time:
+
+- **Telegram** converts the text to HTML (`integrations/telegram/src/lib/format-text.ts`).
+  Lists stay as typed.
+- **Messenger and Instagram** keep `*bold*`, `_italic_` and `~strike~` (their apps
+  render them), remove the markers of code and code blocks, and remove the `> `
+  quote prefix. Inside code, `*`, `_` and `~` are swapped for look-alikes
+  (`∗`, `ˍ`, `∼`) so the app does not format them. List prefixes stay as typed.
+  Messenger renders only the outermost of nested styles: `*_text_*` shows bold,
+  with the `_` as typed (`nestsStyles: false`).
+- **LINE** needs a space outside each marker for it to take effect, so bold, italic
+  and code markers are padded with spaces. The `> ` quote prefix is removed;
+  strikethrough and list prefixes stay as typed.
+- A channel whose `textFormatting` is `null` sends the text exactly as typed.
+- An omnichannel flow has no channel of its own: the same text reaches each contact
+  on their channel, so the rules above apply per contact.
+
+Further rules:
+
+- LINE keeps single line breaks, because the text is authored line by line.
+- Messenger and Instagram code fences keep the line break after the opening
+  ```` ``` ```` and before the closing one.
+- URLs are literal in the shared parser, so LINE padding cannot break a link.
+
+Agents read the support in `capabilities.get` → `flowSpec.selectedChannelPolicy.textFormatting`
+(`{ delivery, styles, removedStyles, nestsStyles }` or `null`) for the requested channel, and
+`flowSpec.textFormattingByChannel` for every channel, so an omnichannel flow can be
+checked per channel. Both are additive and described in the response schema. The
+CLI (`chatbotx capabilities list`) and the MCP `capabilities_get` tool return them
+too, since both are generated from the public spec; no input changes, because
+agents keep sending a plain `text` string.
+
 ## Button limits and button styles
 
 Each channel's flow policy (`packages/flow-config/src/channel-rules/policies/`) is the
@@ -86,7 +162,7 @@ only place button limits live. `limits.buttonCount` caps a text or media step,
 `getButtonCountLimit(policy, "step" | "card")` is the one reader (publish, builder
 editors, the worker). `limits.buttonLabel` caps the characters of every button and
 quick-reply label. Agents read all three in `capabilities.get` →
-`selectedChannelPolicy.limits` (policy version 6).
+`selectedChannelPolicy.limits` (policy version 7).
 
 | Channel | Step buttons | Card buttons | Label characters |
 |---|---|---|---|

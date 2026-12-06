@@ -538,8 +538,8 @@ class MetaConversionsService extends BaseService {
   /**
    * Set or clear the Events Manager `test_event_code`. While set, the worker
    * sends it with every CAPI event of this integration, so Meta shows the
-   * full payload under Test Events instead of counting the event in
-   * production reporting.
+   * full payload under Test Events. Meta may still use the event for targeting
+   * and ad measurement. Remove the code when testing is done.
    */
   async saveCapiTestEventCode<TChannel extends MetaConversionsChannel>(
     input: SaveCapiTestEventCodeInput<TChannel>,
@@ -564,8 +564,8 @@ class MetaConversionsService extends BaseService {
    *
    * The code is the per-request `testEventCode` and is never stored; only a
    * legacy caller that omits it falls back to the code saved on the integration
-   * (deprecated). Either way a test can never reach live reporting: without a
-   * code nothing is sent.
+   * (deprecated). Without a code nothing is sent. A test code does not prevent
+   * Meta from using the event for targeting or ad measurement.
    *
    * The test customer is the explicit `messagingId` (a page-scoped / IG-scoped
    * user id or a click-to-WhatsApp click id), else the conversation of `contact`

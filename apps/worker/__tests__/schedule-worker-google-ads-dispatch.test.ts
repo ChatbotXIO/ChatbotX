@@ -66,11 +66,9 @@ vi.mock("../src/lib/run-job-with-audit-context", () => ({
 }))
 
 vi.mock("../src/schedule/handlers/conversions", () => ({
-  adsConversionPendingRedrive: vi.fn(),
-  conversionHistoryBackfill: vi.fn(),
-  conversionHousekeeping: vi.fn(),
   conversionsMaintenance: vi.fn(),
-  conversionStatsRollup: vi.fn(),
+  dispatchConversionSchedule: vi.fn(),
+  isConversionScheduleJob: () => false,
 }))
 
 vi.mock("../src/schedule/handlers/google-ads-housekeeping", () => ({

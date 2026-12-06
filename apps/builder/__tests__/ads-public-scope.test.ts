@@ -23,21 +23,20 @@ const adsConversionService = {
   update: vi.fn(),
   toggleEnabled: vi.fn(),
   remove: vi.fn(),
-  getCtwaFunnel: vi.fn(),
-  getCtwaFunnelTimeseries: vi.fn(),
-  getCapiDeliverySummary: vi.fn(),
-  listExportRows: vi.fn(),
-  listAllChannelExportRows: vi.fn(),
-  findWorkspaceEventOrFail: vi.fn(),
   withDuplicateWarnings: vi.fn(async (rule: object) => rule),
   createFromRequest: vi.fn(),
   updateFromRequest: vi.fn(),
   findWorkspaceEventForPublic: vi.fn(),
-  suggestRulesForDestination: vi.fn(async () => []),
-  batchCreate: vi.fn(async () => []),
 }
 
 const testAdsConversionRule = vi.fn()
+const batchCreate = vi.fn(async () => [])
+const getCapiDeliverySummary = vi.fn()
+const getCtwaFunnel = vi.fn()
+const getCtwaFunnelTimeseries = vi.fn()
+const listAllChannelExportRows = vi.fn()
+const listExportRows = vi.fn()
+const suggestRulesForDestination = vi.fn(async () => [])
 const resolveRuleColumns = vi.fn(async () => ({ channel: "messenger" }))
 
 const adsAnalyticsService = {
@@ -92,6 +91,13 @@ vi.mock("@chatbotx.io/business", async () => {
     userQuotaService: { getAccessState },
     quotaEnforcementService: { isAtLimit },
     adsConversionService,
+    batchCreate,
+    getCapiDeliverySummary,
+    getCtwaFunnel,
+    getCtwaFunnelTimeseries,
+    listAllChannelExportRows,
+    listExportRows,
+    suggestRulesForDestination,
     testAdsConversionRule,
     resolveRuleColumns,
     conversionRuleStatSchema: z.object({}).passthrough(),
@@ -320,7 +326,7 @@ describe("real router: Conversions additions to the rules", () => {
       code: "FORBIDDEN",
       message: "Read-only token cannot perform this operation",
     })
-    expect(adsConversionService.batchCreate).not.toHaveBeenCalled()
+    expect(batchCreate).not.toHaveBeenCalled()
     expect(testAdsConversionRule).not.toHaveBeenCalled()
   })
 

@@ -29,8 +29,8 @@ export type RuleValueIssue = (typeof ruleValueIssues)[number]
 /**
  * The first reason a rule's value setup is invalid, or null. The rules come
  * from `adsConversionEventTypeConfig` (event -> allowed value sources) and
- * mirror the `AdsConversionRule` CHECKs: a fixed value iff `valueSource` is
- * `fixed`, a currency iff there is a value source.
+ * mirror the `AdsConversionRule` CHECKs: a value and currency exist iff
+ * `valueSource` is `fixed`.
  */
 export function findRuleValueIssue(
   input: RuleValueInput,
@@ -57,10 +57,10 @@ export function findRuleValueIssue(
   if (valueSource !== "fixed" && input.value !== null) {
     return "valueNotAllowed"
   }
-  if (valueSource === "none") {
-    return input.currency === null ? null : "currencyNotAllowed"
+  if (valueSource === "fixed") {
+    return input.currency === null ? "currencyRequired" : null
   }
-  return input.currency === null ? "currencyRequired" : null
+  return input.currency === null ? null : "currencyNotAllowed"
 }
 
 /** The value and currency a stored event carries; both null when it carries none. */

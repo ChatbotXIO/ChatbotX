@@ -16,6 +16,9 @@ vi.mock("@/lib/log", () => ({
 }))
 
 vi.mock("@/middlewares/auth", () => ({ authMiddleware: {} }))
+vi.mock("@/middlewares/account-token-auth", () => ({
+  accountTokenAuthMiddleware: {},
+}))
 vi.mock("@/middlewares/channel-api-token-auth", () => ({
   channelApiTokenAuthMidddleware: {},
 }))

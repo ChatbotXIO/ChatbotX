@@ -13,7 +13,7 @@ import {
   possibleErrorsOnMutatingMinigame,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
-import { buildMinigamePlayUrl } from "../lib/play-url"
+import { buildMinigameFullPlayUrl, buildMinigamePlayUrl } from "../lib/play-url"
 import {
   createMinigamePublicRequest,
   listMinigamePlayersPublicRequest,
@@ -35,6 +35,7 @@ const tags = ["Minigames"]
 const withPlayUrl = <T extends { id: string }>(minigame: T) => ({
   ...minigame,
   playUrl: buildMinigamePlayUrl(minigame.id),
+  fullPlayUrl: buildMinigameFullPlayUrl(minigame.id),
 })
 
 export const minigamesPublicRouter = {

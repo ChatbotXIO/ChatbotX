@@ -19,8 +19,10 @@ type EditProductProps = {
   product: ProductDetailResource
   /** Null until this product has taken part in a Meta Catalog sync. */
   metaCatalogId: string | null
-  /** The product's shop page for a flow button, with `{{shop_token}}`. */
+  /** The product's shop page for a flow button, short (`{{shop_code:…}}`). */
   publicUrl: string
+  /** The same page in full, with `{{shop_token}}`. */
+  fullPublicUrl: string
 }
 
 function buildDefaultValues(product: ProductDetailResource) {
@@ -35,6 +37,7 @@ export function EditProduct({
   product,
   metaCatalogId,
   publicUrl,
+  fullPublicUrl,
 }: EditProductProps) {
   const t = useTranslations()
   const errorMap = useValidationErrorMap()
@@ -70,6 +73,7 @@ export function EditProduct({
     <ProductStoreProvider workspaceId={workspaceId}>
       <ProductForm
         form={form as UseFormReturn<ProductFormRequest>}
+        fullPublicUrl={fullPublicUrl}
         handleSubmitWithAction={handleSubmitWithAction}
         isEdit
         metaCatalogId={metaCatalogId}

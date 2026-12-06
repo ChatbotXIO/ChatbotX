@@ -988,6 +988,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/connections/{id}/verify",
   },
   {
+    "method": "POST",
+    "operationId": "connectLinks.create",
+    "path": "/v1/connect-links",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinks.get",
+    "path": "/v1/connect-links/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinks.list",
+    "path": "/v1/connect-links",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "connectLinks.revoke",
+    "path": "/v1/connect-links/{id}",
+  },
+  {
     "method": "DELETE",
     "operationId": "connectSessions.cancel",
     "path": "/v1/connect-sessions/{id}",
@@ -4759,6 +4779,41 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "voiceChannels.connectAudioCodes",
+    "path": "/v1/voice-channels/audiocodes",
+  },
+  {
+    "method": "POST",
+    "operationId": "voiceChannels.connectTwilio",
+    "path": "/v1/voice-channels/twilio",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "voiceChannels.disconnect",
+    "path": "/v1/voice-channels/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "voiceChannels.getAudioCodesEndpoint",
+    "path": "/v1/voice-channels/audiocodes/endpoint",
+  },
+  {
+    "method": "GET",
+    "operationId": "voiceChannels.list",
+    "path": "/v1/voice-channels",
+  },
+  {
+    "method": "POST",
+    "operationId": "voiceChannels.listTwilioNumbers",
+    "path": "/v1/voice-channels/twilio/numbers",
+  },
+  {
+    "method": "POST",
+    "operationId": "voiceChannels.regenerateAudioCodesToken",
+    "path": "/v1/voice-channels/audiocodes/token",
+  },
+  {
+    "method": "POST",
     "operationId": "webchats.create",
     "path": "/v1/webchats",
   },
@@ -5053,6 +5108,31 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/members",
   },
   {
+    "method": "POST",
+    "operationId": "workspaces.create",
+    "path": "/v1/workspaces",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "workspaces.delete",
+    "path": "/v1/workspaces/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "workspaces.get",
+    "path": "/v1/workspaces/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "workspaces.list",
+    "path": "/v1/workspaces",
+  },
+  {
+    "method": "PUT",
+    "operationId": "workspaces.rename",
+    "path": "/v1/workspaces/{id}",
+  },
+  {
     "method": "GET",
     "operationId": "workspaceSettings.get",
     "path": "/v1/workspace/settings",
@@ -5128,9 +5208,19 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/zalo-personal/{id}/history-sync",
   },
   {
+    "method": "PUT",
+    "operationId": "zaloPersonal.setProxy",
+    "path": "/v1/zalo-personal/{id}/proxy",
+  },
+  {
     "method": "POST",
     "operationId": "zaloPersonal.startQrLogin",
     "path": "/v1/zalo-personal/qr-logins",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.testProxy",
+    "path": "/v1/zalo-personal/proxy-tests",
   },
 ]
 `;

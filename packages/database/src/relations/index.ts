@@ -1,3 +1,4 @@
+import { accountApiTokenRelations } from "./account-api-token"
 import { adsConversionEventRelations } from "./ads-conversion-event"
 import { adsConversionRuleRelations } from "./ads-conversion-rule"
 import { aiAgentRelations } from "./ai-agent"
@@ -37,6 +38,7 @@ import { commentAutomationEventRelations } from "./comment-automation-event"
 import { commentAutomationMissRelations } from "./comment-automation-miss"
 import { commentAutomationReplyRelations } from "./comment-automation-reply"
 import { commentModerationLogRelations } from "./comment-moderation-log"
+import { connectLinkRelations } from "./connect-link"
 import { connectSessionRelations } from "./connect-session"
 import { connectionRelations } from "./connection"
 import { contactRelations } from "./contact"
@@ -134,6 +136,7 @@ import { integrationSmtpRelations } from "./integration-smtp"
 import { integrationTelegramRelations } from "./integration-telegram"
 import { integrationThreadsRelations } from "./integration-threads"
 import { integrationTiktokRelations } from "./integration-tiktok"
+import { integrationVoiceRelations } from "./integration-voice"
 import { integrationWebchatRelations } from "./integration-webchat"
 import { integrationWhatsappRelations } from "./integration-whatsapp"
 import { integrationZaloRelations } from "./integration-zalo"
@@ -179,6 +182,7 @@ import { savedReplyImageRelations } from "./saved-reply-image"
 import { sequenceRelations } from "./sequence"
 import { sequenceDispatchRelations } from "./sequence-dispatch"
 import { sequenceStepRelations } from "./sequence-step"
+import { shortLinkRelations } from "./short-link"
 import { socialAccountRelations } from "./social-account"
 import { socialPostRelations } from "./social-post"
 import { socialPostFeedRelations } from "./social-post-feed"
@@ -204,6 +208,7 @@ import { triggerStatsRelations } from "./trigger-stats"
 import { userRelations } from "./user"
 import { userDeviceTokenRelations } from "./user-device-token"
 import { userPersistentMenuRelations } from "./user-persistent-menu"
+import { voiceAudioCodesEndpointRelations } from "./voice-audiocodes-endpoint"
 import { webhookRelations } from "./webhook"
 import { webhookExecutionRelations } from "./webhook-execution"
 import { whatsappBusinessAccountRelations } from "./whatsapp-business-account"
@@ -223,6 +228,7 @@ export const relations = {
   ...integrationApiRelations,
   ...contactSyncRelations,
   ...connectionRelations,
+  ...connectLinkRelations,
   ...connectSessionRelations,
   ...adsConversionEventRelations,
   ...metaCapiEventRelations,
@@ -260,6 +266,7 @@ export const relations = {
   ...accountRelations,
   ...userRelations,
   ...workspaceRelations,
+  ...accountApiTokenRelations,
   ...workspaceApiTokenRelations,
   ...workspaceBotMessageUsageRelations,
   ...workspaceDeletionRecordRelations,
@@ -395,6 +402,8 @@ export const relations = {
   ...savedReplyRelations,
   ...savedReplyImageRelations,
   ...integrationTelegramRelations,
+  ...integrationVoiceRelations,
+  ...voiceAudioCodesEndpointRelations,
   ...integrationTiktokRelations,
   ...integrationInstagramRelations,
   ...integrationThreadsRelations,
@@ -433,6 +442,7 @@ export const relations = {
   ...leaderboardRelations,
   ...leaderboardParticipantRelations,
   ...leaderboardAuditLogRelations,
+  ...shortLinkRelations,
   ...workingHoursRelations,
   ...analyticsAgentResponseEventRelations,
   ...pipelineRelations,

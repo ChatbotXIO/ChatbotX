@@ -8,10 +8,7 @@ type ScheduleWorkerProcessor = (job: {
 const state = vi.hoisted(() => ({
   processor: undefined as ScheduleWorkerProcessor | undefined,
   conversionsMaintenance: vi.fn(async () => undefined),
-  conversionStatsRollup: vi.fn(async () => undefined),
-  conversionHousekeeping: vi.fn(async () => undefined),
-  conversionHistoryBackfill: vi.fn(async () => undefined),
-  adsConversionPendingRedrive: vi.fn(async () => undefined),
+  dispatchConversionSchedule: vi.fn(async () => undefined),
 }))
 
 vi.mock("bullmq", () => {
@@ -60,19 +57,23 @@ vi.mock("../src/lib/run-job-with-audit-context", () => ({
 }))
 
 vi.mock("../src/schedule/handlers/conversions", () => ({
-  conversionStatsRollup: state.conversionStatsRollup,
-  conversionHousekeeping: state.conversionHousekeeping,
-  conversionHistoryBackfill: state.conversionHistoryBackfill,
-  adsConversionPendingRedrive: state.adsConversionPendingRedrive,
+  isConversionScheduleJob: (job: { type: string }) =>
+    [
+      "conversionStatsRollup",
+      "conversionHousekeeping",
+      "conversionHistoryBackfill",
+      "adsConversionPendingRedrive",
+    ].includes(job.type),
+  dispatchConversionSchedule: state.dispatchConversionSchedule,
   conversionsMaintenance: state.conversionsMaintenance,
 }))
 
 describe("schedule worker conversions dispatch", () => {
   test.each([
-    ["conversionStatsRollup", state.conversionStatsRollup],
-    ["conversionHousekeeping", state.conversionHousekeeping],
-    ["conversionHistoryBackfill", state.conversionHistoryBackfill],
-    ["adsConversionPendingRedrive", state.adsConversionPendingRedrive],
+    ["conversionStatsRollup", state.dispatchConversionSchedule],
+    ["conversionHousekeeping", state.dispatchConversionSchedule],
+    ["conversionHistoryBackfill", state.dispatchConversionSchedule],
+    ["adsConversionPendingRedrive", state.dispatchConversionSchedule],
     ["metaCapiHousekeeping", state.conversionsMaintenance],
   ])("dispatches %s jobs to their handler only", async (type, handler) => {
     await vi.waitFor(() => expect(state.processor).toBeDefined())
@@ -84,13 +85,13 @@ describe("schedule worker conversions dispatch", () => {
 
     expect(handler).toHaveBeenCalledOnce()
     for (const other of [
-      state.conversionStatsRollup,
-      state.conversionHousekeeping,
-      state.conversionHistoryBackfill,
-      state.adsConversionPendingRedrive,
+      state.dispatchConversionSchedule,
       state.conversionsMaintenance,
     ].filter((candidate) => candidate !== handler)) {
       expect(other).not.toHaveBeenCalled()
+    }
+    if (handler === state.dispatchConversionSchedule) {
+      expect(handler).toHaveBeenCalledWith(type)
     }
   })
 })

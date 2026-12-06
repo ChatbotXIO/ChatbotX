@@ -3,13 +3,13 @@ import {
   coexistService,
   integrationZaloPersonalService,
   withBlockedOwnerGuard,
-  zaloPersonalQrSessionStore,
 } from "@chatbotx.io/business"
 import {
   isZaloPersonalSessionError,
   UPLOAD_DONE_TTL_SECONDS,
   uploadDoneKey,
 } from "@chatbotx.io/integration-zalo-personal"
+import { testZaloAccountProxy } from "@chatbotx.io/integration-zalo-personal/proxy-check"
 import { startZaloListener } from "@chatbotx.io/integration-zalo-personal/runtime"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
@@ -17,19 +17,15 @@ import { channelTypes } from "@chatbotx.io/utils/channel"
 import {
   enqueueIntegrationJob,
   IntegrationJobAction,
-  queueNames,
-  type ZaloPersonalJobData,
 } from "@chatbotx.io/worker-config"
-import type { Job } from "bullmq"
 import { normalizeError } from "universal-error-normalizer"
 import { env } from "../env"
-import { createQueueWorker } from "../lib/create-queue-worker"
 import { logger } from "../lib/logger"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { onShutdown } from "../lib/shutdown"
 import { runZaloPersonalHistorySync } from "./history-sync"
 import { ZaloPersonalListenerSupervisor } from "./listener-supervisor"
-import { abortActiveZaloQrLogins, processZaloPersonalQrLogin } from "./qr-login"
+import { abortActiveZaloQrLogins } from "./qr-login"
 
 const SWEEP_INTERVAL_MS = 20_000
 
@@ -43,34 +39,6 @@ const messageJobId = (zaloUserId: string, msgId: string): string =>
 const toLogData = (data: Record<string, unknown>) => {
   const { err, ...rest } = data
   return err === undefined ? rest : { ...rest, err: normalizeError(err) }
-}
-
-const startQrLoginWorker = () => {
-  createQueueWorker<ZaloPersonalJobData>(
-    queueNames.enum.zaloPersonal,
-    async (job: Job<ZaloPersonalJobData>) => {
-      if (job.data.type !== "qrLogin") {
-        return
-      }
-      const { sessionId } = job.data.data
-      const session = await zaloPersonalQrSessionStore.getById(sessionId)
-      if (!session) {
-        // Expired, or the builder writes to another Redis (REDIS_CACHE_URL).
-        logger.warn({ sessionId }, "Zalo personal QR login session not found")
-        return
-      }
-      await withBlockedOwnerGuard(session.workspaceId, async () => {
-        await runJobWithAuditContext(
-          { workspaceId: session.workspaceId, source: "zaloPersonal:qrLogin" },
-          () => processZaloPersonalQrLogin(sessionId),
-        )
-      })
-    },
-    { concurrency: env.ZALO_PERSONAL_QR_CONCURRENCY },
-  )
-  // Closers run together: this one ends the logins so the queue's own drain
-  // does not wait minutes for a person who will never scan.
-  onShutdown("zalo-personal-qr-logins", abortActiveZaloQrLogins)
 }
 
 const startListenerSupervisor = () => {
@@ -101,6 +69,8 @@ const startListenerSupervisor = () => {
         handlers,
       ),
     isSessionError: isZaloPersonalSessionError,
+    checkProxy: (auth) =>
+      testZaloAccountProxy(auth as Parameters<typeof testZaloAccountProxy>[0]),
     enqueueMessage: async (target, payload) => {
       const data = {
         integrationType: "zaloPersonal",
@@ -186,13 +156,15 @@ const startListenerSupervisor = () => {
 }
 
 /**
- * Starts the `zaloPersonal` QR-login consumer and the listener supervisor.
- * Hosted by the `low` worker process (`low/worker.ts`): both are light,
- * mostly-idle I/O that never competes with latency-sensitive queues.
- * `zalo-personal/worker.ts` still runs them alone when a deployment wants a
- * dedicated process; never load both in one process.
+ * Starts Zalo personal inside the `low` worker process (`low/worker.ts`): the
+ * listener supervisor (the live Zalo sockets, old message sync) and the
+ * shutdown hook of the QR logins, which run as `low` jobs
+ * (`LowJobAction.zaloPersonalQrLogin`). There is no Zalo personal queue or
+ * process of its own; call this once per process.
  */
-export function startZaloPersonalWorker() {
-  startQrLoginWorker()
+export function startZaloPersonal() {
+  // Closers run together: this one ends the logins so the `low` queue's own
+  // drain does not wait minutes for a person who will never scan.
+  onShutdown("zalo-personal-qr-logins", abortActiveZaloQrLogins)
   startListenerSupervisor()
 }

@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   lastListInput: { value: undefined as unknown },
   lastListOptions: { value: undefined as unknown },
   pickNames: { value: {} as Record<string, string> },
+  avatarInboxIds: { value: [] as readonly string[] },
 }))
 
 vi.mock("next-intl", () => ({
@@ -22,6 +23,12 @@ vi.mock("next-intl", () => ({
   useFormatter: () => ({ dateTime: () => "when" }),
 }))
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
+vi.mock("@/features/inboxes/hooks/use-inbox-avatars", () => ({
+  useInboxAvatars: (_workspaceId: string, inboxIds: readonly string[]) => {
+    mocks.avatarInboxIds.value = inboxIds
+    return new Map()
+  },
+}))
 vi.mock("@/hooks/use-debounced-value", () => ({
   useDebouncedValue: (value: string) => value,
 }))
@@ -39,11 +46,13 @@ vi.mock("@/features/conversions/hooks/use-conversions", () => ({
                 destinationKey: "meta:messenger:1",
                 name: "Shop A",
                 channel: "messenger",
+                inboxId: "inbox-1",
               },
               {
                 destinationKey: "meta:messenger:2",
                 name: "Shop B",
                 channel: "messenger",
+                inboxId: "inbox-2",
               },
             ],
           },
@@ -82,8 +91,8 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 const { OverviewDestinationFilter } = await import(
   "@/features/conversions/components/overview-destination-filter"
 )
-const { TechnicalDetails } = await import(
-  "@/features/conversions/components/drawer-technical"
+const { ConnectionFacts } = await import(
+  "@/features/conversions/components/connection-settings"
 )
 const { ConversionsAccessProvider } = await import(
   "@/features/conversions/components/conversions-access-provider"
@@ -119,13 +128,21 @@ describe("Overview destination filter", () => {
   }
   const rows = () => Array.from(document.querySelectorAll("[cmdk-item]"))
 
-  test("picking a destination adds it, picking it again removes it, and every platform is listed", () => {
+  test("picking a destination adds it, picking it again removes it, and only connected Meta destinations are listed", () => {
     const onChange = open([])
     expect(rows()).toHaveLength(2)
     act(() => (rows()[0] as HTMLElement).click())
     expect(onChange).toHaveBeenCalledWith(["meta:messenger:1"])
-    expect(mocks.lastListInput.value).toMatchObject({ sort: "adCustomers" })
-    expect(mocks.lastListInput.value).toMatchObject({ platform: undefined })
+    expect(mocks.lastListInput.value).toMatchObject({
+      sort: "adCustomers",
+      platform: "meta",
+      connected: true,
+    })
+  })
+
+  test("each row reads its page picture by inbox", () => {
+    open([])
+    expect(mocks.avatarInboxIds.value).toEqual(["inbox-1", "inbox-2"])
   })
 
   test("the list is read only while the popover is open", () => {
@@ -174,7 +191,7 @@ describe("Overview destination filter", () => {
   })
 })
 
-describe("Drawer technical details", () => {
+describe("Connection facts (Edit connection)", () => {
   let container: HTMLDivElement
   let root: Root
 
@@ -196,7 +213,7 @@ describe("Drawer technical details", () => {
     act(() => {
       root.render(
         <ConversionsAccessProvider access={makeConversionsAccess()}>
-          <TechnicalDetails
+          <ConnectionFacts
             destination={
               {
                 channel: "messenger",
@@ -204,15 +221,13 @@ describe("Drawer technical details", () => {
                 setup: { classification: "ready", stage: null, steps: [] },
                 details,
               } as unknown as Parameters<
-                typeof TechnicalDetails
+                typeof ConnectionFacts
               >[0]["destination"]
             }
-            onChanged={vi.fn()}
           />
         </ConversionsAccessProvider>,
       )
     })
-    act(() => (container.querySelector("button") as HTMLButtonElement).click())
   }
 
   test("shows the dataset, how it is connected and who changed it last", () => {
@@ -251,19 +266,6 @@ describe("Drawer technical details", () => {
     })
     expect(document.body.textContent).not.toContain(
       "conversions.drawer.technical.editorApi",
-    )
-  })
-
-  test("non-admin members see the reason instead of the dataset and token actions", () => {
-    render({
-      datasetId: "1",
-      connectionMethod: "channelLogin",
-      settingsUpdatedAt: null,
-      lastEditor: null,
-      testModeOn: false,
-    })
-    expect(document.body.textContent).toContain(
-      "conversions.disabled.superAdminRequired",
     )
   })
 })

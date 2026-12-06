@@ -95,6 +95,7 @@ import {
   releaseOwnedThread,
 } from "./handlers/thread-control"
 import { receiveTiktokHighIntentComment } from "./handlers/tiktok-high-intent-comment"
+import { processVoiceCallStarted } from "./handlers/voice-call-started"
 import { runWaitResume } from "./handlers/wait-resume"
 import { handleWhatsappCallEvent } from "./handlers/whatsapp-call"
 import { handleWhatsappCallNativeRecordingFetch } from "./handlers/whatsapp-call-native-recording"
@@ -279,6 +280,10 @@ function startIntegrationWorker() {
             case IntegrationJobAction.incomingMessage:
             case IntegrationJobAction.incomingMessageEcho: {
               await processIncomingMessage(job.data.data)
+              return
+            }
+            case IntegrationJobAction.voiceCallStarted: {
+              await processVoiceCallStarted(job.data.data)
               return
             }
             case IntegrationJobAction.liveVideoStatusChange: {

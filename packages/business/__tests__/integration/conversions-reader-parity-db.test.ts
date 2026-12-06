@@ -84,9 +84,11 @@ const { getManualEvent } = await import(
   "../../src/meta-conversions/manual-event"
 )
 const { retryMetaCapiEvent } = await import("../../src/meta-conversions/retry")
-const { adsConversionService } = await import(
-  "../../src/ads-conversion/service"
-)
+const {
+  findWorkspaceEventOrFail,
+  listRetargetContacts,
+  resolveRetargetSource,
+} = await import("../../src/ads-conversion/event-reads")
 const { resetHistoryReadiness } = await import(
   "../../src/conversions/history-readiness"
 )
@@ -1252,9 +1254,9 @@ describe.skipIf(!databaseUrl)(
         }
         const audience: string[] = []
         let afterId: string | undefined
-        const source = await adsConversionService.resolveRetargetSource()
+        const source = await resolveRetargetSource()
         for (let page = 0; page < 10; page++) {
-          const result = await adsConversionService.listRetargetContacts({
+          const result = await listRetargetContacts({
             ...input,
             afterId,
             limit: 1,
@@ -1285,14 +1287,14 @@ describe.skipIf(!databaseUrl)(
             adId: "ad-legacy",
           })
 
-          const result = await adsConversionService.listRetargetContacts({
+          const result = await listRetargetContacts({
             workspaceId: s.workspaceId,
             segment: "leads",
             adId: "ad-legacy",
             since: new Date("2000-01-01T00:00:00Z"),
             until: new Date("2100-01-01T00:00:00Z"),
             limit: 10,
-            source: await adsConversionService.resolveRetargetSource(),
+            source: await resolveRetargetSource(),
           })
 
           expect(result.rows.map((row) => row.contactId)).toContain(
@@ -1330,7 +1332,7 @@ describe.skipIf(!databaseUrl)(
           wabaId: "waba-1",
           sourceEventId: "src-keep",
         })
-        const live = await adsConversionService.findWorkspaceEventOrFail({
+        const live = await findWorkspaceEventOrFail({
           workspaceId: s.workspaceId,
           id: event?.id ?? "",
         })
@@ -1338,7 +1340,7 @@ describe.skipIf(!databaseUrl)(
           .delete(adsConversionEventModel)
           .where(eq(adsConversionEventModel.id, event?.id ?? ""))
 
-        const archived = await adsConversionService.findWorkspaceEventOrFail({
+        const archived = await findWorkspaceEventOrFail({
           workspaceId: s.workspaceId,
           id: event?.id ?? "",
         })
@@ -1375,7 +1377,7 @@ describe.skipIf(!databaseUrl)(
           .where(eq(conversionEventModel.originId, event?.id ?? ""))
 
         await expect(
-          adsConversionService.findWorkspaceEventOrFail({
+          findWorkspaceEventOrFail({
             workspaceId: s.workspaceId,
             id: event?.id ?? "",
           }),
@@ -1384,7 +1386,7 @@ describe.skipIf(!databaseUrl)(
 
       test("an unknown event id is a 404", async () => {
         await expect(
-          adsConversionService.findWorkspaceEventOrFail({
+          findWorkspaceEventOrFail({
             workspaceId: s.workspaceId,
             id: "1",
           }),

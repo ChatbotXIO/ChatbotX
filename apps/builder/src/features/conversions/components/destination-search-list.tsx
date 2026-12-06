@@ -12,6 +12,9 @@ import {
 import { Check } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
+import { InboxPageAvatar } from "@/features/inboxes/components/inbox-page-avatar"
+import { useInboxAvatars } from "@/features/inboxes/hooks/use-inbox-avatars"
+import { useWorkspaceId } from "@/hooks/routing"
 import type { DestinationOptions } from "../hooks/use-destination-options"
 import { describeDestination } from "../lib/destination-label"
 
@@ -40,7 +43,12 @@ export function DestinationSearchList({
   isDisabled,
 }: DestinationSearchListProps) {
   const t = useTranslations()
+  const workspaceId = useWorkspaceId()
   const { list } = options
+  const avatarByInbox = useInboxAvatars(
+    workspaceId,
+    options.items.flatMap((item) => (item.inboxId ? [item.inboxId] : [])),
+  )
 
   return (
     <Command
@@ -88,6 +96,16 @@ export function DestinationSearchList({
                 onSelect={() => onPick({ key: item.destinationKey, label })}
                 value={item.destinationKey}
               >
+                {item.channel ? (
+                  <InboxPageAvatar
+                    avatar={
+                      item.inboxId
+                        ? (avatarByInbox.get(item.inboxId)?.avatar ?? null)
+                        : null
+                    }
+                    channel={item.channel}
+                  />
+                ) : null}
                 <span className="flex-1 truncate">{label}</span>
                 <Check
                   className={

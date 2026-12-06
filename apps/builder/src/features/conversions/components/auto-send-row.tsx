@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@chatbotx.io/ui/components/ui/dropdown-menu"
 import { Switch } from "@chatbotx.io/ui/components/ui/switch"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
   HistoryIcon,
   MoreHorizontalIcon,
@@ -51,7 +52,18 @@ type AutoSendRowProps = {
   onEdit: () => void
   onTest: () => void
   onDelete: () => void
+  /** False where every row belongs to the same destination, which is named around the list. */
+  showDestination: boolean
+  layout: AutoSendRowLayout
 }
+
+export type AutoSendRowLayout = "cards" | "rows"
+
+/** Cards stand alone on a page; rows sit inside a box that already has a border. */
+const rowLayoutClass = {
+  cards: "rounded-xl border bg-card p-4",
+  rows: "py-3 first:pt-0 last:pb-0",
+} as const satisfies Record<AutoSendRowLayout, string>
 
 const frequencyLabelKey = {
   oncePerDay: "conversions.rule.form.frequency.oncePerDay",
@@ -134,6 +146,8 @@ export function AutoSendRow({
   onEdit,
   onTest,
   onDelete,
+  showDestination,
+  layout,
 }: AutoSendRowProps) {
   const t = useTranslations()
   const format = useFormatter()
@@ -163,9 +177,12 @@ export function AutoSendRow({
   const enabled = wanted ?? rule.enabled
   const detail = triggerNamesOf(rule.trigger, names)
   const events = conversionsEventsPath(workspaceId, { ruleId: rule.id })
+  const destinationLabel = rule.destination
+    ? describeDestinationRef(t, rule.destination)
+    : t("conversions.events.destinationRemoved")
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+    <li className={cn("flex flex-col gap-2", rowLayoutClass[layout])}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <button
@@ -182,9 +199,7 @@ export function AutoSendRow({
           ) : null}
           <span className="text-muted-foreground text-xs">
             {[
-              rule.destination
-                ? describeDestinationRef(t, rule.destination)
-                : t("conversions.events.destinationRemoved"),
+              showDestination ? destinationLabel : null,
               hasFrequency(rule.trigger)
                 ? t(frequencyLabelKey[rule.frequency])
                 : null,

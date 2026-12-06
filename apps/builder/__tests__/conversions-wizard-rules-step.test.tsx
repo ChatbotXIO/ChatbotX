@@ -12,6 +12,10 @@ const mocks = vi.hoisted(() => ({
   executeAsync: vi.fn(),
   bind: vi.fn(),
   onChanged: vi.fn(),
+  ruleDialogProps: null as {
+    onClose: () => void
+    presetDestinationKey?: string
+  } | null,
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   rules: {
@@ -56,6 +60,25 @@ vi.mock("@/features/conversions/actions/rule", () => ({
 vi.mock("@/features/conversions/hooks/use-conversions", () => ({
   useConversionRules: () => mocks.rules.value,
   useDestinationRuleSuggestions: () => mocks.suggestions.value,
+}))
+// The shared rule rows (switch, edit, test, delete) are tested with Sources › Auto send.
+vi.mock("@/features/conversions/components/auto-send-rule-list", () => ({
+  AutoSendRuleList: ({ rules }: { rules: { id: string }[] }) => (
+    <ul data-testid="own-rules">
+      {rules.map((rule) => (
+        <li key={rule.id}>{rule.id}</li>
+      ))}
+    </ul>
+  ),
+}))
+vi.mock("@/features/conversions/components/rule-dialog", () => ({
+  RuleDialog: (props: {
+    onClose: () => void
+    presetDestinationKey?: string
+  }) => {
+    mocks.ruleDialogProps = props
+    return <div data-testid="rule-dialog" />
+  },
 }))
 const { RulesStep } = await import(
   "@/features/conversions/components/wizard-rules-step"
@@ -110,6 +133,7 @@ describe("wizard step 2: rules", () => {
     })
     mocks.rules.value.data = { data: [] }
     mocks.suggestions.value.data = { data: [orderRule, replyRule] }
+    mocks.ruleDialogProps = null
   })
 
   afterEach(() => {
@@ -142,6 +166,21 @@ describe("wizard step 2: rules", () => {
       'conversions.wizard.rules.usedBy:{"count":6}',
     )
     expect(mocks.executeAsync).not.toHaveBeenCalled()
+  })
+
+  test("shows Add rule even without suggestions and opens the existing dialog for this destination", () => {
+    mocks.suggestions.value.data = { data: [] }
+    render()
+
+    expect(button("conversions.destinations.addRule")).toBeDefined()
+    act(() => {
+      button("conversions.destinations.addRule").click()
+    })
+
+    expect(
+      container.querySelector('[data-testid="rule-dialog"]'),
+    ).not.toBeNull()
+    expect(mocks.ruleDialogProps?.presetDestinationKey).toBe("meta:messenger:1")
   })
 
   test("Apply creates one rule on this destination only; an order rule carries no frequency", async () => {
@@ -193,9 +232,17 @@ describe("wizard step 2: rules", () => {
     expect(mocks.executeAsync).toHaveBeenCalledTimes(2)
   })
 
-  test("a rejected rule says so instead of claiming success", async () => {
+  test("a rejected rule shows its specific translated reason instead of claiming success", async () => {
     mocks.executeAsync.mockResolvedValue({
-      data: { results: [{ status: "rejected" }] },
+      data: {
+        results: [
+          {
+            status: "rejected",
+            destinationKey: "meta:messenger:1",
+            error: { code: "currencyNotAllowed" },
+          },
+        ],
+      },
     })
     render()
     await act(async () => {
@@ -203,7 +250,7 @@ describe("wizard step 2: rules", () => {
       await Promise.resolve()
     })
     expect(mocks.toastError).toHaveBeenCalledWith(
-      "conversions.wizard.rules.rejected",
+      "conversions.rule.apply.rejected.currencyNotAllowed",
     )
     expect(mocks.toastSuccess).not.toHaveBeenCalled()
   })
@@ -223,6 +270,7 @@ describe("wizard step 2: rules", () => {
   test("without the conversions permission the buttons are disabled and the reason is shown", () => {
     render({ ...fullAccess, canSend: false, isSuperAdmin: false })
     expect(button("conversions.wizard.rules.applyAll").disabled).toBe(true)
+    expect(button("conversions.destinations.addRule").disabled).toBe(true)
     expect(container.textContent).toContain("conversions.disabled.noPermission")
   })
 
@@ -237,7 +285,7 @@ describe("wizard step 2: rules", () => {
     )
   })
 
-  test("the destination's own rules are listed (matched by its integration), others are not", () => {
+  test("the destination's own rules are listed with their actions (matched by its integration), others are not", () => {
     mocks.rules.value.data = {
       data: [
         {
@@ -260,6 +308,9 @@ describe("wizard step 2: rules", () => {
     }
     mocks.suggestions.value.data = { data: [] }
     render()
-    expect(container.querySelectorAll("section:first-child li")).toHaveLength(1)
+    const own = container.querySelector('[data-testid="own-rules"]')
+    expect(
+      Array.from(own?.querySelectorAll("li") ?? [], (li) => li.textContent),
+    ).toEqual(["r1"])
   })
 })

@@ -60,11 +60,14 @@ const useSecondsLeft = (
  */
 export function ZaloPersonalQrDialog({
   workspaceId,
+  accountId,
   open,
   onOpenChange,
   onConnected,
 }: {
   workspaceId: string
+  /** A re-scan of this account: the login goes through its own proxy. */
+  accountId?: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
   /** After a login connected (a new account or a renewed one). */
@@ -110,8 +113,8 @@ export function ZaloPersonalQrDialog({
 
   const startLogin = useCallback(() => {
     setLoginId(null)
-    start.mutate({ workspaceId })
-  }, [start, workspaceId])
+    start.mutate({ workspaceId, accountId: accountId ?? undefined })
+  }, [start, workspaceId, accountId])
 
   // One login per opening of the dialog.
   useEffect(() => {
@@ -179,7 +182,9 @@ export function ZaloPersonalQrDialog({
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-3">
-          <div className="flex size-56 items-center justify-center rounded-md border bg-white p-2">
+          {/* The QR needs a white box in both themes, so its text gets fixed
+              dark colours: the theme's own are pale in dark mode. */}
+          <div className="flex size-56 items-center justify-center rounded-md border bg-white p-2 text-neutral-900">
             {login?.status === "qr" && login.qrImage ? (
               // biome-ignore lint/performance/noImgElement: a data URL, nothing for next/image to optimize
               <img
@@ -256,22 +261,23 @@ function QrPlaceholder({
   const t = useTranslations()
   if (finishedMessage) {
     return (
-      <p className="text-center text-muted-foreground text-sm">
-        {finishedMessage}
-      </p>
+      <p className="text-center text-neutral-500 text-sm">{finishedMessage}</p>
     )
   }
+  // Scanned: the phone confirms, then the worker logs in and stores the
+  // account, which can take a while, so it reads as work in progress.
   if (status === "scanned") {
     return (
-      <p className="text-center text-sm">
+      <div className="flex flex-col items-center gap-2 text-center text-sm">
+        <Loader2Icon className="animate-spin text-neutral-500" />
         {scannedName
           ? t("zaloPersonal.qr.scannedBy", { name: scannedName })
           : t("zaloPersonal.qr.scanned")}
-      </p>
+      </div>
     )
   }
   return (
-    <div className="flex flex-col items-center gap-2 text-muted-foreground text-sm">
+    <div className="flex flex-col items-center gap-2 text-neutral-500 text-sm">
       <Loader2Icon className="animate-spin" />
       {t("zaloPersonal.qr.preparing")}
     </div>

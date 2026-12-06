@@ -94,6 +94,9 @@ const clearQuickReplyPendingOnFlowEntry = vi.fn(
 const clearQuickReplyChallengeOnTap = vi.fn(
   async (..._args: unknown[]) => undefined,
 )
+const clearVoiceStepChallengeOnTap = vi.fn(
+  async (..._args: unknown[]) => undefined,
+)
 vi.mock("../src/integration/handlers/whatsapp-flow-response", () => ({
   applyWhatsappFlowResponseSideEffects: (...args: unknown[]) =>
     applyWhatsappFlowResponseSideEffects(...args),
@@ -105,6 +108,8 @@ vi.mock("../src/integration/handlers/quick-reply-settings", () => ({
     clearQuickReplyPendingOnFlowEntry(...args),
   clearQuickReplyChallengeOnTap: (...args: unknown[]) =>
     clearQuickReplyChallengeOnTap(...args),
+  clearVoiceStepChallengeOnTap: (...args: unknown[]) =>
+    clearVoiceStepChallengeOnTap(...args),
 }))
 vi.mock("../src/lib/logger", () => ({
   logger: { debug: vi.fn(), error: vi.fn(), warn: vi.fn() },
@@ -521,6 +526,10 @@ describe("flow action target resolution", () => {
     } as never)
 
     expect(clearQuickReplyChallengeOnTap).toHaveBeenCalledOnce()
+    // On a call the same tap also abandons a pending question (T4).
+    expect(clearVoiceStepChallengeOnTap).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: expect.any(String) }),
+    )
   })
 
   test("runFlowPostback advances the flow for a node quick reply", async () => {
@@ -3765,5 +3774,43 @@ describe("poll button taps", () => {
       payload: { type: "poll_list" },
     })
     expect(detectFlowVersion).not.toHaveBeenCalled()
+  })
+})
+
+describe("runStepsAndQuickReplies — instruction text before a Get User Data question", () => {
+  async function runFirstStep(steps: BaseStepSchema[]) {
+    const { flowStepHandlers } = await import(
+      "../src/integration/handlers/step"
+    )
+    const sendText = mockSpy(flowStepHandlers, "sendText").mockResolvedValue({
+      status: "success",
+      result: null,
+    })
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(),
+      details: { steps },
+      startFromStepId: steps[0]?.id,
+    })
+    const [props] = sendText.mock.calls[0] as [
+      { precedesStepQuestion?: boolean },
+    ]
+    sendText.mockRestore()
+    return props
+  }
+
+  test("marks a message step followed by a Get User Data step in the same node", async () => {
+    const props = await runFirstStep([
+      { ...makeStep("sendText"), id: "text" },
+      { ...makeStep("getUserData"), id: "question" },
+    ])
+    expect(props.precedesStepQuestion).toBe(true)
+  })
+
+  test("does not mark a message step with no question after it", async () => {
+    const props = await runFirstStep([
+      { ...makeStep("sendText"), id: "text" },
+      { ...makeStep("sendText"), id: "more" },
+    ])
+    expect(props.precedesStepQuestion).toBe(false)
   })
 })

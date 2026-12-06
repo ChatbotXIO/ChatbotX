@@ -426,7 +426,7 @@ describe("parseConversionEventId", () => {
   })
 })
 
-describe("test sends are marked so they are never counted", () => {
+describe("test sends are marked so ChatbotX excludes them from its statistics", () => {
   test("a test send (manualTest) is a test", () => {
     expect(
       toMetaCapiHistoryRow(

@@ -87,9 +87,7 @@ export function ImportSampleTest({ request }: { request: SampleRequest }) {
         {t("conversions.imports.sample.title")}
       </h4>
       <p className="text-muted-foreground text-xs">
-        {t("conversions.imports.sample.description", {
-          scanned: CONVERSION_IMPORT_SAMPLE_SCAN_ROWS,
-        })}
+        {t("conversions.wizard.test.description")}
       </p>
       <TestCodeField
         channel="either"

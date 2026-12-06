@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
-import type { DestinationSetup } from "@chatbotx.io/business/conversions/setup-vocabulary"
+import {
+  type DestinationSetup,
+  reasonClassification,
+} from "@chatbotx.io/business/conversions/setup-vocabulary"
 import { act, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
@@ -16,9 +19,9 @@ vi.mock("next/link", () => ({
 }))
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
 
-const setup = (reasonCode: string | null) =>
+const setup = (reasonCode: keyof typeof reasonClassification | null) =>
   ({
-    classification: reasonCode ? "needsAttention" : "ready",
+    classification: reasonCode ? reasonClassification[reasonCode] : "ready",
     stage: null,
     steps: [
       {

@@ -12,7 +12,7 @@ export const LEADERBOARD_WELCOME_TEXT =
 
 /**
  * One "Send Message" start node: the welcome text plus a button opening the
- * public leaderboard page (the URL carries `{{leaderboard_view_token}}`, so
+ * public leaderboard page (the short `/lb/{{leaderboard_code:<id>}}` link, so
  * the friend lands on their own personal bar). Same shape as the appointment
  * calendar's default booking flows.
  */

@@ -387,7 +387,7 @@ export const contactConversionModel = pgTable(
  * `(workspaceId, channel, sourceKey)` index went with it, so a late replay would
  * have been sent again as a new event. Written in the same transaction as the
  * event; deleted `CONVERSION_IDEMPOTENCY_KEY_RETENTION_DAYS` after receipt
- * (62 days, the longest an event can be accepted for, plus a margin). `originId`
+ * (92 days: the 62-day maximum event age plus a 30-day margin). `originId`
  * names the `MetaCapiEvent` the key first created (its history row answers a
  * replay); it has no foreign key because that row is pruned first.
  */

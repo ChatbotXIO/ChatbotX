@@ -100,6 +100,13 @@ describe("normalizeContactInboxSourceId", () => {
     expect(normalizeContactInboxSourceId(channel, raw)).toBe(expected)
   })
 
+  test("stores the id as sent for asSent channels, spaces included", () => {
+    expect(normalizeContactInboxSourceId("messenger", " psid-1 ")).toBe(
+      " psid-1 ",
+    )
+    expect(normalizeContactInboxSourceId("messenger", "")).toBe("")
+  })
+
   test("has no source id for omnichannel or a WhatsApp value without digits", () => {
     expect(normalizeContactInboxSourceId("omnichannel", "x")).toBeNull()
     expect(normalizeContactInboxSourceId("whatsapp", "n/a")).toBeNull()
@@ -113,6 +120,7 @@ describe("normalizeContactInboxSourceId", () => {
       }
       const rawById: Partial<Record<string, string>> = {
         whatsapp: identities.phoneE164,
+        voice: identities.phoneE164,
         smtp: identities.email,
       }
       const looked = normalizeContactInboxSourceId(

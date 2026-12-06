@@ -9,6 +9,7 @@ export const apiFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 6000,
   },
+  textFormatting: null,
   supported: [
     stepTypes.enum.sendText,
     stepTypes.enum.sendImage,

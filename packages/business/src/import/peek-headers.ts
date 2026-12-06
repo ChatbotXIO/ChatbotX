@@ -13,6 +13,7 @@ import {
 } from "@chatbotx.io/imports"
 import {
   createImportRowParser,
+  readCsvHeaders,
   readXlsxHeaders,
   XlsxLimitError,
   type XlsxLimits,
@@ -103,7 +104,13 @@ export async function peekImportHeaders(input: PeekInput): Promise<string[]> {
     workspaceId: input.workspaceId,
     fileId: input.fileId,
   })
-  const identity = file ? await readObjectIdentity(file.path) : undefined
+  const identity = file
+    ? await readObjectIdentity({
+        path: file.path,
+        workspaceId: input.workspaceId,
+        fileId: input.fileId,
+      })
+    : undefined
   // No file or no object: the uncached read reports the right refusal.
   if (identity === undefined) {
     return await readUploadedFile(input, readHeaders)
@@ -116,9 +123,13 @@ export async function peekImportHeaders(input: PeekInput): Promise<string[]> {
 }
 
 /** The stored object's version marker from a cheap HEAD; undefined while nothing is uploaded yet. */
-async function readObjectIdentity(path: string): Promise<string | undefined> {
+async function readObjectIdentity(input: {
+  path: string
+  workspaceId: string
+  fileId: string
+}): Promise<string | undefined> {
   try {
-    const head = await uploader.headObject(path)
+    const head = await uploader.headObject(input.path)
     return (
       head.ETag ?? `${head.ContentLength}-${head.LastModified?.getTime() ?? ""}`
     )
@@ -126,7 +137,16 @@ async function readObjectIdentity(path: string): Promise<string | undefined> {
     if (isMissingObjectError(error)) {
       return
     }
-    throw error
+    logger.warn(
+      {
+        err: error,
+        path: input.path,
+        workspaceId: input.workspaceId,
+        fileId: input.fileId,
+      },
+      "import header peek headObject failed, falling back to stream",
+    )
+    return
   }
 }
 
@@ -274,6 +294,13 @@ async function readHeaders(
 ): Promise<string[]> {
   if (format === importFormats.enum.xlsx) {
     return await readXlsxHeaders(stream, limits)
+  }
+  if (format === importFormats.enum.csv) {
+    const headers = await readCsvHeaders(stream)
+    if (headers.length > 0) {
+      // A repeated column name maps to one field, as the row parser's keys always did.
+      return [...new Set(headers)]
+    }
   }
   for await (const row of createImportRowParser(format, stream)) {
     return Object.keys(row)

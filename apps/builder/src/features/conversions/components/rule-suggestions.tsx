@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { useApplyRules } from "../hooks/use-apply-rules"
 import type { useDestinationRuleSuggestions } from "../hooks/use-conversions"
 import { disabledReasonFor } from "../lib/access"
+import { batchRejectionLabelKey } from "../lib/rule-errors"
 import { describeRule, suggestionKey } from "../lib/rule-sentence"
 import { useConversionsAccess } from "./conversions-access-provider"
 import { DisabledReasonHint } from "./disabled-reason-hint"
@@ -41,12 +42,10 @@ export function RuleSuggestions({
 
   // One toast for the whole click, however many suggestions it applied.
   const applySuggestions = async (picked: Suggestion[]) => {
-    const { created, failedTargets, unconnectedTargets } = await applyRules(
-      picked,
-      [destination.destinationKey],
-    )
+    const { created, failedTargets, unconnectedTargets, rejectionCodes } =
+      await applyRules(picked, [destination.destinationKey])
     if (failedTargets.length + unconnectedTargets.length > 0) {
-      toast.error(t("conversions.wizard.rules.rejected"))
+      toast.error(t(batchRejectionLabelKey(rejectionCodes[0])))
     } else if (created > 0) {
       toast.success(t("conversions.wizard.rules.applied"))
     }

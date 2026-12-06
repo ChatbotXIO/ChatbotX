@@ -100,7 +100,7 @@ export function ImportPreviewStep({
       ) : null}
       {(item.countsByReason.offline ?? 0) > 0 ? (
         <p className="text-muted-foreground text-xs">
-          {t("conversions.imports.preview.inStoreNote")}
+          {t("conversions.imports.detail.inStoreNote")}
         </p>
       ) : null}
       <ImportErrorSample errors={item.errorSample} total={item.failedCount} />

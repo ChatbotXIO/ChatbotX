@@ -312,6 +312,7 @@ describe("getOverview", () => {
   test("the destination status counts are mutually exclusive and include Google Ads", async () => {
     mocks.countByClassification.mockResolvedValue([
       { classification: "ready", count: 8, connected: 8 },
+      { classification: "setupNotFinished", count: 1, connected: 1 },
       { classification: "needsAttention", count: 2, connected: 1 },
       { classification: "notConnected", count: 7, connected: 0 },
     ])
@@ -335,13 +336,13 @@ describe("getOverview", () => {
     expect(overview.destinationStatus).toEqual({
       ready: 8,
       needsAttention: 3,
-      setupNotFinished: 0,
+      setupNotFinished: 1,
       waiting: 0,
       notConnected: 7,
       unavailable: 0,
     })
-    // 8 ready + 1 of the 2 that need attention hold a connection, + Google Ads.
-    expect(overview.connectedDestinations).toBe(10)
+    // 8 ready + 1 unfinished setup + 1 needing attention + Google Ads.
+    expect(overview.connectedDestinations).toBe(11)
   })
 
   test("a workspace whose only destination failed its first connect has none connected", async () => {

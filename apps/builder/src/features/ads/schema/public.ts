@@ -67,6 +67,14 @@ const destinationKeyConflict = {
 export const createAdsConversionRulePublicRequest =
   createAdsConversionRuleRequest
     .extend({
+      valueSource: adsConversionRuleValueSourceSchema
+        .optional()
+        .describe(
+          "Where the conversion value comes from: `none`, a `fixed` value, or `orderTotal`. A fixed value requires `value` and `currency`; orderTotal takes both from the order and must omit them.",
+        ),
+      currency: batchRuleDefinition.shape.currency.describe(
+        "ISO 4217 currency such as USD; required only with valueSource fixed. Omit it for none or orderTotal; an order-total rule uses the order's currency.",
+      ),
       channel: adsConversionChannelSchema
         .optional()
         .describe(
@@ -79,7 +87,17 @@ export const createAdsConversionRulePublicRequest =
 export const updateAdsConversionRulePublicRequest =
   updateAdsConversionRuleRequest
     .omit({ id: true })
-    .extend({ destinationKey: destinationKeyField.optional() })
+    .extend({
+      destinationKey: destinationKeyField.optional(),
+      valueSource: adsConversionRuleValueSourceSchema
+        .optional()
+        .describe(
+          "Where the conversion value comes from: `none`, a `fixed` value, or `orderTotal`. Switching away from fixed clears stored value and currency; orderTotal takes both from the order.",
+        ),
+      currency: batchRuleDefinition.shape.currency.describe(
+        "ISO 4217 currency such as USD; required only with valueSource fixed. Omit it for none or orderTotal.",
+      ),
+    })
     .refine(destinationKeyExcludesColumns, destinationKeyConflict)
 
 // Back-compat for the deprecated `ads.toggleRuleStatus` alias — use

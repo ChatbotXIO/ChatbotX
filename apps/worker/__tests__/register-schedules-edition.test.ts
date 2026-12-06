@@ -79,6 +79,29 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   scheduleQueue: new FakeQueue(),
 }))
 
+vi.mock("@chatbotx.io/business/ads-conversion/pending-redrive", () => ({
+  redriveStalePendingAdsConversionEvents: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/history-backfill", () => ({
+  runConversionHistoryBackfill: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/stats-housekeeping", () => ({
+  runConversionHousekeeping: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/stats-rollup", () => ({
+  rollupDirtyConversionDays: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/working-table-prune", () => ({
+  pruneConversionWorkingTables: vi.fn(),
+  pruneIdempotencyKeys: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/import", () => ({
+  importService: { recoverStalledConversionEventImports: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/meta-conversions/housekeeping", () => ({
+  sweepStrandedMetaCapiEvents: vi.fn(),
+}))
+
 vi.mock("../src/env", () => ({ env: envState }))
 
 const { registerSchedules } = await import(

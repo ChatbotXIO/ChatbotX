@@ -21,10 +21,8 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  adsConversionService: {
-    listRetargetContacts: mocks.listRetargetContacts,
-    resolveRetargetSource: mocks.resolveRetargetSource,
-  },
+  listRetargetContacts: mocks.listRetargetContacts,
+  resolveRetargetSource: mocks.resolveRetargetSource,
   buildContext: mocks.buildContext,
   integrationFacebookAdsService: {
     findByWorkspaceIdOrFail: mocks.findByWorkspaceIdOrFail,

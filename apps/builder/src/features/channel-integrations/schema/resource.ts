@@ -37,7 +37,7 @@ export const channelIntegrationResource = z.object({
     .string()
     .nullable()
     .describe(
-      "Events Manager test code; while set, CAPI events go to Test Events, not production.",
+      "Events Manager test code; while set, CAPI events also appear in Test Events. Meta may use them for targeting and ad measurement. Remove the code after testing.",
     ),
   capiDisconnected: z
     .boolean()

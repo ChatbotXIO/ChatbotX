@@ -15,6 +15,7 @@ import type {
 import { BaseService } from "../base.service"
 import { ChatbotXException } from "../errors"
 import { formatUtcDay } from "../lib/date"
+import { logger } from "../logger"
 import { mapWhatsappAutomaticEventPayload } from "./automatic-event"
 import {
   ADS_INTEGRATION_FK_BY_CHANNEL,
@@ -22,30 +23,14 @@ import {
   perChannelIntegrationIds,
 } from "./channel-fields"
 import { recordContactInfoOccurrences } from "./contact-info-evaluator"
-import {
-  getCapiDeliverySummary,
-  getCtwaFunnel,
-  getCtwaFunnelTimeseries,
-} from "./ctwa-analytics"
 import { AdsConversionRuleError } from "./errors"
-import {
-  findWorkspaceEventOrFail,
-  listAllChannelExportRows,
-  listExportRows,
-  listRetargetContacts,
-  resolveRetargetSource,
-} from "./event-reads"
+import { findWorkspaceEventOrFail } from "./event-reads"
 import { adsConversionEventTypeConfig } from "./event-type-config"
 import {
   hasEnabledTriggerRule,
   invalidateHasTriggerRuleCache,
 } from "./has-trigger-rule-cache"
 import { recordOrderOccurrences } from "./order-status-evaluator"
-import {
-  batchCreate,
-  suggestRulesForDestination,
-  suggestRulesForDestinations,
-} from "./rule-batch"
 import { resolveRuleColumns } from "./rule-destination"
 import { ruleTriggerKey } from "./rule-equivalence"
 import {
@@ -95,39 +80,28 @@ const ruleNotFound = () =>
   new ChatbotXException("Ads conversion rule not found", "notFound", 404)
 
 class AdsConversionService extends BaseService {
-  // The fields below only alias free functions. They stay because the builder's public
-  // routes and many suites mock `adsConversionService.<name>`; moving a caller to the
-  // function means changing its mock with it.
   /** Auto send for the `orderStatus` trigger, inside the transaction of the order event. */
-  recordOrderOccurrences = recordOrderOccurrences
+  async recordOrderOccurrences(
+    ...args: Parameters<typeof recordOrderOccurrences>
+  ): ReturnType<typeof recordOrderOccurrences> {
+    try {
+      return await args[0].transaction((tx) =>
+        recordOrderOccurrences(tx, args[1]),
+      )
+    } catch (error) {
+      logger.warn(
+        { err: error, orderId: args[1].order.id },
+        "order conversion evaluation failed; preserving the order write",
+      )
+      return []
+    }
+  }
 
   /** Queues the sends of rows an order transaction stored, once it committed (the pending redrive covers a failure). */
   enqueuePendingConversionEvents = enqueuePendingConversionEvents
 
   /** Auto send for the `contactInfoProvided` trigger, inside the contact write's transaction. */
   recordContactInfoOccurrences = recordContactInfoOccurrences
-
-  getCtwaFunnel = getCtwaFunnel
-
-  getCtwaFunnelTimeseries = getCtwaFunnelTimeseries
-
-  getCapiDeliverySummary = getCapiDeliverySummary
-
-  listExportRows = listExportRows
-
-  findWorkspaceEventOrFail = findWorkspaceEventOrFail
-
-  listAllChannelExportRows = listAllChannelExportRows
-
-  resolveRetargetSource = resolveRetargetSource
-
-  listRetargetContacts = listRetargetContacts
-
-  batchCreate = batchCreate
-
-  suggestRulesForDestination = suggestRulesForDestination
-
-  suggestRulesForDestinations = suggestRulesForDestinations
 
   list(
     input: ListAdsConversionRulesInput,

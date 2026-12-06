@@ -129,6 +129,9 @@ describe("Overview sections", () => {
     expect(hrefs).toContain(
       "/space/ws-1/conversions/destinations?classification=notConnected",
     )
+    expect(hrefs).toContain(
+      "/space/ws-1/conversions/destinations?classification=setupNotFinished",
+    )
   })
 
   test("waiting and unavailable parts appear only when something is in them", () => {
@@ -147,7 +150,7 @@ describe("Overview sections", () => {
 
   test("needs attention asks the server for that classification only and gives each row one fix button", () => {
     mocks.destinations.value.data = page([
-      destination("a", "testModeOn", "turnOffTestMode"),
+      destination("a", "connectFailed", "retryConnect"),
       destination("b", "reconnect", "reconnect"),
     ])
     render(<NeedsAttention total={2} workspaceId="ws-1" />)
@@ -161,7 +164,7 @@ describe("Overview sections", () => {
     expect(buttons[0]?.getAttribute("href")).toBe(
       "/space/ws-1/conversions/destinations?destination=a&step=live",
     )
-    expect(container.textContent).toContain("conversions.fix.turnOffTestMode")
+    expect(container.textContent).toContain("conversions.fix.retryConnect")
     // Only five rows are listed; the rest are behind "View all".
     expect(container.textContent).not.toContain("conversions.overview.viewAll")
   })
@@ -179,28 +182,44 @@ describe("Overview sections", () => {
 
   test("a needs-attention row says the status once and the consequence on its own line, never the same words twice", () => {
     mocks.destinations.value.data = page([
-      destination("a", "testModeOn", "turnOffTestMode"),
+      destination("a", "connectFailed", "retryConnect"),
     ])
     render(<NeedsAttention total={1} workspaceId="ws-1" />)
 
     const lines = Array.from(container.querySelectorAll("li > div > span")).map(
       (line) => line.textContent,
     )
-    expect(lines).toContain("conversions.outcome.testModeOn")
-    expect(lines).toContain("conversions.reasonHelp.testModeOn")
+    expect(lines).toContain("conversions.outcome.connectFailed")
+    expect(lines).toContain("conversions.reasonHelp.connectFailed")
     expect(
-      lines.filter((line) => line?.includes("conversions.outcome.testModeOn")),
+      lines.filter((line) =>
+        line?.includes("conversions.outcome.connectFailed"),
+      ),
     ).toHaveLength(1)
     expect(container.textContent).not.toContain(" · conversions.reasonHelp")
   })
 
   test("needs attention offers View all with the total beyond five", () => {
-    mocks.destinations.value.data = page([
-      destination("a", "testModeOn", "turnOffTestMode"),
-    ])
+    mocks.destinations.value.data = page(
+      [destination("a", "connectFailed", "retryConnect")],
+      "next",
+    )
     render(<NeedsAttention total={9} workspaceId="ws-1" />)
     expect(container.textContent).toContain(
       'conversions.overview.viewAll:{"count":9}',
+    )
+  })
+
+  test("needs attention uses the list cursor when the overview total is unavailable", () => {
+    mocks.destinations.value.data = page(
+      [destination("a", "connectFailed", "retryConnect")],
+      "next",
+    )
+    render(<NeedsAttention total={null} workspaceId="ws-1" />)
+
+    // No count was read, so the page size is not shown as a total.
+    expect(container.textContent).toContain(
+      "conversions.overview.worth.viewAll",
     )
   })
 

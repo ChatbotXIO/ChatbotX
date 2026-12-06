@@ -169,7 +169,7 @@ describe("order status events", () => {
         statuses: [status],
         eventType,
         ...(eventType === "purchase"
-          ? { valueSource: "orderTotal", currency: "USD" }
+          ? { valueSource: "orderTotal", currency: null }
           : {}),
       }),
     ])
@@ -339,7 +339,7 @@ describe("dedup key", () => {
         statuses: ["orderPaid"],
         eventType: "purchase",
         valueSource: "orderTotal",
-        currency: "USD",
+        currency: null,
       }),
     ])
 
@@ -378,7 +378,7 @@ describe("dedup key", () => {
         statuses: ["orderPaid"],
         eventType: "purchase",
         valueSource: "orderTotal",
-        currency: "USD",
+        currency: null,
       }),
     ])
     const concluded = order({ status: "concluded", paymentStatus: "paid" })
@@ -600,7 +600,7 @@ describe("value snapshot", () => {
       statuses: ["orderPaid"],
       eventType: "purchase",
       valueSource,
-      currency: valueSource === "none" ? null : "USD",
+      currency: valueSource === "fixed" ? "USD" : null,
     })
 
   test("orderTotal snapshots the order's total, currency, number and lines", async () => {

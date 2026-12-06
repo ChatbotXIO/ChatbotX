@@ -30,19 +30,19 @@ export const importFieldLabelKey = {
   eventId: "conversions.imports.fields.eventId",
 } as const satisfies Record<ConversionEventImportField, string>
 
-/** One line under a field that says what it is for. */
+/** The fields whose label needs a hint; `customer` covers phone, email and customer ID, shown once. */
 export const importFieldHintKey = {
-  eventTime: "conversions.imports.fieldHints.eventTime",
+  eventTime: null,
   eventName: "conversions.imports.fieldHints.eventName",
   phone: "conversions.imports.fieldHints.customer",
-  email: "conversions.imports.fieldHints.customer",
+  email: null,
   psid: "conversions.imports.fieldHints.psid",
-  value: "conversions.imports.fieldHints.value",
+  value: null,
   currency: "conversions.imports.fieldHints.currency",
   orderNumber: "conversions.imports.fieldHints.orderNumber",
   orderId: "conversions.imports.fieldHints.orderId",
   eventId: "conversions.imports.fieldHints.eventId",
-} as const satisfies Record<ConversionEventImportField, string>
+} as const satisfies Record<ConversionEventImportField, string | null>
 
 export type MappingIssue = "customer" | "time" | "event"
 

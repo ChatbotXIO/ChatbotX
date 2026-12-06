@@ -75,7 +75,7 @@ export type ConversionSetupFixAction = z.infer<
 export const reasonClassification = {
   reconnect: "needsAttention",
   connectFailed: "needsAttention",
-  testModeOn: "needsAttention",
+  testModeOn: "setupNotFinished",
   highFailureRate: "needsAttention",
   testFailed: "needsAttention",
   noSendingSource: "setupNotFinished",

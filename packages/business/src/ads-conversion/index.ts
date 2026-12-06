@@ -6,8 +6,25 @@ export type {
   CtwaFunnelAdRow,
   CtwaFunnelTimeseriesRow,
 } from "./ctwa-analytics"
+export {
+  getCapiDeliverySummary,
+  getCtwaFunnel,
+  getCtwaFunnelTimeseries,
+} from "./ctwa-analytics"
 export * from "./errors"
-export type { BatchRuleResult } from "./rule-batch"
+export {
+  findWorkspaceEventOrFail,
+  listAllChannelExportRows,
+  listExportRows,
+  listRetargetContacts,
+  resolveRetargetSource,
+} from "./event-reads"
+export {
+  type BatchRuleResult,
+  batchCreate,
+  suggestRulesForDestination,
+  suggestRulesForDestinations,
+} from "./rule-batch"
 export * from "./rule-destination"
 export * from "./rule-stats"
 export { supportedRuleTriggerTypes } from "./rule-validation"

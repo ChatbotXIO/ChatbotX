@@ -45,6 +45,8 @@ export const INBOX_IMAGE_SUPPORT: Record<
   omnichannel: { message: 10, comment: 0, privateReply: 0 },
   threads: { message: 0, comment: 0, privateReply: 0 },
   smtp: { message: 10, comment: 0, privateReply: 0 },
+  // A phone call carries no images.
+  voice: { message: 0, comment: 0, privateReply: 0 },
 }
 
 export type InboxImageCheckResult =

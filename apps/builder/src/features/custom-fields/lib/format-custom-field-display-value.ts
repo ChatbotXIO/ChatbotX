@@ -1,6 +1,9 @@
 import type { CustomFieldType } from "@chatbotx.io/database/partials"
 import { canonicalBooleanLiteral } from "@chatbotx.io/utils/custom-field"
-import { formatCustomFieldValueInTimeZone } from "@chatbotx.io/utils/datetime"
+import {
+  type DatetimeDisplayFormatter,
+  formatCustomFieldValueInTimeZone,
+} from "@chatbotx.io/utils/datetime"
 
 type BooleanLabels = { true: string; false: string }
 
@@ -16,7 +19,8 @@ type BooleanLabels = { true: string; false: string }
  *   admin can still see (and fix) the garbage value.
  * - `date` / `datetime`: formatted for display in `timezone` via the same
  *   `formatCustomFieldValueInTimeZone` helper the rest of the app uses —
- *   never a hand-rolled date formatter.
+ *   never a hand-rolled date formatter. `formatDatetime` (optional)
+ *   lets a surface show the workspace clock format; default is unchanged.
  * - every other type: returned as-is.
  */
 export function formatCustomFieldDisplayValue(
@@ -24,6 +28,7 @@ export function formatCustomFieldDisplayValue(
   value: string | null | undefined,
   timezone: string,
   booleanLabels: BooleanLabels,
+  formatDatetime?: DatetimeDisplayFormatter,
 ): string | null | undefined {
   if (type === "boolean") {
     if (!value) {
@@ -40,7 +45,12 @@ export function formatCustomFieldDisplayValue(
   }
 
   if (type === "date" || type === "datetime") {
-    return formatCustomFieldValueInTimeZone(type, value, timezone)
+    return formatCustomFieldValueInTimeZone(
+      type,
+      value,
+      timezone,
+      formatDatetime,
+    )
   }
 
   return value

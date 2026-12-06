@@ -42,7 +42,8 @@ import { processReconnectPublishFanOut } from "../publish-destination/reconnect-
 import { refreshPublishDestinationAvatar } from "../publish-destination/refresh-avatar"
 import { logDeliveryJobFailed } from "../temporary-file/errors"
 import { processTemporaryFileDeliveryJob } from "../temporary-file/process-job"
-import { startZaloPersonalWorker } from "../zalo-personal/start"
+import { runZaloPersonalQrLoginJob } from "../zalo-personal/qr-login"
+import { startZaloPersonal } from "../zalo-personal/start"
 import "../post-publish/register-feed-fetcher"
 
 /**
@@ -137,6 +138,10 @@ async function processLowJob(
             )
             return
           }
+          case LowJobAction.zaloPersonalQrLogin: {
+            await runZaloPersonalQrLoginJob(job, token, jobData.data)
+            return
+          }
           case LowJobAction.liveVideoStatusChange: {
             await runIntegrationJobWithWebhookContext(jobData, () =>
               recordLiveVideoStatusChange(jobData.data),
@@ -197,7 +202,7 @@ async function settleMissedCommentReplay(job: Job<LowJobData>): Promise<void> {
  * (contact relationship snapshots) — non-urgent provider enrichment that must
  * not occupy the integration process — the small, rate-limited
  * `contactInfoCapture` consumer, the composed-post `postPublish` consumer,
- * Zalo personal (the `zaloPersonal` QR-login queue and the live Zalo sockets),
+ * Zalo personal (QR logins as `low` jobs, and the live Zalo sockets),
  * and the `temporaryFileDelivery` consumer (knowledge files streamed to
  * Meta's agent).
  */
@@ -296,10 +301,10 @@ function startLowWorker() {
     { concurrency: POST_PUBLISH_WORKER_CONCURRENCY },
   )
 
-  // Zalo personal: QR logins (each mostly waits on a person scanning) and the
-  // live Zalo sockets. Light I/O that needs an event loop no heavy job blocks,
+  // Zalo personal: the live Zalo sockets and old message sync. QR logins are
+  // `low` jobs (above). Light I/O that needs an event loop no heavy job blocks,
   // which this process gives; sized by ZALO_PERSONAL_* (docs/zalo-personal.md).
-  startZaloPersonalWorker()
+  startZaloPersonal()
 
   // Knowledge files uploaded to Meta's agent: each streams up to 100 MB for up
   // to 10 minutes, so it has its own queue (it never takes a slot of the

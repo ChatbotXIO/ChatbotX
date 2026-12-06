@@ -1,5 +1,6 @@
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import { channelTypes } from "@chatbotx.io/database/partials"
+import { CONTACT_IDENTIFIER_FILTERS } from "@chatbotx.io/utils/contact-identifier"
 import {
   AtSignIcon,
   FingerprintIcon,
@@ -103,7 +104,7 @@ export const scopedIdentityRowsByChannel: Partial<
     {
       key: "sourceUserId",
       icon: FingerprintIcon,
-      labelKey: "fields.channelIdentity.bsuid",
+      labelKey: CONTACT_IDENTIFIER_FILTERS.whatsappBsuid.kind.labelKey,
     },
     {
       key: "sourceUsername",

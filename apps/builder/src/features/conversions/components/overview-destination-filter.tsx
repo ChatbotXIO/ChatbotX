@@ -23,7 +23,12 @@ function FilterList({
   value: string[]
   onChange: (next: string[]) => void
 }) {
-  const options = useDestinationOptions({})
+  // Only the Meta destinations connected to the Conversions API; Google Ads is
+  // chosen with the platform filter.
+  const options = useDestinationOptions({
+    platform: "meta",
+    connectedOnly: true,
+  })
   const chosen = new Set(value)
   const isFull = value.length >= MAX_OVERVIEW_DESTINATIONS
 

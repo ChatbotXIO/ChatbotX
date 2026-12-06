@@ -2,7 +2,6 @@ import {
   lineIntegrationService,
   tenantService,
   userService,
-  workspaceService,
 } from "@chatbotx.io/business"
 import { auditService } from "@chatbotx.io/business/audit"
 import {
@@ -14,7 +13,7 @@ import {
 import type { UserModel } from "@chatbotx.io/database/types"
 import type { LineAuthValue } from "@chatbotx.io/integration-line"
 import { AuthException, SdkException } from "@chatbotx.io/sdk"
-import { resolveConnectOwnerId } from "@/features/channel-connect/lib/resolve-connect-owner"
+import { resolveConnectOwnerIdForCaller } from "@/features/channel-connect/lib/resolve-connect-owner-for-caller"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { integrations } from "@/integration"
 import { logger } from "@/lib/log"
@@ -163,27 +162,6 @@ const assertLineCreatable = async (props: {
   }
 }
 
-/**
- * A workspace-token call (no `user`) acts as the workspace owner; a signed-in
- * user goes through the shared access + quota gate.
- */
-const resolveOwnerId = async (props: {
-  workspaceId: string | undefined
-  user: UserModel | null
-}): Promise<string> => {
-  const { workspaceId, user } = props
-  if (user) {
-    return resolveConnectOwnerId({ workspaceId, user })
-  }
-  if (!workspaceId) {
-    throw new ChatbotXException("Workspace not found", "notFound", 404)
-  }
-  const workspace = await workspaceService.findOrFail({
-    where: { id: workspaceId },
-  })
-  return workspace.ownerId
-}
-
 /** Runs one connect step, mapping its failure to a typed public error. */
 const inStage = async <T>(
   stage: ConnectStage,
@@ -215,7 +193,7 @@ async function connectLineSteps(
 
   const integration = integrations.line
   const hostTenantId = await resolveRequestTenantId()
-  const ownerId = await resolveOwnerId({ workspaceId, user })
+  const ownerId = await resolveConnectOwnerIdForCaller({ workspaceId, user })
   await assertLineCreatable({ workspaceId, ownerId })
   const { auth, bot } = await inStage("credentials", () =>
     integration.runAction("connect", { channelId, channelSecret }),

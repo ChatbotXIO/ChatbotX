@@ -2,6 +2,7 @@
 
 import {
   adsConversionService,
+  batchCreate,
   testAdsConversionRule,
 } from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
@@ -71,7 +72,7 @@ export const batchCreateConversionRulesAction = conversionsActionClient
   .inputSchema(batchCreateAdsConversionRulesPublicRequest)
   .action(
     async ({ bindArgsParsedInputs: [workspaceId], parsedInput, ctx }) => ({
-      results: await adsConversionService.batchCreate(
+      results: await batchCreate(
         { ...parsedInput, workspaceId },
         { kind: "member", userId: ctx.user.id },
       ),

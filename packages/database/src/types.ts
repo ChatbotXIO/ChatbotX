@@ -76,11 +76,14 @@ export type WorkspaceMemberModel =
   typeof schema.workspaceMemberModel.$inferSelect
 export type WorkspaceApiTokenModel =
   typeof schema.workspaceApiTokenModel.$inferSelect
+export type AccountApiTokenModel =
+  typeof schema.accountApiTokenModel.$inferSelect
 export type OAuthClientModel = typeof schema.oauthClientModel.$inferSelect
 export type UserQuotaModel = typeof schema.userQuotaModel.$inferSelect
 export type WorkspaceUsageModel = typeof schema.workspaceUsageModel.$inferSelect
 export type ContactModel = typeof schema.contactModel.$inferSelect
 export type ConnectionModel = typeof schema.connectionModel.$inferSelect
+export type ConnectLinkModel = typeof schema.connectLinkModel.$inferSelect
 export type ConnectSessionModel = typeof schema.connectSessionModel.$inferSelect
 export type ConversationModel = typeof schema.conversationModel.$inferSelect
 export type CouponTopicModel = typeof schema.couponTopicModel.$inferSelect
@@ -137,6 +140,10 @@ export type IntegrationZaloPersonalModel =
   typeof schema.integrationZaloPersonalModel.$inferSelect
 export type IntegrationTelegramModel =
   typeof schema.integrationTelegramModel.$inferSelect
+export type IntegrationVoiceModel =
+  typeof schema.integrationVoiceModel.$inferSelect
+export type VoiceAudioCodesEndpointModel =
+  typeof schema.voiceAudioCodesEndpointModel.$inferSelect
 export type IntegrationTiktokModel =
   typeof schema.integrationTiktokModel.$inferSelect
 export type MessageModel = typeof schema.messageModel.$inferSelect
@@ -316,6 +323,7 @@ export type LeaderboardScoreEventModel =
   typeof schema.leaderboardScoreEventModel.$inferSelect
 export type LeaderboardAuditLogModel =
   typeof schema.leaderboardAuditLogModel.$inferSelect
+export type ShortLinkModel = typeof schema.shortLinkModel.$inferSelect
 export type MagicLinkModel = typeof schema.magicLinkModel.$inferSelect
 export type IntegrationInstagramModel =
   typeof schema.integrationInstagramModel.$inferSelect
@@ -361,6 +369,7 @@ export type InboxWithIntegrations = InboxModel & {
   integrationThreads?: IntegrationThreadsModel | null
   integrationMessenger?: IntegrationMessengerModel | null
   integrationTelegram?: IntegrationTelegramModel | null
+  integrationVoice?: IntegrationVoiceModel | null
   integrationWebchat?: IntegrationWebchatModel | null
   integrationWhatsapp?: IntegrationWhatsappModel | null
   integrationZalo?: IntegrationZaloModel | null

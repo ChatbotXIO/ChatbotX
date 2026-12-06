@@ -280,6 +280,21 @@ export class BroadcastValidationException extends ChatbotXException {
   }
 }
 
+/**
+ * A caller who may not view email, phone or WhatsApp ID tried to send, copy or
+ * change an audience filter that uses them. Its own code, so the app layer can
+ * show a translated message instead of this English text.
+ */
+export class BroadcastRestrictedFilterException extends ChatbotXException {
+  constructor() {
+    super(
+      "This audience filter uses fields you cannot view, so it cannot be sent, copied or changed from your account.",
+      "broadcastRestrictedFilter",
+      403,
+    )
+  }
+}
+
 export const notFoundException = (message: string) =>
   new ChatbotXException(message, "notFound", 404)
 
@@ -372,6 +387,14 @@ export const channelDuplicatedException = () =>
  */
 export const credentialMissingException = (message: string) =>
   new ChatbotXException(message, "credentialMissing")
+
+/** The connect link was revoked, expired, already used, or bound to another session. */
+export const connectLinkUnavailableException = () =>
+  new ChatbotXException(
+    "This connect link is no longer valid.",
+    "connectLinkUnavailable",
+    410,
+  )
 
 /**
  * A connect flow's session (the `ConnectSession` row for Messenger/Instagram,
@@ -719,5 +742,19 @@ export class ImagesNotSupportedOnChannelError extends ChatbotXException {
       channel: props.channel,
       max: props.max,
     }
+  }
+}
+
+/**
+ * A manual (Inbox) or API send into a Voice conversation: a phone call carries
+ * no typed messages. Bot/automation sends are never refused.
+ */
+export class VoiceSendNotSupportedError extends ChatbotXException {
+  constructor() {
+    super(
+      "Messages can't be sent into a voice call",
+      "VOICE_SEND_NOT_SUPPORTED",
+      422,
+    )
   }
 }

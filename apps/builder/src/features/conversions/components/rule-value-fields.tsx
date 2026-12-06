@@ -140,7 +140,7 @@ export function RuleValueFields({
         />
       ) : null}
 
-      {draft.valueSource === "none" ? null : (
+      {draft.valueSource === "fixed" ? (
         <div className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">
             {t("conversions.send.what.currency")}
@@ -153,30 +153,21 @@ export function RuleValueFields({
             value={draft.currency}
           />
         </div>
-      )}
+      ) : null}
 
       {hasFrequency(draft.trigger) ? (
-        <div className="flex flex-col gap-1.5">
-          <Choice
-            disabled={disabled}
-            label={t("conversions.rule.form.frequency.label")}
-            onChange={(frequency) => onChange({ ...draft, frequency })}
-            options={(["oncePerDay", "everyOccurrence"] as const).map(
-              (frequency) => ({
-                value: frequency,
-                label: t(frequencyLabelKey[frequency]),
-              }),
-            )}
-            value={draft.frequency}
-          />
-          <p className="text-muted-foreground text-xs">
-            {t(
-              draft.frequency === "oncePerDay"
-                ? "conversions.rule.form.frequency.oncePerDayHelp"
-                : "conversions.rule.form.frequency.everyOccurrenceHelp",
-            )}
-          </p>
-        </div>
+        <Choice
+          disabled={disabled}
+          label={t("conversions.rule.form.frequency.label")}
+          onChange={(frequency) => onChange({ ...draft, frequency })}
+          options={(["oncePerDay", "everyOccurrence"] as const).map(
+            (frequency) => ({
+              value: frequency,
+              label: t(frequencyLabelKey[frequency]),
+            }),
+          )}
+          value={draft.frequency}
+        />
       ) : null}
     </div>
   )

@@ -41,14 +41,9 @@ export function OtherSourcesSection() {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h2 className="font-semibold text-lg">
-          {t("conversions.sources.other")}
-        </h2>
-        <p className="max-w-prose text-muted-foreground text-sm">
-          {t("conversions.otherSources.description")}
-        </p>
-      </header>
+      <h2 className="font-semibold text-lg">
+        {t("conversions.sources.other")}
+      </h2>
       {isUnknown ? (
         <SectionError
           onRetry={() => overview.refetch()}

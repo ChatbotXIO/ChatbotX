@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act } from "react"
+import { act, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { makeConversionsAccess } from "./helpers/conversions-access"
@@ -36,6 +36,14 @@ vi.mock("next-safe-action/hooks", () => ({
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
 vi.mock("@/features/conversions/actions/event", () => ({
   sendConversionTestEventAction: { bind: mocks.bind },
+}))
+// The popover's content is rendered in place, open or not.
+vi.mock("@chatbotx.io/ui/components/ui/popover", () => ({
+  Popover: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  PopoverTrigger: ({ render }: { render: ReactNode }) => render,
+  PopoverContent: ({ children }: { children: ReactNode }) => (
+    <div>{children}</div>
+  ),
 }))
 vi.mock("@/features/contacts/components/contact-search-combobox", () => ({
   ContactSearchCombobox: ({
@@ -100,11 +108,7 @@ describe("wizard step 3: test send", () => {
     act(() => {
       root.render(
         <ConversionsAccessProvider access={{ ...access, ...overrides }}>
-          <TestStep
-            destination={destination}
-            onChanged={onChanged}
-            onSkip={vi.fn()}
-          />
+          <TestStep destination={destination} onChanged={onChanged} />
         </ConversionsAccessProvider>,
       )
     })
@@ -155,6 +159,10 @@ describe("wizard step 3: test send", () => {
     )
 
     pickContact()
+    // The picker's button now names the chosen customer.
+    expect(container.querySelector("[aria-labelledby]")?.textContent).toContain(
+      "Lan",
+    )
     expect(sendButton().disabled).toBe(true)
     expect(container.textContent).toContain("conversions.wizard.test.needCode")
 
@@ -250,14 +258,7 @@ describe("wizard step 3: test send", () => {
       "conversions.wizard.test.errors.contactNoConversation",
     )
 
-    const change = Array.from(container.querySelectorAll("button")).find(
-      (button) =>
-        button.textContent?.includes("conversions.wizard.test.changeContact"),
-    ) as HTMLButtonElement
-    act(() => change.click())
-    expect(container.querySelector('[role="alert"]')).toBeNull()
-
-    // Re-picking the same customer: Send is still off, and the reason is shown again.
+    // Re-picking the same customer: Send is still off, and the reason stays.
     pickContact()
     expect(sendButton().disabled).toBe(true)
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(

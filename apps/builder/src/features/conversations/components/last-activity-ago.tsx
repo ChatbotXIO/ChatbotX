@@ -1,6 +1,7 @@
 "use client"
 
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { useNow } from "@/hooks/use-now"
 import { type ShortTimeUnit, shortTimeAgo } from "../lib/short-time-ago"
 
@@ -23,14 +24,14 @@ const EXACT_TIME_FORMAT = { dateStyle: "medium", timeStyle: "short" } as const
  */
 export function LastActivityAgo({ at }: { at: Date | string }) {
   const t = useTranslations()
-  const format = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
   const now = useNow()
   const date = new Date(at)
   const age = shortTimeAgo(date, now)
   return (
     <time
       dateTime={date.toISOString()}
-      title={format.dateTime(date, EXACT_TIME_FORMAT)}
+      title={formatDateTime(date, EXACT_TIME_FORMAT)}
     >
       {age.unit === "now"
         ? t("messages.timeAgo.now")

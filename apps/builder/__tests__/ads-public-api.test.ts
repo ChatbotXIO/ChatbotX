@@ -63,6 +63,14 @@ vi.mock("@/features/conversions/lib/rate-limit", () => ({
   assertConversionEventsSendNotRateLimited: assertSendNotRateLimited,
 }))
 
+const getCtwaFunnel = vi.fn()
+const getCtwaFunnelTimeseries = vi.fn()
+const getCapiDeliverySummary = vi.fn()
+const listExportRows = vi.fn()
+const listAllChannelExportRows = vi.fn()
+const suggestRulesForDestination = vi.fn()
+const batchCreate = vi.fn()
+
 const adsConversionService = {
   list: vi.fn(),
   findOrFail: vi.fn(),
@@ -70,12 +78,6 @@ const adsConversionService = {
   update: vi.fn(),
   toggleEnabled: vi.fn(),
   remove: vi.fn(),
-  getCtwaFunnel: vi.fn(),
-  getCtwaFunnelTimeseries: vi.fn(),
-  getCapiDeliverySummary: vi.fn(),
-  listExportRows: vi.fn(),
-  listAllChannelExportRows: vi.fn(),
-  findWorkspaceEventOrFail: vi.fn(),
   withDuplicateWarnings: vi.fn(async (rule: object) => ({
     ...rule,
     duplicateWarnings: [],
@@ -83,8 +85,6 @@ const adsConversionService = {
   createFromRequest: vi.fn(),
   updateFromRequest: vi.fn(),
   findWorkspaceEventForPublic: vi.fn(),
-  suggestRulesForDestination: vi.fn(),
-  batchCreate: vi.fn(),
 }
 
 const testAdsConversionRule = vi.fn()
@@ -169,6 +169,13 @@ vi.mock("@chatbotx.io/business", async () => {
 
   return {
     adsConversionService,
+    batchCreate,
+    getCapiDeliverySummary,
+    getCtwaFunnel,
+    getCtwaFunnelTimeseries,
+    listAllChannelExportRows,
+    listExportRows,
+    suggestRulesForDestination,
     testAdsConversionRule,
     resolveRuleColumns,
     conversionRuleStatSchema: z.object({}).passthrough(),
@@ -432,7 +439,7 @@ describe("GET /v1/ads/funnel", () => {
   const procedure = findProcedure("GET", "/v1/ads/funnel")
 
   test("sources workspaceId from context, not input", async () => {
-    adsConversionService.getCtwaFunnel.mockResolvedValueOnce({
+    getCtwaFunnel.mockResolvedValueOnce({
       totals: { conversations: 0, leads: 0, purchases: 0, revenue: 0 },
       perAd: [],
     })
@@ -442,7 +449,7 @@ describe("GET /v1/ads/funnel", () => {
       input: { since: new Date("2026-01-01"), until: new Date("2026-01-31") },
     })
 
-    expect(adsConversionService.getCtwaFunnel).toHaveBeenCalledWith(
+    expect(getCtwaFunnel).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
   })
@@ -452,7 +459,7 @@ describe("GET /v1/ads/conversions/export", () => {
   const procedure = findProcedure("GET", "/v1/ads/conversions/export")
 
   test("uses listExportRows when allChannels is not set, and sets nextAfterId only on a full page", async () => {
-    adsConversionService.listExportRows.mockResolvedValueOnce([
+    listExportRows.mockResolvedValueOnce([
       { id: "row-1", occurredAt: new Date() },
     ])
 
@@ -466,16 +473,16 @@ describe("GET /v1/ads/conversions/export", () => {
       },
     })
 
-    expect(adsConversionService.listExportRows).toHaveBeenCalledWith(
+    expect(listExportRows).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
-    expect(adsConversionService.listAllChannelExportRows).not.toHaveBeenCalled()
+    expect(listAllChannelExportRows).not.toHaveBeenCalled()
     // Short page (1 row < limit 500) -> no more pages.
     expect(result?.nextAfterId).toBeNull()
   })
 
   test("uses listAllChannelExportRows when allChannels is set", async () => {
-    adsConversionService.listAllChannelExportRows.mockResolvedValueOnce([])
+    listAllChannelExportRows.mockResolvedValueOnce([])
 
     await procedure.handler?.({
       context: { workspace: { id: "workspace-1" } },
@@ -488,10 +495,10 @@ describe("GET /v1/ads/conversions/export", () => {
       },
     })
 
-    expect(adsConversionService.listAllChannelExportRows).toHaveBeenCalledWith(
+    expect(listAllChannelExportRows).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
-    expect(adsConversionService.listExportRows).not.toHaveBeenCalled()
+    expect(listExportRows).not.toHaveBeenCalled()
   })
 })
 
@@ -535,25 +542,28 @@ describe("integrationIds on the public handlers", () => {
   })
 
   test.each([
-    ["GET", "/v1/ads/funnel", "getCtwaFunnel", adsConversionService],
+    ["GET", "/v1/ads/funnel", "getCtwaFunnel", getCtwaFunnel],
     [
       "GET",
       "/v1/ads/funnel/timeseries",
       "getCtwaFunnelTimeseries",
-      adsConversionService,
+      getCtwaFunnelTimeseries,
     ],
-    ["GET", "/v1/ads/analytics/overview", "getOverview", adsAnalyticsService],
+    [
+      "GET",
+      "/v1/ads/analytics/overview",
+      "getOverview",
+      adsAnalyticsService.getOverview,
+    ],
     [
       "GET",
       "/v1/ads/analytics/timeseries",
       "getTimeseries",
-      adsAnalyticsService,
+      adsAnalyticsService.getTimeseries,
     ],
-  ] as const)("%s %s forwards the list to %s with the context workspace", async (method, path, serviceMethod, service) => {
+  ] as const)("%s %s forwards the list to %s with the context workspace", async (method, path, _serviceMethod, service) => {
     const procedure = findProcedure(method, path)
-    ;(service as Record<string, ReturnType<typeof vi.fn>>)[
-      serviceMethod
-    ]?.mockResolvedValueOnce({ totals: {}, perAd: [] })
+    service.mockResolvedValueOnce({ totals: {}, perAd: [] })
 
     await procedure.handler?.({
       context: { workspace: { id: "workspace-1" } },
@@ -567,9 +577,7 @@ describe("integrationIds on the public handlers", () => {
       },
     })
 
-    expect(
-      (service as Record<string, ReturnType<typeof vi.fn>>)[serviceMethod],
-    ).toHaveBeenCalledWith(
+    expect(service).toHaveBeenCalledWith(
       expect.objectContaining({
         workspaceId: "workspace-1",
         channel: "messenger",
@@ -713,16 +721,14 @@ describe("conversion rules: Conversions additions", () => {
       "GET",
       "/v1/ads/conversion-rules/suggestions",
     )
-    adsConversionService.suggestRulesForDestination.mockResolvedValueOnce([])
+    suggestRulesForDestination.mockResolvedValueOnce([])
 
     const result = await procedure.handler?.({
       context: ctx,
       input: { destinationKey: "meta:messenger:9" },
     })
 
-    expect(
-      adsConversionService.suggestRulesForDestination,
-    ).toHaveBeenCalledWith({
+    expect(suggestRulesForDestination).toHaveBeenCalledWith({
       workspaceId: "workspace-1",
       destinationKey: "meta:messenger:9",
     })
@@ -739,7 +745,7 @@ describe("conversion rules: Conversions additions", () => {
         error: { code: "destinationNotFound", message: "x" },
       },
     ]
-    adsConversionService.batchCreate.mockResolvedValueOnce(results)
+    batchCreate.mockResolvedValueOnce(results)
     const rule = {
       eventType: "lead",
       trigger: { type: "contactReplied", firstReplyOnly: true },
@@ -750,7 +756,7 @@ describe("conversion rules: Conversions additions", () => {
       input: { rule, destinationKeys: ["a", "b"] },
     })
 
-    expect(adsConversionService.batchCreate).toHaveBeenCalledWith(
+    expect(batchCreate).toHaveBeenCalledWith(
       { rule, destinationKeys: ["a", "b"], workspaceId: "workspace-1" },
       { kind: "api" },
     )
@@ -870,7 +876,6 @@ describe("conversion rules: request schemas", () => {
         eventType: "purchase",
         trigger: { type: "orderStatus", statuses: ["orderPaid"] },
         valueSource: "orderTotal",
-        currency: "USD",
       }).success,
     ).toBe(true)
     expect(

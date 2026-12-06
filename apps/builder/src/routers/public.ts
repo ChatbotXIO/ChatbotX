@@ -26,6 +26,7 @@ import {
 } from "@/features/channel-integrations/api/public"
 import { channelPostManagementPublicRouter } from "@/features/channel-posts/api/management-public"
 import { channelPostsPublicRouter } from "@/features/channel-posts/api/public"
+import { connectLinksPublicRouter } from "@/features/connect-links/api/public"
 import {
   connectionProvidersPublicRouter,
   connectionsPublicRouter,
@@ -75,6 +76,7 @@ import { messengerChannelsPublicRouter } from "@/features/integration-messenger/
 import { messengerTemplatesPublicRouter } from "@/features/integration-messenger/message-templates/api/public"
 import { smtpIntegrationsPublicRouter } from "@/features/integration-smtp/api/public"
 import { tiktokChannelsPublicRouter } from "@/features/integration-tiktok/api/public"
+import { voicePublicRouter } from "@/features/integration-voice/api/public"
 import { webchatsPublicRouter } from "@/features/integration-webchat/api/public"
 import { whatsappCallingPublicRouter } from "@/features/integration-whatsapp/calling/api/public"
 import { whatsappFlowsPublicRouter } from "@/features/integration-whatsapp/flows/api/public"
@@ -150,6 +152,7 @@ import { whatsappCallsPublicRouter } from "@/features/whatsapp-calls/api/public"
 import { wooCommercePublicRouter } from "@/features/woocommerce/api/public"
 import { workingHoursPublicRouter } from "@/features/working-hours/api/public"
 import { workspaceMembersPublicRouter } from "@/features/workspace-members/api/public"
+import { workspacesPublicRouter } from "@/features/workspaces/api/account-public"
 import { workspaceSettingsPublicRouter } from "@/features/workspaces/api/public"
 
 export const publicRouter = {
@@ -184,6 +187,7 @@ export const publicRouter = {
   commentAutomations: commentAutomationsPublicRouter,
   connectionProviders: connectionProvidersPublicRouter,
   connections: connectionsPublicRouter,
+  connectLinks: connectLinksPublicRouter,
   connectSessions: connectSessionsPublicRouter,
   contactScans: contactScanPublicRouter,
   contactSyncs: contactSyncPublicRouter,
@@ -292,8 +296,10 @@ export const publicRouter = {
   responseSla: responseSlaPublicRouter,
   workingHours: workingHoursPublicRouter,
   workspaceMembers: workspaceMembersPublicRouter,
+  workspaces: workspacesPublicRouter,
   workspaceSettings: workspaceSettingsPublicRouter,
   lineChannels: lineChannelsPublicRouter,
   zaloPersonal: zaloPersonalPublicRouter,
   zaloChannels: zaloChannelsPublicRouter,
+  voiceChannels: voicePublicRouter,
 }

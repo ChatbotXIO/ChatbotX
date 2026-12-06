@@ -25,7 +25,6 @@ import {
 } from "../lib/destination-status"
 import { conversionsEventsPath } from "../lib/event-filters"
 import { BulkConnectBar, BulkSelectCheckbox } from "./bulk-connect-bar"
-import { ConnectExplanation } from "./connect-explanation"
 import { SectionError } from "./section-error"
 
 const NEEDS_ATTENTION_LIMIT = 5
@@ -165,7 +164,7 @@ export function NeedsAttention({
   total,
   workspaceId,
 }: {
-  total: number
+  total: number | null
   workspaceId: string
 }) {
   const t = useTranslations()
@@ -175,6 +174,7 @@ export function NeedsAttention({
     limit: NEEDS_ATTENTION_LIMIT,
   })
   const items = query.data?.pages[0]?.data ?? []
+  const hasMore = Boolean(query.data?.pages[0]?.nextCursor)
 
   if (query.isError) {
     return (
@@ -205,7 +205,7 @@ export function NeedsAttention({
           ))}
         </ul>
       )}
-      {total > NEEDS_ATTENTION_LIMIT ? (
+      {hasMore ? (
         <Button
           className="mt-2"
           nativeButton={false}
@@ -219,7 +219,10 @@ export function NeedsAttention({
           size="sm"
           variant="ghost"
         >
-          {t("conversions.overview.viewAll", { count: total })}
+          {/* Without a count the page size is not a total, so the label names none. */}
+          {total === null
+            ? t("conversions.overview.worth.viewAll")
+            : t("conversions.overview.viewAll", { count: total })}
           <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
         </Button>
       ) : null}
@@ -258,7 +261,6 @@ export function WorthConnecting({ workspaceId }: { workspaceId: string }) {
       <p className="text-muted-foreground text-sm">
         {t("conversions.overview.worth.description")}
       </p>
-      <ConnectExplanation />
       {query.isPending ? (
         <ListSkeleton />
       ) : (

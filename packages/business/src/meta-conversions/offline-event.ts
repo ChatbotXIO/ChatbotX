@@ -16,7 +16,7 @@ import {
 import { ZodError } from "zod"
 import { sumLineAmounts } from "../conversions/decimal"
 import { metaCapiEventPublicId } from "../conversions/history-row"
-import type { AlreadySent } from "../conversions/order-occurrence"
+import type { AlreadySentResult } from "../conversions/order-occurrence"
 import { workspaceService } from "../workspace/service"
 import type { ContactAccessGuard } from "./accessible-contact"
 import {
@@ -79,7 +79,7 @@ export type OfflineEventResult = {
   eventId: string | null
   status: "created" | "replayed" | "rejected" | "alreadySent"
   /** `oncePerOrder`: this order's event was already sent to the destination (by whom, as which event); nothing was stored. */
-  alreadySent?: AlreadySent
+  alreadySent?: AlreadySentResult
   /** `mc_<id>` of the stored event; absent for a refused, dry-run or test-code event. */
   id?: string
   /** False when a retry of this call may create another conversion (no `eventId`, no order identifier). */
@@ -598,8 +598,8 @@ async function createTestSender(
  *   neighbour.
  * - `dryRun` validates everything and reports what would be created, replayed or
  *   refused; it stores and sends nothing and reserves no id.
- * - `testEventCode` sends each valid event to Meta's Test Events only, stores
- *   nothing and never keeps the code.
+ * - `testEventCode` sends each valid event to Meta, also shown in Test events.
+ *   Meta may use it for ad measurement. Stores no event and never keeps the code.
  */
 export async function sendOfflineEvents(
   rawInput: SendOfflineEventsInput,

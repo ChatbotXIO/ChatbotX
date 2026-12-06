@@ -15,8 +15,8 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   invalidate: vi.fn(),
   destination: { data: undefined as unknown },
-  onSingle: { value: null as null | ((key: string) => void) },
   onChosen: { value: null as null | ((chosen: unknown[]) => void) },
+  allowTemplates: { value: null as null | boolean },
 }))
 
 const executeFor = (name: string) => {
@@ -78,27 +78,29 @@ vi.mock("@/features/conversions/hooks/use-conversions", () => ({
 vi.mock("@/features/conversions/hooks/use-sources", () => ({
   useRuleTriggerLabels: () => ({ data: undefined }),
 }))
-vi.mock("@/features/conversions/components/rule-apply-to", () => ({
-  RuleApplyTo: ({
-    onSingleChange,
-    onChosenChange,
-    onModeChange,
+vi.mock("@/features/conversions/components/destination-multi-select", () => ({
+  DestinationMultiSelect: ({
+    value,
+    onChange,
   }: {
-    onSingleChange: (key: string) => void
-    onChosenChange: (chosen: unknown[]) => void
-    onModeChange: (mode: "this" | "choose") => void
+    value: { key: string; label: string }[]
+    onChange: (chosen: unknown[]) => void
   }) => {
-    mocks.onSingle.value = onSingleChange
-    mocks.onChosen.value = onChosenChange
+    mocks.onChosen.value = onChange
     return (
-      <button onClick={() => onModeChange("choose")} type="button">
-        choose mode
-      </button>
+      <ul data-testid="chosen">
+        {value.map(({ key, label }) => (
+          <li key={key}>{label}</li>
+        ))}
+      </ul>
     )
   },
 }))
 vi.mock("@/features/conversions/components/rule-trigger-fields", () => ({
-  RuleTriggerFields: () => <div>trigger fields</div>,
+  RuleTriggerFields: ({ allowTemplates }: { allowTemplates: boolean }) => {
+    mocks.allowTemplates.value = allowTemplates
+    return <div>trigger fields</div>
+  },
 }))
 vi.mock("@/features/conversions/components/rule-value-fields", () => ({
   RuleValueFields: () => <div>value fields</div>,
@@ -145,6 +147,9 @@ describe("the Auto send rule dialog", () => {
     mocks.calls = []
     mocks.execute.clear()
     mocks.destination.data = {
+      destinationKey: "meta:messenger:1",
+      kind: "messengerPage",
+      platform: "meta",
       channel: "messenger",
       integrationId: "201",
       name: "Shop A",
@@ -183,6 +188,29 @@ describe("the Auto send rule dialog", () => {
         valueSource: "orderTotal",
       }),
     )
+  })
+
+  test("a rule opened from a destination starts on it, named in the one destination field", () => {
+    render({ presetDestinationKey: "meta:messenger:1" })
+
+    expect(
+      container.querySelector("[data-testid=chosen]")?.textContent,
+    ).toContain("Shop A")
+    expect(mocks.allowTemplates.value).toBe(true)
+  })
+
+  test("one destination picked in the field is created at once, never reviewed", () => {
+    render()
+    act(() =>
+      mocks.onChosen.value?.([{ key: "meta:messenger:1", label: "Shop A" }]),
+    )
+
+    act(() => named("actions.create").click())
+
+    expect(executeFor("create")).toHaveBeenCalledWith(
+      expect.objectContaining({ destinationKey: "meta:messenger:1" }),
+    )
+    expect(executeFor("batch")).not.toHaveBeenCalled()
   })
 
   test("nothing can be created before a destination is picked", () => {
@@ -255,7 +283,6 @@ describe("the Auto send rule dialog", () => {
 
   test("several destinations are reviewed first: nothing is created until the confirm", () => {
     render()
-    act(() => named("choose mode").click())
     act(() =>
       mocks.onChosen.value?.([
         { key: "meta:messenger:1", label: "Shop A" },
@@ -263,6 +290,7 @@ describe("the Auto send rule dialog", () => {
       ]),
     )
 
+    expect(mocks.allowTemplates.value).toBe(false)
     act(() => named("conversions.rule.apply.review").click())
 
     expect(executeFor("batch")).toHaveBeenCalledWith({
@@ -275,9 +303,11 @@ describe("the Auto send rule dialog", () => {
 
   test("the review names every destination by the name it was picked with", () => {
     render()
-    act(() => named("choose mode").click())
     act(() =>
-      mocks.onChosen.value?.([{ key: "meta:messenger:1", label: "Shop A" }]),
+      mocks.onChosen.value?.([
+        { key: "meta:messenger:1", label: "Shop A" },
+        { key: "meta:messenger:2", label: "Shop B" },
+      ]),
     )
     act(() => named("conversions.rule.apply.review").click())
     act(() =>

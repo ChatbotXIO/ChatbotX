@@ -129,7 +129,7 @@ describe("deriveSetupState reason codes", () => {
       "testModeOn",
       { capiTestEventCode: "TEST1", lastSentAt: daysAgo(1) },
       ["testModeOn"],
-      "needsAttention",
+      "setupNotFinished",
     ],
     [
       "highFailureRate",
@@ -194,12 +194,38 @@ describe("deriveSetupState reason codes", () => {
 describe("deriveSetupState precedence and stage", () => {
   test("needs attention outranks an unfinished setup, which outranks waiting", () => {
     expect(
-      deriveSetupState(row({ enabledRules: 0, capiTestEventCode: "T" }))
-        .classification,
+      deriveSetupState(
+        row({
+          enabledRules: 0,
+          capiTestEventCode: "T",
+          attempts24h: 20,
+          failures24h: 4,
+        }),
+      ).classification,
     ).toBe("needsAttention")
     expect(deriveSetupState(row({ enabledRules: 0 })).classification).toBe(
       "setupNotFinished",
     )
+  })
+
+  test("test mode stays visible as unfinished setup until its code is cleared", () => {
+    const state = deriveSetupState(
+      row({ capiTestEventCode: "TEST1", lastSentAt: daysAgo(1) }),
+    )
+    expect(state.classification).toBe("setupNotFinished")
+    expect(state.stage).toBe("live")
+    expect(state.steps.find((step) => step.key === "live")).toMatchObject({
+      status: "actionNeeded",
+      reasonCode: "testModeOn",
+      fixAction: "turnOffTestMode",
+    })
+    expect(
+      deriveSetupState(row({ capiTestEventCode: "", lastSentAt: daysAgo(1) }))
+        .classification,
+    ).toBe("ready")
+    expect(
+      deriveSetupState(row({ capiTestEventCode: "TEST1" })).classification,
+    ).toBe("setupNotFinished")
   })
 
   test("a flow or manual event is a sending source without a rule", () => {

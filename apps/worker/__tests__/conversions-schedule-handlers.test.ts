@@ -52,30 +52,26 @@ const handlers = await import("../src/schedule/handlers/conversions")
 
 const cases = [
   {
-    name: "conversionStatsRollup",
+    jobType: "conversionStatsRollup",
     lock: "schedule:conversion-stats-rollup",
-    run: handlers.conversionStatsRollup,
     service: mocks.rollup,
   },
   {
-    name: "conversionHousekeeping",
+    jobType: "conversionHousekeeping",
     lock: "schedule:conversion-housekeeping",
-    run: handlers.conversionHousekeeping,
     service: mocks.housekeeping,
   },
   {
-    name: "conversionHistoryBackfill",
+    jobType: "conversionHistoryBackfill",
     lock: "schedule:conversion-history-backfill",
-    run: handlers.conversionHistoryBackfill,
     service: mocks.backfill,
   },
   {
-    name: "adsConversionPendingRedrive",
+    jobType: "adsConversionPendingRedrive",
     lock: "schedule:ads-conversion-pending-redrive",
-    run: handlers.adsConversionPendingRedrive,
     service: mocks.redrive,
   },
-]
+] as const
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -84,11 +80,11 @@ beforeEach(() => {
   )
 })
 
-describe.each(cases)("$name handler", ({ lock, run, service }) => {
+describe.each(cases)("$jobType handler", ({ jobType, lock, service }) => {
   test("runs its service under its own exclusive lock", async () => {
     service.mockResolvedValue(undefined)
 
-    await run()
+    await handlers.dispatchConversionSchedule(jobType)
 
     expect(service).toHaveBeenCalledOnce()
     expect(mocks.runExclusive).toHaveBeenCalledWith(

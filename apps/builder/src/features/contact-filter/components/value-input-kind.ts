@@ -2,18 +2,22 @@ import {
   type FormFieldType,
   formFieldTypes,
 } from "@chatbotx.io/database/partials"
-import type {
-  CustomFieldValueInputConfig,
-  CustomFieldValueInputKind,
-} from "./custom-field-filter-config"
+import type { CustomFieldValueInputKind } from "./custom-field-filter-config"
 
 export type ValueInputKind =
   | CustomFieldValueInputKind
   | "select"
   | "multiSelect"
+  | "textList"
+
+/** The input a field resolves to, whichever filter family (custom, static, ...) decided it. */
+export type ResolvedValueInput = {
+  kind: ValueInputKind
+  defaultValue: string | string[]
+}
 
 export const resolveValueInputKind = (
-  input: CustomFieldValueInputConfig | undefined,
+  input: ResolvedValueInput | undefined,
   valueType: FormFieldType | null,
 ): ValueInputKind => {
   if (input) {

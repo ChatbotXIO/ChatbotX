@@ -54,10 +54,8 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  adsConversionService: {
-    listExportRows: mockListExportRows,
-    listAllChannelExportRows: mockListAllChannelExportRows,
-  },
+  listExportRows: mockListExportRows,
+  listAllChannelExportRows: mockListAllChannelExportRows,
 }))
 
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
@@ -251,7 +249,7 @@ describe("ads analytics export route", () => {
       adId: undefined,
       integrationWhatsappId: "1234567890123",
       // The route no longer resolves a `channel` default itself — that
-      // query-scoping rule now lives in `adsConversionService.listExportRows`
+      // query-scoping rule now lives in `listExportRows`
       // (single source of truth, shared with the public API). Passing
       // `channel: undefined` here is still WhatsApp-scoped end to end: the
       // service defaults to whatsapp only when BOTH `channel` and every

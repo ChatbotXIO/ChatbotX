@@ -724,6 +724,10 @@
       "title": "TikTok",
       "description": "Voi sisältää kampanjoita, ja lähetys toimitetaan vain käyttäjille, jotka lähettivät botillesi viestin viimeisten 24 tunnin aikana. TikTok-joukkolähetykset tukevat vain tekstiä ja kuvia."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Henkilökohtainen",
+      "description": "Käytä tätä viestityyppiä, jos haluat lähettää joukkoviestin Zalo Henkilökohtainen -yhteyshenkilöillesi."
+    },
     "flowType": {
       "flow": {
         "title": "Flow",
@@ -887,7 +891,9 @@
         "undo": "Kumoa",
         "error": "Tätä lähetystä ei voi enää muuttaa"
       }
-    }
+    },
+    "restrictedFilterNote": "Tämä yleisö käyttää ehtoja, joita sinulla ei ole oikeutta nähdä, joten et voi tallentaa tai lähettää sitä. Pyydä työtilan ylläpitäjää muuttamaan se.",
+    "receiversUnavailable": "Määrä ei ole saatavilla"
   },
   "commentAutomation": {
     "stats": {
@@ -1206,7 +1212,6 @@
     },
     "fieldGroups": {
       "opportunity": "Myyntimahdollisuus",
-      "instagram": "Instagram",
       "analytics": "Analytiikka",
       "facebookInstagramComment": "Facebook-/Instagram-kommentti",
       "broadcastWhatsapp": "Joukkolähetys (WhatsApp)",
@@ -1283,6 +1288,31 @@
         "has": "On",
         "hasNo": "Ei ole"
       }
+    },
+    "moreValues": "+{count} lisää",
+    "valueExample": "esim. {example}",
+    "textList": {
+      "label": "Tunnisteluettelo",
+      "placeholder": "Liitä tunnisteet, yksi per rivi tai pilkuilla erotettuina",
+      "placeholderLines": "Liitä tunnisteet, yksi per rivi",
+      "count": "{count, plural, one {# tunniste} other {# tunnistetta}}",
+      "duplicates": "{count, plural, one {# kaksoiskappale poistettu} other {# kaksoiskappaletta poistettu}}",
+      "invalid": "{count, plural, one {# virheellinen} other {# virheellistä}}",
+      "invalidValues": "Virheelliset: {values}",
+      "overLimit": "Liian monta tunnistetta. Raja on {max} ehtoa kohden; poista {extra} tallentaaksesi.",
+      "clearAll": "Tyhjennä kaikki"
+    },
+    "identifier": {
+      "negativeHint": "Myös yhteystiedot, joilla ei ole kenttää {field}, täsmäävät."
+    },
+    "exactMatch": {
+      "invalid": "Virheellinen {field}.",
+      "variablesNotAllowed": "Muuttujia voi käyttää vain kulun Ehto-vaiheessa.",
+      "tooLong": "Liian pitkä. Raja on {max} merkkiä."
+    },
+    "restricted": {
+      "value": "Piilotettu",
+      "label": "Sinulla ei ole oikeutta nähdä tai muuttaa tätä ehtoa."
     }
   },
   "fields": {
@@ -1690,10 +1720,10 @@
       "label": "Yhteystiedon tunnus"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (sivukohtainen tunnus)",
+      "igsid": "IGSID (Instagram-kohtainen tunnus)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (yrityskohtainen käyttäjätunnus)",
       "zaloUserId": "Zalo-käyttäjätunnus",
       "telegramChatId": "Telegram-keskustelutunnus",
       "tiktokUserId": "TikTok-käyttäjätunnus",
@@ -2172,6 +2202,14 @@
     "thisMonth": {
       "label": "Tämä kuukausi"
     },
+    "timeDisplayFormat": {
+      "description": "Miten kellonajat näkyvät jäsenille Saapuneet-näkymässä.",
+      "label": "Aikamuoto",
+      "options": {
+        "24-hour": "24 tuntia",
+        "12-hour": "12 tuntia"
+      }
+    },
     "timezone": {
       "description": "Yhteystiedoille määritetään tämä aikavyöhyke, kun yhteystiedon aikavyöhykettä ei tunneta.",
       "label": "Aikavyöhyke"
@@ -2342,7 +2380,7 @@
       "conversions": "Conversions",
       "triggersDescription": "Luo, muokkaa ja poista käynnistimiä.",
       "webhooksDescription": "Luo, muokkaa ja poista webhookeja.",
-      "conversionsDescription": "Lähetä, tuo ja automatisoi konversioita mainosalustoille. Analytiikka-oikeudella olevat jäsenet voivat myös katsoa niitä."
+      "conversionsDescription": "Lähetä, tuo ja automatisoi konversioita. Analytiikka-oikeuden omaavat jäsenet voivat katsella niitä."
     },
     "member": {
       "label": "Jäsen"
@@ -3115,6 +3153,10 @@
       "setMessengerUserPersistentMenu": "Aseta käyttäjän pysyvä valikko",
       "enableMessengerComposer": "Ota Messengerin kirjoituskenttä käyttöön",
       "disableMessengerComposer": "Poista Messengerin kirjoituskenttä käytöstä",
+      "voice": "Ääni",
+      "voiceHangUp": "Lopeta puhelu",
+      "voiceTransferCall": "Siirrä puhelu",
+      "voiceTransferCallHint": "Puhelu siirretään tähän numeroon. Tämän toiminnon jälkeen puhelussa ei sanota mitään.",
       "setMessengerPersona": "Aseta persoona",
       "updateMessengerContactData": "Päivitä yhteystiedot",
       "sendAudio": "Lähetä ääni",
@@ -3565,6 +3607,9 @@
         "inboxMismatch": "Tämä julkaisu kuuluu toiseen saapuneet-kansioon"
       },
       "noMatch": "Haulla ei löytynyt julkaisuja."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4487,6 +4532,56 @@
         "duplicate": "Kaksoisvalinta"
       },
       "progressLabel": "Edistyminen"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Syötä Account SID ja Auth Token Twilio Consolesta ja valitse sitten yhdistettävät numerot. Jokaisesta numerosta tulee oma Voice-saapuneet-kansio.",
+      "loadNumbers": "Lataa numerot",
+      "numbersLabel": "Puhelinnumerot",
+      "noNumbers": "Tältä Twilio-tililtä ei löytynyt puhelinnumeroita.",
+      "alreadyConnected": "Jo yhdistetty",
+      "notVoiceCapable": "Tämä numero ei voi vastaanottaa puheluita.",
+      "inUseWarning": "Tällä hetkellä käytössä: {url}. Yhdistäminen korvaa sen; yhteyden katkaiseminen palauttaa sen.",
+      "defaultReplyNote": "Puhelut suorittavat Oletusvastaus-kulkusi (Asetukset → Yleiset). Rakenna se Voice-kanavalla.",
+      "authFailed": "Twilio hylkäsi Account SID:n tai Auth Tokenin.",
+      "channelHidden": "Voice ei ole käytettävissä tässä työtilassa.",
+      "phoneNumber": "Puhelinnumero",
+      "done": "Valmis",
+      "status": {
+        "connected": "Yhdistetty",
+        "duplicated": "Jo yhdistetty",
+        "failed": "Epäonnistui"
+      },
+      "trunkNotSupported": "Tämä numero reititetään SIP-trunkin kautta. Irrota se trunkista Twiliossa, jotta voit yhdistää sen.",
+      "reason": {
+        "notFound": "Numeroa ei löytynyt tältä Twilio-tililtä.",
+        "notVoiceCapable": "Tämä numero ei voi vastaanottaa puheluita.",
+        "trunkAttached": "Reititetään SIP-trunkin kautta. Irrota se ensin trunkista Twiliossa.",
+        "duplicated": "Jo yhdistetty tässä tai toisessa työtilassa.",
+        "unknown": "Jokin meni pieleen. Yritä uudelleen."
+      },
+      "providerLabel": "Palveluntarjoaja",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Syötä puhelinnumerot, joihin soittajat soittavat (bottiisi ohjatut LiveHub-numerot), kansainvälisessä muodossa. Jokaisesta numerosta tulee oma Voice-postilaatikkonsa.",
+      "phoneNumbersLabel": "Puhelinnumerot",
+      "addNumber": "Lisää numero",
+      "removeNumber": "Poista numero",
+      "invalidPhoneNumber": "Käytä kansainvälistä muotoa, esimerkiksi +15551234567.",
+      "botUrlLabel": "Botin URL",
+      "tokenLabel": "Suojaustunnus",
+      "tokenShownOnce": "Kopioi tämä tunnus nyt. Se näytetään vain kerran, eikä sitä voi lukea uudelleen.",
+      "tokenPrefixInfo": "Nykyinen tunnus alkaa merkeillä {prefix}",
+      "tokenRegenerated": "Uusi tunnus luotu.",
+      "regenerateTitle": "Luodaanko tunnus uudelleen?",
+      "regenerateWarning": "Nykyinen tunnus lakkaa toimimasta heti. Päivitä se LiveHubissa, tai puhelut epäonnistuvat.",
+      "endpointTitle": "LiveHub-yhteys",
+      "stepsTitle": "LiveHubin määritys",
+      "liveHubStep1": "Avaa Bot connections ja valitse Add.",
+      "liveHubStep2": "Valitse \"AudioCodes Bot API\" ja HTTP-tila.",
+      "liveHubStep3": "Liitä botin URL ja yllä oleva suojaustunnus.",
+      "liveHubStep4": "Ohjaa numerosi tälle botille. DTMF ei vaadi asetusta."
     }
   },
   "workspace": {
@@ -4756,6 +4851,7 @@
     },
     "savedReplyTextOrImageRequired": "Lisää tekstiä tai vähintään yksi kuva",
     "imagesNotSupportedOnChannel": "{channel} ei voi lähettää kuvia tässä keskustelussa",
+    "voiceComposerDisabled": "Puhelun aikana ei voi lähettää viestejä.",
     "tooManyImagesOnChannel": "{channel} voi lähettää enintään {max} kuvaa tässä keskustelussa",
     "savedReplyImagesRemoved": "Kuvat, joita ei voi lähettää täällä, poistettiin",
     "onlyImagesAllowed": "Vain kuvia voi lisätä",
@@ -5846,7 +5942,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Skannaa uusi QR-koodi.",
-      "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos)."
+      "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos).",
+      "proxyUnreachable": "Tämän kanavan välityspalvelin lakkasi toimimasta, joten viestit pysähtyivät. Korjaa välityspalvelin jatkaaksesi."
     },
     "errors": {
       "generic": "Jokin meni vikaan. Yritä uudelleen."
@@ -5908,7 +6005,7 @@
       "startAgain": "Synkronoi uudelleen",
       "stop": "Lopeta synkronointi",
       "close": "Sulje",
-      "started": "Vanhojen viestien synkronointi aloitettu",
+      "started": "Viestien synkronointi aloitettu. Pidä Zalo-sovellus aina auki, jotta yhteys säilyy",
       "stopped": "Vanhojen viestien synkronointi lopetettu",
       "counts": "{contacts} yhteystietoa ja {messages} viestiä tuotu",
       "status": {
@@ -5927,6 +6024,42 @@
         "timeout": "Puhelin ei vastannut ajoissa. Avaa Zalo-sovellus ja yritä uudelleen.",
         "transfer": "Puhelin ei voinut lähettää viestejä. Yritä uudelleen."
       }
+    },
+    "proxy": {
+      "open": "Välityspalvelin",
+      "fix": "Korjaa välityspalvelin",
+      "title": "Tämän Zalo-tilin välityspalvelin",
+      "description": "Kaikki, mitä tämä kanava tekee Zalossa, kulkee tämän välityspalvelimen kautta: viestien vastaanotto ja lähetys, vanhojen viestien synkronointi, haut ja kaveripyynnöt. Käytä Vietnamissa olevaa välityspalvelinta.",
+      "current": "Nykyinen välityspalvelin: {address}",
+      "none": "Ei välityspalvelinta: kanava käyttää palvelimen osoitetta.",
+      "rowLabel": "Välityspalvelin: {address}",
+      "rowNone": "Ei välityspalvelinta",
+      "urlLabel": "Välityspalvelimen osoite",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testaa",
+      "save": "Tallenna",
+      "remove": "Poista välityspalvelin",
+      "removed": "Välityspalvelin poistettu",
+      "saved": "Välityspalvelin tallennettu",
+      "testOk": "Zaloon saadaan yhteys tämän välityspalvelimen kautta ({ms} ms).",
+      "testFirst": "Testaa välityspalvelin ennen tallennusta.",
+      "needsRescan": "Zalo kirjasi tilin ulos osoitteen vaihduttua. Skannaa QR-koodi uudelleen.",
+      "reasons": {
+        "invalidUrl": "Virheellinen välityspalvelimen osoite. Käytä muotoa http://käyttäjä:salasana@IP:portti.",
+        "blocked": "Osoite on yksityinen tai sisäinen, eikä sitä voi käyttää.",
+        "unreachable": "Tästä osoitteesta ei vastata. Tarkista IP ja portti.",
+        "authFailed": "Väärä käyttäjätunnus tai salasana.",
+        "rejected": "Välityspalvelin kieltäytyi yhdistämästä Zaloon.",
+        "zaloUnreachable": "Välityspalvelin ei tavoittanut Zaloa.",
+        "timeout": "Välityspalvelin ei vastannut ajoissa."
+      }
+    },
+    "syncOffer": {
+      "title": "Synkronoidaanko vanhat viestit?",
+      "description": "Synkronointi kopioi tilin viimeisen 90 päivän keskustelut saapuneisiin.",
+      "proxyNote": "Zalo sallii tämän vain Vietnamissa olevan välityspalvelimen kautta. Sitä käytetään sen jälkeen kaikkiin kanavan viesteihin, ei vain synkronointiin.",
+      "skip": "Ohita",
+      "sync": "Synkronoi"
     }
   },
   "telegram": {
@@ -8046,6 +8179,71 @@
     "unavailableTitle": "Tilauksen peruuttaminen ei ole käytettävissä.",
     "unavailableDescription": "Tämä työtila ei ole enää käytettävissä."
   },
+  "accountApiTokens": {
+    "title": "API-tunnisteet kaikille työtiloille",
+    "description": "Tilitason tunnisteet toimistoille ja automaatioille. Yksi tunniste voi luoda työtiloja ja myöntää yhdistämislinkkejä kaikkiin omistamiisi työtiloihin.",
+    "hint": "Tunniste toimii puolestasi omistamissasi työtiloissa valittujen oikeuksien rajoissa. Se näytetään vain kerran; säilytä se turvallisesti.",
+    "createDialogTitle": "Luo tilin API-tunniste",
+    "createDialogDescription": "Valitse tarkasti, mitä tämä tunniste saa tehdä. Anna tietojen käyttö, nimeäminen uudelleen ja poistaminen vain tarvittaessa.",
+    "namePlaceholder": "esim. Toimiston käyttöönotto",
+    "scopesLabel": "Oikeudet",
+    "lastUsed": "Viimeksi käytetty",
+    "never": "Ei koskaan",
+    "empty": "Ei vielä tilin API-tunnisteita.",
+    "featureName": "Tilin API-tunniste",
+    "scopes": {
+      "provision": "Luo ja listaa työtiloja",
+      "connectLinks": "Hallitse yhdistämislinkkejä",
+      "rename": "Nimeä työtiloja uudelleen",
+      "delete": "Poista työtiloja",
+      "workspaceData": "Käytä työtilan tietoja (saapuneet, yhteystiedot, flow'ut…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "Yhdistämislinkki",
+    "title": "Luo yhdistämislinkki",
+    "description": "Lähetä linkki tilin omistajalle. Hän hyväksyy sen kirjautumatta, ja tili tulee tähän työtilaan.",
+    "providerLabel": "Tilin tyyppi",
+    "expiresLabel": "Linkki voimassa",
+    "days": "{count, plural, one {# päivä} other {# päivää}}",
+    "create": "Luo linkki",
+    "linkLabel": "Yhdistämislinkki",
+    "shownOnce": "Näytetään vain kerran – kopioi nyt. Vanhenee {date}.",
+    "copy": "Kopioi linkki",
+    "done": "Valmis",
+    "viaFacebook": "{provider} (Facebookin kautta)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "Yhdistä {provider}-tilisi",
+    "landingDescription": "Sinut on kutsuttu yhdistämään {provider}-tilisi työtilaan {workspace}. Kirjaudut {provider}-tilillä ja hyväksyt käyttöoikeuden; tässä ei tarvita tiliä.",
+    "resumeDescription": "{provider}-yhteytesi on jo käynnissä. Jatka siitä, mihin jäit.",
+    "continueButton": "Jatka palvelulla {provider}",
+    "startFailed": "Yhteyttä ei voitu aloittaa. Yritä uudelleen tai pyydä uusi linkki.",
+    "rateLimitedTitle": "Liian monta yritystä",
+    "rateLimitedDescription": "Odota hetki ja yritä uudelleen.",
+    "doneTitle": "Yhdistetty!",
+    "doneDescription": "Tilisi on yhdistetty. Voit sulkea tämän ikkunan.",
+    "revokedTitle": "Linkki on peruttu",
+    "revokedDescription": "Linkin lähettänyt henkilö on perunut sen. Pyydä uusi.",
+    "expiredTitle": "Linkki on vanhentunut",
+    "expiredDescription": "Pyydä uusi linkki sen lähettäjältä.",
+    "invalidTitle": "Linkki ei ole enää voimassa",
+    "invalidDescription": "Linkki on virheellinen tai jo käytetty.",
+    "pickTitle": "Valitse {provider}-tilisi",
+    "pickDescription": "Valitse tili, jonka haluat yhdistää. Tällä linkillä voi yhdistää vain yhden tilin.",
+    "processingTitle": "Viimeistellään…",
+    "processingDescription": "Sivu päivittyy automaattisesti. Voit sulkea sen, kun yhteys on valmis.",
+    "failedTitle": "Yhdistäminen epäonnistui",
+    "failedDescription": "Yhdistämisessä tapahtui virhe. Yritä uudelleen.",
+    "scopeMissingTitle": "Käyttöoikeuksia puuttuu",
+    "scopeMissingDescription": "Kaikkia pyydettyjä oikeuksia ei hyväksytty. Yritä uudelleen ja hyväksy kaikki.",
+    "tryAgain": "Yritä uudelleen",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -8637,7 +8835,6 @@
   "conversions": {
     "destinations": {
       "add": "Lisää kohde",
-      "addDescription": "Valitse kohde, jota ei ole vielä yhdistetty.",
       "addEmpty": "Kaikki kohteet on jo yhdistetty.",
       "autoSendValue": "{enabled} / {total} käytössä",
       "chips": {
@@ -8653,7 +8850,7 @@
       },
       "empty": {
         "cta": "Yhdistä kanava",
-        "description": "Yhdistä Messenger-sivu, Instagram-tili tai WhatsApp-numero raportoidaksesi mainostesi konversiot.",
+        "description": "Yhdistä Messenger, Instagram tai WhatsApp raportoidaksesi mainoskonversiot.",
         "title": "Ei vielä kohteita"
       },
       "filteredEmpty": "Mikään kohde ei vastaa suodattimia",
@@ -8668,19 +8865,19 @@
         "addRule": "Lisää lähetyssääntö",
         "continueSetup": "Jatka käyttöönottoa"
       },
-      "addRule": "Lisää sääntö"
+      "addRule": "Lisää sääntö",
+      "suggestion": "Ehdotus:"
     },
     "disabled": {
       "expired": "Kokeilujaksosi on päättynyt. Päivitä käyttääksesi tätä.",
       "noPermission": "Sinulla ei ole oikeutta tähän.",
       "superAdminRequired": "Vain työtilan ylläpitäjä voi tehdä tämän.",
-      "limitedContacts": "Käyttöoikeutesi kattavat vain osan yhteystiedoista. Tuonti vaatii pääsyn kaikkiin yhteystietoihin."
+      "limitedContacts": "Tuonti vaatii pääsyn kaikkiin yhteystietoihin."
     },
     "disconnect": {
-      "description": "ChatbotX lopettaa tapahtumien ja automaattisen lähetyksen lähettämisen tälle sivulle. Tapahtumahistoria, automaattisen lähetyksen säännöt ja Meta-tietojoukko säilyvät; yhdistä uudelleen jatkaaksesi."
+      "description": "Lopettaa kaiken lähetyksen, myös automaattisen. Historia, säännöt ja Meta-tietojoukko säilyvät."
     },
     "drawer": {
-      "autoSend": "Automaattinen lähetys: {enabled} / {total} sääntöä käytössä",
       "failed": "Epäonnistuneet",
       "lastSent": "Viimeinen tapahtuma lähetetty {when}",
       "neverSent": "Tapahtumia ei ole vielä lähetetty",
@@ -8693,7 +8890,7 @@
         "recommended": "Suositeltu"
       },
       "technical": {
-        "customTitle": "Yhdistä omalla tietojoukon tunnuksellani ja käyttöoikeustunnuksellani",
+        "customTitle": "Käytä omaa tietojoukon tunnusta ja tokenia",
         "dataset": "Tietojoukon tunnus",
         "method": "Yhdistetty tavalla",
         "methodChannelLogin": "Kanavan oma kirjautuminen",
@@ -8706,8 +8903,7 @@
         "datasetWarning": "Tulevat tapahtumat toimitetaan tähän tietojoukkoon.",
         "title": "Tekniset tiedot",
         "methodFacebookLogin": "Facebook-kirjautuminen Conversionsia varten",
-        "methodCustomDataset": "Oma tietojoukon tunnuksesi ja käyttöoikeustunnuksesi",
-        "testModeHint": "Testitila asetetaan kohdassa \"Muokkaa yhteyttä\", koska se vaikuttaa kaikkiin tämän kohteen tapahtumiin."
+        "methodCustomDataset": "Oma tietojoukon tunnuksesi ja käyttöoikeustunnuksesi"
       }
     },
     "error": {
@@ -8750,7 +8946,7 @@
       },
       "empty": {
         "connect": "Yhdistä kohde",
-        "description": "Lähetä chateistasi tulleet ostot ja liidit takaisin Metalle, jotta mainoksesi löytävät lisää heidän kaltaisiaan asiakkaita.",
+        "description": "Raportoi ostot ja liidit chateistasi, jotta mainoksesi löytävät samanlaisia asiakkaita.",
         "title": "Raportoi tuloksesi Metalle"
       },
       "filters": {
@@ -8793,7 +8989,7 @@
       "highFailureRate": "Monet tapahtumat epäonnistuivat viimeisen 24 tunnin aikana.",
       "reconnect": "Metan käyttöoikeus on vanhentunut. Yhdistä uudelleen jatkaaksesi lähettämistä.",
       "testFailed": "Viimeisin testilähetys epäonnistui.",
-      "testModeOn": "Tapahtumia ei lasketa, ennen kuin testitila on pois päältä."
+      "testModeOn": "Testitila on käytössä. Meta käyttää näitä tapahtumia silti. Poista testitila käytöstä testauksen jälkeen."
     },
     "rule": {
       "contactInfo": {
@@ -8822,11 +9018,10 @@
         "templateSent": "mallipohjaviesti lähetetään"
       },
       "saved": "Sääntö tallennettu",
-      "warnings": "Tallennettu. {count, plural, one {# muuta sääntöä tai triggeriä raportoi jo saman tapahtuman, joten jokainen konversio voidaan lähettää kahdesti.} other {# muuta sääntöä tai triggeriä raportoi jo saman tapahtuman, joten jokainen konversio voidaan lähettää kahdesti.}}",
+      "warnings": "Tallennettu. {count, plural, one {# muu sääntö tai trigger raportoi} other {# muuta sääntöä tai triggeriä raportoi}} saman tapahtuman, joten konversiot voidaan lähettää kahdesti.",
       "dialog": {
         "createTitle": "Lisää automaattisen lähetyksen sääntö",
         "editTitle": "Muokkaa automaattisen lähetyksen sääntöä",
-        "description": "Valitse, milloin lähetetään ja mitä Metalle raportoidaan.",
         "done": "Valmis"
       },
       "errors": {
@@ -8836,9 +9031,7 @@
       },
       "apply": {
         "label": "Käytä kohteessa",
-        "thisDestination": "Tämä kohde",
         "chooseDestinations": "Valitse kohteet",
-        "pickDestination": "Valitse kohde",
         "selected": "{count} / {max} valittu",
         "review": "Tarkista",
         "confirm": "{rules, plural, one {Luo # sääntö # kohteelle} other {Luo # sääntöä # kohteelle}}",
@@ -8851,6 +9044,8 @@
           "destinationNotConnected": "Tätä kohdetta ei ole yhdistetty.",
           "templateNotInDestination": "Tämän säännön pohja kuuluu toiselle kohteelle.",
           "invalidRule": "Tätä sääntöä ei voi käyttää tässä.",
+          "currencyRequired": "Valitse kiinteälle arvolle valuutta.",
+          "currencyNotAllowed": "Poista valuutta; tilauksen summa käyttää tilauksen valuuttaa.",
           "other": "Jokin meni pieleen. Yritä tätä kohdetta uudelleen."
         }
       },
@@ -8878,16 +9073,12 @@
         "frequency": {
           "label": "Kuinka usein",
           "oncePerDay": "Kerran päivässä asiakasta kohti",
-          "everyOccurrence": "Joka kerta kun se tapahtuu",
-          "oncePerDayHelp": "Yksi konversio chattia kohti päivässä, vaikka se tapahtuisi kuinka monta kertaa.",
-          "everyOccurrenceHelp": "Yksi konversio jokaisesta lisätystä tunnisteesta, täsmänneestä avainsanasta, vastauksesta tai lähetetystä pohjasta."
+          "everyOccurrence": "Joka kerta kun se tapahtuu"
         },
-        "preview": "Tämä sääntö:",
-        "fixedValueInvalid": "Anna pelkkä summa, kuten 19.99: vain numeroita, ei negatiivinen eikä liian suuri."
+        "fixedValueInvalid": "Anna kelvollinen summa, esimerkiksi 19.99."
       },
       "test": {
         "title": "Lähetä testi",
-        "description": "Lähettää yhden esimerkin tästä säännöstä Metan Test Events -työkaluun antamallasi koodilla. Mitään ei tallenneta eikä oikeaa konversiota lasketa.",
         "pickContact": "Valitse asiakas, jonka tiedoilla esimerkki lähetetään."
       },
       "orderStatusOptions": {
@@ -8923,22 +9114,20 @@
     "wizard": {
       "blocked": "Viimeistele ensin yhdistäminen.",
       "connect": {
-        "advanced": "Lisäasetukset: käytä omaa tietojoukon tunnusta ja käyttöoikeustunnusta",
         "connected": "Yhdistetty.",
-        "notConfigured": "Alustasi ylläpitäjä ei ole vielä määrittänyt WhatsApp-konversioita. Pyydä häntä viimeistelemään se.",
-        "unsupported": "Instagram-kirjautumisella yhdistetyt Instagram-tilit eivät voi lähettää konversioita. Yhdistä tili Facebookin kautta."
+        "notConfigured": "Pyydä alustan ylläpitäjää ottamaan WhatsApp-konversiot käyttöön.",
+        "unsupported": "Instagram-kirjautumisella yhdistetyt tilit eivät voi lähettää konversioita. Yhdistä Facebookin kautta."
       },
       "description": "Määritä tämä kohde vaihe vaiheelta.",
       "live": {
         "on": "Live: tapahtumat lasketaan Metassa.",
-        "testModeOn": "Testitila on päällä, joten Meta ei laske tapahtumiasi. Poista se käytöstä siirtyäksesi live-tilaan."
+        "testModeOn": "Testitila on käytössä. Meta käyttää näitä tapahtumia silti. Poista testitila käytöstä testauksen jälkeen."
       },
       "receiving": {
         "done": "Meta vastaanottaa tapahtumia. Viimeisin: {when}.",
-        "explain": "Tapahtumat lähetetään, kun sääntö täsmää tai flow ajetaan. Näet ne täällä heti, kun ensimmäinen asiakas täyttää ehdot.",
+        "explain": "Tapahtumat näkyvät, kun asiakas täsmää sääntöön tai flow'hun.",
         "waiting": "Odotetaan ensimmäistä tapahtumaa"
       },
-      "recommended": "Suositus",
       "rules": {
         "applied": "Sääntö lisätty.",
         "apply": "Käytä tässä kohteessa",
@@ -8948,7 +9137,6 @@
         "off": "Pois",
         "on": "Päällä",
         "others": "Muiden kohteidesi käyttämät säännöt",
-        "rejected": "Tätä sääntöä ei voi lisätä tähän kohteeseen.",
         "starter": "Ehdotetut säännöt",
         "usedBy": "{count, plural, one {# kohteen käyttämä} other {# kohteen käyttämä}}",
         "yours": "Tämän kohteen säännöt"
@@ -8962,23 +9150,23 @@
       "test": {
         "changeContact": "Vaihda",
         "codeLabel": "Testikoodi",
-        "description": "Lähetä yksi esimerkkitapahtuma Metan Testitapahtumiin yhteyden tarkistamiseksi. Mitään ei lasketa.",
+        "customerPlaceholder": "Valitse asiakas",
+        "description": "Lähettää tämän asiakkaan oikean tapahtuman Metalle. Se näkyy myös testitapahtumissa.",
         "errors": {
-          "contactNoConversation": "Tätä asiakasta ei voi käyttää testiin: hän ei ole keskustellut tämän kohteen kanssa tavalla, jonka Meta voi yhdistää. Valitse toinen asiakas.",
+          "contactNoConversation": "Meta ei voi yhdistää tämän asiakkaan chattia. Valitse toinen asiakas.",
           "contactNotFound": "Asiakasta ei löytynyt.",
           "failed": "Testitapahtumaa ei voitu lähettää. Yritä uudelleen.",
           "sampleCustomerRequired": "Valitse asiakas, jolla testataan.",
           "testEventCodeInvalid": "Käytä testikoodia, jonka Events Manager näyttää kohdassa Testitapahtumat."
         },
         "getCode": "Hae koodi Events Managerista",
-        "noContactAccess": "Voit testata vain asiakkaalla, jonka voit avata, eikä sinulla ole pääsyä yhteystietoihin. Pyydä jotakuta, jolla on pääsy yhteystietoihin, lähettämään testi.",
+        "noContactAccess": "Sinulla ei ole pääsyä yhteystietoihin. Pyydä jotakuta, jolla on.",
         "send": "Lähetä testi",
         "sent": "Testi lähetetty. Tarkista Events Manager → Testitapahtumat.",
-        "skip": "Ohita",
         "channelHint": {
-          "messaging": "Valitse Events Manager → Test events -näkymässä kanava Messaging saadaksesi tämän koodin.",
-          "offline": "Valitse Events Manager → Test events -näkymässä kanava Offline saadaksesi tämän koodin.",
-          "either": "Valitse Events Manager → Test events -näkymässä kanava Messaging chat-asiakkaalle tai kanava Offline myymälämyynnille."
+          "messaging": "Käytä Messaging-kanavan koodia.",
+          "offline": "Käytä Offline-kanavan koodia.",
+          "either": "Käytä Messaging-koodia chat-asiakkaille ja Offline-koodia myymälämyynnille."
         },
         "needCustomer": "Valitse asiakas, jolle testi lähetetään.",
         "needCode": "Anna testikoodi lähettääksesi testin."
@@ -8988,8 +9176,7 @@
     "bulk": {
       "barLabel": "Yhdistä useita",
       "selected": "{count, plural, one {# kohde valittu} other {# kohdetta valittu}}",
-      "oneConfirmation": "Vahvistat Facebookissa vain kerran kaikille.",
-      "split": "Messenger ja Instagram tarvitsevat kumpikin oman Meta-vahvistuksen. Yhdistä nämä ensin ja valitse sitten muut.",
+      "split": "Messenger ja Instagram yhdistetään erikseen. Yhdistä nämä ensin.",
       "select": "Valitse {name}",
       "columnLabel": "Valitse yhdistettäväksi yhdessä",
       "connectMessenger": "{count, plural, one {Yhdistä # Messenger-sivu} other {Yhdistä # Messenger-sivua}}",
@@ -8998,25 +9185,19 @@
         "title": "Yhdistämisen tulos",
         "allConnected": "{count, plural, one {# kohde yhdistetty} other {# kohdetta yhdistetty}}",
         "summary": "{connected} yhdistetty · {failed, plural, one {# vaatii huomiota} other {# vaatii huomiota}}",
-        "failedHelp": "Yhdistämättä jääneet on korostettu alla syineen. Yritä kutakin uudelleen erikseen.",
+        "failedHelp": "Yritä jokaista epäonnistunutta kohdetta uudelleen erikseen.",
         "showFailed": "Näytä ne",
         "dismiss": "Sulje",
-        "applyPrompt": "Käytetäänkö {rules, plural, one {# sääntö} other {# sääntöä}}, joita muut kohteesi käyttävät, {destinations, plural, one {juuri yhdistettyyn # kohteeseen} other {juuri yhdistettyihin # kohteeseen}}?",
+        "applyPrompt": "Kopioidaanko {rules, plural, one {# sääntö} other {# sääntöä}} muista kohteistasi {destinations, plural, one {# uuteen kohteeseen} other {# uuteen kohteeseen}}?",
         "preview": "Esikatsele säännöt",
-        "applyNote": "Kohteet, joilla on jo vastaava sääntö, ohitetaan. Mitään ei luoda ennen kuin otat säännöt käyttöön.",
+        "applyNote": "Kohteen jo omistamat säännöt ohitetaan.",
         "apply": "{count, plural, one {Käytä # kohteeseen} other {Käytä # kohteeseen}}",
         "applied": "{count, plural, one {# sääntö luotu} other {# sääntöä luotu}}",
         "applyFailed": "{count, plural, one {# kohde ei ottanut kaikkia sääntöjä} other {# kohdetta ei ottanut kaikkia sääntöjä}}"
       }
     },
-    "edit": {
-      "title": "Muokkaa kohdetta"
-    },
     "connect": {
-      "what": "Yhdistäminen lähettää näiden keskustelujen ostot ja liidit takaisin Metalle, jotta mainoksesi löytävät lisää samanlaisia ostajia. Historiasi ja sääntösi säilyvät.",
-      "confirmationFacebook": "Vahvistat kerran Facebookissa.",
-      "confirmationWhatsapp": "Vahvistat WhatsAppin ponnahdusikkunassa.",
-      "confirmationAny": "Messenger ja Instagram: yksi Facebook-vahvistus. WhatsApp: WhatsAppin ponnahdusikkuna."
+      "what": "Raportoi näiden chattien ostot ja liidit Metalle. Historia ja säännöt säilyvät."
     },
     "events": {
       "sendEvent": "Lähetä tapahtuma",
@@ -9031,8 +9212,7 @@
       "matchedInStore": "Myynti myymälässä tai puhelimitse",
       "filteredEmpty": "Mikään tapahtuma ei vastaa näitä suodattimia.",
       "empty": {
-        "title": "Ei vielä tapahtumia",
-        "description": "Tapahtumat näkyvät tässä, kun kohde lähettää sellaisen Metalle tai Googlelle."
+        "title": "Ei vielä tapahtumia"
       },
       "filters": {
         "title": "Suodattimet",
@@ -9073,7 +9253,7 @@
         "noAccount": "Vastaanottamiseen ei ole määritetty Google Ads -tiliä."
       },
       "actions": {
-        "retried": "Yritetään uudelleen. Tila päivittyy hetken kuluttua.",
+        "retried": "Yritetään uudelleen…",
         "resend": "Lähetä uutena tapahtumana",
         "resendConfirm": "Lähetä uutena tapahtumana",
         "resendWarning": "Meta voi laskea yhden konversion lisää. Käytä vain, jos asiakas todella teki sen uudelleen.",
@@ -9081,12 +9261,12 @@
         "refusals": {
           "notFound": "Tätä tapahtumaa ei enää ole.",
           "notRetryable": "Tätä tapahtumaa ei voi yrittää uudelleen juuri nyt. Päivitä sivu ja yritä uudelleen.",
-          "orderEventSentAgain": "Tämän tilauksen tapahtuma lähetettiin uudelleen uudemmalla tapahtumalla, joten tämä säilyy vain historiassa.",
-          "resentAsCopy": "Tämä tapahtuma on jo lähetetty uudelleen uutena tapahtumana, joten sitä ei voi yrittää uudelleen. Avaa kopio tapahtuman aikajanalta.",
+          "orderEventSentAgain": "Uudempi tapahtuma on jo raportoinut tämän tilauksen.",
+          "resentAsCopy": "Lähetetty jo uudelleen uutena tapahtumana. Avaa se aikajanalta.",
           "stillSending": "Tätä tapahtumaa lähetetään vielä.",
           "testEvent": "Testitapahtumaa ei voi lähettää uudelleen.",
           "tooOld": "Meta ei enää hyväksy näin vanhaa tapahtumaa.",
-          "contactNotAccessible": "Sinulla ei ole pääsyä tämän tapahtuman asiakkaaseen, joten et voi yrittää sitä uudelleen tai lähettää sitä uudestaan. Pyydä työtilan ylläpitäjältä pääsy yhteystietoihin.",
+          "contactNotAccessible": "Sinulla ei ole pääsyä tähän asiakkaaseen. Pyydä työtilan ylläpitäjää.",
           "assignedContactsOnly": "Jäsenet, jotka on rajattu omiin määrättyihin kontakteihinsa, eivät voi lähettää myymälätapahtumia uudelleen."
         }
       },
@@ -9117,7 +9297,7 @@
           "attempts": "Yritykset",
           "errorCode": "Tallennettu virhe"
         },
-        "testNotice": "Tämä oli testilähetys, joten sitä ei lasketa. Jos et aikonut lähettää testejä, tarkista kohteen testitila.",
+        "testNotice": "Testilähetys: ei sisälly näihin lukuihin, mutta Meta voi silti käyttää sitä.",
         "checkTestMode": "Tarkista testitila",
         "importRow": "Rivi {row}",
         "productLine": "{id} × {quantity} · {price}",
@@ -9137,14 +9317,12 @@
       "customer": {
         "kind": "Asiakastyyppi",
         "chat": "Chat-asiakas",
-        "chatHelp": "Hae asiakasta, joka on keskustellut kanssasi. Tapahtuma kulkee hänen viimeisimmän keskustelunsa kautta.",
-        "inStoreHelp": "Asiakkaalle, joka ei ole keskustellut kanssasi. Valitse kohde ja anna puhelinnumero tai sähköposti.",
         "destination": "Kohde",
         "phone": "Puhelin",
         "email": "Sähköposti",
-        "hashed": "Puhelin ja sähköposti hajautetaan ennen kuin ne poistuvat ChatbotX:stä.",
-        "noConversation": "Asiakkaalla ei ole vielä keskustelua, joten ei ole mitä kautta lähettää.",
-        "otherDestination": "Tämä asiakas keskustelee eri kohteen kanssa kuin se, josta avasit tämän.",
+        "hashed": "Anna puhelinnumero tai sähköposti. Molemmat tiivistetään ennen lähetystä.",
+        "noConversation": "Asiakkaalla ei ole vielä keskustelua.",
+        "otherDestination": "Tämä asiakas keskustelee toisen kohteen kanssa.",
         "notConnected": "Kohdetta ei ole yhdistetty, eikä se voi vielä lähettää tapahtumia.",
         "loadFailed": "Asiakkaan keskustelua ei voitu ladata.",
         "destinationPlaceholder": "Valitse kohde",
@@ -9158,10 +9336,10 @@
         "pickOrder": "Valitse jokin asiakkaan tilauksista",
         "fromOrder": "Arvo ja tuotteet tulevat tilauksesta #{number}.",
         "currency": "Valuutta",
-        "leadIdentifier": "Meta yhdistää liidin asiakkaan puhelimen tai sähköpostin perusteella: anna vähintään toinen.",
+        "leadIdentifier": "Anna puhelinnumero tai sähköposti, jotta Meta voi yhdistää liidin.",
         "when": "Milloin se tapahtui",
-        "whenHelp": "Jätä tyhjäksi tähän hetkeen. Meta hyväksyy myymälämyynnin enintään {days} päivää vanhana.",
-        "chatWindow": "Jätä tyhjäksi, jos haluat käyttää nykyistä aikaa (tai tilauksen tilan aikaa, kun valitset tilauksen). Meta hyväksyy enintään {days} päivää vanhoja chat-tapahtumia.",
+        "whenHelp": "Tyhjä tarkoittaa nyt. Enintään {days} päivää sitten.",
+        "chatWindow": "Tyhjä tarkoittaa nyt tai tilauksen tilan aikaa. Enintään {days} päivää sitten.",
         "moreDetails": "Lisätietoja Metalle",
         "actionSource": "Meta vastaanottaa tämän muodossa: {source}.",
         "orderNumber": "Tilausnumero (valinnainen)",
@@ -9178,15 +9356,14 @@
         "checkAgain": "Tarkista uudelleen",
         "testCode": "Testikoodi (Metan Events Managerista)",
         "sendTest": "Lähetä testi",
-        "testHelp": "Testi lähettää juuri tämän tapahtuman vain Metan testitapahtumiin, eikä sitä lasketa. Koodia käytetään kerran, eikä sitä tallenneta.",
         "whenNow": "Nyt",
         "whenFromOrder": "Kun tilaus saavutti tämän tilan"
       },
       "result": {
         "sent": "Lähetetty Metalle.",
         "testSent": "Testi lähetetty. Löydät sen Events Managerin Testitapahtumista.",
-        "replayed": "Tämä tapahtuma oli jo lähetetty, joten mitään uutta ei lähetetty.",
-        "alreadySent": "Tämän tilauksen tapahtuma on jo lähetetty tähän kohteeseen, joten mitään uutta ei lähetetty.",
+        "replayed": "Lähetetty jo. Mitään uutta ei lähetetty.",
+        "alreadySent": "Tämän tilauksen tapahtuma on jo lähetetty tänne. Mitään uutta ei lähetetty.",
         "queued": "Jonossa. Se lähetetään Metalle hetken kuluttua.",
         "viewEvent": "Näytä tapahtuma"
       },
@@ -9201,7 +9378,7 @@
         "rateLimited": "Liian monta lähetystä lyhyessä ajassa. Odota hetki ja yritä uudelleen.",
         "testEventFailed": "Meta ei hyväksynyt testitapahtumaa. Tarkista testikoodi ja yritä uudelleen.",
         "valueInvalid": "Anna nollaa suurempi arvo.",
-        "orderNumberNotAllowed": "Sinulla ei ole pääsyä tilauksiin, joten tilausta ei voi ilmoittaa. Pyydä ylläpitäjää tai anna arvo itse.",
+        "orderNumberNotAllowed": "Sinulla ei ole pääsyä tilauksiin. Anna arvo itse.",
         "noClickId": "Lähetys ei onnistu: tämä asiakas ei tullut mainoksesta, eikä hänellä ole puhelinnumeroa tai sähköpostia täsmäytettäväksi."
       }
     },
@@ -9212,13 +9389,13 @@
     },
     "autoSend": {
       "title": "Automaattinen lähetys",
-      "eligibility": "Lähettää automaattisesti vain, jos asiakas tuli Meta-mainoksen kautta.",
+      "eligibility": "Lähettää vain Meta-mainoksesta tulleille asiakkaille.",
       "allDestinations": "Kaikki kohteet",
       "filterLabel": "Näytä säännöt kohteelle",
       "filteredEmpty": "Tällä kohteella ei ole vielä sääntöjä",
       "empty": {
         "title": "Ei vielä automaattisen lähetyksen sääntöjä",
-        "description": "Sääntö raportoi konversion Metalle automaattisesti, esimerkiksi kun tilaus maksetaan. Lisää ensimmäinen sääntö aloittaaksesi."
+        "description": "Esimerkiksi lähetä Purchase, kun tilaus on maksettu."
       },
       "toggle": "Sääntö päällä tai pois",
       "menu": "Säännön toiminnot",
@@ -9239,17 +9416,17 @@
       "editedByUnknown": "Viimeksi muokannut —"
     },
     "imports": {
-      "description": "Raportoi aiemmat myynnit tai liidit laskentataulukosta. Jokaisesta rivistä tulee yksi tapahtuma.",
+      "description": "Tuo aiempia myyntejä tai liidejä, yksi tapahtuma riviä kohden.",
       "new": "Uusi tuonti",
       "details": "Tiedot",
       "page": "Sivu {page} / {total}",
       "progress": "{processed} / {total} riviä",
-      "started": "Tuonti käynnistyi. Seuraa sitä listasta.",
+      "started": "Tuonti alkoi.",
       "start": "Aloita tuonti",
       "previewButton": "Esikatsele",
       "empty": {
         "title": "Ei vielä tuonteja",
-        "description": "Lataa CSV- tai Excel-tiedosto myynneistäsi lähettääksesi ne Metalle. Näet ensin esikatselun, eikä mitään lähetetä ennen kuin aloitat."
+        "description": "Näet esikatselun ennen kuin mitään lähetetään."
       },
       "steps": {
         "file": "Tiedosto",
@@ -9287,21 +9464,18 @@
         "eventId": "Tapahtuman tunnus"
       },
       "fieldHints": {
-        "eventTime": "Myynnin tai liidin päivämäärä ja kellonaika.",
         "eventName": "Esimerkiksi purchase tai lead.",
-        "customer": "Käytetään asiakkaan löytämiseen. Tarvitaan puhelinnumero, sähköposti tai asiakastunnus.",
+        "customer": "Puhelinnumero, sähköposti tai asiakastunnus: vähintään yksi.",
         "psid": "Täsmää asiakkaisiin, jotka ovat keskustelleet tämän kohteen kanssa.",
-        "value": "Myynnin arvo.",
         "currency": "Jätä tyhjäksi käyttääksesi kaupan valuuttaa.",
-        "orderNumber": "Valinnainen. Tilauslistassasi näkyvä numero: tilauksen summa, tuotteet ja aika otetaan siitä.",
+        "orderNumber": "Valinnainen. Täyttää summan, tuotteet ja ajan kyseisestä tilauksesta.",
         "orderId": "Valinnainen. Mikä tahansa oma tunnus tilaukselle.",
         "eventId": "Valinnainen. Voit ladata saman tiedoston uudelleen lähettämättä kahdesti."
       },
       "map": {
-        "description": "Kerro, mikä tiedostosi sarake on mikä. Tutun nimiset sarakkeet on jo valittu.",
+        "description": "Yhdistä sarakkeesi. Tunnistetut sarakkeet on jo valittu.",
         "noColumn": "Ei tiedostossani",
         "defaultEvent": "Tapahtuma jokaiselle riville",
-        "defaultEventHint": "Tiedostossasi ei ole tapahtumasaraketta, joten jokainen rivi lähetetään tällä tapahtumalla.",
         "defaultCurrency": "Valuutta riveille, joilla sitä ei ole",
         "storeCurrency": "Kaupan valuutta",
         "allowDuplicates": "Lähetä rivit, joilla ei ole tapahtuma- tai tilaustunnusta",
@@ -9320,8 +9494,7 @@
         "checking": "Tarkistetaan tiedostoasi...",
         "failed": "Esikatselua ei voitu suorittaa loppuun.",
         "summary": "{total} riviä luettu. {sent} lähetettäisiin.",
-        "inStoreNote": "Rivit, joiden puhelinnumero tai sähköposti ei vastaa chat-asiakasta, lähetettäisiin myymälämyyntinä.",
-        "nothingSent": "Tämä oli esikatselu: mitään ei tallennettu tai lähetetty.",
+        "nothingSent": "Vain esikatselu: mitään ei lähetetty.",
         "nothingToSend": "Mitään tämän tiedoston riviä ei voi lähettää."
       },
       "reasons": {
@@ -9342,10 +9515,10 @@
         "titlePartial": "Ensimmäiset {shown} / {total} rivistä, joita ei voitu käyttää"
       },
       "detail": {
-        "byReason": "Mitä riveille tapahtui",
-        "inStoreNote": "Rivi, jolla on puhelinnumero tai sähköposti mutta ei täsmäävää chat-asiakasta, lähetetään myymälämyyntinä eikä jätetä pois.",
+        "byReason": "Rivien tulokset",
+        "inStoreNote": "Puhelinnumerot ja sähköpostit ilman täsmäävää chat-asiakasta lasketaan myymälämyynniksi.",
         "downloadErrors": "Lataa nämä rivit ({count})",
-        "viewEvents": "Näytä tämän tuonnin tapahtumat",
+        "viewEvents": "Näytä tuodut tapahtumat",
         "errorsLimited": "Tiedostossa on ensimmäiset {shown} / {total} rivistä, joita ei voitu käyttää."
       },
       "stop": {
@@ -9366,8 +9539,7 @@
       },
       "sample": {
         "title": "Testaa yhdellä rivillä",
-        "description": "Lähettää yhden tiedostosi rivin (ensimmäisen tuotavissa olevan {scanned} ensimmäisestä rivistä) Metan testitapahtumiin testikoodillasi. Mitään ei tallenneta, eikä sitä lasketa oikeaksi konversioksi.",
-        "button": "Lähetä 1 esimerkkirivi testinä",
+        "button": "Lähetä testirivi",
         "sent": "Rivi {row} lähetettiin testitapahtumiin tapahtumana {event} ({matched}).",
         "rowRefused": "Mitään {scanned} ensimmäisestä rivistä ei voi lähettää. Rivi {row}: {reason}",
         "matchedChat": "chat-asiakas",
@@ -9387,7 +9559,7 @@
         "destinationGone": "Kohdetta ei enää ole.",
         "destinationNotConnected": "Conversions API ei ole yhdistetty tähän kohteeseen.",
         "importFailed": "Tuonti epäonnistui. Yritä uudelleen tai ota yhteyttä tukeen.",
-        "importTooManyRows": "Tiedostossa on enemmän rivejä kuin yksi tuonti hyväksyy, joten se pysähtyi rajaan. Rajan ylittäviä rivejä ei tuotu; jaa tiedosto ja tuo loput."
+        "importTooManyRows": "Pysähtyi rivirajaan. Jaa tiedosto ja tuo loput rivit."
       },
       "errorCodes": {
         "rowNoCustomer": "Rivillä ei ole puhelinnumeroa, sähköpostia tai asiakastunnusta.",
@@ -9422,23 +9594,21 @@
       }
     },
     "otherSources": {
-      "description": "Muita tapoja, joilla tapahtumat päätyvät Metalle. Ne eivät tarvitse sääntöä tässä.",
       "sentLately": "lähetetty {days} päivässä",
-      "manual": "Lähetä tapahtuma Tapahtumat-näkymästä tai asiakkaan chatista myynnille, jonka haluat raportoida itse.",
-      "flow": "Lisää Meta-vaihe flow'hun. Tapahtuma lähetetään, kun asiakas saavuttaa sen vaiheen.",
-      "trigger": "Lisää Meta-toiminto triggeriin. Tapahtuma lähetetään aina, kun trigger suoritetaan."
+      "manual": "Raportoi myynti itse Tapahtumista tai asiakkaan chatista.",
+      "flow": "Lähetetään, kun asiakas saavuttaa flow'n Meta-vaiheen.",
+      "trigger": "Lähetetään, kun Meta-toiminnon sisältävä trigger suoritetaan."
     },
     "settings": {
       "title": "Konversioasetukset",
-      "description": "Valitse, miten tilaus lasketaan, kun useampi tapa voisi raportoida sen.",
       "saved": "Asetus tallennettu",
       "oncePerOrder": {
         "title": "Kerran tilausta kohti",
-        "help": "Jokainen tilaustapahtuma, kuten lähetetty, raportoidaan kerran lähetystavasta riippumatta. Paras tapa välttää myynnin laskeminen kahdesti."
+        "help": "Jokainen tilaustapahtuma raportoidaan kerran lähetystavasta riippumatta."
       },
       "perSource": {
         "title": "Kerran lähetystapaa kohti",
-        "help": "Automaattinen lähetys, manuaaliset lähetykset ja tuonnit raportoivat tilauksen kukin erikseen, joten yksi tilaus voidaan laskea useammin kuin kerran."
+        "help": "Automaattinen lähetys, manuaaliset lähetykset ja tuonnit raportoivat erikseen, joten tilaus voidaan laskea useammin kuin kerran."
       }
     }
   },
@@ -9882,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Lähetä konversiotapahtumia Messenger-, Instagram- ja WhatsApp-keskusteluista Metalle.",
-    "datasetId": "Tietojoukon tunnus",
     "reconnect": "Uusi käyttöoikeudet",
     "connectViaFacebook": "Yhdistä Facebookin kautta",
     "unsupportedExplanation": "Tämä Instagram-tili yhdistettiin Instagram Business -kirjautumisella. Yhdistä tili Facebookin kautta käyttääksesi Meta Conversions API:a.",
@@ -9896,12 +10065,6 @@
       "unsupported": "Ei tuettu",
       "notConnected": "Ei yhdistetty",
       "reconnect": "Yhdistä uudelleen"
-    },
-    "statusDescriptions": {
-      "ready": "Tämän integraation Conversions API -tapahtumat lähetetään Metalle.",
-      "unsupported": "Meta Conversions API Instagramille vaatii tilin, joka on yhdistetty Facebook Login for Business -kirjautumisella.",
-      "notConnected": "Conversions API on Metan liiketoimintatyökalu, jonka avulla voit jakaa tietoja Metalle mainostesi suorituskyvyn parantamiseksi.",
-      "reconnect": "Conversions API -käyttöoikeus on vanhentunut, joten tapahtumien lähetys on keskeytetty. Aineisto ja testiasetukset säilyvät; yhdistä uudelleen jatkaaksesi lähetystä."
     },
     "errors": {
       "reconnect": "Meta CAPI -uudelleenyhdistämisen käynnistäminen epäonnistui.",
@@ -10038,20 +10201,20 @@
     },
     "testEvents": {
       "title": "Testitapahtumat",
-      "description": "Liitä test_event_code kohteesta Events Manager → Test events. Kun se on asetettu, jokainen tämän kanavan tapahtuma ohjataan Test events -näkymään koko hyötykuormineen (arvo, valuutta, sisältötunnisteet) eikä sitä lasketa raportteihin. Poista se, kun olet valmis.",
+      "description": "Liitä koodi Tapahtumien hallinta → Testitapahtumat -kohdasta. Koodi liitetään jokaiseen tapahtumaan, kunnes poistat sen, ja Meta käyttää niitä silti. Poista koodi testauksen jälkeen.",
       "codeLabel": "Testitapahtuman koodi",
       "codePlaceholder": "esim. TEST12345",
       "save": "Tallenna koodi",
       "clear": "Tyhjennä",
       "saved": "Testitapahtuman koodi tallennettu.",
-      "cleared": "Testitapahtuman koodi tyhjennetty. Tapahtumat ovat taas live-tilassa.",
+      "cleared": "Testikoodi poistettu. Tulevat tapahtumat lähetetään ilman sitä.",
       "send": "Lähetä testitapahtuma",
       "sent": "Testitapahtuma lähetetty. Se näkyy Events Managerin Test events -välilehdellä minuutin sisällä.",
       "sendHint": "Lähettää yhden esimerkki-Purchase-tapahtuman (100 USD) syöttämääsi viestintätunnukseen. Tallennettua kontaktia ei käytetä.",
-      "activeNotice": "Testitila on päällä: tämän kanavan tapahtumia ei lasketa raportteihin ennen kuin koodi poistetaan.",
+      "activeNotice": "Testitila on käytössä. Meta käyttää näitä tapahtumia silti. Poista testitila käytöstä testauksen jälkeen.",
       "openTestEvents": "Avaa Test events",
       "dialogTitle": "Lähetä testitapahtuma",
-      "dialogDescription": "Yksi esimerkki-Purchase (100 USD) lähetetään testitapahtumakoodillasi. Liitä esimerkkiviestintätunnus kohdasta Events Manager → Test events → Messaging → Graph API Explorer, jotta mitään ei kohdisteta oikeaan kontaktiin.",
+      "dialogDescription": "Lähettää esimerkkioston (100 USD) Metalle. Se näkyy testitapahtumissa, ja Meta voi käyttää sitä.",
       "messagingIdLabel": {
         "messenger": "Kontaktin tunnus (page_scoped_user_id)",
         "instagram": "Kontaktin tunnus (ig_sid)",
@@ -10061,7 +10224,7 @@
       "messagingIdHint": "Vain kirjaimia, numeroita, viivoja ja alaviivoja (enintään 512).",
       "cancel": "Peruuta",
       "confirmSend": "Lähetä",
-      "confirmOnDescription": "Tämän kohteen tapahtumia ei lasketa, ennen kuin otat testitilan pois käytöstä."
+      "confirmOnDescription": "Jokaiseen tapahtumaan liitetään testikoodi. Meta käyttää niitä silti. Poista testitila käytöstä testauksen jälkeen."
     },
     "connect": {
       "button": "Yhdistä Conversions API",
@@ -10091,7 +10254,7 @@
       "identifierLabel": "Sähköposti tai puhelin",
       "currencyLabel": "Valuutta",
       "testMode": "Testitila on päällä: tapahtumat menevät Events Managerin kohtaan Testitapahtumat, eivät mainoksillesi.",
-      "noPermission": "Signaalien lähettäminen vaatii Konversiot-oikeuden. Pyydä työtilan ylläpitäjää ottamaan se käyttöön puolestasi.",
+      "noPermission": "Pyydä työtilan ylläpitäjältä Konversiot-oikeus signaalien lähettämiseen.",
       "loadFailed": "Conversions API -tilaa ei voitu ladata.",
       "sendFailed": "Signaalia ei voitu lähettää. Yritä uudelleen.",
       "openErrorLog": "Avaa virheloki",
@@ -10133,7 +10296,6 @@
       }
     },
     "summary": {
-      "managed": "Conversions API -asetuksia hallitaan Conversions-osiossa.",
       "manage": "Hallitse Conversionsissa",
       "noAccess": "Tarvitset Conversions-käyttöoikeuden näiden asetusten hallintaan."
     }
@@ -11577,8 +11739,7 @@
       "finish": "Päätä",
       "resetPoints": "Nollaa pisteet",
       "triggerRewards": "Lähetä palkinnot",
-      "viewParticipants": "Näytä osallistujat",
-      "copyLink": "Kopioi julkinen linkki"
+      "viewParticipants": "Näytä osallistujat"
     },
     "confirm": {
       "publishTitle": "Julkaistaanko tämä tulostaulu?",
@@ -15685,6 +15846,37 @@
       "title": "Poistetaanko “{name}”?",
       "description": "Se poistetaan tekoälyltä heti, eikä poistoa voi perua.",
       "confirm": "Poista"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Lyhyt linkki",
+    "fullLink": "Koko linkki",
+    "copyShortLink": "Kopioi lyhyt linkki",
+    "copyFullLink": "Kopioi koko linkki",
+    "hint": "Lyhyet linkit sopivat tekstiviesteihin. Koko linkki sisältää itse tunnisteen: käytä sitä, kun tunnisteen on oltava URL-osoitteen lopussa, esimerkiksi Messenger-mallin painikkeessa."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Tekstin muotoilu",
+    "moreStyles": "Lisää muotoiluja",
+    "formattingNotShown": "{channel} ei näytä tätä muotoilua",
+    "styles": {
+      "bold": "Lihavointi",
+      "italic": "Kursiivi",
+      "strikethrough": "Yliviivaus",
+      "inlineCode": "Koodi",
+      "monospace": "Tasalevyinen",
+      "quote": "Lainaus",
+      "bulletList": "Luettelomerkein",
+      "numberedList": "Numeroitu luettelo"
+    },
+    "guide": {
+      "title": "Muotoiluopas",
+      "description": "Kirjoita merkit tekstin ympärille tai käytä painikkeita. Muuttujia ei koskaan muuteta.",
+      "sample": "teksti"
+    },
+    "notes": {
+      "some": "{channel}: vain {styles}",
+      "none": "{channel} näyttää merkit sellaisinaan"
     }
   }
 }

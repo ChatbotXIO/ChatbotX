@@ -276,7 +276,7 @@ export function SendEventReviewStep({
           </Button>
         </div>
         <p className="text-muted-foreground text-xs">
-          {t("conversions.send.review.testHelp")}
+          {t("conversions.wizard.test.description")}
         </p>
         <TestCodeChannelHint
           channel={draft.kind === "chat" ? "messaging" : "offline"}

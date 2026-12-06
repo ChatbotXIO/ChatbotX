@@ -5,7 +5,7 @@ const selectHighestCopy = vi.fn()
 const findManyBroadcastTarget = vi.fn()
 const broadcastInsert = vi.fn()
 const targetInsert = vi.fn()
-const pruneFilter = vi.fn()
+const restrictedFields = vi.fn()
 
 vi.mock("@chatbotx.io/analytics", () => ({
   broadcastAnalyticsService: { getContacts: vi.fn() },
@@ -84,7 +84,8 @@ vi.mock("@chatbotx.io/database/schema", async (importOriginal) => ({
 vi.mock("@chatbotx.io/database/queries", () => ({
   buildContactInboxContactFilterSQL: vi.fn(),
   contactInboxInteractedWithin24hSQL: vi.fn(),
-  pruneEmailPhoneFilterConditions: (...args: unknown[]) => pruneFilter(...args),
+  pruneEmailPhoneFilterConditions: vi.fn(),
+  usesRestrictedFields: (...args: unknown[]) => restrictedFields(...args),
 }))
 
 vi.mock("@chatbotx.io/database/utils", () => ({
@@ -158,7 +159,7 @@ beforeEach(() => {
   findManyBroadcastTarget.mockReset().mockResolvedValue([])
   broadcastInsert.mockReset()
   targetInsert.mockReset()
-  pruneFilter.mockReset().mockImplementation((filter: unknown) => filter)
+  restrictedFields.mockReset().mockReturnValue(false)
 })
 
 describe("broadcastService.cloneBroadcast", () => {
@@ -310,16 +311,15 @@ describe("broadcastService.cloneBroadcast", () => {
     expect(broadcastInsert.mock.calls[0][0].name).toBe("Promo (Copy 3)")
   })
 
-  test("prunes email/phone filter conditions the actor cannot view", async () => {
-    pruneFilter.mockReturnValue({ operator: "and", conditions: [] })
+  test("refuses to copy a filter the actor cannot view, inserting nothing", async () => {
+    restrictedFields.mockReturnValue(true)
 
-    await clone({ canViewEmailAndPhone: false })
-
-    expect(pruneFilter).toHaveBeenCalledWith(CONTACT_FILTER, false)
-    expect(broadcastInsert.mock.calls[0][0].contactFilter).toEqual({
-      operator: "and",
-      conditions: [],
+    await expect(clone({ canViewEmailAndPhone: false })).rejects.toMatchObject({
+      code: "broadcastRestrictedFilter",
     })
+
+    expect(restrictedFields).toHaveBeenCalledWith(CONTACT_FILTER, false)
+    expect(broadcastInsert).not.toHaveBeenCalled()
   })
 
   test("copies the source's per-page target rows onto the new draft", async () => {

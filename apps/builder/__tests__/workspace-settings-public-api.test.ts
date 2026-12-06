@@ -97,6 +97,7 @@ const row = {
   targetCountry: "VN",
   language: "vi",
   timezone: "Asia/Ho_Chi_Minh",
+  timeDisplayFormat: "12-hour",
   brandColor: "#016DFF",
   developmentMode: false,
 }
@@ -121,6 +122,7 @@ describe("/v1/workspace/settings", () => {
       targetCountry: "VN",
       language: "vi",
       timezone: "Asia/Ho_Chi_Minh",
+      timeDisplayFormat: "12-hour",
       brandColor: "#016DFF",
       developmentMode: false,
     })
@@ -178,6 +180,31 @@ describe("/v1/workspace/settings", () => {
     expect(
       schema?.safeParse({ logo: "https://cdn.example.com/l.png" }).success,
     ).toBe(true)
+  })
+
+  test("update forwards timeDisplayFormat and returns it; an unknown value is rejected", async () => {
+    service.updateSettings.mockResolvedValue({
+      ...row,
+      timeDisplayFormat: "24-hour",
+    })
+
+    const result = await find("PATCH")?.handler?.({
+      context,
+      input: { timeDisplayFormat: "24-hour" },
+    })
+
+    expect(service.updateSettings).toHaveBeenCalledWith({
+      id: "ws-1",
+      data: { timeDisplayFormat: "24-hour" },
+    })
+    expect(result).toMatchObject({ timeDisplayFormat: "24-hour" })
+    const schema = find("PATCH")?.schema
+    expect(schema?.safeParse({ timeDisplayFormat: "12-hour" }).success).toBe(
+      true,
+    )
+    expect(schema?.safeParse({ timeDisplayFormat: "military" }).success).toBe(
+      false,
+    )
   })
 
   test("the request accepts only the builder's country, language and timezone values", () => {

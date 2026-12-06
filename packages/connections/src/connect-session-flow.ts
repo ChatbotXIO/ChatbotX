@@ -2,6 +2,7 @@ import {
   type RecordConnectionAuthorizationInput,
   userService,
 } from "@chatbotx.io/business"
+import { connectLinkService } from "@chatbotx.io/business/connect-link"
 import {
   type ConnectSessionActor,
   connectSessionService,
@@ -17,6 +18,7 @@ import {
   withQuotaCompensation,
 } from "@chatbotx.io/business/connection"
 import {
+  ChatbotXException,
   connectionAlreadyConnectedException,
   connectionCredentialsRejectedException,
   connectionIdentityMismatchException,
@@ -136,6 +138,7 @@ export const startSession = async (
     platformOwnerId?: string | null
     originHost?: string | null
     returnUrl?: string | null
+    connectLinkId?: string | null
   } & StartSessionTarget &
     ConnectSessionActor,
 ): Promise<{
@@ -166,6 +169,7 @@ export const startSession = async (
     platformOwnerId: input.platformOwnerId,
     originHost: input.originHost,
     returnUrl: input.returnUrl,
+    connectLinkId: input.connectLinkId,
     ...actorRefOf(input),
   })
 
@@ -337,14 +341,17 @@ export const completeAuthorization = async (input: {
 
 /**
  * The fields every connect-session capture shares; the caller adds the phase
- * and any listing metadata. `actorUserId` is null for a workspace API token
- * actor, which the service skips.
+ * and any listing metadata. `userId` is null for a workspace API token actor
+ * and for a connect-link session, which the service skips: a link's
+ * `actorUserId` is the agency that issued it, while the OAuth grant belongs to
+ * the customer who followed it, so it must never land in the issuer's
+ * `User.connectionAuthorizations` (invariant 26).
  */
 const sessionAuthorizationRecord = (
   session: ConnectSessionModel,
   auth: AuthValue,
 ): Omit<RecordConnectionAuthorizationInput, "phase"> => ({
-  userId: session.actorUserId,
+  userId: session.connectLinkId ? null : session.actorUserId,
   provider: session.provider,
   auth,
   workspaceId: session.workspaceId,
@@ -704,6 +711,16 @@ const completeReconnect = async (input: {
               tx,
               quotaConsumption,
             })
+            if (session.connectLinkId) {
+              await connectLinkService.consumeOrThrow({
+                id: session.connectLinkId,
+                sessionId: session.id,
+                resultConnectionId: connection.id,
+                resultInboxId: connection.inboxId ?? null,
+                resultExternalAccountId: descriptor.sourceId,
+                tx,
+              })
+            }
             const completedSession =
               await connectSessionService.completeReconnect({
                 id: session.id,
@@ -729,7 +746,13 @@ const completeReconnect = async (input: {
     })
     return updatedSession
   } catch (err) {
-    await failSession(session, "internal_error", ["authorized"])
+    // Revoked, expired or rebound while the browser round trip ran: an
+    // expected end for a link, not an internal failure.
+    const linkGone =
+      err instanceof ChatbotXException && err.code === "connectLinkUnavailable"
+    await failSession(session, linkGone ? "expired" : "internal_error", [
+      "authorized",
+    ])
     throw err
   }
 }

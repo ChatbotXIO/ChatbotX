@@ -3,11 +3,17 @@
 import type { ConversionDestinationItem } from "@chatbotx.io/business"
 import { isMetaSetup } from "@chatbotx.io/business/conversions/setup-vocabulary"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@chatbotx.io/ui/components/ui/popover"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { metaCapiTestEventCodeSchema } from "@chatbotx.io/utils/meta-capi"
-import { Loader2Icon } from "lucide-react"
+import { ChevronsUpDownIcon, Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { ContactSearchCombobox } from "@/features/contacts/components/contact-search-combobox"
 import { useWorkspaceId } from "@/hooks/routing"
 import { sendConversionTestEventAction } from "../actions/event"
@@ -24,8 +30,6 @@ import { TestCodeField } from "./test-code-field"
 type StepProps = {
   destination: ConversionDestinationItem
   onChanged: () => void
-  /** Skip moves on without sending. */
-  onSkip: () => void
 }
 
 /** How the action addresses a contact by its id. */
@@ -33,10 +37,80 @@ const CONTACT_ID_REF_PREFIX = "id:"
 
 type PickedContact = { id: string; name: string }
 
+/** Customers listed at once in the picker; the search finds the rest. */
+const CUSTOMER_PAGE_SIZE = 6
+
 const FAILED_MESSAGE_KEY = "conversions.wizard.test.errors.failed"
 type ErrorMessageKey =
   | (typeof refusalMessageKey)[keyof typeof refusalMessageKey]
   | typeof FAILED_MESSAGE_KEY
+
+/**
+ * The customer of the test as one field: a button that shows who is chosen and
+ * opens the search in a popover, so the step stays short whatever the list holds.
+ * Only customers who chatted with this destination are offered.
+ */
+function TestCustomerPicker({
+  workspaceId,
+  inboxId,
+  contact,
+  disabled,
+  onPick,
+}: {
+  workspaceId: string
+  inboxId: string | null
+  contact: PickedContact | null
+  disabled: boolean
+  onPick: (contact: PickedContact) => void
+}) {
+  const t = useTranslations()
+  const [open, setOpen] = useState(false)
+  const labelId = useId()
+  return (
+    <div className="flex flex-col gap-1.5 text-sm">
+      <span className="font-medium" id={labelId}>
+        {t("conversions.events.columns.customer")}
+      </span>
+      <Popover onOpenChange={setOpen} open={open}>
+        <PopoverTrigger
+          render={
+            <Button
+              aria-labelledby={labelId}
+              className="w-full justify-between font-normal"
+              disabled={disabled}
+              type="button"
+              variant="outline"
+            >
+              <span
+                className={cn("truncate", !contact && "text-muted-foreground")}
+              >
+                {contact?.name ??
+                  t("conversions.wizard.test.customerPlaceholder")}
+              </span>
+              <ChevronsUpDownIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 opacity-50"
+              />
+            </Button>
+          }
+        />
+        <PopoverContent align="start" className="w-80 p-2">
+          <ContactSearchCombobox
+            autoFocus
+            enabled={open}
+            inboxIds={inboxId ? [inboxId] : undefined}
+            onSelect={(picked) => {
+              onPick({ id: picked.id, name: picked.name })
+              setOpen(false)
+            }}
+            pageSize={CUSTOMER_PAGE_SIZE}
+            workspaceId={workspaceId}
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}
 
 /**
  * Step 3: one sample event to Meta Test Events with a code used for this send
@@ -44,7 +118,7 @@ type ErrorMessageKey =
  * of this destination, and Send stays disabled (with the reason) until a customer
  * and a code are chosen.
  */
-export function TestStep({ destination, onChanged, onSkip }: StepProps) {
+export function TestStep({ destination, onChanged }: StepProps) {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()
   const access = useConversionsAccess()
@@ -110,53 +184,34 @@ export function TestStep({ destination, onChanged, onSkip }: StepProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm">{t("conversions.wizard.test.description")}</p>
+      <p className="text-muted-foreground text-sm">
+        {t("conversions.wizard.test.description")}
+      </p>
       {lastFailed ? (
         <p className="text-destructive text-sm" role="alert">
           {t("conversions.reasonHelp.testFailed")}
         </p>
       ) : null}
-      <TestCodeField channel="messaging" onChange={setCode} value={code} />
-      {access.canSearchContacts ? (
-        <div className="flex flex-col gap-2 rounded-lg border p-3">
-          <p className="text-sm">
-            {t("conversions.wizard.test.errors.sampleCustomerRequired")}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TestCodeField channel="messaging" onChange={setCode} value={code} />
+        {access.canSearchContacts ? (
+          <TestCustomerPicker
+            contact={contact}
+            disabled={send.isPending}
+            inboxId={destination.inboxId}
+            onPick={(picked) => {
+              setContact(picked)
+              setResult(null)
+            }}
+            workspaceId={workspaceId}
+          />
+        ) : (
+          <p className="text-muted-foreground text-sm" role="status">
+            {t("conversions.wizard.test.noContactAccess")}
           </p>
-          {contact ? (
-            <div className="flex items-center justify-between gap-2 text-sm">
-              <span className="font-medium">{contact.name}</span>
-              <Button
-                disabled={send.isPending}
-                onClick={() => {
-                  setContact(null)
-                  setResult(null)
-                }}
-                size="sm"
-                type="button"
-                variant="ghost"
-              >
-                {t("conversions.wizard.test.changeContact")}
-              </Button>
-            </div>
-          ) : (
-            <ContactSearchCombobox
-              inboxIds={destination.inboxId ? [destination.inboxId] : undefined}
-              onSelect={(picked) =>
-                setContact({ id: picked.id, name: picked.name })
-              }
-              workspaceId={workspaceId}
-            />
-          )}
-        </div>
-      ) : (
-        <p
-          className="rounded-lg border p-3 text-muted-foreground text-sm"
-          role="status"
-        >
-          {t("conversions.wizard.test.noContactAccess")}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
+        )}
+      </div>
+      <div>
         <Button
           disabled={!canSend || send.isPending}
           onClick={() => {
@@ -173,9 +228,6 @@ export function TestStep({ destination, onChanged, onSkip }: StepProps) {
         >
           {send.isPending ? <Loader2Icon className="animate-spin" /> : null}
           {t("conversions.wizard.test.send")}
-        </Button>
-        <Button onClick={onSkip} type="button" variant="ghost">
-          {t("conversions.wizard.test.skip")}
         </Button>
       </div>
       <DisabledReasonHint reason={disabledReason} />

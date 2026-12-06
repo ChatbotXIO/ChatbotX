@@ -93,3 +93,16 @@ describe("describeRule fixed amount", () => {
     expect(fixed(value)).not.toMatch(MONEY_OR_JUNK)
   })
 })
+
+test("an order-total sentence never prints a stored legacy currency", () => {
+  const sentence = describeRule(t, format, {
+    eventType: "purchase",
+    trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+    valueSource: "orderTotal",
+    value: null,
+    currency: "AUD",
+  })
+  expect(sentence).toContain("order total")
+  expect(sentence).not.toContain("A$")
+  expect(sentence).not.toContain("AUD")
+})

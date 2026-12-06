@@ -86,9 +86,9 @@ describe("testAdsConversionRule", () => {
       { eventName: "Purchase", value: "9.5", currency: "USD" },
     ],
     [
-      "an order total (a sample amount)",
-      { eventType: "orderShipped", valueSource: "orderTotal", currency: "EUR" },
-      { eventName: "OrderShipped", value: "100", currency: "EUR" },
+      "an order total without an order-backed amount",
+      { eventType: "orderShipped", valueSource: "orderTotal", currency: null },
+      { eventName: "OrderShipped" },
     ],
     [
       "no value",

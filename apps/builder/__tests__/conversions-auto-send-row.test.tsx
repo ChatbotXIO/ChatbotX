@@ -126,11 +126,13 @@ describe("Auto send row", () => {
         <ConversionsAccessProvider access={{ ...access, ...overrides }}>
           <ul>
             <AutoSendRow
+              layout="cards"
               names={undefined}
               onDelete={vi.fn()}
               onEdit={vi.fn()}
               onTest={vi.fn()}
               rule={rule}
+              showDestination
               stat={{
                 ruleId: "7",
                 sent: sent.count,

@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { CHANNEL_FLOW_POLICIES } from "@chatbotx.io/flow-config"
+import { channelTypes } from "@chatbotx.io/utils/channel"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const { aiAgentService } = await import("../src/ai-agent/service")
@@ -72,7 +74,7 @@ describe("getCapabilities", () => {
     })
 
     expect(result.flowSpec?.selectedChannelPolicy).toMatchObject({
-      policyVersion: 6,
+      policyVersion: 7,
       nativeButtonTypes,
       limits: { buttonCount },
     })
@@ -104,6 +106,44 @@ describe("getCapabilities", () => {
     ).flowSpec?.selectedChannelPolicy
     expect(messenger?.limits.caption).toBeUndefined()
     expect(messenger?.mediaNotes).toEqual([])
+  })
+
+  test.each(
+    channelTypes.options,
+  )("projects the %s text formatting from its policy", async (channel) => {
+    const result = capabilitiesResponseSchema.parse(
+      await getCapabilities({
+        channel,
+        include: ["flowSpec"],
+        workspaceId: "ws-1",
+      }),
+    )
+
+    expect(result.flowSpec?.selectedChannelPolicy?.textFormatting).toEqual(
+      CHANNEL_FLOW_POLICIES[channel].textFormatting,
+    )
+  })
+
+  test("projects text formatting of every channel, with or without a selected channel", async () => {
+    for (const channel of [undefined, "omnichannel", "line"] as const) {
+      const result = capabilitiesResponseSchema.parse(
+        await getCapabilities({
+          channel,
+          include: ["flowSpec"],
+          workspaceId: "ws-1",
+        }),
+      )
+      const byChannel = result.flowSpec?.textFormattingByChannel
+
+      expect(Object.keys(byChannel ?? {}).sort()).toEqual(
+        [...channelTypes.options].sort(),
+      )
+      for (const key of channelTypes.options) {
+        expect(byChannel?.[key]).toEqual(
+          CHANNEL_FLOW_POLICIES[key].textFormatting,
+        )
+      }
+    }
   })
 
   test("exposes LINE's button styles and 5-button step and card limits", async () => {

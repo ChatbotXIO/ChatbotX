@@ -17,6 +17,12 @@ import { useContactFilterConfigs } from "./use-contact-filter-configs"
 type ContactFilterProps = {
   parentName: string
   excludeFields?: ContactFilterField[]
+  /**
+   * Fields the viewer may not see or change (a subset of `excludeFields`).
+   * Conditions on them stay in the stored filter and render locked, instead of
+   * being pruned: dropping them would widen the audience.
+   */
+  lockedFields?: ContactFilterField[]
   inboxChannel?: string
   enableVariables?: boolean
   /**
@@ -33,6 +39,7 @@ const EMPTY_EXCLUDE_FIELDS: ContactFilterField[] = []
 export const ContactFilter = ({
   parentName,
   excludeFields = EMPTY_EXCLUDE_FIELDS,
+  lockedFields = EMPTY_EXCLUDE_FIELDS,
   inboxChannel,
   enableVariables = false,
   includeBotFields = false,
@@ -66,6 +73,10 @@ export const ContactFilter = ({
       watchedConditions,
       surface,
     )
+  const lockedFieldSet = useMemo(
+    () => new Set<string>(lockedFields),
+    [lockedFields],
+  )
   const filteredConfigs = useMemo(
     () =>
       configs.filter(
@@ -79,12 +90,15 @@ export const ContactFilter = ({
       (getValues(`${parentName}.conditions`) as
         | ContactFilterCondition[]
         | undefined) ?? []
-    const pruned = pruneExcludedConditions(conditions, excludeFields)
+    const pruned = pruneExcludedConditions(
+      conditions,
+      excludeFields.filter((field) => !lockedFields.includes(field)),
+    )
 
     if (pruned.length !== conditions.length) {
       replace(pruned)
     }
-  }, [excludeFields, getValues, parentName, replace])
+  }, [excludeFields, lockedFields, getValues, parentName, replace])
 
   const handleAdd = (data: ContactFilterCondition) => {
     append(data)
@@ -119,6 +133,7 @@ export const ContactFilter = ({
         <ContactFilterConditionRow
           configs={configs}
           key={field.id}
+          locked={lockedFieldSet.has(String(watchedConditions[index]?.field))}
           onEdit={() => setEditingIndex(index)}
           onRemove={() => remove(index)}
           operatorLabelByValue={operatorLabelByValue}

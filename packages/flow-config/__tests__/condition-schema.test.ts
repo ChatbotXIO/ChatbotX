@@ -104,4 +104,49 @@ describe("pipelineItem in the Condition step", () => {
       }).success,
     ).toBe(true)
   })
+
+  test("round-trips a channel id list and a contactId condition unchanged", () => {
+    const conditions = [
+      {
+        field: "whatsappId",
+        operator: "in",
+        value: ["+84 912 345 678", "84922222222"],
+      },
+      {
+        field: "whatsappBsuid",
+        operator: "eq",
+        value: "US.13491208655302741918",
+      },
+      { field: "messengerPsid", operator: "isEmpty" },
+      { field: "contactId", operator: "in", value: ["1", "2"] },
+    ]
+
+    for (const condition of conditions) {
+      expect(conditionFilterConditionSchema.parse(condition)).toEqual(condition)
+    }
+  })
+})
+
+describe("channel id values in the Condition step", () => {
+  const stepWith = (condition: Record<string, unknown>) =>
+    conditionStepSchema.safeParse({
+      id: "1",
+      stepType: "condition",
+      otherwiseId: "2",
+      cases: [{ id: "3", operator: "and", conditions: [condition] }],
+    })
+
+  test("applies the shared id rule: an invalid list is rejected, a placeholder passes", () => {
+    expect(
+      stepWith({
+        field: "messengerPsid",
+        operator: "in",
+        value: Array.from({ length: 501 }, (_, index) => `${index}`),
+      }).success,
+    ).toBe(false)
+    expect(
+      stepWith({ field: "messengerPsid", operator: "eq", value: "{{psid}}" })
+        .success,
+    ).toBe(true)
+  })
 })

@@ -1,0 +1,1 @@
+ALTER TABLE "ConnectLink" ADD COLUMN "callbackLastError" text;

@@ -144,3 +144,35 @@ export const pinnedGet = async (input: {
     throw error
   }
 }
+
+/**
+ * POSTs `body` to `url` over a connection pinned to `address` (an already
+ * SSRF-validated public IP), never following redirects. The response body is
+ * not needed by callers, so it is drained and the dispatcher closed here.
+ */
+export const pinnedPost = async (input: {
+  address: string
+  body: string
+  headers?: Record<string, string>
+  signal?: AbortSignal
+  url: string
+}): Promise<{ status: number }> => {
+  const dispatcher = createPinnedDispatcher(
+    input.address,
+    new URL(input.url).hostname,
+  )
+  try {
+    const response = await undiciFetch(input.url, {
+      body: input.body,
+      dispatcher,
+      headers: input.headers,
+      method: "POST",
+      redirect: "manual",
+      signal: input.signal,
+    })
+    await response.body?.cancel()
+    return { status: response.status }
+  } finally {
+    dispatcher.close().catch(() => undefined)
+  }
+}

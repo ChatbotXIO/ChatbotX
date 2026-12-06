@@ -724,6 +724,10 @@
       "title": "TikTok",
       "description": "Promosyonlar içerebilir ve yalnızca son 24 saat içinde botunuza mesaj gönderen kullanıcılara gönderilir. TikTok toplu gönderimleri yalnızca metin ve görselleri destekler."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Kişisel",
+      "description": "Zalo Kişisel kişilerinize yayın göndermek istiyorsanız bu mesaj türünü kullanın."
+    },
     "flowType": {
       "flow": {
         "title": "Akış",
@@ -887,7 +891,9 @@
         "undo": "Geri al",
         "error": "Bu gönderim artık değiştirilemez"
       }
-    }
+    },
+    "restrictedFilterNote": "Bu kitle, görüntüleme izniniz olmayan koşullar kullanıyor; bu yüzden kaydedemez veya gönderemezsiniz. Çalışma alanı yöneticisinden değiştirmesini isteyin.",
+    "receiversUnavailable": "Sayı kullanılamıyor"
   },
   "commentAutomation": {
     "stats": {
@@ -1206,7 +1212,6 @@
     },
     "fieldGroups": {
       "opportunity": "Fırsat",
-      "instagram": "Instagram",
       "analytics": "Analizler",
       "facebookInstagramComment": "Facebook/Instagram Yorumu",
       "broadcastWhatsapp": "Toplu Gönderim (WhatsApp)",
@@ -1283,6 +1288,31 @@
         "has": "Var",
         "hasNo": "Yok"
       }
+    },
+    "moreValues": "+{count} daha",
+    "valueExample": "ör. {example}",
+    "textList": {
+      "label": "Kimlik listesi",
+      "placeholder": "Kimlikleri yapıştırın, her satıra bir tane veya virgülle ayırarak",
+      "placeholderLines": "Kimlikleri yapıştırın, her satıra bir tane",
+      "count": "{count, plural, one {# kimlik} other {# kimlik}}",
+      "duplicates": "{count, plural, one {# yinelenen kaldırıldı} other {# yinelenen kaldırıldı}}",
+      "invalid": "{count, plural, one {# geçersiz} other {# geçersiz}}",
+      "invalidValues": "Geçersiz: {values}",
+      "overLimit": "Çok fazla kimlik. Koşul başına sınır {max}; kaydetmek için {extra} tanesini kaldırın.",
+      "clearAll": "Tümünü temizle"
+    },
+    "identifier": {
+      "negativeHint": "{field} alanı olmayan kişiler de eşleşir."
+    },
+    "exactMatch": {
+      "invalid": "Geçersiz {field}.",
+      "variablesNotAllowed": "Değişkenler yalnızca bir akışın Koşul adımında kullanılabilir.",
+      "tooLong": "Çok uzun. Sınır {max} karakterdir."
+    },
+    "restricted": {
+      "value": "Gizli",
+      "label": "Bu koşulu görüntüleme veya değiştirme izniniz yok."
     }
   },
   "channels": {
@@ -1383,6 +1413,56 @@
         "duplicate": "Yinelenen seçim"
       },
       "progressLabel": "İlerleme"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Twilio Console'dan Account SID ve Auth Token bilgilerini girin, ardından bağlanacak numaraları seçin. Her numara kendi Voice gelen kutusu olur.",
+      "loadNumbers": "Numaraları yükle",
+      "numbersLabel": "Telefon numaraları",
+      "noNumbers": "Bu Twilio hesabında telefon numarası bulunamadı.",
+      "alreadyConnected": "Zaten bağlı",
+      "notVoiceCapable": "Bu numara arama alamaz.",
+      "inUseWarning": "Şu anda {url} tarafından kullanılıyor. Bağlamak bunu değiştirir; bağlantıyı kesmek geri yükler.",
+      "defaultReplyNote": "Aramalar Varsayılan Yanıt akışınızı çalıştırır (Ayarlar → Genel). Akışı Voice kanalıyla oluşturun.",
+      "authFailed": "Twilio, Account SID veya Auth Token'ı reddetti.",
+      "channelHidden": "Voice bu çalışma alanı için kullanılamıyor.",
+      "phoneNumber": "Telefon numarası",
+      "done": "Bitti",
+      "status": {
+        "connected": "Bağlandı",
+        "duplicated": "Zaten bağlı",
+        "failed": "Başarısız"
+      },
+      "trunkNotSupported": "Bu numara bir SIP trunk üzerinden yönlendiriliyor. Bağlamak için Twilio'da trunk'tan ayırın.",
+      "reason": {
+        "notFound": "Numara bu Twilio hesabında bulunamadı.",
+        "notVoiceCapable": "Bu numara arama alamaz.",
+        "trunkAttached": "Bir SIP trunk üzerinden yönlendiriliyor. Önce Twilio'da trunk'tan ayırın.",
+        "duplicated": "Bu veya başka bir çalışma alanında zaten bağlı.",
+        "unknown": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+      },
+      "providerLabel": "Sağlayıcı",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Arayanların çevirdiği telefon numaralarını (botunuza yönlendirilen LiveHub numaralarını) uluslararası biçimde girin. Her numara kendi Voice gelen kutusu olur.",
+      "phoneNumbersLabel": "Telefon numaraları",
+      "addNumber": "Numara ekle",
+      "removeNumber": "Numarayı kaldır",
+      "invalidPhoneNumber": "Uluslararası biçimi kullanın, örneğin +15551234567.",
+      "botUrlLabel": "Bot URL'si",
+      "tokenLabel": "Güvenlik belirteci",
+      "tokenShownOnce": "Bu belirteci şimdi kopyalayın. Yalnızca bir kez gösterilir ve tekrar okunamaz.",
+      "tokenPrefixInfo": "Geçerli belirteç {prefix} ile başlıyor",
+      "tokenRegenerated": "Yeni belirteç oluşturuldu.",
+      "regenerateTitle": "Belirteç yeniden oluşturulsun mu?",
+      "regenerateWarning": "Geçerli belirteç hemen çalışmayı bırakır. LiveHub'da güncelleyin, aksi halde aramalar başarısız olur.",
+      "endpointTitle": "LiveHub bağlantısı",
+      "stepsTitle": "LiveHub'ı kur",
+      "liveHubStep1": "Bot connections'ı açın ve Add'i seçin.",
+      "liveHubStep2": "\"AudioCodes Bot API\"yi ve HTTP modunu seçin.",
+      "liveHubStep3": "Yukarıdaki Bot URL'sini ve Güvenlik belirtecini yapıştırın.",
+      "liveHubStep4": "Numaralarınızı bu bota yönlendirin. DTMF için ayar gerekmez."
     }
   },
   "workspace": {
@@ -1847,10 +1927,10 @@
       "label": "Kişi Kimliği"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (Sayfaya özel kimlik)",
+      "igsid": "IGSID (Instagram’a özel kimlik)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (İşletmeye özel kullanıcı kimliği)",
       "zaloUserId": "Zalo Kullanıcı Kimliği",
       "telegramChatId": "Telegram Sohbet Kimliği",
       "tiktokUserId": "TikTok Kullanıcı Kimliği",
@@ -2329,6 +2409,14 @@
     "thisMonth": {
       "label": "Bu ay"
     },
+    "timeDisplayFormat": {
+      "description": "Gelen kutusunda üyelere saatin nasıl gösterileceği.",
+      "label": "Saat biçimi",
+      "options": {
+        "24-hour": "24 saatlik",
+        "12-hour": "12 saatlik"
+      }
+    },
     "timezone": {
       "description": "Kişinin saat dilimi bilinmediğinde kişilere bu saat dilimi atanır.",
       "label": "Saat Dilimi"
@@ -2499,7 +2587,7 @@
       "conversions": "Conversions",
       "triggersDescription": "Tetikleyicileri oluşturun, düzenleyin ve silin.",
       "webhooksDescription": "Webhook'ları oluşturun, düzenleyin ve silin.",
-      "conversionsDescription": "Reklam platformları için dönüşümleri gönderin, içe aktarın ve otomatikleştirin. Analitik iznine sahip üyeler de bunları görüntüleyebilir."
+      "conversionsDescription": "Dönüşümleri gönderin, içe aktarın ve otomatikleştirin. Analitik iznine sahip üyeler görüntüleyebilir."
     },
     "member": {
       "label": "Üye"
@@ -3272,6 +3360,10 @@
       "setMessengerUserPersistentMenu": "Kullanıcı Kalıcı Menüsünü Ayarla",
       "enableMessengerComposer": "Messenger Yazı Alanını Etkinleştir",
       "disableMessengerComposer": "Messenger Yazı Alanını Devre Dışı Bırak",
+      "voice": "Ses",
+      "voiceHangUp": "Aramayı bitir",
+      "voiceTransferCall": "Aramayı aktar",
+      "voiceTransferCallHint": "Arama bu numaraya aktarılır. Bu işlemden sonraki hiçbir şey aramada seslendirilmez.",
       "setMessengerPersona": "Persona Ayarla",
       "updateMessengerContactData": "Kişi Verisini Güncelle",
       "sendAudio": "Ses Gönder",
@@ -3722,6 +3814,9 @@
         "inboxMismatch": "Bu gönderi başka bir gelen kutusuna ait"
       },
       "noMatch": "Aramanızla eşleşen gönderi yok."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4756,6 +4851,7 @@
     },
     "savedReplyTextOrImageRequired": "Metin veya en az bir görsel ekleyin",
     "imagesNotSupportedOnChannel": "{channel} bu konuşmada görsel gönderemez",
+    "voiceComposerDisabled": "Bir telefon görüşmesine mesaj gönderemezsiniz.",
     "tooManyImagesOnChannel": "{channel} bu konuşmada en fazla {max} görsel gönderebilir",
     "savedReplyImagesRemoved": "Burada gönderilemeyen görseller kaldırıldı",
     "onlyImagesAllowed": "Yalnızca görsel eklenebilir",
@@ -5846,7 +5942,8 @@
     },
     "lastError": {
       "sessionExpired": "Zalo bu oturumu artık kabul etmiyor (çıkış yapıldı veya süresi doldu). Yeni bir QR kodu tarayın.",
-      "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır)."
+      "sessionReplaced": "Zalo Web başka bir yerde açıldığı için mesajlar durdu. Devam etmek için yeniden bağlanın (o Zalo Web oturumu kapatılır).",
+      "proxyUnreachable": "Bu kanalın proxy'si çalışmıyor, bu yüzden mesajlar durdu. Devam etmek için proxy'yi düzeltin."
     },
     "errors": {
       "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
@@ -5908,7 +6005,7 @@
       "startAgain": "Yeniden senkronize et",
       "stop": "Senkronizasyonu durdur",
       "close": "Kapat",
-      "started": "Eski mesaj senkronizasyonu başladı",
+      "started": "Mesaj senkronizasyonu başladı, bağlantıyı korumak için Zalo uygulamasının her zaman açık olduğundan emin olun",
       "stopped": "Eski mesaj senkronizasyonu durduruldu",
       "counts": "{contacts} kişi ve {messages} mesaj aktarıldı",
       "status": {
@@ -5927,6 +6024,42 @@
         "timeout": "Telefon zamanında yanıt vermedi. Zalo uygulamasını açıp tekrar deneyin.",
         "transfer": "Telefon mesajları gönderemedi. Tekrar deneyin."
       }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Proxy'yi düzelt",
+      "title": "Bu Zalo hesabının proxy'si",
+      "description": "Bu kanalın Zalo'da yaptığı her şey bu proxy üzerinden geçer: mesaj alma ve gönderme, eski mesajları eşitleme, aramalar ve arkadaşlık istekleri. Vietnam'da bir proxy kullanın.",
+      "current": "Geçerli proxy: {address}",
+      "none": "Proxy yok: kanal sunucunun adresini kullanır.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Proxy yok",
+      "urlLabel": "Proxy adresi",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Test et",
+      "save": "Kaydet",
+      "remove": "Proxy'yi kaldır",
+      "removed": "Proxy kaldırıldı",
+      "saved": "Proxy kaydedildi",
+      "testOk": "Zalo'ya bu proxy üzerinden ulaşılabiliyor ({ms} ms).",
+      "testFirst": "Kaydetmeden önce proxy'yi test edin.",
+      "needsRescan": "Adres değişince Zalo bu hesabın oturumunu kapattı. QR kodunu yeniden tarayın.",
+      "reasons": {
+        "invalidUrl": "Geçerli bir proxy adresi değil. http://kullanici:sifre@IP:port biçimini kullanın.",
+        "blocked": "Bu adres özel veya dahili, kullanılamaz.",
+        "unreachable": "Bu adreste yanıt veren yok. IP ve portu kontrol edin.",
+        "authFailed": "Kullanıcı adı veya şifre yanlış.",
+        "rejected": "Proxy Zalo'ya bağlanmayı reddetti.",
+        "zaloUnreachable": "Proxy Zalo'ya ulaşamadı.",
+        "timeout": "Proxy zamanında yanıt vermedi."
+      }
+    },
+    "syncOffer": {
+      "title": "Eski mesajlar eşitlensin mi?",
+      "description": "Eşitleme, bu hesabın son 90 gündeki sohbetlerini gelen kutusuna kopyalar.",
+      "proxyNote": "Zalo buna yalnızca Vietnam'daki bir proxy üzerinden izin verir. Bu proxy daha sonra yalnızca eşitleme için değil, kanalın tüm mesajları için kullanılır.",
+      "skip": "Atla",
+      "sync": "Eşitle"
     }
   },
   "telegram": {
@@ -8046,6 +8179,71 @@
     "unavailableTitle": "Abonelikten çıkma kullanılamıyor.",
     "unavailableDescription": "Bu çalışma alanı artık kullanılamıyor."
   },
+  "accountApiTokens": {
+    "title": "Tüm çalışma alanları için API belirteçleri",
+    "description": "Ajanslar ve otomasyonlar için hesap genelinde belirteçler. Tek bir belirteç, sahip olduğunuz tüm çalışma alanlarında çalışma alanı oluşturabilir ve bağlantı linkleri verebilir.",
+    "hint": "Belirteç, sahip olduğunuz çalışma alanlarında seçtiğiniz izinlerle sizin adınıza işlem yapar. Yalnızca bir kez gösterilir; güvenli bir yerde saklayın.",
+    "createDialogTitle": "Hesap API belirteci oluştur",
+    "createDialogDescription": "Bu belirtecin tam olarak neler yapabileceğini seçin. Veri erişimi, yeniden adlandırma ve silmeyi yalnızca gerektiğinde verin.",
+    "namePlaceholder": "örn. Ajans onboarding",
+    "scopesLabel": "İzinler",
+    "lastUsed": "Son kullanım",
+    "never": "Hiç",
+    "empty": "Henüz hesap API belirteci yok.",
+    "featureName": "Hesap API belirteci",
+    "scopes": {
+      "provision": "Çalışma alanı oluştur ve listele",
+      "connectLinks": "Bağlantı linklerini yönet",
+      "rename": "Çalışma alanlarını yeniden adlandır",
+      "delete": "Çalışma alanlarını sil",
+      "workspaceData": "Çalışma alanı verilerine eriş (gelen kutusu, kişiler, akışlar…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "Bağlantı linki",
+    "title": "Bağlantı linki oluştur",
+    "description": "Bu linki hesabın sahibine gönderin. Giriş yapmadan yetkilendirir ve hesap bu çalışma alanına eklenir.",
+    "providerLabel": "Hesap türü",
+    "expiresLabel": "Link geçerlilik süresi",
+    "days": "{count, plural, one {# gün} other {# gün}}",
+    "create": "Link oluştur",
+    "linkLabel": "Bağlantı linki",
+    "shownOnce": "Yalnızca bir kez gösterilir — şimdi kopyalayın. {date} tarihinde sona erer.",
+    "copy": "Linki kopyala",
+    "done": "Tamam",
+    "viaFacebook": "{provider} (Facebook üzerinden)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "{provider} hesabınızı bağlayın",
+    "landingDescription": "{provider} hesabınızı {workspace} çalışma alanına bağlamak için davet edildiniz. {provider} ile giriş yapıp erişimi onaylayacaksınız; burada hesap gerekmez.",
+    "resumeDescription": "{provider} bağlantınız zaten sürüyor. Kaldığınız yerden devam edin.",
+    "continueButton": "{provider} ile devam et",
+    "startFailed": "Bağlantı başlatılamadı. Lütfen tekrar deneyin veya yeni bir bağlantı isteyin.",
+    "rateLimitedTitle": "Çok fazla deneme",
+    "rateLimitedDescription": "Lütfen biraz bekleyip tekrar deneyin.",
+    "doneTitle": "Bağlandı!",
+    "doneDescription": "Hesabınız bağlandı. Bu pencereyi kapatabilirsiniz.",
+    "revokedTitle": "Bu bağlantı iptal edildi",
+    "revokedDescription": "Bağlantıyı gönderen kişi iptal etti. Lütfen yenisini isteyin.",
+    "expiredTitle": "Bu bağlantının süresi doldu",
+    "expiredDescription": "Lütfen bağlantıyı gönderen kişiden yenisini isteyin.",
+    "invalidTitle": "Bu bağlantı artık geçerli değil",
+    "invalidDescription": "Bağlantı geçersiz veya daha önce kullanılmış.",
+    "pickTitle": "{provider} hesabınızı seçin",
+    "pickDescription": "Bağlamak istediğiniz hesabı seçin. Bu bağlantıyla yalnızca bir hesap bağlanabilir.",
+    "processingTitle": "Tamamlanıyor…",
+    "processingDescription": "Bu sayfa otomatik güncellenir. Bağlandığınız yazınca kapatabilirsiniz.",
+    "failedTitle": "Bağlantı başarısız",
+    "failedDescription": "Bağlanırken bir sorun oluştu. Lütfen tekrar deneyin.",
+    "scopeMissingTitle": "İzinler eksik",
+    "scopeMissingDescription": "İstenen bazı izinler onaylanmadı. Lütfen tekrar deneyip hepsini onaylayın.",
+    "tryAgain": "Tekrar dene",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -8637,7 +8835,6 @@
   "conversions": {
     "destinations": {
       "add": "Hedef ekle",
-      "addDescription": "Henüz bağlanmamış bir hedef seçin.",
       "addEmpty": "Tüm hedefler zaten bağlı.",
       "autoSendValue": "{total} hedefin {enabled} tanesi açık",
       "chips": {
@@ -8653,7 +8850,7 @@
       },
       "empty": {
         "cta": "Bir kanal bağla",
-        "description": "Reklamlarınızdan gelen dönüşümleri raporlamak için bir Messenger Sayfası, Instagram hesabı veya WhatsApp numarası bağlayın.",
+        "description": "Reklam dönüşümlerini raporlamak için Messenger, Instagram veya WhatsApp bağlayın.",
         "title": "Henüz hedef yok"
       },
       "filteredEmpty": "Bu filtrelere uyan hedef yok",
@@ -8668,19 +8865,19 @@
         "addRule": "Gönderim kuralı ekle",
         "continueSetup": "Kuruluma devam et"
       },
-      "addRule": "Kural ekle"
+      "addRule": "Kural ekle",
+      "suggestion": "Öneri:"
     },
     "disabled": {
       "expired": "Deneme süreniz doldu. Bunu kullanmak için yükseltin.",
       "noPermission": "Bunu yapmak için izniniz yok.",
       "superAdminRequired": "Bunu yalnızca çalışma alanı yöneticisi yapabilir.",
-      "limitedContacts": "Erişiminiz yalnızca bazı kişileri kapsıyor. İçe aktarma, tüm kişilere erişim gerektirir."
+      "limitedContacts": "İçe aktarma, tüm kişilere erişim gerektirir."
     },
     "disconnect": {
-      "description": "ChatbotX bu Sayfa için olay ve otomatik gönderimi durdurur. Olay geçmişiniz, otomatik gönderim kurallarınız ve Meta veri kümesi korunur; devam etmek için yeniden bağlanın."
+      "description": "Otomatik gönderim dahil tüm gönderimleri durdurur. Geçmişiniz, kurallarınız ve Meta veri kümeniz korunur."
     },
     "drawer": {
-      "autoSend": "Otomatik gönderim: {total} kuralın {enabled} tanesi açık",
       "failed": "Başarısız",
       "lastSent": "Son olay {when} gönderildi",
       "neverSent": "Henüz olay gönderilmedi",
@@ -8693,7 +8890,7 @@
         "recommended": "Önerilir"
       },
       "technical": {
-        "customTitle": "Kendi veri kümesi kimliğim ve erişim belirtecimle bağla",
+        "customTitle": "Kendi veri kümesi kimliğimi ve belirtecimi kullan",
         "dataset": "Veri kümesi kimliği",
         "method": "Bağlantı yöntemi",
         "methodChannelLogin": "Kanalın kendi girişi",
@@ -8706,8 +8903,7 @@
         "datasetWarning": "Gelecekteki olaylar bu veri kümesine iletilecek.",
         "title": "Teknik ayrıntılar",
         "methodFacebookLogin": "Conversions için Facebook girişi",
-        "methodCustomDataset": "Kendi veri kümesi kimliğiniz ve erişim jetonunuz",
-        "testModeHint": "Test modu \"Bağlantıyı düzenle\" bölümünden ayarlanır, çünkü bu hedefin tüm olaylarını etkiler."
+        "methodCustomDataset": "Kendi veri kümesi kimliğiniz ve erişim jetonunuz"
       }
     },
     "error": {
@@ -8750,7 +8946,7 @@
       },
       "empty": {
         "connect": "Hedef bağla",
-        "description": "Sohbetlerinizdeki satın alımları ve potansiyel müşterileri Meta'ya geri gönderin; reklamlarınız onlara benzer daha fazla müşteri bulsun.",
+        "description": "Sohbetlerinizdeki satın alımları ve potansiyel müşterileri raporlayın; reklamlarınız benzer müşteriler bulsun.",
         "title": "Sonuçlarınızı Meta'ya raporlayın"
       },
       "filters": {
@@ -8793,7 +8989,7 @@
       "highFailureRate": "Son 24 saatte birçok olay başarısız oldu.",
       "reconnect": "Meta izni sona erdi. Göndermeye devam etmek için yeniden bağlayın.",
       "testFailed": "Son test gönderimi başarısız oldu.",
-      "testModeOn": "Test modunu kapatana kadar olaylar sayılmaz."
+      "testModeOn": "Test modu açık. Meta bu olayları yine kullanır. Testten sonra kapatın."
     },
     "rule": {
       "contactInfo": {
@@ -8822,11 +9018,10 @@
         "templateSent": "bir şablon mesajı gönderilir"
       },
       "saved": "Kural kaydedildi",
-      "warnings": "Kaydedildi. {count, plural, one {Başka # kural veya tetikleyici aynı olayı zaten bildiriyor, bu yüzden her dönüşüm iki kez gönderilebilir.} other {Başka # kural veya tetikleyici aynı olayı zaten bildiriyor, bu yüzden her dönüşüm iki kez gönderilebilir.}}",
+      "warnings": "Kaydedildi. Başka {count, plural, one {# kural veya tetikleyici} other {# kural veya tetikleyici}} aynı olayı bildiriyor, bu yüzden dönüşümler iki kez gönderilebilir.",
       "dialog": {
         "createTitle": "Otomatik gönderim kuralı ekle",
         "editTitle": "Otomatik gönderim kuralını düzenle",
-        "description": "Ne zaman gönderileceğini ve Meta'ya ne bildirileceğini seçin.",
         "done": "Bitti"
       },
       "errors": {
@@ -8836,9 +9031,7 @@
       },
       "apply": {
         "label": "Uygulanacak yer",
-        "thisDestination": "Bu hedef",
         "chooseDestinations": "Hedefleri seç",
-        "pickDestination": "Bir hedef seçin",
         "selected": "{max} hedeften {count} seçildi",
         "review": "Gözden geçir",
         "confirm": "{rules, plural, one {# hedef için # kural oluştur} other {# hedef için # kural oluştur}}",
@@ -8851,6 +9044,8 @@
           "destinationNotConnected": "Bu hedef bağlı değil.",
           "templateNotInDestination": "Bu kuralın bir şablonu başka bir hedefe ait.",
           "invalidRule": "Bu kural burada kullanılamaz.",
+          "currencyRequired": "Sabit değer için bir para birimi seçin.",
+          "currencyNotAllowed": "Para birimini kaldırın; sipariş toplamı siparişin para birimini kullanır.",
           "other": "Bir şeyler ters gitti. Bu hedefi tekrar deneyin."
         }
       },
@@ -8878,16 +9073,12 @@
         "frequency": {
           "label": "Ne sıklıkla",
           "oncePerDay": "Müşteri başına günde bir kez",
-          "everyOccurrence": "Her gerçekleştiğinde",
-          "oncePerDayHelp": "Kaç kez gerçekleşirse gerçekleşsin, sohbet başına günde bir dönüşüm.",
-          "everyOccurrenceHelp": "Eklenen her etiket, eşleşen her anahtar kelime, yanıt veya gönderilen şablon için bir dönüşüm."
+          "everyOccurrence": "Her gerçekleştiğinde"
         },
-        "preview": "Bu kural şunu yapar:",
-        "fixedValueInvalid": "19.99 gibi düz bir tutar girin: yalnızca rakamlar, negatif olmayan ve çok büyük olmayan."
+        "fixedValueInvalid": "19.99 gibi geçerli bir tutar girin."
       },
       "test": {
         "title": "Test gönder",
-        "description": "Bu kuralın bir örneğini, girdiğiniz kodla Meta'nın Test Events bölümüne gönderir. Hiçbir şey saklanmaz ve gerçek bir dönüşüm sayılmaz.",
         "pickContact": "Örneğin ilgili olduğu müşteriyi seçin."
       },
       "orderStatusOptions": {
@@ -8923,22 +9114,20 @@
     "wizard": {
       "blocked": "Önce bağlantıyı tamamlayın.",
       "connect": {
-        "advanced": "Gelişmiş: kendi veri kümesi kimliğimi ve erişim belirtecimi kullan",
         "connected": "Bağlandı.",
-        "notConfigured": "Platform yöneticiniz WhatsApp dönüşümlerini henüz kurmadı. Tamamlamasını isteyin.",
-        "unsupported": "Instagram girişiyle bağlanan Instagram hesapları dönüşüm gönderemez. Hesabı bunun yerine Facebook üzerinden bağlayın."
+        "notConfigured": "WhatsApp dönüşümlerini kurması için platform yöneticinize başvurun.",
+        "unsupported": "Instagram girişiyle bağlanan hesaplar dönüşüm gönderemez. Bunun yerine Facebook üzerinden bağlayın."
       },
       "description": "Bu hedefi adım adım kurun.",
       "live": {
         "on": "Canlı: olaylar Meta'da sayılır.",
-        "testModeOn": "Test modu açık, bu yüzden Meta olaylarınızı saymıyor. Canlıya geçmek için kapatın."
+        "testModeOn": "Test modu açık. Meta bu olayları yine kullanır. Testten sonra kapatın."
       },
       "receiving": {
         "done": "Meta olayları alıyor. Sonuncusu: {when}.",
-        "explain": "Olaylar bir kural eşleştiğinde veya bir akış çalıştığında gönderilir. İlk müşteri uygun olur olmaz burada görürsünüz.",
+        "explain": "Olaylar, bir müşteri bir kural veya akışla eşleşince görünür.",
         "waiting": "İlk olay bekleniyor"
       },
-      "recommended": "Önerilen",
       "rules": {
         "applied": "Kural eklendi.",
         "apply": "Bu hedefe uygula",
@@ -8948,7 +9137,6 @@
         "off": "Kapalı",
         "on": "Açık",
         "others": "Diğer hedeflerinizin kullandığı kurallar",
-        "rejected": "Bu kural bu hedefe eklenemez.",
         "starter": "Önerilen kurallar",
         "usedBy": "{count, plural, one {# hedef kullanıyor} other {# hedef kullanıyor}}",
         "yours": "Bu hedefin kuralları"
@@ -8962,23 +9150,23 @@
       "test": {
         "changeContact": "Değiştir",
         "codeLabel": "Test kodu",
-        "description": "Bağlantıyı kontrol etmek için Meta'nın Test olaylarına bir örnek olay gönderin. Hiçbir şey sayılmaz.",
+        "customerPlaceholder": "Müşteri seçin",
+        "description": "Bu müşteri için gerçek bir olayı Meta'ya gönderir. Test Olayları bölümünde de görünür.",
         "errors": {
-          "contactNoConversation": "Bu müşteri test için kullanılamaz: bu hedefle Meta'nın eşleştirebileceği bir şekilde sohbet etmemiş. Başka bir müşteri seçin.",
+          "contactNoConversation": "Meta bu müşterinin sohbetini eşleştiremiyor. Başka bir müşteri seçin.",
           "contactNotFound": "Bu müşteri bulunamadı.",
           "failed": "Test olayı gönderilemedi. Tekrar deneyin.",
           "sampleCustomerRequired": "Test edilecek müşteriyi seçin.",
           "testEventCodeInvalid": "Events Manager'ın Test olayları bölümünde gösterdiği test kodunu kullanın."
         },
         "getCode": "Kodu Events Manager'dan al",
-        "noContactAccess": "Yalnızca açabildiğiniz bir müşteriyle test yapabilirsiniz ve kişilere erişiminiz yok. Kişilere erişimi olan birinden testi göndermesini isteyin.",
+        "noContactAccess": "Kişilere erişiminiz yok. Erişimi olan birine sorun.",
         "send": "Test gönder",
         "sent": "Test gönderildi. Events Manager → Test olayları bölümüne bakın.",
-        "skip": "Atla",
         "channelHint": {
-          "messaging": "Bu kodu almak için Events Manager → Test events içinde Messaging kanalını seçin.",
-          "offline": "Bu kodu almak için Events Manager → Test events içinde Offline kanalını seçin.",
-          "either": "Events Manager → Test events içinde, sohbet müşterisi için Messaging kanalını, mağaza satışı için Offline kanalını seçin."
+          "messaging": "Messaging kanalının kodunu kullanın.",
+          "offline": "Offline kanalının kodunu kullanın.",
+          "either": "Sohbet müşterileri için Messaging kodunu, mağaza satışları için Offline kodunu kullanın."
         },
         "needCustomer": "Testi göndermek için bir müşteri seçin.",
         "needCode": "Testi göndermek için test kodunu girin."
@@ -8988,8 +9176,7 @@
     "bulk": {
       "barLabel": "Toplu bağlan",
       "selected": "{count, plural, one {# hedef seçildi} other {# hedef seçildi}}",
-      "oneConfirmation": "Tümü için Facebook'ta yalnızca bir kez onaylarsınız.",
-      "split": "Messenger ve Instagram'ın her biri için ayrı bir Meta onayı gerekir. Önce bunları bağlayın, sonra diğerlerini seçin.",
+      "split": "Messenger ve Instagram ayrı bağlanır. Önce bunları bağlayın.",
       "select": "{name} seç",
       "columnLabel": "Birlikte bağlamak için seç",
       "connectMessenger": "{count, plural, one {# Messenger Sayfasını bağla} other {# Messenger Sayfasını bağla}}",
@@ -8998,25 +9185,19 @@
         "title": "Toplu bağlantı sonucu",
         "allConnected": "{count, plural, one {# hedef bağlandı} other {# hedef bağlandı}}",
         "summary": "{connected} bağlandı · {failed, plural, one {# ilgi bekliyor} other {# ilgi bekliyor}}",
-        "failedHelp": "Bağlanamayanlar nedeniyle birlikte aşağıda vurgulanır. Her birini ayrı ayrı yeniden deneyin.",
+        "failedHelp": "Bağlanamayan her hedefi ayrı ayrı yeniden deneyin.",
         "showFailed": "Göster",
         "dismiss": "Kapat",
-        "applyPrompt": "Diğer hedeflerinizin kullandığı {rules, plural, one {# kural} other {# kural}} yeni bağlanan {destinations, plural, one {# hedefe} other {# hedefe}} uygulansın mı?",
+        "applyPrompt": "Diğer hedeflerinizdeki {rules, plural, one {# kural} other {# kural}} {destinations, plural, one {# yeni hedefe} other {# yeni hedefe}} kopyalansın mı?",
         "preview": "Kuralları önizle",
-        "applyNote": "Eşdeğer bir kuralı olan hedefler atlanır. Siz uygulayana kadar hiçbir şey oluşturulmaz.",
+        "applyNote": "Bir hedefte zaten olan kurallar atlanır.",
         "apply": "{count, plural, one {# hedefe uygula} other {# hedefe uygula}}",
         "applied": "{count, plural, one {# kural oluşturuldu} other {# kural oluşturuldu}}",
         "applyFailed": "{count, plural, one {# hedef tüm kuralları kabul etmedi} other {# hedef tüm kuralları kabul etmedi}}"
       }
     },
-    "edit": {
-      "title": "Hedefi düzenle"
-    },
     "connect": {
-      "what": "Bağlandığınızda bu sohbetlerdeki satın alımlar ve potansiyel müşteriler Meta'ya geri gönderilir; böylece reklamlarınız onlara benzeyen daha fazla alıcı bulur. Geçmişiniz ve kurallarınız korunur.",
-      "confirmationFacebook": "Facebook ile bir kez onaylarsınız.",
-      "confirmationWhatsapp": "WhatsApp açılır penceresinde onaylarsınız.",
-      "confirmationAny": "Messenger ve Instagram: tek Facebook onayı. WhatsApp: WhatsApp açılır penceresi."
+      "what": "Bu sohbetlerdeki satın alımları ve potansiyel müşterileri Meta'ya raporlayın. Geçmişiniz ve kurallarınız korunur."
     },
     "events": {
       "sendEvent": "Olay gönder",
@@ -9031,8 +9212,7 @@
       "matchedInStore": "Mağazada veya telefonla satış",
       "filteredEmpty": "Bu filtrelerle eşleşen olay yok.",
       "empty": {
-        "title": "Henüz olay yok",
-        "description": "Bir hedef Meta'ya veya Google'a olay gönderdiğinde olaylar burada görünür."
+        "title": "Henüz olay yok"
       },
       "filters": {
         "title": "Filtreler",
@@ -9073,7 +9253,7 @@
         "noAccount": "Olayı almak için bir Google Ads hesabı kurulmamış."
       },
       "actions": {
-        "retried": "Tekrar deneniyor. Durum birazdan güncellenir.",
+        "retried": "Yeniden deneniyor…",
         "resend": "Yeni olay olarak gönder",
         "resendConfirm": "Yeni olay olarak gönder",
         "resendWarning": "Meta bir dönüşüm daha sayabilir. Yalnızca müşteri gerçekten tekrar yaptıysa kullanın.",
@@ -9081,12 +9261,12 @@
         "refusals": {
           "notFound": "Bu olay artık yok.",
           "notRetryable": "Bu olay şu an yeniden denenemiyor. Sayfayı yenileyip tekrar deneyin.",
-          "orderEventSentAgain": "Bu siparişin olayı daha yeni bir olayla yeniden gönderildi; bu yüzden bu olay yalnızca geçmişte tutuluyor.",
-          "resentAsCopy": "Bu olay zaten yeni bir olay olarak yeniden gönderildi, bu yüzden tekrar denenemez. Kopyayı olayın zaman çizelgesinden açın.",
+          "orderEventSentAgain": "Daha yeni bir olay bu siparişi zaten bildirdi.",
+          "resentAsCopy": "Yeni olay olarak yeniden gönderildi. Zaman çizelgesinden açın.",
           "stillSending": "Bu olay hâlâ gönderiliyor.",
           "testEvent": "Test olayı yeniden gönderilemez.",
           "tooOld": "Meta artık bu kadar eski bir olayı kabul etmiyor.",
-          "contactNotAccessible": "Bu olayın müşterisine erişiminiz yok, bu yüzden yeniden deneyemez veya yeniden gönderemezsiniz. Bir çalışma alanı yöneticisinden kişilere erişim isteyin.",
+          "contactNotAccessible": "Bu müşteriye erişiminiz yok. Bir çalışma alanı yöneticisine sorun.",
           "assignedContactsOnly": "Yalnızca kendilerine atanan kişilerle sınırlı üyeler mağaza içi olayları yeniden gönderemez."
         }
       },
@@ -9117,7 +9297,7 @@
           "attempts": "Denemeler",
           "errorCode": "Kaydedilen hata"
         },
-        "testNotice": "Bu bir test gönderimiydi, bu yüzden sayılmaz. Test göndermek istemediyseniz hedefin test modunu kontrol edin.",
+        "testNotice": "Test gönderimi: bu toplamlara dahil değil, ama Meta yine de kullanabilir.",
         "checkTestMode": "Test modunu kontrol et",
         "importRow": "{row}. satır",
         "productLine": "{id} × {quantity} · {price}",
@@ -9137,14 +9317,12 @@
       "customer": {
         "kind": "Müşteri türü",
         "chat": "Sohbet eden müşteri",
-        "chatHelp": "Sizinle sohbet etmiş bir müşteri arayın. Olay, müşterinin son görüşmesi üzerinden gider.",
-        "inStoreHelp": "Sizinle sohbet etmemiş bir müşteri için. Hedefi seçin ve telefon veya e-posta girin.",
         "destination": "Hedef",
         "phone": "Telefon",
         "email": "E-posta",
-        "hashed": "Telefon ve e-posta, ChatbotX'ten çıkmadan önce karma hale getirilir.",
-        "noConversation": "Bu müşterinin henüz görüşmesi yok, bu yüzden göndereceğiniz bir yol yok.",
-        "otherDestination": "Bu müşteri, bunu açtığınız hedeften farklı bir hedefle sohbet ediyor.",
+        "hashed": "Telefon veya e-posta girin. İkisi de gönderilmeden önce karma hale getirilir.",
+        "noConversation": "Bu müşterinin henüz görüşmesi yok.",
+        "otherDestination": "Bu müşteri başka bir hedefle sohbet ediyor.",
         "notConnected": "Bu hedef bağlı değil, henüz olay gönderemez.",
         "loadFailed": "Bu müşterinin görüşmesi yüklenemedi.",
         "destinationPlaceholder": "Hedefi seçin",
@@ -9158,10 +9336,10 @@
         "pickOrder": "Müşterinin siparişlerinden birini seçin",
         "fromOrder": "Değer ve ürünler #{number} numaralı siparişten gelir.",
         "currency": "Para birimi",
-        "leadIdentifier": "Meta bir potansiyel müşteriyi telefon veya e-postasıyla eşleştirir: en az birini girin.",
+        "leadIdentifier": "Meta'nın potansiyel müşteriyi eşleştirebilmesi için telefon veya e-posta girin.",
         "when": "Ne zaman oldu",
-        "whenHelp": "Şimdi için boş bırakın. Meta mağaza satışlarını en fazla {days} gün öncesine kadar kabul eder.",
-        "chatWindow": "Şu anki zamanı kullanmak için boş bırakın (veya bir sipariş seçerseniz siparişin durum zamanını). Meta en fazla {days} gün eski sohbet olaylarını kabul eder.",
+        "whenHelp": "Boş bırakmak şimdi demektir. En fazla {days} gün öncesine kadar.",
+        "chatWindow": "Boş bırakmak şimdi veya siparişin durum zamanı demektir. En fazla {days} gün öncesine kadar.",
         "moreDetails": "Meta için daha fazla ayrıntı",
         "actionSource": "Meta bunu şu olarak alacak: {source}.",
         "orderNumber": "Sipariş numarası (isteğe bağlı)",
@@ -9178,15 +9356,14 @@
         "checkAgain": "Tekrar kontrol et",
         "testCode": "Test kodu (Meta Events Manager'dan)",
         "sendTest": "Test gönder",
-        "testHelp": "Test, tam olarak bu olayı yalnızca Meta'nın Test olaylarına gönderir ve sayılmaz. Kod bir kez kullanılır ve asla kaydedilmez.",
         "whenNow": "Şimdi",
         "whenFromOrder": "Siparişin bu duruma ulaştığı zaman"
       },
       "result": {
         "sent": "Meta'ya gönderildi.",
         "testSent": "Test gönderildi. Events Manager'da Test olayları altında arayın.",
-        "replayed": "Bu olay zaten gönderilmişti, bu yüzden yeni bir şey gönderilmedi.",
-        "alreadySent": "Bu siparişin olayı bu hedefe zaten gönderilmişti, bu yüzden yeni bir şey gönderilmedi.",
+        "replayed": "Zaten gönderildi. Yeni bir şey gönderilmedi.",
+        "alreadySent": "Bu siparişin olayı buraya zaten gönderilmişti. Yeni bir şey gönderilmedi.",
         "queued": "Sıraya alındı. Birazdan Meta'ya gönderilecek.",
         "viewEvent": "Olayı görüntüle"
       },
@@ -9201,7 +9378,7 @@
         "rateLimited": "Kısa sürede çok fazla gönderim yapıldı. Biraz bekleyip tekrar deneyin.",
         "testEventFailed": "Meta test olayını kabul etmedi. Test kodunu kontrol edip tekrar deneyin.",
         "valueInvalid": "Sıfırdan büyük bir değer girin.",
-        "orderNumberNotAllowed": "Siparişlere erişiminiz olmadığı için sipariş bildirilemiyor. Bir yöneticiye sorun ya da değeri kendiniz girin.",
+        "orderNumberNotAllowed": "Siparişlere erişiminiz yok. Değeri kendiniz girin.",
         "noClickId": "Gönderilemiyor: Bu müşteri bir reklamdan gelmedi ve eşleştirilecek telefon ya da e-postası yok."
       }
     },
@@ -9212,13 +9389,13 @@
     },
     "autoSend": {
       "title": "Otomatik gönderim",
-      "eligibility": "Yalnızca bu müşteri bir Meta reklamından geldiyse otomatik gönderir.",
+      "eligibility": "Yalnızca Meta reklamından gelen müşteriler için gönderir.",
       "allDestinations": "Tüm hedefler",
       "filterLabel": "Kuralları göster:",
       "filteredEmpty": "Bu hedefin henüz kuralı yok",
       "empty": {
         "title": "Henüz Otomatik gönderim kuralı yok",
-        "description": "Bir kural, örneğin bir sipariş ödendiğinde, dönüşümü Meta'ya kendiliğinden bildirir. Başlamak için ilk kuralınızı ekleyin."
+        "description": "Örneğin, sipariş ödendiğinde Purchase gönderin."
       },
       "toggle": "Kural açık veya kapalı",
       "menu": "Kural işlemleri",
@@ -9239,17 +9416,17 @@
       "editedByUnknown": "Son düzenleyen: —"
     },
     "imports": {
-      "description": "Geçmiş satışları veya potansiyel müşterileri bir tablodan bildirin. Her satır bir olay olur.",
+      "description": "Geçmiş satışları veya potansiyel müşterileri içe aktarın; satır başına bir olay.",
       "new": "Yeni içe aktarma",
       "details": "Ayrıntılar",
       "page": "Sayfa {page} / {total}",
       "progress": "{processed} / {total} satır",
-      "started": "İçe aktarma başladı. Listeden takip edin.",
+      "started": "İçe aktarma başladı.",
       "start": "İçe aktarmayı başlat",
       "previewButton": "Önizleme",
       "empty": {
         "title": "Henüz içe aktarma yok",
-        "description": "Satışlarınızı Meta'ya göndermek için bir CSV veya Excel dosyası yükleyin. Önce önizlemeyi görürsünüz ve başlatana kadar hiçbir şey gönderilmez."
+        "description": "Hiçbir şey gönderilmeden önce önizleme görürsünüz."
       },
       "steps": {
         "file": "Dosya",
@@ -9287,21 +9464,18 @@
         "eventId": "Olay kimliği"
       },
       "fieldHints": {
-        "eventTime": "Satışın veya potansiyel müşterinin tarihi ve saati.",
         "eventName": "Örneğin purchase veya lead.",
-        "customer": "Müşteriyi bulmak için kullanılır. Telefon, e-posta veya müşteri kimliğinden biri gerekir.",
+        "customer": "Telefon, e-posta veya müşteri kimliği: en az biri.",
         "psid": "Bu hedefle sohbet eden müşterilerle eşleşir.",
-        "value": "Satışın değeri.",
         "currency": "Mağaza para birimini kullanmak için boş bırakın.",
-        "orderNumber": "İsteğe bağlı. Siparişler listenizde görünen numara: siparişin tutarı, ürünleri ve zamanı bundan alınır.",
+        "orderNumber": "İsteğe bağlı. Tutarı, ürünleri ve zamanı o siparişten doldurur.",
         "orderId": "İsteğe bağlı. Sipariş için kendi belirlediğiniz herhangi bir kimlik.",
         "eventId": "İsteğe bağlı. Aynı dosyayı iki kez göndermeden yeniden yüklemenizi sağlar."
       },
       "map": {
-        "description": "Dosyanızdaki hangi sütunun ne olduğunu söyleyin. Tanıdık adı olan sütunlar zaten seçili.",
+        "description": "Sütunlarınızı eşleştirin. Tanınanlar zaten seçili.",
         "noColumn": "Dosyamda yok",
         "defaultEvent": "Tüm satırlar için olay",
-        "defaultEventHint": "Dosyanızda olay sütunu yok, bu yüzden tüm satırlar bu olay olarak gönderilir.",
         "defaultCurrency": "Para birimi olmayan satırlar için para birimi",
         "storeCurrency": "Mağaza para birimi",
         "allowDuplicates": "Olay kimliği veya sipariş kimliği olmayan satırları gönder",
@@ -9320,8 +9494,7 @@
         "checking": "Dosyanız kontrol ediliyor...",
         "failed": "Önizleme tamamlanamadı.",
         "summary": "{total} satır okundu. {sent} tanesi gönderilecek.",
-        "inStoreNote": "Sohbet müşterisiyle eşleşmeyen telefon numarası veya e-postası olan satırlar mağaza satışı olarak gönderilir.",
-        "nothingSent": "Bu bir önizlemeydi: hiçbir şey kaydedilmedi veya gönderilmedi.",
+        "nothingSent": "Yalnızca önizleme: hiçbir şey gönderilmedi.",
         "nothingToSend": "Bu dosyanın hiçbir satırı gönderilemez."
       },
       "reasons": {
@@ -9342,10 +9515,10 @@
         "titlePartial": "Kullanılamayan {total} satırın ilk {shown} satırı"
       },
       "detail": {
-        "byReason": "Satırlara ne oldu",
-        "inStoreNote": "Telefon numarası veya e-postası olup eşleşen sohbet müşterisi bulunmayan satır, dışarıda bırakılmak yerine mağaza satışı olarak gönderilir.",
+        "byReason": "Satır sonuçları",
+        "inStoreNote": "Eşleşen sohbet müşterisi olmayan telefon ve e-postalar mağaza satışı sayılır.",
         "downloadErrors": "Bu satırları indir ({count})",
-        "viewEvents": "Bu içe aktarmanın olaylarını gör",
+        "viewEvents": "İçe aktarılan olayları gör",
         "errorsLimited": "Dosya, kullanılamayan {total} satırın ilk {shown} satırını listeler."
       },
       "stop": {
@@ -9366,8 +9539,7 @@
       },
       "sample": {
         "title": "Tek satırla test et",
-        "description": "Dosyanızın bir satırını (içe aktarılabilen ilk {scanned} satırdan ilkini) test kodunuzla Meta'nın Test olaylarına gönderir. Hiçbir şey kaydedilmez ve gerçek dönüşüm sayılmaz.",
-        "button": "1 örnek satırı test olarak gönder",
+        "button": "Test satırı gönder",
         "sent": "{row}. satır, Test olaylarına {event} ({matched}) olarak gönderildi.",
         "rowRefused": "İlk {scanned} satırdan hiçbiri gönderilemiyor. Satır {row}: {reason}",
         "matchedChat": "bir sohbet müşterisi",
@@ -9387,7 +9559,7 @@
         "destinationGone": "Hedef artık yok.",
         "destinationNotConnected": "Bu hedef için Conversions API bağlı değil.",
         "importFailed": "İçe aktarma başarısız oldu. Tekrar deneyin veya destekle iletişime geçin.",
-        "importTooManyRows": "Dosyada bir içe aktarmanın kabul ettiğinden fazla satır var ve sınırda durdu. Sınırın ötesinde hiçbir şey içe aktarılmadı; dosyayı bölün ve kalanı içe aktarın."
+        "importTooManyRows": "Satır sınırında durdu. Dosyayı bölün ve kalan satırları içe aktarın."
       },
       "errorCodes": {
         "rowNoCustomer": "Bu satırda telefon, e-posta veya müşteri kimliği yok.",
@@ -9422,23 +9594,21 @@
       }
     },
     "otherSources": {
-      "description": "Olayların Meta'ya ulaşmasının diğer yolları. Burada kural gerekmez.",
       "sentLately": "{days} günde gönderildi",
-      "manual": "Kendiniz bildirmek istediğiniz bir satış için Olaylar sayfasından veya bir müşterinin sohbetinden olay gönderin.",
-      "flow": "Bir akışa Meta adımı ekleyin. Müşteri o adıma ulaştığında olay gönderilir.",
-      "trigger": "Bir tetikleyiciye Meta eylemi ekleyin. Tetikleyici her çalıştığında olay gönderilir."
+      "manual": "Bir satışı Olaylar'dan veya müşterinin sohbetinden kendiniz raporlayın.",
+      "flow": "Bir müşteri akışın Meta adımına ulaşınca gönderilir.",
+      "trigger": "Meta eylemi olan bir tetikleyici çalışınca gönderilir."
     },
     "settings": {
       "title": "Dönüşüm ayarları",
-      "description": "Bir siparişi birden fazla yol bildirebiliyorsa nasıl sayılacağını seçin.",
       "saved": "Ayar kaydedildi",
       "oncePerOrder": {
         "title": "Sipariş başına bir kez",
-        "help": "Kargolandı gibi her sipariş olayı, hangi yolla gönderilirse gönderilsin bir kez bildirilir. Bir satışı iki kez saymamak için en iyisi."
+        "help": "Her sipariş olayı, nasıl gönderilirse gönderilsin bir kez bildirilir."
       },
       "perSource": {
         "title": "Gönderim yolu başına bir kez",
-        "help": "Otomatik gönderim, manuel gönderimler ve içe aktarmalar siparişi ayrı ayrı bildirir, bu yüzden bir sipariş birden fazla kez sayılabilir."
+        "help": "Otomatik gönderim, manuel gönderimler ve içe aktarmalar ayrı ayrı bildirir, bu yüzden bir sipariş birden fazla kez sayılabilir."
       }
     }
   },
@@ -9882,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Messenger, Instagram ve WhatsApp konuşmalarından dönüşüm etkinliklerini Meta'ya gönderin.",
-    "datasetId": "Veri Kümesi ID",
     "reconnect": "İzinleri yeniden bağla",
     "connectViaFacebook": "Facebook üzerinden bağlan",
     "unsupportedExplanation": "Bu Instagram hesabı Instagram Business Girişi ile bağlandı. Meta Conversions API'yi kullanmak için hesabı Facebook üzerinden bağlayın.",
@@ -9896,12 +10065,6 @@
       "unsupported": "Desteklenmiyor",
       "notConnected": "Bağlı değil",
       "reconnect": "Yeniden bağlanmak gerekiyor"
-    },
-    "statusDescriptions": {
-      "ready": "Bu entegrasyondaki Conversions API olayları Meta'ya gönderilir.",
-      "unsupported": "Instagram için Meta Conversions API, Facebook için İşletme Girişi üzerinden bağlanmış bir hesap gerektirir.",
-      "notConnected": "Conversions API, reklamlarınızın performansını artırmak için Meta ile veri paylaşmanızı sağlayan bir Meta İş Aracıdır.",
-      "reconnect": "Conversions API izninin süresi doldu, bu yüzden olaylar duraklatıldı. Veri kümeniz ve test ayarlarınız korunuyor; göndermeye devam etmek için yeniden bağlanın."
     },
     "errors": {
       "reconnect": "Meta CAPI yeniden bağlantısı başlatılamadı.",
@@ -10038,20 +10201,20 @@
     },
     "testEvents": {
       "title": "Test etkinlikleri",
-      "description": "Events Manager → Test events üzerinden test_event_code değerini yapıştırın. Ayarlı olduğu sürece bu kanaldaki her etkinlik, tam yüküyle (değer, para birimi, içerik kimlikleri) Test events görünümüne yönlendirilir ve raporlarda sayılmaz. İşiniz bitince temizleyin.",
+      "description": "Olay Yöneticisi → Test Olayları bölümünden bir kod yapıştırın. Siz silene kadar her olay bu kodu içerir ve Meta bunları yine kullanır. Testten sonra silin.",
       "codeLabel": "Test etkinliği kodu",
       "codePlaceholder": "örn. TEST12345",
       "save": "Kodu kaydet",
       "clear": "Temizle",
       "saved": "Test etkinliği kodu kaydedildi.",
-      "cleared": "Test etkinliği kodu temizlendi. Etkinlikler tekrar canlı.",
+      "cleared": "Test kodu kaldırıldı. Sonraki olaylar bu kod olmadan gönderilecek.",
       "send": "Test etkinliği gönder",
       "sent": "Test etkinliği gönderildi. Bir dakika içinde Events Manager'daki Test events altında görünür.",
       "sendHint": "Girdiğiniz bir mesajlaşma kimliğine örnek bir Purchase (100 USD) gönderir. Kayıtlı hiçbir kişi kullanılmaz.",
-      "activeNotice": "Test modu açık: kod temizlenene kadar bu kanaldaki etkinlikler raporlarda sayılmaz.",
+      "activeNotice": "Test modu açık. Meta bu olayları yine kullanır. Testten sonra kapatın.",
       "openTestEvents": "Test events'i aç",
       "dialogTitle": "Test etkinliği gönder",
-      "dialogDescription": "Test etkinlik kodunuzla örnek bir Purchase (100 USD) gönderilir. Gerçek bir kişiye atfedilmemesi için örnek mesajlaşma kimliğini Events Manager → Test events → Messaging → Graph API Explorer'dan yapıştırın.",
+      "dialogDescription": "Meta'ya örnek bir satın alma (100 USD) gönderir. Test Olayları bölümünde görünür ve Meta bunu kullanabilir.",
       "messagingIdLabel": {
         "messenger": "Kişi kimliği (page_scoped_user_id)",
         "instagram": "Kişi kimliği (ig_sid)",
@@ -10061,7 +10224,7 @@
       "messagingIdHint": "Yalnızca harf, rakam, tire ve alt çizgi (en fazla 512).",
       "cancel": "İptal",
       "confirmSend": "Gönder",
-      "confirmOnDescription": "Test modunu kapatana kadar bu hedefin olayları sayılmaz."
+      "confirmOnDescription": "Her olay test kodunu içerecek. Meta bunları yine kullanır. Testten sonra test modunu kapatın."
     },
     "connect": {
       "button": "Conversions API'yi bağla",
@@ -10091,7 +10254,7 @@
       "identifierLabel": "E-posta veya telefon",
       "currencyLabel": "Para birimi",
       "testMode": "Test modu açık: olaylar reklamlarınıza değil, Events Manager → Test olayları bölümüne gider.",
-      "noPermission": "Sinyal göndermek için Dönüşümler iznine ihtiyacınız var. Çalışma alanı yöneticisinden bunu sizin için açmasını isteyin.",
+      "noPermission": "Sinyal göndermek için çalışma alanı yöneticisinden Dönüşümler iznini isteyin.",
       "loadFailed": "Conversions API durumu yüklenemedi.",
       "sendFailed": "Sinyal gönderilemedi. Tekrar deneyin.",
       "openErrorLog": "Hata günlüğünü aç",
@@ -10133,7 +10296,6 @@
       }
     },
     "summary": {
-      "managed": "Conversions API ayarları Conversions içinde yönetilir.",
       "manage": "Conversions'ta yönet",
       "noAccess": "Bu ayarları yönetmek için Conversions erişimine ihtiyacınız var."
     }
@@ -11577,8 +11739,7 @@
       "finish": "Bitir",
       "resetPoints": "Puanları sıfırla",
       "triggerRewards": "Ödülleri gönder",
-      "viewParticipants": "Katılımcıları görüntüle",
-      "copyLink": "Herkese açık bağlantıyı kopyala"
+      "viewParticipants": "Katılımcıları görüntüle"
     },
     "confirm": {
       "publishTitle": "Bu liderlik tablosu yayınlansın mı?",
@@ -15685,6 +15846,37 @@
       "title": "“{name}” kaldırılsın mı?",
       "description": "Yapay zekadan hemen kaldırılır ve geri alınamaz.",
       "confirm": "Kaldır"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Kısa bağlantı",
+    "fullLink": "Tam bağlantı",
+    "copyShortLink": "Kısa bağlantıyı kopyala",
+    "copyFullLink": "Tam bağlantıyı kopyala",
+    "hint": "Kısa bağlantılar metin mesajları için uygundur. Tam bağlantı token'ın kendisini taşır: token'ın URL'nin sonunda olması gereken yerlerde, örneğin bir Messenger şablon düğmesinde kullanın."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Metin biçimlendirme",
+    "moreStyles": "Daha fazla biçim",
+    "formattingNotShown": "{channel} bu biçimlendirmeyi göstermez",
+    "styles": {
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "strikethrough": "Üstü çizili",
+      "inlineCode": "Kod",
+      "monospace": "Eş aralıklı",
+      "quote": "Alıntı",
+      "bulletList": "Madde işaretli liste",
+      "numberedList": "Numaralı liste"
+    },
+    "guide": {
+      "title": "Biçimlendirme kılavuzu",
+      "description": "Simgeleri metnin çevresine yazın veya düğmeleri kullanın. Değişkenler asla değiştirilmez.",
+      "sample": "metin"
+    },
+    "notes": {
+      "some": "{channel}: yalnızca {styles}",
+      "none": "{channel} simgeleri yazıldığı gibi gösterir"
     }
   }
 }

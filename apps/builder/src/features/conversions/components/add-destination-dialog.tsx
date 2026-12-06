@@ -5,7 +5,6 @@ import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
@@ -17,7 +16,6 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useConversionDestinations } from "../hooks/use-conversions"
 import { destinationKindOf } from "../lib/destination-status"
 import { destinationKindLabelKey } from "../lib/event-display"
-import { ConnectExplanation } from "./connect-explanation"
 import { SectionError } from "./section-error"
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -48,10 +46,6 @@ export function AddDestinationDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("conversions.destinations.add")}</DialogTitle>
-          <DialogDescription>
-            {t("conversions.destinations.addDescription")}
-          </DialogDescription>
-          <ConnectExplanation />
         </DialogHeader>
         <Input
           aria-label={t("conversions.destinations.search")}
