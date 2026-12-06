@@ -16,6 +16,8 @@ export const credentialTypes = z.enum([
   "paddle",
   "paypal",
   "custom_payment",
+  "midtrans",
+  "sepay",
   "tiktok",
   "tiktokPublishing",
   "make",
@@ -288,12 +290,27 @@ export type PaypalCredentialPublic = z.infer<
 // reports back through the signed API). `signingSecret` signs outgoing
 // webhooks; `apiKeyHash` is the sha256 of the inbound API key (the key itself
 // is shown once and never stored). Both are optional until first rotated.
+//
+// `collectionMethod` picks who collects the money: the owner's own system
+// (`webhook`, the default and what rows saved before this field mean) or one of
+// the built-in aggregator adapters, whose own credentials live in the
+// `midtrans` / `sepay` rows below.
+export const customPaymentCollectionMethodSchema = z.enum([
+  "webhook",
+  "midtrans",
+  "sepay",
+])
+export type CustomPaymentCollectionMethod = z.infer<
+  typeof customPaymentCollectionMethodSchema
+>
+
 export const customPaymentCredentialSchema = z.object({
   webhookUrl: z.string().url(),
   paymentUrlTemplate: z.string().optional(),
   displayName: z.string(),
   signingSecret: z.string().optional(),
   apiKeyHash: z.string().optional(),
+  collectionMethod: customPaymentCollectionMethodSchema.optional(),
 })
 export type CustomPaymentCredential = z.infer<
   typeof customPaymentCredentialSchema
@@ -304,10 +321,49 @@ export const customPaymentCredentialPublicSchema =
     webhookUrl: true,
     paymentUrlTemplate: true,
     displayName: true,
+    collectionMethod: true,
   })
 export type CustomPaymentCredentialPublic = z.infer<
   typeof customPaymentCredentialPublicSchema
 >
+
+// Midtrans (Indonesia: Snap — bank VA, QRIS, GoPay, cards). `serverKey` signs
+// and authenticates server calls and never leaves the encrypted blob;
+// `clientKey` is public.
+export const midtransModeSchema = z.enum(["sandbox", "production"])
+export type MidtransMode = z.infer<typeof midtransModeSchema>
+
+export const midtransCredentialSchema = z.object({
+  serverKey: z.string(),
+  clientKey: z.string(),
+  mode: midtransModeSchema,
+})
+export type MidtransCredential = z.infer<typeof midtransCredentialSchema>
+
+export const midtransCredentialPublicSchema = midtransCredentialSchema.pick({
+  clientKey: true,
+  mode: true,
+})
+export type MidtransCredentialPublic = z.infer<
+  typeof midtransCredentialPublicSchema
+>
+
+// SePay (Vietnam: reads bank transfers from many banks, VietQR). `apiKey`
+// authenticates SePay's webhook; the bank fields only build the transfer QR.
+export const sepayCredentialSchema = z.object({
+  apiKey: z.string(),
+  bankCode: z.string(),
+  accountNumber: z.string(),
+  accountName: z.string(),
+})
+export type SepayCredential = z.infer<typeof sepayCredentialSchema>
+
+export const sepayCredentialPublicSchema = sepayCredentialSchema.pick({
+  bankCode: true,
+  accountNumber: true,
+  accountName: true,
+})
+export type SepayCredentialPublic = z.infer<typeof sepayCredentialPublicSchema>
 
 /**
  * Which halves of the TikTok channel a credential serves. Absent on credentials
@@ -386,6 +442,8 @@ export const credentialSchemas = {
   paddle: paddleCredentialSchema,
   paypal: paypalCredentialSchema,
   custom_payment: customPaymentCredentialSchema,
+  midtrans: midtransCredentialSchema,
+  sepay: sepayCredentialSchema,
   tiktok: tiktokCredentialSchema,
   tiktokPublishing: tiktokPublishingCredentialSchema,
   make: makeCredentialSchema,
@@ -406,6 +464,8 @@ export const credentialPublicSchemas = {
   paddle: paddleCredentialPublicSchema,
   paypal: paypalCredentialPublicSchema,
   custom_payment: customPaymentCredentialPublicSchema,
+  midtrans: midtransCredentialPublicSchema,
+  sepay: sepayCredentialPublicSchema,
   tiktok: tiktokCredentialPublicSchema,
   tiktokPublishing: tiktokPublishingCredentialPublicSchema,
   make: makeCredentialPublicSchema,
@@ -426,6 +486,8 @@ export type CredentialByType = {
   paddle: PaddleCredential
   paypal: PaypalCredential
   custom_payment: CustomPaymentCredential
+  midtrans: MidtransCredential
+  sepay: SepayCredential
   tiktok: TiktokCredential
   tiktokPublishing: TiktokPublishingCredential
   make: MakeCredential
@@ -446,6 +508,8 @@ export type CredentialPublicByType = {
   paddle: PaddleCredentialPublic
   paypal: PaypalCredentialPublic
   custom_payment: CustomPaymentCredentialPublic
+  midtrans: MidtransCredentialPublic
+  sepay: SepayCredentialPublic
   tiktok: TiktokCredentialPublic
   tiktokPublishing: TiktokPublishingCredentialPublic
   make: MakeCredentialPublic
