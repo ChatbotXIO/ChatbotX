@@ -40,7 +40,11 @@ export function ConfirmDialog({
   const t = useTranslations()
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="sm:max-w-md">
+      {/* Often opened from a sheet or another dialog: Base UI skips a nested dialog's backdrop, which would leave the one underneath undimmed. */}
+      <DialogContent
+        className="sm:max-w-md"
+        overlayProps={{ forceRender: true }}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? (

@@ -89,8 +89,12 @@ const startAndCaptureRedirect = async (
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
-  mocks.findMessenger.mockResolvedValue({ id: "7" })
-  mocks.findInstagram.mockResolvedValue({ id: "7", type: "facebook" })
+  mocks.findMessenger.mockResolvedValue({ id: "7", inboxId: "11" })
+  mocks.findInstagram.mockResolvedValue({
+    id: "7",
+    inboxId: "12",
+    type: "facebook",
+  })
   mocks.resolveOwnerForWorkspace.mockResolvedValue("platform-owner")
   mocks.resolveForOwner.mockImplementation(
     async ({ type }: { type: string }) =>
@@ -105,7 +109,7 @@ beforeEach(() => {
 })
 
 describe("startMetaCapiOAuth", () => {
-  test("sends a Messenger admin to the CAPI-only dialog and returns to the Ads tab", async () => {
+  test("sends a Messenger admin to the CAPI-only dialog and returns to its Conversions destination", async () => {
     const url = await startAndCaptureRedirect("messenger")
 
     expect(url.origin + url.pathname).toBe(
@@ -122,7 +126,8 @@ describe("startMetaCapiOAuth", () => {
       ),
     ).toEqual({
       workspaceId: "ws-1",
-      referer: "https://builder.example.test/space/ws-1/messengers/7/ads",
+      referer:
+        "https://builder.example.test/space/ws-1/conversions/destinations?destination=meta%3Amessenger%3A11&step=connect",
       flow: "metaCapi",
       capiChannel: "messenger",
       capiIntegrationId: "7",
@@ -146,7 +151,8 @@ describe("startMetaCapiOAuth", () => {
     )
     expect(JSON.parse(atob(url.searchParams.get("state") ?? ""))).toMatchObject(
       {
-        referer: "https://builder.example.test/space/ws-1/instagrams/7/ads",
+        referer:
+          "https://builder.example.test/space/ws-1/conversions/destinations?destination=meta%3Ainstagram%3A12&step=connect",
         capiChannel: "instagram",
         nonce: "nonce-1",
       },

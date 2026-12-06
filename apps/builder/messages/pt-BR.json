@@ -161,7 +161,8 @@
     "editSchedule": "Editar agendamento"
   },
   "errors": {
-    "superAdminRequired": "Você precisa ser um superadministrador do espaço de trabalho para fazer isso."
+    "superAdminRequired": "Você precisa ser um superadministrador do espaço de trabalho para fazer isso.",
+    "permissionRequired": "Você não tem permissão para fazer isso."
   },
   "inboxTranslation": {
     "settings": {
@@ -2335,7 +2336,13 @@
       "onlyAssignedContacts": "Somente contatos atribuídos",
       "emailAndPhone": "E-mail e telefone",
       "broadcast": "Transmissão",
-      "ecommerce": "Comércio eletrônico"
+      "ecommerce": "Comércio eletrônico",
+      "triggers": "Gatilhos",
+      "webhooks": "Webhooks",
+      "conversions": "Conversions",
+      "triggersDescription": "Criar, editar e excluir gatilhos.",
+      "webhooksDescription": "Criar, editar e excluir webhooks.",
+      "conversionsDescription": "Enviar, importar e automatizar conversões para plataformas de anúncios. Membros com Análises também podem visualizá-las."
     },
     "member": {
       "label": "Membro"
@@ -2595,6 +2602,7 @@
       "fileTooLarge": "O arquivo excede o limite de {size} MB.",
       "unsupportedFileType": "Este tipo de arquivo não é compatível.",
       "unableToReadHeaders": "Não foi possível ler os cabeçalhos da importação.",
+      "tooManyRows": "O arquivo tem mais de {rows} linhas.",
       "uploadError": "Não foi possível enviar o arquivo.",
       "histories": {
         "title": "Histórico de importações",
@@ -3855,80 +3863,6 @@
         "cta": "Conectar conta do WhatsApp"
       }
     },
-    "conversionEvents": {
-      "title": "Eventos de conversão",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Gerenciar contas de anúncios",
-      "export": "Exportar",
-      "selectAll": "Selecionar tudo",
-      "whatsappAsset": "Ativo do WhatsApp",
-      "selectWhatsappAsset": "Selecionar ativo do WhatsApp",
-      "selectIntegration": "Integração",
-      "selectIntegrationPlaceholder": "Selecionar integração",
-      "noIntegrationsConnected": "Ainda não há integrações conectadas para este canal.",
-      "connectIntegration": "Conectar um canal",
-      "templates": "Modelos",
-      "selectTemplates": "Selecionar modelos",
-      "noTemplates": "Nenhum modelo aprovado encontrado.",
-      "existingRules": "Regras existentes",
-      "noRules": "Ainda não há regras de conversão para este ativo do WhatsApp.",
-      "noRulesGeneric": "Ainda não há regras de conversão para esta integração.",
-      "toggleRule": "Ativar ou desativar regra",
-      "deleteRule": "Excluir regra",
-      "qualifyingTemplateMessageSent": "A mensagem de modelo qualificadora é enviada",
-      "qualifyingFirstReply": "O contato envia sua primeira mensagem",
-      "qualifyingAnyReply": "O contato envia uma mensagem",
-      "when": "Quando",
-      "whenOptions": {
-        "templateSent": "A mensagem de modelo qualificadora é enviada",
-        "tagApplied": "O contato é marcado com uma tag",
-        "keywordMatched": "A mensagem do contato corresponde a uma regra de palavra-chave",
-        "contactReplied": "O contato envia uma mensagem"
-      },
-      "tags": "Tags",
-      "selectTags": "Selecionar tags",
-      "noTags": "Nenhuma tag encontrada.",
-      "untitledKeywordRule": "(regra de palavra-chave sem título)",
-      "keywordRules": "Regras de palavra-chave",
-      "selectKeywordRules": "Selecionar regras de palavra-chave",
-      "noKeywordRules": "Nenhuma regra de palavra-chave de entrada encontrada.",
-      "replyOptions": "Opções de resposta",
-      "firstReplyOnly": "Somente a primeira mensagem",
-      "dedupeNote": "No máximo 1 evento por dia por conversa por regra.",
-      "dealWon": "Negócio ganho",
-      "eventTypeLead": "Lead",
-      "eventTypePurchase": "Compra",
-      "messages": {
-        "ruleSaved": "Regra de conversão salva",
-        "ruleUpdated": "Regra de conversão atualizada",
-        "ruleDeleted": "Regra de conversão excluída"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Página 1",
-        "page2": "Página 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Rastrear leads qualificados",
-        "question": "Em que ponto da conversa você quer qualificar um contato como lead?",
-        "when": "Quando",
-        "then": "Então marcar lead CTWA como",
-        "thenGeneric": "Então marcar lead como"
-      },
-      "trackPurchases": {
-        "title": "Rastrear compras",
-        "question": "Qual modelo confirma uma compra?",
-        "when": "Quando",
-        "then": "Então",
-        "noValueNote": "Uma compra baseada em regra registra uma conversão de Compra sem um valor de pedido — ela conta para as compras, mas adiciona 0 à receita. O valor do pedido só é capturado pelos Eventos Automáticos da Meta.",
-        "questionGeneric": "Em que ponto da conversa você deseja registrar uma compra?"
-      }
-    },
     "analytics": {
       "title": "Análise de anúncios",
       "funnelOverview": "Visão geral do funil",
@@ -4015,6 +3949,27 @@
         "channel": "Canal"
       },
       "empty": "Ainda não há dados. Conecte uma conta de anúncios e comece a rastrear conversões."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integração",
+      "templates": "Modelos",
+      "selectTemplates": "Selecionar modelos",
+      "noTemplates": "Nenhum modelo aprovado encontrado.",
+      "tags": "Tags",
+      "selectTags": "Selecionar tags",
+      "noTags": "Nenhuma tag encontrada.",
+      "keywordRules": "Regras de palavra-chave",
+      "selectKeywordRules": "Selecionar regras de palavra-chave",
+      "noKeywordRules": "Nenhuma regra de palavra-chave de entrada encontrada.",
+      "replyOptions": "Opções de resposta",
+      "firstReplyOnly": "Somente a primeira mensagem",
+      "dedupeNote": "No máximo 1 evento por dia por conversa por regra."
     }
   },
   "googleSheets": {
@@ -8664,6 +8619,829 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Eventos de conversão",
+      "eventId": "ID do evento",
+      "eventName": "Evento",
+      "eventTime": "Hora do evento",
+      "psid": "PSID",
+      "phone": "Telefone",
+      "email": "E-mail",
+      "orderId": "ID do pedido",
+      "orderNumber": "Número do pedido da loja",
+      "value": "Valor",
+      "currency": "Moeda"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Adicionar destino",
+      "addDescription": "Escolha um destino que ainda não esteja conectado.",
+      "addEmpty": "Todos os destinos já estão conectados.",
+      "autoSendValue": "{enabled} de {total} ativas",
+      "chips": {
+        "all": "Todos"
+      },
+      "clearFilters": "Limpar filtros",
+      "columns": {
+        "adCustomers": "Clientes de anúncios (30 dias)",
+        "destination": "Destino",
+        "failed": "Falhas",
+        "lastSent": "Último envio",
+        "sent": "Enviados"
+      },
+      "empty": {
+        "cta": "Conectar um canal",
+        "description": "Conecte uma Página do Messenger, uma conta do Instagram ou um número de WhatsApp para reportar as conversões dos seus anúncios.",
+        "title": "Nenhum destino ainda"
+      },
+      "filteredEmpty": "Nenhum destino corresponde a estes filtros",
+      "openGoogleSettings": "Abrir configurações do Google Ads",
+      "readyHelp": "\"Reportando\" significa que pelo menos um evento foi enviado nos últimos 30 dias.",
+      "search": "Buscar destinos",
+      "filterLabel": "Filtrar destinos por status",
+      "noRules": "Sem regras",
+      "actions": {
+        "menu": "Ações de {name}",
+        "edit": "Editar conexão",
+        "addRule": "Adicionar regra de envio",
+        "continueSetup": "Continuar a configuração"
+      },
+      "addRule": "Adicionar regra"
+    },
+    "disabled": {
+      "expired": "Seu período de teste expirou. Faça upgrade para usar isto.",
+      "noPermission": "Você não tem permissão para fazer isso.",
+      "superAdminRequired": "Somente um administrador do workspace pode fazer isso.",
+      "limitedContacts": "Seu acesso cobre apenas alguns contatos. Importar exige acesso a todos os contatos."
+    },
+    "disconnect": {
+      "description": "O ChatbotX deixa de enviar eventos e o envio automático desta Página. Seu histórico de eventos, suas regras de envio automático e o dataset da Meta são mantidos; conecte novamente para retomar."
+    },
+    "drawer": {
+      "autoSend": "Envio automático: {enabled} de {total} regras ativas",
+      "failed": "Falhas",
+      "lastSent": "Último evento enviado {when}",
+      "neverSent": "Nenhum evento enviado ainda",
+      "sent": "Enviados",
+      "stepStatus": {
+        "actionNeeded": "Requer ação",
+        "blocked": "Aguardando uma etapa anterior",
+        "done": "Concluído",
+        "waiting": "Aguardando",
+        "recommended": "Recomendado"
+      },
+      "technical": {
+        "customTitle": "Conectar com meu próprio ID de dataset e token de acesso",
+        "dataset": "ID do dataset",
+        "method": "Conectado com",
+        "methodChannelLogin": "O login próprio do canal",
+        "methodDedicatedToken": "Um token salvo para Conversions",
+        "lastEdited": "Última alteração",
+        "editorApi": "API",
+        "datasetSave": "Usar este dataset",
+        "datasetSaved": "Dataset atualizado.",
+        "datasetTitle": "Usar outro ID de dataset",
+        "datasetWarning": "Os próximos eventos serão entregues a este dataset.",
+        "title": "Detalhes técnicos",
+        "methodFacebookLogin": "Login do Facebook para Conversões",
+        "methodCustomDataset": "Seu próprio ID de conjunto de dados e token de acesso",
+        "testModeHint": "O modo de teste é definido em \"Editar conexão\", porque afeta todos os eventos deste destino."
+      }
+    },
+    "error": {
+      "actionFailed": "Algo deu errado. Tente novamente.",
+      "loadFailed": "Não foi possível carregar."
+    },
+    "event": {
+      "custom": "Evento personalizado",
+      "googleConversion": "Conversão do Google Ads"
+    },
+    "fix": {
+      "addRule": "Adicionar uma regra",
+      "notifyAdmin": "Pedir a um admin",
+      "reconnect": "Reconectar",
+      "retryConnect": "Tentar novamente",
+      "sendTest": "Enviar um teste",
+      "turnOffTestMode": "Desativar modo de teste",
+      "viewEvents": "Ver erros"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Página do Messenger",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Indisponível para este tipo de login",
+      "connectFailed": "Falha na conexão",
+      "highFailureRate": "Muitos eventos estão falhando",
+      "neverTested": "Ainda não testado",
+      "noSendingSource": "Adicionar uma regra de envio",
+      "reconnect": "Reconexão necessária",
+      "testFailed": "O último teste falhou",
+      "testModeOn": "Modo de teste ativado",
+      "whatsappNotConfigured": "Ainda não disponível"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# cliente de anúncios esta semana} other {# clientes de anúncios esta semana}}"
+      },
+      "empty": {
+        "connect": "Conectar um destino",
+        "description": "Envie as compras e os leads das suas conversas de volta para a Meta para que seus anúncios encontrem mais clientes como eles.",
+        "title": "Reporte seus resultados à Meta"
+      },
+      "filters": {
+        "days": "{count} dias",
+        "destinationCount": "{count, plural, one {# destino} other {# destinos}}",
+        "destinationLimit": "Até {count} destinos.",
+        "platform": "Plataforma",
+        "platformAll": "Todas as plataformas",
+        "platformMeta": "Meta",
+        "range": "Período"
+      },
+      "results": {
+        "byEvent": "Por evento",
+        "bySource": "Por origem",
+        "daily": "Enviados e falhas por dia",
+        "failed": "Falhas",
+        "leads": "Leads",
+        "noEvents": "Nenhum evento neste período.",
+        "partial": "Faltam alguns números",
+        "purchases": "Compras",
+        "sent": "Enviados",
+        "title": "Resultados",
+        "value": "Valor",
+        "vsPrevious": "Comparado ao período anterior"
+      },
+      "strip": {
+        "summary": "{ready} de {total} destinos reportando",
+        "title": "Status dos destinos"
+      },
+      "viewAll": "Ver todos ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# cliente de anúncios} other {# clientes de anúncios}}",
+        "description": "Têm clientes de anúncios, mas ainda não estão conectados.",
+        "title": "Vale conectar",
+        "viewAll": "Ver todos"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "A última tentativa de conexão falhou. Tente novamente.",
+      "highFailureRate": "Muitos eventos falharam nas últimas 24 horas.",
+      "reconnect": "A permissão da Meta expirou. Reconecte para continuar enviando.",
+      "testFailed": "O último envio de teste falhou.",
+      "testModeOn": "Os eventos não são contados até você desativar o modo de teste."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "e-mail",
+        "phone": "número de telefone"
+      },
+      "orderStatus": {
+        "newOrder": "novo",
+        "orderAccepted": "aceito",
+        "orderCancelled": "cancelado",
+        "orderConcluded": "concluído",
+        "orderPaid": "pago",
+        "orderRefunded": "reembolsado",
+        "orderShipped": "enviado",
+        "orderUnpaid": "não pago"
+      },
+      "sentence": "Quando {when} → enviar {event}",
+      "valueOrderTotal": "total do pedido",
+      "when": {
+        "anyReply": "o cliente enviar uma mensagem",
+        "contactInfo": "o cliente informar seu {fields}",
+        "firstReply": "o cliente enviar sua primeira mensagem",
+        "orderStatus": "um pedido ficar {statuses}",
+        "tagApplied": "um contato recebe uma tag",
+        "keywordMatched": "a mensagem de um contato corresponde a uma regra de palavra-chave",
+        "templateSent": "uma mensagem de modelo é enviada"
+      },
+      "saved": "Regra salva",
+      "warnings": "Salvo. {count, plural, one {# outras regras ou gatilhos já reportam o mesmo evento, então cada conversão pode ser enviada duas vezes.} other {# outras regras ou gatilhos já reportam o mesmo evento, então cada conversão pode ser enviada duas vezes.}}",
+      "dialog": {
+        "createTitle": "Adicionar regra de envio automático",
+        "editTitle": "Editar regra de envio automático",
+        "description": "Escolha quando enviar e o que reportar à Meta.",
+        "done": "Concluir"
+      },
+      "errors": {
+        "conflict": "Outra pessoa alterou esta regra. Recarregue a página e tente novamente.",
+        "invalidRule": "Esta regra não é válida. Verifique o gatilho e o valor.",
+        "frequencyNotSupported": "A frequência só vale para regras com etiqueta, palavra-chave, resposta ou modelo."
+      },
+      "apply": {
+        "label": "Aplicar a",
+        "thisDestination": "Este destino",
+        "chooseDestinations": "Escolher destinos",
+        "pickDestination": "Escolha um destino",
+        "selected": "{count} de {max} selecionados",
+        "review": "Revisar",
+        "confirm": "{rules, plural, one {Criar # regra para # destino} other {Criar # regras para # destinos}}",
+        "willCreate": "Vai receber esta regra",
+        "created": "Regra criada",
+        "skipped": "Já tem uma regra equivalente: ignorado",
+        "rejectedTitle": "Não pode ser aplicada",
+        "rejected": {
+          "destinationNotFound": "Este destino não existe mais.",
+          "destinationNotConnected": "Este destino não está conectado.",
+          "templateNotInDestination": "Um modelo desta regra pertence a outro destino.",
+          "invalidRule": "Esta regra não pode ser usada aqui.",
+          "other": "Algo deu errado. Tente este destino novamente."
+        }
+      },
+      "form": {
+        "when": "Quando",
+        "whenOptions": {
+          "orderStatus": "Um pedido muda de status",
+          "contactInfo": "O cliente informa dados de contato",
+          "tagApplied": "Uma etiqueta é adicionada",
+          "keywordMatched": "Uma palavra-chave corresponde",
+          "contactReplied": "O cliente responde",
+          "templateSent": "Uma mensagem de modelo é enviada"
+        },
+        "orderStatuses": "Pedido fica",
+        "contactFields": "O cliente informa seu",
+        "event": "Enviar este evento",
+        "valueSource": {
+          "label": "Valor",
+          "none": "Sem valor",
+          "orderTotal": "Total do pedido",
+          "fixed": "Um valor fixo"
+        },
+        "fixedValue": "Valor",
+        "currencyPlaceholder": "Escolha uma moeda",
+        "frequency": {
+          "label": "Com que frequência",
+          "oncePerDay": "Uma vez por dia por cliente",
+          "everyOccurrence": "Toda vez que acontecer",
+          "oncePerDayHelp": "Uma conversão por conversa por dia, não importa quantas vezes aconteça.",
+          "everyOccurrenceHelp": "Uma conversão para cada etiqueta adicionada, palavra-chave correspondida, resposta ou modelo enviado."
+        },
+        "preview": "Esta regra vai:",
+        "fixedValueInvalid": "Digite um valor simples como 19.99: só dígitos, não negativo e não muito grande."
+      },
+      "test": {
+        "title": "Enviar um teste",
+        "description": "Envia um exemplo desta regra para o Test Events da Meta com o código que você informar. Nada é salvo e nenhuma conversão real é contada.",
+        "pickContact": "Escolha o cliente a que o exemplo se refere."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Novo pedido"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Fluxo",
+      "manual": "Manual",
+      "offline": "Na loja",
+      "platformAutomatic": "Automático da Meta",
+      "trigger": "Gatilho"
+    },
+    "status": {
+      "needsAttention": "Precisa de atenção",
+      "notConnected": "Não conectado",
+      "ready": "Reportando",
+      "setupNotFinished": "Configuração incompleta",
+      "unavailable": "Indisponível",
+      "waiting": "Aguardando o primeiro evento"
+    },
+    "tabs": {
+      "destinations": "Destinos",
+      "overview": "Visão geral",
+      "events": "Eventos",
+      "sources": "Origens"
+    },
+    "testMode": {
+      "turnedOff": "O modo de teste está desativado."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Termine de conectar primeiro.",
+      "connect": {
+        "advanced": "Avançado: usar meu próprio ID de dataset e token de acesso",
+        "connected": "Conectado.",
+        "notConfigured": "O administrador da sua plataforma ainda não configurou as conversões do WhatsApp. Peça para ele concluir.",
+        "unsupported": "Contas do Instagram conectadas com login do Instagram não podem enviar conversões. Conecte a conta pelo Facebook."
+      },
+      "description": "Configure este destino passo a passo.",
+      "live": {
+        "on": "Ao vivo: os eventos contam na Meta.",
+        "testModeOn": "O modo de teste está ativado, então a Meta não conta seus eventos. Desative para entrar ao vivo."
+      },
+      "receiving": {
+        "done": "A Meta está recebendo eventos. Último: {when}.",
+        "explain": "Os eventos são enviados quando uma regra corresponde ou um fluxo é executado. Você os verá aqui assim que o primeiro cliente se qualificar.",
+        "waiting": "Aguardando o primeiro evento"
+      },
+      "recommended": "Recomendado",
+      "rules": {
+        "applied": "Regra adicionada.",
+        "apply": "Aplicar a este destino",
+        "applyAll": "Aplicar todas",
+        "flowNote": "Um fluxo com uma etapa da Meta conta após a primeira execução.",
+        "none": "Nenhuma regra ainda.",
+        "off": "Desativada",
+        "on": "Ativada",
+        "others": "Regras que seus outros destinos usam",
+        "rejected": "Esta regra não pode ser adicionada a este destino.",
+        "starter": "Regras sugeridas",
+        "usedBy": "{count, plural, one {Usada por # destino} other {Usada por # destinos}}",
+        "yours": "Regras deste destino"
+      },
+      "steps": {
+        "live": "Entrar ao vivo",
+        "receiving": "Primeiro evento",
+        "testSend": "Teste",
+        "whenToSend": "Quando enviar"
+      },
+      "test": {
+        "changeContact": "Alterar",
+        "codeLabel": "Código de teste",
+        "description": "Envie um evento de exemplo aos Eventos de teste da Meta para verificar a conexão. Nada é contado.",
+        "errors": {
+          "contactNoConversation": "Este cliente não pode ser usado em um teste: ele não conversou com este destino de uma forma que a Meta consiga associar. Escolha outro cliente.",
+          "contactNotFound": "Esse cliente não foi encontrado.",
+          "failed": "Não foi possível enviar o evento de teste. Tente novamente.",
+          "sampleCustomerRequired": "Escolha o cliente para testar.",
+          "testEventCodeInvalid": "Use o código de teste que o Gerenciador de Eventos mostra em Eventos de teste."
+        },
+        "getCode": "Obter o código no Gerenciador de Eventos",
+        "noContactAccess": "Você só pode testar com um cliente que consiga abrir e não tem acesso aos contatos. Peça a alguém com acesso aos contatos para enviar o teste.",
+        "send": "Enviar teste",
+        "sent": "Teste enviado. Confira o Gerenciador de Eventos → Eventos de teste.",
+        "skip": "Pular",
+        "channelHint": {
+          "messaging": "No Events Manager → Test events, escolha o canal Messaging para obter este código.",
+          "offline": "No Events Manager → Test events, escolha o canal Offline para obter este código.",
+          "either": "No Events Manager → Test events, escolha o canal Messaging para um cliente do chat ou o canal Offline para uma venda na loja."
+        },
+        "needCustomer": "Escolha um cliente para enviar o teste.",
+        "needCode": "Digite o código de teste para enviar o teste."
+      },
+      "title": "Configurar destino"
+    },
+    "bulk": {
+      "barLabel": "Conexão em massa",
+      "selected": "{count, plural, one {# destino selecionado} other {# destinos selecionados}}",
+      "oneConfirmation": "Você confirma uma única vez com o Facebook para todos.",
+      "split": "Messenger e Instagram precisam de uma confirmação da Meta cada. Conecte esses primeiro e depois selecione os outros.",
+      "select": "Selecionar {name}",
+      "columnLabel": "Selecionar para conectar juntos",
+      "connectMessenger": "{count, plural, one {Conectar # Página do Messenger} other {Conectar # Páginas do Messenger}}",
+      "connectInstagram": "{count, plural, one {Conectar # conta do Instagram} other {Conectar # contas do Instagram}}",
+      "result": {
+        "title": "Resultado da conexão em massa",
+        "allConnected": "{count, plural, one {# destino conectado} other {# destinos conectados}}",
+        "summary": "{connected} conectados · {failed, plural, one {# precisa de atenção} other {# precisam de atenção}}",
+        "failedHelp": "Os que não conectaram estão destacados abaixo com o motivo. Tente novamente cada um separadamente.",
+        "showFailed": "Mostrar",
+        "dismiss": "Dispensar",
+        "applyPrompt": "Aplicar {rules, plural, one {a # regra} other {as # regras}} que seus outros destinos usam a {destinations, plural, one {# destino recém-conectado} other {# destinos recém-conectados}}?",
+        "preview": "Ver as regras",
+        "applyNote": "Destinos que já têm uma regra equivalente são ignorados. Nada é criado até você aplicar.",
+        "apply": "{count, plural, one {Aplicar a # destino} other {Aplicar a # destinos}}",
+        "applied": "{count, plural, one {# regra criada} other {# regras criadas}}",
+        "applyFailed": "{count, plural, one {# destino não aceitou todas as regras} other {# destinos não aceitaram todas as regras}}"
+      }
+    },
+    "edit": {
+      "title": "Editar destino"
+    },
+    "connect": {
+      "what": "Ao conectar, as compras e os leads destas conversas voltam para a Meta, e seus anúncios encontram mais compradores parecidos. Seu histórico e suas regras são mantidos.",
+      "confirmationFacebook": "Você confirma uma vez com o Facebook.",
+      "confirmationWhatsapp": "Você confirma na janela do WhatsApp.",
+      "confirmationAny": "Messenger e Instagram: uma confirmação do Facebook. WhatsApp: a janela do WhatsApp."
+    },
+    "events": {
+      "sendEvent": "Enviar evento",
+      "viewAll": "Ver eventos",
+      "search": "Buscar cliente, telefone, e-mail ou número do pedido",
+      "searchRefused": "Digite mais do nome, e-mail ou telefone do cliente, ou um número de pedido completo.",
+      "test": "Teste",
+      "inStoreCustomer": "Cliente na loja",
+      "customerRemoved": "Cliente removido",
+      "destinationRemoved": "Destino removido",
+      "matchedChat": "Identificado pelo chat",
+      "matchedInStore": "Venda na loja ou por telefone",
+      "filteredEmpty": "Nenhum evento corresponde a estes filtros.",
+      "empty": {
+        "title": "Ainda não há eventos",
+        "description": "Os eventos aparecem aqui quando um destino envia um para a Meta ou o Google."
+      },
+      "filters": {
+        "title": "Filtros",
+        "sourceAll": "Todas as origens",
+        "eventAll": "Todos os eventos",
+        "statusAll": "Todos os status",
+        "importChip": "Uma importação",
+        "removeChip": "Remover filtro: {name}",
+        "ruleChip": "Uma regra de Envio automático"
+      },
+      "columns": {
+        "event": "Evento",
+        "customer": "Cliente",
+        "destination": "Destino",
+        "source": "Origem",
+        "status": "Status",
+        "time": "Hora"
+      },
+      "status": {
+        "queued": "Enviando",
+        "sent": "Enviado",
+        "failed": "Falhou",
+        "skipped": "Ignorado"
+      },
+      "googleStatus": {
+        "queued": "Aguardando envio",
+        "processing": "O Google está processando",
+        "sent": "Recebido pelo Google",
+        "failed": "O Google não aceitou"
+      },
+      "failure": {
+        "notConnected": "O destino não está conectado, então nada foi enviado. Conecte-o de novo.",
+        "noClickId": "Sem clique em anúncio nem dados de contato para identificar este cliente, então nada foi enviado.",
+        "outcomeUnknown": "A Meta não respondeu a tempo e pode já ter recebido. Confira o Gerenciador de Eventos antes de enviar de novo.",
+        "expired": "Antigo demais: a plataforma só aceita eventos recentes.",
+        "deliveryFailed": "A plataforma não aceitou o evento. Tente de novo ou confira o destino.",
+        "regionNotAllowed": "Este cliente está em uma região para a qual o evento não pode ser enviado.",
+        "noAccount": "Não há conta do Google Ads configurada para recebê-lo."
+      },
+      "actions": {
+        "retried": "Tentando de novo. O status atualiza em instantes.",
+        "resend": "Enviar como novo evento",
+        "resendConfirm": "Enviar como novo evento",
+        "resendWarning": "A Meta pode contar mais uma conversão. Use só se o cliente realmente fez isso de novo.",
+        "resent": "Um novo evento foi colocado na fila.",
+        "refusals": {
+          "notFound": "Este evento não existe mais.",
+          "notRetryable": "Este evento não pode ser tentado novamente agora. Atualize a página e tente de novo.",
+          "orderEventSentAgain": "O evento deste pedido foi enviado de novo por um evento mais recente, então este fica só no histórico.",
+          "resentAsCopy": "Este evento já foi reenviado como um novo evento, por isso não pode ser tentado de novo. Abra a cópia na linha do tempo do evento.",
+          "stillSending": "Este evento ainda está sendo enviado.",
+          "testEvent": "Um evento de teste não pode ser enviado de novo.",
+          "tooOld": "A Meta não aceita mais um evento tão antigo.",
+          "contactNotAccessible": "Você não tem acesso ao cliente deste evento, então não pode tentar de novo nem reenviá-lo. Peça a um administrador do workspace acesso aos contatos.",
+          "assignedContactsOnly": "Membros limitados aos contatos atribuídos a eles não podem reenviar eventos da loja física."
+        }
+      },
+      "detail": {
+        "receivedMeta": "O que a Meta recebeu",
+        "receivedGoogle": "O que o Google recebeu",
+        "value": "Valor",
+        "order": "Pedido",
+        "openOrder": "Ver pedido",
+        "happened": "Aconteceu",
+        "matchedAs": "Associado por",
+        "name": "Nome",
+        "origin": "De onde veio",
+        "from": "Detalhes",
+        "openFlow": "Abrir fluxo",
+        "destination": "Destino",
+        "timeline": {
+          "title": "Linha do tempo",
+          "created": "Evento criado",
+          "attempts": "{count, plural, one {# tentativa} other {# tentativas}}",
+          "resentFrom": "Enviado de novo a partir de um evento anterior",
+          "resentAs": "Enviado de novo como {id}"
+        },
+        "technical": {
+          "eventName": "Nome do evento na Meta",
+          "eventId": "ID do evento",
+          "destinationKey": "Chave do destino",
+          "attempts": "Tentativas",
+          "errorCode": "Erro armazenado"
+        },
+        "testNotice": "Foi um envio de teste, por isso não é contado. Se você não queria enviar testes, confira o modo de teste do destino.",
+        "checkTestMode": "Conferir o modo de teste",
+        "importRow": "Linha {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Produtos",
+        "matchedByChat": "Chat",
+        "matchedByInStore": "Telefone ou e-mail"
+      }
+    },
+    "send": {
+      "stepOf": "Etapa {step} de {total}: {name}",
+      "steps": {
+        "customer": "Cliente e destino",
+        "what": "O que aconteceu",
+        "review": "Revisar e enviar"
+      },
+      "close": "Fechar",
+      "customer": {
+        "kind": "Tipo de cliente",
+        "chat": "Cliente do chat",
+        "chatHelp": "Busque um cliente que conversou com você. O evento sai pela última conversa dele.",
+        "inStoreHelp": "Para um cliente que não conversou com você. Escolha o destino e informe telefone ou e-mail.",
+        "destination": "Destino",
+        "phone": "Telefone",
+        "email": "E-mail",
+        "hashed": "Telefone e e-mail passam por hash antes de sair do ChatbotX.",
+        "noConversation": "Este cliente ainda não tem conversa, então não há por onde enviar.",
+        "otherDestination": "Este cliente conversa com um destino diferente daquele de onde você abriu isto.",
+        "notConnected": "Este destino não está conectado e ainda não pode enviar eventos.",
+        "loadFailed": "Não foi possível carregar a conversa deste cliente.",
+        "destinationPlaceholder": "Escolha o destino",
+        "destinationReady": "Conectado e pronto para enviar",
+        "phoneInvalid": "Digite um número de telefone válido com o código do país, por ex. +14155550123.",
+        "emailInvalid": "Digite um endereço de e-mail válido."
+      },
+      "what": {
+        "other": "Outro",
+        "customName": "Nome do evento",
+        "pickOrder": "Escolher um pedido do cliente",
+        "fromOrder": "O valor e os produtos vêm do pedido nº {number}.",
+        "currency": "Moeda",
+        "leadIdentifier": "A Meta identifica um lead pelo telefone ou e-mail do cliente: informe pelo menos um.",
+        "when": "Quando aconteceu",
+        "whenHelp": "Deixe vazio para agora. A Meta aceita vendas na loja de até {days} dias.",
+        "chatWindow": "Deixe vazio para usar o horário atual (ou o horário do status do pedido, se você escolher um pedido). A Meta aceita eventos de chat com até {days} dias.",
+        "moreDetails": "Mais detalhes para a Meta",
+        "actionSource": "A Meta vai receber isto como: {source}.",
+        "orderNumber": "Número do pedido (opcional)",
+        "orderNumberHelp": "Preenche o valor e os produtos com um dos seus pedidos.",
+        "ordersFailed": "Não foi possível carregar os pedidos do cliente.",
+        "currencyPlaceholder": "Escolha a moeda"
+      },
+      "review": {
+        "destination": "Destino",
+        "when": "Quando",
+        "checking": "Verificando se pode ser enviado…",
+        "ready": "Pronto para enviar.",
+        "notReady": "Isto ainda não pode ser enviado:",
+        "checkAgain": "Verificar de novo",
+        "testCode": "Código de teste (do Gerenciador de Eventos da Meta)",
+        "sendTest": "Enviar teste",
+        "testHelp": "Um teste envia este mesmo evento apenas para os eventos de teste da Meta e não é contado. O código é usado uma vez e nunca é salvo.",
+        "whenNow": "Agora",
+        "whenFromOrder": "Quando o pedido chegou a este status"
+      },
+      "result": {
+        "sent": "Enviado para a Meta.",
+        "testSent": "Teste enviado. Procure em Eventos de teste no Gerenciador de Eventos.",
+        "replayed": "Este evento já foi enviado, então nada novo foi enviado.",
+        "alreadySent": "O evento deste pedido já foi enviado a este destino, então nada novo foi enviado.",
+        "queued": "Na fila. Será enviado à Meta em instantes.",
+        "viewEvent": "Ver evento"
+      },
+      "refusals": {
+        "channelUnsupported": "Este destino não pode enviar eventos para este tipo de cliente.",
+        "currencyInvalid": "Escolha uma moeda válida.",
+        "destinationChanged": "A conversa mais recente deste cliente agora está em outro destino. Feche isto e comece de novo.",
+        "eventInFuture": "O horário não pode estar no futuro.",
+        "eventTooOld": "A Meta não aceita mais um evento tão antigo. Escolha um horário mais recente.",
+        "identifierInvalid": "O telefone ou o e-mail não é válido.",
+        "orderNotFound": "Esse pedido não foi encontrado.",
+        "rateLimited": "Envios demais em pouco tempo. Aguarde um momento e tente de novo.",
+        "testEventFailed": "A Meta não aceitou o evento de teste. Confira o código de teste e tente de novo.",
+        "valueInvalid": "Informe um valor maior que zero.",
+        "orderNumberNotAllowed": "Você não tem acesso aos pedidos, então não é possível informar um pedido. Peça a um administrador ou informe o valor você mesmo.",
+        "noClickId": "Não é possível enviar: este cliente não veio de um anúncio e não tem telefone nem e-mail para associar."
+      }
+    },
+    "sources": {
+      "imports": "Importações",
+      "other": "Manual, fluxos e gatilhos",
+      "settings": "Configurações"
+    },
+    "autoSend": {
+      "title": "Envio automático",
+      "eligibility": "Só envia automaticamente quando este cliente veio de um anúncio da Meta.",
+      "allDestinations": "Todos os destinos",
+      "filterLabel": "Mostrar regras de",
+      "filteredEmpty": "Este destino ainda não tem regras",
+      "empty": {
+        "title": "Nenhuma regra de envio automático ainda",
+        "description": "Uma regra reporta uma conversão à Meta por conta própria, por exemplo quando um pedido é pago. Adicione sua primeira regra para começar."
+      },
+      "toggle": "Regra ativada ou desativada",
+      "menu": "Ações da regra",
+      "edit": "Editar regra",
+      "test": "Enviar teste",
+      "deleteTitle": "Excluir esta regra?",
+      "deleteWarning": "Os eventos enviados são mantidos. Esta ação não pode ser desfeita.",
+      "deleted": "Regra excluída",
+      "statsTitle": "Resultados da regra",
+      "sent": "{count, plural, one {# enviado} other {# enviados}} em 30 dias",
+      "skipped": "{count, plural, one {# ignorado} other {# ignorados}}",
+      "skippedWithReason": "{count} ignorados: {reason}",
+      "failed": "{count} com falha",
+      "lastSent": "Último envio {when}",
+      "neverSent": "Nada enviado em 30 dias",
+      "editedBy": "Última edição por {name}",
+      "editedByApi": "Última edição pela API",
+      "editedByUnknown": "Última edição por —"
+    },
+    "imports": {
+      "description": "Reporte vendas ou leads passados a partir de uma planilha. Cada linha vira um evento.",
+      "new": "Nova importação",
+      "details": "Detalhes",
+      "page": "Página {page} de {total}",
+      "progress": "{processed} / {total} linhas",
+      "started": "Importação iniciada. Acompanhe na lista.",
+      "start": "Iniciar importação",
+      "previewButton": "Pré-visualizar",
+      "empty": {
+        "title": "Nenhuma importação ainda",
+        "description": "Envie um arquivo CSV ou Excel com suas vendas para mandá-las à Meta. Você vê uma prévia antes, e nada é enviado até você iniciar."
+      },
+      "steps": {
+        "file": "Arquivo",
+        "map": "Colunas",
+        "preview": "Prévia"
+      },
+      "blockers": {
+        "destinationBusy": "Uma importação para este destino ainda está em andamento. Aguarde terminar ou interrompa-a.",
+        "workspaceBusy": "Já há três importações em andamento. Aguarde uma terminar ou interrompa uma."
+      },
+      "status": {
+        "pending": "Aguardando",
+        "processing": "Em andamento",
+        "completed": "Concluída",
+        "failed": "Falhou",
+        "cancelled": "Interrompida"
+      },
+      "file": {
+        "destination": "Enviar os eventos para",
+        "title": "Seu arquivo",
+        "change": "Usar outro arquivo",
+        "uploadFailed": "Não foi possível enviar o arquivo. Tente novamente.",
+        "limit": "{format}: até {rows} linhas e {size} MB",
+        "tooManyRows": "O arquivo tem mais de {rows} linhas."
+      },
+      "fields": {
+        "eventTime": "Quando aconteceu",
+        "eventName": "Evento",
+        "phone": "Número de telefone",
+        "email": "E-mail",
+        "psid": "ID do cliente no canal",
+        "value": "Valor",
+        "orderNumber": "Número do pedido na loja",
+        "orderId": "Seu ID do pedido",
+        "eventId": "ID do evento"
+      },
+      "fieldHints": {
+        "eventTime": "Data e hora da venda ou do lead.",
+        "eventName": "Por exemplo, purchase ou lead.",
+        "customer": "Usado para encontrar o cliente. É preciso informar telefone, e-mail ou ID do cliente.",
+        "psid": "Corresponde a clientes que conversaram com este destino.",
+        "value": "Quanto a venda valeu.",
+        "currency": "Deixe vazio para usar a moeda da loja.",
+        "orderNumber": "Opcional. O número mostrado na sua lista de pedidos: o valor, os produtos e a hora do pedido são tirados dele.",
+        "orderId": "Opcional. Qualquer ID seu para o pedido.",
+        "eventId": "Opcional. Permite enviar o mesmo arquivo de novo sem duplicar o envio."
+      },
+      "map": {
+        "description": "Diga qual coluna do arquivo é qual. As colunas com nome conhecido já foram escolhidas.",
+        "noColumn": "Não está no meu arquivo",
+        "defaultEvent": "Evento para todas as linhas",
+        "defaultEventHint": "Seu arquivo não tem coluna de evento, então todas as linhas são enviadas como este evento.",
+        "defaultCurrency": "Moeda para linhas sem moeda",
+        "storeCurrency": "Moeda da loja",
+        "allowDuplicates": "Enviar linhas sem ID do evento nem ID do pedido",
+        "allowDuplicatesHint": "Enviar o mesmo arquivo de novo faria essas linhas serem enviadas duas vezes.",
+        "timezone": "Horários sem fuso horário são lidos no fuso horário do seu workspace.",
+        "issues": {
+          "customer": "Escolha uma coluna com o telefone, o e-mail ou o ID do cliente.",
+          "time": "Escolha uma coluna com o horário, ou um número de pedido da loja.",
+          "event": "Escolha uma coluna de evento ou digite um evento para todas as linhas."
+        },
+        "chooseEvent": "Escolha um evento"
+      },
+      "preview": {
+        "title": "Prévia",
+        "badge": "Prévia",
+        "checking": "Verificando seu arquivo...",
+        "failed": "Não foi possível concluir a prévia.",
+        "summary": "{total} linhas lidas. {sent} seriam enviadas.",
+        "inStoreNote": "Linhas com um telefone ou e-mail que não corresponde a um cliente do chat seriam enviadas como vendas na loja.",
+        "nothingSent": "Isto foi só uma prévia: nada foi salvo nem enviado.",
+        "nothingToSend": "Nenhuma linha deste arquivo pode ser enviada."
+      },
+      "reasons": {
+        "matched": "Enviada a um cliente do chat",
+        "offline": "Enviada como venda na loja",
+        "duplicate": "Já enviada",
+        "expired": "Antiga demais para a Meta",
+        "identityNotFound": "Nenhum cliente correspondente",
+        "orderNotFound": "Número do pedido não encontrado",
+        "invalid": "Linha inválida",
+        "wouldMatch": "Seria enviado a um cliente do chat",
+        "wouldOffline": "Seria enviado como venda na loja"
+      },
+      "errors": {
+        "title": "{count, plural, one {Primeiras # linhas que não puderam ser usadas} other {Primeiras # linhas que não puderam ser usadas}}",
+        "row": "Linha {row}",
+        "file": "Arquivo",
+        "titlePartial": "Primeiras {shown} de {total} linhas que não puderam ser usadas"
+      },
+      "detail": {
+        "byReason": "O que aconteceu com as linhas",
+        "inStoreNote": "Uma linha com telefone ou e-mail, mas sem cliente do chat correspondente, é enviada como venda na loja em vez de ser deixada de fora.",
+        "downloadErrors": "Baixar estas linhas ({count})",
+        "viewEvents": "Ver eventos desta importação",
+        "errorsLimited": "O arquivo lista as primeiras {shown} de {total} linhas que não puderam ser usadas."
+      },
+      "stop": {
+        "stopping": "Interrompendo...",
+        "title": "Interromper esta importação?",
+        "warning": "As linhas já enviadas continuam enviadas; as restantes não serão processadas.",
+        "confirm": "Interromper importação",
+        "done": "A importação será interrompida.",
+        "previewDone": "A prévia será interrompida."
+      },
+      "outcome": {
+        "sent": "{count} enviados",
+        "wouldSend": "{count} seriam enviados",
+        "skipped": "{count} ignorados",
+        "failed": "{count} com falha",
+        "wouldSkip": "{count} seriam ignoradas",
+        "wouldFail": "{count} falhariam"
+      },
+      "sample": {
+        "title": "Testar com uma linha",
+        "description": "Envia uma linha do arquivo (a primeira das {scanned} primeiras que pode ser importada) para os Eventos de teste da Meta com seu código de teste. Nada é salvo e não conta como conversão real.",
+        "button": "Enviar 1 linha de exemplo como teste",
+        "sent": "A linha {row} foi enviada para Eventos de teste como {event} ({matched}).",
+        "rowRefused": "Nenhuma das {scanned} primeiras linhas pode ser enviada. Linha {row}: {reason}",
+        "matchedChat": "um cliente do chat",
+        "matchedInStore": "uma venda na loja",
+        "refusals": {
+          "fileNotFound": "Arquivo não encontrado. Envie-o novamente.",
+          "fileTypeInvalid": "Este arquivo não é um arquivo de importação válido.",
+          "fileHasNoRows": "O arquivo não tem linha de dados para testar.",
+          "sampleRowNotFound": "O arquivo não tem essa linha para testar.",
+          "columnMapInvalid": "Escolha primeiro as colunas de cliente, hora e evento.",
+          "timezoneInvalid": "O fuso horário não é válido.",
+          "sampleRowRefused": "Nenhuma das {scanned} primeiras linhas pode ser enviada."
+        }
+      },
+      "failures": {
+        "noDestination": "A importação não tem destino.",
+        "destinationGone": "O destino não existe mais.",
+        "destinationNotConnected": "A API de Conversões não está conectada para este destino.",
+        "importFailed": "A importação falhou. Tente novamente ou fale com o suporte.",
+        "importTooManyRows": "O arquivo tem mais linhas do que uma importação aceita e parou no limite. Nada além do limite foi importado; divida o arquivo e importe o restante."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Esta linha não tem telefone, e-mail nem ID de cliente.",
+        "rowOrderNumberInvalid": "O número do pedido deve ser um número inteiro, como 1042.",
+        "rowEventTimeInvalid": "A hora está ausente ou não é uma data. Use um formato como 2026-11-20 14:30.",
+        "rowEventNameMissing": "Esta linha não tem evento.",
+        "rowEventTimeUnknown": "Esta linha não tem hora e o pedido também não tem para este evento.",
+        "rowRepeatedInFile": "O mesmo evento aparece antes neste arquivo.",
+        "rowOrderRepeatedInFile": "O evento deste pedido aparece antes neste arquivo.",
+        "rowIdTooLong": "O ID do evento ou o ID do pedido tem mais de 1.000 caracteres.",
+        "customerRequired": "Não há cliente para associar nesta linha.",
+        "customerAlreadyHashed": "O telefone ou e-mail parece já estar com hash. Use o valor original.",
+        "customerNotIdentifiable": "Nenhum cliente do chat correspondeu e não há telefone ou e-mail utilizável.",
+        "emailInvalid": "O e-mail não é válido.",
+        "phoneInvalid": "O número de telefone não é válido.",
+        "eventNotAvailable": "Este evento não pode ser enviado para este tipo de cliente.",
+        "customNameRequired": "Um evento personalizado precisa de um nome.",
+        "eventTooOld": "Antigo demais: a Meta não aceita mais este evento.",
+        "eventInFuture": "A hora está no futuro.",
+        "valueInvalid": "O valor está ausente ou não é válido.",
+        "currencyInvalid": "A moeda não é válida.",
+        "orderIdInvalid": "O ID do pedido não é válido.",
+        "eventIdentityRequired": "Adicione uma coluna de ID do evento ou do pedido, ou permita duplicatas.",
+        "orderNotFound": "Este número de pedido não existe na sua loja.",
+        "idempotencyConflict": "Este evento já foi importado com outros dados.",
+        "orderEventAlreadySent": "O evento deste pedido já foi enviado."
+      },
+      "groups": {
+        "needsEventId": "Precisa de um ID de evento ou de pedido",
+        "invalidContact": "E-mail ou telefone inválido",
+        "invalidTime": "Horário ausente ou inválido"
+      }
+    },
+    "otherSources": {
+      "description": "Outras formas de os eventos chegarem à Meta. Elas não precisam de regra aqui.",
+      "sentLately": "enviados em {days} dias",
+      "manual": "Envie um evento em Eventos, ou no chat de um cliente, para uma venda que você quer reportar por conta própria.",
+      "flow": "Adicione uma etapa da Meta a um fluxo. O evento é enviado quando um cliente chega a essa etapa.",
+      "trigger": "Adicione uma ação da Meta a um gatilho. O evento é enviado sempre que o gatilho é executado."
+    },
+    "settings": {
+      "title": "Configurações de conversão",
+      "description": "Escolha como um pedido é contado quando mais de uma forma puder reportá-lo.",
+      "saved": "Configuração salva",
+      "oncePerOrder": {
+        "title": "Uma vez por pedido",
+        "help": "Cada evento do pedido, como enviado, é reportado uma vez, seja qual for a forma de envio. Melhor para evitar contar uma venda duas vezes."
+      },
+      "perSource": {
+        "title": "Uma vez por forma de envio",
+        "help": "Envio automático, envios manuais e importações reportam o pedido cada um por conta própria, então um pedido pode ser contado mais de uma vez."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "Sincronizar Catálogo da Meta",
     "connect": "Conectar à Meta",
@@ -9133,6 +9911,7 @@
       "saveFailed": "Não foi possível salvar. Tente novamente.",
       "datasetRequired": "Salve um ID do conjunto de dados antes de adicionar um token de acesso.",
       "invalidToken": "Este token não conseguiu acessar o conjunto de dados.",
+      "customConnectionRateLimited": "Muitas tentativas de conectar um dataset. Aguarde um minuto e tente novamente.",
       "whatsappNotFound": "Integração do WhatsApp não encontrada.",
       "testEventCodeRequired": "Salve um código de evento de teste antes de enviar um evento de teste.",
       "invalidTestEventCode": "O código do evento de teste só pode conter letras, números, hífens ou sublinhados (máx. 64).",
@@ -9140,7 +9919,9 @@
       "capiDisconnected": "O Meta CAPI está desconectado para este canal. Reconecte-o antes de enviar um evento de teste.",
       "appNotConfigured": "O aplicativo da Meta para este canal ainda não foi configurado.",
       "capiNotConfigured": "A conexão com a Conversions API não está configurada. Peça ao administrador para definir o Config ID da Conversions API.",
-      "wabaMismatch": "A conta do WhatsApp Business autorizada não é a que este número usa. Conecte-se com a mesma conta."
+      "wabaMismatch": "A conta do WhatsApp Business autorizada não é a que este número usa. Conecte-se com a mesma conta.",
+      "bulkMixedChannels": "Messenger e Instagram precisam de uma confirmação da Meta cada. Selecione destinos de um único canal.",
+      "bulkTooMany": "Você pode conectar até {max} destinos de uma vez."
     },
     "fields": {
       "eventType": {
@@ -9279,7 +10060,8 @@
       "messagingIdPlaceholder": "Cole o valor de exemplo da Meta",
       "messagingIdHint": "Apenas letras, dígitos, hifens e sublinhados (máx. 512).",
       "cancel": "Cancelar",
-      "confirmSend": "Enviar"
+      "confirmSend": "Enviar",
+      "confirmOnDescription": "Os eventos deste destino não serão contados até você desativar o modo de teste."
     },
     "connect": {
       "button": "Conectar Conversions API",
@@ -9309,9 +10091,9 @@
       "identifierLabel": "E-mail ou telefone",
       "currencyLabel": "Moeda",
       "testMode": "O modo de teste está ativado: os eventos vão para o Events Manager → Eventos de teste, não para seus anúncios.",
+      "noPermission": "Você precisa da permissão Conversões para enviar sinais. Peça a um administrador do espaço de trabalho para ativá-la para você.",
       "loadFailed": "Não foi possível carregar o estado da API de Conversões.",
       "sendFailed": "Não foi possível enviar o sinal. Tente novamente.",
-      "openAdsTab": "Abrir configurações de anúncios",
       "openErrorLog": "Abrir log de erros",
       "support": {
         "unsupportedChannel": "O canal desta conversa não oferece suporte a sinais da API de Conversões da Meta.",
@@ -9349,6 +10131,11 @@
         "phoneInvalid": "O telefone não é válido para o país deste workspace.",
         "idempotencyKeyConflict": "Esta solicitação já foi usada para outro sinal. Altere um campo e tente novamente."
       }
+    },
+    "summary": {
+      "managed": "As configurações da API de Conversões são gerenciadas em Conversions.",
+      "manage": "Gerenciar em Conversions",
+      "noAccess": "Você precisa de acesso a Conversions para gerenciar essas configurações."
     }
   },
   "googleAds": {

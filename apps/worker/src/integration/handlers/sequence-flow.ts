@@ -5,6 +5,7 @@ import { advanceEnrollment } from "@chatbotx.io/sequence-scheduler"
 import type { IntegrationJobSendSequenceFlow } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { isFinalAttempt } from "../../lib/job-attempts"
+import { jobScheduledAt } from "../../lib/job-scheduled-at"
 import { logger } from "../../lib/logger"
 import { StepExecutorService } from "../../sequence-scheduler/services/step-executor.service"
 import { sendFlowDirect } from "./send-flow-direct"
@@ -113,6 +114,7 @@ async function runSendSequenceFlow(
       contactId: data.contactId,
       metadata: data.metadata,
       flowExecutionKey: job.id,
+      scheduledAt: jobScheduledAt(job),
     })
 
     sentAt = new Date()

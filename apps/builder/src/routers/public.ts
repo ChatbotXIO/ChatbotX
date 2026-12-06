@@ -35,6 +35,12 @@ import { contactScanPublicRouter } from "@/features/contact-scan/api/public"
 import { contactSyncPublicRouter } from "@/features/contact-sync/api/public"
 import { contactsPublicRouter } from "@/features/contacts/api/public"
 import { conversationsPublicRouter } from "@/features/conversations/api/public"
+import {
+  conversionDestinationsPublicRouter,
+  conversionEventsPublicRouter,
+  conversionSettingsPublicRouter,
+  conversionsPublicRouter,
+} from "@/features/conversions/api/public"
 import { couponsPublicRouter } from "@/features/coupons/api/public"
 import { customFieldsPublicRouter } from "@/features/custom-fields/api/public"
 import { decisionConnectionsPublicRouter } from "@/features/decision-connections/api/public"
@@ -203,6 +209,10 @@ export const publicRouter = {
   igComments: igCommentsPublicRouter,
   igStories: igStoriesPublicRouter,
   channelIntegrations: channelIntegrationsPublicRouter,
+  conversionDestinations: conversionDestinationsPublicRouter,
+  conversionSettings: conversionSettingsPublicRouter,
+  conversionEvents: conversionEventsPublicRouter,
+  conversions: conversionsPublicRouter,
   instagramChannels: {
     ...createChannelReadRoutes("instagram"),
     ...createCoexistRoute("instagram"),

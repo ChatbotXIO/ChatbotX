@@ -161,7 +161,8 @@
     "editSchedule": "Ubah jadwal"
   },
   "errors": {
-    "superAdminRequired": "Anda harus menjadi super admin workspace untuk melakukan ini."
+    "superAdminRequired": "Anda harus menjadi super admin workspace untuk melakukan ini.",
+    "permissionRequired": "Anda tidak memiliki izin untuk melakukan ini."
   },
   "inboxTranslation": {
     "settings": {
@@ -2335,7 +2336,13 @@
       "onlyAssignedContacts": "Hanya Kontak yang Ditugaskan",
       "emailAndPhone": "Email dan Telepon",
       "broadcast": "Broadcast",
-      "ecommerce": "E-commerce"
+      "ecommerce": "E-commerce",
+      "triggers": "Pemicu",
+      "webhooks": "Webhook",
+      "conversions": "Conversions",
+      "triggersDescription": "Buat, ubah, dan hapus Pemicu.",
+      "webhooksDescription": "Buat, ubah, dan hapus Webhook.",
+      "conversionsDescription": "Kirim, impor, dan otomatiskan konversi ke platform iklan. Anggota dengan izin Analitik juga dapat melihatnya."
     },
     "member": {
       "label": "Anggota"
@@ -2595,6 +2602,7 @@
       "fileTooLarge": "File melebihi batas {size} MB.",
       "unsupportedFileType": "Jenis file ini tidak didukung.",
       "unableToReadHeaders": "Tidak dapat membaca header impor.",
+      "tooManyRows": "File memiliki lebih dari {rows} baris.",
       "uploadError": "File tidak dapat diunggah.",
       "histories": {
         "title": "Riwayat impor",
@@ -3855,80 +3863,6 @@
         "cta": "Hubungkan akun WhatsApp"
       }
     },
-    "conversionEvents": {
-      "title": "Peristiwa konversi",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Kelola Akun Iklan",
-      "export": "Ekspor",
-      "selectAll": "Pilih Semua",
-      "whatsappAsset": "Aset WhatsApp",
-      "selectWhatsappAsset": "Pilih aset WhatsApp",
-      "selectIntegration": "Integrasi",
-      "selectIntegrationPlaceholder": "Pilih integrasi",
-      "noIntegrationsConnected": "Belum ada integrasi yang terhubung untuk saluran ini.",
-      "connectIntegration": "Hubungkan saluran",
-      "templates": "Template",
-      "selectTemplates": "Pilih template",
-      "noTemplates": "Tidak ditemukan template yang disetujui.",
-      "existingRules": "Aturan yang ada",
-      "noRules": "Belum ada aturan konversi untuk aset WhatsApp ini.",
-      "noRulesGeneric": "Belum ada aturan konversi untuk integrasi ini.",
-      "toggleRule": "Aktifkan atau nonaktifkan aturan",
-      "deleteRule": "Hapus aturan",
-      "qualifyingTemplateMessageSent": "Pesan template yang memenuhi syarat dikirim",
-      "qualifyingFirstReply": "Kontak mengirim pesan pertama mereka",
-      "qualifyingAnyReply": "Kontak mengirim pesan",
-      "when": "Ketika",
-      "whenOptions": {
-        "templateSent": "Pesan template yang memenuhi syarat dikirim",
-        "tagApplied": "Kontak diberi tag",
-        "keywordMatched": "Pesan kontak cocok dengan aturan kata kunci",
-        "contactReplied": "Kontak mengirim pesan"
-      },
-      "tags": "Tag",
-      "selectTags": "Pilih tag",
-      "noTags": "Tidak ditemukan tag.",
-      "untitledKeywordRule": "(aturan kata kunci tanpa judul)",
-      "keywordRules": "Aturan kata kunci",
-      "selectKeywordRules": "Pilih aturan kata kunci",
-      "noKeywordRules": "Tidak ditemukan aturan kata kunci masuk.",
-      "replyOptions": "Opsi balasan",
-      "firstReplyOnly": "Hanya pesan pertama",
-      "dedupeNote": "Maksimal 1 peristiwa per hari untuk setiap percakapan per aturan.",
-      "dealWon": "Deal Menang",
-      "eventTypeLead": "Lead",
-      "eventTypePurchase": "Pembelian",
-      "messages": {
-        "ruleSaved": "Aturan konversi disimpan",
-        "ruleUpdated": "Aturan konversi diperbarui",
-        "ruleDeleted": "Aturan konversi dihapus"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Halaman 1",
-        "page2": "Halaman 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Lacak lead terkualifikasi",
-        "question": "Pada titik mana dalam percakapan Anda ingin mengualifikasikan kontak sebagai lead?",
-        "when": "Ketika",
-        "then": "Lalu tandai lead CTWA sebagai",
-        "thenGeneric": "Lalu tandai lead sebagai"
-      },
-      "trackPurchases": {
-        "title": "Lacak pembelian",
-        "question": "Template mana yang mengonfirmasi pembelian?",
-        "when": "Ketika",
-        "then": "Lalu",
-        "noValueNote": "Pembelian berbasis aturan mencatat konversi Pembelian tanpa nilai pesanan — ini dihitung dalam jumlah pembelian tetapi menambahkan 0 pada pendapatan. Nilai pesanan hanya ditangkap oleh Peristiwa Otomatis Meta.",
-        "questionGeneric": "Pada titik mana dalam percakapan Anda ingin mencatat pembelian?"
-      }
-    },
     "analytics": {
       "title": "Analitik Iklan",
       "funnelOverview": "Ringkasan funnel",
@@ -4015,6 +3949,27 @@
         "channel": "Saluran"
       },
       "empty": "Belum ada data. Hubungkan akun iklan dan mulai lacak konversi."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integrasi",
+      "templates": "Template",
+      "selectTemplates": "Pilih template",
+      "noTemplates": "Tidak ditemukan template yang disetujui.",
+      "tags": "Tag",
+      "selectTags": "Pilih tag",
+      "noTags": "Tidak ditemukan tag.",
+      "keywordRules": "Aturan kata kunci",
+      "selectKeywordRules": "Pilih aturan kata kunci",
+      "noKeywordRules": "Tidak ditemukan aturan kata kunci masuk.",
+      "replyOptions": "Opsi balasan",
+      "firstReplyOnly": "Hanya pesan pertama",
+      "dedupeNote": "Maksimal 1 peristiwa per hari untuk setiap percakapan per aturan."
     }
   },
   "googleSheets": {
@@ -8664,6 +8619,829 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Peristiwa konversi",
+      "eventId": "ID peristiwa",
+      "eventName": "Peristiwa",
+      "eventTime": "Waktu peristiwa",
+      "psid": "PSID",
+      "phone": "Telepon",
+      "email": "Email",
+      "orderId": "ID pesanan",
+      "orderNumber": "Nomor pesanan toko",
+      "value": "Nilai",
+      "currency": "Mata uang"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Tambah tujuan",
+      "addDescription": "Pilih tujuan yang belum terhubung.",
+      "addEmpty": "Semua tujuan sudah terhubung.",
+      "autoSendValue": "{enabled} dari {total} aktif",
+      "chips": {
+        "all": "Semua"
+      },
+      "clearFilters": "Hapus filter",
+      "columns": {
+        "adCustomers": "Pelanggan iklan (30 hari)",
+        "destination": "Tujuan",
+        "failed": "Gagal",
+        "lastSent": "Terakhir dikirim",
+        "sent": "Terkirim"
+      },
+      "empty": {
+        "cta": "Hubungkan saluran",
+        "description": "Hubungkan Halaman Messenger, akun Instagram, atau nomor WhatsApp untuk melaporkan konversi dari iklan Anda.",
+        "title": "Belum ada tujuan"
+      },
+      "filteredEmpty": "Tidak ada tujuan yang cocok dengan filter ini",
+      "openGoogleSettings": "Buka pengaturan Google Ads",
+      "readyHelp": "\"Melaporkan\" berarti setidaknya satu peristiwa terkirim dalam 30 hari terakhir.",
+      "search": "Cari tujuan",
+      "filterLabel": "Filter tujuan menurut status",
+      "noRules": "Tidak ada aturan",
+      "actions": {
+        "menu": "Tindakan untuk {name}",
+        "edit": "Edit koneksi",
+        "addRule": "Tambah aturan pengiriman",
+        "continueSetup": "Lanjutkan penyiapan"
+      },
+      "addRule": "Tambah aturan"
+    },
+    "disabled": {
+      "expired": "Masa percobaan Anda telah berakhir. Upgrade untuk menggunakan ini.",
+      "noPermission": "Anda tidak memiliki izin untuk melakukan ini.",
+      "superAdminRequired": "Hanya admin workspace yang dapat melakukan ini.",
+      "limitedContacts": "Akses Anda hanya mencakup sebagian kontak. Impor memerlukan akses ke semua kontak."
+    },
+    "disconnect": {
+      "description": "ChatbotX berhenti mengirim peristiwa dan kirim otomatis untuk Halaman ini. Riwayat peristiwa, aturan kirim otomatis, dan dataset Meta tetap disimpan; hubungkan lagi untuk melanjutkan."
+    },
+    "drawer": {
+      "autoSend": "Kirim otomatis: {enabled} dari {total} aturan aktif",
+      "failed": "Gagal",
+      "lastSent": "Peristiwa terakhir dikirim {when}",
+      "neverSent": "Belum ada peristiwa terkirim",
+      "sent": "Terkirim",
+      "stepStatus": {
+        "actionNeeded": "Perlu tindakan",
+        "blocked": "Menunggu langkah sebelumnya",
+        "done": "Selesai",
+        "waiting": "Menunggu",
+        "recommended": "Disarankan"
+      },
+      "technical": {
+        "customTitle": "Hubungkan dengan ID dataset dan token akses saya sendiri",
+        "dataset": "ID dataset",
+        "method": "Terhubung dengan",
+        "methodChannelLogin": "Login bawaan saluran",
+        "methodDedicatedToken": "Token yang disimpan untuk Conversions",
+        "lastEdited": "Terakhir diubah",
+        "editorApi": "API",
+        "datasetSave": "Gunakan dataset ini",
+        "datasetSaved": "Dataset diperbarui.",
+        "datasetTitle": "Gunakan ID dataset lain",
+        "datasetWarning": "Peristiwa mendatang akan dikirim ke dataset ini.",
+        "title": "Detail teknis",
+        "methodFacebookLogin": "Login Facebook untuk Conversions",
+        "methodCustomDataset": "ID dataset dan token akses milik Anda sendiri",
+        "testModeHint": "Mode uji diatur di \"Edit koneksi\", karena memengaruhi semua peristiwa tujuan ini."
+      }
+    },
+    "error": {
+      "actionFailed": "Terjadi kesalahan. Coba lagi.",
+      "loadFailed": "Ini tidak dapat dimuat."
+    },
+    "event": {
+      "custom": "Peristiwa kustom",
+      "googleConversion": "Konversi Google Ads"
+    },
+    "fix": {
+      "addRule": "Tambah aturan",
+      "notifyAdmin": "Tanya admin",
+      "reconnect": "Hubungkan ulang",
+      "retryConnect": "Coba lagi",
+      "sendTest": "Kirim uji",
+      "turnOffTestMode": "Matikan mode uji",
+      "viewEvents": "Lihat kesalahan"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Halaman Messenger",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Tidak tersedia untuk jenis login ini",
+      "connectFailed": "Koneksi gagal",
+      "highFailureRate": "Banyak peristiwa gagal",
+      "neverTested": "Belum diuji",
+      "noSendingSource": "Tambah aturan pengiriman",
+      "reconnect": "Perlu hubungkan ulang",
+      "testFailed": "Uji terakhir gagal",
+      "testModeOn": "Mode uji aktif",
+      "whatsappNotConfigured": "Belum tersedia"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# pelanggan iklan minggu ini} other {# pelanggan iklan minggu ini}}"
+      },
+      "empty": {
+        "connect": "Hubungkan tujuan",
+        "description": "Kirim pembelian dan prospek dari chat Anda kembali ke Meta agar iklan Anda menemukan lebih banyak pelanggan seperti mereka.",
+        "title": "Laporkan hasil Anda ke Meta"
+      },
+      "filters": {
+        "days": "{count} hari",
+        "destinationCount": "{count, plural, one {# tujuan} other {# tujuan}}",
+        "destinationLimit": "Hingga {count} tujuan.",
+        "platform": "Platform",
+        "platformAll": "Semua platform",
+        "platformMeta": "Meta",
+        "range": "Periode"
+      },
+      "results": {
+        "byEvent": "Menurut peristiwa",
+        "bySource": "Menurut sumber",
+        "daily": "Terkirim dan gagal per hari",
+        "failed": "Gagal",
+        "leads": "Prospek",
+        "noEvents": "Tidak ada peristiwa pada periode ini.",
+        "partial": "Beberapa angka hilang",
+        "purchases": "Pembelian",
+        "sent": "Terkirim",
+        "title": "Hasil",
+        "value": "Nilai",
+        "vsPrevious": "Dibandingkan periode sebelumnya"
+      },
+      "strip": {
+        "summary": "{ready} dari {total} tujuan melaporkan",
+        "title": "Status tujuan"
+      },
+      "viewAll": "Lihat semua ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# pelanggan iklan} other {# pelanggan iklan}}",
+        "description": "Mereka punya pelanggan dari iklan tetapi belum terhubung.",
+        "title": "Layak dihubungkan",
+        "viewAll": "Lihat semua"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "Percobaan koneksi terakhir gagal. Coba lagi.",
+      "highFailureRate": "Banyak peristiwa gagal dalam 24 jam terakhir.",
+      "reconnect": "Izin Meta telah kedaluwarsa. Hubungkan ulang untuk terus mengirim.",
+      "testFailed": "Pengiriman uji terakhir gagal.",
+      "testModeOn": "Peristiwa tidak dihitung sampai Anda mematikan mode uji."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "email",
+        "phone": "nomor telepon"
+      },
+      "orderStatus": {
+        "newOrder": "baru",
+        "orderAccepted": "diterima",
+        "orderCancelled": "dibatalkan",
+        "orderConcluded": "selesai",
+        "orderPaid": "dibayar",
+        "orderRefunded": "dikembalikan dananya",
+        "orderShipped": "dikirim",
+        "orderUnpaid": "belum dibayar"
+      },
+      "sentence": "Saat {when} → kirim {event}",
+      "valueOrderTotal": "total pesanan",
+      "when": {
+        "anyReply": "pelanggan mengirim pesan",
+        "contactInfo": "pelanggan memberikan {fields}",
+        "firstReply": "pelanggan mengirim pesan pertamanya",
+        "orderStatus": "pesanan menjadi {statuses}",
+        "tagApplied": "kontak mendapat tag",
+        "keywordMatched": "pesan kontak cocok dengan aturan kata kunci",
+        "templateSent": "pesan templat dikirim"
+      },
+      "saved": "Aturan disimpan",
+      "warnings": "Tersimpan. {count, plural, one {# aturan atau trigger lain sudah melaporkan peristiwa yang sama, sehingga setiap konversi mungkin terkirim dua kali.} other {# aturan atau trigger lain sudah melaporkan peristiwa yang sama, sehingga setiap konversi mungkin terkirim dua kali.}}",
+      "dialog": {
+        "createTitle": "Tambah aturan Kirim otomatis",
+        "editTitle": "Ubah aturan Kirim otomatis",
+        "description": "Pilih kapan mengirim dan apa yang dilaporkan ke Meta.",
+        "done": "Selesai"
+      },
+      "errors": {
+        "conflict": "Orang lain telah mengubah aturan ini. Muat ulang halaman lalu coba lagi.",
+        "invalidRule": "Aturan ini tidak valid. Periksa pemicu dan nilainya.",
+        "frequencyNotSupported": "Frekuensi hanya berlaku untuk aturan berdasarkan tag, kata kunci, balasan, atau templat."
+      },
+      "apply": {
+        "label": "Terapkan ke",
+        "thisDestination": "Tujuan ini",
+        "chooseDestinations": "Pilih tujuan",
+        "pickDestination": "Pilih tujuan",
+        "selected": "{count} dari {max} dipilih",
+        "review": "Tinjau",
+        "confirm": "{rules, plural, one {Buat # aturan untuk # tujuan} other {Buat # aturan untuk # tujuan}}",
+        "willCreate": "Akan mendapat aturan ini",
+        "created": "Aturan dibuat",
+        "skipped": "Sudah punya aturan yang setara: dilewati",
+        "rejectedTitle": "Tidak dapat diterapkan",
+        "rejected": {
+          "destinationNotFound": "Tujuan ini sudah tidak ada.",
+          "destinationNotConnected": "Tujuan ini belum terhubung.",
+          "templateNotInDestination": "Templat aturan ini milik tujuan lain.",
+          "invalidRule": "Aturan ini tidak dapat digunakan di sini.",
+          "other": "Terjadi kesalahan. Coba lagi untuk tujuan ini."
+        }
+      },
+      "form": {
+        "when": "Kapan",
+        "whenOptions": {
+          "orderStatus": "Status pesanan berubah",
+          "contactInfo": "Pelanggan memberikan kontaknya",
+          "tagApplied": "Tag ditambahkan",
+          "keywordMatched": "Kata kunci cocok",
+          "contactReplied": "Pelanggan membalas",
+          "templateSent": "Pesan templat dikirim"
+        },
+        "orderStatuses": "Pesanan menjadi",
+        "contactFields": "Pelanggan memberikan",
+        "event": "Kirim peristiwa ini",
+        "valueSource": {
+          "label": "Nilai",
+          "none": "Tanpa nilai",
+          "orderTotal": "Total pesanan",
+          "fixed": "Jumlah tetap"
+        },
+        "fixedValue": "Jumlah",
+        "currencyPlaceholder": "Pilih mata uang",
+        "frequency": {
+          "label": "Seberapa sering",
+          "oncePerDay": "Sekali sehari per pelanggan",
+          "everyOccurrence": "Setiap kali terjadi",
+          "oncePerDayHelp": "Satu konversi per obrolan per hari, berapa pun seringnya terjadi.",
+          "everyOccurrenceHelp": "Satu konversi untuk setiap tag yang ditambahkan, kata kunci yang cocok, balasan, atau templat yang dikirim."
+        },
+        "preview": "Aturan ini akan:",
+        "fixedValueInvalid": "Masukkan jumlah polos seperti 19.99: hanya angka, tidak negatif, dan tidak terlalu besar."
+      },
+      "test": {
+        "title": "Kirim uji",
+        "description": "Mengirim satu contoh aturan ini ke Test Events Meta dengan kode yang Anda masukkan. Tidak ada yang disimpan dan tidak ada konversi asli yang dihitung.",
+        "pickContact": "Pilih pelanggan yang menjadi contoh."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Pesanan baru"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Flow",
+      "manual": "Manual",
+      "offline": "Di toko",
+      "platformAutomatic": "Otomatis Meta",
+      "trigger": "Pemicu"
+    },
+    "status": {
+      "needsAttention": "Perlu perhatian",
+      "notConnected": "Belum terhubung",
+      "ready": "Melaporkan",
+      "setupNotFinished": "Pengaturan belum selesai",
+      "unavailable": "Tidak tersedia",
+      "waiting": "Menunggu peristiwa pertama"
+    },
+    "tabs": {
+      "destinations": "Tujuan",
+      "overview": "Ringkasan",
+      "events": "Peristiwa",
+      "sources": "Sumber"
+    },
+    "testMode": {
+      "turnedOff": "Mode uji mati."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Selesaikan koneksi terlebih dahulu.",
+      "connect": {
+        "advanced": "Lanjutan: gunakan ID dataset dan token akses saya sendiri",
+        "connected": "Terhubung.",
+        "notConfigured": "Admin platform Anda belum mengatur konversi WhatsApp. Minta mereka menyelesaikannya.",
+        "unsupported": "Akun Instagram yang terhubung dengan login Instagram tidak dapat mengirim konversi. Hubungkan akun melalui Facebook."
+      },
+      "description": "Atur tujuan ini langkah demi langkah.",
+      "live": {
+        "on": "Langsung: peristiwa dihitung di Meta.",
+        "testModeOn": "Mode uji aktif, jadi Meta tidak menghitung peristiwa Anda. Matikan untuk beralih ke langsung."
+      },
+      "receiving": {
+        "done": "Meta menerima peristiwa. Terakhir: {when}.",
+        "explain": "Peristiwa dikirim saat aturan cocok atau flow berjalan. Anda akan melihatnya di sini begitu pelanggan pertama memenuhi syarat.",
+        "waiting": "Menunggu peristiwa pertama"
+      },
+      "recommended": "Disarankan",
+      "rules": {
+        "applied": "Aturan ditambahkan.",
+        "apply": "Terapkan ke tujuan ini",
+        "applyAll": "Terapkan semua",
+        "flowNote": "Flow dengan langkah Meta dihitung setelah dijalankan pertama kali.",
+        "none": "Belum ada aturan.",
+        "off": "Mati",
+        "on": "Aktif",
+        "others": "Aturan yang dipakai tujuan Anda yang lain",
+        "rejected": "Aturan ini tidak dapat ditambahkan ke tujuan ini.",
+        "starter": "Aturan yang disarankan",
+        "usedBy": "{count, plural, one {Dipakai oleh # tujuan} other {Dipakai oleh # tujuan}}",
+        "yours": "Aturan untuk tujuan ini"
+      },
+      "steps": {
+        "live": "Beralih ke langsung",
+        "receiving": "Peristiwa pertama",
+        "testSend": "Uji",
+        "whenToSend": "Kapan mengirim"
+      },
+      "test": {
+        "changeContact": "Ubah",
+        "codeLabel": "Kode uji",
+        "description": "Kirim satu contoh peristiwa ke Peristiwa Uji Meta untuk memeriksa koneksi. Tidak ada yang dihitung.",
+        "errors": {
+          "contactNoConversation": "Pelanggan ini tidak dapat digunakan untuk uji coba: mereka tidak mengobrol dengan tujuan ini dengan cara yang dapat dicocokkan Meta. Pilih pelanggan lain.",
+          "contactNotFound": "Pelanggan itu tidak ditemukan.",
+          "failed": "Peristiwa uji tidak dapat dikirim. Coba lagi.",
+          "sampleCustomerRequired": "Pilih pelanggan untuk pengujian.",
+          "testEventCodeInvalid": "Gunakan kode uji yang ditampilkan Events Manager di bawah Peristiwa uji."
+        },
+        "getCode": "Dapatkan kode di Events Manager",
+        "noContactAccess": "Anda hanya dapat menguji dengan pelanggan yang dapat Anda buka, dan Anda tidak punya akses ke kontak. Minta seseorang yang punya akses kontak untuk mengirim uji.",
+        "send": "Kirim uji",
+        "sent": "Uji terkirim. Periksa Events Manager → Peristiwa uji.",
+        "skip": "Lewati",
+        "channelHint": {
+          "messaging": "Di Events Manager → Test events, pilih saluran Messaging untuk mendapatkan kode ini.",
+          "offline": "Di Events Manager → Test events, pilih saluran Offline untuk mendapatkan kode ini.",
+          "either": "Di Events Manager → Test events, pilih saluran Messaging untuk pelanggan obrolan atau saluran Offline untuk penjualan di toko."
+        },
+        "needCustomer": "Pilih pelanggan untuk mengirim uji coba.",
+        "needCode": "Masukkan kode uji untuk mengirim uji coba."
+      },
+      "title": "Atur tujuan"
+    },
+    "bulk": {
+      "barLabel": "Hubungkan massal",
+      "selected": "{count, plural, one {# tujuan dipilih} other {# tujuan dipilih}}",
+      "oneConfirmation": "Anda cukup mengonfirmasi sekali di Facebook untuk semuanya.",
+      "split": "Messenger dan Instagram masing-masing butuh satu konfirmasi Meta. Hubungkan yang ini dulu, lalu pilih sisanya.",
+      "select": "Pilih {name}",
+      "columnLabel": "Pilih untuk dihubungkan bersama",
+      "connectMessenger": "{count, plural, one {Hubungkan # Halaman Messenger} other {Hubungkan # Halaman Messenger}}",
+      "connectInstagram": "{count, plural, one {Hubungkan # akun Instagram} other {Hubungkan # akun Instagram}}",
+      "result": {
+        "title": "Hasil hubungan massal",
+        "allConnected": "{count, plural, one {# tujuan terhubung} other {# tujuan terhubung}}",
+        "summary": "{connected} terhubung · {failed, plural, one {# perlu perhatian} other {# perlu perhatian}}",
+        "failedHelp": "Yang gagal terhubung ditandai di bawah beserta alasannya. Coba ulang satu per satu.",
+        "showFailed": "Tampilkan",
+        "dismiss": "Tutup",
+        "applyPrompt": "Terapkan {rules, plural, one {# aturan} other {# aturan}} yang dipakai tujuan Anda yang lain ke {destinations, plural, one {# tujuan yang baru terhubung} other {# tujuan yang baru terhubung}}?",
+        "preview": "Pratinjau aturan",
+        "applyNote": "Tujuan yang sudah punya aturan setara dilewati. Tidak ada yang dibuat sampai Anda menerapkan.",
+        "apply": "{count, plural, one {Terapkan ke # tujuan} other {Terapkan ke # tujuan}}",
+        "applied": "{count, plural, one {# aturan dibuat} other {# aturan dibuat}}",
+        "applyFailed": "{count, plural, one {# tujuan tidak menerima semua aturan} other {# tujuan tidak menerima semua aturan}}"
+      }
+    },
+    "edit": {
+      "title": "Edit tujuan"
+    },
+    "connect": {
+      "what": "Menghubungkan akan mengirim pembelian dan prospek dari chat ini kembali ke Meta, sehingga iklan Anda menemukan lebih banyak pembeli seperti mereka. Riwayat dan aturan Anda tetap tersimpan.",
+      "confirmationFacebook": "Anda mengonfirmasi sekali dengan Facebook.",
+      "confirmationWhatsapp": "Anda mengonfirmasi di jendela pop-up WhatsApp.",
+      "confirmationAny": "Messenger dan Instagram: satu konfirmasi Facebook. WhatsApp: jendela pop-up WhatsApp."
+    },
+    "events": {
+      "sendEvent": "Kirim peristiwa",
+      "viewAll": "Lihat peristiwa",
+      "search": "Cari pelanggan, telepon, email, atau nomor pesanan",
+      "searchRefused": "Ketik lebih banyak dari nama, email, atau telepon pelanggan, atau nomor pesanan lengkap.",
+      "test": "Uji coba",
+      "inStoreCustomer": "Pelanggan di toko",
+      "customerRemoved": "Pelanggan dihapus",
+      "destinationRemoved": "Tujuan dihapus",
+      "matchedChat": "Dicocokkan dari chat",
+      "matchedInStore": "Penjualan di toko atau lewat telepon",
+      "filteredEmpty": "Tidak ada peristiwa yang cocok dengan filter ini.",
+      "empty": {
+        "title": "Belum ada peristiwa",
+        "description": "Peristiwa muncul di sini setelah sebuah tujuan mengirimnya ke Meta atau Google."
+      },
+      "filters": {
+        "title": "Filter",
+        "sourceAll": "Semua sumber",
+        "eventAll": "Semua peristiwa",
+        "statusAll": "Semua status",
+        "importChip": "Satu impor",
+        "removeChip": "Hapus filter: {name}",
+        "ruleChip": "Satu aturan Kirim otomatis"
+      },
+      "columns": {
+        "event": "Peristiwa",
+        "customer": "Pelanggan",
+        "destination": "Tujuan",
+        "source": "Sumber",
+        "status": "Status",
+        "time": "Waktu"
+      },
+      "status": {
+        "queued": "Mengirim",
+        "sent": "Terkirim",
+        "failed": "Gagal",
+        "skipped": "Dilewati"
+      },
+      "googleStatus": {
+        "queued": "Menunggu dikirim",
+        "processing": "Google sedang memprosesnya",
+        "sent": "Diterima Google",
+        "failed": "Google tidak menerimanya"
+      },
+      "failure": {
+        "notConnected": "Tujuan belum terhubung, jadi tidak ada yang dikirim. Hubungkan kembali.",
+        "noClickId": "Tidak ada klik iklan atau detail kontak untuk mengenali pelanggan ini, jadi tidak ada yang dikirim.",
+        "outcomeUnknown": "Meta tidak menjawab tepat waktu dan mungkin sudah menerimanya. Periksa Events Manager sebelum mengirim lagi.",
+        "expired": "Terlalu lama: platform hanya menerima peristiwa terbaru.",
+        "deliveryFailed": "Platform tidak menerima peristiwa ini. Coba lagi, atau periksa tujuannya.",
+        "regionNotAllowed": "Pelanggan ini berada di wilayah yang tidak bisa dikirimi peristiwa.",
+        "noAccount": "Tidak ada akun Google Ads yang disiapkan untuk menerimanya."
+      },
+      "actions": {
+        "retried": "Mencoba lagi. Status akan diperbarui sebentar lagi.",
+        "resend": "Kirim sebagai peristiwa baru",
+        "resendConfirm": "Kirim sebagai peristiwa baru",
+        "resendWarning": "Meta mungkin menghitung satu konversi lagi. Gunakan hanya jika pelanggan benar-benar melakukannya lagi.",
+        "resent": "Peristiwa baru masuk antrean.",
+        "refusals": {
+          "notFound": "Peristiwa ini sudah tidak ada.",
+          "notRetryable": "Peristiwa ini belum bisa dicoba lagi sekarang. Muat ulang halaman lalu coba lagi.",
+          "orderEventSentAgain": "Peristiwa pesanan ini dikirim ulang oleh peristiwa yang lebih baru, jadi yang ini hanya disimpan sebagai riwayat.",
+          "resentAsCopy": "Peristiwa ini sudah dikirim ulang sebagai peristiwa baru, jadi tidak bisa dicoba lagi. Buka salinan dari linimasa peristiwa.",
+          "stillSending": "Peristiwa ini masih dikirim.",
+          "testEvent": "Peristiwa uji tidak bisa dikirim ulang.",
+          "tooOld": "Meta tidak lagi menerima peristiwa selama ini.",
+          "contactNotAccessible": "Anda tidak memiliki akses ke pelanggan acara ini, jadi tidak dapat mencoba lagi atau mengirim ulang. Minta admin ruang kerja untuk akses ke kontak.",
+          "assignedContactsOnly": "Anggota yang dibatasi pada kontak yang ditugaskan tidak dapat mengirim ulang peristiwa di toko."
+        }
+      },
+      "detail": {
+        "receivedMeta": "Yang diterima Meta",
+        "receivedGoogle": "Yang diterima Google",
+        "value": "Nilai",
+        "order": "Pesanan",
+        "openOrder": "Lihat pesanan",
+        "happened": "Terjadi",
+        "matchedAs": "Dicocokkan lewat",
+        "name": "Nama",
+        "origin": "Asalnya dari mana",
+        "from": "Detail",
+        "openFlow": "Buka alur",
+        "destination": "Tujuan",
+        "timeline": {
+          "title": "Linimasa",
+          "created": "Peristiwa dibuat",
+          "attempts": "{count, plural, one {# percobaan} other {# percobaan}}",
+          "resentFrom": "Dikirim ulang dari peristiwa sebelumnya",
+          "resentAs": "Dikirim ulang sebagai {id}"
+        },
+        "technical": {
+          "eventName": "Nama peristiwa Meta",
+          "eventId": "ID peristiwa",
+          "destinationKey": "Kunci tujuan",
+          "attempts": "Percobaan",
+          "errorCode": "Kesalahan tersimpan"
+        },
+        "testNotice": "Ini pengiriman uji coba, jadi tidak dihitung. Jika Anda tidak bermaksud mengirim uji coba, periksa mode uji coba pada tujuan.",
+        "checkTestMode": "Periksa mode uji coba",
+        "importRow": "Baris {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Produk",
+        "matchedByChat": "Chat",
+        "matchedByInStore": "Telepon atau email"
+      }
+    },
+    "send": {
+      "stepOf": "Langkah {step} dari {total}: {name}",
+      "steps": {
+        "customer": "Pelanggan dan tujuan",
+        "what": "Apa yang terjadi",
+        "review": "Tinjau dan kirim"
+      },
+      "close": "Tutup",
+      "customer": {
+        "kind": "Jenis pelanggan",
+        "chat": "Pelanggan chat",
+        "chatHelp": "Cari pelanggan yang pernah chat dengan Anda. Peristiwa dikirim lewat percakapan terakhir mereka.",
+        "inStoreHelp": "Untuk pelanggan yang tidak chat dengan Anda. Pilih tujuan dan isi telepon atau email.",
+        "destination": "Tujuan",
+        "phone": "Telepon",
+        "email": "Email",
+        "hashed": "Telepon dan email di-hash sebelum keluar dari ChatbotX.",
+        "noConversation": "Pelanggan ini belum punya percakapan, jadi tidak ada jalur untuk mengirim.",
+        "otherDestination": "Pelanggan ini chat dengan tujuan yang berbeda dari tempat Anda membuka ini.",
+        "notConnected": "Tujuan ini belum terhubung, jadi belum bisa mengirim peristiwa.",
+        "loadFailed": "Percakapan pelanggan ini tidak dapat dimuat.",
+        "destinationPlaceholder": "Pilih tujuan",
+        "destinationReady": "Terhubung dan siap dikirim",
+        "phoneInvalid": "Masukkan nomor telepon yang valid beserta kode negara, mis. +14155550123.",
+        "emailInvalid": "Masukkan alamat email yang valid."
+      },
+      "what": {
+        "other": "Lainnya",
+        "customName": "Nama peristiwa",
+        "pickOrder": "Pilih salah satu pesanan pelanggan",
+        "fromOrder": "Nilai dan produk berasal dari pesanan #{number}.",
+        "currency": "Mata uang",
+        "leadIdentifier": "Meta mencocokkan lead lewat telepon atau email pelanggan: isi setidaknya satu.",
+        "when": "Kapan terjadi",
+        "whenHelp": "Kosongkan untuk sekarang. Meta menerima penjualan di toko hingga {days} hari lalu.",
+        "chatWindow": "Kosongkan untuk memakai waktu saat ini (atau waktu status pesanan saat Anda memilih pesanan). Meta menerima event chat yang usianya paling lama {days} hari.",
+        "moreDetails": "Detail lainnya untuk Meta",
+        "actionSource": "Meta akan menerimanya sebagai: {source}.",
+        "orderNumber": "Nomor pesanan (opsional)",
+        "orderNumberHelp": "Mengisi nilai dan produk dari salah satu pesanan Anda.",
+        "ordersFailed": "Pesanan pelanggan tidak dapat dimuat.",
+        "currencyPlaceholder": "Pilih mata uang"
+      },
+      "review": {
+        "destination": "Tujuan",
+        "when": "Kapan",
+        "checking": "Memeriksa apakah bisa dikirim…",
+        "ready": "Siap dikirim.",
+        "notReady": "Ini belum bisa dikirim:",
+        "checkAgain": "Periksa lagi",
+        "testCode": "Kode uji coba (dari Meta Events Manager)",
+        "sendTest": "Kirim uji coba",
+        "testHelp": "Pengujian mengirim peristiwa yang sama ini hanya ke Peristiwa uji Meta dan tidak dihitung. Kode dipakai sekali dan tidak pernah disimpan.",
+        "whenNow": "Sekarang",
+        "whenFromOrder": "Saat pesanan mencapai status ini"
+      },
+      "result": {
+        "sent": "Terkirim ke Meta.",
+        "testSent": "Uji coba terkirim. Cari di Peristiwa uji coba pada Events Manager.",
+        "replayed": "Peristiwa ini sudah terkirim, jadi tidak ada yang baru dikirim.",
+        "alreadySent": "Peristiwa pesanan ini sudah dikirim ke tujuan ini, jadi tidak ada yang baru dikirim.",
+        "queued": "Dalam antrean. Akan segera dikirim ke Meta.",
+        "viewEvent": "Lihat peristiwa"
+      },
+      "refusals": {
+        "channelUnsupported": "Tujuan ini tidak dapat mengirim peristiwa untuk jenis pelanggan ini.",
+        "currencyInvalid": "Pilih mata uang yang valid.",
+        "destinationChanged": "Percakapan terbaru pelanggan ini sekarang ada di tujuan lain. Tutup ini lalu mulai lagi.",
+        "eventInFuture": "Waktu tidak boleh di masa depan.",
+        "eventTooOld": "Meta tidak lagi menerima peristiwa selama ini. Pilih waktu yang lebih baru.",
+        "identifierInvalid": "Nomor telepon atau email tidak valid.",
+        "orderNotFound": "Pesanan itu tidak ditemukan.",
+        "rateLimited": "Terlalu banyak pengiriman dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
+        "testEventFailed": "Meta tidak menerima peristiwa uji. Periksa kode uji lalu coba lagi.",
+        "valueInvalid": "Masukkan nilai lebih besar dari nol.",
+        "orderNumberNotAllowed": "Anda tidak memiliki akses ke pesanan, sehingga pesanan tidak dapat dilaporkan. Minta admin, atau masukkan nilainya sendiri.",
+        "noClickId": "Tidak dapat dikirim: pelanggan ini tidak datang dari iklan dan tidak punya telepon atau email untuk dicocokkan."
+      }
+    },
+    "sources": {
+      "imports": "Impor",
+      "other": "Manual, alur, dan pemicu",
+      "settings": "Pengaturan"
+    },
+    "autoSend": {
+      "title": "Kirim otomatis",
+      "eligibility": "Hanya dikirim otomatis jika pelanggan ini berasal dari iklan Meta.",
+      "allDestinations": "Semua tujuan",
+      "filterLabel": "Tampilkan aturan untuk",
+      "filteredEmpty": "Tujuan ini belum punya aturan",
+      "empty": {
+        "title": "Belum ada aturan Kirim otomatis",
+        "description": "Aturan melaporkan konversi ke Meta secara otomatis, misalnya saat pesanan dibayar. Tambahkan aturan pertama Anda untuk memulai."
+      },
+      "toggle": "Aturan aktif atau mati",
+      "menu": "Tindakan aturan",
+      "edit": "Ubah aturan",
+      "test": "Kirim uji",
+      "deleteTitle": "Hapus aturan ini?",
+      "deleteWarning": "Peristiwa yang sudah terkirim tetap disimpan. Tindakan ini tidak dapat dibatalkan.",
+      "deleted": "Aturan dihapus",
+      "statsTitle": "Hasil aturan",
+      "sent": "{count, plural, one {# terkirim} other {# terkirim}} dalam 30 hari",
+      "skipped": "{count, plural, one {# dilewati} other {# dilewati}}",
+      "skippedWithReason": "{count} dilewati: {reason}",
+      "failed": "{count} gagal",
+      "lastSent": "Terakhir dikirim {when}",
+      "neverSent": "Tidak ada yang terkirim dalam 30 hari",
+      "editedBy": "Terakhir diubah oleh {name}",
+      "editedByApi": "Terakhir diubah oleh API",
+      "editedByUnknown": "Terakhir diedit oleh —"
+    },
+    "imports": {
+      "description": "Laporkan penjualan atau prospek lama dari spreadsheet. Setiap baris menjadi satu peristiwa.",
+      "new": "Impor baru",
+      "details": "Detail",
+      "page": "Halaman {page} dari {total}",
+      "progress": "{processed} / {total} baris",
+      "started": "Impor dimulai. Pantau di daftar.",
+      "start": "Mulai impor",
+      "previewButton": "Pratinjau",
+      "empty": {
+        "title": "Belum ada impor",
+        "description": "Unggah file CSV atau Excel berisi penjualan Anda untuk dikirim ke Meta. Anda melihat pratinjau lebih dulu, dan tidak ada yang dikirim sampai Anda memulai."
+      },
+      "steps": {
+        "file": "File",
+        "map": "Kolom",
+        "preview": "Pratinjau"
+      },
+      "blockers": {
+        "destinationBusy": "Impor ke tujuan ini masih berjalan. Tunggu sampai selesai atau hentikan.",
+        "workspaceBusy": "Tiga impor sedang berjalan. Tunggu salah satunya selesai atau hentikan."
+      },
+      "status": {
+        "pending": "Menunggu",
+        "processing": "Berjalan",
+        "completed": "Selesai",
+        "failed": "Gagal",
+        "cancelled": "Dihentikan"
+      },
+      "file": {
+        "destination": "Kirim peristiwa ke",
+        "title": "File Anda",
+        "change": "Gunakan file lain",
+        "uploadFailed": "File tidak dapat diunggah. Coba lagi.",
+        "limit": "{format}: hingga {rows} baris dan {size} MB",
+        "tooManyRows": "File memiliki lebih dari {rows} baris."
+      },
+      "fields": {
+        "eventTime": "Waktu kejadian",
+        "eventName": "Peristiwa",
+        "phone": "Nomor telepon",
+        "email": "Email",
+        "psid": "ID pelanggan di kanal",
+        "value": "Jumlah",
+        "orderNumber": "Nomor pesanan toko",
+        "orderId": "ID pesanan Anda",
+        "eventId": "ID peristiwa"
+      },
+      "fieldHints": {
+        "eventTime": "Tanggal dan jam penjualan atau prospek.",
+        "eventName": "Misalnya purchase atau lead.",
+        "customer": "Dipakai untuk menemukan pelanggan. Diperlukan salah satu: telepon, email, atau ID pelanggan.",
+        "psid": "Mencocokkan pelanggan yang pernah mengobrol dengan tujuan ini.",
+        "value": "Nilai penjualan.",
+        "currency": "Kosongkan untuk memakai mata uang toko.",
+        "orderNumber": "Opsional. Nomor yang tampil di daftar Pesanan Anda: jumlah, produk, dan waktu pesanan diambil darinya.",
+        "orderId": "Opsional. ID apa pun milik Anda untuk pesanan.",
+        "eventId": "Opsional. Memungkinkan Anda mengunggah file yang sama lagi tanpa terkirim dua kali."
+      },
+      "map": {
+        "description": "Beri tahu kolom mana di file Anda yang mana. Kolom dengan nama yang umum sudah dipilih.",
+        "noColumn": "Tidak ada di file saya",
+        "defaultEvent": "Peristiwa untuk setiap baris",
+        "defaultEventHint": "File Anda tidak punya kolom peristiwa, jadi setiap baris dikirim sebagai peristiwa ini.",
+        "defaultCurrency": "Mata uang untuk baris tanpa mata uang",
+        "storeCurrency": "Mata uang toko",
+        "allowDuplicates": "Kirim baris yang tidak punya ID peristiwa atau ID pesanan",
+        "allowDuplicatesHint": "Mengunggah file yang sama lagi akan mengirim baris tersebut dua kali.",
+        "timezone": "Waktu tanpa zona waktu dibaca dengan zona waktu workspace Anda.",
+        "issues": {
+          "customer": "Pilih kolom berisi nomor telepon, email, atau ID pelanggan.",
+          "time": "Pilih kolom waktu, atau nomor pesanan toko.",
+          "event": "Pilih kolom peristiwa, atau ketik satu peristiwa untuk semua baris."
+        },
+        "chooseEvent": "Pilih peristiwa"
+      },
+      "preview": {
+        "title": "Pratinjau",
+        "badge": "Pratinjau",
+        "checking": "Memeriksa file Anda...",
+        "failed": "Pratinjau tidak dapat diselesaikan.",
+        "summary": "{total} baris dibaca. {sent} akan dikirim.",
+        "inStoreNote": "Baris dengan nomor telepon atau email yang tidak cocok dengan pelanggan chat akan dikirim sebagai penjualan di toko.",
+        "nothingSent": "Ini hanya pratinjau: tidak ada yang disimpan atau dikirim.",
+        "nothingToSend": "Tidak ada baris dalam file ini yang dapat dikirim."
+      },
+      "reasons": {
+        "matched": "Dikirim ke pelanggan obrolan",
+        "offline": "Dikirim sebagai penjualan di toko",
+        "duplicate": "Sudah terkirim",
+        "expired": "Terlalu lama untuk Meta",
+        "identityNotFound": "Tidak ada pelanggan yang cocok",
+        "orderNotFound": "Nomor pesanan tidak ditemukan",
+        "invalid": "Baris tidak valid",
+        "wouldMatch": "Akan dikirim ke pelanggan chat",
+        "wouldOffline": "Akan dikirim sebagai penjualan di toko"
+      },
+      "errors": {
+        "title": "{count, plural, one {# baris pertama yang tidak dapat digunakan} other {# baris pertama yang tidak dapat digunakan}}",
+        "row": "Baris {row}",
+        "file": "File",
+        "titlePartial": "{shown} dari {total} baris pertama yang tidak dapat digunakan"
+      },
+      "detail": {
+        "byReason": "Apa yang terjadi pada baris",
+        "inStoreNote": "Baris dengan nomor telepon atau email tetapi tanpa pelanggan obrolan yang cocok dikirim sebagai penjualan di toko, bukan dibuang.",
+        "downloadErrors": "Unduh baris ini ({count})",
+        "viewEvents": "Lihat peristiwa impor ini",
+        "errorsLimited": "File ini mencantumkan {shown} dari {total} baris pertama yang tidak dapat digunakan."
+      },
+      "stop": {
+        "stopping": "Menghentikan...",
+        "title": "Hentikan impor ini?",
+        "warning": "Baris yang sudah terkirim tetap terkirim; sisa baris tidak akan diproses.",
+        "confirm": "Hentikan impor",
+        "done": "Impor akan dihentikan.",
+        "previewDone": "Pratinjau akan dihentikan."
+      },
+      "outcome": {
+        "sent": "{count} terkirim",
+        "wouldSend": "{count} akan dikirim",
+        "skipped": "{count} dilewati",
+        "failed": "{count} gagal",
+        "wouldSkip": "{count} akan dilewati",
+        "wouldFail": "{count} akan gagal"
+      },
+      "sample": {
+        "title": "Uji dengan satu baris",
+        "description": "Mengirim satu baris file Anda (yang pertama dari {scanned} baris pertama yang dapat diimpor) ke Peristiwa Uji Meta dengan kode uji Anda. Tidak ada yang disimpan dan tidak dihitung sebagai konversi sungguhan.",
+        "button": "Kirim 1 baris contoh sebagai uji",
+        "sent": "Baris {row} dikirim ke Peristiwa Uji sebagai {event} ({matched}).",
+        "rowRefused": "Tidak ada dari {scanned} baris pertama yang dapat dikirim. Baris {row}: {reason}",
+        "matchedChat": "pelanggan chat",
+        "matchedInStore": "penjualan di toko",
+        "refusals": {
+          "fileNotFound": "File tidak ditemukan. Unggah lagi.",
+          "fileTypeInvalid": "File ini bukan file impor yang valid.",
+          "fileHasNoRows": "File tidak memiliki baris data untuk diuji.",
+          "sampleRowNotFound": "File tidak memiliki baris tersebut untuk diuji.",
+          "columnMapInvalid": "Pilih dulu kolom pelanggan, waktu, dan peristiwa.",
+          "timezoneInvalid": "Zona waktu tidak valid.",
+          "sampleRowRefused": "Tidak ada dari {scanned} baris pertama yang dapat dikirim."
+        }
+      },
+      "failures": {
+        "noDestination": "Impor ini tidak memiliki tujuan.",
+        "destinationGone": "Tujuan sudah tidak ada.",
+        "destinationNotConnected": "Conversions API tidak terhubung untuk tujuan ini.",
+        "importFailed": "Impor gagal. Coba lagi atau hubungi dukungan.",
+        "importTooManyRows": "File memiliki lebih banyak baris daripada yang diterima satu impor dan berhenti di batas. Tidak ada yang melewati batas yang diimpor; bagi file dan impor sisanya."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Baris ini tidak memiliki telepon, email, atau ID pelanggan.",
+        "rowOrderNumberInvalid": "Nomor pesanan harus bilangan bulat, seperti 1042.",
+        "rowEventTimeInvalid": "Waktu tidak ada atau bukan tanggal. Gunakan bentuk seperti 2026-11-20 14:30.",
+        "rowEventNameMissing": "Baris ini tidak memiliki peristiwa.",
+        "rowEventTimeUnknown": "Baris ini tidak memiliki waktu, dan pesanannya juga tidak memiliki waktu untuk peristiwa ini.",
+        "rowRepeatedInFile": "Peristiwa yang sama muncul lebih awal di file ini.",
+        "rowOrderRepeatedInFile": "Peristiwa pesanan ini muncul lebih awal di file ini.",
+        "rowIdTooLong": "ID acara atau ID pesanan lebih panjang dari 1.000 karakter.",
+        "customerRequired": "Tidak ada pelanggan yang cocok di baris ini.",
+        "customerAlreadyHashed": "Telepon atau email tampaknya sudah di-hash. Gunakan nilai aslinya.",
+        "customerNotIdentifiable": "Tidak ada pelanggan chat yang cocok dan tidak ada telepon atau email yang dapat dipakai.",
+        "emailInvalid": "Email tidak valid.",
+        "phoneInvalid": "Nomor telepon tidak valid.",
+        "eventNotAvailable": "Peristiwa ini tidak dapat dikirim untuk jenis pelanggan ini.",
+        "customNameRequired": "Peristiwa kustom memerlukan nama.",
+        "eventTooOld": "Terlalu lama: Meta tidak lagi menerima peristiwa ini.",
+        "eventInFuture": "Waktu berada di masa depan.",
+        "valueInvalid": "Jumlah tidak ada atau tidak valid.",
+        "currencyInvalid": "Mata uang tidak valid.",
+        "orderIdInvalid": "ID pesanan tidak valid.",
+        "eventIdentityRequired": "Tambahkan kolom ID Peristiwa atau ID Pesanan, atau izinkan duplikat.",
+        "orderNotFound": "Nomor pesanan ini tidak ada di toko Anda.",
+        "idempotencyConflict": "Peristiwa ini sudah diimpor dengan detail berbeda.",
+        "orderEventAlreadySent": "Peristiwa pesanan ini sudah dikirim."
+      },
+      "groups": {
+        "needsEventId": "Perlu ID acara atau ID pesanan",
+        "invalidContact": "Email atau nomor telepon tidak valid",
+        "invalidTime": "Waktu kosong atau tidak valid"
+      }
+    },
+    "otherSources": {
+      "description": "Cara lain peristiwa sampai ke Meta. Tidak perlu aturan di sini.",
+      "sentLately": "terkirim dalam {days} hari",
+      "manual": "Kirim peristiwa dari Peristiwa, atau dari obrolan pelanggan, untuk penjualan yang ingin Anda laporkan sendiri.",
+      "flow": "Tambahkan langkah Meta ke alur. Peristiwa dikirim saat pelanggan mencapai langkah itu.",
+      "trigger": "Tambahkan aksi Meta ke trigger. Peristiwa dikirim setiap kali trigger berjalan."
+    },
+    "settings": {
+      "title": "Pengaturan konversi",
+      "description": "Pilih bagaimana pesanan dihitung saat lebih dari satu cara bisa melaporkannya.",
+      "saved": "Pengaturan disimpan",
+      "oncePerOrder": {
+        "title": "Sekali per pesanan",
+        "help": "Setiap peristiwa pesanan, seperti dikirim, dilaporkan sekali saja, lewat cara apa pun dikirimnya. Paling aman agar penjualan tidak dihitung dua kali."
+      },
+      "perSource": {
+        "title": "Sekali per cara pengiriman",
+        "help": "Kirim otomatis, pengiriman manual, dan impor masing-masing melaporkan pesanan sendiri, jadi satu pesanan bisa dihitung lebih dari sekali."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "Sinkronkan Katalog Meta",
     "connect": "Hubungkan Meta",
@@ -9133,6 +9911,7 @@
       "saveFailed": "Tidak dapat menyimpan. Silakan coba lagi.",
       "datasetRequired": "Simpan Dataset ID sebelum menambahkan token akses.",
       "invalidToken": "Token ini tidak dapat mengakses dataset.",
+      "customConnectionRateLimited": "Terlalu banyak percobaan menghubungkan dataset. Tunggu semenit lalu coba lagi.",
       "whatsappNotFound": "Integrasi WhatsApp tidak ditemukan.",
       "testEventCodeRequired": "Simpan kode peristiwa uji sebelum mengirim peristiwa uji.",
       "invalidTestEventCode": "Kode peristiwa uji hanya boleh berisi huruf, angka, tanda hubung, atau garis bawah (maks. 64).",
@@ -9140,7 +9919,9 @@
       "capiDisconnected": "Meta CAPI terputus untuk saluran ini. Hubungkan kembali sebelum mengirim event uji.",
       "appNotConfigured": "Aplikasi Meta untuk saluran ini belum dikonfigurasi.",
       "capiNotConfigured": "Koneksi Conversions API belum dikonfigurasi. Minta administrator Anda untuk menetapkan Conversions API Config ID.",
-      "wabaMismatch": "Akun WhatsApp Business yang diotorisasi bukan akun tempat nomor ini berada. Hubungkan dengan akun yang sama."
+      "wabaMismatch": "Akun WhatsApp Business yang diotorisasi bukan akun tempat nomor ini berada. Hubungkan dengan akun yang sama.",
+      "bulkMixedChannels": "Messenger dan Instagram masing-masing butuh satu konfirmasi Meta. Pilih tujuan dari satu kanal.",
+      "bulkTooMany": "Anda dapat menghubungkan hingga {max} tujuan sekaligus."
     },
     "fields": {
       "eventType": {
@@ -9279,7 +10060,8 @@
       "messagingIdPlaceholder": "Tempel nilai contoh dari Meta",
       "messagingIdHint": "Hanya huruf, angka, tanda hubung, dan garis bawah (maks. 512).",
       "cancel": "Batal",
-      "confirmSend": "Kirim"
+      "confirmSend": "Kirim",
+      "confirmOnDescription": "Peristiwa tujuan ini tidak dihitung sampai Anda mematikan mode uji."
     },
     "connect": {
       "button": "Hubungkan Conversions API",
@@ -9309,9 +10091,9 @@
       "identifierLabel": "Email atau telepon",
       "currencyLabel": "Mata uang",
       "testMode": "Mode uji aktif: peristiwa masuk ke Events Manager → Peristiwa uji, bukan ke iklan Anda.",
+      "noPermission": "Anda memerlukan izin Konversi untuk mengirim sinyal. Minta admin ruang kerja untuk mengaktifkannya bagi Anda.",
       "loadFailed": "Status Conversions API tidak dapat dimuat.",
       "sendFailed": "Sinyal tidak dapat dikirim. Coba lagi.",
-      "openAdsTab": "Buka pengaturan Iklan",
       "openErrorLog": "Buka Log Error",
       "support": {
         "unsupportedChannel": "Kanal percakapan ini tidak mendukung sinyal Meta Conversions API.",
@@ -9349,6 +10131,11 @@
         "phoneInvalid": "Nomor telepon tidak valid untuk negara ruang kerja ini.",
         "idempotencyKeyConflict": "Permintaan ini sudah dipakai untuk sinyal lain. Ubah satu kolom lalu coba lagi."
       }
+    },
+    "summary": {
+      "managed": "Pengaturan Conversions API dikelola di Conversions.",
+      "manage": "Kelola di Conversions",
+      "noAccess": "Anda memerlukan akses Conversions untuk mengelola pengaturan ini."
     }
   },
   "googleAds": {

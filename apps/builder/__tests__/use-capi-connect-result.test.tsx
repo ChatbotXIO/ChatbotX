@@ -24,8 +24,10 @@ vi.mock("sonner", () => ({
 
 const { useCapiConnectResult } = await import("@/hooks/use-capi-connect-result")
 
+const onResult = vi.fn()
+
 function Probe() {
-  useCapiConnectResult()
+  useCapiConnectResult(onResult)
   return null
 }
 
@@ -40,7 +42,7 @@ describe("useCapiConnectResult", () => {
     document.body.append(container)
     root = createRoot(container)
     vi.clearAllMocks()
-    window.history.replaceState({}, "", "/space/ws-1/messengers/7/ads")
+    window.history.replaceState({}, "", "/space/ws-1/conversions/destinations")
   })
 
   afterEach(() => {
@@ -62,7 +64,7 @@ describe("useCapiConnectResult", () => {
   }
 
   test("does nothing on a page that was not reached from a connect", () => {
-    mount("tab=capi")
+    mount("other=1")
 
     expect(mocks.toastSuccess).not.toHaveBeenCalled()
     expect(mocks.toastError).not.toHaveBeenCalled()
@@ -70,11 +72,11 @@ describe("useCapiConnectResult", () => {
   })
 
   test("confirms a successful connect and cleans the URL", () => {
-    mount("capiConnect=success&tab=capi")
+    mount("capiConnect=success&other=1")
 
     expect(mocks.toastSuccess).toHaveBeenCalledWith("connect.success")
     expect(mocks.replace).toHaveBeenCalledWith(
-      "/space/ws-1/messengers/7/ads?tab=capi",
+      "/space/ws-1/conversions/destinations?other=1",
       { scroll: false },
     )
   })
@@ -93,14 +95,62 @@ describe("useCapiConnectResult", () => {
     expect(mocks.toastError).toHaveBeenCalledWith(
       `connectResult.errors.${reason}`,
     )
-    expect(mocks.replace).toHaveBeenCalledWith("/space/ws-1/messengers/7/ads", {
-      scroll: false,
-    })
+    expect(mocks.replace).toHaveBeenCalledWith(
+      "/space/ws-1/conversions/destinations",
+      {
+        scroll: false,
+      },
+    )
   })
 
   test("degrades an unknown reason to a generic failure", () => {
     mount("capiConnect=error&capiReason=whatever")
 
     expect(mocks.toastError).toHaveBeenCalledWith("connectResult.errors.failed")
+  })
+
+  test("hands the outcome to the page before the params are stripped, so it can reload its state", () => {
+    mount("capiConnect=success")
+
+    expect(onResult).toHaveBeenCalledWith({ status: "success" })
+    expect(onResult.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.replace.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    )
+  })
+
+  test("reports a failure with its reason too, and stays silent on a plain visit", () => {
+    mount("capiConnect=error&capiReason=cancelled")
+    expect(onResult).toHaveBeenCalledWith({
+      status: "error",
+      reason: "cancelled",
+    })
+
+    onResult.mockClear()
+    mount("other=1")
+    expect(onResult).not.toHaveBeenCalled()
+  })
+
+  test("on the Conversions page a failed return toasts and strips only the connect params, keeping the destination and step", () => {
+    window.history.replaceState({}, "", "/space/ws-1/conversions/destinations")
+    mount(
+      "capiConnect=error&capiReason=failed&destination=meta%3Amessenger%3A11&step=connect",
+    )
+
+    expect(mocks.toastError).toHaveBeenCalledWith("connectResult.errors.failed")
+    expect(onResult).toHaveBeenCalledWith({ status: "error", reason: "failed" })
+    expect(mocks.replace).toHaveBeenCalledWith(
+      "/space/ws-1/conversions/destinations?destination=meta%3Amessenger%3A11&step=connect",
+      { scroll: false },
+    )
+  })
+
+  test("on the Conversions page a successful return also drops the wizard step so a reload does not reopen Connect", () => {
+    window.history.replaceState({}, "", "/space/ws-1/conversions/destinations")
+    mount("capiConnect=success&destination=meta%3Amessenger%3A11&step=connect")
+
+    expect(mocks.replace).toHaveBeenCalledWith(
+      "/space/ws-1/conversions/destinations?destination=meta%3Amessenger%3A11",
+      { scroll: false },
+    )
   })
 })

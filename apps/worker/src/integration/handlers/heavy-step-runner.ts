@@ -395,6 +395,8 @@ function buildContinuation<T>(props: HeavyStepProps<T>) {
     metadata: props.metadata,
     nodeId: props.targetNodeId,
     nodeVisits: props.nodeVisits,
+    // The originating job's due time (epoch ms): the resumed flow keeps its day.
+    scheduledAt: props.scheduledAt?.getTime(),
     sendFrom: props.sendFrom,
     sentByUserId: props.sentByUserId,
     targetId: props.targetId,

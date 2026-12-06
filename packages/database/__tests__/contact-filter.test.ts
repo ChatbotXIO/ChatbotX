@@ -2668,7 +2668,7 @@ describe("applyContactFilter — CTWA fields", () => {
     )
   })
 
-  test("renders ctwaConversion in/notIn as EXISTS/NOT EXISTS joining AdsConversionEvent through ContactInbox", () => {
+  test("renders ctwaConversion in/notIn as EXISTS/NOT EXISTS over the per-contact summary, with the working table as the fallback before the backfill", () => {
     const inQuery = renderContactWhere(
       applyContactFilter({
         operator: "and",
@@ -2681,12 +2681,14 @@ describe("applyContactFilter — CTWA fields", () => {
         ],
       }),
     )
-    expect(inQuery.sql).toContain('EXISTS (SELECT 1 FROM "AdsConversionEvent"')
+    expect(inQuery.sql).toContain("EXISTS (SELECT 1 WHERE CASE WHEN ")
+    expect(inQuery.sql).toContain('SELECT 1 FROM "ContactConversion"')
+    expect(inQuery.sql).toContain('"ContactConversion"."eventType" in')
+    expect(inQuery.sql).toContain('FROM "AdsConversionEvent"')
     expect(inQuery.sql).toContain(
       'INNER JOIN "ContactInbox" ON "ContactInbox"."id" = "AdsConversionEvent"."contactInboxId"',
     )
-    expect(inQuery.sql).toContain('"ContactInbox"."contactId" =')
-    expect(inQuery.sql).toContain('"AdsConversionEvent"."eventType" in')
+    expect(inQuery.sql).toContain('"AdsConversionEvent"."eventType"::text IN')
     expect(inQuery.params).toEqual(expect.arrayContaining(["lead", "purchase"]))
 
     const notInQuery = renderContactWhere(
@@ -2701,10 +2703,8 @@ describe("applyContactFilter — CTWA fields", () => {
         ],
       }),
     )
-    expect(notInQuery.sql).toContain(
-      'NOT EXISTS (SELECT 1 FROM "AdsConversionEvent"',
-    )
-    expect(notInQuery.sql).toContain('"AdsConversionEvent"."eventType" in')
+    expect(notInQuery.sql).toContain("NOT EXISTS (SELECT 1 WHERE CASE WHEN ")
+    expect(notInQuery.sql).toContain('"ContactConversion"."eventType" in')
   })
 
   test("renders ctwaConversion isEmpty as NOT EXISTS with no eventType predicate", () => {
@@ -2716,9 +2716,8 @@ describe("applyContactFilter — CTWA fields", () => {
         ],
       }),
     )
-    expect(emptyQuery.sql).toContain(
-      'NOT EXISTS (SELECT 1 FROM "AdsConversionEvent"',
-    )
+    expect(emptyQuery.sql).toContain("NOT EXISTS (SELECT 1 WHERE CASE WHEN ")
+    expect(emptyQuery.sql).not.toContain('"ContactConversion"."eventType"')
     expect(emptyQuery.sql).not.toContain('"AdsConversionEvent"."eventType"')
   })
 })

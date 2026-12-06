@@ -9,7 +9,16 @@ type ChannelIdentityRules = {
   requiresCtwaClid: boolean
   /** Meta caps CAPI at one event per ad, so one event per contact per UTC day. */
   dedupsPerUtcDay: boolean
+  /**
+   * The shape Meta requires of the person's messaging id, or null when the id
+   * is not the contact's chat source id (WhatsApp sends the ad click id, which
+   * the click-id requirement already guards).
+   */
+  messagingIdPattern: RegExp | null
 }
+
+/** Page-scoped and Instagram-scoped user ids are numeric; Meta answers a send with any other id by a 400. */
+const NUMERIC_ID = /^\d+$/
 
 /**
  * Per-channel rules for events sent with the messaging identity. WhatsApp
@@ -19,9 +28,21 @@ type ChannelIdentityRules = {
  * of comparing channel literals.
  */
 const channelIdentityRules = {
-  messenger: { requiresCtwaClid: false, dedupsPerUtcDay: false },
-  instagram: { requiresCtwaClid: false, dedupsPerUtcDay: false },
-  whatsapp: { requiresCtwaClid: true, dedupsPerUtcDay: true },
+  messenger: {
+    requiresCtwaClid: false,
+    dedupsPerUtcDay: false,
+    messagingIdPattern: NUMERIC_ID,
+  },
+  instagram: {
+    requiresCtwaClid: false,
+    dedupsPerUtcDay: false,
+    messagingIdPattern: NUMERIC_ID,
+  },
+  whatsapp: {
+    requiresCtwaClid: true,
+    dedupsPerUtcDay: true,
+    messagingIdPattern: null,
+  },
 } as const satisfies Record<MetaConversionsChannel, ChannelIdentityRules>
 
 const usesMessagingIdentity = (actionSource: MetaCapiActionSource): boolean =>
@@ -65,3 +86,17 @@ export const capiEventDedupsPerUtcDay = (
 ): boolean =>
   channelIdentityRules[channel].dedupsPerUtcDay &&
   usesMessagingIdentity(actionSource)
+
+/**
+ * Whether a messaging id can address a Meta event on this channel. A contact
+ * created by an Inbound Webhook (or any import) has a source id that is not a
+ * page-scoped / IG-scoped user id, so Meta would reject the event. The one rule
+ * the test send, and the test customer picker, share.
+ */
+export const isMessagingIdUsable = (
+  channel: MetaConversionsChannel,
+  messagingId: string,
+): boolean => {
+  const { messagingIdPattern } = channelIdentityRules[channel]
+  return messagingIdPattern === null || messagingIdPattern.test(messagingId)
+}

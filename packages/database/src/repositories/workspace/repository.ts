@@ -4,6 +4,7 @@ import {
   type DatabaseClient,
   db,
   eq,
+  inArray,
   isNull,
   ne,
   notExists,
@@ -24,6 +25,21 @@ export type WorkspaceDeletionRequestState = Pick<
 >
 
 export const workspaceRepository = {
+  /** The time zone of each given workspace in one query; an unknown id is absent. */
+  async listTimezones(
+    workspaceIds: string[],
+    tx: DatabaseClient = db,
+  ): Promise<Pick<WorkspaceModel, "id" | "timezone">[]> {
+    if (workspaceIds.length === 0) {
+      return []
+    }
+
+    return await tx
+      .select({ id: workspaceModel.id, timezone: workspaceModel.timezone })
+      .from(workspaceModel)
+      .where(inArray(workspaceModel.id, workspaceIds))
+  },
+
   /**
    * Takes the shared lock that fences child-table writes against a workspace
    * purge, and reports whether writing is still allowed. A purge sets

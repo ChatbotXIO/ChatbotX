@@ -26,6 +26,7 @@ import { contactReferralEventModel } from "./contact-referral-event"
 import { integrationInstagramModel } from "./integration-instagram"
 import { integrationMessengerModel } from "./integration-messenger"
 import { integrationWhatsappModel } from "./integration-whatsapp"
+import { orderModel } from "./order"
 import { workspaceModel } from "./workspace"
 
 export const adsConversionEventSourceValues = [
@@ -35,6 +36,8 @@ export const adsConversionEventSourceValues = [
 ] as const
 export const adsConversionCapiStatusValues = [
   "pending",
+  // Claimed by exactly one send job (`claimToken`); see `sendStartedAt`.
+  "sending",
   "sent",
   "failed",
   "skipped_no_scope",
@@ -127,11 +130,28 @@ export const adsConversionEventModel = pgTable(
     // the send-time `sourceEventId` so distinct same-day orders don't dedupe
     // into one Meta event.
     orderId: text(),
+    // The ChatbotX order an order-status rule fired for; NULL for every other
+    // event. `orderId` above is the text Meta receives. SET NULL: deleting the
+    // order keeps the event.
+    storeOrderId: bigintAsString().references(() => orderModel.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
     contents: jsonb().$type<PurchaseContentItem[]>(),
     occurredAt: timestamp(timestampConfig).notNull(),
     sourceEventId: text().notNull(),
     capiStatus: adsConversionCapiStatus().notNull().default("pending"),
     capiSentAt: timestamp(timestampConfig),
+    // Why a `failed` event did not go out, when the worker ended it itself: a
+    // reserved sweep marker (`capi:outcomeUnknown`), never raw provider text.
+    capiError: text(),
+    // The send lease: one worker holds `sending` under its `claimToken`, and
+    // only that token may end it. `sendStartedAt` is stamped right before the
+    // HTTP call, so a crashed lease that never got that far is retried while one
+    // that did is ended as outcomeUnknown (Meta may already have the event).
+    claimToken: text(),
+    claimedAt: timestamp(timestampConfig),
+    sendStartedAt: timestamp(timestampConfig),
   },
   (table) => [
     // LEGACY, kept only for rolling-deploy compatibility: worker binaries
@@ -198,6 +218,9 @@ export const adsConversionEventModel = pgTable(
       "btree",
       table.contactInboxId.asc().nullsLast(),
     ),
+    index("AdsConversionEvent_storeOrderId_idx")
+      .on(table.storeOrderId)
+      .where(sql`${table.storeOrderId} IS NOT NULL`),
     index("AdsConversionEvent_referralEventId_idx")
       .using("btree", table.referralEventId.asc().nullsLast())
       .where(sql`${table.referralEventId} IS NOT NULL`),
@@ -205,6 +228,27 @@ export const adsConversionEventModel = pgTable(
       "btree",
       table.workspaceId.asc().nullsLast(),
       table.occurredAt.asc().nullsLast(),
+    ),
+    // The Conversions list and aggregates read one workspace's in-flight rows
+    // (`pending` and `sending`) newest first.
+    index("AdsConversionEvent_pending_workspaceId_occurredAt_id_idx")
+      .on(
+        table.workspaceId,
+        table.occurredAt.desc().nullsFirst(),
+        table.id.desc().nullsFirst(),
+      )
+      .where(sql`${table.capiStatus} IN ('pending', 'sending')`),
+    // Prune: terminal rows by age; live rows stay out of the index.
+    index("AdsConversionEvent_terminal_updatedAt_idx")
+      .on(table.updatedAt, table.id)
+      .where(sql`${table.capiStatus} NOT IN ('pending', 'sending')`),
+    // Sweep: stale `sending` leases (oldest claim first).
+    index("AdsConversionEvent_sending_claimedAt_idx")
+      .on(table.claimedAt)
+      .where(sql`${table.capiStatus} = 'sending'`),
+    check(
+      "AdsConversionEvent_sending_requires_claim_check",
+      sql`${table.capiStatus} <> 'sending' OR (${table.claimToken} IS NOT NULL AND ${table.claimedAt} IS NOT NULL)`,
     ),
     index("AdsConversionEvent_workspaceId_adId_occurredAt_idx").using(
       "btree",

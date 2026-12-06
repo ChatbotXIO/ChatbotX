@@ -6,10 +6,13 @@ import {
   desc,
   eq,
   ilike,
-  isDatabaseError,
+  isUniqueViolationError,
   type SQL,
 } from "@chatbotx.io/database/client"
-import type { ContactImportMeta } from "@chatbotx.io/database/partials"
+import type {
+  ContactImportMeta,
+  ConversionEventImportMeta,
+} from "@chatbotx.io/database/partials"
 import {
   fileContextTypes,
   fileStatuses,
@@ -18,7 +21,9 @@ import {
   type ImportType,
   importStatuses,
   importTypes,
+  MAX_ACTIVE_CONVERSION_EVENT_IMPORTS,
 } from "@chatbotx.io/database/partials"
+import { importRepository } from "@chatbotx.io/database/repositories"
 import {
   fileModel,
   type ImportErrorSample,
@@ -37,6 +42,13 @@ import { DefaultJobAction, defaultQueue } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import { ChatbotXException, toPublicErrorMessage } from "../errors"
 import { inboxService } from "../inbox/service"
+import { logger } from "../logger"
+import { selectConnectedDestination } from "../meta-conversions/destination"
+import { ConversionEventImportError } from "../meta-conversions/import-error-table"
+import { assertConversionImportSettings } from "../meta-conversions/import-settings"
+import { isLiveJobState } from "../meta-conversions/send-queue"
+import { workspaceService } from "../workspace/service"
+import { resolveWorkspaceFreezeReasonById } from "../workspace-lifecycle/with-blocked-owner-guard"
 
 const GENERIC_IMPORT_FAILURE =
   "The import failed. Please try again or contact support."
@@ -68,12 +80,44 @@ const importListSelection = {
 }
 
 const ACTIVE_PRODUCT_IMPORT_CONSTRAINT = "Import_products_active_idx"
+const ACTIVE_CONVERSION_EVENT_IMPORT_CONSTRAINT =
+  "Import_conversionEvents_active_idx"
 
-const isActiveProductImportViolation = (error: unknown): boolean =>
-  isDatabaseError(error) &&
-  error.cause.code === "23505" &&
-  "constraint" in error.cause &&
-  error.cause.constraint === ACTIVE_PRODUCT_IMPORT_CONSTRAINT
+/** An import untouched this long has no worker running it (progress flushes touch the row). */
+export const CONVERSION_EVENT_IMPORT_STALE_AFTER_MS = 5 * 60 * 1000
+const STALLED_IMPORTS_PER_SWEEP = 100
+/**
+ * How long a congested import waits before its next run. Short: the run holds no
+ * worker slot meanwhile, and the claim is atomic, so the recovery sweep and this
+ * delayed job can never both run the import.
+ */
+export const CONVERSION_EVENT_IMPORT_CONTINUATION_DELAY_MS = 90 * 1000
+
+const enqueueRunImport = (
+  importId: string,
+  options?: { delayMs?: number; jobId?: string },
+) =>
+  defaultQueue.add(
+    DefaultJobAction.runImport,
+    {
+      type: DefaultJobAction.runImport,
+      data: { importId },
+    },
+    options && {
+      delay: options.delayMs,
+      jobId: options.jobId,
+    },
+  )
+
+type StartConversionEventImportInput = {
+  workspaceId: string
+  userId: string | null
+  fileId: string
+  /** Omitted: the workspace's only connected destination. */
+  destinationKey?: string
+  /** `timezone` omitted: the workspace's own. */
+  meta: Omit<ConversionEventImportMeta, "timezone"> & { timezone?: string }
+}
 
 class ImportService extends BaseService {
   async startContactImport(input: {
@@ -182,6 +226,216 @@ class ImportService extends BaseService {
 
     return { importId }
   }
+
+  /**
+   * Creates a conversion-events import for a destination of the workspace and
+   * queues its run. The destination is resolved from `destinationKey` inside the
+   * workspace (never taken as free text) and stored as the import's `inboxId`.
+   * At most one live import per destination (the partial unique index) and
+   * `MAX_ACTIVE_CONVERSION_EVENT_IMPORTS` per workspace (counted and inserted
+   * under one advisory lock). A queue failure leaves the import pending: the
+   * recovery sweep re-queues it.
+   */
+  async startConversionEventImport(
+    input: StartConversionEventImportInput,
+  ): Promise<{ importId: string }> {
+    const file = await this.findFile(input)
+    if (!file) {
+      throw new ConversionEventImportError("fileNotFound")
+    }
+    const config = getImportEntry(importTypes.enum.conversionEvents).config
+    const format = resolveImportFileFormat(config, file)
+    if (file.subType !== importTypes.enum.conversionEvents || !format) {
+      throw new ConversionEventImportError("fileTypeInvalid")
+    }
+    assertConversionImportSettings(input.meta)
+    const destination = await selectConnectedDestination({
+      workspaceId: input.workspaceId,
+      destinationKey: input.destinationKey,
+    })
+    const meta: ConversionEventImportMeta = {
+      ...input.meta,
+      // A session start names a member, an API-token start has no user.
+      startedVia: input.userId ? "member" : "api",
+      timezone:
+        input.meta.timezone ??
+        (await workspaceService.findById({ id: input.workspaceId })).timezone,
+    }
+
+    const importId = createId()
+    try {
+      await db.transaction(async (tx) => {
+        const active =
+          await importRepository.lockAndCountActiveConversionEvents(
+            input.workspaceId,
+            tx,
+          )
+        if (active >= MAX_ACTIVE_CONVERSION_EVENT_IMPORTS) {
+          throw new ConversionEventImportError("limitReached")
+        }
+        await tx
+          .update(fileModel)
+          .set({ status: fileStatuses.enum.uploaded, uploadedAt: new Date() })
+          .where(
+            and(
+              eq(fileModel.id, file.id),
+              eq(fileModel.workspaceId, input.workspaceId),
+            ),
+          )
+        await importRepository.insert(
+          {
+            id: importId,
+            workspaceId: input.workspaceId,
+            userId: input.userId,
+            inboxId: destination.inboxId,
+            fileId: file.id,
+            type: importTypes.enum.conversionEvents,
+            format,
+            status: importStatuses.enum.pending,
+            meta,
+            // Explicit: the column has no database default.
+            resultSummary: {},
+          },
+          tx,
+        )
+      })
+    } catch (error) {
+      if (
+        isUniqueViolationError(error, ACTIVE_CONVERSION_EVENT_IMPORT_CONSTRAINT)
+      ) {
+        throw new ConversionEventImportError("alreadyRunning")
+      }
+      throw error
+    }
+
+    try {
+      await enqueueRunImport(importId)
+    } catch (error) {
+      logger.error(
+        { err: error, importId },
+        "Conversion import created but its run could not be queued; the recovery sweep re-queues it",
+      )
+    }
+    return { importId }
+  }
+
+  /**
+   * Asks a conversion-events import to stop. A pending one is cancelled at once;
+   * a processing one ends between two batches, with the counters so far.
+   */
+  async requestCancel(input: {
+    workspaceId: string
+    importId: string
+  }): Promise<{ status: "cancelled" | "cancelling" }> {
+    const outcome = await importRepository.requestConversionEventsCancel(input)
+    if (outcome) {
+      return { status: outcome === "cancelled" ? "cancelled" : "cancelling" }
+    }
+    const row = await this.find({
+      workspaceId: input.workspaceId,
+      id: input.importId,
+      type: importTypes.enum.conversionEvents,
+    })
+    if (!row) {
+      throw new ConversionEventImportError("notFound")
+    }
+    throw new ConversionEventImportError("notCancellable")
+  }
+
+  /**
+   * A run that stopped because the send queue is congested: hands the import back
+   * (`pending`, or `cancelled` if a cancel came in) and queues a delayed run that
+   * replays what is already stored. Nothing is parked: every row is stored and
+   * queued by the run that has room for it.
+   */
+  async requeueCongestedConversionEventImport(input: {
+    importId: string
+    claimToken: string
+  }): Promise<void> {
+    const status = await importRepository.requeueProcessing(input)
+    if (status === "pending") {
+      await enqueueRunImport(input.importId, {
+        delayMs: CONVERSION_EVENT_IMPORT_CONTINUATION_DELAY_MS,
+      })
+    }
+  }
+
+  /** Takes the run of a conversion-events import for this worker (see the repository: pending or stalled only). */
+  claimConversionEventRun(
+    input: Parameters<typeof importRepository.claimConversionEventsRun>[0],
+  ): Promise<boolean> {
+    return importRepository.claimConversionEventsRun(input)
+  }
+
+  /** Whether a conversion-events run must stop: a cancel was requested or the import is no longer this run's. */
+  isConversionEventRunStopRequested(
+    input: Parameters<typeof importRepository.isRunStopRequested>[0],
+  ): Promise<boolean> {
+    return importRepository.isRunStopRequested(input)
+  }
+
+  /** Writes the terminal state of a conversion-events run, only while it still owns the import; false when it does not. */
+  finalizeConversionEventRun(
+    input: Parameters<typeof importRepository.finalizeProcessing>[0],
+  ): Promise<boolean> {
+    return importRepository.finalizeProcessing(input)
+  }
+
+  /**
+   * Re-queues the run of conversion-events imports no worker is running: a
+   * pending one whose job was never queued or got lost, a processing one whose
+   * worker died. A workspace that is frozen or blocked is skipped (its run would
+   * only return). Safe to repeat: a run claims the import atomically and every
+   * row is idempotent. Returns how many were re-queued.
+   */
+  async recoverStalledConversionEventImports(
+    limit: number = STALLED_IMPORTS_PER_SWEEP,
+  ): Promise<number> {
+    const stalled = await importRepository.listStalledConversionEvents({
+      olderThanMs: CONVERSION_EVENT_IMPORT_STALE_AFTER_MS,
+      limit,
+    })
+    const active = new Map<string, Promise<boolean>>()
+    const skipped: string[] = []
+    let queued = 0
+    for (const stalledImport of stalled) {
+      let isActive = active.get(stalledImport.workspaceId)
+      if (!isActive) {
+        isActive = resolveWorkspaceFreezeReasonById(
+          stalledImport.workspaceId,
+        ).then(({ freezeReason }) => freezeReason === null)
+        active.set(stalledImport.workspaceId, isActive)
+      }
+      if (await isActive) {
+        // One job per stalled period: the id carries the row's last update, which a
+        // run's claim moves, so sweeps inside one period (a backlogged queue) add
+        // nothing and the next stall gets a fresh id. A finished job the queue still
+        // retains under that id would swallow the add, so it is removed first.
+        try {
+          const jobId = `conversion-import-recover-${stalledImport.id}-${stalledImport.updatedAt.getTime()}`
+          const earlier = await defaultQueue.getJob(jobId)
+          if (earlier && isLiveJobState(await earlier.getState())) {
+            continue
+          }
+          await earlier?.remove()
+          await enqueueRunImport(stalledImport.id, { jobId })
+          queued += 1
+        } catch (err) {
+          logger.warn(
+            { err, importId: stalledImport.id },
+            "Stalled conversion import could not be re-queued; the next sweep retries it",
+          )
+        }
+      } else {
+        skipped.push(stalledImport.id)
+      }
+    }
+    // The oldest are listed first: rotate the skipped ones behind the rest, so a
+    // frozen workspace's imports cannot fill the window run after run.
+    await importRepository.touchStalled(skipped)
+    return queued
+  }
+
   async findForWorker(importId: string) {
     return await db.query.importModel.findFirst({
       where: { id: importId },
@@ -280,7 +534,7 @@ class ImportService extends BaseService {
         return row
       })
     } catch (error) {
-      if (isActiveProductImportViolation(error)) {
+      if (isUniqueViolationError(error, ACTIVE_PRODUCT_IMPORT_CONSTRAINT)) {
         throw new ChatbotXException(
           "A product import is already running",
           "productImportAlreadyRunning",
@@ -382,10 +636,30 @@ class ImportService extends BaseService {
       .where(eq(importModel.id, importId))
   }
 
+  /**
+   * Ends a conversion-events run that failed outside its handler's own error
+   * handling, only while the import is still `processing` under this run's
+   * `claimToken` (a pending one is left for the recovery sweep, a finished one
+   * never changes, one another run took over is theirs).
+   */
+  async failConversionEventRun(
+    importId: string,
+    message: string,
+    claimToken: string,
+  ) {
+    await importRepository.failProcessing({
+      importId,
+      claimToken,
+      errorMessage: toPublicErrorMessage(message, GENERIC_IMPORT_FAILURE),
+    })
+  }
+
   async flushProgress(input: {
     importId: string
     counters: ImportCounters
     errorSample?: ImportErrorSample[]
+    /** Set by a type whose runs own the import (conversion events): only that run writes. */
+    claimToken?: string
   }) {
     await db
       .update(importModel)
@@ -395,7 +669,18 @@ class ImportService extends BaseService {
         failedCount: input.counters.failed,
         errorSample: input.errorSample,
       })
-      .where(eq(importModel.id, input.importId))
+      // Only a run that still owns the import: a late worker never overwrites
+      // the counters of one that finished (or cancelled) it, or of the run that
+      // took it over.
+      .where(
+        and(
+          eq(importModel.id, input.importId),
+          eq(importModel.status, importStatuses.enum.processing),
+          input.claimToken
+            ? eq(importModel.claimToken, input.claimToken)
+            : undefined,
+        ),
+      )
   }
 
   async complete(input: {

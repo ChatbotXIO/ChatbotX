@@ -991,6 +991,56 @@ describe("questionnaireSubmissionService", () => {
     expect(mocks.tx.query.questionnaireModel.findFirst).not.toHaveBeenCalled()
   })
 
+  test("answerCurrent runs the contact info after-commit callback only once its transaction committed", async () => {
+    const { contactService } = await import("../src/contact/service")
+    const order: string[] = []
+    Object.assign(mocks.insertBuilder, {
+      onConflictDoUpdate: vi.fn(async () => undefined),
+    })
+    vi.mocked(contactService.setRichSystemFieldByKey).mockImplementation(
+      (input) => {
+        input.afterCommit?.(() => {
+          order.push("after-commit")
+          return Promise.resolve()
+        })
+        return Promise.resolve(undefined as never)
+      },
+    )
+    mocks.transaction.mockImplementationOnce(async (callback) => {
+      const result = await callback(mocks.tx)
+      order.push("commit")
+      return result
+    })
+    mocks.tx.query.questionnaireSubmissionModel.findFirst.mockResolvedValue({
+      id: "submission-1",
+      currentQuestionId: "question-1",
+    })
+    mocks.tx.query.questionnaireModel.findFirst.mockResolvedValue({
+      id: "questionnaire-1",
+      enableScore: false,
+      enableCustomFieldMapping: true,
+    })
+    mocks.tx.query.questionnaireQuestionModel.findFirst = vi.fn(async () => ({
+      id: "question-1",
+      questionnaireId: "questionnaire-1",
+      type: "text",
+      title: "Your email?",
+      systemFieldKey: "email",
+      customField: null,
+    }))
+
+    await questionnaireSubmissionService.answerCurrent({
+      workspaceId: "workspace-1",
+      questionnaireId: "questionnaire-1",
+      contactId: "contact-1",
+      conversationId: "conversation-1",
+      rawText: "jane@acme.com",
+      attempts: 0,
+    })
+
+    expect(order).toEqual(["commit", "after-commit"])
+  })
+
   test("answerCurrent rejects overlong free-text answers", async () => {
     mocks.tx.query.questionnaireSubmissionModel.findFirst.mockResolvedValue({
       id: "submission-1",

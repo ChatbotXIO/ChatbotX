@@ -300,12 +300,13 @@ class SystemFieldService extends BaseService {
     await db.transaction(async (tx) => {
       // Clearing phone/email intentionally does not emit contactInfoUpdated. If
       // that semantic changes, emit after this transaction commits.
-      await contactService.update(
+      await contactService.updateWithInfo(
         {
           workspaceId: context.payload.workspaceId,
           id: context.payload.contactId,
         },
         { phoneNumber: null, email: null },
+        "erased",
         tx,
       )
       removedTags = await tagService.detachAllFromContact({

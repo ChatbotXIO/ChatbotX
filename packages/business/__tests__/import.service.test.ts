@@ -70,6 +70,16 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => {
   }
 })
 
+vi.mock("../src/workspace/service", () => ({ workspaceService: {} }))
+// Only the conversion-events paths use these; stubbed so the heavy Meta
+// destination graph is not evaluated against this file's partial mocks.
+vi.mock("../src/meta-conversions/destination", () => ({
+  selectConnectedDestination: vi.fn(),
+}))
+vi.mock("../src/workspace-lifecycle/with-blocked-owner-guard", () => ({
+  resolveWorkspaceFreezeReasonById: vi.fn(),
+}))
+
 vi.mock("../src/base.service", () => ({
   BaseService: class BaseService {},
 }))

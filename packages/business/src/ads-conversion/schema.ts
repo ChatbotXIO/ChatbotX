@@ -1,12 +1,25 @@
 import {
   adsConversionCapiStatusSchema,
   adsConversionChannelSchema,
+  adsConversionContactInfoFieldValues,
   adsConversionEventTypeSchema,
+  adsConversionOrderStatusSchema,
+  adsConversionRuleFrequencySchema,
   adsConversionRuleModel,
+  adsConversionRuleValueSourceSchema,
   createSelectSchema,
 } from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
+import { CONTACT_IDENTIFIER_MAX_LENGTH } from "@chatbotx.io/utils/conversation"
+import {
+  metaCapiCurrencySchema,
+  metaCapiTestEventCodeSchema,
+  metaCapiValueSchema,
+} from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
+import { destinationKeySchema } from "../conversions/destination-key"
+
+export type { AdsConversionEventType } from "@chatbotx.io/database/schema"
 
 const nonEmptyStringArray = z.array(z.string().trim().min(1)).min(1)
 
@@ -50,6 +63,35 @@ export const adsConversionRuleTriggerSchema = z.discriminatedUnion("type", [
       .describe("Only trigger on the contact's first reply, not every reply."),
   }),
 ])
+/**
+ * Every trigger a rule can have. The four occurrence triggers above are
+ * evaluated from the events they listen to; `orderStatus` and
+ * `contactInfoProvided` have their own evaluators (not in `triggerHandlers`)
+ * because their inputs differ from `EvaluateConversionTriggerOccurrence`.
+ */
+export const adsConversionRuleAnyTriggerSchema = z.discriminatedUnion("type", [
+  ...adsConversionRuleTriggerSchema.options,
+  z.object({
+    type: z.literal("orderStatus"),
+    statuses: z
+      .array(adsConversionOrderStatusSchema)
+      .min(1)
+      .describe("Order states that fire this rule."),
+  }),
+  z.object({
+    type: z.literal("contactInfoProvided"),
+    fields: z
+      .array(z.enum(adsConversionContactInfoFieldValues))
+      .min(1)
+      .describe("Contact info types; fires when one goes from empty to set."),
+  }),
+])
+export type AnyAdsConversionRuleTrigger = z.infer<
+  typeof adsConversionRuleAnyTriggerSchema
+>
+export type AnyAdsConversionRuleTriggerType =
+  AnyAdsConversionRuleTrigger["type"]
+
 export type AdsConversionRuleTrigger = z.infer<
   typeof adsConversionRuleTriggerSchema
 >
@@ -64,7 +106,9 @@ export const adsConversionRuleResource = createSelectSchema(
     integrationFacebookAdsId: zodBigintAsString().nullable(),
     integrationMessengerId: zodBigintAsString().nullable(),
     integrationInstagramId: zodBigintAsString().nullable(),
-    trigger: adsConversionRuleTriggerSchema,
+    trigger: adsConversionRuleAnyTriggerSchema,
+    createdById: zodBigintAsString().nullable(),
+    updatedById: zodBigintAsString().nullable(),
   },
 )
 export type AdsConversionRuleResource = z.infer<
@@ -112,9 +156,27 @@ export const createAdsConversionRuleInput = z.object({
   eventType: adsConversionEventTypeSchema.describe(
     "Conversion event type this rule reports.",
   ),
-  trigger: adsConversionRuleTriggerSchema.describe(
+  trigger: adsConversionRuleAnyTriggerSchema.describe(
     "Workspace event that fires this rule.",
   ),
+  valueSource: adsConversionRuleValueSourceSchema
+    .optional()
+    .describe(
+      "Where the conversion value comes from: none, a fixed value, or the order total. Defaults to none.",
+    ),
+  frequency: adsConversionRuleFrequencySchema
+    .optional()
+    .describe(
+      "How often the rule sends: `oncePerDay` (default: one conversion per chat per UTC day of the event) or `everyOccurrence` (one for every tag added, keyword matched, reply or template sent). Only for tag, keyword, reply and template rules; order and contact-info rules reject it.",
+    ),
+  value: metaCapiValueSchema
+    .nullable()
+    .optional()
+    .describe("Fixed value; only with valueSource fixed."),
+  currency: metaCapiCurrencySchema
+    .nullable()
+    .optional()
+    .describe("ISO 4217 currency such as USD; required with a value source."),
   markAs: z
     .string()
     .trim()
@@ -128,11 +190,24 @@ export type CreateAdsConversionRuleInput = z.infer<
   typeof createAdsConversionRuleInput
 >
 
+/**
+ * Optimistic concurrency: the `updatedAt` the caller last read. When it no
+ * longer matches the stored rule the write is refused (409) instead of silently
+ * overwriting another editor. Optional for legacy callers.
+ */
+const expectedUpdatedAtSchema = z.coerce
+  .date()
+  .optional()
+  .describe(
+    "The rule's `updatedAt` you last read; a changed rule is refused with a conflict.",
+  )
+
 export const updateAdsConversionRuleInput = createAdsConversionRuleInput
   .partial()
   .extend({
     id: zodBigintAsString().describe("Ads conversion rule id."),
     workspaceId: zodBigintAsString(),
+    expectedUpdatedAt: expectedUpdatedAtSchema,
   })
 export type UpdateAdsConversionRuleInput = z.infer<
   typeof updateAdsConversionRuleInput
@@ -142,9 +217,91 @@ export const toggleAdsConversionRuleInput = z.object({
   id: zodBigintAsString(),
   workspaceId: zodBigintAsString(),
   enabled: z.boolean().describe("Whether the rule should be active."),
+  expectedUpdatedAt: expectedUpdatedAtSchema,
 })
 export type ToggleAdsConversionRuleInput = z.infer<
   typeof toggleAdsConversionRuleInput
+>
+
+/** The most ids of one kind a trigger-label read names. */
+export const MAX_RULE_TRIGGER_LABEL_IDS = 200
+
+/** The most destinations one batch create names. */
+export const MAX_BATCH_RULE_DESTINATIONS = 50
+
+/**
+ * One rule definition applied to several named destinations: everything of a
+ * rule except where it lives (each destination supplies its own channel and
+ * integration, and its own ad account).
+ */
+export const batchRuleDefinition = createAdsConversionRuleInput.omit({
+  workspaceId: true,
+  channel: true,
+  integrationWhatsappId: true,
+  integrationFacebookAdsId: true,
+  integrationMessengerId: true,
+  integrationInstagramId: true,
+  adAccountId: true,
+})
+export type BatchRuleDefinition = z.infer<typeof batchRuleDefinition>
+
+export const batchCreateAdsConversionRulesInput = z.object({
+  workspaceId: zodBigintAsString(),
+  rule: batchRuleDefinition,
+  destinationKeys: z
+    .array(destinationKeySchema)
+    .min(1)
+    .max(MAX_BATCH_RULE_DESTINATIONS)
+    .describe(
+      "Destinations to create the rule on: their `destinationKey` from `conversionDestinations.list`; one independent rule each.",
+    ),
+  dryRun: z
+    .boolean()
+    .optional()
+    .describe(
+      "True creates nothing: each destination answers what a real call would do (`wouldCreate`, `alreadyExists`, or why it is `rejected`).",
+    ),
+})
+export type BatchCreateAdsConversionRulesInput = z.infer<
+  typeof batchCreateAdsConversionRulesInput
+>
+
+export const suggestAdsConversionRulesInput = z.object({
+  workspaceId: zodBigintAsString(),
+  destinationKey: destinationKeySchema,
+})
+export type SuggestAdsConversionRulesInput = z.infer<
+  typeof suggestAdsConversionRulesInput
+>
+
+export const suggestAdsConversionRulesBatchInput = z.object({
+  workspaceId: zodBigintAsString(),
+  destinationKeys: z
+    .array(destinationKeySchema)
+    .min(1)
+    .max(MAX_BATCH_RULE_DESTINATIONS),
+})
+export type SuggestAdsConversionRulesBatchInput = z.infer<
+  typeof suggestAdsConversionRulesBatchInput
+>
+
+export const testAdsConversionRuleInput = z.object({
+  workspaceId: zodBigintAsString(),
+  id: zodBigintAsString().describe("Ads conversion rule id."),
+  testEventCode: metaCapiTestEventCodeSchema.describe(
+    "The code Events Manager shows under Test events.",
+  ),
+  contact: z
+    .string()
+    .trim()
+    .min(1)
+    .max(CONTACT_IDENTIFIER_MAX_LENGTH)
+    .describe(
+      "The contact the test is about: `id:…`, `phone:…` or `email:…` (find it with `contacts.list`).",
+    ),
+})
+export type TestAdsConversionRuleInput = z.infer<
+  typeof testAdsConversionRuleInput
 >
 
 export const removeAdsConversionRuleInput = z.object({
@@ -179,24 +336,6 @@ export const ingestAutomaticAdsConversionEventInput = z.object({
 })
 export type IngestAutomaticAdsConversionEventInput = z.infer<
   typeof ingestAutomaticAdsConversionEventInput
->
-
-/**
- * `channel`/`integrationId` (Amendment A1): WhatsApp keeps its `ctwaClid`
- * gate; Messenger gates on ad-referral attribution — see
- * `adsConversionService.evaluateTemplateSent`. Instagram has no template
- * entity/step, so the service rejects it rather than accepting a third
- * channel value here.
- */
-export const evaluateTemplateSentInput = z.object({
-  workspaceId: zodBigintAsString(),
-  channel: adsConversionChannelSchema,
-  integrationId: zodBigintAsString(),
-  contactInboxId: zodBigintAsString(),
-  templateId: z.string().trim().min(1),
-})
-export type EvaluateTemplateSentInput = z.infer<
-  typeof evaluateTemplateSentInput
 >
 
 /**
@@ -362,9 +501,18 @@ export type ListAdsConversionExportRowsInput = z.input<
   typeof listAdsConversionExportRowsInput
 >
 
+/**
+ * Where one retarget run reads its pages from. The two sources page by different
+ * cursors (event id, contact id), so a run resolves it once
+ * (`resolveRetargetSource`) and passes it with every page.
+ */
+export const retargetSourceSchema = z.enum(["summary", "workingTable"])
+export type RetargetSource = z.infer<typeof retargetSourceSchema>
+
 export const listRetargetContactsInput = withOrderedDateRange(
   adsConversionRowsShape.extend({
     limit: z.number().int().positive().max(500),
+    source: retargetSourceSchema,
   }),
 )
 export type ListRetargetContactsInput = z.input<
@@ -397,13 +545,28 @@ export type ListAllChannelAdsExportRowsInput = z.input<
   typeof listAllChannelAdsExportRowsInput
 >
 
-export const updateAdsCapiStatusInput = z.object({
+const adsTransitionBase = {
   id: z.string().min(1),
   workspaceId: z.string().min(1),
-  from: z.literal("pending"),
-  to: adsConversionCapiStatusSchema.exclude(["pending"]),
+  to: adsConversionCapiStatusSchema.exclude(["pending", "sending"]),
   capiSentAt: z.date().optional(),
-})
+  /** Why a `failed` event did not go out: a reserved sweep marker, never raw provider text. */
+  capiError: z.string().min(1).optional(),
+}
+
+/**
+ * How an `AdsConversionEvent` ends: from `sending` under its lease (the send
+ * job and the stale-lease sweep), or from `pending` without one (the expiry of
+ * an event that never got a send).
+ */
+export const updateAdsCapiStatusInput = z.discriminatedUnion("from", [
+  z.object({ ...adsTransitionBase, from: z.literal("pending") }),
+  z.object({
+    ...adsTransitionBase,
+    from: z.literal("sending"),
+    claimToken: z.string().min(1),
+  }),
+])
 export type UpdateAdsCapiStatusInput = z.infer<typeof updateAdsCapiStatusInput>
 
 export const retargetAdInput = z

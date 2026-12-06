@@ -28,7 +28,8 @@ vi.mock("@/lib/rate-limit/guest-rate-limit", () => ({
   getGuestClientIp: vi.fn().mockReturnValue("127.0.0.1"),
 }))
 
-const { workspacePermissionMiddleware } = await import("@/middlewares/auth")
+const { workspaceConversionsReadMiddleware, workspacePermissionMiddleware } =
+  await import("@/middlewares/auth")
 
 const next = vi.fn(async () => ({ output: "ok" }))
 
@@ -157,5 +158,26 @@ describe("workspacePermissionMiddleware", () => {
     await expect(
       run(workspacePermissionMiddleware("flows"), { user }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" })
+  })
+})
+
+describe("workspaceConversionsReadMiddleware", () => {
+  test("lets a member holding conversions read", async () => {
+    await expect(
+      run(workspaceConversionsReadMiddleware, {
+        user,
+        workspaceMember: { permissions: { conversions: true } },
+      }),
+    ).resolves.toEqual({ output: "ok" })
+  })
+
+  test("refuses a member with neither analytics nor conversions", async () => {
+    await expect(
+      run(workspaceConversionsReadMiddleware, {
+        user,
+        workspaceMember: { permissions: { triggers: true, contacts: true } },
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" })
+    expect(next).not.toHaveBeenCalled()
   })
 })

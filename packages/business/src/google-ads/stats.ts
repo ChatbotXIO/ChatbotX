@@ -137,6 +137,28 @@ const aggregateDayChannelRows = (
   }
 }
 
+/**
+ * Per-day status counts for the Conversions overview: the one read it needs
+ * (`getGoogleAdsStats` also reads the per-action counts and the confirmed value).
+ * `integrationGoogleAdsIds` narrows it to those accounts (`null` stands for a
+ * disconnected one); omitted, every account of the workspace.
+ */
+export async function getGoogleAdsDayCounts(
+  rawInput: GetGoogleAdsStatsInput & {
+    integrationGoogleAdsIds?: (string | null)[]
+  },
+) {
+  const { integrationGoogleAdsIds, ...statsInput } = rawInput
+  const input = getGoogleAdsStatsInput.parse(statsInput)
+  const { since, until, from, to, timezone } = parseAnalyticsDateRange(input)
+  const dayRows = await googleAdsConversionEventRepository.statsByDayAndChannel(
+    { workspaceId: input.workspaceId, since, until, integrationGoogleAdsIds },
+    timezone,
+  )
+  return aggregateDayChannelRows(dayRows, enumerateDateKeys(from, to))
+    .timeseries
+}
+
 /** Conversion statistics for the dashboard and the public API; no SQL and no UI wording. */
 export async function getGoogleAdsStats(
   rawInput: GetGoogleAdsStatsInput,

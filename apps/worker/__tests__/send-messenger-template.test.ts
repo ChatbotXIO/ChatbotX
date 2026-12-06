@@ -81,6 +81,14 @@ vi.mock("@chatbotx.io/database/client", () => ({
 // delivered; mark-read forwards to conversationService.markReadByOutbound) so
 // this file checks the handler's wiring; the helpers themselves are covered by
 // send-message-handler.test.ts.
+const mockRecordTemplateSent = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
+vi.mock("../src/chat/handlers/record-template-sent", () => ({
+  recordTemplateSent: mockRecordTemplateSent,
+}))
+
 const mockSettleFailedTemplateMessage = vi.hoisted(() =>
   vi.fn().mockResolvedValue("removed"),
 )
@@ -350,9 +358,9 @@ describe("processMessengerTemplate — ads conversion template-sent enqueue (dis
     })
   })
 
-  // The ads-conversion rule engine is hidden and unused; the follow-up
-  // evaluation job is disabled (commented out) in the handler.
-  test("does not enqueue an evaluateTemplateSent job after a successful send", async () => {
+  // The templateSent rule's occurrence is stored by the sender itself once the
+  // provider accepted the template, never by a follow-up job on the busy queue.
+  test("records the template-sent occurrence of the delivered message and enqueues no evaluation job", async () => {
     await expect(
       processMessengerTemplate({
         conversation: CONVERSATION as never,
@@ -360,6 +368,15 @@ describe("processMessengerTemplate — ads conversion template-sent enqueue (dis
         template: TEMPLATE,
       }),
     ).resolves.toMatchObject({ messageId: "msg-1" })
+
+    expect(mockRecordTemplateSent).toHaveBeenCalledTimes(1)
+    expect(mockRecordTemplateSent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contactInbox: CONTACT_INBOX,
+        templateId: TEMPLATE.id,
+        message: expect.objectContaining({ id: "msg-1" }),
+      }),
+    )
 
     const enqueuedTypes = mockEnqueueIntegrationJob.mock.calls.map(
       ([job]: [{ type: string }]) => job.type,

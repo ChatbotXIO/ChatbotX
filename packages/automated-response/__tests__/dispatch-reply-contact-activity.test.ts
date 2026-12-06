@@ -14,8 +14,7 @@ vi.mock("@chatbotx.io/business/leaderboard", () => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   adsConversionService: {
-    enqueueKeywordMatchedEvaluation: vi.fn().mockResolvedValue(undefined),
-    isEligibleChannel: () => false,
+    recordRuleOccurrencesNow: vi.fn().mockResolvedValue(undefined),
   },
   contactActivityService: { recordKeywordMatch: mocks.recordKeywordMatch },
 }))

@@ -161,7 +161,8 @@
     "editSchedule": "تعديل الجدول"
   },
   "errors": {
-    "superAdminRequired": "يجب أن تكون مسؤولًا فائقًا لمساحة العمل للقيام بذلك."
+    "superAdminRequired": "يجب أن تكون مسؤولًا فائقًا لمساحة العمل للقيام بذلك.",
+    "permissionRequired": "ليست لديك صلاحية للقيام بذلك."
   },
   "inboxTranslation": {
     "settings": {
@@ -2492,7 +2493,13 @@
       "onlyAssignedContacts": "جهات الاتصال المسندة فقط",
       "emailAndPhone": "البريد الإلكتروني والهاتف",
       "broadcast": "البث",
-      "ecommerce": "التجارة الإلكترونية"
+      "ecommerce": "التجارة الإلكترونية",
+      "triggers": "المشغّلات",
+      "webhooks": "خطافات الويب",
+      "conversions": "Conversions",
+      "triggersDescription": "إنشاء المشغّلات وتعديلها وحذفها.",
+      "webhooksDescription": "إنشاء خطافات الويب وتعديلها وحذفها.",
+      "conversionsDescription": "إرسال التحويلات إلى المنصات الإعلانية واستيرادها وأتمتتها. يمكن للأعضاء الذين لديهم صلاحية التحليلات عرضها أيضًا."
     },
     "member": {
       "label": "عضو"
@@ -2765,6 +2772,7 @@
       "fileTooLarge": "الملف يتجاوز الحد الأقصى البالغ {size} ميجابايت.",
       "unsupportedFileType": "نوع الملف هذا غير مدعوم.",
       "unableToReadHeaders": "تعذّرت قراءة رؤوس الاستيراد.",
+      "tooManyRows": "يحتوي الملف على أكثر من {rows} صف.",
       "uploadError": "تعذّر رفع الملف."
     },
     "line": {
@@ -4012,80 +4020,6 @@
         "cta": "ربط حساب WhatsApp"
       }
     },
-    "conversionEvents": {
-      "title": "أحداث التحويل",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "إنستغرام",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "إدارة الحسابات الإعلانية",
-      "export": "تصدير",
-      "selectAll": "تحديد الكل",
-      "whatsappAsset": "أصل WhatsApp",
-      "selectWhatsappAsset": "اختر أصل WhatsApp",
-      "selectIntegration": "التكامل",
-      "selectIntegrationPlaceholder": "اختر التكامل",
-      "noIntegrationsConnected": "لا توجد عمليات ربط متصلة بهذه القناة بعد.",
-      "connectIntegration": "ربط قناة",
-      "templates": "القوالب",
-      "selectTemplates": "اختر القوالب",
-      "noTemplates": "لم يتم العثور على قوالب معتمدة.",
-      "existingRules": "القواعد الحالية",
-      "noRules": "لا توجد قواعد تحويل لهذا أصل WhatsApp حتى الآن.",
-      "noRulesGeneric": "لا توجد قواعد تحويل لهذا الربط بعد.",
-      "toggleRule": "تفعيل أو تعطيل القاعدة",
-      "deleteRule": "حذف القاعدة",
-      "qualifyingTemplateMessageSent": "يتم إرسال رسالة القالب المؤهِّلة",
-      "qualifyingFirstReply": "ترسل جهة الاتصال رسالتها الأولى",
-      "qualifyingAnyReply": "ترسل جهة الاتصال رسالة",
-      "when": "عندما",
-      "whenOptions": {
-        "templateSent": "يتم إرسال رسالة القالب المؤهِّلة",
-        "tagApplied": "تُصنَّف جهة الاتصال بوسم",
-        "keywordMatched": "تطابق رسالة جهة الاتصال قاعدة كلمة مفتاحية",
-        "contactReplied": "ترسل جهة الاتصال رسالة"
-      },
-      "tags": "الوسوم",
-      "selectTags": "اختر الوسوم",
-      "noTags": "لم يتم العثور على وسوم.",
-      "untitledKeywordRule": "(قاعدة كلمة مفتاحية بلا عنوان)",
-      "keywordRules": "قواعد الكلمات المفتاحية",
-      "selectKeywordRules": "اختر قواعد الكلمات المفتاحية",
-      "noKeywordRules": "لم يتم العثور على قواعد كلمات مفتاحية واردة.",
-      "replyOptions": "خيارات الرد",
-      "firstReplyOnly": "الرسالة الأولى فقط",
-      "dedupeNote": "حدث واحد كحد أقصى في اليوم لكل محادثة لكل قاعدة.",
-      "dealWon": "صفقة فائزة",
-      "eventTypeLead": "عميل محتمل",
-      "eventTypePurchase": "شراء",
-      "messages": {
-        "ruleSaved": "تم حفظ قاعدة التحويل",
-        "ruleUpdated": "تم تحديث قاعدة التحويل",
-        "ruleDeleted": "تم حذف قاعدة التحويل"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "صفحة 1",
-        "page2": "صفحة 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "تتبع العملاء المحتملين المؤهلين",
-        "question": "في أي مرحلة من المحادثة تريد تأهيل جهة الاتصال كعميل محتمل؟",
-        "when": "عندما",
-        "then": "ثم صنّف عميل CTWA المحتمل كـ",
-        "thenGeneric": "ثم صنّف العميل المحتمل كـ"
-      },
-      "trackPurchases": {
-        "title": "تتبع المشتريات",
-        "question": "أي قالب يؤكد عملية الشراء؟",
-        "when": "عندما",
-        "then": "ثم",
-        "noValueNote": "يسجّل الشراء المبني على قاعدة تحويل شراء دون قيمة طلب — يُحسب ضمن المشتريات لكنه يضيف 0 إلى الإيرادات. يتم تسجيل قيمة الطلب فقط بواسطة Meta Automatic Events.",
-        "questionGeneric": "في أي مرحلة من المحادثة تريد تسجيل عملية شراء؟"
-      }
-    },
     "analytics": {
       "title": "تحليلات الإعلانات",
       "funnelOverview": "نظرة عامة على مسار التحويل",
@@ -4172,6 +4106,27 @@
         "channel": "القناة"
       },
       "empty": "لا توجد بيانات حتى الآن. اربط حسابًا إعلانيًا وابدأ بتتبع التحويلات."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "إنستغرام",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "التكامل",
+      "templates": "القوالب",
+      "selectTemplates": "اختر القوالب",
+      "noTemplates": "لم يتم العثور على قوالب معتمدة.",
+      "tags": "الوسوم",
+      "selectTags": "اختر الوسوم",
+      "noTags": "لم يتم العثور على وسوم.",
+      "keywordRules": "قواعد الكلمات المفتاحية",
+      "selectKeywordRules": "اختر قواعد الكلمات المفتاحية",
+      "noKeywordRules": "لم يتم العثور على قواعد كلمات مفتاحية واردة.",
+      "replyOptions": "خيارات الرد",
+      "firstReplyOnly": "الرسالة الأولى فقط",
+      "dedupeNote": "حدث واحد كحد أقصى في اليوم لكل محادثة لكل قاعدة."
     }
   },
   "googleSheets": {
@@ -8685,6 +8640,829 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "أحداث التحويل",
+      "eventId": "معرّف الحدث",
+      "eventName": "الحدث",
+      "eventTime": "وقت الحدث",
+      "psid": "PSID",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "orderId": "معرّف الطلب",
+      "orderNumber": "رقم طلب المتجر",
+      "value": "القيمة",
+      "currency": "العملة"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "إضافة وجهة",
+      "addDescription": "اختر وجهة غير مرتبطة بعد.",
+      "addEmpty": "جميع الوجهات مرتبطة بالفعل.",
+      "autoSendValue": "{enabled} من {total} مفعّلة",
+      "chips": {
+        "all": "الكل"
+      },
+      "clearFilters": "مسح عوامل التصفية",
+      "columns": {
+        "adCustomers": "عملاء الإعلانات (30 يومًا)",
+        "destination": "الوجهة",
+        "failed": "الفاشلة",
+        "lastSent": "آخر إرسال",
+        "sent": "المرسلة"
+      },
+      "empty": {
+        "cta": "ربط قناة",
+        "description": "اربط صفحة Messenger أو حساب Instagram أو رقم WhatsApp للإبلاغ عن التحويلات الناتجة عن إعلاناتك.",
+        "title": "لا توجد وجهات بعد"
+      },
+      "filteredEmpty": "لا توجد وجهات تطابق عوامل التصفية هذه",
+      "openGoogleSettings": "فتح إعدادات Google Ads",
+      "readyHelp": "«تُبلّغ» تعني أنه أُرسل حدث واحد على الأقل خلال آخر 30 يومًا.",
+      "search": "البحث في الوجهات",
+      "filterLabel": "تصفية الوجهات حسب الحالة",
+      "noRules": "لا توجد قواعد",
+      "actions": {
+        "menu": "إجراءات {name}",
+        "edit": "تعديل الاتصال",
+        "addRule": "إضافة قاعدة إرسال",
+        "continueSetup": "متابعة الإعداد"
+      },
+      "addRule": "إضافة قاعدة"
+    },
+    "disabled": {
+      "expired": "انتهت فترتك التجريبية. قم بالترقية لاستخدام هذا.",
+      "noPermission": "ليست لديك صلاحية للقيام بذلك.",
+      "superAdminRequired": "يمكن لمسؤول مساحة العمل فقط القيام بذلك.",
+      "limitedContacts": "صلاحيتك تشمل بعض جهات الاتصال فقط. يتطلب الاستيراد الوصول إلى جميع جهات الاتصال."
+    },
+    "disconnect": {
+      "description": "يتوقف ChatbotX عن إرسال الأحداث والإرسال التلقائي لهذه الصفحة. يتم الاحتفاظ بسجل الأحداث وقواعد الإرسال التلقائي ومجموعة بيانات Meta؛ اربط مجددًا للاستئناف."
+    },
+    "drawer": {
+      "autoSend": "الإرسال التلقائي: {enabled} من {total} قاعدة مفعّلة",
+      "failed": "الفاشلة",
+      "lastSent": "آخر حدث أُرسل {when}",
+      "neverSent": "لم يُرسل أي حدث بعد",
+      "sent": "المرسلة",
+      "stepStatus": {
+        "actionNeeded": "يتطلب إجراءً",
+        "blocked": "بانتظار خطوة سابقة",
+        "done": "تم",
+        "waiting": "بالانتظار",
+        "recommended": "موصى به"
+      },
+      "technical": {
+        "customTitle": "الربط بمعرّف مجموعة البيانات ورمز الوصول الخاصين بي",
+        "dataset": "معرّف مجموعة البيانات",
+        "method": "مرتبطة عبر",
+        "methodChannelLogin": "تسجيل الدخول الخاص بالقناة",
+        "methodDedicatedToken": "رمز محفوظ لـ Conversions",
+        "lastEdited": "آخر تغيير",
+        "editorApi": "API",
+        "datasetSave": "استخدام مجموعة البيانات هذه",
+        "datasetSaved": "تم تحديث مجموعة البيانات.",
+        "datasetTitle": "استخدام معرّف مجموعة بيانات مختلف",
+        "datasetWarning": "ستُسلَّم الأحداث المستقبلية إلى مجموعة البيانات هذه.",
+        "title": "تفاصيل تقنية",
+        "methodFacebookLogin": "تسجيل الدخول عبر Facebook للتحويلات",
+        "methodCustomDataset": "معرّف مجموعة البيانات ورمز الوصول الخاصان بك",
+        "testModeHint": "يتم ضبط وضع الاختبار من \"تعديل الاتصال\"، لأنه يؤثر على كل أحداث هذه الوجهة."
+      }
+    },
+    "error": {
+      "actionFailed": "حدث خطأ ما. حاول مرة أخرى.",
+      "loadFailed": "تعذّر التحميل."
+    },
+    "event": {
+      "custom": "حدث مخصص",
+      "googleConversion": "تحويل Google Ads"
+    },
+    "fix": {
+      "addRule": "إضافة قاعدة",
+      "notifyAdmin": "اسأل مسؤولًا",
+      "reconnect": "إعادة الربط",
+      "retryConnect": "حاول مرة أخرى",
+      "sendTest": "إرسال اختبار",
+      "turnOffTestMode": "إيقاف وضع الاختبار",
+      "viewEvents": "عرض الأخطاء"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "صفحة Messenger",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "غير متاح لنوع تسجيل الدخول هذا",
+      "connectFailed": "فشل الربط",
+      "highFailureRate": "أحداث كثيرة تفشل",
+      "neverTested": "لم يُختبر بعد",
+      "noSendingSource": "إضافة قاعدة إرسال",
+      "reconnect": "يلزم إعادة الربط",
+      "testFailed": "فشل آخر اختبار",
+      "testModeOn": "وضع الاختبار قيد التشغيل",
+      "whatsappNotConfigured": "غير متاح بعد"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# عميل من الإعلانات هذا الأسبوع} other {# عميل من الإعلانات هذا الأسبوع}}"
+      },
+      "empty": {
+        "connect": "ربط وجهة",
+        "description": "أرسل المشتريات والعملاء المحتملين من محادثاتك إلى Meta ليجد إعلانك المزيد من العملاء المشابهين لهم.",
+        "title": "أبلغ Meta بنتائجك"
+      },
+      "filters": {
+        "days": "{count} يومًا",
+        "destinationCount": "{count, plural, one {# وجهات} other {# وجهات}}",
+        "destinationLimit": "حتى {count} وجهات.",
+        "platform": "المنصة",
+        "platformAll": "كل المنصات",
+        "platformMeta": "Meta",
+        "range": "الفترة"
+      },
+      "results": {
+        "byEvent": "حسب الحدث",
+        "bySource": "حسب المصدر",
+        "daily": "المرسلة والفاشلة يوميًا",
+        "failed": "الفاشلة",
+        "leads": "العملاء المحتملون",
+        "noEvents": "لا توجد أحداث في هذه الفترة.",
+        "partial": "بعض الأرقام مفقودة",
+        "purchases": "المشتريات",
+        "sent": "المرسلة",
+        "title": "النتائج",
+        "value": "القيمة",
+        "vsPrevious": "مقارنةً بالفترة السابقة"
+      },
+      "strip": {
+        "summary": "{ready} من {total} وجهات تُبلّغ",
+        "title": "حالة الوجهات"
+      },
+      "viewAll": "عرض الكل ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# عميل من الإعلانات} other {# عميل من الإعلانات}}",
+        "description": "لديها عملاء من الإعلانات لكنها غير مرتبطة بعد.",
+        "title": "تستحق الربط",
+        "viewAll": "عرض الكل"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "فشلت آخر محاولة ربط. حاول مرة أخرى.",
+      "highFailureRate": "فشلت أحداث كثيرة خلال آخر 24 ساعة.",
+      "reconnect": "انتهت صلاحية إذن Meta. أعد الربط لمواصلة الإرسال.",
+      "testFailed": "فشل آخر إرسال اختباري.",
+      "testModeOn": "لا تُحتسب الأحداث حتى توقف وضع الاختبار."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "البريد الإلكتروني",
+        "phone": "رقم الهاتف"
+      },
+      "orderStatus": {
+        "newOrder": "جديد",
+        "orderAccepted": "مقبول",
+        "orderCancelled": "ملغى",
+        "orderConcluded": "مكتمل",
+        "orderPaid": "مدفوع",
+        "orderRefunded": "مسترد",
+        "orderShipped": "تم شحنه",
+        "orderUnpaid": "غير مدفوع"
+      },
+      "sentence": "عندما {when} → أرسل {event}",
+      "valueOrderTotal": "إجمالي الطلب",
+      "when": {
+        "anyReply": "يرسل العميل رسالة",
+        "contactInfo": "يقدّم العميل {fields}",
+        "firstReply": "يرسل العميل رسالته الأولى",
+        "orderStatus": "يصبح الطلب {statuses}",
+        "tagApplied": "تتم إضافة وسم إلى جهة اتصال",
+        "keywordMatched": "تطابق رسالة جهة اتصال قاعدة كلمات مفتاحية",
+        "templateSent": "يتم إرسال رسالة قالب"
+      },
+      "saved": "تم حفظ القاعدة",
+      "warnings": "تم الحفظ. {count, plural, one {توجد # قاعدة أو مشغّل آخر يُبلّغ عن الحدث نفسه، لذا قد يُرسل كل تحويل مرتين.} other {توجد # قاعدة أو مشغّل آخر يُبلّغ عن الحدث نفسه، لذا قد يُرسل كل تحويل مرتين.}}",
+      "dialog": {
+        "createTitle": "إضافة قاعدة إرسال تلقائي",
+        "editTitle": "تعديل قاعدة الإرسال التلقائي",
+        "description": "اختر وقت الإرسال وما سيُبلَّغ به Meta.",
+        "done": "تم"
+      },
+      "errors": {
+        "conflict": "عدّل شخص آخر هذه القاعدة. أعد تحميل الصفحة وحاول مرة أخرى.",
+        "invalidRule": "هذه القاعدة غير صالحة. تحقق من المشغّل والقيمة.",
+        "frequencyNotSupported": "التكرار ينطبق فقط على القواعد المبنية على وسم أو كلمة مفتاحية أو رد أو قالب."
+      },
+      "apply": {
+        "label": "تطبيق على",
+        "thisDestination": "هذه الوجهة",
+        "chooseDestinations": "اختيار وجهات",
+        "pickDestination": "اختر وجهة",
+        "selected": "تم اختيار {count} من {max}",
+        "review": "مراجعة",
+        "confirm": "{rules, plural, one {إنشاء # قاعدة لـ # وجهة} other {إنشاء # قاعدة لـ # وجهة}}",
+        "willCreate": "ستحصل على هذه القاعدة",
+        "created": "تم إنشاء القاعدة",
+        "skipped": "لديها قاعدة مماثلة بالفعل: تم التخطي",
+        "rejectedTitle": "لا يمكن تطبيقها",
+        "rejected": {
+          "destinationNotFound": "هذه الوجهة لم تعد موجودة.",
+          "destinationNotConnected": "هذه الوجهة غير مرتبطة.",
+          "templateNotInDestination": "أحد قوالب هذه القاعدة تابع لوجهة أخرى.",
+          "invalidRule": "لا يمكن استخدام هذه القاعدة هنا.",
+          "other": "حدث خطأ ما. جرّب هذه الوجهة مرة أخرى."
+        }
+      },
+      "form": {
+        "when": "متى",
+        "whenOptions": {
+          "orderStatus": "يتغير وضع طلب",
+          "contactInfo": "يقدّم العميل بيانات الاتصال",
+          "tagApplied": "تُضاف علامة",
+          "keywordMatched": "تتطابق كلمة مفتاحية",
+          "contactReplied": "يرد العميل",
+          "templateSent": "تُرسل رسالة قالب"
+        },
+        "orderStatuses": "يصبح الطلب",
+        "contactFields": "يقدّم العميل",
+        "event": "أرسل هذا الحدث",
+        "valueSource": {
+          "label": "القيمة",
+          "none": "بدون قيمة",
+          "orderTotal": "إجمالي الطلب",
+          "fixed": "مبلغ ثابت"
+        },
+        "fixedValue": "المبلغ",
+        "currencyPlaceholder": "اختر عملة",
+        "frequency": {
+          "label": "كم مرة",
+          "oncePerDay": "مرة في اليوم لكل عميل",
+          "everyOccurrence": "في كل مرة يحدث",
+          "oncePerDayHelp": "تحويل واحد لكل محادثة في اليوم، مهما تكرر الحدث.",
+          "everyOccurrenceHelp": "تحويل واحد لكل علامة تُضاف أو كلمة مفتاحية تتطابق أو رد أو قالب يُرسل."
+        },
+        "preview": "ستقوم هذه القاعدة بما يلي:",
+        "fixedValueInvalid": "أدخل مبلغًا بسيطًا مثل 19.99: أرقام فقط، وغير سالب وغير كبير جدًا."
+      },
+      "test": {
+        "title": "إرسال اختبار",
+        "description": "يرسل عينة واحدة من هذه القاعدة إلى Test Events في Meta بالرمز الذي تدخله. لا يُحفظ شيء ولا يُحتسب أي تحويل حقيقي.",
+        "pickContact": "اختر العميل الذي تخصه العينة."
+      },
+      "orderStatusOptions": {
+        "newOrder": "طلب جديد"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "تدفق",
+      "manual": "يدوي",
+      "offline": "في المتجر",
+      "platformAutomatic": "تلقائي من Meta",
+      "trigger": "مشغّل"
+    },
+    "status": {
+      "needsAttention": "تحتاج إلى انتباه",
+      "notConnected": "غير مرتبطة",
+      "ready": "تُبلّغ",
+      "setupNotFinished": "الإعداد غير مكتمل",
+      "unavailable": "غير متاحة",
+      "waiting": "بانتظار الحدث الأول"
+    },
+    "tabs": {
+      "destinations": "الوجهات",
+      "overview": "نظرة عامة",
+      "events": "الأحداث",
+      "sources": "المصادر"
+    },
+    "testMode": {
+      "turnedOff": "وضع الاختبار متوقف."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "أكمل الربط أولًا.",
+      "connect": {
+        "advanced": "متقدم: استخدام معرّف مجموعة البيانات ورمز الوصول الخاصين بي",
+        "connected": "مرتبطة.",
+        "notConfigured": "لم يُعدّ مسؤول منصتك تحويلات WhatsApp بعد. اطلب منه إكمالها.",
+        "unsupported": "لا يمكن لحسابات Instagram المرتبطة عبر تسجيل دخول Instagram إرسال التحويلات. اربط الحساب عبر Facebook بدلًا من ذلك."
+      },
+      "description": "أعدّ هذه الوجهة خطوة بخطوة.",
+      "live": {
+        "on": "مباشر: تُحتسب الأحداث لدى Meta.",
+        "testModeOn": "وضع الاختبار قيد التشغيل، لذا لا تحتسب Meta أحداثك. أوقفه للانتقال إلى الوضع المباشر."
+      },
+      "receiving": {
+        "done": "Meta تستقبل الأحداث. آخر حدث: {when}.",
+        "explain": "تُرسل الأحداث عند مطابقة قاعدة أو تشغيل تدفق. ستراها هنا بمجرد أن يستوفي أول عميل الشروط.",
+        "waiting": "بانتظار الحدث الأول"
+      },
+      "recommended": "موصى به",
+      "rules": {
+        "applied": "أُضيفت القاعدة.",
+        "apply": "تطبيق على هذه الوجهة",
+        "applyAll": "تطبيق الكل",
+        "flowNote": "يُحتسب التدفق الذي يحتوي على خطوة Meta بعد أول تشغيل له.",
+        "none": "لا توجد قواعد بعد.",
+        "off": "متوقف",
+        "on": "مفعّل",
+        "others": "قواعد تستخدمها وجهاتك الأخرى",
+        "rejected": "لا يمكن إضافة هذه القاعدة إلى هذه الوجهة.",
+        "starter": "قواعد مقترحة",
+        "usedBy": "{count, plural, one {تستخدمها # وجهات} other {تستخدمها # وجهات}}",
+        "yours": "قواعد هذه الوجهة"
+      },
+      "steps": {
+        "live": "الانتقال إلى الوضع المباشر",
+        "receiving": "الحدث الأول",
+        "testSend": "اختبار",
+        "whenToSend": "متى يُرسل"
+      },
+      "test": {
+        "changeContact": "تغيير",
+        "codeLabel": "رمز الاختبار",
+        "description": "أرسل حدثًا تجريبيًا واحدًا إلى أحداث الاختبار في Meta للتحقق من الربط. لا يُحتسب شيء.",
+        "errors": {
+          "contactNoConversation": "لا يمكن استخدام هذا العميل للاختبار: لم تتم محادثته مع هذه الوجهة بطريقة يستطيع Meta مطابقتها. اختر عميلًا آخر.",
+          "contactNotFound": "لم يتم العثور على هذا العميل.",
+          "failed": "تعذّر إرسال حدث الاختبار. حاول مرة أخرى.",
+          "sampleCustomerRequired": "اختر العميل لإجراء الاختبار.",
+          "testEventCodeInvalid": "استخدم رمز الاختبار الذي يعرضه مدير الأحداث ضمن أحداث الاختبار."
+        },
+        "getCode": "احصل على الرمز من مدير الأحداث",
+        "noContactAccess": "يمكنك الاختبار فقط مع عميل يمكنك فتحه، وليس لديك صلاحية الوصول إلى جهات الاتصال. اطلب من شخص لديه هذه الصلاحية إرسال الاختبار.",
+        "send": "إرسال الاختبار",
+        "sent": "أُرسل الاختبار. تحقق من مدير الأحداث ← أحداث الاختبار.",
+        "skip": "تخطي",
+        "channelHint": {
+          "messaging": "في Events Manager ← Test events، اختر قناة Messaging للحصول على هذا الرمز.",
+          "offline": "في Events Manager ← Test events، اختر قناة Offline للحصول على هذا الرمز.",
+          "either": "في Events Manager ← Test events، اختر قناة Messaging لعميل الدردشة أو قناة Offline لبيع داخل المتجر."
+        },
+        "needCustomer": "اختر عميلاً لإرسال الاختبار.",
+        "needCode": "أدخل رمز الاختبار لإرسال الاختبار."
+      },
+      "title": "إعداد الوجهة"
+    },
+    "bulk": {
+      "barLabel": "ربط جماعي",
+      "selected": "{count, plural, one {تم تحديد وجهة #} other {تم تحديد # وجهة}}",
+      "oneConfirmation": "تؤكد مرة واحدة فقط مع Facebook للجميع.",
+      "split": "يحتاج Messenger وInstagram إلى تأكيد Meta منفصل لكل منهما. اربط هذه أولاً ثم حدد البقية.",
+      "select": "تحديد {name}",
+      "columnLabel": "حدد للربط معاً",
+      "connectMessenger": "{count, plural, one {ربط صفحة Messenger #} other {ربط # صفحة Messenger}}",
+      "connectInstagram": "{count, plural, one {ربط حساب Instagram #} other {ربط # حساب Instagram}}",
+      "result": {
+        "title": "نتيجة الربط الجماعي",
+        "allConnected": "{count, plural, one {تم ربط وجهة #} other {تم ربط # وجهة}}",
+        "summary": "تم ربط {connected} · {failed, plural, one {# يحتاج إلى انتباه} other {# تحتاج إلى انتباه}}",
+        "failedHelp": "الوجهات التي لم ترتبط مميزة أدناه مع السبب. أعد محاولة كل واحدة على حدة.",
+        "showFailed": "عرضها",
+        "dismiss": "إغلاق",
+        "applyPrompt": "هل تريد تطبيق {rules, plural, one {القاعدة #} other {القواعد الـ #}} التي تستخدمها وجهاتك الأخرى على {destinations, plural, one {الوجهة # التي ربطتها للتو} other {الوجهات الـ # التي ربطتها للتو}}؟",
+        "preview": "معاينة القواعد",
+        "applyNote": "يتم تخطي الوجهات التي لديها قاعدة مكافئة بالفعل. لن يتم إنشاء أي شيء حتى تطبّق.",
+        "apply": "{count, plural, one {تطبيق على وجهة #} other {تطبيق على # وجهة}}",
+        "applied": "{count, plural, one {تم إنشاء قاعدة #} other {تم إنشاء # قاعدة}}",
+        "applyFailed": "{count, plural, one {# وجهة لم تقبل كل القواعد} other {# وجهة لم تقبل كل القواعد}}"
+      }
+    },
+    "edit": {
+      "title": "تعديل الوجهة"
+    },
+    "connect": {
+      "what": "يرسل الاتصال المشتريات والعملاء المحتملين من هذه المحادثات إلى Meta، فتجد إعلاناتك مشترين أكثر شبهاً بهم. يتم الاحتفاظ بسجلك وقواعدك.",
+      "confirmationFacebook": "تؤكد مرة واحدة عبر Facebook.",
+      "confirmationWhatsapp": "تؤكد في نافذة WhatsApp المنبثقة.",
+      "confirmationAny": "Messenger وInstagram: تأكيد واحد عبر Facebook. WhatsApp: نافذة WhatsApp المنبثقة."
+    },
+    "events": {
+      "sendEvent": "إرسال حدث",
+      "viewAll": "عرض الأحداث",
+      "search": "ابحث عن عميل أو هاتف أو بريد إلكتروني أو رقم طلب",
+      "searchRefused": "اكتب المزيد من اسم العميل أو بريده الإلكتروني أو هاتفه، أو رقم الطلب كاملًا.",
+      "test": "اختبار",
+      "inStoreCustomer": "عميل في المتجر",
+      "customerRemoved": "تم حذف العميل",
+      "destinationRemoved": "تم حذف الوجهة",
+      "matchedChat": "تمت المطابقة من الدردشة",
+      "matchedInStore": "بيع في المتجر أو عبر الهاتف",
+      "filteredEmpty": "لا توجد أحداث تطابق هذه المرشحات.",
+      "empty": {
+        "title": "لا توجد أحداث بعد",
+        "description": "تظهر الأحداث هنا بمجرد أن ترسل وجهة حدثًا إلى Meta أو Google."
+      },
+      "filters": {
+        "title": "المرشحات",
+        "sourceAll": "كل المصادر",
+        "eventAll": "كل الأحداث",
+        "statusAll": "كل الحالات",
+        "importChip": "استيراد واحد",
+        "removeChip": "إزالة التصفية: {name}",
+        "ruleChip": "قاعدة إرسال تلقائي واحدة"
+      },
+      "columns": {
+        "event": "الحدث",
+        "customer": "العميل",
+        "destination": "الوجهة",
+        "source": "المصدر",
+        "status": "الحالة",
+        "time": "الوقت"
+      },
+      "status": {
+        "queued": "جارٍ الإرسال",
+        "sent": "تم الإرسال",
+        "failed": "فشل",
+        "skipped": "تم التخطي"
+      },
+      "googleStatus": {
+        "queued": "في انتظار الإرسال",
+        "processing": "Google يعالجه",
+        "sent": "استلمه Google",
+        "failed": "لم يقبله Google"
+      },
+      "failure": {
+        "notConnected": "الوجهة غير متصلة، لذا لم يُرسل شيء. أعد ربطها.",
+        "noClickId": "لا توجد نقرة إعلان أو بيانات اتصال لمطابقة هذا العميل، لذا لم يُرسل شيء.",
+        "outcomeUnknown": "لم ترد Meta في الوقت المناسب وقد تكون استلمته بالفعل. تحقق من مدير الأحداث قبل إعادة الإرسال.",
+        "expired": "قديم جدًا: المنصة تقبل الأحداث الحديثة فقط.",
+        "deliveryFailed": "لم تقبل المنصة الحدث. حاول مرة أخرى أو تحقق من الوجهة.",
+        "regionNotAllowed": "هذا العميل في منطقة لا يمكن إرسال الحدث إليها.",
+        "noAccount": "لم يتم إعداد حساب Google Ads لاستلامه."
+      },
+      "actions": {
+        "retried": "جارٍ إعادة المحاولة. ستتحدث الحالة بعد لحظات.",
+        "resend": "إرسال كحدث جديد",
+        "resendConfirm": "إرسال كحدث جديد",
+        "resendWarning": "قد تحتسب Meta تحويلًا إضافيًا. استخدمه فقط إذا كرر العميل الفعل حقًا.",
+        "resent": "تمت إضافة حدث جديد إلى قائمة الانتظار.",
+        "refusals": {
+          "notFound": "هذا الحدث لم يعد موجودًا.",
+          "notRetryable": "لا يمكن إعادة محاولة هذا الحدث الآن. حدّث الصفحة وحاول مرة أخرى.",
+          "orderEventSentAgain": "أُعيد إرسال حدث هذا الطلب بواسطة حدث أحدث، لذلك يبقى هذا الحدث في السجل فقط.",
+          "resentAsCopy": "تمت إعادة إرسال هذا الحدث بالفعل كحدث جديد، لذا لا يمكن إعادة محاولته. افتح النسخة من الجدول الزمني للحدث.",
+          "stillSending": "ما زال هذا الحدث قيد الإرسال.",
+          "testEvent": "لا يمكن إعادة إرسال حدث تجريبي.",
+          "tooOld": "لم تعد Meta تقبل حدثًا بهذا القدم.",
+          "contactNotAccessible": "ليس لديك وصول إلى عميل هذا الحدث، لذلك لا يمكنك إعادة المحاولة أو إعادة الإرسال. اطلب من مسؤول مساحة العمل منحك الوصول إلى جهات الاتصال.",
+          "assignedContactsOnly": "لا يمكن للأعضاء المقيّدين بجهات الاتصال المعيّنة لهم إعادة إرسال أحداث المتجر."
+        }
+      },
+      "detail": {
+        "receivedMeta": "ما استلمته Meta",
+        "receivedGoogle": "ما استلمه Google",
+        "value": "القيمة",
+        "order": "الطلب",
+        "openOrder": "عرض الطلب",
+        "happened": "وقت الحدوث",
+        "matchedAs": "تمت المطابقة عبر",
+        "name": "الاسم",
+        "origin": "مصدره",
+        "from": "التفاصيل",
+        "openFlow": "فتح التدفق",
+        "destination": "الوجهة",
+        "timeline": {
+          "title": "الجدول الزمني",
+          "created": "تم إنشاء الحدث",
+          "attempts": "{count, plural, one {# محاولة} other {# محاولات}}",
+          "resentFrom": "أُعيد إرساله من حدث سابق",
+          "resentAs": "أُعيد إرساله باسم {id}"
+        },
+        "technical": {
+          "eventName": "اسم حدث Meta",
+          "eventId": "معرّف الحدث",
+          "destinationKey": "مفتاح الوجهة",
+          "attempts": "المحاولات",
+          "errorCode": "الخطأ المحفوظ"
+        },
+        "testNotice": "كان هذا إرسالًا تجريبيًا لذا لا يُحتسب. إذا لم تقصد إرسال اختبارات، فتحقق من وضع الاختبار في الوجهة.",
+        "checkTestMode": "تحقق من وضع الاختبار",
+        "importRow": "الصف {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "المنتجات",
+        "matchedByChat": "الدردشة",
+        "matchedByInStore": "الهاتف أو البريد الإلكتروني"
+      }
+    },
+    "send": {
+      "stepOf": "الخطوة {step} من {total}: {name}",
+      "steps": {
+        "customer": "العميل والوجهة",
+        "what": "ماذا حدث",
+        "review": "مراجعة وإرسال"
+      },
+      "close": "إغلاق",
+      "customer": {
+        "kind": "نوع العميل",
+        "chat": "عميل الدردشة",
+        "chatHelp": "ابحث عن عميل تحدث معك. يمر الحدث عبر آخر محادثة له.",
+        "inStoreHelp": "لعميل لم يتحدث معك. اختر الوجهة وأدخل هاتفًا أو بريدًا إلكترونيًا.",
+        "destination": "الوجهة",
+        "phone": "الهاتف",
+        "email": "البريد الإلكتروني",
+        "hashed": "يتم تشفير الهاتف والبريد الإلكتروني (تجزئة) قبل مغادرتهما ChatbotX.",
+        "noConversation": "ليس لدى هذا العميل محادثة بعد، لذا لا يوجد مسار للإرسال.",
+        "otherDestination": "يتحدث هذا العميل مع وجهة مختلفة عن التي فتحت منها هذا.",
+        "notConnected": "هذه الوجهة غير متصلة، ولا يمكنها إرسال الأحداث بعد.",
+        "loadFailed": "تعذّر تحميل محادثة هذا العميل.",
+        "destinationPlaceholder": "اختر الوجهة",
+        "destinationReady": "متصل وجاهز للإرسال",
+        "phoneInvalid": "أدخل رقم هاتف صالحًا مع رمز الدولة، مثل ‎+14155550123.",
+        "emailInvalid": "أدخل عنوان بريد إلكتروني صالحًا."
+      },
+      "what": {
+        "other": "أخرى",
+        "customName": "اسم الحدث",
+        "pickOrder": "اختر أحد طلبات العميل",
+        "fromOrder": "القيمة والمنتجات من الطلب رقم {number}.",
+        "currency": "العملة",
+        "leadIdentifier": "تطابق Meta العميل المحتمل عبر هاتفه أو بريده الإلكتروني: أدخل واحدًا على الأقل.",
+        "when": "متى حدث",
+        "whenHelp": "اتركه فارغًا للوقت الحالي. تقبل Meta مبيعات المتجر حتى {days} أيام مضت.",
+        "chatWindow": "اتركه فارغًا لاستخدام الوقت الحالي (أو وقت حالة الطلب عند اختيار طلب). تقبل Meta أحداث الدردشة التي لا يزيد عمرها عن {days} أيام.",
+        "moreDetails": "مزيد من التفاصيل لـ Meta",
+        "actionSource": "ستستلمه Meta على أنه: {source}.",
+        "orderNumber": "رقم الطلب (اختياري)",
+        "orderNumberHelp": "يملأ القيمة والمنتجات من أحد طلباتك.",
+        "ordersFailed": "تعذّر تحميل طلبات العميل.",
+        "currencyPlaceholder": "اختر العملة"
+      },
+      "review": {
+        "destination": "الوجهة",
+        "when": "متى",
+        "checking": "جارٍ التحقق من إمكانية الإرسال…",
+        "ready": "جاهز للإرسال.",
+        "notReady": "لا يمكن إرسال هذا بعد:",
+        "checkAgain": "تحقق مرة أخرى",
+        "testCode": "رمز الاختبار (من مدير أحداث Meta)",
+        "sendTest": "إرسال اختبار",
+        "testHelp": "يرسل الاختبار هذا الحدث نفسه إلى أحداث الاختبار في Meta فقط ولا يُحتسب. يُستخدم الرمز مرة واحدة ولا يُحفظ أبدًا.",
+        "whenNow": "الآن",
+        "whenFromOrder": "عندما وصل الطلب إلى هذه الحالة"
+      },
+      "result": {
+        "sent": "تم الإرسال إلى Meta.",
+        "testSent": "تم إرسال الاختبار. ابحث عنه ضمن أحداث الاختبار في مدير الأحداث.",
+        "replayed": "تم إرسال هذا الحدث من قبل، لذا لم يُرسل شيء جديد.",
+        "alreadySent": "تم إرسال حدث هذا الطلب إلى هذه الوجهة من قبل، لذا لم يُرسل شيء جديد.",
+        "queued": "في قائمة الانتظار. سيُرسل إلى Meta بعد قليل.",
+        "viewEvent": "عرض الحدث"
+      },
+      "refusals": {
+        "channelUnsupported": "لا يمكن لهذه الوجهة إرسال أحداث لهذا النوع من العملاء.",
+        "currencyInvalid": "اختر عملة صالحة.",
+        "destinationChanged": "أصبحت أحدث محادثة لهذا العميل على وجهة مختلفة. أغلق هذه النافذة وابدأ من جديد.",
+        "eventInFuture": "لا يمكن أن يكون الوقت في المستقبل.",
+        "eventTooOld": "لم تعد Meta تقبل حدثًا بهذا القدم. اختر وقتًا أحدث.",
+        "identifierInvalid": "رقم الهاتف أو البريد الإلكتروني غير صالح.",
+        "orderNotFound": "لم يتم العثور على هذا الطلب.",
+        "rateLimited": "عدد كبير جدًا من عمليات الإرسال في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.",
+        "testEventFailed": "لم تقبل Meta الحدث التجريبي. تحقق من رمز الاختبار وحاول مرة أخرى.",
+        "valueInvalid": "أدخل قيمة أكبر من صفر.",
+        "orderNumberNotAllowed": "ليس لديك صلاحية الوصول إلى الطلبات، لذا لا يمكن الإبلاغ عن طلب. اطلب من مسؤول، أو أدخل القيمة بنفسك.",
+        "noClickId": "لا يمكن الإرسال: هذا العميل لم يأتِ من إعلان وليس لديه هاتف أو بريد إلكتروني للمطابقة."
+      }
+    },
+    "sources": {
+      "imports": "عمليات الاستيراد",
+      "other": "يدوي والتدفقات والمشغّلات",
+      "settings": "الإعدادات"
+    },
+    "autoSend": {
+      "title": "الإرسال التلقائي",
+      "eligibility": "يُرسل تلقائيًا فقط عندما يأتي هذا العميل من إعلان على Meta.",
+      "allDestinations": "كل الوجهات",
+      "filterLabel": "عرض قواعد",
+      "filteredEmpty": "لا توجد قواعد لهذه الوجهة بعد",
+      "empty": {
+        "title": "لا توجد قواعد للإرسال التلقائي بعد",
+        "description": "تُبلّغ القاعدة Meta بالتحويل تلقائيًا، مثلًا عند دفع طلب. أضف قاعدتك الأولى للبدء."
+      },
+      "toggle": "تفعيل القاعدة أو إيقافها",
+      "menu": "إجراءات القاعدة",
+      "edit": "تعديل القاعدة",
+      "test": "إرسال اختبار",
+      "deleteTitle": "حذف هذه القاعدة؟",
+      "deleteWarning": "تبقى الأحداث المرسلة. لا يمكن التراجع عن هذا.",
+      "deleted": "تم حذف القاعدة",
+      "statsTitle": "نتائج القاعدة",
+      "sent": "{count, plural, one {أُرسل # حدث} other {أُرسل # حدث}} خلال 30 يومًا",
+      "skipped": "{count, plural, one {تم تخطي # حدث} other {تم تخطي # حدث}}",
+      "skippedWithReason": "تم تخطي {count}: {reason}",
+      "failed": "فشل {count}",
+      "lastSent": "آخر إرسال {when}",
+      "neverSent": "لم يُرسل شيء خلال 30 يومًا",
+      "editedBy": "آخر تعديل بواسطة {name}",
+      "editedByApi": "آخر تعديل بواسطة API",
+      "editedByUnknown": "آخر تعديل بواسطة —"
+    },
+    "imports": {
+      "description": "أبلغ عن مبيعات أو عملاء محتملين سابقين من جدول بيانات. يصبح كل صف حدثًا واحدًا.",
+      "new": "استيراد جديد",
+      "details": "التفاصيل",
+      "page": "صفحة {page} من {total}",
+      "progress": "{processed} / {total} صف",
+      "started": "بدأ الاستيراد. تابعه من القائمة.",
+      "start": "بدء الاستيراد",
+      "previewButton": "معاينة",
+      "empty": {
+        "title": "لا توجد عمليات استيراد بعد",
+        "description": "ارفع ملف CSV أو Excel بمبيعاتك لإرسالها إلى Meta. سترى معاينة أولًا، ولن يُرسل شيء حتى تبدأ."
+      },
+      "steps": {
+        "file": "الملف",
+        "map": "الأعمدة",
+        "preview": "معاينة"
+      },
+      "blockers": {
+        "destinationBusy": "ما زال استيراد إلى هذه الوجهة قيد التنفيذ. انتظر حتى ينتهي أو أوقفه.",
+        "workspaceBusy": "هناك ثلاث عمليات استيراد قيد التنفيذ بالفعل. انتظر حتى تنتهي إحداها أو أوقفها."
+      },
+      "status": {
+        "pending": "قيد الانتظار",
+        "processing": "قيد التنفيذ",
+        "completed": "تم",
+        "failed": "فشل",
+        "cancelled": "تم الإيقاف"
+      },
+      "file": {
+        "destination": "إرسال الأحداث إلى",
+        "title": "ملفك",
+        "change": "استخدام ملف آخر",
+        "uploadFailed": "تعذّر رفع الملف. حاول مرة أخرى.",
+        "limit": "{format}: حتى {rows} صف و{size} ميغابايت",
+        "tooManyRows": "يحتوي الملف على أكثر من {rows} صف."
+      },
+      "fields": {
+        "eventTime": "وقت الحدوث",
+        "eventName": "الحدث",
+        "phone": "رقم الهاتف",
+        "email": "البريد الإلكتروني",
+        "psid": "معرّف العميل على القناة",
+        "value": "المبلغ",
+        "orderNumber": "رقم طلب المتجر",
+        "orderId": "معرّف طلبك",
+        "eventId": "معرّف الحدث"
+      },
+      "fieldHints": {
+        "eventTime": "تاريخ ووقت البيع أو العميل المحتمل.",
+        "eventName": "مثل purchase أو lead.",
+        "customer": "يُستخدم للعثور على العميل. يلزم واحد منها: الهاتف أو البريد أو معرّف العميل.",
+        "psid": "يطابق العملاء الذين تحادثوا مع هذه الوجهة.",
+        "value": "قيمة عملية البيع.",
+        "currency": "اتركه فارغًا لاستخدام عملة المتجر.",
+        "orderNumber": "اختياري. الرقم الظاهر في قائمة طلباتك: يؤخذ منه مبلغ الطلب ومنتجاته ووقته.",
+        "orderId": "اختياري. أي معرّف خاص بك للطلب.",
+        "eventId": "اختياري. يتيح لك رفع الملف نفسه مرة أخرى دون الإرسال مرتين."
+      },
+      "map": {
+        "description": "حدّد أي عمود في ملفك يمثل ماذا. الأعمدة ذات الأسماء المعروفة مختارة مسبقًا.",
+        "noColumn": "غير موجود في ملفي",
+        "defaultEvent": "الحدث لكل الصفوف",
+        "defaultEventHint": "ليس في ملفك عمود للحدث، لذا يُرسل كل صف على أنه هذا الحدث.",
+        "defaultCurrency": "العملة للصفوف التي بلا عملة",
+        "storeCurrency": "عملة المتجر",
+        "allowDuplicates": "إرسال الصفوف التي بلا معرّف حدث أو معرّف طلب",
+        "allowDuplicatesHint": "رفع الملف نفسه مرة أخرى سيرسل هذه الصفوف مرتين.",
+        "timezone": "تُقرأ الأوقات التي بلا منطقة زمنية حسب المنطقة الزمنية لمساحة عملك.",
+        "issues": {
+          "customer": "اختر عمودًا يحتوي على هاتف العميل أو بريده الإلكتروني أو معرّفه.",
+          "time": "اختر عمودًا يحتوي على الوقت، أو رقم طلب المتجر.",
+          "event": "اختر عمودًا للحدث، أو اكتب حدثًا واحدًا لكل الصفوف."
+        },
+        "chooseEvent": "اختر حدثًا"
+      },
+      "preview": {
+        "title": "معاينة",
+        "badge": "معاينة",
+        "checking": "جارٍ فحص ملفك...",
+        "failed": "تعذّر إكمال المعاينة.",
+        "summary": "تمت قراءة {total} صف. سيُرسل منها {sent}.",
+        "inStoreNote": "الصفوف التي تحتوي على رقم هاتف أو بريد إلكتروني لا يطابق عميل دردشة ستُرسل كمبيعات في المتجر.",
+        "nothingSent": "كانت هذه معاينة: لم يُحفظ شيء ولم يُرسل.",
+        "nothingToSend": "لا يمكن إرسال أي صف من هذا الملف."
+      },
+      "reasons": {
+        "matched": "أُرسل إلى عميل في المحادثات",
+        "offline": "أُرسل كبيع من المتجر",
+        "duplicate": "أُرسل بالفعل",
+        "expired": "قديم جدًا بالنسبة إلى Meta",
+        "identityNotFound": "لا يوجد عميل مطابق",
+        "orderNotFound": "رقم الطلب غير موجود",
+        "invalid": "صف غير صالح",
+        "wouldMatch": "سيتم إرساله إلى عميل دردشة",
+        "wouldOffline": "سيتم إرساله كبيع في المتجر"
+      },
+      "errors": {
+        "title": "{count, plural, one {أول # صف تعذّر استخدامها} other {أول # صف تعذّر استخدامها}}",
+        "row": "الصف {row}",
+        "file": "الملف",
+        "titlePartial": "أول {shown} من {total} صفًا تعذّر استخدامها"
+      },
+      "detail": {
+        "byReason": "ما حدث للصفوف",
+        "inStoreNote": "الصف الذي فيه هاتف أو بريد بلا عميل مطابق في المحادثات يُرسل كبيع من المتجر بدلًا من استبعاده.",
+        "downloadErrors": "تنزيل هذه الصفوف ({count})",
+        "viewEvents": "عرض أحداث هذا الاستيراد",
+        "errorsLimited": "يعرض الملف أول {shown} من {total} صفًا تعذّر استخدامها."
+      },
+      "stop": {
+        "stopping": "جارٍ الإيقاف...",
+        "title": "إيقاف هذا الاستيراد؟",
+        "warning": "الصفوف المرسلة بالفعل تبقى مرسلة؛ ولن تُعالج الصفوف المتبقية.",
+        "confirm": "إيقاف الاستيراد",
+        "done": "سيتوقف الاستيراد.",
+        "previewDone": "ستتوقف المعاينة."
+      },
+      "outcome": {
+        "sent": "تم إرسال {count}",
+        "wouldSend": "سيتم إرسال {count}",
+        "skipped": "تم تخطي {count}",
+        "failed": "فشل {count}",
+        "wouldSkip": "{count} سيتم تخطيها",
+        "wouldFail": "{count} ستفشل"
+      },
+      "sample": {
+        "title": "اختبار بصف واحد",
+        "description": "يرسل صفًا واحدًا من ملفك (أول صف يمكن استيراده من بين أول {scanned} صفًا) إلى أحداث الاختبار في Meta باستخدام رمز الاختبار. لا يُحفظ شيء ولا يُحتسب كتحويل حقيقي.",
+        "button": "إرسال صف عيّنة واحد كاختبار",
+        "sent": "تم إرسال الصف {row} إلى أحداث الاختبار بصفته {event} ({matched}).",
+        "rowRefused": "تعذّر إرسال أي صف من أول {scanned} صفًا. الصف {row}: {reason}",
+        "matchedChat": "عميل دردشة",
+        "matchedInStore": "عملية بيع في المتجر",
+        "refusals": {
+          "fileNotFound": "لم يتم العثور على الملف. ارفعه مرة أخرى.",
+          "fileTypeInvalid": "هذا الملف ليس ملف استيراد صالحًا.",
+          "fileHasNoRows": "لا يحتوي الملف على صف بيانات للاختبار.",
+          "sampleRowNotFound": "لا يحتوي الملف على هذا الصف للاختبار.",
+          "columnMapInvalid": "اختر أولًا أعمدة العميل والوقت والحدث.",
+          "timezoneInvalid": "المنطقة الزمنية غير صالحة.",
+          "sampleRowRefused": "تعذّر إرسال أي صف من أول {scanned} صفًا."
+        }
+      },
+      "failures": {
+        "noDestination": "ليس للاستيراد وجهة.",
+        "destinationGone": "الوجهة لم تعد موجودة.",
+        "destinationNotConnected": "واجهة Conversions API غير متصلة بهذه الوجهة.",
+        "importFailed": "فشل الاستيراد. حاول مرة أخرى أو تواصل مع الدعم.",
+        "importTooManyRows": "يحتوي الملف على صفوف أكثر مما يقبله استيراد واحد فتوقف عند الحد. لم يُستورد أي شيء بعد الحد؛ قسّم الملف واستورد الباقي."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "لا يوجد في هذا الصف هاتف أو بريد إلكتروني أو معرّف عميل.",
+        "rowOrderNumberInvalid": "يجب أن يكون رقم الطلب عددًا صحيحًا مثل 1042.",
+        "rowEventTimeInvalid": "الوقت مفقود أو ليس تاريخًا. استخدم صيغة مثل 2026-11-20 14:30.",
+        "rowEventNameMissing": "ليس لهذا الصف حدث.",
+        "rowEventTimeUnknown": "ليس لهذا الصف وقت، وليس للطلب وقت لهذا الحدث.",
+        "rowRepeatedInFile": "الحدث نفسه ظهر سابقًا في هذا الملف.",
+        "rowOrderRepeatedInFile": "حدث هذا الطلب ظهر سابقًا في هذا الملف.",
+        "rowIdTooLong": "معرّف الحدث أو معرّف الطلب أطول من 1000 حرف.",
+        "customerRequired": "لا يوجد عميل للمطابقة في هذا الصف.",
+        "customerAlreadyHashed": "يبدو أن الهاتف أو البريد مشفّر بالفعل. استخدم القيمة الأصلية.",
+        "customerNotIdentifiable": "لم يتطابق أي عميل دردشة ولا يوجد هاتف أو بريد صالح للاستخدام.",
+        "emailInvalid": "البريد الإلكتروني غير صالح.",
+        "phoneInvalid": "رقم الهاتف غير صالح.",
+        "eventNotAvailable": "لا يمكن إرسال هذا الحدث لهذا النوع من العملاء.",
+        "customNameRequired": "الحدث المخصص يحتاج إلى اسم.",
+        "eventTooOld": "قديم جدًا: لم تعد Meta تقبل هذا الحدث.",
+        "eventInFuture": "الوقت في المستقبل.",
+        "valueInvalid": "المبلغ مفقود أو غير صالح.",
+        "currencyInvalid": "العملة غير صالحة.",
+        "orderIdInvalid": "معرّف الطلب غير صالح.",
+        "eventIdentityRequired": "أضف عمود معرّف الحدث أو معرّف الطلب، أو اسمح بالتكرار.",
+        "orderNotFound": "رقم الطلب هذا غير موجود في متجرك.",
+        "idempotencyConflict": "تم استيراد هذا الحدث من قبل ببيانات مختلفة.",
+        "orderEventAlreadySent": "تم إرسال حدث هذا الطلب من قبل."
+      },
+      "groups": {
+        "needsEventId": "يحتاج إلى معرّف حدث أو معرّف طلب",
+        "invalidContact": "بريد إلكتروني أو رقم هاتف غير صالح",
+        "invalidTime": "وقت مفقود أو غير صالح"
+      }
+    },
+    "otherSources": {
+      "description": "طرق أخرى تصل بها الأحداث إلى Meta. لا تحتاج إلى قاعدة هنا.",
+      "sentLately": "أُرسلت خلال {days} يومًا",
+      "manual": "أرسل حدثًا من الأحداث، أو من محادثة العميل، لبيع تريد الإبلاغ عنه بنفسك.",
+      "flow": "أضف خطوة Meta إلى تدفق. يُرسل الحدث عندما يصل العميل إلى هذه الخطوة.",
+      "trigger": "أضف إجراء Meta إلى مشغّل. يُرسل الحدث كلما عمل المشغّل."
+    },
+    "settings": {
+      "title": "إعدادات التحويل",
+      "description": "اختر كيف يُحتسب الطلب عندما تكون هناك أكثر من طريقة للإبلاغ عنه.",
+      "saved": "تم حفظ الإعداد",
+      "oncePerOrder": {
+        "title": "مرة واحدة لكل طلب",
+        "help": "يُبلَّغ عن كل حدث طلب، مثل الشحن، مرة واحدة فقط مهما كانت طريقة إرساله. الأفضل لتجنب احتساب البيع مرتين."
+      },
+      "perSource": {
+        "title": "مرة واحدة لكل طريقة إرسال",
+        "help": "الإرسال التلقائي والإرسال اليدوي والاستيراد، كلٌّ منها يُبلّغ عن الطلب بمفرده، لذا قد يُحتسب الطلب الواحد أكثر من مرة."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "مزامنة كتالوج ميتا",
     "connect": "ربط ميتا",
@@ -9133,6 +9911,7 @@
       "saveFailed": "تعذّر الحفظ. يُرجى المحاولة مرة أخرى.",
       "datasetRequired": "احفظ معرف Dataset قبل إضافة رمز وصول.",
       "invalidToken": "تعذّر على هذا الرمز الوصول إلى Dataset.",
+      "customConnectionRateLimited": "محاولات كثيرة جدًا لربط مجموعة البيانات. انتظر دقيقة ثم حاول مرة أخرى.",
       "whatsappNotFound": "لم يتم العثور على اتصال WhatsApp.",
       "testEventCodeRequired": "احفظ رمز حدث اختبار قبل إرسال حدث اختبار.",
       "invalidTestEventCode": "يجب ألا يحتوي رمز حدث الاختبار إلا على أحرف وأرقام وشرطات أو شرطات سفلية (بحد أقصى 64).",
@@ -9140,7 +9919,9 @@
       "capiDisconnected": "تم قطع اتصال Meta CAPI لهذه القناة. أعد الاتصال قبل إرسال حدث اختبار.",
       "appNotConfigured": "لم يتم إعداد تطبيق Meta لهذه القناة بعد.",
       "capiNotConfigured": "لم يتم إعداد اتصال Conversions API. اطلب من المسؤول تعيين معرّف تكوين Conversions API.",
-      "wabaMismatch": "حساب WhatsApp Business المصرّح به ليس الحساب الذي ينتمي إليه هذا الرقم. يرجى الربط بالحساب نفسه."
+      "wabaMismatch": "حساب WhatsApp Business المصرّح به ليس الحساب الذي ينتمي إليه هذا الرقم. يرجى الربط بالحساب نفسه.",
+      "bulkMixedChannels": "يحتاج Messenger وInstagram إلى تأكيد Meta منفصل لكل منهما. حدد وجهات من قناة واحدة.",
+      "bulkTooMany": "يمكنك ربط ما يصل إلى {max} وجهة دفعة واحدة."
     },
     "fields": {
       "eventType": {
@@ -9279,7 +10060,8 @@
       "messagingIdPlaceholder": "الصق القيمة النموذجية من Meta",
       "messagingIdHint": "أحرف وأرقام وشرطات وشرطات سفلية فقط (بحد أقصى 512).",
       "cancel": "إلغاء",
-      "confirmSend": "إرسال"
+      "confirmSend": "إرسال",
+      "confirmOnDescription": "لن تُحتسب أحداث هذه الوجهة حتى تُطفئ وضع الاختبار."
     },
     "connect": {
       "button": "ربط Conversions API",
@@ -9309,9 +10091,9 @@
       "identifierLabel": "البريد الإلكتروني أو الهاتف",
       "currencyLabel": "العملة",
       "testMode": "وضع الاختبار مفعّل: تذهب الأحداث إلى Events Manager ← أحداث الاختبار وليس إلى إعلاناتك.",
+      "noPermission": "تحتاج إلى صلاحية التحويلات لإرسال الإشارات. اطلب من مشرف مساحة العمل تفعيلها لك.",
       "loadFailed": "تعذّر تحميل حالة Conversions API.",
       "sendFailed": "تعذّر إرسال الإشارة. حاول مرة أخرى.",
-      "openAdsTab": "فتح إعدادات الإعلانات",
       "openErrorLog": "فتح سجل الأخطاء",
       "support": {
         "unsupportedChannel": "قناة هذه المحادثة لا تدعم إشارات Meta Conversions API.",
@@ -9349,6 +10131,11 @@
         "phoneInvalid": "رقم الهاتف غير صالح لبلد مساحة العمل هذه.",
         "idempotencyKeyConflict": "تم استخدام هذا الطلب لإشارة أخرى. غيّر أحد الحقول وحاول مرة أخرى."
       }
+    },
+    "summary": {
+      "managed": "تتم إدارة إعدادات Conversions API في قسم Conversions.",
+      "manage": "الإدارة في Conversions",
+      "noAccess": "تحتاج إلى صلاحية Conversions لإدارة هذه الإعدادات."
     }
   },
   "googleAds": {

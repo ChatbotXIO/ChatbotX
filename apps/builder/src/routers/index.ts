@@ -62,6 +62,11 @@ export const router = {
       default: m.broadcastAPIs,
     })),
   ),
+  conversionsAPI: lazy(() =>
+    import("@/features/conversions/api").then((m) => ({
+      default: m.conversionsAPI,
+    })),
+  ),
   conversationsAPI: lazy(() =>
     import("@/features/conversations/api").then((m) => ({
       default: m.conversationsAPI,

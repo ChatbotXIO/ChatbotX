@@ -3,6 +3,7 @@ import { metaCapiEventChannelSchema } from "@chatbotx.io/database/schema"
 import type { SendMetaCapiEventSchema } from "@chatbotx.io/flow-config"
 import { resolveContactVariablesDeep } from "@chatbotx.io/variables"
 import { logger } from "../../../lib/logger"
+import { isDurableFlowExecutionKey } from "../../flow-execution-key"
 import type { ExecuteStepProps } from "../flow-utils"
 import type { ExecuteStepResult } from "../step"
 import { enqueueCapiEvent } from "./capi-input-error"
@@ -11,7 +12,16 @@ import { sanitizeCapiError } from "./sanitize-capi-error"
 export async function handleSendMetaCapiEventStep(
   props: ExecuteStepProps<SendMetaCapiEventSchema>,
 ): Promise<ExecuteStepResult> {
-  const { contactInbox, conversation, step, sentByUserId } = props
+  const {
+    contactInbox,
+    conversation,
+    step,
+    sentByUserId,
+    flowExecutionKey,
+    nodeVisits,
+    scheduledAt,
+    targetNodeId,
+  } = props
 
   try {
     const capiChannel = metaCapiEventChannelSchema.safeParse(
@@ -53,6 +63,14 @@ export async function handleSendMetaCapiEventStep(
           contactInboxId: contactInbox.id,
           channel,
           actionSource: step.actionSource,
+          frequency: step.frequency,
+          // A retried job reuses its execution key and a loop's visit count rides
+          // the payload, so a replay never sends twice while a second pass of the
+          // same step (a state branch back into its node) is its own occurrence.
+          occurrenceKey: isDurableFlowExecutionKey(flowExecutionKey)
+            ? `${flowExecutionKey}:v${nodeVisits?.[targetNodeId ?? ""] ?? 1}`
+            : undefined,
+          scheduledAt,
         }),
         eventName: step.eventName,
         actionSource: step.actionSource,

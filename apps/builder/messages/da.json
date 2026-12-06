@@ -161,7 +161,8 @@
     "editSchedule": "Rediger tidsplan"
   },
   "errors": {
-    "superAdminRequired": "Du skal være super admin for arbejdsområdet for at gøre dette."
+    "superAdminRequired": "Du skal være super admin for arbejdsområdet for at gøre dette.",
+    "permissionRequired": "Du har ikke tilladelse til at gøre dette."
   },
   "inboxTranslation": {
     "settings": {
@@ -2335,7 +2336,13 @@
       "onlyAssignedContacts": "Kun Tildelt Kontakter",
       "emailAndPhone": "E-mail og Telefon",
       "broadcast": "Broadcast",
-      "ecommerce": "Ecommerce"
+      "ecommerce": "Ecommerce",
+      "triggers": "Udløsere",
+      "webhooks": "Webhooks",
+      "conversions": "Conversions",
+      "triggersDescription": "Opret, rediger og slet udløsere.",
+      "webhooksDescription": "Opret, rediger og slet webhooks.",
+      "conversionsDescription": "Send, importér og automatisér konverteringer til annonceplatforme. Medlemmer med Analyse kan også se dem."
     },
     "member": {
       "label": "Member"
@@ -2595,6 +2602,7 @@
       "fileTooLarge": "Den fil exceeds den {size} MB grænse.",
       "unsupportedFileType": "Denne fil type er ikke supported.",
       "unableToReadHeaders": "Unable til read den importér headers.",
+      "tooManyRows": "Filen har mere end {rows} rækker.",
       "uploadError": "Den fil could ikke be uploaded.",
       "histories": {
         "title": "Importér historik",
@@ -3855,80 +3863,6 @@
         "cta": "Forbind WhatsApp-konto"
       }
     },
-    "conversionEvents": {
-      "title": "Konverteringshændelser",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Administrer annoncekonti",
-      "export": "Eksportér",
-      "selectAll": "Vælg alle",
-      "whatsappAsset": "WhatsApp-aktiv",
-      "selectWhatsappAsset": "Vælg WhatsApp-aktiv",
-      "selectIntegration": "Integration",
-      "selectIntegrationPlaceholder": "Vælg integration",
-      "noIntegrationsConnected": "Ingen tilsluttede integrationer for denne kanal endnu.",
-      "connectIntegration": "Tilslut en kanal",
-      "templates": "Skabeloner",
-      "selectTemplates": "Vælg skabeloner",
-      "noTemplates": "Ingen godkendte skabeloner fundet.",
-      "existingRules": "Eksisterende regler",
-      "noRules": "Ingen konverteringsregler for dette WhatsApp-aktiv endnu.",
-      "noRulesGeneric": "Ingen konverteringsregler for denne integration endnu.",
-      "toggleRule": "Aktivér eller deaktivér regel",
-      "deleteRule": "Slet regel",
-      "qualifyingTemplateMessageSent": "Kvalificerende skabelonbesked er sendt",
-      "qualifyingFirstReply": "Kontakt sender sin første besked",
-      "qualifyingAnyReply": "Kontakt sender en besked",
-      "when": "Når",
-      "whenOptions": {
-        "templateSent": "Kvalificerende skabelonbesked er sendt",
-        "tagApplied": "Kontakt bliver tagget",
-        "keywordMatched": "Kontaktens besked matcher en nøgleordsregel",
-        "contactReplied": "Kontakt sender en besked"
-      },
-      "tags": "Tags",
-      "selectTags": "Vælg tags",
-      "noTags": "Ingen tags fundet.",
-      "untitledKeywordRule": "(navnløs nøgleordsregel)",
-      "keywordRules": "Nøgleordsregler",
-      "selectKeywordRules": "Vælg nøgleordsregler",
-      "noKeywordRules": "Ingen indgående nøgleordsregler fundet.",
-      "replyOptions": "Svarindstillinger",
-      "firstReplyOnly": "Kun den første besked",
-      "dedupeNote": "Højst 1 hændelse pr. dag pr. samtale pr. regel.",
-      "dealWon": "Deal vundet",
-      "eventTypeLead": "Lead",
-      "eventTypePurchase": "Køb",
-      "messages": {
-        "ruleSaved": "Konverteringsregel gemt",
-        "ruleUpdated": "Konverteringsregel opdateret",
-        "ruleDeleted": "Konverteringsregel slettet"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Side 1",
-        "page2": "Side 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Spor kvalificerede leads",
-        "question": "På hvilket tidspunkt i samtalen vil du kvalificere en kontakt som lead?",
-        "when": "Når",
-        "then": "Marker derefter CTWA-lead som",
-        "thenGeneric": "Marker derefter lead som"
-      },
-      "trackPurchases": {
-        "title": "Spor køb",
-        "question": "Hvilken skabelon bekræfter et køb?",
-        "when": "Når",
-        "then": "Så",
-        "noValueNote": "Et regelbaseret køb registrerer en Køb-konvertering uden en ordreværdi — det tæller med i køb, men tilføjer 0 til omsætningen. Ordreværdi registreres kun af Meta Automatiske hændelser.",
-        "questionGeneric": "På hvilket tidspunkt i samtalen vil du registrere et køb?"
-      }
-    },
     "analytics": {
       "title": "Annonceanalyse",
       "funnelOverview": "Trakteoverblik",
@@ -4015,6 +3949,27 @@
         "channel": "Kanal"
       },
       "empty": "Ingen data endnu. Forbind en annoncekonto, og begynd at spore konverteringer."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integration",
+      "templates": "Skabeloner",
+      "selectTemplates": "Vælg skabeloner",
+      "noTemplates": "Ingen godkendte skabeloner fundet.",
+      "tags": "Tags",
+      "selectTags": "Vælg tags",
+      "noTags": "Ingen tags fundet.",
+      "keywordRules": "Nøgleordsregler",
+      "selectKeywordRules": "Vælg nøgleordsregler",
+      "noKeywordRules": "Ingen indgående nøgleordsregler fundet.",
+      "replyOptions": "Svarindstillinger",
+      "firstReplyOnly": "Kun den første besked",
+      "dedupeNote": "Højst 1 hændelse pr. dag pr. samtale pr. regel."
     }
   },
   "googleSheets": {
@@ -8664,6 +8619,829 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Konverteringsbegivenheder",
+      "eventId": "Begivenheds-ID",
+      "eventName": "Begivenhed",
+      "eventTime": "Tidspunkt for begivenhed",
+      "psid": "PSID",
+      "phone": "Telefon",
+      "email": "E-mail",
+      "orderId": "Ordre-ID",
+      "orderNumber": "Butikkens ordrenummer",
+      "value": "Værdi",
+      "currency": "Valuta"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Tilføj destination",
+      "addDescription": "Vælg en destination, der ikke er forbundet endnu.",
+      "addEmpty": "Alle destinationer er allerede forbundet.",
+      "autoSendValue": "{enabled} af {total} aktive",
+      "chips": {
+        "all": "Alle"
+      },
+      "clearFilters": "Ryd filtre",
+      "columns": {
+        "adCustomers": "Annoncekunder (30 dage)",
+        "destination": "Destination",
+        "failed": "Mislykkede",
+        "lastSent": "Sidst sendt",
+        "sent": "Sendt"
+      },
+      "empty": {
+        "cta": "Forbind en kanal",
+        "description": "Forbind en Messenger-side, en Instagram-konto eller et WhatsApp-nummer for at rapportere konverteringer fra dine annoncer.",
+        "title": "Ingen destinationer endnu"
+      },
+      "filteredEmpty": "Ingen destinationer matcher disse filtre",
+      "openGoogleSettings": "Åbn Google Ads-indstillinger",
+      "readyHelp": "”Rapporterer” betyder, at mindst én hændelse er sendt inden for de seneste 30 dage.",
+      "search": "Søg i destinationer",
+      "filterLabel": "Filtrer destinationer efter status",
+      "noRules": "Ingen regler",
+      "actions": {
+        "menu": "Handlinger for {name}",
+        "edit": "Rediger forbindelse",
+        "addRule": "Tilføj afsendelsesregel",
+        "continueSetup": "Fortsæt opsætningen"
+      },
+      "addRule": "Tilføj regel"
+    },
+    "disabled": {
+      "expired": "Din prøveperiode er udløbet. Opgrader for at bruge dette.",
+      "noPermission": "Du har ikke tilladelse til dette.",
+      "superAdminRequired": "Kun en administrator af arbejdsområdet kan gøre dette.",
+      "limitedContacts": "Din adgang dækker kun nogle kontakter. Import kræver adgang til alle kontakter."
+    },
+    "disconnect": {
+      "description": "ChatbotX holder op med at sende hændelser og automatisk afsendelse for denne side. Din hændelseshistorik, dine regler for automatisk afsendelse og Meta-datasættet bevares; forbind igen for at fortsætte."
+    },
+    "drawer": {
+      "autoSend": "Automatisk afsendelse: {enabled} af {total} regler aktive",
+      "failed": "Mislykkede",
+      "lastSent": "Seneste hændelse sendt {when}",
+      "neverSent": "Ingen hændelse sendt endnu",
+      "sent": "Sendt",
+      "stepStatus": {
+        "actionNeeded": "Handling kræves",
+        "blocked": "Venter på et tidligere trin",
+        "done": "Færdig",
+        "waiting": "Venter",
+        "recommended": "Anbefalet"
+      },
+      "technical": {
+        "customTitle": "Forbind med mit eget datasæt-id og adgangstoken",
+        "dataset": "Datasæt-id",
+        "method": "Forbundet med",
+        "methodChannelLogin": "Kanalens eget login",
+        "methodDedicatedToken": "Et token gemt til Conversions",
+        "lastEdited": "Senest ændret",
+        "editorApi": "API",
+        "datasetSave": "Brug dette datasæt",
+        "datasetSaved": "Datasæt opdateret.",
+        "datasetTitle": "Brug et andet datasæt-id",
+        "datasetWarning": "Fremtidige hændelser leveres til dette datasæt.",
+        "title": "Tekniske detaljer",
+        "methodFacebookLogin": "Facebook-login til Conversions",
+        "methodCustomDataset": "Dit eget datasæt-ID og adgangstoken",
+        "testModeHint": "Testtilstand angives under \"Rediger forbindelse\", fordi den påvirker alle begivenheder for denne destination."
+      }
+    },
+    "error": {
+      "actionFailed": "Noget gik galt. Prøv igen.",
+      "loadFailed": "Det kunne ikke indlæses."
+    },
+    "event": {
+      "custom": "Brugerdefineret hændelse",
+      "googleConversion": "Google Ads-konvertering"
+    },
+    "fix": {
+      "addRule": "Tilføj en regel",
+      "notifyAdmin": "Spørg en administrator",
+      "reconnect": "Forbind igen",
+      "retryConnect": "Prøv igen",
+      "sendTest": "Send en test",
+      "turnOffTestMode": "Slå testtilstand fra",
+      "viewEvents": "Se fejl"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Messenger-side",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Ikke tilgængelig for denne loginmetode",
+      "connectFailed": "Forbindelsen mislykkedes",
+      "highFailureRate": "Mange hændelser mislykkes",
+      "neverTested": "Ikke testet endnu",
+      "noSendingSource": "Tilføj en afsendelsesregel",
+      "reconnect": "Skal forbindes igen",
+      "testFailed": "Seneste test mislykkedes",
+      "testModeOn": "Testtilstand slået til",
+      "whatsappNotConfigured": "Ikke tilgængelig endnu"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# annoncekunde i denne uge} other {# annoncekunder i denne uge}}"
+      },
+      "empty": {
+        "connect": "Forbind en destination",
+        "description": "Send køb og leads fra dine chats tilbage til Meta, så dine annoncer finder flere kunder som dem.",
+        "title": "Rapportér dine resultater til Meta"
+      },
+      "filters": {
+        "days": "{count} dage",
+        "destinationCount": "{count, plural, one {# destination} other {# destinationer}}",
+        "destinationLimit": "Op til {count} destinationer.",
+        "platform": "Platform",
+        "platformAll": "Alle platforme",
+        "platformMeta": "Meta",
+        "range": "Periode"
+      },
+      "results": {
+        "byEvent": "Efter hændelse",
+        "bySource": "Efter kilde",
+        "daily": "Sendt og mislykkede pr. dag",
+        "failed": "Mislykkede",
+        "leads": "Leads",
+        "noEvents": "Ingen hændelser i denne periode.",
+        "partial": "Nogle tal mangler",
+        "purchases": "Køb",
+        "sent": "Sendt",
+        "title": "Resultater",
+        "value": "Værdi",
+        "vsPrevious": "Sammenlignet med forrige periode"
+      },
+      "strip": {
+        "summary": "{ready} af {total} destinationer rapporterer",
+        "title": "Destinationernes status"
+      },
+      "viewAll": "Se alle ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# annoncekunde} other {# annoncekunder}}",
+        "description": "Disse har kunder fra annoncer, men er ikke forbundet endnu.",
+        "title": "Værd at forbinde",
+        "viewAll": "Se alle"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "Det seneste forbindelsesforsøg mislykkedes. Prøv igen.",
+      "highFailureRate": "Mange hændelser mislykkedes inden for de seneste 24 timer.",
+      "reconnect": "Meta-tilladelsen er udløbet. Forbind igen for at blive ved med at sende.",
+      "testFailed": "Den seneste testafsendelse mislykkedes.",
+      "testModeOn": "Begivenheder tælles ikke, før du slår testtilstand fra."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "e-mailadresse",
+        "phone": "telefonnummer"
+      },
+      "orderStatus": {
+        "newOrder": "ny",
+        "orderAccepted": "accepteret",
+        "orderCancelled": "annulleret",
+        "orderConcluded": "afsluttet",
+        "orderPaid": "betalt",
+        "orderRefunded": "refunderet",
+        "orderShipped": "afsendt",
+        "orderUnpaid": "ubetalt"
+      },
+      "sentence": "Når {when} → send {event}",
+      "valueOrderTotal": "ordretotal",
+      "when": {
+        "anyReply": "kunden sender en besked",
+        "contactInfo": "kunden giver sin {fields}",
+        "firstReply": "kunden sender sin første besked",
+        "orderStatus": "en ordre bliver {statuses}",
+        "tagApplied": "en kontakt får et tag",
+        "keywordMatched": "en kontakts besked matcher en nøgleordsregel",
+        "templateSent": "en skabelonbesked sendes"
+      },
+      "saved": "Regel gemt",
+      "warnings": "Gemt. {count, plural, one {# andre regler eller triggere rapporterer allerede den samme hændelse, så hver konvertering kan blive sendt to gange.} other {# andre regler eller triggere rapporterer allerede den samme hændelse, så hver konvertering kan blive sendt to gange.}}",
+      "dialog": {
+        "createTitle": "Tilføj regel for automatisk afsendelse",
+        "editTitle": "Rediger regel for automatisk afsendelse",
+        "description": "Vælg, hvornår der sendes, og hvad der rapporteres til Meta.",
+        "done": "Færdig"
+      },
+      "errors": {
+        "conflict": "En anden har ændret denne regel. Genindlæs siden, og prøv igen.",
+        "invalidRule": "Reglen er ugyldig. Tjek udløser og værdi.",
+        "frequencyNotSupported": "Hyppighed gælder kun regler med tag, nøgleord, svar eller skabelon."
+      },
+      "apply": {
+        "label": "Anvend på",
+        "thisDestination": "Denne destination",
+        "chooseDestinations": "Vælg destinationer",
+        "pickDestination": "Vælg en destination",
+        "selected": "{count} af {max} valgt",
+        "review": "Gennemse",
+        "confirm": "{rules, plural, one {Opret # regel for # destination} other {Opret # regler for # destinationer}}",
+        "willCreate": "Får denne regel",
+        "created": "Regel oprettet",
+        "skipped": "Har allerede en tilsvarende regel: sprunget over",
+        "rejectedTitle": "Kan ikke anvendes",
+        "rejected": {
+          "destinationNotFound": "Denne destination findes ikke længere.",
+          "destinationNotConnected": "Denne destination er ikke forbundet.",
+          "templateNotInDestination": "En skabelon i denne regel hører til en anden destination.",
+          "invalidRule": "Denne regel kan ikke bruges her.",
+          "other": "Noget gik galt. Prøv denne destination igen."
+        }
+      },
+      "form": {
+        "when": "Hvornår",
+        "whenOptions": {
+          "orderStatus": "En ordre skifter status",
+          "contactInfo": "Kunden giver kontaktoplysninger",
+          "tagApplied": "Et tag tilføjes",
+          "keywordMatched": "Et nøgleord matcher",
+          "contactReplied": "Kunden svarer",
+          "templateSent": "En skabelonbesked sendes"
+        },
+        "orderStatuses": "Ordren bliver",
+        "contactFields": "Kunden giver sin",
+        "event": "Send denne hændelse",
+        "valueSource": {
+          "label": "Værdi",
+          "none": "Ingen værdi",
+          "orderTotal": "Ordretotal",
+          "fixed": "Et fast beløb"
+        },
+        "fixedValue": "Beløb",
+        "currencyPlaceholder": "Vælg en valuta",
+        "frequency": {
+          "label": "Hvor ofte",
+          "oncePerDay": "Én gang om dagen pr. kunde",
+          "everyOccurrence": "Hver gang det sker",
+          "oncePerDayHelp": "Én konvertering pr. chat pr. dag, uanset hvor mange gange det sker.",
+          "everyOccurrenceHelp": "Én konvertering for hvert tilføjet tag, matchet nøgleord, svar eller sendt skabelon."
+        },
+        "preview": "Denne regel vil:",
+        "fixedValueInvalid": "Indtast et almindeligt beløb som 19.99: kun cifre, ikke negativt og ikke for stort."
+      },
+      "test": {
+        "title": "Send en test",
+        "description": "Sender ét eksempel på denne regel til Metas Test Events med den kode, du indtaster. Intet gemmes, og ingen rigtig konvertering tælles.",
+        "pickContact": "Vælg den kunde, eksemplet handler om."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Ny ordre"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Flow",
+      "manual": "Manuel",
+      "offline": "I butik",
+      "platformAutomatic": "Meta automatisk",
+      "trigger": "Trigger"
+    },
+    "status": {
+      "needsAttention": "Kræver opmærksomhed",
+      "notConnected": "Ikke forbundet",
+      "ready": "Rapporterer",
+      "setupNotFinished": "Opsætning ikke færdig",
+      "unavailable": "Ikke tilgængelig",
+      "waiting": "Venter på første hændelse"
+    },
+    "tabs": {
+      "destinations": "Destinationer",
+      "overview": "Overblik",
+      "events": "Hændelser",
+      "sources": "Kilder"
+    },
+    "testMode": {
+      "turnedOff": "Testtilstand er slået fra."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Gør forbindelsen færdig først.",
+      "connect": {
+        "advanced": "Avanceret: brug mit eget datasæt-id og adgangstoken",
+        "connected": "Forbundet.",
+        "notConfigured": "Din platformsadministrator har ikke sat WhatsApp-konverteringer op endnu. Bed dem gøre det færdigt.",
+        "unsupported": "Instagram-konti forbundet med Instagram-login kan ikke sende konverteringer. Forbind kontoen via Facebook i stedet."
+      },
+      "description": "Sæt denne destination op trin for trin.",
+      "live": {
+        "on": "Live: hændelser tæller hos Meta.",
+        "testModeOn": "Testtilstand er slået til, så Meta tæller ikke dine hændelser. Slå den fra for at gå live."
+      },
+      "receiving": {
+        "done": "Meta modtager hændelser. Seneste: {when}.",
+        "explain": "Hændelser sendes, når en regel matcher, eller et flow kører. Du ser dem her, så snart den første kunde kvalificerer sig.",
+        "waiting": "Venter på den første hændelse"
+      },
+      "recommended": "Anbefalet",
+      "rules": {
+        "applied": "Regel tilføjet.",
+        "apply": "Anvend på denne destination",
+        "applyAll": "Anvend alle",
+        "flowNote": "Et flow med et Meta-trin tæller efter sin første kørsel.",
+        "none": "Ingen regler endnu.",
+        "off": "Fra",
+        "on": "Til",
+        "others": "Regler, dine andre destinationer bruger",
+        "rejected": "Denne regel kan ikke føjes til denne destination.",
+        "starter": "Foreslåede regler",
+        "usedBy": "{count, plural, one {Bruges af # destination} other {Bruges af # destinationer}}",
+        "yours": "Regler for denne destination"
+      },
+      "steps": {
+        "live": "Gå live",
+        "receiving": "Første hændelse",
+        "testSend": "Test",
+        "whenToSend": "Hvornår skal der sendes"
+      },
+      "test": {
+        "changeContact": "Skift",
+        "codeLabel": "Testkode",
+        "description": "Send én eksempelhændelse til Metas Testhændelser for at kontrollere forbindelsen. Intet bliver talt med.",
+        "errors": {
+          "contactNoConversation": "Denne kunde kan ikke bruges til en test: de har ikke chattet med denne destination på en måde, som Meta kan matche. Vælg en anden kunde.",
+          "contactNotFound": "Kunden blev ikke fundet.",
+          "failed": "Testhændelsen kunne ikke sendes. Prøv igen.",
+          "sampleCustomerRequired": "Vælg kunden, der skal testes med.",
+          "testEventCodeInvalid": "Brug den testkode, som Events Manager viser under Testhændelser."
+        },
+        "getCode": "Hent koden i Events Manager",
+        "noContactAccess": "Du kan kun teste med en kunde, du kan åbne, og du har ikke adgang til kontakter. Bed en med kontaktadgang om at sende testen.",
+        "send": "Send test",
+        "sent": "Test sendt. Tjek Events Manager → Testhændelser.",
+        "skip": "Spring over",
+        "channelHint": {
+          "messaging": "I Events Manager → Test events skal du vælge kanalen Messaging for at få denne kode.",
+          "offline": "I Events Manager → Test events skal du vælge kanalen Offline for at få denne kode.",
+          "either": "I Events Manager → Test events skal du vælge kanalen Messaging til en chatkunde eller kanalen Offline til et salg i butikken."
+        },
+        "needCustomer": "Vælg en kunde at sende testen for.",
+        "needCode": "Indtast testkoden for at sende testen."
+      },
+      "title": "Sæt destination op"
+    },
+    "bulk": {
+      "barLabel": "Tilslut flere",
+      "selected": "{count, plural, one {# destination valgt} other {# destinationer valgt}}",
+      "oneConfirmation": "Du bekræfter én gang hos Facebook for alle.",
+      "split": "Messenger og Instagram skal hver have en Meta-bekræftelse. Tilslut disse først, og vælg derefter de øvrige.",
+      "select": "Vælg {name}",
+      "columnLabel": "Vælg for at tilslutte sammen",
+      "connectMessenger": "{count, plural, one {Tilslut # Messenger-side} other {Tilslut # Messenger-sider}}",
+      "connectInstagram": "{count, plural, one {Tilslut # Instagram-konto} other {Tilslut # Instagram-konti}}",
+      "result": {
+        "title": "Resultat af tilslutning",
+        "allConnected": "{count, plural, one {# destination tilsluttet} other {# destinationer tilsluttet}}",
+        "summary": "{connected} tilsluttet · {failed, plural, one {# kræver opmærksomhed} other {# kræver opmærksomhed}}",
+        "failedHelp": "Dem, der ikke blev tilsluttet, er fremhævet nedenfor med årsagen. Prøv hver enkelt igen.",
+        "showFailed": "Vis dem",
+        "dismiss": "Luk",
+        "applyPrompt": "Anvend de {rules, plural, one {# regel} other {# regler}}, dine andre destinationer bruger, på {destinations, plural, one {# netop tilsluttet destination} other {# netop tilsluttede destinationer}}?",
+        "preview": "Se reglerne",
+        "applyNote": "Destinationer, der allerede har en tilsvarende regel, springes over. Intet oprettes, før du anvender.",
+        "apply": "{count, plural, one {Anvend på # destination} other {Anvend på # destinationer}}",
+        "applied": "{count, plural, one {# regel oprettet} other {# regler oprettet}}",
+        "applyFailed": "{count, plural, one {# destination tog ikke alle regler} other {# destinationer tog ikke alle regler}}"
+      }
+    },
+    "edit": {
+      "title": "Rediger destination"
+    },
+    "connect": {
+      "what": "Når du forbinder, sendes køb og leads fra disse samtaler tilbage til Meta, så dine annoncer kan finde flere købere som dem. Din historik og dine regler bevares.",
+      "confirmationFacebook": "Du bekræfter én gang med Facebook.",
+      "confirmationWhatsapp": "Du bekræfter i WhatsApp-pop-up'en.",
+      "confirmationAny": "Messenger og Instagram: én Facebook-bekræftelse. WhatsApp: WhatsApp-pop-up'en."
+    },
+    "events": {
+      "sendEvent": "Send hændelse",
+      "viewAll": "Se hændelser",
+      "search": "Søg efter kunde, telefon, e-mail eller ordrenummer",
+      "searchRefused": "Skriv mere af kundens navn, e-mail eller telefonnummer, eller et helt ordrenummer.",
+      "test": "Test",
+      "inStoreCustomer": "Kunde i butik",
+      "customerRemoved": "Kunde fjernet",
+      "destinationRemoved": "Destination fjernet",
+      "matchedChat": "Matchet fra chatten",
+      "matchedInStore": "Salg i butik eller pr. telefon",
+      "filteredEmpty": "Ingen hændelser matcher disse filtre.",
+      "empty": {
+        "title": "Ingen hændelser endnu",
+        "description": "Hændelser vises her, når en destination sender en til Meta eller Google."
+      },
+      "filters": {
+        "title": "Filtre",
+        "sourceAll": "Alle kilder",
+        "eventAll": "Alle hændelser",
+        "statusAll": "Alle statusser",
+        "importChip": "Én import",
+        "removeChip": "Fjern filter: {name}",
+        "ruleChip": "Én Auto send-regel"
+      },
+      "columns": {
+        "event": "Hændelse",
+        "customer": "Kunde",
+        "destination": "Destination",
+        "source": "Kilde",
+        "status": "Status",
+        "time": "Tid"
+      },
+      "status": {
+        "queued": "Sender",
+        "sent": "Sendt",
+        "failed": "Mislykkedes",
+        "skipped": "Sprunget over"
+      },
+      "googleStatus": {
+        "queued": "Venter på at blive sendt",
+        "processing": "Google behandler den",
+        "sent": "Modtaget af Google",
+        "failed": "Google accepterede den ikke"
+      },
+      "failure": {
+        "notConnected": "Destinationen er ikke forbundet, så intet blev sendt. Forbind den igen.",
+        "noClickId": "Intet annonceklik eller kontaktoplysning at genkende kunden på, så intet blev sendt.",
+        "outcomeUnknown": "Meta svarede ikke i tide og har den måske allerede. Tjek Events Manager, før du sender igen.",
+        "expired": "For gammel: platformen accepterer kun nyere hændelser.",
+        "deliveryFailed": "Platformen accepterede ikke hændelsen. Prøv igen, eller tjek destinationen.",
+        "regionNotAllowed": "Kunden er i en region, hvor hændelsen ikke kan sendes.",
+        "noAccount": "Der er ikke oprettet nogen Google Ads-konto til at modtage den."
+      },
+      "actions": {
+        "retried": "Prøver igen. Status opdateres om et øjeblik.",
+        "resend": "Send som ny hændelse",
+        "resendConfirm": "Send som ny hændelse",
+        "resendWarning": "Meta tæller måske en konvertering mere. Brug det kun, hvis kunden virkelig gjorde det igen.",
+        "resent": "En ny hændelse er sat i kø.",
+        "refusals": {
+          "notFound": "Denne hændelse findes ikke længere.",
+          "notRetryable": "Denne hændelse kan ikke prøves igen lige nu. Opdater siden, og prøv igen.",
+          "orderEventSentAgain": "Denne ordres hændelse blev sendt igen af en nyere hændelse, så denne bevares kun i historikken.",
+          "resentAsCopy": "Denne hændelse er allerede sendt igen som en ny hændelse, så den kan ikke prøves igen. Åbn kopien fra hændelsens tidslinje.",
+          "stillSending": "Denne hændelse bliver stadig sendt.",
+          "testEvent": "En testhændelse kan ikke sendes igen.",
+          "tooOld": "Meta accepterer ikke længere en så gammel hændelse.",
+          "contactNotAccessible": "Du har ikke adgang til denne hændelses kunde og kan derfor ikke prøve igen eller sende den igen. Bed en arbejdsområdeadministrator om adgang til kontakter.",
+          "assignedContactsOnly": "Medlemmer, der er begrænset til deres tildelte kontakter, kan ikke gensende butikshændelser."
+        }
+      },
+      "detail": {
+        "receivedMeta": "Hvad Meta modtog",
+        "receivedGoogle": "Hvad Google modtog",
+        "value": "Værdi",
+        "order": "Ordre",
+        "openOrder": "Se ordre",
+        "happened": "Skete",
+        "matchedAs": "Matchet via",
+        "name": "Navn",
+        "origin": "Hvor den kom fra",
+        "from": "Detaljer",
+        "openFlow": "Åbn flow",
+        "destination": "Destination",
+        "timeline": {
+          "title": "Tidslinje",
+          "created": "Hændelse oprettet",
+          "attempts": "{count, plural, one {# forsøg} other {# forsøg}}",
+          "resentFrom": "Sendt igen fra en tidligere hændelse",
+          "resentAs": "Sendt igen som {id}"
+        },
+        "technical": {
+          "eventName": "Metas hændelsesnavn",
+          "eventId": "Hændelses-ID",
+          "destinationKey": "Destinationsnøgle",
+          "attempts": "Forsøg",
+          "errorCode": "Gemt fejl"
+        },
+        "testNotice": "Det var en testsending og tæller derfor ikke. Hvis du ikke ville sende tests, så tjek destinationens testtilstand.",
+        "checkTestMode": "Tjek testtilstand",
+        "importRow": "Række {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Produkter",
+        "matchedByChat": "Chat",
+        "matchedByInStore": "Telefon eller e-mail"
+      }
+    },
+    "send": {
+      "stepOf": "Trin {step} af {total}: {name}",
+      "steps": {
+        "customer": "Kunde og destination",
+        "what": "Hvad der skete",
+        "review": "Gennemse og send"
+      },
+      "close": "Luk",
+      "customer": {
+        "kind": "Kundetype",
+        "chat": "Kunde fra chatten",
+        "chatHelp": "Søg efter en kunde, der har chattet med dig. Hændelsen går gennem kundens seneste samtale.",
+        "inStoreHelp": "Til en kunde, der ikke har chattet med dig. Vælg destinationen og angiv telefon eller e-mail.",
+        "destination": "Destination",
+        "phone": "Telefon",
+        "email": "E-mail",
+        "hashed": "Telefon og e-mail hashes, før de forlader ChatbotX.",
+        "noConversation": "Kunden har ingen samtale endnu, så der er intet at sende igennem.",
+        "otherDestination": "Kunden chatter med en anden destination end den, du åbnede dette fra.",
+        "notConnected": "Destinationen er ikke forbundet og kan endnu ikke sende hændelser.",
+        "loadFailed": "Kundens samtale kunne ikke indlæses.",
+        "destinationPlaceholder": "Vælg destination",
+        "destinationReady": "Forbundet og klar til at sende",
+        "phoneInvalid": "Indtast et gyldigt telefonnummer med landekode, fx +14155550123.",
+        "emailInvalid": "Indtast en gyldig e-mailadresse."
+      },
+      "what": {
+        "other": "Andet",
+        "customName": "Hændelsens navn",
+        "pickOrder": "Vælg en af kundens ordrer",
+        "fromOrder": "Værdi og produkter kommer fra ordre #{number}.",
+        "currency": "Valuta",
+        "leadIdentifier": "Meta matcher en lead på kundens telefon eller e-mail: angiv mindst én.",
+        "when": "Hvornår det skete",
+        "whenHelp": "Lad stå tomt for nu. Meta accepterer butikssalg op til {days} dage gamle.",
+        "chatWindow": "Lad feltet stå tomt for at bruge det aktuelle tidspunkt (eller ordrens statustidspunkt, når du vælger en ordre). Meta accepterer chathændelser op til {days} dage gamle.",
+        "moreDetails": "Flere detaljer til Meta",
+        "actionSource": "Meta modtager dette som: {source}.",
+        "orderNumber": "Ordrenummer (valgfrit)",
+        "orderNumberHelp": "Udfylder værdi og produkter fra en af dine ordrer.",
+        "ordersFailed": "Kundens ordrer kunne ikke indlæses.",
+        "currencyPlaceholder": "Vælg valuta"
+      },
+      "review": {
+        "destination": "Destination",
+        "when": "Hvornår",
+        "checking": "Tjekker, at den kan sendes…",
+        "ready": "Klar til at sende.",
+        "notReady": "Dette kan ikke sendes endnu:",
+        "checkAgain": "Tjek igen",
+        "testCode": "Testkode (fra Metas Events Manager)",
+        "sendTest": "Send test",
+        "testHelp": "En test sender netop denne hændelse kun til Metas testhændelser og tælles ikke med. Koden bruges én gang og gemmes aldrig.",
+        "whenNow": "Nu",
+        "whenFromOrder": "Da ordren nåede denne status"
+      },
+      "result": {
+        "sent": "Sendt til Meta.",
+        "testSent": "Testen er sendt. Find den under Testhændelser i Events Manager.",
+        "replayed": "Hændelsen var allerede sendt, så intet nyt blev sendt.",
+        "alreadySent": "Ordrens hændelse er allerede sendt til denne destination, så intet nyt blev sendt.",
+        "queued": "I kø. Den sendes til Meta om et øjeblik.",
+        "viewEvent": "Se hændelse"
+      },
+      "refusals": {
+        "channelUnsupported": "Denne destination kan ikke sende hændelser for denne type kunde.",
+        "currencyInvalid": "Vælg en gyldig valuta.",
+        "destinationChanged": "Kundens seneste samtale er nu på en anden destination. Luk dette, og start forfra.",
+        "eventInFuture": "Tidspunktet kan ikke ligge i fremtiden.",
+        "eventTooOld": "Meta accepterer ikke længere en så gammel hændelse. Vælg et nyere tidspunkt.",
+        "identifierInvalid": "Telefonnummeret eller e-mailen er ikke gyldig.",
+        "orderNotFound": "Den ordre blev ikke fundet.",
+        "rateLimited": "For mange afsendelser på kort tid. Vent et øjeblik, og prøv igen.",
+        "testEventFailed": "Meta accepterede ikke testhændelsen. Tjek testkoden, og prøv igen.",
+        "valueInvalid": "Angiv en værdi større end nul.",
+        "orderNumberNotAllowed": "Du har ikke adgang til ordrer, så en ordre kan ikke indberettes. Spørg en administrator, eller angiv værdien selv.",
+        "noClickId": "Kan ikke sendes: Denne kunde kom ikke fra en annonce og har hverken telefonnummer eller e-mail at matche på."
+      }
+    },
+    "sources": {
+      "imports": "Importer",
+      "other": "Manuelt, flows og udløsere",
+      "settings": "Indstillinger"
+    },
+    "autoSend": {
+      "title": "Automatisk afsendelse",
+      "eligibility": "Sender kun automatisk, når denne kunde kom fra en Meta-annonce.",
+      "allDestinations": "Alle destinationer",
+      "filterLabel": "Vis regler for",
+      "filteredEmpty": "Denne destination har ingen regler endnu",
+      "empty": {
+        "title": "Ingen regler for automatisk afsendelse endnu",
+        "description": "En regel rapporterer selv en konvertering til Meta, for eksempel når en ordre er betalt. Tilføj din første regel for at komme i gang."
+      },
+      "toggle": "Regel til eller fra",
+      "menu": "Regelhandlinger",
+      "edit": "Rediger regel",
+      "test": "Send test",
+      "deleteTitle": "Slet denne regel?",
+      "deleteWarning": "Sendte hændelser bevares. Det kan ikke fortrydes.",
+      "deleted": "Regel slettet",
+      "statsTitle": "Regelresultater",
+      "sent": "{count, plural, one {# sendt} other {# sendt}} på 30 dage",
+      "skipped": "{count, plural, one {# sprunget over} other {# sprunget over}}",
+      "skippedWithReason": "{count} sprunget over: {reason}",
+      "failed": "{count} mislykkedes",
+      "lastSent": "Sidst sendt {when}",
+      "neverSent": "Intet sendt i 30 dage",
+      "editedBy": "Sidst redigeret af {name}",
+      "editedByApi": "Sidst redigeret via API",
+      "editedByUnknown": "Senest redigeret af —"
+    },
+    "imports": {
+      "description": "Rapportér tidligere salg eller leads fra et regneark. Hver række bliver til én hændelse.",
+      "new": "Ny import",
+      "details": "Detaljer",
+      "page": "Side {page} af {total}",
+      "progress": "{processed} / {total} rækker",
+      "started": "Import startet. Følg den på listen.",
+      "start": "Start import",
+      "previewButton": "Eksempel",
+      "empty": {
+        "title": "Ingen importer endnu",
+        "description": "Upload en CSV- eller Excel-fil med dine salg for at sende dem til Meta. Du ser først et eksempel, og intet sendes, før du starter."
+      },
+      "steps": {
+        "file": "Fil",
+        "map": "Kolonner",
+        "preview": "Eksempel"
+      },
+      "blockers": {
+        "destinationBusy": "En import til denne destination kører stadig. Vent, til den er færdig, eller stop den.",
+        "workspaceBusy": "Der kører allerede tre importer. Vent, til én er færdig, eller stop den."
+      },
+      "status": {
+        "pending": "Venter",
+        "processing": "Kører",
+        "completed": "Færdig",
+        "failed": "Mislykkedes",
+        "cancelled": "Stoppet"
+      },
+      "file": {
+        "destination": "Send hændelserne til",
+        "title": "Din fil",
+        "change": "Brug en anden fil",
+        "uploadFailed": "Filen kunne ikke uploades. Prøv igen.",
+        "limit": "{format}: op til {rows} rækker og {size} MB",
+        "tooManyRows": "Filen har mere end {rows} rækker."
+      },
+      "fields": {
+        "eventTime": "Hvornår det skete",
+        "eventName": "Hændelse",
+        "phone": "Telefonnummer",
+        "email": "E-mail",
+        "psid": "Kunde-ID på kanalen",
+        "value": "Beløb",
+        "orderNumber": "Butikkens ordrenummer",
+        "orderId": "Dit ordre-ID",
+        "eventId": "Hændelses-ID"
+      },
+      "fieldHints": {
+        "eventTime": "Dato og tidspunkt for salget eller leadet.",
+        "eventName": "For eksempel purchase eller lead.",
+        "customer": "Bruges til at finde kunden. Telefon, e-mail eller kunde-ID er nødvendigt.",
+        "psid": "Matcher kunder, der har chattet med denne destination.",
+        "value": "Hvad salget var værd.",
+        "currency": "Lad stå tomt for at bruge butikkens valuta.",
+        "orderNumber": "Valgfrit. Nummeret fra din ordreliste: ordrens beløb, produkter og tidspunkt hentes derfra.",
+        "orderId": "Valgfrit. Et ID du selv har givet ordren.",
+        "eventId": "Valgfrit. Så kan du uploade den samme fil igen uden at sende to gange."
+      },
+      "map": {
+        "description": "Fortæl, hvilken kolonne i din fil der er hvad. Kolonner med et kendt navn er allerede valgt.",
+        "noColumn": "Ikke i min fil",
+        "defaultEvent": "Hændelse for alle rækker",
+        "defaultEventHint": "Din fil har ingen hændelseskolonne, så alle rækker sendes som denne hændelse.",
+        "defaultCurrency": "Valuta for rækker uden valuta",
+        "storeCurrency": "Butikkens valuta",
+        "allowDuplicates": "Send rækker uden hændelses-ID eller ordre-ID",
+        "allowDuplicatesHint": "Hvis du uploader den samme fil igen, sendes disse rækker to gange.",
+        "timezone": "Tidspunkter uden tidszone læses i dit workspaces tidszone.",
+        "issues": {
+          "customer": "Vælg en kolonne med kundens telefonnummer, e-mail eller kunde-ID.",
+          "time": "Vælg en kolonne med tidspunktet, eller et butiksordrenummer.",
+          "event": "Vælg en hændelseskolonne, eller skriv én hændelse for alle rækker."
+        },
+        "chooseEvent": "Vælg en hændelse"
+      },
+      "preview": {
+        "title": "Eksempel",
+        "badge": "Eksempel",
+        "checking": "Tjekker din fil...",
+        "failed": "Eksemplet kunne ikke gennemføres.",
+        "summary": "{total} rækker læst. {sent} ville blive sendt.",
+        "inStoreNote": "Rækker med et telefonnummer eller en e-mail, der ikke matcher en chatkunde, ville blive sendt som salg i butik.",
+        "nothingSent": "Dette var et eksempel: intet blev gemt eller sendt.",
+        "nothingToSend": "Ingen række i denne fil kan sendes."
+      },
+      "reasons": {
+        "matched": "Sendt til en chatkunde",
+        "offline": "Sendt som butikssalg",
+        "duplicate": "Allerede sendt",
+        "expired": "For gammel til Meta",
+        "identityNotFound": "Ingen kunde at matche",
+        "orderNotFound": "Ordrenummer ikke fundet",
+        "invalid": "Ugyldig række",
+        "wouldMatch": "Ville blive sendt til en chatkunde",
+        "wouldOffline": "Ville blive sendt som salg i butik"
+      },
+      "errors": {
+        "title": "{count, plural, one {Første # rækker, der ikke kunne bruges} other {Første # rækker, der ikke kunne bruges}}",
+        "row": "Række {row}",
+        "file": "Fil",
+        "titlePartial": "De første {shown} af {total} rækker, der ikke kunne bruges"
+      },
+      "detail": {
+        "byReason": "Hvad der skete med rækkerne",
+        "inStoreNote": "En række med telefonnummer eller e-mail, men uden matchende chatkunde, sendes som butikssalg i stedet for at blive udeladt.",
+        "downloadErrors": "Download disse rækker ({count})",
+        "viewEvents": "Se hændelser fra denne import",
+        "errorsLimited": "Filen viser de første {shown} af {total} rækker, der ikke kunne bruges."
+      },
+      "stop": {
+        "stopping": "Stopper...",
+        "title": "Stop denne import?",
+        "warning": "Rækker, der allerede er sendt, forbliver sendt; resten behandles ikke.",
+        "confirm": "Stop import",
+        "done": "Importen stopper.",
+        "previewDone": "Eksemplet stopper."
+      },
+      "outcome": {
+        "sent": "{count} sendt",
+        "wouldSend": "{count} ville blive sendt",
+        "skipped": "{count} sprunget over",
+        "failed": "{count} mislykkedes",
+        "wouldSkip": "{count} ville blive sprunget over",
+        "wouldFail": "{count} ville fejle"
+      },
+      "sample": {
+        "title": "Test med én række",
+        "description": "Sender én række fra din fil (den første af de første {scanned}, der kan importeres) til Metas Testhændelser med din testkode. Intet gemmes, og det tæller ikke som en rigtig konvertering.",
+        "button": "Send 1 prøverække som test",
+        "sent": "Række {row} blev sendt til Testhændelser som {event} ({matched}).",
+        "rowRefused": "Ingen af de første {scanned} rækker kan sendes. Række {row}: {reason}",
+        "matchedChat": "en chatkunde",
+        "matchedInStore": "et salg i butikken",
+        "refusals": {
+          "fileNotFound": "Filen blev ikke fundet. Upload den igen.",
+          "fileTypeInvalid": "Denne fil er ikke en gyldig importfil.",
+          "fileHasNoRows": "Filen har ingen datarække at teste.",
+          "sampleRowNotFound": "Filen har ingen sådan række at teste.",
+          "columnMapInvalid": "Vælg først kolonnerne for kunde, tid og hændelse.",
+          "timezoneInvalid": "Tidszonen er ugyldig.",
+          "sampleRowRefused": "Ingen af de første {scanned} rækker kan sendes."
+        }
+      },
+      "failures": {
+        "noDestination": "Importen har ingen destination.",
+        "destinationGone": "Destinationen findes ikke længere.",
+        "destinationNotConnected": "Conversions API er ikke forbundet til denne destination.",
+        "importFailed": "Importen mislykkedes. Prøv igen eller kontakt support.",
+        "importTooManyRows": "Filen har flere rækker, end en import accepterer, og blev stoppet ved grænsen. Intet ud over grænsen blev importeret; del filen op og importér resten."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Ingen telefon, e-mail eller kunde-ID i denne række.",
+        "rowOrderNumberInvalid": "Ordrenummeret skal være et helt tal, fx 1042.",
+        "rowEventTimeInvalid": "Tiden mangler eller er ikke en dato. Brug fx 2026-11-20 14:30.",
+        "rowEventNameMissing": "Denne række har ingen hændelse.",
+        "rowEventTimeUnknown": "Denne række har ingen tid, og ordren har heller ingen til denne hændelse.",
+        "rowRepeatedInFile": "Samme hændelse findes tidligere i filen.",
+        "rowOrderRepeatedInFile": "Denne ordres hændelse findes tidligere i filen.",
+        "rowIdTooLong": "Begivenheds-ID'et eller ordre-ID'et er længere end 1.000 tegn.",
+        "customerRequired": "Der er ingen kunde at matche i denne række.",
+        "customerAlreadyHashed": "Telefon eller e-mail ser ud til allerede at være hashet. Brug den almindelige værdi.",
+        "customerNotIdentifiable": "Ingen chatkunde matchede, og der er ingen brugbar telefon eller e-mail.",
+        "emailInvalid": "E-mailen er ugyldig.",
+        "phoneInvalid": "Telefonnummeret er ugyldigt.",
+        "eventNotAvailable": "Denne hændelse kan ikke sendes for denne type kunde.",
+        "customNameRequired": "En brugerdefineret hændelse skal have et navn.",
+        "eventTooOld": "For gammel: Meta accepterer ikke længere denne hændelse.",
+        "eventInFuture": "Tiden ligger i fremtiden.",
+        "valueInvalid": "Beløbet mangler eller er ugyldigt.",
+        "currencyInvalid": "Valutaen er ugyldig.",
+        "orderIdInvalid": "Ordre-ID'et er ugyldigt.",
+        "eventIdentityRequired": "Tilføj en kolonne med hændelses-ID eller ordre-ID, eller tillad dubletter.",
+        "orderNotFound": "Dette ordrenummer findes ikke i din butik.",
+        "idempotencyConflict": "Denne hændelse er allerede importeret med andre oplysninger.",
+        "orderEventAlreadySent": "Denne ordres hændelse er allerede sendt."
+      },
+      "groups": {
+        "needsEventId": "Kræver et hændelses-ID eller ordre-ID",
+        "invalidContact": "Ugyldig e-mail eller ugyldigt telefonnummer",
+        "invalidTime": "Manglende eller ugyldigt tidspunkt"
+      }
+    },
+    "otherSources": {
+      "description": "Andre måder, hændelser når Meta på. De kræver ingen regel her.",
+      "sentLately": "sendt på {days} dage",
+      "manual": "Send en hændelse fra Hændelser eller fra en kundes chat for et salg, du selv vil rapportere.",
+      "flow": "Tilføj et Meta-trin til et flow. Hændelsen sendes, når en kunde når det trin.",
+      "trigger": "Tilføj en Meta-handling til en trigger. Hændelsen sendes, hver gang triggeren kører."
+    },
+    "settings": {
+      "title": "Konverteringsindstillinger",
+      "description": "Vælg, hvordan en ordre tælles, når mere end én vej kan rapportere den.",
+      "saved": "Indstilling gemt",
+      "oncePerOrder": {
+        "title": "Én gang pr. ordre",
+        "help": "Hver ordrehændelse, fx afsendt, rapporteres kun én gang, uanset hvordan den sendes. Bedst for ikke at tælle et salg to gange."
+      },
+      "perSource": {
+        "title": "Én gang pr. afsendelsesmåde",
+        "help": "Automatisk afsendelse, manuel afsendelse og importer rapporterer hver især ordren selv, så én ordre kan blive talt flere gange."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "Synkroniser Meta-katalog",
     "connect": "Forbind Meta",
@@ -9133,6 +9911,7 @@
       "saveFailed": "Kunne ikke gemme. Prøv venligst igen.",
       "datasetRequired": "Gem et Dataset-ID, før du tilføjer en adgangstoken.",
       "invalidToken": "Denne token kunne ikke tilgå datasættet.",
+      "customConnectionRateLimited": "For mange forsøg på at forbinde et datasæt. Vent et minut, og prøv igen.",
       "whatsappNotFound": "WhatsApp-integration ikke fundet.",
       "testEventCodeRequired": "Gem en testhændelseskode, før du sender en testhændelse.",
       "invalidTestEventCode": "Testhændelseskoden må kun indeholde bogstaver, tal, bindestreger eller understregninger (maks. 64).",
@@ -9140,7 +9919,9 @@
       "capiDisconnected": "Meta CAPI er afbrudt for denne kanal. Tilslut igen, før du sender en testhændelse.",
       "appNotConfigured": "Meta-appen til denne kanal er endnu ikke konfigureret.",
       "capiNotConfigured": "Forbindelsen til Conversions API er ikke konfigureret. Bed din administrator om at angive Conversions API Config ID.",
-      "wabaMismatch": "Den godkendte WhatsApp Business-konto er ikke den, dette nummer hører til. Tilslut med den samme konto."
+      "wabaMismatch": "Den godkendte WhatsApp Business-konto er ikke den, dette nummer hører til. Tilslut med den samme konto.",
+      "bulkMixedChannels": "Messenger og Instagram skal hver have en Meta-bekræftelse. Vælg destinationer fra én kanal.",
+      "bulkTooMany": "Du kan tilslutte op til {max} destinationer ad gangen."
     },
     "fields": {
       "eventType": {
@@ -9279,7 +10060,8 @@
       "messagingIdPlaceholder": "Indsæt eksempelværdien fra Meta",
       "messagingIdHint": "Kun bogstaver, tal, bindestreger og understregninger (maks. 512).",
       "cancel": "Annuller",
-      "confirmSend": "Send"
+      "confirmSend": "Send",
+      "confirmOnDescription": "Hændelser for denne destination tæller ikke, før du slår testtilstand fra."
     },
     "connect": {
       "button": "Tilslut Conversions API",
@@ -9309,9 +10091,9 @@
       "identifierLabel": "E-mail eller telefon",
       "currencyLabel": "Valuta",
       "testMode": "Testtilstand er slået til: begivenheder går til Events Manager → Testbegivenheder, ikke til dine annoncer.",
+      "noPermission": "Du skal have tilladelsen Konverteringer for at sende signaler. Bed en administrator af arbejdsområdet om at slå den til for dig.",
       "loadFailed": "Kunne ikke indlæse status for Conversions API.",
       "sendFailed": "Signalet kunne ikke sendes. Prøv igen.",
-      "openAdsTab": "Åbn annonceindstillinger",
       "openErrorLog": "Åbn fejllog",
       "support": {
         "unsupportedChannel": "Denne samtales kanal understøtter ikke signaler fra Metas Conversions API.",
@@ -9349,6 +10131,11 @@
         "phoneInvalid": "Telefonnummeret er ugyldigt for dette arbejdsområdes land.",
         "idempotencyKeyConflict": "Denne anmodning er allerede brugt til et andet signal. Ret et felt, og prøv igen."
       }
+    },
+    "summary": {
+      "managed": "Dine indstillinger for Conversions API administreres i Conversions.",
+      "manage": "Administrer i Conversions",
+      "noAccess": "Du skal have adgang til Conversions for at administrere disse indstillinger."
     }
   },
   "googleAds": {

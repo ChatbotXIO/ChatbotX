@@ -3,25 +3,31 @@ import {
   metaCapiSupportStates,
 } from "@chatbotx.io/business"
 import { capiConnectionStates } from "@chatbotx.io/business/meta-conversions/connection-state"
-import { metaCapiStatusSchema } from "@chatbotx.io/database/schema"
+import {
+  adsConversionEventTypeSchema,
+  metaCapiStatusSchema,
+} from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
-import { metaCapiManualSignals } from "@chatbotx.io/utils/meta-capi"
+import {
+  metaCapiManualSignals,
+  metaCapiTestEventCodeSchema,
+} from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
 import { MAX_IDEMPOTENCY_KEY_LENGTH } from "@/lib/idempotency/constants"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
 
 const manualEventNames = metaCapiManualSignals.map((signal) => signal.eventName)
 
+const manualSignalNeeds = metaCapiManualSignals
+  .map(
+    (signal) =>
+      `${signal.eventName} needs ${signal.input === "orderValue" ? "`value`" : "`email` or `phone`"}`,
+  )
+  .join("; ")
+
 const manualEventNameSchema = z
   .literal(manualEventNames)
-  .describe(
-    `Event to send. ${metaCapiManualSignals
-      .map(
-        (signal) =>
-          `${signal.eventName} needs ${signal.input === "orderValue" ? "`value`" : "`email` or `phone`"}`,
-      )
-      .join("; ")}.`,
-  )
+  .describe(`Event to send. ${manualSignalNeeds}.`)
 
 const idempotencyKeySchema = z
   .string()
@@ -58,14 +64,49 @@ const sentAtField = z
   .nullable()
   .describe("When Meta accepted the event, or null if it did not.")
 
-export const createMetaCapiEventRequest = z.object({
+/** The friendly events a chat customer can be reported with; `custom` exists only on the in-store route. */
+const friendlyEventSchema = adsConversionEventTypeSchema.describe(
+  "The same event by its friendly name, instead of the Meta `eventName`: `purchase`, `lead`, `orderCreated`, `orderShipped`, `orderDelivered`, `orderCanceled` or `orderReturned`. It is mapped to the Meta name for the contact's channel (`lead` is `LeadSubmitted`). Send exactly one of `eventName` and `event`. `custom` events exist only in `conversionEvents.send`.",
+)
+
+const createMetaCapiEventShape = z.object({
   identifier: publicContactIdentifier,
   inboxId: zodBigintAsString()
     .optional()
     .describe(
       "Inbox (channel) to send the signal through. Get it from `inboxes.list`. Omit for the contact's most recent inbox. Only Messenger, Instagram and WhatsApp inboxes with a connected Conversions API can send one.",
     ),
-  eventName: manualEventNameSchema,
+  eventName: manualEventNameSchema
+    .optional()
+    .describe(
+      `Event to send by its Meta name. Send exactly one of \`eventName\` and \`event\`. ${manualSignalNeeds}.`,
+    ),
+  event: friendlyEventSchema.optional(),
+  orderNumber: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(
+      "The number of an order of this workspace (`orders.list`): its value, currency, order id and products fill the event, so do not send `value`, `currency` or `orderId` with it. An unknown number is `orderNotFound`.",
+    ),
+  dryRun: z
+    .boolean()
+    .optional()
+    .describe(
+      "True checks everything a send would check and reports `ready` with the `issues` that would stop it, without storing, reserving an `idempotencyKey` or sending anything. Not allowed together with an `Idempotency-Key` header. A bad value, currency or identifier is still refused as in a real send.",
+    ),
+  occurredAt: z.coerce
+    .date()
+    .optional()
+    .describe(
+      "ISO 8601 time the event happened. Never in the future and at most 7 days back (Meta's limit for chat events). Omit it to date the event now, or by when the order reached this status when `orderNumber` is given.",
+    ),
+  testEventCode: metaCapiTestEventCodeSchema
+    .optional()
+    .describe(
+      "The code Events Manager shows under Test events. The event is sent to Meta Test Events only: nothing is stored or counted and the code is never kept. Ignored with `dryRun`.",
+    ),
   value: z
     .union([z.string(), z.number()])
     .optional()
@@ -103,7 +144,16 @@ export const createMetaCapiEventRequest = z.object({
     ),
 })
 
-export const createMetaCapiEventResponse = z.object({
+/** Exactly one of the Meta name and the friendly name; a schema error, as a missing `eventName` always was. */
+export const createMetaCapiEventRequest = createMetaCapiEventShape.refine(
+  ({ eventName, event }) => (eventName === undefined) !== (event === undefined),
+  { message: "Send exactly one of eventName or event.", path: ["event"] },
+)
+
+const sentEventResponse = z.object({
+  dryRun: z
+    .literal(false)
+    .describe("The event was sent for real (see `status`), not only checked."),
   ...eventStatusFields,
   duplicate: z
     .boolean()
@@ -112,6 +162,29 @@ export const createMetaCapiEventResponse = z.object({
     ),
   sentAt: sentAtField,
 })
+
+const checkedEventResponse = z.object({
+  dryRun: z
+    .literal(true)
+    .describe("The request was only checked: nothing was stored or sent."),
+  ready: z
+    .boolean()
+    .describe("Whether the same request, sent for real, would go out."),
+  issues: z
+    .array(z.object({ code: z.string(), message: z.string() }))
+    .describe("Why it would not go out; empty when `ready`."),
+  testSent: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Present when `testEventCode` was sent: the event reached Meta Test Events (nothing stored or counted). `dryRun` is true because no real event was sent.",
+    ),
+})
+
+export const createMetaCapiEventResponse = z.discriminatedUnion("dryRun", [
+  sentEventResponse,
+  checkedEventResponse,
+])
 
 export const getMetaCapiEventRequest = z.object({
   id: zodBigintAsString().describe(
@@ -134,6 +207,11 @@ export const conversationSignalStateResponse = z.object({
   support: z.enum(metaCapiSupportStates),
   connection: z.enum(capiConnectionStates),
   testMode: z.boolean(),
+  canSend: z
+    .boolean()
+    .describe(
+      "Whether the caller holds the `conversions` permission the send needs.",
+    ),
   defaultCurrency: z.string(),
   integrationId: zodBigintAsString().nullable(),
   customerIdentifier: z

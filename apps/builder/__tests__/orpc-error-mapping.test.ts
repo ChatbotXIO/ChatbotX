@@ -251,3 +251,19 @@ describe("mapKnownOrpcErrors", () => {
     expect(mockLoggerWarn).toHaveBeenCalledTimes(1)
   })
 })
+
+describe("mapKnownOrpcErrors — Conversions errors", () => {
+  test("keeps the plain message of a refused retry and still forwards its `reason` data", async () => {
+    const { eventActionRefusedError } = await import(
+      "../../../packages/business/src/meta-conversions/event-action-refusal"
+    )
+    const error = eventActionRefusedError("notFailed")
+
+    expect(() => mapKnownOrpcErrors(error)).toThrow(
+      expect.objectContaining({
+        message: error.message,
+        data: { reason: "notFailed" },
+      }),
+    )
+  })
+})

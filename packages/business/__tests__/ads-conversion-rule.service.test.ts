@@ -4,11 +4,12 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   delete: vi.fn(),
   adsConversionQueueAdd: vi.fn(),
-  findAttributionByContactInbox: vi.fn(),
+  findAttributionsByContactInboxes: vi.fn(),
   findAttributionByCtwaClid: vi.fn(),
-  findAttributionByAdReferral: vi.fn(),
+  findAttributionsByAdReferral: vi.fn(),
   findLatestAdTouchId: vi.fn().mockResolvedValue(null),
   findBySourceEventId: vi.fn(),
+  lockForCreate: vi.fn(),
   findWorkspaceRule: vi.fn(),
   findWorkspaceFacebookAdsIntegration: vi.fn(),
   findWorkspaceWhatsappIntegration: vi.fn(),
@@ -22,16 +23,39 @@ const mocks = vi.hoisted(() => ({
   listAdEligibleInboxesByContacts: vi.fn(),
   insertIgnoreDuplicate: vi.fn(),
   listByWorkspace: vi.fn(),
+  listEnabledByTriggerType: vi.fn(),
+  findFullByIdForWorkspace: vi.fn(),
+  recordRuleOccurrences: vi.fn(),
+  transaction: vi.fn(),
   update: vi.fn(),
   invalidateCacheByTags: vi.fn(),
   withCache: vi.fn(),
 }))
 
+// The insert runs in a transaction that locks the integration row first.
+vi.mock("@chatbotx.io/database/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/database/client")>()),
+  db: {
+    transaction: (run: (tx: undefined) => unknown) => {
+      mocks.transaction()
+      return run(undefined)
+    },
+  },
+}))
+
+vi.mock("../src/ads-conversion/rule-occurrences", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("../src/ads-conversion/rule-occurrences")
+  >()),
+  recordRuleOccurrences: mocks.recordRuleOccurrences,
+}))
+
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  metaCapiDestinationRepository: { lockForCreate: mocks.lockForCreate },
   adsConversionEventRepository: {
-    findAttributionByContactInbox: mocks.findAttributionByContactInbox,
+    findAttributionsByContactInboxes: mocks.findAttributionsByContactInboxes,
     findAttributionByCtwaClid: mocks.findAttributionByCtwaClid,
-    findAttributionByAdReferral: mocks.findAttributionByAdReferral,
+    findAttributionsByAdReferral: mocks.findAttributionsByAdReferral,
     findBySourceEventId: mocks.findBySourceEventId,
     insertIgnoreDuplicate: mocks.insertIgnoreDuplicate,
   },
@@ -43,9 +67,14 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     delete: mocks.delete,
     findWorkspaceRule: mocks.findWorkspaceRule,
     listByWorkspace: mocks.listByWorkspace,
+    listEnabledByTriggerType: mocks.listEnabledByTriggerType,
+    // Every template a rule names belongs to its destination, unless a test says otherwise.
+    listOwnedTemplateIds: (input: { templateIds: string[] }) =>
+      Promise.resolve(input.templateIds),
     update: mocks.update,
   },
   contactInboxRepository: {
+    findFullByIdForWorkspace: mocks.findFullByIdForWorkspace,
     listWhatsappCtwaInboxesByContact: mocks.listWhatsappCtwaInboxesByContact,
     listWhatsappCtwaInboxesByContacts: mocks.listWhatsappCtwaInboxesByContacts,
     listAdEligibleInboxesByContacts: mocks.listAdEligibleInboxesByContacts,
@@ -70,8 +99,8 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 vi.mock("@chatbotx.io/redis", () => ({
   invalidateCacheByTags: mocks.invalidateCacheByTags,
   withCache: (_key: string, fn: () => Promise<unknown>, _options?: unknown) => {
-    mocks.withCache(_key, _options)
-    return fn()
+    const cached = mocks.withCache(_key, _options)
+    return cached === undefined ? fn() : Promise.resolve(cached)
   },
   createRedisConnection: vi.fn(() => ({ on: vi.fn() })),
 }))
@@ -88,8 +117,9 @@ vi.mock("@chatbotx.io/worker-config", async () => {
 
 const { adsConversionService } = await import("../src/ads-conversion/service")
 
+const QUEUED_OCCURRENCE_ID = /^queued-\d{8}$/
 const NOT_SUPPORTED_FOR_INSTAGRAM = /not supported for channel "instagram"/
-const NOT_SUPPORTED_FOR_FACEBOOK = /not supported for channel "facebook"/
+const _NOT_SUPPORTED_FOR_FACEBOOK = /not supported for channel "facebook"/
 
 const validWhatsappInput = {
   workspaceId: "1",
@@ -110,6 +140,10 @@ describe("AdsConversionService", () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.lockForCreate.mockResolvedValue({
+      isDisconnected: false,
+      datasetId: null,
+    })
     mocks.create.mockImplementation(async (values: unknown) => ({
       id: "301",
       createdAt: new Date("2026-08-10T00:00:00.000Z"),
@@ -159,11 +193,6 @@ describe("AdsConversionService", () => {
       referral: { adId: "ad-1", ctwaClid: "clid-1" },
       wabaId: "waba-1",
     })
-    mocks.findAttributionByContactInbox.mockResolvedValue({
-      id: "101",
-      referral: { adId: "ad-1", ctwaClid: "clid-1" },
-      wabaId: "waba-1",
-    })
     mocks.listByWorkspace.mockResolvedValue([
       {
         id: "301",
@@ -198,266 +227,6 @@ describe("AdsConversionService", () => {
     mocks.listWhatsappCtwaInboxesByContact.mockResolvedValue([
       { contactInboxId: "101", integrationWhatsappId: "201" },
     ])
-  })
-
-  test("evaluateTemplateSent skips rule loading when contact has no CTWA attribution", async () => {
-    mocks.findAttributionByContactInbox.mockResolvedValue(null)
-
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        templateId: "template-1",
-      }),
-    ).resolves.toEqual([])
-
-    expect(mocks.findAttributionByContactInbox).toHaveBeenCalledWith(
-      {
-        workspaceId: "1",
-        integrationWhatsappId: "201",
-        contactInboxId: "101",
-      },
-      undefined,
-    )
-    expect(mocks.listByWorkspace).not.toHaveBeenCalled()
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("evaluateTemplateSent inserts matching rule event and enqueues CAPI send", async () => {
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        templateId: "template-1",
-      }),
-    ).resolves.toHaveLength(1)
-
-    expect(mocks.listByWorkspace).toHaveBeenCalledWith(
-      "1",
-      {
-        channel: "whatsapp",
-        enabled: true,
-        integrationWhatsappId: "201",
-      },
-      undefined,
-    )
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        wabaId: "waba-1",
-        source: "rule",
-        eventType: "lead",
-        ctwaClid: "clid-1",
-        adId: "ad-1",
-        contactInboxId: "101",
-        currency: null,
-        value: null,
-        sourceEventId: "rule-301-inbox-101-20260810",
-        capiStatus: "pending",
-        capiSentAt: null,
-      }),
-      undefined,
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "sendConversionEvent",
-        data: {
-          adsConversionEventId: "event-1",
-          workspaceId: "1",
-        },
-      },
-      { jobId: "ads-conversion-send-event-1" },
-    )
-    expect(mocks.adsConversionQueueAdd.mock.calls[0][1].jobId).not.toContain(
-      ":",
-    )
-  })
-
-  test("evaluateTemplateSent recovers a deduped still-pending event and re-enqueues its send", async () => {
-    // Insert deduped (a prior run already created the row), and the existing
-    // row is still `pending` — a previous enqueue-after-insert failure. The
-    // find-or-create recovery must re-enqueue instead of silently dropping
-    // the CAPI send.
-    mocks.insertIgnoreDuplicate.mockResolvedValueOnce(null)
-    mocks.findBySourceEventId.mockResolvedValueOnce({
-      id: "event-existing",
-      workspaceId: "1",
-      capiStatus: "pending",
-    })
-
-    await adsConversionService.evaluateTemplateSent({
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationId: "201",
-      contactInboxId: "101",
-      templateId: "template-1",
-    })
-
-    expect(mocks.findBySourceEventId).toHaveBeenCalledWith(
-      {
-        workspaceId: "1",
-        integrationWhatsappId: "201",
-        source: "rule",
-        sourceEventId: "rule-301-inbox-101-20260810",
-      },
-      undefined,
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "sendConversionEvent",
-        data: { adsConversionEventId: "event-existing", workspaceId: "1" },
-      },
-      { jobId: "ads-conversion-send-event-existing" },
-    )
-  })
-
-  test("evaluateTemplateSent does not re-enqueue a deduped already-sent event", async () => {
-    mocks.insertIgnoreDuplicate.mockResolvedValueOnce(null)
-    mocks.findBySourceEventId.mockResolvedValueOnce({
-      id: "event-existing",
-      workspaceId: "1",
-      capiStatus: "sent",
-    })
-
-    await adsConversionService.evaluateTemplateSent({
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationId: "201",
-      contactInboxId: "101",
-      templateId: "template-1",
-    })
-
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("evaluateTemplateSent inserts purchase rule events without value", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "307",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        integrationFacebookAdsId: null,
-        adAccountId: null,
-        eventType: "purchase",
-        trigger: { type: "templateSent", templateIds: ["template-1"] },
-        markAs: null,
-        enabled: true,
-        createdAt: new Date("2026-08-10T00:00:00.000Z"),
-        updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        templateId: "template-1",
-      }),
-    ).resolves.toMatchObject([
-      {
-        eventType: "purchase",
-        currency: null,
-        value: null,
-      },
-    ])
-
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        source: "rule",
-        eventType: "purchase",
-        currency: null,
-        value: null,
-        sourceEventId: "rule-307-inbox-101-20260810",
-      }),
-      undefined,
-    )
-  })
-
-  test("evaluateTemplateSent ignores non-matching template ids", async () => {
-    await adsConversionService.evaluateTemplateSent({
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationId: "201",
-      contactInboxId: "101",
-      templateId: "template-2",
-    })
-
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("evaluateTemplateSent does not match disabled rules because repository filters enabled rules", async () => {
-    mocks.listByWorkspace.mockResolvedValue([])
-
-    await adsConversionService.evaluateTemplateSent({
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationId: "201",
-      contactInboxId: "101",
-      templateId: "template-1",
-    })
-
-    expect(mocks.listByWorkspace).toHaveBeenCalledWith(
-      "1",
-      expect.objectContaining({ enabled: true }),
-      undefined,
-    )
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("evaluateTemplateSent skips CAPI enqueue when event insert is deduped", async () => {
-    mocks.insertIgnoreDuplicate.mockResolvedValue(null)
-
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        templateId: "template-1",
-      }),
-    ).resolves.toEqual([])
-
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledTimes(1)
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("evaluateTemplateSent leaves tagApplied rules deferred", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "302",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        integrationFacebookAdsId: null,
-        adAccountId: null,
-        eventType: "lead",
-        trigger: { type: "tagApplied", tagIds: ["tag-1"] },
-        markAs: null,
-        enabled: true,
-        createdAt: new Date("2026-08-10T00:00:00.000Z"),
-        updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      },
-    ])
-
-    await adsConversionService.evaluateTemplateSent({
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationId: "201",
-      contactInboxId: "101",
-      templateId: "template-1",
-    })
-
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
   })
 
   test("rejects channel and integration FK mismatches", async () => {
@@ -598,6 +367,28 @@ describe("AdsConversionService", () => {
       },
       undefined,
     )
+  })
+
+  test("every rule mutation drops the workspace's has-rule gate so a new rule is seen at once", async () => {
+    mocks.invalidateCacheByTags.mockResolvedValue(undefined)
+
+    await adsConversionService.create(validWhatsappInput)
+    await adsConversionService.update({
+      id: "301",
+      workspaceId: "1",
+      trigger: { type: "templateSent", templateIds: ["template-2"] },
+    })
+    await adsConversionService.toggleEnabled({
+      id: "301",
+      workspaceId: "1",
+      enabled: false,
+    })
+    await adsConversionService.remove({ id: "301", workspaceId: "1" })
+
+    expect(mocks.invalidateCacheByTags).toHaveBeenCalledTimes(4)
+    expect(mocks.invalidateCacheByTags).toHaveBeenCalledWith([
+      "ads-conversion:has-trigger-rule:1",
+    ])
   })
 
   test("passes workspace scoping through repository calls", async () => {
@@ -742,1323 +533,6 @@ describe("AdsConversionService", () => {
       expect.objectContaining({
         contactInboxId: null,
         adId: null,
-      }),
-      undefined,
-    )
-  })
-})
-
-describe("AdsConversionService.evaluateConversionTrigger", () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.findAttributionByContactInbox.mockResolvedValue({
-      id: "101",
-      referral: { adId: "ad-1", ctwaClid: "clid-1" },
-      wabaId: "waba-1",
-    })
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "302",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        integrationFacebookAdsId: null,
-        adAccountId: null,
-        eventType: "lead",
-        trigger: { type: "tagApplied", tagIds: ["tag-1"] },
-        markAs: null,
-        enabled: true,
-        createdAt: new Date("2026-08-10T00:00:00.000Z"),
-        updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      },
-    ])
-    mocks.insertIgnoreDuplicate.mockImplementation(async (values: unknown) => ({
-      id: "event-1",
-      capiStatus: "pending",
-      createdAt: new Date("2026-08-10T00:00:00.000Z"),
-      updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      ...values,
-    }))
-    mocks.findBySourceEventId.mockResolvedValue(null)
-    mocks.adsConversionQueueAdd.mockResolvedValue(undefined)
-    vi.useFakeTimers({ now: new Date("2026-08-10T12:34:56.000Z") })
-  })
-
-  const tagOccurrenceInput = {
-    workspaceId: "1",
-    channel: "whatsapp" as const,
-    integrationId: "201",
-    contactInboxId: "101",
-    occurrence: { type: "tagApplied" as const, tagId: "tag-1" },
-  }
-
-  test("returns [] and skips rule loading without CTWA attribution", async () => {
-    mocks.findAttributionByContactInbox.mockResolvedValue(null)
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger(tagOccurrenceInput),
-    ).resolves.toEqual([])
-
-    expect(mocks.listByWorkspace).not.toHaveBeenCalled()
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("matches a tagApplied rule, inserts the event, and enqueues the send job", async () => {
-    await expect(
-      adsConversionService.evaluateConversionTrigger(tagOccurrenceInput),
-    ).resolves.toHaveLength(1)
-
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        source: "rule",
-        eventType: "lead",
-        contactInboxId: "101",
-        sourceEventId: "rule-302-inbox-101-20260810",
-        capiStatus: "pending",
-      }),
-      undefined,
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "sendConversionEvent",
-        data: { adsConversionEventId: "event-1", workspaceId: "1" },
-      },
-      { jobId: "ads-conversion-send-event-1" },
-    )
-  })
-
-  test("does not match when occurrence.tagId is not in the rule's tagIds", async () => {
-    await expect(
-      adsConversionService.evaluateConversionTrigger({
-        ...tagOccurrenceInput,
-        occurrence: { type: "tagApplied", tagId: "tag-other" },
-      }),
-    ).resolves.toEqual([])
-
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("matches a keywordMatched rule via occurrence.automatedResponseId", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "309",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        integrationFacebookAdsId: null,
-        adAccountId: null,
-        eventType: "lead",
-        trigger: { type: "keywordMatched", automatedResponseIds: ["ar-1"] },
-        markAs: null,
-        enabled: true,
-        createdAt: new Date("2026-08-10T00:00:00.000Z"),
-        updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        occurrence: { type: "keywordMatched", automatedResponseId: "ar-1" },
-      }),
-    ).resolves.toHaveLength(1)
-  })
-
-  test("contactReplied rule matches any reply when firstReplyOnly is false", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "306",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        integrationFacebookAdsId: null,
-        adAccountId: null,
-        eventType: "lead",
-        trigger: { type: "contactReplied", firstReplyOnly: false },
-        markAs: null,
-        enabled: true,
-        createdAt: new Date("2026-08-10T00:00:00.000Z"),
-        updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        occurrence: { type: "contactReplied", isFirstReply: false },
-      }),
-    ).resolves.toHaveLength(1)
-  })
-
-  test("contactReplied rule with firstReplyOnly ignores a non-first reply", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "305",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        integrationFacebookAdsId: null,
-        adAccountId: null,
-        eventType: "lead",
-        trigger: { type: "contactReplied", firstReplyOnly: true },
-        markAs: null,
-        enabled: true,
-        createdAt: new Date("2026-08-10T00:00:00.000Z"),
-        updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        occurrence: { type: "contactReplied", isFirstReply: false },
-      }),
-    ).resolves.toEqual([])
-
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("dedupe: when insertIgnoreDuplicate is deduped and the existing event is still pending, re-enqueues the send job", async () => {
-    mocks.insertIgnoreDuplicate.mockResolvedValue(null)
-    mocks.findBySourceEventId.mockResolvedValue({
-      id: "event-existing",
-      workspaceId: "1",
-      capiStatus: "pending",
-    })
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger(tagOccurrenceInput),
-    ).resolves.toEqual([])
-
-    expect(mocks.findBySourceEventId).toHaveBeenCalledWith(
-      {
-        workspaceId: "1",
-        integrationWhatsappId: "201",
-        source: "rule",
-        sourceEventId: "rule-302-inbox-101-20260810",
-      },
-      undefined,
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "sendConversionEvent",
-        data: { adsConversionEventId: "event-existing", workspaceId: "1" },
-      },
-      { jobId: "ads-conversion-send-event-existing" },
-    )
-  })
-
-  test("dedupe: does not re-enqueue when the existing deduped event already sent", async () => {
-    mocks.insertIgnoreDuplicate.mockResolvedValue(null)
-    mocks.findBySourceEventId.mockResolvedValue({
-      id: "event-existing",
-      workspaceId: "1",
-      capiStatus: "sent",
-    })
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger(tagOccurrenceInput),
-    ).resolves.toEqual([])
-
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-})
-
-describe("AdsConversionService tagApplied/keywordMatched/contactReplied enqueue helpers", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.adsConversionQueueAdd.mockResolvedValue(undefined)
-    mocks.findWorkspaceIntegrationByInboxId.mockResolvedValue({
-      id: "201",
-      wabaId: "waba-1",
-    })
-    mocks.findMessengerIntegrationByInboxId.mockResolvedValue({ id: "211" })
-    mocks.findInstagramIntegrationByInboxId.mockResolvedValue({ id: "231" })
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([
-      {
-        contactId: "contact-1",
-        contactInboxId: "101",
-        integrationId: "201",
-        channel: "whatsapp",
-      },
-      {
-        contactId: "contact-1",
-        contactInboxId: "102",
-        integrationId: "202",
-        channel: "whatsapp",
-      },
-    ])
-    vi.useFakeTimers({ now: new Date("2026-08-10T12:34:56.000Z") })
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  test("enqueueTagAppliedEvaluations fans out one job per ad-eligible inbox of the contact", async () => {
-    await adsConversionService.enqueueTagAppliedEvaluations({
-      workspaceId: "1",
-      contactId: "contact-1",
-      tagId: "tag-1",
-    })
-
-    expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledWith({
-      workspaceId: "1",
-      contactIds: ["contact-1"],
-    })
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledTimes(2)
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "whatsapp",
-          integrationId: "201",
-          contactInboxId: "101",
-          occurrence: { type: "tagApplied", tagId: "tag-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-tag-101-tag-1-20260810" },
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "whatsapp",
-          integrationId: "202",
-          contactInboxId: "102",
-          occurrence: { type: "tagApplied", tagId: "tag-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-tag-102-tag-1-20260810" },
-    )
-  })
-
-  test("enqueueTagAppliedEvaluations fans out to a messenger inbox using its own channel/integrationId", async () => {
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([
-      {
-        contactId: "contact-1",
-        contactInboxId: "103",
-        integrationId: "211",
-        channel: "messenger",
-      },
-    ])
-
-    await adsConversionService.enqueueTagAppliedEvaluations({
-      workspaceId: "1",
-      contactId: "contact-1",
-      tagId: "tag-1",
-    })
-
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "messenger",
-          integrationId: "211",
-          contactInboxId: "103",
-          occurrence: { type: "tagApplied", tagId: "tag-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-tag-103-tag-1-20260810" },
-    )
-  })
-
-  test("enqueueTagAppliedEvaluations enqueues nothing when the contact has no ad-eligible inbox", async () => {
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([])
-
-    await adsConversionService.enqueueTagAppliedEvaluations({
-      workspaceId: "1",
-      contactId: "contact-1",
-      tagId: "tag-1",
-    })
-
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("enqueueTagAppliedEvaluations swallows a queue enqueue failure", async () => {
-    mocks.adsConversionQueueAdd.mockRejectedValueOnce(new Error("redis down"))
-
-    await expect(
-      adsConversionService.enqueueTagAppliedEvaluations({
-        workspaceId: "1",
-        contactId: "contact-1",
-        tagId: "tag-1",
-      }),
-    ).resolves.toBeUndefined()
-  })
-
-  test("enqueueTagAppliedEvaluationForInbox resolves the integration then enqueues for that one inbox", async () => {
-    await adsConversionService.enqueueTagAppliedEvaluationForInbox({
-      workspaceId: "1",
-      channel: "whatsapp",
-      inboxId: "inbox-1",
-      contactInboxId: "101",
-      tagId: "tag-1",
-    })
-
-    expect(mocks.findWorkspaceIntegrationByInboxId).toHaveBeenCalledWith({
-      workspaceId: "1",
-      inboxId: "inbox-1",
-    })
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledTimes(1)
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "whatsapp",
-          integrationId: "201",
-          contactInboxId: "101",
-          occurrence: { type: "tagApplied", tagId: "tag-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-tag-101-tag-1-20260810" },
-    )
-  })
-
-  test("enqueueTagAppliedEvaluationForInbox resolves a messenger inbox via the messenger resolver", async () => {
-    await adsConversionService.enqueueTagAppliedEvaluationForInbox({
-      workspaceId: "1",
-      channel: "messenger",
-      inboxId: "inbox-2",
-      contactInboxId: "102",
-      tagId: "tag-1",
-    })
-
-    expect(mocks.findMessengerIntegrationByInboxId).toHaveBeenCalledWith({
-      workspaceId: "1",
-      inboxId: "inbox-2",
-    })
-    expect(mocks.findWorkspaceIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "messenger",
-          integrationId: "211",
-          contactInboxId: "102",
-          occurrence: { type: "tagApplied", tagId: "tag-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-tag-102-tag-1-20260810" },
-    )
-  })
-
-  test("enqueueTagAppliedEvaluationForInbox is a no-op when the inbox has no WhatsApp integration", async () => {
-    mocks.findWorkspaceIntegrationByInboxId.mockResolvedValue(null)
-
-    await adsConversionService.enqueueTagAppliedEvaluationForInbox({
-      workspaceId: "1",
-      channel: "whatsapp",
-      inboxId: "inbox-1",
-      contactInboxId: "101",
-      tagId: "tag-1",
-    })
-
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("enqueueTagAppliedEvaluationForInbox is a no-op for a non-ads-eligible channel (e.g. telegram)", async () => {
-    await adsConversionService.enqueueTagAppliedEvaluationForInbox({
-      workspaceId: "1",
-      channel: "telegram" as never,
-      inboxId: "inbox-1",
-      contactInboxId: "101",
-      tagId: "tag-1",
-    })
-
-    expect(mocks.findWorkspaceIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mocks.findMessengerIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mocks.findInstagramIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("enqueueKeywordMatchedEvaluation resolves the integration then enqueues", async () => {
-    await adsConversionService.enqueueKeywordMatchedEvaluation({
-      workspaceId: "1",
-      channel: "whatsapp",
-      inboxId: "inbox-1",
-      contactInboxId: "101",
-      automatedResponseId: "ar-1",
-      messageId: "msg-1",
-    })
-
-    expect(mocks.findWorkspaceIntegrationByInboxId).toHaveBeenCalledWith({
-      workspaceId: "1",
-      inboxId: "inbox-1",
-    })
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "whatsapp",
-          integrationId: "201",
-          contactInboxId: "101",
-          occurrence: { type: "keywordMatched", automatedResponseId: "ar-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-keyword-msg-1" },
-    )
-  })
-
-  test("enqueueKeywordMatchedEvaluation resolves an instagram inbox via the instagram resolver", async () => {
-    await adsConversionService.enqueueKeywordMatchedEvaluation({
-      workspaceId: "1",
-      channel: "instagram",
-      inboxId: "inbox-3",
-      contactInboxId: "103",
-      automatedResponseId: "ar-1",
-      messageId: "msg-3",
-    })
-
-    expect(mocks.findInstagramIntegrationByInboxId).toHaveBeenCalledWith({
-      workspaceId: "1",
-      inboxId: "inbox-3",
-    })
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "instagram",
-          integrationId: "231",
-          contactInboxId: "103",
-          occurrence: { type: "keywordMatched", automatedResponseId: "ar-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-keyword-msg-3" },
-    )
-  })
-
-  test("enqueueKeywordMatchedEvaluation is a no-op when the inbox has no WhatsApp integration", async () => {
-    mocks.findWorkspaceIntegrationByInboxId.mockResolvedValue(null)
-
-    await adsConversionService.enqueueKeywordMatchedEvaluation({
-      workspaceId: "1",
-      channel: "whatsapp",
-      inboxId: "inbox-1",
-      contactInboxId: "101",
-      automatedResponseId: "ar-1",
-      messageId: "msg-1",
-    })
-
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("enqueueContactRepliedEvaluation enqueues using the caller-supplied channel/integrationId directly", async () => {
-    await adsConversionService.enqueueContactRepliedEvaluation({
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationId: "201",
-      contactInboxId: "101",
-      isFirstReply: true,
-      messageId: "msg-2",
-    })
-
-    expect(mocks.findWorkspaceIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "whatsapp",
-          integrationId: "201",
-          contactInboxId: "101",
-          occurrence: { type: "contactReplied", isFirstReply: true },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-reply-msg-2" },
-    )
-  })
-})
-
-describe("AdsConversionService.enqueueTagAppliedEvaluationsBulk", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.adsConversionQueueAdd.mockResolvedValue(undefined)
-    vi.useFakeTimers({ now: new Date("2026-08-10T12:34:56.000Z") })
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  test("zero-rules workspace short-circuits before the inbox fan-out (no DB fan-out, no enqueue)", async () => {
-    mocks.listByWorkspace.mockResolvedValue([])
-
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [{ contactId: "contact-1", tagId: "tag-1" }],
-    })
-
-    expect(mocks.listAdEligibleInboxesByContacts).not.toHaveBeenCalled()
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("a workspace with only non-tagApplied rules also short-circuits", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "301",
-        trigger: { type: "templateSent", templateIds: ["template-1"] },
-        enabled: true,
-      },
-    ])
-
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [{ contactId: "contact-1", tagId: "tag-1" }],
-    })
-
-    expect(mocks.listAdEligibleInboxesByContacts).not.toHaveBeenCalled()
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("gate failure fails OPEN: a rule-lookup error must never drop a conversion", async () => {
-    mocks.listByWorkspace.mockRejectedValue(new Error("redis/db down"))
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([
-      {
-        contactId: "contact-1",
-        contactInboxId: "101",
-        integrationId: "201",
-        channel: "whatsapp",
-      },
-    ])
-
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [{ contactId: "contact-1", tagId: "tag-1" }],
-    })
-
-    expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledTimes(1)
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledTimes(1)
-  })
-
-  test("resolves every contact's inboxes in one batch query and enqueues per inbox x tag", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "301",
-        trigger: { type: "tagApplied", tagIds: [] },
-        enabled: true,
-      },
-    ])
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([
-      {
-        contactId: "contact-1",
-        contactInboxId: "101",
-        integrationId: "201",
-        channel: "whatsapp",
-      },
-      {
-        contactId: "contact-2",
-        contactInboxId: "102",
-        integrationId: "202",
-        channel: "whatsapp",
-      },
-    ])
-
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [
-        { contactId: "contact-1", tagId: "tag-1" },
-        { contactId: "contact-2", tagId: "tag-2" },
-      ],
-    })
-
-    expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledTimes(1)
-    expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledWith({
-      workspaceId: "1",
-      contactIds: ["contact-1", "contact-2"],
-    })
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledTimes(2)
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "whatsapp",
-          integrationId: "201",
-          contactInboxId: "101",
-          occurrence: { type: "tagApplied", tagId: "tag-1" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-tag-101-tag-1-20260810" },
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "evaluateConversionTrigger",
-        data: {
-          workspaceId: "1",
-          channel: "whatsapp",
-          integrationId: "202",
-          contactInboxId: "102",
-          occurrence: { type: "tagApplied", tagId: "tag-2" },
-        },
-      },
-      { jobId: "ads-conversion-evaluate-tag-102-tag-2-20260810" },
-    )
-  })
-
-  test("resolves a mix of whatsapp and messenger inboxes for the same batch", async () => {
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([
-      {
-        contactId: "contact-1",
-        contactInboxId: "101",
-        integrationId: "201",
-        channel: "whatsapp",
-      },
-      {
-        contactId: "contact-1",
-        contactInboxId: "104",
-        integrationId: "211",
-        channel: "messenger",
-      },
-    ])
-
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [{ contactId: "contact-1", tagId: "tag-1" }],
-    })
-
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledTimes(2)
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          channel: "whatsapp",
-          integrationId: "201",
-          contactInboxId: "101",
-        }),
-      }),
-      expect.anything(),
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          channel: "messenger",
-          integrationId: "211",
-          contactInboxId: "104",
-        }),
-      }),
-      expect.anything(),
-    )
-  })
-
-  test("deduplicates contactIds into a single batch query lookup key list", async () => {
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([
-      {
-        contactId: "contact-1",
-        contactInboxId: "101",
-        integrationId: "201",
-        channel: "whatsapp",
-      },
-    ])
-
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [
-        { contactId: "contact-1", tagId: "tag-1" },
-        { contactId: "contact-1", tagId: "tag-2" },
-      ],
-    })
-
-    expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledWith({
-      workspaceId: "1",
-      contactIds: ["contact-1"],
-    })
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledTimes(2)
-  })
-
-  test("is a no-op for empty pairs without querying", async () => {
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [],
-    })
-
-    expect(mocks.listAdEligibleInboxesByContacts).not.toHaveBeenCalled()
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("produces no jobs for contacts with no ad-eligible inbox", async () => {
-    mocks.listAdEligibleInboxesByContacts.mockResolvedValue([])
-
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId: "1",
-      pairs: [{ contactId: "contact-non-ctwa", tagId: "tag-1" }],
-    })
-
-    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
-  })
-})
-
-describe("AdsConversionService.hasEnabledTriggerRule", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  test("returns true when an enabled rule of the requested trigger type exists", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "301",
-        trigger: { type: "contactReplied", firstReplyOnly: false },
-      },
-    ])
-
-    await expect(
-      adsConversionService.hasEnabledTriggerRule({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        triggerType: "contactReplied",
-      }),
-    ).resolves.toBe(true)
-
-    expect(mocks.listByWorkspace).toHaveBeenCalledWith("1", {
-      channel: "whatsapp",
-      enabled: true,
-      integrationWhatsappId: "201",
-    })
-  })
-
-  test("returns false when no enabled rule matches the trigger type", async () => {
-    mocks.listByWorkspace.mockResolvedValue([
-      { id: "301", trigger: { type: "tagApplied", tagIds: ["tag-1"] } },
-    ])
-
-    await expect(
-      adsConversionService.hasEnabledTriggerRule({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        triggerType: "contactReplied",
-      }),
-    ).resolves.toBe(false)
-  })
-
-  test("returns false when the workspace has no rules at all", async () => {
-    mocks.listByWorkspace.mockResolvedValue([])
-
-    await expect(
-      adsConversionService.hasEnabledTriggerRule({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        triggerType: "contactReplied",
-      }),
-    ).resolves.toBe(false)
-  })
-})
-
-describe("AdsConversionService cache invalidation on rule mutation", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.create.mockResolvedValue({ id: "301", workspaceId: "1" })
-    mocks.update.mockResolvedValue({ id: "301", workspaceId: "1" })
-    mocks.delete.mockResolvedValue({ id: "301", workspaceId: "1" })
-    mocks.findWorkspaceWhatsappIntegration.mockResolvedValue({
-      id: "201",
-      workspaceId: "1",
-    })
-    mocks.findWorkspaceRule.mockResolvedValue({
-      id: "301",
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationWhatsappId: "201",
-      integrationFacebookAdsId: null,
-      trigger: { type: "templateSent", templateIds: ["template-1"] },
-    })
-  })
-
-  test("create invalidates the workspace's has-trigger-rule cache tag", async () => {
-    await adsConversionService.create(validWhatsappInput)
-
-    expect(mocks.invalidateCacheByTags).toHaveBeenCalledWith([
-      "ads-conversion:has-trigger-rule:1",
-    ])
-  })
-
-  test("update invalidates the workspace's has-trigger-rule cache tag", async () => {
-    await adsConversionService.update({
-      id: "301",
-      workspaceId: "1",
-      trigger: { type: "templateSent", templateIds: ["template-2"] },
-    })
-
-    expect(mocks.invalidateCacheByTags).toHaveBeenCalledWith([
-      "ads-conversion:has-trigger-rule:1",
-    ])
-  })
-
-  test("toggleEnabled invalidates the workspace's has-trigger-rule cache tag", async () => {
-    await adsConversionService.toggleEnabled({
-      id: "301",
-      workspaceId: "1",
-      enabled: false,
-    })
-
-    expect(mocks.invalidateCacheByTags).toHaveBeenCalledWith([
-      "ads-conversion:has-trigger-rule:1",
-    ])
-  })
-
-  test("remove invalidates the workspace's has-trigger-rule cache tag", async () => {
-    await adsConversionService.remove({ id: "301", workspaceId: "1" })
-
-    expect(mocks.invalidateCacheByTags).toHaveBeenCalledWith([
-      "ads-conversion:has-trigger-rule:1",
-    ])
-  })
-})
-
-describe("AdsConversionService.isEligibleChannel", () => {
-  test("returns true for whatsapp/messenger/instagram, false for other channels (Phase 3 flip)", () => {
-    expect(adsConversionService.isEligibleChannel("whatsapp")).toBe(true)
-    expect(adsConversionService.isEligibleChannel("messenger")).toBe(true)
-    expect(adsConversionService.isEligibleChannel("instagram")).toBe(true)
-    expect(adsConversionService.isEligibleChannel("facebook")).toBe(false)
-    expect(adsConversionService.isEligibleChannel("telegram")).toBe(false)
-    expect(adsConversionService.isEligibleChannel(null)).toBe(false)
-    expect(adsConversionService.isEligibleChannel(undefined)).toBe(false)
-  })
-})
-
-describe("AdsConversionService.evaluateConversionTrigger — messenger/instagram ad-referral attribution", () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.insertIgnoreDuplicate.mockImplementation(async (values: unknown) => ({
-      id: "event-1",
-      capiStatus: "pending",
-      createdAt: new Date("2026-08-10T00:00:00.000Z"),
-      updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      ...values,
-    }))
-    mocks.findBySourceEventId.mockResolvedValue(null)
-    mocks.adsConversionQueueAdd.mockResolvedValue(undefined)
-    vi.useFakeTimers({ now: new Date("2026-08-10T12:34:56.000Z") })
-  })
-
-  const messengerTagOccurrenceInput = {
-    workspaceId: "1",
-    channel: "messenger" as const,
-    integrationId: "211",
-    contactInboxId: "101",
-    occurrence: { type: "tagApplied" as const, tagId: "tag-1" },
-  }
-
-  test("messenger: attributed contact matches a tagApplied rule, inserts the event, and enqueues CAPI send", async () => {
-    mocks.findAttributionByAdReferral.mockResolvedValue({
-      id: "101",
-      referral: { adId: "ad-1", source: "ADS" },
-    })
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "308",
-        workspaceId: "1",
-        channel: "messenger",
-        integrationMessengerId: "211",
-        eventType: "lead",
-        trigger: { type: "tagApplied", tagIds: ["tag-1"] },
-        enabled: true,
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger(
-        messengerTagOccurrenceInput,
-      ),
-    ).resolves.toHaveLength(1)
-
-    expect(mocks.findAttributionByAdReferral).toHaveBeenCalledWith(
-      {
-        workspaceId: "1",
-        channel: "messenger",
-        integrationMessengerId: "211",
-        integrationInstagramId: undefined,
-        contactInboxId: "101",
-      },
-      undefined,
-    )
-    expect(mocks.listByWorkspace).toHaveBeenCalledWith(
-      "1",
-      {
-        channel: "messenger",
-        enabled: true,
-        integrationMessengerId: "211",
-        integrationInstagramId: undefined,
-      },
-      undefined,
-    )
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        workspaceId: "1",
-        channel: "messenger",
-        integrationMessengerId: "211",
-        source: "rule",
-        eventType: "lead",
-        adId: "ad-1",
-        contactInboxId: "101",
-      }),
-      undefined,
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "sendConversionEvent",
-        data: { adsConversionEventId: "event-1", workspaceId: "1" },
-      },
-      { jobId: "ads-conversion-send-event-1" },
-    )
-  })
-
-  test("messenger: non-attributed contact (no ad-referral) → no event, rules never loaded", async () => {
-    mocks.findAttributionByAdReferral.mockResolvedValue(null)
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger(
-        messengerTagOccurrenceInput,
-      ),
-    ).resolves.toEqual([])
-
-    expect(mocks.listByWorkspace).not.toHaveBeenCalled()
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("messenger: SHORTLINK (ig.me-style) referral never attributes — repository predicate excludes source !== 'ADS', service sees null", async () => {
-    // The `referral->>'source' = 'ADS'` predicate lives in the repository
-    // query itself (findAttributionByAdReferral) — from the service's
-    // perspective a SHORTLINK-referral contact is indistinguishable from a
-    // contact with no referral at all: both resolve null.
-    mocks.findAttributionByAdReferral.mockResolvedValue(null)
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger(
-        messengerTagOccurrenceInput,
-      ),
-    ).resolves.toEqual([])
-
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("instagram: attributed contact matches a keywordMatched rule and inserts an event", async () => {
-    mocks.findAttributionByAdReferral.mockResolvedValue({
-      id: "102",
-      referral: { adId: "ad-2", source: "ADS" },
-    })
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "310",
-        workspaceId: "1",
-        channel: "instagram",
-        integrationInstagramId: "221",
-        eventType: "lead",
-        trigger: { type: "keywordMatched", automatedResponseIds: ["ar-1"] },
-        enabled: true,
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger({
-        workspaceId: "1",
-        channel: "instagram",
-        integrationId: "221",
-        contactInboxId: "102",
-        occurrence: { type: "keywordMatched", automatedResponseId: "ar-1" },
-      }),
-    ).resolves.toHaveLength(1)
-
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        channel: "instagram",
-        integrationInstagramId: "221",
-        adId: "ad-2",
-        contactInboxId: "102",
-      }),
-      undefined,
-    )
-  })
-
-  test("instagram: non-attributed contact → no event", async () => {
-    mocks.findAttributionByAdReferral.mockResolvedValue(null)
-
-    await expect(
-      adsConversionService.evaluateConversionTrigger({
-        workspaceId: "1",
-        channel: "instagram",
-        integrationId: "221",
-        contactInboxId: "102",
-        occurrence: { type: "keywordMatched", automatedResponseId: "ar-1" },
-      }),
-    ).resolves.toEqual([])
-
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("facebook channel is a permanent no-op — dead channel, no AdsConversionEvent rows ever created for it", async () => {
-    await expect(
-      adsConversionService.evaluateConversionTrigger({
-        workspaceId: "1",
-        channel: "facebook",
-        integrationId: "241",
-        contactInboxId: "101",
-        occurrence: { type: "tagApplied", tagId: "tag-1" },
-      }),
-    ).resolves.toEqual([])
-
-    expect(mocks.findAttributionByContactInbox).not.toHaveBeenCalled()
-    expect(mocks.findAttributionByAdReferral).not.toHaveBeenCalled()
-  })
-})
-
-describe("AdsConversionService.evaluateTemplateSent — messenger/instagram (Amendment A1)", () => {
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mocks.insertIgnoreDuplicate.mockImplementation(async (values: unknown) => ({
-      id: "event-1",
-      capiStatus: "pending",
-      createdAt: new Date("2026-08-10T00:00:00.000Z"),
-      updatedAt: new Date("2026-08-10T00:00:00.000Z"),
-      ...values,
-    }))
-    mocks.adsConversionQueueAdd.mockResolvedValue(undefined)
-    vi.useFakeTimers({ now: new Date("2026-08-10T12:34:56.000Z") })
-  })
-
-  test("messenger: attributed contact + matching template rule inserts an event and enqueues CAPI send", async () => {
-    mocks.findAttributionByAdReferral.mockResolvedValue({
-      id: "101",
-      referral: { adId: "ad-1", source: "ADS" },
-    })
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "303",
-        workspaceId: "1",
-        channel: "messenger",
-        integrationMessengerId: "211",
-        eventType: "lead",
-        trigger: { type: "templateSent", templateIds: ["mt-1"] },
-        enabled: true,
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "messenger",
-        integrationId: "211",
-        contactInboxId: "101",
-        templateId: "mt-1",
-      }),
-    ).resolves.toHaveLength(1)
-
-    expect(mocks.findAttributionByAdReferral).toHaveBeenCalledWith(
-      {
-        workspaceId: "1",
-        channel: "messenger",
-        integrationMessengerId: "211",
-        contactInboxId: "101",
-      },
-      undefined,
-    )
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        workspaceId: "1",
-        channel: "messenger",
-        integrationMessengerId: "211",
-        source: "rule",
-        eventType: "lead",
-        adId: "ad-1",
-        contactInboxId: "101",
-      }),
-      undefined,
-    )
-    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledWith(
-      {
-        type: "sendConversionEvent",
-        data: { adsConversionEventId: "event-1", workspaceId: "1" },
-      },
-      { jobId: "ads-conversion-send-event-1" },
-    )
-  })
-
-  test("messenger: SHORTLINK-referral contact (non-attributed) → no event, rules never loaded", async () => {
-    mocks.findAttributionByAdReferral.mockResolvedValue(null)
-
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "messenger",
-        integrationId: "211",
-        contactInboxId: "101",
-        templateId: "mt-1",
-      }),
-    ).resolves.toEqual([])
-
-    expect(mocks.listByWorkspace).not.toHaveBeenCalled()
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("messenger: a rule with a cloned-template id on the wrong integration never matches", async () => {
-    mocks.findAttributionByAdReferral.mockResolvedValue({
-      id: "101",
-      referral: { adId: "ad-1", source: "ADS" },
-    })
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "303",
-        workspaceId: "1",
-        channel: "messenger",
-        integrationMessengerId: "211",
-        eventType: "lead",
-        trigger: {
-          type: "templateSent",
-          templateIds: ["mt-owned-by-integration-a"],
-        },
-        enabled: true,
-      },
-    ])
-
-    await adsConversionService.evaluateTemplateSent({
-      workspaceId: "1",
-      channel: "messenger",
-      integrationId: "211",
-      contactInboxId: "101",
-      templateId: "mt-cloned-on-integration-b",
-    })
-
-    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
-  })
-
-  test("instagram: templateSent is rejected — no template entity/step exists for Instagram", async () => {
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "instagram",
-        integrationId: "221",
-        contactInboxId: "101",
-        templateId: "mt-1",
-      }),
-    ).rejects.toThrow(NOT_SUPPORTED_FOR_INSTAGRAM)
-
-    expect(mocks.findAttributionByContactInbox).not.toHaveBeenCalled()
-    expect(mocks.findAttributionByAdReferral).not.toHaveBeenCalled()
-  })
-
-  test("facebook: templateSent is rejected (dead channel)", async () => {
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "facebook",
-        integrationId: "241",
-        contactInboxId: "101",
-        templateId: "mt-1",
-      }),
-    ).rejects.toThrow(NOT_SUPPORTED_FOR_FACEBOOK)
-  })
-
-  test("links the conversion to the ad touch of its click id", async () => {
-    mocks.findAttributionByContactInbox.mockResolvedValue({
-      id: "101",
-      referral: { adId: "ad-1", ctwaClid: "clid-1" },
-      wabaId: "waba-1",
-    })
-    mocks.findLatestAdTouchId.mockResolvedValueOnce("touch-1")
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "304",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        eventType: "lead",
-        trigger: { type: "templateSent", templateIds: ["template-1"] },
-        enabled: true,
-      },
-    ])
-
-    await adsConversionService.evaluateTemplateSent({
-      workspaceId: "1",
-      channel: "whatsapp",
-      integrationId: "201",
-      contactInboxId: "101",
-      templateId: "template-1",
-    })
-
-    expect(mocks.findLatestAdTouchId).toHaveBeenCalledWith(
-      {
-        workspaceId: "1",
-        contactInboxId: "101",
-        provider: "meta",
-        clickId: "clid-1",
-        adId: "ad-1",
-      },
-      expect.anything(),
-    )
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({ referralEventId: "touch-1" }),
-      undefined,
-    )
-  })
-
-  test("whatsapp regression: unchanged ctwaClid-gated behavior still works after the channel dispatch was added", async () => {
-    mocks.findAttributionByContactInbox.mockResolvedValue({
-      id: "101",
-      referral: { adId: "ad-1", ctwaClid: "clid-1" },
-      wabaId: "waba-1",
-    })
-    mocks.listByWorkspace.mockResolvedValue([
-      {
-        id: "304",
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        eventType: "lead",
-        trigger: { type: "templateSent", templateIds: ["template-1"] },
-        enabled: true,
-      },
-    ])
-
-    await expect(
-      adsConversionService.evaluateTemplateSent({
-        workspaceId: "1",
-        channel: "whatsapp",
-        integrationId: "201",
-        contactInboxId: "101",
-        templateId: "template-1",
-      }),
-    ).resolves.toHaveLength(1)
-
-    expect(mocks.findAttributionByAdReferral).not.toHaveBeenCalled()
-    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        channel: "whatsapp",
-        integrationWhatsappId: "201",
-        wabaId: "waba-1",
-        ctwaClid: "clid-1",
       }),
       undefined,
     )
@@ -2321,5 +795,582 @@ describe("assertSupportedTrigger channel × trigger-type allowlist", () => {
         trigger: { type: "templateSent", templateIds: ["t-1"] },
       }),
     ).rejects.toThrow(NOT_SUPPORTED_FOR_INSTAGRAM)
+  })
+})
+
+describe("conversion rule values and the order status / contact info triggers", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.create.mockImplementation(async (values: unknown) => ({
+      id: "301",
+      ...(values as Record<string, unknown>),
+    }))
+    mocks.update.mockImplementation(async (input: { values: unknown }) => ({
+      id: "301",
+      ...(input.values as Record<string, unknown>),
+    }))
+    mocks.findWorkspaceWhatsappIntegration.mockResolvedValue({ id: "201" })
+    mocks.insertIgnoreDuplicate.mockResolvedValue(null)
+    mocks.findBySourceEventId.mockResolvedValue(null)
+  })
+
+  // The exact payload the legacy rule editor sent (still accepted from API clients).
+  const uiPayload = {
+    workspaceId: "1",
+    channel: "whatsapp" as const,
+    integrationWhatsappId: "201",
+    integrationFacebookAdsId: null,
+    adAccountId: null,
+    eventType: "purchase" as const,
+    trigger: { type: "tagApplied" as const, tagIds: ["tag-1"] },
+    markAs: null,
+    enabled: true,
+  }
+
+  test("a legacy-trigger Purchase rule without a value source still creates, as none", async () => {
+    await adsConversionService.create(uiPayload)
+
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: "purchase",
+        valueSource: "none",
+        value: null,
+        currency: null,
+      }),
+      undefined,
+    )
+  })
+
+  test("a supplied value source is checked against the event", async () => {
+    await expect(
+      adsConversionService.create({ ...uiPayload, valueSource: "none" }),
+    ).rejects.toMatchObject({ code: "valueRequired" })
+    expect(mocks.create).not.toHaveBeenCalled()
+
+    await adsConversionService.create({
+      ...uiPayload,
+      valueSource: "fixed",
+      value: "19.99",
+      currency: "USD",
+    })
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        valueSource: "fixed",
+        value: "19.99",
+        currency: "USD",
+      }),
+      undefined,
+    )
+  })
+
+  test("the order status and contact info triggers are creatable", async () => {
+    await adsConversionService.create({
+      ...uiPayload,
+      eventType: "orderShipped",
+      trigger: { type: "orderStatus", statuses: ["orderShipped"] },
+    })
+    await adsConversionService.create({
+      ...uiPayload,
+      eventType: "lead",
+      trigger: { type: "contactInfoProvided", fields: ["email"] },
+    })
+
+    expect(mocks.create).toHaveBeenCalledTimes(2)
+  })
+
+  test("an order status rule cannot carry a fixed value", async () => {
+    await expect(
+      adsConversionService.create({
+        ...uiPayload,
+        eventType: "purchase",
+        trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+        valueSource: "fixed",
+        value: "10",
+        currency: "USD",
+      }),
+    ).rejects.toMatchObject({ code: "fixedNotAllowedOnOrderTrigger" })
+  })
+
+  describe("frequency", () => {
+    const storedRule = (overrides: Record<string, unknown> = {}) => ({
+      ...validWhatsappInput,
+      id: "301",
+      eventType: "lead",
+      valueSource: "none",
+      value: null,
+      currency: null,
+      frequency: "oncePerDay",
+      ...overrides,
+    })
+
+    test("a rule created without a frequency is oncePerDay: today's behavior", async () => {
+      await adsConversionService.create(validWhatsappInput)
+
+      expect(mocks.create.mock.calls[0]?.[0]).toMatchObject({
+        frequency: "oncePerDay",
+      })
+    })
+
+    test.each([
+      { type: "tagApplied", tagIds: ["t1"] },
+      { type: "keywordMatched", automatedResponseIds: ["a1"] },
+      { type: "contactReplied", firstReplyOnly: false },
+      { type: "templateSent", templateIds: ["template-1"] },
+    ] as const)("a $type rule keeps the frequency it was created with", async (trigger) => {
+      await adsConversionService.create({
+        ...validWhatsappInput,
+        trigger,
+        frequency: "everyOccurrence",
+      })
+
+      expect(mocks.create.mock.calls[0]?.[0]).toMatchObject({
+        frequency: "everyOccurrence",
+      })
+    })
+
+    test.each([
+      { type: "orderStatus", statuses: ["orderPaid"] },
+      { type: "contactInfoProvided", fields: ["email"] },
+    ] as const)("a $type rule rejects a frequency, even the default one", async (trigger) => {
+      for (const frequency of ["oncePerDay", "everyOccurrence"] as const) {
+        await expect(
+          adsConversionService.create({
+            ...validWhatsappInput,
+            eventType: "lead",
+            trigger,
+            frequency,
+          }),
+        ).rejects.toMatchObject({ code: "frequencyNotSupported" })
+      }
+      expect(mocks.create).not.toHaveBeenCalled()
+    })
+
+    test("an order rule created without a frequency is oncePerDay", async () => {
+      await adsConversionService.create({
+        ...validWhatsappInput,
+        eventType: "lead",
+        trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+      })
+
+      expect(mocks.create.mock.calls[0]?.[0]).toMatchObject({
+        frequency: "oncePerDay",
+      })
+    })
+
+    test("an update that names no frequency leaves a stored one alone", async () => {
+      mocks.findWorkspaceRule.mockResolvedValue(
+        storedRule({
+          trigger: { type: "tagApplied", tagIds: ["t1"] },
+          frequency: "everyOccurrence",
+        }),
+      )
+
+      await adsConversionService.update({
+        id: "301",
+        workspaceId: "1",
+        markAs: "renamed",
+      })
+
+      expect(mocks.update.mock.calls[0]?.[0].values.frequency).toBeUndefined()
+    })
+
+    test("an update can change the frequency of an occurrence rule", async () => {
+      mocks.findWorkspaceRule.mockResolvedValue(
+        storedRule({ trigger: { type: "tagApplied", tagIds: ["t1"] } }),
+      )
+
+      await adsConversionService.update({
+        id: "301",
+        workspaceId: "1",
+        frequency: "everyOccurrence",
+      })
+
+      expect(mocks.update.mock.calls[0]?.[0].values.frequency).toBe(
+        "everyOccurrence",
+      )
+    })
+
+    test("moving a rule to an order trigger resets its frequency instead of keeping one that no longer applies", async () => {
+      mocks.findWorkspaceRule.mockResolvedValue(
+        storedRule({
+          trigger: { type: "tagApplied", tagIds: ["t1"] },
+          frequency: "everyOccurrence",
+        }),
+      )
+
+      await adsConversionService.update({
+        id: "301",
+        workspaceId: "1",
+        trigger: { type: "orderStatus", statuses: ["orderShipped"] },
+        eventType: "orderShipped",
+      })
+
+      expect(mocks.update.mock.calls[0]?.[0].values.frequency).toBe(
+        "oncePerDay",
+      )
+    })
+
+    test("naming a frequency while moving a rule to an order trigger is rejected", async () => {
+      mocks.findWorkspaceRule.mockResolvedValue(
+        storedRule({ trigger: { type: "tagApplied", tagIds: ["t1"] } }),
+      )
+
+      await expect(
+        adsConversionService.update({
+          id: "301",
+          workspaceId: "1",
+          trigger: { type: "orderStatus", statuses: ["orderShipped"] },
+          eventType: "orderShipped",
+          frequency: "everyOccurrence",
+        }),
+      ).rejects.toMatchObject({ code: "frequencyNotSupported" })
+      expect(mocks.update).not.toHaveBeenCalled()
+    })
+  })
+
+  test("update of a legacy rule without a value input does not re-judge its value", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue({
+      ...validWhatsappInput,
+      id: "301",
+      eventType: "lead",
+      valueSource: "none",
+      value: null,
+      currency: null,
+    })
+
+    await adsConversionService.update({
+      id: "301",
+      workspaceId: "1",
+      eventType: "purchase",
+    })
+
+    expect(mocks.update).toHaveBeenCalledTimes(1)
+  })
+
+  test("update re-checks a stored fixed value when the event changes", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue({
+      ...validWhatsappInput,
+      id: "301",
+      eventType: "purchase",
+      valueSource: "fixed",
+      value: "10",
+      currency: "USD",
+    })
+
+    await expect(
+      adsConversionService.update({
+        id: "301",
+        workspaceId: "1",
+        eventType: "lead",
+      }),
+    ).rejects.toMatchObject({ code: "valueSourceNotAllowed" })
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  test("update re-checks a stored order-total rule when its trigger changes", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue({
+      ...validWhatsappInput,
+      id: "301",
+      eventType: "orderShipped",
+      trigger: { type: "orderStatus", statuses: ["orderShipped"] },
+      valueSource: "orderTotal",
+      value: null,
+      currency: "USD",
+    })
+
+    await expect(
+      adsConversionService.update({
+        id: "301",
+        workspaceId: "1",
+        trigger: { type: "templateSent", templateIds: ["template-1"] },
+      }),
+    ).rejects.toMatchObject({ code: "orderTotalNeedsOrderTrigger" })
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+})
+
+describe("AdsConversionService.recordRuleOccurrencesNow", () => {
+  const subject = {
+    contactId: "9",
+    contactInboxId: "ci-1",
+    occurredAt: new Date("2026-12-04T10:00:00.000Z"),
+    occurrenceId: "msg-1",
+    occurrence: { type: "contactReplied" as const, isFirstReply: true },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.listEnabledByTriggerType.mockResolvedValue([])
+    mocks.recordRuleOccurrences.mockResolvedValue([])
+    mocks.adsConversionQueueAdd.mockResolvedValue(undefined)
+  })
+
+  test("no rule listening: one rule query, no transaction, no job", async () => {
+    await adsConversionService.recordRuleOccurrencesNow({
+      workspaceId: "1",
+      subjects: [subject],
+    })
+
+    expect(mocks.listEnabledByTriggerType).toHaveBeenCalledTimes(1)
+    expect(mocks.listEnabledByTriggerType).toHaveBeenCalledWith({
+      workspaceId: "1",
+      triggerType: "contactReplied",
+    })
+    expect(mocks.transaction).not.toHaveBeenCalled()
+    expect(mocks.recordRuleOccurrences).not.toHaveBeenCalled()
+    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("a cached negative skips the rule read, the transaction and the job", async () => {
+    mocks.withCache.mockReturnValueOnce(false)
+
+    await adsConversionService.recordRuleOccurrencesNow({
+      workspaceId: "1",
+      subjects: [subject],
+    })
+
+    expect(mocks.listEnabledByTriggerType).not.toHaveBeenCalled()
+    expect(mocks.transaction).not.toHaveBeenCalled()
+  })
+
+  test("a rule listening: stores in one transaction, then queues the send of each stored row", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([{ id: "r1" }])
+    mocks.recordRuleOccurrences.mockResolvedValue([
+      { id: "e1", workspaceId: "1" },
+    ])
+
+    await adsConversionService.recordRuleOccurrencesNow({
+      workspaceId: "1",
+      subjects: [subject],
+    })
+
+    expect(mocks.transaction).toHaveBeenCalledTimes(1)
+    expect(mocks.recordRuleOccurrences).toHaveBeenCalledWith(undefined, {
+      workspaceId: "1",
+      subjects: [subject],
+    })
+    expect(mocks.adsConversionQueueAdd).toHaveBeenCalledTimes(1)
+    expect(mocks.adsConversionQueueAdd.mock.calls[0]?.[1]).toEqual({
+      jobId: "ads-conversion-send-e1",
+    })
+    // The job is queued only once the transaction that stored the row ended.
+    expect(
+      mocks.transaction.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    ).toBeLessThan(mocks.adsConversionQueueAdd.mock.invocationCallOrder[0] ?? 0)
+  })
+
+  test("a failed enqueue after the commit loses nothing: the call resolves and the pending redrive delivers the row", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([{ id: "r1" }])
+    mocks.recordRuleOccurrences.mockResolvedValue([
+      { id: "e1", workspaceId: "1" },
+    ])
+    mocks.adsConversionQueueAdd.mockRejectedValue(new Error("redis down"))
+
+    await expect(
+      adsConversionService.recordRuleOccurrencesNow({
+        workspaceId: "1",
+        subjects: [subject],
+      }),
+    ).resolves.toBeUndefined()
+  })
+
+  test("a failed store rejects and queues nothing: the source retries instead of losing the occurrence", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([{ id: "r1" }])
+    mocks.recordRuleOccurrences.mockRejectedValue(new Error("db down"))
+
+    await expect(
+      adsConversionService.recordRuleOccurrencesNow({
+        workspaceId: "1",
+        subjects: [subject],
+      }),
+    ).rejects.toThrow("db down")
+    expect(mocks.adsConversionQueueAdd).not.toHaveBeenCalled()
+  })
+})
+
+describe("AdsConversionService.recordReplyOccurrence", () => {
+  const message = {
+    id: "msg-1",
+    createdAt: new Date("2026-12-04T10:00:00.000Z"),
+  }
+  const reply = (hasEarlierReply: () => Promise<boolean>, isComment = false) =>
+    adsConversionService.recordReplyOccurrence({
+      workspaceId: "1",
+      contactId: "9",
+      contactInboxId: "ci-1",
+      message,
+      isComment,
+      hasEarlierReply,
+    })
+  const firstReplyOnly = {
+    id: "r1",
+    trigger: { type: "contactReplied", firstReplyOnly: true },
+  }
+  const everyReply = {
+    id: "r2",
+    trigger: { type: "contactReplied", firstReplyOnly: false },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.listEnabledByTriggerType.mockResolvedValue([])
+    mocks.recordRuleOccurrences.mockResolvedValue([])
+  })
+
+  test("no reply rule: one rule query and the stored messages are never read", async () => {
+    const hasEarlierReply = vi.fn()
+
+    await reply(hasEarlierReply)
+
+    expect(hasEarlierReply).not.toHaveBeenCalled()
+    expect(mocks.recordRuleOccurrences).not.toHaveBeenCalled()
+  })
+
+  test("a cached negative skips every rule read for the message", async () => {
+    mocks.withCache.mockReturnValueOnce(false)
+
+    await reply(vi.fn())
+
+    expect(mocks.listEnabledByTriggerType).not.toHaveBeenCalled()
+    expect(mocks.recordRuleOccurrences).not.toHaveBeenCalled()
+  })
+
+  test("a listening rule costs the gate read plus one rule read, handed on to the store instead of read again", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([everyReply])
+
+    await reply(vi.fn())
+
+    expect(mocks.withCache).toHaveBeenCalledTimes(1)
+    expect(mocks.listEnabledByTriggerType).toHaveBeenCalledTimes(2)
+    expect(mocks.recordRuleOccurrences).toHaveBeenCalledWith(
+      undefined,
+      expect.objectContaining({
+        knownRulesByType: new Map([["contactReplied", [everyReply]]]),
+      }),
+    )
+  })
+
+  test("a rule on every reply never asks whether it is the first", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([everyReply])
+    const hasEarlierReply = vi.fn()
+
+    await reply(hasEarlierReply)
+
+    expect(hasEarlierReply).not.toHaveBeenCalled()
+  })
+
+  test("a first-reply rule with an earlier message in the chat opens no transaction and stores nothing", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([firstReplyOnly])
+
+    await reply(() => Promise.resolve(true))
+
+    expect(mocks.transaction).not.toHaveBeenCalled()
+    expect(mocks.recordRuleOccurrences).not.toHaveBeenCalled()
+  })
+
+  test("a first-reply rule with no earlier message stores the first reply", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([firstReplyOnly])
+
+    await reply(() => Promise.resolve(false))
+
+    expect(mocks.recordRuleOccurrences).toHaveBeenCalledWith(
+      undefined,
+      expect.objectContaining({
+        subjects: [
+          expect.objectContaining({
+            occurrence: { type: "contactReplied", isFirstReply: true },
+          }),
+        ],
+      }),
+    )
+  })
+
+  test("a comment is never a first reply for a first-reply-only rule, whatever the stored messages say: nothing is stored", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([firstReplyOnly])
+    const hasEarlierReply = vi.fn().mockResolvedValue(false)
+
+    await reply(hasEarlierReply, true)
+
+    expect(hasEarlierReply).not.toHaveBeenCalled()
+    expect(mocks.transaction).not.toHaveBeenCalled()
+    expect(mocks.recordRuleOccurrences).not.toHaveBeenCalled()
+  })
+
+  test("a rule on every reply still records a comment", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([everyReply])
+
+    await reply(() => Promise.resolve(false), true)
+
+    expect(mocks.recordRuleOccurrences).toHaveBeenCalledTimes(1)
+  })
+
+  test("the first direct message after comments is a first reply: comments are not earlier direct messages", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([firstReplyOnly])
+
+    await reply(() => Promise.resolve(false), false)
+
+    expect(mocks.recordRuleOccurrences).toHaveBeenCalledWith(
+      undefined,
+      expect.objectContaining({
+        subjects: [
+          expect.objectContaining({
+            occurrence: { type: "contactReplied", isFirstReply: true },
+          }),
+        ],
+      }),
+    )
+  })
+
+  test("a failed read of the stored messages fails the call instead of guessing", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([firstReplyOnly])
+
+    await expect(
+      reply(() => Promise.reject(new Error("shard down"))),
+    ).rejects.toThrow("shard down")
+    expect(mocks.recordRuleOccurrences).not.toHaveBeenCalled()
+  })
+})
+
+describe("AdsConversionService.evaluateConversionTrigger (jobs queued before the occurrences were stored with their source)", () => {
+  const job = {
+    workspaceId: "1",
+    channel: "whatsapp" as const,
+    integrationId: "201",
+    contactInboxId: "101",
+    occurrence: { type: "tagApplied" as const, tagId: "t1" },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.findFullByIdForWorkspace.mockResolvedValue({
+      id: "101",
+      contactId: "9",
+    })
+    mocks.recordRuleOccurrences.mockResolvedValue([])
+  })
+
+  test("is recorded through the same engine, for that chat, with a day-scoped identity", async () => {
+    await adsConversionService.evaluateConversionTrigger(job)
+
+    expect(mocks.recordRuleOccurrences).toHaveBeenCalledWith(undefined, {
+      workspaceId: "1",
+      subjects: [
+        expect.objectContaining({
+          contactId: "9",
+          contactInboxId: "101",
+          occurrence: job.occurrence,
+          occurrenceId: expect.stringMatching(QUEUED_OCCURRENCE_ID),
+        }),
+      ],
+    })
+  })
+
+  test("a chat that no longer exists stores nothing", async () => {
+    mocks.findFullByIdForWorkspace.mockResolvedValue(undefined)
+
+    await expect(
+      adsConversionService.evaluateConversionTrigger(job),
+    ).resolves.toEqual([])
+    expect(mocks.recordRuleOccurrences).not.toHaveBeenCalled()
   })
 })

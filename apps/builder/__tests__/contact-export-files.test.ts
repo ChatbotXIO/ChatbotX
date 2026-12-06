@@ -37,6 +37,9 @@ describe("exportFileOwnerFilter", () => {
     emailAndPhone: false,
     broadcast: false,
     ecommerce: false,
+    triggers: false,
+    webhooks: false,
+    conversions: false,
   }
 
   test("the workspace owner sees every member's exports", () => {

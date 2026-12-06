@@ -452,7 +452,8 @@ class QuestionnaireSubmissionService extends BaseService {
     attempts: number
     triggerMessageId?: string
   }) {
-    return await db.transaction(async (tx) => {
+    const afterCommit: Array<() => Promise<void>> = []
+    const result = await db.transaction(async (tx) => {
       await tx.execute(sql`
         SELECT 1
         FROM ${questionnaireSubmissionModel}
@@ -645,7 +646,9 @@ class QuestionnaireSubmissionService extends BaseService {
           contactId: input.contactId,
           fieldName: question.systemFieldKey,
           value: this.answerValueToString(parsed.value),
+          provenance: "customerProvided",
           tx,
+          afterCommit: (callback) => afterCommit.push(callback),
         })
       }
 
@@ -707,6 +710,10 @@ class QuestionnaireSubmissionService extends BaseService {
         sentAt,
       }
     })
+    for (const callback of afterCommit) {
+      await callback()
+    }
+    return result
   }
 
   async cancel(

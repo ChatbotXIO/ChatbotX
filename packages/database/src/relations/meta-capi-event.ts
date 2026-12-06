@@ -12,7 +12,16 @@ export const metaCapiEventRelations = defineRelationsPart(schema, (r) => ({
     contactInbox: r.one.contactInboxModel({
       from: r.metaCapiEventModel.contactInboxId,
       to: r.contactInboxModel.id,
-      optional: false,
+      optional: true,
+    }),
+    import: r.one.importModel({
+      from: r.metaCapiEventModel.importId,
+      to: r.importModel.id,
+    }),
+    resendOf: r.one.metaCapiEventModel({
+      from: r.metaCapiEventModel.resendOfEventId,
+      to: r.metaCapiEventModel.id,
+      alias: "metaCapiEventResend",
     }),
     createdBy: r.one.userModel({
       from: r.metaCapiEventModel.createdById,

@@ -133,6 +133,30 @@ describe("analytics context memoization (HIGH-4)", () => {
     expect(mocks.buildFacebookAdsContext).toHaveBeenCalledTimes(1)
   })
 
+  test("a dashboard range that starts before the 13-month history is moved up to its start, not rejected", async () => {
+    await adsAnalyticsService.getOverview({
+      workspaceId: "ws-1",
+      from: "2020-01-01",
+      to: "2020-01-11",
+      channel: "whatsapp",
+    })
+    await adsAnalyticsService.getTimeseries({
+      workspaceId: "ws-1",
+      from: "2020-01-01",
+      to: "2020-01-03",
+      channel: "whatsapp",
+    })
+
+    const floor = new Date()
+    floor.setUTCMonth(floor.getUTCMonth() - 14)
+    for (const call of [
+      mocks.getCtwaFunnel.mock.calls.at(-1),
+      mocks.getCtwaFunnelTimeseries.mock.calls.at(-1),
+    ]) {
+      expect(call?.[0].since.getTime()).toBeGreaterThan(floor.getTime())
+    }
+  })
+
   test("never resolves the context when there is no Facebook Ads integration", async () => {
     mocks.getCachedAdAccounts.mockRejectedValue(
       new Error("no workspace-wide integration"),

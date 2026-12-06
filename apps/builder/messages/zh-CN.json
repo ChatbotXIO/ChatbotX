@@ -339,45 +339,19 @@
         "wabaId": "WABA ID"
       }
     },
+    "title": "广告",
     "conversionEvents": {
-      "dealWon": "商机成交",
       "dedupeNote": "每个会话每条规则每天最多 1 个事件。",
-      "deleteRule": "删除规则",
-      "eventTypeLead": "潜在客户",
-      "eventTypePurchase": "购买",
-      "existingRules": "现有规则",
-      "export": "导出",
       "firstReplyOnly": "仅第一条消息",
       "keywordRules": "关键字规则",
-      "manageAdsAccounts": "管理广告账号",
-      "messages": {
-        "ruleDeleted": "转化规则已删除",
-        "ruleSaved": "转化规则已保存",
-        "ruleUpdated": "转化规则已更新"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "页面 1",
-        "page2": "页面 2"
-      },
       "noKeywordRules": "未找到任何传入关键字规则。",
-      "noRules": "此 WhatsApp 资产还没有转化规则。",
-      "noRulesGeneric": "此集成还没有转化规则。",
       "noTags": "未找到标签。",
       "noTemplates": "未找到已批准的模板。",
-      "qualifyingAnyReply": "联系人发送消息",
-      "qualifyingFirstReply": "联系人发送第一条消息",
-      "qualifyingTemplateMessageSent": "已发送符合条件的模板消息",
       "replyOptions": "回复选项",
-      "selectAll": "全选",
       "selectKeywordRules": "选择关键字规则",
       "selectTags": "选择标签",
       "selectTemplates": "选择模板",
-      "selectWhatsappAsset": "选择 WhatsApp 资产",
       "selectIntegration": "集成",
-      "selectIntegrationPlaceholder": "选择集成",
-      "noIntegrationsConnected": "此渠道尚未连接任何集成。",
-      "connectIntegration": "连接渠道",
       "tabs": {
         "facebook": "Facebook",
         "instagram": "Instagram",
@@ -385,35 +359,8 @@
         "whatsapp": "WhatsApp"
       },
       "tags": "标签",
-      "templates": "模板",
-      "title": "转化事件",
-      "toggleRule": "启用或禁用规则",
-      "trackPurchases": {
-        "noValueNote": "基于规则的购买会记录一笔 Purchase 转化，但不包含订单金额。它会计入购买次数，但只会为营收增加 0。只有 Meta Automatic Events 会采集订单金额。",
-        "question": "哪个模板用于确认购买？",
-        "then": "然后",
-        "title": "跟踪购买",
-        "when": "当",
-        "questionGeneric": "您想在对话的哪个时间点记录购买？"
-      },
-      "trackQualifiedLeads": {
-        "question": "您希望在对话的哪个阶段将联系人判定为潜在客户？",
-        "then": "然后将 CTWA 潜在客户标记为",
-        "thenGeneric": "然后将潜在客户标记为",
-        "title": "跟踪合格潜在客户",
-        "when": "当"
-      },
-      "untitledKeywordRule": "（未命名关键字规则）",
-      "whatsappAsset": "WhatsApp 资产",
-      "when": "当",
-      "whenOptions": {
-        "contactReplied": "联系人发送消息",
-        "keywordMatched": "联系人的消息匹配关键字规则",
-        "tagApplied": "已为联系人添加标签",
-        "templateSent": "已发送符合条件的模板消息"
-      }
-    },
-    "title": "广告"
+      "templates": "模板"
+    }
   },
   "aiAgent": {
     "defaultAgent": "缺省 AI Agent",
@@ -2072,7 +2019,8 @@
     "unknownContact": "未知联系人"
   },
   "errors": {
-    "superAdminRequired": "您必须是工作区超级管理员才能执行此操作。"
+    "superAdminRequired": "您必须是工作区超级管理员才能执行此操作。",
+    "permissionRequired": "您没有执行此操作的权限。"
   },
   "extensionsMe": {
     "actions": {
@@ -3047,6 +2995,7 @@
       },
       "label": "导入",
       "unableToReadHeaders": "无法读取导入标头。",
+      "tooManyRows": "文件的行数超过 {rows} 行。",
       "unsupportedFileType": "不支持此文件类型。",
       "uploadError": "文件无法上传。",
       "uploading": "正在上传..."
@@ -3475,7 +3424,13 @@
       "flows": "流程",
       "label": "权限",
       "onlyAssignedContacts": "仅分配联系人",
-      "superAdmin": "超级管理员"
+      "superAdmin": "超级管理员",
+      "triggers": "触发器",
+      "webhooks": "Webhook",
+      "conversions": "Conversions",
+      "triggersDescription": "创建、编辑和删除触发器。",
+      "webhooksDescription": "创建、编辑和删除 Webhook。",
+      "conversionsDescription": "向广告平台发送、导入并自动化转化。拥有分析权限的成员也可以查看。"
     },
     "persistentMenu": {
       "description": "持久菜单用于启动与用户的对话。",
@@ -6894,6 +6849,829 @@
     "title": "导入",
     "upload": "上传 .csv 或 .xlsx 文件"
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "转化事件",
+      "eventId": "事件ID",
+      "eventName": "事件",
+      "eventTime": "事件时间",
+      "psid": "PSID",
+      "phone": "电话",
+      "email": "电子邮件",
+      "orderId": "订单ID",
+      "orderNumber": "店铺订单号",
+      "value": "金额",
+      "currency": "币种"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "添加目标",
+      "addDescription": "选择一个尚未连接的目标。",
+      "addEmpty": "所有目标都已连接。",
+      "autoSendValue": "{total} 个中 {enabled} 个已开启",
+      "chips": {
+        "all": "全部"
+      },
+      "clearFilters": "清除筛选",
+      "columns": {
+        "adCustomers": "广告客户（30 天）",
+        "destination": "目标",
+        "failed": "失败",
+        "lastSent": "最近发送",
+        "sent": "已发送"
+      },
+      "empty": {
+        "cta": "连接渠道",
+        "description": "连接 Messenger 主页、Instagram 账号或 WhatsApp 号码，以上报广告带来的转化。",
+        "title": "暂无目标"
+      },
+      "filteredEmpty": "没有符合这些筛选条件的目标",
+      "openGoogleSettings": "打开 Google Ads 设置",
+      "readyHelp": "“正在上报”表示过去 30 天内至少发送过一个事件。",
+      "search": "搜索目标",
+      "filterLabel": "按状态筛选目标",
+      "noRules": "没有规则",
+      "actions": {
+        "menu": "{name} 的操作",
+        "edit": "编辑连接",
+        "addRule": "添加发送规则",
+        "continueSetup": "继续设置"
+      },
+      "addRule": "添加规则"
+    },
+    "disabled": {
+      "expired": "您的试用已到期。请升级后使用。",
+      "noPermission": "您没有执行此操作的权限。",
+      "superAdminRequired": "只有工作区管理员可以执行此操作。",
+      "limitedContacts": "你的权限只覆盖部分联系人。导入需要访问所有联系人。"
+    },
+    "disconnect": {
+      "description": "ChatbotX 将停止为此主页发送事件和自动发送。您的事件历史、自动发送规则和 Meta 数据集都会保留；重新连接即可恢复。"
+    },
+    "drawer": {
+      "autoSend": "自动发送：{total} 条规则中 {enabled} 条已开启",
+      "failed": "失败",
+      "lastSent": "最近一次事件发送于 {when}",
+      "neverSent": "尚未发送任何事件",
+      "sent": "已发送",
+      "stepStatus": {
+        "actionNeeded": "需要处理",
+        "blocked": "正在等待上一步",
+        "done": "完成",
+        "waiting": "等待中",
+        "recommended": "推荐"
+      },
+      "technical": {
+        "customTitle": "使用我自己的数据集 ID 和访问令牌连接",
+        "dataset": "数据集 ID",
+        "method": "连接方式",
+        "methodChannelLogin": "渠道自身的登录",
+        "methodDedicatedToken": "为 Conversions 保存的令牌",
+        "lastEdited": "最近更改",
+        "editorApi": "API",
+        "datasetSave": "使用此数据集",
+        "datasetSaved": "数据集已更新。",
+        "datasetTitle": "使用其他数据集 ID",
+        "datasetWarning": "今后的事件将发送到此数据集。",
+        "title": "技术详情",
+        "methodFacebookLogin": "用于转化的 Facebook 登录",
+        "methodCustomDataset": "你自己的数据集 ID 和访问令牌",
+        "testModeHint": "测试模式需在“编辑连接”中设置，因为它会影响此目的地的所有事件。"
+      }
+    },
+    "error": {
+      "actionFailed": "出了点问题，请重试。",
+      "loadFailed": "无法加载。"
+    },
+    "event": {
+      "custom": "自定义事件",
+      "googleConversion": "Google Ads 转化"
+    },
+    "fix": {
+      "addRule": "添加规则",
+      "notifyAdmin": "询问管理员",
+      "reconnect": "重新连接",
+      "retryConnect": "重试",
+      "sendTest": "发送测试",
+      "turnOffTestMode": "关闭测试模式",
+      "viewEvents": "查看错误"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Messenger 主页",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "此登录类型不可用",
+      "connectFailed": "连接失败",
+      "highFailureRate": "许多事件发送失败",
+      "neverTested": "尚未测试",
+      "noSendingSource": "添加发送规则",
+      "reconnect": "需要重新连接",
+      "testFailed": "上次测试失败",
+      "testModeOn": "测试模式已开启",
+      "whatsappNotConfigured": "暂不可用"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {本周 # 位广告客户} other {本周 # 位广告客户}}"
+      },
+      "empty": {
+        "connect": "连接目标",
+        "description": "将聊天中的购买和潜在客户回传给 Meta，让您的广告找到更多类似的客户。",
+        "title": "向 Meta 上报您的成果"
+      },
+      "filters": {
+        "days": "{count} 天",
+        "destinationCount": "{count, plural, one {# 个目标} other {# 个目标}}",
+        "destinationLimit": "最多 {count} 个目标。",
+        "platform": "平台",
+        "platformAll": "所有平台",
+        "platformMeta": "Meta",
+        "range": "时间段"
+      },
+      "results": {
+        "byEvent": "按事件",
+        "bySource": "按来源",
+        "daily": "每日已发送与失败",
+        "failed": "失败",
+        "leads": "潜在客户",
+        "noEvents": "此时间段内没有事件。",
+        "partial": "部分数据缺失",
+        "purchases": "购买",
+        "sent": "已发送",
+        "title": "成果",
+        "value": "价值",
+        "vsPrevious": "与上一时间段对比"
+      },
+      "strip": {
+        "summary": "{total} 个目标中 {ready} 个正在上报",
+        "title": "目标状态"
+      },
+      "viewAll": "查看全部（{count}）",
+      "worth": {
+        "adCustomers": "{count, plural, one {# 位广告客户} other {# 位广告客户}}",
+        "description": "这些目标有来自广告的客户，但尚未连接。",
+        "title": "值得连接",
+        "viewAll": "查看全部"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "上次连接尝试失败。请重试。",
+      "highFailureRate": "过去 24 小时内有许多事件失败。",
+      "reconnect": "Meta 权限已过期。请重新连接以继续发送。",
+      "testFailed": "上次测试发送失败。",
+      "testModeOn": "关闭测试模式之前，事件不会被计入。"
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "电子邮件",
+        "phone": "电话号码"
+      },
+      "orderStatus": {
+        "newOrder": "新建",
+        "orderAccepted": "已接受",
+        "orderCancelled": "已取消",
+        "orderConcluded": "已完成",
+        "orderPaid": "已支付",
+        "orderRefunded": "已退款",
+        "orderShipped": "已发货",
+        "orderUnpaid": "未支付"
+      },
+      "sentence": "当{when}时 → 发送{event}",
+      "valueOrderTotal": "订单总额",
+      "when": {
+        "anyReply": "客户发送消息",
+        "contactInfo": "客户提供{fields}",
+        "firstReply": "客户发送第一条消息",
+        "orderStatus": "订单变为{statuses}",
+        "tagApplied": "联系人被添加标签",
+        "keywordMatched": "联系人的消息匹配关键词规则",
+        "templateSent": "发送了模板消息"
+      },
+      "saved": "规则已保存",
+      "warnings": "已保存。{count, plural, one {另外 # 条规则或触发器已在上报同一事件，因此每个转化可能会发送两次。} other {另外 # 条规则或触发器已在上报同一事件，因此每个转化可能会发送两次。}}",
+      "dialog": {
+        "createTitle": "添加自动发送规则",
+        "editTitle": "编辑自动发送规则",
+        "description": "选择何时发送，以及向 Meta 上报什么。",
+        "done": "完成"
+      },
+      "errors": {
+        "conflict": "其他人修改了此规则。请刷新页面后重试。",
+        "invalidRule": "此规则无效。请检查触发条件和值。",
+        "frequencyNotSupported": "频率仅适用于基于标签、关键词、回复或模板的规则。"
+      },
+      "apply": {
+        "label": "应用到",
+        "thisDestination": "此目标",
+        "chooseDestinations": "选择目标",
+        "pickDestination": "选择一个目标",
+        "selected": "已选 {count}/{max}",
+        "review": "查看确认",
+        "confirm": "{rules, plural, one {创建 # 条规则，应用到 # 个目标} other {创建 # 条规则，应用到 # 个目标}}",
+        "willCreate": "将获得此规则",
+        "created": "规则已创建",
+        "skipped": "已有等效规则：已跳过",
+        "rejectedTitle": "无法应用",
+        "rejected": {
+          "destinationNotFound": "此目标已不存在。",
+          "destinationNotConnected": "此目标尚未连接。",
+          "templateNotInDestination": "此规则的某个模板属于另一个目标。",
+          "invalidRule": "此规则无法在这里使用。",
+          "other": "出了点问题。请再试一次此目标。"
+        }
+      },
+      "form": {
+        "when": "触发时机",
+        "whenOptions": {
+          "orderStatus": "订单状态变化",
+          "contactInfo": "客户提供联系方式",
+          "tagApplied": "添加了标签",
+          "keywordMatched": "关键词匹配",
+          "contactReplied": "客户回复",
+          "templateSent": "发送了模板消息"
+        },
+        "orderStatuses": "订单变为",
+        "contactFields": "客户提供其",
+        "event": "发送此事件",
+        "valueSource": {
+          "label": "价值",
+          "none": "无价值",
+          "orderTotal": "订单总额",
+          "fixed": "固定金额"
+        },
+        "fixedValue": "金额",
+        "currencyPlaceholder": "选择币种",
+        "frequency": {
+          "label": "发送频率",
+          "oncePerDay": "每位客户每天一次",
+          "everyOccurrence": "每次发生都发送",
+          "oncePerDayHelp": "无论发生多少次，每个聊天每天只算一次转化。",
+          "everyOccurrenceHelp": "每添加一个标签、每匹配一次关键词、每次回复或每发送一次模板，各算一次转化。"
+        },
+        "preview": "此规则将：",
+        "fixedValueInvalid": "请输入纯数字金额,如 19.99:不能为负数,也不能过大。"
+      },
+      "test": {
+        "title": "发送测试",
+        "description": "使用你输入的代码，向 Meta 的 Test Events 发送一条此规则的示例。不会保存任何内容，也不会计入真实转化。",
+        "pickContact": "选择示例所针对的客户。"
+      },
+      "orderStatusOptions": {
+        "newOrder": "新订单"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "流程",
+      "manual": "手动",
+      "offline": "线下门店",
+      "platformAutomatic": "Meta 自动",
+      "trigger": "触发器"
+    },
+    "status": {
+      "needsAttention": "需要关注",
+      "notConnected": "未连接",
+      "ready": "正在上报",
+      "setupNotFinished": "设置未完成",
+      "unavailable": "不可用",
+      "waiting": "正在等待第一个事件"
+    },
+    "tabs": {
+      "destinations": "目标",
+      "overview": "概览",
+      "events": "事件",
+      "sources": "来源"
+    },
+    "testMode": {
+      "turnedOff": "测试模式已关闭。"
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "请先完成连接。",
+      "connect": {
+        "advanced": "高级：使用我自己的数据集 ID 和访问令牌",
+        "connected": "已连接。",
+        "notConfigured": "您的平台管理员尚未设置 WhatsApp 转化。请让他们完成设置。",
+        "unsupported": "使用 Instagram 登录连接的 Instagram 账号无法发送转化。请改为通过 Facebook 连接该账号。"
+      },
+      "description": "逐步设置此目标。",
+      "live": {
+        "on": "正式：事件会被 Meta 计入。",
+        "testModeOn": "测试模式已开启，因此 Meta 不会计入您的事件。关闭它即可正式上线。"
+      },
+      "receiving": {
+        "done": "Meta 正在接收事件。最近一次：{when}。",
+        "explain": "当规则匹配或流程运行时会发送事件。第一位客户符合条件后，您会立即在这里看到。",
+        "waiting": "正在等待第一个事件"
+      },
+      "recommended": "推荐",
+      "rules": {
+        "applied": "已添加规则。",
+        "apply": "应用到此目标",
+        "applyAll": "全部应用",
+        "flowNote": "包含 Meta 步骤的流程在首次运行后才会计入。",
+        "none": "暂无规则。",
+        "off": "关",
+        "on": "开",
+        "others": "您其他目标正在使用的规则",
+        "rejected": "无法将此规则添加到此目标。",
+        "starter": "建议的规则",
+        "usedBy": "{count, plural, one {被 # 个目标使用} other {被 # 个目标使用}}",
+        "yours": "此目标的规则"
+      },
+      "steps": {
+        "live": "上线",
+        "receiving": "第一个事件",
+        "testSend": "测试",
+        "whenToSend": "何时发送"
+      },
+      "test": {
+        "changeContact": "更改",
+        "codeLabel": "测试代码",
+        "description": "向 Meta 的测试事件发送一个示例事件，以检查连接。不会计入任何数据。",
+        "errors": {
+          "contactNoConversation": "该客户无法用于测试：他们没有以 Meta 可匹配的方式与此目的地聊天。请选择其他客户。",
+          "contactNotFound": "未找到该客户。",
+          "failed": "无法发送测试事件。请重试。",
+          "sampleCustomerRequired": "选择用于测试的客户。",
+          "testEventCodeInvalid": "请使用事件管理工具在“测试事件”下显示的测试代码。"
+        },
+        "getCode": "在事件管理工具中获取代码",
+        "noContactAccess": "您只能用自己能打开的客户进行测试，但您没有联系人访问权限。请让有联系人访问权限的人发送测试。",
+        "send": "发送测试",
+        "sent": "测试已发送。请查看事件管理工具 → 测试事件。",
+        "skip": "跳过",
+        "channelHint": {
+          "messaging": "在 Events Manager → Test events 中选择 Messaging 渠道即可获取此代码。",
+          "offline": "在 Events Manager → Test events 中选择 Offline 渠道即可获取此代码。",
+          "either": "在 Events Manager → Test events 中,聊天客户请选择 Messaging 渠道,门店销售请选择 Offline 渠道。"
+        },
+        "needCustomer": "请选择要发送测试的客户。",
+        "needCode": "请输入测试代码以发送测试。"
+      },
+      "title": "设置目标"
+    },
+    "bulk": {
+      "barLabel": "批量连接",
+      "selected": "{count, plural, one {已选择 # 个目标} other {已选择 # 个目标}}",
+      "oneConfirmation": "只需在 Facebook 上统一确认一次。",
+      "split": "Messenger 和 Instagram 各需要一次 Meta 确认。请先连接这些，再选择其余的。",
+      "select": "选择 {name}",
+      "columnLabel": "选择以一起连接",
+      "connectMessenger": "{count, plural, one {连接 # 个 Messenger 主页} other {连接 # 个 Messenger 主页}}",
+      "connectInstagram": "{count, plural, one {连接 # 个 Instagram 账号} other {连接 # 个 Instagram 账号}}",
+      "result": {
+        "title": "批量连接结果",
+        "allConnected": "{count, plural, one {已连接 # 个目标} other {已连接 # 个目标}}",
+        "summary": "已连接 {connected} 个 · {failed, plural, one {# 个需要处理} other {# 个需要处理}}",
+        "failedHelp": "未能连接的目标已在下方高亮并显示原因。请逐个重试。",
+        "showFailed": "显示",
+        "dismiss": "关闭",
+        "applyPrompt": "将其他目标使用的 {rules, plural, one {# 条规则} other {# 条规则}}应用到刚连接的 {destinations, plural, one {# 个目标} other {# 个目标}}吗？",
+        "preview": "预览规则",
+        "applyNote": "已有等效规则的目标会被跳过。在你应用之前不会创建任何内容。",
+        "apply": "{count, plural, one {应用到 # 个目标} other {应用到 # 个目标}}",
+        "applied": "{count, plural, one {已创建 # 条规则} other {已创建 # 条规则}}",
+        "applyFailed": "{count, plural, one {# 个目标未接受全部规则} other {# 个目标未接受全部规则}}"
+      }
+    },
+    "edit": {
+      "title": "编辑目标"
+    },
+    "connect": {
+      "what": "连接后，这些聊天中的购买和线索会回传给 Meta，让您的广告找到更多类似的买家。您的历史记录和规则都会保留。",
+      "confirmationFacebook": "您只需用 Facebook 确认一次。",
+      "confirmationWhatsapp": "您在 WhatsApp 弹窗中确认。",
+      "confirmationAny": "Messenger 和 Instagram：用 Facebook 确认一次。WhatsApp：在 WhatsApp 弹窗中确认。"
+    },
+    "events": {
+      "sendEvent": "发送事件",
+      "viewAll": "查看事件",
+      "search": "搜索客户、电话、邮箱或订单号",
+      "searchRefused": "请多输入一些客户的姓名、邮箱或电话，或完整的订单号。",
+      "test": "测试",
+      "inStoreCustomer": "到店客户",
+      "customerRemoved": "客户已删除",
+      "destinationRemoved": "目的地已删除",
+      "matchedChat": "通过聊天匹配",
+      "matchedInStore": "门店或电话销售",
+      "filteredEmpty": "没有符合这些筛选条件的事件。",
+      "empty": {
+        "title": "还没有事件",
+        "description": "目的地向 Meta 或 Google 发送事件后，会显示在这里。"
+      },
+      "filters": {
+        "title": "筛选",
+        "sourceAll": "所有来源",
+        "eventAll": "所有事件",
+        "statusAll": "所有状态",
+        "importChip": "一次导入",
+        "removeChip": "移除筛选：{name}",
+        "ruleChip": "一条自动发送规则"
+      },
+      "columns": {
+        "event": "事件",
+        "customer": "客户",
+        "destination": "目的地",
+        "source": "来源",
+        "status": "状态",
+        "time": "时间"
+      },
+      "status": {
+        "queued": "发送中",
+        "sent": "已发送",
+        "failed": "失败",
+        "skipped": "已跳过"
+      },
+      "googleStatus": {
+        "queued": "等待发送",
+        "processing": "Google 正在处理",
+        "sent": "Google 已收到",
+        "failed": "Google 未接受"
+      },
+      "failure": {
+        "notConnected": "目的地未连接，所以没有发送任何内容。请重新连接。",
+        "noClickId": "没有可用于识别该客户的广告点击或联系方式，所以没有发送任何内容。",
+        "outcomeUnknown": "Meta 未及时响应，可能已经收到。重新发送前请先检查事件管理工具。",
+        "expired": "太旧了：平台只接受近期的事件。",
+        "deliveryFailed": "平台未接受该事件。请重试，或检查目的地。",
+        "regionNotAllowed": "该客户所在地区无法接收此事件。",
+        "noAccount": "尚未设置用于接收的 Google Ads 账户。"
+      },
+      "actions": {
+        "retried": "正在重试。状态稍后更新。",
+        "resend": "作为新事件发送",
+        "resendConfirm": "作为新事件发送",
+        "resendWarning": "Meta 可能会多计一次转化。仅在客户确实再次完成时使用。",
+        "resent": "已将新事件加入队列。",
+        "refusals": {
+          "notFound": "此事件已不存在。",
+          "notRetryable": "此事件目前无法重试。请刷新页面后再试。",
+          "orderEventSentAgain": "此订单的事件已被更新的事件重新发送，因此这条仅作为历史记录保留。",
+          "resentAsCopy": "此事件已作为新事件重新发送，因此无法重试。请从事件的时间线打开副本。",
+          "stillSending": "此事件仍在发送中。",
+          "testEvent": "测试事件无法重新发送。",
+          "tooOld": "Meta 不再接受这么久以前的事件。",
+          "contactNotAccessible": "你无权访问此事件的客户,因此无法重试或重新发送。请联系工作区管理员开通联系人访问权限。",
+          "assignedContactsOnly": "仅限访问已分配联系人的成员无法重新发送店内事件。"
+        }
+      },
+      "detail": {
+        "receivedMeta": "Meta 收到的内容",
+        "receivedGoogle": "Google 收到的内容",
+        "value": "金额",
+        "order": "订单",
+        "openOrder": "查看订单",
+        "happened": "发生时间",
+        "matchedAs": "匹配方式",
+        "name": "姓名",
+        "origin": "来源详情",
+        "from": "详情",
+        "openFlow": "打开流程",
+        "destination": "目的地",
+        "timeline": {
+          "title": "时间线",
+          "created": "事件已创建",
+          "attempts": "{count, plural, one {# 次尝试} other {# 次尝试}}",
+          "resentFrom": "由之前的事件重新发送",
+          "resentAs": "已重新发送为 {id}"
+        },
+        "technical": {
+          "eventName": "Meta 事件名称",
+          "eventId": "事件 ID",
+          "destinationKey": "目的地标识",
+          "attempts": "尝试次数",
+          "errorCode": "已保存的错误"
+        },
+        "testNotice": "这是测试发送，因此不计入统计。如果你无意发送测试，请检查目的地的测试模式。",
+        "checkTestMode": "检查测试模式",
+        "importRow": "第 {row} 行",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "商品",
+        "matchedByChat": "聊天",
+        "matchedByInStore": "电话或邮箱"
+      }
+    },
+    "send": {
+      "stepOf": "第 {step} 步，共 {total} 步：{name}",
+      "steps": {
+        "customer": "客户和目的地",
+        "what": "发生了什么",
+        "review": "检查并发送"
+      },
+      "close": "关闭",
+      "customer": {
+        "kind": "客户类型",
+        "chat": "聊天客户",
+        "chatHelp": "搜索与你聊过天的客户。事件会通过其最近一次对话发送。",
+        "inStoreHelp": "适用于没有与你聊天的客户。选择目的地并填写电话或邮箱。",
+        "destination": "目的地",
+        "phone": "电话",
+        "email": "邮箱",
+        "hashed": "电话和邮箱在离开 ChatbotX 之前会先做哈希处理。",
+        "noConversation": "该客户还没有对话，因此没有可发送的途径。",
+        "otherDestination": "该客户聊天的目的地与你打开此窗口的目的地不同。",
+        "notConnected": "此目的地尚未连接，暂时无法发送事件。",
+        "loadFailed": "无法加载此客户的对话。",
+        "destinationPlaceholder": "选择目的地",
+        "destinationReady": "已连接，可以发送",
+        "phoneInvalid": "请输入带国家区号的有效电话号码,例如 +14155550123。",
+        "emailInvalid": "请输入有效的电子邮件地址。"
+      },
+      "what": {
+        "other": "其他",
+        "customName": "事件名称",
+        "pickOrder": "选择该客户的一个订单",
+        "fromOrder": "金额和商品来自订单 #{number}。",
+        "currency": "币种",
+        "leadIdentifier": "Meta 通过客户的电话或邮箱匹配潜在客户：请至少填写一项。",
+        "when": "发生时间",
+        "whenHelp": "留空表示现在。Meta 接受不超过 {days} 天的门店销售。",
+        "chatWindow": "留空则使用当前时间（选择订单时则使用订单状态的时间）。Meta 接受不超过 {days} 天的聊天事件。",
+        "moreDetails": "给 Meta 的更多详情",
+        "actionSource": "Meta 将以如下方式接收：{source}。",
+        "orderNumber": "订单号（可选）",
+        "orderNumberHelp": "从您的某个订单中自动填入金额和商品。",
+        "ordersFailed": "无法加载该客户的订单。",
+        "currencyPlaceholder": "选择币种"
+      },
+      "review": {
+        "destination": "目的地",
+        "when": "时间",
+        "checking": "正在检查能否发送…",
+        "ready": "可以发送。",
+        "notReady": "目前还不能发送：",
+        "checkAgain": "重新检查",
+        "testCode": "测试码（来自 Meta 事件管理工具）",
+        "sendTest": "发送测试",
+        "testHelp": "测试只会把这个事件本身发送到 Meta 的测试事件，不会被计入。代码仅使用一次，绝不保存。",
+        "whenNow": "现在",
+        "whenFromOrder": "订单达到此状态的时间"
+      },
+      "result": {
+        "sent": "已发送到 Meta。",
+        "testSent": "测试已发送。请在事件管理工具的“测试事件”中查看。",
+        "replayed": "该事件之前已发送，因此没有新增发送。",
+        "alreadySent": "该订单的事件已发送到此目的地，因此没有新增发送。",
+        "queued": "已排队，稍后将发送给 Meta。",
+        "viewEvent": "查看事件"
+      },
+      "refusals": {
+        "channelUnsupported": "此目的地无法为这类客户发送事件。",
+        "currencyInvalid": "请选择有效的币种。",
+        "destinationChanged": "此客户最新的对话现在位于另一个目的地。请关闭此窗口并重新开始。",
+        "eventInFuture": "时间不能在未来。",
+        "eventTooOld": "Meta 不再接受这么久以前的事件。请选择更近的时间。",
+        "identifierInvalid": "电话号码或邮箱无效。",
+        "orderNotFound": "未找到该订单。",
+        "rateLimited": "短时间内发送次数过多。请稍等片刻后重试。",
+        "testEventFailed": "Meta 未接受测试事件。请检查测试代码后重试。",
+        "valueInvalid": "请输入大于零的值。",
+        "orderNumberNotAllowed": "你没有订单的访问权限,因此无法上报订单。请联系管理员,或自行填写金额。",
+        "noClickId": "无法发送：该客户并非来自广告，也没有可用于匹配的电话或邮箱。"
+      }
+    },
+    "sources": {
+      "imports": "导入",
+      "other": "手动、流程和触发器",
+      "settings": "设置"
+    },
+    "autoSend": {
+      "title": "自动发送",
+      "eligibility": "仅当该客户来自 Meta 广告时才会自动发送。",
+      "allDestinations": "所有目标",
+      "filterLabel": "查看以下目标的规则",
+      "filteredEmpty": "此目标还没有规则",
+      "empty": {
+        "title": "还没有自动发送规则",
+        "description": "规则会自动向 Meta 上报转化，例如订单支付成功时。添加第一条规则即可开始。"
+      },
+      "toggle": "开启或关闭规则",
+      "menu": "规则操作",
+      "edit": "编辑规则",
+      "test": "发送测试",
+      "deleteTitle": "删除此规则？",
+      "deleteWarning": "已发送的事件会保留。此操作无法撤销。",
+      "deleted": "规则已删除",
+      "statsTitle": "规则结果",
+      "sent": "30 天内{count, plural, one {已发送 #} other {已发送 #}}",
+      "skipped": "{count, plural, one {已跳过 #} other {已跳过 #}}",
+      "skippedWithReason": "已跳过 {count}：{reason}",
+      "failed": "{count} 失败",
+      "lastSent": "最近发送于 {when}",
+      "neverSent": "30 天内未发送任何内容",
+      "editedBy": "最近由 {name} 编辑",
+      "editedByApi": "最近由 API 编辑",
+      "editedByUnknown": "最后编辑者：—"
+    },
+    "imports": {
+      "description": "从表格上报过去的销售或潜在客户。每一行会成为一个事件。",
+      "new": "新建导入",
+      "details": "详情",
+      "page": "第 {page} 页，共 {total} 页",
+      "progress": "{processed} / {total} 行",
+      "started": "导入已开始。可在列表中查看进度。",
+      "start": "开始导入",
+      "previewButton": "预览",
+      "empty": {
+        "title": "还没有导入",
+        "description": "上传包含销售数据的 CSV 或 Excel 文件，发送给 Meta。你会先看到预览，点击开始之前不会发送任何内容。"
+      },
+      "steps": {
+        "file": "文件",
+        "map": "列",
+        "preview": "预览"
+      },
+      "blockers": {
+        "destinationBusy": "发往此目标的导入仍在运行。请等它完成或将其停止。",
+        "workspaceBusy": "已有三个导入在运行。请等其中一个完成或将其停止。"
+      },
+      "status": {
+        "pending": "等待中",
+        "processing": "运行中",
+        "completed": "已完成",
+        "failed": "失败",
+        "cancelled": "已停止"
+      },
+      "file": {
+        "destination": "将事件发送到",
+        "title": "你的文件",
+        "change": "使用其他文件",
+        "uploadFailed": "文件上传失败。请重试。",
+        "limit": "{format}：最多 {rows} 行，{size} MB",
+        "tooManyRows": "文件的行数超过 {rows} 行。"
+      },
+      "fields": {
+        "eventTime": "发生时间",
+        "eventName": "事件",
+        "phone": "电话号码",
+        "email": "邮箱",
+        "psid": "渠道上的客户 ID",
+        "value": "金额",
+        "orderNumber": "商店订单号",
+        "orderId": "你的订单 ID",
+        "eventId": "事件 ID"
+      },
+      "fieldHints": {
+        "eventTime": "销售或潜在客户的日期和时间。",
+        "eventName": "例如 purchase 或 lead。",
+        "customer": "用于查找客户。电话、邮箱或客户 ID 至少需要一个。",
+        "psid": "匹配与此目标聊过天的客户。",
+        "value": "这笔销售的价值。",
+        "currency": "留空则使用商店币种。",
+        "orderNumber": "可选。订单列表中显示的编号：订单的金额、商品和时间都会从中获取。",
+        "orderId": "可选。你自己为订单设定的任意 ID。",
+        "eventId": "可选。让你可以再次上传同一文件而不会重复发送。"
+      },
+      "map": {
+        "description": "告诉我们文件中的每一列分别是什么。名称常见的列已自动选好。",
+        "noColumn": "我的文件中没有",
+        "defaultEvent": "所有行使用的事件",
+        "defaultEventHint": "你的文件没有事件列，因此所有行都会作为此事件发送。",
+        "defaultCurrency": "无币种的行使用的币种",
+        "storeCurrency": "商店币种",
+        "allowDuplicates": "发送没有事件 ID 或订单 ID 的行",
+        "allowDuplicatesHint": "再次上传同一文件时，这些行会被发送两次。",
+        "timezone": "没有时区的时间按你的工作区时区读取。",
+        "issues": {
+          "customer": "请选择包含客户电话号码、邮箱或客户 ID 的列。",
+          "time": "请选择包含时间的列，或商店订单号。",
+          "event": "请选择事件列，或为所有行填写同一个事件。"
+        },
+        "chooseEvent": "选择事件"
+      },
+      "preview": {
+        "title": "预览",
+        "badge": "预览",
+        "checking": "正在检查你的文件...",
+        "failed": "无法完成预览。",
+        "summary": "已读取 {total} 行，其中 {sent} 行将被发送。",
+        "inStoreNote": "电话或邮箱与聊天客户不匹配的行将作为门店销售发送。",
+        "nothingSent": "这只是预览：没有保存或发送任何内容。",
+        "nothingToSend": "此文件中没有可以发送的行。"
+      },
+      "reasons": {
+        "matched": "已发送给聊天客户",
+        "offline": "已作为门店销售发送",
+        "duplicate": "已发送过",
+        "expired": "对 Meta 来说太旧了",
+        "identityNotFound": "没有可匹配的客户",
+        "orderNotFound": "未找到订单号",
+        "invalid": "无效行",
+        "wouldMatch": "将发送给聊天客户",
+        "wouldOffline": "将作为门店销售发送"
+      },
+      "errors": {
+        "title": "{count, plural, one {前 # 条无法使用的行} other {前 # 条无法使用的行}}",
+        "row": "第 {row} 行",
+        "file": "文件",
+        "titlePartial": "无法使用的 {total} 行中的前 {shown} 行"
+      },
+      "detail": {
+        "byReason": "各行的处理结果",
+        "inStoreNote": "有电话号码或邮箱但没有匹配聊天客户的行，会作为门店销售发送，而不是被丢弃。",
+        "downloadErrors": "下载这些行（{count}）",
+        "viewEvents": "查看此次导入的事件",
+        "errorsLimited": "文件列出了无法使用的 {total} 行中的前 {shown} 行。"
+      },
+      "stop": {
+        "stopping": "正在停止...",
+        "title": "停止此导入？",
+        "warning": "已发送的行不受影响；剩余的行将不再处理。",
+        "confirm": "停止导入",
+        "done": "导入即将停止。",
+        "previewDone": "预览将停止。"
+      },
+      "outcome": {
+        "sent": "已发送 {count}",
+        "wouldSend": "将发送 {count} 条",
+        "skipped": "已跳过 {count}",
+        "failed": "失败 {count}",
+        "wouldSkip": "{count} 行将被跳过",
+        "wouldFail": "{count} 行将失败"
+      },
+      "sample": {
+        "title": "用一行测试",
+        "description": "使用你的测试代码，将文件前 {scanned} 行中第一个可导入的行发送到 Meta 的测试事件。不会保存任何内容，也不计为真实转化。",
+        "button": "发送 1 行示例作为测试",
+        "sent": "第 {row} 行已作为 {event}（{matched}）发送到测试事件。",
+        "rowRefused": "前 {scanned} 行都无法发送。第 {row} 行：{reason}",
+        "matchedChat": "聊天客户",
+        "matchedInStore": "门店销售",
+        "refusals": {
+          "fileNotFound": "找不到文件。请重新上传。",
+          "fileTypeInvalid": "此文件不是有效的导入文件。",
+          "fileHasNoRows": "文件没有可测试的数据行。",
+          "sampleRowNotFound": "文件中没有可测试的该行。",
+          "columnMapInvalid": "请先选择客户、时间和事件列。",
+          "timezoneInvalid": "时区无效。",
+          "sampleRowRefused": "前 {scanned} 行都无法发送。"
+        }
+      },
+      "failures": {
+        "noDestination": "此次导入没有目标。",
+        "destinationGone": "目标已不存在。",
+        "destinationNotConnected": "此目标未连接 Conversions API。",
+        "importFailed": "导入失败。请重试或联系支持。",
+        "importTooManyRows": "文件的行数超过单次导入的上限,已在上限处停止。超出上限的内容未导入;请拆分文件并导入其余部分。"
+      },
+      "errorCodes": {
+        "rowNoCustomer": "此行没有电话、邮箱或客户 ID。",
+        "rowOrderNumberInvalid": "订单号必须是整数，例如 1042。",
+        "rowEventTimeInvalid": "缺少时间或不是日期。请使用类似 2026-11-20 14:30 的格式。",
+        "rowEventNameMissing": "此行没有事件。",
+        "rowEventTimeUnknown": "此行没有时间，其订单也没有此事件的时间。",
+        "rowRepeatedInFile": "相同的事件已出现在此文件前面。",
+        "rowOrderRepeatedInFile": "此订单的事件已出现在此文件前面。",
+        "rowIdTooLong": "事件 ID 或订单 ID 超过 1000 个字符。",
+        "customerRequired": "此行没有可匹配的客户。",
+        "customerAlreadyHashed": "电话或邮箱似乎已被哈希。请使用原始值。",
+        "customerNotIdentifiable": "没有匹配的聊天客户，也没有可用的电话或邮箱。",
+        "emailInvalid": "邮箱无效。",
+        "phoneInvalid": "电话号码无效。",
+        "eventNotAvailable": "此事件不能发送给这类客户。",
+        "customNameRequired": "自定义事件需要名称。",
+        "eventTooOld": "太旧：Meta 不再接受此事件。",
+        "eventInFuture": "时间在未来。",
+        "valueInvalid": "缺少金额或金额无效。",
+        "currencyInvalid": "货币无效。",
+        "orderIdInvalid": "订单 ID 无效。",
+        "eventIdentityRequired": "请添加事件 ID 或订单 ID 列，或允许重复。",
+        "orderNotFound": "你的商店中没有此订单号。",
+        "idempotencyConflict": "此事件已用不同的信息导入过。",
+        "orderEventAlreadySent": "此订单的事件已发送。"
+      },
+      "groups": {
+        "needsEventId": "需要事件 ID 或订单 ID",
+        "invalidContact": "邮箱或电话号码无效",
+        "invalidTime": "缺少时间或时间无效"
+      }
+    },
+    "otherSources": {
+      "description": "事件到达 Meta 的其他方式。这里不需要规则。",
+      "sentLately": "{days} 天内已发送",
+      "manual": "对于你想自己上报的销售，可在事件页面或客户的聊天中发送事件。",
+      "flow": "在流程中添加 Meta 步骤。客户到达该步骤时就会发送事件。",
+      "trigger": "在触发器中添加 Meta 动作。触发器每次运行时都会发送事件。"
+    },
+    "settings": {
+      "title": "转化设置",
+      "description": "当有多种方式都可能上报同一订单时，选择订单的计数方式。",
+      "saved": "设置已保存",
+      "oncePerOrder": {
+        "title": "每个订单一次",
+        "help": "每个订单事件（例如已发货）无论通过哪种方式发送都只上报一次。最适合避免重复计算一笔销售。"
+      },
+      "perSource": {
+        "title": "每种发送方式一次",
+        "help": "自动发送、手动发送和导入各自独立上报订单，因此同一订单可能被计算多次。"
+      }
+    }
+  },
   "products": {
     "create": {
       "title": "创建产品"
@@ -8836,6 +9614,7 @@
       "saveFailed": "无法保存，请重试。",
       "datasetRequired": "请先保存数据集 ID，再添加访问令牌。",
       "invalidToken": "此令牌无法访问该数据集。",
+      "customConnectionRateLimited": "连接数据集的尝试次数过多。请等待一分钟后重试。",
       "whatsappNotFound": "未找到 WhatsApp 集成。",
       "testEventCodeRequired": "发送测试事件前请先保存测试事件代码。",
       "invalidTestEventCode": "测试事件代码只能包含字母、数字、连字符或下划线(最多 64 个字符)。",
@@ -8843,7 +9622,9 @@
       "capiDisconnected": "此渠道的 Meta CAPI 已断开连接。请先重新连接，再发送测试事件。",
       "appNotConfigured": "此渠道的 Meta 应用尚未配置。",
       "capiNotConfigured": "尚未配置 Conversions API 连接。请联系管理员设置 Conversions API Config ID。",
-      "wabaMismatch": "授权的 WhatsApp Business 账号不是此号码所属的账号。请使用同一账号连接。"
+      "wabaMismatch": "授权的 WhatsApp Business 账号不是此号码所属的账号。请使用同一账号连接。",
+      "bulkMixedChannels": "Messenger 和 Instagram 各需要一次 Meta 确认。请选择同一渠道的目标。",
+      "bulkTooMany": "一次最多可连接 {max} 个目标。"
     },
     "fields": {
       "eventType": {
@@ -8982,7 +9763,8 @@
       "messagingIdPlaceholder": "粘贴 Meta 提供的示例值",
       "messagingIdHint": "仅限字母、数字、连字符和下划线（最多 512 个字符）。",
       "cancel": "取消",
-      "confirmSend": "发送"
+      "confirmSend": "发送",
+      "confirmOnDescription": "在您关闭测试模式之前，此目标的事件不会被计入。"
     },
     "connect": {
       "button": "连接 Conversions API",
@@ -9012,9 +9794,9 @@
       "identifierLabel": "邮箱或手机号",
       "currencyLabel": "币种",
       "testMode": "测试模式已开启：事件会发送到事件管理工具 → 测试事件，而不是你的广告。",
+      "noPermission": "发送信号需要“转化”权限。请联系工作区管理员为你开启。",
       "loadFailed": "无法加载转化 API 状态。",
       "sendFailed": "信号发送失败，请重试。",
-      "openAdsTab": "打开广告设置",
       "openErrorLog": "打开错误日志",
       "support": {
         "unsupportedChannel": "此会话的渠道不支持 Meta 转化 API 信号。",
@@ -9052,6 +9834,11 @@
         "phoneInvalid": "该手机号对此工作区所在国家无效。",
         "idempotencyKeyConflict": "此请求已用于另一个信号。请修改某个字段后重试。"
       }
+    },
+    "summary": {
+      "managed": "Conversions API 设置在 Conversions 中管理。",
+      "manage": "在 Conversions 中管理",
+      "noAccess": "你需要 Conversions 权限才能管理这些设置。"
     }
   },
   "googleAds": {

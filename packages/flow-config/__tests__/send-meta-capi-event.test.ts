@@ -23,6 +23,34 @@ describe("Send Meta CAPI event flow contract", () => {
     )
   })
 
+  test("the default step carries no frequency, so a stored step without one is unchanged", () => {
+    const parsed = sendMetaCapiEventSchema.parse(sendMetaCapiEventDefaultFn())
+
+    expect(parsed.frequency).toBeUndefined()
+    expect("frequency" in parsed && parsed.frequency !== undefined).toBe(false)
+  })
+
+  test.each([
+    "everyRun",
+    "oncePerDay",
+  ] as const)("keeps frequency %s through a parse", (frequency) => {
+    expect(
+      sendMetaCapiEventSchema.parse({
+        ...sendMetaCapiEventDefaultFn(),
+        frequency,
+      }).frequency,
+    ).toBe(frequency)
+  })
+
+  test("rejects an unknown frequency", () => {
+    expect(() =>
+      sendMetaCapiEventSchema.parse({
+        ...sendMetaCapiEventDefaultFn(),
+        frequency: "hourly",
+      }),
+    ).toThrow()
+  })
+
   test("rejects the wrong step type", () => {
     expect(() =>
       sendMetaCapiEventSchema.parse({

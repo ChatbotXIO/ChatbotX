@@ -2,10 +2,10 @@
 
 import { webhookService } from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
-import { workspaceActionClient } from "@/lib/safe-action"
+import { webhooksActionClient } from "@/lib/safe-action"
 import { updateWebhookRequest } from "../schema/update-webhook-schema"
 
-export const updateWebhookAction = workspaceActionClient
+export const updateWebhookAction = webhooksActionClient
   .bindArgsSchemas([zodBigintAsString(), zodBigintAsString()])
   .inputSchema(updateWebhookRequest)
   .action(async (props) => {

@@ -76,6 +76,17 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   defaultQueue: { add: (...args: unknown[]) => mocks.queueAdd(...args) },
 }))
 
+vi.mock("@chatbotx.io/database/repositories", () => ({ importRepository: {} }))
+vi.mock("../src/workspace/service", () => ({ workspaceService: {} }))
+// Only the conversion-events paths use these; stubbed so the heavy Meta
+// destination graph is not evaluated against this file's partial mocks.
+vi.mock("../src/meta-conversions/destination", () => ({
+  selectConnectedDestination: vi.fn(),
+}))
+vi.mock("../src/workspace-lifecycle/with-blocked-owner-guard", () => ({
+  resolveWorkspaceFreezeReasonById: vi.fn(),
+}))
+
 vi.mock("../src/inbox/service", () => ({
   inboxService: { find: (...args: unknown[]) => mocks.inboxFind(...args) },
 }))

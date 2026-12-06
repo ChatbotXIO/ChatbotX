@@ -212,6 +212,14 @@ vi.mock("../src/lib/logger", () => ({
 // delivered; mark-read forwards to conversationService.markReadByOutbound) so
 // this file checks the handler's wiring; the helpers themselves are covered by
 // send-message-handler.test.ts.
+const mockRecordTemplateSent = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
+vi.mock("../src/chat/handlers/record-template-sent", () => ({
+  recordTemplateSent: mockRecordTemplateSent,
+}))
+
 const mockSettleFailedTemplateMessage = vi.hoisted(() =>
   vi.fn().mockResolvedValue("removed"),
 )
@@ -648,21 +656,42 @@ describe("processWhatsappTemplate", () => {
     expect(mockSendFlowStep).toHaveBeenCalledTimes(1)
   })
 
-  // The ads-conversion rule engine is hidden and unused; the follow-up
-  // evaluation job used to be enqueued after every template send and only
-  // added load to the integration queue. It is disabled (commented out) in
-  // the handler — see enqueue-template-sent-evaluation.ts.
-  test("does not enqueue an ads conversion evaluation job after a template send", async () => {
-    await processWhatsappTemplate({
+  // The templateSent rule's occurrence is stored by the sender itself once the
+  // provider accepted the template, never by a follow-up job on the busy queue.
+  test("records the template-sent occurrence of the delivered message and enqueues no evaluation job", async () => {
+    const result = await processWhatsappTemplate({
       conversation: fakeConversation,
       contactInbox: fakeContactInbox,
       template: fakeTemplate,
     })
 
+    expect(mockRecordTemplateSent).toHaveBeenCalledTimes(1)
+    expect(mockRecordTemplateSent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: fakeConversation.workspaceId,
+        contactInbox: fakeContactInbox,
+        templateId: fakeTemplate.id,
+        message: expect.objectContaining({ id: result?.messageId }),
+      }),
+    )
     const enqueuedTypes = mockEnqueueIntegrationJob.mock.calls.map(
       ([job]: [{ type: string }]) => job.type,
     )
     expect(enqueuedTypes).not.toContain("evaluateTemplateSent")
+  })
+
+  test("does not record an occurrence when the send fails", async () => {
+    mockRepositoryCreate.mockRejectedValue(new Error("db fail"))
+
+    await expect(
+      processWhatsappTemplate({
+        conversation: fakeConversation,
+        contactInbox: fakeContactInbox,
+        template: fakeTemplate,
+      }),
+    ).rejects.toThrow("db fail")
+
+    expect(mockRecordTemplateSent).not.toHaveBeenCalled()
   })
 
   test("emits message:failed on error and rethrows", async () => {

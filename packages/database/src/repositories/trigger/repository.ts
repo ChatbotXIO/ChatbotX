@@ -1,5 +1,14 @@
-import { and, type DatabaseClient, db, eq, isNull } from "../../client"
-import { triggerModel } from "../../schema"
+import {
+  and,
+  type DatabaseClient,
+  db,
+  eq,
+  inArray,
+  isNull,
+  type SQL,
+  sql,
+} from "../../client"
+import { conditionModel, triggerModel } from "../../schema"
 
 const buildWhere = (input: {
   workspaceId: string
@@ -24,6 +33,9 @@ const buildWhere = (input: {
 
   return and(...conditions)
 }
+
+/** Triggers named in one duplicate warning; more adds nothing a person can act on. */
+const DUPLICATE_WARNING_LIMIT = 5
 
 export const triggerRepository = {
   /**
@@ -95,5 +107,50 @@ export const triggerRepository = {
     })
 
     return result ?? null
+  },
+
+  /**
+   * Active triggers of the workspace that listen to one of `events` and have a
+   * `sendMetaCapiEvent` action for `metaEventName`: what an Auto send rule would
+   * send twice. An event with `sourceIds` only matches a condition naming one of
+   * them (a tag id, a contact info type); one without matches the event alone.
+   */
+  async listActiveSendingMetaCapiEvent(
+    input: {
+      workspaceId: string
+      metaEventName: string
+      events: { type: string; sourceIds?: string[] }[]
+    },
+    tx: DatabaseClient = db,
+  ): Promise<{ id: string; name: string }[]> {
+    // `inArray` with no ids matches nothing: an event naming no source matches no condition.
+    const eventMatches: SQL[] = input.events.flatMap((event) => {
+      const match = event.sourceIds
+        ? and(
+            eq(conditionModel.type, event.type),
+            inArray(conditionModel.sourceId, event.sourceIds),
+          )
+        : eq(conditionModel.type, event.type)
+      return match ? [match] : []
+    })
+    if (eventMatches.length === 0) {
+      return []
+    }
+    return await tx
+      .select({ id: triggerModel.id, name: triggerModel.name })
+      .from(triggerModel)
+      .where(
+        and(
+          eq(triggerModel.workspaceId, input.workspaceId),
+          eq(triggerModel.active, true),
+          sql`EXISTS (SELECT 1 FROM unnest(${triggerModel.actions}) AS action
+            WHERE action->>'type' = 'sendMetaCapiEvent'
+              AND COALESCE(action->>'eventName', 'LeadSubmitted') = ${input.metaEventName})`,
+          sql`EXISTS (SELECT 1 FROM ${conditionModel}
+            WHERE ${conditionModel.triggerId} = ${triggerModel.id}
+              AND (${sql.join(eventMatches, sql` OR `)}))`,
+        ),
+      )
+      .limit(DUPLICATE_WARNING_LIMIT)
   },
 }

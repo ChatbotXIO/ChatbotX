@@ -5,7 +5,7 @@ import type { MessagingAdsToolEmptyStateConfig } from "../lib/tool-empty-state"
 
 /**
  * Empty state for one Click to Message Ads channel tab. Visually mirrors
- * `instagram-capi-tab.tsx`'s unsupported block (bordered, muted container +
+ * `app/space/[workspaceId]/instagrams/[id]/ads/page.tsx`'s unsupported block (bordered, muted container +
  * `buttonVariants()` link); the copy and CTA come from the config the view
  * resolved via `resolveMessagingAdsToolEmptyState` (`lib/tool-empty-state.ts`).
  */

@@ -15,6 +15,17 @@ const insertReturning = vi.fn()
 const deleteWhere = vi.fn()
 const invalidateCacheByTags = vi.fn()
 
+const insertChain = () => ({
+  values: (values: unknown) => {
+    insertValues(values)
+    return {
+      onConflictDoNothing: () => ({
+        returning: (...args: unknown[]) => insertReturning(...args),
+      }),
+    }
+  },
+})
+
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     query: {
@@ -23,16 +34,9 @@ vi.mock("@chatbotx.io/database/client", () => ({
         findMany: (...args: unknown[]) => findManyTag(...args),
       },
     },
-    insert: () => ({
-      values: (values: unknown) => {
-        insertValues(values)
-        return {
-          onConflictDoNothing: () => ({
-            returning: (...args: unknown[]) => insertReturning(...args),
-          }),
-        }
-      },
-    }),
+    insert: insertChain,
+    transaction: async (callback: (tx: unknown) => Promise<unknown>) =>
+      await callback({ insert: insertChain }),
     delete: () => ({
       where: (...args: unknown[]) => deleteWhere(...args),
     }),
@@ -76,7 +80,8 @@ vi.mock("@chatbotx.io/events", () => ({
 
 vi.mock("../src/ads-conversion/service", () => ({
   adsConversionService: {
-    enqueueTagAppliedEvaluationsBulk: vi.fn(),
+    recordRuleOccurrences: vi.fn(async () => []),
+    enqueuePendingConversionEvents: vi.fn(async () => undefined),
   },
 }))
 

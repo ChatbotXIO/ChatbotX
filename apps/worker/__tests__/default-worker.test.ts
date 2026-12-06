@@ -22,6 +22,7 @@ type TemplateWorkerProcessor = (job: {
 }) => Promise<void>
 
 const workerState = vi.hoisted(() => ({
+  runImport: vi.fn(),
   defaultQueueAdd: vi.fn(),
   checkMetaCatalogSync: vi.fn(),
   exportChannelPostComments: vi.fn(),
@@ -177,7 +178,7 @@ vi.mock("../src/default/handlers/export-contacts", () => ({
 }))
 
 vi.mock("../src/default/handlers/run-import", () => ({
-  runImport: vi.fn(),
+  runImport: (...args: unknown[]) => workerState.runImport(...args),
 }))
 
 vi.mock("../src/default/handlers/meta-catalog/check", () => ({
@@ -425,6 +426,29 @@ describe("default worker", () => {
     expect(workerState.cleanupExternalAgentConnector).toHaveBeenCalledWith(
       jobData.data,
     )
+  })
+
+  describe("import runs", () => {
+    const importJob: DefaultJobData = {
+      type: "runImport",
+      data: { importId: "import-1" },
+    }
+
+    test("runs the import for an active workspace", async () => {
+      await processDefaultJob(importJob)
+
+      expect(workerState.runImport).toHaveBeenCalledExactlyOnceWith(
+        importJob.data,
+      )
+    })
+
+    test("is a bare return for a blocked owner: no run, no retry", async () => {
+      workerState.isBlockedWorkspace.mockResolvedValue(true)
+
+      await expect(processDefaultJob(importJob)).resolves.toBeUndefined()
+
+      expect(workerState.runImport).not.toHaveBeenCalled()
+    })
   })
 
   describe("Meta Business Agent routing jobs", () => {

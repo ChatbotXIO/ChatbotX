@@ -29,7 +29,16 @@ const adsConversionService = {
   listExportRows: vi.fn(),
   listAllChannelExportRows: vi.fn(),
   findWorkspaceEventOrFail: vi.fn(),
+  withDuplicateWarnings: vi.fn(async (rule: object) => rule),
+  createFromRequest: vi.fn(),
+  updateFromRequest: vi.fn(),
+  findWorkspaceEventForPublic: vi.fn(),
+  suggestRulesForDestination: vi.fn(async () => []),
+  batchCreate: vi.fn(async () => []),
 }
+
+const testAdsConversionRule = vi.fn()
+const resolveRuleColumns = vi.fn(async () => ({ channel: "messenger" }))
 
 const adsAnalyticsService = {
   getOverview: vi.fn(),
@@ -83,6 +92,13 @@ vi.mock("@chatbotx.io/business", async () => {
     userQuotaService: { getAccessState },
     quotaEnforcementService: { isAtLimit },
     adsConversionService,
+    testAdsConversionRule,
+    resolveRuleColumns,
+    conversionRuleStatSchema: z.object({}).passthrough(),
+    listRuleStats: vi.fn(),
+    withRuleDestinations: vi.fn(async (_workspaceId: string, rules: object[]) =>
+      rules.map((rule) => ({ ...rule, destination: null })),
+    ),
     adsAnalyticsService,
     adsRetargetService,
     startRetargetAudienceSyncShape,
@@ -96,6 +112,10 @@ vi.mock("@chatbotx.io/business", async () => {
     integrationFacebookAdsService: { findByWorkspaceId: vi.fn() },
   }
 })
+
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUserAndTargetWorkspace: vi.fn(),
+}))
 
 vi.mock("@chatbotx.io/redis", () => ({
   withCache: vi.fn((_key: string, loader: () => unknown) => loader()),
@@ -128,9 +148,12 @@ const { adsPublicRouter } = await import("../src/features/ads/api/public")
 
 const TOKEN = "cbx_ws_fixture"
 
-const authResult = (scopes: string[] | null) => ({
+const authResult = (
+  scopes: string[] | null,
+  permission: "full" | "read_only" = "full",
+) => ({
   workspace: { id: "ws-1", ownerId: "owner-1" },
-  apiToken: { id: "token-1", permission: "full" as const, scopes },
+  apiToken: { id: "token-1", permission, scopes },
 })
 
 // Exercises heterogeneous procedures from the merged router — each has its
@@ -256,5 +279,110 @@ describe("every ads submodule declares the ads scope", () => {
         "disconnectConnection",
       ]),
     )
+  })
+})
+
+describe("real router: Conversions additions to the rules", () => {
+  const rule = {
+    eventType: "lead",
+    trigger: { type: "contactReplied", firstReplyOnly: true },
+  }
+  const writes = () =>
+    [
+      [
+        "createRule",
+        adsPublicRouter.createRule,
+        { destinationKey: "meta:messenger:9", ...rule },
+      ],
+      [
+        "updateRule",
+        adsPublicRouter.updateRule,
+        { id: "1", enabled: false, expectedUpdatedAt: "2026-12-01T00:00:00Z" },
+      ],
+      [
+        "batchCreateRules",
+        adsPublicRouter.batchCreateRules,
+        { rule, destinationKeys: ["meta:messenger:9"] },
+      ],
+      [
+        "testRule",
+        adsPublicRouter.testRule,
+        { id: "1", testEventCode: "TEST1", contact: "id:5" },
+      ],
+    ] as const
+
+  test.each(
+    writes(),
+  )("%s is refused for a read-only token before anything runs", async (_name, procedure, input) => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"], "read_only"))
+
+    await expect(invoke(procedure, input)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Read-only token cannot perform this operation",
+    })
+    expect(adsConversionService.batchCreate).not.toHaveBeenCalled()
+    expect(testAdsConversionRule).not.toHaveBeenCalled()
+  })
+
+  test.each(
+    writes(),
+  )("%s needs the ads scope", async (_name, procedure, input) => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult(["contacts"]))
+
+    await expect(invoke(procedure, input)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Token is not authorized for the 'ads' scope",
+    })
+  })
+
+  test("suggestions are a read: a read-only ads token may ask", async () => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"], "read_only"))
+
+    await expect(
+      invoke(adsPublicRouter.suggestRules, {
+        destinationKey: "meta:messenger:9",
+      }),
+    ).resolves.toEqual({ data: [] })
+  })
+
+  test("on an expired plan create, update, toggle, batch and test are blocked and delete still works", async () => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    getAccessState.mockResolvedValue({ blocked: true, reason: "status" })
+    adsConversionService.remove.mockResolvedValue(undefined)
+
+    for (const [, procedure, input] of writes()) {
+      await expect(invoke(procedure, input)).rejects.toMatchObject({
+        status: 403,
+      })
+    }
+    await expect(
+      invoke(adsPublicRouter.toggleRuleStatus, { id: "1", enabled: true }),
+    ).rejects.toMatchObject({ status: 403 })
+    await expect(
+      invoke(adsPublicRouter.deleteRule, { id: "1" }),
+    ).resolves.toBeUndefined()
+    expect(adsConversionService.remove).toHaveBeenCalledWith({
+      id: "1",
+      workspaceId: "ws-1",
+    })
+  })
+
+  test("a stale expectedUpdatedAt is the 409 ruleVersionConflict", async () => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    const { ChatbotXException } = await import("@chatbotx.io/business/errors")
+    adsConversionService.updateFromRequest.mockRejectedValue(
+      new ChatbotXException("changed", "ruleVersionConflict", 409),
+    )
+
+    await expect(
+      invoke(adsPublicRouter.updateRule, {
+        id: "1",
+        enabled: false,
+        expectedUpdatedAt: "2026-12-01T00:00:00Z",
+      }),
+    ).rejects.toMatchObject({ code: "ruleVersionConflict", status: 409 })
+    const [{ request: sent }] =
+      adsConversionService.updateFromRequest.mock.calls.at(-1) ?? []
+    expect(sent.expectedUpdatedAt).toEqual(new Date("2026-12-01T00:00:00Z"))
   })
 })

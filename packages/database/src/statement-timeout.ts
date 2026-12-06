@@ -1,4 +1,6 @@
 import { type SQL, sql } from "drizzle-orm"
+// Type only: erased at build time, so this module still never loads `./client`.
+import type { Transaction } from "./client"
 
 /**
  * The one capability this helper needs from `db` or a transaction. Declared
@@ -78,4 +80,31 @@ export const setLocalStatementTimeout = async (
   await tx.execute(
     sql`SET LOCAL statement_timeout = ${sql.raw(`'${timeout}'`)}`,
   )
+}
+
+/**
+ * Runs `work` under `timeout`, then puts `statement_timeout` back to the value
+ * the transaction had before (a caller's own cap, not the server default).
+ * Same `SET LOCAL` and transaction rules as {@link setLocalStatementTimeout};
+ * typed to a transaction so passing the pool (where `SET LOCAL` is a silent
+ * no-op and the restore as well) is a compile error.
+ */
+export const withLocalStatementTimeout = async <TResult>(
+  tx: Transaction,
+  timeout: StatementTimeout,
+  work: () => Promise<TResult>,
+): Promise<TResult> => {
+  const { rows } = await tx.execute<{ value: string }>(
+    sql`SELECT current_setting('statement_timeout') AS value`,
+  )
+  const previous = rows[0]?.value
+  if (previous === undefined) {
+    throw new TypeError("statement_timeout could not be read")
+  }
+  await setLocalStatementTimeout(tx, timeout)
+  const result = await work()
+  await tx.execute(
+    sql`SELECT set_config('statement_timeout', ${previous}, true)`,
+  )
+  return result
 }

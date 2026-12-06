@@ -1,4 +1,5 @@
 import { adsConversionService } from "@chatbotx.io/business"
+import { clampToRawHistory } from "@chatbotx.io/database/partials"
 import { adsConversionChannelSchema } from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { DEFAULT_ADS_CONVERSION_CHANNEL } from "@chatbotx.io/utils/channel"
@@ -191,7 +192,7 @@ export async function GET(
             workspaceId,
             segment: parsed.data.segment,
             adId: parsed.data.adId,
-            since,
+            since: clampToRawHistory(since),
             until,
             afterId,
             limit: EXPORT_PAGE_SIZE,
@@ -275,7 +276,7 @@ export async function GET(
         channel: parsed.data.channel,
         integrationMessengerId: parsed.data.integrationMessengerId,
         integrationInstagramId: parsed.data.integrationInstagramId,
-        since,
+        since: clampToRawHistory(since),
         until,
         afterId,
         limit: EXPORT_PAGE_SIZE,

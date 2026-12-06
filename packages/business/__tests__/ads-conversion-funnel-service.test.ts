@@ -8,6 +8,11 @@ const mocks = vi.hoisted(() => ({
   countByCapiStatus: vi.fn(),
   countAllChannelConversationsByAd: vi.fn(),
   countAllChannelConversationsByDayAndAd: vi.fn(),
+  countFunnelByAd: vi.fn(),
+  countFunnelByDayAndAd: vi.fn(),
+  countAdsByStatus: vi.fn(),
+  findInboxIds: vi.fn(),
+  findBackfillState: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -21,6 +26,13 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     countAllChannelConversationsByDayAndAd:
       mocks.countAllChannelConversationsByDayAndAd,
   },
+  conversionEventRepository: {
+    countFunnelByAd: mocks.countFunnelByAd,
+    countFunnelByDayAndAd: mocks.countFunnelByDayAndAd,
+    countAdsByStatus: mocks.countAdsByStatus,
+    findInboxIds: mocks.findInboxIds,
+    findBackfillState: mocks.findBackfillState,
+  },
   adsConversionRuleRepository: {},
   integrationFacebookAdsRepository: {},
   integrationWhatsappRepository: {},
@@ -32,6 +44,25 @@ vi.mock("@chatbotx.io/worker-config", () => ({
 }))
 
 const { adsConversionService } = await import("../src/ads-conversion/service")
+const { resetHistoryReadiness } = await import(
+  "../src/conversions/history-readiness"
+)
+
+// The leads, purchases and delivery counts are read from history; the working
+// table (mocked as `countConversionEventsByAd` & co below) then only supplies the
+// still-pending rows, so a mock on it stands for "a pending conversion".
+beforeEach(() => {
+  vi.stubEnv("CONVERSION_READER_PARITY", "confirmed")
+  resetHistoryReadiness()
+  mocks.findBackfillState.mockResolvedValue({ doneAt: new Date() })
+  mocks.countFunnelByAd.mockResolvedValue([])
+  mocks.countFunnelByDayAndAd.mockResolvedValue([])
+  mocks.countAdsByStatus.mockResolvedValue([])
+  mocks.countConversionEventsByAd.mockResolvedValue([])
+  mocks.countConversionEventsByDayAndAd.mockResolvedValue([])
+  mocks.countByCapiStatus.mockResolvedValue([])
+  mocks.findInboxIds.mockResolvedValue(new Map())
+})
 
 describe("AdsConversionService.getCtwaFunnel", () => {
   beforeEach(() => {
@@ -88,6 +119,37 @@ describe("AdsConversionService.getCtwaFunnel", () => {
         purchases: 2,
         revenue: 42.5,
       }),
+    )
+  })
+
+  test("counts order lifecycle events as neither a lead nor a purchase", async () => {
+    mocks.countConversionEventsByAd.mockResolvedValue([
+      { adId: "ad-1", eventType: "lead", count: 1, purchaseValue: null },
+      { adId: "ad-1", eventType: "orderShipped", count: 5, purchaseValue: "9" },
+    ])
+    mocks.countCtwaConversationsByDayAndAd.mockResolvedValue([])
+    mocks.countConversionEventsByDayAndAd.mockResolvedValue([
+      { date: "2026-08-10", adId: "ad-1", eventType: "orderCreated", count: 3 },
+    ])
+    const range = {
+      workspaceId: "1",
+      since: new Date("2026-08-10T00:00:00.000Z"),
+      until: new Date("2026-08-11T23:59:59.999Z"),
+    }
+
+    const funnel = await adsConversionService.getCtwaFunnel(range)
+    const daily = await adsConversionService.getCtwaFunnelTimeseries(range)
+
+    expect(funnel.perAd).toContainEqual(
+      expect.objectContaining({
+        adId: "ad-1",
+        leads: 1,
+        purchases: 0,
+        revenue: 0,
+      }),
+    )
+    expect(daily).toContainEqual(
+      expect.objectContaining({ adId: "ad-1", leads: 0, purchases: 0 }),
     )
   })
 

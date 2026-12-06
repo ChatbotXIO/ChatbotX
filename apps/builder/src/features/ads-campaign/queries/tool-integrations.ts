@@ -23,7 +23,7 @@ export type MessagingAdsToolIntegrationsResult = {
    * True whenever the workspace has at least one integration on this
    * channel that exists but cannot host the messaging-ads box (today only
    * Instagram: accounts connected via native login, `type !== "facebook"`,
-   * the same gate `instagram-capi-tab.tsx` applies to Meta Conversions
+   * the same gate `app/space/[workspaceId]/instagrams/[id]/ads/page.tsx` applies to Meta Conversions
    * API). Lets the view show that channel's "unsupported" empty state
    * (`UNSUPPORTED_INTEGRATIONS_EMPTY_STATE` in
    * `messaging-ads-tool-empty-state.tsx`) instead of the generic

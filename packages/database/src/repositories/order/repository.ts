@@ -142,6 +142,47 @@ export const orderRepository = {
     })
   },
 
+  /** An order by its workspace number with its lines; the number is what a seller reads and types. */
+  async findByNumber(
+    input: { workspaceId: string; number: number },
+    tx: DatabaseClient = db,
+  ) {
+    return await tx.query.orderModel.findFirst({
+      where: { workspaceId: input.workspaceId, number: input.number },
+      with: { items: { orderBy: { id: "asc" } } },
+    })
+  },
+
+  /** The id of the order with this number in the workspace, or null (no lines read). */
+  async findIdByNumber(
+    input: { workspaceId: string; number: number },
+    tx: DatabaseClient = db,
+  ): Promise<string | null> {
+    const order = await tx.query.orderModel.findFirst({
+      where: { workspaceId: input.workspaceId, number: input.number },
+      columns: { id: true },
+    })
+    return order?.id ?? null
+  },
+
+  /** `findByNumber` for many numbers in one query, with their lines and status history. */
+  async findManyByNumbers(
+    input: { workspaceId: string; numbers: number[] },
+    tx: DatabaseClient = db,
+  ) {
+    if (input.numbers.length === 0) {
+      return []
+    }
+    return await tx.query.orderModel.findMany({
+      where: { workspaceId: input.workspaceId, number: { in: input.numbers } },
+      with: {
+        items: { orderBy: { id: "asc" } },
+        // Newest first: the time an occurrence last happened is the first row per status.
+        history: { orderBy: { createdAt: "desc" } },
+      },
+    })
+  },
+
   /**
    * Marks an online order paid, only while it is still unpaid and not
    * cancelled: of two payments landing at once only one wins, and a payment

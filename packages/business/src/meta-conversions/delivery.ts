@@ -1,8 +1,10 @@
-import type { MetaCapiEventModel } from "@chatbotx.io/database/types"
+import type {
+  ContactInboxModel,
+  ContactModel,
+  MetaCapiEventModel,
+} from "@chatbotx.io/database/types"
 import {
-  buildDatasetName,
-  ensureDataset,
-  isOutcomeUnknownError,
+  classifySendFailure,
   type MetaCapiEventName,
   sendConversionEvent,
 } from "@chatbotx.io/integration-meta-conversions"
@@ -11,9 +13,11 @@ import {
   type MetaCapiActionSource,
   type MetaCapiContentType,
   metaCapiActionSourcePolicy,
+  type PurchaseContentItem,
 } from "@chatbotx.io/utils/meta-capi"
 import { contactService } from "../contact/service"
 import { contactInboxService } from "../contact-inbox/service"
+import { metaCapiTerminalTransition } from "../conversions/terminal-transition"
 import { logProviderError } from "../error-log"
 import { instagramIntegrationService } from "../integration-instagram/service"
 import { messengerIntegrationService } from "../integration-messenger/service"
@@ -25,11 +29,8 @@ import {
   buildChannelIdentity,
   resolveContactMessagingId,
 } from "./channel-identity"
-import {
-  capiDatasetResourceType,
-  capiEventRequiresCtwaClid,
-  isCapiDisconnected,
-} from "./channel-policy"
+import { capiEventRequiresCtwaClid, isCapiDisconnected } from "./channel-policy"
+import { capiDatasetProvisioner } from "./dataset-provisioner"
 import { metaCapiSweepErrors } from "./failure-reason"
 import { hashContactUserData, mergeHashedUserData } from "./hash-user-data"
 import type {
@@ -39,20 +40,18 @@ import type {
   MetaConversionsIntegrationByChannel,
 } from "./schema"
 import {
+  resolveSendError,
+  retryFencedWrite,
+  type SendErrorResolution,
+} from "./send-error-policy"
+import {
   metaConversionsService,
   resolveCapiAccessTokenForChannel,
 } from "./service"
+import { maxEventAgeMs, QUEUED_SEND_DEADLINE_MS } from "./timing"
 
 /** How long a manual send waits for Meta before it ends as outcome unknown. */
 export const MANUAL_SEND_TIMEOUT_MS = 10_000
-
-/**
- * How a failed delivery is settled: `retry` gives the lease back and rethrows
- * for the queue's own retry, `fail` ends the event as failed, `outcomeUnknown`
- * ends it as failed with the reason code that says Meta may have received it.
- */
-const errorResolutions = ["retry", "fail", "outcomeUnknown"] as const
-type ErrorResolution = (typeof errorResolutions)[number]
 
 type ErrorFacts = {
   /** The last BullMQ attempt: nothing is left to retry into. */
@@ -64,26 +63,35 @@ type ErrorFacts = {
 type DeliveryPolicy = {
   /** Bounds the Graph send; the client default (30 s) applies when omitted. */
   sendTimeoutMs?: number
-  resolveError: (error: unknown, facts: ErrorFacts) => ErrorResolution
+  resolveError: (error: unknown, facts: ErrorFacts) => SendErrorResolution
 }
 
-const isRetryable = (error: unknown): boolean =>
-  error instanceof Error && "retryable" in error && error.retryable === true
-
 /**
- * `queued`: a flow/trigger event delivered by a worker job; BullMQ retries a
- * retryable failure. `immediate`: a manual send delivered inside the user's
- * request; no retry, and a send that got no answer is never assumed lost.
+ * `queued`: a flow/trigger/offline event delivered by a worker job; BullMQ retries a
+ * failure that left no doubt, and the whole call has a deadline. `immediate`: a manual
+ * send delivered inside the user's request; no retry. Both read errors through
+ * `resolveSendError`, the one policy of every queued Meta send.
  */
 const capiDeliveryPolicies = {
   queued: {
-    resolveError: (error, { finalAttempt }) =>
-      isRetryable(error) && !finalAttempt ? "retry" : "fail",
+    sendTimeoutMs: QUEUED_SEND_DEADLINE_MS,
+    resolveError: (error, facts) =>
+      resolveSendError({
+        error,
+        ...facts,
+        allowRetry: true,
+        classify: classifySendFailure,
+      }),
   },
   immediate: {
     sendTimeoutMs: MANUAL_SEND_TIMEOUT_MS,
-    resolveError: (error, { sendStarted }) =>
-      sendStarted && isOutcomeUnknownError(error) ? "outcomeUnknown" : "fail",
+    resolveError: (error, facts) =>
+      resolveSendError({
+        error,
+        ...facts,
+        allowRetry: false,
+        classify: classifySendFailure,
+      }),
   },
 } as const satisfies Record<string, DeliveryPolicy>
 
@@ -105,41 +113,30 @@ export type CapiDeliveryInput = {
   refreshScopeCache: CapiScopeRefresher
 }
 
-const failureLogLevels = ["warn", "error"] as const
-type FailureLogLevel = (typeof failureLogLevels)[number]
+type FailureLogLevel = "warn" | "error"
 
 /** What is known while one delivery runs, so a failure can be attributed and classified. */
 type DeliveryContext = {
   contactId?: string
   contactSourceId?: string
+  /** The dataset the request went to, once resolved: snapshotted on the row. */
+  datasetId?: string
+  /** The request carried a test code, so Meta did not count it as a conversion. */
+  carriedTestCode?: boolean
   sendStarted: boolean
 }
-
-/**
- * A failure of an infrastructure read the send depends on (not of Meta): retried
- * by BullMQ like a retryable Meta error, never a terminal failure of the event.
- */
-class RetryableLookupError extends Error {
-  readonly retryable = true
-
-  constructor(message: string, options?: ErrorOptions) {
-    super(message, options)
-    this.name = "RetryableLookupError"
-  }
-}
-
-/** Runs a dependency read; any failure of it is retried by BullMQ, never a terminal failure. */
-const retryableRead = <T>(label: string, read: () => Promise<T>): Promise<T> =>
-  read().catch((error: unknown) => {
-    throw new RetryableLookupError(`${label} lookup failed`, { cause: error })
-  })
 
 /** Ends the lease; null means the lease was lost and nothing was written. */
 const finish = (
   lease: MetaCapiLease,
   to: MetaCapiFinishStatus,
-  extra: { capiSentAt?: Date; capiError?: string } = {},
-) => metaConversionsService.finishSending({ ...lease, to, ...extra })
+  extra: {
+    capiSentAt?: Date
+    capiError?: string
+    datasetId?: string
+    carriedTestCode?: boolean
+  } = {},
+) => metaCapiTerminalTransition({ ...lease, to, ...extra })
 
 const integrationResolvers = {
   messenger: (input) => messengerIntegrationService.findByIdForWorkspace(input),
@@ -174,7 +171,18 @@ export async function findEventIntegration<
   )
 }
 
-function buildEventPayload<TChannel extends MetaConversionsChannel>(input: {
+function requireMessagingSourceId(sourceId: string | undefined): string {
+  if (sourceId === undefined) {
+    throw new Error(
+      "A business-messaging Meta CAPI event needs a contact inbox",
+    )
+  }
+  return sourceId
+}
+
+export function buildEventPayload<
+  TChannel extends MetaConversionsChannel,
+>(input: {
   channel: TChannel
   accessToken: string
   datasetId: string
@@ -185,7 +193,8 @@ function buildEventPayload<TChannel extends MetaConversionsChannel>(input: {
   actionSource: MetaCapiActionSource
   occurredAt: Date
   eventId: string
-  contactInboxSourceId: string
+  /** Only a business-messaging event has a conversation to name; an in-store one has none. */
+  contactInboxSourceId?: string
   ctwaClid?: string | null
   value?: string | null
   currency?: string | null
@@ -194,6 +203,8 @@ function buildEventPayload<TChannel extends MetaConversionsChannel>(input: {
   orderId?: string | null
   contentType?: MetaCapiContentType | null
   contentIds?: string[] | null
+  /** Order lines (`custom_data.contents[]`). */
+  contents?: PurchaseContentItem[] | null
   // Always populated by the caller (`hashContactUserData` always emits at
   // least `external_id`) — required so a non-messaging identity can never be
   // built without hashed customer info to identify the person by.
@@ -212,7 +223,7 @@ function buildEventPayload<TChannel extends MetaConversionsChannel>(input: {
         input.channel,
         input.integration,
         resolveContactMessagingId(input.channel, {
-          sourceId: input.contactInboxSourceId,
+          sourceId: requireMessagingSourceId(input.contactInboxSourceId),
           ctwaClid: input.ctwaClid,
         }),
       )
@@ -248,6 +259,9 @@ function buildEventPayload<TChannel extends MetaConversionsChannel>(input: {
       ...(input.contentType ? { contentType: input.contentType } : {}),
       ...(input.contentIds && input.contentIds.length > 0
         ? { contentIds: input.contentIds }
+        : {}),
+      ...(input.contents && input.contents.length > 0
+        ? { contents: input.contents }
         : {}),
       ...(input.limitedDataUse ? { limitedDataUse: input.limitedDataUse } : {}),
     },
@@ -318,6 +332,7 @@ async function failFromError(
       (error instanceof Error
         ? error.message
         : "Meta Conversions API terminal failure"),
+    carriedTestCode: context.carriedTestCode,
   })
   if (!finished) {
     logger.warn(
@@ -346,6 +361,75 @@ async function failFromError(
   )
 }
 
+type ChatCustomer = {
+  contactInbox: ContactInboxModel
+  contact: ContactModel
+}
+
+/**
+ * The contact and conversation a chat event is about, after the workspace and
+ * inbox identity checks. Null once the event has been ended (the contact inbox
+ * is gone, or belongs to another workspace or inbox).
+ */
+async function loadChatCustomer(input: {
+  event: MetaCapiEventModel
+  lease: MetaCapiLease
+  integration: MetaConversionsIntegrationByChannel[MetaConversionsChannel]
+  context: DeliveryContext
+}): Promise<ChatCustomer | null> {
+  const { event, lease, integration, context } = input
+  const { contactInboxId } = event
+  const contactInbox = contactInboxId
+    ? await contactInboxService.findByUncached({
+        where: { id: contactInboxId },
+      })
+    : null
+  if (!contactInbox) {
+    await failWithCode(event, lease, "contactInboxNotFound", {
+      contactInboxId: event.contactInboxId,
+    })
+    return null
+  }
+
+  // Defense-in-depth identity check: `contactInbox` above is looked up by id
+  // alone (no workspace/inbox scoping in the query itself), and it powers
+  // the PSID/IGSID/wa_id (`contactInbox.sourceId`) — and hashed customer-info —
+  // sent to Meta's CAPI as this contact's identity. Without this check a
+  // stale/foreign `contactInboxId` on the event would leak one tenant's
+  // messaging identity (and PII) into another tenant's ad dataset.
+  // `ContactInboxModel` has no direct `workspaceId` column, so workspace
+  // membership is verified via the workspace-scoped `contactService.findById`
+  // (returns undefined for a foreign workspace); inbox membership is verified
+  // directly against the resolved integration's `inboxId`.
+  const contact = await contactService.findById({
+    workspaceId: event.workspaceId,
+    id: contactInbox.contactId,
+  })
+  if (!contact || contactInbox.inboxId !== integration.inboxId) {
+    await failWithCode(
+      event,
+      lease,
+      "contactInboxWorkspaceMismatch",
+      {
+        contactInboxId: contactInbox.id,
+        contactInboxInboxId: contactInbox.inboxId,
+        integrationInboxId: integration.inboxId,
+      },
+      "error",
+    )
+    return null
+  }
+
+  // Only now, past the guard: capturing the identity any earlier would let a
+  // foreign `contactInboxId` whose validation throws land another tenant's
+  // messaging identity in this workspace's `ErrorLog`.
+  context.contactSourceId = contactInbox.sourceId
+  // The id the builder's Error Log table renders.
+  context.contactId = contactInbox.contactId
+
+  return { contactInbox, contact }
+}
+
 /**
  * One claimed event up to the send. Returns true once Meta accepted it, false
  * when it ended in a skipped/failed status itself. Throws on any
@@ -357,12 +441,10 @@ async function sendClaimed(
   context: DeliveryContext,
 ): Promise<boolean> {
   const { event, lease } = input
-  const integration = await retryableRead("Integration", () =>
-    findEventIntegration(event.channel, {
-      integrationId: event.integrationId,
-      workspaceId: event.workspaceId,
-    }),
-  )
+  const integration = await findEventIntegration(event.channel, {
+    integrationId: event.integrationId,
+    workspaceId: event.workspaceId,
+  })
   if (!integration) {
     await failWithCode(event, lease, "integrationNotFound", {
       channel: event.channel,
@@ -376,69 +458,39 @@ async function sendClaimed(
     return false
   }
 
-  // Limited Data Use: read once per event. A read failure must retry, never
-  // send with the wrong LDU state and never fail the event for good.
-  const workspace = await retryableRead("Workspace", () =>
-    workspaceService.findById({ id: event.workspaceId }),
-  )
+  // Limited Data Use: read once per event. A read failure throws before the request
+  // starts, so the send policy retries it: never sent with the wrong LDU state.
+  const workspace = await workspaceService.findById({
+    id: event.workspaceId,
+  })
 
-  const contactInbox = await retryableRead("Contact inbox", () =>
-    contactInboxService.findByUncached({
-      where: { id: event.contactInboxId },
-    }),
-  )
-  if (!contactInbox) {
-    await failWithCode(event, lease, "contactInboxNotFound", {
-      contactInboxId: event.contactInboxId,
-    })
+  // Meta rejects an event older than its action source allows; end it here
+  // instead of spending a request (and a retry) on a certain rejection.
+  if (
+    Date.now() - event.occurredAt.getTime() >
+    maxEventAgeMs(event.actionSource)
+  ) {
+    await failWithCode(event, lease, metaCapiSweepErrors.expired)
     return false
   }
 
-  // Defense-in-depth identity check: `contactInbox` above is looked up by id
-  // alone (no workspace/inbox scoping in the query itself), and it powers
-  // the PSID/IGSID/wa_id (`contactInbox.sourceId`) — and hashed customer-info —
-  // sent to Meta's CAPI as this contact's identity. Without this check a
-  // stale/foreign `contactInboxId` on the event would leak one tenant's
-  // messaging identity (and PII) into another tenant's ad dataset.
-  // `ContactInboxModel` has no direct `workspaceId` column, so workspace
-  // membership is verified via the workspace-scoped `contactService.findById`
-  // (returns undefined for a foreign workspace); inbox membership is verified
-  // directly against the resolved integration's `inboxId`.
-  const contactInboxContact = await retryableRead("Contact", () =>
-    contactService.findById({
-      workspaceId: event.workspaceId,
-      id: contactInbox.contactId,
-    }),
-  )
-  if (!contactInboxContact || contactInbox.inboxId !== integration.inboxId) {
-    await failWithCode(
-      event,
-      lease,
-      "contactInboxWorkspaceMismatch",
-      {
-        contactInboxId: contactInbox.id,
-        contactInboxInboxId: contactInbox.inboxId,
-        integrationInboxId: integration.inboxId,
-      },
-      "error",
-    )
+  // An offline (in-store) event has no contact inbox: the hashed customer
+  // information stored with it is its whole identity.
+  const chat = event.contactInboxId
+    ? await loadChatCustomer({ event, lease, integration, context })
+    : null
+  if (event.contactInboxId && !chat) {
     return false
   }
-
-  // Only now, past the guard: capturing the identity any earlier would let a
-  // foreign `contactInboxId` whose validation throws land another tenant's
-  // messaging identity in this workspace's `ErrorLog`.
-  context.contactSourceId = contactInbox.sourceId
-  // The id the builder's Error Log table renders.
-  context.contactId = contactInbox.contactId
 
   // A channel whose messaging identity is keyed to an ad click cannot send
   // without the click id, so gate BEFORE any token/scope/dataset work: an
   // unsendable event is terminally skipped_no_identity (never
   // skipped_no_scope), and no debug-token round-trip is wasted.
   if (
+    chat &&
     capiEventRequiresCtwaClid(event.channel, event.actionSource) &&
-    !contactInbox.referral?.ctwaClid
+    !chat.contactInbox.referral?.ctwaClid
   ) {
     await finish(lease, "skipped_no_identity")
     return false
@@ -486,24 +538,32 @@ async function sendClaimed(
           // The adapter's `buildDatasetProvisionInput` resolves the correct
           // per-channel dataset-creation token (e.g. WhatsApp's agency
           // System User token), so this stays channel-generic.
-          provisionDataset: ({ accessToken, resourceId, resourceName }) =>
-            ensureDataset({
-              resourceType: capiDatasetResourceType(event.channel),
-              resourceId,
-              accessToken,
-              datasetName: buildDatasetName(resourceName),
-            }),
+          provisionDataset: capiDatasetProvisioner(event.channel),
         })
 
-  // Customer-info matching — `contactInboxContact` was already resolved and
-  // workspace/inbox-validated by the guard above, so it is safe to hash and send.
-  // Plus the hashes a member supplied with a manual event (stored hashed, never
-  // plaintext), without duplicates.
-  const userData = mergeHashedUserData(
-    event.userData,
-    await hashContactUserData(contactInboxContact),
-  )
+  // Customer-info matching. A chat event hashes the contact (already resolved
+  // and workspace/inbox-validated above) plus the hashes a member supplied with
+  // it (stored hashed, never plaintext), without duplicates; an offline event
+  // sends only the hashes stored with it.
+  const userData = chat
+    ? mergeHashedUserData(
+        event.userData,
+        await hashContactUserData(chat.contact),
+      )
+    : (event.userData ?? {})
 
+  context.datasetId = datasetId
+  context.carriedTestCode = Boolean(testEventCode)
+  // Stamped under the lease right before the request, so the stale sweep can tell
+  // a lease that crashed before reaching Meta (redriven) from one that may have
+  // (ended as outcomeUnknown). A lease lost since the claim sends nothing.
+  if (!(await metaConversionsService.markSendStarted(lease))) {
+    logger.warn(
+      { metaCapiEventId: event.id, workspaceId: event.workspaceId },
+      "Meta CAPI send lease lost before the request started",
+    )
+    return false
+  }
   context.sendStarted = true
   await sendConversionEvent({
     testEventCode,
@@ -516,8 +576,8 @@ async function sendClaimed(
       actionSource: event.actionSource,
       occurredAt: event.occurredAt,
       eventId: event.sourceKey,
-      contactInboxSourceId: contactInbox.sourceId,
-      ctwaClid: contactInbox.referral?.ctwaClid,
+      contactInboxSourceId: chat?.contactInbox.sourceId,
+      ctwaClid: chat?.contactInbox.referral?.ctwaClid,
       value: event.value,
       currency: event.currency,
       contentCategory: event.contentCategory,
@@ -525,6 +585,7 @@ async function sendClaimed(
       orderId: event.orderId,
       contentType: event.contentType,
       contentIds: event.contentIds,
+      contents: event.contents,
       userData,
       limitedDataUse: workspace.capiLimitedDataUse,
       integration: integrationForSend,
@@ -534,18 +595,27 @@ async function sendClaimed(
   return true
 }
 
+/** Gives the lease back to pending; a lost lease only logs. */
+async function releaseLease({
+  event,
+  lease,
+}: CapiDeliveryInput): Promise<void> {
+  const released = await metaConversionsService.releaseClaim(lease)
+  if (!released) {
+    logger.warn(
+      { metaCapiEventId: event.id, workspaceId: event.workspaceId },
+      "Meta CAPI send lease lost before releasing it",
+    )
+  }
+}
+
 /** What to do with the lease for each way a delivery error is settled. */
 const settleError = {
-  retry: async ({ event, lease }, error) => {
-    const released = await metaConversionsService.releaseClaim(lease)
-    if (!released) {
-      logger.warn(
-        { metaCapiEventId: event.id, workspaceId: event.workspaceId },
-        "Meta CAPI send lease lost before releasing for retry",
-      )
-    }
+  retry: async (input, error) => {
+    await releaseLease(input)
     throw error
   },
+  release: releaseLease,
   fail: ({ event, lease }, error, context) =>
     failFromError(event, lease, error, context),
   outcomeUnknown: ({ event, lease }, error, context) =>
@@ -557,7 +627,7 @@ const settleError = {
       metaCapiSweepErrors.outcomeUnknown,
     ),
 } satisfies Record<
-  ErrorResolution,
+  SendErrorResolution,
   (
     input: CapiDeliveryInput,
     error: unknown,
@@ -595,7 +665,13 @@ export async function deliverClaimedMetaCapiEvent(
   // Outside the try: a database error here must not fail an event Meta
   // already accepted. It propagates to the caller; the lease stays `sending`
   // and the sweep ends it as outcomeUnknown.
-  const sent = await finish(lease, "sent", { capiSentAt: new Date() })
+  const sent = await retryFencedWrite(() =>
+    finish(lease, "sent", {
+      capiSentAt: new Date(),
+      datasetId: context.datasetId,
+      carriedTestCode: context.carriedTestCode,
+    }),
+  )
   if (!sent) {
     logger.warn(
       { metaCapiEventId: event.id, workspaceId: event.workspaceId },

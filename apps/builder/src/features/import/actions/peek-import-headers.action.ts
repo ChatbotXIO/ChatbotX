@@ -36,6 +36,10 @@ export const peekImportHeadersAction = workspaceActionClient
           throw new ChatbotXException(
             t("fileTooLarge", { size: error.data?.size ?? 0 }),
           )
+        case importHeaderPeekErrorCodes.tooManyRows:
+          throw new ChatbotXException(
+            t("tooManyRows", { rows: error.data?.maxRows ?? 0 }),
+          )
         default:
           throw error
       }

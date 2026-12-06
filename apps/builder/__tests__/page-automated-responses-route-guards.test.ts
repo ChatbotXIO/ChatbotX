@@ -53,6 +53,9 @@ const basePermissions = {
   emailAndPhone: false,
   broadcast: false,
   ecommerce: false,
+  triggers: false,
+  webhooks: false,
+  conversions: false,
 }
 
 describe("page-automated-responses route guards", () => {
@@ -98,6 +101,9 @@ describe("page-automated-responses route guards", () => {
           emailAndPhone: true,
           broadcast: true,
           ecommerce: true,
+          triggers: true,
+          webhooks: true,
+          conversions: true,
         },
       },
     })

@@ -32,7 +32,6 @@ const mocks = vi.hoisted(() => ({
   enableBotState: vi.fn(),
   enqueueAttach: vi.fn(),
   enqueueDetach: vi.fn(),
-  enqueueTagAppliedEvaluations: vi.fn(),
   integrationQueueAdd: vi.fn(),
   getSpreadsheetRow: vi.fn(),
 }))
@@ -105,10 +104,6 @@ vi.mock("@chatbotx.io/business", async () => ({
   tagSyncService: {
     enqueueAttach: (...args: unknown[]) => mocks.enqueueAttach(...args),
     enqueueDetach: (...args: unknown[]) => mocks.enqueueDetach(...args),
-  },
-  adsConversionService: {
-    enqueueTagAppliedEvaluations: (...args: unknown[]) =>
-      mocks.enqueueTagAppliedEvaluations(...args),
   },
   metaConversionsService: {
     enqueueEvent: (...args: unknown[]) => mocks.enqueueEvent(...args),

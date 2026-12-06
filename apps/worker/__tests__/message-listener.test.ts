@@ -4,21 +4,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
   mockRecordSendFailure,
-  mockEnqueueContactRepliedEvaluation,
-  mockFindWorkspaceIntegrationByInboxId,
-  mockFindMessengerIntegrationByInboxId,
-  mockFindInstagramIntegrationByInboxId,
-  mockHasEnabledTriggerRule,
   mockRecordDelivered,
   mockAddBulk,
   mockLoggerWarn,
 } = vi.hoisted(() => ({
   mockRecordSendFailure: vi.fn().mockResolvedValue(undefined),
-  mockEnqueueContactRepliedEvaluation: vi.fn().mockResolvedValue(undefined),
-  mockFindWorkspaceIntegrationByInboxId: vi.fn(),
-  mockFindMessengerIntegrationByInboxId: vi.fn(),
-  mockFindInstagramIntegrationByInboxId: vi.fn(),
-  mockHasEnabledTriggerRule: vi.fn(),
   mockRecordDelivered: vi.fn().mockResolvedValue(true),
   mockAddBulk: vi.fn().mockResolvedValue([]),
   mockLoggerWarn: vi.fn(),
@@ -60,30 +50,6 @@ vi.mock("@chatbotx.io/business", () => ({
   contactInboxService: {
     recordSendFailure: mockRecordSendFailure,
   },
-  adsConversionService: {
-    enqueueContactRepliedEvaluation: mockEnqueueContactRepliedEvaluation,
-    hasEnabledTriggerRule: mockHasEnabledTriggerRule,
-    // Mirrors the real CTWA_ELIGIBLE_CHANNELS set post-flip (whatsapp +
-    // messenger + instagram) — independent of the real implementation since
-    // this is mocked, but exercises the same 3-channel dispatch the listener
-    // code now supports.
-    isEligibleChannel: (channel: unknown) =>
-      channel === "whatsapp" ||
-      channel === "messenger" ||
-      channel === "instagram",
-  },
-}))
-
-vi.mock("@chatbotx.io/database/repositories", () => ({
-  integrationWhatsappRepository: {
-    findWorkspaceIntegrationByInboxId: mockFindWorkspaceIntegrationByInboxId,
-  },
-  integrationMessengerRepository: {
-    findWorkspaceIntegrationByInboxId: mockFindMessengerIntegrationByInboxId,
-  },
-  integrationInstagramRepository: {
-    findWorkspaceIntegrationByInboxId: mockFindInstagramIntegrationByInboxId,
-  },
 }))
 
 vi.mock("../src/lib/logger", () => ({
@@ -122,7 +88,7 @@ function failedListener() {
   return listener
 }
 
-function contactRepliedListener() {
+function _contactRepliedListener() {
   const listener = messageListeners[
     messageEventTypeSchema.enum["message:received"]
   ]?.find((candidate) => candidate.name === "ads-conversion-contact-replied")
@@ -139,14 +105,6 @@ describe("messageListeners", () => {
     vi.clearAllMocks()
     mockAddBulk.mockResolvedValue([])
     mockRecordSendFailure.mockResolvedValue(undefined)
-    mockEnqueueContactRepliedEvaluation.mockResolvedValue(undefined)
-    mockFindWorkspaceIntegrationByInboxId.mockResolvedValue({
-      id: "iw-1",
-      wabaId: "waba-1",
-    })
-    mockFindMessengerIntegrationByInboxId.mockResolvedValue({ id: "im-1" })
-    mockFindInstagramIntegrationByInboxId.mockResolvedValue({ id: "ii-1" })
-    mockHasEnabledTriggerRule.mockResolvedValue(true)
   })
 
   test("registers active-hourly only for real message activity", () => {
@@ -222,338 +180,10 @@ describe("messageListeners", () => {
     expect(result).toEqual({ failedMessageIds: ["stream-1-0"] })
   })
 
-  test("registers the ads-conversion contact-replied listener on message:received", () => {
-    expect(listenerNames("message:received")).toContain(
+  test("has no contact-replied listener: the occurrence is stored with the persisted inbound message", () => {
+    expect(listenerNames("message:received")).not.toContain(
       "ads-conversion-contact-replied",
     )
-  })
-
-  test("enqueues contactReplied evaluation for inbound whatsapp payloads", async () => {
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-        isFirstIncomingMessage: true,
-      },
-    ])
-
-    expect(mockFindWorkspaceIntegrationByInboxId).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      inboxId: "inbox-1",
-    })
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      channel: "whatsapp",
-      integrationId: "iw-1",
-      contactInboxId: "ci-1",
-      isFirstReply: true,
-      messageId: "msg-1",
-    })
-  })
-
-  test("ignores payloads without origin: 'inbound' (e.g. delivery-status echoes)", async () => {
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        messageId: "msg-1",
-        // origin is intentionally omitted — this is the delivery-status shape
-        // emitted from message-status.ts, not a genuine inbound message.
-      },
-    ])
-
-    expect(mockFindWorkspaceIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mockEnqueueContactRepliedEvaluation).not.toHaveBeenCalled()
-  })
-
-  test("ignores inbound payloads on non-ads-eligible channels (e.g. telegram)", async () => {
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "telegram",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-      },
-    ])
-
-    expect(mockFindWorkspaceIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mockFindMessengerIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mockFindInstagramIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mockEnqueueContactRepliedEvaluation).not.toHaveBeenCalled()
-  })
-
-  test("resolves the Messenger integration and enqueues a messenger-channel evaluation", async () => {
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "messenger",
-        inboxId: "inbox-messenger-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-        isFirstIncomingMessage: true,
-      },
-    ])
-
-    expect(mockFindMessengerIntegrationByInboxId).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      inboxId: "inbox-messenger-1",
-    })
-    expect(mockFindWorkspaceIntegrationByInboxId).not.toHaveBeenCalled()
-    expect(mockHasEnabledTriggerRule).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      channel: "messenger",
-      integrationId: "im-1",
-      triggerType: "contactReplied",
-    })
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      channel: "messenger",
-      integrationId: "im-1",
-      contactInboxId: "ci-1",
-      isFirstReply: true,
-      messageId: "msg-1",
-    })
-  })
-
-  test("keeps whatsapp and messenger integration id caches separate within the same batch", async () => {
-    mockFindWorkspaceIntegrationByInboxId.mockResolvedValue({ id: "same-id" })
-    mockFindMessengerIntegrationByInboxId.mockResolvedValue({ id: "same-id" })
-
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-      },
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-2",
-        contactInboxId: "ci-2",
-        channel: "messenger",
-        inboxId: "inbox-2",
-        occurredAt: new Date("2026-08-11T00:00:01.000Z"),
-        origin: "inbound",
-        messageId: "msg-2",
-      },
-    ])
-
-    expect(mockHasEnabledTriggerRule).toHaveBeenCalledTimes(2)
-    expect(mockHasEnabledTriggerRule).toHaveBeenCalledWith(
-      expect.objectContaining({
-        channel: "whatsapp",
-        integrationId: "same-id",
-      }),
-    )
-    expect(mockHasEnabledTriggerRule).toHaveBeenCalledWith(
-      expect.objectContaining({
-        channel: "messenger",
-        integrationId: "same-id",
-      }),
-    )
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledTimes(2)
-  })
-
-  test("resolves integrationWhatsappId once per inboxId across a batch", async () => {
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-        isFirstIncomingMessage: true,
-      },
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-2",
-        contactInboxId: "ci-2",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:01.000Z"),
-        origin: "inbound",
-        messageId: "msg-2",
-        isFirstIncomingMessage: false,
-      },
-    ])
-
-    expect(mockFindWorkspaceIntegrationByInboxId).toHaveBeenCalledTimes(1)
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledTimes(2)
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenNthCalledWith(1, {
-      workspaceId: "ws-1",
-      channel: "whatsapp",
-      integrationId: "iw-1",
-      contactInboxId: "ci-1",
-      isFirstReply: true,
-      messageId: "msg-1",
-    })
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenNthCalledWith(2, {
-      workspaceId: "ws-1",
-      channel: "whatsapp",
-      integrationId: "iw-1",
-      contactInboxId: "ci-2",
-      isFirstReply: false,
-      messageId: "msg-2",
-    })
-  })
-
-  test("skips enqueue when the inbox has no WhatsApp integration", async () => {
-    mockFindWorkspaceIntegrationByInboxId.mockResolvedValue(null)
-
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-      },
-    ])
-
-    expect(mockEnqueueContactRepliedEvaluation).not.toHaveBeenCalled()
-  })
-
-  test("defaults isFirstReply to false when isFirstIncomingMessage is omitted", async () => {
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-      },
-    ])
-
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledWith(
-      expect.objectContaining({ isFirstReply: false }),
-    )
-  })
-
-  test("skips enqueue when the integration has no enabled contactReplied rule", async () => {
-    mockHasEnabledTriggerRule.mockResolvedValue(false)
-
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-      },
-    ])
-
-    expect(mockHasEnabledTriggerRule).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      channel: "whatsapp",
-      integrationId: "iw-1",
-      triggerType: "contactReplied",
-    })
-    expect(mockEnqueueContactRepliedEvaluation).not.toHaveBeenCalled()
-  })
-
-  test("skips a payload when contactReplied gating fails and continues the batch", async () => {
-    mockHasEnabledTriggerRule
-      .mockRejectedValueOnce(new Error("gate unavailable"))
-      .mockResolvedValueOnce(true)
-
-    await expect(
-      contactRepliedListener().handler?.([
-        {
-          workspaceId: "ws-1",
-          contactId: "contact-1",
-          contactInboxId: "ci-1",
-          channel: "whatsapp",
-          inboxId: "inbox-1",
-          occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-          origin: "inbound",
-          messageId: "msg-1",
-        },
-        {
-          workspaceId: "ws-1",
-          contactId: "contact-2",
-          contactInboxId: "ci-2",
-          channel: "whatsapp",
-          inboxId: "inbox-2",
-          occurredAt: new Date("2026-08-11T00:00:01.000Z"),
-          origin: "inbound",
-          messageId: "msg-2",
-        },
-      ]),
-    ).resolves.toBeUndefined()
-
-    expect(mockHasEnabledTriggerRule).toHaveBeenCalledTimes(2)
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledTimes(1)
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      channel: "whatsapp",
-      integrationId: "iw-1",
-      contactInboxId: "ci-2",
-      isFirstReply: false,
-      messageId: "msg-2",
-    })
-  })
-
-  test("checks hasEnabledTriggerRule once per integrationWhatsappId across a batch", async () => {
-    await contactRepliedListener().handler?.([
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        contactInboxId: "ci-1",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:00.000Z"),
-        origin: "inbound",
-        messageId: "msg-1",
-        isFirstIncomingMessage: true,
-      },
-      {
-        workspaceId: "ws-1",
-        contactId: "contact-2",
-        contactInboxId: "ci-2",
-        channel: "whatsapp",
-        inboxId: "inbox-1",
-        occurredAt: new Date("2026-08-11T00:00:01.000Z"),
-        origin: "inbound",
-        messageId: "msg-2",
-        isFirstIncomingMessage: false,
-      },
-    ])
-
-    expect(mockHasEnabledTriggerRule).toHaveBeenCalledTimes(1)
-    expect(mockEnqueueContactRepliedEvaluation).toHaveBeenCalledTimes(2)
   })
 
   describe("last-delivered listener", () => {

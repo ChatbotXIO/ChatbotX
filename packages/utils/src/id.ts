@@ -172,6 +172,15 @@ export const isNumericId = (value: string): boolean =>
   NUMERIC_ID_REGEX.test(value)
 
 /**
+ * The smallest id a row created at or after `date` can have: ids are time-ordered,
+ * so `id >= minIdAtOrAfter(date)` is a primary-key range for "created since".
+ */
+export const minIdAtOrAfter = (date: Date): string =>
+  (
+    BigInt(Math.max(date.getTime() - SNOWFLAKE_EPOCH_MS, 0)) * TIMESTAMP_SCALE
+  ).toString()
+
+/**
  * The creation time packed into an id from {@link createId} (ms precision).
  * Deterministic for a given id, so it can stand in for a row's `createdAt`
  * when only the id travels (e.g. an idempotency timestamp). Null when the id

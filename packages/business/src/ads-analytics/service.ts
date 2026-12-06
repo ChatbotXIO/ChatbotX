@@ -1,3 +1,4 @@
+import { clampToRawHistory } from "@chatbotx.io/database/partials"
 import type { AdsConversionChannel } from "@chatbotx.io/database/schema"
 import { mapWithConcurrency } from "@chatbotx.io/utils"
 import {
@@ -387,7 +388,7 @@ class AdsAnalyticsService {
     const [funnel, insightsResult] = await Promise.all([
       adsConversionService.getCtwaFunnel({
         workspaceId: scope.workspaceId,
-        since,
+        since: clampToRawHistory(since),
         until,
         ...channelScope(scope),
       }),
@@ -419,7 +420,7 @@ class AdsAnalyticsService {
 
     return adsConversionService.getCapiDeliverySummary({
       workspaceId: scope.workspaceId,
-      since,
+      since: clampToRawHistory(since),
       until,
       ...channelScope(scope),
     })
@@ -439,7 +440,7 @@ class AdsAnalyticsService {
         ? Promise.resolve<FunnelTimeseriesRows>([])
         : adsConversionService.getCtwaFunnelTimeseries({
             workspaceId: scope.workspaceId,
-            since,
+            since: clampToRawHistory(since),
             until,
             timezone,
             ...channelScope(scope),

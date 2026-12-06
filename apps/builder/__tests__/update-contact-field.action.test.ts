@@ -60,6 +60,7 @@ describe("updateContactFieldAction", () => {
     expect(mockUpdateFieldsAndCustomFields).toHaveBeenCalledWith(
       { workspaceId: "ws-1", id: "contact-1", accessScope },
       { firstName: "Grace" },
+      "operatorEntered",
     )
   })
 })

@@ -161,7 +161,8 @@
     "editSchedule": "Edit schedule"
   },
   "errors": {
-    "superAdminRequired": "You need to be a workspace super admin to do this."
+    "superAdminRequired": "You need to be a workspace super admin to do this.",
+    "permissionRequired": "You don't have permission to do this."
   },
   "inboxTranslation": {
     "settings": {
@@ -2543,7 +2544,13 @@
       "onlyAssignedContacts": "Only Assigned Contacts",
       "emailAndPhone": "Email and Phone",
       "broadcast": "Broadcast",
-      "ecommerce": "Ecommerce"
+      "ecommerce": "Ecommerce",
+      "triggers": "Triggers",
+      "webhooks": "Webhooks",
+      "conversions": "Conversions",
+      "triggersDescription": "Create, edit and delete Triggers.",
+      "webhooksDescription": "Create, edit and delete Webhooks.",
+      "conversionsDescription": "Send, import and automate conversions for ad platforms. Members with Analytics can also view them."
     },
     "member": {
       "label": "Member"
@@ -2803,6 +2810,7 @@
       "fileTooLarge": "The file exceeds the {size} MB limit.",
       "unsupportedFileType": "This file type is not supported.",
       "unableToReadHeaders": "Unable to read the import headers.",
+      "tooManyRows": "The file has more than {rows} rows.",
       "uploadError": "The file could not be uploaded.",
       "histories": {
         "title": "Import history",
@@ -3230,6 +3238,7 @@
       "saveFailed": "Could not save. Please try again.",
       "datasetRequired": "Save a Dataset ID before adding an access token.",
       "invalidToken": "This token could not access the dataset.",
+      "customConnectionRateLimited": "Too many attempts to connect a dataset. Wait a minute and try again.",
       "whatsappNotFound": "WhatsApp integration not found.",
       "testEventCodeRequired": "Save a test event code before sending a test event.",
       "invalidTestEventCode": "Test event code may only contain letters, digits, dashes or underscores (max 64).",
@@ -3237,7 +3246,9 @@
       "capiDisconnected": "Meta CAPI is disconnected for this channel. Reconnect it before sending a test event.",
       "appNotConfigured": "The Meta app for this channel is not configured yet.",
       "capiNotConfigured": "The Conversions API connection is not configured. Ask your administrator to set the Conversions API Config ID.",
-      "wabaMismatch": "The authorized WhatsApp Business Account is not the one this number belongs to. Please connect with the same account."
+      "wabaMismatch": "The authorized WhatsApp Business Account is not the one this number belongs to. Please connect with the same account.",
+      "bulkMixedChannels": "Messenger and Instagram need one Meta confirmation each. Select destinations of one channel.",
+      "bulkTooMany": "You can connect up to {max} destinations at once."
     },
     "fields": {
       "eventType": {
@@ -3376,7 +3387,8 @@
       "messagingIdPlaceholder": "Paste the sample value from Meta",
       "messagingIdHint": "Letters, digits, dashes and underscores only (max 512).",
       "cancel": "Cancel",
-      "confirmSend": "Send"
+      "confirmSend": "Send",
+      "confirmOnDescription": "All events of this destination won't count until you turn test mode off."
     },
     "connect": {
       "button": "Connect Conversions API",
@@ -3406,9 +3418,9 @@
       "identifierLabel": "Email or phone",
       "currencyLabel": "Currency",
       "testMode": "Test mode is on: events go to Events Manager → Test events, not to your ads.",
+      "noPermission": "You need the Conversions permission to send signals. Ask a workspace admin to turn it on for you.",
       "loadFailed": "Could not load the Conversions API state.",
       "sendFailed": "The signal could not be sent. Try again.",
-      "openAdsTab": "Open Ads settings",
       "openErrorLog": "Open Error Log",
       "support": {
         "unsupportedChannel": "This conversation's channel does not support Meta Conversions API signals.",
@@ -3446,6 +3458,11 @@
         "phoneInvalid": "The phone number is not valid for this workspace's country.",
         "idempotencyKeyConflict": "This request was already used for a different signal. Change a field and try again."
       }
+    },
+    "summary": {
+      "managed": "Your Conversions API settings are managed in Conversions.",
+      "manage": "Manage in Conversions",
+      "noAccess": "You need Conversions access to manage these settings."
     }
   },
   "googleAds": {
@@ -4745,80 +4762,6 @@
         "cta": "Connect WhatsApp account"
       }
     },
-    "conversionEvents": {
-      "title": "Conversion events",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Manage Ads Accounts",
-      "export": "Export",
-      "selectAll": "Select All",
-      "whatsappAsset": "WhatsApp asset",
-      "selectWhatsappAsset": "Select WhatsApp asset",
-      "selectIntegration": "Integration",
-      "selectIntegrationPlaceholder": "Select integration",
-      "noIntegrationsConnected": "No connected integrations for this channel yet.",
-      "connectIntegration": "Connect a channel",
-      "templates": "Templates",
-      "selectTemplates": "Select templates",
-      "noTemplates": "No approved templates found.",
-      "existingRules": "Existing rules",
-      "noRules": "No conversion rules for this WhatsApp asset yet.",
-      "noRulesGeneric": "No conversion rules for this integration yet.",
-      "toggleRule": "Enable or disable rule",
-      "deleteRule": "Delete rule",
-      "qualifyingTemplateMessageSent": "Qualifying template message is sent",
-      "qualifyingFirstReply": "Contact sends their first message",
-      "qualifyingAnyReply": "Contact sends a message",
-      "when": "When",
-      "whenOptions": {
-        "templateSent": "Qualifying template message is sent",
-        "tagApplied": "Contact is tagged",
-        "keywordMatched": "Contact's message matches a keyword rule",
-        "contactReplied": "Contact sends a message"
-      },
-      "tags": "Tags",
-      "selectTags": "Select tags",
-      "noTags": "No tags found.",
-      "untitledKeywordRule": "(untitled keyword rule)",
-      "keywordRules": "Keyword rules",
-      "selectKeywordRules": "Select keyword rules",
-      "noKeywordRules": "No inbound keyword rules found.",
-      "replyOptions": "Reply options",
-      "firstReplyOnly": "Only the first message",
-      "dedupeNote": "At most 1 event per day per conversation per rule.",
-      "dealWon": "Deal Won",
-      "eventTypeLead": "Lead",
-      "eventTypePurchase": "Purchase",
-      "messages": {
-        "ruleSaved": "Conversion rule saved",
-        "ruleUpdated": "Conversion rule updated",
-        "ruleDeleted": "Conversion rule deleted"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Page 1",
-        "page2": "Page 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Track qualified leads",
-        "question": "At what point in the conversation do you want to qualify a contact as a lead?",
-        "when": "When",
-        "then": "Then mark CTWA lead as",
-        "thenGeneric": "Then mark lead as"
-      },
-      "trackPurchases": {
-        "title": "Track purchases",
-        "question": "Which template confirms a purchase?",
-        "when": "When",
-        "then": "Then",
-        "noValueNote": "A rule-based purchase records a Purchase conversion without an order value — it counts toward purchases but adds 0 to revenue. Order value is only captured by Meta Automatic Events.",
-        "questionGeneric": "At what point in the conversation do you want to record a purchase?"
-      }
-    },
     "analytics": {
       "title": "Ads Analytics",
       "funnelOverview": "Funnel overview",
@@ -4905,6 +4848,27 @@
         "channel": "Channel"
       },
       "empty": "No data yet. Connect an ad account and start tracking conversions."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integration",
+      "templates": "Templates",
+      "selectTemplates": "Select templates",
+      "noTemplates": "No approved templates found.",
+      "tags": "Tags",
+      "selectTags": "Select tags",
+      "noTags": "No tags found.",
+      "keywordRules": "Keyword rules",
+      "selectKeywordRules": "Select keyword rules",
+      "noKeywordRules": "No inbound keyword rules found.",
+      "replyOptions": "Reply options",
+      "firstReplyOnly": "Only the first message",
+      "dedupeNote": "At most 1 event per day per conversation per rule."
     }
   },
   "googleSheets": {
@@ -9707,6 +9671,829 @@
         "description": "Reusable canvas tote bag",
         "category": "Accessories",
         "vendor": "Example Brand"
+      }
+    }
+  },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Conversion events",
+      "eventId": "Event ID",
+      "eventName": "Event",
+      "eventTime": "Event time",
+      "psid": "PSID",
+      "phone": "Phone",
+      "email": "Email",
+      "orderId": "Order ID",
+      "orderNumber": "Store order number",
+      "value": "Value",
+      "currency": "Currency"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Add destination",
+      "addDescription": "Choose a destination that isn't connected yet.",
+      "addEmpty": "Every destination is already connected.",
+      "autoSendValue": "{enabled} of {total} on",
+      "chips": {
+        "all": "All"
+      },
+      "clearFilters": "Clear filters",
+      "columns": {
+        "adCustomers": "Ad customers (30 days)",
+        "destination": "Destination",
+        "failed": "Failed",
+        "lastSent": "Last sent",
+        "sent": "Sent"
+      },
+      "empty": {
+        "cta": "Connect a channel",
+        "description": "Connect a Messenger Page, Instagram account or WhatsApp number to report conversions from your ads.",
+        "title": "No destinations yet"
+      },
+      "filteredEmpty": "No destinations match these filters",
+      "openGoogleSettings": "Open Google Ads settings",
+      "readyHelp": "Reporting means at least one event was sent in the last 30 days.",
+      "search": "Search destinations",
+      "filterLabel": "Filter destinations by status",
+      "noRules": "No rules",
+      "actions": {
+        "menu": "Actions for {name}",
+        "edit": "Edit connection",
+        "addRule": "Add sending rule",
+        "continueSetup": "Continue setup"
+      },
+      "addRule": "Add rule"
+    },
+    "disabled": {
+      "expired": "Your trial has expired. Upgrade to use this.",
+      "noPermission": "You don't have permission to do this.",
+      "superAdminRequired": "Only a workspace admin can do this.",
+      "limitedContacts": "Your access covers only some contacts. Importing needs access to all contacts."
+    },
+    "disconnect": {
+      "description": "ChatbotX stops sending events and Auto send for this Page. Your event history, Auto send rules and the Meta dataset are kept; connect again to resume."
+    },
+    "drawer": {
+      "autoSend": "Auto send: {enabled} of {total} rules on",
+      "failed": "Failed",
+      "lastSent": "Last event sent {when}",
+      "neverSent": "No event sent yet",
+      "sent": "Sent",
+      "stepStatus": {
+        "actionNeeded": "Needs action",
+        "blocked": "Waiting for an earlier step",
+        "done": "Done",
+        "waiting": "Waiting",
+        "recommended": "Recommended"
+      },
+      "technical": {
+        "customTitle": "Connect with my own dataset ID and access token",
+        "dataset": "Dataset ID",
+        "method": "Connected with",
+        "methodChannelLogin": "The channel's own login",
+        "methodDedicatedToken": "A token saved for Conversions",
+        "lastEdited": "Last changed",
+        "editorApi": "API",
+        "datasetSave": "Use this dataset",
+        "datasetSaved": "Dataset updated.",
+        "datasetTitle": "Use a different dataset ID",
+        "datasetWarning": "Future events will be delivered to this dataset.",
+        "title": "Technical details",
+        "methodFacebookLogin": "Facebook login for Conversions",
+        "methodCustomDataset": "Your own dataset ID and access token",
+        "testModeHint": "Test mode is set in Edit connection, because it affects every event of this destination."
+      }
+    },
+    "error": {
+      "actionFailed": "Something went wrong. Try again.",
+      "loadFailed": "This couldn't be loaded."
+    },
+    "event": {
+      "custom": "Custom event",
+      "googleConversion": "Google Ads conversion"
+    },
+    "fix": {
+      "addRule": "Add a rule",
+      "notifyAdmin": "Ask an admin",
+      "reconnect": "Reconnect",
+      "retryConnect": "Try again",
+      "sendTest": "Send a test",
+      "turnOffTestMode": "Turn off test mode",
+      "viewEvents": "View errors"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Messenger Page",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Unavailable for this login type",
+      "connectFailed": "Connection failed",
+      "highFailureRate": "Many events are failing",
+      "neverTested": "Not tested yet",
+      "noSendingSource": "Add a sending rule",
+      "reconnect": "Reconnect needed",
+      "testFailed": "Last test failed",
+      "testModeOn": "Test mode on",
+      "whatsappNotConfigured": "Not available yet"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# ad customer this week} other {# ad customers this week}}"
+      },
+      "empty": {
+        "connect": "Connect a destination",
+        "description": "Send purchases and leads from your chats back to Meta so your ads can find more customers like them.",
+        "title": "Report your results to Meta"
+      },
+      "filters": {
+        "days": "{count} days",
+        "destinationCount": "{count, plural, one {# destination} other {# destinations}}",
+        "destinationLimit": "Up to {count} destinations.",
+        "platform": "Platform",
+        "platformAll": "All platforms",
+        "platformMeta": "Meta",
+        "range": "Period"
+      },
+      "results": {
+        "byEvent": "By event",
+        "bySource": "By source",
+        "daily": "Sent and failed per day",
+        "failed": "Failed",
+        "leads": "Leads",
+        "noEvents": "No events in this period.",
+        "partial": "Some figures are missing",
+        "purchases": "Purchases",
+        "sent": "Sent",
+        "title": "Results",
+        "value": "Value",
+        "vsPrevious": "Compared with the previous period"
+      },
+      "strip": {
+        "summary": "{ready} of {total} destinations reporting",
+        "title": "Destination status"
+      },
+      "viewAll": "View all ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# ad customer} other {# ad customers}}",
+        "description": "These have customers from ads but aren't connected yet.",
+        "title": "Worth connecting",
+        "viewAll": "View all"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "The last connection attempt failed. Try again.",
+      "highFailureRate": "Many events failed in the last 24 hours.",
+      "reconnect": "The Meta permission expired. Reconnect to keep sending.",
+      "testFailed": "The last test send failed.",
+      "testModeOn": "Events are not counted until you turn test mode off."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "email",
+        "phone": "phone number"
+      },
+      "orderStatus": {
+        "newOrder": "new",
+        "orderAccepted": "accepted",
+        "orderCancelled": "canceled",
+        "orderConcluded": "completed",
+        "orderPaid": "paid",
+        "orderRefunded": "refunded",
+        "orderShipped": "shipped",
+        "orderUnpaid": "unpaid"
+      },
+      "sentence": "When {when} → send {event}",
+      "valueOrderTotal": "order total",
+      "when": {
+        "anyReply": "the customer sends a message",
+        "contactInfo": "the customer gives their {fields}",
+        "firstReply": "the customer sends their first message",
+        "orderStatus": "an order becomes {statuses}",
+        "tagApplied": "a contact gets a tag",
+        "keywordMatched": "a contact's message matches a keyword rule",
+        "templateSent": "a template message is sent"
+      },
+      "saved": "Rule saved",
+      "warnings": "Saved. {count, plural, one {# other rule or trigger already reports the same event, so each conversion may be sent twice.} other {# other rules or triggers already report the same event, so each conversion may be sent twice.}}",
+      "dialog": {
+        "createTitle": "Add Auto send rule",
+        "editTitle": "Edit Auto send rule",
+        "description": "Choose when to send, and what to report to Meta.",
+        "done": "Done"
+      },
+      "errors": {
+        "conflict": "Someone else changed this rule. Reload the page and try again.",
+        "invalidRule": "This rule isn't valid. Check its trigger and value.",
+        "frequencyNotSupported": "How often only applies to rules on a tag, keyword, reply or template."
+      },
+      "apply": {
+        "label": "Apply to",
+        "thisDestination": "This destination",
+        "chooseDestinations": "Choose destinations",
+        "pickDestination": "Pick a destination",
+        "selected": "{count} of {max} selected",
+        "review": "Review",
+        "confirm": "{rules, plural, one {Create # rule for # destination} other {Create # rules for # destinations}}",
+        "willCreate": "Will get this rule",
+        "created": "Rule created",
+        "skipped": "Already has an equivalent rule: skipped",
+        "rejectedTitle": "Can't be applied",
+        "rejected": {
+          "destinationNotFound": "This destination no longer exists.",
+          "destinationNotConnected": "This destination isn't connected.",
+          "templateNotInDestination": "A template of this rule belongs to another destination.",
+          "invalidRule": "This rule can't be used here.",
+          "other": "Something went wrong. Try this destination again."
+        }
+      },
+      "form": {
+        "when": "When",
+        "whenOptions": {
+          "orderStatus": "An order changes state",
+          "contactInfo": "The customer gives contact details",
+          "tagApplied": "A tag is added",
+          "keywordMatched": "A keyword matches",
+          "contactReplied": "The customer replies",
+          "templateSent": "A template message is sent"
+        },
+        "orderStatuses": "Order becomes",
+        "contactFields": "Customer gives their",
+        "event": "Send this event",
+        "valueSource": {
+          "label": "Value",
+          "none": "No value",
+          "orderTotal": "Order total",
+          "fixed": "A fixed amount"
+        },
+        "fixedValue": "Amount",
+        "currencyPlaceholder": "Pick a currency",
+        "frequency": {
+          "label": "How often",
+          "oncePerDay": "Once a day per customer",
+          "everyOccurrence": "Every time it happens",
+          "oncePerDayHelp": "One conversion per chat per day, however many times it happens.",
+          "everyOccurrenceHelp": "One conversion for every tag added, keyword matched, reply or template sent."
+        },
+        "preview": "This rule will:",
+        "fixedValueInvalid": "Enter a plain amount such as 19.99: digits only, not negative and not too large."
+      },
+      "test": {
+        "title": "Send a test",
+        "description": "Sends one sample of this rule to Meta's Test Events with the code you enter. Nothing is stored and no real conversion is counted.",
+        "pickContact": "Pick the customer the sample is about."
+      },
+      "orderStatusOptions": {
+        "newOrder": "New order"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Flow",
+      "manual": "Manual",
+      "offline": "In-store",
+      "platformAutomatic": "Meta automatic",
+      "trigger": "Trigger"
+    },
+    "status": {
+      "needsAttention": "Needs attention",
+      "notConnected": "Not connected",
+      "ready": "Reporting",
+      "setupNotFinished": "Setup not finished",
+      "unavailable": "Unavailable",
+      "waiting": "Waiting for first event"
+    },
+    "tabs": {
+      "destinations": "Destinations",
+      "overview": "Overview",
+      "events": "Events",
+      "sources": "Sources"
+    },
+    "testMode": {
+      "turnedOff": "Test mode is off."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Finish connecting first.",
+      "connect": {
+        "advanced": "Advanced: use my own dataset ID and access token",
+        "connected": "Connected.",
+        "notConfigured": "Your platform admin hasn't set up WhatsApp conversions yet. Ask them to finish it.",
+        "unsupported": "Instagram accounts connected with Instagram login can't send conversions. Connect the account through Facebook instead."
+      },
+      "description": "Set up this destination step by step.",
+      "live": {
+        "on": "Live: events count in Meta.",
+        "testModeOn": "Test mode is on, so Meta doesn't count your events. Turn it off to go live."
+      },
+      "receiving": {
+        "done": "Meta is receiving events. Last one: {when}.",
+        "explain": "Events are sent when a rule matches or a flow runs. You'll see them here as soon as the first customer qualifies.",
+        "waiting": "Waiting for the first event"
+      },
+      "recommended": "Recommended",
+      "rules": {
+        "applied": "Rule added.",
+        "apply": "Apply to this destination",
+        "applyAll": "Apply all",
+        "flowNote": "A flow with a Meta step counts after its first run.",
+        "none": "No rules yet.",
+        "off": "Off",
+        "on": "On",
+        "others": "Rules your other destinations use",
+        "rejected": "This rule can't be added to this destination.",
+        "starter": "Suggested rules",
+        "usedBy": "{count, plural, one {Used by # destination} other {Used by # destinations}}",
+        "yours": "Rules for this destination"
+      },
+      "steps": {
+        "live": "Go live",
+        "receiving": "First event",
+        "testSend": "Test",
+        "whenToSend": "When to send"
+      },
+      "test": {
+        "changeContact": "Change",
+        "codeLabel": "Test code",
+        "description": "Send one sample event to Meta's Test events to check the connection. Nothing is counted.",
+        "errors": {
+          "contactNoConversation": "This customer can't be used for a test: they didn't chat with this destination in a way Meta can match. Choose another customer.",
+          "contactNotFound": "That customer was not found.",
+          "failed": "The test event could not be sent. Try again.",
+          "sampleCustomerRequired": "Choose the customer to test with.",
+          "testEventCodeInvalid": "Use the test code Events Manager shows under Test events."
+        },
+        "getCode": "Get code in Events Manager",
+        "noContactAccess": "You can only test with a customer you can open, and you don't have access to contacts. Ask someone with contacts access to send the test.",
+        "send": "Send test",
+        "sent": "Test sent. Check Events Manager → Test events.",
+        "skip": "Skip",
+        "channelHint": {
+          "messaging": "In Events Manager → Test events, pick the Messaging channel to get this code.",
+          "offline": "In Events Manager → Test events, pick the Offline channel to get this code.",
+          "either": "In Events Manager → Test events, pick the Messaging channel for a chat customer or the Offline channel for an in-store sale."
+        },
+        "needCustomer": "Choose a customer to send the test.",
+        "needCode": "Enter the test code to send the test."
+      },
+      "title": "Set up destination"
+    },
+    "bulk": {
+      "barLabel": "Bulk connect",
+      "selected": "{count, plural, one {# destination selected} other {# destinations selected}}",
+      "oneConfirmation": "You confirm once with Facebook for all of them.",
+      "split": "Messenger and Instagram need one Meta confirmation each. Connect these first, then select the others.",
+      "select": "Select {name}",
+      "columnLabel": "Select to connect together",
+      "connectMessenger": "{count, plural, one {Connect # Messenger Page} other {Connect # Messenger Pages}}",
+      "connectInstagram": "{count, plural, one {Connect # Instagram account} other {Connect # Instagram accounts}}",
+      "result": {
+        "title": "Bulk connect result",
+        "allConnected": "{count, plural, one {# destination connected} other {# destinations connected}}",
+        "summary": "{connected} connected · {failed, plural, one {# needs attention} other {# need attention}}",
+        "failedHelp": "The ones that did not connect are highlighted below with the reason. Retry each one on its own.",
+        "showFailed": "Show them",
+        "dismiss": "Dismiss",
+        "applyPrompt": "Apply the {rules, plural, one {# rule} other {# rules}} your other destinations use to the {destinations, plural, one {# destination} other {# destinations}} just connected?",
+        "preview": "Preview the rules",
+        "applyNote": "Destinations that already have an equivalent rule are skipped. Nothing is created until you apply.",
+        "apply": "{count, plural, one {Apply to # destination} other {Apply to # destinations}}",
+        "applied": "{count, plural, one {# rule created} other {# rules created}}",
+        "applyFailed": "{count, plural, one {# destination did not take every rule} other {# destinations did not take every rule}}"
+      }
+    },
+    "edit": {
+      "title": "Edit destination"
+    },
+    "connect": {
+      "what": "Connecting sends purchases and leads from these chats back to Meta, so your ads can find more buyers like them. Your history and rules are kept.",
+      "confirmationFacebook": "You confirm once with Facebook.",
+      "confirmationWhatsapp": "You confirm in the WhatsApp popup.",
+      "confirmationAny": "Messenger and Instagram: one Facebook confirmation. WhatsApp: the WhatsApp popup."
+    },
+    "events": {
+      "sendEvent": "Send event",
+      "viewAll": "View events",
+      "search": "Search customer, phone, email or order number",
+      "searchRefused": "Type more of the customer's name, email or phone number, or a whole order number.",
+      "test": "Test",
+      "inStoreCustomer": "In-store customer",
+      "customerRemoved": "Customer removed",
+      "destinationRemoved": "Destination removed",
+      "matchedChat": "Matched from the chat",
+      "matchedInStore": "In-store or phone sale",
+      "filteredEmpty": "No events match these filters.",
+      "empty": {
+        "title": "No events yet",
+        "description": "Events appear here once a destination sends one to Meta or Google."
+      },
+      "filters": {
+        "title": "Filters",
+        "sourceAll": "All sources",
+        "eventAll": "All events",
+        "statusAll": "All statuses",
+        "importChip": "One import",
+        "removeChip": "Remove filter: {name}",
+        "ruleChip": "One Auto send rule"
+      },
+      "columns": {
+        "event": "Event",
+        "customer": "Customer",
+        "destination": "Destination",
+        "source": "Source",
+        "status": "Status",
+        "time": "Time"
+      },
+      "status": {
+        "queued": "Sending",
+        "sent": "Sent",
+        "failed": "Failed",
+        "skipped": "Skipped"
+      },
+      "googleStatus": {
+        "queued": "Waiting to send",
+        "processing": "Google is processing it",
+        "sent": "Received by Google",
+        "failed": "Google didn't accept it"
+      },
+      "failure": {
+        "notConnected": "The destination isn't connected, so nothing was sent. Reconnect it.",
+        "noClickId": "No ad click or contact detail to match this customer, so nothing was sent.",
+        "outcomeUnknown": "Meta didn't answer in time and may already have it. Check Events Manager before sending again.",
+        "expired": "Too old: the platform only accepts recent events.",
+        "deliveryFailed": "The platform didn't accept the event. Try again, or check the destination.",
+        "regionNotAllowed": "This customer is in a region where the event can't be sent.",
+        "noAccount": "No Google Ads account is set up to receive it."
+      },
+      "actions": {
+        "retried": "Retrying. The status updates in a moment.",
+        "resend": "Send as new event",
+        "resendConfirm": "Send as new event",
+        "resendWarning": "Meta may count one more conversion. Use only when the customer really did it again.",
+        "resent": "A new event was queued.",
+        "refusals": {
+          "notFound": "This event no longer exists.",
+          "notRetryable": "This event can't be retried right now. Refresh the page and try again.",
+          "orderEventSentAgain": "This order's event was sent again by a newer event, so this one is kept for history only.",
+          "resentAsCopy": "This event was already resent as a new event, so it can't be retried. Open the copy from the event's timeline.",
+          "stillSending": "This event is still being sent.",
+          "testEvent": "A test event can't be sent again.",
+          "tooOld": "Meta no longer accepts an event this old.",
+          "contactNotAccessible": "You don't have access to this event's customer, so you can't retry or resend it. Ask a workspace admin for access to contacts.",
+          "assignedContactsOnly": "Members limited to their assigned contacts can't resend in-store events."
+        }
+      },
+      "detail": {
+        "receivedMeta": "What Meta received",
+        "receivedGoogle": "What Google received",
+        "value": "Value",
+        "order": "Order",
+        "openOrder": "View order",
+        "happened": "Happened",
+        "matchedAs": "Matched by",
+        "name": "Name",
+        "origin": "Where it came from",
+        "from": "Details",
+        "openFlow": "Open flow",
+        "destination": "Destination",
+        "timeline": {
+          "title": "Timeline",
+          "created": "Event created",
+          "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+          "resentFrom": "Sent again from an earlier event",
+          "resentAs": "Sent again as {id}"
+        },
+        "technical": {
+          "eventName": "Meta event name",
+          "eventId": "Event ID",
+          "destinationKey": "Destination key",
+          "attempts": "Attempts",
+          "errorCode": "Stored error"
+        },
+        "testNotice": "This was a test send, so it isn't counted. If you didn't mean to send tests, check test mode on the destination.",
+        "checkTestMode": "Check test mode",
+        "importRow": "Row {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Products",
+        "matchedByChat": "Chat",
+        "matchedByInStore": "Phone or email"
+      }
+    },
+    "send": {
+      "stepOf": "Step {step} of {total}: {name}",
+      "steps": {
+        "customer": "Customer and destination",
+        "what": "What happened",
+        "review": "Review and send"
+      },
+      "close": "Close",
+      "customer": {
+        "kind": "Customer type",
+        "chat": "Chatted customer",
+        "chatHelp": "Search a customer who chatted with you. The event goes through their latest conversation.",
+        "inStoreHelp": "For a customer who didn't chat with you. Pick the destination and give a phone or email.",
+        "destination": "Destination",
+        "phone": "Phone",
+        "email": "Email",
+        "hashed": "Phone and email are hashed before they leave ChatbotX.",
+        "noConversation": "This customer has no conversation yet, so there is nothing to send through.",
+        "otherDestination": "This customer chats with a different destination than the one you opened this from.",
+        "notConnected": "This destination isn't connected, so it can't send events yet.",
+        "loadFailed": "This customer's conversation couldn't be loaded.",
+        "destinationPlaceholder": "Choose destination",
+        "destinationReady": "Connected and ready to send",
+        "phoneInvalid": "Enter a valid phone number with its country code, e.g. +14155550123.",
+        "emailInvalid": "Enter a valid email address."
+      },
+      "what": {
+        "other": "Other",
+        "customName": "Event name",
+        "pickOrder": "Pick one of the customer's orders",
+        "fromOrder": "Value and products come from order #{number}.",
+        "currency": "Currency",
+        "leadIdentifier": "Meta matches a lead by the customer's phone or email: give at least one.",
+        "when": "When it happened",
+        "whenHelp": "Leave empty for now. Meta accepts in-store sales up to {days} days old.",
+        "chatWindow": "Leave empty to use the current time (or the order's status time when you pick an order). Meta accepts chat events up to {days} days old.",
+        "moreDetails": "More details for Meta",
+        "actionSource": "Meta will receive this as: {source}.",
+        "orderNumber": "Order number (optional)",
+        "orderNumberHelp": "Fills the value and products from one of your orders.",
+        "ordersFailed": "The customer's orders couldn't be loaded.",
+        "currencyPlaceholder": "Choose currency"
+      },
+      "review": {
+        "destination": "Destination",
+        "when": "When",
+        "checking": "Checking that it can be sent…",
+        "ready": "Ready to send.",
+        "notReady": "This can't be sent yet:",
+        "checkAgain": "Check again",
+        "testCode": "Test code (from Meta Events Manager)",
+        "sendTest": "Send test",
+        "testHelp": "A test sends this same event to Meta's Test events only and isn't counted. The code is used once and never saved.",
+        "whenNow": "Now",
+        "whenFromOrder": "When the order reached this status"
+      },
+      "result": {
+        "sent": "Sent to Meta.",
+        "testSent": "Test sent. Look for it under Test events in Events Manager.",
+        "replayed": "This event was already sent, so nothing new was sent.",
+        "alreadySent": "This order's event was already sent to this destination, so nothing new was sent.",
+        "queued": "Queued. It will be sent to Meta in a moment.",
+        "viewEvent": "View event"
+      },
+      "refusals": {
+        "channelUnsupported": "This destination can't send events for this kind of customer.",
+        "currencyInvalid": "Choose a valid currency.",
+        "destinationChanged": "This customer's latest conversation is now on a different destination. Close this and start again.",
+        "eventInFuture": "The time can't be in the future.",
+        "eventTooOld": "Meta no longer accepts an event this old. Choose a more recent time.",
+        "identifierInvalid": "The phone number or email isn't valid.",
+        "orderNotFound": "That order wasn't found.",
+        "rateLimited": "Too many sends in a short time. Wait a moment and try again.",
+        "testEventFailed": "Meta didn't accept the test event. Check the test code and try again.",
+        "valueInvalid": "Enter a value greater than zero.",
+        "orderNumberNotAllowed": "You don't have access to orders, so an order can't be reported. Ask an admin, or enter the value yourself.",
+        "noClickId": "Can't send: this customer didn't come from an ad and has no phone or email to match."
+      }
+    },
+    "sources": {
+      "imports": "Imports",
+      "other": "Manual, flows and triggers",
+      "settings": "Settings"
+    },
+    "autoSend": {
+      "title": "Auto send",
+      "eligibility": "Sends automatically only when this customer came from a Meta ad.",
+      "allDestinations": "All destinations",
+      "filterLabel": "Show rules of",
+      "filteredEmpty": "This destination has no rules yet",
+      "empty": {
+        "title": "No Auto send rules yet",
+        "description": "A rule reports a conversion to Meta by itself, for example when an order is paid. Add your first rule to start."
+      },
+      "toggle": "Rule on or off",
+      "menu": "Rule actions",
+      "edit": "Edit rule",
+      "test": "Send test",
+      "deleteTitle": "Delete this rule?",
+      "deleteWarning": "Sent events are kept. This can't be undone.",
+      "deleted": "Rule deleted",
+      "statsTitle": "Rule results",
+      "sent": "{count, plural, one {# sent} other {# sent}} in 30 days",
+      "skipped": "{count, plural, one {# skipped} other {# skipped}}",
+      "skippedWithReason": "{count} skipped: {reason}",
+      "failed": "{count} failed",
+      "lastSent": "Last sent {when}",
+      "neverSent": "Nothing sent in 30 days",
+      "editedBy": "Last edited by {name}",
+      "editedByApi": "Last edited by API",
+      "editedByUnknown": "Last edited by —"
+    },
+    "imports": {
+      "description": "Report past sales or leads from a spreadsheet. Each row becomes one event.",
+      "new": "New import",
+      "details": "Details",
+      "page": "Page {page} of {total}",
+      "progress": "{processed} / {total} rows",
+      "started": "Import started. Follow it in the list.",
+      "start": "Start import",
+      "previewButton": "Preview",
+      "empty": {
+        "title": "No imports yet",
+        "description": "Upload a CSV or Excel file with your sales to send them to Meta. You see a preview first, and nothing is sent until you start."
+      },
+      "steps": {
+        "file": "File",
+        "map": "Columns",
+        "preview": "Preview"
+      },
+      "blockers": {
+        "destinationBusy": "An import to this destination is still running. Wait for it to finish or stop it.",
+        "workspaceBusy": "Three imports are running already. Wait for one to finish or stop it."
+      },
+      "status": {
+        "pending": "Waiting",
+        "processing": "Running",
+        "completed": "Done",
+        "failed": "Failed",
+        "cancelled": "Stopped"
+      },
+      "file": {
+        "destination": "Send the events to",
+        "title": "Your file",
+        "change": "Use another file",
+        "uploadFailed": "The file couldn't be uploaded. Try again.",
+        "limit": "{format}: up to {rows} rows and {size} MB",
+        "tooManyRows": "The file has more than {rows} rows."
+      },
+      "fields": {
+        "eventTime": "When it happened",
+        "eventName": "Event",
+        "phone": "Phone number",
+        "email": "Email",
+        "psid": "Customer ID on the channel",
+        "value": "Amount",
+        "orderNumber": "Store order number",
+        "orderId": "Your order ID",
+        "eventId": "Event ID"
+      },
+      "fieldHints": {
+        "eventTime": "Date and time of the sale or lead.",
+        "eventName": "For example purchase or lead.",
+        "customer": "Used to find the customer. One of phone, email or customer ID is needed.",
+        "psid": "Matches customers who chatted with this destination.",
+        "value": "What the sale was worth.",
+        "currency": "Leave empty to use the store currency.",
+        "orderNumber": "Optional. The number shown in your Orders list: the order's amount, products and time are taken from it.",
+        "orderId": "Optional. Any ID of your own for the order.",
+        "eventId": "Optional. Lets you upload the same file again without sending twice."
+      },
+      "map": {
+        "description": "Tell us which column of your file is which. Columns with a familiar name are already chosen.",
+        "noColumn": "Not in my file",
+        "defaultEvent": "Event for every row",
+        "defaultEventHint": "Your file has no event column, so every row is sent as this event.",
+        "defaultCurrency": "Currency for rows without one",
+        "storeCurrency": "Store currency",
+        "allowDuplicates": "Send rows that have no event ID or order ID",
+        "allowDuplicatesHint": "Uploading the same file again would then send those rows twice.",
+        "timezone": "Times without a time zone are read in your workspace time zone.",
+        "issues": {
+          "customer": "Choose a column with the customer's phone number, email or customer ID.",
+          "time": "Choose a column with the time, or a store order number.",
+          "event": "Choose an event column, or type one event for every row."
+        },
+        "chooseEvent": "Choose an event"
+      },
+      "preview": {
+        "title": "Preview",
+        "badge": "Preview",
+        "checking": "Checking your file...",
+        "failed": "The preview couldn't be completed.",
+        "summary": "{total} rows read. {sent} would be sent.",
+        "inStoreNote": "Rows with a phone number or email that don't match a chat customer would be sent as in-store sales.",
+        "nothingSent": "This was a preview: nothing was stored or sent.",
+        "nothingToSend": "No row of this file can be sent."
+      },
+      "reasons": {
+        "matched": "Sent to a chat customer",
+        "offline": "Sent as in-store sale",
+        "duplicate": "Already sent",
+        "expired": "Too old for Meta",
+        "identityNotFound": "No customer to match",
+        "orderNotFound": "Order number not found",
+        "invalid": "Invalid row",
+        "wouldMatch": "Would be sent to a chat customer",
+        "wouldOffline": "Would be sent as in-store sale"
+      },
+      "errors": {
+        "title": "{count, plural, one {# row that couldn't be used} other {First # rows that couldn't be used}}",
+        "row": "Row {row}",
+        "file": "File",
+        "titlePartial": "First {shown} of {total} rows that couldn't be used"
+      },
+      "detail": {
+        "byReason": "What happened to the rows",
+        "inStoreNote": "A row with a phone number or email but no matching chat customer is sent as an in-store sale instead of being left out.",
+        "downloadErrors": "Download these rows ({count})",
+        "viewEvents": "View events of this import",
+        "errorsLimited": "The file lists the first {shown} of {total} rows that couldn't be used."
+      },
+      "stop": {
+        "stopping": "Stopping...",
+        "title": "Stop this import?",
+        "warning": "Rows already sent stay sent; remaining rows won't be processed.",
+        "confirm": "Stop import",
+        "done": "The import will stop.",
+        "previewDone": "The preview will stop."
+      },
+      "outcome": {
+        "sent": "{count} sent",
+        "wouldSend": "{count} would be sent",
+        "skipped": "{count} skipped",
+        "failed": "{count} failed",
+        "wouldSkip": "{count} would be skipped",
+        "wouldFail": "{count} would fail"
+      },
+      "sample": {
+        "title": "Test with one row",
+        "description": "Sends one row of your file (the first of the first {scanned} that can be imported) to Meta's Test events with your test code. Nothing is saved and it isn't counted as a real conversion.",
+        "button": "Send 1 sample row as a test",
+        "sent": "Row {row} was sent to Test events as {event} ({matched}).",
+        "rowRefused": "None of the first {scanned} rows can be sent. Row {row}: {reason}",
+        "matchedChat": "a chat customer",
+        "matchedInStore": "an in-store sale",
+        "refusals": {
+          "fileNotFound": "The file could not be found. Upload it again.",
+          "fileTypeInvalid": "This file isn't a valid import file.",
+          "fileHasNoRows": "The file has no data row to test.",
+          "sampleRowNotFound": "The file has no such row to test.",
+          "columnMapInvalid": "Choose the customer, time and event columns first.",
+          "timezoneInvalid": "The time zone isn't valid.",
+          "sampleRowRefused": "None of the first {scanned} rows can be sent."
+        }
+      },
+      "failures": {
+        "noDestination": "The import has no destination.",
+        "destinationGone": "The destination no longer exists.",
+        "destinationNotConnected": "Conversions API isn't connected for this destination.",
+        "importFailed": "The import failed. Try again or contact support.",
+        "importTooManyRows": "The file has more rows than one import accepts, so it stopped at the limit. Nothing past the limit was imported; split the file and import the rest."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "No phone, email or customer ID in this row.",
+        "rowOrderNumberInvalid": "The order number must be a whole number such as 1042.",
+        "rowEventTimeInvalid": "The time is missing or isn't a date. Use a form such as 2026-11-20 14:30.",
+        "rowEventNameMissing": "This row has no event.",
+        "rowEventTimeUnknown": "This row has no time, and its order has none for this event.",
+        "rowRepeatedInFile": "The same event appears earlier in this file.",
+        "rowOrderRepeatedInFile": "This order's event appears earlier in this file.",
+        "rowIdTooLong": "The Event ID or Order ID is longer than 1,000 characters.",
+        "customerRequired": "There is no customer to match in this row.",
+        "customerAlreadyHashed": "The phone or email looks already hashed. Use the plain value.",
+        "customerNotIdentifiable": "No chat customer matched and there is no usable phone or email.",
+        "emailInvalid": "The email isn't valid.",
+        "phoneInvalid": "The phone number isn't valid.",
+        "eventNotAvailable": "This event can't be sent for this kind of customer.",
+        "customNameRequired": "A custom event needs a name.",
+        "eventTooOld": "Too old: Meta no longer accepts this event.",
+        "eventInFuture": "The time is in the future.",
+        "valueInvalid": "The amount is missing or isn't valid.",
+        "currencyInvalid": "The currency isn't valid.",
+        "orderIdInvalid": "The order ID isn't valid.",
+        "eventIdentityRequired": "Add an Event ID or Order ID column, or allow duplicates.",
+        "orderNotFound": "This order number isn't in your store.",
+        "idempotencyConflict": "This event was already imported with different details.",
+        "orderEventAlreadySent": "This order's event was already sent."
+      },
+      "groups": {
+        "needsEventId": "Needs an event ID or order ID",
+        "invalidContact": "Invalid email or phone number",
+        "invalidTime": "Missing or invalid time"
+      }
+    },
+    "otherSources": {
+      "description": "Other ways events reach Meta. They need no rule here.",
+      "sentLately": "sent in {days} days",
+      "manual": "Send an event from Events, or from a customer's chat, for a sale you want to report yourself.",
+      "flow": "Add a Meta step to a flow. The event is sent when a customer reaches that step.",
+      "trigger": "Add a Meta action to a trigger. The event is sent whenever the trigger runs."
+    },
+    "settings": {
+      "title": "Conversion settings",
+      "description": "Choose how an order is counted when more than one way could report it.",
+      "saved": "Setting saved",
+      "oncePerOrder": {
+        "title": "Once per order",
+        "help": "Each order event, such as shipped, is reported once, whichever way it is sent. Best to avoid counting a sale twice."
+      },
+      "perSource": {
+        "title": "Once per way of sending",
+        "help": "Auto send, manual sends and imports each report the order on their own, so one order can be counted more than once."
       }
     }
   },

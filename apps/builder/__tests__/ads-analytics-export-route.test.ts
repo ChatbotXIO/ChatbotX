@@ -351,6 +351,21 @@ describe("ads analytics export route", () => {
     )
   })
 
+  test("an export range that starts before the 13-month history is moved up to its start, never rejected mid-stream", async () => {
+    mockListExportRows.mockResolvedValueOnce({ rows: [], hasMore: false })
+
+    const response = await callRoute(
+      "segment=leads&from=2020-01-01&to=2020-01-10",
+    )
+    await response.text()
+
+    const since = mockListExportRows.mock.calls.at(-1)?.[0].since as Date
+    const floor = new Date()
+    floor.setUTCMonth(floor.getUTCMonth() - 14)
+    expect(response.status).toBe(200)
+    expect(since.getTime()).toBeGreaterThan(floor.getTime())
+  })
+
   test("explicit channel=whatsapp gets the 5-column ads-whatsapp-* format", async () => {
     mockListExportRows.mockResolvedValueOnce({
       rows: [

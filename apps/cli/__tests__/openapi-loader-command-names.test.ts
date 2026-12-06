@@ -310,6 +310,123 @@ describe("pathAndMethodToCommandName — products imports collection", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — conversions", () => {
+  const routes: [string, string, string][] = [
+    ["/v1/conversions/overview", "GET", "conversions:overview"],
+    ["/v1/conversion-destinations", "GET", "conversion-destinations:list"],
+    [
+      "/v1/conversion-destinations/{destinationKey}",
+      "GET",
+      "conversion-destinations:get",
+    ],
+    ["/v1/conversions/settings", "GET", "conversions:settings:get"],
+    ["/v1/conversions/settings", "PATCH", "conversions:settings:update"],
+    ["/v1/conversion-events", "GET", "conversion-events:list"],
+    ["/v1/conversion-events", "POST", "conversion-events:create"],
+    ["/v1/conversion-events/{id}", "GET", "conversion-events:get"],
+    ["/v1/conversion-events/{id}/retry", "POST", "conversion-events:retry"],
+    ["/v1/conversion-events/{id}/resend", "POST", "conversion-events:resend"],
+    [
+      "/v1/conversion-events/import-template",
+      "GET",
+      "conversion-events:import-template",
+    ],
+    [
+      "/v1/conversion-events/imports/upload-url",
+      "POST",
+      "conversion-events:imports-upload-url",
+    ],
+    [
+      "/v1/conversion-events/imports/files/{fileId}/headers",
+      "GET",
+      "conversion-events:imports-files-headers",
+    ],
+    ["/v1/conversion-events/imports", "GET", "conversion-events:imports:list"],
+    [
+      "/v1/conversion-events/imports",
+      "POST",
+      "conversion-events:imports:create",
+    ],
+    [
+      "/v1/conversion-events/imports/{id}",
+      "GET",
+      "conversion-events:find-by-imports",
+    ],
+    [
+      "/v1/conversion-events/imports/{id}/cancel",
+      "POST",
+      "conversion-events:imports-cancel",
+    ],
+    [
+      "/v1/conversion-events/imports/test-row",
+      "POST",
+      "conversion-events:imports-test-row",
+    ],
+  ]
+
+  test.each(routes)("%s %s is %s", (path, method, name) => {
+    expect(pathAndMethodToCommandName(path, method)).toBe(name)
+  })
+
+  test("no two conversions operations share a command", () => {
+    const names = routes.map(([path, method]) =>
+      pathAndMethodToCommandName(path, method),
+    )
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
+describe("pathAndMethodToCommandName — conversions on existing routes", () => {
+  const routes: [string, string, string][] = [
+    [
+      "/v1/ads/conversion-rules/suggestions",
+      "GET",
+      "ads:conversion-rules-suggestions",
+    ],
+    ["/v1/ads/conversion-rules/stats", "GET", "ads:conversion-rules-stats"],
+    ["/v1/ads/conversion-rules/batch", "POST", "ads:conversion-rules-batch"],
+    ["/v1/ads/conversion-rules/{id}/test", "POST", "ads:conversion-rules-test"],
+    ["/v1/ads/conversion-rules/{id}", "PATCH", "ads:update-conversion-rule"],
+    [
+      "/v1/whatsapp-channels/{id}/capi/custom-connection",
+      "PUT",
+      "whatsapp-channels:custom-connection:update",
+    ],
+    [
+      "/v1/messenger-channels/{id}/capi/custom-connection",
+      "PUT",
+      "messenger-channels:custom-connection:update",
+    ],
+    [
+      "/v1/instagram-channels/{id}/capi/custom-connection",
+      "PUT",
+      "instagram-channels:custom-connection:update",
+    ],
+    // Extended in place: their commands must not move.
+    [
+      "/v1/messenger-channels/{id}/capi/test-event",
+      "POST",
+      "messenger-channels:test-event:add",
+    ],
+    [
+      "/v1/contacts/{identifier}/meta-capi-events",
+      "POST",
+      "contacts:meta-capi-event:add",
+    ],
+  ]
+
+  test.each(routes)("%s %s is %s", (path, method, name) => {
+    expect(pathAndMethodToCommandName(path, method)).toBe(name)
+  })
+
+  test("no two of them share a command", () => {
+    const names = routes.map(([path, method]) =>
+      pathAndMethodToCommandName(path, method),
+    )
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
 describe("pathAndMethodToCommandName — AI Router", () => {
   test("each connection and profile operation keeps a distinct CLI command", () => {
     const names = [

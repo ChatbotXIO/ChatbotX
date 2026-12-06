@@ -135,8 +135,17 @@ vi.mock("../../message/service", () => ({
   },
 }))
 
+vi.mock("../../ads-conversion/service", () => ({
+  adsConversionService: {
+    recordOrderOccurrences: vi.fn().mockResolvedValue([]),
+    enqueuePendingConversionEvents: vi.fn().mockResolvedValue(undefined),
+  },
+}))
 vi.mock("../../logger", () => ({
-  logger: { warn: (...args: unknown[]) => mocks.warn(...args) },
+  logger: {
+    warn: (...args: unknown[]) => mocks.warn(...args),
+    error: vi.fn(),
+  },
 }))
 
 const { orderService } = await import("../service")
@@ -1510,17 +1519,20 @@ describe("orderService — online payment", () => {
       }),
     )
     mocks.findDetail.mockResolvedValue({ id: "o1", items: [] })
-    await orderService.afterPaid({
-      id: "o1",
-      workspaceId: "ws1",
-      source: "webshop",
-      status: "pending",
-      paymentMethod: "stripe",
-      paymentStatus: "paid",
-      contactId: "c1",
-      contactInboxId: "ci1",
-      conversationId: "conv1",
-    } as never)
+    await orderService.afterPaid(
+      {
+        id: "o1",
+        workspaceId: "ws1",
+        source: "webshop",
+        status: "pending",
+        paymentMethod: "stripe",
+        paymentStatus: "paid",
+        contactId: "c1",
+        contactInboxId: "ci1",
+        conversationId: "conv1",
+      } as never,
+      [],
+    )
 
     expect(mocks.emitOrderStatus.mock.calls.map(([event]) => event)).toEqual([
       "orderPaid",

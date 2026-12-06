@@ -108,6 +108,33 @@ describe("triggersAdapter sequence actions", () => {
   })
 })
 
+describe("triggersAdapter send Meta event action", () => {
+  afterEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test.each([
+    { frequency: "oncePerDay" },
+    { frequency: "everyRun" },
+    {},
+  ])("an installed copy keeps the action exactly as shared (%j)", async (extra) => {
+    const action = {
+      type: "sendMetaCapiEvent",
+      eventName: "LeadSubmitted",
+      actionSource: "business_messaging",
+      ...extra,
+    }
+    const ctx = buildContext()
+
+    await triggersAdapter.insert(ctx, [{ ...triggerEntry, actions: [action] }])
+
+    expect(insertedValues).toHaveBeenCalledWith(
+      expect.objectContaining({ actions: [action] }),
+    )
+    expect(ctx.warn).not.toHaveBeenCalled()
+  })
+})
+
 describe("triggersAdapter post-comment conditions", () => {
   afterEach(() => {
     vi.clearAllMocks()

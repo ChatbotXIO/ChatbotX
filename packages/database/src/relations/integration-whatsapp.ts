@@ -15,6 +15,10 @@ export const integrationWhatsappRelations = defineRelationsPart(
         from: r.integrationWhatsappModel.handoverResumeFlowId,
         to: r.flowModel.id,
       }),
+      capiSettingsUpdatedBy: r.one.userModel({
+        from: r.integrationWhatsappModel.capiSettingsUpdatedById,
+        to: r.userModel.id,
+      }),
       inbox: r.one.inboxModel({
         from: r.integrationWhatsappModel.inboxId,
         to: r.inboxModel.id,

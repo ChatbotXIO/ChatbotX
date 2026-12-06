@@ -30,6 +30,15 @@ export async function processIncomingMessage(
   if (!received) {
     return
   }
+  await routeReceivedMessage(received)
+  // The last step, after every early return of the routing: see
+  // `recordConversionOccurrences`.
+  await received.recordConversionOccurrences()
+}
+
+async function routeReceivedMessage(
+  received: NonNullable<Awaited<ReturnType<typeof receiveMessage>>>,
+): Promise<void> {
   const {
     message,
     postbackAction,

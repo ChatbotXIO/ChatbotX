@@ -54,6 +54,8 @@ export type ExecuteMultipleStepsProps = {
   commentAnchor?: CommentAnchor
   appointmentId?: string
   flowExecutionKey?: string
+  /** When the job running these steps was due (`jobScheduledAt`); never part of a payload. */
+  scheduledAt?: Date
 }
 
 export type ExecuteStepProps<T> = Omit<ExecuteMultipleStepsProps, "steps"> & {

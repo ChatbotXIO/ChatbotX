@@ -10,6 +10,23 @@ export type ContactInfoChange = {
   newValue: string
 }
 
+/**
+ * Where a phone or email written to a contact came from. Every write of those
+ * columns through the contact service passes one; only a value the customer
+ * gave, or a member entered, is a `contactInfoProvided` occurrence. A sync from
+ * the channel provider and an erasure are not, and bulk imports and a contact's
+ * first insert never reach the service's write core.
+ */
+export const contactInfoProvenanceFiresOccurrence = {
+  customerProvided: true,
+  operatorEntered: true,
+  providerSynced: false,
+  erased: false,
+} as const satisfies Record<string, boolean>
+
+export type ContactInfoProvenance =
+  keyof typeof contactInfoProvenanceFiresOccurrence
+
 const CONTACT_INFO_SOURCES = [
   { infoType: "phone", column: "phoneNumber" },
   { infoType: "email", column: "email" },

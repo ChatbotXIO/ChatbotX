@@ -49,7 +49,12 @@ const STALE_ATTEMPT_GRACE_MS = 15 * 60_000
 /** What reading one attempt from its provider came to. */
 type SyncOutcome =
   | { kind: "none"; state: CheckoutStatus["state"] | "settled" }
-  | { kind: "paid"; order: OrderModel }
+  | {
+      kind: "paid"
+      order: OrderModel
+      /** The conversion occurrences stored in the payment's transaction, to enqueue after it commits. */
+      recorded: Awaited<ReturnType<typeof orderService.recordPaid>>
+    }
   | {
       /** Money that must go back: its order is gone, cancelled, paid already, or the amount is wrong. */
       kind: "refund"
@@ -568,7 +573,11 @@ class OrderPaymentService extends BaseService {
       },
       tx,
     )
-    return { kind: "paid", order: paidOrder }
+    return {
+      kind: "paid",
+      order: paidOrder,
+      recorded: await orderService.recordPaid(tx, paidOrder),
+    }
   }
 
   /**
@@ -579,7 +588,7 @@ class OrderPaymentService extends BaseService {
    */
   private async afterSync(outcome: SyncOutcome) {
     if (outcome.kind === "paid") {
-      await orderService.afterPaid(outcome.order)
+      await orderService.afterPaid(outcome.order, outcome.recorded)
       return
     }
     if (outcome.kind === "refund") {

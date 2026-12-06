@@ -2,6 +2,7 @@ import {
   ChatbotXException,
   toPublicErrorMessage,
 } from "@chatbotx.io/business/errors"
+import { MetaConversionsRequestError } from "@chatbotx.io/business/meta-conversions/errors"
 import { ModelNotfoundException } from "@chatbotx.io/database/errors"
 import type { WorkspaceApiTokenScope } from "@chatbotx.io/database/partials"
 import { FlowAuthoringException } from "@chatbotx.io/flow-config"
@@ -11,11 +12,9 @@ import { ORPCError, onError, ValidationError } from "@orpc/server"
 import { ActionValidationError } from "next-safe-action"
 import { z } from "zod"
 import { logger } from "./lib/log"
+import { forwardsErrorData } from "./lib/orpc/forwards-error-data"
 import type { OperationObjectWithMcp } from "./lib/orpc/mcp-annotations"
-import {
-  commonApiErrors,
-  STRUCTURED_ERROR_CODES,
-} from "./lib/orpc/orpc-error-helper"
+import { commonApiErrors } from "./lib/orpc/orpc-error-helper"
 import { tokenHasAnyScope } from "./lib/public-api/token-scope"
 import { authMiddleware } from "./middlewares/auth"
 import { channelApiTokenAuthMidddleware } from "./middlewares/channel-api-token-auth"
@@ -49,7 +48,9 @@ const CHANNEL_ERROR_FALLBACK = "The provider rejected the request."
  * localization should translate before the error reaches here.
  */
 function toDisplayMessage(error: ChatbotXException): string {
-  if (!error.data) {
+  // Conversions errors carry plain English (never an i18n key); their `data`
+  // is a machine-readable detail (`reason`, `by`/`eventId`), not message params.
+  if (!error.data || error instanceof MetaConversionsRequestError) {
     return error.message
   }
   const params = Object.entries(error.data)
@@ -65,7 +66,7 @@ function toKnownOrpcError(
     return new ORPCError(error.code, {
       message: toDisplayMessage(error),
       status: error.httpStatusCode ?? 400,
-      ...(STRUCTURED_ERROR_CODES.has(error.code) ? { data: error.data } : {}),
+      ...(forwardsErrorData(error) ? { data: error.data } : {}),
     })
   }
 

@@ -17,6 +17,7 @@ import {
 import {
   type ConnectionStatusState,
   inboxStatuses,
+  type MetaCapiConnectionMethod,
   PROVIDER_ACCOUNT_TARGET_BATCH_SIZE,
   type ProviderAccountRouteScope,
   type ProviderAccountTarget,
@@ -35,6 +36,12 @@ import {
   workspaceModel,
 } from "../../schema"
 import type { IntegrationWhatsappModel } from "../../types"
+import { metaCapiDestinationRepository } from "../meta-capi-destination"
+import {
+  capiConnectValues,
+  capiDisconnectValues,
+  capiReconnectedValues,
+} from "../meta-capi-destination/setup-values"
 
 type WorkspaceIntegrationRef = {
   id: string
@@ -110,10 +117,6 @@ type UpdateDatasetIdIfNullInput = WorkspaceIntegrationRef & {
 
 type UpdateCapiTestEventCodeInput = WorkspaceIntegrationRef & {
   capiTestEventCode: string | null
-}
-
-type UpdateCapiAccessTokenInput = WorkspaceIntegrationRef & {
-  capiAccessToken: EncryptedData
 }
 
 type UpdateCallSettingsInput = WorkspaceIntegrationRef & {
@@ -585,6 +588,18 @@ class IntegrationWhatsappRepository {
     })
   }
 
+  /** Ids of the workspace's numbers that live on the WhatsApp Business app (coexistence), nothing else loaded. */
+  async listCoexistIdsByWorkspaceId(
+    workspaceId: string,
+    tx: DatabaseClient = db,
+  ): Promise<string[]> {
+    const rows = await tx.query.integrationWhatsappModel.findMany({
+      columns: { id: true },
+      where: { workspaceId, isCoexist: true },
+    })
+    return rows.map(({ id }) => id)
+  }
+
   listClientResourcesByWorkspaceId(
     workspaceId: string,
     tx: DatabaseClient = db,
@@ -750,19 +765,6 @@ class IntegrationWhatsappRepository {
     return row ?? null
   }
 
-  async updateCapiAccessToken(
-    input: UpdateCapiAccessTokenInput,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationWhatsappModel | null> {
-    const [row] = await tx
-      .update(integrationWhatsappModel)
-      .set({ capiAccessToken: input.capiAccessToken })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  }
-
   /**
    * Custom connection: writes dataset id, encrypted token, and clears the
    * disconnect flag in one atomic update — mirrors
@@ -772,36 +774,47 @@ class IntegrationWhatsappRepository {
     input: WorkspaceIntegrationRef & {
       datasetId: string
       capiAccessToken: EncryptedData
+      /** The member who connected it; null for a token caller. */
+      capiSettingsUpdatedById: string | null
+      capiConnectionMethod: MetaCapiConnectionMethod
     },
     tx: DatabaseClient = db,
   ): Promise<IntegrationWhatsappModel | null> {
     const [row] = await tx
       .update(integrationWhatsappModel)
-      .set({
-        datasetId: input.datasetId,
-        capiAccessToken: input.capiAccessToken,
-        capiDisconnectedAt: null,
-      })
+      .set(capiConnectValues(input))
       .where(workspaceIntegrationFilter(input))
       .returning()
 
     return row ?? null
   }
 
+  /**
+   * Takes the destination's exclusive advisory lock first (see
+   * `metaCapiDestinationRepository.lockForCreate`), so the UPDATE waits for
+   * every event insert in flight and none starts between it and its commit.
+   */
   async setCapiDisconnectedAt(
     input: WorkspaceIntegrationRef & { capiDisconnectedAt: Date },
-    tx: DatabaseClient = db,
+    client: DatabaseClient = db,
   ): Promise<IntegrationWhatsappModel | null> {
-    const [row] = await tx
-      .update(integrationWhatsappModel)
-      .set({
-        capiDisconnectedAt: input.capiDisconnectedAt,
-        capiAccessToken: null,
-      })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
+    return await client.transaction(async (tx) => {
+      await metaCapiDestinationRepository.lockExclusive(
+        {
+          channel: "whatsapp",
+          workspaceId: input.workspaceId,
+          integrationId: input.id,
+        },
+        tx,
+      )
+      const [row] = await tx
+        .update(integrationWhatsappModel)
+        .set(capiDisconnectValues(input.capiDisconnectedAt))
+        .where(workspaceIntegrationFilter(input))
+        .returning()
 
-    return row ?? null
+      return row ?? null
+    })
   }
 
   async clearCapiDisconnectedAt(
@@ -810,20 +823,7 @@ class IntegrationWhatsappRepository {
   ): Promise<IntegrationWhatsappModel | null> {
     const [row] = await tx
       .update(integrationWhatsappModel)
-      .set({ capiDisconnectedAt: null })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  }
-
-  async clearCapiAccessToken(
-    input: WorkspaceIntegrationRef,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationWhatsappModel | null> {
-    const [row] = await tx
-      .update(integrationWhatsappModel)
-      .set({ capiAccessToken: null })
+      .set(capiReconnectedValues)
       .where(workspaceIntegrationFilter(input))
       .returning()
 

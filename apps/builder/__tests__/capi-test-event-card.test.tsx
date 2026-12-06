@@ -3,6 +3,7 @@
 import type { ReactElement, ReactNode } from "react"
 import { act, createContext } from "react"
 import { createRoot, type Root } from "react-dom/client"
+import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { CapiTestEventCard } from "@/features/meta-conversions/components/capi-test-event-card"
 
@@ -36,8 +37,14 @@ vi.mock(
 // The card calls `useAction` twice, in order: save code then send. Each call
 // gets its own `execute` spy so a test can assert which action ran.
 const executes: ReturnType<typeof vi.fn>[] = []
+type ActionOptions = {
+  onSuccess?: (result: { data?: unknown }) => void
+  onError?: (result: { error: { serverError?: string } }) => void
+}
+const actionOptions: ActionOptions[] = []
 vi.mock("next-safe-action/hooks", () => ({
-  useAction: () => {
+  useAction: (_action: unknown, options: ActionOptions) => {
+    actionOptions.push(options)
     const execute = vi.fn()
     executes.push(execute)
     return { execute, isPending: false }
@@ -117,13 +124,17 @@ describe("CapiTestEventCard", () => {
   function render(props: {
     channel: "messenger" | "instagram" | "whatsapp"
     testEventCode: string | null
+    disabled?: boolean
+    onChanged?: () => void
   }) {
     act(() => {
       root.render(
         <CapiTestEventCard
           channel={props.channel}
           datasetId="ds-1"
+          disabled={props.disabled}
           integrationId="int-1"
+          onChanged={props.onChanged}
           testEventCode={props.testEventCode}
           workspaceId="ws-1"
         />,
@@ -165,6 +176,118 @@ describe("CapiTestEventCard", () => {
       input.dispatchEvent(new Event("input", { bubbles: true }))
     })
   }
+
+  test("disabled blocks the code field and every button, whatever is saved", () => {
+    render({ channel: "messenger", testEventCode: "TEST1", disabled: true })
+
+    expect(container.querySelector("input")?.disabled).toBe(true)
+    expect(buttonByText(SEND_LABEL).disabled).toBe(true)
+    expect(buttonByText("metaConversions.testEvents.clear").disabled).toBe(true)
+    expect(buttonByText("metaConversions.testEvents.save").disabled).toBe(true)
+  })
+
+  test("saving the code and sending a test event both report a change, so a screen can reload", () => {
+    const onChanged = vi.fn()
+    render({ channel: "messenger", testEventCode: "TEST1", onChanged })
+    // useAction was called twice for this card: save code, then send.
+    const [save, send] = actionOptions.slice(-2)
+
+    act(() => save?.onSuccess?.({ data: { testEventCode: "TEST1" } }))
+    act(() => send?.onSuccess?.({ data: { success: true } }))
+    act(() => send?.onError?.({ error: {} }))
+
+    expect(onChanged).toHaveBeenCalledTimes(3)
+  })
+
+  test("a send refused by the shared limit says so in the member's language and reports no change", () => {
+    const onChanged = vi.fn()
+    render({ channel: "messenger", testEventCode: "TEST1", onChanged })
+    const [, send] = actionOptions.slice(-2)
+
+    act(() =>
+      send?.onSuccess?.({ data: { success: false, refusal: "rateLimited" } }),
+    )
+
+    expect(toast.error).toHaveBeenCalledWith(
+      "conversions.send.refusals.rateLimited",
+    )
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(onChanged).not.toHaveBeenCalled()
+  })
+
+  // Every render calls useAction again (save, then send), so the save calls are spread over every even entry.
+  const savedCodes = () =>
+    executes
+      .filter((_, index) => index % 2 === 0)
+      .flatMap((fn) => fn.mock.calls)
+
+  function typeCode(value: string) {
+    const input = container.querySelector("input")
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set
+    act(() => {
+      setter?.call(input, value)
+      input?.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+  }
+
+  function confirmDialog(): HTMLElement | undefined {
+    return container.querySelectorAll<HTMLElement>(
+      '[data-testid="dialog-content"]',
+    )[1]
+  }
+
+  test("turning test mode on asks first; nothing is saved until confirmed", () => {
+    render({ channel: "messenger", testEventCode: null })
+    typeCode("TEST9")
+
+    act(() => {
+      buttonByText("metaConversions.testEvents.save").click()
+    })
+    expect(savedCodes()).toEqual([])
+    expect(confirmDialog()?.hidden).toBe(false)
+    expect(confirmDialog()?.textContent).toContain(
+      "metaConversions.testEvents.confirmOnDescription",
+    )
+
+    act(() => {
+      const confirm = Array.from(
+        confirmDialog()?.querySelectorAll("button") ?? [],
+      ).find((b) => b.textContent === "metaConversions.testEvents.save")
+      confirm?.click()
+    })
+    expect(savedCodes()).toEqual([
+      [{ channel: "messenger", testEventCode: "TEST9" }],
+    ])
+  })
+
+  test("changing an existing code and clearing it need no confirmation", () => {
+    render({ channel: "messenger", testEventCode: "TEST1" })
+    typeCode("TEST2")
+    act(() => {
+      buttonByText("metaConversions.testEvents.save").click()
+    })
+    expect(savedCodes()).toEqual([
+      [{ channel: "messenger", testEventCode: "TEST2" }],
+    ])
+
+    act(() => {
+      buttonByText("metaConversions.testEvents.clear").click()
+    })
+    expect(savedCodes().at(-1)).toEqual([
+      { channel: "messenger", testEventCode: "" },
+    ])
+    expect(confirmDialog()?.hidden).toBe(true)
+  })
+
+  test("the Events Manager link opens safely in a new tab", () => {
+    render({ channel: "messenger", testEventCode: "TEST1" })
+    const link = container.querySelector("a")
+    expect(link?.getAttribute("target")).toBe("_blank")
+    expect(link?.getAttribute("rel")).toBe("noopener noreferrer")
+  })
 
   test("send stays disabled until a test event code is saved", () => {
     render({ channel: "messenger", testEventCode: null })

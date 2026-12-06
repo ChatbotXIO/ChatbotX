@@ -3,10 +3,14 @@ import {
   db,
   isStatementTimeoutError,
 } from "@chatbotx.io/database/client"
-import { CONTACT_AD_IDS_LIMIT } from "@chatbotx.io/database/partials"
+import {
+  CONTACT_AD_IDS_LIMIT,
+  clampToRawHistory,
+} from "@chatbotx.io/database/partials"
 import {
   type AdStatsRange,
   contactReferralEventRepository,
+  type LatestAdTouchPin,
   type LatestMetaAdTouch,
   type RecentAd,
 } from "@chatbotx.io/database/repositories"
@@ -20,7 +24,9 @@ import {
   parseAnalyticsDateRange,
   resolveTimezone,
 } from "../ads-analytics/date-range"
+import { verifyReaderParity } from "../ads-conversion/reader-parity"
 import { contactActivityService } from "../contact-activity"
+import { isHistoryReady } from "../conversions/history-readiness"
 import { reportTimeoutException } from "../errors"
 import type { IdLabel } from "../select-labels-by-ids"
 import {
@@ -174,17 +180,63 @@ class ContactReferralEventService {
     }
   }
 
+  /**
+   * The conversions credited to the ads' touches. The working table keeps only
+   * the last days; once the history is complete they come from there (13
+   * months, `since` moved up to its start) plus the still-pending rows.
+   */
+  private async readLinkedConversions(
+    input: AdStatsRange & { adIds: string[] },
+    tx: DatabaseClient,
+  ) {
+    if (!(await isHistoryReady("adsConversion"))) {
+      return await contactReferralEventRepository.aggregateMetaLinkedConversions(
+        input,
+        tx,
+      )
+    }
+    // One range for the history read, the pending rows and the comparison: the
+    // part of the request inside the raw history.
+    const range = { ...input, since: clampToRawHistory(input.since) }
+    const history =
+      await contactReferralEventRepository.aggregateMetaLinkedConversionsFromHistory(
+        range,
+        tx,
+      )
+    const pending =
+      await contactReferralEventRepository.aggregateMetaLinkedConversions(
+        { ...range, onlyPending: true },
+        tx,
+      )
+    const conversions = [...history, ...pending]
+    verifyReaderParity({
+      reader: "adStatsConversions",
+      workspaceId: input.workspaceId,
+      history: conversions,
+      // Off the request path, under the same statement timeout as the request.
+      legacy: () =>
+        db.transaction(async (legacyTx) => {
+          await setLocalStatementTimeout(legacyTx, AD_STATS_STATEMENT_TIMEOUT)
+          return await contactReferralEventRepository.aggregateMetaLinkedConversions(
+            range,
+            legacyTx,
+          )
+        }),
+      keyOf: (row) => `${row.adId}|${row.eventType}|${row.currency ?? ""}`,
+      amountsOf: (row) => [row.count, Number(row.amount)],
+    })
+
+    return conversions
+  }
+
   private async buildAdStats(
     input: AdStatsRange & { limit: number },
     tx: DatabaseClient,
   ): Promise<AdStats[]> {
     const touchStats =
       await contactReferralEventRepository.aggregateAdTouchStats(input, tx)
-    const conversions =
-      await contactReferralEventRepository.aggregateMetaLinkedConversions(
-        { ...input, adIds: touchStats.map((row) => row.adId) },
-        tx,
-      )
+    const linkedInput = { ...input, adIds: touchStats.map((row) => row.adId) }
+    const conversions = await this.readLinkedConversions(linkedInput, tx)
     const conversionsByAd = Map.groupBy(conversions, (item) => item.adId)
 
     return touchStats.map((row) => {
@@ -193,11 +245,11 @@ class ContactReferralEventService {
       for (const item of conversionsByAd.get(row.adId) ?? []) {
         if (item.eventType === "lead") {
           credited.leads += item.count
-          continue
-        }
-        credited.purchases += item.count
-        if (item.amount !== "0") {
-          revenue.push({ currency: item.currency, amount: item.amount })
+        } else if (item.eventType === "purchase") {
+          credited.purchases += item.count
+          if (item.amount !== "0") {
+            revenue.push({ currency: item.currency, amount: item.amount })
+          }
         }
       }
       return {
@@ -281,6 +333,21 @@ class ContactReferralEventService {
       { ...input, contactInboxId: input.contactInboxId },
       tx,
     )
+  }
+
+  /**
+   * `findAttributedTouchId` for many conversions in one query; the map is keyed
+   * by `latestAdTouchKey(pin)`.
+   */
+  async findAttributedTouchIds(
+    input: {
+      workspaceId: string
+      provider: ContactReferralEventProvider
+      pins: LatestAdTouchPin[]
+    },
+    tx: DatabaseClient = db,
+  ): Promise<Map<string, string>> {
+    return await contactReferralEventRepository.findLatestAdTouchIds(input, tx)
   }
 }
 

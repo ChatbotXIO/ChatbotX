@@ -14,6 +14,7 @@ import {
   workspaceMemberRoles,
 } from "@chatbotx.io/database/partials"
 import {
+  conversionStatRepository,
   templateStoreRepository,
   templateUninstallStateRepository,
 } from "@chatbotx.io/database/repositories"
@@ -37,6 +38,7 @@ import { BaseService } from "../base.service"
 import { connectionStateService } from "../connection/state-service"
 import { contactActivityService } from "../contact-activity/service"
 import { contactInboxPostService } from "../contact-inbox-post/service"
+import { markRawHistoryDaysDirty } from "../conversions/local-days"
 import { tenantService } from "../enterprise/tenant/service"
 import {
   notFoundException,
@@ -65,6 +67,7 @@ import {
   type WorkspaceTeardownIntegrations,
   workspaceLifecycleService,
 } from "../workspace-lifecycle/service"
+import { FULL_WORKSPACE_MEMBER_PERMISSIONS } from "../workspace-member/permissions"
 import {
   workspaceMemberCacheTag,
   workspaceMemberService,
@@ -131,6 +134,7 @@ const WORKSPACE_SETTINGS_KEYS = [
   "defaultReplyFrequency",
   "smartResponseDelaySeconds",
   "capiLimitedDataUse",
+  "orderEventDedup",
   "logo",
   "targetCountry",
   "language",
@@ -310,6 +314,7 @@ class WorkspaceService extends BaseService {
         | "defaultReplyFrequency"
         | "smartResponseDelaySeconds"
         | "capiLimitedDataUse"
+        | "orderEventDedup"
         | "logo"
         | "targetCountry"
         | "language"
@@ -374,15 +379,40 @@ class WorkspaceService extends BaseService {
       data.scheduledDeletionAt === undefined
         ? eq(workspaceModel.id, id)
         : and(eq(workspaceModel.id, id), isNull(workspaceModel.purgeStartedAt))
-    const [updated] = await tx
-      .update(workspaceModel)
-      .set(data)
-      .where(updateWhere)
-      .returning()
-
-    if (!updated) {
-      throw workspaceDeletionStartedException()
+    // The write and the stat re-marking are one transaction: a zone that changed
+    // always leaves its days marked (the caller's own transaction when it has one).
+    const write = async (client: DatabaseClient) => {
+      if (data.timezone !== undefined) {
+        // Waits for every terminal write and backfill batch that resolved the old zone
+        // and blocks new ones until this commits, so each of them marks its day by one
+        // zone or the other, never by an old zone after the days were marked.
+        await conversionStatRepository.lockTimezoneExclusive(id, client)
+      }
+      // A change of the time zone moves events between local days. The previous zone is
+      // read FOR UPDATE inside this transaction, so two concurrent changes (A to B and
+      // B to A) take turns and each compares with the zone the other left.
+      const [previous] =
+        data.timezone === undefined
+          ? []
+          : await client
+              .select({ timezone: workspaceModel.timezone })
+              .from(workspaceModel)
+              .where(eq(workspaceModel.id, id))
+              .for("update")
+      const [row] = await client
+        .update(workspaceModel)
+        .set(data)
+        .where(updateWhere)
+        .returning()
+      if (!row) {
+        throw workspaceDeletionStartedException()
+      }
+      if (previous && data.timezone !== previous.timezone) {
+        await markRawHistoryDaysDirty({ workspaceId: id }, client)
+      }
+      return row
     }
+    const updated = props.tx ? await write(tx) : await db.transaction(write)
 
     await this.invalidateWorkspaceCache(id, tx)
 
@@ -1291,16 +1321,7 @@ class WorkspaceService extends BaseService {
         userId: props.createdBy,
         workspaceId: newWorkspace.id,
         role: workspaceMemberRoles.enum.owner,
-        permissions: {
-          superAdmin: true,
-          analytics: true,
-          flows: true,
-          contacts: true,
-          onlyAssignedContacts: true,
-          emailAndPhone: true,
-          broadcast: true,
-          ecommerce: true,
-        },
+        permissions: FULL_WORKSPACE_MEMBER_PERMISSIONS,
         notificationTypes: DEFAULT_MEMBER_NOTIFICATION_TYPES,
         notificationChannels: DEFAULT_MEMBER_NOTIFICATION_CHANNELS,
       },

@@ -29,8 +29,9 @@ vi.mock("@/features/meta-conversions/schema/manual-event", () => ({
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => `t:${key}`,
 }))
-// Expired trials are refused by the plain workspace client (invariant 14), so
-// the action must be built on it and not on the allow-expired one.
+// Expired trials are refused by the workspace client (invariant 14) and a member
+// needs `conversions`: the action must be built on `conversionsActionClient`
+// (the plain workspace client plus that permission), not the allow-expired one.
 vi.mock("@/lib/safe-action", () => {
   const chain = (name: string) => {
     const link = {
@@ -45,6 +46,7 @@ vi.mock("@/lib/safe-action", () => {
   }
   return {
     workspaceActionClient: chain("plain"),
+    conversionsActionClient: chain("conversions"),
     workspaceActionClientAllowExpired: chain("allowExpired"),
   }
 })
@@ -83,8 +85,8 @@ beforeEach(() => {
 })
 
 describe("sendManualCapiEventAction", () => {
-  test("is built on the plain workspace client, so an expired trial is refused", () => {
-    expect(clientUsed.name).toBe("plain")
+  test("is built on the conversions client: a member needs the permission and an expired trial is refused", () => {
+    expect(clientUsed.name).toBe("conversions")
   })
 
   test("sends through the composer's contact inbox as the acting user, for this conversation", async () => {

@@ -257,6 +257,14 @@ export const CONTACT_SCAN_CANCEL_TOKEN_PATH = "/v1/contact-scans/cancel"
  */
 const CONTACT_SYNC_CANCEL_TOKEN_PATH = "/v1/contact-syncs/{runId}/cancel"
 
+/**
+ * Cancelling a conversion-events import only stops work, so it stays possible
+ * on a trial-expired or over-limit workspace (invariant 14), as it does for
+ * contact syncs. Gate-only allow-list: a `read_only` token still cannot call it.
+ */
+export const CONVERSION_EVENT_IMPORT_CANCEL_TOKEN_PATH =
+  "/v1/conversion-events/imports/{id}/cancel"
+
 const READ_ONLY_POST_PATHS = new Set<string>([
   CONVERSATIONS_LIST_POST_PATH,
   FILTER_VALUE_LABELS_POST_PATH,
@@ -265,6 +273,7 @@ const READ_ONLY_POST_PATHS = new Set<string>([
   MARKETING_MESSAGE_STOP_TOKEN_PATH,
   CONTACT_SCAN_CANCEL_TOKEN_PATH,
   CONTACT_SYNC_CANCEL_TOKEN_PATH,
+  CONVERSION_EVENT_IMPORT_CANCEL_TOKEN_PATH,
   BROADCAST_AUDIENCE_PREVIEW_TOKEN_PATH,
   // Dry runs of a composed post and the merged comment view: reads that take
   // a body (see the notes above). The comment export is NOT here: it consumes

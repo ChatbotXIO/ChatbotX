@@ -45,7 +45,7 @@ type AdConversationPredicate = () => SQL
  * needs a real Status-ad payload first.
  *
  * REPORTING ONLY. The CAPI attribution paths (`findAttributionByCtwaClid`,
- * `findAttributionByContactInbox`, `listWhatsappCtwaInboxesByContact(s)`) still
+ * `findAttributionsByContactInboxes`, `listWhatsappCtwaInboxesByContact(s)`) still
  * require a real `ctwaClid`: that click id is what they send back to Meta, so a
  * conversation without one cannot be reported to CAPI at all.
  */

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   listRetargetContacts: vi.fn(),
+  resolveRetargetSource: vi.fn(),
   buildContext: vi.fn(async ({ integration }: { integration: unknown }) => ({
     auth: { accessToken: "token-1", version: "v23.0" },
     integration,
@@ -22,6 +23,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/business", () => ({
   adsConversionService: {
     listRetargetContacts: mocks.listRetargetContacts,
+    resolveRetargetSource: mocks.resolveRetargetSource,
   },
   buildContext: mocks.buildContext,
   integrationFacebookAdsService: {
@@ -88,6 +90,28 @@ describe("handleSyncRetargetAudience", () => {
       version: "v23.0",
     })
     mocks.runAction.mockResolvedValue({ received: 1, batches: 1 })
+    mocks.resolveRetargetSource.mockResolvedValue("workingTable")
+  })
+
+  test("resolves where the audience is read from once, and every page uses it: the two sources page by different cursors", async () => {
+    const page = (id: string, hasMore: boolean) => ({
+      rows: [{ id, email: `${id}@example.com`, phoneNumber: null }],
+      hasMore,
+    })
+    mocks.resolveRetargetSource
+      .mockResolvedValueOnce("summary")
+      .mockResolvedValue("workingTable")
+    mocks.listRetargetContacts
+      .mockResolvedValueOnce(page("c-1", true))
+      .mockResolvedValueOnce(page("c-2", true))
+      .mockResolvedValueOnce(page("c-3", false))
+
+    await handleSyncRetargetAudience(jobData)
+
+    expect(mocks.resolveRetargetSource).toHaveBeenCalledTimes(1)
+    expect(
+      mocks.listRetargetContacts.mock.calls.map((call) => call[0].source),
+    ).toEqual(["summary", "summary", "summary"])
   })
 
   test("pages contacts and syncs accumulated contacts sequentially", async () => {
@@ -124,10 +148,11 @@ describe("handleSyncRetargetAudience", () => {
       until: jobData.until,
       afterId: undefined,
       limit: 500,
+      source: "workingTable",
     })
     expect(mocks.listRetargetContacts).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({ afterId: "ci-499" }),
+      expect.objectContaining({ afterId: "ci-499", source: "workingTable" }),
     )
     expect(mocks.runAction).toHaveBeenCalledWith(
       "bulkSyncHashedAudienceUsers",
@@ -197,6 +222,7 @@ describe("handleSyncRetargetAudience", () => {
         channel: "messenger",
         integrationMessengerId: "im-1",
         integrationWhatsappId: undefined,
+        source: "workingTable",
       }),
     )
   })

@@ -1,4 +1,8 @@
 export * from "drizzle-orm/zod"
+export {
+  metaCapiConnectionMethod,
+  metaCapiSetupFailureCode,
+} from "../partials/meta-capi-setup"
 export * from "../sharding/message/schema/shard"
 export * from "../sharding/message/schema/time-range"
 export * from "./ads-conversion-event"
@@ -72,6 +76,7 @@ export * from "./contact-to-tag"
 export * from "./contact-to-tag-channel"
 export * from "./conversation"
 export * from "./conversation-participant"
+export * from "./conversion-event"
 export * from "./coupon"
 export * from "./custom-field"
 export * from "./decision-connection"

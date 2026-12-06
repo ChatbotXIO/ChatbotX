@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   recordActivity: vi.fn(),
   aggregateAdTouchStats: vi.fn(),
   aggregateMetaLinkedConversions: vi.fn(),
+  aggregateFromHistory: vi.fn(),
+  findBackfillState: vi.fn(),
   setLocalStatementTimeout: vi.fn(),
 }))
 
@@ -24,6 +26,7 @@ vi.mock("@chatbotx.io/database/statement-timeout", () => ({
   setLocalStatementTimeout: mocks.setLocalStatementTimeout,
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  conversionEventRepository: { findBackfillState: mocks.findBackfillState },
   contactReferralEventRepository: {
     insertIgnoreDuplicate: mocks.insertIgnoreDuplicate,
     findLatestAdTouchId: mocks.findLatestAdTouchId,
@@ -32,6 +35,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listAdIdsByContacts: mocks.listAdIdsByContacts,
     aggregateAdTouchStats: mocks.aggregateAdTouchStats,
     aggregateMetaLinkedConversions: mocks.aggregateMetaLinkedConversions,
+    aggregateMetaLinkedConversionsFromHistory: mocks.aggregateFromHistory,
   },
 }))
 
@@ -41,6 +45,7 @@ vi.mock("../src/contact-activity", () => ({
 
 import { CONTACT_AD_IDS_LIMIT } from "@chatbotx.io/database/partials"
 import { contactReferralEventService } from "../src/contact-referral-event"
+import { resetHistoryReadiness } from "../src/conversions/history-readiness"
 
 const identity = {
   workspaceId: "1",
@@ -233,8 +238,86 @@ describe("contactReferralEventService.getAdStats", () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    resetHistoryReadiness()
+    mocks.findBackfillState.mockResolvedValue(null)
     mocks.listRecentAds.mockResolvedValue([])
     mocks.aggregateMetaLinkedConversions.mockResolvedValue([])
+    mocks.aggregateFromHistory.mockResolvedValue([])
+  })
+
+  test("credits conversions from the history once its backfill is done, from the working table before", async () => {
+    mocks.aggregateAdTouchStats.mockResolvedValue([
+      { adId: "ad-1", title: null, anyTouchContacts: 1, firstTouchContacts: 1 },
+    ])
+    mocks.aggregateMetaLinkedConversions.mockResolvedValue([
+      {
+        adId: "ad-1",
+        eventType: "lead",
+        currency: null,
+        count: 2,
+        amount: "0",
+      },
+    ])
+    mocks.aggregateFromHistory.mockResolvedValue([
+      {
+        adId: "ad-1",
+        eventType: "lead",
+        currency: null,
+        count: 5,
+        amount: "0",
+      },
+    ])
+
+    const before = await contactReferralEventService.getAdStats(input)
+    resetHistoryReadiness()
+    mocks.findBackfillState.mockResolvedValue({ doneAt: new Date() })
+    const after = await contactReferralEventService.getAdStats(input)
+
+    expect(before[0]?.leads).toBe(2)
+    // History's 5 plus the 2 the working-table mock reports as still pending.
+    expect(after[0]?.leads).toBe(7)
+  })
+
+  test("once the history is complete the credited conversions are the history's plus the still-pending ones, from a range moved up to its start", async () => {
+    mocks.findBackfillState.mockResolvedValue({ doneAt: new Date() })
+    mocks.aggregateAdTouchStats.mockResolvedValue([
+      { adId: "ad-1", title: null, anyTouchContacts: 1, firstTouchContacts: 1 },
+    ])
+    mocks.aggregateFromHistory.mockResolvedValue([
+      {
+        adId: "ad-1",
+        eventType: "lead",
+        currency: null,
+        count: 4,
+        amount: "0",
+      },
+    ])
+    mocks.aggregateMetaLinkedConversions.mockResolvedValue([
+      {
+        adId: "ad-1",
+        eventType: "lead",
+        currency: null,
+        count: 1,
+        amount: "0",
+      },
+    ])
+
+    const stats = await contactReferralEventService.getAdStats({
+      ...input,
+      from: "2020-01-01",
+      to: "2020-01-30",
+    })
+
+    expect(stats[0]?.leads).toBe(5)
+    expect(mocks.aggregateMetaLinkedConversions).toHaveBeenCalledWith(
+      expect.objectContaining({ onlyPending: true }),
+      expect.anything(),
+    )
+    const floor = new Date()
+    floor.setUTCMonth(floor.getUTCMonth() - 14)
+    expect(
+      mocks.aggregateFromHistory.mock.calls[0]?.[0].since.getTime(),
+    ).toBeGreaterThan(floor.getTime())
   })
 
   test("defaults to the last 7 days ending today when no range is given", async () => {
@@ -281,6 +364,26 @@ describe("contactReferralEventService.getAdStats", () => {
       },
       { marker: "tx" },
     )
+  })
+
+  test("credits order lifecycle events as neither a lead nor a purchase", async () => {
+    mocks.aggregateAdTouchStats.mockResolvedValueOnce([
+      { adId: "120", title: null, anyTouchContacts: 1, firstTouchContacts: 1 },
+    ])
+    mocks.aggregateMetaLinkedConversions.mockResolvedValueOnce([
+      { adId: "120", eventType: "lead", currency: null, count: 2, amount: "0" },
+      {
+        adId: "120",
+        eventType: "orderShipped",
+        currency: "USD",
+        count: 7,
+        amount: "99",
+      },
+    ])
+
+    const [stats] = await contactReferralEventService.getAdStats(input)
+
+    expect(stats).toMatchObject({ leads: 2, purchases: 0, revenue: [] })
   })
 
   test("joins touch counts, headlines and the conversions credited to each ad", async () => {

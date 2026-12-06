@@ -145,6 +145,10 @@ export const sendMetaCapiEvent: TriggerActionHandler = async ({
         contactInboxId: contactInbox.id,
         channel: capiChannel.data,
         actionSource: parsedAction.data.actionSource,
+        frequency: parsedAction.data.frequency,
+        // Stable across retries of the trigger job, different per action.
+        occurrenceKey: context.occurrenceKey,
+        scheduledAt: context.scheduledAt,
       }),
       eventName: parsedAction.data.eventName,
       actionSource: parsedAction.data.actionSource,

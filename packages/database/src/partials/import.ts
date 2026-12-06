@@ -1,7 +1,14 @@
+import { isValidTimezone } from "@chatbotx.io/utils/timezone"
 import { z } from "zod"
 import { channelTypes } from "./channel"
 
-export const importTypes = z.enum(["contacts", "coupons", "products", "flow"])
+export const importTypes = z.enum([
+  "contacts",
+  "coupons",
+  "products",
+  "flow",
+  "conversionEvents",
+])
 export type ImportType = z.infer<typeof importTypes>
 
 export const importFormats = z.enum(["csv", "xlsx", "xls", "json"])
@@ -12,6 +19,7 @@ export const importStatuses = z.enum([
   "processing",
   "completed",
   "failed",
+  "cancelled",
 ])
 export type ImportStatus = z.infer<typeof importStatuses>
 
@@ -126,9 +134,113 @@ export const flowImportMetaSchema = z.object({
 })
 export type FlowImportMeta = z.infer<typeof flowImportMetaSchema>
 
+/** Active conversion-events imports one workspace may have at once (previews included). */
+export const MAX_ACTIVE_CONVERSION_EVENT_IMPORTS = 3
+
+export const conversionEventImportFields = z.enum([
+  "eventId",
+  "eventName",
+  "eventTime",
+  "psid",
+  "phone",
+  "email",
+  "orderId",
+  "orderNumber",
+  "value",
+  "currency",
+])
+export type ConversionEventImportField = z.infer<
+  typeof conversionEventImportFields
+>
+
+/** Event field to the file column header that feeds it. */
+export const conversionEventImportColumnMapSchema = z.partialRecord(
+  conversionEventImportFields,
+  z.string().min(1),
+)
+export type ConversionEventImportColumnMap = z.infer<
+  typeof conversionEventImportColumnMapSchema
+>
+
+/**
+ * Settings of a conversion-events import. The destination is never stored
+ * here: it is resolved from the scoped `Import.inboxId`. A test-event code is
+ * never stored either (it would end up in logs and exports).
+ */
+export const conversionEventImportMetaSchema = z.object({
+  defaultEventName: z.string().trim().min(1).max(50).optional(),
+  defaultCurrency: z.string().trim().min(1).max(10).optional(),
+  /** The zone the file's times without an offset are written in (an IANA name). */
+  timezone: z
+    .string()
+    .trim()
+    .min(1)
+    .max(255)
+    .refine(isValidTimezone, "Use an IANA timezone such as Asia/Ho_Chi_Minh"),
+  columnMap: conversionEventImportColumnMapSchema,
+  allowDuplicates: z.boolean().default(false),
+  /**
+   * A preview: the same job, validation and matching run, but no event is
+   * stored or sent. The import ends `completed` with the per-reason counts.
+   */
+  dryRun: z.boolean().default(false),
+  /**
+   * Who started it: a signed-in member or an API token. Stored at start (no
+   * column), so an import of a deleted member is never shown as an API one.
+   * Absent on imports that predate the marker.
+   */
+  startedVia: z.enum(["member", "api"]).optional(),
+})
+export type ConversionEventImportMeta = z.infer<
+  typeof conversionEventImportMetaSchema
+>
+
+/**
+ * What became of one row of a conversion-events import. `matched` and `offline`
+ * are stored (and sent); the rest are not.
+ */
+export const conversionEventImportReasons = z.enum([
+  // Matched a chat customer of the destination.
+  "matched",
+  // Stored as an in-store sale: no chat customer, identified by email / phone.
+  "offline",
+  // No chat customer matched and no usable email or phone to fall back on.
+  "identityNotFound",
+  // Older than Meta accepts for the customer kind.
+  "expired",
+  // A value the row cannot be sent with (event, time, amount, currency, id).
+  "invalid",
+  // The row names a ChatbotX order number this workspace does not have.
+  "orderNotFound",
+  // The event already exists (another import, or earlier in this file).
+  "duplicate",
+])
+export type ConversionEventImportReason = z.infer<
+  typeof conversionEventImportReasons
+>
+
+/** Why a conversion-events import failed as a whole (the run never started or broke); a stable code the UI translates. */
+export const conversionEventImportFailureCodes = [
+  "noDestination",
+  "destinationGone",
+  "destinationNotConnected",
+  "importTooManyRows",
+  "importFailed",
+] as const
+export type ConversionEventImportFailureCode =
+  (typeof conversionEventImportFailureCodes)[number]
+
+/** Outcome counters of a finished (or dry-run) import, keyed by reason code. */
+export type ImportResultSummary = {
+  countsByReason?: Partial<Record<ConversionEventImportReason, number>>
+  /** Only on a failed import. */
+  failureCode?: ConversionEventImportFailureCode
+}
+
 export const importMetaByType = {
   contacts: contactImportMetaSchema,
   coupons: couponImportMetaSchema,
   products: productImportMetaSchema,
   flow: flowImportMetaSchema,
+  conversionEvents: conversionEventImportMetaSchema,
 } as const satisfies Record<ImportType, z.ZodTypeAny>

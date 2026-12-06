@@ -129,10 +129,15 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "ecommerce/settings",
   // GET and PUT would both derive `translation:settings` and one would be dropped.
   "translation/settings",
+  // GET and PATCH would both derive `conversions:settings`.
+  "conversions/settings",
 ])
 // Collections under a resource that take both a list (GET) and a create (POST)
 // on the same path, which the generic naming would collapse into one command.
-const METHOD_VERBED_COLLECTION_PATHS = new Set(["products/imports"])
+const METHOD_VERBED_COLLECTION_PATHS = new Set([
+  "products/imports",
+  "conversion-events/imports",
+])
 const SINGLETON_VERBS: Record<string, string> = {
   get: "get",
   delete: "delete",
@@ -274,6 +279,9 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "template-installations:sync-detail",
   "POST /v1/template-installations/{id}/backups/{backupId}/restore":
     "template-installations:restore-backup",
+  // Retry and resend are verbs on a conversion event, not sub-resources to "add".
+  "POST /v1/conversion-events/{id}/retry": "conversion-events:retry",
+  "POST /v1/conversion-events/{id}/resend": "conversion-events:resend",
   // Order status moves are verbs on the order, not sub-resources to "add".
   "POST /v1/orders/{id}/accept": "orders:accept",
   "POST /v1/orders/{id}/ship": "orders:ship",

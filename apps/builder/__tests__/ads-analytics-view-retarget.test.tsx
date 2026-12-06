@@ -66,10 +66,6 @@ vi.mock("@/features/ads/actions/retarget", () => ({
   retargetAdAction: { bind: () => "bound-action" },
 }))
 
-vi.mock("@/features/ads/components/ads-account-control", () => ({
-  AdsAccountControl: () => null,
-}))
-
 vi.mock("@/features/ads/components/ads-performance-chart", () => ({
   AdsPerformanceChart: () => null,
 }))

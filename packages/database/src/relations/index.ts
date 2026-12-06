@@ -53,6 +53,15 @@ import { contactsToTagsRelations } from "./contact-to-tag"
 import { contactToTagChannelRelations } from "./contact-to-tag-channel"
 import { conversationRelations } from "./conversation"
 import { conversationParticipantRelations } from "./conversation-participant"
+import {
+  contactConversionRelations,
+  conversionDailyStatRelations,
+  conversionEventRelations,
+  conversionIdempotencyKeyRelations,
+  conversionOrderOccurrenceRelations,
+  conversionStatClaimRelations,
+  conversionStatDirtyRelations,
+} from "./conversion-event"
 import { couponRelations } from "./coupon"
 import { platformCredentialRelations } from "./credential"
 import { customFieldRelations } from "./custom-field"
@@ -217,6 +226,13 @@ export const relations = {
   ...connectSessionRelations,
   ...adsConversionEventRelations,
   ...metaCapiEventRelations,
+  ...conversionEventRelations,
+  ...conversionIdempotencyKeyRelations,
+  ...conversionOrderOccurrenceRelations,
+  ...conversionDailyStatRelations,
+  ...contactConversionRelations,
+  ...conversionStatClaimRelations,
+  ...conversionStatDirtyRelations,
   ...messagingAdOperationRelations,
   ...messagingAdsConnectionRelations,
   ...adsConversionRuleRelations,

@@ -1,13 +1,10 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import { ExternalLinkIcon, Loader2Icon, UnplugIcon } from "lucide-react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { ExternalLinkIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useAction } from "next-safe-action/hooks"
-import { toast } from "sonner"
 import type { disconnectMessengerCapiAction } from "@/features/integration-messenger/actions/disconnect-capi.action"
+import { CapiDisconnectDialog } from "./capi-disconnect-dialog"
 
 type CapiConnectedCardProps = {
   workspaceId: string
@@ -16,6 +13,10 @@ type CapiConnectedCardProps = {
   // Messenger/Instagram/WhatsApp disconnect actions share one signature; the
   // Messenger action type stands in as the shared contract for every tab.
   disconnectAction: typeof disconnectMessengerCapiAction
+  /** Runs after a successful disconnect, for callers that read the state through a query. */
+  onDisconnected?: () => void
+  /** Disables Disconnect; the caller says why next to the card. */
+  disconnectDisabled?: boolean
 }
 
 export function CapiConnectedCard({
@@ -23,20 +24,10 @@ export function CapiConnectedCard({
   integrationId,
   datasetId,
   disconnectAction,
+  onDisconnected,
+  disconnectDisabled = false,
 }: CapiConnectedCardProps) {
   const t = useTranslations()
-  const router = useRouter()
-  const disconnect = useAction(
-    disconnectAction.bind(null, workspaceId, integrationId),
-    {
-      onError: ({ error }) => {
-        toast.error(error.serverError ?? t("metaConversions.errors.saveFailed"))
-      },
-      onSuccess: () => {
-        router.refresh()
-      },
-    },
-  )
 
   return (
     <div className="flex flex-col gap-4">
@@ -51,31 +42,29 @@ export function CapiConnectedCard({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          disabled={disconnect.isPending}
-          onClick={() => disconnect.execute()}
-          type="button"
-          variant="destructive"
-        >
-          {disconnect.isPending ? (
-            <Loader2Icon className="animate-spin" />
-          ) : (
-            <UnplugIcon />
-          )}
-          {t("metaConversions.disconnect")}
-        </Button>
+        <CapiDisconnectDialog
+          disabled={disconnectDisabled}
+          disconnectAction={disconnectAction}
+          featureLabel={t("metaConversions.status.title")}
+          integrationId={integrationId}
+          onDisconnected={onDisconnected}
+          workspaceId={workspaceId}
+        />
         {datasetId ? (
-          <Button type="button" variant="secondary">
-            <Link
-              href={`https://business.facebook.com/events_manager2/list/dataset/${datasetId}`}
-              target="_blank"
-            >
-              <span className="flex items-center gap-2">
+          <Button
+            nativeButton={false}
+            render={
+              <a
+                href={`https://business.facebook.com/events_manager2/list/dataset/${datasetId}`}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
                 <ExternalLinkIcon className="size-4" />
                 {t("metaConversions.openEventManager")}
-              </span>
-            </Link>
-          </Button>
+              </a>
+            }
+            variant="secondary"
+          />
         ) : null}
       </div>
       <p className="text-muted-foreground text-xs">

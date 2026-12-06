@@ -126,6 +126,7 @@ const connected = {
   support: "supported",
   connection: "connected",
   testMode: false,
+  canSend: true,
   defaultCurrency: "VND",
   integrationId: "int-1",
   customerIdentifier: null,
@@ -334,10 +335,33 @@ describe("ManualCapiSignalPopover", () => {
     expect(sendButton()).toBeNull()
   })
 
+  test("a member without the conversions permission sees the reason and no Send, whatever the connection", async () => {
+    mocks.signalState.mockResolvedValue({ ...connected, canSend: false })
+    render()
+    await openPopover()
+
+    expect(content()?.textContent).toContain(
+      "metaConversions.manualSignal.noPermission",
+    )
+    expect(sendButton()).toBeNull()
+    expect(container.querySelector("form")).toBeNull()
+  })
+
+  test("a member with the permission (or a super admin) gets the form and no reason", async () => {
+    mocks.signalState.mockResolvedValue(connected)
+    render()
+    await openPopover()
+
+    expect(content()?.textContent).not.toContain(
+      "metaConversions.manualSignal.noPermission",
+    )
+    expect(sendButton()).not.toBeNull()
+  })
+
   test.each([
     ["notConnected", "metaConversions.manualSignal.connection.notConnected"],
     ["reconnect", "metaConversions.manualSignal.connection.reconnect"],
-  ])("a %s connection explains it, links to the Ads tab and offers no Send", async (connection, text) => {
+  ])("a %s connection explains it, links to the Conversions drawer and offers no Send", async (connection, text) => {
     mocks.signalState.mockResolvedValue({ ...connected, connection })
     render()
     await openPopover()
@@ -347,10 +371,12 @@ describe("ManualCapiSignalPopover", () => {
     const links = Array.from(container.querySelectorAll("a")).map((a) =>
       a.getAttribute("href"),
     )
-    expect(links).toContain("/space/ws-1/messengers/int-1/ads")
+    expect(links).toContain(
+      "/space/ws-1/conversions/destinations?destination=meta%3Amessenger%3Ainbox-1",
+    )
   })
 
-  test("the settings link points at the channel's own Ads tab", async () => {
+  test("the settings link opens the destination's Conversions drawer", async () => {
     mocks.signalState.mockResolvedValue({
       ...connected,
       inbox: { id: "inbox-2", channel: "whatsapp" },
@@ -363,7 +389,9 @@ describe("ManualCapiSignalPopover", () => {
       byLabel("metaConversions.manualSignal.settingsLabel").getAttribute(
         "href",
       ),
-    ).toBe("/space/ws-1/whatsapps/wa-7/ads")
+    ).toBe(
+      "/space/ws-1/conversions/destinations?destination=meta%3Awhatsapp%3Ainbox-2",
+    )
   })
 
   test("warns that test mode sends to Test events", async () => {
@@ -886,14 +914,14 @@ describe("ManualCapiSignalPopover", () => {
   test.each([
     ["notConnected"],
     ["reconnect"],
-  ])("the Ads tab button of a %s connection closes the popover", async (connection) => {
+  ])("the Conversions button of a %s connection closes the popover", async (connection) => {
     mocks.signalState.mockResolvedValue({ ...connected, connection })
     render()
     await openPopover()
 
     click(
       Array.from(container.querySelectorAll("a")).find(
-        (a) => a.textContent === "metaConversions.manualSignal.openAdsTab",
+        (a) => a.textContent === "metaConversions.summary.manage",
       ) ?? null,
     )
 

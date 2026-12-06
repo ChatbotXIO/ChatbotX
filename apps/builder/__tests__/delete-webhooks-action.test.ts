@@ -11,7 +11,7 @@ vi.mock("@/lib/safe-action", () => {
   chain.bindArgsSchemas = () => chain
   chain.inputSchema = () => chain
   chain.action = (fn: unknown) => fn
-  return { workspaceActionClient: chain }
+  return { webhooksActionClient: chain }
 })
 
 vi.mock("@chatbotx.io/business", () => ({

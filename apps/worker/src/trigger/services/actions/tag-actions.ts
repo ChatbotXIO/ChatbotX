@@ -1,8 +1,4 @@
-import {
-  adsConversionService,
-  tagService,
-  tagSyncService,
-} from "@chatbotx.io/business"
+import { tagService, tagSyncService } from "@chatbotx.io/business"
 import { succeeded, type TriggerActionHandler } from "./types"
 
 export const addTag: TriggerActionHandler = async ({
@@ -19,11 +15,6 @@ export const addTag: TriggerActionHandler = async ({
 
   for (const link of newlyLinked) {
     await tagSyncService.enqueueAttach({
-      workspaceId,
-      contactId: conversation.contactId,
-      tagId: link.tagId,
-    })
-    await adsConversionService.enqueueTagAppliedEvaluations({
       workspaceId,
       contactId: conversation.contactId,
       tagId: link.tagId,

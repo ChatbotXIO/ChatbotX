@@ -2815,6 +2815,133 @@ describe("ShardedMessageRepository.findInboundTextBefore", () => {
   })
 })
 
+describe("ShardedMessageRepository.hasIncomingBefore", () => {
+  const since = new Date("2026-01-01T00:00:00Z")
+  const before = { createdAt: "2026-06-01T00:00:00.123Z", id: "500" }
+  const shardA = makeShardInfo("tr:a", "a")
+  const shardB = makeShardInfo("tr:b", "b")
+  const baseParams = {
+    before,
+    contactInboxId: "ci-1",
+    since,
+    workspaceId: "ws-1",
+  }
+
+  function makeManager(
+    clients: Map<string, ReturnType<typeof makeConversationReadClient>>,
+    options: { failShardId?: string } = {},
+  ) {
+    return {
+      getShardsForTimeRange: vi.fn().mockResolvedValue([shardA, shardB]),
+      getWriteShardInfo: vi.fn().mockResolvedValue(null),
+      getShardClient: vi.fn((shard: { id: string }) =>
+        shard.id === options.failShardId
+          ? Promise.reject(new Error("shard unavailable"))
+          : Promise.resolve(clients.get(shard.id)),
+      ),
+      withShardClientForRead: vi.fn(() => {
+        throw new Error("hasIncomingBefore must not read a replica")
+      }),
+    }
+  }
+
+  test("is true when any shard holds an earlier incoming message", async () => {
+    const empty = makeConversationReadClient([])
+    const hit = makeConversationReadClient([{ id: "7" } as ReadMessage])
+    const repo = new ShardedMessageRepository(
+      makeManager(
+        new Map([
+          ["a", empty],
+          ["b", hit],
+        ]),
+      ) as never,
+    )
+
+    await expect(repo.hasIncomingBefore(baseParams)).resolves.toBe(true)
+  })
+
+  test("is false when no shard holds one", async () => {
+    const empty = makeConversationReadClient([])
+    const repo = new ShardedMessageRepository(
+      makeManager(
+        new Map([
+          ["a", empty],
+          ["b", empty],
+        ]),
+      ) as never,
+    )
+
+    await expect(repo.hasIncomingBefore(baseParams)).resolves.toBe(false)
+  })
+
+  test("looks for a direct incoming message of the contact inbox strictly before the position, deleted or not", async () => {
+    const client = makeConversationReadClient([])
+    const repo = new ShardedMessageRepository(
+      makeManager(
+        new Map([
+          ["a", client],
+          ["b", client],
+        ]),
+      ) as never,
+    )
+
+    await repo.hasIncomingBefore(baseParams)
+
+    const { sql, params } = new PgDialect().sqlToQuery(
+      client.chain.where.mock.calls[0][0],
+    )
+    expect(sql).toContain('"contactInboxId" = $')
+    expect(sql).toContain('"messageType" = $')
+    expect(sql).toContain('"type" = $')
+    expect(sql).toContain('"createdAt" < $')
+    expect(sql).toContain('"createdAt" = $')
+    expect(sql).not.toContain("deletedAt")
+    expect(params).toEqual(
+      expect.arrayContaining(["ci-1", "ws-1", "incoming", "message", "500"]),
+    )
+    expect(client.chain.limit).toHaveBeenCalledWith(1)
+  })
+
+  test("reads the primaries, so replica lag cannot make a later reply look first", async () => {
+    const client = makeConversationReadClient([])
+    const manager = makeManager(
+      new Map([
+        ["a", client],
+        ["b", client],
+      ]),
+    )
+    const repo = new ShardedMessageRepository(manager as never)
+
+    await repo.hasIncomingBefore(baseParams)
+
+    expect(manager.getShardClient).toHaveBeenCalledTimes(2)
+    expect(manager.withShardClientForRead).not.toHaveBeenCalled()
+  })
+
+  test("an unavailable shard fails the lookup instead of answering 'no earlier message'", async () => {
+    const empty = makeConversationReadClient([])
+    const repo = new ShardedMessageRepository(
+      makeManager(
+        new Map([
+          ["a", empty],
+          ["b", empty],
+        ]),
+        { failShardId: "b" },
+      ) as never,
+    )
+
+    await expect(repo.hasIncomingBefore(baseParams)).rejects.toThrow()
+  })
+
+  test("no shard at all is an error, not 'no earlier message'", async () => {
+    const manager = makeManager(new Map())
+    manager.getShardsForTimeRange.mockResolvedValue([])
+    const repo = new ShardedMessageRepository(manager as never)
+
+    await expect(repo.hasIncomingBefore(baseParams)).rejects.toThrow()
+  })
+})
+
 describe("ShardedMessageRepository.findOutgoingBefore", () => {
   const since = new Date("2026-01-01T00:00:00Z")
   const before = { createdAt: "2026-06-01T00:00:00.123456Z", id: "500" }

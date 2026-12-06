@@ -4,6 +4,7 @@ import {
   capiEventDedupsPerUtcDay,
   capiEventRequiresCtwaClid,
   isCapiDisconnected,
+  isMessagingIdUsable,
 } from "../src/meta-conversions/channel-policy"
 
 describe("CAPI channel identity policy", () => {
@@ -36,5 +37,18 @@ describe("isCapiDisconnected", () => {
 
   test("treats an integration without the column as connected", () => {
     expect(isCapiDisconnected({})).toBe(false)
+  })
+})
+
+describe("isMessagingIdUsable", () => {
+  test.each([
+    ["messenger", "8491234567890123", true],
+    ["instagram", "17841400000000000", true],
+    ["messenger", "wh-live-ui-holiday-001", false],
+    ["instagram", "wh-live-ui-holiday-001", false],
+    ["messenger", "123abc", false],
+    ["whatsapp", "ARAkLkA8rmlFeiCktEJQ-QTw", true],
+  ] as const)("%s id %s is usable: %s", (channel, id, expected) => {
+    expect(isMessagingIdUsable(channel, id)).toBe(expected)
   })
 })

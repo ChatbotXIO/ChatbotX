@@ -16,5 +16,14 @@ export const importRelations = defineRelationsPart(schema, (r) => ({
       from: r.importModel.fileId,
       to: r.fileModel.id,
     }),
+    inbox: r.one.inboxModel({
+      from: r.importModel.inboxId,
+      to: r.inboxModel.id,
+    }),
+    // The events a conversion-events import created.
+    metaCapiEvents: r.many.metaCapiEventModel({
+      from: r.importModel.id,
+      to: r.metaCapiEventModel.importId,
+    }),
   },
 }))

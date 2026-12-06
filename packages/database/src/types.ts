@@ -26,6 +26,14 @@ export type GoogleAdsSettingsModel =
 export type IntegrationGoogleAdsModel =
   typeof schema.integrationGoogleAdsModel.$inferSelect
 export type MetaCapiEventModel = typeof schema.metaCapiEventModel.$inferSelect
+export type ConversionEventModel =
+  typeof schema.conversionEventModel.$inferSelect
+export type ConversionDailyStatModel =
+  typeof schema.conversionDailyStatModel.$inferSelect
+export type ConversionIdempotencyKeyModel =
+  typeof schema.conversionIdempotencyKeyModel.$inferSelect
+export type ConversionHistoryBackfillModel =
+  typeof schema.conversionHistoryBackfillModel.$inferSelect
 export type ContactReferralEventModel =
   typeof schema.contactReferralEventModel.$inferSelect
 export type FieldModel = typeof schema.customFieldModel.$inferSelect

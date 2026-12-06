@@ -61,6 +61,7 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   reconcileMetaCatalogSyncs: 48,
   recoverSocialPostTargets: 50,
   pollSmtpInboxes: 52,
+  adsConversionPendingRedrive: 54,
 } as const satisfies Partial<Record<keyof typeof ScheduleJobData, number>>
 
 // Job names (the values call sites pass) that have an offset. Intersecting with
@@ -764,6 +765,56 @@ export const registerSchedules = async () => {
       name: ScheduleJobData.metaCapiHousekeeping,
       data: {
         type: ScheduleJobData.metaCapiHousekeeping,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.conversionStatsRollup,
+    { pattern: "*/5 * * * *" },
+    {
+      name: ScheduleJobData.conversionStatsRollup,
+      data: {
+        type: ScheduleJobData.conversionStatsRollup,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.conversionHousekeeping,
+    { pattern: "20 4 * * *" },
+    {
+      name: ScheduleJobData.conversionHousekeeping,
+      data: {
+        type: ScheduleJobData.conversionHousekeeping,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.conversionHistoryBackfill,
+    { pattern: "*/10 * * * *" },
+    {
+      name: ScheduleJobData.conversionHistoryBackfill,
+      data: {
+        type: ScheduleJobData.conversionHistoryBackfill,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.adsConversionPendingRedrive,
+    {
+      pattern: everyMinuteAtOffset(ScheduleJobData.adsConversionPendingRedrive),
+    },
+    {
+      name: ScheduleJobData.adsConversionPendingRedrive,
+      data: {
+        type: ScheduleJobData.adsConversionPendingRedrive,
         data: {},
       },
     },

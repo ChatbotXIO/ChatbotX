@@ -231,14 +231,10 @@ export const whatsappCapiReadinessAdapter: CapiReadinessAdapter<"whatsapp"> = {
     integrationWhatsappRepository.updateCapiTestEventCode(input, tx),
   updateDatasetIdIfNull: (input, tx) =>
     integrationWhatsappRepository.updateDatasetIdIfNull(input, tx),
-  updateCapiAccessToken: (input, tx) =>
-    integrationWhatsappRepository.updateCapiAccessToken(input, tx),
   connectCustomCapi: (input, tx) =>
     integrationWhatsappRepository.connectCustomCapi(input, tx),
   clearCapiDisconnectedAt: (input, tx) =>
     integrationWhatsappRepository.clearCapiDisconnectedAt(input, tx),
   setCapiDisconnectedAt: (input, tx) =>
     integrationWhatsappRepository.setCapiDisconnectedAt(input, tx),
-  clearCapiAccessToken: (input, tx) =>
-    integrationWhatsappRepository.clearCapiAccessToken(input, tx),
 } satisfies CapiReadinessAdapter<"whatsapp">

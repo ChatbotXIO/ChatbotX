@@ -269,7 +269,7 @@ describe.skipIf(!databaseUrl)("MetaCapiEvent repository", () => {
       const stranded = await metaCapiEventRepository.listStranded(
         {
           pendingOlderThan: new Date(now - 10 * 60 * 1000),
-          sendingOlderThan: new Date(now - 15 * 60 * 1000),
+          sendingOlderThanMs: 15 * 60 * 1000,
           limit: 5000,
         },
         tx,

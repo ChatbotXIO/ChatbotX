@@ -93,6 +93,8 @@ async function syncRetargetAudiencePages(input: {
   fallbackCountry?: string | null
 }): Promise<{ received: number; batches: number }> {
   let afterId: string | undefined
+  // The two sources page by different cursors, so the run reads from one.
+  const source = await adsConversionService.resolveRetargetSource()
   let pendingContacts: RetargetContact[] = []
   let totalReceived = 0
   let totalBatches = 0
@@ -110,6 +112,7 @@ async function syncRetargetAudiencePages(input: {
       until: input.data.until,
       afterId,
       limit: RETARGET_CONTACT_PAGE_SIZE,
+      source,
     })
 
     pendingContacts.push(

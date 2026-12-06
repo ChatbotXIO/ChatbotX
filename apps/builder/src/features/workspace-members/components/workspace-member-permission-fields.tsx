@@ -1,6 +1,6 @@
 "use client"
 
-import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
+import type { WorkspaceMemberPermissionsInput } from "@chatbotx.io/database/partials"
 import { SwitchField } from "@chatbotx.io/ui/components/form/switch-field"
 import { useTranslations } from "next-intl"
 import type { UseFormReturn } from "react-hook-form"
@@ -8,7 +8,7 @@ import { isCommunity } from "@/env"
 import { useWorkspaceMemberPermissionsCoupling } from "../hooks/use-permissions-coupling"
 
 type WorkspaceMemberPermissionFieldsProps<
-  TFieldValues extends { permissions: WorkspaceMemberPermissions },
+  TFieldValues extends { permissions: WorkspaceMemberPermissionsInput },
 > = {
   form: UseFormReturn<TFieldValues>
 }
@@ -20,7 +20,7 @@ type WorkspaceMemberPermissionFieldsProps<
  * takes `form` to drive `useWorkspaceMemberPermissionsCoupling`'s watches.
  */
 export function WorkspaceMemberPermissionFields<
-  TFieldValues extends { permissions: WorkspaceMemberPermissions },
+  TFieldValues extends { permissions: WorkspaceMemberPermissionsInput },
 >({ form }: WorkspaceMemberPermissionFieldsProps<TFieldValues>) {
   const t = useTranslations()
   const { isSuperAdmin, contactsEnabled } =
@@ -79,6 +79,30 @@ export function WorkspaceMemberPermissionFields<
             formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
             label={t("fields.permissions.ecommerce")}
             name="permissions.ecommerce"
+            required
+          />
+          <SwitchField
+            description={t("fields.permissions.triggersDescription")}
+            descriptionType="tooltip"
+            formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
+            label={t("fields.permissions.triggers")}
+            name="permissions.triggers"
+            required
+          />
+          <SwitchField
+            description={t("fields.permissions.webhooksDescription")}
+            descriptionType="tooltip"
+            formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
+            label={t("fields.permissions.webhooks")}
+            name="permissions.webhooks"
+            required
+          />
+          <SwitchField
+            description={t("fields.permissions.conversionsDescription")}
+            descriptionType="tooltip"
+            formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
+            label={t("fields.permissions.conversions")}
+            name="permissions.conversions"
             required
           />
         </>

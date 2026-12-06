@@ -325,6 +325,7 @@ describe("x-mcp outbound policy", () => {
 
     expect(outboundOperationIds).toEqual([
       "ads.publishCampaign",
+      "ads.testRule",
       "appointments.book",
       "broadcasts.resend",
       "broadcasts.resume",
@@ -337,6 +338,11 @@ describe("x-mcp outbound policy", () => {
       "contacts.triggerAutoReply",
       "conversations.enableBot",
       "conversations.threadControl",
+      "conversionEvents.resend",
+      "conversionEvents.retry",
+      "conversionEvents.send",
+      "conversionEvents.startImport",
+      "conversionEvents.testImportRow",
       "coupons.issueCoupon",
       "facebookMarketingMessages.campaigns.resume",
       "facebookMarketingMessages.campaigns.send",
@@ -360,6 +366,7 @@ describe("x-mcp outbound policy", () => {
       "metaBusinessAgent.updateConnector",
       "metaBusinessAgent.updateTool",
       "metaBusinessAgent.updateWebsite",
+      "metaCapiEvents.create",
       "miniApps.publishWhatsapp",
       "miniApps.publishWhatsappDraft",
       "miniApps.pushWhatsappDraft",

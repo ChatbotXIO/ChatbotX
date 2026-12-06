@@ -294,6 +294,7 @@ export const contactsCrudPublicRouter = {
       await contactService.updateFieldsAndCustomFields(
         { workspaceId: context.workspace.id, id: contactId },
         fields,
+        "operatorEntered",
       )
     }),
 
@@ -325,6 +326,7 @@ export const contactsCrudPublicRouter = {
       await contactService.updateFieldsAndCustomFields(
         { workspaceId: context.workspace.id, id: contactId },
         fields,
+        "operatorEntered",
       )
     }),
 

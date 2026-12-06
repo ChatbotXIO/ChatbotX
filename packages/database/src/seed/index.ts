@@ -62,6 +62,9 @@ async function main() {
         emailAndPhone: true,
         broadcast: true,
         ecommerce: true,
+        triggers: true,
+        webhooks: true,
+        conversions: true,
       },
     })
   }

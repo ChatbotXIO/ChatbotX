@@ -11,7 +11,10 @@ import { contactCustomFieldService } from "../contact-custom-field/service"
 import { contactInboxService } from "../contact-inbox/service"
 import { normalizeLanguage, normalizeStoredTimezone } from "../contact-locale"
 import { customFieldService } from "../custom-field/service"
-import { emitContactInfoChangeEvents } from "./contact-info-changes"
+import {
+  type ContactInfoProvenance,
+  emitContactInfoChangeEvents,
+} from "./contact-info-changes"
 import { type ContactAccessScope, contactService } from "./service"
 
 const contactInboxIdField = "contactInboxId"
@@ -24,6 +27,8 @@ export const updateFieldsAndCustomFields = async (
     accessScope?: ContactAccessScope
   },
   parsedInput: Record<string, string>,
+  /** Where a phone or email in `parsedInput` came from. */
+  provenance: ContactInfoProvenance,
 ) => {
   const existingContact = await contactService.findByIdOrFail({
     workspaceId: ctx.workspaceId,
@@ -106,9 +111,16 @@ export const updateFieldsAndCustomFields = async (
     return
   }
 
+  const afterCommit: Array<() => Promise<void>> = []
   const customFieldChanges = await db.transaction(async (tx) => {
     if (shouldUpdateContactFields) {
-      await contactService.update(ctx, contactFields, tx)
+      await contactService.updateWithInfo(
+        ctx,
+        contactFields,
+        provenance,
+        tx,
+        (callback) => afterCommit.push(callback),
+      )
     }
 
     if (shouldUpdateLanguage && contactInboxId && language) {
@@ -138,6 +150,10 @@ export const updateFieldsAndCustomFields = async (
       tx,
     )
   })
+
+  for (const callback of afterCommit) {
+    await callback()
+  }
 
   const hasRealChange =
     shouldUpdateContactFields ||

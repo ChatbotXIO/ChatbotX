@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm"
 import {
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -23,11 +24,13 @@ import {
   type whatsappRegistrationErrorSchema,
   whatsappRegistrationStatuses,
 } from "../partials"
+import { metaCapiSetupAuditColumns } from "../partials/meta-capi-setup"
 import {
   bigintAsString,
   sharedColumns,
   timestampConfig,
 } from "../partials/shared"
+import { userModel } from "./auth-user"
 import { flowModel } from "./flow"
 import { inboxModel } from "./inbox"
 import { workspaceModel } from "./workspace"
@@ -140,6 +143,7 @@ export const integrationWhatsappModel = pgTable(
     // Meta Events Manager "test_event_code": while set, every CAPI event for
     // this integration is routed to the dataset's Test Events view.
     capiTestEventCode: text(),
+    ...metaCapiSetupAuditColumns,
     registrationStatus: whatsappRegistrationStatus()
       .notNull()
       .default("pending_verification"),
@@ -178,6 +182,16 @@ export const integrationWhatsappModel = pgTable(
       }),
   },
   (table) => [
+    foreignKey({
+      name: "IntegrationWhatsapp_capiSettingsUpdatedById_User_id_fkey",
+      columns: [table.capiSettingsUpdatedById],
+      foreignColumns: [userModel.id],
+    })
+      .onDelete("set null")
+      .onUpdate("cascade"),
+    index("IntegrationWhatsapp_capiSettingsUpdatedById_idx")
+      .on(table.capiSettingsUpdatedById)
+      .where(sql`${table.capiSettingsUpdatedById} IS NOT NULL`),
     uniqueIndex("IntegrationWhatsapp_inboxId_key").using(
       "btree",
       table.inboxId.asc().nullsLast(),

@@ -20,6 +20,8 @@ type OptionSelectProps = {
   options: SelectOption[]
   /** Label of the empty (`""`) choice; omit when a value is always required. */
   emptyLabel?: string
+  /** Shown while no option is chosen and there is no empty choice. */
+  placeholder?: string
   ariaLabel?: string
   disabled?: boolean
   className?: string
@@ -30,6 +32,14 @@ type OptionSelectProps = {
 /** The base-ui select reserves null for "nothing", so `""` travels as this sentinel. */
 const EMPTY_VALUE = "__empty__"
 
+/** `""` is the empty choice when there is one, and "nothing chosen" (the placeholder) when there is not. */
+const selectedValue = (value: string, emptyLabel: string | undefined) => {
+  if (value !== "") {
+    return value
+  }
+  return emptyLabel ? EMPTY_VALUE : null
+}
+
 /** A single-choice select over plain `{ value, label }` options; `""` is the empty choice. */
 export function OptionSelect({
   id,
@@ -38,6 +48,7 @@ export function OptionSelect({
   onOpenChange,
   options,
   emptyLabel,
+  placeholder,
   ariaLabel,
   disabled,
   className,
@@ -56,17 +67,24 @@ export function OptionSelect({
           typeof next !== "string" || next === EMPTY_VALUE ? "" : next,
         )
       }
-      value={value === "" && emptyLabel ? EMPTY_VALUE : value}
+      value={selectedValue(value, emptyLabel)}
     >
       <SelectTrigger
         aria-label={ariaLabel}
         className={className ?? "w-full"}
         id={id}
       >
-        <SelectValue>
+        <SelectValue placeholder={placeholder}>
           {renderValue
-            ? (selected: unknown) =>
-                typeof selected === "string" ? renderValue(selected) : null
+            ? (selected: unknown) => {
+                if (typeof selected !== "string") {
+                  return null
+                }
+                // The empty choice is named by its label; the renderer only sees real values.
+                return selected === EMPTY_VALUE
+                  ? emptyLabel
+                  : renderValue(selected)
+              }
             : undefined}
         </SelectValue>
       </SelectTrigger>

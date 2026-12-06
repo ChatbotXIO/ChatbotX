@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   postponeExpiry: vi.fn(),
   loadGateway: vi.fn(),
   afterPaid: vi.fn(),
+  recordPaid: vi.fn(),
   transition: vi.fn(),
   invalidate: vi.fn(),
   findWorkspace: vi.fn(),
@@ -66,6 +67,7 @@ vi.mock("../../payment-provider/service", () => ({
 vi.mock("../../order/service", () => ({
   orderService: {
     afterPaid: (...args: unknown[]) => mocks.afterPaid(...args),
+    recordPaid: (...args: unknown[]) => mocks.recordPaid(...args),
     transition: (...args: unknown[]) => mocks.transition(...args),
   },
 }))
@@ -147,8 +149,11 @@ const paid = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
+const recorded = [{ id: "ac-1", workspaceId: "ws1" }]
+
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.recordPaid.mockResolvedValue(recorded)
   mocks.transaction.mockImplementation(
     async (callback: (client: typeof tx) => unknown) => await callback(tx),
   )
@@ -289,8 +294,14 @@ describe("orderPaymentService.handleWebhookEvent", () => {
       }),
       tx,
     )
+    // The occurrences are recorded in the payment's own transaction, then handed on.
+    expect(mocks.recordPaid).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({ id: "o1", paymentStatus: "paid" }),
+    )
     expect(mocks.afterPaid).toHaveBeenCalledWith(
       expect.objectContaining({ id: "o1", paymentStatus: "paid" }),
+      recorded,
     )
     expect(mocks.gateway.refund).not.toHaveBeenCalled()
     // Stripe takes the money on its page: an order waiting for it is captured.

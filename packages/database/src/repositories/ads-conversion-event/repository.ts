@@ -14,11 +14,12 @@ import {
   gt,
   gte,
   inArray,
-  isNull,
+  lt,
   lte,
   type SQL,
   sql,
 } from "../../client"
+import type { ConversionSource } from "../../partials/conversion-event"
 import {
   adConversationPredicate,
   anyChannelAdConversationPredicate,
@@ -28,6 +29,7 @@ import { zonedDateKey } from "../../queries/date-bucket"
 import type {
   AdsConversionCapiStatus,
   AdsConversionChannel,
+  AdsConversionEventType,
 } from "../../schema"
 import {
   adsConversionEventModel,
@@ -38,7 +40,20 @@ import {
   integrationWhatsappModel,
 } from "../../schema"
 import type { AdsConversionEventModel, ContactInboxModel } from "../../types"
+import { contactConversionRepository } from "../contact-conversion"
 import type { AdEligibleInboxChannel } from "../contact-inbox/repository"
+import {
+  conversionOrderOccurrenceRepository,
+  type OrderOccurrenceHolder,
+} from "../conversion-order-occurrence"
+import { afterKeyset, publicIdC } from "../keyset"
+import {
+  claimable,
+  leaseHeldBy,
+  leaseValues,
+  pruneTerminalWithHistory,
+  staleLease,
+} from "../send-lease"
 
 export type AdsConversionEventCreateValues = Omit<
   typeof adsConversionEventModel.$inferInsert,
@@ -52,24 +67,59 @@ export type AdsConversionEventAttribution = Pick<
   wabaId: string
 }
 
+/** A chat an ad reached, with the integration of the WhatsApp inbox it belongs to. */
+export type WhatsappInboxAttribution = AdsConversionEventAttribution & {
+  integrationId: string
+}
+
 /**
  * Messenger/Instagram attribution shape returned by
- * `findAttributionByAdReferral` — unlike WhatsApp there is no per-channel
+ * `findAttributionsByAdReferral` — unlike WhatsApp there is no per-channel
  * `wabaId`-equivalent identity column, so this is just the attributed
- * contact inbox row.
+ * contact inbox row and its integration.
  */
-export type AdReferralAttribution = Pick<ContactInboxModel, "id" | "referral">
+export type AdReferralInboxAttribution = Pick<
+  ContactInboxModel,
+  "id" | "referral"
+> & { integrationId: string }
 
 export type FindWorkspaceEventInput = {
   id: string
   workspaceId: string
 }
 
-export type UpdateCapiStatusInput = FindWorkspaceEventInput & {
-  from: Extract<AdsConversionCapiStatus, "pending">
-  to: Exclude<AdsConversionCapiStatus, "pending">
-  capiSentAt?: Date
+export type ClaimStalePendingInput = {
+  /** Pending rows last touched before this are stale. */
+  staleBefore: Date
+  /** Rows whose event time is before this are past what Meta accepts and are left to `listExpiredPending`. */
+  occurredAfter: Date
+  limit: number
 }
+
+/** The statuses of an event that has not ended: waiting for a send, or being sent. */
+const inFlightStatuses = [
+  "pending",
+  "sending",
+] as const satisfies readonly AdsConversionCapiStatus[]
+
+/** Statuses a claimed (`sending`) event can be finished into. */
+export type AdsFinishStatus = Exclude<
+  AdsConversionCapiStatus,
+  "pending" | "sending"
+>
+
+export type AdsLeaseRef = FindWorkspaceEventInput & { claimToken: string }
+
+/**
+ * Ends an event: a `sending` one under its lease (`claimToken` is required and
+ * fences the write), or a `pending` one that never got a lease (the expiry sweep).
+ */
+export type UpdateCapiStatusInput = FindWorkspaceEventInput & {
+  to: AdsFinishStatus
+  capiSentAt?: Date
+  /** Why a `failed` event did not go out: a reserved sweep marker, never raw provider text. */
+  capiError?: string
+} & ({ from: "pending" } | { from: "sending"; claimToken: string })
 
 export type CtwaConversationCountByAd = {
   adId: string | null
@@ -116,7 +166,7 @@ export type AllChannelConversationCountByDayAndAd = {
 
 export type AdsConversionEventCountByAd = {
   adId: string | null
-  eventType: "lead" | "purchase"
+  eventType: AdsConversionEventType
   count: number
   purchaseValue: string | null
   /** Only populated when the query ran with `allChannels: true`. */
@@ -126,7 +176,7 @@ export type AdsConversionEventCountByAd = {
 export type AdsConversionEventCountByDayAndAd = {
   date: string
   adId: string | null
-  eventType: "lead" | "purchase"
+  eventType: AdsConversionEventType
   count: number
   /** Only populated when the query ran with `allChannels: true`. */
   channel?: AdsConversionChannel
@@ -209,6 +259,12 @@ type DateRangeInput = {
    * until] window (already timezone-anchored by the caller) matters there.
    */
   timezone?: string
+  /**
+   * Only the rows still on their way out (`pending` or `sending`). The
+   * Conversions history holds terminal rows only, so the funnel readers add the
+   * in-flight rows from here.
+   */
+  onlyInFlight?: boolean
 }
 
 type AdConversationDateRangeInput = {
@@ -222,6 +278,29 @@ type AdConversationDateRangeInput = {
   integrationIds?: string[]
   /** See `DateRangeInput.timezone`. */
   timezone?: string
+}
+
+export type AdsConversionPendingExportInput = {
+  workspaceId: string
+  segment: "leads" | "purchases"
+  since: Date
+  until: Date
+  adId?: string | null
+  integrationWhatsappId?: string
+  channel?: AdsConversionChannel
+  integrationMessengerId?: string
+  integrationInstagramId?: string
+  /** Last row of the previous page (`id` is the public `ac_…` id). */
+  after?: { occurredAt: Date; id: string }
+  limit: number
+}
+
+export type AdsConversionPruneInput = {
+  /** Terminal rows that ended before this are deletable. */
+  updatedBefore: Date
+  /** Rows that occurred before this are past the raw retention: no history is kept for them. */
+  retentionBefore: Date
+  limit: number
 }
 
 type ExportSegmentInput = DateRangeInput & {
@@ -303,7 +382,7 @@ function getConflictTarget(
 type AdReferralChannel = Extract<AdEligibleInboxChannel, AdReferralChannelType>
 
 // Table each ad-referral channel's integration row lives in — shared by
-// `adIntegrationScope` and `findAttributionByAdReferral` so both drive their
+// `adIntegrationScope` and `findAttributionsByAdReferral` so both drive their
 // table choice off the same one map entry per channel. A map of FACTORY
 // functions (not a module-scope object of table references), same reasoning
 // as `conflictTargetFactoryByChannel` above: dereferencing
@@ -480,6 +559,9 @@ const dateRangeEventFilters = (input: DateRangeInput) => {
         )
       : undefined,
     eventIntegrationIdsFilter(input),
+    input.onlyInFlight
+      ? inArray(adsConversionEventModel.capiStatus, inFlightStatuses)
+      : undefined,
   ]
 }
 
@@ -488,6 +570,86 @@ export const adsConversionEventRepository = {
     values: AdsConversionEventCreateValues,
     tx: DatabaseClient = db,
   ): Promise<AdsConversionEventModel | null> {
+    return (await this.insertIgnoreDuplicateOrAlreadySent(values, tx)).inserted
+  },
+
+  /**
+   * `insertIgnoreDuplicate` for many events of ONE destination (one channel) in
+   * one statement, with their per-contact summary rows in a second: the query
+   * count does not grow with the rows. For events that carry no order (tag,
+   * keyword, reply and template occurrences), so they take no `oncePerOrder`
+   * ledger. Returns the rows that were new, in no particular order.
+   */
+  async insertManyIgnoreDuplicate(
+    values: AdsConversionEventCreateValues[],
+    tx: DatabaseClient = db,
+  ): Promise<AdsConversionEventModel[]> {
+    const [first] = values
+    if (!first) {
+      return []
+    }
+    const channel = first.channel ?? DEFAULT_ADS_CONVERSION_CHANNEL
+    const conflict = getConflictTarget(channel)
+    if (!conflict) {
+      throw new Error(
+        `insertManyIgnoreDuplicate: no dedup unique index for channel "${channel}"`,
+      )
+    }
+    if (
+      values.some(
+        (row) =>
+          (row.channel ?? DEFAULT_ADS_CONVERSION_CHANNEL) !== channel ||
+          row.storeOrderId,
+      )
+    ) {
+      throw new Error(
+        "insertManyIgnoreDuplicate takes events of one channel and no order",
+      )
+    }
+
+    // One lock order for every writer: two batches that overlap in opposite
+    // order would otherwise wait on each other's speculative index entries.
+    const ordered = [...values].sort((a, b) =>
+      a.sourceEventId < b.sourceEventId
+        ? -1
+        : Number(a.sourceEventId > b.sourceEventId),
+    )
+    const insert = async (client: DatabaseClient) => {
+      const rows = await client
+        .insert(adsConversionEventModel)
+        .values(ordered)
+        .onConflictDoNothing({
+          target: conflict.target,
+          where: conflict.where,
+        })
+        .returning()
+      await contactConversionRepository.recordAdsEventsByIds(
+        rows.map((row) => row.id),
+        client,
+      )
+      return rows
+    }
+
+    return tx === db ? await db.transaction(insert) : await insert(tx)
+  },
+
+  /**
+   * `insertIgnoreDuplicate` for an event that may take the `oncePerOrder` ledger
+   * (`occurrence`): the ledger row is written in the same transaction as the event.
+   * When the order's occurrence is already held (by any way of sending) the event
+   * is taken back out, never having been visible, and the holder is returned.
+   */
+  async insertIgnoreDuplicateOrAlreadySent(
+    values: AdsConversionEventCreateValues,
+    tx: DatabaseClient = db,
+    occurrence?: {
+      metaResourceId: string
+      source: ConversionSource
+    },
+  ): Promise<{
+    inserted: AdsConversionEventModel | null
+    alreadySent?: OrderOccurrenceHolder
+  }> {
     // `channel` has a DB default ("whatsapp"), which makes it optional on
     // the insert type — but the conflict target must be picked at the JS
     // layer, so an omitted value here falls back to that same default
@@ -501,16 +663,48 @@ export const adsConversionEventRepository = {
       )
     }
 
-    const [row] = await tx
-      .insert(adsConversionEventModel)
-      .values(values)
-      .onConflictDoNothing({
-        target: conflict.target,
-        where: conflict.where,
-      })
-      .returning()
+    // The row and its per-contact summary row (`ContactConversion`, which the
+    // lifetime contact filters read) are written together: one transaction,
+    // joined when the caller already has one.
+    const insert = async (client: DatabaseClient) => {
+      const [row] = await client
+        .insert(adsConversionEventModel)
+        .values(values)
+        .onConflictDoNothing({
+          target: conflict.target,
+          where: conflict.where,
+        })
+        .returning()
+      if (row && occurrence && row.storeOrderId) {
+        const claim = {
+          workspaceId: row.workspaceId,
+          channel: row.channel,
+          metaResourceId: occurrence.metaResourceId,
+          orderId: row.storeOrderId,
+          eventType: row.eventType,
+          source: occurrence.source,
+          originStore: "adsConversion" as const,
+          originId: row.id,
+        }
+        const refused = await conversionOrderOccurrenceRepository.admit(
+          [claim],
+          client,
+        )
+        const holder = refused.get(claim)
+        if (holder) {
+          await client
+            .delete(adsConversionEventModel)
+            .where(eq(adsConversionEventModel.id, row.id))
+          return { inserted: null, alreadySent: holder }
+        }
+      }
+      if (row) {
+        await contactConversionRepository.recordAdsEventsByIds([row.id], client)
+      }
+      return { inserted: row ?? null }
+    }
 
-    return row ?? null
+    return tx === db ? await db.transaction(insert) : await insert(tx)
   },
 
   /**
@@ -607,114 +801,94 @@ export const adsConversionEventRepository = {
     return row ?? null
   },
 
-  async findAttributionByContactInbox(
+  /**
+   * The WhatsApp ad attribution of each of `contactInboxIds` that has a click
+   * id, in ONE query for any number of chats: the chat, its referral and the
+   * WABA and integration of the inbox it belongs to. A chat the integration
+   * does not own, or that no ad reached, has no row.
+   */
+  async findAttributionsByContactInboxes(
     input: {
       workspaceId: string
-      integrationWhatsappId: string
-      contactInboxId: string
+      contactInboxIds: string[]
     },
     tx: DatabaseClient = db,
-  ): Promise<AdsConversionEventAttribution | null> {
-    const [row] = await tx
+  ): Promise<WhatsappInboxAttribution[]> {
+    if (input.contactInboxIds.length === 0) {
+      return []
+    }
+    return await tx
       .select({
         id: contactInboxModel.id,
         referral: contactInboxModel.referral,
         wabaId: integrationWhatsappModel.wabaId,
+        integrationId: integrationWhatsappModel.id,
       })
       .from(contactInboxModel)
       .innerJoin(
         integrationWhatsappModel,
         and(
           eq(contactInboxModel.inboxId, integrationWhatsappModel.inboxId),
-          eq(integrationWhatsappModel.id, input.integrationWhatsappId),
           eq(integrationWhatsappModel.workspaceId, input.workspaceId),
         ),
       )
       .where(
         and(
-          eq(contactInboxModel.id, input.contactInboxId),
+          inArray(contactInboxModel.id, input.contactInboxIds),
           sql`${contactInboxModel.referral}->>'ctwaClid' IS NOT NULL`,
         ),
       )
-      .limit(1)
-
-    return row ?? null
   },
 
   /**
-   * Messenger/Instagram counterpart to `findAttributionByContactInbox`: there
+   * Messenger/Instagram counterpart to `findAttributionsByContactInboxes`: there
    * is no `ctwaClid` equivalent for CTM/CTID (see plan "Key verified facts"),
    * so attribution keys on the ad-referral fields Meta actually sends
    * (`referral.adId` + `referral.source === "ADS"`, SHORTLINK/ig.me traffic
-   * excluded) instead of a click id.
+   * excluded) instead of a click id. One query for any number of chats of the
+   * channel; each row carries the integration of its inbox.
    */
-  async findAttributionByAdReferral(
+  async findAttributionsByAdReferral(
     input: {
       workspaceId: string
       channel: Extract<AdsConversionChannel, AdReferralChannelType>
-      integrationMessengerId?: string
-      integrationInstagramId?: string
-      contactInboxId: string
+      contactInboxIds: string[]
     },
     tx: DatabaseClient = db,
-  ): Promise<AdReferralAttribution | null> {
-    const integrationId = adReferralIntegrationId(input)
-    if (!integrationId) {
-      return null
+  ): Promise<AdReferralInboxAttribution[]> {
+    if (input.contactInboxIds.length === 0) {
+      return []
     }
-
-    const adReferralFilter = and(
-      eq(contactInboxModel.id, input.contactInboxId),
-      // Channel guard: an IntegrationMessenger and IntegrationInstagram row
-      // may reference the same inboxId, so the integration join alone can't
-      // stop an instagram contact inbox from being attributed by a messenger
-      // rule (or vice versa) — that would insert the conversion event under
-      // the wrong channel. The aggregate count queries carry the same guard.
-      eq(contactInboxModel.channel, input.channel),
-      adConversationPredicate(input.channel),
-    )
-    const selection = {
-      id: contactInboxModel.id,
-      referral: contactInboxModel.referral,
-    }
-    // Same channel→table map `adIntegrationScope` above drives its EXISTS
-    // choice from — one map entry, not a per-channel query block.
+    // Same channel->table map `adIntegrationScope` above drives its EXISTS
+    // choice from: one map entry, not a per-channel query block.
     const model = adReferralIntegrationModel(input.channel)
 
-    const [row] = await tx
-      .select(selection)
+    return await tx
+      .select({
+        id: contactInboxModel.id,
+        referral: contactInboxModel.referral,
+        integrationId: model.id,
+      })
       .from(contactInboxModel)
       .innerJoin(
         model,
         and(
           eq(contactInboxModel.inboxId, model.inboxId),
-          eq(model.id, integrationId),
           eq(model.workspaceId, input.workspaceId),
         ),
       )
-      .where(adReferralFilter)
-      .limit(1)
-
-    return row ?? null
-  },
-
-  listPendingCapi(
-    workspaceId?: string,
-    tx: DatabaseClient = db,
-  ): Promise<AdsConversionEventModel[]> {
-    const filters = [
-      eq(adsConversionEventModel.capiStatus, "pending"),
-      isNull(adsConversionEventModel.capiSentAt),
-      workspaceId
-        ? eq(adsConversionEventModel.workspaceId, workspaceId)
-        : undefined,
-    ].filter((filter) => filter !== undefined)
-
-    return tx
-      .select()
-      .from(adsConversionEventModel)
-      .where(and(...filters))
-      .orderBy(asc(adsConversionEventModel.occurredAt))
+      .where(
+        and(
+          inArray(contactInboxModel.id, input.contactInboxIds),
+          // Channel guard: an IntegrationMessenger and IntegrationInstagram row
+          // may reference the same inboxId, so the integration join alone can't
+          // stop an instagram contact inbox from being attributed by a messenger
+          // rule (or vice versa) — that would insert the conversion event under
+          // the wrong channel. The aggregate count queries carry the same guard.
+          eq(contactInboxModel.channel, input.channel),
+          adConversationPredicate(input.channel),
+        ),
+      )
   },
 
   async findWorkspaceEvent(
@@ -735,6 +909,151 @@ export const adsConversionEventRepository = {
     return row ?? null
   },
 
+  /**
+   * Claims up to `limit` stale `pending` rows for a redrive: one statement
+   * selects them `FOR UPDATE SKIP LOCKED` (concurrent sweepers take disjoint
+   * rows) and moves their `updatedAt` to now, so the claim is also the lease,
+   * and a row whose job is alive or whose enqueue fails is not claimed again
+   * until it is stale once more. Commit before enqueueing. The oldest rows go
+   * first; rows older than `occurredAfter` are never claimed.
+   */
+  async claimStalePending(
+    input: ClaimStalePendingInput,
+    tx: DatabaseClient = db,
+  ): Promise<Pick<AdsConversionEventModel, "id" | "workspaceId">[]> {
+    const stale = tx
+      .select({ id: adsConversionEventModel.id })
+      .from(adsConversionEventModel)
+      .where(
+        and(
+          eq(adsConversionEventModel.capiStatus, "pending"),
+          lt(adsConversionEventModel.updatedAt, input.staleBefore),
+          gt(adsConversionEventModel.occurredAt, input.occurredAfter),
+        ),
+      )
+      .orderBy(asc(adsConversionEventModel.updatedAt))
+      .limit(input.limit)
+      .for("update", { skipLocked: true })
+
+    return await tx
+      .update(adsConversionEventModel)
+      .set({ updatedAt: new Date() })
+      .where(
+        and(
+          eq(adsConversionEventModel.capiStatus, "pending"),
+          inArray(adsConversionEventModel.id, stale),
+        ),
+      )
+      .returning({
+        id: adsConversionEventModel.id,
+        workspaceId: adsConversionEventModel.workspaceId,
+      })
+  },
+
+  /**
+   * Up to `limit` `pending` rows whose event time is before `occurredBefore`
+   * (past the window Meta accepts), oldest first. They never get a send that
+   * Meta would take, so the caller ends them. Reads the pending partial index.
+   */
+  async listExpiredPending(
+    input: { occurredBefore: Date; limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<Pick<AdsConversionEventModel, "id" | "workspaceId">[]> {
+    return await tx
+      .select({
+        id: adsConversionEventModel.id,
+        workspaceId: adsConversionEventModel.workspaceId,
+      })
+      .from(adsConversionEventModel)
+      .where(
+        and(
+          eq(adsConversionEventModel.capiStatus, "pending"),
+          lt(adsConversionEventModel.occurredAt, input.occurredBefore),
+        ),
+      )
+      .orderBy(asc(adsConversionEventModel.occurredAt))
+      .limit(input.limit)
+  },
+
+  /**
+   * The contacts behind the leads or purchases that are still `pending` (the
+   * history holds terminal rows only), oldest event first by `(occurredAt,
+   * 'ac_' || id)`: the order of the history export, so the two pages merge. Reads
+   * the pending partial index; the filters are the export's own.
+   */
+  async listPendingExportRows(
+    input: AdsConversionPendingExportInput,
+    tx: DatabaseClient = db,
+  ): Promise<Array<AdsConversionExportRow & { id: string; channel: string }>> {
+    const event = adsConversionEventModel
+    const publicId = publicIdC(sql`'ac_' || ${event.id}::text`)
+    const after = input.after
+    return await tx
+      .select({
+        id: event.id,
+        contactId: contactModel.id,
+        contactName: contactModel.fullName,
+        phoneNumber: contactModel.phoneNumber,
+        email: contactModel.email,
+        adId: event.adId,
+        occurredAt: event.occurredAt,
+        channel: event.channel,
+      })
+      .from(event)
+      .innerJoin(
+        contactInboxModel,
+        eq(contactInboxModel.id, event.contactInboxId),
+      )
+      .innerJoin(contactModel, eq(contactModel.id, contactInboxModel.contactId))
+      .where(
+        and(
+          buildCtwaSegmentPredicate({
+            segment: input.segment,
+            adId: input.adId,
+            since: input.since,
+            until: input.until,
+            workspaceId: input.workspaceId,
+            integrationWhatsappId: input.integrationWhatsappId,
+            channel: input.channel,
+            integrationMessengerId: input.integrationMessengerId,
+            integrationInstagramId: input.integrationInstagramId,
+          }),
+          inArray(event.capiStatus, inFlightStatuses),
+          after
+            ? afterKeyset({
+                occurredAt: event.occurredAt,
+                after,
+                idAfter: sql`${publicId} > ${after.id}::text COLLATE "C"`,
+                direction: "oldestFirst",
+              })
+            : undefined,
+        ),
+      )
+      .orderBy(asc(event.occurredAt), sql`${publicId} ASC`)
+      .limit(input.limit)
+  },
+
+  /**
+   * Deletes up to `limit` terminal rows that ended before `updatedBefore`, oldest
+   * first, in one statement: the batch is locked `FOR UPDATE SKIP LOCKED`, so
+   * concurrent prunes take disjoint rows. A row goes only when its history row
+   * exists (the guard is in the same statement) or when it is older than the
+   * raw retention, which history never keeps. Reads the
+   * `AdsConversionEvent_terminal_updatedAt_idx` partial index. Returns the count.
+   */
+  async pruneTerminal(
+    input: AdsConversionPruneInput,
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    return await pruneTerminalWithHistory(tx, {
+      table: adsConversionEventModel,
+      originStore: "adsConversion",
+      updatedBefore: input.updatedBefore,
+      retentionBefore: input.retentionBefore,
+      limit: input.limit,
+    })
+  },
+
   async updateCapiStatus(
     input: UpdateCapiStatusInput,
     tx: DatabaseClient = db,
@@ -744,17 +1063,89 @@ export const adsConversionEventRepository = {
       .set({
         capiStatus: input.to,
         capiSentAt: input.capiSentAt,
+        capiError: input.capiError ?? null,
+        ...leaseValues.finish,
       })
       .where(
         and(
           eq(adsConversionEventModel.id, input.id),
           eq(adsConversionEventModel.workspaceId, input.workspaceId),
           eq(adsConversionEventModel.capiStatus, input.from),
+          input.from === "sending"
+            ? eq(adsConversionEventModel.claimToken, input.claimToken)
+            : undefined,
         ),
       )
       .returning()
 
     return row ?? null
+  },
+
+  /**
+   * Takes the send lease: only a `pending` row, so a duplicate delivery of the
+   * job, a redriven copy or a concurrent sweeper claims nothing while another
+   * worker holds it. Returns the claimed row.
+   */
+  async claimForSending(
+    input: AdsLeaseRef,
+    tx: DatabaseClient = db,
+  ): Promise<AdsConversionEventModel | null> {
+    const [row] = await tx
+      .update(adsConversionEventModel)
+      .set(leaseValues.claim(input.claimToken))
+      .where(claimable(adsConversionEventModel, input))
+      .returning()
+
+    return row ?? null
+  },
+
+  /**
+   * Stamps the moment the request to Meta is about to start, under the lease,
+   * with the database clock. False when the lease is lost: nothing is sent then.
+   */
+  async markSendStarted(
+    input: AdsLeaseRef,
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .update(adsConversionEventModel)
+      .set(leaseValues.markStarted(adsConversionEventModel))
+      .where(leaseHeldBy(adsConversionEventModel, input))
+      .returning({ id: adsConversionEventModel.id })
+
+    return row !== undefined
+  },
+
+  /**
+   * Gives the lease back (`sending` -> `pending`) after a failure that left no
+   * doubt about the outcome, so the job's retry can claim the event again. With
+   * `onlyUnstarted` only a lease whose request never started moves: the stale
+   * sweep's way of recovering a crashed worker that cannot have reached Meta.
+   */
+  async releaseClaim(
+    input: AdsLeaseRef & { onlyUnstarted?: boolean },
+    tx: DatabaseClient = db,
+  ): Promise<AdsConversionEventModel | null> {
+    const [row] = await tx
+      .update(adsConversionEventModel)
+      .set(leaseValues.release)
+      .where(leaseHeldBy(adsConversionEventModel, input, input))
+      .returning()
+
+    return row ?? null
+  },
+
+  /** Up to `limit` `sending` rows claimed longer ago than `olderThanMs` (database clock), oldest first. Reads the sending partial index. */
+  async listStaleSending(
+    input: { olderThanMs: number; limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<AdsConversionEventModel[]> {
+    return await tx
+      .select()
+      .from(adsConversionEventModel)
+      .where(staleLease(adsConversionEventModel, input.olderThanMs))
+      .orderBy(asc(adsConversionEventModel.claimedAt))
+      .limit(input.limit)
   },
 
   async countCtwaConversationsByAd(

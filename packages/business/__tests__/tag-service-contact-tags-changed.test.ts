@@ -121,9 +121,8 @@ vi.mock("../src/tag/sync.service", () => ({
 }))
 vi.mock("../src/ads-conversion/service", () => ({
   adsConversionService: {
-    enqueueTagAppliedEvaluationsBulk: vi.fn(async () => undefined),
-    enqueueTagAppliedEvaluationsForInbox: vi.fn(async () => undefined),
-    isEligibleChannel: () => false,
+    recordRuleOccurrences: vi.fn(async () => []),
+    enqueuePendingConversionEvents: vi.fn(async () => undefined),
   },
 }))
 

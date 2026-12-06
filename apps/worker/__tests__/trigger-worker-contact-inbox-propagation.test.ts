@@ -11,6 +11,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 type TriggerWorkerJob = {
+  timestamp: number
+  opts: { delay?: number }
   data: {
     type: string
     data: {
@@ -158,6 +160,8 @@ const runTriggerJob = async (
     throw new Error("Trigger worker processor was not captured")
   }
   await state.processor({
+    timestamp: 0,
+    opts: {},
     data: {
       type: "evaluateTriggers",
       data: {
