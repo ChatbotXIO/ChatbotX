@@ -87,6 +87,7 @@ class InboxService extends BaseService {
     integrationTelegram: true,
     integrationSmtp: true,
     integrationTiktok: true,
+    integrationVoice: true,
   }
 
   /**

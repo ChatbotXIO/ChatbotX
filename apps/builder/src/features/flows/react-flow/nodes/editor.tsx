@@ -2,10 +2,12 @@ import type { FlowNode, NodeType, StepType } from "@chatbotx.io/flow-config"
 import {
   buttonStepDefaultFn,
   buttonTypes,
+  CHANNEL_FLOW_POLICIES,
   channelOffersQuickReplies,
   disabledCopyActionTypes,
+  getChannelFlowPolicy,
+  getQuickReplyCountLimit,
   hiddenActionsStepTypes,
-  MAX_QUICK_REPLIES,
   stepTypes,
   upgradeNodeSteps,
 } from "@chatbotx.io/flow-config"
@@ -109,6 +111,9 @@ const NodeEditorQuickReplies = ({ nodeId }: { nodeId: string }) => {
   // Zalo OA and Zalo personal hide the add button; quick replies already on
   // the node stay listed so they can be removed.
   const channel = useWatch({ control, name: "beforeStep.channel" })
+  const maxQuickReplies = getQuickReplyCountLimit(
+    getChannelFlowPolicy(channel) ?? CHANNEL_FLOW_POLICIES.omnichannel,
+  )
 
   const {
     fields: quickReplies,
@@ -150,7 +155,7 @@ const NodeEditorQuickReplies = ({ nodeId }: { nodeId: string }) => {
         </SortableContent>
       </Sortable>
       {channelOffersQuickReplies(channel) &&
-        (quickReplies.length < MAX_QUICK_REPLIES ? (
+        (quickReplies.length < maxQuickReplies ? (
           <Button
             onClick={() =>
               appendQuickReply(
@@ -167,7 +172,7 @@ const NodeEditorQuickReplies = ({ nodeId }: { nodeId: string }) => {
           </Button>
         ) : (
           <p className="text-muted-foreground text-sm">
-            {t("flows.quickReplies.limitReached", { max: MAX_QUICK_REPLIES })}
+            {t("flows.quickReplies.limitReached", { max: maxQuickReplies })}
           </p>
         ))}
       {quickReplies.length > 0 && <QuickReplySettingsDialog />}

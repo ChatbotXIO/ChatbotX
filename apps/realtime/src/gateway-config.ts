@@ -38,6 +38,8 @@ const gatewayEnv = (runtimeEnv: NodeJS.ProcessEnv) =>
         .default(1000),
       REALTIME_SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).default(5000),
       NEXT_PUBLIC_BUILDER_URL: z.url(),
+      // Read by `@chatbotx.io/redis` cacheConnections (the AudioCodes link).
+      REDIS_CACHE_URL: z.url().optional(),
       REDIS_REALTIME_URL: z.url().optional(),
       REDIS_URL: z.url(),
     },

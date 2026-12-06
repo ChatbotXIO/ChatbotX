@@ -2,7 +2,10 @@ import { channelTypes } from "@chatbotx.io/database/partials"
 import { stepTypes } from "@chatbotx.io/flow-config"
 import { describe, expect, it } from "vitest"
 import type { MenuData, MenuItem, TranslationFn } from "../../types"
-import { sendMessageEditorMenus } from "../menu"
+import {
+  sendMessageEditorMenus,
+  sendMessageEditorMenusWithButton,
+} from "../menu"
 import { integrationMenus } from "../menus/integration-menu"
 
 // next-intl's translation fn — pass the key straight through so menu labels
@@ -361,5 +364,42 @@ describe("sendMessageEditorMenus — catalog entry", () => {
     expect(labels.indexOf(CATALOG_LABEL)).toBe(
       labels.indexOf("flows.actions.whatsappFlow") + 1,
     )
+  })
+})
+
+describe("sendMessageEditorMenus voice", () => {
+  it("voice send-message menu offers only sendText, getUserData, actions", () => {
+    const labels = sendMessageEditorMenus(
+      t,
+      buildMenuData(channelTypes.enum.voice),
+    ).map((item) => item.label)
+    expect(labels).toEqual([
+      "flows.actions.sendText",
+      "flows.actions.getUserData",
+      "flows.actions.actions",
+    ])
+  })
+})
+
+describe("voice menu extras", () => {
+  it("voice getUserData item starts with no Skip label", () => {
+    const item = sendMessageEditorMenus(
+      t,
+      buildMenuData(channelTypes.enum.voice),
+    ).find((i) => i.label === "flows.actions.getUserData")
+    expect(item?.props).toEqual({ skipButtonLabel: "" })
+  })
+
+  it("button next-step actions are Voice-only on voice", () => {
+    const groups = sendMessageEditorMenusWithButton(t, "voice")
+    expect(groups.some((g) => g.label === "flows.actions.voice")).toBe(true)
+    expect(groups.some((g) => g.label === "flows.actions.messenger")).toBe(
+      false,
+    )
+    expect(
+      sendMessageEditorMenusWithButton(t, "messenger").some(
+        (g) => g.label === "flows.actions.voice",
+      ),
+    ).toBe(false)
   })
 })

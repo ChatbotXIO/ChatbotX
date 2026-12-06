@@ -663,6 +663,38 @@ describe("sendFlowStep", () => {
     expect(mockSendFlowStepToChannel).toHaveBeenCalledTimes(1)
   })
 
+  test("passes Get User Data's stepQuestion mark through to the channel send", async () => {
+    mockFindContactInbox.mockResolvedValue({
+      ...fakeContactInbox,
+      channel: "whatsapp",
+    })
+    const step = {
+      id: "step-question",
+      nodeId: "node-question",
+      stepType: "sendText",
+      text: "What is your number?",
+      buttons: [],
+    } as unknown as SendFlowStepData["step"]
+
+    await sendFlowStep({
+      ...baseParams,
+      step,
+      stepQuestion: true,
+      precedesStepQuestion: true,
+    })
+    expect(mockSendFlowStepToChannel).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        stepQuestion: true,
+        precedesStepQuestion: true,
+      }),
+    )
+
+    await sendFlowStep({ ...baseParams, step })
+    expect(mockSendFlowStepToChannel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ stepQuestion: undefined }),
+    )
+  })
+
   test("marks a sendViewCatalog message with its resolved footer so the inbox can show the catalog button", async () => {
     mockFindContactInbox.mockResolvedValue({
       ...fakeContactInbox,
@@ -1013,6 +1045,43 @@ describe("sendFlowStep", () => {
         expect.objectContaining({ silent: true }),
       )
     })
+  })
+
+  test("VoiceCallEndedError settles silently", async () => {
+    const { VoiceCallEndedError } = await import("@chatbotx.io/sdk")
+    mockSendFlowStepToChannel.mockRejectedValueOnce(new VoiceCallEndedError())
+
+    await sendFlowStep({
+      ...baseParams,
+      trackingContext: {
+        aiProvider: "none",
+        conversationId: "conv-1",
+        messageId: "trigger-1",
+        responseType: "flow",
+        startTime: Date.now(),
+        triggerType: "bot_response_default_reply_flow_no_ai_agent",
+        workspaceId: "ws-1",
+      },
+    } as never)
+
+    // The caller hung up: not a failed send — no `message:failed` (so no
+    // provider Error Log), no fallback analytics, the row is removed once.
+    expect(mockEmit).not.toHaveBeenCalledWith(
+      "message:failed",
+      expect.anything(),
+    )
+    expect(mockEmit).not.toHaveBeenCalledWith(
+      "analytics:dashboard",
+      expect.anything(),
+    )
+    expect(mockLogProviderErrorForChannel).not.toHaveBeenCalled()
+    expect(mockSettleFailedOutgoingMessage).toHaveBeenCalledTimes(1)
+    expect(mockSettleFailedOutgoingMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.objectContaining({ id: "msg-created" }),
+        willRetry: false,
+      }),
+    )
   })
 
   test("stamps a flow step sent from the inbox as sentFromInbox", async () => {

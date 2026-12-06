@@ -109,6 +109,16 @@ describe("sendFlowMessage", () => {
     })
   })
 
+  test("passes on that a Get User Data question follows in the node", async () => {
+    await sendFlowMessage({ ...makeProps(), precedesStepQuestion: true })
+    expect(mocks.chatQueueAdd).toHaveBeenCalledWith(
+      "sendFlowMessage",
+      expect.objectContaining({
+        data: expect.objectContaining({ precedesStepQuestion: true }),
+      }),
+    )
+  })
+
   test("forwards the inbox sender to the flow step job", async () => {
     await sendFlowMessage({ ...makeProps(), sentByUserId: "user-1" })
 

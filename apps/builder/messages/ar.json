@@ -1412,6 +1412,56 @@
         "duplicate": "تحديد مكرر"
       },
       "progressLabel": "التقدم"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "أدخل Account SID وAuth Token من Twilio Console، ثم اختر الأرقام المراد ربطها. يصبح كل رقم صندوق وارد Voice مستقلًا.",
+      "loadNumbers": "تحميل الأرقام",
+      "numbersLabel": "أرقام الهاتف",
+      "noNumbers": "لم يتم العثور على أرقام هاتف في حساب Twilio هذا.",
+      "alreadyConnected": "مرتبط بالفعل",
+      "notVoiceCapable": "لا يمكن لهذا الرقم استقبال المكالمات.",
+      "inUseWarning": "يستخدمه حاليًا {url}. الربط يستبدله، وفك الربط يستعيده.",
+      "defaultReplyNote": "تشغّل المكالمات مسار الرد الافتراضي (الإعدادات ← عام). أنشئه باستخدام قناة Voice.",
+      "authFailed": "رفض Twilio قيمة Account SID أو Auth Token.",
+      "channelHidden": "Voice غير متاح لمساحة العمل هذه.",
+      "phoneNumber": "رقم الهاتف",
+      "done": "تم",
+      "status": {
+        "connected": "مرتبط",
+        "duplicated": "مرتبط بالفعل",
+        "failed": "فشل"
+      },
+      "trunkNotSupported": "يتم توجيه هذا الرقم عبر SIP trunk. افصله عن الـ trunk في Twilio لربطه.",
+      "reason": {
+        "notFound": "لم يتم العثور على الرقم في حساب Twilio هذا.",
+        "notVoiceCapable": "لا يمكن لهذا الرقم استقبال المكالمات.",
+        "trunkAttached": "موجّه عبر SIP trunk. افصله عن الـ trunk في Twilio أولًا.",
+        "duplicated": "مرتبط بالفعل في مساحة العمل هذه أو في مساحة أخرى.",
+        "unknown": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+      },
+      "providerLabel": "المزوّد",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "أدخل أرقام الهاتف التي يتصل بها المتصلون (أرقام LiveHub الموجّهة إلى البوت) بالصيغة الدولية. يصبح كل رقم صندوق وارد Voice مستقلاً.",
+      "phoneNumbersLabel": "أرقام الهاتف",
+      "addNumber": "إضافة رقم",
+      "removeNumber": "إزالة الرقم",
+      "invalidPhoneNumber": "استخدم الصيغة الدولية، مثل +15551234567.",
+      "botUrlLabel": "عنوان URL للبوت",
+      "tokenLabel": "رمز الأمان",
+      "tokenShownOnce": "انسخ هذا الرمز الآن. يُعرض مرة واحدة فقط ولا يمكن قراءته مرة أخرى.",
+      "tokenPrefixInfo": "يبدأ الرمز الحالي بـ {prefix}",
+      "tokenRegenerated": "تم إنشاء رمز جديد.",
+      "regenerateTitle": "إعادة إنشاء الرمز؟",
+      "regenerateWarning": "يتوقف الرمز الحالي عن العمل فوراً. حدّثه في LiveHub وإلا ستفشل المكالمات.",
+      "endpointTitle": "اتصال LiveHub",
+      "stepsTitle": "إعداد LiveHub",
+      "liveHubStep1": "افتح Bot connections واختر Add.",
+      "liveHubStep2": "اختر \"AudioCodes Bot API\" ثم وضع HTTP.",
+      "liveHubStep3": "الصق عنوان URL للبوت ورمز الأمان من الأعلى.",
+      "liveHubStep4": "وجّه أرقامك إلى هذا البوت. لا يحتاج DTMF إلى أي إعداد."
     }
   },
   "workspace": {
@@ -3302,6 +3352,10 @@
       "setMessengerUserPersistentMenu": "تعيين القائمة الدائمة للمستخدم",
       "enableMessengerComposer": "تفعيل محرر الرسائل في Messenger",
       "disableMessengerComposer": "تعطيل محرر الرسائل في Messenger",
+      "voice": "الصوت",
+      "voiceHangUp": "إنهاء المكالمة",
+      "voiceTransferCall": "تحويل المكالمة",
+      "voiceTransferCallHint": "يتم تحويل المكالمة إلى هذا الرقم. لا يُنطق أي شيء بعد هذا الإجراء في المكالمة.",
       "setMessengerPersona": "تعيين الشخصية",
       "updateMessengerContactData": "تحديث بيانات جهة الاتصال",
       "sendAudio": "إرسال ملف صوتي",
@@ -3752,6 +3806,9 @@
         "inboxMismatch": "ينتمي هذا المنشور إلى صندوق وارد آخر"
       },
       "noMatch": "لا توجد منشورات تطابق بحثك."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4839,6 +4896,7 @@
     },
     "savedReplyTextOrImageRequired": "أضف نصًا أو صورة واحدة على الأقل",
     "imagesNotSupportedOnChannel": "لا يمكن لـ {channel} إرسال الصور في هذه المحادثة",
+    "voiceComposerDisabled": "لا يمكنك إرسال رسائل أثناء مكالمة هاتفية.",
     "tooManyImagesOnChannel": "يمكن لـ {channel} إرسال {max} صورة كحد أقصى في هذه المحادثة",
     "savedReplyImagesRemoved": "تمت إزالة الصور التي لا يمكن إرسالها هنا",
     "onlyImagesAllowed": "يمكن إضافة الصور فقط",

@@ -105,6 +105,7 @@ export const MESSAGING_WINDOW_POLICY: Record<
   telegram: null,
   threads: null,
   line: null,
+  voice: null,
 }
 
 /** `directConversation()`: a chat thread, not a comment thread (email counts as chat). */

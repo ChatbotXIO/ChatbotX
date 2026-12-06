@@ -412,6 +412,12 @@ describe("POST /v1/conversations/{conversationId}/appointment-booking-link", () 
     "POST",
     "/v1/conversations/{conversationId}/appointment-booking-link",
   )
+
+  test("declares the voice refusal (send=true into a call)", () => {
+    expect(procedure.errors).toMatchObject({
+      VOICE_SEND_NOT_SUPPORTED: { status: 422 },
+    })
+  })
   const conversation = { id: "conv-1", contactId: "contact-1" }
   const contactInbox = { id: "ci-1", inboxId: "inbox-1" }
   const link = {

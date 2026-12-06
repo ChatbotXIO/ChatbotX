@@ -1248,6 +1248,56 @@
         "duplicate": "Dubbelt val"
       },
       "progressLabel": "Förlopp"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Ange Account SID och Auth Token från din Twilio Console och välj sedan numren som ska anslutas. Varje nummer blir en egen Voice-inkorg.",
+      "loadNumbers": "Läs in nummer",
+      "numbersLabel": "Telefonnummer",
+      "noNumbers": "Inga telefonnummer hittades på detta Twilio-konto.",
+      "alreadyConnected": "Redan anslutet",
+      "notVoiceCapable": "Det här numret kan inte ta emot samtal.",
+      "inUseWarning": "Används för närvarande av {url}. Anslutning ersätter det; frånkoppling återställer det.",
+      "defaultReplyNote": "Samtal kör ditt Standardsvar-flöde (Inställningar → Allmänt). Bygg det med Voice-kanalen.",
+      "authFailed": "Twilio avvisade Account SID eller Auth Token.",
+      "channelHidden": "Voice är inte tillgängligt för den här arbetsytan.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Klar",
+      "status": {
+        "connected": "Ansluten",
+        "duplicated": "Redan ansluten",
+        "failed": "Misslyckades"
+      },
+      "trunkNotSupported": "Det här numret dirigeras av en SIP-trunk. Koppla loss det från trunken i Twilio för att ansluta det.",
+      "reason": {
+        "notFound": "Numret hittades inte på detta Twilio-konto.",
+        "notVoiceCapable": "Det här numret kan inte ta emot samtal.",
+        "trunkAttached": "Dirigeras av en SIP-trunk. Koppla loss det från trunken i Twilio först.",
+        "duplicated": "Redan anslutet i den här eller en annan arbetsyta.",
+        "unknown": "Något gick fel. Försök igen."
+      },
+      "providerLabel": "Leverantör",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Ange de telefonnummer som uppringare ringer till (LiveHub-numren som dirigeras till din bot), i internationellt format. Varje nummer blir sin egen Voice-inkorg.",
+      "phoneNumbersLabel": "Telefonnummer",
+      "addNumber": "Lägg till nummer",
+      "removeNumber": "Ta bort nummer",
+      "invalidPhoneNumber": "Använd internationellt format, till exempel +15551234567.",
+      "botUrlLabel": "Bot-URL",
+      "tokenLabel": "Säkerhetstoken",
+      "tokenShownOnce": "Kopiera token nu. Den visas bara en gång och kan inte läsas igen.",
+      "tokenPrefixInfo": "Den nuvarande token börjar med {prefix}",
+      "tokenRegenerated": "Ny token skapad.",
+      "regenerateTitle": "Skapa token på nytt?",
+      "regenerateWarning": "Den nuvarande token slutar fungera direkt. Uppdatera den i LiveHub, annars misslyckas samtalen.",
+      "endpointTitle": "LiveHub-anslutning",
+      "stepsTitle": "Konfigurera LiveHub",
+      "liveHubStep1": "Öppna Bot connections och välj Add.",
+      "liveHubStep2": "Välj \"AudioCodes Bot API\" och välj HTTP-läge.",
+      "liveHubStep3": "Klistra in bot-URL:en och säkerhetstoken ovanifrån.",
+      "liveHubStep4": "Dirigera dina nummer till den här boten. DTMF kräver ingen inställning."
     }
   },
   "claude": {
@@ -4278,6 +4328,10 @@
       "countCharacters": "Räkna tecken",
       "deleteContact": "Ta bort kontakt",
       "disableMessengerComposer": "Inaktivera Messenger-redigeraren",
+      "voice": "Röst",
+      "voiceHangUp": "Lägg på",
+      "voiceTransferCall": "Koppla samtal",
+      "voiceTransferCallHint": "Samtalet kopplas till det här numret. Inget efter den här åtgärden sägs i samtalet.",
       "dripSubscribeSubscriber": "Lägg till kontakt i Drip",
       "emailActions": "E-poståtgärder",
       "enableMessengerComposer": "Aktivera Messenger-redigeraren",
@@ -4804,6 +4858,9 @@
         "inboxMismatch": "Det här inlägget tillhör en annan inkorg"
       },
       "noMatch": "Inga inlägg matchar din sökning."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -6029,6 +6086,7 @@
     },
     "savedReplyTextOrImageRequired": "Lägg till text eller minst en bild",
     "imagesNotSupportedOnChannel": "{channel} kan inte skicka bilder i den här konversationen",
+    "voiceComposerDisabled": "Du kan inte skicka meddelanden i ett telefonsamtal.",
     "tooManyImagesOnChannel": "{channel} kan skicka högst {max} bild(er) i den här konversationen",
     "savedReplyImagesRemoved": "Bilder som inte kan skickas här har tagits bort",
     "onlyImagesAllowed": "Endast bilder kan läggas till",

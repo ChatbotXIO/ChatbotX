@@ -69,6 +69,7 @@ const EXPECTED_LIMITS = {
   telegram: [10, 3],
   threads: [3, 3],
   tiktok: [3, 3],
+  voice: [0, 0],
   webchat: [3, 3],
   whatsapp: [3, 3],
   zalo: [3, 3],

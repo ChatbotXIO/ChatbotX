@@ -37,7 +37,7 @@ import {
   isImageMimeType,
   resolveInboxReplyKind,
 } from "@chatbotx.io/utils/inbox-image-support"
-import type { SendFrom } from "@chatbotx.io/utils/send-from"
+import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import {
   ChatJobAction,
   chatQueue,
@@ -52,6 +52,7 @@ import {
   ChatbotXException,
   ImagesNotSupportedOnChannelError,
   notFoundException,
+  VoiceSendNotSupportedError,
   validationException,
 } from "../errors"
 import { logger } from "../logger"
@@ -362,6 +363,13 @@ export const createOutgoing = async (props: {
   const sender = user
     ? ({ kind: "agent", userId: user.id } as const)
     : ({ kind: "other" } as const)
+
+  // Only a member (Inbox) or API/CLI/MCP send is refused — a message or a
+  // manual "send flow" alike; a bot/automation send has no `sendFrom` and is
+  // never blocked. Refused before any row exists or any flow is enqueued.
+  if (contactInbox.channel === "voice" && isManualSend(sendFrom)) {
+    throw new VoiceSendNotSupportedError()
+  }
 
   if ("flowId" in parsedInput) {
     // The worker resolves the flow inside the conversation's workspace and

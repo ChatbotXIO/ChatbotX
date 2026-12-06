@@ -3145,6 +3145,10 @@
       "setMessengerUserPersistentMenu": "Definir menu persistente do usuário",
       "enableMessengerComposer": "Ativar caixa de texto do Messenger",
       "disableMessengerComposer": "Desativar caixa de texto do Messenger",
+      "voice": "Voz",
+      "voiceHangUp": "Desligar",
+      "voiceTransferCall": "Transferir chamada",
+      "voiceTransferCallHint": "A chamada é transferida para este número. Nada depois desta ação é falado na chamada.",
       "setMessengerPersona": "Definir persona",
       "updateMessengerContactData": "Atualizar dados do contato",
       "sendAudio": "Enviar áudio",
@@ -3595,6 +3599,9 @@
         "inboxMismatch": "Esta publicação pertence a outra caixa de entrada"
       },
       "noMatch": "Nenhuma publicação corresponde à sua busca."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4547,6 +4554,56 @@
         "duplicate": "Seleção duplicada"
       },
       "progressLabel": "Progresso"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Insira o Account SID e o Auth Token do seu Twilio Console e escolha os números a conectar. Cada número vira sua própria caixa de entrada Voice.",
+      "loadNumbers": "Carregar números",
+      "numbersLabel": "Números de telefone",
+      "noNumbers": "Nenhum número de telefone encontrado nesta conta Twilio.",
+      "alreadyConnected": "Já conectado",
+      "notVoiceCapable": "Este número não pode receber chamadas.",
+      "inUseWarning": "Atualmente usado por {url}. Conectar substitui; desconectar restaura.",
+      "defaultReplyNote": "As chamadas executam seu fluxo de Resposta padrão (Configurações → Geral). Crie-o com o canal Voice.",
+      "authFailed": "O Twilio recusou o Account SID ou o Auth Token.",
+      "channelHidden": "Voice não está disponível para este workspace.",
+      "phoneNumber": "Número de telefone",
+      "done": "Concluído",
+      "status": {
+        "connected": "Conectado",
+        "duplicated": "Já conectado",
+        "failed": "Falhou"
+      },
+      "trunkNotSupported": "Este número é roteado por um SIP trunk. Desvincule-o do trunk no Twilio para conectá-lo.",
+      "reason": {
+        "notFound": "Número não encontrado nesta conta Twilio.",
+        "notVoiceCapable": "Este número não pode receber chamadas.",
+        "trunkAttached": "Roteado por um SIP trunk. Desvincule-o do trunk no Twilio primeiro.",
+        "duplicated": "Já conectado neste ou em outro workspace.",
+        "unknown": "Algo deu errado. Tente novamente."
+      },
+      "providerLabel": "Provedor",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Informe os números de telefone para os quais as pessoas ligam (os números do LiveHub roteados para o seu bot), no formato internacional. Cada número vira sua própria caixa de entrada Voice.",
+      "phoneNumbersLabel": "Números de telefone",
+      "addNumber": "Adicionar número",
+      "removeNumber": "Remover número",
+      "invalidPhoneNumber": "Use o formato internacional, por exemplo +15551234567.",
+      "botUrlLabel": "URL do bot",
+      "tokenLabel": "Token de segurança",
+      "tokenShownOnce": "Copie este token agora. Ele é exibido apenas uma vez e não pode ser lido novamente.",
+      "tokenPrefixInfo": "O token atual começa com {prefix}",
+      "tokenRegenerated": "Novo token gerado.",
+      "regenerateTitle": "Gerar o token novamente?",
+      "regenerateWarning": "O token atual deixa de funcionar imediatamente. Atualize-o no LiveHub ou as chamadas falharão.",
+      "endpointTitle": "Conexão do LiveHub",
+      "stepsTitle": "Configurar o LiveHub",
+      "liveHubStep1": "Abra Bot connections e escolha Add.",
+      "liveHubStep2": "Escolha \"AudioCodes Bot API\" e selecione o modo HTTP.",
+      "liveHubStep3": "Cole a URL do bot e o token de segurança acima.",
+      "liveHubStep4": "Direcione seus números para este bot. O DTMF não precisa de configuração."
     }
   },
   "workspace": {
@@ -4816,6 +4873,7 @@
     },
     "savedReplyTextOrImageRequired": "Adicione texto ou pelo menos uma imagem",
     "imagesNotSupportedOnChannel": "{channel} não pode enviar imagens nesta conversa",
+    "voiceComposerDisabled": "Você não pode enviar mensagens em uma chamada telefônica.",
     "tooManyImagesOnChannel": "{channel} pode enviar no máximo {max} imagem(ns) nesta conversa",
     "savedReplyImagesRemoved": "As imagens que não podem ser enviadas aqui foram removidas",
     "onlyImagesAllowed": "Somente imagens podem ser adicionadas",

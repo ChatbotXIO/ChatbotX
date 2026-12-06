@@ -744,3 +744,17 @@ export class ImagesNotSupportedOnChannelError extends ChatbotXException {
     }
   }
 }
+
+/**
+ * A manual (Inbox) or API send into a Voice conversation: a phone call carries
+ * no typed messages. Bot/automation sends are never refused.
+ */
+export class VoiceSendNotSupportedError extends ChatbotXException {
+  constructor() {
+    super(
+      "Messages can't be sent into a voice call",
+      "VOICE_SEND_NOT_SUPPORTED",
+      422,
+    )
+  }
+}

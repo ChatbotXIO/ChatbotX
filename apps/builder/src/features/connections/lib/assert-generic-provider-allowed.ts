@@ -17,10 +17,14 @@ import type { IntegrationType } from "@chatbotx.io/database/partials"
  *   connects only through the dedicated LINE connect action / public API.
  * - `googleAds`: super admin only and never a platform support session
  *   (`assertCanManageGoogleAds`). v1 has no public API for Google Ads.
+ * - `voice`: numbers connect and disconnect through `voiceChannels.*`, which
+ *   configure/restore the Twilio number and own the `IntegrationVoice` row; a
+ *   generic disconnect would leave the number pointing at a dead inbox.
  */
 const DEDICATED_ONLY_PROVIDERS: ReadonlySet<IntegrationType> = new Set([
   "googleAds",
   "line",
+  "voice",
 ] satisfies IntegrationType[])
 
 /** Throws a typed 403 when `provider` may only be managed from its dedicated entry point. */

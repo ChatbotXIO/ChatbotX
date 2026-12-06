@@ -50,6 +50,7 @@ export const contactProfileNameCapabilities = {
   webchat: { inbound: null, onDemand: false },
   smtp: { inbound: null, onDemand: false },
   omnichannel: { inbound: null, onDemand: false },
+  voice: { inbound: null, onDemand: false }, // the caller is a phone number; no profile API
 } as const satisfies Record<ChannelType, ContactProfileNameCapability>
 
 export type OnDemandProfileChannel = {

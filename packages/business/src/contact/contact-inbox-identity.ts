@@ -114,6 +114,8 @@ const DERIVED_SOURCE_ID: Record<
   tiktok: fromChannelUserId("tiktok"),
   threads: fromChannelUserId("threads"),
   api: fromChannelUserId("api"),
+  voice: ({ phoneE164 }) =>
+    phoneE164 ? normalizeContactInboxSourceId("voice", phoneE164) : null,
 }
 
 /** Channels whose contacts get a freshly minted source id (no external identity). */

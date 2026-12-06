@@ -65,6 +65,7 @@ export type ContactIdentityLabelKey =
   | "fields.channelIdentity.webchatGuestId"
   | "fields.channelIdentity.externalId"
   | "fields.email.label"
+  | "fields.phone.label"
 
 type ContactIdentityKind = {
   labelKey: ContactIdentityLabelKey
@@ -213,6 +214,10 @@ export const CHANNEL_CONTACT_IDENTITIES: Record<
   },
   smtp: {
     sourceId: asSentIdentity("fields.email.label", null, "ada@example.com"),
+  },
+  // Keyed by the caller's E.164 number, as sent.
+  voice: {
+    sourceId: asSentIdentity("fields.phone.label", null, "+14155550123"),
   },
   omnichannel: { sourceId: null },
 }

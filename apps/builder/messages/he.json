@@ -670,6 +670,10 @@
       "setMessengerUserPersistentMenu": "הגדרת תפריט משתמש קבוע",
       "enableMessengerComposer": "הפעלת מחבר ההודעות של Messenger",
       "disableMessengerComposer": "השבתת מחבר ההודעות של Messenger",
+      "voice": "קול",
+      "voiceHangUp": "סיים שיחה",
+      "voiceTransferCall": "העבר שיחה",
+      "voiceTransferCallHint": "השיחה מועברת למספר הזה. שום דבר אחרי פעולה זו לא יושמע בשיחה.",
       "setMessengerPersona": "הגדרת פרסונה",
       "updateMessengerContactData": "עדכון נתוני איש קשר",
       "sendAudio": "שליחת שמע",
@@ -1120,6 +1124,9 @@
         "inboxMismatch": "הפוסט הזה שייך לתיבת דואר נכנס אחרת"
       },
       "noMatch": "לא נמצאו פוסטים התואמים לחיפוש שלך."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -2095,6 +2102,56 @@
         "duplicate": "בחירה כפולה"
       },
       "progressLabel": "התקדמות"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "הזינו את ה-Account SID וה-Auth Token מ-Twilio Console, ואז בחרו את המספרים לחיבור. כל מספר הופך לתיבת דואר נכנס Voice משלו.",
+      "loadNumbers": "טעינת מספרים",
+      "numbersLabel": "מספרי טלפון",
+      "noNumbers": "לא נמצאו מספרי טלפון בחשבון Twilio זה.",
+      "alreadyConnected": "כבר מחובר",
+      "notVoiceCapable": "מספר זה אינו יכול לקבל שיחות.",
+      "inUseWarning": "בשימוש כרגע על ידי {url}. חיבור מחליף אותו; ניתוק משחזר אותו.",
+      "defaultReplyNote": "שיחות מריצות את זרימת התשובה המוגדרת כברירת מחדל (הגדרות ← כללי). בנו אותה עם ערוץ Voice.",
+      "authFailed": "Twilio דחה את ה-Account SID או ה-Auth Token.",
+      "channelHidden": "Voice אינו זמין עבור סביבת עבודה זו.",
+      "phoneNumber": "מספר טלפון",
+      "done": "סיום",
+      "status": {
+        "connected": "מחובר",
+        "duplicated": "כבר מחובר",
+        "failed": "נכשל"
+      },
+      "trunkNotSupported": "מספר זה מנותב דרך SIP trunk. נתקו אותו מה-trunk ב-Twilio כדי לחבר אותו.",
+      "reason": {
+        "notFound": "המספר לא נמצא בחשבון Twilio זה.",
+        "notVoiceCapable": "מספר זה אינו יכול לקבל שיחות.",
+        "trunkAttached": "מנותב דרך SIP trunk. נתקו אותו קודם מה-trunk ב-Twilio.",
+        "duplicated": "כבר מחובר בסביבת עבודה זו או באחרת.",
+        "unknown": "משהו השתבש. נסו שוב."
+      },
+      "providerLabel": "ספק",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "הזינו את מספרי הטלפון שהמתקשרים מחייגים אליהם (מספרי LiveHub המנותבים לבוט שלכם), בפורמט בינלאומי. כל מספר הופך לתיבת Voice נפרדת.",
+      "phoneNumbersLabel": "מספרי טלפון",
+      "addNumber": "הוספת מספר",
+      "removeNumber": "הסרת המספר",
+      "invalidPhoneNumber": "השתמשו בפורמט בינלאומי, לדוגמה +15551234567.",
+      "botUrlLabel": "כתובת URL של הבוט",
+      "tokenLabel": "אסימון אבטחה",
+      "tokenShownOnce": "העתיקו את האסימון עכשיו. הוא מוצג פעם אחת בלבד ולא ניתן לקרוא אותו שוב.",
+      "tokenPrefixInfo": "האסימון הנוכחי מתחיל ב-{prefix}",
+      "tokenRegenerated": "נוצר אסימון חדש.",
+      "regenerateTitle": "ליצור את האסימון מחדש?",
+      "regenerateWarning": "האסימון הנוכחי מפסיק לעבוד מיד. עדכנו אותו ב-LiveHub, אחרת השיחות ייכשלו.",
+      "endpointTitle": "חיבור LiveHub",
+      "stepsTitle": "הגדרת LiveHub",
+      "liveHubStep1": "פתחו את Bot connections ובחרו Add.",
+      "liveHubStep2": "בחרו \"AudioCodes Bot API\" ואת מצב HTTP.",
+      "liveHubStep3": "הדביקו את כתובת ה-URL של הבוט ואת אסימון האבטחה שלמעלה.",
+      "liveHubStep4": "נתבו את המספרים שלכם לבוט הזה. DTMF אינו דורש הגדרה."
     }
   },
   "workspace": {
@@ -2364,6 +2421,7 @@
     },
     "savedReplyTextOrImageRequired": "הוסיפו טקסט או לפחות תמונה אחת",
     "imagesNotSupportedOnChannel": "{channel} לא יכול לשלוח תמונות בשיחה הזו",
+    "voiceComposerDisabled": "לא ניתן לשלוח הודעות בתוך שיחת טלפון.",
     "tooManyImagesOnChannel": "{channel} יכול לשלוח עד {max} תמונות בשיחה הזו",
     "savedReplyImagesRemoved": "תמונות שלא ניתן לשלוח כאן הוסרו",
     "onlyImagesAllowed": "ניתן להוסיף תמונות בלבד",

@@ -24,6 +24,7 @@ import {
   GlobeIcon,
   type LucideIcon,
   MailIcon,
+  PhoneIcon,
   WebhookIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -118,6 +119,10 @@ export const INBOX_ICON_CONFIG: Record<ChannelType, InboxIconConfig> = {
   smtp: {
     Icon: MailIcon,
     defaultLabelKey: "fields.smtp.label",
+  },
+  voice: {
+    Icon: PhoneIcon,
+    defaultLabelKey: "fields.voice.label",
   },
   omnichannel: {
     Icon: GlobeIcon,

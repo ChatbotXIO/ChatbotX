@@ -2020,6 +2020,7 @@
     },
     "savedReplyTextOrImageRequired": "請新增文字或至少一張圖片",
     "imagesNotSupportedOnChannel": "{channel} 無法在此對話中傳送圖片",
+    "voiceComposerDisabled": "無法向電話通話中傳送訊息。",
     "tooManyImagesOnChannel": "{channel} 在此對話中最多只能傳送 {max} 張圖片",
     "savedReplyImagesRemoved": "已移除無法在此傳送的圖片",
     "onlyImagesAllowed": "只能新增圖片",
@@ -3425,6 +3426,56 @@
         "duplicate": "選擇重複"
       },
       "progressLabel": "進度"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "輸入 Twilio Console 中的 Account SID 和 Auth Token,然後選擇要連接的號碼。每個號碼都會成為獨立的 Voice 收件匣。",
+      "loadNumbers": "載入號碼",
+      "numbersLabel": "電話號碼",
+      "noNumbers": "此 Twilio 帳戶中找不到電話號碼。",
+      "alreadyConnected": "已連接",
+      "notVoiceCapable": "此號碼無法接聽來電。",
+      "inUseWarning": "目前由 {url} 使用。連接後將被取代;中斷連接後將會還原。",
+      "defaultReplyNote": "來電會執行你的預設回覆流程(設定 → 一般)。請使用 Voice 頻道建立。",
+      "authFailed": "Twilio 拒絕了 Account SID 或 Auth Token。",
+      "channelHidden": "此工作區無法使用 Voice。",
+      "phoneNumber": "電話號碼",
+      "done": "完成",
+      "status": {
+        "connected": "已連接",
+        "duplicated": "已被連接",
+        "failed": "失敗"
+      },
+      "trunkNotSupported": "此號碼由 SIP 中繼路由。請先在 Twilio 中將其從中繼解除,才能連接。",
+      "reason": {
+        "notFound": "在此 Twilio 帳戶中找不到該號碼。",
+        "notVoiceCapable": "此號碼無法接聽來電。",
+        "trunkAttached": "由 SIP 中繼路由。請先在 Twilio 中將其從中繼解除。",
+        "duplicated": "已在此工作區或其他工作區中連接。",
+        "unknown": "發生問題,請再試一次。"
+      },
+      "providerLabel": "供應商",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "請以國際格式輸入來電者撥打的電話號碼（即路由到您機器人的 LiveHub 號碼）。每個號碼都會成為獨立的 Voice 收件匣。",
+      "phoneNumbersLabel": "電話號碼",
+      "addNumber": "新增號碼",
+      "removeNumber": "移除號碼",
+      "invalidPhoneNumber": "請使用國際格式,例如 +15551234567。",
+      "botUrlLabel": "機器人 URL",
+      "tokenLabel": "安全性權杖",
+      "tokenShownOnce": "請立即複製此權杖。它只會顯示一次,之後無法再次檢視。",
+      "tokenPrefixInfo": "目前的權杖以 {prefix} 開頭",
+      "tokenRegenerated": "已產生新權杖。",
+      "regenerateTitle": "重新產生權杖?",
+      "regenerateWarning": "目前的權杖會立即失效。請在 LiveHub 中更新,否則通話將失敗。",
+      "endpointTitle": "LiveHub 連線",
+      "stepsTitle": "設定 LiveHub",
+      "liveHubStep1": "開啟 Bot connections 並選擇 Add。",
+      "liveHubStep2": "選擇「AudioCodes Bot API」並選擇 HTTP 模式。",
+      "liveHubStep3": "貼上上方的機器人 URL 和安全性權杖。",
+      "liveHubStep4": "將您的號碼路由到此機器人。DTMF 不需要設定。"
     }
   },
   "workspace": {
@@ -3592,6 +3643,10 @@
       "setMessengerUserPersistentMenu": "設定使用者常駐選單",
       "enableMessengerComposer": "啟用 Messenger 作曲家",
       "disableMessengerComposer": "停用 Messenger 作曲家",
+      "voice": "語音",
+      "voiceHangUp": "結束通話",
+      "voiceTransferCall": "轉接通話",
+      "voiceTransferCallHint": "通話將轉接到此號碼。此動作之後的內容不會在通話中播放。",
       "setMessengerPersona": "設定角色",
       "updateMessengerContactData": "更新聯絡人資料",
       "sendAudio": "傳送音頻",
@@ -4042,6 +4097,9 @@
         "inboxMismatch": "此貼文屬於另一個收件匣"
       },
       "noMatch": "沒有符合搜尋的貼文。"
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {

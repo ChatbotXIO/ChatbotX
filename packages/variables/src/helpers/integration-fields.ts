@@ -191,6 +191,8 @@ const getChannelIntegrationId = (
       return inbox.integrationWebchat?.id ?? null
     case channelTypes.enum.smtp:
       return inbox.integrationSmtp?.id ?? null
+    case channelTypes.enum.voice:
+      return inbox.integrationVoice?.id ?? null
     default:
       return null
   }
@@ -325,6 +327,8 @@ export const getIntegrationField = async (
           return inbox.integrationWebchat?.name ?? null
         case channelTypes.enum.smtp:
           return inbox.integrationSmtp?.name ?? null
+        case channelTypes.enum.voice:
+          return inbox.integrationVoice?.name ?? null
         default:
           return null
       }

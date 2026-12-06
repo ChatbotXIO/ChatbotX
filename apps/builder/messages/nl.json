@@ -3145,6 +3145,10 @@
       "setMessengerUserPersistentMenu": "Permanent gebruikersmenu instellen",
       "enableMessengerComposer": "Messenger-invoerveld inschakelen",
       "disableMessengerComposer": "Messenger-invoerveld uitschakelen",
+      "voice": "Spraak",
+      "voiceHangUp": "Ophangen",
+      "voiceTransferCall": "Gesprek doorverbinden",
+      "voiceTransferCallHint": "Het gesprek wordt doorverbonden naar dit nummer. Na deze actie wordt er niets meer uitgesproken in het gesprek.",
       "setMessengerPersona": "Persona instellen",
       "updateMessengerContactData": "Contactgegevens bijwerken",
       "sendAudio": "Audio verzenden",
@@ -3595,6 +3599,9 @@
         "inboxMismatch": "Dit bericht hoort bij een andere inbox"
       },
       "noMatch": "Geen berichten komen overeen met je zoekopdracht."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4570,6 +4577,56 @@
         "duplicate": "Dubbele selectie"
       },
       "progressLabel": "Voortgang"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Voer de Account SID en Auth Token uit je Twilio Console in en kies daarna de nummers om te koppelen. Elk nummer wordt een eigen Voice-inbox.",
+      "loadNumbers": "Nummers laden",
+      "numbersLabel": "Telefoonnummers",
+      "noNumbers": "Geen telefoonnummers gevonden op dit Twilio-account.",
+      "alreadyConnected": "Al gekoppeld",
+      "notVoiceCapable": "Dit nummer kan geen oproepen ontvangen.",
+      "inUseWarning": "Momenteel gebruikt door {url}. Koppelen vervangt dit; ontkoppelen herstelt het.",
+      "defaultReplyNote": "Oproepen voeren je Standaardantwoord-flow uit (Instellingen → Algemeen). Bouw deze met het Voice-kanaal.",
+      "authFailed": "Twilio heeft de Account SID of Auth Token geweigerd.",
+      "channelHidden": "Voice is niet beschikbaar voor deze workspace.",
+      "phoneNumber": "Telefoonnummer",
+      "done": "Klaar",
+      "status": {
+        "connected": "Gekoppeld",
+        "duplicated": "Al gekoppeld",
+        "failed": "Mislukt"
+      },
+      "trunkNotSupported": "Dit nummer wordt via een SIP-trunk gerouteerd. Ontkoppel het van de trunk in Twilio om het te koppelen.",
+      "reason": {
+        "notFound": "Nummer niet gevonden op dit Twilio-account.",
+        "notVoiceCapable": "Dit nummer kan geen oproepen ontvangen.",
+        "trunkAttached": "Gerouteerd via een SIP-trunk. Ontkoppel het eerst van de trunk in Twilio.",
+        "duplicated": "Al gekoppeld in deze of een andere workspace.",
+        "unknown": "Er is iets misgegaan. Probeer het opnieuw."
+      },
+      "providerLabel": "Provider",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Voer de telefoonnummers in die bellers kiezen (de LiveHub-nummers die naar je bot worden gerouteerd), in internationaal formaat. Elk nummer wordt een eigen Voice-inbox.",
+      "phoneNumbersLabel": "Telefoonnummers",
+      "addNumber": "Nummer toevoegen",
+      "removeNumber": "Nummer verwijderen",
+      "invalidPhoneNumber": "Gebruik het internationale formaat, bijvoorbeeld +15551234567.",
+      "botUrlLabel": "Bot-URL",
+      "tokenLabel": "Beveiligingstoken",
+      "tokenShownOnce": "Kopieer dit token nu. Het wordt maar één keer getoond en kan niet opnieuw worden opgehaald.",
+      "tokenPrefixInfo": "Het huidige token begint met {prefix}",
+      "tokenRegenerated": "Nieuw token gegenereerd.",
+      "regenerateTitle": "Token opnieuw genereren?",
+      "regenerateWarning": "Het huidige token werkt meteen niet meer. Werk het bij in LiveHub, anders mislukken gesprekken.",
+      "endpointTitle": "LiveHub-verbinding",
+      "stepsTitle": "LiveHub instellen",
+      "liveHubStep1": "Open Bot connections en kies Add.",
+      "liveHubStep2": "Kies \"AudioCodes Bot API\" en selecteer de HTTP-modus.",
+      "liveHubStep3": "Plak de bot-URL en het beveiligingstoken van hierboven.",
+      "liveHubStep4": "Leid uw nummers naar deze bot. DTMF heeft geen instelling nodig."
     }
   },
   "workspace": {
@@ -4839,6 +4896,7 @@
     },
     "savedReplyTextOrImageRequired": "Voeg tekst of minstens één afbeelding toe",
     "imagesNotSupportedOnChannel": "{channel} kan in dit gesprek geen afbeeldingen versturen",
+    "voiceComposerDisabled": "Je kunt geen berichten sturen in een telefoongesprek.",
     "tooManyImagesOnChannel": "{channel} kan in dit gesprek maximaal {max} afbeelding(en) versturen",
     "savedReplyImagesRemoved": "Afbeeldingen die hier niet verstuurd kunnen worden, zijn verwijderd",
     "onlyImagesAllowed": "Alleen afbeeldingen kunnen worden toegevoegd",

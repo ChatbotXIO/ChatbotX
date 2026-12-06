@@ -667,6 +667,9 @@ vi.mock("../src/services/integrations", () => ({
     api: {
       runChannelHandler: mockRunChannelHandler,
     },
+    voice: {
+      runChannelHandler: mockRunChannelHandler,
+    },
   },
   integrationService: {
     identifyInboxAndIntegrationAuthFromIdentifier: vi.fn(),
@@ -3119,6 +3122,52 @@ describe("receiveMessage — message repository branch", () => {
     const result = await receiveMessage(baseProps)
 
     expect(result.quickReplyAction).toBe(quickReplyAction)
+    expect(mockAutomatedResponseEnqueueFlowAction).toHaveBeenCalledWith({
+      kind: "quickReply",
+      data: expect.objectContaining({ action: quickReplyAction }),
+    })
+  })
+
+  test("a voice digits payload with a quick-reply postback runs the quick reply flow action", async () => {
+    const quickReplyAction = encodeButtonPayload({
+      flowId: "42",
+      buttonId: "7",
+    })
+    vi.mocked(
+      integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+    ).mockResolvedValue({
+      inbox: { ...fakeInbox, channel: "voice" },
+      integrationRow: fakeIntegrationRow,
+    } as never)
+    // The shape the voice integration's receiveMessage returns for a menu key.
+    mockRunChannelHandler.mockResolvedValue({
+      message: {
+        ...baseIncomingMessage,
+        sourceId: "CA123:digits-hash",
+        text: "1",
+        attachments: [],
+      },
+      contact: { sourceId: "+15550001111", phoneNumber: "+15550001111" },
+      postbackAction: null,
+      quickReplyAction,
+      ref: null,
+    })
+
+    const result = await receiveMessage({
+      integrationType: "voice",
+      integrationIdentifier: "inbox-1",
+      payload: {
+        kind: "digits",
+        provider: "twilio",
+        callId: "CA123",
+        from: "+15550001111",
+        digits: "1",
+        quickReplyPostback: quickReplyAction,
+        at: 1_764_000_000_000,
+      },
+    })
+
+    expect(result?.quickReplyAction).toBe(quickReplyAction)
     expect(mockAutomatedResponseEnqueueFlowAction).toHaveBeenCalledWith({
       kind: "quickReply",
       data: expect.objectContaining({ action: quickReplyAction }),

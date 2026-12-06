@@ -129,6 +129,9 @@ export const IntegrationJobAction = {
   // Follow/unfollow, group join/leave, group messages and the bot's own group
   // membership — audience events that are not 1:1 messages (leaderboard scoring).
   channelAudienceEvent: "channelAudienceEvent",
+  // A voice call was answered: store the "Incoming call" row, then run the
+  // workspace Default Reply flow (or speak a fallback and hang up).
+  voiceCallStarted: "voiceCallStarted",
 } as const
 
 type IntegrationJobActionValue =
@@ -141,6 +144,15 @@ export type IntegrationJobReceiveMessage = {
     integrationIdentifier: string
     payload: unknown
   }
+}
+
+/**
+ * A voice call was answered (`integrations/voice` webhook). Same data shape as
+ * `incomingMessage`; the payload is a voice `callStarted` inbound payload.
+ */
+export type IntegrationJobVoiceCallStarted = {
+  type: typeof IntegrationJobAction.voiceCallStarted
+  data: IntegrationJobReceiveMessage["data"]
 }
 
 /**
@@ -1741,6 +1753,7 @@ export type IntegrationJobData =
   | IntegrationJobAiHandoverBulkToggle
   | IntegrationJobContactSync
   | IntegrationJobChannelAudienceEvent
+  | IntegrationJobVoiceCallStarted
 
 export const integrationQueue = isNoRedisEnv()
   ? fakeQueue
