@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Personal",
-      "description": "Envía una difusión desde tu cuenta personal de Zalo a los contactos que ya chatean con ella. Siempre se envía despacio, como máximo {rate} mensajes por minuto, porque Zalo puede bloquear las cuentas que escriben a muchas personas rápidamente."
+      "description": "Usa este tipo de mensaje si quieres enviar una difusión a tus contactos de Zalo Personal."
     },
     "flowType": {
       "flow": {

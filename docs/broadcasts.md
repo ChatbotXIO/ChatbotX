@@ -36,15 +36,6 @@ the message; it may reject it. Those sends show up as **failed** in the
 broadcast's statistics, not as delivered — the recipient count is who the
 broadcast targets, not who received it.
 
-## Channels with their own send-rate ceiling
-
-A channel can cap how fast its broadcasts go out (`maxSendRatePerMinute` on its
-entry in `broadcastChannelCapabilities`). The cap is the rate used when the
-broadcast sets none, and a higher rate, from the form or the API, is lowered to
-it when sending. Today only Zalo personal has one (10 messages per minute),
-because Zalo locks personal accounts that message many people quickly; see
-`docs/zalo-personal.md`.
-
 ## Moving a broadcast back to draft
 
 A broadcast can be moved back to draft while it is still being prepared. The

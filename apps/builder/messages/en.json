@@ -767,7 +767,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Personal",
-      "description": "Send a broadcast from your personal Zalo account to contacts who already chat with it. It is always sent slowly, at most {rate} messages per minute, because Zalo may lock accounts that message many people quickly."
+      "description": "Use this message type if you want to send a broadcast to your Zalo Personal contacts."
     },
     "flowType": {
       "flow": {

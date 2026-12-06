@@ -1003,7 +1003,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo 个人",
-      "description": "从您的个人 Zalo 账号向已与其聊天的联系人发送群发消息。由于 Zalo 可能会锁定短时间内给大量用户发消息的账号，群发始终慢速发送，每分钟最多 {rate} 条。"
+      "description": "如果要向您的 Zalo 个人联系人发送群发消息，请使用此消息类型。"
     },
     "title": "广播",
     "whatsappTemplateMessage": {

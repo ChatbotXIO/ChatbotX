@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Pribadi",
-      "description": "Kirim siaran dari akun Zalo pribadi Anda ke kontak yang sudah mengobrol dengannya. Selalu dikirim perlahan, paling banyak {rate} pesan per menit, karena Zalo dapat mengunci akun yang mengirim pesan ke banyak orang dengan cepat."
+      "description": "Gunakan jenis pesan ini jika Anda ingin mengirim siaran ke kontak Zalo Pribadi Anda."
     },
     "flowType": {
       "flow": {

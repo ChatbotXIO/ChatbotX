@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Persoonlijk",
-      "description": "Stuur een broadcast vanaf je persoonlijke Zalo-account naar contacten die er al mee chatten. Hij wordt altijd langzaam verzonden, maximaal {rate} berichten per minuut, omdat Zalo accounts kan blokkeren die snel veel mensen berichten."
+      "description": "Gebruik dit berichttype als je een broadcast wilt sturen naar je Zalo Persoonlijk-contacten."
     },
     "flowType": {
       "flow": {

@@ -767,7 +767,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Şəxsi",
-      "description": "Şəxsi Zalo hesabınızdan artıq onunla yazışan kontaktlara yayım göndərin. Həmişə yavaş göndərilir, dəqiqədə ən çox {rate} mesaj, çünki Zalo çox insana tez mesaj yazan hesabları bloklaya bilər."
+      "description": "Zalo Şəxsi kontaktlarınıza yayım göndərmək istəyirsinizsə, bu mesaj növündən istifadə edin."
     },
     "flowType": {
       "flow": {

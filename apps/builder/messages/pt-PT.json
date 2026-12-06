@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Pessoal",
-      "description": "Envie uma difusão a partir da sua conta pessoal do Zalo para contactos que já conversam com ela. É sempre enviada devagar, no máximo {rate} mensagens por minuto, porque o Zalo pode bloquear contas que enviam mensagens a muitas pessoas rapidamente."
+      "description": "Utilize este tipo de mensagem se quiser enviar uma difusão para os seus contactos do Zalo Pessoal."
     },
     "flowType": {
       "flow": {

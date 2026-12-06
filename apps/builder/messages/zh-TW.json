@@ -2738,7 +2738,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo 個人",
-      "description": "從您的個人 Zalo 帳號向已與其聊天的聯絡人發送群發訊息。由於 Zalo 可能會鎖定短時間內傳訊息給大量使用者的帳號，群發一律慢速發送，每分鐘最多 {rate} 則。"
+      "description": "如果要向您的 Zalo 個人聯絡人發送群發訊息，請使用此訊息類型。"
     },
     "flowType": {
       "flow": {

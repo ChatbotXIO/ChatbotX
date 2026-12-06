@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Kişisel",
-      "description": "Kişisel Zalo hesabınızdan, onunla zaten sohbet eden kişilere yayın gönderin. Zalo, kısa sürede çok kişiye mesaj atan hesapları kilitleyebileceği için her zaman yavaş, dakikada en fazla {rate} mesaj olarak gönderilir."
+      "description": "Zalo Kişisel kişilerinize yayın göndermek istiyorsanız bu mesaj türünü kullanın."
     },
     "flowType": {
       "flow": {

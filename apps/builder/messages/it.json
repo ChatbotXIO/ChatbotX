@@ -2448,7 +2448,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Personale",
-      "description": "Invia un broadcast dal tuo account Zalo personale ai contatti che già chattano con esso. Viene sempre inviato lentamente, al massimo {rate} messaggi al minuto, perché Zalo può bloccare gli account che scrivono a molte persone rapidamente."
+      "description": "Usa questo tipo di messaggio se vuoi inviare un broadcast ai tuoi contatti Zalo Personale."
     },
     "flowType": {
       "flow": {

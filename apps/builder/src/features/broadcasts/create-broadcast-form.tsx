@@ -111,10 +111,7 @@ const getConfigs = (t: ReturnType<typeof useTranslations>) =>
     const subactions = capability.subactions.map((subaction) => ({
       value: subaction,
       name: t(`broadcasts.${subaction}.title`),
-      // Only a channel with its own send-rate ceiling uses `{rate}` in its copy.
-      description: t(`broadcasts.${subaction}.description`, {
-        rate: capability.maxSendRatePerMinute ?? 0,
-      }),
+      description: t(`broadcasts.${subaction}.description`),
     }))
 
     return {

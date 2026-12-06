@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Personnel",
-      "description": "Envoyez une diffusion depuis votre compte Zalo personnel aux contacts qui discutent déjà avec lui. Elle est toujours envoyée lentement, au maximum {rate} messages par minute, car Zalo peut bloquer les comptes qui écrivent rapidement à beaucoup de personnes."
+      "description": "Utilisez ce type de message si vous souhaitez envoyer une diffusion à vos contacts Zalo Personnel."
     },
     "flowType": {
       "flow": {

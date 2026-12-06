@@ -1,7 +1,4 @@
-import {
-  broadcastChannelCapabilities,
-  resolveChannelMaxSendRatePerMinute,
-} from "@chatbotx.io/database/partials"
+import { broadcastChannelCapabilities } from "@chatbotx.io/database/partials"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 // ── service spies (replace direct db.* calls in the handler) ─────────────────
@@ -1336,10 +1333,9 @@ describe("processBroadcastContacts", () => {
       expect(claimDispatchWindow).toHaveBeenCalledWith({
         broadcastId: BROADCAST_ID,
       })
-      // A channel with its own ceiling (Zalo personal) is sent at most that fast.
       expect(listPendingRecipients).toHaveBeenCalledWith({
         broadcastId: BROADCAST_ID,
-        limit: Math.min(17, resolveChannelMaxSendRatePerMinute(channel) ?? 17),
+        limit: 17,
       })
       expect(claimDispatchWindow.mock.invocationCallOrder[0]).toBeLessThan(
         listPendingRecipients.mock.invocationCallOrder[0],

@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Personlig",
-      "description": "Send en broadcast fra din personlige Zalo-konto til kontakter, der allerede chatter med den. Den sendes altid langsomt, højst {rate} beskeder i minuttet, fordi Zalo kan låse konti, der skriver til mange personer hurtigt."
+      "description": "Brug denne beskedtype, hvis du vil sende en broadcast til dine Zalo Personlig-kontakter."
     },
     "flowType": {
       "flow": {

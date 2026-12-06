@@ -815,7 +815,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Personlig",
-      "description": "Skicka ett utskick från ditt personliga Zalo-konto till kontakter som redan chattar med det. Det skickas alltid långsamt, högst {rate} meddelanden per minut, eftersom Zalo kan låsa konton som skriver till många personer snabbt."
+      "description": "Använd den här meddelandetypen om du vill skicka ett utskick till dina Zalo Personlig-kontakter."
     },
     "title": "Utskick",
     "whatsappTemplateMessage": {

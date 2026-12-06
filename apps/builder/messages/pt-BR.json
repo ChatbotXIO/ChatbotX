@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Pessoal",
-      "description": "Envie uma transmissão da sua conta pessoal do Zalo para contatos que já conversam com ela. Ela é sempre enviada devagar, no máximo {rate} mensagens por minuto, porque o Zalo pode bloquear contas que enviam mensagens para muitas pessoas rapidamente."
+      "description": "Use este tipo de mensagem se quiser enviar uma transmissão para seus contatos do Zalo Pessoal."
     },
     "flowType": {
       "flow": {

@@ -767,7 +767,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Cá nhân",
-      "description": "Gửi broadcast từ tài khoản Zalo cá nhân tới những người đã từng trò chuyện với tài khoản. Tin luôn được gửi chậm, tối đa {rate} tin mỗi phút, vì Zalo có thể khoá tài khoản nhắn cho nhiều người trong thời gian ngắn."
+      "description": "Dùng loại tin này khi bạn muốn gửi broadcast tới các liên hệ Zalo Cá nhân của mình."
     },
     "flowType": {
       "flow": {

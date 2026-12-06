@@ -2160,7 +2160,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Personal",
-      "description": "Trimite o difuzare din contul tău personal Zalo către contactele care conversează deja cu el. Este trimisă mereu încet, cel mult {rate} mesaje pe minut, deoarece Zalo poate bloca conturile care scriu rapid multor persoane."
+      "description": "Folosește acest tip de mesaj dacă vrei să trimiți o difuzare către contactele tale Zalo Personal."
     },
     "flowType": {
       "flow": {

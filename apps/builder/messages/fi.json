@@ -725,7 +725,7 @@
     },
     "zaloPersonalAllContacts": {
       "title": "Zalo Henkilökohtainen",
-      "description": "Lähetä joukkoviesti henkilökohtaiselta Zalo-tililtäsi yhteyshenkilöille, jotka jo keskustelevat sen kanssa. Se lähetetään aina hitaasti, enintään {rate} viestiä minuutissa, koska Zalo voi lukita tilit, jotka viestivät monelle nopeasti."
+      "description": "Käytä tätä viestityyppiä, jos haluat lähettää joukkoviestin Zalo Henkilökohtainen -yhteyshenkilöillesi."
     },
     "flowType": {
       "flow": {
