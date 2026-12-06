@@ -26,7 +26,7 @@ import {
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import EmojiPicker, { type EmojiClickData } from "emoji-picker-react"
 import { CodeXml, Smile } from "lucide-react"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import {
   TextFormatChannelNote,
   TextFormatToolbar,
@@ -110,6 +110,27 @@ export const TiptapEditor = ({
   const [isEditorFocused, setIsEditorFocused] = useState(false)
   const [isOpenCustomField, setIsOpenCustomField] = useState(false)
   const [isFormatMenuOpen, setIsFormatMenuOpen] = useState(false)
+  const [isFormatBarFocused, setIsFormatBarFocused] = useState(false)
+  // Tracks focus inside the format bar (React 19 ref cleanup removes the
+  // listeners when the bar unmounts).
+  const formatBarRef = useCallback((bar: HTMLDivElement | null) => {
+    if (!bar) {
+      return
+    }
+    const onFocusIn = () => setIsFormatBarFocused(true)
+    const onFocusOut = (event: FocusEvent) => {
+      if (!bar.contains(event.relatedTarget as Node | null)) {
+        setIsFormatBarFocused(false)
+      }
+    }
+    bar.addEventListener("focusin", onFocusIn)
+    bar.addEventListener("focusout", onFocusOut)
+    return () => {
+      bar.removeEventListener("focusin", onFocusIn)
+      bar.removeEventListener("focusout", onFocusOut)
+      setIsFormatBarFocused(false)
+    }
+  }, [])
   const promptVariableOptions = usePromptVariableOptions({
     channels,
     includeCouponVariables,
@@ -229,6 +250,11 @@ export const TiptapEditor = ({
 
   const isFormatBarVisible =
     textFormatting && (isEditorFocused || isFormatMenuOpen)
+  // The hidden bar still overlaps whatever sits under the editor (a step's
+  // buttons, the add button), so it must let clicks through until it shows.
+  // Focus inside the bar keeps it clickable: pressing a trigger that takes
+  // focus blurs the editor first, and the click must still land.
+  const isFormatBarInteractive = isFormatBarVisible || isFormatBarFocused
   const layout = textFormatting ? FORMATTING_BAR_LAYOUT : LEGACY_BAR_LAYOUT
   const { triggerClassName, triggerIconProps } = layout
   const controls = (
@@ -318,8 +344,10 @@ export const TiptapEditor = ({
       className={cn(
         "absolute end-0 bottom-px z-10 flex w-max max-w-full translate-y-full flex-col items-stretch rounded-b-md border border-border bg-muted focus-within:opacity-100",
         isFormatBarVisible ? "opacity-100" : "opacity-0",
+        !isFormatBarInteractive && "pointer-events-none",
       )}
       data-slot="text-format-bar"
+      ref={formatBarRef}
     >
       <div className="flex w-full min-w-0 flex-nowrap items-center p-0.5">
         {controls}
