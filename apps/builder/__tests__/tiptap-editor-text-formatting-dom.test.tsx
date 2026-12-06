@@ -318,6 +318,38 @@ describe("TiptapEditor text formatting", () => {
     expect(bar()?.className).not.toContain("opacity-0")
   })
 
+  // The hidden bar overlaps what sits under the editor (a step's buttons and
+  // its add button); it must not swallow their clicks.
+  test("lets clicks through the bar while it is hidden", async () => {
+    host.render(<TiptapEditor channel="messenger" textFormatting />)
+    await settle()
+    const bar = () =>
+      host.container.querySelector('[data-slot="text-format-bar"]')
+    expect(bar()?.className).toContain("pointer-events-none")
+
+    await act(() => {
+      editorOf().commands.focus()
+      return Promise.resolve()
+    })
+    await settle()
+    expect(bar()?.className).not.toContain("pointer-events-none")
+
+    await act(() => {
+      editorOf().commands.blur()
+      return Promise.resolve()
+    })
+    await settle()
+    expect(bar()?.className).toContain("pointer-events-none")
+
+    // A trigger that takes focus blurs the editor; the bar stays clickable.
+    await act(() => {
+      bar()?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus()
+      return Promise.resolve()
+    })
+    await settle()
+    expect(bar()?.className).not.toContain("pointer-events-none")
+  })
+
   test("keeps the legacy structure when formatting is off", async () => {
     host.render(<TiptapEditor initValue="*a*" toolbarEnd="3/10" />)
     await settle()
