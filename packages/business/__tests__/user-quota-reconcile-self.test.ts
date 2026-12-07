@@ -18,6 +18,7 @@ const {
   eval: redisEval,
   tenantFindById,
   tenantFindByOwner,
+  countSubAccounts,
   userQuotaModel,
   countResults,
   sumForTenant,
@@ -29,6 +30,7 @@ const {
     channelsUsed: "channelsUsed-column",
     teamMembersUsed: "teamMembersUsed-column",
     macUsed: "macUsed-column",
+    subAccountsUsed: "subAccountsUsed-column",
     monthlyBotMessagesUsed: "monthlyBotMessagesUsed-column",
     monthlyBotMessagesPeriodStart: "monthlyBotMessagesPeriodStart-column",
   }
@@ -65,6 +67,7 @@ const {
     eval: vi.fn(async () => 1),
     tenantFindById: vi.fn(async () => undefined),
     tenantFindByOwner: vi.fn(async () => undefined),
+    countSubAccounts: vi.fn(async () => 0),
     userQuotaModel,
     countResults,
     sumForTenant: vi.fn(async () => 0),
@@ -137,6 +140,7 @@ vi.mock("@chatbotx.io/database/repositories/tenant", () => ({
   tenantRepository: {
     findById: tenantFindById,
     findByOwner: tenantFindByOwner,
+    countSubAccounts,
   },
 }))
 
@@ -459,5 +463,44 @@ describe("applyMonthlyBotMessagesReset", () => {
     expect(valuesArg.monthlyBotMessagesPeriodStart).toEqual(
       new Date("2026-02-01T00:00:00Z"),
     )
+  })
+})
+
+describe("reconcileSubAccountsUsed", () => {
+  test("assigns the live sub-account count to the row and live counter", async () => {
+    tenantFindByOwner.mockResolvedValueOnce({
+      id: "tenant-1",
+      ownerId: "owner-1",
+      status: "active",
+    })
+    countSubAccounts.mockResolvedValueOnce(7)
+
+    await userQuotaService.reconcileSubAccountsUsed("owner-1")
+
+    expect(countSubAccounts).toHaveBeenCalledWith({
+      tenantId: "tenant-1",
+      ownerId: "owner-1",
+    })
+    const call = dbInsert.mock.results.at(-1)?.value as {
+      values: ReturnType<typeof vi.fn>
+      onConflictDoUpdate: ReturnType<typeof vi.fn>
+    }
+    expect(call.values.mock.calls[0]?.[0]).toMatchObject({
+      userId: "owner-1",
+      subAccountsUsed: 7,
+    })
+    expect(call.onConflictDoUpdate.mock.calls[0]?.[0].set).toMatchObject({
+      subAccountsUsed: 7,
+    })
+    expect(hset).toHaveBeenCalledWith(expect.any(String), "subAccounts", "7")
+  })
+
+  test("is a no-op for a user who owns no tenant", async () => {
+    tenantFindByOwner.mockResolvedValueOnce(undefined)
+
+    await userQuotaService.reconcileSubAccountsUsed("user-1")
+
+    expect(countSubAccounts).not.toHaveBeenCalled()
+    expect(dbInsert).not.toHaveBeenCalled()
   })
 })
