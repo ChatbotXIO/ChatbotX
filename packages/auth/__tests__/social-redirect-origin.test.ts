@@ -40,7 +40,12 @@ vi.mock("@chatbotx.io/database/client", () => ({
   db: {},
 }))
 
+vi.mock("@chatbotx.io/redis", () => ({
+  distributedStore: { get: vi.fn().mockResolvedValue({ planName: "Free" }) },
+}))
+
 vi.mock("@chatbotx.io/database/schema", () => ({
+  ROOT_TENANT_ID: "1",
   accountModel: {},
   jwkModel: {},
   oauthAccessTokenModel: {},
@@ -63,6 +68,8 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   resolveTenantSettingsByDomain: vi.fn(),
   invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
+  quotaEnforcementService: { tryConsume: vi.fn().mockResolvedValue({ ok: true }) },
+  tenantService: { findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }) },
 }))
 
 vi.mock("@chatbotx.io/utils", () => ({

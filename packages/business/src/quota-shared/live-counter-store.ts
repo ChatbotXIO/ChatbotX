@@ -20,6 +20,7 @@ export type QuotaMetric =
   | "workspaces"
   | "channels"
   | "teamMembers"
+  | "subAccounts"
   | "contacts"
   | "mac"
   | "botMessages"
