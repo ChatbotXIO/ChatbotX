@@ -650,6 +650,8 @@ describe("public API spec — operation naming guard", () => {
   // "retry the operation-id" instead of "retry the messaging ad".
   const ALLOWED_BARE_PATH_PARAM_NAMES = new Set([
     "channel",
+    // `conversionDestinations.get`: the key `conversionDestinations.list` returns.
+    "destinationKey",
     "id",
     "identifier",
     "idOrName",

@@ -82,6 +82,8 @@ const findByContactWithInboxes = vi.fn()
 const resolveContactInboxForConversation = vi.fn()
 const resolveContactInboxForSend = vi.fn()
 const sendManualEvent = vi.fn()
+const sendManualTestEvent = vi.fn()
+const previewManualEvent = vi.fn()
 const getManualEvent = vi.fn()
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -91,6 +93,8 @@ vi.mock("@chatbotx.io/business", () => ({
     resolveContactInboxForSend,
   },
   sendManualEvent,
+  sendManualTestEvent,
+  previewManualEvent,
   getManualEvent,
   metaCapiSupportStates: [
     "supported",
@@ -325,6 +329,85 @@ describe("POST /v1/contacts/{identifier}/meta-capi-events", () => {
     })
   })
 
+  test("the time the caller names reaches the business call as a Date", async () => {
+    await create().handler?.({
+      context: { headers: new Headers(), workspace: { id: "ws-1" } },
+      input: { ...validBody, occurredAt: new Date("2026-11-28T10:00:00.000Z") },
+    })
+
+    expect(sendManualEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        occurredAt: new Date("2026-11-28T10:00:00.000Z"),
+      }),
+    )
+  })
+
+  test("the time is read from an ISO string, and an unreadable one is an input error", () => {
+    expect(
+      create().input?.safeParse({
+        ...validBody,
+        occurredAt: "2026-11-28T10:00:00.000Z",
+      })?.data?.occurredAt,
+    ).toEqual(new Date("2026-11-28T10:00:00.000Z"))
+    expect(
+      create().input?.safeParse({ ...validBody, occurredAt: "yesterday" })
+        ?.success,
+    ).toBe(false)
+  })
+
+  describe("testEventCode", () => {
+    const testBody = { ...validBody, testEventCode: "TEST12345" }
+    const send = (input: Record<string, unknown>) =>
+      create().handler?.({
+        context: { headers: new Headers(), workspace: { id: "ws-1" } },
+        input,
+      })
+
+    test("sends this same event to Test Events only: nothing is stored, no key applies", async () => {
+      const result = await send({ ...testBody, idempotencyKey: "k-1" })
+
+      expect(sendManualTestEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventName: "Purchase",
+          value: "19.99",
+          testEventCode: "TEST12345",
+          contactInbox: expect.objectContaining({ id: "31" }),
+        }),
+      )
+      expect(sendManualEvent).not.toHaveBeenCalled()
+      expect(result).toEqual({
+        dryRun: true,
+        ready: true,
+        issues: [],
+        testSent: true,
+      })
+    })
+
+    test("a dry run wins: it checks and sends nothing, test code or not", async () => {
+      previewManualEvent.mockResolvedValue({ ready: true, issues: [] })
+
+      await send({ ...testBody, dryRun: true })
+
+      expect(sendManualTestEvent).not.toHaveBeenCalled()
+      expect(sendManualEvent).not.toHaveBeenCalled()
+    })
+
+    test("a code Events Manager would not show is an input error", () => {
+      expect(
+        create().input?.safeParse({
+          ...validBody,
+          testEventCode: "not a code!",
+        })?.success,
+      ).toBe(false)
+    })
+
+    test("the answer is the check shape with testSent, which the response schema accepts", () => {
+      const answer = { dryRun: true, ready: true, issues: [], testSent: true }
+
+      expect(create().output?.safeParse(answer)?.data).toEqual(answer)
+    })
+  })
+
   describe("Idempotency-Key header", () => {
     const send = (
       context: Record<string, unknown>,
@@ -480,6 +563,7 @@ describe("POST /v1/contacts/{identifier}/meta-capi-events", () => {
     const output = create().output
     const parsed = output?.safeParse({
       ...stored,
+      dryRun: false,
       duplicate: false,
       userData: { em: ["x"] },
       capiError: "Graph said no",
@@ -489,6 +573,7 @@ describe("POST /v1/contacts/{identifier}/meta-capi-events", () => {
     expect(parsed?.success).toBe(true)
     expect(Object.keys(parsed?.data ?? {}).sort()).toEqual([
       "createdAt",
+      "dryRun",
       "duplicate",
       "eventName",
       "failureReason",
@@ -613,5 +698,82 @@ describe("GET /v1/meta-capi-events/{id}", () => {
       "sentAt",
       "status",
     ])
+  })
+})
+
+describe("legacy contract of the contact send", () => {
+  const response = {
+    id: "77",
+    eventName: "Purchase",
+    status: "sent",
+    failureReason: null,
+    orderId: "o-1",
+    duplicate: false,
+    createdAt: new Date("2026-11-29T08:00:00.000Z"),
+    sentAt: new Date("2026-11-29T08:00:01.000Z"),
+  }
+
+  test.each([
+    "Purchase",
+    "LeadSubmitted",
+    "OrderCreated",
+    "OrderShipped",
+    "OrderDelivered",
+    "OrderCanceled",
+    "OrderReturned",
+  ])("the legacy event name %s is still accepted on its own", (eventName) => {
+    expect(
+      create().input?.safeParse({ identifier: "id:5", eventName })?.success,
+    ).toBe(true)
+  })
+
+  test("every legacy request field is still read and an unknown event name is still refused", () => {
+    const parsed = create().input?.safeParse({
+      ...validBody,
+      inboxId: "4",
+      currency: "USD",
+      orderId: "o-1",
+      email: "a@b.co",
+      phone: "+84900000000",
+      idempotencyKey: "k",
+    })
+    expect(Object.keys(parsed?.data ?? {}).sort()).toEqual(
+      [
+        "currency",
+        "email",
+        "eventName",
+        "identifier",
+        "idempotencyKey",
+        "inboxId",
+        "orderId",
+        "phone",
+        "value",
+      ].sort(),
+    )
+    expect(
+      create().input?.safeParse({ ...validBody, eventName: "purchase" })
+        ?.success,
+    ).toBe(false)
+  })
+
+  test("the sent outcome keeps every legacy response field and gains only the dryRun discriminator", () => {
+    const parsed = create().output?.safeParse({ ...response, dryRun: false })
+    expect(parsed?.success).toBe(true)
+    expect(Object.keys(parsed?.data ?? {}).sort()).toEqual(
+      [...Object.keys(response), "dryRun"].sort(),
+    )
+  })
+
+  test("the two answers cannot be confused: the discriminator picks the shape", () => {
+    expect(create().output?.safeParse(response)?.success).toBe(false)
+    expect(
+      create().output?.safeParse({ dryRun: false, ready: true, issues: [] })
+        ?.success,
+    ).toBe(false)
+  })
+
+  test("a dry run answers with the check, not an event", () => {
+    const checked = { dryRun: true, ready: true, issues: [] }
+    expect(create().output?.safeParse(checked)?.data).toEqual(checked)
   })
 })

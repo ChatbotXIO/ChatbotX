@@ -41,7 +41,7 @@ export const connectWhatsappCapiAction = workspaceActionClient
       parsedInput,
     }: {
       bindArgsParsedInputs: readonly [string, string]
-      ctx: { workspace: WorkspaceModel }
+      ctx: { workspace: WorkspaceModel; user: { id: string } }
       parsedInput: z.infer<typeof connectWhatsappCapiSchema>
     }) => {
       const t = await getTranslations()
@@ -66,16 +66,38 @@ export const connectWhatsappCapiAction = workspaceActionClient
         )
       }
 
-      const { accessToken } = await exchangeCodeForOwnedWabaToken({
-        code: parsedInput.code,
-        existing: integration,
-        whatsappSettings: credential.config,
-        originUrl: await resolveProviderOriginForCredential(credential),
-        messages: {
-          wabaResolveFailed: t("whatsapp.connect.errors.wabaResolveFailed"),
-          wabaMismatch: t("metaConversions.errors.wabaMismatch"),
-        },
-      })
+      // From here the attempt belongs to this integration, so a failure is
+      // remembered on it (its setup state shows "Connect failed") and then
+      // reaches the member exactly as before.
+      const recordFailure = (
+        code: "accountNotFound" | "datasetFailed" | "failed",
+      ) =>
+        metaConversionsService.recordConnectFailure({
+          channel: "whatsapp",
+          workspaceId,
+          integrationId: integration.id,
+          code,
+        })
+
+      let accessToken: string
+      try {
+        ;({ accessToken } = await exchangeCodeForOwnedWabaToken({
+          code: parsedInput.code,
+          existing: integration,
+          whatsappSettings: credential.config,
+          originUrl: await resolveProviderOriginForCredential(credential),
+          messages: {
+            wabaResolveFailed: t("whatsapp.connect.errors.wabaResolveFailed"),
+            wabaMismatch: t("metaConversions.errors.wabaMismatch"),
+          },
+        }))
+      } catch (error) {
+        // The helper's own refusals (account unresolved or not this number's).
+        await recordFailure(
+          error instanceof ChatbotXException ? "accountNotFound" : "failed",
+        )
+        throw error
+      }
 
       let connected: Awaited<
         ReturnType<
@@ -89,8 +111,10 @@ export const connectWhatsappCapiAction = workspaceActionClient
           accessToken,
           provisionDataset: capiDatasetProvisioner("whatsapp"),
           validate: getDataset,
+          capiSettingsUpdatedById: ctx.user.id,
         })
       } catch (error) {
+        await recordFailure("datasetFailed")
         surfaceCapiError(error)
       }
       // The write matched no row: the integration was removed after the lookup.

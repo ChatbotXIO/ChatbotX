@@ -217,6 +217,21 @@ describe("shared Analytics filter row", () => {
     expect(mocks.viewProps.current?.options).toEqual([])
   })
 
+  test("Conversions hides the unrelated Channel and Inbox controls but keeps the section select", async () => {
+    mocks.pathname.current = "/space/ws-1/dashboard/conversions"
+
+    await render(
+      <AnalyticsChannelFilter
+        canAppendUnlisted
+        options={options}
+        sections={[]}
+      />,
+    )
+
+    expect(container.querySelector("[data-package-filter]")).toBeNull()
+    expect(container.querySelector("[data-trailing]")).not.toBeNull()
+  })
+
   test("renders nothing on a page that is not a section", async () => {
     mocks.pathname.current = "/space/ws-1/dashboard/ads/conversion-events"
 

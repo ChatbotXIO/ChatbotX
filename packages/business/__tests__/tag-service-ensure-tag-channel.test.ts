@@ -97,7 +97,10 @@ vi.mock("@chatbotx.io/events", () => ({
   emitTagRemoved: vi.fn(),
 }))
 vi.mock("../src/ads-conversion/service", () => ({
-  adsConversionService: { enqueueTagAppliedEvaluationsBulk: vi.fn() },
+  adsConversionService: {
+    recordRuleOccurrences: vi.fn(async () => []),
+    enqueuePendingConversionEvents: vi.fn(async () => undefined),
+  },
 }))
 vi.mock("@chatbotx.io/redis", () => ({
   invalidateCacheByTags: vi.fn(),

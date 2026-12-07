@@ -20,6 +20,7 @@ export type {
   FindTriggerMessageOptions,
   HardDeleteAllByContactInboxParams,
   HardDeleteAllByContactInboxResult,
+  HasIncomingBeforeParams,
   IMessageRepository,
   ListCommentsQuery,
   ListedComment,

@@ -161,7 +161,8 @@
     "editSchedule": "ערוך לוח זמנים"
   },
   "errors": {
-    "superAdminRequired": "עליכם להיות מנהל-על של סביבת העבודה כדי לבצע פעולה זו."
+    "superAdminRequired": "עליכם להיות מנהל-על של סביבת העבודה כדי לבצע פעולה זו.",
+    "permissionRequired": "אין לכם הרשאה לבצע פעולה זו."
   },
   "inboxTranslation": {
     "settings": {
@@ -1425,80 +1426,6 @@
         "cta": "חיבור חשבון WhatsApp"
       }
     },
-    "conversionEvents": {
-      "title": "אירועי המרה",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "ניהול חשבונות מודעות",
-      "export": "ייצוא",
-      "selectAll": "בחירת הכול",
-      "whatsappAsset": "נכס WhatsApp",
-      "selectWhatsappAsset": "בחירת נכס WhatsApp",
-      "selectIntegration": "אינטגרציה",
-      "selectIntegrationPlaceholder": "בחירת אינטגרציה",
-      "noIntegrationsConnected": "אין עדיין אינטגרציות מחוברות לערוץ זה.",
-      "connectIntegration": "חיבור ערוץ",
-      "templates": "תבניות",
-      "selectTemplates": "בחירת תבניות",
-      "noTemplates": "לא נמצאו תבניות מאושרות.",
-      "existingRules": "כללים קיימים",
-      "noRules": "אין עדיין כללי המרה לנכס WhatsApp זה.",
-      "noRulesGeneric": "אין עדיין כללי המרה לאינטגרציה זו.",
-      "toggleRule": "הפעלה או השבתה של הכלל",
-      "deleteRule": "מחיקת הכלל",
-      "qualifyingTemplateMessageSent": "הודעת התבנית המכשירה נשלחת",
-      "qualifyingFirstReply": "איש הקשר שולח את הודעתו הראשונה",
-      "qualifyingAnyReply": "איש הקשר שולח הודעה",
-      "when": "כאשר",
-      "whenOptions": {
-        "templateSent": "הודעת התבנית המכשירה נשלחת",
-        "tagApplied": "איש הקשר מתוייג",
-        "keywordMatched": "ההודעה של איש הקשר תואמת לכלל מילות מפתח",
-        "contactReplied": "איש הקשר שולח הודעה"
-      },
-      "tags": "תגיות",
-      "selectTags": "בחירת תגיות",
-      "noTags": "לא נמצאו תגיות.",
-      "untitledKeywordRule": "(כלל מילות מפתח ללא שם)",
-      "keywordRules": "כללי מילות מפתח",
-      "selectKeywordRules": "בחירת כללי מילות מפתח",
-      "noKeywordRules": "לא נמצאו כללי מילות מפתח נכנסים.",
-      "replyOptions": "אפשרויות תגובה",
-      "firstReplyOnly": "רק ההודעה הראשונה",
-      "dedupeNote": "אירוע אחד לכל היותר ביום עבור כל שיחה עבור כל כלל.",
-      "dealWon": "עסקה שנסגרה",
-      "eventTypeLead": "ליד",
-      "eventTypePurchase": "רכישה",
-      "messages": {
-        "ruleSaved": "כלל ההמרה נשמר",
-        "ruleUpdated": "כלל ההמרה עודכן",
-        "ruleDeleted": "כלל ההמרה נמחק"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "עמוד 1",
-        "page2": "עמוד 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "מעקב אחר לידים מוכשרים",
-        "question": "באיזה שלב בשיחה תרצו להכשיר איש קשר כליד?",
-        "when": "כאשר",
-        "then": "אז סמנו את ליד ה-CTWA כ",
-        "thenGeneric": "אז סמנו את הליד כ"
-      },
-      "trackPurchases": {
-        "title": "מעקב אחר רכישות",
-        "question": "איזו תבנית מאשרת רכישה?",
-        "when": "כאשר",
-        "then": "אז",
-        "noValueNote": "רכישה מבוססת-כלל רושמת המרת רכישה ללא ערך הזמנה — היא נספרת לכיוון הרכישות אך מוסיפה 0 להכנסות. ערך ההזמנה נלכד רק על ידי Meta Automatic Events.",
-        "questionGeneric": "באיזה שלב בשיחה תרצה לתעד רכישה?"
-      }
-    },
     "analytics": {
       "title": "אנליטיקת מודעות",
       "funnelOverview": "סקירת המשפך",
@@ -1585,6 +1512,27 @@
         "channel": "ערוץ"
       },
       "empty": "אין עדיין נתונים. חברו חשבון מודעות והתחילו לעקוב אחר המרות."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "אינטגרציה",
+      "templates": "תבניות",
+      "selectTemplates": "בחירת תבניות",
+      "noTemplates": "לא נמצאו תבניות מאושרות.",
+      "tags": "תגיות",
+      "selectTags": "בחירת תגיות",
+      "noTags": "לא נמצאו תגיות.",
+      "keywordRules": "כללי מילות מפתח",
+      "selectKeywordRules": "בחירת כללי מילות מפתח",
+      "noKeywordRules": "לא נמצאו כללי מילות מפתח נכנסים.",
+      "replyOptions": "אפשרויות תגובה",
+      "firstReplyOnly": "רק ההודעה הראשונה",
+      "dedupeNote": "אירוע אחד לכל היותר ביום עבור כל שיחה עבור כל כלל."
     }
   },
   "googleSheets": {
@@ -6387,6 +6335,801 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "אירועי המרה",
+      "eventId": "מזהה אירוע",
+      "eventName": "אירוע",
+      "eventTime": "זמן האירוע",
+      "psid": "PSID",
+      "phone": "טלפון",
+      "email": "אימייל",
+      "orderId": "מזהה הזמנה",
+      "orderNumber": "מספר הזמנה בחנות",
+      "value": "ערך",
+      "currency": "מטבע"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "הוספת יעד",
+      "addEmpty": "כל היעדים כבר מחוברים.",
+      "autoSendValue": "{enabled} מתוך {total} פעילים",
+      "chips": {
+        "all": "הכול"
+      },
+      "clearFilters": "ניקוי מסננים",
+      "columns": {
+        "adCustomers": "לקוחות מפרסומות (30 יום)",
+        "destination": "יעד",
+        "failed": "נכשלו",
+        "lastSent": "נשלח לאחרונה",
+        "sent": "נשלחו"
+      },
+      "empty": {
+        "cta": "חיבור ערוץ",
+        "description": "חברו Messenger, Instagram או WhatsApp כדי לדווח על המרות ממודעות.",
+        "title": "אין יעדים עדיין"
+      },
+      "filteredEmpty": "אין יעדים שמתאימים למסננים אלה",
+      "openGoogleSettings": "פתיחת הגדרות Google Ads",
+      "readyHelp": "”מדווח” אומר שנשלח לפחות אירוע אחד ב-30 הימים האחרונים.",
+      "search": "חיפוש יעדים",
+      "filterLabel": "סינון יעדים לפי סטטוס",
+      "noRules": "אין כללים",
+      "actions": {
+        "menu": "פעולות עבור {name}",
+        "edit": "עריכת החיבור",
+        "addRule": "הוספת כלל שליחה",
+        "continueSetup": "המשך ההגדרה"
+      },
+      "addRule": "הוספת כלל",
+      "suggestion": "הצעה:"
+    },
+    "disabled": {
+      "expired": "תקופת הניסיון שלכם הסתיימה. שדרגו כדי להשתמש בזה.",
+      "noPermission": "אין לכם הרשאה לבצע פעולה זו.",
+      "superAdminRequired": "רק מנהל סביבת העבודה יכול לבצע זאת.",
+      "limitedContacts": "ייבוא דורש גישה לכל אנשי הקשר."
+    },
+    "disconnect": {
+      "description": "עוצר כל שליחה, כולל שליחה אוטומטית. ההיסטוריה, הכללים ומערך הנתונים של Meta נשמרים."
+    },
+    "drawer": {
+      "failed": "נכשלו",
+      "lastSent": "האירוע האחרון נשלח {when}",
+      "neverSent": "עדיין לא נשלח אירוע",
+      "sent": "נשלחו",
+      "stepStatus": {
+        "actionNeeded": "נדרשת פעולה",
+        "blocked": "ממתין לשלב קודם",
+        "done": "בוצע",
+        "waiting": "ממתין",
+        "recommended": "מומלץ"
+      },
+      "technical": {
+        "customTitle": "שימוש במזהה מערך הנתונים ובאסימון שלי",
+        "dataset": "מזהה מערך נתונים",
+        "method": "מחובר באמצעות",
+        "methodChannelLogin": "הכניסה של הערוץ עצמו",
+        "methodDedicatedToken": "אסימון ששמור עבור Conversions",
+        "lastEdited": "שונה לאחרונה",
+        "editorApi": "API",
+        "datasetSave": "שימוש במערך נתונים זה",
+        "datasetSaved": "מערך הנתונים עודכן.",
+        "datasetTitle": "שימוש במזהה מערך נתונים אחר",
+        "datasetWarning": "אירועים עתידיים יימסרו למערך נתונים זה.",
+        "title": "פרטים טכניים",
+        "methodFacebookLogin": "התחברות לפייסבוק עבור Conversions",
+        "methodCustomDataset": "מזהה מערך הנתונים ואסימון הגישה שלך"
+      }
+    },
+    "error": {
+      "actionFailed": "משהו השתבש. נסו שוב.",
+      "loadFailed": "לא ניתן היה לטעון."
+    },
+    "event": {
+      "custom": "אירוע מותאם אישית",
+      "googleConversion": "המרת Google Ads"
+    },
+    "fix": {
+      "addRule": "הוספת כלל",
+      "notifyAdmin": "בקשו ממנהל",
+      "reconnect": "חיבור מחדש",
+      "retryConnect": "נסו שוב",
+      "sendTest": "שליחת בדיקה",
+      "turnOffTestMode": "כיבוי מצב בדיקה",
+      "viewEvents": "הצגת שגיאות"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "דף Messenger",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "לא זמין לסוג כניסה זה",
+      "connectFailed": "החיבור נכשל",
+      "highFailureRate": "אירועים רבים נכשלים",
+      "neverTested": "טרם נבדק",
+      "noSendingSource": "הוספת כלל שליחה",
+      "reconnect": "נדרש חיבור מחדש",
+      "testFailed": "הבדיקה האחרונה נכשלה",
+      "testModeOn": "מצב בדיקה פעיל",
+      "whatsappNotConfigured": "עדיין לא זמין"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# לקוח מפרסומות השבוע} other {# לקוחות מפרסומות השבוע}}"
+      },
+      "empty": {
+        "connect": "חיבור יעד",
+        "description": "דווחו על רכישות ולידים מהצ׳אטים שלכם כדי שהמודעות ימצאו לקוחות דומים.",
+        "title": "דווחו על התוצאות שלכם ל-Meta"
+      },
+      "filters": {
+        "days": "{count} ימים",
+        "destinationCount": "{count, plural, one {# יעד} other {# יעדים}}",
+        "destinationLimit": "עד {count} יעדים.",
+        "platform": "פלטפורמה",
+        "platformAll": "כל הפלטפורמות",
+        "platformMeta": "Meta",
+        "range": "תקופה"
+      },
+      "results": {
+        "byEvent": "לפי אירוע",
+        "bySource": "לפי מקור",
+        "daily": "נשלחו ונכשלו ליום",
+        "failed": "נכשלו",
+        "leads": "לידים",
+        "noEvents": "אין אירועים בתקופה זו.",
+        "partial": "חלק מהנתונים חסרים",
+        "purchases": "רכישות",
+        "sent": "נשלחו",
+        "title": "תוצאות",
+        "value": "ערך",
+        "vsPrevious": "בהשוואה לתקופה הקודמת"
+      },
+      "strip": {
+        "summary": "{ready} מתוך {total} יעדים מדווחים",
+        "title": "סטטוס היעדים"
+      },
+      "viewAll": "הצגת הכול ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# לקוח מפרסומות} other {# לקוחות מפרסומות}}",
+        "description": "ליעדים אלה יש לקוחות מפרסומות אבל הם עדיין לא מחוברים.",
+        "title": "כדאי לחבר",
+        "viewAll": "הצגת הכול"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "ניסיון החיבור האחרון נכשל. נסו שוב.",
+      "highFailureRate": "אירועים רבים נכשלו ב-24 השעות האחרונות.",
+      "reconnect": "ההרשאה של Meta פגה. חברו מחדש כדי להמשיך לשלוח.",
+      "testFailed": "שליחת הבדיקה האחרונה נכשלה.",
+      "testModeOn": "מצב הבדיקה פעיל. Meta עדיין משתמשת באירועים האלה. יש לכבות אותו לאחר הבדיקה."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "אימייל",
+        "phone": "מספר טלפון"
+      },
+      "orderStatus": {
+        "newOrder": "חדשה",
+        "orderAccepted": "אושרה",
+        "orderCancelled": "בוטלה",
+        "orderConcluded": "הושלמה",
+        "orderPaid": "שולמה",
+        "orderRefunded": "הוחזרה",
+        "orderShipped": "נשלחה",
+        "orderUnpaid": "לא שולמה"
+      },
+      "sentence": "כאשר {when} → שלח {event}",
+      "valueOrderTotal": "סכום ההזמנה",
+      "when": {
+        "anyReply": "הלקוח שולח הודעה",
+        "contactInfo": "הלקוח מוסר את ה{fields} שלו",
+        "firstReply": "הלקוח שולח את הודעתו הראשונה",
+        "orderStatus": "הזמנה הופכת ל{statuses}",
+        "tagApplied": "איש קשר מקבל תגית",
+        "keywordMatched": "הודעה של איש קשר תואמת לכלל מילות מפתח",
+        "templateSent": "נשלחת הודעת תבנית"
+      },
+      "saved": "הכלל נשמר",
+      "warnings": "נשמר. {count, plural, one {כלל או טריגר נוסף (#) מדווח} other {# כללים או טריגרים נוספים מדווחים}} על אותו אירוע, ולכן ההמרות עלולות להישלח פעמיים.",
+      "dialog": {
+        "createTitle": "הוספת כלל שליחה אוטומטית",
+        "editTitle": "עריכת כלל שליחה אוטומטית",
+        "done": "סיום"
+      },
+      "errors": {
+        "conflict": "מישהו אחר שינה את הכלל הזה. רעננו את הדף ונסו שוב.",
+        "invalidRule": "הכלל אינו תקין. בדוק את הטריגר והערך.",
+        "frequencyNotSupported": "התדירות חלה רק על כללים מבוססי תגית, מילת מפתח, תגובה או תבנית."
+      },
+      "apply": {
+        "label": "החלה על",
+        "chooseDestinations": "בחירת יעדים",
+        "selected": "{count} מתוך {max} נבחרו",
+        "review": "סקירה",
+        "confirm": "{rules, plural, one {יצירת כלל # עבור # יעד} other {יצירת # כללים עבור # יעדים}}",
+        "willCreate": "יקבל את הכלל הזה",
+        "created": "הכלל נוצר",
+        "skipped": "כבר יש כלל מקביל: דולג",
+        "rejectedTitle": "אי אפשר להחיל",
+        "rejected": {
+          "destinationNotFound": "היעד הזה כבר לא קיים.",
+          "destinationNotConnected": "היעד הזה לא מחובר.",
+          "templateNotInDestination": "תבנית של הכלל הזה שייכת ליעד אחר.",
+          "invalidRule": "אי אפשר להשתמש בכלל הזה כאן.",
+          "currencyRequired": "בחר מטבע לערך הקבוע.",
+          "currencyNotAllowed": "הסר את המטבע; סכום ההזמנה משתמש במטבע של ההזמנה.",
+          "other": "משהו השתבש. נסו שוב עם היעד הזה."
+        }
+      },
+      "form": {
+        "when": "מתי",
+        "whenOptions": {
+          "orderStatus": "הזמנה משנה מצב",
+          "contactInfo": "הלקוח מוסר פרטי קשר",
+          "tagApplied": "נוספה תגית",
+          "keywordMatched": "מילת מפתח תואמת",
+          "contactReplied": "הלקוח משיב",
+          "templateSent": "נשלחת הודעת תבנית"
+        },
+        "orderStatuses": "ההזמנה הופכת ל",
+        "contactFields": "הלקוח מוסר את ה",
+        "event": "שליחת האירוע הזה",
+        "valueSource": {
+          "label": "ערך",
+          "none": "ללא ערך",
+          "orderTotal": "סכום ההזמנה",
+          "fixed": "סכום קבוע"
+        },
+        "fixedValue": "סכום",
+        "currencyPlaceholder": "בחרו מטבע",
+        "frequency": {
+          "label": "באיזו תדירות",
+          "oncePerDay": "פעם ביום לכל לקוח",
+          "everyOccurrence": "בכל פעם שזה קורה"
+        },
+        "fixedValueInvalid": "הזינו סכום תקין, כמו 19.99."
+      },
+      "test": {
+        "title": "שליחת בדיקה",
+        "pickContact": "בחרו את הלקוח שהדוגמה מתייחסת אליו."
+      },
+      "orderStatusOptions": {
+        "newOrder": "הזמנה חדשה"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "תהליך",
+      "manual": "ידני",
+      "offline": "בחנות",
+      "platformAutomatic": "אוטומטי של Meta",
+      "trigger": "טריגר"
+    },
+    "status": {
+      "needsAttention": "דורש תשומת לב",
+      "notConnected": "לא מחובר",
+      "ready": "מדווח",
+      "setupNotFinished": "ההגדרה לא הושלמה",
+      "unavailable": "לא זמין",
+      "waiting": "ממתין לאירוע הראשון"
+    },
+    "tabs": {
+      "destinations": "יעדים",
+      "overview": "סקירה",
+      "events": "אירועים",
+      "sources": "מקורות"
+    },
+    "testMode": {
+      "turnedOff": "מצב הבדיקה כבוי."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "סיימו קודם את החיבור.",
+      "connect": {
+        "connected": "מחובר.",
+        "notConfigured": "בקשו ממנהל הפלטפורמה להגדיר המרות WhatsApp.",
+        "unsupported": "חשבונות שחוברו באמצעות כניסה עם Instagram לא יכולים לשלוח המרות. חברו דרך Facebook במקום."
+      },
+      "description": "הגדירו את היעד הזה שלב אחר שלב.",
+      "live": {
+        "on": "פעיל: האירועים נספרים ב-Meta.",
+        "testModeOn": "מצב הבדיקה פעיל. Meta עדיין משתמשת באירועים האלה. יש לכבות אותו לאחר הבדיקה."
+      },
+      "receiving": {
+        "done": "Meta מקבלת אירועים. אחרון: {when}.",
+        "explain": "אירועים יופיעו כשלקוח יתאים לכלל או לזרימה.",
+        "waiting": "ממתין לאירוע הראשון"
+      },
+      "rules": {
+        "applied": "הכלל נוסף.",
+        "apply": "החלה על יעד זה",
+        "applyAll": "החל הכול",
+        "flowNote": "תהליך עם שלב Meta נספר אחרי ההרצה הראשונה שלו.",
+        "none": "אין כללים עדיין.",
+        "off": "כבוי",
+        "on": "פעיל",
+        "others": "כללים שהיעדים האחרים שלכם משתמשים בהם",
+        "starter": "כללים מוצעים",
+        "usedBy": "{count, plural, one {בשימוש # יעד} other {בשימוש # יעדים}}",
+        "yours": "כללים ליעד זה"
+      },
+      "steps": {
+        "live": "מעבר למצב פעיל",
+        "receiving": "האירוע הראשון",
+        "testSend": "בדיקה",
+        "whenToSend": "מתי לשלוח"
+      },
+      "test": {
+        "changeContact": "שינוי",
+        "codeLabel": "קוד בדיקה",
+        "customerPlaceholder": "בחרו לקוח",
+        "description": "שולח ל-Meta אירוע אמיתי של הלקוח הזה. הוא מופיע גם באירועי בדיקה.",
+        "errors": {
+          "contactNoConversation": "Meta לא יכולה להתאים את הצ׳אט של הלקוח הזה. בחרו לקוח אחר.",
+          "contactNotFound": "הלקוח לא נמצא.",
+          "failed": "לא ניתן היה לשלוח את אירוע הבדיקה. נסו שוב.",
+          "sampleCustomerRequired": "בחרו את הלקוח לבדיקה.",
+          "testEventCodeInvalid": "השתמשו בקוד הבדיקה ש-Events Manager מציג תחת אירועי בדיקה."
+        },
+        "getCode": "קבלת הקוד ב-Events Manager",
+        "noContactAccess": "אין לכם גישה לאנשי קשר. בקשו ממי שיש לו.",
+        "send": "שליחת בדיקה",
+        "sent": "הבדיקה נשלחה. בדקו ב-Events Manager ← אירועי בדיקה.",
+        "channelHint": {
+          "messaging": "השתמשו בקוד של ערוץ Messaging.",
+          "offline": "השתמשו בקוד של ערוץ Offline.",
+          "either": "השתמשו בקוד Messaging ללקוחות צ׳אט ובקוד Offline למכירות בחנות."
+        },
+        "needCustomer": "בחרו לקוח לשליחת הבדיקה.",
+        "needCode": "הזינו את קוד הבדיקה כדי לשלוח את הבדיקה."
+      },
+      "title": "הגדרת יעד"
+    },
+    "bulk": {
+      "barLabel": "חיבור מרובה",
+      "selected": "{count, plural, one {יעד # נבחר} other {# יעדים נבחרו}}",
+      "split": "Messenger ו-Instagram מתחברים בנפרד. חברו אותם קודם.",
+      "select": "בחירת {name}",
+      "columnLabel": "בחרו כדי לחבר יחד",
+      "connectMessenger": "{count, plural, one {חיבור דף Messenger #} other {חיבור # דפי Messenger}}",
+      "connectInstagram": "{count, plural, one {חיבור חשבון Instagram #} other {חיבור # חשבונות Instagram}}",
+      "result": {
+        "title": "תוצאת החיבור המרובה",
+        "allConnected": "{count, plural, one {יעד # חובר} other {# יעדים חוברו}}",
+        "summary": "{connected} חוברו · {failed, plural, one {# דורש תשומת לב} other {# דורשים תשומת לב}}",
+        "failedHelp": "נסו שוב כל יעד שנכשל בנפרד.",
+        "showFailed": "הצג",
+        "dismiss": "סגור",
+        "applyPrompt": "להעתיק {rules, plural, one {כלל #} other {# כללים}} מהיעדים האחרים שלכם אל {destinations, plural, one {יעד חדש #} other {# יעדים חדשים}}?",
+        "preview": "תצוגה מקדימה של הכללים",
+        "applyNote": "כללים שכבר קיימים ביעד מדולגים.",
+        "apply": "{count, plural, one {החלה על יעד #} other {החלה על # יעדים}}",
+        "applied": "{count, plural, one {נוצר כלל #} other {נוצרו # כללים}}",
+        "applyFailed": "{count, plural, one {# יעד לא קיבל את כל הכללים} other {# יעדים לא קיבלו את כל הכללים}}"
+      }
+    },
+    "connect": {
+      "what": "דווחו ל-Meta על רכישות וליד מהצ׳אטים האלה. ההיסטוריה והכללים נשמרים."
+    },
+    "events": {
+      "sendEvent": "שליחת אירוע",
+      "viewAll": "הצגת אירועים",
+      "search": "חיפוש לקוח, טלפון, אימייל או מספר הזמנה",
+      "searchRefused": "הקלידו עוד משם הלקוח, האימייל או הטלפון שלו, או מספר הזמנה מלא.",
+      "test": "בדיקה",
+      "inStoreCustomer": "לקוח בחנות",
+      "customerRemoved": "הלקוח נמחק",
+      "destinationRemoved": "היעד נמחק",
+      "matchedChat": "הותאם מהצ׳אט",
+      "matchedInStore": "מכירה בחנות או בטלפון",
+      "filteredEmpty": "אין אירועים שמתאימים למסננים האלה.",
+      "empty": {
+        "title": "עדיין אין אירועים"
+      },
+      "filters": {
+        "title": "מסננים",
+        "sourceAll": "כל המקורות",
+        "eventAll": "כל האירועים",
+        "statusAll": "כל הסטטוסים",
+        "importChip": "ייבוא אחד",
+        "removeChip": "הסר מסנן: {name}",
+        "ruleChip": "כלל שליחה אוטומטית אחד"
+      },
+      "columns": {
+        "event": "אירוע",
+        "customer": "לקוח",
+        "destination": "יעד",
+        "source": "מקור",
+        "status": "סטטוס",
+        "time": "זמן"
+      },
+      "status": {
+        "queued": "נשלח עכשיו",
+        "sent": "נשלח",
+        "failed": "נכשל",
+        "skipped": "דולג"
+      },
+      "googleStatus": {
+        "queued": "ממתין לשליחה",
+        "processing": "Google מעבד אותו",
+        "sent": "התקבל ב-Google",
+        "failed": "Google לא קיבל אותו"
+      },
+      "failure": {
+        "notConnected": "היעד לא מחובר, ולכן לא נשלח דבר. חברו אותו מחדש.",
+        "noClickId": "אין קליק על מודעה או פרטי קשר שמזהים את הלקוח, ולכן לא נשלח דבר.",
+        "outcomeUnknown": "Meta לא ענתה בזמן ויכול להיות שכבר קיבלה אותו. בדקו ב-Events Manager לפני שליחה חוזרת.",
+        "expired": "ישן מדי: הפלטפורמה מקבלת רק אירועים עדכניים.",
+        "deliveryFailed": "הפלטפורמה לא קיבלה את האירוע. נסו שוב או בדקו את היעד.",
+        "regionNotAllowed": "הלקוח נמצא באזור שאליו אי אפשר לשלוח את האירוע.",
+        "noAccount": "לא הוגדר חשבון Google Ads לקבלתו."
+      },
+      "actions": {
+        "retried": "מנסה שוב…",
+        "resend": "שליחה כאירוע חדש",
+        "resendConfirm": "שליחה כאירוע חדש",
+        "resendWarning": "ייתכן ש-Meta תספור המרה נוספת. השתמשו רק אם הלקוח באמת עשה זאת שוב.",
+        "resent": "אירוע חדש נוסף לתור.",
+        "refusals": {
+          "notFound": "האירוע הזה כבר לא קיים.",
+          "notRetryable": "לא ניתן לנסות שוב את האירוע הזה כרגע. רענן את הדף ונסה שוב.",
+          "orderEventSentAgain": "אירוע חדש יותר כבר דיווח על ההזמנה הזו.",
+          "resentAsCopy": "כבר נשלח מחדש כאירוע חדש. פתחו אותו מציר הזמן.",
+          "stillSending": "האירוע הזה עדיין נשלח.",
+          "testEvent": "אירוע בדיקה אינו ניתן לשליחה חוזרת.",
+          "tooOld": "Meta כבר לא מקבלת אירוע ישן כל כך.",
+          "contactNotAccessible": "אין לכם גישה ללקוח הזה. פנו למנהל סביבת העבודה.",
+          "assignedContactsOnly": "חברים המוגבלים לאנשי הקשר שהוקצו להם אינם יכולים לשלוח מחדש אירועי חנות."
+        }
+      },
+      "detail": {
+        "receivedMeta": "מה Meta קיבלה",
+        "receivedGoogle": "מה Google קיבל",
+        "value": "ערך",
+        "order": "הזמנה",
+        "openOrder": "הצגת ההזמנה",
+        "happened": "מתי קרה",
+        "matchedAs": "הותאם לפי",
+        "name": "שם",
+        "origin": "מאיפה זה הגיע",
+        "from": "פרטים",
+        "openFlow": "פתיחת הזרימה",
+        "destination": "יעד",
+        "timeline": {
+          "title": "ציר זמן",
+          "created": "האירוע נוצר",
+          "attempts": "{count, plural, one {ניסיון #} other {# ניסיונות}}",
+          "resentFrom": "נשלח שוב מאירוע קודם",
+          "resentAs": "נשלח שוב בתור {id}"
+        },
+        "technical": {
+          "eventName": "שם האירוע ב-Meta",
+          "eventId": "מזהה אירוע",
+          "destinationKey": "מפתח היעד",
+          "attempts": "ניסיונות",
+          "errorCode": "שגיאה שמורה"
+        },
+        "testNotice": "שליחת בדיקה: אינה נכללת בסיכומים האלה, אך Meta עדיין עשויה להשתמש בה.",
+        "checkTestMode": "בדיקת מצב בדיקה",
+        "importRow": "שורה {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "מוצרים",
+        "matchedByChat": "צ׳אט",
+        "matchedByInStore": "טלפון או אימייל"
+      }
+    },
+    "send": {
+      "stepOf": "שלב {step} מתוך {total}: {name}",
+      "steps": {
+        "customer": "לקוח ויעד",
+        "what": "מה קרה",
+        "review": "סקירה ושליחה"
+      },
+      "close": "סגירה",
+      "customer": {
+        "kind": "סוג לקוח",
+        "chat": "לקוח מהצ׳אט",
+        "destination": "יעד",
+        "phone": "טלפון",
+        "email": "אימייל",
+        "hashed": "הזינו טלפון או אימייל. שניהם עוברים גיבוב לפני השליחה.",
+        "noConversation": "ללקוח הזה עדיין אין שיחה.",
+        "otherDestination": "הלקוח הזה משוחח עם יעד אחר.",
+        "notConnected": "היעד הזה לא מחובר ולכן עדיין לא יכול לשלוח אירועים.",
+        "loadFailed": "לא ניתן היה לטעון את השיחה של הלקוח הזה.",
+        "destinationPlaceholder": "בחרו יעד",
+        "destinationReady": "מחובר ומוכן לשליחה",
+        "phoneInvalid": "הזינו מספר טלפון תקין עם קידומת מדינה, למשל ‎+14155550123.",
+        "emailInvalid": "הזינו כתובת אימייל תקינה."
+      },
+      "what": {
+        "other": "אחר",
+        "customName": "שם האירוע",
+        "pickOrder": "בחירת אחת מההזמנות של הלקוח",
+        "fromOrder": "הערך והמוצרים מגיעים מהזמנה #{number}.",
+        "currency": "מטבע",
+        "leadIdentifier": "הזינו טלפון או אימייל כדי ש-Meta תוכל להתאים את הליד.",
+        "when": "מתי זה קרה",
+        "whenHelp": "השאירו ריק לעכשיו. עד {days} ימים אחורה.",
+        "chatWindow": "השאירו ריק לעכשיו, או לזמן סטטוס ההזמנה. עד {days} ימים אחורה.",
+        "moreDetails": "פרטים נוספים עבור Meta",
+        "actionSource": "Meta תקבל את זה כ: {source}.",
+        "orderNumber": "מספר הזמנה (אופציונלי)",
+        "orderNumberHelp": "ממלא את הערך והמוצרים מאחת ההזמנות שלך.",
+        "ordersFailed": "לא ניתן היה לטעון את ההזמנות של הלקוח.",
+        "currencyPlaceholder": "בחרו מטבע"
+      },
+      "review": {
+        "destination": "יעד",
+        "when": "מתי",
+        "checking": "בודקים שאפשר לשלוח…",
+        "ready": "מוכן לשליחה.",
+        "notReady": "אי אפשר לשלוח את זה עדיין:",
+        "checkAgain": "בדיקה חוזרת",
+        "testCode": "קוד בדיקה (מ-Meta Events Manager)",
+        "sendTest": "שליחת בדיקה",
+        "whenNow": "עכשיו",
+        "whenFromOrder": "כשההזמנה הגיעה לסטטוס הזה"
+      },
+      "result": {
+        "sent": "נשלח ל-Meta.",
+        "testSent": "הבדיקה נשלחה. חפשו אותה ב-Events Manager תחת אירועי בדיקה.",
+        "replayed": "כבר נשלח. לא נשלח דבר חדש.",
+        "alreadySent": "האירוע של ההזמנה הזו כבר נשלח לכאן. לא נשלח דבר חדש.",
+        "queued": "בתור. הוא יישלח ל-Meta בעוד רגע.",
+        "viewEvent": "הצג אירוע"
+      },
+      "refusals": {
+        "channelUnsupported": "היעד הזה לא יכול לשלוח אירועים עבור סוג הלקוח הזה.",
+        "currencyInvalid": "בחר מטבע תקין.",
+        "destinationChanged": "השיחה האחרונה של הלקוח הזה נמצאת כעת ביעד אחר. סגור את החלון והתחל מחדש.",
+        "eventInFuture": "הזמן לא יכול להיות בעתיד.",
+        "eventTooOld": "Meta כבר לא מקבלת אירוע ישן כל כך. בחר זמן עדכני יותר.",
+        "identifierInvalid": "מספר הטלפון או כתובת האימייל אינם תקינים.",
+        "orderNotFound": "ההזמנה הזו לא נמצאה.",
+        "rateLimited": "יותר מדי שליחות בזמן קצר. המתן רגע ונסה שוב.",
+        "testEventFailed": "Meta לא קיבלה את אירוע הבדיקה. בדוק את קוד הבדיקה ונסה שוב.",
+        "valueInvalid": "הזן ערך גדול מאפס.",
+        "orderNumberNotAllowed": "אין לכם גישה להזמנות. הזינו את הערך בעצמכם.",
+        "noClickId": "אי אפשר לשלוח: הלקוח הזה לא הגיע ממודעה ואין לו טלפון או אימייל להתאמה."
+      }
+    },
+    "sources": {
+      "imports": "ייבואים",
+      "other": "ידני, זרימות וטריגרים",
+      "settings": "הגדרות"
+    },
+    "autoSend": {
+      "title": "שליחה אוטומטית",
+      "eligibility": "נשלח רק ללקוחות שהגיעו ממודעת Meta.",
+      "allDestinations": "כל היעדים",
+      "filterLabel": "הצגת כללים של",
+      "filteredEmpty": "ליעד הזה עדיין אין כללים",
+      "empty": {
+        "title": "עדיין אין כללי שליחה אוטומטית",
+        "description": "למשל, שליחת Purchase כשהזמנה משולמת."
+      },
+      "toggle": "הפעלה או כיבוי של הכלל",
+      "menu": "פעולות הכלל",
+      "edit": "עריכת כלל",
+      "test": "שליחת בדיקה",
+      "deleteTitle": "למחוק את הכלל הזה?",
+      "deleteWarning": "אירועים שכבר נשלחו נשמרים. אי אפשר לבטל את הפעולה.",
+      "deleted": "הכלל נמחק",
+      "statsTitle": "תוצאות הכלל",
+      "sent": "{count, plural, one {נשלח #} other {נשלחו #}} ב-30 הימים האחרונים",
+      "skipped": "{count, plural, one {דולג #} other {דולגו #}}",
+      "skippedWithReason": "{count} דולגו: {reason}",
+      "failed": "{count} נכשלו",
+      "lastSent": "נשלח לאחרונה {when}",
+      "neverSent": "לא נשלח דבר ב-30 הימים האחרונים",
+      "editedBy": "נערך לאחרונה על ידי {name}",
+      "editedByApi": "נערך לאחרונה דרך ה-API",
+      "editedByUnknown": "נערך לאחרונה על ידי —"
+    },
+    "imports": {
+      "description": "ייבאו מכירות או לידים מהעבר, אירוע אחד בכל שורה.",
+      "new": "ייבוא חדש",
+      "details": "פרטים",
+      "page": "עמוד {page} מתוך {total}",
+      "progress": "{processed} / {total} שורות",
+      "started": "הייבוא התחיל.",
+      "start": "התחלת ייבוא",
+      "previewButton": "תצוגה מקדימה",
+      "empty": {
+        "title": "עדיין אין ייבואים",
+        "description": "תראו תצוגה מקדימה לפני שיישלח משהו."
+      },
+      "steps": {
+        "file": "קובץ",
+        "map": "עמודות",
+        "preview": "תצוגה מקדימה"
+      },
+      "blockers": {
+        "destinationBusy": "ייבוא ליעד הזה עדיין רץ. המתינו לסיומו או עצרו אותו.",
+        "workspaceBusy": "שלושה ייבואים כבר רצים. המתינו שאחד יסתיים או עצרו אחד."
+      },
+      "status": {
+        "pending": "ממתין",
+        "processing": "רץ",
+        "completed": "הושלם",
+        "failed": "נכשל",
+        "cancelled": "נעצר"
+      },
+      "file": {
+        "destination": "שליחת האירועים אל",
+        "title": "הקובץ שלכם",
+        "change": "שימוש בקובץ אחר",
+        "uploadFailed": "לא הצלחנו להעלות את הקובץ. נסו שוב.",
+        "limit": "{format}: עד {rows} שורות ו-{size} MB",
+        "tooManyRows": "בקובץ יש יותר מ-{rows} שורות."
+      },
+      "fields": {
+        "eventTime": "מתי זה קרה",
+        "eventName": "אירוע",
+        "phone": "מספר טלפון",
+        "email": "אימייל",
+        "psid": "מזהה הלקוח בערוץ",
+        "value": "סכום",
+        "orderNumber": "מספר הזמנה בחנות",
+        "orderId": "מזהה ההזמנה שלכם",
+        "eventId": "מזהה אירוע"
+      },
+      "fieldHints": {
+        "eventName": "לדוגמה purchase או lead.",
+        "customer": "טלפון, אימייל או מזהה לקוח: לפחות אחד.",
+        "psid": "מתאים ללקוחות ששוחחו עם היעד הזה.",
+        "currency": "השאירו ריק כדי להשתמש במטבע החנות.",
+        "orderNumber": "אופציונלי. ממלא סכום, מוצרים וזמן מההזמנה.",
+        "orderId": "אופציונלי. כל מזהה משלכם להזמנה.",
+        "eventId": "אופציונלי. מאפשר להעלות שוב את אותו קובץ בלי לשלוח פעמיים."
+      },
+      "map": {
+        "description": "התאימו את העמודות. עמודות מוכרות כבר נבחרו.",
+        "noColumn": "לא בקובץ שלי",
+        "defaultEvent": "אירוע לכל שורה",
+        "defaultCurrency": "מטבע לשורות ללא מטבע",
+        "storeCurrency": "מטבע החנות",
+        "allowDuplicates": "שליחת שורות ללא מזהה אירוע או מזהה הזמנה",
+        "allowDuplicatesHint": "העלאה חוזרת של אותו קובץ תשלח את השורות האלה פעמיים.",
+        "timezone": "שעות ללא אזור זמן נקראות לפי אזור הזמן של סביבת העבודה שלכם.",
+        "issues": {
+          "customer": "בחרו עמודה עם מספר הטלפון, האימייל או מזהה הלקוח.",
+          "time": "בחרו עמודת זמן, או מספר הזמנה בחנות.",
+          "event": "בחרו עמודת אירוע, או הקלידו אירוע אחד לכל השורות."
+        },
+        "chooseEvent": "בחר אירוע"
+      },
+      "preview": {
+        "title": "תצוגה מקדימה",
+        "badge": "תצוגה מקדימה",
+        "checking": "בודקים את הקובץ...",
+        "failed": "לא ניתן היה להשלים את התצוגה המקדימה.",
+        "summary": "נקראו {total} שורות. {sent} יישלחו.",
+        "nothingSent": "תצוגה מקדימה בלבד: לא נשלח דבר.",
+        "nothingToSend": "אי אפשר לשלוח אף שורה בקובץ הזה."
+      },
+      "reasons": {
+        "matched": "נשלח ללקוח צ'אט",
+        "offline": "נשלח כמכירה בחנות",
+        "duplicate": "כבר נשלח",
+        "expired": "ישן מדי עבור Meta",
+        "identityNotFound": "אין לקוח תואם",
+        "orderNotFound": "מספר ההזמנה לא נמצא",
+        "invalid": "שורה לא תקינה",
+        "wouldMatch": "יישלח ללקוח צ'אט",
+        "wouldOffline": "יישלח כמכירה בחנות"
+      },
+      "errors": {
+        "title": "{count, plural, one {# השורות הראשונות שלא ניתן היה להשתמש בהן} other {# השורות הראשונות שלא ניתן היה להשתמש בהן}}",
+        "row": "שורה {row}",
+        "file": "קובץ",
+        "titlePartial": "{shown} הראשונות מתוך {total} שורות שלא ניתן היה להשתמש בהן"
+      },
+      "detail": {
+        "byReason": "תוצאות השורות",
+        "inStoreNote": "טלפונים ואימיילים בלי לקוח צ׳אט תואם נספרים כמכירות בחנות.",
+        "downloadErrors": "הורד שורות אלה ({count})",
+        "viewEvents": "הצגת האירועים שיובאו",
+        "errorsLimited": "הקובץ מציג את {shown} הראשונות מתוך {total} שורות שלא ניתן היה להשתמש בהן."
+      },
+      "stop": {
+        "stopping": "עוצרים...",
+        "title": "לעצור את הייבוא הזה?",
+        "warning": "שורות שכבר נשלחו נשארות כנשלחו; שאר השורות לא יעובדו.",
+        "confirm": "עצירת ייבוא",
+        "done": "הייבוא ייעצר.",
+        "previewDone": "התצוגה המקדימה תיעצר."
+      },
+      "outcome": {
+        "sent": "{count} נשלחו",
+        "wouldSend": "{count} יישלחו",
+        "skipped": "{count} דולגו",
+        "failed": "{count} נכשלו",
+        "wouldSkip": "{count} ידולגו",
+        "wouldFail": "{count} ייכשלו"
+      },
+      "sample": {
+        "title": "בדיקה עם שורה אחת",
+        "button": "שליחת שורת בדיקה",
+        "sent": "שורה {row} נשלחה לאירועי הבדיקה כ-{event} ({matched}).",
+        "rowRefused": "לא ניתן לשלוח אף אחת מ-{scanned} השורות הראשונות. שורה {row}: {reason}",
+        "matchedChat": "לקוח צ'אט",
+        "matchedInStore": "מכירה בחנות",
+        "refusals": {
+          "fileNotFound": "הקובץ לא נמצא. העלה אותו שוב.",
+          "fileTypeInvalid": "הקובץ אינו קובץ ייבוא תקין.",
+          "fileHasNoRows": "אין בקובץ שורת נתונים לבדיקה.",
+          "sampleRowNotFound": "אין בקובץ שורה כזו לבדיקה.",
+          "columnMapInvalid": "בחר קודם את עמודות הלקוח, הזמן והאירוע.",
+          "timezoneInvalid": "אזור הזמן אינו תקין.",
+          "sampleRowRefused": "לא ניתן לשלוח אף אחת מ-{scanned} השורות הראשונות."
+        }
+      },
+      "failures": {
+        "noDestination": "לייבוא אין יעד.",
+        "destinationGone": "היעד כבר לא קיים.",
+        "destinationNotConnected": "Conversions API אינו מחובר ליעד זה.",
+        "importFailed": "הייבוא נכשל. נסה שוב או פנה לתמיכה.",
+        "importTooManyRows": "נעצר במגבלת השורות. פצלו את הקובץ וייבאו את השורות הנותרות."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "אין בשורה זו טלפון, אימייל או מזהה לקוח.",
+        "rowOrderNumberInvalid": "מספר ההזמנה חייב להיות מספר שלם, כמו 1042.",
+        "rowEventTimeInvalid": "הזמן חסר או אינו תאריך. השתמש בצורה כמו 2026-11-20 14:30.",
+        "rowEventNameMissing": "לשורה זו אין אירוע.",
+        "rowEventTimeUnknown": "לשורה זו אין זמן, וגם להזמנה אין זמן לאירוע זה.",
+        "rowRepeatedInFile": "אותו אירוע מופיע קודם בקובץ זה.",
+        "rowOrderRepeatedInFile": "האירוע של הזמנה זו מופיע קודם בקובץ זה.",
+        "rowIdTooLong": "מזהה האירוע או מזהה ההזמנה ארוך מ-1,000 תווים.",
+        "customerRequired": "אין בשורה זו לקוח להתאמה.",
+        "customerAlreadyHashed": "נראה שהטלפון או האימייל כבר עברו גיבוב. השתמש בערך המקורי.",
+        "customerNotIdentifiable": "לא נמצא לקוח צ'אט תואם ואין טלפון או אימייל שאפשר להשתמש בהם.",
+        "emailInvalid": "האימייל אינו תקין.",
+        "phoneInvalid": "מספר הטלפון אינו תקין.",
+        "eventNotAvailable": "לא ניתן לשלוח אירוע זה עבור סוג לקוח זה.",
+        "customNameRequired": "אירוע מותאם אישית צריך שם.",
+        "eventTooOld": "ישן מדי: Meta כבר לא מקבלת אירוע זה.",
+        "eventInFuture": "הזמן בעתיד.",
+        "valueInvalid": "הסכום חסר או אינו תקין.",
+        "currencyInvalid": "המטבע אינו תקין.",
+        "orderIdInvalid": "מזהה ההזמנה אינו תקין.",
+        "eventIdentityRequired": "הוסף עמודת מזהה אירוע או מזהה הזמנה, או אפשר כפילויות.",
+        "orderNotFound": "מספר הזמנה זה אינו בחנות שלך.",
+        "idempotencyConflict": "האירוע כבר יובא עם פרטים אחרים.",
+        "orderEventAlreadySent": "האירוע של הזמנה זו כבר נשלח."
+      },
+      "groups": {
+        "needsEventId": "נדרש מזהה אירוע או מזהה הזמנה",
+        "invalidContact": "אימייל או מספר טלפון לא תקין",
+        "invalidTime": "זמן חסר או לא תקין"
+      }
+    },
+    "otherSources": {
+      "sentLately": "נשלחו ב-{days} ימים",
+      "manual": "דווחו בעצמכם על מכירה מאירועים או מצ׳אט של לקוח.",
+      "flow": "נשלח כשלקוח מגיע לשלב Meta בזרימה.",
+      "trigger": "נשלח כשטריגר עם פעולת Meta רץ."
+    },
+    "settings": {
+      "title": "הגדרות המרות",
+      "saved": "ההגדרה נשמרה",
+      "oncePerOrder": {
+        "title": "פעם אחת לכל הזמנה",
+        "help": "כל אירוע הזמנה מדווח פעם אחת, בכל דרך שבה נשלח."
+      },
+      "perSource": {
+        "title": "פעם אחת לכל דרך שליחה",
+        "help": "שליחה אוטומטית, ידנית וייבוא מדווחים בנפרד, ולכן הזמנה עלולה להיספר יותר מפעם אחת."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "סנכרון קטלוג Meta",
     "connect": "חיבור Meta",
@@ -7604,7 +8347,13 @@
       "onlyAssignedContacts": "אנשי קשר שהוקצו בלבד",
       "emailAndPhone": "דוא\"ל וטלפון",
       "broadcast": "שידור",
-      "ecommerce": "מסחר אלקטרוני"
+      "ecommerce": "מסחר אלקטרוני",
+      "triggers": "גורמים מפעילים",
+      "webhooks": "Webhooks",
+      "conversions": "Conversions",
+      "triggersDescription": "יצירה, עריכה ומחיקה של גורמים מפעילים.",
+      "webhooksDescription": "יצירה, עריכה ומחיקה של Webhooks.",
+      "conversionsDescription": "שלחו, ייבאו ואוטמטו המרות. חברים עם הרשאת אנליטיקה יכולים לצפות בהן."
     },
     "member": {
       "label": "חבר"
@@ -7864,6 +8613,7 @@
       "fileTooLarge": "הקובץ חורג ממגבלת {size} MB.",
       "unsupportedFileType": "סוג קובץ זה אינו נתמך.",
       "unableToReadHeaders": "לא ניתן לקרוא את כותרות הייבוא.",
+      "tooManyRows": "בקובץ יש יותר מ-{rows} שורות.",
       "uploadError": "לא ניתן היה להעלות את הקובץ.",
       "histories": {
         "title": "היסטוריית ייבוא",
@@ -9302,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "שליחת אירועי המרה משיחות Messenger, Instagram ו-WhatsApp אל Meta.",
-    "datasetId": "מזהה Dataset",
     "reconnect": "חיבור מחדש להרשאות",
     "connectViaFacebook": "חיבור דרך Facebook",
     "unsupportedExplanation": "חשבון Instagram זה חובר באמצעות Instagram Business Login. חברו את החשבון דרך Facebook כדי להשתמש ב-Meta Conversions API.",
@@ -9317,12 +10066,6 @@
       "notConnected": "לא מחובר",
       "reconnect": "נדרש חיבור מחדש"
     },
-    "statusDescriptions": {
-      "ready": "אירועי Conversions API מהאינטגרציה הזו נשלחים ל-Meta.",
-      "unsupported": "Meta Conversions API עבור Instagram דורש חשבון המחובר דרך Facebook Login for Business.",
-      "notConnected": "ה-Conversions API הוא כלי עסקי של Meta שמאפשר לכם לשתף נתונים עם Meta כדי לשפר את ביצועי המודעות.",
-      "reconnect": "ההרשאה של Conversions API פגה ולכן שליחת האירועים מושהית. מערך הנתונים והגדרות הבדיקה נשמרים; התחברו מחדש כדי להמשיך לשלוח."
-    },
     "errors": {
       "reconnect": "החיבור מחדש ל-Meta CAPI נכשל.",
       "messengerNotFound": "שילוב Messenger לא נמצא.",
@@ -9331,6 +10074,7 @@
       "saveFailed": "לא ניתן היה לשמור. נסו שוב.",
       "datasetRequired": "שמרו מזהה Dataset לפני הוספת אסימון גישה.",
       "invalidToken": "האסימון הזה לא הצליח לגשת למאגר הנתונים.",
+      "customConnectionRateLimited": "יותר מדי ניסיונות לחבר מערך נתונים. המתינו דקה ונסו שוב.",
       "whatsappNotFound": "שילוב WhatsApp לא נמצא.",
       "testEventCodeRequired": "שמור קוד אירוע בדיקה לפני שליחת אירוע בדיקה.",
       "invalidTestEventCode": "קוד אירוע הבדיקה יכול להכיל רק אותיות, ספרות, מקפים או קווים תחתונים (עד 64 תווים).",
@@ -9338,7 +10082,9 @@
       "capiDisconnected": "Meta CAPI מנותק עבור ערוץ זה. חבר אותו מחדש לפני שליחת אירוע בדיקה.",
       "appNotConfigured": "אפליקציית Meta של הערוץ הזה עדיין לא הוגדרה.",
       "capiNotConfigured": "חיבור Conversions API לא הוגדר. בקשו מהמנהל להגדיר את Conversions API Config ID.",
-      "wabaMismatch": "חשבון WhatsApp Business שאושר אינו החשבון שאליו שייך המספר הזה. יש להתחבר עם אותו חשבון."
+      "wabaMismatch": "חשבון WhatsApp Business שאושר אינו החשבון שאליו שייך המספר הזה. יש להתחבר עם אותו חשבון.",
+      "bulkMixedChannels": "Messenger ו-Instagram דורשים כל אחד אישור Meta נפרד. בחרו יעדים מערוץ אחד.",
+      "bulkTooMany": "אפשר לחבר עד {max} יעדים בבת אחת."
     },
     "fields": {
       "eventType": {
@@ -9455,20 +10201,20 @@
     },
     "testEvents": {
       "title": "אירועי בדיקה",
-      "description": "הדבק את test_event_code מתוך Events Manager ← Test events. כל עוד הוא מוגדר, כל אירוע מהערוץ הזה מנותב אל תצוגת Test events עם כל המטען שלו (ערך, מטבע, מזהי תוכן) ואינו נספר בדוחות. נקה אותו כשתסיים.",
+      "description": "יש להדביק קוד ממנהל האירועים ← אירועי בדיקה. הוא מצורף לכל אירוע עד להסרתו, ו-Meta עדיין משתמשת בהם. יש להסירו לאחר הבדיקה.",
       "codeLabel": "קוד אירוע בדיקה",
       "codePlaceholder": "למשל: TEST12345",
       "save": "שמור קוד",
       "clear": "נקה",
       "saved": "קוד אירוע הבדיקה נשמר.",
-      "cleared": "קוד אירוע הבדיקה נוקה. האירועים חזרו להיות פעילים.",
+      "cleared": "קוד הבדיקה הוסר. אירועים עתידיים יישלחו בלעדיו.",
       "send": "שלח אירוע בדיקה",
       "sent": "אירוע הבדיקה נשלח. הוא יופיע תחת Test events ב-Events Manager בתוך דקה.",
       "sendHint": "שולח אירוע Purchase לדוגמה אחד (100 USD) למזהה הודעות שתזין. לא נעשה שימוש באיש קשר שמור.",
-      "activeNotice": "מצב בדיקה פעיל: אירועים מהערוץ הזה לא נספרים בדוחות עד שהקוד ינוקה.",
+      "activeNotice": "מצב הבדיקה פעיל. Meta עדיין משתמשת באירועים האלה. יש לכבות אותו לאחר הבדיקה.",
       "openTestEvents": "פתח את Test events",
       "dialogTitle": "שליחת אירוע בדיקה",
-      "dialogDescription": "אירוע Purchase לדוגמה אחד (100 USD) נשלח עם קוד אירוע הבדיקה שלך. הדבק את מזהה ההודעות לדוגמה מ-Events Manager → Test events → Messaging → Graph API Explorer, כך ששום דבר לא ישויך לאיש קשר אמיתי.",
+      "dialogDescription": "שולח אירוע רכישה לדוגמה (100 דולר אמריקאי) ל-Meta. הוא מופיע באירועי בדיקה, ו-Meta עשויה להשתמש בו.",
       "messagingIdLabel": {
         "messenger": "מזהה איש קשר (page_scoped_user_id)",
         "instagram": "מזהה איש קשר (ig_sid)",
@@ -9477,7 +10223,8 @@
       "messagingIdPlaceholder": "הדבק את הערך לדוגמה מ-Meta",
       "messagingIdHint": "אותיות, ספרות, מקפים וקווים תחתונים בלבד (עד 512).",
       "cancel": "ביטול",
-      "confirmSend": "שליחה"
+      "confirmSend": "שליחה",
+      "confirmOnDescription": "לכל אירוע יצורף קוד הבדיקה. Meta עדיין משתמשת בהם. יש לכבות את מצב הבדיקה לאחר הבדיקה."
     },
     "connect": {
       "button": "חיבור Conversions API",
@@ -9507,9 +10254,9 @@
       "identifierLabel": "אימייל או טלפון",
       "currencyLabel": "מטבע",
       "testMode": "מצב בדיקה פעיל: האירועים נשלחים אל Events Manager ← אירועי בדיקה ולא אל המודעות שלכם.",
+      "noPermission": "בקשו ממנהל סביבת העבודה הרשאת המרות כדי לשלוח אותות.",
       "loadFailed": "לא ניתן לטעון את מצב Conversions API.",
       "sendFailed": "לא ניתן היה לשלוח את האות. נסו שוב.",
-      "openAdsTab": "פתיחת הגדרות מודעות",
       "openErrorLog": "פתיחת יומן שגיאות",
       "support": {
         "unsupportedChannel": "הערוץ של שיחה זו אינו תומך באותות של Meta Conversions API.",
@@ -9547,6 +10294,10 @@
         "phoneInvalid": "מספר הטלפון אינו תקין עבור המדינה של סביבת העבודה.",
         "idempotencyKeyConflict": "הבקשה הזו כבר שימשה לאות אחר. שנו שדה ונסו שוב."
       }
+    },
+    "summary": {
+      "manage": "ניהול ב-Conversions",
+      "noAccess": "נדרשת גישה ל-Conversions כדי לנהל הגדרות אלה."
     }
   },
   "googleAds": {

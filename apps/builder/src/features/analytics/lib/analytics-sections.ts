@@ -17,6 +17,8 @@ type AnalyticsSectionDefinition = {
    * sections sync the selection client-side and must not reload.
    */
   readsSelectionOnServer: boolean
+  /** Whether the shared Channel / Inbox controls describe this section's data. */
+  showsSharedFilters: boolean
   requires: AnalyticsSectionRequirement
 }
 
@@ -30,42 +32,56 @@ export const ANALYTICS_SECTIONS = [
     id: "contacts",
     segment: "contacts",
     readsSelectionOnServer: false,
+    showsSharedFilters: true,
     requires: "always",
   },
   {
     id: "conversations",
     segment: "conversations",
     readsSelectionOnServer: false,
+    showsSharedFilters: true,
     requires: "always",
   },
   {
     id: "posts",
     segment: "posts",
     readsSelectionOnServer: false,
+    showsSharedFilters: true,
+    requires: "always",
+  },
+  {
+    id: "conversions",
+    segment: "conversions",
+    readsSelectionOnServer: false,
+    showsSharedFilters: false,
     requires: "always",
   },
   {
     id: "ads-whatsapp",
     segment: "ads/whatsapp",
     readsSelectionOnServer: true,
+    showsSharedFilters: true,
     requires: "whatsapp",
   },
   {
     id: "ads-messenger",
     segment: "ads/messenger",
     readsSelectionOnServer: true,
+    showsSharedFilters: true,
     requires: "messenger",
   },
   {
     id: "ads-instagram",
     segment: "ads/instagram",
     readsSelectionOnServer: true,
+    showsSharedFilters: true,
     requires: "instagram",
   },
   {
     id: "ads-google",
     segment: "ads/google",
     readsSelectionOnServer: true,
+    showsSharedFilters: true,
     requires: "google",
   },
 ] as const satisfies readonly AnalyticsSectionDefinition[]
@@ -130,6 +146,13 @@ export function analyticsSectionOption(
 export function sectionReadsSelectionOnServer(id: AnalyticsSectionId): boolean {
   return ANALYTICS_SECTIONS.some(
     (section) => section.id === id && section.readsSelectionOnServer,
+  )
+}
+
+/** Whether the dashboard's shared Channel / Inbox controls apply to a section. */
+export function sectionShowsSharedFilters(id: AnalyticsSectionId): boolean {
+  return ANALYTICS_SECTIONS.some(
+    (section) => section.id === id && section.showsSharedFilters,
   )
 }
 

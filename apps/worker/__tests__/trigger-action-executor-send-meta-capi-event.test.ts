@@ -194,6 +194,54 @@ describe("ActionExecutor sendMetaCapiEvent", () => {
     })
   })
 
+  test("passes the action's frequency and the run's occurrence key to the source key", async () => {
+    const executor = new ActionExecutor()
+
+    await executor.execute({
+      action: {
+        type: "sendMetaCapiEvent",
+        eventName: "LeadSubmitted",
+        actionSource: "business_messaging",
+        frequency: "everyRun",
+      },
+      contactId: "contact-1",
+      source: { kind: "trigger", triggerId: "trigger-1" },
+      workspaceId: "ws-1",
+      occurrenceKey: "trigger:job-5:trigger-1:2",
+      scheduledAt: new Date("2026-11-20T23:59:59.000Z"),
+    })
+
+    expect(mocks.buildSourceKey).toHaveBeenCalledWith(
+      expect.objectContaining({
+        frequency: "everyRun",
+        occurrenceKey: "trigger:job-5:trigger-1:2",
+        scheduledAt: new Date("2026-11-20T23:59:59.000Z"),
+      }),
+    )
+  })
+
+  test("rejects an unknown frequency as an invalid stored action", async () => {
+    const executor = new ActionExecutor()
+
+    const outcome = await executor.execute({
+      action: {
+        type: "sendMetaCapiEvent",
+        eventName: "LeadSubmitted",
+        actionSource: "business_messaging",
+        frequency: "hourly",
+      },
+      contactId: "contact-1",
+      source: { kind: "trigger", triggerId: "trigger-1" },
+      workspaceId: "ws-1",
+    })
+
+    expect(outcome).toMatchObject({
+      status: "skipped",
+      reason: "invalidAction",
+    })
+    expect(mocks.enqueueEvent).not.toHaveBeenCalled()
+  })
+
   test("forwards the resolved (post-template) value/currency/contentIds to the enqueue", async () => {
     mocks.resolveContactVariablesDeep.mockResolvedValue({
       value: "42.00",

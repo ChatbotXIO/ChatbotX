@@ -45,6 +45,8 @@ export async function runWaitResume(
   try {
     await runFlowNode(resumeJob.data.data, {
       flowExecutionKey: parentJob?.id,
+      // The wait's due time: a retry after UTC midnight keeps the day it was due.
+      scheduledAt: row.triggerAt,
     })
   } catch (error) {
     // claimForRun is the concurrency guard. Restore the row before letting

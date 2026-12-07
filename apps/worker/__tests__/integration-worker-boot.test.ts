@@ -23,6 +23,7 @@ const workerState = vi.hoisted(() => ({
   aiAgentQueueAdd: vi.fn(async () => undefined),
   capturedWorkers: [] as CapturedWorker[],
   dispatchAdsConversionJob: vi.fn(async () => undefined),
+  handleSendConversionEvent: vi.fn(async () => undefined),
   ensureBootstrapped: vi.fn(async () => undefined),
   getJobCounts: vi.fn(async () => ({
     waiting: 3,
@@ -186,6 +187,12 @@ vi.mock("../src/integration/handlers/ads-automatic-event", () => ({
 vi.mock("../src/integration/handlers/ads-conversion/registry", () => ({
   dispatchAdsConversionJob: workerState.dispatchAdsConversionJob,
 }))
+vi.mock(
+  "../src/integration/handlers/ads-conversion/send-conversion-event",
+  () => ({
+    handleSendConversionEvent: workerState.handleSendConversionEvent,
+  }),
+)
 vi.mock("../src/integration/handlers/automated-response", () => ({
   processAutomatedResponse: vi.fn(),
 }))
@@ -786,12 +793,25 @@ describe("ads-conversion actions route through the shared integration switch", (
 
   test.each(
     adsConversionJobs,
-  )("delegates $type jobs to dispatchAdsConversionJob", async (jobData) => {
+  )("routes $type jobs to their ads-conversion handler", async (jobData) => {
     workerState.dispatchAdsConversionJob.mockClear()
+    workerState.handleSendConversionEvent.mockClear()
     const [integrationWorker] = workerState.capturedWorkers
 
-    await integrationWorker?.processor({ data: jobData })
+    await integrationWorker?.processor({
+      data: jobData,
+      attemptsMade: 0,
+      opts: { attempts: 3 },
+    })
 
+    if (jobData.type === "sendConversionEvent") {
+      expect(workerState.handleSendConversionEvent).toHaveBeenCalledWith(
+        jobData.data,
+        false,
+      )
+      expect(workerState.dispatchAdsConversionJob).not.toHaveBeenCalled()
+      return
+    }
     expect(workerState.dispatchAdsConversionJob).toHaveBeenCalledWith(jobData)
   })
 
@@ -818,6 +838,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
       url: "https://example.com/story",
     })
     workerState.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: {
         id: "message-1",
         contactInboxId: "contact-inbox-1",
@@ -860,6 +881,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
     vi.mocked(conversationService.ensureActive).mockResolvedValueOnce(true)
     workerState.getStoryReply.mockReturnValue(undefined)
     workerState.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: {
         id: "message-2",
         contactInboxId: "contact-inbox-1",
@@ -915,6 +937,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
     })
     workerState.getStoryReply.mockReturnValue(undefined)
     workerState.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: {
         id: "message-3",
         contactInboxId: "contact-inbox-1",

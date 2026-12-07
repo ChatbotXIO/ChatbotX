@@ -336,7 +336,7 @@ beforeEach(() => {
 })
 
 const runContactsImport = (row: unknown) =>
-  runImportPipeline(row as never, contactsImportHandler)
+  runImportPipeline(row as never, contactsImportHandler, "claim-1")
 
 describe("contacts import pipeline", () => {
   test("marks row failed when inbox missing", async () => {

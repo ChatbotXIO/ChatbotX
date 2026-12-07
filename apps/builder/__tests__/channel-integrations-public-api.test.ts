@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 type CapturedProcedure = {
@@ -50,9 +51,29 @@ vi.mock("@/features/integration-whatsapp/lib/coexist-trigger-sync", () => ({
 const capiOps = vi.hoisted(() => ({
   saveCapiDataset: vi.fn(async () => undefined),
   saveCapiTestEventCodeFor: vi.fn(async () => undefined),
-  sendCapiTestEventFor: vi.fn(async () => undefined),
+  sendCapiTestEventFor: vi.fn(
+    async (_input?: { assertContactAccess?: unknown }) => ({
+      contactId: null as string | null,
+    }),
+  ),
+  connectCustomCapiFor: vi.fn(async () => ({
+    datasetId: "ds-1",
+    capiConnected: true as const,
+  })),
 }))
-vi.mock("@/features/meta-conversions/lib/capi-operations", () => capiOps)
+// The refusal mapper stays real: it is what turns a refused test into its API error.
+vi.mock(
+  "@/features/meta-conversions/lib/capi-operations",
+  async (importOriginal) => ({
+    ...(await importOriginal<Record<string, unknown>>()),
+    ...capiOps,
+  }),
+)
+
+const sendBucket = vi.hoisted(() => ({ assert: vi.fn() }))
+vi.mock("@/features/conversions/lib/rate-limit", () => ({
+  assertConversionEventsSendNotRateLimited: sendBucket.assert,
+}))
 
 const handoverServices = vi.hoisted(() => ({
   whatsapp: vi.fn(async () => undefined),
@@ -115,8 +136,8 @@ beforeEach(() => {
 })
 
 describe("channel integration routes", () => {
-  test("all routes use the channels scope", () => {
-    expect(new Set(scopes)).toEqual(new Set(["channels"]))
+  test("every route uses the channels scope except custom connect, which needs ads", () => {
+    expect(new Set(scopes)).toEqual(new Set(["channels", "ads"]))
   })
 
   test("unified list forwards the optional channel filter", async () => {
@@ -373,9 +394,11 @@ describe("CAPI routes", () => {
     const disconnect = descriptionOf("DELETE", "")
 
     expect(setDataset).toContain("`capiConnected`")
-    expect(setDataset).toContain("Ads tab")
+    expect(setDataset).toContain("Conversions")
+    expect(setDataset).not.toContain("Ads tab")
     expect(disconnect).toContain("`capiConnected`")
-    expect(disconnect).toContain("Ads tab")
+    expect(disconnect).toContain("Conversions")
+    expect(disconnect).not.toContain("Ads tab")
   })
 
   test("dataset selection delegates to the shared operation in the token's workspace", async () => {
@@ -435,6 +458,107 @@ describe("CAPI routes", () => {
         context: ctx,
         input: { id: "3", messagingId: "84900000000" },
       }),
-    ).resolves.toEqual({ success: true })
+    ).resolves.toEqual({ success: true, contactId: null })
+  })
+})
+
+describe("CAPI test event: customer and code", () => {
+  const testEvent = () => {
+    createCapiRoutes("messenger")
+    return capturedProcedures.find(
+      (p) =>
+        p.route.method === "POST" &&
+        p.route.path === "/v1/messenger-channels/{id}/capi/test-event",
+    )
+  }
+  const input = { id: "3" }
+
+  test("the per-request code and the friendly contact reach the operation, and the contact id comes back", async () => {
+    capiOps.sendCapiTestEventFor.mockResolvedValueOnce({ contactId: "55" })
+
+    const result = await testEvent()?.handler?.({
+      context: ctx,
+      input: { ...input, testEventCode: "TEST123", contact: "phone:+84900" },
+    })
+
+    expect(capiOps.sendCapiTestEventFor).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channel: "messenger",
+        workspaceId: "ws-1",
+        integrationId: "3",
+        testEventCode: "TEST123",
+        contact: "phone:+84900",
+        messagingId: undefined,
+      }),
+    )
+    expect(result).toEqual({ success: true, contactId: "55" })
+  })
+
+  test("a test send past the send bucket is refused before it reaches Meta", async () => {
+    await testEvent()?.handler?.({ context: ctx, input })
+    expect(sendBucket.assert).toHaveBeenCalledWith("ws-1", undefined)
+    capiOps.sendCapiTestEventFor.mockClear()
+
+    sendBucket.assert.mockRejectedValueOnce(
+      new ChatbotXException("Too many requests", "tooManyRequests", 429),
+    )
+    await expect(
+      testEvent()?.handler?.({ context: ctx, input }),
+    ).rejects.toMatchObject({
+      code: "tooManyRequests",
+      httpStatusCode: 429,
+    })
+    expect(capiOps.sendCapiTestEventFor).not.toHaveBeenCalled()
+  })
+
+  test("a caller that always sent messagingId (the older contract) still reaches the operation with it, and no customer is ever picked for the caller", async () => {
+    await testEvent()?.handler?.({
+      context: ctx,
+      input: { ...input, testEventCode: "TEST123", messagingId: "psid-1" },
+    })
+
+    const call = capiOps.sendCapiTestEventFor.mock.calls.at(-1)?.[0]
+    expect(call).toMatchObject({ messagingId: "psid-1", contact: undefined })
+    expect(call).not.toHaveProperty("mayPickSampleContact")
+  })
+
+  test("the description says the customer is always chosen: contact or messagingId, never automatic", () => {
+    const description = (
+      testEvent()?.route as { description?: string } | undefined
+    )?.description
+    expect(description).toContain("sampleCustomerRequired")
+    expect(description).not.toContain("most recently active")
+  })
+
+  test.each([
+    ["sampleCustomerRequired", "sampleCustomerRequired", 422],
+    ["contactNotFound", "contactNotFound", 404],
+    ["contactNoConversation", "contactNoConversation", 422],
+    ["testEventCodeInvalid", "testEventCodeInvalid", 422],
+    ["testEventCodeRequired", "capiTestEventRefused", 422],
+  ])("a refusal %s is the %s code", async (reason, code, status) => {
+    const { CapiTestEventError } = await import("@chatbotx.io/business")
+    capiOps.sendCapiTestEventFor.mockRejectedValueOnce(
+      new CapiTestEventError(reason as never),
+    )
+
+    await expect(
+      testEvent()?.handler?.({ context: ctx, input }),
+    ).rejects.toMatchObject({ code, httpStatusCode: status })
+  })
+
+  test("a call without a code is documented as deprecated, and custom connect is a confirmed PUT", () => {
+    const description = (
+      testEvent()?.route as { description?: string } | undefined
+    )?.description
+    expect(description).toContain("Deprecated")
+
+    const custom = capturedProcedures.find(
+      (p) =>
+        p.route.method === "PUT" &&
+        p.route.path === "/v1/messenger-channels/{id}/capi/custom-connection",
+    )
+    expect(custom).toBeDefined()
+    expect(custom?.route).toMatchObject({ summary: expect.any(String) })
   })
 })

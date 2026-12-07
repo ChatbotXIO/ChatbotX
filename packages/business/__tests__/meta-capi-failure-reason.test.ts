@@ -1,8 +1,6 @@
 import { describe, expect, test } from "vitest"
-import {
-  deriveMetaCapiFailureReason,
-  metaCapiSweepErrors,
-} from "../src/meta-conversions/failure-reason"
+import { deriveMetaCapiFailureReason } from "../src/conversions/failure"
+import { metaCapiSweepErrors } from "../src/meta-conversions/failure-reason"
 
 describe("deriveMetaCapiFailureReason", () => {
   test.each([
@@ -14,7 +12,11 @@ describe("deriveMetaCapiFailureReason", () => {
     ["skipped_no_identity", null, "noClickId"],
     ["failed", null, "deliveryFailed"],
     ["failed", "invalid token", "deliveryFailed"],
-    ["failed", "integrationNotFound", "deliveryFailed"],
+    ["failed", "integrationNotFound", "notConnected"],
+    ["failed", "contactInboxNotFound", "noClickId"],
+    ["failed", "contactInboxWorkspaceMismatch", "noClickId"],
+    ["failed", metaCapiSweepErrors.notConnected, "notConnected"],
+    ["failed", metaCapiSweepErrors.noClickId, "noClickId"],
     ["failed", "expired", "deliveryFailed"],
     ["failed", metaCapiSweepErrors.expired, "expired"],
     ["failed", metaCapiSweepErrors.outcomeUnknown, "outcomeUnknown"],

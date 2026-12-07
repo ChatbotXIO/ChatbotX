@@ -13,6 +13,7 @@ import {
   type TimeDisplayFormat,
   timeDisplayFormats,
 } from "../partials"
+import { orderEventDedupValues } from "../partials/conversion-event"
 import {
   bigintAsString,
   ROOT_TENANT_ID,
@@ -39,6 +40,8 @@ export const timeDisplayFormat = pgEnum(
   "timeDisplayFormat",
   timeDisplayFormats.options as [TimeDisplayFormat, ...TimeDisplayFormat[]],
 )
+
+export const orderEventDedup = pgEnum("orderEventDedup", orderEventDedupValues)
 
 export const workspaceModel = pgTable(
   "Workspace",
@@ -79,6 +82,10 @@ export const workspaceModel = pgTable(
     // `workspaceService` in both CAPI send handlers; default off so existing
     // workspaces are unaffected until a user opts in.
     capiLimitedDataUse: boolean().default(false).notNull(),
+    // Whether one order's occurrence (e.g. "shipped") is sent to a destination once
+    // whichever way it is sent, or once per way (`perSource`). Enforced by the
+    // `ConversionOrderOccurrence` ledger; read on the paths that send an order event.
+    orderEventDedup: orderEventDedup().default("oncePerOrder").notNull(),
     // @deprecated legacy plaintext {{api_key}} source. Auth never reads this
     // column and nothing writes it anymore — WorkspaceApiToken (hash +
     // encrypted default token) is authoritative. Kept only so existing

@@ -281,8 +281,8 @@ export const seedContact = async (input: {
   await db.insert(contactModel).values({
     id: contactId,
     workspaceId: input.workspaceId,
+    // `fullName` is generated from the name columns by the database.
     firstName: input.firstName ?? "Seeded",
-    fullName: input.firstName ?? "Seeded",
   })
   await db.insert(contactInboxModel).values({
     id: contactInboxId,

@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => {
     findLastByConversation: vi.fn(),
     hardDeleteAllByContactInbox: vi.fn(),
     hardDeleteById: vi.fn(),
+    hasIncomingBefore: vi.fn(),
     listIncomingTextsByContactInbox: vi.fn(),
     updateMessageText: vi.fn(),
     updateTextBySourceId: vi.fn(),
@@ -203,6 +204,27 @@ describe("messageService", () => {
       workspaceId: "ws-1",
     })
     expect(result).toEqual(["newest", "older"])
+  })
+
+  test("hasIncomingBefore hands the repository the exact arrival position of the message", async () => {
+    const since = new Date("2025-01-01")
+    const createdAt = new Date("2026-12-04T10:00:00.000Z")
+    mocks.repo.hasIncomingBefore.mockResolvedValue(true)
+
+    const result = await messageService.hasIncomingBefore({
+      contactInboxId: "contact-inbox-1",
+      before: { createdAt, id: "msg-1" },
+      since,
+      workspaceId: "ws-1",
+    })
+
+    expect(mocks.repo.hasIncomingBefore).toHaveBeenCalledWith({
+      contactInboxId: "contact-inbox-1",
+      before: { createdAt: createdAt.toISOString(), id: "msg-1" },
+      since,
+      workspaceId: "ws-1",
+    })
+    expect(result).toBe(true)
   })
 
   test("hardDeleteAllByContactInbox delegates to the repository", async () => {

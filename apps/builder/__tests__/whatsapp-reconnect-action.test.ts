@@ -156,6 +156,9 @@ describe("reconnectWhatsappAction", () => {
           emailAndPhone: true,
           broadcast: true,
           ecommerce: true,
+          triggers: true,
+          webhooks: true,
+          conversions: true,
         },
       },
     })
@@ -205,6 +208,9 @@ describe("reconnectWhatsappAction", () => {
           emailAndPhone: true,
           broadcast: true,
           ecommerce: true,
+          triggers: true,
+          webhooks: true,
+          conversions: true,
         },
       },
     })

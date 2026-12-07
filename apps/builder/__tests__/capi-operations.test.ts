@@ -11,9 +11,29 @@ const mocks = vi.hoisted(() => ({
   MetaConversionsException: class MetaConversionsException extends Error {},
 }))
 
-vi.mock("@/features/meta-conversions/lib/find-capi-integration", () => ({
-  findCapiIntegration: mocks.findCapiIntegration,
-}))
+vi.mock(
+  "@/features/meta-conversions/lib/find-capi-integration",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("@/features/meta-conversions/lib/find-capi-integration")
+      >()
+    return {
+      ...actual,
+      findCapiIntegration: mocks.findCapiIntegration,
+      // The real rule (an integration without CAPI is "not found"), over the mocked lookup.
+      findCapiCapableIntegration: async (
+        channel: "messenger" | "instagram" | "whatsapp",
+        ref: { id: string; workspaceId: string },
+      ) => {
+        const integration = await mocks.findCapiIntegration(channel, ref)
+        return integration && actual.hasCapi(channel, integration)
+          ? integration
+          : null
+      },
+    }
+  },
+)
 vi.mock("@/features/meta-conversions/lib/provision-capi-dataset", () => ({
   capiDatasetProvisioner: vi.fn(),
 }))
@@ -142,7 +162,7 @@ describe("capi operations: provision and disconnect", () => {
   })
 
   test("a rejected dataset is surfaced and the channel stays disconnected", async () => {
-    mocks.findCapiIntegration.mockResolvedValue({ id: "3" })
+    mocks.findCapiIntegration.mockResolvedValue({ id: "3", type: "facebook" })
     mocks.saveDatasetId.mockRejectedValueOnce(
       new mocks.MetaConversionsException("(#100) no access to dataset"),
     )

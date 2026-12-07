@@ -54,4 +54,10 @@ export const IDEMPOTENCY_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   // which skip or do not need replay protection.)
   META_BUSINESS_AGENT_TOOLS_PATH,
   META_BUSINESS_AGENT_TOOL_PATH,
+  // Pasting a Meta dataset ID and access token: the request carries a credential
+  // that must not even be fingerprinted for 24 hours, and a replay would report a
+  // connection the member may have removed since.
+  ...(["whatsapp", "messenger", "instagram"] as const).map(
+    (channel) => `/v1/${channel}-channels/{id}/capi/custom-connection`,
+  ),
 ])

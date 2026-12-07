@@ -1,4 +1,8 @@
 import { formatGraphErrorMessage } from "@chatbotx.io/utils/graph-error"
+import {
+  classifyProviderFailure,
+  type TransportFailure,
+} from "@chatbotx.io/utils/transport-error"
 
 const FALLBACK_HTTP_STATUS = 400
 
@@ -162,6 +166,25 @@ export class MetaConversionsException extends Error {
   }
 }
 
+/** Meta's generic "Invalid parameter" `error_subcode` for any Conversions API field. */
+const INVALID_PARAMETER_SUBCODE = 2_804_019
+
+/** The `user_data` keys that carry the customer's own messaging id (see `channelUserDataBuilders`). */
+const CUSTOMER_IDENTITY_KEYS = ["page_scoped_user_id", "ig_sid", "ctwa_clid"]
+
+/**
+ * The send was refused because of the customer's messaging id, not the test code or
+ * the dataset: Meta's generic invalid-parameter subcode AND a param path naming a
+ * customer identity key under `user_data`. Any other invalid param (for example
+ * `custom_data.currency`) is not the customer's fault.
+ */
+export const isInvalidCustomerIdentityError = (error: unknown): boolean =>
+  error instanceof MetaConversionsException &&
+  Number(error.subCode) === INVALID_PARAMETER_SUBCODE &&
+  CUSTOMER_IDENTITY_KEYS.some((key) =>
+    error.message.includes(`['user_data']['${key}']`),
+  )
+
 export const rescueMetaConversions = async <T>(
   fn: () => Promise<T>,
 ): Promise<T> => {
@@ -182,15 +205,12 @@ export const rescueMetaConversions = async <T>(
 }
 
 /**
- * Whether a failed send gave no HTTP answer at all (timeout, dropped
- * connection, unreadable 2xx body): Meta may or may not have received the event.
- * An error response (4xx/5xx, in any shape the parser reads) is a definite
- * "not accepted", and so is an error built without a transport failure behind it.
+ * How a failed send relates to Meta having received it (see `classifyTransportFailure`):
+ * `notSent` failed while connecting, `unknown` got no HTTP answer after it (timeout,
+ * reset, unreadable 2xx), `local` is an error of our own code that is no provider
+ * error at all (a database or token read: no request can have been made by it),
+ * `answered` is any error response or an error built without a transport failure
+ * behind it.
  */
-export const isOutcomeUnknownError = (error: unknown): boolean => {
-  if (!(error instanceof MetaConversionsException)) {
-    return false
-  }
-  const origin = error.getOriginError()
-  return origin instanceof Error && !isKyHttpError(origin)
-}
+export const classifySendFailure = (error: unknown): TransportFailure =>
+  classifyProviderFailure(error, MetaConversionsException)

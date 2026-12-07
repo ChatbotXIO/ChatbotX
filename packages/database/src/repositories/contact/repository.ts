@@ -136,6 +136,31 @@ export type LinkedContactTags = {
 
 export const contactRepository = {
   buildListWhere: buildContactListWhere,
+  /**
+   * The ids of the contacts a keyword names, through the contacts list's own
+   * keyword search (so the two never disagree), ids only. Read `limit` to bound
+   * it; the caller asks for one more than it can use to know there were more.
+   */
+  async findIdsByKeyword(
+    input: {
+      workspaceId: string
+      keyword: string
+      includeEmailAndPhone: boolean
+      limit: number
+    },
+    tx: DatabaseClient = db,
+  ): Promise<string[]> {
+    const rows = await tx.query.contactModel.findMany({
+      where: buildContactListWhere({
+        workspaceId: input.workspaceId,
+        keyword: input.keyword,
+        includeEmailAndPhone: input.includeEmailAndPhone,
+      }),
+      columns: { id: true },
+      limit: input.limit,
+    })
+    return rows.map(({ id }) => id)
+  },
   resolveOrderBy: resolveContactOrderBy,
   findIdByIdentityWhere(
     input: {
@@ -149,6 +174,36 @@ export const contactRepository = {
     return tx.query.contactModel
       .findFirst({ where: input, columns: { id: true } })
       .then((contact) => contact ?? null)
+  },
+  /**
+   * The contacts of the workspace named by any of these ids, emails or phone
+   * numbers, in one query: the bulk form of `findIdByIdentityWhere`. Carries the
+   * email and phone so a caller can match rows back to identifiers.
+   */
+  async listByIdentities(
+    input: {
+      workspaceId: string
+      ids: string[]
+      emails: string[]
+      phoneNumbers: string[]
+    },
+    tx: DatabaseClient = db,
+  ) {
+    const matches = [
+      input.ids.length > 0 ? { id: { in: input.ids } } : undefined,
+      input.emails.length > 0 ? { email: { in: input.emails } } : undefined,
+      input.phoneNumbers.length > 0
+        ? { phoneNumber: { in: input.phoneNumbers } }
+        : undefined,
+    ].filter((match) => match !== undefined)
+    if (matches.length === 0) {
+      return []
+    }
+    return await tx.query.contactModel.findMany({
+      where: { workspaceId: input.workspaceId, OR: matches },
+      columns: { id: true, email: true, phoneNumber: true },
+      orderBy: { id: "asc" },
+    })
   },
   findPublicById(
     input: { workspaceId: string; id: string },
@@ -219,7 +274,10 @@ export const contactRepository = {
             channel: true,
             source: true,
             contactLastReadAt: true,
+            lastMessageAt: true,
           },
+          // The Page a customer chats on (the customer search of Send event).
+          with: { inbox: { columns: { name: true } } },
         },
         conversation: {
           columns: { id: true },

@@ -52,6 +52,7 @@ import type {
   FindTriggerMessageOptions,
   HardDeleteAllByContactInboxParams,
   HardDeleteAllByContactInboxResult,
+  HasIncomingBeforeParams,
   IMessageRepository,
   ListCommentsQuery,
   ListedComment,
@@ -3022,6 +3023,67 @@ export class ShardedMessageRepository implements IMessageRepository {
     )
 
     return shardResults.flat().sort(compareOutgoingDesc).slice(0, limit)
+  }
+
+  async hasIncomingBefore(params: HasIncomingBeforeParams): Promise<boolean> {
+    const { before, contactInboxId, since, workspaceId } = params
+
+    let shards: MessageShardTimeRangeInfo[]
+    try {
+      const timeRangeShards = await this.getShardsForRange(
+        since,
+        new Date(before.createdAt),
+      )
+      const writeShard = await this.shardManager.getWriteShardInfo(workspaceId)
+      shards = this.mergeWriteShard(timeRangeShards, writeShard)
+    } catch (error) {
+      throw this.toStorageError("select shards for earlier incoming", error)
+    }
+    if (shards.length === 0) {
+      throw new MessageShardUnavailableError(
+        "No message shards are available for the earlier incoming read",
+      )
+    }
+
+    const beforeAt = sql`${before.createdAt}::timestamptz`
+    const olderThanBefore = or(
+      sql`${messageModel.createdAt} < ${beforeAt}`,
+      and(
+        sql`${messageModel.createdAt} = ${beforeAt}`,
+        lt(messageModel.id, before.id),
+      ),
+    )
+
+    const shardHits = await Promise.all(
+      shards.map(async (shardInfo): Promise<boolean> => {
+        try {
+          // Always the primary: a lagging replica could miss the earlier
+          // message and make a later reply look like the first one.
+          const shardClient = await this.shardManager.getShardClient(
+            shardInfo.shard,
+          )
+          const [row] = await shardClient
+            .select({ id: messageModel.id })
+            .from(messageModel)
+            .where(
+              and(
+                eq(messageModel.workspaceId, workspaceId),
+                eq(messageModel.contactInboxId, contactInboxId),
+                gte(messageModel.createdAt, since),
+                olderThanBefore,
+                eq(messageModel.messageType, "incoming"),
+                eq(messageModel.type, "message"),
+              ),
+            )
+            .limit(1)
+          return row !== undefined
+        } catch (error) {
+          throw this.toStorageError("find an earlier incoming message", error)
+        }
+      }),
+    )
+
+    return shardHits.some(Boolean)
   }
 
   async findManyByIds(

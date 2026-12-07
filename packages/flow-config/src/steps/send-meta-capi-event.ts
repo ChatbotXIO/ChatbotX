@@ -180,6 +180,15 @@ export const requireEventNameAllowedForActionSource = (
 }
 
 /**
+ * How often the step/action sends for the same contact chat: `everyRun` sends
+ * on every run, `oncePerDay` at most once per UTC day. Absent keeps the
+ * long-standing behavior: once per day for WhatsApp with the `business_messaging`
+ * action source, every run for everything else.
+ */
+export const metaCapiSendFrequencySchema = z.enum(["everyRun", "oncePerDay"])
+export type MetaCapiSendFrequency = z.infer<typeof metaCapiSendFrequencySchema>
+
+/**
  * Shared field-set schema, reused by the flow step (this file), the builder
  * trigger action, and the worker trigger executor's `safeParse` of the
  * stored trigger action object.
@@ -213,6 +222,11 @@ export const metaCapiEventFieldsSchema = z.object({
   contentName: metaCapiContentTextSchema.describe(
     "Name of the content, free text.",
   ),
+  frequency: metaCapiSendFrequencySchema
+    .optional()
+    .describe(
+      "`everyRun` sends the event on every run; `oncePerDay` at most once per contact chat per UTC day. Omit it to keep the default: once per day for WhatsApp with the `business_messaging` action source, every run for everything else.",
+    ),
 })
 export type MetaCapiEventFieldsSchema = z.infer<
   typeof metaCapiEventFieldsSchema

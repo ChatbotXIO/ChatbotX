@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/business"
 import { withAuditContext } from "@chatbotx.io/business/audit"
 import {
+  hasConversionsReadAccess,
   hasWorkspacePermission,
   type PermissionsInput,
   type WorkspacePermissionKey,
@@ -140,7 +141,9 @@ export const workspaceAuthorizedMidddleware = base.middleware(
  * ```
  */
 export const workspacePermissionMiddleware = (key: WorkspacePermissionKey) =>
-  workspaceAnyPermissionMiddleware([key])
+  workspaceAccessMiddleware((permissions) =>
+    hasWorkspacePermission(permissions, key),
+  )
 
 /**
  * Like `workspacePermissionMiddleware`, for a procedure two sections of the app
@@ -151,7 +154,24 @@ export const workspacePermissionMiddleware = (key: WorkspacePermissionKey) =>
 export const workspaceAnyPermissionMiddleware = (
   keys: readonly WorkspacePermissionKey[],
 ) =>
-  base.middleware(async ({ context, next }, workspaceId: string) => {
+  workspaceAccessMiddleware((permissions) =>
+    keys.some((key) => hasWorkspacePermission(permissions, key)),
+  )
+
+/** The Conversions section's read gate: `hasConversionsReadAccess`. */
+export const workspaceConversionsReadMiddleware = workspaceAccessMiddleware(
+  hasConversionsReadAccess,
+)
+
+/**
+ * Shared core: `canAccess` is one pure predicate from
+ * `@chatbotx.io/business/workspace-member/permissions`, so the oRPC gate and
+ * the page/action guards cannot drift apart.
+ */
+export function workspaceAccessMiddleware(
+  canAccess: (permissions: PermissionsInput) => boolean,
+) {
+  return base.middleware(async ({ context, next }, workspaceId: string) => {
     if (!context.user) {
       throw new ORPCError("UNAUTHORIZED")
     }
@@ -172,15 +192,11 @@ export const workspaceAnyPermissionMiddleware = (
           workspaceId,
         })
       )?.member.permissions
-    if (
-      !(
-        permissions &&
-        keys.some((key) => hasWorkspacePermission(permissions, key))
-      )
-    ) {
+    if (!(permissions && canAccess(permissions))) {
       throw new ORPCError("FORBIDDEN", {
         message: "You do not have permission to perform this action",
       })
     }
     return next()
   })
+}

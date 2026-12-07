@@ -32,6 +32,12 @@ type WhatsappCapiConnectButtonProps = {
    */
   oauthCallbackUrl: string
   disabled?: boolean
+  /** Replaces the default text. */
+  label?: string
+  /** Runs after a successful connect, for callers that read the state through a query. */
+  onConnected?: () => void
+  /** Runs after a failed connect, which the server records too. */
+  onFailed?: () => void
 }
 
 /**
@@ -46,6 +52,9 @@ export function WhatsappCapiConnectButton({
   isCoexist = false,
   oauthCallbackUrl,
   disabled = false,
+  label,
+  onConnected,
+  onFailed,
 }: WhatsappCapiConnectButtonProps) {
   const router = useRouter()
   const t = useTranslations()
@@ -56,12 +65,14 @@ export function WhatsappCapiConnectButton({
         stopWaiting()
         toast.success(t("metaConversions.connect.success"))
         router.refresh()
+        onConnected?.()
       },
       onError: ({ error }) => {
         stopWaiting()
         if (error.serverError) {
           toast.error(error.serverError)
         }
+        onFailed?.()
       },
     },
   )
@@ -109,7 +120,7 @@ export function WhatsappCapiConnectButton({
       type="button"
     >
       {isBusy && <Loader2Icon className="animate-spin" />}
-      {t("metaConversions.connect.button")}
+      {label ?? t("metaConversions.connect.button")}
     </Button>
   )
 }

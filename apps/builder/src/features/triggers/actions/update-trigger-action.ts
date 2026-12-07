@@ -2,10 +2,10 @@
 
 import { triggerService } from "@chatbotx.io/business"
 import { zodBigintAsString } from "@chatbotx.io/utils"
-import { workspaceActionClient } from "@/lib/safe-action"
+import { triggersActionClient } from "@/lib/safe-action"
 import { updateTriggerSchema } from "../schema/mutation"
 
-export const updateTriggerAction = workspaceActionClient
+export const updateTriggerAction = triggersActionClient
   .bindArgsSchemas([zodBigintAsString(), zodBigintAsString()])
   .inputSchema(updateTriggerSchema)
   .action(async (props) => {

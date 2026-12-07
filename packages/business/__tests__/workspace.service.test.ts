@@ -1129,10 +1129,10 @@ describe("workspaceService.updateSettings", () => {
 
     await workspaceService.updateSettings({
       id: "ws-1",
-      data: { timezone: "Asia/Ho_Chi_Minh" },
+      data: { brandColor: "#112233" },
     })
 
-    expect(setUpdate).toHaveBeenCalledWith({ timezone: "Asia/Ho_Chi_Minh" })
+    expect(setUpdate).toHaveBeenCalledWith({ brandColor: "#112233" })
     expect(setUpdate.mock.calls[0]?.[0]).not.toHaveProperty("timeDisplayFormat")
   })
 })

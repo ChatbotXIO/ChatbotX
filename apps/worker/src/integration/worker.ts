@@ -22,6 +22,7 @@ import { env } from "../env"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
 import { hasExhaustedAttempts, isFinalAttempt } from "../lib/job-attempts"
+import { jobScheduledAt } from "../lib/job-scheduled-at"
 import { deferOnLockContention } from "../lib/lock-contention-deferral"
 import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
@@ -33,6 +34,7 @@ import { integrationService } from "../services/integrations"
 import { mintRandomFlowExecutionKey } from "./flow-execution-key"
 import { handleAdsAutomaticEvent } from "./handlers/ads-automatic-event"
 import { dispatchAdsConversionJob } from "./handlers/ads-conversion/registry"
+import { handleSendConversionEvent } from "./handlers/ads-conversion/send-conversion-event"
 import { runAiHandoverBulkToggle } from "./handlers/ai-handover-bulk-toggle"
 import { runAiHandoverTakeBack } from "./handlers/ai-handover-take-back"
 import { runChallenge } from "./handlers/challenge"
@@ -320,6 +322,7 @@ function startIntegrationWorker() {
               await runFlowNode(job.data.data, {
                 flowExecutionKey:
                   job.data.data.flowExecutionKey ?? getFlowExecutionKey(job),
+                scheduledAt: jobScheduledAt(job),
               })
               return
             }
@@ -334,12 +337,14 @@ function startIntegrationWorker() {
             case IntegrationJobAction.runFlowPostback: {
               await runFlowPostback(job.data.data, {
                 flowExecutionKey: getFlowExecutionKey(job),
+                scheduledAt: jobScheduledAt(job),
               })
               return
             }
             case IntegrationJobAction.runFlowQuickReply: {
               await runFlowQuickReply(job.data.data, {
                 flowExecutionKey: getFlowExecutionKey(job),
+                scheduledAt: jobScheduledAt(job),
               })
               return
             }
@@ -460,9 +465,16 @@ function startIntegrationWorker() {
               await handleWhatsappCallNativeTranscriptFetch(job.data.data)
               return
             }
+            case IntegrationJobAction.sendConversionEvent: {
+              // A send has nothing left to retry into on the job's last attempt.
+              await handleSendConversionEvent(
+                job.data.data,
+                isFinalAttempt(job),
+              )
+              return
+            }
             case IntegrationJobAction.evaluateTemplateSent:
             case IntegrationJobAction.evaluateConversionTrigger:
-            case IntegrationJobAction.sendConversionEvent:
             case IntegrationJobAction.syncRetargetAudience: {
               await dispatchAdsConversionJob(job.data)
               return

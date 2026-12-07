@@ -833,6 +833,24 @@ describe("heavy step enqueue", () => {
     expect(data.data.continuation.flowVersionId).toBeUndefined()
   })
 
+  test("carries the originating job's due time (epoch ms) on both continuations", async () => {
+    const scheduledAt = new Date("2026-11-20T23:59:59.000Z")
+    await runViaHeavyWorker(HeavyJobAction.aiGenerateImage, {
+      ...makeImageProps(),
+      scheduledAt,
+    })
+
+    const [, data] = mocks.heavyQueueAdd.mock.calls[0] ?? []
+    expect(data.data.continuation.scheduledAt).toBe(scheduledAt.getTime())
+    expect(mocks.integrationQueueAdd).toHaveBeenCalledWith(
+      "resumeHeavyStep",
+      expect.objectContaining({
+        data: expect.objectContaining({ scheduledAt: scheduledAt.getTime() }),
+      }),
+      expect.anything(),
+    )
+  })
+
   test("drops node and step target types from the queue continuation", async () => {
     await runViaHeavyWorker(HeavyJobAction.aiGenerateImage, {
       ...makeImageProps(),

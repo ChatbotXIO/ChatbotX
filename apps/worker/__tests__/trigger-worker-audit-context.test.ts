@@ -97,6 +97,8 @@ describe("trigger worker audit context", () => {
 
     await mocks.processJob?.({
       id: "job-1",
+      timestamp: 0,
+      opts: {},
       data: {
         type: "evaluateTriggers",
         data: {

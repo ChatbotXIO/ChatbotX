@@ -1,4 +1,7 @@
-import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
+import type {
+  FolderType,
+  WorkspaceMemberPermissions,
+} from "@chatbotx.io/database/partials"
 
 /**
  * Every `WorkspaceMemberPermissions` flag set to `true`. Used by the
@@ -16,6 +19,9 @@ export const FULL_WORKSPACE_MEMBER_PERMISSIONS: WorkspaceMemberPermissions =
     emailAndPhone: true,
     broadcast: true,
     ecommerce: true,
+    triggers: true,
+    webhooks: true,
+    conversions: true,
   })
 
 /**
@@ -44,4 +50,39 @@ export function hasContactsAccess(permissions: PermissionsInput): boolean {
     hasWorkspacePermission(permissions, "contacts") ||
     hasWorkspacePermission(permissions, "onlyAssignedContacts")
   )
+}
+
+/**
+ * Who may read the Conversions section (Overview, Events, Destinations,
+ * Sources): the people who read analytics, plus the ones who run conversions.
+ * Sending, importing and rules need the `conversions` key itself.
+ */
+export function hasConversionsReadAccess(
+  permissions: PermissionsInput,
+): boolean {
+  return (
+    hasWorkspacePermission(permissions, "analytics") ||
+    hasWorkspacePermission(permissions, "conversions")
+  )
+}
+
+/**
+ * Folder types that belong to a permission-gated section. A folder of any
+ * other type keeps its existing workspace-member-only access, so this lists
+ * only the types whose section has its own key.
+ */
+const FOLDER_TYPE_PERMISSION: Partial<
+  Record<FolderType, WorkspacePermissionKey>
+> = {
+  trigger: "triggers",
+  webhook: "webhooks",
+}
+
+/** The one rule for reading or changing a folder of `folderType`. */
+export function hasFolderTypeAccess(
+  permissions: PermissionsInput,
+  folderType: FolderType,
+): boolean {
+  const key = FOLDER_TYPE_PERMISSION[folderType]
+  return key === undefined || hasWorkspacePermission(permissions, key)
 }

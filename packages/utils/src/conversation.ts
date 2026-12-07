@@ -9,3 +9,6 @@ import { z } from "zod"
  */
 export const inboxStatuses = z.enum(["connected", "disconnected"])
 export type InboxStatus = z.infer<typeof inboxStatuses>
+
+/** The longest contact identifier (`id:`, `phone:` or `email:` plus the value) a request may carry. */
+export const CONTACT_IDENTIFIER_MAX_LENGTH = 320

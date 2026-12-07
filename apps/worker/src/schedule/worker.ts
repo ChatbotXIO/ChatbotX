@@ -23,6 +23,11 @@ import {
   scanDateTimeWebhooks,
 } from "../webhook/datetime-webhook-scanner"
 import { clearExpiredSupportAccess } from "./handlers/clear-expired-support-access"
+import {
+  conversionsMaintenance,
+  dispatchConversionSchedule,
+  isConversionScheduleJob,
+} from "./handlers/conversions"
 import { dispatchMarketingMessages } from "./handlers/dispatch-marketing-messages"
 import { dispatchProfileSnapshots } from "./handlers/dispatch-profile-snapshots"
 import { enqueueBroadcast } from "./handlers/enqueue-broadcast"
@@ -45,7 +50,6 @@ import { maintainLeaderboardPartitions } from "./handlers/maintain-leaderboard-p
 import { maintainMacPartitions } from "./handlers/maintain-mac-partitions"
 import { materializeRecurringBroadcasts } from "./handlers/materialize-recurring-broadcasts"
 import { materializeSocialPostRecurrences } from "./handlers/materialize-social-post-recurrences"
-import { metaCapiHousekeeping } from "./handlers/meta-capi-housekeeping"
 import { pollSmtpInboxes } from "./handlers/poll-smtp-inboxes"
 import { prepareBroadcast } from "./handlers/prepare-broadcast"
 import { processBroadcastContacts } from "./handlers/process-broadcast-contacts"
@@ -106,6 +110,10 @@ async function startScheduleWorker() {
       runJobWithAuditContext(
         { source: `schedule:${job.data.type}` },
         async () => {
+          if (isConversionScheduleJob(job.data)) {
+            await dispatchConversionSchedule(job.data.type)
+            return
+          }
           switch (job.data.type) {
             case ScheduleJobData.enqueueBroadcast:
               await enqueueBroadcast()
@@ -297,7 +305,7 @@ async function startScheduleWorker() {
               return
 
             case ScheduleJobData.metaCapiHousekeeping:
-              await metaCapiHousekeeping()
+              await conversionsMaintenance()
               return
 
             case ScheduleJobData.googleAdsSyncSetups:
@@ -394,8 +402,10 @@ async function startScheduleWorker() {
               await teardownExpiredTrial(job.data.data.userId)
               return
 
-            default:
-              logger.warn("Unknown schedule job type")
+            default: {
+              const unhandled: never = job.data
+              logger.warn({ unhandled }, "Unknown schedule job type")
+            }
           }
         },
       ),

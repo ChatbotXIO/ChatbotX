@@ -44,6 +44,8 @@ export type ApiRateLimitScope =
   | "external-agent"
   | "meta-business-agent-test"
   | "meta-business-agent-tool-run"
+  | "conversion-events-send-rate-limit"
+  | "capi-custom-connection-rate-limit"
 
 type ApiRateLimitInput = {
   scope: ApiRateLimitScope

@@ -292,6 +292,38 @@ describe("WhatsappCapiConnectButton", () => {
     expect(button().disabled).toBe(false)
   })
 
+  test("tells the caller about a failed connect too, which the server records, and about a success", () => {
+    const onConnected = vi.fn()
+    const onFailed = vi.fn()
+    render({ onConnected, onFailed })
+    click()
+
+    act(() => {
+      mocks.useActionOptions.onError?.({ error: { serverError: "denied" } })
+    })
+    expect(onFailed).toHaveBeenCalledTimes(1)
+    expect(onConnected).not.toHaveBeenCalled()
+
+    act(() => {
+      mocks.useActionOptions.onSuccess?.()
+    })
+    expect(onConnected).toHaveBeenCalledTimes(1)
+    expect(onFailed).toHaveBeenCalledTimes(1)
+  })
+
+  test("reports the failure even when the server gave no reason to show", () => {
+    const onFailed = vi.fn()
+    render({ onFailed })
+    click()
+
+    act(() => {
+      mocks.useActionOptions.onError?.({ error: {} })
+    })
+
+    expect(mocks.toastError).not.toHaveBeenCalled()
+    expect(onFailed).toHaveBeenCalledTimes(1)
+  })
+
   test("can be disabled by the caller", () => {
     render({ disabled: true })
 

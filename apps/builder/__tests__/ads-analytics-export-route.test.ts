@@ -54,10 +54,8 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  adsConversionService: {
-    listExportRows: mockListExportRows,
-    listAllChannelExportRows: mockListAllChannelExportRows,
-  },
+  listExportRows: mockListExportRows,
+  listAllChannelExportRows: mockListAllChannelExportRows,
 }))
 
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
@@ -251,7 +249,7 @@ describe("ads analytics export route", () => {
       adId: undefined,
       integrationWhatsappId: "1234567890123",
       // The route no longer resolves a `channel` default itself — that
-      // query-scoping rule now lives in `adsConversionService.listExportRows`
+      // query-scoping rule now lives in `listExportRows`
       // (single source of truth, shared with the public API). Passing
       // `channel: undefined` here is still WhatsApp-scoped end to end: the
       // service defaults to whatsapp only when BOTH `channel` and every
@@ -349,6 +347,21 @@ describe("ads analytics export route", () => {
         until: new Date("2026-08-10T23:59:59.999Z"),
       }),
     )
+  })
+
+  test("an export range that starts before the 13-month history is moved up to its start, never rejected mid-stream", async () => {
+    mockListExportRows.mockResolvedValueOnce({ rows: [], hasMore: false })
+
+    const response = await callRoute(
+      "segment=leads&from=2020-01-01&to=2020-01-10",
+    )
+    await response.text()
+
+    const since = mockListExportRows.mock.calls.at(-1)?.[0].since as Date
+    const floor = new Date()
+    floor.setUTCMonth(floor.getUTCMonth() - 14)
+    expect(response.status).toBe(200)
+    expect(since.getTime()).toBeGreaterThan(floor.getTime())
   })
 
   test("explicit channel=whatsapp gets the 5-column ads-whatsapp-* format", async () => {

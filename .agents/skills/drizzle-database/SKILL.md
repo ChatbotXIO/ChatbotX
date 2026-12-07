@@ -141,6 +141,8 @@ Then add the export to `src/relations/index.ts`.
 
 Migrations output to `packages/database/drizzle/<timestamp>_<name>/migration.sql`. `pnpm lint` runs `db:check-drift`, which fails when `src/schema` and the snapshot chain disagree.
 
+Database-backed tests: `pnpm --filter @chatbotx.io/database test:db` (parallel part, then the plan-sensitive file alone). To run one file use `test:db:parallel <file>`, or `test:db:plans` for `conversion-destination-repository`; a file name after plain `test:db` only filters the plans part.
+
 ### Trap — `.default()` is not a database default
 
 `.default(...)` only makes the column optional in `$inferInsert`; drizzle emits the bare `DEFAULT` keyword and never inlines the value. A `jsonb().default(sql\`[]\`)` serializes as *no* database default, so omitting the key is a NOT NULL violation at runtime that `db:check-drift` cannot see. Prefer a real SQL default; if a column must stay TS-only, add it to `packages/database/__tests__/integration/schema-default-parity.test.ts` and write the value explicitly on every insert path.

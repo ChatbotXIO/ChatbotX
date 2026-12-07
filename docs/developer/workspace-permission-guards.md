@@ -21,11 +21,56 @@ jsonb field and typed by `WorkspaceMemberPermissions` in
 | `emailAndPhone` | Permission to view and export contact email and phone fields. |
 | `broadcast` | Broadcast and sequence access. |
 | `ecommerce` | Product and ecommerce access. |
+| `triggers` | Triggers page, trigger actions and trigger folders. |
+| `webhooks` | Webhooks page, webhook actions and webhook folders. |
+| `conversions` | Conversions section: send, import, rules. Reading it also needs only `analytics` (see below). |
 
-Always use `hasWorkspacePermission()` from
-`apps/builder/src/lib/auth/permission-routes.ts` instead of reading flags
+`triggers`, `webhooks` and `conversions` were added after members existed. They
+are `.default(false)` in `workspaceMemberPermissionsSchema`, so a stored row
+without them parses with them off and no existing member gains access. Triggers
+and webhooks used to be `superAdmin`-only; `superAdmin` still passes through
+`hasWorkspacePermission`, so everyone who had access keeps it. A member holding
+`triggers` does not get `webhooks` and the other way round.
+`FULL_WORKSPACE_MEMBER_PERMISSIONS` (super-admin invites, the platform-support
+synthetic membership, workspace owners) sets all three to `true`.
+
+Always use `hasWorkspacePermission()` (defined in
+`packages/business/src/workspace-member/permissions.ts`, re-exported by
+`apps/builder/src/lib/auth/permission-routes.ts`) instead of reading flags
 directly. It grants every permission to `superAdmin` and fails closed when a
 jsonb key is missing or `undefined`.
+
+## One predicate per rule, thin guards per surface
+
+Every rule is one pure predicate in
+`packages/business/src/workspace-member/permissions.ts`. Each surface is a thin
+guard that calls it; no surface re-derives the rule.
+
+| Predicate | Rule |
+| --- | --- |
+| `hasWorkspacePermission(p, key)` | `superAdmin` or the key. |
+| `hasContactsAccess(p)` | `contacts` or `onlyAssignedContacts`. |
+| `hasConversionsReadAccess(p)` | `analytics` or `conversions` (or `superAdmin`): who may read the Conversions section. Writes need `conversions`. |
+| `hasFolderTypeAccess(p, folderType)` | `trigger` folders need `triggers`, `webhook` folders need `webhooks`; every other folder type keeps its membership-only access. |
+
+| Surface | Guard | Denial |
+| --- | --- | --- |
+| Page / layout (RSC) | `requireWorkspacePermission(workspaceId, key)`, `resolveGuardedWorkspaceId(params, key)`, `requireConversionsReadAccess(workspaceId)` | `notFound()` (404) |
+| Server action | `requireMemberPermission(key)` middleware in `lib/safe-action.ts`; `triggersActionClient` and `webhooksActionClient` are ready-made clients | `ChatbotXException` 403 (`errors.permissionRequired`) |
+| Private oRPC | `workspacePermissionMiddleware(key)`, `workspaceAnyPermissionMiddleware(keys)`, `workspaceConversionsReadMiddleware` in `middlewares/auth.ts` | `FORBIDDEN` (403) |
+| Folder actions | `assertCanManageFolderType`, `assertCanManageFoldersById` in `features/folders/lib/assert-folder-access.ts` (ids are resolved in one `folderService.listTypesByIds` query) | `ChatbotXException` 403 (`errors.permissionRequired`) |
+| Private `listFolders` | `hasFolderTypeAccess` in the handler | `ORPCError` `FORBIDDEN` |
+
+The page helper is never called from actions or API handlers (a page 404s, an
+API answers 403). The mobile app calls the same private oRPC procedures, so the
+oRPC middleware is its 403.
+
+Trigger and webhook surfaces that carry the keys: both section layouts and edit
+pages, every trigger/webhook server action (they were membership-only before),
+the sidebar (`PERMISSION_NAV`), the workspace landing resolver, and the folder
+actions and `listFolders` for the `trigger` / `webhook` folder types. Inbound
+webhooks and workspace-token (public API) trigger/webhook procedures are
+unchanged.
 
 ## Route and navigation guards
 
@@ -147,6 +192,36 @@ the already-resolved permission scope explicitly.
 Treat an omitted or non-true `canExportEmailAndPhone` value as denied. This keeps
 old or malformed jobs from failing open.
 
+## Conversions
+
+The Conversions section (`docs/conversions.md`) has one read rule and several write
+rules, all built from the predicates above and the helpers in
+`apps/builder/src/features/conversions/lib/{access,caller-scope}.ts`.
+
+| Surface | Rule |
+|---|---|
+| Layout and pages | `requireConversionsReadAccess`: `analytics`, `conversions` or `superAdmin`; otherwise 404. |
+| Private reads (`conversionsAPI`) | `workspaceConversionsReadMiddleware` (403). Reads are not contact-scoped: event items carry only the contact id, name and how it matched. Email and phone are included only when the member's `emailAndPhone` permission allows it, never from client input. |
+| Writes (send, retry / resend, test sends, imports, rules, settings) | `conversionsActionClient` (the `conversions` key). `…AllowExpired` variants are only for deleting a rule and stopping an import (invariant 14). |
+| Connect, disconnect, dataset, Page-wide test code, custom connection | `superAdmin`. |
+
+Contact reach on writes (`caller-scope.ts`): an event that names a contact goes through
+`contactAccessGuardFor` (outside the scope = the same 404 as a missing contact);
+retry / resend of a contact-less event and offline sends need only "not limited to
+assigned contacts" (`assertNotLimitedToAssignedContacts`); imports match every contact
+and need unrestricted reach (`assertFullConversionsScope`); a limited member must name
+the customer in a test send (`mayPickSampleContact`); an order number needs `ecommerce`
+(`assertMayReportOrders`). The event detail's Retry / Send as new actions are offered only
+when the server would accept them (`limitActionsToCallerScope`). These rules belong to
+the browser actions and private reads. The public Conversions API is workspace-level:
+tokens and MCP OAuth carry no member, so none of them apply, and a mobile member session
+gets 403 on every Conversions route (none is in `MOBILE_MEMBER_ROUTES`; no member scope
+grants `ads`; pinned in `conversions-public-api.test.ts`). A future allowlisted route would
+have to delegate to these same `caller-scope.ts` predicates.
+
+Tests: `apps/builder/__tests__/conversions-caller-scope.test.ts`,
+`apps/builder/__tests__/conversions-public-api.test.ts`.
+
 ## Workspace-token APIs
 
 Workspace-token APIs authenticate by workspace API token, not by the current
@@ -176,6 +251,9 @@ When adding or changing a guarded workspace feature:
 
 Useful tests:
 
+- `apps/builder/__tests__/section-permission-action-clients.test.ts`
+- `apps/builder/__tests__/workspace-permission-middleware.test.ts`
+- `packages/business/__tests__/workspace-member-permissions.test.ts`
 - `apps/builder/__tests__/workspace-permission-routes.test.ts`
 - `apps/builder/__tests__/require-workspace-permission.test.ts`
 - `apps/builder/__tests__/channel-route-guards.test.ts`

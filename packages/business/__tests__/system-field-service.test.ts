@@ -39,7 +39,7 @@ vi.mock("@chatbotx.io/filesystem", () => ({
 vi.mock("../src/contact/service", () => ({
   contactService: {
     findById: mocks.contactFindById,
-    update: mocks.contactUpdate,
+    updateWithInfo: mocks.contactUpdate,
   },
 }))
 

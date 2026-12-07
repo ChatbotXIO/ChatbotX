@@ -1,7 +1,8 @@
 import {
-  adsConversionService,
   buildContext,
   integrationFacebookAdsService,
+  listRetargetContacts,
+  resolveRetargetSource,
   withBlockedOwnerGuard,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -93,12 +94,14 @@ async function syncRetargetAudiencePages(input: {
   fallbackCountry?: string | null
 }): Promise<{ received: number; batches: number }> {
   let afterId: string | undefined
+  // The two sources page by different cursors, so the run reads from one.
+  const source = await resolveRetargetSource()
   let pendingContacts: RetargetContact[] = []
   let totalReceived = 0
   let totalBatches = 0
 
   for (;;) {
-    const { rows, hasMore } = await adsConversionService.listRetargetContacts({
+    const { rows, hasMore } = await listRetargetContacts({
       workspaceId: input.data.workspaceId,
       segment: input.data.segment,
       adId: input.data.adId,
@@ -110,6 +113,7 @@ async function syncRetargetAudiencePages(input: {
       until: input.data.until,
       afterId,
       limit: RETARGET_CONTACT_PAGE_SIZE,
+      source,
     })
 
     pendingContacts.push(

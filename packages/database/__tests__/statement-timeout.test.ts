@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, test, vi } from "vitest"
 import {
   type StatementTimeout,
   setLocalStatementTimeout,
+  withLocalStatementTimeout,
 } from "../src/statement-timeout"
 
 const render = (execute: ReturnType<typeof vi.fn>) =>
@@ -49,5 +50,30 @@ describe("setLocalStatementTimeout", () => {
     expectTypeOf<"250ms">().toExtend<StatementTimeout>()
     expectTypeOf<"10s; DROP TABLE x">().not.toExtend<StatementTimeout>()
     expectTypeOf<10>().not.toExtend<StatementTimeout>()
+  })
+})
+
+describe("withLocalStatementTimeout", () => {
+  const statements = (execute: ReturnType<typeof vi.fn>) =>
+    execute.mock.calls.map(([query]) => new PgDialect().sqlToQuery(query))
+
+  test("puts back the timeout the transaction had, not the server default", async () => {
+    const execute = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [{ value: "3s" }] })
+      .mockResolvedValue({ rows: [] })
+
+    const result = await withLocalStatementTimeout(
+      { execute } as never,
+      "10s",
+      async () => "read",
+    )
+
+    expect(result).toBe("read")
+    const [read, set, restore] = statements(execute)
+    expect(read?.sql).toContain("current_setting('statement_timeout')")
+    expect(set?.sql).toBe("SET LOCAL statement_timeout = '10s'")
+    expect(restore?.sql).toContain("set_config('statement_timeout'")
+    expect(restore?.params).toEqual(["3s"])
   })
 })

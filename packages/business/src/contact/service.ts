@@ -56,7 +56,10 @@ import { userQuotaService } from "../user-quota/service"
 import { resolveWorkingHoursTimezone } from "../working-hours/timezone"
 import { workspaceService } from "../workspace/service"
 import { workspaceUsageService } from "../workspace-usage/service"
-import { emitContactInfoChangeEvents } from "./contact-info-changes"
+import {
+  type ContactInfoProvenance,
+  emitContactInfoChangeEvents,
+} from "./contact-info-changes"
 import { createContactWithInbox } from "./create-with-inbox"
 import {
   type InsertImportedContactBatchInput,
@@ -80,6 +83,7 @@ export { type ContactTableListRow, UNSCOPED } from "./list"
 import { PROFILE_NAME_BLANK_CHARACTERS } from "./profile-refresh/rules"
 import { updateFieldsAndCustomFields } from "./update-fields"
 import { parseContactIdentifier } from "./utils"
+import { writeContactInfo } from "./write-contact-info"
 
 // One DELETE per chunk keeps each statement's lock scope and cascade work
 // bounded (mirrors CONTACT_CHUNK_SIZE in tag/service.ts).
@@ -109,6 +113,21 @@ type ContactWriteData = Partial<
     | "location"
   >
 >
+
+/** Registers a callback to run once the caller's transaction has committed. */
+type AfterCommit = (callback: () => Promise<void>) => void
+
+/**
+ * A profile write: everything but the phone and the email. Those two go through
+ * `updateWithInfo`, which asks where the value came from.
+ */
+type ContactProfileWriteData = Omit<
+  ContactWriteData,
+  "email" | "phoneNumber"
+> & {
+  email?: never
+  phoneNumber?: never
+}
 
 const richSystemContactFields = [
   "phone",
@@ -464,8 +483,33 @@ class ContactService extends BaseService {
 
   async update(
     ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
-    data: ContactWriteData,
+    data: ContactProfileWriteData,
     tx: DatabaseClient = db,
+  ): Promise<ContactModel> {
+    return await this.writeContact(ctx, data, null, tx)
+  }
+
+  /**
+   * `update` for a write that may set the phone or the email. `provenance` says
+   * where the value came from; a value a customer gave or a member entered is a
+   * `contactInfoProvided` occurrence, stored in the same transaction as the write.
+   */
+  async updateWithInfo(
+    ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
+    data: ContactWriteData,
+    provenance: ContactInfoProvenance,
+    tx: DatabaseClient = db,
+    afterCommit?: AfterCommit,
+  ): Promise<ContactModel> {
+    return await this.writeContact(ctx, data, provenance, tx, afterCommit)
+  }
+
+  private async writeContact(
+    ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
+    data: ContactWriteData,
+    provenance: ContactInfoProvenance | null,
+    tx: DatabaseClient,
+    afterCommit?: AfterCommit,
   ): Promise<ContactModel> {
     const ownsTransaction = tx === db
     const existing = await this.findByIdOrFail({
@@ -474,11 +518,29 @@ class ContactService extends BaseService {
       accessScope: ctx.accessScope,
       tx,
     })
-    const [updated] = await tx
-      .update(contactModel)
-      .set(data)
-      .where(eq(contactModel.id, ctx.id))
-      .returning()
+    const updated = await writeContactInfo({
+      workspaceId: ctx.workspaceId,
+      contactId: ctx.id,
+      before: existing,
+      provenance,
+      tx,
+      afterCommit,
+      intended: {
+        phoneNumber: data.phoneNumber ?? existing.phoneNumber,
+        email: data.email ?? existing.email,
+      },
+      write: async (client) => {
+        const [row] = await client
+          .update(contactModel)
+          .set(data)
+          .where(eq(contactModel.id, ctx.id))
+          .returning()
+        return row
+      },
+    })
+    if (!updated) {
+      throw notFoundException("Contact not found")
+    }
     await this.invalidate({ workspaceId: ctx.workspaceId, ids: [ctx.id] })
     if (data.avatar && data.avatar !== existing.avatar) {
       await scheduleAvatarOptimization({
@@ -518,7 +580,7 @@ class ContactService extends BaseService {
    */
   async updateIfProfileNameEmpty(
     ctx: { workspaceId: string; id: string; accessScope?: ContactAccessScope },
-    data: ContactWriteData,
+    data: ContactProfileWriteData,
     tx: DatabaseClient = db,
   ): Promise<ContactModel | undefined> {
     const ownsTransaction = tx === db
@@ -704,13 +766,27 @@ class ContactService extends BaseService {
     contactId: string
     fieldName: RichSystemContactField
     value: string
+    /** Where the value came from, when the field is the phone or the email. */
+    provenance: ContactInfoProvenance
     tx?: DatabaseClient
+    /** Runs the callback after `tx` commits (see `updateWithInfo`). */
+    afterCommit?: AfterCommit
   }): Promise<ContactModel> {
-    const { workspaceId, contactId, fieldName, value, tx = db } = input
-    return await this.update(
+    const {
+      workspaceId,
+      contactId,
+      fieldName,
+      value,
+      provenance,
+      tx = db,
+      afterCommit,
+    } = input
+    return await this.updateWithInfo(
       { workspaceId, id: contactId },
       richSystemFieldToContactData(fieldName, value),
+      provenance,
       tx,
+      afterCommit,
     )
   }
 
@@ -724,14 +800,21 @@ class ContactService extends BaseService {
     workspaceId: string
     contactId: string
     fields: Partial<Record<RichSystemContactField, string>>
+    /** Where the values came from, when they include the phone or the email. */
+    provenance: ContactInfoProvenance
     tx?: DatabaseClient
   }): Promise<ContactModel | null> {
-    const { workspaceId, contactId, fields, tx = db } = input
+    const { workspaceId, contactId, fields, provenance, tx = db } = input
     const data = mergeRichSystemFields(fields)
     if (Object.keys(data).length === 0) {
       return null
     }
-    return await this.update({ workspaceId, id: contactId }, data, tx)
+    return await this.updateWithInfo(
+      { workspaceId, id: contactId },
+      data,
+      provenance,
+      tx,
+    )
   }
 
   async unsetRichSystemFieldByKey(input: {
@@ -741,9 +824,10 @@ class ContactService extends BaseService {
     tx?: DatabaseClient
   }): Promise<ContactModel> {
     const { workspaceId, contactId, fieldName, tx = db } = input
-    return await this.update(
+    return await this.updateWithInfo(
       { workspaceId, id: contactId },
       richSystemFieldToContactData(fieldName, null),
+      "erased",
       tx,
     )
   }
@@ -971,9 +1055,10 @@ class ContactService extends BaseService {
       const avatarPath = avatar
         ? await this.resolveAvatarPath(avatar, workspaceId, existing.id)
         : undefined
-      const contact = await this.update(
+      const contact = await this.updateWithInfo(
         { workspaceId, id: existing.id },
         { ...data, ...(avatarPath !== undefined && { avatar: avatarPath }) },
+        "operatorEntered",
       )
       return { contact, isNew: false }
     }

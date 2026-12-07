@@ -182,6 +182,8 @@ type ExecuteStepsAndQuickRepliesProps = {
   commentAnchor?: CommentAnchor
   appointmentId?: string
   flowExecutionKey?: string
+  /** When the job running this node was due (`jobScheduledAt`); not part of any payload. */
+  scheduledAt?: Date
   /** See `IntegrationJobRunFlowNode["data"]["thenSendFlow"]`. */
   thenSendFlow?: SendFlowJobData
   /** See `IntegrationJobRunFlowNode["data"]["branchedNodeId"]`. */
@@ -228,6 +230,7 @@ const getFlowJobEntityId = (value: FlowJobEntityRef): string =>
 
 type FlowExecutionOptions = {
   flowExecutionKey?: string
+  scheduledAt?: Date
 }
 
 function resolveFlowExecutionKey(
@@ -404,6 +407,7 @@ export const runFlowNode = async (
       appointmentId: props.appointmentId,
       sentByUserId: props.sentByUserId,
       flowExecutionKey,
+      scheduledAt: options?.scheduledAt,
       thenSendFlow: props.thenSendFlow,
       branchedNodeId: props.branchedNodeId,
     })
@@ -1213,7 +1217,7 @@ async function runFlowAction(
         flowVersionId: parsedAction.flowVersionId,
         nodeId: parsedAction.nodeId,
       },
-      { flowExecutionKey },
+      { flowExecutionKey, scheduledAt: options?.scheduledAt },
     )
     return
   }
@@ -1344,6 +1348,7 @@ async function runFlowAction(
       startedByContactMessage:
         data.webhookType !== IntegrationJobAction.messageStatus,
       flowExecutionKey,
+      scheduledAt: options?.scheduledAt,
     })
     if (data.messageId) {
       emit("analytics:dashboard", {

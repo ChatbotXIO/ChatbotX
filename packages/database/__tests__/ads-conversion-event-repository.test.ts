@@ -360,7 +360,7 @@ describe("adsConversionEventRepository.insertIgnoreDuplicate — per-channel con
         sourceEventId: "src-1",
         capiStatus: "pending",
       } as never,
-      { insert } as never,
+      { insert, execute: vi.fn() } as never,
     )
 
     expect(result).toEqual({ id: "event-wa", channel: "whatsapp" })
@@ -393,7 +393,7 @@ describe("adsConversionEventRepository.insertIgnoreDuplicate — per-channel con
         sourceEventId: "src-2",
         capiStatus: "pending",
       } as never,
-      { insert } as never,
+      { insert, execute: vi.fn() } as never,
     )
 
     expect(onConflictDoNothing).toHaveBeenCalledWith(
@@ -425,7 +425,7 @@ describe("adsConversionEventRepository.insertIgnoreDuplicate — per-channel con
         sourceEventId: "src-3",
         capiStatus: "pending",
       } as never,
-      { insert } as never,
+      { insert, execute: vi.fn() } as never,
     )
 
     expect(onConflictDoNothing).toHaveBeenCalledWith(
@@ -458,7 +458,7 @@ describe("adsConversionEventRepository.insertIgnoreDuplicate — per-channel con
         sourceEventId: "src-2",
         capiStatus: "pending",
       } as never,
-      { insert } as never,
+      { insert, execute: vi.fn() } as never,
     )
 
     expect(result).toBeNull()
@@ -479,7 +479,7 @@ describe("adsConversionEventRepository.insertIgnoreDuplicate — per-channel con
         sourceEventId: "shared-source-event-id",
         capiStatus: "pending",
       } as never,
-      { insert: waChain.insert } as never,
+      { insert: waChain.insert, execute: vi.fn() } as never,
     )
 
     const meChain = createInsertChain([
@@ -496,7 +496,7 @@ describe("adsConversionEventRepository.insertIgnoreDuplicate — per-channel con
         sourceEventId: "shared-source-event-id",
         capiStatus: "pending",
       } as never,
-      { insert: meChain.insert } as never,
+      { insert: meChain.insert, execute: vi.fn() } as never,
     )
 
     const waTarget = waChain.onConflictDoNothing.mock.calls[0][0].target
@@ -520,37 +520,45 @@ describe("adsConversionEventRepository.insertIgnoreDuplicate — per-channel con
           sourceEventId: "src-4",
           capiStatus: "pending",
         } as never,
-        { insert } as never,
+        { insert, execute: vi.fn() } as never,
       ),
     ).rejects.toThrow(NO_DEDUP_UNIQUE_INDEX)
   })
 })
 
-describe("adsConversionEventRepository.findAttributionByAdReferral", () => {
+describe("adsConversionEventRepository.findAttributionsByAdReferral", () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  test("messenger: joins IntegrationMessenger and returns the attributed contact inbox row", async () => {
-    const chain = createQueryChain([
-      { id: "ci-1", referral: { adId: "ad-1", source: "ADS" } },
-    ])
+  test("messenger: one query joins IntegrationMessenger and returns every attributed chat with its integration", async () => {
+    const rows = [
+      {
+        id: "ci-1",
+        referral: { adId: "ad-1", source: "ADS" },
+        integrationId: "im-1",
+      },
+      {
+        id: "ci-2",
+        referral: { adId: "ad-2", source: "ADS" },
+        integrationId: "im-1",
+      },
+    ]
+    const chain = createQueryChain([])
+    chain.where.mockResolvedValue(rows)
 
     const result =
-      await adsConversionEventRepository.findAttributionByAdReferral(
+      await adsConversionEventRepository.findAttributionsByAdReferral(
         {
           workspaceId: "ws-1",
           channel: "messenger",
-          integrationMessengerId: "im-1",
-          contactInboxId: "ci-1",
+          contactInboxIds: ["ci-1", "ci-2"],
         },
         { select: chain.select } as never,
       )
 
-    expect(result).toEqual({
-      id: "ci-1",
-      referral: { adId: "ad-1", source: "ADS" },
-    })
+    expect(result.map((row) => row.id)).toEqual(["ci-1", "ci-2"])
+    expect(chain.select).toHaveBeenCalledTimes(1)
     expect(chain.innerJoin).toHaveBeenCalledWith(
       integrationMessengerModel,
       expect.anything(),
@@ -560,12 +568,11 @@ describe("adsConversionEventRepository.findAttributionByAdReferral", () => {
   test("messenger: the where clause pins ContactInbox.channel = 'messenger' (shared-inbox guard)", async () => {
     const chain = createQueryChain([])
 
-    await adsConversionEventRepository.findAttributionByAdReferral(
+    await adsConversionEventRepository.findAttributionsByAdReferral(
       {
         workspaceId: "ws-1",
         channel: "messenger",
-        integrationMessengerId: "im-1",
-        contactInboxId: "ci-1",
+        contactInboxIds: ["ci-1"],
       },
       { select: chain.select } as never,
     )
@@ -580,843 +587,102 @@ describe("adsConversionEventRepository.findAttributionByAdReferral", () => {
     expect(query.params).toContain("messenger")
   })
 
-  test("messenger: returns null when no row matches (SHORTLINK referral, or no referral at all)", async () => {
+  test("instagram: joins IntegrationInstagram", async () => {
     const chain = createQueryChain([])
-
-    const result =
-      await adsConversionEventRepository.findAttributionByAdReferral(
-        {
-          workspaceId: "ws-1",
-          channel: "messenger",
-          integrationMessengerId: "im-1",
-          contactInboxId: "ci-1",
-        },
-        { select: chain.select } as never,
-      )
-
-    expect(result).toBeNull()
-  })
-
-  test("messenger: short-circuits without querying when integrationMessengerId is missing", async () => {
-    const chain = createQueryChain([])
-
-    const result =
-      await adsConversionEventRepository.findAttributionByAdReferral(
-        {
-          workspaceId: "ws-1",
-          channel: "messenger",
-          contactInboxId: "ci-1",
-        },
-        { select: chain.select } as never,
-      )
-
-    expect(result).toBeNull()
-    expect(chain.select).not.toHaveBeenCalled()
-  })
-
-  test("instagram: joins IntegrationInstagram and returns the attributed contact inbox row", async () => {
-    const chain = createQueryChain([
-      { id: "ci-2", referral: { adId: "ad-2", source: "ADS" } },
+    chain.where.mockResolvedValue([
+      {
+        id: "ci-2",
+        referral: { adId: "ad-2", source: "ADS" },
+        integrationId: "ig-1",
+      },
     ])
 
     const result =
-      await adsConversionEventRepository.findAttributionByAdReferral(
+      await adsConversionEventRepository.findAttributionsByAdReferral(
         {
           workspaceId: "ws-1",
           channel: "instagram",
-          integrationInstagramId: "ig-1",
-          contactInboxId: "ci-2",
+          contactInboxIds: ["ci-2"],
         },
         { select: chain.select } as never,
       )
 
-    expect(result).toEqual({
-      id: "ci-2",
-      referral: { adId: "ad-2", source: "ADS" },
-    })
+    expect(result).toHaveLength(1)
     expect(chain.innerJoin).toHaveBeenCalledWith(
       integrationInstagramModel,
       expect.anything(),
     )
   })
 
-  test("instagram: short-circuits without querying when integrationInstagramId is missing", async () => {
+  test("no chats: no query", async () => {
     const chain = createQueryChain([])
 
     const result =
-      await adsConversionEventRepository.findAttributionByAdReferral(
-        {
-          workspaceId: "ws-1",
-          channel: "instagram",
-          contactInboxId: "ci-2",
-        },
+      await adsConversionEventRepository.findAttributionsByAdReferral(
+        { workspaceId: "ws-1", channel: "messenger", contactInboxIds: [] },
         { select: chain.select } as never,
       )
 
-    expect(result).toBeNull()
+    expect(result).toEqual([])
     expect(chain.select).not.toHaveBeenCalled()
   })
 })
 
-describe("adsConversionEventRepository.countAdConversationsByAd/ByDayAndAd — channel scoping", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  const renderWhere = (chain: Chain) =>
-    new PgDialect().sqlToQuery(chain.where.mock.calls[0][0] as never)
-
-  test("messenger without an integration id still excludes instagram-channel ContactInbox rows", async () => {
+describe("adsConversionEventRepository.findAttributionsByContactInboxes", () => {
+  test("no chats: no query", async () => {
     const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByAd(
-      {
-        workspaceId: "ws-1",
-        channel: "messenger",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"ContactInbox"."channel" =')
-    expect(query.params).toContain("messenger")
-    expect(query.params).not.toContain("instagram")
-  })
-
-  test("instagram without an integration id still excludes messenger-channel ContactInbox rows", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByAd(
-      {
-        workspaceId: "ws-1",
-        channel: "instagram",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"ContactInbox"."channel" =')
-    expect(query.params).toContain("instagram")
-    expect(query.params).not.toContain("messenger")
-  })
-
-  test("messenger WITH an integration id keeps the channel scope alongside the EXISTS scope", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByAd(
-      {
-        workspaceId: "ws-1",
-        channel: "messenger",
-        integrationMessengerId: "im-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"ContactInbox"."channel" =')
-    expect(query.sql).toContain("EXISTS")
-    expect(query.params).toContain("messenger")
-    expect(query.params).toContain("im-1")
-  })
-
-  test("instagram WITH an integration id keeps the channel scope alongside the EXISTS scope", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByAd(
-      {
-        workspaceId: "ws-1",
-        channel: "instagram",
-        integrationInstagramId: "ig-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"ContactInbox"."channel" =')
-    expect(query.sql).toContain("EXISTS")
-    expect(query.params).toContain("instagram")
-    expect(query.params).toContain("ig-1")
-  })
-
-  test("countAdConversationsByDayAndAd scopes messenger by channel even without an integration id", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        channel: "messenger",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"ContactInbox"."channel" =')
-    expect(query.params).toContain("messenger")
-    expect(query.params).not.toContain("instagram")
-  })
-
-  test("countAdConversationsByDayAndAd scopes instagram by channel even without an integration id", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        channel: "instagram",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"ContactInbox"."channel" =')
-    expect(query.params).toContain("instagram")
-    expect(query.params).not.toContain("messenger")
-  })
-})
-
-describe("adsConversionEventRepository — event counts default to whatsapp when channel omitted", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  const renderWhere = (chain: Chain) =>
-    new PgDialect().sqlToQuery(chain.where.mock.calls[0][0] as never)
-
-  test("countConversionEventsByAd without channel filters to whatsapp events only", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    // "channel omitted = whatsapp" — a legacy caller must never absorb
-    // messenger/instagram events into numbers it labels as WhatsApp.
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"AdsConversionEvent"."channel" =')
-    expect(query.params).toContain("whatsapp")
-  })
-
-  test("countByCapiStatus without channel filters to whatsapp events only", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countByCapiStatus(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"AdsConversionEvent"."channel" =')
-    expect(query.params).toContain("whatsapp")
-  })
-
-  test("countConversionEventsByAd with an explicit channel filters to that channel", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      {
-        workspaceId: "ws-1",
-        channel: "messenger",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"AdsConversionEvent"."channel" =')
-    expect(query.params).toContain("messenger")
-    expect(query.params).not.toContain("whatsapp")
-  })
-})
-
-describe("adsConversionEventRepository — allChannels ('All channels' Ads Analytics default)", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  const renderWhere = (chain: Chain) =>
-    new PgDialect().sqlToQuery(chain.where.mock.calls[0][0] as never)
-
-  test("countConversionEventsByAd with allChannels drops the channel eq-filter entirely", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      {
-        workspaceId: "ws-1",
-        allChannels: true,
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).not.toContain('"AdsConversionEvent"."channel" =')
-    expect(query.params).not.toContain("whatsapp")
-  })
-
-  test("countConversionEventsByAd with allChannels additionally groups by channel", async () => {
-    const chain = createQueryChain([
-      {
-        adId: "ad-1",
-        eventType: "lead",
-        channel: "messenger",
-        count: 1,
-        purchaseValue: null,
-      },
-      {
-        adId: "ad-1",
-        eventType: "lead",
-        channel: "instagram",
-        count: 2,
-        purchaseValue: null,
-      },
-    ])
-
-    const result = await adsConversionEventRepository.countConversionEventsByAd(
-      {
-        workspaceId: "ws-1",
-        allChannels: true,
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    expect(chain.groupBy).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      expect.anything(),
-    )
-    expect(result).toEqual([
-      {
-        adId: "ad-1",
-        eventType: "lead",
-        channel: "messenger",
-        count: 1,
-        purchaseValue: null,
-      },
-      {
-        adId: "ad-1",
-        eventType: "lead",
-        channel: "instagram",
-        count: 2,
-        purchaseValue: null,
-      },
-    ])
-  })
-
-  test("countConversionEventsByAd single-channel path is byte-identical whether allChannels is omitted or explicitly false", async () => {
-    const chainOmitted = createQueryChain([])
-    const chainFalse = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chainOmitted.select } as never,
-    )
-    await adsConversionEventRepository.countConversionEventsByAd(
-      {
-        workspaceId: "ws-1",
-        allChannels: false,
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chainFalse.select } as never,
-    )
-
-    const omittedQuery = new PgDialect().sqlToQuery(
-      chainOmitted.where.mock.calls[0][0] as never,
-    )
-    const falseQuery = new PgDialect().sqlToQuery(
-      chainFalse.where.mock.calls[0][0] as never,
-    )
-    expect(omittedQuery.sql).toBe(falseQuery.sql)
-    expect(omittedQuery.params).toEqual(falseQuery.params)
-    // Also unchanged shape vs. the pre-"all channels" single-channel path:
-    // exactly 2 groupBy columns (adId, eventType), never 3.
-    expect(chainOmitted.groupBy.mock.calls[0][0]).toBeDefined()
-    expect(chainOmitted.groupBy.mock.calls[0]).toHaveLength(2)
-  })
-
-  test("countByCapiStatus with allChannels drops the channel eq-filter (delivery totals are channel-agnostic)", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countByCapiStatus(
-      {
-        workspaceId: "ws-1",
-        allChannels: true,
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).not.toContain('"AdsConversionEvent"."channel" =')
-  })
-
-  test("countAllChannelConversationsByAd reuses the ctwaClid-OR-ad-referral predicate and groups by (adId, channel)", async () => {
-    const chain = createQueryChain([
-      { adId: "ad-1", channel: "whatsapp", conversations: 3 },
-      { adId: "ad-1", channel: "messenger", conversations: 1 },
-      { adId: "ad-2", channel: "instagram", conversations: 5 },
-    ])
 
     const result =
-      await adsConversionEventRepository.countAllChannelConversationsByAd(
-        {
-          workspaceId: "ws-1",
-          since: new Date("2026-08-01T00:00:00.000Z"),
-          until: new Date("2026-08-10T23:59:59.999Z"),
-        },
+      await adsConversionEventRepository.findAttributionsByContactInboxes(
+        { workspaceId: "ws-1", contactInboxIds: [] },
         { select: chain.select } as never,
       )
 
-    const query = new PgDialect().sqlToQuery(
-      chain.where.mock.calls[0][0] as never,
-    )
-    expect(query.sql).toContain("ctwaClid")
-    // `referral.source` is bound, not inlined — see `paidAdReferral`.
-    expect(query.params).toContain("ADS")
-    expect(chain.groupBy).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-    )
-    // Rows from all three channels, each carrying its own channel — the
-    // business layer folds these into `adId`-keyed rows (identity stays
-    // `adId`, channel is a passenger label).
-    expect(result).toEqual([
-      { adId: "ad-1", channel: "whatsapp", conversations: 3 },
-      { adId: "ad-1", channel: "messenger", conversations: 1 },
-      { adId: "ad-2", channel: "instagram", conversations: 5 },
-    ])
+    expect(result).toEqual([])
+    expect(chain.select).not.toHaveBeenCalled()
   })
 
-  test("countAllChannelConversationsByDayAndAd groups by (date, adId, channel)", async () => {
-    const chain = createQueryChain([
-      {
-        date: "2026-08-01",
-        adId: "ad-1",
-        channel: "whatsapp",
-        conversations: 1,
-      },
-    ])
+  test("one query for any number of chats", async () => {
+    const chain = createQueryChain([])
 
-    const result =
-      await adsConversionEventRepository.countAllChannelConversationsByDayAndAd(
-        {
-          workspaceId: "ws-1",
-          since: new Date("2026-08-01T00:00:00.000Z"),
-          until: new Date("2026-08-10T23:59:59.999Z"),
-        },
-        { select: chain.select } as never,
-      )
-
-    expect(chain.groupBy).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.anything(),
-      expect.anything(),
-    )
-    expect(result).toEqual([
-      {
-        date: "2026-08-01",
-        adId: "ad-1",
-        channel: "whatsapp",
-        conversations: 1,
-      },
-    ])
-  })
-
-  test("listExportSegmentRows (conversations) with allChannels selects the row's channel and keeps the shared any-channel predicate", async () => {
-    const chain = createQueryChain([
-      {
-        id: "ci-1",
-        contactId: "c-1",
-        contactName: "Ada",
-        phoneNumber: "+84900000000",
-        email: null,
-        adId: "ad-1",
-        occurredAt: new Date("2026-07-15T00:00:00.000Z"),
-        channel: "instagram",
-      },
-    ])
-
-    const result = await adsConversionEventRepository.listExportSegmentRows(
-      {
-        workspaceId: "ws-1",
-        segment: "conversations",
-        allChannels: true,
-        since: new Date("2026-07-01T00:00:00.000Z"),
-        until: new Date("2026-07-31T23:59:59.999Z"),
-        limit: 50,
-      },
+    await adsConversionEventRepository.findAttributionsByContactInboxes(
+      { workspaceId: "ws-1", contactInboxIds: ["a", "b", "c"] },
       { select: chain.select } as never,
     )
 
-    expect(result).toEqual({
-      rows: [
-        {
-          id: "ci-1",
-          contactId: "c-1",
-          contactName: "Ada",
-          phoneNumber: "+84900000000",
-          email: null,
-          adId: "ad-1",
-          occurredAt: new Date("2026-07-15T00:00:00.000Z"),
-          channel: "instagram",
-        },
-      ],
-      hasMore: false,
-    })
-  })
-
-  test("listExportSegmentRows (leads/purchases) with allChannels selects the row's channel", async () => {
-    const chain = createQueryChain([
-      {
-        id: "ace-1",
-        contactId: "c-2",
-        contactName: "Bob",
-        phoneNumber: "+84900000001",
-        email: "bob@example.com",
-        adId: "ad-2",
-        occurredAt: new Date("2026-07-20T00:00:00.000Z"),
-        channel: "messenger",
-      },
-    ])
-
-    const result = await adsConversionEventRepository.listExportSegmentRows(
-      {
-        workspaceId: "ws-1",
-        segment: "purchases",
-        allChannels: true,
-        since: new Date("2026-07-01T00:00:00.000Z"),
-        until: new Date("2026-07-31T23:59:59.999Z"),
-        limit: 50,
-      },
-      { select: chain.select } as never,
-    )
-
-    expect(result).toEqual({
-      rows: [
-        {
-          id: "ace-1",
-          contactId: "c-2",
-          contactName: "Bob",
-          phoneNumber: "+84900000001",
-          email: "bob@example.com",
-          adId: "ad-2",
-          occurredAt: new Date("2026-07-20T00:00:00.000Z"),
-          channel: "messenger",
-        },
-      ],
-      hasMore: false,
-    })
+    expect(chain.select).toHaveBeenCalledTimes(1)
   })
 })
 
-describe("adsConversionEventRepository day-bucketing — viewer timezone parameterization", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  // Every day-bucketed `...ByDayAndAd` method's `select({ date: ... })` call
-  // carries the day-bucketing `SQL` fragment under a `date` key — compile it
-  // with the same `PgDialect().sqlToQuery` technique used elsewhere in this
-  // file to assert the timezone reaches the query as a bound PARAMETER
-  // (never string-interpolated), mirroring
-  // `message-stats.repository.ts`'s `AT TIME ZONE ${timezone}`.
-  const renderDateExpression = (chain: Chain) =>
-    new PgDialect().sqlToQuery(
-      (chain.select.mock.calls[0]?.[0] as { date: unknown }).date as never,
-    )
-
-  test("countCtwaConversationsByDayAndAd defaults day-bucketing to UTC when timezone is omitted", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countCtwaConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderDateExpression(chain)
-    expect(query.sql).toContain("AT TIME ZONE")
-    expect(query.params).toContain("UTC")
-  })
-
-  test("countCtwaConversationsByDayAndAd parameterizes AT TIME ZONE on the given viewer timezone", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countCtwaConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-        timezone: "Asia/Saigon",
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderDateExpression(chain)
-    expect(query.sql).toContain("AT TIME ZONE")
-    expect(query.params).toContain("Asia/Saigon")
-    expect(query.params).not.toContain("UTC")
-  })
-
-  test("countAdConversationsByDayAndAd defaults to UTC and parameterizes an explicit viewer timezone", async () => {
-    const defaultChain = createQueryChain([])
-    await adsConversionEventRepository.countAdConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        channel: "messenger",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: defaultChain.select } as never,
-    )
-    expect(renderDateExpression(defaultChain).params).toContain("UTC")
-
-    const tzChain = createQueryChain([])
-    await adsConversionEventRepository.countAdConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        channel: "messenger",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-        timezone: "America/New_York",
-      },
-      { select: tzChain.select } as never,
-    )
-    expect(renderDateExpression(tzChain).params).toContain("America/New_York")
-  })
-
-  test("countAllChannelConversationsByDayAndAd defaults to UTC and parameterizes an explicit viewer timezone", async () => {
-    const defaultChain = createQueryChain([])
-    await adsConversionEventRepository.countAllChannelConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: defaultChain.select } as never,
-    )
-    expect(renderDateExpression(defaultChain).params).toContain("UTC")
-
-    const tzChain = createQueryChain([])
-    await adsConversionEventRepository.countAllChannelConversationsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-        timezone: "Asia/Saigon",
-      },
-      { select: tzChain.select } as never,
-    )
-    expect(renderDateExpression(tzChain).params).toContain("Asia/Saigon")
-  })
-
-  test("countConversionEventsByDayAndAd defaults to UTC and parameterizes an explicit viewer timezone", async () => {
-    const defaultChain = createQueryChain([])
-    await adsConversionEventRepository.countConversionEventsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-      },
-      { select: defaultChain.select } as never,
-    )
-    expect(renderDateExpression(defaultChain).params).toContain("UTC")
-
-    const tzChain = createQueryChain([])
-    await adsConversionEventRepository.countConversionEventsByDayAndAd(
-      {
-        workspaceId: "ws-1",
-        since: new Date("2026-08-01T00:00:00.000Z"),
-        until: new Date("2026-08-10T23:59:59.999Z"),
-        timezone: "Asia/Saigon",
-      },
-      { select: tzChain.select } as never,
-    )
-    expect(renderDateExpression(tzChain).params).toContain("Asia/Saigon")
-  })
-})
-
-describe("adsConversionEventRepository — integrationIds (several integrations of one channel)", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  const range = {
+describe("adsConversionEventRepository.insertManyIgnoreDuplicate", () => {
+  const row = (sourceEventId: string) => ({
     workspaceId: "ws-1",
-    since: new Date("2026-08-01T00:00:00.000Z"),
-    until: new Date("2026-08-10T23:59:59.999Z"),
-  }
-  const renderWhere = (chain: Chain) =>
-    new PgDialect().sqlToQuery(chain.where.mock.calls[0][0] as never)
-
-  test.each([
-    ["messenger", '"AdsConversionEvent"."integrationMessengerId" in'],
-    ["instagram", '"AdsConversionEvent"."integrationInstagramId" in'],
-    ["whatsapp", '"AdsConversionEvent"."integrationWhatsappId" in'],
-  ] as const)("event counts for %s match only that channel's FK column against the list", async (channel, expected) => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      { ...range, channel, integrationIds: ["10", "11"] },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain(expected)
-    expect(query.params).toEqual(expect.arrayContaining(["10", "11"]))
+    channel: "messenger" as const,
+    integrationMessengerId: "im-1",
+    source: "rule" as const,
+    eventType: "lead" as const,
+    occurredAt: new Date("2026-08-10T00:00:00.000Z"),
+    sourceEventId,
+    capiStatus: "pending" as const,
   })
 
-  test.each([
-    ["countConversionEventsByAd"],
-    ["countConversionEventsByDayAndAd"],
-    ["countByCapiStatus"],
-  ] as const)("%s: a list overrides a conflicting single id instead of intersecting with it", async (method) => {
-    const chain = createQueryChain([])
+  test("inserts in sourceEventId order whatever the order given, so overlapping batches lock in one order", async () => {
+    const returning = vi.fn().mockResolvedValue([])
+    const values = vi.fn(() => ({
+      onConflictDoNothing: vi.fn(() => ({ returning })),
+    }))
+    const tx = { insert: vi.fn(() => ({ values })), execute: vi.fn() }
 
-    await adsConversionEventRepository[method](
-      {
-        ...range,
-        channel: "messenger",
-        integrationMessengerId: "9",
-        integrationIds: ["10", "11"],
-      },
-      { select: chain.select } as never,
+    await adsConversionEventRepository.insertManyIgnoreDuplicate(
+      [row("rule-1-c"), row("rule-1-a"), row("rule-1-b")],
+      tx as never,
     )
 
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"integrationMessengerId" in')
-    expect(query.sql).not.toContain('"integrationMessengerId" =')
-    expect(query.params).not.toContain("9")
-  })
-
-  test("the single id still applies when no list is given", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      { ...range, channel: "messenger", integrationMessengerId: "9" },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain('"integrationMessengerId" =')
-    expect(query.params).toContain("9")
-  })
-
-  test("conversation counts (ad referral) use the list, not a conflicting single id", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByAd(
-      {
-        ...range,
-        channel: "messenger",
-        integrationMessengerId: "9",
-        integrationIds: ["10", "11"],
-      },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.params).toEqual(expect.arrayContaining(["10", "11"]))
-    expect(query.params).not.toContain("9")
-  })
-
-  test("an empty list adds no integration filter", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      { ...range, channel: "messenger", integrationIds: [] },
-      { select: chain.select } as never,
-    )
-
-    expect(renderWhere(chain).sql).not.toContain('"integrationMessengerId" in')
-  })
-
-  test("the list is parameterised, never interpolated", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countConversionEventsByAd(
-      { ...range, channel: "messenger", integrationIds: ["1' OR '1'='1"] },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).not.toContain("OR '1'='1")
-    expect(query.params).toContain("1' OR '1'='1")
-  })
-
-  test("ad-referral conversation counts scope with one EXISTS over the whole list, workspace-bound", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countAdConversationsByAd(
-      { ...range, channel: "messenger", integrationIds: ["10", "11"] },
-      { select: chain.select } as never,
-    )
-
-    const query = renderWhere(chain)
-    expect(query.sql).toContain("EXISTS")
-    expect(query.sql).toContain('"workspaceId" =')
-    expect(query.params).toEqual(expect.arrayContaining(["10", "11", "ws-1"]))
-  })
-
-  test("whatsapp conversation counts join IntegrationWhatsapp restricted to the list", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countCtwaConversationsByAd(
-      { ...range, channel: "whatsapp", integrationIds: ["10", "11"] },
-      { select: chain.select } as never,
-    )
-
-    expect(chain.innerJoin).toHaveBeenCalledWith(
-      integrationWhatsappModel,
-      expect.anything(),
-    )
-    const joinOn = new PgDialect().sqlToQuery(
-      chain.innerJoin.mock.calls[0][1] as never,
-    )
-    expect(joinOn.sql).toContain('"IntegrationWhatsapp"."id" in')
-    expect(joinOn.params).toEqual(expect.arrayContaining(["10", "11"]))
-  })
-
-  test("a list for a non-whatsapp channel never narrows the whatsapp conversation count", async () => {
-    const chain = createQueryChain([])
-
-    await adsConversionEventRepository.countCtwaConversationsByAd(
-      { ...range, channel: "messenger", integrationIds: ["10"] },
-      { select: chain.select } as never,
-    )
-
-    expect(chain.innerJoin).toHaveBeenCalledTimes(1)
+    const inserted = values.mock.calls[0]?.[0] as { sourceEventId: string }[]
+    expect(inserted.map((r) => r.sourceEventId)).toEqual([
+      "rule-1-a",
+      "rule-1-b",
+      "rule-1-c",
+    ])
   })
 })

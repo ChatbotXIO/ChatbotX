@@ -67,16 +67,24 @@ const { queueWorkspaceRealtimeEvent } = await import(
 
 const databaseUrl = realDatabaseUrl()
 
+/** The tags whose Auto send occurrence the replaces stored, across every transaction. */
+const recordedTagIds = (): string[] =>
+  vi
+    .mocked(adsConversionService.recordRuleOccurrences)
+    .mock.calls.flatMap(([, input]) =>
+      input.subjects.flatMap((subject) =>
+        subject.occurrence.type === "tagApplied"
+          ? [subject.occurrence.tagId]
+          : [],
+      ),
+    )
+
 describe.skipIf(!databaseUrl)("replaceContactTagsByNames, concurrently", () => {
   const created: { workspaceId: string; userId: string }[] = []
   const pending: Promise<unknown>[] = []
 
   let enqueueAttach = vi.spyOn(tagSyncService, "enqueueAttach")
   let enqueueDetach = vi.spyOn(tagSyncService, "enqueueDetach")
-  let adsBulk = vi.spyOn(
-    adsConversionService,
-    "enqueueTagAppliedEvaluationsBulk",
-  )
   let contactInvalidate = vi.spyOn(contactService, "invalidate")
 
   beforeEach(() => {
@@ -90,9 +98,9 @@ describe.skipIf(!databaseUrl)("replaceContactTagsByNames, concurrently", () => {
     enqueueDetach = vi
       .spyOn(tagSyncService, "enqueueDetach")
       .mockResolvedValue(undefined)
-    adsBulk = vi
-      .spyOn(adsConversionService, "enqueueTagAppliedEvaluationsBulk")
-      .mockResolvedValue(undefined)
+    vi.spyOn(adsConversionService, "recordRuleOccurrences").mockResolvedValue(
+      [],
+    )
     contactInvalidate = vi
       .spyOn(contactService, "invalidate")
       .mockResolvedValue(undefined)
@@ -273,11 +281,8 @@ describe.skipIf(!databaseUrl)("replaceContactTagsByNames, concurrently", () => {
     expect(await linkedTagIds(contactId)).toEqual([idOf("b")])
     expect(argTagIds(vi.mocked(emitTagApplied))).toEqual([idOf("b")])
     expect(syncTagIds(enqueueAttach)).toEqual([idOf("b")])
-    expect(adsBulk).toHaveBeenCalledTimes(1)
-    expect(adsBulk).toHaveBeenCalledWith({
-      workspaceId,
-      pairs: [{ contactId, tagId: idOf("b") }],
-    })
+    // Only the replace whose INSERT created the link stores the occurrence.
+    expect(recordedTagIds()).toEqual([idOf("b")])
   })
 
   test("reports a wanted tag as applied when a competitor removed it before the insert", async () => {
@@ -318,7 +323,7 @@ describe.skipIf(!databaseUrl)("replaceContactTagsByNames, concurrently", () => {
     expect(vi.mocked(emitTagRemoved)).not.toHaveBeenCalled()
     expect(enqueueAttach).not.toHaveBeenCalled()
     expect(enqueueDetach).not.toHaveBeenCalled()
-    expect(adsBulk).not.toHaveBeenCalled()
+    expect(recordedTagIds()).toEqual([])
     expect(vi.mocked(queueWorkspaceRealtimeEvent)).not.toHaveBeenCalled()
     expect(vi.mocked(invalidateCacheByTags)).toHaveBeenCalledWith([
       "tags",

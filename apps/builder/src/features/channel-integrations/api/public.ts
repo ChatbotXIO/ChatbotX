@@ -1,5 +1,4 @@
 import {
-  CapiTestEventError,
   type ChannelIntegrationChannel,
   channelIntegrationChannels,
   channelIntegrationService,
@@ -11,29 +10,44 @@ import {
   ChatbotXException,
   notFoundException,
 } from "@chatbotx.io/business/errors"
+import { capiDatasetIdSchema } from "@chatbotx.io/business/meta-conversions/dataset-id"
 import { routingRolesSnapshotSchema } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
-import { CAPI_TEST_MESSAGING_ID_MAX_LENGTH } from "@chatbotx.io/utils/meta-capi"
+import {
+  CAPI_TEST_MESSAGING_ID_MAX_LENGTH,
+  metaCapiTestEventCodeSchema,
+} from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
+import { assertConversionEventsSendNotRateLimited } from "@/features/conversions/lib/rate-limit"
 import { triggerSync as triggerWhatsappCoexistSync } from "@/features/integration-whatsapp/lib/coexist-trigger-sync"
 import { syncWhatsappRoutingRoles } from "@/features/integration-whatsapp/lib/routing-roles"
 import {
+  connectCustomCapiFor,
   disconnectCapiFor,
   provisionCapiDatasetFor,
   saveCapiDataset,
   saveCapiTestEventCodeFor,
   sendCapiTestEventFor,
+  throwCapiTestEventRefusal,
 } from "@/features/meta-conversions/lib/capi-operations"
+import { customConnectionBudget } from "@/features/meta-conversions/lib/custom-connection-budget"
+import {
+  possibleErrorsOnConnectingCustomCapi,
+  possibleErrorsOnTestingConversionsDestination,
+} from "@/features/meta-conversions/lib/error-sets"
+import { customCapiConnectionFields } from "@/features/meta-conversions/schema/custom-connection"
+import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
   possibleErrorsOnDeletingResource,
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
-  possibleErrorsOnSendingCapiTestEvent,
   possibleErrorsOnSettingCapiDataset,
   possibleErrorsOnSettingCoexist,
   possibleErrorsOnSyncingRoutingRoles,
 } from "@/lib/orpc/orpc-error-helper"
+import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
+import { resolveSenderForCaller } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   channelIntegrationIdRequest,
@@ -41,6 +55,9 @@ import {
 } from "../schema/resource"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("channels")
+// Replacing a destination's Meta credential is a Conversions capability, not a
+// channel setting: it needs the `ads` scope, with a full-access token.
+const adsTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
 
 const channelListOperations: Record<ChannelIntegrationChannel, string> = {
   whatsapp: "whatsappChannels.list",
@@ -406,14 +423,6 @@ type CapiChannel = Extract<
   "whatsapp" | "messenger" | "instagram"
 >
 
-const capiTestEventErrorMessages: Record<string, string> = {
-  testEventCodeRequired:
-    "Save a test event code first (`setCapiTestEventCode` of the same channel group), then send a test event.",
-  capiDisconnected:
-    "Conversions API is disconnected for this channel. Save a dataset to reconnect it.",
-  invalidMessagingId: "`messagingId` is not a valid messaging id.",
-}
-
 const TEST_EVENT_CODE_PATTERN = /^[A-Za-z0-9_-]*$/
 
 const capiSuccessResponse = z.object({ success: z.literal(true) })
@@ -421,8 +430,8 @@ const capiSuccessResponse = z.object({ success: z.literal(true) })
 /**
  * Meta Conversions API routes of a channel: dataset selection, the Events
  * Manager test event code and a sample test event, creating a dataset with the
- * channel's stored token, and disconnecting. Custom connect stays private: it
- * takes an access token.
+ * channel's stored token, pasting a dataset and access token, and disconnecting.
+ * Browser OAuth (the dedicated token) stays a browser step.
  */
 export const createCapiRoutes = (channel: CapiChannel) => {
   const label = channelLabels[channel]
@@ -439,16 +448,13 @@ export const createCapiRoutes = (channel: CapiChannel) => {
         method: "PUT",
         path: `${base}/dataset` as const,
         summary: `Set ${label} CAPI dataset`,
-        description: `Sets the Meta dataset used for Conversions API events on a ${label} channel and reconnects a disconnected Conversions API. Pass \`datasetId\` to select an existing dataset: it is validated with Meta using the channel's token, then stored. Omit \`datasetId\` to have a dataset created (or the existing one reused) with the channel's stored token (the dedicated Conversions API token when one is connected). A Meta rejection (for example a missing CAPI permission) is returned as 400 with Meta's message; a successful call clears a disconnect (a rejection leaves it in place), but events are only sent when \`capiConnected\` reads true afterwards (WhatsApp, or a channel whose own token still has the permission); otherwise connect a dedicated token from the Connect button on the channel's Ads tab in the builder (a browser OAuth step). Read \`datasetId\` and \`capiConnected\` from \`${listOperation}\`.`,
+        description: `Sets the Meta dataset used for Conversions API events on a ${label} channel and reconnects a disconnected Conversions API. Pass \`datasetId\` to select an existing dataset: it is validated with Meta using the channel's token, then stored. Omit \`datasetId\` to have a dataset created (or the existing one reused) with the channel's stored token (the dedicated Conversions API token when one is connected). A Meta rejection (for example a missing CAPI permission) is returned as 400 with Meta's message; a successful call clears a disconnect (a rejection leaves it in place), but events are only sent when \`capiConnected\` reads true afterwards (WhatsApp, or a channel whose own token still has the permission); otherwise connect a dedicated token: with \`${channel}Channels.connectCustomCapi\` (a dataset id and access token from Events Manager) or from Conversions → Destinations in the builder (a browser OAuth step). Read \`datasetId\` and \`capiConnected\` from \`${listOperation}\`.`,
         successStatus: 204,
         tags: ["Channels"],
       })
       .input(
         idParam.extend({
-          datasetId: z
-            .string()
-            .trim()
-            .min(1)
+          datasetId: capiDatasetIdSchema
             .optional()
             .describe(
               "Meta dataset (pixel) id from Events Manager. Omit to create one with the channel's stored token.",
@@ -474,7 +480,7 @@ export const createCapiRoutes = (channel: CapiChannel) => {
         method: "DELETE",
         path: base,
         summary: `Disconnect ${label} CAPI`,
-        description: `Stops sending Conversions API events for a ${label} channel. The saved dataset and test event code are kept and a dedicated token connected from the Ads tab is removed; \`capiConnected\` becomes false and \`capiDisconnected\` true in \`${listOperation}\`. \`${channel}Channels.setCapiDataset\` clears the disconnect, but sending resumes only if \`capiConnected\` reads true afterwards (WhatsApp, or a channel whose own token still has the permission); otherwise connect a new dedicated token from the channel's Ads tab in the builder. Nothing is deleted at Meta.`,
+        description: `Stops sending Conversions API events for a ${label} channel. The saved dataset and test event code are kept and a dedicated token connected from Conversions is removed; \`capiConnected\` becomes false and \`capiDisconnected\` true in \`${listOperation}\`. \`${channel}Channels.setCapiDataset\` clears the disconnect, but sending resumes only if \`capiConnected\` reads true afterwards (WhatsApp, or a channel whose own token still has the permission); otherwise connect a new dedicated token with \`${channel}Channels.connectCustomCapi\` or from Conversions → Destinations in the builder. Nothing is deleted at Meta.`,
         successStatus: 204,
         tags: ["Channels"],
       })
@@ -493,7 +499,7 @@ export const createCapiRoutes = (channel: CapiChannel) => {
         method: "PUT",
         path: `${base}/test-event-code` as const,
         summary: `Set ${label} CAPI test event code`,
-        description: `Sets (or clears with null) the Events Manager test_event_code. While it is set, every Conversions API event of this channel goes to the dataset's Test Events view instead of production, so clear it when you are done testing.`,
+        description: `Sets (or clears with null) the Events Manager test_event_code. While it is set, every Conversions API event of this channel also appears in Test Events. Meta receives these events for real and may use them for targeting and ad measurement. Use codes only for testing and clear the code before production sends. To test one event without changing the channel's mode, pass \`testEventCode\` to \`${channel}Channels.sendCapiTestEvent\` instead; Conversions → Destinations in the builder does the same.`,
         successStatus: 204,
         tags: ["Channels"],
       })
@@ -527,43 +533,100 @@ export const createCapiRoutes = (channel: CapiChannel) => {
         method: "POST",
         path: `${base}/test-event` as const,
         summary: `Send ${label} CAPI test event`,
-        description: `Posts one sample Purchase to Meta for the given messaging id so it shows up under Events Manager → Test events. Needs a saved test event code (\`${channel}Channels.setCapiTestEventCode\`) and a connected Conversions API. If the channel has no dataset yet, one is created at Meta and saved first, exactly as in the builder.`,
+        description: `Posts one sample Purchase to Meta so it shows up under Events Manager → Test events, and returns the \`contactId\` it was attributed to. This is a real send to Meta and may affect targeting and ad measurement. Use test codes only for testing. Pass \`testEventCode\` (the code Events Manager shows under Test events): it is used for this call only, is never stored and never changes the channel's own test mode. You choose the customer: pass \`contact\` (\`id:…\`, \`phone:…\` or \`email:…\`, from \`contacts.list\`) or \`messagingId\` (a phone number, PSID or IGSID; it wins over \`contact\`). One of the two is required: with neither, nothing is sent and the call fails with \`sampleCustomerRequired\`; no customer is ever picked for you. A \`contact\` must have a conversation on this channel that Meta can match (a WhatsApp customer needs a click-to-WhatsApp ad click; a Messenger or Instagram customer needs a numeric page-scoped / IG-scoped chat id, so a contact created by an Inbound Webhook or import is refused), else \`contactNoConversation\`, and nothing is sent. A \`messagingId\` that is not numeric on Messenger or Instagram is refused as \`invalidMessagingId\`. A member limited to assigned contacts can only name one of their own. No messaging id is ever returned. Needs a connected Conversions API; if the channel has no dataset yet, one is created at Meta and saved first, exactly as in the builder. Deprecated: a call without \`testEventCode\` still uses the test code saved with \`${channel}Channels.setCapiTestEventCode\` and fails without one.`,
         tags: ["Channels"],
       })
       .input(
         idParam.extend({
+          testEventCode: metaCapiTestEventCodeSchema
+            .optional()
+            .describe(
+              "The code Events Manager shows under Test events, for this call only: never stored. Omit only to use the deprecated saved Page-wide code.",
+            ),
+          contact: publicContactIdentifier
+            .optional()
+            .describe(
+              "The customer to attribute the sample to: `id:…`, `phone:…` or `email:…`. Get ids from `contacts.list`. Required unless you pass `messagingId`.",
+            ),
           messagingId: z
             .string()
             .trim()
             .min(1)
             .max(CAPI_TEST_MESSAGING_ID_MAX_LENGTH)
+            .optional()
             .describe(
-              "The contact's messaging id (phone number, PSID or IGSID) to attribute the sample event to.",
+              "Alternative to `contact`: the customer's messaging id (phone number, PSID or IGSID). Wins over `contact` when both are sent. One of the two is required.",
             ),
         }),
       )
-      .output(capiSuccessResponse)
-      .errors(possibleErrorsOnSendingCapiTestEvent)
+      .output(
+        capiSuccessResponse.extend({
+          contactId: zodBigintAsString()
+            .nullable()
+            .describe(
+              "The contact the sample was attributed to (`contacts.get`); null when you passed `messagingId`, which names no contact.",
+            ),
+        }),
+      )
+      .errors(possibleErrorsOnTestingConversionsDestination)
       .handler(async ({ context, input }) => {
+        await assertConversionEventsSendNotRateLimited(
+          context.workspace.id,
+          context.resHeaders,
+        )
         try {
-          await sendCapiTestEventFor({
+          const { contactId } = await sendCapiTestEventFor({
             channel,
             workspaceId: context.workspace.id,
             integrationId: input.id,
+            testEventCode: input.testEventCode,
             messagingId: input.messagingId,
+            contact: input.contact,
           })
+          return { success: true as const, contactId }
         } catch (error) {
-          if (error instanceof CapiTestEventError) {
-            throw new ChatbotXException(
-              capiTestEventErrorMessages[error.reason] ?? error.reason,
-              "capiTestEventRefused",
-              422,
-            )
-          }
-          throw error
+          throwCapiTestEventRefusal(error)
         }
-        return { success: true as const }
       }),
+
+    connectCustomCapi: adsTokenAuthAPI
+      .route({
+        method: "PUT",
+        path: `${base}/custom-connection` as const,
+        // Replaces the destination's Meta credential, so an agent confirms first.
+        spec: mcpSpec({ hitlPolicy: "confirm_destructive" }),
+        summary: `Connect ${label} CAPI with dataset ID and access token`,
+        description: `Connects a ${label} channel to Meta Conversions API with the two values Events Manager shows: a dataset ID and a Conversions API access token. The pair is checked with Meta first; if Meta refuses it the call fails with \`invalidToken\` and nothing is stored. Otherwise the dataset and the encrypted token are saved together and a disconnect is cleared. This can replace the destination's Meta credential, so it needs a full-access token with the \`ads\` scope; a read-only token is refused. The token is stored encrypted and is never returned, logged or written to the audit trail, which records who connected which destination and whether it worked. A workspace may try 5 times a minute (\`rateLimited\`). An Instagram channel connected with Instagram Business Login has no Conversions API (\`channelUnsupported\`). Read \`datasetId\` and \`capiConnected\` afterwards from \`${listOperation}\`; disconnect with \`${channel}Channels.disconnectCapi\`.`,
+        tags: ["Channels"],
+      })
+      .input(idParam.extend(customCapiConnectionFields))
+      .output(
+        z.object({
+          datasetId: z.string().describe("The dataset now connected."),
+          capiConnected: z
+            .literal(true)
+            .describe("Events are sent to this dataset from now on."),
+        }),
+      )
+      .errors(possibleErrorsOnConnectingCustomCapi)
+      .handler(
+        async ({ context, input }) =>
+          await connectCustomCapiFor({
+            channel,
+            workspaceId: context.workspace.id,
+            integrationId: input.id,
+            datasetId: input.datasetId,
+            accessToken: input.accessToken,
+            actor: {
+              userId: resolveSenderForCaller(context)?.id,
+              apiCredentialId: context.apiCredentialId,
+            },
+            spendBudget: customConnectionBudget(
+              context.workspace.id,
+              context.resHeaders,
+            ),
+          }),
+      ),
   }
 }
 

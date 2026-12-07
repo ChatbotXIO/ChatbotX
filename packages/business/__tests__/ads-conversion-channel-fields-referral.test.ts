@@ -1,6 +1,9 @@
 import type { ContactInboxReferral } from "@chatbotx.io/database/schema"
 import { describe, expect, test } from "vitest"
-import { resolveAdReferral } from "../src/ads-conversion/channel-fields"
+import {
+  isAdsEligibleChannel,
+  resolveAdReferral,
+} from "../src/ads-conversion/channel-fields"
 
 describe("resolveAdReferral", () => {
   test("returns non-null for a WhatsApp referral with a non-empty ctwaClid", () => {
@@ -136,5 +139,16 @@ describe("resolveAdReferral", () => {
     const referral: ContactInboxReferral = { adId: "5", source: "SHORTLINK" }
 
     expect(resolveAdReferral(referral)).toBeNull()
+  })
+})
+
+describe("isAdsEligibleChannel", () => {
+  test("is true for the channels that have ad attribution and false for the rest, including a missing channel", () => {
+    expect(
+      ["whatsapp", "messenger", "instagram"].every(isAdsEligibleChannel),
+    ).toBe(true)
+    expect(
+      ["facebook", "telegram", null, undefined].some(isAdsEligibleChannel),
+    ).toBe(false)
   })
 })

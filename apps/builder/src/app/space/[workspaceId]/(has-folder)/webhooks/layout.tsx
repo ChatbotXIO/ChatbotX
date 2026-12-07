@@ -10,7 +10,7 @@ export default async function WebhooksLayout({
   children: ReactNode
   params: Promise<{ workspaceId: string }>
 }) {
-  const workspaceId = await resolveGuardedWorkspaceId(params, "superAdmin")
+  const workspaceId = await resolveGuardedWorkspaceId(params, "webhooks")
 
   return (
     <FolderStoreProvider

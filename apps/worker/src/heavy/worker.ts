@@ -103,6 +103,7 @@ async function resumeHeavyFlow(input: {
         nodeId: input.continuation.nodeId,
         nodeVisits: input.continuation.nodeVisits,
         outcomeKey: input.outcomeKey,
+        scheduledAt: input.continuation.scheduledAt,
         sendFrom: input.continuation.sendFrom,
         sentByUserId: input.continuation.sentByUserId,
         startFromStepId: input.stepId,

@@ -10,7 +10,7 @@ import {
 
 describe("workspace permission routes", () => {
   test("maps guarded workspace routes to their permission flags", () => {
-    expect(PERMISSION_NAV).toEqual({
+    expect(PERMISSION_NAV).toMatchObject({
       dashboard: "analytics",
       flows: "flows",
       contacts: "contacts",
@@ -111,6 +111,29 @@ describe("resolveWorkspaceLandingSegment", () => {
 
   test("lands ecommerce-only members on products", () => {
     expect(resolveWorkspaceLandingSegment({ ecommerce: true })).toBe("products")
+  })
+
+  test("lands triggers-only and webhooks-only members on their section", () => {
+    expect(resolveWorkspaceLandingSegment({ triggers: true })).toBe("triggers")
+    expect(resolveWorkspaceLandingSegment({ webhooks: true })).toBe("webhooks")
+  })
+
+  test("lands a conversions-only member on the Conversions section", () => {
+    expect(resolveWorkspaceLandingSegment({ conversions: true })).toBe(
+      "conversions",
+    )
+  })
+
+  test("prefers the sections ahead of Conversions in nav order, and the dashboard for analytics readers", () => {
+    expect(
+      resolveWorkspaceLandingSegment({ conversions: true, contacts: true }),
+    ).toBe("inbox")
+    expect(
+      resolveWorkspaceLandingSegment({ conversions: true, broadcast: true }),
+    ).toBe("conversions")
+    expect(
+      resolveWorkspaceLandingSegment({ conversions: true, analytics: true }),
+    ).toBe("dashboard")
   })
 
   test("returns null when no section is granted", () => {

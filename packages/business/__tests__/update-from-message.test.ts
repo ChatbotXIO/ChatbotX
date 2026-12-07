@@ -6,6 +6,9 @@ const {
   mockUpdate,
   mockSet,
   mockWhere,
+  mockReturning,
+  mockTransaction,
+  mockRecordOccurrences,
   mockEmitContactInfoUpdated,
 } = vi.hoisted(() => ({
   mockFindFirstWorkspace: vi.fn(),
@@ -13,12 +16,16 @@ const {
   mockUpdate: vi.fn(),
   mockSet: vi.fn(),
   mockWhere: vi.fn(),
+  mockReturning: vi.fn(),
+  mockTransaction: vi.fn(),
+  mockRecordOccurrences: vi.fn(),
   mockEmitContactInfoUpdated: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     update: mockUpdate,
+    transaction: mockTransaction,
     query: {
       workspaceModel: { findFirst: mockFindFirstWorkspace },
       contactModel: { findFirst: mockFindFirstContact },
@@ -26,6 +33,13 @@ vi.mock("@chatbotx.io/database/client", () => ({
   },
   and: vi.fn((...args: unknown[]) => ({ __and: args })),
   eq: vi.fn(),
+}))
+
+vi.mock("../src/ads-conversion/service", () => ({
+  adsConversionService: {
+    recordContactInfoOccurrences: mockRecordOccurrences,
+    enqueuePendingConversionEvents: vi.fn(),
+  },
 }))
 
 vi.mock("@chatbotx.io/events", () => ({
@@ -48,8 +62,13 @@ beforeEach(() => {
   mockFindFirstWorkspace.mockResolvedValue({ targetCountry: "VN" })
   mockFindFirstContact.mockResolvedValue({ phoneNumber: null, email: null })
   mockSet.mockReturnValue({ where: mockWhere })
-  mockWhere.mockResolvedValue(undefined)
+  mockWhere.mockReturnValue({ returning: mockReturning })
+  mockReturning.mockResolvedValue([{ phoneNumber: null, email: null }])
   mockUpdate.mockReturnValue({ set: mockSet })
+  mockTransaction.mockImplementation((work: (tx: unknown) => unknown) =>
+    work({ update: mockUpdate }),
+  )
+  mockRecordOccurrences.mockResolvedValue([])
 })
 
 describe("updateContactFromMessage", () => {
@@ -202,5 +221,46 @@ describe("updateContactFromMessage", () => {
     }
     await updateContactFromMessage(props)
     expect(mockSet).toHaveBeenCalledWith({ phoneNumber: "+84912345678" })
+  })
+
+  test("a phone the customer typed into an empty field is recorded as an occurrence in the write's transaction", async () => {
+    mockReturning.mockResolvedValue([
+      { phoneNumber: "+84912345678", email: null },
+    ])
+
+    await updateContactFromMessage({
+      contactId: "c1",
+      workspaceId: "w1",
+      text: "call 0912345678",
+    })
+
+    expect(mockTransaction).toHaveBeenCalledOnce()
+    expect(mockRecordOccurrences).toHaveBeenCalledExactlyOnceWith(
+      { update: mockUpdate },
+      {
+        workspaceId: "w1",
+        contactId: "c1",
+        changes: [
+          { infoType: "phone", oldValue: null, newValue: "+84912345678" },
+        ],
+        provenance: "customerProvided",
+      },
+    )
+  })
+
+  test("a repeated number opens no transaction and records nothing", async () => {
+    mockFindFirstContact.mockResolvedValueOnce({
+      phoneNumber: "+84912345678",
+      email: null,
+    })
+
+    await updateContactFromMessage({
+      contactId: "c1",
+      workspaceId: "w1",
+      text: "same number 0912345678",
+    })
+
+    expect(mockTransaction).not.toHaveBeenCalled()
+    expect(mockRecordOccurrences).not.toHaveBeenCalled()
   })
 })

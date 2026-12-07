@@ -106,8 +106,8 @@ type SendConversionEventInput = {
   event: MetaConversionEventInput
   /**
    * Meta's `test_event_code` (Events Manager → Test events). When set, the
-   * event is routed to the dataset's Test Events view instead of production
-   * reporting, where its full payload is shown.
+   * event also appears in Test Events. Meta may use it for targeting and ad
+   * measurement. Use test codes only for testing; remove them for production.
    */
   testEventCode?: string
   /** Bounds the Graph call (ms); the client default applies when omitted. */

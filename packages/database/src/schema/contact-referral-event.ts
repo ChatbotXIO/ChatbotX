@@ -98,6 +98,16 @@ export const contactReferralEventModel = pgTable(
     index("ContactReferralEvent_workspaceId_type_occurredAt_idx")
       .on(table.workspaceId, table.type, table.occurredAt)
       .where(sql`${table.adId} IS NOT NULL`),
+    // Ad-customer counts per inbox (Conversions inventory): distinct contacts
+    // that arrived through an ad of a provider in a time window.
+    index("ContactReferralEvent_workspaceId_provider_adCustomer_idx")
+      .on(
+        table.workspaceId,
+        table.provider,
+        table.occurredAt,
+        table.contactInboxId,
+      )
+      .where(sql`${table.type} = 'ad'`),
     check(
       "ContactReferralEvent_type_check",
       sql`"type" IN ('ad', 'refLink', 'shortLink', 'qr')`,

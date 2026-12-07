@@ -6,6 +6,7 @@ import {
   and,
   type DatabaseClient,
   db,
+  desc,
   eq,
   exists,
   getTableColumns,
@@ -208,6 +209,19 @@ const contactInboxWorkspaceRowColumns = {
   sourceId: contactInboxModel.sourceId,
 } satisfies Record<keyof ContactInboxWorkspaceRow, unknown>
 
+/** What a Conversions API send needs from the contact inbox of its destination. */
+export type DestinationContactInboxRow = Pick<
+  ContactInboxModel,
+  "id" | "contactId" | "sourceId" | "referral"
+>
+
+const destinationContactInboxColumns = {
+  id: contactInboxModel.id,
+  contactId: contactInboxModel.contactId,
+  sourceId: contactInboxModel.sourceId,
+  referral: contactInboxModel.referral,
+} satisfies Record<keyof DestinationContactInboxRow, unknown>
+
 /** A contact inbox that carries a Google Ads Click-to-Message click. */
 export type GoogleClickInboxRow = Pick<
   ContactInboxModel,
@@ -325,6 +339,37 @@ const bulkConversationJoin = (workspaceId: string) =>
  * Rows read to find two DIFFERENT contacts with one name: a contact can have
  * several connections on an inbox, so a bare `limit 2` could hold one person twice.
  */
+
+type NewestForDestinationInput = {
+  workspaceId: string
+  inboxId: string
+  contactId: string
+  requireCtwaClid: boolean
+}
+
+const newestForDestinationQuery = (
+  input: NewestForDestinationInput,
+  tx: DatabaseClient,
+) =>
+  tx
+    .select(destinationContactInboxColumns)
+    .from(contactInboxModel)
+    .innerJoin(
+      inboxModel,
+      and(
+        eq(inboxModel.id, contactInboxModel.inboxId),
+        eq(inboxModel.workspaceId, input.workspaceId),
+      ),
+    )
+    .where(
+      and(
+        eq(contactInboxModel.inboxId, input.inboxId),
+        eq(contactInboxModel.contactId, input.contactId),
+        input.requireCtwaClid ? ctwaReferralCondition() : undefined,
+      ),
+    )
+    .orderBy(mostRecentMessageFirst(), desc(contactInboxModel.id))
+    .limit(1)
 
 export const contactInboxRepository = {
   async updateIdentityGuarded(
@@ -612,6 +657,110 @@ export const contactInboxRepository = {
   },
 
   /**
+   * One contact's newest contact inbox on a destination, `lastMessageAt DESC`
+   * then `id DESC`, workspace-scoped through `Inbox`. With `requireCtwaClid`
+   * only a contact inbox carrying a click-to-WhatsApp click qualifies (the one
+   * thing a WhatsApp business-messaging event cannot be sent without).
+   */
+  async findNewestForDestination(
+    input: NewestForDestinationInput,
+    tx: DatabaseClient = db,
+  ): Promise<DestinationContactInboxRow | null> {
+    const [row] = await newestForDestinationQuery(input, tx)
+
+    return row ?? null
+  },
+
+  /**
+   * `findNewestForDestination` for many contacts at once: each contact's newest
+   * contact inbox on the destination (`lastMessageAt DESC`, then `id DESC`), one
+   * query whatever the number of contacts.
+   */
+  async listNewestForDestinationByContacts(
+    input: {
+      workspaceId: string
+      inboxId: string
+      contactIds: string[]
+      requireCtwaClid: boolean
+    },
+    tx: DatabaseClient = db,
+  ): Promise<DestinationContactInboxRow[]> {
+    if (input.contactIds.length === 0) {
+      return []
+    }
+    return await tx
+      .selectDistinctOn(
+        [contactInboxModel.contactId],
+        destinationContactInboxColumns,
+      )
+      .from(contactInboxModel)
+      .innerJoin(
+        inboxModel,
+        and(
+          eq(inboxModel.id, contactInboxModel.inboxId),
+          eq(inboxModel.workspaceId, input.workspaceId),
+        ),
+      )
+      .where(
+        and(
+          eq(contactInboxModel.inboxId, input.inboxId),
+          inArray(contactInboxModel.contactId, input.contactIds),
+          input.requireCtwaClid ? ctwaReferralCondition() : undefined,
+        ),
+      )
+      .orderBy(
+        contactInboxModel.contactId,
+        mostRecentMessageFirst(),
+        desc(contactInboxModel.id),
+      )
+  },
+
+  /**
+   * The contact inboxes of the destination whose channel-side id (`sourceId`: a
+   * Messenger PSID, an Instagram IGSID, a WhatsApp `wa_id`) is one of the given
+   * ids, workspace-scoped through `Inbox`, in one query whatever the number of
+   * ids. With several rows for one id the most recent chat wins.
+   */
+  async listForDestinationBySourceIds(
+    input: {
+      workspaceId: string
+      inboxId: string
+      sourceIds: string[]
+      requireCtwaClid: boolean
+    },
+    tx: DatabaseClient = db,
+  ): Promise<DestinationContactInboxRow[]> {
+    if (input.sourceIds.length === 0) {
+      return []
+    }
+    return await tx
+      .selectDistinctOn(
+        [contactInboxModel.sourceId],
+        destinationContactInboxColumns,
+      )
+      .from(contactInboxModel)
+      .innerJoin(
+        inboxModel,
+        and(
+          eq(inboxModel.id, contactInboxModel.inboxId),
+          eq(inboxModel.workspaceId, input.workspaceId),
+        ),
+      )
+      .where(
+        and(
+          eq(contactInboxModel.inboxId, input.inboxId),
+          inArray(contactInboxModel.sourceId, input.sourceIds),
+          input.requireCtwaClid ? ctwaReferralCondition() : undefined,
+        ),
+      )
+      .orderBy(
+        contactInboxModel.sourceId,
+        mostRecentMessageFirst(),
+        desc(contactInboxModel.id),
+      )
+  },
+
+  /**
    * The click recorded on one contact inbox, workspace-scoped through `Inbox`.
    * `null` when the inbox does not exist in the workspace or carries no click —
    * the attribution gate for every Google Ads conversion.
@@ -750,13 +899,13 @@ export const contactInboxRepository = {
    * Channel-generalized sibling of `listWhatsappCtwaInboxesByContacts`
    * (Phase 3): every whatsapp/messenger/instagram contact-inbox for a batch
    * of contacts that carries ads attribution, paired with the integration
-   * that owns it. Used by `enqueueTagAppliedEvaluationsBulk` — a tag is
+   * that owns it. Used by the rule-occurrence engine (`resolveRuleEventTargetsByContact`) — a tag is
    * attached to a *contact*, not a specific conversation, so this fans out
    * to every ad-attributed inbox the contact has across all 3 ads-eligible
    * channels. WhatsApp keys attribution on `referral.ctwaClid`; messenger/
    * instagram have no click-id equivalent, so they key on
    * `referral.adId` + `referral.source === "ADS"` (see
-   * `adsConversionEventRepository.findAttributionByAdReferral`). Three
+   * `adsConversionEventRepository.findAttributionsByAdReferral`). Three
    * per-channel queries — generated by iterating `adEligibleInboxChannelConfigs`
    * — run in parallel and are merged in JS: the join target (integration
    * table) differs per channel, which does not fit a single typed Drizzle
@@ -800,6 +949,29 @@ export const contactInboxRepository = {
     )
 
     return perChannelRows.flat()
+  },
+
+  /**
+   * Whether the contact has a contact inbox of this channel keyed by exactly
+   * this source id. A webchat guest's placeholder email is its guest
+   * conversation id, which is also that inbox's source id.
+   */
+  async existsByContactChannelSourceId(
+    input: { contactId: string; channel: string; sourceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: contactInboxModel.id })
+      .from(contactInboxModel)
+      .where(
+        and(
+          eq(contactInboxModel.contactId, input.contactId),
+          eq(contactInboxModel.channel, input.channel),
+          eq(contactInboxModel.sourceId, input.sourceId),
+        ),
+      )
+      .limit(1)
+    return row !== undefined
   },
 
   /**

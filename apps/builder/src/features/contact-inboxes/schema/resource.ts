@@ -39,3 +39,7 @@ export const contactInboxResource = createSelectSchema(contactInboxModel, {
     inbox: z.object({ name: z.string() }),
   })
 export type ContactInboxResource = z.infer<typeof contactInboxResource>
+
+/** The last message time of a contact inbox, as the table column defines it (the resource itself leaves it out). */
+export const contactInboxLastMessageAt =
+  createSelectSchema(contactInboxModel).shape.lastMessageAt

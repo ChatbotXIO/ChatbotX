@@ -161,7 +161,8 @@
     "editSchedule": "Muokkaa aikataulua"
   },
   "errors": {
-    "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän."
+    "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän.",
+    "permissionRequired": "Sinulla ei ole lupaa tähän."
   },
   "inboxTranslation": {
     "settings": {
@@ -2373,7 +2374,13 @@
       "onlyAssignedContacts": "Vain määritetyt yhteystiedot",
       "emailAndPhone": "Sähköposti ja puhelin",
       "broadcast": "Joukkolähetys",
-      "ecommerce": "Verkkokauppa"
+      "ecommerce": "Verkkokauppa",
+      "triggers": "Käynnistimet",
+      "webhooks": "Webhookit",
+      "conversions": "Conversions",
+      "triggersDescription": "Luo, muokkaa ja poista käynnistimiä.",
+      "webhooksDescription": "Luo, muokkaa ja poista webhookeja.",
+      "conversionsDescription": "Lähetä, tuo ja automatisoi konversioita. Analytiikka-oikeuden omaavat jäsenet voivat katsella niitä."
     },
     "member": {
       "label": "Jäsen"
@@ -2633,6 +2640,7 @@
       "fileTooLarge": "Tiedosto ylittää {size} Mt:n rajan.",
       "unsupportedFileType": "Tätä tiedostotyyppiä ei tueta.",
       "unableToReadHeaders": "Tuonnin otsakkeita ei voitu lukea.",
+      "tooManyRows": "Tiedostossa on yli {rows} riviä.",
       "uploadError": "Tiedostoa ei voitu lähettää.",
       "histories": {
         "title": "Tuontihistoria",
@@ -3900,80 +3908,6 @@
         "cta": "Yhdistä WhatsApp-tili"
       }
     },
-    "conversionEvents": {
-      "title": "Konversiotapahtumat",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Hallitse mainostilejä",
-      "export": "Vie",
-      "selectAll": "Valitse kaikki",
-      "whatsappAsset": "WhatsApp-resurssi",
-      "selectWhatsappAsset": "Valitse WhatsApp-resurssi",
-      "selectIntegration": "Integraatio",
-      "selectIntegrationPlaceholder": "Valitse integraatio",
-      "noIntegrationsConnected": "Tälle kanavalle ei ole vielä yhdistettyjä integraatioita.",
-      "connectIntegration": "Yhdistä kanava",
-      "templates": "Mallipohjat",
-      "selectTemplates": "Valitse mallipohjat",
-      "noTemplates": "Hyväksyttyjä mallipohjia ei löytynyt.",
-      "existingRules": "Olemassa olevat säännöt",
-      "noRules": "Tälle WhatsApp-resurssille ei ole vielä konversiosääntöjä.",
-      "noRulesGeneric": "Tälle integraatiolle ei ole vielä konversiosääntöjä.",
-      "toggleRule": "Ota sääntö käyttöön tai poista käytöstä",
-      "deleteRule": "Poista sääntö",
-      "qualifyingTemplateMessageSent": "Kelpuuttava mallipohjaviesti on lähetetty",
-      "qualifyingFirstReply": "Kontakti lähettää ensimmäisen viestinsä",
-      "qualifyingAnyReply": "Kontakti lähettää viestin",
-      "when": "Kun",
-      "whenOptions": {
-        "templateSent": "Kelpuuttava mallipohjaviesti on lähetetty",
-        "tagApplied": "Kontakti tägätään",
-        "keywordMatched": "Kontaktin viesti vastaa avainsanasääntöä",
-        "contactReplied": "Kontakti lähettää viestin"
-      },
-      "tags": "Tägit",
-      "selectTags": "Valitse tägit",
-      "noTags": "Tägejä ei löytynyt.",
-      "untitledKeywordRule": "(nimetön avainsanasääntö)",
-      "keywordRules": "Avainsanasäännöt",
-      "selectKeywordRules": "Valitse avainsanasäännöt",
-      "noKeywordRules": "Saapuvia avainsanasääntöjä ei löytynyt.",
-      "replyOptions": "Vastausasetukset",
-      "firstReplyOnly": "Vain ensimmäinen viesti",
-      "dedupeNote": "Enintään 1 tapahtuma päivässä keskustelua ja sääntöä kohti.",
-      "dealWon": "Kauppa voitettu",
-      "eventTypeLead": "Liidi",
-      "eventTypePurchase": "Ostotapahtuma",
-      "messages": {
-        "ruleSaved": "Konversiosääntö tallennettu",
-        "ruleUpdated": "Konversiosääntö päivitetty",
-        "ruleDeleted": "Konversiosääntö poistettu"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Sivu 1",
-        "page2": "Sivu 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Seuraa kelpuutettuja liidejä",
-        "question": "Missä vaiheessa keskustelua haluat kelpuuttaa kontaktin liidiksi?",
-        "when": "Kun",
-        "then": "Merkitse tämän jälkeen CTWA-liidi tilaan",
-        "thenGeneric": "Merkitse tämän jälkeen liidi tilaan"
-      },
-      "trackPurchases": {
-        "title": "Seuraa ostotapahtumia",
-        "question": "Mikä mallipohja vahvistaa ostotapahtuman?",
-        "when": "Kun",
-        "then": "Silloin",
-        "noValueNote": "Säännöllä käynnistetty ostotapahtuma kirjaa Ostotapahtuma-konversion ilman tilauksen arvoa — se lasketaan ostotapahtumiin, mutta lisää tuloihin 0. Tilauksen arvon tallentaa vain Meta Automaattiset tapahtumat.",
-        "questionGeneric": "Missä vaiheessa keskustelua haluat kirjata oston?"
-      }
-    },
     "analytics": {
       "title": "Mainosanalytiikka",
       "funnelOverview": "Suppilon yleiskatsaus",
@@ -4060,6 +3994,27 @@
         "channel": "Kanava"
       },
       "empty": "Ei tietoja vielä. Yhdistä mainostili ja aloita konversioiden seuranta."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integraatio",
+      "templates": "Mallipohjat",
+      "selectTemplates": "Valitse mallipohjat",
+      "noTemplates": "Hyväksyttyjä mallipohjia ei löytynyt.",
+      "tags": "Tägit",
+      "selectTags": "Valitse tägit",
+      "noTags": "Tägejä ei löytynyt.",
+      "keywordRules": "Avainsanasäännöt",
+      "selectKeywordRules": "Valitse avainsanasäännöt",
+      "noKeywordRules": "Saapuvia avainsanasääntöjä ei löytynyt.",
+      "replyOptions": "Vastausasetukset",
+      "firstReplyOnly": "Vain ensimmäinen viesti",
+      "dedupeNote": "Enintään 1 tapahtuma päivässä keskustelua ja sääntöä kohti."
     }
   },
   "googleSheets": {
@@ -8862,6 +8817,801 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Konversiotapahtumat",
+      "eventId": "Tapahtuman tunnus",
+      "eventName": "Tapahtuma",
+      "eventTime": "Tapahtuma-aika",
+      "psid": "PSID",
+      "phone": "Puhelin",
+      "email": "Sähköposti",
+      "orderId": "Tilauksen tunnus",
+      "orderNumber": "Kaupan tilausnumero",
+      "value": "Arvo",
+      "currency": "Valuutta"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Lisää kohde",
+      "addEmpty": "Kaikki kohteet on jo yhdistetty.",
+      "autoSendValue": "{enabled} / {total} käytössä",
+      "chips": {
+        "all": "Kaikki"
+      },
+      "clearFilters": "Tyhjennä suodattimet",
+      "columns": {
+        "adCustomers": "Mainosasiakkaat (30 päivää)",
+        "destination": "Kohde",
+        "failed": "Epäonnistuneet",
+        "lastSent": "Viimeksi lähetetty",
+        "sent": "Lähetetty"
+      },
+      "empty": {
+        "cta": "Yhdistä kanava",
+        "description": "Yhdistä Messenger, Instagram tai WhatsApp raportoidaksesi mainoskonversiot.",
+        "title": "Ei vielä kohteita"
+      },
+      "filteredEmpty": "Mikään kohde ei vastaa suodattimia",
+      "openGoogleSettings": "Avaa Google Ads -asetukset",
+      "readyHelp": "”Raportoi” tarkoittaa, että vähintään yksi tapahtuma on lähetetty viimeisten 30 päivän aikana.",
+      "search": "Hae kohteita",
+      "filterLabel": "Suodata kohteet tilan mukaan",
+      "noRules": "Ei sääntöjä",
+      "actions": {
+        "menu": "Kohteen {name} toiminnot",
+        "edit": "Muokkaa yhteyttä",
+        "addRule": "Lisää lähetyssääntö",
+        "continueSetup": "Jatka käyttöönottoa"
+      },
+      "addRule": "Lisää sääntö",
+      "suggestion": "Ehdotus:"
+    },
+    "disabled": {
+      "expired": "Kokeilujaksosi on päättynyt. Päivitä käyttääksesi tätä.",
+      "noPermission": "Sinulla ei ole oikeutta tähän.",
+      "superAdminRequired": "Vain työtilan ylläpitäjä voi tehdä tämän.",
+      "limitedContacts": "Tuonti vaatii pääsyn kaikkiin yhteystietoihin."
+    },
+    "disconnect": {
+      "description": "Lopettaa kaiken lähetyksen, myös automaattisen. Historia, säännöt ja Meta-tietojoukko säilyvät."
+    },
+    "drawer": {
+      "failed": "Epäonnistuneet",
+      "lastSent": "Viimeinen tapahtuma lähetetty {when}",
+      "neverSent": "Tapahtumia ei ole vielä lähetetty",
+      "sent": "Lähetetty",
+      "stepStatus": {
+        "actionNeeded": "Vaatii toimia",
+        "blocked": "Odottaa aiempaa vaihetta",
+        "done": "Valmis",
+        "waiting": "Odottaa",
+        "recommended": "Suositeltu"
+      },
+      "technical": {
+        "customTitle": "Käytä omaa tietojoukon tunnusta ja tokenia",
+        "dataset": "Tietojoukon tunnus",
+        "method": "Yhdistetty tavalla",
+        "methodChannelLogin": "Kanavan oma kirjautuminen",
+        "methodDedicatedToken": "Conversionsia varten tallennettu tunnus",
+        "lastEdited": "Viimeksi muutettu",
+        "editorApi": "API",
+        "datasetSave": "Käytä tätä tietojoukkoa",
+        "datasetSaved": "Tietojoukko päivitetty.",
+        "datasetTitle": "Käytä toista tietojoukon tunnusta",
+        "datasetWarning": "Tulevat tapahtumat toimitetaan tähän tietojoukkoon.",
+        "title": "Tekniset tiedot",
+        "methodFacebookLogin": "Facebook-kirjautuminen Conversionsia varten",
+        "methodCustomDataset": "Oma tietojoukon tunnuksesi ja käyttöoikeustunnuksesi"
+      }
+    },
+    "error": {
+      "actionFailed": "Jokin meni pieleen. Yritä uudelleen.",
+      "loadFailed": "Tätä ei voitu ladata."
+    },
+    "event": {
+      "custom": "Mukautettu tapahtuma",
+      "googleConversion": "Google Ads -konversio"
+    },
+    "fix": {
+      "addRule": "Lisää sääntö",
+      "notifyAdmin": "Pyydä ylläpitäjää",
+      "reconnect": "Yhdistä uudelleen",
+      "retryConnect": "Yritä uudelleen",
+      "sendTest": "Lähetä testi",
+      "turnOffTestMode": "Poista testitila käytöstä",
+      "viewEvents": "Näytä virheet"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Messenger-sivu",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Ei käytettävissä tälle kirjautumistavalle",
+      "connectFailed": "Yhdistäminen epäonnistui",
+      "highFailureRate": "Monet tapahtumat epäonnistuvat",
+      "neverTested": "Ei vielä testattu",
+      "noSendingSource": "Lisää lähetyssääntö",
+      "reconnect": "Yhdistä uudelleen",
+      "testFailed": "Viimeisin testi epäonnistui",
+      "testModeOn": "Testitila päällä",
+      "whatsappNotConfigured": "Ei vielä saatavilla"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# mainosasiakas tällä viikolla} other {# mainosasiakasta tällä viikolla}}"
+      },
+      "empty": {
+        "connect": "Yhdistä kohde",
+        "description": "Raportoi ostot ja liidit chateistasi, jotta mainoksesi löytävät samanlaisia asiakkaita.",
+        "title": "Raportoi tuloksesi Metalle"
+      },
+      "filters": {
+        "days": "{count} päivää",
+        "destinationCount": "{count, plural, one {# kohde} other {# kohdetta}}",
+        "destinationLimit": "Enintään {count} kohdetta.",
+        "platform": "Alusta",
+        "platformAll": "Kaikki alustat",
+        "platformMeta": "Meta",
+        "range": "Ajanjakso"
+      },
+      "results": {
+        "byEvent": "Tapahtuman mukaan",
+        "bySource": "Lähteen mukaan",
+        "daily": "Lähetetyt ja epäonnistuneet päivittäin",
+        "failed": "Epäonnistuneet",
+        "leads": "Liidit",
+        "noEvents": "Ei tapahtumia tällä jaksolla.",
+        "partial": "Joitakin lukuja puuttuu",
+        "purchases": "Ostot",
+        "sent": "Lähetetty",
+        "title": "Tulokset",
+        "value": "Arvo",
+        "vsPrevious": "Verrattuna edelliseen jaksoon"
+      },
+      "strip": {
+        "summary": "{ready} / {total} kohdetta raportoi",
+        "title": "Kohteiden tila"
+      },
+      "viewAll": "Näytä kaikki ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# mainosasiakas} other {# mainosasiakasta}}",
+        "description": "Näillä on mainoksista tulleita asiakkaita, mutta niitä ei ole vielä yhdistetty.",
+        "title": "Kannattaa yhdistää",
+        "viewAll": "Näytä kaikki"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "Viimeisin yhdistämisyritys epäonnistui. Yritä uudelleen.",
+      "highFailureRate": "Monet tapahtumat epäonnistuivat viimeisen 24 tunnin aikana.",
+      "reconnect": "Metan käyttöoikeus on vanhentunut. Yhdistä uudelleen jatkaaksesi lähettämistä.",
+      "testFailed": "Viimeisin testilähetys epäonnistui.",
+      "testModeOn": "Testitila on käytössä. Meta käyttää näitä tapahtumia silti. Poista testitila käytöstä testauksen jälkeen."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "sähköpostiosoite",
+        "phone": "puhelinnumero"
+      },
+      "orderStatus": {
+        "newOrder": "uusi",
+        "orderAccepted": "hyväksytty",
+        "orderCancelled": "peruttu",
+        "orderConcluded": "valmis",
+        "orderPaid": "maksettu",
+        "orderRefunded": "palautettu",
+        "orderShipped": "lähetetty",
+        "orderUnpaid": "maksamaton"
+      },
+      "sentence": "Kun {when} → lähetä {event}",
+      "valueOrderTotal": "tilauksen summa",
+      "when": {
+        "anyReply": "asiakas lähettää viestin",
+        "contactInfo": "asiakas antaa {fields}",
+        "firstReply": "asiakas lähettää ensimmäisen viestinsä",
+        "orderStatus": "tilauksen tilaksi tulee {statuses}",
+        "tagApplied": "kontakti saa tunnisteen",
+        "keywordMatched": "kontaktin viesti vastaa avainsanasääntöä",
+        "templateSent": "mallipohjaviesti lähetetään"
+      },
+      "saved": "Sääntö tallennettu",
+      "warnings": "Tallennettu. {count, plural, one {# muu sääntö tai trigger raportoi} other {# muuta sääntöä tai triggeriä raportoi}} saman tapahtuman, joten konversiot voidaan lähettää kahdesti.",
+      "dialog": {
+        "createTitle": "Lisää automaattisen lähetyksen sääntö",
+        "editTitle": "Muokkaa automaattisen lähetyksen sääntöä",
+        "done": "Valmis"
+      },
+      "errors": {
+        "conflict": "Joku muu muutti tätä sääntöä. Lataa sivu uudelleen ja yritä uudelleen.",
+        "invalidRule": "Sääntö ei kelpaa. Tarkista laukaisin ja arvo.",
+        "frequencyNotSupported": "Tiheys koskee vain tunnisteeseen, avainsanaan, vastaukseen tai malliin perustuvia sääntöjä."
+      },
+      "apply": {
+        "label": "Käytä kohteessa",
+        "chooseDestinations": "Valitse kohteet",
+        "selected": "{count} / {max} valittu",
+        "review": "Tarkista",
+        "confirm": "{rules, plural, one {Luo # sääntö # kohteelle} other {Luo # sääntöä # kohteelle}}",
+        "willCreate": "Saa tämän säännön",
+        "created": "Sääntö luotu",
+        "skipped": "Vastaava sääntö on jo olemassa: ohitettu",
+        "rejectedTitle": "Ei voida käyttää",
+        "rejected": {
+          "destinationNotFound": "Tätä kohdetta ei enää ole.",
+          "destinationNotConnected": "Tätä kohdetta ei ole yhdistetty.",
+          "templateNotInDestination": "Tämän säännön pohja kuuluu toiselle kohteelle.",
+          "invalidRule": "Tätä sääntöä ei voi käyttää tässä.",
+          "currencyRequired": "Valitse kiinteälle arvolle valuutta.",
+          "currencyNotAllowed": "Poista valuutta; tilauksen summa käyttää tilauksen valuuttaa.",
+          "other": "Jokin meni pieleen. Yritä tätä kohdetta uudelleen."
+        }
+      },
+      "form": {
+        "when": "Milloin",
+        "whenOptions": {
+          "orderStatus": "Tilauksen tila muuttuu",
+          "contactInfo": "Asiakas antaa yhteystietonsa",
+          "tagApplied": "Tunniste lisätään",
+          "keywordMatched": "Avainsana täsmää",
+          "contactReplied": "Asiakas vastaa",
+          "templateSent": "Pohjaviesti lähetetään"
+        },
+        "orderStatuses": "Tilauksen tilaksi tulee",
+        "contactFields": "Asiakas antaa",
+        "event": "Lähetä tämä tapahtuma",
+        "valueSource": {
+          "label": "Arvo",
+          "none": "Ei arvoa",
+          "orderTotal": "Tilauksen summa",
+          "fixed": "Kiinteä summa"
+        },
+        "fixedValue": "Summa",
+        "currencyPlaceholder": "Valitse valuutta",
+        "frequency": {
+          "label": "Kuinka usein",
+          "oncePerDay": "Kerran päivässä asiakasta kohti",
+          "everyOccurrence": "Joka kerta kun se tapahtuu"
+        },
+        "fixedValueInvalid": "Anna kelvollinen summa, esimerkiksi 19.99."
+      },
+      "test": {
+        "title": "Lähetä testi",
+        "pickContact": "Valitse asiakas, jonka tiedoilla esimerkki lähetetään."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Uusi tilaus"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Flow",
+      "manual": "Manuaalinen",
+      "offline": "Myymälässä",
+      "platformAutomatic": "Metan automaattinen",
+      "trigger": "Laukaisin"
+    },
+    "status": {
+      "needsAttention": "Vaatii huomiota",
+      "notConnected": "Ei yhdistetty",
+      "ready": "Raportoi",
+      "setupNotFinished": "Käyttöönotto kesken",
+      "unavailable": "Ei käytettävissä",
+      "waiting": "Odottaa ensimmäistä tapahtumaa"
+    },
+    "tabs": {
+      "destinations": "Kohteet",
+      "overview": "Yleiskatsaus",
+      "events": "Tapahtumat",
+      "sources": "Lähteet"
+    },
+    "testMode": {
+      "turnedOff": "Testitila on pois päältä."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Viimeistele ensin yhdistäminen.",
+      "connect": {
+        "connected": "Yhdistetty.",
+        "notConfigured": "Pyydä alustan ylläpitäjää ottamaan WhatsApp-konversiot käyttöön.",
+        "unsupported": "Instagram-kirjautumisella yhdistetyt tilit eivät voi lähettää konversioita. Yhdistä Facebookin kautta."
+      },
+      "description": "Määritä tämä kohde vaihe vaiheelta.",
+      "live": {
+        "on": "Live: tapahtumat lasketaan Metassa.",
+        "testModeOn": "Testitila on käytössä. Meta käyttää näitä tapahtumia silti. Poista testitila käytöstä testauksen jälkeen."
+      },
+      "receiving": {
+        "done": "Meta vastaanottaa tapahtumia. Viimeisin: {when}.",
+        "explain": "Tapahtumat näkyvät, kun asiakas täsmää sääntöön tai flow'hun.",
+        "waiting": "Odotetaan ensimmäistä tapahtumaa"
+      },
+      "rules": {
+        "applied": "Sääntö lisätty.",
+        "apply": "Käytä tässä kohteessa",
+        "applyAll": "Käytä kaikkia",
+        "flowNote": "Flow, jossa on Meta-vaihe, lasketaan ensimmäisen ajonsa jälkeen.",
+        "none": "Ei vielä sääntöjä.",
+        "off": "Pois",
+        "on": "Päällä",
+        "others": "Muiden kohteidesi käyttämät säännöt",
+        "starter": "Ehdotetut säännöt",
+        "usedBy": "{count, plural, one {# kohteen käyttämä} other {# kohteen käyttämä}}",
+        "yours": "Tämän kohteen säännöt"
+      },
+      "steps": {
+        "live": "Siirry live-tilaan",
+        "receiving": "Ensimmäinen tapahtuma",
+        "testSend": "Testi",
+        "whenToSend": "Milloin lähetetään"
+      },
+      "test": {
+        "changeContact": "Vaihda",
+        "codeLabel": "Testikoodi",
+        "customerPlaceholder": "Valitse asiakas",
+        "description": "Lähettää tämän asiakkaan oikean tapahtuman Metalle. Se näkyy myös testitapahtumissa.",
+        "errors": {
+          "contactNoConversation": "Meta ei voi yhdistää tämän asiakkaan chattia. Valitse toinen asiakas.",
+          "contactNotFound": "Asiakasta ei löytynyt.",
+          "failed": "Testitapahtumaa ei voitu lähettää. Yritä uudelleen.",
+          "sampleCustomerRequired": "Valitse asiakas, jolla testataan.",
+          "testEventCodeInvalid": "Käytä testikoodia, jonka Events Manager näyttää kohdassa Testitapahtumat."
+        },
+        "getCode": "Hae koodi Events Managerista",
+        "noContactAccess": "Sinulla ei ole pääsyä yhteystietoihin. Pyydä jotakuta, jolla on.",
+        "send": "Lähetä testi",
+        "sent": "Testi lähetetty. Tarkista Events Manager → Testitapahtumat.",
+        "channelHint": {
+          "messaging": "Käytä Messaging-kanavan koodia.",
+          "offline": "Käytä Offline-kanavan koodia.",
+          "either": "Käytä Messaging-koodia chat-asiakkaille ja Offline-koodia myymälämyynnille."
+        },
+        "needCustomer": "Valitse asiakas, jolle testi lähetetään.",
+        "needCode": "Anna testikoodi lähettääksesi testin."
+      },
+      "title": "Määritä kohde"
+    },
+    "bulk": {
+      "barLabel": "Yhdistä useita",
+      "selected": "{count, plural, one {# kohde valittu} other {# kohdetta valittu}}",
+      "split": "Messenger ja Instagram yhdistetään erikseen. Yhdistä nämä ensin.",
+      "select": "Valitse {name}",
+      "columnLabel": "Valitse yhdistettäväksi yhdessä",
+      "connectMessenger": "{count, plural, one {Yhdistä # Messenger-sivu} other {Yhdistä # Messenger-sivua}}",
+      "connectInstagram": "{count, plural, one {Yhdistä # Instagram-tili} other {Yhdistä # Instagram-tiliä}}",
+      "result": {
+        "title": "Yhdistämisen tulos",
+        "allConnected": "{count, plural, one {# kohde yhdistetty} other {# kohdetta yhdistetty}}",
+        "summary": "{connected} yhdistetty · {failed, plural, one {# vaatii huomiota} other {# vaatii huomiota}}",
+        "failedHelp": "Yritä jokaista epäonnistunutta kohdetta uudelleen erikseen.",
+        "showFailed": "Näytä ne",
+        "dismiss": "Sulje",
+        "applyPrompt": "Kopioidaanko {rules, plural, one {# sääntö} other {# sääntöä}} muista kohteistasi {destinations, plural, one {# uuteen kohteeseen} other {# uuteen kohteeseen}}?",
+        "preview": "Esikatsele säännöt",
+        "applyNote": "Kohteen jo omistamat säännöt ohitetaan.",
+        "apply": "{count, plural, one {Käytä # kohteeseen} other {Käytä # kohteeseen}}",
+        "applied": "{count, plural, one {# sääntö luotu} other {# sääntöä luotu}}",
+        "applyFailed": "{count, plural, one {# kohde ei ottanut kaikkia sääntöjä} other {# kohdetta ei ottanut kaikkia sääntöjä}}"
+      }
+    },
+    "connect": {
+      "what": "Raportoi näiden chattien ostot ja liidit Metalle. Historia ja säännöt säilyvät."
+    },
+    "events": {
+      "sendEvent": "Lähetä tapahtuma",
+      "viewAll": "Näytä tapahtumat",
+      "search": "Hae asiakasta, puhelinnumeroa, sähköpostia tai tilausnumeroa",
+      "searchRefused": "Kirjoita enemmän asiakkaan nimestä, sähköpostista tai puhelinnumerosta tai koko tilausnumero.",
+      "test": "Testi",
+      "inStoreCustomer": "Asiakas myymälässä",
+      "customerRemoved": "Asiakas poistettu",
+      "destinationRemoved": "Kohde poistettu",
+      "matchedChat": "Yhdistetty chatista",
+      "matchedInStore": "Myynti myymälässä tai puhelimitse",
+      "filteredEmpty": "Mikään tapahtuma ei vastaa näitä suodattimia.",
+      "empty": {
+        "title": "Ei vielä tapahtumia"
+      },
+      "filters": {
+        "title": "Suodattimet",
+        "sourceAll": "Kaikki lähteet",
+        "eventAll": "Kaikki tapahtumat",
+        "statusAll": "Kaikki tilat",
+        "importChip": "Yksi tuonti",
+        "removeChip": "Poista suodatin: {name}",
+        "ruleChip": "Yksi Auto send -sääntö"
+      },
+      "columns": {
+        "event": "Tapahtuma",
+        "customer": "Asiakas",
+        "destination": "Kohde",
+        "source": "Lähde",
+        "status": "Tila",
+        "time": "Aika"
+      },
+      "status": {
+        "queued": "Lähetetään",
+        "sent": "Lähetetty",
+        "failed": "Epäonnistui",
+        "skipped": "Ohitettu"
+      },
+      "googleStatus": {
+        "queued": "Odottaa lähetystä",
+        "processing": "Google käsittelee sitä",
+        "sent": "Googlen vastaanottama",
+        "failed": "Google ei hyväksynyt sitä"
+      },
+      "failure": {
+        "notConnected": "Kohdetta ei ole yhdistetty, joten mitään ei lähetetty. Yhdistä se uudelleen.",
+        "noClickId": "Ei mainosklikkausta tai yhteystietoa asiakkaan tunnistamiseen, joten mitään ei lähetetty.",
+        "outcomeUnknown": "Meta ei vastannut ajoissa ja saattaa jo saaneen sen. Tarkista Events Manager ennen uudelleenlähetystä.",
+        "expired": "Liian vanha: alusta hyväksyy vain tuoreita tapahtumia.",
+        "deliveryFailed": "Alusta ei hyväksynyt tapahtumaa. Yritä uudelleen tai tarkista kohde.",
+        "regionNotAllowed": "Asiakas on alueella, jolle tapahtumaa ei voi lähettää.",
+        "noAccount": "Vastaanottamiseen ei ole määritetty Google Ads -tiliä."
+      },
+      "actions": {
+        "retried": "Yritetään uudelleen…",
+        "resend": "Lähetä uutena tapahtumana",
+        "resendConfirm": "Lähetä uutena tapahtumana",
+        "resendWarning": "Meta voi laskea yhden konversion lisää. Käytä vain, jos asiakas todella teki sen uudelleen.",
+        "resent": "Uusi tapahtuma lisättiin jonoon.",
+        "refusals": {
+          "notFound": "Tätä tapahtumaa ei enää ole.",
+          "notRetryable": "Tätä tapahtumaa ei voi yrittää uudelleen juuri nyt. Päivitä sivu ja yritä uudelleen.",
+          "orderEventSentAgain": "Uudempi tapahtuma on jo raportoinut tämän tilauksen.",
+          "resentAsCopy": "Lähetetty jo uudelleen uutena tapahtumana. Avaa se aikajanalta.",
+          "stillSending": "Tätä tapahtumaa lähetetään vielä.",
+          "testEvent": "Testitapahtumaa ei voi lähettää uudelleen.",
+          "tooOld": "Meta ei enää hyväksy näin vanhaa tapahtumaa.",
+          "contactNotAccessible": "Sinulla ei ole pääsyä tähän asiakkaaseen. Pyydä työtilan ylläpitäjää.",
+          "assignedContactsOnly": "Jäsenet, jotka on rajattu omiin määrättyihin kontakteihinsa, eivät voi lähettää myymälätapahtumia uudelleen."
+        }
+      },
+      "detail": {
+        "receivedMeta": "Mitä Meta vastaanotti",
+        "receivedGoogle": "Mitä Google vastaanotti",
+        "value": "Arvo",
+        "order": "Tilaus",
+        "openOrder": "Näytä tilaus",
+        "happened": "Tapahtui",
+        "matchedAs": "Täsmäytetty",
+        "name": "Nimi",
+        "origin": "Mistä se tuli",
+        "from": "Tiedot",
+        "openFlow": "Avaa flow",
+        "destination": "Kohde",
+        "timeline": {
+          "title": "Aikajana",
+          "created": "Tapahtuma luotu",
+          "attempts": "{count, plural, one {# yritys} other {# yritystä}}",
+          "resentFrom": "Lähetetty uudelleen aiemmasta tapahtumasta",
+          "resentAs": "Lähetetty uudelleen tunnuksella {id}"
+        },
+        "technical": {
+          "eventName": "Metan tapahtuman nimi",
+          "eventId": "Tapahtuman tunnus",
+          "destinationKey": "Kohteen avain",
+          "attempts": "Yritykset",
+          "errorCode": "Tallennettu virhe"
+        },
+        "testNotice": "Testilähetys: ei sisälly näihin lukuihin, mutta Meta voi silti käyttää sitä.",
+        "checkTestMode": "Tarkista testitila",
+        "importRow": "Rivi {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Tuotteet",
+        "matchedByChat": "Chatti",
+        "matchedByInStore": "Puhelin tai sähköposti"
+      }
+    },
+    "send": {
+      "stepOf": "Vaihe {step}/{total}: {name}",
+      "steps": {
+        "customer": "Asiakas ja kohde",
+        "what": "Mitä tapahtui",
+        "review": "Tarkista ja lähetä"
+      },
+      "close": "Sulje",
+      "customer": {
+        "kind": "Asiakastyyppi",
+        "chat": "Chat-asiakas",
+        "destination": "Kohde",
+        "phone": "Puhelin",
+        "email": "Sähköposti",
+        "hashed": "Anna puhelinnumero tai sähköposti. Molemmat tiivistetään ennen lähetystä.",
+        "noConversation": "Asiakkaalla ei ole vielä keskustelua.",
+        "otherDestination": "Tämä asiakas keskustelee toisen kohteen kanssa.",
+        "notConnected": "Kohdetta ei ole yhdistetty, eikä se voi vielä lähettää tapahtumia.",
+        "loadFailed": "Asiakkaan keskustelua ei voitu ladata.",
+        "destinationPlaceholder": "Valitse kohde",
+        "destinationReady": "Yhdistetty ja valmis lähetettäväksi",
+        "phoneInvalid": "Anna kelvollinen puhelinnumero maatunnuksineen, esim. +14155550123.",
+        "emailInvalid": "Anna kelvollinen sähköpostiosoite."
+      },
+      "what": {
+        "other": "Muu",
+        "customName": "Tapahtuman nimi",
+        "pickOrder": "Valitse jokin asiakkaan tilauksista",
+        "fromOrder": "Arvo ja tuotteet tulevat tilauksesta #{number}.",
+        "currency": "Valuutta",
+        "leadIdentifier": "Anna puhelinnumero tai sähköposti, jotta Meta voi yhdistää liidin.",
+        "when": "Milloin se tapahtui",
+        "whenHelp": "Tyhjä tarkoittaa nyt. Enintään {days} päivää sitten.",
+        "chatWindow": "Tyhjä tarkoittaa nyt tai tilauksen tilan aikaa. Enintään {days} päivää sitten.",
+        "moreDetails": "Lisätietoja Metalle",
+        "actionSource": "Meta vastaanottaa tämän muodossa: {source}.",
+        "orderNumber": "Tilausnumero (valinnainen)",
+        "orderNumberHelp": "Täyttää arvon ja tuotteet jostakin tilauksestasi.",
+        "ordersFailed": "Asiakkaan tilauksia ei voitu ladata.",
+        "currencyPlaceholder": "Valitse valuutta"
+      },
+      "review": {
+        "destination": "Kohde",
+        "when": "Milloin",
+        "checking": "Tarkistetaan, voiko sen lähettää…",
+        "ready": "Valmis lähetettäväksi.",
+        "notReady": "Tätä ei voi vielä lähettää:",
+        "checkAgain": "Tarkista uudelleen",
+        "testCode": "Testikoodi (Metan Events Managerista)",
+        "sendTest": "Lähetä testi",
+        "whenNow": "Nyt",
+        "whenFromOrder": "Kun tilaus saavutti tämän tilan"
+      },
+      "result": {
+        "sent": "Lähetetty Metalle.",
+        "testSent": "Testi lähetetty. Löydät sen Events Managerin Testitapahtumista.",
+        "replayed": "Lähetetty jo. Mitään uutta ei lähetetty.",
+        "alreadySent": "Tämän tilauksen tapahtuma on jo lähetetty tänne. Mitään uutta ei lähetetty.",
+        "queued": "Jonossa. Se lähetetään Metalle hetken kuluttua.",
+        "viewEvent": "Näytä tapahtuma"
+      },
+      "refusals": {
+        "channelUnsupported": "Tämä kohde ei voi lähettää tapahtumia tämän tyyppiselle asiakkaalle.",
+        "currencyInvalid": "Valitse kelvollinen valuutta.",
+        "destinationChanged": "Asiakkaan uusin keskustelu on nyt toisessa kohteessa. Sulje tämä ja aloita alusta.",
+        "eventInFuture": "Aika ei voi olla tulevaisuudessa.",
+        "eventTooOld": "Meta ei enää hyväksy näin vanhaa tapahtumaa. Valitse tuoreempi aika.",
+        "identifierInvalid": "Puhelinnumero tai sähköposti ei kelpaa.",
+        "orderNotFound": "Tilausta ei löytynyt.",
+        "rateLimited": "Liian monta lähetystä lyhyessä ajassa. Odota hetki ja yritä uudelleen.",
+        "testEventFailed": "Meta ei hyväksynyt testitapahtumaa. Tarkista testikoodi ja yritä uudelleen.",
+        "valueInvalid": "Anna nollaa suurempi arvo.",
+        "orderNumberNotAllowed": "Sinulla ei ole pääsyä tilauksiin. Anna arvo itse.",
+        "noClickId": "Lähetys ei onnistu: tämä asiakas ei tullut mainoksesta, eikä hänellä ole puhelinnumeroa tai sähköpostia täsmäytettäväksi."
+      }
+    },
+    "sources": {
+      "imports": "Tuonnit",
+      "other": "Manuaalinen, flow't ja käynnistimet",
+      "settings": "Asetukset"
+    },
+    "autoSend": {
+      "title": "Automaattinen lähetys",
+      "eligibility": "Lähettää vain Meta-mainoksesta tulleille asiakkaille.",
+      "allDestinations": "Kaikki kohteet",
+      "filterLabel": "Näytä säännöt kohteelle",
+      "filteredEmpty": "Tällä kohteella ei ole vielä sääntöjä",
+      "empty": {
+        "title": "Ei vielä automaattisen lähetyksen sääntöjä",
+        "description": "Esimerkiksi lähetä Purchase, kun tilaus on maksettu."
+      },
+      "toggle": "Sääntö päällä tai pois",
+      "menu": "Säännön toiminnot",
+      "edit": "Muokkaa sääntöä",
+      "test": "Lähetä testi",
+      "deleteTitle": "Poistetaanko tämä sääntö?",
+      "deleteWarning": "Lähetetyt tapahtumat säilyvät. Tätä ei voi perua.",
+      "deleted": "Sääntö poistettu",
+      "statsTitle": "Säännön tulokset",
+      "sent": "{count, plural, one {# lähetetty} other {# lähetetty}} 30 päivässä",
+      "skipped": "{count, plural, one {# ohitettu} other {# ohitettu}}",
+      "skippedWithReason": "{count} ohitettu: {reason}",
+      "failed": "{count} epäonnistui",
+      "lastSent": "Viimeksi lähetetty {when}",
+      "neverSent": "Mitään ei lähetetty 30 päivässä",
+      "editedBy": "Viimeksi muokannut {name}",
+      "editedByApi": "Viimeksi muokattu API:lla",
+      "editedByUnknown": "Viimeksi muokannut —"
+    },
+    "imports": {
+      "description": "Tuo aiempia myyntejä tai liidejä, yksi tapahtuma riviä kohden.",
+      "new": "Uusi tuonti",
+      "details": "Tiedot",
+      "page": "Sivu {page} / {total}",
+      "progress": "{processed} / {total} riviä",
+      "started": "Tuonti alkoi.",
+      "start": "Aloita tuonti",
+      "previewButton": "Esikatsele",
+      "empty": {
+        "title": "Ei vielä tuonteja",
+        "description": "Näet esikatselun ennen kuin mitään lähetetään."
+      },
+      "steps": {
+        "file": "Tiedosto",
+        "map": "Sarakkeet",
+        "preview": "Esikatselu"
+      },
+      "blockers": {
+        "destinationBusy": "Tähän kohteeseen on vielä tuonti käynnissä. Odota sen päättymistä tai pysäytä se.",
+        "workspaceBusy": "Kolme tuontia on jo käynnissä. Odota yhden päättymistä tai pysäytä se."
+      },
+      "status": {
+        "pending": "Odottaa",
+        "processing": "Käynnissä",
+        "completed": "Valmis",
+        "failed": "Epäonnistui",
+        "cancelled": "Pysäytetty"
+      },
+      "file": {
+        "destination": "Lähetä tapahtumat kohteeseen",
+        "title": "Tiedostosi",
+        "change": "Käytä toista tiedostoa",
+        "uploadFailed": "Tiedostoa ei voitu ladata. Yritä uudelleen.",
+        "limit": "{format}: enintään {rows} riviä ja {size} Mt",
+        "tooManyRows": "Tiedostossa on yli {rows} riviä."
+      },
+      "fields": {
+        "eventTime": "Milloin se tapahtui",
+        "eventName": "Tapahtuma",
+        "phone": "Puhelinnumero",
+        "email": "Sähköposti",
+        "psid": "Asiakkaan tunnus kanavalla",
+        "value": "Summa",
+        "orderNumber": "Kaupan tilausnumero",
+        "orderId": "Oma tilaustunnuksesi",
+        "eventId": "Tapahtuman tunnus"
+      },
+      "fieldHints": {
+        "eventName": "Esimerkiksi purchase tai lead.",
+        "customer": "Puhelinnumero, sähköposti tai asiakastunnus: vähintään yksi.",
+        "psid": "Täsmää asiakkaisiin, jotka ovat keskustelleet tämän kohteen kanssa.",
+        "currency": "Jätä tyhjäksi käyttääksesi kaupan valuuttaa.",
+        "orderNumber": "Valinnainen. Täyttää summan, tuotteet ja ajan kyseisestä tilauksesta.",
+        "orderId": "Valinnainen. Mikä tahansa oma tunnus tilaukselle.",
+        "eventId": "Valinnainen. Voit ladata saman tiedoston uudelleen lähettämättä kahdesti."
+      },
+      "map": {
+        "description": "Yhdistä sarakkeesi. Tunnistetut sarakkeet on jo valittu.",
+        "noColumn": "Ei tiedostossani",
+        "defaultEvent": "Tapahtuma jokaiselle riville",
+        "defaultCurrency": "Valuutta riveille, joilla sitä ei ole",
+        "storeCurrency": "Kaupan valuutta",
+        "allowDuplicates": "Lähetä rivit, joilla ei ole tapahtuma- tai tilaustunnusta",
+        "allowDuplicatesHint": "Saman tiedoston lataaminen uudelleen lähettäisi nämä rivit kahdesti.",
+        "timezone": "Ajat ilman aikavyöhykettä luetaan työtilasi aikavyöhykkeellä.",
+        "issues": {
+          "customer": "Valitse sarake, jossa on asiakkaan puhelinnumero, sähköposti tai asiakastunnus.",
+          "time": "Valitse aikasarake tai kaupan tilausnumero.",
+          "event": "Valitse tapahtumasarake tai kirjoita yksi tapahtuma kaikille riveille."
+        },
+        "chooseEvent": "Valitse tapahtuma"
+      },
+      "preview": {
+        "title": "Esikatselu",
+        "badge": "Esikatselu",
+        "checking": "Tarkistetaan tiedostoasi...",
+        "failed": "Esikatselua ei voitu suorittaa loppuun.",
+        "summary": "{total} riviä luettu. {sent} lähetettäisiin.",
+        "nothingSent": "Vain esikatselu: mitään ei lähetetty.",
+        "nothingToSend": "Mitään tämän tiedoston riviä ei voi lähettää."
+      },
+      "reasons": {
+        "matched": "Lähetetty chat-asiakkaalle",
+        "offline": "Lähetetty myymälämyyntinä",
+        "duplicate": "Jo lähetetty",
+        "expired": "Liian vanha Metalle",
+        "identityNotFound": "Ei täsmäävää asiakasta",
+        "orderNotFound": "Tilausnumeroa ei löytynyt",
+        "invalid": "Virheellinen rivi",
+        "wouldMatch": "Lähetettäisiin chat-asiakkaalle",
+        "wouldOffline": "Lähetettäisiin myymälämyyntinä"
+      },
+      "errors": {
+        "title": "{count, plural, one {Ensimmäiset # riviä, joita ei voitu käyttää} other {Ensimmäiset # riviä, joita ei voitu käyttää}}",
+        "row": "Rivi {row}",
+        "file": "Tiedosto",
+        "titlePartial": "Ensimmäiset {shown} / {total} rivistä, joita ei voitu käyttää"
+      },
+      "detail": {
+        "byReason": "Rivien tulokset",
+        "inStoreNote": "Puhelinnumerot ja sähköpostit ilman täsmäävää chat-asiakasta lasketaan myymälämyynniksi.",
+        "downloadErrors": "Lataa nämä rivit ({count})",
+        "viewEvents": "Näytä tuodut tapahtumat",
+        "errorsLimited": "Tiedostossa on ensimmäiset {shown} / {total} rivistä, joita ei voitu käyttää."
+      },
+      "stop": {
+        "stopping": "Pysäytetään...",
+        "title": "Pysäytetäänkö tämä tuonti?",
+        "warning": "Jo lähetetyt rivit pysyvät lähetettyinä; loput rivit jätetään käsittelemättä.",
+        "confirm": "Pysäytä tuonti",
+        "done": "Tuonti pysähtyy.",
+        "previewDone": "Esikatselu pysähtyy."
+      },
+      "outcome": {
+        "sent": "{count} lähetetty",
+        "wouldSend": "{count} lähetettäisiin",
+        "skipped": "{count} ohitettu",
+        "failed": "{count} epäonnistui",
+        "wouldSkip": "{count} ohitettaisiin",
+        "wouldFail": "{count} epäonnistuisi"
+      },
+      "sample": {
+        "title": "Testaa yhdellä rivillä",
+        "button": "Lähetä testirivi",
+        "sent": "Rivi {row} lähetettiin testitapahtumiin tapahtumana {event} ({matched}).",
+        "rowRefused": "Mitään {scanned} ensimmäisestä rivistä ei voi lähettää. Rivi {row}: {reason}",
+        "matchedChat": "chat-asiakas",
+        "matchedInStore": "myymälämyynti",
+        "refusals": {
+          "fileNotFound": "Tiedostoa ei löytynyt. Lataa se uudelleen.",
+          "fileTypeInvalid": "Tämä ei ole kelvollinen tuontitiedosto.",
+          "fileHasNoRows": "Tiedostossa ei ole testattavaa tietoriviä.",
+          "sampleRowNotFound": "Tiedostossa ei ole tällaista testattavaa riviä.",
+          "columnMapInvalid": "Valitse ensin asiakas-, aika- ja tapahtumasarakkeet.",
+          "timezoneInvalid": "Aikavyöhyke ei kelpaa.",
+          "sampleRowRefused": "Mitään {scanned} ensimmäisestä rivistä ei voi lähettää."
+        }
+      },
+      "failures": {
+        "noDestination": "Tuonnilla ei ole kohdetta.",
+        "destinationGone": "Kohdetta ei enää ole.",
+        "destinationNotConnected": "Conversions API ei ole yhdistetty tähän kohteeseen.",
+        "importFailed": "Tuonti epäonnistui. Yritä uudelleen tai ota yhteyttä tukeen.",
+        "importTooManyRows": "Pysähtyi rivirajaan. Jaa tiedosto ja tuo loput rivit."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Rivillä ei ole puhelinnumeroa, sähköpostia tai asiakastunnusta.",
+        "rowOrderNumberInvalid": "Tilausnumeron on oltava kokonaisluku, esimerkiksi 1042.",
+        "rowEventTimeInvalid": "Aika puuttuu tai ei ole päivämäärä. Käytä muotoa 2026-11-20 14:30.",
+        "rowEventNameMissing": "Rivillä ei ole tapahtumaa.",
+        "rowEventTimeUnknown": "Rivillä ei ole aikaa, eikä tilauksella ole sitä tälle tapahtumalle.",
+        "rowRepeatedInFile": "Sama tapahtuma esiintyy aiemmin tässä tiedostossa.",
+        "rowOrderRepeatedInFile": "Tämän tilauksen tapahtuma esiintyy aiemmin tässä tiedostossa.",
+        "rowIdTooLong": "Tapahtuman tunnus tai tilauksen tunnus on yli 1 000 merkkiä pitkä.",
+        "customerRequired": "Rivillä ei ole täsmäävää asiakasta.",
+        "customerAlreadyHashed": "Puhelin tai sähköposti näyttää jo tiivistetyltä. Käytä selväkielistä arvoa.",
+        "customerNotIdentifiable": "Mikään chat-asiakas ei täsmännyt, eikä käyttökelpoista puhelinta tai sähköpostia ole.",
+        "emailInvalid": "Sähköpostiosoite ei kelpaa.",
+        "phoneInvalid": "Puhelinnumero ei kelpaa.",
+        "eventNotAvailable": "Tätä tapahtumaa ei voi lähettää tämän tyyppiselle asiakkaalle.",
+        "customNameRequired": "Mukautetulla tapahtumalla on oltava nimi.",
+        "eventTooOld": "Liian vanha: Meta ei enää hyväksy tätä tapahtumaa.",
+        "eventInFuture": "Aika on tulevaisuudessa.",
+        "valueInvalid": "Summa puuttuu tai ei kelpaa.",
+        "currencyInvalid": "Valuutta ei kelpaa.",
+        "orderIdInvalid": "Tilaustunnus ei kelpaa.",
+        "eventIdentityRequired": "Lisää tapahtumatunnus- tai tilaustunnussarake tai salli kaksoiskappaleet.",
+        "orderNotFound": "Tätä tilausnumeroa ei ole kaupassasi.",
+        "idempotencyConflict": "Tämä tapahtuma on jo tuotu eri tiedoilla.",
+        "orderEventAlreadySent": "Tämän tilauksen tapahtuma on jo lähetetty."
+      },
+      "groups": {
+        "needsEventId": "Tarvitsee tapahtumatunnuksen tai tilaustunnuksen",
+        "invalidContact": "Virheellinen sähköposti tai puhelinnumero",
+        "invalidTime": "Puuttuva tai virheellinen aika"
+      }
+    },
+    "otherSources": {
+      "sentLately": "lähetetty {days} päivässä",
+      "manual": "Raportoi myynti itse Tapahtumista tai asiakkaan chatista.",
+      "flow": "Lähetetään, kun asiakas saavuttaa flow'n Meta-vaiheen.",
+      "trigger": "Lähetetään, kun Meta-toiminnon sisältävä trigger suoritetaan."
+    },
+    "settings": {
+      "title": "Konversioasetukset",
+      "saved": "Asetus tallennettu",
+      "oncePerOrder": {
+        "title": "Kerran tilausta kohti",
+        "help": "Jokainen tilaustapahtuma raportoidaan kerran lähetystavasta riippumatta."
+      },
+      "perSource": {
+        "title": "Kerran lähetystapaa kohti",
+        "help": "Automaattinen lähetys, manuaaliset lähetykset ja tuonnit raportoivat erikseen, joten tilaus voidaan laskea useammin kuin kerran."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "Synkronoi Meta Catalog",
     "connect": "Yhdistä Meta",
@@ -9302,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Lähetä konversiotapahtumia Messenger-, Instagram- ja WhatsApp-keskusteluista Metalle.",
-    "datasetId": "Tietojoukon tunnus",
     "reconnect": "Uusi käyttöoikeudet",
     "connectViaFacebook": "Yhdistä Facebookin kautta",
     "unsupportedExplanation": "Tämä Instagram-tili yhdistettiin Instagram Business -kirjautumisella. Yhdistä tili Facebookin kautta käyttääksesi Meta Conversions API:a.",
@@ -9317,12 +10066,6 @@
       "notConnected": "Ei yhdistetty",
       "reconnect": "Yhdistä uudelleen"
     },
-    "statusDescriptions": {
-      "ready": "Tämän integraation Conversions API -tapahtumat lähetetään Metalle.",
-      "unsupported": "Meta Conversions API Instagramille vaatii tilin, joka on yhdistetty Facebook Login for Business -kirjautumisella.",
-      "notConnected": "Conversions API on Metan liiketoimintatyökalu, jonka avulla voit jakaa tietoja Metalle mainostesi suorituskyvyn parantamiseksi.",
-      "reconnect": "Conversions API -käyttöoikeus on vanhentunut, joten tapahtumien lähetys on keskeytetty. Aineisto ja testiasetukset säilyvät; yhdistä uudelleen jatkaaksesi lähetystä."
-    },
     "errors": {
       "reconnect": "Meta CAPI -uudelleenyhdistämisen käynnistäminen epäonnistui.",
       "messengerNotFound": "Messenger-integraatiota ei löytynyt.",
@@ -9331,6 +10074,7 @@
       "saveFailed": "Tallennus epäonnistui. Yritä uudelleen.",
       "datasetRequired": "Tallenna tietojoukon tunnus ennen käyttöoikeustunnuksen lisäämistä.",
       "invalidToken": "Tämä tunnus ei päässyt käsiksi tietojoukkoon.",
+      "customConnectionRateLimited": "Liian monta yritystä yhdistää datajoukko. Odota minuutti ja yritä uudelleen.",
       "whatsappNotFound": "WhatsApp-integraatiota ei löytynyt.",
       "testEventCodeRequired": "Tallenna testitapahtuman koodi ennen testitapahtuman lähettämistä.",
       "invalidTestEventCode": "Testitapahtuman koodi saa sisältää vain kirjaimia, numeroita, väliviivoja tai alaviivoja (enintään 64).",
@@ -9338,7 +10082,9 @@
       "capiDisconnected": "Meta CAPI on katkaistu tältä kanavalta. Yhdistä se uudelleen ennen testitapahtuman lähettämistä.",
       "appNotConfigured": "Tämän kanavan Meta-sovellusta ei ole vielä määritetty.",
       "capiNotConfigured": "Conversions API -yhteyttä ei ole määritetty. Pyydä järjestelmänvalvojaa asettamaan Conversions API Config ID.",
-      "wabaMismatch": "Valtuutettu WhatsApp Business -tili ei ole se, johon tämä numero kuuluu. Yhdistä samalla tilillä."
+      "wabaMismatch": "Valtuutettu WhatsApp Business -tili ei ole se, johon tämä numero kuuluu. Yhdistä samalla tilillä.",
+      "bulkMixedChannels": "Messenger ja Instagram tarvitsevat kumpikin oman Meta-vahvistuksen. Valitse kohteet yhdestä kanavasta.",
+      "bulkTooMany": "Voit yhdistää enintään {max} kohdetta kerralla."
     },
     "fields": {
       "eventType": {
@@ -9455,20 +10201,20 @@
     },
     "testEvents": {
       "title": "Testitapahtumat",
-      "description": "Liitä test_event_code kohteesta Events Manager → Test events. Kun se on asetettu, jokainen tämän kanavan tapahtuma ohjataan Test events -näkymään koko hyötykuormineen (arvo, valuutta, sisältötunnisteet) eikä sitä lasketa raportteihin. Poista se, kun olet valmis.",
+      "description": "Liitä koodi Tapahtumien hallinta → Testitapahtumat -kohdasta. Koodi liitetään jokaiseen tapahtumaan, kunnes poistat sen, ja Meta käyttää niitä silti. Poista koodi testauksen jälkeen.",
       "codeLabel": "Testitapahtuman koodi",
       "codePlaceholder": "esim. TEST12345",
       "save": "Tallenna koodi",
       "clear": "Tyhjennä",
       "saved": "Testitapahtuman koodi tallennettu.",
-      "cleared": "Testitapahtuman koodi tyhjennetty. Tapahtumat ovat taas live-tilassa.",
+      "cleared": "Testikoodi poistettu. Tulevat tapahtumat lähetetään ilman sitä.",
       "send": "Lähetä testitapahtuma",
       "sent": "Testitapahtuma lähetetty. Se näkyy Events Managerin Test events -välilehdellä minuutin sisällä.",
       "sendHint": "Lähettää yhden esimerkki-Purchase-tapahtuman (100 USD) syöttämääsi viestintätunnukseen. Tallennettua kontaktia ei käytetä.",
-      "activeNotice": "Testitila on päällä: tämän kanavan tapahtumia ei lasketa raportteihin ennen kuin koodi poistetaan.",
+      "activeNotice": "Testitila on käytössä. Meta käyttää näitä tapahtumia silti. Poista testitila käytöstä testauksen jälkeen.",
       "openTestEvents": "Avaa Test events",
       "dialogTitle": "Lähetä testitapahtuma",
-      "dialogDescription": "Yksi esimerkki-Purchase (100 USD) lähetetään testitapahtumakoodillasi. Liitä esimerkkiviestintätunnus kohdasta Events Manager → Test events → Messaging → Graph API Explorer, jotta mitään ei kohdisteta oikeaan kontaktiin.",
+      "dialogDescription": "Lähettää esimerkkioston (100 USD) Metalle. Se näkyy testitapahtumissa, ja Meta voi käyttää sitä.",
       "messagingIdLabel": {
         "messenger": "Kontaktin tunnus (page_scoped_user_id)",
         "instagram": "Kontaktin tunnus (ig_sid)",
@@ -9477,7 +10223,8 @@
       "messagingIdPlaceholder": "Liitä Metan esimerkkiarvo",
       "messagingIdHint": "Vain kirjaimia, numeroita, viivoja ja alaviivoja (enintään 512).",
       "cancel": "Peruuta",
-      "confirmSend": "Lähetä"
+      "confirmSend": "Lähetä",
+      "confirmOnDescription": "Jokaiseen tapahtumaan liitetään testikoodi. Meta käyttää niitä silti. Poista testitila käytöstä testauksen jälkeen."
     },
     "connect": {
       "button": "Yhdistä Conversions API",
@@ -9507,9 +10254,9 @@
       "identifierLabel": "Sähköposti tai puhelin",
       "currencyLabel": "Valuutta",
       "testMode": "Testitila on päällä: tapahtumat menevät Events Managerin kohtaan Testitapahtumat, eivät mainoksillesi.",
+      "noPermission": "Pyydä työtilan ylläpitäjältä Konversiot-oikeus signaalien lähettämiseen.",
       "loadFailed": "Conversions API -tilaa ei voitu ladata.",
       "sendFailed": "Signaalia ei voitu lähettää. Yritä uudelleen.",
-      "openAdsTab": "Avaa mainosasetukset",
       "openErrorLog": "Avaa virheloki",
       "support": {
         "unsupportedChannel": "Tämän keskustelun kanava ei tue Metan Conversions API -signaaleja.",
@@ -9547,6 +10294,10 @@
         "phoneInvalid": "Puhelinnumero ei kelpaa tämän työtilan maassa.",
         "idempotencyKeyConflict": "Tätä pyyntöä on jo käytetty toiseen signaaliin. Muuta kenttää ja yritä uudelleen."
       }
+    },
+    "summary": {
+      "manage": "Hallitse Conversionsissa",
+      "noAccess": "Tarvitset Conversions-käyttöoikeuden näiden asetusten hallintaan."
     }
   },
   "googleAds": {

@@ -706,7 +706,7 @@ function buildConditionWhere(
         condition.since,
         condition.until,
       )
-      return existsWhere((contactId) =>
+      return existsWhere((contactId, table) =>
         buildCtwaSegmentContactExists(
           {
             segment: segment as (typeof ctwaRetargetSegments)[number],
@@ -718,6 +718,7 @@ function buildConditionWhere(
             channel: condition.channel as CtwaSegmentPredicateInput["channel"],
           },
           contactId,
+          table.workspaceId,
         ),
       )
     }

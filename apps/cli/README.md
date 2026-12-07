@@ -229,6 +229,8 @@ chatbotx contacts touchpoints <identifier>            # How the contact came in 
 chatbotx contacts broadcasts list <identifier>        # Broadcasts sent to the contact, newest first [--perPage --cursor --search]
 chatbotx contacts meta-capi-event add <identifier>    --eventName Purchase --value 19.99 [--currency USD --orderId ORD-1 --inboxId --idempotencyKey]
                                                      # Send a Meta Conversions API signal for the contact (LeadSubmitted: --email or --phone); returns the final status (sent / failed + failureReason); no retry
+                                                     # Also: --event purchase|lead (friendly name, instead of --eventName), --orderNumber, --occurredAt (at most 7 days back),
+                                                     # --dryRun (check only), --testEventCode (real send to Meta, also shown in Test events; may affect ad measurement). Dry runs and test sends count toward the 5 calls / 10 s limit
 chatbotx meta-capi-events get <id>                    # Stored outcome of that event: status, failureReason, sentAt
 
 # Find contacts by id: `contactId` and each channel's id field take exact matches only
@@ -744,6 +746,35 @@ chatbotx error-logs list                             # [--page --perPage --sort 
 
 ---
 
+### `conversions`
+
+The Conversions section (Overview, Events, Destinations, Sources), scope `ads`; see `docs/conversions.md`.
+
+```bash
+chatbotx conversions overview                        # [--from --to --platform --destinationKeys --event --source] Events by status, purchases, leads, value, daily series
+chatbotx conversions settings get                    # orderEventDedup: oncePerOrder (default) | perSource
+chatbotx conversions settings update --orderEventDedup <oncePerOrder|perSource>
+chatbotx conversion-destinations list                # [--classification --platform --channel --hasAdCustomers --connected --search --sort --limit --cursor] Pages / WhatsApp numbers / Google Ads with state, stuck setup step, counts
+chatbotx conversion-destinations get <destinationKey>
+chatbotx conversion-events list                      # [--platform --destinationKey --destinationKeys --event --source --status --importId --ruleId --search --from --to --limit --cursor]
+chatbotx conversion-events get <id>                  # mc_ (Meta), ac_ (Auto send), ga_ (Google Ads); detail carries products, errorCode, importRow, resentAs, actions
+chatbotx conversion-events create --destinationKey <key> --events '[...]'  # Send up to 100 sales or leads to Meta (in-store customers too); [--dryRun --testEventCode]; 5 calls / 10 s / workspace
+chatbotx conversion-events retry <id>                # Retry a failed Meta event once (notRetryable + data.reason when not allowed)
+chatbotx conversion-events resend <id> [--idempotencyKey]  # Send a copy of a finished Meta event as a new one
+chatbotx conversion-events import-template           # [--language] XLSX template as base64
+chatbotx conversion-events imports-upload-url        # Step 1: declare the file, get a presigned URL + fileId
+chatbotx conversion-events imports-files-headers <fileId>  # Optional: headers + suggestedColumnMap
+chatbotx conversion-events imports create --fileId <id> --destinationKey <key>  # Start an import; [--columnMap --event --currency --timezone --allowDuplicates --dryRun] previews without sending
+chatbotx conversion-events imports list              # Import jobs, newest first
+chatbotx conversion-events find-by-imports <id>      # One import: progress, countsByReason, errorSample, startedBy
+chatbotx conversion-events imports-cancel <id>
+chatbotx conversion-events imports-test-row --fileId <id> --destinationKey <key> --testEventCode <code> [--rowNumber 2 + the imports create options]  # One row to Meta Test events
+```
+
+`conversions settings`, `conversion-events imports` and the `retry` / `resend` verbs are named by `METHOD_VERBED_SINGLETON_PATHS`, `METHOD_VERBED_COLLECTION_PATHS` and `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`; without them `GET` and `PATCH /v1/conversions/settings` (and `GET` and `POST /v1/conversion-events/imports`) would collide and one would be dropped. The names are pinned in `apps/cli/__tests__/openapi-loader-command-names.test.ts`.
+
+---
+
 ### `ads`
 
 ```bash
@@ -752,6 +783,10 @@ chatbotx ads create-conversion-rule --event <event> --conversionType <conversion
 chatbotx ads find-by-conversion-rules <id>           # Get conversion rule
 chatbotx ads update-conversion-rule <id>             # Update; `enabled` also enables/disables the rule
 chatbotx ads delete-conversion-rule <id>
+chatbotx ads conversion-rules-suggestions --destinationKey <key>   # Rules your other destinations use that this one lacks (nothing is created)
+chatbotx ads conversion-rules-stats                  # Per rule: sent / skipped / failed in 30 days, main skip reason, last sent, last editor
+chatbotx ads conversion-rules-batch --rule '{...}' --destinationKeys <k1,k2>  # Same rule on up to 50 destinations; [--dryRun] reports wouldCreate / alreadyExists / rejected
+chatbotx ads conversion-rules-test <id> --testEventCode <code> --contact id:<id>  # Send what the rule would report to Meta with a test code (also shown in Test events; Meta may use it for ad measurement)
 chatbotx ads funnel                                  # Get ad conversion funnel
 chatbotx ads funnel-timeseries                       # Get daily ad conversion funnel
 chatbotx ads capi-delivery                           # Get Conversions API delivery status
@@ -1343,7 +1378,8 @@ chatbotx whatsapp-channels sync add <id>             # Sync WhatsApp templates f
 chatbotx whatsapp-channels dataset update <id> [--datasetId <id>]    # Set the CAPI dataset; omit --datasetId to create one (also instagram/messenger)
 chatbotx whatsapp-channels test-event-code update <id> --testEventCode <code>         # "" clears it
 chatbotx whatsapp-channels capi delete <id>                       # Disconnect CAPI (also instagram/messenger)
-chatbotx whatsapp-channels test-event add <id> --messagingId <id>
+chatbotx whatsapp-channels test-event add <id> [--testEventCode <code>] (--contact id:<id>|phone:<n>|email:<e> | --messagingId <id>)  # name the customer: one of --contact / --messagingId is required, none is picked for you; returns contactId
+chatbotx whatsapp-channels custom-connection update <id> --datasetId <id> --accessToken <token>  # Paste a dataset ID + access token (also instagram/messenger); needs a full token with scope `ads`; 5 attempts/min
 ```
 
 ### `channel-integrations`

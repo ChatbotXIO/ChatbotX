@@ -8,7 +8,9 @@ import {
   type AdsConversionChannel,
   adsConversionChannelSchema,
   adsConversionEventModel,
+  contactConversionModel,
   contactInboxModel,
+  conversionHistoryBackfillModel,
   integrationInstagramModel,
   integrationMessengerModel,
   integrationWhatsappModel,
@@ -328,23 +330,103 @@ function buildConversationsPredicate(input: CtwaSegmentPredicateInput): SQL {
   return combineAnd(predicates)
 }
 
+/** The UTC day key (`YYYY-MM-DD`) of an instant: the filters' date keys are UTC days. */
+const utcDay = (date: Date): string => date.toISOString().slice(0, 10)
+
+/**
+ * {@link buildCtwaSegmentPredicate}'s `leads`/`purchases` branch over the
+ * per-contact summary (`ContactConversion`): the same event type, UTC-day range,
+ * ad, channel and integration rules. A date range is exact because the filters
+ * take UTC day keys (see {@link ctwaRetargetDateRange}), which is the summary's
+ * own granularity.
+ */
+export function buildSummaryEventPredicate(
+  input: CtwaSegmentPredicateInput & {
+    segment: Exclude<CtwaRetargetSegment, "conversations">
+  },
+): SQL {
+  const predicates: SQL[] = [
+    eq(
+      contactConversionModel.eventType,
+      conversionEventTypeBySegment[input.segment],
+    ),
+    gte(contactConversionModel.occurredDate, utcDay(input.since)),
+    lte(contactConversionModel.occurredDate, utcDay(input.until)),
+  ]
+  if (input.adId) {
+    predicates.push(eq(contactConversionModel.adId, input.adId))
+  }
+  const integrations = [
+    ["whatsapp", input.integrationWhatsappId],
+    ["messenger", input.integrationMessengerId],
+    ["instagram", input.integrationInstagramId],
+  ] as const
+  // A legacy caller passes an integration id and no channel: that implies it.
+  const impliedChannel = input.channel ?? integrations.find(([, id]) => id)?.[0]
+  if (impliedChannel) {
+    predicates.push(eq(contactConversionModel.channel, impliedChannel))
+  }
+  for (const [, integrationId] of integrations) {
+    if (integrationId) {
+      predicates.push(eq(contactConversionModel.integrationId, integrationId))
+    }
+  }
+  return combineAnd(predicates)
+}
+
+/**
+ * `SELECT 1 WHERE` body for "this contact has an Auto send conversion that
+ * matches": the per-contact summary once the history backfill is done (a
+ * primary-key probe per contact), the working table before that (decided by one
+ * uncorrelated lookup per query, so a deploy-order mistake never hides a
+ * conversion). `summary` and `legacy` are the row predicates over each table, or
+ * undefined for "any row". Lifetime, every status: as the working-table read.
+ */
+export function buildAdsConversionContactExists(input: {
+  contactId: AnyColumn
+  workspaceId: SQL
+  summary?: SQL
+  legacy?: SQL
+}): SQL {
+  const ready = sql`COALESCE((SELECT ${conversionHistoryBackfillModel.doneAt} IS NOT NULL FROM ${conversionHistoryBackfillModel} WHERE ${conversionHistoryBackfillModel.store} = 'adsConversion'), FALSE)`
+  const summaryRows = sql`SELECT 1 FROM ${contactConversionModel} WHERE ${contactConversionModel.workspaceId} = ${input.workspaceId} AND ${contactConversionModel.contactId} = ${input.contactId}${input.summary ? sql` AND ${input.summary}` : sql``} LIMIT 1 OFFSET 0`
+  const legacyRows = sql`SELECT 1 FROM ${adsConversionEventModel} INNER JOIN ${contactInboxModel} ON ${contactInboxModel.id} = ${adsConversionEventModel.contactInboxId} WHERE ${contactInboxModel.contactId} = ${input.contactId}${input.legacy ? sql` AND ${input.legacy}` : sql``}`
+
+  // Not an OR, and `LIMIT 1 OFFSET 0` on the summary probe: either lets the
+  // planner turn the EXISTS into a hashed subplan, which reads the whole summary
+  // table (every workspace) once per query. This keeps one index probe per
+  // contact, bounded by the workspace's own contacts (measured: 200k contacts,
+  // 2.25 buffers per probe, another workspace's rows never read).
+  return sql`SELECT 1 WHERE CASE WHEN ${ready} THEN EXISTS (${summaryRows}) ELSE EXISTS (${legacyRows}) END`
+}
+
 /**
  * Correlated `EXISTS` body around {@link buildCtwaSegmentPredicate} for the
  * generic contact filter: `SELECT 1 FROM … [JOIN …] WHERE <segment row's
  * contact> = contactIdColumn AND <predicate>`. Callers wrap this in
- * `EXISTS (...)` (see `existsWhere` in `./exists`).
+ * `EXISTS (...)` (see `existsWhere` in `./exists`). Leads and purchases read the
+ * per-contact summary by its primary key; `workspaceIdColumn` is the outer contact's workspace (used when the input
+ * carries none).
  */
 export function buildCtwaSegmentContactExists(
   input: CtwaSegmentPredicateInput,
   contactIdColumn: AnyColumn,
+  workspaceIdColumn: AnyColumn,
 ): SQL {
-  const predicate = buildCtwaSegmentPredicate(input)
-
-  if (input.segment === "conversations") {
-    return sql`SELECT 1 FROM ${contactInboxModel} WHERE ${contactInboxModel.contactId} = ${contactIdColumn} AND ${predicate}`
+  const { segment } = input
+  if (segment === "conversations") {
+    return sql`SELECT 1 FROM ${contactInboxModel} WHERE ${contactInboxModel.contactId} = ${contactIdColumn} AND ${buildCtwaSegmentPredicate(input)}`
   }
+  const workspaceId = input.workspaceId
+    ? sql`${input.workspaceId}::bigint`
+    : sql`${workspaceIdColumn}`
 
-  return sql`SELECT 1 FROM ${adsConversionEventModel} INNER JOIN ${contactInboxModel} ON ${contactInboxModel.id} = ${adsConversionEventModel.contactInboxId} WHERE ${contactInboxModel.contactId} = ${contactIdColumn} AND ${predicate}`
+  return buildAdsConversionContactExists({
+    contactId: contactIdColumn,
+    workspaceId,
+    summary: buildSummaryEventPredicate({ ...input, segment }),
+    legacy: buildCtwaSegmentPredicate(input),
+  })
 }
 
 /**

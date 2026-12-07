@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/**/*.ts",
+    "__tests__/conversions-schedule-handlers.test.ts",
+    "__tests__/import-conversion-events-extractor.test.ts",
+    "__tests__/import-conversion-events-pipeline.test.ts",
+    "__tests__/job-scheduled-at.test.ts",
+    "__tests__/incoming-message-conversion-step.test.ts",
+    "__tests__/integration/ads-conversion-send-lease.test.ts",
+    "__tests__/run-independent-steps.test.ts",
+    "__tests__/record-template-sent.test.ts",
+    "__tests__/run-import-conversion-events.test.ts",
+    "__tests__/run-import.test.ts",
+    "__tests__/schedule-worker-conversions-dispatch.test.ts",
+    "__tests__/send-conversion-event.test.ts",
+    "__tests__/send-meta-capi-event.test.ts"
+  ]
+}

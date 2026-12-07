@@ -70,6 +70,12 @@ export type ActionExecutionContext = {
    * when the producer has no such key; `event` dedup then refuses to record.
    */
   occurrenceKey?: string
+  /**
+   * When the job that produced this action was due to run (see
+   * `jobScheduledAt`); the day a once-per-day action keys on. Unset when the
+   * producer has no job: the clock at execution time is used.
+   */
+  scheduledAt?: Date
 }
 
 /**
@@ -86,4 +92,6 @@ export type TriggerExecutionInput = {
   postComment?: PostCommentRef
   /** The trigger queue job id; stable across retries of that job. */
   occurrenceId?: string
+  /** When that job was due to run (`jobScheduledAt`). */
+  scheduledAt?: Date
 }

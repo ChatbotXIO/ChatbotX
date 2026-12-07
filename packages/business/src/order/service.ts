@@ -30,7 +30,11 @@ import {
   orderRepository,
   productRepository,
 } from "@chatbotx.io/database/repositories"
-import type { OrderModel } from "@chatbotx.io/database/types"
+import type { AdsConversionOrderStatus } from "@chatbotx.io/database/schema"
+import type {
+  AdsConversionEventModel,
+  OrderModel,
+} from "@chatbotx.io/database/types"
 import {
   emitOrderStatus,
   emitProductOrdered,
@@ -51,6 +55,7 @@ import {
   NotificationJobAction,
   notificationQueue,
 } from "@chatbotx.io/worker-config"
+import { adsConversionService } from "../ads-conversion/service"
 import { BaseService } from "../base.service"
 import { conversationService } from "../conversation/service"
 import type { CouponLine } from "../discount-code/pricing"
@@ -65,12 +70,19 @@ import { ChatbotXException, notFoundException } from "../errors"
 import { externalStoreManagedException } from "../external-store/errors"
 import { logger } from "../logger"
 import { messageService } from "../message/service"
+import { maxEventAgeMs } from "../meta-conversions/timing"
 import {
   assertDeletableWithPayments,
   settlePaymentsForCancel,
 } from "../order-payment/settle"
 import { paymentMethodUnavailableException } from "../payment-provider/errors"
 import { workspaceService } from "../workspace/service"
+import {
+  conversionEventsOf,
+  mirroredPlacementEvents,
+  ORDER_STATUS_EVENTS,
+  silentMarkerAfter,
+} from "./conversion-events"
 import {
   buildOrderConfirmationText,
   buildOrderStatusText,
@@ -174,15 +186,6 @@ const STATUS_TIMESTAMP_COLUMNS = {
   concluded: "concludedAt",
   cancelled: "cancelledAt",
 } as const satisfies Partial<Record<OrderStatus, keyof OrderUpdateValues>>
-
-/** The trigger event of the status an order moved to. */
-const ORDER_STATUS_EVENTS: Record<OrderStatus, OrderStatusEventType> = {
-  pending: "newOrder",
-  accepted: "orderAccepted",
-  shipped: "orderShipped",
-  concluded: "orderConcluded",
-  cancelled: "orderCancelled",
-}
 
 /** Most rows one export returns. */
 export const ORDER_EXPORT_LIMIT = 5000
@@ -694,7 +697,7 @@ class OrderService extends BaseService {
       input.contact,
     )
 
-    const order = await db.transaction(async (tx) => {
+    const { created: order, recorded } = await db.transaction(async (tx) => {
       const {
         settings,
         currency,
@@ -812,10 +815,15 @@ class OrderService extends BaseService {
         },
         tx,
       )
+      const recorded = await adsConversionService.recordOrderOccurrences(tx, {
+        order: created,
+        events: conversionEventsOf({ order: created, from: null }),
+      })
       await input.onPlaced?.(created, tx)
-      return created
+      return { created, recorded }
     })
 
+    await adsConversionService.enqueuePendingConversionEvents(recorded)
     await this.afterStatusChange({ order, from: null })
     return await this.getDetail({
       workspaceId: input.workspaceId,
@@ -1056,7 +1064,12 @@ class OrderService extends BaseService {
       const values: OrderUpdateValues = {
         [STATUS_TIMESTAMP_COLUMNS[to]]: new Date(),
       }
-      if (to === "concluded" && current.paymentMethod === "cod") {
+      // A cash order is paid when it is delivered.
+      const paid =
+        to === "concluded" &&
+        current.paymentMethod === "cod" &&
+        current.paymentStatus !== "paid"
+      if (paid) {
         values.paymentStatus = "paid"
       }
       let refunded = false
@@ -1113,9 +1126,19 @@ class OrderService extends BaseService {
         },
         tx,
       )
-      return { order: updated, from: current.status, refunded }
+      const recorded = await adsConversionService.recordOrderOccurrences(tx, {
+        order: updated,
+        events: conversionEventsOf({
+          order: updated,
+          from: current.status,
+          paid,
+          refunded,
+        }),
+      })
+      return { order: updated, from: current.status, refunded, paid, recorded }
     })
 
+    await adsConversionService.enqueuePendingConversionEvents(result.recorded)
     await this.afterStatusChange({ ...result, message, paymentExpired })
     return await this.getDetail({ workspaceId, orderId })
   }
@@ -1196,6 +1219,8 @@ class OrderService extends BaseService {
               source: input.source,
               externalId: input.externalId,
               status: input.status,
+              // A history sync announces nothing; the first live write does.
+              ...(input.announce ? {} : { silentlySyncedAt: now }),
             },
             tx,
           )
@@ -1222,11 +1247,34 @@ class OrderService extends BaseService {
             },
             tx,
           )
-          return { order: created, from: null, created: true, wasPaid: false }
+          return {
+            order: created,
+            from: null,
+            created: true,
+            wasPaid: false,
+            recorded: input.announce
+              ? await adsConversionService.recordOrderOccurrences(tx, {
+                  order: created,
+                  events: mirroredPlacementEvents(created),
+                })
+              : [],
+          }
         }
 
         const next = input.nextStatus(current.status, input.status)
         const moved = next !== current.status
+        const becomesPaid =
+          current.paymentStatus !== "paid" && values.paymentStatus === "paid"
+        // What a history sync wrote without announcing is announced by the first
+        // live write (once, and only while Meta still takes an event that old).
+        const announcesSilentWrite =
+          input.announce && Boolean(current.silentlySyncedAt)
+        const silentlySyncedAt = silentMarkerAfter({
+          announce: input.announce,
+          held: current.silentlySyncedAt,
+          wrote: moved || becomesPaid,
+          now,
+        })
         const updated = await orderRepository.update(
           {
             workspaceId: input.workspaceId,
@@ -1246,6 +1294,7 @@ class OrderService extends BaseService {
               ...(moved && next !== "pending"
                 ? { [STATUS_TIMESTAMP_COLUMNS[next]]: now }
                 : {}),
+              silentlySyncedAt,
             },
           },
           tx,
@@ -1279,11 +1328,33 @@ class OrderService extends BaseService {
             tx,
           )
         }
+        const wasPaid = current.paymentStatus === "paid"
+        let events: AdsConversionOrderStatus[] = []
+        if (input.announce) {
+          const replaysSilentWrite =
+            announcesSilentWrite &&
+            now.getTime() - current.createdAt.getTime() <=
+              maxEventAgeMs("business_messaging")
+          if (replaysSilentWrite) {
+            events = mirroredPlacementEvents(updated)
+          } else {
+            events = [
+              ...(moved
+                ? conversionEventsOf({ order: updated, from: current.status })
+                : []),
+              ...(becomesPaid ? (["orderPaid"] as const) : []),
+            ]
+          }
+        }
         return {
           order: updated,
           from: moved ? current.status : undefined,
           created: false,
-          wasPaid: current.paymentStatus === "paid",
+          wasPaid,
+          recorded: await adsConversionService.recordOrderOccurrences(tx, {
+            order: updated,
+            events,
+          }),
         }
       })
 
@@ -1301,6 +1372,7 @@ class OrderService extends BaseService {
     }
 
     const { order } = result
+    await adsConversionService.enqueuePendingConversionEvents(result.recorded)
     if (!input.announce) {
       await this.invalidateCacheTags(`orders:${order.workspaceId}`)
       return { order, created: result.created }
@@ -1381,12 +1453,15 @@ class OrderService extends BaseService {
     message?: string | null
     /** The move refunded the order's online payment. */
     refunded?: boolean
+    /** The move set a cash order paid (its delivery). */
+    paid?: boolean
     paymentExpired?: boolean
   }) {
     const { order } = input
     await this.invalidateCacheTags(`orders:${order.workspaceId}`)
 
     if (input.from === null) {
+      // An online order awaiting its payment is announced when the money comes in.
       if (!isAwaitingOnlinePayment(order)) {
         await this.announcePlaced(order)
       }
@@ -1419,6 +1494,9 @@ class OrderService extends BaseService {
       }
       return
     }
+    // Paid by delivery has no trigger or webhook event of its own (those keep
+    // firing only for an online payment); Auto send counts it as a sale in the
+    // transaction of the move (`conversionEventsOf`).
     await this.announceOrderEvents(order, ORDER_STATUS_EVENTS[order.status])
     if (input.refunded) {
       await this.announceOrderEvents(order, "orderRefunded")
@@ -1497,11 +1575,20 @@ class OrderService extends BaseService {
     }
   }
 
+  /** An online order's payment, as the occurrences its transaction records: `orderPaid`, then it is placed. */
+  recordPaid(tx: DatabaseClient, order: OrderModel) {
+    return adsConversionService.recordOrderOccurrences(tx, {
+      order,
+      events: ["orderPaid", "newOrder"],
+    })
+  }
+
   /**
    * An online order's payment came in (`orderPaymentService.markPaid`): the
    * `orderPaid` event, then the order is announced as placed.
    */
-  async afterPaid(order: OrderModel) {
+  async afterPaid(order: OrderModel, recorded: AdsConversionEventModel[]) {
+    await adsConversionService.enqueuePendingConversionEvents(recorded)
     await this.invalidateCacheTags(`orders:${order.workspaceId}`)
     if (order.contactId) {
       await this.announceOrderEvents(order, "orderPaid")
@@ -1628,7 +1715,9 @@ class OrderService extends BaseService {
   private async announceOrderEvents(
     order: OrderModel,
     event: OrderStatusEventType,
-    options?: { productOrdered?: boolean },
+    options?: {
+      productOrdered?: boolean
+    },
   ) {
     if (!order.contactId) {
       return

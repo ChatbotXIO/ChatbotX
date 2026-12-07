@@ -49,31 +49,34 @@ describe("contactService.applyRichSystemFields", () => {
 
   test("writes every field in ONE update", async () => {
     const update = vi
-      .spyOn(contactService, "update")
+      .spyOn(contactService, "updateWithInfo")
       .mockResolvedValue({ id: "c-1" } as never)
 
     await contactService.applyRichSystemFields({
       workspaceId: "ws-1",
       contactId: "c-1",
       fields: { first_name: "John", email: "j@x.co" },
+      provenance: "customerProvided",
     })
 
     expect(update).toHaveBeenCalledTimes(1)
     expect(update).toHaveBeenCalledWith(
       { workspaceId: "ws-1", id: "c-1" },
       { firstName: "John", email: "j@x.co" },
+      "customerProvided",
       expect.anything(),
     )
   })
 
   test("does not touch the contact when there is nothing to write", async () => {
-    const update = vi.spyOn(contactService, "update")
+    const update = vi.spyOn(contactService, "updateWithInfo")
 
     await expect(
       contactService.applyRichSystemFields({
         workspaceId: "ws-1",
         contactId: "c-1",
         fields: {},
+        provenance: "customerProvided",
       }),
     ).resolves.toBeNull()
     expect(update).not.toHaveBeenCalled()

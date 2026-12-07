@@ -7,7 +7,9 @@ import {
   type ContactPermissionScope,
 } from "@/features/contacts/permissions"
 import {
+  hasConversionsReadAccess,
   hasWorkspacePermission,
+  type PermissionsInput,
   type WorkspacePermissionKey,
 } from "@/lib/auth/permission-routes"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
@@ -31,21 +33,18 @@ async function requireWorkspaceMember(workspaceId: string) {
 }
 
 /**
- * 404s unless the current user is a member of the workspace holding `key`, and
- * returns that membership so a page does not look it up a second time.
+ * 404s unless the current user is a member of the workspace whose permissions
+ * satisfy `canAccess`, and returns that membership so a page does not look it
+ * up a second time. Every page guard below passes one pure predicate from
+ * `@chatbotx.io/business/workspace-member/permissions`.
  */
-export async function requireWorkspacePermission(
+async function requireWorkspaceAccess(
   workspaceId: string,
-  key: WorkspacePermissionKey,
+  canAccess: (permissions: PermissionsInput) => boolean,
 ): Promise<WorkspaceAccess> {
   const { userAndWorkspace, canManage } =
     await requireWorkspaceMember(workspaceId)
-  if (
-    !hasWorkspacePermission(
-      userAndWorkspace.targetWorkspaceMember.permissions,
-      key,
-    )
-  ) {
+  if (!canAccess(userAndWorkspace.targetWorkspaceMember.permissions)) {
     notFound()
   }
 
@@ -54,6 +53,23 @@ export async function requireWorkspacePermission(
     canManage,
   )
   return userAndWorkspace
+}
+
+/** 404s unless the current user is a member of the workspace holding `key`. */
+export async function requireWorkspacePermission(
+  workspaceId: string,
+  key: WorkspacePermissionKey,
+): Promise<WorkspaceAccess> {
+  return await requireWorkspaceAccess(workspaceId, (permissions) =>
+    hasWorkspacePermission(permissions, key),
+  )
+}
+
+/** Conversions pages: `analytics` or `conversions` (or `superAdmin`) reads. */
+export async function requireConversionsReadAccess(
+  workspaceId: string,
+): Promise<WorkspaceAccess> {
+  return await requireWorkspaceAccess(workspaceId, hasConversionsReadAccess)
 }
 
 export async function requireContactsAccess(

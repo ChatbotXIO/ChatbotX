@@ -1,5 +1,6 @@
 import { integrationInstagramRepository } from "@chatbotx.io/database/repositories"
 import { z } from "zod"
+import { isFacebookLoginIntegration } from "../instagram-login"
 import { resolveCapiAccessToken } from "../token"
 import type { CapiReadinessAdapter } from "./types"
 
@@ -9,10 +10,10 @@ const instagramAuthForCapiSchema = z.object({
   }),
 })
 
-function assertFacebookLoginIntegration(input: {
-  type: "instagram" | "facebook"
-}) {
-  if (input.type === "instagram") {
+function assertFacebookLoginIntegration(
+  input: Parameters<typeof isFacebookLoginIntegration>[0],
+) {
+  if (!isFacebookLoginIntegration(input)) {
     throw new Error(
       "Instagram Business Login integrations do not support Meta CAPI",
     )
@@ -74,14 +75,10 @@ export const instagramCapiReadinessAdapter: CapiReadinessAdapter<"instagram"> =
       integrationInstagramRepository.updateDatasetId(input, tx),
     updateCapiTestEventCode: (input, tx) =>
       integrationInstagramRepository.updateCapiTestEventCode(input, tx),
-    updateCapiAccessToken: (input, tx) =>
-      integrationInstagramRepository.updateCapiAccessToken(input, tx),
     connectCustomCapi: (input, tx) =>
       integrationInstagramRepository.connectCustomCapi(input, tx),
     clearCapiDisconnectedAt: (input, tx) =>
       integrationInstagramRepository.clearCapiDisconnectedAt(input, tx),
     setCapiDisconnectedAt: (input, tx) =>
       integrationInstagramRepository.setCapiDisconnectedAt(input, tx),
-    clearCapiAccessToken: (input, tx) =>
-      integrationInstagramRepository.clearCapiAccessToken(input, tx),
   } satisfies CapiReadinessAdapter<"instagram">

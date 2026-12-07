@@ -1,5 +1,6 @@
 "use client"
 
+import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
 import { DataTable } from "@chatbotx.io/ui/components/data-table/data-table"
 import { DataTableColumnHeader } from "@chatbotx.io/ui/components/data-table/data-table-column-header"
 import { DataTableToolbar } from "@chatbotx.io/ui/components/data-table/data-table-toolbar"
@@ -75,6 +76,14 @@ function MemberNameCell({
   )
 }
 
+type MemberRow = ListWorkspaceMembersResponse["data"][number]
+
+const SECTION_PERMISSION_KEYS = [
+  "triggers",
+  "webhooks",
+  "conversions",
+] as const satisfies readonly (keyof WorkspaceMemberPermissions)[]
+
 const renderPermissionCell = (enabled: boolean) =>
   enabled ? (
     <CheckCircle2Icon className="size-5 text-primary" />
@@ -125,9 +134,7 @@ export function WorkspaceMembersTable({
     ListWorkspaceMembersResponse["data"][number]
   > | null>(null)
 
-  const columns = useMemo<
-    ColumnDef<ListWorkspaceMembersResponse["data"][number]>[]
-  >(
+  const columns = useMemo<ColumnDef<MemberRow>[]>(
     () => [
       {
         id: "name",
@@ -227,6 +234,20 @@ export function WorkspaceMembersTable({
           renderPermissionCell(row.original.permissions.ecommerce),
         enableHiding: false,
       },
+      ...SECTION_PERMISSION_KEYS.map(
+        (key): ColumnDef<MemberRow> => ({
+          id: key,
+          header: ({ column }) => (
+            <DataTableColumnHeader
+              column={column}
+              title={t(`fields.permissions.${key}`)}
+            />
+          ),
+          cell: ({ row }) =>
+            renderPermissionCell(row.original.permissions[key]),
+          enableHiding: false,
+        }),
+      ),
       {
         id: "actions",
         cell: ({ row }) => (

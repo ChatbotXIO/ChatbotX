@@ -749,7 +749,8 @@ an endpoint's scope.
   connected, otherwise list them with `GET /v1/whatsapp/calls/summary-providers`). These are customer PII and calling
   is paid, so only `scopes: null` and explicit `integrations` tokens reach
   them. Scope `channels`: `PUT /v1/{whatsapp,messenger,instagram}-channels/{id}/capi/dataset`,
-  `.../capi/test-event-code` and `POST .../capi/test-event` (the dataset is
+  `.../capi/test-event-code` and `POST .../capi/test-event` (the test names its customer with
+  `contact` or `messagingId`; none is picked for you) (the dataset is
   validated with Meta; while a test event code is set every CAPI event goes to
   Test Events). The channel list shows `capiConnected` (events are sent right
   now), `capiTestEventCode` and `capiDisconnected`; `hasCapiScope` is a legacy
@@ -757,9 +758,17 @@ an endpoint's scope.
   dataset with the channel's stored token (either way it clears a disconnect,
   but sending resumes only when `capiConnected` reads true afterwards) and
   `DELETE .../{id}/capi` disconnects and removes a dedicated token. The
-  dedicated Conversions API token is minted by the Connect button on the
-  channel's Ads tab (a browser OAuth step with no token-based equivalent), and
-  custom connect stays private because it takes an access token. Scope `broadcasts`: `GET /v1/whatsapp/templates/{id}`,
+  dedicated Conversions API token is minted by the Connect button under
+  Conversions → Destinations (a browser OAuth step with no token-based
+  equivalent). Pasting a dataset ID and access token has an API equivalent,
+  `PUT .../{id}/capi/custom-connection` (`{channel}Channels.connectCustomCapi`),
+  which replaces the destination's Meta credential: it needs a `full` token with
+  scope `ads` (not `channels`), is limited to 5 attempts a minute per workspace
+  (`rateLimited`), is audited with the token id and never returns, logs or stores
+  the access token in clear, and a Meta refusal is `invalidToken`. A test event
+  takes an optional per-request `testEventCode` (never stored) and an optional
+  `contact`; without a code the call still uses the saved Page-wide code
+  (deprecated). Scope `broadcasts`: `GET /v1/whatsapp/templates/{id}`,
   `POST /v1/whatsapp-channels/{id}/templates/sync`,
   `GET /v1/whatsapp/templates/catalog-products`, and WhatsApp Flows
   (`GET /v1/whatsapp/flows`, `.../{flowId}/screens`,
@@ -886,6 +895,34 @@ tools. `create` is a POST, so a `read_only` token cannot send, and it delivers s
 (returns the final status); `get` is a GET and re-reads the stored outcome. Neither exposes the hashed customer data, the raw Meta error or the author; see
 `docs/ads-conversion-tracking.md` ("Manual signals"). Scope wiring is pinned in
 `apps/builder/__tests__/meta-capi-events-public-scope.test.ts`.
+
+The scope also covers the **Conversions** section (`docs/conversions.md`;
+`apps/builder/src/features/conversions/api/{public,public-imports}.ts`). Reads are
+GETs, so a `read_only` token works: `conversions.getOverview`
+(`/v1/conversions/overview`), `conversionSettings.get` (`/v1/conversions/settings`),
+`conversionDestinations.list` / `.get` (`/v1/conversion-destinations[/{destinationKey}]`),
+`conversionEvents.list` / `.get` (`/v1/conversion-events[/{id}]`),
+`conversionEvents.getImportTemplate`, `.peekImportHeaders`, `.listImports` and `.getImport`
+(`/v1/conversion-events/import-template`, `.../imports/files/{fileId}/headers`,
+`.../imports[/{id}]`), `ads.listRuleStats` and `ads.suggestRules`. Writes need a `full` token:
+`conversionSettings.update` (PATCH), `conversionEvents.send` (`POST /v1/conversion-events`, up
+to 100 events), `.retry` and `.resend` (`/v1/conversion-events/{id}/retry|resend`),
+`.createImportUpload`, `.startImport`, `.testImportRow` (`.../imports/upload-url`, `.../imports`,
+`.../imports/test-row`), `.cancelImport` (`.../imports/{id}/cancel`, allowed on an expired
+trial), `ads.batchCreateRules` and `ads.testRule` (`/v1/ads/conversion-rules/batch`,
+`/{id}/test`). `conversionEvents.send`, `.retry`, `.resend`, `.startImport`, `.testImportRow`,
+`metaCapiEvents.create` and `ads.testRule` send to Meta and are `confirm_outbound` for MCP.
+`conversionEvents.send`, `.testImportRow` and the dry runs and test sends of
+`metaCapiEvents.create` share a limit of 5 calls per 10 seconds per workspace (429 with
+`Retry-After`). A dry run and a test send reserve nothing: an `Idempotency-Key` header on them is
+refused (`dryRunNotIdempotent`, `testNotIdempotent`). Event items carry the customer's contact id
+and name but never email or phone; the `search` filter of `conversionEvents.list` may match them
+because a token reads the whole workspace. Tokens and MCP OAuth are workspace-level: they
+carry no member, so the member contact scope and permission keys do not apply to them (a
+workspace-token surface reads the whole workspace). A mobile member session reaches none of
+these routes (not in `MOBILE_MEMBER_ROUTES`, and no member scope grants `ads`: 403). Ranges older than 13 months are 400 `rangeTooOld`.
+Scope wiring and the caller scope are pinned in `apps/builder/__tests__/conversions-public-api.test.ts` and
+`apps/builder/__tests__/conversions-caller-scope.test.ts`.
 
 Two invariants specific to this scope:
 

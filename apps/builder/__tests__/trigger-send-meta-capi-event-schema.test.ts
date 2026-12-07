@@ -5,6 +5,18 @@ import {
 } from "@/features/triggers/components/actions/schema/send-meta-capi-event"
 
 describe("trigger send Meta CAPI event action schema", () => {
+  test("keeps the frequency a seller chose and leaves it absent otherwise", () => {
+    expect(
+      sendMetaCapiEvent.parse({ ...defaultFn(), frequency: "oncePerDay" })
+        .frequency,
+    ).toBe("oncePerDay")
+    expect(sendMetaCapiEvent.parse(defaultFn()).frequency).toBeUndefined()
+    expect(
+      sendMetaCapiEvent.safeParse({ ...defaultFn(), frequency: "hourly" })
+        .success,
+    ).toBe(false)
+  })
+
   test("rejects Purchase without value or currency", () => {
     const result = sendMetaCapiEvent.safeParse({
       ...defaultFn(),

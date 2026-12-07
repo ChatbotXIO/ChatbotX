@@ -169,6 +169,12 @@ vi.mock("../src/integration/handlers/ads-automatic-event", () => ({
 vi.mock("../src/integration/handlers/ads-conversion/registry", () => ({
   dispatchAdsConversionJob: vi.fn(),
 }))
+vi.mock(
+  "../src/integration/handlers/ads-conversion/send-conversion-event",
+  () => ({
+    handleSendConversionEvent: vi.fn(),
+  }),
+)
 vi.mock("../src/integration/handlers/automated-response", () => ({
   processAutomatedResponse: vi.fn(),
 }))
@@ -360,6 +366,11 @@ const CONTACT_PROFILE_NAME_CAPABILITIES: Record<
 }
 
 vi.mock("@chatbotx.io/business", () => ({
+  // Ads-eligible channels store the contactReplied occurrence with the
+  // persisted message; these tests are about routing, not that occurrence.
+  adsConversionService: {
+    recordReplyOccurrence: vi.fn(),
+  },
   appointmentService: { cancelAppointmentByToken: vi.fn() },
   // Mirror of the real pure helper — the module is fully mocked here.
   getContactInputAttachments: (message: {

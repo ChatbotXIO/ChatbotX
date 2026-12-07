@@ -7,9 +7,9 @@ import {
   type WorkspaceIdRequestParams,
   workspaceIdrequestParams,
 } from "@/features/common/schema"
-import { workspaceActionClient } from "@/lib/safe-action"
+import { triggersActionClient } from "@/lib/safe-action"
 
-export const deleteTriggersAction = workspaceActionClient
+export const deleteTriggersAction = triggersActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .inputSchema(bulkUpdateIdsRequest)
   .action(

@@ -224,6 +224,14 @@ vi.mock("@chatbotx.io/flow-config", async (importOriginal) => {
 
 import type { ProcessMessengerTemplateParams } from "../src/chat/handlers/send-messenger-template"
 
+const mockRecordTemplateSent = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
+vi.mock("../src/chat/handlers/record-template-sent", () => ({
+  recordTemplateSent: mockRecordTemplateSent,
+}))
+
 const { processMessengerTemplate, sendMessengerTemplateMessage } = await import(
   "../src/chat/handlers/send-messenger-template"
 )

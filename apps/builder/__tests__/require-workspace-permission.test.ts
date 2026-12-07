@@ -24,8 +24,34 @@ vi.mock("@/lib/workspace/require-not-scheduled-for-deletion", () => ({
   enforceWorkspaceNotScheduledForDeletionFromRequest: mockEnforceNotScheduled,
 }))
 
+const permissionSpies = vi.hoisted(() => ({
+  hasConversionsReadAccess: vi.fn(),
+  hasWorkspacePermission: vi.fn(),
+}))
+
+// Wrap the real predicates so a test can assert the page guards delegate to
+// them rather than re-deriving the rule.
+vi.mock("@chatbotx.io/business/workspace-member/permissions", async () => {
+  const actual = await vi.importActual<
+    typeof import("@chatbotx.io/business/workspace-member/permissions")
+  >("@chatbotx.io/business/workspace-member/permissions")
+  permissionSpies.hasConversionsReadAccess.mockImplementation(
+    actual.hasConversionsReadAccess,
+  )
+  permissionSpies.hasWorkspacePermission.mockImplementation(
+    actual.hasWorkspacePermission,
+  )
+  return {
+    ...actual,
+    hasConversionsReadAccess: permissionSpies.hasConversionsReadAccess,
+    hasWorkspacePermission: permissionSpies.hasWorkspacePermission,
+  }
+})
+
 const {
   requireContactsAccess,
+  requireConversionsReadAccess,
+  requireWorkspacePermission,
   resolveGuardedWorkspaceId,
   resolveMemberGuardedWorkspace,
 } = await import("../src/lib/auth/require-workspace-permission")
@@ -39,6 +65,19 @@ const basePermissions = {
   emailAndPhone: false,
   broadcast: false,
   ecommerce: false,
+  triggers: false,
+  webhooks: false,
+  conversions: false,
+}
+
+function mockMemberWith(permissions: Partial<typeof basePermissions>) {
+  mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+    user: { id: "user-1" },
+    targetWorkspace: { id: "ws-1" },
+    targetWorkspaceMember: {
+      permissions: { ...basePermissions, ...permissions },
+    },
+  })
 }
 
 describe("requireContactsAccess", () => {
@@ -149,6 +188,9 @@ describe("resolveGuardedWorkspaceId", () => {
           emailAndPhone: true,
           broadcast: true,
           ecommerce: true,
+          triggers: true,
+          webhooks: true,
+          conversions: true,
         },
       },
     })
@@ -227,5 +269,54 @@ describe("resolveMemberGuardedWorkspace", () => {
       resolveMemberGuardedWorkspace(Promise.resolve({ workspaceId: "" })),
     ).rejects.toThrow("not found")
     expect(mockGetCurrentUserAndTargetWorkspace).not.toHaveBeenCalled()
+  })
+})
+
+describe("requireWorkspacePermission for a section key", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test("a non-super-admin holding `triggers` opens it", async () => {
+    mockMemberWith({ triggers: true })
+
+    await expect(
+      requireWorkspacePermission("ws-1", "triggers"),
+    ).resolves.toBeTruthy()
+    expect(permissionSpies.hasWorkspacePermission).toHaveBeenCalledWith(
+      expect.objectContaining({ triggers: true }),
+      "triggers",
+    )
+  })
+
+  test("a member without it gets a 404", async () => {
+    mockMemberWith({ webhooks: true })
+
+    await expect(
+      requireWorkspacePermission("ws-1", "triggers"),
+    ).rejects.toThrow("not found")
+  })
+})
+
+describe("requireConversionsReadAccess", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test("opens for a member holding conversions, through the shared predicate", async () => {
+    mockMemberWith({ conversions: true })
+
+    await expect(requireConversionsReadAccess("ws-1")).resolves.toBeTruthy()
+    expect(permissionSpies.hasConversionsReadAccess).toHaveBeenCalledWith(
+      expect.objectContaining({ conversions: true }),
+    )
+  })
+
+  test("404s a member with neither analytics nor conversions", async () => {
+    mockMemberWith({ triggers: true, webhooks: true, contacts: true })
+
+    await expect(requireConversionsReadAccess("ws-1")).rejects.toThrow(
+      "not found",
+    )
   })
 })

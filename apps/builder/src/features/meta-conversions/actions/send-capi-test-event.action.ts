@@ -7,6 +7,8 @@ import { zodBigintAsString } from "@chatbotx.io/utils"
 import { CAPI_TEST_MESSAGING_ID_MAX_LENGTH } from "@chatbotx.io/utils/meta-capi"
 import { getTranslations } from "next-intl/server"
 import { z } from "zod"
+import { isConversionEventsSendRateLimited } from "@/features/conversions/lib/rate-limit"
+import { rateLimitedRefusal } from "@/features/conversions/lib/settle-refusal"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { workspaceActionClient } from "@/lib/safe-action"
 import { sendCapiTestEventFor } from "../lib/capi-operations"
@@ -42,6 +44,9 @@ export const sendCapiTestEventAction = workspaceActionClient
     }) => {
       const t = await getTranslations("metaConversions.errors")
       await assertWorkspaceSuperAdmin(workspaceId)
+      if (await isConversionEventsSendRateLimited(workspaceId)) {
+        return rateLimitedRefusal
+      }
 
       try {
         await sendCapiTestEventFor({
@@ -50,7 +55,7 @@ export const sendCapiTestEventAction = workspaceActionClient
           integrationId,
           messagingId: parsedInput.messagingId,
         })
-        return { success: true }
+        return { success: true as const }
       } catch (error) {
         if (error instanceof CapiTestEventError) {
           throw new ChatbotXException(t(error.reason))

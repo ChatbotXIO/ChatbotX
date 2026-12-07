@@ -248,5 +248,6 @@ test("the scan actually reached the source tree", () => {
   // 210: the payment request form and card key their labels by method/field.
   // 230: the Posts area keys its labels by enum value (post type, sort, content
   // type, account status and reason, counters).
-  expect(dynamicKeys).toBeLessThan(230)
+  // 240: the Conversions area keys its labels by status, source and event.
+  expect(dynamicKeys).toBeLessThan(240)
 })

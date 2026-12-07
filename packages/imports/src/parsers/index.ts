@@ -1,19 +1,21 @@
 import type { Readable } from "node:stream"
 import type { ImportFormat } from "@chatbotx.io/database/partials"
 import { createImportCsvParser } from "./csv"
-import { createImportXlsxParser } from "./xlsx"
+import { createImportXlsxParser, type XlsxLimits } from "./xlsx"
 
 export type ImportRowIterable = AsyncIterable<Record<string, unknown>>
 
 export const createImportRowParser = (
   format: ImportFormat,
   stream: Readable,
+  /** Row and byte caps of the file; only the XLSX reader needs them (a CSV is streamed). */
+  limits?: XlsxLimits,
 ): ImportRowIterable => {
   switch (format) {
     case "csv":
       return createImportCsvParser(stream) as ImportRowIterable
     case "xlsx":
-      return createImportXlsxParser(stream)
+      return createImportXlsxParser(stream, limits)
     case "xls":
       throw new Error(
         "Legacy .xls files are not supported. Save the workbook as .xlsx and try again.",
@@ -37,6 +39,7 @@ export {
   createImportCsvParser,
   IMPORT_CSV_PARSE_OPTIONS,
   type ImportCsvRow,
+  readCsvHeaders,
 } from "./csv"
 export { extractCsvHeaders, parseCsvLine } from "./headers"
 export {

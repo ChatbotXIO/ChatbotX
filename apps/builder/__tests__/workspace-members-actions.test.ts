@@ -151,6 +151,9 @@ const granularPermissions = {
   emailAndPhone: false,
   broadcast: false,
   ecommerce: false,
+  triggers: false,
+  webhooks: false,
+  conversions: false,
 }
 
 const assignedOnlyPermissions = {

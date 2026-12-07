@@ -8,6 +8,8 @@ import {
 } from "@chatbotx.io/worker-config"
 import { Queue } from "bullmq"
 import { env } from "../../env"
+import { conversionSchedules } from "../conversion-schedules"
+import { everyMinuteAtOffset } from "../every-minute-offsets"
 
 /**
  * Quota/billing schedulers only make sense on the cloud edition. The trial
@@ -24,54 +26,6 @@ const CLOUD_ONLY_SCHEDULERS = [
 ] as const
 
 const LICENSE_REFRESH_MINUTE = randomInt(60)
-
-/**
- * Second of the minute each every-minute scanner fires at, so they do not all
- * start at :00 (a CPU/DB spike on an idle worker). Jobs that read the minute
- * boundary (`startOfMinute`) or start user-scheduled sends stay on
- * "* * * * *" and are deliberately NOT listed here: enqueueBroadcast,
- * enqueueRecurringBroadcasts, enqueueMarketingMessages, evaluateTriggers,
- * evaluateDateTimeWebhooks.
- */
-const EVERY_MINUTE_SECOND_OFFSETS = {
-  // Smallest offsets for the two deadline-driven jobs. Both already act up to
-  // a minute after the deadline (it falls on an arbitrary second), so this
-  // adds at most 2 s / 4 s to how late an overdue order expires or an overdue
-  // leaderboard finishes.
-  expireUnpaidOrders: 2,
-  finishOverdueLeaderboards: 4,
-  // Reads campaigns in status "sending", which the steps queued by
-  // enqueueMarketingMessages (kept at :00) set. Running a few seconds later
-  // lets a fast step land first; no ordering is required or guaranteed.
-  dispatchMarketingMessages: 8,
-  materializeSocialPostRecurrences: 12,
-  scanSocialPostFeeds: 14,
-  scanAbandonedCarts: 16,
-  reconcileBroadcasts: 20,
-  dispatchProfileSnapshots: 24,
-  scanCoexistRuns: 28,
-  scanContactScans: 32,
-  scanChannelPostSyncs: 34,
-  scanAiHandoverBulkRuns: 36,
-  scanContactSyncRuns: 38,
-  finalizeBroadcasts: 40,
-  refreshSocialAccountTokens: 42,
-  finalizeMarketingMessages: 44,
-  enqueueSocialPostTargets: 46,
-  reconcileMetaCatalogSyncs: 48,
-  recoverSocialPostTargets: 50,
-  pollSmtpInboxes: 52,
-  sweepConnectLinks: 54,
-} as const satisfies Partial<Record<keyof typeof ScheduleJobData, number>>
-
-// Job names (the values call sites pass) that have an offset. Intersecting with
-// the table keys makes a name/key mismatch a compile error, not a lookup miss.
-type SpreadEveryMinuteJob = keyof typeof EVERY_MINUTE_SECOND_OFFSETS &
-  (typeof ScheduleJobData)[keyof typeof ScheduleJobData]
-
-/** BullMQ cron (cron-parser) reads a 6-field pattern as seconds-first. */
-const everyMinuteAtOffset = (job: SpreadEveryMinuteJob): string =>
-  `${EVERY_MINUTE_SECOND_OFFSETS[job]} * * * * *`
 
 export const registerSchedules = async () => {
   if (!(scheduleQueue instanceof Queue)) {
@@ -783,6 +737,17 @@ export const registerSchedules = async () => {
       },
     },
   )
+
+  for (const schedule of conversionSchedules) {
+    await scheduleQueue.upsertJobScheduler(
+      schedule.jobType,
+      { pattern: schedule.pattern },
+      {
+        name: schedule.jobType,
+        data: { type: schedule.jobType, data: {} },
+      },
+    )
+  }
 
   await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.googleAdsSyncSetups,

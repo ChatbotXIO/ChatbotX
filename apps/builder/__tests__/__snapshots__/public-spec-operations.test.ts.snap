@@ -3,6 +3,11 @@
 exports[`public API spec — operation naming guard > operation list (operationId, method, path) matches the committed snapshot 1`] = `
 [
   {
+    "method": "POST",
+    "operationId": "ads.batchCreateRules",
+    "path": "/v1/ads/conversion-rules/batch",
+  },
+  {
     "method": "GET",
     "operationId": "ads.checkCampaignPrerequisites",
     "path": "/v1/ads/campaigns/prerequisites",
@@ -133,6 +138,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/conversion-rules",
   },
   {
+    "method": "GET",
+    "operationId": "ads.listRuleStats",
+    "path": "/v1/ads/conversion-rules/stats",
+  },
+  {
     "method": "POST",
     "operationId": "ads.pauseCampaign",
     "path": "/v1/ads/campaigns/{id}/pause",
@@ -156,6 +166,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.startRetargetAudienceSync",
     "path": "/v1/ads/retarget-audiences",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.suggestRules",
+    "path": "/v1/ads/conversion-rules/suggestions",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.testRule",
+    "path": "/v1/ads/conversion-rules/{id}/test",
   },
   {
     "method": "PATCH",
@@ -1438,6 +1458,96 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/conversations/{id}/unread",
   },
   {
+    "method": "GET",
+    "operationId": "conversionDestinations.get",
+    "path": "/v1/conversion-destinations/{destinationKey}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionDestinations.list",
+    "path": "/v1/conversion-destinations",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.cancelImport",
+    "path": "/v1/conversion-events/imports/{id}/cancel",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.createImportUpload",
+    "path": "/v1/conversion-events/imports/upload-url",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.get",
+    "path": "/v1/conversion-events/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.getImport",
+    "path": "/v1/conversion-events/imports/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.getImportTemplate",
+    "path": "/v1/conversion-events/import-template",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.list",
+    "path": "/v1/conversion-events",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.listImports",
+    "path": "/v1/conversion-events/imports",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.peekImportHeaders",
+    "path": "/v1/conversion-events/imports/files/{fileId}/headers",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.resend",
+    "path": "/v1/conversion-events/{id}/resend",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.retry",
+    "path": "/v1/conversion-events/{id}/retry",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.send",
+    "path": "/v1/conversion-events",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.startImport",
+    "path": "/v1/conversion-events/imports",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.testImportRow",
+    "path": "/v1/conversion-events/imports/test-row",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversions.getOverview",
+    "path": "/v1/conversions/overview",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionSettings.get",
+    "path": "/v1/conversions/settings",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "conversionSettings.update",
+    "path": "/v1/conversions/settings",
+  },
+  {
     "method": "POST",
     "operationId": "coupons.archiveTopic",
     "path": "/v1/coupon-topics/{id}/archive",
@@ -2168,6 +2278,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/teams/{id}",
   },
   {
+    "method": "PUT",
+    "operationId": "instagramChannels.connectCustomCapi",
+    "path": "/v1/instagram-channels/{id}/capi/custom-connection",
+  },
+  {
     "method": "DELETE",
     "operationId": "instagramChannels.disconnect",
     "path": "/v1/instagram-channels/{id}",
@@ -2611,6 +2726,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "messages.update",
     "path": "/v1/conversations/{conversationId}/messages/{messageId}",
+  },
+  {
+    "method": "PUT",
+    "operationId": "messengerChannels.connectCustomCapi",
+    "path": "/v1/messenger-channels/{id}/capi/custom-connection",
   },
   {
     "method": "DELETE",
@@ -4786,6 +4906,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "whatsappCalls.listSummaryProviders",
     "path": "/v1/whatsapp/calls/summary-providers",
+  },
+  {
+    "method": "PUT",
+    "operationId": "whatsappChannels.connectCustomCapi",
+    "path": "/v1/whatsapp-channels/{id}/capi/custom-connection",
   },
   {
     "method": "DELETE",

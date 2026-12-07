@@ -16,11 +16,14 @@ vi.mock("../src/client", () => ({
   sql: vi.fn(),
 }))
 
-vi.mock("../src/partials", () => ({
+vi.mock("../src/partials", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/partials")>()),
   inboxStatuses: { enum: { connected: "connected" } },
 }))
 
-vi.mock("../src/schema", () => ({
+vi.mock("../src/schema", async (importOriginal) => ({
+  // The rest of the schema stays real: other repositories read it at import time.
+  ...(await importOriginal<typeof import("../src/schema")>()),
   inboxModel: { id: "inboxId", status: "inboxStatus" },
   integrationWhatsappModel: {
     id: "integrationId",

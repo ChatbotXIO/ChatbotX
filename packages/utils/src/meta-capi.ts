@@ -102,6 +102,22 @@ export type PurchaseContentItem = {
   itemPrice: number
 }
 
+/** Most line items one event carries (ChatbotX bound; Meta documents none). */
+export const MAX_PURCHASE_CONTENT_ITEMS = 50
+/** Longest line-item id. */
+export const MAX_PURCHASE_CONTENT_ID_LENGTH = 200
+
+/** The line items of an event, validated at the boundary that stores them. */
+export const purchaseContentItemSchema = z.object({
+  id: z.string().trim().min(1).max(MAX_PURCHASE_CONTENT_ID_LENGTH),
+  quantity: z.number().int().positive(),
+  itemPrice: z.number().nonnegative(),
+})
+export const purchaseContentItemsSchema = z
+  .array(purchaseContentItemSchema)
+  .min(1)
+  .max(MAX_PURCHASE_CONTENT_ITEMS)
+
 /**
  * Meta's 14 documented Business Messaging CAPI events
  * (https://developers.facebook.com/docs/marketing-api/conversions-api/business-messaging).
@@ -221,6 +237,9 @@ export const defaultMetaCapiActionSource: MetaCapiActionSource =
 const PLAIN_DECIMAL_PATTERN = /^\d+(\.\d+)?$/
 const ISO_4217_PATTERN = /^[A-Z]{3}$/
 
+/** Largest value or unit price an event carries; beyond it a number loses precision. */
+export const META_CAPI_MAX_AMOUNT = Number.MAX_SAFE_INTEGER
+
 /**
  * Meta CAPI `custom_data.value`: a canonical plain decimal, already trimmed,
  * with no locale normalisation ("12,50" is ambiguous between 12.50 and 1250)
@@ -232,7 +251,7 @@ export const metaCapiValueSchema = z
   .trim()
   .regex(PLAIN_DECIMAL_PATTERN, "Value must be a plain number such as 19.99")
   .refine(
-    (value) => Number(value) <= Number.MAX_SAFE_INTEGER,
+    (value) => Number(value) <= META_CAPI_MAX_AMOUNT,
     "Value is too large",
   )
 
@@ -283,9 +302,35 @@ export const capiTestMessagingIdSchema = z
   .max(CAPI_TEST_MESSAGING_ID_MAX_LENGTH)
   .regex(/^[A-Za-z0-9_-]+$/)
 
+/**
+ * The Events Manager `test_event_code` (Test events tab). Meta issues codes like
+ * `TEST12345`; any short token of this alphabet is accepted so a format change
+ * on Meta's side does not lock users out. One schema for the stored Page-wide
+ * code, the per-request code of a test send and an Auto send rule test.
+ */
+export const metaCapiTestEventCodeSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .regex(/^[A-Za-z0-9_-]+$/)
+
+/** How many data rows of an uploaded conversion file a sample test reads: it sends the first one that passes, or the one named by `rowNumber` (2 is the first data row). */
+export const CONVERSION_IMPORT_SAMPLE_SCAN_ROWS = 20
+
+/** The number of a conversion file's first data row: the header is row 1. */
+export const CONVERSION_IMPORT_FIRST_DATA_ROW = 2
+
 export const metaCapiContentTypeValues = ["product", "product_group"] as const
 export const metaCapiContentTypeSchema = z.enum(metaCapiContentTypeValues)
 export type MetaCapiContentType = z.infer<typeof metaCapiContentTypeSchema>
+
+/**
+ * How old an event may be (by its `event_time`) when Meta still accepts it:
+ * 7 days, except 62 days for `physical_store` (offline events).
+ */
+const DEFAULT_MAX_EVENT_AGE_DAYS = 7
+const PHYSICAL_STORE_MAX_EVENT_AGE_DAYS = 62
 
 /**
  * Single shared policy object keyed by `action_source`, driving both the
@@ -294,43 +339,52 @@ export type MetaCapiContentType = z.infer<typeof metaCapiContentTypeSchema>
  * outside this object. Only `business_messaging` uses the
  * messaging-channel identity (page-scoped id / phone number + `ctwa_clid`);
  * every other action source identifies the person via hashed customer
- * information only (`HashedCapiUserData`).
+ * information only (`HashedCapiUserData`). `maxEventAgeDays` is the age
+ * window readiness, retry, import validation, the expiry sweep and the working
+ * table prune all read.
  */
 export const metaCapiActionSourcePolicy = {
   business_messaging: {
     usesMessagingIdentity: true,
     eventCatalog: "businessMessaging",
     allowsCustomEventNames: false,
+    maxEventAgeDays: DEFAULT_MAX_EVENT_AGE_DAYS,
   },
   email: {
     usesMessagingIdentity: false,
     eventCatalog: "pixel",
     allowsCustomEventNames: true,
+    maxEventAgeDays: DEFAULT_MAX_EVENT_AGE_DAYS,
   },
   phone_call: {
     usesMessagingIdentity: false,
     eventCatalog: "pixel",
     allowsCustomEventNames: true,
+    maxEventAgeDays: DEFAULT_MAX_EVENT_AGE_DAYS,
   },
   chat: {
     usesMessagingIdentity: false,
     eventCatalog: "pixel",
     allowsCustomEventNames: true,
+    maxEventAgeDays: DEFAULT_MAX_EVENT_AGE_DAYS,
   },
   physical_store: {
     usesMessagingIdentity: false,
     eventCatalog: "pixel",
     allowsCustomEventNames: true,
+    maxEventAgeDays: PHYSICAL_STORE_MAX_EVENT_AGE_DAYS,
   },
   system_generated: {
     usesMessagingIdentity: false,
     eventCatalog: "pixel",
     allowsCustomEventNames: true,
+    maxEventAgeDays: DEFAULT_MAX_EVENT_AGE_DAYS,
   },
   other: {
     usesMessagingIdentity: false,
     eventCatalog: "pixel",
     allowsCustomEventNames: true,
+    maxEventAgeDays: DEFAULT_MAX_EVENT_AGE_DAYS,
   },
 } satisfies Record<
   MetaCapiActionSource,
@@ -338,5 +392,6 @@ export const metaCapiActionSourcePolicy = {
     usesMessagingIdentity: boolean
     eventCatalog: MetaCapiEventCatalog
     allowsCustomEventNames: boolean
+    maxEventAgeDays: number
   }
 >

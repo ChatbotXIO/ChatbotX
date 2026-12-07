@@ -49,6 +49,27 @@ class WhatsappMessageTemplateService extends BaseService {
     })
   }
 
+  /** Labels (`name (language)`) for templates of the workspace by id; an id that is gone is absent. */
+  async listLabelsByIds(props: {
+    workspaceId: string
+    ids: string[]
+  }): Promise<{ id: string; name: string }[]> {
+    if (props.ids.length === 0) {
+      return []
+    }
+    const rows = await db.query.whatsappMessageTemplateModel.findMany({
+      where: {
+        id: { in: props.ids },
+        integrationWhatsapp: { workspaceId: props.workspaceId },
+      },
+      columns: { id: true, name: true, language: true },
+    })
+    return rows.map((row) => ({
+      id: row.id,
+      name: `${row.name} (${row.language})`,
+    }))
+  }
+
   /** One template of the workspace, or undefined. */
   findByIdForWorkspace(props: { id: string; workspaceId: string }) {
     return db.query.whatsappMessageTemplateModel.findFirst({

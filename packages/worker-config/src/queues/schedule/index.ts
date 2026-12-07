@@ -31,7 +31,6 @@ export const ScheduleJobData = {
   expireUnpaidOrders: "expireUnpaidOrders",
   syncUserQuota: "syncUserQuota",
   reconcileTenants: "reconcileTenants",
-  reconcileMac: "reconcileMac",
   maintainMacPartitions: "maintainMacPartitions",
   maintainLeaderboardPartitions: "maintainLeaderboardPartitions",
   maintainChannelPostMetricPartitions: "maintainChannelPostMetricPartitions",
@@ -59,6 +58,12 @@ export const ScheduleJobData = {
   googleAdsHousekeeping: "googleAdsHousekeeping",
   googleAdsSyncSetups: "googleAdsSyncSetups",
   metaCapiHousekeeping: "metaCapiHousekeeping",
+  // Conversions history: stat rollup, retention, the one-off history copy, and
+  // the stale pending Auto send redrive.
+  conversionStatsRollup: "conversionStatsRollup",
+  conversionHousekeeping: "conversionHousekeeping",
+  conversionHistoryBackfill: "conversionHistoryBackfill",
+  adsConversionPendingRedrive: "adsConversionPendingRedrive",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -345,11 +350,6 @@ export type ScheduleJobReconcileMetaCatalogSyncs = {
   data: Record<string, never>
 }
 
-export type ScheduleJobReconcileMac = {
-  type: typeof ScheduleJobData.reconcileMac
-  data: Record<string, never>
-}
-
 export type ScheduleJobMaintainMacPartitions = {
   type: typeof ScheduleJobData.maintainMacPartitions
   data: Record<string, never>
@@ -406,6 +406,26 @@ export type ScheduleJobGoogleAdsHousekeeping = {
 
 export type ScheduleJobMetaCapiHousekeeping = {
   type: typeof ScheduleJobData.metaCapiHousekeeping
+  data: Record<string, never>
+}
+
+export type ScheduleJobConversionStatsRollup = {
+  type: typeof ScheduleJobData.conversionStatsRollup
+  data: Record<string, never>
+}
+
+export type ScheduleJobConversionHousekeeping = {
+  type: typeof ScheduleJobData.conversionHousekeeping
+  data: Record<string, never>
+}
+
+export type ScheduleJobConversionHistoryBackfill = {
+  type: typeof ScheduleJobData.conversionHistoryBackfill
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsConversionPendingRedrive = {
+  type: typeof ScheduleJobData.adsConversionPendingRedrive
   data: Record<string, never>
 }
 
@@ -565,7 +585,6 @@ export type ScheduleJobData =
   | ScheduleJobExpireUnpaidOrders
   | ScheduleJobSyncUserQuota
   | ScheduleJobReconcileTenants
-  | ScheduleJobReconcileMac
   | ScheduleJobMaintainMacPartitions
   | ScheduleJobMaintainLeaderboardPartitions
   | ScheduleJobMaintainChannelPostMetricPartitions
@@ -592,6 +611,10 @@ export type ScheduleJobData =
   | ScheduleJobClearExpiredSupportAccess
   | ScheduleJobGoogleAdsHousekeeping
   | ScheduleJobMetaCapiHousekeeping
+  | ScheduleJobConversionStatsRollup
+  | ScheduleJobConversionHousekeeping
+  | ScheduleJobConversionHistoryBackfill
+  | ScheduleJobAdsConversionPendingRedrive
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens

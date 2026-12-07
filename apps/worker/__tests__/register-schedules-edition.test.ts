@@ -71,8 +71,35 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     googleAdsHousekeeping: "googleAdsHousekeeping",
     googleAdsSyncSetups: "googleAdsSyncSetups",
     metaCapiHousekeeping: "metaCapiHousekeeping",
+    conversionStatsRollup: "conversionStatsRollup",
+    conversionHousekeeping: "conversionHousekeeping",
+    conversionHistoryBackfill: "conversionHistoryBackfill",
+    adsConversionPendingRedrive: "adsConversionPendingRedrive",
   },
   scheduleQueue: new FakeQueue(),
+}))
+
+vi.mock("@chatbotx.io/business/ads-conversion/pending-redrive", () => ({
+  redriveStalePendingAdsConversionEvents: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/history-backfill", () => ({
+  runConversionHistoryBackfill: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/stats-housekeeping", () => ({
+  runConversionHousekeeping: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/stats-rollup", () => ({
+  rollupDirtyConversionDays: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/conversions/working-table-prune", () => ({
+  pruneConversionWorkingTables: vi.fn(),
+  pruneIdempotencyKeys: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/import", () => ({
+  importService: { recoverStalledConversionEventImports: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/meta-conversions/housekeeping", () => ({
+  sweepStrandedMetaCapiEvents: vi.fn(),
 }))
 
 vi.mock("../src/env", () => ({ env: envState }))
@@ -193,6 +220,21 @@ describe("registerSchedules — edition gating", () => {
     )
   })
 
+  test("the conversions jobs are registered", async () => {
+    envState.NEXT_PUBLIC_EDITION = "community"
+
+    await registerSchedules()
+
+    for (const name of [
+      "conversionStatsRollup",
+      "conversionHousekeeping",
+      "conversionHistoryBackfill",
+      "adsConversionPendingRedrive",
+    ]) {
+      expect(upsertedRepeatOptionsFor(name)).toBeDefined()
+    }
+  })
+
   test("google ads crons run every 10 minutes and daily at 03:30", async () => {
     envState.NEXT_PUBLIC_EDITION = "community"
 
@@ -253,6 +295,7 @@ describe("registerSchedules — every-minute cadence", () => {
     "finalizeBroadcasts",
     "finalizeMarketingMessages",
     "reconcileMetaCatalogSyncs",
+    "adsConversionPendingRedrive",
   ]
 
   const everyMinuteJobNames = () =>

@@ -8,7 +8,10 @@ const enqueueAttachMany = vi.fn()
 const emitTagApplied = vi.fn()
 const invalidateCacheByTags = vi.fn()
 const selectWhere = vi.fn()
-const enqueueTagAppliedEvaluationsBulk = vi.fn()
+const recordRuleOccurrences = vi.fn(async (..._args: unknown[]) => [])
+const enqueuePendingConversionEvents = vi.fn(
+  async (..._args: unknown[]) => undefined,
+)
 const contactInvalidate = vi.fn()
 
 const createSelectBuilder = () => {
@@ -20,6 +23,17 @@ const createSelectBuilder = () => {
   return builder
 }
 
+const insertChain = () => ({
+  values: (values: unknown) => {
+    insertValues(values)
+    return {
+      onConflictDoNothing: () => ({
+        returning: (...args: unknown[]) => insertReturning(...args),
+      }),
+    }
+  },
+})
+
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     query: {
@@ -27,17 +41,10 @@ vi.mock("@chatbotx.io/database/client", () => ({
         findMany: (...args: unknown[]) => findTags(...args),
       },
     },
-    insert: () => ({
-      values: (values: unknown) => {
-        insertValues(values)
-        return {
-          onConflictDoNothing: () => ({
-            returning: (...args: unknown[]) => insertReturning(...args),
-          }),
-        }
-      },
-    }),
+    insert: insertChain,
     select: () => createSelectBuilder(),
+    transaction: async (callback: (tx: unknown) => Promise<unknown>) =>
+      await callback({ insert: insertChain }),
   },
   and: (...args: unknown[]) => ({ and: args }),
   eq: (left: unknown, right: unknown) => ({ eq: [left, right] }),
@@ -77,8 +84,10 @@ vi.mock("@chatbotx.io/events", () => ({
 
 vi.mock("../src/ads-conversion/service", () => ({
   adsConversionService: {
-    enqueueTagAppliedEvaluationsBulk: (...args: unknown[]) =>
-      enqueueTagAppliedEvaluationsBulk(...args),
+    recordRuleOccurrences: (...args: unknown[]) =>
+      recordRuleOccurrences(...args),
+    enqueuePendingConversionEvents: (...args: unknown[]) =>
+      enqueuePendingConversionEvents(...args),
   },
 }))
 
@@ -120,7 +129,8 @@ describe("TagService.bulkAttachToContacts", () => {
     contactInvalidate.mockReset()
     selectWhere.mockReset()
     selectWhere.mockResolvedValue([])
-    enqueueTagAppliedEvaluationsBulk.mockReset()
+    recordRuleOccurrences.mockClear()
+    enqueuePendingConversionEvents.mockClear()
   })
 
   test("attaches only scoped contacts and syncs only newly inserted pairs", async () => {
@@ -165,11 +175,20 @@ describe("TagService.bulkAttachToContacts", () => {
         tagId: "tag-2",
       },
     ])
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledTimes(1)
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledWith({
+    // The occurrence is stored in the transaction of the link insert, for the
+    // newly inserted pair only, and its sends are queued once that committed.
+    expect(recordRuleOccurrences).toHaveBeenCalledTimes(1)
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
       workspaceId: "workspace-1",
-      pairs: [{ contactId: "contact-1", tagId: "tag-2" }],
+      subjects: [
+        expect.objectContaining({
+          contactId: "contact-1",
+          occurrence: { type: "tagApplied", tagId: "tag-2" },
+          occurrenceId: expect.any(String),
+        }),
+      ],
     })
+    expect(enqueuePendingConversionEvents).toHaveBeenCalledTimes(1)
     expect(invalidateCacheByTags).toHaveBeenCalledWith([
       "tags",
       "tags:workspace-1",
@@ -192,7 +211,7 @@ describe("TagService.bulkAttachToContacts", () => {
 
     expect(findManyByIds).not.toHaveBeenCalled()
     expect(insertValues).not.toHaveBeenCalled()
-    expect(enqueueTagAppliedEvaluationsBulk).not.toHaveBeenCalled()
+    expect(recordRuleOccurrences).not.toHaveBeenCalled()
     expect(result).toEqual({ attachedPairCount: 0 })
   })
 
@@ -223,9 +242,10 @@ describe("TagService.bulkAttachToContacts", () => {
         tagId: "tag-1",
       },
     ])
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledWith({
+    // Re-syncing an existing link is not a new occurrence: nothing was inserted.
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
       workspaceId: "workspace-1",
-      pairs: [{ contactId: "contact-1", tagId: "tag-1" }],
+      subjects: [],
     })
     expect(result).toEqual({ attachedPairCount: 0 })
   })
@@ -240,7 +260,8 @@ describe("TagService.attachToContact", () => {
     // attachToContact fires `emitTagApplied(...).catch(...)`, so the mock must
     // return a thenable rather than the default `undefined`.
     emitTagApplied.mockResolvedValue(undefined)
-    enqueueTagAppliedEvaluationsBulk.mockReset()
+    recordRuleOccurrences.mockClear()
+    enqueuePendingConversionEvents.mockClear()
   })
 
   test("threads contactInboxId into the tagApplied event when provided", async () => {

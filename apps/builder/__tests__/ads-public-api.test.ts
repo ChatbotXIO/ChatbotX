@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 // Mirrors `analytics-public-api.test.ts`: several ads business services are
@@ -57,6 +58,19 @@ const { workspaceTokenAuthAPIForScope, capturedProcedures } = vi.hoisted(() => {
 
 vi.mock("@/orpc", () => ({ workspaceTokenAuthAPIForScope }))
 
+const assertSendNotRateLimited = vi.fn()
+vi.mock("@/features/conversions/lib/rate-limit", () => ({
+  assertConversionEventsSendNotRateLimited: assertSendNotRateLimited,
+}))
+
+const getCtwaFunnel = vi.fn()
+const getCtwaFunnelTimeseries = vi.fn()
+const getCapiDeliverySummary = vi.fn()
+const listExportRows = vi.fn()
+const listAllChannelExportRows = vi.fn()
+const suggestRulesForDestination = vi.fn()
+const batchCreate = vi.fn()
+
 const adsConversionService = {
   list: vi.fn(),
   findOrFail: vi.fn(),
@@ -64,12 +78,28 @@ const adsConversionService = {
   update: vi.fn(),
   toggleEnabled: vi.fn(),
   remove: vi.fn(),
-  getCtwaFunnel: vi.fn(),
-  getCtwaFunnelTimeseries: vi.fn(),
-  getCapiDeliverySummary: vi.fn(),
-  listExportRows: vi.fn(),
-  listAllChannelExportRows: vi.fn(),
-  findWorkspaceEventOrFail: vi.fn(),
+  withDuplicateWarnings: vi.fn(async (rule: object) => ({
+    ...rule,
+    duplicateWarnings: [],
+  })),
+  createFromRequest: vi.fn(),
+  updateFromRequest: vi.fn(),
+  findWorkspaceEventForPublic: vi.fn(),
+}
+
+const testAdsConversionRule = vi.fn()
+const resolveRuleColumns = vi.fn(
+  async (input: { channel?: string }): Promise<Record<string, unknown>> => ({
+    channel: input.channel,
+  }),
+)
+
+class CapiTestEventError extends Error {
+  readonly reason: string
+  constructor(reason: string) {
+    super(reason)
+    this.reason = reason
+  }
 }
 
 const messagingAdCampaignService = {
@@ -111,8 +141,15 @@ const adsRetargetService = {
   startAudienceSync: vi.fn(),
 }
 
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUserAndTargetWorkspace: vi.fn(),
+}))
+
 vi.mock("@chatbotx.io/business", async () => {
   const { z } = await import("zod")
+  const { MetaConversionsRequestError } = await import(
+    "../../../packages/business/src/meta-conversions/errors"
+  )
   const startRetargetAudienceSyncShape = z.object({
     workspaceId: z.string(),
     segment: z.enum(["conversations", "leads", "purchases"]),
@@ -132,6 +169,22 @@ vi.mock("@chatbotx.io/business", async () => {
 
   return {
     adsConversionService,
+    batchCreate,
+    getCapiDeliverySummary,
+    getCtwaFunnel,
+    getCtwaFunnelTimeseries,
+    listAllChannelExportRows,
+    listExportRows,
+    suggestRulesForDestination,
+    testAdsConversionRule,
+    resolveRuleColumns,
+    conversionRuleStatSchema: z.object({}).passthrough(),
+    listRuleStats: vi.fn(),
+    withRuleDestinations: vi.fn(async (_workspaceId: string, rules: object[]) =>
+      rules.map((rule) => ({ ...rule, destination: null })),
+    ),
+    MetaConversionsRequestError,
+    CapiTestEventError,
     contactReferralEventService,
     adsAnalyticsService,
     adsRetargetService,
@@ -283,7 +336,10 @@ describe("GET /v1/ads/conversion-rules", () => {
     expect(adsConversionService.list).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
-    expect(result).toEqual({ data: [{ id: "r1" }], pageCount: 1 })
+    expect(result).toEqual({
+      data: [{ id: "r1", destination: null }],
+      pageCount: 1,
+    })
   })
 })
 
@@ -308,10 +364,11 @@ describe("GET /v1/ads/conversion-rules/{id}", () => {
 describe("PATCH /v1/ads/conversion-rules/{id}", () => {
   const procedure = findProcedure("PATCH", "/v1/ads/conversion-rules/{id}")
 
-  test("a lone `enabled` field toggles status without touching other fields", async () => {
-    adsConversionService.update.mockResolvedValueOnce({
+  test("a lone `enabled` field is saved through the shared update, scoped to the context's workspace", async () => {
+    adsConversionService.updateFromRequest.mockResolvedValueOnce({
       id: "r1",
       enabled: false,
+      duplicateWarnings: [],
     })
 
     const result = await procedure.handler?.({
@@ -319,12 +376,12 @@ describe("PATCH /v1/ads/conversion-rules/{id}", () => {
       input: { id: "r1", enabled: false },
     })
 
-    expect(adsConversionService.update).toHaveBeenCalledWith({
-      id: "r1",
-      enabled: false,
+    expect(adsConversionService.updateFromRequest).toHaveBeenCalledWith({
       workspaceId: "workspace-1",
+      editor: { kind: "api" },
+      request: { id: "r1", enabled: false },
     })
-    expect(result).toEqual({ id: "r1", enabled: false })
+    expect(result).toEqual({ id: "r1", enabled: false, duplicateWarnings: [] })
   })
 })
 
@@ -349,12 +406,12 @@ describe("PATCH /v1/ads/conversion-rules/{id}/status (deprecated alias)", () => 
       input: { id: "r1", enabled: true },
     })
 
-    expect(adsConversionService.toggleEnabled).toHaveBeenCalledWith({
-      id: "r1",
-      enabled: true,
-      workspaceId: "workspace-1",
-    })
-    expect(result).toEqual({ id: "r1", enabled: true })
+    expect(adsConversionService.toggleEnabled).toHaveBeenCalledWith(
+      { id: "r1", enabled: true, workspaceId: "workspace-1" },
+      undefined,
+      { kind: "api" },
+    )
+    expect(result).toEqual({ id: "r1", enabled: true, duplicateWarnings: [] })
   })
 })
 
@@ -362,15 +419,18 @@ describe("POST /v1/ads/conversion-rules", () => {
   const procedure = findProcedure("POST", "/v1/ads/conversion-rules")
 
   test("sources workspaceId from context, not input", async () => {
-    adsConversionService.create.mockResolvedValueOnce({ id: "r1" })
+    adsConversionService.createFromRequest.mockResolvedValueOnce({ id: "r1" })
 
     await procedure.handler?.({
       context: { workspace: { id: "workspace-1" } },
       input: { channel: "whatsapp", eventType: "lead", trigger: {} },
     })
 
-    expect(adsConversionService.create).toHaveBeenCalledWith(
-      expect.objectContaining({ workspaceId: "workspace-1" }),
+    expect(adsConversionService.createFromRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "workspace-1",
+        editor: { kind: "api" },
+      }),
     )
   })
 })
@@ -379,7 +439,7 @@ describe("GET /v1/ads/funnel", () => {
   const procedure = findProcedure("GET", "/v1/ads/funnel")
 
   test("sources workspaceId from context, not input", async () => {
-    adsConversionService.getCtwaFunnel.mockResolvedValueOnce({
+    getCtwaFunnel.mockResolvedValueOnce({
       totals: { conversations: 0, leads: 0, purchases: 0, revenue: 0 },
       perAd: [],
     })
@@ -389,7 +449,7 @@ describe("GET /v1/ads/funnel", () => {
       input: { since: new Date("2026-01-01"), until: new Date("2026-01-31") },
     })
 
-    expect(adsConversionService.getCtwaFunnel).toHaveBeenCalledWith(
+    expect(getCtwaFunnel).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
   })
@@ -399,7 +459,7 @@ describe("GET /v1/ads/conversions/export", () => {
   const procedure = findProcedure("GET", "/v1/ads/conversions/export")
 
   test("uses listExportRows when allChannels is not set, and sets nextAfterId only on a full page", async () => {
-    adsConversionService.listExportRows.mockResolvedValueOnce([
+    listExportRows.mockResolvedValueOnce([
       { id: "row-1", occurredAt: new Date() },
     ])
 
@@ -413,16 +473,16 @@ describe("GET /v1/ads/conversions/export", () => {
       },
     })
 
-    expect(adsConversionService.listExportRows).toHaveBeenCalledWith(
+    expect(listExportRows).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
-    expect(adsConversionService.listAllChannelExportRows).not.toHaveBeenCalled()
+    expect(listAllChannelExportRows).not.toHaveBeenCalled()
     // Short page (1 row < limit 500) -> no more pages.
     expect(result?.nextAfterId).toBeNull()
   })
 
   test("uses listAllChannelExportRows when allChannels is set", async () => {
-    adsConversionService.listAllChannelExportRows.mockResolvedValueOnce([])
+    listAllChannelExportRows.mockResolvedValueOnce([])
 
     await procedure.handler?.({
       context: { workspace: { id: "workspace-1" } },
@@ -435,10 +495,10 @@ describe("GET /v1/ads/conversions/export", () => {
       },
     })
 
-    expect(adsConversionService.listAllChannelExportRows).toHaveBeenCalledWith(
+    expect(listAllChannelExportRows).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "workspace-1" }),
     )
-    expect(adsConversionService.listExportRows).not.toHaveBeenCalled()
+    expect(listExportRows).not.toHaveBeenCalled()
   })
 })
 
@@ -482,25 +542,28 @@ describe("integrationIds on the public handlers", () => {
   })
 
   test.each([
-    ["GET", "/v1/ads/funnel", "getCtwaFunnel", adsConversionService],
+    ["GET", "/v1/ads/funnel", "getCtwaFunnel", getCtwaFunnel],
     [
       "GET",
       "/v1/ads/funnel/timeseries",
       "getCtwaFunnelTimeseries",
-      adsConversionService,
+      getCtwaFunnelTimeseries,
     ],
-    ["GET", "/v1/ads/analytics/overview", "getOverview", adsAnalyticsService],
+    [
+      "GET",
+      "/v1/ads/analytics/overview",
+      "getOverview",
+      adsAnalyticsService.getOverview,
+    ],
     [
       "GET",
       "/v1/ads/analytics/timeseries",
       "getTimeseries",
-      adsAnalyticsService,
+      adsAnalyticsService.getTimeseries,
     ],
-  ] as const)("%s %s forwards the list to %s with the context workspace", async (method, path, serviceMethod, service) => {
+  ] as const)("%s %s forwards the list to %s with the context workspace", async (method, path, _serviceMethod, service) => {
     const procedure = findProcedure(method, path)
-    ;(service as Record<string, ReturnType<typeof vi.fn>>)[
-      serviceMethod
-    ]?.mockResolvedValueOnce({ totals: {}, perAd: [] })
+    service.mockResolvedValueOnce({ totals: {}, perAd: [] })
 
     await procedure.handler?.({
       context: { workspace: { id: "workspace-1" } },
@@ -514,9 +577,7 @@ describe("integrationIds on the public handlers", () => {
       },
     })
 
-    expect(
-      (service as Record<string, ReturnType<typeof vi.fn>>)[serviceMethod],
-    ).toHaveBeenCalledWith(
+    expect(service).toHaveBeenCalledWith(
       expect.objectContaining({
         workspaceId: "workspace-1",
         channel: "messenger",
@@ -564,7 +625,7 @@ describe("GET /v1/ads/conversions/{id}", () => {
   const procedure = findProcedure("GET", "/v1/ads/conversions/{id}")
 
   test("sources workspaceId from context, not input", async () => {
-    adsConversionService.findWorkspaceEventOrFail.mockResolvedValueOnce({
+    adsConversionService.findWorkspaceEventForPublic.mockResolvedValueOnce({
       id: "evt-1",
     })
 
@@ -573,14 +634,16 @@ describe("GET /v1/ads/conversions/{id}", () => {
       input: { id: "evt-1" },
     })
 
-    expect(adsConversionService.findWorkspaceEventOrFail).toHaveBeenCalledWith({
+    expect(
+      adsConversionService.findWorkspaceEventForPublic,
+    ).toHaveBeenCalledWith({
       id: "evt-1",
       workspaceId: "workspace-1",
     })
   })
 
   test("a foreign-workspace id yields the service's not-found rejection, not the row", async () => {
-    adsConversionService.findWorkspaceEventOrFail.mockRejectedValueOnce(
+    adsConversionService.findWorkspaceEventForPublic.mockRejectedValueOnce(
       new Error("Ads conversion event not found"),
     )
 
@@ -590,5 +653,255 @@ describe("GET /v1/ads/conversions/{id}", () => {
         input: { id: "evt-owned-by-another-workspace" },
       }),
     ).rejects.toThrow("Ads conversion event not found")
+  })
+})
+
+describe("conversion rules: Conversions additions", () => {
+  const ctx = { workspace: { id: "workspace-1" } }
+  const warning = { kind: "sameRule", ruleId: "r2" }
+
+  test("create hands the request, with its destinationKey, to the shared service", async () => {
+    const procedure = findProcedure("POST", "/v1/ads/conversion-rules")
+    adsConversionService.createFromRequest.mockResolvedValueOnce({
+      id: "r1",
+      duplicateWarnings: [warning],
+    })
+    const input = {
+      destinationKey: "meta:messenger:9",
+      eventType: "lead",
+      trigger: { type: "contactReplied", firstReplyOnly: true },
+    }
+
+    const result = await procedure.handler?.({ context: ctx, input })
+
+    expect(adsConversionService.createFromRequest).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      editor: { kind: "api" },
+      request: input,
+    })
+    expect(result).toEqual({ id: "r1", duplicateWarnings: [warning] })
+  })
+
+  test("update passes the version it was read at through to the shared service", async () => {
+    const procedure = findProcedure("PATCH", "/v1/ads/conversion-rules/{id}")
+    const expectedUpdatedAt = new Date("2026-12-01T00:00:00.000Z")
+    adsConversionService.updateFromRequest.mockResolvedValueOnce({ id: "r1" })
+
+    await procedure.handler?.({
+      context: ctx,
+      input: { id: "r1", destinationKey: "k", expectedUpdatedAt },
+    })
+
+    expect(adsConversionService.updateFromRequest).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      editor: { kind: "api" },
+      request: { id: "r1", destinationKey: "k", expectedUpdatedAt },
+    })
+  })
+
+  test("the deprecated PUT behaves exactly like PATCH", async () => {
+    const put = findProcedure("PUT", "/v1/ads/conversion-rules/{id}")
+    adsConversionService.updateFromRequest.mockResolvedValueOnce({ id: "r1" })
+
+    const result = await put.handler?.({
+      context: ctx,
+      input: { id: "r1", enabled: true },
+    })
+
+    expect(adsConversionService.updateFromRequest).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      editor: { kind: "api" },
+      request: { id: "r1", enabled: true },
+    })
+    expect(result).toEqual({ id: "r1" })
+  })
+
+  test("suggestions are read for the destination of the token's workspace", async () => {
+    const procedure = findProcedure(
+      "GET",
+      "/v1/ads/conversion-rules/suggestions",
+    )
+    suggestRulesForDestination.mockResolvedValueOnce([])
+
+    const result = await procedure.handler?.({
+      context: ctx,
+      input: { destinationKey: "meta:messenger:9" },
+    })
+
+    expect(suggestRulesForDestination).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      destinationKey: "meta:messenger:9",
+    })
+    expect(result).toEqual({ data: [] })
+  })
+
+  test("batch create answers one result per destination, stamped as an API caller", async () => {
+    const procedure = findProcedure("POST", "/v1/ads/conversion-rules/batch")
+    const results = [
+      { destinationKey: "a", status: "created", ruleId: "1" },
+      {
+        destinationKey: "b",
+        status: "rejected",
+        error: { code: "destinationNotFound", message: "x" },
+      },
+    ]
+    batchCreate.mockResolvedValueOnce(results)
+    const rule = {
+      eventType: "lead",
+      trigger: { type: "contactReplied", firstReplyOnly: true },
+    }
+
+    const result = await procedure.handler?.({
+      context: ctx,
+      input: { rule, destinationKeys: ["a", "b"] },
+    })
+
+    expect(batchCreate).toHaveBeenCalledWith(
+      { rule, destinationKeys: ["a", "b"], workspaceId: "workspace-1" },
+      { kind: "api" },
+    )
+    expect(result).toEqual({ results })
+  })
+
+  test("a rule test sends with this request's code and contact; the contact id comes back", async () => {
+    const procedure = findProcedure(
+      "POST",
+      "/v1/ads/conversion-rules/{id}/test",
+    )
+    testAdsConversionRule.mockResolvedValueOnce({ contactId: "55" })
+
+    const result = await procedure.handler?.({
+      context: ctx,
+      input: { id: "r1", testEventCode: "TEST1", contact: "email:a@b.co" },
+    })
+
+    expect(testAdsConversionRule).toHaveBeenCalledWith({
+      id: "r1",
+      testEventCode: "TEST1",
+      contact: "email:a@b.co",
+      workspaceId: "workspace-1",
+    })
+    expect(result).toEqual({ success: true, contactId: "55" })
+  })
+
+  test("a rule test past the send bucket is refused before it reaches Meta", async () => {
+    const procedure = findProcedure(
+      "POST",
+      "/v1/ads/conversion-rules/{id}/test",
+    )
+    const resHeaders = new Headers()
+    testAdsConversionRule.mockResolvedValueOnce({ contactId: "55" })
+    await procedure.handler?.({
+      context: { ...ctx, resHeaders },
+      input: { id: "r1", testEventCode: "T", contact: "id:1" },
+    })
+    expect(assertSendNotRateLimited).toHaveBeenCalledWith(
+      "workspace-1",
+      resHeaders,
+    )
+    testAdsConversionRule.mockClear()
+
+    assertSendNotRateLimited.mockRejectedValueOnce(
+      new ChatbotXException("Too many requests", "tooManyRequests", 429),
+    )
+    await expect(
+      procedure.handler?.({
+        context: ctx,
+        input: { id: "r1", testEventCode: "T", contact: "id:1" },
+      }),
+    ).rejects.toMatchObject({
+      code: "tooManyRequests",
+      httpStatusCode: 429,
+    })
+    expect(testAdsConversionRule).not.toHaveBeenCalled()
+  })
+
+  test("a rule test with no usable customer is sampleCustomerRequired", async () => {
+    const procedure = findProcedure(
+      "POST",
+      "/v1/ads/conversion-rules/{id}/test",
+    )
+    testAdsConversionRule.mockRejectedValueOnce(
+      new CapiTestEventError("sampleCustomerRequired"),
+    )
+
+    await expect(
+      procedure.handler?.({
+        context: ctx,
+        input: { id: "r1", testEventCode: "T", contact: "id:1" },
+      }),
+    ).rejects.toMatchObject({ code: "sampleCustomerRequired" })
+  })
+})
+
+describe("conversion rules: request schemas", () => {
+  test("destinationKey cannot be combined with a channel or an integration id", async () => {
+    const { createAdsConversionRulePublicRequest: schema } = await import(
+      "@/features/ads/schema/public"
+    )
+    const base = {
+      eventType: "lead",
+      trigger: { type: "contactReplied", firstReplyOnly: true },
+    }
+    expect(schema.safeParse({ ...base, destinationKey: "k" }).success).toBe(
+      true,
+    )
+    expect(
+      schema.safeParse({
+        ...base,
+        channel: "whatsapp",
+        integrationWhatsappId: "1",
+      }).success,
+    ).toBe(true)
+    expect(
+      schema.safeParse({ ...base, destinationKey: "k", channel: "whatsapp" })
+        .success,
+    ).toBe(false)
+    expect(
+      schema.safeParse({
+        ...base,
+        destinationKey: "k",
+        integrationMessengerId: "1",
+      }).success,
+    ).toBe(false)
+  })
+
+  test("the new triggers, the order-status events and the value fields are accepted", async () => {
+    const { createAdsConversionRulePublicRequest: schema } = await import(
+      "@/features/ads/schema/public"
+    )
+    expect(
+      schema.safeParse({
+        destinationKey: "k",
+        eventType: "purchase",
+        trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+        valueSource: "orderTotal",
+      }).success,
+    ).toBe(true)
+    expect(
+      schema.safeParse({
+        destinationKey: "k",
+        eventType: "lead",
+        trigger: { type: "contactInfoProvided", fields: ["phone"] },
+      }).success,
+    ).toBe(true)
+  })
+
+  test("a batch takes at most 50 destinations", async () => {
+    const { batchCreateAdsConversionRulesPublicRequest: schema } = await import(
+      "@/features/ads/schema/public"
+    )
+    const rule = {
+      eventType: "lead",
+      trigger: { type: "contactReplied", firstReplyOnly: true },
+    }
+    const keys = (n: number) => Array.from({ length: n }, (_, i) => `k${i}`)
+    expect(schema.safeParse({ rule, destinationKeys: keys(50) }).success).toBe(
+      true,
+    )
+    expect(schema.safeParse({ rule, destinationKeys: keys(51) }).success).toBe(
+      false,
+    )
+    expect(schema.safeParse({ rule, destinationKeys: [] }).success).toBe(false)
   })
 })

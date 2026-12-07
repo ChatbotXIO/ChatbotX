@@ -1,8 +1,86 @@
+import {
+  type WorkspaceMemberPermissions,
+  workspaceMemberPermissionsSchema,
+} from "@chatbotx.io/database/partials"
 import { describe, expect, test } from "vitest"
 import {
   hasContactsAccess,
+  hasConversionsReadAccess,
+  hasFolderTypeAccess,
   hasWorkspacePermission,
 } from "../src/workspace-member/permissions"
+
+const SECTION_KEYS = ["triggers", "webhooks", "conversions"] as const
+
+// The jsonb a member stored before the three section keys existed.
+const LEGACY_PERMISSIONS = {
+  superAdmin: false,
+  analytics: true,
+  flows: false,
+  contacts: true,
+  onlyAssignedContacts: false,
+  emailAndPhone: false,
+  broadcast: false,
+  ecommerce: false,
+}
+
+describe("section permission keys (triggers / webhooks / conversions)", () => {
+  test("a legacy stored row parses with every new key off", () => {
+    const parsed = workspaceMemberPermissionsSchema.parse(LEGACY_PERMISSIONS)
+
+    for (const key of SECTION_KEYS) {
+      expect(parsed[key]).toBe(false)
+    }
+    expect(parsed.analytics).toBe(true)
+  })
+
+  test.each(SECTION_KEYS)("%s needs its own key or superAdmin", (key) => {
+    const legacy = workspaceMemberPermissionsSchema.parse(LEGACY_PERMISSIONS)
+
+    expect(hasWorkspacePermission(legacy, key)).toBe(false)
+    expect(hasWorkspacePermission({ ...legacy, [key]: true }, key)).toBe(true)
+    expect(hasWorkspacePermission({ ...legacy, superAdmin: true }, key)).toBe(
+      true,
+    )
+  })
+
+  test("one section key does not grant another", () => {
+    const triggersOnly: Partial<WorkspaceMemberPermissions> = {
+      triggers: true,
+    }
+
+    expect(hasWorkspacePermission(triggersOnly, "webhooks")).toBe(false)
+    expect(hasWorkspacePermission(triggersOnly, "conversions")).toBe(false)
+  })
+})
+
+describe("hasConversionsReadAccess", () => {
+  test.each([
+    ["analytics", { analytics: true }, true],
+    ["conversions", { conversions: true }, true],
+    ["superAdmin", { superAdmin: true }, true],
+    ["triggers and webhooks only", { triggers: true, webhooks: true }, false],
+    ["contacts only", { contacts: true }, false],
+    ["no keys", {}, false],
+  ])("%s -> %s", (_label, permissions, expected) => {
+    expect(hasConversionsReadAccess(permissions)).toBe(expected)
+  })
+})
+
+describe("hasFolderTypeAccess", () => {
+  test("trigger and webhook folders follow their own key", () => {
+    expect(hasFolderTypeAccess({ triggers: true }, "trigger")).toBe(true)
+    expect(hasFolderTypeAccess({ webhooks: true }, "trigger")).toBe(false)
+    expect(hasFolderTypeAccess({ webhooks: true }, "webhook")).toBe(true)
+    expect(hasFolderTypeAccess({ triggers: true }, "webhook")).toBe(false)
+    expect(hasFolderTypeAccess({ superAdmin: true }, "webhook")).toBe(true)
+  })
+
+  test("other folder types keep their workspace-member-only access", () => {
+    expect(hasFolderTypeAccess({}, "tag")).toBe(true)
+    expect(hasFolderTypeAccess({}, "flow")).toBe(true)
+  })
+})
 
 describe("hasWorkspacePermission (moved from apps/builder)", () => {
   test("superAdmin bypasses any specific flag", () => {

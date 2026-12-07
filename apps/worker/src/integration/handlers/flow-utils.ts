@@ -59,6 +59,8 @@ export type ExecuteMultipleStepsProps = {
    * steps pass it on so voice listens for the answer while they are spoken.
    */
   precedesStepQuestion?: boolean
+  /** When the job running these steps was due (`jobScheduledAt`); never part of a payload. */
+  scheduledAt?: Date
 }
 
 export type ExecuteStepProps<T> = Omit<ExecuteMultipleStepsProps, "steps"> & {

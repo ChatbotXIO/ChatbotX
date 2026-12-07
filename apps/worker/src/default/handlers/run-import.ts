@@ -1,22 +1,22 @@
 import { importService } from "@chatbotx.io/business/import"
-import { importFormats, importTypes } from "@chatbotx.io/database/partials"
+import { importTypes } from "@chatbotx.io/database/partials"
 import type { JobRunImport } from "@chatbotx.io/worker-config"
 import { logger } from "../../lib/logger"
-import { type ImportRow, importHandlers, runImportPipeline } from "./imports"
+import {
+  importHandlers,
+  resolveRunnableImport,
+  runImportPipeline,
+} from "./imports"
 import { runFlowImport } from "./imports/flow-import"
 
 export const runImport = async (data: JobRunImport["data"]): Promise<void> => {
+  // Owns this run of the import: a type that claims its runs fences every write by it.
+  const claimToken = crypto.randomUUID()
   const row = await importService.findForWorker(data.importId)
   if (!row) {
     logger.warn(`Import row not found: ${data.importId}`)
     return
   }
-  if (!row.file) {
-    logger.warn(`Import ${row.id} has no associated file`)
-    await importService.fail(row.id, "Associated file not found")
-    return
-  }
-
   const parsedType = importTypes.safeParse(row.type)
   if (!parsedType.success) {
     logger.warn(`Unknown import type: ${row.type}`)
@@ -24,35 +24,37 @@ export const runImport = async (data: JobRunImport["data"]): Promise<void> => {
     return
   }
 
-  const parsedFormat = importFormats.safeParse(row.format)
-  if (!parsedFormat.success) {
-    logger.warn(`Unknown import format: ${row.format}`)
-    await importService.fail(row.id, `Unknown import format: ${row.format}`)
-    return
-  }
-
-  const importRow: ImportRow = {
-    ...row,
-    file: row.file,
-    format: parsedFormat.data,
-  }
   const importType = parsedType.data
 
   try {
     switch (importType) {
       case "contacts":
-        await runImportPipeline(importRow, importHandlers.contacts)
+        await runImportPipeline(row, importHandlers.contacts, claimToken)
         break
       case "coupons":
-        await runImportPipeline(importRow, importHandlers.coupons)
+        await runImportPipeline(row, importHandlers.coupons, claimToken)
         break
       case "products":
-        await runImportPipeline(importRow, importHandlers.products)
+        await runImportPipeline(row, importHandlers.products, claimToken)
         break
-      case "flow":
+      case "flow": {
         // A flow export is a single JSON document, not row data, so it
         // bypasses the row-oriented runImportPipeline entirely.
-        await runFlowImport(importRow)
+        const runnable = resolveRunnableImport(row)
+        if (!runnable.ok) {
+          logger.warn(`Import ${row.id} cannot run: ${runnable.reason}`)
+          await importService.fail(row.id, runnable.reason)
+          break
+        }
+        await runFlowImport(runnable.row)
+        break
+      }
+      case "conversionEvents":
+        await runImportPipeline(
+          row,
+          importHandlers.conversionEvents,
+          claimToken,
+        )
         break
       default: {
         const exhaustiveType: never = importType
@@ -62,6 +64,10 @@ export const runImport = async (data: JobRunImport["data"]): Promise<void> => {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error"
     logger.error(error, `Import ${row.id} fatal error`)
-    await importService.fail(row.id, message)
+    if (importType === importTypes.enum.conversionEvents) {
+      await importService.failConversionEventRun(row.id, message, claimToken)
+    } else {
+      await importService.fail(row.id, message)
+    }
   }
 }

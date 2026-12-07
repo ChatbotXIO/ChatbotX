@@ -2,11 +2,6 @@
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@chatbotx.io/ui/components/ui/avatar"
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -17,10 +12,8 @@ import { useMemo } from "react"
 import { PROVIDER_LABELS } from "@/features/social-accounts/lib/connections"
 import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { useWorkspaceId } from "@/hooks/routing"
-import {
-  INBOX_ICON_CONFIG,
-  InboxIcon,
-} from "../../inboxes/components/inbox-icon"
+import { INBOX_ICON_CONFIG } from "../../inboxes/components/inbox-icon"
+import { InboxPageAvatar } from "../../inboxes/components/inbox-page-avatar"
 import { useInboxAvatars } from "../../inboxes/hooks/use-inbox-avatars"
 import type { InboxAvatarResource } from "../../inboxes/schema/action"
 import type { ListConversationItemResource } from "../schema/resource"
@@ -76,38 +69,6 @@ const latestOf = (
   return millis.length > 0 ? new Date(Math.max(...millis)) : null
 }
 
-/**
- * The page picture, as the Posts pickers show it, with the channel's brand
- * mark in the corner like the conversation list. A channel without a page
- * picture (WhatsApp, Telegram, Zalo…) shows its brand mark instead.
- */
-function PageAvatar({
-  avatar,
-  channel,
-}: {
-  avatar: string | null
-  channel: ChannelType
-}) {
-  return (
-    <span className="relative inline-flex shrink-0">
-      <Avatar className="size-6">
-        {avatar ? <AvatarImage alt="" src={avatar} /> : null}
-        <AvatarFallback className="bg-muted">
-          <InboxIcon channel={channel} showLabel={false} size="small" />
-        </AvatarFallback>
-      </Avatar>
-      <span className="absolute -end-0.5 -bottom-0.5 rounded-full bg-background p-px">
-        <InboxIcon
-          channel={channel}
-          iconClassName="size-2.5"
-          showLabel={false}
-          size="small"
-        />
-      </span>
-    </span>
-  )
-}
-
 const WEB_URL = /^https?:\/\//i
 
 /** The page link is built by the server; still, only a web address opens. */
@@ -136,7 +97,7 @@ function PageChip({
   )
   const content = (
     <>
-      <PageAvatar avatar={page?.avatar ?? null} channel={channel} />
+      <InboxPageAvatar avatar={page?.avatar ?? null} channel={channel} />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate text-[0.6875rem] text-muted-foreground">
           {channelLabel}

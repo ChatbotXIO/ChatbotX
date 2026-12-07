@@ -71,7 +71,10 @@ describe("runWaitResume", () => {
         flowVersionId: "flow-version-1",
         nodeId: "next-node",
       },
-      { flowExecutionKey: undefined },
+      {
+        flowExecutionKey: undefined,
+        scheduledAt: new Date("2026-07-16T00:01:00.000Z"),
+      },
     )
   })
 
@@ -95,7 +98,10 @@ describe("runWaitResume", () => {
           contactInboxId: "contact-inbox-1",
         },
       }),
-      { flowExecutionKey: undefined },
+      {
+        flowExecutionKey: undefined,
+        scheduledAt: new Date("2026-07-16T00:01:00.000Z"),
+      },
     )
   })
 
@@ -111,7 +117,10 @@ describe("runWaitResume", () => {
       expect.objectContaining({
         appointmentId: "appointment-1",
       }),
-      { flowExecutionKey: undefined },
+      {
+        flowExecutionKey: undefined,
+        scheduledAt: new Date("2026-07-16T00:01:00.000Z"),
+      },
     )
   })
 
@@ -134,6 +143,20 @@ describe("runWaitResume", () => {
     expect(smartDelayService.requeueClaimedRun).toHaveBeenCalledWith({
       id: "smart-delay-1",
     })
+  })
+
+  test("a retry after UTC midnight resumes with the wait's due time, so its day does not change", async () => {
+    runFlowNode.mockRejectedValueOnce(new Error("boom"))
+    await expect(
+      runWaitResume({ smartDelayId: "smart-delay-1" }),
+    ).rejects.toThrow("boom")
+    vi.setSystemTime(new Date("2026-07-17T00:00:30.000Z"))
+    await runWaitResume({ smartDelayId: "smart-delay-1" })
+
+    expect(runFlowNode.mock.calls.map((call) => call[1].scheduledAt)).toEqual([
+      waitRow.triggerAt,
+      waitRow.triggerAt,
+    ])
   })
 
   test("does not touch rows scheduled for the future", async () => {

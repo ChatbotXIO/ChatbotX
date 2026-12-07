@@ -13,6 +13,7 @@ import {
 import type { Job } from "bullmq"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
+import { jobScheduledAt } from "../lib/job-scheduled-at"
 import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
@@ -87,6 +88,7 @@ function startTriggerWorker() {
                         occurrenceId: job.id
                           ? `${job.id}:${job.timestamp}`
                           : undefined,
+                        scheduledAt: jobScheduledAt(job),
                       }),
                     ),
                   ),

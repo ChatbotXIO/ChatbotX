@@ -165,7 +165,8 @@
     "editSchedule": "Redigera schema"
   },
   "errors": {
-    "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta."
+    "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta.",
+    "permissionRequired": "Du har inte behörighet att göra detta."
   },
   "activeCampaign": {
     "automations": {
@@ -2264,80 +2265,6 @@
         "cta": "Anslut WhatsApp-konto"
       }
     },
-    "conversionEvents": {
-      "title": "Konverteringshändelser",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Hantera annonskonton",
-      "export": "Exportera",
-      "selectAll": "Markera alla",
-      "whatsappAsset": "WhatsApp-tillgång",
-      "selectWhatsappAsset": "Välj WhatsApp-tillgång",
-      "selectIntegration": "Integration",
-      "selectIntegrationPlaceholder": "Välj integration",
-      "noIntegrationsConnected": "Inga anslutna integrationer för denna kanal ännu.",
-      "connectIntegration": "Anslut en kanal",
-      "templates": "Mallar",
-      "selectTemplates": "Välj mallar",
-      "noTemplates": "Inga godkända mallar hittades.",
-      "existingRules": "Befintliga regler",
-      "noRules": "Inga konverteringsregler för denna WhatsApp-tillgång ännu.",
-      "noRulesGeneric": "Inga konverteringsregler för denna integration ännu.",
-      "toggleRule": "Aktivera eller inaktivera regel",
-      "deleteRule": "Ta bort regel",
-      "qualifyingTemplateMessageSent": "Kvalificerande mallmeddelande skickas",
-      "qualifyingFirstReply": "Kontakten skickar sitt första meddelande",
-      "qualifyingAnyReply": "Kontakten skickar ett meddelande",
-      "when": "När",
-      "whenOptions": {
-        "templateSent": "Kvalificerande mallmeddelande skickas",
-        "tagApplied": "Kontakten taggas",
-        "keywordMatched": "Kontaktens meddelande matchar en nyckelordsregel",
-        "contactReplied": "Kontakten skickar ett meddelande"
-      },
-      "tags": "Taggar",
-      "selectTags": "Välj taggar",
-      "noTags": "Inga taggar hittades.",
-      "untitledKeywordRule": "(namnlös nyckelordsregel)",
-      "keywordRules": "Nyckelordsregler",
-      "selectKeywordRules": "Välj nyckelordsregler",
-      "noKeywordRules": "Inga inkommande nyckelordsregler hittades.",
-      "replyOptions": "Svarsalternativ",
-      "firstReplyOnly": "Endast det första meddelandet",
-      "dedupeNote": "Högst 1 händelse per dag per konversation per regel.",
-      "dealWon": "Affär vunnen",
-      "eventTypeLead": "Lead",
-      "eventTypePurchase": "Köp",
-      "messages": {
-        "ruleSaved": "Konverteringsregel sparad",
-        "ruleUpdated": "Konverteringsregel uppdaterad",
-        "ruleDeleted": "Konverteringsregel borttagen"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Sida 1",
-        "page2": "Sida 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Spåra kvalificerade leads",
-        "question": "Vid vilken punkt i konversationen vill du kvalificera en kontakt som lead?",
-        "when": "När",
-        "then": "Markera då CTWA-lead som",
-        "thenGeneric": "Markera då lead som"
-      },
-      "trackPurchases": {
-        "title": "Spåra köp",
-        "question": "Vilken mall bekräftar ett köp?",
-        "when": "När",
-        "then": "Då",
-        "noValueNote": "Ett regelbaserat köp registrerar en köpkonvertering utan ordervärde – det räknas mot köp men bidrar med 0 till intäkterna. Ordervärde registreras endast av Metas automatiska händelser.",
-        "questionGeneric": "Vid vilken punkt i konversationen vill du registrera ett köp?"
-      }
-    },
     "analytics": {
       "title": "Annonsanalys",
       "funnelOverview": "Tratt-översikt",
@@ -2424,6 +2351,27 @@
         "channel": "Kanal"
       },
       "empty": "Inga data ännu. Anslut ett annonskonto och börja spåra konverteringar."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integration",
+      "templates": "Mallar",
+      "selectTemplates": "Välj mallar",
+      "noTemplates": "Inga godkända mallar hittades.",
+      "tags": "Taggar",
+      "selectTags": "Välj taggar",
+      "noTags": "Inga taggar hittades.",
+      "keywordRules": "Nyckelordsregler",
+      "selectKeywordRules": "Välj nyckelordsregler",
+      "noKeywordRules": "Inga inkommande nyckelordsregler hittades.",
+      "replyOptions": "Svarsalternativ",
+      "firstReplyOnly": "Endast det första meddelandet",
+      "dedupeNote": "Högst 1 händelse per dag per konversation per regel."
     }
   },
   "facebookCommentAutomation": {
@@ -3127,6 +3075,7 @@
       },
       "label": "Import",
       "unableToReadHeaders": "Det gick inte att läsa importrubrikerna.",
+      "tooManyRows": "Filen har fler än {rows} rader.",
       "unsupportedFileType": "Den här filtypen stöds inte.",
       "uploadError": "Filen kunde inte laddas upp.",
       "uploading": "Laddar upp…"
@@ -3555,7 +3504,13 @@
       "flows": "Flöden",
       "label": "Behörigheter",
       "onlyAssignedContacts": "Endast tilldelade kontakter",
-      "superAdmin": "Superadministratör"
+      "superAdmin": "Superadministratör",
+      "triggers": "Utlösare",
+      "webhooks": "Webhookar",
+      "conversions": "Conversions",
+      "triggersDescription": "Skapa, redigera och ta bort utlösare.",
+      "webhooksDescription": "Skapa, redigera och ta bort webhookar.",
+      "conversionsDescription": "Skicka, importera och automatisera konverteringar. Medlemmar med Analys kan se dem."
     },
     "persistentMenu": {
       "description": "De beständiga menyerna används för att inleda en konversation med en användare.",
@@ -6990,6 +6945,801 @@
     "title": "Import",
     "upload": "Ladda upp en .csv- eller .xlsx-fil"
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Konverteringshändelser",
+      "eventId": "Händelse-ID",
+      "eventName": "Händelse",
+      "eventTime": "Tidpunkt för händelsen",
+      "psid": "PSID",
+      "phone": "Telefon",
+      "email": "E-post",
+      "orderId": "Order-ID",
+      "orderNumber": "Butikens ordernummer",
+      "value": "Värde",
+      "currency": "Valuta"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Lägg till mål",
+      "addEmpty": "Alla mål är redan anslutna.",
+      "autoSendValue": "{enabled} av {total} på",
+      "chips": {
+        "all": "Alla"
+      },
+      "clearFilters": "Rensa filter",
+      "columns": {
+        "adCustomers": "Annonskunder (30 dagar)",
+        "destination": "Mål",
+        "failed": "Misslyckade",
+        "lastSent": "Senast skickad",
+        "sent": "Skickade"
+      },
+      "empty": {
+        "cta": "Anslut en kanal",
+        "description": "Anslut Messenger, Instagram eller WhatsApp för att rapportera annonskonverteringar.",
+        "title": "Inga mål ännu"
+      },
+      "filteredEmpty": "Inga mål matchar filtren",
+      "openGoogleSettings": "Öppna Google Ads-inställningar",
+      "readyHelp": "”Rapporterar” betyder att minst en händelse har skickats de senaste 30 dagarna.",
+      "search": "Sök mål",
+      "filterLabel": "Filtrera mål efter status",
+      "noRules": "Inga regler",
+      "actions": {
+        "menu": "Åtgärder för {name}",
+        "edit": "Redigera anslutning",
+        "addRule": "Lägg till sändningsregel",
+        "continueSetup": "Fortsätt konfigurationen"
+      },
+      "addRule": "Lägg till regel",
+      "suggestion": "Förslag:"
+    },
+    "disabled": {
+      "expired": "Din provperiod har gått ut. Uppgradera för att använda detta.",
+      "noPermission": "Du har inte behörighet att göra detta.",
+      "superAdminRequired": "Bara en arbetsytans administratör kan göra detta.",
+      "limitedContacts": "Import kräver åtkomst till alla kontakter."
+    },
+    "disconnect": {
+      "description": "Stoppar all sändning, även automatisk sändning. Din historik, dina regler och Meta-datasetet sparas."
+    },
+    "drawer": {
+      "failed": "Misslyckade",
+      "lastSent": "Senaste händelse skickades {when}",
+      "neverSent": "Ingen händelse skickad ännu",
+      "sent": "Skickade",
+      "stepStatus": {
+        "actionNeeded": "Åtgärd krävs",
+        "blocked": "Väntar på ett tidigare steg",
+        "done": "Klart",
+        "waiting": "Väntar",
+        "recommended": "Rekommenderas"
+      },
+      "technical": {
+        "customTitle": "Använd mitt eget dataset-ID och token",
+        "dataset": "Dataset-ID",
+        "method": "Ansluten med",
+        "methodChannelLogin": "Kanalens egen inloggning",
+        "methodDedicatedToken": "En token sparad för Conversions",
+        "lastEdited": "Senast ändrad",
+        "editorApi": "API",
+        "datasetSave": "Använd detta dataset",
+        "datasetSaved": "Datasetet uppdaterades.",
+        "datasetTitle": "Använd ett annat dataset-ID",
+        "datasetWarning": "Framtida händelser levereras till detta dataset.",
+        "title": "Tekniska detaljer",
+        "methodFacebookLogin": "Facebook-inloggning för Conversions",
+        "methodCustomDataset": "Ditt eget dataset-ID och åtkomsttoken"
+      }
+    },
+    "error": {
+      "actionFailed": "Något gick fel. Försök igen.",
+      "loadFailed": "Det gick inte att ladda."
+    },
+    "event": {
+      "custom": "Anpassad händelse",
+      "googleConversion": "Google Ads-konvertering"
+    },
+    "fix": {
+      "addRule": "Lägg till en regel",
+      "notifyAdmin": "Fråga en administratör",
+      "reconnect": "Anslut igen",
+      "retryConnect": "Försök igen",
+      "sendTest": "Skicka ett test",
+      "turnOffTestMode": "Stäng av testläge",
+      "viewEvents": "Visa fel"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Messenger-sida",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Inte tillgängligt för den här inloggningstypen",
+      "connectFailed": "Anslutningen misslyckades",
+      "highFailureRate": "Många händelser misslyckas",
+      "neverTested": "Inte testad ännu",
+      "noSendingSource": "Lägg till en sändningsregel",
+      "reconnect": "Måste anslutas igen",
+      "testFailed": "Senaste testet misslyckades",
+      "testModeOn": "Testläge på",
+      "whatsappNotConfigured": "Inte tillgängligt ännu"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# annonskund den här veckan} other {# annonskunder den här veckan}}"
+      },
+      "empty": {
+        "connect": "Anslut ett mål",
+        "description": "Rapportera köp och leads från dina chattar så att dina annonser hittar liknande kunder.",
+        "title": "Rapportera dina resultat till Meta"
+      },
+      "filters": {
+        "days": "{count} dagar",
+        "destinationCount": "{count, plural, one {# mål} other {# mål}}",
+        "destinationLimit": "Upp till {count} mål.",
+        "platform": "Plattform",
+        "platformAll": "Alla plattformar",
+        "platformMeta": "Meta",
+        "range": "Period"
+      },
+      "results": {
+        "byEvent": "Per händelse",
+        "bySource": "Per källa",
+        "daily": "Skickade och misslyckade per dag",
+        "failed": "Misslyckade",
+        "leads": "Leads",
+        "noEvents": "Inga händelser under den här perioden.",
+        "partial": "Vissa siffror saknas",
+        "purchases": "Köp",
+        "sent": "Skickade",
+        "title": "Resultat",
+        "value": "Värde",
+        "vsPrevious": "Jämfört med föregående period"
+      },
+      "strip": {
+        "summary": "{ready} av {total} mål rapporterar",
+        "title": "Målens status"
+      },
+      "viewAll": "Visa alla ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# annonskund} other {# annonskunder}}",
+        "description": "Dessa har kunder från annonser men är inte anslutna ännu.",
+        "title": "Värda att ansluta",
+        "viewAll": "Visa alla"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "Senaste anslutningsförsöket misslyckades. Försök igen.",
+      "highFailureRate": "Många händelser misslyckades de senaste 24 timmarna.",
+      "reconnect": "Meta-behörigheten har gått ut. Anslut igen för att fortsätta skicka.",
+      "testFailed": "Senaste testsändningen misslyckades.",
+      "testModeOn": "Testläget är på. Meta använder fortfarande dessa händelser. Stäng av det efter testet."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "e-postadress",
+        "phone": "telefonnummer"
+      },
+      "orderStatus": {
+        "newOrder": "ny",
+        "orderAccepted": "accepterad",
+        "orderCancelled": "avbruten",
+        "orderConcluded": "slutförd",
+        "orderPaid": "betald",
+        "orderRefunded": "återbetald",
+        "orderShipped": "skickad",
+        "orderUnpaid": "obetald"
+      },
+      "sentence": "När {when} → skicka {event}",
+      "valueOrderTotal": "ordersumma",
+      "when": {
+        "anyReply": "kunden skickar ett meddelande",
+        "contactInfo": "kunden lämnar sin {fields}",
+        "firstReply": "kunden skickar sitt första meddelande",
+        "orderStatus": "en order blir {statuses}",
+        "tagApplied": "en kontakt får en tagg",
+        "keywordMatched": "en kontakts meddelande matchar en nyckelordsregel",
+        "templateSent": "ett mallmeddelande skickas"
+      },
+      "saved": "Regeln har sparats",
+      "warnings": "Sparad. {count, plural, one {# annan regel eller utlösare rapporterar} other {# andra regler eller utlösare rapporterar}} samma händelse, så konverteringar kan skickas två gånger.",
+      "dialog": {
+        "createTitle": "Lägg till regel för automatisk sändning",
+        "editTitle": "Redigera regel för automatisk sändning",
+        "done": "Klar"
+      },
+      "errors": {
+        "conflict": "Någon annan har ändrat den här regeln. Ladda om sidan och försök igen.",
+        "invalidRule": "Regeln är ogiltig. Kontrollera utlösare och värde.",
+        "frequencyNotSupported": "Frekvens gäller bara regler med tagg, nyckelord, svar eller mall."
+      },
+      "apply": {
+        "label": "Använd för",
+        "chooseDestinations": "Välj mål",
+        "selected": "{count} av {max} valda",
+        "review": "Granska",
+        "confirm": "{rules, plural, one {Skapa # regel för # mål} other {Skapa # regler för # mål}}",
+        "willCreate": "Får den här regeln",
+        "created": "Regeln har skapats",
+        "skipped": "Har redan en motsvarande regel: hoppades över",
+        "rejectedTitle": "Kan inte användas",
+        "rejected": {
+          "destinationNotFound": "Det här målet finns inte längre.",
+          "destinationNotConnected": "Det här målet är inte anslutet.",
+          "templateNotInDestination": "En mall i den här regeln tillhör ett annat mål.",
+          "invalidRule": "Den här regeln kan inte användas här.",
+          "currencyRequired": "Välj en valuta för det fasta värdet.",
+          "currencyNotAllowed": "Ta bort valutan; ordersumman använder orderns valuta.",
+          "other": "Något gick fel. Försök med det här målet igen."
+        }
+      },
+      "form": {
+        "when": "När",
+        "whenOptions": {
+          "orderStatus": "En order ändrar status",
+          "contactInfo": "Kunden lämnar kontaktuppgifter",
+          "tagApplied": "En tagg läggs till",
+          "keywordMatched": "Ett nyckelord matchar",
+          "contactReplied": "Kunden svarar",
+          "templateSent": "Ett mallmeddelande skickas"
+        },
+        "orderStatuses": "Ordern blir",
+        "contactFields": "Kunden lämnar sin",
+        "event": "Skicka den här händelsen",
+        "valueSource": {
+          "label": "Värde",
+          "none": "Inget värde",
+          "orderTotal": "Ordersumma",
+          "fixed": "Ett fast belopp"
+        },
+        "fixedValue": "Belopp",
+        "currencyPlaceholder": "Välj en valuta",
+        "frequency": {
+          "label": "Hur ofta",
+          "oncePerDay": "En gång per dag och kund",
+          "everyOccurrence": "Varje gång det händer"
+        },
+        "fixedValueInvalid": "Ange ett giltigt belopp, till exempel 19.99."
+      },
+      "test": {
+        "title": "Skicka ett test",
+        "pickContact": "Välj kunden som exemplet gäller."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Ny order"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Flöde",
+      "manual": "Manuell",
+      "offline": "I butik",
+      "platformAutomatic": "Meta automatisk",
+      "trigger": "Utlösare"
+    },
+    "status": {
+      "needsAttention": "Behöver åtgärd",
+      "notConnected": "Inte ansluten",
+      "ready": "Rapporterar",
+      "setupNotFinished": "Installationen är inte klar",
+      "unavailable": "Inte tillgängligt",
+      "waiting": "Väntar på första händelsen"
+    },
+    "tabs": {
+      "destinations": "Mål",
+      "overview": "Översikt",
+      "events": "Händelser",
+      "sources": "Källor"
+    },
+    "testMode": {
+      "turnedOff": "Testläget är av."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Slutför anslutningen först.",
+      "connect": {
+        "connected": "Ansluten.",
+        "notConfigured": "Be din plattformsadministratör att ställa in WhatsApp-konverteringar.",
+        "unsupported": "Konton anslutna med Instagram-inloggning kan inte skicka konverteringar. Anslut via Facebook i stället."
+      },
+      "description": "Konfigurera det här målet steg för steg.",
+      "live": {
+        "on": "Live: händelser räknas hos Meta.",
+        "testModeOn": "Testläget är på. Meta använder fortfarande dessa händelser. Stäng av det efter testet."
+      },
+      "receiving": {
+        "done": "Meta tar emot händelser. Senaste: {when}.",
+        "explain": "Händelser visas när en kund matchar en regel eller ett flöde.",
+        "waiting": "Väntar på första händelsen"
+      },
+      "rules": {
+        "applied": "Regel tillagd.",
+        "apply": "Använd på det här målet",
+        "applyAll": "Använd alla",
+        "flowNote": "Ett flöde med ett Meta-steg räknas efter sin första körning.",
+        "none": "Inga regler ännu.",
+        "off": "Av",
+        "on": "På",
+        "others": "Regler som dina andra mål använder",
+        "starter": "Föreslagna regler",
+        "usedBy": "{count, plural, one {Används av # mål} other {Används av # mål}}",
+        "yours": "Regler för det här målet"
+      },
+      "steps": {
+        "live": "Gå live",
+        "receiving": "Första händelsen",
+        "testSend": "Test",
+        "whenToSend": "När ska det skickas"
+      },
+      "test": {
+        "changeContact": "Ändra",
+        "codeLabel": "Testkod",
+        "customerPlaceholder": "Välj en kund",
+        "description": "Skickar en riktig händelse för den här kunden till Meta. Den visas också under Testhändelser.",
+        "errors": {
+          "contactNoConversation": "Meta kan inte matcha den här kundens chatt. Välj en annan kund.",
+          "contactNotFound": "Kunden hittades inte.",
+          "failed": "Testhändelsen kunde inte skickas. Försök igen.",
+          "sampleCustomerRequired": "Välj kunden att testa med.",
+          "testEventCodeInvalid": "Använd testkoden som Events Manager visar under Testhändelser."
+        },
+        "getCode": "Hämta koden i Events Manager",
+        "noContactAccess": "Du har inte åtkomst till kontakter. Fråga någon som har det.",
+        "send": "Skicka test",
+        "sent": "Test skickat. Kontrollera Events Manager → Testhändelser.",
+        "channelHint": {
+          "messaging": "Använd koden för kanalen Messaging.",
+          "offline": "Använd koden för kanalen Offline.",
+          "either": "Använd Messaging-koden för chattkunder och Offline-koden för försäljning i butik."
+        },
+        "needCustomer": "Välj en kund att skicka testet för.",
+        "needCode": "Ange testkoden för att skicka testet."
+      },
+      "title": "Konfigurera mål"
+    },
+    "bulk": {
+      "barLabel": "Anslut flera",
+      "selected": "{count, plural, one {# destination vald} other {# destinationer valda}}",
+      "split": "Messenger och Instagram ansluts separat. Anslut dem först.",
+      "select": "Välj {name}",
+      "columnLabel": "Välj för att ansluta tillsammans",
+      "connectMessenger": "{count, plural, one {Anslut # Messenger-sida} other {Anslut # Messenger-sidor}}",
+      "connectInstagram": "{count, plural, one {Anslut # Instagram-konto} other {Anslut # Instagram-konton}}",
+      "result": {
+        "title": "Resultat av anslutningen",
+        "allConnected": "{count, plural, one {# destination ansluten} other {# destinationer anslutna}}",
+        "summary": "{connected} anslutna · {failed, plural, one {# behöver åtgärdas} other {# behöver åtgärdas}}",
+        "failedHelp": "Försök igen med varje misslyckad destination för sig.",
+        "showFailed": "Visa dem",
+        "dismiss": "Stäng",
+        "applyPrompt": "Kopiera {rules, plural, one {# regel} other {# regler}} från dina andra destinationer till {destinations, plural, one {# ny} other {# nya}}?",
+        "preview": "Förhandsgranska reglerna",
+        "applyNote": "Regler som en destination redan har hoppas över.",
+        "apply": "{count, plural, one {Använd på # destination} other {Använd på # destinationer}}",
+        "applied": "{count, plural, one {# regel skapad} other {# regler skapade}}",
+        "applyFailed": "{count, plural, one {# destination tog inte emot alla regler} other {# destinationer tog inte emot alla regler}}"
+      }
+    },
+    "connect": {
+      "what": "Rapportera köp och leads från de här chattarna till Meta. Din historik och dina regler sparas."
+    },
+    "events": {
+      "sendEvent": "Skicka händelse",
+      "viewAll": "Visa händelser",
+      "search": "Sök kund, telefon, e-post eller ordernummer",
+      "searchRefused": "Skriv mer av kundens namn, e-post eller telefonnummer, eller ett helt ordernummer.",
+      "test": "Test",
+      "inStoreCustomer": "Kund i butik",
+      "customerRemoved": "Kund borttagen",
+      "destinationRemoved": "Mål borttaget",
+      "matchedChat": "Matchad från chatten",
+      "matchedInStore": "Försäljning i butik eller per telefon",
+      "filteredEmpty": "Inga händelser matchar filtren.",
+      "empty": {
+        "title": "Inga händelser än"
+      },
+      "filters": {
+        "title": "Filter",
+        "sourceAll": "Alla källor",
+        "eventAll": "Alla händelser",
+        "statusAll": "Alla statusar",
+        "importChip": "En import",
+        "removeChip": "Ta bort filter: {name}",
+        "ruleChip": "En Auto send-regel"
+      },
+      "columns": {
+        "event": "Händelse",
+        "customer": "Kund",
+        "destination": "Mål",
+        "source": "Källa",
+        "status": "Status",
+        "time": "Tid"
+      },
+      "status": {
+        "queued": "Skickas",
+        "sent": "Skickad",
+        "failed": "Misslyckades",
+        "skipped": "Hoppades över"
+      },
+      "googleStatus": {
+        "queued": "Väntar på att skickas",
+        "processing": "Google bearbetar den",
+        "sent": "Mottagen av Google",
+        "failed": "Google godtog den inte"
+      },
+      "failure": {
+        "notConnected": "Målet är inte anslutet, så ingenting skickades. Anslut det igen.",
+        "noClickId": "Inget annonsklick eller kontaktuppgift att känna igen kunden på, så ingenting skickades.",
+        "outcomeUnknown": "Meta svarade inte i tid och kan redan ha den. Kontrollera Events Manager innan du skickar igen.",
+        "expired": "För gammal: plattformen tar bara emot nya händelser.",
+        "deliveryFailed": "Plattformen godtog inte händelsen. Försök igen eller kontrollera målet.",
+        "regionNotAllowed": "Kunden finns i en region dit händelsen inte kan skickas.",
+        "noAccount": "Inget Google Ads-konto är inställt för att ta emot den."
+      },
+      "actions": {
+        "retried": "Försöker igen…",
+        "resend": "Skicka som ny händelse",
+        "resendConfirm": "Skicka som ny händelse",
+        "resendWarning": "Meta kan räkna en konvertering till. Använd bara om kunden verkligen gjorde det igen.",
+        "resent": "En ny händelse lades i kön.",
+        "refusals": {
+          "notFound": "Den här händelsen finns inte längre.",
+          "notRetryable": "Den här händelsen kan inte försökas igen just nu. Uppdatera sidan och försök igen.",
+          "orderEventSentAgain": "En nyare händelse har redan rapporterat den här beställningen.",
+          "resentAsCopy": "Redan skickad igen som ny händelse. Öppna den från tidslinjen.",
+          "stillSending": "Den här händelsen skickas fortfarande.",
+          "testEvent": "En testhändelse kan inte skickas igen.",
+          "tooOld": "Meta tar inte längre emot en så gammal händelse.",
+          "contactNotAccessible": "Du har inte åtkomst till den här kunden. Fråga en administratör för arbetsytan.",
+          "assignedContactsOnly": "Medlemmar som är begränsade till sina tilldelade kontakter kan inte skicka om butikshändelser."
+        }
+      },
+      "detail": {
+        "receivedMeta": "Vad Meta tog emot",
+        "receivedGoogle": "Vad Google tog emot",
+        "value": "Värde",
+        "order": "Order",
+        "openOrder": "Visa order",
+        "happened": "Inträffade",
+        "matchedAs": "Matchad via",
+        "name": "Namn",
+        "origin": "Varifrån den kom",
+        "from": "Detaljer",
+        "openFlow": "Öppna flöde",
+        "destination": "Mål",
+        "timeline": {
+          "title": "Tidslinje",
+          "created": "Händelse skapad",
+          "attempts": "{count, plural, one {# försök} other {# försök}}",
+          "resentFrom": "Skickad igen från en tidigare händelse",
+          "resentAs": "Skickades igen som {id}"
+        },
+        "technical": {
+          "eventName": "Metas händelsenamn",
+          "eventId": "Händelse-ID",
+          "destinationKey": "Målnyckel",
+          "attempts": "Försök",
+          "errorCode": "Sparat fel"
+        },
+        "testNotice": "Testutskick: ingår inte i dessa summor, men Meta kan fortfarande använda det.",
+        "checkTestMode": "Kontrollera testläge",
+        "importRow": "Rad {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Produkter",
+        "matchedByChat": "Chatt",
+        "matchedByInStore": "Telefon eller e-post"
+      }
+    },
+    "send": {
+      "stepOf": "Steg {step} av {total}: {name}",
+      "steps": {
+        "customer": "Kund och mål",
+        "what": "Vad som hände",
+        "review": "Granska och skicka"
+      },
+      "close": "Stäng",
+      "customer": {
+        "kind": "Kundtyp",
+        "chat": "Kund från chatten",
+        "destination": "Mål",
+        "phone": "Telefon",
+        "email": "E-post",
+        "hashed": "Ange telefon eller e-post. Båda hashas före sändning.",
+        "noConversation": "Den här kunden har ingen konversation än.",
+        "otherDestination": "Den här kunden chattar med en annan destination.",
+        "notConnected": "Målet är inte anslutet och kan inte skicka händelser än.",
+        "loadFailed": "Kundens konversation kunde inte laddas.",
+        "destinationPlaceholder": "Välj destination",
+        "destinationReady": "Ansluten och redo att skicka",
+        "phoneInvalid": "Ange ett giltigt telefonnummer med landskod, t.ex. +14155550123.",
+        "emailInvalid": "Ange en giltig e-postadress."
+      },
+      "what": {
+        "other": "Annat",
+        "customName": "Händelsens namn",
+        "pickOrder": "Välj en av kundens ordrar",
+        "fromOrder": "Värde och produkter kommer från order #{number}.",
+        "currency": "Valuta",
+        "leadIdentifier": "Ange telefon eller e-post så att Meta kan matcha lead:et.",
+        "when": "När det hände",
+        "whenHelp": "Tomt betyder nu. Upp till {days} dagar tillbaka.",
+        "chatWindow": "Tomt betyder nu eller beställningens statustid. Upp till {days} dagar tillbaka.",
+        "moreDetails": "Fler detaljer för Meta",
+        "actionSource": "Meta tar emot detta som: {source}.",
+        "orderNumber": "Ordernummer (valfritt)",
+        "orderNumberHelp": "Fyller i värde och produkter från en av dina ordrar.",
+        "ordersFailed": "Kundens ordrar kunde inte laddas.",
+        "currencyPlaceholder": "Välj valuta"
+      },
+      "review": {
+        "destination": "Mål",
+        "when": "När",
+        "checking": "Kontrollerar att den kan skickas…",
+        "ready": "Redo att skicka.",
+        "notReady": "Detta kan inte skickas än:",
+        "checkAgain": "Kontrollera igen",
+        "testCode": "Testkod (från Metas Events Manager)",
+        "sendTest": "Skicka test",
+        "whenNow": "Nu",
+        "whenFromOrder": "När beställningen nådde den här statusen"
+      },
+      "result": {
+        "sent": "Skickad till Meta.",
+        "testSent": "Testet skickades. Leta efter det under Testhändelser i Events Manager.",
+        "replayed": "Redan skickad. Inget nytt skickades.",
+        "alreadySent": "Den här beställningens händelse har redan skickats hit. Inget nytt skickades.",
+        "queued": "I kö. Den skickas till Meta om en stund.",
+        "viewEvent": "Visa händelse"
+      },
+      "refusals": {
+        "channelUnsupported": "Den här destinationen kan inte skicka händelser för den här typen av kund.",
+        "currencyInvalid": "Välj en giltig valuta.",
+        "destinationChanged": "Kundens senaste konversation ligger nu på en annan destination. Stäng det här och börja om.",
+        "eventInFuture": "Tiden kan inte ligga i framtiden.",
+        "eventTooOld": "Meta tar inte längre emot en så gammal händelse. Välj en nyare tid.",
+        "identifierInvalid": "Telefonnumret eller e-postadressen är ogiltig.",
+        "orderNotFound": "Den ordern hittades inte.",
+        "rateLimited": "För många sändningar på kort tid. Vänta en stund och försök igen.",
+        "testEventFailed": "Meta godtog inte testhändelsen. Kontrollera testkoden och försök igen.",
+        "valueInvalid": "Ange ett värde större än noll.",
+        "orderNumberNotAllowed": "Du har inte åtkomst till beställningar. Ange värdet själv.",
+        "noClickId": "Kan inte skickas: Den här kunden kom inte från en annons och har varken telefonnummer eller e-post att matcha mot."
+      }
+    },
+    "sources": {
+      "imports": "Importer",
+      "other": "Manuellt, flöden och utlösare",
+      "settings": "Inställningar"
+    },
+    "autoSend": {
+      "title": "Automatisk sändning",
+      "eligibility": "Skickas bara för kunder som kom från en Meta-annons.",
+      "allDestinations": "Alla mål",
+      "filterLabel": "Visa regler för",
+      "filteredEmpty": "Det här målet har inga regler ännu",
+      "empty": {
+        "title": "Inga regler för automatisk sändning ännu",
+        "description": "Skicka till exempel ett Purchase när en beställning är betald."
+      },
+      "toggle": "Regel på eller av",
+      "menu": "Regelåtgärder",
+      "edit": "Redigera regel",
+      "test": "Skicka test",
+      "deleteTitle": "Ta bort den här regeln?",
+      "deleteWarning": "Skickade händelser behålls. Det går inte att ångra.",
+      "deleted": "Regeln har tagits bort",
+      "statsTitle": "Regelresultat",
+      "sent": "{count, plural, one {# skickad} other {# skickade}} på 30 dagar",
+      "skipped": "{count, plural, one {# hoppades över} other {# hoppades över}}",
+      "skippedWithReason": "{count} hoppades över: {reason}",
+      "failed": "{count} misslyckades",
+      "lastSent": "Senast skickad {when}",
+      "neverSent": "Inget skickat på 30 dagar",
+      "editedBy": "Senast redigerad av {name}",
+      "editedByApi": "Senast redigerad via API",
+      "editedByUnknown": "Senast redigerad av —"
+    },
+    "imports": {
+      "description": "Importera tidigare försäljning eller leads, en händelse per rad.",
+      "new": "Ny import",
+      "details": "Detaljer",
+      "page": "Sida {page} av {total}",
+      "progress": "{processed} / {total} rader",
+      "started": "Importen startad.",
+      "start": "Starta import",
+      "previewButton": "Förhandsgranska",
+      "empty": {
+        "title": "Inga importer ännu",
+        "description": "Du ser en förhandsgranskning innan något skickas."
+      },
+      "steps": {
+        "file": "Fil",
+        "map": "Kolumner",
+        "preview": "Förhandsgranskning"
+      },
+      "blockers": {
+        "destinationBusy": "En import till det här målet pågår fortfarande. Vänta tills den är klar eller stoppa den.",
+        "workspaceBusy": "Tre importer pågår redan. Vänta tills en är klar eller stoppa en."
+      },
+      "status": {
+        "pending": "Väntar",
+        "processing": "Pågår",
+        "completed": "Klar",
+        "failed": "Misslyckades",
+        "cancelled": "Stoppad"
+      },
+      "file": {
+        "destination": "Skicka händelserna till",
+        "title": "Din fil",
+        "change": "Använd en annan fil",
+        "uploadFailed": "Filen kunde inte laddas upp. Försök igen.",
+        "limit": "{format}: upp till {rows} rader och {size} MB",
+        "tooManyRows": "Filen har fler än {rows} rader."
+      },
+      "fields": {
+        "eventTime": "När det hände",
+        "eventName": "Händelse",
+        "phone": "Telefonnummer",
+        "email": "E-post",
+        "psid": "Kund-ID i kanalen",
+        "value": "Belopp",
+        "orderNumber": "Butikens ordernummer",
+        "orderId": "Ditt order-ID",
+        "eventId": "Händelse-ID"
+      },
+      "fieldHints": {
+        "eventName": "Till exempel purchase eller lead.",
+        "customer": "Telefon, e-post eller kund-ID: minst ett.",
+        "psid": "Matchar kunder som chattat med det här målet.",
+        "currency": "Lämna tomt för att använda butikens valuta.",
+        "orderNumber": "Valfritt. Fyller i belopp, produkter och tid från beställningen.",
+        "orderId": "Valfritt. Ett eget ID för ordern.",
+        "eventId": "Valfritt. Gör att du kan ladda upp samma fil igen utan att skicka två gånger."
+      },
+      "map": {
+        "description": "Matcha dina kolumner. Kända är redan valda.",
+        "noColumn": "Finns inte i min fil",
+        "defaultEvent": "Händelse för alla rader",
+        "defaultCurrency": "Valuta för rader utan valuta",
+        "storeCurrency": "Butikens valuta",
+        "allowDuplicates": "Skicka rader som saknar händelse-ID eller order-ID",
+        "allowDuplicatesHint": "Om du laddar upp samma fil igen skickas de raderna två gånger.",
+        "timezone": "Tider utan tidszon tolkas i din arbetsytas tidszon.",
+        "issues": {
+          "customer": "Välj en kolumn med kundens telefonnummer, e-post eller kund-ID.",
+          "time": "Välj en kolumn med tiden, eller ett ordernummer från butiken.",
+          "event": "Välj en händelsekolumn, eller skriv en händelse för alla rader."
+        },
+        "chooseEvent": "Välj en händelse"
+      },
+      "preview": {
+        "title": "Förhandsgranskning",
+        "badge": "Förhandsgranskning",
+        "checking": "Kontrollerar din fil...",
+        "failed": "Förhandsgranskningen kunde inte slutföras.",
+        "summary": "{total} rader lästa. {sent} skulle skickas.",
+        "nothingSent": "Endast förhandsgranskning: inget skickades.",
+        "nothingToSend": "Ingen rad i den här filen kan skickas."
+      },
+      "reasons": {
+        "matched": "Skickad till en chattkund",
+        "offline": "Skickad som försäljning i butik",
+        "duplicate": "Redan skickad",
+        "expired": "För gammal för Meta",
+        "identityNotFound": "Ingen kund att matcha",
+        "orderNotFound": "Ordernumret hittades inte",
+        "invalid": "Ogiltig rad",
+        "wouldMatch": "Skulle skickas till en chattkund",
+        "wouldOffline": "Skulle skickas som butiksförsäljning"
+      },
+      "errors": {
+        "title": "{count, plural, one {De första # raderna som inte kunde användas} other {De första # raderna som inte kunde användas}}",
+        "row": "Rad {row}",
+        "file": "Fil",
+        "titlePartial": "De första {shown} av {total} rader som inte kunde användas"
+      },
+      "detail": {
+        "byReason": "Radresultat",
+        "inStoreNote": "Telefonnummer och e-postadresser utan matchande chattkund räknas som försäljning i butik.",
+        "downloadErrors": "Ladda ner dessa rader ({count})",
+        "viewEvents": "Visa importerade händelser",
+        "errorsLimited": "Filen listar de första {shown} av {total} rader som inte kunde användas."
+      },
+      "stop": {
+        "stopping": "Stoppar...",
+        "title": "Stoppa den här importen?",
+        "warning": "Rader som redan skickats förblir skickade; återstående rader behandlas inte.",
+        "confirm": "Stoppa import",
+        "done": "Importen stoppas.",
+        "previewDone": "Förhandsgranskningen stoppas."
+      },
+      "outcome": {
+        "sent": "{count} skickade",
+        "wouldSend": "{count} skulle skickas",
+        "skipped": "{count} hoppade över",
+        "failed": "{count} misslyckades",
+        "wouldSkip": "{count} skulle hoppas över",
+        "wouldFail": "{count} skulle misslyckas"
+      },
+      "sample": {
+        "title": "Testa med en rad",
+        "button": "Skicka testrad",
+        "sent": "Rad {row} skickades till Testhändelser som {event} ({matched}).",
+        "rowRefused": "Ingen av de första {scanned} raderna kan skickas. Rad {row}: {reason}",
+        "matchedChat": "en chattkund",
+        "matchedInStore": "en försäljning i butik",
+        "refusals": {
+          "fileNotFound": "Filen hittades inte. Ladda upp den igen.",
+          "fileTypeInvalid": "Filen är ingen giltig importfil.",
+          "fileHasNoRows": "Filen har ingen datarad att testa.",
+          "sampleRowNotFound": "Filen har ingen sådan rad att testa.",
+          "columnMapInvalid": "Välj först kolumnerna för kund, tid och händelse.",
+          "timezoneInvalid": "Tidszonen är ogiltig.",
+          "sampleRowRefused": "Ingen av de första {scanned} raderna kan skickas."
+        }
+      },
+      "failures": {
+        "noDestination": "Importen saknar mål.",
+        "destinationGone": "Målet finns inte längre.",
+        "destinationNotConnected": "Conversions API är inte anslutet för det här målet.",
+        "importFailed": "Importen misslyckades. Försök igen eller kontakta support.",
+        "importTooManyRows": "Stoppad vid radgränsen. Dela upp filen och importera resten."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Inget telefonnummer, ingen e-post eller kund-ID på den här raden.",
+        "rowOrderNumberInvalid": "Ordernumret måste vara ett heltal, till exempel 1042.",
+        "rowEventTimeInvalid": "Tiden saknas eller är inget datum. Använd till exempel 2026-11-20 14:30.",
+        "rowEventNameMissing": "Den här raden saknar händelse.",
+        "rowEventTimeUnknown": "Den här raden saknar tid och ordern har ingen för den här händelsen.",
+        "rowRepeatedInFile": "Samma händelse finns tidigare i filen.",
+        "rowOrderRepeatedInFile": "Orderns händelse finns tidigare i filen.",
+        "rowIdTooLong": "Händelse-ID:t eller order-ID:t är längre än 1 000 tecken.",
+        "customerRequired": "Det finns ingen kund att matcha på den här raden.",
+        "customerAlreadyHashed": "Telefon eller e-post verkar redan vara hashad. Använd det vanliga värdet.",
+        "customerNotIdentifiable": "Ingen chattkund matchade och det finns inget användbart telefonnummer eller e-post.",
+        "emailInvalid": "E-postadressen är ogiltig.",
+        "phoneInvalid": "Telefonnumret är ogiltigt.",
+        "eventNotAvailable": "Den här händelsen kan inte skickas för den här typen av kund.",
+        "customNameRequired": "En anpassad händelse behöver ett namn.",
+        "eventTooOld": "För gammal: Meta accepterar inte längre den här händelsen.",
+        "eventInFuture": "Tiden ligger i framtiden.",
+        "valueInvalid": "Beloppet saknas eller är ogiltigt.",
+        "currencyInvalid": "Valutan är ogiltig.",
+        "orderIdInvalid": "Order-ID är ogiltigt.",
+        "eventIdentityRequired": "Lägg till en kolumn för händelse-ID eller order-ID, eller tillåt dubletter.",
+        "orderNotFound": "Det här ordernumret finns inte i din butik.",
+        "idempotencyConflict": "Den här händelsen har redan importerats med andra uppgifter.",
+        "orderEventAlreadySent": "Orderns händelse har redan skickats."
+      },
+      "groups": {
+        "needsEventId": "Behöver ett händelse-ID eller order-ID",
+        "invalidContact": "Ogiltig e-postadress eller ogiltigt telefonnummer",
+        "invalidTime": "Saknad eller ogiltig tid"
+      }
+    },
+    "otherSources": {
+      "sentLately": "skickade på {days} dagar",
+      "manual": "Rapportera en försäljning själv från Händelser eller en kunds chatt.",
+      "flow": "Skickas när en kund når ett flödes Meta-steg.",
+      "trigger": "Skickas när en utlösare med en Meta-åtgärd körs."
+    },
+    "settings": {
+      "title": "Konverteringsinställningar",
+      "saved": "Inställningen har sparats",
+      "oncePerOrder": {
+        "title": "En gång per order",
+        "help": "Varje beställningshändelse rapporteras en gång, oavsett hur den skickas."
+      },
+      "perSource": {
+        "title": "En gång per sändningssätt",
+        "help": "Automatisk sändning, manuell sändning och importer rapporterar separat, så en beställning kan räknas flera gånger."
+      }
+    }
+  },
   "products": {
     "create": {
       "title": "Skapa produkt"
@@ -9302,7 +10052,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Skicka konverteringshändelser från Messenger-, Instagram- och WhatsApp-konversationer till Meta.",
-    "datasetId": "Dataset-ID",
     "reconnect": "Återanslut behörigheter",
     "connectViaFacebook": "Anslut via Facebook",
     "unsupportedExplanation": "Det här Instagram-kontot anslöts med Instagram Business Login. Anslut kontot via Facebook för att använda Meta Conversions API.",
@@ -9317,12 +10066,6 @@
       "notConnected": "Inte ansluten",
       "reconnect": "Anslut igen"
     },
-    "statusDescriptions": {
-      "ready": "Conversions API-händelser från den här integrationen skickas till Meta.",
-      "unsupported": "Meta Conversions API för Instagram kräver ett konto anslutet via Facebook Login for Business.",
-      "notConnected": "Conversions API är ett Meta Business-verktyg som låter dig dela data med Meta för att förbättra dina annonsers prestanda.",
-      "reconnect": "Behörigheten för Conversions API har gått ut, så händelser är pausade. Din dataset och dina testinställningar finns kvar; anslut igen för att återuppta sändningen."
-    },
     "errors": {
       "reconnect": "Det gick inte att starta återanslutningen av Meta CAPI.",
       "messengerNotFound": "Messenger-integrationen hittades inte.",
@@ -9331,6 +10074,7 @@
       "saveFailed": "Det gick inte att spara. Försök igen.",
       "datasetRequired": "Spara ett Dataset-ID innan du lägger till en åtkomsttoken.",
       "invalidToken": "Den här token kunde inte komma åt datasetet.",
+      "customConnectionRateLimited": "För många försök att ansluta en dataset. Vänta en minut och försök igen.",
       "whatsappNotFound": "WhatsApp-integrationen hittades inte.",
       "testEventCodeRequired": "Spara en testhändelsekod innan du skickar en testhändelse.",
       "invalidTestEventCode": "Testhändelsekoden får bara innehålla bokstäver, siffror, bindestreck eller understreck (max 64).",
@@ -9338,7 +10082,9 @@
       "capiDisconnected": "Meta CAPI är frånkopplat för den här kanalen. Anslut igen innan du skickar en testhändelse.",
       "appNotConfigured": "Meta-appen för den här kanalen har inte konfigurerats än.",
       "capiNotConfigured": "Anslutningen till Conversions API är inte konfigurerad. Be din administratör att ange Conversions API Config ID.",
-      "wabaMismatch": "Det auktoriserade WhatsApp Business-kontot är inte det som det här numret tillhör. Anslut med samma konto."
+      "wabaMismatch": "Det auktoriserade WhatsApp Business-kontot är inte det som det här numret tillhör. Anslut med samma konto.",
+      "bulkMixedChannels": "Messenger och Instagram behöver varsin Meta-bekräftelse. Välj destinationer från en kanal.",
+      "bulkTooMany": "Du kan ansluta upp till {max} destinationer åt gången."
     },
     "fields": {
       "eventType": {
@@ -9455,20 +10201,20 @@
     },
     "testEvents": {
       "title": "Testhändelser",
-      "description": "Klistra in test_event_code från Events Manager → Test events. Medan den är inställd dirigeras varje händelse från den här kanalen till vyn Test events med hela nyttolasten (värde, valuta, innehålls-ID) och räknas inte i rapporter. Rensa den när du är klar.",
+      "description": "Klistra in en kod från Händelsehanteraren → Testhändelser. Alla händelser innehåller den tills du tar bort den, och Meta använder dem fortfarande. Ta bort den efter testet.",
       "codeLabel": "Testhändelsekod",
       "codePlaceholder": "t.ex. TEST12345",
       "save": "Spara kod",
       "clear": "Rensa",
       "saved": "Testhändelsekod sparad.",
-      "cleared": "Testhändelsekod rensad. Händelser är live igen.",
+      "cleared": "Testkoden har tagits bort. Framtida händelser skickas utan den.",
       "send": "Skicka testhändelse",
       "sent": "Testhändelse skickad. Den visas under Test events i Events Manager inom en minut.",
       "sendHint": "Skickar ett exempel-Purchase (100 USD) till ett messaging-id som du anger. Ingen sparad kontakt används.",
-      "activeNotice": "Testläge är på: händelser från den här kanalen räknas inte i rapporter förrän koden rensas.",
+      "activeNotice": "Testläget är på. Meta använder fortfarande dessa händelser. Stäng av det efter testet.",
       "openTestEvents": "Öppna Test events",
       "dialogTitle": "Skicka testhändelse",
-      "dialogDescription": "Ett exempel-Purchase (100 USD) skickas med din testhändelsekod. Klistra in exempel-messaging-id:t från Events Manager → Test events → Messaging → Graph API Explorer, så att inget tillskrivs en riktig kontakt.",
+      "dialogDescription": "Skickar ett exempelköp (100 USD) till Meta. Det visas under Testhändelser, och Meta kan använda det.",
       "messagingIdLabel": {
         "messenger": "Kontakt-id (page_scoped_user_id)",
         "instagram": "Kontakt-id (ig_sid)",
@@ -9477,7 +10223,8 @@
       "messagingIdPlaceholder": "Klistra in exempelvärdet från Meta",
       "messagingIdHint": "Endast bokstäver, siffror, bindestreck och understreck (max 512).",
       "cancel": "Avbryt",
-      "confirmSend": "Skicka"
+      "confirmSend": "Skicka",
+      "confirmOnDescription": "Alla händelser innehåller testkoden. Meta använder dem fortfarande. Stäng av testläget efter testet."
     },
     "connect": {
       "button": "Anslut Conversions API",
@@ -9507,9 +10254,9 @@
       "identifierLabel": "E-post eller telefon",
       "currencyLabel": "Valuta",
       "testMode": "Testläget är på: händelser går till Events Manager → Testhändelser, inte till dina annonser.",
+      "noPermission": "Be en administratör för arbetsytan om behörigheten Konverteringar för att skicka signaler.",
       "loadFailed": "Det gick inte att läsa in Conversions API-status.",
       "sendFailed": "Signalen kunde inte skickas. Försök igen.",
-      "openAdsTab": "Öppna annonsinställningar",
       "openErrorLog": "Öppna felloggen",
       "support": {
         "unsupportedChannel": "Den här konversationens kanal stöder inte signaler från Metas Conversions API.",
@@ -9547,6 +10294,10 @@
         "phoneInvalid": "Telefonnumret är ogiltigt för den här arbetsytans land.",
         "idempotencyKeyConflict": "Den här begäran har redan använts för en annan signal. Ändra ett fält och försök igen."
       }
+    },
+    "summary": {
+      "manage": "Hantera i Conversions",
+      "noAccess": "Du behöver åtkomst till Conversions för att hantera dessa inställningar."
     }
   },
   "googleAds": {

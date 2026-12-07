@@ -30,14 +30,14 @@ export const channelIntegrationResource = z.object({
   capiConnected: z
     .boolean()
     .describe(
-      "Whether the Conversions API is set up for this channel: a dataset is set, it was not disconnected, and either a dedicated token was connected from the builder Ads tab or the channel (connected earlier) still sends with its own token. A channel that is not set up reads false even if the worker would create its dataset on the first event.",
+      "Whether the Conversions API is set up for this channel: a dataset is set, it was not disconnected, and either a dedicated token was connected from Conversions → Destinations in the builder (or pasted with `connectCustomCapi`) or the channel (connected earlier) still sends with its own token. A channel that is not set up reads false even if the worker would create its dataset on the first event.",
     ),
   datasetId: z.string().nullable().describe("Meta dataset id for CAPI."),
   capiTestEventCode: z
     .string()
     .nullable()
     .describe(
-      "Events Manager test code; while set, CAPI events go to Test Events, not production.",
+      "Events Manager test code; while set, CAPI events also appear in Test Events. Meta may use them for targeting and ad measurement. Remove the code after testing.",
     ),
   capiDisconnected: z
     .boolean()

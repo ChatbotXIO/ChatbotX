@@ -18,27 +18,13 @@ import { relations } from "../../src/relations"
 import { adsConversionEventRepository as repository } from "../../src/repositories/ads-conversion-event/repository"
 // biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
 import * as schema from "../../src/schema"
+import {
+  seedOwnerWorkspace,
+  withRolledBackTransaction,
+} from "./conversion-seed"
 import { realDatabaseUrl } from "./database-url"
 
 const databaseUrl = realDatabaseUrl()
-
-class RollbackSignal extends Error {}
-
-const withRolledBackTransaction = async (
-  db: DatabaseClient,
-  fn: (tx: DatabaseClient) => Promise<void>,
-): Promise<void> => {
-  try {
-    await db.transaction(async (tx) => {
-      await fn(tx)
-      throw new RollbackSignal()
-    })
-  } catch (error) {
-    if (!(error instanceof RollbackSignal)) {
-      throw error
-    }
-  }
-}
 
 const OCCURRED_AT = new Date("2026-08-05T12:00:00.000Z")
 const RANGE = {
@@ -49,14 +35,10 @@ const RANGE = {
 /** One workspace with three Messenger integrations; A has 1 lead, B has 2, C has 4. */
 const seed = async (tx: DatabaseClient) => {
   const suffix = `${Date.now()}-${Math.random()}`
-  const [owner] = await tx
-    .insert(schema.userModel)
-    .values({ email: `ads-ids-${suffix}@example.test` })
-    .returning({ id: schema.userModel.id })
-  const [workspace] = await tx
-    .insert(schema.workspaceModel)
-    .values({ name: `ads-ids-${suffix}`, ownerId: owner.id })
-    .returning({ id: schema.workspaceModel.id })
+  const { workspaceId } = await seedOwnerWorkspace(tx, {
+    prefix: "ads-ids",
+    suffix,
+  })
 
   const leadsByIntegration = [1, 2, 4]
   const integrationIds: string[] = []
@@ -67,7 +49,7 @@ const seed = async (tx: DatabaseClient) => {
         name: `inbox-${index}`,
         channel: "messenger",
         sourceId: `page-${suffix}-${index}`,
-        workspaceId: workspace.id,
+        workspaceId,
       })
       .returning({ id: schema.inboxModel.id })
     const [integration] = await tx
@@ -80,14 +62,14 @@ const seed = async (tx: DatabaseClient) => {
         personas: [],
         pageId: `page-${suffix}-${index}`,
         name: `page-${index}`,
-        workspaceId: workspace.id,
+        workspaceId,
         inboxId: inbox.id,
       })
       .returning({ id: schema.integrationMessengerModel.id })
     integrationIds.push(integration.id)
     for (let n = 0; n < leads; n++) {
       await tx.insert(schema.adsConversionEventModel).values({
-        workspaceId: workspace.id,
+        workspaceId,
         channel: "messenger",
         integrationMessengerId: integration.id,
         source: "rule",
@@ -99,7 +81,7 @@ const seed = async (tx: DatabaseClient) => {
     }
   }
   const [a, b, c] = integrationIds as [string, string, string]
-  return { workspaceId: workspace.id, a, b, c }
+  return { workspaceId, a, b, c }
 }
 
 const leadCount = (rows: { eventType: string; count: number }[]): number =>

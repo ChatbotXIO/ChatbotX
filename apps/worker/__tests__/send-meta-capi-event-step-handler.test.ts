@@ -117,6 +117,69 @@ describe("handleSendMetaCapiEventStep", () => {
     mocks.enqueueEvent.mockResolvedValue({ id: "mce-1" })
   })
 
+  test("passes the step's frequency and the durable flow execution key to the source key", async () => {
+    await handleSendMetaCapiEventStep({
+      ...props("messenger", { ...baseStep, frequency: "oncePerDay" }),
+      flowExecutionKey: "job-9:1700000000000",
+    })
+
+    expect(mocks.buildSourceKey).toHaveBeenCalledWith(
+      expect.objectContaining({
+        frequency: "oncePerDay",
+        occurrenceKey: "job-9:1700000000000:v1",
+      }),
+    )
+  })
+
+  test("a second pass through the same node is its own occurrence (visit count in the key)", async () => {
+    const at = async (visits: number) => {
+      mocks.buildSourceKey.mockClear()
+      await handleSendMetaCapiEventStep({
+        ...props("messenger"),
+        flowExecutionKey: "job-9:1",
+        targetNodeId: "node-a",
+        nodeVisits: { "node-a": visits },
+      })
+      return mocks.buildSourceKey.mock.calls[0]?.[0].occurrenceKey
+    }
+
+    expect(await at(1)).toBe("job-9:1:v1")
+    expect(await at(2)).toBe("job-9:1:v2")
+    expect(await at(2)).toBe("job-9:1:v2")
+  })
+
+  test("the job's scheduled time is forwarded for the oncePerDay day", async () => {
+    const scheduledAt = new Date("2026-11-20T23:59:59.000Z")
+    await handleSendMetaCapiEventStep({ ...props("whatsapp"), scheduledAt })
+
+    expect(mocks.buildSourceKey.mock.calls[0]?.[0]).toMatchObject({
+      scheduledAt,
+    })
+  })
+
+  test("a step without frequency passes none (the channel default applies)", async () => {
+    await handleSendMetaCapiEventStep(props("whatsapp"))
+
+    expect(mocks.buildSourceKey.mock.calls[0]?.[0]).toMatchObject({
+      frequency: undefined,
+      occurrenceKey: undefined,
+    })
+  })
+
+  test.each([
+    "flow-inline-abc",
+    "integration-job-abc",
+  ])("a random fallback execution key %s is not an occurrence a retry reproduces", async (flowExecutionKey) => {
+    await handleSendMetaCapiEventStep({
+      ...props("messenger"),
+      flowExecutionKey,
+    })
+
+    expect(mocks.buildSourceKey.mock.calls[0]?.[0]).toMatchObject({
+      occurrenceKey: undefined,
+    })
+  })
+
   test.each([
     "messenger",
     "instagram",

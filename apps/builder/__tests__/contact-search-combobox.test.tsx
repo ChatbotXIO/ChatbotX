@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { act } from "react"
+import { act, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
@@ -34,12 +34,27 @@ vi.mock("@/lib/orpc/query", () => ({
   },
 }))
 
-import { ContactSearchCombobox } from "@/features/contacts/components/contact-search-combobox"
+import {
+  ContactSearchCombobox,
+  type ContactSearchResult,
+} from "@/features/contacts/components/contact-search-combobox"
 
 const rows = [
-  { id: "11", fullName: "Ann Lee", avatar: null, createdAt: null },
-  { id: "12", fullName: " ", email: "bo@example.com", avatar: null },
-  { id: "13", fullName: null, avatar: null },
+  {
+    id: "11",
+    fullName: "Ann Lee",
+    avatar: null,
+    createdAt: null,
+    contactInboxes: [],
+  },
+  {
+    id: "12",
+    fullName: " ",
+    email: "bo@example.com",
+    avatar: null,
+    contactInboxes: [],
+  },
+  { id: "13", fullName: null, avatar: null, contactInboxes: [] },
 ]
 
 let container: HTMLDivElement
@@ -51,14 +66,21 @@ const flush = async () => {
   })
 }
 
-const render = async (onSelect = vi.fn()) => {
+const render = async (
+  onSelect = vi.fn(),
+  renderDetail?: (contact: ContactSearchResult) => ReactNode,
+) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   await act(() => {
     root.render(
       <QueryClientProvider client={client}>
-        <ContactSearchCombobox onSelect={onSelect} workspaceId="1" />
+        <ContactSearchCombobox
+          onSelect={onSelect}
+          renderDetail={renderDetail}
+          workspaceId="1"
+        />
       </QueryClientProvider>,
     )
   })
@@ -101,6 +123,35 @@ describe("ContactSearchCombobox", () => {
     expect(input()?.getAttribute("aria-expanded")).toBe("true")
   })
 
+  test("gives a detail line the latest chat, phone and email of each result", async () => {
+    listContacts.mockResolvedValue({
+      data: [
+        {
+          ...rows[0],
+          phoneNumber: "+84•••4567",
+          contactInboxes: [
+            {
+              channel: "messenger",
+              lastMessageAt: "2026-12-04T00:00:00Z",
+              inbox: { name: "Shop A" },
+            },
+          ],
+        },
+      ],
+    })
+    const detail = vi.fn(() => "detail")
+    await render(vi.fn(), detail)
+
+    expect(detail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        latestChat: { channel: "messenger", inboxName: "Shop A" },
+        phoneNumber: "+84•••4567",
+        email: null,
+      }),
+    )
+    expect(options()[0]?.textContent).toContain("detail")
+  })
+
   test("arrow keys move the active option (wrapping) and Enter picks it", async () => {
     listContacts.mockResolvedValue({ data: rows })
     const onSelect = await render()
@@ -119,12 +170,9 @@ describe("ContactSearchCombobox", () => {
     )
 
     await press("Enter")
-    expect(onSelect).toHaveBeenCalledWith({
-      id: "13",
-      name: "13",
-      avatar: null,
-      createdAt: null,
-    })
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "13", name: "13" }),
+    )
   })
 
   test("Enter without an active option picks nothing", async () => {

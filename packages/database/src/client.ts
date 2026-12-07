@@ -81,6 +81,7 @@ export type DatabaseClient = typeof db | Transaction
 export {
   type StatementTimeout,
   setLocalStatementTimeout,
+  withLocalStatementTimeout,
 } from "./statement-timeout"
 export { liftDecompressionLimit } from "./timescale"
 

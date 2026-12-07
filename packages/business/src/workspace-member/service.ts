@@ -58,7 +58,7 @@ export const workspaceMemberCacheTag = (userId: string) =>
  * the cached Workspace row shape changes, so a 24h entry cached before the
  * change is not served. Tags stay unversioned.
  */
-export const WORKSPACE_ROW_CACHE_VERSION = "v2"
+export const WORKSPACE_ROW_CACHE_VERSION = "v3"
 
 /** Tag of the cached workspace roster (`listByWorkspaceId` and the owner lookup). */
 export const workspaceRosterCacheTag = (workspaceId: string) =>

@@ -133,6 +133,13 @@ export const googleAdsConversionEventModel = pgTable(
       table.workspaceId.asc().nullsLast(),
       table.occurredAt.asc().nullsLast(),
     ),
+    // Keyset page of the Conversions list: newest first with the id tiebreaker.
+    index("GoogleAdsConversionEvent_workspaceId_occurredAt_id_idx").using(
+      "btree",
+      table.workspaceId.asc().nullsLast(),
+      table.occurredAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
+    ),
     index("GoogleAdsConversionEvent_workspaceId_status_idx").using(
       "btree",
       table.workspaceId.asc().nullsLast(),

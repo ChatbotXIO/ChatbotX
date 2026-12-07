@@ -1,3 +1,5 @@
+import { ORPCError } from "@orpc/server"
+import { hasFolderTypeAccess } from "@/lib/auth/permission-routes"
 import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import { listFolders } from "../queries"
@@ -14,11 +16,21 @@ export const foldersAuthenticatedAPI = {
     .input(listFoldersRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(listFoldersResponse)
-    .handler(
-      async ({ input }) =>
-        await listFolders({
-          ...input,
-          folderId: input.folderId ?? null,
-        }),
-    ),
+    .handler(async ({ context, input }) => {
+      // Trigger and webhook folders follow their section's permission key.
+      if (
+        !hasFolderTypeAccess(
+          context.workspaceMember.permissions,
+          input.folderType,
+        )
+      ) {
+        throw new ORPCError("FORBIDDEN", {
+          message: "You do not have permission to perform this action",
+        })
+      }
+      return await listFolders({
+        ...input,
+        folderId: input.folderId ?? null,
+      })
+    }),
 }

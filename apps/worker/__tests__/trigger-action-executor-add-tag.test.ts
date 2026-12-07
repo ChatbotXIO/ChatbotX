@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
   findMostRecentByContact: vi.fn(),
   attachExistingToContactForTrigger: vi.fn(),
   enqueueAttach: vi.fn(),
-  enqueueTagAppliedEvaluations: vi.fn(),
   enqueueEvent: vi.fn(),
   buildSourceKey: vi.fn(),
 }))
@@ -57,10 +56,6 @@ vi.mock("@chatbotx.io/business", () => ({
   inboxService: {},
   tagSyncService: {
     enqueueAttach: (...args: unknown[]) => mocks.enqueueAttach(...args),
-  },
-  adsConversionService: {
-    enqueueTagAppliedEvaluations: (...args: unknown[]) =>
-      mocks.enqueueTagAppliedEvaluations(...args),
   },
   metaConversionsService: {
     enqueueEvent: (...args: unknown[]) => mocks.enqueueEvent(...args),
@@ -137,7 +132,7 @@ describe("ActionExecutor addTag", () => {
     mocks.buildSourceKey.mockReturnValue("trigger:trigger-1:ci-1:key")
   })
 
-  test("enqueues tag sync and ads conversion tagApplied evaluation for newly-linked tags", async () => {
+  test("enqueues tag sync for newly-linked tags (their ads occurrences are stored with the links)", async () => {
     mocks.attachExistingToContactForTrigger.mockResolvedValue([
       { tagId: "tag-1" },
     ])
@@ -155,12 +150,6 @@ describe("ActionExecutor addTag", () => {
       contactId: "contact-1",
       tagId: "tag-1",
     })
-    expect(mocks.enqueueTagAppliedEvaluations).toHaveBeenCalledTimes(1)
-    expect(mocks.enqueueTagAppliedEvaluations).toHaveBeenCalledWith({
-      workspaceId: "ws-1",
-      contactId: "contact-1",
-      tagId: "tag-1",
-    })
   })
 
   test("does not enqueue when no tags were newly linked", async () => {
@@ -174,7 +163,6 @@ describe("ActionExecutor addTag", () => {
     })
 
     expect(mocks.enqueueAttach).not.toHaveBeenCalled()
-    expect(mocks.enqueueTagAppliedEvaluations).not.toHaveBeenCalled()
   })
 
   test("skips entirely when no conversation is found for the contact", async () => {
@@ -188,7 +176,6 @@ describe("ActionExecutor addTag", () => {
     })
 
     expect(mocks.attachExistingToContactForTrigger).not.toHaveBeenCalled()
-    expect(mocks.enqueueTagAppliedEvaluations).not.toHaveBeenCalled()
   })
 
   // Meta CAPI trigger-action coverage lives in

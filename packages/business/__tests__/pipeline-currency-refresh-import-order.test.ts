@@ -49,6 +49,10 @@ describe("currency-refresh import order", () => {
         }),
       }),
     } as never)
+    // The write runs in its own transaction (it also re-marks the stats on a time zone change).
+    vi.spyOn(db, "transaction").mockImplementation(((
+      work: (client: typeof db) => unknown,
+    ) => work(db)) as never)
     mocks.listIdsPage.mockResolvedValue([])
 
     await workspaceService.updateSettings({

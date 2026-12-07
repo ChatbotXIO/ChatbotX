@@ -1,60 +1,90 @@
-import {
-  instagramIntegrationService,
-  messengerIntegrationService,
-  platformCredentialService,
-} from "@chatbotx.io/business"
+import { platformCredentialService } from "@chatbotx.io/business"
+import { metaDestinationKey } from "@chatbotx.io/business/conversions/destination-key"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import { generateCapiAuthUrl as generateInstagramCapiAuthUrl } from "@chatbotx.io/integration-instagram-facebook"
 import { generateCapiAuthUrl as generateMessengerCapiAuthUrl } from "@chatbotx.io/integration-messenger"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
+import { conversionsDestinationPath } from "@/features/conversions/lib/destination-path"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { getOriginUrlFromHeader } from "@/lib/domain"
 import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
-import { capiAdsTabPath } from "./capi-ads-tab-path"
 import type { CapiOAuthChannel } from "./capi-connect-result"
-
-type IntegrationRef = { id: string; workspaceId: string }
+import {
+  findCapiIntegration,
+  hasCapi,
+  integrationNotFoundErrorKey,
+} from "./find-capi-integration"
 
 /** What the Facebook dialog needs to know about one channel; the flow itself is channel-agnostic. */
-type CapiOAuthStrategy = {
+export type CapiOAuthStrategy = {
   credentialType: "messenger" | "instagramFacebook"
   callbackPath: string
-  /** `null` when the integration is not in the workspace; `supported: false` when it has no Conversions API. */
-  findIntegration: (
-    ref: IntegrationRef,
-  ) => Promise<{ supported: boolean } | null>
-  notFoundMessage: "messengerNotFound" | "instagramNotFound"
   generateAuthUrl: typeof generateMessengerCapiAuthUrl
 }
 
-const capiOAuthStrategies = {
+export const capiOAuthStrategies = {
   messenger: {
     credentialType: "messenger",
     callbackPath: "/integrations/messenger/callback",
-    findIntegration: async (ref) =>
-      (await messengerIntegrationService.findByIdForWorkspace(ref))
-        ? { supported: true }
-        : null,
-    notFoundMessage: "messengerNotFound",
     generateAuthUrl: generateMessengerCapiAuthUrl,
   },
   instagram: {
     credentialType: "instagramFacebook",
     callbackPath: "/integrations/instagram-facebook/callback",
-    findIntegration: async (ref) => {
-      const integration =
-        await instagramIntegrationService.findByIdForWorkspace(ref)
-      // Instagram Business Login accounts have no Conversions API.
-      return integration ? { supported: integration.type === "facebook" } : null
-    },
-    notFoundMessage: "instagramNotFound",
     generateAuthUrl: generateInstagramCapiAuthUrl,
   },
 } satisfies Record<CapiOAuthChannel, CapiOAuthStrategy>
+
+/**
+ * The Facebook dialog URL for one channel's Conversions API connect. The state
+ * carries a fresh single-use nonce (also set as an httpOnly cookie), so only the
+ * browser that pressed Connect can complete the round trip; `stateExtras` adds
+ * what is specific to the flow (the single flow names its integration, a batch
+ * names none because its ids live in a server-side intent keyed by the nonce).
+ */
+export async function buildCapiAuthorizeUrl(input: {
+  channel: CapiOAuthChannel
+  workspace: WorkspaceModel
+  referer: string
+  stateExtras?: { capiIntegrationId: string }
+  /** Runs once the nonce exists and before the URL is built, so a batch can bind its intent to it. */
+  onNonce?: (nonce: string) => Promise<void>
+}): Promise<string> {
+  const { channel, workspace } = input
+  const strategy: CapiOAuthStrategy = capiOAuthStrategies[channel]
+  const t = await getTranslations("metaConversions.errors")
+  const credential = await platformCredentialService.resolveForOwner({
+    ownerId: await resolveOwnerForWorkspace(workspace),
+    type: strategy.credentialType,
+  })
+  if (!credential) {
+    throw new ChatbotXException(t("appNotConfigured"))
+  }
+
+  const redirectUrl = await buildProviderCallbackUrl(
+    credential,
+    strategy.callbackPath,
+  )
+  const nonce = await issueOAuthNonce()
+  await input.onNonce?.(nonce)
+  return strategy.generateAuthUrl({
+    clientId: credential.config.clientId,
+    version: credential.config.version,
+    redirectUrl,
+    stateParams: {
+      workspaceId: workspace.id,
+      referer: input.referer,
+      flow: "metaCapi",
+      capiChannel: channel,
+      ...input.stateExtras,
+      nonce,
+    },
+  })
+}
 
 /**
  * Sends a workspace admin to the Facebook dialog that mints the dedicated
@@ -70,52 +100,38 @@ export async function startMetaCapiOAuth(input: {
   integrationId: string
 }): Promise<never> {
   const { channel, workspace, integrationId } = input
-  const strategy: CapiOAuthStrategy = capiOAuthStrategies[channel]
   const t = await getTranslations("metaConversions.errors")
 
   await assertWorkspaceSuperAdmin(workspace.id)
 
-  const integration = await strategy.findIntegration({
+  const integration = await findCapiIntegration(channel, {
     id: integrationId,
     workspaceId: workspace.id,
   })
   if (!integration) {
-    throw new ChatbotXException(t(strategy.notFoundMessage))
+    throw new ChatbotXException(t(integrationNotFoundErrorKey[channel]))
   }
-  if (!integration.supported) {
+  if (!hasCapi(channel, integration)) {
     throw new ChatbotXException(t("instagramRequiresFacebook"))
   }
 
-  const credential = await platformCredentialService.resolveForOwner({
-    ownerId: await resolveOwnerForWorkspace(workspace),
-    type: strategy.credentialType,
-  })
-  if (!credential) {
-    throw new ChatbotXException(t("appNotConfigured"))
-  }
-
-  const redirectUrl = await buildProviderCallbackUrl(
-    credential,
-    strategy.callbackPath,
-  )
-  const referer = new URL(
-    capiAdsTabPath(channel, workspace.id, integrationId),
-    await getOriginUrlFromHeader(),
-  ).toString()
-
   return redirect(
-    strategy.generateAuthUrl({
-      clientId: credential.config.clientId,
-      version: credential.config.version,
-      redirectUrl,
-      stateParams: {
-        workspaceId: workspace.id,
-        referer,
-        flow: "metaCapi",
-        capiChannel: channel,
-        capiIntegrationId: integrationId,
-        nonce: await issueOAuthNonce(),
-      },
+    await buildCapiAuthorizeUrl({
+      channel,
+      workspace,
+      referer: new URL(
+        conversionsDestinationPath(
+          workspace.id,
+          metaDestinationKey({
+            channel,
+            inboxId: integration.inboxId,
+            integrationId,
+          }),
+          { step: "connect" },
+        ),
+        await getOriginUrlFromHeader(),
+      ).toString(),
+      stateExtras: { capiIntegrationId: integrationId },
     }),
   )
 }

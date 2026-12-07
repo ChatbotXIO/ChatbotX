@@ -1,6 +1,7 @@
 import type { FlowCapability } from "@chatbotx.io/flow-config"
 import { sql } from "drizzle-orm"
 import {
+  check,
   index,
   integer,
   jsonb,
@@ -12,9 +13,11 @@ import {
 } from "drizzle-orm/pg-core"
 import {
   type ContactImportMeta,
+  type ConversionEventImportMeta,
   type CouponImportMeta,
   type FlowImportMeta,
   type ImportFormat,
+  type ImportResultSummary,
   type ImportStatus,
   type ImportType,
   importFormats,
@@ -88,6 +91,7 @@ export const importModel = pgTable(
         | CouponImportMeta
         | ProductImportMeta
         | FlowImportMeta
+        | ConversionEventImportMeta
       >()
       .notNull(),
     totalCount: integer().default(0).notNull(),
@@ -97,6 +101,15 @@ export const importModel = pgTable(
     errorMessage: text(),
     errorSample: jsonb().$type<ImportErrorSample[]>().default([]).notNull(),
     completedAt: timestamp(timestampConfig),
+    // Set while a cancel is requested; a processing import finalizes
+    // `cancelled` between batches.
+    cancelRequestedAt: timestamp(timestampConfig),
+    // The run that owns a `processing` conversion-events import: set on every
+    // claim, and every write of the run (progress, batches, finish, fail,
+    // requeue) is fenced by it, so a stalled worker that wakes up after another
+    // took over writes nothing.
+    claimToken: text(),
+    resultSummary: jsonb().$type<ImportResultSummary>().default({}).notNull(),
   },
   (table) => [
     index("Import_workspaceId_status_idx").using(
@@ -120,6 +133,19 @@ export const importModel = pgTable(
       .where(
         sql`${table.type} = 'products' AND ${table.status} IN ('pending', 'processing')`,
       ),
+    // One live REAL conversion-events import per destination inbox: a preview
+    // (`meta.dryRun`) stores nothing, so it does not take the slot. The CHECK
+    // below keeps `inboxId` non-null for the type, so a NULL cannot escape this
+    // index.
+    uniqueIndex("Import_conversionEvents_active_idx")
+      .on(table.workspaceId, table.inboxId)
+      .where(
+        sql`${table.type} = 'conversionEvents' AND ${table.status} IN ('pending', 'processing') AND COALESCE(${table.meta}->>'dryRun', 'false') <> 'true'`,
+      ),
+    check(
+      "Import_conversionEvents_inboxId_check",
+      sql`${table.type} <> 'conversionEvents' OR ${table.inboxId} IS NOT NULL`,
+    ),
     index("Import_userId_idx")
       .on(table.userId)
       .where(sql`${table.userId} IS NOT NULL`),

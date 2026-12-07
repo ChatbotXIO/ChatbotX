@@ -520,6 +520,8 @@ export type IntegrationJobResumeHeavyStep = {
   type: typeof IntegrationJobAction.resumeHeavyStep
   data: IntegrationJobRunFlowNode["data"] & {
     outcomeKey: string
+    /** Due time (epoch ms) of the job that started the heavy step. */
+    scheduledAt?: number
   }
 }
 
@@ -1075,8 +1077,7 @@ export type IntegrationJobSendMetaCapiEvent = {
  * Messenger also supports the `templateSent` trigger — see
  * `apps/worker/src/chat/handlers/send-messenger-template.ts`). Instagram has
  * no template entity, so `channel` is only ever `"whatsapp"` or `"messenger"`
- * here in practice, though the type stays the full `AdsConversionChannel` to
- * match `evaluateTemplateSentInput` 1:1 for a thin pass-through.
+ * here in practice, though the type stays the full `AdsConversionChannel`.
  */
 export type AdsConversionJobEvaluateTemplateSent = {
   type: typeof IntegrationJobAction.evaluateTemplateSent
@@ -1868,4 +1869,28 @@ export const enqueueIntegrationJob = (
   return isLowRoutedIntegrationJob(job)
     ? lowQueue.add(job.type, job, options)
     : integrationQueue.add(job.type, job, options)
+}
+
+/**
+ * `enqueueIntegrationJob` for many jobs in one round trip (`addBulk`), with the
+ * same per-action defaults, producer options and queue routing. A job whose
+ * `jobId` already exists is deduplicated by BullMQ exactly as with `add`.
+ */
+export const enqueueIntegrationJobs = async (
+  entries: { job: IntegrationJobData; opts?: JobsOptions }[],
+) => {
+  const regular: Parameters<typeof integrationQueue.addBulk>[0] = []
+  const low: Parameters<typeof lowQueue.addBulk>[0] = []
+  for (const { job, opts } of entries) {
+    const options = { ...jobOptionsByAction[job.type], ...opts }
+    if (isLowRoutedIntegrationJob(job)) {
+      low.push({ name: job.type, data: job, opts: options })
+    } else {
+      regular.push({ name: job.type, data: job, opts: options })
+    }
+  }
+  await Promise.all([
+    regular.length > 0 ? integrationQueue.addBulk(regular) : undefined,
+    low.length > 0 ? lowQueue.addBulk(low) : undefined,
+  ])
 }

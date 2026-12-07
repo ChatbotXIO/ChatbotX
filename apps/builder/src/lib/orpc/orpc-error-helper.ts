@@ -1,4 +1,6 @@
+import { conversionsErrors } from "@chatbotx.io/business/conversions/error-table"
 import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
+import { metaConversionsErrors } from "@chatbotx.io/business/meta-conversions/error-table"
 import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
   broadcastPlanLimitDataSchema,
@@ -27,6 +29,33 @@ const notFound = {
   message: "Resource not found",
   status: 404,
 }
+
+type ErrorDefinition = { code: string; status: number; message: string }
+
+/**
+ * Declares failures a business module defines (a table of `{ code, status,
+ * message }`) under the code the service throws, with the status and message it
+ * throws, so the spec cannot drift from the service (oRPC treats a declared code
+ * with another status as undeclared).
+ */
+export const declareBusinessErrors = <
+  TTable extends Record<string, ErrorDefinition>,
+>(
+  table: TTable,
+  keys: readonly (keyof TTable)[],
+): ErrorMap =>
+  Object.fromEntries(
+    keys.map((key) => {
+      const { code, status, message } = table[key]
+      return [code, { message, status }]
+    }),
+  )
+
+/** A range that starts before the 13 months of raw history, or ends before it starts. */
+export const conversionRangeErrors = declareBusinessErrors(conversionsErrors, [
+  "invalidRange",
+  "rangeTooOld",
+])
 
 const businessError = {
   message: "An error occurred while processing your request",
@@ -89,6 +118,10 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "translationNotSent" satisfies typeof TRANSLATION_NOT_SENT_CODE,
   "feedNotParseable",
   "templateInvalid",
+  // A refused retry or resend carries the stable `data.reason`.
+  "notRetryable" satisfies typeof metaConversionsErrors.notRetryable.code,
+  // A refused sample row of an import carries its outcome and the stable code of why.
+  "conversionImportSampleRowRefused",
 ])
 
 /**
@@ -753,7 +786,7 @@ export const possibleErrorsOnCreatingImportUpload = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
-/** Reading an uploaded import file's headers: all three failures are 400s. */
+/** Reading an uploaded import file's headers: all four failures are 400s. */
 export const possibleErrorsOnPeekingImportHeaders = {
   notFound,
   businessError,
@@ -767,6 +800,10 @@ export const possibleErrorsOnPeekingImportHeaders = {
   },
   importFileTooLarge: {
     message: "The file exceeds the size limit for this import.",
+    status: 400,
+  },
+  importTooManyRows: {
+    message: "The file has more rows than this import allows.",
     status: 400,
   },
 } satisfies ErrorMap
@@ -821,6 +858,7 @@ export const possibleErrorsOnStartingProductImport = {
   importUnsupportedFileType:
     possibleErrorsOnPeekingImportHeaders.importUnsupportedFileType,
   importFileTooLarge: possibleErrorsOnPeekingImportHeaders.importFileTooLarge,
+  importTooManyRows: possibleErrorsOnPeekingImportHeaders.importTooManyRows,
   productImportFileNotFound: {
     message: "The uploaded product import file was not found.",
     status: 404,
@@ -1038,6 +1076,25 @@ export const possibleErrorsOnSendingMetaCapiEvent = {
     message: "This idempotency key was already used for a different event",
     status: 409,
   },
+  // `orderNumber` fills the event from an order of the workspace.
+  ...declareBusinessErrors(metaConversionsErrors, [
+    "orderNotFound",
+    "orderFieldsConflict",
+    "dryRunNotIdempotent",
+    "testNotIdempotent",
+    // `oncePerOrder` refused a second send of the order's event.
+    "orderEventAlreadySent",
+    // `occurredAt` (or the order's own time) outside the chat window.
+    "eventTooOld",
+    "eventInFuture",
+    // `testEventCode`: a code Events Manager does not show, or Meta refusing the test.
+    "testEventCodeInvalid",
+    "testEventFailed",
+    // A test the customer's conversation cannot carry, or a destination that cannot send.
+    "contactNoConversation",
+    "contactNotFound",
+    "destinationNotConnected",
+  ]),
 } satisfies ErrorMap
 
 /** Syncing WhatsApp routing roles: Meta's lookup can fail (502). */
@@ -1056,6 +1113,21 @@ export const possibleErrorsOnListingWithCursor = {
     message: "The cursor is invalid. Start again without a cursor.",
     status: 400,
   },
+} satisfies ErrorMap
+
+/**
+ * Ads funnel, daily funnel and delivery summary: a range that starts more than
+ * 13 months ago is a 400 (the conversion history keeps 13 months).
+ */
+export const possibleErrorsOnAdsRange = {
+  ...possibleErrorsOnListingResource,
+  ...declareBusinessErrors(conversionsErrors, ["rangeTooOld"]),
+} satisfies ErrorMap
+
+/** The Ads conversion export: the same range rule, and a cursor that no longer resolves. */
+export const possibleErrorsOnAdsExport = {
+  ...possibleErrorsOnListingWithCursor,
+  ...possibleErrorsOnAdsRange,
 } satisfies ErrorMap
 
 /** Cursor-paged children of one resource: the parent can also be absent. */

@@ -2,6 +2,7 @@ import { type AnyColumn, inArray, type SQL, sql } from "drizzle-orm"
 import { operatorTypes } from "../../partials"
 import {
   adsConversionEventModel,
+  contactConversionModel,
   contactInboxModel,
   contactsOnBroadcastsModel,
   contactsOnSequenceModel,
@@ -9,6 +10,7 @@ import {
   pollVoteModel,
   refLinkStatModel,
 } from "../../schema"
+import { buildAdsConversionContactExists } from "./ctwa-retarget"
 import { contactInboxExists, existsWhere, joinTableExists } from "./exists"
 import type { ContactWhere, RelationExists } from "./types"
 
@@ -29,18 +31,6 @@ const refLinkStatExists = joinTableExists(
   refLinkStatModel,
   refLinkStatModel.contactId,
 )
-
-// AdsConversionEvent has no contactId column — it correlates to a contact via
-// ContactInbox.contactInboxId, so this joins through ContactInbox instead of
-// using joinTableExists (which only supports a single-table EXISTS).
-const adsConversionEventExists: RelationExists = (predicate, negate = false) =>
-  existsWhere(
-    (contactId) =>
-      predicate
-        ? sql`SELECT 1 FROM ${adsConversionEventModel} INNER JOIN ${contactInboxModel} ON ${contactInboxModel.id} = ${adsConversionEventModel.contactInboxId} WHERE ${contactInboxModel.contactId} = ${contactId} AND ${predicate}`
-        : sql`SELECT 1 FROM ${adsConversionEventModel} INNER JOIN ${contactInboxModel} ON ${contactInboxModel.id} = ${adsConversionEventModel.contactInboxId} WHERE ${contactInboxModel.contactId} = ${contactId}`,
-    negate,
-  )
 
 const RELATION_SET_OPERATORS = new Set<string>([
   operatorTypes.enum.in,
@@ -123,10 +113,39 @@ const RELATION_SET_FILTERS: Record<string, RelationSetFilter> = {
     exists: refLinkStatExists,
     column: refLinkStatModel.linkId,
   },
-  ctwaConversion: {
-    exists: adsConversionEventExists,
-    column: adsConversionEventModel.eventType,
-  },
+}
+
+/**
+ * "Has an Auto send conversion of this type", lifetime: the per-contact summary
+ * once the history backfill is done (the working table before), the event type
+ * compared in each table's own column.
+ */
+const ctwaConversionWhere = (
+  operator: string,
+  value: unknown,
+): ContactWhere => {
+  const isEmpty = operator === operatorTypes.enum.isEmpty
+  const positive =
+    operator === operatorTypes.enum.in || operator === operatorTypes.enum.eq
+  const values = isEmpty ? undefined : toArrayValue(value)
+
+  return existsWhere(
+    (contactId, table) =>
+      buildAdsConversionContactExists({
+        contactId,
+        workspaceId: sql`${table.workspaceId}`,
+        summary: values && inArray(contactConversionModel.eventType, values),
+        legacy:
+          values &&
+          (values.length === 0
+            ? sql`FALSE`
+            : sql`${adsConversionEventModel.eventType}::text IN (${sql.join(
+                values.map((eventType) => sql`${eventType}`),
+                sql`, `,
+              )})`),
+      }),
+    isEmpty || !positive,
+  )
 }
 
 const toArrayValue = (value: unknown): string[] =>
@@ -137,6 +156,9 @@ export function buildRelationSetWhere(
   operator: string,
   value: unknown,
 ): ContactWhere {
+  if (field === "ctwaConversion" && RELATION_SET_OPERATORS.has(operator)) {
+    return ctwaConversionWhere(operator, value)
+  }
   const filter = RELATION_SET_FILTERS[field]
   if (!(filter && RELATION_SET_OPERATORS.has(operator))) {
     return {}
