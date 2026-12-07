@@ -91,6 +91,7 @@ import {
   staticFieldOperatorRequiresArrayValue,
   type TextListConfig,
 } from "./static-field-filter-config"
+import { TagValueField } from "./tag-value-field"
 import { TextListValueInput } from "./text-list-value-input"
 import { useExactMatchValueError } from "./use-exact-match-value-error"
 import { useChannelPostSelectOptions } from "./use-workspace-option-sources"
@@ -290,6 +291,8 @@ type ContactFilterValueFieldsProps = {
   /** True when the active field is a custom field or bot field (not static). */
   isDynamicField?: boolean
   isChannelPost?: boolean
+  /** True for the Tags field, whose picker searches and pages on the server. */
+  isTag?: boolean
   /** Set for fields whose values are searched on the server. */
   activityValueSource?: ContactActivityValueSource
   /** Names of the values already chosen (from `FieldConfig.valueLabels`). */
@@ -633,6 +636,7 @@ const ContactFilterValueFields = ({
   customFieldInput,
   isDynamicField,
   isChannelPost = false,
+  isTag = false,
   activityValueSource,
   selectedValueOptions,
   enableVariables,
@@ -658,6 +662,10 @@ const ContactFilterValueFields = ({
 
   if (kind === "multiSelect" && isChannelPost) {
     return <ChannelPostValueField />
+  }
+
+  if (kind === "multiSelect" && isTag) {
+    return <TagValueField selectedOptions={selectedValueOptions} />
   }
 
   if (kind === "multiSelect" && activityValueSource) {
@@ -1024,6 +1032,7 @@ export const ContactFilterConditionDialog = ({
                   isDynamicField={Boolean(
                     activeConfig?.customFieldId || activeConfig?.botFieldId,
                   )}
+                  isTag={activeConfig?.optionSource === "tags"}
                   selectedValueOptions={activeConfig?.valueLabels}
                   textList={textList}
                   valueOptions={valueOptions}
