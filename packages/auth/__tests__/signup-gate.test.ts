@@ -2,10 +2,13 @@ import type * as BetterAuth from "better-auth"
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-const { betterAuthMock, findActiveByCodeMock } = vi.hoisted(() => ({
-  betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
-  findActiveByCodeMock: vi.fn(),
-}))
+const { betterAuthMock, findActiveByCodeMock, tryConsumeMock, assertOwnerEmailMock } =
+  vi.hoisted(() => ({
+    betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
+    findActiveByCodeMock: vi.fn(),
+    tryConsumeMock: vi.fn(),
+    assertOwnerEmailMock: vi.fn(),
+  }))
 
 vi.mock("better-auth", async () => {
   const actual = await vi.importActual<BetterAuth>("better-auth")
@@ -59,8 +62,12 @@ vi.mock("@chatbotx.io/business", () => ({
     findPlatform: vi.fn(),
   },
   resolveTenantSettingsByDomain: vi.fn(),
-  quotaEnforcementService: { tryConsume: vi.fn().mockResolvedValue({ ok: true }) },
+  quotaEnforcementService: { tryConsume: tryConsumeMock },
   tenantService: { findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }) },
+}))
+
+vi.mock("../src/tenant-owner-email", () => ({
+  assertNotTenantOwnerEmail: assertOwnerEmailMock,
 }))
 
 vi.mock("../src/tenant-context", () => ({
@@ -118,6 +125,8 @@ describe("signup lockdown", () => {
     vi.resetModules()
     betterAuthMock.mockClear()
     findActiveByCodeMock.mockReset()
+    tryConsumeMock.mockReset().mockResolvedValue({ ok: true })
+    assertOwnerEmailMock.mockReset().mockResolvedValue(undefined)
     vi.stubEnv("SKIP_ENV_CHECK", "true")
     vi.stubEnv("NEXT_PUBLIC_BUILDER_URL", "https://app.example.com")
     vi.stubEnv("BETTER_AUTH_SECRET", "test-secret")
@@ -131,6 +140,34 @@ describe("signup lockdown", () => {
     const { userCreateBefore } = await getHooks()
 
     await expect(userCreateBefore({}, null)).resolves.toBeUndefined()
+  })
+
+  test("a reserved owner email never consumes a sub-account slot", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "false")
+    const { ChatbotXException } = await import("@chatbotx.io/business/errors")
+    assertOwnerEmailMock.mockRejectedValue(
+      Object.assign(Object.create(ChatbotXException.prototype), {
+        code: "tenantOwnerEmailReserved",
+      }),
+    )
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "owner@example.com" }, null),
+    ).rejects.toMatchObject({ body: { message: "tenantOwnerEmailReserved" } })
+    expect(tryConsumeMock).not.toHaveBeenCalled()
+  })
+
+  test("consumes a slot only after the owner-email check passes", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "false")
+    const { userCreateBefore } = await getHooks()
+
+    await userCreateBefore({ email: "new@example.com" }, null)
+
+    expect(tryConsumeMock).toHaveBeenCalledTimes(1)
+    expect(assertOwnerEmailMock.mock.invocationCallOrder[0]).toBeLessThan(
+      tryConsumeMock.mock.invocationCallOrder[0] as number,
+    )
   })
 
   test("rejects non-anonymous user creation without an active invitation", async () => {

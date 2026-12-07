@@ -535,7 +535,6 @@ function buildDatabaseHooks({
           // `error` parameter.
           throw new APIError("FORBIDDEN", { message: SIGNUP_DISABLED_CODE })
         }
-        await consumeSubAccountSlot()
         // Defense in depth: never let a tenant's owner email be re-created as
         // a sub-account row in that tenant through any better-auth path.
         if (typeof user.email === "string") {
@@ -554,6 +553,10 @@ function buildDatabaseHooks({
             throw err
           }
         }
+        // Last gate: reserve the slot only once every other check passed. A
+        // failure after this point (e.g. the insert) has no better-auth hook;
+        // `reconcileSubAccountsUsed` recounts and self-heals the counter.
+        await consumeSubAccountSlot()
       },
       ...(onUserCreated && {
         after: async (user: Record<string, unknown>) => {

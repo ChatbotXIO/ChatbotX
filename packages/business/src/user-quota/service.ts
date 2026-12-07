@@ -982,6 +982,45 @@ class UserQuotaService extends BaseService {
   }
 
   /**
+   * Recounts the reseller's live sub-accounts (non-anonymous users in the
+   * tenant they own) and assigns the result to `subAccountsUsed`, in both the
+   * row and the live counter. Self-heals slot leaks (a failed insert after the
+   * slot was consumed) and seeds the counter for sub-accounts that existed
+   * before limits were enforced. No-op for users who own no tenant.
+   * Limits / plan identity are untouched.
+   */
+  async reconcileSubAccountsUsed(ownerUserId: string): Promise<void> {
+    const tenant = await tenantRepository.findByOwner(ownerUserId)
+    if (!tenant || tenant.id === ROOT_TENANT_ID) {
+      return
+    }
+    const subAccountsUsed = await tenantRepository.countSubAccounts({
+      tenantId: tenant.id,
+      ownerId: ownerUserId,
+    })
+
+    await db
+      .insert(userQuotaModel)
+      .values({ userId: ownerUserId, subAccountsUsed, syncedAt: new Date() })
+      .onConflictDoUpdate({
+        target: userQuotaModel.userId,
+        set: {
+          subAccountsUsed,
+          syncedAt: new Date(),
+          updatedAt: sql`CURRENT_TIMESTAMP`,
+        },
+      })
+
+    const client = await cacheConnections.useExisting()
+    await client.hset(
+      this.store.liveKey(ownerUserId),
+      "subAccounts",
+      String(subAccountsUsed),
+    )
+    await this.store.invalidate(ownerUserId)
+  }
+
+  /**
    * Pure read of a metric's configured limit + DB-synced used value from a
    * quota row (`null` row → unlimited/unused). Exposed for the level-aware
    * usage-summary display in `QuotaEnforcementService`.

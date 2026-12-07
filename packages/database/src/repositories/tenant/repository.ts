@@ -23,6 +23,23 @@ class TenantRepository {
   }
 
   /**
+   * Live sub-account count for a tenant: every non-anonymous user other than
+   * the owner. Source of truth for `UserQuota.subAccountsUsed` recounts.
+   */
+  async countSubAccounts(
+    input: { tenantId: string; ownerId: string },
+    client: DatabaseClient = db,
+  ): Promise<number> {
+    const result = await client.execute<{ total: number | string }>(sql`
+      SELECT COUNT(*) AS total FROM ${userModel}
+      WHERE ${userModel.tenantId} = ${input.tenantId}
+        AND ${userModel.id} <> ${input.ownerId}
+        AND ${userModel.isAnonymous} = false
+    `)
+    return Number(result.rows[0]?.total ?? 0)
+  }
+
+  /**
    * True while any user other than the tenant owner, or any workspace, is still
    * attached to the tenant. One round-trip for the purge guard.
    */
