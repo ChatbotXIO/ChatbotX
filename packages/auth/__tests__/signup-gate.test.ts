@@ -32,6 +32,10 @@ vi.mock("better-auth/plugins", () => ({
 
 vi.mock("@chatbotx.io/database/client", () => ({ db: {} }))
 
+vi.mock("@chatbotx.io/redis", () => ({
+  distributedStore: { get: vi.fn().mockResolvedValue({ planName: "Free" }) },
+}))
+
 vi.mock("@chatbotx.io/database/schema", () => ({
   accountModel: {},
   jwkModel: {},
@@ -55,6 +59,8 @@ vi.mock("@chatbotx.io/business", () => ({
     findPlatform: vi.fn(),
   },
   resolveTenantSettingsByDomain: vi.fn(),
+  quotaEnforcementService: { tryConsume: vi.fn().mockResolvedValue({ ok: true }) },
+  tenantService: { findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }) },
 }))
 
 vi.mock("../src/tenant-context", () => ({

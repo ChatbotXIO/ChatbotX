@@ -64,6 +64,7 @@ const BOOTSTRAP_TRIAL_FALLBACK = {
   macLimit: 0,
   channelsLimit: 0,
   teamMembersLimit: 0,
+  subAccountsLimit: 0,
   contactsLimit: 0,
   botMessagesLimit: 0,
   monthlyBotMessagesLimit: 0,
@@ -95,6 +96,7 @@ interface DefaultPlanSnapshot {
   planName: string
   saasMode: boolean
   ssoSaml: boolean
+  subAccountsLimit: number | null
   teamMembersLimit: number | null
   trialDays: number
   whiteLabel: boolean
@@ -109,6 +111,7 @@ type BootstrapPlanSnapshot = Pick<
   | "contactsLimit"
   | "macLimit"
   | "planName"
+  | "subAccountsLimit"
   | "teamMembersLimit"
   | "trialDays"
   | "workspacesLimit"
@@ -142,6 +145,7 @@ class UserQuotaService extends BaseService {
       workspaces: userQuotaModel.workspacesUsed,
       channels: userQuotaModel.channelsUsed,
       teamMembers: userQuotaModel.teamMembersUsed,
+      subAccounts: userQuotaModel.subAccountsUsed,
       contacts: userQuotaModel.contactsUsed,
       mac: userQuotaModel.macUsed,
       botMessages: userQuotaModel.botMessagesUsed,
@@ -170,6 +174,8 @@ class UserQuotaService extends BaseService {
         return quota.channelsUsed
       case "teamMembers":
         return quota.teamMembersUsed
+      case "subAccounts":
+        return quota.subAccountsUsed
       case "mac":
         return quota.macUsed
       case "botMessages":
@@ -294,6 +300,7 @@ class UserQuotaService extends BaseService {
         workspacesLimit: snapshot.workspacesLimit,
         channelsLimit: snapshot.channelsLimit,
         teamMembersLimit: snapshot.teamMembersLimit,
+        subAccountsLimit: snapshot.subAccountsLimit ?? null,
         macLimit: snapshot.macLimit,
         botMessagesLimit: snapshot.botMessagesLimit,
         // Additive cross-repo field: an older snapshot omits it, which is
@@ -387,6 +394,8 @@ class UserQuotaService extends BaseService {
       channelsUsed: 0,
       teamMembersLimit: null,
       teamMembersUsed: 0,
+      subAccountsLimit: null,
+      subAccountsUsed: 0,
       macLimit: null,
       macUsed: 0,
       botMessagesLimit: null,
@@ -419,6 +428,8 @@ class UserQuotaService extends BaseService {
         snapshot.monthlyBotMessagesLimit ??
         null,
       teamMembersLimit: base.teamMembersLimit ?? snapshot.teamMembersLimit,
+      subAccountsLimit:
+        base.subAccountsLimit ?? snapshot.subAccountsLimit ?? null,
       // Monthly-active-contacts cap (`Plan.limits.monthlyActiveContacts`) maps to
       // `macLimit`, NOT `contactsLimit`; without this the free-tier overlay would
       // leave macLimit null (unlimited MAC) even when the default plan caps it.
@@ -996,6 +1007,8 @@ class UserQuotaService extends BaseService {
         return { limit: quota.channelsLimit, used: quota.channelsUsed }
       case "teamMembers":
         return { limit: quota.teamMembersLimit, used: quota.teamMembersUsed }
+      case "subAccounts":
+        return { limit: quota.subAccountsLimit, used: quota.subAccountsUsed }
       case "contacts":
         return { limit: quota.contactsLimit, used: quota.contactsUsed }
       case "mac":

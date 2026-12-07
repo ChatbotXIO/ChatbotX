@@ -1,0 +1,82 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cafde2c9-040f-4773-b289-720756d15b28",
+  "prevIds": [
+    "ac93cc63-5e03-4630-8d6a-606654606c80",
+    "d203f8b0-6f64-43a2-9edf-2f62e60b1a35"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "subAccountsLimit"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.subAccountsLimit",
+        "n|col|public.UserQuota.subAccountsLimit",
+        "e|col|public.UserQuota.subAccountsLimit"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "subAccountsUsed"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.subAccountsUsed",
+        "n|col|public.UserQuota.subAccountsUsed",
+        "e|col|public.UserQuota.subAccountsUsed"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "subAccountsLimit",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "subAccountsUsed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -36,6 +36,7 @@ const ALL_METRICS: readonly QuotaMetric[] = [
   "workspaces",
   "channels",
   "teamMembers",
+  "subAccounts",
   "contacts",
   "mac",
   "botMessages",
@@ -62,9 +63,9 @@ export type QuotaUsageSummary = Record<
 
 export type WorkspaceQuotaUsageSummary = Omit<
   Record<QuotaMetric, { used: number; limit: number | null }>,
-  "workspaces"
+  "workspaces" | "subAccounts"
 > & {
-  [Metric in Exclude<QuotaMetric, "workspaces">]: {
+  [Metric in Exclude<QuotaMetric, "workspaces" | "subAccounts">]: {
     workspaceUsed: number
     used: number
     limit: number | null

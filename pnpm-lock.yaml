@@ -2617,6 +2617,9 @@ importers:
       '@chatbotx.io/mail':
         specifier: workspace:*
         version: link:../mail
+      '@chatbotx.io/redis':
+        specifier: workspace:*
+        version: link:../redis
       '@chatbotx.io/sdk':
         specifier: workspace:*
         version: link:../sdk

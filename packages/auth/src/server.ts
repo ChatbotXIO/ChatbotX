@@ -73,7 +73,11 @@ import { buildMcpPluginOptions, defaultMcpResource } from "./mcp-config"
 import { mobileAuth } from "./mobile-auth"
 import { GENERIC_OAUTH_PROVIDER_ID } from "./oauth-constants"
 import {
+  consumeSubAccountSlot,
   isSignUpAllowed,
+  isTenantDefaultPlanConfigured,
+  NO_DEFAULT_PLAN_CODE,
+  releaseSubAccountSlot,
   SIGNUP_DISABLED_CODE,
   type SignUpGateContext,
 } from "./signup-gate"
@@ -523,11 +527,15 @@ function buildDatabaseHooks({
         if (user.isAnonymous === true) {
           return
         }
+        if (!(await isTenantDefaultPlanConfigured())) {
+          throw new APIError("FORBIDDEN", { message: NO_DEFAULT_PLAN_CODE })
+        }
         if (!(await isSignUpAllowed(context))) {
           // better-auth turns this exact message into the OAuth redirect's
           // `error` parameter.
           throw new APIError("FORBIDDEN", { message: SIGNUP_DISABLED_CODE })
         }
+        await consumeSubAccountSlot()
         // Defense in depth: never let a tenant's owner email be re-created as
         // a sub-account row in that tenant through any better-auth path.
         if (typeof user.email === "string") {
@@ -566,6 +574,11 @@ function buildDatabaseHooks({
           }
         },
       }),
+      delete: {
+        before: async (user: Record<string, unknown>) => {
+          await releaseSubAccountSlot(user)
+        },
+      },
     },
   }
 
@@ -651,6 +664,12 @@ const createGuardAuthEntryPoints = (mcpResource: string) =>
     }
     if (ctx.path === "/sign-up/email" && isPlaceholderEmail(body?.email)) {
       throw new APIError("BAD_REQUEST", { message: "Invalid email" })
+    }
+    if (
+      ctx.path === "/sign-up/email" &&
+      !(await isTenantDefaultPlanConfigured())
+    ) {
+      throw new APIError("FORBIDDEN", { message: NO_DEFAULT_PLAN_CODE })
     }
     if (ctx.path === "/sign-up/email" && !(await isSignUpAllowed(ctx))) {
       throw new APIError("FORBIDDEN", { message: "Sign-up is disabled" })
