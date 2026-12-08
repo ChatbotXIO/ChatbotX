@@ -454,6 +454,19 @@ const handleWebhookEvent = async (
         }
         const messagingEvent = parsedEvent.data
 
+        // A message without `mid` has nothing to store: Meta sends this shape
+        // for admin_text handoff notices (AI hand-backs are routed above).
+        if (messagingEvent.message && !messagingEvent.message.mid) {
+          logger.debug(
+            {
+              hasAdminText: Boolean(messagingEvent.message.admin_text),
+              reason: messagingEvent.message.handoff_reason,
+            },
+            "Messenger message without mid skipped",
+          )
+          continue
+        }
+
         // Reshape to a single-entry, single-messaging-event payload so
         // downstream consumers — which only ever read entry[0]/messaging[0] —
         // see exactly the one event this job is for.

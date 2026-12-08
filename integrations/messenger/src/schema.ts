@@ -141,7 +141,10 @@ const templateElementSchema = z.object({
 
 // Base attachment payload — url optional because template attachments have no url
 const baseAttachmentPayloadSchema = z.object({
-  url: z.url().optional(),
+  url: z.url().optional().catch(undefined),
+  // Sticker id: during Meta's sticker transition a sticker arrives as both a
+  // `sticker` and an `image` attachment; the id pairs them for dedupe.
+  sticker_id: z.union([z.string(), z.number()]).optional().catch(undefined),
   coordinates: z
     .object({
       lat: z.number().optional(),
@@ -173,7 +176,7 @@ export const messengerAttachmentSchema = z.object({
   type: attachmentTypeSchema,
   // Attachment-level title Meta sets on template/fallback echoes (optional).
   title: z.string().optional().catch(undefined),
-  payload: baseAttachmentPayloadSchema,
+  payload: baseAttachmentPayloadSchema.optional().catch(undefined),
 })
 export type MessengerAttachment = z.infer<typeof messengerAttachmentSchema>
 
@@ -210,8 +213,13 @@ export const messengerReferralSchema = z.object({
 export type MessengerReferral = z.infer<typeof messengerReferralSchema>
 
 export const messengerMessageSchema = z.object({
-  mid: z.string(),
+  mid: z.string().optional(),
   text: z.string().optional(),
+  admin_text: z.string().optional().catch(undefined),
+  handoff_reason: z
+    .enum(["purchase_intent", "payment_received", "human_requested", "other"])
+    .optional()
+    .catch(undefined),
   is_echo: z.boolean().optional(),
   // Sending app on an echo. Meta documents it as a string but ships a number;
   // any other shape degrades to "unknown" rather than failing the batch.

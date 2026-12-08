@@ -226,10 +226,9 @@ export const MessageItem = (props: MessageItemProps) => {
   const hasAttachments = !!message.attachments?.length
   const emailSubject = getEmailSubject(message.contentAttributes)
   const storyReply = getStoryReplyEntity(message.contentAttributes)
-  // The channel sent no content to show (a TikTok GIF or voice message): a
-  // notice replaces what would otherwise be an empty bubble.
+  // Show the existing notice alongside any displayable text or attachments.
   const isUnsupportedContent =
-    !(isComment || isDeleted || message.text || hasAttachments) &&
+    !(isComment || isDeleted) &&
     isMessageUnsupportedContentEntity(message.contentAttributes)
   // Call rows render localized labels from contentAttributes; the stored
   // text is only an English fallback for previews and must not double-render.
