@@ -51,11 +51,11 @@ const collectTitles = (elements: { title?: string }[] | undefined): string[] =>
  */
 const templateTitleResolvers: TemplateTitleResolver[] = [
   (attachment) => attachment.title?.trim() || undefined,
-  (attachment) => attachment.payload.text?.trim() || undefined,
+  (attachment) => attachment.payload?.text?.trim() || undefined,
   (attachment) => {
     const titles = [
-      ...collectTitles(attachment.payload.elements),
-      ...collectTitles(attachment.payload.product?.elements),
+      ...collectTitles(attachment.payload?.elements),
+      ...collectTitles(attachment.payload?.product?.elements),
     ]
     return titles.length > 0 ? titles.join("\n") : undefined
   },
