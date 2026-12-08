@@ -136,13 +136,6 @@ const nextConfig: NextConfig = {
           source: "/api/billing/custom/:path*",
           destination: `${portalUrl}/portal/api/billing/custom/:path*`,
         },
-        {
-          // Stripe Connect OAuth redirects the reseller's browser back to this
-          // builder-origin path (see portal connect/authorize redirect_uri);
-          // forward it to the portal handler so the token exchange can run.
-          source: "/api/billing/connect/:path*",
-          destination: `${portalUrl}/portal/api/billing/connect/:path*`,
-        },
       ],
     }
   },
