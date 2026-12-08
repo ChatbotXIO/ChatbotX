@@ -5338,8 +5338,8 @@
       "inProgress": "Bezig met koppelen…"
     },
     "connectExisting": "Een bestaand WhatsApp Business-account koppelen",
+    "embeddedSignupRelayFailed": "Ga terug naar ChatbotX en probeer het opnieuw.",
     "embeddedSignupDone": "Registratie voltooid — je kunt dit tabblad sluiten.",
-    "embeddedSignupPopupBlocked": "Sta pop-ups voor deze site toe en probeer het opnieuw.",
     "fillRequiredFields": "Vul alle verplichte velden in",
     "continueManualConnect": "Doorgaan — handmatig koppelen",
     "icebreakers": {

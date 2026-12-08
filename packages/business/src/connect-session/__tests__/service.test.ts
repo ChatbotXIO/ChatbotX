@@ -440,6 +440,25 @@ describe("connectSessionService.claimAuthorization", () => {
       values: { status: "authorized" },
     })
   })
+
+  it("claimCompletion gives the claim the authorized lifetime", async () => {
+    const before = Date.now()
+    await connectSessionService.claimCompletion({
+      id: "session-1",
+      workspaceId: "ws-1",
+    })
+    expect(mocks.updateWhereStatusIn).toHaveBeenLastCalledWith({
+      id: "session-1",
+      workspaceId: "ws-1",
+      statuses: ["pending"],
+      requireUnexpired: true,
+      values: { status: "authorized", expiresAt: expect.any(Date) },
+    })
+    const [{ values }] = mocks.updateWhereStatusIn.mock.lastCall ?? [{}]
+    expect(values.expiresAt.getTime()).toBeGreaterThanOrEqual(
+      before + 30 * 60 * 1000,
+    )
+  })
 })
 
 describe("connectSessionService.claimTarget", () => {
@@ -817,9 +836,114 @@ describe("connectSessionService.cancelPendingByProvider", () => {
     })
 
     expect(count).toBe(3)
-    expect(mocks.cancelPendingByProvider).toHaveBeenCalledWith({
+    expect(mocks.cancelPendingByProvider).toHaveBeenCalledWith(
+      { workspaceId: "ws-1", provider: "googleAds" },
+      undefined,
+    )
+  })
+
+  it("passes actor scope to the repository", async () => {
+    await connectSessionService.cancelPendingByProvider({
       workspaceId: "ws-1",
-      provider: "googleAds",
+      provider: "whatsapp",
+      actorUserId: "user-1",
     })
+    expect(mocks.cancelPendingByProvider).toHaveBeenCalledWith(
+      { workspaceId: "ws-1", provider: "whatsapp", actorUserId: "user-1" },
+      undefined,
+    )
+  })
+})
+
+describe("connectSessionService.completeAuthorization", () => {
+  it("completes only an unexpired authorization claim and clears secrets", async () => {
+    await connectSessionService.completeAuthorization({
+      id: "session-1",
+      workspaceId: "ws-1",
+    })
+    expect(mocks.updateWhereStatusIn).toHaveBeenCalledWith({
+      id: "session-1",
+      workspaceId: "ws-1",
+      statuses: ["authorized"],
+      requireUnexpired: true,
+      values: {
+        status: "completed",
+        step: "done",
+        consumedAt: expect.any(Date),
+        encryptedAuth: null,
+      },
+    })
+  })
+  it("rejects an expired or already completed claim", async () => {
+    mocks.updateWhereStatusIn.mockResolvedValue(undefined)
+    await expect(
+      connectSessionService.completeAuthorization({
+        id: "session-1",
+        workspaceId: "ws-1",
+      }),
+    ).rejects.toMatchObject({ code: "connectSessionExpired" })
+  })
+})
+
+describe("findRecentResultForActor", () => {
+  const input = {
+    id: "123",
+    workspaceId: "ws-1",
+    actorUserId: "user-1",
+    provider: "whatsapp" as const,
+    purpose: "connect" as const,
+  }
+  const valid = () =>
+    baseSession({
+      provider: "whatsapp",
+      purpose: "connect",
+      actorUserId: "user-1",
+      createdAt: new Date(),
+      status: "completed",
+    })
+  it.each([
+    "connect",
+    "whatsapp_reconnect",
+    "capi",
+  ] as const)("loads a recent %s result for the original actor and workspace", async (purpose) => {
+    mocks.findByIdForWorkspace.mockResolvedValue({ ...valid(), purpose })
+    expect(
+      await connectSessionService.findRecentResultForActor({
+        ...input,
+        purpose,
+      }),
+    ).toMatchObject({ provider: "whatsapp", actorUserId: "user-1" })
+    expect(mocks.findByIdForWorkspace).toHaveBeenCalledWith({
+      id: input.id,
+      workspaceId: input.workspaceId,
+    })
+  })
+  it.each([
+    { actorUserId: "other" },
+    { provider: "messenger" },
+    { purpose: "reconnect" },
+    { createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000) },
+  ])("ignores sessions outside the scope: %o", async (overrides) => {
+    mocks.findByIdForWorkspace.mockResolvedValue({ ...valid(), ...overrides })
+    expect(
+      await connectSessionService.findRecentResultForActor(input),
+    ).toBeUndefined()
+  })
+  it.each([
+    "bad",
+    "9223372036854775808",
+    "12345678901234567890",
+  ])("rejects an invalid database id %s before querying", async (id) => {
+    mocks.findByIdForWorkspace.mockClear()
+    expect(
+      await connectSessionService.findRecentResultForActor({ ...input, id }),
+    ).toBeUndefined()
+    expect(mocks.findByIdForWorkspace).not.toHaveBeenCalled()
+  })
+  it("ignores a purged session", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValue(undefined)
+    expect(
+      await connectSessionService.findRecentResultForActor(input),
+    ).toBeUndefined()
   })
 })

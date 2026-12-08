@@ -14,8 +14,12 @@ vi.mock(
   "@/features/meta-conversions/components/capi-custom-connect-form",
   () => ({ CapiCustomConnectForm: () => <div data-testid="custom-form" /> }),
 )
+const connectButton = vi.hoisted(() => ({ props: vi.fn() }))
 vi.mock("@/features/conversions/components/destination-connect-button", () => ({
-  DestinationConnectButton: () => <button type="button">connect</button>,
+  DestinationConnectButton: (props: unknown) => {
+    connectButton.props(props)
+    return <button type="button">connect</button>
+  },
 }))
 
 const { ConnectStep } = await import(
@@ -86,8 +90,6 @@ describe("Wizard Connect step", () => {
             onEditConnection={onEditConnection}
             whatsapp={{
               settings: null,
-              oauthCallbackUrl: "",
-              coexistIntegrationIds: [],
             }}
           />
         </ConversionsAccessProvider>,
@@ -142,6 +144,18 @@ describe("Wizard Connect step", () => {
       container.querySelector('[data-testid="custom-form"]'),
     ).not.toBeNull()
     expect(container.textContent).toContain("connect")
+  })
+
+  test("names this wizard step as the surface a same-tab connect returns to", () => {
+    render(destination("actionNeeded", null))
+    expect(connectButton.props).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        whatsappReturnParams: {
+          destination: "meta:messenger:1",
+          step: "connect",
+        },
+      }),
+    )
   })
 
   test("not connected, without the admin right: the custom form is not offered", () => {

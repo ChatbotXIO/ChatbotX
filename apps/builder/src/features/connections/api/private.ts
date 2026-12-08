@@ -23,6 +23,7 @@ import { authorizedAPI } from "@/orpc"
 import {
   assertConnectionProviderAllowed,
   assertGenericProviderAllowed,
+  assertGenericSessionVisible,
   assertSessionProviderAllowed,
 } from "../lib/assert-generic-provider-allowed"
 import { startConnect, startReconnect } from "../lib/connect-flow"
@@ -291,6 +292,7 @@ const getConnectSessionAPI = authorizedAPI
     if (!session) {
       throw notFoundException("Connect session not found")
     }
+    assertGenericSessionVisible(session)
     return toConnectSessionResource(session)
   })
 

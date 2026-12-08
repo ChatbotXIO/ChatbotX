@@ -8,7 +8,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
  * `coexist-sync-run-type-scoping.test.ts`).
  */
 const mocks = vi.hoisted(() => ({
-  and: vi.fn((...conditions: unknown[]) => ({ and: conditions })),
+  and: vi.fn((...conditions: unknown[]) => ({
+    and: conditions.filter((condition) => condition !== undefined),
+  })),
   eq: vi.fn((column: unknown, value: unknown) => ({ eq: [column, value] })),
   set: vi.fn(),
   where: vi.fn(),
@@ -34,6 +36,7 @@ vi.mock("../src/schema", () => ({
     id: "id",
     workspaceId: "workspaceId",
     provider: "provider",
+    actorUserId: "actorUserId",
     status: "status",
   },
 }))
@@ -70,6 +73,22 @@ describe("connectSessionRepository.cancelPendingByProvider", () => {
       and: [
         { eq: ["workspaceId", "ws-1"] },
         { eq: ["provider", "googleAds"] },
+        { eq: ["status", "pending"] },
+      ],
+    })
+  })
+
+  test("scopes cancellation to the actor when supplied", async () => {
+    mocks.returning.mockResolvedValue([])
+    await connectSessionRepository.cancelPendingByProvider(
+      { workspaceId: "ws-1", provider: "whatsapp", actorUserId: "user-1" },
+      buildTx() as never,
+    )
+    expect(mocks.where).toHaveBeenCalledWith({
+      and: [
+        { eq: ["workspaceId", "ws-1"] },
+        { eq: ["provider", "whatsapp"] },
+        { eq: ["actorUserId", "user-1"] },
         { eq: ["status", "pending"] },
       ],
     })

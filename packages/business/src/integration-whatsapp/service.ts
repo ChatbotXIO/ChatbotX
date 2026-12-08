@@ -363,12 +363,6 @@ class IntegrationWhatsappService extends BaseService {
     )
   }
 
-  listCoexistIds(workspaceId: string): Promise<string[]> {
-    return integrationWhatsappRepository.listCoexistIdsByWorkspaceId(
-      workspaceId,
-    )
-  }
-
   findByIdForWorkspace(
     input: FindWorkspaceIntegrationInput,
   ): Promise<IntegrationWhatsappModel | null> {

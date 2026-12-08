@@ -588,18 +588,6 @@ class IntegrationWhatsappRepository {
     })
   }
 
-  /** Ids of the workspace's numbers that live on the WhatsApp Business app (coexistence), nothing else loaded. */
-  async listCoexistIdsByWorkspaceId(
-    workspaceId: string,
-    tx: DatabaseClient = db,
-  ): Promise<string[]> {
-    const rows = await tx.query.integrationWhatsappModel.findMany({
-      columns: { id: true },
-      where: { workspaceId, isCoexist: true },
-    })
-    return rows.map(({ id }) => id)
-  }
-
   listClientResourcesByWorkspaceId(
     workspaceId: string,
     tx: DatabaseClient = db,

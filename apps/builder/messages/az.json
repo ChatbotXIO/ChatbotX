@@ -6072,8 +6072,8 @@
       "inProgress": "Qoşulur…"
     },
     "connectExisting": "Mövcud WhatsApp Business hesabını qoş",
+    "embeddedSignupRelayFailed": "ChatbotX-ə qayıdın və yenidən cəhd edin.",
     "embeddedSignupDone": "Qeydiyyat tamamlandı. Bu vərəqi bağlaya bilərsiniz.",
-    "embeddedSignupPopupBlocked": "Bu sayt üçün açılan pəncərələrə icazə verin, sonra yenidən cəhd edin.",
     "fillRequiredFields": "Bütün məcburi sahələri doldurun",
     "continueManualConnect": "Davam et (əl ilə qoşulma)",
     "icebreakers": {

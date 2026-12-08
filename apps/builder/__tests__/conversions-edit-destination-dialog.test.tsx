@@ -168,9 +168,8 @@ describe("Edit destination dialog", () => {
               onClose={onClose}
               whatsapp={{
                 settings: null,
-                oauthCallbackUrl: "",
-                coexistIntegrationIds: [],
               }}
+              whatsappReturnParams={{ edit: "meta:messenger:1" }}
             />
           </ConversionsAccessProvider>
         </QueryClientProvider>,
@@ -334,9 +333,8 @@ describe("Edit destination dialog", () => {
               onClose={vi.fn()}
               whatsapp={{
                 settings: null,
-                oauthCallbackUrl: "",
-                coexistIntegrationIds: [],
               }}
+              whatsappReturnParams={{ edit: "meta:messenger:1" }}
             />
           </ConversionsAccessProvider>
         </QueryClientProvider>,

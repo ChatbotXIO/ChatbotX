@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import {
   conversionsDestinationPath,
+  destinationsReturnQuery,
   parseDestinationDeepLink,
 } from "@/features/conversions/lib/destination-path"
 
@@ -61,4 +62,13 @@ describe("parseDestinationDeepLink", () => {
       step: null,
     })
   })
+})
+
+test("the return query keeps the page's filters and replaces its open surface", () => {
+  expect(
+    destinationsReturnQuery(
+      "?classification=needsAttention&q=shop&destination=meta%3Aa%3A1&step=rules&edit=meta%3Aa%3A2",
+      { edit: "meta:whatsapp:7" },
+    ),
+  ).toBe("classification=needsAttention&q=shop&edit=meta%3Awhatsapp%3A7")
 })

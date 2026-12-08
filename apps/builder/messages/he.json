@@ -2856,8 +2856,8 @@
       "inProgress": "מתבצע חיבור…"
     },
     "connectExisting": "חיבור חשבון WhatsApp Business קיים",
+    "embeddedSignupRelayFailed": "חזרו אל ChatbotX ונסו שוב.",
     "embeddedSignupDone": "ההרשמה הושלמה — ניתן לסגור כרטיסייה זו.",
-    "embeddedSignupPopupBlocked": "אפשרו חלונות קופצים באתר זה ונסו שוב.",
     "fillRequiredFields": "מלאו את כל שדות החובה",
     "continueManualConnect": "המשך — חיבור ידני",
     "icebreakers": {

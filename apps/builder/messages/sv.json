@@ -9109,8 +9109,8 @@
     },
     "connectExisting": "Anslut ett befintligt WhatsApp Business-konto",
     "continueManualConnect": "Fortsätt – manuell anslutning",
+    "embeddedSignupRelayFailed": "Återgå till ChatbotX och försök igen.",
     "embeddedSignupDone": "Registreringen är klar – du kan stänga den här fliken.",
-    "embeddedSignupPopupBlocked": "Tillåt popup-fönster för den här webbplatsen och försök sedan igen.",
     "fillRequiredFields": "Fyll i alla obligatoriska fält",
     "icebreakers": {
       "description": "Det här är vanliga frågor som personer enkelt kan ställa till dig.",

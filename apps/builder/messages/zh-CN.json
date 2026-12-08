@@ -9102,8 +9102,8 @@
     },
     "connectExisting": "连接现有的 WhatsApp Business 帐号",
     "continueManualConnect": "继续 — 手动连接",
+    "embeddedSignupRelayFailed": "请返回 ChatbotX 并重试。",
     "embeddedSignupDone": "注册完成 — 您可以关闭此标签。",
-    "embeddedSignupPopupBlocked": "请允许此网站弹出窗口，然后再试一次。",
     "fillRequiredFields": "请填写所有必填字段",
     "icebreakers": {
       "description": "这些是人们可以轻松问您的常见问题。",

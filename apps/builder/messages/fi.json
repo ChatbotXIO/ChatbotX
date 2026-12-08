@@ -5338,8 +5338,8 @@
       "inProgress": "Yhdistetään…"
     },
     "connectExisting": "Yhdistä nykyinen WhatsApp Business -tili",
+    "embeddedSignupRelayFailed": "Palaa ChatbotX:ään ja yritä uudelleen.",
     "embeddedSignupDone": "Rekisteröinti valmis — voit sulkea tämän välilehden.",
-    "embeddedSignupPopupBlocked": "Salli tämän sivuston ponnahdusikkunat ja yritä uudelleen.",
     "fillRequiredFields": "Täytä kaikki pakolliset kentät",
     "continueManualConnect": "Jatka — manuaalinen yhdistäminen",
     "icebreakers": {

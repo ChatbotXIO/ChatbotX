@@ -154,7 +154,7 @@ export const connectSessionRepository = {
         | (Partial<
             Pick<
               typeof connectSessionModel.$inferInsert,
-              "errorCode" | "nextAction" | "step"
+              "errorCode" | "nextAction" | "step" | "providerResult"
             >
           > & {
             status: "completed" | "failed" | "expired" | "cancelled"
@@ -192,7 +192,11 @@ export const connectSessionRepository = {
    * user's in-progress authorization.
    */
   async cancelPendingByProvider(
-    input: { workspaceId: string; provider: IntegrationType },
+    input: {
+      workspaceId: string
+      provider: IntegrationType
+      actorUserId?: string
+    },
     tx: DatabaseClient = db,
   ): Promise<number> {
     const rows = await tx
@@ -206,6 +210,9 @@ export const connectSessionRepository = {
         and(
           eq(connectSessionModel.workspaceId, input.workspaceId),
           eq(connectSessionModel.provider, input.provider),
+          input.actorUserId === undefined
+            ? undefined
+            : eq(connectSessionModel.actorUserId, input.actorUserId),
           eq(connectSessionModel.status, "pending"),
         ),
       )

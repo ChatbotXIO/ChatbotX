@@ -31,6 +31,28 @@ export function conversionsDestinationPath(
   return `${conversionsBasePath(workspaceId)}/destinations${query ? `?${query}` : ""}`
 }
 
+/** The query parameters that name the open destination surface (drawer, wizard step, Edit dialog). */
+const SURFACE_PARAMS = ["destination", "step", "edit"] as const
+
+/**
+ * The Destinations page's current query (filters included) with its open
+ * surface replaced by `surface`: where a same-tab WhatsApp connect returns to,
+ * as the Messenger and Instagram connects return to the page URL.
+ */
+export function destinationsReturnQuery(
+  currentSearch: string,
+  surface: Record<string, string>,
+): string {
+  const params = new URLSearchParams(currentSearch)
+  for (const name of SURFACE_PARAMS) {
+    params.delete(name)
+  }
+  for (const [name, value] of Object.entries(surface)) {
+    params.set(name, value)
+  }
+  return params.toString()
+}
+
 /** An invalid `destination` or `step` query value is ignored, never an error. */
 export function parseDestinationDeepLink(params: {
   destination?: string | null

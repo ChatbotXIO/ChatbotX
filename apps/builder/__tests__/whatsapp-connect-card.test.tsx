@@ -17,6 +17,9 @@ const {
   setCoexistWhatsappAPI,
   listWhatsappPhoneNumbersInternalAPI,
   toastErrorMock,
+  navigateMock,
+  replaceMock,
+  toastSuccessMock,
 } = vi.hoisted(() => ({
   pushMock: vi.fn(),
   connectActionMock: vi.fn<
@@ -25,6 +28,9 @@ const {
   setCoexistWhatsappAPI: vi.fn(),
   listWhatsappPhoneNumbersInternalAPI: vi.fn(),
   toastErrorMock: vi.fn(),
+  navigateMock: vi.fn(),
+  replaceMock: vi.fn(),
+  toastSuccessMock: vi.fn(),
 }))
 
 /** Echoes the key back so assertions never depend on the English copy. */
@@ -34,11 +40,15 @@ vi.mock("next-intl", () => ({
 }))
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock, replace: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: pushMock, replace: replaceMock, refresh: vi.fn() }),
+}))
+
+vi.mock("@/features/integration-whatsapp/libs/navigate-connect", () => ({
+  navigateWhatsappConnect: navigateMock,
 }))
 
 vi.mock("sonner", () => ({
-  toast: { error: toastErrorMock, success: vi.fn() },
+  toast: { error: toastErrorMock, success: toastSuccessMock },
 }))
 
 vi.mock("@/features/integration-whatsapp/actions/connect.action", () => ({
@@ -66,7 +76,7 @@ vi.mock("@/features/inboxes/components/inbox-icon", () => ({
 }))
 
 vi.mock("@/features/shared/coexist-popup", () => ({
-  CoexistPopup: () => null,
+  CoexistPopup: () => <div>coexist-popup</div>,
 }))
 
 // Coexist and the manual phone-number listing both go through the typed oRPC
@@ -86,8 +96,14 @@ installDomPolyfills()
 
 describe("WhatsappCreate connect card", () => {
   const harness = createCardHarness()
-  const { click, clickButtonByText, flush, radios, relayCode, switches } =
-    harness
+  const {
+    click,
+    clickButtonByText,
+    flush,
+    radios,
+    restoreCallbackResult,
+    switches,
+  } = harness
   const container = () => harness.container
 
   beforeEach(() => {
@@ -109,39 +125,123 @@ describe("WhatsappCreate connect card", () => {
     expect(container().querySelector("fieldset")?.disabled).toBe(false)
   })
 
-  test("freezes the connect options in place instead of hiding them", () => {
-    const statesBefore = switches().map((el) => el.getAttribute("aria-checked"))
+  test("restored connected result is applied once and removes the session URL", async () => {
+    harness.unmount()
+    window.history.replaceState(
+      {},
+      "",
+      "/channels/create?channel=whatsapp&workspaceId=ws-1&connectSession=123",
+    )
+    const initial = {
+      result: connectedResult({ phoneNumberId: "single" }).data,
+      connectExisting: false,
+    } as Parameters<typeof harness.mount>[0]
+    toastSuccessMock.mockClear()
+    replaceMock.mockClear()
+    harness.mount(initial)
+    await flush()
+    if (initial) {
+      harness.rerender(initial)
+    }
+    await flush()
+    expect(toastSuccessMock).toHaveBeenCalledTimes(1)
+    expect(replaceMock.mock.invocationCallOrder[0]).toBeLessThan(
+      pushMock.mock.invocationCallOrder[0],
+    )
+    expect(replaceMock).toHaveBeenCalledWith(
+      "/channels/create?channel=whatsapp&workspaceId=ws-1",
+    )
+  })
 
-    relayCode()
-
+  test("a restored connected result freezes Continue while the page moves on", async () => {
+    harness.unmount()
+    harness.mount({
+      result: connectedResult({ phoneNumberId: "single" }).data,
+      connectExisting: false,
+    } as Parameters<typeof harness.mount>[0])
+    await flush()
     expect(container().querySelector("fieldset")?.disabled).toBe(true)
-    expect(switches().map((el) => el.getAttribute("aria-checked"))).toEqual(
-      statesBefore,
+    const button = Array.from(container().querySelectorAll("button")).find(
+      (el) => el.textContent?.includes("whatsapp.autoConnect.inProgress"),
+    )
+    expect(button?.disabled).toBe(true)
+  })
+
+  test("restored coexist-eligible connection opens its popup", async () => {
+    harness.unmount()
+    harness.mount({
+      result: connectedResult({
+        phoneNumberId: "single",
+        coexistEligible: true,
+      }).data,
+      connectExisting: true,
+    } as Parameters<typeof harness.mount>[0])
+    await flush()
+    expect(container().textContent).toContain("coexist-popup")
+  })
+
+  test("cancelled callback stays silent and removes the session URL", async () => {
+    harness.unmount()
+    toastErrorMock.mockClear()
+    replaceMock.mockClear()
+    harness.mount({ result: null, connectExisting: false })
+    await flush()
+    expect(toastErrorMock).not.toHaveBeenCalled()
+    expect(replaceMock).toHaveBeenCalledTimes(1)
+  })
+
+  test("restored selection opens the picker with its numbers", async () => {
+    harness.unmount()
+    harness.mount({
+      result: phoneNumberSelectionResult().data,
+      connectExisting: true,
+    } as Parameters<typeof harness.mount>[0])
+    await flush()
+    expect(container().textContent).toContain("Phone A")
+    expect(container().textContent).toContain("Phone B")
+  })
+
+  test("pre-core failure shows the existing generic error", async () => {
+    harness.unmount()
+    harness.mount({
+      result: null,
+      error: "connectFailed",
+      connectExisting: false,
+    })
+    await flush()
+    expect(toastErrorMock).toHaveBeenCalledWith(
+      'messages.connectFailed:{"feature":"Whatsapp"}',
     )
   })
 
   describe("pre-connect options", () => {
-    const openedExtras = () => {
-      const openSpy = vi.spyOn(window, "open").mockReturnValue(window)
+    // The server start route now owns the Meta dialog; Continue navigates this tab.
+    test.each([
+      false,
+      true,
+    ])("continues in the same tab with existing=%s", (existing) => {
+      if (existing) {
+        click(switches()[0])
+      }
+      const openSpy = vi.spyOn(window, "open")
       clickButtonByText("actions.continue")
-      const [url] = openSpy.mock.calls[0] as [string]
+      expect(navigateMock).toHaveBeenCalledWith("ws-1", existing)
+      expect(openSpy).not.toHaveBeenCalled()
       openSpy.mockRestore()
-      return JSON.parse(new URL(url).searchParams.get("extras") ?? "{}")
-    }
-
-    test("Continue opens the Meta dialog on Embedded Signup v4 without a featureType", () => {
-      const extras = openedExtras()
-
-      expect(extras.version).toBe("v4")
-      expect(extras.featureType).toBeUndefined()
     })
 
-    test("connecting an existing account asks Meta for the WhatsApp Business app onboarding", () => {
-      click(switches()[0])
-
-      expect(openedExtras().featureType).toBe(
-        "whatsapp_business_app_onboarding",
-      )
+    test("Continue stays disabled while leaving for Meta and frees again on Back", () => {
+      navigateMock.mockClear()
+      clickButtonByText("actions.continue")
+      expect(container().querySelector("fieldset")?.disabled).toBe(true)
+      clickButtonByText("actions.continue")
+      expect(navigateMock).toHaveBeenCalledTimes(1)
+      act(() => {
+        window.dispatchEvent(
+          new PageTransitionEvent("pageshow", { persisted: true }),
+        )
+      })
+      expect(container().querySelector("fieldset")?.disabled).toBe(false)
     })
 
     test("manual connect is offered only while connect-existing is on, and no transfer option exists", async () => {
@@ -165,35 +265,6 @@ describe("WhatsappCreate connect card", () => {
       await flush()
       expect(switches()).toHaveLength(1)
     })
-  })
-
-  test("a retry after a failed signup reaches the action again, with no validation copy", async () => {
-    // The action never rejects — `handleServerError` turns a throw into a
-    // `{ serverError }` result (see `@/lib/safe-action`), which is what sets
-    // `action.hasErrored` and so `hasFailed`.
-    connectActionMock.mockResolvedValueOnce({
-      serverError: "connect blew up",
-    } as MockedConnectActionResult)
-    relayCode("failing-code")
-    await flush()
-
-    connectActionMock.mockClear()
-    connectActionMock.mockImplementationOnce(async () =>
-      phoneNumberSelectionResult(),
-    )
-    relayCode("retry-code")
-    await flush()
-
-    // The failed attempt resets the picker field. Resetting it to `[]` made
-    // it fail the 1..max rule, so `handleSubmit` blocked every later submit:
-    // the retry never reached the action and the card stayed frozen on
-    // "connecting". The absent validation copy is the same error seen from
-    // the other side — `handleSubmit` stores it for the field whether or not
-    // anything is rendering it.
-    expect(connectActionMock).toHaveBeenCalledTimes(1)
-    expect(container().textContent).not.toContain(
-      "channels.connectMany.validation.min",
-    )
   })
 
   describe("manual connect", () => {
@@ -273,7 +344,7 @@ describe("WhatsappCreate connect card", () => {
         },
       }))
 
-      relayCode()
+      await restoreCallbackResult()
       await flush()
 
       expect(toastErrorMock).toHaveBeenCalledWith(
@@ -295,7 +366,7 @@ describe("WhatsappCreate connect card", () => {
         },
       }))
 
-      relayCode()
+      await restoreCallbackResult()
       await flush()
 
       expect(toastErrorMock).toHaveBeenCalledWith(
@@ -317,7 +388,7 @@ describe("WhatsappCreate connect card", () => {
         },
       }))
 
-      relayCode()
+      await restoreCallbackResult()
       await flush()
 
       expect(toastErrorMock).toHaveBeenCalledWith(

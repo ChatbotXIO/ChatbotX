@@ -1,16 +1,13 @@
 "use client"
 
-import type { WhatsappCredentialPublic } from "@chatbotx.io/database/partials"
 import { SwitchField } from "@chatbotx.io/ui/components/form/switch-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useCallback } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
-import { toast } from "sonner"
-import { useEmbeddedSignupAutoConnect } from "../hooks/use-embedded-signup-auto-connect"
-import { buildFacebookOAuthDialogUrl } from "../libs/embedded-signup"
+import { useStartNavigation } from "../hooks/use-start-navigation"
 import { FORM_FIELDS } from "../libs/form-fields"
+import { navigateWhatsappConnect } from "../libs/navigate-connect"
 import type { ConnectWhatsappSchema } from "../schema"
 import {
   ManualConnectSection,
@@ -20,19 +17,9 @@ import {
 type SdkConnectSectionProps = {
   visibility: { manualConnect: boolean }
   watchManualConnect: boolean
-  settings: WhatsappCredentialPublic
-  /** Submits the connect form without an event, once Meta returns a code. */
-  onAutoSubmit: () => void
-  /**
-   * A failed connect hands the flow back to the user for a fresh signup.
-   * `action.hasErrored` catches a genuine framework-level throw (rare now —
-   * the action itself never throws a user-visible error); `hasSessionError`
-   * catches the typed `{kind:"sessionError"}` result the action returns
-   * instead, which `action.hasErrored` alone would never see.
-   */
-  hasFailed: boolean
-  /** Absolute callback URL registered with Meta for this credential. */
-  oauthCallbackUrl: string
+  workspaceId?: string | null
+  /** A number has connected and the page is moving on to its next step. */
+  isConnected: boolean
 }
 
 const LAUNCH_BUTTON_CLASS =
@@ -41,10 +28,8 @@ const LAUNCH_BUTTON_CLASS =
 export function SdkConnectSection({
   visibility,
   watchManualConnect,
-  settings,
-  onAutoSubmit,
-  hasFailed,
-  oauthCallbackUrl,
+  workspaceId,
+  isConnected,
 }: SdkConnectSectionProps) {
   const t = useTranslations()
   const { control } = useFormContext<ConnectWhatsappSchema>()
@@ -53,41 +38,15 @@ export function SdkConnectSection({
     name: FORM_FIELDS.CONNECT_EXISTING,
   })
 
-  const { isConnecting } = useEmbeddedSignupAutoConnect({
-    hasFailed,
-    onSubmit: onAutoSubmit,
-    onRelayError: () =>
-      toast.error(t("messages.connectFailed", { feature: "Whatsapp" })),
-    callbackOrigin: new URL(oauthCallbackUrl).origin,
-  })
+  const { isStarting, start } = useStartNavigation()
+  const openFacebookDialog = () => {
+    start(() => navigateWhatsappConnect(workspaceId, watchConnectExisting))
+  }
 
-  const openFacebookDialog = useCallback(() => {
-    const url = buildFacebookOAuthDialogUrl({
-      resellerOrigin: window.location.origin,
-      redirectUri: oauthCallbackUrl,
-      clientId: settings.clientId,
-      configId: settings.configId,
-      version: settings.version,
-      connectExisting: watchConnectExisting,
-      locale: document.documentElement.lang || undefined,
-    })
-    // Open a real tab (not a popup window) — popups get blocked, and a tab keeps
-    // `window.opener` set so the callback route can relay the code back here.
-    const authTab = window.open(url, "_blank")
-    if (!authTab) {
-      toast.error(t("whatsapp.embeddedSignupPopupBlocked"))
-    }
-  }, [settings, oauthCallbackUrl, watchConnectExisting, t])
-
-  // Once Meta hands back a code the card keeps every option on screen, showing the
-  // choices the user made, but freezes all of them: the server re-derives the
-  // embedded-signup featureType from these same fields, so flipping one while the
-  // connect is in flight would desync it from the dialog the user completed.
-  // A disabled fieldset does that natively — a control inside one is `:disabled` per
-  // spec, so the existing `disabled:` styles dim it and any field added here later is
-  // covered without revisiting this line.
+  // While leaving for Meta, or once a number has connected, every option is frozen
+  // (a disabled fieldset disables each control inside it) so no second signup starts.
   return (
-    <fieldset className="space-y-4" disabled={isConnecting}>
+    <fieldset className="space-y-4" disabled={isStarting || isConnected}>
       <SwitchField
         formItemClassName={SWITCH_FIELD_CLASS}
         label={t("whatsapp.connectExisting")}
@@ -102,7 +61,8 @@ export function SdkConnectSection({
       <div className="flex items-center justify-end gap-2">
         {!watchManualConnect && (
           <EmbeddedSignupButton
-            isConnecting={isConnecting}
+            isConnected={isConnected}
+            isStarting={isStarting}
             onLaunch={openFacebookDialog}
           />
         )}
@@ -112,34 +72,29 @@ export function SdkConnectSection({
 }
 
 type EmbeddedSignupButtonProps = {
-  /** A code has come back and the connect is in flight. */
-  isConnecting: boolean
+  isStarting: boolean
+  isConnected: boolean
   onLaunch: () => void
 }
 
-/**
- * The card's only action. It launches the Meta dialog, then becomes a frozen status
- * control once a code comes back, so the user can read why the form is busy
- * instead of being able to start a second signup over the first.
- */
 function EmbeddedSignupButton({
-  isConnecting,
+  isStarting,
+  isConnected,
   onLaunch,
 }: EmbeddedSignupButtonProps) {
   const t = useTranslations()
-
-  if (isConnecting) {
-    return (
-      <Button disabled size="sm" type="submit" variant="secondary">
-        <Loader2Icon className="animate-spin" />
-        {t("whatsapp.autoConnect.inProgress")}
-      </Button>
-    )
-  }
-
+  const isBusy = isStarting || isConnected
   return (
-    <Button className={LAUNCH_BUTTON_CLASS} onClick={onLaunch} type="button">
-      {t("actions.continue")}
+    <Button
+      className={LAUNCH_BUTTON_CLASS}
+      disabled={isBusy}
+      onClick={onLaunch}
+      type="button"
+    >
+      {isBusy && <Loader2Icon className="animate-spin" />}
+      {isConnected
+        ? t("whatsapp.autoConnect.inProgress")
+        : t("actions.continue")}
     </Button>
   )
 }

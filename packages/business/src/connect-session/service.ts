@@ -11,6 +11,7 @@ import { connectSessionRepository } from "@chatbotx.io/database/repositories"
 import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import type { EncryptedData } from "@chatbotx.io/encryption"
 import { createId } from "@chatbotx.io/utils"
+import { isBigintId } from "@chatbotx.io/utils/bigint-id"
 import { BaseService } from "../base.service"
 import { ChatbotXException, connectSessionExpiredException } from "../errors"
 
@@ -18,6 +19,7 @@ import { ChatbotXException, connectSessionExpiredException } from "../errors"
 const PENDING_TTL_MS = 10 * 60 * 1000
 /** 30 min from authorization to finish target selection once the provider has granted access. */
 const AUTHORIZED_TTL_MS = 30 * 60 * 1000
+const RESULT_RETENTION_MS = 24 * 60 * 60 * 1000
 const NONCE_BYTES = 32
 /** Caps concurrent in-flight sessions per workspace — a runaway client retrying `create` cannot exhaust the table. */
 const MAX_PENDING_SESSIONS_PER_WORKSPACE = 20
@@ -221,6 +223,33 @@ class ConnectSessionService extends BaseService {
     return await this.applyExpiryRule(session)
   }
 
+  /** Loads a recent provider result only for its original actor and workspace. */
+  async findRecentResultForActor(input: {
+    id: string
+    workspaceId: string
+    actorUserId: string
+    provider: IntegrationType
+    purpose: ConnectSessionPurpose
+  }): Promise<ConnectSessionModel | undefined> {
+    if (!isBigintId(input.id)) {
+      return
+    }
+    const session = await this.findByIdForWorkspace({
+      id: input.id,
+      workspaceId: input.workspaceId,
+    })
+    if (
+      !session ||
+      session.provider !== input.provider ||
+      session.purpose !== input.purpose ||
+      session.actorUserId !== input.actorUserId ||
+      session.createdAt.getTime() < Date.now() - RESULT_RETENTION_MS
+    ) {
+      return
+    }
+    return session
+  }
+
   /** The workspace's newest unexpired in-flight session of a provider — lets a settings page resume a connect after the OAuth round-trip. */
   async findLatestInFlightByProvider(input: {
     workspaceId: string
@@ -340,6 +369,59 @@ class ConnectSessionService extends BaseService {
       statuses: ["pending"],
       requireUnexpired: true,
       values: { status: "authorized" },
+    })
+    if (updated) {
+      return updated
+    }
+    throw connectSessionExpiredException(
+      "This connect session is no longer active.",
+    )
+  }
+
+  /**
+   * `claimAuthorization` for a provider that completes in the callback itself
+   * and never releases the claim back to `pending`. The claim gets the
+   * authorized lifetime, so a code exchanged just before the pending deadline
+   * can still record its result through `completeAuthorization`.
+   */
+  async claimCompletion(input: {
+    id: string
+    workspaceId: string
+  }): Promise<ConnectSessionModel> {
+    const updated = await connectSessionRepository.updateWhereStatusIn({
+      ...input,
+      statuses: ["pending"],
+      requireUnexpired: true,
+      values: {
+        status: "authorized",
+        expiresAt: new Date(Date.now() + AUTHORIZED_TTL_MS),
+      },
+    })
+    if (updated) {
+      return updated
+    }
+    throw connectSessionExpiredException(
+      "This connect session is no longer active.",
+    )
+  }
+
+  /** Completes a `claimCompletion` claim whose provider owns its own picker. */
+  async completeAuthorization(input: {
+    id: string
+    workspaceId: string
+    providerResult?: unknown
+  }): Promise<ConnectSessionModel> {
+    const updated = await connectSessionRepository.updateWhereStatusIn({
+      ...input,
+      statuses: ["authorized"],
+      requireUnexpired: true,
+      values: {
+        status: "completed",
+        providerResult: input.providerResult,
+        step: "done",
+        consumedAt: new Date(),
+        encryptedAuth: null,
+      },
     })
     if (updated) {
       return updated
@@ -531,6 +613,7 @@ class ConnectSessionService extends BaseService {
     id: string
     workspaceId: string
     errorCode: ConnectSessionErrorCode
+    providerResult?: unknown
     statuses?: ConnectSessionStatus[]
   }): Promise<ConnectSessionModel> {
     const updated = await connectSessionRepository.updateWhereStatusIn({
@@ -540,6 +623,7 @@ class ConnectSessionService extends BaseService {
       values: {
         status: "failed",
         errorCode: input.errorCode,
+        providerResult: input.providerResult,
         consumedAt: new Date(),
         encryptedAuth: null,
       },
@@ -582,11 +666,15 @@ class ConnectSessionService extends BaseService {
    * toward the per-workspace cap. Leaves `authorized` / `awaiting_selection`
    * sessions untouched. Returns how many were cancelled.
    */
-  async cancelPendingByProvider(input: {
-    workspaceId: string
-    provider: IntegrationType
-  }): Promise<number> {
-    return await connectSessionRepository.cancelPendingByProvider(input)
+  async cancelPendingByProvider(
+    input: {
+      workspaceId: string
+      actorUserId?: string
+      provider: IntegrationType
+    },
+    tx?: DatabaseClient,
+  ): Promise<number> {
+    return await connectSessionRepository.cancelPendingByProvider(input, tx)
   }
 
   /**

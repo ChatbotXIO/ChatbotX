@@ -92,7 +92,7 @@ describe("WhatsappCreate connect card — phone number picker", () => {
     clickButtonByText,
     findButtonByText,
     flush,
-    relayCode,
+    restoreCallbackResult,
     switches,
   } = harness
   const container = () => harness.container
@@ -120,7 +120,7 @@ describe("WhatsappCreate connect card — phone number picker", () => {
       connectActionMock.mockImplementationOnce(async () =>
         phoneNumberSelectionResult(),
       )
-      relayCode()
+      restoreCallbackResult()
       await flush()
       // Only the setup call above happened so far — tests assert on calls
       // made from their own interactions.
@@ -482,7 +482,7 @@ describe("WhatsappCreate connect card — phone number picker", () => {
       connectActionMock.mockImplementationOnce(async () =>
         phoneNumberSelectionResult(),
       )
-      relayCode()
+      restoreCallbackResult()
       await flush()
     }
 
@@ -543,7 +543,7 @@ describe("WhatsappCreate connect card — phone number picker", () => {
           },
         ]),
       )
-      relayCode()
+      restoreCallbackResult()
       await flush()
       connectActionMock.mockClear()
     })

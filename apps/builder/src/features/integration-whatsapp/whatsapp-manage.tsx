@@ -14,35 +14,46 @@ import {
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { use } from "react"
+import type { z } from "zod"
 import { TokenRefreshErrorIcon } from "@/components/token-refresh-error-icon"
 import { resolveConnectionStatusNotice } from "@/features/connections/lib/status-message"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
+import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
 import { WhatsappReconnectButton } from "./components/whatsapp-reconnect-button"
+import { useWhatsappSessionToast } from "./hooks/use-whatsapp-session-toast"
+import type { WhatsappSessionResult } from "./libs/session-result"
 import type { listIntegrationWhatsapps } from "./queries"
+import type { whatsappReconnectResultSchema } from "./schema"
 import { WhatsappDisconnectDialog } from "./whatsapp-disconnect-dialog"
 
 type WhatsappManageProps = {
+  initialReconnectResult?: WhatsappSessionResult<
+    z.infer<typeof whatsappReconnectResultSchema>
+  >
   canCreate?: boolean
   isEnabled: boolean
   workspaceId: string
   promises: Promise<[Awaited<ReturnType<typeof listIntegrationWhatsapps>>]>
   settings: WhatsappCredentialPublic | null
-  /** Absolute OAuth callback URL registered with Meta for this credential. */
-  oauthCallbackUrl: string
 }
 
 export function WhatsappManage({
+  initialReconnectResult,
   canCreate = true,
   isEnabled,
   workspaceId,
   promises,
   settings,
-  oauthCallbackUrl,
 }: WhatsappManageProps) {
   const [{ data: integrationWhatsapps }] = use(promises)
   const t = useTranslations()
+  const invalidateInboxes = useInvalidateInboxes()
+  useWhatsappSessionToast(initialReconnectResult, {
+    successMessage: t("ads.connectAccounts.reconnectSuccess"),
+    onChanged: invalidateInboxes,
+  })
 
   useChannelConnectError("whatsapp")
 
@@ -114,8 +125,6 @@ export function WhatsappManage({
                     {notice?.canReconnect && !integrationWhatsapp.isManual && (
                       <WhatsappReconnectButton
                         integrationWhatsappId={integrationWhatsapp.id}
-                        isCoexist={integrationWhatsapp.isCoexist}
-                        oauthCallbackUrl={oauthCallbackUrl}
                         settings={settings}
                         workspaceId={workspaceId}
                       />

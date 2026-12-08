@@ -88,7 +88,8 @@ export type ConnectionProviderResource = z.infer<
 export const connectSessionResource = z.object({
   id: z.string(),
   provider: integrationTypes,
-  purpose: connectSessionPurposes,
+  // WhatsApp-only purposes never reach this API (`assertGenericSessionVisible`).
+  purpose: connectSessionPurposes.exclude(["capi", "whatsapp_reconnect"]),
   status: connectSessionStatuses,
   // Provider-defined step name (`authorize`, `select`, `verify_code`, `done`,
   // …) — genuinely open-ended per `ConnectSession.step`'s own schema

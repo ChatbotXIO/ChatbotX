@@ -5315,8 +5315,8 @@
       "inProgress": "接続中…"
     },
     "connectExisting": "既存のWhatsApp Businessアカウントを接続",
+    "embeddedSignupRelayFailed": "ChatbotXに戻って、もう一度お試しください。",
     "embeddedSignupDone": "登録が完了しました。このタブを閉じてください。",
-    "embeddedSignupPopupBlocked": "このサイトのポップアップを許可してから、もう一度お試しください。",
     "fillRequiredFields": "必須項目をすべて入力してください",
     "continueManualConnect": "続行 — 手動接続",
     "icebreakers": {

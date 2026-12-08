@@ -1,10 +1,10 @@
-import type { WhatsappCredentialPublic } from "@chatbotx.io/database/partials"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { vi } from "vitest"
+import { connectWhatsappAction } from "@/features/integration-whatsapp/actions/connect.action"
 import WhatsappCreate from "@/features/integration-whatsapp/components/whatsapp-create"
-import { WA_OAUTH_RESULT } from "@/features/integration-whatsapp/libs/embedded-signup"
+import type { InitialWhatsappConnectResult } from "@/features/integration-whatsapp/hooks/use-whatsapp-connect-form"
 
 /**
  * Shared fixtures + DOM harness for the `WhatsappCreate` connect-card suite,
@@ -16,8 +16,6 @@ import { WA_OAUTH_RESULT } from "@/features/integration-whatsapp/libs/embedded-s
  * `beforeEach`/`afterEach` mount lifecycle.
  */
 
-export const BROKER_ORIGIN = "https://broker.test"
-export const OAUTH_CALLBACK_URL = `${BROKER_ORIGIN}/integrations/whatsapp/callback`
 export const OAUTH_CODE = "AQD-relayed-code"
 
 export type MockedConnectActionResult = {
@@ -70,15 +68,6 @@ export function setNativeInputValue(
   )?.set
   setter?.call(input, value)
   input.dispatchEvent(new Event("input", { bubbles: true }))
-}
-
-export const SETTINGS: WhatsappCredentialPublic = {
-  clientId: "client-id",
-  configId: "config-id",
-  version: "v23.0",
-  systemUserId: "system-user-id",
-  businessName: "Acme",
-  verifyToken: "verify-token",
 }
 
 export const PHONE_A = {
@@ -173,6 +162,20 @@ export const phoneNumberSelectionResult = (
 export function createCardHarness() {
   let container: HTMLDivElement
   let root: Root
+  let queryClient: QueryClient
+  let renderKey = 0
+
+  const render = (initialConnectResult?: InitialWhatsappConnectResult) => {
+    root.render(
+      <QueryClientProvider client={queryClient}>
+        <WhatsappCreate
+          initialConnectResult={initialConnectResult}
+          key={renderKey}
+          workspaceId="ws-1"
+        />
+      </QueryClientProvider>,
+    )
+  }
 
   const click = (el: Element | null | undefined) => {
     act(() => {
@@ -186,26 +189,19 @@ export function createCardHarness() {
     )
 
   return {
-    mount: () => {
+    mount: (initialConnectResult?: InitialWhatsappConnectResult) => {
       Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
       container = document.createElement("div")
       document.body.append(container)
       root = createRoot(container)
-      const queryClient = new QueryClient({
+      queryClient = new QueryClient({
         defaultOptions: { queries: { retry: false } },
       })
-      act(() => {
-        root.render(
-          <QueryClientProvider client={queryClient}>
-            <WhatsappCreate
-              oauthCallbackUrl={OAUTH_CALLBACK_URL}
-              settings={SETTINGS}
-              workspaceId="ws-1"
-            />
-          </QueryClientProvider>,
-        )
-      })
+      renderKey = 0
+      act(() => render(initialConnectResult))
     },
+    rerender: (initialConnectResult: InitialWhatsappConnectResult) =>
+      act(() => render(initialConnectResult)),
     unmount: () => {
       act(() => {
         root.unmount()
@@ -215,12 +211,27 @@ export function createCardHarness() {
     get container() {
       return container
     },
-    relayCode: (code = OAUTH_CODE) => {
-      act(() => {
-        window.dispatchEvent(
-          new MessageEvent("message", {
-            data: { type: WA_OAUTH_RESULT, status: "success", code },
-            origin: BROKER_ORIGIN,
+    // The callback now runs the action on the server. Simulate its returned
+    // session payload and a fresh page mount so existing picker tests exercise
+    // the same client state machine without a popup or postMessage.
+    restoreCallbackResult: () => {
+      const connectExisting =
+        container
+          .querySelector('[role="switch"]')
+          ?.getAttribute("aria-checked") === "true"
+      return Promise.resolve(
+        (
+          connectWhatsappAction as unknown as () => Promise<MockedConnectActionResult>
+        )(),
+      ).then((response) => {
+        if (!response.data) {
+          return
+        }
+        renderKey += 1
+        act(() =>
+          render({
+            result: response.data as InitialWhatsappConnectResult["result"],
+            connectExisting,
           }),
         )
       })

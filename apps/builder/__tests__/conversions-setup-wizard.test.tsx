@@ -64,8 +64,6 @@ const metaDestination = (
 
 const whatsapp = {
   settings: null,
-  oauthCallbackUrl: "",
-  coexistIntegrationIds: [],
 }
 
 describe("SetupWizard", () => {
