@@ -16,8 +16,17 @@ import type {
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
 import { ORPCError } from "@orpc/server"
+import {
+  authenticateAccountBearer,
+  isAccountTokenCandidate,
+} from "@/lib/account-token/account-token-credential"
+import {
+  type AccountWorkspacePrincipal,
+  resolveAccountWorkspacePrincipal,
+} from "@/lib/account-token/resolve-account-workspace-principal"
 import { logger } from "@/lib/log"
 import { mobileCredentialId } from "@/lib/mobile-auth/mobile-credential-id"
+import { toSessionUser } from "@/lib/mobile-auth/resolve-mobile-principal"
 import {
   type MobileWorkspacePrincipal,
   resolveMobileWorkspacePrincipal,
@@ -105,11 +114,21 @@ export const workspaceTokenAuthMidddleware = base.middleware(
     await assertPreAuthNotRateLimited(context.headers, context.resHeaders)
 
     let mobile: MobileWorkspacePrincipal | undefined
+    let account: AccountWorkspacePrincipal | undefined
     let workspaceTokenAuth:
       | { workspace: WorkspaceModel; apiToken: WorkspaceApiTokenModel }
       | undefined
 
-    if (bearerToken && isMobileAccessTokenCandidate(bearerToken)) {
+    if (bearerToken && isAccountTokenCandidate(bearerToken)) {
+      // Prefix check before any hash lookup: an account token is never a
+      // workspace token, so it must not fall through to that table.
+      account = await resolveAccountWorkspacePrincipal({
+        principal: await authenticateAccountBearer(bearerToken),
+        requestedWorkspaceId,
+        method: procedure["~orpc"].route.method,
+        path: procedure["~orpc"].route.path,
+      })
+    } else if (bearerToken && isMobileAccessTokenCandidate(bearerToken)) {
       mobile = await resolveMobileWorkspacePrincipal({
         bearerToken,
         requestedWorkspaceId,
@@ -154,12 +173,24 @@ export const workspaceTokenAuthMidddleware = base.middleware(
           permission: workspaceTokenAuth.apiToken.permission,
           scopes: workspaceTokenAuth.apiToken.scopes,
           isDefault: workspaceTokenAuth.apiToken.isDefault,
+          kind: "workspace",
         },
         // API-token calls are attributed to the workspace owner because an
         // opaque token has no individual user identity to audit.
         audit: {
           userId: workspaceTokenAuth.workspace.ownerId,
           source: `api-token:${workspaceTokenAuth.apiToken.id}`,
+        },
+      }
+    } else if (account) {
+      resolved = {
+        workspace: account.workspace,
+        apiToken: account.apiToken,
+        // Attributed to the real issuing user, with the credential id kept
+        // in the source so audit can tell which token acted.
+        audit: {
+          userId: account.user.id,
+          source: `account-token:${account.accountToken.id}`,
         },
       }
     } else if (mobile) {
@@ -199,6 +230,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
         clientId: mcpAccessToken.clientId,
         userId: mcpAccessToken.userId,
         workspaceId: requestedWorkspaceId,
+        tenantId: mcpAccessToken.tenantId,
       })
 
       if (oauth.kind === "invalidToken") {
@@ -207,6 +239,12 @@ export const workspaceTokenAuthMidddleware = base.middleware(
       if (oauth.kind === "forbidden") {
         throw new ORPCError("FORBIDDEN", {
           message: "Account has no access to this workspace",
+        })
+      }
+      if (oauth.kind === "tenantMismatch") {
+        throw new ORPCError("FORBIDDEN", {
+          message:
+            "This MCP connection was authorized on a different domain than this workspace. Reconnect the MCP client on the workspace's own domain.",
         })
       }
       if (oauth.kind === "workspaceSelectionRequired") {
@@ -227,6 +265,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
           permission: "full",
           scopes: null,
           isDefault: false,
+          kind: "oauth",
         },
         audit: {
           userId: oauth.principal.user.id,
@@ -290,6 +329,9 @@ export const workspaceTokenAuthMidddleware = base.middleware(
     if (mobile) {
       apiCredentialId = mobileCredentialId(mobile)
     }
+    if (account) {
+      apiCredentialId = account.credentialId
+    }
 
     return await withAuditContext(
       {
@@ -308,6 +350,15 @@ export const workspaceTokenAuthMidddleware = base.middleware(
             ...(resolved.oauthPrincipal && {
               oauthPrincipal: resolved.oauthPrincipal,
             }),
+            ...(account && {
+              user: toSessionUser(account.user),
+              accountToken: {
+                id: account.accountToken.id,
+                userId: account.accountToken.userId,
+                permission: account.accountToken.permission,
+                scopes: account.accountToken.scopes,
+              },
+            }),
             ...(mobile && {
               user: mobile.user,
               member: mobile.member,
@@ -317,5 +368,21 @@ export const workspaceTokenAuthMidddleware = base.middleware(
           } satisfies Partial<BaseContext>,
         }),
     )
+  },
+)
+
+/**
+ * For data that can hold customer content or secrets (test-chat steps, connector
+ * logs, tool test-run output): a `read_only` token is refused even on a GET.
+ * Chain it after `workspaceTokenAuthMidddleware`, which sets `apiToken`.
+ */
+export const requireFullAccessToken = base.middleware(
+  async ({ context, next }) => {
+    if (context.apiToken?.permission !== "full") {
+      throw new ORPCError("FORBIDDEN", {
+        message: "This operation needs a full-access token",
+      })
+    }
+    return await next()
   },
 )

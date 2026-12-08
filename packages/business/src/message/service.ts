@@ -608,6 +608,25 @@ class MessageService extends BaseService {
     return await repo.listIncomingTextsByContactInbox(params)
   }
 
+  /**
+   * Whether the contact inbox received a direct message before this one, in
+   * arrival order `(createdAt, id)`. Read from the primaries: the answer to
+   * "is this the first message" must hold on a job retry too.
+   */
+  async hasIncomingBefore(props: {
+    contactInboxId: string
+    before: { createdAt: Date; id: string }
+    since: Date
+    workspaceId: string
+  }): Promise<boolean> {
+    const { before, ...rest } = props
+    const repo = await createMessageRepository()
+    return await repo.hasIncomingBefore({
+      ...rest,
+      before: { createdAt: before.createdAt.toISOString(), id: before.id },
+    })
+  }
+
   async hardDeleteAllByContactInbox(props: {
     tx?: DatabaseClient
     contactInboxId: string

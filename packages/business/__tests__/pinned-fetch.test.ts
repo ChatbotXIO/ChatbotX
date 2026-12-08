@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { Agent } from "undici"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { pinnedGet } from "../src/net/pinned-fetch"
+import { pinnedGet, pinnedPost } from "../src/net/pinned-fetch"
 
 type Seen = { host: string | undefined; url: string | undefined }
 
@@ -86,6 +86,92 @@ describe("pinnedGet with a real undici connection", () => {
     await vi.waitFor(() => expect(seen).toHaveLength(1))
     controller.abort()
     await expect(pending).rejects.toThrow()
+    expect(closeCalls(close)).toBe(1)
+  })
+})
+
+describe("pinnedPost with a real undici connection", () => {
+  let server: Server
+  let port: number
+  let seen: {
+    host: string | undefined
+    method: string | undefined
+    body: string
+  }[]
+  let status = 200
+  let location: string | undefined
+
+  beforeEach(async () => {
+    seen = []
+    status = 200
+    location = undefined
+    server = createServer((request, response) => {
+      const chunks: Buffer[] = []
+      request.on("data", (chunk) => chunks.push(chunk))
+      request.on("end", () => {
+        seen.push({
+          host: request.headers.host,
+          method: request.method,
+          body: Buffer.concat(chunks).toString(),
+        })
+        response.statusCode = status
+        if (location) {
+          response.setHeader("location", location)
+        }
+        response.end("done")
+      })
+    })
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
+    port = (server.address() as AddressInfo).port
+  })
+
+  afterEach(async () => {
+    vi.restoreAllMocks()
+    server.closeAllConnections()
+    await new Promise((resolve) => server.close(resolve))
+  })
+
+  test("dials the pinned address and keeps the Host header", async () => {
+    const result = await pinnedPost({
+      address: "127.0.0.1",
+      body: '{"a":1}',
+      url: `http://pinned.test:${port}/hook`,
+    })
+    expect(result.status).toBe(200)
+    expect(seen).toEqual([
+      { host: `pinned.test:${port}`, method: "POST", body: '{"a":1}' },
+    ])
+  })
+
+  test("returns a 302 as a status and does not follow it", async () => {
+    status = 302
+    location = `http://pinned.test:${port}/elsewhere`
+    const result = await pinnedPost({
+      address: "127.0.0.1",
+      body: "x",
+      url: `http://pinned.test:${port}/hook`,
+    })
+    expect(result.status).toBe(302)
+    expect(seen).toHaveLength(1)
+  })
+
+  test("closes the dispatcher on success and on error", async () => {
+    const close = vi.spyOn(Agent.prototype, "close")
+    await pinnedPost({
+      address: "127.0.0.1",
+      body: "x",
+      url: `http://pinned.test:${port}/hook`,
+    })
+    expect(closeCalls(close)).toBe(1)
+
+    close.mockClear()
+    await expect(
+      pinnedPost({
+        address: "127.0.0.1",
+        body: "x",
+        url: "http://pinned.test:1/hook",
+      }),
+    ).rejects.toThrow()
     expect(closeCalls(close)).toBe(1)
   })
 })

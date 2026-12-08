@@ -1,3 +1,4 @@
+import { textFormatStyles } from "@chatbotx.io/utils/text-formatting"
 import { buttonTypes } from "../../steps/button"
 import { stepTypes } from "../../steps/step-action"
 import { defineChannelFlowPolicy } from "./define"
@@ -9,6 +10,12 @@ export const webchatFlowPolicy = defineChannelFlowPolicy({
     cardButtonCount: 3,
     buttonLabel: 20,
     text: 6000,
+  },
+  textFormatting: {
+    delivery: "rendered",
+    styles: textFormatStyles.options,
+    nestsStyles: true,
+    removedStyles: [],
   },
   nativeButtonTypes: [buttonTypes.enum.callPhoneNumber],
   supported: [

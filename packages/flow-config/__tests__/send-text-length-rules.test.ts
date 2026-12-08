@@ -88,11 +88,15 @@ describe("resolveSendTextLengthLimits", () => {
     ).toBe(1000)
   })
 
-  test("label limits match what buttonStepSchema enforces", () => {
-    const limits = resolveSendTextLengthLimits({ channel: "messenger" })
+  test("label limits follow the channel, within what buttonStepSchema enforces", () => {
+    const messenger = resolveSendTextLengthLimits({ channel: "messenger" })
+    const telegram = resolveSendTextLengthLimits({ channel: "telegram" })
 
-    expect(limits.buttonLabel).toBe(BUTTON_LABEL_MAX)
-    expect(limits.quickReplyLabel).toBe(BUTTON_LABEL_MAX)
+    expect(messenger.buttonLabel).toBe(20)
+    expect(messenger.quickReplyLabel).toBe(20)
+    expect(telegram.buttonLabel).toBe(64)
+    expect(telegram.quickReplyLabel).toBe(64)
+    expect(telegram.buttonLabel).toBeLessThanOrEqual(BUTTON_LABEL_MAX)
   })
 })
 

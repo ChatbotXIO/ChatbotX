@@ -552,7 +552,7 @@ const connectStore = async (
   await assertStoreHasProducts(request.workspaceId)
   try {
     return await runLockedWrite(
-      META_BUSINESS_AGENT_LOCKS.storeConnection(request.inboxId),
+      META_BUSINESS_AGENT_LOCKS.connectors(request.inboxId),
       "write",
       () => asStoreConnectionConflict(() => connect(request, target)),
     )
@@ -584,7 +584,7 @@ const disconnectStore = async (
   const target = await findTarget(request)
   try {
     await runLockedWrite(
-      META_BUSINESS_AGENT_LOCKS.storeConnection(request.inboxId),
+      META_BUSINESS_AGENT_LOCKS.connectors(request.inboxId),
       "write",
       () =>
         asStoreConnectionConflict(async () => {
@@ -642,25 +642,22 @@ const cleanupStoreConnector = async (
     inboxId,
   })
   try {
-    await runLocked(
-      META_BUSINESS_AGENT_LOCKS.storeConnection(inboxId),
-      async () => {
-        const row = await externalAgentConnectorService.getById(initial.id)
-        if (!row || row.attemptRevision !== request.attemptRevision) {
-          return
-        }
-        if (row.status === "revoking") {
-          await deleteRemoteConnector(request, target, row)
-          await externalAgentConnectorService.finishRevoke(row)
-        } else if (externalAgentConnectorService.isStalePending(row)) {
-          await deleteRemoteConnector(request, target, row)
-          await externalAgentConnectorService.markFailed(
-            row,
-            "providerUnavailable",
-          )
-        }
-      },
-    )
+    await runLocked(META_BUSINESS_AGENT_LOCKS.connectors(inboxId), async () => {
+      const row = await externalAgentConnectorService.getById(initial.id)
+      if (!row || row.attemptRevision !== request.attemptRevision) {
+        return
+      }
+      if (row.status === "revoking") {
+        await deleteRemoteConnector(request, target, row)
+        await externalAgentConnectorService.finishRevoke(row)
+      } else if (externalAgentConnectorService.isStalePending(row)) {
+        await deleteRemoteConnector(request, target, row)
+        await externalAgentConnectorService.markFailed(
+          row,
+          "providerUnavailable",
+        )
+      }
+    })
   } catch (error) {
     // Another request moved or removed the row first: nothing left to clean.
     if (

@@ -60,6 +60,9 @@ const basePermissions = {
   emailAndPhone: false,
   broadcast: false,
   ecommerce: false,
+  triggers: false,
+  webhooks: false,
+  conversions: false,
 }
 
 describe("inbox route guards", () => {

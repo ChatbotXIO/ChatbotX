@@ -71,6 +71,14 @@ export const resolveStoredStepContent = (
         text: step.text,
         contentAttributes: { viewCatalog: { footer: step.footer } },
       }
+    // The caption travels on the media message, so the row shows it as the
+    // message text next to the attachment, as an inbound captioned photo does.
+    case stepTypes.enum.sendImage:
+    case stepTypes.enum.sendVideo:
+      return {
+        contentType: contentTypes.enum.text,
+        text: step.caption?.trim() ? step.caption : null,
+      }
     default:
       return { contentType: contentTypes.enum.text, text: null }
   }

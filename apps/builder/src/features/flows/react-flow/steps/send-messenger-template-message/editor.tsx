@@ -11,7 +11,6 @@ import {
   type ParameterInfo,
 } from "@chatbotx.io/flow-config"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
-import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { AppWindowIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -260,10 +259,12 @@ function SendMessengerTemplateMessageStepEditor(
           required={true}
         />
 
-        <SelectField
+        <ComboboxField
+          emptyText={t("actions.noRecordFound")}
           name={`${parentName}.template.id`}
           options={templateOptions}
           placeholder={t("flows.fields.selectMessengerTemplatePlaceholder")}
+          searchPlaceholder={t("actions.search")}
           triggerValueChange={handleTemplateChange}
         />
 

@@ -46,4 +46,19 @@ describe("resolveEmbeddingModel", () => {
     expect(mocks.geminiEmbedding).toHaveBeenCalledWith("gemini-embedding-001")
     expect(mocks.openaiEmbedding).not.toHaveBeenCalled()
   })
+
+  test("keeps OpenAI embeddings on ada-002 after expanding the catalog", async () => {
+    mocks.findFirstOpenai.mockResolvedValue({
+      auth: { authType: "secretText", secretText: "openai-key" },
+    })
+    mocks.openaiEmbedding.mockReturnValue("openai-embedding-model")
+
+    await expect(resolveEmbeddingModel("workspace-1")).resolves.toEqual({
+      model: "openai-embedding-model",
+      modelId: "text-embedding-ada-002",
+      provider: "openai",
+    })
+    expect(mocks.openaiEmbedding).toHaveBeenCalledWith("text-embedding-ada-002")
+    expect(mocks.geminiEmbedding).not.toHaveBeenCalled()
+  })
 })

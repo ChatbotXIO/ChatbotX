@@ -1,16 +1,14 @@
-import type { FlowNode } from "@chatbotx.io/flow-config"
+import { type FlowNode, resolveStepTypeMatches } from "@chatbotx.io/flow-config"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useMemo } from "react"
 import type { FlowVersionResource } from "@/features/flow-versions/schema/resource"
 import { useWorkspaceId } from "@/hooks/routing"
 import { orpc } from "@/lib/orpc/query"
-import { maxPerPage } from "@/lib/shared-request"
 
 export type FlowStateFilter = {
   startType?: string
-  integrationWhatsappId?: string
-  inboxId?: string
-  integrationWhatsappIds?: string[]
+  /** Only flows a closed messaging window accepts (active, published, first step). */
+  sendableWhenClosed?: boolean
 }
 
 export const useFlows = (
@@ -19,9 +17,11 @@ export const useFlows = (
 ) =>
   useQuery(
     orpc.flowsAPI.privateListFlowsAPI.queryOptions({
+      // No `page`/`perPage`: the server then returns every flow in one call.
+      // A large `perPage` is capped at 50, which hid the remaining flows from
+      // every flow picker.
       input: {
         workspaceId: workspaceId ?? "",
-        perPage: maxPerPage,
         active: true,
         ...options?.filter,
       },
@@ -108,10 +108,13 @@ export const useFlowNodeReferenceOptions = (options?: {
 
 /** Steps of a flow node, used to keep only nodes that run a given step type. */
 type NodeWithSteps = { details?: { steps?: Array<{ stepType?: string }> } }
+// Only the first step counts: it is what the send gate checks.
 const nodeHasStepType = (node: FlowNode, stepType: string): boolean => {
-  const steps = (node.data as NodeWithSteps)?.details?.steps
+  const firstStepType = (node.data as NodeWithSteps)?.details?.steps?.[0]
+    ?.stepType
   return (
-    Array.isArray(steps) && steps.some((step) => step?.stepType === stepType)
+    firstStepType !== undefined &&
+    resolveStepTypeMatches(stepType).includes(firstStepType)
   )
 }
 

@@ -37,9 +37,8 @@ const { orpcMock, capturedProcedures } = vi.hoisted(() => {
 vi.mock("@/orpc", () => orpcMock)
 vi.mock("@/middlewares/auth", () => ({ workspaceAuthorizedMidddleware: {} }))
 
-const { whatsappMessageTemplateService, noRows } = vi.hoisted(() => ({
+const { whatsappMessageTemplateService } = vi.hoisted(() => ({
   whatsappMessageTemplateService: { list: vi.fn(async () => []) },
-  noRows: vi.fn(async () => []),
 }))
 // Resource schemas come from the real barrel (same approach as
 // contacts-crud-public-api.test.ts); only the services are replaced.
@@ -60,24 +59,10 @@ vi.mock("@chatbotx.io/database/repositories", () => {
 vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   whatsappMessageTemplateService,
-  adsConversionService: { list: noRows },
-  instagramIntegrationService: { findByWorkspaceId: noRows },
-  integrationWhatsappService: { listByWorkspaceId: noRows },
-  messengerIntegrationService: { findByWorkspaceId: noRows },
-  messengerMessageTemplateService: { list: noRows },
-}))
-vi.mock("@/features/automated-response/queries", () => ({
-  listAutomatedResponses: vi.fn(async () => ({ data: [] })),
-}))
-vi.mock("@/features/tags/queries", () => ({
-  listTags: vi.fn(async () => ({ data: [] })),
 }))
 
 await import("@/features/integration-whatsapp/message-templates/api/public")
 await import("@/features/integration-whatsapp/message-templates/api/private")
-const { getConversionEventsData } = await import(
-  "@/features/ads/queries/conversion-rules"
-)
 
 const findHandler = (path: string, method = "GET") =>
   capturedProcedures.find(
@@ -112,16 +97,6 @@ describe("private list", () => {
 
     expect(whatsappMessageTemplateService.list).toHaveBeenCalledWith({
       where: { workspaceId: "ws-1", status: "REJECTED" },
-    })
-  })
-})
-
-describe("conversion rules picker", () => {
-  test("asks for APPROVED templates only", async () => {
-    await getConversionEventsData("ws-1")
-
-    expect(whatsappMessageTemplateService.list).toHaveBeenCalledWith({
-      where: { workspaceId: "ws-1", status: "APPROVED" },
     })
   })
 })

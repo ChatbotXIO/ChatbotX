@@ -1,3 +1,4 @@
+import { accountApiTokenRelations } from "./account-api-token"
 import { adsConversionEventRelations } from "./ads-conversion-event"
 import { adsConversionRuleRelations } from "./ads-conversion-rule"
 import { aiAgentRelations } from "./ai-agent"
@@ -29,6 +30,7 @@ import { broadcastRelations } from "./broadcast"
 import { broadcastRecurrenceRelations } from "./broadcast-recurrence"
 import { broadcastTargetRelations } from "./broadcast-target"
 import { channelPostRelations } from "./channel-post"
+import { channelPostAuthorRelations } from "./channel-post-author"
 import { channelPostSyncRelations } from "./channel-post-sync"
 import { coexistSyncRunRelations } from "./coexist-sync-run"
 import { commentAutomationRelations } from "./comment-automation"
@@ -36,6 +38,7 @@ import { commentAutomationEventRelations } from "./comment-automation-event"
 import { commentAutomationMissRelations } from "./comment-automation-miss"
 import { commentAutomationReplyRelations } from "./comment-automation-reply"
 import { commentModerationLogRelations } from "./comment-moderation-log"
+import { connectLinkRelations } from "./connect-link"
 import { connectSessionRelations } from "./connect-session"
 import { connectionRelations } from "./connection"
 import { contactRelations } from "./contact"
@@ -52,6 +55,15 @@ import { contactsToTagsRelations } from "./contact-to-tag"
 import { contactToTagChannelRelations } from "./contact-to-tag-channel"
 import { conversationRelations } from "./conversation"
 import { conversationParticipantRelations } from "./conversation-participant"
+import {
+  contactConversionRelations,
+  conversionDailyStatRelations,
+  conversionEventRelations,
+  conversionIdempotencyKeyRelations,
+  conversionOrderOccurrenceRelations,
+  conversionStatClaimRelations,
+  conversionStatDirtyRelations,
+} from "./conversion-event"
 import { couponRelations } from "./coupon"
 import { platformCredentialRelations } from "./credential"
 import { customFieldRelations } from "./custom-field"
@@ -124,9 +136,11 @@ import { integrationSmtpRelations } from "./integration-smtp"
 import { integrationTelegramRelations } from "./integration-telegram"
 import { integrationThreadsRelations } from "./integration-threads"
 import { integrationTiktokRelations } from "./integration-tiktok"
+import { integrationVoiceRelations } from "./integration-voice"
 import { integrationWebchatRelations } from "./integration-webchat"
 import { integrationWhatsappRelations } from "./integration-whatsapp"
 import { integrationZaloRelations } from "./integration-zalo"
+import { integrationZaloPersonalRelations } from "./integration-zalo-personal"
 import { leaderboardRelations } from "./leaderboard"
 import { leaderboardAuditLogRelations } from "./leaderboard-audit-log"
 import { leaderboardParticipantRelations } from "./leaderboard-participant"
@@ -168,6 +182,7 @@ import { savedReplyImageRelations } from "./saved-reply-image"
 import { sequenceRelations } from "./sequence"
 import { sequenceDispatchRelations } from "./sequence-dispatch"
 import { sequenceStepRelations } from "./sequence-step"
+import { shortLinkRelations } from "./short-link"
 import { socialAccountRelations } from "./social-account"
 import { socialPostRelations } from "./social-post"
 import { socialPostFeedRelations } from "./social-post-feed"
@@ -184,6 +199,7 @@ import { templateInstalledResourceRelations } from "./template-installed-resourc
 import { templateStoreRelations } from "./template-store"
 import { templateUninstallOperationRelations } from "./template-uninstall-operation"
 import { templateVersionRelations } from "./template-version"
+import { temporaryFileRelations } from "./temporary-file"
 import { triggerRelations } from "./trigger"
 import { conditionRelations } from "./trigger-condition"
 import { triggerContactHistoryRelations } from "./trigger-contact-history"
@@ -192,6 +208,7 @@ import { triggerStatsRelations } from "./trigger-stats"
 import { userRelations } from "./user"
 import { userDeviceTokenRelations } from "./user-device-token"
 import { userPersistentMenuRelations } from "./user-persistent-menu"
+import { voiceAudioCodesEndpointRelations } from "./voice-audiocodes-endpoint"
 import { webhookRelations } from "./webhook"
 import { webhookExecutionRelations } from "./webhook-execution"
 import { whatsappBusinessAccountRelations } from "./whatsapp-business-account"
@@ -211,14 +228,23 @@ export const relations = {
   ...integrationApiRelations,
   ...contactSyncRelations,
   ...connectionRelations,
+  ...connectLinkRelations,
   ...connectSessionRelations,
   ...adsConversionEventRelations,
   ...metaCapiEventRelations,
+  ...conversionEventRelations,
+  ...conversionIdempotencyKeyRelations,
+  ...conversionOrderOccurrenceRelations,
+  ...conversionDailyStatRelations,
+  ...contactConversionRelations,
+  ...conversionStatClaimRelations,
+  ...conversionStatDirtyRelations,
   ...messagingAdOperationRelations,
   ...messagingAdsConnectionRelations,
   ...adsConversionRuleRelations,
   ...integrationOpenaiRelations,
   ...channelPostRelations,
+  ...channelPostAuthorRelations,
   ...channelPostSyncRelations,
   ...publishDestinationRelations,
   ...socialAccountRelations,
@@ -240,6 +266,7 @@ export const relations = {
   ...accountRelations,
   ...userRelations,
   ...workspaceRelations,
+  ...accountApiTokenRelations,
   ...workspaceApiTokenRelations,
   ...workspaceBotMessageUsageRelations,
   ...workspaceDeletionRecordRelations,
@@ -291,6 +318,7 @@ export const relations = {
   ...messengerMessageTemplateRelations,
   ...integrationWebchatRelations,
   ...integrationZaloRelations,
+  ...integrationZaloPersonalRelations,
   ...integrationLineRelations,
   ...invitationRelations,
   ...emailTopicRelations,
@@ -360,6 +388,7 @@ export const relations = {
   ...webhookRelations,
   ...webhookExecutionRelations,
   ...externalAgentConnectorRelations,
+  ...temporaryFileRelations,
   ...externalWebhookRelations,
   ...conditionRelations,
   ...triggerStatsRelations,
@@ -373,6 +402,8 @@ export const relations = {
   ...savedReplyRelations,
   ...savedReplyImageRelations,
   ...integrationTelegramRelations,
+  ...integrationVoiceRelations,
+  ...voiceAudioCodesEndpointRelations,
   ...integrationTiktokRelations,
   ...integrationInstagramRelations,
   ...integrationThreadsRelations,
@@ -411,6 +442,7 @@ export const relations = {
   ...leaderboardRelations,
   ...leaderboardParticipantRelations,
   ...leaderboardAuditLogRelations,
+  ...shortLinkRelations,
   ...workingHoursRelations,
   ...analyticsAgentResponseEventRelations,
   ...pipelineRelations,

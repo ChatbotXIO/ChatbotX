@@ -120,12 +120,18 @@ export const IntegrationJobAction = {
   threadControlEvent: "threadControlEvent",
   threadControlAction: "threadControlAction",
   aiHandoverTakeBack: "aiHandoverTakeBack",
+  // Meta Business Agent: the 5 minute "no reply seen" watch of one thread.
+  metaReplyWatch: "metaReplyWatch",
+  metaReplyWatchReplay: "metaReplyWatchReplay",
   aiHandoverBulkToggle: "aiHandoverBulkToggle",
   // One budgeted chunk of a contact sync from an external system.
   contactSync: "contactSync",
   // Follow/unfollow, group join/leave, group messages and the bot's own group
   // membership — audience events that are not 1:1 messages (leaderboard scoring).
   channelAudienceEvent: "channelAudienceEvent",
+  // A voice call was answered: store the "Incoming call" row, then run the
+  // workspace Default Reply flow (or speak a fallback and hang up).
+  voiceCallStarted: "voiceCallStarted",
 } as const
 
 type IntegrationJobActionValue =
@@ -138,6 +144,15 @@ export type IntegrationJobReceiveMessage = {
     integrationIdentifier: string
     payload: unknown
   }
+}
+
+/**
+ * A voice call was answered (`integrations/voice` webhook). Same data shape as
+ * `incomingMessage`; the payload is a voice `callStarted` inbound payload.
+ */
+export type IntegrationJobVoiceCallStarted = {
+  type: typeof IntegrationJobAction.voiceCallStarted
+  data: IntegrationJobReceiveMessage["data"]
 }
 
 /**
@@ -505,6 +520,8 @@ export type IntegrationJobResumeHeavyStep = {
   type: typeof IntegrationJobAction.resumeHeavyStep
   data: IntegrationJobRunFlowNode["data"] & {
     outcomeKey: string
+    /** Due time (epoch ms) of the job that started the heavy step. */
+    scheduledAt?: number
   }
 }
 
@@ -1060,8 +1077,7 @@ export type IntegrationJobSendMetaCapiEvent = {
  * Messenger also supports the `templateSent` trigger — see
  * `apps/worker/src/chat/handlers/send-messenger-template.ts`). Instagram has
  * no template entity, so `channel` is only ever `"whatsapp"` or `"messenger"`
- * here in practice, though the type stays the full `AdsConversionChannel` to
- * match `evaluateTemplateSentInput` 1:1 for a thin pass-through.
+ * here in practice, though the type stays the full `AdsConversionChannel`.
  */
 export type AdsConversionJobEvaluateTemplateSent = {
   type: typeof IntegrationJobAction.evaluateTemplateSent
@@ -1575,6 +1591,12 @@ type AiHandoverTakeBackBaseData = {
    * absent on a job that has not confirmed yet.
    */
   confirmedThreadVersion?: string
+  /**
+   * When the customer's message arrived (ISO): the 24 h owner-evidence window of
+   * an automatic take ends here. Absent on a job queued before this field
+   * existed (judged against the time the job runs).
+   */
+  customerMessageAt?: string
 }
 
 export type AiHandoverTakeBackData = AiHandoverTakeBackBaseData & {
@@ -1596,6 +1618,69 @@ export type LegacyAiHandoverTakeBackData = AiHandoverTakeBackBaseData & {
 export type AiHandoverTakeBackJobData =
   | AiHandoverTakeBackData
   | LegacyAiHandoverTakeBackData
+
+/**
+ * The 5 minute "no reply seen" watch of one contact inbox (Meta Business Agent,
+ * test-only mode). One job per thread and watch generation
+ * (`mba-reply-watch-<contactInboxId>-<generation>`), added AFTER the watch was
+ * armed. The replay payload is not stored in the database: it rides in the job
+ * and is absent on a job the recovery sweep queued again.
+ */
+export type MetaReplyWatchJobData = {
+  workspaceId: string
+  inboxId: string
+  contactInboxId: string
+  /** The contact, to find the conversation the take is recorded in. */
+  contactId: string
+  /** The watch generation; the same number is in the job id. */
+  generation: number
+  /**
+   * The thread's reply watermark when this watch armed (ISO): `aiReplyWatchSince`
+   * before the arm overwrote it. A later-delivered EARLIER message of the burst
+   * is replayed only when it is after this time; `null` = nothing earlier was
+   * answered. Absent on a job the recovery sweep queued again (such a message is dropped).
+   */
+  previousReplyAt?: string | null
+  /** The first unanswered message, delivered as an owner delivery once the thread is taken. */
+  replay?: {
+    integrationType: string
+    integrationIdentifier: string
+    /** The stored standby copy: names the replayed delivery's job id. */
+    messageId: string
+    payload: unknown
+  }
+}
+
+/**
+ * A later message of the burst a reply watch covers: replayed to the bot after
+ * the watch's take, so every message of the burst is answered (not only the
+ * first, which rides in the watch job). One job per stored message
+ * (`mba-reply-watch-replay-<messageId>`). It never takes anything: it replays
+ * only on the thread's own `testOnlyNoReply` take, and drops otherwise.
+ */
+export type MetaReplyWatchReplayJobData = {
+  workspaceId: string
+  inboxId: string
+  contactInboxId: string
+  /** The provider's time of the message (ISO): it must not predate the watch it belongs to. */
+  messageAt: string
+  replay: {
+    integrationType: string
+    integrationIdentifier: string
+    messageId: string
+    payload: unknown
+  }
+}
+
+export type IntegrationJobMetaReplyWatchReplay = {
+  type: typeof IntegrationJobAction.metaReplyWatchReplay
+  data: MetaReplyWatchReplayJobData
+}
+
+export type IntegrationJobMetaReplyWatch = {
+  type: typeof IntegrationJobAction.metaReplyWatch
+  data: MetaReplyWatchJobData
+}
 
 export type IntegrationJobData =
   | IntegrationJobReceiveMessage
@@ -1664,9 +1749,12 @@ export type IntegrationJobData =
   | IntegrationJobThreadControlEvent
   | IntegrationJobThreadControlAction
   | IntegrationJobAiHandoverTakeBack
+  | IntegrationJobMetaReplyWatch
+  | IntegrationJobMetaReplyWatchReplay
   | IntegrationJobAiHandoverBulkToggle
   | IntegrationJobContactSync
   | IntegrationJobChannelAudienceEvent
+  | IntegrationJobVoiceCallStarted
 
 export const integrationQueue = isNoRedisEnv()
   ? fakeQueue
@@ -1781,4 +1869,28 @@ export const enqueueIntegrationJob = (
   return isLowRoutedIntegrationJob(job)
     ? lowQueue.add(job.type, job, options)
     : integrationQueue.add(job.type, job, options)
+}
+
+/**
+ * `enqueueIntegrationJob` for many jobs in one round trip (`addBulk`), with the
+ * same per-action defaults, producer options and queue routing. A job whose
+ * `jobId` already exists is deduplicated by BullMQ exactly as with `add`.
+ */
+export const enqueueIntegrationJobs = async (
+  entries: { job: IntegrationJobData; opts?: JobsOptions }[],
+) => {
+  const regular: Parameters<typeof integrationQueue.addBulk>[0] = []
+  const low: Parameters<typeof lowQueue.addBulk>[0] = []
+  for (const { job, opts } of entries) {
+    const options = { ...jobOptionsByAction[job.type], ...opts }
+    if (isLowRoutedIntegrationJob(job)) {
+      low.push({ name: job.type, data: job, opts: options })
+    } else {
+      regular.push({ name: job.type, data: job, opts: options })
+    }
+  }
+  await Promise.all([
+    regular.length > 0 ? integrationQueue.addBulk(regular) : undefined,
+    low.length > 0 ? lowQueue.addBulk(low) : undefined,
+  ])
 }

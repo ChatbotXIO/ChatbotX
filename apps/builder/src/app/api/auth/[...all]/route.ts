@@ -13,9 +13,14 @@ import {
 } from "@chatbotx.io/auth/tenant"
 import { hasEnterpriseFeatures } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getPublicUrlFromRequest } from "@chatbotx.io/utils"
+import { resolveMcpHostOrigin } from "@/features/mcp-oauth/lib/mcp-oauth"
 import { auth } from "@/lib/auth/auth"
-import { getSocialAuthForTenant } from "@/lib/auth/auth-instances"
+import {
+  getMcpAuthForHost,
+  getSocialAuthForTenant,
+} from "@/lib/auth/auth-instances"
 import { rewriteAuthRedirectToPublicHost } from "@/lib/auth-redirect"
 import { rateLimitMobilePasswordGrant } from "@/lib/mobile-auth/password-grant-rate-limit"
 import { resolveRelayTarget } from "@/lib/oauth-referer"
@@ -36,6 +41,35 @@ const MCP_CORS_PATHS = new Set([
   "/api/auth/oauth2/introspect",
   "/api/auth/oauth2/userinfo",
 ])
+
+const OAUTH2_PATH_SEGMENT = "/api/auth/oauth2/"
+
+/**
+ * Whether the request belongs to the MCP OAuth flow on a reseller domain:
+ * `/oauth2/*` itself, or a sign-in/sign-up POST whose JSON body carries the
+ * signed `oauth_query` — better-auth resumes authorize in its `after` hook,
+ * so that request must run on the same per-domain instance.
+ */
+const shouldUseMcpInstance = async (
+  url: URL,
+  request: Request,
+): Promise<boolean> => {
+  if (url.pathname.startsWith(OAUTH2_PATH_SEGMENT)) {
+    return true
+  }
+  if (
+    request.method !== "POST" ||
+    !request.headers.get("content-type")?.includes("application/json")
+  ) {
+    return false
+  }
+  try {
+    const body = (await request.clone().json()) as { oauth_query?: unknown }
+    return typeof body.oauth_query === "string" && body.oauth_query.length > 0
+  } catch {
+    return false
+  }
+}
 
 const retryAfterPattern = /Retry after (\d+)s\./
 
@@ -202,9 +236,17 @@ const handle = async (request: Request): Promise<Response> => {
       (requestedSignInProvider && isSocialProvider(requestedSignInProvider)
         ? requestedSignInProvider
         : null)
+    // MCP OAuth on a reseller domain: the issuer, resource and baseURL are
+    // that domain's origin, so /oauth2/* runs on the per-domain instance.
+    const mcpInstance =
+      !provider &&
+      tenantId !== ROOT_TENANT_ID &&
+      (await shouldUseMcpInstance(url, request))
+        ? await getMcpAuthForHost(await resolveMcpHostOrigin(request), tenantId)
+        : null
     const instance = provider
       ? await getSocialAuthForTenant(tenantId, provider)
-      : auth
+      : (mcpInstance ?? auth)
     const response = await instance.handler(request)
     return withMcpCors(
       url.pathname,

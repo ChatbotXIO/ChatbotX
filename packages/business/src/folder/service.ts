@@ -107,6 +107,26 @@ class FolderService extends BaseService {
     })
   }
 
+  /** The distinct types of the given folders, in one workspace-scoped query. */
+  async listTypesByIds(props: {
+    workspaceId: string
+    ids: string[]
+  }): Promise<FolderType[]> {
+    if (props.ids.length === 0) {
+      return []
+    }
+    const rows = await db
+      .selectDistinct({ folderType: folderModel.folderType })
+      .from(folderModel)
+      .where(
+        and(
+          eq(folderModel.workspaceId, props.workspaceId),
+          inArray(folderModel.id, props.ids),
+        ),
+      )
+    return rows.map((row) => folderTypes.parse(row.folderType))
+  }
+
   async findOrFail(props: {
     id: string
     workspaceId: string

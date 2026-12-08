@@ -1,9 +1,15 @@
 import { DrizzleQueryError } from "@chatbotx.io/database/client"
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import {
+  ChannelError,
+  ChannelErrorCategory,
+  UNKNOWN_ERROR,
+} from "@chatbotx.io/sdk"
 import { describe, expect, test } from "vitest"
 import {
   ChatbotXException,
+  MessageTemplateUnavailableError,
   notFoundException,
+  parseSendError,
   toPublicErrorMessage,
   validationException,
 } from "../src/errors"
@@ -212,5 +218,46 @@ describe("notFoundException", () => {
 
     expect(error.code).toBe("notFound")
     expect(error.httpStatusCode).toBe(404)
+  })
+})
+
+describe("parseSendError", () => {
+  test("keeps the code and message of a refusal we raise on purpose", async () => {
+    const parsed = await parseSendError(
+      new MessageTemplateUnavailableError("42"),
+    )
+
+    expect(parsed).toEqual({
+      message: "Template 42 is not available on this contact's page or number.",
+      code: "messageTemplateUnavailable",
+      statusCode: 422,
+      subcode: UNKNOWN_ERROR.subcode,
+    })
+  })
+
+  test("keeps the provider fields of a channel error", async () => {
+    const parsed = await parseSendError(
+      new ChannelError(
+        "(#100) Invalid parameter",
+        ChannelErrorCategory.AUTH_FAILED,
+        {
+          code: 100,
+          httpStatusCode: 400,
+        },
+      ),
+    )
+
+    expect(parsed).toMatchObject({
+      message: "(#100) Invalid parameter",
+      statusCode: 400,
+    })
+  })
+
+  test("hides the message of an unexpected error", async () => {
+    const parsed = await parseSendError(
+      new Error('relation "Secret" does not exist'),
+    )
+
+    expect(parsed).toEqual(UNKNOWN_ERROR)
   })
 })

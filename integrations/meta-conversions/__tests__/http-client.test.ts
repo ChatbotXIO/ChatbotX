@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
-import { isOutcomeUnknownError } from "../src/exception"
+import { classifySendFailure } from "../src/exception"
 
 const STALL_TIMEOUT_MS = 300
 const DEADLINE_SLACK_MS = 2000
@@ -54,7 +54,7 @@ describe("Meta Conversions http client deadline", () => {
     expect(Date.now() - startedAt).toBeLessThan(
       STALL_TIMEOUT_MS + DEADLINE_SLACK_MS,
     )
-    expect(isOutcomeUnknownError(error)).toBe(true)
+    expect(classifySendFailure(error)).toBe("unknown")
   })
 
   test("a complete response within the deadline resolves", async () => {

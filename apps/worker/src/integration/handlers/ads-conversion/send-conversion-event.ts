@@ -17,18 +17,29 @@ import {
   withBlockedOwnerGuard,
   workspaceService,
 } from "@chatbotx.io/business"
+import { adsConversionEventTypeConfig } from "@chatbotx.io/business/ads-conversion/event-type-config"
+import type { UpdateAdsCapiStatusInput } from "@chatbotx.io/business/ads-conversion/schema"
+import { adsConversionTerminalTransition } from "@chatbotx.io/business/conversions/terminal-transition"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import { isCapiScopeRequired } from "@chatbotx.io/business/meta-conversions/capi-scope-policy"
 import { findEventIntegration } from "@chatbotx.io/business/meta-conversions/delivery"
+import { metaCapiSweepErrors } from "@chatbotx.io/business/meta-conversions/failure-reason"
+import {
+  resolveSendError,
+  retryFencedWrite,
+} from "@chatbotx.io/business/meta-conversions/send-error-policy"
+import { QUEUED_SEND_DEADLINE_MS } from "@chatbotx.io/business/meta-conversions/timing"
 import type { AdsConversionEventModel } from "@chatbotx.io/database/types"
 import {
   buildDatasetName,
+  classifySendFailure as classifyMetaSendFailure,
   ensureDataset as ensureMetaConversionsDataset,
   type MetaCapiEventName,
   type MetaConversionEventInput,
   sendConversionEvent as sendMetaConversionEvent,
 } from "@chatbotx.io/integration-meta-conversions"
 import {
+  classifySendFailure as classifyWhatsappSendFailure,
   ensureDataset as ensureWhatsappConversionsDataset,
   sendConversionEvent as sendWhatsappConversionEvent,
 } from "@chatbotx.io/integration-whatsapp/api/conversions"
@@ -37,6 +48,7 @@ import type {
   HashedCapiUserData,
   PurchaseContentItem,
 } from "@chatbotx.io/utils/meta-capi"
+import type { TransportFailure } from "@chatbotx.io/utils/transport-error"
 import type { AdsConversionJobSendConversionEvent } from "@chatbotx.io/worker-config"
 import { logger } from "../../../lib/logger"
 import { refreshScopeCache } from "../meta-conversions/capi-scope-checkers"
@@ -44,48 +56,36 @@ import { sanitizeCapiError } from "../meta-conversions/sanitize-capi-error"
 
 type SendConversionEventData = AdsConversionJobSendConversionEvent["data"]
 
-const skippedNoScopeStatus = {
-  from: "pending",
-  to: "skipped_no_scope",
-} as const
+/** The send lease this job holds on the event; every write of the send is fenced by its token. */
+type SendLease = { id: string; workspaceId: string; claimToken: string }
 
-const failedStatus = {
-  from: "pending",
-  to: "failed",
-} as const
-
-const sentStatus = {
-  from: "pending",
-  to: "sent",
-} as const
-
-// Messenger/Instagram CAPI has no automatic-events distinction (that concept
-// is WhatsApp-only — see AdsConversionService.ingestAutomaticEvent), so
-// every messenger/instagram AdsConversionEvent maps 1:1 to one of these two
-// Meta event names.
-const capiEventNameByEventType = {
-  lead: "LeadSubmitted",
-  purchase: "Purchase",
-} as const satisfies Record<
-  AdsConversionEventModel["eventType"],
-  MetaCapiEventName
->
+type FinishStatus = UpdateAdsCapiStatusInput["to"]
 
 /**
- * Marks an `AdsConversionEvent` row `failed` (pending → failed) — shared by
- * every early-exit guard in `handleSendMetaChannelConversionEvent` (missing
- * integration id, integration not found, CAPI-disconnected, missing/foreign
- * contactInboxId). Each caller keeps its own distinct logger call before
- * invoking this; this helper only owns the `updateCapiStatus` write.
+ * Ends the event under the lease (`sending` -> terminal). Null when the lease was
+ * lost (the stale sweep ended it): nothing was written and the caller does not
+ * log or report a second outcome.
  */
-async function markEventFailed(
-  event: Pick<AdsConversionEventModel, "id" | "workspaceId">,
-): Promise<void> {
-  await adsConversionService.updateCapiStatus({
-    id: event.id,
-    workspaceId: event.workspaceId,
-    ...failedStatus,
-  })
+const finish = (
+  lease: SendLease,
+  to: FinishStatus,
+  extra: { capiSentAt?: Date; capiError?: string } = {},
+) =>
+  adsConversionTerminalTransition({ from: "sending", ...lease, to, ...extra })
+
+/** Ends the event as sent; a lost lease (the stale sweep got there first) is logged, never rewritten. */
+async function finishSent(lease: SendLease): Promise<void> {
+  // Recorded with a few quick retries: a transient database error must not leave the
+  // lease to the sweep, which would call an accepted event outcomeUnknown.
+  const sent = await retryFencedWrite(() =>
+    finish(lease, "sent", { capiSentAt: new Date() }),
+  )
+  if (!sent) {
+    logger.warn(
+      { adsConversionEventId: lease.id, workspaceId: lease.workspaceId },
+      "Ads conversion send lease lost before recording the send",
+    )
+  }
 }
 
 /** Reads the FK column matching `channel` off an `AdsConversionEvent` row —
@@ -157,8 +157,10 @@ const metaChannelEventPayloadBuilders = {
 >
 
 async function reportTerminalCapiFailure(input: {
-  event: Pick<AdsConversionEventModel, "id" | "workspaceId">
+  lease: SendLease
   error: unknown
+  /** A reserved marker for the failures the send cannot be sure of (`capi:outcomeUnknown`). */
+  capiError?: string
   /**
    * Both send branches funnel through here, but they call different third
    * parties: the WhatsApp branch hits the WhatsApp Conversions API, the
@@ -187,16 +189,19 @@ async function reportTerminalCapiFailure(input: {
    */
   contactId?: string | null
 }): Promise<void> {
-  const { contactId, event, error, provider, sourceId } = input
+  const { contactId, lease, error, provider, sourceId } = input
 
-  await adsConversionService.updateCapiStatus({
-    id: event.id,
-    workspaceId: event.workspaceId,
-    ...failedStatus,
-  })
+  const ended = await finish(lease, "failed", { capiError: input.capiError })
+  if (!ended) {
+    logger.warn(
+      { adsConversionEventId: lease.id, workspaceId: lease.workspaceId },
+      "Ads conversion send lease lost before recording the failure",
+    )
+    return
+  }
   await logProviderError({
     provider,
-    workspaceId: event.workspaceId,
+    workspaceId: lease.workspaceId,
     contactId,
     sourceId,
     error,
@@ -204,12 +209,79 @@ async function reportTerminalCapiFailure(input: {
   })
   logger.warn(
     {
-      adsConversionEventId: event.id,
-      workspaceId: event.workspaceId,
+      adsConversionEventId: lease.id,
+      workspaceId: lease.workspaceId,
       err: sanitizeCapiError(error),
     },
     "Ads conversion event marked failed",
   )
+}
+
+type SendFailure = Omit<
+  Parameters<typeof reportTerminalCapiFailure>[0],
+  "capiError"
+> & {
+  /** The request to Meta had been started when the error was thrown. */
+  sendStarted: boolean
+  /** The last BullMQ attempt: nothing is left to retry into. */
+  finalAttempt: boolean
+  classify: (error: unknown) => TransportFailure
+}
+
+/**
+ * A failure rethrown for the job's retry once its lease is already back: the
+ * outer `catch` must not release it again, and rethrows the original error.
+ */
+class LeaseReleasedForRetry extends Error {
+  readonly original: unknown
+
+  constructor(original: unknown) {
+    super("The lease was released for the job's retry")
+    this.original = original
+  }
+}
+
+/**
+ * What a failed send means for the lease, by the one policy of every queued Meta
+ * send (`resolveSendError`): no answer after connecting ends `outcomeUnknown` and is
+ * never retried; a failure before any request was sent, or a retryable answered
+ * error, gives the lease back and rethrows for the job's retry; with no retry left
+ * a never-sent event goes back to pending (`release`) for the pending redrive; a
+ * refusal ends the event as failed.
+ */
+async function settleFailedSend(input: SendFailure): Promise<void> {
+  const { sendStarted, finalAttempt, classify, ...report } = input
+  const resolution = resolveSendError({
+    error: report.error,
+    sendStarted,
+    finalAttempt,
+    allowRetry: true,
+    classify,
+  })
+  if (resolution === "outcomeUnknown") {
+    await reportTerminalCapiFailure({
+      ...report,
+      capiError: metaCapiSweepErrors.outcomeUnknown,
+    })
+    return
+  }
+  if (resolution === "retry" || resolution === "release") {
+    const released = await adsConversionService.releaseClaim(report.lease)
+    if (!released) {
+      logger.warn(
+        {
+          adsConversionEventId: report.lease.id,
+          workspaceId: report.lease.workspaceId,
+        },
+        "Ads conversion send lease lost before releasing for retry",
+      )
+    }
+    if (resolution === "retry") {
+      throw new LeaseReleasedForRetry(report.error)
+    }
+    return
+  }
+  await reportTerminalCapiFailure(report)
 }
 
 /**
@@ -254,6 +326,8 @@ async function resolveWhatsappUserData(
 
 async function handleSendWhatsappConversionEvent(
   event: AdsConversionEventModel,
+  lease: SendLease,
+  finalAttempt: boolean,
 ): Promise<void> {
   // AdsConversionEvent's WhatsApp attribution columns became nullable when
   // the schema widened to support Messenger/Instagram channels (Phase 1).
@@ -269,10 +343,8 @@ async function handleSendWhatsappConversionEvent(
       },
       "AdsConversionEvent missing WhatsApp attribution fields; marking failed",
     )
-    await adsConversionService.updateCapiStatus({
-      id: event.id,
-      workspaceId: event.workspaceId,
-      ...failedStatus,
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.noClickId,
     })
     return
   }
@@ -284,13 +356,28 @@ async function handleSendWhatsappConversionEvent(
     },
   )
   if (!integration) {
+    // The integration is gone and never comes back under this id: nothing can
+    // send it, so it ends failed as the Messenger/Instagram branch does.
+    logger.error(
+      {
+        adsConversionEventId: event.id,
+        workspaceId: event.workspaceId,
+        integrationWhatsappId: event.integrationWhatsappId,
+      },
+      "AdsConversionEvent WhatsApp integration not found; marking failed",
+    )
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.notConnected,
+    })
     return
   }
 
   // A user-intent CAPI disconnect blocks the send, same gate as
   // `send-meta-capi-event.ts`.
   if (isCapiDisconnected(integration)) {
-    await markEventFailed(event)
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.notConnected,
+    })
     return
   }
 
@@ -303,11 +390,7 @@ async function handleSendWhatsappConversionEvent(
     ? await resolveCapiScopeStateForChannel("whatsapp", integration)
     : undefined
   if (auth.source !== "manual" && scopeState && !scopeState.hasCapiScope) {
-    await adsConversionService.updateCapiStatus({
-      id: event.id,
-      workspaceId: event.workspaceId,
-      ...skippedNoScopeStatus,
-    })
+    await finish(lease, "skipped_no_scope")
     return
   }
 
@@ -318,6 +401,7 @@ async function handleSendWhatsappConversionEvent(
     id: event.workspaceId,
   })
 
+  let sendStarted = false
   try {
     // Dataset provisioning shares the send's error classification: a
     // retryable Meta error rethrows for a BullMQ retry, while a terminal one
@@ -341,7 +425,14 @@ async function handleSendWhatsappConversionEvent(
 
     const userData = await resolveWhatsappUserData(event, integration.inboxId)
 
+    // Stamped under the lease right before the request: a lease lost since the
+    // claim (the stale sweep ended it) sends nothing.
+    if (!(await adsConversionService.markSendStarted(lease))) {
+      return
+    }
+    sendStarted = true
     await sendWhatsappConversionEvent({
+      timeoutMs: QUEUED_SEND_DEADLINE_MS,
       datasetId,
       accessToken: auth.accessToken,
       version: oauth.version,
@@ -362,20 +453,18 @@ async function handleSendWhatsappConversionEvent(
       },
     })
   } catch (error) {
-    if (error instanceof Error && "retryable" in error && error.retryable) {
-      throw error
-    }
-
-    await reportTerminalCapiFailure({ event, error, provider: "whatsapp" })
+    await settleFailedSend({
+      lease,
+      error,
+      provider: "whatsapp",
+      sendStarted,
+      finalAttempt,
+      classify: classifyWhatsappSendFailure,
+    })
     return
   }
 
-  await adsConversionService.updateCapiStatus({
-    id: event.id,
-    workspaceId: event.workspaceId,
-    ...sentStatus,
-    capiSentAt: new Date(),
-  })
+  await finishSent(lease)
 }
 
 /**
@@ -390,6 +479,8 @@ async function handleSendWhatsappConversionEvent(
 async function handleSendMetaChannelConversionEvent(
   event: AdsConversionEventModel,
   channel: AdReferralChannel,
+  lease: SendLease,
+  finalAttempt: boolean,
 ): Promise<void> {
   const integrationId = metaChannelIntegrationId(event, channel)
   if (!integrationId) {
@@ -401,7 +492,9 @@ async function handleSendMetaChannelConversionEvent(
       },
       `AdsConversionEvent missing ${channel} integration id; marking failed`,
     )
-    await markEventFailed(event)
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.notConnected,
+    })
     return
   }
 
@@ -419,14 +512,18 @@ async function handleSendMetaChannelConversionEvent(
       },
       "AdsConversionEvent integration not found; marking failed",
     )
-    await markEventFailed(event)
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.notConnected,
+    })
     return
   }
 
   // A user-intent CAPI disconnect blocks the send, same gate as
   // `send-meta-capi-event.ts`.
   if (isCapiDisconnected(integration)) {
-    await markEventFailed(event)
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.notConnected,
+    })
     return
   }
 
@@ -439,7 +536,9 @@ async function handleSendMetaChannelConversionEvent(
       },
       "AdsConversionEvent missing contactInboxId; marking failed",
     )
-    await markEventFailed(event)
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.noClickId,
+    })
     return
   }
 
@@ -455,7 +554,9 @@ async function handleSendMetaChannelConversionEvent(
       },
       "AdsConversionEvent contact inbox not found; marking failed",
     )
-    await markEventFailed(event)
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.noClickId,
+    })
     return
   }
 
@@ -484,7 +585,9 @@ async function handleSendMetaChannelConversionEvent(
       },
       "AdsConversionEvent contact inbox workspace/inbox mismatch; marking failed",
     )
-    await markEventFailed(event)
+    await finish(lease, "failed", {
+      capiError: metaCapiSweepErrors.noClickId,
+    })
     return
   }
 
@@ -495,6 +598,7 @@ async function handleSendMetaChannelConversionEvent(
     id: event.workspaceId,
   })
 
+  let sendStarted = false
   try {
     const auth = await resolveCapiAccessTokenForChannel(channel, integration)
     const scopeRequired = isCapiScopeRequired(channel)
@@ -504,11 +608,7 @@ async function handleSendMetaChannelConversionEvent(
         : await refreshScopeCache(channel, integration)
 
     if (auth.source === "manual" && !integrationForSend.datasetId) {
-      await adsConversionService.updateCapiStatus({
-        id: event.id,
-        workspaceId: event.workspaceId,
-        ...skippedNoScopeStatus,
-      })
+      await finish(lease, "skipped_no_scope")
       return
     }
 
@@ -517,11 +617,7 @@ async function handleSendMetaChannelConversionEvent(
       scopeRequired &&
       !integrationForSend.hasCapiScope
     ) {
-      await adsConversionService.updateCapiStatus({
-        id: event.id,
-        workspaceId: event.workspaceId,
-        ...skippedNoScopeStatus,
-      })
+      await finish(lease, "skipped_no_scope")
       return
     }
 
@@ -545,7 +641,8 @@ async function handleSendMetaChannelConversionEvent(
     // safe to hash and send.
     const userData = await hashContactUserData(contactInboxContact)
 
-    const eventName = capiEventNameByEventType[event.eventType]
+    const eventName =
+      adsConversionEventTypeConfig[event.eventType].metaEventName
     const sharedEventFields = {
       eventName,
       occurredAt: event.occurredAt,
@@ -558,7 +655,14 @@ async function handleSendMetaChannelConversionEvent(
       contents: event.contents,
     }
 
+    // Stamped under the lease right before the request: a lease lost since the
+    // claim (the stale sweep ended it) sends nothing.
+    if (!(await adsConversionService.markSendStarted(lease))) {
+      return
+    }
+    sendStarted = true
     await sendMetaConversionEvent({
+      timeoutMs: QUEUED_SEND_DEADLINE_MS,
       datasetId,
       accessToken: auth.accessToken,
       event: metaChannelEventPayloadBuilders[channel](
@@ -568,49 +672,80 @@ async function handleSendMetaChannelConversionEvent(
       ),
     })
   } catch (error) {
-    if (error instanceof Error && "retryable" in error && error.retryable) {
-      throw error
-    }
-
-    await reportTerminalCapiFailure({
-      event,
+    await settleFailedSend({
+      lease,
       error,
       provider: "meta-conversions",
       // Both already validated by the workspace/inbox guard above.
       contactId: contactInbox.contactId,
       sourceId: contactInbox.sourceId,
+      sendStarted,
+      finalAttempt,
+      classify: classifyMetaSendFailure,
     })
     return
   }
 
-  await adsConversionService.updateCapiStatus({
-    id: event.id,
-    workspaceId: event.workspaceId,
-    ...sentStatus,
-    capiSentAt: new Date(),
-  })
+  await finishSent(lease)
 }
 
 export async function handleSendConversionEvent(
   data: SendConversionEventData,
+  finalAttempt = false,
 ): Promise<void> {
   await withBlockedOwnerGuard(data.workspaceId, async () => {
-    const event = await adsConversionService.findWorkspaceEvent({
+    const found = await adsConversionService.findWorkspaceEvent({
       id: data.adsConversionEventId,
       workspaceId: data.workspaceId,
     })
-    if (event?.capiStatus !== "pending") {
+    if (found?.capiStatus !== "pending") {
       return
     }
 
-    if (isAdReferralChannel(event.channel)) {
-      await handleSendMetaChannelConversionEvent(event, event.channel)
+    // Exactly one job sends an event: a duplicate delivery, a redriven copy or a
+    // stalled job that wakes up finds the event claimed (or ended) and returns.
+    const lease: SendLease = {
+      id: found.id,
+      workspaceId: found.workspaceId,
+      claimToken: crypto.randomUUID(),
+    }
+    const event = await adsConversionService.claimForSending(lease)
+    if (!event) {
       return
     }
 
-    // whatsapp (the only remaining channel a real AdsConversionEvent row can
-    // carry — the DB CHECK constraint rejects any other channel/integration
-    // combination) — the native WhatsApp path.
-    await handleSendWhatsappConversionEvent(event)
+    try {
+      if (isAdReferralChannel(event.channel)) {
+        await handleSendMetaChannelConversionEvent(
+          event,
+          event.channel,
+          lease,
+          finalAttempt,
+        )
+        return
+      }
+
+      // whatsapp (the only remaining channel a real AdsConversionEvent row can
+      // carry — the DB CHECK constraint rejects any other channel/integration
+      // combination) — the native WhatsApp path.
+      await handleSendWhatsappConversionEvent(event, lease, finalAttempt)
+    } catch (error) {
+      if (error instanceof LeaseReleasedForRetry) {
+        throw error.original
+      }
+      // A throw before the request started (a failed read, a refused token)
+      // means Meta cannot have the event: give the lease back so the job's retry
+      // can run it. Once the request started the lease stays, and the stale
+      // sweep ends it as outcomeUnknown.
+      await adsConversionService
+        .releaseClaim({ ...lease, onlyUnstarted: true })
+        .catch((releaseError: unknown) =>
+          logger.warn(
+            { err: releaseError, adsConversionEventId: lease.id },
+            "Ads conversion send lease could not be released after a failure",
+          ),
+        )
+      throw error
+    }
   })
 }

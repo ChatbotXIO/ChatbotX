@@ -3,14 +3,17 @@
 import type { SendVideoStepSchema } from "@chatbotx.io/flow-config"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { VideoIcon } from "lucide-react"
+import { MediaStepOptionsPreview } from "../button/media-step-options"
 import { ButtonGroupViewer } from "../button/viewer"
 
 type SendVideoStepViewerProps = {
   data: SendVideoStepSchema
+  /** The node's channel; decides which formatting the caption preview shows. */
+  channel?: string
 }
 
 const SendVideoStepViewer = (props: SendVideoStepViewerProps) => {
-  const { data } = props
+  const { data, channel } = props
 
   return (
     <Card className="overflow-hidden p-0">
@@ -21,6 +24,12 @@ const SendVideoStepViewer = (props: SendVideoStepViewerProps) => {
             <span className="flex-1 truncate">{data.url}</span>
           </div>
         )}
+        <MediaStepOptionsPreview
+          asNote={data.asNote}
+          caption={data.caption}
+          channel={channel}
+          stepType={data.stepType}
+        />
         {data.buttons.length > 0 && <ButtonGroupViewer data={data.buttons} />}
       </CardContent>
     </Card>

@@ -17,6 +17,7 @@ import {
   type ChannelPostManagementFilters,
   type ChannelPostManagementRow,
   type ChannelPostSettingsPatch,
+  channelPostAuthorKey,
   channelPostManagementRepository,
   postTopicRepository,
 } from "@chatbotx.io/database/repositories"
@@ -34,6 +35,7 @@ import { notFoundException, validationException } from "../errors"
 import { logger } from "../logger"
 import { resolveTenantSettings } from "../platform/settings"
 import { getPublicFileUrl } from "../utils"
+import { channelPostAuthorAvatarService } from "./author-avatar.service"
 
 /** Most topics one post may carry; bounds every list payload. */
 export const MAX_TOPICS_PER_POST = 20
@@ -62,6 +64,8 @@ export type ChannelPostMetricsKnown = {
 }
 
 export type ChannelPostManagementItem = {
+  /** Picture of the creator (`authorExternalId`); null when none is known. */
+  authorAvatar: string | null
   authorExternalId: string | null
   authorName: string | null
   caption: string | null
@@ -446,11 +450,19 @@ class ChannelPostManagementService extends BaseService {
     if (rows.length === 0) {
       return []
     }
-    const [topicRows, { storageUrl }] = await Promise.all([
+    const [topicRows, { storageUrl }, authorAvatars] = await Promise.all([
       postTopicRepository.listForPosts({
         channelPostIds: rows.map((row) => row.id),
       }),
       resolveTenantSettings({ workspaceId }),
+      channelPostAuthorAvatarService.listAvatarUrls({
+        authors: rows.flatMap((row) =>
+          row.authorExternalId
+            ? [{ externalId: row.authorExternalId, inboxId: row.inboxId }]
+            : [],
+        ),
+        workspaceId,
+      }),
     ])
 
     const topicsByPost = new Map<string, ChannelPostTopicLabel[]>()
@@ -471,6 +483,14 @@ class ChannelPostManagementService extends BaseService {
       }
       return [
         {
+          authorAvatar: row.authorExternalId
+            ? (authorAvatars.get(
+                channelPostAuthorKey({
+                  externalId: row.authorExternalId,
+                  inboxId: row.inboxId,
+                }),
+              ) ?? null)
+            : null,
           authorExternalId: row.authorExternalId,
           authorName: row.authorName,
           caption: row.caption,

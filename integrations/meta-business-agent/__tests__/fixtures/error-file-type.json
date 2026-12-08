@@ -1,0 +1,5 @@
+{
+  "title": "Bad Request",
+  "detail": "file_name \"mba-probe.txt\" carries the extension \".txt\", which is not a supported file type. Supported file types are: .pdf, .doc, .docx, .csv, .xlsx, .png, .jpg, .jpeg.",
+  "status": 400
+}

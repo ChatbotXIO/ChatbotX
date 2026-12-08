@@ -164,6 +164,10 @@ vi.mock("@chatbotx.io/events", () => ({
   emitConversationUnassigned: vi.fn(),
 }))
 
+vi.mock("../../contact/write-contact-info", () => ({
+  writeContactInfo: vi.fn(),
+}))
+
 vi.mock("../../working-hours/on-shift", () => ({
   isUserOnShift: mocks.isUserOnShift,
 }))

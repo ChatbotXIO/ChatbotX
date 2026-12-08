@@ -71,6 +71,7 @@ describe("minigame form on a View-only template copy", () => {
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
           <LockedEditorProvider locked={locked}>
             <MinigameForm
+              fullPublicUrl="https://example.test/minigames?minigameId=1&token=t"
               minigame={minigame}
               mode="edit"
               publicUrl="https://example.test/p"

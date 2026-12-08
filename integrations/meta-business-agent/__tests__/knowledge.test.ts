@@ -3,15 +3,23 @@ import { describe, expect, test } from "vitest"
 import {
   createFaq,
   createSkill,
+  createWebsite,
   deleteBusinessInfo,
   deleteFaq,
+  deleteFile,
   deleteSkill,
+  deleteWebsite,
   getBusinessInfo,
+  getFile,
+  getWebsite,
   listFaqs,
+  listFiles,
   listSkills,
+  listWebsites,
   putBusinessInfo,
   updateFaq,
   updateSkill,
+  updateWebsite,
 } from "../src/apis/knowledge"
 import { credentials, entityUrl, fixture, useMswServer } from "./support/server"
 
@@ -182,5 +190,171 @@ describe("ids placed in a path", () => {
     await expect(
       updateSkill(credentials, id, { title: "t" }),
     ).rejects.toMatchObject({ code: "invalidRequest" })
+  })
+})
+
+describe("websites", () => {
+  const WEBSITES = "agent_config/websites"
+
+  test("createWebsite posts the scope fields and reads a pending crawl", async () => {
+    let body: unknown
+    server.use(
+      http.post(entityUrl(WEBSITES), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(fixture("website-pending"), { status: 201 })
+      }),
+    )
+    const input = {
+      url: "https://example.com",
+      single_urls: ["https://example.com/"],
+      excluded_url_patterns: [],
+    }
+    const website = await createWebsite(credentials, input)
+    expect(body).toEqual(input)
+    expect(website).toMatchObject({ crawl_status: "pending", pages_crawled: 0 })
+  })
+
+  test("getWebsite and listWebsites parse a crawl in progress", async () => {
+    server.use(
+      http.get(entityUrl(`${WEBSITES}/w1`), () =>
+        HttpResponse.json(fixture("website-in-progress")),
+      ),
+      http.get(entityUrl(WEBSITES), () =>
+        HttpResponse.json([fixture("website-in-progress")]),
+      ),
+    )
+    expect((await getWebsite(credentials, "w1")).crawl_status).toBe(
+      "in_progress",
+    )
+    expect(await listWebsites(credentials)).toHaveLength(1)
+  })
+
+  test("a crawl status Meta documents but never showed live still parses", async () => {
+    const statuses = ["not_started", "completed", "completed_no_data", "failed"]
+    for (const crawl_status of statuses) {
+      server.use(
+        http.get(entityUrl(`${WEBSITES}/w1`), () =>
+          HttpResponse.json({
+            ...(fixture("website-in-progress") as object),
+            crawl_status,
+            crawl_error: crawl_status === "failed" ? "robots.txt" : "",
+          }),
+        ),
+      )
+      expect((await getWebsite(credentials, "w1")).crawl_status).toBe(
+        crawl_status,
+      )
+    }
+  })
+
+  test("a crawl status Meta adds later still parses", async () => {
+    server.use(
+      http.get(entityUrl(`${WEBSITES}/w1`), () =>
+        HttpResponse.json({
+          ...(fixture("website-in-progress") as object),
+          crawl_status: "paused",
+        }),
+      ),
+    )
+    expect((await getWebsite(credentials, "w1")).crawl_status).toBe("paused")
+  })
+
+  test("updateWebsite PUTs every field and reads the restarted crawl", async () => {
+    let body: unknown
+    let method = ""
+    server.use(
+      http.put(entityUrl(`${WEBSITES}/w1`), async ({ request }) => {
+        method = request.method
+        body = await request.json()
+        return HttpResponse.json(fixture("website-updated"))
+      }),
+    )
+    const input = {
+      url: "https://example.com",
+      excluded_url_patterns: ["/private"],
+      single_urls: ["https://example.com/"],
+    }
+    const website = await updateWebsite(credentials, "w1", input)
+    expect(method).toBe("PUT")
+    expect(body).toEqual(input)
+    expect(website.crawl_status).toBe("pending")
+  })
+
+  test("a PUT without a url is an invalidRequest", async () => {
+    server.use(
+      http.put(entityUrl(`${WEBSITES}/w1`), () =>
+        HttpResponse.json(fixture("error-website-url-required"), {
+          status: 400,
+        }),
+      ),
+    )
+    await expect(
+      updateWebsite(credentials, "w1", { url: "" }),
+    ).rejects.toMatchObject({ code: "invalidRequest" })
+  })
+
+  test("deleteWebsite reads a 204; deleting twice is an unknown outcome (500)", async () => {
+    server.use(
+      http.delete(
+        entityUrl(`${WEBSITES}/w1`),
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+      http.delete(entityUrl(`${WEBSITES}/w2`), () =>
+        HttpResponse.json(fixture("error-website-delete-again"), {
+          status: 500,
+        }),
+      ),
+    )
+    await expect(deleteWebsite(credentials, "w1")).resolves.toBeUndefined()
+    await expect(deleteWebsite(credentials, "w2")).rejects.toMatchObject({
+      code: "unavailable",
+      outcomeUnknown: true,
+    })
+  })
+})
+
+describe("files", () => {
+  const FILES = "agent_config/files"
+
+  test("listFiles and getFile parse id and name only", async () => {
+    server.use(
+      http.get(entityUrl(FILES), () => HttpResponse.json(fixture("file-list"))),
+      http.get(entityUrl(`${FILES}/f1`), () =>
+        HttpResponse.json(fixture("file-created")),
+      ),
+    )
+    const files = await listFiles(credentials)
+    expect(files.map((file) => file.file_name)).toEqual([
+      "MBA-PROBE-UPPER.PDF",
+      "mba-probe-noext.pdf",
+      "mba-probe-shipping.pdf",
+    ])
+    expect(await getFile(credentials, "f1")).toEqual({
+      id: "<id>",
+      file_name: "mba-probe-shipping.pdf",
+    })
+  })
+
+  test("deleteFile reads a 204; a second delete is notFound", async () => {
+    server.use(
+      http.delete(
+        entityUrl(`${FILES}/f1`),
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+      http.delete(entityUrl(`${FILES}/f2`), () =>
+        HttpResponse.json(
+          {
+            title: "File Not Found",
+            detail: "File was not found.",
+            status: 404,
+          },
+          { status: 404 },
+        ),
+      ),
+    )
+    await expect(deleteFile(credentials, "f1")).resolves.toBeUndefined()
+    await expect(deleteFile(credentials, "f2")).rejects.toMatchObject({
+      code: "notFound",
+    })
   })
 })

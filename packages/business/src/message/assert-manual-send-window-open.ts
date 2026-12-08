@@ -2,13 +2,13 @@ import type {
   ContactInboxModel,
   ConversationModel,
 } from "@chatbotx.io/database/types"
-import type { FlowNode } from "@chatbotx.io/flow-config"
 import {
   closedSendOptionStepTypes,
   resolveConversationMessagingWindow,
 } from "@chatbotx.io/sdk"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { messagingWindowClosedException } from "../errors"
+import { startsWithStepType } from "../flow/filters"
 import { flowService } from "../flow/service"
 
 interface AssertManualSendWindowOpenProps {
@@ -44,7 +44,7 @@ export async function assertManualSendWindowOpen(
   if (
     await startsWithTemplateStep(
       props,
-      new Set(closedSendOptionStepTypes(closedSendOptions)),
+      closedSendOptionStepTypes(closedSendOptions),
     )
   ) {
     return
@@ -57,22 +57,15 @@ async function startsWithTemplateStep(
     input: { flowId?: string; nodeId?: string }
     workspaceId: string
   },
-  stepTypesAllowed: ReadonlySet<string>,
+  stepTypesAllowed: readonly string[],
 ): Promise<boolean> {
   const { flowId, nodeId } = props.input
-  if (!flowId || stepTypesAllowed.size === 0) {
+  if (!flowId || stepTypesAllowed.length === 0) {
     return false
   }
   const nodes = await flowService.findActiveCurrentVersionNodes({
     workspaceId: props.workspaceId,
     flowId,
   })
-  const node = (nodes as FlowNode[] | undefined)?.find((candidate) =>
-    nodeId ? candidate.id === nodeId : candidate.data.isStartNode,
-  )
-  const firstStep =
-    node?.data.details && "steps" in node.data.details
-      ? node.data.details.steps[0]
-      : undefined
-  return firstStep !== undefined && stepTypesAllowed.has(firstStep.stepType)
+  return startsWithStepType(nodes, stepTypesAllowed, nodeId)
 }

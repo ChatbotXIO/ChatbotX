@@ -24,6 +24,7 @@ export class TriggerExecutorService {
       decisionFlowOrigin,
       postComment,
       occurrenceId,
+      scheduledAt,
     } = input
     const runAllowed = await triggerService.tryAcquireContactRun({
       workspaceId,
@@ -63,6 +64,7 @@ export class TriggerExecutorService {
               occurrenceKey: occurrenceId
                 ? `trigger:${occurrenceId}:${triggerId}:${index}`
                 : undefined,
+              scheduledAt,
             },
             scope,
           )

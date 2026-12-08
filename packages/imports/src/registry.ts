@@ -1,5 +1,7 @@
 import { type ImportType, importTypes } from "@chatbotx.io/database/partials"
+import { CONVERSION_EVENT_IMPORT_LIMITS } from "./limits"
 import { handler as contactsHandler } from "./modules/contacts"
+import { handler as conversionEventsHandler } from "./modules/conversion-events"
 import { handler as couponsHandler } from "./modules/coupons"
 import { handler as flowHandler } from "./modules/flow"
 import { handler as productsHandler } from "./modules/products"
@@ -68,6 +70,27 @@ const configs: Record<ImportType, ImportConfig> = {
       storageUrl: "workspaces/:workspaceId/imports/flows/:fileName",
     },
   },
+  [importTypes.enum.conversionEvents]: {
+    type: importTypes.enum.conversionEvents,
+    // Type-wide caps are the CSV ones (the largest); XLSX has its own.
+    maxFileSizeMB: CONVERSION_EVENT_IMPORT_LIMITS.csv.maxFileSizeMB,
+    maxRows: CONVERSION_EVENT_IMPORT_LIMITS.csv.maxRows,
+    limitsByFormat: CONVERSION_EVENT_IMPORT_LIMITS,
+    acceptedFormats: ["csv", "xlsx"],
+    acceptedMimeTypes: [
+      "text/csv",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ],
+    acceptedExtensions: {
+      "text/csv": [".csv"],
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+        ".xlsx",
+      ],
+    },
+    paths: {
+      storageUrl: "workspaces/:workspaceId/imports/conversion-events/:fileName",
+    },
+  },
 }
 
 const handlers: { [T in ImportType]: ImportHandler<T> } = {
@@ -75,6 +98,7 @@ const handlers: { [T in ImportType]: ImportHandler<T> } = {
   [importTypes.enum.coupons]: couponsHandler,
   [importTypes.enum.products]: productsHandler,
   [importTypes.enum.flow]: flowHandler,
+  [importTypes.enum.conversionEvents]: conversionEventsHandler,
 }
 
 export const importRegistry = {
@@ -93,6 +117,10 @@ export const importRegistry = {
   [importTypes.enum.flow]: {
     config: configs[importTypes.enum.flow],
     handler: handlers[importTypes.enum.flow],
+  },
+  [importTypes.enum.conversionEvents]: {
+    config: configs[importTypes.enum.conversionEvents],
+    handler: handlers[importTypes.enum.conversionEvents],
   },
 } satisfies { [T in ImportType]: ImportEntry<T> }
 

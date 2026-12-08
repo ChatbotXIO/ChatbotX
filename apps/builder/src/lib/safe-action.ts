@@ -20,10 +20,12 @@ import {
   DEFAULT_SERVER_ERROR_MESSAGE,
 } from "next-safe-action"
 import { getAllWorkspaceMembers } from "@/features/workspace-members/queries"
+import { permissionRequiredException } from "@/lib/auth/permission-required-exception"
 import {
   hasContactsAccess,
   hasWorkspacePermission,
   type PermissionsInput,
+  type WorkspacePermissionKey,
 } from "@/lib/auth/permission-routes"
 import { getCurrentUserId } from "@/lib/auth/utils"
 import { getGuestClientIp } from "@/lib/rate-limit/guest-rate-limit"
@@ -324,3 +326,39 @@ export const requireCallHistoryAccess = createMiddleware<{
 export const callHistoryActionClient = workspaceActionClientAllowExpired.use(
   requireCallHistoryAccess,
 )
+
+/**
+ * Refuses a member who lacks `key` (a `superAdmin` always passes, through
+ * `hasWorkspacePermission`). The server-action twin of the page guard
+ * `requireWorkspacePermission`: a page 404s, an action throws this 403.
+ */
+export const requireMemberPermission = (key: WorkspacePermissionKey) =>
+  createMiddleware<{
+    ctx: { workspaceMemberPermissions: PermissionsInput }
+  }>().define(async ({ ctx, next }) => {
+    if (!hasWorkspacePermission(ctx.workspaceMemberPermissions, key)) {
+      throw await permissionRequiredException()
+    }
+    return await next({ ctx })
+  })
+
+export const triggersActionClient = workspaceActionClient.use(
+  requireMemberPermission("triggers"),
+)
+
+export const webhooksActionClient = workspaceActionClient.use(
+  requireMemberPermission("webhooks"),
+)
+
+/**
+ * Conversions writes (send, retry, resend, import, Auto send rules, settings):
+ * the `conversions` permission. Contact scope for per-contact sends and the
+ * full-access rule for offline sends and imports are checked by the action.
+ */
+export const conversionsActionClient = workspaceActionClient.use(
+  requireMemberPermission("conversions"),
+)
+
+/** Cleanup that must still work on an expired trial (invariant 14): delete a rule, cancel an import. */
+export const conversionsActionClientAllowExpired =
+  workspaceActionClientAllowExpired.use(requireMemberPermission("conversions"))

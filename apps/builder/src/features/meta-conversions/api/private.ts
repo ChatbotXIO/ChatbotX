@@ -2,6 +2,7 @@ import {
   conversationService,
   getConversationSignalState,
 } from "@chatbotx.io/business"
+import { hasWorkspacePermission } from "@chatbotx.io/business/workspace-member/permissions"
 import { canViewContactEmailAndPhone } from "@/features/contacts/permissions"
 import { possibleErrorsOnFindingResource } from "@/lib/orpc/orpc-error-helper"
 import { assertConversationAccessForCaller } from "@/lib/public-api/member-scope"
@@ -46,7 +47,7 @@ export const metaConversionsAuthenticatedAPI = {
           conversation,
           workspaceId: input.workspaceId,
         })
-      return await getConversationSignalState({
+      const state = await getConversationSignalState({
         workspace: context.workspace,
         contactInbox,
         // The prefilled phone or email is contact PII: gated like the inbox lists.
@@ -54,5 +55,13 @@ export const metaConversionsAuthenticatedAPI = {
           context.workspaceMember.permissions,
         ),
       })
+      // The send action enforces `conversions`; the popover reads it here once.
+      return {
+        ...state,
+        canSend: hasWorkspacePermission(
+          context.workspaceMember.permissions,
+          "conversions",
+        ),
+      }
     }),
 }

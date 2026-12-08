@@ -23,6 +23,13 @@ vi.mock(
   }),
 )
 
+vi.mock("@/features/flows/react-flow/steps/base/step-state-handles", () => ({
+  StateHandle: () => null,
+}))
+
+const { default: ConditionStepViewer } = await import(
+  "@/features/flows/react-flow/steps/condition/viewer"
+)
 const { ContactFilterSummary } = await import(
   "@/features/contact-filter/components/contact-filter-summary"
 )
@@ -65,6 +72,13 @@ const configs: FieldConfig[] = [
         children: [{ label: "Sales Team", value: "t_1" }],
       },
     ],
+  },
+  {
+    name: "whatsappId",
+    label: "WhatsApp ID",
+    formField: formFieldTypes.enum.text,
+    group: "whatsapp",
+    freeTextValues: true,
   },
   {
     name: "blocked",
@@ -224,5 +238,58 @@ describe("ContactFilterSummary", () => {
     expect(text).toContain("condition.ctwaRetarget.segments.leads")
     expect(text).toContain("condition.ctwaRetarget.adPrefix ad-1")
     expect(text).toContain("2026-09-01–2026-09-07")
+  })
+
+  test("lists the first three pasted ids and counts the rest", () => {
+    const text = renderSummary(
+      parseFilter([
+        {
+          field: "whatsappId",
+          operator: "in",
+          value: ["8491", "8492", "8493", "8494", "8495", "8496"],
+        },
+        { field: "whatsappId", operator: "eq", value: "8497" },
+      ]),
+    )
+
+    expect(text).toContain("WhatsApp ID")
+    expect(text).toContain("8491, 8492, 8493 condition.moreValues")
+    expect(text).not.toContain("8494")
+    expect(text).toContain("8497")
+  })
+
+  test("the flow Condition viewer counts the rest the same way", () => {
+    mockUseContactFilterConfigs.mockReturnValue({
+      configs,
+      conditionOptions: [],
+      operatorLabelByValue: new Map([["in", "Includes"]]),
+    })
+
+    act(() => {
+      root.render(
+        <ConditionStepViewer
+          data={
+            {
+              otherwiseId: "otherwise",
+              cases: [
+                {
+                  id: "case-1",
+                  conditions: [
+                    {
+                      field: "whatsappId",
+                      operator: "in",
+                      value: ["1", "2", "3", "4", "5"],
+                    },
+                  ],
+                },
+              ],
+            } as never
+          }
+        />,
+      )
+    })
+
+    expect(container.textContent).toContain("1, 2, 3 condition.moreValues")
+    expect(container.textContent).not.toContain("4")
   })
 })

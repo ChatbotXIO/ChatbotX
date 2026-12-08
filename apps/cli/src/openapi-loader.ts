@@ -31,6 +31,9 @@ const WORKSPACE_TOKEN_SECURITY_SCHEMES = new Set([
   "bearerAuth",
   "developerAccessToken",
   "tokenInSearchParams",
+  // Account tokens are bearer tokens too: account-level operations
+  // (`/v1/workspaces`) must reach CLI/MCP users, who hold exactly one.
+  "accountApiToken",
 ])
 
 /**
@@ -129,10 +132,15 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "ecommerce/settings",
   // GET and PUT would both derive `translation:settings` and one would be dropped.
   "translation/settings",
+  // GET and PATCH would both derive `conversions:settings`.
+  "conversions/settings",
 ])
 // Collections under a resource that take both a list (GET) and a create (POST)
 // on the same path, which the generic naming would collapse into one command.
-const METHOD_VERBED_COLLECTION_PATHS = new Set(["products/imports"])
+const METHOD_VERBED_COLLECTION_PATHS = new Set([
+  "products/imports",
+  "conversion-events/imports",
+])
 const SINGLETON_VERBS: Record<string, string> = {
   get: "get",
   delete: "delete",
@@ -192,6 +200,20 @@ function extractPathParamNames(pathTemplate: string): string[] {
  * unambiguous verb here. Keyed by `METHOD path`.
  */
 const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+  // Zalo personal: verbs on an account / a QR login, not sub-resources (they
+  // would derive `zalo-personal:reconnect:add`, `:find-by-qr-logins`, …).
+  "POST /v1/zalo-personal/qr-logins": "zalo-personal:qr-login:start",
+  "GET /v1/zalo-personal/qr-logins/{id}": "zalo-personal:qr-login:get",
+  "POST /v1/zalo-personal/qr-logins/{id}/cancel":
+    "zalo-personal:qr-login:cancel",
+  "POST /v1/zalo-personal/{id}/reconnect": "zalo-personal:reconnect",
+  "POST /v1/zalo-personal/{id}/find-user": "zalo-personal:find-user",
+  "POST /v1/zalo-personal/{id}/friend-requests":
+    "zalo-personal:send-friend-request",
+  "GET /v1/zalo-personal/{id}/history-sync": "zalo-personal:history-sync:get",
+  "PUT /v1/zalo-personal/{id}/history-sync": "zalo-personal:history-sync:set",
+  "POST /v1/zalo-personal/proxy-tests": "zalo-personal:proxy:test",
+  "PUT /v1/zalo-personal/{id}/proxy": "zalo-personal:proxy:set",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":
@@ -262,6 +284,9 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "template-installations:sync-detail",
   "POST /v1/template-installations/{id}/backups/{backupId}/restore":
     "template-installations:restore-backup",
+  // Retry and resend are verbs on a conversion event, not sub-resources to "add".
+  "POST /v1/conversion-events/{id}/retry": "conversion-events:retry",
+  "POST /v1/conversion-events/{id}/resend": "conversion-events:resend",
   // Order status moves are verbs on the order, not sub-resources to "add".
   "POST /v1/orders/{id}/accept": "orders:accept",
   "POST /v1/orders/{id}/ship": "orders:ship",

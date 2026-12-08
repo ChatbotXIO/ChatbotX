@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   claimForSending: vi.fn(),
   finishSending: vi.fn(),
   releaseClaim: vi.fn(),
+  markSendStarted: vi.fn(),
   findMessengerIntegration: vi.fn(),
   findInstagramIntegration: vi.fn(),
   findWhatsappIntegration: vi.fn(),
@@ -94,13 +95,18 @@ vi.mock(
 )
 
 vi.mock(
+  "../../../packages/business/src/conversions/terminal-transition",
+  () => ({ metaCapiTerminalTransition: mocks.finishSending }),
+)
+
+vi.mock(
   "../../../packages/business/src/meta-conversions/service",
   async (importActual) => ({
     ...(await importActual<Record<string, unknown>>()),
     metaConversionsService: {
       claimForSending: mocks.claimForSending,
-      finishSending: mocks.finishSending,
       releaseClaim: mocks.releaseClaim,
+      markSendStarted: mocks.markSendStarted,
       refreshCapiScopeCache: mocks.refreshCapiScopeCache,
       ensureDatasetId: mocks.ensureDatasetId,
     },
@@ -121,6 +127,10 @@ vi.mock("@chatbotx.io/integration-meta-conversions", () => ({
   buildDatasetName: (name: string) =>
     name.trim() ? `${name.trim()} Event Data` : "Event Data",
   sendConversionEvent: mocks.sendConversionEvent,
+  // Only a MetaConversionsException can be a request with no answer. An error named
+  // "Local" is one of our own (a database read), not the provider client's.
+  classifySendFailure: (error: unknown) =>
+    error instanceof Error && error.name === "Local" ? "local" : "answered",
 }))
 
 vi.mock("@chatbotx.io/worker-config", async () => {
@@ -211,9 +221,16 @@ const whatsappContactInbox = {
   contactId: "contact-1",
 }
 
+const localError = (message: string): Error =>
+  Object.assign(new Error(message), { name: "Local" })
+
 describe("handleSendMetaCapiEvent", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // The fixtures' `occurredAt` is a fixed day: the event age window (Meta
+    // accepts 7 days) is read against it, so the clock stays next to it.
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-08-10T12:00:00.000Z"))
     mocks.claimForSending.mockResolvedValue(pendingEvent)
     mocks.findMessengerIntegration.mockResolvedValue(integration)
     mocks.findInstagramIntegration.mockResolvedValue(undefined)
@@ -247,6 +264,7 @@ describe("handleSendMetaCapiEvent", () => {
     mocks.sendConversionEvent.mockResolvedValue(undefined)
     mocks.finishSending.mockResolvedValue({ id: "mce-1" })
     mocks.releaseClaim.mockResolvedValue({ id: "mce-1" })
+    mocks.markSendStarted.mockResolvedValue(true)
     mocks.findWorkspaceById.mockResolvedValue({
       id: "ws-1",
       capiLimitedDataUse: false,
@@ -283,6 +301,7 @@ describe("handleSendMetaCapiEvent", () => {
       datasetName: "Acme Page Event Data",
     })
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "dataset-1",
       accessToken: "token-1",
       event: {
@@ -299,8 +318,10 @@ describe("handleSendMetaCapiEvent", () => {
       id: "mce-1",
       workspaceId: "ws-1",
       claimToken: expect.any(String),
+      carriedTestCode: false,
       to: "sent",
       capiSentAt: expect.any(Date),
+      datasetId: expect.any(String),
     })
   })
 
@@ -314,6 +335,10 @@ describe("handleSendMetaCapiEvent", () => {
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith(
       expect.objectContaining({ testEventCode: "TEST33520" }),
+    )
+    // The send went to Test Events, so history must not count it as a conversion.
+    expect(mocks.finishSending).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "sent", carriedTestCode: true }),
     )
   })
 
@@ -371,11 +396,11 @@ describe("handleSendMetaCapiEvent", () => {
 
   test("a workspace read failure releases the claim and rethrows instead of sending with the wrong LDU state", async () => {
     mocks.findWorkspaceById.mockRejectedValue(
-      new Error("workspace read failed"),
+      localError("workspace read failed"),
     )
 
     await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
-      "Workspace lookup failed",
+      "workspace read failed",
     )
 
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
@@ -388,21 +413,30 @@ describe("handleSendMetaCapiEvent", () => {
     })
   })
 
-  test("a workspace read failure on the final attempt fails the event with one Error Log", async () => {
+  test("a database error while stamping the send start releases the claim and sends nothing", async () => {
+    mocks.markSendStarted.mockRejectedValue(localError("pool timeout"))
+
+    await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
+      "pool timeout",
+    )
+
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+    expect(mocks.releaseClaim).toHaveBeenCalledTimes(1)
+    expect(mocks.finishSending).not.toHaveBeenCalled()
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
+  })
+
+  test("a workspace read failure on the final attempt hands the claim back without failing the event", async () => {
     mocks.findWorkspaceById.mockRejectedValue(
-      new Error("workspace read failed"),
+      localError("workspace read failed"),
     )
 
     await handleSendMetaCapiEvent(jobData, makeJob(4))
 
-    expect(mocks.releaseClaim).not.toHaveBeenCalled()
-    expect(mocks.finishSending).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: "failed",
-        capiError: "Workspace lookup failed",
-      }),
-    )
-    expect(mocks.logProviderError).toHaveBeenCalledTimes(1)
+    expect(mocks.releaseClaim).toHaveBeenCalledTimes(1)
+    expect(mocks.finishSending).not.toHaveBeenCalled()
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
   })
 
   test("sends a manual-token event with a stored dataset without refreshing scope", async () => {
@@ -423,6 +457,7 @@ describe("handleSendMetaCapiEvent", () => {
     expect(mocks.ensureDatasetId).not.toHaveBeenCalled()
     expect(mocks.ensureDataset).not.toHaveBeenCalled()
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "dataset-manual",
       accessToken: "manual-token-1",
       event: {
@@ -439,8 +474,10 @@ describe("handleSendMetaCapiEvent", () => {
       id: "mce-1",
       workspaceId: "ws-1",
       claimToken: expect.any(String),
+      carriedTestCode: false,
       to: "sent",
       capiSentAt: expect.any(Date),
+      datasetId: expect.any(String),
     })
   })
 
@@ -476,6 +513,7 @@ describe("handleSendMetaCapiEvent", () => {
     await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "dataset-1",
       accessToken: "token-1",
       event: {
@@ -502,6 +540,7 @@ describe("handleSendMetaCapiEvent", () => {
     await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "dataset-1",
       accessToken: "token-1",
       event: {
@@ -528,6 +567,7 @@ describe("handleSendMetaCapiEvent", () => {
     await handleSendMetaCapiEvent(jobData, job)
 
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "dataset-1",
       accessToken: "token-1",
       event: {
@@ -620,6 +660,7 @@ describe("handleSendMetaCapiEvent", () => {
       id: "mce-1",
       workspaceId: "ws-1",
       claimToken: expect.any(String),
+      carriedTestCode: false,
       to: "failed",
       capiError: "invalid token",
     })
@@ -739,18 +780,18 @@ describe("handleSendMetaCapiEvent", () => {
       "integration",
       () =>
         mocks.findMessengerIntegration.mockRejectedValue(
-          new Error("read failed"),
+          localError("read failed"),
         ),
     ],
     [
       "contact inbox",
-      () => mocks.findContactInbox.mockRejectedValue(new Error("read failed")),
+      () => mocks.findContactInbox.mockRejectedValue(localError("read failed")),
     ],
     [
       "contact",
       () =>
         mocks.findContactByIdForWorkspace.mockRejectedValue(
-          new Error("read failed"),
+          localError("read failed"),
         ),
     ],
   ])("a %s read failure", (_name, breakRead) => {
@@ -758,7 +799,7 @@ describe("handleSendMetaCapiEvent", () => {
       breakRead()
 
       await expect(handleSendMetaCapiEvent(jobData, job)).rejects.toThrow(
-        "lookup failed",
+        "read failed",
       )
 
       expect(mocks.releaseClaim).toHaveBeenCalledTimes(1)
@@ -767,17 +808,15 @@ describe("handleSendMetaCapiEvent", () => {
       expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
     })
 
-    test("fails the event once with one Error Log on the final attempt", async () => {
+    test("hands the claim back without failing the event on the final attempt", async () => {
       breakRead()
 
       await handleSendMetaCapiEvent(jobData, makeJob(4))
 
-      expect(mocks.releaseClaim).not.toHaveBeenCalled()
-      expect(mocks.finishSending).toHaveBeenCalledTimes(1)
-      expect(mocks.finishSending).toHaveBeenCalledWith(
-        expect.objectContaining({ to: "failed" }),
-      )
-      expect(mocks.logProviderError).toHaveBeenCalledTimes(1)
+      expect(mocks.releaseClaim).toHaveBeenCalledTimes(1)
+      expect(mocks.finishSending).not.toHaveBeenCalled()
+      expect(mocks.logProviderError).not.toHaveBeenCalled()
+      expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
     })
   })
 
@@ -930,6 +969,7 @@ describe("handleSendMetaCapiEvent", () => {
         datasetName: "Acme WABA Event Data",
       })
       expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+        timeoutMs: 60_000,
         datasetId: "dataset-1",
         accessToken: "token-1",
         event: {
@@ -946,8 +986,10 @@ describe("handleSendMetaCapiEvent", () => {
         id: "mce-1",
         workspaceId: "ws-1",
         claimToken: expect.any(String),
+        carriedTestCode: false,
         to: "sent",
         capiSentAt: expect.any(Date),
+        datasetId: expect.any(String),
       })
     })
 
@@ -969,6 +1011,7 @@ describe("handleSendMetaCapiEvent", () => {
       await handleSendMetaCapiEvent(jobData, job)
 
       expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+        timeoutMs: 60_000,
         datasetId: "dataset-1",
         accessToken: "token-1",
         event: {
@@ -983,8 +1026,10 @@ describe("handleSendMetaCapiEvent", () => {
         id: "mce-1",
         workspaceId: "ws-1",
         claimToken: expect.any(String),
+        carriedTestCode: false,
         to: "sent",
         capiSentAt: expect.any(Date),
+        datasetId: expect.any(String),
       })
     })
 
@@ -1052,8 +1097,10 @@ describe("handleSendMetaCapiEvent", () => {
         id: "mce-1",
         workspaceId: "ws-1",
         claimToken: expect.any(String),
+        carriedTestCode: false,
         to: "sent",
         capiSentAt: expect.any(Date),
+        datasetId: expect.any(String),
       })
     })
 
@@ -1107,6 +1154,7 @@ describe("handleSendMetaCapiEvent", () => {
       expect(mocks.ensureDatasetId).not.toHaveBeenCalled()
       expect(mocks.ensureDataset).not.toHaveBeenCalled()
       expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+        timeoutMs: 60_000,
         datasetId: "dataset-manual",
         accessToken: "manual-token-1",
         event: {
@@ -1123,8 +1171,10 @@ describe("handleSendMetaCapiEvent", () => {
         id: "mce-1",
         workspaceId: "ws-1",
         claimToken: expect.any(String),
+        carriedTestCode: false,
         to: "sent",
         capiSentAt: expect.any(Date),
+        datasetId: expect.any(String),
       })
     })
 

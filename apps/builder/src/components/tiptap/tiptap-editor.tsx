@@ -3,8 +3,9 @@
 import Mention from "@tiptap/extension-mention"
 import Placeholder from "@tiptap/extension-placeholder"
 import { EditorContent, useEditor } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
 import emojiSuggestion from "./extensions/emoij/suggestion"
+import { plainTextStarterKit } from "./extensions/plain-text-starter-kit"
+import { TextFormatting } from "./extensions/text-formatting"
 import {
   plainTextToParagraphHtmlWithVariableMentions,
   renderVariableMentionHTML,
@@ -22,9 +23,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@chatbotx.io/ui/components/ui/popover"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import EmojiPicker, { type EmojiClickData } from "emoji-picker-react"
 import { CodeXml, Smile } from "lucide-react"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
+import {
+  TextFormatChannelNote,
+  TextFormatToolbar,
+  TOOLBAR_ICON_SIZE,
+} from "./text-format-toolbar"
 import { usePromptVariableOptions } from "./use-prompt-variable-options"
 import { useReadOnlyWhenLocked } from "./use-read-only-when-locked"
 
@@ -41,12 +48,46 @@ type TiptapEditorProps = {
   includeRawCustomFieldVariables?: boolean
   includeBotFieldVariables?: boolean
   onChange?: (content: string) => void
+  /** The node's channel; picks the formatting note and which styles are muted. */
+  channel?: string | null
+  /** Opt in to the formatting toolbar, shortcuts, live styling and channel note. */
+  textFormatting?: boolean
   /**
    * Rendered in the editor's toolbar, after the variable picker — the
    * character counter goes here so it sits with the emoji and custom field
    * controls rather than below the editor.
    */
   toolbarEnd?: ReactNode
+}
+
+interface EditorBarLayout {
+  rootClassName: string | undefined
+  toolbarEndClassName: string
+  triggerClassName: string
+  triggerIconProps: { className?: string; size: number; strokeWidth?: number }
+}
+
+/** The original bar: grey tab under the editor, white icons. */
+const LEGACY_BAR_LAYOUT: EditorBarLayout = {
+  rootClassName: undefined,
+  triggerClassName: "p-2",
+  triggerIconProps: { className: "text-white", size: 14 },
+  toolbarEndClassName: "ps-1 pe-2",
+}
+
+/**
+ * With formatting on, the bar floats right under the editor box like the
+ * original one, so it takes no space and the card looks like a plain editor
+ * until the editor is focused.
+ */
+const FORMATTING_BAR_LAYOUT: EditorBarLayout = {
+  rootClassName:
+    "min-w-0 max-w-full data-toolbar-visible:[&_.tiptap]:rounded-b-none",
+  triggerClassName:
+    "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-foreground/80 hover:bg-accent hover:text-foreground",
+  triggerIconProps: { size: TOOLBAR_ICON_SIZE },
+  toolbarEndClassName:
+    "ms-auto shrink-0 whitespace-nowrap ps-1 pe-0.5 tabular-nums",
 }
 
 export const TiptapEditor = ({
@@ -62,10 +103,34 @@ export const TiptapEditor = ({
   showEmojiPicker = true,
   enableEmoji = true,
   toolbarEnd,
+  channel,
+  textFormatting = false,
 }: TiptapEditorProps) => {
   const [isOpenEmoji, setIsOpenEmoji] = useState(false)
   const [isEditorFocused, setIsEditorFocused] = useState(false)
   const [isOpenCustomField, setIsOpenCustomField] = useState(false)
+  const [isFormatMenuOpen, setIsFormatMenuOpen] = useState(false)
+  const [isFormatBarFocused, setIsFormatBarFocused] = useState(false)
+  // Tracks focus inside the format bar (React 19 ref cleanup removes the
+  // listeners when the bar unmounts).
+  const formatBarRef = useCallback((bar: HTMLDivElement | null) => {
+    if (!bar) {
+      return
+    }
+    const onFocusIn = () => setIsFormatBarFocused(true)
+    const onFocusOut = (event: FocusEvent) => {
+      if (!bar.contains(event.relatedTarget as Node | null)) {
+        setIsFormatBarFocused(false)
+      }
+    }
+    bar.addEventListener("focusin", onFocusIn)
+    bar.addEventListener("focusout", onFocusOut)
+    return () => {
+      bar.removeEventListener("focusin", onFocusIn)
+      bar.removeEventListener("focusout", onFocusOut)
+      setIsFormatBarFocused(false)
+    }
+  }, [])
   const promptVariableOptions = usePromptVariableOptions({
     channels,
     includeCouponVariables,
@@ -82,7 +147,9 @@ export const TiptapEditor = ({
 
   const tiptapEditor = useEditor({
     extensions: [
-      StarterKit,
+      // Saved as plain text: channel syntax such as WhatsApp `*bold*` must
+      // survive verbatim, not become a mark that `getText()` drops.
+      plainTextStarterKit,
       Mention.configure({
         renderHTML: renderVariableMentionHTML,
         renderText: renderVariableMentionText,
@@ -91,6 +158,7 @@ export const TiptapEditor = ({
         }),
       }),
       ...(enableEmoji ? [configureFlowEditorEmoji(emojiSuggestion)] : []),
+      ...(textFormatting ? [TextFormatting] : []),
       Placeholder.configure({
         placeholder,
       }),
@@ -134,15 +202,28 @@ export const TiptapEditor = ({
     }
   }
 
-  useReadOnlyWhenLocked(tiptapEditor)
+  const isLocked = useReadOnlyWhenLocked(tiptapEditor)
 
   useEffect(() => {
-    if (tiptapEditor && initValue) {
-      const html = plainTextToParagraphHtmlWithVariableMentions(
-        initValue,
-        promptVariableOptionsRef.current,
+    if (isLocked) {
+      setIsOpenEmoji(false)
+      setIsOpenCustomField(false)
+    }
+  }, [isLocked])
+
+  useEffect(() => {
+    if (tiptapEditor && initValue !== undefined) {
+      // Empty content must clear to a single blank line, and loading content
+      // is not an edit: emitting it would dirty the form on mount.
+      tiptapEditor.commands.setContent(
+        initValue
+          ? plainTextToParagraphHtmlWithVariableMentions(
+              initValue,
+              promptVariableOptionsRef.current,
+            )
+          : "",
+        { emitUpdate: false },
       )
-      tiptapEditor.commands.setContent(html)
     }
   }, [tiptapEditor, initValue])
 
@@ -163,88 +244,131 @@ export const TiptapEditor = ({
         initValue,
         promptVariableOptions,
       ),
+      { emitUpdate: false },
     )
   }, [tiptapEditor, initValue, promptVariableOptions])
 
-  return (
-    <div className="relative">
-      <EditorContent
-        // className="min-h-[calc(3*1.5em+0.5rem)]"
-        editor={tiptapEditor}
-      />
-
-      <div
-        className={`${isEditorFocused ? "opacity-100" : "opacity-0"} absolute end-0 bottom-0 z-10 flex translate-y-full cursor-pointer items-center rounded-b-sm bg-gray-500 hover:bg-gray-600`}
-      >
-        {showEmojiPicker && (
-          <Popover onOpenChange={setIsOpenEmoji} open={isOpenEmoji}>
-            <PopoverTrigger
-              nativeButton={false}
-              onClick={() => setIsEditorFocused(true)}
-              render={
-                <div className="p-2">
-                  <Smile className="text-white" size={14} />
-                </div>
-              }
-            />
-            <PopoverContent className="w-auto p-0">
-              <EmojiPicker onEmojiClick={onEmojiClick} />
-            </PopoverContent>
-          </Popover>
-        )}
-
-        <Popover onOpenChange={setIsOpenCustomField} open={isOpenCustomField}>
+  const isFormatBarVisible =
+    textFormatting && (isEditorFocused || isFormatMenuOpen)
+  // The hidden bar still overlaps whatever sits under the editor (a step's
+  // buttons, the add button), so it must let clicks through until it shows.
+  // Focus inside the bar keeps it clickable: pressing a trigger that takes
+  // focus blurs the editor first, and the click must still land.
+  const isFormatBarInteractive = isFormatBarVisible || isFormatBarFocused
+  const layout = textFormatting ? FORMATTING_BAR_LAYOUT : LEGACY_BAR_LAYOUT
+  const { triggerClassName, triggerIconProps } = layout
+  const controls = (
+    <>
+      {textFormatting ? (
+        <TextFormatToolbar
+          channel={channel}
+          editor={tiptapEditor}
+          isLocked={isLocked}
+          onBusyChange={setIsFormatMenuOpen}
+        />
+      ) : null}
+      {showEmojiPicker && (
+        <Popover onOpenChange={setIsOpenEmoji} open={isOpenEmoji}>
           <PopoverTrigger
             nativeButton={false}
             onClick={() => setIsEditorFocused(true)}
             render={
-              <div className="p-2">
-                <CodeXml className="text-white" size={14} />
+              <div className={triggerClassName}>
+                <Smile {...triggerIconProps} />
               </div>
             }
           />
           <PopoverContent className="w-auto p-0">
-            {promptVariableOptions.length > 0 && (
-              <div className="max-h-60 w-50 overflow-y-auto">
-                {promptVariableOptions.map((field, index) => {
-                  const showGroup =
-                    Boolean(field.group) &&
-                    promptVariableOptions[index - 1]?.group !== field.group
-
-                  return (
-                    <div key={field.value}>
-                      {showGroup ? (
-                        <div className="px-2 pt-2 pb-1 font-medium text-muted-foreground text-xs">
-                          {field.group}
-                        </div>
-                      ) : null}
-                      <Button
-                        className="w-full cursor-pointer justify-start rounded-none p-2"
-                        onClick={() => {
-                          tiptapEditor
-                            ?.chain()
-                            .insertContent({
-                              type: "mention",
-                              attrs: toVariableMentionAttrs(field),
-                            })
-                            .focus()
-                            .run()
-                          setIsOpenCustomField(false)
-                        }}
-                        variant="ghost"
-                      >
-                        {field.label}
-                      </Button>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
+            <EmojiPicker onEmojiClick={onEmojiClick} />
           </PopoverContent>
         </Popover>
+      )}
 
-        {toolbarEnd ? <div className="ps-1 pe-2">{toolbarEnd}</div> : null}
+      <Popover onOpenChange={setIsOpenCustomField} open={isOpenCustomField}>
+        <PopoverTrigger
+          nativeButton={false}
+          onClick={() => setIsEditorFocused(true)}
+          render={
+            <div className={triggerClassName}>
+              <CodeXml {...triggerIconProps} />
+            </div>
+          }
+        />
+        <PopoverContent className="w-auto p-0">
+          {promptVariableOptions.length > 0 && (
+            <div className="max-h-60 w-50 overflow-y-auto">
+              {promptVariableOptions.map((field, index) => {
+                const showGroup =
+                  Boolean(field.group) &&
+                  promptVariableOptions[index - 1]?.group !== field.group
+
+                return (
+                  <div key={field.value}>
+                    {showGroup ? (
+                      <div className="px-2 pt-2 pb-1 font-medium text-muted-foreground text-xs">
+                        {field.group}
+                      </div>
+                    ) : null}
+                    <Button
+                      className="w-full cursor-pointer justify-start rounded-none p-2"
+                      onClick={() => {
+                        tiptapEditor
+                          ?.chain()
+                          .insertContent({
+                            type: "mention",
+                            attrs: toVariableMentionAttrs(field),
+                          })
+                          .focus()
+                          .run()
+                        setIsOpenCustomField(false)
+                      }}
+                      variant="ghost"
+                    >
+                      {field.label}
+                    </Button>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </PopoverContent>
+      </Popover>
+
+      {toolbarEnd ? (
+        <div className={layout.toolbarEndClassName}>{toolbarEnd}</div>
+      ) : null}
+    </>
+  )
+  const bar = textFormatting ? (
+    <div
+      className={cn(
+        "absolute end-0 bottom-px z-10 flex w-max max-w-full translate-y-full flex-col items-stretch rounded-b-md border border-border bg-muted focus-within:opacity-100",
+        isFormatBarVisible ? "opacity-100" : "opacity-0",
+        !isFormatBarInteractive && "pointer-events-none",
+      )}
+      data-slot="text-format-bar"
+      ref={formatBarRef}
+    >
+      <div className="flex w-full min-w-0 flex-nowrap items-center p-0.5">
+        {controls}
       </div>
+      <TextFormatChannelNote channel={channel} />
+    </div>
+  ) : (
+    <div
+      className={`${isEditorFocused ? "opacity-100" : "opacity-0"} absolute end-0 bottom-0 z-10 flex translate-y-full cursor-pointer items-center rounded-b-sm bg-gray-500 hover:bg-gray-600`}
+    >
+      {controls}
+    </div>
+  )
+
+  return (
+    <div
+      className={cn("relative", layout.rootClassName)}
+      data-toolbar-visible={isFormatBarVisible ? "" : undefined}
+    >
+      <EditorContent editor={tiptapEditor} />
+      {bar}
     </div>
   )
 }

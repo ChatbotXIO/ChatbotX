@@ -14,8 +14,10 @@ import {
   userConnectionAuthorizationAad,
 } from "@chatbotx.io/database/partials"
 import {
+  accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
+  connectLinkRepository,
   contactNoteRepository,
   conversationParticipantRepository,
   mobileRefreshTokenRepository,
@@ -35,8 +37,13 @@ import type { UserModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
 import type { AuthValue } from "@chatbotx.io/sdk"
+import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
+import { accountCredentialId } from "../account-api-token/credential-id"
+import { accountApiTokenService } from "../account-api-token/service"
 import { BaseService } from "../base.service"
+import { tenantService } from "../enterprise/tenant/service"
 import { ChatbotXException, notFoundException } from "../errors"
+import { isCloud } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
@@ -182,11 +189,94 @@ class UserService extends BaseService {
       )
     }
 
+    return await this.scheduleAccountDeletion({
+      actorId: props.actor.userId,
+      userId: props.userId,
+    })
+  }
+
+  /**
+   * Requests deletion of sub-accounts whose reseller owner already asked to be
+   * deleted, at most `maxUsers` per run (the rest wait for the next run). One
+   * failing user is logged and skipped so it cannot block the rest. Returns how
+   * many were scheduled.
+   */
+  async requestTenantSubAccountDeletions(props?: {
+    limit?: number
+    maxUsers?: number
+  }): Promise<number> {
+    const batchSize = props?.limit ?? 100
+    const maxUsers = props?.maxUsers ?? 500
+    const deletingTenants = await tenantRepository.listDeletingOwnerTenants()
+    if (deletingTenants.length === 0) {
+      return 0
+    }
+    const ownerByTenant = new Map(
+      deletingTenants.map(({ tenantId, ownerId }) => [tenantId, ownerId]),
+    )
+    const tenantIds = [...ownerByTenant.keys()]
+
+    let scheduled = 0
+    let failed = 0
+    let processed = 0
+    // Keyset-page through pending users: a user that keeps failing stays in
+    // the pending set, so a plain `limit` would starve everyone after it.
+    let afterUserId: string | undefined
+    while (processed < maxUsers) {
+      const pending =
+        await userRepository.listTenantSubAccountsAwaitingDeletion({
+          tenantIds,
+          afterUserId,
+          limit: Math.min(batchSize, maxUsers - processed),
+        })
+      for (const { userId, tenantId } of pending) {
+        processed += 1
+        const ownerId = ownerByTenant.get(tenantId)
+        if (!ownerId || ownerId === userId) {
+          continue
+        }
+        try {
+          await this.scheduleAccountDeletion({ actorId: ownerId, userId })
+          scheduled += 1
+        } catch (error) {
+          failed += 1
+          logger.error(
+            { err: error, userId, ownerId },
+            "account-deletion: failed to schedule tenant sub-account",
+          )
+        }
+      }
+      if (pending.length === 0) {
+        break
+      }
+      afterUserId = pending.at(-1)?.userId
+    }
+    if (failed > 0) {
+      logger.warn(
+        { failed, scheduled },
+        "account-deletion: tenant sub-account sweep had failures",
+      )
+    }
+    return scheduled
+  }
+
+  private async scheduleAccountDeletion(props: {
+    actorId: string
+    userId: string
+  }): Promise<{ scheduledDeletionAt: Date }> {
     const result = await db.transaction(async (tx) => {
       const user = await userRepository.findForAccountDeletion(props.userId, tx)
       if (!user) {
         throw notFoundException("User not found")
       }
+
+      // Suspend atomically with the deletion request (idempotent, re-run on
+      // repeats) so a crash cannot leave a deleting owner with an active tenant.
+      const suspendedTenantId = await tenantRepository.setStatusByOwner(
+        props.userId,
+        "suspended",
+        tx,
+      )
 
       if (user.deletionRequestedAt && user.scheduledDeletionAt) {
         await userRepository.clearConnectionAuthorizations(props.userId, tx)
@@ -194,16 +284,8 @@ class UserService extends BaseService {
           removedMembers: [],
           scheduledDeletionAt: user.scheduledDeletionAt,
           scheduledWorkspaceIds: [],
+          suspendedTenantId,
         }
-      }
-
-      const ownedTenant = await tenantRepository.findByOwner(props.userId, tx)
-      if (ownedTenant) {
-        throw new ChatbotXException(
-          "Reseller accounts must contact support to delete their account",
-          "accountDeletionSupportRequired",
-          403,
-        )
       }
 
       const scheduledWorkspaceIds: string[] = []
@@ -215,7 +297,7 @@ class UserService extends BaseService {
       for (const workspace of ownedWorkspaces) {
         if (!workspace.scheduledDeletionAt) {
           await workspaceService.scheduleDeletion({
-            actorId: props.actor.userId,
+            actorId: props.actorId,
             id: workspace.id,
             tx,
           })
@@ -241,7 +323,7 @@ class UserService extends BaseService {
       )
       await resourceDeletionLogService.recordRequest({
         resource: accountDeletionTarget(user),
-        requestedByUserId: props.actor.userId,
+        requestedByUserId: props.actorId,
         status: "pending",
         tx,
       })
@@ -253,6 +335,22 @@ class UserService extends BaseService {
         tx,
       )
       await userDeviceTokenRepository.deleteByUserId(props.userId, tx)
+      const deletedTokenIds = await accountApiTokenRepository.deleteAllForUser(
+        props.userId,
+        tx,
+      )
+      // Links issued by these tokens die with them, in the same transaction.
+      for (const tokenId of deletedTokenIds) {
+        await connectLinkRepository.revokeByIssuerCredential(
+          { issuerCredentialId: accountCredentialId(tokenId) },
+          tx,
+        )
+      }
+      // Links the user issued directly (builder session, MCP OAuth, mobile).
+      await connectLinkRepository.revokeByIssuerUser(
+        { issuerUserId: props.userId },
+        tx,
+      )
       await oauthAccessTokenRepository.deleteByUserId(props.userId, tx)
       await oauthConsentRepository.deleteByUserId(props.userId, tx)
       await oauthRefreshTokenRepository.deleteByUserId(props.userId, tx)
@@ -263,14 +361,23 @@ class UserService extends BaseService {
         removedMembers,
         scheduledDeletionAt,
         scheduledWorkspaceIds,
+        suspendedTenantId,
       }
     })
 
+    if (result.suspendedTenantId) {
+      await tenantService.invalidateStatusCaches(
+        result.suspendedTenantId,
+        props.userId,
+      )
+    }
+
+    await accountApiTokenService.invalidateForUser(props.userId)
     await Promise.all(
       result.scheduledWorkspaceIds.map(
         async (id) =>
           await workspaceService.finalizeScheduledDeletion({
-            actorId: props.actor.userId,
+            actorId: props.actorId,
             id,
           }),
       ),
@@ -278,7 +385,95 @@ class UserService extends BaseService {
     await workspaceMemberService.finalizeAccountDeletionMembershipRemovals(
       result.removedMembers,
     )
-    return { scheduledDeletionAt: result.scheduledDeletionAt }
+    await this.requestBillingClosure(props.userId)
+    return {
+      scheduledDeletionAt: result.scheduledDeletionAt,
+    }
+  }
+
+  /**
+   * What deleting the account takes with it, for the confirmation UI: the
+   * user's own workspaces plus, for a reseller, a sample and the total of the
+   * sub-account workspaces of their tenant.
+   */
+  async getAccountDeletionOverview(props: {
+    userId: string
+    ownWorkspaces: Array<{ id: string; name: string }>
+  }): Promise<{
+    isReseller: boolean
+    ownedWorkspaces: Array<{ id: string; name: string }>
+    totalWorkspaces: number
+  }> {
+    const tenant = await tenantService.findByOwner(props.userId)
+    if (!tenant) {
+      return {
+        isReseller: false,
+        ownedWorkspaces: props.ownWorkspaces,
+        totalWorkspaces: props.ownWorkspaces.length,
+      }
+    }
+    const subAccounts =
+      await workspaceRepository.listTenantSubAccountWorkspaces({
+        limit: 3,
+        resellerId: props.userId,
+        tenantId: tenant.id,
+      })
+    return {
+      isReseller: true,
+      ownedWorkspaces: [...props.ownWorkspaces, ...subAccounts.workspaces],
+      totalWorkspaces: props.ownWorkspaces.length + subAccounts.total,
+    }
+  }
+
+  /**
+   * On cloud, asks the enterprise quota-worker to cancel the user's
+   * subscription (immediately, no refund). With `purgeDue` (the purge gate
+   * only) the worker also stamps `billingClosedAt`. Best effort: the purge
+   * gate re-requests it until the stamp exists.
+   */
+  private async requestBillingClosure(
+    userId: string,
+    { purgeDue = false }: { purgeDue?: boolean } = {},
+  ): Promise<void> {
+    if (!isCloud()) {
+      return
+    }
+    try {
+      // One pending job per user: the purge retry re-requests every hour and
+      // must not pile up duplicates. Removed on finish so a later retry can
+      // enqueue again.
+      await quotaQueue.add(
+        QuotaJobAction.closeBillingForDeletedUser,
+        {
+          type: QuotaJobAction.closeBillingForDeletedUser,
+          data: purgeDue ? { userId, purgeDue } : { userId },
+        },
+        {
+          jobId: `closeBilling-${userId}`,
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      )
+    } catch (error) {
+      logger.error(
+        { err: error, userId },
+        "account-deletion: failed to request billing closure",
+      )
+    }
+  }
+
+  /**
+   * Cross-repo contract (enterprise quota-worker): called on a `purgeDue` job
+   * once the user has no running subscription (any is canceled immediately,
+   * without refund, first). Never called on the request-time job, so a
+   * subscription created during the grace period is still caught.
+   * Returns false when the user is gone or never asked for deletion.
+   */
+  async markBillingClosed(userId: string): Promise<boolean> {
+    return await userRepository.markBillingClosed({
+      userId,
+      closedAt: new Date(),
+    })
   }
 
   async listDueDeletedUserIds(props?: {
@@ -376,6 +571,21 @@ class UserService extends BaseService {
         return "pending"
       }
 
+      const tenant = await tenantRepository.findByOwner(userId)
+      if (
+        tenant &&
+        (await tenantRepository.hasDependents({
+          tenantId: tenant.id,
+          ownerId: userId,
+        }))
+      ) {
+        await userRepository.postponePurge({
+          userId,
+          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
+        })
+        return "pending"
+      }
+
       if (!(await this.drainUserReferences(userId))) {
         await userRepository.postponePurge({
           userId,
@@ -384,17 +594,51 @@ class UserService extends BaseService {
         return "pending"
       }
 
-      return await db.transaction(async (tx) => {
+      // Billing lives in the enterprise control plane. Purging first would
+      // leave the subscription charging a deleted user, and would cascade away
+      // the usage and the reseller's Stripe key needed to close it. This runs
+      // after every other gate: the stamp is kept once written, so stamping
+      // earlier would let a subscription created while those gates postpone
+      // the purge (hours or days) survive the delete.
+      if (isCloud() && !user.billingClosedAt) {
+        await this.requestBillingClosure(userId, { purgeDue: true })
+        await userRepository.postponePurge({
+          userId,
+          until: new Date(Date.now() + USER_PURGE_RETRY_DELAY_MS),
+        })
+        return "pending"
+      }
+
+      let tenantDomains: string[] = []
+
+      const outcome = await db.transaction(async (tx) => {
         await setLocalStatementTimeout(tx, USER_FINAL_DELETE_STATEMENT_TIMEOUT)
 
+        const locked = await userRepository.findForAccountDeletion(userId, tx)
         if (
-          !(await userRepository.deleteIfDue({
-            userId,
-            now,
-            tx,
-          }))
+          !(
+            locked?.deletionRequestedAt &&
+            locked.scheduledDeletionAt &&
+            locked.scheduledDeletionAt <= now
+          )
         ) {
-          return "notDue"
+          return "notDue" as const
+        }
+
+        if (tenant) {
+          await authAccountRepository.deleteByUserId(userId, tx)
+          tenantDomains = await tenantRepository.deleteCustomDomains(
+            tenant.id,
+            tx,
+          )
+          await tenantRepository.deleteById(tenant.id, tx)
+        }
+
+        // Due under the row lock, so a false here is an invariant violation:
+        // throw so the transaction rolls back instead of committing a partial
+        // delete.
+        if (!(await userRepository.deleteIfDue({ userId, now, tx }))) {
+          throw new Error("account-deletion: user no longer due under lock")
         }
 
         const pendingLogId = await resourceDeletionLogService.findPendingId({
@@ -415,8 +659,17 @@ class UserService extends BaseService {
             tx,
           })
         }
-        return "deleted"
+        return "deleted" as const
       })
+
+      if (outcome === "deleted" && tenant) {
+        await tenantService.invalidateDeletedTenant({
+          tenantId: tenant.id,
+          ownerId: userId,
+          domains: tenantDomains,
+        })
+      }
+      return outcome
     } catch (error) {
       try {
         await userRepository.postponePurge({

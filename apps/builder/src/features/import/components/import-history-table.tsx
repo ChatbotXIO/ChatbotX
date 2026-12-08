@@ -37,6 +37,7 @@ const STATUS_VARIANTS: Record<
   processing: "default",
   completed: "outline",
   failed: "destructive",
+  cancelled: "secondary",
 }
 
 function ImportErrorSampleButton({ item }: { item: ListImportsItem }) {

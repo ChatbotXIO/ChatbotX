@@ -1,0 +1,79 @@
+import { redriveStalePendingAdsConversionEvents } from "@chatbotx.io/business/ads-conversion/pending-redrive"
+import { runConversionHistoryBackfill } from "@chatbotx.io/business/conversions/history-backfill"
+import { runConversionHousekeeping } from "@chatbotx.io/business/conversions/stats-housekeeping"
+import { rollupDirtyConversionDays } from "@chatbotx.io/business/conversions/stats-rollup"
+import {
+  pruneConversionWorkingTables,
+  pruneIdempotencyKeys,
+} from "@chatbotx.io/business/conversions/working-table-prune"
+import { importService } from "@chatbotx.io/business/import"
+import { sweepStrandedMetaCapiEvents } from "@chatbotx.io/business/meta-conversions/housekeeping"
+import { getChildLogger } from "@chatbotx.io/logger"
+import {
+  type ScheduleJobData as ScheduleJob,
+  ScheduleJobData,
+} from "@chatbotx.io/worker-config"
+import { runExclusive } from "../../lib/run-exclusive"
+import { runIndependentSteps } from "../../lib/run-independent-steps"
+import {
+  type ConversionScheduleJobType,
+  conversionSchedules,
+} from "../conversion-schedules"
+
+const SECONDS_PER_MINUTE = 60
+
+const log = getChildLogger("conversions-schedule")
+
+/** What each scheduled Conversions job runs; its timing and lock are in `conversion-schedules`. */
+const runByJob = {
+  [ScheduleJobData.conversionStatsRollup]: rollupDirtyConversionDays,
+  [ScheduleJobData.conversionHousekeeping]: runConversionHousekeeping,
+  [ScheduleJobData.conversionHistoryBackfill]: runConversionHistoryBackfill,
+  [ScheduleJobData.adsConversionPendingRedrive]:
+    redriveStalePendingAdsConversionEvents,
+} satisfies Record<ConversionScheduleJobType, () => Promise<unknown>>
+
+export const isConversionScheduleJob = (
+  job: ScheduleJob,
+): job is Extract<ScheduleJob, { type: ConversionScheduleJobType }> =>
+  Object.hasOwn(runByJob, job.type)
+
+export const dispatchConversionSchedule = async (
+  jobType: ConversionScheduleJobType,
+): Promise<void> => {
+  const schedule = conversionSchedules.find((item) => item.jobType === jobType)
+  if (!schedule) {
+    return
+  }
+  await runExclusive(
+    schedule.lockName,
+    () => runByJob[jobType](),
+    schedule.lockTtlSeconds,
+  )
+}
+
+/** The steps of one maintenance run, in order; each is independent of the others. */
+const maintenanceSteps = [
+  { name: "sweepStranded", run: () => sweepStrandedMetaCapiEvents() },
+  {
+    name: "recoverStalledImports",
+    run: () => importService.recoverStalledConversionEventImports(),
+  },
+  { name: "pruneWorkingTables", run: () => pruneConversionWorkingTables() },
+  { name: "pruneIdempotencyKeys", run: () => pruneIdempotencyKeys() },
+] as const
+
+/**
+ * Every 10 minutes (the `metaCapiHousekeeping` job, and its `meta-capi-housekeeping`
+ * lock, keep their stored names): rescue stranded, expired and orphaned Meta CAPI
+ * sends, re-queue the conversion imports no worker is running (a lost job, a dead
+ * worker), and delete terminal working-table rows past their window (gated: see
+ * `pruneConversionWorkingTables`) and the replay keys past the longest window a
+ * replay could still be sent in. A failing step does not skip the ones after it.
+ */
+export const conversionsMaintenance = (): Promise<void> =>
+  runExclusive(
+    "meta-capi-housekeeping",
+    () => runIndependentSteps(log, "conversions maintenance", maintenanceSteps),
+    9 * SECONDS_PER_MINUTE,
+  )

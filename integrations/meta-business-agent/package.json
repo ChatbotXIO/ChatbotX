@@ -18,6 +18,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./apis/*": "./src/apis/*.ts",
+    "./constants": "./src/constants.ts",
+    "./node/file-upload": "./src/node/file-upload.ts",
     "./schemas": "./src/schemas.ts"
   },
   "scripts": {

@@ -1,7 +1,7 @@
 import type { ButtonStepProps } from "./button"
 import {
-  BUTTON_LABEL_MAX,
   buttonStepDefaultFn,
+  COMMON_BUTTON_LABEL_MAX,
   mergeTemplateButtonsWithExisting,
 } from "./button"
 import type { PaymentRequestMethod } from "./payment-request"
@@ -299,7 +299,7 @@ export function seedWaTemplateStepButtons(
   const templateButtons = extractTemplateQuickReplyButtons(components).map(
     (quickReply) =>
       buttonStepDefaultFn({
-        label: quickReply.text.slice(0, BUTTON_LABEL_MAX),
+        label: quickReply.text.slice(0, COMMON_BUTTON_LABEL_MAX),
       }),
   )
 

@@ -12,6 +12,7 @@ import {
   isNull,
   lt,
   lte,
+  or,
   type SQL,
   sql,
 } from "../../client"
@@ -19,6 +20,7 @@ import {
   GOOGLE_ADS_EVENTS_MAX_PER_PAGE,
   type GoogleAdsChannel,
   type GoogleAdsEventOptions,
+  type GoogleAdsEventSource,
   type GoogleAdsEventStatus,
   type GoogleAdsFailureStage,
   type GoogleAdsProcessingDetail,
@@ -27,6 +29,8 @@ import {
 import { zonedDateKey } from "../../queries/date-bucket"
 import { googleAdsConversionEventModel } from "../../schema"
 import type { GoogleAdsConversionEventModel } from "../../types"
+import { contactInboxOfContacts } from "../conversion-event/in-contacts"
+import { afterKeyset, type KeysetCursor, publicIdC } from "../keyset"
 
 /** Every insert writes the immutable `options` snapshot; the column is nullable only for older rows. */
 export type GoogleAdsConversionEventCreateValues = Omit<
@@ -73,9 +77,28 @@ export type ListGoogleAdsEventsInput = {
   perPage: number
 }
 
+/** A Google event's keyset position: the list order is `(occurredAt, id)` descending. */
+
+export type ListGoogleAdsEventsKeysetInput = {
+  workspaceId: string
+  since: Date
+  until: Date
+  /** Last item of the previous page; the page starts after it. */
+  after?: KeysetCursor
+  limit: number
+  statuses?: GoogleAdsEventStatus[]
+  sources?: GoogleAdsEventSource[]
+  /** Only these accounts' events (`null` stands for a disconnected account); omitted, every account. */
+  integrationGoogleAdsIds?: (string | null)[]
+  /** Only events of these contacts, through their contact inboxes. */
+  contactIds?: string[]
+}
+
 /** The shared event window: always one workspace; the instants are inclusive. */
 type WindowFilterInput = {
   workspaceId: string
+  /** Only these accounts' events (`null` stands for a disconnected account); omitted, every account. */
+  integrationGoogleAdsIds?: (string | null)[]
   channel?: GoogleAdsChannel
   conversionActionId?: string
   since?: Date
@@ -137,10 +160,28 @@ export type ApplyProcessingResultInput = EventRef & {
   expectedAttempt: number
 }
 
+const accountFilter = (
+  integrationGoogleAdsIds: (string | null)[] | undefined,
+): SQL | undefined => {
+  if (integrationGoogleAdsIds === undefined) {
+    return
+  }
+  const accounts = integrationGoogleAdsIds.filter((id) => id !== null)
+  const column = googleAdsConversionEventModel.integrationGoogleAdsId
+  // An empty selection matches nothing (`or()` of no condition would match everything).
+  return (
+    or(
+      accounts.length > 0 ? inArray(column, accounts) : undefined,
+      integrationGoogleAdsIds.includes(null) ? isNull(column) : undefined,
+    ) ?? sql`false`
+  )
+}
+
 /** The one where-builder for event reads; `workspaceId` is unconditional. */
 const windowFilters = (input: WindowFilterInput): SQL | undefined =>
   and(
     eq(googleAdsConversionEventModel.workspaceId, input.workspaceId),
+    accountFilter(input.integrationGoogleAdsIds),
     input.channel
       ? eq(googleAdsConversionEventModel.channel, input.channel)
       : undefined,
@@ -526,6 +567,45 @@ export const googleAdsConversionEventRepository = {
     ])
 
     return { rows, total }
+  },
+
+  /**
+   * One keyset page, newest first by `(occurredAt, id)` through the
+   * `(workspaceId, occurredAt DESC, id DESC)` index. The offset list above is
+   * unchanged; the Conversions list pages through this one. The id tiebreaker
+   * compares the public id (`ga_<id>`) in the `C` collation so a merge with other stores orders ties the
+   * same way in SQL and in code.
+   */
+  async listKeyset(
+    input: ListGoogleAdsEventsKeysetInput,
+    tx: DatabaseClient = db,
+  ): Promise<GoogleAdsConversionEventModel[]> {
+    const event = googleAdsConversionEventModel
+    const idC = publicIdC(sql`'ga_' || ${event.id}::text`)
+    const filters = [
+      eq(event.workspaceId, input.workspaceId),
+      gte(event.occurredAt, input.since),
+      lte(event.occurredAt, input.until),
+      input.after
+        ? afterKeyset({
+            occurredAt: event.occurredAt,
+            after: input.after,
+            idAfter: sql`${idC} < ${input.after.id}::text COLLATE "C"`,
+            direction: "newestFirst",
+          })
+        : undefined,
+      input.statuses ? inArray(event.status, input.statuses) : undefined,
+      input.sources ? inArray(event.source, input.sources) : undefined,
+      accountFilter(input.integrationGoogleAdsIds),
+      contactInboxOfContacts(event.contactInboxId, input.contactIds),
+    ].filter((filter) => filter !== undefined)
+
+    return await tx
+      .select()
+      .from(event)
+      .where(and(...filters))
+      .orderBy(desc(event.occurredAt), sql`${idC} DESC`)
+      .limit(input.limit)
   },
 
   /**

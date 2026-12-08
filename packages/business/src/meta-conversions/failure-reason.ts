@@ -1,4 +1,4 @@
-import type { MetaCapiStatus } from "@chatbotx.io/database/schema"
+import { META_CAPI_OUTCOME_UNKNOWN_ERROR } from "@chatbotx.io/database/partials"
 
 /**
  * The only failure causes that leave the server. The raw `capiError` (a Graph
@@ -15,45 +15,22 @@ export const metaCapiFailureReasons = [
 export type MetaCapiFailureReason = (typeof metaCapiFailureReasons)[number]
 
 /**
- * What the sweeper stores in `capiError` when it ends an event itself. A fixed,
- * reserved string (`capi:` never starts a Graph or worker message) so the
- * public reason is derived exactly, not guessed from free text.
+ * What the sweeper or a send stores in `capiError` when it ends an event itself, with
+ * no answer from Meta to quote. A fixed, reserved string (`capi:` never starts a Graph
+ * or worker message) so the public reason is derived exactly, not guessed from free
+ * text.
  */
 export const metaCapiSweepErrors = {
   expired: "capi:expired",
-  outcomeUnknown: "capi:outcomeUnknown",
+  outcomeUnknown: META_CAPI_OUTCOME_UNKNOWN_ERROR,
+  /** The destination is gone or disconnected: nothing can send the event. */
+  notConnected: "capi:notConnected",
+  /** The contact's identity for the send is missing or does not belong to the destination. */
+  noClickId: "capi:noClickId",
 } as const satisfies Record<
-  Extract<MetaCapiFailureReason, "expired" | "outcomeUnknown">,
+  Extract<
+    MetaCapiFailureReason,
+    "expired" | "outcomeUnknown" | "notConnected" | "noClickId"
+  >,
   string
 >
-
-const reasonBySkippedStatus: Partial<
-  Record<MetaCapiStatus, MetaCapiFailureReason>
-> = {
-  skipped_disconnected: "notConnected",
-  skipped_no_scope: "notConnected",
-  skipped_no_identity: "noClickId",
-}
-
-const reasonBySweepError: Record<string, MetaCapiFailureReason> = {
-  [metaCapiSweepErrors.expired]: "expired",
-  [metaCapiSweepErrors.outcomeUnknown]: "outcomeUnknown",
-}
-
-/** The public reason an event did not reach Meta; null while it is in flight or sent. */
-export const deriveMetaCapiFailureReason = (event: {
-  capiStatus: MetaCapiStatus
-  capiError: string | null
-}): MetaCapiFailureReason | null => {
-  const skipped = reasonBySkippedStatus[event.capiStatus]
-  if (skipped) {
-    return skipped
-  }
-  if (event.capiStatus !== "failed") {
-    return null
-  }
-  return (
-    (event.capiError ? reasonBySweepError[event.capiError] : undefined) ??
-    "deliveryFailed"
-  )
-}

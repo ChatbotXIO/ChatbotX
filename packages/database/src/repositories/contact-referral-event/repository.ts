@@ -19,9 +19,11 @@ import {
   POSITIVE_BIGINT_PATTERN,
 } from "../../partials/contact-activity"
 import {
+  type AdsConversionEventType,
   adsConversionEventModel,
   type ContactReferralEventProvider,
   contactReferralEventModel,
+  conversionEventModel,
 } from "../../schema"
 import type { ContactReferralEventModel } from "../../types"
 import { likeContains } from "../../utils"
@@ -68,7 +70,7 @@ type AdTouchStatsRow = {
 
 type LinkedConversionRow = {
   adId: string
-  eventType: "lead" | "purchase"
+  eventType: AdsConversionEventType
   currency: string | null
   count: number
   amount: string
@@ -168,6 +170,17 @@ const listAdIdsByContacts = async (
   return adIdsByContact
 }
 
+/** The pin of one `findLatestAdTouchIds` lookup: the chat and the click or ad its conversion is credited to. */
+export type LatestAdTouchPin = {
+  contactInboxId: string
+  clickId?: string | null
+  adId?: string | null
+}
+
+/** The key of a pin in the map `findLatestAdTouchIds` returns. */
+export const latestAdTouchKey = (pin: LatestAdTouchPin): string =>
+  JSON.stringify([pin.contactInboxId, pin.clickId || null, pin.adId || null])
+
 export const contactReferralEventRepository = {
   /** `null` when the touch was already recorded (webhook retry, repeat lookup). */
   async insertIgnoreDuplicate(
@@ -223,6 +236,80 @@ export const contactReferralEventRepository = {
       .limit(1)
 
     return row?.id ?? null
+  },
+
+  /**
+   * `findLatestAdTouchId` for many pins in ONE statement: the newest ad touch
+   * of each contact inbox, pinned as the single lookup is (to the click id
+   * when there is one, else to the ad id, else not pinned). One index probe per
+   * pin, one round trip for any number of pins. The map is keyed by
+   * `latestAdTouchKey(pin)`; a pin with no touch has no entry.
+   */
+  async findLatestAdTouchIds(
+    input: {
+      workspaceId: string
+      provider: ContactReferralEventProvider
+      pins: LatestAdTouchPin[]
+    },
+    tx: DatabaseClient = db,
+  ): Promise<Map<string, string>> {
+    const touchIds = new Map<string, string>()
+    if (input.pins.length === 0) {
+      return touchIds
+    }
+    const asArray = (values: (string | null)[], type: string) =>
+      sql`ARRAY[${sql.join(
+        values.map((value) => sql`${value}`),
+        sql`, `,
+      )}]::${sql.raw(type)}[]`
+    const result = await tx.execute<{
+      contactInboxId: string
+      clickId: string | null
+      adId: string | null
+      id: string
+    }>(sql`
+      SELECT pin.ci::text AS "contactInboxId", pin.click AS "clickId", pin.ad AS "adId", touch.id::text AS id
+      FROM unnest(
+        ${asArray(
+          input.pins.map((pin) => pin.contactInboxId),
+          "bigint",
+        )},
+        ${asArray(
+          input.pins.map((pin) => pin.clickId || null),
+          "text",
+        )},
+        ${asArray(
+          input.pins.map((pin) => pin.adId || null),
+          "text",
+        )}
+      ) AS pin(ci, click, ad)
+      CROSS JOIN LATERAL (
+        SELECT e.id
+        FROM ${contactReferralEventModel} e
+        WHERE e."workspaceId" = ${input.workspaceId}::bigint
+          AND e."type" = 'ad'
+          AND e."contactInboxId" = pin.ci
+          AND e."provider" = ${input.provider}
+          AND CASE
+            WHEN pin.click IS NOT NULL THEN e."clickId" = pin.click
+            WHEN pin.ad IS NOT NULL THEN e."adId" = pin.ad
+            ELSE true
+          END
+        ORDER BY e."occurredAt" DESC, e.id DESC
+        LIMIT 1
+      ) touch
+    `)
+    for (const row of result.rows) {
+      touchIds.set(
+        latestAdTouchKey({
+          contactInboxId: row.contactInboxId,
+          clickId: row.clickId,
+          adId: row.adId,
+        }),
+        row.id,
+      )
+    }
+    return touchIds
   },
 
   /**
@@ -390,7 +477,11 @@ export const contactReferralEventRepository = {
    * Google conversions are not counted: their rows carry no lead/purchase type.
    */
   async aggregateMetaLinkedConversions(
-    input: AdStatsRange & { adIds: string[] },
+    input: AdStatsRange & {
+      adIds: string[]
+      /** Only the conversions not yet delivered: the history holds the terminal ones. */
+      onlyPending?: boolean
+    },
     tx: DatabaseClient = db,
   ): Promise<LinkedConversionRow[]> {
     if (input.adIds.length === 0) {
@@ -399,6 +490,9 @@ export const contactReferralEventRepository = {
 
     const channelFilter = input.channel
       ? sql`AND e."channel" = ${input.channel}`
+      : sql``
+    const pendingFilter = input.onlyPending
+      ? sql`AND e."capiStatus" IN ('pending', 'sending')`
       : sql``
     const result = await tx.execute<LinkedConversionRow>(sql`
       SELECT r."adId" AS "adId", e."eventType" AS "eventType",
@@ -414,7 +508,46 @@ export const contactReferralEventRepository = {
           sql`, `,
         )}]::text[])
         ${channelFilter}
+        ${pendingFilter}
       GROUP BY r."adId", e."eventType", e."currency"
+    `)
+
+    return result.rows
+  },
+
+  /**
+   * `aggregateMetaLinkedConversions` over the Conversions history (the last 13
+   * months of terminal Auto send events), for when the working table no longer
+   * holds the events older than its window. The caller keeps `since` inside
+   * the raw history.
+   */
+  async aggregateMetaLinkedConversionsFromHistory(
+    input: AdStatsRange & { adIds: string[] },
+    tx: DatabaseClient = db,
+  ): Promise<LinkedConversionRow[]> {
+    if (input.adIds.length === 0) {
+      return []
+    }
+
+    const channelFilter = input.channel
+      ? sql`AND e."channel" = ${input.channel}`
+      : sql``
+    const result = await tx.execute<LinkedConversionRow>(sql`
+      SELECT r."adId" AS "adId", e."event" AS "eventType",
+        e."currency" AS "currency", COUNT(*)::int AS "count",
+        COALESCE(SUM(e."value"), 0)::text AS "amount"
+      FROM ${conversionEventModel} e
+      JOIN ${contactReferralEventModel} r ON r."id" = e."referralId"
+      WHERE e."workspaceId" = ${input.workspaceId}::bigint
+        AND e."originStore" = 'adsConversion'
+        AND e."occurredAt" >= ${input.since.toISOString()}::timestamptz
+        AND e."occurredAt" <= ${input.until.toISOString()}::timestamptz
+        AND r."adId" = ANY(ARRAY[${sql.join(
+          input.adIds.map((adId) => sql`${adId}`),
+          sql`, `,
+        )}]::text[])
+        ${channelFilter}
+      GROUP BY r."adId", e."event", e."currency"
     `)
 
     return result.rows

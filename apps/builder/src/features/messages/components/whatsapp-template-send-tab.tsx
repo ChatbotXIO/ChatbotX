@@ -18,6 +18,7 @@ import { useEffect, useMemo } from "react"
 import { useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { TemplateParamsForm } from "@/features/integration-whatsapp/message-templates/components/template-params-form"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { orpc } from "@/lib/orpc/query"
 import { sendWhatsappTemplateAction } from "../actions/send-whatsapp-template.action"
 import { sendWhatsappTemplateRequest } from "../schema/send-template"
@@ -68,6 +69,7 @@ export function WhatsappTemplateSendTab({
   onDone,
 }: WhatsappTemplateSendTabProps) {
   const t = useTranslations()
+  const { datePickerProps } = useTimeDisplayFormat()
 
   const { templates } = useWhatsappTemplatesForInbox(workspaceId, inboxId)
 
@@ -139,6 +141,7 @@ export function WhatsappTemplateSendTab({
         {selectedTemplate && (
           <TemplateParamsForm
             components={selectedTemplate.components as TemplateComponent[]}
+            datePickerProps={datePickerProps}
             parentName="templateData"
           />
         )}

@@ -8,13 +8,13 @@ import {
   type WorkspaceIdRequestParams,
   workspaceIdrequestParams,
 } from "@/features/common/schema"
-import { workspaceActionClient } from "@/lib/safe-action"
+import { triggersActionClient } from "@/lib/safe-action"
 import {
   type CreateTriggerSchema,
   createTriggerSchema,
 } from "../schema/mutation"
 
-export const createTriggerAction = workspaceActionClient
+export const createTriggerAction = triggersActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .inputSchema(createTriggerSchema)
   .action(

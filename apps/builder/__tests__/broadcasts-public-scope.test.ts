@@ -34,7 +34,7 @@ vi.mock("@chatbotx.io/business", () => ({
     moveToDraft: vi.fn(),
     stopSending: vi.fn(),
     resumeSending: vi.fn(),
-    resendWithPruning: vi.fn(),
+    resend: vi.fn(),
     cloneBroadcast: vi.fn(),
     softDeleteBroadcasts: vi.fn(),
   },
@@ -181,7 +181,7 @@ describe("real router: broadcasts public API scope wiring", () => {
 
     test("resend scopes to the token's workspace, not any workspace implied by the id", async () => {
       const { broadcastService } = await import("@chatbotx.io/business")
-      vi.mocked(broadcastService.resendWithPruning).mockResolvedValue({
+      vi.mocked(broadcastService.resend).mockResolvedValue({
         // Digit strings: the output schema validates bigint ids as int64.
         id: "1000001",
         name: "My broadcast (Resend)",
@@ -197,7 +197,7 @@ describe("real router: broadcasts public API scope wiring", () => {
 
       await invoke(broadcastsPublicRouter.resend, { id: "999999" })
 
-      expect(broadcastService.resendWithPruning).toHaveBeenCalledWith(
+      expect(broadcastService.resend).toHaveBeenCalledWith(
         expect.objectContaining({
           workspaceId: "ws-1",
           id: "999999",

@@ -1,4 +1,14 @@
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
+import {
+  CONTACT_ID_OPERATOR_SHAPES,
+  exceedsExactMatchLimits,
+  stringValues,
+  valueShapeOf,
+} from "@chatbotx.io/utils/contact-filter-value-format"
+import {
+  isContactIdentifierFilterField,
+  normalizeContactId,
+} from "@chatbotx.io/utils/contact-identifier"
 import { normalizeForMatch } from "@chatbotx.io/utils/normalize-for-match"
 import { type AnyColumn, inArray, type SQL, sql } from "drizzle-orm"
 import { operatorTypes } from "../../partials"
@@ -29,6 +39,10 @@ import {
   buildLastDeliveredWhere,
   buildSentMessageWhere,
 } from "./contact-activity"
+import {
+  buildContactIdentifierWhere,
+  matchesNobody,
+} from "./contact-identifier"
 import { buildContinentWhere } from "./continent"
 import { parseConversationAssigneeValues } from "./conversation-assignee"
 import {
@@ -86,6 +100,7 @@ export {
   EMAIL_PHONE_FILTER_FIELDS,
   pruneContactFilterFields,
   pruneEmailPhoneFilterConditions,
+  usesRestrictedFields,
 } from "./permission"
 export {
   buildContactInboxScopeWhere,
@@ -271,6 +286,10 @@ const buildCouponTopicWhere = (
   return {}
 }
 
+const WHITESPACE_PATTERN = /\s+/
+// Each word adds two ILIKE checks; cap them so a pasted sentence can't build a
+// huge predicate.
+const MAX_KEYWORD_WORDS = 6
 const EMAIL_KEYWORD_PATTERN = /@/
 const PHONE_KEYWORD_PATTERN = /^[+\d\s\-()]+$/
 const PURE_DIGITS_KEYWORD_PATTERN = /^\d+$/
@@ -303,10 +322,31 @@ export const buildSmartKeywordWhere = (
   // When the scope hides email/phone, email- and phone-like inputs fall back
   // here instead of returning {} — an empty where would silently drop the
   // keyword and render a fully unfiltered list.
+  //
+  // A multi-word keyword ("Nguyen Van") often spans firstName and lastName, so
+  // every word must match one of the two columns, in any order. Words are
+  // deduplicated and capped; a single word keeps the plain per-column match.
+  const words = [...new Set(normalizedKeyword.split(WHITESPACE_PATTERN))].slice(
+    0,
+    MAX_KEYWORD_WORDS,
+  )
   const namesAndSourceIdWhere: ContactWhere = {
     OR: [
-      { firstName: { ilike: likeKeyword } },
-      { lastName: { ilike: likeKeyword } },
+      ...(words.length > 1
+        ? [
+            {
+              AND: words.map((word) => ({
+                OR: [
+                  { firstName: { ilike: likeContains(word) } },
+                  { lastName: { ilike: likeContains(word) } },
+                ],
+              })),
+            },
+          ]
+        : [
+            { firstName: { ilike: likeContains(words[0] ?? "") } },
+            { lastName: { ilike: likeContains(words[0] ?? "") } },
+          ]),
       ...(sourceIdWhere ? [sourceIdWhere] : []),
     ],
   }
@@ -666,7 +706,7 @@ function buildConditionWhere(
         condition.since,
         condition.until,
       )
-      return existsWhere((contactId) =>
+      return existsWhere((contactId, table) =>
         buildCtwaSegmentContactExists(
           {
             segment: segment as (typeof ctwaRetargetSegments)[number],
@@ -678,6 +718,7 @@ function buildConditionWhere(
             channel: condition.channel as CtwaSegmentPredicateInput["channel"],
           },
           contactId,
+          table.workspaceId,
         ),
       )
     }
@@ -819,11 +860,45 @@ function buildConditionWhere(
     case "shoppingCartSubtotal":
       return buildCartValueWhere("subtotal", operator, value)
 
+    case "contactId":
+      return buildContactIdWhere(operator, value)
+
     default:
+      if (isContactIdentifierFilterField(field)) {
+        return buildContactIdentifierWhere(
+          field,
+          operator,
+          value,
+          context.workspaceId,
+        )
+      }
       return isContactActivityFilterField(field)
         ? buildContactActivityWhere(field, operator, value, context.workspaceId)
         : {}
   }
+}
+
+/**
+ * `Contact.id` by exact match. Anything that is not a bigint id, any other
+ * operator, or a value of the wrong shape matches nobody: `{}` would drop the
+ * condition and widen the audience.
+ */
+function buildContactIdWhere(operator: string, value: unknown): ContactWhere {
+  const shape = valueShapeOf(CONTACT_ID_OPERATOR_SHAPES, operator)
+  const raw = shape && stringValues(shape, value)
+  if (!raw || raw.length === 0) {
+    return matchesNobody
+  }
+  // Trimmed like the editor does, so a stored or imported " 123 " is "123".
+  const ids = raw.map(normalizeContactId)
+  if (!ids.every((id): id is string => id !== null)) {
+    return matchesNobody
+  }
+  const unique = [...new Set(ids)]
+  if (exceedsExactMatchLimits(raw.length, unique.length)) {
+    return matchesNobody
+  }
+  return buildColumnWhere("id", operator, shape === "list" ? unique : unique[0])
 }
 
 /**

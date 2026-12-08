@@ -5,7 +5,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { makeQueryClient } from "../../../../../__tests__/query-test-utils"
-import { useFlows, useInvalidateFlows } from "../flow-hook"
+import { getFlowNodesOptions, useFlows, useInvalidateFlows } from "../flow-hook"
 
 const { mockPrivateListFlows } = vi.hoisted(() => ({
   mockPrivateListFlows: vi.fn(),
@@ -31,7 +31,6 @@ function FlowsProbe({
   const query = useFlows("workspace-1", {
     enabled,
     filter: {
-      integrationWhatsappIds: ["whatsapp-1"],
       startType: "sendWaTemplateMessage",
     },
   })
@@ -90,9 +89,7 @@ describe("flow query hooks", () => {
       expect(mockPrivateListFlows).toHaveBeenCalledWith(
         {
           workspaceId: "workspace-1",
-          perPage: 999_999_999,
           active: true,
-          integrationWhatsappIds: ["whatsapp-1"],
           startType: "sendWaTemplateMessage",
         },
         expect.anything(),
@@ -193,5 +190,36 @@ describe("flow query hooks", () => {
     await vi.waitFor(() => {
       expect(latestData).toEqual([{ id: "flow-2", name: "Refreshed" }])
     })
+  })
+})
+
+describe("getFlowNodesOptions step filter", () => {
+  const version = (steps: Array<{ stepType: string }>) =>
+    [
+      {
+        isLatest: true,
+        nodes: [{ id: "n1", data: { name: "Node", details: { steps } } }],
+      },
+    ] as never
+
+  test("excludes a node where the template is not the first step", () => {
+    expect(
+      getFlowNodesOptions(
+        version([
+          { stepType: "sendText" },
+          { stepType: "sendWaTemplateMessage" },
+        ]),
+        "sendWaTemplateMessage",
+      ),
+    ).toEqual([])
+  })
+
+  test("includes a node whose first step is the WA_TM01 alias", () => {
+    expect(
+      getFlowNodesOptions(
+        version([{ stepType: "WA_TM01" }]),
+        "sendWaTemplateMessage",
+      ),
+    ).toEqual([{ label: "Node", value: "n1" }])
   })
 })

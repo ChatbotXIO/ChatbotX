@@ -2,6 +2,7 @@ import { and, db, eq } from "@chatbotx.io/database/client"
 import { contactModel } from "@chatbotx.io/database/schema"
 import { emitContactInfoChangeEvents } from "./contact-info-changes"
 import { extractContactInfo, MIN_EXTRACT_LENGTH } from "./extract-contact"
+import { writeContactInfo } from "./write-contact-info"
 
 export type UpdateContactFromMessageProps = {
   contactId: string
@@ -72,16 +73,32 @@ export const updateContactFromMessage = async (
     // Tenant-scoped WHERE: contactId is globally unique today but defence in
     // depth — every multi-tenant write in this codebase pairs the row id with
     // the workspaceId so a stale/spoofed contactId can never bleed across
-    // workspaces.
-    await db
-      .update(contactModel)
-      .set(updates)
-      .where(
-        and(
-          eq(contactModel.id, contactId),
-          eq(contactModel.workspaceId, workspaceId),
-        ),
-      )
+    // workspaces. A value the customer typed is a `contactInfoProvided`
+    // occurrence, stored in the same transaction as the write.
+    await writeContactInfo({
+      workspaceId,
+      contactId,
+      before: current ?? { phoneNumber: null, email: null },
+      provenance: "customerProvided",
+      tx: db,
+      intended: {
+        phoneNumber: updates.phoneNumber ?? current?.phoneNumber ?? null,
+        email: updates.email ?? current?.email ?? null,
+      },
+      write: async (client) => {
+        const [row] = await client
+          .update(contactModel)
+          .set(updates)
+          .where(
+            and(
+              eq(contactModel.id, contactId),
+              eq(contactModel.workspaceId, workspaceId),
+            ),
+          )
+          .returning()
+        return row
+      },
+    })
 
     if (current) {
       await emitContactInfoChangeEvents(workspaceId, contactId, current, {

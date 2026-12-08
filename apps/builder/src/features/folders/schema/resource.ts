@@ -1,3 +1,4 @@
+import { folderTypes } from "@chatbotx.io/database/partials"
 import { createSelectSchema, folderModel } from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
@@ -11,7 +12,7 @@ export type FolderResource = z.infer<typeof folderResource>
 
 export const listFoldersRequest = z.object({
   workspaceId: zodBigintAsString(),
-  folderType: z.string(),
+  folderType: folderTypes,
   folderId: zodBigintAsString().nullish().default(null),
   isTrash: z.boolean().nullish().default(false),
 })

@@ -51,7 +51,7 @@ import { PublishWhatsappDialog } from "./components/publish-whatsapp-dialog"
 import { WhatsappPublicationBadge } from "./components/whatsapp-publication-badge"
 import { CreateMiniAppDialog } from "./create-mini-app-dialog"
 import { DeleteMiniAppsDialog } from "./delete-mini-apps-dialog"
-import { buildMiniAppPublicUrl } from "./lib/public-url"
+import { buildMiniAppPublicUrl, buildMiniAppShortUrl } from "./lib/public-url"
 import { miniAppEditPath, miniAppSubmissionsPath } from "./lib/routes"
 import type { listMiniApps, WhatsappPublishTarget } from "./queries"
 
@@ -124,7 +124,7 @@ function MiniAppRowActions({
           </Button>
         }
       />
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-max min-w-48">
         <DropdownMenuItem
           onClick={() => router.push(miniAppEditPath(workspaceId, miniAppId))}
         >
@@ -143,10 +143,16 @@ function MiniAppRowActions({
           {t("miniApps.table.copyJson")}
         </DropdownMenuItem>
         <DropdownMenuItem
+          onClick={() => handleCopy(buildMiniAppShortUrl(miniAppId))}
+        >
+          <LinkIcon />
+          {t("publicLinks.copyShortLink")}
+        </DropdownMenuItem>
+        <DropdownMenuItem
           onClick={() => handleCopy(buildMiniAppPublicUrl(miniAppId))}
         >
           <LinkIcon />
-          {t("actions.copyUrl")}
+          {t("publicLinks.copyFullLink")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onAction("publish")}>
           <SendIcon />

@@ -332,6 +332,7 @@ describe("workspaceTokenAuthMidddleware", () => {
           permission: "full",
           scopes: undefined,
           isDefault: undefined,
+          kind: "workspace",
         },
         apiCredentialId: "api-token:token-1",
       },
@@ -344,6 +345,7 @@ describe("workspaceTokenAuthMidddleware", () => {
       audience: "https://app.example.com/mcp/openai",
       clientId: "client-oauth",
       issuer: "https://app.example.com",
+      tenantId: "tenant-1",
       userId: "user-oauth",
     })
     resolvePrincipal.mockResolvedValue({
@@ -362,6 +364,7 @@ describe("workspaceTokenAuthMidddleware", () => {
       clientId: "client-oauth",
       userId: "user-oauth",
       workspaceId: "ws-oauth",
+      tenantId: "tenant-1",
     })
     expect(next).toHaveBeenCalledWith({
       context: {
@@ -372,6 +375,7 @@ describe("workspaceTokenAuthMidddleware", () => {
           permission: "full",
           scopes: null,
           isDefault: false,
+          kind: "oauth",
         },
         apiCredentialId: "mcp-oauth:client-oauth",
         oauthPrincipal: {
@@ -407,6 +411,26 @@ describe("workspaceTokenAuthMidddleware", () => {
         "GET",
       ),
     ).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 })
+  })
+
+  test("maps a tenant mismatch to a 403 that names the domain problem", async () => {
+    findWorkspaceByTokenHash.mockResolvedValue(undefined)
+    verifyMcpAccessToken.mockResolvedValue({
+      clientId: "client-oauth",
+      userId: "user-oauth",
+    })
+    resolvePrincipal.mockResolvedValue({ kind: "tenantMismatch" })
+
+    await expect(
+      callMiddleware(
+        new Headers({ Authorization: "Bearer header.payload.signature" }),
+        "GET",
+      ),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: expect.stringContaining("different domain"),
+      status: 403,
+    })
   })
 
   test("maps OAuth workspace selection to a documented 400", async () => {

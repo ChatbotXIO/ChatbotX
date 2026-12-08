@@ -12,10 +12,25 @@ export const HEAVY_WORKSPACE_TABLES = [
   "MetaCapiEvent",
   "AdsConversionEvent",
   "GoogleAdsConversionEvent",
+  // Ordinary rollup tables of the conversion history (the raw rows are a
+  // hypertable, purged below): keyset-drained like the tables above.
+  "ConversionDailyStat",
+  "ConversionStatDirty",
+  "ConversionStatClaim",
+  // Replay keys of the Meta events (up to 92 days of keyed sends and import rows).
+  "ConversionIdempotencyKey",
+  // The order de-dup ledger: one row per (destination, order, event), drained
+  // before the orders it cascades from.
+  "ConversionOrderOccurrence",
+  // Per-contact conversion summary: cascades from Contact too, but is drained
+  // here in bounded keyset slices before the contacts go.
+  "ContactConversion",
   // Parent of the two conversion tables (SET NULL), so it drains after them.
   "ContactReferralEvent",
   "LeaderboardAuditLog",
   "LeaderboardParticipant",
+  // One short link per (tool, contact inbox | contact) a flow ever sent.
+  "ShortLink",
   "AIConversationEmbedding",
   "AIEmbedding",
   // Items before their run; mappings can reach tens of thousands per page.
@@ -136,6 +151,8 @@ export const WORKSPACE_ANALYTICS_HYPERTABLES = [
   "AnalyticsContactEvent",
   "AnalyticsConversationEvent",
   "AnalyticsMessageEvent",
+  // Conversion history (13 months, `occurredAt` like the analytics tables).
+  "ConversionEvent",
 ] as const
 export const NO_FK_WORKSPACE_TABLES = [
   {

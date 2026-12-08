@@ -63,11 +63,31 @@ The SDK exports `CLOSED_SEND_OPTIONS`, `CLOSED_SEND_OPTION_STEP_TYPE` and
 ones the early gate lets through, and the composer uses the same list for the
 Send Flow dialog (the template tab shows when `whatsappTemplate` is listed).
 
-The Send Flow dialog scopes its Flow and Node lists with
-`flows.list({ startType, inboxId })`: for `sendWaTemplateMessage` the service
-resolves the inbox's WhatsApp channel itself (an explicit
-`integrationWhatsappId` wins; an inbox outside the workspace or not on WhatsApp
-returns an empty list). Conversations carry no integration relation.
+The Send Flow dialog loads active flows by `startType`. For both WhatsApp and
+Messenger, it matches the template ID in the published flow or node to a
+template belonging to the conversation's inbox. Only templates in the first
+step are eligible.
+
+`sendableWhenClosed` makes the list match the send gate. The list and the gate
+share `startsWithStepType` (`packages/business/src/flow/filters.ts`), so:
+
+- only the **published** version counts (`!isDraft && isLatest`), not a draft;
+- only the **first step** of the start node counts, and the `WA_TM01` alias is
+  accepted by both;
+- it implies active flows only (the gate refuses inactive ones);
+- with `inboxId`, the server also keeps only flows whose template belongs to
+  that inbox's WhatsApp number or Messenger page and is `APPROVED`, so clients
+  that cannot read flow nodes (mobile) get a list the send will actually
+  deliver. The front gate (`assertManualSendWindowOpen`) only checks the first
+  step type; template ownership and `APPROVED` are enforced by the worker at
+  send time.
+
+Without the flag the list keeps its looser behavior (draft or published, any
+step), which broadcasts and agents rely on.
+
+Known limitation: the Node tab only lists flows whose **start** node begins
+with a template. A template-first node in a flow whose start node is text would
+pass the gate but is not offered.
 
 ## Where it is enforced
 

@@ -11,6 +11,12 @@ export const messengerFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 2000,
   },
+  textFormatting: {
+    delivery: "native",
+    styles: ["bold", "italic", "strikethrough"],
+    nestsStyles: false,
+    removedStyles: ["inlineCode", "monospace", "quote"],
+  },
   nativeButtonTypes: [buttonTypes.enum.callPhoneNumber],
   supported: [
     stepTypes.enum.sendText,

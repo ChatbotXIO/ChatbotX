@@ -31,10 +31,12 @@ export const integrationTypes = z.enum([
   "sendGrid",
   "smtp",
   "telegram",
+  "voice",
   "tiktok",
   "webchat",
   "whatsapp",
   "zalo",
+  "zaloPersonal",
 ])
 export type IntegrationType = z.infer<typeof integrationTypes>
 

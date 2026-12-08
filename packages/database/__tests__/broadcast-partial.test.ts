@@ -110,6 +110,20 @@ describe("broadcastChannelCapabilities", () => {
     expect(findBroadcastChannelCapability("webchat")).toBeUndefined()
   })
 
+  test("offers Zalo personal broadcasts as a flow-only channel with no 24h window", () => {
+    expect(findBroadcastChannelCapability("zaloPersonal")).toMatchObject({
+      channel: "zaloPersonal",
+      subactions: [broadcastSubactions.enum.zaloPersonalAllContacts],
+      defaultSubaction: broadcastSubactions.enum.zaloPersonalAllContacts,
+      supportsTemplateBroadcast: false,
+    })
+    expect(
+      requiresRecentInteractionWindow(
+        broadcastSubactions.enum.zaloPersonalAllContacts,
+      ),
+    ).toBe(false)
+  })
+
   test("marks only Messenger and WhatsApp as supporting template broadcasts", () => {
     const templateChannels = broadcastChannelCapabilities
       .filter((capability) => capability.supportsTemplateBroadcast)

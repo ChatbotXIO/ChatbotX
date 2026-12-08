@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/**/*.ts",
+    "__tests__/conversion-history-purge.test.ts",
+    "__tests__/conversions-migration.test.ts",
+    "__tests__/integration/ads-conversion-batch-attribution.test.ts",
+    "__tests__/integration/ads-conversion-concurrent-batches.test.ts",
+    "__tests__/integration/conversion-delivery-safety.test.ts",
+    "__tests__/integration/conversion-order-occurrence.test.ts",
+    "__tests__/integration/sharded-message-has-incoming-before.test.ts",
+    "__tests__/send-lease.test.ts"
+  ]
+}

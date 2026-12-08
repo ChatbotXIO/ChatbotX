@@ -3,7 +3,7 @@ import {
   CAPI_USER_DATA_MAX_VALUES,
   type HashedCapiUserData,
 } from "@chatbotx.io/utils/meta-capi"
-import { parsePhoneNumber } from "libphonenumber-js"
+import { capiPhoneDigits, normalizedCapiEmail } from "./identifier-validity"
 
 /**
  * Contact→hash mapper for Meta Conversions API customer-information matching
@@ -49,42 +49,16 @@ export type HashableContact = {
   lastName?: string | null
 }
 
-// Verbatim from capi-param-builder's emailUtil.js (`EMAIL_RE`) — a good
-// approximation of RFC 2822.
-const EMAIL_RE =
-  /^[\w!#$%&'*+/=?^`{|}~-]+(:?\.[\w!#$%&'*+/=?^`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i
-
 // Verbatim from capi-param-builder's stringUtil.js
 // (`STRIP_WHITESPACE_AND_PUNCTUATION_REGEX`).
 const STRIP_WHITESPACE_AND_PUNCTUATION_RE =
   /[!"#$%&'()*+,\-./:;<=>?@ [\\\]^_`{|}~\s]+/g
-
-// E.164 has exactly one leading "+"; Meta's normalized phone digits omit it.
-const LEADING_PLUS_RE = /^\+/
-
-function normalizedEmail(email: string): string | null {
-  const normalized = email.trim().toLowerCase()
-  return EMAIL_RE.test(normalized) ? normalized : null
-}
 
 function normalizedName(name: string): string | null {
   const normalized = name
     .replace(STRIP_WHITESPACE_AND_PUNCTUATION_RE, "")
     .toLowerCase()
   return normalized.length > 0 ? normalized : null
-}
-
-function e164DigitsIfValid(phoneNumber: string): string | null {
-  let parsed: ReturnType<typeof parsePhoneNumber> | undefined
-  try {
-    parsed = parsePhoneNumber(phoneNumber)
-  } catch {
-    return null
-  }
-  if (!parsed?.isValid()) {
-    return null
-  }
-  return parsed.number.replace(LEADING_PLUS_RE, "")
 }
 
 /** The plaintext customer identifiers `hashCustomerIdentifiers` accepts. */
@@ -105,14 +79,14 @@ export async function hashCustomerIdentifiers(
   const result: Pick<HashedCapiUserData, "em" | "ph"> = {}
 
   if (identifiers.email) {
-    const normalized = normalizedEmail(identifiers.email)
+    const normalized = normalizedCapiEmail(identifiers.email)
     if (normalized) {
       result.em = [await sha256Hex(normalized)]
     }
   }
 
   if (identifiers.phone) {
-    const digits = e164DigitsIfValid(identifiers.phone)
+    const digits = capiPhoneDigits(identifiers.phone)
     if (digits) {
       result.ph = [await sha256Hex(digits)]
     }

@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "turn_id": "traj_<id>",
+      "conversation_id": "<id>",
+      "steps": [
+        {
+          "type": "LLM_CALL",
+          "llm_output_preview": "```a2ui\n{\"type\":\"handoff\",\"reason\":\"BUSINESS_MISSING_INFO\",\"message\":\"Checking schedule details makes planning a visit easy. I've asked our team to share our ex"
+        }
+      ],
+      "e2e_latency_ms": 12841,
+      "timestamp": 1
+    }
+  ]
+}

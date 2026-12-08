@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   findMessenger: vi.fn(),
   findInstagram: vi.fn(),
   connectCapiWithToken: vi.fn(),
+  recordConnectFailure: vi.fn(),
   auditRecord: vi.fn(),
   exchangeMessengerCode: vi.fn(),
   exchangeLongLivedToken: vi.fn(),
@@ -31,7 +32,10 @@ vi.mock("@/lib/oauth-state-nonce", () => ({
 vi.mock("@chatbotx.io/business", () => ({
   messengerIntegrationService: { findByIdForWorkspace: mocks.findMessenger },
   instagramIntegrationService: { findByIdForWorkspace: mocks.findInstagram },
-  metaConversionsService: { connectCapiWithToken: mocks.connectCapiWithToken },
+  metaConversionsService: {
+    connectCapiWithToken: mocks.connectCapiWithToken,
+    recordConnectFailure: mocks.recordConnectFailure,
+  },
 }))
 vi.mock("@chatbotx.io/business/audit", () => ({
   auditService: { record: mocks.auditRecord },
@@ -130,7 +134,6 @@ beforeEach(() => {
 
 describe("completeMetaCapiConnect — request binding", () => {
   test.each([
-    ["no integration id", { capiChannel: "messenger", nonce: "n-1" }],
     ["no nonce", { capiChannel: "messenger", capiIntegrationId: "7" }],
     [
       "a channel other than the one this callback serves",
@@ -157,6 +160,7 @@ describe("completeMetaCapiConnect — request binding", () => {
     expect(mocks.consumeOAuthNonce).toHaveBeenCalledWith("n-1")
     expect(mocks.exchangeMessengerCode).not.toHaveBeenCalled()
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 
   test("refuses a caller who is not a super admin of the workspace", async () => {
@@ -169,6 +173,7 @@ describe("completeMetaCapiConnect — request binding", () => {
     expect(mocks.assertWorkspaceSuperAdmin).toHaveBeenCalledWith("ws-1")
     expect(mocks.exchangeMessengerCode).not.toHaveBeenCalled()
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 
   test("refuses an integration that does not belong to the workspace", async () => {
@@ -185,6 +190,8 @@ describe("completeMetaCapiConnect — request binding", () => {
     })
     expect(mocks.exchangeMessengerCode).not.toHaveBeenCalled()
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
+    // A missing integration has nothing to mark.
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 })
 
@@ -210,11 +217,13 @@ describe("completeMetaCapiConnect — messenger", () => {
       accessToken: "long:page-token",
       provisionDataset: mocks.provisioner,
       validate: mocks.getDataset,
+      capiSettingsUpdatedById: "user-1",
     })
   })
 
   test("records the connect in the audit log", async () => {
     await completeMetaCapiConnect(messengerInput)
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
 
     expect(mocks.auditRecord).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -250,6 +259,12 @@ describe("completeMetaCapiConnect — messenger", () => {
 
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
     expect(mocks.auditRecord).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "messenger",
+      workspaceId: "ws-1",
+      integrationId: "7",
+      code: "pageNotFound",
+    })
   })
 
   test("reports datasetFailed, and stores nothing, when Meta refuses the dataset", async () => {
@@ -262,6 +277,12 @@ describe("completeMetaCapiConnect — messenger", () => {
 
     expect(mocks.auditRecord).not.toHaveBeenCalled()
     expect(mocks.loggerWarn).toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "messenger",
+      workspaceId: "ws-1",
+      integrationId: "7",
+      code: "datasetFailed",
+    })
   })
 
   test("reports notFound, and no audit entry, when the integration vanished before the write", async () => {
@@ -273,6 +294,40 @@ describe("completeMetaCapiConnect — messenger", () => {
     })
 
     expect(mocks.auditRecord).not.toHaveBeenCalled()
+    // Recordable like the bulk path; the write is scoped to the integration, so a vanished row writes nothing.
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith(
+      expect.objectContaining({ integrationId: "7", code: "notFound" }),
+    )
+  })
+
+  test("still returns the failure result when recording the failure throws", async () => {
+    mocks.connectCapiWithToken.mockRejectedValueOnce(new Error("(#200)"))
+    mocks.recordConnectFailure.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(completeMetaCapiConnect(messengerInput)).resolves.toEqual({
+      status: "error",
+      reason: "datasetFailed",
+    })
+    expect(mocks.loggerError).toHaveBeenCalled()
+  })
+
+  test("still returns success when the audit write throws", async () => {
+    mocks.auditRecord.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(completeMetaCapiConnect(messengerInput)).resolves.toEqual({
+      status: "success",
+    })
+    expect(mocks.loggerError).toHaveBeenCalled()
+  })
+
+  test("records nothing when reloading the integration fails", async () => {
+    mocks.findMessenger.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(completeMetaCapiConnect(messengerInput)).resolves.toEqual({
+      status: "error",
+      reason: "failed",
+    })
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 
   test("reports a generic failure when the code exchange throws", async () => {
@@ -285,6 +340,12 @@ describe("completeMetaCapiConnect — messenger", () => {
 
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
     expect(mocks.loggerError).toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "messenger",
+      workspaceId: "ws-1",
+      integrationId: "7",
+      code: "failed",
+    })
   })
 })
 
@@ -311,6 +372,7 @@ describe("completeMetaCapiConnect — instagram", () => {
       accessToken: "ig-page-token",
       provisionDataset: mocks.provisioner,
       validate: mocks.getDataset,
+      capiSettingsUpdatedById: "user-1",
     })
   })
 
@@ -329,6 +391,12 @@ describe("completeMetaCapiConnect — instagram", () => {
     })
 
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "instagram",
+      workspaceId: "ws-1",
+      integrationId: "9",
+      code: "accountNotFound",
+    })
   })
 
   test("refuses an Instagram Business Login integration, which has no Conversions API", async () => {

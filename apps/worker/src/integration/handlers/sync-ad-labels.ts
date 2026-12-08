@@ -1,4 +1,4 @@
-import { adsConversionService, tagService } from "@chatbotx.io/business"
+import { tagService } from "@chatbotx.io/business"
 import { channelTypes, messageTypes } from "@chatbotx.io/database/partials"
 import { tagChannelRepository } from "@chatbotx.io/database/repositories"
 import type { AdsConversionChannel } from "@chatbotx.io/database/schema"
@@ -219,20 +219,13 @@ export async function tagAdReferralOnlyContact(
       workspaceId: inbox.workspaceId,
       tagId,
       contactIds: [contactInbox.contactId],
+      // The Auto send occurrence is stored with the link.
+      occurrenceContactInboxId: contactInbox.id,
     })
     await recordAdTagChannelAssignment(props, source, tagId)
     if (linked.length === 0) {
       return
     }
-    // The evaluation enqueue never throws (`safeEnqueue`); the event goes
-    // last so its failure cannot lose a conversion for a link that exists.
-    await adsConversionService.enqueueTagAppliedEvaluationsForInbox({
-      workspaceId: inbox.workspaceId,
-      channel: source.conversionChannel,
-      inboxId: inbox.id,
-      contactInboxId: contactInbox.id,
-      tagIds: [tagId],
-    })
     await emitTagApplied(
       inbox.workspaceId,
       contactInbox.contactId,

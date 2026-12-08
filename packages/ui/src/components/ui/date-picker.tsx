@@ -406,7 +406,7 @@ const TimePeriodSelect = React.forwardRef<HTMLButtonElement, PeriodSelectorProps
 
     return (
       <div className="flex h-10 items-center">
-        <Select defaultValue={period} onValueChange={(value) => handleValueChange(value as Period)}>
+        <Select value={period} onValueChange={(value) => handleValueChange(value as Period)}>
           <SelectTrigger
             ref={ref}
             className="focus:bg-accent focus:text-accent-foreground w-[65px]"
@@ -562,7 +562,10 @@ const TimePicker = React.forwardRef<TimePickerRef, TimePickerProps>(
     const hourRef = React.useRef<HTMLInputElement>(null);
     const secondRef = React.useRef<HTMLInputElement>(null);
     const periodRef = React.useRef<HTMLButtonElement>(null);
-    const [period, setPeriod] = React.useState<Period>(date && date.getHours() >= 12 ? 'PM' : 'AM');
+    // The date is the source of truth for the half of the day; local state only
+    // remembers the choice while there is no date to carry it.
+    const [pendingPeriod, setPeriod] = React.useState<Period>('AM');
+    const period: Period = date ? (date.getHours() >= 12 ? 'PM' : 'AM') : pendingPeriod;
 
     useImperativeHandle(
       ref,
@@ -620,14 +623,7 @@ const TimePicker = React.forwardRef<TimePickerRef, TimePickerProps>(
               period={period}
               setPeriod={setPeriod}
               date={date}
-              onDateChange={(date) => {
-                onChange?.(date);
-                if (date && date?.getHours() >= 12) {
-                  setPeriod('PM');
-                } else {
-                  setPeriod('AM');
-                }
-              }}
+              onDateChange={onChange}
               ref={periodRef}
               onLeftFocus={() => secondRef?.current?.focus()}
             />

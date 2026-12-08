@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { InboxIcon } from "@/features/inboxes/components/inbox-icon"
+import { zaloPersonalSettingsPath } from "@/features/integration-zalo-personal/lib/constants"
 import { workspaceSettingsChannelsPath } from "@/lib/workspace/settings-paths"
 
 // Instagram-via-Facebook is a distinct integration internally but shares the
@@ -22,6 +23,17 @@ import { workspaceSettingsChannelsPath } from "@/lib/workspace/settings-paths"
 const toChannelType = (
   channel: TokenRefreshErrorIntegration["channel"],
 ): ChannelType => (channel === "instagramFacebook" ? "instagram" : channel)
+
+/**
+ * A Zalo personal account's error is the code of why its listener stopped:
+ * shown translated, with a button to where it is fixed (its proxy dialog for
+ * a dead proxy, else the account list to scan or reconnect).
+ */
+const ZALO_PERSONAL_ERROR_KEYS: Record<string, string> = {
+  proxy_unreachable: "zaloPersonal.lastError.proxyUnreachable",
+  session_expired: "zaloPersonal.lastError.sessionExpired",
+  session_replaced: "zaloPersonal.lastError.sessionReplaced",
+}
 
 export function TokenRefreshErrorDialog({
   errors,
@@ -62,8 +74,36 @@ export function TokenRefreshErrorDialog({
               />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{integration.name}</p>
-                <p className="text-muted-foreground">{integration.error}</p>
+                <p className="text-muted-foreground">
+                  {integration.channel === "zaloPersonal" &&
+                  ZALO_PERSONAL_ERROR_KEYS[integration.error]
+                    ? t(ZALO_PERSONAL_ERROR_KEYS[integration.error])
+                    : integration.error}
+                </p>
               </div>
+              {integration.channel === "zaloPersonal" && (
+                <Button
+                  onClick={() => {
+                    setOpen(false)
+                    router.push(
+                      zaloPersonalSettingsPath(
+                        workspaceId,
+                        integration.error === "proxy_unreachable"
+                          ? integration.id
+                          : undefined,
+                      ),
+                    )
+                  }}
+                  size="sm"
+                  variant="outline"
+                >
+                  {t(
+                    integration.error === "proxy_unreachable"
+                      ? "zaloPersonal.proxy.fix"
+                      : "zaloPersonal.scanAgain",
+                  )}
+                </Button>
+              )}
             </li>
           ))}
         </ul>

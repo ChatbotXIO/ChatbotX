@@ -7,13 +7,22 @@ export interface SendFlowDirectParams {
   flowExecutionKey?: string
   flowId: string
   metadata?: MetadataPayload
+  /** When the calling job was due (`jobScheduledAt`). */
+  scheduledAt?: Date
   workspaceId: string
 }
 
 export async function sendFlowDirect(
   params: SendFlowDirectParams,
 ): Promise<Date> {
-  const { flowExecutionKey, flowId, workspaceId, contactId, metadata } = params
+  const {
+    flowExecutionKey,
+    flowId,
+    workspaceId,
+    contactId,
+    metadata,
+    scheduledAt,
+  } = params
 
   const allContactInboxes = await contactInboxService.listByContactId({
     workspaceId,
@@ -53,7 +62,7 @@ export async function sendFlowDirect(
           conversationId: conversation,
           contactInboxId: contactInbox,
         },
-        { flowExecutionKey },
+        { flowExecutionKey, scheduledAt },
       )
     }),
   )

@@ -1,4 +1,5 @@
 import { createId } from "@chatbotx.io/utils"
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import { baseStepSchema } from "./base"
 import { stepTypes } from "./step-action"
@@ -16,7 +17,12 @@ export const whatsappCallButtonStepSchema = baseStepSchema.extend({
   stepType: z
     .literal(stepTypes.enum.whatsappCallButton)
     .describe('Step type discriminator: "whatsappCallButton".'),
-  text: z.string().trim().min(1).max(WHATSAPP_CALL_BUTTON_BODY_MAX),
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(WHATSAPP_CALL_BUTTON_BODY_MAX)
+    .describe(`Message body. ${TEXT_FORMATTING_DESCRIPTION}`),
   buttonLabel: z.string().trim().min(1).max(WHATSAPP_CALL_BUTTON_LABEL_MAX),
 })
 

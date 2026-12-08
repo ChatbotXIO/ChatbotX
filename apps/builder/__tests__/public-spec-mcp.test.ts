@@ -13,6 +13,7 @@ import {
   withMcpHitlPolicy,
 } from "@/lib/orpc/public-spec"
 import { CONNECTOR_PROFILES } from "../../mcp-server/src/oauth"
+import { parseToolsFromSpec } from "../../mcp-server/src/openapi-loader"
 import {
   CLAUDE_API_TOOLS,
   CLAUDE_EXCLUDED_TOOLS,
@@ -325,6 +326,7 @@ describe("x-mcp outbound policy", () => {
 
     expect(outboundOperationIds).toEqual([
       "ads.publishCampaign",
+      "ads.testRule",
       "appointments.book",
       "broadcasts.resend",
       "broadcasts.resume",
@@ -337,6 +339,11 @@ describe("x-mcp outbound policy", () => {
       "contacts.triggerAutoReply",
       "conversations.enableBot",
       "conversations.threadControl",
+      "conversionEvents.resend",
+      "conversionEvents.retry",
+      "conversionEvents.send",
+      "conversionEvents.startImport",
+      "conversionEvents.testImportRow",
       "coupons.issueCoupon",
       "facebookMarketingMessages.campaigns.resume",
       "facebookMarketingMessages.campaigns.send",
@@ -348,14 +355,26 @@ describe("x-mcp outbound policy", () => {
       "messages.resend",
       "messages.sendWhatsappTemplate",
       "messengerChannels.sendCapiTestEvent",
+      "metaBusinessAgent.addWebsite",
+      "metaBusinessAgent.completeFileUpload",
       "metaBusinessAgent.connectStore",
+      "metaBusinessAgent.createConnector",
+      "metaBusinessAgent.createTool",
+      "metaBusinessAgent.runToolTest",
       "metaBusinessAgent.sendTestMessage",
+      "metaBusinessAgent.setConnectorCertificate",
+      "metaBusinessAgent.setConnectorCredentials",
+      "metaBusinessAgent.updateConnector",
+      "metaBusinessAgent.updateTool",
+      "metaBusinessAgent.updateWebsite",
+      "metaCapiEvents.create",
       "miniApps.publishWhatsapp",
       "miniApps.publishWhatsappDraft",
       "miniApps.pushWhatsappDraft",
       "postFeeds.resume",
       "socialPosts.publish",
       "whatsappChannels.sendCapiTestEvent",
+      "zaloPersonal.sendFriendRequest",
     ])
   })
 })
@@ -765,5 +784,19 @@ describe("default tool set", () => {
         .map((op) => op.operationId)
         .sort(),
     ).toMatchSnapshot()
+  })
+})
+
+describe("workspace settings MCP tool", () => {
+  test("workspace_settings_update takes timeDisplayFormat as an optional enum", () => {
+    const tool = parseToolsFromSpec(publicSpec as never).find(
+      (item) => item.name === "workspace_settings_update",
+    )
+
+    expect(tool?.bodyParamNames).toContain("timeDisplayFormat")
+    expect(tool?.inputSchema.properties.timeDisplayFormat).toMatchObject({
+      enum: ["24-hour", "12-hour"],
+    })
+    expect(tool?.inputSchema.required ?? []).not.toContain("timeDisplayFormat")
   })
 })

@@ -30,7 +30,7 @@ export const listPaymentProvidersResponse = z.object({
   stripeAvailable: z
     .boolean()
     .describe(
-      "Whether this platform has Stripe Connect set up. Connecting Stripe with a secret key (`paymentProviders.connectStripeKey`) works either way.",
+      "Whether this platform offers Stripe Connect: set up with a live key of a Stripe account Stripe has verified (a test key or an unverified account reads false). Connecting Stripe with a secret key (`paymentProviders.connectStripeKey`) works either way.",
     ),
 })
 

@@ -1,4 +1,5 @@
 import type { DatabaseClient } from "@chatbotx.io/database/client"
+import type { MetaCapiConnectionMethod } from "@chatbotx.io/database/partials"
 import type { EncryptedData } from "@chatbotx.io/encryption"
 import type {
   CapiConnectChannel,
@@ -46,14 +47,13 @@ type CapiTestEventCodeUpdate = WorkspaceIntegrationRef & {
 type CapiCustomConnect = WorkspaceIntegrationRef & {
   datasetId: string
   capiAccessToken: EncryptedData
+  /** The member who connected it; null for a token caller. */
+  capiSettingsUpdatedById: string | null
+  capiConnectionMethod: MetaCapiConnectionMethod
 }
 
 type CapiDisconnect = WorkspaceIntegrationRef & {
   capiDisconnectedAt: Date
-}
-
-type CapiAccessTokenUpdate = WorkspaceIntegrationRef & {
-  capiAccessToken: EncryptedData
 }
 
 /**
@@ -130,13 +130,9 @@ export interface CapiSendAdapter<
  * A channel outside `CapiConnectChannel` cannot be passed to methods typed
  * against it (a compile error, not a runtime throw).
  */
-export interface CapiConnectAdapter<
+interface CapiConnectAdapter<
   TChannel extends CapiConnectChannel = CapiConnectChannel,
 > {
-  clearCapiAccessToken(
-    input: WorkspaceIntegrationRef,
-    tx?: DatabaseClient,
-  ): Promise<MetaConversionsIntegrationByChannel[TChannel] | null>
   clearCapiDisconnectedAt(
     input: WorkspaceIntegrationRef,
     tx?: DatabaseClient,
@@ -147,10 +143,6 @@ export interface CapiConnectAdapter<
   ): Promise<MetaConversionsIntegrationByChannel[TChannel] | null>
   setCapiDisconnectedAt(
     input: CapiDisconnect,
-    tx?: DatabaseClient,
-  ): Promise<MetaConversionsIntegrationByChannel[TChannel] | null>
-  updateCapiAccessToken(
-    input: CapiAccessTokenUpdate,
     tx?: DatabaseClient,
   ): Promise<MetaConversionsIntegrationByChannel[TChannel] | null>
 }

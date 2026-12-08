@@ -55,7 +55,8 @@ export const createFolderStore = (props: Partial<FolderState>) =>
     getAllFolders: async () => {
       const { workspaceId, folderType, loading } = get()
 
-      if (loading || !workspaceId) {
+      // No folder type is set yet: there is nothing to list (the route needs one).
+      if (loading || !workspaceId || !folderType) {
         return
       }
 
@@ -63,7 +64,7 @@ export const createFolderStore = (props: Partial<FolderState>) =>
       try {
         const { data } = await client.foldersAPI.listFoldersAuthenticatedAPI({
           workspaceId,
-          folderType: folderType ?? "",
+          folderType,
         })
 
         set({ folders: data })

@@ -729,6 +729,26 @@ describe("previewUpcoming", () => {
     expect(preview.timezone).toBe("Asia/Ho_Chi_Minh")
     expect(preview.weekStartsOn).toBe("monday")
   })
+
+  test("preserves the Atikokan ID and UTC-05:00 across the DST transition", () => {
+    const preview = service.previewUpcoming({
+      rule: {
+        ...rule,
+        startsOn: "2027-03-13",
+        timeOfDay: "09:30",
+        timezone: "America/Atikokan",
+      },
+      count: 3,
+      now: new Date("2027-03-13T00:00:00.000Z"),
+    })
+
+    expect(preview.timezone).toBe("America/Atikokan")
+    expect(preview.upcomingRuns).toEqual([
+      "2027-03-13T14:30:00.000Z",
+      "2027-03-14T14:30:00.000Z",
+      "2027-03-15T14:30:00.000Z",
+    ])
+  })
 })
 
 describe("run groups", () => {

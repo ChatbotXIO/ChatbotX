@@ -13,7 +13,7 @@ const {
   insertValues,
   insertReturning,
   updateReturning,
-  mockPruneFilter,
+  mockRestrictedFields,
   mockDispatchAuditRecord,
 } = vi.hoisted(() => ({
   mockFindCapability: vi.fn(),
@@ -23,7 +23,7 @@ const {
   insertValues: vi.fn(),
   insertReturning: vi.fn(),
   updateReturning: vi.fn(),
-  mockPruneFilter: vi.fn((filter: unknown) => filter),
+  mockRestrictedFields: vi.fn(() => false),
   mockDispatchAuditRecord: vi.fn().mockResolvedValue(undefined),
 }))
 
@@ -180,7 +180,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 vi.mock("@chatbotx.io/database/queries", () => ({
   buildContactInboxContactFilterSQL: vi.fn(),
   contactInboxInteractedWithin24hSQL: vi.fn(),
-  pruneEmailPhoneFilterConditions: mockPruneFilter,
+  pruneEmailPhoneFilterConditions: vi.fn(),
+  usesRestrictedFields: mockRestrictedFields,
 }))
 
 vi.mock("@chatbotx.io/database/utils", () => ({
@@ -227,7 +228,8 @@ vi.mock("../src/template/uninstall-references", () => ({
 }))
 
 vi.mock("@chatbotx.io/flow-config", () => ({
-  BUTTON_LABEL_MAX: 20,
+  BUTTON_LABEL_MAX: 64,
+  COMMON_BUTTON_LABEL_MAX: 20,
   findTemplateStartStep: vi.fn(),
   stepTypes: {
     enum: {
@@ -352,7 +354,7 @@ describe("broadcastService.create — validation branches", () => {
     vi.mocked(
       broadcastPlanPolicyService.resolveSendRateOverride,
     ).mockReturnValue({ sendRatePerMinute: 60 })
-    mockPruneFilter.mockImplementation((filter: unknown) => filter)
+    mockRestrictedFields.mockReset().mockReturnValue(false)
     insertReturning.mockResolvedValue([{ id: "broadcast-1" }])
   })
 
@@ -598,7 +600,6 @@ describe("broadcastService.create — validation branches", () => {
     })
     findFirstFlow.mockResolvedValue({ id: "flow-1", name: "My Flow" })
     findFirstIntegrationMessenger.mockResolvedValue({ id: "integration-1" })
-    mockPruneFilter.mockReturnValue({ pruned: true })
 
     const schedulesAt = new Date("2026-01-01T10:30:45.123Z")
 
@@ -620,7 +621,7 @@ describe("broadcastService.create — validation branches", () => {
         workspaceId: WS,
         // startOfMinute(...) — seconds/ms zeroed
         schedulesAt: new Date("2026-01-01T10:30:00.000Z"),
-        contactFilter: { pruned: true },
+        contactFilter: { raw: true },
         // A flow send (no `templateId`) never stores stray `templateData` —
         // `buildStoredTemplateData` only attaches params to a template send,
         // so leftover template params from switching template -> flow do not
@@ -665,26 +666,27 @@ describe("broadcastService.create — validation branches", () => {
     )
   })
 
-  test("pruneEmailPhoneFilterConditions is applied to contactFilter", async () => {
+  test("refuses a contactFilter the caller may not view, inserting nothing", async () => {
     mockFindCapability.mockReturnValue({
       subactions: ["sendMessage"],
       supportsTemplateBroadcast: false,
     })
     findFirstFlow.mockResolvedValue({ id: "flow-1", name: "My Flow" })
-    mockPruneFilter.mockReturnValue({ pruned: "yes" })
+    mockRestrictedFields.mockReturnValue(true)
 
-    await broadcastService.create({
-      ...baseInput,
-      contactFilter: { raw: "criteria" } as never,
-    } as never)
+    await expect(
+      broadcastService.create({
+        ...baseInput,
+        canViewEmailAndPhone: false,
+        contactFilter: { raw: "criteria" } as never,
+      } as never),
+    ).rejects.toMatchObject({ code: "broadcastRestrictedFilter" })
 
-    expect(mockPruneFilter).toHaveBeenCalledWith(
+    expect(mockRestrictedFields).toHaveBeenCalledWith(
       { raw: "criteria" },
-      true, // canViewEmailAndPhone from baseInput
+      false,
     )
-    expect(insertValues).toHaveBeenCalledWith(
-      expect.objectContaining({ contactFilter: { pruned: "yes" } }),
-    )
+    expect(insertValues).not.toHaveBeenCalled()
   })
 
   test("keeps a known non-Messenger activation on today's zero-read path", async () => {

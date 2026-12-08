@@ -25,7 +25,7 @@ import { auth } from "./auth"
 // `@chatbotx.io/auth/server`), so the session-derived user never carries it.
 export type SessionUser = Omit<
   UserModel,
-  "tenantId" | "deletionRequestedAt" | "scheduledDeletionAt"
+  "tenantId" | "deletionRequestedAt" | "scheduledDeletionAt" | "billingClosedAt"
 >
 
 export const getCurrentUserId = async (): Promise<string | null> => {

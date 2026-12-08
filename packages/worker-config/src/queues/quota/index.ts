@@ -29,6 +29,14 @@ export const QuotaJobAction = {
   // Cross-repo contract: the enterprise admin produces this after a plan edit
   // and the private quota-worker synchronizes feature-only quota columns.
   syncPlanFeatureFlags: "syncPlanFeatureFlags",
+  // Cross-repo contract: the OSS app produces this when a user asks for account
+  // deletion (and again on each purge attempt until it is done). The private
+  // quota-worker cancels the user's subscription immediately, without refund.
+  // It stamps `User.billingClosedAt` (which the cloud purge waits for) only on
+  // a job with `purgeDue: true`, sent by the purge gate once the purge is due,
+  // so a subscription created during the grace period is canceled too. The
+  // request-time job cancels only. Enqueued with jobId `closeBilling-<userId>`.
+  closeBillingForDeletedUser: "closeBillingForDeletedUser",
 } as const
 
 export type QuotaJobPublishEntitlements = {
@@ -51,11 +59,19 @@ export type QuotaJobSyncPlanFeatureFlags = {
   data: { planId: string }
 }
 
+export type QuotaJobCloseBillingForDeletedUser = {
+  type: typeof QuotaJobAction.closeBillingForDeletedUser
+  // Set only by the purge gate. The gate postpones `scheduledDeletionAt`
+  // right after enqueuing, so the worker must not infer "due" from it.
+  data: { userId: string; purgeDue?: boolean }
+}
+
 export type QuotaJobData =
   | QuotaJobPublishEntitlements
   | QuotaJobBackfillDefaultPlan
   | QuotaJobBackfillTenantDefaultPlan
   | QuotaJobSyncPlanFeatureFlags
+  | QuotaJobCloseBillingForDeletedUser
 
 export const quotaQueue = isNoRedisEnv()
   ? fakeQueue

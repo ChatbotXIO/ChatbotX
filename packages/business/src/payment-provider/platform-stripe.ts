@@ -12,7 +12,10 @@ import {
   stripePlatformAccountInUseException,
   toPaymentProviderException,
 } from "./errors"
-import { stripeConnectWebhookPath } from "./service"
+import {
+  invalidateStripePlatformVerified,
+  stripeConnectWebhookPath,
+} from "./service"
 
 /**
  * Saves the platform's (or a reseller's) Stripe settings. The Connect
@@ -108,6 +111,8 @@ export const savePlatformStripe = async (input: {
   if (!saved) {
     throw new Error("Failed to save the Stripe settings")
   }
+  // The key may now be of another account, or live instead of test.
+  await invalidateStripePlatformVerified(saved.id)
   let webhook: { endpointId: string; secret: string }
   try {
     webhook = await ensureStripeConnectWebhook({
@@ -160,6 +165,9 @@ export const removePlatformStripe = async (input: {
     userId: input.userId,
     type: "stripe",
   })
+  if (existing) {
+    await invalidateStripePlatformVerified(existing.id)
+  }
   if (existing?.config.connectWebhookEndpointId) {
     await removeWebhookQuietly(
       existing.config.secretKey,

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 import { act } from "react"
@@ -10,6 +11,7 @@ import {
   dedupeByRowKey,
 } from "@/features/contacts/components/contact-touchpoints-list"
 import type { ContactTouchpointResource } from "@/features/contacts/schema/touchpoint"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 const listTouchpoints = vi.hoisted(() => vi.fn())
 
@@ -18,7 +20,13 @@ vi.mock("next-intl", () => {
     params ? `${key}:${JSON.stringify(params)}` : key
   return {
     useTranslations: () => Object.assign(translate, { has: () => true }),
-    useFormatter: () => ({ dateTime: () => "Oct 20, 2026, 8:00 AM" }),
+    useLocale: () => "en",
+    useFormatter: () => ({
+      dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+        new Intl.DateTimeFormat("en", { timeZone: "UTC", ...options }).format(
+          value,
+        ),
+    }),
   }
 })
 
@@ -111,12 +119,16 @@ describe("ContactTouchpointsList", () => {
     container.remove()
   })
 
-  const renderList = async () => {
+  const renderList = async (
+    timeDisplayFormat: TimeDisplayFormat = "24-hour",
+  ) => {
     act(() => {
       root.render(
-        <QueryClientProvider client={queryClient}>
-          <ContactTouchpointsList contactId="c-1" workspaceId="ws-1" />
-        </QueryClientProvider>,
+        <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
+          <QueryClientProvider client={queryClient}>
+            <ContactTouchpointsList contactId="c-1" workspaceId="ws-1" />
+          </QueryClientProvider>
+        </WorkspaceDisplaySettingsProvider>,
       )
     })
     await vi.waitFor(() => expect(listTouchpoints).toHaveBeenCalled())
@@ -130,6 +142,29 @@ describe("ContactTouchpointsList", () => {
     expect(listTouchpoints).toHaveBeenCalledWith(
       { workspaceId: "ws-1", contactId: "c-1", perPage: 20 },
       expect.anything(),
+    )
+  })
+
+  test.each([
+    ["24-hour", "08:00"],
+    ["12-hour", "8:00 AM"],
+  ] as const)("shows the time in the workspace %s format", async (timeDisplayFormat, time) => {
+    listTouchpoints.mockResolvedValue({
+      data: [
+        touchpoint({
+          kind: "refLink",
+          details: { linkType: "qrCode", visits: 2 },
+        }),
+      ],
+      nextCursor: null,
+    })
+
+    await renderList(timeDisplayFormat)
+
+    await vi.waitFor(() =>
+      expect(container.textContent?.replaceAll("\u202f", " ")).toContain(
+        `Oct 20, 2026, ${time}`,
+      ),
     )
   })
 

@@ -21,6 +21,7 @@ export const channelTypes = z.enum([
   "messenger",
   "whatsapp",
   "zalo",
+  "zaloPersonal",
   "smtp",
   "telegram",
   "instagram",
@@ -28,6 +29,7 @@ export const channelTypes = z.enum([
   "tiktok",
   "line",
   "api",
+  "voice",
 ])
 
 export type ChannelType = z.infer<typeof channelTypes>
@@ -175,6 +177,14 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     order: 7,
     callable: false,
   },
+  // A personal Zalo account connected by QR scan; sits right after Zalo OA.
+  zaloPersonal: {
+    creatable: true,
+    manageable: true,
+    requiresCredential: false,
+    order: 8.5,
+    callable: false,
+  },
   webchat: {
     creatable: true,
     manageable: true,
@@ -196,6 +206,13 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     order: 11,
     callable: false,
   },
+  voice: {
+    creatable: true,
+    manageable: true,
+    requiresCredential: false,
+    order: 12,
+    callable: false,
+  },
   // Not a real connectable channel — the fallback icon/label for unknown
   // channel strings (see `InboxIcon`'s `isChannelType` guard). Never offered
   // for creation and never given its own settings row.
@@ -203,7 +220,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     creatable: false,
     manageable: false,
     requiresCredential: false,
-    order: 12,
+    order: 13,
     callable: false,
   },
 }
@@ -249,7 +266,14 @@ export const CALL_CAPABLE_CHANNELS: ChannelType[] = channelTypes.options
  * this list can never drift, and `@chatbotx.io/business` needs the same list
  * without adding a database dependency.
  */
-export const coexistChannels = z.enum(["whatsapp", "messenger", "instagram"])
+export const coexistChannels = z.enum([
+  "whatsapp",
+  "messenger",
+  "instagram",
+  // Not Meta coexistence: a personal Zalo account's old 1:1 chats, pulled by
+  // the account's listener (docs/zalo-personal.md, "Old message sync").
+  "zaloPersonal",
+])
 
 export type CoexistChannel = z.infer<typeof coexistChannels>
 

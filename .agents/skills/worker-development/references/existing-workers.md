@@ -14,12 +14,13 @@
 | notification | `notification` | `src/notification/worker.ts` |
 | low | `low` | `src/low/worker.ts` |
 | marketing-message | `marketingMessage` | `src/marketing-message/worker.ts` |
+| zalo-personal | — (`low`) | No queue or entry of its own: code in `src/zalo-personal/`, registered by `low/worker.ts` like `leaderboard/`. QR logins are `low` jobs (`LowJobAction.zaloPersonalQrLogin`, capped per process by `ZALO_PERSONAL_QR_CONCURRENCY`); `startZaloPersonal` starts the listener supervisor (one socket per account under a Redis lease; see `docs/zalo-personal.md`) |
 | events | event-bus (not BullMQ) | `src/events/worker.ts` — `startWorker([...listeners])` from `@chatbotx.io/event-bus/worker` |
 
 `queueNames` (`packages/worker-config/src/lib/types.ts:3`) also declares `broadcast` and
 `quota`, which have queues but no dedicated worker entry — their jobs are consumed by the
 workers above. Some queues get their own `Worker` (own concurrency) hosted inside an existing
-process: `profileSnapshot`, `leaderboard`, `contactInfoCapture` and `postPublish` (composed-post publishing) in `src/low/worker.ts`, and `template` (template
+process: `profileSnapshot`, `leaderboard`, `contactInfoCapture`, `postPublish` (composed-post publishing), `zaloPersonal` (QR logins, plus the Zalo listener supervisor) and `temporaryFileDelivery` (staged `TemporaryFile`s delivered to a destination, today Meta Business Agent knowledge files; a new destination is registered in `src/temporary-file/destinations.ts`; `TEMPORARY_FILE_DELIVERY_CONCURRENCY`, global limiter `TEMPORARY_FILE_DELIVERY_MAX_PER_MINUTE`) in `src/low/worker.ts`, and `template` (template
 install, sync, uninstall and fan-out) and `channelPostExport` (the "read from channel" comment exports of posts, concurrency `CHANNEL_POST_EXPORT_WORKER_CONCURRENCY`) in `src/default/worker.ts`. Marketing Messages
 campaign steps have their own `marketingMessage` worker, while schedule crons enqueue them.
 Check `apps/worker/tsdown.config.ts` for the authoritative entry list.

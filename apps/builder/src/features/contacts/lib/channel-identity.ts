@@ -1,70 +1,45 @@
 import { type ChannelType, channelTypes } from "@chatbotx.io/database/partials"
 import { isSourceUserIdKeyedIdentity } from "@chatbotx.io/sdk"
+import {
+  CHANNEL_CONTACT_IDENTITIES,
+  type ContactIdentityLabelKey,
+} from "@chatbotx.io/utils/contact-identifier"
 import type { ContactInboxResource } from "../../contact-inboxes/schema/resource"
+
+type SourceIdentityConfig = {
+  labelKey: ContactIdentityLabelKey | "fields.channelIdentity.channelId"
+  hideWhenSourceUserIdKeyed: boolean
+}
+
+/** `omnichannel` never owns a ContactInbox, so it only gets the generic label. */
+const GENERIC_SOURCE_IDENTITY: SourceIdentityConfig = {
+  labelKey: "fields.channelIdentity.channelId",
+  hideWhenSourceUserIdKeyed: false,
+}
 
 /**
  * Label for `ContactInbox.sourceId`, in each platform's own term for the id
- * it keys the contact by. WhatsApp's sourceId is the phone-based `wa_id`; its
- * BSUID lives in `sourceUserId`. Threads keys by the lowercased handle, and
- * `api` by the caller's own id. `omnichannel` never owns a ContactInbox, so it
- * only gets the generic label.
+ * it keys the contact by, from the channel identity registry. WhatsApp's
+ * sourceId is the phone-based `wa_id`; its BSUID lives in `sourceUserId`.
  */
-export const sourceIdentityConfigByChannel = {
-  [channelTypes.enum.messenger]: {
-    labelKey: "fields.channelIdentity.psid",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.instagram]: {
-    labelKey: "fields.channelIdentity.igsid",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.whatsapp]: {
-    labelKey: "fields.channelIdentity.whatsappId",
-    hideWhenSourceUserIdKeyed: true,
-  },
-  [channelTypes.enum.zalo]: {
-    labelKey: "fields.channelIdentity.zaloUserId",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.line]: {
-    labelKey: "fields.channelIdentity.lineUserId",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.telegram]: {
-    labelKey: "fields.channelIdentity.telegramChatId",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.tiktok]: {
-    labelKey: "fields.channelIdentity.tiktokUserId",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.threads]: {
-    labelKey: "fields.channelIdentity.threadsUsername",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.webchat]: {
-    labelKey: "fields.channelIdentity.webchatGuestId",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.api]: {
-    labelKey: "fields.channelIdentity.externalId",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.smtp]: {
-    labelKey: "fields.email.label",
-    hideWhenSourceUserIdKeyed: false,
-  },
-  [channelTypes.enum.omnichannel]: {
-    labelKey: "fields.channelIdentity.channelId",
-    hideWhenSourceUserIdKeyed: false,
-  },
-} as const satisfies Record<
+export const sourceIdentityConfigByChannel: Record<
   ChannelType,
-  { labelKey: string; hideWhenSourceUserIdKeyed: boolean }
->
+  SourceIdentityConfig
+> = Object.fromEntries(
+  channelTypes.options.map((channel) => {
+    const identity = CHANNEL_CONTACT_IDENTITIES[channel].sourceId
+    const config: SourceIdentityConfig = identity
+      ? {
+          labelKey: identity.labelKey,
+          hideWhenSourceUserIdKeyed:
+            identity.excludesSourceUserIdKeyedRows === true,
+        }
+      : GENERIC_SOURCE_IDENTITY
+    return [channel, config]
+  }),
+) as Record<ChannelType, SourceIdentityConfig>
 
-export type SourceIdLabelKey =
-  (typeof sourceIdentityConfigByChannel)[keyof typeof sourceIdentityConfigByChannel]["labelKey"]
+export type SourceIdLabelKey = SourceIdentityConfig["labelKey"]
 
 /**
  * The channel-side id row for the contact panel, or null when there is

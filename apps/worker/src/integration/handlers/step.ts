@@ -115,6 +115,8 @@ import {
   stepUnarchiveConversation,
   stepUnassignConversation,
   stepUnfollowConversation,
+  stepVoiceHangUp,
+  stepVoiceTransferCall,
 } from "./step-handlers"
 import {
   countCharacters,
@@ -125,6 +127,10 @@ import {
   handleExecuteJavascript,
 } from "./tool-handler"
 import { handleTriggerN8nStep } from "./trigger-n8n-handler"
+import {
+  zaloPersonalFindUser,
+  zaloPersonalFriendRequest,
+} from "./zalo-personal-steps"
 
 /**
  * The delivery statuses of a template step whose button does anything when the
@@ -168,6 +174,7 @@ export async function sendFlowMessage(
     sentByUserId,
     commentAnchor,
     appointmentId,
+    precedesStepQuestion,
   } = props
   const statusBranches = connectedStatusBranches(step, flowVersion)
   await enqueueFlowStepMessage({
@@ -186,6 +193,7 @@ export async function sendFlowMessage(
     commentAnchor,
     appointmentId,
     ...(statusBranches.length > 0 && { statusBranches }),
+    ...(precedesStepQuestion ? { precedesStepQuestion: true } : {}),
   })
 }
 
@@ -600,8 +608,12 @@ export const flowStepHandlers: Record<
     setMessengerUserPersistentMenu,
   [stepTypes.enum.enableMessengerComposer]: enableMessengerComposer,
   [stepTypes.enum.disableMessengerComposer]: disableMessengerComposer,
+  [stepTypes.enum.voiceHangUp]: stepVoiceHangUp,
+  [stepTypes.enum.voiceTransferCall]: stepVoiceTransferCall,
   [stepTypes.enum.setMessengerPersona]: setMessengerPersona,
   [stepTypes.enum.updateMessengerContactData]: updateMessengerContactData,
   [stepTypes.enum.findPlacesNearMe]: (props) =>
     findPlacesNearMe(props, sendFlowMessage),
+  [stepTypes.enum.zaloPersonalFindUser]: zaloPersonalFindUser,
+  [stepTypes.enum.zaloPersonalFriendRequest]: zaloPersonalFriendRequest,
 }

@@ -36,6 +36,10 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listTenantSuspendedWithoutConnectionByOwner:
       mocks.listTenantSuspendedWithoutConnectionByOwner,
   },
+  tenantRepository: {
+    setStatusByOwner: async () => (await mocks.returning())[0]?.id,
+    activateByOwnerUnlessDeleting: async () => (await mocks.returning())[0]?.id,
+  },
 }))
 
 vi.mock("@chatbotx.io/database/schema", () => ({

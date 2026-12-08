@@ -1,6 +1,5 @@
 "use client"
 
-import type { ExternalAgentConnectorErrorCode } from "@chatbotx.io/database/partials"
 import { Alert, AlertDescription } from "@chatbotx.io/ui/components/ui/alert"
 import { useMutation } from "@tanstack/react-query"
 import { CheckIcon, TriangleAlertIcon, XIcon } from "lucide-react"
@@ -11,6 +10,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 import { orpc } from "@/lib/orpc/query"
 import { useInvalidateMetaBusinessAgent } from "../hooks/use-invalidate-meta-business-agent"
 import { useMetaBusinessAgentErrorMessage } from "../lib/error-message"
+import { CONNECT_FAILURE_KEYS } from "../lib/store-connection"
 
 type StoreDialogProps = {
   open: boolean
@@ -18,16 +18,6 @@ type StoreDialogProps = {
   workspaceId: string
   inboxId: string
 }
-
-const CONNECT_FAILURE_KEYS = {
-  invalidAppUrl: "metaBusinessAgent.storeConnection.errors.invalidAppUrl",
-  nameTaken: "metaBusinessAgent.storeConnection.errors.nameTaken",
-  providerRejected: "metaBusinessAgent.storeConnection.errors.providerRejected",
-  providerUnavailable:
-    "metaBusinessAgent.storeConnection.errors.providerUnavailable",
-  smokeTestFailed: "metaBusinessAgent.storeConnection.errors.smokeTestFailed",
-  toolSetupFailed: "metaBusinessAgent.storeConnection.errors.toolSetupFailed",
-} as const satisfies Record<ExternalAgentConnectorErrorCode, string>
 
 const ReadableItem = ({
   icon,

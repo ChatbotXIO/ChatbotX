@@ -99,7 +99,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 vi.mock("@chatbotx.io/database/queries", () => ({
   buildContactInboxContactFilterSQL: vi.fn(),
   contactInboxInteractedWithin24hSQL: vi.fn(),
-  pruneEmailPhoneFilterConditions: vi.fn((filter: unknown) => filter),
+  pruneEmailPhoneFilterConditions: vi.fn(),
+  usesRestrictedFields: vi.fn(() => false),
 }))
 
 vi.mock("@chatbotx.io/database/utils", () => ({
@@ -146,7 +147,8 @@ vi.mock("../src/template/uninstall-references", () => ({
 }))
 
 vi.mock("@chatbotx.io/flow-config", () => ({
-  BUTTON_LABEL_MAX: 20,
+  BUTTON_LABEL_MAX: 64,
+  COMMON_BUTTON_LABEL_MAX: 20,
   findTemplateStartStep: vi.fn(),
   stepTypes: {
     enum: {
@@ -222,9 +224,7 @@ vi.mock("../src/broadcast/plan-policy.service", () => ({
   },
 }))
 
-const { pruneEmailPhoneFilterConditions } = await import(
-  "@chatbotx.io/database/queries"
-)
+const { usesRestrictedFields } = await import("@chatbotx.io/database/queries")
 const { broadcastPlanPolicyService } = await import(
   "../src/broadcast/plan-policy.service"
 )
@@ -258,7 +258,7 @@ const restrictedContext = {
   planName: "Trial",
 }
 
-describe("broadcastService.resendWithPruning", () => {
+describe("broadcastService.resend", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(broadcastPlanPolicyService.appliesToChannel).mockImplementation(
@@ -303,7 +303,7 @@ describe("broadcastService.resendWithPruning", () => {
       contactFilter: { operator: "and", conditions: [] },
     })
 
-    const result = await broadcastService.resendWithPruning({
+    const result = await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -326,7 +326,7 @@ describe("broadcastService.resendWithPruning", () => {
       contactFilter: null,
     })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -343,7 +343,7 @@ describe("broadcastService.resendWithPruning", () => {
       contactFilter: { unexpected: true },
     })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -362,7 +362,7 @@ describe("broadcastService.resendWithPruning", () => {
   ])("drops the persisted contactFilter when it has %s", async (_label, contactFilter) => {
     mockFindOrFail.mockResolvedValue({ ...sourceBroadcast, contactFilter })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -384,7 +384,7 @@ describe("broadcastService.resendWithPruning", () => {
     }
     mockFindOrFail.mockResolvedValue({ ...sourceBroadcast, contactFilter })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -433,7 +433,7 @@ describe("broadcastService.resendWithPruning", () => {
   "drops the persisted contactFilter when %s", async (_label, contactFilter) => {
     mockFindOrFail.mockResolvedValue({ ...sourceBroadcast, contactFilter })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -450,7 +450,7 @@ describe("broadcastService.resendWithPruning", () => {
       contactFilter: { operator: "or", conditions: [] },
     })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -463,30 +463,27 @@ describe("broadcastService.resendWithPruning", () => {
     )
   })
 
-  test("prunes email/phone conditions when the caller may not view them", async () => {
-    const persisted = { operator: "and", conditions: [{ field: "email" }] }
-    const pruned = { operator: "and", conditions: [] }
-    vi.mocked(pruneEmailPhoneFilterConditions).mockReturnValueOnce(
-      pruned as never,
-    )
+  test("refuses to resend a filter the caller may not view, inserting nothing", async () => {
+    const persisted = {
+      operator: "and",
+      conditions: [{ field: "whatsappId", operator: "in", value: ["x"] }],
+    }
+    vi.mocked(usesRestrictedFields).mockReturnValueOnce(true)
     mockFindOrFail.mockResolvedValue({
       ...sourceBroadcast,
       contactFilter: persisted,
     })
 
-    await broadcastService.resendWithPruning({
-      workspaceId: WS,
-      id: SOURCE_ID,
-      canViewEmailAndPhone: false,
-    })
+    await expect(
+      broadcastService.resend({
+        workspaceId: WS,
+        id: SOURCE_ID,
+        canViewEmailAndPhone: false,
+      }),
+    ).rejects.toMatchObject({ code: "broadcastRestrictedFilter" })
 
-    expect(pruneEmailPhoneFilterConditions).toHaveBeenCalledWith(
-      persisted,
-      false,
-    )
-    expect(mockTxInsertValues).toHaveBeenCalledWith(
-      expect.objectContaining({ contactFilter: pruned }),
-    )
+    expect(usesRestrictedFields).toHaveBeenCalledWith(persisted, false)
+    expect(mockTxInsertValues).not.toHaveBeenCalled()
   })
 
   test("a repeating broadcast's template cannot be resent, whatever its status", async () => {
@@ -498,7 +495,7 @@ describe("broadcastService.resendWithPruning", () => {
     })
 
     await expect(
-      broadcastService.resendWithPruning({
+      broadcastService.resend({
         workspaceId: WS,
         id: SOURCE_ID,
         canViewEmailAndPhone: true,
@@ -510,7 +507,7 @@ describe("broadcastService.resendWithPruning", () => {
     mockFindOrFail.mockResolvedValue({ ...sourceBroadcast, status: "draft" })
 
     await expect(
-      broadcastService.resendWithPruning({
+      broadcastService.resend({
         workspaceId: WS,
         id: SOURCE_ID,
         canViewEmailAndPhone: true,
@@ -526,7 +523,7 @@ describe("broadcastService.resendWithPruning", () => {
   test("clones a 'sent' broadcast as a new scheduled-now broadcast, appending (Resend) to the name", async () => {
     mockFindOrFail.mockResolvedValue(sourceBroadcast)
 
-    const result = await broadcastService.resendWithPruning({
+    const result = await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -569,7 +566,7 @@ describe("broadcastService.resendWithPruning", () => {
       sendRatePerMinute: 300,
     })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -588,7 +585,7 @@ describe("broadcastService.resendWithPruning", () => {
     mockFindOrFail.mockResolvedValue({ ...sourceBroadcast, status: "failed" })
 
     await expect(
-      broadcastService.resendWithPruning({
+      broadcastService.resend({
         workspaceId: WS,
         id: SOURCE_ID,
         canViewEmailAndPhone: true,
@@ -608,7 +605,7 @@ describe("broadcastService.resendWithPruning", () => {
       sendRatePerMinute: null,
     })
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,
@@ -637,7 +634,7 @@ describe("broadcastService.resendWithPruning", () => {
     })
 
     await expect(
-      broadcastService.resendWithPruning({
+      broadcastService.resend({
         workspaceId: WS,
         id: SOURCE_ID,
         canViewEmailAndPhone: true,
@@ -661,7 +658,7 @@ describe("broadcastService.resendWithPruning", () => {
     ).mockRejectedValue(new Error("active slot limited"))
 
     await expect(
-      broadcastService.resendWithPruning({
+      broadcastService.resend({
         workspaceId: WS,
         id: SOURCE_ID,
         canViewEmailAndPhone: true,
@@ -681,7 +678,7 @@ describe("broadcastService.resendWithPruning", () => {
       restrictedContext,
     )
 
-    await broadcastService.resendWithPruning({
+    await broadcastService.resend({
       workspaceId: WS,
       id: SOURCE_ID,
       canViewEmailAndPhone: true,

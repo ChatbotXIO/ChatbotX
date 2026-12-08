@@ -49,12 +49,12 @@ const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("broadcasts")
 // a superAdmin, so it is not subject to the member-level email/phone field
 // permission the builder UI derives per-session — every public create/edit
 // route treats the caller as fully privileged (`TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE`,
-// shared with the Posts API) rather than silently pruning the audience filter
-// it was given.
+// shared with the Posts API) rather than refusing the audience filter it was
+// given.
 //
-// That flag governs *write-side filter-condition pruning only*
-// (`pruneEmailPhoneFilterConditions`, applied in `create`/`updateDraft`/
-// `resendWithPruning`/`cloneBroadcast`). Reads are unaffected by it: `get`/
+// That flag governs *the write-side restricted-condition refusal only*
+// (`usesRestrictedFields` → BroadcastRestrictedFilterException,
+// applied in `create`/`updateDraft`/`resend`/`cloneBroadcast`). Reads are unaffected by it: `get`/
 // `list`, and in particular `getAudience` below, already return full
 // contact PII (email, phone, gender) for any `broadcasts`-scoped token —
 // including a
@@ -490,7 +490,7 @@ export const broadcastsPublicRouter = {
     .errors(possibleErrorsOnActivatingBroadcast)
     .handler(
       async ({ context, input }) =>
-        await broadcastService.resendWithPruning({
+        await broadcastService.resend({
           workspaceId: context.workspace.id,
           id: input.id,
           canViewEmailAndPhone: TOKEN_CALLER_CAN_VIEW_EMAIL_AND_PHONE,

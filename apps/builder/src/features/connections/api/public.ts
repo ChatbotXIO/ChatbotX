@@ -32,6 +32,7 @@ import {
   assertTokenScopeForProvider,
   resolveListKind,
 } from "../lib/connection-scope"
+import { resolveConnectActor } from "../lib/resolve-connect-actor"
 import {
   listConnectionProviderResources,
   toConnectionResource,
@@ -175,7 +176,7 @@ export const connectionsPublicRouter = {
         config: input.config,
         redirectUrl: input.redirectUrl,
         ownerId,
-        actor: { actorTokenId: context.apiToken.id },
+        actor: resolveConnectActor(context),
       })
       return toConnectEnvelope(result)
     }),
@@ -202,7 +203,7 @@ export const connectionsPublicRouter = {
         workspaceId: context.workspace.id,
         redirectUrl: input.redirectUrl,
         ownerId,
-        actor: { actorTokenId: context.apiToken.id },
+        actor: resolveConnectActor(context),
       })
       return toConnectEnvelope({ connection: null, session })
     }),

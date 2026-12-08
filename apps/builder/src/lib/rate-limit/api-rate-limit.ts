@@ -31,13 +31,21 @@ export type ApiRateLimitScope =
   | "ai-file-search-rate-limit"
   | "ai-file-reindex-rate-limit"
   | "ai-file-create-url-rate-limit"
+  | "zalo-personal-proxy-test-rate-limit"
   | "mcp-client-registration"
+  | "account-token-rate-limit"
+  | "connect-link-landing-rate-limit"
+  | "connect-link-start-rate-limit"
+  | "connect-link-select-rate-limit"
   | "mobile-user-rate-limit"
   | "mobile-token-password-ip-rate-limit"
   | "mobile-token-password-account-rate-limit"
   | "external-agent-preauth"
   | "external-agent"
   | "meta-business-agent-test"
+  | "meta-business-agent-tool-run"
+  | "conversion-events-send-rate-limit"
+  | "capi-custom-connection-rate-limit"
 
 type ApiRateLimitInput = {
   scope: ApiRateLimitScope

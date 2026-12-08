@@ -16,6 +16,7 @@ const context = {
     minigame: new Map([["13", "23"]]),
     miniApp: new Map([["14", "24"]]),
     leaderboard: new Map([["15", "25"]]),
+    calendar: new Map([["16", "26"]]),
   },
   magicLinkNameBindings: new Map([["promo", "promo-copy"]]),
 }
@@ -62,6 +63,55 @@ describe("rewriteResourceLinksDeep", () => {
     ).toBe(
       "https://x.io/minigames?minigameId=23&token={{minigame_play_token}} https://x.io/mini-apps?id=24&token={{mini_app_token}} https://x.io/leaderboards?leaderboardId=25&token={{leaderboard_view_token}}",
     )
+  })
+
+  test("the short leaderboard link's {{leaderboard_code:<id>}} follows the copied leaderboard", () => {
+    expect(
+      rewriteResourceLinksDeep(
+        "https://x.io/lb/{{leaderboard_code:15}}",
+        context,
+      ),
+    ).toBe("https://x.io/lb/{{leaderboard_code:25}}")
+    const unresolved = vi.fn()
+    expect(
+      rewriteResourceLinksDeep(
+        "https://x.io/lb/{{leaderboard_code:99}}",
+        context,
+        unresolved,
+      ),
+    ).toBe("https://x.io/lb/{{leaderboard_code:99}}")
+    expect(unresolved).toHaveBeenCalledWith({
+      kind: "leaderboard",
+      link: "{{leaderboard_code:99}}",
+    })
+  })
+
+  test("the short minigame and Mini App variables follow their copied tools", () => {
+    expect(
+      rewriteResourceLinksDeep(
+        "https://x.io/mg/{{minigame_code:13}} https://x.io/ma/{{mini_app_code:14}}",
+        context,
+      ),
+    ).toBe(
+      "https://x.io/mg/{{minigame_code:23}} https://x.io/ma/{{mini_app_code:24}}",
+    )
+  })
+
+  test("the short booking variable follows its copied calendar, the shop variable the target workspace", () => {
+    expect(
+      rewriteResourceLinksDeep(
+        "https://x.io/ap/{{appointment_code:16}} https://x.io/booking/picker?token={{appointment_token:16}} https://x.io/sp/{{shop_code:100}}/cart https://x.io/sp/{{shop_code:300}}",
+        context,
+      ),
+    ).toBe(
+      "https://x.io/ap/{{appointment_code:26}} https://x.io/booking/picker?token={{appointment_token:26}} https://x.io/sp/{{shop_code:200}}/cart https://x.io/sp/{{shop_code:300}}",
+    )
+    const unresolved = vi.fn()
+    rewriteResourceLinksDeep("{{appointment_code:99}}", context, unresolved)
+    expect(unresolved).toHaveBeenCalledWith({
+      kind: "calendar",
+      link: "{{appointment_code:99}}",
+    })
   })
 
   test("a link to a tool that did not come along is left as written and reported", () => {
@@ -111,6 +161,20 @@ describe("collectResourceLinkDependencies", () => {
       { category: "miniApps", sourceId: "14" },
       { category: "leaderboards", sourceId: "15" },
     ])
+  })
+
+  test("a short-link variable pulls its tool in", () => {
+    expect(
+      collectResourceLinkDependencies(
+        "https://x.io/lb/{{leaderboard_code:15}} https://x.io/mg/{{minigame_code:13}} https://x.io/ma/{{mini_app_code:14}}",
+      ),
+    ).toEqual(
+      expect.arrayContaining([
+        { category: "leaderboards", sourceId: "15" },
+        { category: "minigames", sourceId: "13" },
+        { category: "miniApps", sourceId: "14" },
+      ]),
+    )
   })
 
   test("an id past the bigint range is ignored, and one scan is capped", () => {

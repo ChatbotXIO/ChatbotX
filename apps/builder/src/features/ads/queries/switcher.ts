@@ -9,7 +9,7 @@ import type { WhatsappCredentialPublic } from "@chatbotx.io/database/partials"
 import { WHATSAPP_OAUTH_CALLBACK_PATH } from "@/features/integration-whatsapp/libs/embedded-signup"
 import { resolveProviderOriginForCredential } from "@/lib/provider-origin"
 
-export type AdsSwitcherIntegration = {
+type AdsSwitcherIntegration = {
   id: string
   name: string
   displayPhoneNumber: string

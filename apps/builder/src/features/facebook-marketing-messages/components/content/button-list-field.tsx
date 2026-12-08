@@ -1,6 +1,6 @@
 "use client"
 
-import { BUTTON_LABEL_MAX } from "@chatbotx.io/flow-config"
+import { COMMON_BUTTON_LABEL_MAX } from "@chatbotx.io/flow-config"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
@@ -56,7 +56,7 @@ export function ButtonListField({ name }: { name: string }) {
     >
       <InputField
         label={t("fields.name.label")}
-        maxLength={BUTTON_LABEL_MAX}
+        maxLength={COMMON_BUTTON_LABEL_MAX}
         name="title"
         required
       />

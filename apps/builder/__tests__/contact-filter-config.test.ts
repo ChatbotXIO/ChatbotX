@@ -7,6 +7,15 @@ import {
   operatorTypes,
 } from "@chatbotx.io/database/partials"
 import type { SelectOption } from "@chatbotx.io/ui/components/form/select-field"
+import {
+  CONTACT_ID_OPERATOR_SHAPES,
+  EXACT_MATCH_OPERATOR_SHAPES,
+  operatorsOfShapes,
+} from "@chatbotx.io/utils/contact-filter-value-format"
+import {
+  CONTACT_IDENTIFIER_FILTERS,
+  contactIdentifierFilterFields,
+} from "@chatbotx.io/utils/contact-identifier"
 import { describe, expect, test } from "vitest"
 import {
   type FieldConfig,
@@ -34,6 +43,7 @@ import {
   convertCustomFieldTypeToConditionType,
   singleContactFilterConditionSchema,
 } from "@/features/contact-filter/schema"
+import { enabledOperatorsForStaticField } from "@/features/contact-filter/schema/static-field-filter"
 
 const t = (key: string) => key
 const conditionOptions = getConditionOptions(t)
@@ -992,5 +1002,157 @@ describe("getDefaultFilterConfig", () => {
     })
 
     expect(getDefaultFilterConfig(configs)?.name).toBe("currentChannel")
+  })
+})
+
+describe("contact id and channel identifier fields", () => {
+  const baseArgs = {
+    t,
+    tagOptions: [],
+    inboxOptions: [],
+    flowVersionOptions: [],
+    customFields: [],
+  }
+  const pickable = () => getFieldOptions(getFieldConfigs(baseArgs), t)
+  const groupLabels = (options: ReturnType<typeof pickable>) =>
+    options.filter((entry) => entry.children).map((entry) => entry.label)
+  const childValues = (options: ReturnType<typeof pickable>, group: string) =>
+    options
+      .find((entry) => entry.value === `group-${group}`)
+      ?.children?.map((child) => child.value) ?? []
+
+  test("keeps the UI operators identical to the schema's for every new field", () => {
+    for (const field of [
+      "contactId",
+      ...contactIdentifierFilterFields.options,
+    ]) {
+      expect(
+        [...(staticFieldRules[field]?.enabledOperators ?? [])].sort(),
+      ).toEqual([...enabledOperatorsForStaticField(field)].sort())
+    }
+  })
+
+  test("is / is not take one typed value; is any of / is none of take a pasted list", () => {
+    const config = getFieldConfigs(baseArgs).find(
+      (candidate) => candidate.name === "whatsappId",
+    )
+
+    expect(
+      getStaticFieldValueInputConfig(config, operatorTypes.enum.eq)?.kind,
+    ).toBe("text")
+    expect(
+      getStaticFieldValueInputConfig(config, operatorTypes.enum.ne)?.kind,
+    ).toBe("text")
+    for (const operator of [operatorTypes.enum.in, operatorTypes.enum.notIn]) {
+      expect(getStaticFieldValueInputConfig(config, operator)?.kind).toBe(
+        "textList",
+      )
+      expect(staticFieldOperatorRequiresArrayValue(config, operator)).toBe(true)
+      expect(getDefaultStaticFieldValue(config, operator)).toEqual([])
+    }
+    expect(
+      getStaticFieldValueInputConfig(config, operatorTypes.enum.isEmpty)?.kind,
+    ).toBe("none")
+  })
+
+  test("offers the exact-match operators in shape-map order, with is as the default", () => {
+    const enabled = (name: string) =>
+      getStaticFieldConditionOptions(
+        { name, formField: formFieldTypes.enum.text, group: "contactInfo" },
+        conditionOptions,
+      )
+        .filter((candidate) => !candidate.disabled)
+        .map((candidate) => candidate.value)
+
+    for (const name of [
+      "contactId",
+      ...contactIdentifierFilterFields.options,
+    ]) {
+      const operators = enabled(name)
+      expect(operators[0]).toBe(operatorTypes.enum.eq)
+      expect(operators).toEqual(
+        operatorsOfShapes(
+          name === "contactId"
+            ? CONTACT_ID_OPERATOR_SHAPES
+            : EXACT_MATCH_OPERATOR_SHAPES,
+        ),
+      )
+    }
+    // Other fields keep the global order and their default.
+    expect(enabled("tags")[0]).toBe(operatorTypes.enum.in)
+  })
+
+  test("puts Contact ID in the flat contact-info list and labels every generated field", () => {
+    const configs = getFieldConfigs(baseArgs)
+    const options = pickable()
+
+    expect(options.find((entry) => entry.value === "contactId")).toEqual({
+      label: "fields.contactId.label",
+      value: "contactId",
+    })
+    for (const field of contactIdentifierFilterFields.options) {
+      const config = configs.find((candidate) => candidate.name === field)
+      expect(config?.label).toBe(
+        CONTACT_IDENTIFIER_FILTERS[field].kind.labelKey,
+      )
+      expect(config?.identifier?.example).toBe(
+        CONTACT_IDENTIFIER_FILTERS[field].kind.example,
+      )
+    }
+  })
+
+  test("generates one group per channel, named after it, in a fixed order, and puts IGSID first in the Instagram group", () => {
+    const options = pickable()
+
+    for (const field of contactIdentifierFilterFields.options) {
+      expect(
+        childValues(options, CONTACT_IDENTIFIER_FILTERS[field].channel),
+      ).toContain(field)
+    }
+    expect(childValues(options, "whatsapp")).toEqual([
+      "whatsappId",
+      "whatsappBsuid",
+    ])
+    expect(childValues(options, "messenger")).toEqual(["messengerPsid"])
+    expect(childValues(options, "instagram")[0]).toBe("instagramIgsid")
+    expect(childValues(options, "instagram")).toContain(
+      "followsBusinessOnInstagram",
+    )
+    // Existing groups keep their order; channel groups follow Instagram's.
+    const order = options
+      .filter((entry) => entry.children)
+      .map((entry) => entry.value)
+    expect(order.slice(0, 3)).toEqual([
+      "group-instagram",
+      "group-whatsapp",
+      "group-messenger",
+    ])
+    expect(order.indexOf("group-api")).toBeLessThan(
+      order.indexOf("group-analytics"),
+    )
+    expect(groupLabels(options)).toEqual(
+      expect.arrayContaining([
+        "fields.whatsapp.label",
+        "fields.messenger.label",
+        "fields.threads.label",
+        "fields.api.label",
+      ]),
+    )
+  })
+
+  test("shows only the first three typed values, then how many more", () => {
+    const config = getFieldConfigs(baseArgs).find(
+      (candidate) => candidate.name === "messengerPsid",
+    )
+    const tm = (key: string, params?: Record<string, string>) =>
+      params ? `${key}:${params.count}` : key
+
+    expect(formatFilterConditionValue(["1", "2", "3"], config, tm)).toBe(
+      "1, 2, 3",
+    )
+    expect(
+      formatFilterConditionValue(["1", "2", "3", "4", "5"], config, tm),
+    ).toBe("1, 2, 3 condition.moreValues:2")
+    expect(formatFilterConditionValue("1", config, tm)).toBe("1")
   })
 })

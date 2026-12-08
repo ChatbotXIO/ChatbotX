@@ -20,13 +20,12 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { toast } from "sonner"
-import { isCommunity } from "@/env"
 import { useInvalidateUsers } from "@/features/users/provider/user-hook"
 import { updateWorkspaceMemberAction } from "../actions/update-workspace-member.action"
-import { getSuperAdminPermissions } from "../helpers"
-import { useWorkspaceMemberPermissionsCoupling } from "../hooks/use-permissions-coupling"
+import { getSuperAdminPermissions, toFormPermissions } from "../helpers"
 import { updateWorkspaceMemberRequest } from "../schema/mutation"
 import type { WorkspaceMemberResource } from "../schema/resource"
+import { WorkspaceMemberPermissionFields } from "./workspace-member-permission-fields"
 
 export function UpdateWorkspaceMemberDialog({
   workspaceMember,
@@ -141,13 +140,11 @@ export function UpdateWorkspaceMemberForm({
     )
 
   const { reset } = form
-  const { isSuperAdmin, contactsEnabled } =
-    useWorkspaceMemberPermissionsCoupling(form)
 
   useEffect(() => {
     if (workspaceMember) {
       reset({
-        permissions: workspaceMember.permissions,
+        permissions: toFormPermissions(workspaceMember.permissions),
         // notificationTypes: workspaceMember.notificationTypes,
         // notificationChannels: workspaceMember.notificationChannels,
       })
@@ -163,61 +160,7 @@ export function UpdateWorkspaceMemberForm({
         <div className="flex flex-col gap-4">
           <Label>{t("fields.permissions.label")}</Label>
           <div className="flex flex-col gap-4">
-            <SwitchField
-              disabled={isCommunity()}
-              formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-              label={t("fields.permissions.superAdmin")}
-              name="permissions.superAdmin"
-              required
-            />
-            {!isSuperAdmin && (
-              <>
-                <SwitchField
-                  formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-                  label={t("fields.permissions.analytics")}
-                  name="permissions.analytics"
-                  required
-                />
-                <SwitchField
-                  formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-                  label={t("fields.permissions.flows")}
-                  name="permissions.flows"
-                  required
-                />
-                <SwitchField
-                  formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-                  label={t("fields.permissions.contacts")}
-                  name="permissions.contacts"
-                  required
-                />
-                {!contactsEnabled && (
-                  <SwitchField
-                    formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-                    label={t("fields.permissions.onlyAssignedContacts")}
-                    name="permissions.onlyAssignedContacts"
-                    required
-                  />
-                )}
-                <SwitchField
-                  formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-                  label={t("fields.permissions.emailAndPhone")}
-                  name="permissions.emailAndPhone"
-                  required
-                />
-                <SwitchField
-                  formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-                  label={t("fields.permissions.broadcast")}
-                  name="permissions.broadcast"
-                  required
-                />
-                <SwitchField
-                  formItemClassName="flex flex-row-reverse items-center justify-end gap-2"
-                  label={t("fields.permissions.ecommerce")}
-                  name="permissions.ecommerce"
-                  required
-                />
-              </>
-            )}
+            <WorkspaceMemberPermissionFields form={form} />
           </div>
         </div>
 

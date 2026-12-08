@@ -42,7 +42,7 @@ vi.mock("@/features/common/schema", () => ({
 }))
 
 vi.mock("@/lib/safe-action", () => ({
-  workspaceActionClient: {
+  triggersActionClient: {
     bindArgsSchemas: () => ({
       inputSchema: () => ({ action: (fn: unknown) => fn }),
     }),

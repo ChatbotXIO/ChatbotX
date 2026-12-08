@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Agent (Meta) tab, phase 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1240px; box-sizing: border-box; background: #f4f4f5; display: flex; flex-direction: column">
+
+<header style="background: #ffffff; border-bottom: 1px solid #e4e4e7; padding: 20px 32px 0 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 36px; height: 36px; border-radius: 10px; background: #dcfce7; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 16px; font-weight: 600">Banana Agency</span>
+<span style="font-size: 13px; color: #52525b">+55 88 7607-2472 · WhatsApp</span>
+</div>
+</div>
+<nav aria-label="WhatsApp settings" style="display: flex; gap: 24px; font-size: 14px">
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Settings</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Message templates</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Ecommerce</a>
+<a href="#" style="color: #18181b; font-weight: 600; text-decoration: none; padding-bottom: 10px; border-bottom: 2px solid #18181b">AI Agent (Meta)</a>
+<a href="#" style="color: #52525b; text-decoration: none; padding-bottom: 12px">Account health</a>
+</nav>
+</header>
+
+<main style="flex-grow: 1; padding: 24px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start">
+
+<section aria-labelledby="agent-h" style="display: flex; flex-direction: column; gap: 16px">
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px">
+<h1 id="agent-h" style="margin: 0; font-size: 20px; font-weight: 600">Meta AI agent</h1>
+<span style="{{ pillStyle }}"><span style="{{ dotStyle }}"></span>{{ pillText }}</span>
+</div>
+<p style="margin: 0; font-size: 14px; color: #52525b; max-width: 560px; line-height: 1.5">{{ statusText }}</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+<sc-if value="{{ hasPrimary }}" hint-placeholder-val="{{ true }}">
+<button type="button" style="{{ primaryStyle }}">{{ primaryLabel }}</button>
+</sc-if>
+<sc-if value="{{ hasSecondary }}" hint-placeholder-val="{{ false }}">
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 500">{{ secondaryLabel }}</button>
+</sc-if>
+<sc-if value="{{ isMember }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; color: #52525b">Only admins can change this</span>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="flex-grow: 1; height: 6px; background: #f4f4f5; border-radius: 999px; overflow: hidden"><div style="height: 6px; background: #16a34a; border-radius: 999px; width: {{ essentialsWidth }}"></div></div>
+<span style="font-size: 13px; color: #52525b">Essentials: {{ essentialsDone }} of 3</span>
+</div>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column">
+<div style="padding: 16px 24px 8px 24px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">1 · What the AI knows</h2>
+<span style="font-size: 13px; color: #52525b">It answers only from what you add here.</span>
+</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: #166534">Done</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 600">Business info</span><span style="font-size: 13px; color: #52525b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Online shoe store · Mon–Sat 8:00–21:00 · COD, card</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Edit</button>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: #166534">Done</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">FAQs</span><span style="font-size: 13px; color: #52525b">3 questions</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Manage</button>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: {{ instrColor }}">{{ instrState }}</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Instructions</span><span style="font-size: 13px; color: #52525b">{{ instrText }}</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Manage</button>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: #166534">2 added</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Files<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></span><span style="font-size: 13px; color: #52525b">2 added · price-list.pdf, returns.docx</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Manage</button>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: #b45309">Reading…</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Websites<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></span><span style="font-size: 13px; color: #52525b">1 site · reading can take several minutes</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Manage</button>
+</div>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column">
+<div style="padding: 16px 24px 8px 24px; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">2 · What the AI can do</h2>
+<span style="font-size: 13px; color: #52525b">Let it look things up for customers.</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: #166534">Connected</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Your ChatbotX store<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></span><span style="font-size: 13px; color: #52525b">Products, stock and opening hours · orders and contacts stay private</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Manage</button>
+</div>
+<a href="#" style="display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-top: 1px solid #f4f4f5; font-size: 13px; text-decoration: none">Connect your own API (for developers) · 1 connection<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+</div>
+
+<div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column">
+<div style="padding: 16px 24px 8px 24px; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">3 · Who the AI answers</h2>
+<span style="font-size: 13px; color: #52525b">Start with your own phone, then open it to everyone.</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: #52525b">{{ audienceShort }}</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Answers<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></span><span style="font-size: 13px; color: #52525b">{{ audienceText }}</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Change</button>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: {{ watchColor }}">{{ watchShort }}</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">No reply seen</span><span style="font-size: 13px; color: {{ watchColor }}">{{ watchText }}<sc-if value="{{ watchHasLink }}" hint-placeholder-val="{{ true }}"> · <a href="#">Open in Inbox</a></sc-if></span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 24px; border-top: 1px solid #f4f4f5">
+<span style="width: 92px; font-size: 12px; font-weight: 600; color: #52525b">Default</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Handover and follow-up<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></span><span style="font-size: 13px; color: #52525b">The AI lets go after its handoff message · follows up after 1 hour</span></div>
+<button type="button" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px">Edit</button>
+</div>
+</div>
+
+<details style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px 24px">
+<summary style="font-size: 15px; font-weight: 600; cursor: pointer">4 · AI usage limits<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span> <span style="font-weight: 400; font-size: 13px; color: #52525b">· No limit · applies to the whole Banana Agency portfolio</span></summary>
+</details>
+
+</section>
+
+<aside aria-labelledby="test-h" style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; flex-direction: column; height: 760px">
+<div style="padding: 16px 20px; border-bottom: 1px solid #f4f4f5; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 id="test-h" style="margin: 0; font-size: 15px; font-weight: 600">Try your agent</h2>
+<span style="font-size: 12px; color: #52525b">Never sent to customers.</span>
+</div>
+<button type="button" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #e4e4e7; background: #ffffff; font-size: 12px">New chat</button>
+</div>
+<div style="flex-grow: 1; padding: 18px; display: flex; flex-direction: column; gap: 10px; background: #fafafa">
+<div style="display: flex; justify-content: flex-end"><div style="max-width: 78%; background: #18181b; color: #ffffff; padding: 9px 12px; border-radius: 14px 14px 4px 14px; font-size: 14px">Do you have size 42 in black?</div></div>
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><div style="max-width: 82%; background: #ffffff; border: 1px solid #e4e4e7; padding: 9px 12px; border-radius: 14px 14px 14px 4px; font-size: 14px; line-height: 1.45">Yes, the Runner Pro in black is in stock in 42 for $89.</div><a href="#" style="font-size: 12px">Why did the AI answer this way?</a></div>
+</div>
+<div style="padding: 12px; border-top: 1px solid #f4f4f5; display: flex; gap: 8px">
+<label for="p2-try" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message as a customer</label>
+<input id="p2-try" placeholder="Ask like a customer would…" style="flex-grow: 1; height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 12px; font-size: 14px; font-family: inherit">
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Send</button>
+</div>
+</aside>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["notSetUp","missingEssentials","offReady","offTried","offWithTesters","onTestNoTesters","onTest","onEveryone","readFailed","member"],"default":"onTest"},"replyWatch":{"editor":"enum","options":["counts","allClear","monitoringUnavailable"],"default":"counts"},"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.props.state ?? 'onTest';
+    var dark = 'height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600';
+    var outline = 'height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #18181b; font-size: 14px; font-weight: 600';
+    var pills = {
+      off: ['Off', '#3f3f46', '#f4f4f5', '#a1a1aa'],
+      test: ['On · test numbers only', '#1e40af', '#dbeafe', '#2563eb'],
+      live: ['On · everyone', '#166534', '#dcfce7', '#16a34a'],
+      none: ['Not set up', '#3f3f46', '#f4f4f5', '#a1a1aa'],
+      err: ['Unknown', '#92400e', '#fef3c7', '#d97706']
+    };
+    var table = {
+      notSetUp: ['none', 'Set up the AI agent for this number. Nothing changes for customers yet.', 'Set up', dark, '', 0, 'Not set up', 'Nobody yet'],
+      missingEssentials: ['off', 'Add what the AI needs to know before you try it.', 'Add instructions', dark, '', 2, 'Off', 'Nobody — the AI is off'],
+      offReady: ['off', 'Ready to try. Ask it a few questions in the test chat on the right.', 'Try it in the test chat', dark, '', 3, 'Off', 'Nobody — the AI is off'],
+      offTried: ['off', 'Next, add your own phone so you can try it on real WhatsApp.', 'Add your phone as a test number', dark, '', 3, 'Off', 'Nobody — the AI is off'],
+      offWithTesters: ['off', '2 test numbers added. Turn on to let the AI answer only them.', 'Turn on for test numbers', dark, '', 3, 'Off', 'Test numbers only (2) once turned on'],
+      onTestNoTesters: ['test', 'On, but no test numbers yet — nobody gets AI replies.', 'Add a test number', dark, '', 3, 'Test only', 'Test numbers only (0)'],
+      onTest: ['test', 'Answering your 2 test numbers. The AI doesn't reply to anyone else.', 'Message your business from a test phone', dark, 'Answer everyone', 3, 'Test only', 'Test numbers only (2)'],
+      onEveryone: ['live', 'Answering everyone. Send a test message to confirm replies arrive. Your team can take over in Inbox.', 'Turn off', outline, '', 3, 'Everyone', 'Everyone'],
+      readFailed: ['err', 'We could not reach Meta to check this number.', 'Try again', outline, '', 3, '—', 'Unknown'],
+      member: ['test', 'Answering 2 test numbers.', '', dark, '', 3, 'Test only', 'Test numbers only (2)']
+    };
+    var watches = {
+      counts: ['1 flagged', '#b45309', 'Bot took over 3 chats in the last 7 days · 1 chat needs a person (the bot could not take it back)', true],
+      allClear: ['None', '#166534', 'Every customer outside the test list got a reply', false],
+      monitoringUnavailable: ['Unknown', '#92400e', "Reply monitoring unavailable — we can't see whether customers outside the test list got a reply", false]
+    };
+    var w = watches[this.props.replyWatch ?? 'counts'] || watches.counts;
+    var r = table[s] || table.onTest;
+    var p = pills[r[0]];
+    return {
+      pillText: p[0],
+      pillStyle: 'display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: ' + p[1] + '; background: ' + p[2] + '; border-radius: 999px; padding: 3px 10px',
+      dotStyle: 'width: 7px; height: 7px; border-radius: 50%; background: ' + p[3],
+      statusText: r[1],
+      hasPrimary: r[2] !== '',
+      primaryLabel: r[2],
+      primaryStyle: r[3],
+      hasSecondary: r[4] !== '',
+      secondaryLabel: r[4],
+      isMember: s === 'member',
+      essentialsDone: r[5],
+      essentialsWidth: Math.round(r[5] / 3 * 100) + '%',
+      instrState: r[5] >= 3 ? 'Done' : 'To do',
+      instrColor: r[5] >= 3 ? '#166534' : '#b45309',
+      instrText: r[5] >= 3 ? '2 instructions · 1 active, 1 in review' : 'Tell the AI how to talk and what to do',
+      audienceShort: r[6],
+      audienceText: r[7],
+      watchShort: w[0],
+      watchColor: w[1],
+      watchText: w[2],
+      watchHasLink: w[3]
+    };
+  }
+}
+</script>
+</body>
+</html>

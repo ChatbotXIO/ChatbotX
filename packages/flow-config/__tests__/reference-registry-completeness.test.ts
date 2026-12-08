@@ -41,6 +41,7 @@ const NOT_A_WORKSPACE_REFERENCE: Readonly<Record<string, string>> = {
   groupId: "third-party group",
   listId: "third-party list",
   listIds: "third-party lists",
+  zaloUserId: "a Zalo account id on Zalo's side",
   // Ids inside a WhatsApp / Meta payload.
   buttonId: "button within the message",
   flowSourceId: "Meta WhatsApp flow id",

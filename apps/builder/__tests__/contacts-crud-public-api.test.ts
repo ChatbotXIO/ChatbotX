@@ -433,6 +433,7 @@ describe("PATCH /v1/contacts/{identifier}", () => {
     expect(updateContactFields).toHaveBeenCalledWith(
       { workspaceId: "workspace-1", id: "contact-1" },
       { firstName: "Ada" },
+      "operatorEntered",
     )
   })
 })

@@ -3,6 +3,7 @@ import {
   type UploadTypes,
   uploadTypes,
 } from "@chatbotx.io/database/partials"
+import { isSafeStoragePath } from "@chatbotx.io/filesystem/storage-key"
 import { getImportEntry } from "@chatbotx.io/imports"
 
 export type UploadHandlerInput = {
@@ -28,9 +29,6 @@ export type UploadHandler = (input: UploadHandlerInput) => UploadHandlerResult
  * dedicated handlers below and `buildMessagingAdCreativeStoragePrefix`.
  */
 const PRIVILEGED_PATH_SEGMENTS = ["/ads-campaign/creatives/"] as const
-
-/** Percent-encoded path separators (`%2F`/`%5C`) S3 may decode into a real `/`. */
-const ENCODED_PATH_SEPARATOR = /%2f|%5c/i
 
 const importHandler: UploadHandler = (input) => {
   if (!input.workspaceId) {
@@ -69,10 +67,9 @@ const genericHandler: UploadHandler = (input) => {
     }
   }
 
-  // Defense in depth against an encoded-separator slip into a privileged
-  // namespace (the schema also rejects this). S3 may decode `%2F`/`%5C`, so a
-  // literal `includes` check below would otherwise miss it.
-  if (ENCODED_PATH_SEPARATOR.test(input.path)) {
+  // Defense in depth (the schema checks this too): a path that is not a plain
+  // key (encoded dots/separators, traversal, leading `/`) never reaches S3.
+  if (!isSafeStoragePath(input.path)) {
     return { ok: false, error: "Invalid path", status: 400 }
   }
 
@@ -122,7 +119,7 @@ const adsCampaignCreativeHandler: UploadHandler = (input) => {
   const isValidPath = input.path.startsWith(
     `public/space/${input.workspaceId}/ads-campaign/creatives/`,
   )
-  if (!isValidPath) {
+  if (!(isValidPath && isSafeStoragePath(input.path))) {
     return { ok: false, error: "Invalid path", status: 400 }
   }
   return { ok: true, path: input.path }

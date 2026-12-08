@@ -22,3 +22,4 @@ import "./marketing-message/worker"
 import "./notification/worker"
 import "./trigger/worker"
 import "./webhook/worker"
+// Zalo personal runs inside `low/worker` (see `zalo-personal/start.ts`).

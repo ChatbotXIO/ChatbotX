@@ -4,8 +4,9 @@ import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { Loader2Icon, MegaphoneIcon } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { orpc } from "@/lib/orpc/query"
 import { toHttpUrl } from "../lib/http-url"
 import type { ContactAdReferralResource } from "../schema/ad-referral"
@@ -18,7 +19,7 @@ const AdReferralRow = ({
   referral: ContactAdReferralResource
 }) => {
   const t = useTranslations()
-  const formatter = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
   const href = toHttpUrl(referral.sourceUrl)
   // A Google click read from a channel with no ad id has nothing to name.
   const name =
@@ -38,7 +39,7 @@ const AdReferralRow = ({
           </div>
         ) : null}
         <div className="truncate text-muted-foreground">
-          {formatter.dateTime(referral.occurredAt, {
+          {formatDateTime(referral.occurredAt, {
             dateStyle: "medium",
             timeStyle: "short",
           })}

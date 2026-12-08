@@ -7,6 +7,7 @@ import {
 } from "@chatbotx.io/auth/server"
 import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
 import { hasEnterpriseFeatures } from "@chatbotx.io/business"
+import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { env } from "@/env"
 import { resolveInvitationFromCookie } from "@/features/invitations/lib/invitation-cookie"
 import { resolveEnabledProvidersForDomain } from "@/lib/auth/auth-instances"
@@ -32,18 +33,36 @@ export const resolveGenericOAuthButton =
     }
   }
 
-export const resolveAuthPageOptions = async (): Promise<{
+/**
+ * Whether the sign-in page was reached mid-MCP-OAuth (the signed authorize
+ * query is forwarded as `client_id` + `sig`).
+ */
+export const isOAuthResumeQuery = (
+  searchParams: Record<string, string | string[] | undefined>,
+): boolean => Boolean(searchParams.client_id && searchParams.sig)
+
+export const resolveAuthPageOptions = async (
+  options: { oauthResume?: boolean } = {},
+): Promise<{
   enabledProviders: SocialProvider[]
   genericOAuth: GenericOAuthButton | null
   signUpAllowed: boolean
 }> => {
   const domain = await getDomainFromHeader()
   const tenantId = await resolveTenantByDomain(domain)
-  const [enabledProviders, genericOAuth, invitation] = await Promise.all([
-    resolveEnabledProvidersForDomain(domain, SOCIAL_PROVIDERS),
-    resolveGenericOAuthButton(),
-    resolveInvitationFromCookie(tenantId),
-  ])
+  // Known limitation: social sign-in resumes in `/callback/:id` on an instance
+  // that only knows the platform MCP resource, so on a reseller domain it is
+  // hidden for the MCP OAuth flow (email/password and magic link still work).
+  const hideSocial = Boolean(options.oauthResume) && tenantId !== ROOT_TENANT_ID
+  const [resolvedProviders, resolvedGenericOAuth, invitation] =
+    await Promise.all([
+      resolveEnabledProvidersForDomain(domain, SOCIAL_PROVIDERS),
+      resolveGenericOAuthButton(),
+      resolveInvitationFromCookie(tenantId),
+    ])
+
+  const enabledProviders = hideSocial ? [] : resolvedProviders
+  const genericOAuth = hideSocial ? null : resolvedGenericOAuth
 
   return {
     enabledProviders,

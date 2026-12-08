@@ -165,7 +165,8 @@
     "editSchedule": "Redigera schema"
   },
   "errors": {
-    "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta."
+    "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta.",
+    "permissionRequired": "Du har inte behörighet att göra detta."
   },
   "activeCampaign": {
     "automations": {
@@ -813,6 +814,10 @@
       "description": "Kan innehålla kampanjer och skickas endast till användare som har skickat meddelanden till din bot under de senaste 24 timmarna. TikTok-utskick stöder endast text och bilder.",
       "title": "TikTok"
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Personlig",
+      "description": "Använd den här meddelandetypen om du vill skicka ett utskick till dina Zalo Personlig-kontakter."
+    },
     "title": "Utskick",
     "whatsappTemplateMessage": {
       "description": "Skicka ett WhatsApp-mallmeddelande till dina kontakter",
@@ -964,7 +969,9 @@
         "undo": "Ångra",
         "error": "Det här utskicket kan inte längre ändras"
       }
-    }
+    },
+    "restrictedFilterNote": "Den här målgruppen använder villkor som du inte har behörighet att se, så du kan inte spara eller skicka den. Be en administratör för arbetsytan att ändra den.",
+    "receiversUnavailable": "Antalet är inte tillgängligt"
   },
   "commentAutomation": {
     "stats": {
@@ -1242,6 +1249,56 @@
         "duplicate": "Dubbelt val"
       },
       "progressLabel": "Förlopp"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Ange Account SID och Auth Token från din Twilio Console och välj sedan numren som ska anslutas. Varje nummer blir en egen Voice-inkorg.",
+      "loadNumbers": "Läs in nummer",
+      "numbersLabel": "Telefonnummer",
+      "noNumbers": "Inga telefonnummer hittades på detta Twilio-konto.",
+      "alreadyConnected": "Redan anslutet",
+      "notVoiceCapable": "Det här numret kan inte ta emot samtal.",
+      "inUseWarning": "Används för närvarande av {url}. Anslutning ersätter det; frånkoppling återställer det.",
+      "defaultReplyNote": "Samtal kör ditt Standardsvar-flöde (Inställningar → Allmänt). Bygg det med Voice-kanalen.",
+      "authFailed": "Twilio avvisade Account SID eller Auth Token.",
+      "channelHidden": "Voice är inte tillgängligt för den här arbetsytan.",
+      "phoneNumber": "Telefonnummer",
+      "done": "Klar",
+      "status": {
+        "connected": "Ansluten",
+        "duplicated": "Redan ansluten",
+        "failed": "Misslyckades"
+      },
+      "trunkNotSupported": "Det här numret dirigeras av en SIP-trunk. Koppla loss det från trunken i Twilio för att ansluta det.",
+      "reason": {
+        "notFound": "Numret hittades inte på detta Twilio-konto.",
+        "notVoiceCapable": "Det här numret kan inte ta emot samtal.",
+        "trunkAttached": "Dirigeras av en SIP-trunk. Koppla loss det från trunken i Twilio först.",
+        "duplicated": "Redan anslutet i den här eller en annan arbetsyta.",
+        "unknown": "Något gick fel. Försök igen."
+      },
+      "providerLabel": "Leverantör",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Ange de telefonnummer som uppringare ringer till (LiveHub-numren som dirigeras till din bot), i internationellt format. Varje nummer blir sin egen Voice-inkorg.",
+      "phoneNumbersLabel": "Telefonnummer",
+      "addNumber": "Lägg till nummer",
+      "removeNumber": "Ta bort nummer",
+      "invalidPhoneNumber": "Använd internationellt format, till exempel +15551234567.",
+      "botUrlLabel": "Bot-URL",
+      "tokenLabel": "Säkerhetstoken",
+      "tokenShownOnce": "Kopiera token nu. Den visas bara en gång och kan inte läsas igen.",
+      "tokenPrefixInfo": "Den nuvarande token börjar med {prefix}",
+      "tokenRegenerated": "Ny token skapad.",
+      "regenerateTitle": "Skapa token på nytt?",
+      "regenerateWarning": "Den nuvarande token slutar fungera direkt. Uppdatera den i LiveHub, annars misslyckas samtalen.",
+      "endpointTitle": "LiveHub-anslutning",
+      "stepsTitle": "Konfigurera LiveHub",
+      "liveHubStep1": "Öppna Bot connections och välj Add.",
+      "liveHubStep2": "Välj \"AudioCodes Bot API\" och välj HTTP-läge.",
+      "liveHubStep3": "Klistra in bot-URL:en och säkerhetstoken ovanifrån.",
+      "liveHubStep4": "Dirigera dina nummer till den här boten. DTMF kräver ingen inställning."
     }
   },
   "claude": {
@@ -1299,7 +1356,6 @@
       "ecommerce": "E-handel",
       "email": "E-post",
       "facebookInstagramComment": "Facebook-/Instagram-kommentar",
-      "instagram": "Instagram",
       "opportunity": "Affärsmöjlighet",
       "sms": "SMS",
       "ctwaAds": "Annonser",
@@ -1498,6 +1554,31 @@
         "has": "Har",
         "hasNo": "Har inget"
       }
+    },
+    "moreValues": "+{count} till",
+    "valueExample": "t.ex. {example}",
+    "textList": {
+      "label": "ID-lista",
+      "placeholder": "Klistra in ID:n, ett per rad eller åtskilda med kommatecken",
+      "placeholderLines": "Klistra in ID:n, ett per rad",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# dubblett borttagen} other {# dubbletter borttagna}}",
+      "invalid": "{count, plural, one {# ogiltigt} other {# ogiltiga}}",
+      "invalidValues": "Ogiltiga: {values}",
+      "overLimit": "För många ID. Gränsen är {max} per villkor; ta bort {extra} för att spara.",
+      "clearAll": "Rensa allt"
+    },
+    "identifier": {
+      "negativeHint": "Kontakter utan {field} matchar också."
+    },
+    "exactMatch": {
+      "invalid": "Ogiltigt {field}.",
+      "variablesNotAllowed": "Variabler kan bara användas i ett villkorssteg i ett flöde.",
+      "tooLong": "För långt. Gränsen är {max} tecken."
+    },
+    "restricted": {
+      "value": "Dold",
+      "label": "Du har inte behörighet att visa eller ändra det här villkoret."
     }
   },
   "contacts": {
@@ -2184,80 +2265,6 @@
         "cta": "Anslut WhatsApp-konto"
       }
     },
-    "conversionEvents": {
-      "title": "Konverteringshändelser",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Hantera annonskonton",
-      "export": "Exportera",
-      "selectAll": "Markera alla",
-      "whatsappAsset": "WhatsApp-tillgång",
-      "selectWhatsappAsset": "Välj WhatsApp-tillgång",
-      "selectIntegration": "Integration",
-      "selectIntegrationPlaceholder": "Välj integration",
-      "noIntegrationsConnected": "Inga anslutna integrationer för denna kanal ännu.",
-      "connectIntegration": "Anslut en kanal",
-      "templates": "Mallar",
-      "selectTemplates": "Välj mallar",
-      "noTemplates": "Inga godkända mallar hittades.",
-      "existingRules": "Befintliga regler",
-      "noRules": "Inga konverteringsregler för denna WhatsApp-tillgång ännu.",
-      "noRulesGeneric": "Inga konverteringsregler för denna integration ännu.",
-      "toggleRule": "Aktivera eller inaktivera regel",
-      "deleteRule": "Ta bort regel",
-      "qualifyingTemplateMessageSent": "Kvalificerande mallmeddelande skickas",
-      "qualifyingFirstReply": "Kontakten skickar sitt första meddelande",
-      "qualifyingAnyReply": "Kontakten skickar ett meddelande",
-      "when": "När",
-      "whenOptions": {
-        "templateSent": "Kvalificerande mallmeddelande skickas",
-        "tagApplied": "Kontakten taggas",
-        "keywordMatched": "Kontaktens meddelande matchar en nyckelordsregel",
-        "contactReplied": "Kontakten skickar ett meddelande"
-      },
-      "tags": "Taggar",
-      "selectTags": "Välj taggar",
-      "noTags": "Inga taggar hittades.",
-      "untitledKeywordRule": "(namnlös nyckelordsregel)",
-      "keywordRules": "Nyckelordsregler",
-      "selectKeywordRules": "Välj nyckelordsregler",
-      "noKeywordRules": "Inga inkommande nyckelordsregler hittades.",
-      "replyOptions": "Svarsalternativ",
-      "firstReplyOnly": "Endast det första meddelandet",
-      "dedupeNote": "Högst 1 händelse per dag per konversation per regel.",
-      "dealWon": "Affär vunnen",
-      "eventTypeLead": "Lead",
-      "eventTypePurchase": "Köp",
-      "messages": {
-        "ruleSaved": "Konverteringsregel sparad",
-        "ruleUpdated": "Konverteringsregel uppdaterad",
-        "ruleDeleted": "Konverteringsregel borttagen"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Sida 1",
-        "page2": "Sida 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Spåra kvalificerade leads",
-        "question": "Vid vilken punkt i konversationen vill du kvalificera en kontakt som lead?",
-        "when": "När",
-        "then": "Markera då CTWA-lead som",
-        "thenGeneric": "Markera då lead som"
-      },
-      "trackPurchases": {
-        "title": "Spåra köp",
-        "question": "Vilken mall bekräftar ett köp?",
-        "when": "När",
-        "then": "Då",
-        "noValueNote": "Ett regelbaserat köp registrerar en köpkonvertering utan ordervärde – det räknas mot köp men bidrar med 0 till intäkterna. Ordervärde registreras endast av Metas automatiska händelser.",
-        "questionGeneric": "Vid vilken punkt i konversationen vill du registrera ett köp?"
-      }
-    },
     "analytics": {
       "title": "Annonsanalys",
       "funnelOverview": "Tratt-översikt",
@@ -2344,6 +2351,27 @@
         "channel": "Kanal"
       },
       "empty": "Inga data ännu. Anslut ett annonskonto och börja spåra konverteringar."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integration",
+      "templates": "Mallar",
+      "selectTemplates": "Välj mallar",
+      "noTemplates": "Inga godkända mallar hittades.",
+      "tags": "Taggar",
+      "selectTags": "Välj taggar",
+      "noTags": "Inga taggar hittades.",
+      "keywordRules": "Nyckelordsregler",
+      "selectKeywordRules": "Välj nyckelordsregler",
+      "noKeywordRules": "Inga inkommande nyckelordsregler hittades.",
+      "replyOptions": "Svarsalternativ",
+      "firstReplyOnly": "Endast det första meddelandet",
+      "dedupeNote": "Högst 1 händelse per dag per konversation per regel."
     }
   },
   "facebookCommentAutomation": {
@@ -2708,10 +2736,10 @@
       "label": "Kontakt-ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (sidspecifikt ID)",
+      "igsid": "IGSID (Instagram-specifikt ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (företagsspecifikt användar-ID)",
       "zaloUserId": "Zalo-användar-ID",
       "telegramChatId": "Telegram-chatt-ID",
       "tiktokUserId": "TikTok-användar-ID",
@@ -3050,6 +3078,7 @@
       },
       "label": "Import",
       "unableToReadHeaders": "Det gick inte att läsa importrubrikerna.",
+      "tooManyRows": "Filen har fler än {rows} rader.",
       "unsupportedFileType": "Den här filtypen stöds inte.",
       "uploadError": "Filen kunde inte laddas upp.",
       "uploading": "Laddar upp…"
@@ -3478,7 +3507,13 @@
       "flows": "Flöden",
       "label": "Behörigheter",
       "onlyAssignedContacts": "Endast tilldelade kontakter",
-      "superAdmin": "Superadministratör"
+      "superAdmin": "Superadministratör",
+      "triggers": "Utlösare",
+      "webhooks": "Webhookar",
+      "conversions": "Conversions",
+      "triggersDescription": "Skapa, redigera och ta bort utlösare.",
+      "webhooksDescription": "Skapa, redigera och ta bort webhookar.",
+      "conversionsDescription": "Skicka, importera och automatisera konverteringar. Medlemmar med Analys kan se dem."
     },
     "persistentMenu": {
       "description": "De beständiga menyerna används för att inleda en konversation med en användare.",
@@ -3830,6 +3865,14 @@
       "featureCommentsDescription": "Ta emot kommentarer för kommentarsautomatisering: offentligt svar, gilla och dölj.",
       "featuresReconnectHint": "Ändringar gäller för konton som ansluts från och med nu. Anslut befintliga konton igen för att uppdatera deras behörigheter."
     },
+    "timeDisplayFormat": {
+      "description": "Hur klockslag visas för medlemmar i inkorgen.",
+      "label": "Tidsformat",
+      "options": {
+        "24-hour": "24-timmars",
+        "12-hour": "12-timmars"
+      }
+    },
     "timezone": {
       "description": "Kontakter tilldelas den här tidszonen när kontaktens tidszon är okänd.",
       "label": "Tidszon"
@@ -3992,6 +4035,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo Personlig"
     },
     "bookingCalendar": {
       "label": "Bokningskalender"
@@ -4192,7 +4238,8 @@
     },
     "tiktokPublishing": {
       "label": "TikTok-publicering"
-    }
+    },
+    "beta": "Beta"
   },
   "flowAnalytics": {
     "nodes": {
@@ -4239,6 +4286,10 @@
       "countCharacters": "Räkna tecken",
       "deleteContact": "Ta bort kontakt",
       "disableMessengerComposer": "Inaktivera Messenger-redigeraren",
+      "voice": "Röst",
+      "voiceHangUp": "Lägg på",
+      "voiceTransferCall": "Koppla samtal",
+      "voiceTransferCallHint": "Samtalet kopplas till det här numret. Inget efter den här åtgärden sägs i samtalet.",
       "dripSubscribeSubscriber": "Lägg till kontakt i Drip",
       "emailActions": "E-poståtgärder",
       "enableMessengerComposer": "Aktivera Messenger-redigeraren",
@@ -4339,7 +4390,10 @@
       "findPlacesNearMe": "Hitta platser nära mig",
       "callPhoneNumber": "Ring ett telefonnummer",
       "copyText": "Kopiera text",
-      "sendChannelPost": "Skicka ett inlägg"
+      "sendChannelPost": "Skicka ett inlägg",
+      "zaloPersonal": "Zalo Personlig",
+      "zaloPersonalFindUser": "Hitta/lägg till Zalo-användare",
+      "zaloPersonalFriendRequest": "Skicka vänförfrågan på Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -4512,7 +4566,15 @@
     "dataWasSaved": "Uppgifterna sparades",
     "media": {
       "stepUnsupportedOnChannel": "Den här kanalen kan inte skicka den här medietypen – steget hoppas över där. Ta bort det eller byt nodens kanal till en som stöder det.",
-      "buttonsSkippedOnChannel": "Den här kanalen kan inte skicka knappar tillsammans med ett mediemeddelande – där hoppas de över. Lägg dem i ett efterföljande textsteg i stället."
+      "buttonsSkippedOnChannel": "Den här kanalen kan inte skicka knappar tillsammans med ett mediemeddelande – där hoppas de över. Lägg dem i ett efterföljande textsteg i stället.",
+      "captionLabel": "Bildtext",
+      "sendAsVoiceNote": "Skicka som röstmeddelande",
+      "sendAsVideoNote": "Skicka som runt videomeddelande",
+      "voiceNoteHint": "Använd en OGG- (Opus), MP3- eller M4A-fil.",
+      "videoNoteHint": "Använd en kvadratisk MP4 på högst 1 minut.",
+      "videoNoteCaptionHint": "Ett runt videomeddelande har ingen bildtext, så bildtexten skickas som ett separat meddelande direkt efteråt.",
+      "voiceNote": "Röstmeddelande",
+      "videoNote": "Runt videomeddelande"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Redigera knapp",
@@ -4754,6 +4816,9 @@
         "inboxMismatch": "Det här inlägget tillhör en annan inkorg"
       },
       "noMatch": "Inga inlägg matchar din sökning."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -5793,6 +5858,8 @@
     "changeLikeState": "Ändra gilla-status",
     "commentHidden": "Den här kommentaren har dolts",
     "commentMediaUnavailable": "Den här kommentaren innehåller en GIF, ett klistermärke eller en bild som inte kan visas",
+    "unsupportedContent": "Det här meddelandet (t.ex. en GIF eller ett röstmeddelande) kan inte visas här. Öppna appen för att se det.",
+    "unsupportedContentPreview": "Skickade ett meddelande som inte stöds",
     "connectFailed": "Det gick inte att ansluta {feature}",
     "connectSuccess": "{feature} har anslutits",
     "connectedSuccess": "{feature} har anslutits",
@@ -5977,6 +6044,7 @@
     },
     "savedReplyTextOrImageRequired": "Lägg till text eller minst en bild",
     "imagesNotSupportedOnChannel": "{channel} kan inte skicka bilder i den här konversationen",
+    "voiceComposerDisabled": "Du kan inte skicka meddelanden i ett telefonsamtal.",
     "tooManyImagesOnChannel": "{channel} kan skicka högst {max} bild(er) i den här konversationen",
     "savedReplyImagesRemoved": "Bilder som inte kan skickas här har tagits bort",
     "onlyImagesAllowed": "Endast bilder kan läggas till",
@@ -6006,7 +6074,10 @@
       "discard": "Kasta meddelanden i kön",
       "dismiss": "Avfärda"
     },
-    "sendChannelPostPostRequired": "Välj ett inlägg att skicka."
+    "sendChannelPostPostRequired": "Välj ett inlägg att skicka.",
+    "mediaCaptionUnsupported": "Den här kanalen kan inte skicka bildtext med media. Ta bort bildtexten eller rikta den här noden mot en kanal som stöder bildtexter.",
+    "mediaCaptionTooLongForChannel": "Bildtexten är längre än den här kanalen tillåter. Korta ner den.",
+    "mediaNoteUnsupported": "Den här kanalen kan inte skicka röstmeddelanden eller runda videomeddelanden. Stäng av anteckningsalternativet."
   },
   "messenger": {
     "botProfile": "Botprofil",
@@ -6876,6 +6947,801 @@
     },
     "title": "Import",
     "upload": "Ladda upp en .csv- eller .xlsx-fil"
+  },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Konverteringshändelser",
+      "eventId": "Händelse-ID",
+      "eventName": "Händelse",
+      "eventTime": "Tidpunkt för händelsen",
+      "psid": "PSID",
+      "phone": "Telefon",
+      "email": "E-post",
+      "orderId": "Order-ID",
+      "orderNumber": "Butikens ordernummer",
+      "value": "Värde",
+      "currency": "Valuta"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Lägg till mål",
+      "addEmpty": "Alla mål är redan anslutna.",
+      "autoSendValue": "{enabled} av {total} på",
+      "chips": {
+        "all": "Alla"
+      },
+      "clearFilters": "Rensa filter",
+      "columns": {
+        "adCustomers": "Annonskunder (30 dagar)",
+        "destination": "Mål",
+        "failed": "Misslyckade",
+        "lastSent": "Senast skickad",
+        "sent": "Skickade"
+      },
+      "empty": {
+        "cta": "Anslut en kanal",
+        "description": "Anslut Messenger, Instagram eller WhatsApp för att rapportera annonskonverteringar.",
+        "title": "Inga mål ännu"
+      },
+      "filteredEmpty": "Inga mål matchar filtren",
+      "openGoogleSettings": "Öppna Google Ads-inställningar",
+      "readyHelp": "”Rapporterar” betyder att minst en händelse har skickats de senaste 30 dagarna.",
+      "search": "Sök mål",
+      "filterLabel": "Filtrera mål efter status",
+      "noRules": "Inga regler",
+      "actions": {
+        "menu": "Åtgärder för {name}",
+        "edit": "Redigera anslutning",
+        "addRule": "Lägg till sändningsregel",
+        "continueSetup": "Fortsätt konfigurationen"
+      },
+      "addRule": "Lägg till regel",
+      "suggestion": "Förslag:"
+    },
+    "disabled": {
+      "expired": "Din provperiod har gått ut. Uppgradera för att använda detta.",
+      "noPermission": "Du har inte behörighet att göra detta.",
+      "superAdminRequired": "Bara en arbetsytans administratör kan göra detta.",
+      "limitedContacts": "Import kräver åtkomst till alla kontakter."
+    },
+    "disconnect": {
+      "description": "Stoppar all sändning, även automatisk sändning. Din historik, dina regler och Meta-datasetet sparas."
+    },
+    "drawer": {
+      "failed": "Misslyckade",
+      "lastSent": "Senaste händelse skickades {when}",
+      "neverSent": "Ingen händelse skickad ännu",
+      "sent": "Skickade",
+      "stepStatus": {
+        "actionNeeded": "Åtgärd krävs",
+        "blocked": "Väntar på ett tidigare steg",
+        "done": "Klart",
+        "waiting": "Väntar",
+        "recommended": "Rekommenderas"
+      },
+      "technical": {
+        "customTitle": "Använd mitt eget dataset-ID och token",
+        "dataset": "Dataset-ID",
+        "method": "Ansluten med",
+        "methodChannelLogin": "Kanalens egen inloggning",
+        "methodDedicatedToken": "En token sparad för Conversions",
+        "lastEdited": "Senast ändrad",
+        "editorApi": "API",
+        "datasetSave": "Använd detta dataset",
+        "datasetSaved": "Datasetet uppdaterades.",
+        "datasetTitle": "Använd ett annat dataset-ID",
+        "datasetWarning": "Framtida händelser levereras till detta dataset.",
+        "title": "Tekniska detaljer",
+        "methodFacebookLogin": "Facebook-inloggning för Conversions",
+        "methodCustomDataset": "Ditt eget dataset-ID och åtkomsttoken"
+      }
+    },
+    "error": {
+      "actionFailed": "Något gick fel. Försök igen.",
+      "loadFailed": "Det gick inte att ladda."
+    },
+    "event": {
+      "custom": "Anpassad händelse",
+      "googleConversion": "Google Ads-konvertering"
+    },
+    "fix": {
+      "addRule": "Lägg till en regel",
+      "notifyAdmin": "Fråga en administratör",
+      "reconnect": "Anslut igen",
+      "retryConnect": "Försök igen",
+      "sendTest": "Skicka ett test",
+      "turnOffTestMode": "Stäng av testläge",
+      "viewEvents": "Visa fel"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Messenger-sida",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Inte tillgängligt för den här inloggningstypen",
+      "connectFailed": "Anslutningen misslyckades",
+      "highFailureRate": "Många händelser misslyckas",
+      "neverTested": "Inte testad ännu",
+      "noSendingSource": "Lägg till en sändningsregel",
+      "reconnect": "Måste anslutas igen",
+      "testFailed": "Senaste testet misslyckades",
+      "testModeOn": "Testläge på",
+      "whatsappNotConfigured": "Inte tillgängligt ännu"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# annonskund den här veckan} other {# annonskunder den här veckan}}"
+      },
+      "empty": {
+        "connect": "Anslut ett mål",
+        "description": "Rapportera köp och leads från dina chattar så att dina annonser hittar liknande kunder.",
+        "title": "Rapportera dina resultat till Meta"
+      },
+      "filters": {
+        "days": "{count} dagar",
+        "destinationCount": "{count, plural, one {# mål} other {# mål}}",
+        "destinationLimit": "Upp till {count} mål.",
+        "platform": "Plattform",
+        "platformAll": "Alla plattformar",
+        "platformMeta": "Meta",
+        "range": "Period"
+      },
+      "results": {
+        "byEvent": "Per händelse",
+        "bySource": "Per källa",
+        "daily": "Skickade och misslyckade per dag",
+        "failed": "Misslyckade",
+        "leads": "Leads",
+        "noEvents": "Inga händelser under den här perioden.",
+        "partial": "Vissa siffror saknas",
+        "purchases": "Köp",
+        "sent": "Skickade",
+        "title": "Resultat",
+        "value": "Värde",
+        "vsPrevious": "Jämfört med föregående period"
+      },
+      "strip": {
+        "summary": "{ready} av {total} mål rapporterar",
+        "title": "Målens status"
+      },
+      "viewAll": "Visa alla ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# annonskund} other {# annonskunder}}",
+        "description": "Dessa har kunder från annonser men är inte anslutna ännu.",
+        "title": "Värda att ansluta",
+        "viewAll": "Visa alla"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "Senaste anslutningsförsöket misslyckades. Försök igen.",
+      "highFailureRate": "Många händelser misslyckades de senaste 24 timmarna.",
+      "reconnect": "Meta-behörigheten har gått ut. Anslut igen för att fortsätta skicka.",
+      "testFailed": "Senaste testsändningen misslyckades.",
+      "testModeOn": "Testläget är på. Meta använder fortfarande dessa händelser. Stäng av det efter testet."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "e-postadress",
+        "phone": "telefonnummer"
+      },
+      "orderStatus": {
+        "newOrder": "ny",
+        "orderAccepted": "accepterad",
+        "orderCancelled": "avbruten",
+        "orderConcluded": "slutförd",
+        "orderPaid": "betald",
+        "orderRefunded": "återbetald",
+        "orderShipped": "skickad",
+        "orderUnpaid": "obetald"
+      },
+      "sentence": "När {when} → skicka {event}",
+      "valueOrderTotal": "ordersumma",
+      "when": {
+        "anyReply": "kunden skickar ett meddelande",
+        "contactInfo": "kunden lämnar sin {fields}",
+        "firstReply": "kunden skickar sitt första meddelande",
+        "orderStatus": "en order blir {statuses}",
+        "tagApplied": "en kontakt får en tagg",
+        "keywordMatched": "en kontakts meddelande matchar en nyckelordsregel",
+        "templateSent": "ett mallmeddelande skickas"
+      },
+      "saved": "Regeln har sparats",
+      "warnings": "Sparad. {count, plural, one {# annan regel eller utlösare rapporterar} other {# andra regler eller utlösare rapporterar}} samma händelse, så konverteringar kan skickas två gånger.",
+      "dialog": {
+        "createTitle": "Lägg till regel för automatisk sändning",
+        "editTitle": "Redigera regel för automatisk sändning",
+        "done": "Klar"
+      },
+      "errors": {
+        "conflict": "Någon annan har ändrat den här regeln. Ladda om sidan och försök igen.",
+        "invalidRule": "Regeln är ogiltig. Kontrollera utlösare och värde.",
+        "frequencyNotSupported": "Frekvens gäller bara regler med tagg, nyckelord, svar eller mall."
+      },
+      "apply": {
+        "label": "Använd för",
+        "chooseDestinations": "Välj mål",
+        "selected": "{count} av {max} valda",
+        "review": "Granska",
+        "confirm": "{rules, plural, one {Skapa # regel för # mål} other {Skapa # regler för # mål}}",
+        "willCreate": "Får den här regeln",
+        "created": "Regeln har skapats",
+        "skipped": "Har redan en motsvarande regel: hoppades över",
+        "rejectedTitle": "Kan inte användas",
+        "rejected": {
+          "destinationNotFound": "Det här målet finns inte längre.",
+          "destinationNotConnected": "Det här målet är inte anslutet.",
+          "templateNotInDestination": "En mall i den här regeln tillhör ett annat mål.",
+          "invalidRule": "Den här regeln kan inte användas här.",
+          "currencyRequired": "Välj en valuta för det fasta värdet.",
+          "currencyNotAllowed": "Ta bort valutan; ordersumman använder orderns valuta.",
+          "other": "Något gick fel. Försök med det här målet igen."
+        }
+      },
+      "form": {
+        "when": "När",
+        "whenOptions": {
+          "orderStatus": "En order ändrar status",
+          "contactInfo": "Kunden lämnar kontaktuppgifter",
+          "tagApplied": "En tagg läggs till",
+          "keywordMatched": "Ett nyckelord matchar",
+          "contactReplied": "Kunden svarar",
+          "templateSent": "Ett mallmeddelande skickas"
+        },
+        "orderStatuses": "Ordern blir",
+        "contactFields": "Kunden lämnar sin",
+        "event": "Skicka den här händelsen",
+        "valueSource": {
+          "label": "Värde",
+          "none": "Inget värde",
+          "orderTotal": "Ordersumma",
+          "fixed": "Ett fast belopp"
+        },
+        "fixedValue": "Belopp",
+        "currencyPlaceholder": "Välj en valuta",
+        "frequency": {
+          "label": "Hur ofta",
+          "oncePerDay": "En gång per dag och kund",
+          "everyOccurrence": "Varje gång det händer"
+        },
+        "fixedValueInvalid": "Ange ett giltigt belopp, till exempel 19.99."
+      },
+      "test": {
+        "title": "Skicka ett test",
+        "pickContact": "Välj kunden som exemplet gäller."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Ny order"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Flöde",
+      "manual": "Manuell",
+      "offline": "I butik",
+      "platformAutomatic": "Meta automatisk",
+      "trigger": "Utlösare"
+    },
+    "status": {
+      "needsAttention": "Behöver åtgärd",
+      "notConnected": "Inte ansluten",
+      "ready": "Rapporterar",
+      "setupNotFinished": "Installationen är inte klar",
+      "unavailable": "Inte tillgängligt",
+      "waiting": "Väntar på första händelsen"
+    },
+    "tabs": {
+      "destinations": "Mål",
+      "overview": "Översikt",
+      "events": "Händelser",
+      "sources": "Källor"
+    },
+    "testMode": {
+      "turnedOff": "Testläget är av."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Slutför anslutningen först.",
+      "connect": {
+        "connected": "Ansluten.",
+        "notConfigured": "Be din plattformsadministratör att ställa in WhatsApp-konverteringar.",
+        "unsupported": "Konton anslutna med Instagram-inloggning kan inte skicka konverteringar. Anslut via Facebook i stället."
+      },
+      "description": "Konfigurera det här målet steg för steg.",
+      "live": {
+        "on": "Live: händelser räknas hos Meta.",
+        "testModeOn": "Testläget är på. Meta använder fortfarande dessa händelser. Stäng av det efter testet."
+      },
+      "receiving": {
+        "done": "Meta tar emot händelser. Senaste: {when}.",
+        "explain": "Händelser visas när en kund matchar en regel eller ett flöde.",
+        "waiting": "Väntar på första händelsen"
+      },
+      "rules": {
+        "applied": "Regel tillagd.",
+        "apply": "Använd på det här målet",
+        "applyAll": "Använd alla",
+        "flowNote": "Ett flöde med ett Meta-steg räknas efter sin första körning.",
+        "none": "Inga regler ännu.",
+        "off": "Av",
+        "on": "På",
+        "others": "Regler som dina andra mål använder",
+        "starter": "Föreslagna regler",
+        "usedBy": "{count, plural, one {Används av # mål} other {Används av # mål}}",
+        "yours": "Regler för det här målet"
+      },
+      "steps": {
+        "live": "Gå live",
+        "receiving": "Första händelsen",
+        "testSend": "Test",
+        "whenToSend": "När ska det skickas"
+      },
+      "test": {
+        "changeContact": "Ändra",
+        "codeLabel": "Testkod",
+        "customerPlaceholder": "Välj en kund",
+        "description": "Skickar en riktig händelse för den här kunden till Meta. Den visas också under Testhändelser.",
+        "errors": {
+          "contactNoConversation": "Meta kan inte matcha den här kundens chatt. Välj en annan kund.",
+          "contactNotFound": "Kunden hittades inte.",
+          "failed": "Testhändelsen kunde inte skickas. Försök igen.",
+          "sampleCustomerRequired": "Välj kunden att testa med.",
+          "testEventCodeInvalid": "Använd testkoden som Events Manager visar under Testhändelser."
+        },
+        "getCode": "Hämta koden i Events Manager",
+        "noContactAccess": "Du har inte åtkomst till kontakter. Fråga någon som har det.",
+        "send": "Skicka test",
+        "sent": "Test skickat. Kontrollera Events Manager → Testhändelser.",
+        "channelHint": {
+          "messaging": "Använd koden för kanalen Messaging.",
+          "offline": "Använd koden för kanalen Offline.",
+          "either": "Använd Messaging-koden för chattkunder och Offline-koden för försäljning i butik."
+        },
+        "needCustomer": "Välj en kund att skicka testet för.",
+        "needCode": "Ange testkoden för att skicka testet."
+      },
+      "title": "Konfigurera mål"
+    },
+    "bulk": {
+      "barLabel": "Anslut flera",
+      "selected": "{count, plural, one {# destination vald} other {# destinationer valda}}",
+      "split": "Messenger och Instagram ansluts separat. Anslut dem först.",
+      "select": "Välj {name}",
+      "columnLabel": "Välj för att ansluta tillsammans",
+      "connectMessenger": "{count, plural, one {Anslut # Messenger-sida} other {Anslut # Messenger-sidor}}",
+      "connectInstagram": "{count, plural, one {Anslut # Instagram-konto} other {Anslut # Instagram-konton}}",
+      "result": {
+        "title": "Resultat av anslutningen",
+        "allConnected": "{count, plural, one {# destination ansluten} other {# destinationer anslutna}}",
+        "summary": "{connected} anslutna · {failed, plural, one {# behöver åtgärdas} other {# behöver åtgärdas}}",
+        "failedHelp": "Försök igen med varje misslyckad destination för sig.",
+        "showFailed": "Visa dem",
+        "dismiss": "Stäng",
+        "applyPrompt": "Kopiera {rules, plural, one {# regel} other {# regler}} från dina andra destinationer till {destinations, plural, one {# ny} other {# nya}}?",
+        "preview": "Förhandsgranska reglerna",
+        "applyNote": "Regler som en destination redan har hoppas över.",
+        "apply": "{count, plural, one {Använd på # destination} other {Använd på # destinationer}}",
+        "applied": "{count, plural, one {# regel skapad} other {# regler skapade}}",
+        "applyFailed": "{count, plural, one {# destination tog inte emot alla regler} other {# destinationer tog inte emot alla regler}}"
+      }
+    },
+    "connect": {
+      "what": "Rapportera köp och leads från de här chattarna till Meta. Din historik och dina regler sparas."
+    },
+    "events": {
+      "sendEvent": "Skicka händelse",
+      "viewAll": "Visa händelser",
+      "search": "Sök kund, telefon, e-post eller ordernummer",
+      "searchRefused": "Skriv mer av kundens namn, e-post eller telefonnummer, eller ett helt ordernummer.",
+      "test": "Test",
+      "inStoreCustomer": "Kund i butik",
+      "customerRemoved": "Kund borttagen",
+      "destinationRemoved": "Mål borttaget",
+      "matchedChat": "Matchad från chatten",
+      "matchedInStore": "Försäljning i butik eller per telefon",
+      "filteredEmpty": "Inga händelser matchar filtren.",
+      "empty": {
+        "title": "Inga händelser än"
+      },
+      "filters": {
+        "title": "Filter",
+        "sourceAll": "Alla källor",
+        "eventAll": "Alla händelser",
+        "statusAll": "Alla statusar",
+        "importChip": "En import",
+        "removeChip": "Ta bort filter: {name}",
+        "ruleChip": "En Auto send-regel"
+      },
+      "columns": {
+        "event": "Händelse",
+        "customer": "Kund",
+        "destination": "Mål",
+        "source": "Källa",
+        "status": "Status",
+        "time": "Tid"
+      },
+      "status": {
+        "queued": "Skickas",
+        "sent": "Skickad",
+        "failed": "Misslyckades",
+        "skipped": "Hoppades över"
+      },
+      "googleStatus": {
+        "queued": "Väntar på att skickas",
+        "processing": "Google bearbetar den",
+        "sent": "Mottagen av Google",
+        "failed": "Google godtog den inte"
+      },
+      "failure": {
+        "notConnected": "Målet är inte anslutet, så ingenting skickades. Anslut det igen.",
+        "noClickId": "Inget annonsklick eller kontaktuppgift att känna igen kunden på, så ingenting skickades.",
+        "outcomeUnknown": "Meta svarade inte i tid och kan redan ha den. Kontrollera Events Manager innan du skickar igen.",
+        "expired": "För gammal: plattformen tar bara emot nya händelser.",
+        "deliveryFailed": "Plattformen godtog inte händelsen. Försök igen eller kontrollera målet.",
+        "regionNotAllowed": "Kunden finns i en region dit händelsen inte kan skickas.",
+        "noAccount": "Inget Google Ads-konto är inställt för att ta emot den."
+      },
+      "actions": {
+        "retried": "Försöker igen…",
+        "resend": "Skicka som ny händelse",
+        "resendConfirm": "Skicka som ny händelse",
+        "resendWarning": "Meta kan räkna en konvertering till. Använd bara om kunden verkligen gjorde det igen.",
+        "resent": "En ny händelse lades i kön.",
+        "refusals": {
+          "notFound": "Den här händelsen finns inte längre.",
+          "notRetryable": "Den här händelsen kan inte försökas igen just nu. Uppdatera sidan och försök igen.",
+          "orderEventSentAgain": "En nyare händelse har redan rapporterat den här beställningen.",
+          "resentAsCopy": "Redan skickad igen som ny händelse. Öppna den från tidslinjen.",
+          "stillSending": "Den här händelsen skickas fortfarande.",
+          "testEvent": "En testhändelse kan inte skickas igen.",
+          "tooOld": "Meta tar inte längre emot en så gammal händelse.",
+          "contactNotAccessible": "Du har inte åtkomst till den här kunden. Fråga en administratör för arbetsytan.",
+          "assignedContactsOnly": "Medlemmar som är begränsade till sina tilldelade kontakter kan inte skicka om butikshändelser."
+        }
+      },
+      "detail": {
+        "receivedMeta": "Vad Meta tog emot",
+        "receivedGoogle": "Vad Google tog emot",
+        "value": "Värde",
+        "order": "Order",
+        "openOrder": "Visa order",
+        "happened": "Inträffade",
+        "matchedAs": "Matchad via",
+        "name": "Namn",
+        "origin": "Varifrån den kom",
+        "from": "Detaljer",
+        "openFlow": "Öppna flöde",
+        "destination": "Mål",
+        "timeline": {
+          "title": "Tidslinje",
+          "created": "Händelse skapad",
+          "attempts": "{count, plural, one {# försök} other {# försök}}",
+          "resentFrom": "Skickad igen från en tidigare händelse",
+          "resentAs": "Skickades igen som {id}"
+        },
+        "technical": {
+          "eventName": "Metas händelsenamn",
+          "eventId": "Händelse-ID",
+          "destinationKey": "Målnyckel",
+          "attempts": "Försök",
+          "errorCode": "Sparat fel"
+        },
+        "testNotice": "Testutskick: ingår inte i dessa summor, men Meta kan fortfarande använda det.",
+        "checkTestMode": "Kontrollera testläge",
+        "importRow": "Rad {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Produkter",
+        "matchedByChat": "Chatt",
+        "matchedByInStore": "Telefon eller e-post"
+      }
+    },
+    "send": {
+      "stepOf": "Steg {step} av {total}: {name}",
+      "steps": {
+        "customer": "Kund och mål",
+        "what": "Vad som hände",
+        "review": "Granska och skicka"
+      },
+      "close": "Stäng",
+      "customer": {
+        "kind": "Kundtyp",
+        "chat": "Kund från chatten",
+        "destination": "Mål",
+        "phone": "Telefon",
+        "email": "E-post",
+        "hashed": "Ange telefon eller e-post. Båda hashas före sändning.",
+        "noConversation": "Den här kunden har ingen konversation än.",
+        "otherDestination": "Den här kunden chattar med en annan destination.",
+        "notConnected": "Målet är inte anslutet och kan inte skicka händelser än.",
+        "loadFailed": "Kundens konversation kunde inte laddas.",
+        "destinationPlaceholder": "Välj destination",
+        "destinationReady": "Ansluten och redo att skicka",
+        "phoneInvalid": "Ange ett giltigt telefonnummer med landskod, t.ex. +14155550123.",
+        "emailInvalid": "Ange en giltig e-postadress."
+      },
+      "what": {
+        "other": "Annat",
+        "customName": "Händelsens namn",
+        "pickOrder": "Välj en av kundens ordrar",
+        "fromOrder": "Värde och produkter kommer från order #{number}.",
+        "currency": "Valuta",
+        "leadIdentifier": "Ange telefon eller e-post så att Meta kan matcha lead:et.",
+        "when": "När det hände",
+        "whenHelp": "Tomt betyder nu. Upp till {days} dagar tillbaka.",
+        "chatWindow": "Tomt betyder nu eller beställningens statustid. Upp till {days} dagar tillbaka.",
+        "moreDetails": "Fler detaljer för Meta",
+        "actionSource": "Meta tar emot detta som: {source}.",
+        "orderNumber": "Ordernummer (valfritt)",
+        "orderNumberHelp": "Fyller i värde och produkter från en av dina ordrar.",
+        "ordersFailed": "Kundens ordrar kunde inte laddas.",
+        "currencyPlaceholder": "Välj valuta"
+      },
+      "review": {
+        "destination": "Mål",
+        "when": "När",
+        "checking": "Kontrollerar att den kan skickas…",
+        "ready": "Redo att skicka.",
+        "notReady": "Detta kan inte skickas än:",
+        "checkAgain": "Kontrollera igen",
+        "testCode": "Testkod (från Metas Events Manager)",
+        "sendTest": "Skicka test",
+        "whenNow": "Nu",
+        "whenFromOrder": "När beställningen nådde den här statusen"
+      },
+      "result": {
+        "sent": "Skickad till Meta.",
+        "testSent": "Testet skickades. Leta efter det under Testhändelser i Events Manager.",
+        "replayed": "Redan skickad. Inget nytt skickades.",
+        "alreadySent": "Den här beställningens händelse har redan skickats hit. Inget nytt skickades.",
+        "queued": "I kö. Den skickas till Meta om en stund.",
+        "viewEvent": "Visa händelse"
+      },
+      "refusals": {
+        "channelUnsupported": "Den här destinationen kan inte skicka händelser för den här typen av kund.",
+        "currencyInvalid": "Välj en giltig valuta.",
+        "destinationChanged": "Kundens senaste konversation ligger nu på en annan destination. Stäng det här och börja om.",
+        "eventInFuture": "Tiden kan inte ligga i framtiden.",
+        "eventTooOld": "Meta tar inte längre emot en så gammal händelse. Välj en nyare tid.",
+        "identifierInvalid": "Telefonnumret eller e-postadressen är ogiltig.",
+        "orderNotFound": "Den ordern hittades inte.",
+        "rateLimited": "För många sändningar på kort tid. Vänta en stund och försök igen.",
+        "testEventFailed": "Meta godtog inte testhändelsen. Kontrollera testkoden och försök igen.",
+        "valueInvalid": "Ange ett värde större än noll.",
+        "orderNumberNotAllowed": "Du har inte åtkomst till beställningar. Ange värdet själv.",
+        "noClickId": "Kan inte skickas: Den här kunden kom inte från en annons och har varken telefonnummer eller e-post att matcha mot."
+      }
+    },
+    "sources": {
+      "imports": "Importer",
+      "other": "Manuellt, flöden och utlösare",
+      "settings": "Inställningar"
+    },
+    "autoSend": {
+      "title": "Automatisk sändning",
+      "eligibility": "Skickas bara för kunder som kom från en Meta-annons.",
+      "allDestinations": "Alla mål",
+      "filterLabel": "Visa regler för",
+      "filteredEmpty": "Det här målet har inga regler ännu",
+      "empty": {
+        "title": "Inga regler för automatisk sändning ännu",
+        "description": "Skicka till exempel ett Purchase när en beställning är betald."
+      },
+      "toggle": "Regel på eller av",
+      "menu": "Regelåtgärder",
+      "edit": "Redigera regel",
+      "test": "Skicka test",
+      "deleteTitle": "Ta bort den här regeln?",
+      "deleteWarning": "Skickade händelser behålls. Det går inte att ångra.",
+      "deleted": "Regeln har tagits bort",
+      "statsTitle": "Regelresultat",
+      "sent": "{count, plural, one {# skickad} other {# skickade}} på 30 dagar",
+      "skipped": "{count, plural, one {# hoppades över} other {# hoppades över}}",
+      "skippedWithReason": "{count} hoppades över: {reason}",
+      "failed": "{count} misslyckades",
+      "lastSent": "Senast skickad {when}",
+      "neverSent": "Inget skickat på 30 dagar",
+      "editedBy": "Senast redigerad av {name}",
+      "editedByApi": "Senast redigerad via API",
+      "editedByUnknown": "Senast redigerad av —"
+    },
+    "imports": {
+      "description": "Importera tidigare försäljning eller leads, en händelse per rad.",
+      "new": "Ny import",
+      "details": "Detaljer",
+      "page": "Sida {page} av {total}",
+      "progress": "{processed} / {total} rader",
+      "started": "Importen startad.",
+      "start": "Starta import",
+      "previewButton": "Förhandsgranska",
+      "empty": {
+        "title": "Inga importer ännu",
+        "description": "Du ser en förhandsgranskning innan något skickas."
+      },
+      "steps": {
+        "file": "Fil",
+        "map": "Kolumner",
+        "preview": "Förhandsgranskning"
+      },
+      "blockers": {
+        "destinationBusy": "En import till det här målet pågår fortfarande. Vänta tills den är klar eller stoppa den.",
+        "workspaceBusy": "Tre importer pågår redan. Vänta tills en är klar eller stoppa en."
+      },
+      "status": {
+        "pending": "Väntar",
+        "processing": "Pågår",
+        "completed": "Klar",
+        "failed": "Misslyckades",
+        "cancelled": "Stoppad"
+      },
+      "file": {
+        "destination": "Skicka händelserna till",
+        "title": "Din fil",
+        "change": "Använd en annan fil",
+        "uploadFailed": "Filen kunde inte laddas upp. Försök igen.",
+        "limit": "{format}: upp till {rows} rader och {size} MB",
+        "tooManyRows": "Filen har fler än {rows} rader."
+      },
+      "fields": {
+        "eventTime": "När det hände",
+        "eventName": "Händelse",
+        "phone": "Telefonnummer",
+        "email": "E-post",
+        "psid": "Kund-ID i kanalen",
+        "value": "Belopp",
+        "orderNumber": "Butikens ordernummer",
+        "orderId": "Ditt order-ID",
+        "eventId": "Händelse-ID"
+      },
+      "fieldHints": {
+        "eventName": "Till exempel purchase eller lead.",
+        "customer": "Telefon, e-post eller kund-ID: minst ett.",
+        "psid": "Matchar kunder som chattat med det här målet.",
+        "currency": "Lämna tomt för att använda butikens valuta.",
+        "orderNumber": "Valfritt. Fyller i belopp, produkter och tid från beställningen.",
+        "orderId": "Valfritt. Ett eget ID för ordern.",
+        "eventId": "Valfritt. Gör att du kan ladda upp samma fil igen utan att skicka två gånger."
+      },
+      "map": {
+        "description": "Matcha dina kolumner. Kända är redan valda.",
+        "noColumn": "Finns inte i min fil",
+        "defaultEvent": "Händelse för alla rader",
+        "defaultCurrency": "Valuta för rader utan valuta",
+        "storeCurrency": "Butikens valuta",
+        "allowDuplicates": "Skicka rader som saknar händelse-ID eller order-ID",
+        "allowDuplicatesHint": "Om du laddar upp samma fil igen skickas de raderna två gånger.",
+        "timezone": "Tider utan tidszon tolkas i din arbetsytas tidszon.",
+        "issues": {
+          "customer": "Välj en kolumn med kundens telefonnummer, e-post eller kund-ID.",
+          "time": "Välj en kolumn med tiden, eller ett ordernummer från butiken.",
+          "event": "Välj en händelsekolumn, eller skriv en händelse för alla rader."
+        },
+        "chooseEvent": "Välj en händelse"
+      },
+      "preview": {
+        "title": "Förhandsgranskning",
+        "badge": "Förhandsgranskning",
+        "checking": "Kontrollerar din fil...",
+        "failed": "Förhandsgranskningen kunde inte slutföras.",
+        "summary": "{total} rader lästa. {sent} skulle skickas.",
+        "nothingSent": "Endast förhandsgranskning: inget skickades.",
+        "nothingToSend": "Ingen rad i den här filen kan skickas."
+      },
+      "reasons": {
+        "matched": "Skickad till en chattkund",
+        "offline": "Skickad som försäljning i butik",
+        "duplicate": "Redan skickad",
+        "expired": "För gammal för Meta",
+        "identityNotFound": "Ingen kund att matcha",
+        "orderNotFound": "Ordernumret hittades inte",
+        "invalid": "Ogiltig rad",
+        "wouldMatch": "Skulle skickas till en chattkund",
+        "wouldOffline": "Skulle skickas som butiksförsäljning"
+      },
+      "errors": {
+        "title": "{count, plural, one {De första # raderna som inte kunde användas} other {De första # raderna som inte kunde användas}}",
+        "row": "Rad {row}",
+        "file": "Fil",
+        "titlePartial": "De första {shown} av {total} rader som inte kunde användas"
+      },
+      "detail": {
+        "byReason": "Radresultat",
+        "inStoreNote": "Telefonnummer och e-postadresser utan matchande chattkund räknas som försäljning i butik.",
+        "downloadErrors": "Ladda ner dessa rader ({count})",
+        "viewEvents": "Visa importerade händelser",
+        "errorsLimited": "Filen listar de första {shown} av {total} rader som inte kunde användas."
+      },
+      "stop": {
+        "stopping": "Stoppar...",
+        "title": "Stoppa den här importen?",
+        "warning": "Rader som redan skickats förblir skickade; återstående rader behandlas inte.",
+        "confirm": "Stoppa import",
+        "done": "Importen stoppas.",
+        "previewDone": "Förhandsgranskningen stoppas."
+      },
+      "outcome": {
+        "sent": "{count} skickade",
+        "wouldSend": "{count} skulle skickas",
+        "skipped": "{count} hoppade över",
+        "failed": "{count} misslyckades",
+        "wouldSkip": "{count} skulle hoppas över",
+        "wouldFail": "{count} skulle misslyckas"
+      },
+      "sample": {
+        "title": "Testa med en rad",
+        "button": "Skicka testrad",
+        "sent": "Rad {row} skickades till Testhändelser som {event} ({matched}).",
+        "rowRefused": "Ingen av de första {scanned} raderna kan skickas. Rad {row}: {reason}",
+        "matchedChat": "en chattkund",
+        "matchedInStore": "en försäljning i butik",
+        "refusals": {
+          "fileNotFound": "Filen hittades inte. Ladda upp den igen.",
+          "fileTypeInvalid": "Filen är ingen giltig importfil.",
+          "fileHasNoRows": "Filen har ingen datarad att testa.",
+          "sampleRowNotFound": "Filen har ingen sådan rad att testa.",
+          "columnMapInvalid": "Välj först kolumnerna för kund, tid och händelse.",
+          "timezoneInvalid": "Tidszonen är ogiltig.",
+          "sampleRowRefused": "Ingen av de första {scanned} raderna kan skickas."
+        }
+      },
+      "failures": {
+        "noDestination": "Importen saknar mål.",
+        "destinationGone": "Målet finns inte längre.",
+        "destinationNotConnected": "Conversions API är inte anslutet för det här målet.",
+        "importFailed": "Importen misslyckades. Försök igen eller kontakta support.",
+        "importTooManyRows": "Stoppad vid radgränsen. Dela upp filen och importera resten."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Inget telefonnummer, ingen e-post eller kund-ID på den här raden.",
+        "rowOrderNumberInvalid": "Ordernumret måste vara ett heltal, till exempel 1042.",
+        "rowEventTimeInvalid": "Tiden saknas eller är inget datum. Använd till exempel 2026-11-20 14:30.",
+        "rowEventNameMissing": "Den här raden saknar händelse.",
+        "rowEventTimeUnknown": "Den här raden saknar tid och ordern har ingen för den här händelsen.",
+        "rowRepeatedInFile": "Samma händelse finns tidigare i filen.",
+        "rowOrderRepeatedInFile": "Orderns händelse finns tidigare i filen.",
+        "rowIdTooLong": "Händelse-ID:t eller order-ID:t är längre än 1 000 tecken.",
+        "customerRequired": "Det finns ingen kund att matcha på den här raden.",
+        "customerAlreadyHashed": "Telefon eller e-post verkar redan vara hashad. Använd det vanliga värdet.",
+        "customerNotIdentifiable": "Ingen chattkund matchade och det finns inget användbart telefonnummer eller e-post.",
+        "emailInvalid": "E-postadressen är ogiltig.",
+        "phoneInvalid": "Telefonnumret är ogiltigt.",
+        "eventNotAvailable": "Den här händelsen kan inte skickas för den här typen av kund.",
+        "customNameRequired": "En anpassad händelse behöver ett namn.",
+        "eventTooOld": "För gammal: Meta accepterar inte längre den här händelsen.",
+        "eventInFuture": "Tiden ligger i framtiden.",
+        "valueInvalid": "Beloppet saknas eller är ogiltigt.",
+        "currencyInvalid": "Valutan är ogiltig.",
+        "orderIdInvalid": "Order-ID är ogiltigt.",
+        "eventIdentityRequired": "Lägg till en kolumn för händelse-ID eller order-ID, eller tillåt dubletter.",
+        "orderNotFound": "Det här ordernumret finns inte i din butik.",
+        "idempotencyConflict": "Den här händelsen har redan importerats med andra uppgifter.",
+        "orderEventAlreadySent": "Orderns händelse har redan skickats."
+      },
+      "groups": {
+        "needsEventId": "Behöver ett händelse-ID eller order-ID",
+        "invalidContact": "Ogiltig e-postadress eller ogiltigt telefonnummer",
+        "invalidTime": "Saknad eller ogiltig tid"
+      }
+    },
+    "otherSources": {
+      "sentLately": "skickade på {days} dagar",
+      "manual": "Rapportera en försäljning själv från Händelser eller en kunds chatt.",
+      "flow": "Skickas när en kund når ett flödes Meta-steg.",
+      "trigger": "Skickas när en utlösare med en Meta-åtgärd körs."
+    },
+    "settings": {
+      "title": "Konverteringsinställningar",
+      "saved": "Inställningen har sparats",
+      "oncePerOrder": {
+        "title": "En gång per order",
+        "help": "Varje beställningshändelse rapporteras en gång, oavsett hur den skickas."
+      },
+      "perSource": {
+        "title": "En gång per sändningssätt",
+        "help": "Automatisk sändning, manuell sändning och importer rapporterar separat, så en beställning kan räknas flera gånger."
+      }
+    }
   },
   "products": {
     "create": {
@@ -7914,6 +8780,71 @@
     "unavailableDescription": "Den här arbetsytan är inte längre tillgänglig.",
     "unavailableTitle": "Avregistrering är inte tillgänglig."
   },
+  "accountApiTokens": {
+    "title": "API-token för alla arbetsytor",
+    "description": "Kontoomfattande token för byråer och automatiseringar. En token kan skapa arbetsytor och utfärda anslutningslänkar för alla arbetsytor du äger.",
+    "hint": "En token agerar som du i arbetsytorna du äger, begränsad till valda behörigheter. Den visas bara en gång; spara den säkert.",
+    "createDialogTitle": "Skapa konto-API-token",
+    "createDialogDescription": "Välj exakt vad token får göra. Ge åtkomst till data, namnbyte och radering bara vid behov.",
+    "namePlaceholder": "t.ex. Byråonboarding",
+    "scopesLabel": "Behörigheter",
+    "lastUsed": "Senast använd",
+    "never": "Aldrig",
+    "empty": "Inga konto-API-token än.",
+    "featureName": "Konto-API-token",
+    "scopes": {
+      "provision": "Skapa och lista arbetsytor",
+      "connectLinks": "Hantera anslutningslänkar",
+      "rename": "Byta namn på arbetsytor",
+      "delete": "Radera arbetsytor",
+      "workspaceData": "Komma åt arbetsytans data (inkorg, kontakter, flöden…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "Anslutningslänk",
+    "title": "Skapa en anslutningslänk",
+    "description": "Skicka länken till kontots ägare. Hen godkänner utan inloggning och kontot hamnar i den här arbetsytan.",
+    "providerLabel": "Kontotyp",
+    "expiresLabel": "Länken gäller i",
+    "days": "{count, plural, one {# dag} other {# dagar}}",
+    "create": "Skapa länk",
+    "linkLabel": "Anslutningslänk",
+    "shownOnce": "Visas bara en gång – kopiera nu. Går ut {date}.",
+    "copy": "Kopiera länk",
+    "done": "Klar",
+    "viaFacebook": "{provider} (via Facebook)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "Anslut ditt {provider}-konto",
+    "landingDescription": "Du har blivit inbjuden att ansluta ditt {provider}-konto till {workspace}. Du loggar in med {provider} och godkänner åtkomst; du behöver inget konto här.",
+    "resumeDescription": "Din {provider}-anslutning pågår redan. Fortsätt där du slutade.",
+    "continueButton": "Fortsätt med {provider}",
+    "startFailed": "Anslutningen kunde inte startas. Försök igen eller be om en ny länk.",
+    "rateLimitedTitle": "För många försök",
+    "rateLimitedDescription": "Vänta en stund och försök igen.",
+    "doneTitle": "Ansluten!",
+    "doneDescription": "Ditt konto är anslutet. Du kan stänga det här fönstret.",
+    "revokedTitle": "Länken har avbrutits",
+    "revokedDescription": "Personen som skickade länken har avbrutit den. Be om en ny.",
+    "expiredTitle": "Länken har gått ut",
+    "expiredDescription": "Be personen som skickade länken om en ny.",
+    "invalidTitle": "Länken är inte längre giltig",
+    "invalidDescription": "Länken är ogiltig eller redan använd.",
+    "pickTitle": "Välj ditt {provider}-konto",
+    "pickDescription": "Välj kontot du vill ansluta. Bara ett konto kan anslutas med den här länken.",
+    "processingTitle": "Slutför…",
+    "processingDescription": "Sidan uppdateras automatiskt. Du kan stänga den när du är ansluten.",
+    "failedTitle": "Anslutningen misslyckades",
+    "failedDescription": "Något gick fel vid anslutningen. Försök igen.",
+    "scopeMissingTitle": "Behörigheter saknas",
+    "scopeMissingDescription": "Vissa begärda behörigheter godkändes inte. Försök igen och godkänn alla.",
+    "tryAgain": "Försök igen",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -8689,6 +9620,141 @@
     "title": "Zalo OA",
     "refreshPermissions": "Uppdatera behörigheter"
   },
+  "zaloPersonal": {
+    "connected": "Zalo-kontot är anslutet",
+    "renewed": "Zalo-inloggningen förnyad",
+    "reconnected": "Zalo-kontot återanslutet",
+    "reconnect": "Återanslut",
+    "scanAgain": "Skanna QR-koden igen",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Ansluten",
+      "needsReauth": "Behöver återanslutas",
+      "paused": "Pausad",
+      "disconnected": "Frånkopplad"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo godtar inte längre den här inloggningen (utloggad eller utgången). Skanna en ny QR-kod.",
+      "sessionReplaced": "Zalo Web öppnades någon annanstans, så meddelandena stoppades. Återanslut för att fortsätta (det Zalo Web loggas ut).",
+      "proxyUnreachable": "Kanalens proxy fungerar inte längre, så meddelandena har stoppats. Åtgärda proxyn för att fortsätta."
+    },
+    "errors": {
+      "generic": "Något gick fel. Försök igen."
+    },
+    "qr": {
+      "title": "Anslut ett personligt Zalo-konto",
+      "description": "Skanna QR-koden med Zalo-appen i din telefon.",
+      "imageAlt": "QR-kod för Zalo-inloggning",
+      "expiresIn": "Koden går ut om {seconds} s",
+      "step1": "Öppna Zalo-appen i telefonen",
+      "step2": "Gå till Inställningar och tryck på QR-skannern",
+      "step3": "Skanna den här koden och bekräfta inloggningen",
+      "noteParallel": "Ett konto kan vara inloggat här, i Zalo-mobilappen och i Zalo för dator samtidigt.",
+      "noteZaloWeb": "Öppna inte Zalo i en webbläsare (Zalo Web) medan kontot är anslutet.",
+      "noteOtherBrowser": "Om du öppnar Zalo Web i en annan webbläsare kopplas kontot från här.",
+      "noteReconnect": "Om kontot kopplas från eller svar slutar komma, skanna en ny QR-kod.",
+      "noteRisk": "Det här är en inofficiell anslutning. Att skicka många meddelanden eller skriva till okända kan få Zalo att begränsa kontot.",
+      "newCode": "Skapa en ny QR-kod",
+      "expired": "QR-koden har gått ut. Skapa en ny.",
+      "declined": "Inloggningen nekades i telefonen.",
+      "cancelled": "Inloggningen avbröts.",
+      "preparing": "Förbereder QR-koden…",
+      "scanned": "Skannad. Bekräfta inloggningen i telefonen.",
+      "scannedBy": "Skannad av {name}. Bekräfta inloggningen i telefonen.",
+      "errors": {
+        "channelDuplicated": "Det här Zalo-kontot är redan anslutet till en annan arbetsyta.",
+        "channelLimitReached": "Din plan har inte plats för ytterligare en kanal.",
+        "qrNotReady": "QR-koden kunde inte förberedas. Försök igen om några minuter.",
+        "unknown": "Zalo-kontot kunde inte anslutas. Försök igen."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Sök ett telefonnummer på Zalo med ett personligt Zalo-konto.",
+      "account": "Zalo-konto",
+      "accountCurrent": "Den här konversationens konto",
+      "phoneNumberHint": "Ett nummer eller en variabel som '{{phone_number}}'.",
+      "ifFound": "Om en användare hittas",
+      "addFriend": "Skicka vänförfrågan",
+      "friendMessage": "Meddelande med vänförfrågan",
+      "createContact": "Skapa som kontakt",
+      "saveUserId": "Spara Zalo-användar-id i",
+      "saveName": "Spara Zalo-namnet i",
+      "saveAvatar": "Spara profilbilden i",
+      "findUserBranches": "Lyckades: en Zalo-användare har det här numret. Fel: ingen har det, eller Zalo nekade sökningen.",
+      "friendRequestDescription": "Skicka en vänförfrågan från den här konversationens personliga Zalo-konto.",
+      "otherUser": "Annan kund",
+      "zaloUserId": "Zalo-användar-id",
+      "zaloUserIdHint": "Ett Zalo-användar-id eller en variabel som innehåller ett."
+    },
+    "historySync": {
+      "open": "Gamla meddelanden",
+      "title": "Synkronisera gamla meddelanden",
+      "description": "Importerar kontots 1:1-chattar i Zalo till inkorgen, med kontakterna och de ursprungliga tiderna.",
+      "noteWindow": "Går upp till 90 dagar tillbaka. Gruppchattar hoppas över. Hur långt tillbaka avgörs av Zalo.",
+      "noteNoAutomation": "Gamla meddelanden startar aldrig flöden, nyckelordsregler, AI-svar eller aviseringar, och befintliga meddelanden dubbleras inte.",
+      "noteListener": "Kräver telefonen med det här Zalo-kontot: du bekräftar synkroniseringen i Zalo-appen. Den startar inom en minut medan kontot är anslutet.",
+      "aiReads": "Låt AI läsa de gamla meddelandena",
+      "start": "Starta synkronisering",
+      "startAgain": "Synkronisera igen",
+      "stop": "Stoppa synkronisering",
+      "close": "Stäng",
+      "started": "Synkronisering av meddelanden startad. Håll Zalo-appen öppen hela tiden för att behålla anslutningen",
+      "stopped": "Synkronisering av gamla meddelanden stoppad",
+      "counts": "{contacts} kontakter och {messages} meddelanden importerade",
+      "status": {
+        "waiting": "Väntar på att kontot ansluter",
+        "confirmOnPhone": "Öppna Zalo-appen på telefonen och tryck på “Sync now”",
+        "running": "Synkroniserar, håll Zalo-appen öppen",
+        "succeeded": "Klart",
+        "partial": "Klart, vissa chattar misslyckades",
+        "failed": "Misslyckades"
+      },
+      "phoneError": {
+        "rejected": "Du avbröt synkroniseringen.",
+        "busy": "Telefonen är upptagen med en annan synkronisering eller säkerhetskopiering. Försök igen senare.",
+        "lowStorage": "Telefonen har ont om lagringsutrymme.",
+        "loggedOut": "Zalo är utloggat på telefonen.",
+        "timeout": "Telefonen svarade inte i tid. Öppna Zalo-appen och försök igen.",
+        "transfer": "Telefonen kunde inte skicka meddelandena. Försök igen."
+      }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Åtgärda proxy",
+      "title": "Proxy för det här Zalo-kontot",
+      "description": "Allt kanalen gör på Zalo går via den här proxyn: ta emot och skicka meddelanden, synka gamla meddelanden, sökningar och vänförfrågningar. Använd en proxy i Vietnam.",
+      "current": "Nuvarande proxy: {address}",
+      "none": "Ingen proxy: kanalen använder serverns adress.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Ingen proxy",
+      "urlLabel": "Proxyadress",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testa",
+      "save": "Spara",
+      "remove": "Ta bort proxy",
+      "removed": "Proxy borttagen",
+      "saved": "Proxy sparad",
+      "testOk": "Zalo kan nås via den här proxyn ({ms} ms).",
+      "testFirst": "Testa proxyn innan du sparar.",
+      "needsRescan": "Zalo loggade ut kontot efter att adressen ändrades. Skanna QR-koden igen.",
+      "reasons": {
+        "invalidUrl": "Ingen giltig proxyadress. Använd http://användare:lösenord@IP:port.",
+        "blocked": "Adressen är privat eller intern och kan inte användas.",
+        "unreachable": "Inget svarar på den här adressen. Kontrollera IP och port.",
+        "authFailed": "Fel användarnamn eller lösenord.",
+        "rejected": "Proxyn vägrade ansluta till Zalo.",
+        "zaloUnreachable": "Proxyn kunde inte nå Zalo.",
+        "timeout": "Proxyn svarade inte i tid."
+      }
+    },
+    "syncOffer": {
+      "title": "Synka gamla meddelanden?",
+      "description": "Synkningen kopierar kontots chattar från de senaste 90 dagarna till inkorgen.",
+      "proxyNote": "Zalo tillåter det bara via en proxy i Vietnam. Den proxyn används sedan för alla kanalens meddelanden, inte bara för synkningen.",
+      "skip": "Hoppa över",
+      "sync": "Synka"
+    }
+  },
   "bookingWebview": {
     "metadataTitle": "Boka tid",
     "badge": "Bokning",
@@ -8989,7 +10055,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Skicka konverteringshändelser från Messenger-, Instagram- och WhatsApp-konversationer till Meta.",
-    "datasetId": "Dataset-ID",
     "reconnect": "Återanslut behörigheter",
     "connectViaFacebook": "Anslut via Facebook",
     "unsupportedExplanation": "Det här Instagram-kontot anslöts med Instagram Business Login. Anslut kontot via Facebook för att använda Meta Conversions API.",
@@ -9004,12 +10069,6 @@
       "notConnected": "Inte ansluten",
       "reconnect": "Anslut igen"
     },
-    "statusDescriptions": {
-      "ready": "Conversions API-händelser från den här integrationen skickas till Meta.",
-      "unsupported": "Meta Conversions API för Instagram kräver ett konto anslutet via Facebook Login for Business.",
-      "notConnected": "Conversions API är ett Meta Business-verktyg som låter dig dela data med Meta för att förbättra dina annonsers prestanda.",
-      "reconnect": "Behörigheten för Conversions API har gått ut, så händelser är pausade. Din dataset och dina testinställningar finns kvar; anslut igen för att återuppta sändningen."
-    },
     "errors": {
       "reconnect": "Det gick inte att starta återanslutningen av Meta CAPI.",
       "messengerNotFound": "Messenger-integrationen hittades inte.",
@@ -9018,6 +10077,7 @@
       "saveFailed": "Det gick inte att spara. Försök igen.",
       "datasetRequired": "Spara ett Dataset-ID innan du lägger till en åtkomsttoken.",
       "invalidToken": "Den här token kunde inte komma åt datasetet.",
+      "customConnectionRateLimited": "För många försök att ansluta en dataset. Vänta en minut och försök igen.",
       "whatsappNotFound": "WhatsApp-integrationen hittades inte.",
       "testEventCodeRequired": "Spara en testhändelsekod innan du skickar en testhändelse.",
       "invalidTestEventCode": "Testhändelsekoden får bara innehålla bokstäver, siffror, bindestreck eller understreck (max 64).",
@@ -9025,7 +10085,9 @@
       "capiDisconnected": "Meta CAPI är frånkopplat för den här kanalen. Anslut igen innan du skickar en testhändelse.",
       "appNotConfigured": "Meta-appen för den här kanalen har inte konfigurerats än.",
       "capiNotConfigured": "Anslutningen till Conversions API är inte konfigurerad. Be din administratör att ange Conversions API Config ID.",
-      "wabaMismatch": "Det auktoriserade WhatsApp Business-kontot är inte det som det här numret tillhör. Anslut med samma konto."
+      "wabaMismatch": "Det auktoriserade WhatsApp Business-kontot är inte det som det här numret tillhör. Anslut med samma konto.",
+      "bulkMixedChannels": "Messenger och Instagram behöver varsin Meta-bekräftelse. Välj destinationer från en kanal.",
+      "bulkTooMany": "Du kan ansluta upp till {max} destinationer åt gången."
     },
     "fields": {
       "eventType": {
@@ -9142,20 +10204,20 @@
     },
     "testEvents": {
       "title": "Testhändelser",
-      "description": "Klistra in test_event_code från Events Manager → Test events. Medan den är inställd dirigeras varje händelse från den här kanalen till vyn Test events med hela nyttolasten (värde, valuta, innehålls-ID) och räknas inte i rapporter. Rensa den när du är klar.",
+      "description": "Klistra in en kod från Händelsehanteraren → Testhändelser. Alla händelser innehåller den tills du tar bort den, och Meta använder dem fortfarande. Ta bort den efter testet.",
       "codeLabel": "Testhändelsekod",
       "codePlaceholder": "t.ex. TEST12345",
       "save": "Spara kod",
       "clear": "Rensa",
       "saved": "Testhändelsekod sparad.",
-      "cleared": "Testhändelsekod rensad. Händelser är live igen.",
+      "cleared": "Testkoden har tagits bort. Framtida händelser skickas utan den.",
       "send": "Skicka testhändelse",
       "sent": "Testhändelse skickad. Den visas under Test events i Events Manager inom en minut.",
       "sendHint": "Skickar ett exempel-Purchase (100 USD) till ett messaging-id som du anger. Ingen sparad kontakt används.",
-      "activeNotice": "Testläge är på: händelser från den här kanalen räknas inte i rapporter förrän koden rensas.",
+      "activeNotice": "Testläget är på. Meta använder fortfarande dessa händelser. Stäng av det efter testet.",
       "openTestEvents": "Öppna Test events",
       "dialogTitle": "Skicka testhändelse",
-      "dialogDescription": "Ett exempel-Purchase (100 USD) skickas med din testhändelsekod. Klistra in exempel-messaging-id:t från Events Manager → Test events → Messaging → Graph API Explorer, så att inget tillskrivs en riktig kontakt.",
+      "dialogDescription": "Skickar ett exempelköp (100 USD) till Meta. Det visas under Testhändelser, och Meta kan använda det.",
       "messagingIdLabel": {
         "messenger": "Kontakt-id (page_scoped_user_id)",
         "instagram": "Kontakt-id (ig_sid)",
@@ -9164,7 +10226,8 @@
       "messagingIdPlaceholder": "Klistra in exempelvärdet från Meta",
       "messagingIdHint": "Endast bokstäver, siffror, bindestreck och understreck (max 512).",
       "cancel": "Avbryt",
-      "confirmSend": "Skicka"
+      "confirmSend": "Skicka",
+      "confirmOnDescription": "Alla händelser innehåller testkoden. Meta använder dem fortfarande. Stäng av testläget efter testet."
     },
     "connect": {
       "button": "Anslut Conversions API",
@@ -9194,9 +10257,9 @@
       "identifierLabel": "E-post eller telefon",
       "currencyLabel": "Valuta",
       "testMode": "Testläget är på: händelser går till Events Manager → Testhändelser, inte till dina annonser.",
+      "noPermission": "Be en administratör för arbetsytan om behörigheten Konverteringar för att skicka signaler.",
       "loadFailed": "Det gick inte att läsa in Conversions API-status.",
       "sendFailed": "Signalen kunde inte skickas. Försök igen.",
-      "openAdsTab": "Öppna annonsinställningar",
       "openErrorLog": "Öppna felloggen",
       "support": {
         "unsupportedChannel": "Den här konversationens kanal stöder inte signaler från Metas Conversions API.",
@@ -9234,6 +10297,10 @@
         "phoneInvalid": "Telefonnumret är ogiltigt för den här arbetsytans land.",
         "idempotencyKeyConflict": "Den här begäran har redan använts för en annan signal. Ändra ett fält och försök igen."
       }
+    },
+    "summary": {
+      "manage": "Hantera i Conversions",
+      "noAccess": "Du behöver åtkomst till Conversions för att hantera dessa inställningar."
     }
   },
   "googleAds": {
@@ -10156,8 +11223,9 @@
       "handedOver": "{previousOwner} lämnade tillbaka den här konversationen till dig",
       "selfHandling": "Du hanterar nu den här konversationen",
       "takenOver": "Du tog över den här konversationen",
+      "botTookOver": "Boten tog över den här chatten",
       "released": "Konversationen släppt",
-      "passed": "Konversationen skickades vidare till eskaleringspartnern",
+      "passed": "Konversationen överlämnades till en annan app",
       "serviceRejected": "Meddelandet skickades inte: {owner} hanterar den här konversationen"
     },
     "context": {
@@ -10674,8 +11742,7 @@
       "finish": "Avsluta",
       "resetPoints": "Nollställ poäng",
       "triggerRewards": "Skicka belöningar",
-      "viewParticipants": "Visa deltagare",
-      "copyLink": "Kopiera publik länk"
+      "viewParticipants": "Visa deltagare"
     },
     "confirm": {
       "publishTitle": "Publicera den här topplistan?",
@@ -12538,7 +13605,10 @@
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Arbetsytor som kommer att tas bort",
+    "moreWorkspaces": "och {count} till",
     "noWorkspaces": "Du äger inga arbetsytor.",
     "warningGracePeriod": "Borttagningen börjar efter en respitperiod på 24 timmar.",
     "warningIrreversible": "Den här åtgärden kan inte återställas.",
@@ -12547,7 +13617,6 @@
     "confirmationLabel": "Bekräftelse",
     "confirmationHint": "Skriv <code>DELETE</code> för att bekräfta.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Avbryt",
     "backToSignIn": "Tillbaka till inloggning",
@@ -12566,6 +13635,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },
@@ -13882,17 +14952,13 @@
     "adminOnly": "Bara superadministratörer i arbetsytan kan ändra detta.",
     "done": "Klart",
     "checkAgain": "Kontrollera igen",
-    "note": "När den är aktiv svarar Meta AI först på nya konversationer. Ditt team kan ta över vilken konversation som helst i Inbox. Filer, webbplatser och avancerade alternativ finns kvar i <manager>WhatsApp Manager</manager>.",
+    "note": "När den är på svarar Meta AI först på nya konversationer. Ditt team kan ta över vilken konversation som helst i Inbox. Fakturering och routning hanteras i <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Aktiv",
       "off": "Av",
-      "testNumbers": "Endast testnummer",
-      "liveDescription": "Svarar kunder på det här numret. Ditt team kan ta över vilken konversation som helst i Inbox.",
-      "offDescription": "Konfigurerad och testad, men svarar inte kunder ännu. Aktivera när du är nöjd med svaren.",
-      "testNumbersDescription": "Svarar bara testnummer. Aktivera för att svara alla kunder.",
-      "progress": "{done} av 4 klara",
-      "goLive": "Aktivera",
-      "turnOff": "Stäng av"
+      "turnOff": "Stäng av",
+      "onTestNumbers": "På · endast testnummer",
+      "onEveryone": "På · alla",
+      "essentials": "Grunderna klara: {done} av {total}"
     },
     "states": {
       "notSetUp": {
@@ -13912,7 +14978,8 @@
       "unavailable": {
         "title": "Meta AI är inte tillgänglig för det här numret",
         "reason": "Meta säger: “{reason}”",
-        "noReason": "Meta erbjuder ännu inte Meta AI för det här numret."
+        "noReason": "Meta erbjuder inte Meta AI för det här numret just nu. Det är inget fel på din konfiguration. Kontrollera igen senare.",
+        "technicalDetails": "Tekniska detaljer"
       },
       "noAccess": {
         "title": "Det går inte att nå Meta AI för det här numret",
@@ -13926,11 +14993,23 @@
       "loadFailed": {
         "title": "Det gick inte att läsa in Meta AI-agenten",
         "description": "Meta svarade inte. Försök igen om en stund."
+      },
+      "missingEssentials": "Lägg till grunderna nedan så att AI:n kan svara bra. Du kan redan prova testchatten.",
+      "offReady": "Redo att prova. Ställ några frågor i testchatten.",
+      "offTried": "Lägg sedan till din egen telefon så att du kan prova på riktiga WhatsApp.",
+      "offWithTesters": "{count, plural, one {# testnummer tillagt} other {# testnummer tillagda}}. Slå på för att låta AI:n svara bara dem.",
+      "onTestNoTesters": "På, men inga testnummer än — ingen får AI-svar.",
+      "onTest": "Svarar på {count, plural, one {ditt # testnummer} other {dina # testnummer}}. AI:n svarar inte någon annan.",
+      "onTestMember": "Svarar på {count, plural, one {# testnummer} other {# testnummer}}.",
+      "onEveryone": "Svarar alla. Skicka ett testmeddelande för att bekräfta att svar kommer fram. Ditt team kan ta över i Inbox.",
+      "instructionsInReview": "Meta granskar dina instruktioner. Du kan prova testchatten under tiden.",
+      "onTestUnknownCount": "Svarar på dina testnummer. AI:n svarar ingen annan.",
+      "preparingStale": {
+        "title": "Meta förbereder fortfarande",
+        "description": "Meta tar längre tid än vanligt. Kontrollera igen om en minut."
       }
     },
     "checklist": {
-      "title": "Vad agenten vet",
-      "description": "Metas AI svarar bara utifrån det du lägger till här.",
       "businessInfo": {
         "title": "Företagsinformation",
         "empty": "Berätta för agenten vad ditt företag är och gör",
@@ -13947,21 +15026,23 @@
         "total": "{count, plural, one {# instruktion} other {# instruktioner}}",
         "active": "{count} aktiva",
         "inReview": "{count} under granskning",
-        "blocked": "{count} blockerade"
+        "blocked": "{count} blockerade",
+        "inReviewHelp": "Meta granskar den. Det kan ta en stund; prova testchatten under tiden.",
+        "blockedHelp": "Meta har blockerat den. Redigera den och ta bort privata uppgifter som telefonnummer eller ID:n."
       },
       "storeConnection": {
-        "title": "Butiksanslutning",
-        "notConnected": "Valfritt · låt agenten slå upp dina produkter och öppettider",
-        "connecting": "Ansluter…",
-        "connected": "Ansluten · produkter och öppettider",
-        "failed": "Det senaste anslutningsförsöket misslyckades",
-        "disconnecting": "Kopplar från…"
+        "title": "Butiksanslutning"
       }
     },
     "testChat": {
       "title": "Prova din agent",
       "description": "Kostnadsfritt. Skickas aldrig till kunder.",
       "newChat": "Ny chatt",
+      "newChatConfirm": {
+        "title": "Starta en ny chatt?",
+        "description": "Den här konversationen rensas.",
+        "confirm": "Starta ny chatt"
+      },
       "inputLabel": "Skriv som en kund",
       "placeholder": "Fråga som en kund skulle göra…",
       "starterHours": "Vilka är era öppettider?",
@@ -13969,7 +15050,55 @@
       "handoverMissing": "På den senaste frågan skulle agenten lämna över till ditt team: information saknas.",
       "handoverOther": "På den senaste frågan skulle agenten lämna över till ditt team.",
       "addBusinessInfo": "Lägg till det i Företagsinformation",
-      "noReply": "Agenten valde att inte svara: {reason}"
+      "steps": {
+        "title": "Varför svarade AI:n så här?",
+        "model": "Tänkte ut svaret",
+        "tool": "Använde {toolName}",
+        "toolWithStatus": "Använde {toolName} — {status}",
+        "statusSuccess": "lyckades",
+        "statusError": "misslyckades",
+        "statusTimeout": "tog för lång tid",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s totalt",
+        "technicalDetails": "Tekniska detaljer",
+        "rawToolName": "Verktygsnamn från Meta",
+        "toolInput": "Verktygets indata",
+        "toolOutput": "Verktygets utdata",
+        "modelOutput": "Förhandsvisning av modellens svar",
+        "turnId": "tur {turnId}",
+        "truncated": "Viss text kortades av eftersom den var för lång.",
+        "unavailable": "Det finns inga detaljer för det här svaret.",
+        "seeAll": "Se alla steg i den här chatten",
+        "checkAgain": "Kontrollera igen",
+        "loadMore": "Visa fler"
+      },
+      "components": {
+        "previewLabel": "Förhandsvisning — inte klickbar",
+        "technicalDetails": "Tekniska detaljer",
+        "catalog": "Katalog",
+        "image": "Bild",
+        "video": "Video",
+        "document": "Dokument",
+        "flow": "Öppnar ett WhatsApp-formulär",
+        "unsupported": "Förhandsvisning saknas",
+        "product": "Produkt",
+        "productCount": "{count, plural, one {# produkt} other {# produkter}}",
+        "technical": {
+          "id": "Komponent-id",
+          "host": "Länkens värd",
+          "imageHost": "Bildens värd",
+          "flowId": "Flow-id",
+          "productIds": "Produkt-id:n",
+          "originalType": "Typ som skickats av Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI:n svarade inte.",
+        "handedOver": "Den lämnade över chatten till ditt team och slutade därför svara.",
+        "generic": "Den valde att inte svara på det här meddelandet.",
+        "startNewChat": "Starta en ny chatt för att testa igen"
+      },
+      "addFaqHint": "Åtgärda det genom att lägga till en vanlig fråga eller instruktion som täcker den här frågan."
     },
     "businessInfo": {
       "title": "Företagsinformation",
@@ -14037,22 +15166,16 @@
       }
     },
     "enable": {
-      "title": "Låta Meta AI svara kunder?",
-      "description": "Meta AI svarar på nya konversationer på det här numret. Konversationer som ditt team just nu deltar i stannar hos er.",
-      "descriptionForNumber": "Meta AI svarar på <strong>nya</strong> konversationer på <phone>{phoneNumber}</phone>. Konversationer som ditt team just nu deltar i stannar hos er.",
-      "takeOver": "Ditt team kan ta över vilken konversation som helst i Inbox.",
       "visible": "Du ser Meta AI:s konversationer i Inbox.",
       "notVisible": "Du ser inte Meta AI:s konversationer i Inbox förrän en person behövs.",
       "turnOnVisibility": "Aktivera synlighet i Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → ditt konto → Conversation routing",
-      "pauses": "Flöden, nyckelord och AI-agenten pausas i konversationer som Meta AI hanterar. Utskick skickas fortfarande.",
-      "billing": "Meta fakturerar företaget för AI-konversationer.",
-      "payment": "Meta kräver en betalningsmetod innan AI kan svara alla.",
+      "payment": "Meta vägrade slå på AI:n för alla. Det betyder oftast att Meta Business Agent-kontot saknar betalningsmetod. Lägg till en (Fakturering och betalningar → Konton → Meta Business Agent-konton) och kontrollera konversationsroutningen.",
       "addBilling": "Lägg till i Meta Billing",
-      "routing": "Välj Meta Business Agent som huvudsvarare för det här numret.",
+      "routing": "Välj Meta Business Agent som den som svarar först på det här numret.",
       "review": "Meta granskar fortfarande den här agenten. Försök igen när granskningen är klar.",
       "openBusinessSuite": "Öppna Business Suite",
-      "afterFixing": "När du har åtgärdat det hos Meta trycker du på Aktivera igen."
+      "afterFixing": "När du har åtgärdat det hos Meta, tryck på ”{action}” igen."
     },
     "disable": {
       "title": "Stänga av Meta AI?",
@@ -14071,10 +15194,692 @@
       "outcomeUnknown": "Meta kan ha sparat ändringen, men det gick inte att bekräfta. Läs in sidan igen och kontrollera innan du försöker på nytt.",
       "businessInfoReset": "Meta rensade din företagsinformation när ett fält togs bort och kunde inte spara tillbaka resten. Ange den igen.",
       "conflict": "Meta ändrade detta samtidigt. Försök igen.",
-      "paymentRequired": "Meta kräver en betalningsmetod innan AI kan svara alla.",
-      "routingSetupRequired": "Välj Meta Business Agent som huvudsvarare för det här numret hos Meta.",
+      "paymentRequired": "Meta vägrade slå på AI:n för alla. Det betyder oftast att Meta Business Agent-kontot saknar betalningsmetod. Lägg till en (Fakturering och betalningar → Konton → Meta Business Agent-konton) och kontrollera konversationsroutningen.",
+      "routingSetupRequired": "Välj Meta Business Agent som den som svarar först på det här numret, hos Meta.",
       "reviewRequired": "Meta granskar fortfarande den här agenten. Försök igen när granskningen är klar.",
-      "storeEmpty": "Lägg först till minst en produkt i din butik."
+      "storeEmpty": "Lägg först till minst en produkt i din butik.",
+      "budgetChanged": "Gränserna ändrades på annat håll. Läs in dem igen och försök på nytt.",
+      "budgetInvalid": "Gränserna är inte giltiga. Kontrollera varje rad.",
+      "connectorManaged": "ChatbotX hanterar den här anslutningen, så den kan inte ändras här.",
+      "fileChanged": "Filen ändrades efter uppladdningen. Ladda upp den igen.",
+      "fileTooLarge": "Filen är större än 100 MB.",
+      "fileTypeUnsupported": "Meta accepterar inte den här filtypen.",
+      "nameTaken": "Det finns redan en anslutning eller åtgärd med det här namnet.",
+      "testNumbersFull": "Testlistan är full. Ta bort ett nummer för att lägga till ett nytt.",
+      "tooManyUploads": "För många uppladdningar är oavslutade. Vänta tills en är klar.",
+      "unexpectedResponse": "Meta svarade på ett sätt vi inte kunde läsa. Försök igen om en stund.",
+      "uploadNotFound": "Den här uppladdningen finns inte längre. Ladda upp filen igen.",
+      "workspaceDeletionStarted": "Den här arbetsytan håller på att raderas."
+    },
+    "optional": "Valfritt",
+    "adminOnlyNote": "Bara administratörer kan ändra detta",
+    "actions": {
+      "addBusinessInfo": "Lägg till företagsinformation",
+      "addFaqs": "Lägg till vanliga frågor",
+      "addInstructions": "Lägg till instruktioner",
+      "tryTestChat": "Prova i testchatten",
+      "addPhoneAsTestNumber": "Lägg till din telefon som testnummer",
+      "turnOnForTestNumbers": "Slå på för testnummer",
+      "addTestNumber": "Lägg till ett testnummer",
+      "messageFromTestPhone": "Skriv till ditt företag från en testtelefon",
+      "answerEveryone": "Svara alla",
+      "editInstructions": "Redigera instruktioner"
+    },
+    "setup": {
+      "change": "Ändra",
+      "toggleSection": "Visa eller dölj det här avsnittet",
+      "unavailable": "Kunde inte kontrolleras just nu",
+      "pills": {
+        "done": "Klart",
+        "toDo": "Att göra",
+        "none": "Ingen",
+        "unknown": "Okänd",
+        "connected": "Ansluten",
+        "connecting": "Ansluter…",
+        "disconnecting": "Kopplar från…",
+        "failed": "Misslyckades",
+        "notConnected": "Inte ansluten",
+        "reading": "Läser…",
+        "stillReading": "Läser fortfarande",
+        "ready": "Redo",
+        "problem": "Problem",
+        "needsAttention": "Behöver åtgärdas",
+        "off": "Av",
+        "testOnly": "Endast test",
+        "everyone": "Alla",
+        "flagged": "{count} att kontrollera",
+        "default": "Standard",
+        "customised": "Anpassad",
+        "inReview": "Under granskning",
+        "blocked": "Blockerad"
+      },
+      "knows": {
+        "title": "1 · Vad AI:n vet",
+        "description": "Den svarar bara utifrån det du lägger till här."
+      },
+      "canDo": {
+        "title": "2 · Vad AI:n kan göra",
+        "description": "Låt den slå upp saker åt kunderna."
+      },
+      "answers": {
+        "title": "3 · Vem AI:n svarar",
+        "description": "Börja med din egen telefon och öppna sedan för alla."
+      },
+      "files": {
+        "title": "Filer",
+        "added": "{count} tillagda",
+        "summary": "{count, plural, one {# fil tillagd} other {# filer tillagda}}",
+        "empty": "Prislistor, guider och policyer som AI:n kan läsa"
+      },
+      "websites": {
+        "title": "Webbplatser",
+        "summary": "{count, plural, one {# webbplats} other {# webbplatser}}",
+        "readingNote": "det kan ta flera minuter att läsa",
+        "stillReadingNote": "över 1 timme — kontrollera att sidan är offentlig",
+        "failedNote": "{count} kunde inte läsas",
+        "empty": "Låt AI:n läsa din webbplats"
+      },
+      "store": {
+        "title": "Din ChatbotX-butik",
+        "connected": "Produkter, lagersaldo och öppettider · beställningar och kontakter förblir privata",
+        "connecting": "Ansluter…",
+        "disconnecting": "Kopplar från…",
+        "failed": "Det senaste anslutningsförsöket misslyckades",
+        "notConnected": "Låt AI:n slå upp dina produkter och öppettider",
+        "stale": "Anslutningen hos Meta pågår fortfarande. Kontrollera igen om en minut."
+      },
+      "connections": {
+        "title": "Anslut ditt eget API (för utvecklare)",
+        "empty": "Låt AI:n anropa dina egna system, till exempel orderstatus eller bokningar",
+        "summary": "{count, plural, one {# anslutning} other {# anslutningar}}",
+        "problems": "{count} behöver åtgärdas"
+      },
+      "audience": {
+        "title": "Svarar",
+        "everyone": "Alla",
+        "testNumbers": "Endast testnummer ({count})",
+        "testNumbersUnknown": "Endast testnummer",
+        "offWithTesters": "Endast testnummer ({count}) när den slås på",
+        "offNobody": "Ingen — AI:n är av"
+      },
+      "noReply": {
+        "title": "Inget svar sett",
+        "autoTaken": "Boten tog över {count, plural, one {# chatt} other {# chattar}} de senaste 7 dagarna",
+        "flagged": "{count, plural, one {# chatt behöver} other {# chattar behöver}} en person (boten kunde inte ta tillbaka)",
+        "pending": "{count, plural, one {# kund väntar} other {# kunder väntar}} på svar (under 5 minuter)",
+        "allClear": "Alla kunder utanför testlistan fick svar",
+        "allClearEveryone": "Ingen kund väntar på svar",
+        "monitoringUnavailable": "Vi kan inte se om kunder utanför testlistan fick svar. ChatbotX måste kunna ta tillbaka chattar och se dem: kontrollera Konversationsroutning hos Meta.",
+        "idle": "Kontrolleras bara medan AI:n endast svarar till testnummer",
+        "openInbox": "Öppna i Inbox",
+        "openRouting": "Öppna routinginställningar"
+      },
+      "behaviour": {
+        "title": "Överlämning och uppföljning",
+        "letsGo": "AI:n kliver åt sidan efter att den lämnat över chatten till ditt team",
+        "keepsChat": "AI:n behåller chatten efter att den lämnat över den till ditt team",
+        "followUpOn": "följer upp tysta kunder",
+        "followUpOff": "ingen uppföljning",
+        "phrases": "{count, plural, one {# fras att undvika} other {# fraser att undvika}}"
+      },
+      "usageLimits": {
+        "title": "4 · Användningsgränser för AI",
+        "description": "Gäller alla nummer i din företagsportfölj.",
+        "noLimit": "Ingen gräns · gäller hela portföljen {portfolio}",
+        "limits": "{count, plural, one {# gräns} other {# gränser}} · gäller hela portföljen {portfolio}",
+        "unknown": "Vi hittade inte det här numrets företagsportfölj",
+        "loadFailed": "Vi kunde inte läsa in dina användningsgränser.",
+        "noLimitUnnamed": "Ingen gräns · gäller hela ditt företagskonto",
+        "limitsUnnamed": "{count, plural, one {# gräns} other {# gränser}} · gäller hela ditt företagskonto"
+      }
+    },
+    "goLive": {
+      "title": "Gå live på ett säkert sätt",
+      "description": "Prova AI:n på din egen telefon först. Tills du väljer ”Svara alla” får andra kunder inget AI-svar; boten kan svara dem ungefär 5 minuter senare.",
+      "back": "Tillbaka",
+      "next": {
+        "next": "Nästa",
+        "doneNext": "Klart, nästa",
+        "itWorks": "Det fungerar, nästa",
+        "turnOn": "Slå på för testnummer",
+        "checkRouting": "Kontrollera routning",
+        "tryAgain": "Försök igen",
+        "answerEveryone": "Svara alla",
+        "finish": "Slutför"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Prova i testchatten",
+          "body": "Ställ de frågor som kunder brukar ställa. Inget skickas till någon."
+        },
+        "testNumbers": {
+          "title": "Lägg till testnummer",
+          "body": "Lägg till ditt eget WhatsApp-nummer (upp till 20 personer). Till en början får bara dessa nummer AI-svar."
+        },
+        "routing": {
+          "title": "Kontrollera routning",
+          "body": "Att slå på är en live-ändring, även för testnummer: ChatbotX är inte längre den som svarar först på chattar på det här numret."
+        },
+        "turnOn": {
+          "title": "Slå på för testnummer",
+          "body": "Vi slår på AI:n endast för testnummer och kontrollerar sedan med Meta vad som ändrats."
+        },
+        "testPhone": {
+          "title": "Skriv från en testtelefon",
+          "body": "Starta en ny chatt med {phoneNumber} från en testtelefon.\nKontrollera att AI:n svarar och ta sedan över chatten i Inbox."
+        },
+        "everyone": {
+          "title": "Svara alla",
+          "body": "AI:n svarar i alla nya chattar. Ditt team kan fortfarande ta över i Inbox."
+        },
+        "confirmReply": {
+          "title": "Bekräfta ett riktigt svar",
+          "body": "Skicka ett meddelande från en telefon som inte är ett testnummer och kontrollera att AI:n svarar."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# testnummer} other {# testnummer}} hittills"
+      },
+      "routing": {
+        "heading": "Innan du slår på · routning på det här numret just nu",
+        "answers": "ChatbotX hanterar just nu:",
+        "noRoles": "ChatbotX är inte konfigurerat att hantera några chattar på det här numret.",
+        "escalationHeld": "ChatbotX kan ta tillbaka chattar automatiskt.",
+        "escalationMissing": "ChatbotX kan inte ta tillbaka chattar automatiskt på det här numret.",
+        "fix": "Åtgärda i Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX kan inte ta tillbaka chattar från AI:n",
+        "monitoring": "svarsövervakning är inte tillgänglig",
+        "testList": "testlistan kunde inte läsas"
+      },
+      "warning": {
+        "wontReply": "Kunder utanför testlistan får inga svar medan endast test är på ({reasons}). Använd ett separat testnummer.",
+        "mayNotReply": "Kunder utanför testlistan kanske inte får svar medan endast test är på ({reasons}). Använd ett separat testnummer.",
+        "mayWait": "Kunder utanför testlistan kan få vänta ungefär 5 minuter innan boten svarar."
+      },
+      "verify": {
+        "heading": "Efter påslagning · vad som ändrats",
+        "checking": "Kontrollerar med Meta…",
+        "failed": "Kunde inte bekräfta routningen — försök igen.",
+        "lost": "ChatbotX har inte längre dessa behörigheter:",
+        "held": "ChatbotX har fortfarande dessa behörigheter:",
+        "heldNone": "ChatbotX har nu inga routingbehörigheter på det här numret.",
+        "failedWhy": "Det kan hända om Meta är långsamt eller om konversationsroutning inte är konfigurerad för det här numret än. Försök igen eller kontrollera inställningarna hos Meta."
+      },
+      "everyone": {
+        "locked": "Låst tills routningen bekräftats i steg 4.",
+        "payment": "Kunder får bara AI-svar när en betalningsmetod har lagts till för Meta Business Agent — en betalningsmetod för meddelanden räcker inte. I WhatsApp Manager: Fakturering och betalningar → Konton → Meta Business Agent-konton.",
+        "openBilling": "Öppna fakturering"
+      }
+    },
+    "audience": {
+      "title": "Vem AI:n svarar",
+      "description": "Bara nya eller inaktiva chattar. Ditt team kan ta över vilken chatt som helst i Inbox.",
+      "answer": "Svara",
+      "testNumbersOnly": "Endast testnummer",
+      "testNumbersOnlyHint": "Bara dina testnummer får AI-svar; andra kunder får inget så länge detta är på. Ingen betalningsmetod behövs.",
+      "everyone": "Alla",
+      "everyoneHint": "Kräver en betalningsmetod för Meta Business Agent i WhatsApp Manager, annars får kunderna inga AI-svar.",
+      "testNumbers": "Testnummer",
+      "count": "{count} av {max}",
+      "remove": "Ta bort {phone}",
+      "addNumber": "Lägg till ett WhatsApp-nummer",
+      "addNumberHint": "Ange landskoden. Vi formaterar numret åt dig.",
+      "full": "Listan är full. Ta bort ett nummer för att lägga till ett nytt.",
+      "alreadyPresent": "{phone} är redan ett testnummer.",
+      "noPhoneNumber": "Kund utan telefonnummer",
+      "everyoneLocked": "För att svara alla medan AI:n är på, kontrollera först routingen."
+    },
+    "behaviour": {
+      "title": "Överlämning och uppföljning",
+      "description": "Hur AI:n lämnar över en chatt, följer upp och vad den aldrig säger.",
+      "letGo": "Kliv åt sidan efter överlämnandet",
+      "letGoHint": "När AI:n har lämnat över chatten till ditt team kliver den åt sidan.",
+      "letGoOffWarning": "AI:n behåller chatten efter överlämnandet; en person måste använda Ta över i Inkorgen.",
+      "handoffMessage": "Överlämningsmeddelande",
+      "handoffMessageHint": "Det kunden ser när AI:n lämnar över chatten.",
+      "handoffMessageOffNote": "Meta sparar inget överlämningsmeddelande medan detta är avstängt.",
+      "handoffModes": {
+        "default": "Metas standardmeddelande",
+        "aiWritten": "Låt AI:n skriva det för varje chatt",
+        "custom": "Ditt eget meddelande"
+      },
+      "customMessage": "Ditt överlämningsmeddelande",
+      "customMessageRequired": "Skriv det meddelande som kunden ska se.",
+      "followUp": "Uppföljning",
+      "followUpHint": "Om en kund slutar svara följer AI:n upp efter den tid du väljer.",
+      "followUpDelay": "Vänta innan uppföljning",
+      "pickDelay": "Välj en tid",
+      "followUpDelayRequired": "Välj hur länge du vill vänta innan uppföljning.",
+      "delays": {
+        "5m": "Efter 5 minuter",
+        "15m": "Efter 15 minuter",
+        "30m": "Efter 30 minuter",
+        "1h": "Efter 1 timme",
+        "2h": "Efter 2 timmar",
+        "8h": "Efter 8 timmar",
+        "24h": "Efter 24 timmar"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# timme} other {# timmar}}",
+        "minutes": "{count, plural, one {# minut} other {# minuter}}",
+        "seconds": "{count, plural, one {# sekund} other {# sekunder}}"
+      },
+      "currentInterval": "Just nu inställd på {interval}. Välj en tid för att ändra.",
+      "followUpMessage": "Uppföljningsmeddelande (valfritt)",
+      "followUpMessagePlaceholder": "Lämna tomt så formulerar AI:n det själv.",
+      "followUpOffWarning": "Om du stänger av uppföljning rensas dess tid och meddelande hos Meta — du får ange dem igen nästa gång.",
+      "phrases": "Fraser att undvika",
+      "phrasesHint": "Om ett svar innehåller någon av dessa exakta fraser skickar AI:n inte det svaret.",
+      "addPhrase": "Lägg till en fras",
+      "removePhrase": "Ta bort \"{phrase}\"",
+      "on": "På",
+      "off": "Av"
+    },
+    "usageLimits": {
+      "title": "Användningsgränser för AI",
+      "description": "Ange hur mycket AI:n får användas under en rullande period.",
+      "portfolioNote": "Gäller alla nummer i företagsportföljen {name}, inte bara det här.",
+      "portfolioNoteUnnamed": "Gäller alla nummer i den här företagsportföljen, inte bara det här.",
+      "limitReached": "När en gräns nås avslutar AI:n sitt pågående svar, slutar sedan svara utan förvarning och lämnar över chattar till ditt team tills perioden nollställs. Meta varnar inte när det händer.",
+      "noLimit": "Ingen gräns — AI:n kan svara utan tak.",
+      "portfolioUnknown": "Vi hittade inte det här numrets företagsportfölj, så gränser kan inte visas.",
+      "units": {
+        "aiReplies": "AI-svar per chatt",
+        "tokens": "AI-användning (hela företagskontot)"
+      },
+      "hints": {
+        "aiReplies": "Räknas per chatt: varje kundchatt kan få högst {limit, number} AI-svar under varje rullande {days, plural, one {dag} other {# dagar}}.",
+        "tokens": "Räknas över hela ditt företagskonto: högst {limit, number} enheter AI-användning under en löpande period på {days, plural, one {en dag} other {# dagar}}."
+      },
+      "window": "{days, plural, one {# dag} other {# dagar}}",
+      "count": "Vad som ska räknas",
+      "limit": "Gräns",
+      "every": "Var",
+      "remove": "Ta bort gräns {number}",
+      "period": "Begränsa till en kampanjperiod (valfritt)",
+      "periodHint": "Start- och slutdatum; perioden får inte vara längre än fönstret. Datum följer WhatsApp-kontots tidszon.",
+      "startDate": "Startdatum",
+      "endDate": "Slutdatum",
+      "add": "Lägg till en gräns",
+      "save": "Spara gränser",
+      "changedElsewhere": "Gränserna ändrades på annat håll (till exempel i WhatsApp Manager). Läs in dem igen innan du sparar.",
+      "reload": "Läs in igen",
+      "changedWhileSaving": "Gränserna ändrades under sparandet — granska dem.",
+      "issues": {
+        "limitInvalid": "Gränsen måste vara minst 1.",
+        "periodIncomplete": "Ange både start- och slutdatum, eller inget av dem.",
+        "periodOrder": "Slutdatumet ligger före startdatumet.",
+        "periodTooLong": "Perioden får inte vara längre än fönstret.",
+        "duplicate": "En annan gräns räknar redan samma sak över samma fönster och period."
+      },
+      "summary": "{limit, number} per {days, plural, one {dag} other {# dagar}}"
+    },
+    "websites": {
+      "title": "Webbplatser",
+      "description": "AI:n läser de här sidorna och håller dem uppdaterade. Det kan ta flera minuter att läsa.",
+      "address": "Webbplatsadress",
+      "crawlLabel": "Vilka sidor som ska läsas",
+      "wholeSite": "Hela webbplatsen",
+      "onlyThesePages": "Bara dessa sidor",
+      "pageAddresses": "Sidadresser",
+      "onePerLine": "En adress per rad.",
+      "skipTitle": "Hoppa över vissa sidor (valfritt)",
+      "onlyAddressContains": "Läs bara sidor vars adress innehåller…",
+      "skipAddressContains": "Hoppa över sidor vars adress innehåller…",
+      "onlySubdomains": "Läs bara dessa underdomäner",
+      "skipSubdomains": "Hoppa över dessa underdomäner",
+      "skipHint": "En per rad, till exempel /blog eller /admin. Sidor vars adress innehåller det matchas.",
+      "rules": "Bara https-adresser på det offentliga internet.",
+      "savingRestarts": "Sparande startar om läsningen.",
+      "add": "Lägg till webbplats",
+      "editWebsite": "Redigera webbplats",
+      "removeWebsite": "Ta bort webbplats",
+      "readAgo": "läst {time}",
+      "status": {
+        "waitingToStart": "Väntar på att starta",
+        "reading": "Läser… det kan ta flera minuter",
+        "stillReading": "Läser fortfarande efter 1 timme — kontrollera att sidan är offentlig",
+        "ready": "Klar — {count, plural, one {# sida} other {# sidor}}",
+        "readyNoData": "Läst, men inget användbart hittades — kontrollera att sidan har text",
+        "failed": "Vi kunde inte läsa den här webbplatsen. Kontrollera att adressen öppnas i en webbläsare och tryck sedan på Försök igen.",
+        "unknown": "Vi kan inte avgöra det än — kontrollera igen senare"
+      },
+      "errors": {
+        "addressInvalid": "Det här är inte en webbplatsadress. Kontrollera den och försök igen.",
+        "addressNotHttps": "Bara https-adresser kan läsas. Ändra http:// till https://.",
+        "addressCredentials": "Ta bort användarnamn och lösenord från adressen.",
+        "pagesRequired": "Lägg till minst en sidadress."
+      },
+      "technicalDetails": "Tekniska detaljer"
+    },
+    "files": {
+      "title": "Filer",
+      "description": "Prislistor, guider och policyer som AI:n kan läsa. PDF, Word eller bilder, upp till {size} MB var.",
+      "dropZone": "Släpp en fil här eller välj en",
+      "uploading": "Laddar upp · {percent}%",
+      "added": "Tillagd",
+      "addedOutside": "Tillagd utanför ChatbotX",
+      "sending": "Skickar till Meta…",
+      "sendingStale": "Skickar till Meta… bearbetas fortfarande — kontrollera senare",
+      "notSure": "Vi är inte säkra på att den nådde Meta. Kontrollera innan du försöker igen.",
+      "checkStatus": "Kontrollera status",
+      "uploadAgain": "Ladda upp igen",
+      "secondCopyWarning": "kan skapa en andra kopia",
+      "removeFile": "Ta bort fil",
+      "dismiss": "Avfärda",
+      "footerNote": "”Tillagd” betyder att Meta har filen. Meta rapporterar inte när den har läst klart den — prova en fråga i testchatten.",
+      "errors": {
+        "unknown": "Filen kunde inte läggas till. Ladda upp den igen.",
+        "unsupportedType": "Bara PDF-, Word- eller bildfiler kan läggas till. Välj en annan fil.",
+        "tooLarge": "Filen är större än {size} MB. Välj en mindre.",
+        "uploadFailed": "Filen laddades inte upp färdigt. Kontrollera din anslutning och försök igen.",
+        "targetUnavailable": "Meta var inte tillgängligt när vi försökte skicka filen. Ladda upp den igen om några minuter.",
+        "retriesExhausted": "Vi försökte flera gånger skicka filen till Meta utan resultat. Ladda upp den igen senare.",
+        "fileChanged": "Filen ändrades under uppladdningen. Slutför redigeringen och ladda sedan upp den igen.",
+        "expired": "Uppladdningen tog för lång tid och löpte ut. Ladda upp filen igen.",
+        "objectMissing": "Filen laddades inte upp färdigt. Ladda upp den igen.",
+        "sizeMismatch": "Filen som kom fram hade inte den storlek vi väntade oss. Ladda upp den igen.",
+        "fileTooLarge": "Filen är större än {size} MB. Använd en mindre fil.",
+        "contentRejected": "Meta accepterade inte filen. Kontrollera att dess typ stämmer med namnet (en PDF ska sluta på .pdf) och ladda sedan upp den igen.",
+        "accessDenied": "Meta tillät inte ChatbotX att lägga till filer på det här numret. Anslut WhatsApp igen och ladda sedan upp igen.",
+        "notReady": "Det här numret är inte redo för filer än. Slutför konfigurationen av AI-agenten och ladda sedan upp igen."
+      },
+      "tryAgain": "Försök igen"
+    },
+    "connections": {
+      "title": "Anslut ditt eget API",
+      "description": "För utvecklare: låt AI:n anropa dina system, t.ex. orderstatus eller bokningar.",
+      "new": "Ny anslutning",
+      "close": "Stäng",
+      "errors": "Fel",
+      "refresh": "Uppdatera åtgärder",
+      "replaceKey": "Byt nyckel",
+      "checkAgain": "Kontrollera igen",
+      "managed": "Hanteras av ChatbotX",
+      "managedHint": "Skrivskyddad här. Ändra den under ”Din ChatbotX-butik”.",
+      "expiredHint": "Byt API-nyckeln för att ansluta igen.",
+      "oauthSet": "OAuth-uppgifter är angivna. ”Ansluten” bevisar inte att inloggningen fungerar, så kör ett test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP-server",
+      "mcpReading": "MCP-server · läser åtgärder…",
+      "mcpReady": "MCP-server · {count, plural, one {# åtgärd hittad} other {# åtgärder hittade}}",
+      "lastRefreshed": "senast uppdaterad {when}",
+      "mcpRefreshFailed": "Kunde inte uppdatera åtgärderna.",
+      "mcpRefreshFailedKept": "Kunde inte uppdatera — använder fortfarande {count, plural, one {# tidigare åtgärd} other {# tidigare åtgärder}}.",
+      "status": {
+        "active": "Ansluten",
+        "pendingOauth": "Väntar på inloggning",
+        "expired": "Nyckeln har gått ut",
+        "error": "Fel"
+      },
+      "auth": {
+        "none": "Ingen inloggning",
+        "apiKey": "API-nyckel",
+        "oauth": "OAuth",
+        "other": "Annan inloggning"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Ny anslutning",
+      "titleEdit": "Redigera anslutning",
+      "name": "Namn",
+      "nameHint": "Endast bokstäver, siffror och _",
+      "type": "Typ",
+      "typeHint": "HTTP API: du beskriver varje åtgärd. MCP-server: åtgärderna hittas åt dig.",
+      "typeLocked": "Kan inte ändras efter att den skapats",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP-server"
+      },
+      "description": "Vad den gör (AI:n läser detta)",
+      "baseUrl": "Bas-URL",
+      "baseUrlHint": "Endast https på det offentliga internet",
+      "managed": "Den här anslutningen hanteras av ChatbotX. Ändra den under ”Din ChatbotX-butik”.",
+      "close": "Stäng",
+      "delete": "Radera anslutning",
+      "deleteTitle": "Radera {name}?",
+      "deleteDescription": "AI:n slutar anropa det här API:et och dess åtgärder tas bort. Det går inte att ångra.",
+      "issues": {
+        "nameInvalid": "Använd bokstäver, siffror och enkla understreck i namnet, inte i början eller slutet.",
+        "descriptionRequired": "Beskriv vad anslutningen gör.",
+        "baseUrlNotHttps": "Bas-URL:en måste börja med https://.",
+        "injectionIncomplete": "Ange fältnamnet för kundens inloggning."
+      },
+      "signIn": {
+        "title": "Inloggning",
+        "apiKey": "API-nyckel · {keys}",
+        "oauth": "OAuth-klientuppgifter",
+        "oauthSet": "OAuth-uppgifter angivna",
+        "none": "Ingen inloggning",
+        "other": "En annan sorts inloggning",
+        "replace": "Byt uppgifter…",
+        "saveCredentials": "Spara uppgifter"
+      },
+      "credentials": {
+        "kind": "Typ av inloggning",
+        "kinds": {
+          "apiKey": "API-nyckel",
+          "oauth": "OAuth-klientuppgifter",
+          "none": "Ingen"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Formulär",
+          "json": "JSON"
+        },
+        "sendIn": "Skicka i",
+        "keyName": "Namn",
+        "prefix": "Prefix",
+        "keyValue": "Värde",
+        "newValue": "Nytt värde",
+        "addKey": "Lägg till nyckel",
+        "removeKey": "Ta bort nyckel {position}",
+        "tokenUrl": "Token-URL",
+        "clientId": "Klient-ID",
+        "clientSecret": "Klienthemlighet",
+        "scopes": "Scopes (separerade med mellanslag)",
+        "contentType": "Format för tokenbegäran",
+        "replaceWarning": "Detta ersätter alla nycklar för den här anslutningen. Varje nyckel du inte listar här tas bort.",
+        "replaceOauthWarning": "Detta ersätter det sparade klient-ID:t och hemligheten.",
+        "issues": {
+          "keyIncomplete": "Varje nyckel behöver ett namn och ett värde.",
+          "keyHidden": "Ange den riktiga nyckeln. Dolda värden kan inte skickas.",
+          "oauthIncomplete": "Ange token-URL, klient-ID och klienthemlighet.",
+          "tokenUrlNotHttps": "Token-URL:en måste börja med https://."
+        }
+      },
+      "advanced": {
+        "title": "Avancerat",
+        "requiresCertificate": "Tjänsten kräver ett klientcertifikat",
+        "certificateSummary": "Klientcertifikat: {subject} · går ut {expires}",
+        "addCertificate": "Lägg till certifikat…",
+        "replaceCertificate": "Byt certifikat…",
+        "saveCertificate": "Spara certifikat",
+        "certificateInvalid": "Klistra in certifikatet och nyckeln som PEM-text, som börjar med -----BEGIN.",
+        "clientCertificate": "Klientcertifikat",
+        "clientKey": "Privat nyckel",
+        "caCertificate": "Certifikatutfärdare (valfritt)",
+        "loadFile": "Läs in {name} från en fil",
+        "userAuth": "Skicka kundens inloggning vidare till ditt API",
+        "injectionLocation": "Var inloggningen placeras",
+        "injectionField": "Fältnamn",
+        "injectionPrefix": "Prefix",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Sökväg",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Åtgärder",
+        "add": "Lägg till åtgärd",
+        "edit": "Redigera {name}",
+        "remove": "Radera {name}",
+        "removeTitle": "Radera åtgärden {name}?",
+        "removeDescription": "AI:n kan inte längre använda den här åtgärden."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Ny åtgärd",
+      "titleEdit": "Åtgärd: {name}",
+      "subtitle": "Anslutning {name} · AI:n avgör när den används utifrån beskrivningen",
+      "name": "Namn",
+      "description": "När den ska användas",
+      "method": "Metod",
+      "path": "Sökväg",
+      "addPlaceholder": "Lägg till {name} som indata",
+      "inputs": "Indata",
+      "addInput": "Lägg till indata",
+      "inputName": "Indatans namn",
+      "inputWhere": "Var {name} placeras",
+      "inputType": "Typ för {name}",
+      "removeInput": "Ta bort indata {name}",
+      "required": "Obligatorisk",
+      "requiredOf": "{name} är obligatorisk",
+      "requiresUserAuth": "Kräver att kunden är inloggad",
+      "advanced": "Avancerat (ställs in via API:et)",
+      "responseShaping": "Svarsformning: {count, plural, one {# steg} other {# steg}} · skrivskyddad här, behålls när du sparar.",
+      "signInAction": "Steg för kundinloggning · skrivskyddat här, behålls när du sparar.",
+      "save": "Spara åtgärd",
+      "types": {
+        "string": "Text",
+        "integer": "Heltal",
+        "number": "Tal",
+        "boolean": "Ja / nej"
+      },
+      "where": {
+        "path": "Sökväg",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Värdet för {name} kommer från",
+        "agent": "AI:n frågar kunden",
+        "fixed": "Fast värde",
+        "conversation": "Från konversationen: {field}",
+        "fixedValue": "Fast värde för {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "kundens telefon",
+        "customerPhoneNational": "kundens telefon (nationellt format)",
+        "customerIdentityHash": "kund-ID (hashat)",
+        "currentStatusId": "aktuell chattstatus",
+        "customerBsuid": "kundens WhatsApp-användar-ID",
+        "customerMessage": "kundens meddelande",
+        "whatsappConversationId": "WhatsApp-chatt-ID",
+        "whatsappMessageId": "WhatsApp-meddelande-ID",
+        "instagramUserId": "Instagram-kund-ID",
+        "instagramConversationId": "Instagram-chatt-ID",
+        "requestId": "begärans ID"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "JSON-fält med kapslade grupper och listor. Grupper och listor kan inte ha ett fast värde.",
+        "addField": "Lägg till fält",
+        "fieldName": "Fältnamn",
+        "unnamed": "fält",
+        "object": "Grupp av fält",
+        "array": "Lista",
+        "listItems": "Varje objekt i listan",
+        "typeOf": "Typ för {name}",
+        "descriptionOf": "Vad {name} är",
+        "descriptionPlaceholder": "Vad det är (AI:n läser detta)",
+        "requiredOf": "{name} är obligatoriskt",
+        "removeField": "Ta bort fältet {name}"
+      },
+      "issues": {
+        "nameRequired": "Ge åtgärden ett namn.",
+        "descriptionRequired": "Ange när åtgärden ska användas.",
+        "pathMustStartWithSlash": "Sökvägen måste börja med /.",
+        "placeholderWithoutInput": "Sökvägen har {name} inom klammerparenteser men ingen indata med det namnet.",
+        "inputWithoutPlaceholder": "Sökvägens indata {name} finns inte i sökvägen. Skriv den som {name} inom klammerparenteser.",
+        "inputNameRequired": "Varje indata behöver ett namn.",
+        "inputNameDuplicate": "Två indata heter {name}.",
+        "fixedValueInvalid": "Det fasta värdet för {name} stämmer inte med dess typ."
+      },
+      "test": {
+        "title": "Testa den här åtgärden",
+        "run": "Kör test",
+        "sample": "Exempel — i riktiga chattar kommer detta från konversationen ({field})",
+        "fixed": "Fast i åtgärden",
+        "booleanPlaceholder": "true eller false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Du har osparade ändringar. Testet kör den sparade åtgärden.",
+        "missing": "Fyll i {name} innan du testar.",
+        "notInteger": "{name} måste vara ett heltal.",
+        "notNumber": "{name} måste vara ett tal.",
+        "notBoolean": "{name} måste vara true eller false.",
+        "notJson": "{name} måste vara giltig JSON.",
+        "answered": "Ditt API svarade {status}",
+        "answeredNoStatus": "Ditt API svarade",
+        "failed": "Ditt API misslyckades: {message}",
+        "unknown": "Vi kunde inte bekräfta resultatet — inget nytt försök gjordes. Kontrollera ditt API innan du kör igen.",
+        "truncated": "Svaret kortades av.",
+        "sensitive": "Resultaten kan innehålla kunduppgifter. De sparas inte."
+      }
+    },
+    "logs": {
+      "title": "Loggar · {name}",
+      "description": "Anrop som AI:n gjort till ditt API i riktiga konversationer.",
+      "summary": "Sammanfattning",
+      "events": "Händelser",
+      "range": "Tidsintervall",
+      "ranges": {
+        "day": "Senaste 24 timmarna",
+        "week": "Senaste 7 dagarna"
+      },
+      "calls": "Anrop",
+      "succeeded": "Lyckades",
+      "slowest": "Långsammaste 5 %",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# gång} other {# gånger}}",
+      "unknownFailure": "Okänt fel",
+      "empty": "Inga anrop under den här perioden.",
+      "truncated": "Meddelandet kortades av.",
+      "lagNote": "Nyligen gjorda anrop och testkörningar visas kanske inte här än. För ett test, se resultatet i åtgärdsredigeraren."
+    },
+    "confirmRemove": {
+      "title": "Ta bort “{name}”?",
+      "description": "Det tas bort från AI:n direkt och kan inte ångras.",
+      "confirm": "Ta bort"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Kort länk",
+    "fullLink": "Fullständig länk",
+    "copyShortLink": "Kopiera kort länk",
+    "copyFullLink": "Kopiera fullständig länk",
+    "hint": "Korta länkar passar i textmeddelanden. Den fullständiga länken innehåller själva token: använd den där token måste stå sist i URL:en, till exempel en knapp i en Messenger-mall."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Textformatering",
+    "moreStyles": "Fler format",
+    "formattingNotShown": "{channel} visar inte den här formateringen",
+    "styles": {
+      "bold": "Fet",
+      "italic": "Kursiv",
+      "strikethrough": "Genomstruken",
+      "inlineCode": "Kod",
+      "monospace": "Monospace",
+      "quote": "Citat",
+      "bulletList": "Punktlista",
+      "numberedList": "Numrerad lista"
+    },
+    "guide": {
+      "title": "Formateringsguide",
+      "description": "Skriv tecknen runt texten eller använd knapparna. Variabler ändras aldrig.",
+      "sample": "text"
+    },
+    "notes": {
+      "some": "{channel}: endast {styles}",
+      "none": "{channel} visar symbolerna som de skrivs"
     }
   }
 }

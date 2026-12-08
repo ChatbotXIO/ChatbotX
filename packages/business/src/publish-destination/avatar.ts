@@ -60,7 +60,7 @@ export const isAvatarStale = (
   now.getTime() - fetchedAt.getTime() > AVATAR_REFRESH_AFTER_MS
 
 /** Meta's picture URLs are https links on its own CDN hosts; nothing else is downloaded. */
-const assertMetaCdnUrl = (url: string): Promise<void> => {
+export const assertMetaCdnUrl = (url: string): Promise<void> => {
   if (!isUrlOnHosts(url, META_MEDIA_HOSTS)) {
     throw new UploadValidationError(
       "The picture is not on a known CDN host",
@@ -75,6 +75,49 @@ const hostOf = (url: string): string => {
     return new URL(url).hostname
   } catch {
     return "invalid"
+  }
+}
+
+/**
+ * The `avatarFetchedAt` a failed fetch records: back-dated so the picture is
+ * stale again after `AVATAR_RETRY_AFTER_MS` instead of the full refresh window.
+ */
+export const avatarRetryFetchedAt = (now: Date): Date =>
+  new Date(now.getTime() - (AVATAR_REFRESH_AFTER_MS - AVATAR_RETRY_AFTER_MS))
+
+/**
+ * Downloads a Meta CDN picture (an image of at most `AVATAR_MAX_BYTES`, within
+ * `AVATAR_FETCH_TIMEOUT_MS`) and stores it at `storagePath` + a fresh id, public
+ * read. Returns the stored path. Throws when the URL, the size or the type is
+ * refused, or the download or upload fails.
+ */
+export const rehostMetaPicture = async (input: {
+  storagePath: string
+  url: string
+}): Promise<string> => {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), AVATAR_FETCH_TIMEOUT_MS)
+  try {
+    const uploaded = await uploadFileFromUrl(
+      input.url,
+      `${input.storagePath}/${createId()}`,
+      "public-read",
+      AVATAR_MAX_BYTES,
+      assertMetaCdnUrl,
+      controller.signal,
+      ({ mimeType }) => {
+        if (!mimeType.startsWith("image/")) {
+          throw new UploadValidationError(
+            `The picture from ${hostOf(input.url)} is not an image`,
+            "notAnImage",
+          )
+        }
+        return {}
+      },
+    )
+    return uploaded.originPath
+  } finally {
+    clearTimeout(timer)
   }
 }
 
@@ -140,7 +183,7 @@ class PublishDestinationAvatarService {
       workspaceId,
     })
     if (!result.ok) {
-      await this.record(input, null, this.failedAt(now))
+      await this.record(input, null, avatarRetryFetchedAt(now))
       return "failed"
     }
     const { credentials } = result
@@ -161,7 +204,10 @@ class PublishDestinationAvatarService {
         await this.record(input, null, now)
         return "noPicture"
       }
-      const path = await this.rehost(url, input)
+      const path = await rehostMetaPicture({
+        storagePath: `public/space/${workspaceId}/publish-destinations/${publishDestinationId}`,
+        url,
+      })
       await this.record(input, path, now)
       return "stored"
     } catch (err) {
@@ -169,7 +215,7 @@ class PublishDestinationAvatarService {
         { err: toLogSafeError(err), publishDestinationId, workspaceId },
         "publish destination avatar: fetch failed",
       )
-      await this.record(input, null, this.failedAt(now))
+      await this.record(input, null, avatarRetryFetchedAt(now))
       return "failed"
     }
   }
@@ -211,13 +257,13 @@ class PublishDestinationAvatarService {
       workspaceId,
     })
     if (!result.ok) {
-      await this.record(input, null, this.failedAt(now))
+      await this.record(input, null, avatarRetryFetchedAt(now))
       return { kind: "placeholder" }
     }
     const { credentials } = result
     const publisherKey = credentials.publisherKey
     if (credentials.fence.kind !== "inbox" || publisherKey === "tiktok") {
-      await this.record(input, null, this.failedAt(now))
+      await this.record(input, null, avatarRetryFetchedAt(now))
       return { kind: "placeholder" }
     }
     try {
@@ -246,42 +292,6 @@ class PublishDestinationAvatarService {
         workspaceId,
       })
       return { kind: "placeholder" }
-    }
-  }
-
-  private failedAt(now: Date): Date {
-    return new Date(
-      now.getTime() - (AVATAR_REFRESH_AFTER_MS - AVATAR_RETRY_AFTER_MS),
-    )
-  }
-
-  private async rehost(
-    url: string,
-    input: { publishDestinationId: string; workspaceId: string },
-  ): Promise<string> {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), AVATAR_FETCH_TIMEOUT_MS)
-    try {
-      const uploaded = await uploadFileFromUrl(
-        url,
-        `public/space/${input.workspaceId}/publish-destinations/${input.publishDestinationId}/${createId()}`,
-        "public-read",
-        AVATAR_MAX_BYTES,
-        assertMetaCdnUrl,
-        controller.signal,
-        ({ mimeType }) => {
-          if (!mimeType.startsWith("image/")) {
-            throw new UploadValidationError(
-              `The picture from ${hostOf(url)} is not an image`,
-              "notAnImage",
-            )
-          }
-          return {}
-        },
-      )
-      return uploaded.originPath
-    } finally {
-      clearTimeout(timer)
     }
   }
 

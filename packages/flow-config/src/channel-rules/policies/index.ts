@@ -10,9 +10,11 @@ import { smtpFlowPolicy } from "./smtp"
 import { telegramFlowPolicy } from "./telegram"
 import { threadsFlowPolicy } from "./threads"
 import { tiktokFlowPolicy } from "./tiktok"
+import { voiceFlowPolicy } from "./voice"
 import { webchatFlowPolicy } from "./webchat"
 import { whatsappFlowPolicy } from "./whatsapp"
 import { zaloFlowPolicy } from "./zalo"
+import { zaloPersonalFlowPolicy } from "./zalo-personal"
 
 export const CHANNEL_FLOW_POLICIES: ChannelFlowPolicyMap = {
   [channelTypes.enum.api]: apiFlowPolicy,
@@ -24,9 +26,11 @@ export const CHANNEL_FLOW_POLICIES: ChannelFlowPolicyMap = {
   [channelTypes.enum.telegram]: telegramFlowPolicy,
   [channelTypes.enum.threads]: threadsFlowPolicy,
   [channelTypes.enum.tiktok]: tiktokFlowPolicy,
+  [channelTypes.enum.voice]: voiceFlowPolicy,
   [channelTypes.enum.webchat]: webchatFlowPolicy,
   [channelTypes.enum.whatsapp]: whatsappFlowPolicy,
   [channelTypes.enum.zalo]: zaloFlowPolicy,
+  [channelTypes.enum.zaloPersonal]: zaloPersonalFlowPolicy,
 }
 
 export const getChannelFlowPolicy = (
@@ -47,6 +51,14 @@ export const isNativeButtonType = (
 ): boolean =>
   getChannelFlowPolicy(channel)?.nativeButtonTypes.includes(buttonType) ?? false
 
+/**
+ * Whether the builder offers adding node quick replies on this channel (Zalo
+ * OA and Zalo personal do not). True for an unknown channel.
+ */
+export const channelOffersQuickReplies = (
+  channel: string | null | undefined,
+): boolean => getChannelFlowPolicy(channel)?.quickReplies ?? true
+
 export {
   type ButtonContainer,
   type ButtonStyleSupport,
@@ -55,8 +67,13 @@ export {
   type ChannelFlowPolicy,
   channelDeliverableStepTypes,
   getButtonCountLimit,
+  getQuickReplyCountLimit,
+  type MediaNoteStepType,
+  mediaNoteStepTypes,
   type StepSupport,
   stepSupport,
+  type TextFormattingSupport,
+  textFormattingDeliveries,
 } from "./define"
 export { LINE_BUTTON_STYLES } from "./line"
 export { TIKTOK_CARD_TITLE_MAX } from "./tiktok"

@@ -51,6 +51,19 @@ describe("resumeHeavyStep", () => {
     )
   })
 
+  test("keeps the originating job's day (epoch ms scheduledAt becomes a Date)", async () => {
+    mocks.claimHeavyStepResume.mockResolvedValue("claimed")
+    mocks.runFlowNode.mockResolvedValue(undefined)
+    const scheduledAt = Date.UTC(2026, 10, 20, 23, 59, 59)
+
+    await resumeHeavyStep({ ...data, scheduledAt })
+
+    expect(mocks.runFlowNode).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ scheduledAt: new Date(scheduledAt) }),
+    )
+  })
+
   test("leaves a duplicate or premature continuation as a no-op", async () => {
     mocks.claimHeavyStepResume.mockResolvedValue("pending")
 

@@ -2,7 +2,7 @@
 
 **Channel vs integration.** Not every integration is a channel. `channelTypes`
 (`packages/utils/src/channel.ts:18`) is exactly: `omnichannel`, `webchat`, `messenger`,
-`whatsapp`, `zalo`, `line`, `smtp`, `telegram`, `instagram`, `threads`, `tiktok`, `api`. Entries below that are
+`whatsapp`, `zalo`, `zaloPersonal`, `line`, `smtp`, `telegram`, `instagram`, `threads`, `tiktok`, `api`. Entries below that are
 not in that list (`google-sheets`, `instagram-facebook`, …) are `integrationTypes` only —
 they connect an external service but carry no inbox conversation.
 
@@ -12,6 +12,7 @@ they connect an external service but carry no inbox conversation.
 | messenger           | OAuth2    | YES                   | clientId/clientSecret as platform credential                                                                                       |
 | whatsapp            | OAuth2    | YES                   | clientId/clientSecret + systemUser as platform credential                                                                          |
 | zalo                | OAuth2    | YES                   | clientId/clientSecret as platform credential                                                                                       |
+| zaloPersonal        | Custom    | NO                    | Personal Zalo account through the unofficial `zca-js` Zalo Web client; QR login run by the `low` worker (`zaloPersonalQrLogin` job on the `low` queue), session encrypted in `auth`, no webhook: a worker listener supervisor holds one socket per account under a Redis lease. 1:1 only, no buttons. See `docs/zalo-personal.md` |
 | line                | Custom    | NO                    | Per-workspace Channel ID + Channel secret (no platform credential); 30-day short-lived v2 token minted from client credentials; HMAC `x-line-signature` webhook; reply-then-push sending; 1:1 only. See `docs/line.md` |
 | tiktok              | OAuth2    | YES                   | clientId/clientSecret as platform credential                                                                                       |
 | threads             | OAuth2    | YES                   | Meta Threads app (clientId/clientSecret) as platform credential; comments only — public reply + hide top-level replies, no DM API and no like; see the `comment-automation` skill |

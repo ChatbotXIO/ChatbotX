@@ -143,13 +143,17 @@ export async function sendPrompt(
     return
   }
 
-  await sendTextPrompt(props, step.message, skipQuickReplies)
+  await sendTextPrompt(props, step.message, skipQuickReplies, {
+    stepQuestion: true,
+  })
 }
 
 export async function sendTextPrompt(
   props: ExecuteStepProps<GetUserDataStepSchema>,
   text: string,
   presetQuickReplies: MessageButtonTemplate[],
+  /** `stepQuestion`: this text is the step's question, not a retry message. */
+  options: { stepQuestion?: boolean } = {},
 ): Promise<void> {
   const { conversation, contactInbox, flowVersion, step } = props
 
@@ -170,6 +174,7 @@ export async function sendTextPrompt(
     metadata: props.metadata,
     isBulkBroadcast: props.isBulkBroadcast,
     ...(presetQuickReplies.length > 0 ? { presetQuickReplies } : {}),
+    ...(options.stepQuestion ? { stepQuestion: true } : {}),
     ...(props.appointmentId ? { appointmentId: props.appointmentId } : {}),
     ...(props.sentByUserId ? { sentByUserId: props.sentByUserId } : {}),
     // The prompt is this step's outgoing message, so it carries the run's

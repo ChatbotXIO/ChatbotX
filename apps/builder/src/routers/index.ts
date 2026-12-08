@@ -22,6 +22,11 @@ export const router = {
       default: m.googleAdsAPI,
     })),
   ),
+  zaloPersonalAPI: lazy(() =>
+    import("@/features/integration-zalo-personal/api").then((m) => ({
+      default: m.zaloPersonalAPI,
+    })),
+  ),
   appointmentCalendarsAPI: lazy(() =>
     import("@/features/appointment-calendars/api").then((m) => ({
       default: m.appointmentCalendarsAPI,
@@ -55,6 +60,11 @@ export const router = {
   broadcastAPIs: lazy(() =>
     import("@/features/broadcasts/api").then((m) => ({
       default: m.broadcastAPIs,
+    })),
+  ),
+  conversionsAPI: lazy(() =>
+    import("@/features/conversions/api").then((m) => ({
+      default: m.conversionsAPI,
     })),
   ),
   conversationsAPI: lazy(() =>
@@ -287,6 +297,11 @@ export const router = {
   integrationWhatsappAPIs: lazy(() =>
     import("@/features/integration-whatsapp/api").then((m) => ({
       default: m.integrationWhatsappAPIs,
+    })),
+  ),
+  voice: lazy(() =>
+    import("@/features/integration-voice/api").then((m) => ({
+      default: m.voiceAPIs,
     })),
   ),
   whatsappMessageTemplateAPIs: lazy(() =>

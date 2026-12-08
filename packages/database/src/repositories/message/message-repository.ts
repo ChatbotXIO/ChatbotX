@@ -194,6 +194,19 @@ export interface FindOutgoingBeforeParams {
   workspaceId: string
 }
 
+export interface HasIncomingBeforeParams {
+  /**
+   * Exclusive upper bound: an incoming message strictly older than this
+   * `(createdAt, id)` tuple. `createdAt` is timestamptz text (an ISO string),
+   * bound with `::timestamptz`.
+   */
+  before: { createdAt: string; id: string }
+  contactInboxId: string
+  /** Inclusive lower bound on `createdAt`. */
+  since: Date
+  workspaceId: string
+}
+
 /** The columns a "what did the bot last send" classification needs. */
 export type OutgoingBotMessage = Pick<
   MessageModel,
@@ -586,6 +599,14 @@ export interface IMessageRepository {
     messageCreatedAt: Date
     fileType: BulkCreateAttachmentInput["fileType"]
   }): Promise<boolean>
+
+  /**
+   * Whether the contact inbox received a direct (non-comment) message before
+   * `before`, deleted or not, read from the shard primaries so a message
+   * stored a moment ago is seen. Any unavailable shard fails the lookup: a
+   * caller never takes "could not read" for "no earlier message".
+   */
+  hasIncomingBefore(params: HasIncomingBeforeParams): Promise<boolean>
 
   listByConversation(query: ListMessagesQuery): Promise<PaginatedMessages>
 

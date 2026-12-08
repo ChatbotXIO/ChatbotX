@@ -64,14 +64,10 @@ export const messengerCapiReadinessAdapter: CapiReadinessAdapter<"messenger"> =
       integrationMessengerRepository.updateDatasetId(input, tx),
     updateCapiTestEventCode: (input, tx) =>
       integrationMessengerRepository.updateCapiTestEventCode(input, tx),
-    updateCapiAccessToken: (input, tx) =>
-      integrationMessengerRepository.updateCapiAccessToken(input, tx),
     connectCustomCapi: (input, tx) =>
       integrationMessengerRepository.connectCustomCapi(input, tx),
     clearCapiDisconnectedAt: (input, tx) =>
       integrationMessengerRepository.clearCapiDisconnectedAt(input, tx),
     setCapiDisconnectedAt: (input, tx) =>
       integrationMessengerRepository.setCapiDisconnectedAt(input, tx),
-    clearCapiAccessToken: (input, tx) =>
-      integrationMessengerRepository.clearCapiAccessToken(input, tx),
   } satisfies CapiReadinessAdapter<"messenger">

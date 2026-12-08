@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl"
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react"
 import { orpc } from "@/lib/orpc/query"
 import { contactDisplayName } from "../lib/contact-display-name"
+import { type ContactLatestChat, latestChatOf } from "../lib/latest-chat"
 import { ContactAvatar } from "./contact-avatar"
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -21,6 +22,11 @@ export type ContactSearchResult = {
   name: string
   avatar: string | null
   createdAt: Date | null
+  /** Null while the contact never chatted. */
+  latestChat: ContactLatestChat | null
+  /** Masked to null when the member may not see email and phone. */
+  phoneNumber: string | null
+  email: string | null
 }
 
 type ContactSearchComboboxProps = {
@@ -30,8 +36,12 @@ type ContactSearchComboboxProps = {
   onSelect: (contact: ContactSearchResult) => void
   /** Extra text at the end of each option, e.g. how long ago it was created. */
   renderMeta?: (contact: ContactSearchResult) => ReactNode
+  /** A second line under the name, to tell contacts with the same name apart. */
+  renderDetail?: (contact: ContactSearchResult) => ReactNode
   pageSize?: number
   autoFocus?: boolean
+  /** Only contacts with a conversation in one of these inboxes. */
+  inboxIds?: string[]
 }
 
 /**
@@ -44,8 +54,10 @@ export function ContactSearchCombobox({
   enabled = true,
   onSelect,
   renderMeta,
+  renderDetail,
   pageSize = DEFAULT_PAGE_SIZE,
   autoFocus = false,
+  inboxIds,
 }: ContactSearchComboboxProps) {
   const t = useTranslations("contacts.search")
   const tActions = useTranslations("actions")
@@ -63,6 +75,7 @@ export function ContactSearchCombobox({
       input: {
         workspaceId,
         keyword: debounced || undefined,
+        inboxIds,
         page: 1,
         perPage: pageSize,
       },
@@ -75,6 +88,9 @@ export function ContactSearchCombobox({
       name: contactDisplayName(row) ?? row.id,
       avatar: row.avatar ?? null,
       createdAt: row.createdAt ? new Date(row.createdAt) : null,
+      latestChat: latestChatOf(row.contactInboxes),
+      phoneNumber: row.phoneNumber ?? null,
+      email: row.email ?? null,
     }),
   )
   // A shorter result list (new keyword, refetch) can leave the index past its end.
@@ -104,7 +120,7 @@ export function ContactSearchCombobox({
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <div className="relative">
         <SearchIcon className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
         <Input
@@ -146,7 +162,7 @@ export function ContactSearchCombobox({
       ) : null}
       <div
         aria-label={t("placeholder")}
-        className="grid gap-1"
+        className="grid grid-cols-1 gap-1"
         id={listboxId}
         role="listbox"
       >
@@ -154,7 +170,7 @@ export function ContactSearchCombobox({
           <div
             aria-selected={index === active}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-left hover:bg-muted",
+              "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-muted",
               index === active && "bg-muted",
             )}
             id={optionId(index)}
@@ -170,8 +186,13 @@ export function ContactSearchCombobox({
               contact={{ avatar: result.avatar, channel: null }}
               name={result.name}
             />
-            <span className="min-w-0 flex-1 truncate font-medium">
-              {result.name}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-medium">{result.name}</span>
+              {renderDetail ? (
+                <span className="truncate text-muted-foreground text-xs">
+                  {renderDetail(result)}
+                </span>
+              ) : null}
             </span>
             {renderMeta ? (
               <span className="shrink-0 text-muted-foreground text-xs">

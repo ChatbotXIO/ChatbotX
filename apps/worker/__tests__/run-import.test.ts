@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const findFirst = vi.fn()
+const failConversionEventRun = vi.fn()
 const updateSet = vi.fn()
 const updateWhere = vi.fn()
 
@@ -36,15 +37,22 @@ vi.mock("@chatbotx.io/business/import", () => ({
       updateSet({ status: "failed", errorMessage })
       return Promise.resolve()
     },
+    failConversionEventRun: (...args: unknown[]) =>
+      failConversionEventRun(...args),
   },
 }))
 
 const runImportPipeline = vi.fn()
 vi.mock("../src/default/handlers/imports", () => ({
-  runImportPipeline: (row: unknown, handler: unknown) =>
-    runImportPipeline(row, handler),
+  runImportPipeline: (row: unknown, handler: unknown, claimToken: unknown) =>
+    runImportPipeline(row, handler, claimToken),
+  resolveRunnableImport: (pending: { file: unknown; format: string }) =>
+    pending.file
+      ? { ok: true, row: pending }
+      : { ok: false, reason: "Associated file not found" },
   importHandlers: {
     contacts: { type: "contacts", __tag: "contacts-handler" },
+    conversionEvents: { type: "conversionEvents" },
   },
 }))
 
@@ -63,6 +71,7 @@ beforeEach(() => {
   updateSet.mockReset()
   updateWhere.mockReset()
   runImportPipeline.mockReset()
+  failConversionEventRun.mockReset()
 })
 
 describe("runImport dispatcher", () => {
@@ -94,7 +103,7 @@ describe("runImport dispatcher", () => {
     expect(updateSet).not.toHaveBeenCalled()
   })
 
-  test("marks row failed when file is missing", async () => {
+  test("hands a row without a file to the pipeline, which ends it after its claim", async () => {
     findFirst.mockResolvedValue({
       id: "imp-x",
       type: "contacts",
@@ -104,8 +113,21 @@ describe("runImport dispatcher", () => {
 
     await runImport({ importId: "imp-x" })
 
+    expect(runImportPipeline).toHaveBeenCalledTimes(1)
+    expect(updateSet).not.toHaveBeenCalled()
+  })
+
+  test("marks a flow import failed when its file is missing", async () => {
+    findFirst.mockResolvedValue({
+      id: "imp-f",
+      type: "flow",
+      format: "json",
+      file: null,
+    })
+
+    await runImport({ importId: "imp-f" })
+
     expect(runImportPipeline).not.toHaveBeenCalled()
-    expect(updateSet).toHaveBeenCalledTimes(1)
     expect(updateSet.mock.calls[0][0]).toMatchObject({
       status: "failed",
       errorMessage: "Associated file not found",
@@ -146,5 +168,44 @@ describe("runImport dispatcher", () => {
       status: "failed",
       errorMessage: "boom",
     })
+  })
+
+  test("runs a conversion events import with the conversion handler and a run token", async () => {
+    findFirst.mockResolvedValue({
+      id: "imp-c",
+      type: "conversionEvents",
+      format: "xlsx",
+      file: { id: "f", path: "p", fileName: "n" },
+    })
+
+    await runImport({ importId: "imp-c" })
+
+    expect(runImportPipeline).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: "imp-c", format: "xlsx" }),
+      expect.objectContaining({ type: "conversionEvents" }),
+      expect.any(String),
+    )
+    expect(updateSet).not.toHaveBeenCalled()
+  })
+
+  test("an error that escapes a conversion events import ends it through the type-aware failure, fenced by the token of the run that threw", async () => {
+    findFirst.mockResolvedValue({
+      id: "imp-c",
+      type: "conversionEvents",
+      format: "csv",
+      file: { id: "f", path: "p", fileName: "n" },
+    })
+    runImportPipeline.mockRejectedValue(new Error("boom"))
+
+    await runImport({ importId: "imp-c" })
+
+    const claimToken = runImportPipeline.mock.calls[0]?.[2]
+    expect(claimToken).toEqual(expect.any(String))
+    expect(failConversionEventRun).toHaveBeenCalledWith(
+      "imp-c",
+      "boom",
+      claimToken,
+    )
+    expect(updateSet).not.toHaveBeenCalled()
   })
 })

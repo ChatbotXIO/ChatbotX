@@ -16,6 +16,10 @@ vi.mock("@chatbotx.io/integration-messenger", () => ({
   selectRegisteredPersonas: vi.fn(() => []),
 }))
 
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUserAndTargetWorkspace: vi.fn(),
+}))
+
 vi.mock("@chatbotx.io/business", () => ({
   userPersistentMenuService: {},
   resolveTenantSettings: vi.fn(),
@@ -158,10 +162,10 @@ describe("channels public router scope wiring", () => {
     ])
   })
 
-  test("channel-integrations/api/public.ts registers under the 'channels' scope", () => {
+  test("channel-integrations/api/public.ts registers under the 'channels' scope, plus 'ads' for the custom CAPI connection", () => {
     expect(
       allScopeCalls.slice(personasCallCount, channelIntegrationsCallCount),
-    ).toEqual(["channels"])
+    ).toEqual(["channels", "ads"])
   })
 
   test("integration-messenger/api/public.ts registers under the 'channels' scope", () => {

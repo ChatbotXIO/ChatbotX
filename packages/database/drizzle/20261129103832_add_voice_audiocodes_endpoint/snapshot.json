@@ -1,0 +1,281 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "27c397f3-dbcc-4142-bd2f-9017c4a20732",
+  "prevIds": [
+    "4d79a895-3fcf-4f6d-bff1-333550dba0cb",
+    "732199cc-782e-4b5a-a3ba-1caa8779ecf7",
+    "6f0ba008-b11c-4bc4-9fe8-4c66014c08d4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "VoiceAudioCodesEndpoint"
+      ],
+      "writes": [
+        "s|tbl|public.VoiceAudioCodesEndpoint",
+        "n|tbl|public.VoiceAudioCodesEndpoint",
+        "e|tbl|public.VoiceAudioCodesEndpoint",
+        "n|rel|public.VoiceAudioCodesEndpoint",
+        "n|type|public.VoiceAudioCodesEndpoint",
+        "n|rel|public.VoiceAudioCodesEndpoint_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "VoiceAudioCodesEndpoint",
+        "VoiceAudioCodesEndpoint_workspaceId_key"
+      ],
+      "writes": [
+        "s|idx|public.VoiceAudioCodesEndpoint_workspaceId_key",
+        "n|idx|public.VoiceAudioCodesEndpoint_workspaceId_key",
+        "e|idx|public.VoiceAudioCodesEndpoint_workspaceId_key",
+        "n|rel|public.VoiceAudioCodesEndpoint_workspaceId_key"
+      ],
+      "reads": [
+        "n|tbl|public.VoiceAudioCodesEndpoint",
+        "n|sch|public",
+        "n|col|public.VoiceAudioCodesEndpoint.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "VoiceAudioCodesEndpoint",
+        "VoiceAudioCodesEndpoint_tokenHash_key"
+      ],
+      "writes": [
+        "s|idx|public.VoiceAudioCodesEndpoint_tokenHash_key",
+        "n|idx|public.VoiceAudioCodesEndpoint_tokenHash_key",
+        "e|idx|public.VoiceAudioCodesEndpoint_tokenHash_key",
+        "n|rel|public.VoiceAudioCodesEndpoint_tokenHash_key"
+      ],
+      "reads": [
+        "n|tbl|public.VoiceAudioCodesEndpoint",
+        "n|sch|public",
+        "n|col|public.VoiceAudioCodesEndpoint.tokenHash"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "VoiceAudioCodesEndpoint"
+      ],
+      "writes": [
+        "s|fk|public.VoiceAudioCodesEndpoint.VoiceAudioCodesEndpoint_workspaceId_Workspace_id_fkey",
+        "n|fk|public.VoiceAudioCodesEndpoint.VoiceAudioCodesEndpoint_workspaceId_Workspace_id_fkey",
+        "e|fk|public.VoiceAudioCodesEndpoint.VoiceAudioCodesEndpoint_workspaceId_Workspace_id_fkey",
+        "n|con|public.VoiceAudioCodesEndpoint.VoiceAudioCodesEndpoint_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.VoiceAudioCodesEndpoint",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.VoiceAudioCodesEndpoint.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "VoiceAudioCodesEndpoint",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "tokenHash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "tokenPrefix",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "VoiceAudioCodesEndpoint_workspaceId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "VoiceAudioCodesEndpoint_tokenHash_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tokenHash",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "VoiceAudioCodesEndpoint_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "VoiceAudioCodesEndpoint",
+        "name": "VoiceAudioCodesEndpoint_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

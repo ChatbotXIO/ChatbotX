@@ -7,10 +7,11 @@ import { useDebouncedCallback } from "@chatbotx.io/ui/hooks/use-debounced-callba
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query"
 import { Loader2Icon, SendIcon } from "lucide-react"
 import Link from "next/link"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { broadcastDetailHref } from "@/features/broadcasts/lib/broadcast-links"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { orpc } from "@/lib/orpc/query"
 import {
   CONTACT_BROADCAST_SEARCH_MAX_LENGTH,
@@ -48,7 +49,7 @@ const BroadcastRow = ({
   canOpenBroadcast: boolean
 }) => {
   const t = useTranslations()
-  const formatter = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
   const outcome = RECIPIENT_STATUS_BADGE[broadcast.recipientStatus]
 
   return (
@@ -69,7 +70,7 @@ const BroadcastRow = ({
           </div>
         )}
         <div className="truncate text-muted-foreground">
-          {formatter.dateTime(broadcast.scheduledAt, {
+          {formatDateTime(broadcast.scheduledAt, {
             dateStyle: "medium",
             timeStyle: "short",
           })}

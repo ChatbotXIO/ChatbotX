@@ -58,8 +58,10 @@ import { connectTiktokHandler } from "@/features/integration-tiktok/actions/conn
 import { connectZaloHandler } from "@/features/integration-zalo/actions/connect-zalo.action"
 import { reconnectZaloHandler } from "@/features/integration-zalo/actions/reconnect-callback"
 import {
+  buildCapiBatchRedirectUrl,
   buildCapiConnectRedirectUrl,
   CAPI_OAUTH_CHANNELS,
+  type CapiBatchOutcome,
   type CapiConnectResult,
 } from "@/features/meta-conversions/lib/capi-connect-result"
 import { buildSocialConnectRedirectUrl } from "@/features/social-accounts/lib/social-connect-result"
@@ -137,12 +139,18 @@ const stateValidationSchema = z.object({
 })
 
 const redirectWithMetaCapiOutcome = (
-  outcome: CapiConnectResult | "notFound",
+  outcome: CapiConnectResult | CapiBatchOutcome | "notFound",
   safeReferer: string,
-) =>
-  outcome === "notFound"
-    ? notFound()
-    : redirect(buildCapiConnectRedirectUrl(safeReferer, outcome))
+) => {
+  if (outcome === "notFound") {
+    return notFound()
+  }
+  return redirect(
+    outcome.status === "batch"
+      ? buildCapiBatchRedirectUrl(safeReferer, outcome)
+      : buildCapiConnectRedirectUrl(safeReferer, outcome),
+  )
+}
 
 const redirectWithSocialConnectOutcome = (
   outcome: SocialConnectOutcome,
@@ -772,7 +780,7 @@ export const handleCallback = async (
         return redirect(safeReferer)
       }
 
-      // Dedicated Conversions API connect from the Ads tab: stores a separate
+      // Dedicated Conversions API connect from the Conversions setup wizard: stores a separate
       // token and never touches the channel's own `auth`.
       if (stateParams.flow === "metaCapi") {
         return redirectWithMetaCapiOutcome(
@@ -933,7 +941,7 @@ export const handleCallback = async (
         "/integrations/instagram-facebook/callback",
       )
 
-      // Dedicated Conversions API connect from the Ads tab: stores a separate
+      // Dedicated Conversions API connect from the Conversions setup wizard: stores a separate
       // token and never touches the channel's own `auth`.
       if (stateParams.flow === "metaCapi") {
         return redirectWithMetaCapiOutcome(

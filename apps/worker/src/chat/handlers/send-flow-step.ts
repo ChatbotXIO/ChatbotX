@@ -20,6 +20,7 @@ import {
   resolveTenantSettings,
 } from "@chatbotx.io/business"
 import { logProviderErrorForChannel } from "@chatbotx.io/business/error-log"
+import { parseSendError } from "@chatbotx.io/business/errors"
 import { wrapOpenLinkUrl } from "@chatbotx.io/business/open-link"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
 import {
@@ -64,9 +65,9 @@ import { logDiagnostic } from "@chatbotx.io/logger"
 import { RealtimeEventType } from "@chatbotx.io/realtime-protocol"
 import {
   IntegrationException,
+  isVoiceCallEndedError,
   type MessageButtonTemplate,
   type MessageCardTemplate,
-  parseSdkError,
   type SendFlowStepData,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
@@ -85,11 +86,16 @@ import {
 } from "../../lib/comment-automation-anchor"
 import { logger } from "../../lib/logger"
 import { resolveCallPhoneButtons } from "../utils/call-phone-buttons"
+import {
+  clampButtonLabelsToChannel,
+  clampQuickReplyLabelsToChannel,
+} from "../utils/clamp-button-labels"
 import { clampCardButtonsToChannel } from "../utils/clamp-card-buttons"
 import { warnUncopyableCopyTextButtons } from "../utils/copy-text-buttons"
 import { resolveMiniAppLinks } from "../utils/mini-app-buttons"
 import { mapStepButtons } from "../utils/step-buttons"
 import { resolveStoredStepContent } from "../utils/stored-step-content"
+import { stripUnsupportedMediaFields } from "../utils/strip-unsupported-media-fields"
 import {
   isDeliveredDirectMessage,
   markConversationReadAfterDelivery,
@@ -572,6 +578,8 @@ export async function sendFlowStep({
   richResponse,
   quickReplies,
   presetQuickReplies,
+  stepQuestion,
+  precedesStepQuestion,
   sendFrom,
   sentByUserId,
   commentAnchor,
@@ -754,11 +762,11 @@ export async function sendFlowStep({
   // whole. Cut card buttons here, once, to that channel's policy limit. Text
   // and media step buttons are left to each integration, which already
   // handles the overflow (see `clampCardButtonsToChannel`).
-  const clamped = clampCardButtonsToChannel(
+  const cardClamped = clampCardButtonsToChannel(
     step as SendFlowStepData,
     targetContactInbox.channel,
   )
-  if (clamped.dropped.length > 0) {
+  if (cardClamped.dropped.length > 0) {
     logger.warn(
       {
         conversationId,
@@ -767,11 +775,45 @@ export async function sendFlowStep({
         stepId: step.id,
         stepType: step.stepType,
         channel: targetContactInbox.channel,
-        dropped: clamped.dropped,
+        dropped: cardClamped.dropped,
       },
       "Dropping card buttons over the resolved channel's card button limit",
     )
   }
+
+  // Same reason for labels: a 64-character Telegram label reaching a channel
+  // that takes 20 (Messenger rejects the whole message) is cut to that
+  // channel's `limits.buttonLabel`, on the step's buttons and its quick replies.
+  const clamped = clampButtonLabelsToChannel(
+    cardClamped.step,
+    targetContactInbox.channel,
+  )
+  const labelSafeQuickReplies = clampQuickReplyLabelsToChannel(
+    quickReplies,
+    targetContactInbox.channel,
+  )
+  if (clamped.clamped > 0 || labelSafeQuickReplies.clamped > 0) {
+    logger.warn(
+      {
+        conversationId,
+        flowId,
+        flowVersionId,
+        stepId: step.id,
+        stepType: step.stepType,
+        channel: targetContactInbox.channel,
+        buttonLabels: clamped.clamped,
+        quickReplyLabels: labelSafeQuickReplies.clamped,
+      },
+      "Cutting button labels over the resolved channel's label limit",
+    )
+  }
+
+  // A caption or note the resolved channel cannot carry is dropped for the
+  // same reason (see `stripUnsupportedMediaFields`).
+  const sendableStep = stripUnsupportedMediaFields(
+    clamped.step,
+    targetContactInbox.channel,
+  )
 
   const postCommentRef = postCommentRefFromMetadata(metadata)
 
@@ -781,7 +823,7 @@ export async function sendFlowStep({
   // through their own handlers and deliberately leave it off.
   const authoredStep = await resolveContactVariablesDeep(
     conversation.contactId,
-    clamped.step as typeof step,
+    sendableStep as typeof step,
     {
       contactInbox: targetContactInbox,
       conversation,
@@ -885,7 +927,7 @@ export async function sendFlowStep({
       metadata,
       appUrl,
       step: stepWithCallButtons,
-      quickReplies,
+      quickReplies: labelSafeQuickReplies.quickReplies,
     })
     const stepWithSignedBookingLinks = await signBookingLinksInStep({
       workspaceId: conversation.workspaceId,
@@ -1160,6 +1202,8 @@ export async function sendFlowStep({
           messageId: message?.id,
           messageCreatedAt: message?.createdAt,
           sendFrom,
+          stepQuestion,
+          precedesStepQuestion,
           // Comment-anchored private replies are supported on Messenger and
           // Instagram (both variants collapse to the "instagram" channel),
           // which share Meta's comment_id-anchored Send API — defensive
@@ -1268,7 +1312,22 @@ export async function sendFlowStep({
       })
     }
   } catch (error) {
-    const parsedError = await parseSdkError(error)
+    // The voice caller hung up: not a failed send. The row is removed and
+    // nothing is recorded — no `message:failed` (Error Log), no fallback
+    // analytics.
+    if (isVoiceCallEndedError(error)) {
+      await settleFailedOutgoingMessage({
+        message,
+        conversationId: conversation.id,
+        workspaceId: conversation.workspaceId,
+        errorMessage: error.message,
+        sendFrom,
+        silent: isBulkOutbound,
+        willRetry: false,
+      })
+      return
+    }
+    const parsedError = await parseSendError(error)
 
     logger.error(
       error,

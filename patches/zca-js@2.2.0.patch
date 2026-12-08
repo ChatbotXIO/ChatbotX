@@ -1,0 +1,40 @@
+diff --git a/dist/apis/listen.js b/dist/apis/listen.js
+index ce5d95e1ea1791f5225e7d4a6f2cd734f0c2d67d..e437aa0f7a3cef247d079ed980c8f51784d6a78c 100644
+--- a/dist/apis/listen.js
++++ b/dist/apis/listen.js
+@@ -154,6 +154,15 @@ export class Listener extends EventEmitter {
+                 if (decodedData.length == 0)
+                     return;
+                 const parsed = JSON.parse(decodedData);
++                // ChatbotX: every frame, for commands the library does not handle
++                // (the phone message sync). `decode` decrypts its data on demand.
++                this.emit("raw_frame", {
++                    version,
++                    cmd,
++                    subCmd,
++                    parsed,
++                    decode: () => decodeEventData(parsed, this.cipherKey),
++                });
+                 if (version == 1 && cmd == 1 && subCmd == 1 && hasOwn(parsed, "key")) {
+                     this.cipherKey = parsed.key;
+                     this.emit("cipher_key", parsed.key);
+diff --git a/dist/cjs/apis/listen.cjs b/dist/cjs/apis/listen.cjs
+index 1e8be5688e3684404b1452a4a2743db4d8a69fd6..58694bb289a2d182587e568357bddd0fc547a761 100644
+--- a/dist/cjs/apis/listen.cjs
++++ b/dist/cjs/apis/listen.cjs
+@@ -167,6 +167,15 @@ class Listener extends EventEmitter {
+                 if (decodedData.length == 0)
+                     return;
+                 const parsed = JSON.parse(decodedData);
++                // ChatbotX: every frame, for commands the library does not handle
++                // (the phone message sync). `decode` decrypts its data on demand.
++                this.emit("raw_frame", {
++                    version,
++                    cmd,
++                    subCmd,
++                    parsed,
++                    decode: () => utils.decodeEventData(parsed, this.cipherKey),
++                });
+                 if (version == 1 && cmd == 1 && subCmd == 1 && utils.hasOwn(parsed, "key")) {
+                     this.cipherKey = parsed.key;
+                     this.emit("cipher_key", parsed.key);

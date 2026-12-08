@@ -1,5 +1,6 @@
 import {
   isInboxThreadControlActive,
+  type OwnerRoleProvenance,
   parseThreadControlRole,
   readThreadControlColumns,
   resolveThreadControlState,
@@ -9,6 +10,8 @@ import {
   type ThreadControlEvent,
   type ThreadControlRole,
   type ThreadControlState,
+  type ThreadRecovery,
+  type ThreadRecoveryReason,
   threadControlRoles,
   toThreadControlTimestamp,
 } from "@chatbotx.io/database/partials"
@@ -51,9 +54,19 @@ import {
   THREAD_CONTROL_CONTEXT_TYPE,
   THREAD_CONTROL_DELIVERY_KEY,
   THREAD_CONTROL_PROMOTED_KEY,
+  THREAD_CONTROL_RECOVERY_ACTIVITY_TEXT,
   THREAD_CONTROL_SOURCE_ID_PREFIX,
   THREAD_CONTROL_STANDBY_DELIVERY,
 } from "./constants"
+import {
+  type OwnerEvidence,
+  observedOwnerRoleProvenance,
+  ownerEvidenceOf,
+  resolveOwnerRoleProvenance,
+  resolveStandbyProvenance,
+  resolveThreadRecovery,
+} from "./owner-evidence"
+import { clearWatchAfterHumanTake } from "./thread-recovery"
 
 /** What the take/release/pass action returns and the realtime event carries. */
 export type ThreadControlSnapshot = {
@@ -94,6 +107,19 @@ export type RecordThreadControlEventInput = {
    * `syncThreadOwner` passes a Date.
    */
   threadOwnerExpiresAt?: Date | null
+  /**
+   * Where `ownerRole` came from. Absent: derived from the event (a Meta
+   * handover is `metaEvent`, our own take/pass/release `ourAction`, anything
+   * else none). `null` stores no provenance. Written in the same guarded UPDATE
+   * as the role, so a stale event never leaves a label behind.
+   */
+  ownerRoleProvenance?: OwnerRoleProvenance | null
+  /**
+   * Set when this event is an AUTOMATIC take-back: stores `threadRecovery`
+   * (why, and the thread version taken) with the transition and words the
+   * divider neutrally. Every other applied event clears `threadRecovery`.
+   */
+  recoveryReason?: ThreadRecoveryReason
   /** Meta event time for webhook events, `now` for our own calls. */
   occurredAt: Date
   /**
@@ -203,6 +229,8 @@ export type RequestThreadControlActionInput = {
    * between the caller's check and this read).
    */
   expectedThreadControlUpdatedAt?: Date | null
+  /** Set by an automatic take-back (see `RecordThreadControlEventInput`). */
+  recoveryReason?: ThreadRecoveryReason
 }
 
 /**
@@ -553,6 +581,8 @@ class ThreadControlService extends BaseService {
         previousOwnerAppId: resolvePreviousOwnerAppId(input),
         previousOwnerRole: resolvePreviousOwnerRole(input),
         threadOwnerExpiresAt,
+        ownerRoleProvenance: resolveOwnerRoleProvenance(input, ownerRole),
+        recovery: resolveThreadRecovery(input),
         occurredAt: input.occurredAt,
       })
     const write = async (input: RecordThreadControlEventInput) => {
@@ -570,6 +600,7 @@ class ThreadControlService extends BaseService {
           ownerRole,
           previousOwnerAppId: input.previousOwnerAppId ?? null,
           threadOwnerExpiresAt,
+          ownerRoleProvenance: resolveOwnerRoleProvenance(input, ownerRole),
           occurredAt: input.supersedesStandbyAt,
         })
       return promoted ?? (await normalWrite(input))
@@ -705,6 +736,13 @@ class ThreadControlService extends BaseService {
       event: decision.event,
       ownerAppId: delivery === "standby" ? (ownerAppId ?? null) : null,
       ownerRole: standbyOwnerRole,
+      ownerRoleProvenance: resolveStandbyProvenance({
+        ownerRole,
+        resolvedRole,
+        standbyOwnerRole,
+        contactInbox,
+        now,
+      }),
     })
   }
 
@@ -773,6 +811,11 @@ class ThreadControlService extends BaseService {
       ownerAppId,
       previousOwnerAppId: storedOwnerAppId,
       threadOwnerExpiresAt: isStandbyPlan(plan) ? owner.expiresAt : undefined,
+      // The channel's own answer about the owner: evidence, not a guess.
+      ownerRoleProvenance:
+        plan.ownerRole === null
+          ? null
+          : observedOwnerRoleProvenance(occurredAt),
       occurredAt,
     })
     return toSnapshot(row ?? contactInbox)
@@ -887,9 +930,18 @@ class ThreadControlService extends BaseService {
       // (WhatsApp) the role it took the thread from.
       previousOwnerAppId: contactInbox.threadOwnerAppId ?? null,
       previousOwnerRole: contactInbox.threadOwnerRole,
+      ...(input.recoveryReason ? { recoveryReason: input.recoveryReason } : {}),
       occurredAt,
     })
     if (row) {
+      // The row read above says whether a watch exists: no watch, no extra UPDATE.
+      if (
+        action === "take" &&
+        !input.recoveryReason &&
+        contactInbox.aiReplyWatchOutcome != null
+      ) {
+        await clearWatchAfterHumanTake({ workspaceId, contactInboxId })
+      }
       return toSnapshot(row)
     }
 
@@ -922,6 +974,10 @@ class ThreadControlService extends BaseService {
     /** The role that held the thread before the last event, when recorded. */
     previousOwnerRole: ThreadControlRole | null
     threadControlUpdatedAt: Date | null
+    /** Set while the thread still carries an automatic take of ours. */
+    recovery: ThreadRecovery | null
+    /** The last observed owner (role, how it was learned, when): what an automatic take is decided on. */
+    ownerEvidence: OwnerEvidence
   } | null> {
     const current = await contactInboxRepository.findModelByIdForWorkspace({
       id: input.contactInboxId,
@@ -938,6 +994,8 @@ class ThreadControlService extends BaseService {
             current.threadPreviousOwnerRole,
           ),
           threadControlUpdatedAt: current.threadControlUpdatedAt,
+          recovery: current.threadRecovery ?? null,
+          ownerEvidence: ownerEvidenceOf(current),
         }
       : null
   }
@@ -1287,13 +1345,15 @@ const ROUTING_MESSAGES: Record<
       (isRedelivery ? null : input.contactInbox.threadOwnerAppId)
     return {
       sourceIdPrefix: THREAD_CONTROL_SOURCE_ID_PREFIX,
-      text: resolveThreadControlActivityText(
-        input.event,
-        input.contactInbox.channel,
-      ),
+      text: input.recoveryReason
+        ? THREAD_CONTROL_RECOVERY_ACTIVITY_TEXT
+        : resolveThreadControlActivityText(input.event, ownerRole),
       contentAttributes: {
         type: THREAD_CONTROL_ACTIVITY_TYPE,
         event: input.event,
+        ...(input.recoveryReason
+          ? { recoveryReason: input.recoveryReason }
+          : {}),
         ownerRole,
         ...(previousOwnerRole ? { previousOwnerRole } : {}),
         ...(previousOwnerAppId ? { previousOwnerAppId } : {}),

@@ -5,6 +5,24 @@ import {
 } from "../src/openai-compatible/presets"
 
 describe("OpenAI-compatible provider presets", () => {
+  test("does not offer the excluded December 11 GPT-5 models", () => {
+    const excluded = [
+      "openai/gpt-5",
+      "openai/gpt-5-mini",
+      "openai/gpt-5-nano",
+      "openai/gpt-5-pro",
+    ]
+    for (const config of Object.values(openaiCompatiblePresetConfigs)) {
+      const choices = [
+        ...config.modelOptions,
+        ...(config.analyzeImageModelOptions ?? []),
+      ].map((option) => option.value)
+      for (const model of excluded) {
+        expect(choices).not.toContain(model)
+      }
+    }
+  })
+
   test("includes Custom for free-form OpenAI-compatible endpoints", () => {
     expect(openaiCompatibleProviderPresets.safeParse("custom").success).toBe(
       true,
@@ -35,6 +53,8 @@ describe("OpenAI-compatible provider presets", () => {
         },
       ],
       modelOptions: expect.arrayContaining([
+        { label: "GPT OSS 120B", value: "openai/gpt-oss-120b" },
+        { label: "GPT OSS 20B", value: "openai/gpt-oss-20b" },
         {
           label: "Llama 3.3 Nemotron Super 49B v1.5",
           value: "nvidia/llama-3.3-nemotron-super-49b-v1.5",
@@ -201,15 +221,12 @@ describe("OpenAI-compatible provider presets", () => {
       "openai/gpt-4.1",
       "openai/gpt-4.1-mini",
       "openai/gpt-4.1-nano",
-      "openai/gpt-5",
       "openai/gpt-5.1",
       "openai/gpt-5.2",
       "openai/gpt-5.4",
       "openai/gpt-5.4-mini",
       "openai/gpt-5.4-nano",
       "openai/gpt-5.5",
-      "openai/gpt-5-mini",
-      "openai/gpt-5-nano",
       "openai/gpt-oss-120b",
       "openai/o3",
       "openai/o3-mini",
@@ -250,7 +267,6 @@ describe("OpenAI-compatible provider presets", () => {
       "openai/gpt-4.1",
       "openai/gpt-4.1-mini",
       "openai/gpt-4.1-nano",
-      "openai/gpt-5",
       "openai/gpt-5.2",
       "openai/o3",
       "openai/o4-mini",

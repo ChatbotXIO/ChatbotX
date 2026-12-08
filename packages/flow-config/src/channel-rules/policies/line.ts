@@ -22,6 +22,12 @@ export const lineFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 5000,
   },
+  textFormatting: {
+    delivery: "converted",
+    styles: ["bold", "italic", "inlineCode", "monospace"],
+    nestsStyles: true,
+    removedStyles: ["quote"],
+  },
   nativeButtonTypes: [buttonTypes.enum.callPhoneNumber],
   buttonStyles: LINE_BUTTON_STYLES,
   supported: [

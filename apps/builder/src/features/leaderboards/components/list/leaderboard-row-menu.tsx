@@ -54,7 +54,8 @@ const MENU_ITEM_CONFIG = {
     icon: UsersIcon,
     labelKey: "leaderboards.menu.viewParticipants",
   },
-  copyLink: { icon: CopyIcon, labelKey: "leaderboards.menu.copyLink" },
+  copyLink: { icon: CopyIcon, labelKey: "publicLinks.copyShortLink" },
+  copyFullLink: { icon: CopyIcon, labelKey: "publicLinks.copyFullLink" },
   export: { icon: DownloadIcon, labelKey: "actions.export" },
   triggerRewards: {
     icon: GiftIcon,
@@ -180,6 +181,9 @@ export function LeaderboardRowMenu({
       case "copyLink":
         handleCopy(leaderboard.viewUrl)
         return
+      case "copyFullLink":
+        handleCopy(leaderboard.fullViewUrl)
+        return
       case "publish":
       case "pause":
       case "start":
@@ -205,7 +209,7 @@ export function LeaderboardRowMenu({
             </Button>
           }
         />
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-max min-w-48">
           {items.map((item, index) => {
             const config = MENU_ITEM_CONFIG[item]
             const isDanger = DANGER_MENU_ITEMS.includes(item)

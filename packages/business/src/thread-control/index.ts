@@ -1,3 +1,5 @@
 export * from "./constants"
 export * from "./errors"
+export * from "./owner-evidence"
 export * from "./service"
+export * from "./thread-recovery"

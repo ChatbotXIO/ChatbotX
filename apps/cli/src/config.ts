@@ -7,15 +7,19 @@ import { env } from "./env"
 export type ConfigOptions = {
   apiKey?: string
   apiUrl?: string
+  /** Sent as `x-workspace-id`; needed by an account API token acting inside one workspace. */
+  workspaceId?: string
   allowSelfSignedCert?: boolean
 }
 
 export type CliConfig = {
   apiKey: string
   apiUrl: string
+  workspaceId?: string
   allowSelfSignedCert?: boolean
 }
 
+const WORKSPACE_ID_PATTERN = /^\d{1,20}$/
 const CONFIG_DIR = ".chatbotX"
 const CONFIG_FILE = "config.json"
 
@@ -65,6 +69,14 @@ export const setApiUrl = (apiUrl: string): void => {
   })
 }
 
+export const setWorkspaceId = (workspaceId: string): void => {
+  const trimmed = workspaceId.trim()
+  if (!WORKSPACE_ID_PATTERN.test(trimmed)) {
+    throw new Error("Workspace id must be numeric")
+  }
+  writeStoredConfig({ ...readStoredConfig(), workspaceId: trimmed })
+}
+
 export const setAllowSelfSignedCert = (allowSelfSignedCert: boolean): void => {
   const current = readStoredConfig()
   writeStoredConfig({
@@ -79,6 +91,12 @@ export const getConfig = (overrides?: ConfigOptions): CliConfig => {
   const apiKey = overrides?.apiKey ?? env.CHATBOTX_API_KEY ?? stored.apiKey
 
   const apiUrl = overrides?.apiUrl ?? env.CHATBOTX_API_URL ?? stored.apiUrl
+
+  const workspaceId =
+    overrides?.workspaceId ?? env.CHATBOTX_WORKSPACE_ID ?? stored.workspaceId
+  if (workspaceId !== undefined && !WORKSPACE_ID_PATTERN.test(workspaceId)) {
+    throw new Error("Workspace id must be numeric")
+  }
 
   const allowSelfSignedCert =
     overrides?.allowSelfSignedCert ??
@@ -100,6 +118,7 @@ export const getConfig = (overrides?: ConfigOptions): CliConfig => {
   return {
     apiKey,
     apiUrl,
+    workspaceId,
     allowSelfSignedCert,
   }
 }

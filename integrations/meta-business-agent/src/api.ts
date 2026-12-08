@@ -6,28 +6,52 @@ import {
   updateSettings,
 } from "./apis/agent"
 import {
+  addAllowlistEntry,
+  deleteAllowlistEntry,
+  listAllowlist,
+} from "./apis/allowlist"
+import { getBudgets, setBudgets } from "./apis/budget"
+import {
   createConnector,
   createConnectorTool,
   deleteConnector,
+  deleteConnectorTool,
   getConnector,
+  getConnectorLogs,
+  getConnectorTool,
   listConnectors,
   listConnectorTools,
+  refreshConnectorMcpTools,
   runConnectorTool,
+  updateConnector,
+  updateConnectorTool,
   upsertConnectorApiKey,
+  upsertConnectorCertificate,
+  upsertConnectorOAuth,
 } from "./apis/connectors"
+import { listConversationTurns } from "./apis/insights"
 import {
   createFaq,
   createSkill,
+  createWebsite,
   deleteBusinessInfo,
   deleteFaq,
+  deleteFile,
   deleteSkill,
+  deleteWebsite,
   getBusinessInfo,
+  getFile,
+  getWebsite,
   listFaqs,
+  listFiles,
   listSkills,
+  listWebsites,
   putBusinessInfo,
   updateFaq,
   updateSkill,
+  updateWebsite,
 } from "./apis/knowledge"
+import { parseToolRunOutput } from "./schemas"
 
 /**
  * Every provider call business logic needs, as one object. The builder and the
@@ -59,4 +83,28 @@ export const metaBusinessAgentApi = {
   listConnectorTools,
   createConnectorTool,
   runConnectorTool,
+  updateConnector,
+  upsertConnectorOAuth,
+  upsertConnectorCertificate,
+  refreshConnectorMcpTools,
+  getConnectorLogs,
+  getConnectorTool,
+  updateConnectorTool,
+  deleteConnectorTool,
+  /** Pure, so business can read a run without importing vendor runtime. */
+  parseToolRunOutput,
+  listAllowlist,
+  addAllowlistEntry,
+  deleteAllowlistEntry,
+  getBudgets,
+  setBudgets,
+  listConversationTurns,
+  listWebsites,
+  getWebsite,
+  createWebsite,
+  updateWebsite,
+  deleteWebsite,
+  listFiles,
+  getFile,
+  deleteFile,
 }

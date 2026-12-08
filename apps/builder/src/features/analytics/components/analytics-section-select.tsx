@@ -32,6 +32,7 @@ function sectionLabels(t: Translator): Record<AnalyticsSectionId, string> {
     contacts: t("analytics.contacts"),
     conversations: t("analytics.conversations"),
     posts: t("analytics.sections.posts"),
+    conversions: t("conversions.title"),
     "ads-whatsapp": t("ads.dashboardNav.whatsapp"),
     "ads-messenger": t("ads.dashboardNav.messenger"),
     "ads-instagram": t("ads.dashboardNav.instagram"),

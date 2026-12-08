@@ -100,10 +100,12 @@ export const MESSAGING_WINDOW_POLICY: Record<
   omnichannel: null,
   webchat: null,
   zalo: null,
+  zaloPersonal: null,
   smtp: null,
   telegram: null,
   threads: null,
   line: null,
+  voice: null,
 }
 
 /** `directConversation()`: a chat thread, not a comment thread (email counts as chat). */

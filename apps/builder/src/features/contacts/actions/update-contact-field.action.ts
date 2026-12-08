@@ -13,5 +13,6 @@ export const updateContactFieldAction = workspaceActionClient
     return await contactService.updateFieldsAndCustomFields(
       { workspaceId, id, accessScope },
       parsedInput,
+      "operatorEntered",
     )
   })

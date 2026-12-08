@@ -93,8 +93,10 @@ const contactFindByIdOrFail = vi.fn(() => {
   }
   return Promise.resolve(state.findOrFailResult ?? {})
 })
-const enqueueTagAppliedEvaluationsBulk = vi.fn(async () => undefined)
-const enqueueTagAppliedEvaluationsForInbox = vi.fn(async () => undefined)
+const recordRuleOccurrences = vi.fn(async (..._args: unknown[]) => [])
+const enqueuePendingConversionEvents = vi.fn(
+  async (..._args: unknown[]) => undefined,
+)
 const contactInvalidate = vi.fn(async () => undefined)
 
 vi.mock("../src/tag/sync.service", () => ({
@@ -103,10 +105,8 @@ vi.mock("../src/tag/sync.service", () => ({
 
 vi.mock("../src/ads-conversion/service", () => ({
   adsConversionService: {
-    enqueueTagAppliedEvaluationsBulk,
-    enqueueTagAppliedEvaluationsForInbox,
-    isEligibleChannel: (channel: string | null | undefined) =>
-      channel === "whatsapp",
+    recordRuleOccurrences,
+    enqueuePendingConversionEvents,
   },
 }))
 
@@ -269,7 +269,7 @@ describe("tagService.attachByNamesToContacts", () => {
   test("does NOT call enqueueAttach when all pairs already exist (empty RETURNING)", async () => {
     state.tagFindMany = [{ id: "tag-1" }]
     state.contactFindMany = [{ id: "c-1" }]
-    mockInsertBuilder.returning.mockResolvedValue([])
+    mockTxInsertBuilder.returning.mockResolvedValue([])
 
     await tagService.attachByNamesToContacts({
       workspaceId: "ws-1",
@@ -279,13 +279,17 @@ describe("tagService.attachByNamesToContacts", () => {
 
     expect(emitTagApplied).toHaveBeenCalledOnce()
     expect(enqueueAttach).not.toHaveBeenCalled()
-    expect(enqueueTagAppliedEvaluationsBulk).not.toHaveBeenCalled()
+    // Nothing was inserted, so there is no occurrence: re-applying sends nothing.
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
+      workspaceId: "ws-1",
+      subjects: [],
+    })
   })
 
   test("calls enqueueAttach for each newly inserted pair", async () => {
     state.tagFindMany = [{ id: "tag-1" }, { id: "tag-2" }]
     state.contactFindMany = [{ id: "c-1" }]
-    mockInsertBuilder.returning.mockResolvedValue([
+    mockTxInsertBuilder.returning.mockResolvedValue([
       { contactId: "c-1", tagId: "tag-1" },
       { contactId: "c-1", tagId: "tag-2" },
     ])
@@ -307,20 +311,28 @@ describe("tagService.attachByNamesToContacts", () => {
       contactId: "c-1",
       tagId: "tag-2",
     })
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledOnce()
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledWith({
+    // One occurrence per inserted link, stored in the insert's transaction.
+    expect(recordRuleOccurrences).toHaveBeenCalledOnce()
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
       workspaceId: "ws-1",
-      pairs: [
-        { contactId: "c-1", tagId: "tag-1" },
-        { contactId: "c-1", tagId: "tag-2" },
+      subjects: [
+        expect.objectContaining({
+          contactId: "c-1",
+          occurrence: { type: "tagApplied", tagId: "tag-1" },
+        }),
+        expect.objectContaining({
+          contactId: "c-1",
+          occurrence: { type: "tagApplied", tagId: "tag-2" },
+        }),
       ],
     })
+    expect(enqueuePendingConversionEvents).toHaveBeenCalledOnce()
   })
 
-  test("with a contactInbox on a WhatsApp-eligible channel: uses the precise per-inbox enqueue, not the bulk fan-out", async () => {
+  test("with a contactInbox: the occurrence credits that one chat", async () => {
     state.tagFindMany = [{ id: "tag-1" }]
     state.contactFindMany = [{ id: "c-1" }]
-    mockInsertBuilder.returning.mockResolvedValue([
+    mockTxInsertBuilder.returning.mockResolvedValue([
       { contactId: "c-1", tagId: "tag-1" },
     ])
 
@@ -331,21 +343,23 @@ describe("tagService.attachByNamesToContacts", () => {
       contactInbox: { id: "ci-1", inboxId: "inbox-1", channel: "whatsapp" },
     })
 
-    expect(enqueueTagAppliedEvaluationsForInbox).toHaveBeenCalledWith({
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
       workspaceId: "ws-1",
-      channel: "whatsapp",
-      inboxId: "inbox-1",
-      contactInboxId: "ci-1",
-      tagIds: ["tag-1"],
+      subjects: [
+        expect.objectContaining({
+          contactId: "c-1",
+          contactInboxId: "ci-1",
+          occurrence: { type: "tagApplied", tagId: "tag-1" },
+        }),
+      ],
     })
-    expect(enqueueTagAppliedEvaluationsBulk).not.toHaveBeenCalled()
     expect(emitTagApplied).toHaveBeenCalledWith("ws-1", "c-1", "tag-1", "ci-1")
   })
 
-  test("with a contactInbox on a non-eligible channel: skips both the per-inbox and bulk ads-conversion enqueue", async () => {
+  test("with a contactInbox on a channel without ads: the occurrence is still scoped to that chat (no fan-out to the contact's other chats)", async () => {
     state.tagFindMany = [{ id: "tag-1" }]
     state.contactFindMany = [{ id: "c-1" }]
-    mockInsertBuilder.returning.mockResolvedValue([
+    mockTxInsertBuilder.returning.mockResolvedValue([
       { contactId: "c-1", tagId: "tag-1" },
     ])
 
@@ -356,15 +370,17 @@ describe("tagService.attachByNamesToContacts", () => {
       contactInbox: { id: "ci-1", inboxId: "inbox-1", channel: "messenger" },
     })
 
-    expect(enqueueTagAppliedEvaluationsForInbox).not.toHaveBeenCalled()
-    expect(enqueueTagAppliedEvaluationsBulk).not.toHaveBeenCalled()
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
+      workspaceId: "ws-1",
+      subjects: [expect.objectContaining({ contactInboxId: "ci-1" })],
+    })
   })
 
   test("swallows emitTagApplied errors and continues to enqueueAttach", async () => {
     state.tagFindMany = [{ id: "tag-1" }]
     state.contactFindMany = [{ id: "c-1" }]
     emitTagApplied.mockRejectedValue(new Error("event bus down"))
-    mockInsertBuilder.returning.mockResolvedValue([
+    mockTxInsertBuilder.returning.mockResolvedValue([
       { contactId: "c-1", tagId: "tag-1" },
     ])
 
@@ -392,7 +408,7 @@ describe("tagService.attachByNamesToContacts", () => {
       .mockResolvedValueOnce(ids.slice(0, 200).map((id) => ({ id })))
       .mockResolvedValueOnce(ids.slice(200).map((id) => ({ id })))
 
-    mockInsertBuilder.returning.mockResolvedValue([])
+    mockTxInsertBuilder.returning.mockResolvedValue([])
 
     await tagService.attachByNamesToContacts({
       workspaceId: "ws-1",
@@ -426,7 +442,7 @@ describe("tagService.attachByNamesToContacts", () => {
   test("only enqueues attach for truly new pairs (mixed RETURNING)", async () => {
     state.tagFindMany = [{ id: "tag-1" }, { id: "tag-2" }]
     state.contactFindMany = [{ id: "c-1" }, { id: "c-2" }]
-    mockInsertBuilder.returning.mockResolvedValue([
+    mockTxInsertBuilder.returning.mockResolvedValue([
       { contactId: "c-1", tagId: "tag-2" },
       { contactId: "c-2", tagId: "tag-1" },
     ])
@@ -453,7 +469,7 @@ describe("tagService.attachByNamesToContacts", () => {
   test("calls invalidateCacheByTags with correct workspace cache keys", async () => {
     state.tagFindMany = [{ id: "tag-1" }]
     state.contactFindMany = [{ id: "c-1" }]
-    mockInsertBuilder.returning.mockResolvedValue([])
+    mockTxInsertBuilder.returning.mockResolvedValue([])
 
     await tagService.attachByNamesToContacts({
       workspaceId: "ws-42",
@@ -472,7 +488,7 @@ describe("tagService.attachByNamesToContacts", () => {
     state.tagFindMany = [{ id: "tag-1" }, { id: "tag-2" }]
     state.contactFindMany = [{ id: "c-1" }]
     // Empty RETURNING = both pairs already existed (ON CONFLICT DO NOTHING).
-    mockInsertBuilder.returning.mockResolvedValue([])
+    mockTxInsertBuilder.returning.mockResolvedValue([])
 
     await tagService.attachByNamesToContacts({
       workspaceId: "ws-1",
@@ -498,7 +514,7 @@ describe("tagService.attachByNamesToContacts", () => {
   test("emitFor 'newlyLinked': skips emitTagApplied entirely when every pair already existed", async () => {
     state.tagFindMany = [{ id: "tag-1" }]
     state.contactFindMany = [{ id: "c-1" }]
-    mockInsertBuilder.returning.mockResolvedValue([])
+    mockTxInsertBuilder.returning.mockResolvedValue([])
 
     await tagService.attachByNamesToContacts({
       workspaceId: "ws-1",
@@ -514,7 +530,7 @@ describe("tagService.attachByNamesToContacts", () => {
     state.tagFindMany = [{ id: "tag-1" }, { id: "tag-2" }]
     state.contactFindMany = [{ id: "c-1" }]
     // Only tag-2 is newly linked; tag-1 was already on the contact.
-    mockInsertBuilder.returning.mockResolvedValue([
+    mockTxInsertBuilder.returning.mockResolvedValue([
       { contactId: "c-1", tagId: "tag-2" },
     ])
 
@@ -775,7 +791,7 @@ function setChangedLinks({
   deleted?: string[]
 }) {
   mockTxInsertBuilder.returning.mockResolvedValue(
-    inserted.map((tagId) => ({ tagId })),
+    inserted.map((tagId) => ({ contactId: "c-1", tagId })),
   )
   state.removedPairs = deleted.map((tagId) => ({ contactId: "c-1", tagId }))
 }
@@ -855,12 +871,18 @@ describe("tagService.replaceContactTagsByNames", () => {
     })
     expect(emitTagApplied).toHaveBeenCalledTimes(2)
     expect(emitTagRemoved).not.toHaveBeenCalled()
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledOnce()
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledWith({
+    expect(recordRuleOccurrences).toHaveBeenCalledOnce()
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
       workspaceId: "ws-1",
-      pairs: [
-        { contactId: "c-1", tagId: "tag-1" },
-        { contactId: "c-1", tagId: "tag-2" },
+      subjects: [
+        expect.objectContaining({
+          contactId: "c-1",
+          occurrence: { type: "tagApplied", tagId: "tag-1" },
+        }),
+        expect.objectContaining({
+          contactId: "c-1",
+          occurrence: { type: "tagApplied", tagId: "tag-2" },
+        }),
       ],
     })
   })
@@ -905,10 +927,14 @@ describe("tagService.replaceContactTagsByNames", () => {
       contactId: "c-1",
       tagId: "tag-3",
     })
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledOnce()
-    expect(enqueueTagAppliedEvaluationsBulk).toHaveBeenCalledWith({
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
       workspaceId: "ws-1",
-      pairs: [{ contactId: "c-1", tagId: "tag-3" }],
+      subjects: [
+        expect.objectContaining({
+          contactId: "c-1",
+          occurrence: { type: "tagApplied", tagId: "tag-3" },
+        }),
+      ],
     })
     expect(enqueueDetach).toHaveBeenCalledOnce()
     expect(enqueueDetach).toHaveBeenCalledWith({
@@ -933,7 +959,10 @@ describe("tagService.replaceContactTagsByNames", () => {
     expect(enqueueDetach).not.toHaveBeenCalled()
     expect(emitTagApplied).not.toHaveBeenCalled()
     expect(emitTagRemoved).not.toHaveBeenCalled()
-    expect(enqueueTagAppliedEvaluationsBulk).not.toHaveBeenCalled()
+    expect(recordRuleOccurrences).toHaveBeenCalledWith(expect.anything(), {
+      workspaceId: "ws-1",
+      subjects: [],
+    })
   })
 
   test("swallows emitTagApplied errors and still calls enqueueAttach", async () => {

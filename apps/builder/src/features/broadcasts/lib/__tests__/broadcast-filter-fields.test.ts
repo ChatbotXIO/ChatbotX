@@ -119,3 +119,47 @@ describe("getBroadcastExcludedFilterFields", () => {
     ).toEqual([])
   })
 })
+
+describe("getBroadcastExcludedFilterFields phone-revealing channel ids", () => {
+  const withoutPhoneAccess = { canViewEmailAndPhone: false } as const
+
+  test.each([
+    ["omnichannel", { channel: channelTypes.enum.omnichannel }],
+    ["no channel", {}],
+    ["a channel", { channel: channelTypes.enum.messenger }],
+    [
+      "template messages",
+      {
+        channel: channelTypes.enum.whatsapp,
+        subaction: broadcastSubactions.enum.whatsappTemplateMessage,
+      },
+    ],
+    [
+      "the recent-interaction window",
+      {
+        channel: channelTypes.enum.whatsapp,
+        subaction: broadcastSubactions.enum.whatsappWithin24Hours,
+      },
+    ],
+  ])("excludes the WhatsApp ID without phone access for %s", (_label, scope) => {
+    expect(
+      getBroadcastExcludedFilterFields({ ...scope, ...withoutPhoneAccess }),
+    ).toContain(contactFilterFields.enum.whatsappId)
+    expect(getBroadcastExcludedFilterFields(scope)).not.toContain(
+      contactFilterFields.enum.whatsappId,
+    )
+  })
+
+  test("keeps the other channels' ids available without phone access", () => {
+    const excluded = getBroadcastExcludedFilterFields(withoutPhoneAccess)
+
+    for (const field of [
+      contactFilterFields.enum.whatsappBsuid,
+      contactFilterFields.enum.messengerPsid,
+      contactFilterFields.enum.instagramIgsid,
+      contactFilterFields.enum.contactId,
+    ]) {
+      expect(excluded).not.toContain(field)
+    }
+  })
+})

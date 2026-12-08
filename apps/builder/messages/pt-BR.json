@@ -161,7 +161,8 @@
     "editSchedule": "Editar agendamento"
   },
   "errors": {
-    "superAdminRequired": "Você precisa ser um superadministrador do espaço de trabalho para fazer isso."
+    "superAdminRequired": "Você precisa ser um superadministrador do espaço de trabalho para fazer isso.",
+    "permissionRequired": "Você não tem permissão para fazer isso."
   },
   "inboxTranslation": {
     "settings": {
@@ -723,6 +724,10 @@
       "title": "TikTok",
       "description": "Pode conter promoções e será enviada apenas para usuários que enviaram mensagens ao seu bot nas últimas 24 horas. As transmissões do TikTok aceitam apenas texto e imagens."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Pessoal",
+      "description": "Use este tipo de mensagem se quiser enviar uma transmissão para seus contatos do Zalo Pessoal."
+    },
     "flowType": {
       "flow": {
         "title": "Fluxo",
@@ -886,7 +891,9 @@
         "undo": "Desfazer",
         "error": "Este envio não pode mais ser alterado"
       }
-    }
+    },
+    "restrictedFilterNote": "Este público usa condições que você não tem permissão para ver, então não é possível salvá-lo ou enviá-lo. Peça a um administrador do espaço de trabalho para alterá-lo.",
+    "receiversUnavailable": "Contagem indisponível"
   },
   "commentAutomation": {
     "stats": {
@@ -1205,7 +1212,6 @@
     },
     "fieldGroups": {
       "opportunity": "Oportunidade",
-      "instagram": "Instagram",
       "analytics": "Análises",
       "facebookInstagramComment": "Comentário do Facebook/Instagram",
       "broadcastWhatsapp": "Transmissão (WhatsApp)",
@@ -1282,6 +1288,31 @@
         "has": "Tem",
         "hasNo": "Não tem"
       }
+    },
+    "moreValues": "+{count} mais",
+    "valueExample": "ex.: {example}",
+    "textList": {
+      "label": "Lista de IDs",
+      "placeholder": "Cole os IDs, um por linha ou separados por vírgulas",
+      "placeholderLines": "Cole os IDs, um por linha",
+      "count": "{count, plural, one {# ID} other {# IDs}}",
+      "duplicates": "{count, plural, one {# duplicado removido} other {# duplicados removidos}}",
+      "invalid": "{count, plural, one {# inválido} other {# inválidos}}",
+      "invalidValues": "Inválidos: {values}",
+      "overLimit": "IDs demais. O limite é {max} por condição; remova {extra} para salvar.",
+      "clearAll": "Limpar tudo"
+    },
+    "identifier": {
+      "negativeHint": "Contatos sem {field} também correspondem."
+    },
+    "exactMatch": {
+      "invalid": "{field} inválido.",
+      "variablesNotAllowed": "As variáveis só podem ser usadas em uma etapa Condição de um fluxo.",
+      "tooLong": "Muito longo. O limite é de {max} caracteres."
+    },
+    "restricted": {
+      "value": "Oculto",
+      "label": "Você não tem permissão para ver ou alterar esta condição."
     }
   },
   "fields": {
@@ -1318,6 +1349,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo Pessoal"
     },
     "telegram": {
       "label": "Telegram",
@@ -1686,10 +1720,10 @@
       "label": "ID do contato"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID por Página)",
+      "igsid": "IGSID (ID por Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID de usuário por empresa)",
       "zaloUserId": "ID de usuário do Zalo",
       "telegramChatId": "ID do chat do Telegram",
       "tiktokUserId": "ID de usuário do TikTok",
@@ -2168,6 +2202,14 @@
     "thisMonth": {
       "label": "Este mês"
     },
+    "timeDisplayFormat": {
+      "description": "Como os horários aparecem para os membros na Caixa de entrada.",
+      "label": "Formato de hora",
+      "options": {
+        "24-hour": "24 horas",
+        "12-hour": "12 horas"
+      }
+    },
     "timezone": {
       "description": "Este fuso horário é atribuído aos contatos quando o fuso horário deles é desconhecido.",
       "label": "Fuso horário"
@@ -2332,7 +2374,13 @@
       "onlyAssignedContacts": "Somente contatos atribuídos",
       "emailAndPhone": "E-mail e telefone",
       "broadcast": "Transmissão",
-      "ecommerce": "Comércio eletrônico"
+      "ecommerce": "Comércio eletrônico",
+      "triggers": "Gatilhos",
+      "webhooks": "Webhooks",
+      "conversions": "Conversions",
+      "triggersDescription": "Criar, editar e excluir gatilhos.",
+      "webhooksDescription": "Criar, editar e excluir webhooks.",
+      "conversionsDescription": "Enviar, importar e automatizar conversões. Membros com Análises podem visualizá-las."
     },
     "member": {
       "label": "Membro"
@@ -2595,6 +2643,7 @@
       "fileTooLarge": "O arquivo excede o limite de {size} MB.",
       "unsupportedFileType": "Este tipo de arquivo não é compatível.",
       "unableToReadHeaders": "Não foi possível ler os cabeçalhos da importação.",
+      "tooManyRows": "O arquivo tem mais de {rows} linhas.",
       "uploadError": "Não foi possível enviar o arquivo.",
       "histories": {
         "title": "Histórico de importações",
@@ -2996,7 +3045,8 @@
     },
     "tiktokPublishing": {
       "label": "Publicação no TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {
@@ -3106,6 +3156,10 @@
       "setMessengerUserPersistentMenu": "Definir menu persistente do usuário",
       "enableMessengerComposer": "Ativar caixa de texto do Messenger",
       "disableMessengerComposer": "Desativar caixa de texto do Messenger",
+      "voice": "Voz",
+      "voiceHangUp": "Desligar",
+      "voiceTransferCall": "Transferir chamada",
+      "voiceTransferCallHint": "A chamada é transferida para este número. Nada depois desta ação é falado na chamada.",
       "setMessengerPersona": "Definir persona",
       "updateMessengerContactData": "Atualizar dados do contato",
       "sendAudio": "Enviar áudio",
@@ -3178,7 +3232,10 @@
       "findPlacesNearMe": "Encontrar lugares perto de mim",
       "callPhoneNumber": "Ligar para um número de telefone",
       "copyText": "Copiar texto",
-      "sendChannelPost": "Enviar uma publicação"
+      "sendChannelPost": "Enviar uma publicação",
+      "zaloPersonal": "Zalo Pessoal",
+      "zaloPersonalFindUser": "Buscar/adicionar usuário do Zalo",
+      "zaloPersonalFriendRequest": "Enviar pedido de amizade no Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -3303,7 +3360,15 @@
     "dataWasSaved": "Dados salvos",
     "media": {
       "stepUnsupportedOnChannel": "Este canal não consegue enviar esse tipo de mídia — a etapa é ignorada lá. Remova-a ou mude o nó para um canal compatível.",
-      "buttonsSkippedOnChannel": "Este canal não consegue enviar botões junto com uma mensagem de mídia — eles são ignorados lá. Coloque-os em uma etapa de texto seguinte."
+      "buttonsSkippedOnChannel": "Este canal não consegue enviar botões junto com uma mensagem de mídia — eles são ignorados lá. Coloque-os em uma etapa de texto seguinte.",
+      "captionLabel": "Legenda",
+      "sendAsVoiceNote": "Enviar como mensagem de voz",
+      "sendAsVideoNote": "Enviar como mensagem de vídeo redonda",
+      "voiceNoteHint": "Use um arquivo OGG (Opus), MP3 ou M4A.",
+      "videoNoteHint": "Use um MP4 quadrado de até 1 minuto.",
+      "videoNoteCaptionHint": "Uma mensagem de vídeo redonda não tem legenda, então a legenda é enviada como uma mensagem separada logo depois.",
+      "voiceNote": "Mensagem de voz",
+      "videoNote": "Mensagem de vídeo redonda"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Editar botão",
@@ -3545,6 +3610,9 @@
         "inboxMismatch": "Esta publicação pertence a outra caixa de entrada"
       },
       "noMatch": "Nenhuma publicação corresponde à sua busca."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -3843,80 +3911,6 @@
         "cta": "Conectar conta do WhatsApp"
       }
     },
-    "conversionEvents": {
-      "title": "Eventos de conversão",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Gerenciar contas de anúncios",
-      "export": "Exportar",
-      "selectAll": "Selecionar tudo",
-      "whatsappAsset": "Ativo do WhatsApp",
-      "selectWhatsappAsset": "Selecionar ativo do WhatsApp",
-      "selectIntegration": "Integração",
-      "selectIntegrationPlaceholder": "Selecionar integração",
-      "noIntegrationsConnected": "Ainda não há integrações conectadas para este canal.",
-      "connectIntegration": "Conectar um canal",
-      "templates": "Modelos",
-      "selectTemplates": "Selecionar modelos",
-      "noTemplates": "Nenhum modelo aprovado encontrado.",
-      "existingRules": "Regras existentes",
-      "noRules": "Ainda não há regras de conversão para este ativo do WhatsApp.",
-      "noRulesGeneric": "Ainda não há regras de conversão para esta integração.",
-      "toggleRule": "Ativar ou desativar regra",
-      "deleteRule": "Excluir regra",
-      "qualifyingTemplateMessageSent": "A mensagem de modelo qualificadora é enviada",
-      "qualifyingFirstReply": "O contato envia sua primeira mensagem",
-      "qualifyingAnyReply": "O contato envia uma mensagem",
-      "when": "Quando",
-      "whenOptions": {
-        "templateSent": "A mensagem de modelo qualificadora é enviada",
-        "tagApplied": "O contato é marcado com uma tag",
-        "keywordMatched": "A mensagem do contato corresponde a uma regra de palavra-chave",
-        "contactReplied": "O contato envia uma mensagem"
-      },
-      "tags": "Tags",
-      "selectTags": "Selecionar tags",
-      "noTags": "Nenhuma tag encontrada.",
-      "untitledKeywordRule": "(regra de palavra-chave sem título)",
-      "keywordRules": "Regras de palavra-chave",
-      "selectKeywordRules": "Selecionar regras de palavra-chave",
-      "noKeywordRules": "Nenhuma regra de palavra-chave de entrada encontrada.",
-      "replyOptions": "Opções de resposta",
-      "firstReplyOnly": "Somente a primeira mensagem",
-      "dedupeNote": "No máximo 1 evento por dia por conversa por regra.",
-      "dealWon": "Negócio ganho",
-      "eventTypeLead": "Lead",
-      "eventTypePurchase": "Compra",
-      "messages": {
-        "ruleSaved": "Regra de conversão salva",
-        "ruleUpdated": "Regra de conversão atualizada",
-        "ruleDeleted": "Regra de conversão excluída"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Página 1",
-        "page2": "Página 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Rastrear leads qualificados",
-        "question": "Em que ponto da conversa você quer qualificar um contato como lead?",
-        "when": "Quando",
-        "then": "Então marcar lead CTWA como",
-        "thenGeneric": "Então marcar lead como"
-      },
-      "trackPurchases": {
-        "title": "Rastrear compras",
-        "question": "Qual modelo confirma uma compra?",
-        "when": "Quando",
-        "then": "Então",
-        "noValueNote": "Uma compra baseada em regra registra uma conversão de Compra sem um valor de pedido — ela conta para as compras, mas adiciona 0 à receita. O valor do pedido só é capturado pelos Eventos Automáticos da Meta.",
-        "questionGeneric": "Em que ponto da conversa você deseja registrar uma compra?"
-      }
-    },
     "analytics": {
       "title": "Análise de anúncios",
       "funnelOverview": "Visão geral do funil",
@@ -4003,6 +3997,27 @@
         "channel": "Canal"
       },
       "empty": "Ainda não há dados. Conecte uma conta de anúncios e comece a rastrear conversões."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Integração",
+      "templates": "Modelos",
+      "selectTemplates": "Selecionar modelos",
+      "noTemplates": "Nenhum modelo aprovado encontrado.",
+      "tags": "Tags",
+      "selectTags": "Selecionar tags",
+      "noTags": "Nenhuma tag encontrada.",
+      "keywordRules": "Regras de palavra-chave",
+      "selectKeywordRules": "Selecionar regras de palavra-chave",
+      "noKeywordRules": "Nenhuma regra de palavra-chave de entrada encontrada.",
+      "replyOptions": "Opções de resposta",
+      "firstReplyOnly": "Somente a primeira mensagem",
+      "dedupeNote": "No máximo 1 evento por dia por conversa por regra."
     }
   },
   "googleSheets": {
@@ -4497,6 +4512,56 @@
         "duplicate": "Seleção duplicada"
       },
       "progressLabel": "Progresso"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Insira o Account SID e o Auth Token do seu Twilio Console e escolha os números a conectar. Cada número vira sua própria caixa de entrada Voice.",
+      "loadNumbers": "Carregar números",
+      "numbersLabel": "Números de telefone",
+      "noNumbers": "Nenhum número de telefone encontrado nesta conta Twilio.",
+      "alreadyConnected": "Já conectado",
+      "notVoiceCapable": "Este número não pode receber chamadas.",
+      "inUseWarning": "Atualmente usado por {url}. Conectar substitui; desconectar restaura.",
+      "defaultReplyNote": "As chamadas executam seu fluxo de Resposta padrão (Configurações → Geral). Crie-o com o canal Voice.",
+      "authFailed": "O Twilio recusou o Account SID ou o Auth Token.",
+      "channelHidden": "Voice não está disponível para este workspace.",
+      "phoneNumber": "Número de telefone",
+      "done": "Concluído",
+      "status": {
+        "connected": "Conectado",
+        "duplicated": "Já conectado",
+        "failed": "Falhou"
+      },
+      "trunkNotSupported": "Este número é roteado por um SIP trunk. Desvincule-o do trunk no Twilio para conectá-lo.",
+      "reason": {
+        "notFound": "Número não encontrado nesta conta Twilio.",
+        "notVoiceCapable": "Este número não pode receber chamadas.",
+        "trunkAttached": "Roteado por um SIP trunk. Desvincule-o do trunk no Twilio primeiro.",
+        "duplicated": "Já conectado neste ou em outro workspace.",
+        "unknown": "Algo deu errado. Tente novamente."
+      },
+      "providerLabel": "Provedor",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Informe os números de telefone para os quais as pessoas ligam (os números do LiveHub roteados para o seu bot), no formato internacional. Cada número vira sua própria caixa de entrada Voice.",
+      "phoneNumbersLabel": "Números de telefone",
+      "addNumber": "Adicionar número",
+      "removeNumber": "Remover número",
+      "invalidPhoneNumber": "Use o formato internacional, por exemplo +15551234567.",
+      "botUrlLabel": "URL do bot",
+      "tokenLabel": "Token de segurança",
+      "tokenShownOnce": "Copie este token agora. Ele é exibido apenas uma vez e não pode ser lido novamente.",
+      "tokenPrefixInfo": "O token atual começa com {prefix}",
+      "tokenRegenerated": "Novo token gerado.",
+      "regenerateTitle": "Gerar o token novamente?",
+      "regenerateWarning": "O token atual deixa de funcionar imediatamente. Atualize-o no LiveHub ou as chamadas falharão.",
+      "endpointTitle": "Conexão do LiveHub",
+      "stepsTitle": "Configurar o LiveHub",
+      "liveHubStep1": "Abra Bot connections e escolha Add.",
+      "liveHubStep2": "Escolha \"AudioCodes Bot API\" e selecione o modo HTTP.",
+      "liveHubStep3": "Cole a URL do bot e o token de segurança acima.",
+      "liveHubStep4": "Direcione seus números para este bot. O DTMF não precisa de configuração."
     }
   },
   "workspace": {
@@ -4598,6 +4663,8 @@
     "changeHideState": "Alterar estado de ocultação",
     "commentHidden": "Este comentário foi ocultado",
     "commentMediaUnavailable": "Este comentário contém um GIF, figurinha ou imagem que não pode ser exibido",
+    "unsupportedContent": "Esta mensagem (como um GIF ou mensagem de voz) não pode ser exibida aqui. Abra o aplicativo para vê-la.",
+    "unsupportedContentPreview": "Enviou uma mensagem não suportada",
     "messageDeleted": "A mensagem foi excluída.",
     "sendFailed": "Falha ao enviar",
     "repliedToStory": "Respondeu ao seu story",
@@ -4764,6 +4831,7 @@
     },
     "savedReplyTextOrImageRequired": "Adicione texto ou pelo menos uma imagem",
     "imagesNotSupportedOnChannel": "{channel} não pode enviar imagens nesta conversa",
+    "voiceComposerDisabled": "Você não pode enviar mensagens em uma chamada telefônica.",
     "tooManyImagesOnChannel": "{channel} pode enviar no máximo {max} imagem(ns) nesta conversa",
     "savedReplyImagesRemoved": "As imagens que não podem ser enviadas aqui foram removidas",
     "onlyImagesAllowed": "Somente imagens podem ser adicionadas",
@@ -4793,7 +4861,10 @@
       "discard": "Descartar mensagens na fila",
       "dismiss": "Dispensar"
     },
-    "sendChannelPostPostRequired": "Escolha uma publicação para enviar."
+    "sendChannelPostPostRequired": "Escolha uma publicação para enviar.",
+    "mediaCaptionUnsupported": "Este canal não consegue enviar legenda com mídia. Remova a legenda ou aponte este nó para um canal que aceite legendas.",
+    "mediaCaptionTooLongForChannel": "A legenda é maior do que este canal permite. Encurte-a.",
+    "mediaNoteUnsupported": "Este canal não consegue enviar mensagens de voz nem mensagens de vídeo redondas. Desative a opção de nota."
   },
   "instagram": {
     "description": "Esta integração permite criar bots do Instagram.",
@@ -5835,6 +5906,141 @@
       "disabled": "Desativada"
     },
     "refreshPermissions": "Atualizar permissões"
+  },
+  "zaloPersonal": {
+    "connected": "Conta do Zalo conectada",
+    "renewed": "Login do Zalo renovado",
+    "reconnected": "Conta do Zalo reconectada",
+    "reconnect": "Reconectar",
+    "scanAgain": "Escanear o QR novamente",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Conectada",
+      "needsReauth": "Precisa reconectar",
+      "paused": "Pausada",
+      "disconnected": "Desconectada"
+    },
+    "lastError": {
+      "sessionExpired": "O Zalo não aceita mais este login (saiu ou expirou). Escaneie um novo código QR.",
+      "sessionReplaced": "O Zalo Web foi aberto em outro lugar e as mensagens pararam. Reconecte para continuar (esse Zalo Web será desconectado).",
+      "proxyUnreachable": "O proxy deste canal parou de funcionar e as mensagens pararam. Corrija o proxy para retomar."
+    },
+    "errors": {
+      "generic": "Algo deu errado. Tente novamente."
+    },
+    "qr": {
+      "title": "Conectar uma conta pessoal do Zalo",
+      "description": "Escaneie o código QR com o app do Zalo no seu celular.",
+      "imageAlt": "Código QR de login do Zalo",
+      "expiresIn": "O código expira em {seconds} s",
+      "step1": "Abra o app do Zalo no seu celular",
+      "step2": "Vá em Configurações e toque no leitor de QR",
+      "step3": "Escaneie este código e confirme o login",
+      "noteParallel": "Uma conta pode ficar conectada aqui, no app do Zalo no celular e no Zalo para computador ao mesmo tempo.",
+      "noteZaloWeb": "Enquanto estiver conectada, não abra o Zalo em um navegador (Zalo Web).",
+      "noteOtherBrowser": "Abrir o Zalo Web em outro navegador desconecta a conta aqui.",
+      "noteReconnect": "Se a conta desconectar ou as respostas pararem de chegar, escaneie um novo código QR.",
+      "noteRisk": "Esta é uma conexão não oficial. Enviar muitas mensagens ou escrever para desconhecidos pode fazer o Zalo restringir a conta.",
+      "newCode": "Criar um novo código QR",
+      "expired": "O código QR expirou. Crie um novo.",
+      "declined": "O login foi recusado no celular.",
+      "cancelled": "O login foi cancelado.",
+      "preparing": "Preparando o código QR…",
+      "scanned": "Escaneado. Confirme o login no seu celular.",
+      "scannedBy": "Escaneado por {name}. Confirme o login no celular.",
+      "errors": {
+        "channelDuplicated": "Esta conta do Zalo já está conectada a outro workspace.",
+        "channelLimitReached": "Seu plano não tem espaço para outro canal.",
+        "qrNotReady": "Não foi possível preparar o código QR. Tente novamente em alguns minutos.",
+        "unknown": "Não foi possível conectar a conta do Zalo. Tente novamente."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Busque um número de telefone no Zalo com uma conta pessoal do Zalo.",
+      "account": "Conta do Zalo",
+      "accountCurrent": "Conta desta conversa",
+      "phoneNumberHint": "Um número ou uma variável como '{{phone_number}}'.",
+      "ifFound": "Se um usuário for encontrado",
+      "addFriend": "Enviar pedido de amizade",
+      "friendMessage": "Mensagem do pedido de amizade",
+      "createContact": "Criar como contato",
+      "saveUserId": "Salvar o id do Zalo em",
+      "saveName": "Salvar o nome do Zalo em",
+      "saveAvatar": "Salvar o avatar em",
+      "findUserBranches": "Sucesso: um usuário do Zalo usa este número. Erro: ninguém usa, ou o Zalo recusou a busca.",
+      "friendRequestDescription": "Envie um pedido de amizade pela conta pessoal do Zalo desta conversa.",
+      "otherUser": "Outro cliente",
+      "zaloUserId": "Id de usuário do Zalo",
+      "zaloUserIdHint": "Um id de usuário do Zalo ou uma variável que contenha um."
+    },
+    "historySync": {
+      "open": "Mensagens antigas",
+      "title": "Sincronizar mensagens antigas",
+      "description": "Importa as conversas 1:1 do Zalo desta conta para a caixa de entrada, com os contatos e os horários originais.",
+      "noteWindow": "Volta até 90 dias. Conversas em grupo são ignoradas. Até onde volta depende do Zalo.",
+      "noteNoAutomation": "Mensagens antigas nunca iniciam fluxos, regras de palavras-chave, respostas de IA ou notificações, e mensagens existentes não são duplicadas.",
+      "noteListener": "Precisa do celular com esta conta do Zalo: você confirma a sincronização no app Zalo. Ela começa em até um minuto enquanto a conta está conectada.",
+      "aiReads": "Permitir que a IA leia as mensagens antigas",
+      "start": "Iniciar sincronização",
+      "startAgain": "Sincronizar novamente",
+      "stop": "Parar sincronização",
+      "close": "Fechar",
+      "started": "Sincronização de mensagens iniciada. Mantenha o app Zalo sempre aberto para manter a conexão",
+      "stopped": "Sincronização de mensagens antigas interrompida",
+      "counts": "{contacts} contatos e {messages} mensagens importados",
+      "status": {
+        "waiting": "Aguardando a conta conectar",
+        "confirmOnPhone": "Abra o app Zalo no celular e toque em “Sync now”",
+        "running": "Sincronizando, mantenha o app Zalo aberto",
+        "succeeded": "Concluído",
+        "partial": "Concluído, algumas conversas falharam",
+        "failed": "Falhou"
+      },
+      "phoneError": {
+        "rejected": "Você cancelou a sincronização.",
+        "busy": "O celular está ocupado com outra sincronização ou backup. Tente mais tarde.",
+        "lowStorage": "O celular está com pouco armazenamento.",
+        "loggedOut": "O Zalo está desconectado no celular.",
+        "timeout": "O celular não respondeu a tempo. Abra o app Zalo e tente de novo.",
+        "transfer": "O celular não conseguiu enviar as mensagens. Tente de novo."
+      }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Corrigir proxy",
+      "title": "Proxy desta conta do Zalo",
+      "description": "Tudo o que este canal faz no Zalo passa por este proxy: receber e enviar mensagens, sincronizar mensagens antigas, buscas e pedidos de amizade. Use um proxy no Vietnã.",
+      "current": "Proxy atual: {address}",
+      "none": "Sem proxy: este canal usa o endereço do servidor.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Sem proxy",
+      "urlLabel": "Endereço do proxy",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Testar",
+      "save": "Salvar",
+      "remove": "Remover proxy",
+      "removed": "Proxy removido",
+      "saved": "Proxy salvo",
+      "testOk": "O Zalo pode ser acessado por este proxy ({ms} ms).",
+      "testFirst": "Teste o proxy antes de salvar.",
+      "needsRescan": "O Zalo desconectou esta conta depois que o endereço mudou. Escaneie o código QR novamente.",
+      "reasons": {
+        "invalidUrl": "Endereço de proxy inválido. Use http://usuario:senha@IP:porta.",
+        "blocked": "Este endereço é privado ou interno e não pode ser usado.",
+        "unreachable": "Nada responde neste endereço. Verifique o IP e a porta.",
+        "authFailed": "Usuário ou senha incorretos.",
+        "rejected": "O proxy recusou a conexão com o Zalo.",
+        "zaloUnreachable": "O proxy não conseguiu acessar o Zalo.",
+        "timeout": "O proxy não respondeu a tempo."
+      }
+    },
+    "syncOffer": {
+      "title": "Sincronizar mensagens antigas?",
+      "description": "A sincronização copia para a caixa de entrada as conversas desta conta dos últimos 90 dias.",
+      "proxyNote": "O Zalo só permite isso por um proxy no Vietnã. Esse proxy passa a ser usado em todas as mensagens deste canal, não só na sincronização.",
+      "skip": "Pular",
+      "sync": "Sincronizar"
+    }
   },
   "telegram": {
     "description": "Esta integração permite criar bots do Telegram.",
@@ -7976,6 +8182,71 @@
     "unavailableTitle": "Cancelamento de inscrição indisponível.",
     "unavailableDescription": "Este espaço de trabalho não está mais disponível."
   },
+  "accountApiTokens": {
+    "title": "Tokens de API para todos os espaços",
+    "description": "Tokens da conta para agências e automações. Um token pode criar espaços e emitir links de conexão em todos os espaços que você possui.",
+    "hint": "Um token age como você nos espaços que você possui, limitado aos escopos escolhidos. Ele aparece uma única vez; guarde-o em local seguro.",
+    "createDialogTitle": "Criar token de API da conta",
+    "createDialogDescription": "Escolha exatamente o que este token pode fazer. Conceda acesso a dados, renomear e excluir apenas se precisar.",
+    "namePlaceholder": "ex.: Onboarding da agência",
+    "scopesLabel": "Escopos",
+    "lastUsed": "Último uso",
+    "never": "Nunca",
+    "empty": "Nenhum token de API da conta ainda.",
+    "featureName": "Token de API da conta",
+    "scopes": {
+      "provision": "Criar e listar espaços",
+      "connectLinks": "Gerenciar links de conexão",
+      "rename": "Renomear espaços",
+      "delete": "Excluir espaços",
+      "workspaceData": "Acessar dados do espaço (caixa de entrada, contatos, fluxos…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "Link de conexão",
+    "title": "Criar um link de conexão",
+    "description": "Envie este link ao dono de uma conta. Ele autoriza sem fazer login e a conta entra neste espaço.",
+    "providerLabel": "Tipo de conta",
+    "expiresLabel": "Link válido por",
+    "days": "{count, plural, one {# dia} other {# dias}}",
+    "create": "Criar link",
+    "linkLabel": "Link de conexão",
+    "shownOnce": "Mostrado uma única vez — copie agora. Expira em {date}.",
+    "copy": "Copiar link",
+    "done": "Concluído",
+    "viaFacebook": "{provider} (via Facebook)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "Conecte sua conta do {provider}",
+    "landingDescription": "Você foi convidado a conectar sua conta do {provider} a {workspace}. Você entrará com o {provider} e aprovará o acesso; não é preciso ter conta aqui.",
+    "resumeDescription": "Sua conexão com o {provider} já está em andamento. Continue de onde parou.",
+    "continueButton": "Continuar com o {provider}",
+    "startFailed": "Não foi possível iniciar a conexão. Tente de novo ou peça um novo link.",
+    "rateLimitedTitle": "Muitas tentativas",
+    "rateLimitedDescription": "Aguarde um momento e tente novamente.",
+    "doneTitle": "Conectado!",
+    "doneDescription": "Sua conta está conectada. Você pode fechar esta janela.",
+    "revokedTitle": "Este link foi cancelado",
+    "revokedDescription": "Quem enviou este link o cancelou. Peça um novo.",
+    "expiredTitle": "Este link expirou",
+    "expiredDescription": "Peça um novo link a quem o enviou.",
+    "invalidTitle": "Este link não é mais válido",
+    "invalidDescription": "O link é inválido ou já foi usado.",
+    "pickTitle": "Escolha sua conta do {provider}",
+    "pickDescription": "Escolha a conta que deseja conectar. Só uma conta pode ser conectada com este link.",
+    "processingTitle": "Finalizando…",
+    "processingDescription": "Esta página será atualizada automaticamente. Você pode fechá-la quando indicar que está conectado.",
+    "failedTitle": "Falha na conexão",
+    "failedDescription": "Algo deu errado ao conectar. Tente novamente.",
+    "scopeMissingTitle": "Faltam permissões",
+    "scopeMissingDescription": "Algumas permissões solicitadas não foram aprovadas. Tente novamente e aprove todas.",
+    "tryAgain": "Tentar novamente",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -8549,6 +8820,801 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Eventos de conversão",
+      "eventId": "ID do evento",
+      "eventName": "Evento",
+      "eventTime": "Hora do evento",
+      "psid": "PSID",
+      "phone": "Telefone",
+      "email": "E-mail",
+      "orderId": "ID do pedido",
+      "orderNumber": "Número do pedido da loja",
+      "value": "Valor",
+      "currency": "Moeda"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Adicionar destino",
+      "addEmpty": "Todos os destinos já estão conectados.",
+      "autoSendValue": "{enabled} de {total} ativas",
+      "chips": {
+        "all": "Todos"
+      },
+      "clearFilters": "Limpar filtros",
+      "columns": {
+        "adCustomers": "Clientes de anúncios (30 dias)",
+        "destination": "Destino",
+        "failed": "Falhas",
+        "lastSent": "Último envio",
+        "sent": "Enviados"
+      },
+      "empty": {
+        "cta": "Conectar um canal",
+        "description": "Conecte Messenger, Instagram ou WhatsApp para reportar conversões de anúncios.",
+        "title": "Nenhum destino ainda"
+      },
+      "filteredEmpty": "Nenhum destino corresponde a estes filtros",
+      "openGoogleSettings": "Abrir configurações do Google Ads",
+      "readyHelp": "\"Reportando\" significa que pelo menos um evento foi enviado nos últimos 30 dias.",
+      "search": "Buscar destinos",
+      "filterLabel": "Filtrar destinos por status",
+      "noRules": "Sem regras",
+      "actions": {
+        "menu": "Ações de {name}",
+        "edit": "Editar conexão",
+        "addRule": "Adicionar regra de envio",
+        "continueSetup": "Continuar a configuração"
+      },
+      "addRule": "Adicionar regra",
+      "suggestion": "Sugestão:"
+    },
+    "disabled": {
+      "expired": "Seu período de teste expirou. Faça upgrade para usar isto.",
+      "noPermission": "Você não tem permissão para fazer isso.",
+      "superAdminRequired": "Somente um administrador do workspace pode fazer isso.",
+      "limitedContacts": "Importar exige acesso a todos os contatos."
+    },
+    "disconnect": {
+      "description": "Interrompe todos os envios, inclusive o envio automático. Seu histórico, suas regras e o dataset da Meta são mantidos."
+    },
+    "drawer": {
+      "failed": "Falhas",
+      "lastSent": "Último evento enviado {when}",
+      "neverSent": "Nenhum evento enviado ainda",
+      "sent": "Enviados",
+      "stepStatus": {
+        "actionNeeded": "Requer ação",
+        "blocked": "Aguardando uma etapa anterior",
+        "done": "Concluído",
+        "waiting": "Aguardando",
+        "recommended": "Recomendado"
+      },
+      "technical": {
+        "customTitle": "Usar meu próprio ID de dataset e token",
+        "dataset": "ID do dataset",
+        "method": "Conectado com",
+        "methodChannelLogin": "O login próprio do canal",
+        "methodDedicatedToken": "Um token salvo para Conversions",
+        "lastEdited": "Última alteração",
+        "editorApi": "API",
+        "datasetSave": "Usar este dataset",
+        "datasetSaved": "Dataset atualizado.",
+        "datasetTitle": "Usar outro ID de dataset",
+        "datasetWarning": "Os próximos eventos serão entregues a este dataset.",
+        "title": "Detalhes técnicos",
+        "methodFacebookLogin": "Login do Facebook para Conversões",
+        "methodCustomDataset": "Seu próprio ID de conjunto de dados e token de acesso"
+      }
+    },
+    "error": {
+      "actionFailed": "Algo deu errado. Tente novamente.",
+      "loadFailed": "Não foi possível carregar."
+    },
+    "event": {
+      "custom": "Evento personalizado",
+      "googleConversion": "Conversão do Google Ads"
+    },
+    "fix": {
+      "addRule": "Adicionar uma regra",
+      "notifyAdmin": "Pedir a um admin",
+      "reconnect": "Reconectar",
+      "retryConnect": "Tentar novamente",
+      "sendTest": "Enviar um teste",
+      "turnOffTestMode": "Desativar modo de teste",
+      "viewEvents": "Ver erros"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Página do Messenger",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Indisponível para este tipo de login",
+      "connectFailed": "Falha na conexão",
+      "highFailureRate": "Muitos eventos estão falhando",
+      "neverTested": "Ainda não testado",
+      "noSendingSource": "Adicionar uma regra de envio",
+      "reconnect": "Reconexão necessária",
+      "testFailed": "O último teste falhou",
+      "testModeOn": "Modo de teste ativado",
+      "whatsappNotConfigured": "Ainda não disponível"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# cliente de anúncios esta semana} other {# clientes de anúncios esta semana}}"
+      },
+      "empty": {
+        "connect": "Conectar um destino",
+        "description": "Reporte as compras e os leads das suas conversas para que seus anúncios encontrem clientes parecidos.",
+        "title": "Reporte seus resultados à Meta"
+      },
+      "filters": {
+        "days": "{count} dias",
+        "destinationCount": "{count, plural, one {# destino} other {# destinos}}",
+        "destinationLimit": "Até {count} destinos.",
+        "platform": "Plataforma",
+        "platformAll": "Todas as plataformas",
+        "platformMeta": "Meta",
+        "range": "Período"
+      },
+      "results": {
+        "byEvent": "Por evento",
+        "bySource": "Por origem",
+        "daily": "Enviados e falhas por dia",
+        "failed": "Falhas",
+        "leads": "Leads",
+        "noEvents": "Nenhum evento neste período.",
+        "partial": "Faltam alguns números",
+        "purchases": "Compras",
+        "sent": "Enviados",
+        "title": "Resultados",
+        "value": "Valor",
+        "vsPrevious": "Comparado ao período anterior"
+      },
+      "strip": {
+        "summary": "{ready} de {total} destinos reportando",
+        "title": "Status dos destinos"
+      },
+      "viewAll": "Ver todos ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# cliente de anúncios} other {# clientes de anúncios}}",
+        "description": "Têm clientes de anúncios, mas ainda não estão conectados.",
+        "title": "Vale conectar",
+        "viewAll": "Ver todos"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "A última tentativa de conexão falhou. Tente novamente.",
+      "highFailureRate": "Muitos eventos falharam nas últimas 24 horas.",
+      "reconnect": "A permissão da Meta expirou. Reconecte para continuar enviando.",
+      "testFailed": "O último envio de teste falhou.",
+      "testModeOn": "O modo de teste está ativado. A Meta ainda usa esses eventos. Desative-o após o teste."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "e-mail",
+        "phone": "número de telefone"
+      },
+      "orderStatus": {
+        "newOrder": "novo",
+        "orderAccepted": "aceito",
+        "orderCancelled": "cancelado",
+        "orderConcluded": "concluído",
+        "orderPaid": "pago",
+        "orderRefunded": "reembolsado",
+        "orderShipped": "enviado",
+        "orderUnpaid": "não pago"
+      },
+      "sentence": "Quando {when} → enviar {event}",
+      "valueOrderTotal": "total do pedido",
+      "when": {
+        "anyReply": "o cliente enviar uma mensagem",
+        "contactInfo": "o cliente informar seu {fields}",
+        "firstReply": "o cliente enviar sua primeira mensagem",
+        "orderStatus": "um pedido ficar {statuses}",
+        "tagApplied": "um contato recebe uma tag",
+        "keywordMatched": "a mensagem de um contato corresponde a uma regra de palavra-chave",
+        "templateSent": "uma mensagem de modelo é enviada"
+      },
+      "saved": "Regra salva",
+      "warnings": "Salvo. {count, plural, one {# outra regra ou gatilho reporta} other {# outras regras ou gatilhos reportam}} o mesmo evento, então as conversões podem ser enviadas duas vezes.",
+      "dialog": {
+        "createTitle": "Adicionar regra de envio automático",
+        "editTitle": "Editar regra de envio automático",
+        "done": "Concluir"
+      },
+      "errors": {
+        "conflict": "Outra pessoa alterou esta regra. Recarregue a página e tente novamente.",
+        "invalidRule": "Esta regra não é válida. Verifique o gatilho e o valor.",
+        "frequencyNotSupported": "A frequência só vale para regras com etiqueta, palavra-chave, resposta ou modelo."
+      },
+      "apply": {
+        "label": "Aplicar a",
+        "chooseDestinations": "Escolher destinos",
+        "selected": "{count} de {max} selecionados",
+        "review": "Revisar",
+        "confirm": "{rules, plural, one {Criar # regra para # destino} other {Criar # regras para # destinos}}",
+        "willCreate": "Vai receber esta regra",
+        "created": "Regra criada",
+        "skipped": "Já tem uma regra equivalente: ignorado",
+        "rejectedTitle": "Não pode ser aplicada",
+        "rejected": {
+          "destinationNotFound": "Este destino não existe mais.",
+          "destinationNotConnected": "Este destino não está conectado.",
+          "templateNotInDestination": "Um modelo desta regra pertence a outro destino.",
+          "invalidRule": "Esta regra não pode ser usada aqui.",
+          "currencyRequired": "Escolha uma moeda para o valor fixo.",
+          "currencyNotAllowed": "Remova a moeda; o total usa a moeda do pedido.",
+          "other": "Algo deu errado. Tente este destino novamente."
+        }
+      },
+      "form": {
+        "when": "Quando",
+        "whenOptions": {
+          "orderStatus": "Um pedido muda de status",
+          "contactInfo": "O cliente informa dados de contato",
+          "tagApplied": "Uma etiqueta é adicionada",
+          "keywordMatched": "Uma palavra-chave corresponde",
+          "contactReplied": "O cliente responde",
+          "templateSent": "Uma mensagem de modelo é enviada"
+        },
+        "orderStatuses": "Pedido fica",
+        "contactFields": "O cliente informa seu",
+        "event": "Enviar este evento",
+        "valueSource": {
+          "label": "Valor",
+          "none": "Sem valor",
+          "orderTotal": "Total do pedido",
+          "fixed": "Um valor fixo"
+        },
+        "fixedValue": "Valor",
+        "currencyPlaceholder": "Escolha uma moeda",
+        "frequency": {
+          "label": "Com que frequência",
+          "oncePerDay": "Uma vez por dia por cliente",
+          "everyOccurrence": "Toda vez que acontecer"
+        },
+        "fixedValueInvalid": "Digite um valor válido, como 19.99."
+      },
+      "test": {
+        "title": "Enviar um teste",
+        "pickContact": "Escolha o cliente a que o exemplo se refere."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Novo pedido"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Fluxo",
+      "manual": "Manual",
+      "offline": "Na loja",
+      "platformAutomatic": "Automático da Meta",
+      "trigger": "Gatilho"
+    },
+    "status": {
+      "needsAttention": "Precisa de atenção",
+      "notConnected": "Não conectado",
+      "ready": "Reportando",
+      "setupNotFinished": "Configuração incompleta",
+      "unavailable": "Indisponível",
+      "waiting": "Aguardando o primeiro evento"
+    },
+    "tabs": {
+      "destinations": "Destinos",
+      "overview": "Visão geral",
+      "events": "Eventos",
+      "sources": "Origens"
+    },
+    "testMode": {
+      "turnedOff": "O modo de teste está desativado."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Termine de conectar primeiro.",
+      "connect": {
+        "connected": "Conectado.",
+        "notConfigured": "Peça ao administrador da sua plataforma para configurar as conversões do WhatsApp.",
+        "unsupported": "Contas conectadas com login do Instagram não podem enviar conversões. Conecte pelo Facebook."
+      },
+      "description": "Configure este destino passo a passo.",
+      "live": {
+        "on": "Ao vivo: os eventos contam na Meta.",
+        "testModeOn": "O modo de teste está ativado. A Meta ainda usa esses eventos. Desative-o após o teste."
+      },
+      "receiving": {
+        "done": "A Meta está recebendo eventos. Último: {when}.",
+        "explain": "Os eventos aparecem quando um cliente corresponde a uma regra ou fluxo.",
+        "waiting": "Aguardando o primeiro evento"
+      },
+      "rules": {
+        "applied": "Regra adicionada.",
+        "apply": "Aplicar a este destino",
+        "applyAll": "Aplicar todas",
+        "flowNote": "Um fluxo com uma etapa da Meta conta após a primeira execução.",
+        "none": "Nenhuma regra ainda.",
+        "off": "Desativada",
+        "on": "Ativada",
+        "others": "Regras que seus outros destinos usam",
+        "starter": "Regras sugeridas",
+        "usedBy": "{count, plural, one {Usada por # destino} other {Usada por # destinos}}",
+        "yours": "Regras deste destino"
+      },
+      "steps": {
+        "live": "Entrar ao vivo",
+        "receiving": "Primeiro evento",
+        "testSend": "Teste",
+        "whenToSend": "Quando enviar"
+      },
+      "test": {
+        "changeContact": "Alterar",
+        "codeLabel": "Código de teste",
+        "customerPlaceholder": "Escolha um cliente",
+        "description": "Envia à Meta um evento real deste cliente. Ele também aparece em Eventos de teste.",
+        "errors": {
+          "contactNoConversation": "A Meta não consegue associar o chat deste cliente. Escolha outro cliente.",
+          "contactNotFound": "Esse cliente não foi encontrado.",
+          "failed": "Não foi possível enviar o evento de teste. Tente novamente.",
+          "sampleCustomerRequired": "Escolha o cliente para testar.",
+          "testEventCodeInvalid": "Use o código de teste que o Gerenciador de Eventos mostra em Eventos de teste."
+        },
+        "getCode": "Obter o código no Gerenciador de Eventos",
+        "noContactAccess": "Você não tem acesso aos contatos. Peça a alguém que tenha.",
+        "send": "Enviar teste",
+        "sent": "Teste enviado. Confira o Gerenciador de Eventos → Eventos de teste.",
+        "channelHint": {
+          "messaging": "Use o código do canal Messaging.",
+          "offline": "Use o código do canal Offline.",
+          "either": "Use o código Messaging para clientes do chat e o código Offline para vendas na loja."
+        },
+        "needCustomer": "Escolha um cliente para enviar o teste.",
+        "needCode": "Digite o código de teste para enviar o teste."
+      },
+      "title": "Configurar destino"
+    },
+    "bulk": {
+      "barLabel": "Conexão em massa",
+      "selected": "{count, plural, one {# destino selecionado} other {# destinos selecionados}}",
+      "split": "Messenger e Instagram se conectam separadamente. Conecte estes primeiro.",
+      "select": "Selecionar {name}",
+      "columnLabel": "Selecionar para conectar juntos",
+      "connectMessenger": "{count, plural, one {Conectar # Página do Messenger} other {Conectar # Páginas do Messenger}}",
+      "connectInstagram": "{count, plural, one {Conectar # conta do Instagram} other {Conectar # contas do Instagram}}",
+      "result": {
+        "title": "Resultado da conexão em massa",
+        "allConnected": "{count, plural, one {# destino conectado} other {# destinos conectados}}",
+        "summary": "{connected} conectados · {failed, plural, one {# precisa de atenção} other {# precisam de atenção}}",
+        "failedHelp": "Tente novamente cada destino com falha separadamente.",
+        "showFailed": "Mostrar",
+        "dismiss": "Dispensar",
+        "applyPrompt": "Copiar {rules, plural, one {# regra} other {# regras}} dos seus outros destinos para {destinations, plural, one {# destino novo} other {# destinos novos}}?",
+        "preview": "Ver as regras",
+        "applyNote": "Regras que um destino já tem são ignoradas.",
+        "apply": "{count, plural, one {Aplicar a # destino} other {Aplicar a # destinos}}",
+        "applied": "{count, plural, one {# regra criada} other {# regras criadas}}",
+        "applyFailed": "{count, plural, one {# destino não aceitou todas as regras} other {# destinos não aceitaram todas as regras}}"
+      }
+    },
+    "connect": {
+      "what": "Reporte à Meta as compras e os leads destas conversas. Seu histórico e suas regras são mantidos."
+    },
+    "events": {
+      "sendEvent": "Enviar evento",
+      "viewAll": "Ver eventos",
+      "search": "Buscar cliente, telefone, e-mail ou número do pedido",
+      "searchRefused": "Digite mais do nome, e-mail ou telefone do cliente, ou um número de pedido completo.",
+      "test": "Teste",
+      "inStoreCustomer": "Cliente na loja",
+      "customerRemoved": "Cliente removido",
+      "destinationRemoved": "Destino removido",
+      "matchedChat": "Identificado pelo chat",
+      "matchedInStore": "Venda na loja ou por telefone",
+      "filteredEmpty": "Nenhum evento corresponde a estes filtros.",
+      "empty": {
+        "title": "Ainda não há eventos"
+      },
+      "filters": {
+        "title": "Filtros",
+        "sourceAll": "Todas as origens",
+        "eventAll": "Todos os eventos",
+        "statusAll": "Todos os status",
+        "importChip": "Uma importação",
+        "removeChip": "Remover filtro: {name}",
+        "ruleChip": "Uma regra de Envio automático"
+      },
+      "columns": {
+        "event": "Evento",
+        "customer": "Cliente",
+        "destination": "Destino",
+        "source": "Origem",
+        "status": "Status",
+        "time": "Hora"
+      },
+      "status": {
+        "queued": "Enviando",
+        "sent": "Enviado",
+        "failed": "Falhou",
+        "skipped": "Ignorado"
+      },
+      "googleStatus": {
+        "queued": "Aguardando envio",
+        "processing": "O Google está processando",
+        "sent": "Recebido pelo Google",
+        "failed": "O Google não aceitou"
+      },
+      "failure": {
+        "notConnected": "O destino não está conectado, então nada foi enviado. Conecte-o de novo.",
+        "noClickId": "Sem clique em anúncio nem dados de contato para identificar este cliente, então nada foi enviado.",
+        "outcomeUnknown": "A Meta não respondeu a tempo e pode já ter recebido. Confira o Gerenciador de Eventos antes de enviar de novo.",
+        "expired": "Antigo demais: a plataforma só aceita eventos recentes.",
+        "deliveryFailed": "A plataforma não aceitou o evento. Tente de novo ou confira o destino.",
+        "regionNotAllowed": "Este cliente está em uma região para a qual o evento não pode ser enviado.",
+        "noAccount": "Não há conta do Google Ads configurada para recebê-lo."
+      },
+      "actions": {
+        "retried": "Tentando de novo…",
+        "resend": "Enviar como novo evento",
+        "resendConfirm": "Enviar como novo evento",
+        "resendWarning": "A Meta pode contar mais uma conversão. Use só se o cliente realmente fez isso de novo.",
+        "resent": "Um novo evento foi colocado na fila.",
+        "refusals": {
+          "notFound": "Este evento não existe mais.",
+          "notRetryable": "Este evento não pode ser tentado novamente agora. Atualize a página e tente de novo.",
+          "orderEventSentAgain": "Um evento mais recente já reportou este pedido.",
+          "resentAsCopy": "Já reenviado como novo evento. Abra-o pela linha do tempo.",
+          "stillSending": "Este evento ainda está sendo enviado.",
+          "testEvent": "Um evento de teste não pode ser enviado de novo.",
+          "tooOld": "A Meta não aceita mais um evento tão antigo.",
+          "contactNotAccessible": "Você não tem acesso a este cliente. Peça a um administrador do workspace.",
+          "assignedContactsOnly": "Membros limitados aos contatos atribuídos a eles não podem reenviar eventos da loja física."
+        }
+      },
+      "detail": {
+        "receivedMeta": "O que a Meta recebeu",
+        "receivedGoogle": "O que o Google recebeu",
+        "value": "Valor",
+        "order": "Pedido",
+        "openOrder": "Ver pedido",
+        "happened": "Aconteceu",
+        "matchedAs": "Associado por",
+        "name": "Nome",
+        "origin": "De onde veio",
+        "from": "Detalhes",
+        "openFlow": "Abrir fluxo",
+        "destination": "Destino",
+        "timeline": {
+          "title": "Linha do tempo",
+          "created": "Evento criado",
+          "attempts": "{count, plural, one {# tentativa} other {# tentativas}}",
+          "resentFrom": "Enviado de novo a partir de um evento anterior",
+          "resentAs": "Enviado de novo como {id}"
+        },
+        "technical": {
+          "eventName": "Nome do evento na Meta",
+          "eventId": "ID do evento",
+          "destinationKey": "Chave do destino",
+          "attempts": "Tentativas",
+          "errorCode": "Erro armazenado"
+        },
+        "testNotice": "Envio de teste: fora destes totais, mas a Meta ainda pode usá-lo.",
+        "checkTestMode": "Conferir o modo de teste",
+        "importRow": "Linha {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Produtos",
+        "matchedByChat": "Chat",
+        "matchedByInStore": "Telefone ou e-mail"
+      }
+    },
+    "send": {
+      "stepOf": "Etapa {step} de {total}: {name}",
+      "steps": {
+        "customer": "Cliente e destino",
+        "what": "O que aconteceu",
+        "review": "Revisar e enviar"
+      },
+      "close": "Fechar",
+      "customer": {
+        "kind": "Tipo de cliente",
+        "chat": "Cliente do chat",
+        "destination": "Destino",
+        "phone": "Telefone",
+        "email": "E-mail",
+        "hashed": "Digite um telefone ou e-mail. Ambos passam por hash antes do envio.",
+        "noConversation": "Este cliente ainda não tem conversa.",
+        "otherDestination": "Este cliente conversa com outro destino.",
+        "notConnected": "Este destino não está conectado e ainda não pode enviar eventos.",
+        "loadFailed": "Não foi possível carregar a conversa deste cliente.",
+        "destinationPlaceholder": "Escolha o destino",
+        "destinationReady": "Conectado e pronto para enviar",
+        "phoneInvalid": "Digite um número de telefone válido com o código do país, por ex. +14155550123.",
+        "emailInvalid": "Digite um endereço de e-mail válido."
+      },
+      "what": {
+        "other": "Outro",
+        "customName": "Nome do evento",
+        "pickOrder": "Escolher um pedido do cliente",
+        "fromOrder": "O valor e os produtos vêm do pedido nº {number}.",
+        "currency": "Moeda",
+        "leadIdentifier": "Digite um telefone ou e-mail para a Meta associar o lead.",
+        "when": "Quando aconteceu",
+        "whenHelp": "Vazio significa agora. Até {days} dias atrás.",
+        "chatWindow": "Vazio significa agora, ou o horário do status do pedido. Até {days} dias atrás.",
+        "moreDetails": "Mais detalhes para a Meta",
+        "actionSource": "A Meta vai receber isto como: {source}.",
+        "orderNumber": "Número do pedido (opcional)",
+        "orderNumberHelp": "Preenche o valor e os produtos com um dos seus pedidos.",
+        "ordersFailed": "Não foi possível carregar os pedidos do cliente.",
+        "currencyPlaceholder": "Escolha a moeda"
+      },
+      "review": {
+        "destination": "Destino",
+        "when": "Quando",
+        "checking": "Verificando se pode ser enviado…",
+        "ready": "Pronto para enviar.",
+        "notReady": "Isto ainda não pode ser enviado:",
+        "checkAgain": "Verificar de novo",
+        "testCode": "Código de teste (do Gerenciador de Eventos da Meta)",
+        "sendTest": "Enviar teste",
+        "whenNow": "Agora",
+        "whenFromOrder": "Quando o pedido chegou a este status"
+      },
+      "result": {
+        "sent": "Enviado para a Meta.",
+        "testSent": "Teste enviado. Procure em Eventos de teste no Gerenciador de Eventos.",
+        "replayed": "Já enviado. Nada novo foi enviado.",
+        "alreadySent": "O evento deste pedido já foi enviado aqui. Nada novo foi enviado.",
+        "queued": "Na fila. Será enviado à Meta em instantes.",
+        "viewEvent": "Ver evento"
+      },
+      "refusals": {
+        "channelUnsupported": "Este destino não pode enviar eventos para este tipo de cliente.",
+        "currencyInvalid": "Escolha uma moeda válida.",
+        "destinationChanged": "A conversa mais recente deste cliente agora está em outro destino. Feche isto e comece de novo.",
+        "eventInFuture": "O horário não pode estar no futuro.",
+        "eventTooOld": "A Meta não aceita mais um evento tão antigo. Escolha um horário mais recente.",
+        "identifierInvalid": "O telefone ou o e-mail não é válido.",
+        "orderNotFound": "Esse pedido não foi encontrado.",
+        "rateLimited": "Envios demais em pouco tempo. Aguarde um momento e tente de novo.",
+        "testEventFailed": "A Meta não aceitou o evento de teste. Confira o código de teste e tente de novo.",
+        "valueInvalid": "Informe um valor maior que zero.",
+        "orderNumberNotAllowed": "Você não tem acesso aos pedidos. Informe o valor você mesmo.",
+        "noClickId": "Não é possível enviar: este cliente não veio de um anúncio e não tem telefone nem e-mail para associar."
+      }
+    },
+    "sources": {
+      "imports": "Importações",
+      "other": "Manual, fluxos e gatilhos",
+      "settings": "Configurações"
+    },
+    "autoSend": {
+      "title": "Envio automático",
+      "eligibility": "Só envia para clientes que vieram de um anúncio da Meta.",
+      "allDestinations": "Todos os destinos",
+      "filterLabel": "Mostrar regras de",
+      "filteredEmpty": "Este destino ainda não tem regras",
+      "empty": {
+        "title": "Nenhuma regra de envio automático ainda",
+        "description": "Por exemplo, enviar um Purchase quando um pedido é pago."
+      },
+      "toggle": "Regra ativada ou desativada",
+      "menu": "Ações da regra",
+      "edit": "Editar regra",
+      "test": "Enviar teste",
+      "deleteTitle": "Excluir esta regra?",
+      "deleteWarning": "Os eventos enviados são mantidos. Esta ação não pode ser desfeita.",
+      "deleted": "Regra excluída",
+      "statsTitle": "Resultados da regra",
+      "sent": "{count, plural, one {# enviado} other {# enviados}} em 30 dias",
+      "skipped": "{count, plural, one {# ignorado} other {# ignorados}}",
+      "skippedWithReason": "{count} ignorados: {reason}",
+      "failed": "{count} com falha",
+      "lastSent": "Último envio {when}",
+      "neverSent": "Nada enviado em 30 dias",
+      "editedBy": "Última edição por {name}",
+      "editedByApi": "Última edição pela API",
+      "editedByUnknown": "Última edição por —"
+    },
+    "imports": {
+      "description": "Importe vendas ou leads passados, um evento por linha.",
+      "new": "Nova importação",
+      "details": "Detalhes",
+      "page": "Página {page} de {total}",
+      "progress": "{processed} / {total} linhas",
+      "started": "Importação iniciada.",
+      "start": "Iniciar importação",
+      "previewButton": "Pré-visualizar",
+      "empty": {
+        "title": "Nenhuma importação ainda",
+        "description": "Você verá uma prévia antes de enviar qualquer coisa."
+      },
+      "steps": {
+        "file": "Arquivo",
+        "map": "Colunas",
+        "preview": "Prévia"
+      },
+      "blockers": {
+        "destinationBusy": "Uma importação para este destino ainda está em andamento. Aguarde terminar ou interrompa-a.",
+        "workspaceBusy": "Já há três importações em andamento. Aguarde uma terminar ou interrompa uma."
+      },
+      "status": {
+        "pending": "Aguardando",
+        "processing": "Em andamento",
+        "completed": "Concluída",
+        "failed": "Falhou",
+        "cancelled": "Interrompida"
+      },
+      "file": {
+        "destination": "Enviar os eventos para",
+        "title": "Seu arquivo",
+        "change": "Usar outro arquivo",
+        "uploadFailed": "Não foi possível enviar o arquivo. Tente novamente.",
+        "limit": "{format}: até {rows} linhas e {size} MB",
+        "tooManyRows": "O arquivo tem mais de {rows} linhas."
+      },
+      "fields": {
+        "eventTime": "Quando aconteceu",
+        "eventName": "Evento",
+        "phone": "Número de telefone",
+        "email": "E-mail",
+        "psid": "ID do cliente no canal",
+        "value": "Valor",
+        "orderNumber": "Número do pedido na loja",
+        "orderId": "Seu ID do pedido",
+        "eventId": "ID do evento"
+      },
+      "fieldHints": {
+        "eventName": "Por exemplo, purchase ou lead.",
+        "customer": "Telefone, e-mail ou ID do cliente: pelo menos um.",
+        "psid": "Corresponde a clientes que conversaram com este destino.",
+        "currency": "Deixe vazio para usar a moeda da loja.",
+        "orderNumber": "Opcional. Preenche o valor, os produtos e a hora desse pedido.",
+        "orderId": "Opcional. Qualquer ID seu para o pedido.",
+        "eventId": "Opcional. Permite enviar o mesmo arquivo de novo sem duplicar o envio."
+      },
+      "map": {
+        "description": "Associe suas colunas. As reconhecidas já estão escolhidas.",
+        "noColumn": "Não está no meu arquivo",
+        "defaultEvent": "Evento para todas as linhas",
+        "defaultCurrency": "Moeda para linhas sem moeda",
+        "storeCurrency": "Moeda da loja",
+        "allowDuplicates": "Enviar linhas sem ID do evento nem ID do pedido",
+        "allowDuplicatesHint": "Enviar o mesmo arquivo de novo faria essas linhas serem enviadas duas vezes.",
+        "timezone": "Horários sem fuso horário são lidos no fuso horário do seu workspace.",
+        "issues": {
+          "customer": "Escolha uma coluna com o telefone, o e-mail ou o ID do cliente.",
+          "time": "Escolha uma coluna com o horário, ou um número de pedido da loja.",
+          "event": "Escolha uma coluna de evento ou digite um evento para todas as linhas."
+        },
+        "chooseEvent": "Escolha um evento"
+      },
+      "preview": {
+        "title": "Prévia",
+        "badge": "Prévia",
+        "checking": "Verificando seu arquivo...",
+        "failed": "Não foi possível concluir a prévia.",
+        "summary": "{total} linhas lidas. {sent} seriam enviadas.",
+        "nothingSent": "Só prévia: nada foi enviado.",
+        "nothingToSend": "Nenhuma linha deste arquivo pode ser enviada."
+      },
+      "reasons": {
+        "matched": "Enviada a um cliente do chat",
+        "offline": "Enviada como venda na loja",
+        "duplicate": "Já enviada",
+        "expired": "Antiga demais para a Meta",
+        "identityNotFound": "Nenhum cliente correspondente",
+        "orderNotFound": "Número do pedido não encontrado",
+        "invalid": "Linha inválida",
+        "wouldMatch": "Seria enviado a um cliente do chat",
+        "wouldOffline": "Seria enviado como venda na loja"
+      },
+      "errors": {
+        "title": "{count, plural, one {Primeiras # linhas que não puderam ser usadas} other {Primeiras # linhas que não puderam ser usadas}}",
+        "row": "Linha {row}",
+        "file": "Arquivo",
+        "titlePartial": "Primeiras {shown} de {total} linhas que não puderam ser usadas"
+      },
+      "detail": {
+        "byReason": "Resultado por linha",
+        "inStoreNote": "Telefones e e-mails sem cliente do chat correspondente contam como vendas na loja.",
+        "downloadErrors": "Baixar estas linhas ({count})",
+        "viewEvents": "Ver eventos importados",
+        "errorsLimited": "O arquivo lista as primeiras {shown} de {total} linhas que não puderam ser usadas."
+      },
+      "stop": {
+        "stopping": "Interrompendo...",
+        "title": "Interromper esta importação?",
+        "warning": "As linhas já enviadas continuam enviadas; as restantes não serão processadas.",
+        "confirm": "Interromper importação",
+        "done": "A importação será interrompida.",
+        "previewDone": "A prévia será interrompida."
+      },
+      "outcome": {
+        "sent": "{count} enviados",
+        "wouldSend": "{count} seriam enviados",
+        "skipped": "{count} ignorados",
+        "failed": "{count} com falha",
+        "wouldSkip": "{count} seriam ignoradas",
+        "wouldFail": "{count} falhariam"
+      },
+      "sample": {
+        "title": "Testar com uma linha",
+        "button": "Enviar linha de teste",
+        "sent": "A linha {row} foi enviada para Eventos de teste como {event} ({matched}).",
+        "rowRefused": "Nenhuma das {scanned} primeiras linhas pode ser enviada. Linha {row}: {reason}",
+        "matchedChat": "um cliente do chat",
+        "matchedInStore": "uma venda na loja",
+        "refusals": {
+          "fileNotFound": "Arquivo não encontrado. Envie-o novamente.",
+          "fileTypeInvalid": "Este arquivo não é um arquivo de importação válido.",
+          "fileHasNoRows": "O arquivo não tem linha de dados para testar.",
+          "sampleRowNotFound": "O arquivo não tem essa linha para testar.",
+          "columnMapInvalid": "Escolha primeiro as colunas de cliente, hora e evento.",
+          "timezoneInvalid": "O fuso horário não é válido.",
+          "sampleRowRefused": "Nenhuma das {scanned} primeiras linhas pode ser enviada."
+        }
+      },
+      "failures": {
+        "noDestination": "A importação não tem destino.",
+        "destinationGone": "O destino não existe mais.",
+        "destinationNotConnected": "A API de Conversões não está conectada para este destino.",
+        "importFailed": "A importação falhou. Tente novamente ou fale com o suporte.",
+        "importTooManyRows": "Parou no limite de linhas. Divida o arquivo e importe as linhas restantes."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Esta linha não tem telefone, e-mail nem ID de cliente.",
+        "rowOrderNumberInvalid": "O número do pedido deve ser um número inteiro, como 1042.",
+        "rowEventTimeInvalid": "A hora está ausente ou não é uma data. Use um formato como 2026-11-20 14:30.",
+        "rowEventNameMissing": "Esta linha não tem evento.",
+        "rowEventTimeUnknown": "Esta linha não tem hora e o pedido também não tem para este evento.",
+        "rowRepeatedInFile": "O mesmo evento aparece antes neste arquivo.",
+        "rowOrderRepeatedInFile": "O evento deste pedido aparece antes neste arquivo.",
+        "rowIdTooLong": "O ID do evento ou o ID do pedido tem mais de 1.000 caracteres.",
+        "customerRequired": "Não há cliente para associar nesta linha.",
+        "customerAlreadyHashed": "O telefone ou e-mail parece já estar com hash. Use o valor original.",
+        "customerNotIdentifiable": "Nenhum cliente do chat correspondeu e não há telefone ou e-mail utilizável.",
+        "emailInvalid": "O e-mail não é válido.",
+        "phoneInvalid": "O número de telefone não é válido.",
+        "eventNotAvailable": "Este evento não pode ser enviado para este tipo de cliente.",
+        "customNameRequired": "Um evento personalizado precisa de um nome.",
+        "eventTooOld": "Antigo demais: a Meta não aceita mais este evento.",
+        "eventInFuture": "A hora está no futuro.",
+        "valueInvalid": "O valor está ausente ou não é válido.",
+        "currencyInvalid": "A moeda não é válida.",
+        "orderIdInvalid": "O ID do pedido não é válido.",
+        "eventIdentityRequired": "Adicione uma coluna de ID do evento ou do pedido, ou permita duplicatas.",
+        "orderNotFound": "Este número de pedido não existe na sua loja.",
+        "idempotencyConflict": "Este evento já foi importado com outros dados.",
+        "orderEventAlreadySent": "O evento deste pedido já foi enviado."
+      },
+      "groups": {
+        "needsEventId": "Precisa de um ID de evento ou de pedido",
+        "invalidContact": "E-mail ou telefone inválido",
+        "invalidTime": "Horário ausente ou inválido"
+      }
+    },
+    "otherSources": {
+      "sentLately": "enviados em {days} dias",
+      "manual": "Reporte você mesmo uma venda em Eventos ou no chat de um cliente.",
+      "flow": "Enviado quando um cliente chega à etapa da Meta de um fluxo.",
+      "trigger": "Enviado quando um gatilho com ação da Meta é executado."
+    },
+    "settings": {
+      "title": "Configurações de conversão",
+      "saved": "Configuração salva",
+      "oncePerOrder": {
+        "title": "Uma vez por pedido",
+        "help": "Cada evento do pedido é reportado uma vez, seja qual for a forma de envio."
+      },
+      "perSource": {
+        "title": "Uma vez por forma de envio",
+        "help": "Envio automático, envios manuais e importações reportam separadamente, então um pedido pode ser contado mais de uma vez."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "Sincronizar Catálogo da Meta",
     "connect": "Conectar à Meta",
@@ -8989,7 +10055,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Envie eventos de conversão de conversas do Messenger, Instagram e WhatsApp para a Meta.",
-    "datasetId": "ID do conjunto de dados",
     "reconnect": "Reconectar permissões",
     "connectViaFacebook": "Conectar via Facebook",
     "unsupportedExplanation": "Esta conta do Instagram foi conectada com o Instagram Business Login. Conecte a conta via Facebook para usar a Meta Conversions API.",
@@ -9004,12 +10069,6 @@
       "notConnected": "Não conectado",
       "reconnect": "Reconexão necessária"
     },
-    "statusDescriptions": {
-      "ready": "Os eventos da Conversions API desta integração são enviados à Meta.",
-      "unsupported": "A Meta Conversions API para Instagram exige uma conta conectada por meio do Facebook Login for Business.",
-      "notConnected": "A Conversions API é uma ferramenta empresarial da Meta que permite compartilhar dados com a Meta para melhorar o desempenho dos anúncios.",
-      "reconnect": "A permissão da Conversions API expirou, então os eventos estão pausados. Seu dataset e as configurações de teste foram mantidos; reconecte para retomar o envio."
-    },
     "errors": {
       "reconnect": "Falha ao iniciar a reconexão da Meta CAPI.",
       "messengerNotFound": "Integração do Messenger não encontrada.",
@@ -9018,6 +10077,7 @@
       "saveFailed": "Não foi possível salvar. Tente novamente.",
       "datasetRequired": "Salve um ID do conjunto de dados antes de adicionar um token de acesso.",
       "invalidToken": "Este token não conseguiu acessar o conjunto de dados.",
+      "customConnectionRateLimited": "Muitas tentativas de conectar um dataset. Aguarde um minuto e tente novamente.",
       "whatsappNotFound": "Integração do WhatsApp não encontrada.",
       "testEventCodeRequired": "Salve um código de evento de teste antes de enviar um evento de teste.",
       "invalidTestEventCode": "O código do evento de teste só pode conter letras, números, hífens ou sublinhados (máx. 64).",
@@ -9025,7 +10085,9 @@
       "capiDisconnected": "O Meta CAPI está desconectado para este canal. Reconecte-o antes de enviar um evento de teste.",
       "appNotConfigured": "O aplicativo da Meta para este canal ainda não foi configurado.",
       "capiNotConfigured": "A conexão com a Conversions API não está configurada. Peça ao administrador para definir o Config ID da Conversions API.",
-      "wabaMismatch": "A conta do WhatsApp Business autorizada não é a que este número usa. Conecte-se com a mesma conta."
+      "wabaMismatch": "A conta do WhatsApp Business autorizada não é a que este número usa. Conecte-se com a mesma conta.",
+      "bulkMixedChannels": "Messenger e Instagram precisam de uma confirmação da Meta cada. Selecione destinos de um único canal.",
+      "bulkTooMany": "Você pode conectar até {max} destinos de uma vez."
     },
     "fields": {
       "eventType": {
@@ -9142,20 +10204,20 @@
     },
     "testEvents": {
       "title": "Eventos de teste",
-      "description": "Cole o test_event_code do Events Manager → Test events. Enquanto estiver definido, todo evento deste canal é encaminhado para a visualização Test events com o payload completo (valor, moeda, IDs de conteúdo) e não é contado nos relatórios. Limpe-o quando terminar.",
+      "description": "Cole um código do Gerenciador de Eventos → Eventos de teste. Todos os eventos o incluem até você removê-lo, e a Meta ainda os usa. Remova-o após o teste.",
       "codeLabel": "Código do evento de teste",
       "codePlaceholder": "ex.: TEST12345",
       "save": "Salvar código",
       "clear": "Limpar",
       "saved": "Código do evento de teste salvo.",
-      "cleared": "Código do evento de teste limpo. Os eventos voltaram a ser ao vivo.",
+      "cleared": "Código de teste removido. Os próximos eventos serão enviados sem ele.",
       "send": "Enviar evento de teste",
       "sent": "Evento de teste enviado. Ele aparece em Test events no Events Manager em até um minuto.",
       "sendHint": "Envia um Purchase de exemplo (100 USD) para um ID de mensagem que você informa. Nenhum contato salvo é usado.",
-      "activeNotice": "O modo de teste está ativado: os eventos deste canal não são contados nos relatórios até que o código seja limpo.",
+      "activeNotice": "O modo de teste está ativado. A Meta ainda usa esses eventos. Desative-o após o teste.",
       "openTestEvents": "Abrir Test events",
       "dialogTitle": "Enviar evento de teste",
-      "dialogDescription": "Um Purchase de exemplo (100 USD) é enviado com seu código de evento de teste. Cole o ID de mensagem de exemplo de Events Manager → Test events → Messaging → Graph API Explorer, para que nada seja atribuído a um contato real.",
+      "dialogDescription": "Envia uma compra de exemplo (100 USD) à Meta. Ela aparece em Eventos de teste, e a Meta pode usá-la.",
       "messagingIdLabel": {
         "messenger": "ID do contato (page_scoped_user_id)",
         "instagram": "ID do contato (ig_sid)",
@@ -9164,7 +10226,8 @@
       "messagingIdPlaceholder": "Cole o valor de exemplo da Meta",
       "messagingIdHint": "Apenas letras, dígitos, hifens e sublinhados (máx. 512).",
       "cancel": "Cancelar",
-      "confirmSend": "Enviar"
+      "confirmSend": "Enviar",
+      "confirmOnDescription": "Todos os eventos incluirão o código de teste. A Meta ainda os usa. Desative o modo de teste após o teste."
     },
     "connect": {
       "button": "Conectar Conversions API",
@@ -9194,9 +10257,9 @@
       "identifierLabel": "E-mail ou telefone",
       "currencyLabel": "Moeda",
       "testMode": "O modo de teste está ativado: os eventos vão para o Events Manager → Eventos de teste, não para seus anúncios.",
+      "noPermission": "Peça a um administrador do espaço de trabalho a permissão Conversões para enviar sinais.",
       "loadFailed": "Não foi possível carregar o estado da API de Conversões.",
       "sendFailed": "Não foi possível enviar o sinal. Tente novamente.",
-      "openAdsTab": "Abrir configurações de anúncios",
       "openErrorLog": "Abrir log de erros",
       "support": {
         "unsupportedChannel": "O canal desta conversa não oferece suporte a sinais da API de Conversões da Meta.",
@@ -9234,6 +10297,10 @@
         "phoneInvalid": "O telefone não é válido para o país deste workspace.",
         "idempotencyKeyConflict": "Esta solicitação já foi usada para outro sinal. Altere um campo e tente novamente."
       }
+    },
+    "summary": {
+      "manage": "Gerenciar em Conversions",
+      "noAccess": "Você precisa de acesso a Conversions para gerenciar essas configurações."
     }
   },
   "googleAds": {
@@ -10156,8 +11223,9 @@
       "handedOver": "{previousOwner} devolveu esta conversa para você",
       "selfHandling": "Você agora está atendendo esta conversa",
       "takenOver": "Você assumiu esta conversa",
+      "botTookOver": "O bot assumiu este chat",
       "released": "Conversa liberada",
-      "passed": "Conversa passada ao parceiro de escalonamento",
+      "passed": "Conversa passada para outro app",
       "serviceRejected": "Mensagem não enviada: {owner} está atendendo esta conversa"
     },
     "context": {
@@ -10674,8 +11742,7 @@
       "finish": "Encerrar",
       "resetPoints": "Zerar pontos",
       "triggerRewards": "Enviar recompensas",
-      "viewParticipants": "Ver participantes",
-      "copyLink": "Copiar link público"
+      "viewParticipants": "Ver participantes"
     },
     "confirm": {
       "publishTitle": "Publicar este ranking?",
@@ -12538,7 +13605,10 @@
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Espaços de trabalho que serão excluídos",
+    "moreWorkspaces": "e mais {count}",
     "noWorkspaces": "Você não possui nenhum espaço de trabalho.",
     "warningGracePeriod": "A exclusão começa após um período de carência de 24 horas.",
     "warningIrreversible": "Esta ação não pode ser recuperada.",
@@ -12547,7 +13617,6 @@
     "confirmationLabel": "Confirmação",
     "confirmationHint": "Digite <code>DELETE</code> para confirmar.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Cancelar",
     "backToSignIn": "Voltar para entrar",
@@ -12566,6 +13635,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },
@@ -13882,17 +14952,13 @@
     "adminOnly": "Somente os superadministradores do workspace podem alterar isso.",
     "done": "Concluído",
     "checkAgain": "Verificar novamente",
-    "note": "Quando estiver ativo, o Meta AI responde primeiro às novas conversas. Sua equipe pode assumir qualquer conversa no Inbox. Arquivos, sites e opções avançadas continuam no <manager>WhatsApp Manager</manager>.",
+    "note": "Quando ativado, o Meta AI responde primeiro às novas conversas. Sua equipe pode assumir qualquer conversa no Inbox. A cobrança e o roteamento são gerenciados no <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Ativo",
       "off": "Desativado",
-      "testNumbers": "Somente números de teste",
-      "liveDescription": "Respondendo aos clientes neste número. Sua equipe pode assumir qualquer conversa no Inbox.",
-      "offDescription": "Configurado e testado, mas ainda não responde aos clientes. Ative quando estiver satisfeito com as respostas.",
-      "testNumbersDescription": "Respondendo somente aos números de teste. Ative para responder a todos os clientes.",
-      "progress": "{done} de 4 concluídos",
-      "goLive": "Ativar",
-      "turnOff": "Desativar"
+      "turnOff": "Desativar",
+      "onTestNumbers": "Ativado · somente números de teste",
+      "onEveryone": "Ativado · todos",
+      "essentials": "Básico concluído: {done} de {total}"
     },
     "states": {
       "notSetUp": {
@@ -13912,7 +14978,8 @@
       "unavailable": {
         "title": "O Meta AI não está disponível para este número",
         "reason": "A Meta informa: “{reason}”",
-        "noReason": "A Meta ainda não oferece o Meta AI para este número."
+        "noReason": "A Meta não oferece o Meta AI para este número no momento. Não há nada de errado com sua configuração. Verifique novamente mais tarde.",
+        "technicalDetails": "Detalhes técnicos"
       },
       "noAccess": {
         "title": "Não foi possível acessar o Meta AI neste número",
@@ -13926,11 +14993,23 @@
       "loadFailed": {
         "title": "Não foi possível carregar o agente Meta AI",
         "description": "A Meta não respondeu. Tente novamente em instantes."
+      },
+      "missingEssentials": "Adicione o básico abaixo para que a IA responda bem. Você já pode testar no chat de teste.",
+      "offReady": "Pronto para testar. Faça algumas perguntas no chat de teste.",
+      "offTried": "Agora, adicione seu próprio celular para testar no WhatsApp de verdade.",
+      "offWithTesters": "{count, plural, one {# número de teste adicionado} other {# números de teste adicionados}}. Ative para que a IA responda somente a eles.",
+      "onTestNoTesters": "Ativado, mas ainda sem números de teste — ninguém recebe respostas da IA.",
+      "onTest": "Respondendo a {count, plural, one {# número de teste seu} other {# números de teste seus}}. A IA não responde a mais ninguém.",
+      "onTestMember": "Respondendo a {count, plural, one {# número de teste} other {# números de teste}}.",
+      "onEveryone": "Respondendo a todos. Envie uma mensagem de teste para confirmar que as respostas chegam. Sua equipe pode assumir no Inbox.",
+      "instructionsInReview": "A Meta está analisando suas instruções. Enquanto isso, você pode testar no chat de teste.",
+      "onTestUnknownCount": "Respondendo aos seus números de teste. A IA não responde a mais ninguém.",
+      "preparingStale": {
+        "title": "A Meta ainda está preparando",
+        "description": "A Meta está demorando mais que o normal. Verifique novamente em um minuto."
       }
     },
     "checklist": {
-      "title": "O que o agente sabe",
-      "description": "A IA da Meta responde somente com base no que você adicionar aqui.",
       "businessInfo": {
         "title": "Informações da empresa",
         "empty": "Conte ao agente o que sua empresa é e faz",
@@ -13947,21 +15026,23 @@
         "total": "{count, plural, one {# instrução} other {# instruções}}",
         "active": "{count} ativas",
         "inReview": "{count} em análise",
-        "blocked": "{count} bloqueadas"
+        "blocked": "{count} bloqueadas",
+        "inReviewHelp": "A Meta está analisando. Pode demorar um pouco; enquanto isso, teste no chat de teste.",
+        "blockedHelp": "A Meta bloqueou. Edite e remova detalhes privados, como números de telefone ou IDs."
       },
       "storeConnection": {
-        "title": "Conexão da loja",
-        "notConnected": "Opcional · permita que o agente consulte seus produtos e horários de funcionamento",
-        "connecting": "Conectando…",
-        "connected": "Conectada · produtos e horários de funcionamento",
-        "failed": "A última tentativa de conexão falhou",
-        "disconnecting": "Desconectando…"
+        "title": "Conexão da loja"
       }
     },
     "testChat": {
       "title": "Experimente seu agente",
       "description": "Gratuito. Nunca é enviado aos clientes.",
       "newChat": "Nova conversa",
+      "newChatConfirm": {
+        "title": "Iniciar um novo chat?",
+        "description": "Esta conversa será apagada.",
+        "confirm": "Iniciar novo chat"
+      },
       "inputLabel": "Envie uma mensagem como cliente",
       "placeholder": "Pergunte como um cliente faria…",
       "starterHours": "Qual é o horário de funcionamento?",
@@ -13969,7 +15050,55 @@
       "handoverMissing": "Na última pergunta, o agente passaria a conversa para sua equipe: faltam informações.",
       "handoverOther": "Na última pergunta, o agente passaria a conversa para sua equipe.",
       "addBusinessInfo": "Adicionar em Informações da empresa",
-      "noReply": "O agente optou por não responder: {reason}"
+      "steps": {
+        "title": "Por que a IA respondeu assim?",
+        "model": "Pensou na resposta",
+        "tool": "Usou {toolName}",
+        "toolWithStatus": "Usou {toolName} — {status}",
+        "statusSuccess": "com sucesso",
+        "statusError": "com falha",
+        "statusTimeout": "esgotou o tempo",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s no total",
+        "technicalDetails": "Detalhes técnicos",
+        "rawToolName": "Nome da ferramenta na Meta",
+        "toolInput": "Entrada da ação",
+        "toolOutput": "Saída da ação",
+        "modelOutput": "Prévia da saída do modelo",
+        "turnId": "turno {turnId}",
+        "truncated": "Parte do texto foi cortada por ser muito longa.",
+        "unavailable": "Os detalhes não estão disponíveis para esta resposta.",
+        "seeAll": "Ver todas as etapas deste chat",
+        "checkAgain": "Verificar novamente",
+        "loadMore": "Carregar mais"
+      },
+      "components": {
+        "previewLabel": "Prévia — não clicável",
+        "technicalDetails": "Detalhes técnicos",
+        "catalog": "Catálogo",
+        "image": "Imagem",
+        "video": "Vídeo",
+        "document": "Documento",
+        "flow": "Abre um formulário do WhatsApp",
+        "unsupported": "Prévia indisponível",
+        "product": "Produto",
+        "productCount": "{count, plural, one {# produto} other {# produtos}}",
+        "technical": {
+          "id": "ID do componente",
+          "host": "Host do link",
+          "imageHost": "Host da imagem",
+          "flowId": "ID do Flow",
+          "productIds": "IDs dos produtos",
+          "originalType": "Tipo enviado pela Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "A IA não respondeu.",
+        "handedOver": "Ela passou este chat para sua equipe e parou de responder.",
+        "generic": "Ela optou por não responder a esta mensagem.",
+        "startNewChat": "Inicie um novo chat para testar de novo"
+      },
+      "addFaqHint": "Para resolver, adicione uma pergunta frequente ou uma instrução que cubra esta pergunta."
     },
     "businessInfo": {
       "title": "Informações da empresa",
@@ -14037,22 +15166,16 @@
       }
     },
     "enable": {
-      "title": "Deixar o Meta AI responder aos clientes?",
-      "description": "O Meta AI responderá às novas conversas neste número. As conversas em que sua equipe está agora continuam com vocês.",
-      "descriptionForNumber": "O Meta AI responderá às conversas <strong>novas</strong> em <phone>{phoneNumber}</phone>. As conversas em que sua equipe está agora continuam com vocês.",
-      "takeOver": "Sua equipe pode assumir qualquer conversa no Inbox.",
       "visible": "Você verá as conversas do Meta AI no Inbox.",
       "notVisible": "Você só verá as conversas do Meta AI no Inbox quando uma pessoa for necessária.",
       "turnOnVisibility": "Ativar a visibilidade no Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → sua conta → Conversation routing",
-      "pauses": "Fluxos, palavras-chave e o agente de IA são pausados nas conversas que o Meta AI está atendendo. As transmissões continuam sendo enviadas.",
-      "billing": "A Meta cobra da empresa pelas conversas de IA.",
-      "payment": "A Meta precisa de uma forma de pagamento para que a IA possa responder a todos.",
+      "payment": "A Meta recusou ativar a IA para todos. Isso geralmente significa que a conta do Meta Business Agent não tem uma forma de pagamento. Adicione uma (Cobrança e pagamentos → Contas → Contas do Meta Business Agent) e confira o roteamento de conversas.",
       "addBilling": "Adicionar no Meta Billing",
-      "routing": "Escolha o Meta Business Agent como principal respondedor deste número.",
+      "routing": "Escolha o Meta Business Agent para responder primeiro neste número.",
       "review": "A Meta ainda está analisando este agente. Tente novamente quando a análise terminar.",
       "openBusinessSuite": "Abrir o Business Suite",
-      "afterFixing": "Depois de corrigir na Meta, clique em Ativar novamente."
+      "afterFixing": "Depois de corrigir na Meta, toque em “{action}” novamente."
     },
     "disable": {
       "title": "Desativar o Meta AI?",
@@ -14071,10 +15194,692 @@
       "outcomeUnknown": "A Meta pode ter salvado esta alteração, mas não foi possível confirmar. Recarregue a página e verifique antes de tentar novamente.",
       "businessInfoReset": "A Meta apagou as informações da sua empresa ao remover um campo e não conseguiu salvar o restante. Digite-as novamente.",
       "conflict": "A Meta alterou isso ao mesmo tempo. Tente novamente.",
-      "paymentRequired": "A Meta precisa de uma forma de pagamento para que a IA possa responder a todos.",
-      "routingSetupRequired": "Na Meta, escolha o Meta Business Agent como principal respondedor deste número.",
+      "paymentRequired": "A Meta recusou ativar a IA para todos. Isso geralmente significa que a conta do Meta Business Agent não tem uma forma de pagamento. Adicione uma (Cobrança e pagamentos → Contas → Contas do Meta Business Agent) e confira o roteamento de conversas.",
+      "routingSetupRequired": "Na Meta, escolha o Meta Business Agent para responder primeiro neste número.",
       "reviewRequired": "A Meta ainda está analisando este agente. Tente novamente quando a análise terminar.",
-      "storeEmpty": "Primeiro, adicione pelo menos um produto à sua loja."
+      "storeEmpty": "Primeiro, adicione pelo menos um produto à sua loja.",
+      "budgetChanged": "Os limites foram alterados em outro lugar. Recarregue-os e tente de novo.",
+      "budgetInvalid": "Esses limites não são válidos. Verifique cada linha.",
+      "connectorManaged": "O ChatbotX gerencia esta conexão, então ela não pode ser alterada aqui.",
+      "fileChanged": "O arquivo foi alterado após o envio. Envie-o novamente.",
+      "fileTooLarge": "O arquivo é maior que 100 MB.",
+      "fileTypeUnsupported": "A Meta não aceita este tipo de arquivo.",
+      "nameTaken": "Já existe uma conexão ou ação com este nome.",
+      "testNumbersFull": "A lista de teste está cheia. Remova um número para adicionar outro.",
+      "tooManyUploads": "Há muitos envios não concluídos. Espere um deles terminar.",
+      "unexpectedResponse": "A Meta respondeu de um jeito que não conseguimos ler. Tente novamente em instantes.",
+      "uploadNotFound": "Este envio não existe mais. Envie o arquivo novamente.",
+      "workspaceDeletionStarted": "Este workspace está sendo excluído."
+    },
+    "optional": "Opcional",
+    "adminOnlyNote": "Somente administradores podem alterar isto",
+    "actions": {
+      "addBusinessInfo": "Adicionar informações da empresa",
+      "addFaqs": "Adicionar perguntas frequentes",
+      "addInstructions": "Adicionar instruções",
+      "tryTestChat": "Testar no chat de teste",
+      "addPhoneAsTestNumber": "Adicionar seu celular como número de teste",
+      "turnOnForTestNumbers": "Ativar para números de teste",
+      "addTestNumber": "Adicionar um número de teste",
+      "messageFromTestPhone": "Enviar mensagem para sua empresa de um celular de teste",
+      "answerEveryone": "Responder a todos",
+      "editInstructions": "Editar instruções"
+    },
+    "setup": {
+      "change": "Alterar",
+      "toggleSection": "Mostrar ou ocultar esta seção",
+      "unavailable": "Não foi possível verificar agora",
+      "pills": {
+        "done": "Concluído",
+        "toDo": "A fazer",
+        "none": "Nenhum",
+        "unknown": "Desconhecido",
+        "connected": "Conectado",
+        "connecting": "Conectando…",
+        "disconnecting": "Desconectando…",
+        "failed": "Falhou",
+        "notConnected": "Não conectado",
+        "reading": "Lendo…",
+        "stillReading": "Ainda lendo",
+        "ready": "Pronto",
+        "problem": "Problema",
+        "needsAttention": "Requer atenção",
+        "off": "Desativado",
+        "testOnly": "Somente teste",
+        "everyone": "Todos",
+        "flagged": "{count} para verificar",
+        "default": "Padrão",
+        "customised": "Personalizado",
+        "inReview": "Em análise",
+        "blocked": "Bloqueada"
+      },
+      "knows": {
+        "title": "1 · O que a IA sabe",
+        "description": "Ela responde somente com base no que você adicionar aqui."
+      },
+      "canDo": {
+        "title": "2 · O que a IA pode fazer",
+        "description": "Deixe-a consultar informações para os clientes."
+      },
+      "answers": {
+        "title": "3 · A quem a IA responde",
+        "description": "Comece pelo seu próprio celular e depois abra para todos."
+      },
+      "files": {
+        "title": "Arquivos",
+        "added": "{count} adicionados",
+        "summary": "{count, plural, one {# arquivo adicionado} other {# arquivos adicionados}}",
+        "empty": "Tabelas de preços, guias e políticas que a IA pode ler"
+      },
+      "websites": {
+        "title": "Sites",
+        "summary": "{count, plural, one {# site} other {# sites}}",
+        "readingNote": "a leitura pode levar vários minutos",
+        "stillReadingNote": "mais de 1 hora — verifique se o site é público",
+        "failedNote": "{count} não puderam ser lidos",
+        "empty": "Deixe a IA ler o seu site"
+      },
+      "store": {
+        "title": "Sua loja ChatbotX",
+        "connected": "Produtos, estoque e horário de funcionamento · pedidos e contatos continuam privados",
+        "connecting": "Conectando…",
+        "disconnecting": "Desconectando…",
+        "failed": "A última tentativa de conexão falhou",
+        "notConnected": "Deixe a IA consultar seus produtos e horário de funcionamento",
+        "stale": "Ainda conectando na Meta. Verifique novamente em um minuto."
+      },
+      "connections": {
+        "title": "Conecte sua própria API (para desenvolvedores)",
+        "empty": "Deixe a IA chamar seus próprios sistemas, por exemplo para status de pedido ou reservas",
+        "summary": "{count, plural, one {# conexão} other {# conexões}}",
+        "problems": "{count} precisam de atenção"
+      },
+      "audience": {
+        "title": "Responde a",
+        "everyone": "Todos",
+        "testNumbers": "Somente números de teste ({count})",
+        "testNumbersUnknown": "Somente números de teste",
+        "offWithTesters": "Somente números de teste ({count}) depois de ativado",
+        "offNobody": "Ninguém — a IA está desativada"
+      },
+      "noReply": {
+        "title": "Nenhuma resposta vista",
+        "autoTaken": "O bot assumiu {count, plural, one {# chat} other {# chats}} nos últimos 7 dias",
+        "flagged": "{count, plural, one {# chat precisa} other {# chats precisam}} de uma pessoa (o bot não conseguiu retomar o controle)",
+        "pending": "{count, plural, one {# cliente está aguardando} other {# clientes estão aguardando}} uma resposta (há menos de 5 minutos)",
+        "allClear": "Todos os clientes fora da lista de teste receberam resposta",
+        "allClearEveryone": "Nenhum cliente está aguardando resposta",
+        "monitoringUnavailable": "Não conseguimos saber se os clientes fora da lista de teste receberam resposta. O ChatbotX precisa poder retomar os chats e vê-los: confira o Roteamento de conversas na Meta.",
+        "idle": "Verificado apenas enquanto a IA responde somente a números de teste",
+        "openInbox": "Abrir no Inbox",
+        "openRouting": "Abrir configurações de roteamento"
+      },
+      "behaviour": {
+        "title": "Transferência e acompanhamento",
+        "letsGo": "A IA se afasta depois de passar o chat para a sua equipe",
+        "keepsChat": "A IA continua com o chat depois de passá-lo para a sua equipe",
+        "followUpOn": "faz acompanhamento de clientes que não respondem",
+        "followUpOff": "sem acompanhamento",
+        "phrases": "{count, plural, one {# frase a evitar} other {# frases a evitar}}"
+      },
+      "usageLimits": {
+        "title": "4 · Limites de uso da IA",
+        "description": "Vale para todos os números do seu portfólio empresarial.",
+        "noLimit": "Sem limite · vale para todo o portfólio {portfolio}",
+        "limits": "{count, plural, one {# limite} other {# limites}} · vale para todo o portfólio {portfolio}",
+        "unknown": "Não encontramos o portfólio empresarial deste número",
+        "loadFailed": "Não foi possível carregar seus limites de uso.",
+        "noLimitUnnamed": "Sem limite · vale para toda a sua conta comercial",
+        "limitsUnnamed": "{count, plural, one {# limite} other {# limites}} · vale para toda a sua conta comercial"
+      }
+    },
+    "goLive": {
+      "title": "Entre no ar com segurança",
+      "description": "Teste a IA primeiro no seu próprio celular. Até você escolher “Responder a todos”, os outros clientes não recebem resposta da IA; o bot pode responder a eles cerca de 5 minutos depois.",
+      "back": "Voltar",
+      "next": {
+        "next": "Próximo",
+        "doneNext": "Concluído, próximo",
+        "itWorks": "Funciona, próximo",
+        "turnOn": "Ativar para números de teste",
+        "checkRouting": "Verificar roteamento",
+        "tryAgain": "Tentar novamente",
+        "answerEveryone": "Responder a todos",
+        "finish": "Concluir"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Teste no chat de teste",
+          "body": "Pergunte o que os clientes costumam perguntar. Nada é enviado a ninguém."
+        },
+        "testNumbers": {
+          "title": "Adicionar números de teste",
+          "body": "Adicione seu próprio número de WhatsApp (até 20 pessoas). No início, somente esses números recebem respostas da IA."
+        },
+        "routing": {
+          "title": "Verificar roteamento",
+          "body": "Ativar é uma mudança ao vivo, mesmo para números de teste: o ChatbotX deixa de ser o primeiro a responder os chats deste número."
+        },
+        "turnOn": {
+          "title": "Ativar para números de teste",
+          "body": "Ativamos a IA somente para números de teste e depois verificamos com a Meta o que mudou."
+        },
+        "testPhone": {
+          "title": "Enviar mensagem de um celular de teste",
+          "body": "De um celular de teste, inicie um novo chat com {phoneNumber}.\nConfira se a IA responde e depois assuma o chat no Inbox."
+        },
+        "everyone": {
+          "title": "Responder a todos",
+          "body": "A IA responde a todos os novos chats. Sua equipe ainda pode assumir no Inbox."
+        },
+        "confirmReply": {
+          "title": "Confirmar uma resposta real",
+          "body": "Envie uma mensagem de um celular que não seja um número de teste e confira se a IA responde."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# número de teste} other {# números de teste}} até agora"
+      },
+      "routing": {
+        "heading": "Antes de ativar · roteamento atual neste número",
+        "answers": "O ChatbotX atualmente cuida de:",
+        "noRoles": "O ChatbotX não está configurado para cuidar de nenhum chat neste número.",
+        "escalationHeld": "O ChatbotX pode retomar chats automaticamente.",
+        "escalationMissing": "O ChatbotX não pode retomar chats automaticamente neste número.",
+        "fix": "Corrigir no Business Suite"
+      },
+      "missing": {
+        "escalation": "o ChatbotX não pode retomar chats da IA",
+        "monitoring": "o monitoramento de respostas está indisponível",
+        "testList": "não foi possível ler a lista de teste"
+      },
+      "warning": {
+        "wontReply": "Os clientes fora da lista de teste não receberão respostas enquanto o modo somente teste estiver ativado ({reasons}). Use um número de teste separado.",
+        "mayNotReply": "Os clientes fora da lista de teste podem não receber respostas enquanto o modo somente teste estiver ativado ({reasons}). Use um número de teste separado.",
+        "mayWait": "Clientes fora da lista de teste podem esperar cerca de 5 minutos até o bot responder."
+      },
+      "verify": {
+        "heading": "Depois de ativar · o que mudou",
+        "checking": "Verificando com a Meta…",
+        "failed": "Não foi possível confirmar o roteamento — tente novamente.",
+        "lost": "O ChatbotX não tem mais estas permissões:",
+        "held": "O ChatbotX ainda tem estas permissões:",
+        "heldNone": "O ChatbotX agora não tem permissões de roteamento neste número.",
+        "failedWhy": "Isso pode acontecer se a Meta estiver lenta ou se o roteamento de conversas ainda não estiver configurado para este número. Tente novamente ou confira as configurações na Meta."
+      },
+      "everyone": {
+        "locked": "Bloqueado até o roteamento ser confirmado na etapa 4.",
+        "payment": "Os clientes só recebem respostas da IA depois que uma forma de pagamento é adicionada para o Meta Business Agent — uma forma de pagamento de mensagens não basta. No WhatsApp Manager: Cobrança e pagamentos → Contas → Contas do Meta Business Agent.",
+        "openBilling": "Abrir cobrança"
+      }
+    },
+    "audience": {
+      "title": "A quem a IA responde",
+      "description": "Somente chats novos ou inativos. Sua equipe pode assumir qualquer chat no Inbox.",
+      "answer": "Responder a",
+      "testNumbersOnly": "Somente números de teste",
+      "testNumbersOnlyHint": "Somente seus números de teste recebem respostas da IA; os demais clientes não recebem nenhuma enquanto isso estiver ativado. Não precisa de forma de pagamento.",
+      "everyone": "Todos",
+      "everyoneHint": "Precisa de uma forma de pagamento do Meta Business Agent no WhatsApp Manager; sem ela, os clientes não recebem respostas da IA.",
+      "testNumbers": "Números de teste",
+      "count": "{count} de {max}",
+      "remove": "Remover {phone}",
+      "addNumber": "Adicionar um número de WhatsApp",
+      "addNumberHint": "Inclua o código do país. Nós formatamos para você.",
+      "full": "A lista está cheia. Remova um número para adicionar outro.",
+      "alreadyPresent": "{phone} já é um número de teste.",
+      "noPhoneNumber": "Cliente sem número de telefone",
+      "everyoneLocked": "Para responder a todos enquanto a IA está ativada, verifique primeiro o roteamento."
+    },
+    "behaviour": {
+      "title": "Transferência e acompanhamento",
+      "description": "Como a IA transfere um chat, faz acompanhamento e o que ela nunca diz.",
+      "letGo": "Se afastar depois de passar o chat",
+      "letGoHint": "Depois de passar o chat para a sua equipe, a IA se afasta.",
+      "letGoOffWarning": "A IA continua com o chat depois de passá-lo; uma pessoa precisa usar Assumir na Caixa de entrada.",
+      "handoffMessage": "Mensagem de transferência",
+      "handoffMessageHint": "O que o cliente vê quando a IA transfere a conversa.",
+      "handoffMessageOffNote": "O Meta não guarda mensagem de transferência enquanto isto estiver desativado.",
+      "handoffModes": {
+        "default": "Mensagem padrão da Meta",
+        "aiWritten": "Deixar a IA escrever para cada chat",
+        "custom": "Sua própria mensagem"
+      },
+      "customMessage": "Sua mensagem de transferência",
+      "customMessageRequired": "Escreva a mensagem que o cliente deve ver.",
+      "followUp": "Acompanhamento",
+      "followUpHint": "Se um cliente parar de responder, a IA faz o acompanhamento após o tempo que você escolher.",
+      "followUpDelay": "Esperar antes de acompanhar",
+      "pickDelay": "Escolha um tempo",
+      "followUpDelayRequired": "Escolha quanto tempo esperar antes de acompanhar.",
+      "delays": {
+        "5m": "Após 5 minutos",
+        "15m": "Após 15 minutos",
+        "30m": "Após 30 minutos",
+        "1h": "Após 1 hora",
+        "2h": "Após 2 horas",
+        "8h": "Após 8 horas",
+        "24h": "Após 24 horas"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# hora} other {# horas}}",
+        "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+        "seconds": "{count, plural, one {# segundo} other {# segundos}}"
+      },
+      "currentInterval": "Atualmente definido como {interval}. Escolha um tempo para alterar.",
+      "followUpMessage": "Mensagem de acompanhamento (opcional)",
+      "followUpMessagePlaceholder": "Deixe em branco para a IA escolher as palavras.",
+      "followUpOffWarning": "Desativar o acompanhamento apaga o tempo e a mensagem na Meta — você os definirá de novo na próxima vez.",
+      "phrases": "Frases a evitar",
+      "phrasesHint": "Se uma resposta contiver uma destas frases exatas, a IA não envia essa resposta.",
+      "addPhrase": "Adicionar uma frase",
+      "removePhrase": "Remover “{phrase}”",
+      "on": "Ativado",
+      "off": "Desativado"
+    },
+    "usageLimits": {
+      "title": "Limites de uso da IA",
+      "description": "Defina quanto a IA pode usar em um período contínuo.",
+      "portfolioNote": "Vale para todos os números do portfólio empresarial {name}, não apenas este.",
+      "portfolioNoteUnnamed": "Vale para todos os números deste portfólio empresarial, não apenas este.",
+      "limitReached": "Quando um limite é atingido, a IA termina a resposta atual, depois para de responder sem avisar e passa os chats para a sua equipe até o período reiniciar. A Meta não avisa quando isso acontece.",
+      "noLimit": "Sem limite — a IA pode responder sem restrições.",
+      "portfolioUnknown": "Não encontramos o portfólio empresarial deste número, então não é possível mostrar os limites.",
+      "units": {
+        "aiReplies": "Respostas da IA por chat",
+        "tokens": "Uso de IA (toda a conta comercial)"
+      },
+      "hints": {
+        "aiReplies": "Contado por chat: cada chat de cliente pode receber no máximo {limit, number} respostas da IA em qualquer {days, plural, one {dia} other {período de # dias}} contínuo.",
+        "tokens": "Contado em toda a sua conta comercial: no máximo {limit, number} unidades de uso de IA em qualquer período contínuo de {days, plural, one {um dia} other {# dias}}."
+      },
+      "window": "{days, plural, one {# dia} other {# dias}}",
+      "count": "O que contar",
+      "limit": "Limite",
+      "every": "A cada",
+      "remove": "Remover limite {number}",
+      "period": "Limitar a um período de campanha (opcional)",
+      "periodHint": "Datas de início e fim; o período não pode ser maior que a janela. As datas usam o fuso horário da conta do WhatsApp.",
+      "startDate": "Data de início",
+      "endDate": "Data de fim",
+      "add": "Adicionar um limite",
+      "save": "Salvar limites",
+      "changedElsewhere": "Os limites foram alterados em outro lugar (por exemplo, no WhatsApp Manager). Recarregue antes de salvar.",
+      "reload": "Recarregar",
+      "changedWhileSaving": "Os limites mudaram durante o salvamento — revise-os.",
+      "issues": {
+        "limitInvalid": "O limite deve ser 1 ou mais.",
+        "periodIncomplete": "Informe as datas de início e de fim, ou nenhuma delas.",
+        "periodOrder": "A data de fim é anterior à data de início.",
+        "periodTooLong": "O período não pode ser maior que a janela.",
+        "duplicate": "Outro limite já conta a mesma coisa na mesma janela e no mesmo período."
+      },
+      "summary": "{limit, number} por {days, plural, one {dia} other {# dias}}"
+    },
+    "websites": {
+      "title": "Sites",
+      "description": "A IA lê estas páginas e as mantém atualizadas. A leitura pode levar vários minutos.",
+      "address": "Endereço do site",
+      "crawlLabel": "Quais páginas ler",
+      "wholeSite": "Site inteiro",
+      "onlyThesePages": "Somente estas páginas",
+      "pageAddresses": "Endereços das páginas",
+      "onePerLine": "Um endereço por linha.",
+      "skipTitle": "Ignorar algumas páginas (opcional)",
+      "onlyAddressContains": "Ler somente páginas cujo endereço contenha…",
+      "skipAddressContains": "Ignorar páginas cujo endereço contenha…",
+      "onlySubdomains": "Ler somente estes subdomínios",
+      "skipSubdomains": "Ignorar estes subdomínios",
+      "skipHint": "Um por linha, por exemplo /blog ou /admin. Páginas cujo endereço o contenha são consideradas.",
+      "rules": "Somente endereços https na internet pública.",
+      "savingRestarts": "Salvar reinicia a leitura.",
+      "add": "Adicionar site",
+      "editWebsite": "Editar site",
+      "removeWebsite": "Remover site",
+      "readAgo": "lido {time}",
+      "status": {
+        "waitingToStart": "Aguardando início",
+        "reading": "Lendo… isso pode levar vários minutos",
+        "stillReading": "Ainda lendo após 1 hora — verifique se o site é público",
+        "ready": "Pronto — {count, plural, one {# página} other {# páginas}}",
+        "readyNoData": "Lido, mas nada aproveitável foi encontrado — verifique se a página tem texto",
+        "failed": "Não foi possível ler este site. Verifique se o endereço abre em um navegador e toque em Tentar novamente.",
+        "unknown": "Ainda não sabemos — verifique novamente mais tarde"
+      },
+      "errors": {
+        "addressInvalid": "Este não é um endereço de site. Verifique e tente novamente.",
+        "addressNotHttps": "Somente endereços https podem ser lidos. Troque http:// por https://.",
+        "addressCredentials": "Remova o nome de usuário e a senha do endereço.",
+        "pagesRequired": "Adicione pelo menos um endereço de página."
+      },
+      "technicalDetails": "Detalhes técnicos"
+    },
+    "files": {
+      "title": "Arquivos",
+      "description": "Tabelas de preços, guias e políticas que a IA pode ler. PDF, Word ou imagens, até {size} MB cada.",
+      "dropZone": "Solte um arquivo aqui ou escolha um",
+      "uploading": "Enviando · {percent}%",
+      "added": "Adicionado",
+      "addedOutside": "Adicionado fora do ChatbotX",
+      "sending": "Enviando para a Meta…",
+      "sendingStale": "Enviando para a Meta… ainda processando — verifique mais tarde",
+      "notSure": "Não temos certeza de que isto chegou à Meta. Verifique antes de tentar de novo.",
+      "checkStatus": "Verificar status",
+      "uploadAgain": "Enviar novamente",
+      "secondCopyWarning": "pode adicionar uma segunda cópia",
+      "removeFile": "Remover arquivo",
+      "dismiss": "Dispensar",
+      "footerNote": "“Adicionado” significa que a Meta recebeu o arquivo. A Meta não informa quando termina de lê-lo — faça uma pergunta no chat de teste.",
+      "errors": {
+        "unknown": "Não foi possível adicionar este arquivo. Envie-o novamente.",
+        "unsupportedType": "Só é possível adicionar arquivos PDF, Word ou imagem. Escolha outro arquivo.",
+        "tooLarge": "Este arquivo é maior que {size} MB. Escolha um menor.",
+        "uploadFailed": "O arquivo não terminou de ser enviado. Verifique sua conexão e tente novamente.",
+        "targetUnavailable": "A Meta não estava disponível quando tentamos enviar este arquivo. Envie-o novamente em alguns minutos.",
+        "retriesExhausted": "Tentamos várias vezes enviar este arquivo para a Meta, sem sucesso. Envie-o novamente mais tarde.",
+        "fileChanged": "O arquivo foi alterado durante o envio. Termine de editá-lo e envie-o novamente.",
+        "expired": "O envio demorou demais e expirou. Envie o arquivo novamente.",
+        "objectMissing": "O arquivo não terminou de ser enviado. Envie-o novamente.",
+        "sizeMismatch": "O arquivo que chegou não tinha o tamanho esperado. Envie-o novamente.",
+        "fileTooLarge": "Este arquivo é maior que {size} MB. Use um arquivo menor.",
+        "contentRejected": "A Meta não aceitou este arquivo. Verifique se o tipo corresponde ao nome (um PDF deve terminar em .pdf) e envie-o novamente.",
+        "accessDenied": "A Meta não permitiu que o ChatbotX adicionasse arquivos a este número. Reconecte o WhatsApp e envie novamente.",
+        "notReady": "Este número ainda não está pronto para arquivos. Conclua a configuração do agente de IA e envie novamente."
+      },
+      "tryAgain": "Tentar novamente"
+    },
+    "connections": {
+      "title": "Conecte sua própria API",
+      "description": "Para desenvolvedores: deixe a IA chamar seus sistemas, por exemplo para status de pedido ou reservas.",
+      "new": "Nova conexão",
+      "close": "Fechar",
+      "errors": "Erros",
+      "refresh": "Atualizar ações",
+      "replaceKey": "Substituir chave",
+      "checkAgain": "Verificar novamente",
+      "managed": "Gerenciado pelo ChatbotX",
+      "managedHint": "Somente leitura aqui. Altere em “Sua loja ChatbotX”.",
+      "expiredHint": "Substitua a chave de API para reconectar.",
+      "oauthSet": "Credenciais OAuth definidas. “Conectado” não prova que o login funciona, então faça um teste.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "Servidor MCP",
+      "mcpReading": "Servidor MCP · lendo ações…",
+      "mcpReady": "Servidor MCP · {count, plural, one {# ação encontrada} other {# ações encontradas}}",
+      "lastRefreshed": "última atualização {when}",
+      "mcpRefreshFailed": "Não foi possível atualizar as ações.",
+      "mcpRefreshFailedKept": "Não foi possível atualizar — ainda usando {count, plural, one {# ação anterior} other {# ações anteriores}}.",
+      "status": {
+        "active": "Conectado",
+        "pendingOauth": "Aguardando login",
+        "expired": "Chave expirada",
+        "error": "Erro"
+      },
+      "auth": {
+        "none": "Sem login",
+        "apiKey": "Chave de API",
+        "oauth": "OAuth",
+        "other": "Outro tipo de login"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Nova conexão",
+      "titleEdit": "Editar conexão",
+      "name": "Nome",
+      "nameHint": "Somente letras, números e _",
+      "type": "Tipo",
+      "typeHint": "API HTTP: você descreve cada ação. Servidor MCP: as ações são encontradas para você.",
+      "typeLocked": "Não pode ser alterado após a criação",
+      "protocols": {
+        "http": "API HTTP",
+        "mcp": "Servidor MCP"
+      },
+      "description": "O que ela faz (a IA lê isto)",
+      "baseUrl": "URL base",
+      "baseUrlHint": "Somente https na internet pública",
+      "managed": "Esta conexão é gerenciada pelo ChatbotX. Altere em “Sua loja ChatbotX”.",
+      "close": "Fechar",
+      "delete": "Excluir conexão",
+      "deleteTitle": "Excluir {name}?",
+      "deleteDescription": "A IA deixa de chamar esta API e suas ações são removidas. Isso não pode ser desfeito.",
+      "issues": {
+        "nameInvalid": "Use letras, números e sublinhados simples no nome, sem sublinhado no início ou no fim.",
+        "descriptionRequired": "Descreva o que a conexão faz.",
+        "baseUrlNotHttps": "A URL base deve começar com https://.",
+        "injectionIncomplete": "Informe o nome do campo para o login do cliente."
+      },
+      "signIn": {
+        "title": "Login",
+        "apiKey": "Chave de API · {keys}",
+        "oauth": "Credenciais de cliente OAuth",
+        "oauthSet": "Credenciais OAuth definidas",
+        "none": "Sem login",
+        "other": "Outro tipo de login",
+        "replace": "Substituir credenciais…",
+        "saveCredentials": "Salvar credenciais"
+      },
+      "credentials": {
+        "kind": "Tipo de login",
+        "kinds": {
+          "apiKey": "Chave de API",
+          "oauth": "Credenciais de cliente OAuth",
+          "none": "Nenhum"
+        },
+        "locations": {
+          "header": "Cabeçalho",
+          "query": "Query",
+          "body": "Corpo"
+        },
+        "contentTypes": {
+          "form": "Formulário",
+          "json": "JSON"
+        },
+        "sendIn": "Enviar em",
+        "keyName": "Nome",
+        "prefix": "Prefixo",
+        "keyValue": "Valor",
+        "newValue": "Novo valor",
+        "addKey": "Adicionar chave",
+        "removeKey": "Remover chave {position}",
+        "tokenUrl": "URL do token",
+        "clientId": "ID do cliente",
+        "clientSecret": "Segredo do cliente",
+        "scopes": "Escopos (separados por espaços)",
+        "contentType": "Formato da solicitação do token",
+        "replaceWarning": "Isso substitui todas as chaves desta conexão. Qualquer chave que você não listar aqui será removida.",
+        "replaceOauthWarning": "Isso substitui o ID e o segredo do cliente salvos.",
+        "issues": {
+          "keyIncomplete": "Toda chave precisa de um nome e um valor.",
+          "keyHidden": "Informe a chave real. Valores ocultos não podem ser enviados.",
+          "oauthIncomplete": "Informe a URL do token, o ID do cliente e o segredo do cliente.",
+          "tokenUrlNotHttps": "A URL do token deve começar com https://."
+        }
+      },
+      "advanced": {
+        "title": "Avançado",
+        "requiresCertificate": "O serviço exige um certificado de cliente",
+        "certificateSummary": "Certificado de cliente: {subject} · expira em {expires}",
+        "addCertificate": "Adicionar certificado…",
+        "replaceCertificate": "Substituir certificado…",
+        "saveCertificate": "Salvar certificado",
+        "certificateInvalid": "Cole o certificado e a chave como texto PEM, começando com -----BEGIN.",
+        "clientCertificate": "Certificado de cliente",
+        "clientKey": "Chave privada",
+        "caCertificate": "Autoridade certificadora (opcional)",
+        "loadFile": "Carregar {name} de um arquivo",
+        "userAuth": "Repassar o login do cliente para sua API",
+        "injectionLocation": "Onde o login vai",
+        "injectionField": "Nome do campo",
+        "injectionPrefix": "Prefixo",
+        "injectionLocations": {
+          "body": "Corpo",
+          "headers": "Cabeçalho",
+          "path": "Caminho",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Ações",
+        "add": "Adicionar ação",
+        "edit": "Editar {name}",
+        "remove": "Excluir {name}",
+        "removeTitle": "Excluir a ação {name}?",
+        "removeDescription": "A IA não poderá mais usar esta ação."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Nova ação",
+      "titleEdit": "Ação: {name}",
+      "subtitle": "Conexão {name} · a IA decide quando usar com base na descrição",
+      "name": "Nome",
+      "description": "Quando usar",
+      "method": "Método",
+      "path": "Caminho",
+      "addPlaceholder": "Adicionar {name} como entrada",
+      "inputs": "Entradas",
+      "addInput": "Adicionar entrada",
+      "inputName": "Nome da entrada",
+      "inputWhere": "Onde {name} vai",
+      "inputType": "Tipo de {name}",
+      "removeInput": "Remover entrada {name}",
+      "required": "Obrigatório",
+      "requiredOf": "{name} é obrigatório",
+      "requiresUserAuth": "Exige que o cliente esteja logado",
+      "advanced": "Avançado (definido pela API)",
+      "responseShaping": "Formatação da resposta: {count, plural, one {# etapa} other {# etapas}} · somente leitura aqui, mantida ao salvar.",
+      "signInAction": "Etapa de login do cliente · somente leitura aqui, mantida ao salvar.",
+      "save": "Salvar ação",
+      "types": {
+        "string": "Texto",
+        "integer": "Número inteiro",
+        "number": "Número",
+        "boolean": "Sim / não"
+      },
+      "where": {
+        "path": "Caminho",
+        "query": "Query",
+        "header": "Cabeçalho"
+      },
+      "source": {
+        "label": "O valor de {name} vem de",
+        "agent": "A IA pergunta ao cliente",
+        "fixed": "Valor fixo",
+        "conversation": "Da conversa: {field}",
+        "fixedValue": "Valor fixo de {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "telefone do cliente",
+        "customerPhoneNational": "telefone do cliente (formato nacional)",
+        "customerIdentityHash": "ID do cliente (com hash)",
+        "currentStatusId": "status atual do chat",
+        "customerBsuid": "ID de usuário do WhatsApp do cliente",
+        "customerMessage": "mensagem do cliente",
+        "whatsappConversationId": "ID do chat do WhatsApp",
+        "whatsappMessageId": "ID da mensagem do WhatsApp",
+        "instagramUserId": "ID do cliente no Instagram",
+        "instagramConversationId": "ID do chat do Instagram",
+        "requestId": "ID da solicitação"
+      },
+      "body": {
+        "title": "Corpo",
+        "hint": "Campos JSON com grupos aninhados e listas. Grupos e listas não podem ter valor fixo.",
+        "addField": "Adicionar campo",
+        "fieldName": "Nome do campo",
+        "unnamed": "campo",
+        "object": "Grupo de campos",
+        "array": "Lista",
+        "listItems": "Cada item da lista",
+        "typeOf": "Tipo de {name}",
+        "descriptionOf": "O que {name} é",
+        "descriptionPlaceholder": "O que é (a IA lê isto)",
+        "requiredOf": "{name} é obrigatório",
+        "removeField": "Remover campo {name}"
+      },
+      "issues": {
+        "nameRequired": "Dê um nome à ação.",
+        "descriptionRequired": "Diga quando usar a ação.",
+        "pathMustStartWithSlash": "O caminho deve começar com /.",
+        "placeholderWithoutInput": "O caminho tem {name} entre chaves, mas não há entrada com esse nome.",
+        "inputWithoutPlaceholder": "A entrada de caminho {name} não está no caminho. Escreva {name} entre chaves.",
+        "inputNameRequired": "Toda entrada precisa de um nome.",
+        "inputNameDuplicate": "Duas entradas se chamam {name}.",
+        "fixedValueInvalid": "O valor fixo de {name} não corresponde ao tipo."
+      },
+      "test": {
+        "title": "Testar esta ação",
+        "run": "Executar teste",
+        "sample": "Exemplo — em chats reais isto vem da conversa ({field})",
+        "fixed": "Fixado pela ação",
+        "booleanPlaceholder": "true ou false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Você tem alterações não salvas. O teste executa a ação salva.",
+        "missing": "Preencha {name} antes de testar.",
+        "notInteger": "{name} deve ser um número inteiro.",
+        "notNumber": "{name} deve ser um número.",
+        "notBoolean": "{name} deve ser true ou false.",
+        "notJson": "{name} deve ser um JSON válido.",
+        "answered": "Sua API respondeu {status}",
+        "answeredNoStatus": "Sua API respondeu",
+        "failed": "Sua API falhou: {message}",
+        "unknown": "Não conseguimos confirmar o resultado — não foi repetido. Verifique sua API antes de executar de novo.",
+        "truncated": "A resposta foi cortada.",
+        "sensitive": "Os resultados podem conter dados de clientes. Eles não são salvos."
+      }
+    },
+    "logs": {
+      "title": "Logs · {name}",
+      "description": "Chamadas que a IA fez à sua API em conversas reais.",
+      "summary": "Resumo",
+      "events": "Eventos",
+      "range": "Intervalo de tempo",
+      "ranges": {
+        "day": "Últimas 24 horas",
+        "week": "Últimos 7 dias"
+      },
+      "calls": "Chamadas",
+      "succeeded": "Com sucesso",
+      "slowest": "5% mais lentas",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# vez} other {# vezes}}",
+      "unknownFailure": "Erro desconhecido",
+      "empty": "Nenhuma chamada neste período.",
+      "truncated": "A mensagem foi cortada.",
+      "lagNote": "Chamadas recentes e execuções de teste podem ainda não aparecer aqui. Para um teste, veja o resultado no editor da ação."
+    },
+    "confirmRemove": {
+      "title": "Remover “{name}”?",
+      "description": "Será removido da IA na hora e não pode ser desfeito.",
+      "confirm": "Remover"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Link curto",
+    "fullLink": "Link completo",
+    "copyShortLink": "Copiar link curto",
+    "copyFullLink": "Copiar link completo",
+    "hint": "Links curtos são ideais para mensagens de texto. O link completo leva o próprio token: use-o onde o token precisa ficar no fim da URL, como em um botão de modelo do Messenger."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Formatação de texto",
+    "moreStyles": "Mais formatações",
+    "formattingNotShown": "{channel} não mostra essa formatação",
+    "styles": {
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "strikethrough": "Tachado",
+      "inlineCode": "Código",
+      "monospace": "Monoespaçado",
+      "quote": "Citação",
+      "bulletList": "Lista com marcadores",
+      "numberedList": "Lista numerada"
+    },
+    "guide": {
+      "title": "Guia de formatação",
+      "description": "Digite os símbolos ao redor do texto ou use os botões. As variáveis nunca são alteradas.",
+      "sample": "texto"
+    },
+    "notes": {
+      "some": "{channel}: somente {styles}",
+      "none": "{channel} mostra os símbolos como digitados"
     }
   }
 }

@@ -229,6 +229,7 @@ describe("CreateBroadcastForm plan limit", () => {
     actionState.values = {}
     push.mockReset()
     toast.success.mockReset()
+    toast.error.mockReset()
     setValue.mockClear()
     container = document.createElement("div")
     document.body.append(container)
@@ -279,6 +280,18 @@ describe("CreateBroadcastForm plan limit", () => {
     expect(push).not.toHaveBeenCalled()
   })
 
+  test("a server refusal of a restricted filter shows the translated note, not the server's English text", async () => {
+    actionState.result = { outcome: "restrictedFilter" }
+    act(() => button("actions.confirm")?.click())
+
+    await submitForm()
+
+    expect(toast.error).toHaveBeenCalledWith("broadcasts.restrictedFilterNote")
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(container.querySelector('[data-testid="confirm-dialog"]')).toBeNull()
+    expect(push).not.toHaveBeenCalled()
+  })
+
   test("Enter-key form submit opens the plan-limit dialog", async () => {
     actionState.result = PLAN_LIMIT_OUTCOME
 
@@ -314,5 +327,77 @@ describe("CreateBroadcastForm plan limit", () => {
 
     expect(toast.success).toHaveBeenCalledTimes(1)
     expect(push).toHaveBeenCalledWith("/space/ws-1/broadcasts")
+  })
+})
+
+describe("CreateBroadcastForm restricted audience filter", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+    watchedValues.contactFilter = {
+      operator: "and",
+      conditions: [{ field: "whatsappId", operator: "in", value: ["1"] }],
+    }
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    container.remove()
+    watchedValues.contactFilter = { operator: "and", conditions: [] }
+  })
+
+  const render = (canViewEmailAndPhone: boolean) =>
+    act(() => {
+      root.render(
+        <CreateBroadcastForm
+          canViewEmailAndPhone={canViewEmailAndPhone}
+          planPolicy={TRIAL_BROADCAST_PLAN_POLICY}
+          workspaceId="ws-1"
+        />,
+      )
+    })
+
+  const isDisabled = (label: string) =>
+    Array.from(container.querySelectorAll("button")).find(
+      (candidate) => candidate.textContent === label,
+    )?.disabled
+
+  test("shows the reason and disables save and send when the member cannot view a used field", () => {
+    render(false)
+
+    expect(container.textContent).toContain("broadcasts.restrictedFilterNote")
+    expect(isDisabled("actions.confirm")).toBe(true)
+    expect(isDisabled("actions.saveAsDraft")).toBe(true)
+    expect(container.textContent).toContain("broadcasts.receiversUnavailable")
+  })
+
+  test("an Enter-key submit does nothing while a locked condition is present", () => {
+    actionState.submitCalls = 0
+    render(false)
+
+    act(() => {
+      container
+        .querySelector("form")
+        ?.dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }),
+        )
+    })
+
+    expect(actionState.submitCalls).toBe(0)
+  })
+
+  test("leaves everything enabled for a member who may view email and phone", () => {
+    render(true)
+
+    expect(container.textContent).not.toContain(
+      "broadcasts.restrictedFilterNote",
+    )
+    expect(isDisabled("actions.confirm")).toBe(false)
+    expect(isDisabled("actions.saveAsDraft")).toBe(false)
   })
 })

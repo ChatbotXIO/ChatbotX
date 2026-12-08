@@ -52,6 +52,12 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     listTenantSuspendedWithoutConnectionByOwner:
       listTenantSuspendedWithoutConnectionByOwnerMock,
   },
+  tenantRepository: {
+    setStatusByOwner: vi.fn(async () => state.updatedTenantRow?.id),
+    activateByOwnerUnlessDeleting: vi.fn(
+      async () => state.updatedTenantRow?.id,
+    ),
+  },
 }))
 
 // Partial mock for the same reason as the schema mock above: analytics

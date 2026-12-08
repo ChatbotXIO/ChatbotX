@@ -19,6 +19,7 @@ import { resendBroadcastAction } from "./actions/resend-broadcast.action"
 import { BroadcastPlanLimitDialog } from "./components/broadcast-plan-limit-dialog"
 import { useBroadcastPlanLimit } from "./hooks/use-broadcast-plan-limit"
 import { isBroadcastPlanLimitOutcome } from "./lib/broadcast-plan-limit"
+import { isBroadcastRestrictedFilterOutcome } from "./lib/broadcast-restricted-filter"
 
 export function ResendBroadcastDialog({
   broadcast,
@@ -42,6 +43,10 @@ export function ResendBroadcastDialog({
     ),
     {
       onSuccess: ({ data }) => {
+        if (isBroadcastRestrictedFilterOutcome(data)) {
+          toast.error(t("broadcasts.restrictedFilterNote"))
+          return
+        }
         if (isBroadcastPlanLimitOutcome(data)) {
           onOpenChange(false)
           planLimit.show(data)

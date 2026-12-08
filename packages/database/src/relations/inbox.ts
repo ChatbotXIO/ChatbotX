@@ -21,6 +21,10 @@ export const inboxRelations = defineRelationsPart(schema, (r) => ({
       from: r.inboxModel.id,
       to: r.integrationZaloModel.inboxId,
     }),
+    integrationZaloPersonal: r.one.integrationZaloPersonalModel({
+      from: r.inboxModel.id,
+      to: r.integrationZaloPersonalModel.inboxId,
+    }),
     integrationLine: r.one.integrationLineModel({
       from: r.inboxModel.id,
       to: r.integrationLineModel.inboxId,
@@ -32,6 +36,10 @@ export const inboxRelations = defineRelationsPart(schema, (r) => ({
     integrationTelegram: r.one.integrationTelegramModel({
       from: r.inboxModel.id,
       to: r.integrationTelegramModel.inboxId,
+    }),
+    integrationVoice: r.one.integrationVoiceModel({
+      from: r.inboxModel.id,
+      to: r.integrationVoiceModel.inboxId,
     }),
     integrationSmtp: r.one.integrationSmtpModel({
       from: r.inboxModel.id,

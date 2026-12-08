@@ -8,13 +8,13 @@ import {
   type WorkspaceIdRequestParams,
   workspaceIdrequestParams,
 } from "@/features/common/schema"
-import { workspaceActionClient } from "@/lib/safe-action"
+import { webhooksActionClient } from "@/lib/safe-action"
 import {
   type CreateWebhookSchema,
   createWebhookSchema,
 } from "../schema/create-webhook-schema"
 
-export const createWebhookAction = workspaceActionClient
+export const createWebhookAction = webhooksActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .inputSchema(createWebhookSchema)
   .action(

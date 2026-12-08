@@ -9,7 +9,7 @@ import {
 import {
   type BusinessInfo,
   clearsContactField,
-  countDoneChecklistItems,
+  countDoneEssentialItems,
   toBusinessInfo,
   toInstruction,
   toMetaBusinessInfo,
@@ -130,9 +130,9 @@ describe("checklist", () => {
       instructions: [{ reviewStatus: "inReview" }, { reviewStatus: "blocked" }],
     })
 
-    expect(countDoneChecklistItems(checklist)).toBe(2)
+    expect(countDoneEssentialItems(checklist)).toBe(2)
     expect(
-      countDoneChecklistItems(
+      countDoneEssentialItems(
         buildAgentChecklist({
           ...input,
           instructions: [{ reviewStatus: "active" }],
@@ -141,7 +141,7 @@ describe("checklist", () => {
     ).toBe(3)
   })
 
-  test("all four items done only with a connected store", () => {
+  test("the store connection is optional: it never counts in the essentials", () => {
     const connected = toStoreConnection({
       status: "active",
       connectedAt: new Date(),
@@ -150,14 +150,19 @@ describe("checklist", () => {
     } as ExternalAgentConnectorModel)
 
     expect(
-      countDoneChecklistItems(
+      countDoneEssentialItems(
         buildAgentChecklist({
           ...input,
           instructions: [{ reviewStatus: "active" }],
           storeConnection: connected,
         }),
       ),
-    ).toBe(4)
+    ).toBe(3)
+    expect(
+      countDoneEssentialItems(
+        buildAgentChecklist({ ...input, instructions: [] }),
+      ),
+    ).toBe(2)
   })
 })
 
@@ -298,11 +303,16 @@ describe("Meta field mapping", () => {
       toTestReply({ ...base, handoff_reason: "something_else" }).handoverReason,
     ).toBe("other")
     expect(toTestReply(base)).toEqual({
+      messageId: "m",
       reply: "hi",
       conversationId: "c",
       quickReplies: [],
       handoverReason: null,
       noReplyReason: null,
+      productVariantIds: [],
+      uiComponents: [],
+      simulated: true,
+      repliedAt: null,
     })
   })
 })

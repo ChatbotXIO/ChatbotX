@@ -36,6 +36,10 @@ export const allInboxConfigs = {
     label: "Zalo OA",
     value: "zalo",
   },
+  zaloPersonal: {
+    label: "Zalo Personal",
+    value: "zaloPersonal",
+  },
   telegram: {
     label: "Telegram",
     value: "telegram",
@@ -55,6 +59,10 @@ export const allInboxConfigs = {
   smtp: {
     label: "Email",
     value: "smtp",
+  },
+  voice: {
+    label: "Voice",
+    value: "voice",
   },
 } as const
 

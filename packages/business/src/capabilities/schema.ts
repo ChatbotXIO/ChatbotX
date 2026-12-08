@@ -1,14 +1,18 @@
 import {
   buttonStyles,
   buttonTypes,
+  mediaNoteStepTypes,
   productMessageConditions,
   sendProductsDisplays,
+  textFormattingDeliveries,
   waTemplateParamsSchema,
 } from "@chatbotx.io/flow-config"
+import { channelTypes } from "@chatbotx.io/utils/channel"
 import {
   channelPostContentTypes,
   channelPostShareModes,
 } from "@chatbotx.io/utils/channel-post"
+import { textFormatStyles } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 
 const productMessageConditionSchema = z.enum(productMessageConditions)
@@ -35,6 +39,38 @@ const productDisplayRuleSchema = z.object({
   sectionTitle: productMessageTextRuleSchema.optional(),
 })
 
+const textFormattingSupportSchema = z
+  .object({
+    delivery: z
+      .enum(textFormattingDeliveries)
+      .describe(
+        "How the text reaches the channel. `native`: sent in the channel's own reading of the syntax; the channel may still remove markers it does not render. `converted`: rewritten into the channel's own syntax at send time. `rendered`: the platform's own widget renders the formatting.",
+      ),
+    styles: z
+      .array(textFormatStyles)
+      .describe(
+        "Styles that render on this channel. Authors write them in WhatsApp syntax inside the plain `text` string: `*bold*`, `_italic_`, `~strikethrough~`, `` `inlineCode` ``, ``` ```monospace``` ```, `> quote` lines, `- bullet` lines and `1. numbered` lines. A style in neither `styles` nor `removedStyles` is sent as typed, markers included.",
+      ),
+    removedStyles: z
+      .array(textFormatStyles)
+      .describe(
+        "Styles whose markers this channel removes at send time: the text is kept, unformatted (e.g. Messenger sends `` `code` `` as `code`).",
+      ),
+    nestsStyles: z
+      .boolean()
+      .describe(
+        "False when the channel renders only the outermost of nested styles: on Messenger `*_text_*` shows bold, with the `_` as typed.",
+      ),
+  })
+  .nullable()
+  .describe(
+    "Message text formatting of a channel, or null when the channel does not format text (markers are sent as typed). Omnichannel has no formatting of its own (null): its text is converted per contact channel, so read `textFormattingByChannel`. Informational: it never blocks publish. Write formatting in WhatsApp syntax inside `text`; no extra field is needed.",
+  )
+
+export type CapabilitiesTextFormatting = z.infer<
+  typeof textFormattingSupportSchema
+>
+
 const capabilitiesChannelPolicySchema = z.object({
   policyVersion: z.number(),
   unsupportedSteps: z.array(z.string()),
@@ -57,6 +93,7 @@ const capabilitiesChannelPolicySchema = z.object({
     .describe(
       "Button styles this channel renders on step and card buttons (set a button's `style`), or null when it has none and ignores `style`. A style never blocks publish.",
     ),
+  textFormatting: textFormattingSupportSchema,
   limits: z.object({
     buttonCount: z
       .number()
@@ -72,7 +109,18 @@ const capabilitiesChannelPolicySchema = z.object({
     cardTitle: z.number().optional(),
     text: z.number(),
     viewCatalog: z.object({ footer: z.number(), text: z.number() }).optional(),
+    caption: z
+      .number()
+      .optional()
+      .describe(
+        "Most characters in the `caption` of a `sendImage` / `sendVideo` step. Absent when the channel cannot send a caption on a media message; publish then refuses one.",
+      ),
   }),
+  mediaNotes: z
+    .array(z.enum(mediaNoteStepTypes))
+    .describe(
+      "Media steps this channel can send as a note when `asNote` is true: `sendAudio` as a voice message, `sendVideo` as a round video message. Empty when the channel has no notes; publish then refuses `asNote`.",
+    ),
   productMessages: z
     .object({
       displays: z
@@ -165,6 +213,11 @@ export const capabilitiesFlowSpecSchema = z
     waitUnits: z.array(z.string()).describe("Supported wait-step delay units."),
     channels: z.array(z.string()).describe("Supported flow channels."),
     policyVersion: z.number().describe("Channel policy version."),
+    textFormattingByChannel: z
+      .record(channelTypes, textFormattingSupportSchema)
+      .describe(
+        "Text formatting of every channel, so an omnichannel flow can be checked per channel: it renders only where a channel's entry is not null.",
+      ),
     selectedChannelPolicy: capabilitiesChannelPolicySchema
       .optional()
       .describe("Machine-readable policy for the requested channel."),

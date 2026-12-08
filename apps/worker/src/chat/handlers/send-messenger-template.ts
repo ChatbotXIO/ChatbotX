@@ -6,6 +6,10 @@ import {
   queueMessageCreatedEvent,
 } from "@chatbotx.io/business"
 import {
+  MessageTemplateUnavailableError,
+  parseSendError,
+} from "@chatbotx.io/business/errors"
+import {
   SENT_FROM_INBOX_KEY,
   sentByUserAttributes,
 } from "@chatbotx.io/database/partials"
@@ -31,11 +35,7 @@ import {
   startExternalFlowStepDefaultFn,
   stepTypes,
 } from "@chatbotx.io/flow-config"
-import {
-  ChannelError,
-  ChannelErrorCategory,
-  parseSdkError,
-} from "@chatbotx.io/sdk"
+import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { resolveStackFrames } from "@chatbotx.io/utils/error-log"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
@@ -55,8 +55,7 @@ import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
 } from "../utils/retry"
-// Disabled — see the commented-out enqueueTemplateSentEvaluation call below.
-// import { enqueueTemplateSentEvaluation } from "./enqueue-template-sent-evaluation"
+import { recordTemplateSent } from "./record-template-sent"
 import {
   isDeliveredDirectMessage,
   markConversationReadAfterDelivery,
@@ -253,7 +252,7 @@ export async function processMessengerTemplate(
         { templateId: template.id, inboxId: contactInbox.inboxId },
         "Messenger template validation failed - not approved or not found",
       )
-      throw new Error(`Messenger template validation failed: ${template.id}`)
+      throw new MessageTemplateUnavailableError(template.id)
     }
 
     // Extracted once per send and shared by the header guard and the button
@@ -393,19 +392,12 @@ export async function processMessengerTemplate(
       })
     }
 
-    // 2026-09-24: ads-conversion rule engine is hidden and unused. This
-    // follow-up job used to be enqueued after EVERY template send and only
-    // added load to the integration queue (one job + one attribution lookup
-    // per send, then exit). Kept commented out instead of deleted so it can
-    // be re-enabled if the rule engine ever ships again.
-    // await enqueueTemplateSentEvaluation({
-    //   workspaceId: conversation.workspaceId,
-    //   channel: "messenger",
-    //   integrationId: validated.inbox.integrationMessenger.id,
-    //   contactInboxId: contactInbox.id,
-    //   templateId: template.id,
-    //   messageId: newMessage.id,
-    // })
+    await recordTemplateSent({
+      workspaceId: conversation.workspaceId,
+      contactInbox,
+      templateId: template.id,
+      message: newMessage,
+    })
 
     await emit(messageEventTypeSchema.enum["message:sent"], {
       ...eventLogData,
@@ -437,7 +429,7 @@ export async function processMessengerTemplate(
       message: { ...newMessage, sourceId: providerMessageId || null },
     }
   } catch (error) {
-    const errorData = await parseSdkError(error)
+    const errorData = await parseSendError(error)
 
     logger.error(
       {
@@ -534,13 +526,11 @@ export async function sendMessengerTemplateMessage(
     )
 
     if (!validated) {
-      const error = new Error(
-        `Messenger template not found or not approved: templateId=${templateId}, inboxId=${contactInbox.inboxId}`,
-      )
+      const error = new MessageTemplateUnavailableError(templateId)
       await emit(messageEventTypeSchema.enum["message:failed"], {
         ...eventLogData,
         action: { messageId: "", flowId: "" },
-        errorData: await parseSdkError(error),
+        errorData: await parseSendError(error),
         errorStack: resolveStackFrames(error),
         occurredAt: new Date(),
         willRetry: willSendRetry({

@@ -23,7 +23,9 @@ vi.mock("../src/client", () => ({
   sql: mocks.sql,
 }))
 
-vi.mock("../src/schema", () => ({
+vi.mock("../src/schema", async (importOriginal) => ({
+  // The rest of the schema stays real: other repositories read it at import time.
+  ...(await importOriginal<typeof import("../src/schema")>()),
   integrationMessengerModel: {
     createdAt: "createdAt",
     name: "name",

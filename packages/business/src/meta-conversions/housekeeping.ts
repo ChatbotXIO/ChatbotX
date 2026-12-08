@@ -1,20 +1,22 @@
-import { metaCapiEventRepository } from "@chatbotx.io/database/repositories"
+import {
+  metaCapiDestinationRepository,
+  metaCapiEventRepository,
+} from "@chatbotx.io/database/repositories"
 import type { MetaCapiEventModel } from "@chatbotx.io/database/types"
+import { metaCapiTerminalTransition } from "../conversions/terminal-transition"
 import { logger } from "../logger"
 import { resolveWorkspaceFreezeReasonById } from "../workspace-lifecycle/with-blocked-owner-guard"
 import { metaCapiSweepErrors } from "./failure-reason"
+import { settleStaleLease } from "./send-error-policy"
 import { enqueueSend, isSendJobLive } from "./send-queue"
 import {
-  PENDING_EXPIRES_AFTER_MS,
+  maxEventAgeMs,
   STALE_CLAIM_AFTER_MS,
   STRANDED_PENDING_AFTER_MS,
   SWEEP_LIMIT,
 } from "./timing"
 
 type Event = MetaCapiEventModel
-
-/** Stored when the sweep ends a pending manual event; reads as `deliveryFailed`. */
-const MANUAL_NOT_DELIVERED_ERROR = "manualEventNotDelivered"
 
 /** One owner check per workspace per run, not per event. */
 type ActiveWorkspaceCache = Map<string, Promise<boolean>>
@@ -48,37 +50,11 @@ const failPending = async (event: Event, capiError: string): Promise<void> => {
     attempt: event.attempt,
   })
   if (claimed) {
-    await metaCapiEventRepository.finishSending({
+    await metaCapiTerminalTransition({
       ...lease,
       to: "failed",
       capiError,
     })
-  }
-}
-
-/**
- * A lease older than the stale window belongs to a crashed worker, and the
- * request may or may not have reached Meta. Meta does not de-duplicate
- * business-messaging events, so the event is never sent again: it ends as
- * `outcomeUnknown`. Fenced by the observed token, so a worker that finished in
- * the meantime wins.
- */
-const failStaleSending = async (event: Event): Promise<void> => {
-  if (!event.claimToken) {
-    return
-  }
-  const finished = await metaCapiEventRepository.finishSending({
-    id: event.id,
-    workspaceId: event.workspaceId,
-    claimToken: event.claimToken,
-    to: "failed",
-    capiError: metaCapiSweepErrors.outcomeUnknown,
-  })
-  if (finished) {
-    logger.warn(
-      { eventId: event.id, workspaceId: event.workspaceId },
-      "meta capi: stale send lease ended as outcomeUnknown, not resent",
-    )
   }
 }
 
@@ -93,20 +69,70 @@ const redrivePending = async (event: Event): Promise<void> => {
   }
 }
 
+/**
+ * A lease older than the stale window belongs to a crashed worker. One whose
+ * request never started cannot have reached Meta: it goes back to pending and is
+ * redriven. For one that had started, the request may or may not have reached
+ * Meta, which does not de-duplicate business-messaging events, so the event is
+ * never sent again: it ends as `outcomeUnknown`. Fenced by the observed token,
+ * so a worker that finished in the meantime wins.
+ */
+const settleStaleSending = async (
+  event: Event,
+  testModeIntegrations: ReadonlySet<string>,
+): Promise<void> => {
+  const { claimToken } = event
+  if (!claimToken) {
+    return
+  }
+  const lease = { id: event.id, workspaceId: event.workspaceId, claimToken }
+  const outcome = await settleStaleLease({
+    requestStarted: event.sendStartedAt !== null,
+    releaseUnstarted: () =>
+      metaCapiEventRepository.releaseUnstartedClaim(lease),
+    requeue: redrivePending,
+    endUnknown: () =>
+      metaCapiTerminalTransition({
+        ...lease,
+        to: "failed",
+        capiError: metaCapiSweepErrors.outcomeUnknown,
+        // The working row does not record whether the request carried a test code.
+        // A crashed send is attributed from the destination's current test mode, so a
+        // send that carried the Page-wide code is not reported as production. The
+        // approximation: test mode switched on or off during the lease window (a few
+        // minutes) can attribute the event the other way.
+        carriedTestCode: testModeIntegrations.has(
+          `${event.channel}:${event.integrationId}`,
+        ),
+      }),
+  })
+  if (outcome === "endedUnknown") {
+    logger.warn(
+      { eventId: event.id, workspaceId: event.workspaceId },
+      "meta capi: stale send lease ended as outcomeUnknown, not resent",
+    )
+  } else if (outcome === "released") {
+    logger.warn(
+      { eventId: event.id, workspaceId: event.workspaceId },
+      "meta capi: stale send lease never started, redriven",
+    )
+  }
+}
+
 const sweepPending = async (
   event: Event,
   now: Date,
   cache: ActiveWorkspaceCache,
 ): Promise<void> => {
-  if (now.getTime() - event.createdAt.getTime() > PENDING_EXPIRES_AFTER_MS) {
+  // The window runs from the earlier of receipt and the event's own time: Meta
+  // rejects by `event_time`, and an in-store event may be received days after
+  // the sale. For an ordinary event both are the same instant.
+  const startedAt = Math.min(
+    event.createdAt.getTime(),
+    event.occurredAt.getTime(),
+  )
+  if (now.getTime() - startedAt > maxEventAgeMs(event.actionSource)) {
     await failPending(event, metaCapiSweepErrors.expired)
-    return
-  }
-  // A manual event must never be redriven through the queue: the manual path
-  // inserts its rows already claimed, so one is never pending. This branch only
-  // guards against future misuse, ending such a row instead of sending it.
-  if (event.source === "manual") {
-    await failPending(event, MANUAL_NOT_DELIVERED_ERROR)
     return
   }
   // Rotate rows that are fine (live job) or deliberately skipped (blocked
@@ -133,14 +159,25 @@ export const sweepStrandedMetaCapiEvents = async (
 ): Promise<void> => {
   const stranded = await metaCapiEventRepository.listStranded({
     pendingOlderThan: new Date(now.getTime() - STRANDED_PENDING_AFTER_MS),
-    sendingOlderThan: new Date(now.getTime() - STALE_CLAIM_AFTER_MS),
+    sendingOlderThanMs: STALE_CLAIM_AFTER_MS,
     limit: SWEEP_LIMIT,
   })
   const cache: ActiveWorkspaceCache = new Map()
+  // One batched read of the stale sends' destinations, never one per event.
+  const testModeIntegrations =
+    await metaCapiDestinationRepository.listWithTestCode(
+      stranded
+        .filter((event) => event.capiStatus === "sending")
+        .map(({ workspaceId, channel, integrationId }) => ({
+          workspaceId,
+          channel,
+          integrationId,
+        })),
+    )
   for (const event of stranded) {
     try {
       await (event.capiStatus === "sending"
-        ? failStaleSending(event)
+        ? settleStaleSending(event, testModeIntegrations)
         : sweepPending(event, now, cache))
     } catch (error) {
       logger.warn(

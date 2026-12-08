@@ -6,6 +6,10 @@ import {
   queueMessageCreatedEvent,
 } from "@chatbotx.io/business"
 import {
+  MessageTemplateUnavailableError,
+  parseSendError,
+} from "@chatbotx.io/business/errors"
+import {
   SENT_FROM_INBOX_KEY,
   sentByUserAttributes,
 } from "@chatbotx.io/database/partials"
@@ -30,7 +34,6 @@ import {
   ChannelError,
   ChannelErrorCategory,
   type MessageTemplateEntity,
-  parseSdkError,
   shouldAddressBySourceUserId,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
@@ -53,8 +56,7 @@ import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
 } from "../utils/retry"
-// Disabled — see the commented-out enqueueTemplateSentEvaluation call below.
-// import { enqueueTemplateSentEvaluation } from "./enqueue-template-sent-evaluation"
+import { recordTemplateSent } from "./record-template-sent"
 import { convertButtonsToTemplate } from "./send-flow-step"
 import {
   isDeliveredDirectMessage,
@@ -258,7 +260,7 @@ export async function processWhatsappTemplate(
         { templateId: template.id, inboxId: contactInbox.inboxId },
         "Template validation failed - not approved or not found",
       )
-      throw new Error(`Template validation failed: ${template.id}`)
+      throw new MessageTemplateUnavailableError(template.id)
     }
 
     assertTemplateAllowedForContactInbox({
@@ -426,19 +428,12 @@ export async function processWhatsappTemplate(
       })
     }
 
-    // 2026-09-24: ads-conversion rule engine is hidden and unused. This
-    // follow-up job used to be enqueued after EVERY template send and only
-    // added load to the integration queue (one job + one attribution lookup
-    // per send, then exit). Kept commented out instead of deleted so it can
-    // be re-enabled if the rule engine ever ships again.
-    // await enqueueTemplateSentEvaluation({
-    //   workspaceId: conversation.workspaceId,
-    //   channel: "whatsapp",
-    //   integrationId: validated.inbox.integrationWhatsapp.id,
-    //   contactInboxId: contactInbox.id,
-    //   templateId: template.id,
-    //   messageId: newMessage.id,
-    // })
+    await recordTemplateSent({
+      workspaceId: conversation.workspaceId,
+      contactInbox,
+      templateId: template.id,
+      message: newMessage,
+    })
 
     await emit(messageEventTypeSchema.enum["message:sent"], {
       ...eventLogData,
@@ -484,7 +479,7 @@ export async function processWhatsappTemplate(
       message: { ...newMessage, sourceId: providerMessageId || null },
     }
   } catch (error) {
-    const errorData = await parseSdkError(error)
+    const errorData = await parseSendError(error)
 
     logger.error(
       {
@@ -578,13 +573,11 @@ export async function sendWhatsappTemplateMessage(
     )
 
     if (!validated) {
-      const error = new Error(
-        `WhatsApp template not found or not approved: ${templateId}`,
-      )
+      const error = new MessageTemplateUnavailableError(templateId)
       await emit(messageEventTypeSchema.enum["message:failed"], {
         ...eventLogData,
         action: { messageId: "", flowId: "" },
-        errorData: await parseSdkError(error),
+        errorData: await parseSendError(error),
         errorStack: resolveStackFrames(error),
         occurredAt: new Date(),
         willRetry: willSendRetry({

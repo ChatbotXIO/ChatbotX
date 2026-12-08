@@ -3,6 +3,7 @@ import {
   adsConversionService,
   contactActivityService,
 } from "@chatbotx.io/business"
+import { isAdsEligibleChannel } from "@chatbotx.io/business/ads-conversion/channel-fields"
 import { enqueueLeaderboardAward } from "@chatbotx.io/business/leaderboard"
 import { db } from "@chatbotx.io/database/client"
 import type { FileType } from "@chatbotx.io/database/partials"
@@ -123,19 +124,25 @@ export const dispatchAutomatedResponseReply = async (props: {
     }
 
     // Ads conversion `keywordMatched` trigger: only inbound-type rules
-    // (invariant — never outbound, e.g. replyByOutboundAutomatedResponse)
-    // and only on WhatsApp, where CTWA attribution exists.
-    if (
-      rule.type === "inbound" &&
-      adsConversionService.isEligibleChannel(contactInbox.channel)
-    ) {
-      await adsConversionService.enqueueKeywordMatchedEvaluation({
+    // (invariant — never outbound, e.g. replyByOutboundAutomatedResponse).
+    // Stored before the reply is dispatched, so a failure throws and the job
+    // retries without having sent anything; the message id (with the rule's)
+    // makes the retry a no-op.
+    if (rule.type === "inbound" && isAdsEligibleChannel(contactInbox.channel)) {
+      await adsConversionService.recordRuleOccurrencesNow({
         workspaceId: conversation.workspaceId,
-        channel: contactInbox.channel,
-        inboxId: contactInbox.inboxId,
-        contactInboxId: contactInbox.id,
-        automatedResponseId: rule.id,
-        messageId,
+        subjects: [
+          {
+            contactId: contactInbox.contactId,
+            contactInboxId: contactInbox.id,
+            occurredAt: createdAtFromId(messageId) ?? new Date(),
+            occurrenceId: `${messageId}-${rule.id}`,
+            occurrence: {
+              type: "keywordMatched",
+              automatedResponseId: rule.id,
+            },
+          },
+        ],
       })
     }
 

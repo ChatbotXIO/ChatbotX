@@ -8,7 +8,12 @@ import type {
   ProductMessageUnresolvableReason,
   RestrictedBroadcastPlanPolicy,
 } from "@chatbotx.io/database/partials"
-import { SdkException } from "@chatbotx.io/sdk"
+import {
+  type ParsedError,
+  parseSdkError,
+  SdkException,
+  UNKNOWN_ERROR,
+} from "@chatbotx.io/sdk"
 import type { ChannelPostShareRefusalReason } from "@chatbotx.io/utils/channel-post"
 import { DrizzleQueryError } from "drizzle-orm"
 
@@ -275,6 +280,21 @@ export class BroadcastValidationException extends ChatbotXException {
   }
 }
 
+/**
+ * A caller who may not view email, phone or WhatsApp ID tried to send, copy or
+ * change an audience filter that uses them. Its own code, so the app layer can
+ * show a translated message instead of this English text.
+ */
+export class BroadcastRestrictedFilterException extends ChatbotXException {
+  constructor() {
+    super(
+      "This audience filter uses fields you cannot view, so it cannot be sent, copied or changed from your account.",
+      "broadcastRestrictedFilter",
+      403,
+    )
+  }
+}
+
 export const notFoundException = (message: string) =>
   new ChatbotXException(message, "notFound", 404)
 
@@ -367,6 +387,14 @@ export const channelDuplicatedException = () =>
  */
 export const credentialMissingException = (message: string) =>
   new ChatbotXException(message, "credentialMissing")
+
+/** The connect link was revoked, expired, already used, or bound to another session. */
+export const connectLinkUnavailableException = () =>
+  new ChatbotXException(
+    "This connect link is no longer valid.",
+    "connectLinkUnavailable",
+    410,
+  )
 
 /**
  * A connect flow's session (the `ConnectSession` row for Messenger/Instagram,
@@ -648,6 +676,43 @@ export class ChannelPostShareRefusedError extends ChatbotXException {
   }
 }
 
+/**
+ * The template cannot be sent from the contact's page or number: it is not
+ * approved there, was deleted, or the page is no longer connected. Meta approves
+ * a template for one Messenger Page or one WhatsApp Business account, so a flow,
+ * sequence or broadcast that pins one reaches only contacts there. Permanent for
+ * this send: the template, the connection or the audience has to change.
+ */
+export class MessageTemplateUnavailableError extends ChatbotXException {
+  constructor(templateId: string) {
+    super(
+      `Template ${templateId} is not available on this contact's page or number.`,
+      "messageTemplateUnavailable",
+      422,
+    )
+  }
+}
+
+/**
+ * The `ParsedError` a failed send records: the `message:failed` `errorData` and
+ * a broadcast or sequence run's `errorContent`. A channel error keeps its parsed
+ * provider fields. A `ChatbotXException` is a refusal we raise on purpose, so it
+ * keeps its code and public message, and a new one reads correctly without
+ * touching this function. Anything else stays `UNKNOWN_ERROR`: an unexpected
+ * error's message can carry internals.
+ */
+export const parseSendError = async (error: unknown): Promise<ParsedError> => {
+  if (error instanceof ChatbotXException) {
+    return {
+      message: toPublicErrorMessage(error, UNKNOWN_ERROR.message),
+      code: error.code,
+      statusCode: error.httpStatusCode,
+      subcode: UNKNOWN_ERROR.subcode,
+    }
+  }
+  return await parseSdkError(error)
+}
+
 const imagesNotSupportedOnChannelCode: typeof IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE =
   "imagesNotSupportedOnChannel"
 
@@ -677,5 +742,19 @@ export class ImagesNotSupportedOnChannelError extends ChatbotXException {
       channel: props.channel,
       max: props.max,
     }
+  }
+}
+
+/**
+ * A manual (Inbox) or API send into a Voice conversation: a phone call carries
+ * no typed messages. Bot/automation sends are never refused.
+ */
+export class VoiceSendNotSupportedError extends ChatbotXException {
+  constructor() {
+    super(
+      "Messages can't be sent into a voice call",
+      "VOICE_SEND_NOT_SUPPORTED",
+      422,
+    )
   }
 }

@@ -3,6 +3,7 @@ import type {
   Context,
   IncomingAttachment,
 } from "@chatbotx.io/sdk"
+import { formatMetaMessageText } from "@chatbotx.io/utils/meta-text-formatting"
 import { usagePauseMs } from "@chatbotx.io/utils/meta-usage"
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
@@ -146,7 +147,10 @@ export const sendPrivateReplyMessage = (
       },
       json: {
         recipient: { comment_id: commentId },
-        message: { ...message, metadata: MESSENGER_MESSAGE_METADATA },
+        message: {
+          ...formatMetaMessageText(message),
+          metadata: MESSENGER_MESSAGE_METADATA,
+        },
         persona_id: personaId,
       },
       retry: 0,

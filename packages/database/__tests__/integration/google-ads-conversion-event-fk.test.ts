@@ -8,51 +8,33 @@ import type { DatabaseClient } from "../../src/client"
 import { relations } from "../../src/relations"
 // biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
 import * as schema from "../../src/schema"
+import {
+  seedOwnerWorkspace,
+  withRolledBackTransaction,
+} from "./conversion-seed"
 import { realDatabaseUrl } from "./database-url"
 
 const databaseUrl = realDatabaseUrl()
 
-class RollbackSignal extends Error {}
-
-const withRolledBackTransaction = async (
-  db: DatabaseClient,
-  fn: (tx: DatabaseClient) => Promise<void>,
-): Promise<void> => {
-  try {
-    await db.transaction(async (tx) => {
-      await fn(tx)
-      throw new RollbackSignal()
-    })
-  } catch (error) {
-    if (!(error instanceof RollbackSignal)) {
-      throw error
-    }
-  }
-}
-
 /** Seeds a workspace with a connected satellite, a contact inbox and one linked event. */
 const seedLinkedEvent = async (tx: DatabaseClient) => {
   const suffix = `${Date.now()}-${Math.random()}`
-  const [owner] = await tx
-    .insert(schema.userModel)
-    .values({ email: `google-ads-fk-${suffix}@example.test` })
-    .returning({ id: schema.userModel.id })
-  const [workspace] = await tx
-    .insert(schema.workspaceModel)
-    .values({ name: `google-ads-fk-${suffix}`, ownerId: owner.id })
-    .returning({ id: schema.workspaceModel.id })
+  const { workspaceId } = await seedOwnerWorkspace(tx, {
+    prefix: "google-ads-fk",
+    suffix,
+  })
   const [inbox] = await tx
     .insert(schema.inboxModel)
     .values({
       channel: "instagram",
       name: `Instagram ${suffix}`,
       sourceId: `instagram-${suffix}`,
-      workspaceId: workspace.id,
+      workspaceId,
     })
     .returning({ id: schema.inboxModel.id })
   const [contact] = await tx
     .insert(schema.contactModel)
-    .values({ workspaceId: workspace.id })
+    .values({ workspaceId })
     .returning({ id: schema.contactModel.id })
   const [contactInbox] = await tx
     .insert(schema.contactInboxModel)
@@ -67,12 +49,12 @@ const seedLinkedEvent = async (tx: DatabaseClient) => {
     .returning({ id: schema.contactInboxModel.id })
   const [integration] = await tx
     .insert(schema.integrationModel)
-    .values({ workspaceId: workspace.id, integrationType: "googleAds" })
+    .values({ workspaceId, integrationType: "googleAds" })
     .returning({ id: schema.integrationModel.id })
   const [satellite] = await tx
     .insert(schema.integrationGoogleAdsModel)
     .values({
-      workspaceId: workspace.id,
+      workspaceId,
       integrationId: integration.id,
       auth: {},
       customerId: "1234567890",
@@ -81,7 +63,7 @@ const seedLinkedEvent = async (tx: DatabaseClient) => {
   const [event] = await tx
     .insert(schema.googleAdsConversionEventModel)
     .values({
-      workspaceId: workspace.id,
+      workspaceId,
       integrationGoogleAdsId: satellite.id,
       contactInboxId: contactInbox.id,
       customerId: "1234567890",

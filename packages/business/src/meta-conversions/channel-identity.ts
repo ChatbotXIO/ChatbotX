@@ -42,6 +42,20 @@ const channelIdentityBuilders = {
   ) => Record<string, string>
 }
 
+/**
+ * The Meta resource a destination's dataset belongs to: the Page, the Instagram
+ * account or the WhatsApp Business Account. Unlike the local integration id it is
+ * the same after the channel is deleted and connected again.
+ */
+export const metaResourceIdOf = (
+  integration: MetaConversionsIntegrationByChannel[MetaConversionsChannel],
+): string => {
+  if ("wabaId" in integration) {
+    return integration.wabaId
+  }
+  return "igId" in integration ? integration.igId : integration.pageId
+}
+
 export type ChannelIdentity<
   TChannel extends MetaConversionsChannel = MetaConversionsChannel,
 > = ReturnType<(typeof channelIdentityBuilders)[TChannel]>

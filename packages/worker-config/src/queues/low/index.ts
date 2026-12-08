@@ -34,7 +34,9 @@ export const LowJobAction = {
   refreshChannelPostMetrics: "refreshChannelPostMetrics",
   reconnectPublishFanOut: "reconnectPublishFanOut",
   refreshPublishDestinationAvatar: "refreshPublishDestinationAvatar",
+  refreshPostAuthorAvatar: "refreshPostAuthorAvatar",
   recheckPublishDestinationScopes: "recheckPublishDestinationScopes",
+  zaloPersonalQrLogin: "zaloPersonalQrLogin",
   // Routed here by `enqueueIntegrationJob`; same strings as IntegrationJobAction.
   messageStatus: "messageStatus",
   contactMarkAsRead: "contactMarkAsRead",
@@ -190,6 +192,16 @@ export type LowJobRefreshPublishDestinationAvatar = {
 }
 
 /**
+ * Fetches and re-hosts the picture of one post creator (`ChannelPostAuthor`).
+ * Ids only: the worker loads the inbox token itself. jobId
+ * `refresh-post-author-avatar-<id>` dedups the list views that ask for it.
+ */
+export type LowJobRefreshPostAuthorAvatar = {
+  type: typeof LowJobAction.refreshPostAuthorAvatar
+  data: { workspaceId: string; channelPostAuthorId: string }
+}
+
+/**
  * Re-reads the granted permissions of the inbox publish destinations a Posts
  * Connect tab showed, from the platform (`debug_token` of the stored token),
  * one destination after the other. Ids only (the worker loads the token). One
@@ -201,10 +213,32 @@ export type LowJobRecheckPublishDestinationScopes = {
   data: { destinationIds: string[]; workspaceId: string }
 }
 
+/**
+ * One personal Zalo QR login. It mostly waits for a person to scan a code and
+ * confirm on the phone (up to three minutes); the worker caps how many run at
+ * once per process (`ZALO_PERSONAL_QR_CONCURRENCY`) and parks the rest, so they
+ * never fill the queue's slots. The QR image and progress live in Redis
+ * (`zaloPersonalQrSessionStore`), never in the job payload.
+ */
+export type LowJobZaloPersonalQrLogin = {
+  type: typeof LowJobAction.zaloPersonalQrLogin
+  data: {
+    /** The `zaloPersonalQrSessionStore` login this job drives. */
+    sessionId: string
+    workspaceId: string
+  }
+}
+
+/** `zalo-qr-<sessionId>`: one job per login, so a double enqueue is a no-op. */
+export const zaloPersonalQrLoginJobId = (sessionId: string): string =>
+  `zalo-qr-${sessionId}`
+
 export type LowJobData =
+  | LowJobZaloPersonalQrLogin
   | LowJobRecheckPublishDestinationScopes
   | LowJobReconnectPublishFanOut
   | LowJobRefreshPublishDestinationAvatar
+  | LowJobRefreshPostAuthorAvatar
   | LowJobCoexistAttachmentDownload
   | LowJobSyncChannelPosts
   | LowJobRefreshChannelPost
@@ -219,3 +253,22 @@ export const lowQueue = isNoRedisEnv()
       connection: getQueueConnection(queueNames.enum.low),
       defaultJobOptions,
     })
+
+/**
+ * Queues a personal Zalo QR login on `low`. One attempt: a retried login would
+ * show the user a second QR the dialog never asked for; a failed login ends as
+ * `failed` and the user starts again.
+ */
+export const enqueueZaloPersonalQrLogin = (
+  data: LowJobZaloPersonalQrLogin["data"],
+) =>
+  lowQueue.add(
+    LowJobAction.zaloPersonalQrLogin,
+    { type: LowJobAction.zaloPersonalQrLogin, data },
+    {
+      jobId: zaloPersonalQrLoginJobId(data.sessionId),
+      attempts: 1,
+      removeOnComplete: true,
+      removeOnFail: { count: 1000 },
+    },
+  )

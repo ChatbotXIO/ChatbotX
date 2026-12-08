@@ -1,7 +1,7 @@
 import { resolveIntegrationCapiConnection } from "@chatbotx.io/business/meta-conversions/connection-state"
 import { notFound } from "next/navigation"
-import { MessengerCapiTab } from "@/features/integration-messenger/components/messenger-capi-tab"
 import { findIntegrationMessenger } from "@/features/integration-messenger/queries"
+import { CapiSettingsSummary } from "@/features/meta-conversions/components/capi-settings-summary"
 import { withWorkspaceIdAndIdSchema } from "@/features/workspaces/schema/resource"
 
 export default async function MessengerAdsPage(props: {
@@ -20,16 +20,17 @@ export default async function MessengerAdsPage(props: {
   // The connection comes from what the integration stores — never from asking
   // Meta — and only plain fields reach the client: the encrypted token stays here.
   return (
-    <MessengerCapiTab
+    <CapiSettingsSummary
+      channel="messenger"
       connection={resolveIntegrationCapiConnection(
         "messenger",
         integrationMessenger,
       )}
-      integrationMessenger={{
+      integration={{
         id: integrationMessenger.id,
-        datasetId: integrationMessenger.datasetId,
-        capiTestEventCode: integrationMessenger.capiTestEventCode,
+        inboxId: integrationMessenger.inboxId,
       }}
+      workspaceId={data.workspaceId}
     />
   )
 }

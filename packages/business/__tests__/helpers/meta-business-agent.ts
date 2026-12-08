@@ -9,6 +9,7 @@ import {
   type Faq,
   type MetaBusinessAgentErrorCode,
   MetaBusinessAgentException,
+  parseToolRunOutput,
   type Skill,
 } from "@chatbotx.io/integration-meta-business-agent"
 import { type Mock, vi } from "vitest"
@@ -44,6 +45,28 @@ export const createFakeGateway = (): FakeMetaGateway => ({
   listConnectorTools: vi.fn(),
   createConnectorTool: vi.fn(),
   runConnectorTool: vi.fn(),
+  updateConnector: vi.fn(),
+  upsertConnectorOAuth: vi.fn(),
+  upsertConnectorCertificate: vi.fn(),
+  refreshConnectorMcpTools: vi.fn(),
+  getConnectorLogs: vi.fn(),
+  getConnectorTool: vi.fn(),
+  updateConnectorTool: vi.fn(),
+  deleteConnectorTool: vi.fn(),
+  parseToolRunOutput: vi.fn(parseToolRunOutput),
+  listAllowlist: vi.fn(),
+  addAllowlistEntry: vi.fn(),
+  deleteAllowlistEntry: vi.fn(),
+  getBudgets: vi.fn(),
+  setBudgets: vi.fn(),
+  listConversationTurns: vi.fn(),
+  listWebsites: vi.fn(),
+  createWebsite: vi.fn(),
+  updateWebsite: vi.fn(),
+  deleteWebsite: vi.fn(),
+  listFiles: vi.fn(),
+  deleteFile: vi.fn(),
+  findBudgetOwner: vi.fn(),
   afterRolloutChanged: vi.fn(),
 })
 
@@ -60,6 +83,8 @@ export const TARGET: MetaBusinessAgentTarget = {
   integrationId: "iw-1",
   entityId: "phone-number-1",
   accessToken: "channel-token",
+  accountId: "waba-1",
+  budgetOwner: null,
 }
 
 export const metaFailure = (

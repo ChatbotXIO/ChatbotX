@@ -54,7 +54,7 @@ describe("McpConnectGuide", () => {
   test("opens on the Claude guide with the Claude profile URL", () => {
     const text = visiblePanelText()
 
-    expect(text).toContain("https://app.chatbotx.io/mcp/claude")
+    expect(text).toContain("https://app.chatbotx.io/mcp/messages")
     expect(text).toContain("guide.steps.claude.step2.title")
     const link = container.querySelector<HTMLAnchorElement>(
       'a[href="https://claude.ai/new#customize/connectors/yours"]',
@@ -66,7 +66,7 @@ describe("McpConnectGuide", () => {
   test("switching to ChatGPT shows the OpenAI profile URL", () => {
     clickTab("clients.chatgpt")
 
-    expect(visiblePanelText()).toContain("https://app.chatbotx.io/mcp/openai")
+    expect(visiblePanelText()).toContain("https://app.chatbotx.io/mcp/messages")
     expect(
       container.querySelector('a[href="https://chatgpt.com/plugins"]'),
     ).not.toBeNull()

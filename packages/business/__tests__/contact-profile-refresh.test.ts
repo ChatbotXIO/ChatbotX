@@ -278,11 +278,12 @@ describe("capability table", () => {
     }
   })
 
-  test("hasOnDemandProfileApi is true for exactly messenger/instagram/zalo/line/telegram", () => {
+  test("hasOnDemandProfileApi is true for exactly messenger/instagram/zalo/zaloPersonal/line/telegram", () => {
     const onDemandChannels = [
       "messenger",
       "instagram",
       "zalo",
+      "zaloPersonal",
       "line",
       "telegram",
     ]

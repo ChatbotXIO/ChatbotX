@@ -2,26 +2,19 @@
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@chatbotx.io/ui/components/ui/avatar"
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { useQuery } from "@tanstack/react-query"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { PROVIDER_LABELS } from "@/features/social-accounts/lib/connections"
+import { useTimeDisplayFormat } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { useWorkspaceId } from "@/hooks/routing"
-import { orpc } from "@/lib/orpc/query"
-import {
-  INBOX_ICON_CONFIG,
-  InboxIcon,
-} from "../../inboxes/components/inbox-icon"
+import { INBOX_ICON_CONFIG } from "../../inboxes/components/inbox-icon"
+import { InboxPageAvatar } from "../../inboxes/components/inbox-page-avatar"
+import { useInboxAvatars } from "../../inboxes/hooks/use-inbox-avatars"
 import type { InboxAvatarResource } from "../../inboxes/schema/action"
 import type { ListConversationItemResource } from "../schema/resource"
 
@@ -39,9 +32,6 @@ const LAST_MESSAGE_TIME_FORMAT = {
   hour: "2-digit",
   minute: "2-digit",
 } as const
-
-// A page picture rarely changes: one read per set of inboxes is enough.
-const AVATAR_STALE_TIME_MS = 10 * 60 * 1000
 
 const lastMessageTime = (contactInbox: ContactInbox): number =>
   contactInbox.lastMessageAt
@@ -79,38 +69,6 @@ const latestOf = (
   return millis.length > 0 ? new Date(Math.max(...millis)) : null
 }
 
-/**
- * The page picture, as the Posts pickers show it, with the channel's brand
- * mark in the corner like the conversation list. A channel without a page
- * picture (WhatsApp, Telegram, Zalo…) shows its brand mark instead.
- */
-function PageAvatar({
-  avatar,
-  channel,
-}: {
-  avatar: string | null
-  channel: ChannelType
-}) {
-  return (
-    <span className="relative inline-flex shrink-0">
-      <Avatar className="size-6">
-        {avatar ? <AvatarImage alt="" src={avatar} /> : null}
-        <AvatarFallback className="bg-muted">
-          <InboxIcon channel={channel} showLabel={false} size="small" />
-        </AvatarFallback>
-      </Avatar>
-      <span className="absolute -end-0.5 -bottom-0.5 rounded-full bg-background p-px">
-        <InboxIcon
-          channel={channel}
-          iconClassName="size-2.5"
-          showLabel={false}
-          size="small"
-        />
-      </span>
-    </span>
-  )
-}
-
 const WEB_URL = /^https?:\/\//i
 
 /** The page link is built by the server; still, only a web address opens. */
@@ -139,7 +97,7 @@ function PageChip({
   )
   const content = (
     <>
-      <PageAvatar avatar={page?.avatar ?? null} channel={channel} />
+      <InboxPageAvatar avatar={page?.avatar ?? null} channel={channel} />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate text-[0.6875rem] text-muted-foreground">
           {channelLabel}
@@ -219,7 +177,7 @@ export function ConversationPageStrip({
   conversation: ListConversationItemResource
 }) {
   const t = useTranslations("conversationPages")
-  const format = useFormatter()
+  const { formatDateTime } = useTimeDisplayFormat()
   const workspaceId = useWorkspaceId()
   const latestMessage = conversation.messages?.[0]
   const pages = useMemo(
@@ -230,24 +188,8 @@ export function ConversationPageStrip({
       ),
     [conversation.contactInboxes, latestMessage?.contactInboxId],
   )
-  const inboxIds = useMemo(
-    () => [...new Set(pages.map((page) => page.inboxId))].sort(),
-    [pages],
-  )
-  const avatars = useQuery({
-    ...orpc.inboxesAPI.listInboxAvatarsAuthenticatedAPI.queryOptions({
-      input: { inboxIds, workspaceId },
-    }),
-    enabled: inboxIds.length > 0,
-    staleTime: AVATAR_STALE_TIME_MS,
-  })
-  const avatarByInbox = useMemo(
-    () =>
-      new Map(
-        (avatars.data?.data ?? []).map((entry) => [entry.inboxId, entry]),
-      ),
-    [avatars.data],
-  )
+  const inboxIds = useMemo(() => pages.map((page) => page.inboxId), [pages])
+  const avatarByInbox = useInboxAvatars(workspaceId, inboxIds)
 
   const [current] = pages
   if (!current) {
@@ -300,7 +242,7 @@ export function ConversationPageStrip({
             {t("lastMessage")}
           </span>
           <time className="text-xs" dateTime={lastMessageAt.toISOString()}>
-            {format.dateTime(lastMessageAt, LAST_MESSAGE_TIME_FORMAT)}
+            {formatDateTime(lastMessageAt, LAST_MESSAGE_TIME_FORMAT)}
           </time>
         </div>
       )}

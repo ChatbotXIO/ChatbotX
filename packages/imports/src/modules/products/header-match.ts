@@ -3,14 +3,7 @@ import {
   type ProductImportField,
   productImportFields,
 } from "@chatbotx.io/database/partials"
-
-export const normalizeProductHeader = (raw: string): string =>
-  raw
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "")
+import { normalizeImportHeader, normalizeLatinImportHeader } from "../../utils"
 
 const HEADER_CANDIDATES = {
   name: ["name", "productname", "tensanpham"],
@@ -28,7 +21,7 @@ const HEADER_CANDIDATES = {
 const normalizedCandidates = Object.fromEntries(
   productImportFields.options.map((field) => [
     field,
-    new Set(HEADER_CANDIDATES[field].map(normalizeProductHeader)),
+    new Set(HEADER_CANDIDATES[field].map(normalizeImportHeader)),
   ]),
 ) as Record<ProductImportField, Set<string>>
 
@@ -42,7 +35,8 @@ export const matchProductImportHeaders = (
     const match = headers.find(
       (header) =>
         !matchedColumns.has(header) &&
-        normalizedCandidates[field].has(normalizeProductHeader(header)),
+        (normalizedCandidates[field].has(normalizeImportHeader(header)) ||
+          normalizedCandidates[field].has(normalizeLatinImportHeader(header))),
     )
     if (match) {
       result[field] = match

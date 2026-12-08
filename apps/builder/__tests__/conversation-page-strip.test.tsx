@@ -1,13 +1,21 @@
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import type { ListConversationItemResource } from "@/features/conversations/schema/resource"
 import type { InboxAvatarResource } from "@/features/inboxes/schema/action"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => (key: string, values?: Record<string, string>) =>
     values ? `${key}:${Object.values(values).join("|")}` : key,
-  useFormatter: () => ({ dateTime: (at: Date) => at.toISOString() }),
+  useFormatter: () => ({
+    dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en", { timeZone: "UTC", ...options }).format(
+        value,
+      ),
+  }),
 }))
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
 vi.mock("@/lib/orpc/query", () => ({
@@ -20,7 +28,11 @@ vi.mock("@/lib/orpc/query", () => ({
 
 const avatarState = { data: [] as InboxAvatarResource[] }
 vi.mock("@tanstack/react-query", () => ({
-  useQuery: () => ({ data: { data: avatarState.data } }),
+  useQueries: ({
+    combine,
+  }: {
+    combine: (results: { data: { data: InboxAvatarResource[] } }[]) => unknown
+  }) => combine([{ data: { data: avatarState.data } }]),
 }))
 
 const { ConversationPageStrip } = await import(
@@ -64,6 +76,31 @@ describe("ConversationPageStrip page link", () => {
     act(() => {
       root.render(<ConversationPageStrip conversation={item} />)
     })
+
+  test.each([
+    ["24-hour", "00:00"],
+    ["12-hour", "12:00 AM"],
+  ] as const satisfies readonly (readonly [
+    TimeDisplayFormat,
+    string,
+  ])[])("shows the last message time in the workspace %s format", async (timeDisplayFormat, time) => {
+    avatarState.data = []
+    await act(() => {
+      root.render(
+        <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
+          <ConversationPageStrip
+            conversation={conversation([
+              contactInbox("1", "messenger", "My Page"),
+            ])}
+          />
+        </WorkspaceDisplaySettingsProvider>,
+      )
+    })
+
+    expect(
+      container.querySelector("time")?.textContent?.replaceAll("\u202f", " "),
+    ).toBe(`11/20/2026, ${time}`)
+  })
 
   test("a page with a URL opens on its network in a new tab", async () => {
     avatarState.data = [

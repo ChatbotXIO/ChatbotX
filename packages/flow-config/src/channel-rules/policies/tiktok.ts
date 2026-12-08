@@ -18,6 +18,7 @@ export const tiktokFlowPolicy = defineChannelFlowPolicy({
     cardTitle: TIKTOK_CARD_TITLE_MAX,
     text: 6000,
   },
+  textFormatting: null,
   quickRepliesShareButtonSlots: true,
   supported: [
     stepTypes.enum.sendText,

@@ -60,9 +60,11 @@ describe("templateChannelsSchema", () => {
       "telegram",
       "line",
       "zalo",
+      "zaloPersonal",
       "webchat",
       "smtp",
       "api",
+      "voice",
     ])
   })
 })

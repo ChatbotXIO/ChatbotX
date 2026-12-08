@@ -18,7 +18,7 @@ export default async function UpdateTriggerPage({
   }
 
   const { workspaceId, id } = data
-  await requireWorkspacePermission(workspaceId, "superAdmin")
+  await requireWorkspacePermission(workspaceId, "triggers")
   const trigger = await findTrigger({ workspaceId, id })
   if (!trigger) {
     return notFound()

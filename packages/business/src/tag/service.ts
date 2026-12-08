@@ -36,6 +36,7 @@ import {
 import { emitTagApplied, emitTagRemoved } from "@chatbotx.io/events"
 import { withCache } from "@chatbotx.io/redis"
 import { createId, isNumericId } from "@chatbotx.io/utils"
+import type { OccurrenceSubject } from "../ads-conversion/rule-occurrences"
 import { adsConversionService } from "../ads-conversion/service"
 import { BaseService } from "../base.service"
 import { type ContactAccessScope, contactService } from "../contact"
@@ -55,6 +56,25 @@ const CONTACT_CHUNK_SIZE = 200
 
 /** One contact/tag link. */
 type TagLinkPair = { contactId: string; tagId: string }
+
+/**
+ * The Auto send occurrences of tag links just inserted. A link has no row id or
+ * time of its own, so each occurrence gets a fresh id minted with it, in the
+ * transaction that inserts the link: the link is inserted once, so the id is too.
+ */
+const tagAppliedSubjects = (
+  links: readonly TagLinkPair[],
+  contactInboxId?: string,
+): OccurrenceSubject[] => {
+  const occurredAt = new Date()
+  return links.map((link) => ({
+    contactId: link.contactId,
+    contactInboxId,
+    occurredAt,
+    occurrenceId: createId(),
+    occurrence: { type: "tagApplied", tagId: link.tagId },
+  }))
+}
 
 // Mirrors the `contactCacheTags` pattern in `contact-custom-field/service.ts`:
 // `tags` busts the "tags" collection tag `findByKey`/`list` register under,
@@ -144,6 +164,8 @@ class TagService extends BaseService {
     contactId?: string | null
     /** Only tags that have a color. */
     coloredOnly?: boolean
+    /** Only these tags. */
+    ids?: string[]
   }) {
     return await tagRepository.listOptions(input)
   }
@@ -345,13 +367,11 @@ class TagService extends BaseService {
   /**
    * `contactInbox` is only passed by the flow-step `addContactTag` path,
    * which already runs inside one specific active conversation: when given,
-   * the ads-conversion `tagApplied` trigger resolves and enqueues against
-   * that ONE contactInbox (`enqueueTagAppliedEvaluationsForInbox`) instead
-   * of the default bulk fan-out across every ad-eligible inbox the contact
-   * has (`enqueueTagAppliedEvaluationsBulk`) — precise rather than broad,
-   * since the caller already knows which conversation the tag came from.
-   * Every other caller (bulk contact actions, public API) omits it and gets
-   * the unchanged bulk-fan-out behavior.
+   * the ads-conversion `tagApplied` trigger credits that ONE contactInbox
+   * instead of the default fan-out across every ad-attributed inbox the
+   * contact has — precise rather than broad, since the caller already knows
+   * which conversation the tag came from. Every other caller (bulk contact
+   * actions, public API) omits it and gets the fan-out.
    */
   async attachByNamesToContacts({
     workspaceId,
@@ -406,8 +426,11 @@ class TagService extends BaseService {
         affectedContactIds.push(...contacts.map((contact) => contact.id))
 
         const newlyLinkedPairs = await this.insertContactTagLinks({
-          contactIds: contacts.map((contact) => contact.id),
-          tagIds: allTags.map((tag) => tag.id),
+          workspaceId,
+          links: contacts.flatMap((contact) =>
+            allTags.map((tag) => ({ contactId: contact.id, tagId: tag.id })),
+          ),
+          contactInboxId: contactInbox?.id,
         })
         changedContactIds.push(
           ...newlyLinkedPairs.map((pair) => pair.contactId),
@@ -460,7 +483,7 @@ class TagService extends BaseService {
     // What this call reports is what its own INSERT and DELETE changed (their
     // RETURNING rows), never a read taken before the transaction: a link a
     // concurrent writer added or removed in between is still reported once.
-    const { returnedTags, newlyAppliedTags, removedTagIds } =
+    const { returnedTags, newlyAppliedTags, removedTagIds, recorded } =
       await db.transaction(async (tx) => {
         const upserted = await this.upsertByNames({ workspaceId, names, tx })
         const tags =
@@ -490,8 +513,15 @@ class TagService extends BaseService {
                     contactsToTagsModel.tagId,
                   ],
                 })
-                .returning({ tagId: contactsToTagsModel.tagId })
+                .returning({
+                  contactId: contactsToTagsModel.contactId,
+                  tagId: contactsToTagsModel.tagId,
+                })
             : []
+        const recorded = await adsConversionService.recordRuleOccurrences(tx, {
+          workspaceId,
+          subjects: tagAppliedSubjects(inserted),
+        })
 
         // Remove every link no longer wanted (local ContactToTag only), also
         // one that appeared after the caller looked.
@@ -512,6 +542,7 @@ class TagService extends BaseService {
           returnedTags: tags,
           newlyAppliedTags: tags.filter((tag) => insertedIds.has(tag.id)),
           removedTagIds: deleted.map((row) => row.tagId),
+          recorded,
         }
       })
 
@@ -539,17 +570,7 @@ class TagService extends BaseService {
           tagId: tag.id,
         })
       }
-      // One batch resolve+enqueue call for every newly-applied tag on this
-      // contact instead of one per tag (HIGH-1).
-      if (newlyAppliedTags.length > 0) {
-        await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-          workspaceId,
-          pairs: newlyAppliedTags.map((tag) => ({
-            contactId: contact.id,
-            tagId: tag.id,
-          })),
-        })
-      }
+      await adsConversionService.enqueuePendingConversionEvents(recorded)
 
       // Emit tagRemoved + enqueue channel cleanup for removed tags.
       for (const tagId of removedTagIds) {
@@ -927,13 +948,12 @@ class TagService extends BaseService {
       return []
     }
 
-    const newlyAttached = await tx
-      .insert(contactsToTagsModel)
-      .values(tags.map((tag) => ({ contactId, tagId: tag.id })))
-      .onConflictDoNothing({
-        target: [contactsToTagsModel.contactId, contactsToTagsModel.tagId],
-      })
-      .returning({ tagId: contactsToTagsModel.tagId })
+    const newlyAttached = await this.insertContactTagLinks({
+      workspaceId,
+      links: tags.map((tag) => ({ contactId, tagId: tag.id })),
+      contactInboxId,
+      tx: props.tx,
+    })
 
     await publishUnlessInTransaction(
       props.tx,
@@ -945,12 +965,6 @@ class TagService extends BaseService {
       emitTagApplied(workspaceId, contactId, pair.tagId, contactInboxId) // biome-ignore lint/suspicious/noEmptyBlockStatements: fire-and-forget
         .catch(() => {})
     }
-    // One batch resolve+enqueue call for every newly-attached tag on this
-    // contact instead of one per tag (HIGH-1).
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId,
-      pairs: newlyAttached.map((pair) => ({ contactId, tagId: pair.tagId })),
-    })
     // Same as the bulk path: only pairs inserted now are synced to channels.
     if (newlyAttached.length > 0) {
       await tagSyncService.enqueueAttachMany(
@@ -1019,8 +1033,10 @@ class TagService extends BaseService {
         affectedContactIds.push(...contacts.map((contact) => contact.id))
 
         const newlyLinkedPairs = await this.insertContactTagLinks({
-          contactIds: contacts.map((contact) => contact.id),
-          tagIds: tags.map((tag) => tag.id),
+          workspaceId,
+          links: contacts.flatMap((contact) =>
+            tags.map((tag) => ({ contactId: contact.id, tagId: tag.id })),
+          ),
         })
 
         attachedPairCount += newlyLinkedPairs.length
@@ -1052,26 +1068,49 @@ class TagService extends BaseService {
   }
 
   /**
-   * Links every contact to every tag; the returned pairs are only the ones
-   * inserted now (RETURNING from ON CONFLICT DO NOTHING skips existing rows).
+   * Links every contact to every tag, together with the Auto send occurrences
+   * the new links are, in ONE transaction (the caller's, or one opened here), so
+   * a link never commits without its occurrence. The returned pairs are only the
+   * ones inserted now (RETURNING from ON CONFLICT DO NOTHING skips existing
+   * rows), and only those are occurrences: re-applying a tag sends nothing.
+   * `contactInboxId` credits the one chat the tag came from; without it every
+   * ad-attributed chat of the contact is credited. When this call owns the
+   * transaction the recorded sends are queued once it commits; a caller-owned
+   * transaction leaves them to the pending redrive.
    */
   private async insertContactTagLinks(props: {
-    contactIds: string[]
-    tagIds: string[]
+    workspaceId: string
+    links: TagLinkPair[]
+    contactInboxId?: string
+    tx?: DatabaseClient
   }): Promise<TagLinkPair[]> {
-    const links = props.contactIds.flatMap((contactId) =>
-      props.tagIds.map((tagId) => ({ contactId, tagId })),
-    )
-    return await db
-      .insert(contactsToTagsModel)
-      .values(links)
-      .onConflictDoNothing({
-        target: [contactsToTagsModel.contactId, contactsToTagsModel.tagId],
+    const { workspaceId, links, contactInboxId } = props
+    if (links.length === 0) {
+      return []
+    }
+    const run = async (tx: DatabaseClient) => {
+      const inserted = await tx
+        .insert(contactsToTagsModel)
+        .values(links)
+        .onConflictDoNothing({
+          target: [contactsToTagsModel.contactId, contactsToTagsModel.tagId],
+        })
+        .returning({
+          contactId: contactsToTagsModel.contactId,
+          tagId: contactsToTagsModel.tagId,
+        })
+      const recorded = await adsConversionService.recordRuleOccurrences(tx, {
+        workspaceId,
+        subjects: tagAppliedSubjects(inserted, contactInboxId),
       })
-      .returning({
-        contactId: contactsToTagsModel.contactId,
-        tagId: contactsToTagsModel.tagId,
-      })
+      return { inserted, recorded }
+    }
+    if (props.tx) {
+      return (await run(props.tx)).inserted
+    }
+    const { inserted, recorded } = await db.transaction(run)
+    await adsConversionService.enqueuePendingConversionEvents(recorded)
+    return inserted
   }
 
   /** Events, channel sync and ads evaluations after one chunk of `attachByNamesToContacts`. */
@@ -1107,8 +1146,9 @@ class TagService extends BaseService {
         logger.error({ err: error }, "Failed to emit tagApplied event:")
       }
     }
-    // Channel sync + ads conversion `tagApplied` trigger only for newly
-    // attached pairs (not every attempted pair, unlike the emit loop above).
+    // Channel sync only for newly attached pairs (not every attempted pair,
+    // unlike the emit loop above); their ads occurrences were stored with the
+    // links.
     for (const pair of newlyLinkedPairs) {
       await tagSyncService.enqueueAttach({
         workspaceId,
@@ -1116,27 +1156,6 @@ class TagService extends BaseService {
         tagId: pair.tagId,
       })
     }
-    if (newlyLinkedPairs.length === 0) {
-      return
-    }
-    if (contactInbox) {
-      if (adsConversionService.isEligibleChannel(contactInbox.channel)) {
-        await adsConversionService.enqueueTagAppliedEvaluationsForInbox({
-          workspaceId,
-          channel: contactInbox.channel,
-          inboxId: contactInbox.inboxId,
-          contactInboxId: contactInbox.id,
-          tagIds: newlyLinkedPairs.map((pair) => pair.tagId),
-        })
-      }
-      return
-    }
-    // One batch resolve+enqueue call per chunk instead of one per pair
-    // (HIGH-1).
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId,
-      pairs: newlyLinkedPairs,
-    })
   }
 
   /** Channel cleanup and `tagRemoved` events after one chunk of `detachByNamesFromContacts`. */
@@ -1186,12 +1205,6 @@ class TagService extends BaseService {
         logger.error({ err: error }, "Failed to emit tagApplied event")
       }
     }
-    // One batch resolve+enqueue call per chunk instead of one per pair
-    // (HIGH-1) — bulkAttachToContacts already chunks contacts at 200.
-    await adsConversionService.enqueueTagAppliedEvaluationsBulk({
-      workspaceId,
-      pairs,
-    })
     await tagSyncService.enqueueAttachMany(
       pairs.map((pair) => ({
         workspaceId,
@@ -1448,11 +1461,11 @@ class TagService extends BaseService {
 
   /**
    * Trigger-action tag attach: links tags to a contact and returns only the
-   * newly-linked pairs. Deliberately does **not** emit `tagApplied` or call
-   * `enqueueTagAppliedEvaluationsBulk` (unlike `attachToContact`) — the
-   * trigger action-executor enqueues `tagSyncService.enqueueAttach` and
-   * `adsConversionService.enqueueTagAppliedEvaluations` itself, per pair, so
-   * duplicating that here would double-fire channel sync and ads evaluation.
+   * newly-linked pairs. Deliberately does **not** emit `tagApplied` (unlike
+   * `attachToContact`) — the trigger action-executor enqueues
+   * `tagSyncService.enqueueAttach` itself, per pair, so duplicating that here
+   * would double-fire channel sync. The Auto send occurrences are stored with
+   * the links, like every other attach.
    */
   async attachExistingToContactForTrigger(props: {
     workspaceId: string
@@ -1477,16 +1490,11 @@ class TagService extends BaseService {
       return []
     }
 
-    const newlyLinked = await tx
-      .insert(contactsToTagsModel)
-      .values(
-        existingTags.map((tag) => ({
-          contactId,
-          tagId: tag.id,
-        })),
-      )
-      .onConflictDoNothing()
-      .returning({ tagId: contactsToTagsModel.tagId })
+    const newlyLinked = await this.insertContactTagLinks({
+      workspaceId,
+      links: existingTags.map((tag) => ({ contactId, tagId: tag.id })),
+      tx: props.tx,
+    })
     await publishUnlessInTransaction(
       props.tx,
       workspaceId,
@@ -1533,22 +1541,33 @@ class TagService extends BaseService {
    * `workspaceId` column, so this cannot be scoped without an extra join —
    * safe today because the caller resolves `tagId`/`contactIds` from a
    * workspace-scoped `ensureTagChannel` + `ctx.inboxId` lookup first.
+   * `occurrenceContactInboxId` makes the new links Auto send occurrences of that
+   * one chat (the ad-attribution tag); the label sync passes none and sends nothing.
    */
   async linkTagToContactsReturningNewUnscoped(props: {
     workspaceId: string
     tagId: string
     contactIds: string[]
+    occurrenceContactInboxId?: string
     tx?: DatabaseClient
   }): Promise<{ contactId: string }[]> {
     const { workspaceId, tagId, contactIds, tx = db } = props
     if (contactIds.length === 0) {
       return []
     }
-    const newlyLinked = await tx
-      .insert(contactsToTagsModel)
-      .values(contactIds.map((contactId) => ({ contactId, tagId })))
-      .onConflictDoNothing()
-      .returning({ contactId: contactsToTagsModel.contactId })
+    const links = contactIds.map((contactId) => ({ contactId, tagId }))
+    const newlyLinked = props.occurrenceContactInboxId
+      ? await this.insertContactTagLinks({
+          workspaceId,
+          links,
+          contactInboxId: props.occurrenceContactInboxId,
+          tx: props.tx,
+        })
+      : await tx
+          .insert(contactsToTagsModel)
+          .values(links)
+          .onConflictDoNothing()
+          .returning({ contactId: contactsToTagsModel.contactId })
     await publishUnlessInTransaction(
       props.tx,
       workspaceId,

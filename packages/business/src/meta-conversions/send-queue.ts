@@ -1,6 +1,7 @@
 import type { MetaCapiEventModel } from "@chatbotx.io/database/types"
 import {
   enqueueIntegrationJob,
+  enqueueIntegrationJobs,
   IntegrationJobAction,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
@@ -15,6 +16,9 @@ const LIVE_JOB_STATES: ReadonlySet<string> = new Set([
   "prioritized",
   "waiting-children",
 ])
+
+export const isLiveJobState = (state: string): boolean =>
+  LIVE_JOB_STATES.has(state)
 
 /**
  * One id per `{event, generation}`; contains no `:` (BullMQ rejects it).
@@ -49,11 +53,47 @@ export const enqueueSend = async (
   )
 }
 
+/** `enqueueSend` for many events in one round trip; each keeps its own generation's job id. */
+export const enqueueSendBulk = async (
+  events: (EventRef & { attempt: number })[],
+): Promise<void> => {
+  await enqueueIntegrationJobs(
+    events.map((event) => ({
+      job: {
+        type: IntegrationJobAction.sendMetaCapiEvent,
+        data: {
+          metaCapiEventId: event.id,
+          workspaceId: event.workspaceId,
+          attempt: event.attempt,
+        },
+      },
+      opts: { jobId: sendJobId(event.id, event.attempt) },
+    })),
+  )
+}
+
 /** Whether the job of this generation can still run (so no redrive is needed). */
 export const isSendJobLive = async (
   eventId: string,
   attempt: number,
 ): Promise<boolean> => {
   const job = await integrationQueue.getJob(sendJobId(eventId, attempt))
-  return job ? LIVE_JOB_STATES.has(await job.getState()) : false
+  return job ? isLiveJobState(await job.getState()) : false
 }
+
+/**
+ * Backpressure for the file import. The integration queue carries every channel's
+ * jobs, so an import of 100,000 rows must not bury it: past this many waiting
+ * jobs the import stops and requeues itself (see `CONTINUATION_DELAY_MS` in the
+ * import service) instead of holding a worker slot.
+ */
+export const SEND_QUEUE_BACKLOG_LIMIT = 5000
+
+export type SendCapacityOptions = { limit?: number }
+
+/** Whether the send queue has room for more sends (at most `limit` jobs waiting). */
+export const sendQueueHasRoom = async (
+  options: SendCapacityOptions = {},
+): Promise<boolean> =>
+  (await integrationQueue.getWaitingCount()) <=
+  (options.limit ?? SEND_QUEUE_BACKLOG_LIMIT)

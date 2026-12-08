@@ -25,6 +25,8 @@ const mocks = vi.hoisted(() => ({
   updateBotEnabled: vi.fn(),
   chatQueueAdd: vi.fn(),
   enqueueTakeBack: vi.fn(),
+  trackStandbyForReplyWatch: vi.fn(),
+  recoverFromSignal: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -66,6 +68,14 @@ vi.mock(
     enqueueAiHandoverTakeBackIfDue: mocks.enqueueTakeBack,
   }),
 )
+
+vi.mock("../src/meta-business-agent/standby-reply-watch", () => ({
+  trackStandbyForReplyWatch: mocks.trackStandbyForReplyWatch,
+}))
+
+vi.mock("../src/meta-business-agent/recovery", () => ({
+  recoverFromSignal: mocks.recoverFromSignal,
+}))
 
 vi.mock("@chatbotx.io/variables", () => ({
   resolveContactVariablesDeep: vi.fn(async (_contactId, value) => value),
@@ -258,6 +268,7 @@ describe("receiveThreadControlEvent — routing", () => {
       receivePayload: {},
     })
     mocks.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message,
       conversation,
       postbackAction: null,
@@ -283,6 +294,7 @@ describe("receiveThreadControlEvent — routing", () => {
     // Attempt 1 failed after the save; on the retry the copy is not new
     // (`message` null) but is still the stored standby copy.
     mocks.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: null,
       conversation,
       postbackAction: null,
@@ -306,6 +318,7 @@ describe("receiveThreadControlEvent — routing", () => {
       receivePayload: {},
     })
     mocks.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: null,
       conversation,
       standbyCopy: null,
@@ -314,6 +327,48 @@ describe("receiveThreadControlEvent — routing", () => {
     await receiveThreadControlEvent(jobData)
 
     expect(mocks.recordCallPermissionReply).not.toHaveBeenCalled()
+  })
+
+  test("the conversion occurrence of a standby message is the last step, also when there is no standby copy to handle", async () => {
+    const order: string[] = []
+    mocks.recordCallPermissionReply.mockImplementation(() => {
+      order.push("account state")
+      return Promise.resolve()
+    })
+    mocks.runChannelHandler.mockResolvedValue({
+      kind: "standbyMessage",
+      receivePayload: {},
+    })
+    const message = { id: "msg-1", senderType: "contact" }
+    mocks.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => {
+        order.push("conversion")
+        return Promise.resolve()
+      },
+      message,
+      conversation,
+      postbackAction: null,
+      quickReplyAction: null,
+      suppressAutomation: true,
+      standbyCopy: message,
+    })
+
+    await receiveThreadControlEvent(jobData)
+    expect(order).toEqual(["account state", "conversion"])
+
+    order.length = 0
+    mocks.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => {
+        order.push("conversion")
+        return Promise.resolve()
+      },
+      message: null,
+      conversation,
+      standbyCopy: null,
+    })
+
+    await receiveThreadControlEvent(jobData)
+    expect(order).toEqual(["conversion"])
   })
 
   describe("AI take-back hook", () => {
@@ -336,6 +391,7 @@ describe("receiveThreadControlEvent — routing", () => {
 
     test("a stored customer standby copy asks for a take-back with the channel's replay payload", async () => {
       mocks.receiveMessage.mockResolvedValue({
+        recordConversionOccurrences: () => Promise.resolve(),
         message: standbyCopy,
         conversation,
         postbackAction: null,
@@ -359,8 +415,71 @@ describe("receiveThreadControlEvent — routing", () => {
       })
     })
 
+    test("the same stored copy then goes to the reply watch, with the channel's replay payload and provider time", async () => {
+      const providerTimestamp = new Date("2026-09-29T08:59:50.000Z")
+      mocks.runChannelHandler.mockResolvedValue({
+        kind: "standbyMessage",
+        receivePayload: {},
+        ownerReplayPayload,
+        aiAgentIdentity: { kind: "role" },
+        providerTimestamp,
+      })
+      mocks.receiveMessage.mockResolvedValue({
+        recordConversionOccurrences: () => Promise.resolve(),
+        message: standbyCopy,
+        conversation,
+        postbackAction: null,
+        quickReplyAction: null,
+        standbyCopy,
+        aiReplyWatchOutcome: "pending",
+      })
+
+      await receiveThreadControlEvent(jobData)
+
+      expect(mocks.trackStandbyForReplyWatch).toHaveBeenCalledExactlyOnceWith({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        integrationType: "whatsapp",
+        integrationIdentifier: "phone-1",
+        ownerReplayPayload,
+        providerTimestamp,
+        standbyCopy,
+        aiReplyWatchOutcome: "pending",
+      })
+    })
+
+    test("a failure in the reply watch rethrows so the standby job retries (the stored copy makes it idempotent)", async () => {
+      mocks.receiveMessage.mockResolvedValue({
+        recordConversionOccurrences: () => Promise.resolve(),
+        message: standbyCopy,
+        conversation,
+        postbackAction: null,
+        quickReplyAction: null,
+        standbyCopy,
+      })
+      mocks.trackStandbyForReplyWatch.mockRejectedValue(new Error("db down"))
+
+      await expect(receiveThreadControlEvent(jobData)).rejects.toThrow(
+        "db down",
+      )
+    })
+
+    test("a duplicate (no standby copy) never reaches the reply watch", async () => {
+      mocks.receiveMessage.mockResolvedValue({
+        recordConversionOccurrences: () => Promise.resolve(),
+        message: null,
+        conversation,
+        standbyCopy: null,
+      })
+
+      await receiveThreadControlEvent(jobData)
+
+      expect(mocks.trackStandbyForReplyWatch).not.toHaveBeenCalled()
+    })
+
     test("the retry of a standby job asks again (the take-back job id dedupes it)", async () => {
       mocks.receiveMessage.mockResolvedValue({
+        recordConversionOccurrences: () => Promise.resolve(),
         message: null,
         conversation,
         postbackAction: null,
@@ -375,6 +494,7 @@ describe("receiveThreadControlEvent — routing", () => {
 
     test("a duplicate (no standby copy) never asks", async () => {
       mocks.receiveMessage.mockResolvedValue({
+        recordConversionOccurrences: () => Promise.resolve(),
         message: null,
         conversation,
         standbyCopy: null,
@@ -389,6 +509,7 @@ describe("receiveThreadControlEvent — routing", () => {
         { postbackAction: null, quickReplyAction: "YES" },
       ]) {
         mocks.receiveMessage.mockResolvedValue({
+          recordConversionOccurrences: () => Promise.resolve(),
           message: standbyCopy,
           conversation,
           standbyCopy,
@@ -403,6 +524,7 @@ describe("receiveThreadControlEvent — routing", () => {
 
     test("a failed take-back enqueue rethrows so the standby job retries", async () => {
       mocks.receiveMessage.mockResolvedValue({
+        recordConversionOccurrences: () => Promise.resolve(),
         message: standbyCopy,
         conversation,
         postbackAction: null,
@@ -467,6 +589,74 @@ describe("receiveThreadControlEvent — handover (T-6)", () => {
     })
     expect(options.jobId).toBe(`thread-resume-ci-1-${OCCURRED_AT.getTime()}`)
     expect(options.jobId).not.toContain(":")
+  })
+
+  describe("recovery table: control_passed to us ends a reply watch", () => {
+    const watched = { ...contactInbox, aiReplyWatchOutcome: "pending" }
+
+    test("a handover to us on a thread with a watch records the controlPassedToUs signal", async () => {
+      mocks.runChannelHandler.mockResolvedValue(handover())
+      mocks.resolveExistingContactInbox.mockResolvedValue({
+        row: watched,
+        matchedBy: "sourceId",
+      })
+
+      await receiveThreadControlEvent(jobData)
+
+      expect(mocks.recoverFromSignal).toHaveBeenCalledExactlyOnceWith(
+        "controlPassedToUs",
+        {
+          workspaceId: "ws-1",
+          inboxId: "inbox-1",
+          contactInboxId: "ci-1",
+          conversationId: "conv-1",
+          contactInbox: watched,
+        },
+      )
+    })
+
+    test("a thread with no watch costs nothing", async () => {
+      mocks.runChannelHandler.mockResolvedValue(handover())
+
+      await receiveThreadControlEvent(jobData)
+
+      expect(mocks.recoverFromSignal).not.toHaveBeenCalled()
+    })
+
+    test("a stale (not applied) handover or our own control_taken never records it", async () => {
+      mocks.resolveExistingContactInbox.mockResolvedValue({
+        row: watched,
+        matchedBy: "sourceId",
+      })
+      mocks.recordEvent.mockResolvedValueOnce({
+        eventApplied: false,
+        stateChanged: false,
+        isRedelivery: false,
+        row: null,
+      })
+      mocks.runChannelHandler.mockResolvedValueOnce(handover())
+      await receiveThreadControlEvent(jobData)
+
+      mocks.runChannelHandler.mockResolvedValueOnce(
+        handover({ event: "controlTaken", resumeEligible: undefined }),
+      )
+      await receiveThreadControlEvent(jobData)
+
+      expect(mocks.recoverFromSignal).not.toHaveBeenCalled()
+    })
+
+    test("a failure ending the watch rethrows so the handover job retries", async () => {
+      mocks.runChannelHandler.mockResolvedValue(handover())
+      mocks.resolveExistingContactInbox.mockResolvedValue({
+        row: watched,
+        matchedBy: "sourceId",
+      })
+      mocks.recoverFromSignal.mockRejectedValue(new Error("db down"))
+
+      await expect(receiveThreadControlEvent(jobData)).rejects.toThrow(
+        "db down",
+      )
+    })
   })
 
   test("a BullMQ retry after the flow enqueue failed starts the flow exactly once", async () => {

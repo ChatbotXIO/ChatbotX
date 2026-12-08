@@ -422,6 +422,8 @@ describe("Meta AI agent FAQ and instruction dialogs", () => {
     test("deleting a question invalidates the list", async () => {
       openFaqs()
       click(iconButton("metaBusinessAgent.faqs.deleteQuestion"))
+      expect(state.mutations["mba.deleteFaq"].mutate).not.toHaveBeenCalled()
+      click(buttonByText("confirmRemove.confirm"))
       expect(state.mutations["mba.deleteFaq"].mutate).toHaveBeenCalledWith({
         ...ids,
         faqId: "f-1",
@@ -447,7 +449,7 @@ describe("Meta AI agent FAQ and instruction dialogs", () => {
       expect(
         precedes(
           container.querySelector("#mba-faq-question")?.closest("form") ?? null,
-          container.querySelector("ul"),
+          container.querySelector('[data-testid="dialog"] ul'),
         ),
       ).toBe(true)
     })
@@ -456,7 +458,9 @@ describe("Meta AI agent FAQ and instruction dialogs", () => {
       openFaqs()
       expect(container.querySelector("#mba-faq-question")).toBeNull()
       const add = buttonByText("metaBusinessAgent.faqs.add")
-      expect(precedes(add, container.querySelector("ul"))).toBe(true)
+      expect(
+        precedes(add, container.querySelector('[data-testid="dialog"] ul')),
+      ).toBe(true)
       click(add)
       expect(container.querySelector("#mba-faq-question")).not.toBeNull()
     })
@@ -559,6 +563,7 @@ describe("Meta AI agent FAQ and instruction dialogs", () => {
     test("deleting invalidates the list and shows the failure of a rejected delete", async () => {
       openInstructions()
       click(iconButton("actions.delete", 2))
+      click(buttonByText("confirmRemove.confirm"))
       expect(
         state.mutations["mba.deleteInstruction"].mutate,
       ).toHaveBeenCalledWith({ ...ids, instructionId: "i-c" })
@@ -586,11 +591,13 @@ describe("Meta AI agent FAQ and instruction dialogs", () => {
     test("Add instruction is in the header and the editor follows the list", () => {
       openInstructions()
       const add = buttonByText("metaBusinessAgent.instructions.add")
-      expect(precedes(add, container.querySelector("ul"))).toBe(true)
+      expect(
+        precedes(add, container.querySelector('[data-testid="dialog"] ul')),
+      ).toBe(true)
       click(iconButton("actions.edit", 1))
       expect(
         precedes(
-          container.querySelector("ul"),
+          container.querySelector('[data-testid="dialog"] ul'),
           field("#mba-instruction-name").closest("form"),
         ),
       ).toBe(true)

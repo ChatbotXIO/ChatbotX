@@ -1,0 +1,27 @@
+{
+  "id": "<id>",
+  "name": "mba_probe_apikey",
+  "description": "API key echo test",
+  "base_url": "https://httpbin.org",
+  "auth_type": "API_KEY",
+  "connection_status": {
+    "status": "ACTIVE",
+    "error_message": null
+  },
+  "connector_protocol": "HTTP",
+  "mcp_tool_sync": null,
+  "auth_config": {
+    "api_key": {
+      "headers": [],
+      "query_params": [
+        {
+          "field_name": "key",
+          "value": "********",
+          "prefix": ""
+        }
+      ],
+      "body_params": []
+    }
+  },
+  "mtls_config": null
+}

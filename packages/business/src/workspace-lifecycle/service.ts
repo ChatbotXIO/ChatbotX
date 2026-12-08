@@ -30,9 +30,11 @@ import {
   integrationTelegramModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationVoiceModel,
   integrationWebchatModel,
   integrationWhatsappModel,
   integrationZaloModel,
+  integrationZaloPersonalModel,
   tagChannelModel,
   whatsappCoexistStagingModel,
 } from "@chatbotx.io/database/schema"
@@ -808,6 +810,22 @@ class WorkspaceLifecycleService extends BaseService {
         await finish(integrations?.line)
         return
       }
+      case channelTypes.enum.zaloPersonal: {
+        // The worker's listener drops the account on its next sweep once the
+        // row (and with it the stored session) is gone.
+        if (removeIntegrationRow && inbox.integrationZaloPersonal) {
+          await tx
+            .delete(integrationZaloPersonalModel)
+            .where(
+              eq(
+                integrationZaloPersonalModel.id,
+                inbox.integrationZaloPersonal.id,
+              ),
+            )
+        }
+        await finish(integrations?.zaloPersonal)
+        return
+      }
       case channelTypes.enum.telegram: {
         if (removeIntegrationRow && inbox.integrationTelegram) {
           await tx
@@ -817,6 +835,19 @@ class WorkspaceLifecycleService extends BaseService {
             )
         }
         await finish(integrations?.telegram)
+        return
+      }
+      case channelTypes.enum.voice: {
+        if (removeIntegrationRow && inbox.integrationVoice) {
+          await tx
+            .delete(integrationVoiceModel)
+            .where(eq(integrationVoiceModel.id, inbox.integrationVoice.id))
+        }
+        // The voice disconnect puts the number back on its previous provider
+        // config (best effort, see `inboxToAuth`). A pause keeps the number
+        // pointed at the inbox: the inbox survives and calls are refused while
+        // the workspace is frozen.
+        await finish(removeIntegrationRow ? integrations?.voice : undefined)
         return
       }
       case channelTypes.enum.instagram: {
@@ -908,6 +939,8 @@ const inboxToAuth = (inbox: InboxWithIntegrations): unknown => {
       return inbox.integrationZalo?.auth
     case channelTypes.enum.line:
       return inbox.integrationLine?.auth
+    case channelTypes.enum.zaloPersonal:
+      return inbox.integrationZaloPersonal?.auth
     case channelTypes.enum.telegram:
       return inbox.integrationTelegram?.auth
     case channelTypes.enum.tiktok:
@@ -920,6 +953,22 @@ const inboxToAuth = (inbox: InboxWithIntegrations): unknown => {
       return inbox.integrationInstagram?.auth
     case channelTypes.enum.threads:
       return inbox.integrationThreads?.auth
+    case channelTypes.enum.voice: {
+      const row = inbox.integrationVoice
+      // The voice integration's `disconnect` restores the number's previous
+      // provider config, which lives on the row next to `auth`
+      // (`VoiceDisconnectAuth` in @chatbotx.io/integration-voice).
+      return row
+        ? {
+            ...row.auth,
+            voiceNumber: {
+              provider: row.provider,
+              providerNumberId: row.providerNumberId,
+              previousVoiceConfig: row.previousVoiceConfig,
+            },
+          }
+        : null
+    }
     default:
       return null
   }

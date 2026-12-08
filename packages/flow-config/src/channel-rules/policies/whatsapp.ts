@@ -1,3 +1,4 @@
+import { textFormatStyles } from "@chatbotx.io/utils/text-formatting"
 import { stepTypes } from "../../steps/step-action"
 import { waTemplateMpmLimits } from "../../steps/wa-template-mpm-rules"
 import { defineChannelFlowPolicy } from "./define"
@@ -13,6 +14,12 @@ export const whatsappFlowPolicy = defineChannelFlowPolicy({
     // `catalog_message` is an interactive message: its body is capped at 1,024
     // characters and its optional footer at 60, unlike the 4,096 of plain text.
     viewCatalog: { footer: 60, text: 1024 },
+  },
+  textFormatting: {
+    delivery: "native",
+    styles: textFormatStyles.options,
+    nestsStyles: true,
+    removedStyles: [],
   },
   quickRepliesShareButtonSlots: true,
   supported: [

@@ -3,7 +3,11 @@ import {
   type ImportType,
 } from "@chatbotx.io/database/partials"
 import { uploader } from "@chatbotx.io/filesystem"
-import { getImportEntry, resolveImportFileFormat } from "@chatbotx.io/imports"
+import {
+  getImportEntry,
+  resolveImportFileFormat,
+  resolveImportFormatLimits,
+} from "@chatbotx.io/imports"
 import { ChatbotXException } from "../errors"
 import { fileService } from "../file/service"
 import { resolveTenantSettings } from "../platform/settings"
@@ -41,15 +45,17 @@ export async function createImportUpload(
   const entry = getImportEntry(input.type)
   const { config } = entry
 
-  if (!resolveImportFileFormat(config, input)) {
+  const format = resolveImportFileFormat(config, input)
+  if (!format) {
     throw new ChatbotXException(
       `Unsupported file type for a ${input.type} import: ${input.fileName} (${input.mimeType})`,
       "importUnsupportedFileType",
     )
   }
-  if (input.fileSize > config.maxFileSizeMB * BYTES_PER_MB) {
+  const { maxFileSizeMB } = resolveImportFormatLimits(config, format)
+  if (input.fileSize > maxFileSizeMB * BYTES_PER_MB) {
     throw new ChatbotXException(
-      `File exceeds the ${config.maxFileSizeMB} MB limit for ${input.type} imports`,
+      `File exceeds the ${maxFileSizeMB} MB limit for ${input.type} imports`,
       "importFileTooLarge",
     )
   }

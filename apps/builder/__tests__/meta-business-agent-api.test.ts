@@ -20,8 +20,12 @@ import {
 import { metaBusinessAgentAPIs } from "../src/features/meta-business-agent/api/private"
 import { metaBusinessAgentPublicRouter } from "../src/features/meta-business-agent/api/public"
 import {
+  possibleErrorsOnMetaBusinessAgentBudget,
+  possibleErrorsOnMetaBusinessAgentConnectors,
+  possibleErrorsOnMetaBusinessAgentFiles,
   possibleErrorsOnMetaBusinessAgentRollout,
   possibleErrorsOnMetaBusinessAgentStoreConnection,
+  possibleErrorsOnMetaBusinessAgentTestNumbers,
 } from "../src/lib/orpc/orpc-error-helper"
 
 const {
@@ -161,6 +165,11 @@ const STORE = {
   errorCode: null,
 }
 const TEST_REPLY = {
+  messageId: "c1_1",
+  productVariantIds: [],
+  uiComponents: [],
+  simulated: true,
+  repliedAt: null,
   reply: "Hi",
   conversationId: "c1",
   quickReplies: [],
@@ -695,12 +704,27 @@ describe("error mapping", () => {
     const declared: Record<string, { status: number }> = {
       ...possibleErrorsOnMetaBusinessAgentRollout,
       ...possibleErrorsOnMetaBusinessAgentStoreConnection,
+      ...possibleErrorsOnMetaBusinessAgentTestNumbers,
+      ...possibleErrorsOnMetaBusinessAgentConnectors,
+      ...possibleErrorsOnMetaBusinessAgentFiles,
+      ...possibleErrorsOnMetaBusinessAgentBudget,
     }
     const thrown = new Map<string, number>([
       ...THROWN.map(([code, status]) => [code, status] as [string, number]),
       ["metaBusinessAgentBusy", 409],
       ["metaBusinessAgentRateLimited", 429],
       ["conflict", 409],
+      ["metaBusinessAgentTestNumbersFull", 409],
+      ["metaBusinessAgentConnectorManaged", 409],
+      ["metaBusinessAgentNameTaken", 409],
+      ["metaBusinessAgentFileTooLarge", 413],
+      ["metaBusinessAgentFileTypeUnsupported", 422],
+      ["metaBusinessAgentUploadNotFound", 404],
+      ["metaBusinessAgentTooManyUploads", 429],
+      ["metaBusinessAgentFileChanged", 409],
+      ["metaBusinessAgentBudgetChanged", 409],
+      ["metaBusinessAgentBudgetInvalid", 422],
+      ["metaBusinessAgentUnexpectedResponse", 502],
     ])
 
     for (const code of Object.values(META_BUSINESS_AGENT_ERROR_CODES)) {

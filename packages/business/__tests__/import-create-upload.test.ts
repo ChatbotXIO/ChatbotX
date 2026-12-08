@@ -106,3 +106,37 @@ describe("createImportUpload", () => {
     expect(mocks.createPending).not.toHaveBeenCalled()
   })
 })
+
+describe("createImportUpload for conversion events", () => {
+  const XLSX_MIME =
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  const MB = 1024 * 1024
+  const conversion = { ...base, type: "conversionEvents" as const }
+
+  test("takes the size cap of the file's own format", async () => {
+    await expect(
+      createImportUpload({ ...conversion, fileSize: 15 * MB }),
+    ).resolves.toMatchObject({ fileId: "file-1" })
+
+    await expect(
+      createImportUpload({
+        ...conversion,
+        fileName: "sales.xlsx",
+        mimeType: XLSX_MIME,
+        fileSize: 15 * MB,
+      }),
+    ).rejects.toMatchObject({ code: "importFileTooLarge" })
+  })
+
+  test("refuses a CSV past its own cap", async () => {
+    await expect(
+      createImportUpload({ ...conversion, fileSize: 21 * MB }),
+    ).rejects.toMatchObject({ code: "importFileTooLarge" })
+  })
+
+  test("refuses another workspace-scoped MIME type", async () => {
+    await expect(
+      createImportUpload({ ...conversion, mimeType: "application/json" }),
+    ).rejects.toMatchObject({ code: "importUnsupportedFileType" })
+  })
+})

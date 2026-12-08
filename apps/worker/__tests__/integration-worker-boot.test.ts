@@ -23,6 +23,7 @@ const workerState = vi.hoisted(() => ({
   aiAgentQueueAdd: vi.fn(async () => undefined),
   capturedWorkers: [] as CapturedWorker[],
   dispatchAdsConversionJob: vi.fn(async () => undefined),
+  handleSendConversionEvent: vi.fn(async () => undefined),
   ensureBootstrapped: vi.fn(async () => undefined),
   getJobCounts: vi.fn(async () => ({
     waiting: 3,
@@ -93,6 +94,8 @@ vi.mock("@chatbotx.io/worker-config", async () => ({
     whatsappCallEvent: "whatsappCallEvent",
     whatsappIdentityChange: "whatsappIdentityChange",
     contactSync: "contactSync",
+    metaReplyWatch: "metaReplyWatch",
+    metaReplyWatchReplay: "metaReplyWatchReplay",
   },
   PURGE_WORKSPACES_INTERVAL_MINUTES: 60,
   chatQueue: { getJobCounts: workerState.getJobCounts },
@@ -184,6 +187,12 @@ vi.mock("../src/integration/handlers/ads-automatic-event", () => ({
 vi.mock("../src/integration/handlers/ads-conversion/registry", () => ({
   dispatchAdsConversionJob: workerState.dispatchAdsConversionJob,
 }))
+vi.mock(
+  "../src/integration/handlers/ads-conversion/send-conversion-event",
+  () => ({
+    handleSendConversionEvent: workerState.handleSendConversionEvent,
+  }),
+)
 vi.mock("../src/integration/handlers/automated-response", () => ({
   processAutomatedResponse: vi.fn(),
 }))
@@ -248,6 +257,12 @@ vi.mock("../src/integration/handlers/ai-handover-bulk-toggle", () => ({
 }))
 vi.mock("../src/integration/handlers/ai-handover-take-back", () => ({
   runAiHandoverTakeBack: vi.fn(),
+}))
+vi.mock("../src/meta-business-agent/reply-watch-job", () => ({
+  runMetaReplyWatch: vi.fn(),
+}))
+vi.mock("../src/meta-business-agent/reply-watch-replay-job", () => ({
+  runMetaReplyWatchReplay: vi.fn(),
 }))
 vi.mock("../src/integration/handlers/handover-response", () => ({
   startHandoverResponse: vi.fn(),
@@ -593,6 +608,110 @@ describe("contactSync integration worker dispatch", () => {
   })
 })
 
+describe("metaReplyWatch integration worker dispatch", () => {
+  const job = {
+    type: "metaReplyWatch",
+    data: {
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+      contactInboxId: "ci-1",
+      contactId: "contact-1",
+      generation: 2,
+    },
+  }
+  const queueJob = (attemptsMade: number) => ({
+    data: job,
+    attemptsMade,
+    opts: { attempts: 3 },
+  })
+
+  test("runs the watch with the job's data, and the attempt state BullMQ gives it", async () => {
+    const { runMetaReplyWatch } = await import(
+      "../src/meta-business-agent/reply-watch-job"
+    )
+    vi.mocked(runMetaReplyWatch).mockClear()
+    const [integrationWorker] = workerState.capturedWorkers
+
+    await integrationWorker?.processor(queueJob(0))
+    await integrationWorker?.processor(queueJob(2))
+
+    expect(runMetaReplyWatch).toHaveBeenNthCalledWith(1, job.data, {
+      isFinalAttempt: false,
+    })
+    // Attempt 3 of 3 (attemptsMade is 2 before it runs): a failure now ends the job.
+    expect(runMetaReplyWatch).toHaveBeenNthCalledWith(2, job.data, {
+      isFinalAttempt: true,
+    })
+  })
+
+  test("a blocked owner completes without running the watch and without throwing", async () => {
+    const { isBlockedWorkspace } = await import(
+      "../src/lib/is-blocked-workspace"
+    )
+    const { runMetaReplyWatch } = await import(
+      "../src/meta-business-agent/reply-watch-job"
+    )
+    vi.mocked(runMetaReplyWatch).mockClear()
+    vi.mocked(isBlockedWorkspace).mockResolvedValueOnce(true)
+    const [integrationWorker] = workerState.capturedWorkers
+
+    await expect(
+      integrationWorker?.processor(queueJob(0)),
+    ).resolves.toBeUndefined()
+
+    expect(runMetaReplyWatch).not.toHaveBeenCalled()
+  })
+})
+
+describe("metaReplyWatchReplay integration worker dispatch", () => {
+  const job = {
+    type: "metaReplyWatchReplay",
+    data: {
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+      contactInboxId: "ci-1",
+      messageAt: "2026-10-01T09:00:10.000Z",
+      replay: {
+        integrationType: "whatsapp",
+        integrationIdentifier: "phone-1",
+        messageId: "msg-2",
+        payload: {},
+      },
+    },
+  }
+
+  test("runs the replay with the attempt state, and a blocked owner is a bare return", async () => {
+    const { runMetaReplyWatchReplay } = await import(
+      "../src/meta-business-agent/reply-watch-replay-job"
+    )
+    const { isBlockedWorkspace } = await import(
+      "../src/lib/is-blocked-workspace"
+    )
+    vi.mocked(runMetaReplyWatchReplay).mockClear()
+    const [integrationWorker] = workerState.capturedWorkers
+
+    await integrationWorker?.processor({
+      data: job,
+      attemptsMade: 2,
+      opts: { attempts: 3 },
+    })
+    expect(runMetaReplyWatchReplay).toHaveBeenCalledExactlyOnceWith(job.data, {
+      isFinalAttempt: true,
+    })
+
+    vi.mocked(runMetaReplyWatchReplay).mockClear()
+    vi.mocked(isBlockedWorkspace).mockResolvedValueOnce(true)
+    await expect(
+      integrationWorker?.processor({
+        data: job,
+        attemptsMade: 0,
+        opts: { attempts: 3 },
+      }),
+    ).resolves.toBeUndefined()
+    expect(runMetaReplyWatchReplay).not.toHaveBeenCalled()
+  })
+})
+
 describe("whatsappIdentityChange integration worker dispatch", () => {
   const job = {
     type: "whatsappIdentityChange",
@@ -674,12 +793,25 @@ describe("ads-conversion actions route through the shared integration switch", (
 
   test.each(
     adsConversionJobs,
-  )("delegates $type jobs to dispatchAdsConversionJob", async (jobData) => {
+  )("routes $type jobs to their ads-conversion handler", async (jobData) => {
     workerState.dispatchAdsConversionJob.mockClear()
+    workerState.handleSendConversionEvent.mockClear()
     const [integrationWorker] = workerState.capturedWorkers
 
-    await integrationWorker?.processor({ data: jobData })
+    await integrationWorker?.processor({
+      data: jobData,
+      attemptsMade: 0,
+      opts: { attempts: 3 },
+    })
 
+    if (jobData.type === "sendConversionEvent") {
+      expect(workerState.handleSendConversionEvent).toHaveBeenCalledWith(
+        jobData.data,
+        false,
+      )
+      expect(workerState.dispatchAdsConversionJob).not.toHaveBeenCalled()
+      return
+    }
     expect(workerState.dispatchAdsConversionJob).toHaveBeenCalledWith(jobData)
   })
 
@@ -706,6 +838,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
       url: "https://example.com/story",
     })
     workerState.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: {
         id: "message-1",
         contactInboxId: "contact-inbox-1",
@@ -748,6 +881,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
     vi.mocked(conversationService.ensureActive).mockResolvedValueOnce(true)
     workerState.getStoryReply.mockReturnValue(undefined)
     workerState.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: {
         id: "message-2",
         contactInboxId: "contact-inbox-1",
@@ -803,6 +937,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
     })
     workerState.getStoryReply.mockReturnValue(undefined)
     workerState.receiveMessage.mockResolvedValue({
+      recordConversionOccurrences: () => Promise.resolve(),
       message: {
         id: "message-3",
         contactInboxId: "contact-inbox-1",

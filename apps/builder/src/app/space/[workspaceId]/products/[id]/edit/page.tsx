@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/business"
 import { EditProduct } from "@/features/products/components/edit-product"
 import { LockedEditorGuard } from "@/features/templates/components/locked-editor-guard"
+import { buildShopShortUrl } from "@/features/webshop/lib/short-url"
 
 export default async function EditProductPage({
   params,
@@ -29,9 +30,10 @@ export default async function EditProductPage({
       workspaceId={workspaceId}
     >
       <EditProduct
+        fullPublicUrl={shopLink.buttonUrl}
         metaCatalogId={metaCatalogLink?.catalogId ?? null}
         product={product}
-        publicUrl={shopLink.buttonUrl}
+        publicUrl={buildShopShortUrl(workspaceId, { productId: product.id })}
         workspaceId={workspaceId}
       />
     </LockedEditorGuard>

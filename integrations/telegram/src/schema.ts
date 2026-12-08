@@ -91,6 +91,13 @@ export const telegramMessageSchema = z.object({
   /** A GIF (sent as mp4). Telegram also fills `document` for the same file. */
   animation: telegramFileSchema.optional(),
   sticker: telegramStickerSchema.optional(),
+  /**
+   * Set on a message in a business account's private chat (Telegram
+   * Business): the connection the bot must pass to reply in that chat.
+   */
+  business_connection_id: z.string().optional(),
+  /** The bot that sent this business message on the account's behalf. */
+  sender_business_bot: telegramUserSchema.optional(),
 })
 export type TelegramMessage = z.infer<typeof telegramMessageSchema>
 
@@ -131,6 +138,9 @@ export const telegramUpdateSchema = z.object({
   my_chat_member: telegramChatMemberUpdatedSchema.optional(),
   // Another member's status changed; only sent when listed in `allowed_updates`.
   chat_member: telegramChatMemberUpdatedSchema.optional(),
+  // A message in a private chat of a business account the bot is connected
+  // to, written by the customer or by the account owner.
+  business_message: telegramMessageSchema.optional(),
 })
 export type TelegramUpdate = z.infer<typeof telegramUpdateSchema>
 
@@ -148,49 +158,69 @@ export type TelegramInlineKeyboardMarkup = {
   inline_keyboard: TelegramInlineKeyboardButton[][]
 }
 
-export type TelegramSendMessageRequest = {
+/**
+ * Where a send goes. `business_connection_id` sends on behalf of the business
+ * account the bot is connected to (Telegram Business), into that account's
+ * private chat with `chat_id`; without it the bot sends as itself.
+ */
+export type TelegramChatTarget = {
   chat_id: number | string
+  business_connection_id?: string
+}
+
+// No `parse_mode` on these requests: `text` / `caption` hold the author's raw
+// text, and the senders in `apis/bot.ts` turn its WhatsApp-style formatting
+// into escaped Telegram HTML (see `lib/format-text.ts`).
+export type TelegramSendMessageRequest = TelegramChatTarget & {
   text: string
-  parse_mode?: "HTML" | "Markdown" | "MarkdownV2"
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
-export type TelegramSendPhotoRequest = {
-  chat_id: number | string
+export type TelegramSendPhotoRequest = TelegramChatTarget & {
   photo: string
   caption?: string
-  parse_mode?: "HTML" | "Markdown" | "MarkdownV2"
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
-export type TelegramSendMediaGroupRequest = {
-  chat_id: number | string
+export type TelegramSendMediaGroupRequest = TelegramChatTarget & {
   media: Array<{ type: "photo"; media: string }>
 }
 
-export type TelegramSendDocumentRequest = {
-  chat_id: number | string
+export type TelegramSendDocumentRequest = TelegramChatTarget & {
   document: string
   caption?: string
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
-export type TelegramSendAudioRequest = {
-  chat_id: number | string
+export type TelegramSendAudioRequest = TelegramChatTarget & {
   audio: string
   caption?: string
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
-export type TelegramSendVideoRequest = {
-  chat_id: number | string
+export type TelegramSendVideoRequest = TelegramChatTarget & {
   video: string
   caption?: string
   reply_markup?: TelegramInlineKeyboardMarkup
 }
 
-export type TelegramSendChatActionRequest = {
-  chat_id: number | string
+/** `sendVoice`: a voice message (OGG/Opus, MP3 or M4A). */
+export type TelegramSendVoiceRequest = TelegramChatTarget & {
+  voice: string
+  caption?: string
+  reply_markup?: TelegramInlineKeyboardMarkup
+}
+
+/**
+ * `sendVideoNote`: a round video message. It has no caption. Telegram takes
+ * a square MP4 of up to a minute, and rejects some files passed by URL.
+ */
+export type TelegramSendVideoNoteRequest = TelegramChatTarget & {
+  video_note: string
+  reply_markup?: TelegramInlineKeyboardMarkup
+}
+
+export type TelegramSendChatActionRequest = TelegramChatTarget & {
   action:
     | "typing"
     | "upload_photo"

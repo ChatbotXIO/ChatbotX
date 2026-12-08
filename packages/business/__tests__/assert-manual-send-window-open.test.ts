@@ -134,4 +134,31 @@ describe("assertManualSendWindowOpen", () => {
       check("instagram", 8 * 24 * HOUR, { input: { flowId: "f1" } }),
     ).rejects.toMatchObject({ code: "messagingWindowClosed" })
   })
+
+  it("allows the WA_TM01 legacy alias as the first step", async () => {
+    flowStartingWith("WA_TM01")
+    await expect(
+      check("whatsapp", 25 * HOUR, { input: { flowId: "f1" } }),
+    ).resolves.toBeUndefined()
+  })
+
+  it("rejects text followed by a template", async () => {
+    findNodes.mockResolvedValue([
+      {
+        id: "start",
+        data: {
+          isStartNode: true,
+          details: {
+            steps: [
+              { stepType: "sendText" },
+              { stepType: "sendWaTemplateMessage" },
+            ],
+          },
+        },
+      },
+    ])
+    await expect(
+      check("whatsapp", 25 * HOUR, { input: { flowId: "f1" } }),
+    ).rejects.toMatchObject({ code: "messagingWindowClosed" })
+  })
 })

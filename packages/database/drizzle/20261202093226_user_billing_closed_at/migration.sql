@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "billingClosedAt" timestamp(6) with time zone;

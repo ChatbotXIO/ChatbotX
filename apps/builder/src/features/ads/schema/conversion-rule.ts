@@ -2,7 +2,6 @@ import {
   adsConversionRuleResource,
   createAdsConversionRuleInput,
   listAdsConversionRulesInput,
-  removeAdsConversionRuleInput,
   toggleAdsConversionRuleInput,
   updateAdsConversionRuleInput,
 } from "@chatbotx.io/business/ads-conversion/schema"
@@ -33,15 +32,6 @@ export const toggleAdsConversionRuleRequest = toggleAdsConversionRuleInput.omit(
 )
 export type ToggleAdsConversionRuleRequest = z.infer<
   typeof toggleAdsConversionRuleRequest
->
-
-export const deleteAdsConversionRuleRequest = removeAdsConversionRuleInput.omit(
-  {
-    workspaceId: true,
-  },
-)
-export type DeleteAdsConversionRuleRequest = z.infer<
-  typeof deleteAdsConversionRuleRequest
 >
 
 export const listAdsConversionRulesRequest = listAdsConversionRulesInput

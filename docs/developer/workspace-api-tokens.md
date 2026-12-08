@@ -178,6 +178,18 @@ A decrypt failure degrades `{{api_key}}` to `null` in message rendering
    row, so a careless `logger.info({ apiToken })` in a handler cannot leak
    `tokenHash` or `encryptedToken`.
 
+### Account API tokens (`cbx_acc_`)
+
+A fourth branch of the same middleware accepts an **account** token (see
+[connect-links.md](../connect-links.md)). The prefix is checked before any hash
+lookup, so an account token never falls through to `WorkspaceApiToken`. It needs
+`x-workspace-id` (else `WORKSPACE_SELECTION_REQUIRED`), the workspace must be
+**owned** by the token's user and visible on the host's tenant, and the route
+must fit the token's grants: `workspace_data` reaches everything, `connect_links`
+alone reaches `/v1/connect-links*` plus read-only connection/provider/session/
+token routes. The context gets a synthetic `RequestApiToken` with id
+`account:<tokenId>` (never used as a workspace-token FK) and the real user.
+
 ## Adding a workspace-token endpoint
 
 There is deliberately no unscoped `workspaceTokenAuthAPI` export. Every
@@ -257,7 +269,7 @@ is a breaking change for any existing API-token caller — the public surface
 is under a compatibility guarantee. Instead of deleting the old route
 outright, add it back as a `deprecated: true` alias that delegates to the
 same handler/service call as its canonical sibling (no duplicated business
-logic): see `inboxes.listChannels`, `contacts.search`,
+logic): see `inboxes.listChannels`,
 `contacts.findByCustomField`, `contacts.setCustomFieldLegacy`,
 `contacts.updateLegacy`, `ads.toggleRuleStatus`, `ads.updateRuleLegacy`,
 `botFields.bulkUpdate`, `templateMessages.list`, and `broadcasts.clone` for
@@ -572,8 +584,10 @@ an endpoint's scope.
   - *`GET /v1/broadcasts/{idOrName}/audience` returns full contact PII*
     (email, phone, gender) with no field-level gating, including for a
     `read_only` token — unlike the write paths (`create`/`updateDraft`/
-    `resendWithPruning`), which prune email/phone *filter conditions*
-    through `pruneEmailPhoneFilterConditions` before persisting. This is
+    `resend`/`cloneBroadcast`), which refuse a filter with email/phone
+    (and phone-revealing) *filter conditions* a member without that
+    permission may not use (`BroadcastRestrictedFilterException`, 403
+    `broadcastRestrictedFilter`, via `usesRestrictedFields`). This is
     deliberate, not an oversight: minting any workspace token already
     requires workspace superAdmin, who has full contact PII in the UI
     regardless. A `read_only` `broadcasts` token is still, in effect, a bulk
@@ -709,10 +723,12 @@ an endpoint's scope.
 
 - **Workspace settings (scope `settings`)** — the 13th scope, added for
   `GET/PATCH /v1/workspace/settings`: the Default Reply flow (id) and its frequency, the bot
-  reply delay (3–180 s or null), Conversions API Limited Data Use and the logo
-  URL. They change what the workspace sends to customers and reports to Meta,
-  so they sit outside the resource-area scopes. The service writes a strict
-  allow-list of those five columns (`workspaceService.updateSettings`), so a
+  reply delay (3–180 s or null), Conversions API Limited Data Use, the logo
+  URL and the Settings → Advanced values (target country, language, timezone,
+  clock time format `24-hour`/`12-hour`, brand color, development mode). They
+  change what the workspace sends to customers and reports to Meta, so they sit
+  outside the resource-area scopes. The service writes a strict
+  allow-list of those eleven columns (`workspaceService.updateSettings`), so a
   token can never touch the name, plan, status, owner or tenant. Only
   `scopes: null` tokens gain the scope automatically; pick it explicitly for
   restricted tokens. No migration: scopes are stored as plain text. `logo` is read back as an absolute URL (uploaded logos are stored as storage paths) and written as an http(s) URL; an external URL is loaded by every member's browser, so set only images you trust. An empty PATCH returns the settings unchanged.
@@ -733,7 +749,8 @@ an endpoint's scope.
   connected, otherwise list them with `GET /v1/whatsapp/calls/summary-providers`). These are customer PII and calling
   is paid, so only `scopes: null` and explicit `integrations` tokens reach
   them. Scope `channels`: `PUT /v1/{whatsapp,messenger,instagram}-channels/{id}/capi/dataset`,
-  `.../capi/test-event-code` and `POST .../capi/test-event` (the dataset is
+  `.../capi/test-event-code` and `POST .../capi/test-event` (the test names its customer with
+  `contact` or `messagingId`; none is picked for you) (the dataset is
   validated with Meta; while a test event code is set every CAPI event goes to
   Test Events). The channel list shows `capiConnected` (events are sent right
   now), `capiTestEventCode` and `capiDisconnected`; `hasCapiScope` is a legacy
@@ -741,9 +758,17 @@ an endpoint's scope.
   dataset with the channel's stored token (either way it clears a disconnect,
   but sending resumes only when `capiConnected` reads true afterwards) and
   `DELETE .../{id}/capi` disconnects and removes a dedicated token. The
-  dedicated Conversions API token is minted by the Connect button on the
-  channel's Ads tab (a browser OAuth step with no token-based equivalent), and
-  custom connect stays private because it takes an access token. Scope `broadcasts`: `GET /v1/whatsapp/templates/{id}`,
+  dedicated Conversions API token is minted by the Connect button under
+  Conversions → Destinations (a browser OAuth step with no token-based
+  equivalent). Pasting a dataset ID and access token has an API equivalent,
+  `PUT .../{id}/capi/custom-connection` (`{channel}Channels.connectCustomCapi`),
+  which replaces the destination's Meta credential: it needs a `full` token with
+  scope `ads` (not `channels`), is limited to 5 attempts a minute per workspace
+  (`rateLimited`), is audited with the token id and never returns, logs or stores
+  the access token in clear, and a Meta refusal is `invalidToken`. A test event
+  takes an optional per-request `testEventCode` (never stored) and an optional
+  `contact`; without a code the call still uses the saved Page-wide code
+  (deprecated). Scope `broadcasts`: `GET /v1/whatsapp/templates/{id}`,
   `POST /v1/whatsapp-channels/{id}/templates/sync`,
   `GET /v1/whatsapp/templates/catalog-products`, and WhatsApp Flows
   (`GET /v1/whatsapp/flows`, `.../{flowId}/screens`,
@@ -870,6 +895,34 @@ tools. `create` is a POST, so a `read_only` token cannot send, and it delivers s
 (returns the final status); `get` is a GET and re-reads the stored outcome. Neither exposes the hashed customer data, the raw Meta error or the author; see
 `docs/ads-conversion-tracking.md` ("Manual signals"). Scope wiring is pinned in
 `apps/builder/__tests__/meta-capi-events-public-scope.test.ts`.
+
+The scope also covers the **Conversions** section (`docs/conversions.md`;
+`apps/builder/src/features/conversions/api/{public,public-imports}.ts`). Reads are
+GETs, so a `read_only` token works: `conversions.getOverview`
+(`/v1/conversions/overview`), `conversionSettings.get` (`/v1/conversions/settings`),
+`conversionDestinations.list` / `.get` (`/v1/conversion-destinations[/{destinationKey}]`),
+`conversionEvents.list` / `.get` (`/v1/conversion-events[/{id}]`),
+`conversionEvents.getImportTemplate`, `.peekImportHeaders`, `.listImports` and `.getImport`
+(`/v1/conversion-events/import-template`, `.../imports/files/{fileId}/headers`,
+`.../imports[/{id}]`), `ads.listRuleStats` and `ads.suggestRules`. Writes need a `full` token:
+`conversionSettings.update` (PATCH), `conversionEvents.send` (`POST /v1/conversion-events`, up
+to 100 events), `.retry` and `.resend` (`/v1/conversion-events/{id}/retry|resend`),
+`.createImportUpload`, `.startImport`, `.testImportRow` (`.../imports/upload-url`, `.../imports`,
+`.../imports/test-row`), `.cancelImport` (`.../imports/{id}/cancel`, allowed on an expired
+trial), `ads.batchCreateRules` and `ads.testRule` (`/v1/ads/conversion-rules/batch`,
+`/{id}/test`). `conversionEvents.send`, `.retry`, `.resend`, `.startImport`, `.testImportRow`,
+`metaCapiEvents.create` and `ads.testRule` send to Meta and are `confirm_outbound` for MCP.
+`conversionEvents.send`, `.testImportRow` and the dry runs and test sends of
+`metaCapiEvents.create` share a limit of 5 calls per 10 seconds per workspace (429 with
+`Retry-After`). A dry run and a test send reserve nothing: an `Idempotency-Key` header on them is
+refused (`dryRunNotIdempotent`, `testNotIdempotent`). Event items carry the customer's contact id
+and name but never email or phone; the `search` filter of `conversionEvents.list` may match them
+because a token reads the whole workspace. Tokens and MCP OAuth are workspace-level: they
+carry no member, so the member contact scope and permission keys do not apply to them (a
+workspace-token surface reads the whole workspace). A mobile member session reaches none of
+these routes (not in `MOBILE_MEMBER_ROUTES`, and no member scope grants `ads`: 403). Ranges older than 13 months are 400 `rangeTooOld`.
+Scope wiring and the caller scope are pinned in `apps/builder/__tests__/conversions-public-api.test.ts` and
+`apps/builder/__tests__/conversions-caller-scope.test.ts`.
 
 Two invariants specific to this scope:
 

@@ -1,3 +1,4 @@
+import { metaCapiSetupFailureCodes } from "@chatbotx.io/database/partials"
 import {
   metaCapiEventChannelSchema,
   metaCapiEventSourceSchema,
@@ -18,13 +19,15 @@ import {
   metaCapiCurrencySchema,
   metaCapiEventNameSchema,
   metaCapiOrderIdSchema,
+  metaCapiTestEventCodeSchema,
   metaCapiValueSchema,
+  purchaseContentItemsSchema,
 } from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
 import type { ChannelIdentity } from "./channel-identity"
+import { capiDatasetIdSchema } from "./dataset-id"
 import { splitContentIds } from "./event-input"
 
-const capiDatasetIdSchema = z.string().trim().regex(/^\d+$/)
 const capiAccessTokenSchema = z.string().trim().min(1)
 /**
  * Business-boundary input for enqueuing a Meta CAPI event, shared by the
@@ -53,18 +56,28 @@ export const enqueueEventInput = withMetaCapiEventRefinements(
       splitContentIds,
       z.array(z.string().min(1)).min(1).optional(),
     ),
+    // Order lines (`custom_data.contents[]`) of an order-based event.
+    contents: purchaseContentItemsSchema.optional(),
     value: metaCapiValueSchema.optional(),
     currency: metaCapiCurrencySchema.optional(),
     contentCategory: z.string().trim().min(1).max(200).optional(),
     contentName: z.string().trim().min(1).max(200).optional(),
     // Meta `custom_data.order_id`; only a manual event sets it.
     orderId: metaCapiOrderIdSchema.optional(),
+    // The ChatbotX order the event reports (`Order.id`); never taken from a caller.
+    storeOrderId: z.string().min(1).optional(),
     occurredAt: z.date().optional(),
     // Hashed `em`/`ph` a member supplied with a manual event; merged with the
     // contact's own hashes by the worker. Never plaintext.
     userData: hashedCapiUserDataSchema.optional(),
     createdById: z.string().min(1).optional(),
     conversationId: z.string().min(1).optional(),
+    // Versioned hash of the caller's request (`request-hash.ts`): a replay of the
+    // same `sourceKey` with another payload is a conflict.
+    requestHash: z.string().min(1).optional(),
+    // The `sourceKey` is a caller's idempotency key: keep it after the working
+    // row is pruned, so a late replay is answered and never sent again.
+    reserveKey: z.boolean().optional(),
   }),
 )
 
@@ -157,19 +170,12 @@ export type SaveDatasetIdInput<
   validate: (input: DatasetValidationInput) => Promise<string>
 }
 
-/**
- * Meta issues codes like `TEST12345`; accept any short token so a future
- * format change on Meta's side does not lock users out. `null` clears it.
- */
+/** `null` clears the stored Page-wide test code. */
 export const saveCapiTestEventCodeInput = z.object({
-  testEventCode: z
-    .string()
-    .trim()
-    .min(1)
-    .max(64)
-    .regex(/^[A-Za-z0-9_-]+$/)
-    .nullable(),
+  testEventCode: metaCapiTestEventCodeSchema.nullable(),
 })
+
+export { metaCapiTestEventCodeSchema } from "@chatbotx.io/utils/meta-capi"
 
 export type SaveCapiTestEventCodeInput<
   TChannel extends MetaConversionsChannel = MetaConversionsChannel,
@@ -186,12 +192,19 @@ export type CapiTestEventSendInput<
   accessToken: string
   testEventCode: string
   event: {
-    eventName: "Purchase"
+    eventName: string
     occurredAt: Date
     eventId: string
-    value: string
-    currency: string
+    value?: string
+    currency?: string
   } & ChannelIdentity<TChannel>
+}
+
+/** The event a test posts: a sample Purchase unless the caller (an Auto send rule test) names its own. */
+export type CapiTestEventSample = {
+  eventName: string
+  value?: string
+  currency?: string
 }
 
 export type SendTestEventInput<
@@ -199,7 +212,20 @@ export type SendTestEventInput<
 > = {
   channel: TChannel
   integration: MetaConversionsIntegrationByChannel[TChannel]
-  messagingId: string
+  /**
+   * The test code Events Manager shows, used for this one request and never
+   * stored. Omitted only by a legacy caller, which falls back to the code stored
+   * on the integration (deprecated: it errors without one).
+   */
+  testEventCode?: string
+  /** Explicit messaging id; wins over `contact`. One of the two is required. Never returned. */
+  messagingId?: string
+  /** `id:…`, `phone:…` or `email:…`: the contact whose conversation identifies the test customer. */
+  contact?: string
+  /** Lets a member-scoped caller refuse a contact it may not see. */
+  assertContactAccess?: (contactId: string) => Promise<void>
+  /** What to post; a sample Purchase when omitted. */
+  sample?: CapiTestEventSample
   provisionDataset: EnsureDatasetIdInput<TChannel>["provisionDataset"]
   send: (input: CapiTestEventSendInput<TChannel>) => Promise<void>
 }
@@ -216,6 +242,8 @@ export type SaveCapiAccessTokenInput<
   accessToken: string
   datasetId: string
   validate: (input: DatasetValidationInput) => Promise<string>
+  /** The member who connected it; null for a token caller. */
+  capiSettingsUpdatedById: string | null
 }
 
 export type ConnectCapiWithTokenInput<
@@ -228,6 +256,8 @@ export type ConnectCapiWithTokenInput<
   provisionDataset: EnsureDatasetIdInput<TChannel>["provisionDataset"]
   /** Checks a dataset id against the new token; used to keep a dataset the row already stores. */
   validate: (input: DatasetValidationInput) => Promise<string>
+  /** The member who connected it; null when the connect is not attributed to one. */
+  capiSettingsUpdatedById: string | null
 }
 
 export type ClearCapiAccessTokenInput<
@@ -257,6 +287,15 @@ export const finishSendingInput = z.object({
   to: metaCapiStatusSchema.exclude(["pending", "sending"]),
   capiSentAt: z.date().optional(),
   capiError: z.string().nullable().optional(),
+  /** The dataset the event went to; snapshotted on the row when known. */
+  datasetId: z.string().min(1).optional(),
+  /**
+   * The send carried a test code (a Page-wide one or a test send): the history
+   * row is marked `isTest`, so ChatbotX excludes it from statistics and
+   * production send facts. Meta may still use it for ad measurement.
+   * Not stored on the working row.
+   */
+  carriedTestCode: z.boolean().optional(),
 })
 
 export type FinishSendingInput = z.infer<typeof finishSendingInput>
@@ -270,4 +309,16 @@ export type {
 export type FindWorkspaceEventInput = Pick<
   MetaCapiEventModel,
   "id" | "workspaceId"
+>
+
+/**
+ * The codes a failed connect may leave on a destination: every setup failure
+ * code except the one a test event writes. Callers pass a stable code, never an
+ * error, so nothing attacker-controlled can reach the row.
+ */
+export const metaCapiConnectFailureCodes = metaCapiSetupFailureCodes.exclude([
+  "testFailed",
+])
+export type MetaCapiConnectFailureCode = z.infer<
+  typeof metaCapiConnectFailureCodes
 >

@@ -91,6 +91,8 @@ describe("webshop.getLink", () => {
     ).resolves.toEqual({
       url: "https://app/shop/ws-1?token=t",
       buttonUrl: "https://app/shop/ws-1?token={{shop_token}}",
+      shortButtonUrl:
+        "http://localhost:3123/sp/{{shop_code:ws-1}}/cart?vendor=9",
       preview: false,
       expiresInSeconds: 604_800,
     })

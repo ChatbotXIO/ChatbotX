@@ -9,7 +9,9 @@ import {
   type CreateFolderSchema,
   createFolderSchema,
 } from "@/features/folders/schema/action"
+import type { PermissionsInput } from "@/lib/auth/permission-routes"
 import { workspaceActionClient } from "@/lib/safe-action"
+import { assertCanManageFolderType } from "../lib/assert-folder-access"
 
 export const createFolderAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
@@ -17,11 +19,17 @@ export const createFolderAction = workspaceActionClient
   .action(
     async ({
       bindArgsParsedInputs: [workspaceId],
+      ctx,
       parsedInput,
     }: {
       bindArgsParsedInputs: WorkspaceIdRequestParams
       parsedInput: CreateFolderSchema
+      ctx: { workspaceMemberPermissions: PermissionsInput }
     }) => {
+      await assertCanManageFolderType(
+        ctx.workspaceMemberPermissions,
+        parsedInput.folderType,
+      )
       await folderService.create({ workspaceId, data: parsedInput })
     },
   )

@@ -11,3 +11,16 @@ export const RUN_TOOL_TIMEOUT_MS = 35_000
  * proxy limit in front of the builder.
  */
 export const AGENT_TEST_TIMEOUT_MS = 75_000
+/** A knowledge file is streamed up to 100 MB; this bounds the whole upload. */
+export const FILE_UPLOAD_TIMEOUT_MS = 600_000
+/** Meta's limit for one knowledge file. */
+export const MAX_KNOWLEDGE_FILE_BYTES = 100_000_000
+/** The file types Meta documents for a knowledge file; csv and xlsx depend on Meta's own extraction. */
+export const KNOWLEDGE_FILE_EXTENSIONS = [
+  "pdf",
+  "doc",
+  "docx",
+  "png",
+  "jpg",
+  "jpeg",
+] as const

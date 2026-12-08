@@ -1,8 +1,8 @@
-import { metaCapiEventRepository } from "@chatbotx.io/database/repositories"
+import { conversionEventRepository } from "@chatbotx.io/database/repositories"
+import type { AdsConversionEventType } from "@chatbotx.io/database/schema"
 import type {
   ContactInboxModel,
   InboxModel,
-  MetaCapiEventModel,
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
 import { createId } from "@chatbotx.io/utils"
@@ -13,132 +13,71 @@ import {
   type MetaCapiManualInputKind,
   type MetaCapiManualSignal,
   metaCapiChannelSchema,
-  metaCapiCurrencySchema,
   metaCapiManualSignals,
   metaCapiOrderIdSchema,
-  metaCapiValueSchema,
+  type PurchaseContentItem,
 } from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
-import { hasPhoneNumber } from "../contact/extract-contact"
-import { contactService } from "../contact/service"
+import { adsConversionEventTypeConfig } from "../ads-conversion/event-type-config"
 import { contactInboxService } from "../contact-inbox/service"
-import { ChatbotXException } from "../errors"
+import { internalEventOfMetaName } from "../conversions/history-row"
 import { inboxService } from "../inbox/service"
 import { logger } from "../logger"
-import { workspaceCurrencyDefault } from "../pipeline/currency-rules"
+import { sendAdapterFor } from "./capi-connection"
 import { capiEventRequiresCtwaClid } from "./channel-policy"
 import {
   type CapiConnection,
   resolveIntegrationCapiConnection,
 } from "./connection-state"
+import { chatDefaultCurrency } from "./default-currency"
 import {
   type CapiScopeRefresher,
   deliverClaimedMetaCapiEvent,
 } from "./delivery"
+import type { MetaCapiManualErrorKey } from "./error-table"
 import {
-  deriveMetaCapiFailureReason,
-  type MetaCapiFailureReason,
-} from "./failure-reason"
+  isMetaConversionsError,
+  MetaConversionsRequestError,
+  metaConversionsErrors,
+  orderEventAlreadySentError,
+} from "./errors"
+import { validateEventAge } from "./event-kind"
 import { hashCustomerIdentifiers } from "./hash-user-data"
+import { validCapiPhoneE164 } from "./identifier-validity"
 import {
-  enqueueEventInput,
-  type MetaConversionsIntegration,
-  type ParsedEnqueueEventInput,
-} from "./schema"
+  type ManualEventResult,
+  type ManualEventStatus,
+  manualError,
+  projectArchivedEvent,
+  projectEvent,
+  type SignalTarget,
+} from "./manual-event-projection"
 import {
-  metaConversionsService,
-  resolveIntegrationForChannel,
-  sendAdapterFor,
-} from "./service"
+  manualRequestHashes,
+  replayHeld,
+  replayStored,
+} from "./manual-event-replay"
+import { parsePositiveValue, parseSupportedCurrency } from "./money-fields"
+import { loadOrderFields, occurrenceTimeOf } from "./order-fields"
+import type { MetaCapiSupportState } from "./readiness"
+import { findHeldKeys } from "./replay-keys"
+import { enqueueEventInput, type MetaConversionsIntegration } from "./schema"
+import { metaConversionsService, resolveIntegrationForChannel } from "./service"
 
-/**
- * Declared failures of a manual signal. Each code is a stable contract the API
- * layers map to their error sets; `status` is the HTTP status they carry.
- */
-export const metaCapiManualErrors = {
-  signalNotManual: {
-    code: "metaCapiSignalNotManual",
-    status: 422,
-    message: "This event cannot be sent manually",
-  },
-  channelUnsupported: {
-    code: "metaCapiChannelUnsupported",
-    status: 422,
-    message: "This channel does not support Meta Conversions API events",
-  },
-  notConnected: {
-    code: "metaCapiNotConnected",
-    status: 409,
-    message: "Meta Conversions API is not connected for this channel",
-  },
-  reconnectRequired: {
-    code: "metaCapiReconnectRequired",
-    status: 409,
-    message: "Meta Conversions API must be reconnected for this channel",
-  },
-  clickIdMissing: {
-    code: "metaCapiClickIdMissing",
-    status: 409,
-    message:
-      "WhatsApp events need a click-to-WhatsApp ad click id, which this contact does not have",
-  },
-  valueInvalid: {
-    code: "metaCapiValueInvalid",
-    status: 422,
-    message: "A positive value such as 19.99 is required",
-  },
-  currencyInvalid: {
-    code: "metaCapiCurrencyInvalid",
-    status: 422,
-    message: "Currency must be a valid 3-letter ISO 4217 code such as USD",
-  },
-  orderIdInvalid: {
-    code: "metaCapiOrderIdInvalid",
-    status: 422,
-    message: "The order id must be 1 to 200 characters",
-  },
-  identifierRequired: {
-    code: "metaCapiIdentifierRequired",
-    status: 422,
-    message: "An email or a phone number is required",
-  },
-  emailInvalid: {
-    code: "metaCapiEmailInvalid",
-    status: 422,
-    message: "The email address is not valid",
-  },
-  phoneInvalid: {
-    code: "metaCapiPhoneInvalid",
-    status: 422,
-    message: "The phone number is not valid for the workspace country",
-  },
-  idempotencyKeyConflict: {
-    code: "metaCapiEventIdempotencyKeyConflict",
-    status: 409,
-    message: "This idempotency key was already used for a different event",
-  },
-} as const satisfies Record<
-  string,
-  { code: string; status: number; message: string }
->
+export {
+  type MetaCapiManualErrorKey,
+  metaCapiManualErrors,
+} from "./error-table"
 
-export type MetaCapiManualErrorKey = keyof typeof metaCapiManualErrors
+export type {
+  ManualEventResult,
+  ManualEventStatus,
+  SignalTarget,
+} from "./manual-event-projection"
+export { type MetaCapiSupportState, metaCapiSupportStates } from "./readiness"
 
-const manualError = (key: MetaCapiManualErrorKey): ChatbotXException => {
-  const { code, status, message } = metaCapiManualErrors[key]
-  return new ChatbotXException(message, code, status)
-}
-
-/** Whether a conversation's inbox can send a signal at all. */
-export const metaCapiSupportStates = [
-  "supported",
-  "unsupportedChannel",
-  "unsupportedLogin",
-] as const
-export type MetaCapiSupportState = (typeof metaCapiSupportStates)[number]
-
-type SignalWorkspace = Pick<WorkspaceModel, "id" | "targetCountry">
-type SignalContactInbox = Pick<
+export type SignalWorkspace = Pick<WorkspaceModel, "id" | "targetCountry">
+export type SignalContactInbox = Pick<
   ContactInboxModel,
   "id" | "inboxId" | "contactId" | "referral"
 >
@@ -158,31 +97,32 @@ export type ConversationSignalState = {
 export type SendManualEventInput = {
   workspace: SignalWorkspace
   contactInbox: SignalContactInbox
-  eventName: string
+  /** The Meta event name (legacy). Send exactly one of `eventName` and `event`. */
+  eventName?: string
+  /** The friendly event name the rules use (`purchase`, `lead`, …), mapped to the Meta name. */
+  event?: AdsConversionEventType
+  /** A ChatbotX order: fills `value`, `currency`, `orderId` and the order lines; cannot be combined with them. */
+  orderNumber?: number
+  /** The order's id, lines and product ids, filled from `orderNumber` (never by a caller). */
+  storeOrderId?: string
+  contents?: PurchaseContentItem[]
+  contentIds?: string[]
   value?: string | number | null
   currency?: string | null
   /** `custom_data.order_id`; used only by `orderValue` signals. */
   orderId?: string | null
   email?: string | null
   phone?: string | null
+  /**
+   * When the event happened. Omitted: now, or, for an `orderNumber` event, the
+   * time the order reached that status (`occurrenceTimeOf`). Never in the future
+   * and inside the chat window (`validateEventAge`).
+   */
+  occurredAt?: Date
   idempotencyKey?: string | null
   createdById?: string
   conversationId?: string
 }
-
-/** The only fields of a stored event a caller may see. */
-export type ManualEventStatus = {
-  id: string
-  eventName: string
-  status: MetaCapiEventModel["capiStatus"]
-  orderId: string | null
-  failureReason: MetaCapiFailureReason | null
-  createdAt: Date
-  sentAt: Date | null
-}
-
-/** A manual send's outcome: the final status, or the stored one for a replayed key. */
-export type ManualEventResult = ManualEventStatus & { duplicate: boolean }
 
 /** A manual event plus the ids a caller needs for its own scope checks. */
 export type ManualEventScoped = {
@@ -199,10 +139,6 @@ const idempotencyKeySchema = z
 
 const MANUAL_SOURCE_KEY_PREFIX = "manual:"
 
-const supportedCurrencies: ReadonlySet<string> = new Set(
-  Intl.supportedValuesOf("currency"),
-)
-
 /** The stored fields one input kind contributes to the event. */
 type ParsedSignalFields = {
   value?: string
@@ -217,13 +153,11 @@ type SignalParseContext = {
 }
 
 const parseValue = (raw: SendManualEventInput["value"]): string => {
-  const parsed = metaCapiValueSchema.safeParse(
-    typeof raw === "number" ? String(raw) : raw,
-  )
-  if (!parsed.success || Number(parsed.data) <= 0) {
+  const value = parsePositiveValue(typeof raw === "number" ? String(raw) : raw)
+  if (value === null) {
     throw manualError("valueInvalid")
   }
-  return parsed.data
+  return value
 }
 
 const parseCurrency = (
@@ -231,13 +165,13 @@ const parseCurrency = (
   workspace: SignalWorkspace,
 ): string => {
   if (!raw) {
-    return workspaceCurrencyDefault(workspace.targetCountry).currency
+    return chatDefaultCurrency(workspace.targetCountry)
   }
-  const parsed = metaCapiCurrencySchema.safeParse(raw)
-  if (!(parsed.success && supportedCurrencies.has(parsed.data))) {
+  const currency = parseSupportedCurrency(raw)
+  if (currency === null) {
     throw manualError("currencyInvalid")
   }
-  return parsed.data
+  return currency
 }
 
 /** Blank means not supplied; anything else must be a valid order id. */
@@ -273,14 +207,12 @@ const parseCustomerIdentifier = async ({
   if (!(email || phone)) {
     throw manualError("identifierRequired")
   }
-  const e164 = phone
-    ? hasPhoneNumber(phone, workspace.targetCountry, "E.164")
-    : null
+  const e164 = phone ? validCapiPhoneE164(phone, workspace.targetCountry) : null
   const hashed = await hashCustomerIdentifiers({ email, phone: e164 })
   if (email && !hashed.em) {
     throw manualError("emailInvalid")
   }
-  if (phone && !hashed.ph) {
+  if (phone && !e164) {
     throw manualError("phoneInvalid")
   }
   return { userData: hashed }
@@ -302,13 +234,7 @@ const findSignal = (eventName: string): MetaCapiManualSignal => {
   return signal
 }
 
-type SignalTarget = {
-  channel: MetaCapiChannel
-  integration: MetaConversionsIntegration
-  inbox: InboxModel
-}
-
-const loadInbox = (
+export const loadInbox = (
   workspace: SignalWorkspace,
   contactInbox: SignalContactInbox,
 ): Promise<InboxModel> =>
@@ -317,7 +243,7 @@ const loadInbox = (
     id: contactInbox.inboxId,
   })
 
-const isLoginSupported = (
+export const isLoginSupported = (
   channel: MetaCapiChannel,
   integration: MetaConversionsIntegration,
 ): boolean => {
@@ -352,7 +278,7 @@ const connectionErrorKeys = {
 } as const satisfies Record<CapiConnection, MetaCapiManualErrorKey | null>
 
 /** Refuses (with a declared error) a target a signal cannot be sent through right now. */
-function assertSendable(
+export function assertSendable(
   target: SignalTarget | null,
   contactInbox: SignalContactInbox,
 ): SignalTarget {
@@ -366,62 +292,29 @@ function assertSendable(
   if (connectionError) {
     throw manualError(connectionError)
   }
-  if (
-    capiEventRequiresCtwaClid(target.channel, "business_messaging") &&
-    !contactInbox.referral?.ctwaClid
-  ) {
+  if (customerSendBlocker(target.channel, contactInbox)) {
     throw manualError("clickIdMissing")
   }
   return target
 }
 
-const projectEvent = (event: MetaCapiEventModel): ManualEventStatus => ({
-  id: event.id,
-  eventName: event.eventName,
-  status: event.capiStatus,
-  orderId: event.orderId ?? null,
-  failureReason: deriveMetaCapiFailureReason(event),
-  createdAt: event.createdAt,
-  sentAt: event.capiSentAt,
-})
+/**
+ * Why a chat event about this customer cannot go out whatever the event is: a
+ * channel keyed to an ad click needs the customer's click (today WhatsApp).
+ * Known before the event is chosen, so a dialog can say so at the first step.
+ */
+export const customerSendBlocker = (
+  channel: MetaCapiChannel,
+  contactInbox: Pick<SignalContactInbox, "referral">,
+): "noClickId" | null =>
+  capiEventRequiresCtwaClid(channel, "business_messaging") &&
+  !contactInbox.referral?.ctwaClid
+    ? "noClickId"
+    : null
 
 /** A manual send is delivered in the request, so the scope cache is not refreshed against Meta. */
 const keepStoredScope: CapiScopeRefresher = (_channel, integration) =>
   Promise.resolve(integration)
-
-const LEADING_ZEROS = /^0+(?=\d)/
-const TRAILING_ZEROS = /0+$/
-
-/** `19.90` and `19.9` are one amount; no float, so long decimals stay distinct. */
-const canonicalDecimal = (value: string): string => {
-  const [integer = "", fraction = ""] = value.trim().split(".")
-  const whole = integer.replace(LEADING_ZEROS, "")
-  const decimals = fraction.replace(TRAILING_ZEROS, "")
-  return decimals ? `${whole}.${decimals}` : whole
-}
-
-const sameDecimal = (a: string | null, b: string | null): boolean =>
-  a === null || b === null
-    ? a === b
-    : canonicalDecimal(a) === canonicalDecimal(b)
-
-const canonicalUserData = (userData: HashedCapiUserData | null): string =>
-  JSON.stringify(
-    (["em", "ph"] as const).map((key) => [...(userData?.[key] ?? [])].sort()),
-  )
-
-/** Whether a stored event is the one this request would have created. */
-const isSameRequest = (
-  stored: MetaCapiEventModel,
-  requested: ParsedEnqueueEventInput,
-): boolean =>
-  stored.eventName === requested.eventName &&
-  stored.contactInboxId === requested.contactInboxId &&
-  (stored.currency ?? null) === (requested.currency ?? null) &&
-  (stored.orderId ?? null) === (requested.orderId ?? null) &&
-  sameDecimal(stored.value ?? null, requested.value ?? null) &&
-  canonicalUserData(stored.userData ?? null) ===
-    canonicalUserData(requested.userData ?? null)
 
 const buildSourceKey = async (
   idempotencyKey: string | null | undefined,
@@ -431,6 +324,85 @@ const buildSourceKey = async (
   }
   const key = idempotencyKeySchema.parse(idempotencyKey)
   return `${MANUAL_SOURCE_KEY_PREFIX}${await sha256Hex(key)}`
+}
+
+/** The input with the friendly fields resolved: one Meta event name, and the order's value, currency and number. */
+async function resolveManualInput(
+  input: SendManualEventInput,
+): Promise<SendManualEventInput & { eventName: string }> {
+  const { event } = input
+  const eventName =
+    input.eventName ??
+    (event && adsConversionEventTypeConfig[event].metaEventName)
+  if (
+    eventName === undefined ||
+    (input.eventName !== undefined && event !== undefined)
+  ) {
+    throw new MetaConversionsRequestError("eventSelectionInvalid")
+  }
+  if (input.orderNumber === undefined) {
+    return { ...input, eventName }
+  }
+  if (input.value || input.currency || input.orderId?.trim()) {
+    throw new MetaConversionsRequestError("orderFieldsConflict")
+  }
+  const order = await loadOrderFields({
+    workspaceId: input.workspace.id,
+    orderNumber: input.orderNumber,
+  })
+  if (!order) {
+    throw new MetaConversionsRequestError("orderNotFound")
+  }
+  const internalEvent = internalEventOfMetaName(eventName)
+  return {
+    ...input,
+    eventName,
+    // The order's own time for this event, as the in-store route does.
+    occurredAt:
+      input.occurredAt ??
+      (internalEvent ? occurrenceTimeOf(order, internalEvent) : undefined),
+    value: order.value,
+    currency: order.currency,
+    orderId: order.orderId,
+    storeOrderId: order.id,
+    contents: order.contents ?? undefined,
+    contentIds: order.contentIds ?? undefined,
+  }
+}
+
+/**
+ * What every manual send, check and test starts with: the friendly fields
+ * resolved, the signal's own input validated and the target loaded. Throws the
+ * declared error of anything invalid.
+ */
+export async function prepareManualEvent(rawInput: SendManualEventInput) {
+  const input = await resolveManualInput(rawInput)
+  const signal = findSignal(input.eventName)
+  const fields = await signalParsers[signal.input]({
+    workspace: input.workspace,
+    input,
+  })
+  const loaded = await loadSignalTarget(input.workspace, input.contactInbox)
+  return { input, signal, fields, loaded }
+}
+
+/** The time the event happened as the chat window accepts it, or why not: never in the future, never older than Meta takes. */
+export const eventTimeError = (occurredAt: Date | undefined) =>
+  occurredAt
+    ? validateEventAge(occurredAt, "business_messaging", new Date())
+    : null
+
+/** Refuses an event time the chat window does not accept; the time is the caller's or the order's. */
+export function assertEventTimeAccepted(occurredAt: Date | undefined): void {
+  const error = eventTimeError(occurredAt)
+  if (error) {
+    throw new MetaConversionsRequestError(
+      error.code === metaConversionsErrors.eventInFuture.code
+        ? "eventInFuture"
+        : "eventTooOld",
+      error.message,
+    )
+  }
 }
 
 /**
@@ -452,14 +424,11 @@ const buildSourceKey = async (
  * with an error the caller sees, not skipped silently.
  */
 export async function sendManualEvent(
-  input: SendManualEventInput,
+  rawInput: SendManualEventInput,
 ): Promise<ManualEventResult> {
-  const signal = findSignal(input.eventName)
-  const fields = await signalParsers[signal.input]({
-    workspace: input.workspace,
-    input,
-  })
-  const loaded = await loadSignalTarget(input.workspace, input.contactInbox)
+  const { input, signal, fields, loaded } = await prepareManualEvent(rawInput)
+  // Only a time the caller named is part of the request's identity.
+  const explicitOccurredAt = rawInput.occurredAt
   const sourceKey = await buildSourceKey(input.idempotencyKey)
   const requested = (target: SignalTarget) =>
     enqueueEventInput.parse({
@@ -473,36 +442,83 @@ export async function sendManualEvent(
       actionSource: "business_messaging",
       createdById: input.createdById,
       conversationId: input.conversationId,
+      contents: input.contents,
+      contentIds: input.contentIds,
+      storeOrderId: input.storeOrderId,
+      occurredAt: input.occurredAt,
       ...fields,
     })
 
   // A replay is answered from the stored event before any refusal: the first
   // attempt was accepted, and the connection may have changed since.
   if (loaded && input.idempotencyKey) {
-    const stored = await metaCapiEventRepository.findBySourceKey({
-      workspaceId: input.workspace.id,
-      channel: loaded.channel,
-      sourceKey,
-    })
-    if (stored) {
-      return replayStored(stored, requested(loaded))
+    const held = (
+      await findHeldKeys({
+        workspaceId: input.workspace.id,
+        channel: loaded.channel,
+        sourceKeys: [sourceKey],
+      })
+    ).get(sourceKey)
+    if (held) {
+      return await replayHeld(
+        held,
+        requested(loaded),
+        loaded,
+        explicitOccurredAt,
+      )
     }
   }
 
+  assertEventTimeAccepted(input.occurredAt)
   const target = assertSendable(loaded, input.contactInbox)
   const parsed = requested(target)
   const claimToken = crypto.randomUUID()
-  const { event, duplicate } =
-    await metaConversionsService.enqueueForIntegration(
-      parsed,
+  const { event, duplicate, replayKey } = await metaConversionsService
+    .enqueueForIntegration(
+      {
+        ...parsed,
+        // A caller's idempotency key outlives the working row (see `replayHeld`).
+        reserveKey: Boolean(input.idempotencyKey),
+        requestHash: input.idempotencyKey
+          ? (await manualRequestHashes(parsed, target, explicitOccurredAt))
+              .current
+          : undefined,
+      },
       target.integration,
       { claimToken },
     )
+    .then((result) => {
+      if ("alreadySent" in result) {
+        throw orderEventAlreadySentError(result.alreadySent)
+      }
+      return {
+        ...result,
+        replayKey: result.duplicate ? result.replayKey : null,
+      }
+    })
+    .catch((error: unknown) => {
+      // Disconnected between the check above and the insert.
+      throw isMetaConversionsError(error, "destinationNotConnected")
+        ? manualError("notConnected")
+        : error
+    })
   if (duplicate) {
-    if (!event) {
-      throw manualError("idempotencyKeyConflict")
+    if (event) {
+      return replayStored(event, parsed, explicitOccurredAt)
     }
-    return replayStored(event, parsed)
+    if (replayKey) {
+      return await replayHeld(
+        {
+          row: null,
+          originId: replayKey.originId,
+          requestHash: replayKey.requestHash,
+        },
+        parsed,
+        target,
+        explicitOccurredAt,
+      )
+    }
+    throw manualError("idempotencyKeyConflict")
   }
 
   try {
@@ -539,66 +555,6 @@ export async function sendManualEvent(
   return { ...projectEvent(final ?? event), duplicate: false }
 }
 
-/** Returns the stored event for a repeated key, or a conflict when the payload differs. */
-function replayStored(
-  event: MetaCapiEventModel,
-  requested: ParsedEnqueueEventInput,
-): ManualEventResult {
-  if (!isSameRequest(event, requested)) {
-    throw manualError("idempotencyKeyConflict")
-  }
-  return { ...projectEvent(event), duplicate: true }
-}
-
-/**
- * What the signal popover needs to open: support, connection and test mode,
- * from one integration read and no Meta call.
- */
-export async function getConversationSignalState(input: {
-  workspace: SignalWorkspace
-  contactInbox: SignalContactInbox
-  /** Whether the caller may see the contact's email and phone; false skips the contact read. */
-  includeCustomerIdentifier: boolean
-}): Promise<ConversationSignalState> {
-  const { workspace, contactInbox, includeCustomerIdentifier } = input
-  const inbox = await loadInbox(workspace, contactInbox)
-  const base = {
-    defaultCurrency: workspaceCurrencyDefault(workspace.targetCountry).currency,
-    inbox: { id: inbox.id, channel: inbox.channel },
-  }
-  const channel = metaCapiChannelSchema.safeParse(inbox.channel)
-  if (!channel.success) {
-    return {
-      ...base,
-      support: "unsupportedChannel",
-      connection: "notConnected",
-      testMode: false,
-      integrationId: null,
-      customerIdentifier: null,
-    }
-  }
-  const integration = await resolveIntegrationForChannel(channel.data, {
-    inboxId: inbox.id,
-    workspaceId: workspace.id,
-  })
-  const contact = includeCustomerIdentifier
-    ? await contactService.findById({
-        workspaceId: workspace.id,
-        id: contactInbox.contactId,
-      })
-    : null
-  return {
-    ...base,
-    customerIdentifier: contact?.phoneNumber || contact?.email || null,
-    support: isLoginSupported(channel.data, integration)
-      ? "supported"
-      : "unsupportedLogin",
-    connection: resolveIntegrationCapiConnection(channel.data, integration),
-    testMode: Boolean(integration.capiTestEventCode),
-    integrationId: integration.id,
-  }
-}
-
 /**
  * A manual event by id, with the contact it
  * belongs to so the caller can apply its own scope rules. Null for any other
@@ -609,14 +565,39 @@ export async function getManualEvent(input: {
   id: string
 }): Promise<ManualEventScoped | null> {
   const event = await metaConversionsService.findWorkspaceEvent(input)
-  if (event?.source !== "manual") {
+  if (!event) {
+    return await getArchivedManualEvent(input)
+  }
+  if (event.source !== "manual") {
     return null
   }
-  const contactInbox = await contactInboxService.findByUncached({
-    where: { id: event.contactInboxId },
-  })
+  // A manual event always has a contact inbox (offline events are `offline`).
+  const { contactInboxId } = event
+  const contactInbox = contactInboxId
+    ? await contactInboxService.findByUncached({
+        where: { id: contactInboxId },
+      })
+    : null
   return {
     event: projectEvent(event),
     contactId: contactInbox?.contactId ?? null,
   }
+}
+
+/** A manual event whose working row was pruned, from its history row (`manualTest` events stay unreadable, as before). */
+async function getArchivedManualEvent(input: {
+  workspaceId: string
+  id: string
+}): Promise<ManualEventScoped | null> {
+  const archived = await conversionEventRepository.findByOrigin({
+    workspaceId: input.workspaceId,
+    originStore: "metaCapi",
+    originId: input.id,
+  })
+  if (archived?.rawSource !== "manual") {
+    return null
+  }
+  const event = projectArchivedEvent(archived)
+
+  return event ? { event, contactId: archived.contactId } : null
 }

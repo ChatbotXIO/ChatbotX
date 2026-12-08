@@ -13,6 +13,7 @@ import {
 } from "@/lib/orpc/orpc-error-helper"
 import { publicListResponse } from "@/lib/public-api/list"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { buildCalendarFullUrl, buildCalendarShortUrl } from "../lib/booking-url"
 import {
   createAppointmentCalendarRequest,
   updateAppointmentCalendarRequest,
@@ -32,12 +33,14 @@ const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("appointments")
 
 const tags = ["Appointment Calendars"]
 
-const withPublicUrl = <T extends { publicLinkSlug: string }>(
+const withPublicUrl = <T extends { id: string; publicLinkSlug: string }>(
   calendar: T,
   appUrl: string,
 ) => ({
   ...calendar,
   publicUrl: new URL(`/booking/${calendar.publicLinkSlug}`, appUrl).toString(),
+  shortUrl: buildCalendarShortUrl(calendar.id),
+  fullUrl: buildCalendarFullUrl(appUrl, calendar.id),
 })
 
 export const appointmentCalendarsPublicRouter = {

@@ -24,7 +24,11 @@ export async function resumeHeavyStep(
   }
 
   try {
-    await runFlowNode(data, { flowExecutionKey: data.flowExecutionKey })
+    await runFlowNode(data, {
+      flowExecutionKey: data.flowExecutionKey,
+      scheduledAt:
+        data.scheduledAt === undefined ? undefined : new Date(data.scheduledAt),
+    })
     await finishHeavyStepResume({
       outcomeKey: data.outcomeKey,
       resumeLeaseToken,

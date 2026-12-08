@@ -10,6 +10,10 @@ import { TenantProvider } from "@/features/tenant/tenant-settings-provider"
 
 /** Echoes the key back so assertions never depend on the English copy. */
 vi.mock("next-intl", () => ({
+  useFormatter: () => ({
+    dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en", options).format(value),
+  }),
   useTranslations: () => (key: string) => key,
   useLocale: () => "en",
 }))

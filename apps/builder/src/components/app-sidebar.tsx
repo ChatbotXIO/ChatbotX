@@ -12,6 +12,7 @@ import {
   BrainIcon,
   ChartPieIcon,
   ChevronsRight,
+  CrosshairIcon,
   LightbulbIcon,
   type LucideIcon,
   MessageCircleMoreIcon,
@@ -39,6 +40,7 @@ import type { WorkspaceResource } from "@/features/workspaces/schema/resource"
 import { authClient } from "@/lib/auth/auth-client"
 import {
   hasContactsAccess,
+  hasConversionsReadAccess,
   hasWorkspacePermission,
   PERMISSION_NAV,
   type WorkspacePermissionKey,
@@ -48,12 +50,17 @@ type SidebarNavItem = {
   title: string
   url: string
   icon: LucideIcon
-  permission: WorkspacePermissionKey
-  /** Only present for items with an extra visibility rule beyond the
-   * permission check below — computed once in the workspace layout via
-   * `resolveWorkspaceRealtimeGates`. */
-  visible?: boolean
-}
+  /** A short tag after the title, e.g. "Beta" for a section still in progress. */
+  badge?: string
+} & (
+  | {
+      permission: WorkspacePermissionKey
+      /** An extra visibility rule beyond the permission check below, computed once in the workspace layout via `resolveWorkspaceRealtimeGates`. */
+      visible?: boolean
+    }
+  // An item whose rule is not a plain permission flag has only `visible`.
+  | { permission?: undefined; visible: boolean }
+)
 
 const SETTINGS_GENERAL_URL_SEGMENT = "/settings/general"
 
@@ -135,6 +142,13 @@ export function AppSidebar({
         visible: callHistoryNavVisible,
       },
       {
+        // Brand label: the same word in every language.
+        title: t("conversions.title"),
+        url: `/space/${workspaceId}/conversions`,
+        icon: CrosshairIcon,
+        visible: hasConversionsReadAccess(permissions),
+      },
+      {
         title: t("keywords.title"),
         url: `/space/${workspaceId}/automated-responses`,
         icon: AtomIcon,
@@ -156,19 +170,20 @@ export function AppSidebar({
         title: t("triggers.title"),
         url: `/space/${workspaceId}/triggers`,
         icon: LightbulbIcon,
-        permission: "superAdmin",
+        permission: PERMISSION_NAV.triggers,
       },
       {
         title: t("webhooks.title"),
         url: `/space/${workspaceId}/webhooks`,
         icon: WebhookIcon,
-        permission: "superAdmin",
+        permission: PERMISSION_NAV.webhooks,
       },
       {
         title: t("posts.title"),
         url: `/space/${workspaceId}/posts`,
         icon: NewspaperIcon,
         permission: PERMISSION_NAV.posts,
+        badge: t("fields.beta"),
       },
       {
         title: t("tools.title"),
@@ -197,7 +212,9 @@ export function AppSidebar({
     if (item.permission === PERMISSION_NAV.contacts) {
       return hasContactsAccess(permissions)
     }
-    return hasWorkspacePermission(permissions, item.permission)
+    return item.permission
+      ? hasWorkspacePermission(permissions, item.permission)
+      : false
   }
 
   const navMain = data.navMain.filter(isNavItemVisible).map((item) => ({

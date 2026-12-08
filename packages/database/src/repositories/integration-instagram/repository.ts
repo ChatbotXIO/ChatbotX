@@ -9,8 +9,15 @@ import {
   sql,
 } from "../../client"
 import { ACTIVE_CONNECTION_STATUSES } from "../../partials/connection"
+import type { MetaCapiConnectionMethod } from "../../partials/meta-capi-setup"
 import { connectionModel, integrationInstagramModel } from "../../schema"
 import type { IntegrationInstagramModel } from "../../types"
+import { metaCapiDestinationRepository } from "../meta-capi-destination"
+import {
+  capiConnectValues,
+  capiDisconnectValues,
+  capiReconnectedValues,
+} from "../meta-capi-destination/setup-values"
 
 type WorkspaceIntegrationRef = {
   id: string
@@ -34,10 +41,6 @@ type UpdateDatasetIdIfNullInput = WorkspaceIntegrationRef & {
 
 type UpdateCapiTestEventCodeInput = WorkspaceIntegrationRef & {
   capiTestEventCode: string | null
-}
-
-type UpdateCapiAccessTokenInput = WorkspaceIntegrationRef & {
-  capiAccessToken: EncryptedData
 }
 
 const workspaceIntegrationFilter = (input: WorkspaceIntegrationRef) =>
@@ -225,53 +228,51 @@ export const integrationInstagramRepository = {
     return row ?? null
   },
 
-  async updateCapiAccessToken(
-    input: UpdateCapiAccessTokenInput,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationInstagramModel | null> {
-    const [row] = await tx
-      .update(integrationInstagramModel)
-      .set({ capiAccessToken: input.capiAccessToken })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  },
-
   async connectCustomCapi(
     input: WorkspaceIntegrationRef & {
       datasetId: string
       capiAccessToken: EncryptedData
+      /** The member who connected it; null for a token caller. */
+      capiSettingsUpdatedById: string | null
+      capiConnectionMethod: MetaCapiConnectionMethod
     },
     tx: DatabaseClient = db,
   ): Promise<IntegrationInstagramModel | null> {
     const [row] = await tx
       .update(integrationInstagramModel)
-      .set({
-        datasetId: input.datasetId,
-        capiAccessToken: input.capiAccessToken,
-        capiDisconnectedAt: null,
-      })
+      .set(capiConnectValues(input))
       .where(workspaceIntegrationFilter(input))
       .returning()
 
     return row ?? null
   },
 
+  /**
+   * Takes the destination's exclusive advisory lock first (see
+   * `metaCapiDestinationRepository.lockForCreate`), so the UPDATE waits for
+   * every event insert in flight and none starts between it and its commit.
+   */
   async setCapiDisconnectedAt(
     input: WorkspaceIntegrationRef & { capiDisconnectedAt: Date },
-    tx: DatabaseClient = db,
+    client: DatabaseClient = db,
   ): Promise<IntegrationInstagramModel | null> {
-    const [row] = await tx
-      .update(integrationInstagramModel)
-      .set({
-        capiDisconnectedAt: input.capiDisconnectedAt,
-        capiAccessToken: null,
-      })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
+    return await client.transaction(async (tx) => {
+      await metaCapiDestinationRepository.lockExclusive(
+        {
+          channel: "instagram",
+          workspaceId: input.workspaceId,
+          integrationId: input.id,
+        },
+        tx,
+      )
+      const [row] = await tx
+        .update(integrationInstagramModel)
+        .set(capiDisconnectValues(input.capiDisconnectedAt))
+        .where(workspaceIntegrationFilter(input))
+        .returning()
 
-    return row ?? null
+      return row ?? null
+    })
   },
 
   async clearCapiDisconnectedAt(
@@ -280,20 +281,7 @@ export const integrationInstagramRepository = {
   ): Promise<IntegrationInstagramModel | null> {
     const [row] = await tx
       .update(integrationInstagramModel)
-      .set({ capiDisconnectedAt: null })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  },
-
-  async clearCapiAccessToken(
-    input: WorkspaceIntegrationRef,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationInstagramModel | null> {
-    const [row] = await tx
-      .update(integrationInstagramModel)
-      .set({ capiAccessToken: null })
+      .set(capiReconnectedValues)
       .where(workspaceIntegrationFilter(input))
       .returning()
 

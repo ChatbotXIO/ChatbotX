@@ -36,6 +36,7 @@ catalog:
   drizzle-orm: 1.0.0-rc.6
   fast-xml-parser: ^5.7.3
   google-auth-library: "^10.6.2"
+  https-proxy-agent: "^7.0.6"
   image-size: "^2.0.3"
   imapflow: "^2.12.2"
   ioredis: 5.10.1
@@ -56,6 +57,10 @@ catalog:
   tsdown: 0.22.3
   tsx: "^4.23.0"
   typescript: "^5"
+  undici: "^8.12.3"
   universal-error-normalizer: "^1.0.0"
   vitest: "^5.1.0"
+  # Unofficial Zalo Web client (personal accounts). Pinned: Zalo can change its
+  # private protocol at any time, so upgrades are reviewed by hand.
+  zca-js: 2.2.0
   zod: "^4.3.6"

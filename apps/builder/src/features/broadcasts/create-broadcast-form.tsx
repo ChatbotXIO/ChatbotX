@@ -8,9 +8,11 @@ import {
   broadcastFlowTypes,
   broadcastSubactions,
   type ChannelType,
+  type ContactFilterField,
   findBroadcastChannelCapability,
   isTemplateBroadcastSubaction,
 } from "@chatbotx.io/database/partials"
+import { usesRestrictedFields } from "@chatbotx.io/database/queries/contact-filter/permission"
 import { stepTypes } from "@chatbotx.io/flow-config"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import { DateTimePickerField } from "@chatbotx.io/ui/components/form/date-picker-field"
@@ -44,6 +46,7 @@ import { BroadcastPlanLimitDialog } from "@/features/broadcasts/components/broad
 import { useBroadcastPlanLimit } from "@/features/broadcasts/hooks/use-broadcast-plan-limit"
 import { useInvalidateBroadcastRuns } from "@/features/broadcasts/hooks/use-invalidate-broadcast-runs"
 import { isBroadcastPlanLimitOutcome } from "@/features/broadcasts/lib/broadcast-plan-limit"
+import { isBroadcastRestrictedFilterOutcome } from "@/features/broadcasts/lib/broadcast-restricted-filter"
 import {
   type BroadcastTargetRequest,
   createBroadcastRequest,
@@ -54,13 +57,15 @@ import type { ContactFilterCriteria } from "../contact-filter/schema"
 import { useContactStore } from "../contacts/provider/contact-store-context"
 import { type FlowStateFilter, useFlows } from "../flows/provider/flow-hook"
 import { InboxIcon } from "../inboxes/components/inbox-icon"
-import { useInboxList } from "../inboxes/provider/inbox-hook"
 import { BroadcastFlowTargets } from "./components/broadcast-flow-targets"
 import { BroadcastFlowTypeSelector } from "./components/broadcast-flow-type-selector"
 import { BroadcastInboxMultiSelect } from "./components/broadcast-inbox-multi-select"
 import { BroadcastSendLimitFields } from "./components/broadcast-send-limit-fields"
 import { BroadcastTemplateTargets } from "./components/broadcast-template-targets"
-import { getBroadcastExcludedFilterFields } from "./lib/broadcast-filter-fields"
+import {
+  getBroadcastExcludedFilterFields,
+  getBroadcastRestrictedFilterFields,
+} from "./lib/broadcast-filter-fields"
 import type { FlowForTargets } from "./lib/broadcast-flow-targets"
 import {
   resolveReceiversCountLabelKey,
@@ -89,12 +94,10 @@ type BroadcastConfig = {
 
 export const buildBroadcastFlowFilter = (
   subaction: BroadcastSubaction | undefined,
-  integrationWhatsappIds: string[],
 ): FlowStateFilter => {
   if (subaction === broadcastSubactions.enum.whatsappTemplateMessage) {
     return {
       startType: stepTypes.enum.sendWaTemplateMessage,
-      integrationWhatsappIds,
     }
   }
   if (subaction === broadcastSubactions.enum.messengerTemplateMessage) {
@@ -166,6 +169,11 @@ export function CreateBroadcastForm({
     {
       actionProps: {
         onSuccess: ({ data }) => {
+          if (isBroadcastRestrictedFilterOutcome(data)) {
+            setConfirmOpen(false)
+            toast.error(t("broadcasts.restrictedFilterNote"))
+            return
+          }
           if (isBroadcastPlanLimitOutcome(data)) {
             setConfirmOpen(false)
             planLimit.show(data)
@@ -229,23 +237,22 @@ export function CreateBroadcastForm({
     control: form.control,
     name: "channel",
   })
-  const watchedInboxIds = useWatch({
+  const watchedContactFilterForLock = useWatch({
     control: form.control,
-    name: "inboxIds",
-  }) as string[] | undefined
-  const selectedWhatsappIntegrationIds = useSelectedWhatsappIntegrationIds(
-    watchedInboxIds ?? [],
+    name: "contactFilter",
+  })
+  // A stored filter can hold conditions this member may not view. They stay
+  // locked in the form and the broadcast service refuses to save or send
+  // them, so the buttons and the Enter-key submit are blocked instead of
+  // failing after the click.
+  const lockedFields = getBroadcastRestrictedFilterFields(canViewEmailAndPhone)
+  const hasLockedConditions = usesRestrictedFields(
+    watchedContactFilterForLock,
+    canViewEmailAndPhone,
   )
-
-  // Deriving the whole filter replaces the old merge-based store filter:
-  // Messenger must not retain WhatsApp integration ids after a subaction switch.
   const flowFilter = useMemo(
-    () =>
-      buildBroadcastFlowFilter(
-        watchedSubAction,
-        selectedWhatsappIntegrationIds,
-      ),
-    [watchedSubAction, selectedWhatsappIntegrationIds],
+    () => buildBroadcastFlowFilter(watchedSubAction),
+    [watchedSubAction],
   )
   const { data: flows = [] } = useFlows(workspaceId, { filter: flowFilter })
 
@@ -255,7 +262,13 @@ export function CreateBroadcastForm({
         <form
           className="mx-auto mt-10 mb-10 w-full max-w-2xl flex-1 space-y-4"
           id="broadcast-form"
-          onSubmit={handleSubmitWithAction}
+          onSubmit={(event) => {
+            if (hasLockedConditions) {
+              event.preventDefault()
+              return
+            }
+            return handleSubmitWithAction(event)
+          }}
         >
           {!watchedChannel && <CreateBroadcastChooseChannel />}
 
@@ -269,6 +282,7 @@ export function CreateBroadcastForm({
               channel={watchedChannel}
               confirmOpen={confirmOpen}
               flows={flows}
+              hasLockedConditions={hasLockedConditions}
               hydrated={
                 editDraft && {
                   targets: editDraft.defaultValues.targets,
@@ -276,6 +290,7 @@ export function CreateBroadcastForm({
                     editDraft.recurrenceOccurrenceCount,
                 }
               }
+              lockedFields={lockedFields}
               onConfirmOpenChange={setConfirmOpen}
               onSaveAsDraft={handleSaveAsDraft}
               planPolicy={planPolicy}
@@ -290,25 +305,6 @@ export function CreateBroadcastForm({
         state={planLimit.state}
       />
     </div>
-  )
-}
-
-/**
- * WhatsApp integration ids of the selected pages, memoised by value so the
- * derived flow filter only changes when the selection actually changes.
- */
-function useSelectedWhatsappIntegrationIds(inboxIds: string[]): string[] {
-  const inboxes = useInboxList()
-  const key = inboxIds.join(",")
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands in for `inboxIds` by value
-  return useMemo(
-    () =>
-      inboxes.flatMap((inbox) =>
-        inboxIds.includes(inbox.id) && inbox.integrationWhatsapp
-          ? [inbox.integrationWhatsapp.id]
-          : [],
-      ),
-    [inboxes, key],
   )
 }
 
@@ -437,6 +433,10 @@ function CreateBroadcastChooseSubaction({ channel }: { channel: ChannelType }) {
 
 type CreateBroadcastChooseFlowProps = {
   canViewEmailAndPhone: boolean
+  /** The filter uses fields this member may not view: nothing can be sent or saved. */
+  hasLockedConditions: boolean
+  /** The filter fields this member may not view, shown locked in the condition editor. */
+  lockedFields: ContactFilterField[]
   channel: ChannelType
   flows: FlowForTargets[]
   /**
@@ -771,8 +771,15 @@ function CreateBroadcastChooseFlow(props: CreateBroadcastChooseFlowProps) {
           <ContactFilter
             excludeFields={excludeFields}
             inboxChannel={props.channel}
+            lockedFields={props.lockedFields}
             parentName="contactFilter"
           />
+
+          {props.hasLockedConditions && (
+            <p className="text-destructive text-sm" role="alert">
+              {t("broadcasts.restrictedFilterNote")}
+            </p>
+          )}
 
           <Separator />
 
@@ -784,6 +791,7 @@ function CreateBroadcastChooseFlow(props: CreateBroadcastChooseFlowProps) {
         <Button
           className="h-auto px-0 text-gray-500 text-sm"
           disabled={
+            props.hasLockedConditions ||
             isReceiversCountLoading ||
             !(windowedReceivers.count || windowedReceivers.capped)
           }
@@ -791,16 +799,18 @@ function CreateBroadcastChooseFlow(props: CreateBroadcastChooseFlowProps) {
           type="button"
           variant="link"
         >
-          {isReceiversCountLoading ? (
-            <span className="inline-flex items-center gap-1.5">
-              <Loader2Icon className="size-3 animate-spin" />
-              {t("broadcasts.receiversLoading")}
-            </span>
-          ) : (
-            t(resolveReceiversCountLabelKey(windowedReceivers), {
-              count: windowedReceivers.count,
-            })
-          )}
+          {props.hasLockedConditions && t("broadcasts.receiversUnavailable")}
+          {!props.hasLockedConditions &&
+            (isReceiversCountLoading ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Loader2Icon className="size-3 animate-spin" />
+                {t("broadcasts.receiversLoading")}
+              </span>
+            ) : (
+              t(resolveReceiversCountLabelKey(windowedReceivers), {
+                count: windowedReceivers.count,
+              })
+            ))}
         </Button>
         <div className="flex justify-end gap-2">
           <Button onClick={handleCancel} type="button" variant="outline">
@@ -808,7 +818,11 @@ function CreateBroadcastChooseFlow(props: CreateBroadcastChooseFlowProps) {
           </Button>
 
           <Button
-            disabled={!formState.isValid || formState.isSubmitting}
+            disabled={
+              !formState.isValid ||
+              formState.isSubmitting ||
+              props.hasLockedConditions
+            }
             onClick={() => props.onSaveAsDraft()}
             type="button"
             variant="secondary"
@@ -817,7 +831,11 @@ function CreateBroadcastChooseFlow(props: CreateBroadcastChooseFlowProps) {
           </Button>
 
           <Button
-            disabled={!formState.isValid || formState.isSubmitting}
+            disabled={
+              !formState.isValid ||
+              formState.isSubmitting ||
+              props.hasLockedConditions
+            }
             onClick={() => {
               setValue("saveAsDraft", false, { shouldDirty: false })
               props.onConfirmOpenChange(true)

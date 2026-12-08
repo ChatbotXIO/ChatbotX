@@ -1,3 +1,7 @@
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
+import type { DateTimeFormatOptions } from "next-intl"
+import { applyTimeDisplayFormat } from "@/features/workspaces/lib/time-display-format"
+
 export type Slot = {
   startAt: string
   endAt: string
@@ -58,18 +62,49 @@ export function formatDateLabel(date: string, timezone: string) {
   }).format(new Date(`${date}T12:00:00.000Z`))
 }
 
-export function formatTimeLabel(value: string, timezone: string) {
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: timezone,
-  }).format(new Date(value))
+/**
+ * Inbox-only label options: the workspace clock preference and the member's UI
+ * language. Omitted = the viewer's browser locale default, which is what the
+ * public booking page uses.
+ */
+export type SlotLabelOptions = {
+  timeDisplayFormat: TimeDisplayFormat
+  locale: string
 }
 
-export function formatFullLabel(value: string, timezone: string) {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timezone,
-  }).format(new Date(value))
+function formatSlotLabel(
+  value: string,
+  options: DateTimeFormatOptions,
+  labelOptions?: SlotLabelOptions,
+) {
+  return new Intl.DateTimeFormat(
+    labelOptions?.locale,
+    labelOptions
+      ? applyTimeDisplayFormat(options, labelOptions.timeDisplayFormat)
+      : options,
+  ).format(new Date(value))
+}
+
+export function formatTimeLabel(
+  value: string,
+  timezone: string,
+  labelOptions?: SlotLabelOptions,
+) {
+  return formatSlotLabel(
+    value,
+    { hour: "numeric", minute: "2-digit", timeZone: timezone },
+    labelOptions,
+  )
+}
+
+export function formatFullLabel(
+  value: string,
+  timezone: string,
+  labelOptions?: SlotLabelOptions,
+) {
+  return formatSlotLabel(
+    value,
+    { dateStyle: "medium", timeStyle: "short", timeZone: timezone },
+    labelOptions,
+  )
 }

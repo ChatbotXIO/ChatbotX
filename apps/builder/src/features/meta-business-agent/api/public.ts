@@ -14,10 +14,17 @@ import {
   inboxIdShape,
   metaBusinessAgentInboxRequest,
 } from "../schema/agent"
+import { enableShape } from "../schema/audience"
 import { storeConnectionResource } from "../schema/store-connection"
 import { sendTestMessageShape, testReplyResource } from "../schema/test-message"
+import { metaBusinessAgentAudiencePublicRouter } from "./public-audience"
 import { BASE, refFrom, tags } from "./public-base"
+import { metaBusinessAgentBehaviourPublicRouter } from "./public-behaviour"
+import { metaBusinessAgentBudgetPublicRouter } from "./public-budget"
+import { metaBusinessAgentConnectorsPublicRouter } from "./public-connectors"
 import { metaBusinessAgentKnowledgePublicRouter } from "./public-knowledge"
+import { metaBusinessAgentKnowledgeSourcesPublicRouter } from "./public-knowledge-sources"
+import { metaBusinessAgentTestStepsPublicRouter } from "./public-test-steps"
 
 // The agent runs on a connected channel number, and what it knows and how it
 // behaves is workspace integration data, so every public procedure sits under
@@ -57,6 +64,12 @@ export const metaBusinessAgentPublicRouter = {
     .handler(({ context, input }) => operations.setup(refFrom(context, input))),
 
   ...metaBusinessAgentKnowledgePublicRouter,
+  ...metaBusinessAgentKnowledgeSourcesPublicRouter,
+  ...metaBusinessAgentAudiencePublicRouter,
+  ...metaBusinessAgentBehaviourPublicRouter,
+  ...metaBusinessAgentConnectorsPublicRouter,
+  ...metaBusinessAgentBudgetPublicRouter,
+  ...metaBusinessAgentTestStepsPublicRouter,
 
   getStoreConnection: api
     .route({
@@ -135,14 +148,14 @@ export const metaBusinessAgentPublicRouter = {
       path: `${BASE}/enabled`,
       summary: "Turn on Meta AI agent",
       description:
-        "Makes the agent answer every customer of the number. Needs the agent set up, Meta's terms accepted, a payment method on the business account and Meta's conversation routing set up; otherwise it answers 409 with the missing step. Returns the new status.",
+        "Turns the agent on. Send an `audience` to set who it answers (it is set and read back first); without one the number keeps the audience it has now (see `metaBusinessAgent.getAudience`). Needs the agent set up, Meta's terms accepted, a payment method on the business account for `everyone` and Meta's conversation routing set up; otherwise it answers 409 with the missing step. Returns the new status.",
       tags,
     })
-    .input(metaBusinessAgentInboxRequest)
+    .input(z.object({ ...inboxIdShape, ...enableShape }))
     .output(agentOverviewResource)
     .errors(possibleErrorsOnMetaBusinessAgentRollout)
     .handler(({ context, input }) =>
-      operations.enable(refFrom(context, input)),
+      operations.enable(refFrom(context, input), input.audience),
     ),
 
   disable: api

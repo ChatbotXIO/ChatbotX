@@ -12,7 +12,9 @@ import {
   threadControlService,
   whatsappFlowService,
 } from "@chatbotx.io/business"
+import { parseSendError } from "@chatbotx.io/business/errors"
 import {
+  type ConversationAttributes,
   channelTypes,
   isLegacyMemberMessage,
   isSentFromInbox,
@@ -43,9 +45,9 @@ import {
   ChannelError,
   ChannelErrorCategory,
   type CommentAnchor,
+  isVoiceCallEndedError,
   type MessageButtonTemplate,
   type OutgoingSendResult,
-  parseSdkError,
   type ResolvedProductMessage,
   resolveConversationMessagingWindow,
   type SendFlowStepData,
@@ -79,6 +81,7 @@ import {
   willSendRetry,
 } from "../utils/retry"
 import { reconcileChannelSendError } from "./channel-send-error-reconcilers"
+import { clearReplyWatchAfterServiceSend } from "./reply-watch-service-send"
 
 // Keep private comment replies aligned with sendMessageToChannel's isPrivateReply
 // routing below and packages/business/src/message/create-outgoing.ts's DM routing.
@@ -222,7 +225,8 @@ export const recordDeliveredWhenNoReceipts = async (props: {
  * the owner (Meta treats the escalation partner's send as an implicit take).
  * A never-observed thread is left alone, and an owned one costs nothing. The
  * send already happened, so a bookkeeping failure is logged, never rethrown
- * (a retry would send twice).
+ * (a retry would send twice). A Service send also answers a pending or flagged
+ * "no reply seen" watch of the thread, whoever owns it.
  */
 const recordServiceSent = async (props: {
   conversation: Pick<ConversationModel, "id" | "workspaceId">
@@ -238,6 +242,12 @@ const recordServiceSent = async (props: {
   dispatchedAt: Date
 }): Promise<void> => {
   const { conversation, contactInbox, isTemplateMessage, dispatchedAt } = props
+  await clearReplyWatchAfterServiceSend({
+    workspaceId: conversation.workspaceId,
+    contactInbox,
+    isTemplateMessage,
+    dispatchedAt,
+  })
   const state = resolveThreadControlState({
     ...readThreadControlColumns(contactInbox),
     now: new Date(),
@@ -672,6 +682,21 @@ export async function sendMessageToChannel(
 
     return result
   } catch (error) {
+    // The voice caller hung up: the message has nowhere to go. Not a failed
+    // send — no reconcile, no `message:failed` (so no Error Log), no retry;
+    // the row is removed like any other undeliverable automated send.
+    if (isVoiceCallEndedError(error)) {
+      await settleFailedOutgoingMessage({
+        message,
+        conversationId: conversation.id,
+        workspaceId: conversation.workspaceId,
+        errorMessage: error.message,
+        sendFrom,
+        silent: isBulkOutbound,
+        willRetry: false,
+      })
+      return { messageIds: [], sentCount: 0 }
+    }
     // A reconciled failure is a permanent, known outcome: it is still
     // recorded below, but never rethrown into a retry.
     const isReconciledSendError = await reconcileChannelSendError({
@@ -682,7 +707,7 @@ export async function sendMessageToChannel(
       metadata,
     })
     logger.error(error, "An error occurred while sending the message")
-    const errorData = await parseSdkError(error)
+    const errorData = await parseSendError(error)
     // A reconciled error returns instead of throwing, so it is never retried.
     const willRetry =
       !isReconciledSendError &&
@@ -1066,7 +1091,20 @@ export async function sendTypingToChannel(data: ChatJobSendTyping["data"]) {
 
   await integration.runChannelHandler("conversation", "sendTyping", {
     ctx,
-    data: { contact: contactInbox, typing, seconds, messageSourceId },
+    data: {
+      // Like a send, typing goes to the conversation's channel thread (a
+      // Telegram Business chat types as the business account, not the bot).
+      contact: {
+        ...contactInbox,
+        sourceConversationId: resolveSourceConversationId(
+          conversation,
+          contactInbox.channel,
+        ),
+      },
+      typing,
+      seconds,
+      messageSourceId,
+    },
   })
 }
 
@@ -1564,6 +1602,42 @@ export async function recordHumanMessageSent(
   ])
 }
 
+/**
+ * Voice input hints for a flow send, read from the conversation the send
+ * already holds (no extra query; the challenge is written before the prompt
+ * is sent). `awaitingStepAnswer`: a Get User Data question is pending, or a
+ * later step of this node asks one (`precedesStepQuestion`, its instruction
+ * text): the call hears speech and keeps whole key sequences while it is
+ * spoken; with `precedesStepQuestion` it is also passed on, and the call holds
+ * the text to speak it together with the question. `stepQuestion`: this is
+ * the question's own prompt (never its retry message), after which the call
+ * waits for the answer. Other channels get
+ * neither.
+ */
+const voiceAnswerHints = (
+  conversation: ConversationModel,
+  contactInbox: ContactInboxModel,
+  hints: { stepQuestion?: boolean; precedesStepQuestion?: boolean },
+): {
+  awaitingStepAnswer?: true
+  stepQuestion?: true
+  precedesStepQuestion?: true
+} => {
+  if (contactInbox.channel !== channelTypes.enum.voice) {
+    return {}
+  }
+  const pending =
+    (conversation.additionalAttributes as ConversationAttributes | null)
+      ?.challenge?.type === "step"
+  if (pending && hints.stepQuestion) {
+    return { awaitingStepAnswer: true, stepQuestion: true }
+  }
+  if (hints.precedesStepQuestion) {
+    return { awaitingStepAnswer: true, precedesStepQuestion: true }
+  }
+  return pending ? { awaitingStepAnswer: true } : {}
+}
+
 export async function sendFlowStepToChannel({
   conversation,
   contactInbox,
@@ -1581,6 +1655,8 @@ export async function sendFlowStepToChannel({
   botSentAnalytics,
   humanSender,
   isTemplateMessage = false,
+  stepQuestion,
+  precedesStepQuestion,
 }: {
   conversation: ConversationModel
   contactInbox: ContactInboxModel
@@ -1604,6 +1680,10 @@ export async function sendFlowStepToChannel({
    * which never changes thread ownership. Everything else is a Service send.
    */
   isTemplateMessage?: boolean
+  /** Get User Data's question prompt (see `ChatJobSendFlowStep`). */
+  stepQuestion?: boolean
+  /** A later step of this node asks a question (see `ChatJobSendFlowStep`). */
+  precedesStepQuestion?: boolean
 }): Promise<OutgoingSendResult> {
   // The caller's row is the flow step as it was loaded; a handover may have
   // landed since. Re-read the current routing state (zero queries when the
@@ -1674,9 +1754,17 @@ export async function sendFlowStepToChannel({
         sendFrom,
         commentAnchor,
         emailThread,
+        ...voiceAnswerHints(conversation, contactInbox, {
+          stepQuestion,
+          precedesStepQuestion,
+        }),
       },
     })
   } catch (error) {
+    // A hung-up voice caller is not a rejected send; the caller settles it.
+    if (isVoiceCallEndedError(error)) {
+      throw error
+    }
     // The same reconciliation `sendMessageToChannel` runs, so both chokepoints
     // learn from a rejected send. Its verdict is ignored: this function has
     // always rethrown, and the caller owns the failure handling.

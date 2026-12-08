@@ -22,6 +22,7 @@ import {
   maskContactForCaller,
 } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { CONTACTS_SEARCH_TOKEN_PATH } from "../../lib/api-paths"
 import { withContactInboxProfiles } from "../../lib/contact-inbox-profiles"
 import { resolveContactAvatars } from "../../queries/resolve-contact-avatars"
 import {
@@ -61,7 +62,7 @@ export const contactsCrudPublicRouter = {
       path: "/v1/contacts",
       summary: "List contacts",
       description:
-        "Use this to find contacts by name, keyword, or filter before inspecting one with `contacts.get` or sending a message with `contacts.sendMessage`. Supports `include` and `withCount` to shape the response. Call `contacts.listFilterFields` first to discover `contactFilter` fields, including custom fields.",
+        "Use this to find contacts by name, keyword, or filter before inspecting one with `contacts.get` or sending a message with `contacts.sendMessage`. Supports `include` and `withCount` to shape the response. Call `contacts.listFilterFields` first to discover `contactFilter` fields, including custom fields. Look a contact up by `contactId` or a channel id (WhatsApp ID, BSUID, PSID, IGSID, ...) with those filter fields. For a long filter (many ids) use `contacts.search`, which takes it in the request body.",
       tags: ["Contacts"],
       spec: mcpSpec({
         destructiveHint: false,
@@ -93,19 +94,17 @@ export const contactsCrudPublicRouter = {
       }
     }),
 
-  // Deprecated — use `contacts.list` instead (same filter shape, as a
-  // query-string request). Kept for backward compatibility with the
-  // pre-consolidation `/search` path; hidden from MCP/CLI tool listings.
+  // The route for long filters: the same filter as `contacts.list`, in the
+  // request body, so e.g. `in` with hundreds of ids is not capped by URL length.
   search: workspaceTokenAuthAPI
     .route({
       method: "POST",
-      path: "/v1/contacts/search",
+      path: CONTACTS_SEARCH_TOKEN_PATH,
       summary: "Search contacts with filter body",
       description:
-        "Deprecated — `contacts.list` accepts the identical `contactFilter` shape as a query-string request; this POST-with-body variant is kept only for callers that have not migrated.",
+        "Use this instead of `contacts.list` when the `contactFilter` is long, for example an `in` condition on `contactId` or a channel id such as `whatsappId` with hundreds of values (up to 500 per condition). Takes the identical `contactFilter` shape in the request body instead of the query string, and supports `include` and `withCount` the same way.",
       spec: mcpSpec({ hitlPolicy: "none", readOnlyHint: true }),
       tags: ["Contacts"],
-      deprecated: true,
     })
     .input(listContactsPublicRequest)
     .output(listContactsResponse)
@@ -294,6 +293,7 @@ export const contactsCrudPublicRouter = {
       await contactService.updateFieldsAndCustomFields(
         { workspaceId: context.workspace.id, id: contactId },
         fields,
+        "operatorEntered",
       )
     }),
 
@@ -325,6 +325,7 @@ export const contactsCrudPublicRouter = {
       await contactService.updateFieldsAndCustomFields(
         { workspaceId: context.workspace.id, id: contactId },
         fields,
+        "operatorEntered",
       )
     }),
 

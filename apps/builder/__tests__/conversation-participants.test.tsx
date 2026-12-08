@@ -1,3 +1,4 @@
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
@@ -5,12 +6,17 @@ import type {
   ConversationParticipantResource,
   ListConversationItemResource,
 } from "@/features/conversations/schema/resource"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => (key: string, values?: Record<string, string>) =>
     values ? `${key}:${Object.values(values).join("|")}` : key,
   useFormatter: () => ({
-    dateTime: (at: Date) => at.toISOString().slice(0, 16),
+    dateTime: (value: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en", { timeZone: "UTC", ...options }).format(
+        value,
+      ),
     list: (items: string[]) => items.join(", "),
   }),
 }))
@@ -101,7 +107,29 @@ describe("ConversationParticipants", () => {
     )
 
     expect(container.textContent).toContain("joinedShort:2|Hoàng, Hùng")
-    expect(container.textContent).toContain("2026-11-20T17:00")
+    expect(container.textContent).toContain("11/20/2026, 17:00")
+  })
+
+  test.each([
+    ["24-hour", "17:00"],
+    ["12-hour", "5:00 PM"],
+  ] as const satisfies readonly (readonly [
+    TimeDisplayFormat,
+    string,
+  ])[])("shows the latest reply time in the workspace %s format", async (timeDisplayFormat, time) => {
+    await act(() => {
+      root.render(
+        <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
+          <ConversationParticipants
+            conversation={conversation([member("1", "Hoàng", 20)])}
+          />
+        </WorkspaceDisplaySettingsProvider>,
+      )
+    })
+
+    expect(container.textContent?.replaceAll("\u202f", " ")).toContain(
+      `11/20/2026, ${time}`,
+    )
   })
 
   const inlineSpan = () => container.querySelector("button span.truncate")
@@ -138,7 +166,7 @@ describe("ConversationParticipants", () => {
 
     expect(
       document.body.querySelector("li > span:last-child")?.textContent,
-    ).toBe("replied:Phong Tran|2026-11-20T17:00")
+    ).toBe("replied:Phong Tran|11/20/2026, 17:00")
   })
 
   test("passes the member count so the translation can agree in number", async () => {
@@ -179,8 +207,8 @@ describe("ConversationParticipants", () => {
       document.body.querySelectorAll("li > span:last-child"),
     ).map((span) => span.textContent)
     expect(rows).toEqual([
-      "replied:Hoàng|2026-11-20T17:00",
-      "replied:Hùng|2026-11-19T17:00",
+      "replied:Hoàng|11/20/2026, 17:00",
+      "replied:Hùng|11/19/2026, 17:00",
     ])
   })
 

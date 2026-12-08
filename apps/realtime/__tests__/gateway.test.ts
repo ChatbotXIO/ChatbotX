@@ -7,6 +7,7 @@ import {
   signGuestConnectToken,
   signMemberConnectToken,
 } from "@chatbotx.io/realtime-protocol"
+import { cacheConnections } from "@chatbotx.io/redis"
 import { SignJWT } from "jose"
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { createRealtimeGateway, type RealtimeGateway } from "../src/gateway"
@@ -574,6 +575,29 @@ describe("createRealtimeGateway (live)", () => {
     await expect(gateway.close()).rejects.toThrow("reader disconnect failed")
 
     expect(redis.disconnect).toHaveBeenCalledTimes(1)
+  })
+
+  test("closes the shared cache connection the AudioCodes socket opened", async () => {
+    // Left open, its socket keeps the event loop alive after SIGTERM and the
+    // process only exits through the shutdown handler's forced-exit timer.
+    gateway = createRealtimeGateway(
+      testGatewayOptions({
+        maxConnections: 10,
+        redis: createFakeRedis() as never,
+        secret: SECRET,
+      }),
+    )
+    await gateway.listen("127.0.0.1", 0)
+    const cache = await cacheConnections.useExisting()
+    // The test Redis is unreachable, so the connection is never ready and is
+    // disconnected outright (QUIT could not reach a server).
+    const disconnect = vi.spyOn(cache, "disconnect")
+
+    await gateway.close()
+
+    expect(disconnect).toHaveBeenCalled()
+    expect(await cacheConnections.useExisting()).not.toBe(cache)
+    await cacheConnections.destroy()
   })
 
   test("closes the Redis connection exactly once", async () => {

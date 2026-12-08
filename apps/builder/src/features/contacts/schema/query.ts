@@ -9,7 +9,10 @@ import { zodBigintAsString, zodBigintIdAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { inboxTeamResource } from "@/enterprise/features/inbox-teams/schema/resource"
 import { contactFilterCriteriaSchema } from "@/features/contact-filter/schema"
-import { contactInboxResource } from "@/features/contact-inboxes/schema/resource"
+import {
+  contactInboxLastMessageAt,
+  contactInboxResource,
+} from "@/features/contact-inboxes/schema/resource"
 import { conversationResource } from "@/features/conversations/schema/resource"
 import { inboxResource } from "@/features/inboxes/schema/resource"
 import { tagResource } from "@/features/tags/schema/resource"
@@ -51,9 +54,10 @@ export {
 export const listContactsRequest = basePaginationRequest.extend({
   keyword: z
     .string()
+    .max(200)
     .optional()
     .describe(
-      "Case-insensitive substring match against the contact's name, email, or phone.",
+      "Case-insensitive match against the contact's name, email, or phone. A multi-word keyword matches when every word appears in the first or last name, in any order (max 6 words).",
     ),
   workspaceId: zodBigintAsString(),
   contactFilter: z.preprocess(
@@ -200,11 +204,14 @@ export const contactTableRowResource = contactResource
   })
   .extend({
     contactInboxes: z.array(
-      contactInboxResource.pick({
-        channel: true,
-        source: true,
-        contactLastReadAt: true,
-      }),
+      contactInboxResource
+        .pick({
+          channel: true,
+          source: true,
+          contactLastReadAt: true,
+          inbox: true,
+        })
+        .extend({ lastMessageAt: contactInboxLastMessageAt }),
     ),
     conversation: conversationResource
       .pick({ id: true })

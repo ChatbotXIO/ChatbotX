@@ -113,6 +113,12 @@ export const orderModel = pgTable(
      */
     paymentExpiresAt: timestamp(timestampConfig),
     paidAt: timestamp(timestampConfig),
+    // Set when a history sync (`announce = false`) wrote a creation, a status move or
+    // a payment of this mirrored order without announcing it; the next live write
+    // clears it and announces what the sync swallowed (conversions), so a silent
+    // sync never consumes the live occurrence. NULL for every order that was not
+    // written silently.
+    silentlySyncedAt: timestamp(timestampConfig),
     /** ISO 4217, copied from the store settings (or the cart) when placed. */
     currency: text().notNull(),
     subtotal: money().notNull(),

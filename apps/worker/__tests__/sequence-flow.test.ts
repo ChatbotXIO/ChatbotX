@@ -93,6 +93,8 @@ function makeData(
   } as unknown as Parameters<typeof handleSendSequenceFlow>[0]
 }
 
+const SCHEDULED_MS = Date.UTC(2026, 10, 20, 23, 59, 59)
+
 function makeJob(
   overrides: Partial<{
     attemptsMade: number
@@ -104,6 +106,7 @@ function makeJob(
   return {
     id,
     attemptsMade,
+    timestamp: SCHEDULED_MS,
     opts: { attempts },
   } as unknown as Job
 }
@@ -170,6 +173,16 @@ describe("handleSendSequenceFlow", () => {
           workspaceId: "ws-1",
           sentAt: expect.any(Date),
         }),
+      )
+    })
+
+    test("a retry across UTC midnight sends with the job's due time, not the clock", async () => {
+      vi.useFakeTimers({ now: new Date("2026-11-21T00:00:30.000Z") })
+      await handleSendSequenceFlow(makeData(), makeJob())
+      vi.useRealTimers()
+
+      expect(sendFlowDirectSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ scheduledAt: new Date(SCHEDULED_MS) }),
       )
     })
 

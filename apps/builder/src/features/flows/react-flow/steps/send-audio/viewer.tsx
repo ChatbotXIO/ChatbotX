@@ -3,6 +3,7 @@
 import type { SendAudioStepSchema } from "@chatbotx.io/flow-config"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { Volume2Icon } from "lucide-react"
+import { MediaStepOptionsPreview } from "../button/media-step-options"
 import { ButtonGroupViewer } from "../button/viewer"
 
 type SendAudioStepViewerProps = {
@@ -21,6 +22,10 @@ const SendAudioStepViewer = (props: SendAudioStepViewerProps) => {
             <span className="flex-1 truncate">{data.url}</span>
           </div>
         )}
+        <MediaStepOptionsPreview
+          asNote={data.asNote}
+          stepType={data.stepType}
+        />
         {data.buttons.length > 0 && <ButtonGroupViewer data={data.buttons} />}
       </CardContent>
     </Card>

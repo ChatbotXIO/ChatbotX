@@ -15,6 +15,9 @@ type CapiConnectButtonProps = {
   connectAction: typeof connectMessengerCapiAction
   /** The integration was set up before and only needs its permission renewed. */
   isReconnect?: boolean
+  /** Replaces the default text, e.g. "Retry". */
+  label?: string
+  disabled?: boolean
 }
 
 /**
@@ -27,6 +30,8 @@ export function CapiConnectButton({
   integrationId,
   connectAction,
   isReconnect = false,
+  label,
+  disabled = false,
 }: CapiConnectButtonProps) {
   const t = useTranslations()
   const connect = useAction(
@@ -40,16 +45,17 @@ export function CapiConnectButton({
 
   return (
     <Button
-      disabled={connect.isPending}
+      disabled={disabled || connect.isPending}
       onClick={() => connect.execute()}
       type="button"
     >
       {connect.isPending && <Loader2Icon className="animate-spin" />}
-      {t(
-        isReconnect
-          ? "metaConversions.connect.reconnect"
-          : "metaConversions.connect.button",
-      )}
+      {label ??
+        t(
+          isReconnect
+            ? "metaConversions.connect.reconnect"
+            : "metaConversions.connect.button",
+        )}
     </Button>
   )
 }

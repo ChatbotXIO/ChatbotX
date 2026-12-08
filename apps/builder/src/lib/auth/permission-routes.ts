@@ -4,6 +4,7 @@
 // test/bundle environment. Re-exported unchanged for existing callers.
 import {
   hasContactsAccess,
+  hasConversionsReadAccess,
   hasWorkspacePermission,
   type PermissionsInput,
 } from "@chatbotx.io/business/workspace-member/permissions"
@@ -11,6 +12,8 @@ import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
 
 export {
   hasContactsAccess,
+  hasConversionsReadAccess,
+  hasFolderTypeAccess,
   hasWorkspacePermission,
   type PermissionsInput,
   type WorkspacePermissionKey,
@@ -23,25 +26,33 @@ export const PERMISSION_NAV = {
   pipelines: "contacts",
   broadcasts: "broadcast",
   sequences: "broadcast",
+  triggers: "triggers",
+  webhooks: "webhooks",
   posts: "broadcast",
   products: "ecommerce",
 } as const satisfies Record<string, keyof WorkspaceMemberPermissions>
 
 // Landing candidates in sidebar nav priority order: every PERMISSION_NAV
-// segment plus `inbox`, which shares the contacts-access rule. Deriving the
-// gates from PERMISSION_NAV keeps a new section added there from silently
-// missing landing resolution.
+// segment plus `inbox`, which shares the contacts-access rule, and
+// `conversions`, which has its own read gate (`analytics` or `conversions`).
+// Deriving the gates from PERMISSION_NAV keeps a new section added there from
+// silently missing landing resolution.
 const WORKSPACE_LANDING_SEGMENTS = [
   "dashboard",
   "inbox",
   "flows",
   "contacts",
   "pipelines",
+  "conversions",
   "broadcasts",
   "sequences",
+  "triggers",
+  "webhooks",
   "posts",
   "products",
-] as const satisfies ReadonlyArray<keyof typeof PERMISSION_NAV | "inbox">
+] as const satisfies ReadonlyArray<
+  keyof typeof PERMISSION_NAV | "inbox" | "conversions"
+>
 
 function canAccessLandingSegment(
   segment: (typeof WORKSPACE_LANDING_SEGMENTS)[number],
@@ -55,6 +66,9 @@ function canAccessLandingSegment(
     segment === "pipelines"
   ) {
     return hasContactsAccess(permissions)
+  }
+  if (segment === "conversions") {
+    return hasConversionsReadAccess(permissions)
   }
   return hasWorkspacePermission(permissions, PERMISSION_NAV[segment])
 }

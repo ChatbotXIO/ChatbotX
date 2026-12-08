@@ -95,6 +95,7 @@ describe("applyMappedContactFields", () => {
       workspaceId: "ws-1",
       contactId: "c-1",
       fields: { first_name: "John", email: "j@x.co" },
+      provenance: "customerProvided",
     })
     expect(mocks.update).toHaveBeenCalledTimes(1)
     expect(mocks.update).toHaveBeenCalledWith(

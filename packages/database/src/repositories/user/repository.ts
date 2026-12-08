@@ -1,9 +1,11 @@
 import {
   and,
+  asc,
   type DatabaseClient,
   db,
   eq,
   gt,
+  inArray,
   isNotNull,
   isNull,
   isUniqueViolationError,
@@ -28,6 +30,20 @@ class UserRepository {
     return await tx.query.userModel.findFirst({
       where: { id: userId },
       columns: userColumnsWithoutSecrets,
+    })
+  }
+
+  /** The names of the given users in one read (a user may have none); a user that no longer exists is simply absent. */
+  async listNames(
+    userIds: string[],
+    tx: DatabaseClient = db,
+  ): Promise<{ id: string; name: string | null }[]> {
+    if (userIds.length === 0) {
+      return []
+    }
+    return await tx.query.userModel.findMany({
+      where: { id: { in: userIds } },
+      columns: { id: true, name: true },
     })
   }
 
@@ -121,6 +137,58 @@ class UserRepository {
       .orderBy(userModel.scheduledDeletionAt, userModel.id)
       .limit(input.limit)
     return rows.map((row) => row.id)
+  }
+
+  /**
+   * Users of the given tenants who have not asked for deletion themselves,
+   * keyset-paged by id (uses `User_tenantId_idx`). The caller passes only
+   * tenants whose owner is deleting and skips the owner by id.
+   */
+  async listTenantSubAccountsAwaitingDeletion(
+    input: { tenantIds: string[]; limit: number; afterUserId?: string },
+    client: DatabaseClient = db,
+  ): Promise<Array<{ userId: string; tenantId: string }>> {
+    if (input.tenantIds.length === 0) {
+      return []
+    }
+    return await client
+      .select({ userId: userModel.id, tenantId: userModel.tenantId })
+      .from(userModel)
+      .where(
+        and(
+          inArray(userModel.tenantId, input.tenantIds),
+          isNull(userModel.deletionRequestedAt),
+          input.afterUserId ? gt(userModel.id, input.afterUserId) : undefined,
+        ),
+      )
+      .orderBy(asc(userModel.id))
+      .limit(input.limit)
+  }
+
+  /**
+   * Stamps `billingClosedAt` on a user who asked for deletion, keeping the
+   * first stamp. Returns false when the user is gone or never asked.
+   */
+  async markBillingClosed(
+    input: {
+      userId: string
+      closedAt: Date
+    },
+    client: DatabaseClient = db,
+  ): Promise<boolean> {
+    const rows = await client
+      .update(userModel)
+      .set({
+        billingClosedAt: sql`COALESCE(${userModel.billingClosedAt}, ${input.closedAt})`,
+      })
+      .where(
+        and(
+          eq(userModel.id, input.userId),
+          isNotNull(userModel.deletionRequestedAt),
+        ),
+      )
+      .returning({ id: userModel.id })
+    return rows.length > 0
   }
 
   async markDeletionRequested(

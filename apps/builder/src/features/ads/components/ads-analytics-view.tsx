@@ -796,8 +796,8 @@ export function AdsAnalyticsView({
               />
               {/* TEMPORARILY HIDDEN (conversion tracking unfinished): leads and purchases only ever
                   become non-zero once an AdsConversionRule exists, and the
-                  only page that creates one (/dashboard/ads/conversion-events)
-                  is hidden while the feature is being finished — so these two
+                  only page that creates one (Conversions → Sources) is hidden
+                  from this view while the feature is being finished — so these two
                   stages would sit at a permanent 0 and read as "broken".
                   Restore this block together with that page. */}
               {/*

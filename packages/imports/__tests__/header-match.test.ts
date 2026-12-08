@@ -1,8 +1,6 @@
 import { describe, expect, test } from "vitest"
-import {
-  matchProductImportHeaders,
-  normalizeProductHeader,
-} from "../src/modules/products/header-match"
+import { matchProductImportHeaders } from "../src/modules/products/header-match"
+import { normalizeImportHeader } from "../src/utils"
 
 describe("product import header matching", () => {
   test.each([
@@ -22,6 +20,14 @@ describe("product import header matching", () => {
     expect(matchProductImportHeaders(["Đơn vị tính"])).toEqual({})
   })
 
+  test.each([
+    ["日本語name", "name"],
+    ["商品名 (name)", "name"],
+    ["Tên sản phẩm", "name"],
+  ])("a header that mixes a script with Latin words, %s, still maps to %s", (header, field) => {
+    expect(matchProductImportHeaders([header])).toEqual({ [field]: header })
+  })
+
   test("uses a duplicate source header only once", () => {
     const mapping = matchProductImportHeaders(["SKU", "SKU"])
     expect(Object.values(mapping)).toEqual(["SKU"])
@@ -31,7 +37,10 @@ describe("product import header matching", () => {
     ["đ", "d"],
     ["Đ", "d"],
     ["Đơn vị", "donvi"],
-  ])("normalizes Vietnamese d variants in %s", (header, normalized) => {
-    expect(normalizeProductHeader(header)).toBe(normalized)
+    // One normalizer for every matcher: other scripts keep their letters.
+    ["日本語 Name", "日本語name"],
+    ["Тип", "тип"],
+  ])("normalizes %s", (header, normalized) => {
+    expect(normalizeImportHeader(header)).toBe(normalized)
   })
 })

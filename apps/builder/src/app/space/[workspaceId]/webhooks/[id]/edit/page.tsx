@@ -17,7 +17,7 @@ export default async function UpdateWebhookPage({
   }
 
   const { workspaceId, id } = data
-  await requireWorkspacePermission(workspaceId, "superAdmin")
+  await requireWorkspacePermission(workspaceId, "webhooks")
   const webhook = await findWebhook({ workspaceId, id })
   if (!webhook) {
     return notFound()

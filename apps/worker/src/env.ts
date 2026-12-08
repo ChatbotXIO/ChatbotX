@@ -236,6 +236,40 @@ export const env = createEnv({
       .min(1)
       .max(1000)
       .default(10),
+    // Personal Zalo (docs/zalo-personal.md). QR logins run as `low` jobs and
+    // mostly wait on a person: at most this many per process hold a `low` slot
+    // (LOW_WORKER_CONCURRENCY), the rest wait in the delayed set.
+    ZALO_PERSONAL_QR_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(200)
+      .default(10),
+    // How many accounts one worker process keeps a live Zalo socket for.
+    // Each replica takes up to this many; add replicas past it.
+    ZALO_PERSONAL_MAX_LISTENERS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(5000)
+      .default(200),
+    // Off: this process holds no Zalo socket (other replicas still can).
+    ZALO_PERSONAL_LISTENER_ENABLED: z.stringbool().default(true),
+    // Temporary-file deliveries (today: knowledge files to Meta's agent): each streams up to 100 MB for up
+    // to 10 minutes, so few run at once per process; the per-minute limit is
+    // global (BullMQ keeps it in Redis, across every worker process).
+    TEMPORARY_FILE_DELIVERY_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(10)
+      .default(2),
+    TEMPORARY_FILE_DELIVERY_MAX_PER_MINUTE: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(600)
+      .default(30),
   },
   runtimeEnv: process.env,
   skipValidation: process.env.SKIP_ENV_CHECK === "true",

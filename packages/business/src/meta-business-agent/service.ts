@@ -1,17 +1,30 @@
-import type {
-  AgentSettings,
-  AgentSettingsPatch,
-} from "@chatbotx.io/integration-meta-business-agent"
+import type { AgentSettingsPatch } from "@chatbotx.io/integration-meta-business-agent"
 import { withCache } from "@chatbotx.io/redis"
 import { ChatbotXException } from "../errors"
 import { externalAgentConnectorService } from "../external-agent-connector/service"
 import { logger } from "../logger"
 import {
+  type Audience,
+  metaBusinessAgentAudienceOperations,
+  putSettings,
+  toMetaAudience,
+} from "./audience"
+import { metaBusinessAgentBehaviourOperations } from "./behaviour"
+import { metaBusinessAgentBudgetOperations } from "./budget"
+import { metaBusinessAgentConnectorCredentialOperations } from "./connector-credentials"
+import { metaBusinessAgentConnectorLogOperations } from "./connector-logs"
+import { metaBusinessAgentConnectorToolOperations } from "./connector-tools"
+import { metaBusinessAgentConnectorOperations } from "./connectors"
+import {
   isMetaBusinessAgentFailure,
   META_BUSINESS_AGENT_ERROR_CODES,
   type MetaBusinessAgentFailure,
+  rejectionAsPaymentRequired,
 } from "./errors"
 import { metaBusinessAgentKnowledgeOperations } from "./knowledge"
+import { metaBusinessAgentKnowledgeFileOperations } from "./knowledge-files"
+import { metaBusinessAgentKnowledgeSourceOperations } from "./knowledge-sources"
+import { metaBusinessAgentNoReplyOperations } from "./no-reply-seen"
 import {
   callMeta,
   invalidateOverview,
@@ -19,9 +32,11 @@ import {
   META_BUSINESS_AGENT_LOCKS,
   type MetaBusinessAgentRequest,
   overviewCacheKey,
-  overviewCacheTag,
+  overviewCacheOptions,
   overviewUnknownCacheKey,
+  peekCache,
   requireTarget,
+  runAfterRolloutChanged,
   runLocked,
   runLockedWrite,
   statusCacheKey,
@@ -37,26 +52,31 @@ import {
   toStoreConnection,
   toTestReply,
 } from "./schema"
+import { metaBusinessAgentSetupSummaryOperations } from "./setup-summary"
 import {
   type AgentProbe,
+  AUDIENCE_READING_BY_STATUS,
+  type AudienceReading,
   type BlockedProbe,
   buildAgentChecklist,
   DISABLEMENT_BY_STATUS,
   LIVENESS_BY_STATUS,
+  readSettings,
   resolveAgentStatus,
+  settingsForTarget,
 } from "./status"
 import {
   enqueueCleanupIfOverdue,
   metaBusinessAgentStoreConnectionOperations,
 } from "./store-connection"
 import type { MetaBusinessAgentTarget } from "./target"
-
-/** Short enough that a change made in Meta's console shows up soon; writes drop it at once. */
-const OVERVIEW_CACHE_TTL_SECONDS = 30
+import {
+  metaBusinessAgentTestStepOperations,
+  recordTestConversation,
+} from "./test-steps"
 
 const ENABLE_PATCH = {
   rollout: { enabled: true },
-  ai_audience: "EVERYONE",
 } as const satisfies AgentSettingsPatch
 const DISABLE_PATCH = {
   rollout: { enabled: false },
@@ -75,13 +95,6 @@ export type SendTestMessageRequest = MetaBusinessAgentRequest & {
   /** The previous answer's id, to continue the same test chat. */
   conversationId?: string
 }
-
-/** Settings of the number's own channel; Meta lists one entry per channel. */
-const settingsForTarget = (
-  settings: AgentSettings[],
-  target: MetaBusinessAgentTarget,
-): AgentSettings | undefined =>
-  settings.find((entry) => entry.channel === target.channel) ?? settings[0]
 
 /** The first Meta calls: is the number eligible, and does it have an agent. */
 const probeNumber = async (
@@ -155,25 +168,11 @@ const loadOverview = async (
   }
 }
 
-const overviewCacheOptions = (inboxId: string) => ({
-  ttl: OVERVIEW_CACHE_TTL_SECONDS,
-  tags: [overviewCacheTag(inboxId)],
-})
-
-type OverviewCacheOptions = ReturnType<typeof overviewCacheOptions>
-
-/** `withCache` never stores a null result, so a null loader is a lock-free read. */
-const peekCache = <T>(
-  key: string,
-  options: OverviewCacheOptions,
-): Promise<T | null> =>
-  withCache<T | null>(key, () => Promise.resolve(null), options)
-
 /** Loads the overview from Meta and stores it; call it inside the overview lock. */
 const loadOverviewIntoCache = (
   request: MetaBusinessAgentRequest,
   target: MetaBusinessAgentTarget,
-  options: OverviewCacheOptions,
+  options: ReturnType<typeof overviewCacheOptions>,
 ): Promise<AgentOverview> =>
   withCache(
     overviewCacheKey(request.inboxId),
@@ -227,7 +226,7 @@ const setup = async (
   const target = await requireTarget(request)
   try {
     await runLockedWrite(
-      META_BUSINESS_AGENT_LOCKS.rollout(request.inboxId),
+      META_BUSINESS_AGENT_LOCKS.settings(request.inboxId),
       "write",
       () => request.gateway.onboardAgent(target),
     )
@@ -240,27 +239,23 @@ const setup = async (
 /**
  * Switches the rollout, then lets the channel refresh its own bookkeeping
  * (WhatsApp re-reads its routing roles). That refresh failing is logged only:
- * the switch already happened at Meta.
+ * the switch already happened at Meta. `beforeSwitch` runs first, under the same
+ * lock.
  */
 const changeRollout = async (
   request: MetaBusinessAgentRequest,
   patch: AgentSettingsPatch,
+  beforeSwitch?: (target: MetaBusinessAgentTarget) => Promise<void>,
 ): Promise<AgentOverview> => {
   const target = await requireTarget(request)
   try {
     await runLockedWrite(
-      META_BUSINESS_AGENT_LOCKS.rollout(request.inboxId),
+      META_BUSINESS_AGENT_LOCKS.settings(request.inboxId),
       "rollout",
       async () => {
+        await beforeSwitch?.(target)
         await request.gateway.updateSettings(target, patch)
-        try {
-          await request.gateway.afterRolloutChanged(target)
-        } catch (err) {
-          logger.warn(
-            { err, inboxId: request.inboxId },
-            "Meta Business Agent post-rollout sync failed",
-          )
-        }
+        await runAfterRolloutChanged(request, target)
       },
     )
   } finally {
@@ -269,11 +264,54 @@ const changeRollout = async (
   return await getOverview(request)
 }
 
-const enable = (request: MetaBusinessAgentRequest) =>
-  changeRollout(request, ENABLE_PATCH)
+export type EnableRequest = MetaBusinessAgentRequest & {
+  /** Omitted keeps the audience the number has now. */
+  audience?: Audience
+}
+
+/**
+ * The audience is set (an unknown outcome is settled by reading it back, see
+ * `putSettings`) before the rollout is switched on, all under the settings lock,
+ * so a number never goes live for an audience that was not confirmed. Without one the current audience is kept.
+ */
+const enable = (request: EnableRequest) => {
+  // Set under the settings lock: only an "everyone" audience needs a payment method.
+  let isForEveryone = false
+  const turnOn = () =>
+    changeRollout(request, ENABLE_PATCH, async (target) => {
+      const everyone = toMetaAudience("everyone")
+      if (!request.audience) {
+        isForEveryone =
+          (await readSettings(request, target)).ai_audience === everyone
+        return
+      }
+      const wanted = toMetaAudience(request.audience)
+      isForEveryone = wanted === everyone
+      await putSettings(
+        request,
+        target,
+        { ai_audience: wanted },
+        (reported) => reported.ai_audience === wanted,
+      )
+    })
+  return rejectionAsPaymentRequired(turnOn, () => isForEveryone)
+}
 
 const disable = (request: MetaBusinessAgentRequest) =>
   changeRollout(request, DISABLE_PATCH)
+
+/** Changes who the AI answers, then returns the overview as Meta now reports it. */
+const updateAudience = async (
+  request: MetaBusinessAgentRequest,
+  audience: Audience,
+): Promise<AgentOverview> => {
+  const change = () =>
+    metaBusinessAgentAudienceOperations.changeAudience(request, audience)
+  await (audience === "everyone"
+    ? rejectionAsPaymentRequired(change)
+    : change())
+  return await getOverview(request)
+}
 
 /**
  * How long a hot-path read waits for a load already in flight. The waiter then
@@ -395,6 +433,17 @@ const readLiveness = async (
 }
 
 /**
+ * Who the agent answers right now, read like the other hot-path reads (cached
+ * status, no extra call). `unknown` is never acted on: a caller retries.
+ */
+const readAudienceNow = async (
+  request: MetaBusinessAgentRequest,
+): Promise<AudienceReading> => {
+  const status = await readStatusOnHotPath(request)
+  return status === null ? "unknown" : AUDIENCE_READING_BY_STATUS[status]
+}
+
+/**
  * One test chat turn, serialised per chat and never retried: a retry would bill and
  * answer twice. `spendBudget` runs once the inbox is known to be the workspace's
  * (a rate-limit key made from an unknown id would be a free Redis key) and before
@@ -406,7 +455,7 @@ const sendTestMessage = async (
 ): Promise<TestReply> => {
   const target = await requireTarget(request)
   await spendBudget()
-  return await runLockedWrite(
+  const reply = await runLockedWrite(
     META_BUSINESS_AGENT_LOCKS.testMessage(
       request.inboxId,
       request.conversationId,
@@ -420,12 +469,15 @@ const sendTestMessage = async (
         }),
       ),
   )
+  // Only ids issued here may be read back as steps.
+  await recordTestConversation(request.inboxId, reply.conversationId)
+  return reply
 }
 
 /**
  * Meta's AI agent for a channel number: status and checklist, knowledge (business
- * info, FAQs, instructions), the store connection, the rollout switch and test
- * chat. Every method takes the provider gateway, so this package never imports
+ * info, FAQs, instructions, websites, files), connections and tools, the audience
+ * and behaviour, usage limits, the rollout switch and test chat. Every method takes the provider gateway, so this package never imports
  * Meta's client.
  */
 export const metaBusinessAgentService = {
@@ -433,9 +485,23 @@ export const metaBusinessAgentService = {
   setup,
   enable,
   disable,
+  updateAudience,
   readDisablement,
   readLiveness,
+  readAudienceNow,
   sendTestMessage,
+  ...metaBusinessAgentAudienceOperations,
+  ...metaBusinessAgentBehaviourOperations,
+  ...metaBusinessAgentBudgetOperations,
+  ...metaBusinessAgentConnectorCredentialOperations,
+  ...metaBusinessAgentConnectorLogOperations,
+  ...metaBusinessAgentConnectorOperations,
+  ...metaBusinessAgentConnectorToolOperations,
+  ...metaBusinessAgentKnowledgeFileOperations,
   ...metaBusinessAgentKnowledgeOperations,
+  ...metaBusinessAgentKnowledgeSourceOperations,
+  ...metaBusinessAgentNoReplyOperations,
+  ...metaBusinessAgentSetupSummaryOperations,
   ...metaBusinessAgentStoreConnectionOperations,
+  ...metaBusinessAgentTestStepOperations,
 }

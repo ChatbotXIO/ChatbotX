@@ -225,6 +225,7 @@ const SendViewCatalogStepEditor = (props: SendViewCatalogStepEditorProps) => {
             instead of the one-line box the editor starts as. */}
         <div className="[&_.tiptap]:min-h-14">
           <TiptapEditorField
+            channel={channel}
             hideMessage
             includeBotFieldVariables
             includeCouponVariables
@@ -232,6 +233,7 @@ const SendViewCatalogStepEditor = (props: SendViewCatalogStepEditorProps) => {
             includePostCommentVariables
             maxLength={limits.text}
             name={`${parentName}.text`}
+            textFormatting
           />
         </div>
         {/* The editor's toolbar floats just below it while focused, so the

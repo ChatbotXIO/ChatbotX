@@ -43,10 +43,6 @@ vi.mock("@/features/ads/actions/retarget", () => ({
   retargetAdAction: vi.fn(),
 }))
 
-vi.mock("@/features/ads/components/ads-account-control", () => ({
-  AdsAccountControl: () => null,
-}))
-
 vi.mock("@/features/ads/components/ads-performance-chart", () => ({
   AdsPerformanceChart: () => null,
 }))

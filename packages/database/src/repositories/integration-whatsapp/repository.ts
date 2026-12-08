@@ -17,11 +17,13 @@ import {
 import {
   type ConnectionStatusState,
   inboxStatuses,
+  type MetaCapiConnectionMethod,
   PROVIDER_ACCOUNT_TARGET_BATCH_SIZE,
   type ProviderAccountRouteScope,
   type ProviderAccountTarget,
   ROOT_TENANT_ID,
   type RoutingRolesSnapshot,
+  threadControlRoles,
   type WhatsappCallHoursSnapshot,
 } from "../../partials"
 import {
@@ -34,6 +36,12 @@ import {
   workspaceModel,
 } from "../../schema"
 import type { IntegrationWhatsappModel } from "../../types"
+import { metaCapiDestinationRepository } from "../meta-capi-destination"
+import {
+  capiConnectValues,
+  capiDisconnectValues,
+  capiReconnectedValues,
+} from "../meta-capi-destination/setup-values"
 
 type WorkspaceIntegrationRef = {
   id: string
@@ -109,10 +117,6 @@ type UpdateDatasetIdIfNullInput = WorkspaceIntegrationRef & {
 
 type UpdateCapiTestEventCodeInput = WorkspaceIntegrationRef & {
   capiTestEventCode: string | null
-}
-
-type UpdateCapiAccessTokenInput = WorkspaceIntegrationRef & {
-  capiAccessToken: EncryptedData
 }
 
 type UpdateCallSettingsInput = WorkspaceIntegrationRef & {
@@ -584,6 +588,18 @@ class IntegrationWhatsappRepository {
     })
   }
 
+  /** Ids of the workspace's numbers that live on the WhatsApp Business app (coexistence), nothing else loaded. */
+  async listCoexistIdsByWorkspaceId(
+    workspaceId: string,
+    tx: DatabaseClient = db,
+  ): Promise<string[]> {
+    const rows = await tx.query.integrationWhatsappModel.findMany({
+      columns: { id: true },
+      where: { workspaceId, isCoexist: true },
+    })
+    return rows.map(({ id }) => id)
+  }
+
   listClientResourcesByWorkspaceId(
     workspaceId: string,
     tx: DatabaseClient = db,
@@ -749,19 +765,6 @@ class IntegrationWhatsappRepository {
     return row ?? null
   }
 
-  async updateCapiAccessToken(
-    input: UpdateCapiAccessTokenInput,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationWhatsappModel | null> {
-    const [row] = await tx
-      .update(integrationWhatsappModel)
-      .set({ capiAccessToken: input.capiAccessToken })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  }
-
   /**
    * Custom connection: writes dataset id, encrypted token, and clears the
    * disconnect flag in one atomic update — mirrors
@@ -771,36 +774,47 @@ class IntegrationWhatsappRepository {
     input: WorkspaceIntegrationRef & {
       datasetId: string
       capiAccessToken: EncryptedData
+      /** The member who connected it; null for a token caller. */
+      capiSettingsUpdatedById: string | null
+      capiConnectionMethod: MetaCapiConnectionMethod
     },
     tx: DatabaseClient = db,
   ): Promise<IntegrationWhatsappModel | null> {
     const [row] = await tx
       .update(integrationWhatsappModel)
-      .set({
-        datasetId: input.datasetId,
-        capiAccessToken: input.capiAccessToken,
-        capiDisconnectedAt: null,
-      })
+      .set(capiConnectValues(input))
       .where(workspaceIntegrationFilter(input))
       .returning()
 
     return row ?? null
   }
 
+  /**
+   * Takes the destination's exclusive advisory lock first (see
+   * `metaCapiDestinationRepository.lockForCreate`), so the UPDATE waits for
+   * every event insert in flight and none starts between it and its commit.
+   */
   async setCapiDisconnectedAt(
     input: WorkspaceIntegrationRef & { capiDisconnectedAt: Date },
-    tx: DatabaseClient = db,
+    client: DatabaseClient = db,
   ): Promise<IntegrationWhatsappModel | null> {
-    const [row] = await tx
-      .update(integrationWhatsappModel)
-      .set({
-        capiDisconnectedAt: input.capiDisconnectedAt,
-        capiAccessToken: null,
-      })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
+    return await client.transaction(async (tx) => {
+      await metaCapiDestinationRepository.lockExclusive(
+        {
+          channel: "whatsapp",
+          workspaceId: input.workspaceId,
+          integrationId: input.id,
+        },
+        tx,
+      )
+      const [row] = await tx
+        .update(integrationWhatsappModel)
+        .set(capiDisconnectValues(input.capiDisconnectedAt))
+        .where(workspaceIntegrationFilter(input))
+        .returning()
 
-    return row ?? null
+      return row ?? null
+    })
   }
 
   async clearCapiDisconnectedAt(
@@ -809,20 +823,7 @@ class IntegrationWhatsappRepository {
   ): Promise<IntegrationWhatsappModel | null> {
     const [row] = await tx
       .update(integrationWhatsappModel)
-      .set({ capiDisconnectedAt: null })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  }
-
-  async clearCapiAccessToken(
-    input: WorkspaceIntegrationRef,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationWhatsappModel | null> {
-    const [row] = await tx
-      .update(integrationWhatsappModel)
-      .set({ capiAccessToken: null })
+      .set(capiReconnectedValues)
       .where(workspaceIntegrationFilter(input))
       .returning()
 
@@ -967,7 +968,11 @@ class IntegrationWhatsappRepository {
   /**
    * Stores a routing-roles snapshot unless a newer one (by `checkedAt`) is
    * already stored: two syncs answered out of order never let the older Meta
-   * answer win. `null` when the row is missing or a newer snapshot kept it.
+   * answer win. A `lastSyncFailedAt` newer than the snapshot is kept. `null` when the row is missing or a newer snapshot kept it.
+   * The same statement lifts the auto-take suspension (`2494191`) when the
+   * snapshot shows `escalation` AND was obtained after the refusal: only a later
+   * successful refresh that shows the role clears it, and no read-then-write can
+   * interleave.
    */
   async updateRoutingRolesIfNewer(
     input: WorkspaceIntegrationRef & { routingRoles: RoutingRolesSnapshot },
@@ -975,11 +980,75 @@ class IntegrationWhatsappRepository {
   ): Promise<IntegrationWhatsappModel | null> {
     const [row] = await tx
       .update(integrationWhatsappModel)
-      .set({ routingRoles: input.routingRoles })
+      .set({
+        // A failure newer than this snapshot's lookup (`checkedAt`) survives the
+        // write, decided in the statement so a failure recorded meanwhile is
+        // never erased by an older successful answer.
+        routingRoles: sql`CASE WHEN COALESCE(${integrationWhatsappModel.routingRoles} ->> 'lastSyncFailedAt', '') > ${input.routingRoles.checkedAt} THEN ${JSON.stringify(input.routingRoles)}::jsonb || jsonb_build_object('lastSyncFailedAt', ${integrationWhatsappModel.routingRoles} ->> 'lastSyncFailedAt') ELSE ${JSON.stringify(input.routingRoles)}::jsonb END`,
+        ...(input.routingRoles.enabled &&
+        input.routingRoles.roles.includes(threadControlRoles.enum.escalation)
+          ? {
+              // Only an answer obtained AFTER the refusal lifts it: a sync that
+              // started before a 2494191 (checkedAt is the lookup's start) is older
+              // than the refusal and must not undo it.
+              autoTakeSuspendedAt: sql`CASE WHEN ${integrationWhatsappModel.autoTakeSuspendedAt} < ${input.routingRoles.checkedAt}::timestamptz THEN NULL ELSE ${integrationWhatsappModel.autoTakeSuspendedAt} END`,
+            }
+          : {}),
+      })
       .where(
         and(
           workspaceIntegrationFilter(input),
           sql`COALESCE(${integrationWhatsappModel.routingRoles} ->> 'checkedAt', '') < ${input.routingRoles.checkedAt}`,
+        ),
+      )
+      .returning()
+
+    return row ?? null
+  }
+
+  /**
+   * Records a failed roles check beside the last good snapshot
+   * (`routingRoles.lastSyncFailedAt`), keeping the newest failure time. A row
+   * that never had a snapshot has nothing to mark: it already reads as not
+   * fresh. `null` when nothing was written.
+   */
+  async markRoutingRolesSyncFailed(
+    input: WorkspaceIntegrationRef & { failedAt: string },
+    tx: DatabaseClient = db,
+  ): Promise<IntegrationWhatsappModel | null> {
+    const [row] = await tx
+      .update(integrationWhatsappModel)
+      .set({
+        routingRoles: sql`jsonb_set(${integrationWhatsappModel.routingRoles}, '{lastSyncFailedAt}', to_jsonb(${input.failedAt}::text))`,
+      })
+      .where(
+        and(
+          workspaceIntegrationFilter(input),
+          sql`${integrationWhatsappModel.routingRoles} IS NOT NULL`,
+          sql`COALESCE(${integrationWhatsappModel.routingRoles} ->> 'lastSyncFailedAt', '') < ${input.failedAt}`,
+        ),
+      )
+      .returning()
+
+    return row ?? null
+  }
+
+  /**
+   * Suspends automatic take-back after Meta rejected a `take` with 2494191
+   * (this app does not hold `escalation`). Keeps the first suspension time;
+   * `null` when the row is missing or already suspended.
+   */
+  async suspendAutoTake(
+    input: WorkspaceIntegrationRef & { suspendedAt: Date },
+    tx: DatabaseClient = db,
+  ): Promise<IntegrationWhatsappModel | null> {
+    const [row] = await tx
+      .update(integrationWhatsappModel)
+      .set({ autoTakeSuspendedAt: input.suspendedAt })
+      .where(
+        and(
+          workspaceIntegrationFilter(input),
+          isNull(integrationWhatsappModel.autoTakeSuspendedAt),
         ),
       )
       .returning()

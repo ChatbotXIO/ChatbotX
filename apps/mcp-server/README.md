@@ -14,9 +14,9 @@ On startup the server fetches `{CHATBOTX_API_URL}/public-spec.json` and register
 Remote MCP clients should authenticate through OAuth 2.1. The production endpoints are
 `https://app.chatbotx.io/mcp/messages` for Streamable HTTP and
 `https://app.chatbotx.io/mcp/sse` for legacy SSE — the same URL for every account, so it
-works for any MCP client. ChatGPT and Codex use the separate OpenAI profile
-at `https://app.chatbotx.io/mcp/openai` (see [OpenAI profile](#openai-profile)); the Claude
-directory connector and plugin use the Claude profile at `https://app.chatbotx.io/mcp/claude`
+works for any MCP client, ChatGPT, Codex and Claude included, and it is the only endpoint that
+reaches the full tool catalog. The directory plugins use reduced profiles instead:
+`/mcp/openai` (see [OpenAI profile](#openai-profile)) and `/mcp/claude`
 (see [Claude profile](#claude-profile)). The user picks the target workspace on
 the consent screen, and every token the client holds acts on that workspace; to switch,
 disconnect and connect again. Only workspace owners and `superAdmin` members can authorize.
@@ -223,7 +223,7 @@ Operations whose `security` names no workspace-token scheme are not tools at all
 
 ## OpenAI profile
 
-A second, fixed profile serves OpenAI clients (ChatGPT, Codex) from the same process.
+A second, fixed profile serves the OpenAI directory plugin (ChatGPT, Codex) from the same process.
 
 | | Default profile | OpenAI profile |
 | --- | --- | --- |
@@ -278,7 +278,7 @@ Directory rules this profile enforces (https://claude.com/docs/connectors/buildi
 
 One MCP server serves every white-label tenant, so nothing a client or model sees names the platform: the server name defaults to `mcp`, instructions, guides and errors use neutral wording, and guide resources use `guides://<name>` URIs. `__tests__/white-label-surface.test.ts` and `claude-profile.test.ts` fail on any `chatbotx` text in that surface.
 
-The MCP endpoint and its OAuth sign-in currently live on the platform host only (`MCP_PUBLIC_URL`, `BETTER_AUTH_URL`). On a white-label domain the builder's **Settings → Integrations → MCP connector** page shows an "not available on this domain" notice instead of connect URLs, and keeps the grants list so existing authorizations can be revoked. Serving MCP per custom domain needs a per-host OAuth issuer and resource; that is tracked as a separate change.
+With `CHATBOTX_MCP_MULTI_HOST=true` the default profile (`/mcp/messages`, `/mcp/sse`) is also served on reseller custom domains: each domain is its own OAuth issuer and resource (`https://<domain>/mcp`), taken from `X-Forwarded-Host` / `X-Forwarded-Proto`, and an OAuth token only authenticates on the origin it was issued for. The `/mcp/openai` and `/mcp/claude` profiles stay platform-only (404 elsewhere). The builder decides the tenant: a host with no active tenant never verifies a token. See `docs/mcp-oauth.md`.
 
 ## Prerequisites
 
@@ -310,7 +310,7 @@ claude mcp add mcp -t http -s user \
 }
 ```
 
-**ChatGPT / Codex:** add `https://app.chatbotx.io/mcp/openai`
+**ChatGPT / Codex:** add `https://app.chatbotx.io/mcp/messages`
 as a custom connector. ChatGPT completes OAuth in the browser.
 
 **OpenClaw:** `openclaw plugins install clawhub:@chatbotx/chatbotx`, then
@@ -431,6 +431,7 @@ cp .env.example .env
 | `CHATBOTX_MCP_PORT` | SSE server port | `3333` | No |
 | `CHATBOTX_MCP_BASE_PATH` | Prefix of every route (`<base>/messages`, `<base>/sse`, `<base>/openai`, `<base>/claude`). Empty when the proxy strips `/mcp`; `/mcp` when it forwards `/mcp/*` unchanged. Replaces `CHATBOTX_MCP_MESSAGES_PATH` and `CHATBOTX_MCP_SSE_PATH`; the server refuses to start while either is still set. | `""` | No (production: `/mcp`) |
 | `CHATBOTX_MCP_CORS_ORIGIN` | CORS origin allowed to call the SSE/HTTP endpoints | `*` | No |
+| `CHATBOTX_MCP_MULTI_HOST` | Serve the default profile on reseller custom domains (origin from `X-Forwarded-Host`/`-Proto`; requires `CHATBOTX_MCP_PUBLIC_URL`) | `false` | No |
 | `CHATBOTX_MCP_SERVER_NAME` | Display name sent to AI clients | `mcp` (brand-neutral for white-label) | No |
 | `CHATBOTX_MCP_SERVER_INSTRUCTIONS` | Instructions sent to AI clients on connect (helps ChatGPT know when to call tools) | built-in default | No |
 | `CHATBOTX_MCP_ALLOWED_ORIGINS` | Comma-separated Origins allowed on the OpenAI endpoint. | `https://chatgpt.com,https://chat.openai.com` |

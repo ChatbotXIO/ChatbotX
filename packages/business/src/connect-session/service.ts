@@ -151,6 +151,8 @@ class ConnectSessionService extends BaseService {
       platformOwnerId?: string | null
       originHost?: string | null
       returnUrl?: string | null
+      /** Durable connect link this session was started from. */
+      connectLinkId?: string | null
     } & ConnectSessionActor,
     tx: DatabaseClient = db,
   ): Promise<{ session: ConnectSessionModel; nonce: string }> {
@@ -175,6 +177,7 @@ class ConnectSessionService extends BaseService {
         purpose: input.purpose,
         nextAction,
         targetConnectionId: input.targetConnectionId ?? null,
+        connectLinkId: input.connectLinkId ?? null,
         actorUserId: input.actorUserId ?? null,
         actorTokenId: input.actorTokenId ?? null,
         platformOwnerId: input.platformOwnerId ?? null,

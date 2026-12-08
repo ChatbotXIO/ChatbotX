@@ -10,7 +10,7 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { getTranslations } from "next-intl/server"
 import { assertConversationAccessForCaller } from "@/lib/public-api/member-scope"
-import { workspaceActionClient } from "@/lib/safe-action"
+import { conversionsActionClient } from "@/lib/safe-action"
 import { sendManualCapiEventSchema } from "../schema/manual-event"
 
 const errorKeyByCode = new Map<string, MetaCapiManualErrorKey>(
@@ -26,8 +26,10 @@ const errorKeyByCode = new Map<string, MetaCapiManualErrorKey>(
  * Sends one Meta CAPI signal for the conversation the member has open, through
  * the inbox a composer send without `inboxId` uses. The business layer's declared refusals are re-thrown in the
  * member's language (the public API keeps the English messages and the codes).
+ * A member needs the `conversions` permission, as for every other conversions
+ * send; the conversation scope is checked on top of it.
  */
-export const sendManualCapiEventAction = workspaceActionClient
+export const sendManualCapiEventAction = conversionsActionClient
   .inputSchema(sendManualCapiEventSchema)
   .bindArgsSchemas([zodBigintAsString(), zodBigintAsString()])
   .action(async (props) => {

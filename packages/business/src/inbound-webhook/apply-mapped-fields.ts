@@ -51,6 +51,7 @@ export const applyMappedContactFields = async (input: {
       workspaceId,
       contactId,
       fields: richFields,
+      provenance: "customerProvided",
     })
   }
 

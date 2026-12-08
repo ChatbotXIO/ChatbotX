@@ -29,6 +29,10 @@ import {
   failBlockedTemplateInstall,
   installTemplate,
 } from "./handlers/install-template"
+import {
+  clearMetaInferredOwnerLabels,
+  refreshMetaRoutingRoles,
+} from "./handlers/meta-business-agent-routing"
 import { checkMetaCatalogSync } from "./handlers/meta-catalog/check"
 import { importMetaCatalogProducts } from "./handlers/meta-catalog/import-products"
 import { submitMetaCatalogSync } from "./handlers/meta-catalog/submit"
@@ -249,6 +253,20 @@ function startDefaultWorker() {
         case DefaultJobAction.externalAgentConnectorCleanup:
           await cleanupExternalAgentConnector(job.data.data)
           return
+        case DefaultJobAction.metaRoutingRefresh: {
+          const { type, data } = job.data
+          await runGuardedJob(data, { source: `default:${type}` }, () =>
+            refreshMetaRoutingRoles(data),
+          )
+          return
+        }
+        case DefaultJobAction.metaClearInferredOwnerLabels: {
+          const { type, data } = job.data
+          await runGuardedJob(data, { source: `default:${type}` }, () =>
+            clearMetaInferredOwnerLabels(data),
+          )
+          return
+        }
         default:
           logger.warn(`Unknown job name: ${job.name}`)
           return

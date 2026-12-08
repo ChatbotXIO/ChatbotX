@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 type ConnectHandler = (args: {
   parsedInput: { code: string }
   bindArgsParsedInputs: readonly [string, string]
-  ctx: { workspace: unknown }
+  ctx: { workspace: unknown; user: { id: string } }
 }) => Promise<unknown>
 
 const mocks = vi.hoisted(() => ({
@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   replaceAuth: vi.fn(),
   resolveForOwner: vi.fn(),
   connectCapiWithToken: vi.fn(),
+  recordConnectFailure: vi.fn(),
   upsertCurrentCredential: vi.fn(),
   auditRecord: vi.fn(),
   resolveOwnerForWorkspace: vi.fn(),
@@ -43,7 +44,10 @@ vi.mock("@chatbotx.io/business", () => ({
     replaceAuth: mocks.replaceAuth,
   },
   platformCredentialService: { resolveForOwner: mocks.resolveForOwner },
-  metaConversionsService: { connectCapiWithToken: mocks.connectCapiWithToken },
+  metaConversionsService: {
+    connectCapiWithToken: mocks.connectCapiWithToken,
+    recordConnectFailure: mocks.recordConnectFailure,
+  },
   whatsappBusinessAccountService: {
     upsertCurrentCredential: mocks.upsertCurrentCredential,
   },
@@ -88,7 +92,10 @@ const run = (code = "oauth-code") =>
   (connectWhatsappCapiAction as unknown as ConnectHandler)({
     parsedInput: { code },
     bindArgsParsedInputs: ["ws-1", "wa-1"],
-    ctx: { workspace: { id: "ws-1", ownerId: "owner-1" } },
+    ctx: {
+      workspace: { id: "ws-1", ownerId: "owner-1" },
+      user: { id: "user-1" },
+    },
   })
 
 const integration = {
@@ -150,6 +157,7 @@ describe("connectWhatsappCapiAction", () => {
       workspaceId: "ws-1",
     })
     expect(mocks.exchangeAccessToken).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 
   test("explains when the WhatsApp platform app is not configured", async () => {
@@ -160,10 +168,13 @@ describe("connectWhatsappCapiAction", () => {
     )
 
     expect(mocks.exchangeAccessToken).not.toHaveBeenCalled()
+    // A platform setting, not this integration's failure.
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 
   test("exchanges the code on the registered callback and stores the token with its dataset", async () => {
     await expect(run()).resolves.toEqual({ success: true })
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
 
     expect(mocks.resolveForOwner).toHaveBeenCalledWith({
       ownerId: "platform-owner",
@@ -187,6 +198,7 @@ describe("connectWhatsappCapiAction", () => {
       accessToken: "wa-token",
       provisionDataset: mocks.provisioner,
       validate: mocks.getDataset,
+      capiSettingsUpdatedById: "user-1",
     })
     expect(mocks.auditRecord).toHaveBeenCalledWith(
       expect.objectContaining({ action: "update" }),
@@ -201,6 +213,7 @@ describe("connectWhatsappCapiAction", () => {
     )
 
     expect(mocks.auditRecord).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 
   test("never touches the channel's own credentials", async () => {
@@ -217,6 +230,12 @@ describe("connectWhatsappCapiAction", () => {
 
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
     expect(mocks.auditRecord).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "whatsapp",
+      workspaceId: "ws-1",
+      integrationId: "wa-1",
+      code: "accountNotFound",
+    })
   })
 
   test("reports a grant whose account cannot be resolved", async () => {
@@ -227,6 +246,12 @@ describe("connectWhatsappCapiAction", () => {
     )
 
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "whatsapp",
+      workspaceId: "ws-1",
+      integrationId: "wa-1",
+      code: "accountNotFound",
+    })
   })
 
   test("surfaces Meta's refusal to create the dataset and stores nothing", async () => {
@@ -235,6 +260,12 @@ describe("connectWhatsappCapiAction", () => {
     await expect(run()).rejects.toThrow("surfaced:(#200)")
 
     expect(mocks.auditRecord).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "whatsapp",
+      workspaceId: "ws-1",
+      integrationId: "wa-1",
+      code: "datasetFailed",
+    })
   })
 
   test("a failed code exchange never reaches the dataset step", async () => {
@@ -243,5 +274,11 @@ describe("connectWhatsappCapiAction", () => {
     await expect(run()).rejects.toThrow("bad code")
 
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
+    expect(mocks.recordConnectFailure).toHaveBeenCalledWith({
+      channel: "whatsapp",
+      workspaceId: "ws-1",
+      integrationId: "wa-1",
+      code: "failed",
+    })
   })
 })

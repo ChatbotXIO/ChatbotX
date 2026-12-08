@@ -180,6 +180,7 @@ async function applyField(props: {
         contactId,
         fieldName: target,
         value,
+        provenance: "customerProvided",
       })
       return
     }

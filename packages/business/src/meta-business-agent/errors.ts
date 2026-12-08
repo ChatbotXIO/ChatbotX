@@ -21,6 +21,17 @@ export const META_BUSINESS_AGENT_ERROR_CODES = {
   businessInfoReset: "metaBusinessAgentBusinessInfoReset",
   storeEmpty: "metaBusinessAgentStoreEmpty",
   rateLimited: "metaBusinessAgentRateLimited",
+  testNumbersFull: "metaBusinessAgentTestNumbersFull",
+  connectorManaged: "metaBusinessAgentConnectorManaged",
+  nameTaken: "metaBusinessAgentNameTaken",
+  fileTooLarge: "metaBusinessAgentFileTooLarge",
+  fileTypeUnsupported: "metaBusinessAgentFileTypeUnsupported",
+  uploadNotFound: "metaBusinessAgentUploadNotFound",
+  tooManyUploads: "metaBusinessAgentTooManyUploads",
+  fileChanged: "metaBusinessAgentFileChanged",
+  budgetChanged: "metaBusinessAgentBudgetChanged",
+  budgetInvalid: "metaBusinessAgentBudgetInvalid",
+  unexpectedResponse: "metaBusinessAgentUnexpectedResponse",
   conflict: "conflict",
 } as const
 
@@ -30,6 +41,8 @@ const META_BUSINESS_AGENT_BUSY_RETRY_AFTER_SECONDS = 2
 const DEFAULT_RATE_LIMIT_RETRY_AFTER_SECONDS = 60
 
 const CONFLICT_STATUS = 409
+const NOT_FOUND_STATUS = 404
+const PAYLOAD_TOO_LARGE_STATUS = 413
 const UNPROCESSABLE_STATUS = 422
 const TOO_MANY_REQUESTS_STATUS = 429
 const BAD_GATEWAY_STATUS = 502
@@ -55,12 +68,56 @@ export const metaBusinessAgentNotSetUpException = () =>
     CONFLICT_STATUS,
   )
 
-export const metaBusinessAgentPaymentRequiredException = () =>
-  new ChatbotXException(
-    "Meta needs a payment method on the business account to turn the agent on for everyone",
+const sanitizeMetaDetail = (detail: string | undefined): string =>
+  detail
+    ? sanitizePublicText(detail, {
+        maxLength: CONTENT_REJECTED_DETAIL_MAX_LENGTH,
+        redactUrls: true,
+      })
+    : ""
+
+/** `detail` is Meta's text, redacted and capped, kept so technical details still show it. */
+export const metaBusinessAgentPaymentRequiredException = (detail?: string) => {
+  const safeDetail = sanitizeMetaDetail(detail)
+  const message =
+    "Meta refused to turn the agent on for everyone; this usually means the business account has no payment method"
+  return new ChatbotXException(
+    safeDetail ? `${message}: ${safeDetail}` : message,
     META_BUSINESS_AGENT_ERROR_CODES.paymentRequired,
     CONFLICT_STATUS,
   )
+}
+
+/** What Meta answered, kept on the exception a mapper returns (`cause`). */
+type MetaFailureCause = {
+  metaStatus: number
+  metaCode: string
+  detail?: string
+}
+
+const withMetaCause = (
+  exception: ChatbotXException,
+  failure: MetaBusinessAgentFailure,
+): ChatbotXException =>
+  Object.assign(exception, {
+    cause: {
+      metaStatus: failure.httpStatusCode,
+      metaCode: failure.code,
+      detail: failure.detail,
+    } satisfies MetaFailureCause,
+  })
+
+const readMetaCause = (error: unknown): MetaFailureCause | null => {
+  const cause = error instanceof Error ? error.cause : null
+  return typeof cause === "object" &&
+    cause !== null &&
+    "metaStatus" in cause &&
+    typeof cause.metaStatus === "number" &&
+    "metaCode" in cause &&
+    typeof cause.metaCode === "string"
+    ? (cause as MetaFailureCause)
+    : null
+}
 
 export const metaBusinessAgentRoutingSetupRequiredException = () =>
   new ChatbotXException(
@@ -76,16 +133,37 @@ export const metaBusinessAgentReviewRequiredException = () =>
     CONFLICT_STATUS,
   )
 
+/**
+ * Meta refuses to turn the AI on for everyone without a payment method and
+ * answers with the same 400 it gives for rejected content. For a change that
+ * ends with the audience "everyone" (`isForEveryone`), exactly that 400 reads
+ * as "payment required"; any other status or error keeps its own meaning.
+ */
+export const rejectionAsPaymentRequired = async <T>(
+  run: () => Promise<T>,
+  isForEveryone: () => boolean = () => true,
+): Promise<T> => {
+  try {
+    return await run()
+  } catch (error) {
+    const cause = readMetaCause(error)
+    if (
+      error instanceof ChatbotXException &&
+      error.code === META_BUSINESS_AGENT_ERROR_CODES.contentRejected &&
+      cause?.metaStatus === 400 &&
+      isForEveryone()
+    ) {
+      throw metaBusinessAgentPaymentRequiredException(cause.detail)
+    }
+    throw error
+  }
+}
+
 /** `detail` is Meta's text, redacted and capped; it is the only part of Meta's body that leaves the service. */
 export const metaBusinessAgentContentRejectedException = (
   detail: string | undefined,
 ) => {
-  const safeDetail = detail
-    ? sanitizePublicText(detail, {
-        maxLength: CONTENT_REJECTED_DETAIL_MAX_LENGTH,
-        redactUrls: true,
-      })
-    : ""
+  const safeDetail = sanitizeMetaDetail(detail)
   return new ChatbotXException(
     safeDetail
       ? `Meta rejected this content: ${safeDetail}`
@@ -135,6 +213,92 @@ export const metaBusinessAgentStoreEmptyException = () =>
     "Add at least one product to the store before connecting it to the agent",
     META_BUSINESS_AGENT_ERROR_CODES.storeEmpty,
     CONFLICT_STATUS,
+  )
+
+export const metaBusinessAgentTestNumbersFullException = (max: number) => {
+  const error = new ChatbotXException(
+    `Meta allows at most ${max} test numbers on a number. Remove one first.`,
+    META_BUSINESS_AGENT_ERROR_CODES.testNumbersFull,
+    CONFLICT_STATUS,
+  )
+  error.data = { max }
+  return error
+}
+
+/** The store connection is ChatbotX's own: it is changed only by connecting or disconnecting the store. */
+export const metaBusinessAgentConnectorManagedException = () =>
+  new ChatbotXException(
+    "This connection is managed by ChatbotX and cannot be changed here",
+    META_BUSINESS_AGENT_ERROR_CODES.connectorManaged,
+    CONFLICT_STATUS,
+  )
+
+export const metaBusinessAgentNameTakenException = () =>
+  new ChatbotXException(
+    "A connection with this name already exists",
+    META_BUSINESS_AGENT_ERROR_CODES.nameTaken,
+    CONFLICT_STATUS,
+  )
+
+export const metaBusinessAgentFileTooLargeException = (maxBytes: number) => {
+  const error = new ChatbotXException(
+    "This file is larger than Meta accepts",
+    META_BUSINESS_AGENT_ERROR_CODES.fileTooLarge,
+    PAYLOAD_TOO_LARGE_STATUS,
+  )
+  error.data = { maxBytes }
+  return error
+}
+
+export const metaBusinessAgentFileTypeUnsupportedException = (
+  extensions: string,
+) => {
+  const error = new ChatbotXException(
+    `Meta accepts only these file types: ${extensions}`,
+    META_BUSINESS_AGENT_ERROR_CODES.fileTypeUnsupported,
+    UNPROCESSABLE_STATUS,
+  )
+  error.data = { extensions }
+  return error
+}
+
+export const metaBusinessAgentUploadNotFoundException = () =>
+  new ChatbotXException(
+    "Upload not found",
+    META_BUSINESS_AGENT_ERROR_CODES.uploadNotFound,
+    NOT_FOUND_STATUS,
+  )
+
+export const metaBusinessAgentTooManyUploadsException = () =>
+  new ChatbotXException(
+    "Too many uploads are still in progress. Wait for one to finish.",
+    META_BUSINESS_AGENT_ERROR_CODES.tooManyUploads,
+    TOO_MANY_REQUESTS_STATUS,
+  )
+
+export const metaBusinessAgentBudgetChangedException = () =>
+  new ChatbotXException(
+    "The usage limits changed elsewhere. Reload them and try again.",
+    META_BUSINESS_AGENT_ERROR_CODES.budgetChanged,
+    CONFLICT_STATUS,
+  )
+
+export const metaBusinessAgentBudgetInvalidException = (reason: string) => {
+  const error = new ChatbotXException(
+    `These usage limits are not valid: ${reason}`,
+    META_BUSINESS_AGENT_ERROR_CODES.budgetInvalid,
+    UNPROCESSABLE_STATUS,
+  )
+  error.data = { reason }
+  return error
+}
+
+/** Meta answered with a shape this version does not understand. */
+export const metaBusinessAgentUnexpectedResponseException = () =>
+  new ChatbotXException(
+    "Meta answered in a way ChatbotX does not understand. Try again later.",
+    META_BUSINESS_AGENT_ERROR_CODES.unexpectedResponse,
+    BAD_GATEWAY_STATUS,
   )
 
 const metaBusinessAgentRateLimitedException = (
@@ -219,11 +383,17 @@ const FAILURE_MAPPERS: Record<MetaBusinessAgentErrorCode, FailureMapper> = {
     ),
   conflict: mapConflict,
   routingSetupRequired: metaBusinessAgentRoutingSetupRequiredException,
-  paymentRequired: metaBusinessAgentPaymentRequiredException,
+  paymentRequired: () => metaBusinessAgentPaymentRequiredException(),
   contentRejected: (failure) =>
-    metaBusinessAgentContentRejectedException(failure.detail),
+    withMetaCause(
+      metaBusinessAgentContentRejectedException(failure.detail),
+      failure,
+    ),
   invalidRequest: (failure) =>
-    metaBusinessAgentContentRejectedException(failure.detail),
+    withMetaCause(
+      metaBusinessAgentContentRejectedException(failure.detail),
+      failure,
+    ),
   rateLimited: (failure) =>
     metaBusinessAgentRateLimitedException(failure.retryAfterSeconds),
   unavailable: metaBusinessAgentUnavailableException,
@@ -231,20 +401,54 @@ const FAILURE_MAPPERS: Record<MetaBusinessAgentErrorCode, FailureMapper> = {
 }
 
 /**
+ * What survives of a failure whose operation carries a secret: only the status,
+ * the code and the trace id. Meta's `detail` and `message` may echo what we sent
+ * (an API key, a private key, a header value), so neither is kept, logged or
+ * shown.
+ */
+const redactFailure = (
+  failure: MetaBusinessAgentFailure,
+): MetaBusinessAgentFailure =>
+  Object.assign(new Error("Meta Business Agent call failed"), {
+    name: FAILURE_NAME,
+    code: failure.code,
+    httpStatusCode: failure.httpStatusCode,
+    fbTraceId: failure.fbTraceId,
+    retryAfterSeconds: failure.retryAfterSeconds,
+    outcomeUnknown: failure.outcomeUnknown,
+  })
+
+/**
  * Turns a Meta failure into the named error callers expose, never Meta's raw
  * body; the original goes to the log with its trace id. Anything that is not a
- * Meta failure is returned unchanged for the caller to rethrow.
+ * Meta failure is returned unchanged for the caller to rethrow. With `redact`
+ * (operations that send a secret) the failure is reduced to
+ * `{status, code, fbtraceId}` before it is logged or mapped.
  */
 export const mapMetaBusinessAgentFailure = (
   error: unknown,
   operation: MetaBusinessAgentOperation,
+  options: { redact?: boolean } = {},
 ): unknown => {
   if (!isMetaBusinessAgentFailure(error)) {
     return error
   }
+  const failure = options.redact ? redactFailure(error) : error
   logger.warn(
-    { err: error, fbtraceId: error.fbTraceId, code: error.code, operation },
+    options.redact
+      ? {
+          fbtraceId: failure.fbTraceId,
+          code: failure.code,
+          status: failure.httpStatusCode,
+          operation,
+        }
+      : {
+          err: failure,
+          fbtraceId: failure.fbTraceId,
+          code: failure.code,
+          operation,
+        },
     "Meta Business Agent call failed",
   )
-  return FAILURE_MAPPERS[error.code](error, operation)
+  return FAILURE_MAPPERS[failure.code](failure, operation)
 }

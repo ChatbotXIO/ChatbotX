@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI usage limits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181b}
+button,input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 820px; box-sizing: border-box; background: rgba(24, 24, 27, 0.45); padding: 28px; display: flex; justify-content: center; align-items: flex-start">
+<div role="dialog" aria-labelledby="ul-h" style="width: 620px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column">
+<div style="padding: 22px 24px 8px 24px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="ul-h" style="margin: 0; font-size: 18px; font-weight: 600">AI usage limits<span style="font-size: 11px; font-weight: 600; color: #3f3f46; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px">Optional</span></h2>
+<div role="note" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #1e3a8a; line-height: 1.5">Applies to <strong>every number in the Banana Agency business portfolio</strong>, not just this one. When a limit is reached, the AI finishes its current reply, stops answering new messages and hands chats to your team until the window rolls on.</div>
+</div>
+
+<div style="padding: 8px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 40px; gap: 8px; font-size: 12px; font-weight: 600; color: #52525b"><span>What to count</span><span>Limit</span><span>Every</span><span></span></div>
+<div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 40px; gap: 8px; align-items: center">
+<label style="display: flex; flex-direction: column; gap: 2px"><select aria-label="What to count" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #ffffff"><option>AI replies per chat</option></select></label>
+<input aria-label="Limit" value="20" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 10px; font-size: 14px">
+<select aria-label="Window" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #ffffff"><option>1 day</option></select>
+<button type="button" aria-label="Remove limit" style="width: 40px; height: 40px; border: 1px solid #e4e4e7; background: #ffffff; border-radius: 8px">×</button>
+</div>
+<span style="font-size: 12px; color: #52525b; margin-top: -4px">Counted per chat: each customer chat can get at most 20 AI replies in any rolling day.</span>
+<div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 40px; gap: 8px; align-items: center">
+<select aria-label="What to count" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #ffffff"><option>AI tokens (whole portfolio)</option></select>
+<input aria-label="Limit" value="0" style="height: 40px; border: 1px solid #dc2626; border-radius: 8px; padding: 0 10px; font-size: 14px">
+<select aria-label="Window" style="height: 40px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 8px; font-size: 14px; background: #ffffff"><option>30 days</option></select>
+<button type="button" aria-label="Remove limit" style="width: 40px; height: 40px; border: 1px solid #e4e4e7; background: #ffffff; border-radius: 8px">×</button>
+</div>
+<span role="alert" style="font-size: 13px; color: #b91c1c; margin-top: -4px">Limit must be 1 or more.</span>
+<details style="font-size: 13px; color: #3f3f46"><summary style="cursor: pointer">Limit to a campaign period (optional)</summary><span style="display: block; margin-top: 6px; color: #52525b">Start and end dates; the period can't be longer than the window. Dates use the WhatsApp account's time zone.</span></details>
+<button type="button" style="align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px dashed #a1a1aa; background: #ffffff; font-size: 13px">+ Add a limit</button>
+</div>
+
+<div style="margin: 8px 24px 0 24px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #52525b">OTHER STATES</span>
+<div style="font-size: 13px; background: #f4f4f5; border-radius: 8px; padding: 10px 12px">No limits set: “No limit — the AI can answer without a cap.”</div>
+<div style="font-size: 13px; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 8px; padding: 10px 12px">Budgets changed elsewhere (e.g. WhatsApp Manager) — <a href="#">reload</a> before saving.</div>
+<div style="font-size: 13px; background: #f4f4f5; border-radius: 8px; padding: 10px 12px">Portfolio unknown: “We couldn't find this number's business portfolio, so limits can't be shown.”</div>
+</div>
+
+<div style="margin-top: 14px; padding: 14px 24px 18px 24px; border-top: 1px solid #f4f4f5; display: flex; justify-content: flex-end; gap: 10px">
+<button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 14px">Cancel</button>
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font-size: 14px; font-weight: 600">Save limits</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

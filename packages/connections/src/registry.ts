@@ -38,9 +38,11 @@ import { integration as integrationSmtp } from "@chatbotx.io/integration-smtp"
 import { integration as integrationTelegram } from "@chatbotx.io/integration-telegram"
 import { integration as integrationThreads } from "@chatbotx.io/integration-threads"
 import { integration as integrationTiktok } from "@chatbotx.io/integration-tiktok"
+import { integration as integrationVoice } from "@chatbotx.io/integration-voice"
 import { integration as integrationWebchat } from "@chatbotx.io/integration-webchat"
 import { integration as integrationWhatsapp } from "@chatbotx.io/integration-whatsapp"
 import { integration as integrationZalo } from "@chatbotx.io/integration-zalo"
+import { integration as integrationZaloPersonal } from "@chatbotx.io/integration-zalo-personal"
 import type { Integration, IntegrationDefinition } from "@chatbotx.io/sdk"
 import { messengerConnectionTeardownHook } from "./messenger-teardown"
 
@@ -206,10 +208,14 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
   telegram: fromIntegration(integrationTelegram, "telegram"),
   threads: fromIntegration(integrationThreads, "threads", "threads"),
   tiktok: fromIntegration(integrationTiktok, "tiktok", "tiktok"),
+  voice: fromIntegration(integrationVoice, "voice"),
   webchat: {
     ...fromIntegration(integrationWebchat, "webchat"),
     connect: connectWebchat,
   },
   whatsapp: fromIntegration(integrationWhatsapp, "whatsapp", "whatsapp"),
   zalo: fromIntegration(integrationZalo, "zalo", "zalo"),
+  // Connected only by a QR scan (`zaloPersonal.startQrLogin`): no `connect`
+  // and no `fromCredentials`, so the generic connect API refuses it.
+  zaloPersonal: fromIntegration(integrationZaloPersonal, "zaloPersonal"),
 }

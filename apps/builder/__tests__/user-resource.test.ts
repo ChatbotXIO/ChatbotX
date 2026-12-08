@@ -21,6 +21,7 @@ describe("userResource", () => {
       mustChangePassword: false,
       deletionRequestedAt: null,
       scheduledDeletionAt: null,
+      billingClosedAt: null,
       tenantId: "1",
       createdAt: new Date(),
       updatedAt: new Date(),

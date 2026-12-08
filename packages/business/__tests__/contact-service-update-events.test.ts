@@ -7,7 +7,11 @@ const { mockDbUpdate, mockEmitContactInfoUpdated } = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/database/client", () => ({
   and: vi.fn((...args: unknown[]) => ({ __and: args })),
-  db: { update: mockDbUpdate },
+  db: {
+    update: mockDbUpdate,
+    transaction: (work: (tx: unknown) => unknown) =>
+      work({ update: mockDbUpdate }),
+  },
   eq: vi.fn((left: unknown, right: unknown) => ({ __eq: [left, right] })),
   findOrFail: vi.fn(),
   inArray: vi.fn(),
@@ -39,6 +43,13 @@ vi.mock("@chatbotx.io/redis", () => ({
 
 vi.mock("@chatbotx.io/analytics", () => ({
   macAnalyticsService: {},
+}))
+
+vi.mock("../src/ads-conversion/service", () => ({
+  adsConversionService: {
+    recordContactInfoOccurrences: vi.fn().mockResolvedValue([]),
+    enqueuePendingConversionEvents: vi.fn(),
+  },
 }))
 
 vi.mock("../src/quota-enforcement/service", () => ({
@@ -92,9 +103,10 @@ describe("contactService.update contactInfoUpdated events", () => {
     )
     vi.spyOn(contactService, "invalidate").mockResolvedValue(undefined)
 
-    await contactService.update(
+    await contactService.updateWithInfo(
       { workspaceId: "ws-1", id: "contact-1" },
       { phoneNumber: "+84912345678" },
+      "operatorEntered",
     )
 
     expect(mockEmitContactInfoUpdated).toHaveBeenCalledExactlyOnceWith(
@@ -124,9 +136,10 @@ describe("contactService.update contactInfoUpdated events", () => {
     )
     vi.spyOn(contactService, "invalidate").mockResolvedValue(undefined)
 
-    await contactService.update(
+    await contactService.updateWithInfo(
       { workspaceId: "ws-1", id: "contact-1" },
       { phoneNumber: "+84912345678" },
+      "operatorEntered",
       tx as never,
     )
 

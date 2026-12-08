@@ -29,8 +29,8 @@ describe("buildMcpConnectSnippets", () => {
         },
       },
     })
-    expect(snippets.chatgpt).toBe("https://app.chatbotx.io/mcp/openai")
-    expect(snippets.claudeAi).toBe("https://app.chatbotx.io/mcp/claude")
+    expect(snippets.chatgpt).toBe("https://app.chatbotx.io/mcp/messages")
+    expect(snippets.claudeAi).toBe("https://app.chatbotx.io/mcp/messages")
     expect(snippets.openclawInstall).toBe(
       "openclaw plugins install clawhub:@chatbotx/chatbotx",
     )

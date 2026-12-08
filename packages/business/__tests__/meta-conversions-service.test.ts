@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const WHATSAPP_FLOW_SOURCE_KEY_PATTERN = /^flow:s1:c1:\d{8}$/
 const MESSENGER_TRIGGER_SOURCE_KEY_PATTERN = /^trigger:t1:c1:.+$/
@@ -6,9 +6,9 @@ const MESSENGER_TRIGGER_SOURCE_KEY_PATTERN = /^trigger:t1:c1:.+$/
 const mocks = vi.hoisted(() => ({
   enqueueIntegrationJob: vi.fn(),
   findBySourceKey: vi.fn(),
-  metaCapiFinishSending: vi.fn(),
   findWorkspaceEvent: vi.fn(),
   insertIgnoreDuplicate: vi.fn(),
+  insertOrAlreadySent: vi.fn(),
   messengerFindByInboxId: vi.fn(),
   messengerFindByInboxIdForWorkspace: vi.fn(),
   instagramFindByInboxId: vi.fn(),
@@ -19,16 +19,12 @@ const mocks = vi.hoisted(() => ({
   messengerUpdateDatasetIdIfNull: vi.fn(),
   messengerUpdateDatasetId: vi.fn(),
   messengerUpdateCapiTestEventCode: vi.fn(),
-  messengerUpdateCapiAccessToken: vi.fn(),
-  messengerClearCapiAccessToken: vi.fn(),
   messengerConnectCustomCapi: vi.fn(),
   instagramFindWorkspaceIntegration: vi.fn(),
   instagramClaimCapiScopeCacheRefresh: vi.fn(),
   instagramUpdateCapiScopeCache: vi.fn(),
   instagramUpdateDatasetIdIfNull: vi.fn(),
   instagramUpdateDatasetId: vi.fn(),
-  instagramUpdateCapiAccessToken: vi.fn(),
-  instagramClearCapiAccessToken: vi.fn(),
   instagramConnectCustomCapi: vi.fn(),
   whatsappFindByInboxIdForWorkspace: vi.fn(),
   whatsappFindByIdForWorkspace: vi.fn(),
@@ -36,8 +32,6 @@ const mocks = vi.hoisted(() => ({
   whatsappUpdateCapiScopeCache: vi.fn(),
   whatsappUpdateDatasetIdIfNull: vi.fn(),
   whatsappUpdateDatasetId: vi.fn(),
-  whatsappUpdateCapiAccessToken: vi.fn(),
-  whatsappClearCapiAccessToken: vi.fn(),
   whatsappResolveDatasetCreationTokens: vi.fn(),
   whatsappConnectCustomCapi: vi.fn(),
   whatsappSetCapiDisconnectedAt: vi.fn(),
@@ -48,17 +42,32 @@ const mocks = vi.hoisted(() => ({
   encryptObject: vi.fn(),
   decryptObject: vi.fn(),
   invalidateCacheByTags: vi.fn(),
+  updateSetupAudit: vi.fn(),
+  findNewestForDestination: vi.fn(),
+  resolveIdByIdentifier: vi.fn(),
+  lockForCreate: vi.fn(),
 }))
 
 vi.mock("../src/meta-conversions/delivery", () => ({
   deliverClaimedMetaCapiEvent: vi.fn(),
 }))
+vi.mock("@chatbotx.io/database/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/database/client")>()),
+  db: { transaction: (run: (tx: undefined) => unknown) => run(undefined) },
+}))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  metaCapiDestinationRepository: {
+    updateSetupAudit: mocks.updateSetupAudit,
+    lockForCreate: mocks.lockForCreate,
+  },
+  contactInboxRepository: {
+    findNewestForDestination: mocks.findNewestForDestination,
+  },
   metaCapiEventRepository: {
     findBySourceKey: mocks.findBySourceKey,
-    finishSending: mocks.metaCapiFinishSending,
     findWorkspaceEvent: mocks.findWorkspaceEvent,
     insertIgnoreDuplicate: mocks.insertIgnoreDuplicate,
+    insertManyIgnoreDuplicateOrAlreadySent: mocks.insertOrAlreadySent,
   },
   integrationMessengerRepository: {
     updateCapiTestEventCode: mocks.messengerUpdateCapiTestEventCode,
@@ -67,8 +76,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     updateCapiScopeCache: mocks.messengerUpdateCapiScopeCache,
     updateDatasetIdIfNull: mocks.messengerUpdateDatasetIdIfNull,
     updateDatasetId: mocks.messengerUpdateDatasetId,
-    updateCapiAccessToken: mocks.messengerUpdateCapiAccessToken,
-    clearCapiAccessToken: mocks.messengerClearCapiAccessToken,
     connectCustomCapi: mocks.messengerConnectCustomCapi,
   },
   integrationInstagramRepository: {
@@ -77,8 +84,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     updateCapiScopeCache: mocks.instagramUpdateCapiScopeCache,
     updateDatasetIdIfNull: mocks.instagramUpdateDatasetIdIfNull,
     updateDatasetId: mocks.instagramUpdateDatasetId,
-    updateCapiAccessToken: mocks.instagramUpdateCapiAccessToken,
-    clearCapiAccessToken: mocks.instagramClearCapiAccessToken,
     connectCustomCapi: mocks.instagramConnectCustomCapi,
   },
   integrationWhatsappRepository: {
@@ -87,8 +92,6 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     updateCapiScopeCache: mocks.whatsappUpdateCapiScopeCache,
     updateDatasetIdIfNull: mocks.whatsappUpdateDatasetIdIfNull,
     updateDatasetId: mocks.whatsappUpdateDatasetId,
-    updateCapiAccessToken: mocks.whatsappUpdateCapiAccessToken,
-    clearCapiAccessToken: mocks.whatsappClearCapiAccessToken,
     connectCustomCapi: mocks.whatsappConnectCustomCapi,
     setCapiDisconnectedAt: mocks.whatsappSetCapiDisconnectedAt,
     clearCapiDisconnectedAt: mocks.whatsappClearCapiDisconnectedAt,
@@ -109,7 +112,14 @@ vi.mock("@chatbotx.io/worker-config", () => ({
 // manual-event.ts reads the inbox and the contact inbox; neither is under test here.
 vi.mock("../src/inbox/service", () => ({ inboxService: {} }))
 vi.mock("../src/contact-inbox/service", () => ({ contactInboxService: {} }))
-vi.mock("../src/contact/service", () => ({ contactService: {} }))
+vi.mock("../src/contact/service", () => ({
+  contactService: { resolveIdByIdentifier: mocks.resolveIdByIdentifier },
+}))
+// The offline send (exported by the same barrel) reads the workspace and the store settings.
+vi.mock("../src/workspace/service", () => ({ workspaceService: {} }))
+vi.mock("../src/ecommerce-settings/service", () => ({
+  ecommerceSettingsService: {},
+}))
 
 vi.mock("../src/integration-messenger/service", () => ({
   messengerIntegrationService: {
@@ -144,6 +154,9 @@ vi.mock("@chatbotx.io/encryption", () => ({
   },
 }))
 
+const { connectCustomCapi } = await import(
+  "../src/meta-conversions/capi-connection"
+)
 const {
   metaConversionsService,
   resolveCapiAccessToken,
@@ -207,6 +220,10 @@ const testableMessengerIntegration = {
 describe("MetaConversionsService", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.lockForCreate.mockResolvedValue({
+      isDisconnected: false,
+      datasetId: null,
+    })
     mocks.enqueueIntegrationJob.mockResolvedValue(undefined)
     mocks.messengerFindByInboxId.mockResolvedValue(messengerIntegration)
     mocks.messengerFindByInboxIdForWorkspace.mockResolvedValue(
@@ -277,32 +294,12 @@ describe("MetaConversionsService", () => {
         datasetId: input.datasetId,
       }),
     )
-    mocks.messengerUpdateCapiAccessToken.mockImplementation(
-      async (input: Record<string, unknown>) => ({
-        ...messengerIntegration,
-        capiAccessToken: input.capiAccessToken,
-      }),
-    )
-    mocks.messengerClearCapiAccessToken.mockResolvedValue({
-      ...messengerIntegration,
-      capiAccessToken: null,
-    })
     mocks.instagramUpdateDatasetId.mockImplementation(
       async (input: Record<string, unknown>) => ({
         ...instagramFacebookIntegration,
         datasetId: input.datasetId,
       }),
     )
-    mocks.instagramUpdateCapiAccessToken.mockImplementation(
-      async (input: Record<string, unknown>) => ({
-        ...instagramFacebookIntegration,
-        capiAccessToken: input.capiAccessToken,
-      }),
-    )
-    mocks.instagramClearCapiAccessToken.mockResolvedValue({
-      ...instagramFacebookIntegration,
-      capiAccessToken: null,
-    })
   })
 
   test("resolves manual CAPI access token before OAuth auth", async () => {
@@ -332,6 +329,31 @@ describe("MetaConversionsService", () => {
     )
 
     expect(mocks.decryptObject).not.toHaveBeenCalled()
+  })
+
+  test("a flow or trigger event for a destination the user disconnected stores nothing and queues nothing, without failing the step", async () => {
+    mocks.lockForCreate.mockResolvedValue({
+      isDisconnected: true,
+      datasetId: null,
+    })
+
+    await expect(
+      metaConversionsService.enqueueEvent({
+        workspaceId: "ws-1",
+        channel: "messenger",
+        contactInboxId: "ci-1",
+        inboxId: "inbox-1",
+        sourceKey: "flow:step-1:ci-1:20260810",
+        source: "flowStep",
+      }),
+    ).resolves.toBeNull()
+
+    expect(mocks.lockForCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ channel: "messenger", workspaceId: "ws-1" }),
+      undefined,
+    )
+    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
+    expect(mocks.enqueueIntegrationJob).not.toHaveBeenCalled()
   })
 
   test("dedupe: same sourceKey re-enqueues the existing pending row with the same jobId", async () => {
@@ -454,6 +476,8 @@ describe("MetaConversionsService", () => {
         value: "12.34",
         currency: "USD",
       }),
+      undefined,
+      { reserveKey: undefined },
     )
   })
 
@@ -476,10 +500,14 @@ describe("MetaConversionsService", () => {
     expect(mocks.insertIgnoreDuplicate).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({ orderId: "ORD-1" }),
+      undefined,
+      { reserveKey: undefined },
     )
     expect(mocks.insertIgnoreDuplicate).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({ orderId: null }),
+      undefined,
+      { reserveKey: undefined },
     )
   })
 
@@ -517,6 +545,8 @@ describe("MetaConversionsService", () => {
         contentType: null,
         contentIds: null,
       }),
+      undefined,
+      { reserveKey: undefined },
     )
   })
 
@@ -544,7 +574,95 @@ describe("MetaConversionsService", () => {
         contentType: "product",
         contentIds: ["sku-1", "sku-2"],
       }),
+      undefined,
+      { reserveKey: undefined },
     )
+  })
+
+  describe("oncePerOrder", () => {
+    const orderEvent = {
+      workspaceId: "ws-1",
+      channel: "messenger" as const,
+      contactInboxId: "ci-1",
+      inboxId: "inbox-1",
+      sourceKey: "flow:step-1:ci-1:20260810",
+      source: "flowStep" as const,
+      eventName: "Purchase",
+      value: "10",
+      currency: "usd",
+      storeOrderId: "500",
+      occurredAt: new Date("2026-08-10T12:00:00.000Z"),
+    }
+
+    const lockedFor = (orderEventDedup: "oncePerOrder" | "perSource") =>
+      mocks.lockForCreate.mockResolvedValue({
+        isDisconnected: false,
+        datasetId: null,
+        metaResourceId: "page-1",
+        orderEventDedup,
+      })
+
+    test("an event of an order takes the ledger in the insert's transaction", async () => {
+      lockedFor("oncePerOrder")
+      mocks.insertOrAlreadySent.mockResolvedValue({
+        inserted: [{ id: "mc-1", attempt: 0, capiStatus: "pending" }],
+        alreadySent: new Map(),
+      })
+
+      const event = await metaConversionsService.enqueueEvent(orderEvent)
+
+      expect(event).toMatchObject({ id: "mc-1" })
+      expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
+      const [, , options] = mocks.insertOrAlreadySent.mock.calls[0] ?? []
+      expect([...options.orderOccurrences]).toEqual([
+        [
+          orderEvent.sourceKey,
+          {
+            metaResourceId: "page-1",
+            eventType: "purchase",
+            source: "flow",
+          },
+        ],
+      ])
+    })
+
+    test("an occurrence another way of sending already holds stores and queues nothing", async () => {
+      lockedFor("oncePerOrder")
+      mocks.insertOrAlreadySent.mockResolvedValue({
+        inserted: [],
+        alreadySent: new Map([
+          [
+            orderEvent.sourceKey,
+            { source: "manual", originStore: "metaCapi", originId: "4" },
+          ],
+        ]),
+      })
+
+      await expect(
+        metaConversionsService.enqueueEvent(orderEvent),
+      ).resolves.toBeNull()
+      expect(mocks.enqueueIntegrationJob).not.toHaveBeenCalled()
+    })
+
+    test("perSource is the plain insert", async () => {
+      lockedFor("perSource")
+
+      await metaConversionsService.enqueueEvent(orderEvent)
+
+      expect(mocks.insertOrAlreadySent).not.toHaveBeenCalled()
+      expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledOnce()
+    })
+
+    test("a test event never takes the ledger", async () => {
+      lockedFor("oncePerOrder")
+
+      await metaConversionsService.enqueueEvent({
+        ...orderEvent,
+        source: "manualTest",
+      })
+
+      expect(mocks.insertOrAlreadySent).not.toHaveBeenCalled()
+    })
   })
 
   test("does not enqueue when an existing event is no longer pending", async () => {
@@ -745,55 +863,6 @@ describe("MetaConversionsService", () => {
         id: "im-1",
         workspaceId: "ws-1",
         datasetId: "123456789",
-      },
-      undefined,
-    )
-  })
-
-  test("does not encrypt or write manual CAPI token when dataset validation fails", async () => {
-    const validate = vi.fn().mockRejectedValue(new Error("invalid dataset"))
-
-    await expect(
-      metaConversionsService.saveCapiAccessToken({
-        channel: "messenger",
-        integration: messengerIntegration,
-        accessToken: "manual-token",
-        datasetId: "123456789",
-        validate,
-      }),
-    ).rejects.toThrow("invalid dataset")
-
-    expect(validate).toHaveBeenCalledWith({
-      datasetId: "123456789",
-      accessToken: "manual-token",
-    })
-    expect(mocks.encryptObject).not.toHaveBeenCalled()
-    expect(mocks.messengerUpdateCapiAccessToken).not.toHaveBeenCalled()
-  })
-
-  test("encrypts and saves manual CAPI token after dataset validation succeeds", async () => {
-    const validate = vi.fn().mockResolvedValue("123456789")
-
-    await expect(
-      metaConversionsService.saveCapiAccessToken({
-        channel: "messenger",
-        integration: messengerIntegration,
-        accessToken: " manual-token ",
-        datasetId: "123456789",
-        validate,
-      }),
-    ).resolves.toEqual(
-      expect.objectContaining({ capiAccessToken: { encrypted: true } }),
-    )
-
-    expect(mocks.encryptObject).toHaveBeenCalledWith({
-      accessToken: "manual-token",
-    })
-    expect(mocks.messengerUpdateCapiAccessToken).toHaveBeenCalledWith(
-      {
-        id: "im-1",
-        workspaceId: "ws-1",
-        capiAccessToken: { encrypted: true },
       },
       undefined,
     )
@@ -1074,42 +1143,6 @@ describe("MetaConversionsService", () => {
   // instagram (Custom connection + Disconnect). These calls now compile and
   // dispatch through the whatsapp connect adapter; there is no longer a
   // `@ts-expect-error` rejection for whatsapp on these methods.
-  test("encrypts and saves manual CAPI token for whatsapp after dataset validation succeeds", async () => {
-    const validate = vi.fn().mockResolvedValue("123456789")
-    mocks.whatsappUpdateCapiAccessToken.mockResolvedValueOnce({
-      ...whatsappIntegration,
-      capiAccessToken: { encrypted: true },
-    })
-
-    await expect(
-      metaConversionsService.saveCapiAccessToken({
-        channel: "whatsapp",
-        integration: whatsappIntegration,
-        accessToken: " manual-token ",
-        datasetId: "123456789",
-        validate,
-      }),
-    ).resolves.toEqual(
-      expect.objectContaining({ capiAccessToken: { encrypted: true } }),
-    )
-
-    expect(validate).toHaveBeenCalledWith({
-      datasetId: "123456789",
-      accessToken: "manual-token",
-    })
-    expect(mocks.encryptObject).toHaveBeenCalledWith({
-      accessToken: "manual-token",
-    })
-    expect(mocks.whatsappUpdateCapiAccessToken).toHaveBeenCalledWith(
-      {
-        id: "wa-1",
-        workspaceId: "ws-1",
-        capiAccessToken: { encrypted: true },
-      },
-      undefined,
-    )
-  })
-
   test("connects whatsapp custom CAPI: writes dataset id + encrypted token + clears disconnect atomically", async () => {
     const validate = vi.fn().mockResolvedValue("123456789")
     mocks.whatsappConnectCustomCapi.mockResolvedValueOnce({
@@ -1120,7 +1153,7 @@ describe("MetaConversionsService", () => {
     })
 
     await expect(
-      metaConversionsService.connectCustomCapi({
+      connectCustomCapi({
         channel: "whatsapp",
         integration: whatsappIntegration,
         accessToken: " manual-token ",
@@ -1144,6 +1177,7 @@ describe("MetaConversionsService", () => {
         workspaceId: "ws-1",
         datasetId: "123456789",
         capiAccessToken: { encrypted: true },
+        capiConnectionMethod: "customDataset",
       },
       undefined,
     )
@@ -1239,6 +1273,7 @@ describe("MetaConversionsService", () => {
           workspaceId: "ws-1",
           datasetId: "ds-new",
           capiAccessToken: { encrypted: true },
+          capiConnectionMethod: "facebookLogin",
         },
         undefined,
       )
@@ -1331,7 +1366,6 @@ describe("MetaConversionsService", () => {
       ).rejects.toThrow("(#200) permission")
 
       expect(mocks.messengerConnectCustomCapi).not.toHaveBeenCalled()
-      expect(mocks.messengerUpdateCapiAccessToken).not.toHaveBeenCalled()
     })
 
     test("rejects an Instagram Business Login integration before calling Meta", async () => {
@@ -1526,6 +1560,38 @@ describe("MetaConversionsService", () => {
 
       expect(validate).not.toHaveBeenCalled()
       expect(provisionDataset).toHaveBeenCalledTimes(1)
+    })
+
+    test("stamps the Facebook login method and the member who connected on every channel", async () => {
+      mocks.instagramConnectCustomCapi.mockResolvedValueOnce({})
+      await metaConversionsService.connectCapiWithToken({
+        channel: "instagram",
+        integration: instagramFacebookIntegration,
+        accessToken: "dedicated-token",
+        provisionDataset: vi.fn().mockResolvedValue("ds-ig"),
+        validate: vi.fn(),
+        capiSettingsUpdatedById: "user-7",
+      })
+      mocks.whatsappConnectCustomCapi.mockResolvedValueOnce({})
+      await metaConversionsService.connectCapiWithToken({
+        channel: "whatsapp",
+        integration: whatsappIntegration,
+        accessToken: "dedicated-token",
+        provisionDataset: vi.fn().mockResolvedValue("ds-wa"),
+        validate: vi.fn(),
+      })
+
+      expect(mocks.instagramConnectCustomCapi).toHaveBeenCalledWith(
+        expect.objectContaining({
+          capiConnectionMethod: "facebookLogin",
+          capiSettingsUpdatedById: "user-7",
+        }),
+        undefined,
+      )
+      expect(mocks.whatsappConnectCustomCapi).toHaveBeenCalledWith(
+        expect.objectContaining({ capiConnectionMethod: "facebookLogin" }),
+        undefined,
+      )
     })
   })
 
@@ -1725,7 +1791,7 @@ describe("MetaConversionsService", () => {
         metaConversionsService.sendTestEvent({
           channel: "messenger",
           integration: messengerIntegration,
-          messagingId: "psid-1",
+          messagingId: "1001",
           provisionDataset: vi.fn(),
           send,
         }),
@@ -1747,7 +1813,7 @@ describe("MetaConversionsService", () => {
             ...testableMessengerIntegration,
             capiDisconnectedAt: new Date("2026-09-01T00:00:00.000Z"),
           },
-          messagingId: "psid-1",
+          messagingId: "1001",
           provisionDataset,
           send,
         }),
@@ -1783,7 +1849,7 @@ describe("MetaConversionsService", () => {
       await metaConversionsService.sendTestEvent({
         channel: "messenger",
         integration: testableMessengerIntegration,
-        messagingId: " psid-1 ",
+        messagingId: " 1001 ",
         provisionDataset: vi.fn(),
         send,
       })
@@ -1800,7 +1866,7 @@ describe("MetaConversionsService", () => {
           eventId: expect.stringMatching(TEST_EVENT_ID_PATTERN),
           messagingChannel: "messenger",
           pageId: "page-1",
-          pageScopedUserId: "psid-1",
+          pageScopedUserId: "1001",
           value: "100",
           currency: "USD",
         },
@@ -1813,7 +1879,7 @@ describe("MetaConversionsService", () => {
       await metaConversionsService.sendTestEvent({
         channel: "messenger",
         integration: testableMessengerIntegration,
-        messagingId: "psid-1",
+        messagingId: "1001",
         provisionDataset: vi.fn(),
         send,
       })
@@ -1834,7 +1900,7 @@ describe("MetaConversionsService", () => {
       await metaConversionsService.sendTestEvent({
         channel: "messenger",
         integration: { ...testableMessengerIntegration, datasetId: null },
-        messagingId: "psid-1",
+        messagingId: "1001",
         provisionDataset,
         send,
       })
@@ -1843,6 +1909,528 @@ describe("MetaConversionsService", () => {
       expect(send).toHaveBeenCalledWith(
         expect.objectContaining({ datasetId: "fresh" }),
       )
+    })
+  })
+
+  describe("test events with a per-request code", () => {
+    const sendOk = () => vi.fn().mockResolvedValue(undefined)
+
+    beforeEach(() => {
+      mocks.updateSetupAudit.mockResolvedValue(true)
+    })
+
+    test("posts with the request's code, never stores it, and leaves the stored code alone", async () => {
+      const send = sendOk()
+
+      await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: {
+          ...testableMessengerIntegration,
+          capiTestEventCode: "STORED",
+        },
+        testEventCode: "REQUEST1",
+        messagingId: "1001",
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(send.mock.calls[0][0].testEventCode).toBe("REQUEST1")
+      expect(mocks.messengerUpdateCapiTestEventCode).not.toHaveBeenCalled()
+      expect(JSON.stringify(mocks.updateSetupAudit.mock.calls)).not.toContain(
+        "REQUEST1",
+      )
+    })
+
+    test("works for an integration with no stored code at all", async () => {
+      const send = sendOk()
+
+      await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: {
+          ...testableMessengerIntegration,
+          capiTestEventCode: null,
+        },
+        testEventCode: "REQUEST1",
+        messagingId: "1001",
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(send).toHaveBeenCalledTimes(1)
+    })
+
+    test("a malformed code never sends", async () => {
+      const send = sendOk()
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "bad code;",
+          messagingId: "1001",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "testEventCodeInvalid" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    test("a legacy caller without a code falls back to the stored one (deprecated, pinned)", async () => {
+      const send = sendOk()
+
+      await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: testableMessengerIntegration,
+        messagingId: "1001",
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(send.mock.calls[0][0].testEventCode).toBe("TEST1")
+    })
+
+    test("without a request code and without a stored code nothing is sent, so a test can never be live", async () => {
+      const send = sendOk()
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: {
+            ...testableMessengerIntegration,
+            capiTestEventCode: null,
+          },
+          messagingId: "1001",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "testEventCodeRequired" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    test("an explicit messagingId wins over a contact, and no contact is returned for it", async () => {
+      const send = sendOk()
+
+      const result = await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: testableMessengerIntegration,
+        testEventCode: "R1",
+        messagingId: "1002",
+        contact: "id:c-1",
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(result).toEqual({ contactId: null })
+      expect(mocks.resolveIdByIdentifier).not.toHaveBeenCalled()
+      expect(send.mock.calls[0][0].event.pageScopedUserId).toBe("1002")
+    })
+
+    test("a contact picks that contact's conversation on this destination; the contact id comes back, the PSID never", async () => {
+      const send = sendOk()
+      mocks.resolveIdByIdentifier.mockResolvedValue("c-1")
+      mocks.findNewestForDestination.mockResolvedValue({
+        id: "ci-1",
+        contactId: "c-1",
+        sourceId: "1003",
+        referral: null,
+      })
+
+      const result = await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: testableMessengerIntegration,
+        testEventCode: "R1",
+        contact: "phone:+84912345678",
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(result).toEqual({ contactId: "c-1" })
+      expect(JSON.stringify(result)).not.toContain("1003")
+      expect(mocks.findNewestForDestination).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        contactId: "c-1",
+        requireCtwaClid: false,
+      })
+      expect(send.mock.calls[0][0].event.pageScopedUserId).toBe("1003")
+    })
+
+    test("with neither messagingId nor contact nothing is looked up or sent: the seller must choose the customer", async () => {
+      const send = sendOk()
+      mocks.findNewestForDestination.mockResolvedValue({
+        id: "ci-2",
+        contactId: "c-2",
+        sourceId: "1004",
+        referral: null,
+      })
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "sampleCustomerRequired" })
+
+      expect(mocks.findNewestForDestination).not.toHaveBeenCalled()
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    test("a caller that sent messagingId (every legacy caller) is unchanged: no contact lookup", async () => {
+      const send = sendOk()
+
+      const result = await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: testableMessengerIntegration,
+        testEventCode: "R1",
+        messagingId: "1005",
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(result).toEqual({ contactId: null })
+      expect(mocks.findNewestForDestination).not.toHaveBeenCalled()
+      expect(send.mock.calls[0][0].event.pageScopedUserId).toBe("1005")
+    })
+
+    test("a member-scoped caller can still name a contact it may see", async () => {
+      const send = sendOk()
+      mocks.resolveIdByIdentifier.mockResolvedValue("c-1")
+      mocks.findNewestForDestination.mockResolvedValue({
+        id: "ci-1",
+        contactId: "c-1",
+        sourceId: "1003",
+        referral: null,
+      })
+
+      const result = await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: testableMessengerIntegration,
+        testEventCode: "R1",
+        contact: "id:c-1",
+        assertContactAccess: () => Promise.resolve(),
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(result).toEqual({ contactId: "c-1" })
+    })
+
+    test("WhatsApp asks for the named contact's conversation with an ad click and addresses the test to that click", async () => {
+      const send = sendOk()
+      mocks.resolveIdByIdentifier.mockResolvedValue("c-3")
+      mocks.findNewestForDestination.mockResolvedValue({
+        id: "ci-3",
+        contactId: "c-3",
+        sourceId: "8491234",
+        referral: { ctwaClid: "CLICK-1" },
+      })
+
+      await metaConversionsService.sendTestEvent({
+        channel: "whatsapp",
+        integration: {
+          ...whatsappIntegration,
+          datasetId: "ds-wa",
+          capiTestEventCode: null,
+        },
+        testEventCode: "R1",
+        contact: "id:c-3",
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      expect(mocks.findNewestForDestination).toHaveBeenCalledWith(
+        expect.objectContaining({ contactId: "c-3", requireCtwaClid: true }),
+      )
+      expect(send.mock.calls[0][0].event.ctwaClid).toBe("CLICK-1")
+    })
+
+    test("no customer chosen is sampleCustomerRequired, an unknown contact contactNotFound, a contact without a usable conversation contactNoConversation; nothing is sent", async () => {
+      const send = sendOk()
+      mocks.findNewestForDestination.mockResolvedValue(null)
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "sampleCustomerRequired" })
+
+      mocks.resolveIdByIdentifier.mockResolvedValue("c-5")
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          contact: "id:c-5",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "contactNoConversation" })
+
+      const { ChatbotXException } = await import("../src/errors")
+      mocks.resolveIdByIdentifier.mockRejectedValue(
+        new ChatbotXException("Contact not found", "notFound", 404),
+      )
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          contact: "id:nope",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "contactNotFound" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    test("a member-scoped caller's access guard hides a contact it may not see", async () => {
+      const send = sendOk()
+      mocks.resolveIdByIdentifier.mockResolvedValue("c-9")
+      const { ChatbotXException } = await import("../src/errors")
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          contact: "id:c-9",
+          assertContactAccess: () =>
+            Promise.reject(
+              new ChatbotXException("Contact not found", "notFound", 404),
+            ),
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "contactNotFound" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    test("a posted test is recorded on the integration: success clears the failure code", async () => {
+      await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: testableMessengerIntegration,
+        testEventCode: "R1",
+        messagingId: "1001",
+        provisionDataset: vi.fn(),
+        send: sendOk(),
+      })
+
+      expect(mocks.updateSetupAudit).toHaveBeenCalledWith({
+        channel: "messenger",
+        workspaceId: "ws-1",
+        integrationId: "im-1",
+        values: {
+          capiLastTestedAt: expect.any(Date),
+          capiLastTestSucceededAt: expect.any(Date),
+          capiLastTestFailureCode: null,
+        },
+      })
+    })
+
+    test("Meta rejecting the test records testFailed (no success time) and still surfaces Meta's error", async () => {
+      const failure = new Error("Meta said no")
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          messagingId: "1001",
+          provisionDataset: vi.fn(),
+          send: vi.fn().mockRejectedValue(failure),
+        }),
+      ).rejects.toBe(failure)
+
+      const [{ values }] = mocks.updateSetupAudit.mock.calls[0]
+      expect(values).toEqual({
+        capiLastTestedAt: expect.any(Date),
+        capiLastTestFailureCode: "testFailed",
+      })
+    })
+
+    test("a contact whose chat id is not a page-scoped id (an Inbound Webhook contact) is refused and Meta is never called", async () => {
+      const send = sendOk()
+      mocks.resolveIdByIdentifier.mockResolvedValue("c-9")
+      mocks.findNewestForDestination.mockResolvedValue({
+        id: "ci-9",
+        contactId: "c-9",
+        sourceId: "wh-live-ui-holiday-001",
+        referral: null,
+      })
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          contact: "id:c-9",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "contactNoConversation" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    test("an explicit non-numeric messaging id is refused on Messenger and nothing is sent", async () => {
+      const send = sendOk()
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          messagingId: "wh-live-ui-holiday-001",
+          provisionDataset: vi.fn(),
+          send,
+        }),
+      ).rejects.toMatchObject({ reason: "invalidMessagingId" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    test("Meta refusing the customer's id (2804019) is a customer refusal, never the raw Meta error; other rejections stay as they are", async () => {
+      const { MetaConversionsException } = await import(
+        "@chatbotx.io/integration-meta-conversions"
+      )
+      const identity = new MetaConversionsException({
+        httpStatusCode: 400,
+        code: 100,
+        subCode: 2_804_019,
+        message:
+          "(#100 - 2804019) Invalid parameter. Param $['data'][0]['user_data']['page_scoped_user_id'][0] must be a number",
+      })
+      const other = new MetaConversionsException({
+        httpStatusCode: 400,
+        code: 100,
+        subCode: 33,
+      })
+      const run = (failure: Error) =>
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          messagingId: "1001",
+          provisionDataset: vi.fn(),
+          send: vi.fn().mockRejectedValue(failure),
+        })
+
+      await expect(run(identity)).rejects.toMatchObject({
+        name: "CapiTestEventError",
+        reason: "contactNoConversation",
+      })
+      // The customer is at fault, not the destination: nothing is recorded on it.
+      expect(mocks.updateSetupAudit).not.toHaveBeenCalled()
+      await expect(run(other)).rejects.toBe(other)
+      expect(mocks.updateSetupAudit).toHaveBeenCalledTimes(1)
+    })
+
+    test("a precondition failure (disconnected, bad id) records nothing: no test was attempted", async () => {
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: {
+            ...testableMessengerIntegration,
+            capiDisconnectedAt: new Date(),
+          },
+          testEventCode: "R1",
+          messagingId: "1001",
+          provisionDataset: vi.fn(),
+          send: sendOk(),
+        }),
+      ).rejects.toMatchObject({ reason: "capiDisconnected" })
+      expect(mocks.updateSetupAudit).not.toHaveBeenCalled()
+    })
+
+    test("a failing audit write never fails the test that already went out", async () => {
+      mocks.updateSetupAudit.mockRejectedValue(new Error("db down"))
+
+      await expect(
+        metaConversionsService.sendTestEvent({
+          channel: "messenger",
+          integration: testableMessengerIntegration,
+          testEventCode: "R1",
+          messagingId: "1001",
+          provisionDataset: vi.fn(),
+          send: sendOk(),
+        }),
+      ).resolves.toEqual({ contactId: null })
+    })
+
+    test("a sample (an Auto send rule test) replaces the default Purchase", async () => {
+      const send = sendOk()
+
+      await metaConversionsService.sendTestEvent({
+        channel: "messenger",
+        integration: testableMessengerIntegration,
+        testEventCode: "R1",
+        messagingId: "1001",
+        sample: { eventName: "LeadSubmitted" },
+        provisionDataset: vi.fn(),
+        send,
+      })
+
+      const { event } = send.mock.calls[0][0]
+      expect(event.eventName).toBe("LeadSubmitted")
+      expect(event).not.toHaveProperty("value")
+    })
+  })
+
+  describe("setup audit: connect failures", () => {
+    beforeEach(() => {
+      mocks.updateSetupAudit.mockResolvedValue(true)
+    })
+
+    test("records a stable connect code on the validated workspace, channel and integration only", async () => {
+      const written = await metaConversionsService.recordConnectFailure({
+        channel: "messenger",
+        workspaceId: "ws-1",
+        integrationId: "im-1",
+        code: "datasetFailed",
+      })
+
+      expect(written).toBe(true)
+      expect(mocks.updateSetupAudit).toHaveBeenCalledWith({
+        channel: "messenger",
+        workspaceId: "ws-1",
+        integrationId: "im-1",
+        values: {
+          capiLastConnectFailedAt: expect.any(Date),
+          capiLastConnectFailureCode: "datasetFailed",
+        },
+      })
+    })
+
+    test("a test code, an unknown code or attacker-controlled text is refused before the write", () => {
+      for (const code of ["testFailed", "boom", "<script>", "", "TOKEN=abc"]) {
+        expect(() =>
+          metaConversionsService.recordConnectFailure({
+            channel: "messenger",
+            workspaceId: "ws-1",
+            integrationId: "im-1",
+            code: code as never,
+          }),
+        ).toThrow()
+      }
+      expect(mocks.updateSetupAudit).not.toHaveBeenCalled()
+    })
+
+    test("nothing is written for an integration that is not in the workspace", async () => {
+      mocks.updateSetupAudit.mockResolvedValue(false)
+
+      expect(
+        await metaConversionsService.recordConnectFailure({
+          channel: "messenger",
+          workspaceId: "other-ws",
+          integrationId: "im-1",
+          code: "failed",
+        }),
+      ).toBe(false)
     })
   })
 
@@ -1957,30 +2545,154 @@ describe("MetaConversionsService", () => {
       expect(instagram).not.toBe(messengerFirst)
       expect(messengerFirst).toMatch(MESSENGER_TRIGGER_SOURCE_KEY_PATTERN)
     })
-  })
-})
 
-describe("MetaConversionsService send lease", () => {
-  beforeEach(() => vi.clearAllMocks())
+    describe("frequency and occurrence key", () => {
+      const base = {
+        scope: "flow",
+        scopeId: "s1",
+        contactInboxId: "c1",
+      } as const
 
-  const lease = { id: "evt-1", workspaceId: "ws-1", claimToken: "tok-1" }
+      beforeEach(() => {
+        vi.useFakeTimers({ now: new Date("2026-11-20T10:00:00.000Z") })
+      })
+      afterEach(() => {
+        vi.useRealTimers()
+      })
 
-  test("finishSending accepts a terminal status", async () => {
-    await metaConversionsService.finishSending({ ...lease, to: "sent" })
+      test("whatsapp without a frequency keeps the day key of main, byte for byte", () => {
+        expect(
+          metaConversionsService.buildSourceKey({
+            ...base,
+            channel: "whatsapp",
+          }),
+        ).toBe("flow:s1:c1:20261120")
+      })
 
-    expect(mocks.metaCapiFinishSending).toHaveBeenCalledWith({
-      ...lease,
-      to: "sent",
+      test("an occurrence key does not change a oncePerDay key", () => {
+        expect(
+          metaConversionsService.buildSourceKey({
+            ...base,
+            channel: "whatsapp",
+            occurrenceKey: "job-1:1",
+          }),
+        ).toBe("flow:s1:c1:20261120")
+      })
+
+      test("explicit oncePerDay dedups per day on a channel that sends every run by default", () => {
+        const first = metaConversionsService.buildSourceKey({
+          ...base,
+          channel: "messenger",
+          frequency: "oncePerDay",
+          occurrenceKey: "job-1:1",
+        })
+        const secondRun = metaConversionsService.buildSourceKey({
+          ...base,
+          channel: "messenger",
+          frequency: "oncePerDay",
+          occurrenceKey: "job-2:2",
+        })
+
+        expect(first).toBe("flow:s1:c1:20261120")
+        expect(secondRun).toBe(first)
+      })
+
+      test("the day is the job's scheduled day: a retry across midnight keeps its key", () => {
+        const scheduledAt = new Date("2026-11-20T23:59:59.000Z")
+        vi.setSystemTime(new Date("2026-11-21T00:00:30.000Z"))
+
+        expect(
+          metaConversionsService.buildSourceKey({
+            ...base,
+            channel: "whatsapp",
+            scheduledAt,
+          }),
+        ).toBe("flow:s1:c1:20261120")
+      })
+
+      test("a job delayed past midnight keys the day it was scheduled for", () => {
+        expect(
+          metaConversionsService.buildSourceKey({
+            ...base,
+            channel: "whatsapp",
+            scheduledAt: new Date("2026-11-22T08:00:00.000Z"),
+          }),
+        ).toBe("flow:s1:c1:20261122")
+      })
+
+      test("everyRun keys the occurrence: a replay is the same key, another run is another", () => {
+        const input = {
+          ...base,
+          channel: "messenger",
+          frequency: "everyRun",
+        } as const
+        const run = metaConversionsService.buildSourceKey({
+          ...input,
+          occurrenceKey: "job-1:1",
+        })
+
+        expect(run).toBe("flow:s1:c1:run-job-1:1")
+        expect(
+          metaConversionsService.buildSourceKey({
+            ...input,
+            occurrenceKey: "job-1:1",
+          }),
+        ).toBe(run)
+        expect(
+          metaConversionsService.buildSourceKey({
+            ...input,
+            occurrenceKey: "job-2:2",
+          }),
+        ).not.toBe(run)
+      })
+
+      test("everyRun on whatsapp overrides the day default", () => {
+        expect(
+          metaConversionsService.buildSourceKey({
+            ...base,
+            channel: "whatsapp",
+            frequency: "everyRun",
+            occurrenceKey: "job-1:1",
+          }),
+        ).toBe("flow:s1:c1:run-job-1:1")
+      })
+
+      test("without frequency, a channel that sends every run now keys the occurrence so a replay is safe", () => {
+        const key = metaConversionsService.buildSourceKey({
+          scope: "trigger",
+          scopeId: "t1",
+          contactInboxId: "c1",
+          channel: "instagram",
+          occurrenceKey: "trigger:job-3:t1:0",
+        })
+
+        expect(key).toBe("trigger:t1:c1:run-trigger:job-3:t1:0")
+      })
+
+      test("two send actions of one trigger run differ by their action index", () => {
+        const at = (index: number) =>
+          metaConversionsService.buildSourceKey({
+            scope: "trigger",
+            scopeId: "t1",
+            contactInboxId: "c1",
+            channel: "messenger",
+            occurrenceKey: `trigger:job-3:t1:${index}`,
+          })
+
+        expect(at(0)).not.toBe(at(1))
+      })
+
+      test("everyRun without an occurrence falls back to a unique key", () => {
+        const input = {
+          ...base,
+          channel: "messenger",
+          frequency: "everyRun",
+        } as const
+
+        expect(metaConversionsService.buildSourceKey(input)).not.toBe(
+          metaConversionsService.buildSourceKey(input),
+        )
+      })
     })
-  })
-
-  test.each([
-    "pending",
-    "sending",
-  ] as const)("finishSending rejects %s as a target", (to) => {
-    expect(() =>
-      metaConversionsService.finishSending({ ...lease, to }),
-    ).toThrow()
-    expect(mocks.metaCapiFinishSending).not.toHaveBeenCalled()
   })
 })

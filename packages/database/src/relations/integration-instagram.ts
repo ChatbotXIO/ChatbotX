@@ -15,6 +15,10 @@ export const integrationInstagramRelations = defineRelationsPart(
         from: r.integrationInstagramModel.welcomeFlowId,
         to: r.flowModel.id,
       }),
+      capiSettingsUpdatedBy: r.one.userModel({
+        from: r.integrationInstagramModel.capiSettingsUpdatedById,
+        to: r.userModel.id,
+      }),
       inbox: r.one.inboxModel({
         from: r.integrationInstagramModel.inboxId,
         to: r.inboxModel.id,

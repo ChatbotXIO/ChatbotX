@@ -2,22 +2,45 @@ import {
   adsAnalyticsService,
   adsConversionService,
   adsRetargetService,
+  batchCreate,
   contactReferralEventService,
+  conversionRuleStatSchema,
   getCachedCustomAudiences,
+  getCapiDeliverySummary,
+  getCtwaFunnel,
+  getCtwaFunnelTimeseries,
+  listAllChannelExportRows,
+  listExportRows,
+  listRuleStats,
+  type RuleEditor,
   resolveChannelAdAccountSources,
+  suggestRulesForDestination,
+  testAdsConversionRule,
+  withRuleDestinations,
 } from "@chatbotx.io/business"
 import { z } from "zod"
 import { adsCampaignPublicRouter } from "@/features/ads-campaign/api/public"
+import { assertConversionEventsSendNotRateLimited } from "@/features/conversions/lib/rate-limit"
+import { throwCapiTestEventRefusal } from "@/features/meta-conversions/lib/capi-operations"
+import { possibleErrorsOnTestingConversionsDestination } from "@/features/meta-conversions/lib/error-sets"
+import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
+  possibleErrorsOnAdsExport,
+  possibleErrorsOnAdsRange,
   possibleErrorsOnCreatingResource,
   possibleErrorsOnDeletingResource,
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
-  possibleErrorsOnMutatingResource,
   possibleErrorsOnReporting,
 } from "@/lib/orpc/orpc-error-helper"
 import { paginateInMemory } from "@/lib/public-api/list"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import {
+  possibleErrorsOnCreatingConversionRule,
+  possibleErrorsOnEditingConversionRule,
+  possibleErrorsOnSuggestingConversionRules,
+  possibleErrorsOnTogglingConversionRule,
+} from "../lib/error-sets"
 import {
   adsAnalyticsOverviewPublicResponse,
   adsAnalyticsPublicRequest,
@@ -25,7 +48,10 @@ import {
   adsConversionEventIdParams,
   adsConversionEventPublicResource,
   adsConversionRuleIdParams,
-  adsConversionRulePublicResource,
+  adsConversionRuleListResource,
+  adsConversionRuleWithWarningsResource,
+  batchCreateAdsConversionRulesPublicRequest,
+  batchCreateAdsConversionRulesPublicResponse,
   capiDeliverySummaryPublicResponse,
   createAdsConversionRulePublicRequest,
   ctwaFunnelPublicResponse,
@@ -43,6 +69,10 @@ import {
   listReferralAdsPublicResponse,
   startRetargetAudienceSyncPublicRequest,
   startRetargetAudienceSyncPublicResponse,
+  suggestAdsConversionRulesPublicRequest,
+  suggestAdsConversionRulesPublicResponse,
+  testAdsConversionRulePublicRequest,
+  testAdsConversionRulePublicResponse,
   toggleAdsConversionRulePublicRequest,
   updateAdsConversionRulePublicRequest,
 } from "../schema/public"
@@ -52,6 +82,9 @@ import {
 } from "../schema/referral-stats"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
+
+/** These routes are workspace-token only (none is in the mobile member allowlist), so every edit is made by the API token. */
+const API_RULE_EDITOR: RuleEditor = { kind: "api" }
 
 const adsConversionRulesPublicRouter = {
   listRules: workspaceTokenAuthAPI
@@ -66,7 +99,7 @@ const adsConversionRulesPublicRouter = {
     .input(listAdsConversionRulesPublicRequest)
     .output(
       z.object({
-        data: z.array(adsConversionRulePublicResource),
+        data: z.array(adsConversionRuleListResource),
         pageCount: z.number().int(),
       }),
     )
@@ -76,7 +109,11 @@ const adsConversionRulesPublicRouter = {
         ...input,
         workspaceId: context.workspace.id,
       })
-      return paginateInMemory(rules, { page, perPage })
+      const paged = paginateInMemory(rules, { page, perPage })
+      return {
+        ...paged,
+        data: await withRuleDestinations(context.workspace.id, paged.data),
+      }
     }),
 
   getRule: workspaceTokenAuthAPI
@@ -85,17 +122,19 @@ const adsConversionRulesPublicRouter = {
       path: "/v1/ads/conversion-rules/{id}",
       summary: "Get Ads conversion rule",
       description:
-        "Returns one conversion rule's configuration. Use `ads.listRules` to find its id first.",
+        "Returns one conversion rule's configuration and `duplicateWarnings`: other rules or trigger actions that already report the same event. Use `ads.listRules` to find its id first. Pass the returned `updatedAt` as `expectedUpdatedAt` when you change the rule, so a rule someone else changed in the meantime is refused instead of overwritten.",
       tags: ["Ads"],
     })
     .input(adsConversionRuleIdParams)
-    .output(adsConversionRulePublicResource)
+    .output(adsConversionRuleWithWarningsResource)
     .errors(possibleErrorsOnFindingResource)
     .handler(async ({ context, input }) =>
-      adsConversionService.findOrFail({
-        id: input.id,
-        workspaceId: context.workspace.id,
-      }),
+      adsConversionService.withDuplicateWarnings(
+        await adsConversionService.findOrFail({
+          id: input.id,
+          workspaceId: context.workspace.id,
+        }),
+      ),
     ),
 
   createRule: workspaceTokenAuthAPI
@@ -104,18 +143,20 @@ const adsConversionRulesPublicRouter = {
       path: "/v1/ads/conversion-rules",
       summary: "Create Ads conversion rule",
       description:
-        "Adds a rule mapping a channel event to a conversion. Use `ads.listRules` first to avoid duplicating an existing rule.",
+        "Adds a rule mapping a channel event to a conversion. Name where it reports with `destinationKey` (from `conversionDestinations.list`) or with `channel` and that channel's integration id. The trigger can be a tag, a template, a keyword, a reply, an order status (`orderStatus`) or contact info becoming known (`contactInfoProvided`); a Purchase or an order-value event can send a fixed value or the order total (`valueSource`). The reply carries `duplicateWarnings`; use `ads.listRules` first to avoid duplicating an existing rule, or `ads.batchCreateRules` to create one rule on several destinations. Refused on a workspace whose plan has expired.",
       successStatus: 201,
       tags: ["Ads"],
     })
     .input(createAdsConversionRulePublicRequest)
-    .output(adsConversionRulePublicResource)
-    .errors(possibleErrorsOnCreatingResource)
-    .handler(async ({ context, input }) =>
-      adsConversionService.create({
-        ...input,
-        workspaceId: context.workspace.id,
-      }),
+    .output(adsConversionRuleWithWarningsResource)
+    .errors(possibleErrorsOnCreatingConversionRule)
+    .handler(
+      async ({ context, input }) =>
+        await adsConversionService.createFromRequest({
+          workspaceId: context.workspace.id,
+          editor: API_RULE_EDITOR,
+          request: input,
+        }),
     ),
 
   updateRule: workspaceTokenAuthAPI
@@ -124,16 +165,17 @@ const adsConversionRulesPublicRouter = {
       path: "/v1/ads/conversion-rules/{id}",
       summary: "Update Ads conversion rule",
       description:
-        "Changes an existing conversion rule's configuration. Fields omitted from the body are left unchanged. This is also how a rule is enabled or disabled: pass `enabled` on its own to toggle status without touching other fields. Call `ads.getRule` to inspect current values first.",
+        "Changes an existing conversion rule's configuration. Fields omitted from the body are left unchanged. This is also how a rule is enabled or disabled: pass `enabled` on its own to toggle status without touching other fields. Call `ads.getRule` to inspect current values first, and pass its `updatedAt` as `expectedUpdatedAt`: a rule changed by someone else since is refused with `ruleVersionConflict` (409). Move the rule to another destination with `destinationKey`. The reply carries `duplicateWarnings`. Refused on a workspace whose plan has expired.",
       tags: ["Ads"],
     })
     .input(adsConversionRuleIdParams.and(updateAdsConversionRulePublicRequest))
-    .output(adsConversionRulePublicResource)
-    .errors(possibleErrorsOnMutatingResource)
-    .handler(async ({ context, input }) =>
-      adsConversionService.update({
-        ...input,
+    .output(adsConversionRuleWithWarningsResource)
+    .errors(possibleErrorsOnEditingConversionRule)
+    .handler(({ context, input }) =>
+      adsConversionService.updateFromRequest({
         workspaceId: context.workspace.id,
+        editor: API_RULE_EDITOR,
+        request: input,
       }),
     ),
 
@@ -151,12 +193,13 @@ const adsConversionRulesPublicRouter = {
       deprecated: true,
     })
     .input(adsConversionRuleIdParams.and(updateAdsConversionRulePublicRequest))
-    .output(adsConversionRulePublicResource)
-    .errors(possibleErrorsOnMutatingResource)
-    .handler(async ({ context, input }) =>
-      adsConversionService.update({
-        ...input,
+    .output(adsConversionRuleWithWarningsResource)
+    .errors(possibleErrorsOnEditingConversionRule)
+    .handler(({ context, input }) =>
+      adsConversionService.updateFromRequest({
         workspaceId: context.workspace.id,
+        editor: API_RULE_EDITOR,
+        request: input,
       }),
     ),
 
@@ -174,13 +217,16 @@ const adsConversionRulesPublicRouter = {
       tags: ["Ads"],
     })
     .input(adsConversionRuleIdParams.and(toggleAdsConversionRulePublicRequest))
-    .output(adsConversionRulePublicResource)
-    .errors(possibleErrorsOnMutatingResource)
+    .output(adsConversionRuleWithWarningsResource)
+    .errors(possibleErrorsOnTogglingConversionRule)
     .handler(async ({ context, input }) =>
-      adsConversionService.toggleEnabled({
-        ...input,
-        workspaceId: context.workspace.id,
-      }),
+      adsConversionService.withDuplicateWarnings(
+        await adsConversionService.toggleEnabled(
+          { ...input, workspaceId: context.workspace.id },
+          undefined,
+          API_RULE_EDITOR,
+        ),
+      ),
     ),
 
   deleteRule: workspaceTokenAuthAPI
@@ -189,7 +235,7 @@ const adsConversionRulesPublicRouter = {
       path: "/v1/ads/conversion-rules/{id}",
       summary: "Delete Ads conversion rule",
       description:
-        "Permanently deletes a conversion rule. Use `ads.listRules` to find its id first.",
+        "Permanently deletes a conversion rule. Use `ads.listRules` to find its id first. Still allowed on a workspace whose plan has expired.",
       successStatus: 204,
       tags: ["Ads"],
     })
@@ -200,6 +246,94 @@ const adsConversionRulesPublicRouter = {
         id: input.id,
         workspaceId: context.workspace.id,
       })
+    }),
+
+  suggestRules: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/conversion-rules/suggestions",
+      summary: "Suggest Ads conversion rules for destination",
+      description:
+        "Lists the rules your other destinations use that this destination does not have yet, most used first (at most 10), each with `usedByCount`; a workspace with no rules gets a ready-made starter. Use it after connecting a new destination, then apply the ones you want with `ads.batchCreateRules`. Nothing is created by this call. The destination comes from `conversionDestinations.list`.",
+      tags: ["Ads"],
+    })
+    .input(suggestAdsConversionRulesPublicRequest)
+    .output(suggestAdsConversionRulesPublicResponse)
+    .errors(possibleErrorsOnSuggestingConversionRules)
+    .handler(async ({ context, input }) => ({
+      data: await suggestRulesForDestination({
+        workspaceId: context.workspace.id,
+        destinationKey: input.destinationKey,
+      }),
+    })),
+
+  listRuleStats: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/conversion-rules/stats",
+      summary: "Get what each Ads conversion rule sent",
+      description:
+        "One entry per rule (`ads.listRules`): the events it sent, skipped and failed in the last 30 days, why most were skipped (`mainSkipReason`, e.g. `noClickId` for a customer who did not come from an ad), the last time it sent, and who last edited it. Use it to see which rules do their job. Test sends are excluded from these workspace statistics; Meta may still use them for ad measurement. Read events behind a rule with `conversionEvents.list` and its `ruleId` filter.",
+      tags: ["Ads"],
+    })
+    .input(z.object({}))
+    .output(z.object({ data: z.array(conversionRuleStatSchema) }))
+    .errors(possibleErrorsOnListingResource)
+    .handler(async ({ context }) => ({
+      data: await listRuleStats(context.workspace.id),
+    })),
+
+  batchCreateRules: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/conversion-rules/batch",
+      summary: "Create Ads conversion rule on several destinations",
+      description:
+        "Creates the same rule on up to 50 named destinations (`destinationKeys` from `conversionDestinations.list`), one independent rule each, and answers one result per destination: `created`, `alreadyExists` (an equivalent rule is already there, nothing is created) or `rejected` with a code such as `destinationNotFound`, `destinationNotConnected` or `templateNotInDestination` (a template trigger names a template of another destination). One bad destination never stops the others, and repeating the call is safe: it reports `alreadyExists`. Destinations you connect later are not included. After creation each rule is edited, toggled and deleted on its own. Pass `dryRun: true` to see per destination what the call would do (`wouldCreate`, `alreadyExists` or `rejected`) without creating anything. Refused on a workspace whose plan has expired.",
+      tags: ["Ads"],
+    })
+    .input(batchCreateAdsConversionRulesPublicRequest)
+    .output(batchCreateAdsConversionRulesPublicResponse)
+    .errors(possibleErrorsOnCreatingResource)
+    .handler(async ({ context, input }) => ({
+      results: await batchCreate(
+        { ...input, workspaceId: context.workspace.id },
+        API_RULE_EDITOR,
+      ),
+    })),
+
+  testRule: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/conversion-rules/{id}/test",
+      // Posts to Meta Test Events, so an agent confirms it with the person first.
+      spec: mcpSpec({ hitlPolicy: "confirm_outbound" }),
+      summary: "Test Ads conversion rule",
+      description:
+        "Sends what the rule would report (its event, with its fixed value, or a sample value of 100 for an order-total rule) to Meta Test Events for one contact, so you can watch it arrive in Events Manager → Test events. Pass `testEventCode` (the code Events Manager shows): it is used for this call only and never stored, and Meta receives a real event and may use it for targeting and ad measurement. Use test codes only for testing and remove them when done. `contact` is the customer the test is about (`id:…`, `phone:…` or `email:…`); the contact must have a conversation with the rule's destination that can carry the event, else the call fails with `contactNoConversation` (422); a contact that does not exist is `contactNotFound` (404). No conversion is recorded in this workspace. Refused on a workspace whose plan has expired.",
+      tags: ["Ads"],
+    })
+    .input(
+      adsConversionRuleIdParams.extend(
+        testAdsConversionRulePublicRequest.shape,
+      ),
+    )
+    .output(testAdsConversionRulePublicResponse)
+    .errors(possibleErrorsOnTestingConversionsDestination)
+    .handler(async ({ context, input }) => {
+      await assertConversionEventsSendNotRateLimited(
+        context.workspace.id,
+        context.resHeaders,
+      )
+      try {
+        const { contactId } = await testAdsConversionRule({
+          ...input,
+          workspaceId: context.workspace.id,
+        })
+        return { success: true as const, contactId }
+      } catch (error) {
+        throwCapiTestEventRefusal(error)
+      }
     }),
 }
 
@@ -215,9 +349,9 @@ const adsAnalyticsPublicRouter = {
     })
     .input(getCtwaFunnelPublicRequest)
     .output(ctwaFunnelPublicResponse)
-    .errors(possibleErrorsOnListingResource)
+    .errors(possibleErrorsOnAdsRange)
     .handler(async ({ context, input }) =>
-      adsConversionService.getCtwaFunnel({
+      getCtwaFunnel({
         ...input,
         workspaceId: context.workspace.id,
       }),
@@ -234,9 +368,9 @@ const adsAnalyticsPublicRouter = {
     })
     .input(getCtwaFunnelPublicRequest)
     .output(ctwaFunnelTimeseriesPublicResponse)
-    .errors(possibleErrorsOnListingResource)
+    .errors(possibleErrorsOnAdsRange)
     .handler(async ({ context, input }) => ({
-      data: await adsConversionService.getCtwaFunnelTimeseries({
+      data: await getCtwaFunnelTimeseries({
         ...input,
         workspaceId: context.workspace.id,
       }),
@@ -253,9 +387,9 @@ const adsAnalyticsPublicRouter = {
     })
     .input(getCtwaFunnelPublicRequest)
     .output(capiDeliverySummaryPublicResponse)
-    .errors(possibleErrorsOnListingResource)
+    .errors(possibleErrorsOnAdsRange)
     .handler(async ({ context, input }) =>
-      adsConversionService.getCapiDeliverySummary({
+      getCapiDeliverySummary({
         ...input,
         workspaceId: context.workspace.id,
       }),
@@ -272,15 +406,15 @@ const adsAnalyticsPublicRouter = {
     })
     .input(listAdsConversionExportRowsPublicRequest)
     .output(listAdsConversionExportRowsPublicResponse)
-    .errors(possibleErrorsOnListingResource)
+    .errors(possibleErrorsOnAdsExport)
     .handler(async ({ context, input }) => {
       const { allChannels, ...rest } = input
       const { rows, hasMore } = allChannels
-        ? await adsConversionService.listAllChannelExportRows({
+        ? await listAllChannelExportRows({
             ...rest,
             workspaceId: context.workspace.id,
           })
-        : await adsConversionService.listExportRows({
+        : await listExportRows({
             ...rest,
             workspaceId: context.workspace.id,
           })
@@ -371,11 +505,12 @@ const adsAnalyticsPublicRouter = {
     .input(adsConversionEventIdParams)
     .output(adsConversionEventPublicResource)
     .errors(possibleErrorsOnFindingResource)
-    .handler(async ({ context, input }) =>
-      adsConversionService.findWorkspaceEventOrFail({
-        id: input.id,
-        workspaceId: context.workspace.id,
-      }),
+    .handler(
+      async ({ context, input }) =>
+        await adsConversionService.findWorkspaceEventForPublic({
+          id: input.id,
+          workspaceId: context.workspace.id,
+        }),
     ),
 
   listCustomAudiences: workspaceTokenAuthAPI

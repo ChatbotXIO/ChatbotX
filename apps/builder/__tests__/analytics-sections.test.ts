@@ -19,6 +19,7 @@ const {
   analyticsSectionOption,
   resolveActiveAnalyticsSection,
   sectionReadsSelectionOnServer,
+  sectionShowsSharedFilters,
   visibleAnalyticsSections,
 } = await import("@/features/analytics/lib/analytics-sections")
 const { resolveAnalyticsSections } = await import(
@@ -28,10 +29,10 @@ const { resolveAnalyticsSections } = await import(
 const ids = (sections: { id: string }[]) => sections.map((s) => s.id)
 
 describe("visibleAnalyticsSections", () => {
-  test("a workspace with no ads still lists Contacts, Conversations and Posts, in that order", () => {
+  test("a workspace with no ads still lists the sections available to every Analytics member", () => {
     expect(
       ids(visibleAnalyticsSections({ adsChannels: [], showGoogleAds: false })),
-    ).toEqual(["contacts", "conversations", "posts"])
+    ).toEqual(["contacts", "conversations", "posts", "conversions"])
   })
 
   test("lists the connected ads channels in registry order, then Google Ads", () => {
@@ -46,6 +47,7 @@ describe("visibleAnalyticsSections", () => {
       "contacts",
       "conversations",
       "posts",
+      "conversions",
       "ads-whatsapp",
       "ads-instagram",
       "ads-google",
@@ -72,6 +74,7 @@ describe("resolveActiveAnalyticsSection", () => {
   test.each([
     ["/space/ws-1/dashboard/contacts", "contacts"],
     ["/space/ws-1/dashboard/posts", "posts"],
+    ["/space/ws-1/dashboard/conversions", "conversions"],
     ["/space/ws-1/dashboard/ads/messenger", "ads-messenger"],
     ["/space/ws-1/dashboard/ads/google/", "ads-google"],
   ])("%s is the %s section", (pathname, id) => {
@@ -142,6 +145,7 @@ describe("resolveAnalyticsSections", () => {
       "contacts",
       "conversations",
       "posts",
+      "conversions",
       "ads-whatsapp",
       "ads-google",
     ])
@@ -153,7 +157,12 @@ describe("resolveAnalyticsSections", () => {
       permissions: { analytics: true, superAdmin: false },
     })
 
-    expect(ids(result)).toEqual(["contacts", "conversations", "posts"])
+    expect(ids(result)).toEqual([
+      "contacts",
+      "conversations",
+      "posts",
+      "conversions",
+    ])
   })
 })
 
@@ -173,5 +182,12 @@ describe("sectionReadsSelectionOnServer", () => {
         sectionReadsSelectionOnServer(section.id),
       ).map((section) => section.id),
     ).toEqual(["ads-whatsapp", "ads-messenger", "ads-instagram", "ads-google"])
+  })
+})
+
+describe("sectionShowsSharedFilters", () => {
+  test("Conversions uses its destination filter instead of the shared inbox filter", () => {
+    expect(sectionShowsSharedFilters("conversions")).toBe(false)
+    expect(sectionShowsSharedFilters("contacts")).toBe(true)
   })
 })

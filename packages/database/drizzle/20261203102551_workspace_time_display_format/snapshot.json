@@ -1,0 +1,80 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "15fe7505-4393-4caa-9aa7-f3bc2e045a6d",
+  "prevIds": [
+    "0ff23baa-a39c-437c-b152-d2ab91974d78",
+    "dd7216cd-b978-40e7-9303-14db8017e5c2",
+    "41234740-176c-483b-b834-3fa37450eb0d",
+    "3b43556e-3aca-4642-a930-f66885f95135"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "timeDisplayFormat"
+      ],
+      "writes": [
+        "s|enum|public.timeDisplayFormat",
+        "n|enum|public.timeDisplayFormat",
+        "e|enum|public.timeDisplayFormat",
+        "n|type|public.timeDisplayFormat"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Workspace",
+        "timeDisplayFormat"
+      ],
+      "writes": [
+        "s|col|public.Workspace.timeDisplayFormat",
+        "n|col|public.Workspace.timeDisplayFormat",
+        "e|col|public.Workspace.timeDisplayFormat"
+      ],
+      "reads": [
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|enum|public.timeDisplayFormat"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "timeDisplayFormat",
+        "values": [
+          "24-hour",
+          "12-hour"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Workspace",
+        "name": "timeDisplayFormat",
+        "type": "timeDisplayFormat",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'24-hour'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

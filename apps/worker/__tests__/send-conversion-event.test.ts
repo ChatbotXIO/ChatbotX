@@ -1,8 +1,27 @@
+import { metaCapiSweepErrors } from "@chatbotx.io/business/meta-conversions/failure-reason"
 import type { MetaCapiChannel } from "@chatbotx.io/utils/meta-capi"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+const classifyFake = vi.hoisted(
+  () =>
+    (error: unknown): "answered" | "notSent" | "unknown" | "local" => {
+      const name = error instanceof Error ? error.name : ""
+      if (name === "NoAnswer") {
+        return "unknown"
+      }
+      // An error that is not the provider client's own (a database error).
+      if (name === "Local") {
+        return "local"
+      }
+      return name === "NotSent" ? "notSent" : "answered"
+    },
+)
+
 const mocks = vi.hoisted(() => ({
   findWorkspaceEvent: vi.fn(),
+  claimForSending: vi.fn(),
+  markSendStarted: vi.fn(),
+  releaseClaim: vi.fn(),
   updateCapiStatus: vi.fn(),
   findWorkspaceIntegration: vi.fn(),
   ensureDatasetId: vi.fn(),
@@ -51,6 +70,10 @@ vi.mock("@chatbotx.io/business/error-log", () => ({
   logProviderError: (...args: unknown[]) => mocks.logProviderError(...args),
 }))
 
+vi.mock("@chatbotx.io/business/conversions/terminal-transition", () => ({
+  adsConversionTerminalTransition: mocks.updateCapiStatus,
+}))
+
 vi.mock("@chatbotx.io/business", async () => {
   const actual = await vi.importActual<typeof import("@chatbotx.io/business")>(
     "@chatbotx.io/business",
@@ -59,7 +82,9 @@ vi.mock("@chatbotx.io/business", async () => {
     ...actual,
     adsConversionService: {
       findWorkspaceEvent: mocks.findWorkspaceEvent,
-      updateCapiStatus: mocks.updateCapiStatus,
+      claimForSending: mocks.claimForSending,
+      markSendStarted: mocks.markSendStarted,
+      releaseClaim: mocks.releaseClaim,
     },
     integrationWhatsappService: {
       findWorkspaceIntegration: mocks.findWorkspaceIntegration,
@@ -95,11 +120,14 @@ vi.mock("@chatbotx.io/integration-meta-conversions", () => ({
     name.trim() ? `${name.trim()} Event Data` : "Event Data",
   ensureDataset: mocks.metaEnsureDataset,
   sendConversionEvent: mocks.metaSendConversionEvent,
+  // A transport failure (a bare Error origin) is the one with no answer from Meta.
+  classifySendFailure: (error: unknown) => classifyFake(error),
 }))
 
 vi.mock("@chatbotx.io/integration-whatsapp/api/conversions", () => ({
   ensureDataset: mocks.ensureDataset,
   sendConversionEvent: mocks.sendConversionEvent,
+  classifySendFailure: (error: unknown) => classifyFake(error),
 }))
 
 vi.mock("@chatbotx.io/integration-messenger", () => ({
@@ -172,6 +200,13 @@ describe("handleSendConversionEvent", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.findWorkspaceEvent.mockResolvedValue(pendingEvent)
+    // The claim returns the row the job just read, now `sending`.
+    mocks.claimForSending.mockImplementation(async () => {
+      const event = await mocks.findWorkspaceEvent()
+      return event && { ...event, capiStatus: "sending" }
+    })
+    mocks.markSendStarted.mockResolvedValue(true)
+    mocks.releaseClaim.mockResolvedValue({ id: "ace-1" })
     mocks.findWorkspaceIntegration.mockResolvedValue(integration)
     mocks.resolveCapiAccessToken.mockResolvedValue({
       accessToken: "token-1",
@@ -203,6 +238,7 @@ describe("handleSendConversionEvent", () => {
       provision: expect.any(Function),
     })
     expect(mocks.sendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "dataset-1",
       accessToken: "token-1",
       version: "v23.0",
@@ -223,7 +259,8 @@ describe("handleSendConversionEvent", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-1",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "sent",
       capiSentAt: expect.any(Date),
     })
@@ -310,7 +347,8 @@ describe("handleSendConversionEvent", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-1",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "sent",
       capiSentAt: expect.any(Date),
     })
@@ -325,7 +363,11 @@ describe("handleSendConversionEvent", () => {
     await handleSendConversionEvent(jobData)
 
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "ace-1", to: "failed" }),
+      expect.objectContaining({
+        id: "ace-1",
+        to: "failed",
+        capiError: metaCapiSweepErrors.notConnected,
+      }),
     )
     expect(mocks.resolveCapiAccessToken).not.toHaveBeenCalled()
     expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
@@ -339,7 +381,8 @@ describe("handleSendConversionEvent", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-1",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
     })
     expect(mocks.logProviderError).toHaveBeenCalledWith(
@@ -417,7 +460,7 @@ describe("handleSendConversionEvent", () => {
     )
   })
 
-  test("marks failed when dataset provisioning fails terminally", async () => {
+  test("marks failed when the provider refuses dataset provisioning", async () => {
     mocks.ensureDatasetId.mockRejectedValue(new Error("dataset forbidden"))
 
     await handleSendConversionEvent(jobData)
@@ -426,9 +469,39 @@ describe("handleSendConversionEvent", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-1",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
     })
+  })
+
+  test("gives the lease back and retries when our own code fails before the request", async () => {
+    const dbError = Object.assign(new Error("pool timeout"), { name: "Local" })
+    mocks.ensureDatasetId.mockRejectedValue(dbError)
+
+    await expect(handleSendConversionEvent(jobData)).rejects.toThrow(
+      "pool timeout",
+    )
+
+    expect(mocks.releaseClaim).toHaveBeenCalledOnce()
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+    expect(mocks.updateCapiStatus).not.toHaveBeenCalledWith(
+      expect.objectContaining({ to: "failed" }),
+    )
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
+  })
+
+  test("hands the event back to pending, not failed, when our own code fails before the request on the last attempt", async () => {
+    const dbError = Object.assign(new Error("pool timeout"), { name: "Local" })
+    mocks.ensureDatasetId.mockRejectedValue(dbError)
+
+    await handleSendConversionEvent(jobData, true)
+
+    expect(mocks.releaseClaim).toHaveBeenCalledOnce()
+    expect(mocks.updateCapiStatus).not.toHaveBeenCalledWith(
+      expect.objectContaining({ to: "failed" }),
+    )
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
   })
 
   test("rethrows retryable dataset provisioning errors for retry", async () => {
@@ -699,7 +772,8 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "skipped_no_scope",
     })
     expect(mocks.metaSendConversionEvent).not.toHaveBeenCalled()
@@ -721,6 +795,7 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
       where: { id: "ci-1" },
     })
     expect(mocks.metaSendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "meta-dataset-1",
       accessToken: "manual-token-1",
       event: {
@@ -741,7 +816,8 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "sent",
       capiSentAt: expect.any(Date),
     })
@@ -765,6 +841,7 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
       workspaceId: "ws-1",
     })
     expect(mocks.metaSendConversionEvent).toHaveBeenCalledWith({
+      timeoutMs: 60_000,
       datasetId: "meta-dataset-1",
       accessToken: "manual-token-1",
       event: {
@@ -796,7 +873,8 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
     })
     // Unlike the WhatsApp branch, this one validated the contact inbox
@@ -830,8 +908,10 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
+      capiError: metaCapiSweepErrors.noClickId,
     })
   })
 
@@ -848,8 +928,10 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
+      capiError: metaCapiSweepErrors.noClickId,
     })
   })
 
@@ -868,8 +950,10 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
+      capiError: metaCapiSweepErrors.notConnected,
     })
   })
 
@@ -886,8 +970,10 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
+      capiError: metaCapiSweepErrors.notConnected,
     })
   })
 
@@ -911,8 +997,10 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
+      capiError: metaCapiSweepErrors.noClickId,
     })
   })
 
@@ -935,8 +1023,345 @@ describe("handleSendConversionEvent — messenger/instagram (Phase 3)", () => {
     expect(mocks.updateCapiStatus).toHaveBeenCalledWith({
       id: "ace-2",
       workspaceId: "ws-1",
-      from: "pending",
+      from: "sending",
+      claimToken: expect.any(String),
       to: "failed",
+      capiError: metaCapiSweepErrors.noClickId,
     })
+  })
+})
+
+describe("handleSendConversionEvent — the send lease", () => {
+  const jobData = { adsConversionEventId: "ace-1", workspaceId: "ws-1" }
+
+  const messengerEvent = {
+    id: "ace-2",
+    workspaceId: "ws-1",
+    channel: "messenger" as const,
+    integrationMessengerId: "im-1",
+    integrationInstagramId: null,
+    eventType: "lead" as const,
+    occurredAt: new Date("2026-08-10T10:00:00.000Z"),
+    sourceEventId: "source-2",
+    contactInboxId: "ci-1",
+    currency: null,
+    value: null,
+    capiStatus: "pending" as const,
+  }
+
+  /** The error of a request that got no HTTP answer, as both providers' `isOutcomeUnknownError` read it. */
+  const noAnswer = () =>
+    Object.assign(new Error("Request timed out"), {
+      name: "NoAnswer",
+      retryable: true,
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.findWorkspaceEvent.mockResolvedValue(pendingEvent)
+    mocks.claimForSending.mockImplementation(async () => {
+      const event = await mocks.findWorkspaceEvent()
+      return event && { ...event, capiStatus: "sending" }
+    })
+    mocks.markSendStarted.mockResolvedValue(true)
+    mocks.releaseClaim.mockResolvedValue({ id: "ace-1" })
+    mocks.findWorkspaceIntegration.mockResolvedValue(integration)
+    mocks.findMessengerIntegration.mockResolvedValue({
+      id: "im-1",
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+      pageId: "page-1",
+      hasCapiScope: true,
+      datasetId: "meta-dataset-1",
+    })
+    mocks.findContactInbox.mockResolvedValue({
+      id: "ci-1",
+      sourceId: "psid-1",
+      contactId: "contact-1",
+      inboxId: "inbox-1",
+    })
+    mocks.findContactByIdForWorkspace.mockResolvedValue({
+      id: "contact-1",
+      workspaceId: "ws-1",
+    })
+    mocks.resolveCapiAccessToken.mockResolvedValue({
+      accessToken: "token-1",
+      source: "oauth",
+    })
+    mocks.resolveCapiScopeState.mockResolvedValue({
+      hasCapiScope: true,
+      capiScopeCheckedAt: null,
+    })
+    mocks.ensureDatasetId.mockResolvedValue("dataset-1")
+    mocks.metaEnsureDatasetId.mockResolvedValue("meta-dataset-1")
+    mocks.refreshCapiScopeCache.mockImplementation(
+      async (_channel: string, integration: object) => integration,
+    )
+    mocks.sendConversionEvent.mockResolvedValue(undefined)
+    mocks.metaSendConversionEvent.mockResolvedValue(undefined)
+    mocks.updateCapiStatus.mockResolvedValue({ id: "ace-1" })
+    mocks.findWorkspaceById.mockResolvedValue({
+      id: "ws-1",
+      capiLimitedDataUse: false,
+    })
+  })
+
+  test("takes the lease once and every write of the send carries its token", async () => {
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.claimForSending).toHaveBeenCalledTimes(1)
+    const lease = mocks.claimForSending.mock.calls[0]?.[0]
+    expect(lease).toEqual({
+      id: "ace-1",
+      workspaceId: "ws-1",
+      claimToken: expect.any(String),
+    })
+    expect(mocks.markSendStarted).toHaveBeenCalledWith(lease)
+    expect(mocks.updateCapiStatus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "sending",
+        claimToken: lease.claimToken,
+        to: "sent",
+      }),
+    )
+  })
+
+  test("a duplicate delivery whose claim another job won sends nothing and writes nothing", async () => {
+    mocks.claimForSending.mockResolvedValue(null)
+
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+    expect(mocks.metaSendConversionEvent).not.toHaveBeenCalled()
+    expect(mocks.updateCapiStatus).not.toHaveBeenCalled()
+    expect(mocks.markSendStarted).not.toHaveBeenCalled()
+  })
+
+  test("two deliveries racing for one pending event send it once: only the claim winner reaches the provider", async () => {
+    let claimed = false
+    mocks.claimForSending.mockImplementation(() => {
+      if (claimed) {
+        return Promise.resolve(null)
+      }
+      claimed = true
+      return Promise.resolve({ ...pendingEvent, capiStatus: "sending" })
+    })
+
+    await Promise.all([
+      handleSendConversionEvent(jobData),
+      handleSendConversionEvent(jobData),
+    ])
+
+    expect(mocks.sendConversionEvent).toHaveBeenCalledTimes(1)
+    expect(mocks.updateCapiStatus).toHaveBeenCalledTimes(1)
+  })
+
+  test("an event that is already being sent or ended is never claimed", async () => {
+    mocks.findWorkspaceEvent.mockResolvedValue({
+      ...pendingEvent,
+      capiStatus: "sending",
+    })
+
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.claimForSending).not.toHaveBeenCalled()
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+  })
+
+  test("a lease lost between the claim and the request (the stale sweep got there first) sends nothing", async () => {
+    mocks.markSendStarted.mockResolvedValue(false)
+
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.sendConversionEvent).not.toHaveBeenCalled()
+    expect(mocks.updateCapiStatus).not.toHaveBeenCalled()
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+  })
+
+  test("stamps the request start before the request", async () => {
+    const order: string[] = []
+    mocks.markSendStarted.mockImplementation(() => {
+      order.push("stamp")
+      return Promise.resolve(true)
+    })
+    mocks.sendConversionEvent.mockImplementation(() => {
+      order.push("send")
+      return Promise.resolve()
+    })
+
+    await handleSendConversionEvent(jobData)
+
+    expect(order).toEqual(["stamp", "send"])
+  })
+
+  test.each([
+    ["WhatsApp", pendingEvent, () => mocks.sendConversionEvent],
+    ["Messenger", messengerEvent, () => mocks.metaSendConversionEvent],
+  ])("%s: a request that got no answer ends outcomeUnknown and is never retried", async (_label, event, provider) => {
+    mocks.findWorkspaceEvent.mockResolvedValue(event)
+    provider().mockRejectedValue(noAnswer())
+
+    await expect(handleSendConversionEvent(jobData)).resolves.toBeUndefined()
+
+    expect(mocks.updateCapiStatus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "sending",
+        to: "failed",
+        capiError: "capi:outcomeUnknown",
+      }),
+    )
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+    expect(provider()).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    ["WhatsApp", pendingEvent, () => mocks.sendConversionEvent],
+    ["Messenger", messengerEvent, () => mocks.metaSendConversionEvent],
+  ])("%s: a retryable error Meta answered gives the lease back for the job's retry", async (_label, event, provider) => {
+    mocks.findWorkspaceEvent.mockResolvedValue(event)
+    provider().mockRejectedValue(
+      Object.assign(new Error("busy"), { retryable: true }),
+    )
+
+    await expect(handleSendConversionEvent(jobData)).rejects.toThrow("busy")
+
+    // Once: the failure handler gave the lease back, the outer catch does not repeat it.
+    expect(mocks.releaseClaim).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: event.id, claimToken: expect.any(String) }),
+    )
+    expect(mocks.updateCapiStatus).not.toHaveBeenCalled()
+  })
+
+  test("a refusal ends the event failed under the lease, without a marker", async () => {
+    mocks.sendConversionEvent.mockRejectedValue(new Error("invalid token"))
+
+    await handleSendConversionEvent(jobData)
+
+    const call = mocks.updateCapiStatus.mock.calls[0]?.[0]
+    expect(call).toMatchObject({ from: "sending", to: "failed" })
+    expect(call).not.toHaveProperty("capiError", expect.any(String))
+    expect(mocks.logProviderError).toHaveBeenCalledTimes(1)
+  })
+
+  test("a failure before the request started gives the lease back only if no request had started, and rethrows", async () => {
+    mocks.findWorkspaceById.mockRejectedValue(
+      new Error("workspace read failed"),
+    )
+
+    await expect(handleSendConversionEvent(jobData)).rejects.toThrow(
+      "workspace read failed",
+    )
+
+    expect(mocks.releaseClaim).toHaveBeenCalledWith(
+      expect.objectContaining({
+        claimToken: expect.any(String),
+        onlyUnstarted: true,
+      }),
+    )
+  })
+
+  test("an event whose WhatsApp integration is gone ends failed, as a Messenger one does, instead of being redriven forever", async () => {
+    mocks.findWorkspaceIntegration.mockResolvedValue(null)
+
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.updateCapiStatus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "sending",
+        to: "failed",
+        capiError: metaCapiSweepErrors.notConnected,
+      }),
+    )
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+  })
+
+  test("a lease lost before the failure is recorded writes no Error Log", async () => {
+    mocks.sendConversionEvent.mockRejectedValue(new Error("invalid token"))
+    mocks.updateCapiStatus.mockResolvedValue(null)
+
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.logProviderError).not.toHaveBeenCalled()
+  })
+
+  test("a lease lost before the send is recorded is logged, never rewritten", async () => {
+    mocks.updateCapiStatus.mockResolvedValue(null)
+
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.sendConversionEvent).toHaveBeenCalledTimes(1)
+    expect(mocks.updateCapiStatus).toHaveBeenCalledTimes(1)
+  })
+
+  test("a failure while connecting is retried even though the request would have been the first: the lease goes back", async () => {
+    mocks.sendConversionEvent.mockRejectedValue(
+      Object.assign(new Error("refused"), { name: "NotSent" }),
+    )
+
+    await expect(handleSendConversionEvent(jobData)).rejects.toThrow("refused")
+
+    expect(mocks.releaseClaim).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: "ace-1" }),
+    )
+    expect(mocks.updateCapiStatus).not.toHaveBeenCalled()
+  })
+
+  test("a failure before any request was sent on the last attempt hands the lease back to pending for the redrive; it does not end failed", async () => {
+    mocks.sendConversionEvent.mockRejectedValue(
+      Object.assign(new Error("refused"), { name: "NotSent" }),
+    )
+
+    await expect(
+      handleSendConversionEvent(jobData, true),
+    ).resolves.toBeUndefined()
+
+    expect(mocks.releaseClaim).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "ace-1" }),
+    )
+    expect(mocks.updateCapiStatus).not.toHaveBeenCalled()
+  })
+
+  test("on the last attempt a retryable failure ends the event failed instead of leasing it for a retry that never comes", async () => {
+    mocks.sendConversionEvent.mockRejectedValue(
+      Object.assign(new Error("busy"), { retryable: true }),
+    )
+
+    await handleSendConversionEvent(jobData, true)
+
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+    expect(mocks.updateCapiStatus).toHaveBeenCalledWith(
+      expect.objectContaining({ from: "sending", to: "failed" }),
+    )
+  })
+
+  test("the request is bounded by the queued deadline", async () => {
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.sendConversionEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ timeoutMs: 60_000 }),
+    )
+  })
+
+  test("a database error recording a send Meta accepted is retried inline and the provider is called once", async () => {
+    mocks.updateCapiStatus
+      .mockRejectedValueOnce(new Error("db blip"))
+      .mockResolvedValue({ id: "ace-1" })
+
+    await handleSendConversionEvent(jobData)
+
+    expect(mocks.sendConversionEvent).toHaveBeenCalledTimes(1)
+    expect(mocks.updateCapiStatus).toHaveBeenCalledTimes(2)
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+  })
+
+  test("when every attempt to record the send fails the error propagates and the lease is left to the sweep (never released: the request started)", async () => {
+    mocks.updateCapiStatus.mockRejectedValue(new Error("db down"))
+
+    await expect(handleSendConversionEvent(jobData)).rejects.toThrow("db down")
+
+    expect(mocks.sendConversionEvent).toHaveBeenCalledTimes(1)
+    expect(mocks.releaseClaim).toHaveBeenCalledWith(
+      expect.objectContaining({ onlyUnstarted: true }),
+    )
   })
 })

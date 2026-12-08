@@ -29,6 +29,8 @@ import {
 } from "@chatbotx.io/ui/components/ui/dropdown-menu"
 import { CALL_CAPABLE_CHANNELS } from "@chatbotx.io/utils/channel"
 import {
+  DATE_FORMAT,
+  type DatetimeDisplayFormatter,
   formatCustomFieldValueInTimeZone,
   isTemporalCustomFieldType,
   resolveTemporalCustomFieldFormValue,
@@ -59,6 +61,7 @@ import type { ContactInboxResource } from "../contact-inboxes/schema/resource"
 import { ContactCustomFieldManage } from "../custom-fields/contact-custom-field-manage"
 import { formatCustomFieldDisplayValue } from "../custom-fields/lib/format-custom-field-display-value"
 import { customFieldIconsMap } from "../custom-fields/provider/custom-field-hook"
+import { useTimeDisplayFormat } from "../workspaces/provider/workspace-display-settings-provider"
 import { MessagingWindowRow } from "./components/messaging-window-row"
 import { EditContactField } from "./edit-contact-field"
 import { resolveSourceIdentity } from "./lib/channel-identity"
@@ -353,6 +356,18 @@ export const ContactDetail = ({
   const { conversations, updateContact } = useChatStore((state) => state)
   const avatarUrl = useAvatarUrl(contact)
   const [timezone, setTimezone] = useState("UTC")
+  const { formatClock } = useTimeDisplayFormat()
+  // Date part as stored (`yyyy-MM-dd`), time part in the workspace clock
+  // format, both in the field's timezone.
+  const formatDatetime = useCallback<DatetimeDisplayFormatter>(
+    (instant, fieldTimezone) =>
+      formatClock(instant, {
+        datePattern: DATE_FORMAT,
+        withSeconds: true,
+        timeZone: fieldTimezone,
+      }),
+    [formatClock],
+  )
 
   // The contact panel's call control: every contactInbox of this conversation's
   // contact on a channel that can carry calls, in list order. 0 → no control; 1
@@ -454,10 +469,16 @@ export const ContactDetail = ({
       case "timezone":
         return formatTimezoneLabel(value)
       default:
-        return formatCustomFieldDisplayValue(type, value, timezone, {
-          false: t("fields.boolean.false"),
-          true: t("fields.boolean.true"),
-        })
+        return formatCustomFieldDisplayValue(
+          type,
+          value,
+          timezone,
+          {
+            false: t("fields.boolean.false"),
+            true: t("fields.boolean.true"),
+          },
+          formatDatetime,
+        )
     }
   }
 
@@ -486,7 +507,12 @@ export const ContactDetail = ({
               ...field,
               formValue: value,
               value: isTemporalCustomFieldType(field.type)
-                ? formatCustomFieldValueInTimeZone(field.type, value, timezone)
+                ? formatCustomFieldValueInTimeZone(
+                    field.type,
+                    value,
+                    timezone,
+                    formatDatetime,
+                  )
                 : getContactFieldDisplayValue(fieldKey, value, field.type),
             }
           : field,
@@ -646,6 +672,7 @@ export const ContactDetail = ({
                 false: t("fields.boolean.false"),
                 true: t("fields.boolean.true"),
               },
+              formatDatetime,
             ),
             formValue: isTemporalCustomFieldType(type)
               ? resolveTemporalCustomFieldFormValue(
@@ -672,6 +699,7 @@ export const ContactDetail = ({
     genderOptions,
     languageOptions,
     timezone,
+    formatDatetime,
     t,
     formatNumber,
   ])

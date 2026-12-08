@@ -1,4 +1,9 @@
 import { createId, zodBigintAsString } from "@chatbotx.io/utils"
+import { valueShapeOf } from "@chatbotx.io/utils/contact-filter-value-format"
+import {
+  exactMatchValueIssue,
+  getExactMatchField,
+} from "@chatbotx.io/utils/contact-identifier"
 import { z } from "zod"
 import { stepTypes } from "./step-action"
 
@@ -58,6 +63,26 @@ export const conditionFilterConditionSchema = z
      */
     botFieldType: z.string().optional(),
     valueType: z.string().optional(),
+  })
+  // A flow published through the public API skips the editor schema, so the
+  // id conditions' list limits are enforced here with the same shared rule.
+  .superRefine((condition, ctx) => {
+    const exact = getExactMatchField(condition.field)
+    const shape =
+      exact && valueShapeOf(exact.operatorShapes, condition.operator)
+    // No shape: an operator the field never takes (matches nobody at run time);
+    // "none": a valueless operator.
+    if (!(exact && shape) || shape === "none") {
+      return
+    }
+    const message = exactMatchValueIssue(condition.field, exact, {
+      operator: condition.operator,
+      value: condition.value,
+      allowPlaceholders: true,
+    })
+    if (message) {
+      ctx.addIssue({ code: "custom", message, path: ["value"] })
+    }
   })
   // Stored conditions keep only the keys above, so a pipeline condition would
   // lose its attribute and pipeline and never match. Fail loudly instead.

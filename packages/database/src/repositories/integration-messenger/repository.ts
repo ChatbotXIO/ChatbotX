@@ -1,8 +1,14 @@
 import type { EncryptedData } from "@chatbotx.io/encryption"
 import { and, type DatabaseClient, db, eq, gt, isNull, sql } from "../../client"
-import { inboxStatuses } from "../../partials"
+import { inboxStatuses, type MetaCapiConnectionMethod } from "../../partials"
 import { inboxModel, integrationMessengerModel } from "../../schema"
 import type { IntegrationMessengerModel } from "../../types"
+import { metaCapiDestinationRepository } from "../meta-capi-destination"
+import {
+  capiConnectValues,
+  capiDisconnectValues,
+  capiReconnectedValues,
+} from "../meta-capi-destination/setup-values"
 
 type WorkspaceIntegrationRef = {
   id: string
@@ -26,10 +32,6 @@ type UpdateDatasetIdIfNullInput = WorkspaceIntegrationRef & {
 
 type UpdateCapiTestEventCodeInput = WorkspaceIntegrationRef & {
   capiTestEventCode: string | null
-}
-
-type UpdateCapiAccessTokenInput = WorkspaceIntegrationRef & {
-  capiAccessToken: EncryptedData
 }
 
 const workspaceIntegrationFilter = (input: WorkspaceIntegrationRef) =>
@@ -200,53 +202,51 @@ export const integrationMessengerRepository = {
     return row ?? null
   },
 
-  async updateCapiAccessToken(
-    input: UpdateCapiAccessTokenInput,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationMessengerModel | null> {
-    const [row] = await tx
-      .update(integrationMessengerModel)
-      .set({ capiAccessToken: input.capiAccessToken })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  },
-
   async connectCustomCapi(
     input: WorkspaceIntegrationRef & {
       datasetId: string
       capiAccessToken: EncryptedData
+      /** The member who connected it; null for a token caller. */
+      capiSettingsUpdatedById: string | null
+      capiConnectionMethod: MetaCapiConnectionMethod
     },
     tx: DatabaseClient = db,
   ): Promise<IntegrationMessengerModel | null> {
     const [row] = await tx
       .update(integrationMessengerModel)
-      .set({
-        datasetId: input.datasetId,
-        capiAccessToken: input.capiAccessToken,
-        capiDisconnectedAt: null,
-      })
+      .set(capiConnectValues(input))
       .where(workspaceIntegrationFilter(input))
       .returning()
 
     return row ?? null
   },
 
+  /**
+   * Takes the destination's exclusive advisory lock first (see
+   * `metaCapiDestinationRepository.lockForCreate`), so the UPDATE waits for
+   * every event insert in flight and none starts between it and its commit.
+   */
   async setCapiDisconnectedAt(
     input: WorkspaceIntegrationRef & { capiDisconnectedAt: Date },
-    tx: DatabaseClient = db,
+    client: DatabaseClient = db,
   ): Promise<IntegrationMessengerModel | null> {
-    const [row] = await tx
-      .update(integrationMessengerModel)
-      .set({
-        capiDisconnectedAt: input.capiDisconnectedAt,
-        capiAccessToken: null,
-      })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
+    return await client.transaction(async (tx) => {
+      await metaCapiDestinationRepository.lockExclusive(
+        {
+          channel: "messenger",
+          workspaceId: input.workspaceId,
+          integrationId: input.id,
+        },
+        tx,
+      )
+      const [row] = await tx
+        .update(integrationMessengerModel)
+        .set(capiDisconnectValues(input.capiDisconnectedAt))
+        .where(workspaceIntegrationFilter(input))
+        .returning()
 
-    return row ?? null
+      return row ?? null
+    })
   },
 
   async clearCapiDisconnectedAt(
@@ -255,20 +255,7 @@ export const integrationMessengerRepository = {
   ): Promise<IntegrationMessengerModel | null> {
     const [row] = await tx
       .update(integrationMessengerModel)
-      .set({ capiDisconnectedAt: null })
-      .where(workspaceIntegrationFilter(input))
-      .returning()
-
-    return row ?? null
-  },
-
-  async clearCapiAccessToken(
-    input: WorkspaceIntegrationRef,
-    tx: DatabaseClient = db,
-  ): Promise<IntegrationMessengerModel | null> {
-    const [row] = await tx
-      .update(integrationMessengerModel)
-      .set({ capiAccessToken: null })
+      .set(capiReconnectedValues)
       .where(workspaceIntegrationFilter(input))
       .returning()
 

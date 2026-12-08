@@ -1,4 +1,5 @@
 import {
+  CHANNEL_FLOW_POLICIES,
   CHANNEL_POLICY_VERSION,
   extractTemplateParams,
   type FlowAuthoringContext,
@@ -6,6 +7,7 @@ import {
   getChannelFlowPolicy,
   stepSupport,
   type TemplateComponent,
+  type TextFormattingSupport,
   waitStepDelayUnits,
 } from "@chatbotx.io/flow-config"
 import { type ChannelType, channelTypes } from "@chatbotx.io/utils/channel"
@@ -26,6 +28,7 @@ import type {
   CapabilitiesNamedEntity,
   CapabilitiesResponse,
   CapabilitiesTemplate,
+  CapabilitiesTextFormatting,
 } from "./schema"
 
 export type {
@@ -235,11 +238,27 @@ async function listAllFlows(
   return data.map((flow) => ({ id: flow.id, name: flow.name }))
 }
 
+const projectTextFormatting = (
+  support: TextFormattingSupport | null,
+): CapabilitiesTextFormatting =>
+  support && {
+    delivery: support.delivery,
+    styles: [...support.styles],
+    removedStyles: [...support.removedStyles],
+    nestsStyles: support.nestsStyles,
+  }
+
 const FLOW_SPEC_CAPABILITIES = {
   stepTypes: flowSpecStepTypes,
   waitUnits: [...waitStepDelayUnits.options],
   channels: [...channelTypes.options],
   policyVersion: CHANNEL_POLICY_VERSION,
+  textFormattingByChannel: Object.fromEntries(
+    channelTypes.options.map((channel) => [
+      channel,
+      projectTextFormatting(CHANNEL_FLOW_POLICIES[channel].textFormatting),
+    ]),
+  ) as Record<ChannelType, CapabilitiesTextFormatting>,
 } satisfies Omit<CapabilitiesFlowSpec, "selectedChannelPolicy">
 
 const getFlowSpecCapabilities = (
@@ -270,7 +289,9 @@ const getFlowSpecCapabilities = (
             default: policy.buttonStyles.default,
           }
         : null,
+      textFormatting: projectTextFormatting(policy.textFormatting),
       limits: policy.limits,
+      mediaNotes: [...policy.mediaNotes],
       ...(policy.productMessages
         ? { productMessages: policy.productMessages }
         : {}),

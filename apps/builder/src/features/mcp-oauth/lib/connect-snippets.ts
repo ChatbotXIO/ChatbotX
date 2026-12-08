@@ -22,14 +22,11 @@ export const buildMcpConnectSnippets = ({
   mcpUrl,
 }: McpConnectSnippetInput): McpConnectSnippets => {
   // No workspace id: the user picks the workspace on the OAuth consent
-  // screen, so one URL serves every account (marketplace installs included).
+  // screen, so one URL serves every account. Every client set up by hand gets
+  // the default endpoint, the only one that reaches the full tool catalog; the
+  // `/openai` and `/claude` profiles belong to the directory plugins.
   const streamableUrl = `${mcpUrl}/messages`
   const sseUrl = `${mcpUrl}/sse`
-  // ChatGPT/Codex use the separate OpenAI profile (own OAuth audience), not
-  // the default endpoints.
-  const openAiUrl = `${mcpUrl}/openai`
-  // claude.ai custom connectors (web, desktop, mobile) use the Claude profile.
-  const claudeAiUrl = `${mcpUrl}/claude`
   const httpConfig = JSON.stringify(
     {
       mcpServers: {
@@ -46,11 +43,11 @@ export const buildMcpConnectSnippets = ({
   return {
     streamableUrl,
     sseUrl,
-    claudeAi: claudeAiUrl,
+    claudeAi: streamableUrl,
     claudeCode: `claude mcp add mcp -t http -s user "${streamableUrl}"`,
     claudeDesktop: httpConfig,
     cursor: httpConfig,
-    chatgpt: openAiUrl,
+    chatgpt: streamableUrl,
     openclawInstall: "openclaw plugins install clawhub:@chatbotx/chatbotx",
     openclawLogin: "openclaw mcp login chatbotx",
     // Hermes Agent: ~/.hermes/config.yaml; `auth: oauth` runs the browser flow.

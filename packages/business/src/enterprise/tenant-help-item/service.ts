@@ -10,7 +10,8 @@ type HelpItemData = {
   position?: number
 }
 
-const cacheTag = (tenantId: string) => `tenant-help:${tenantId}`
+export const tenantHelpCacheTag = (tenantId: string) =>
+  `tenant-help:${tenantId}`
 
 export const tenantHelpItemService = {
   listByTenant(tenantId: string) {
@@ -21,7 +22,7 @@ export const tenantHelpItemService = {
           where: { tenantId },
           orderBy: (table) => [asc(table.position), asc(table.id)],
         }),
-      { tags: [cacheTag(tenantId)] },
+      { tags: [tenantHelpCacheTag(tenantId)] },
     )
   },
 
@@ -30,7 +31,7 @@ export const tenantHelpItemService = {
       .insert(tenantHelpItemModel)
       .values({ tenantId, ...data })
       .returning()
-    await invalidateCacheByTags([cacheTag(tenantId)])
+    await invalidateCacheByTags([tenantHelpCacheTag(tenantId)])
     return created
   },
 
@@ -48,7 +49,7 @@ export const tenantHelpItemService = {
     if (!updated) {
       throw notFoundException("Help item not found")
     }
-    await invalidateCacheByTags([cacheTag(tenantId)])
+    await invalidateCacheByTags([tenantHelpCacheTag(tenantId)])
     return updated
   },
 
@@ -65,6 +66,6 @@ export const tenantHelpItemService = {
     if (!deleted) {
       throw notFoundException("Help item not found")
     }
-    await invalidateCacheByTags([cacheTag(tenantId)])
+    await invalidateCacheByTags([tenantHelpCacheTag(tenantId)])
   },
 }

@@ -52,4 +52,7 @@ export const sendTextValidator = {
   [channelTypes.enum.zalo]: sendTextStepSchema.superRefine(
     refineSendTextLengthForChannel(channelTypes.enum.zalo),
   ),
+  [channelTypes.enum.zaloPersonal]: sendTextStepSchema.superRefine(
+    refineSendTextLengthForChannel(channelTypes.enum.zaloPersonal),
+  ),
 } satisfies ChannelValidatorMap

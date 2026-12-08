@@ -58,6 +58,12 @@ export const channelPostManagementCursor = z.object({
 })
 
 export const channelPostManagementItem = z.object({
+  authorAvatar: z
+    .string()
+    .nullable()
+    .describe(
+      "Picture URL of the creator (`authorExternalId`): a stored copy, or a signed link that fetches it on first view. Null when the post has no creator or the creator has no picture.",
+    ),
   authorExternalId: z.string().nullable(),
   authorName: z.string().nullable(),
   caption: z.string().nullable(),

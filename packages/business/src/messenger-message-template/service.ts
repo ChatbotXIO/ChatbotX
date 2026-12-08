@@ -91,6 +91,27 @@ class MessengerMessageTemplateService extends BaseService {
     })
   }
 
+  /** Labels (`name (language)`) for templates of the workspace by id; an id that is gone is absent. */
+  async listLabelsByIds(props: {
+    workspaceId: string
+    ids: string[]
+  }): Promise<{ id: string; name: string }[]> {
+    if (props.ids.length === 0) {
+      return []
+    }
+    const rows = await db.query.messengerMessageTemplateModel.findMany({
+      where: {
+        id: { in: props.ids },
+        integrationMessenger: { workspaceId: props.workspaceId },
+      },
+      columns: { id: true, name: true, language: true },
+    })
+    return rows.map((row) => ({
+      id: row.id,
+      name: `${row.name} (${row.language})`,
+    }))
+  }
+
   async listPaginated(props: {
     tx?: DatabaseClient
     where: MessengerMessageTemplateListWhere

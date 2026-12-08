@@ -16,27 +16,50 @@ import { useMutation } from "@tanstack/react-query"
 import { Loader2Icon, TriangleAlertIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { type FormEvent, useEffect, useRef, useState } from "react"
-import { AdminOnly } from "@/components/admin-only"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { MessageBubble } from "@/features/messages/components/message-bubble"
 import { orpc } from "@/lib/orpc/query"
 import { useMetaBusinessAgentErrorMessage } from "../lib/error-message"
+import type { ReplyTiming } from "../lib/match-test-turns"
+import { noReplyCopy } from "../lib/no-reply-reasons"
 import {
   MAX_TEST_MESSAGE_LENGTH,
   type TestReplyResource,
 } from "../schema/test-message"
+import { TestSteps } from "./test-steps"
+import { TestUiComponentPreview } from "./test-ui-component-preview"
+
+/** The card the panel scrolls to when the checklist points at the test chat. */
+export const TEST_CHAT_ID = "mba-test-chat"
 
 type AgentTestChatProps = {
   workspaceId: string
   inboxId: string
   canManage: boolean
   onAddBusinessInfo: () => void
+  /** Opens the FAQs: the next step when the agent had no answer. */
+  onAddFaq: () => void
+  /** Called after each successful test reply. */
+  onReplyReceived: () => void
 }
 
-type ChatMessage = {
+type CustomerChatMessage = {
   id: number
-  from: "agent" | "customer"
+  from: "customer"
   text: string
 }
+
+type AgentChatMessage = {
+  id: number
+  from: "agent"
+  text: string
+  /** Client times (ms) the message was sent and its reply arrived: test turns are matched to replies by time. */
+  sentAtMs: number
+  receivedAtMs: number
+  reply: TestReplyResource
+}
+
+type ChatMessage = CustomerChatMessage | AgentChatMessage
 
 const STARTER_KEYS = [
   "metaBusinessAgent.testChat.starterHours",
@@ -66,11 +89,114 @@ const TypingDots = () => (
   </MessageBubble>
 )
 
+type AgentReplyProps = {
+  message: AgentChatMessage
+  workspaceId: string
+  inboxId: string
+  canManage: boolean
+  isLatestReply: boolean
+  replies: readonly ReplyTiming[]
+  onStartNewChat: () => void
+  onAddFaq: () => void
+}
+
+/** What to do when the agent had no answer: teach it one. */
+function AddFaqHint({ onAddFaq }: { onAddFaq: () => void }) {
+  const t = useTranslations()
+  return (
+    <>
+      {t("metaBusinessAgent.testChat.addFaqHint")}{" "}
+      <Button
+        className="h-auto p-0"
+        onClick={onAddFaq}
+        type="button"
+        variant="link"
+      >
+        {t("metaBusinessAgent.actions.addFaqs")}
+      </Button>
+    </>
+  )
+}
+
+function AgentReply({
+  message,
+  workspaceId,
+  inboxId,
+  canManage,
+  isLatestReply,
+  replies,
+  onStartNewChat,
+  onAddFaq,
+}: AgentReplyProps) {
+  const t = useTranslations()
+  const { reply } = message
+  const noReply = reply.noReplyReason ? noReplyCopy(reply.noReplyReason) : null
+  return (
+    <div className="flex flex-col gap-2">
+      {message.text ? (
+        <MessageBubble variant="left">
+          <div className={AGENT_SURFACE}>
+            <p className="whitespace-pre-line text-sm">{message.text}</p>
+          </div>
+        </MessageBubble>
+      ) : null}
+      {reply.uiComponents.map((component, index) => (
+        <TestUiComponentPreview
+          component={component}
+          // biome-ignore lint/suspicious/noArrayIndexKey: static list of one reply
+          key={index}
+        />
+      ))}
+      {reply.productVariantIds.length > 0 ? (
+        <ul className="text-muted-foreground text-xs">
+          {reply.productVariantIds.map((variantId) => (
+            <li key={variantId}>
+              {t("metaBusinessAgent.testChat.components.product")}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {noReply ? (
+        <p className="text-muted-foreground text-sm">
+          <span className="font-medium">
+            {t("metaBusinessAgent.testChat.noReplyReasons.title")}
+          </span>{" "}
+          {t(noReply.messageKey)}{" "}
+          {noReply.canStartNewChat ? (
+            <Button
+              className="h-auto p-0"
+              onClick={onStartNewChat}
+              type="button"
+              variant="link"
+            >
+              {t("metaBusinessAgent.testChat.noReplyReasons.startNewChat")}
+            </Button>
+          ) : (
+            <AddFaqHint onAddFaq={onAddFaq} />
+          )}
+        </p>
+      ) : null}
+      {canManage ? (
+        <TestSteps
+          conversationId={reply.conversationId}
+          inboxId={inboxId}
+          isLatestReply={isLatestReply}
+          replies={replies}
+          replyId={message.id}
+          workspaceId={workspaceId}
+        />
+      ) : null}
+    </div>
+  )
+}
+
 export function AgentTestChat({
   workspaceId,
   inboxId,
   canManage,
   onAddBusinessInfo,
+  onAddFaq,
+  onReplyReceived,
 }: AgentTestChatProps) {
   const t = useTranslations()
   const errorMessage = useMetaBusinessAgentErrorMessage()
@@ -79,20 +205,29 @@ export function AgentTestChat({
   const [lastReply, setLastReply] = useState<TestReplyResource | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState("")
+  const [isConfirmingNewChat, setIsConfirmingNewChat] = useState(false)
   const nextId = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
+  // One message is in flight at a time: its send time is the start of its turn window.
+  const sentAtMs = useRef(Date.now())
 
   const send = useMutation(
     orpc.metaBusinessAgentAPIs.sendTestMessage.mutationOptions({
       onSuccess: (reply) => {
         setConversationId(reply.conversationId)
         setLastReply(reply)
-        if (reply.reply) {
-          setMessages((previous) => [
-            ...previous,
-            { id: nextId.current++, from: "agent", text: reply.reply },
-          ])
-        }
+        setMessages((previous) => [
+          ...previous,
+          {
+            id: nextId.current++,
+            from: "agent",
+            text: reply.reply,
+            sentAtMs: sentAtMs.current,
+            receivedAtMs: Date.now(),
+            reply,
+          },
+        ])
+        onReplyReceived()
       },
       onError: (failure) => setError(errorMessage(failure)),
     }),
@@ -115,6 +250,7 @@ export function AgentTestChat({
       ...previous,
       { id: nextId.current++, from: "customer", text: message },
     ])
+    sentAtMs.current = Date.now()
     send.mutate({
       workspaceId,
       inboxId,
@@ -124,6 +260,7 @@ export function AgentTestChat({
   }
 
   const startNewChat = () => {
+    setIsConfirmingNewChat(false)
     setMessages([])
     setConversationId(null)
     setLastReply(null)
@@ -131,18 +268,37 @@ export function AgentTestChat({
     setDraft("")
   }
 
+  // Clearing a chat loses it for good, so a chat with messages asks first.
+  const requestNewChat = () => {
+    if (messages.length === 0) {
+      startNewChat()
+      return
+    }
+    setIsConfirmingNewChat(true)
+  }
+
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
     submit(draft)
   }
 
+  const agentMessages = messages.filter(
+    (message): message is AgentChatMessage => message.from === "agent",
+  )
+  const replyTimings = agentMessages.map((message) => ({
+    replyId: message.id,
+    sentAtMs: message.sentAtMs,
+    receivedAtMs: message.receivedAtMs,
+    repliedAtMs: message.reply.repliedAt?.getTime() ?? null,
+  }))
+  const latestReplyId = agentMessages.at(-1)?.id
   const adminTooltip = t("metaBusinessAgent.adminOnly")
   const quickReplies = lastReply?.quickReplies ?? []
   const suggestions =
     messages.length === 0 ? STARTER_KEYS.map((key) => t(key)) : quickReplies
 
   return (
-    <Card>
+    <Card id={TEST_CHAT_ID}>
       <CardHeader>
         <CardTitle>{t("metaBusinessAgent.testChat.title")}</CardTitle>
         <CardDescription>
@@ -151,7 +307,7 @@ export function AgentTestChat({
         <CardAction>
           <Button
             disabled={send.isPending}
-            onClick={startNewChat}
+            onClick={requestNewChat}
             size="sm"
             type="button"
             variant="outline"
@@ -161,20 +317,27 @@ export function AgentTestChat({
         </CardAction>
       </CardHeader>
       <CardContent className="flex h-[440px] flex-col gap-3 overflow-y-auto">
-        {messages.map((message) => (
-          <MessageBubble
-            key={message.id}
-            variant={message.from === "agent" ? "left" : "right"}
-          >
-            <div
-              className={
-                message.from === "agent" ? AGENT_SURFACE : CUSTOMER_SURFACE
-              }
-            >
-              <p className="whitespace-pre-line text-sm">{message.text}</p>
-            </div>
-          </MessageBubble>
-        ))}
+        {messages.map((message) =>
+          message.from === "agent" ? (
+            <AgentReply
+              canManage={canManage}
+              inboxId={inboxId}
+              isLatestReply={message.id === latestReplyId}
+              key={message.id}
+              message={message}
+              onAddFaq={onAddFaq}
+              onStartNewChat={requestNewChat}
+              replies={replyTimings}
+              workspaceId={workspaceId}
+            />
+          ) : (
+            <MessageBubble key={message.id} variant="right">
+              <div className={CUSTOMER_SURFACE}>
+                <p className="whitespace-pre-line text-sm">{message.text}</p>
+              </div>
+            </MessageBubble>
+          ),
+        )}
         {send.isPending ? <TypingDots /> : null}
         {lastReply?.handoverReason ? (
           <Alert variant="warning">
@@ -194,18 +357,14 @@ export function AgentTestChat({
                     </Button>
                   </>
                 ) : (
-                  t("metaBusinessAgent.testChat.handoverOther")
+                  <>
+                    {t("metaBusinessAgent.testChat.handoverOther")}{" "}
+                    <AddFaqHint onAddFaq={onAddFaq} />
+                  </>
                 )}
               </p>
             </AlertDescription>
           </Alert>
-        ) : null}
-        {lastReply && !lastReply.reply && lastReply.noReplyReason ? (
-          <p className="text-muted-foreground text-sm">
-            {t("metaBusinessAgent.testChat.noReply", {
-              reason: lastReply.noReplyReason,
-            })}
-          </p>
         ) : null}
         {error ? (
           <p className="text-destructive text-sm" role="alert">
@@ -232,28 +391,35 @@ export function AgentTestChat({
         <div ref={endRef} />
       </CardContent>
       <CardFooter>
-        <form className="flex w-full items-center gap-2" onSubmit={onSubmit}>
-          <AdminOnly isDisabled={!canManage} tooltip={adminTooltip}>
+        {canManage ? (
+          <form className="flex w-full items-center gap-2" onSubmit={onSubmit}>
             <Input
               aria-label={t("metaBusinessAgent.testChat.inputLabel")}
-              disabled={send.isPending || !canManage}
+              disabled={send.isPending}
               maxLength={MAX_TEST_MESSAGE_LENGTH}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={t("metaBusinessAgent.testChat.placeholder")}
               value={draft}
             />
-          </AdminOnly>
-          <Button
-            disabled={send.isPending || !canManage || !draft.trim()}
-            type="submit"
-          >
-            {send.isPending ? (
-              <Loader2Icon aria-hidden className="size-4 animate-spin" />
-            ) : null}
-            {t("actions.send")}
-          </Button>
-        </form>
+            <Button disabled={send.isPending || !draft.trim()} type="submit">
+              {send.isPending ? (
+                <Loader2Icon aria-hidden className="size-4 animate-spin" />
+              ) : null}
+              {t("actions.send")}
+            </Button>
+          </form>
+        ) : (
+          <p className="text-muted-foreground text-sm">{adminTooltip}</p>
+        )}
       </CardFooter>
+      <ConfirmDialog
+        confirmLabel={t("metaBusinessAgent.testChat.newChatConfirm.confirm")}
+        description={t("metaBusinessAgent.testChat.newChatConfirm.description")}
+        onConfirm={startNewChat}
+        onOpenChange={setIsConfirmingNewChat}
+        open={isConfirmingNewChat}
+        title={t("metaBusinessAgent.testChat.newChatConfirm.title")}
+      />
     </Card>
   )
 }

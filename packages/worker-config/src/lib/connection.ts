@@ -58,6 +58,8 @@ export const queueGroupByName: Record<QueueName, QueueGroup> = {
   postPublish: "bulk",
   // Channel comment exports: long reads that wait on the channel, never latency-critical.
   channelPostExport: "bulk",
+  // Temporary-file deliveries: long streamed destination calls, rate limited, never latency-critical.
+  temporaryFileDelivery: "bulk",
 }
 
 function resolveGroupUrl(group: QueueGroup): string {

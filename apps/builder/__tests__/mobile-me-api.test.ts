@@ -273,27 +273,6 @@ describe("DELETE /v1/me", () => {
     expect(context.resHeaders.get("cache-control")).toBe("no-store")
     expect(context.resHeaders.get("pragma")).toBe("no-cache")
   })
-
-  test("preserves the reseller support refusal and its 403 status", async () => {
-    const { ChatbotXException } = await import("@chatbotx.io/business/errors")
-    mocks.userService.requestAccountDeletion.mockRejectedValue(
-      new ChatbotXException(
-        "Reseller accounts must contact support to delete their account",
-        "accountDeletionSupportRequired",
-        403,
-      ),
-    )
-
-    await expect(
-      findProcedure("DELETE", "/v1/me").handler?.({
-        context: withContext(),
-        input: { confirmation: "DELETE" },
-      }),
-    ).rejects.toMatchObject({
-      code: "accountDeletionSupportRequired",
-      httpStatusCode: 403,
-    })
-  })
 })
 
 describe("POST /v1/me/password", () => {

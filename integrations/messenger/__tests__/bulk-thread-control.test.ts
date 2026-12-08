@@ -350,6 +350,20 @@ describe("takeFromAi", () => {
     ])
   })
 
+  it("formats the takeover text like any other Messenger send", async () => {
+    const sent = batchEndpoint([
+      [ok({ recipient_id: "psid-1", message_id: "m_1" })],
+    ])
+
+    await bulk("takeFromAi", [contact("1")], "> *hi* `code`")
+
+    expect(
+      JSON.parse(sent[0].items[0].body.get("message") ?? ""),
+    ).toMatchObject({
+      text: "*hi* code",
+    })
+  })
+
   it("never repeats a send that may have been delivered (null or 5xx sub-response): unknown, one call", async () => {
     const sent = batchEndpoint([[null, fail(500, 2)]])
 

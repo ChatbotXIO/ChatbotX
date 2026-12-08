@@ -79,7 +79,7 @@ const broadcastService = {
   moveToDraft: vi.fn(),
   stopSending: vi.fn(),
   resumeSending: vi.fn(),
-  resendWithPruning: vi.fn(),
+  resend: vi.fn(),
   cloneBroadcast: vi.fn(),
   softDeleteBroadcasts: vi.fn(),
 }
@@ -145,7 +145,7 @@ test.each([
     { id: "b-1", schedulesType: "now", schedulesAt: null },
   ],
   ["POST", "/v1/broadcasts/{id}/resume", "resumeSending", { id: "b-1" }],
-  ["POST", "/v1/broadcasts/{id}/resend", "resendWithPruning", { id: "b-1" }],
+  ["POST", "/v1/broadcasts/{id}/resend", "resend", { id: "b-1" }],
 ] as const)("%s %s propagates the plan-limit exception from %s", async (method, path, serviceMethod, input) => {
   const error = broadcastPlanLimitException("sendRate", {
     policy: TRIAL_BROADCAST_PLAN_POLICY,
@@ -470,8 +470,8 @@ describe("POST /v1/broadcasts/{id}/resume", () => {
 describe("POST /v1/broadcasts/{id}/resend", () => {
   const procedure = findProcedure("POST", "/v1/broadcasts/{id}/resend")
 
-  test("delegates to resendWithPruning treating the token caller as fully privileged", async () => {
-    broadcastService.resendWithPruning.mockResolvedValueOnce({
+  test("delegates to resend treating the token caller as fully privileged", async () => {
+    broadcastService.resend.mockResolvedValueOnce({
       id: "b-2",
     })
 
@@ -480,7 +480,7 @@ describe("POST /v1/broadcasts/{id}/resend", () => {
       input: { id: "b-1" },
     })
 
-    expect(broadcastService.resendWithPruning).toHaveBeenCalledWith({
+    expect(broadcastService.resend).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       id: "b-1",
       canViewEmailAndPhone: true,

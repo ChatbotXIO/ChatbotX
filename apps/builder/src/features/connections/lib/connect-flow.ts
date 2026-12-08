@@ -42,7 +42,7 @@ const toSessionReturn = async (
 }
 
 /** A connect/reconnect always runs as either a builder-session user or a workspace-token caller — never both, never neither. */
-type ConnectFlowActor =
+export type ConnectFlowActor =
   | { actorUserId: string; actorTokenId?: never }
   | { actorTokenId: string; actorUserId?: never }
 

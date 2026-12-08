@@ -3,6 +3,11 @@
 exports[`public API spec — operation naming guard > operation list (operationId, method, path) matches the committed snapshot 1`] = `
 [
   {
+    "method": "POST",
+    "operationId": "ads.batchCreateRules",
+    "path": "/v1/ads/conversion-rules/batch",
+  },
+  {
     "method": "GET",
     "operationId": "ads.checkCampaignPrerequisites",
     "path": "/v1/ads/campaigns/prerequisites",
@@ -133,6 +138,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/conversion-rules",
   },
   {
+    "method": "GET",
+    "operationId": "ads.listRuleStats",
+    "path": "/v1/ads/conversion-rules/stats",
+  },
+  {
     "method": "POST",
     "operationId": "ads.pauseCampaign",
     "path": "/v1/ads/campaigns/{id}/pause",
@@ -156,6 +166,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.startRetargetAudienceSync",
     "path": "/v1/ads/retarget-audiences",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.suggestRules",
+    "path": "/v1/ads/conversion-rules/suggestions",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.testRule",
+    "path": "/v1/ads/conversion-rules/{id}/test",
   },
   {
     "method": "PATCH",
@@ -968,6 +988,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/connections/{id}/verify",
   },
   {
+    "method": "POST",
+    "operationId": "connectLinks.create",
+    "path": "/v1/connect-links",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinks.get",
+    "path": "/v1/connect-links/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinks.list",
+    "path": "/v1/connect-links",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "connectLinks.revoke",
+    "path": "/v1/connect-links/{id}",
+  },
+  {
     "method": "DELETE",
     "operationId": "connectSessions.cancel",
     "path": "/v1/connect-sessions/{id}",
@@ -1416,6 +1456,96 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "conversations.unread",
     "path": "/v1/conversations/{id}/unread",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionDestinations.get",
+    "path": "/v1/conversion-destinations/{destinationKey}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionDestinations.list",
+    "path": "/v1/conversion-destinations",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.cancelImport",
+    "path": "/v1/conversion-events/imports/{id}/cancel",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.createImportUpload",
+    "path": "/v1/conversion-events/imports/upload-url",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.get",
+    "path": "/v1/conversion-events/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.getImport",
+    "path": "/v1/conversion-events/imports/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.getImportTemplate",
+    "path": "/v1/conversion-events/import-template",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.list",
+    "path": "/v1/conversion-events",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.listImports",
+    "path": "/v1/conversion-events/imports",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionEvents.peekImportHeaders",
+    "path": "/v1/conversion-events/imports/files/{fileId}/headers",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.resend",
+    "path": "/v1/conversion-events/{id}/resend",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.retry",
+    "path": "/v1/conversion-events/{id}/retry",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.send",
+    "path": "/v1/conversion-events",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.startImport",
+    "path": "/v1/conversion-events/imports",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversionEvents.testImportRow",
+    "path": "/v1/conversion-events/imports/test-row",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversions.getOverview",
+    "path": "/v1/conversions/overview",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversionSettings.get",
+    "path": "/v1/conversions/settings",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "conversionSettings.update",
+    "path": "/v1/conversions/settings",
   },
   {
     "method": "POST",
@@ -2148,6 +2278,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/teams/{id}",
   },
   {
+    "method": "PUT",
+    "operationId": "instagramChannels.connectCustomCapi",
+    "path": "/v1/instagram-channels/{id}/capi/custom-connection",
+  },
+  {
     "method": "DELETE",
     "operationId": "instagramChannels.disconnect",
     "path": "/v1/instagram-channels/{id}",
@@ -2593,6 +2728,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/conversations/{conversationId}/messages/{messageId}",
   },
   {
+    "method": "PUT",
+    "operationId": "messengerChannels.connectCustomCapi",
+    "path": "/v1/messenger-channels/{id}/capi/custom-connection",
+  },
+  {
     "method": "DELETE",
     "operationId": "messengerChannels.disconnect",
     "path": "/v1/messenger-channels/{id}",
@@ -2698,9 +2838,34 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger-channels/{id}/templates/sync",
   },
   {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.addTestNumber",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-numbers",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.addWebsite",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.checkFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}/check",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.completeFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}/complete",
+  },
+  {
     "method": "PUT",
     "operationId": "metaBusinessAgent.connectStore",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors",
   },
   {
     "method": "POST",
@@ -2709,8 +2874,18 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "metaBusinessAgent.createFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads",
+  },
+  {
+    "method": "POST",
     "operationId": "metaBusinessAgent.createInstruction",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools",
   },
   {
     "method": "DELETE",
@@ -2733,6 +2908,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
   },
   {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.dismissFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}",
+  },
+  {
     "method": "PUT",
     "operationId": "metaBusinessAgent.enable",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/enabled",
@@ -2744,8 +2924,43 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "metaBusinessAgent.getAudience",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/audience",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getBehaviour",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/behaviour",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getBudget",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/budget",
+  },
+  {
+    "method": "GET",
     "operationId": "metaBusinessAgent.getBusinessInfo",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/business-info",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getConnectorLogs",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/logs",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getSetupSummary",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/setup-summary",
   },
   {
     "method": "GET",
@@ -2754,8 +2969,23 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "metaBusinessAgent.getTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listConnectors",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors",
+  },
+  {
+    "method": "GET",
     "operationId": "metaBusinessAgent.listFaqs",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listFiles",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files",
   },
   {
     "method": "GET",
@@ -2763,9 +2993,74 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions",
   },
   {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listNoReplyChats",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/no-reply-chats",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listTestSteps",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-messages/{conversationId}/steps",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listTools",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listWebsites",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.refreshConnectorTools",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tool-refresh",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeFile",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/{fileId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeTestNumber",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-numbers/{testNumberId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeWebsite",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites/{websiteId}",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.runToolTest",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}/test-runs",
+  },
+  {
     "method": "POST",
     "operationId": "metaBusinessAgent.sendTestMessage",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-messages",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.setConnectorCertificate",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/certificate",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.setConnectorCredentials",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/credentials",
   },
   {
     "method": "POST",
@@ -2773,9 +3068,29 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/setup",
   },
   {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.updateAudience",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/audience",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateBehaviour",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/behaviour",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.updateBudget",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/budget",
+  },
+  {
     "method": "PATCH",
     "operationId": "metaBusinessAgent.updateBusinessInfo",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/business-info",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}",
   },
   {
     "method": "PATCH",
@@ -2786,6 +3101,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PATCH",
     "operationId": "metaBusinessAgent.updateInstruction",
     "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions/{instructionId}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.updateWebsite",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites/{websiteId}",
   },
   {
     "method": "POST",
@@ -4454,6 +4779,41 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "voiceChannels.connectAudioCodes",
+    "path": "/v1/voice-channels/audiocodes",
+  },
+  {
+    "method": "POST",
+    "operationId": "voiceChannels.connectTwilio",
+    "path": "/v1/voice-channels/twilio",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "voiceChannels.disconnect",
+    "path": "/v1/voice-channels/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "voiceChannels.getAudioCodesEndpoint",
+    "path": "/v1/voice-channels/audiocodes/endpoint",
+  },
+  {
+    "method": "GET",
+    "operationId": "voiceChannels.list",
+    "path": "/v1/voice-channels",
+  },
+  {
+    "method": "POST",
+    "operationId": "voiceChannels.listTwilioNumbers",
+    "path": "/v1/voice-channels/twilio/numbers",
+  },
+  {
+    "method": "POST",
+    "operationId": "voiceChannels.regenerateAudioCodesToken",
+    "path": "/v1/voice-channels/audiocodes/token",
+  },
+  {
+    "method": "POST",
     "operationId": "webchats.create",
     "path": "/v1/webchats",
   },
@@ -4546,6 +4906,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "whatsappCalls.listSummaryProviders",
     "path": "/v1/whatsapp/calls/summary-providers",
+  },
+  {
+    "method": "PUT",
+    "operationId": "whatsappChannels.connectCustomCapi",
+    "path": "/v1/whatsapp-channels/{id}/capi/custom-connection",
   },
   {
     "method": "DELETE",
@@ -4743,6 +5108,31 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/members",
   },
   {
+    "method": "POST",
+    "operationId": "workspaces.create",
+    "path": "/v1/workspaces",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "workspaces.delete",
+    "path": "/v1/workspaces/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "workspaces.get",
+    "path": "/v1/workspaces/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "workspaces.list",
+    "path": "/v1/workspaces",
+  },
+  {
+    "method": "PUT",
+    "operationId": "workspaces.rename",
+    "path": "/v1/workspaces/{id}",
+  },
+  {
     "method": "GET",
     "operationId": "workspaceSettings.get",
     "path": "/v1/workspace/settings",
@@ -4766,6 +5156,71 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PATCH",
     "operationId": "zaloChannels.updateTagSync",
     "path": "/v1/zalo-channels/{id}/tag-sync",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.cancelQrLogin",
+    "path": "/v1/zalo-personal/qr-logins/{id}/cancel",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "zaloPersonal.delete",
+    "path": "/v1/zalo-personal/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.findUser",
+    "path": "/v1/zalo-personal/{id}/find-user",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.get",
+    "path": "/v1/zalo-personal/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.getHistorySync",
+    "path": "/v1/zalo-personal/{id}/history-sync",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.getQrLogin",
+    "path": "/v1/zalo-personal/qr-logins/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.list",
+    "path": "/v1/zalo-personal",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.reconnect",
+    "path": "/v1/zalo-personal/{id}/reconnect",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.sendFriendRequest",
+    "path": "/v1/zalo-personal/{id}/friend-requests",
+  },
+  {
+    "method": "PUT",
+    "operationId": "zaloPersonal.setHistorySync",
+    "path": "/v1/zalo-personal/{id}/history-sync",
+  },
+  {
+    "method": "PUT",
+    "operationId": "zaloPersonal.setProxy",
+    "path": "/v1/zalo-personal/{id}/proxy",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.startQrLogin",
+    "path": "/v1/zalo-personal/qr-logins",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.testProxy",
+    "path": "/v1/zalo-personal/proxy-tests",
   },
 ]
 `;

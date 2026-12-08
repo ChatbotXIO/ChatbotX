@@ -8,7 +8,12 @@ const MAX_COMPRESSED_XLSX_BYTES = 10 * 1024 * 1024
 const MAX_UNCOMPRESSED_XLSX_BYTES = 100 * 1024 * 1024
 const MAX_XLSX_ARCHIVE_ENTRIES = 10_000
 
-export type XlsxLimits = { maxRows?: number; maxCompressedBytes?: number }
+export type XlsxLimits = {
+  maxRows?: number
+  maxCompressedBytes?: number
+  /** Checked from the archive directory before the workbook is loaded. */
+  maxUncompressedBytes?: number
+}
 
 /** A configured XLSX cap was hit — lets callers map it to their own error. */
 export class XlsxLimitError extends Error {
@@ -127,7 +132,9 @@ const collectFirstWorksheet = async (
   limits: XlsxLimits = {},
 ): Promise<CellValue[][]> => {
   const buffer = await readBoundedXlsxBuffer(stream, limits.maxCompressedBytes)
-  await assertXlsxArchiveWithinLimits(buffer)
+  await assertXlsxArchiveWithinLimits(buffer, {
+    maxUncompressedBytes: limits.maxUncompressedBytes,
+  })
   const workbook = new ExcelJS.Workbook()
   await workbook.xlsx.load(Uint8Array.from(buffer).buffer)
   const worksheet = workbook.worksheets[0]
@@ -152,9 +159,12 @@ const collectFirstWorksheet = async (
   return rows
 }
 
-async function* parseXlsxRows(stream: Readable): ImportRowIterable {
+async function* parseXlsxRows(
+  stream: Readable,
+  limits?: XlsxLimits,
+): ImportRowIterable {
   try {
-    const rows = await collectFirstWorksheet(stream)
+    const rows = await collectFirstWorksheet(stream, limits)
     let headers: string[] | undefined
     for (const values of rows) {
       if (!headers) {
@@ -190,12 +200,21 @@ async function* parseXlsxRows(stream: Readable): ImportRowIterable {
   }
 }
 
-export const createImportXlsxParser = (stream: Readable): ImportRowIterable =>
-  parseXlsxRows(stream)
+/**
+ * `limits` come from the import registry (`resolveImportFormatLimits`); without
+ * them the legacy 10,000-row / 10 MB caps apply.
+ */
+export const createImportXlsxParser = (
+  stream: Readable,
+  limits?: XlsxLimits,
+): ImportRowIterable => parseXlsxRows(stream, limits)
 
-export const readXlsxHeaders = async (stream: Readable): Promise<string[]> => {
+export const readXlsxHeaders = async (
+  stream: Readable,
+  limits?: XlsxLimits,
+): Promise<string[]> => {
   try {
-    const rows = await collectFirstWorksheet(stream)
+    const rows = await collectFirstWorksheet(stream, limits)
     for (const values of rows) {
       const headers = values.map(cellToHeader)
       if (headers.some(Boolean)) {

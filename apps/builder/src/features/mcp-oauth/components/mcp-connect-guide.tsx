@@ -28,6 +28,7 @@ import { McpGuideStepCard } from "./mcp-guide-step-card"
 
 type McpConnectGuideProps = {
   builderUrl: string
+  isWhiteLabel?: boolean
   mcpUrl: string
   workspaceId: string
 }
@@ -63,6 +64,7 @@ const TRIGGER_CLASS =
 
 export const McpConnectGuide = ({
   builderUrl,
+  isWhiteLabel = false,
   mcpUrl,
   workspaceId,
 }: McpConnectGuideProps) => {
@@ -70,6 +72,10 @@ export const McpConnectGuide = ({
   const [activeTab, setActiveTab] = useState<McpClientTab>("claude")
   const snippets = buildMcpConnectSnippets({ builderUrl, mcpUrl })
   const guides = buildMcpClientGuides(snippets)
+  // The OpenClaw plugin and the stdio npm package are platform-branded.
+  const tabs = isWhiteLabel
+    ? TAB_ORDER.filter((id) => id !== "openclaw")
+    : TAB_ORDER
 
   return (
     <section
@@ -89,7 +95,7 @@ export const McpConnectGuide = ({
         value={activeTab}
       >
         <TabsList className="w-full min-w-0 overflow-x-auto rounded-none border-0 bg-transparent px-0 pb-1 shadow-none [&>div]:gap-2">
-          {TAB_ORDER.map((id) => (
+          {tabs.map((id) => (
             <TabsTrigger className={TRIGGER_CLASS} key={id} value={id}>
               {CLIENT_ICONS[id]}
               {t(CLIENT_LABEL_KEYS[id])}
@@ -97,7 +103,7 @@ export const McpConnectGuide = ({
           ))}
         </TabsList>
 
-        {MCP_GUIDED_CLIENT_IDS.map((id) => (
+        {MCP_GUIDED_CLIENT_IDS.filter((id) => tabs.includes(id)).map((id) => (
           <TabsContent className="min-w-0" key={id} value={id}>
             <ol className="grid grid-cols-1 gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))]">
               {guides[id].map((step, index) => (
@@ -112,7 +118,11 @@ export const McpConnectGuide = ({
         ))}
 
         <TabsContent className="min-w-0" value={OTHER_TAB}>
-          <McpAdvancedConfig snippets={snippets} workspaceId={workspaceId} />
+          <McpAdvancedConfig
+            showStdio={!isWhiteLabel}
+            snippets={snippets}
+            workspaceId={workspaceId}
+          />
         </TabsContent>
       </Tabs>
 

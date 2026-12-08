@@ -9,7 +9,6 @@ const state = vi.hoisted(() => ({
   processor: undefined as ScheduleWorkerProcessor | undefined,
   googleAdsHousekeeping: vi.fn(async () => undefined),
   googleAdsSyncSetups: vi.fn(async () => undefined),
-  metaCapiHousekeeping: vi.fn(async () => undefined),
 }))
 
 vi.mock("bullmq", () => {
@@ -44,7 +43,6 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
       ...actual.ScheduleJobData,
       googleAdsHousekeeping: "googleAdsHousekeeping",
       googleAdsSyncSetups: "googleAdsSyncSetups",
-      metaCapiHousekeeping: "metaCapiHousekeeping",
     },
     scheduleQueue: {},
   }
@@ -67,8 +65,10 @@ vi.mock("../src/lib/run-job-with-audit-context", () => ({
     await run(),
 }))
 
-vi.mock("../src/schedule/handlers/meta-capi-housekeeping", () => ({
-  metaCapiHousekeeping: state.metaCapiHousekeeping,
+vi.mock("../src/schedule/handlers/conversions", () => ({
+  conversionsMaintenance: vi.fn(),
+  dispatchConversionSchedule: vi.fn(),
+  isConversionScheduleJob: () => false,
 }))
 
 vi.mock("../src/schedule/handlers/google-ads-housekeeping", () => ({
@@ -80,7 +80,6 @@ describe("schedule worker google ads dispatch", () => {
   test.each([
     ["googleAdsHousekeeping", state.googleAdsHousekeeping],
     ["googleAdsSyncSetups", state.googleAdsSyncSetups],
-    ["metaCapiHousekeeping", state.metaCapiHousekeeping],
   ])("dispatches %s jobs to their handler only", async (type, handler) => {
     await vi.waitFor(() => expect(state.processor).toBeDefined())
     if (!state.processor) {
@@ -93,7 +92,6 @@ describe("schedule worker google ads dispatch", () => {
     const others = [
       state.googleAdsHousekeeping,
       state.googleAdsSyncSetups,
-      state.metaCapiHousekeeping,
     ].filter((other) => other !== handler)
     for (const other of others) {
       expect(other).not.toHaveBeenCalled()

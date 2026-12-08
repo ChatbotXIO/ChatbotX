@@ -28,6 +28,10 @@ VITEST_MAX_WORKERS=1 pnpm --filter <workspace> exec vitest run <relative-test-pa
 pnpm --filter <workspace> exec vitest list <relative-test-path>
 ```
 
+### Database-backed tests (`test:db`)
+
+`pnpm --filter @chatbotx.io/database test:db` runs every `__tests__/integration` file against the database in `.env`: first in parallel (`test:db:parallel`), then the plan-sensitive `conversion-destination-repository` file alone and one at a time (`test:db:plans`). The two scripts are chained, so a file name after `test:db` only filters the second part. Run one file with `pnpm --filter @chatbotx.io/database test:db:parallel <file>`, or `test:db:plans` for the plan file. Business integration tests: `pnpm --filter @chatbotx.io/business test:db` runs them in parallel (`test:db:parallel`), then the `*conversion*-db` files one at a time (`test:db:conversions`): they run global jobs (pending redrive, history backfill, prune, rollup) that act on every workspace, so in parallel they reach other files' rows and deadlock with their cleanup. One file: `cd packages/business && pnpm exec dotenv -e ../../.env -- vitest run --dir __tests__/integration <file>`.
+
 ## Where tests live
 
 - App/package/integration-level tests (actions, routes, API behavior, cache, worker behavior, cross-boundary): `<workspace>/__tests__/` — e.g. `apps/builder/__tests__`, `apps/worker/__tests__`, `packages/sdk/__tests__`, `integrations/messenger/__tests__`.

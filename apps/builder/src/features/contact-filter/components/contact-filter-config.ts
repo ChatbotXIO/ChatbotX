@@ -4,6 +4,7 @@ import {
   contactTimezoneOptions,
 } from "@chatbotx.io/business/contact-locale"
 import {
+  type ChannelType,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
   type ContactFilterField,
   type ContactInfoFilterValue,
@@ -22,6 +23,12 @@ import {
   type PipelineItemFilterAttribute,
 } from "@chatbotx.io/database/partials"
 import type { SelectOption } from "@chatbotx.io/ui/components/form/select-field"
+import { channelTypes } from "@chatbotx.io/utils/channel"
+import {
+  CONTACT_IDENTIFIER_FILTERS,
+  contactIdentifierFilterFields,
+  getExactMatchField,
+} from "@chatbotx.io/utils/contact-identifier"
 import { languageOptions } from "@/features/integration-whatsapp/message-templates/type"
 import type { PipelineOptionsResponse } from "@/features/pipelines/schema/resource"
 import {
@@ -91,6 +98,16 @@ export type FieldConfig = {
   optionSource?: ContactFilterOptionSource
   /** Retired field: still rendered/validated, but omitted from the picker. */
   hidden?: boolean
+  /**
+   * Set for a channel id field (WhatsApp ID, BSUID, PSID, ...): a sample id for
+   * the input placeholder.
+   */
+  identifier?: { example: string }
+  /**
+   * Values are text the user typed or pasted (ids), not picked from a list, so
+   * a long list is shown as its first few values and a "+N more" count.
+   */
+  freeTextValues?: true
 }
 
 /** Minimal workspace custom field shape needed to build a per-field filter config. */
@@ -118,6 +135,9 @@ export type ContactFilterFieldGroup =
   | "customFields"
   | "botFields"
   | "ctwaAds"
+  // A channel with id fields gets a group named after it (Instagram joins its
+  // existing group).
+  | ChannelType
 
 type GroupedContactFilterFieldGroup = Exclude<
   ContactFilterFieldGroup,
@@ -165,6 +185,7 @@ const getChannelMultiSelectOptions = (
   { label: t("fields.messenger.label"), value: "messenger" },
   { label: t("fields.whatsapp.label"), value: "whatsapp" },
   { label: t("fields.zalo.label"), value: "zalo" },
+  { label: t("fields.zaloPersonal.label"), value: "zaloPersonal" },
   { label: t("fields.smtp.label"), value: "smtp" },
   { label: t("fields.telegram.label"), value: "telegram" },
   { label: t("fields.instagram.label"), value: "instagram" },
@@ -334,19 +355,53 @@ const resolveContactFilterOptions = (
   }
 }
 
-const CONTACT_FILTER_GROUP_FIELDS = {
-  opportunity: [
-    "hasOpportunity",
-    "hasOpenOpportunity",
-    "hasWonOpportunity",
-    "hasLostOpportunity",
-  ],
+const identifierFieldsOf = (channel: ChannelType): ContactFilterField[] =>
+  contactIdentifierFilterFields.options.filter(
+    (field) => CONTACT_IDENTIFIER_FILTERS[field].channel === channel,
+  )
+
+// A channel that already has a group of its own keeps it (Instagram); the other
+// channels with id fields (WhatsApp ID, BSUID, ...) get one named after them.
+// Either way the channel's id fields (from the registry) lead its group.
+type ChannelGroupFields = Partial<
+  Record<ChannelType, readonly ContactFilterField[]>
+>
+
+const CHANNEL_BASE_GROUP_FIELDS: ChannelGroupFields = {
   instagram: [
     "instagramStoryReply",
     "followsBusinessOnInstagram",
     "businessFollowsUserOnInstagram",
     "verifiedAccountOnInstagram",
     "followerCountOnInstagram",
+  ],
+}
+
+const channelGroupOrder = (): ChannelType[] => [
+  ...new Set([
+    ...(Object.keys(CHANNEL_BASE_GROUP_FIELDS) as ChannelType[]),
+    ...contactIdentifierFilterFields.options.map(
+      (field) => CONTACT_IDENTIFIER_FILTERS[field].channel,
+    ),
+  ]),
+]
+
+const CHANNEL_GROUP_FIELDS: ChannelGroupFields = Object.fromEntries(
+  channelGroupOrder().map((channel) => [
+    channel,
+    [
+      ...identifierFieldsOf(channel),
+      ...(CHANNEL_BASE_GROUP_FIELDS[channel] ?? []),
+    ],
+  ]),
+)
+
+const BASE_GROUP_FIELDS = {
+  opportunity: [
+    "hasOpportunity",
+    "hasOpenOpportunity",
+    "hasWonOpportunity",
+    "hasLostOpportunity",
   ],
   analytics: [
     "lastSent",
@@ -436,9 +491,28 @@ const CONTACT_FILTER_GROUP_FIELDS = {
   // after "Custom Fields" (`Object.keys` iteration order drives render order).
   botFields: [],
 } as const satisfies Record<
-  GroupedContactFilterFieldGroup,
+  Exclude<GroupedContactFilterFieldGroup, ChannelType>,
   readonly ContactFilterField[]
 >
+
+// Existing groups keep their order; the channel groups follow `opportunity`.
+const { opportunity, ...OTHER_BASE_GROUP_FIELDS } = BASE_GROUP_FIELDS
+
+const CONTACT_FILTER_GROUP_FIELDS: Partial<
+  Record<GroupedContactFilterFieldGroup, readonly ContactFilterField[]>
+> = {
+  opportunity,
+  ...CHANNEL_GROUP_FIELDS,
+  ...OTHER_BASE_GROUP_FIELDS,
+}
+
+/** Picker heading of a group: a channel's own name, else the group's label. */
+const getFieldGroupLabelKey = (
+  group: GroupedContactFilterFieldGroup,
+): string =>
+  channelTypes.safeParse(group).success
+    ? `fields.${group}.label`
+    : `condition.fieldGroups.${group}`
 
 const CONTACT_FILTER_FIELD_GROUPS = Object.keys(
   CONTACT_FILTER_GROUP_FIELDS,
@@ -449,7 +523,9 @@ const CONTACT_FILTER_GROUP_BY_FIELD = new Map<
   ContactFilterFieldGroup
 >(
   CONTACT_FILTER_FIELD_GROUPS.flatMap((group) =>
-    CONTACT_FILTER_GROUP_FIELDS[group].map((field) => [field, group] as const),
+    (CONTACT_FILTER_GROUP_FIELDS[group] ?? []).map(
+      (field) => [field, group] as const,
+    ),
   ),
 )
 
@@ -571,6 +647,7 @@ export const getFieldConfigs = ({
       hidden: def.hidden,
       optionSource: def.optionSource,
       options,
+      ...exactMatchConfigProps(def.field, t),
       valueLabels: filterValueLabels
         ? buildFilterValueLabels(def.optionSource, filterValueLabels, options)
         : undefined,
@@ -643,6 +720,23 @@ export const getFieldConfigs = ({
   ]
 }
 
+/** What `contactId` and the channel id fields add to their config: a name, a sample, free-text values. */
+const exactMatchConfigProps = (
+  field: ContactFilterField,
+  t: (key: string) => string,
+): Pick<FieldConfig, "label" | "identifier" | "freeTextValues"> => {
+  const exactMatchField = getExactMatchField(field)
+  if (!exactMatchField) {
+    return {}
+  }
+  const { identifier } = exactMatchField
+  return {
+    label: t(identifier?.kind.labelKey ?? "fields.contactId.label"),
+    ...(identifier && { identifier: { example: identifier.kind.example } }),
+    freeTextValues: true,
+  }
+}
+
 /** Field preselected when the add-condition dialog opens. */
 const DEFAULT_FILTER_FIELD = contactFilterFields.enum.currentChannel
 
@@ -686,7 +780,7 @@ export const getFieldOptions = (
     return children.length > 0
       ? [
           {
-            label: t(`condition.fieldGroups.${group}`),
+            label: t(getFieldGroupLabelKey(group)),
             value: `group-${group}`,
             children,
           },
@@ -816,6 +910,20 @@ export const formatConditionValueDisplay = (
   return getLabel(value)
 }
 
+/** Most typed values a row spells out before the rest collapse into "+N more". */
+const MAX_LISTED_TEXT_VALUES = 3
+
+const formatTextList = (
+  values: string[],
+  t: (key: string, params?: Record<string, string>) => string,
+): string =>
+  values.length <= MAX_LISTED_TEXT_VALUES
+    ? values.join(", ")
+    : `${values.slice(0, MAX_LISTED_TEXT_VALUES).join(", ")} ${t(
+        "condition.moreValues",
+        { count: String(values.length - MAX_LISTED_TEXT_VALUES) },
+      )}`
+
 /**
  * Value text for a condition row. Uses the looked-up `valueLabels` when the
  * field has them (a value missing there reads "Unknown", or "Deleted (#id)" for
@@ -828,6 +936,9 @@ export const formatFilterConditionValue = (
   fieldConfig: FieldConfig | undefined,
   t: (key: string, params?: Record<string, string>) => string,
 ): string => {
+  if (fieldConfig?.freeTextValues && Array.isArray(value)) {
+    return formatTextList(value, t)
+  }
   if (!fieldConfig?.valueLabels) {
     return formatConditionValueDisplay(value, fieldConfig?.options)
   }

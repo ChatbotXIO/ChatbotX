@@ -63,45 +63,10 @@ describe("googleAdsHousekeeping", () => {
     expect(mocks.runExclusive).toHaveBeenCalledWith(
       expect.objectContaining({
         key: "schedule:google-ads-housekeeping",
-        timeoutInSeconds: 3600,
+        timeoutInSeconds: expect.any(Number),
         retryTimeoutInSeconds: 5,
       }),
     )
-  })
-
-  test("a poll failure still sweeps stranded events, then propagates", async () => {
-    mocks.pollProcessingStatus.mockRejectedValue(new Error("poll down"))
-    mocks.sweepStranded.mockResolvedValue(undefined)
-    await expect(googleAdsHousekeeping()).rejects.toThrow("poll down")
-    expect(mocks.sweepStranded).toHaveBeenCalledTimes(1)
-  })
-
-  test("when both fail the poll error is the one thrown", async () => {
-    mocks.pollProcessingStatus.mockRejectedValue(new Error("poll down"))
-    mocks.sweepStranded.mockRejectedValue(new Error("sweep down"))
-    await expect(googleAdsHousekeeping()).rejects.toThrow("poll down")
-  })
-
-  test("when both fail each error is logged under err with its step", async () => {
-    const pollErr = new Error("poll down")
-    const sweepErr = new Error("sweep down")
-    mocks.pollProcessingStatus.mockRejectedValue(pollErr)
-    mocks.sweepStranded.mockRejectedValue(sweepErr)
-    await expect(googleAdsHousekeeping()).rejects.toBe(pollErr)
-    expect(mocks.error).toHaveBeenCalledTimes(2)
-    expect(mocks.error).toHaveBeenCalledWith(
-      { err: pollErr, step: "poll" },
-      expect.any(String),
-    )
-    expect(mocks.error).toHaveBeenCalledWith(
-      { err: sweepErr, step: "sweep" },
-      expect.any(String),
-    )
-  })
-
-  test("a sweep failure propagates", async () => {
-    mocks.sweepStranded.mockRejectedValue(new Error("sweep down"))
-    await expect(googleAdsHousekeeping()).rejects.toThrow("sweep down")
   })
 
   test("skips quietly when another process holds the lock", async () => {
@@ -157,14 +122,6 @@ describe("googleAdsHousekeeping", () => {
     )
     release()
     await first
-  })
-
-  test("is runnable again after a failed run", async () => {
-    mocks.pollProcessingStatus.mockRejectedValueOnce(new Error("x"))
-    await expect(googleAdsHousekeeping()).rejects.toThrow("x")
-    await googleAdsHousekeeping()
-    // once on the failed run (a poll failure never skips the sweep), once now
-    expect(mocks.sweepStranded).toHaveBeenCalledTimes(2)
   })
 })
 

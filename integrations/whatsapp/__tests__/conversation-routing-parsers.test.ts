@@ -383,6 +383,48 @@ describe("parseStandbyEcho", () => {
     expect(parsed.contact).toEqual({ sourceId: USER })
   })
 
+  it("stamps a Service echo with its kind and the provider's own time (ISO)", () => {
+    const parsed = parseStandbyEcho(textEcho("wamid.e"))
+
+    // textEcho() is stamped 1755700001 (Unix seconds).
+    expect(parsed.message.contentAttributes).toEqual({
+      threadControlEcho: true,
+      echoKind: "service",
+      providerTimestamp: new Date(1_755_700_001 * 1000).toISOString(),
+    })
+  })
+
+  it("stamps a template echo as a template: it never answers a customer", () => {
+    expect(
+      parseStandbyEcho(templateEcho("wamid.t")).message.contentAttributes,
+    ).toMatchObject({ echoKind: "template" })
+  })
+
+  it.each([
+    ["no timestamp", undefined],
+    ["an empty timestamp", ""],
+    ["a non-numeric timestamp", "yesterday"],
+    ["a zero timestamp", "0"],
+  ])("leaves the provider time out for %s, so the echo can never clear a watch", (_label, timestamp) => {
+    const parsed = parseStandbyEcho({ ...textEcho("wamid.e"), timestamp })
+
+    expect(parsed.message.contentAttributes).toEqual({
+      threadControlEcho: true,
+      echoKind: "service",
+    })
+  })
+
+  it("accepts a numeric timestamp", () => {
+    const parsed = parseStandbyEcho({
+      ...textEcho("wamid.e"),
+      timestamp: 1_755_700_001,
+    })
+
+    expect(parsed.message.contentAttributes).toMatchObject({
+      providerTimestamp: new Date(1_755_700_001 * 1000).toISOString(),
+    })
+  })
+
   it("renders a template echo and addresses a BSUID recipient", () => {
     const echo = templateEcho("wamid.t")
     const bsuidEcho = {

@@ -1,0 +1,108 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "dd7216cd-b978-40e7-9303-14db8017e5c2",
+  "prevIds": [
+    "cb234558-192e-4eb8-bf30-ebe0f690c88a",
+    "ebf082f4-f2e0-470f-ad4d-a348d165b081"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "coexistChannel"
+      ],
+      "writes": [
+        "s|enum|public.coexistChannel"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "IntegrationZaloPersonal",
+        "coexistEnabled"
+      ],
+      "writes": [
+        "s|col|public.IntegrationZaloPersonal.coexistEnabled",
+        "n|col|public.IntegrationZaloPersonal.coexistEnabled",
+        "e|col|public.IntegrationZaloPersonal.coexistEnabled"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "IntegrationZaloPersonal",
+        "coexistAiReadsSyncedHistory"
+      ],
+      "writes": [
+        "s|col|public.IntegrationZaloPersonal.coexistAiReadsSyncedHistory",
+        "n|col|public.IntegrationZaloPersonal.coexistAiReadsSyncedHistory",
+        "e|col|public.IntegrationZaloPersonal.coexistAiReadsSyncedHistory"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationZaloPersonal",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "coexistEnabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationZaloPersonal",
+        "name": "coexistAiReadsSyncedHistory",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"coexistChannel\"]",
+      "set": {
+        "values": [
+          "whatsapp",
+          "messenger",
+          "instagram",
+          "zaloPersonal"
+        ]
+      }
+    }
+  ]
+}

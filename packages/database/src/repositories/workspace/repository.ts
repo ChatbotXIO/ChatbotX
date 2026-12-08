@@ -4,7 +4,10 @@ import {
   type DatabaseClient,
   db,
   eq,
+  gt,
+  inArray,
   isNull,
+  ne,
   notExists,
   sql,
 } from "../../client"
@@ -23,6 +26,21 @@ export type WorkspaceDeletionRequestState = Pick<
 >
 
 export const workspaceRepository = {
+  /** The time zone of each given workspace in one query; an unknown id is absent. */
+  async listTimezones(
+    workspaceIds: string[],
+    tx: DatabaseClient = db,
+  ): Promise<Pick<WorkspaceModel, "id" | "timezone">[]> {
+    if (workspaceIds.length === 0) {
+      return []
+    }
+
+    return await tx
+      .select({ id: workspaceModel.id, timezone: workspaceModel.timezone })
+      .from(workspaceModel)
+      .where(inArray(workspaceModel.id, workspaceIds))
+  },
+
   /**
    * Takes the shared lock that fences child-table writes against a workspace
    * purge, and reports whether writing is still allowed. A purge sets
@@ -155,5 +173,64 @@ export const workspaceRepository = {
       .from(workspaceModel)
       .where(eq(workspaceModel.ownerId, input.ownerId))
       .orderBy(asc(workspaceModel.id))
+  },
+
+  /**
+   * Workspaces owned by the sub-accounts (users of the tenant) of a reseller,
+   * excluding the reseller's own. Deleting the reseller schedules all of them.
+   * Returns a page plus the total in one query.
+   */
+  async listTenantSubAccountWorkspaces(
+    input: { limit: number; resellerId: string; tenantId: string },
+    tx: DatabaseClient = db,
+  ): Promise<{
+    total: number
+    workspaces: Array<{ id: string; name: string }>
+  }> {
+    const rows = await tx
+      .select({
+        id: workspaceModel.id,
+        name: workspaceModel.name,
+        total: sql<number>`count(*) over()`.mapWith(Number),
+      })
+      .from(workspaceModel)
+      .where(
+        and(
+          eq(workspaceModel.tenantId, input.tenantId),
+          ne(workspaceModel.ownerId, input.resellerId),
+        ),
+      )
+      .orderBy(asc(workspaceModel.id))
+      .limit(input.limit)
+    return {
+      total: rows[0]?.total ?? 0,
+      workspaces: rows.map(({ id, name }) => ({ id, name })),
+    }
+  },
+
+  /** Owned workspaces, keyset-paged by id (ascending). `after` is the last id of the previous page. */
+  async listOwnedPage(
+    input: {
+      ownerId: string
+      tenantId?: string
+      after?: string
+      limit: number
+    },
+    tx: DatabaseClient = db,
+  ): Promise<WorkspaceModel[]> {
+    return await tx
+      .select()
+      .from(workspaceModel)
+      .where(
+        and(
+          eq(workspaceModel.ownerId, input.ownerId),
+          input.tenantId
+            ? eq(workspaceModel.tenantId, input.tenantId)
+            : undefined,
+          input.after ? gt(workspaceModel.id, input.after) : undefined,
+        ),
+      )
+      .orderBy(asc(workspaceModel.id))
+      .limit(input.limit)
   },
 }

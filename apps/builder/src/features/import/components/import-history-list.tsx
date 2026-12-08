@@ -35,6 +35,7 @@ const STATUS_STYLES: Record<ImportStatus, string> = {
   processing: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
   completed: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   failed: "bg-destructive/15 text-destructive",
+  cancelled: "bg-muted text-muted-foreground",
 }
 
 const isRunning = (status: ImportStatus) =>

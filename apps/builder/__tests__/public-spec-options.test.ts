@@ -2,6 +2,7 @@
 
 import { describe, expect, test } from "vitest"
 import {
+  ACCOUNT_API_TOKEN_SCHEME,
   CHANNEL_API_TOKEN_SCHEME,
   MOBILE_APP_TOKEN_SCHEME,
   PUBLIC_SECURITY_SCHEMES,
@@ -10,7 +11,7 @@ import {
 } from "../src/lib/orpc/public-spec"
 
 describe("publicSpecGenerateOptions", () => {
-  test("declares all five security schemes", () => {
+  test("declares all six security schemes", () => {
     expect(Object.keys(PUBLIC_SECURITY_SCHEMES).sort()).toEqual(
       [
         "bearerAuth",
@@ -18,6 +19,7 @@ describe("publicSpecGenerateOptions", () => {
         "tokenInSearchParams",
         CHANNEL_API_TOKEN_SCHEME,
         MOBILE_APP_TOKEN_SCHEME,
+        ACCOUNT_API_TOKEN_SCHEME,
       ].sort(),
     )
   })

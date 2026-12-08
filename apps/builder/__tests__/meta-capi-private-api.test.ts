@@ -96,7 +96,8 @@ describe("meta CAPI signal private API", () => {
       context,
     })
 
-    expect(result).toBe(state)
+    // `conversions` is not held by this member: the popover is told it cannot send.
+    expect(result).toEqual({ ...state, canSend: false })
     expect(mocks.assertConversationAccessForCaller).toHaveBeenCalledWith(
       {
         workspace: context.workspace,
@@ -134,6 +135,23 @@ describe("meta CAPI signal private API", () => {
     expect(mocks.getConversationSignalState).toHaveBeenCalledWith(
       expect.objectContaining({ includeCustomerIdentifier: true }),
     )
+  })
+
+  test.each([
+    ["conversions", { conversions: true }],
+    ["superAdmin", { superAdmin: true }],
+  ])("signalState tells a member with %s that they can send", async (_name, permissions) => {
+    mocks.getConversationSignalState.mockResolvedValue({})
+
+    const result = await handlersByPath[STATE_PATH]?.({
+      input: { workspaceId: "ws-1", conversationId: "conv-1" },
+      context: {
+        ...context,
+        workspaceMember: { userId: "u-1", permissions },
+      },
+    })
+
+    expect(result).toEqual({ canSend: true })
   })
 
   test("signalState reads nothing for a conversation outside the member's scope", async () => {

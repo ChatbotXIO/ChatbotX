@@ -1,54 +1,40 @@
 // @vitest-environment node
 
+import type { ReactNode } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   findMessenger: vi.fn(),
   findInstagram: vi.fn(),
   findWhatsapp: vi.fn(),
-  findWorkspace: vi.fn(),
-  resolveForOwner: vi.fn(),
-  resolveOwnerForWorkspace: vi.fn(),
-  resolveProviderOrigin: vi.fn(),
   notFound: vi.fn(() => {
     throw new Error("NOT_FOUND")
   }),
 }))
 
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }))
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children?: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}))
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}))
 vi.mock("@/features/integration-messenger/queries", () => ({
   findIntegrationMessenger: mocks.findMessenger,
 }))
 vi.mock("@/features/integration-instagram/queries", () => ({
   findIntegrationInstagram: mocks.findInstagram,
 }))
-// Only the services these pages are allowed to use exist on the mock: touching
-// `metaConversionsService` (a live scope refresh) would throw.
+// Only the WhatsApp lookup exists on the mock: these pages must not touch
+// `metaConversionsService` (a live scope refresh) or any credential.
 vi.mock("@chatbotx.io/business", () => ({
   integrationWhatsappService: { findByIdForWorkspace: mocks.findWhatsapp },
-  platformCredentialService: { resolveForOwner: mocks.resolveForOwner },
-  workspaceService: { findById: mocks.findWorkspace },
 }))
-vi.mock("@/lib/platform-credential-owner", () => ({
-  resolveOwnerForWorkspace: mocks.resolveOwnerForWorkspace,
-}))
-vi.mock("@/lib/provider-origin", () => ({
-  resolveProviderOriginForCredential: mocks.resolveProviderOrigin,
-}))
-vi.mock(
-  "@/features/integration-messenger/components/messenger-capi-tab",
-  () => ({
-    MessengerCapiTab: () => null,
-  }),
-)
-vi.mock(
-  "@/features/integration-instagram/components/instagram-capi-tab",
-  () => ({
-    InstagramCapiTab: () => null,
-  }),
-)
-vi.mock("@/features/integration-whatsapp/components/whatsapp-capi-tab", () => ({
-  WhatsappCapiTab: () => null,
+vi.mock("@/features/meta-conversions/components/capi-settings-summary", () => ({
+  CapiSettingsSummary: () => null,
 }))
 
 const { default: MessengerAdsPage } = await import(
@@ -70,13 +56,12 @@ const propsOf = (element: unknown) =>
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.resolveOwnerForWorkspace.mockResolvedValue("owner-1")
-  mocks.findWorkspace.mockResolvedValue({ id: "ws-1", ownerId: "owner-1" })
 })
 
 describe("Messenger Ads page", () => {
   const row = {
     id: "7",
+    inboxId: "70",
     datasetId: "ds-1",
     capiTestEventCode: "T1",
     hasCapiScope: false,
@@ -85,18 +70,16 @@ describe("Messenger Ads page", () => {
     auth: { tokens: { accessToken: "page-token" } },
   }
 
-  test("derives the connection on the server and hands the tab only plain fields", async () => {
+  test("derives the connection on the server and hands the summary only plain fields", async () => {
     mocks.findMessenger.mockResolvedValue(row)
 
     const props = propsOf(await MessengerAdsPage(params()))
 
     expect(props).toEqual({
+      channel: "messenger",
       connection: "connected",
-      integrationMessenger: {
-        id: "7",
-        datasetId: "ds-1",
-        capiTestEventCode: "T1",
-      },
+      integration: { id: "7", inboxId: "70" },
+      workspaceId: "100",
     })
     expect(JSON.stringify(props)).not.toContain("SECRET")
     expect(JSON.stringify(props)).not.toContain("page-token")
@@ -125,6 +108,7 @@ describe("Messenger Ads page", () => {
 describe("Instagram Ads page", () => {
   const row = {
     id: "9",
+    inboxId: "90",
     type: "facebook",
     datasetId: "ds-2",
     capiTestEventCode: null,
@@ -136,33 +120,33 @@ describe("Instagram Ads page", () => {
   test("keeps a legacy row with its dataset and stored scope connected", async () => {
     mocks.findInstagram.mockResolvedValue(row)
 
-    expect(propsOf(await InstagramAdsPage(params("9")))).toEqual({
+    expect(propsOf(await InstagramAdsPage(params("9")))).toMatchObject({
+      channel: "instagram",
       connection: "connected",
-      integrationInstagram: {
-        id: "9",
-        type: "facebook",
-        datasetId: "ds-2",
-        capiTestEventCode: null,
-      },
+      integration: { id: "9", inboxId: "90" },
+      unsupported: false,
+      children: null,
     })
   })
 
-  test("passes the account type through so the tab can mark Business Login unsupported", async () => {
+  test("marks Business Login unsupported and explains how to connect through Facebook", async () => {
     mocks.findInstagram.mockResolvedValue({ ...row, type: "instagram" })
 
-    expect(
-      (
-        propsOf(await InstagramAdsPage(params("9"))).integrationInstagram as {
-          type: string
-        }
-      ).type,
-    ).toBe("instagram")
+    const props = propsOf(await InstagramAdsPage(params("9")))
+
+    expect(props.unsupported).toBe(true)
+    const markup = renderToStaticMarkup(props.children as ReactNode)
+    expect(markup).toContain("unsupportedExplanation")
+    expect(markup).toContain(
+      "/channels/create?channel=instagram-facebook&amp;workspaceId=100",
+    )
   })
 })
 
 describe("WhatsApp Ads page", () => {
   const row = {
     id: "3",
+    inboxId: "30",
     datasetId: "ds-3",
     capiTestEventCode: null,
     hasCapiScope: false,
@@ -170,41 +154,16 @@ describe("WhatsApp Ads page", () => {
     capiAccessToken: null,
     isCoexist: true,
   }
-  const publicConfig = { clientId: "app-1", capiConfigId: "capi" }
 
-  beforeEach(() => {
-    mocks.resolveForOwner.mockResolvedValue({ publicConfig })
-    mocks.resolveProviderOrigin.mockResolvedValue("https://broker.example.test")
-  })
-
-  test("builds the popup inputs for the tab and keeps a dataset-only row connected", async () => {
+  test("keeps a dataset-only row connected and needs no platform credential", async () => {
     mocks.findWhatsapp.mockResolvedValue(row)
 
-    const props = propsOf(await WhatsappAdsPage(params("3")))
-
-    expect(props).toEqual({
+    expect(propsOf(await WhatsappAdsPage(params("3")))).toEqual({
+      channel: "whatsapp",
       connection: "connected",
-      integrationWhatsapp: {
-        id: "3",
-        datasetId: "ds-3",
-        capiTestEventCode: null,
-        isCoexist: true,
-      },
-      settings: publicConfig,
-      oauthCallbackUrl:
-        "https://broker.example.test/integrations/whatsapp/callback",
+      integration: { id: "3", inboxId: "30" },
+      workspaceId: "100",
     })
-    expect(mocks.resolveForOwner).toHaveBeenCalledWith({
-      ownerId: "owner-1",
-      type: "whatsapp",
-    })
-  })
-
-  test("still renders when the platform has no WhatsApp app: the tab explains it on click", async () => {
-    mocks.findWhatsapp.mockResolvedValue(row)
-    mocks.resolveForOwner.mockResolvedValue(null)
-
-    expect(propsOf(await WhatsappAdsPage(params("3"))).settings).toBeNull()
   })
 
   test("a missing integration is a 404", async () => {

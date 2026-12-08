@@ -161,7 +161,8 @@
     "editSchedule": "Sửa lịch"
   },
   "errors": {
-    "superAdminRequired": "Bạn cần là super admin của workspace để thực hiện thao tác này."
+    "superAdminRequired": "Bạn cần là super admin của workspace để thực hiện thao tác này.",
+    "permissionRequired": "Bạn không có quyền thực hiện thao tác này."
   },
   "inboxTranslation": {
     "settings": {
@@ -765,6 +766,10 @@
       "title": "TikTok",
       "description": "Có thể chứa khuyến mãi và chỉ được gửi cho người dùng đã nhắn tin cho bot của bạn trong vòng 24 giờ qua. Broadcast TikTok chỉ hỗ trợ văn bản và hình ảnh."
     },
+    "zaloPersonalAllContacts": {
+      "title": "Zalo Cá nhân",
+      "description": "Dùng loại tin này khi bạn muốn gửi broadcast tới các liên hệ Zalo Cá nhân của mình."
+    },
     "flowType": {
       "flow": {
         "title": "Luồng",
@@ -928,7 +933,9 @@
         "undo": "Hoàn tác",
         "error": "Lần gửi này không thể thay đổi được nữa"
       }
-    }
+    },
+    "restrictedFilterNote": "Tập đối tượng này dùng các điều kiện bạn không có quyền xem nên không thể lưu hoặc gửi. Hãy nhờ quản trị viên không gian làm việc thay đổi.",
+    "receiversUnavailable": "Không có số lượng"
   },
   "commentAutomation": {
     "stats": {
@@ -1247,7 +1254,6 @@
     },
     "fieldGroups": {
       "opportunity": "Cơ hội",
-      "instagram": "Instagram",
       "analytics": "Phân tích",
       "facebookInstagramComment": "Bình luận Facebook/Instagram",
       "broadcastWhatsapp": "Broadcast (WhatsApp)",
@@ -1324,6 +1330,31 @@
         "has": "Có",
         "hasNo": "Không có"
       }
+    },
+    "moreValues": "+{count} giá trị khác",
+    "valueExample": "ví dụ: {example}",
+    "textList": {
+      "label": "Danh sách ID",
+      "placeholder": "Dán ID, mỗi dòng một ID hoặc cách nhau bằng dấu phẩy",
+      "placeholderLines": "Dán ID, mỗi dòng một ID",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# ID trùng đã loại} other {# ID trùng đã loại}}",
+      "invalid": "{count, plural, one {# không hợp lệ} other {# không hợp lệ}}",
+      "invalidValues": "Không hợp lệ: {values}",
+      "overLimit": "Quá nhiều ID. Tối đa {max} mỗi điều kiện; hãy xóa bớt {extra} để lưu.",
+      "clearAll": "Xóa tất cả"
+    },
+    "identifier": {
+      "negativeHint": "Liên hệ không có {field} cũng khớp."
+    },
+    "exactMatch": {
+      "invalid": "{field} không hợp lệ.",
+      "variablesNotAllowed": "Biến chỉ có thể dùng trong bước Điều kiện của luồng.",
+      "tooLong": "Quá dài. Giới hạn là {max} ký tự."
+    },
+    "restricted": {
+      "value": "Đã ẩn",
+      "label": "Bạn không có quyền xem hoặc thay đổi điều kiện này."
     }
   },
   "channels": {
@@ -1424,6 +1455,56 @@
         "duplicate": "Lựa chọn trùng lặp"
       },
       "progressLabel": "Tiến trình"
+    },
+    "voice": {
+      "accountSidLabel": "Account SID",
+      "authTokenLabel": "Auth Token",
+      "credentialsHelp": "Nhập Account SID và Auth Token từ Twilio Console, sau đó chọn các số cần kết nối. Mỗi số trở thành một hộp thư Voice riêng.",
+      "loadNumbers": "Tải danh sách số",
+      "numbersLabel": "Số điện thoại",
+      "noNumbers": "Không tìm thấy số điện thoại nào trong tài khoản Twilio này.",
+      "alreadyConnected": "Đã kết nối",
+      "notVoiceCapable": "Số này không thể nhận cuộc gọi.",
+      "inUseWarning": "Đang được dùng bởi {url}. Kết nối sẽ thay thế; ngắt kết nối sẽ khôi phục.",
+      "defaultReplyNote": "Cuộc gọi chạy luồng Trả lời mặc định (Cài đặt → Chung). Hãy xây dựng luồng với kênh Voice.",
+      "authFailed": "Twilio đã từ chối Account SID hoặc Auth Token.",
+      "channelHidden": "Voice không khả dụng cho không gian làm việc này.",
+      "phoneNumber": "Số điện thoại",
+      "done": "Xong",
+      "status": {
+        "connected": "Đã kết nối",
+        "duplicated": "Đã được kết nối",
+        "failed": "Thất bại"
+      },
+      "trunkNotSupported": "Số này được định tuyến bởi SIP trunk. Hãy gỡ số khỏi trunk trong Twilio để kết nối.",
+      "reason": {
+        "notFound": "Không tìm thấy số này trong tài khoản Twilio.",
+        "notVoiceCapable": "Số này không thể nhận cuộc gọi.",
+        "trunkAttached": "Được định tuyến bởi SIP trunk. Hãy gỡ số khỏi trunk trong Twilio trước.",
+        "duplicated": "Đã được kết nối trong không gian làm việc này hoặc một không gian khác.",
+        "unknown": "Đã xảy ra lỗi. Vui lòng thử lại."
+      },
+      "providerLabel": "Nhà cung cấp",
+      "providerTwilio": "Twilio",
+      "providerAudioCodes": "AudioCodes",
+      "audioCodesHelp": "Nhập các số điện thoại mà người gọi sẽ quay tới (các số LiveHub được định tuyến tới bot của bạn), theo định dạng quốc tế. Mỗi số trở thành một hộp thư Voice riêng.",
+      "phoneNumbersLabel": "Số điện thoại",
+      "addNumber": "Thêm số",
+      "removeNumber": "Xóa số",
+      "invalidPhoneNumber": "Dùng định dạng quốc tế, ví dụ +15551234567.",
+      "botUrlLabel": "URL Bot",
+      "tokenLabel": "Mã bảo mật",
+      "tokenShownOnce": "Hãy sao chép mã này ngay. Mã chỉ hiển thị một lần và không thể xem lại.",
+      "tokenPrefixInfo": "Mã hiện tại bắt đầu bằng {prefix}",
+      "tokenRegenerated": "Đã tạo mã mới.",
+      "regenerateTitle": "Tạo lại mã?",
+      "regenerateWarning": "Mã hiện tại sẽ ngừng hoạt động ngay lập tức. Hãy cập nhật trong LiveHub, nếu không các cuộc gọi sẽ thất bại.",
+      "endpointTitle": "Kết nối LiveHub",
+      "stepsTitle": "Thiết lập LiveHub",
+      "liveHubStep1": "Mở Bot connections và chọn Add.",
+      "liveHubStep2": "Chọn \"AudioCodes Bot API\" và chọn chế độ HTTP.",
+      "liveHubStep3": "Dán URL Bot và Mã bảo mật ở trên.",
+      "liveHubStep4": "Định tuyến các số của bạn tới bot này. DTMF không cần cài đặt."
     }
   },
   "workspace": {
@@ -1517,6 +1598,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo Cá nhân"
     },
     "telegram": {
       "label": "Telegram",
@@ -1886,10 +1970,10 @@
       "label": "ID Liên hệ"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID theo Trang)",
+      "igsid": "IGSID (ID theo Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID người dùng theo doanh nghiệp)",
       "zaloUserId": "ID người dùng Zalo",
       "telegramChatId": "Chat ID Telegram",
       "tiktokUserId": "ID người dùng TikTok",
@@ -2335,6 +2419,14 @@
       "label": "Văn bản",
       "placeholder": "Nhập văn bản"
     },
+    "timeDisplayFormat": {
+      "description": "Cách hiển thị giờ cho các thành viên trong Hộp thư.",
+      "label": "Định dạng giờ",
+      "options": {
+        "24-hour": "24 giờ",
+        "12-hour": "12 giờ"
+      }
+    },
     "timezone": {
       "description": "Liên hệ được gán múi giờ này khi múi giờ liên hệ không xác định.",
       "label": "Múi giờ"
@@ -2493,7 +2585,13 @@
       "onlyAssignedContacts": "Chỉ liên hệ được gán",
       "emailAndPhone": "Email và Số điện thoại",
       "broadcast": "Phát sóng",
-      "ecommerce": "Thương mại điện tử"
+      "ecommerce": "Thương mại điện tử",
+      "triggers": "Kích hoạt",
+      "webhooks": "Webhooks",
+      "conversions": "Conversions",
+      "triggersDescription": "Tạo, chỉnh sửa và xóa Kích hoạt.",
+      "webhooksDescription": "Tạo, chỉnh sửa và xóa Webhooks.",
+      "conversionsDescription": "Gửi, nhập và tự động hóa chuyển đổi. Thành viên có quyền Phân tích có thể xem."
     },
     "member": {
       "label": "Thành viên"
@@ -2797,6 +2895,7 @@
       "fileTooLarge": "Tệp vượt quá giới hạn {size} MB.",
       "unsupportedFileType": "Định dạng tệp này không được hỗ trợ.",
       "unableToReadHeaders": "Không thể đọc tiêu đề của tệp nhập.",
+      "tooManyRows": "Tệp có hơn {rows} dòng.",
       "uploadError": "Không thể tải tệp lên.",
       "histories": {
         "title": "Lịch sử nhập",
@@ -3195,7 +3294,8 @@
     },
     "tiktokPublishing": {
       "label": "Đăng bài lên TikTok"
-    }
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {
@@ -3307,6 +3407,10 @@
       "setMessengerUserPersistentMenu": "Thiết lập menu cố định người dùng",
       "enableMessengerComposer": "Bật ô nhập tin nhắn Messenger",
       "disableMessengerComposer": "Tắt ô nhập tin nhắn Messenger",
+      "voice": "Giọng nói",
+      "voiceHangUp": "Cúp máy",
+      "voiceTransferCall": "Chuyển cuộc gọi",
+      "voiceTransferCallHint": "Cuộc gọi được chuyển tới số này. Không có nội dung nào sau hành động này được phát trong cuộc gọi.",
       "setMessengerPersona": "Thiết lập cá nhân hoá (Personas)",
       "updateMessengerContactData": "Cập nhật dữ liệu liên hệ",
       "sendAudio": "Gửi âm thanh",
@@ -3377,7 +3481,10 @@
       "findPlacesNearMe": "Tìm địa điểm gần tôi",
       "callPhoneNumber": "Gọi số điện thoại",
       "copyText": "Sao chép văn bản",
-      "sendChannelPost": "Gửi bài viết"
+      "sendChannelPost": "Gửi bài viết",
+      "zaloPersonal": "Zalo Cá nhân",
+      "zaloPersonalFindUser": "Tìm/Thêm người dùng Zalo",
+      "zaloPersonalFriendRequest": "Gửi lời mời kết bạn Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -3502,7 +3609,15 @@
     "dataWasSaved": "Đã lưu dữ liệu",
     "media": {
       "stepUnsupportedOnChannel": "Kênh này không gửi được loại media này — bước sẽ bị bỏ qua. Hãy xoá bước, hoặc đổi node sang kênh có hỗ trợ.",
-      "buttonsSkippedOnChannel": "Kênh này không gửi được nút kèm tin nhắn media — các nút sẽ bị bỏ qua. Hãy đặt chúng ở bước văn bản ngay sau."
+      "buttonsSkippedOnChannel": "Kênh này không gửi được nút kèm tin nhắn media — các nút sẽ bị bỏ qua. Hãy đặt chúng ở bước văn bản ngay sau.",
+      "captionLabel": "Chú thích",
+      "sendAsVoiceNote": "Gửi dạng tin nhắn thoại",
+      "sendAsVideoNote": "Gửi dạng video tròn",
+      "voiceNoteHint": "Dùng file OGG (Opus), MP3 hoặc M4A.",
+      "videoNoteHint": "Dùng file MP4 hình vuông, dài tối đa 1 phút.",
+      "videoNoteCaptionHint": "Video tròn không có chú thích, nên chú thích sẽ được gửi thành một tin nhắn riêng ngay sau video.",
+      "voiceNote": "Tin nhắn thoại",
+      "videoNote": "Video tròn"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Chỉnh sửa nút",
@@ -3744,6 +3859,9 @@
         "inboxMismatch": "Bài đăng này thuộc hộp thư khác"
       },
       "noMatch": "Không có bài đăng nào khớp với tìm kiếm của bạn."
+    },
+    "getUserData": {
+      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
     }
   },
   "folders": {
@@ -4042,80 +4160,6 @@
         "cta": "Kết nối tài khoản WhatsApp"
       }
     },
-    "conversionEvents": {
-      "title": "Sự kiện chuyển đổi",
-      "tabs": {
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "messenger": "Messenger",
-        "whatsapp": "WhatsApp"
-      },
-      "manageAdsAccounts": "Quản lý tài khoản quảng cáo",
-      "export": "Xuất",
-      "selectAll": "Chọn tất cả",
-      "whatsappAsset": "Tài sản WhatsApp",
-      "selectWhatsappAsset": "Chọn tài sản WhatsApp",
-      "selectIntegration": "Tích hợp",
-      "selectIntegrationPlaceholder": "Chọn tích hợp",
-      "noIntegrationsConnected": "Chưa có tích hợp nào được kết nối cho kênh này.",
-      "connectIntegration": "Kết nối một kênh",
-      "templates": "Mẫu tin nhắn",
-      "selectTemplates": "Chọn mẫu tin nhắn",
-      "noTemplates": "Không tìm thấy mẫu đã phê duyệt.",
-      "existingRules": "Quy tắc hiện có",
-      "noRules": "Chưa có quy tắc chuyển đổi cho tài sản WhatsApp này.",
-      "noRulesGeneric": "Chưa có quy tắc chuyển đổi cho tích hợp này.",
-      "toggleRule": "Bật hoặc tắt quy tắc",
-      "deleteRule": "Xóa quy tắc",
-      "qualifyingTemplateMessageSent": "Tin nhắn mẫu đủ điều kiện được gửi",
-      "qualifyingFirstReply": "Liên hệ gửi tin nhắn đầu tiên",
-      "qualifyingAnyReply": "Liên hệ gửi tin nhắn",
-      "when": "Khi",
-      "whenOptions": {
-        "templateSent": "Tin nhắn mẫu đủ điều kiện được gửi",
-        "tagApplied": "Liên hệ được gắn thẻ",
-        "keywordMatched": "Tin nhắn của liên hệ khớp với quy tắc từ khóa",
-        "contactReplied": "Liên hệ gửi tin nhắn"
-      },
-      "tags": "Thẻ",
-      "selectTags": "Chọn thẻ",
-      "noTags": "Không tìm thấy thẻ nào.",
-      "untitledKeywordRule": "(quy tắc từ khóa chưa đặt tên)",
-      "keywordRules": "Quy tắc từ khóa",
-      "selectKeywordRules": "Chọn quy tắc từ khóa",
-      "noKeywordRules": "Không tìm thấy quy tắc từ khóa chiều vào nào.",
-      "replyOptions": "Tùy chọn trả lời",
-      "firstReplyOnly": "Chỉ tin nhắn đầu tiên",
-      "dedupeNote": "Tối đa 1 sự kiện mỗi ngày cho mỗi cuộc hội thoại theo từng quy tắc.",
-      "dealWon": "Chốt giao dịch",
-      "eventTypeLead": "Khách tiềm năng",
-      "eventTypePurchase": "Mua hàng",
-      "messages": {
-        "ruleSaved": "Đã lưu quy tắc chuyển đổi",
-        "ruleUpdated": "Đã cập nhật quy tắc chuyển đổi",
-        "ruleDeleted": "Đã xóa quy tắc chuyển đổi"
-      },
-      "mockAdAccount": "Banana 1",
-      "mockPages": {
-        "page1": "Trang 1",
-        "page2": "Trang 2"
-      },
-      "trackQualifiedLeads": {
-        "title": "Theo dõi khách hàng tiềm năng đạt chuẩn",
-        "question": "Tại thời điểm nào trong cuộc hội thoại bạn muốn xác định một liên hệ là khách hàng tiềm năng?",
-        "when": "Khi",
-        "then": "Thì đánh dấu khách hàng tiềm năng CTWA là",
-        "thenGeneric": "Thì đánh dấu khách hàng tiềm năng là"
-      },
-      "trackPurchases": {
-        "title": "Theo dõi mua hàng",
-        "question": "Mẫu tin nào xác nhận một giao dịch mua?",
-        "when": "Khi",
-        "then": "Thì",
-        "noValueNote": "Quy tắc mua hàng ghi nhận một chuyển đổi Mua mà không có giá trị đơn hàng — nó được tính vào số lượt mua nhưng cộng 0 vào doanh thu. Giá trị đơn hàng chỉ được ghi nhận bởi Meta Automatic Events.",
-        "questionGeneric": "Tại thời điểm nào trong hội thoại bạn muốn ghi nhận một lượt mua hàng?"
-      }
-    },
     "analytics": {
       "title": "Phân tích quảng cáo",
       "funnelOverview": "Tổng quan phễu",
@@ -4202,6 +4246,27 @@
         "channel": "Kênh"
       },
       "empty": "Chưa có dữ liệu. Hãy kết nối tài khoản quảng cáo và bắt đầu theo dõi chuyển đổi."
+    },
+    "conversionEvents": {
+      "tabs": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "messenger": "Messenger",
+        "whatsapp": "WhatsApp"
+      },
+      "selectIntegration": "Tích hợp",
+      "templates": "Mẫu tin nhắn",
+      "selectTemplates": "Chọn mẫu tin nhắn",
+      "noTemplates": "Không tìm thấy mẫu đã phê duyệt.",
+      "tags": "Thẻ",
+      "selectTags": "Chọn thẻ",
+      "noTags": "Không tìm thấy thẻ nào.",
+      "keywordRules": "Quy tắc từ khóa",
+      "selectKeywordRules": "Chọn quy tắc từ khóa",
+      "noKeywordRules": "Không tìm thấy quy tắc từ khóa chiều vào nào.",
+      "replyOptions": "Tùy chọn trả lời",
+      "firstReplyOnly": "Chỉ tin nhắn đầu tiên",
+      "dedupeNote": "Tối đa 1 sự kiện mỗi ngày cho mỗi cuộc hội thoại theo từng quy tắc."
     }
   },
   "googleSheets": {
@@ -4663,6 +4728,8 @@
     "changeHideState": "Thay đổi trạng thái ẩn",
     "commentHidden": "Bình luận này đã bị ẩn",
     "commentMediaUnavailable": "Bình luận này chứa GIF, sticker hoặc ảnh không hiển thị được",
+    "unsupportedContent": "Tin nhắn này (ví dụ GIF hoặc tin nhắn thoại) không hiển thị được ở đây. Mở ứng dụng để xem.",
+    "unsupportedContentPreview": "Đã gửi tin nhắn không hỗ trợ",
     "messageDeleted": "Tin nhắn này đã bị xoá.",
     "sendFailed": "Gửi thất bại",
     "repliedToStory": "Đã trả lời story của bạn",
@@ -4829,6 +4896,7 @@
     },
     "savedReplyTextOrImageRequired": "Hãy nhập chữ hoặc thêm ít nhất một ảnh",
     "imagesNotSupportedOnChannel": "{channel} không gửi được hình ảnh trong cuộc trò chuyện này",
+    "voiceComposerDisabled": "Bạn không thể gửi tin nhắn trong cuộc gọi điện thoại.",
     "tooManyImagesOnChannel": "{channel} chỉ gửi được tối đa {max} ảnh trong cuộc trò chuyện này",
     "savedReplyImagesRemoved": "Đã bỏ những ảnh không gửi được ở đây",
     "onlyImagesAllowed": "Chỉ được thêm hình ảnh",
@@ -4858,7 +4926,10 @@
       "discard": "Hủy các tin đang chờ",
       "dismiss": "Bỏ qua"
     },
-    "sendChannelPostPostRequired": "Hãy chọn một bài viết để gửi."
+    "sendChannelPostPostRequired": "Hãy chọn một bài viết để gửi.",
+    "mediaCaptionUnsupported": "Kênh này không gửi được chú thích kèm media. Hãy xoá chú thích, hoặc chuyển node sang kênh có hỗ trợ chú thích.",
+    "mediaCaptionTooLongForChannel": "Chú thích dài hơn mức kênh này cho phép. Hãy rút ngắn lại.",
+    "mediaNoteUnsupported": "Kênh này không gửi được tin nhắn thoại hoặc video tròn. Hãy tắt tuỳ chọn gửi dạng note."
   },
   "instagram": {
     "description": "Tích hợp này cho phép bạn tạo bot Instagram.",
@@ -5900,6 +5971,141 @@
       "disabled": "Đã tắt"
     },
     "refreshPermissions": "Làm mới quyền"
+  },
+  "zaloPersonal": {
+    "connected": "Đã kết nối tài khoản Zalo",
+    "renewed": "Đã làm mới đăng nhập Zalo",
+    "reconnected": "Đã kết nối lại tài khoản Zalo",
+    "reconnect": "Kết nối lại",
+    "scanAgain": "Quét lại mã QR",
+    "statusLabel": "Trạng thái",
+    "status": {
+      "connected": "Đã kết nối",
+      "needsReauth": "Cần kết nối lại",
+      "paused": "Tạm dừng",
+      "disconnected": "Đã ngắt kết nối"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Hãy quét mã QR mới.",
+      "sessionReplaced": "Zalo Web đã được mở ở nơi khác nên tin nhắn bị dừng. Bấm Kết nối lại để tiếp tục (Zalo Web kia sẽ bị đăng xuất).",
+      "proxyUnreachable": "Proxy của kênh này không dùng được nên tin nhắn đã ngừng. Sửa proxy để chạy lại."
+    },
+    "errors": {
+      "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    },
+    "qr": {
+      "title": "Kết nối tài khoản Zalo cá nhân",
+      "description": "Quét mã QR bằng ứng dụng Zalo trên điện thoại.",
+      "imageAlt": "Mã QR đăng nhập Zalo",
+      "expiresIn": "Mã hết hạn sau {seconds} giây",
+      "step1": "Mở ứng dụng Zalo trên điện thoại",
+      "step2": "Vào mục Cài đặt, nhấn nút quét QR",
+      "step3": "Quét mã này và xác nhận đăng nhập",
+      "noteParallel": "Một tài khoản có thể đăng nhập song song ở đây, trên ứng dụng Zalo điện thoại và Zalo máy tính.",
+      "noteZaloWeb": "Khi đã kết nối, không nên đăng nhập Zalo trên trình duyệt web (Zalo Web) nữa.",
+      "noteOtherBrowser": "Nếu mở Zalo Web ở trình duyệt khác, tài khoản ở đây sẽ bị mất kết nối.",
+      "noteReconnect": "Nếu tài khoản bị mất kết nối hoặc không nhận được tin nhắn, hãy tạo mã QR mới để kết nối lại.",
+      "noteRisk": "Đây là kết nối không chính thức. Gửi quá nhiều tin hoặc nhắn cho người lạ có thể khiến Zalo hạn chế tài khoản.",
+      "newCode": "Tạo mã QR mới",
+      "expired": "Mã QR đã hết hạn. Hãy tạo mã mới.",
+      "declined": "Lần đăng nhập đã bị từ chối trên điện thoại.",
+      "cancelled": "Đã hủy lần đăng nhập.",
+      "preparing": "Đang tạo mã QR…",
+      "scanned": "Đã quét. Hãy xác nhận đăng nhập trên điện thoại.",
+      "scannedBy": "{name} đã quét mã. Hãy xác nhận đăng nhập trên điện thoại.",
+      "errors": {
+        "channelDuplicated": "Tài khoản Zalo này đã được kết nối với một không gian làm việc khác.",
+        "channelLimitReached": "Gói hiện tại không còn chỗ cho kênh mới.",
+        "qrNotReady": "Không tạo được mã QR. Vui lòng thử lại sau vài phút.",
+        "unknown": "Không kết nối được tài khoản Zalo. Vui lòng thử lại."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Tìm số điện thoại trên Zalo bằng một tài khoản Zalo cá nhân.",
+      "account": "Tài khoản Zalo",
+      "accountCurrent": "Tài khoản của cuộc trò chuyện này",
+      "phoneNumberHint": "Số điện thoại hoặc biến như '{{phone_number}}'.",
+      "ifFound": "Nếu tìm thấy người dùng",
+      "addFriend": "Gửi lời mời kết bạn",
+      "friendMessage": "Lời nhắn kèm lời mời kết bạn",
+      "createContact": "Tạo mới khách hàng",
+      "saveUserId": "Lưu ID Zalo của khách vào",
+      "saveName": "Lưu tên Zalo của khách vào",
+      "saveAvatar": "Lưu ảnh đại diện của khách vào",
+      "findUserBranches": "Thành công: có người dùng Zalo dùng số này. Lỗi: không có, hoặc Zalo từ chối tìm kiếm.",
+      "friendRequestDescription": "Gửi lời mời kết bạn từ tài khoản Zalo cá nhân của cuộc trò chuyện này.",
+      "otherUser": "Khách hàng khác",
+      "zaloUserId": "ID Zalo của khách",
+      "zaloUserIdHint": "ID người dùng Zalo hoặc biến chứa ID đó."
+    },
+    "historySync": {
+      "open": "Tin nhắn cũ",
+      "title": "Đồng bộ tin nhắn cũ",
+      "description": "Đưa các cuộc trò chuyện 1-1 cũ của tài khoản Zalo này vào Inbox, kèm khách hàng và đúng thời gian gốc.",
+      "noteWindow": "Lấy lại tối đa 90 ngày. Bỏ qua chat nhóm. Lấy được xa đến đâu là do Zalo.",
+      "noteNoAutomation": "Tin cũ không chạy flow, từ khoá, AI hay gửi thông báo, và tin đã có trong Inbox không bị lưu trùng.",
+      "noteListener": "Cần điện thoại đang đăng nhập tài khoản Zalo này: bạn xác nhận đồng bộ trong Zalo App. Việc đồng bộ bắt đầu trong vòng một phút khi tài khoản đang kết nối.",
+      "aiReads": "Cho AI đọc tin nhắn cũ",
+      "start": "Bắt đầu đồng bộ",
+      "startAgain": "Đồng bộ lại",
+      "stop": "Dừng đồng bộ",
+      "close": "Đóng",
+      "started": "Bắt đầu đồng bộ tin nhắn, đảm bảo App Zalo luôn được mở để giữ kết nối",
+      "stopped": "Đã dừng đồng bộ tin nhắn cũ",
+      "counts": "Đã nhập {contacts} khách hàng và {messages} tin nhắn",
+      "status": {
+        "waiting": "Đang chờ tài khoản kết nối",
+        "confirmOnPhone": "Mở Zalo App bấm Đồng bộ ngay",
+        "running": "Đang đồng bộ, vui lòng giữ App Zalo",
+        "succeeded": "Xong",
+        "partial": "Xong, một số cuộc trò chuyện bị lỗi",
+        "failed": "Thất bại"
+      },
+      "phoneError": {
+        "rejected": "Bạn đã huỷ đồng bộ",
+        "busy": "Điện thoại đang bận đồng bộ hoặc sao lưu. Hãy thử lại sau.",
+        "lowStorage": "Điện thoại sắp hết bộ nhớ.",
+        "loggedOut": "Zalo trên điện thoại đã đăng xuất.",
+        "timeout": "Điện thoại không phản hồi kịp. Mở Zalo App rồi thử lại.",
+        "transfer": "Điện thoại không gửi được tin nhắn. Hãy thử lại."
+      }
+    },
+    "proxy": {
+      "open": "Proxy",
+      "fix": "Sửa proxy",
+      "title": "Proxy cho tài khoản Zalo này",
+      "description": "Mọi việc của kênh trên Zalo đều đi qua proxy này: nhận và gửi tin, đồng bộ tin nhắn cũ, tìm người và kết bạn. Hãy dùng proxy ở Việt Nam.",
+      "current": "Proxy hiện tại: {address}",
+      "none": "Chưa có proxy: kênh dùng địa chỉ của máy chủ.",
+      "rowLabel": "Proxy: {address}",
+      "rowNone": "Chưa có proxy",
+      "urlLabel": "Địa chỉ proxy",
+      "urlPlaceholder": "http://user:password@IP:port",
+      "test": "Kiểm tra",
+      "save": "Lưu",
+      "remove": "Gỡ proxy",
+      "removed": "Đã gỡ proxy",
+      "saved": "Đã lưu proxy",
+      "testOk": "Kết nối tới Zalo được qua proxy này ({ms} ms).",
+      "testFirst": "Hãy kiểm tra proxy trước khi lưu.",
+      "needsRescan": "Zalo đã đăng xuất tài khoản này khi đổi địa chỉ. Hãy quét lại mã QR.",
+      "reasons": {
+        "invalidUrl": "Địa chỉ proxy không đúng. Dùng dạng http://tên:mật-khẩu@IP:cổng.",
+        "blocked": "Địa chỉ này là địa chỉ nội bộ, không dùng được.",
+        "unreachable": "Không có gì trả lời ở địa chỉ này. Kiểm tra lại IP và cổng.",
+        "authFailed": "Sai tên đăng nhập hoặc mật khẩu.",
+        "rejected": "Proxy từ chối kết nối tới Zalo.",
+        "zaloUnreachable": "Proxy không tới được Zalo.",
+        "timeout": "Proxy không trả lời kịp."
+      }
+    },
+    "syncOffer": {
+      "title": "Đồng bộ tin nhắn cũ?",
+      "description": "Đồng bộ sẽ chép các cuộc trò chuyện 90 ngày gần nhất của tài khoản này vào hộp thư.",
+      "proxyNote": "Zalo chỉ cho làm việc này qua proxy ở Việt Nam. Proxy đó sau đó được dùng cho mọi tin nhắn của kênh, không chỉ việc đồng bộ.",
+      "skip": "Bỏ qua",
+      "sync": "Đồng bộ"
+    }
   },
   "telegram": {
     "description": "Tích hợp này cho phép bạn tạo bot Telegram.",
@@ -8230,6 +8436,71 @@
     "unavailableTitle": "Không thể hủy đăng ký.",
     "unavailableDescription": "Không gian làm việc này không còn khả dụng."
   },
+  "accountApiTokens": {
+    "title": "Token API cho mọi workspace",
+    "description": "Token cấp tài khoản dành cho agency và tự động hóa. Một token có thể tạo workspace và phát hành link kết nối cho mọi workspace bạn sở hữu.",
+    "hint": "Token hoạt động thay bạn trên các workspace bạn sở hữu, giới hạn theo quyền bạn chọn. Token chỉ hiện một lần; hãy lưu ở nơi an toàn.",
+    "createDialogTitle": "Tạo token API tài khoản",
+    "createDialogDescription": "Chọn chính xác những gì token này được phép làm. Chỉ cấp quyền dữ liệu, đổi tên và xóa khi cần.",
+    "namePlaceholder": "vd. Onboarding agency",
+    "scopesLabel": "Quyền",
+    "lastUsed": "Dùng lần cuối",
+    "never": "Chưa từng",
+    "empty": "Chưa có token API tài khoản.",
+    "featureName": "Token API tài khoản",
+    "scopes": {
+      "provision": "Tạo và liệt kê workspace",
+      "connectLinks": "Quản lý link kết nối",
+      "rename": "Đổi tên workspace",
+      "delete": "Xóa workspace",
+      "workspaceData": "Truy cập dữ liệu workspace (hộp thư, liên hệ, flow…)"
+    }
+  },
+  "connectLinkDialog": {
+    "button": "Link kết nối",
+    "title": "Tạo link kết nối",
+    "description": "Gửi link này cho chủ tài khoản. Họ cấp quyền mà không cần đăng nhập, và tài khoản sẽ vào workspace này.",
+    "providerLabel": "Loại tài khoản",
+    "expiresLabel": "Link có hiệu lực",
+    "days": "{count, plural, one {# ngày} other {# ngày}}",
+    "create": "Tạo link",
+    "linkLabel": "Link kết nối",
+    "shownOnce": "Chỉ hiện một lần — hãy sao chép ngay. Hết hạn vào {date}.",
+    "copy": "Sao chép link",
+    "done": "Xong",
+    "viaFacebook": "{provider} (qua Facebook)"
+  },
+  "connectLinkPage": {
+    "landingTitle": "Kết nối tài khoản {provider} của bạn",
+    "landingDescription": "Bạn được mời kết nối tài khoản {provider} với {workspace}. Bạn sẽ đăng nhập bằng {provider} và cho phép truy cập; không cần tài khoản ở đây.",
+    "resumeDescription": "Kết nối {provider} của bạn đang được thực hiện. Hãy tiếp tục từ chỗ đã dừng.",
+    "continueButton": "Tiếp tục với {provider}",
+    "startFailed": "Không thể bắt đầu kết nối. Vui lòng thử lại hoặc xin một liên kết mới.",
+    "rateLimitedTitle": "Quá nhiều lần thử",
+    "rateLimitedDescription": "Vui lòng đợi một lát rồi thử lại.",
+    "doneTitle": "Đã kết nối!",
+    "doneDescription": "Tài khoản của bạn đã được kết nối. Bạn có thể đóng cửa sổ này.",
+    "revokedTitle": "Liên kết đã bị hủy",
+    "revokedDescription": "Người gửi liên kết đã hủy nó. Vui lòng xin liên kết mới.",
+    "expiredTitle": "Liên kết đã hết hạn",
+    "expiredDescription": "Vui lòng xin người gửi một liên kết mới.",
+    "invalidTitle": "Liên kết không còn hiệu lực",
+    "invalidDescription": "Liên kết không hợp lệ hoặc đã được sử dụng.",
+    "pickTitle": "Chọn tài khoản {provider} của bạn",
+    "pickDescription": "Chọn tài khoản bạn muốn kết nối. Mỗi liên kết chỉ kết nối được một tài khoản.",
+    "processingTitle": "Đang hoàn tất…",
+    "processingDescription": "Trang sẽ tự cập nhật. Bạn có thể đóng khi thấy đã kết nối.",
+    "failedTitle": "Kết nối thất bại",
+    "failedDescription": "Đã xảy ra lỗi khi kết nối. Vui lòng thử lại.",
+    "scopeMissingTitle": "Thiếu quyền truy cập",
+    "scopeMissingDescription": "Một số quyền yêu cầu chưa được chấp thuận. Vui lòng thử lại và chấp thuận tất cả.",
+    "tryAgain": "Thử lại",
+    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
+    "errorDuplicated": "This account is already connected to the workspace.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
+    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+  },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
@@ -8904,6 +9175,801 @@
       }
     }
   },
+  "conversionImport": {
+    "template": {
+      "sheetName": "Sự kiện chuyển đổi",
+      "eventId": "Mã sự kiện",
+      "eventName": "Sự kiện",
+      "eventTime": "Thời gian",
+      "psid": "PSID",
+      "phone": "Số điện thoại",
+      "email": "Email",
+      "orderId": "Mã đơn hàng",
+      "orderNumber": "Số đơn hàng cửa hàng",
+      "value": "Giá trị",
+      "currency": "Tiền tệ"
+    }
+  },
+  "conversions": {
+    "destinations": {
+      "add": "Thêm điểm đến",
+      "addEmpty": "Tất cả điểm đến đã được kết nối.",
+      "autoSendValue": "{enabled} trên {total} đang bật",
+      "chips": {
+        "all": "Tất cả"
+      },
+      "clearFilters": "Xóa bộ lọc",
+      "columns": {
+        "adCustomers": "Khách từ quảng cáo (30 ngày)",
+        "destination": "Điểm đến",
+        "failed": "Thất bại",
+        "lastSent": "Gửi gần nhất",
+        "sent": "Đã gửi"
+      },
+      "empty": {
+        "cta": "Kết nối một kênh",
+        "description": "Kết nối Messenger, Instagram hoặc WhatsApp để báo cáo chuyển đổi từ quảng cáo.",
+        "title": "Chưa có điểm đến nào"
+      },
+      "filteredEmpty": "Không có điểm đến nào khớp với bộ lọc",
+      "openGoogleSettings": "Mở cài đặt Google Ads",
+      "readyHelp": "\"Đang báo cáo\" nghĩa là đã gửi ít nhất một sự kiện trong 30 ngày qua.",
+      "search": "Tìm điểm đến",
+      "filterLabel": "Lọc đích đến theo trạng thái",
+      "noRules": "Chưa có quy tắc",
+      "actions": {
+        "menu": "Thao tác cho {name}",
+        "edit": "Sửa kết nối",
+        "addRule": "Thêm quy tắc gửi",
+        "continueSetup": "Tiếp tục thiết lập"
+      },
+      "addRule": "Thêm quy tắc",
+      "suggestion": "Gợi ý:"
+    },
+    "disabled": {
+      "expired": "Bản dùng thử của bạn đã hết hạn. Hãy nâng cấp để dùng tính năng này.",
+      "noPermission": "Bạn không có quyền thực hiện việc này.",
+      "superAdminRequired": "Chỉ quản trị viên không gian làm việc mới làm được.",
+      "limitedContacts": "Nhập tệp cần quyền truy cập mọi liên hệ."
+    },
+    "disconnect": {
+      "description": "Dừng mọi lượt gửi, gồm cả Tự động gửi. Lịch sử, quy tắc và dataset Meta được giữ lại."
+    },
+    "drawer": {
+      "failed": "Thất bại",
+      "lastSent": "Sự kiện gần nhất được gửi {when}",
+      "neverSent": "Chưa gửi sự kiện nào",
+      "sent": "Đã gửi",
+      "stepStatus": {
+        "actionNeeded": "Cần xử lý",
+        "blocked": "Đang chờ bước trước",
+        "done": "Xong",
+        "waiting": "Đang chờ",
+        "recommended": "Khuyến nghị"
+      },
+      "technical": {
+        "customTitle": "Dùng ID dataset và mã truy cập của tôi",
+        "dataset": "ID dataset",
+        "method": "Kết nối bằng",
+        "methodChannelLogin": "Đăng nhập riêng của kênh",
+        "methodDedicatedToken": "Mã truy cập đã lưu cho Conversions",
+        "lastEdited": "Thay đổi gần nhất",
+        "editorApi": "API",
+        "datasetSave": "Dùng dataset này",
+        "datasetSaved": "Đã cập nhật dataset.",
+        "datasetTitle": "Dùng ID dataset khác",
+        "datasetWarning": "Các sự kiện sau này sẽ được gửi đến dataset này.",
+        "title": "Chi tiết kỹ thuật",
+        "methodFacebookLogin": "Đăng nhập Facebook cho Conversions",
+        "methodCustomDataset": "ID bộ dữ liệu và mã truy cập của riêng bạn"
+      }
+    },
+    "error": {
+      "actionFailed": "Đã xảy ra lỗi. Hãy thử lại.",
+      "loadFailed": "Không thể tải nội dung này."
+    },
+    "event": {
+      "custom": "Sự kiện tùy chỉnh",
+      "googleConversion": "Chuyển đổi Google Ads"
+    },
+    "fix": {
+      "addRule": "Thêm quy tắc",
+      "notifyAdmin": "Hỏi quản trị viên",
+      "reconnect": "Kết nối lại",
+      "retryConnect": "Thử lại",
+      "sendTest": "Gửi thử",
+      "turnOffTestMode": "Tắt chế độ thử nghiệm",
+      "viewEvents": "Xem lỗi"
+    },
+    "kind": {
+      "google": "Google Ads",
+      "instagram": "Instagram",
+      "messenger": "Trang Messenger",
+      "whatsapp": "WhatsApp"
+    },
+    "outcome": {
+      "channelUnsupported": "Không khả dụng với loại đăng nhập này",
+      "connectFailed": "Kết nối thất bại",
+      "highFailureRate": "Nhiều sự kiện đang thất bại",
+      "neverTested": "Chưa thử nghiệm",
+      "noSendingSource": "Thêm quy tắc gửi",
+      "reconnect": "Cần kết nối lại",
+      "testFailed": "Lần thử gần nhất thất bại",
+      "testModeOn": "Đang bật chế độ thử nghiệm",
+      "whatsappNotConfigured": "Chưa khả dụng"
+    },
+    "overview": {
+      "attention": {
+        "adCustomers": "{count, plural, one {# khách từ quảng cáo tuần này} other {# khách từ quảng cáo tuần này}}"
+      },
+      "empty": {
+        "connect": "Kết nối điểm đến",
+        "description": "Gửi đơn mua và khách tiềm năng từ các cuộc trò chuyện để quảng cáo tìm thêm khách giống họ.",
+        "title": "Báo cáo kết quả của bạn cho Meta"
+      },
+      "filters": {
+        "days": "{count} ngày",
+        "destinationCount": "{count, plural, one {# điểm đến} other {# điểm đến}}",
+        "destinationLimit": "Tối đa {count} điểm đến.",
+        "platform": "Nền tảng",
+        "platformAll": "Tất cả nền tảng",
+        "platformMeta": "Meta",
+        "range": "Khoảng thời gian"
+      },
+      "results": {
+        "byEvent": "Theo sự kiện",
+        "bySource": "Theo nguồn",
+        "daily": "Đã gửi và thất bại mỗi ngày",
+        "failed": "Thất bại",
+        "leads": "Khách tiềm năng",
+        "noEvents": "Không có sự kiện nào trong khoảng thời gian này.",
+        "partial": "Thiếu một số số liệu",
+        "purchases": "Đơn mua",
+        "sent": "Đã gửi",
+        "title": "Kết quả",
+        "value": "Giá trị",
+        "vsPrevious": "So với kỳ trước"
+      },
+      "strip": {
+        "summary": "{ready} trên {total} điểm đến đang báo cáo",
+        "title": "Trạng thái điểm đến"
+      },
+      "viewAll": "Xem tất cả ({count})",
+      "worth": {
+        "adCustomers": "{count, plural, one {# khách từ quảng cáo} other {# khách từ quảng cáo}}",
+        "description": "Các điểm đến này có khách từ quảng cáo nhưng chưa được kết nối.",
+        "title": "Đáng kết nối",
+        "viewAll": "Xem tất cả"
+      }
+    },
+    "reasonHelp": {
+      "connectFailed": "Lần kết nối gần nhất thất bại. Hãy thử lại.",
+      "highFailureRate": "Nhiều sự kiện đã thất bại trong 24 giờ qua.",
+      "reconnect": "Quyền Meta đã hết hạn. Hãy kết nối lại để tiếp tục gửi.",
+      "testFailed": "Lần gửi thử gần nhất thất bại.",
+      "testModeOn": "Chế độ thử nghiệm đang bật. Meta vẫn dùng các sự kiện này. Tắt chế độ này sau khi thử nghiệm."
+    },
+    "rule": {
+      "contactInfo": {
+        "email": "email",
+        "phone": "số điện thoại"
+      },
+      "orderStatus": {
+        "newOrder": "mới",
+        "orderAccepted": "đã chấp nhận",
+        "orderCancelled": "đã hủy",
+        "orderConcluded": "hoàn tất",
+        "orderPaid": "đã thanh toán",
+        "orderRefunded": "đã hoàn tiền",
+        "orderShipped": "đã giao đi",
+        "orderUnpaid": "chưa thanh toán"
+      },
+      "sentence": "Khi {when} → gửi {event}",
+      "valueOrderTotal": "tổng đơn hàng",
+      "when": {
+        "anyReply": "khách gửi tin nhắn",
+        "contactInfo": "khách cung cấp {fields}",
+        "firstReply": "khách gửi tin nhắn đầu tiên",
+        "orderStatus": "đơn hàng chuyển sang {statuses}",
+        "tagApplied": "một liên hệ được gắn thẻ",
+        "keywordMatched": "tin nhắn của một liên hệ khớp với quy tắc từ khóa",
+        "templateSent": "một tin nhắn mẫu được gửi"
+      },
+      "saved": "Đã lưu quy tắc",
+      "warnings": "Đã lưu. {count, plural, one {# quy tắc hoặc trình kích hoạt khác} other {# quy tắc hoặc trình kích hoạt khác}} báo cùng sự kiện này, nên chuyển đổi có thể bị gửi hai lần.",
+      "dialog": {
+        "createTitle": "Thêm quy tắc Tự động gửi",
+        "editTitle": "Sửa quy tắc Tự động gửi",
+        "done": "Xong"
+      },
+      "errors": {
+        "conflict": "Có người khác vừa thay đổi quy tắc này. Hãy tải lại trang rồi thử lại.",
+        "invalidRule": "Quy tắc này không hợp lệ. Hãy kiểm tra điều kiện và giá trị.",
+        "frequencyNotSupported": "Tần suất chỉ áp dụng cho quy tắc theo thẻ, từ khóa, tin trả lời hoặc mẫu tin."
+      },
+      "apply": {
+        "label": "Áp dụng cho",
+        "chooseDestinations": "Chọn điểm đến",
+        "selected": "Đã chọn {count}/{max}",
+        "review": "Xem lại",
+        "confirm": "{rules, plural, one {Tạo # quy tắc cho # điểm đến} other {Tạo # quy tắc cho # điểm đến}}",
+        "willCreate": "Sẽ nhận quy tắc này",
+        "created": "Đã tạo quy tắc",
+        "skipped": "Đã có quy tắc tương đương: bỏ qua",
+        "rejectedTitle": "Không thể áp dụng",
+        "rejected": {
+          "destinationNotFound": "Điểm đến này không còn tồn tại.",
+          "destinationNotConnected": "Điểm đến này chưa được kết nối.",
+          "templateNotInDestination": "Một mẫu của quy tắc này thuộc về điểm đến khác.",
+          "invalidRule": "Không dùng được quy tắc này ở đây.",
+          "currencyRequired": "Hãy chọn đơn vị tiền tệ cho giá trị cố định.",
+          "currencyNotAllowed": "Hãy bỏ đơn vị tiền tệ; tổng đơn hàng dùng đơn vị tiền tệ của đơn hàng.",
+          "other": "Đã xảy ra lỗi. Hãy thử lại điểm đến này."
+        }
+      },
+      "form": {
+        "when": "Khi",
+        "whenOptions": {
+          "orderStatus": "Đơn hàng đổi trạng thái",
+          "contactInfo": "Khách cung cấp thông tin liên hệ",
+          "tagApplied": "Một thẻ được thêm vào",
+          "keywordMatched": "Từ khóa khớp",
+          "contactReplied": "Khách trả lời",
+          "templateSent": "Một tin nhắn mẫu được gửi"
+        },
+        "orderStatuses": "Đơn hàng chuyển sang",
+        "contactFields": "Khách cung cấp",
+        "event": "Gửi sự kiện này",
+        "valueSource": {
+          "label": "Giá trị",
+          "none": "Không có giá trị",
+          "orderTotal": "Tổng đơn hàng",
+          "fixed": "Một số tiền cố định"
+        },
+        "fixedValue": "Số tiền",
+        "currencyPlaceholder": "Chọn tiền tệ",
+        "frequency": {
+          "label": "Tần suất",
+          "oncePerDay": "Mỗi khách một lần mỗi ngày",
+          "everyOccurrence": "Mỗi lần xảy ra"
+        },
+        "fixedValueInvalid": "Nhập số tiền hợp lệ, ví dụ 19.99."
+      },
+      "test": {
+        "title": "Gửi thử",
+        "pickContact": "Chọn khách hàng mà mẫu này nói về."
+      },
+      "orderStatusOptions": {
+        "newOrder": "Đơn hàng mới"
+      }
+    },
+    "source": {
+      "api": "API",
+      "flow": "Flow",
+      "manual": "Thủ công",
+      "offline": "Tại cửa hàng",
+      "platformAutomatic": "Tự động của Meta",
+      "trigger": "Trình kích hoạt"
+    },
+    "status": {
+      "needsAttention": "Cần chú ý",
+      "notConnected": "Chưa kết nối",
+      "ready": "Đang báo cáo",
+      "setupNotFinished": "Chưa thiết lập xong",
+      "unavailable": "Không khả dụng",
+      "waiting": "Đang chờ sự kiện đầu tiên"
+    },
+    "tabs": {
+      "destinations": "Điểm đến",
+      "overview": "Tổng quan",
+      "events": "Sự kiện",
+      "sources": "Nguồn"
+    },
+    "testMode": {
+      "turnedOff": "Chế độ thử nghiệm đang tắt."
+    },
+    "title": "Conversions",
+    "wizard": {
+      "blocked": "Hãy hoàn tất kết nối trước.",
+      "connect": {
+        "connected": "Đã kết nối.",
+        "notConfigured": "Nhờ quản trị viên nền tảng thiết lập chuyển đổi WhatsApp.",
+        "unsupported": "Tài khoản kết nối bằng đăng nhập Instagram không thể gửi chuyển đổi. Hãy kết nối qua Facebook."
+      },
+      "description": "Thiết lập điểm đến này từng bước.",
+      "live": {
+        "on": "Trực tiếp: sự kiện được Meta tính.",
+        "testModeOn": "Chế độ thử nghiệm đang bật. Meta vẫn dùng các sự kiện này. Tắt chế độ này sau khi thử nghiệm."
+      },
+      "receiving": {
+        "done": "Meta đang nhận sự kiện. Gần nhất: {when}.",
+        "explain": "Sự kiện xuất hiện khi khách khớp một quy tắc hoặc flow.",
+        "waiting": "Đang chờ sự kiện đầu tiên"
+      },
+      "rules": {
+        "applied": "Đã thêm quy tắc.",
+        "apply": "Áp dụng cho điểm đến này",
+        "applyAll": "Áp dụng tất cả",
+        "flowNote": "Flow có bước Meta được tính sau lần chạy đầu tiên.",
+        "none": "Chưa có quy tắc nào.",
+        "off": "Tắt",
+        "on": "Bật",
+        "others": "Quy tắc các điểm đến khác của bạn đang dùng",
+        "starter": "Quy tắc gợi ý",
+        "usedBy": "{count, plural, one {Được # điểm đến dùng} other {Được # điểm đến dùng}}",
+        "yours": "Quy tắc của điểm đến này"
+      },
+      "steps": {
+        "live": "Chạy thật",
+        "receiving": "Sự kiện đầu tiên",
+        "testSend": "Thử nghiệm",
+        "whenToSend": "Khi nào gửi"
+      },
+      "test": {
+        "changeContact": "Đổi",
+        "codeLabel": "Mã thử nghiệm",
+        "customerPlaceholder": "Chọn khách hàng",
+        "description": "Gửi một sự kiện thật của khách hàng này đến Meta. Sự kiện cũng hiện trong Sự kiện thử nghiệm.",
+        "errors": {
+          "contactNoConversation": "Meta không khớp được cuộc trò chuyện của khách này. Hãy chọn khách khác.",
+          "contactNotFound": "Không tìm thấy khách hàng đó.",
+          "failed": "Không thể gửi sự kiện thử nghiệm. Hãy thử lại.",
+          "sampleCustomerRequired": "Chọn khách hàng để thử nghiệm.",
+          "testEventCodeInvalid": "Hãy dùng mã thử nghiệm mà Events Manager hiển thị trong Sự kiện thử nghiệm."
+        },
+        "getCode": "Lấy mã trong Events Manager",
+        "noContactAccess": "Bạn không có quyền truy cập liên hệ. Hãy nhờ người có quyền.",
+        "send": "Gửi thử",
+        "sent": "Đã gửi thử. Hãy xem Events Manager → Sự kiện thử nghiệm.",
+        "channelHint": {
+          "messaging": "Dùng mã của kênh Messaging.",
+          "offline": "Dùng mã của kênh Offline.",
+          "either": "Dùng mã Messaging cho khách đã chat, mã Offline cho đơn bán tại cửa hàng."
+        },
+        "needCustomer": "Chọn một khách hàng để gửi thử nghiệm.",
+        "needCode": "Nhập mã thử nghiệm để gửi thử nghiệm."
+      },
+      "title": "Thiết lập điểm đến"
+    },
+    "bulk": {
+      "barLabel": "Kết nối hàng loạt",
+      "selected": "{count, plural, one {Đã chọn # điểm đến} other {Đã chọn # điểm đến}}",
+      "split": "Messenger và Instagram kết nối riêng. Hãy kết nối nhóm này trước.",
+      "select": "Chọn {name}",
+      "columnLabel": "Chọn để kết nối cùng lúc",
+      "connectMessenger": "{count, plural, one {Kết nối # Trang Messenger} other {Kết nối # Trang Messenger}}",
+      "connectInstagram": "{count, plural, one {Kết nối # tài khoản Instagram} other {Kết nối # tài khoản Instagram}}",
+      "result": {
+        "title": "Kết quả kết nối hàng loạt",
+        "allConnected": "{count, plural, one {Đã kết nối # điểm đến} other {Đã kết nối # điểm đến}}",
+        "summary": "Đã kết nối {connected} · {failed, plural, one {# cần chú ý} other {# cần chú ý}}",
+        "failedHelp": "Hãy thử lại từng điểm đến chưa kết nối được.",
+        "showFailed": "Hiển thị",
+        "dismiss": "Đóng",
+        "applyPrompt": "Sao chép {rules, plural, one {# quy tắc} other {# quy tắc}} từ các điểm đến khác sang {destinations, plural, one {# điểm đến mới} other {# điểm đến mới}}?",
+        "preview": "Xem trước quy tắc",
+        "applyNote": "Quy tắc mà điểm đến đã có sẽ được bỏ qua.",
+        "apply": "{count, plural, one {Áp dụng cho # điểm đến} other {Áp dụng cho # điểm đến}}",
+        "applied": "{count, plural, one {Đã tạo # quy tắc} other {Đã tạo # quy tắc}}",
+        "applyFailed": "{count, plural, one {# đích chưa nhận hết các quy tắc} other {# đích chưa nhận hết các quy tắc}}"
+      }
+    },
+    "connect": {
+      "what": "Gửi đơn mua và khách tiềm năng từ các cuộc trò chuyện này cho Meta. Lịch sử và quy tắc được giữ nguyên."
+    },
+    "events": {
+      "sendEvent": "Gửi sự kiện",
+      "viewAll": "Xem sự kiện",
+      "search": "Tìm khách hàng, số điện thoại, email hoặc mã đơn hàng",
+      "searchRefused": "Gõ thêm tên, email hoặc số điện thoại của khách, hoặc nhập đủ mã đơn hàng.",
+      "test": "Thử nghiệm",
+      "inStoreCustomer": "Khách tại cửa hàng",
+      "customerRemoved": "Khách đã bị xóa",
+      "destinationRemoved": "Điểm đến đã bị xóa",
+      "matchedChat": "Khớp từ cuộc chat",
+      "matchedInStore": "Bán tại cửa hàng hoặc qua điện thoại",
+      "filteredEmpty": "Không có sự kiện nào khớp với bộ lọc này.",
+      "empty": {
+        "title": "Chưa có sự kiện nào"
+      },
+      "filters": {
+        "title": "Bộ lọc",
+        "sourceAll": "Tất cả nguồn",
+        "eventAll": "Tất cả sự kiện",
+        "statusAll": "Tất cả trạng thái",
+        "importChip": "Một lần nhập",
+        "removeChip": "Bỏ bộ lọc: {name}",
+        "ruleChip": "Một quy tắc Tự động gửi"
+      },
+      "columns": {
+        "event": "Sự kiện",
+        "customer": "Khách hàng",
+        "destination": "Điểm đến",
+        "source": "Nguồn",
+        "status": "Trạng thái",
+        "time": "Thời gian"
+      },
+      "status": {
+        "queued": "Đang gửi",
+        "sent": "Đã gửi",
+        "failed": "Thất bại",
+        "skipped": "Đã bỏ qua"
+      },
+      "googleStatus": {
+        "queued": "Đang chờ gửi",
+        "processing": "Google đang xử lý",
+        "sent": "Google đã nhận",
+        "failed": "Google không chấp nhận"
+      },
+      "failure": {
+        "notConnected": "Điểm đến chưa được kết nối nên chưa gửi gì. Hãy kết nối lại.",
+        "noClickId": "Không có lượt nhấp quảng cáo hay thông tin liên hệ để nhận ra khách này nên chưa gửi gì.",
+        "outcomeUnknown": "Meta không phản hồi kịp và có thể đã nhận được. Hãy kiểm tra Trình quản lý sự kiện trước khi gửi lại.",
+        "expired": "Quá cũ: nền tảng chỉ nhận sự kiện gần đây.",
+        "deliveryFailed": "Nền tảng không chấp nhận sự kiện. Hãy thử lại hoặc kiểm tra điểm đến.",
+        "regionNotAllowed": "Khách này ở khu vực không thể gửi sự kiện tới.",
+        "noAccount": "Chưa thiết lập tài khoản Google Ads để nhận sự kiện."
+      },
+      "actions": {
+        "retried": "Đang thử lại…",
+        "resend": "Gửi như sự kiện mới",
+        "resendConfirm": "Gửi như sự kiện mới",
+        "resendWarning": "Meta có thể tính thêm một chuyển đổi. Chỉ dùng khi khách thực sự làm lại.",
+        "resent": "Một sự kiện mới đã được xếp hàng.",
+        "refusals": {
+          "notFound": "Sự kiện này không còn tồn tại.",
+          "notRetryable": "Hiện chưa thể thử lại sự kiện này. Hãy tải lại trang rồi thử lại.",
+          "orderEventSentAgain": "Một sự kiện mới hơn đã báo đơn hàng này.",
+          "resentAsCopy": "Đã gửi lại thành sự kiện mới. Hãy mở từ dòng thời gian.",
+          "stillSending": "Sự kiện này vẫn đang được gửi.",
+          "testEvent": "Không thể gửi lại sự kiện thử nghiệm.",
+          "tooOld": "Meta không còn nhận sự kiện cũ như vậy.",
+          "contactNotAccessible": "Bạn không có quyền truy cập khách này. Hãy nhờ quản trị viên không gian làm việc.",
+          "assignedContactsOnly": "Thành viên chỉ được truy cập các liên hệ được giao không thể gửi lại sự kiện tại cửa hàng."
+        }
+      },
+      "detail": {
+        "receivedMeta": "Meta đã nhận",
+        "receivedGoogle": "Google đã nhận",
+        "value": "Giá trị",
+        "order": "Đơn hàng",
+        "openOrder": "Xem đơn hàng",
+        "happened": "Xảy ra lúc",
+        "matchedAs": "Khớp theo",
+        "name": "Tên",
+        "origin": "Đến từ đâu",
+        "from": "Chi tiết",
+        "openFlow": "Mở luồng",
+        "destination": "Điểm đến",
+        "timeline": {
+          "title": "Dòng thời gian",
+          "created": "Đã tạo sự kiện",
+          "attempts": "{count, plural, one {# lần thử} other {# lần thử}}",
+          "resentFrom": "Gửi lại từ một sự kiện trước đó",
+          "resentAs": "Đã gửi lại thành {id}"
+        },
+        "technical": {
+          "eventName": "Tên sự kiện Meta",
+          "eventId": "ID sự kiện",
+          "destinationKey": "Khóa điểm đến",
+          "attempts": "Số lần thử",
+          "errorCode": "Lỗi đã lưu"
+        },
+        "testNotice": "Gửi thử nghiệm: không tính vào tổng số ở đây, nhưng Meta vẫn có thể dùng.",
+        "checkTestMode": "Kiểm tra chế độ thử",
+        "importRow": "Dòng {row}",
+        "productLine": "{id} × {quantity} · {price}",
+        "products": "Sản phẩm",
+        "matchedByChat": "Cuộc chat",
+        "matchedByInStore": "Điện thoại hoặc email"
+      }
+    },
+    "send": {
+      "stepOf": "Bước {step}/{total}: {name}",
+      "steps": {
+        "customer": "Khách hàng và điểm đến",
+        "what": "Điều gì đã xảy ra",
+        "review": "Xem lại và gửi"
+      },
+      "close": "Đóng",
+      "customer": {
+        "kind": "Loại khách hàng",
+        "chat": "Khách đã chat",
+        "destination": "Điểm đến",
+        "phone": "Số điện thoại",
+        "email": "Email",
+        "hashed": "Nhập số điện thoại hoặc email. Cả hai được mã hóa băm trước khi gửi.",
+        "noConversation": "Khách này chưa có cuộc trò chuyện nào.",
+        "otherDestination": "Khách này chat với một điểm đến khác.",
+        "notConnected": "Điểm đến này chưa được kết nối nên chưa gửi được sự kiện.",
+        "loadFailed": "Không tải được cuộc trò chuyện của khách hàng này.",
+        "destinationPlaceholder": "Chọn điểm đến",
+        "destinationReady": "Đã kết nối và sẵn sàng gửi",
+        "phoneInvalid": "Nhập số điện thoại hợp lệ kèm mã quốc gia, ví dụ +14155550123.",
+        "emailInvalid": "Nhập địa chỉ email hợp lệ."
+      },
+      "what": {
+        "other": "Khác",
+        "customName": "Tên sự kiện",
+        "pickOrder": "Chọn một đơn hàng của khách",
+        "fromOrder": "Giá trị và sản phẩm lấy từ đơn hàng #{number}.",
+        "currency": "Tiền tệ",
+        "leadIdentifier": "Nhập số điện thoại hoặc email để Meta khớp khách tiềm năng.",
+        "when": "Xảy ra khi nào",
+        "whenHelp": "Để trống nghĩa là bây giờ. Tối đa {days} ngày trước.",
+        "chatWindow": "Để trống nghĩa là bây giờ, hoặc thời điểm trạng thái của đơn. Tối đa {days} ngày trước.",
+        "moreDetails": "Thêm chi tiết cho Meta",
+        "actionSource": "Meta sẽ nhận sự kiện này dưới dạng: {source}.",
+        "orderNumber": "Mã đơn hàng (không bắt buộc)",
+        "orderNumberHelp": "Tự điền giá trị và sản phẩm từ một đơn hàng của bạn.",
+        "ordersFailed": "Không tải được các đơn hàng của khách hàng.",
+        "currencyPlaceholder": "Chọn tiền tệ"
+      },
+      "review": {
+        "destination": "Điểm đến",
+        "when": "Khi nào",
+        "checking": "Đang kiểm tra có thể gửi được không…",
+        "ready": "Sẵn sàng gửi.",
+        "notReady": "Chưa thể gửi vì:",
+        "checkAgain": "Kiểm tra lại",
+        "testCode": "Mã thử nghiệm (từ Trình quản lý sự kiện của Meta)",
+        "sendTest": "Gửi thử",
+        "whenNow": "Bây giờ",
+        "whenFromOrder": "Thời điểm đơn hàng đạt trạng thái này"
+      },
+      "result": {
+        "sent": "Đã gửi tới Meta.",
+        "testSent": "Đã gửi thử. Hãy tìm trong Sự kiện thử nghiệm của Trình quản lý sự kiện.",
+        "replayed": "Đã gửi trước đó. Không gửi thêm gì mới.",
+        "alreadySent": "Sự kiện của đơn này đã được gửi tới đây. Không gửi thêm gì mới.",
+        "queued": "Đã xếp hàng. Sự kiện sẽ được gửi đến Meta trong giây lát.",
+        "viewEvent": "Xem sự kiện"
+      },
+      "refusals": {
+        "channelUnsupported": "Điểm đến này không thể gửi sự kiện cho loại khách hàng này.",
+        "currencyInvalid": "Hãy chọn một loại tiền tệ hợp lệ.",
+        "destinationChanged": "Cuộc trò chuyện mới nhất của khách hàng này hiện nằm ở điểm đến khác. Hãy đóng cửa sổ này và bắt đầu lại.",
+        "eventInFuture": "Thời gian không thể ở tương lai.",
+        "eventTooOld": "Meta không còn nhận sự kiện cũ như vậy. Hãy chọn thời gian gần hơn.",
+        "identifierInvalid": "Số điện thoại hoặc email không hợp lệ.",
+        "orderNotFound": "Không tìm thấy đơn hàng đó.",
+        "rateLimited": "Gửi quá nhiều lần trong thời gian ngắn. Hãy đợi một lát rồi thử lại.",
+        "testEventFailed": "Meta không chấp nhận sự kiện thử nghiệm. Hãy kiểm tra mã thử nghiệm rồi thử lại.",
+        "valueInvalid": "Hãy nhập giá trị lớn hơn 0.",
+        "orderNumberNotAllowed": "Bạn không có quyền truy cập đơn hàng. Hãy tự nhập giá trị.",
+        "noClickId": "Không thể gửi: khách này không đến từ quảng cáo và không có số điện thoại hay email để khớp."
+      }
+    },
+    "sources": {
+      "imports": "Nhập dữ liệu",
+      "other": "Thủ công, luồng và trình kích hoạt",
+      "settings": "Cài đặt"
+    },
+    "autoSend": {
+      "title": "Tự động gửi",
+      "eligibility": "Chỉ gửi cho khách đến từ quảng cáo Meta.",
+      "allDestinations": "Tất cả điểm đến",
+      "filterLabel": "Hiện quy tắc của",
+      "filteredEmpty": "Điểm đến này chưa có quy tắc nào",
+      "empty": {
+        "title": "Chưa có quy tắc Tự động gửi nào",
+        "description": "Ví dụ: gửi sự kiện Purchase khi đơn hàng được thanh toán."
+      },
+      "toggle": "Bật hoặc tắt quy tắc",
+      "menu": "Thao tác với quy tắc",
+      "edit": "Sửa quy tắc",
+      "test": "Gửi thử",
+      "deleteTitle": "Xóa quy tắc này?",
+      "deleteWarning": "Các sự kiện đã gửi vẫn được giữ lại. Không thể hoàn tác.",
+      "deleted": "Đã xóa quy tắc",
+      "statsTitle": "Kết quả của quy tắc",
+      "sent": "{count, plural, one {# đã gửi} other {# đã gửi}} trong 30 ngày",
+      "skipped": "{count, plural, one {# bị bỏ qua} other {# bị bỏ qua}}",
+      "skippedWithReason": "{count} bị bỏ qua: {reason}",
+      "failed": "{count} thất bại",
+      "lastSent": "Gửi gần nhất {when}",
+      "neverSent": "Không gửi gì trong 30 ngày",
+      "editedBy": "Sửa lần cuối bởi {name}",
+      "editedByApi": "Sửa lần cuối bởi API",
+      "editedByUnknown": "Sửa lần cuối bởi —"
+    },
+    "imports": {
+      "description": "Nhập các đơn bán hoặc khách tiềm năng trước đây, mỗi dòng một sự kiện.",
+      "new": "Nhập mới",
+      "details": "Chi tiết",
+      "page": "Trang {page}/{total}",
+      "progress": "{processed} / {total} dòng",
+      "started": "Đã bắt đầu nhập.",
+      "start": "Bắt đầu nhập",
+      "previewButton": "Xem trước",
+      "empty": {
+        "title": "Chưa có lần nhập nào",
+        "description": "Bạn được xem trước rồi mới gửi."
+      },
+      "steps": {
+        "file": "Tệp",
+        "map": "Cột",
+        "preview": "Xem trước"
+      },
+      "blockers": {
+        "destinationBusy": "Một lần nhập đến điểm đến này vẫn đang chạy. Hãy chờ nó xong hoặc dừng nó.",
+        "workspaceBusy": "Đã có ba lần nhập đang chạy. Hãy chờ một lần xong hoặc dừng một lần."
+      },
+      "status": {
+        "pending": "Đang chờ",
+        "processing": "Đang chạy",
+        "completed": "Xong",
+        "failed": "Thất bại",
+        "cancelled": "Đã dừng"
+      },
+      "file": {
+        "destination": "Gửi các sự kiện đến",
+        "title": "Tệp của bạn",
+        "change": "Dùng tệp khác",
+        "uploadFailed": "Không tải được tệp lên. Hãy thử lại.",
+        "limit": "{format}: tối đa {rows} dòng và {size} MB",
+        "tooManyRows": "Tệp có hơn {rows} dòng."
+      },
+      "fields": {
+        "eventTime": "Thời điểm xảy ra",
+        "eventName": "Sự kiện",
+        "phone": "Số điện thoại",
+        "email": "Email",
+        "psid": "ID khách trên kênh",
+        "value": "Số tiền",
+        "orderNumber": "Số đơn hàng của cửa hàng",
+        "orderId": "Mã đơn hàng của bạn",
+        "eventId": "ID sự kiện"
+      },
+      "fieldHints": {
+        "eventName": "Ví dụ purchase hoặc lead.",
+        "customer": "Số điện thoại, email hoặc ID khách: ít nhất một.",
+        "psid": "Khớp với khách đã chat với điểm đến này.",
+        "currency": "Để trống để dùng tiền tệ của cửa hàng.",
+        "orderNumber": "Không bắt buộc. Lấy số tiền, sản phẩm và thời gian từ đơn đó.",
+        "orderId": "Không bắt buộc. Một mã bất kỳ của riêng bạn cho đơn hàng.",
+        "eventId": "Không bắt buộc. Giúp bạn tải lên lại cùng một tệp mà không bị gửi hai lần."
+      },
+      "map": {
+        "description": "Ghép các cột trong tệp. Cột nhận ra được đã chọn sẵn.",
+        "noColumn": "Không có trong tệp của tôi",
+        "defaultEvent": "Sự kiện cho mọi dòng",
+        "defaultCurrency": "Tiền tệ cho các dòng không có tiền tệ",
+        "storeCurrency": "Tiền tệ của cửa hàng",
+        "allowDuplicates": "Gửi các dòng không có ID sự kiện hoặc mã đơn hàng",
+        "allowDuplicatesHint": "Nếu tải lên lại cùng tệp, các dòng đó sẽ bị gửi hai lần.",
+        "timezone": "Thời gian không có múi giờ được hiểu theo múi giờ của không gian làm việc của bạn.",
+        "issues": {
+          "customer": "Chọn cột có số điện thoại, email hoặc ID khách.",
+          "time": "Chọn cột có thời gian, hoặc số đơn hàng của cửa hàng.",
+          "event": "Chọn cột sự kiện, hoặc nhập một sự kiện chung cho mọi dòng."
+        },
+        "chooseEvent": "Chọn một sự kiện"
+      },
+      "preview": {
+        "title": "Xem trước",
+        "badge": "Xem trước",
+        "checking": "Đang kiểm tra tệp của bạn...",
+        "failed": "Không hoàn tất được bản xem trước.",
+        "summary": "Đã đọc {total} dòng. Sẽ gửi {sent} dòng.",
+        "nothingSent": "Chỉ xem trước: chưa gửi gì.",
+        "nothingToSend": "Không có dòng nào của tệp này có thể được gửi."
+      },
+      "reasons": {
+        "matched": "Đã gửi cho khách đã chat",
+        "offline": "Đã gửi như đơn bán tại cửa hàng",
+        "duplicate": "Đã gửi rồi",
+        "expired": "Quá cũ đối với Meta",
+        "identityNotFound": "Không có khách để khớp",
+        "orderNotFound": "Không tìm thấy số đơn hàng",
+        "invalid": "Dòng không hợp lệ",
+        "wouldMatch": "Sẽ được gửi tới khách hàng trò chuyện",
+        "wouldOffline": "Sẽ được gửi dưới dạng bán tại cửa hàng"
+      },
+      "errors": {
+        "title": "{count, plural, one {# dòng đầu tiên không dùng được} other {# dòng đầu tiên không dùng được}}",
+        "row": "Dòng {row}",
+        "file": "Tệp",
+        "titlePartial": "{shown} trong {total} dòng đầu tiên không dùng được"
+      },
+      "detail": {
+        "byReason": "Kết quả từng dòng",
+        "inStoreNote": "Số điện thoại và email không khớp khách đã chat được tính là đơn bán tại cửa hàng.",
+        "downloadErrors": "Tải các dòng này về ({count})",
+        "viewEvents": "Xem sự kiện đã nhập",
+        "errorsLimited": "Tệp liệt kê {shown} trong {total} dòng đầu tiên không dùng được."
+      },
+      "stop": {
+        "stopping": "Đang dừng...",
+        "title": "Dừng lần nhập này?",
+        "warning": "Các dòng đã gửi vẫn giữ nguyên; các dòng còn lại sẽ không được xử lý.",
+        "confirm": "Dừng nhập",
+        "done": "Lần nhập sẽ dừng.",
+        "previewDone": "Bản xem trước sẽ dừng lại."
+      },
+      "outcome": {
+        "sent": "Đã gửi {count}",
+        "wouldSend": "{count} sẽ được gửi",
+        "skipped": "Bỏ qua {count}",
+        "failed": "Lỗi {count}",
+        "wouldSkip": "{count} sẽ bị bỏ qua",
+        "wouldFail": "{count} sẽ thất bại"
+      },
+      "sample": {
+        "title": "Thử với một dòng",
+        "button": "Gửi dòng thử",
+        "sent": "Dòng {row} đã được gửi đến Sự kiện thử nghiệm dưới dạng {event} ({matched}).",
+        "rowRefused": "Không dòng nào trong {scanned} dòng đầu có thể gửi. Dòng {row}: {reason}",
+        "matchedChat": "khách hàng chat",
+        "matchedInStore": "đơn mua tại cửa hàng",
+        "refusals": {
+          "fileNotFound": "Không tìm thấy tệp. Hãy tải lên lại.",
+          "fileTypeInvalid": "Tệp này không phải là tệp nhập hợp lệ.",
+          "fileHasNoRows": "Tệp không có dòng dữ liệu nào để thử.",
+          "sampleRowNotFound": "Tệp không có dòng đó để thử.",
+          "columnMapInvalid": "Hãy chọn trước các cột khách hàng, thời gian và sự kiện.",
+          "timezoneInvalid": "Múi giờ không hợp lệ.",
+          "sampleRowRefused": "Không dòng nào trong {scanned} dòng đầu có thể gửi."
+        }
+      },
+      "failures": {
+        "noDestination": "Lần nhập này chưa có điểm đến.",
+        "destinationGone": "Điểm đến không còn tồn tại.",
+        "destinationNotConnected": "Conversions API chưa được kết nối cho điểm đến này.",
+        "importFailed": "Lần nhập thất bại. Hãy thử lại hoặc liên hệ hỗ trợ.",
+        "importTooManyRows": "Đã dừng ở giới hạn dòng. Hãy chia nhỏ tệp và nhập các dòng còn lại."
+      },
+      "errorCodes": {
+        "rowNoCustomer": "Dòng này không có số điện thoại, email hay ID khách hàng.",
+        "rowOrderNumberInvalid": "Số đơn hàng phải là số nguyên, ví dụ 1042.",
+        "rowEventTimeInvalid": "Thiếu thời gian hoặc không phải ngày. Dùng dạng như 2026-11-20 14:30.",
+        "rowEventNameMissing": "Dòng này không có sự kiện.",
+        "rowEventTimeUnknown": "Dòng này không có thời gian và đơn hàng cũng không có thời gian cho sự kiện này.",
+        "rowRepeatedInFile": "Cùng sự kiện này đã xuất hiện ở dòng trước trong tệp.",
+        "rowOrderRepeatedInFile": "Sự kiện của đơn hàng này đã xuất hiện ở dòng trước trong tệp.",
+        "rowIdTooLong": "ID sự kiện hoặc ID đơn hàng dài hơn 1.000 ký tự.",
+        "customerRequired": "Dòng này không có khách hàng để khớp.",
+        "customerAlreadyHashed": "Số điện thoại hoặc email có vẻ đã được mã hóa. Hãy dùng giá trị gốc.",
+        "customerNotIdentifiable": "Không khớp khách hàng chat nào và không có số điện thoại hay email dùng được.",
+        "emailInvalid": "Email không hợp lệ.",
+        "phoneInvalid": "Số điện thoại không hợp lệ.",
+        "eventNotAvailable": "Không thể gửi sự kiện này cho loại khách hàng này.",
+        "customNameRequired": "Sự kiện tùy chỉnh cần có tên.",
+        "eventTooOld": "Quá cũ: Meta không còn nhận sự kiện này.",
+        "eventInFuture": "Thời gian nằm trong tương lai.",
+        "valueInvalid": "Thiếu số tiền hoặc số tiền không hợp lệ.",
+        "currencyInvalid": "Đơn vị tiền tệ không hợp lệ.",
+        "orderIdInvalid": "ID đơn hàng không hợp lệ.",
+        "eventIdentityRequired": "Hãy thêm cột Event ID hoặc Order ID, hoặc cho phép trùng lặp.",
+        "orderNotFound": "Số đơn hàng này không có trong cửa hàng của bạn.",
+        "idempotencyConflict": "Sự kiện này đã được nhập trước đó với thông tin khác.",
+        "orderEventAlreadySent": "Sự kiện của đơn hàng này đã được gửi."
+      },
+      "groups": {
+        "needsEventId": "Cần ID sự kiện hoặc ID đơn hàng",
+        "invalidContact": "Email hoặc số điện thoại không hợp lệ",
+        "invalidTime": "Thiếu hoặc sai thời gian"
+      }
+    },
+    "otherSources": {
+      "sentLately": "đã gửi trong {days} ngày",
+      "manual": "Tự báo một đơn bán từ mục Sự kiện hoặc từ chat của khách.",
+      "flow": "Gửi khi khách đến bước Meta của một flow.",
+      "trigger": "Gửi khi một trình kích hoạt có hành động Meta chạy."
+    },
+    "settings": {
+      "title": "Cài đặt chuyển đổi",
+      "saved": "Đã lưu cài đặt",
+      "oncePerOrder": {
+        "title": "Một lần cho mỗi đơn hàng",
+        "help": "Mỗi sự kiện đơn hàng chỉ được báo một lần, dù gửi bằng cách nào."
+      },
+      "perSource": {
+        "title": "Một lần cho mỗi cách gửi",
+        "help": "Tự động gửi, gửi thủ công và nhập tệp báo riêng, nên một đơn có thể bị tính nhiều lần."
+      }
+    }
+  },
   "metaCatalog": {
     "title": "Đồng bộ Meta Catalog",
     "connect": "Kết nối Meta",
@@ -9047,7 +10113,6 @@
   "metaConversions": {
     "title": "Conversions API",
     "description": "Gửi các sự kiện chuyển đổi từ hội thoại Messenger, Instagram và WhatsApp đến Meta.",
-    "datasetId": "ID dataset",
     "reconnect": "Kết nối lại quyền",
     "connectViaFacebook": "Kết nối qua Facebook",
     "unsupportedExplanation": "Tài khoản Instagram này được kết nối bằng Instagram Business Login. Hãy kết nối tài khoản qua Facebook để dùng Meta Conversions API.",
@@ -9062,12 +10127,6 @@
       "notConnected": "Chưa kết nối",
       "reconnect": "Cần kết nối lại"
     },
-    "statusDescriptions": {
-      "ready": "Các sự kiện Conversions API của tích hợp này được gửi tới Meta.",
-      "unsupported": "Meta Conversions API cho Instagram yêu cầu tài khoản được kết nối qua Facebook Login for Business.",
-      "notConnected": "Conversions API là công cụ kinh doanh của Meta cho phép bạn chia sẻ dữ liệu với Meta để nâng cao hiệu quả quảng cáo.",
-      "reconnect": "Quyền Conversions API đã hết hạn nên sự kiện đang tạm dừng. Dataset và cài đặt test được giữ nguyên; hãy kết nối lại để tiếp tục gửi."
-    },
     "errors": {
       "reconnect": "Không thể bắt đầu kết nối lại Meta CAPI.",
       "messengerNotFound": "Không tìm thấy tích hợp Messenger.",
@@ -9076,6 +10135,7 @@
       "saveFailed": "Không lưu được. Vui lòng thử lại.",
       "datasetRequired": "Hãy lưu Dataset ID trước khi thêm access token.",
       "invalidToken": "Token này không truy cập được dataset.",
+      "customConnectionRateLimited": "Quá nhiều lần thử kết nối dataset. Hãy đợi một phút rồi thử lại.",
       "whatsappNotFound": "Không tìm thấy tích hợp WhatsApp.",
       "testEventCodeRequired": "Hãy lưu mã sự kiện thử trước khi gửi sự kiện thử.",
       "invalidTestEventCode": "Mã sự kiện thử chỉ được chứa chữ, số, gạch ngang hoặc gạch dưới (tối đa 64 ký tự).",
@@ -9083,7 +10143,9 @@
       "capiDisconnected": "Meta CAPI của kênh này đang ngắt kết nối. Hãy kết nối lại trước khi gửi sự kiện thử.",
       "appNotConfigured": "Ứng dụng Meta cho kênh này chưa được cấu hình.",
       "capiNotConfigured": "Kết nối Conversions API chưa được cấu hình. Hãy nhờ quản trị viên thiết lập Conversions API Config ID.",
-      "wabaMismatch": "Tài khoản WhatsApp Business được ủy quyền không phải tài khoản của số này. Vui lòng kết nối bằng cùng tài khoản."
+      "wabaMismatch": "Tài khoản WhatsApp Business được ủy quyền không phải tài khoản của số này. Vui lòng kết nối bằng cùng tài khoản.",
+      "bulkMixedChannels": "Messenger và Instagram cần mỗi loại một lần xác nhận của Meta. Hãy chọn các điểm đến của cùng một kênh.",
+      "bulkTooMany": "Bạn có thể kết nối tối đa {max} điểm đến cùng lúc."
     },
     "fields": {
       "eventType": {
@@ -9200,20 +10262,20 @@
     },
     "testEvents": {
       "title": "Sự kiện thử",
-      "description": "Dán test_event_code lấy từ Events Manager → Test events. Khi đang đặt mã, mọi sự kiện của kênh này được đưa vào màn Test events kèm đầy đủ dữ liệu (giá trị, tiền tệ, mã nội dung) và không được tính vào báo cáo. Xoá mã khi kiểm tra xong.",
+      "description": "Dán mã từ Trình quản lý sự kiện → Sự kiện thử nghiệm. Mọi sự kiện đều kèm mã này cho đến khi bạn xóa, và Meta vẫn dùng các sự kiện này. Xóa mã sau khi thử nghiệm.",
       "codeLabel": "Mã sự kiện thử",
       "codePlaceholder": "vd: TEST12345",
       "save": "Lưu mã",
       "clear": "Xoá",
       "saved": "Đã lưu mã sự kiện thử.",
-      "cleared": "Đã xoá mã sự kiện thử. Sự kiện gửi thật trở lại.",
+      "cleared": "Đã xóa mã thử nghiệm. Các sự kiện tiếp theo sẽ được gửi không kèm mã.",
       "send": "Gửi sự kiện thử",
       "sent": "Đã gửi sự kiện thử. Nó sẽ hiện trong Test events của Events Manager trong khoảng một phút.",
       "sendHint": "Gửi một sự kiện Purchase mẫu (100 USD) tới ID nhắn tin bạn nhập. Không dùng liên hệ nào đã lưu.",
-      "activeNotice": "Đang ở chế độ thử: sự kiện của kênh này không được tính vào báo cáo cho tới khi xoá mã.",
+      "activeNotice": "Chế độ thử nghiệm đang bật. Meta vẫn dùng các sự kiện này. Tắt chế độ này sau khi thử nghiệm.",
       "openTestEvents": "Mở Test events",
       "dialogTitle": "Gửi sự kiện thử",
-      "dialogDescription": "Một sự kiện Purchase mẫu (100 USD) sẽ được gửi kèm mã sự kiện thử của bạn. Dán ID nhắn tin mẫu lấy từ Events Manager → Test events → Messaging → Graph API Explorer, để không gán nhầm vào liên hệ thật.",
+      "dialogDescription": "Gửi một sự kiện Mua hàng mẫu (100 USD) đến Meta. Sự kiện hiện trong Sự kiện thử nghiệm và Meta có thể dùng.",
       "messagingIdLabel": {
         "messenger": "ID liên hệ (page_scoped_user_id)",
         "instagram": "ID liên hệ (ig_sid)",
@@ -9222,7 +10284,8 @@
       "messagingIdPlaceholder": "Dán giá trị mẫu từ Meta",
       "messagingIdHint": "Chỉ gồm chữ, số, gạch ngang và gạch dưới (tối đa 512 ký tự).",
       "cancel": "Huỷ",
-      "confirmSend": "Gửi"
+      "confirmSend": "Gửi",
+      "confirmOnDescription": "Mọi sự kiện sẽ kèm mã thử nghiệm. Meta vẫn dùng các sự kiện này. Tắt chế độ thử nghiệm sau khi thử nghiệm."
     },
     "connect": {
       "button": "Kết nối Conversions API",
@@ -9252,9 +10315,9 @@
       "identifierLabel": "Email hoặc số điện thoại",
       "currencyLabel": "Tiền tệ",
       "testMode": "Chế độ thử nghiệm đang bật: sự kiện được gửi tới Events Manager → Test events, không tính vào quảng cáo của bạn.",
+      "noPermission": "Nhờ quản trị viên không gian làm việc cấp quyền Chuyển đổi để gửi tín hiệu.",
       "loadFailed": "Không tải được trạng thái Conversions API.",
       "sendFailed": "Không gửi được tín hiệu. Hãy thử lại.",
-      "openAdsTab": "Mở cài đặt Quảng cáo",
       "openErrorLog": "Mở Nhật ký lỗi",
       "support": {
         "unsupportedChannel": "Kênh của cuộc trò chuyện này không hỗ trợ tín hiệu Meta Conversions API.",
@@ -9292,6 +10355,10 @@
         "phoneInvalid": "Số điện thoại không hợp lệ với quốc gia của không gian làm việc.",
         "idempotencyKeyConflict": "Yêu cầu này đã được dùng cho một tín hiệu khác. Hãy đổi một trường rồi thử lại."
       }
+    },
+    "summary": {
+      "manage": "Quản lý trong Conversions",
+      "noAccess": "Bạn cần quyền truy cập Conversions để quản lý các cài đặt này."
     }
   },
   "googleAds": {
@@ -10172,8 +11239,9 @@
       "handedOver": "{previousOwner} đã bàn giao hội thoại này lại cho bạn",
       "selfHandling": "Bạn đang xử lý hội thoại này",
       "takenOver": "Bạn đã tiếp quản hội thoại này",
+      "botTookOver": "Bot đã tiếp quản cuộc trò chuyện này",
       "released": "Đã trả quyền xử lý hội thoại",
-      "passed": "Đã chuyển hội thoại cho đối tác xử lý nâng cao",
+      "passed": "Đã chuyển cuộc trò chuyện sang ứng dụng khác",
       "serviceRejected": "Tin nhắn chưa được gửi: {owner} đang xử lý hội thoại này"
     },
     "context": {
@@ -10690,8 +11758,7 @@
       "finish": "Kết thúc",
       "resetPoints": "Đặt lại điểm",
       "triggerRewards": "Gửi phần thưởng",
-      "viewParticipants": "Xem người chơi",
-      "copyLink": "Sao chép liên kết công khai"
+      "viewParticipants": "Xem người chơi"
     },
     "confirm": {
       "publishTitle": "Xuất bản bảng xếp hạng này?",
@@ -12554,7 +13621,10 @@
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Tài khoản reseller, các workspace bạn sở hữu và mọi sub-account thuộc reseller của bạn sẽ bị xoá.",
+    "warningReseller": "Tất cả sub-account của reseller và toàn bộ dữ liệu của họ (workspace, liên hệ, hội thoại, kênh...) sẽ bị xoá vĩnh viễn. Người dùng sub-account sẽ mất quyền truy cập.",
     "workspacesTitle": "Không gian làm việc sẽ bị xoá",
+    "moreWorkspaces": "và {count} workspace khác",
     "noWorkspaces": "Bạn không sở hữu không gian làm việc nào.",
     "warningGracePeriod": "Việc xoá bắt đầu sau thời gian ân hạn 24 giờ.",
     "warningIrreversible": "Không thể khôi phục thao tác này.",
@@ -12563,7 +13633,6 @@
     "confirmationLabel": "Xác nhận",
     "confirmationHint": "Nhập <code>DELETE</code> để xác nhận.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Huỷ",
     "backToSignIn": "Quay lại đăng nhập",
@@ -12582,6 +13651,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Xoá tài khoản của bạn, {count, plural, =0 {0 workspace} one {# workspace} other {# workspace}} bạn sở hữu và mọi sub-account thuộc reseller của bạn cùng toàn bộ dữ liệu của họ.",
       "openSettings": "Delete account"
     }
   },
@@ -13882,17 +14952,13 @@
     "adminOnly": "Chỉ siêu quản trị viên của không gian làm việc mới có thể thay đổi mục này.",
     "done": "Xong",
     "checkAgain": "Kiểm tra lại",
-    "note": "Khi hoạt động, Meta AI sẽ trả lời các cuộc trò chuyện mới trước. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox. Tệp, trang web và các tùy chọn nâng cao vẫn nằm trong <manager>WhatsApp Manager</manager>.",
+    "note": "Khi bật, Meta AI sẽ trả lời các cuộc trò chuyện mới trước. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox. Thanh toán và định tuyến được quản lý trong <manager>WhatsApp Manager</manager>.",
     "status": {
-      "live": "Đang hoạt động",
       "off": "Tắt",
-      "testNumbers": "Chỉ số điện thoại thử nghiệm",
-      "liveDescription": "Đang trả lời khách hàng trên số này. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox.",
-      "offDescription": "Đã thiết lập và thử nghiệm, nhưng chưa trả lời khách hàng. Hãy bật hoạt động khi bạn hài lòng với các câu trả lời.",
-      "testNumbersDescription": "Chỉ trả lời các số điện thoại thử nghiệm. Hãy bật hoạt động để trả lời tất cả khách hàng.",
-      "progress": "Đã xong {done}/4",
-      "goLive": "Bật hoạt động",
-      "turnOff": "Tắt"
+      "turnOff": "Tắt",
+      "onTestNumbers": "Bật · chỉ số thử nghiệm",
+      "onEveryone": "Bật · tất cả mọi người",
+      "essentials": "Thông tin cơ bản đã xong: {done}/{total}"
     },
     "states": {
       "notSetUp": {
@@ -13912,7 +14978,8 @@
       "unavailable": {
         "title": "Meta AI không khả dụng cho số này",
         "reason": "Meta cho biết: “{reason}”",
-        "noReason": "Meta chưa cung cấp Meta AI cho số này."
+        "noReason": "Hiện Meta không cung cấp Meta AI cho số này. Thiết lập của bạn không có vấn đề gì. Hãy kiểm tra lại sau.",
+        "technicalDetails": "Chi tiết kỹ thuật"
       },
       "noAccess": {
         "title": "Không thể kết nối Meta AI cho số này",
@@ -13926,11 +14993,23 @@
       "loadFailed": {
         "title": "Không thể tải tác nhân Meta AI",
         "description": "Meta không phản hồi. Hãy thử lại sau ít phút."
+      },
+      "missingEssentials": "Hãy thêm các thông tin cơ bản bên dưới để AI trả lời tốt. Bạn đã có thể thử khung chat thử nghiệm.",
+      "offReady": "Sẵn sàng dùng thử. Hãy hỏi vài câu trong khung chat thử nghiệm.",
+      "offTried": "Tiếp theo, hãy thêm số điện thoại của bạn để dùng thử trên WhatsApp thật.",
+      "offWithTesters": "{count, plural, one {Đã thêm # số thử nghiệm} other {Đã thêm # số thử nghiệm}}. Hãy bật để AI chỉ trả lời các số này.",
+      "onTest": "Đang trả lời {count, plural, one {# số thử nghiệm} other {# số thử nghiệm}} của bạn. AI không trả lời bất kỳ ai khác.",
+      "onTestNoTesters": "Đã bật, nhưng chưa có số thử nghiệm nào — không ai nhận được câu trả lời của AI.",
+      "onTestMember": "Đang trả lời {count, plural, one {# số thử nghiệm} other {# số thử nghiệm}}.",
+      "onEveryone": "Đang trả lời tất cả mọi người. Hãy gửi một tin nhắn thử để xác nhận câu trả lời được gửi đến. Đội ngũ của bạn có thể tiếp quản trong Inbox.",
+      "instructionsInReview": "Meta đang xem xét hướng dẫn của bạn. Trong lúc đó, bạn có thể thử trong khung chat thử nghiệm.",
+      "onTestUnknownCount": "Đang trả lời các số thử nghiệm của bạn. AI không trả lời bất kỳ ai khác.",
+      "preparingStale": {
+        "title": "Meta vẫn đang chuẩn bị",
+        "description": "Meta đang mất nhiều thời gian hơn thường lệ. Hãy kiểm tra lại sau một phút."
       }
     },
     "checklist": {
-      "title": "Những gì tác nhân biết",
-      "description": "AI của Meta chỉ trả lời dựa trên những gì bạn thêm vào đây.",
       "businessInfo": {
         "title": "Thông tin doanh nghiệp",
         "empty": "Cho tác nhân biết doanh nghiệp của bạn là gì và làm gì",
@@ -13947,21 +15026,23 @@
         "total": "{count, plural, one {# hướng dẫn} other {# hướng dẫn}}",
         "active": "{count} đang hoạt động",
         "inReview": "{count} đang được xem xét",
-        "blocked": "{count} bị chặn"
+        "blocked": "{count} bị chặn",
+        "inReviewHelp": "Meta đang xem xét. Việc này có thể mất một lúc; trong lúc đó hãy thử khung chat thử nghiệm.",
+        "blockedHelp": "Meta đã chặn hướng dẫn này. Hãy chỉnh sửa và xóa các thông tin riêng tư như số điện thoại hoặc ID."
       },
       "storeConnection": {
-        "title": "Kết nối cửa hàng",
-        "notConnected": "Tùy chọn · cho phép tác nhân tra cứu sản phẩm và giờ mở cửa của bạn",
-        "connecting": "Đang kết nối…",
-        "connected": "Đã kết nối · sản phẩm và giờ mở cửa",
-        "failed": "Lần kết nối gần nhất không thành công",
-        "disconnecting": "Đang ngắt kết nối…"
+        "title": "Kết nối cửa hàng"
       }
     },
     "testChat": {
       "title": "Thử tác nhân của bạn",
       "description": "Miễn phí. Không bao giờ gửi đến khách hàng.",
       "newChat": "Cuộc trò chuyện mới",
+      "newChatConfirm": {
+        "title": "Bắt đầu cuộc chat mới?",
+        "description": "Cuộc trò chuyện này sẽ bị xoá.",
+        "confirm": "Bắt đầu chat mới"
+      },
       "inputLabel": "Nhắn tin với vai trò khách hàng",
       "placeholder": "Hỏi như một khách hàng…",
       "starterHours": "Giờ mở cửa của bạn là khi nào?",
@@ -13969,7 +15050,55 @@
       "handoverMissing": "Với câu hỏi vừa rồi, tác nhân sẽ chuyển cho đội ngũ của bạn: thiếu thông tin.",
       "handoverOther": "Với câu hỏi vừa rồi, tác nhân sẽ chuyển cho đội ngũ của bạn.",
       "addBusinessInfo": "Thêm vào Thông tin doanh nghiệp",
-      "noReply": "Tác nhân đã chọn không trả lời: {reason}"
+      "steps": {
+        "title": "Vì sao AI trả lời như vậy?",
+        "model": "Đã suy nghĩ về câu trả lời",
+        "tool": "Đã dùng {toolName}",
+        "toolWithStatus": "Đã dùng {toolName} — {status}",
+        "statusSuccess": "thành công",
+        "statusError": "thất bại",
+        "statusTimeout": "hết thời gian chờ",
+        "seconds": "{seconds} giây",
+        "totalSeconds": "tổng {seconds} giây",
+        "technicalDetails": "Chi tiết kỹ thuật",
+        "rawToolName": "Tên công cụ theo Meta",
+        "toolInput": "Dữ liệu đầu vào của công cụ",
+        "toolOutput": "Dữ liệu đầu ra của công cụ",
+        "modelOutput": "Xem trước đầu ra của mô hình",
+        "turnId": "lượt {turnId}",
+        "truncated": "Một số văn bản đã bị cắt bớt vì quá dài.",
+        "unavailable": "Không có chi tiết cho câu trả lời này.",
+        "seeAll": "Xem tất cả các bước trong cuộc trò chuyện này",
+        "checkAgain": "Kiểm tra lại",
+        "loadMore": "Tải thêm"
+      },
+      "components": {
+        "previewLabel": "Xem trước — không thể nhấp",
+        "technicalDetails": "Chi tiết kỹ thuật",
+        "catalog": "Danh mục",
+        "image": "Hình ảnh",
+        "video": "Video",
+        "document": "Tài liệu",
+        "flow": "Mở một biểu mẫu WhatsApp",
+        "unsupported": "Không có bản xem trước",
+        "product": "Sản phẩm",
+        "productCount": "{count, plural, one {# sản phẩm} other {# sản phẩm}}",
+        "technical": {
+          "id": "ID thành phần",
+          "host": "Máy chủ của liên kết",
+          "imageHost": "Máy chủ của hình ảnh",
+          "flowId": "ID Flow",
+          "productIds": "ID sản phẩm",
+          "originalType": "Loại do Meta gửi"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI đã không trả lời.",
+        "handedOver": "AI đã chuyển cuộc trò chuyện này cho đội ngũ của bạn nên đã ngừng trả lời.",
+        "generic": "AI đã chọn không trả lời tin nhắn này.",
+        "startNewChat": "Bắt đầu cuộc trò chuyện mới để thử lại"
+      },
+      "addFaqHint": "Để khắc phục, hãy thêm một câu hỏi thường gặp hoặc hướng dẫn bao quát câu hỏi này."
     },
     "businessInfo": {
       "title": "Thông tin doanh nghiệp",
@@ -14037,22 +15166,16 @@
       }
     },
     "enable": {
-      "title": "Để Meta AI trả lời khách hàng?",
-      "description": "Meta AI sẽ trả lời các cuộc trò chuyện mới trên số này. Những cuộc trò chuyện đội ngũ của bạn đang tham gia sẽ vẫn do bạn xử lý.",
-      "descriptionForNumber": "Meta AI sẽ trả lời các cuộc trò chuyện <strong>mới</strong> trên <phone>{phoneNumber}</phone>. Những cuộc trò chuyện đội ngũ của bạn đang tham gia sẽ vẫn do bạn xử lý.",
-      "takeOver": "Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox.",
       "visible": "Bạn sẽ thấy các cuộc trò chuyện của Meta AI trong Inbox.",
       "notVisible": "Bạn sẽ không thấy các cuộc trò chuyện của Meta AI trong Inbox cho đến khi cần có người xử lý.",
       "turnOnVisibility": "Bật chế độ hiển thị trong Business Suite",
       "routingPath": "Business Suite → Settings → WhatsApp accounts → tài khoản của bạn → Conversation routing",
-      "pauses": "Luồng, từ khóa và tác nhân AI sẽ tạm dừng trong các cuộc trò chuyện Meta AI đang xử lý. Tin nhắn hàng loạt vẫn được gửi.",
-      "billing": "Meta tính phí doanh nghiệp cho các cuộc trò chuyện AI.",
-      "payment": "Meta cần có phương thức thanh toán trước khi AI có thể trả lời tất cả mọi người.",
+      "payment": "Meta đã từ chối bật AI cho tất cả mọi người. Điều này thường có nghĩa là tài khoản Meta Business Agent chưa có phương thức thanh toán. Hãy thêm một phương thức (Thanh toán → Tài khoản → Tài khoản Meta Business Agent) và kiểm tra định tuyến hội thoại.",
       "addBilling": "Thêm trong Meta Billing",
-      "routing": "Chọn Meta Business Agent làm bên trả lời chính cho số này.",
+      "routing": "Hãy chọn Meta Business Agent làm bên trả lời đầu tiên cho số này.",
       "review": "Meta vẫn đang xem xét tác nhân này. Hãy thử lại khi quá trình xem xét hoàn tất.",
       "openBusinessSuite": "Mở Business Suite",
-      "afterFixing": "Sau khi khắc phục trong Meta, hãy nhấn Bật hoạt động lần nữa."
+      "afterFixing": "Sau khi khắc phục trong Meta, hãy bấm “{action}” lần nữa."
     },
     "disable": {
       "title": "Tắt Meta AI?",
@@ -14071,10 +15194,692 @@
       "outcomeUnknown": "Meta có thể đã lưu thay đổi này nhưng không thể xác nhận. Hãy tải lại và kiểm tra trước khi thử lại.",
       "businessInfoReset": "Meta đã xóa thông tin doanh nghiệp khi bỏ một trường và không lưu lại được phần còn lại. Hãy nhập lại.",
       "conflict": "Meta đã thay đổi mục này cùng lúc. Hãy thử lại.",
-      "paymentRequired": "Meta cần có phương thức thanh toán trước khi AI có thể trả lời tất cả mọi người.",
-      "routingSetupRequired": "Hãy chọn Meta Business Agent làm bên trả lời chính cho số này trong Meta.",
+      "paymentRequired": "Meta đã từ chối bật AI cho tất cả mọi người. Điều này thường có nghĩa là tài khoản Meta Business Agent chưa có phương thức thanh toán. Hãy thêm một phương thức (Thanh toán → Tài khoản → Tài khoản Meta Business Agent) và kiểm tra định tuyến hội thoại.",
+      "routingSetupRequired": "Trong Meta, hãy chọn Meta Business Agent làm bên trả lời đầu tiên cho số này.",
       "reviewRequired": "Meta vẫn đang xem xét tác nhân này. Hãy thử lại khi quá trình xem xét hoàn tất.",
-      "storeEmpty": "Hãy thêm ít nhất một sản phẩm vào cửa hàng của bạn trước."
+      "storeEmpty": "Hãy thêm ít nhất một sản phẩm vào cửa hàng của bạn trước.",
+      "budgetChanged": "Các giới hạn đã được thay đổi ở nơi khác. Hãy tải lại và thử lại.",
+      "budgetInvalid": "Các giới hạn này không hợp lệ. Hãy kiểm tra từng dòng.",
+      "connectorManaged": "ChatbotX quản lý kết nối này nên không thể thay đổi tại đây.",
+      "fileChanged": "Tệp đã thay đổi sau khi tải lên. Hãy tải lên lại.",
+      "fileTooLarge": "Tệp lớn hơn 100 MB.",
+      "fileTypeUnsupported": "Meta không chấp nhận loại tệp này.",
+      "nameTaken": "Đã có một kết nối hoặc hành động với tên này.",
+      "testNumbersFull": "Danh sách thử nghiệm đã đầy. Hãy xóa một số để thêm số khác.",
+      "tooManyUploads": "Có quá nhiều lượt tải lên chưa hoàn tất. Hãy chờ một lượt hoàn tất.",
+      "unexpectedResponse": "Meta phản hồi theo cách chúng tôi không đọc được. Hãy thử lại sau ít phút.",
+      "uploadNotFound": "Lượt tải lên này không còn tồn tại. Hãy tải tệp lên lại.",
+      "workspaceDeletionStarted": "Không gian làm việc này đang bị xóa."
+    },
+    "optional": "Không bắt buộc",
+    "adminOnlyNote": "Chỉ quản trị viên mới có thể thay đổi mục này",
+    "actions": {
+      "addBusinessInfo": "Thêm thông tin doanh nghiệp",
+      "addFaqs": "Thêm câu hỏi thường gặp",
+      "addInstructions": "Thêm hướng dẫn",
+      "tryTestChat": "Dùng thử trong chat thử nghiệm",
+      "addPhoneAsTestNumber": "Thêm điện thoại của bạn làm số thử nghiệm",
+      "turnOnForTestNumbers": "Bật cho số thử nghiệm",
+      "addTestNumber": "Thêm số thử nghiệm",
+      "messageFromTestPhone": "Nhắn tin cho doanh nghiệp của bạn từ điện thoại thử nghiệm",
+      "answerEveryone": "Trả lời tất cả mọi người",
+      "editInstructions": "Chỉnh sửa hướng dẫn"
+    },
+    "setup": {
+      "change": "Thay đổi",
+      "toggleSection": "Hiện hoặc ẩn phần này",
+      "unavailable": "Hiện không thể kiểm tra mục này",
+      "pills": {
+        "done": "Xong",
+        "toDo": "Cần làm",
+        "none": "Không có",
+        "unknown": "Không rõ",
+        "connected": "Đã kết nối",
+        "connecting": "Đang kết nối…",
+        "disconnecting": "Đang ngắt kết nối…",
+        "failed": "Thất bại",
+        "notConnected": "Chưa kết nối",
+        "reading": "Đang đọc…",
+        "stillReading": "Vẫn đang đọc",
+        "ready": "Sẵn sàng",
+        "problem": "Có sự cố",
+        "needsAttention": "Cần chú ý",
+        "off": "Tắt",
+        "testOnly": "Chỉ thử nghiệm",
+        "everyone": "Tất cả mọi người",
+        "flagged": "{count} cần kiểm tra",
+        "default": "Mặc định",
+        "customised": "Đã tùy chỉnh",
+        "inReview": "Đang xem xét",
+        "blocked": "Bị chặn"
+      },
+      "knows": {
+        "title": "1 · Những gì AI biết",
+        "description": "AI chỉ trả lời dựa trên những gì bạn thêm vào đây."
+      },
+      "canDo": {
+        "title": "2 · Những gì AI có thể làm",
+        "description": "Cho phép AI tra cứu thông tin giúp khách hàng."
+      },
+      "answers": {
+        "title": "3 · AI trả lời ai",
+        "description": "Hãy bắt đầu với điện thoại của bạn, sau đó mở cho tất cả mọi người."
+      },
+      "files": {
+        "title": "Tệp",
+        "added": "Đã thêm {count}",
+        "summary": "{count, plural, one {Đã thêm # tệp} other {Đã thêm # tệp}}",
+        "empty": "Bảng giá, hướng dẫn và chính sách mà AI có thể đọc"
+      },
+      "websites": {
+        "title": "Trang web",
+        "summary": "{count, plural, one {# trang web} other {# trang web}}",
+        "readingNote": "việc đọc có thể mất vài phút",
+        "stillReadingNote": "hơn 1 giờ — kiểm tra trang có công khai không",
+        "failedNote": "{count} trang không đọc được",
+        "empty": "Để AI đọc trang web của bạn"
+      },
+      "store": {
+        "title": "Cửa hàng ChatbotX của bạn",
+        "connected": "Sản phẩm, tồn kho và giờ mở cửa · đơn hàng và liên hệ vẫn được giữ riêng tư",
+        "connecting": "Đang kết nối…",
+        "disconnecting": "Đang ngắt kết nối…",
+        "failed": "Lần kết nối gần nhất không thành công",
+        "notConnected": "Để AI tra cứu sản phẩm và giờ mở cửa của bạn",
+        "stale": "Vẫn đang kết nối với Meta. Hãy kiểm tra lại sau một phút."
+      },
+      "connections": {
+        "title": "Kết nối API của riêng bạn (dành cho nhà phát triển)",
+        "empty": "Để AI gọi hệ thống của riêng bạn, ví dụ trạng thái đơn hàng hoặc lịch đặt chỗ",
+        "summary": "{count, plural, one {# kết nối} other {# kết nối}}",
+        "problems": "{count} cần chú ý"
+      },
+      "audience": {
+        "title": "Trả lời",
+        "everyone": "Tất cả mọi người",
+        "testNumbers": "Chỉ số thử nghiệm ({count})",
+        "testNumbersUnknown": "Chỉ số thử nghiệm",
+        "offWithTesters": "Chỉ số thử nghiệm ({count}) sau khi bật",
+        "offNobody": "Không ai — AI đang tắt"
+      },
+      "noReply": {
+        "title": "Chưa thấy phản hồi",
+        "autoTaken": "Bot đã tiếp quản {count, plural, one {# cuộc trò chuyện} other {# cuộc trò chuyện}} trong 7 ngày qua",
+        "flagged": "{count, plural, one {# cuộc trò chuyện cần} other {# cuộc trò chuyện cần}} một người xử lý (bot không thể nhận lại)",
+        "pending": "{count, plural, one {# khách hàng đang} other {# khách hàng đang}} chờ phản hồi (dưới 5 phút)",
+        "allClear": "Mọi khách hàng ngoài danh sách thử nghiệm đều đã nhận được phản hồi",
+        "allClearEveryone": "Không có khách hàng nào đang chờ phản hồi",
+        "monitoringUnavailable": "Chúng tôi không biết khách hàng ngoài danh sách thử nghiệm có được trả lời hay không. ChatbotX cần có thể nhận lại và xem các cuộc trò chuyện: hãy kiểm tra Định tuyến hội thoại trong Meta.",
+        "idle": "Chỉ kiểm tra khi AI chỉ trả lời các số thử nghiệm",
+        "openInbox": "Mở trong Inbox",
+        "openRouting": "Mở cài đặt định tuyến"
+      },
+      "behaviour": {
+        "title": "Bàn giao và theo dõi",
+        "letsGo": "AI rút lui sau khi chuyển cuộc trò chuyện cho nhóm của bạn",
+        "keepsChat": "AI vẫn giữ cuộc trò chuyện sau khi chuyển cho nhóm của bạn",
+        "followUpOn": "nhắn lại cho khách hàng im lặng",
+        "followUpOff": "không nhắn lại",
+        "phrases": "{count, plural, one {# cụm từ cần tránh} other {# cụm từ cần tránh}}"
+      },
+      "usageLimits": {
+        "title": "4 · Giới hạn sử dụng AI",
+        "description": "Áp dụng cho mọi số trong danh mục doanh nghiệp của bạn.",
+        "noLimit": "Không giới hạn · áp dụng cho toàn bộ danh mục {portfolio}",
+        "limits": "{count, plural, one {# giới hạn} other {# giới hạn}} · áp dụng cho toàn bộ danh mục {portfolio}",
+        "unknown": "Chúng tôi không tìm thấy danh mục doanh nghiệp của số này",
+        "loadFailed": "Chúng tôi không tải được giới hạn sử dụng của bạn.",
+        "noLimitUnnamed": "Không giới hạn · áp dụng cho toàn bộ tài khoản doanh nghiệp của bạn",
+        "limitsUnnamed": "{count, plural, one {# giới hạn} other {# giới hạn}} · áp dụng cho toàn bộ tài khoản doanh nghiệp của bạn"
+      }
+    },
+    "goLive": {
+      "title": "Đưa vào hoạt động an toàn",
+      "description": "Hãy thử AI trên điện thoại của bạn trước. Cho đến khi bạn chọn “Trả lời tất cả mọi người”, khách hàng khác không nhận được phản hồi từ AI; bot có thể trả lời họ khoảng 5 phút sau.",
+      "back": "Quay lại",
+      "next": {
+        "next": "Tiếp theo",
+        "doneNext": "Xong, tiếp theo",
+        "itWorks": "Hoạt động tốt, tiếp theo",
+        "turnOn": "Bật cho số thử nghiệm",
+        "checkRouting": "Kiểm tra định tuyến",
+        "tryAgain": "Thử lại",
+        "answerEveryone": "Trả lời tất cả mọi người",
+        "finish": "Hoàn tất"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Dùng thử trong chat thử nghiệm",
+          "body": "Hãy hỏi những điều khách hàng thường hỏi. Không có gì được gửi đến bất kỳ ai."
+        },
+        "testNumbers": {
+          "title": "Thêm số thử nghiệm",
+          "body": "Hãy thêm số WhatsApp của bạn (tối đa 20 người). Lúc đầu chỉ những số này nhận được câu trả lời của AI."
+        },
+        "routing": {
+          "title": "Kiểm tra định tuyến",
+          "body": "Bật là thay đổi trực tiếp, kể cả với số thử nghiệm: ChatbotX không còn là bên trả lời đầu tiên cho các cuộc trò chuyện trên số này."
+        },
+        "turnOn": {
+          "title": "Bật cho số thử nghiệm",
+          "body": "Chúng tôi bật AI chỉ cho các số thử nghiệm, sau đó kiểm tra với Meta xem điều gì đã thay đổi."
+        },
+        "testPhone": {
+          "title": "Nhắn tin từ điện thoại thử nghiệm",
+          "body": "Từ điện thoại thử nghiệm, hãy bắt đầu cuộc trò chuyện mới với {phoneNumber}.\nKiểm tra xem AI có trả lời không, rồi tiếp quản cuộc trò chuyện trong Inbox."
+        },
+        "everyone": {
+          "title": "Trả lời tất cả mọi người",
+          "body": "AI trả lời mọi cuộc trò chuyện mới. Đội ngũ của bạn vẫn có thể tiếp quản trong Inbox."
+        },
+        "confirmReply": {
+          "title": "Xác nhận một câu trả lời thật",
+          "body": "Hãy gửi một tin nhắn từ điện thoại không phải số thử nghiệm và kiểm tra xem AI có trả lời không."
+        }
+      },
+      "testNumbers": {
+        "count": "Hiện có {count, plural, one {# số thử nghiệm} other {# số thử nghiệm}}"
+      },
+      "routing": {
+        "heading": "Trước khi bật · định tuyến hiện tại trên số này",
+        "answers": "ChatbotX hiện đang xử lý:",
+        "noRoles": "ChatbotX chưa được thiết lập để xử lý bất kỳ cuộc trò chuyện nào trên số này.",
+        "escalationHeld": "ChatbotX có thể tự động nhận lại các cuộc trò chuyện.",
+        "escalationMissing": "ChatbotX không thể tự động nhận lại các cuộc trò chuyện trên số này.",
+        "fix": "Khắc phục trong Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX không thể nhận lại cuộc trò chuyện từ AI",
+        "monitoring": "không có tính năng theo dõi phản hồi",
+        "testList": "không đọc được danh sách thử nghiệm"
+      },
+      "warning": {
+        "wontReply": "Khách hàng ngoài danh sách thử nghiệm sẽ không nhận được phản hồi khi chế độ chỉ thử nghiệm đang bật ({reasons}). Hãy dùng một số thử nghiệm riêng.",
+        "mayNotReply": "Khách hàng ngoài danh sách thử nghiệm có thể không nhận được phản hồi khi chế độ chỉ thử nghiệm đang bật ({reasons}). Hãy dùng một số thử nghiệm riêng.",
+        "mayWait": "Khách hàng ngoài danh sách thử nghiệm có thể phải chờ khoảng 5 phút trước khi bot trả lời."
+      },
+      "verify": {
+        "heading": "Sau khi bật · những gì đã thay đổi",
+        "checking": "Đang kiểm tra với Meta…",
+        "failed": "Không thể xác nhận định tuyến — hãy thử lại.",
+        "lost": "ChatbotX không còn các quyền này:",
+        "held": "ChatbotX vẫn còn các quyền này:",
+        "heldNone": "ChatbotX hiện không có quyền định tuyến nào trên số này.",
+        "failedWhy": "Điều này có thể xảy ra nếu Meta phản hồi chậm hoặc nếu định tuyến hội thoại chưa được thiết lập cho số này. Hãy thử lại, hoặc kiểm tra cài đặt trong Meta."
+      },
+      "everyone": {
+        "locked": "Bị khóa cho đến khi định tuyến được xác nhận ở bước 4.",
+        "payment": "Khách hàng chỉ nhận được câu trả lời của AI sau khi thêm phương thức thanh toán cho Meta Business Agent — phương thức thanh toán nhắn tin là chưa đủ. Trong WhatsApp Manager: Thanh toán → Tài khoản → Tài khoản Meta Business Agent.",
+        "openBilling": "Mở trang thanh toán"
+      }
+    },
+    "audience": {
+      "title": "AI trả lời ai",
+      "description": "Chỉ các cuộc trò chuyện mới hoặc đang nhàn rỗi. Đội ngũ của bạn có thể tiếp quản bất kỳ cuộc trò chuyện nào trong Inbox.",
+      "answer": "Trả lời",
+      "testNumbersOnly": "Chỉ số thử nghiệm",
+      "testNumbersOnlyHint": "Chỉ các số thử nghiệm của bạn nhận được phản hồi từ AI; khách hàng khác không nhận được phản hồi nào từ AI khi chế độ này đang bật. Không cần phương thức thanh toán.",
+      "everyone": "Tất cả mọi người",
+      "everyoneHint": "Cần phương thức thanh toán Meta Business Agent trong WhatsApp Manager, nếu không khách hàng sẽ không nhận được câu trả lời của AI.",
+      "testNumbers": "Số thử nghiệm",
+      "count": "{count}/{max}",
+      "remove": "Xóa {phone}",
+      "addNumber": "Thêm số WhatsApp",
+      "addNumberHint": "Hãy nhập cả mã quốc gia. Chúng tôi sẽ định dạng giúp bạn.",
+      "full": "Danh sách đã đầy. Hãy xóa một số để thêm số khác.",
+      "alreadyPresent": "{phone} đã là số thử nghiệm.",
+      "noPhoneNumber": "Khách hàng không có số điện thoại",
+      "everyoneLocked": "Để trả lời mọi người khi AI đang bật, hãy kiểm tra định tuyến trước."
+    },
+    "behaviour": {
+      "title": "Bàn giao và theo dõi",
+      "description": "Cách AI bàn giao cuộc trò chuyện, nhắn lại và những điều AI không bao giờ nói.",
+      "letGo": "Rút lui sau khi bàn giao",
+      "letGoHint": "Sau khi chuyển cuộc trò chuyện cho nhóm của bạn, AI sẽ rút lui.",
+      "letGoOffWarning": "AI vẫn giữ cuộc trò chuyện sau khi chuyển; một người phải dùng Tiếp quản trong Hộp thư.",
+      "handoffMessage": "Tin nhắn bàn giao",
+      "handoffMessageHint": "Điều khách hàng thấy khi AI bàn giao cuộc trò chuyện.",
+      "handoffMessageOffNote": "Khi tùy chọn này tắt, Meta không lưu tin nhắn bàn giao.",
+      "handoffModes": {
+        "default": "Tin nhắn mặc định của Meta",
+        "aiWritten": "Để AI viết cho từng cuộc trò chuyện",
+        "custom": "Tin nhắn của riêng bạn"
+      },
+      "customMessage": "Tin nhắn bàn giao của bạn",
+      "customMessageRequired": "Hãy viết tin nhắn mà khách hàng sẽ thấy.",
+      "followUp": "Nhắn lại",
+      "followUpHint": "Nếu khách hàng ngừng trả lời, AI sẽ nhắn lại sau khoảng thời gian bạn chọn.",
+      "followUpDelay": "Thời gian chờ trước khi nhắn lại",
+      "pickDelay": "Chọn một khoảng thời gian",
+      "followUpDelayRequired": "Hãy chọn thời gian chờ trước khi nhắn lại.",
+      "delays": {
+        "5m": "Sau 5 phút",
+        "15m": "Sau 15 phút",
+        "30m": "Sau 30 phút",
+        "1h": "Sau 1 giờ",
+        "2h": "Sau 2 giờ",
+        "8h": "Sau 8 giờ",
+        "24h": "Sau 24 giờ"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# giờ} other {# giờ}}",
+        "minutes": "{count, plural, one {# phút} other {# phút}}",
+        "seconds": "{count, plural, one {# giây} other {# giây}}"
+      },
+      "currentInterval": "Hiện đặt là {interval}. Hãy chọn một khoảng thời gian để thay đổi.",
+      "followUpMessage": "Tin nhắn nhắn lại (không bắt buộc)",
+      "followUpMessagePlaceholder": "Để trống để AI tự viết.",
+      "followUpOffWarning": "Tắt tính năng nhắn lại sẽ xóa thời gian và tin nhắn của nó tại Meta — bạn sẽ phải đặt lại vào lần sau.",
+      "phrases": "Cụm từ cần tránh",
+      "phrasesHint": "Nếu một câu trả lời chứa đúng một trong các cụm từ này, AI sẽ không gửi câu trả lời đó.",
+      "addPhrase": "Thêm cụm từ",
+      "removePhrase": "Xóa \"{phrase}\"",
+      "on": "Bật",
+      "off": "Tắt"
+    },
+    "usageLimits": {
+      "title": "Giới hạn sử dụng AI",
+      "description": "Đặt mức AI được sử dụng trong một khoảng thời gian trượt.",
+      "portfolioNote": "Áp dụng cho mọi số trong danh mục doanh nghiệp {name}, không chỉ số này.",
+      "portfolioNoteUnnamed": "Áp dụng cho mọi số trong danh mục doanh nghiệp này, không chỉ số này.",
+      "limitReached": "Khi đạt giới hạn, AI hoàn tất câu trả lời hiện tại, rồi lặng lẽ ngừng trả lời và chuyển các cuộc trò chuyện cho nhóm của bạn cho đến khi chu kỳ đặt lại. Meta không cảnh báo khi điều này xảy ra.",
+      "noLimit": "Không giới hạn — AI có thể trả lời không bị chặn trên.",
+      "portfolioUnknown": "Chúng tôi không tìm thấy danh mục doanh nghiệp của số này nên không thể hiển thị giới hạn.",
+      "units": {
+        "aiReplies": "Câu trả lời AI mỗi cuộc trò chuyện",
+        "tokens": "Mức dùng AI (toàn bộ tài khoản doanh nghiệp)"
+      },
+      "hints": {
+        "aiReplies": "Tính theo từng cuộc trò chuyện: mỗi cuộc trò chuyện với khách hàng nhận tối đa {limit, number} câu trả lời AI trong bất kỳ khoảng {days, plural, one {1 ngày} other {# ngày}} trượt nào.",
+        "tokens": "Được tính trên toàn bộ tài khoản doanh nghiệp của bạn: tối đa {limit, number} đơn vị sử dụng AI trong bất kỳ khoảng {days, plural, one {một ngày} other {# ngày}} liên tiếp nào."
+      },
+      "window": "{days, plural, one {# ngày} other {# ngày}}",
+      "count": "Nội dung cần đếm",
+      "limit": "Giới hạn",
+      "every": "Mỗi",
+      "remove": "Xóa giới hạn {number}",
+      "period": "Giới hạn trong một giai đoạn chiến dịch (không bắt buộc)",
+      "periodHint": "Ngày bắt đầu và ngày kết thúc; giai đoạn không được dài hơn khoảng thời gian. Ngày theo múi giờ của tài khoản WhatsApp.",
+      "startDate": "Ngày bắt đầu",
+      "endDate": "Ngày kết thúc",
+      "add": "Thêm giới hạn",
+      "save": "Lưu giới hạn",
+      "changedElsewhere": "Các giới hạn đã được thay đổi ở nơi khác (ví dụ trong WhatsApp Manager). Hãy tải lại trước khi lưu.",
+      "reload": "Tải lại",
+      "changedWhileSaving": "Các giới hạn đã thay đổi trong lúc lưu — hãy xem lại.",
+      "issues": {
+        "limitInvalid": "Giới hạn phải từ 1 trở lên.",
+        "periodIncomplete": "Hãy thêm cả ngày bắt đầu và ngày kết thúc, hoặc không thêm ngày nào.",
+        "periodOrder": "Ngày kết thúc trước ngày bắt đầu.",
+        "periodTooLong": "Giai đoạn không được dài hơn khoảng thời gian.",
+        "duplicate": "Một giới hạn khác đã đếm cùng nội dung trong cùng khoảng thời gian và giai đoạn."
+      },
+      "summary": "{limit, number} mỗi {days, plural, one {1 ngày} other {# ngày}}"
+    },
+    "websites": {
+      "title": "Trang web",
+      "description": "AI đọc các trang này và luôn cập nhật chúng. Việc đọc có thể mất vài phút.",
+      "address": "Địa chỉ trang web",
+      "crawlLabel": "Những trang cần đọc",
+      "wholeSite": "Toàn bộ trang web",
+      "onlyThesePages": "Chỉ các trang này",
+      "pageAddresses": "Địa chỉ các trang",
+      "onePerLine": "Mỗi dòng một địa chỉ.",
+      "skipTitle": "Bỏ qua một số trang (không bắt buộc)",
+      "onlyAddressContains": "Chỉ đọc các trang có địa chỉ chứa…",
+      "skipAddressContains": "Bỏ qua các trang có địa chỉ chứa…",
+      "onlySubdomains": "Chỉ đọc các tên miền phụ này",
+      "skipSubdomains": "Bỏ qua các tên miền phụ này",
+      "skipHint": "Mỗi dòng một mục, ví dụ /blog hoặc /admin. Các trang có địa chỉ chứa mục đó sẽ được khớp.",
+      "rules": "Chỉ nhận địa chỉ https trên internet công khai.",
+      "savingRestarts": "Lưu sẽ khởi động lại việc đọc.",
+      "add": "Thêm trang web",
+      "editWebsite": "Sửa trang web",
+      "removeWebsite": "Xóa trang web",
+      "readAgo": "đã đọc {time}",
+      "status": {
+        "waitingToStart": "Đang chờ bắt đầu",
+        "reading": "Đang đọc… việc này có thể mất vài phút",
+        "stillReading": "Vẫn đang đọc sau 1 giờ — kiểm tra trang có công khai không",
+        "ready": "Sẵn sàng — {count, plural, one {# trang} other {# trang}}",
+        "readyNoData": "Đã đọc, nhưng không tìm thấy nội dung dùng được — hãy kiểm tra trang có văn bản",
+        "failed": "Chúng tôi không đọc được trang web này. Hãy kiểm tra địa chỉ có mở được trong trình duyệt không, rồi bấm Thử lại.",
+        "unknown": "Chúng tôi chưa thể xác định — hãy kiểm tra lại sau"
+      },
+      "errors": {
+        "addressInvalid": "Đây không phải địa chỉ trang web. Hãy kiểm tra và thử lại.",
+        "addressNotHttps": "Chỉ đọc được địa chỉ https. Hãy đổi http:// thành https://.",
+        "addressCredentials": "Hãy xóa tên người dùng và mật khẩu khỏi địa chỉ.",
+        "pagesRequired": "Hãy thêm ít nhất một địa chỉ trang."
+      },
+      "technicalDetails": "Chi tiết kỹ thuật"
+    },
+    "files": {
+      "title": "Tệp",
+      "description": "Bảng giá, hướng dẫn và chính sách mà AI có thể đọc. PDF, Word hoặc hình ảnh, tối đa {size} MB mỗi tệp.",
+      "dropZone": "Thả tệp vào đây hoặc chọn một tệp",
+      "uploading": "Đang tải lên · {percent}%",
+      "added": "Đã thêm",
+      "addedOutside": "Được thêm bên ngoài ChatbotX",
+      "sending": "Đang gửi đến Meta…",
+      "sendingStale": "Đang gửi đến Meta… vẫn đang xử lý — hãy kiểm tra sau",
+      "notSure": "Chúng tôi không chắc tệp đã đến được Meta. Hãy kiểm tra trước khi thử lại.",
+      "checkStatus": "Kiểm tra trạng thái",
+      "uploadAgain": "Tải lên lại",
+      "secondCopyWarning": "có thể tạo thêm một bản sao thứ hai",
+      "removeFile": "Xóa tệp",
+      "dismiss": "Đóng",
+      "footerNote": "“Đã thêm” nghĩa là Meta đã có tệp. Meta không báo khi đã đọc xong — hãy thử đặt một câu hỏi trong chat thử nghiệm.",
+      "errors": {
+        "unknown": "Không thể thêm tệp này. Hãy tải lên lại.",
+        "unsupportedType": "Chỉ có thể thêm tệp PDF, Word hoặc hình ảnh. Hãy chọn tệp khác.",
+        "tooLarge": "Tệp này lớn hơn {size} MB. Hãy chọn tệp nhỏ hơn.",
+        "uploadFailed": "Tệp chưa tải lên xong. Hãy kiểm tra kết nối và thử lại.",
+        "targetUnavailable": "Meta không khả dụng khi chúng tôi gửi tệp này. Hãy tải lên lại sau vài phút.",
+        "retriesExhausted": "Chúng tôi đã thử gửi tệp này đến Meta nhiều lần nhưng không được. Hãy tải lên lại sau.",
+        "fileChanged": "Tệp đã thay đổi trong lúc tải lên. Hãy chỉnh sửa xong rồi tải lên lại.",
+        "expired": "Việc tải lên mất quá nhiều thời gian và đã hết hạn. Hãy tải tệp lên lại.",
+        "objectMissing": "Tệp chưa tải lên xong. Hãy tải lên lại.",
+        "sizeMismatch": "Tệp nhận được không có kích thước như chúng tôi mong đợi. Hãy tải lên lại.",
+        "fileTooLarge": "Tệp này lớn hơn {size} MB. Hãy dùng tệp nhỏ hơn.",
+        "contentRejected": "Meta không chấp nhận tệp này. Hãy kiểm tra loại tệp khớp với tên (tệp PDF phải kết thúc bằng .pdf), rồi tải lên lại.",
+        "accessDenied": "Meta không cho phép ChatbotX thêm tệp vào số này. Hãy kết nối lại WhatsApp rồi tải lên lại.",
+        "notReady": "Số này chưa sẵn sàng nhận tệp. Hãy hoàn tất thiết lập tác nhân AI, rồi tải lên lại."
+      },
+      "tryAgain": "Thử lại"
+    },
+    "connections": {
+      "title": "Kết nối API của riêng bạn",
+      "description": "Dành cho nhà phát triển: để AI gọi hệ thống của bạn, ví dụ trạng thái đơn hàng hoặc lịch đặt chỗ.",
+      "new": "Kết nối mới",
+      "close": "Đóng",
+      "errors": "Lỗi",
+      "refresh": "Làm mới hành động",
+      "replaceKey": "Thay khóa",
+      "checkAgain": "Kiểm tra lại",
+      "managed": "Do ChatbotX quản lý",
+      "managedHint": "Chỉ xem tại đây. Hãy thay đổi trong mục “Cửa hàng ChatbotX của bạn”.",
+      "expiredHint": "Hãy thay khóa API để kết nối lại.",
+      "oauthSet": "Đã đặt thông tin xác thực OAuth. “Đã kết nối” không chứng minh việc đăng nhập hoạt động, vì vậy hãy chạy thử.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "Máy chủ MCP",
+      "mcpReading": "Máy chủ MCP · đang đọc các hành động…",
+      "mcpReady": "Máy chủ MCP · {count, plural, one {tìm thấy # hành động} other {tìm thấy # hành động}}",
+      "lastRefreshed": "làm mới lần cuối {when}",
+      "mcpRefreshFailed": "Không thể làm mới các hành động.",
+      "mcpRefreshFailedKept": "Không thể làm mới — vẫn đang dùng {count, plural, one {# hành động trước đó} other {# hành động trước đó}}.",
+      "status": {
+        "active": "Đã kết nối",
+        "pendingOauth": "Đang chờ đăng nhập",
+        "expired": "Khóa đã hết hạn",
+        "error": "Lỗi"
+      },
+      "auth": {
+        "none": "Không đăng nhập",
+        "apiKey": "Khóa API",
+        "oauth": "OAuth",
+        "other": "Cách đăng nhập khác"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Kết nối mới",
+      "titleEdit": "Sửa kết nối",
+      "name": "Tên",
+      "nameHint": "Chỉ gồm chữ cái, chữ số và _",
+      "type": "Loại",
+      "typeHint": "HTTP API: bạn tự mô tả từng hành động. Máy chủ MCP: các hành động được tự động tìm thấy.",
+      "typeLocked": "Không thể thay đổi sau khi tạo",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "Máy chủ MCP"
+      },
+      "description": "Chức năng của nó (AI sẽ đọc phần này)",
+      "baseUrl": "URL gốc",
+      "baseUrlHint": "Chỉ https trên internet công khai",
+      "managed": "Kết nối này do ChatbotX quản lý. Hãy thay đổi trong mục “Cửa hàng ChatbotX của bạn”.",
+      "close": "Đóng",
+      "delete": "Xóa kết nối",
+      "deleteTitle": "Xóa {name}?",
+      "deleteDescription": "AI sẽ ngừng gọi API này và các hành động của nó sẽ bị xóa. Không thể hoàn tác.",
+      "issues": {
+        "nameInvalid": "Hãy dùng chữ cái, chữ số và dấu gạch dưới đơn cho tên, không đặt ở đầu hoặc cuối.",
+        "descriptionRequired": "Hãy mô tả chức năng của kết nối.",
+        "baseUrlNotHttps": "URL gốc phải bắt đầu bằng https://.",
+        "injectionIncomplete": "Hãy nhập tên trường cho thông tin đăng nhập của khách hàng."
+      },
+      "signIn": {
+        "title": "Đăng nhập",
+        "apiKey": "Khóa API · {keys}",
+        "oauth": "Thông tin xác thực máy khách OAuth",
+        "oauthSet": "Đã đặt thông tin xác thực OAuth",
+        "none": "Không đăng nhập",
+        "other": "Một kiểu đăng nhập khác",
+        "replace": "Thay thông tin xác thực…",
+        "saveCredentials": "Lưu thông tin xác thực"
+      },
+      "credentials": {
+        "kind": "Kiểu đăng nhập",
+        "kinds": {
+          "apiKey": "Khóa API",
+          "oauth": "Thông tin xác thực máy khách OAuth",
+          "none": "Không có"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Biểu mẫu",
+          "json": "JSON"
+        },
+        "sendIn": "Gửi trong",
+        "keyName": "Tên",
+        "prefix": "Tiền tố",
+        "keyValue": "Giá trị",
+        "newValue": "Giá trị mới",
+        "addKey": "Thêm khóa",
+        "removeKey": "Xóa khóa {position}",
+        "tokenUrl": "URL token",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "scopes": "Scope (cách nhau bằng dấu cách)",
+        "contentType": "Định dạng yêu cầu token",
+        "replaceWarning": "Thao tác này thay thế mọi khóa của kết nối này. Khóa nào bạn không liệt kê ở đây sẽ bị xóa.",
+        "replaceOauthWarning": "Thao tác này thay thế client ID và secret đã lưu.",
+        "issues": {
+          "keyIncomplete": "Mỗi khóa cần có tên và giá trị.",
+          "keyHidden": "Hãy nhập khóa thật. Không thể gửi giá trị bị ẩn.",
+          "oauthIncomplete": "Hãy nhập URL token, client ID và client secret.",
+          "tokenUrlNotHttps": "URL token phải bắt đầu bằng https://."
+        }
+      },
+      "advanced": {
+        "title": "Nâng cao",
+        "requiresCertificate": "Dịch vụ cần chứng chỉ máy khách",
+        "certificateSummary": "Chứng chỉ máy khách: {subject} · hết hạn {expires}",
+        "addCertificate": "Thêm chứng chỉ…",
+        "replaceCertificate": "Thay chứng chỉ…",
+        "saveCertificate": "Lưu chứng chỉ",
+        "certificateInvalid": "Hãy dán chứng chỉ và khóa dưới dạng văn bản PEM, bắt đầu bằng -----BEGIN.",
+        "clientCertificate": "Chứng chỉ máy khách",
+        "clientKey": "Khóa riêng tư",
+        "caCertificate": "Tổ chức cấp chứng chỉ (không bắt buộc)",
+        "loadFile": "Tải {name} từ tệp",
+        "userAuth": "Chuyển thông tin đăng nhập của khách hàng đến API của bạn",
+        "injectionLocation": "Vị trí đặt thông tin đăng nhập",
+        "injectionField": "Tên trường",
+        "injectionPrefix": "Tiền tố",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Đường dẫn",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Hành động",
+        "add": "Thêm hành động",
+        "edit": "Sửa {name}",
+        "remove": "Xóa {name}",
+        "removeTitle": "Xóa hành động {name}?",
+        "removeDescription": "AI sẽ không thể dùng hành động này nữa."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Hành động mới",
+      "titleEdit": "Hành động: {name}",
+      "subtitle": "Kết nối {name} · AI quyết định khi nào dùng dựa trên phần mô tả",
+      "name": "Tên",
+      "description": "Khi nào dùng",
+      "method": "Phương thức",
+      "path": "Đường dẫn",
+      "addPlaceholder": "Thêm {name} làm đầu vào",
+      "inputs": "Đầu vào",
+      "addInput": "Thêm đầu vào",
+      "inputName": "Tên đầu vào",
+      "inputWhere": "{name} được đặt ở đâu",
+      "inputType": "Kiểu của {name}",
+      "removeInput": "Xóa đầu vào {name}",
+      "required": "Bắt buộc",
+      "requiredOf": "{name} là bắt buộc",
+      "requiresUserAuth": "Yêu cầu khách hàng đã đăng nhập",
+      "advanced": "Nâng cao (thiết lập qua API)",
+      "responseShaping": "Định dạng phản hồi: {count, plural, one {# bước} other {# bước}} · chỉ xem tại đây, được giữ nguyên khi bạn lưu.",
+      "signInAction": "Bước đăng nhập của khách hàng · chỉ xem tại đây, được giữ nguyên khi bạn lưu.",
+      "save": "Lưu hành động",
+      "types": {
+        "string": "Văn bản",
+        "integer": "Số nguyên",
+        "number": "Số",
+        "boolean": "Có / không"
+      },
+      "where": {
+        "path": "Đường dẫn",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Giá trị của {name} lấy từ",
+        "agent": "AI hỏi khách hàng",
+        "fixed": "Giá trị cố định",
+        "conversation": "Từ cuộc trò chuyện: {field}",
+        "fixedValue": "Giá trị cố định cho {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "số điện thoại của khách hàng",
+        "customerPhoneNational": "số điện thoại của khách hàng (định dạng quốc gia)",
+        "customerIdentityHash": "ID khách hàng (đã băm)",
+        "currentStatusId": "trạng thái cuộc trò chuyện hiện tại",
+        "customerBsuid": "ID người dùng WhatsApp của khách hàng",
+        "customerMessage": "tin nhắn của khách hàng",
+        "whatsappConversationId": "ID cuộc trò chuyện WhatsApp",
+        "whatsappMessageId": "ID tin nhắn WhatsApp",
+        "instagramUserId": "ID khách hàng Instagram",
+        "instagramConversationId": "ID cuộc trò chuyện Instagram",
+        "requestId": "ID yêu cầu"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "Các trường JSON có nhóm và danh sách lồng nhau. Nhóm và danh sách không thể có giá trị cố định.",
+        "addField": "Thêm trường",
+        "fieldName": "Tên trường",
+        "unnamed": "trường",
+        "object": "Nhóm trường",
+        "array": "Danh sách",
+        "listItems": "Mỗi mục trong danh sách",
+        "typeOf": "Kiểu của {name}",
+        "descriptionOf": "{name} là gì",
+        "descriptionPlaceholder": "Nó là gì (AI sẽ đọc phần này)",
+        "requiredOf": "{name} là bắt buộc",
+        "removeField": "Xóa trường {name}"
+      },
+      "issues": {
+        "nameRequired": "Hãy đặt tên cho hành động.",
+        "descriptionRequired": "Hãy cho biết khi nào dùng hành động này.",
+        "pathMustStartWithSlash": "Đường dẫn phải bắt đầu bằng /.",
+        "placeholderWithoutInput": "Đường dẫn có {name} trong dấu ngoặc nhọn nhưng không có đầu vào nào có tên đó.",
+        "inputWithoutPlaceholder": "Đầu vào đường dẫn {name} không có trong đường dẫn. Hãy viết là {name} trong dấu ngoặc nhọn.",
+        "inputNameRequired": "Mỗi đầu vào cần có tên.",
+        "inputNameDuplicate": "Có hai đầu vào cùng tên {name}.",
+        "fixedValueInvalid": "Giá trị cố định của {name} không khớp với kiểu của nó."
+      },
+      "test": {
+        "title": "Chạy thử hành động này",
+        "run": "Chạy thử",
+        "sample": "Mẫu — trong các cuộc trò chuyện thật, giá trị này lấy từ cuộc trò chuyện ({field})",
+        "fixed": "Do hành động cố định",
+        "booleanPlaceholder": "true hoặc false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Bạn có thay đổi chưa lưu. Bài chạy thử sẽ chạy hành động đã lưu.",
+        "missing": "Hãy điền {name} trước khi chạy thử.",
+        "notInteger": "{name} phải là số nguyên.",
+        "notNumber": "{name} phải là một số.",
+        "notBoolean": "{name} phải là true hoặc false.",
+        "notJson": "{name} phải là JSON hợp lệ.",
+        "answered": "API của bạn đã phản hồi {status}",
+        "answeredNoStatus": "API của bạn đã phản hồi",
+        "failed": "API của bạn gặp lỗi: {message}",
+        "unknown": "Chúng tôi không thể xác nhận kết quả — không thử lại. Hãy kiểm tra API của bạn trước khi chạy lại.",
+        "truncated": "Phản hồi đã bị cắt bớt.",
+        "sensitive": "Kết quả có thể chứa dữ liệu khách hàng. Chúng không được lưu."
+      }
+    },
+    "logs": {
+      "title": "Nhật ký · {name}",
+      "description": "Các lệnh gọi AI đã thực hiện đến API của bạn trong các cuộc trò chuyện thật.",
+      "summary": "Tóm tắt",
+      "events": "Sự kiện",
+      "range": "Khoảng thời gian",
+      "ranges": {
+        "day": "24 giờ qua",
+        "week": "7 ngày qua"
+      },
+      "calls": "Lệnh gọi",
+      "succeeded": "Thành công",
+      "slowest": "5% chậm nhất",
+      "seconds": "{value} giây",
+      "times": "{count, plural, one {# lần} other {# lần}}",
+      "unknownFailure": "Lỗi không xác định",
+      "empty": "Không có lệnh gọi nào trong khoảng thời gian này.",
+      "truncated": "Tin nhắn đã bị cắt bớt.",
+      "lagNote": "Các lệnh gọi và lần chạy thử gần đây có thể chưa hiện ở đây. Với bài chạy thử, hãy xem kết quả trong trình sửa hành động."
+    },
+    "confirmRemove": {
+      "title": "Xoá “{name}”?",
+      "description": "Mục này sẽ bị xoá khỏi AI ngay và không thể hoàn tác.",
+      "confirm": "Xoá"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Link ngắn",
+    "fullLink": "Link đầy đủ",
+    "copyShortLink": "Copy link ngắn",
+    "copyFullLink": "Copy link đầy đủ",
+    "hint": "Link ngắn phù hợp để gửi trong tin nhắn. Link đầy đủ chứa sẵn token: dùng khi token phải nằm cuối URL, ví dụ nút trong Messenger template."
+  },
+  "textFormatting": {
+    "toolbarLabel": "Định dạng văn bản",
+    "moreStyles": "Thêm định dạng",
+    "formattingNotShown": "{channel} không hiển thị định dạng này",
+    "styles": {
+      "bold": "In đậm",
+      "italic": "In nghiêng",
+      "strikethrough": "Gạch ngang",
+      "inlineCode": "Mã",
+      "monospace": "Monospace",
+      "quote": "Trích dẫn",
+      "bulletList": "Danh sách dấu đầu dòng",
+      "numberedList": "Danh sách đánh số"
+    },
+    "guide": {
+      "title": "Hướng dẫn định dạng",
+      "description": "Gõ ký hiệu quanh văn bản hoặc dùng các nút. Biến không bao giờ bị thay đổi.",
+      "sample": "văn bản"
+    },
+    "notes": {
+      "some": "{channel}: chỉ {styles}",
+      "none": "{channel} hiển thị ký hiệu như đã nhập"
     }
   }
 }

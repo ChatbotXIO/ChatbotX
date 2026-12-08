@@ -9,41 +9,23 @@ import { relations } from "../../src/relations"
 import { googleAdsConversionEventRepository } from "../../src/repositories/google-ads-conversion-event/repository"
 // biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
 import * as schema from "../../src/schema"
+import {
+  seedOwnerWorkspace,
+  withRolledBackTransaction,
+} from "./conversion-seed"
 import { realDatabaseUrl } from "./database-url"
 
 const databaseUrl = realDatabaseUrl()
 const UNIQUE_VIOLATION = "23505"
 const WORKSPACE_UNIQUE_INDEX = "IntegrationGoogleAds_workspaceId_key"
 
-class RollbackSignal extends Error {}
-
-const withRolledBackTransaction = async (
-  db: DatabaseClient,
-  fn: (tx: DatabaseClient) => Promise<void>,
-): Promise<void> => {
-  try {
-    await db.transaction(async (tx) => {
-      await fn(tx)
-      throw new RollbackSignal()
-    })
-  } catch (error) {
-    if (!(error instanceof RollbackSignal)) {
-      throw error
-    }
-  }
-}
-
 const seedWorkspace = async (tx: DatabaseClient) => {
   const suffix = `${Date.now()}-${Math.random()}`
-  const [owner] = await tx
-    .insert(schema.userModel)
-    .values({ email: `google-ads-event-${suffix}@example.test` })
-    .returning({ id: schema.userModel.id })
-  const [workspace] = await tx
-    .insert(schema.workspaceModel)
-    .values({ name: `google-ads-event-${suffix}`, ownerId: owner.id })
-    .returning({ id: schema.workspaceModel.id })
-  return workspace.id
+  const { workspaceId } = await seedOwnerWorkspace(tx, {
+    prefix: "google-ads-event",
+    suffix,
+  })
+  return workspaceId
 }
 
 const eventOptions = {

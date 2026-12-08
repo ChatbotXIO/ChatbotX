@@ -23,6 +23,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { settleFailedOutgoingMessage } from "../../chat/handlers/send-message"
+import { jobScheduledAt } from "../../lib/job-scheduled-at"
 import { logger } from "../../lib/logger"
 import {
   allIntegrations,
@@ -293,6 +294,9 @@ const runTemplateStatusBranch = async (props: {
       contactInboxId: props.contactInboxId,
       webhookType: IntegrationJobAction.messageStatus,
     },
-    { flowExecutionKey: parentJob?.id },
+    {
+      flowExecutionKey: parentJob?.id,
+      scheduledAt: parentJob ? jobScheduledAt(parentJob) : undefined,
+    },
   )
 }

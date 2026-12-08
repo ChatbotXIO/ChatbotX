@@ -29,7 +29,7 @@ export const UNSUPPORTED_INTEGRATIONS_EMPTY_STATE: Partial<
   Record<MessagingAdChannel, MessagingAdsToolEmptyStateConfig>
 > = {
   instagram: {
-    // No separate title — mirrors `instagram-capi-tab.tsx`'s unsupported
+    // No separate title — mirrors `app/space/[workspaceId]/instagrams/[id]/ads/page.tsx`'s unsupported
     // block (a single explanation paragraph + CTA), reusing the exact copy
     // already shown there for the identical condition (every Instagram
     // integration connected via native login instead of Facebook).

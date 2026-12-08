@@ -1,4 +1,4 @@
-import { BUTTON_LABEL_MAX } from "@chatbotx.io/flow-config/button-limits"
+import { COMMON_BUTTON_LABEL_MAX } from "@chatbotx.io/flow-config/button-limits"
 import { zodBigintAsString, zodUrlWithVariables } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { uploadModes } from "./shared"
@@ -50,7 +50,7 @@ export type MmPostbackAction = z.infer<typeof mmPostbackAction>
 export const mmButtonSchema = z
   .object({
     id: zodBigintAsString(),
-    title: z.string().trim().min(1).max(BUTTON_LABEL_MAX),
+    title: z.string().trim().min(1).max(COMMON_BUTTON_LABEL_MAX),
   })
   .and(
     z.discriminatedUnion("actionType", [
