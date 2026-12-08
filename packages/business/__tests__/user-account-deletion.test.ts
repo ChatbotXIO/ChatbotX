@@ -293,6 +293,67 @@ describe("userService.requestAccountDeletion", () => {
   })
 })
 
+describe("userService.requestSubAccountDeletion", () => {
+  test("refuses when the actor targets themselves", async () => {
+    const schedule = vi.spyOn(
+      userService as unknown as {
+        scheduleAccountDeletion: () => Promise<unknown>
+      },
+      "scheduleAccountDeletion",
+    )
+
+    await expect(
+      userService.requestSubAccountDeletion({
+        actorId: "reseller-1",
+        userId: "reseller-1",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    expect(schedule).not.toHaveBeenCalled()
+  })
+
+  test("delegates to the scheduled deletion with the reseller as actor", async () => {
+    const scheduledDeletionAt = new Date("2026-11-13T12:00:00.000Z")
+    const schedule = vi
+      .spyOn(
+        userService as unknown as {
+          scheduleAccountDeletion: () => Promise<unknown>
+        },
+        "scheduleAccountDeletion",
+      )
+      .mockResolvedValue({ scheduledDeletionAt })
+
+    await expect(
+      userService.requestSubAccountDeletion({
+        actorId: "reseller-1",
+        userId: "sub-1",
+      }),
+    ).resolves.toEqual({ scheduledDeletionAt })
+    expect(schedule).toHaveBeenCalledWith({
+      actorId: "reseller-1",
+      userId: "sub-1",
+    })
+  })
+})
+
+describe("userService.getSubAccountRemovalOverview", () => {
+  test("maps the owned-workspace sample and total", async () => {
+    const listOwnedSample = vi
+      .spyOn(workspaceRepository, "listOwnedSample")
+      .mockResolvedValue({ total: 5, workspaces: [{ id: "w1", name: "One" }] })
+
+    await expect(
+      userService.getSubAccountRemovalOverview("sub-1"),
+    ).resolves.toEqual({
+      totalWorkspaces: 5,
+      workspaces: [{ id: "w1", name: "One" }],
+    })
+    expect(listOwnedSample).toHaveBeenCalledWith({
+      limit: 3,
+      ownerId: "sub-1",
+    })
+  })
+})
+
 describe("userService.purgeDeletedUser", () => {
   beforeEach(() => {
     vi.spyOn(tenantRepository, "findByOwner").mockResolvedValue(undefined)

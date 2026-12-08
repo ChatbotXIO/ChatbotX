@@ -197,6 +197,38 @@ class UserService extends BaseService {
   }
 
   /**
+   * A reseller owner removes one sub-account. Runs the same scheduled deletion
+   * as self-service (workspaces scheduled, sessions/tokens revoked, billing
+   * closed); the worker purges the user afterwards. The caller MUST have
+   * verified that `userId` belongs to the actor's tenant.
+   */
+  async requestSubAccountDeletion(props: {
+    actorId: string
+    userId: string
+  }): Promise<{ scheduledDeletionAt: Date }> {
+    if (props.actorId === props.userId) {
+      throw new ChatbotXException(
+        "A reseller cannot remove themselves as a sub-account",
+        "forbidden",
+        403,
+      )
+    }
+    return await this.scheduleAccountDeletion(props)
+  }
+
+  /** What removing a sub-account takes with it: a sample + total of its workspaces. */
+  async getSubAccountRemovalOverview(userId: string): Promise<{
+    workspaces: Array<{ id: string; name: string }>
+    totalWorkspaces: number
+  }> {
+    const owned = await workspaceRepository.listOwnedSample({
+      limit: 3,
+      ownerId: userId,
+    })
+    return { workspaces: owned.workspaces, totalWorkspaces: owned.total }
+  }
+
+  /**
    * Requests deletion of sub-accounts whose reseller owner already asked to be
    * deleted, at most `maxUsers` per run (the rest wait for the next run). One
    * failing user is logged and skipped so it cannot block the rest. Returns how
