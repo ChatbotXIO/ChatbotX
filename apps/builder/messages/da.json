@@ -5338,8 +5338,8 @@
       "inProgress": "Connecting…"
     },
     "connectExisting": "Forbind an existing WhatsApp Business Konto",
+    "embeddedSignupRelayFailed": "Gå tilbage til ChatbotX, og prøv igen.",
     "embeddedSignupDone": "Signup complete — du kan close denne tab.",
-    "embeddedSignupPopupBlocked": "Venligst tillad pop-ups for denne site, then try igen.",
     "fillRequiredFields": "Venligst fill i alle påkrævet felter",
     "continueManualConnect": "Fortsæt — manual forbind",
     "icebreakers": {

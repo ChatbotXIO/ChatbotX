@@ -5384,8 +5384,8 @@
       "inProgress": "正在連接..."
     },
     "connectExisting": "連接現有的 WhatsApp Business 帳號",
+    "embeddedSignupRelayFailed": "請返回 ChatbotX 並重試。",
     "embeddedSignupDone": "註冊完成 — 您可以關閉此標籤。",
-    "embeddedSignupPopupBlocked": "請允許此網站彈出窗口，然後再試一次。",
     "fillRequiredFields": "請填寫所有必填欄位",
     "continueManualConnect": "繼續 — 手動連接",
     "icebreakers": {

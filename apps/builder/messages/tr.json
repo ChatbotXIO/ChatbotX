@@ -5338,8 +5338,8 @@
       "inProgress": "Bağlanıyor…"
     },
     "connectExisting": "Mevcut bir WhatsApp Business Hesabını bağla",
+    "embeddedSignupRelayFailed": "ChatbotX’e dönün ve tekrar deneyin.",
     "embeddedSignupDone": "Kayıt tamamlandı — bu sekmeyi kapatabilirsiniz.",
-    "embeddedSignupPopupBlocked": "Lütfen bu site için açılır pencerelere izin verin, ardından tekrar deneyin.",
     "fillRequiredFields": "Lütfen tüm zorunlu alanları doldurun",
     "continueManualConnect": "Devam et — manuel bağlantı",
     "icebreakers": {

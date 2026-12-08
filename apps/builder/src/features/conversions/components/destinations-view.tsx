@@ -25,8 +25,12 @@ import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import { parseAsString, parseAsStringEnum, useQueryState } from "nuqs"
 import { type ReactNode, useId, useState } from "react"
+import type { z } from "zod"
 import { InboxPageAvatar } from "@/features/inboxes/components/inbox-page-avatar"
 import { useInboxAvatars } from "@/features/inboxes/hooks/use-inbox-avatars"
+import { useWhatsappSessionToast } from "@/features/integration-whatsapp/hooks/use-whatsapp-session-toast"
+import type { WhatsappSessionResult } from "@/features/integration-whatsapp/libs/session-result"
+import type { whatsappCapiResultSchema } from "@/features/integration-whatsapp/schema"
 import { useWorkspaceId } from "@/hooks/routing"
 import { useCapiConnectResult } from "@/hooks/use-capi-connect-result"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
@@ -41,6 +45,14 @@ import {
 } from "../hooks/use-conversions"
 import { disabledReasonFor, disabledReasonKey } from "../lib/access"
 import { parseDestinationDeepLink } from "../lib/destination-path"
+
+type WhatsappCapiSessionResult = WhatsappSessionResult<
+  z.infer<typeof whatsappCapiResultSchema>
+>
+
+/** A WhatsApp return reopens its wizard or Edit dialog once, from these: a reload must not reopen them. */
+const WHATSAPP_RETURN_SURFACE_PARAMS = ["edit", "step"] as const
+
 import {
   CLASSIFICATION_ORDER,
   classificationDotClass,
@@ -340,8 +352,11 @@ function TableSkeleton() {
 
 export function DestinationsView({
   whatsapp,
+  whatsappCapiResult,
 }: {
   whatsapp: WhatsappConnectData
+  /** A WhatsApp CAPI connect's result, when its callback returned here. */
+  whatsappCapiResult?: WhatsappCapiSessionResult
 }) {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()
@@ -354,6 +369,7 @@ export function DestinationsView({
   const [search, setSearch] = useQueryState("q", parseAsString.withDefault(""))
   const [destinationParam, setDestinationParam] = useQueryState("destination")
   const [stepParam, setStepParam] = useQueryState("step")
+  const [editParam] = useQueryState("edit")
   const link = parseDestinationDeepLink({
     destination: destinationParam,
     step: stepParam,
@@ -371,10 +387,36 @@ export function DestinationsView({
     invalidate()
     setWizard((current) => (current ? { step: null } : current))
   })
+  // WhatsApp's same-tab connect returns to the wizard or Edit dialog it left and,
+  // as its old in-page connect did, only reloads the data: the wizard keeps its step.
+  useWhatsappSessionToast(whatsappCapiResult, {
+    successMessage: t("metaConversions.connect.success"),
+    onChanged: invalidate,
+    clearParams: WHATSAPP_RETURN_SURFACE_PARAMS,
+  })
 
   const [adding, setAdding] = useState(false)
   // The Edit dialog of a connected destination opens over the table or its drawer.
-  const [editing, setEditing] = useState<string | null>(null)
+  // A WhatsApp connect started in the Edit dialog reopens it on return (`edit`).
+  const [editing, setEditing] = useState<string | null>(() =>
+    whatsappCapiResult
+      ? parseDestinationDeepLink({ destination: editParam }).destinationKey
+      : null,
+  )
+  // The Edit dialog over whatever it was opened from: the wizard, the drawer or the table.
+  const editReturnParams = (key: string): Record<string, string> => {
+    if (!link.destinationKey) {
+      return { edit: key }
+    }
+    if (!wizard) {
+      return { edit: key, destination: link.destinationKey }
+    }
+    return {
+      edit: key,
+      destination: link.destinationKey,
+      step: wizard.step ?? "connect",
+    }
+  }
   // The Send event dialog opened from one destination: the event goes there.
   const [sendingTo, setSendingTo] = useState<string | null>(null)
   const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS)
@@ -589,13 +631,6 @@ export function DestinationsView({
           whatsapp={whatsapp}
         />
       ) : null}
-      {editing ? (
-        <EditDestinationDialog
-          destinationKey={editing}
-          onClose={() => setEditing(null)}
-          whatsapp={whatsapp}
-        />
-      ) : null}
       {link.destinationKey && !wizard ? (
         <DestinationDrawer
           destinationKey={link.destinationKey}
@@ -603,6 +638,15 @@ export function DestinationsView({
           onEdit={setEditing}
           onOpenWizard={(step) => openWizard(link.destinationKey ?? "", step)}
           onSendEvent={setSendingTo}
+        />
+      ) : null}
+      {/* After the drawer: Edit opens over it, also when both reopen at once after a WhatsApp connect. */}
+      {editing ? (
+        <EditDestinationDialog
+          destinationKey={editing}
+          onClose={() => setEditing(null)}
+          whatsapp={whatsapp}
+          whatsappReturnParams={editReturnParams(editing)}
         />
       ) : null}
       {sendingTo ? (

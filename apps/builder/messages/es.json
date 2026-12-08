@@ -5338,8 +5338,8 @@
       "inProgress": "Conectando…"
     },
     "connectExisting": "Conectar un existing WhatsApp Empresa Cuenta",
+    "embeddedSignupRelayFailed": "Vuelve a ChatbotX y vuelve a intentarlo.",
     "embeddedSignupDone": "Signup complete — tú puede Cerrar este tab.",
-    "embeddedSignupPopupBlocked": "Por favor, todosow pop-ups para este site, then try again.",
     "fillRequiredFields": "Por favor, fill en todos obligatorio campos",
     "continueManualConnect": "Continuar: conexión manual",
     "icebreakers": {

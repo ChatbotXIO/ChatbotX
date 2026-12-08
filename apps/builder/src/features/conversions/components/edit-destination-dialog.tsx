@@ -43,6 +43,8 @@ import { SectionError } from "./section-error"
 type EditDestinationDialogProps = {
   destinationKey: string
   whatsapp: WhatsappConnectData
+  /** Reopens this dialog, over what it was opened from, when a WhatsApp connect returns. */
+  whatsappReturnParams: Record<string, string>
   onClose: () => void
 }
 
@@ -57,6 +59,7 @@ type EditDestinationDialogProps = {
 export function EditDestinationDialog({
   destinationKey,
   whatsapp,
+  whatsappReturnParams,
   onClose,
 }: EditDestinationDialogProps) {
   const t = useTranslations()
@@ -139,8 +142,8 @@ export function EditDestinationDialog({
               destination={destination}
               disabled={adminReason !== null}
               isReconnect
-              onChanged={invalidate}
               whatsapp={whatsapp}
+              whatsappReturnParams={whatsappReturnParams}
             />
           </div>
         ) : null}

@@ -196,6 +196,50 @@ describe("reconnectWhatsappAction", () => {
     )
   })
 
+  test("uses the session credential and the dialog callback for exchange", async () => {
+    const { reconnectWhatsapp } = await import(
+      "../src/features/integration-whatsapp/actions/reconnect-core"
+    )
+    const { buildProviderCallbackUrl } = await import(
+      "../src/lib/provider-origin"
+    )
+    const credential = {
+      userId: null,
+      config: {
+        clientId: "session-client",
+        clientSecret: "secret",
+        systemUserId: "system",
+        systemUserToken: "token",
+        verifyToken: "verify",
+        version: "v23.0",
+      },
+    }
+    platformCredentialResolveMock.mockResolvedValue(credential)
+    await reconnectWhatsapp({
+      code: "oauth-code",
+      platformOwnerId: "session-owner",
+      integrationWhatsappId: "iw-1",
+      workspaceId: "ws-1",
+      ctx: {
+        workspace: { ownerId: "different-workspace-owner" },
+        user: { id: "user-1" },
+      },
+    })
+    expect(platformCredentialResolveMock).toHaveBeenCalledWith({
+      ownerId: "session-owner",
+      type: "whatsapp",
+    })
+    const callback = await buildProviderCallbackUrl(
+      credential,
+      "/integrations/whatsapp/callback",
+    )
+    expect(exchangeAccessTokenMock).toHaveBeenCalledWith(
+      credential.config,
+      "oauth-code",
+      callback,
+    )
+  })
+
   test("rejects non-super-admin members before reconnecting WhatsApp auth", async () => {
     getCurrentUserAndTargetWorkspaceMock.mockResolvedValue({
       targetWorkspaceMember: {
@@ -349,8 +393,10 @@ describe("reconnectWhatsappAction", () => {
         },
         parsedInput: { code: "oauth-code-1" },
       }),
-    ).rejects.toThrow()
+    ).rejects.toThrow("whatsapp.reconnect.errors.phoneNumberMismatch")
 
+    expect(replaceAuthMock).not.toHaveBeenCalled()
+    expect(commitReconnectMock).not.toHaveBeenCalled()
     expect(recordConnectionAuthorizationMock).not.toHaveBeenCalled()
   })
 })

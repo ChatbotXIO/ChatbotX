@@ -1,0 +1,75 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ce94406c-1301-4bfe-9ba7-de7e2144eb0d",
+  "prevIds": [
+    "ac93cc63-5e03-4630-8d6a-606654606c80",
+    "d203f8b0-6f64-43a2-9edf-2f62e60b1a35",
+    "ff6f9bdc-4df4-4c12-af77-7c7ea6b12020",
+    "27c397f3-dbcc-4142-bd2f-9017c4a20732"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ConnectSession",
+        "providerResult"
+      ],
+      "writes": [
+        "s|col|public.ConnectSession.providerResult",
+        "n|col|public.ConnectSession.providerResult",
+        "e|col|public.ConnectSession.providerResult"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "ConnectSession"
+      ],
+      "writes": [
+        "s|ck|public.ConnectSession.ConnectSession_purpose_check"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public",
+        "n|col|public.ConnectSession.purpose",
+        "e|col|public.ConnectSession.purpose"
+      ],
+      "sqlHash": "fb867360f3da2f4b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectSession",
+        "name": "providerResult",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"ConnectSession\",\"ConnectSession_purpose_check\"]",
+      "set": {
+        "value": "\"purpose\" IN ('connect', 'reconnect', 'capi', 'whatsapp_reconnect', 'facebook_ads', 'messaging_ads', 'lead_ads', 'meta_catalog')"
+      }
+    }
+  ]
+}

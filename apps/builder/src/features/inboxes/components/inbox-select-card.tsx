@@ -21,7 +21,8 @@ import type { MessageKey } from "@/features/channel-connect/lib/message-key"
 import { InboxIcon } from "./inbox-icon"
 
 /** Query param a failed connect redirects back with (see `createFirstWorkspace`). */
-const ERROR_PARAM = "error"
+/** `error` from a connect start, `connectError` from a WhatsApp start whose card is gone. */
+const ERROR_PARAMS = ["error", "connectError"] as const
 
 /**
  * Treats `?error=` as a one-shot flash: the server already turned it into
@@ -40,11 +41,13 @@ function useDropErrorParam(searchParams: URLSearchParams) {
   // keeps the component mounted and can bring a new `?error=`. Once our own
   // replaceState lands, Next syncs `searchParams` and this re-run no-ops.
   useEffect(() => {
-    if (!searchParams.has(ERROR_PARAM)) {
+    if (!ERROR_PARAMS.some((name) => searchParams.has(name))) {
       return
     }
     const url = new URL(window.location.href)
-    url.searchParams.delete(ERROR_PARAM)
+    for (const name of ERROR_PARAMS) {
+      url.searchParams.delete(name)
+    }
     window.history.replaceState(
       null,
       "",
@@ -82,7 +85,9 @@ function InboxSelectCard({
       // The reason for a stumble does not travel to the next channel:
       // explaining a Messenger failure on the Telegram screen describes
       // something that did not happen there.
-      params.delete(ERROR_PARAM)
+      for (const name of ERROR_PARAMS) {
+        params.delete(name)
+      }
       // `set`, not append: concatenating `&channel=` onto a query string that
       // may already carry one yields two, which Next parses into an array
       // while `CreateChannelPageProps` declares `channel?: string | null`.

@@ -90,14 +90,10 @@ export function whatsappCallbackOutcome(params: {
   }
 }
 
-/** State round-tripped through Facebook so the broker knows where to relay back. */
+/** Legacy popup state from dialogs opened before connect sessions. */
 export type WhatsappOAuthState = {
   referer: string
   locale?: string
-}
-
-export function encodeOAuthState(state: WhatsappOAuthState): string {
-  return btoa(JSON.stringify(state))
 }
 
 export function decodeOAuthState(raw: string): WhatsappOAuthState | null {
@@ -197,8 +193,8 @@ const EMBEDDED_SIGNUP_EXTRAS_BUILDERS = {
 >
 
 export type FacebookOAuthDialogParams = {
-  /** The reseller origin the callback relays the result back to. */
-  resellerOrigin: string
+  /** The connect session's `{sessionId}.{nonce}` state. */
+  state: string
   /**
    * Absolute callback URL registered with Meta for this credential — the
    * broker callback for inherited/platform credentials, or the reseller's
@@ -211,7 +207,6 @@ export type FacebookOAuthDialogParams = {
   configId: string
   version: string
   connectExisting: boolean
-  locale?: string
   /**
    * Set on a reconnect, left off on a first connect: the first connect has
    * nothing to re-ask for, and the dialog already shows every permission.
@@ -220,10 +215,9 @@ export type FacebookOAuthDialogParams = {
 }
 
 /**
- * Build the absolute Facebook OAuth dialog URL to open in a popup.
+ * Build the absolute Facebook OAuth dialog URL the current tab navigates to.
  * `redirect_uri` is the caller-supplied, Meta-registered callback for this
- * credential; `state` carries the reseller origin so that callback route can
- * relay the `code` back to the right tab.
+ * credential; `state` names the connect session the callback completes.
  */
 export function buildFacebookOAuthDialogUrl(
   params: FacebookOAuthDialogParams,
@@ -236,13 +230,7 @@ export function buildFacebookOAuthDialogUrl(
   if (params.authType) {
     url.searchParams.set("auth_type", params.authType)
   }
-  url.searchParams.set(
-    "state",
-    encodeOAuthState({
-      referer: params.resellerOrigin,
-      locale: params.locale,
-    }),
-  )
+  url.searchParams.set("state", params.state)
 
   const featureType = resolveEmbeddedSignupFeatureType({
     connectExisting: params.connectExisting,

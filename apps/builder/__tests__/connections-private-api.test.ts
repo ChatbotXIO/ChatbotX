@@ -803,3 +803,20 @@ describe("generic connections API rejects the dedicated-only googleAds provider"
     ).resolves.toEqual({ id: "session-1", sessionResource: true })
   })
 })
+
+test.each([
+  "GET",
+  "DELETE",
+])("%s hides dedicated WhatsApp sessions", async (method) => {
+  mocks.findByIdForWorkspace.mockResolvedValueOnce({
+    id: "session-1",
+    provider: "whatsapp",
+  })
+  await expect(
+    getHandler(
+      method,
+      "/workspaces/{workspaceId}/connect-sessions/{id}",
+    )({ context, input: { workspaceId: "ws-1", id: "session-1" } }),
+  ).rejects.toMatchObject({ code: "notFound" })
+  expect(mocks.cancel).not.toHaveBeenCalled()
+})

@@ -5338,8 +5338,8 @@
       "inProgress": "A ligar…"
     },
     "connectExisting": "Ligar uma conta existente do WhatsApp Business",
+    "embeddedSignupRelayFailed": "Volte ao ChatbotX e tente novamente.",
     "embeddedSignupDone": "Registo concluído — pode fechar este separador.",
-    "embeddedSignupPopupBlocked": "Permita janelas pop-up neste site e tente novamente.",
     "fillRequiredFields": "Preencha todos os campos obrigatórios",
     "continueManualConnect": "Continuar — ligação manual",
     "icebreakers": {

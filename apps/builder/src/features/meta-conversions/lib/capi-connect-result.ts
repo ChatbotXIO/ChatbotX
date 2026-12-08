@@ -1,6 +1,6 @@
 import { appendRedirectSearchParams } from "@/lib/channel-reconnect"
 
-/** Channels whose Conversions API connect is a Facebook OAuth round trip (WhatsApp uses a popup instead). */
+/** Channels whose Conversions API connect is a Facebook OAuth action round trip (WhatsApp has its own start route). */
 export const CAPI_OAUTH_CHANNELS = ["messenger", "instagram"] as const
 
 export type CapiOAuthChannel = (typeof CAPI_OAUTH_CHANNELS)[number]

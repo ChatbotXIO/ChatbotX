@@ -1,21 +1,30 @@
 import { platformCredentialService } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
-import { WHATSAPP_OAUTH_CALLBACK_PATH } from "@/features/integration-whatsapp/libs/embedded-signup"
+import { loadWhatsappSessionResult } from "@/features/integration-whatsapp/libs/session-result"
 import { listIntegrationWhatsapps } from "@/features/integration-whatsapp/queries"
+import { whatsappReconnectResultSchema } from "@/features/integration-whatsapp/schema"
 import { WhatsappManage } from "@/features/integration-whatsapp/whatsapp-manage"
-import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { requireVisibleChannel } from "@/lib/workspace/require-visible-channel"
 import { resolveChannelCreatable } from "@/lib/workspace/resolve-channel-creatable"
 
 export default async function SettingChannelWhatsappPage(props: {
   params: Promise<{ workspaceId: string }>
+  searchParams: Promise<{ connectSession?: string; connectError?: string }>
 }) {
   const workspaceId = getIdFromParams(await props.params, "workspaceId")
   if (!workspaceId) {
     return notFound()
   }
 
+  const searchParams = await props.searchParams
+  const initialReconnectResult = await loadWhatsappSessionResult({
+    sessionId: searchParams.connectSession,
+    startError: searchParams.connectError,
+    workspaceId,
+    purpose: "whatsapp_reconnect",
+    schema: whatsappReconnectResultSchema,
+  })
   const policy = await requireVisibleChannel(workspaceId, "whatsapp")
   const credential = await platformCredentialService.resolveForOwner({
     ownerId: policy.ownerId,
@@ -30,15 +39,12 @@ export default async function SettingChannelWhatsappPage(props: {
     }),
   ])
   const canCreate = await resolveChannelCreatable(workspaceId, "whatsapp")
-  const oauthCallbackUrl = credential
-    ? await buildProviderCallbackUrl(credential, WHATSAPP_OAUTH_CALLBACK_PATH)
-    : ""
 
   return (
     <WhatsappManage
       canCreate={canCreate}
+      initialReconnectResult={initialReconnectResult}
       isEnabled={hasWhatsappSettings}
-      oauthCallbackUrl={oauthCallbackUrl}
       promises={promises}
       settings={credential?.publicConfig ?? null}
       workspaceId={workspaceId}

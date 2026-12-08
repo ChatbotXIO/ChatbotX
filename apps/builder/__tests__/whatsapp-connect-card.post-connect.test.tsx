@@ -86,7 +86,8 @@ installDomPolyfills()
 
 describe("WhatsappCreate connect card — post-connect stages", () => {
   const harness = createCardHarness()
-  const { checkboxes, click, clickButtonByText, flush, relayCode } = harness
+  const { checkboxes, click, clickButtonByText, flush, restoreCallbackResult } =
+    harness
 
   beforeEach(() => {
     pushMock.mockClear()
@@ -103,44 +104,11 @@ describe("WhatsappCreate connect card — post-connect stages", () => {
   })
 
   describe("post-connect stages", () => {
-    test("clears the OAuth code on the first CONNECTED result", async () => {
-      connectActionMock.mockImplementationOnce(async () =>
-        connectedResult({ phoneNumberId: "phone-single" }),
-      )
-
-      relayCode()
-      await flush()
-
-      // A stale code would re-fire the auto-submit effect; the action must
-      // only ever have been called once for this one relayed code.
-      expect(connectActionMock).toHaveBeenCalledTimes(1)
-    })
-
-    test("the form's code field is reset to '' — relaying the same code again re-fires the auto-submit", async () => {
-      connectActionMock.mockImplementationOnce(async () =>
-        connectedResult({ phoneNumberId: "phone-single" }),
-      )
-
-      relayCode()
-      await flush()
-      expect(connectActionMock).toHaveBeenCalledTimes(1)
-
-      // If `code` had not been reset to "", relaying the identical value
-      // would not register as a change and the watcher-driven auto-submit
-      // effect would never fire a second time.
-      connectActionMock.mockImplementationOnce(async () =>
-        connectedResult({ phoneNumberId: "phone-single-2" }),
-      )
-      relayCode()
-      await flush()
-      expect(connectActionMock).toHaveBeenCalledTimes(2)
-    })
-
     test("batch: verification queue then manual-result, ending in a single final redirect", async () => {
       connectActionMock.mockImplementationOnce(async () =>
         phoneNumberSelectionResult(),
       )
-      relayCode()
+      restoreCallbackResult()
       await flush()
 
       // PHONE_A needs OTP verification (its `integrationId` must be a valid

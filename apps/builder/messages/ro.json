@@ -5338,8 +5338,8 @@
       "inProgress": "Se conectează…"
     },
     "connectExisting": "Conectează un Cont WhatsApp Business existent",
+    "embeddedSignupRelayFailed": "Reveniți la ChatbotX și încercați din nou.",
     "embeddedSignupDone": "Înregistrare completă — poți închide această filă.",
-    "embeddedSignupPopupBlocked": "Te rugăm să permiți ferestrele pop-up pentru acest site, apoi încearcă din nou.",
     "fillRequiredFields": "Te rugăm să completezi toate câmpurile obligatorii",
     "continueManualConnect": "Continuă — conectare manuală",
     "icebreakers": {

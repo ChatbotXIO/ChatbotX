@@ -101,6 +101,31 @@ describe.skipIf(!databaseUrl)(
     const run = (fn: (tx: DatabaseClient) => Promise<void>) =>
       withRolledBackTransaction(createDatabase(client), fn)
 
+    test("inserts a pending WhatsApp reconnect without a legacy Connection", () =>
+      run(async (tx) => {
+        const { workspaceId, ownerId } = await seedWorkspace(
+          tx,
+          "whatsapp-reconnect",
+        )
+        const [session] = await tx
+          .insert(schema.connectSessionModel)
+          .values({
+            workspaceId,
+            provider: "whatsapp",
+            purpose: "whatsapp_reconnect",
+            actorUserId: ownerId,
+            platformOwnerId: ownerId,
+            stateNonceHash: `wa-reconnect-${Date.now()}`,
+            returnUrl: `/space/${workspaceId}/settings/channels/whatsapp?integrationId=42`,
+            expiresAt: FUTURE,
+          })
+          .returning()
+        expect(session).toMatchObject({
+          status: "pending",
+          targetConnectionId: null,
+        })
+      }))
+
     test("findByIdForWorkspace returns the session when the workspace matches", () =>
       run(async (tx) => {
         const { workspaceId, ownerId } = await seedWorkspace(tx, "a")

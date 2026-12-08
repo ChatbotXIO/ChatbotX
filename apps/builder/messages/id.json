@@ -5338,8 +5338,8 @@
       "inProgress": "Menghubungkan…"
     },
     "connectExisting": "Hubungkan Akun WhatsApp Business yang sudah ada",
+    "embeddedSignupRelayFailed": "Kembali ke ChatbotX dan coba lagi.",
     "embeddedSignupDone": "Pendaftaran selesai — Anda dapat menutup tab ini.",
-    "embeddedSignupPopupBlocked": "Izinkan pop-up untuk situs ini, lalu coba lagi.",
     "fillRequiredFields": "Isi semua kolom yang wajib",
     "continueManualConnect": "Lanjutkan — hubungkan secara manual",
     "icebreakers": {

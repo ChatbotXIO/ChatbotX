@@ -5338,8 +5338,8 @@
       "inProgress": "جارٍ الاتصال…"
     },
     "connectExisting": "ربط حساب WhatsApp Business موجود",
+    "embeddedSignupRelayFailed": "ارجع إلى ChatbotX وحاول مرة أخرى.",
     "embeddedSignupDone": "اكتمل التسجيل — يمكنك إغلاق علامة التبويب هذه.",
-    "embeddedSignupPopupBlocked": "يُرجى السماح بالنوافذ المنبثقة لهذا الموقع ثم المحاولة مرة أخرى.",
     "fillRequiredFields": "يُرجى ملء جميع الحقول المطلوبة",
     "continueManualConnect": "متابعة — اتصال يدوي",
     "icebreakers": {

@@ -77,8 +77,6 @@ export const whatsappConnectedResultSchema = z.object({
   redirectUrl: z.string(),
   outcome: whatsappConnectOutcomeSchema,
 })
-// Not exported — only used internally to build `ConnectWhatsappResult` below.
-type WhatsappConnectedResult = z.infer<typeof whatsappConnectedResultSchema>
 
 /**
  * The shared `{ kind: "outcome" | "sessionError" }` wire shape
@@ -94,42 +92,32 @@ export type WhatsappConnectActionResultWire = z.infer<
   typeof whatsappConnectActionResultSchema
 >
 
-// The next three are not exported — only used internally to build
-// `ConnectWhatsappResult` below.
-type WhatsappPhoneNumberSelectionResult = {
-  type: typeof CONNECT_WHATSAPP_RESULT_TYPES.PHONE_NUMBER_SELECTION
-  signupSessionId: string
-  phoneNumbers: WhatsappPhoneNumberOption[]
-}
-
-type WhatsappNoPhoneNumberCandidatesResult = {
-  type: typeof CONNECT_WHATSAPP_RESULT_TYPES.NO_PHONE_NUMBER_CANDIDATES
-}
-
-type WhatsappPhoneNumbersAlreadyConnectedResult = {
-  type: typeof CONNECT_WHATSAPP_RESULT_TYPES.PHONE_NUMBERS_ALREADY_CONNECTED
-}
-
-/**
- * Everything `connectWhatsappAction` can return. The action never throws a
- * user-visible error: a session-level failure (expired session, blocked
- * workspace owner, missing membership, missing credential, …) and a
- * per-number partition failure (not a candidate, already connected) both
- * come back through the shared `kind: "outcome" | "sessionError"` wire shape
- * (`WhatsappConnectActionResultWire`) — the same rule Messenger/Instagram
- * already follow (`@/features/channel-connect/lib/connect-action-outcomes`).
- * A successful connect is `{ type: "connected", ... }`. The three
- * selection-flow results (`phoneNumberSelection` / `noPhoneNumberCandidates`
- * / `phoneNumbersAlreadyConnected`) only ever come back from the very first,
- * no-`phoneNumberId` request that resolves the WABA's phone list — never from
- * the picker's per-id fan-out, which always supplies a concrete id.
- */
-export type ConnectWhatsappResult =
-  | WhatsappPhoneNumberSelectionResult
-  | WhatsappNoPhoneNumberCandidatesResult
-  | WhatsappPhoneNumbersAlreadyConnectedResult
-  | WhatsappConnectedResult
-  | WhatsappConnectActionResultWire
+/** Validates the complete client-safe connect result, including stored session results. */
+export const connectWhatsappResultSchema = z.union([
+  z.object({
+    type: z.literal(CONNECT_WHATSAPP_RESULT_TYPES.PHONE_NUMBER_SELECTION),
+    signupSessionId: z.string(),
+    phoneNumbers: z.array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        displayPhoneNumber: z.string(),
+        disabled: z.boolean().optional(),
+      }),
+    ),
+  }),
+  z.object({
+    type: z.literal(CONNECT_WHATSAPP_RESULT_TYPES.NO_PHONE_NUMBER_CANDIDATES),
+  }),
+  z.object({
+    type: z.literal(
+      CONNECT_WHATSAPP_RESULT_TYPES.PHONE_NUMBERS_ALREADY_CONNECTED,
+    ),
+  }),
+  whatsappConnectedResultSchema,
+  whatsappConnectActionResultSchema,
+])
+export type ConnectWhatsappResult = z.infer<typeof connectWhatsappResultSchema>
 
 /**
  * The connect form schema. `messages` translates the multi-select picker's
@@ -306,3 +294,12 @@ export const listPhoneNumbersResponse = z.object({
 })
 
 export { connectWhatsappViaSessionRequest } from "./connect-via-session"
+
+export const whatsappReconnectResultSchema = z.object({
+  ok: z.literal(true),
+  hasCapiScope: z.boolean(),
+  scope: z.string(),
+  resubscribed: z.boolean(),
+})
+
+export const whatsappCapiResultSchema = z.object({ success: z.literal(true) })

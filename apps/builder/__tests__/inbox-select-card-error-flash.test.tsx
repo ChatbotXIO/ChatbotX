@@ -70,6 +70,16 @@ describe("InboxSelectCard error flash", () => {
     replaceState.mockRestore()
   })
 
+  test("drops a WhatsApp start's connectError the same way", () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/channels/create?channel=whatsapp&workspaceId=12&connectError=connectFailed",
+    )
+    render(SESSION_EXPIRED_KEY)
+    expect(window.location.search).toBe("?channel=whatsapp&workspaceId=12")
+  })
+
   test("still shows the error once after dropping it from the URL", () => {
     window.history.replaceState(
       null,

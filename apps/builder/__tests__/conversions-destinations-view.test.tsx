@@ -23,6 +23,17 @@ const mocks = vi.hoisted(() => ({
   overview: { value: { data: undefined as unknown } },
   onResult: { value: undefined as undefined | (() => void) },
   invalidate: vi.fn(),
+  whatsappSession: {
+    value: undefined as
+      | undefined
+      | {
+          restored: unknown
+          options: {
+            onChanged: () => void
+            clearParams?: readonly string[]
+          }
+        },
+  },
 }))
 
 vi.mock("next-intl", () => ({
@@ -61,6 +72,20 @@ vi.mock("@/features/inboxes/hooks/use-inbox-avatars", () => ({
 vi.mock("@/hooks/use-debounced-value", () => ({
   useDebouncedValue: (value: string) => value,
 }))
+vi.mock(
+  "@/features/integration-whatsapp/hooks/use-whatsapp-session-toast",
+  () => ({
+    useWhatsappSessionToast: (
+      restored: unknown,
+      options: {
+        onChanged: () => void
+        clearParams?: readonly string[]
+      },
+    ) => {
+      mocks.whatsappSession.value = { restored, options }
+    },
+  }),
+)
 vi.mock("@/hooks/use-capi-connect-result", () => ({
   useCapiConnectResult: (callback: () => void) => {
     mocks.onResult.value = callback
@@ -140,8 +165,19 @@ vi.mock("@/features/conversions/components/destination-drawer", () => ({
   ),
 }))
 vi.mock("@/features/conversions/components/edit-destination-dialog", () => ({
-  EditDestinationDialog: ({ destinationKey }: { destinationKey: string }) => (
-    <div data-testid="edit-dialog">{destinationKey}</div>
+  EditDestinationDialog: ({
+    destinationKey,
+    whatsappReturnParams,
+  }: {
+    destinationKey: string
+    whatsappReturnParams: Record<string, string>
+  }) => (
+    <div
+      data-return={JSON.stringify(whatsappReturnParams)}
+      data-testid="edit-dialog"
+    >
+      {destinationKey}
+    </div>
   ),
 }))
 vi.mock("@/features/conversions/components/setup-wizard", () => ({
@@ -202,8 +238,6 @@ const row = (
 
 const whatsapp = {
   settings: null,
-  oauthCallbackUrl: "",
-  coexistIntegrationIds: [],
 }
 const access = makeConversionsAccess()
 
@@ -244,11 +278,19 @@ describe("DestinationsView", () => {
     container.remove()
   })
 
-  const render = (overrides = access) => {
+  const render = (
+    overrides = access,
+    whatsappCapiResult?: Parameters<
+      typeof DestinationsView
+    >[0]["whatsappCapiResult"],
+  ) => {
     act(() => {
       root.render(
         <ConversionsAccessProvider access={overrides}>
-          <DestinationsView whatsapp={whatsapp} />
+          <DestinationsView
+            whatsapp={whatsapp}
+            whatsappCapiResult={whatsappCapiResult}
+          />
         </ConversionsAccessProvider>,
       )
     })
@@ -715,6 +757,70 @@ describe("DestinationsView", () => {
     expect(container.querySelector('[data-testid="wizard"]')?.textContent).toBe(
       "meta:messenger:1|null",
     )
+  })
+
+  test.each([
+    "completed",
+    "failed",
+  ])("a WhatsApp CAPI return (%s) only reloads: the wizard keeps its step, and its surface params go", () => {
+    mocks.params.value = { destination: "meta:whatsapp:1", step: "connect" }
+    render()
+    const options = mocks.whatsappSession.value?.options
+    expect(options?.clearParams).toEqual(["edit", "step"])
+    act(() => options?.onChanged())
+    expect(mocks.invalidate).toHaveBeenCalled()
+    expect(container.querySelector('[data-testid="wizard"]')?.textContent).toBe(
+      "meta:whatsapp:1|connect",
+    )
+  })
+
+  test.each([
+    [
+      "the table",
+      { edit: "meta:whatsapp:1" },
+      { edit: "meta:whatsapp:1" },
+      null,
+    ],
+    [
+      "the drawer",
+      { destination: "meta:whatsapp:1", edit: "meta:whatsapp:1" },
+      { edit: "meta:whatsapp:1", destination: "meta:whatsapp:1" },
+      "drawer",
+    ],
+    [
+      "the wizard",
+      {
+        destination: "meta:whatsapp:1",
+        step: "connect",
+        edit: "meta:whatsapp:1",
+      },
+      {
+        edit: "meta:whatsapp:1",
+        destination: "meta:whatsapp:1",
+        step: "connect",
+      },
+      "wizard",
+    ],
+  ])("a WhatsApp CAPI return reopens the Edit dialog over %s, and keeps that surface for the next connect", (_name, params, returnParams, underneath) => {
+    mocks.params.value = params
+    render(access, { status: "failed", result: null, returnUrl: "" })
+    const dialog = container.querySelector('[data-testid="edit-dialog"]')
+    expect(dialog?.textContent).toBe("meta:whatsapp:1")
+    expect(JSON.parse(dialog?.getAttribute("data-return") ?? "{}")).toEqual(
+      returnParams,
+    )
+    expect(container.querySelector('[data-testid="drawer"]') !== null).toBe(
+      underneath === "drawer",
+    )
+    expect(container.querySelector('[data-testid="wizard"]') !== null).toBe(
+      underneath === "wizard",
+    )
+  })
+
+  test("an edit parameter without a restored WhatsApp result opens nothing", () => {
+    mocks.params.value = { edit: "meta:whatsapp:1" }
+    render()
+    expect(container.querySelector('[data-testid="edit-dialog"]')).toBeNull()
   })
 
   test("a list error shows Retry instead of rows", () => {
