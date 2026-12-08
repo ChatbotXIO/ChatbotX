@@ -270,16 +270,18 @@ export const PostsView = ({
     visibleIds: rows.map((post) => post.id),
     workspaceId,
   })
-  const failedSyncs = failedConnectedSyncs(
-    syncStatus.data?.items ?? [],
-    inboxState.inboxes,
+  // The sync also reads posts of channels the Posts menu does not list (Zalo
+  // OA articles, read only for sending): their syncs are not shown here.
+  const managedSyncItems = (syncStatus.data?.items ?? []).filter((item) =>
+    isPostManagementChannel(item.channel),
   )
+  const failedSyncs = failedConnectedSyncs(managedSyncItems, inboxState.inboxes)
   const hasChannel = eligibleInboxes.length > 0
   const noChannel = inboxState.status === "success" && !hasChannel
   const neverSynced =
     hasChannel &&
     syncStatus.isSuccess &&
-    !syncStatus.data.items.some((item) => item.lastSyncedAt)
+    !managedSyncItems.some((item) => item.lastSyncedAt)
 
   const exportComments = useExportFilteredComments({
     filters: listFilters,

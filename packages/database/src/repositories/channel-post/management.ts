@@ -521,6 +521,35 @@ export const channelPostManagementRepository = {
       )
   },
 
+  /**
+   * Hides the channel's posts a listing reported as no longer public, by their
+   * external ids. Rows already hidden are left as they are.
+   */
+  async markRemovedByExternalIds(
+    input: {
+      channel: string
+      externalPostIds: string[]
+      now: Date
+      workspaceId: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    if (input.externalPostIds.length === 0) {
+      return
+    }
+    await tx
+      .update(channelPostModel)
+      .set({ removedAt: input.now, updatedAt: input.now })
+      .where(
+        and(
+          workspaceScope(input.workspaceId),
+          eq(channelPostModel.channel, input.channel),
+          inArray(channelPostModel.externalPostId, input.externalPostIds),
+          isNull(channelPostModel.removedAt),
+        ),
+      )
+  },
+
   /** Sets the given switches on the posts; an empty patch changes nothing. */
   async updateSettings(
     input: {

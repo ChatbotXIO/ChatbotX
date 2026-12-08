@@ -295,6 +295,12 @@ export type ChannelFlowPolicy = {
   productMessages?: ProductMessageCapability
   /** Present only on channels that can render `sendChannelPost`. */
   channelPostShare?: ChannelPostShareCapability
+  /**
+   * Present (true) only on a channel with no URL buttons that still delivers a
+   * link the product would otherwise put in a URL button (the Inbox booking
+   * link) by writing it into the text. Absent: the link needs a URL button.
+   */
+  linkButtonsInText?: true
 }
 
 /** Media steps that have a note form (see `ChannelFlowPolicy.mediaNotes`). */
@@ -316,6 +322,7 @@ type ChannelFlowPolicyDefinition = {
   textFormatting: TextFormattingSupport | null
   productMessages?: ProductMessageCapability
   channelPostShare?: ChannelPostShareCapability
+  linkButtonsInText?: true
   supported?: readonly ChannelDeliverableStepType[]
   noButtons?: readonly ChannelDeliverableStepType[]
 }
@@ -359,6 +366,7 @@ export const defineChannelFlowPolicy = (
     ...(definition.channelPostShare
       ? { channelPostShare: definition.channelPostShare }
       : {}),
+    ...(definition.linkButtonsInText ? { linkButtonsInText: true } : {}),
   }
 }
 

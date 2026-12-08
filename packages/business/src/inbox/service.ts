@@ -29,7 +29,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { getPaginationWithDefaults } from "@chatbotx.io/database/utils"
 import { createId } from "@chatbotx.io/utils"
-import { isPostManagementChannel } from "@chatbotx.io/utils/channel"
+import { isPostSyncChannel } from "@chatbotx.io/utils/channel"
 import { BaseService } from "../base.service"
 import {
   releaseParkedChannelPostSync,
@@ -522,12 +522,12 @@ class InboxService extends BaseService {
     return { inbox, wasCreated: true }
   }
 
-  /** A post-management inbox gets its post-sync row with the inbox, in the same transaction. */
+  /** An inbox whose posts are synced gets its post-sync row with the inbox, in the same transaction. */
   private async ensurePostSyncRow(
     inbox: Pick<InboxModel, "channel" | "id" | "workspaceId">,
     tx: DatabaseClient,
   ): Promise<void> {
-    if (!isPostManagementChannel(inbox.channel)) {
+    if (!isPostSyncChannel(inbox.channel)) {
       return
     }
     await channelPostSyncRepository.ensureRows(

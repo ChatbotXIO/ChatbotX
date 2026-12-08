@@ -101,10 +101,15 @@ Builder: the **Old messages** button on each account row, and a prompt right aft
 
 ## Flow steps
 
-- **Find/Add ZaloUser** (`zaloPersonalFindUser`): looks a phone number (variables allowed) up with the chosen account, or the conversation's own one when `inboxId` is null. Success = a Zalo user uses the number; error = nobody does, the number is not valid, there is no account, or Zalo refused. On success it optionally saves the user's Zalo ID, name and avatar to custom fields of the contact running the flow, creates the user as a contact of the account's inbox (`integrationZaloPersonalService.findOrCreateContact`, source `direct`), and sends a friend request. A failing extra never changes the branch.
+- **Find/Add ZaloUser** (`zaloPersonalFindUser`): looks a phone number (variables allowed) up with the chosen account, or the conversation's own one when `inboxId` is null. Success = a Zalo user uses the number; error = nobody does, the number is not valid, there is no account, or Zalo refused. On success it optionally saves the user's Zalo ID, name and avatar to custom fields of the contact running the flow, creates the user as a contact of the account's inbox (`integrationZaloPersonalService.findOrCreateContact`, source `direct`), sends a friend request, and sends a text message (`sendMessage` + `message`, ≤ 2 000 characters). A failing extra never changes the branch.
+  - **Send a message** is how a contact from another channel (say Messenger, who left a phone number) is reached on Zalo: the flow runs on the Messenger conversation, so pick the account in `inboxId`. The step creates the found user's contact (as `createContact` does: a separate contact, not merged with the one running the flow), then sends the text into that contact's own conversation through `messageService.createOutgoing` with `sendFrom: "api"`, as order notifications do: it shows in the Inbox, and a send Zalo refuses is removed and logged to the Error Log. Variables are filled from the contact running the flow. The friend request, when on, goes first. `result.messageSent` says whether the message was queued. Steps saved before these fields existed read them as `false` / `""`. Messaging a stranger is what Zalo locks accounts for most, and Zalo may refuse it.
 - **ZaloUser Request Friend** (`zaloPersonalFriendRequest`): from the conversation's account, to the current contact or to another Zalo user ID (variables allowed), with a required greeting (≤ 150 characters). Runs only on a Zalo personal conversation.
 
 The three field IDs are registered as `customField` references (`reference-fields.ts`), so templates and flow import remap them.
+
+## Inbox: Create Appointment
+
+The composer's **Create Appointment** button (and `appointments.createInboxBookingLink` with `send=true`) sends the booking prompt and the link **in the text** (`prompt\nlink`), since a personal account has no URL button. The channel policy declares this with `linkButtonsInText: true`; `sendInboxBookingLink` reads it, and any other channel keeps the URL button. The text goes out through the direct-message split (2,000 characters), so the tokenised link (under 900 characters) is never cut.
 
 ## Broadcasts
 

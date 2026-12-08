@@ -95,7 +95,13 @@ const readPost = async (
     inboxId: target.inboxId,
     workspaceId: run.data.workspaceId,
   })
-  if (!integration.hasChannelHandler("post", "listComments")) {
+  // A post-sync-only channel (Zalo OA) has no comments to export.
+  if (
+    !(
+      isPostManagementChannel(channel) &&
+      integration.hasChannelHandler("post", "listComments")
+    )
+  ) {
     throw new ChannelPostExportFailure("notSupported")
   }
   const { buildRow } = run

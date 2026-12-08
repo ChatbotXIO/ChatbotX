@@ -218,6 +218,7 @@ async function readPages(
       outcome,
       page: {
         channel,
+        hiddenExternalPostIds: page.hiddenExternalPostIds,
         inboxId: claim.inboxId,
         integrationId,
         items,

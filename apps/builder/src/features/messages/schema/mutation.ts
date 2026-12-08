@@ -65,7 +65,7 @@ export const createMessageRequest = z
           ),
         })
         .describe(
-          "One of the business's own posts to send instead of text. Instagram sends the post as a post card; Messenger sends a text with the post's name and link. Cannot be combined with text, files, media, `products`, `flowId` or a comment reply: when `channelPost` is valid only it is sent. Refused with `channelPostShareRefused` (422, `data.reason`) when the post was removed, belongs to another inbox, is a kind the channel cannot send, has no link to send, or the channel cannot send posts.",
+          "One of the business's own posts to send instead of text. Instagram sends the post as a post card; Messenger and Zalo OA (its articles) send a text with the post's name and link. Cannot be combined with text, files, media, `products`, `flowId` or a comment reply: when `channelPost` is valid only it is sent. Refused with `channelPostShareRefused` (422, `data.reason`) when the post was removed, belongs to another inbox, is a kind the channel cannot send, has no link to send, or the channel cannot send posts.",
         ),
     }),
     z.object({

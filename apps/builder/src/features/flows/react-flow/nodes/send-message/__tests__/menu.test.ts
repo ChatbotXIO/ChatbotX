@@ -282,6 +282,7 @@ describe("sendMessageEditorMenus — Send Post", () => {
   it("is offered only where the channel policy can send posts", () => {
     expect(hasSendPost(channelTypes.enum.instagram)).toBe(true)
     expect(hasSendPost(channelTypes.enum.messenger)).toBe(true)
+    expect(hasSendPost(channelTypes.enum.zalo)).toBe(true)
     for (const channel of [
       channelTypes.enum.omnichannel,
       channelTypes.enum.whatsapp,

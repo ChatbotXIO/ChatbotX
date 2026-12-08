@@ -338,6 +338,26 @@ export const isPostManagementChannel = (
   (POST_MANAGEMENT_CHANNELS as readonly string[]).includes(channel)
 
 /**
+ * Channels whose own posts the background sync reads into `ChannelPost`: the
+ * Posts menu channels, plus channels whose posts are only read so an agent can
+ * send one to a contact (`channelPostShare`), such as Zalo OA articles. The
+ * extra ones have no comments and are not listed by the Posts menu.
+ */
+export const postSyncChannels = z.enum([
+  ...postManagementChannels.options,
+  "zalo",
+])
+
+export type PostSyncChannel = z.infer<typeof postSyncChannels>
+
+export const POST_SYNC_CHANNELS = postSyncChannels.options
+
+export const isPostSyncChannel = (
+  channel: string | null | undefined,
+): channel is PostSyncChannel =>
+  channel != null && (POST_SYNC_CHANNELS as readonly string[]).includes(channel)
+
+/**
  * Where a channel's comment count comes from. `platform`: the channel's API
  * reports it (listing, single read, batch read) and the stored count is
  * whatever the last read said. `webhook`: the API does not report it, so

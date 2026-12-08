@@ -1,13 +1,12 @@
 "use client"
 
 import {
+  ZALO_FIND_USER_MESSAGE_MAX,
   ZALO_FRIEND_REQUEST_MESSAGE_MAX,
   type ZaloPersonalFindUserStepSchema,
 } from "@chatbotx.io/flow-config"
-import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { SwitchField } from "@chatbotx.io/ui/components/form/switch-field"
-import { TextareaField } from "@chatbotx.io/ui/components/form/textarea-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
@@ -26,6 +25,7 @@ import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { z } from "zod"
+import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
 import { useInboxList } from "@/features/inboxes/provider/inbox-hook"
 import { BaseStepEditor } from "../base/editor"
@@ -44,12 +44,17 @@ const formSchema = z
       .trim()
       .max(ZALO_FRIEND_REQUEST_MESSAGE_MAX),
     createContact: z.boolean(),
+    sendMessage: z.boolean(),
+    message: z.string().trim().max(ZALO_FIND_USER_MESSAGE_MAX),
     zaloUserIdFieldId: z.string().optional(),
     zaloNameFieldId: z.string().optional(),
     zaloAvatarFieldId: z.string().optional(),
   })
   .refine((data) => !data.addFriend || data.friendRequestMessage.length > 0, {
     path: ["friendRequestMessage"],
+  })
+  .refine((data) => !data.sendMessage || data.message.length > 0, {
+    path: ["message"],
   })
 type FormValues = z.infer<typeof formSchema>
 
@@ -63,6 +68,9 @@ export const toZaloPersonalFindUserForm = (
   addFriend: step.addFriend,
   friendRequestMessage: step.friendRequestMessage,
   createContact: step.createContact,
+  // Steps saved before these fields existed have neither.
+  sendMessage: step.sendMessage ?? false,
+  message: step.message ?? "",
   zaloUserIdFieldId: step.zaloUserIdFieldId ?? "",
   zaloNameFieldId: step.zaloNameFieldId ?? "",
   zaloAvatarFieldId: step.zaloAvatarFieldId ?? "",
@@ -79,6 +87,8 @@ export const fromZaloPersonalFindUserForm = (
   addFriend: values.addFriend,
   friendRequestMessage: values.addFriend ? values.friendRequestMessage : "",
   createContact: values.createContact,
+  sendMessage: values.sendMessage,
+  message: values.sendMessage ? values.message : "",
   zaloUserIdFieldId: orNull(values.zaloUserIdFieldId),
   zaloNameFieldId: orNull(values.zaloNameFieldId),
   zaloAvatarFieldId: orNull(values.zaloAvatarFieldId),
@@ -119,6 +129,7 @@ function FindUserDialog({ parentName }: { parentName: string }) {
     mode: "onChange",
   })
   const addFriend = useWatch({ control: form.control, name: "addFriend" })
+  const sendMessage = useWatch({ control: form.control, name: "sendMessage" })
 
   const onSubmit = (values: FormValues) => {
     for (const [key, value] of Object.entries(
@@ -168,11 +179,14 @@ function FindUserDialog({ parentName }: { parentName: string }) {
               options={accountOptions}
               placeholder={t("zaloPersonal.steps.accountCurrent")}
             />
-            <InputField
+            {/* A phone number: variables, but no emoji. */}
+            <TiptapEditorField
               description={t("zaloPersonal.steps.phoneNumberHint")}
+              includeBotFieldVariables
               label={t("fields.phoneNumber.label")}
               name="phoneNumber"
               required
+              showEmojiPicker={false}
             />
             <div className="flex flex-col gap-2 rounded-md border border-dashed p-3">
               <span className="font-medium text-sm">
@@ -183,7 +197,8 @@ function FindUserDialog({ parentName }: { parentName: string }) {
                 name="addFriend"
               />
               {addFriend && (
-                <TextareaField
+                <TiptapEditorField
+                  includeBotFieldVariables
                   label={t("zaloPersonal.steps.friendMessage")}
                   maxLength={ZALO_FRIEND_REQUEST_MESSAGE_MAX}
                   name="friendRequestMessage"
@@ -194,6 +209,20 @@ function FindUserDialog({ parentName }: { parentName: string }) {
                 label={t("zaloPersonal.steps.createContact")}
                 name="createContact"
               />
+              <SwitchField
+                label={t("zaloPersonal.steps.sendMessage")}
+                name="sendMessage"
+              />
+              {sendMessage && (
+                <TiptapEditorField
+                  description={t("zaloPersonal.steps.sendMessageHint")}
+                  includeBotFieldVariables
+                  label={t("zaloPersonal.steps.message")}
+                  maxLength={ZALO_FIND_USER_MESSAGE_MAX}
+                  name="message"
+                  required
+                />
+              )}
             </div>
             <CustomFieldSelect
               allowCreate

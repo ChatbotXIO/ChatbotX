@@ -173,6 +173,13 @@ export type ChannelLiveBroadcast = {
 export type ChannelPostListPage = {
   items: ChannelPostListItem[]
   nextCursor: string | null
+  /**
+   * Posts this page reports that are no longer public (a Zalo OA article
+   * hidden or back to draft). Left out of `items`; the sync hides their stored
+   * rows so they cannot be sent, and a later listing that returns them in
+   * `items` shows them again. A channel that only lists public posts omits it.
+   */
+  hiddenExternalPostIds?: string[]
 }
 
 /**

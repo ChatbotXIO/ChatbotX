@@ -4,6 +4,8 @@ const findByInboxIdForWorkspace = vi.hoisted(() => vi.fn())
 const findOrCreateContact = vi.hoisted(() => vi.fn())
 const setValues = vi.hoisted(() => vi.fn())
 const runAction = vi.hoisted(() => vi.fn())
+const resolveContactInboxForSend = vi.hoisted(() => vi.fn())
+const createOutgoing = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/business", () => ({
   integrationZaloPersonalService: {
@@ -11,6 +13,8 @@ vi.mock("@chatbotx.io/business", () => ({
     findOrCreateContact,
   },
   contactCustomFieldService: { setValues },
+  conversationService: { resolveContactInboxForSend },
+  messageService: { createOutgoing },
 }))
 
 vi.mock("@chatbotx.io/integration-zalo-personal", async () => {
@@ -27,7 +31,11 @@ vi.mock("@chatbotx.io/variables", () => ({
   contactVariableService: {
     getAll: vi.fn().mockResolvedValue({ phone: "0912 345 678" }),
     replaceAll: vi.fn(({ text }: { text: string }) =>
-      Promise.resolve(text.replace("{{phone}}", "0912 345 678")),
+      Promise.resolve(
+        text
+          .replace("{{phone}}", "0912 345 678")
+          .replace("{{first_name}}", "Lan"),
+      ),
     ),
   },
 }))
@@ -51,6 +59,8 @@ const findStep = (overrides: Record<string, unknown> = {}) => ({
   addFriend: false,
   friendRequestMessage: "",
   createContact: false,
+  sendMessage: false,
+  message: "",
   zaloUserIdFieldId: null,
   zaloNameFieldId: null,
   zaloAvatarFieldId: null,
@@ -176,6 +186,107 @@ describe("zaloPersonalFindUser", () => {
     runAction.mockRejectedValue(new Error("rate limited"))
     const result = await zaloPersonalFindUser(props(findStep()))
     expect(result.status).toBe("error")
+  })
+
+  describe("send a message", () => {
+    const foundUser = {
+      uid: "found-uid",
+      displayName: "Lan",
+      zaloName: null,
+      avatar: null,
+    }
+    const zaloConversation = { id: "zalo-conversation" }
+    const zaloContactInboxRow = { id: "ci-zalo", channel: "zaloPersonal" }
+    // A Messenger contact who left a phone number: the step names the account.
+    const messengerInbox = {
+      channel: "messenger",
+      inboxId: "inbox-fb",
+      sourceId: "psid",
+    }
+
+    beforeEach(() => {
+      runAction.mockResolvedValue(foundUser)
+      findOrCreateContact.mockResolvedValue({
+        contactId: "zalo-contact",
+        contactInboxId: "ci-zalo",
+        isNew: true,
+      })
+      resolveContactInboxForSend.mockResolvedValue({
+        conversation: zaloConversation,
+        contactInbox: zaloContactInboxRow,
+      })
+      createOutgoing.mockResolvedValue({ id: "m1" })
+    })
+
+    it("creates the found contact and sends the message into its conversation", async () => {
+      const result = await zaloPersonalFindUser(
+        props(
+          findStep({
+            inboxId: "inbox-zalo",
+            sendMessage: true,
+            message: "Chào {{first_name}}",
+          }),
+          messengerInbox,
+        ),
+      )
+      expect(result.status).toBe("success")
+      expect(result.result).toMatchObject({ messageSent: true })
+      expect(findOrCreateContact).toHaveBeenCalledWith(
+        expect.objectContaining({
+          inboxId: "inbox-zalo",
+          zaloUserId: "found-uid",
+        }),
+      )
+      expect(resolveContactInboxForSend).toHaveBeenCalledWith({
+        workspaceId: "w1",
+        contactId: "zalo-contact",
+        inboxId: "inbox-zalo",
+      })
+      expect(createOutgoing).toHaveBeenCalledWith({
+        conversation: zaloConversation,
+        contactInbox: zaloContactInboxRow,
+        input: { text: "Chào Lan" },
+        sendFrom: "api",
+      })
+    })
+
+    it("sends nothing when the option is off", async () => {
+      const result = await zaloPersonalFindUser(
+        props(findStep({ inboxId: "inbox-zalo", message: "Hi" })),
+      )
+      expect(result.status).toBe("success")
+      expect(result.result).not.toHaveProperty("messageSent")
+      expect(findOrCreateContact).not.toHaveBeenCalled()
+      expect(createOutgoing).not.toHaveBeenCalled()
+    })
+
+    it("keeps success when the contact cannot be created, without sending", async () => {
+      findOrCreateContact.mockRejectedValue(new Error("db down"))
+      const result = await zaloPersonalFindUser(
+        props(findStep({ sendMessage: true, message: "Hi" })),
+      )
+      expect(result.status).toBe("success")
+      expect(result.result).toMatchObject({ messageSent: false })
+      expect(createOutgoing).not.toHaveBeenCalled()
+    })
+
+    it("keeps success when the send is refused", async () => {
+      createOutgoing.mockRejectedValue(new Error("refused"))
+      const result = await zaloPersonalFindUser(
+        props(findStep({ sendMessage: true, message: "Hi" })),
+      )
+      expect(result.status).toBe("success")
+      expect(result.result).toMatchObject({ messageSent: false })
+    })
+
+    it("does not send when the user is not found", async () => {
+      runAction.mockResolvedValue(null)
+      const result = await zaloPersonalFindUser(
+        props(findStep({ sendMessage: true, message: "Hi" })),
+      )
+      expect(result.status).toBe("error")
+      expect(createOutgoing).not.toHaveBeenCalled()
+    })
   })
 })
 
