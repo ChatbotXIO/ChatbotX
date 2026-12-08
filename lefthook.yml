@@ -5,6 +5,9 @@ post-checkout:
 
 pre-commit:
   jobs:
+    - name: commit-target
+      run: sh scripts/git-hooks/check-commit-target.sh
+      skip: [merge, rebase]
     # Only the staged files: a bare `ultracite fix` rewrote the whole repo.
     - run: pnpm ultracite fix {staged_files}
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}"

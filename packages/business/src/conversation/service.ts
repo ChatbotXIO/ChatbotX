@@ -421,7 +421,7 @@ class ConversationService extends BaseService {
    * replay: two concurrent submissions racing to clear the same challenge
    * must not both "win" — only the row matching the current stepId AND
    * challengeId is cleared, and only one caller can ever observe a returned
-   * row for a given challengeId. See `.agents/skills/reliability-concurrency`.
+   * row for a given challengeId.
    */
   async consumeChallenge(props: {
     workspaceId: string

@@ -43,6 +43,7 @@ import {
   convertCustomFieldTypeToConditionType,
   singleContactFilterConditionSchema,
 } from "@/features/contact-filter/schema"
+import { CONTACT_FILTER_FIELD_DEFINITIONS } from "@/features/contact-filter/schema/definitions"
 import { enabledOperatorsForStaticField } from "@/features/contact-filter/schema/static-field-filter"
 
 const t = (key: string) => key
@@ -1030,6 +1031,27 @@ describe("contact id and channel identifier fields", () => {
         [...(staticFieldRules[field]?.enabledOperators ?? [])].sort(),
       ).toEqual([...enabledOperatorsForStaticField(field)].sort())
     }
+  })
+
+  // The UI (`staticFieldRules`) and the schema (`enabledOperatorsForStaticField`)
+  // are two operator sources. The UI may offer fewer operators than the schema
+  // accepts, never one it rejects: that saves a filter the API then refuses.
+  test("never offers a UI operator the schema rejects, for any defined field", () => {
+    const defined = new Set<string>(
+      CONTACT_FILTER_FIELD_DEFINITIONS.map((definition) => definition.field),
+    )
+    const rejected = Object.entries(staticFieldRules)
+      .filter(([field]) => defined.has(field))
+      .map(([field, rule]) => ({
+        field,
+        operators: (rule?.enabledOperators ?? []).filter(
+          (operator) =>
+            !enabledOperatorsForStaticField(field).includes(operator),
+        ),
+      }))
+      .filter(({ operators }) => operators.length > 0)
+
+    expect(rejected).toEqual([])
   })
 
   test("is / is not take one typed value; is any of / is none of take a pasted list", () => {

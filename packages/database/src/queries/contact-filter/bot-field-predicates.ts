@@ -14,8 +14,7 @@ import type { ContactWhere } from "./types"
  * per-contact table. The EXISTS subquery below is therefore uncorrelated to
  * the contact id: it evaluates to the same boolean for every contact in the
  * workspace, which is the intended "does this workspace's bot field satisfy
- * X" semantics (see `.agents/skills/contact-filter/SKILL.md` and the task
- * description this condition kind was added for).
+ * X" semantics.
  *
  * `workspaceId` is required to scope the lookup — without it (e.g. a caller
  * that never threads a workspace scope into `applyContactFilter`) the

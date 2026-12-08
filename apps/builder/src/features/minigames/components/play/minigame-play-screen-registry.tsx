@@ -18,8 +18,9 @@ export type MinigamePlayScreenProps = {
   shareUrl: string | null
 }
 
-export const MINIGAME_PLAY_SCREENS: Partial<
-  Record<MinigameType, ComponentType<MinigamePlayScreenProps>>
+export const MINIGAME_PLAY_SCREENS: Record<
+  MinigameType,
+  ComponentType<MinigamePlayScreenProps>
 > = {
   jackpot: JackpotPlayScreen,
   luckyWheel: LuckyWheelPlayScreen,

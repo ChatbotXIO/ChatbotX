@@ -217,8 +217,7 @@ apply. `contactService.list` (unscoped — the public API handler passes no
 a token sees every contact in the workspace, with full email/phone (no PII
 masking), regardless of any member's `emailAndPhone`/`onlyAssignedContacts`
 permission. The private path resolves a `scope` from the member's
-permissions and calls the same `contactService.list` method — see
-`.agents/skills/business-data-access/SKILL.md`. When a token surface returns
+permissions and calls the same `contactService.list` method. When a token surface returns
 contacts or contact-derived data, make the intended scope explicit in the
 API contract and tests.
 

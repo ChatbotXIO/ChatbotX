@@ -260,8 +260,7 @@ async function clearChallenge(props: {
 /**
  * Atomically claims the conversation's *current* challenge for a run that
  * answers it (typed reply, auto skip, Skip tap or timeout), so only one
- * outcome ever reports a terminal status. See
- * `.agents/skills/reliability-concurrency`.
+ * outcome ever reports a terminal status.
  *
  * - No challenge present at all → someone already consumed it; the caller
  *   lost the race.

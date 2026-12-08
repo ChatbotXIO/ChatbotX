@@ -26,6 +26,13 @@ export const flowVersionSchema = z.discriminatedUnion("type", [
   sendMailNodeSchema,
 ])
 export type FlowVersionSchema = z.infer<typeof flowVersionSchema>
+// A node type missing from the union above is a compile error here.
+const _everyNodeTypeHasASchema: Exclude<
+  NodeType,
+  FlowVersionSchema["type"]
+> extends never
+  ? true
+  : never = true
 
 export const edgeSchema = z.object({
   id: z.string().describe("Unique edge id."),

@@ -135,6 +135,35 @@
     },
     {
       "includes": [
+        "apps/worker/src/**",
+        "apps/realtime/src/**",
+        "apps/javascript-executor/src/**",
+        "apps/builder/src/features/*/actions/**",
+        "apps/builder/src/features/*/api/**",
+        "integrations/*/src/**",
+        "packages/*/src/**",
+        "!packages/ui/**",
+        "!packages/sdk/**",
+        "!packages/analytics-nextjs/**",
+        "!packages/minigame-ui/**",
+        "!**/__tests__/**",
+        "!**/scripts/**",
+        "!**/seed*/**"
+      ],
+      "linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+    },
+    {
+      "includes": [
+        "packages/event-bus/src/event-bus.ts",
+        "packages/events/src/base-cache.ts",
+        "packages/events/src/trigger/context.ts",
+        "packages/events/src/trigger/emitter.ts",
+        "packages/filesystem/src/lib/node-upload.ts"
+      ],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    },
+    {
+      "includes": [
         "apps/builder/**",
         "packages/ui/**",
         "packages/analytics-nextjs/**",

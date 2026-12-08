@@ -269,8 +269,7 @@ the shared finalizer emit the transport-tagged ended event.
   `promoteRinging` moves one into the slot atomically (returning `false` if the slot is
   taken), and only then is a peer built. An id is never in both at once. The panel
   renders one big card for a single offer, a compact list for several, and stacks that
-  list above the call in progress when the agent is already busy — see
-  `docs/superpowers/specs/2026-09-16-whatsapp-multi-ring-design.md` for the full table.
+  list above the call in progress when the agent is already busy.
 - **Answering while already on a call.** There is no hold. Answering a second offer
   ends the current call first, behind a confirmation dialog that names both parties,
   and only promotes the new offer once the server CONFIRMS the hangup — never on the

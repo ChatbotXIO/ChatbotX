@@ -84,7 +84,7 @@ const exactMatchMetadata = (
 
 /**
  * Discovery endpoint backing — enumerates every field an agent can use in a
- * `contactFilter` condition (see `.agents/skills/contact-filter/SKILL.md`),
+ * `contactFilter` condition,
  * plus the workspace's actual custom fields / bot fields / tags so an agent
  * doesn't have to guess ids. Static field operators are read from
  * `enabledOperatorsForStaticField` — the same map the Zod schema validates

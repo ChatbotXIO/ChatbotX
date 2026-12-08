@@ -223,7 +223,7 @@ Never orders, contacts, conversations or ids of other resources (scope `catalog`
 | 429 | `RATE_LIMITED` | `Retry-After` set. Per 10 s: 1000 per IP (3000 when the IP is unknown; Meta's egress IPs are shared by all merchants, so this is a flood guard) and 300 per connector |
 | 500 | `SYSTEM_ERROR` | Safe to retry |
 
-**Invariant 23 exemption:** these routes are a machine data channel for an outside service using its own credential, not a user operation, so they have no public procedure (listed in `docs/agents/invariants.md`). The connect/disconnect operations that create the credential are public procedures. **Operators:** the token travels in the `Authorization` header; keep headers out of access logs.
+**Invariant 23 exemption:** these routes are a machine data channel for an outside service using its own credential, not a user operation, so they have no public procedure. The connect/disconnect operations that create the credential are public procedures. **Operators:** the token travels in the `Authorization` header; keep headers out of access logs.
 
 ## Cleanup job
 

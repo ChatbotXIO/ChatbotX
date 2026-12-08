@@ -817,8 +817,7 @@ Semantics:
   pipeline conditions; `contacts.listFilterFields?surface=flowCondition`
   returns an empty `pipelineItems`. Everywhere else (contacts list/count,
   segments, broadcasts) discovery reports `pipelineItems` (pipelines, stages,
-  condition shapes). The skill `.agents/skills/contact-filter/` documents the
-  registration surface.
+  condition shapes).
 - Value labels for the filter chips resolve through the `pipelines` /
   `pipelineStages` lookups of `filter-value-labels`.
 

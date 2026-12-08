@@ -31,9 +31,10 @@ export type MinigamePreviewProps = {
   shareEnabled: boolean
 }
 
-/** Full admin-preview components, keyed by type — types without an entry fall back to `GenericMinigamePreview`. */
-export const MINIGAME_PREVIEW_COMPONENTS: Partial<
-  Record<MinigameType, ComponentType<MinigamePreviewProps>>
+/** Full admin-preview components, one per minigame type. */
+export const MINIGAME_PREVIEW_COMPONENTS: Record<
+  MinigameType,
+  ComponentType<MinigamePreviewProps>
 > = {
   jackpot: JackpotPreview,
   luckyWheel: LuckyWheelPreview,

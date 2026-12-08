@@ -1,4 +1,4 @@
-import { nodeTypeSchema } from "@chatbotx.io/flow-config"
+import { type NodeType, nodeTypeSchema } from "@chatbotx.io/flow-config"
 import conditionNodeConfig from "./condition"
 import followUpNodeConfig from "./follow-up"
 import performActionNodeConfig from "./perform-action"
@@ -19,4 +19,4 @@ export const allNodesConfig = {
   [nodeTypeSchema.enum.followUp]: followUpNodeConfig,
   [nodeTypeSchema.enum.landingPage]: undefined,
   [nodeTypeSchema.enum.addNotes]: undefined,
-}
+} satisfies Record<NodeType, unknown>

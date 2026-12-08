@@ -3,7 +3,7 @@
 Channel-agnostic record of what a contact did, used by eleven contact filters:
 Last Delivered, Completed WhatsApp Flows, Sent message, Keywords Received,
 Executed Flow, Executed Step, Clicked ad, and Email Sent / Delivered / Opened /
-Clicked. Skill: `.agents/skills/contact-filter/`.
+Clicked.
 
 ## Semantics
 

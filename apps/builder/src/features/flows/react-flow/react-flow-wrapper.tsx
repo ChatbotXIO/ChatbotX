@@ -2,6 +2,7 @@ import {
   applyRouteUpdatesInNodes,
   type FlowNode,
   type FlowRouteUpdate,
+  type NodeType,
   nodeTypeSchema,
   sendMessageNodeDefaultFn,
 } from "@chatbotx.io/flow-config"
@@ -84,7 +85,7 @@ const viewerNodeTypes = {
   [nodeTypeSchema.enum.startFlow]: NodeViewer,
   [nodeTypeSchema.enum.splitTraffic]: NodeViewer,
   [nodeTypeSchema.enum.condition]: NodeViewer,
-}
+} satisfies Record<NodeType, typeof NodeViewer>
 
 const edgeTypes = {
   buttonedge: ButtonEdge,

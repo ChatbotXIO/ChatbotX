@@ -3,7 +3,7 @@ description: Run the full pre-release verification gate (lint, types, tests, cov
 allowed-tools: Bash, Read, Grep
 ---
 
-Verify the repo is release-ready by running the gate sequence from the `testing-workflow` skill. CI runs Types, Lint, and Tests on every PR (`.github/workflows/ci.yml`); this gate additionally enforces coverage and the invariant/secret scans, so run it before tagging a release or opening a release PR.
+Verify the repo is release-ready by running the gate sequence below. CI runs Types, Lint, and Tests on every PR (`.github/workflows/ci.yml`); this gate additionally enforces coverage and the invariant/secret scans, so run it before tagging a release or opening a release PR.
 
 ## Steps
 
@@ -15,7 +15,7 @@ Verify the repo is release-ready by running the gate sequence from the `testing-
 
 4. **Tests + coverage** — run the affected packages' Vitest suites. Do **not** set `VITEST_SKIP_COVERAGE_THRESHOLDS`; the 80% threshold must hold (`packages/vitest-config/src/node.ts`). Report any suite below threshold.
 
-5. **Invariant scan** — dispatch the `invariant-guard` agent on the diff to catch the non-lintable invariants.
+5. **Invariant scan** — check the diff against the "Invariants no check catches" in `AGENTS.md`.
 
 6. **Secret scan** — grep the diff for credential patterns (`PGPASSWORD`, `DATABASE_URL=`, API keys); confirm no `.env`/secret is staged.
 
