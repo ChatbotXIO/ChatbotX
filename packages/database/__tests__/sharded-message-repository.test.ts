@@ -400,6 +400,34 @@ describe("ShardedMessageRepository direct message/attachment lookup helpers", ()
     expect(result.map((row) => row.id)).toEqual(["msg-range", "msg-write"])
   })
 
+  test("findManyBySourceIds skips an unreadable replica, but a consistent read uses the primaries and fails", async () => {
+    const outage = new Error("shard down")
+    const primary = makeSelectWhereClient([])
+    const shardManager = {
+      getShardsForTimeRange: vi.fn().mockResolvedValue([rangeShard]),
+      getWriteShardInfo: vi.fn().mockResolvedValue(writeShard),
+      withShardClientForRead: vi.fn(() => Promise.reject(outage)),
+      getShardClient: vi.fn((shard: { id: string }) =>
+        shard.id === "write"
+          ? Promise.resolve(primary)
+          : Promise.reject(outage),
+      ),
+    }
+    const repo = new ShardedMessageRepository(shardManager as never)
+    const params = {
+      contactInboxIds: ["ci-1"],
+      sourceIds: ["src-1"],
+      workspaceId: "ws-1",
+      sinceTime,
+    }
+
+    await expect(repo.findManyBySourceIds(params)).resolves.toEqual([])
+    await expect(
+      repo.findManyBySourceIds({ ...params, consistentRead: true }),
+    ).rejects.toBe(outage)
+    expect(shardManager.getShardClient).toHaveBeenCalledTimes(2)
+  })
+
   test("bulkPatchContentAttributes requires sinceTime and fans updates across read shards", async () => {
     const rangeClient = makeUpdateClient()
     const writeClient = makeUpdateClient()

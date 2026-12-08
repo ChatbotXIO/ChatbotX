@@ -258,6 +258,13 @@ export interface FindMessageByIdParams {
 }
 
 export interface FindManyBySourceIdsParams {
+  /**
+   * For a caller that writes what it does not find: read each shard's primary
+   * (a replica may not have a just-stored row yet) and fail when a shard
+   * cannot be read, instead of answering without its rows. Either gap would
+   * store those messages twice.
+   */
+  consistentRead?: boolean
   contactInboxIds: string[]
   sinceTime?: Date
   sourceIds: string[]

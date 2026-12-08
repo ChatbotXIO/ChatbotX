@@ -109,3 +109,19 @@ export const threadControlPublicResponse = z.object({
     .optional()
     .describe("The routing state after the action; absent when refused."),
 })
+
+export const syncConversationMessagesPublicRequest =
+  conversationIdPathParam.extend({
+    contactInboxId: zodBigintAsString()
+      .optional()
+      .describe(
+        "Sync only this Messenger/Instagram contact inbox of the conversation's contact. Get it from `conversations.get` (`contactInboxes[].id`). Omit to sync all of them.",
+      ),
+  })
+
+export const syncConversationMessagesPublicResponse = z.object({
+  importedMessages: z
+    .number()
+    .int()
+    .describe("Messages that were missing and are now stored."),
+})

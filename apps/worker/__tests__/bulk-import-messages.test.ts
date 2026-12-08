@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 const {
+  mockFindManyBySourceIds,
   mockBulkCreate,
   mockBulkCreateAttachments,
   mockCreateMessageRepository,
@@ -42,9 +43,11 @@ const {
   const mockDbInsert = vi.fn().mockReturnValue(dbInsertChain)
 
   const mockBulkCreate = vi.fn().mockResolvedValue([])
+  const mockFindManyBySourceIds = vi.fn().mockResolvedValue([])
   const mockBulkCreateAttachments = vi.fn().mockResolvedValue([])
   const mockCreateMessageRepository = vi.fn().mockResolvedValue({
     bulkCreate: mockBulkCreate,
+    findManyBySourceIds: mockFindManyBySourceIds,
     bulkCreateAttachments: mockBulkCreateAttachments,
   })
 
@@ -54,6 +57,7 @@ const {
   const mockDbUpdate = vi.fn().mockReturnValue(updateChain)
 
   return {
+    mockFindManyBySourceIds,
     mockBulkCreate,
     mockBulkCreateAttachments,
     mockCreateMessageRepository,
@@ -206,9 +210,11 @@ describe("bulkImportMessages", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockBulkCreate.mockResolvedValue([])
+    mockFindManyBySourceIds.mockResolvedValue([])
     mockBulkCreateAttachments.mockResolvedValue([])
     mockCreateMessageRepository.mockResolvedValue({
       bulkCreate: mockBulkCreate,
+      findManyBySourceIds: mockFindManyBySourceIds,
       bulkCreateAttachments: mockBulkCreateAttachments,
     })
     mockDbTransaction.mockImplementation(
@@ -235,6 +241,159 @@ describe("bulkImportMessages", () => {
 
     expect(mockCreateMessageRepository).toHaveBeenCalled()
     expect(mockBulkCreate).toHaveBeenCalledTimes(1)
+  })
+
+  test("leaves out messages the contact inbox already stores, whatever their stored time", async () => {
+    // The live copy was stamped at receipt (ms), the history at the provider's
+    // send time (s): the insert arbiter alone would keep both.
+    const sentAt = new Date("2026-11-29T15:33:04Z")
+    mockFindManyBySourceIds.mockResolvedValue([
+      { id: "live-1", sourceId: "src-live", contactInboxId: "ci-1" },
+    ])
+    mockBulkCreate.mockResolvedValue([{ id: "msg-2", sourceId: "src-new" }])
+
+    const result = await bulkImportMessages({
+      ...BASE_PROPS,
+      messages: [
+        { ...makeMessage("src-live"), createdAt: sentAt },
+        { ...makeMessage("src-new"), createdAt: sentAt },
+      ],
+    })
+
+    expect(mockFindManyBySourceIds).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      contactInboxIds: ["ci-1"],
+      sourceIds: ["src-live", "src-new"],
+      sinceTime: new Date(sentAt.getTime() - 24 * 60 * 60 * 1000),
+      consistentRead: true,
+    })
+    const inserted = mockBulkCreate.mock.calls[0][0] as { sourceId: string }[]
+    expect(inserted.map((row) => row.sourceId)).toEqual(["src-new"])
+    expect(result).toMatchObject({ importedMessages: 1, skippedMessages: 1 })
+  })
+
+  test("a reply sent after a live message is stamped after that message's receipt", async () => {
+    // Live question: sent 15:33:04.x, received and stored 15:33:05.600. The
+    // provider gives the reply 15:33:05 (seconds), which would sort above it.
+    const at = (time: string) => new Date(`2026-11-29T${time}Z`)
+    mockFindManyBySourceIds.mockResolvedValue([
+      {
+        id: "live-1",
+        sourceId: "src-live",
+        contactInboxId: "ci-1",
+        createdAt: at("15:33:05.600"),
+      },
+    ])
+    mockBulkCreate.mockResolvedValue([])
+
+    await bulkImportMessages({
+      ...BASE_PROPS,
+      messages: [
+        { ...makeMessage("src-later"), createdAt: at("15:33:07") },
+        { ...makeMessage("src-reply"), createdAt: at("15:33:05") },
+        { ...makeMessage("src-live"), createdAt: at("15:33:04") },
+        { ...makeMessage("src-earlier"), createdAt: at("15:33:03") },
+      ],
+    })
+
+    const inserted = mockBulkCreate.mock.calls[0][0] as {
+      sourceId: string
+      createdAt: Date
+    }[]
+    expect(
+      Object.fromEntries(
+        inserted.map((row) => [row.sourceId, row.createdAt.toISOString()]),
+      ),
+    ).toEqual({
+      "src-later": "2026-11-29T15:33:07.000Z",
+      "src-reply": "2026-11-29T15:33:05.601Z",
+      "src-earlier": "2026-11-29T15:33:03.000Z",
+    })
+  })
+
+  test("a reply of the same second as the stored message it answers comes after it", async () => {
+    const at = (time: string) => new Date(`2026-11-29T${time}Z`)
+    mockFindManyBySourceIds.mockResolvedValue([
+      {
+        id: "live-1",
+        sourceId: "src-live",
+        contactInboxId: "ci-1",
+        createdAt: at("15:33:05.900"),
+      },
+    ])
+
+    await bulkImportMessages({
+      ...BASE_PROPS,
+      messages: [
+        { ...makeMessage("src-reply"), createdAt: at("15:33:04") },
+        { ...makeMessage("src-live"), createdAt: at("15:33:04") },
+      ],
+    })
+
+    const [reply] = mockBulkCreate.mock.calls[0][0] as { createdAt: Date }[]
+    expect(reply.createdAt.toISOString()).toBe("2026-11-29T15:33:05.901Z")
+  })
+
+  test("replies moved after a late stored message keep their send order", async () => {
+    const at = (time: string) => new Date(`2026-11-29T${time}Z`)
+    mockFindManyBySourceIds.mockResolvedValue([
+      {
+        id: "live-1",
+        sourceId: "src-live",
+        contactInboxId: "ci-1",
+        createdAt: at("15:33:07.500"),
+      },
+    ])
+
+    await bulkImportMessages({
+      ...BASE_PROPS,
+      messages: [
+        { ...makeMessage("src-third"), createdAt: at("15:33:06") },
+        { ...makeMessage("src-second"), createdAt: at("15:33:05") },
+        { ...makeMessage("src-first"), createdAt: at("15:33:05") },
+        { ...makeMessage("src-live"), createdAt: at("15:33:04") },
+      ],
+    })
+
+    const inserted = mockBulkCreate.mock.calls[0][0] as {
+      sourceId: string
+      createdAt: Date
+    }[]
+    const times = Object.fromEntries(
+      inserted.map((row) => [row.sourceId, row.createdAt.getTime()]),
+    )
+    expect(times["src-second"]).toBeGreaterThan(at("15:33:07.500").getTime())
+    expect(times["src-first"]).not.toBe(times["src-second"])
+    expect(times["src-third"]).toBeGreaterThan(
+      Math.max(times["src-first"], times["src-second"]),
+    )
+  })
+
+  test("leaves a message sent seconds ago to its live delivery", async () => {
+    await bulkImportMessages({
+      ...BASE_PROPS,
+      messages: [
+        { ...makeMessage("src-fresh"), createdAt: new Date(Date.now() - 5000) },
+        { ...makeMessage("src-old"), createdAt: new Date(Date.now() - 60_000) },
+      ],
+    })
+
+    const inserted = mockBulkCreate.mock.calls[0][0] as { sourceId: string }[]
+    expect(inserted.map((row) => row.sourceId)).toEqual(["src-old"])
+  })
+
+  test("inserts nothing when every pulled message is already stored", async () => {
+    mockFindManyBySourceIds.mockResolvedValue([
+      { id: "live-1", sourceId: "src-1", contactInboxId: "ci-1" },
+    ])
+
+    const result = await bulkImportMessages({
+      ...BASE_PROPS,
+      messages: [makeMessage("src-1")],
+    })
+
+    expect(mockBulkCreate).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ importedMessages: 0, skippedMessages: 1 })
   })
 
   test("does NOT call db.insert(messageModel) directly for message rows", async () => {

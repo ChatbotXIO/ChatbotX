@@ -29,6 +29,7 @@ export const LowJobAction = {
   coexistAttachmentDownload: "coexistAttachmentDownload",
   updateContactAvatar: "updateContactAvatar",
   replayMissedComment: "replayMissedComment",
+  resyncConversationMessages: "resyncConversationMessages",
   syncChannelPosts: "syncChannelPosts",
   refreshChannelPost: "refreshChannelPost",
   refreshChannelPostMetrics: "refreshChannelPostMetrics",
@@ -105,6 +106,21 @@ export type LowJobReplayMissedComment = {
   data: IntegrationJobReceiveComment["data"] & {
     workspaceId: string
     replay: { automationId: string }
+  }
+}
+
+/**
+ * Reads one contact inbox's Messenger/Instagram thread back from Meta and
+ * stores what no webhook delivered (the replies an ad sends by itself), with
+ * the same operation as the inbox "sync messages" button.
+ */
+export type LowJobResyncConversationMessages = {
+  type: typeof LowJobAction.resyncConversationMessages
+  data: {
+    workspaceId: string
+    conversationId: string
+    contactId: string
+    contactInboxId: string
   }
 }
 
@@ -245,6 +261,7 @@ export type LowJobData =
   | LowJobRefreshChannelPostMetrics
   | LowJobUpdateContactAvatar
   | LowJobReplayMissedComment
+  | LowJobResyncConversationMessages
   | LowRoutedIntegrationJob
 
 export const lowQueue = isNoRedisEnv()
@@ -270,5 +287,41 @@ export const enqueueZaloPersonalQrLogin = (
       attempts: 1,
       removeOnComplete: true,
       removeOnFail: { count: 1000 },
+    },
+  )
+
+/**
+ * How long a conversation stays quiet before its thread is read back: an ad's
+ * automatic replies follow the customer's message within a second or two.
+ */
+const CONVERSATION_RESYNC_DEBOUNCE_MS = 30_000
+const CONVERSATION_RESYNC_RETRY_MS = 60_000
+const CONVERSATION_RESYNC_FAILED_RETENTION_SECONDS = 24 * 60 * 60
+
+/**
+ * Queues one read-back of a contact inbox's thread on `low`, debounced: a
+ * burst of messages ends in a single sync, run once the conversation has been
+ * quiet for the debounce time.
+ */
+export const enqueueConversationMessageResync = (
+  data: LowJobResyncConversationMessages["data"],
+) =>
+  lowQueue.add(
+    LowJobAction.resyncConversationMessages,
+    { type: LowJobAction.resyncConversationMessages, data },
+    {
+      delay: CONVERSATION_RESYNC_DEBOUNCE_MS,
+      attempts: 3,
+      backoff: { type: "exponential", delay: CONVERSATION_RESYNC_RETRY_MS },
+      removeOnComplete: true,
+      removeOnFail: { age: CONVERSATION_RESYNC_FAILED_RETENTION_SECONDS },
+      deduplication: {
+        id: `inbox-resync-${data.contactInboxId}`,
+        ttl: CONVERSATION_RESYNC_DEBOUNCE_MS,
+        extend: true,
+        replace: true,
+        // A message arriving while the sync runs gets its own sync after it.
+        keepLastIfActive: true,
+      },
     },
   )

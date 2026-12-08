@@ -2386,6 +2386,7 @@ export class ShardedMessageRepository implements IMessageRepository {
     sourceIds,
     workspaceId,
     sinceTime,
+    consistentRead = false,
   }: FindManyBySourceIdsParams): Promise<MessageSourceRow[]> {
     if (contactInboxIds.length === 0 || sourceIds.length === 0) {
       return []
@@ -2401,29 +2402,38 @@ export class ShardedMessageRepository implements IMessageRepository {
       return []
     }
 
+    const query = async (
+      shardClient: MessageShardDatabaseClient,
+    ): Promise<MessageSourceRow[]> =>
+      (await shardClient
+        .select({
+          id: messageModel.id,
+          conversationId: messageModel.conversationId,
+          contactInboxId: messageModel.contactInboxId,
+          sourceId: messageModel.sourceId,
+          createdAt: messageModel.createdAt,
+        })
+        .from(messageModel)
+        .where(
+          and(
+            eq(messageModel.workspaceId, workspaceId),
+            inArray(messageModel.contactInboxId, contactInboxIds),
+            inArray(messageModel.sourceId, sourceIds),
+            gte(messageModel.createdAt, sinceTime),
+          ),
+        )) as MessageSourceRow[]
+
     const shardResults = await Promise.all(
       shards.map(async (shardInfo): Promise<MessageSourceRow[]> => {
+        if (consistentRead) {
+          // A replica may lag behind a just-stored row: read the primary, and
+          // let a shard that cannot be read fail the call.
+          return query(await this.shardManager.getShardClient(shardInfo.shard))
+        }
         try {
           return await this.shardManager.withShardClientForRead(
             shardInfo.shard,
-            async (shardClient) =>
-              (await shardClient
-                .select({
-                  id: messageModel.id,
-                  conversationId: messageModel.conversationId,
-                  contactInboxId: messageModel.contactInboxId,
-                  sourceId: messageModel.sourceId,
-                  createdAt: messageModel.createdAt,
-                })
-                .from(messageModel)
-                .where(
-                  and(
-                    eq(messageModel.workspaceId, workspaceId),
-                    inArray(messageModel.contactInboxId, contactInboxIds),
-                    inArray(messageModel.sourceId, sourceIds),
-                    gte(messageModel.createdAt, sinceTime),
-                  ),
-                )) as MessageSourceRow[],
+            query,
           )
         } catch (error) {
           logger.warn(

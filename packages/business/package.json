@@ -37,6 +37,7 @@
     "./contact-sequence": "./src/contact-sequence/index.ts",
     "./coexist": "./src/coexist/index.ts",
     "./coexist/history": "./src/coexist/history-window.ts",
+    "./coexist/historical-message-import": "./src/coexist/historical-message-import.ts",
     "./account-api-token": "./src/account-api-token/index.ts",
     "./account-api-token/credential-id": "./src/account-api-token/credential-id.ts",
     "./connect-link": "./src/connect-link/index.ts",

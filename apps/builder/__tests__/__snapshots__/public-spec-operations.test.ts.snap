@@ -1439,6 +1439,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "conversations.syncMessages",
+    "path": "/v1/conversations/{id}/sync-messages",
+  },
+  {
+    "method": "POST",
     "operationId": "conversations.threadControl",
     "path": "/v1/conversations/{id}/thread-control",
   },

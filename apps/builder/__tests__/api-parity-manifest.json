@@ -96,6 +96,7 @@
     "conversations/enable-live-chat-conversation.action:enableLiveChatConversationAction": "covered:conversations",
     "conversations/follow-conversation.action:followConversationAction": "covered:conversations",
     "conversations/read-conversation.action:readConversationAction": "covered:conversations",
+    "conversations/sync-conversation-messages.action:syncConversationMessagesAction": "covered:conversations",
     "conversations/sync-thread-owner.action:syncThreadOwnerAction": "covered:conversations",
     "conversations/thread-control.action:threadControlAction": "covered:conversations",
     "conversations/unarchive-conversation.action:unarchiveConversationAction": "covered:conversations",

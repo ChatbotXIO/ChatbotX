@@ -1034,6 +1034,15 @@ class ContactService extends BaseService {
     await this.invalidateCacheTags(tags)
   }
 
+  /**
+   * Drops one contact's cached reads (`contacts:{id}`) and leaves the
+   * workspace-wide list caches alone: for a write that changes fields of that
+   * contact only.
+   */
+  async invalidateCachedContact(contactId: string): Promise<void> {
+    await this.invalidateCacheTags([`contacts:${contactId}`])
+  }
+
   async upsertByIdentifier(props: {
     workspaceId: string
     identifier: string

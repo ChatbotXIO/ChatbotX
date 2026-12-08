@@ -18,6 +18,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 const {
+  mockFindManyBySourceIds,
   mockEmitContactCreated,
   mockEmit,
   mockBulkCreate,
@@ -30,12 +31,15 @@ const {
   mockBackdateCreatedAt,
 } = vi.hoisted(() => {
   const mockBulkCreate = vi.fn().mockResolvedValue([])
+  const mockFindManyBySourceIds = vi.fn().mockResolvedValue([])
   const mockBulkCreateAttachments = vi.fn().mockResolvedValue([])
   const mockCreateMessageRepository = vi.fn().mockResolvedValue({
     bulkCreate: mockBulkCreate,
+    findManyBySourceIds: mockFindManyBySourceIds,
     bulkCreateAttachments: mockBulkCreateAttachments,
   })
   return {
+    mockFindManyBySourceIds,
     mockEmitContactCreated: vi.fn(() => Promise.resolve()),
     mockEmit: vi.fn(() => Promise.resolve()),
     mockBulkCreate,
@@ -64,12 +68,21 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   bulkImportChannelContacts: mockBulkImportChannelContacts,
+}))
+
+// The message writer lives in `@chatbotx.io/business/coexist/
+// historical-message-import`, which reaches the services by relative path.
+vi.mock("../../../packages/business/src/contact-inbox/service", () => ({
   contactInboxService: {
     bulkUpdateTracking: mockBulkUpdateTracking,
   },
+}))
+vi.mock("../../../packages/business/src/contact/service", () => ({
   contactService: {
     backdateCreatedAt: mockBackdateCreatedAt,
   },
+}))
+vi.mock("../../../packages/business/src/conversation/service", () => ({
   conversationService: {
     bulkAdvanceActivityAndAiContextMarker:
       mockBulkAdvanceActivityAndAiContextMarker,
@@ -162,6 +175,7 @@ describe("bulkImportHistorical", () => {
     mockBulkAdvanceActivityAndAiContextMarker.mockResolvedValue(undefined)
     mockCreateMessageRepository.mockResolvedValue({
       bulkCreate: mockBulkCreate,
+      findManyBySourceIds: mockFindManyBySourceIds,
       bulkCreateAttachments: vi.fn().mockResolvedValue([]),
     })
     mockEnrichIfNull.mockResolvedValue(undefined)
@@ -247,6 +261,7 @@ describe("bulkImportHistorical", () => {
     mockBulkCreateAttachments.mockResolvedValue([])
     mockCreateMessageRepository.mockResolvedValue({
       bulkCreate: mockBulkCreate,
+      findManyBySourceIds: mockFindManyBySourceIds,
       bulkCreateAttachments: mockBulkCreateAttachments,
     })
     mockBulkCreate.mockResolvedValueOnce([{ id: "m-1", sourceId: "m-src-1" }])

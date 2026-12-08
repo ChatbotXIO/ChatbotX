@@ -49,13 +49,18 @@ export const listInstagramFacebookConversations = (props: {
   accessToken: string
   version?: string
   after?: string
+  /** An IGSID: narrows the list to the account's one thread with that user. */
+  userId?: string
 }): Promise<GraphSyncPaginatedResult<InstagramFacebookConversation>> =>
   sync.listConversations({
     node: props.pageId,
     accessToken: props.accessToken,
     version: props.version,
     after: props.after,
-    searchParams: { platform: "instagram" },
+    searchParams: {
+      platform: "instagram",
+      ...(props.userId ? { user_id: props.userId } : {}),
+    },
   })
 
 export const fetchInstagramFacebookConversationMessages = (props: {
