@@ -8,6 +8,10 @@ import {
   type TopPostRow,
 } from "@chatbotx.io/database/repositories"
 import {
+  isPostManagementChannel,
+  POST_MANAGEMENT_CHANNELS,
+} from "@chatbotx.io/utils/channel"
+import {
   type BestTimesResult,
   computeBestTimes,
 } from "@chatbotx.io/utils/post-best-times"
@@ -212,6 +216,16 @@ const coverageLevel = (row: {
   }
   return row.postsWithHistory >= row.posts ? "full" : "partial"
 }
+
+/**
+ * The channels a report covers: the Posts menu channels. The sync also reads
+ * posts of channels the menu does not list (Zalo OA articles, read only so an
+ * agent can send one), which stay out of the report.
+ */
+const analyticsChannels = (requested: string[] | undefined): string[] =>
+  requested?.length
+    ? requested.filter(isPostManagementChannel)
+    : [...POST_MANAGEMENT_CHANNELS]
 
 class PostAnalyticsService extends BaseService {
   async summary(input: PostAnalyticsFilters): Promise<PostAnalyticsSummary> {
@@ -572,12 +586,13 @@ class PostAnalyticsService extends BaseService {
       )
     }
     const { empty, inboxIds } = await this.resolveInboxes(input)
+    const channels = analyticsChannels(input.channels)
     return {
-      empty,
+      empty: empty || channels.length === 0,
       previous: { from: addDays(from, -length), to: addDays(from, -1) },
       range: { from, to },
       scope: {
-        channels: input.channels,
+        channels,
         contentTypes: input.contentTypes,
         inboxIds,
         topicIds: input.topicIds,

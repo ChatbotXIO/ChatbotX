@@ -341,7 +341,7 @@ const sendChannelPostStepSpecSchema = z
     ),
   })
   .describe(
-    "Sends one of the business's own posts: Instagram sends the post card, Messenger sends a text with the post's name and link. Set `channel` (instagram or messenger) so publish checks it: it is rejected on any other channel (see `capabilities.get`'s `unsupportedSteps`).",
+    "Sends one of the business's own posts: Instagram sends the post card, Messenger and Zalo OA (its articles) send a text with the post's name and link. Set `channel` (instagram, messenger or zalo) so publish checks it: it is rejected on any other channel (see `capabilities.get`'s `unsupportedSteps`).",
   )
 
 const sendViewCatalogStepSpecSchema = z

@@ -23,6 +23,7 @@ import { ZALO_API_ENDPOINTS, ZALO_OAUTH_BASE_URL } from "./constants"
 import { callbackHandler } from "./handlers/callback"
 import { contactHandlers } from "./handlers/handler"
 import { messageHandlers } from "./handlers/message"
+import { postHandlers } from "./handlers/post"
 import { webhookHandler } from "./handlers/webhook"
 import { isRevokedTokenError } from "./lib/error-mapper"
 import { zaloWebhookEcho } from "./lib/webhook-echo"
@@ -39,6 +40,7 @@ const config: IntegrationDefinition<ZaloConfig, ZaloAuthValue, ZaloActions> = {
     channel: {
       message: messageHandlers,
       contact: contactHandlers,
+      post: postHandlers,
     },
   },
   actions: {

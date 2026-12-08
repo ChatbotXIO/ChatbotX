@@ -281,6 +281,11 @@ describe("channelPostShareService.shareCriteria", () => {
         contentTypes: ["text", "photo", "video", "reel", "carousel", "link"],
         requirePermalink: true,
       },
+      {
+        channel: "zalo",
+        contentTypes: ["link"],
+        requirePermalink: true,
+      },
     ])
   })
 })

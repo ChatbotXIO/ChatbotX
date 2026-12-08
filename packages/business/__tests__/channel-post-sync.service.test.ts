@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   lowQueueAdd: vi.fn(),
   markFailed: vi.fn(),
   markRemoved: vi.fn(),
+  markRemovedByExternalIds: vi.fn(),
   queueDue: vi.fn(),
   release: vi.fn(),
   rehostListedThumbnails: vi.fn(),
@@ -43,6 +44,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   channelPostManagementRepository: {
     findRefreshTarget: mocks.findRefreshTarget,
     markRemoved: mocks.markRemoved,
+    markRemovedByExternalIds: mocks.markRemovedByExternalIds,
   },
   channelPostMetricRepository: {
     findWorkspaceTimezone: mocks.findWorkspaceTimezone,
@@ -194,7 +196,7 @@ describe("channelPostSyncService.request", () => {
     ])
   })
 
-  test("only asks for channels that have a post list", async () => {
+  test("only asks for channels whose posts are synced (Zalo OA articles included)", async () => {
     mocks.findEligibleInboxes.mockResolvedValue([])
     mocks.listForWorkspace.mockResolvedValue([])
 
@@ -202,7 +204,7 @@ describe("channelPostSyncService.request", () => {
 
     expect(mocks.findEligibleInboxes).toHaveBeenCalledWith(
       expect.objectContaining({
-        channels: ["messenger", "instagram", "threads", "tiktok"],
+        channels: ["messenger", "instagram", "threads", "tiktok", "zalo"],
       }),
     )
   })
@@ -844,6 +846,25 @@ describe("channelPostSyncService.commitPage", () => {
         id: "7",
         resumeCursor: "c2",
         syncedCount: 100,
+      }),
+      tx,
+    )
+  })
+
+  test("hides the posts the listing reported as no longer public, on the page's transaction", async () => {
+    await channelPostSyncService.commitPage({
+      claim: claimRef,
+      outcome: "progress",
+      page: { ...page, channel: "zalo", hiddenExternalPostIds: ["h-1"] },
+      resumeCursor: "c2",
+      syncedCount: 100,
+    })
+
+    expect(mocks.markRemovedByExternalIds).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channel: "zalo",
+        externalPostIds: ["h-1"],
+        workspaceId: "ws-1",
       }),
       tx,
     )

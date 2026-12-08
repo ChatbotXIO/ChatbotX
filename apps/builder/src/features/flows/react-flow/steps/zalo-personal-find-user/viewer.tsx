@@ -2,7 +2,7 @@
 
 import type { ZaloPersonalFindUserStepSchema } from "@chatbotx.io/flow-config"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
-import { SearchIcon } from "lucide-react"
+import { MessageSquareIcon, SearchIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { BaseStateViewer } from "../../states/viewer"
 import { BaseStepViewer } from "../base/viewer"
@@ -24,6 +24,12 @@ export default function ZaloPersonalFindUserViewer({
           {data.phoneNumber && (
             <p className="mt-1 truncate text-muted-foreground text-xs">
               {data.phoneNumber}
+            </p>
+          )}
+          {data.sendMessage && data.message && (
+            <p className="mt-1 flex items-center gap-1 text-muted-foreground text-xs">
+              <MessageSquareIcon className="size-3 shrink-0" />
+              <span className="truncate">{data.message}</span>
             </p>
           )}
         </div>

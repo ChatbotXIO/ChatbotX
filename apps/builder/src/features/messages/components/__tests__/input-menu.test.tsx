@@ -169,7 +169,14 @@ describe("InputMenu — create appointment", () => {
     })
   })
 
-  test.each(["messenger", "whatsapp"])("is offered on %s", (channel) => {
+  // Zalo OA sends the link in a URL button; Zalo personal writes it into the
+  // text (`linkButtonsInText`).
+  test.each([
+    "messenger",
+    "whatsapp",
+    "zalo",
+    "zaloPersonal",
+  ])("is offered on %s", (channel) => {
     render({
       setContent: vi.fn(),
       contactInbox: { channel, inboxId: "inbox-1" },

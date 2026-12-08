@@ -137,7 +137,7 @@ export const appointmentsPublicRouter = {
       path: "/v1/conversations/{conversationId}/appointment-booking-link",
       summary: "Create appointment booking link",
       description:
-        "Returns a booking-picker URL for the conversation's contact on a calendar; with send=true also sends it on the conversation as an agent message with a booking button (same prompt and button as the flow's appointment step). The contact picks a slot and the booking runs the calendar's usual checks, confirmation flow and reminders. The link expires after 24 hours and anyone holding it can book for that contact (a group conversation shares it with every member). Use appointmentCalendars.list for calendarId. `send=true` additionally requires the `inbox` token scope.",
+        "Returns a booking-picker URL for the conversation's contact on a calendar; with send=true also sends it on the conversation as an agent message with a booking button (same prompt and button as the flow's appointment step; on a channel without URL buttons, such as Zalo personal, the link is written into the message text instead). The contact picks a slot and the booking runs the calendar's usual checks, confirmation flow and reminders. The link expires after 24 hours and anyone holding it can book for that contact (a group conversation shares it with every member). Use appointmentCalendars.list for calendarId. `send=true` additionally requires the `inbox` token scope.",
       successStatus: 201,
       tags,
     })

@@ -1,6 +1,8 @@
 import {
   contactCustomFieldService,
+  conversationService,
   integrationZaloPersonalService,
+  messageService,
 } from "@chatbotx.io/business"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import type {
@@ -105,6 +107,76 @@ const saveField = async <T>(
 }
 
 /**
+ * The found user as a contact of the account's inbox (an existing one is
+ * reused). `null` when it could not be created: logged, never fatal.
+ */
+const createFoundContact = async (
+  props: StepProps<ZaloPersonalFindUserStepSchema>,
+  found: {
+    inboxId: string
+    zaloUserId: string
+    displayName: string | null
+    phoneE164: string
+  },
+): Promise<string | null> => {
+  try {
+    const { contactId } =
+      await integrationZaloPersonalService.findOrCreateContact({
+        workspaceId: props.conversation.workspaceId,
+        inboxId: found.inboxId,
+        zaloUserId: found.zaloUserId,
+        firstName: found.displayName || undefined,
+        phoneE164: found.phoneE164,
+      })
+    return contactId
+  } catch (error) {
+    logger.warn(
+      { err: normalizeError(error), conversationId: props.conversation.id },
+      "Zalo personal step could not create the found contact",
+    )
+    return null
+  }
+}
+
+/**
+ * Sends the step's message to the found user, into their own conversation on
+ * the Zalo personal inbox, the way an order notification reaches a contact:
+ * it shows in the Inbox, and a send Zalo refuses is removed and logged to the
+ * Error Log (`sendFrom: "api"`). Variables are filled from the contact
+ * running the flow. `false` when nothing was queued: logged, never fatal.
+ */
+const sendMessageToFoundContact = async (
+  props: StepProps<ZaloPersonalFindUserStepSchema>,
+  target: { inboxId: string; contactId: string },
+): Promise<boolean> => {
+  const { conversation } = props
+  const text = await renderText(props, props.step.message)
+  if (!text) {
+    return false
+  }
+  try {
+    const found = await conversationService.resolveContactInboxForSend({
+      workspaceId: conversation.workspaceId,
+      contactId: target.contactId,
+      inboxId: target.inboxId,
+    })
+    await messageService.createOutgoing({
+      conversation: found.conversation,
+      contactInbox: found.contactInbox,
+      input: { text },
+      sendFrom: "api",
+    })
+    return true
+  } catch (error) {
+    logger.warn(
+      { err: normalizeError(error), conversationId: conversation.id },
+      "Zalo personal step could not message the found user",
+    )
+    return false
+  }
+}
+
+/**
  * Find/Add ZaloUser. Success = a Zalo user owns the number (then the optional
  * extras run; one failing never changes the branch); error = none does, the
  * number is not valid, there is no account to search with, or Zalo refused.
@@ -146,22 +218,16 @@ export async function zaloPersonalFindUser(
   await saveField(props, step.zaloNameFieldId, found.displayName)
   await saveField(props, step.zaloAvatarFieldId, found.avatar)
 
-  if (step.createContact) {
-    try {
-      await integrationZaloPersonalService.findOrCreateContact({
-        workspaceId: conversation.workspaceId,
-        inboxId: account.inboxId,
-        zaloUserId: found.uid,
-        firstName: found.displayName || undefined,
-        phoneE164: `+${normalizedPhone}`,
-      })
-    } catch (error) {
-      logger.warn(
-        { err: normalizeError(error), conversationId: conversation.id },
-        "Zalo personal step could not create the found contact",
-      )
-    }
-  }
+  // Sending needs the contact too: the message lives in its conversation.
+  const zaloContactId =
+    step.createContact || step.sendMessage
+      ? await createFoundContact(props, {
+          inboxId: account.inboxId,
+          zaloUserId: found.uid,
+          displayName: found.displayName,
+          phoneE164: `+${normalizedPhone}`,
+        })
+      : null
 
   if (step.addFriend) {
     const message = await renderText(props, step.friendRequestMessage)
@@ -183,12 +249,21 @@ export async function zaloPersonalFindUser(
     }
   }
 
+  const messageSent =
+    step.sendMessage && zaloContactId
+      ? await sendMessageToFoundContact(props, {
+          inboxId: account.inboxId,
+          contactId: zaloContactId,
+        })
+      : false
+
   return {
     status: "success",
     result: {
       found: true,
       zaloUserId: found.uid,
       displayName: found.displayName,
+      ...(step.sendMessage && { messageSent }),
     },
   }
 }

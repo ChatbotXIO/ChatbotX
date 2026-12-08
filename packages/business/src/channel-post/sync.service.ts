@@ -23,6 +23,7 @@ import {
   isPostManagementChannel,
   type PostManagementChannel,
   postManagementChannels,
+  postSyncChannels,
 } from "@chatbotx.io/utils/channel"
 import { CHANNEL_POST_LIVE_STALE_AFTER_MS } from "@chatbotx.io/utils/channel-post"
 import { LowJobAction, lowQueue } from "@chatbotx.io/worker-config"
@@ -209,6 +210,8 @@ export type RecordPageInput = {
   inboxId: string
   integrationId: string
   items: ChannelPostListItem[]
+  /** Posts the listing reported as no longer public: their rows are hidden. */
+  hiddenExternalPostIds?: string[]
   /**
    * `metricsOnly`: the items carry counts of posts that already exist; only
    * the counts and `metricsFetchedAt` are written (see `upsertListedChannelPosts`).
@@ -270,7 +273,7 @@ class ChannelPostSyncService extends BaseService {
     inboxIds?: string[]
     workspaceId: string
   }): Promise<{ items: ChannelPostSyncRequestResult[] }> {
-    const channels = postManagementChannels.options
+    const channels = postSyncChannels.options
     const eligible = await channelPostSyncRepository.findEligibleInboxes({
       channels,
       inboxIds: input.inboxIds,
@@ -386,7 +389,7 @@ class ChannelPostSyncService extends BaseService {
     const rows = await channelPostSyncRepository.listForWorkspace(input)
     const present = new Set(rows.map((row) => row.inboxId))
     const eligible = await channelPostSyncRepository.findEligibleInboxes({
-      channels: postManagementChannels.options,
+      channels: postSyncChannels.options,
       inboxIds: input.inboxIds,
       workspaceId: input.workspaceId,
     })
@@ -617,6 +620,15 @@ class ChannelPostSyncService extends BaseService {
     try {
       await db.transaction(async (tx) => {
         await upsertListedChannelPosts(toUpsert(input.page), tx)
+        await channelPostManagementRepository.markRemovedByExternalIds(
+          {
+            channel: input.page.channel,
+            externalPostIds: input.page.hiddenExternalPostIds ?? [],
+            now: new Date(),
+            workspaceId: input.page.workspaceId,
+          },
+          tx,
+        )
         const kept = await this.writePosition(input, tx)
         if (!kept) {
           throw new ChannelPostSyncClaimLostError()
