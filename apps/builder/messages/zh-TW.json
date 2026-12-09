@@ -1243,6 +1243,13 @@
     "configId": {
       "label": "應用程式設定 ID"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "舊的 Instagram App Secret",
+      "description": "僅在使用 Unified Login 設定時：先前已連接頻道的 Instagram App Secret，讓其 Webhook 繼續運作。留空則保留已儲存的值。"
+    },
     "systemUserId": {
       "label": "系統使用者 ID"
     },

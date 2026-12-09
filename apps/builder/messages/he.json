@@ -8538,6 +8538,13 @@
     "configId": {
       "label": "מזהה תצורת אפליקציה"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "App Secret ישן של Instagram",
+      "description": "רק עם תצורת Unified Login: ה-App Secret של Instagram של ערוצים שחוברו קודם, כדי שה-webhooks שלהם ימשיכו לעבוד. השאירו ריק כדי לשמור את הערך השמור."
+    },
     "systemUserId": {
       "label": "מזהה משתמש מערכת"
     },

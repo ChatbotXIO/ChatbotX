@@ -2562,6 +2562,13 @@
     "configId": {
       "label": "アプリ設定ID"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "以前の Instagram App Secret",
+      "description": "Unified Login 構成を使う場合のみ：以前に接続したチャネルの Instagram App Secret。これらの Webhook を引き続き動作させます。空欄のままにすると保存済みの値を維持します。"
+    },
     "systemUserId": {
       "label": "システムユーザーID"
     },

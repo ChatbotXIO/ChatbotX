@@ -2769,6 +2769,13 @@
     "configId": {
       "label": "ID de configuración de la aplicación"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "App Secret antiguo de Instagram",
+      "description": "Solo con una configuración de Unified Login: el App Secret de Instagram de los canales conectados antes, para que sus webhooks sigan funcionando. Déjalo vacío para conservar el valor guardado."
+    },
     "systemUserId": {
       "label": "Sistema Usuario ID"
     },

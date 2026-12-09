@@ -2805,6 +2805,13 @@
     "configId": {
       "label": "App Config ID"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "Instagram App Secret cũ",
+      "description": "Chỉ dùng khi có Unified Login Configuration ID: App Secret của app Instagram mà các kênh cũ đã kết nối, để webhook của chúng vẫn chạy. Để trống để giữ giá trị đã lưu."
+    },
     "currency": {
       "label": "Currency"
     },

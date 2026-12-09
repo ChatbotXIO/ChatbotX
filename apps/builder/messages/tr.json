@@ -2769,6 +2769,13 @@
     "configId": {
       "label": "Uygulama Yapılandırma Kimliği"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "Eski Instagram App Secret",
+      "description": "Yalnızca Unified Login yapılandırmasıyla: daha önce bağlanan kanalların Instagram App Secret'ı, webhook'ları çalışmaya devam etsin diye. Kayıtlı değeri korumak için boş bırakın."
+    },
     "systemUserId": {
       "label": "Sistem Kullanıcısı Kimliği"
     },

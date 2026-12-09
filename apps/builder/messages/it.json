@@ -1243,6 +1243,13 @@
     "configId": {
       "label": "ID configurazione app"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "App Secret Instagram precedente",
+      "description": "Solo con una configurazione Unified Login: l’App Secret Instagram dei canali collegati in precedenza, così i loro webhook continuano a funzionare. Lascia vuoto per mantenere il valore salvato."
+    },
     "systemUserId": {
       "label": "ID utente di sistema"
     },

@@ -3951,6 +3951,13 @@
     "configId": {
       "label": "ID-ul configurației aplicației"
     },
+    "unifiedLoginConfigId": {
+      "label": "Unified Login Configuration ID"
+    },
+    "legacyInstagramAppSecret": {
+      "label": "App Secret Instagram vechi",
+      "description": "Doar cu o configurație Unified Login: App Secret-ul Instagram al canalelor conectate anterior, ca webhook-urile lor să funcționeze în continuare. Lăsați gol pentru a păstra valoarea salvată."
+    },
     "systemUserId": {
       "label": "ID-ul utilizatorului de sistem"
     },

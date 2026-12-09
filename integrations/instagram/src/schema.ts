@@ -4,6 +4,9 @@ import { z } from "zod"
 export const INSTAGRAM_MESSAGE_METADATA = "SENT_FROM_CHATBOTX"
 
 export type InstagramConfig = Oauth2Config & {
+  unifiedLoginConfigId?: string
+  /** Old Instagram Login app secret, accepted on webhooks (see webhook.ts). */
+  legacyClientSecret?: string
   verifyToken?: string
   version: string
   stateParams: {
@@ -17,6 +20,9 @@ export type InstagramAuthValue = Oauth2AuthValue & {
     igName: string
     pageId: string
     version: string
+    loginType?: "direct" | "unified"
+    clientBusinessId?: string
+    username?: string
     /**
      * Permissions the person granted at connect; absent or null when the
      * platform did not report them. Read by the publish-state capture.
