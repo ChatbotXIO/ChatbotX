@@ -10,7 +10,6 @@ import {
   instagramUnifiedGraphClient,
 } from "../lib/http-client"
 import { logger } from "../lib/logger"
-import { instagramCredentialForLogin } from "./login-type"
 
 export const INSTAGRAM_OAUTH_AUTHORIZE_URL =
   "https://www.instagram.com/oauth/authorize"
@@ -34,84 +33,10 @@ export type UnifiedInstagramAuthorization = {
   clientBusinessId?: string
 }
 
-export type InstagramReconnectApp = {
-  loginType: "direct" | "unified"
-  clientId: string
-  clientSecret: string
-  /** Set only for `loginType: "unified"`. */
-  unifiedLoginConfigId?: string
-}
-
-/**
- * The app and login a Reconnect of an `instagram`-credential channel goes
- * through. A channel connected by direct Instagram Login keeps that login and
- * its own app (the client id/secret stored on its auth) after the credential
- * moved to a Unified Login (Meta) app — the Meta app id is not an Instagram
- * App ID, and the old app still signs that channel's webhooks. Without a
- * stored app it uses the Instagram app the credential keeps, if any, and
- * otherwise falls back to Unified Login, matched by `igId`.
- * Both the authorize URL and the callback's code exchange call this with the
- * same row, so they always agree.
- */
-export function resolveInstagramReconnectApp(props: {
-  credential: {
-    clientId: string
-    clientSecret: string
-    unifiedLoginConfigId?: string
-    legacyClientId?: string
-    legacyClientSecret?: string
-  }
-  auth:
-    | {
-        clientId?: string
-        clientSecret?: string
-        metadata?: { loginType?: "direct" | "unified" }
-      }
-    | null
-    | undefined
-}): InstagramReconnectApp {
-  const { credential, auth } = props
-  const unified: InstagramReconnectApp = {
-    loginType: "unified",
-    clientId: credential.clientId,
-    clientSecret: credential.clientSecret,
-    unifiedLoginConfigId: credential.unifiedLoginConfigId,
-  }
-  if (!credential.unifiedLoginConfigId) {
-    return {
-      loginType: "direct",
-      clientId: credential.clientId,
-      clientSecret: credential.clientSecret,
-    }
-  }
-  if (auth?.metadata?.loginType === "unified") {
-    return unified
-  }
-  if (
-    auth?.clientId &&
-    auth.clientSecret &&
-    auth.clientId !== credential.clientId
-  ) {
-    return {
-      loginType: "direct",
-      clientId: auth.clientId,
-      clientSecret: auth.clientSecret,
-    }
-  }
-  // A direct channel that stored no app of its own.
-  const instagramApp =
-    auth && !auth.clientId
-      ? instagramCredentialForLogin(credential, "direct")
-      : null
-  if (instagramApp) {
-    return {
-      loginType: "direct",
-      clientId: instagramApp.clientId,
-      clientSecret: instagramApp.clientSecret,
-    }
-  }
-  return unified
-}
+export {
+  type InstagramReconnectApp,
+  resolveInstagramReconnectApp,
+} from "./login-type"
 
 /**
  * The legacy (non-session) authorize URL, used by the builder's Reconnect

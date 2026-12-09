@@ -103,6 +103,21 @@ describe("resolveInstagramReconnectApp with a kept Instagram app", () => {
     ).toEqual({ loginType: "direct", ...INSTAGRAM_APP })
   })
 
+  test("a direct channel whose stored app is the Meta app reconnects with the kept Instagram app", () => {
+    expect(
+      resolveInstagramReconnectApp({
+        credential: BOTH_APPS,
+        auth: { ...META_APP, metadata: { loginType: "direct" } },
+      }),
+    ).toEqual({ loginType: "direct", ...INSTAGRAM_APP })
+  })
+
+  test("a row without a login type or an app of its own reconnects through Unified Login", () => {
+    expect(
+      resolveInstagramReconnectApp({ credential: BOTH_APPS, auth: {} }),
+    ).toEqual({ loginType: "unified", ...META_APP })
+  })
+
   test("a Unified Login channel still reconnects through Unified Login", () => {
     expect(
       resolveInstagramReconnectApp({

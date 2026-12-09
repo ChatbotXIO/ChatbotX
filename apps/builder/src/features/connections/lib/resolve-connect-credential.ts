@@ -1,17 +1,24 @@
 import "server-only"
 
-import { platformCredentialService } from "@chatbotx.io/business"
+import {
+  instagramIntegrationService,
+  platformCredentialService,
+} from "@chatbotx.io/business"
 import { CONNECTION_REGISTRY } from "@chatbotx.io/connections"
 import type {
   InstagramCredential,
   IntegrationType,
 } from "@chatbotx.io/database/partials"
-import type { ConnectSessionModel } from "@chatbotx.io/database/types"
+import type {
+  ConnectionModel,
+  ConnectSessionModel,
+} from "@chatbotx.io/database/types"
 import {
   defaultInstagramLoginType,
   type InstagramLoginType,
   instagramCredentialForLogin,
   instagramLoginTypeFromAuthorizeUrl,
+  resolveInstagramReconnectApp,
 } from "@chatbotx.io/integration-instagram/apis/login-type"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 
@@ -124,4 +131,63 @@ export const sessionInstagramLoginType = (
     return
   }
   return instagramLoginTypeFromAuthorizeUrl(session.nextAction.url) ?? undefined
+}
+
+/**
+ * `resolveOAuthCredential` for reconnecting one connection. An Instagram
+ * channel reconnects with the login it was connected with (the same choice
+ * the builder's Reconnect button makes), so a "Login with Instagram" channel
+ * is not moved to Unified Login; when the credential no longer offers that
+ * login it falls back to the credential's default.
+ */
+export async function resolveReconnectOAuthCredential(input: {
+  connection: Pick<ConnectionModel, "provider" | "inboxId" | "workspaceId">
+  ownerId: string
+}): ReturnType<typeof resolveOAuthCredential> {
+  const instagramLoginType = await instagramReconnectLoginType(input)
+  if (instagramLoginType) {
+    const resolved = await resolveOAuthCredential({
+      provider: input.connection.provider,
+      ownerId: input.ownerId,
+      instagramLoginType,
+    })
+    if (resolved) {
+      return resolved
+    }
+  }
+  return await resolveOAuthCredential({
+    provider: input.connection.provider,
+    ownerId: input.ownerId,
+  })
+}
+
+const instagramReconnectLoginType = async (input: {
+  connection: Pick<ConnectionModel, "provider" | "inboxId" | "workspaceId">
+  ownerId: string
+}): Promise<InstagramLoginType | undefined> => {
+  const { connection } = input
+  if (connection.provider !== "instagram" || !connection.inboxId) {
+    return
+  }
+  const [credential, integration] = await Promise.all([
+    platformCredentialService.resolveForOwner({
+      ownerId: input.ownerId,
+      type: "instagram",
+    }),
+    instagramIntegrationService
+      .findByInboxIdForWorkspace({
+        inboxId: connection.inboxId,
+        workspaceId: connection.workspaceId,
+      })
+      .catch(() => null),
+  ])
+  if (!(credential && integration)) {
+    return
+  }
+  return resolveInstagramReconnectApp({
+    credential: credential.config,
+    auth: integration.auth as Parameters<
+      typeof resolveInstagramReconnectApp
+    >[0]["auth"],
+  }).loginType
 }

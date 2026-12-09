@@ -96,3 +96,76 @@ export const instagramLoginTypeFromAuthorizeUrl = (
   }
   return null
 }
+
+export type InstagramReconnectApp = {
+  loginType: InstagramLoginType
+  clientId: string
+  clientSecret: string
+  /** Set only for `loginType: "unified"`. */
+  unifiedLoginConfigId?: string
+}
+
+/**
+ * The app and login a Reconnect of an `instagram`-credential channel goes
+ * through. A channel connected by direct Instagram Login keeps that login and
+ * its own app (the client id/secret stored on its auth) after the credential
+ * moved to a Unified Login (Meta) app — the Meta app id is not an Instagram
+ * App ID, and the old app still signs that channel's webhooks. A direct
+ * channel whose stored app cannot be used goes through the Instagram app the
+ * credential keeps, if any; anything else falls back to Unified Login,
+ * matched by `igId`.
+ * Both the authorize URL and the callback's code exchange call this with the
+ * same row, so they always agree.
+ */
+export function resolveInstagramReconnectApp(props: {
+  credential: InstagramLoginCredential
+  auth:
+    | {
+        clientId?: string
+        clientSecret?: string
+        metadata?: { loginType?: InstagramLoginType }
+      }
+    | null
+    | undefined
+}): InstagramReconnectApp {
+  const { credential, auth } = props
+  const unified: InstagramReconnectApp = {
+    loginType: "unified",
+    clientId: credential.clientId,
+    clientSecret: credential.clientSecret,
+    unifiedLoginConfigId: credential.unifiedLoginConfigId,
+  }
+  if (!credential.unifiedLoginConfigId) {
+    return {
+      loginType: "direct",
+      clientId: credential.clientId,
+      clientSecret: credential.clientSecret,
+    }
+  }
+  if (auth?.metadata?.loginType === "unified") {
+    return unified
+  }
+  if (
+    auth?.clientId &&
+    auth.clientSecret &&
+    auth.clientId !== credential.clientId
+  ) {
+    return {
+      loginType: "direct",
+      clientId: auth.clientId,
+      clientSecret: auth.clientSecret,
+    }
+  }
+  const instagramApp =
+    auth?.metadata?.loginType === "direct"
+      ? instagramCredentialForLogin(credential, "direct")
+      : null
+  if (instagramApp) {
+    return {
+      loginType: "direct",
+      clientId: instagramApp.clientId,
+      clientSecret: instagramApp.clientSecret,
+    }
+  }
+  return unified
+}

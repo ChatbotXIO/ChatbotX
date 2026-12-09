@@ -92,6 +92,7 @@ vi.mock("@/lib/workspace/resolve-visible-channels", () => ({
 
 vi.mock("@/features/connections/lib/resolve-connect-credential", () => ({
   resolveOAuthCredential: mocks.resolveOAuthCredential,
+  resolveReconnectOAuthCredential: mocks.resolveOAuthCredential,
 }))
 
 // Dynamic `import()` is required here, not a static import: the mocks
@@ -249,11 +250,25 @@ describe("startConnect — Instagram config.loginType", () => {
   })
 
   test("a login the credential does not offer is reported as that login, not as an unconfigured provider", async () => {
-    mocks.resolveOAuthCredential.mockResolvedValue(null)
+    mocks.resolveOAuthCredential
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        credential: {},
+        callbackUrl: "https://app.test/cb",
+      })
 
     await expect(
       connectInstagram({ loginType: "direct" }),
     ).rejects.toMatchObject({ code: "instagramLoginUnavailable" })
+    expect(mocks.startSession).not.toHaveBeenCalled()
+  })
+
+  test("a login asked for when Instagram has no credential at all is reported as not configured", async () => {
+    mocks.resolveOAuthCredential.mockResolvedValue(null)
+
+    await expect(
+      connectInstagram({ loginType: "unified" }),
+    ).rejects.not.toMatchObject({ code: "instagramLoginUnavailable" })
     expect(mocks.startSession).not.toHaveBeenCalled()
   })
 })

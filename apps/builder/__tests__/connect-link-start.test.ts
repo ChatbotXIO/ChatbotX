@@ -19,6 +19,14 @@ vi.mock("@chatbotx.io/business", () => ({
   isWorkspaceScheduledForDeletion: (w: { scheduledDeletionAt?: Date | null }) =>
     Boolean(w.scheduledDeletionAt),
   workspaceService: { findById: mocks.findWorkspace },
+  connectionStateService: {
+    getForWorkspace: async (input: { id: string; workspaceId: string }) => ({
+      id: input.id,
+      workspaceId: input.workspaceId,
+      provider: "instagram",
+      inboxId: "inbox-1",
+    }),
+  },
 }))
 vi.mock("@chatbotx.io/business/connect-link", () => ({
   connectLinkService: {
@@ -61,6 +69,7 @@ vi.mock("@/features/connections/lib/connect-flow", () => ({
 }))
 vi.mock("@/features/connections/lib/resolve-connect-credential", () => ({
   resolveOAuthCredential: mocks.resolveCredential,
+  resolveReconnectOAuthCredential: mocks.resolveCredential,
 }))
 
 const { startConnectLinkSession } = await import(

@@ -4,10 +4,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   resolveForOwner: vi.fn(),
+  findByInboxIdForWorkspace: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
   platformCredentialService: { resolveForOwner: mocks.resolveForOwner },
+  instagramIntegrationService: {
+    findByInboxIdForWorkspace: mocks.findByInboxIdForWorkspace,
+  },
 }))
 vi.mock("@chatbotx.io/connections", () => ({
   CONNECTION_REGISTRY: {
@@ -21,9 +25,11 @@ vi.mock("@/lib/provider-origin", () => ({
   ),
 }))
 
-const { resolveOAuthCredential, sessionInstagramLoginType } = await import(
-  "@/features/connections/lib/resolve-connect-credential"
-)
+const {
+  resolveOAuthCredential,
+  resolveReconnectOAuthCredential,
+  sessionInstagramLoginType,
+} = await import("@/features/connections/lib/resolve-connect-credential")
 
 const META_APP = {
   clientId: "meta-app",
@@ -130,5 +136,64 @@ describe("sessionInstagramLoginType", () => {
     ],
   ])("%s has none", (_label, session) => {
     expect(sessionInstagramLoginType(session)).toBeUndefined()
+  })
+})
+
+describe("resolveReconnectOAuthCredential for Instagram", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.resolveForOwner.mockResolvedValue({ config: WITH_INSTAGRAM_APP })
+  })
+
+  const reconnect = () =>
+    resolveReconnectOAuthCredential({
+      connection: {
+        provider: "instagram",
+        inboxId: "inbox-1",
+        workspaceId: "ws-1",
+      },
+      ownerId: "owner-1",
+    })
+
+  test("a channel connected with Login with Instagram reconnects with the Instagram app", async () => {
+    mocks.findByInboxIdForWorkspace.mockResolvedValue({
+      auth: {
+        clientId: "ig-app",
+        clientSecret: "ig-secret",
+        metadata: { loginType: "direct" },
+      },
+    })
+
+    const resolved = await reconnect()
+
+    expect(resolved?.credential).toMatchObject({
+      clientId: "ig-app",
+      unifiedLoginConfigId: undefined,
+    })
+  })
+
+  test("a channel connected with Meta Business reconnects with the Meta app", async () => {
+    mocks.findByInboxIdForWorkspace.mockResolvedValue({
+      auth: {
+        clientId: "meta-app",
+        clientSecret: "meta-secret",
+        metadata: { loginType: "unified" },
+      },
+    })
+
+    expect((await reconnect())?.credential).toBe(WITH_INSTAGRAM_APP)
+  })
+
+  test("a direct channel falls back to the default login once the credential has no Instagram app", async () => {
+    mocks.resolveForOwner.mockResolvedValue({ config: META_APP })
+    mocks.findByInboxIdForWorkspace.mockResolvedValue({
+      auth: {
+        clientId: "old-ig-app",
+        clientSecret: "old-ig-secret",
+        metadata: { loginType: "direct" },
+      },
+    })
+
+    expect((await reconnect())?.credential).toBe(META_APP)
   })
 })

@@ -23,7 +23,10 @@ import {
 import { z } from "zod"
 import { sanitizeOptionalReturnUrl } from "@/lib/oauth-referer"
 import { resolveChannelPolicy } from "@/lib/workspace/resolve-visible-channels"
-import { resolveOAuthCredential } from "./resolve-connect-credential"
+import {
+  resolveOAuthCredential,
+  resolveReconnectOAuthCredential,
+} from "./resolve-connect-credential"
 
 /**
  * The allow-listed absolute `redirectUrl` as the application-relative path the
@@ -167,7 +170,11 @@ export const startConnect = async (input: {
     instagramLoginType,
   })
   if (!resolved) {
-    throw instagramLoginType
+    throw instagramLoginType &&
+      (await resolveOAuthCredential({
+        provider: input.provider,
+        ownerId: input.ownerId,
+      }))
       ? instagramLoginUnavailableException(instagramLoginType)
       : connectionNotConfiguredException(input.provider)
   }
@@ -198,8 +205,8 @@ export const startReconnect = async (input: {
   if (input.connection.provider === "facebookAds") {
     throw connectionNotOAuthException(input.connection.provider)
   }
-  const resolved = await resolveOAuthCredential({
-    provider: input.connection.provider,
+  const resolved = await resolveReconnectOAuthCredential({
+    connection: input.connection,
     ownerId: input.ownerId,
   })
   if (!resolved) {
