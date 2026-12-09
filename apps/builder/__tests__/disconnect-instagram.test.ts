@@ -108,10 +108,22 @@ describe.each(
     expect(mocks.disconnectChannel).toHaveBeenCalledTimes(1)
   })
 
-  test("keeps the channel and surfaces a rate limit", async () => {
+  test("still removes the channel when Meta returns any other error", async () => {
     metaRejects({ code: 4, message: "(#4) Application request limit reached" })
 
-    await expect(run()).rejects.toThrow("request limit")
-    expect(mocks.disconnectChannel).not.toHaveBeenCalled()
+    await run()
+
+    expect(mocks.disconnectChannel).toHaveBeenCalledTimes(1)
+  })
+
+  test("still removes the channel when the unsubscribe is not confirmed", async () => {
+    server.use(
+      http.delete(login.url, () => HttpResponse.json({ success: false })),
+    )
+    mocks.disconnect.mockImplementation(login.unsubscribe)
+
+    await run()
+
+    expect(mocks.disconnectChannel).toHaveBeenCalledTimes(1)
   })
 })
