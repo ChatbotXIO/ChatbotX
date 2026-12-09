@@ -130,14 +130,17 @@ type ResolvedConnectOwner = {
 async function resolveConnectOwner(params: {
   input: ConnectWhatsappSchema
   userId: string
+  platformOwnerId?: string
 }): Promise<ResolvedConnectOwner> {
-  const { input, userId } = params
+  const { input, userId, platformOwnerId } = params
 
   if (!input.signupSessionId) {
-    const ownerId = await resolvePlatformOwnerId({
-      userId,
-      workspaceId: input.workspaceId,
-    })
+    const ownerId =
+      platformOwnerId ??
+      (await resolvePlatformOwnerId({
+        userId,
+        workspaceId: input.workspaceId,
+      }))
     return { ownerId }
   }
 
@@ -197,9 +200,11 @@ async function setupOAuthResources(
 async function resolveWhatsappConnectContext({
   input,
   userId,
+  platformOwnerId,
 }: {
   input: ConnectWhatsappSchema
   userId: string
+  platformOwnerId?: string
 }): Promise<{
   ownerId: string
   session: WhatsappSignupSessionAuthorized | undefined
@@ -218,7 +223,9 @@ async function resolveWhatsappConnectContext({
     })
   }
 
-  const { ownerId, session } = await resolveConnectOwner({ input, userId })
+  const resolved = await resolveConnectOwner({ input, userId, platformOwnerId })
+  const { session } = resolved
+  const ownerId = resolved.ownerId
 
   const whatsappCredential = await platformCredentialService.resolveForOwner({
     ownerId,
@@ -566,9 +573,11 @@ async function invalidateWorkspaceMembersCache(userId: string): Promise<void> {
 export async function connectWhatsappNumber({
   userId,
   input,
+  platformOwnerId,
 }: {
   userId: string
   input: ConnectWhatsappSchema
+  platformOwnerId?: string
 }): Promise<ConnectWhatsappResult> {
   const requestedPhoneNumberId =
     (input.manualConnect ? input.manualPhoneNumberId : input.phoneNumberId) ??
@@ -580,7 +589,7 @@ export async function connectWhatsappNumber({
 
   try {
     const { ownerId, session, whatsappSettings, originUrl } =
-      await resolveWhatsappConnectContext({ input, userId })
+      await resolveWhatsappConnectContext({ input, userId, platformOwnerId })
 
     const prepared = await prepareConnectInput({
       input,

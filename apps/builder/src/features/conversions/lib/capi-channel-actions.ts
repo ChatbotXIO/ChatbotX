@@ -9,7 +9,7 @@ import type { CapiOAuthChannel } from "@/features/meta-conversions/lib/capi-conn
 // The three channels' actions share one signature each; the Messenger action
 // type stands in as the contract (as the integration tabs already do).
 
-/** Messenger and Instagram connect through a Facebook redirect; WhatsApp uses a popup component instead. */
+/** Messenger and Instagram connect through a Facebook redirect action; WhatsApp through its own start route. */
 export const oauthConnectActions = {
   messenger: connectMessengerCapiAction,
   instagram: connectInstagramCapiAction,

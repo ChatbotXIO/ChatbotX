@@ -10,15 +10,10 @@ import { findOrFail, isDatabaseError } from "@chatbotx.io/database/client"
 import { userColumnsWithoutSecrets } from "@chatbotx.io/database/repositories/user-columns"
 import { userModel } from "@chatbotx.io/database/schema"
 import { FlowAuthoringException } from "@chatbotx.io/flow-config"
-import { SdkException } from "@chatbotx.io/sdk"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { headers } from "next/headers"
 import { getTranslations } from "next-intl/server"
-import {
-  createMiddleware,
-  createSafeActionClient,
-  DEFAULT_SERVER_ERROR_MESSAGE,
-} from "next-safe-action"
+import { createMiddleware, createSafeActionClient } from "next-safe-action"
 import { getAllWorkspaceMembers } from "@/features/workspace-members/queries"
 import { permissionRequiredException } from "@/lib/auth/permission-required-exception"
 import {
@@ -37,17 +32,14 @@ import {
   checkWorkspaceOwnerAccess,
   workspaceAccessDenialException,
 } from "@/lib/workspace/authorize-workspace-access"
+import { clientErrorMessage, isClientFacingError } from "./client-error-message"
 import { logger } from "./log"
 
 const SERVER_ERROR_STATUS_THRESHOLD = 500
 
 export const actionClient = createSafeActionClient({
   handleServerError(error) {
-    if (
-      error instanceof ChatbotXException ||
-      error instanceof FlowAuthoringException ||
-      error instanceof SdkException
-    ) {
+    if (isClientFacingError(error)) {
       // Expected client-facing 4xx (e.g. notFoundException, validationException)
       // — warn rather than error so alerting stays quiet, but still keep the
       // signal in the logs. A 5xx ChatbotXException still gets logged at error
@@ -62,16 +54,12 @@ export const actionClient = createSafeActionClient({
       } else {
         logger.warn({ err: error }, "Action rejected request")
       }
-      return error.message
-    }
-
-    if (isDatabaseError(error)) {
+    } else if (isDatabaseError(error)) {
       logger.error({ err: error }, "Database error in actionClient")
-      return DEFAULT_SERVER_ERROR_MESSAGE
+    } else {
+      logger.error({ err: error }, "Error in actionClient")
     }
-
-    logger.error({ err: error }, "Error in actionClient")
-    return DEFAULT_SERVER_ERROR_MESSAGE
+    return clientErrorMessage(error)
   },
 })
 

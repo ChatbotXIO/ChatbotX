@@ -75,10 +75,14 @@ export const InputMenu = ({
     channel.success &&
     Boolean(getChannelFlowPolicy(channel.data)?.channelPostShare)
   // The booking link travels in a URL button, not in the text: a channel that
-  // cannot send text with buttons would deliver the prompt without the link.
+  // cannot send text with buttons would deliver the prompt without the link,
+  // unless it declares that it writes such links into the text instead.
+  const channelPolicy = channel.success
+    ? getChannelFlowPolicy(channel.data)
+    : undefined
   const canSendBookingLink =
-    channel.success &&
-    getChannelFlowPolicy(channel.data)?.steps.sendText === stepSupport.full
+    channelPolicy?.steps.sendText === stepSupport.full ||
+    Boolean(channelPolicy?.linkButtonsInText)
 
   return (
     <>

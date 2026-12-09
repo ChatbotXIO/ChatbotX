@@ -190,8 +190,11 @@ export function ConnectStep({
             disabled={disabledReason !== null}
             isReconnect={reason === "reconnect"}
             label={reason === "reconnect" ? undefined : t("actions.connect")}
-            onChanged={onChanged}
             whatsapp={whatsapp}
+            whatsappReturnParams={{
+              destination: destination.destinationKey,
+              step: "connect",
+            }}
           />
         </ConnectOption>
         <ConnectOption

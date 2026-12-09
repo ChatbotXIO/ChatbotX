@@ -73,6 +73,9 @@ vi.mock("@chatbotx.io/channel-registry/thread-control", () => ({
   requestConversationThreadControl: vi.fn(),
   syncConversationThreadOwner: vi.fn(),
 }))
+vi.mock("@chatbotx.io/channel-registry/coexist/contact-resync", () => ({
+  resyncConversationMessages: vi.fn(),
+}))
 
 const findConversation = vi.fn()
 const listConversations = vi.fn()

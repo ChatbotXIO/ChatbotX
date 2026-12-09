@@ -100,6 +100,8 @@ export const connectSessionModel = pgTable(
       .$type<ConnectSessionOutcome[]>()
       .default(sql`'[]'::jsonb`)
       .notNull(),
+    // Client-safe provider-specific completion payload, never authorization material.
+    providerResult: jsonb().$type<unknown>(),
     errorCode: text().$type<ConnectSessionErrorCode>(),
     // `expiresAt` is an explicit deadline; `expireDue` transitions due rows to
     // `expired`.

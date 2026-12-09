@@ -6,11 +6,14 @@ import {
   type WhatsappOAuthRelayResult,
   whatsappCallbackOutcome,
 } from "@/features/integration-whatsapp/libs/embedded-signup"
+import { handleWhatsappSessionCallback } from "@/features/integration-whatsapp/libs/session-callback"
 import { defaultLocale, isLocale } from "@/i18n/config"
 import { logger } from "@/lib/log"
 import { sanitizeReferer } from "@/lib/oauth-referer"
 
 export const dynamic = "force-dynamic"
+
+const CONNECT_SESSION_STATE_PATTERN = /^\d+\.[A-Za-z0-9_-]+$/
 
 // Characters that could break out of an inline <script>: `<` (so `</script>`
 // can't close the tag) and the JS line terminators U+2028 / U+2029 (emitted raw
@@ -37,24 +40,27 @@ function escapeHtml(value: string): string {
   return value.replace(HTML_ESCAPE_RE, (c) => HTML_ESCAPES[c] ?? c)
 }
 
+// Remove this legacy popup relay after in-flight pre-session signups have expired.
 function relayHtml(params: {
   result: WhatsappOAuthRelayResult
   targetOrigin: string
   message: string
+  relayFailedMessage: string
 }): string {
   return `<!doctype html>
 <html lang="en">
   <head><meta charset="utf-8" /><title>WhatsApp</title></head>
   <body style="font-family: system-ui, sans-serif; padding: 24px; text-align: center;">
-    <p>${escapeHtml(params.message)}</p>
+    <p id="message">${escapeHtml(params.message)}</p>
     <script>
       (function () {
         try {
-          if (window.opener) {
-            window.opener.postMessage(${safeJson(params.result)}, ${safeJson(params.targetOrigin)});
-          }
-        } catch (e) {}
-        window.setTimeout(function () { window.close(); }, 300);
+          if (!window.opener) throw new Error("Missing opener");
+          window.opener.postMessage(${safeJson(params.result)}, ${safeJson(params.targetOrigin)});
+          window.setTimeout(function () { window.close(); }, 300);
+        } catch (e) {
+          document.getElementById("message").textContent = ${safeJson(params.relayFailedMessage)};
+        }
       })();
     </script>
   </body>
@@ -74,19 +80,21 @@ const RELAY_RESPONSE_HEADERS = {
 } as const
 
 /**
- * Broker callback for WhatsApp embedded signup. Facebook redirects the OAuth
- * `code` here (the only Meta-registered `redirect_uri`). This route runs on the
- * broker host, relays the `code` back to the originating reseller tab via
- * `window.opener.postMessage` — targeting the reseller origin carried in `state`
- * and validated against origins we control — then closes the popup. The reseller
- * tab, where the session cookie lives, exchanges the code and finishes the
- * connect. No DB access, no token exchange happens here.
+ * Facebook redirects the OAuth code to this registered callback. Session state
+ * uses the server-side WhatsApp completion; legacy JSON state uses the temporary
+ * popup relay for dialogs started before deployment.
  */
 export async function GET(req: NextRequest): Promise<Response> {
   const url = new URL(getPublicUrlFromRequest(req))
+  const rawState = url.searchParams.get("state") ?? ""
+  if (CONNECT_SESSION_STATE_PATTERN.test(rawState)) {
+    return await handleWhatsappSessionCallback(url, rawState)
+  }
+
+  // Legacy popup relay: remove after in-flight pre-deploy dialogs have expired.
   const code = url.searchParams.get("code")
   const error = url.searchParams.get("error")
-  const state = decodeOAuthState(url.searchParams.get("state") ?? "")
+  const state = decodeOAuthState(rawState)
 
   if (!state) {
     logger.warn("[wa-oauth-callback] missing or invalid state")
@@ -117,6 +125,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       result,
       targetOrigin,
       message: t(messageKey),
+      relayFailedMessage: t("embeddedSignupRelayFailed"),
     }),
     { headers: RELAY_RESPONSE_HEADERS },
   )

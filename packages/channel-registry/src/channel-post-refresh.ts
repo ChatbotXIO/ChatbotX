@@ -12,8 +12,8 @@ import {
   isTerminalAuthFailure,
 } from "@chatbotx.io/sdk"
 import {
-  isPostManagementChannel,
-  type PostManagementChannel,
+  isPostSyncChannel,
+  type PostSyncChannel,
 } from "@chatbotx.io/utils/channel"
 import type { ChannelPostRefreshOutcome } from "@chatbotx.io/utils/channel-post"
 import { resolveIntegrationContextFromContactInbox } from "./registry"
@@ -25,15 +25,16 @@ const logger = getChildLogger("channel-post-refresh")
  * the channel's comment events report as the account, stored on `ChannelPost`
  * as `sourceAccountId`.
  */
-const SOURCE_ACCOUNT_COLUMN: Record<PostManagementChannel, string> = {
+const SOURCE_ACCOUNT_COLUMN: Record<PostSyncChannel, string> = {
   instagram: "igId",
   messenger: "pageId",
   threads: "threadsUserId",
   tiktok: "openId",
+  zalo: "oaId",
 }
 
 const readSourceAccountId = (
-  channel: PostManagementChannel,
+  channel: PostSyncChannel,
   integrationRow: Record<string, unknown>,
 ): string => {
   const value = integrationRow[SOURCE_ACCOUNT_COLUMN[channel]]
@@ -57,7 +58,7 @@ export async function resolvePostIntegration(input: {
   inboxId: string
   workspaceId: string
 }) {
-  if (!isPostManagementChannel(input.channel)) {
+  if (!isPostSyncChannel(input.channel)) {
     throw new ChannelError(
       `Channel ${input.channel} has no post list`,
       ChannelErrorCategory.PAYLOAD_INVALID,

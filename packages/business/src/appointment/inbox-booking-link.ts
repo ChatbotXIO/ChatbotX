@@ -7,6 +7,7 @@ import {
   APPOINTMENT_INBOX_LINK_TTL_MS,
   signAppointmentWebviewTokenWithExpiry,
 } from "@chatbotx.io/encryption"
+import { getChannelFlowPolicy } from "@chatbotx.io/flow-config"
 import type { MessageButtonTemplate } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import type { SendFrom } from "@chatbotx.io/utils/send-from"
@@ -90,6 +91,32 @@ export async function createInboxBookingLink(
   }
 }
 
+/**
+ * What the booking message sends on the contact's channel. Most channels get
+ * the short prompt with the link in a URL button. A channel without URL
+ * buttons that declares `linkButtonsInText` (Zalo personal) gets the prompt
+ * and the link as text instead, so the contact still has something to tap.
+ */
+const buildBookingMessageInput = (props: {
+  channel: string
+  content: { text: string; button: MessageButtonTemplate }
+  url: string
+}) => {
+  if (getChannelFlowPolicy(props.channel)?.linkButtonsInText) {
+    return { text: `${props.content.text}\n${props.url}` }
+  }
+  return {
+    text: props.content.text,
+    // Persisted on the row (inbox bubble, Messenger button template) and
+    // passed to the channel send, as a flow button message does.
+    contentAttributes: {
+      type: "template",
+      payload: { templateType: "button", buttons: [props.content.button] },
+    },
+    quickReplies: [props.content.button],
+  }
+}
+
 export async function sendInboxBookingLink(
   input: CreateInboxBookingLinkInput & {
     conversation: ConversationModel
@@ -107,16 +134,13 @@ export async function sendInboxBookingLink(
       conversation: input.conversation,
       contactInbox: input.contactInbox,
       input: {
-        text: link.content.text,
+        ...buildBookingMessageInput({
+          channel: input.contactInbox.channel,
+          content: link.content,
+          url: link.url,
+        }),
         inboxId: input.contactInbox.inboxId,
         bypassThreadControlLock: input.bypassThreadControlLock,
-        // Persisted on the row (inbox bubble, Messenger button template) and
-        // passed to the channel send, as a flow button message does.
-        contentAttributes: {
-          type: "template",
-          payload: { templateType: "button", buttons: [link.content.button] },
-        },
-        quickReplies: [link.content.button],
       },
       user: input.user,
       sendFrom: input.sendFrom,

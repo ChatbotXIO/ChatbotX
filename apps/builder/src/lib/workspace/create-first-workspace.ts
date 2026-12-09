@@ -109,6 +109,22 @@ async function callEnsureWorkspace(
 }
 
 /**
+ * `createFirstWorkspace` without its redirect: a plan-limit failure keeps
+ * propagating as its `ChatbotXException`, for a caller (the WhatsApp start
+ * route) that returns it to its own page.
+ */
+export async function ensureConnectWorkspace(
+  userId: string,
+  tx?: DatabaseClient,
+  quotaConsumption?: WorkspaceQuotaConsumption,
+): Promise<WorkspaceModel> {
+  return await callEnsureWorkspace(userId, "ensureConnectTargetForOwner", {
+    tx,
+    quotaConsumption,
+  })
+}
+
+/**
  * Same as `createFirstWorkspace` but for callers that cannot redirect (the
  * `/` page): any known create failure (workspace limit, trial expired, MAC
  * limit) yields `null` instead. Unknown errors keep propagating.
@@ -155,10 +171,7 @@ export async function createFirstWorkspace(
   quotaConsumption?: WorkspaceQuotaConsumption,
 ) {
   try {
-    return await callEnsureWorkspace(userId, "ensureConnectTargetForOwner", {
-      tx,
-      quotaConsumption,
-    })
+    return await ensureConnectWorkspace(userId, tx, quotaConsumption)
   } catch (error) {
     const errorPath = createChannelErrorPathFor(error)
     if (!errorPath) {

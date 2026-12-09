@@ -188,6 +188,43 @@ describe("sendInboxBookingLink", () => {
     expect(result.message).toEqual({ id: "message-1" })
   })
 
+  test("writes the link into the text on a channel without URL buttons (Zalo personal)", async () => {
+    const zaloPersonalInbox = {
+      ...(contactInbox as object),
+      channel: "zaloPersonal",
+    } as never
+    const result = await sendInboxBookingLink({
+      ...baseInput,
+      contactInbox: zaloPersonalInbox,
+      user: { id: "user-1" },
+    })
+
+    expect(mocks.createOutgoing).toHaveBeenCalledWith({
+      conversation,
+      contactInbox: zaloPersonalInbox,
+      input: {
+        text: `Choose an appointment time\n${result.url}`,
+        inboxId: "1234567890123456784",
+        bypassThreadControlLock: undefined,
+      },
+      user: { id: "user-1" },
+    })
+    const input = mocks.createOutgoing.mock.calls[0]?.[0].input
+    expect(input).not.toHaveProperty("quickReplies")
+    expect(input).not.toHaveProperty("contentAttributes")
+  })
+
+  test("keeps the URL button on Zalo OA, which renders it", async () => {
+    await sendInboxBookingLink({
+      ...baseInput,
+      contactInbox: { ...(contactInbox as object), channel: "zalo" } as never,
+    })
+
+    const input = mocks.createOutgoing.mock.calls[0]?.[0].input
+    expect(input.text).toBe("Choose an appointment time")
+    expect(input.quickReplies).toHaveLength(1)
+  })
+
   test("sends even for a long white-label domain, since the URL rides in the button", async () => {
     await sendInboxBookingLink({
       ...baseInput,

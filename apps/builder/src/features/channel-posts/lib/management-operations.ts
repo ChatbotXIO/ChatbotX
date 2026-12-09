@@ -13,6 +13,10 @@ import {
   workspaceService,
 } from "@chatbotx.io/business"
 import { refreshChannelPostNow } from "@chatbotx.io/channel-registry/channel-post-refresh"
+import {
+  isPostManagementChannel,
+  POST_MANAGEMENT_CHANNELS,
+} from "@chatbotx.io/utils/channel"
 import { resolveLocale } from "@chatbotx.io/utils/ui-locale"
 import type { z } from "zod"
 import { assertWorkspaceNotBlocked } from "@/lib/workspace-quota"
@@ -100,6 +104,24 @@ const prepareExportOptions = async (input: {
 }
 
 /**
+ * The channels a post list covers. The Posts list keeps to the Posts menu
+ * channels: the sync also reads posts of channels it does not list (Zalo OA
+ * articles, read only so an agent can send one). A list of what can be sent
+ * covers every channel. An empty result means nothing can match.
+ */
+const listChannels = (
+  requested: string[] | undefined,
+  shareableOnly: boolean | undefined,
+): string[] | undefined => {
+  if (shareableOnly) {
+    return requested
+  }
+  return requested?.length
+    ? requested.filter(isPostManagementChannel)
+    : [...POST_MANAGEMENT_CHANNELS]
+}
+
+/**
  * The management operations the public API and the page's session procedures
  * share: both parse their own request shape and call these, so a rule changes
  * in one place.
@@ -138,10 +160,15 @@ export const channelPostManagementOperations = {
   list: async (workspaceId: string, input: ListInput) => {
     const { cursor, hasComments, limit, shareableOnly, sort, ...filters } =
       input
+    const channels = listChannels(filters.channels, shareableOnly)
+    if (channels?.length === 0) {
+      return { items: [] }
+    }
     return await channelPostManagementService.list({
       cursor,
       filters: {
         ...filters,
+        channels,
         // Only posts with comments are listed by default; a list of what can be
         // sent is about every post.
         hasComments: hasComments ?? !shareableOnly,

@@ -151,6 +151,7 @@ import {
   isInstagramViaFacebook,
   resolveIntegrationContextFromContactInbox,
 } from "../../services/integrations"
+import { scheduleAdConversationResync } from "./coexist/ad-conversation-resync"
 import { isCommentReply, processCommentAutomation } from "./comment-automation"
 import type { CommentAutomationChannelType } from "./comment-automation/channel-type"
 import { resolveLiveComment } from "./comment-automation/live-comment"
@@ -743,6 +744,15 @@ export const receiveMessage = async (
         contactId: contactInbox.contactId,
         message: newMessage,
         referral: parsedMessage.referral,
+      })
+    }
+
+    if (isNewMessage && incomingMessage.messageType !== "outgoing") {
+      await scheduleAdConversationResync({
+        workspaceId: inbox.workspaceId,
+        conversationId: conversation.id,
+        contactInbox,
+        referral: parsedMessage.referral ?? contactInbox.referral,
       })
     }
 

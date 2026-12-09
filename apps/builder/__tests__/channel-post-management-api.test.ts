@@ -217,7 +217,22 @@ describe("posts public API surface", () => {
   })
 })
 
+const MANAGED_CHANNELS = ["messenger", "instagram", "threads", "tiktok"]
+
 describe("GET /v1/channel-posts/management", () => {
+  test("never lists the posts of a channel the Posts menu does not list (Zalo OA)", async () => {
+    list.mockResolvedValue({ items: [] })
+
+    const result = await call("GET", "/v1/channel-posts/management", {
+      channels: ["zalo"],
+      limit: 30,
+      sort: "newest",
+    })
+
+    expect(list).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ items: [] })
+  })
+
   test("lists only posts with comments by default and scopes to the token's workspace", async () => {
     list.mockResolvedValue({ items: [] })
 
@@ -228,7 +243,8 @@ describe("GET /v1/channel-posts/management", () => {
 
     expect(list).toHaveBeenCalledWith({
       cursor: undefined,
-      filters: { hasComments: true },
+      // The Posts list keeps to the Posts menu channels.
+      filters: { channels: MANAGED_CHANNELS, hasComments: true },
       limit: 30,
       sort: "newest",
       workspaceId: "ws-1",
@@ -282,7 +298,10 @@ describe("GET /v1/channel-posts/management", () => {
       hasComments: true,
       shareable: [],
     })
-    expect(list.mock.calls[1]?.[0].filters).toEqual({ hasComments: true })
+    expect(list.mock.calls[1]?.[0].filters).toEqual({
+      channels: MANAGED_CHANNELS,
+      hasComments: true,
+    })
   })
 
   test("passes the filters through and honours hasComments=false", async () => {
@@ -507,7 +526,11 @@ describe("management comment switches", () => {
 
     expect(list).toHaveBeenCalledWith(
       expect.objectContaining({
-        filters: { hasComments: true, hideComments: true },
+        filters: {
+          channels: MANAGED_CHANNELS,
+          hasComments: true,
+          hideComments: true,
+        },
       }),
     )
   })
@@ -728,7 +751,11 @@ describe("author filter and author list", () => {
 
     expect(list).toHaveBeenCalledWith(
       expect.objectContaining({
-        filters: { authorIds: ["a1", "a2"], hasComments: true },
+        filters: {
+          authorIds: ["a1", "a2"],
+          channels: MANAGED_CHANNELS,
+          hasComments: true,
+        },
       }),
     )
   })

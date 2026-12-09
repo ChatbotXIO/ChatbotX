@@ -317,6 +317,22 @@ export const isContactScanChannel = (
   (CONTACT_SCAN_CHANNELS as readonly string[]).includes(channel)
 
 /**
+ * Channels whose conversation thread the inbox can read back from the provider
+ * ("sync messages", and the automatic read-back of an ad's own replies).
+ * Subset of `channelTypes`.
+ */
+export const messageResyncChannels = z.enum(["messenger", "instagram"])
+
+export type MessageResyncChannel = z.infer<typeof messageResyncChannels>
+
+/** Whether a channel string is one the inbox can read back. */
+export const isMessageResyncChannel = (
+  channel: string | null | undefined,
+): channel is MessageResyncChannel =>
+  channel != null &&
+  (messageResyncChannels.options as readonly string[]).includes(channel)
+
+/**
  * Channels whose own posts the Posts menu lists. Subset of `channelTypes`:
  * Instagram covers both its login flavours, which collapse to one channel.
  */
@@ -336,6 +352,26 @@ export const isPostManagementChannel = (
 ): channel is PostManagementChannel =>
   channel != null &&
   (POST_MANAGEMENT_CHANNELS as readonly string[]).includes(channel)
+
+/**
+ * Channels whose own posts the background sync reads into `ChannelPost`: the
+ * Posts menu channels, plus channels whose posts are only read so an agent can
+ * send one to a contact (`channelPostShare`), such as Zalo OA articles. The
+ * extra ones have no comments and are not listed by the Posts menu.
+ */
+export const postSyncChannels = z.enum([
+  ...postManagementChannels.options,
+  "zalo",
+])
+
+export type PostSyncChannel = z.infer<typeof postSyncChannels>
+
+export const POST_SYNC_CHANNELS = postSyncChannels.options
+
+export const isPostSyncChannel = (
+  channel: string | null | undefined,
+): channel is PostSyncChannel =>
+  channel != null && (POST_SYNC_CHANNELS as readonly string[]).includes(channel)
 
 /**
  * Where a channel's comment count comes from. `platform`: the channel's API

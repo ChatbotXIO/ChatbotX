@@ -129,6 +129,21 @@ vi.mock("@chatbotx.io/integration-messenger/apis/usage", () => ({
   concurrencyForUsage: mockConcurrencyForUsage,
 }))
 
+// `importMessengerConversation` (now in `@chatbotx.io/channel-registry/coexist/`)
+// reaches the message writer at its business home.
+vi.mock("@chatbotx.io/business/coexist/historical-message-import", () => ({
+  bulkImportMessages: mockBulkImportMessages,
+  maxNumericId: (a: string | null, b: string | null): string | null => {
+    if (a === null) {
+      return b
+    }
+    if (b === null) {
+      return a
+    }
+    return BigInt(a) < BigInt(b) ? b : a
+  },
+}))
+
 vi.mock("../src/integration/handlers/coexist/bulk-historical-import", () => ({
   bulkImportHistorical: mockBulkImportHistorical,
   bulkImportMessages: mockBulkImportMessages,

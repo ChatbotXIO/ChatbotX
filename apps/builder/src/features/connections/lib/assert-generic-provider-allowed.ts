@@ -51,6 +51,26 @@ export const assertConnectionProviderAllowed = async (input: {
   assertGenericProviderAllowed(connection.provider)
 }
 
+/**
+ * Providers whose connect sessions belong to their own same-tab flow, not to
+ * the generic connections API. The generic API reports them as missing.
+ *
+ * - `whatsapp`: Embedded Signup completes on the server and stores a result
+ *   only its own return pages read.
+ */
+const DEDICATED_SESSION_PROVIDERS: ReadonlySet<IntegrationType> = new Set([
+  "whatsapp",
+] satisfies IntegrationType[])
+
+/** Throws a 404 when the session belongs to a provider's dedicated connect flow. */
+export const assertGenericSessionVisible = (session: {
+  provider: IntegrationType
+}): void => {
+  if (DEDICATED_SESSION_PROVIDERS.has(session.provider)) {
+    throw notFoundException("Connect session not found")
+  }
+}
+
 /** Resolves the connect session (workspace-scoped, 404 if missing) and applies the guard to its provider. */
 export const assertSessionProviderAllowed = async (input: {
   sessionId: string
@@ -63,5 +83,6 @@ export const assertSessionProviderAllowed = async (input: {
   if (!session) {
     throw notFoundException("Connect session not found")
   }
+  assertGenericSessionVisible(session)
   assertGenericProviderAllowed(session.provider)
 }

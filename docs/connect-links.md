@@ -203,13 +203,15 @@ then. Workspace deletion cascades (`ConnectLink.workspaceId` is indexed).
 | Messenger | OAuth, Page picker | session reconnect | Page id |
 | Threads | OAuth, one account | session reconnect | Threads user id |
 | Zalo | OAuth, one account | session reconnect | OA id |
-| WhatsApp | Embedded signup (not `ConnectSession`) | — | phone number id |
+| WhatsApp | Embedded signup via `ConnectSession` (builder only) | builder session reconnect | phone number id |
 
 Credential-only integrations are outside this flow. Facebook Ads rides
 Messenger's callback and is refused.
 
-**WhatsApp** uses Meta's embedded signup and its own `WhatsappSignupSession`,
-not `ConnectSession`. A link for it is **not implemented yet**; see "Open items".
+**WhatsApp** uses `ConnectSession` for the builder connect, reconnect and CAPI
+transport, and its own `WhatsappSignupSession` for number selection. It is not
+a generic registry provider, and a connect link is **not implemented yet**;
+see [WhatsApp connect](whatsapp-connect.md) and "Open items".
 
 ## Product assumptions (agree before quoting an agency)
 
@@ -241,7 +243,7 @@ Not verifiable in CI; track each as "unverified" until done:
 
 ## Open items
 
-- WhatsApp connect link (embedded signup popup + public signup-session flow).
+- WhatsApp connect link (public signup-session flow).
 - Real-account acceptance above.
 - Agency billing/branding decisions above.
 

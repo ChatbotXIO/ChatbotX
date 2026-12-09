@@ -105,9 +105,7 @@ vi.mock("../webhook-url", () => ({
 // must be loaded with `await import()` after they register, or it would pick
 // up the real, unmocked dependencies.
 // ---------------------------------------------------------------------------
-const { persistReconnectAuthAndResubscribe } = await import(
-  "../reconnect.action"
-)
+const { persistReconnectAuthAndResubscribe } = await import("../reconnect-core")
 
 const WORKSPACE_ID = "100"
 const INTEGRATION_ID = "200"

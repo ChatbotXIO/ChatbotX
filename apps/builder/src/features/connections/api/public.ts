@@ -20,7 +20,10 @@ import {
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { publicListResponse, withPublicPaging } from "@/lib/public-api/list"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
-import { assertGenericProviderAllowed } from "../lib/assert-generic-provider-allowed"
+import {
+  assertGenericProviderAllowed,
+  assertGenericSessionVisible,
+} from "../lib/assert-generic-provider-allowed"
 import { startConnect, startReconnect } from "../lib/connect-flow"
 import { toConnectSessionResource } from "../lib/connect-session-resource"
 import {
@@ -99,6 +102,7 @@ const loadScopedSession = async (
   if (!session) {
     throw notFoundException("Connect session not found")
   }
+  assertGenericSessionVisible(session)
   assertTokenScopeForProvider(context.apiToken.scopes, session.provider)
   return session
 }

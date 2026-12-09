@@ -113,13 +113,14 @@ describe("channel policy contract for sendChannelPost", () => {
     }
   })
 
-  test("only instagram (native) and messenger (text link) declare it in v1", () => {
+  test("instagram (native), messenger and zalo OA (text link) declare it", () => {
     const declared = Object.entries(CHANNEL_FLOW_POLICIES)
       .filter(([, policy]) => policy.channelPostShare)
       .map(([channel, policy]) => [channel, policy.channelPostShare?.mode])
     expect(declared).toEqual([
       ["instagram", "nativeMedia"],
       ["messenger", "textLink"],
+      ["zalo", "textLink"],
     ])
   })
 

@@ -7,6 +7,7 @@ import {
   type ConnectSessionActor,
   connectSessionService,
 } from "@chatbotx.io/business/connect-session"
+import { withFirstConnectWorkspace } from "@chatbotx.io/business/connect-session/first-workspace"
 import {
   authExpiresAtOf,
   type ConnectionQuotaConsumption,
@@ -31,11 +32,7 @@ import {
   notFoundException,
   toPublicErrorMessage,
 } from "@chatbotx.io/business/errors"
-import { dispatchStagedInstalls } from "@chatbotx.io/business/template-install-dispatch"
-import {
-  compensateWorkspaceQuotaConsumption,
-  type WorkspaceQuotaConsumption,
-} from "@chatbotx.io/business/workspace"
+import type { WorkspaceQuotaConsumption } from "@chatbotx.io/business/workspace"
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import type {
   ConnectSessionPurpose,
@@ -188,29 +185,17 @@ export const startSession = async (
 
   let session: ConnectSessionModel
   if (input.createWorkspace) {
-    const { createWorkspace } = input
-    // The `workspaces` seat is consumed outside SQL; a rollback below (session
-    // cap, ownership check, DB error) must hand it back from this catch.
-    const workspaceQuotaConsumption: WorkspaceQuotaConsumption = {
-      consumed: false,
-    }
-    try {
-      session = await db.transaction(async (tx) => {
-        const workspace = await createWorkspace(tx, workspaceQuotaConsumption)
+    session = await withFirstConnectWorkspace(
+      input.createWorkspace,
+      async (workspace, tx) => {
         await verifyTargetOwnership(workspace.id)
         const created = await connectSessionService.create(
           buildSessionInsertInput(workspace.id),
           tx,
         )
         return created.session
-      })
-    } catch (err) {
-      await compensateWorkspaceQuotaConsumption(workspaceQuotaConsumption)
-      throw err
-    }
-    // `createWorkspace` may hand back an existing workspace; dispatching then
-    // is one empty read, and it re-sends an install a crash left pending.
-    await dispatchStagedInstalls(session.workspaceId)
+      },
+    )
   } else {
     await verifyTargetOwnership(input.workspaceId)
     const created = await connectSessionService.create(

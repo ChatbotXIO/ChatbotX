@@ -885,3 +885,20 @@ describe("public connections API rejects the dedicated-only googleAds provider",
     expect(mocks.cancelSession).not.toHaveBeenCalled()
   })
 })
+
+test.each([
+  "GET",
+  "DELETE",
+])("%s hides dedicated WhatsApp sessions", async (method) => {
+  mocks.findSessionByIdForWorkspace.mockResolvedValueOnce({
+    id: "session-1",
+    provider: "whatsapp",
+  })
+  await expect(
+    findProcedure(method, "/v1/connect-sessions/{id}").handler?.({
+      context,
+      input: { id: "session-1" },
+    }),
+  ).rejects.toMatchObject({ code: "notFound" })
+  expect(mocks.cancelSession).not.toHaveBeenCalled()
+})

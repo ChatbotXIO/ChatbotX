@@ -20,12 +20,16 @@ const friendRequestMessage = z
     "Greeting sent with the friend request (required by Zalo). Variables like {{first_name}} are filled in.",
   )
 
+/** A Find/Add ZaloUser message; the channel splits longer text anyway. */
+export const ZALO_FIND_USER_MESSAGE_MAX = 2000
+
 /**
  * Find/Add ZaloUser: looks a phone number up on Zalo with a personal Zalo
  * account. Success = a Zalo user owns the number; error = none does, or Zalo
  * refused the lookup. Optionally befriends the user, creates them as a
- * contact of the account's inbox, and saves their Zalo id / name / avatar to
- * custom fields of the contact running the flow.
+ * contact of the account's inbox, sends them a text message from the account
+ * (which also creates the contact), and saves their Zalo id / name / avatar
+ * to custom fields of the contact running the flow.
  */
 export const zaloPersonalFindUserStepSchema = baseStepSchema
   .extend({
@@ -52,7 +56,22 @@ export const zaloPersonalFindUserStepSchema = baseStepSchema
     createContact: z
       .boolean()
       .describe(
-        "Create the found user as a contact of the Zalo personal inbox (no message is sent).",
+        "Create the found user as a contact of the Zalo personal inbox (no message is sent; see `sendMessage`).",
+      ),
+    // Defaults keep steps saved before these fields existed valid.
+    sendMessage: z
+      .boolean()
+      .default(false)
+      .describe(
+        "Send `message` to the found user from the Zalo personal account. Creates the user as a contact of the account's inbox first, as `createContact` does; the message shows in that contact's conversation.",
+      ),
+    message: z
+      .string()
+      .trim()
+      .max(ZALO_FIND_USER_MESSAGE_MAX)
+      .default("")
+      .describe(
+        "Text sent when `sendMessage` is true. Variables like {{first_name}} are filled in from the contact running the flow.",
       ),
     zaloUserIdFieldId: zodBigintAsString()
       .nullable()
@@ -69,6 +88,10 @@ export const zaloPersonalFindUserStepSchema = baseStepSchema
     message: "A friend request needs a message",
     path: ["friendRequestMessage"],
   })
+  .refine((step) => !step.sendMessage || step.message.length > 0, {
+    message: "Enter the message to send",
+    path: ["message"],
+  })
 
 export type ZaloPersonalFindUserStepSchema = z.infer<
   typeof zaloPersonalFindUserStepSchema
@@ -83,6 +106,8 @@ export const zaloPersonalFindUserStepDefaultFn =
     addFriend: false,
     friendRequestMessage: "",
     createContact: false,
+    sendMessage: false,
+    message: "",
     zaloUserIdFieldId: null,
     zaloNameFieldId: null,
     zaloAvatarFieldId: null,

@@ -5,10 +5,12 @@ const mocks = vi.hoisted(() => ({
   bulkImportMessages: vi.fn(),
 }))
 
-vi.mock("../src/integration/handlers/coexist/messenger-helpers", () => ({
+// The importer moved to `@chatbotx.io/channel-registry/coexist/`; mock the
+// modules it imports at their new homes.
+vi.mock("@chatbotx.io/channel-registry/coexist/messenger-helpers", () => ({
   fetchConvMessages: mocks.fetchConvMessages,
 }))
-vi.mock("../src/integration/handlers/coexist/bulk-historical-import", () => ({
+vi.mock("@chatbotx.io/business/coexist/historical-message-import", () => ({
   bulkImportMessages: mocks.bulkImportMessages,
   maxNumericId: (a: string | null, b: string | null) => {
     if (a === null || b === null) {

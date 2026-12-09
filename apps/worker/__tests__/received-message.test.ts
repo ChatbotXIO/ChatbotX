@@ -747,6 +747,11 @@ vi.mock("../src/integration/handlers/leaderboard-sources", () => ({
   awardReactionLeaderboard: mockAwardReactionLeaderboard,
 }))
 
+const mockScheduleAdConversationResync = vi.fn().mockResolvedValue(undefined)
+vi.mock("../src/integration/handlers/coexist/ad-conversation-resync", () => ({
+  scheduleAdConversationResync: mockScheduleAdConversationResync,
+}))
+
 const mockRunAsMissedCommentReplay = vi.fn((callback: () => Promise<unknown>) =>
   callback(),
 )
@@ -991,6 +996,28 @@ describe("receiveMessage — message repository branch", () => {
       }),
       referral,
     })
+  })
+
+  test("a NEW inbound message hands its referral to the ad thread read-back", async () => {
+    const referral = { source: "ADS", adId: "ad-1" }
+    mockRunChannelHandler.mockResolvedValue({
+      message: { ...baseIncomingMessage, attachments: [] },
+      contact: { sourceId: "psid-123", firstName: "Test" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: null,
+      referral,
+    })
+
+    await receiveMessage(baseProps)
+
+    expect(mockScheduleAdConversationResync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: fakeInbox.workspaceId,
+        contactInbox: expect.objectContaining({ contactId: "contact-1" }),
+        referral,
+      }),
+    )
   })
 
   describe("ads conversion contactReplied occurrence", () => {

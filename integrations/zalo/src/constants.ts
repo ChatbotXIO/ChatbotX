@@ -6,6 +6,9 @@ export const TOKEN_EXPIRED_CODE = -1001
 export const ZALO_OAUTH_BASE_URL = "https://oauth.zaloapp.com"
 export const ZALO_API_BASE_URL = "https://openapi.zalo.me"
 
+/** Most articles one `article/getslice` call returns. */
+export const ZALO_ARTICLE_PAGE_MAX = 10
+
 // API Endpoints
 export const ZALO_API_ENDPOINTS = {
   AUTH: {
@@ -23,5 +26,9 @@ export const ZALO_API_ENDPOINTS = {
     RM_FOLLOWER_FROM_TAG: "v2.0/oa/tag/rmfollowerfromtag",
     LIST_TAGS: "v2.0/oa/tag/gettagsofoa",
     RM_TAG: "v2.0/oa/tag/rmtag",
+  },
+  ARTICLE: {
+    LIST: "v2.0/article/getslice",
+    DETAIL: "v2.0/article/getdetail",
   },
 } as const

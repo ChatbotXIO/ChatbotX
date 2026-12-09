@@ -1,0 +1,2 @@
+ALTER TABLE "ConnectSession" ADD COLUMN "providerResult" jsonb;--> statement-breakpoint
+ALTER TABLE "ConnectSession" DROP CONSTRAINT "ConnectSession_purpose_check", ADD CONSTRAINT "ConnectSession_purpose_check" CHECK ("purpose" IN ('connect', 'reconnect', 'capi', 'whatsapp_reconnect', 'facebook_ads', 'messaging_ads', 'lead_ads', 'meta_catalog'));

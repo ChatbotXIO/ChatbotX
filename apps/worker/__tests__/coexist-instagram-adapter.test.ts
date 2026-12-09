@@ -171,6 +171,23 @@ describe("instagramCoexistAdapter", () => {
       { skipPhone: true, skipEmail: false },
     )
   })
+
+  it("never reads the account's own replies for the contact's details", () => {
+    const enrichment = instagramCoexistAdapter.discoverContactEnrichment({
+      context,
+      messages: [
+        {
+          sourceId: "msg-1",
+          messageType: "outgoing",
+          contentType: "text",
+          text: "Hotline 0901 234 567",
+        },
+      ],
+    })
+
+    expect(enrichment).toEqual({})
+    expect(mockExtractContactInfo).not.toHaveBeenCalled()
+  })
 })
 
 describe("instagramCoexistAdapter with Meta Unified Login", () => {

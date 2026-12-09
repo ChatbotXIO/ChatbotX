@@ -1,4 +1,4 @@
-import { postManagementChannels } from "@chatbotx.io/utils/channel"
+import { postSyncChannels } from "@chatbotx.io/utils/channel"
 import { alias } from "drizzle-orm/pg-core"
 import {
   type AnyColumn,
@@ -28,6 +28,7 @@ import {
   integrationMessengerModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationZaloModel,
 } from "../../schema"
 
 /** The marker of a row parked because its inbox cannot sync (`notConnected`). */
@@ -59,10 +60,11 @@ const integrationExists = (
     sql`(${cols.channel} = ${channel} AND EXISTS (SELECT 1 FROM ${model} WHERE ${model.inboxId} = ${cols.inboxId} AND ${model.workspaceId} = ${cols.workspaceId}${extra ? sql` AND ${extra(model.updatedAt)}` : sql``}))`
   return sql`(${sql.join(
     [
-      exists(postManagementChannels.enum.messenger, integrationMessengerModel),
-      exists(postManagementChannels.enum.instagram, integrationInstagramModel),
-      exists(postManagementChannels.enum.threads, integrationThreadsModel),
-      exists(postManagementChannels.enum.tiktok, integrationTiktokModel),
+      exists(postSyncChannels.enum.messenger, integrationMessengerModel),
+      exists(postSyncChannels.enum.instagram, integrationInstagramModel),
+      exists(postSyncChannels.enum.threads, integrationThreadsModel),
+      exists(postSyncChannels.enum.tiktok, integrationTiktokModel),
+      exists(postSyncChannels.enum.zalo, integrationZaloModel),
     ],
     sql` OR `,
   )})`
@@ -77,10 +79,11 @@ const integrationIdOf = (cols: EligibilityColumns) => {
     sql`WHEN ${channel} THEN (SELECT ${model.id}::text FROM ${model} WHERE ${model.inboxId} = ${cols.inboxId} AND ${model.workspaceId} = ${cols.workspaceId} LIMIT 1)`
   return sql<string | null>`(CASE ${cols.channel} ${sql.join(
     [
-      idOf(postManagementChannels.enum.messenger, integrationMessengerModel),
-      idOf(postManagementChannels.enum.instagram, integrationInstagramModel),
-      idOf(postManagementChannels.enum.threads, integrationThreadsModel),
-      idOf(postManagementChannels.enum.tiktok, integrationTiktokModel),
+      idOf(postSyncChannels.enum.messenger, integrationMessengerModel),
+      idOf(postSyncChannels.enum.instagram, integrationInstagramModel),
+      idOf(postSyncChannels.enum.threads, integrationThreadsModel),
+      idOf(postSyncChannels.enum.tiktok, integrationTiktokModel),
+      idOf(postSyncChannels.enum.zalo, integrationZaloModel),
     ],
     sql` `,
   )} END)`

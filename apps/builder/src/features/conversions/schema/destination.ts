@@ -66,7 +66,7 @@ export type ListConversionDestinationsInput = Omit<
 /**
  * The browser step of a bulk connect (not a public operation: its OAuth redirect
  * is exempt). Each selection names its channel so the server refuses a mixed batch
- * itself; WhatsApp is not a channel here because its popup connects one number.
+ * itself; WhatsApp is not a channel here because its signup connects one number.
  */
 export const bulkCapiConnectRequest = z.object({
   selections: z

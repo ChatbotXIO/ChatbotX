@@ -44,7 +44,7 @@ const toIncomingAttachment = (
   ctx: Context<MessengerAuthValue>,
   attachment: Parameters<typeof getMessageAttachmentEntity>[0]["attachment"],
 ): Promise<IncomingAttachment | undefined> => {
-  const url = attachment.payload.url
+  const url = attachment.payload?.url
   const pending =
     url &&
     isDeferrableAttachmentType(attachment.type) &&
@@ -69,10 +69,31 @@ const getMessageAttachments = async (
     // Facebook can send the same sticker/attachment twice in one message's
     // attachments array (same payload.url repeated) — dedupe before
     // downloading, otherwise it gets uploaded and stored as two attachments.
+    // During Meta's sticker transition a sticker also arrives as an `image`
+    // attachment with the same sticker_id: keep only the `sticker` one.
+    const stickers = message.attachments.filter(
+      (attachment) => attachment.type === "sticker",
+    )
     const seenUrls = new Set<string>()
     const uniqueAttachments = message.attachments.filter((attachment) => {
-      const url = attachment.payload.url
-      if (!url || seenUrls.has(url)) {
+      const url = attachment.payload?.url
+      if (!url) {
+        return false
+      }
+      if (
+        attachment.type === "image" &&
+        stickers.some(
+          (sticker) =>
+            Boolean(sticker.payload?.url) &&
+            ((attachment.payload?.sticker_id != null &&
+              String(attachment.payload.sticker_id) ===
+                String(sticker.payload?.sticker_id)) ||
+              url === sticker.payload?.url),
+        )
+      ) {
+        return false
+      }
+      if (seenUrls.has(url)) {
         return false
       }
       seenUrls.add(url)
@@ -103,7 +124,7 @@ const getMessageLocation = (message: MessengerMessage) => {
   const location = message.attachments?.find(
     (attachment) => attachment.type === "location",
   )
-  const coordinates = location?.payload.coordinates
+  const coordinates = location?.payload?.coordinates
   const latitude = coordinates?.latitude ?? coordinates?.lat
   const longitude = coordinates?.longitude ?? coordinates?.long
   if (latitude == null || longitude == null) {
@@ -308,20 +329,34 @@ const getMessageEntity = async (
     sourceId,
   }
 
-  if (messaging.message) {
+  if (messaging.message?.mid) {
     const location = getMessageLocation(messaging.message)
+    const attachments = await getMessageAttachments(ctx, messaging.message)
+    // Meta may send an attachment with no payload ("For unsupported shares
+    // made by users to your Page a `fallback` with no payload might be sent").
+    // Keep the message and its text, and flag the content as unsupported.
+    const unsupported = messaging.message.attachments?.find(
+      (attachment) => attachment.type !== "template" && !attachment.payload,
+    )
+    const text = resolveMessageText(messaging.message, echo)
     message = {
       sourceId: messaging.message.mid,
       messageType:
         messaging.sender.id === ctx.auth.metadata.pageId
           ? messageTypes.enum.outgoing
           : messageTypes.enum.incoming,
-      text: resolveMessageText(messaging.message, echo),
+      text,
       contentType: location
         ? contentTypes.enum.location
         : contentTypes.enum.text,
-      contentAttributes: location ?? undefined,
-      attachments: await getMessageAttachments(ctx, messaging.message),
+      contentAttributes: unsupported
+        ? {
+            ...location,
+            type: "unsupported_content",
+            channelContentType: unsupported.type,
+          }
+        : (location ?? undefined),
+      attachments,
     }
     quickReplyAction = messaging.message.quick_reply?.payload ?? null
     buttonTitle = messaging.message.quick_reply?.title ?? null

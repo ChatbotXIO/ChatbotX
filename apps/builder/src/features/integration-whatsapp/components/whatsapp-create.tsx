@@ -1,6 +1,5 @@
 "use client"
 
-import type { WhatsappCredentialPublic } from "@chatbotx.io/database/partials"
 import { Alert, AlertTitle } from "@chatbotx.io/ui/components/ui/alert"
 import {
   Card,
@@ -20,6 +19,7 @@ import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { CoexistPopup } from "@/features/shared/coexist-popup"
 import { useConnectFormVisibility } from "../hooks/use-connect-form-visibility"
 import { useWhatsappConnectFanout } from "../hooks/use-whatsapp-connect-fanout"
+import type { InitialWhatsappConnectResult } from "../hooks/use-whatsapp-connect-form"
 import { useWhatsappConnectForm } from "../hooks/use-whatsapp-connect-form"
 import { useWhatsappConnectStages } from "../hooks/use-whatsapp-connect-stages"
 import { isCoexistOnboardingIntent } from "../libs/embedded-signup"
@@ -34,20 +34,12 @@ import { SdkConnectSection } from "./whatsapp-sdk-connect-section"
 
 type WhatsappCreateProps = {
   workspaceId?: string | null
-  settings: WhatsappCredentialPublic
-  /**
-   * Absolute callback URL registered with Meta for this credential — the
-   * broker callback for inherited/platform credentials, or the reseller's
-   * own custom domain callback for a tenant-owned one. Computed server-side
-   * (see `lib/provider-origin.ts`).
-   */
-  oauthCallbackUrl: string
+  initialConnectResult?: InitialWhatsappConnectResult
 }
 
 export default function WhatsappCreate({
   workspaceId,
-  settings,
-  oauthCallbackUrl,
+  initialConnectResult,
 }: WhatsappCreateProps) {
   const t = useTranslations()
   const router = useRouter()
@@ -61,14 +53,18 @@ export default function WhatsappCreate({
   })
 
   const {
-    action,
     form,
     handleSubmitWithAction,
     phoneSelection,
-    sessionErrored,
     directCoexist,
     resolveDirectCoexist,
-  } = useWhatsappConnectForm({ workspaceId, stages })
+    isConnected,
+  } = useWhatsappConnectForm({
+    workspaceId,
+    stages,
+    initialConnectResult,
+    onConnected: invalidateInboxes,
+  })
 
   const {
     flow,
@@ -128,12 +124,10 @@ export default function WhatsappCreate({
 
     return (
       <SdkConnectSection
-        hasFailed={action.hasErrored || sessionErrored}
-        oauthCallbackUrl={oauthCallbackUrl}
-        onAutoSubmit={handleSubmitWithAction}
-        settings={settings}
+        isConnected={isConnected}
         visibility={visibility}
         watchManualConnect={watchManualConnect}
+        workspaceId={workspaceId}
       />
     )
   }
