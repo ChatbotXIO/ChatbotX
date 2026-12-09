@@ -5260,6 +5260,8 @@
       "accessDenied": "Die Anmeldung wurde abgebrochen.",
       "signUpDisabled": "Dieses Konto existiert noch nicht und die Registrierung ist deaktiviert. Bitte einen Administrator, es für dich zu erstellen.",
       "invalidInvitation": "Diese Einladung ist ungültig oder abgelaufen.",
+      "noDefaultPlan": "Dieser Host nimmt noch keine Registrierungen an. Bitte wende dich an den Administrator.",
+      "subAccountsLimitReached": "Dieser Host hat sein Kontolimit erreicht. Bitte wende dich an den Administrator.",
       "generic": "Anmeldung fehlgeschlagen. Bitte versuche es erneut."
     }
   },

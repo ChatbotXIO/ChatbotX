@@ -141,7 +141,7 @@ describe("signup lockdown", () => {
     vi.resetModules()
     betterAuthMock.mockClear()
     findActiveByCodeMock.mockReset()
-    tryConsumeMock.mockReset().mockResolvedValue({ ok: true, ownerId: "o" })
+    tryConsumeMock.mockReset().mockResolvedValue({ ok: true })
     isPlanReadyMock.mockReset().mockResolvedValue(true)
     assertOwnerEmailMock.mockReset().mockResolvedValue(undefined)
     vi.stubEnv("SKIP_ENV_CHECK", "true")

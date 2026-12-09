@@ -5260,6 +5260,8 @@
       "accessDenied": "L'accesso è stato annullato.",
       "signUpDisabled": "Questo account non esiste ancora e la registrazione è disabilitata. Chiedi a un amministratore di crearlo per te.",
       "invalidInvitation": "Questo invito non è valido o è scaduto.",
+      "noDefaultPlan": "Questo host non accetta ancora registrazioni. Contatta l'amministratore.",
+      "subAccountsLimitReached": "Questo host ha raggiunto il limite di account. Contatta l'amministratore.",
       "generic": "Accesso non riuscito. Riprova."
     }
   },

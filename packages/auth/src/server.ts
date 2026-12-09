@@ -553,7 +553,8 @@ function buildDatabaseHooks({
           }
         }
         // Last gate: reserve the slot only once every other check passed. A
-        // failure after this point (e.g. the insert) has no better-auth hook;
+        // failure after this point (a failed insert, or an OAuth account hook that
+        // throws and rolls the user insert back) has no compensating hook here;
         // the scheduled `syncUserQuota` → `reconcileOwnerPoolUsage` recounts and
         // self-heals the counter.
         await consumeSubAccountSlot()

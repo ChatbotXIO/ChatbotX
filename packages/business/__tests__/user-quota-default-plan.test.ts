@@ -247,3 +247,24 @@ describe("userQuotaService default-plan overlay off cloud", () => {
     expect(storeGet).not.toHaveBeenCalledWith(DEFAULT_PLAN_ENTITLEMENT_KEY)
   })
 })
+
+describe("hasTenantDefaultPlan", () => {
+  test("true when the tenant snapshot exists, false when absent", async () => {
+    storeGet.mockImplementation(async (key: string) =>
+      key === `${DEFAULT_PLAN_ENTITLEMENT_KEY}:42` ? snapshot : null,
+    )
+    await expect(userQuotaService.hasTenantDefaultPlan("42")).resolves.toBe(
+      true,
+    )
+    await expect(userQuotaService.hasTenantDefaultPlan("43")).resolves.toBe(
+      false,
+    )
+  })
+
+  test("lets a store error propagate", async () => {
+    storeGet.mockRejectedValue(new Error("redis down"))
+    await expect(userQuotaService.hasTenantDefaultPlan("42")).rejects.toThrow(
+      "redis down",
+    )
+  })
+})

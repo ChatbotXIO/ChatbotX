@@ -5994,6 +5994,8 @@
       "accessDenied": "Giriş ləğv edildi.",
       "signUpDisabled": "Bu hesab hələ mövcud deyil və qeydiyyat deaktiv edilib. Administratorunuzdan onu sizin üçün yaratmasını istəyin.",
       "invalidInvitation": "Bu dəvət etibarsızdır və ya müddəti bitib.",
+      "noDefaultPlan": "Bu host hələ qeydiyyat qəbul etmir. Administratorla əlaqə saxlayın.",
+      "subAccountsLimitReached": "Bu host hesab limitinə çatıb. Administratorla əlaqə saxlayın.",
       "generic": "Giriş uğursuz oldu. Zəhmət olmasa yenidən cəhd edin."
     }
   },

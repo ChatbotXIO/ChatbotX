@@ -5237,6 +5237,8 @@
       "accessDenied": "O login foi cancelado.",
       "signUpDisabled": "Esta conta ainda não existe e o cadastro está desativado. Peça a um administrador para criá-la para você.",
       "invalidInvitation": "Este convite é inválido ou expirou.",
+      "noDefaultPlan": "Este host ainda não aceita cadastros. Entre em contato com o administrador.",
+      "subAccountsLimitReached": "Este host atingiu o limite de contas. Entre em contato com o administrador.",
       "generic": "Falha no login. Tente novamente."
     }
   },

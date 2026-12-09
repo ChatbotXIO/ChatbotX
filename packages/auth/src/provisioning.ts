@@ -3,6 +3,7 @@ import { resolveTenantSettingsByOwner } from "@chatbotx.io/business/platform/set
 import { platformCredentialService } from "@chatbotx.io/business/platform-credential"
 import { generateTemporaryPassword } from "@chatbotx.io/business/user"
 import {
+  isTenantSignupPlanReady,
   releaseSubAccountSlot,
   reserveSubAccountSlot,
 } from "@chatbotx.io/business/user-quota"
@@ -92,6 +93,16 @@ export async function provisionResellerAccount(
     return { userId: existing.id, alreadyExisted: true }
   }
 
+  // A reseller domain may not create users until its owner published a default
+  // plan (the same gate better-auth sign-up applies).
+  if (!(await isTenantSignupPlanReady(tenantId))) {
+    throw new ChatbotXException(
+      "Reseller has no default plan; cannot provision accounts",
+      "noDefaultPlan",
+      403,
+    )
+  }
+
   // Reserve a sub-account slot before any side effect. This path bypasses the
   // better-auth sign-up hooks, so it must consume the owner's pool itself.
   const reservation = await reserveSubAccountSlot(tenantId)
@@ -101,7 +112,7 @@ export async function provisionResellerAccount(
         ? "Reseller tenant has no owner; cannot provision accounts"
         : "Sub-account limit reached",
       reservation.reason === "noOwner"
-        ? "noDefaultPlan"
+        ? "tenantOwnerMissing"
         : "subAccountsLimitReached",
       403,
     )

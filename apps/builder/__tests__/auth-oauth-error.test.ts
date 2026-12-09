@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import {
   OAUTH_ERROR_MESSAGE_KEYS,
+  resolveAuthErrorKeyByCode,
   resolveOAuthErrorKey,
   withoutOAuthError,
 } from "@/features/auth/oauth-error"
@@ -101,8 +102,10 @@ describe("resolveOAuthErrorKey", () => {
       "accountNotLinked",
       "generic",
       "invalidInvitation",
+      "noDefaultPlan",
       "sessionExpired",
       "signUpDisabled",
+      "subAccountsLimitReached",
       "unableToLinkAccount",
     ])
     for (const value of Object.values(OAUTH_ERROR_MESSAGE_KEYS)) {
@@ -156,5 +159,20 @@ describe("withoutOAuthError", () => {
         origin,
       ),
     ).toBeNull()
+  })
+})
+
+describe("sign-up gate codes", () => {
+  test.each([
+    ["no_default_plan", "noDefaultPlan"],
+    ["sub_accounts_limit_reached", "subAccountsLimitReached"],
+  ])("maps %s through both resolvers", (code, key) => {
+    expect(resolveAuthErrorKeyByCode(code)).toBe(key)
+    expect(resolveOAuthErrorKey(params(`error=${code}`), origin)).toBe(key)
+  })
+
+  test("resolveAuthErrorKeyByCode is null for unknown or missing codes", () => {
+    expect(resolveAuthErrorKeyByCode("nope")).toBeNull()
+    expect(resolveAuthErrorKeyByCode(undefined)).toBeNull()
   })
 })

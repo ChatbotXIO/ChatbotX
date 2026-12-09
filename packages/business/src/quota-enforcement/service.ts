@@ -833,7 +833,7 @@ class QuotaEnforcementService {
     const ctx = await this.resolveContext(userId)
 
     const entries = await Promise.all(
-      ALL_METRICS.map(
+      ALL_METRICS.filter((metric) => metric !== "subAccounts").map(
         async (metric): Promise<[QuotaMetric, boolean]> => [
           metric,
           await this.atLimitForMetric(ctx, userId, metric),
@@ -841,7 +841,11 @@ class QuotaEnforcementService {
       ),
     )
 
-    return Object.fromEntries(entries) as Record<QuotaMetric, boolean>
+    // `subAccounts` is owner-only and read by nobody here; skip its Redis check.
+    return {
+      ...Object.fromEntries(entries),
+      subAccounts: false,
+    } as Record<QuotaMetric, boolean>
   }
 }
 
