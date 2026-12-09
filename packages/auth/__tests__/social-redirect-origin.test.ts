@@ -60,21 +60,35 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   verificationModel: {},
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/custom-domain", () => ({
   customDomainService: { listActiveDomains },
+}))
+vi.mock("@chatbotx.io/business/invitation", () => ({
+  invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
+}))
+vi.mock("@chatbotx.io/business/platform-credential", () => ({
   platformCredentialService: {
     findDecryptedPlatform: vi.fn(),
     findPlatform: vi.fn(),
   },
+}))
+vi.mock("@chatbotx.io/business/platform/settings", () => ({
   resolveTenantSettingsByDomain: vi.fn(),
-  invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
+}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({
   quotaEnforcementService: {
     tryConsume: vi.fn().mockResolvedValue({ ok: true }),
   },
+}))
+vi.mock("@chatbotx.io/business/tenant", () => ({
   tenantService: {
     findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }),
   },
 }))
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
+vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
+vi.mock("@chatbotx.io/business/user", () => ({}))
+vi.mock("@chatbotx.io/business/workspace", () => ({}))
 
 vi.mock("@chatbotx.io/utils", () => ({
   createId: () => "test-id",

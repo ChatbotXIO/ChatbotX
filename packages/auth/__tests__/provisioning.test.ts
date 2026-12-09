@@ -30,12 +30,24 @@ vi.mock("@chatbotx.io/business/errors", () => ({
   },
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
-  generateTemporaryPassword,
+vi.mock("@chatbotx.io/business/platform-credential", () => ({
   platformCredentialService: { findDecryptedForUser },
+}))
+vi.mock("@chatbotx.io/business/platform/settings", () => ({
   resolveTenantSettingsByOwner,
+}))
+vi.mock("@chatbotx.io/business/user", () => ({
+  generateTemporaryPassword,
+}))
+vi.mock("@chatbotx.io/business/workspace", () => ({
   workspaceService: { resolveTenantForOwner },
 }))
+vi.mock("@chatbotx.io/business/custom-domain", () => ({}))
+vi.mock("@chatbotx.io/business/invitation", () => ({}))
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
+vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
+vi.mock("@chatbotx.io/business/tenant", () => ({}))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   userRepository: { findIdByEmail, insertWithCredential },
