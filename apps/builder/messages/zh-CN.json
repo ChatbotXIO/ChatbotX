@@ -2724,9 +2724,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "旧的 Instagram App Secret",
-      "description": "仅在使用 Unified Login 配置时：之前已连接渠道的 Instagram App Secret，使其 Webhook 继续工作。留空则保留已保存的值。"
+    "instagramLoginApp": {
+      "title": "Instagram Login 应用（可选）",
+      "description": "在“通过 Meta Business 连接”旁保留“使用 Instagram 登录”选项，并让通过此应用连接的渠道的 Webhook 继续正常工作。",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "留空则保留已保存的值。"
     },
     "consecutiveFailedReply": {
       "label": "连续回复失败"

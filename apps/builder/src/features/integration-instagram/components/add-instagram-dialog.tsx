@@ -1,5 +1,6 @@
 "use client"
 
+import type { InstagramLoginType } from "@chatbotx.io/integration-instagram/apis/login-type"
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
@@ -8,11 +9,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@chatbotx.io/ui/components/ui/dialog"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { PlusCircleIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import type { ComponentType } from "react"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
-import { useInstagramUnifiedLogin } from "./instagram-login-mode"
+import { useInstagramLoginTypes } from "./instagram-login-types"
 
 type AddInstagramDialogProps = {
   canCreate?: boolean
@@ -21,11 +24,11 @@ type AddInstagramDialogProps = {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   /**
-   * The Instagram credential holds a Meta Unified Login configuration: the
-   * first option opens Meta's business login instead of Instagram's. Falls
-   * back to `InstagramUnifiedLoginProvider` when not given.
+   * The Instagram logins the credential offers, the default first
+   * (`availableInstagramLoginTypes`). Falls back to
+   * `InstagramLoginTypesProvider` when not given.
    */
-  unifiedLogin?: boolean
+  loginTypes?: readonly InstagramLoginType[]
 }
 
 function InstagramIcon() {
@@ -104,75 +107,134 @@ function MetaIcon() {
   )
 }
 
-/** The first option's copy and icon: Meta's business login once the credential holds a Unified Login configuration. */
-const loginOptionFor = (unifiedLogin: boolean) =>
-  unifiedLogin
-    ? ({
-        Icon: MetaIcon,
-        titleKey: "fields.instagram.metaBusinessLoginTitle",
-        descriptionKey: "fields.instagram.metaBusinessLoginDescription",
-        requirementKey: "fields.instagram.metaBusinessLoginRequirement",
-      } as const)
-    : ({
-        Icon: InstagramIcon,
-        titleKey: "fields.instagram.loginTitle",
-        descriptionKey: "fields.instagram.loginDescription",
-        requirementKey: null,
-      } as const)
+type LoginOption = {
+  id: string
+  Icon: ComponentType
+  titleKey:
+    | "fields.instagram.metaBusinessLoginTitle"
+    | "fields.instagram.loginTitle"
+    | "fields.instagram.facebookLoginTitle"
+  descriptionKey:
+    | "fields.instagram.metaBusinessLoginDescription"
+    | "fields.instagram.loginDescription"
+    | "fields.instagram.facebookLoginDescription"
+  requirementKey?: "fields.instagram.metaBusinessLoginRequirement"
+  /** The `/channels/create` query that starts this login. */
+  query: Record<string, string>
+}
 
-function DialogBody({
-  unifiedLogin,
+/** One option per Instagram login the credential offers, in its order. */
+const INSTAGRAM_LOGIN_OPTIONS: Record<InstagramLoginType, LoginOption> = {
+  unified: {
+    id: "unified",
+    Icon: MetaIcon,
+    titleKey: "fields.instagram.metaBusinessLoginTitle",
+    descriptionKey: "fields.instagram.metaBusinessLoginDescription",
+    requirementKey: "fields.instagram.metaBusinessLoginRequirement",
+    query: { channel: "instagram-direct", login: "unified" },
+  },
+  direct: {
+    id: "direct",
+    Icon: InstagramIcon,
+    titleKey: "fields.instagram.loginTitle",
+    descriptionKey: "fields.instagram.loginDescription",
+    query: { channel: "instagram-direct", login: "direct" },
+  },
+}
+
+/** Instagram linked to a Facebook Page: its own credential, always offered last. */
+const FACEBOOK_PAGE_OPTION: LoginOption = {
+  id: "facebook",
+  Icon: FacebookIcon,
+  titleKey: "fields.instagram.facebookLoginTitle",
+  descriptionKey: "fields.instagram.facebookLoginDescription",
+  query: { channel: "instagram-facebook" },
+}
+
+const loginOptionsFor = (
+  loginTypes: readonly InstagramLoginType[],
+): LoginOption[] => [
+  ...loginTypes.map((loginType) => INSTAGRAM_LOGIN_OPTIONS[loginType]),
+  FACEBOOK_PAGE_OPTION,
+]
+
+const optionHref = (option: LoginOption, workspaceId?: string | null) => {
+  const query = new URLSearchParams(option.query)
+  if (workspaceId) {
+    query.set("workspaceId", workspaceId)
+  }
+  return `/channels/create?${query}`
+}
+
+function LoginOptionCard({
+  option,
   workspaceId,
 }: {
-  unifiedLogin: boolean
+  option: LoginOption
   workspaceId?: string | null
 }) {
   const t = useTranslations()
-  const loginOption = loginOptionFor(unifiedLogin)
 
   return (
-    <div className="grid grid-cols-2 gap-4">
-      <div className="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
-        <loginOption.Icon />
-        <h3 className="font-semibold">{t(loginOption.titleKey)}</h3>
-        <p className="flex-1 text-muted-foreground text-sm">
-          {t(loginOption.descriptionKey)}
+    <div className="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
+      <option.Icon />
+      <h3 className="font-semibold">{t(option.titleKey)}</h3>
+      <p className="flex-1 text-muted-foreground text-sm">
+        {t(option.descriptionKey)}
+      </p>
+      <Link
+        className={buttonVariants({
+          variant: "secondary",
+          className: "w-full",
+        })}
+        href={optionHref(option, workspaceId)}
+      >
+        {t(option.titleKey)}
+      </Link>
+      {option.requirementKey ? (
+        <p className="text-muted-foreground text-xs">
+          {t(option.requirementKey)}
         </p>
-        <Link
-          className={buttonVariants({
-            variant: "secondary",
-            className: "w-full",
-          })}
-          href={`/channels/create?channel=instagram-direct${workspaceId ? `&workspaceId=${workspaceId}` : ""}`}
-        >
-          {t(loginOption.titleKey)}
-        </Link>
-        {loginOption.requirementKey ? (
-          <p className="text-muted-foreground text-xs">
-            {t(loginOption.requirementKey)}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
-        <FacebookIcon />
-        <h3 className="font-semibold">
-          {t("fields.instagram.facebookLoginTitle")}
-        </h3>
-        <p className="flex-1 text-muted-foreground text-sm">
-          {t("fields.instagram.facebookLoginDescription")}
-        </p>
-        <Link
-          className={buttonVariants({
-            variant: "secondary",
-            className: "w-full",
-          })}
-          href={`/channels/create?channel=instagram-facebook${workspaceId ? `&workspaceId=${workspaceId}` : ""}`}
-        >
-          {t("fields.instagram.facebookLoginTitle")}
-        </Link>
-      </div>
+      ) : null}
     </div>
+  )
+}
+
+function DialogPanel({
+  loginTypes,
+  workspaceId,
+}: {
+  loginTypes: readonly InstagramLoginType[]
+  workspaceId?: string | null
+}) {
+  const t = useTranslations()
+  const options = loginOptionsFor(loginTypes)
+  const hasThreeOptions = options.length > 2
+
+  return (
+    <DialogContent
+      className={hasThreeOptions ? "sm:max-w-4xl" : "sm:max-w-2xl"}
+    >
+      <DialogHeader>
+        <DialogTitle>
+          {t("actions.addFeature", { feature: t("fields.instagram.label") })}
+        </DialogTitle>
+      </DialogHeader>
+      <div
+        className={cn(
+          "grid gap-4",
+          hasThreeOptions ? "sm:grid-cols-3" : "grid-cols-2",
+        )}
+      >
+        {options.map((option) => (
+          <LoginOptionCard
+            key={option.id}
+            option={option}
+            workspaceId={workspaceId}
+          />
+        ))}
+      </div>
+    </DialogContent>
   )
 }
 
@@ -182,27 +244,19 @@ export function AddInstagramDialog({
   defaultOpen,
   open,
   onOpenChange,
-  unifiedLogin: unifiedLoginProp,
+  loginTypes: loginTypesProp,
 }: AddInstagramDialogProps) {
   const t = useTranslations()
-  const unifiedLoginFromPage = useInstagramUnifiedLogin()
-  const unifiedLogin = unifiedLoginProp ?? unifiedLoginFromPage
+  const loginTypesFromPage = useInstagramLoginTypes()
+  const loginTypes = loginTypesProp ?? loginTypesFromPage
+  const panel = (
+    <DialogPanel loginTypes={loginTypes} workspaceId={workspaceId} />
+  )
 
-  const isControlled = open !== undefined
-
-  if (isControlled) {
+  if (open !== undefined) {
     return (
       <Dialog onOpenChange={onOpenChange} open={open}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {t("actions.addFeature", {
-                feature: t("fields.instagram.label"),
-              })}
-            </DialogTitle>
-          </DialogHeader>
-          <DialogBody unifiedLogin={unifiedLogin} workspaceId={workspaceId} />
-        </DialogContent>
+        {panel}
       </Dialog>
     )
   }
@@ -223,16 +277,7 @@ export function AddInstagramDialog({
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {t("actions.addFeature", {
-              feature: t("fields.instagram.label"),
-            })}
-          </DialogTitle>
-        </DialogHeader>
-        <DialogBody unifiedLogin={unifiedLogin} workspaceId={workspaceId} />
-      </DialogContent>
+      {panel}
     </Dialog>
   )
 }

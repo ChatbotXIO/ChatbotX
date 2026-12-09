@@ -2568,9 +2568,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "Vanha Instagram App Secret",
-      "description": "Vain Unified Login -määrityksen kanssa: aiemmin yhdistettyjen kanavien Instagram App Secret, jotta niiden webhookit toimivat edelleen. Jätä tyhjäksi säilyttääksesi tallennetun arvon."
+    "instagramLoginApp": {
+      "title": "Instagram Login -sovellus (valinnainen)",
+      "description": "Säilyttää vaihtoehdon ”Kirjaudu Instagramilla” vaihtoehdon ”Yhdistä Meta Businessin kautta” rinnalla ja pitää tämän sovelluksen kautta yhdistettyjen kanavien webhookit toiminnassa.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "Jätä tyhjäksi, jos haluat säilyttää tallennetun arvon."
     },
     "systemUserId": {
       "label": "Järjestelmäkäyttäjän tunnus"

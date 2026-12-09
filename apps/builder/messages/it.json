@@ -1249,9 +1249,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "App Secret Instagram precedente",
-      "description": "Solo con una configurazione Unified Login: l’App Secret Instagram dei canali collegati in precedenza, così i loro webhook continuano a funzionare. Lascia vuoto per mantenere il valore salvato."
+    "instagramLoginApp": {
+      "title": "App Instagram Login (facoltativa)",
+      "description": "Mantiene “Accedi con Instagram” accanto a “Connetti con Meta Business” e fa continuare a funzionare i webhook dei canali connessi tramite questa app.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "Lascia vuoto per mantenere il valore salvato."
     },
     "systemUserId": {
       "label": "ID utente di sistema"

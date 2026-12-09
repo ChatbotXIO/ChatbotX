@@ -1,7 +1,11 @@
 import { platformCredentialService } from "@chatbotx.io/business"
+import {
+  availableInstagramLoginTypes,
+  type InstagramLoginType,
+} from "@chatbotx.io/integration-instagram/apis/login-type"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
-import { InstagramUnifiedLoginProvider } from "@/features/integration-instagram/components/instagram-login-mode"
+import { InstagramLoginTypesProvider } from "@/features/integration-instagram/components/instagram-login-types"
 import { ConnectView } from "@/features/social-accounts/components/connect-view"
 import { creatableInboxNetworks } from "@/features/social-accounts/lib/creatable-networks"
 import { connectableSocialProviders } from "@/features/social-accounts/lib/social-account-operations"
@@ -9,19 +13,19 @@ import { resolvePostsPageContext } from "@/features/social-posts/lib/posts-page-
 import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
 import { resolveChannelPolicy } from "@/lib/workspace/resolve-visible-channels"
 
-/** Whether the Instagram credential this workspace connects with uses Meta Unified Login. */
-const usesInstagramUnifiedLogin = async (
+/** The Instagram logins the credential this workspace connects with offers. */
+const instagramLoginTypesFor = async (
   workspaceId: string,
-): Promise<boolean> => {
+): Promise<InstagramLoginType[]> => {
   const policy = await resolveChannelPolicy(workspaceId)
   if (!policy) {
-    return false
+    return []
   }
   const credential = await platformCredentialService.resolveForOwner({
     ownerId: policy.ownerId,
     type: "instagram",
   })
-  return Boolean(credential?.publicConfig?.unifiedLoginConfigId)
+  return credential ? availableInstagramLoginTypes(credential.config) : []
 }
 
 export default async function ConnectPage(props: {
@@ -35,8 +39,8 @@ export default async function ConnectPage(props: {
   const { permissions, readOnly } = await resolvePostsPageContext(workspaceId)
 
   return (
-    <InstagramUnifiedLoginProvider
-      unifiedLogin={await usesInstagramUnifiedLogin(workspaceId)}
+    <InstagramLoginTypesProvider
+      loginTypes={await instagramLoginTypesFor(workspaceId)}
     >
       <ConnectView
         canManage={hasWorkspacePermission(permissions, "superAdmin")}
@@ -45,6 +49,6 @@ export default async function ConnectPage(props: {
         readOnly={readOnly}
         workspaceId={workspaceId}
       />
-    </InstagramUnifiedLoginProvider>
+    </InstagramLoginTypesProvider>
   )
 }

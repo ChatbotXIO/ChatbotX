@@ -2568,9 +2568,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "Gammel Instagram App Secret",
-      "description": "Kun med en Unified Login-konfiguration: Instagram App Secret for tidligere tilsluttede kanaler, så deres webhooks bliver ved med at virke. Lad feltet være tomt for at beholde den gemte værdi."
+    "instagramLoginApp": {
+      "title": "Instagram Login-app (valgfri)",
+      "description": "Bevarer “Login med Instagram” ved siden af “Forbind med Meta Business”, og holder webhooks for kanaler forbundet via denne app i gang.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "Lad feltet stå tomt for at beholde den gemte værdi."
     },
     "systemUserId": {
       "label": "System Bruger Id"

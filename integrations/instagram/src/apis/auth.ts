@@ -10,6 +10,7 @@ import {
   instagramUnifiedGraphClient,
 } from "../lib/http-client"
 import { logger } from "../lib/logger"
+import { instagramCredentialForLogin } from "./login-type"
 
 export const INSTAGRAM_OAUTH_AUTHORIZE_URL =
   "https://www.instagram.com/oauth/authorize"
@@ -47,7 +48,8 @@ export type InstagramReconnectApp = {
  * its own app (the client id/secret stored on its auth) after the credential
  * moved to a Unified Login (Meta) app — the Meta app id is not an Instagram
  * App ID, and the old app still signs that channel's webhooks. Without a
- * stored app the channel falls back to Unified Login, matched by `igId`.
+ * stored app it uses the Instagram app the credential keeps, if any, and
+ * otherwise falls back to Unified Login, matched by `igId`.
  * Both the authorize URL and the callback's code exchange call this with the
  * same row, so they always agree.
  */
@@ -56,6 +58,8 @@ export function resolveInstagramReconnectApp(props: {
     clientId: string
     clientSecret: string
     unifiedLoginConfigId?: string
+    legacyClientId?: string
+    legacyClientSecret?: string
   }
   auth:
     | {
@@ -92,6 +96,18 @@ export function resolveInstagramReconnectApp(props: {
       loginType: "direct",
       clientId: auth.clientId,
       clientSecret: auth.clientSecret,
+    }
+  }
+  // A direct channel that stored no app of its own.
+  const instagramApp =
+    auth && !auth.clientId
+      ? instagramCredentialForLogin(credential, "direct")
+      : null
+  if (instagramApp) {
+    return {
+      loginType: "direct",
+      clientId: instagramApp.clientId,
+      clientSecret: instagramApp.clientSecret,
     }
   }
   return unified

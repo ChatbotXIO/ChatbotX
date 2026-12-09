@@ -684,8 +684,12 @@ configuration must issue a non-expiring Business Integration System User token;
 user tokens and expiring system-user tokens are not refreshable by the current
 Instagram integration.
 Channels connected earlier by direct Instagram Login keep reconnecting through
-their own Instagram app; their webhooks need the optional old Instagram App
-Secret in the same settings.
+their own Instagram app; their webhooks need the optional Instagram Login app
+secret in the same settings. When that Instagram Login app (App ID + secret)
+is also filled in, both logins are offered; pick one with
+`chatbotx connections create --provider instagram --config '{"loginType":"direct"}'`
+(or `"unified"`, the default). A login the platform does not offer fails with
+`instagramLoginUnavailable`.
 
 ---
 

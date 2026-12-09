@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import type * as ChatbotxUtilsModule from "@chatbotx.io/utils"
+import type { NextRequest } from "next/server"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 // ---------------------------------------------------------------------------
@@ -359,5 +360,44 @@ describe.each([
     ).toString()
     await expect(sanitizeReferer(resolved)).resolves.toBe(resolved)
     await expect(sanitizeReferer(resolved)).resolves.not.toBe(FALLBACK_REDIRECT)
+  })
+})
+
+describe("GET /channels/instagram ?login=", () => {
+  const requestWithLogin = (login: string) =>
+    ({
+      nextUrl: new URL(
+        `http://localhost/channels/instagram?workspaceId=ws-1&login=${login}`,
+      ),
+    }) as unknown as NextRequest
+
+  test.each([
+    "direct",
+    "unified",
+  ] as const)("asks for the credential of the %s login the dialog picked", async (login) => {
+    const { GET } = await import(
+      "../src/app/(no-sidebar)/channels/instagram/route"
+    )
+
+    await expect(GET(requestWithLogin(login))).rejects.toThrow("redirect:")
+
+    expect(mockResolveOAuthCredential).toHaveBeenCalledWith({
+      provider: "instagram",
+      ownerId: "owner-1",
+      instagramLoginType: login,
+    })
+  })
+
+  test("an unknown login falls back to the credential's default", async () => {
+    const { GET } = await import(
+      "../src/app/(no-sidebar)/channels/instagram/route"
+    )
+
+    await expect(GET(requestWithLogin("tiktok"))).rejects.toThrow("redirect:")
+
+    expect(mockResolveOAuthCredential.mock.calls[0]?.[0]).toMatchObject({
+      provider: "instagram",
+      instagramLoginType: undefined,
+    })
   })
 })
