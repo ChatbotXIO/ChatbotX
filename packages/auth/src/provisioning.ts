@@ -1,10 +1,8 @@
-import {
-  generateTemporaryPassword,
-  platformCredentialService,
-  resolveTenantSettingsByOwner,
-  workspaceService,
-} from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { resolveTenantSettingsByOwner } from "@chatbotx.io/business/platform/settings"
+import { platformCredentialService } from "@chatbotx.io/business/platform-credential"
+import { generateTemporaryPassword } from "@chatbotx.io/business/user"
+import { workspaceService } from "@chatbotx.io/business/workspace"
 import { userRepository } from "@chatbotx.io/database/repositories"
 import {
   DEFAULT_ACCOUNT_CREDENTIALS_SUBJECT,

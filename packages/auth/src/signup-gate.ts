@@ -1,8 +1,6 @@
-import {
-  invitationService,
-  quotaEnforcementService,
-  tenantService,
-} from "@chatbotx.io/business"
+import { invitationService } from "@chatbotx.io/business/invitation"
+import { quotaEnforcementService } from "@chatbotx.io/business/quota-enforcement"
+import { tenantService } from "@chatbotx.io/business/tenant"
 import { distributedStore } from "@chatbotx.io/redis"
 import type { BetterAuthOptions } from "better-auth"
 import { APIError } from "better-auth/api"

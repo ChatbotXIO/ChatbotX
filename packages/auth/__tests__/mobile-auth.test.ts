@@ -63,10 +63,20 @@ const { refreshTokens, refreshService, userService } = vi.hoisted(() => {
   }
 })
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({
   mobileRefreshTokenService: refreshService,
+}))
+vi.mock("@chatbotx.io/business/user", () => ({
   userService,
 }))
+vi.mock("@chatbotx.io/business/custom-domain", () => ({}))
+vi.mock("@chatbotx.io/business/invitation", () => ({}))
+vi.mock("@chatbotx.io/business/platform-credential", () => ({}))
+vi.mock("@chatbotx.io/business/platform/settings", () => ({}))
+vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
+vi.mock("@chatbotx.io/business/tenant", () => ({}))
+vi.mock("@chatbotx.io/business/workspace", () => ({}))
 
 vi.mock("../src/keys", () => ({
   getBuilderOrigin: () => ISSUER,

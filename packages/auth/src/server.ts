@@ -4,17 +4,17 @@ import {
   schemaCheckFor,
 } from "@better-auth/core/db/internal"
 import { mcp } from "@better-auth/mcp"
-import {
-  customDomainService,
-  mobileRefreshTokenService,
-  type PlatformSmtpTransport,
-  platformCredentialService,
-  resolvePlatformSmtpTransport,
-  resolveTenantSettingsByDomain,
-  toSmtpTransport,
-  userService,
-} from "@chatbotx.io/business"
+import { customDomainService } from "@chatbotx.io/business/custom-domain"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { mobileRefreshTokenService } from "@chatbotx.io/business/mobile-auth"
+import { resolveTenantSettingsByDomain } from "@chatbotx.io/business/platform/settings"
+import {
+  type PlatformSmtpTransport,
+  resolvePlatformSmtpTransport,
+  toSmtpTransport,
+} from "@chatbotx.io/business/platform/smtp"
+import { platformCredentialService } from "@chatbotx.io/business/platform-credential"
+import { userService } from "@chatbotx.io/business/user"
 import { db } from "@chatbotx.io/database/client"
 import {
   accountModel,
