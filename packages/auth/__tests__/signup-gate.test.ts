@@ -6,8 +6,10 @@ const {
   betterAuthMock,
   findActiveByCodeMock,
   tryConsumeMock,
+  isPlanReadyMock,
   assertOwnerEmailMock,
 } = vi.hoisted(() => ({
+  isPlanReadyMock: vi.fn(),
   betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
   findActiveByCodeMock: vi.fn(),
   tryConsumeMock: vi.fn(),
@@ -39,10 +41,6 @@ vi.mock("better-auth/plugins", () => ({
 
 vi.mock("@chatbotx.io/database/client", () => ({ db: {} }))
 
-vi.mock("@chatbotx.io/redis", () => ({
-  distributedStore: { get: vi.fn().mockResolvedValue({ planName: "Free" }) },
-}))
-
 vi.mock("@chatbotx.io/database/schema", () => ({
   accountModel: {},
   jwkModel: {},
@@ -73,14 +71,12 @@ vi.mock("@chatbotx.io/business/platform-credential", () => ({
 vi.mock("@chatbotx.io/business/platform/settings", () => ({
   resolveTenantSettingsByDomain: vi.fn(),
 }))
-vi.mock("@chatbotx.io/business/quota-enforcement", () => ({
-  quotaEnforcementService: { tryConsume: tryConsumeMock },
+vi.mock("@chatbotx.io/business/user-quota", () => ({
+  isTenantSignupPlanReady: isPlanReadyMock,
+  reserveSubAccountSlot: tryConsumeMock,
 }))
-vi.mock("@chatbotx.io/business/tenant", () => ({
-  tenantService: {
-    findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }),
-  },
-}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
+vi.mock("@chatbotx.io/business/tenant", () => ({}))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
 vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
 vi.mock("@chatbotx.io/business/user", () => ({}))
@@ -145,7 +141,8 @@ describe("signup lockdown", () => {
     vi.resetModules()
     betterAuthMock.mockClear()
     findActiveByCodeMock.mockReset()
-    tryConsumeMock.mockReset().mockResolvedValue({ ok: true })
+    tryConsumeMock.mockReset().mockResolvedValue({ ok: true, ownerId: "o" })
+    isPlanReadyMock.mockReset().mockResolvedValue(true)
     assertOwnerEmailMock.mockReset().mockResolvedValue(undefined)
     vi.stubEnv("SKIP_ENV_CHECK", "true")
     vi.stubEnv("NEXT_PUBLIC_BUILDER_URL", "https://app.example.com")
@@ -188,6 +185,37 @@ describe("signup lockdown", () => {
     expect(assertOwnerEmailMock.mock.invocationCallOrder[0]).toBeLessThan(
       tryConsumeMock.mock.invocationCallOrder[0] as number,
     )
+  })
+
+  test("a refused reservation maps to sub_accounts_limit_reached", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "false")
+    tryConsumeMock.mockResolvedValue({ ok: false, reason: "limitReached" })
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "new@example.com" }, null),
+    ).rejects.toMatchObject({ body: { message: "sub_accounts_limit_reached" } })
+  })
+
+  test("a tenant without an owner maps to no_default_plan", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "false")
+    tryConsumeMock.mockResolvedValue({ ok: false, reason: "noOwner" })
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "new@example.com" }, null),
+    ).rejects.toMatchObject({ body: { message: "no_default_plan" } })
+  })
+
+  test("an unready default plan blocks sign-up before reserving a slot", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "false")
+    isPlanReadyMock.mockResolvedValue(false)
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "new@example.com" }, null),
+    ).rejects.toMatchObject({ body: { message: "no_default_plan" } })
+    expect(tryConsumeMock).not.toHaveBeenCalled()
   })
 
   test("rejects non-anonymous user creation without an active invitation", async () => {

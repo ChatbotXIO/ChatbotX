@@ -77,7 +77,6 @@ import {
   isSignUpAllowed,
   isTenantDefaultPlanConfigured,
   NO_DEFAULT_PLAN_CODE,
-  releaseSubAccountSlot,
   SIGNUP_DISABLED_CODE,
   type SignUpGateContext,
 } from "./signup-gate"
@@ -555,7 +554,8 @@ function buildDatabaseHooks({
         }
         // Last gate: reserve the slot only once every other check passed. A
         // failure after this point (e.g. the insert) has no better-auth hook;
-        // `reconcileSubAccountsUsed` recounts and self-heals the counter.
+        // the scheduled `syncUserQuota` → `reconcileOwnerPoolUsage` recounts and
+        // self-heals the counter.
         await consumeSubAccountSlot()
       },
       ...(onUserCreated && {
@@ -577,11 +577,6 @@ function buildDatabaseHooks({
           }
         },
       }),
-      delete: {
-        before: async (user: Record<string, unknown>) => {
-          await releaseSubAccountSlot(user)
-        },
-      },
     },
   }
 

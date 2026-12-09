@@ -2,6 +2,10 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { resolveTenantSettingsByOwner } from "@chatbotx.io/business/platform/settings"
 import { platformCredentialService } from "@chatbotx.io/business/platform-credential"
 import { generateTemporaryPassword } from "@chatbotx.io/business/user"
+import {
+  releaseSubAccountSlot,
+  reserveSubAccountSlot,
+} from "@chatbotx.io/business/user-quota"
 import { workspaceService } from "@chatbotx.io/business/workspace"
 import { userRepository } from "@chatbotx.io/database/repositories"
 import {
@@ -9,6 +13,7 @@ import {
   sendAccountCredentials,
 } from "@chatbotx.io/mail"
 import { isPlaceholderEmail } from "@chatbotx.io/utils/placeholder-email"
+import { logger } from "./logger"
 import { assertNotTenantOwnerEmail } from "./tenant-owner-email"
 
 export type ProvisionResellerAccountInput = {
@@ -87,54 +92,87 @@ export async function provisionResellerAccount(
     return { userId: existing.id, alreadyExisted: true }
   }
 
-  // 4. Generate + hash a temporary password using better-auth's own hasher so
-  //    the credential verifies on first sign-in.
-  const { initialPassword, hashedPassword } = await generateTemporaryPassword()
+  // Reserve a sub-account slot before any side effect. This path bypasses the
+  // better-auth sign-up hooks, so it must consume the owner's pool itself.
+  const reservation = await reserveSubAccountSlot(tenantId)
+  if (!reservation.ok) {
+    throw new ChatbotXException(
+      reservation.reason === "noOwner"
+        ? "Reseller tenant has no owner; cannot provision accounts"
+        : "Sub-account limit reached",
+      reservation.reason === "noOwner"
+        ? "noDefaultPlan"
+        : "subAccountsLimitReached",
+      403,
+    )
+  }
+  const releaseSlot = async () => {
+    try {
+      await releaseSubAccountSlot(tenantId)
+    } catch (err) {
+      logger.warn({ err, tenantId }, "provisioning: slot release failed")
+    }
+  }
 
-  // 5. Resolve branding + sign-in link for the credentials email.
-  const settings = await resolveTenantSettingsByOwner(resellerUserId)
+  let createdUser: { userId: string; created: boolean }
+  try {
+    // 4. Generate + hash a temporary password using better-auth's own hasher so
+    //    the credential verifies on first sign-in.
+    const { initialPassword, hashedPassword } =
+      await generateTemporaryPassword()
 
-  const signInUrl =
-    input.signInUrl ?? new URL("/auth/sign-in", settings.appUrl).toString()
+    // 5. Resolve branding + sign-in link for the credentials email.
+    const settings = await resolveTenantSettingsByOwner(resellerUserId)
 
-  // 6. Email the credentials BEFORE creating the account. Sending over a
-  //    reseller-controlled SMTP host is the failure-prone step (bad host, auth
-  //    rejected, recipient refused); if it throws here nothing has been written,
-  //    so a retry cleanly re-provisions with a fresh password. The reverse order
-  //    would commit the account and then lose the only copy of the temporary
-  //    password on an SMTP error, orphaning the customer with no way back in.
-  await sendAccountCredentials(
-    email,
-    {
-      brandName: settings.name,
-      brandLogoUrl: settings.logoLightUrl,
-      brandUrl: settings.appUrl,
-      subject: DEFAULT_ACCOUNT_CREDENTIALS_SUBJECT,
-      customTemplate: settings.accountCredentialsEmailTemplate,
-      userName: name,
-      loginEmail: email,
-      initialPassword,
-      signInUrl,
-    },
-    {
-      host: smtp.config.host,
-      port: smtp.config.port,
-      username: smtp.config.username,
-      password: smtp.config.password,
-      fromEmail: smtp.config.fromEmail,
-      fromName: smtp.config.fromName,
-    },
-  )
+    const signInUrl =
+      input.signInUrl ?? new URL("/auth/sign-in", settings.appUrl).toString()
 
-  // 7. Create the user + credential account in one transaction. The repository
-  //    resolves a concurrent create of the same tenant-scoped email as an
-  //    idempotent result.
-  const createdUser = await userRepository.insertWithCredential({
-    email,
-    name,
-    hashedPassword,
-    tenantId,
-  })
+    // 6. Email the credentials BEFORE creating the account. Sending over a
+    //    reseller-controlled SMTP host is the failure-prone step (bad host, auth
+    //    rejected, recipient refused); if it throws here nothing has been written,
+    //    so a retry cleanly re-provisions with a fresh password. The reverse order
+    //    would commit the account and then lose the only copy of the temporary
+    //    password on an SMTP error, orphaning the customer with no way back in.
+    await sendAccountCredentials(
+      email,
+      {
+        brandName: settings.name,
+        brandLogoUrl: settings.logoLightUrl,
+        brandUrl: settings.appUrl,
+        subject: DEFAULT_ACCOUNT_CREDENTIALS_SUBJECT,
+        customTemplate: settings.accountCredentialsEmailTemplate,
+        userName: name,
+        loginEmail: email,
+        initialPassword,
+        signInUrl,
+      },
+      {
+        host: smtp.config.host,
+        port: smtp.config.port,
+        username: smtp.config.username,
+        password: smtp.config.password,
+        fromEmail: smtp.config.fromEmail,
+        fromName: smtp.config.fromName,
+      },
+    )
+
+    // 7. Create the user + credential account in one transaction. The repository
+    //    resolves a concurrent create of the same tenant-scoped email as an
+    //    idempotent result.
+    createdUser = await userRepository.insertWithCredential({
+      email,
+      name,
+      hashedPassword,
+      tenantId,
+    })
+    if (!createdUser.created) {
+      // Concurrent create of the same email: the other request owns the slot.
+      await releaseSlot()
+    }
+  } catch (err) {
+    await releaseSlot()
+    throw err
+  }
 
   return {
     userId: createdUser.userId,

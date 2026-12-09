@@ -75,6 +75,10 @@ vi.mock("@chatbotx.io/business/platform-credential", () => ({
 vi.mock("@chatbotx.io/business/platform/settings", () => ({
   resolveTenantSettingsByDomain: vi.fn(),
 }))
+vi.mock("@chatbotx.io/business/user-quota", () => ({
+  isTenantSignupPlanReady: vi.fn().mockResolvedValue(true),
+  reserveSubAccountSlot: vi.fn().mockResolvedValue({ ok: true, ownerId: null }),
+}))
 vi.mock("@chatbotx.io/business/quota-enforcement", () => ({
   quotaEnforcementService: {
     tryConsume: vi.fn().mockResolvedValue({ ok: true }),

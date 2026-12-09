@@ -242,7 +242,7 @@ class UserQuotaService extends BaseService {
     }
   }
 
-  private async readDefaultPlanSnapshot(
+  async readDefaultPlanSnapshot(
     tenantId?: string | null,
   ): Promise<DefaultPlanSnapshot | null> {
     try {
@@ -905,10 +905,16 @@ class UserQuotaService extends BaseService {
       { contactsUsed, workspacesUsed, channelsUsed },
       teamMembersUsed,
       macUsed,
+      subAccountsUsed,
     ] = await Promise.all([
       this.countWorkspaceScopedUsage(poolWorkspaceScope(ownerId, tenantId)),
       this.countDistinctTeamMembers({ pool: { ownerId, tenantId } }),
       workspaceMacRepository.sumForTenant(tenantId, ownerId),
+      // Self-heals leaked/released slots and seeds resellers that predate the
+      // sub-accounts limit. The owner's own tenant is root-free here.
+      tenantId === ROOT_TENANT_ID
+        ? Promise.resolve(0)
+        : tenantRepository.countSubAccounts({ tenantId, ownerId }),
     ])
 
     await db
@@ -916,6 +922,7 @@ class UserQuotaService extends BaseService {
       .values({
         userId: ownerId,
         contactsUsed,
+        subAccountsUsed,
         teamMembersUsed,
         workspacesUsed,
         channelsUsed,
@@ -930,6 +937,7 @@ class UserQuotaService extends BaseService {
           teamMembersUsed,
           workspacesUsed,
           channelsUsed,
+          subAccountsUsed,
           macUsed: sql`CASE
             WHEN ${userQuotaModel.periodStart} IS NOT DISTINCT FROM ${periodStart}
             THEN GREATEST(${userQuotaModel.macUsed}, ${macUsed})
@@ -950,6 +958,8 @@ class UserQuotaService extends BaseService {
       String(workspacesUsed),
       "channels",
       String(channelsUsed),
+      "subAccounts",
+      String(subAccountsUsed),
     )
     if (periodStart) {
       await this.raiseLiveMac({
@@ -979,45 +989,6 @@ class UserQuotaService extends BaseService {
     if (tenant?.status === "active" && tenant.ownerId) {
       await this.reconcileOwnerPoolUsage(tenant.ownerId, tenant.id)
     }
-  }
-
-  /**
-   * Recounts the reseller's live sub-accounts (non-anonymous users in the
-   * tenant they own) and assigns the result to `subAccountsUsed`, in both the
-   * row and the live counter. Self-heals slot leaks (a failed insert after the
-   * slot was consumed) and seeds the counter for sub-accounts that existed
-   * before limits were enforced. No-op for users who own no tenant.
-   * Limits / plan identity are untouched.
-   */
-  async reconcileSubAccountsUsed(ownerUserId: string): Promise<void> {
-    const tenant = await tenantRepository.findByOwner(ownerUserId)
-    if (!tenant || tenant.id === ROOT_TENANT_ID) {
-      return
-    }
-    const subAccountsUsed = await tenantRepository.countSubAccounts({
-      tenantId: tenant.id,
-      ownerId: ownerUserId,
-    })
-
-    await db
-      .insert(userQuotaModel)
-      .values({ userId: ownerUserId, subAccountsUsed, syncedAt: new Date() })
-      .onConflictDoUpdate({
-        target: userQuotaModel.userId,
-        set: {
-          subAccountsUsed,
-          syncedAt: new Date(),
-          updatedAt: sql`CURRENT_TIMESTAMP`,
-        },
-      })
-
-    const client = await cacheConnections.useExisting()
-    await client.hset(
-      this.store.liveKey(ownerUserId),
-      "subAccounts",
-      String(subAccountsUsed),
-    )
-    await this.store.invalidate(ownerUserId)
   }
 
   /**

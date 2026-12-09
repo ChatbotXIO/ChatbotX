@@ -68,6 +68,7 @@ vi.mock("@chatbotx.io/business/tenant", () => ({
   tenantService: { findById: mocks.tenantFindById },
 }))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
+vi.mock("@chatbotx.io/business/user-quota", () => ({}))
 vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
 vi.mock("@chatbotx.io/business/user", () => ({}))
 vi.mock("@chatbotx.io/business/workspace", () => ({}))
