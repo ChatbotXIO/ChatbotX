@@ -137,8 +137,12 @@ must issue a non-expiring Business Integration System User token because the
 current Instagram integration neither refreshes user tokens nor rotates
 expiring system-user tokens.
 Channels connected earlier by direct Instagram Login keep reconnecting through
-their own Instagram app; their webhooks need the optional old Instagram App
-Secret in the same settings.
+their own Instagram app; their webhooks need the optional Instagram Login app
+secret in the same settings. When that Instagram Login app (App ID + secret)
+is also filled in, both logins are offered: pass `config: {"loginType":
+"direct"}` or `{"loginType": "unified"}` to `connections_create` with
+`provider: "instagram"` (default: `unified`). A login the platform does not
+offer fails with `instagramLoginUnavailable`.
 
 ### Contacts
 

@@ -2,7 +2,17 @@ import "server-only"
 
 import { platformCredentialService } from "@chatbotx.io/business"
 import { CONNECTION_REGISTRY } from "@chatbotx.io/connections"
-import type { IntegrationType } from "@chatbotx.io/database/partials"
+import type {
+  InstagramCredential,
+  IntegrationType,
+} from "@chatbotx.io/database/partials"
+import type { ConnectSessionModel } from "@chatbotx.io/database/types"
+import {
+  defaultInstagramLoginType,
+  type InstagramLoginType,
+  instagramCredentialForLogin,
+  instagramLoginTypeFromAuthorizeUrl,
+} from "@chatbotx.io/integration-instagram/apis/login-type"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 
 /**
@@ -36,10 +46,15 @@ export const OAUTH_CALLBACK_SLUG: Partial<Record<IntegrationType, string>> = {
  * Returns `null` when the provider isn't OAuth-configured (no
  * `credentialType` registered, e.g. a credential-strategy or built-in
  * provider) or the owner has no credential configured for it yet.
+ *
+ * `instagramLoginType` (Instagram only) picks the app of one login; without
+ * it the credential's default login is used. `null` too when the credential
+ * does not offer the requested login.
  */
 export async function resolveOAuthCredential(input: {
   provider: IntegrationType
   ownerId: string
+  instagramLoginType?: InstagramLoginType
 }): Promise<{
   credential: Record<string, unknown>
   callbackUrl: string
@@ -55,16 +70,58 @@ export async function resolveOAuthCredential(input: {
   if (!resolved) {
     return null
   }
+  const credential = credentialForConnect({
+    provider: input.provider,
+    // `CredentialByType[T]` is provider-specific and this call site is
+    // deliberately generic across every `IntegrationType` — same erasure
+    // `ConnectionCredential = unknown` already models on the SDK side.
+    config: resolved.config as Record<string, unknown>,
+    instagramLoginType: input.instagramLoginType,
+  })
+  if (!credential) {
+    return null
+  }
   const slug = OAUTH_CALLBACK_SLUG[input.provider] ?? input.provider
   const callbackUrl = await buildProviderCallbackUrl(
     resolved,
     `/integrations/${slug}/callback`,
   )
-  return {
-    // `CredentialByType[T]` is provider-specific and this call site is
-    // deliberately generic across every `IntegrationType` — same erasure
-    // `ConnectionCredential = unknown` already models on the SDK side.
-    credential: resolved.config as Record<string, unknown>,
-    callbackUrl,
+  return { credential, callbackUrl }
+}
+
+/**
+ * The credential an OAuth connect sends to the provider: Instagram narrows it
+ * to the app of one login (Instagram Login or Unified Login); every other
+ * provider uses it as stored.
+ */
+const credentialForConnect = (input: {
+  provider: IntegrationType
+  config: Record<string, unknown>
+  instagramLoginType: InstagramLoginType | undefined
+}): Record<string, unknown> | null => {
+  if (input.provider !== "instagram") {
+    return input.config
   }
+  const credential = input.config as InstagramCredential
+  return instagramCredentialForLogin(
+    credential,
+    input.instagramLoginType ?? defaultInstagramLoginType(credential),
+  )
+}
+
+/**
+ * The Instagram login a connect session started with, read back from the
+ * authorize URL it stored, so its callback exchanges the code with the same
+ * app. `undefined` for any other session (the credential's default applies).
+ */
+export const sessionInstagramLoginType = (
+  session: Pick<ConnectSessionModel, "provider" | "nextAction">,
+): InstagramLoginType | undefined => {
+  if (
+    session.provider !== "instagram" ||
+    session.nextAction?.type !== "open_url"
+  ) {
+    return
+  }
+  return instagramLoginTypeFromAuthorizeUrl(session.nextAction.url) ?? undefined
 }

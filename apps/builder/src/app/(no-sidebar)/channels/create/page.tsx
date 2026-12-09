@@ -4,6 +4,7 @@ import {
   tenantService,
 } from "@chatbotx.io/business"
 import type { ChannelType } from "@chatbotx.io/database/partials"
+import { availableInstagramLoginTypes } from "@chatbotx.io/integration-instagram/apis/login-type"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound, redirect } from "next/navigation"
 import InboxSelectCard from "@/features/inboxes/components/inbox-select-card"
@@ -45,6 +46,8 @@ type CreateChannelPageProps = {
     error?: string | null
     /** Set when a template's share page opened this flow. */
     fromTemplate?: string | null
+    /** `channel=instagram-direct` only: the login picked in the Add Instagram dialog, passed on to the start route. */
+    login?: string | null
   }>
 }
 
@@ -206,7 +209,7 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   if (selectedChannel === "instagram" && instagram && isVisible("instagram")) {
     return (
       <InstagramLoginSelect
-        unifiedLogin={Boolean(instagram.publicConfig?.unifiedLoginConfigId)}
+        loginTypes={availableInstagramLoginTypes(instagram.config)}
         workspaceId={workspaceId}
       />
     )
@@ -217,7 +220,14 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     instagram &&
     isVisible("instagram")
   ) {
-    redirect(withWorkspaceQuery("/channels/instagram", workspaceId))
+    const query = new URLSearchParams()
+    if (workspaceId) {
+      query.set("workspaceId", workspaceId)
+    }
+    if (searchParams.login) {
+      query.set("login", searchParams.login)
+    }
+    redirect(`/channels/instagram${query.size > 0 ? `?${query}` : ""}`)
   }
 
   // `instagram-facebook` is a login-flavor route discriminator, not its own

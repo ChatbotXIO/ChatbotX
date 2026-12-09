@@ -576,6 +576,14 @@ export const connectionProviderUnavailableException = (
     httpStatusCode,
   )
 
+/** An Instagram connect asked for a login (`config.loginType`) the platform credential does not offer. */
+export const instagramLoginUnavailableException = (loginType: string) =>
+  new ChatbotXException(
+    `Instagram login "${loginType}" is not configured on this platform.`,
+    "instagramLoginUnavailable",
+    400,
+  )
+
 /** `startSession`/`completeAuthorization` called against a provider with no `authorizeUrl`/`exchangeCode` handler — not an OAuth-strategy provider. */
 export const connectionNotOAuthException = (provider: string) =>
   new ChatbotXException(

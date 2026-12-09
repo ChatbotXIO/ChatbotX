@@ -1,6 +1,7 @@
 "use client"
 
 import type { InstagramCredentialPublic } from "@chatbotx.io/database/partials"
+import type { InstagramLoginType } from "@chatbotx.io/integration-instagram/apis/login-type"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Table,
@@ -24,6 +25,8 @@ import { InstagramReconnect } from "./instagram-reconnect"
 type InstagramManageProps = {
   canCreate?: boolean
   publicConfig: InstagramCredentialPublic | null
+  /** The logins the credential offers (`availableInstagramLoginTypes`). */
+  loginTypes: readonly InstagramLoginType[]
   workspaceId: string
   promises: Promise<[Awaited<ReturnType<typeof listIntegrationInstagrams>>]>
 }
@@ -31,6 +34,7 @@ type InstagramManageProps = {
 export function InstagramManage({
   canCreate = true,
   publicConfig,
+  loginTypes,
   workspaceId,
   promises,
 }: InstagramManageProps) {
@@ -55,7 +59,7 @@ export function InstagramManage({
       <div className="flex justify-end gap-2">
         <AddInstagramDialog
           canCreate={canCreate}
-          unifiedLogin={Boolean(publicConfig.unifiedLoginConfigId)}
+          loginTypes={loginTypes}
           workspaceId={workspaceId}
         />
       </div>

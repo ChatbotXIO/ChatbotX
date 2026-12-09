@@ -110,6 +110,48 @@ describe("Instagram credential actions", () => {
     })
     expect(savedConfig()).not.toHaveProperty("legacyClientSecret")
   })
+  test("the Instagram Login app ID is saved next to its secret", async () => {
+    await call(updateInstagramSettingAction)({
+      ctx: { user: { id: "user-1" } },
+      bindArgsParsedInputs: ["user"],
+      parsedInput: {
+        ...unifiedInput,
+        legacyClientId: "ig-app",
+        legacyClientSecret: "ig-secret",
+      },
+    })
+    expect(savedConfig()).toEqual({
+      ...unifiedInput,
+      legacyClientId: "ig-app",
+      legacyClientSecret: "ig-secret",
+    })
+  })
+  test("a blank Instagram Login app ID removes it but keeps the stored secret for webhooks", async () => {
+    findDecryptedSpy.mockResolvedValue({
+      config: { legacyClientId: "ig-app", legacyClientSecret: "stored-secret" },
+    })
+    await call(updateInstagramSettingAction)({
+      ctx: { user: { id: "user-1" } },
+      bindArgsParsedInputs: ["user"],
+      parsedInput: { ...unifiedInput, legacyClientId: "" },
+    })
+    expect(savedConfig()).not.toHaveProperty("legacyClientId")
+    expect(savedConfig().legacyClientSecret).toBe("stored-secret")
+  })
+  test("the Instagram Login app is dropped without a Unified Login configuration", async () => {
+    await call(updateInstagramSettingAction)({
+      ctx: { user: { id: "user-1" } },
+      bindArgsParsedInputs: ["user"],
+      parsedInput: {
+        ...unifiedInput,
+        unifiedLoginConfigId: "",
+        legacyClientId: "ig-app",
+        legacyClientSecret: "ig-secret",
+      },
+    })
+    expect(savedConfig()).not.toHaveProperty("legacyClientId")
+    expect(savedConfig()).not.toHaveProperty("legacyClientSecret")
+  })
   test.each([
     "clientId",
     "version",

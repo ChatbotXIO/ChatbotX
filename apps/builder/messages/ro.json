@@ -3957,9 +3957,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "App Secret Instagram vechi",
-      "description": "Doar cu o configurație Unified Login: App Secret-ul Instagram al canalelor conectate anterior, ca webhook-urile lor să funcționeze în continuare. Lăsați gol pentru a păstra valoarea salvată."
+    "instagramLoginApp": {
+      "title": "Aplicația Instagram Login (opțional)",
+      "description": "Păstrează „Autentificare cu Instagram” lângă „Conectează-te cu Meta Business” și menține funcționale webhook-urile canalelor conectate prin această aplicație.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "Lasă necompletat pentru a păstra valoarea salvată."
     },
     "systemUserId": {
       "label": "ID-ul utilizatorului de sistem"

@@ -2811,9 +2811,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "Instagram App Secret cũ",
-      "description": "Chỉ dùng khi có Unified Login Configuration ID: App Secret của app Instagram mà các kênh cũ đã kết nối, để webhook của chúng vẫn chạy. Để trống để giữ giá trị đã lưu."
+    "instagramLoginApp": {
+      "title": "App Instagram Login (không bắt buộc)",
+      "description": "Giữ lựa chọn “Đăng nhập bằng Instagram” bên cạnh “Kết nối qua Meta Business”, và giữ cho webhook của các kênh đã kết nối qua app này vẫn chạy.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "Để trống để giữ giá trị đã lưu."
     },
     "currency": {
       "label": "Currency"
