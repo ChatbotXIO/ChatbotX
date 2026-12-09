@@ -2,13 +2,17 @@ import type * as BetterAuth from "better-auth"
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-const { betterAuthMock, findActiveByCodeMock, tryConsumeMock, assertOwnerEmailMock } =
-  vi.hoisted(() => ({
-    betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
-    findActiveByCodeMock: vi.fn(),
-    tryConsumeMock: vi.fn(),
-    assertOwnerEmailMock: vi.fn(),
-  }))
+const {
+  betterAuthMock,
+  findActiveByCodeMock,
+  tryConsumeMock,
+  assertOwnerEmailMock,
+} = vi.hoisted(() => ({
+  betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
+  findActiveByCodeMock: vi.fn(),
+  tryConsumeMock: vi.fn(),
+  assertOwnerEmailMock: vi.fn(),
+}))
 
 vi.mock("better-auth", async () => {
   const actual = await vi.importActual<BetterAuth>("better-auth")
@@ -63,7 +67,9 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   resolveTenantSettingsByDomain: vi.fn(),
   quotaEnforcementService: { tryConsume: tryConsumeMock },
-  tenantService: { findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }) },
+  tenantService: {
+    findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }),
+  },
 }))
 
 vi.mock("../src/tenant-owner-email", () => ({

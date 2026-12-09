@@ -68,8 +68,12 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   resolveTenantSettingsByDomain: vi.fn(),
   invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
-  quotaEnforcementService: { tryConsume: vi.fn().mockResolvedValue({ ok: true }) },
-  tenantService: { findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }) },
+  quotaEnforcementService: {
+    tryConsume: vi.fn().mockResolvedValue({ ok: true }),
+  },
+  tenantService: {
+    findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }),
+  },
 }))
 
 vi.mock("@chatbotx.io/utils", () => ({

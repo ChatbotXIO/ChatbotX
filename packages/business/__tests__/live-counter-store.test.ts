@@ -21,6 +21,7 @@ const METRIC_ORDER = [
   "workspaces",
   "channels",
   "teamMembers",
+  "subAccounts",
   "contacts",
   "mac",
   "botMessages",
@@ -62,6 +63,7 @@ const dbRow = {
   workspacesUsed: 10,
   channelsUsed: 20,
   teamMembersUsed: 30,
+  subAccountsUsed: 35,
   contactsUsed: 40,
   macUsed: 50,
   botMessagesUsed: 60,
@@ -76,7 +78,16 @@ beforeEach(() => {
 
 describe("LiveCounterStore.getLiveCounts (via getLiveUsage)", () => {
   test("returns parsed live values in one HMGET without touching the DB", async () => {
-    redisClient.hmget.mockResolvedValue(["1", "2", "3", "4", "5", "6", "7"])
+    redisClient.hmget.mockResolvedValue([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+    ])
 
     const usage = await userQuotaService.getLiveUsage(USER)
 
@@ -84,10 +95,11 @@ describe("LiveCounterStore.getLiveCounts (via getLiveUsage)", () => {
       workspaces: 1,
       channels: 2,
       teamMembers: 3,
-      contacts: 4,
-      mac: 5,
-      botMessages: 6,
-      monthlyBotMessages: 7,
+      subAccounts: 4,
+      contacts: 5,
+      mac: 6,
+      botMessages: 7,
+      monthlyBotMessages: 8,
     })
     expect(redisClient.hmget).toHaveBeenCalledTimes(1)
     expect(redisClient.hmget).toHaveBeenCalledWith(
@@ -101,7 +113,16 @@ describe("LiveCounterStore.getLiveCounts (via getLiveUsage)", () => {
 
   test("cold-seeds a missing field from a single DB fetch", async () => {
     // mac field absent (cold start); the rest are live.
-    redisClient.hmget.mockResolvedValue(["1", "2", "3", "4", null, "6", "7"])
+    redisClient.hmget.mockResolvedValue([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      null,
+      "7",
+      "8",
+    ])
 
     const usage = await userQuotaService.getLiveUsage(USER)
 
@@ -110,10 +131,11 @@ describe("LiveCounterStore.getLiveCounts (via getLiveUsage)", () => {
       workspaces: 1,
       channels: 2,
       teamMembers: 3,
-      contacts: 4,
+      subAccounts: 4,
+      contacts: 5,
       mac: 50,
-      botMessages: 6,
-      monthlyBotMessages: 7,
+      botMessages: 7,
+      monthlyBotMessages: 8,
     })
     // One row fetch shared across all missing fields, and the field is seeded.
     expect(findFirstQuota).toHaveBeenCalledTimes(1)
@@ -130,17 +152,18 @@ describe("LiveCounterStore.getLiveCounts (via getLiveUsage)", () => {
       "1",
       "2",
       "3",
+      "4",
       "not-a-number",
-      "5",
       "6",
       "7",
+      "8",
     ])
 
     const usage = await userQuotaService.getLiveUsage(USER)
 
     expect(usage.contacts).toBe(40)
     expect(usage.workspaces).toBe(1)
-    expect(usage.mac).toBe(5)
+    expect(usage.mac).toBe(6)
   })
 
   test("falls back to the DB for every metric on a Redis error", async () => {
@@ -152,6 +175,7 @@ describe("LiveCounterStore.getLiveCounts (via getLiveUsage)", () => {
       workspaces: 10,
       channels: 20,
       teamMembers: 30,
+      subAccounts: 35,
       contacts: 40,
       mac: 50,
       botMessages: 60,

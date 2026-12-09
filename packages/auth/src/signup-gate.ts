@@ -1,7 +1,11 @@
-import { invitationService, quotaEnforcementService, tenantService } from "@chatbotx.io/business"
+import {
+  invitationService,
+  quotaEnforcementService,
+  tenantService,
+} from "@chatbotx.io/business"
+import { distributedStore } from "@chatbotx.io/redis"
 import type { BetterAuthOptions } from "better-auth"
 import { APIError } from "better-auth/api"
-import { distributedStore } from "@chatbotx.io/redis"
 import { isSignUpDisabled } from "./keys"
 import { getTenantId } from "./tenant-context"
 
@@ -37,7 +41,9 @@ export const isTenantDefaultPlanConfigured = async (): Promise<boolean> => {
     return true
   }
   try {
-    return (await distributedStore.get(resellerDefaultPlanKey(tenantId))) !== null
+    return (
+      (await distributedStore.get(resellerDefaultPlanKey(tenantId))) !== null
+    )
   } catch {
     return false
   }
