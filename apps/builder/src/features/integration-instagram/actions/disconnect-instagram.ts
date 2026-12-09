@@ -5,11 +5,7 @@ import {
 } from "@chatbotx.io/business"
 import { auditService } from "@chatbotx.io/business/audit"
 import { notFoundException } from "@chatbotx.io/business/errors"
-import {
-  type InstagramAuthValue,
-  isDisconnectSafeError,
-} from "@chatbotx.io/integration-instagram"
-import { isDisconnectSafeError as isDisconnectSafeErrorFacebook } from "@chatbotx.io/integration-instagram-facebook"
+import type { InstagramAuthValue } from "@chatbotx.io/integration-instagram"
 import { integrations } from "@/integration"
 import { logger } from "@/lib/log"
 
@@ -47,17 +43,12 @@ export const disconnectInstagram = async (ctx: {
       await integrations.instagram.disconnect(authValue)
     }
   } catch (error) {
-    const isSafeToIgnore = isFacebook
-      ? isDisconnectSafeErrorFacebook(error)
-      : isDisconnectSafeError(error)
-
-    if (!isSafeToIgnore) {
-      throw error
-    }
-
+    // A failed unsubscribe never keeps the channel: Meta can apply the
+    // unsubscribe and still fail the call (seen with Unified Login).
     logger.warn(
       {
         err: error instanceof Error ? error.message : String(error),
+        integrationInstagramId: integrationInstagram.id,
       },
       "Instagram disconnect API call failed — proceeding with local cleanup",
     )
