@@ -259,6 +259,12 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   ROOT_TENANT_ID: "1",
 }))
 
+// create-first-workspace reaches the real tenant service through this module;
+// the callback tests don't need request-host tenant resolution.
+vi.mock("@/lib/tenant/request-tenant", () => ({
+  resolveRequestTenantId: vi.fn(async () => "1"),
+}))
+
 vi.mock("@chatbotx.io/integration-facebook-ads", () => ({
   exchangeCodeForToken: mockExchangeFacebookAdsCode,
   exchangeLongLivedToken: mockExchangeFacebookAdsLongLivedToken,
