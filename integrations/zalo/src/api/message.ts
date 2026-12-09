@@ -59,41 +59,33 @@ export const getMessageAttachmentEntity = ({
     // photo is ready: retry a few times and never store an empty file.
     let bytes: ArrayBuffer | undefined
     let declaredMimeType = "image/png"
-    let lastError: unknown
     for (const delayMs of [0, 1000, 2000]) {
       if (delayMs > 0) {
         await new Promise<void>((resolve) => setTimeout(resolve, delayMs))
       }
-      try {
-        const response = await fetch(attachment.payload.url, { headers })
+      const response = await fetch(attachment.payload.url, { headers })
 
-        if (!response.ok) {
-          throw new ZaloException(
-            `Failed to fetch attachment: ${response.status}`,
-          )
-        }
-
-        if (!response.body) {
-          throw new ZaloException("No response body received")
-        }
-
-        bytes = await response.arrayBuffer()
-        if (bytes.byteLength > 0) {
-          declaredMimeType =
-            response.headers.get("content-type") ?? declaredMimeType
-          break
-        }
-        bytes = undefined
-        lastError = new ZaloException("Attachment body is empty")
-      } catch (error) {
-        lastError = error
+      if (!response.ok) {
+        throw new ZaloException(
+          `Failed to fetch attachment: ${response.status}`,
+        )
       }
+
+      if (!response.body) {
+        throw new ZaloException("No response body received")
+      }
+
+      bytes = await response.arrayBuffer()
+      if (bytes.byteLength > 0) {
+        declaredMimeType =
+          response.headers.get("content-type") ?? declaredMimeType
+        break
+      }
+      bytes = undefined
     }
 
     if (!bytes) {
-      throw lastError instanceof Error
-        ? lastError
-        : new ZaloException("Attachment body is empty")
+      throw new ZaloException("Attachment body is empty")
     }
 
     const isPhotoMessage = attachment.type === "image"
