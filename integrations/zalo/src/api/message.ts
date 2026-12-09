@@ -9,11 +9,11 @@ import {
   storeIncomingImage,
   toStoredMediaFields,
 } from "@chatbotx.io/utils/store-incoming-image"
-import { fetch } from "cross-fetch"
 import imageSize from "image-size"
 import { ZALO_API_ENDPOINTS } from "../constants"
 import { handleZaloError, ZaloException } from "../lib/exception"
 import { ZaloHttpClient } from "../lib/http-client"
+import { logger } from "../lib/logger"
 import type { ZaloAuthValue } from "../schema/definition"
 import type {
   MessageAttachment,
@@ -39,6 +39,89 @@ export const sendMessageToZaloOA = (
     )
   })
 
+/**
+ * Zalo's CDN can answer `200` with an empty body for a photo the webhook has
+ * only just announced; the same URL serves the full image a moment later. So
+ * an empty body is retried after these waits instead of being stored as a
+ * 0-byte file (issue #1903).
+ */
+export const EMPTY_ATTACHMENT_RETRY_DELAYS_MS = [1000, 2000] as const
+
+type DownloadedAttachment = { bytes: ArrayBuffer; mimeType: string }
+
+const waitFor = (milliseconds: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, milliseconds))
+
+const fetchAttachmentBytes = async (
+  url: string,
+  accessToken: string,
+): Promise<DownloadedAttachment> => {
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
+    },
+  })
+
+  if (!response.ok) {
+    throw new ZaloException(`Failed to fetch attachment: ${response.status}`)
+  }
+
+  return {
+    bytes: await response.arrayBuffer(),
+    mimeType: response.headers.get("content-type") ?? "image/png",
+  }
+}
+
+const fetchNonEmptyAttachment = async (
+  url: string,
+  accessToken: string,
+): Promise<DownloadedAttachment | null> => {
+  const downloaded = await fetchAttachmentBytes(url, accessToken)
+  if (downloaded.bytes.byteLength > 0) {
+    return downloaded
+  }
+
+  for (const delay of EMPTY_ATTACHMENT_RETRY_DELAYS_MS) {
+    await waitFor(delay)
+    const retried = await fetchAttachmentBytes(url, accessToken)
+    if (retried.bytes.byteLength > 0) {
+      return retried
+    }
+  }
+
+  return null
+}
+
+/**
+ * `thumbnailUrl` is passed for photos only: a photo's thumbnail is the same
+ * picture, smaller, while a video's is just a still frame.
+ */
+const downloadAttachment = async ({
+  url,
+  thumbnailUrl,
+  accessToken,
+}: {
+  url: string
+  thumbnailUrl: string | undefined
+  accessToken: string
+}): Promise<DownloadedAttachment> => {
+  const downloaded = await fetchNonEmptyAttachment(url, accessToken)
+  if (downloaded) {
+    return downloaded
+  }
+
+  if (thumbnailUrl && thumbnailUrl !== url) {
+    logger.warn("Zalo photo download stayed empty; storing its thumbnail")
+    const thumbnail = await fetchAttachmentBytes(thumbnailUrl, accessToken)
+    if (thumbnail.bytes.byteLength > 0) {
+      return thumbnail
+    }
+  }
+
+  throw new ZaloException("Attachment download returned an empty body")
+}
+
 export const getMessageAttachmentEntity = ({
   ctx,
   attachment,
@@ -51,28 +134,18 @@ export const getMessageAttachmentEntity = ({
       throw new ZaloException("No attachment URL found")
     }
 
-    const response = await fetch(attachment.payload.url, {
-      headers: {
-        Authorization: `Bearer ${ctx.auth.tokens.accessToken}`,
-        "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
-      },
+    const isPhotoMessage = attachment.type === "image"
+    const downloaded = await downloadAttachment({
+      url: attachment.payload.url,
+      thumbnailUrl: isPhotoMessage ? attachment.payload.thumbnail : undefined,
+      accessToken: ctx.auth.tokens.accessToken,
     })
 
-    if (!response.ok) {
-      throw new ZaloException(`Failed to fetch attachment: ${response.status}`)
-    }
-
-    if (!response.body) {
-      throw new ZaloException("No response body received")
-    }
-
-    const declaredMimeType = response.headers.get("content-type") ?? "image/png"
-    const isPhotoMessage = attachment.type === "image"
     const stored = await storeIncomingImage({
       uploader: ctx.uploader,
       key: `${getMediaStoragePrefix(ctx)}/${createId()}`,
-      bytes: await response.arrayBuffer(),
-      mimeType: declaredMimeType,
+      bytes: downloaded.bytes,
+      mimeType: downloaded.mimeType,
       profile: isPhotoMessage ? "media" : "original",
       acl: "public-read",
     })
