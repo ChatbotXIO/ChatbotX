@@ -126,6 +126,8 @@
     "./sequence": "./src/sequence/index.ts",
     "./system-field": "./src/system-field/index.ts",
     "./tenant": "./src/enterprise/tenant/index.ts",
+    "./user": "./src/user/index.ts",
+    "./user-quota": "./src/user-quota/index.ts",
     "./utils": "./src/utils.ts",
     "./translation/channel-limits": "./src/translation/channel-limits.ts",
     "./translation/language-policy": "./src/translation/language-policy.ts",
