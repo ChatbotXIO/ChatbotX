@@ -15,6 +15,7 @@ vi.mock("../src/lib/http-client", async (importOriginal) => {
 const { getUserInstagramAccounts, selectPagesWithInstagram } = await import(
   "../src/apis/auth"
 )
+const { InstagramAPIException } = await import("../src/exception")
 
 const VERSION = "v25.0"
 
@@ -164,6 +165,58 @@ describe("getUserInstagramAccounts", () => {
     const accounts = await getUserInstagramAccounts("user-token", VERSION)
 
     expect(accounts.map((account) => account.id)).toEqual(["ig-2"])
+  })
+
+  test.each([
+    ["an app rate limit", 400, 4],
+    ["an Instagram Business Use Case limit", 400, 80_002],
+    ["a Meta server error", 500, 2],
+  ])("keeps an account whose profile lookup hit %s, named after its Page", async (_name, status, code) => {
+    routeGraph({
+      ...noBusinesses,
+      [`${VERSION}/me/accounts`]: () => ({
+        data: [page("page-1", "ig-1"), page("page-2", "ig-2")],
+      }),
+      [`${VERSION}/ig-1`]: () => {
+        throw new InstagramAPIException("limited", status, code)
+      },
+      [`${VERSION}/ig-2`]: () => instagramProfile("ig-2"),
+    })
+
+    const accounts = await getUserInstagramAccounts("user-token", VERSION)
+
+    expect(accounts).toEqual([
+      {
+        id: "ig-1",
+        name: "Page page-1",
+        pageId: "page-1",
+        pageAccessToken: "page-1-token",
+      },
+      {
+        id: "ig-2",
+        name: "IG ig-2",
+        username: "user_ig-2",
+        profile_picture_url: undefined,
+        pageId: "page-2",
+        pageAccessToken: "page-2-token",
+      },
+    ])
+  })
+
+  test("still skips an account whose profile lookup is refused for permission", async () => {
+    routeGraph({
+      ...noBusinesses,
+      [`${VERSION}/me/accounts`]: () => ({
+        data: [page("page-1", "ig-1")],
+      }),
+      [`${VERSION}/ig-1`]: () => {
+        throw new InstagramAPIException("(#10) Permission denied", 400, 10)
+      },
+    })
+
+    await expect(
+      getUserInstagramAccounts("user-token", VERSION),
+    ).resolves.toEqual([])
   })
 
   test("still fails when /me/accounts itself fails", async () => {
