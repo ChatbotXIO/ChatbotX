@@ -126,6 +126,7 @@ vi.mock("@/lib/auth/utils", () => ({
 vi.mock("@chatbotx.io/redis", () => ({
   withCache: vi.fn((_key: string, loader: () => unknown) => loader()),
   invalidateCacheByTags: vi.fn(),
+  bloomFilter: {},
 }))
 
 vi.mock("@/lib/log", () => ({
