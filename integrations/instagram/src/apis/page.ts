@@ -124,11 +124,26 @@ export const unsubscribePageFromInstagramWebhook = (props: {
   })
 }
 
+/**
+ * The field names a `messenger_profile` DELETE sends. graph.instagram.com
+ * (Instagram Login) accepts the callers' upper-case names; graph.facebook.com
+ * (Unified Login) rejects them with (#100) subcode 2534086 and only takes
+ * `ice_breakers` / `persistent_menu`.
+ */
+export const toProfileFieldNames = (
+  auth: Pick<InstagramAuthValue, "metadata">,
+  fields: string[],
+): string[] =>
+  auth.metadata.loginType === "unified"
+    ? fields.map((field) => field.toLowerCase())
+    : fields
+
 export const deleteProfileFields = (props: {
   ctx: Context<InstagramAuthValue>
   fields: string[]
 }): Promise<void> => {
-  const { ctx, fields } = props
+  const { ctx } = props
+  const fields = toProfileFieldNames(ctx.auth, props.fields)
   const version = ctx.auth.metadata.version ?? DEFAULT_API_VERSION
   const endpoint = `${version}/${getInstagramAccountNode(ctx.auth)}/messenger_profile`
 
