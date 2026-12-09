@@ -6,7 +6,11 @@ import {
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
-import { generateAuthUrl as generateInstagramAuthUrl } from "@chatbotx.io/integration-instagram"
+import {
+  generateAuthUrl as generateInstagramAuthUrl,
+  type InstagramAuthValue,
+  resolveInstagramReconnectApp,
+} from "@chatbotx.io/integration-instagram"
 import { generateAuthUrl as generateInstagramFacebookAuthUrl } from "@chatbotx.io/integration-instagram-facebook"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { redirect } from "next/navigation"
@@ -88,17 +92,21 @@ export const reconnectInstagramAction = workspaceActionClient
           reconnectIntegrationId: integrationId,
         },
       }
-      // A credential with a Unified Login configuration reconnects through
-      // Unified Login, the same dialog its connect opens.
-      const authUrl = connectedWithFacebookLogin
-        ? generateInstagramFacebookAuthUrl(authUrlParams)
-        : generateInstagramAuthUrl({
-            ...authUrlParams,
-            unifiedLoginConfigId:
-              "unifiedLoginConfigId" in instagramCredential.config
-                ? instagramCredential.config.unifiedLoginConfigId
-                : undefined,
-          })
+      if (connectedWithFacebookLogin) {
+        return redirect(generateInstagramFacebookAuthUrl(authUrlParams))
+      }
+      // A channel connected by direct Instagram Login keeps that login (and
+      // its own app) even after the credential moved to Unified Login; the
+      // callback re-derives the same choice from the same row.
+      const app = resolveInstagramReconnectApp({
+        credential: instagramCredential.config,
+        auth: integrationInstagram.auth as InstagramAuthValue | null,
+      })
+      const authUrl = generateInstagramAuthUrl({
+        ...authUrlParams,
+        clientId: app.clientId,
+        unifiedLoginConfigId: app.unifiedLoginConfigId,
+      })
 
       return redirect(authUrl)
     },

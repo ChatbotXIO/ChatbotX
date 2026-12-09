@@ -264,7 +264,13 @@ vi.mock("@chatbotx.io/integration-facebook-ads", () => ({
   exchangeLongLivedToken: mockExchangeFacebookAdsLongLivedToken,
 }))
 
-vi.mock("@chatbotx.io/integration-instagram", () => ({
+vi.mock("@chatbotx.io/integration-instagram", async () => ({
+  // The real decision: the callback must pick the same app the authorize URL did.
+  resolveInstagramReconnectApp: (
+    await vi.importActual<
+      typeof import("@chatbotx.io/integration-instagram/apis/auth")
+    >("@chatbotx.io/integration-instagram/apis/auth")
+  ).resolveInstagramReconnectApp,
   exchangeCodeForToken: mockExchangeInstagramCode,
   exchangeUnifiedCodeForToken: mockExchangeUnifiedInstagramCode,
   getInstagramAccount: mockGetInstagramAccount,
@@ -1157,6 +1163,60 @@ describe("handleCallback OAuth reconnect", () => {
         grantedScopes: null,
         loginType: "unified",
         clientBusinessId: "business-1",
+      }),
+    )
+  })
+
+  test("instagram reconnect keeps a direct-login channel on its own Instagram app under a Unified Login credential", async () => {
+    mockResolveForOwner.mockResolvedValue({
+      config: {
+        clientId: "meta-app-1",
+        clientSecret: "meta-secret-1",
+        version: "v23.0",
+        unifiedLoginConfigId: "config-1",
+      },
+    })
+    mockFindInstagramIntegration.mockResolvedValueOnce({
+      id: "7",
+      type: "instagram",
+      auth: {
+        clientId: "ig-app-old",
+        clientSecret: "ig-secret-old",
+        metadata: { loginType: "direct" },
+      },
+    })
+    mockExchangeInstagramCode.mockResolvedValue({
+      accessToken: "ig-user-token",
+      grantedScopes: null,
+      userId: "ig-user-1",
+    })
+    mockReconnectInstagramHandler.mockResolvedValue({ status: "success" })
+
+    await handleCallback(
+      "instagram",
+      buildCallbackRequest("instagram", {
+        workspaceId: "1",
+        referer: REFERER,
+        reconnectIntegrationId: "7",
+      }),
+    )
+
+    expect(mockExchangeUnifiedInstagramCode).not.toHaveBeenCalled()
+    expect(mockExchangeInstagramCode).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientId: "ig-app-old",
+        clientSecret: "ig-secret-old",
+      }),
+      expect.any(String),
+      expect.any(String),
+    )
+    expect(mockReconnectInstagramHandler).toHaveBeenCalledWith(
+      expect.objectContaining({
+        credentialConfig: expect.objectContaining({
+          clientId: "ig-app-old",
+          clientSecret: "ig-secret-old",
+        }),
+        loginType: "direct",
       }),
     )
   })

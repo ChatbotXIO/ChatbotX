@@ -1,11 +1,14 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const { removeSpy, resolveSpy, upsertSpy } = vi.hoisted(() => ({
-  removeSpy: vi.fn(),
-  resolveSpy: vi.fn(),
-  upsertSpy: vi.fn(),
-}))
+const { findDecryptedSpy, removeSpy, resolveSpy, upsertSpy } = vi.hoisted(
+  () => ({
+    findDecryptedSpy: vi.fn(),
+    removeSpy: vi.fn(),
+    resolveSpy: vi.fn(),
+    upsertSpy: vi.fn(),
+  }),
+)
 vi.mock("@/lib/safe-action", () => {
   const chain: Record<string, any> = {}
   chain.bindArgsSchemas = () => chain
@@ -14,7 +17,11 @@ vi.mock("@/lib/safe-action", () => {
   return { authActionClient: chain }
 })
 vi.mock("@chatbotx.io/business", () => ({
-  platformCredentialService: { remove: removeSpy, upsert: upsertSpy },
+  platformCredentialService: {
+    findDecrypted: findDecryptedSpy,
+    remove: removeSpy,
+    upsert: upsertSpy,
+  },
 }))
 vi.mock("../src/features/platform-credentials/scope", () => ({
   credentialScopeSchema: {},
@@ -56,6 +63,52 @@ describe("Instagram credential actions", () => {
         clientSecret: "secret",
       },
     })
+  })
+  const unifiedInput = {
+    clientId: "meta-app",
+    version: "v25.0",
+    verifyToken: "verify",
+    clientSecret: "meta-secret",
+    unifiedLoginConfigId: "config-1",
+  }
+  const saveUnified = (legacyClientSecret: string) =>
+    call(updateInstagramSettingAction)({
+      ctx: { user: { id: "user-1" } },
+      bindArgsParsedInputs: ["user"],
+      parsedInput: { ...unifiedInput, legacyClientSecret },
+    })
+  const savedConfig = () => upsertSpy.mock.calls[0][0].config
+
+  test("a typed old Instagram app secret is saved", async () => {
+    await saveUnified("old-secret")
+    expect(savedConfig()).toEqual({
+      ...unifiedInput,
+      legacyClientSecret: "old-secret",
+    })
+    expect(findDecryptedSpy).not.toHaveBeenCalled()
+  })
+  test("a blank old Instagram app secret keeps the stored one", async () => {
+    findDecryptedSpy.mockResolvedValue({
+      config: { legacyClientSecret: "stored-secret" },
+    })
+    await saveUnified("")
+    expect(findDecryptedSpy).toHaveBeenCalledWith({
+      userId: "user-1",
+      type: "instagram",
+    })
+    expect(savedConfig().legacyClientSecret).toBe("stored-secret")
+  })
+  test("the old Instagram app secret is dropped without a Unified Login configuration", async () => {
+    await call(updateInstagramSettingAction)({
+      ctx: { user: { id: "user-1" } },
+      bindArgsParsedInputs: ["user"],
+      parsedInput: {
+        ...unifiedInput,
+        unifiedLoginConfigId: "",
+        legacyClientSecret: "old-secret",
+      },
+    })
+    expect(savedConfig()).not.toHaveProperty("legacyClientSecret")
   })
   test.each([
     "clientId",

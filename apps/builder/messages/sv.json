@@ -2719,6 +2719,10 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
+    "legacyInstagramAppSecret": {
+      "label": "Gammal Instagram App Secret",
+      "description": "Endast med en Unified Login-konfiguration: Instagram App Secret för tidigare anslutna kanaler, så att deras webhooks fortsätter att fungera. Lämna tomt för att behålla det sparade värdet."
+    },
     "consecutiveFailedReply": {
       "label": "Misslyckade svar i följd"
     },

@@ -2320,6 +2320,10 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
+    "legacyInstagramAppSecret": {
+      "label": "Oude Instagram App Secret",
+      "description": "Alleen met een Unified Login-configuratie: de Instagram App Secret van eerder gekoppelde kanalen, zodat hun webhooks blijven werken. Laat leeg om de opgeslagen waarde te behouden."
+    },
     "systemUserId": {
       "label": "Systeemgebruikers-ID"
     },

@@ -2562,6 +2562,10 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
+    "legacyInstagramAppSecret": {
+      "label": "Vanha Instagram App Secret",
+      "description": "Vain Unified Login -määrityksen kanssa: aiemmin yhdistettyjen kanavien Instagram App Secret, jotta niiden webhookit toimivat edelleen. Jätä tyhjäksi säilyttääksesi tallennetun arvon."
+    },
     "systemUserId": {
       "label": "Järjestelmäkäyttäjän tunnus"
     },

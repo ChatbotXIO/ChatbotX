@@ -32,6 +32,24 @@ const verifyWebhookSignature = async (
 }
 
 /**
+ * A Unified Login credential's own (Meta app) secret, then the old Instagram
+ * Login app's: channels connected through that old app keep receiving
+ * webhooks signed with its secret.
+ */
+const verifyWithAnySecret = async (
+  payload: string,
+  signature: string,
+  secrets: (string | undefined)[],
+): Promise<boolean> => {
+  for (const secret of secrets) {
+    if (secret && (await verifyWebhookSignature(payload, signature, secret))) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
  * `live_comments` carries comments on a live broadcast; its value has the same
  * shape as `comments`. Meta asks apps to tell the two apart — a live comment
  * only accepts a private reply, and only while the broadcast runs.
@@ -74,11 +92,10 @@ const handleWebhookEvent = async (
       throw new InstagramWebhookException("Missing webhook signature")
     }
 
-    const isValidSignature = await verifyWebhookSignature(
-      body,
-      signature,
+    const isValidSignature = await verifyWithAnySecret(body, signature, [
       config.clientSecret,
-    )
+      config.legacyClientSecret,
+    ])
 
     if (!isValidSignature) {
       throw new InstagramWebhookException("Invalid webhook signature")

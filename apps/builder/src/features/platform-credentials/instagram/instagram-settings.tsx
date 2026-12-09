@@ -206,6 +206,7 @@ export function EditInstagramSettingsForm({
             verifyToken: publicConfig?.verifyToken ?? "",
             clientSecret: "",
             unifiedLoginConfigId: publicConfig?.unifiedLoginConfigId ?? "",
+            legacyClientSecret: "",
           } satisfies InstagramCredentialUpdate,
         },
       },
@@ -250,6 +251,13 @@ export function EditInstagramSettingsForm({
         <InputField
           label={t("fields.unifiedLoginConfigId.label")}
           name="unifiedLoginConfigId"
+        />
+
+        <InputField
+          description={t("fields.legacyInstagramAppSecret.description")}
+          label={t("fields.legacyInstagramAppSecret.label")}
+          name="legacyClientSecret"
+          type="password"
         />
 
         <div className="flex items-center justify-between gap-2">

@@ -14,6 +14,22 @@ provider:
 Existing direct-login credentials keep their previous behavior when the new
 field is empty.
 
+## Moving an existing installation to Unified Login
+
+Channels connected before the switch keep working on the old Instagram app:
+
+- **Reconnect** of a channel connected by direct Instagram Login keeps that
+  login and uses the Instagram App ID and secret stored on the channel itself,
+  so its existing Meta app needs no change. A Unified Login channel, or a
+  direct one with no stored app, reconnects through Unified Login.
+- **Webhooks** of those channels are still signed by the old Instagram app.
+  Enter its secret in the optional **Old Instagram App Secret** field;
+  ChatbotX accepts a webhook signed by either secret. Leaving the field blank
+  on a later save keeps the stored value; clearing the Unified Login
+  configuration drops it.
+- New connections always go through Unified Login, whose dialog also lets a
+  person sign in with an Instagram account.
+
 ## Meta Unified Login setup
 
 In **Admin → Platform credentials → Instagram**, configure:

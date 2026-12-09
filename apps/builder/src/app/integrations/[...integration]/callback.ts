@@ -1,6 +1,7 @@
 import {
   appointmentExternalCalendarService,
   hasWorkspaceAccess,
+  instagramIntegrationService,
   integrationFacebookAdsService,
   integrationService,
   integrationThreadsService,
@@ -26,6 +27,8 @@ import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import {
   exchangeCodeForToken as exchangeInstagramCode,
   exchangeUnifiedCodeForToken as exchangeUnifiedInstagramCode,
+  type InstagramAuthValue,
+  resolveInstagramReconnectApp,
 } from "@chatbotx.io/integration-instagram"
 import { exchangeCodeForToken as exchangeInstagramFacebookCode } from "@chatbotx.io/integration-instagram-facebook"
 import {
@@ -877,32 +880,43 @@ export const handleCallback = async (
         )
       }
 
-      // The same credential decided the authorize URL
-      // (`reconnectInstagramAction`): a Unified Login configuration means the
-      // code came from Unified Login and must be exchanged on
-      // graph.facebook.com.
-      const exchanged = instagramCredential.config.unifiedLoginConfigId
-        ? {
-            loginType: "unified" as const,
-            grantedScopes: null,
-            ...(await exchangeUnifiedInstagramCode(
-              instagramCredential.config,
-              code,
-              callbackUrl,
-            )),
-          }
-        : {
-            loginType: "direct" as const,
-            clientBusinessId: undefined,
-            ...(await exchangeInstagramCode(
-              instagramCredential.config,
-              code,
-              callbackUrl,
-            )),
-          }
+      // The same credential and row decided the authorize URL
+      // (`reconnectInstagramAction`): Unified Login codes are exchanged on
+      // graph.facebook.com, direct ones with the app that issued them — the
+      // channel's own old Instagram app once the credential is a Meta app.
+      const reconnectingIntegration =
+        await instagramIntegrationService.findByIdForWorkspace({
+          id: stateParams.reconnectIntegrationId,
+          workspaceId: workspace.id,
+        })
+      const app = resolveInstagramReconnectApp({
+        credential: instagramCredential.config,
+        auth: reconnectingIntegration?.auth as InstagramAuthValue | undefined,
+      })
+      const appConfig = {
+        ...instagramCredential.config,
+        clientId: app.clientId,
+        clientSecret: app.clientSecret,
+      }
+      const exchanged =
+        app.loginType === "unified"
+          ? {
+              loginType: "unified" as const,
+              grantedScopes: null,
+              ...(await exchangeUnifiedInstagramCode(
+                appConfig,
+                code,
+                callbackUrl,
+              )),
+            }
+          : {
+              loginType: "direct" as const,
+              clientBusinessId: undefined,
+              ...(await exchangeInstagramCode(appConfig, code, callbackUrl)),
+            }
 
       const result = await reconnectInstagramHandler({
-        credentialConfig: instagramCredential.config,
+        credentialConfig: appConfig,
         workspaceId: workspace.id,
         integrationId: stateParams.reconnectIntegrationId,
         userId,

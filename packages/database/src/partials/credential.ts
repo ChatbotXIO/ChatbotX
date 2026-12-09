@@ -90,6 +90,10 @@ export const instagramCredentialSchema = instagramCredentialBaseSchema.extend({
   // this is the Facebook Login for Business configuration used by Unified
   // Login. Optional keeps every pre-Unified encrypted credential readable.
   unifiedLoginConfigId: z.string().optional(),
+  // The Instagram Login app secret of channels connected before the credential
+  // moved to a Unified Login (Meta) app. That old app keeps signing their
+  // webhooks, so the webhook route accepts either secret. Never public.
+  legacyClientSecret: z.string().optional(),
 })
 export type InstagramCredential = z.infer<typeof instagramCredentialSchema>
 
@@ -430,13 +434,18 @@ export const instagramCredentialUpdateSchema = z.object({
   verifyToken: z.string().trim().min(1),
   clientSecret: z.string().trim().min(1),
   unifiedLoginConfigId: z.string().trim().optional(),
+  /** Blank keeps the stored value: the form never reads secrets back. */
+  legacyClientSecret: z.string().trim().optional(),
 })
 export type InstagramCredentialUpdate = z.infer<
   typeof instagramCredentialUpdateSchema
 >
 
 export const instagramFacebookCredentialUpdateSchema =
-  instagramCredentialUpdateSchema.omit({ unifiedLoginConfigId: true })
+  instagramCredentialUpdateSchema.omit({
+    unifiedLoginConfigId: true,
+    legacyClientSecret: true,
+  })
 export type InstagramFacebookCredentialUpdate = z.infer<
   typeof instagramFacebookCredentialUpdateSchema
 >

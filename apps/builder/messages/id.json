@@ -2562,6 +2562,10 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
+    "legacyInstagramAppSecret": {
+      "label": "App Secret Instagram lama",
+      "description": "Hanya dengan konfigurasi Unified Login: App Secret Instagram dari channel yang terhubung sebelumnya, agar webhook-nya tetap berfungsi. Kosongkan untuk mempertahankan nilai tersimpan."
+    },
     "systemUserId": {
       "label": "ID Pengguna Sistem"
     },

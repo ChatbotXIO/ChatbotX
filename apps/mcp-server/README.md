@@ -136,6 +136,9 @@ empty preserves the legacy direct Instagram OAuth flow. The Meta configuration
 must issue a non-expiring Business Integration System User token because the
 current Instagram integration neither refreshes user tokens nor rotates
 expiring system-user tokens.
+Channels connected earlier by direct Instagram Login keep reconnecting through
+their own Instagram app; their webhooks need the optional old Instagram App
+Secret in the same settings.
 
 ### Contacts
 
