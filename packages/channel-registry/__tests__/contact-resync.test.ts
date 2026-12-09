@@ -32,6 +32,13 @@ class FakeSdkException extends Error {
     this.httpStatusCode = httpStatusCode
   }
 }
+class FakeChannelError extends Error {
+  readonly code: string
+  constructor(message: string, code: string) {
+    super(message)
+    this.code = code
+  }
+}
 class FakeLockError extends Error {
   readonly key: string
   constructor(key: string) {
@@ -80,7 +87,10 @@ vi.mock("@chatbotx.io/redis", () => ({
   isLockAcquisitionError: (error: unknown, key: string) =>
     error instanceof FakeLockError && error.key === key,
 }))
-vi.mock("@chatbotx.io/sdk", () => ({ SdkException: FakeSdkException }))
+vi.mock("@chatbotx.io/sdk", () => ({
+  ChannelError: FakeChannelError,
+  SdkException: FakeSdkException,
+}))
 vi.mock("@chatbotx.io/integration-messenger/apis/sync", () => ({
   listConversations: mocks.listMessengerConversations,
 }))
@@ -302,6 +312,37 @@ describe("resyncConversationMessages", () => {
 
     await expect(sync()).rejects.toMatchObject({ httpStatusCode: 400 })
     expect(mocks.findIntegrationForCoexist).not.toHaveBeenCalled()
+  })
+
+  test("a contact inbox whose channel is no longer connected is skipped", async () => {
+    const otherPageInbox = { ...messengerInbox, id: "44", sourceId: "psid-2" }
+    mocks.listByContactId.mockResolvedValue([messengerInbox, otherPageInbox])
+    mocks.getIntegrationFromContactInbox.mockRejectedValueOnce(
+      new FakeChannelError("no auth", "integration_auth_missing"),
+    )
+
+    await expect(sync()).resolves.toEqual({ importedMessages: 3 })
+    expect(mocks.runExclusive).toHaveBeenCalledTimes(1)
+    expect(mocks.runExclusive.mock.calls[0][0].key).toBe("inbox-resync:44")
+  })
+
+  test("no connected channel left answers 404, and any other lookup failure is rethrown", async () => {
+    mocks.getIntegrationFromContactInbox.mockRejectedValueOnce(
+      new FakeChannelError("no auth", "integration_auth_missing"),
+    )
+    await expect(sync()).rejects.toMatchObject({
+      message: "The channel of this conversation is no longer connected",
+      httpStatusCode: 404,
+    })
+    expect(mocks.runExclusive).not.toHaveBeenCalled()
+    expect(mocks.setCooldown).not.toHaveBeenCalled()
+
+    mocks.findIntegrationForCoexist.mockResolvedValueOnce(null)
+    await expect(sync()).rejects.toMatchObject({ httpStatusCode: 404 })
+
+    const outage = new Error("db down")
+    mocks.getIntegrationFromContactInbox.mockRejectedValueOnce(outage)
+    await expect(sync()).rejects.toBe(outage)
   })
 
   test("syncs only the named contact inbox", async () => {

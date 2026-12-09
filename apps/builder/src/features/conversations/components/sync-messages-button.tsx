@@ -6,7 +6,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
-import { isMessageResyncChannel } from "@chatbotx.io/utils/channel"
 import { useQueryClient } from "@tanstack/react-query"
 import { RefreshCwIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -18,6 +17,7 @@ import { INBOX_MESSAGES_PER_PAGE } from "../../chat/store/chat-store"
 import { useChatStore } from "../../chat/store/chat-store-provider"
 import { syncConversationMessagesAction } from "../actions/sync-conversation-messages.action"
 import type { ListConversationItemResource } from "../schema/resource"
+import { canSyncConversationMessages } from "../utils/contact-inbox"
 
 type SyncMessagesButtonProps = {
   conversation: ListConversationItemResource
@@ -26,7 +26,8 @@ type SyncMessagesButtonProps = {
 /**
  * Reads the conversation's Messenger/Instagram threads back from Meta and
  * stores the messages a lost webhook dropped (`conversations.syncMessages`).
- * Rendered only for a conversation with a Messenger or Instagram inbox.
+ * Rendered only for a conversation with a connected Messenger or Instagram
+ * inbox.
  */
 export function SyncMessagesButton({ conversation }: SyncMessagesButtonProps) {
   const t = useTranslations()
@@ -64,10 +65,7 @@ export function SyncMessagesButton({ conversation }: SyncMessagesButtonProps) {
     },
   )
 
-  const canSync = conversation.contactInboxes.some((contactInbox) =>
-    isMessageResyncChannel(contactInbox.channel),
-  )
-  if (!canSync) {
+  if (!canSyncConversationMessages(conversation)) {
     return null
   }
 

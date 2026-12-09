@@ -20,6 +20,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { resolveConversationMessagingWindow } from "@chatbotx.io/sdk"
 import { zodBigintAsString } from "@chatbotx.io/utils"
+import { inboxStatuses } from "@chatbotx.io/utils/conversation"
 import { endOfHour } from "date-fns"
 import z from "zod"
 import {
@@ -91,7 +92,10 @@ const mapConversationContactInboxes = (
 ): ConversationContactInboxResource[] =>
   contactInboxes.map((contactInbox) => ({
     ...mapConversationContactInbox(contactInbox, conversationSourceId),
-    inbox: contactInbox.inbox,
+    inbox: {
+      name: contactInbox.inbox.name,
+      status: inboxStatuses.safeParse(contactInbox.inbox.status).data ?? null,
+    },
     adReferral: resolveAdReferral(contactInbox.referral),
     googleAdsClick: resolveGoogleAdsClick(contactInbox.referral),
     // Conversation routing (thread control): the composer's standby lock and
