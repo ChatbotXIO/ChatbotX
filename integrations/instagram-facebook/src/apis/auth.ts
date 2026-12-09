@@ -1,6 +1,8 @@
+import { fetchAllCursorPages } from "@chatbotx.io/utils"
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
 import { instagramGraphClient } from "../lib/http-client"
+import { logger } from "../lib/logger"
 import { exchangeLongLivedToken } from "./page"
 
 const FACEBOOK_OAUTH_BASE = "https://www.facebook.com"
@@ -262,61 +264,224 @@ export async function getPageInstagramAccess(input: {
     : null
 }
 
+/**
+ * 50 rows a page: Meta rejects a page of Pages that carries too much data
+ * (error code 1), and 50 stays clear of it with these few fields.
+ */
+const GRAPH_PAGE_LIMIT = 50
+/** 50 × 40 = 2,000 Pages per edge: the same ceiling the Messenger picker uses. */
+const GRAPH_MAX_PAGES = 40
+const PAGE_FIELDS = "id,name,access_token,instagram_business_account"
+/** Business portfolios read at once, so a user in many of them cannot fan out unbounded. */
+const BUSINESS_BATCH_SIZE = 5
+/** Instagram profile lookups run at once. */
+const INSTAGRAM_LOOKUP_BATCH_SIZE = 10
+
+type FacebookBusiness = { id: string }
+
+function fetchAllGraphPages<T>(
+  endpoint: string,
+  fields: string,
+  accessToken: string,
+): Promise<T[]> {
+  return fetchAllCursorPages<T>({
+    endpoint,
+    fields,
+    accessToken,
+    // Arrow wrapper keeps `this` bound to the client instance.
+    get: (pageEndpoint, options) =>
+      instagramGraphClient.get(pageEndpoint, options),
+    limit: GRAPH_PAGE_LIMIT,
+    maxPages: GRAPH_MAX_PAGES,
+  })
+}
+
+/** Pages the user holds a role on directly, every page of `/me/accounts`. */
+function getDirectPages(
+  userAccessToken: string,
+  version: string,
+): Promise<FacebookPageWithIg[]> {
+  const endpoint = `${version}/me/accounts`
+  return rescue(endpoint, () =>
+    fetchAllGraphPages<FacebookPageWithIg>(
+      endpoint,
+      PAGE_FIELDS,
+      userAccessToken,
+    ),
+  )
+}
+
+/** The owned and client Pages of one Business portfolio; a failing edge is skipped. */
+async function getBusinessPortfolioPages(
+  businessId: string,
+  userAccessToken: string,
+  version: string,
+): Promise<FacebookPageWithIg[]> {
+  const edges = ["owned_pages", "client_pages"] as const
+  const pagesPerEdge = await Promise.all(
+    edges.map(async (edge) => {
+      const endpoint = `${version}/${businessId}/${edge}`
+      try {
+        return await rescue(endpoint, () =>
+          fetchAllGraphPages<FacebookPageWithIg>(
+            endpoint,
+            PAGE_FIELDS,
+            userAccessToken,
+          ),
+        )
+      } catch (error) {
+        logger.warn(
+          { err: error, businessId, edge },
+          "Instagram connect: could not read the Pages of a Business portfolio",
+        )
+        return []
+      }
+    }),
+  )
+  return pagesPerEdge.flat()
+}
+
+/**
+ * Pages reachable only through a Business portfolio. `/me/accounts` lists a
+ * Page only when the person holds a role on it directly, so an Instagram
+ * account linked to a Page the person manages through a Business portfolio
+ * never showed up there and the connect ended with "no Instagram account".
+ * Best-effort: any failure falls back to the direct Pages alone.
+ */
+async function getBusinessManagedPages(
+  userAccessToken: string,
+  version: string,
+): Promise<FacebookPageWithIg[]> {
+  const endpoint = `${version}/me/businesses`
+  let businesses: FacebookBusiness[]
+  try {
+    businesses = await rescue(endpoint, () =>
+      fetchAllGraphPages<FacebookBusiness>(endpoint, "id", userAccessToken),
+    )
+  } catch (error) {
+    logger.warn(
+      { err: error },
+      "Instagram connect: could not list Business portfolios, using direct Pages only",
+    )
+    return []
+  }
+
+  const pages: FacebookPageWithIg[] = []
+  for (let index = 0; index < businesses.length; index += BUSINESS_BATCH_SIZE) {
+    const batch = businesses.slice(index, index + BUSINESS_BATCH_SIZE)
+    const batchPages = await Promise.all(
+      batch.map((business) =>
+        getBusinessPortfolioPages(business.id, userAccessToken, version),
+      ),
+    )
+    pages.push(...batchPages.flat())
+  }
+  return pages
+}
+
+/**
+ * One entry per Page that has an Instagram account linked and a Page token
+ * (a Page reached without enough access carries no `access_token` and could
+ * not send or receive messages). A direct Page wins over the same Page seen
+ * again through a Business portfolio.
+ */
+export function selectPagesWithInstagram(
+  pages: FacebookPageWithIg[],
+): FacebookPageWithIg[] {
+  const byPageId = new Map<string, FacebookPageWithIg>()
+  for (const page of pages) {
+    if (
+      page.access_token &&
+      page.instagram_business_account?.id &&
+      !byPageId.has(page.id)
+    ) {
+      byPageId.set(page.id, page)
+    }
+  }
+  return [...byPageId.values()]
+}
+
+async function getInstagramAccountOfPage(
+  page: FacebookPageWithIg,
+  version: string,
+): Promise<InstagramAccount | null> {
+  const igId = page.instagram_business_account?.id
+  if (!igId) {
+    return null
+  }
+
+  const igEndpoint = `${version}/${igId}`
+  try {
+    const igRes: InstagramUserResponse = await rescue(igEndpoint, async () =>
+      instagramGraphClient.get<InstagramUserResponse>(igEndpoint, {
+        searchParams: {
+          fields: "id,name,username,profile_picture_url",
+          access_token: page.access_token,
+        },
+      }),
+    )
+    return {
+      id: igRes.id,
+      name: igRes.name,
+      username: igRes.username,
+      profile_picture_url: igRes.profile_picture_url,
+      pageId: page.id,
+      pageAccessToken: page.access_token,
+    }
+  } catch (error) {
+    logger.warn(
+      { err: error, pageId: page.id, igId },
+      "Instagram connect: skipped an Instagram account whose profile could not be read",
+    )
+    return null
+  }
+}
+
+/**
+ * Every Instagram account the person can connect: the ones linked to Pages
+ * they hold a role on directly, plus the ones linked to Pages they reach
+ * through a Business portfolio. One entry per Instagram account.
+ */
 export async function getUserInstagramAccounts(
   userAccessToken: string,
   version: string = DEFAULT_API_VERSION,
 ): Promise<InstagramAccount[]> {
-  const pagesEndpoint = `${version}/me/accounts`
+  const [directPages, businessPages] = await Promise.all([
+    getDirectPages(userAccessToken, version),
+    getBusinessManagedPages(userAccessToken, version),
+  ])
+  const pagesWithIg = selectPagesWithInstagram([
+    ...directPages,
+    ...businessPages,
+  ])
 
-  const pagesRes = await rescue(pagesEndpoint, async () => {
-    const res: { data: FacebookPageWithIg[] } = await instagramGraphClient.get(
-      pagesEndpoint,
-      {
-        searchParams: {
-          fields: "id,name,access_token,instagram_business_account",
-          access_token: userAccessToken,
-        },
-      },
+  const accounts: InstagramAccount[] = []
+  const seenInstagramIds = new Set<string>()
+  for (
+    let index = 0;
+    index < pagesWithIg.length;
+    index += INSTAGRAM_LOOKUP_BATCH_SIZE
+  ) {
+    const batch = pagesWithIg.slice(index, index + INSTAGRAM_LOOKUP_BATCH_SIZE)
+    const batchAccounts = await Promise.all(
+      batch.map((page) => getInstagramAccountOfPage(page, version)),
     )
-    return res.data
-  })
-
-  const pagesWithIg = pagesRes.filter((page) => page.instagram_business_account)
-
-  const accounts: (InstagramAccount | null)[] = await Promise.all(
-    pagesWithIg.map(async (page): Promise<InstagramAccount | null> => {
-      const igId = page.instagram_business_account?.id
-      if (!igId) {
-        return null
+    for (const account of batchAccounts) {
+      if (account && !seenInstagramIds.has(account.id)) {
+        seenInstagramIds.add(account.id)
+        accounts.push(account)
       }
+    }
+  }
 
-      const igEndpoint = `${version}/${igId}`
-      try {
-        const igRes: InstagramUserResponse = await rescue(
-          igEndpoint,
-          async () =>
-            instagramGraphClient.get<InstagramUserResponse>(igEndpoint, {
-              searchParams: {
-                fields: "id,name,username,profile_picture_url",
-                access_token: page.access_token,
-              },
-            }),
-        )
-        return {
-          id: igRes.id,
-          name: igRes.name,
-          username: igRes.username,
-          profile_picture_url: igRes.profile_picture_url,
-          pageId: page.id,
-          pageAccessToken: page.access_token,
-        }
-      } catch {
-        return null
-      }
-    }),
+  logger.debug(
+    {
+      directPageCount: directPages.length,
+      businessPageCount: businessPages.length,
+      pagesWithInstagramCount: pagesWithIg.length,
+      accountCount: accounts.length,
+    },
+    "Instagram connect: listed Instagram accounts",
   )
-
-  return accounts.filter(
-    (account): account is InstagramAccount => account !== null,
-  )
+  return accounts
 }
