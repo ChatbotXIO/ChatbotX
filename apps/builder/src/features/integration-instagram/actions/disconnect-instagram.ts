@@ -47,13 +47,6 @@ export const disconnectInstagram = async (ctx: {
       await integrations.instagram.disconnect(authValue)
     }
   } catch (error) {
-    logger.warn(
-      {
-        err: error instanceof Error ? error.message : String(error),
-      },
-      "Instagram disconnect API call failed — proceeding with local cleanup",
-    )
-
     const isSafeToIgnore = isFacebook
       ? isDisconnectSafeErrorFacebook(error)
       : isDisconnectSafeError(error)
@@ -61,6 +54,13 @@ export const disconnectInstagram = async (ctx: {
     if (!isSafeToIgnore) {
       throw error
     }
+
+    logger.warn(
+      {
+        err: error instanceof Error ? error.message : String(error),
+      },
+      "Instagram disconnect API call failed — proceeding with local cleanup",
+    )
   }
 
   await instagramIntegrationService.disconnectChannel({
