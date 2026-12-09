@@ -1,4 +1,7 @@
-import { publisherKeyForInbox } from "@chatbotx.io/utils/publish-destination"
+import {
+  isInstagramOnFacebookGraph,
+  publisherKeyForInbox,
+} from "@chatbotx.io/utils/publish-destination"
 import type { PublisherKey } from "@chatbotx.io/utils/social-publisher"
 import { and, type DatabaseClient, db, eq, sql } from "../../client"
 import type { SocialProvider } from "../../partials/social-account"
@@ -56,6 +59,11 @@ export const socialPostRemovalRepository = {
       .select({
         id: socialPostTargetModel.id,
         igType: integrationInstagramModel.type,
+        // Only the login type, never the token: a Unified Login channel
+        // publishes (and so deletes) on graph.facebook.com.
+        igLoginType: sql<
+          string | null
+        >`${integrationInstagramModel.auth}->'metadata'->>'loginType'`,
         provider: socialPostTargetModel.provider,
         removedAt: socialPostTargetModel.removedAt,
         status: socialPostTargetModel.status,
@@ -78,14 +86,17 @@ export const socialPostRemovalRepository = {
           eq(socialPostTargetModel.workspaceId, input.workspaceId),
         ),
       )
-    return rows.map(({ igType, ...row }) => ({
+    return rows.map(({ igType, igLoginType, ...row }) => ({
       ...row,
       publisherKey:
         row.provider === "tiktok"
           ? "tiktok"
           : publisherKeyForInbox({
               provider: row.provider,
-              viaFacebook: igType === "facebook",
+              viaFacebook: isInstagramOnFacebookGraph({
+                auth: { metadata: { loginType: igLoginType } },
+                type: igType,
+              }),
             }),
     }))
   },
