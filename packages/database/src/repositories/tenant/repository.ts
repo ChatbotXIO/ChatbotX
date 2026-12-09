@@ -1,4 +1,13 @@
-import { and, type DatabaseClient, db, eq, isNotNull, sql } from "../../client"
+import {
+  and,
+  count,
+  type DatabaseClient,
+  db,
+  eq,
+  isNotNull,
+  ne,
+  sql,
+} from "../../client"
 import {
   customDomainModel,
   templateModel,
@@ -30,13 +39,17 @@ class TenantRepository {
     input: { tenantId: string; ownerId: string },
     client: DatabaseClient = db,
   ): Promise<number> {
-    const result = await client.execute<{ total: number | string }>(sql`
-      SELECT COUNT(*) AS total FROM ${userModel}
-      WHERE ${userModel.tenantId} = ${input.tenantId}
-        AND ${userModel.id} <> ${input.ownerId}
-        AND ${userModel.isAnonymous} = false
-    `)
-    return Number(result.rows[0]?.total ?? 0)
+    const [row] = await client
+      .select({ total: count() })
+      .from(userModel)
+      .where(
+        and(
+          eq(userModel.tenantId, input.tenantId),
+          ne(userModel.id, input.ownerId),
+          eq(userModel.isAnonymous, false),
+        ),
+      )
+    return row?.total ?? 0
   }
 
   /**

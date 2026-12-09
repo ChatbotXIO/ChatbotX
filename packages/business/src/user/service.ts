@@ -31,7 +31,7 @@ import {
   userRepository,
   workspaceRepository,
 } from "@chatbotx.io/database/repositories"
-import { userModel } from "@chatbotx.io/database/schema"
+import { ROOT_TENANT_ID, userModel } from "@chatbotx.io/database/schema"
 import { setLocalStatementTimeout } from "@chatbotx.io/database/statement-timeout"
 import type { UserModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
@@ -46,6 +46,7 @@ import { ChatbotXException, notFoundException } from "../errors"
 import { isCloud } from "../keys"
 import { logger } from "../logger"
 import { resourceDeletionLogService } from "../resource-deletion-log/service"
+import { releaseSubAccountSlot } from "../user-quota/sub-accounts"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
 import { workspaceService } from "../workspace/service"
 import { workspaceMemberService } from "../workspace-member/service"
@@ -668,6 +669,21 @@ class UserService extends BaseService {
           ownerId: userId,
           domains: tenantDomains,
         })
+      }
+      if (
+        outcome === "deleted" &&
+        user.tenantId !== ROOT_TENANT_ID &&
+        !user.isAnonymous
+      ) {
+        // Best-effort: the scheduled pool reconcile recounts and corrects it.
+        try {
+          await releaseSubAccountSlot(user.tenantId)
+        } catch (err) {
+          logger.warn(
+            { err, userId, tenantId: user.tenantId },
+            "account-deletion: failed to release sub-account slot",
+          )
+        }
       }
       return outcome
     } catch (error) {

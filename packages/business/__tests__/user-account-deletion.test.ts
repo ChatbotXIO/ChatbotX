@@ -24,13 +24,22 @@ import { accountApiTokenService } from "../src/account-api-token/service"
 import { tenantService } from "../src/enterprise/tenant/service"
 import { resourceDeletionLogService } from "../src/resource-deletion-log/service"
 import { userService } from "../src/user/service"
+import { releaseSubAccountSlot } from "../src/user-quota/sub-accounts"
 import { workspaceService } from "../src/workspace/service"
 import { workspaceMemberService } from "../src/workspace-member/service"
+
+vi.mock("../src/user-quota/sub-accounts", () => ({
+  isTenantSignupPlanReady: vi.fn(),
+  releaseSubAccountSlot: vi.fn().mockResolvedValue(undefined),
+  reserveSubAccountSlot: vi.fn(),
+}))
 
 const dueUser = {
   deletionRequestedAt: new Date("2026-11-11T12:00:00.000Z"),
   id: "user-1",
+  isAnonymous: false,
   scheduledDeletionAt: new Date("2026-11-12T11:00:00.000Z"),
+  tenantId: "1",
 }
 
 beforeEach(() => {
@@ -43,6 +52,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.mocked(releaseSubAccountSlot).mockClear()
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
@@ -384,6 +394,62 @@ describe("userService.purgeDeletedUser", () => {
     expect(complete).toHaveBeenCalledWith({
       id: "deletion-log-1",
       tx: expect.anything(),
+    })
+  })
+
+  describe("sub-account slot release", () => {
+    const purge = async (user: Record<string, unknown>) => {
+      vi.spyOn(userService, "findById").mockResolvedValue(user as never)
+      vi.spyOn(workspaceRepository, "listByOwner").mockResolvedValue([])
+      vi.spyOn(userService, "drainUserReferences").mockResolvedValue(true)
+      vi.spyOn(userRepository, "findForAccountDeletion").mockResolvedValue(
+        user as never,
+      )
+      vi.spyOn(userRepository, "deleteIfDue").mockResolvedValue(true)
+      vi.spyOn(resourceDeletionLogService, "findPendingId").mockResolvedValue(
+        "log-1",
+      )
+      vi.spyOn(resourceDeletionLogService, "completePending").mockResolvedValue(
+        1,
+      )
+      mockTransaction()
+      return await userService.purgeDeletedUser("user-1")
+    }
+
+    test("releases the owner's slot when a tenant sub-account is deleted", async () => {
+      const release = vi.mocked(releaseSubAccountSlot)
+
+      await expect(purge({ ...dueUser, tenantId: "tenant-1" })).resolves.toBe(
+        "deleted",
+      )
+
+      expect(release).toHaveBeenCalledWith("tenant-1")
+    })
+
+    test("does not release for a root-tenant user", async () => {
+      const release = vi.mocked(releaseSubAccountSlot)
+
+      await purge(dueUser)
+
+      expect(release).not.toHaveBeenCalled()
+    })
+
+    test("does not release for an anonymous user", async () => {
+      const release = vi.mocked(releaseSubAccountSlot)
+
+      await purge({ ...dueUser, tenantId: "tenant-1", isAnonymous: true })
+
+      expect(release).not.toHaveBeenCalled()
+    })
+
+    test("a failed release never fails the purge", async () => {
+      vi.mocked(releaseSubAccountSlot).mockRejectedValue(
+        new Error("redis down"),
+      )
+
+      await expect(purge({ ...dueUser, tenantId: "tenant-1" })).resolves.toBe(
+        "deleted",
+      )
     })
   })
 

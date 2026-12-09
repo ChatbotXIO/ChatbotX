@@ -240,6 +240,41 @@ describe("reconcileOwnerPoolUsage", () => {
     })
   })
 
+  test("recounts sub-accounts into the row and the live counter", async () => {
+    countSubAccounts.mockResolvedValueOnce(7)
+
+    await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
+
+    expect(countSubAccounts).toHaveBeenCalledWith({
+      tenantId: "tenant-1",
+      ownerId: "owner-1",
+    })
+    const call = dbInsert.mock.results.at(-1)?.value as {
+      values: ReturnType<typeof vi.fn>
+      onConflictDoUpdate: ReturnType<typeof vi.fn>
+    }
+    expect(call.values.mock.calls[0]?.[0]).toMatchObject({
+      userId: "owner-1",
+      subAccountsUsed: 7,
+    })
+    expect(call.onConflictDoUpdate.mock.calls[0]?.[0].set).toMatchObject({
+      subAccountsUsed: 7,
+    })
+    expect(hset).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      "subAccounts",
+      "7",
+    )
+  })
+
   test("does not restore MAC after a quota rollover races the reconcile", async () => {
     await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
 
@@ -463,44 +498,5 @@ describe("applyMonthlyBotMessagesReset", () => {
     expect(valuesArg.monthlyBotMessagesPeriodStart).toEqual(
       new Date("2026-02-01T00:00:00Z"),
     )
-  })
-})
-
-describe("reconcileSubAccountsUsed", () => {
-  test("assigns the live sub-account count to the row and live counter", async () => {
-    tenantFindByOwner.mockResolvedValueOnce({
-      id: "tenant-1",
-      ownerId: "owner-1",
-      status: "active",
-    })
-    countSubAccounts.mockResolvedValueOnce(7)
-
-    await userQuotaService.reconcileSubAccountsUsed("owner-1")
-
-    expect(countSubAccounts).toHaveBeenCalledWith({
-      tenantId: "tenant-1",
-      ownerId: "owner-1",
-    })
-    const call = dbInsert.mock.results.at(-1)?.value as {
-      values: ReturnType<typeof vi.fn>
-      onConflictDoUpdate: ReturnType<typeof vi.fn>
-    }
-    expect(call.values.mock.calls[0]?.[0]).toMatchObject({
-      userId: "owner-1",
-      subAccountsUsed: 7,
-    })
-    expect(call.onConflictDoUpdate.mock.calls[0]?.[0].set).toMatchObject({
-      subAccountsUsed: 7,
-    })
-    expect(hset).toHaveBeenCalledWith(expect.any(String), "subAccounts", "7")
-  })
-
-  test("is a no-op for a user who owns no tenant", async () => {
-    tenantFindByOwner.mockResolvedValueOnce(undefined)
-
-    await userQuotaService.reconcileSubAccountsUsed("user-1")
-
-    expect(countSubAccounts).not.toHaveBeenCalled()
-    expect(dbInsert).not.toHaveBeenCalled()
   })
 })
