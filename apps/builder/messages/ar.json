@@ -8007,7 +8007,8 @@
     "paymentMethods": {
       "cod": "الدفع عند الاستلام",
       "stripe": "بطاقة",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "تحويل بنكي"
     },
     "shippingTypes": {
       "delivery": "التوصيل إلى العميل",
@@ -8070,6 +8071,52 @@
       "loading": "جارٍ التحميل...",
       "loadError": "تعذر تحميل تفاصيل الطلب",
       "close": "إغلاق"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "المعلومات",
+        "createOrder": "إنشاء طلب"
+      },
+      "customer": "العميل",
+      "products": "المنتجات",
+      "quantityShort": "الكمية ({count})",
+      "unitPrice": "سعر الوحدة",
+      "noProducts": "لا توجد منتجات بعد. ابحث لإضافة منتج.",
+      "payment": "الدفع",
+      "freeShipping": "شحن مجاني",
+      "bankTransferPaid": "تحويل بنكي (مدفوع)",
+      "orderValue": "قيمة الطلب",
+      "due": "المتبقي للتحصيل",
+      "confirmHint": "عند التأكيد يتلقى العميل تأكيد الطلب.",
+      "reset": "إعادة تعيين",
+      "create": "إنشاء طلب",
+      "created": "تم إنشاء الطلب #{number}",
+      "createError": "تعذر إنشاء الطلب",
+      "phoneUsed": "رقم الهاتف هذا لديه الطلب #{number} الذي أُنشئ في {date}",
+      "removeLine": "إزالة السطر",
+      "chooseVariant": "اختر خيارًا",
+      "searchProducts": "ابحث عن المنتجات",
+      "stock": "المخزون: {count}",
+      "productUnavailable": "نفد من المخزون أو غير متاح",
+      "ordersTitle": "الطلبات ({count})",
+      "noOrders": "لا توجد طلبات بعد.",
+      "confirm": "تأكيد",
+      "confirmed": "تم تأكيد الطلب",
+      "markPaid": "تحديد كمدفوع",
+      "paidMarked": "تم التحديد كمدفوع",
+      "paidAndPurchaseSent": "تم التحديد كمدفوع وإرسال الشراء إلى Meta",
+      "markPaidError": "تعذر تحديد الطلب كمدفوع",
+      "phoneRequired": "لا يوجد رقم هاتف للمستلم في الطلب",
+      "noPhone": "لا يوجد هاتف",
+      "edit": "تعديل",
+      "editTitle": "تعديل الطلب #{number}",
+      "save": "حفظ",
+      "saved": "تم تحديث الطلب #{number}",
+      "saveError": "تعذر حفظ الطلب",
+      "createdAt": "تاريخ الإنشاء",
+      "shipTo": "الشحن إلى",
+      "viewOrder": "فتح الطلب",
+      "moreActions": "إجراءات أخرى"
     }
   },
   "products": {

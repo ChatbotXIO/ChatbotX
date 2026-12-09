@@ -51,6 +51,10 @@ import { convertFlowStepGif } from "./send-gif"
 import { convertFlowStepMediaV2 } from "./send-media-v2"
 import { buildMessengerTemplateSendRequest } from "./send-messenger-template"
 import { convertFlowStepMultipleImages } from "./send-multiple-images"
+import {
+  buildOrderReceiptMessage,
+  readOrderReceipt,
+} from "./send-order-receipt"
 import { convertFlowStepQuickReply } from "./send-quick-reply"
 import { convertFlowStepText } from "./send-text"
 
@@ -331,6 +335,13 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
 export function* convertMessage(
   message: OutgoingMessage,
 ): Generator<FacebookMessage> {
+  // An order confirmation goes as Messenger's own receipt card; its text is
+  // the inbox copy and the fallback of a malformed receipt.
+  const receipt = readOrderReceipt(message)
+  if (receipt) {
+    yield buildOrderReceiptMessage(receipt)
+    return
+  }
   if (message.contentType === contentTypes.enum.text) {
     const templateButtons = getMessageTemplateButtons(message)
     if (message.text && templateButtons.length > 0) {

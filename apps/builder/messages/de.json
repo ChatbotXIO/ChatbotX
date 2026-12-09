@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Nachnahme",
       "stripe": "Karte",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Banküberweisung"
     },
     "shippingTypes": {
       "delivery": "Lieferung an den Kunden",
@@ -8466,6 +8467,52 @@
       "loading": "Wird geladen...",
       "loadError": "Bestelldetails konnten nicht geladen werden",
       "close": "Schließen"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Bestellung erstellen"
+      },
+      "customer": "Kunde",
+      "products": "Produkte",
+      "quantityShort": "Menge ({count})",
+      "unitPrice": "Stückpreis",
+      "noProducts": "Noch keine Produkte. Suchen Sie, um eines hinzuzufügen.",
+      "payment": "Zahlung",
+      "freeShipping": "Kostenloser Versand",
+      "bankTransferPaid": "Banküberweisung (bezahlt)",
+      "orderValue": "Bestellwert",
+      "due": "Noch einzuziehen",
+      "confirmHint": "Beim Bestätigen erhält der Kunde die Bestellbestätigung.",
+      "reset": "Zurücksetzen",
+      "create": "Bestellung erstellen",
+      "created": "Bestellung #{number} wurde erstellt",
+      "createError": "Bestellung konnte nicht erstellt werden",
+      "phoneUsed": "Diese Telefonnummer hat bereits Bestellung #{number}, erstellt am {date}",
+      "removeLine": "Zeile entfernen",
+      "chooseVariant": "Variante wählen",
+      "searchProducts": "Produkte suchen",
+      "stock": "Bestand: {count}",
+      "productUnavailable": "Nicht vorrätig oder nicht verfügbar",
+      "ordersTitle": "Bestellungen ({count})",
+      "noOrders": "Noch keine Bestellungen.",
+      "confirm": "Bestätigen",
+      "confirmed": "Bestellung bestätigt",
+      "markPaid": "Als bezahlt markieren",
+      "paidMarked": "Als bezahlt markiert",
+      "paidAndPurchaseSent": "Als bezahlt markiert und Kauf an Meta gesendet",
+      "markPaidError": "Bestellung konnte nicht als bezahlt markiert werden",
+      "phoneRequired": "Die Bestellung hat keine Telefonnummer des Empfängers",
+      "noPhone": "Keine Telefonnummer",
+      "edit": "Bearbeiten",
+      "editTitle": "Bestellung #{number} bearbeiten",
+      "save": "Speichern",
+      "saved": "Bestellung #{number} wurde aktualisiert",
+      "saveError": "Bestellung konnte nicht gespeichert werden",
+      "createdAt": "Erstellt",
+      "shipTo": "Lieferung an",
+      "viewOrder": "Bestellung öffnen",
+      "moreActions": "Weitere Aktionen"
     }
   },
   "products": {

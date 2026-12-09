@@ -6511,7 +6511,8 @@
     "paymentMethods": {
       "cod": "Postförskott",
       "stripe": "Kort",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Banköverföring"
     },
     "shippingTypes": {
       "delivery": "Leverans till kunden",
@@ -6574,6 +6575,52 @@
       "loading": "Läser in...",
       "loadError": "Det gick inte att läsa in beställningsdetaljerna",
       "close": "Stäng"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Skapa order"
+      },
+      "customer": "Kund",
+      "products": "Produkter",
+      "quantityShort": "Antal ({count})",
+      "unitPrice": "Styckpris",
+      "noProducts": "Inga produkter än. Sök för att lägga till.",
+      "payment": "Betalning",
+      "freeShipping": "Fri frakt",
+      "bankTransferPaid": "Banköverföring (betald)",
+      "orderValue": "Ordervärde",
+      "due": "Kvar att ta betalt",
+      "confirmHint": "Vid bekräftelse får kunden orderbekräftelsen.",
+      "reset": "Återställ",
+      "create": "Skapa order",
+      "created": "Order #{number} skapades",
+      "createError": "Det gick inte att skapa ordern",
+      "phoneUsed": "Det här telefonnumret har redan order #{number}, skapad {date}",
+      "removeLine": "Ta bort rad",
+      "chooseVariant": "Välj en variant",
+      "searchProducts": "Sök produkter",
+      "stock": "Lager: {count}",
+      "productUnavailable": "Slut i lager eller ej tillgänglig",
+      "ordersTitle": "Ordrar ({count})",
+      "noOrders": "Inga ordrar än.",
+      "confirm": "Bekräfta",
+      "confirmed": "Ordern bekräftad",
+      "markPaid": "Markera som betald",
+      "paidMarked": "Markerad som betald",
+      "paidAndPurchaseSent": "Markerad som betald och köpet skickades till Meta",
+      "markPaidError": "Det gick inte att markera ordern som betald",
+      "phoneRequired": "Ordern saknar mottagarens telefonnummer",
+      "noPhone": "Inget telefonnummer",
+      "edit": "Redigera",
+      "editTitle": "Redigera order #{number}",
+      "save": "Spara",
+      "saved": "Order #{number} uppdaterades",
+      "saveError": "Det gick inte att spara ordern",
+      "createdAt": "Skapad",
+      "shipTo": "Leverera till",
+      "viewOrder": "Öppna order",
+      "moreActions": "Fler åtgärder"
     }
   },
   "placesNearMe": {

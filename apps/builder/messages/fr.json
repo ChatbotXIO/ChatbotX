@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Paiement à la livraison",
       "stripe": "Carte",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Virement bancaire"
     },
     "shippingTypes": {
       "delivery": "Livraison au client",
@@ -8466,6 +8467,52 @@
       "loading": "Chargement...",
       "loadError": "Impossible de charger les détails de la commande",
       "close": "Fermer"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Infos",
+        "createOrder": "Créer une commande"
+      },
+      "customer": "Client",
+      "products": "Produits",
+      "quantityShort": "Qté ({count})",
+      "unitPrice": "Prix unitaire",
+      "noProducts": "Aucun produit. Recherchez pour en ajouter un.",
+      "payment": "Paiement",
+      "freeShipping": "Livraison gratuite",
+      "bankTransferPaid": "Virement bancaire (payé)",
+      "orderValue": "Valeur de la commande",
+      "due": "Reste à encaisser",
+      "confirmHint": "En confirmant, le client reçoit la confirmation de commande.",
+      "reset": "Réinitialiser",
+      "create": "Créer la commande",
+      "created": "La commande #{number} a été créée",
+      "createError": "Impossible de créer la commande",
+      "phoneUsed": "Ce numéro a déjà la commande #{number}, créée le {date}",
+      "removeLine": "Supprimer la ligne",
+      "chooseVariant": "Choisir une variante",
+      "searchProducts": "Rechercher des produits",
+      "stock": "Stock : {count}",
+      "productUnavailable": "En rupture ou indisponible",
+      "ordersTitle": "Commandes ({count})",
+      "noOrders": "Aucune commande pour l'instant.",
+      "confirm": "Confirmer",
+      "confirmed": "Commande confirmée",
+      "markPaid": "Marquer comme payée",
+      "paidMarked": "Marquée comme payée",
+      "paidAndPurchaseSent": "Marquée comme payée et l'achat a été envoyé à Meta",
+      "markPaidError": "Impossible de marquer la commande comme payée",
+      "phoneRequired": "La commande n'a pas de numéro de téléphone du destinataire",
+      "noPhone": "Pas de téléphone",
+      "edit": "Modifier",
+      "editTitle": "Modifier la commande #{number}",
+      "save": "Enregistrer",
+      "saved": "La commande #{number} a été mise à jour",
+      "saveError": "Impossible d'enregistrer la commande",
+      "createdAt": "Créée",
+      "shipTo": "Livrer à",
+      "viewOrder": "Ouvrir la commande",
+      "moreActions": "Plus d'actions"
     }
   },
   "products": {

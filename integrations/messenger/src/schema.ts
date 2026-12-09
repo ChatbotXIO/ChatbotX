@@ -469,8 +469,22 @@ export const facebookElementSchema = z.object({
     })
     .optional(),
   buttons: z.array(facebookButtonSchema).max(3).optional(),
+  // Receipt template elements: one ordered item each.
+  quantity: z.number().optional(),
+  price: z.number().optional(),
+  currency: z.string().optional(),
 })
 export type FacebookElement = z.infer<typeof facebookElementSchema>
+
+/** A receipt template's delivery address; Messenger needs every part but `street_2`. */
+export const facebookReceiptAddressSchema = z.object({
+  street_1: z.string(),
+  street_2: z.string().optional(),
+  city: z.string(),
+  postal_code: z.string(),
+  state: z.string(),
+  country: z.string(),
+})
 
 /**
  * How Messenger sizes the images of a generic template's elements: `horizontal`
@@ -504,6 +518,25 @@ export const facebookMessageAttachmentPayloadSchema = z.object({
   attachment_id: z.string().optional(),
   name_placeholder: z.string().optional(),
   params: z.array(z.object({ key: z.string(), value: z.string() })).optional(),
+  // Receipt template (an order confirmation card).
+  recipient_name: z.string().optional(),
+  merchant_name: z.string().optional(),
+  order_number: z.string().optional(),
+  currency: z.string().optional(),
+  payment_method: z.string().optional(),
+  timestamp: z.string().optional(),
+  address: facebookReceiptAddressSchema.optional(),
+  summary: z
+    .object({
+      subtotal: z.number().optional(),
+      shipping_cost: z.number().optional(),
+      total_tax: z.number().optional(),
+      total_cost: z.number(),
+    })
+    .optional(),
+  adjustments: z
+    .array(z.object({ name: z.string(), amount: z.number() }))
+    .optional(),
 })
 export type FacebookMessageAttachmentPayload = z.infer<
   typeof facebookMessageAttachmentPayloadSchema

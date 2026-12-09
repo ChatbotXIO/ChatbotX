@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Kapıda ödeme",
       "stripe": "Kart",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Banka havalesi"
     },
     "shippingTypes": {
       "delivery": "Müşteriye teslim et",
@@ -8466,6 +8467,52 @@
       "loading": "Yükleniyor...",
       "loadError": "Sipariş ayrıntıları yüklenemedi",
       "close": "Kapat"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Bilgi",
+        "createOrder": "Sipariş oluştur"
+      },
+      "customer": "Müşteri",
+      "products": "Ürünler",
+      "quantityShort": "Adet ({count})",
+      "unitPrice": "Birim fiyat",
+      "noProducts": "Henüz ürün yok. Eklemek için arayın.",
+      "payment": "Ödeme",
+      "freeShipping": "Ücretsiz kargo",
+      "bankTransferPaid": "Banka havalesi (ödendi)",
+      "orderValue": "Sipariş tutarı",
+      "due": "Tahsil edilecek",
+      "confirmHint": "Onaylandığında müşteriye sipariş onayı gönderilir.",
+      "reset": "Sıfırla",
+      "create": "Sipariş oluştur",
+      "created": "#{number} numaralı sipariş oluşturuldu",
+      "createError": "Sipariş oluşturulamadı",
+      "phoneUsed": "Bu telefon numarasının {date} tarihinde oluşturulan #{number} siparişi var",
+      "removeLine": "Satırı kaldır",
+      "chooseVariant": "Varyant seçin",
+      "searchProducts": "Ürün ara",
+      "stock": "Stok: {count}",
+      "productUnavailable": "Stokta yok veya satışta değil",
+      "ordersTitle": "Siparişler ({count})",
+      "noOrders": "Henüz sipariş yok.",
+      "confirm": "Onayla",
+      "confirmed": "Sipariş onaylandı",
+      "markPaid": "Ödendi olarak işaretle",
+      "paidMarked": "Ödendi olarak işaretlendi",
+      "paidAndPurchaseSent": "Ödendi olarak işaretlendi ve satın alma Meta'ya gönderildi",
+      "markPaidError": "Sipariş ödendi olarak işaretlenemedi",
+      "phoneRequired": "Siparişte alıcının telefon numarası yok",
+      "noPhone": "Telefon yok",
+      "edit": "Düzenle",
+      "editTitle": "#{number} siparişini düzenle",
+      "save": "Kaydet",
+      "saved": "#{number} siparişi güncellendi",
+      "saveError": "Sipariş kaydedilemedi",
+      "createdAt": "Oluşturulma",
+      "shipTo": "Teslimat adresi",
+      "viewOrder": "Siparişi aç",
+      "moreActions": "Diğer işlemler"
     }
   },
   "products": {

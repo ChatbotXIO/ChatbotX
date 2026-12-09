@@ -1,5 +1,4 @@
 import {
-  contactService,
   type OrderActor,
   orderPaymentService,
   orderService,
@@ -8,21 +7,26 @@ import {
   possibleErrorsOnDeletingOrder,
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
+  possibleErrorsOnMarkingOrderPaid,
   possibleErrorsOnPlacingOrder,
   possibleErrorsOnStartingOrderPayment,
   possibleErrorsOnTransitioningOrder,
+  possibleErrorsOnUpdatingOrderDetails,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { resolveOrderContact } from "../lib/order-contact"
 import {
   createOrderPublicRequest,
   exportOrdersPublicRequest,
   exportOrdersPublicResponse,
   listOrdersPublicRequest,
   listOrdersPublicResponse,
+  markOrderPaidPublicResponse,
   orderIdRequest,
   orderPaymentLinkResponse,
   publicOrderDetailResource,
   transitionOrderPublicRequest,
+  updateOrderDetailsPublicRequest,
 } from "../schema/public"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ecommerce")
@@ -99,29 +103,69 @@ export const ordersPublicRouter = {
       path: "/v1/orders",
       summary: "Create order",
       description:
-        "Places an order from product ids (`products.list`). Prices, discounts and taxes come from the products; delivery cost and service fee from the store settings (`ecommerceSettings.get`), in the store currency. Stock is taken from tracked products; an out-of-stock product refuses the whole order. The order starts `pending`. Paid by cash on delivery unless `paymentMethod` is `stripe` or `paypal`: then it waits for its payment until `paymentExpiresAt` (30 minutes) and is cancelled if none comes — get the page to pay on with `orders.getPaymentLink`. Nothing is announced (confirmation, `newOrder`) until it is paid.",
+        "Places an order from product ids (`products.list`). Prices, discounts and taxes come from the products unless a line names its `unitPrice`; delivery cost and service fee from the store settings (`ecommerceSettings.get`) unless `shippingTotal` is given, in the store currency; `discountAmount` takes an amount off. Stock is taken from tracked products; an out-of-stock product refuses the whole order. The order starts `pending`. Paid by cash on delivery unless `paymentMethod` is `bankTransfer` (set `markPaid` once the money came in, or call `orders.markPaid` later) or `stripe`/`paypal`: then it waits for its payment until `paymentExpiresAt` (30 minutes) and is cancelled if none comes — get the page to pay on with `orders.getPaymentLink`. Nothing is announced (confirmation, `newOrder`) until it is paid. Pass `conversationId` to create it in a conversation, as the Inbox does.",
       tags: ["Orders"],
     })
     .input(createOrderPublicRequest)
     .output(publicOrderDetailResource)
     .errors(possibleErrorsOnPlacingOrder)
     .handler(async ({ context, input }) => {
-      const workspaceId = context.workspace.id
-      const { contact, ...order } = input
-      const contactId = contact
-        ? await contactService.resolveIdByIdentifier({
-            workspaceId,
-            identifier: contact,
-          })
-        : null
+      const { contact, conversationId, ...order } = input
+      // An order typed into a conversation is the Inbox's: confirmed on its
+      // channel when accepted, and sent to Meta as a Purchase once paid.
+      const source = conversationId ? "manual" : "api"
       return await orderService.place({
         ...order,
-        workspaceId,
-        source: "api",
+        workspaceId: context.workspace.id,
+        source,
         actor: API_TOKEN_ACTOR,
-        contact: { contactId },
+        contact: await resolveOrderContact(context, {
+          conversationId,
+          contact,
+        }),
       })
     }),
+
+  updateDetails: workspaceTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: "/v1/orders/{id}",
+      summary: "Update order details",
+      description:
+        "Corrects an open order's customer name, email and phone, delivery address and note; fields left out stay as they are, `null` clears one. Lines, prices and payment do not change. A completed or cancelled order cannot be changed (`orderNotEditable`). An order created in a conversation needs `customerPhone` before `orders.accept`.",
+      tags: ["Orders"],
+    })
+    .input(updateOrderDetailsPublicRequest)
+    .output(publicOrderDetailResource)
+    .errors(possibleErrorsOnUpdatingOrderDetails)
+    .handler(async ({ context, input }) => {
+      const { id, ...details } = input
+      return await orderService.updateCustomerDetails({
+        ...details,
+        workspaceId: context.workspace.id,
+        orderId: id,
+      })
+    }),
+
+  markPaid: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/orders/{id}/mark-paid",
+      summary: "Mark order paid",
+      description:
+        "Records that the customer paid a `cod` or `bankTransfer` order (the transfer came in, the cash was taken): `paymentStatus` becomes `paid` and `orderPaid` fires. For an order created in a conversation that is already accepted, a Purchase with the order's value goes to the channel's Meta dataset once (`purchase`). An order paid online is settled by its payment (`orderPaymentNotManual`).",
+      tags: ["Orders"],
+    })
+    .input(orderIdRequest)
+    .output(markOrderPaidPublicResponse)
+    .errors(possibleErrorsOnMarkingOrderPaid)
+    .handler(
+      async ({ context, input }) =>
+        await orderService.markPaid({
+          workspaceId: context.workspace.id,
+          orderId: input.id,
+        }),
+    ),
 
   getPaymentLink: workspaceTokenAuthAPI
     .route({
@@ -148,7 +192,7 @@ export const ordersPublicRouter = {
       method: "POST",
       path: "/v1/orders/{id}/accept",
       summary: "Accept order",
-      description: `Accepts a pending order. An order paid online can only be accepted once paid (\`orderAwaitingPayment\`). ${STATUS_FLOW_DESCRIPTION}`,
+      description: `Accepts a pending order. An order paid online can only be accepted once paid (\`orderAwaitingPayment\`). An order created in a conversation needs a customer phone (\`orderPhoneRequired\`, set it with \`orders.updateDetails\`); accepting it sends the customer the order confirmation (a receipt card on Messenger) and, once paid, a Purchase to the channel's Meta dataset. ${STATUS_FLOW_DESCRIPTION}`,
       tags: ["Orders"],
     })
     .input(transitionOrderPublicRequest)

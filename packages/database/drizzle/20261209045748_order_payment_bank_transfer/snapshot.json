@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d932fda4-d1d7-4f75-8d69-12e057996f60",
+  "prevIds": [
+    "ce94406c-1301-4bfe-9ba7-de7e2144eb0d"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "paymentMethod"
+      ],
+      "writes": [
+        "s|enum|public.paymentMethod"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"paymentMethod\"]",
+      "set": {
+        "values": [
+          "cod",
+          "stripe",
+          "paypal",
+          "bankTransfer"
+        ]
+      }
+    }
+  ]
+}

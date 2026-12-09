@@ -7997,7 +7997,8 @@
     "paymentMethods": {
       "cod": "Plata la livrare",
       "stripe": "Card",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Transfer bancar"
     },
     "shippingTypes": {
       "delivery": "Livrare la client",
@@ -8060,6 +8061,52 @@
       "loading": "Se încarcă...",
       "loadError": "Nu s-au putut încărca detaliile comenzii",
       "close": "Închide"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Informații",
+        "createOrder": "Creează comandă"
+      },
+      "customer": "Client",
+      "products": "Produse",
+      "quantityShort": "Cant. ({count})",
+      "unitPrice": "Preț unitar",
+      "noProducts": "Încă nu există produse. Caută pentru a adăuga.",
+      "payment": "Plată",
+      "freeShipping": "Livrare gratuită",
+      "bankTransferPaid": "Transfer bancar (plătit)",
+      "orderValue": "Valoarea comenzii",
+      "due": "Rămas de încasat",
+      "confirmHint": "La confirmare, clientul primește confirmarea comenzii.",
+      "reset": "Resetează",
+      "create": "Creează comanda",
+      "created": "Comanda #{number} a fost creată",
+      "createError": "Comanda nu a putut fi creată",
+      "phoneUsed": "Acest telefon are deja comanda #{number}, creată la {date}",
+      "removeLine": "Elimină rândul",
+      "chooseVariant": "Alege o variantă",
+      "searchProducts": "Caută produse",
+      "stock": "Stoc: {count}",
+      "productUnavailable": "Stoc epuizat sau indisponibil",
+      "ordersTitle": "Comenzi ({count})",
+      "noOrders": "Încă nu există comenzi.",
+      "confirm": "Confirmă",
+      "confirmed": "Comandă confirmată",
+      "markPaid": "Marchează ca plătită",
+      "paidMarked": "Marcată ca plătită",
+      "paidAndPurchaseSent": "Marcată ca plătită, iar achiziția a fost trimisă la Meta",
+      "markPaidError": "Comanda nu a putut fi marcată ca plătită",
+      "phoneRequired": "Comanda nu are numărul de telefon al destinatarului",
+      "noPhone": "Fără telefon",
+      "edit": "Editează",
+      "editTitle": "Editează comanda #{number}",
+      "save": "Salvează",
+      "saved": "Comanda #{number} a fost actualizată",
+      "saveError": "Comanda nu a putut fi salvată",
+      "createdAt": "Creată",
+      "shipTo": "Livrare la",
+      "viewOrder": "Deschide comanda",
+      "moreActions": "Mai multe acțiuni"
     }
   },
   "platformAdmin": {

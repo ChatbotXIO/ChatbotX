@@ -6511,7 +6511,8 @@
     "paymentMethods": {
       "cod": "货到付款",
       "stripe": "银行卡",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "银行转账"
     },
     "shippingTypes": {
       "delivery": "送货上门",
@@ -6574,6 +6575,52 @@
       "loading": "加载中...",
       "loadError": "无法加载订单详情",
       "close": "关闭"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "信息",
+        "createOrder": "创建订单"
+      },
+      "customer": "客户",
+      "products": "商品",
+      "quantityShort": "数量 ({count})",
+      "unitPrice": "单价",
+      "noProducts": "还没有商品。搜索以添加。",
+      "payment": "付款",
+      "freeShipping": "免运费",
+      "bankTransferPaid": "银行转账（已付）",
+      "orderValue": "订单金额",
+      "due": "待收金额",
+      "confirmHint": "确认后，客户会收到订单确认。",
+      "reset": "重置",
+      "create": "创建订单",
+      "created": "订单 #{number} 已创建",
+      "createError": "无法创建订单",
+      "phoneUsed": "该手机号已有订单 #{number}，创建于 {date}",
+      "removeLine": "删除行",
+      "chooseVariant": "选择规格",
+      "searchProducts": "搜索商品",
+      "stock": "库存：{count}",
+      "productUnavailable": "缺货或不可售",
+      "ordersTitle": "订单 ({count})",
+      "noOrders": "暂无订单。",
+      "confirm": "确认",
+      "confirmed": "订单已确认",
+      "markPaid": "标记为已付款",
+      "paidMarked": "已标记为已付款",
+      "paidAndPurchaseSent": "已标记为已付款，并已将购买事件发送到 Meta",
+      "markPaidError": "无法将订单标记为已付款",
+      "phoneRequired": "订单没有收件人电话号码",
+      "noPhone": "无电话",
+      "edit": "编辑",
+      "editTitle": "编辑订单 #{number}",
+      "save": "保存",
+      "saved": "订单 #{number} 已更新",
+      "saveError": "无法保存订单",
+      "createdAt": "创建时间",
+      "shipTo": "收货地址",
+      "viewOrder": "打开订单",
+      "moreActions": "更多操作"
     }
   },
   "placesNearMe": {

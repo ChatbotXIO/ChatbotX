@@ -120,6 +120,47 @@ failure rolls back everything, including the number.
   serializes numbering per workspace only; `Order_workspaceId_number_key` is
   the backstop.
 
+## Orders from the Inbox
+
+A member creates an order in the Inbox contact panel (tab **Create order**);
+an agent does the same with `orders.create` and a `conversationId`. Both call
+`orderService.place` with `source: "manual"`, tied to the conversation's
+contact inbox (`resolveOrderContact`, which checks the caller may open that
+conversation).
+
+- **Agreed terms.** A line may carry its own `unitPrice` (it replaces the
+  product's price and discount); the order may carry `shippingTotal` (replaces
+  the delivery cost) and `discountAmount` (added to any coupon). A total below
+  zero is refused (`orderDiscountTooLarge`). The web shop never takes these
+  (`orderManualFieldsNotAllowed`).
+- **Bank transfer.** `paymentMethod: "bankTransfer"` is settled by hand, like
+  cash on delivery (`isManuallySettledPaymentMethod`); it is never offered at
+  the web shop checkout (store settings take `checkoutPaymentMethods` only).
+  `markPaid: true` stores the order paid at once and emits `orderPaid`; an
+  online method refuses it (`orderPaymentNotManual`).
+- **Mark paid later.** `orders.markPaid` (`POST /v1/orders/{id}/mark-paid`)
+  settles an unpaid `cod`/`bankTransfer` order (`orderAlreadyPaid`,
+  `orderPaymentNotManual` otherwise) and answers the Purchase outcome.
+- **Edit details.** `orders.updateDetails` (`PATCH /v1/orders/{id}`) corrects
+  the customer's name, phone, email, address and note; not on a concluded,
+  cancelled or external-store order (`orderNotEditable`). Lines and amounts
+  are not edited.
+- **Confirming.** Accepting a manual order needs a phone number
+  (`orderPhoneRequired`). On Messenger the customer then gets the order as
+  Messenger's receipt card (`contentAttributes.orderReceipt`, built by
+  `buildOrderReceipt`; the text stays as the inbox copy and the fallback);
+  other channels get the confirmation text. This built-in confirmation is
+  sent even when the store's confirmation mode is a flow (that flow is for
+  checkout orders); only mode `none` sends nothing. A manual order sends no
+  message when it is created.
+- **Purchase to Meta.** Once a manual order is confirmed **and** paid (either
+  order), `sendOrderPurchaseSignal` sends one `Purchase` with the order's value
+  through `sendManualEvent` (see `docs/ads-conversion-tracking.md`, "Manual
+  signals"). Best effort: a channel without a dataset is logged as skipped.
+
+Out of scope: combos, carriers and parcel size, weight, partial transfers and
+surcharges, the structured Vietnamese address picker (the address is free text).
+
 ## Online payments (Stripe, PayPal)
 
 The store takes card payments through Stripe and PayPal payments, with its
@@ -571,7 +612,8 @@ that method is the one place a plan check goes.
 
 | Operation | Route |
 |-----------|-------|
-| `orders.list` / `get` / `create` / `delete` | `GET /v1/orders`, `GET`/`DELETE /v1/orders/{id}`, `POST /v1/orders` (optional `discountCode`, `paymentMethod`) |
+| `orders.list` / `get` / `create` / `delete` | `GET /v1/orders`, `GET`/`DELETE /v1/orders/{id}`, `POST /v1/orders` (optional `discountCode`, `paymentMethod`, `markPaid`, `conversationId`, line `unitPrice`, `shippingTotal`, `discountAmount`) |
+| `orders.updateDetails` / `markPaid` | `PATCH /v1/orders/{id}` (customer details), `POST /v1/orders/{id}/mark-paid` (cash on delivery or bank transfer; answers the Purchase outcome) |
 | `orders.accept` / `ship` / `conclude` / `cancel` | `POST /v1/orders/{id}/<verb>` (optional `message`); cancel refunds an online payment |
 | `orders.getPaymentLink` | `POST /v1/orders/{id}/payment-link`: the Stripe/PayPal page to pay a pending online order (`url`, `expiresAt`) |
 | `paymentProviders.list` / `getConnectLink` / `disconnect` | `GET /v1/payment-providers`, `GET /v1/payment-providers/{provider}/connect-link` (the Settings → Integrations page a super admin connects on — connecting is never done with a workspace token, since it decides which account receives the money), `DELETE /v1/payment-providers/{provider}` |

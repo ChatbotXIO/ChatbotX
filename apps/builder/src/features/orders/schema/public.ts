@@ -20,7 +20,7 @@ export const publicOrderResource = z.object({
   status: orderStatuses,
   source: orderSources,
   paymentMethod: paymentMethods.describe(
-    "`cod` cash on delivery, `stripe` card or `paypal`, paid online.",
+    "`cod` cash on delivery, `bankTransfer` money sent to the store's account, or `stripe` card or `paypal`, paid online.",
   ),
   paymentStatus: paymentStatuses.describe(
     "`unpaid`, `paid`, or `refunded` once an online payment went back.",
@@ -40,7 +40,9 @@ export const publicOrderResource = z.object({
   taxTotal: z.number(),
   couponDiscount: z
     .number()
-    .describe("Taken off by the discount code (`discountCode`)."),
+    .describe(
+      "Taken off by the discount code (`discountCode`) and by a discount typed in when the order was created (`discountAmount`).",
+    ),
   discountCode: z
     .string()
     .nullable()
@@ -237,11 +239,24 @@ export const listOrdersPublicResponse = z.object({
   pageCount: z.number(),
 })
 
+const moneyAmount = z.number().min(0).max(1_000_000_000_000)
+
 export const createOrderPublicRequest = z.object({
   paymentMethod: paymentMethods
     .optional()
     .describe(
-      "How the customer pays; `cod` (cash on delivery) by default. `stripe` and `paypal` must be enabled in `ecommerceSettings` (`payments.paymentMethods`) and need a `contact`: the order then waits for its payment — get the page to pay on with `orders.getPaymentLink` and send it to the customer.",
+      "How the customer pays; `cod` (cash on delivery) by default. `bankTransfer` is money the customer sends to the store's account: set `markPaid` when it already came in, or mark it later with `orders.markPaid`. `stripe` and `paypal` must be enabled in `ecommerceSettings` (`payments.paymentMethods`) and need a `contact`: the order then waits for its payment — get the page to pay on with `orders.getPaymentLink` and send it to the customer.",
+    ),
+  markPaid: z
+    .boolean()
+    .optional()
+    .describe(
+      "The customer already paid (`cod` or `bankTransfer` only): the order is created `paid`.",
+    ),
+  conversationId: zodBigintAsString()
+    .optional()
+    .describe(
+      "Create the order in this conversation (`conversations.list`): its customer, on its channel. On Messenger, accepting the order (`orders.accept`) sends the customer an order confirmation card; once accepted and paid, a Purchase goes to the channel's Meta dataset. Takes precedence over `contact`.",
     ),
   contact: publicContactIdentifier
     .optional()
@@ -260,11 +275,28 @@ export const createOrderPublicRequest = z.object({
             "Required for a product with variants: an enabled variant id from `products.get`.",
           ),
         quantity: z.number().int().min(1).max(10_000),
+        unitPrice: moneyAmount
+          .nullish()
+          .describe(
+            "A price per unit agreed with the customer, in place of the product's price and discount.",
+          ),
       }),
     )
     .min(1)
     .max(100)
-    .describe("What is ordered. Prices come from the products."),
+    .describe(
+      "What is ordered. Prices come from the products unless `unitPrice` is given.",
+    ),
+  shippingTotal: moneyAmount
+    .nullish()
+    .describe(
+      "Delivery cost agreed with the customer (0 for free delivery), in place of the store's delivery cost. Ignored for store pickup.",
+    ),
+  discountAmount: moneyAmount
+    .nullish()
+    .describe(
+      "An amount taken off the goods, on top of product discounts and `discountCode`; it cannot exceed them (`orderDiscountTooLarge`).",
+    ),
   customerName: z
     .string()
     .trim()
@@ -328,4 +360,42 @@ export const transitionOrderPublicRequest = orderIdRequest.extend({
     .describe(
       "Optional message sent to the customer in the order's conversation and kept on the order's history (as the reason, when cancelling).",
     ),
+})
+
+export const markOrderPaidPublicResponse = z.object({
+  order: publicOrderDetailResource,
+  purchase: z
+    .discriminatedUnion("status", [
+      z.object({
+        status: z.literal("submitted"),
+        eventId: z.string().describe("The Meta event (`metaCapiEvents.get`)."),
+        capiStatus: z.string().describe("Where the event stands with Meta."),
+      }),
+      z.object({
+        status: z.literal("skipped"),
+        reason: z
+          .string()
+          .describe(
+            "Why no Purchase was sent: `notDue` (not a confirmed order created in the Inbox), a missing dataset or connection, or another refusal code.",
+          ),
+      }),
+    ])
+    .describe(
+      "The Purchase sent to the channel's Meta dataset for an accepted order created in the Inbox; sent once per order.",
+    ),
+})
+
+export const updateOrderDetailsPublicRequest = orderIdRequest.extend({
+  customerName: z.string().trim().max(255).nullish(),
+  customerEmail: z.string().trim().email().max(255).nullish(),
+  customerPhone: z
+    .string()
+    .trim()
+    .max(64)
+    .nullish()
+    .describe("Needed before an order created in the Inbox can be accepted."),
+  shippingAddress: orderShippingAddressSchema
+    .nullish()
+    .describe("Where to deliver; ignored for store pickup."),
+  note: z.string().trim().max(2000).nullish(),
 })

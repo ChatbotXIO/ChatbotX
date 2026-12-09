@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "代金引換",
       "stripe": "カード",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "銀行振込"
     },
     "shippingTypes": {
       "delivery": "お客様へ配送",
@@ -8466,6 +8467,52 @@
       "loading": "読み込み中...",
       "loadError": "注文の詳細を読み込めませんでした",
       "close": "閉じる"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "情報",
+        "createOrder": "注文を作成"
+      },
+      "customer": "顧客",
+      "products": "商品",
+      "quantityShort": "数量 ({count})",
+      "unitPrice": "単価",
+      "noProducts": "商品がまだありません。検索して追加してください。",
+      "payment": "支払い",
+      "freeShipping": "送料無料",
+      "bankTransferPaid": "銀行振込（支払い済み）",
+      "orderValue": "注文金額",
+      "due": "未回収額",
+      "confirmHint": "確認すると、顧客に注文確認が送信されます。",
+      "reset": "リセット",
+      "create": "注文を作成",
+      "created": "注文 #{number} を作成しました",
+      "createError": "注文を作成できませんでした",
+      "phoneUsed": "この電話番号には {date} に作成された注文 #{number} があります",
+      "removeLine": "行を削除",
+      "chooseVariant": "バリエーションを選択",
+      "searchProducts": "商品を検索",
+      "stock": "在庫: {count}",
+      "productUnavailable": "在庫切れまたは販売不可",
+      "ordersTitle": "注文 ({count})",
+      "noOrders": "注文はまだありません。",
+      "confirm": "確認",
+      "confirmed": "注文を確認しました",
+      "markPaid": "支払い済みにする",
+      "paidMarked": "支払い済みにしました",
+      "paidAndPurchaseSent": "支払い済みにし、購入を Meta に送信しました",
+      "markPaidError": "注文を支払い済みにできませんでした",
+      "phoneRequired": "注文に受取人の電話番号がありません",
+      "noPhone": "電話番号なし",
+      "edit": "編集",
+      "editTitle": "注文 #{number} を編集",
+      "save": "保存",
+      "saved": "注文 #{number} を更新しました",
+      "saveError": "注文を保存できませんでした",
+      "createdAt": "作成日時",
+      "shipTo": "配送先",
+      "viewOrder": "注文を開く",
+      "moreActions": "その他の操作"
     }
   },
   "products": {

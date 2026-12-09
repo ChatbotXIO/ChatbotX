@@ -13,12 +13,12 @@ import {
 } from "drizzle-orm/pg-core"
 import {
   type CheckoutMode,
+  type CheckoutPaymentMethod,
   type CurrencyPosition,
   checkoutModes,
   currencyPositions,
   type OrderConfirmationMode,
   orderConfirmationModes,
-  type PaymentMethod,
   type ProductButtonType,
   type ProductImageSize,
   productImageSizes,
@@ -103,7 +103,7 @@ export const ecommerceSettingsModel = pgTable(
     notifyOnCartStatusChange: boolean().notNull(),
 
     // Payments
-    paymentMethods: jsonb().$type<PaymentMethod[]>().notNull(),
+    paymentMethods: jsonb().$type<CheckoutPaymentMethod[]>().notNull(),
     /** ISO 4217. Every order is charged in this currency. */
     currency: text().notNull(),
     currencyPosition: currencyPosition().notNull(),

@@ -21,6 +21,7 @@ import { type ReactNode, useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { formatOrderMoney, type StoreCurrencyFormat } from "../lib/order-money"
 import type { OrderDetailResource } from "../schema/public"
+import { MarkOrderPaidButton } from "./mark-order-paid-button"
 import { OrderPaymentBadge } from "./order-payment-badge"
 import { OrderStatusActions } from "./order-status-actions"
 
@@ -76,6 +77,7 @@ export function OrderDetail({ workspaceId, order, store }: OrderDetailProps) {
         status={order.status}
         workspaceId={workspaceId}
       />
+      <MarkOrderPaidButton order={order} workspaceId={workspaceId} />
 
       {/* Printed on its own, outside the app shell: only the order details. */}
       {mounted

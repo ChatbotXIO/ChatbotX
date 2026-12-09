@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Pagamento na entrega",
       "stripe": "Cartão",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Transferência bancária"
     },
     "shippingTypes": {
       "delivery": "Entregar ao cliente",
@@ -8466,6 +8467,52 @@
       "loading": "Carregando...",
       "loadError": "Não foi possível carregar os detalhes do pedido",
       "close": "Fechar"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Informações",
+        "createOrder": "Criar pedido"
+      },
+      "customer": "Cliente",
+      "products": "Produtos",
+      "quantityShort": "Qtd. ({count})",
+      "unitPrice": "Preço unitário",
+      "noProducts": "Nenhum produto ainda. Pesquise para adicionar.",
+      "payment": "Pagamento",
+      "freeShipping": "Frete grátis",
+      "bankTransferPaid": "Transferência bancária (pago)",
+      "orderValue": "Valor do pedido",
+      "due": "Falta cobrar",
+      "confirmHint": "Ao confirmar, o cliente recebe a confirmação do pedido.",
+      "reset": "Redefinir",
+      "create": "Criar pedido",
+      "created": "O pedido #{number} foi criado",
+      "createError": "Não foi possível criar o pedido",
+      "phoneUsed": "Este telefone já tem o pedido #{number}, criado em {date}",
+      "removeLine": "Remover linha",
+      "chooseVariant": "Escolha uma variante",
+      "searchProducts": "Pesquisar produtos",
+      "stock": "Estoque: {count}",
+      "productUnavailable": "Esgotado ou indisponível",
+      "ordersTitle": "Pedidos ({count})",
+      "noOrders": "Nenhum pedido ainda.",
+      "confirm": "Confirmar",
+      "confirmed": "Pedido confirmado",
+      "markPaid": "Marcar como pago",
+      "paidMarked": "Marcado como pago",
+      "paidAndPurchaseSent": "Marcado como pago e a compra foi enviada à Meta",
+      "markPaidError": "Não foi possível marcar o pedido como pago",
+      "phoneRequired": "O pedido não tem telefone do destinatário",
+      "noPhone": "Sem telefone",
+      "edit": "Editar",
+      "editTitle": "Editar pedido #{number}",
+      "save": "Salvar",
+      "saved": "O pedido #{number} foi atualizado",
+      "saveError": "Não foi possível salvar o pedido",
+      "createdAt": "Criado",
+      "shipTo": "Entregar em",
+      "viewOrder": "Abrir pedido",
+      "moreActions": "Mais ações"
     }
   },
   "products": {

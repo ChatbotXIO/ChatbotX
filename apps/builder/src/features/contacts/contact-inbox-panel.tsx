@@ -7,11 +7,19 @@ import {
   AccordionTrigger,
 } from "@chatbotx.io/ui/components/ui/accordion"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@chatbotx.io/ui/components/ui/tabs"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { PlusIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { CreateContactAppointmentDialog } from "@/features/appointment-management/components/inbox/create-contact-appointment-dialog"
+import { ContactOrdersSection } from "@/features/orders/components/inbox/contact-orders-section"
+import { CreateInboxOrderForm } from "@/features/orders/components/inbox/create-inbox-order-form"
 import { ContactPipelinesSection } from "@/features/pipelines/components/inbox/contact-pipelines-section"
 import { orpc } from "@/lib/orpc/query"
 import { useChatStore } from "../chat/store/chat-store-provider"
@@ -32,6 +40,12 @@ import { useAutoRefreshContactProfile } from "./hooks/use-auto-refresh-contact-p
 import { contactDisplayName } from "./lib/contact-display-name"
 import { contactTagsQueryOptions } from "./lib/contact-tags-query"
 import type { GetContactResponse } from "./schema/query"
+
+type PanelTab = "info" | "createOrder"
+
+/** The active tab takes the brand's colour, so a white-label theme carries through. */
+const BRAND_TAB_CLASS =
+  "flex-1 justify-center py-2 data-active:border-primary data-active:text-primary dark:data-active:border-primary dark:data-active:text-primary"
 
 type AccordionModule = {
   readonly keyName: string
@@ -103,6 +117,7 @@ export const ContactInboxPanel = ({
     onProfileUpdated,
   })
   const [openAccordionItems, setOpenAccordionItems] = useState<string[]>([])
+  const [panelTab, setPanelTab] = useState<PanelTab>("info")
 
   const threadControl = useThreadControl(activeConversation)
   const routingSectionKey = t("conversationRouting.panel.title")
@@ -119,6 +134,7 @@ export const ContactInboxPanel = ({
     setOpenAccordionItems(
       isPartnerHandlingRef.current ? [routingSectionKey] : [],
     )
+    setPanelTab("info")
   }, [activeConversationId, routingSectionKey])
 
   // A handover that lands while the panel is open expands the section too,
@@ -261,51 +277,86 @@ export const ContactInboxPanel = ({
   }
 
   return (
-    <div className="flex w-full flex-col gap-2">
-      <ContactDetail
-        activeConversationId={activeConversationId}
-        contact={contactData}
-        onCustomFieldsReset={() =>
-          setContactData((previousContact) =>
-            previousContact
-              ? { ...previousContact, customFields: [] }
-              : previousContact,
-          )
-        }
-      />
-
-      {contactData?.id ? (
-        <ContactNotesSection
-          contactId={contactData.id}
-          workspaceId={workspaceId}
+    <Tabs
+      className="w-full gap-2"
+      onValueChange={(value) => setPanelTab(value as PanelTab)}
+      value={panelTab}
+    >
+      <TabsList className="w-full overflow-hidden px-0 [&>div]:w-full [&>div]:gap-0">
+        <TabsTrigger className={BRAND_TAB_CLASS} value="info">
+          {t("orders.inboxPanel.tabs.info")}
+        </TabsTrigger>
+        <TabsTrigger className={BRAND_TAB_CLASS} value="createOrder">
+          {t("orders.inboxPanel.tabs.createOrder")}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent className="flex flex-col gap-2" value="info">
+        <ContactDetail
+          activeConversationId={activeConversationId}
+          contact={contactData}
+          onCustomFieldsReset={() =>
+            setContactData((previousContact) =>
+              previousContact
+                ? { ...previousContact, customFields: [] }
+                : previousContact,
+            )
+          }
         />
-      ) : null}
 
-      <Accordion
-        className="w-full"
-        onValueChange={(value) => setOpenAccordionItems(value as string[])}
-        value={openAccordionItems}
-      >
-        {accordionModules.map((module, index) => (
-          <AccordionItem
-            className="transition-all hover:data-[state=open]:rounded-none"
-            key={module.keyName}
-            value={module.keyName}
-          >
-            <AccordionTrigger
-              className={`rounded-none p-2 transition-all ${index === 0 ? "border-t" : ""}`}
+        {contactData?.id ? (
+          <ContactNotesSection
+            contactId={contactData.id}
+            workspaceId={workspaceId}
+          />
+        ) : null}
+
+        <Accordion
+          className="w-full"
+          onValueChange={(value) => setOpenAccordionItems(value as string[])}
+          value={openAccordionItems}
+        >
+          {accordionModules.map((module, index) => (
+            <AccordionItem
+              className="transition-all hover:data-[state=open]:rounded-none"
+              key={module.keyName}
+              value={module.keyName}
             >
-              <div className="flex items-center gap-2">{module.keyName}</div>
-            </AccordionTrigger>
-            <AccordionContent>
-              {openAccordionItems.includes(module.keyName)
-                ? module.content
-                : null}
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </div>
+              <AccordionTrigger
+                className={`rounded-none p-2 transition-all ${index === 0 ? "border-t" : ""}`}
+              >
+                <div className="flex items-center gap-2">{module.keyName}</div>
+              </AccordionTrigger>
+              <AccordionContent>
+                {openAccordionItems.includes(module.keyName)
+                  ? module.content
+                  : null}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+
+        {contactData?.id ? (
+          <ContactOrdersSection
+            contactId={contactData.id}
+            key={contactData.id}
+            workspaceId={workspaceId}
+          />
+        ) : null}
+      </TabsContent>
+      <TabsContent value="createOrder">
+        {contactData?.id && activeConversationId ? (
+          <CreateInboxOrderForm
+            contactId={contactData.id}
+            conversationId={activeConversationId}
+            defaultName={contactDisplayName(contactData) ?? ""}
+            defaultPhone={contactData.phoneNumber ?? ""}
+            key={`${activeConversationId}:${contactData.id}`}
+            onCreated={() => setPanelTab("info")}
+            workspaceId={workspaceId}
+          />
+        ) : null}
+      </TabsContent>
+    </Tabs>
   )
 }
 

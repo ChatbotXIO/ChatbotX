@@ -507,6 +507,16 @@ reachable through `search_tools` / `call_tool`):
   is still consuming integration jobs: during a rolling worker deploy an old worker that
   re-enqueues the same event while a redrive runs could send it twice.
 
+- **Orders from the Inbox.** A member's order (`source = "manual"` on the
+  order) sends its own `Purchase` once it is confirmed and paid, for every
+  customer of the conversation, not only one who came from an ad
+  (`sendOrderPurchaseSignal`, `packages/business/src/order/purchase-signal.ts`).
+  It calls `sendManualEvent` with the order number and the idempotency key
+  `order-purchase:<orderId>`, so asking twice replays the first send, and the
+  one-event-per-order ledger keeps an Auto send rule and this send from both
+  reaching Meta. Any refusal (no dataset, not connected, unsupported channel)
+  is logged and answered `skipped`; the order change stands.
+
 ## Where Ads dashboard metrics come from
 
 **Scope of a per-channel Ads section.** The section's channel is fixed by its route; the

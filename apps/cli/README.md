@@ -1543,9 +1543,11 @@ chatbotx contacts pipeline-items list <identifier>      # A contact's items acro
 chatbotx orders list                                    # [--status --source --paymentStatus --fulfillmentStatus --contactId --from --to --keyword --page --perPage]
 chatbotx orders export                                  # The same filters as list, as one CSV (up to 5000 rows)
 chatbotx orders get <id>                                # Lines, totals and status history
-chatbotx orders create --items <json>                   # From product ids [--paymentMethod cod|stripe|paypal --contact --customerName --customerPhone --shippingAddress --note]
+chatbotx orders create --items <json>                   # From product ids [--paymentMethod cod|stripe|paypal|bankTransfer --markPaid --conversationId --shippingTotal --discountAmount --contact --customerName --customerPhone --shippingAddress --note]; a line may carry `unitPrice`
+chatbotx orders update <id>                             # Customer details only [--customerName --customerPhone --customerEmail --shippingAddress --note]
+chatbotx orders mark-paid <id>                          # Cash on delivery / bank transfer → paid; answers whether a Purchase went to Meta
 chatbotx orders payment-link add <id>                   # Stripe/PayPal page to pay a pending online order; send `url` to the customer
-chatbotx orders accept <id>                             # pending → accepted; an online order only once paid [--message, sent to the customer]
+chatbotx orders accept <id>                             # pending → accepted; an online order only once paid; a manual order needs a phone [--message, sent to the customer]
 chatbotx orders ship <id>                               # accepted → shipped [--message]
 chatbotx orders conclude <id>                           # → completed; COD becomes paid [--message]
 chatbotx orders cancel <id>                             # [--message as the reason] puts stock back; refunds an online payment first

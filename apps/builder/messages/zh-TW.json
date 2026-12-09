@@ -8449,7 +8449,8 @@
     "paymentMethods": {
       "cod": "貨到付款",
       "stripe": "信用卡",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "銀行轉帳"
     },
     "shippingTypes": {
       "delivery": "送貨到府",
@@ -8512,6 +8513,52 @@
       "loading": "載入中...",
       "loadError": "無法載入訂單詳細資料",
       "close": "關閉"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "資訊",
+        "createOrder": "建立訂單"
+      },
+      "customer": "客戶",
+      "products": "商品",
+      "quantityShort": "數量 ({count})",
+      "unitPrice": "單價",
+      "noProducts": "還沒有商品。搜尋以新增。",
+      "payment": "付款",
+      "freeShipping": "免運費",
+      "bankTransferPaid": "銀行轉帳（已付）",
+      "orderValue": "訂單金額",
+      "due": "待收金額",
+      "confirmHint": "確認後，客戶會收到訂單確認。",
+      "reset": "重設",
+      "create": "建立訂單",
+      "created": "訂單 #{number} 已建立",
+      "createError": "無法建立訂單",
+      "phoneUsed": "此電話號碼已有訂單 #{number}，建立於 {date}",
+      "removeLine": "刪除列",
+      "chooseVariant": "選擇規格",
+      "searchProducts": "搜尋商品",
+      "stock": "庫存：{count}",
+      "productUnavailable": "缺貨或無法販售",
+      "ordersTitle": "訂單 ({count})",
+      "noOrders": "尚無訂單。",
+      "confirm": "確認",
+      "confirmed": "訂單已確認",
+      "markPaid": "標記為已付款",
+      "paidMarked": "已標記為已付款",
+      "paidAndPurchaseSent": "已標記為已付款，並已將購買事件傳送到 Meta",
+      "markPaidError": "無法將訂單標記為已付款",
+      "phoneRequired": "訂單沒有收件人電話號碼",
+      "noPhone": "無電話",
+      "edit": "編輯",
+      "editTitle": "編輯訂單 #{number}",
+      "save": "儲存",
+      "saved": "訂單 #{number} 已更新",
+      "saveError": "無法儲存訂單",
+      "createdAt": "建立時間",
+      "shipTo": "寄送至",
+      "viewOrder": "開啟訂單",
+      "moreActions": "更多操作"
     }
   },
   "products": {

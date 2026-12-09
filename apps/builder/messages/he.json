@@ -5921,7 +5921,8 @@
     "paymentMethods": {
       "cod": "תשלום במזומן בעת המסירה",
       "stripe": "כרטיס",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "העברה בנקאית"
     },
     "shippingTypes": {
       "delivery": "משלוח ללקוח",
@@ -5984,6 +5985,52 @@
       "loading": "טוען...",
       "loadError": "לא ניתן לטעון את פרטי ההזמנה",
       "close": "סגור"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "מידע",
+        "createOrder": "יצירת הזמנה"
+      },
+      "customer": "לקוח",
+      "products": "מוצרים",
+      "quantityShort": "כמות ({count})",
+      "unitPrice": "מחיר ליחידה",
+      "noProducts": "אין עדיין מוצרים. חפשו כדי להוסיף.",
+      "payment": "תשלום",
+      "freeShipping": "משלוח חינם",
+      "bankTransferPaid": "העברה בנקאית (שולם)",
+      "orderValue": "ערך ההזמנה",
+      "due": "נותר לגבות",
+      "confirmHint": "באישור, הלקוח מקבל את אישור ההזמנה.",
+      "reset": "איפוס",
+      "create": "יצירת הזמנה",
+      "created": "הזמנה #{number} נוצרה",
+      "createError": "לא ניתן ליצור את ההזמנה",
+      "phoneUsed": "למספר טלפון זה כבר יש הזמנה #{number}, שנוצרה ב-{date}",
+      "removeLine": "הסרת שורה",
+      "chooseVariant": "בחרו גרסה",
+      "searchProducts": "חיפוש מוצרים",
+      "stock": "מלאי: {count}",
+      "productUnavailable": "אזל מהמלאי או לא זמין",
+      "ordersTitle": "הזמנות ({count})",
+      "noOrders": "אין עדיין הזמנות.",
+      "confirm": "אישור",
+      "confirmed": "ההזמנה אושרה",
+      "markPaid": "סימון כשולם",
+      "paidMarked": "סומן כשולם",
+      "paidAndPurchaseSent": "סומן כשולם והרכישה נשלחה ל-Meta",
+      "markPaidError": "לא ניתן לסמן את ההזמנה כשולמה",
+      "phoneRequired": "בהזמנה אין מספר טלפון של הנמען",
+      "noPhone": "אין טלפון",
+      "edit": "עריכה",
+      "editTitle": "עריכת הזמנה #{number}",
+      "save": "שמירה",
+      "saved": "הזמנה #{number} עודכנה",
+      "saveError": "לא ניתן לשמור את ההזמנה",
+      "createdAt": "נוצרה",
+      "shipTo": "משלוח אל",
+      "viewOrder": "פתיחת ההזמנה",
+      "moreActions": "פעולות נוספות"
     }
   },
   "products": {

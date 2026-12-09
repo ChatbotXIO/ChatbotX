@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Bayar di Tempat",
       "stripe": "Kartu",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Transfer bank"
     },
     "shippingTypes": {
       "delivery": "Antar ke pelanggan",
@@ -8466,6 +8467,52 @@
       "loading": "Memuat...",
       "loadError": "Tidak dapat memuat detail pesanan",
       "close": "Tutup"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Buat pesanan"
+      },
+      "customer": "Pelanggan",
+      "products": "Produk",
+      "quantityShort": "Jml ({count})",
+      "unitPrice": "Harga satuan",
+      "noProducts": "Belum ada produk. Cari untuk menambahkan.",
+      "payment": "Pembayaran",
+      "freeShipping": "Gratis ongkir",
+      "bankTransferPaid": "Transfer bank (lunas)",
+      "orderValue": "Nilai pesanan",
+      "due": "Sisa yang harus ditagih",
+      "confirmHint": "Saat dikonfirmasi, pelanggan menerima konfirmasi pesanan.",
+      "reset": "Atur ulang",
+      "create": "Buat pesanan",
+      "created": "Pesanan #{number} berhasil dibuat",
+      "createError": "Tidak dapat membuat pesanan",
+      "phoneUsed": "Nomor telepon ini sudah memiliki pesanan #{number}, dibuat {date}",
+      "removeLine": "Hapus baris",
+      "chooseVariant": "Pilih varian",
+      "searchProducts": "Cari produk",
+      "stock": "Stok: {count}",
+      "productUnavailable": "Stok habis atau tidak tersedia",
+      "ordersTitle": "Pesanan ({count})",
+      "noOrders": "Belum ada pesanan.",
+      "confirm": "Konfirmasi",
+      "confirmed": "Pesanan dikonfirmasi",
+      "markPaid": "Tandai sudah dibayar",
+      "paidMarked": "Ditandai sudah dibayar",
+      "paidAndPurchaseSent": "Ditandai sudah dibayar dan pembelian dikirim ke Meta",
+      "markPaidError": "Tidak dapat menandai pesanan sudah dibayar",
+      "phoneRequired": "Pesanan belum memiliki nomor telepon penerima",
+      "noPhone": "Tanpa telepon",
+      "edit": "Edit",
+      "editTitle": "Edit pesanan #{number}",
+      "save": "Simpan",
+      "saved": "Pesanan #{number} diperbarui",
+      "saveError": "Tidak dapat menyimpan pesanan",
+      "createdAt": "Dibuat",
+      "shipTo": "Kirim ke",
+      "viewOrder": "Buka pesanan",
+      "moreActions": "Tindakan lain"
     }
   },
   "products": {

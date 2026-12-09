@@ -1,5 +1,6 @@
 import type { DatabaseClient } from "@chatbotx.io/database/client"
 import {
+  type CheckoutPaymentMethod,
   ECOMMERCE_SETTINGS_DEFAULTS,
   type EcommerceCheckoutSettings,
   type EcommerceGeneralSettings,
@@ -12,7 +13,6 @@ import {
   ecommerceSettingsSchema,
   isExternalStoreSource,
   isOnlinePaymentMethod,
-  type PaymentMethod,
   type StoreSource,
 } from "@chatbotx.io/database/partials"
 import {
@@ -414,7 +414,7 @@ class EcommerceSettingsService extends BaseService {
    * some payment. Inside the caller's transaction.
    */
   async dropPaymentMethod(
-    input: { workspaceId: string; method: PaymentMethod },
+    input: { workspaceId: string; method: CheckoutPaymentMethod },
     tx: DatabaseClient,
   ): Promise<void> {
     const row = await ecommerceSettingsRepository.findForUpdate(

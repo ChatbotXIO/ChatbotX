@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Efterkrav",
       "stripe": "Kort",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bankoverførsel"
     },
     "shippingTypes": {
       "delivery": "Levering til kunden",
@@ -8466,6 +8467,52 @@
       "loading": "Indlæser...",
       "loadError": "Kunne ikke indlæse ordredetaljerne",
       "close": "Luk"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Opret ordre"
+      },
+      "customer": "Kunde",
+      "products": "Produkter",
+      "quantityShort": "Antal ({count})",
+      "unitPrice": "Stykpris",
+      "noProducts": "Ingen produkter endnu. Søg for at tilføje.",
+      "payment": "Betaling",
+      "freeShipping": "Gratis levering",
+      "bankTransferPaid": "Bankoverførsel (betalt)",
+      "orderValue": "Ordreværdi",
+      "due": "Mangler at blive opkrævet",
+      "confirmHint": "Ved bekræftelse modtager kunden ordrebekræftelsen.",
+      "reset": "Nulstil",
+      "create": "Opret ordre",
+      "created": "Ordre #{number} blev oprettet",
+      "createError": "Kunne ikke oprette ordren",
+      "phoneUsed": "Dette telefonnummer har allerede ordre #{number}, oprettet {date}",
+      "removeLine": "Fjern linje",
+      "chooseVariant": "Vælg en variant",
+      "searchProducts": "Søg efter produkter",
+      "stock": "Lager: {count}",
+      "productUnavailable": "Udsolgt eller utilgængelig",
+      "ordersTitle": "Ordrer ({count})",
+      "noOrders": "Ingen ordrer endnu.",
+      "confirm": "Bekræft",
+      "confirmed": "Ordre bekræftet",
+      "markPaid": "Markér som betalt",
+      "paidMarked": "Markeret som betalt",
+      "paidAndPurchaseSent": "Markeret som betalt, og købet blev sendt til Meta",
+      "markPaidError": "Kunne ikke markere ordren som betalt",
+      "phoneRequired": "Ordren har intet telefonnummer til modtageren",
+      "noPhone": "Intet telefonnummer",
+      "edit": "Rediger",
+      "editTitle": "Rediger ordre #{number}",
+      "save": "Gem",
+      "saved": "Ordre #{number} blev opdateret",
+      "saveError": "Kunne ikke gemme ordren",
+      "createdAt": "Oprettet",
+      "shipTo": "Leveres til",
+      "viewOrder": "Åbn ordre",
+      "moreActions": "Flere handlinger"
     }
   },
   "products": {

@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Pagamento alla consegna",
       "stripe": "Carta",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bonifico bancario"
     },
     "shippingTypes": {
       "delivery": "Consegna al cliente",
@@ -8466,6 +8467,52 @@
       "loading": "Caricamento...",
       "loadError": "Impossibile caricare i dettagli dell'ordine",
       "close": "Chiudi"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Crea ordine"
+      },
+      "customer": "Cliente",
+      "products": "Prodotti",
+      "quantityShort": "Qtà ({count})",
+      "unitPrice": "Prezzo unitario",
+      "noProducts": "Nessun prodotto. Cerca per aggiungerne uno.",
+      "payment": "Pagamento",
+      "freeShipping": "Spedizione gratuita",
+      "bankTransferPaid": "Bonifico bancario (pagato)",
+      "orderValue": "Valore dell'ordine",
+      "due": "Ancora da incassare",
+      "confirmHint": "Confermando, il cliente riceve la conferma dell'ordine.",
+      "reset": "Reimposta",
+      "create": "Crea ordine",
+      "created": "L'ordine #{number} è stato creato",
+      "createError": "Impossibile creare l'ordine",
+      "phoneUsed": "Questo numero ha già l'ordine #{number}, creato il {date}",
+      "removeLine": "Rimuovi riga",
+      "chooseVariant": "Scegli una variante",
+      "searchProducts": "Cerca prodotti",
+      "stock": "Scorte: {count}",
+      "productUnavailable": "Esaurito o non disponibile",
+      "ordersTitle": "Ordini ({count})",
+      "noOrders": "Ancora nessun ordine.",
+      "confirm": "Conferma",
+      "confirmed": "Ordine confermato",
+      "markPaid": "Segna come pagato",
+      "paidMarked": "Segnato come pagato",
+      "paidAndPurchaseSent": "Segnato come pagato e l'acquisto è stato inviato a Meta",
+      "markPaidError": "Impossibile segnare l'ordine come pagato",
+      "phoneRequired": "L'ordine non ha il numero di telefono del destinatario",
+      "noPhone": "Nessun telefono",
+      "edit": "Modifica",
+      "editTitle": "Modifica ordine #{number}",
+      "save": "Salva",
+      "saved": "L'ordine #{number} è stato aggiornato",
+      "saveError": "Impossibile salvare l'ordine",
+      "createdAt": "Creato",
+      "shipTo": "Spedire a",
+      "viewOrder": "Apri ordine",
+      "moreActions": "Altre azioni"
     }
   },
   "products": {

@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Pago contra reembolso",
       "stripe": "Tarjeta",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Transferencia bancaria"
     },
     "shippingTypes": {
       "delivery": "Entrega al cliente",
@@ -8466,6 +8467,52 @@
       "loading": "Cargando...",
       "loadError": "No se pudieron cargar los detalles del pedido",
       "close": "Cerrar"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Información",
+        "createOrder": "Crear pedido"
+      },
+      "customer": "Cliente",
+      "products": "Productos",
+      "quantityShort": "Cant. ({count})",
+      "unitPrice": "Precio unitario",
+      "noProducts": "Aún no hay productos. Busca para añadir uno.",
+      "payment": "Pago",
+      "freeShipping": "Envío gratis",
+      "bankTransferPaid": "Transferencia bancaria (pagado)",
+      "orderValue": "Valor del pedido",
+      "due": "Pendiente de cobro",
+      "confirmHint": "Al confirmar, el cliente recibe la confirmación del pedido.",
+      "reset": "Restablecer",
+      "create": "Crear pedido",
+      "created": "Se creó el pedido #{number}",
+      "createError": "No se pudo crear el pedido",
+      "phoneUsed": "Este teléfono ya tiene el pedido #{number}, creado el {date}",
+      "removeLine": "Quitar línea",
+      "chooseVariant": "Elige una variante",
+      "searchProducts": "Buscar productos",
+      "stock": "Stock: {count}",
+      "productUnavailable": "Agotado o no disponible",
+      "ordersTitle": "Pedidos ({count})",
+      "noOrders": "Aún no hay pedidos.",
+      "confirm": "Confirmar",
+      "confirmed": "Pedido confirmado",
+      "markPaid": "Marcar como pagado",
+      "paidMarked": "Marcado como pagado",
+      "paidAndPurchaseSent": "Marcado como pagado y la compra se envió a Meta",
+      "markPaidError": "No se pudo marcar el pedido como pagado",
+      "phoneRequired": "El pedido no tiene teléfono del destinatario",
+      "noPhone": "Sin teléfono",
+      "edit": "Editar",
+      "editTitle": "Editar pedido #{number}",
+      "save": "Guardar",
+      "saved": "Se actualizó el pedido #{number}",
+      "saveError": "No se pudo guardar el pedido",
+      "createdAt": "Creado",
+      "shipTo": "Enviar a",
+      "viewOrder": "Abrir pedido",
+      "moreActions": "Más acciones"
     }
   },
   "products": {

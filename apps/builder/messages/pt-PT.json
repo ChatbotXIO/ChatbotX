@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Pagamento na entrega",
       "stripe": "Cartão",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Transferência bancária"
     },
     "shippingTypes": {
       "delivery": "Entregar ao cliente",
@@ -8466,6 +8467,52 @@
       "loading": "A carregar...",
       "loadError": "Não foi possível carregar os detalhes da encomenda",
       "close": "Fechar"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Informações",
+        "createOrder": "Criar encomenda"
+      },
+      "customer": "Cliente",
+      "products": "Produtos",
+      "quantityShort": "Qtd. ({count})",
+      "unitPrice": "Preço unitário",
+      "noProducts": "Ainda não há produtos. Pesquise para adicionar.",
+      "payment": "Pagamento",
+      "freeShipping": "Envio gratuito",
+      "bankTransferPaid": "Transferência bancária (paga)",
+      "orderValue": "Valor da encomenda",
+      "due": "Por cobrar",
+      "confirmHint": "Ao confirmar, o cliente recebe a confirmação da encomenda.",
+      "reset": "Repor",
+      "create": "Criar encomenda",
+      "created": "A encomenda #{number} foi criada",
+      "createError": "Não foi possível criar a encomenda",
+      "phoneUsed": "Este telefone já tem a encomenda #{number}, criada em {date}",
+      "removeLine": "Remover linha",
+      "chooseVariant": "Escolha uma variante",
+      "searchProducts": "Pesquisar produtos",
+      "stock": "Stock: {count}",
+      "productUnavailable": "Esgotado ou indisponível",
+      "ordersTitle": "Encomendas ({count})",
+      "noOrders": "Ainda não há encomendas.",
+      "confirm": "Confirmar",
+      "confirmed": "Encomenda confirmada",
+      "markPaid": "Marcar como paga",
+      "paidMarked": "Marcada como paga",
+      "paidAndPurchaseSent": "Marcada como paga e a compra foi enviada à Meta",
+      "markPaidError": "Não foi possível marcar a encomenda como paga",
+      "phoneRequired": "A encomenda não tem telefone do destinatário",
+      "noPhone": "Sem telefone",
+      "edit": "Editar",
+      "editTitle": "Editar encomenda #{number}",
+      "save": "Guardar",
+      "saved": "A encomenda #{number} foi atualizada",
+      "saveError": "Não foi possível guardar a encomenda",
+      "createdAt": "Criada",
+      "shipTo": "Enviar para",
+      "viewOrder": "Abrir encomenda",
+      "moreActions": "Mais ações"
     }
   },
   "products": {

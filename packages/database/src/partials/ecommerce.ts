@@ -67,11 +67,27 @@ export const fulfillmentStatuses = z.enum([
 export type FulfillmentStatus = z.infer<typeof fulfillmentStatuses>
 
 /**
- * `cod` is cash on delivery; `stripe` and `paypal` are paid online on the
- * provider's own page, with the store's own connected account.
+ * The methods a store can offer at its web shop checkout: `cod` is cash on
+ * delivery; `stripe` and `paypal` are paid online on the provider's own page,
+ * with the store's own connected account.
  */
-export const paymentMethods = z.enum(["cod", "stripe", "paypal"])
+export const checkoutPaymentMethods = z.enum(["cod", "stripe", "paypal"])
+export type CheckoutPaymentMethod = z.infer<typeof checkoutPaymentMethods>
+
+/**
+ * How an order is paid: a checkout method, or `bankTransfer` — money the
+ * customer sent to the store's account, confirmed by a member (`markPaid`),
+ * never offered at the web shop checkout.
+ */
+export const paymentMethods = z.enum([
+  ...checkoutPaymentMethods.options,
+  "bankTransfer",
+])
 export type PaymentMethod = z.infer<typeof paymentMethods>
+
+/** A member confirms these were paid; nothing online settles them. */
+export const isManuallySettledPaymentMethod = (method: PaymentMethod) =>
+  method === "cod" || method === "bankTransfer"
 
 /** The payment methods paid online, each through its own provider. */
 export const onlinePaymentProviders = z.enum(["stripe", "paypal"])
@@ -382,7 +398,7 @@ export type EcommerceGeneralSettings = z.infer<
 
 export const ecommercePaymentSettingsSchema = z.object({
   paymentMethods: z
-    .array(paymentMethods)
+    .array(checkoutPaymentMethods)
     .min(1)
     .describe(
       "Payment methods offered at checkout: `cod` (cash on delivery), `stripe` (card) and `paypal`. Stripe and PayPal must be connected first (`paymentProviders.list`); PayPal only takes some currencies (not VND).",

@@ -9450,7 +9450,8 @@
     "paymentMethods": {
       "cod": "Cash on Delivery",
       "stripe": "Card (Stripe)",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bank transfer"
     },
     "shippingTypes": {
       "delivery": "Deliver to the customer",
@@ -9513,6 +9514,52 @@
       "loading": "Loading...",
       "loadError": "Could not load the order details",
       "close": "Close"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Create order"
+      },
+      "customer": "Customer",
+      "products": "Products",
+      "quantityShort": "Qty ({count})",
+      "unitPrice": "Unit price",
+      "noProducts": "No products yet. Search to add one.",
+      "payment": "Payment",
+      "freeShipping": "Free shipping",
+      "bankTransferPaid": "Bank transfer (paid)",
+      "orderValue": "Order value",
+      "due": "Still to collect",
+      "confirmHint": "Confirming sends the customer the order confirmation.",
+      "reset": "Reset",
+      "create": "Create order",
+      "created": "Order #{number} was created",
+      "createError": "Couldn't create the order",
+      "phoneUsed": "This phone number already has order #{number}, created {date}",
+      "removeLine": "Remove line",
+      "chooseVariant": "Choose a variant",
+      "searchProducts": "Search products",
+      "stock": "Stock: {count}",
+      "productUnavailable": "Out of stock or unavailable",
+      "ordersTitle": "Orders ({count})",
+      "noOrders": "No orders yet.",
+      "confirm": "Confirm",
+      "confirmed": "Order confirmed",
+      "markPaid": "Mark as paid",
+      "paidMarked": "Marked as paid",
+      "paidAndPurchaseSent": "Marked as paid and the purchase was sent to Meta",
+      "markPaidError": "Couldn't mark the order as paid",
+      "phoneRequired": "The order has no recipient phone number",
+      "noPhone": "No phone",
+      "edit": "Edit",
+      "editTitle": "Edit order #{number}",
+      "save": "Save",
+      "saved": "Order #{number} was updated",
+      "saveError": "Couldn't save the order",
+      "createdAt": "Created",
+      "shipTo": "Ship to",
+      "viewOrder": "Open order",
+      "moreActions": "More actions"
     }
   },
   "products": {

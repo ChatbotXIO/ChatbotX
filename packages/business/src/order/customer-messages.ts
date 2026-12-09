@@ -70,6 +70,8 @@ export const paymentMethodLabel = (
       return strings.card
     case "paypal":
       return "PayPal"
+    case "bankTransfer":
+      return strings.bankTransfer
     default:
       return strings.cod
   }
@@ -188,6 +190,138 @@ export const buildOrderConfirmationText = (
     ),
   ]
   return lines.join("\n")
+}
+
+/**
+ * The order as a channel's native receipt card (Messenger's receipt template
+ * shows it as "Order confirmation"), kept on the outgoing message as
+ * `contentAttributes.orderReceipt`. A channel without such a card sends the
+ * message's text instead. Amounts are in major units, as the order stores them.
+ */
+export type OrderReceiptAttributes = {
+  orderNumber: string
+  recipientName: string
+  currency: string
+  /** "Paid (Bank transfer)", or the method alone while unpaid. */
+  paymentMethod: string
+  /** Unix seconds the order was placed. */
+  placedAt: number
+  address: {
+    street1: string
+    street2: string | null
+    city: string
+    state: string
+    postalCode: string
+    country: string
+  } | null
+  elements: Array<{
+    title: string
+    subtitle: string | null
+    quantity: number
+    price: number
+    imageUrl: string | null
+  }>
+  summary: {
+    subtotal: number
+    shippingCost: number
+    totalTax: number
+    totalCost: number
+  }
+  adjustments: Array<{ name: string; amount: number }>
+}
+
+/** "Paid (Bank transfer)" once paid, as the receipt card's payment line reads; the method alone before. */
+export const receiptPaymentLine = (
+  order: Pick<CustomerOrderSummary, "paymentMethod" | "paymentStatus">,
+  language: CustomerMessageLanguage,
+) => {
+  const label = paymentMethodLabel(order.paymentMethod, language)
+  return order.paymentStatus === "paid"
+    ? `${STRINGS[language].paid} (${label})`
+    : label
+}
+
+/**
+ * A receipt card shows a street address only when every part a card needs is
+ * known (Messenger refuses one missing its city, state, postal code or country).
+ */
+const receiptAddress = (
+  order: Pick<CustomerOrderSummary, "shippingType" | "shippingAddress">,
+): OrderReceiptAttributes["address"] => {
+  const address = order.shippingAddress
+  if (
+    order.shippingType !== "delivery" ||
+    !(
+      address?.line1 &&
+      address.city &&
+      address.state &&
+      address.zip &&
+      address.country
+    )
+  ) {
+    return null
+  }
+  return {
+    street1: address.line1,
+    street2: address.line2 ?? null,
+    city: address.city,
+    state: address.state,
+    postalCode: address.zip,
+    country: address.country,
+  }
+}
+
+/** The order confirmation as a receipt card, for a channel that has one. */
+export const buildOrderReceipt = (
+  order: Omit<CustomerOrderSummary, "items"> & {
+    items: Array<{
+      name: string
+      variantLabel: string | null
+      quantity: number
+      unitPrice: number
+      imageUrl: string | null
+    }>
+  },
+  context: Pick<MessageContext, "language">,
+): OrderReceiptAttributes => {
+  const strings = STRINGS[context.language]
+  const adjustments = [
+    ...(order.discountTotal > 0
+      ? [{ name: strings.discount, amount: order.discountTotal }]
+      : []),
+    ...(order.couponDiscount > 0
+      ? [
+          {
+            name: order.discountCode
+              ? strings.coupon(order.discountCode)
+              : strings.discount,
+            amount: order.couponDiscount,
+          },
+        ]
+      : []),
+  ]
+  return {
+    orderNumber: String(order.number),
+    recipientName: order.customerName?.trim() || `#${order.number}`,
+    currency: order.currency.toUpperCase(),
+    paymentMethod: receiptPaymentLine(order, context.language),
+    placedAt: Math.floor(order.createdAt.getTime() / 1000),
+    address: receiptAddress(order),
+    elements: order.items.map((item) => ({
+      title: item.name,
+      subtitle: item.variantLabel,
+      quantity: item.quantity,
+      price: item.unitPrice,
+      imageUrl: item.imageUrl,
+    })),
+    summary: {
+      subtotal: order.subtotal,
+      shippingCost: order.shippingTotal,
+      totalTax: order.taxTotal + order.serviceFeeTotal,
+      totalCost: order.total,
+    },
+    adjustments,
+  }
 }
 
 /**

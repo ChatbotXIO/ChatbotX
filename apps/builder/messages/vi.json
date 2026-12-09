@@ -8758,7 +8758,8 @@
     "paymentMethods": {
       "cod": "Thanh toán khi nhận hàng",
       "stripe": "Thẻ (Stripe)",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Chuyển khoản"
     },
     "shippingTypes": {
       "delivery": "Giao tận nơi",
@@ -8821,6 +8822,52 @@
       "loading": "Đang tải...",
       "loadError": "Không thể tải chi tiết đơn hàng",
       "close": "Đóng"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Thông tin",
+        "createOrder": "Tạo đơn"
+      },
+      "customer": "Khách hàng",
+      "products": "Sản phẩm",
+      "quantityShort": "SL ({count})",
+      "unitPrice": "Đơn giá",
+      "noProducts": "Chưa có sản phẩm. Tìm để thêm.",
+      "payment": "Thanh toán",
+      "freeShipping": "Miễn phí giao hàng",
+      "bankTransferPaid": "Chuyển khoản (đã trả)",
+      "orderValue": "Tổng giá trị đơn",
+      "due": "Còn phải thu",
+      "confirmHint": "Khi xác nhận, khách sẽ nhận tin xác nhận đơn hàng.",
+      "reset": "Thiết lập lại",
+      "create": "Tạo đơn",
+      "created": "Đơn hàng #{number} đã được tạo thành công",
+      "createError": "Không tạo được đơn hàng",
+      "phoneUsed": "SĐT đã có đơn #{number} tạo lúc {date}",
+      "removeLine": "Xoá dòng",
+      "chooseVariant": "Chọn phân loại",
+      "searchProducts": "Tìm sản phẩm",
+      "stock": "Tồn: {count}",
+      "productUnavailable": "Hết hàng hoặc không bán",
+      "ordersTitle": "Đơn hàng ({count})",
+      "noOrders": "Chưa có đơn hàng.",
+      "confirm": "Xác nhận",
+      "confirmed": "Đã xác nhận đơn",
+      "markPaid": "Đánh dấu đã trả",
+      "paidMarked": "Đã đánh dấu đã trả",
+      "paidAndPurchaseSent": "Đã đánh dấu đã trả và gửi sự kiện mua hàng lên Meta",
+      "markPaidError": "Không đánh dấu được đơn đã trả",
+      "phoneRequired": "Chưa có số điện thoại người nhận",
+      "noPhone": "Chưa có SĐT",
+      "edit": "Sửa",
+      "editTitle": "Sửa đơn #{number}",
+      "save": "Lưu",
+      "saved": "Đã cập nhật đơn #{number}",
+      "saveError": "Không lưu được đơn hàng",
+      "createdAt": "Tạo lúc",
+      "shipTo": "Giao đến",
+      "viewOrder": "Mở đơn hàng",
+      "moreActions": "Thao tác khác"
     }
   },
   "products": {

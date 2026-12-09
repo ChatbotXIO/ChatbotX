@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Postiennakko",
       "stripe": "Kortti",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Tilisiirto"
     },
     "shippingTypes": {
       "delivery": "Toimitus asiakkaalle",
@@ -8466,6 +8467,52 @@
       "loading": "Ladataan...",
       "loadError": "Tilauksen tietoja ei voitu ladata",
       "close": "Sulje"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Tiedot",
+        "createOrder": "Luo tilaus"
+      },
+      "customer": "Asiakas",
+      "products": "Tuotteet",
+      "quantityShort": "Määrä ({count})",
+      "unitPrice": "Yksikköhinta",
+      "noProducts": "Ei vielä tuotteita. Lisää hakemalla.",
+      "payment": "Maksu",
+      "freeShipping": "Ilmainen toimitus",
+      "bankTransferPaid": "Tilisiirto (maksettu)",
+      "orderValue": "Tilauksen arvo",
+      "due": "Perimättä",
+      "confirmHint": "Vahvistettaessa asiakas saa tilausvahvistuksen.",
+      "reset": "Tyhjennä",
+      "create": "Luo tilaus",
+      "created": "Tilaus #{number} luotiin",
+      "createError": "Tilausta ei voitu luoda",
+      "phoneUsed": "Tällä puhelinnumerolla on jo tilaus #{number}, luotu {date}",
+      "removeLine": "Poista rivi",
+      "chooseVariant": "Valitse vaihtoehto",
+      "searchProducts": "Hae tuotteita",
+      "stock": "Varasto: {count}",
+      "productUnavailable": "Loppu varastosta tai ei saatavilla",
+      "ordersTitle": "Tilaukset ({count})",
+      "noOrders": "Ei vielä tilauksia.",
+      "confirm": "Vahvista",
+      "confirmed": "Tilaus vahvistettu",
+      "markPaid": "Merkitse maksetuksi",
+      "paidMarked": "Merkitty maksetuksi",
+      "paidAndPurchaseSent": "Merkitty maksetuksi ja osto lähetetty Metalle",
+      "markPaidError": "Tilausta ei voitu merkitä maksetuksi",
+      "phoneRequired": "Tilauksessa ei ole vastaanottajan puhelinnumeroa",
+      "noPhone": "Ei puhelinnumeroa",
+      "edit": "Muokkaa",
+      "editTitle": "Muokkaa tilausta #{number}",
+      "save": "Tallenna",
+      "saved": "Tilaus #{number} päivitettiin",
+      "saveError": "Tilausta ei voitu tallentaa",
+      "createdAt": "Luotu",
+      "shipTo": "Toimitusosoite",
+      "viewOrder": "Avaa tilaus",
+      "moreActions": "Lisää toimintoja"
     }
   },
   "products": {

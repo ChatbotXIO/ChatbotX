@@ -2159,6 +2159,44 @@ export const possibleErrorsOnPlacingOrder = {
     message: "An order paid online needs a contact",
     status: 400,
   },
+  orderManualFieldsNotAllowed: {
+    message:
+      "A web shop order takes its prices, delivery cost and payment from the store",
+    status: 400,
+  },
+  orderDiscountTooLarge: {
+    message: "The discount is larger than the order's goods",
+    status: 400,
+  },
+  orderPaymentNotManual: {
+    message: "Only cash on delivery and bank transfer orders are marked paid",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Marking a cash or bank transfer order paid. */
+export const possibleErrorsOnMarkingOrderPaid = {
+  ...externalStoreManagedErrors,
+  ...possibleErrorsOnMutatingResource,
+  orderPaymentNotManual: {
+    message: "Only cash on delivery and bank transfer orders are marked paid",
+    status: 409,
+  },
+  orderAlreadyPaid: { message: "The order is already paid", status: 409 },
+  orderNotEditable: {
+    message: "A completed or cancelled order can no longer be changed",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Correcting an open order's customer, address or note. */
+export const possibleErrorsOnUpdatingOrderDetails = {
+  ...externalStoreManagedErrors,
+  ...possibleErrorsOnMutatingResource,
+  orderNotEditable: {
+    message: "A completed or cancelled order can no longer be changed",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 /**
@@ -2234,6 +2272,11 @@ export const possibleErrorsOnTransitioningOrder = {
   orderPaymentProcessing: {
     message: "A payment for this order is still being processed",
     status: 409,
+  },
+  orderPhoneRequired: {
+    message:
+      "The order has no customer phone number; add one before accepting it",
+    status: 400,
   },
 } satisfies ErrorMap
 

@@ -421,6 +421,9 @@ export const router = {
       default: m.platformCredentialsAPI,
     })),
   ),
+  ordersAPI: lazy(() =>
+    import("@/features/orders/api").then((m) => ({ default: m.ordersAPI })),
+  ),
   productsAPI: lazy(() =>
     import("@/features/products/api").then((m) => ({ default: m.productsAPI })),
   ),

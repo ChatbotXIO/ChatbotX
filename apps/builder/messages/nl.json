@@ -8403,7 +8403,8 @@
     "paymentMethods": {
       "cod": "Rembours",
       "stripe": "Kaart",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bankoverschrijving"
     },
     "shippingTypes": {
       "delivery": "Bezorgen bij de klant",
@@ -8466,6 +8467,52 @@
       "loading": "Laden...",
       "loadError": "Kan de bestelgegevens niet laden",
       "close": "Sluiten"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Info",
+        "createOrder": "Bestelling maken"
+      },
+      "customer": "Klant",
+      "products": "Producten",
+      "quantityShort": "Aantal ({count})",
+      "unitPrice": "Stukprijs",
+      "noProducts": "Nog geen producten. Zoek om er een toe te voegen.",
+      "payment": "Betaling",
+      "freeShipping": "Gratis verzending",
+      "bankTransferPaid": "Bankoverschrijving (betaald)",
+      "orderValue": "Bestelwaarde",
+      "due": "Nog te innen",
+      "confirmHint": "Bij bevestigen ontvangt de klant de orderbevestiging.",
+      "reset": "Opnieuw instellen",
+      "create": "Bestelling maken",
+      "created": "Bestelling #{number} is aangemaakt",
+      "createError": "Kan de bestelling niet maken",
+      "phoneUsed": "Dit telefoonnummer heeft al bestelling #{number}, gemaakt op {date}",
+      "removeLine": "Regel verwijderen",
+      "chooseVariant": "Kies een variant",
+      "searchProducts": "Producten zoeken",
+      "stock": "Voorraad: {count}",
+      "productUnavailable": "Uitverkocht of niet beschikbaar",
+      "ordersTitle": "Bestellingen ({count})",
+      "noOrders": "Nog geen bestellingen.",
+      "confirm": "Bevestigen",
+      "confirmed": "Bestelling bevestigd",
+      "markPaid": "Markeren als betaald",
+      "paidMarked": "Gemarkeerd als betaald",
+      "paidAndPurchaseSent": "Gemarkeerd als betaald en de aankoop is naar Meta verzonden",
+      "markPaidError": "Kan de bestelling niet als betaald markeren",
+      "phoneRequired": "De bestelling heeft geen telefoonnummer van de ontvanger",
+      "noPhone": "Geen telefoon",
+      "edit": "Bewerken",
+      "editTitle": "Bestelling #{number} bewerken",
+      "save": "Opslaan",
+      "saved": "Bestelling #{number} is bijgewerkt",
+      "saveError": "Kan de bestelling niet opslaan",
+      "createdAt": "Aangemaakt",
+      "shipTo": "Verzenden naar",
+      "viewOrder": "Bestelling openen",
+      "moreActions": "Meer acties"
     }
   },
   "products": {

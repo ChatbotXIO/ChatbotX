@@ -9450,7 +9450,8 @@
     "paymentMethods": {
       "cod": "Çatdırılma zamanı ödəniş",
       "stripe": "Kart",
-      "paypal": "PayPal"
+      "paypal": "PayPal",
+      "bankTransfer": "Bank köçürməsi"
     },
     "shippingTypes": {
       "delivery": "Müştəriyə çatdırılma",
@@ -9513,6 +9514,52 @@
       "loading": "Yüklənir...",
       "loadError": "Sifariş təfərrüatlarını yükləmək mümkün olmadı",
       "close": "Bağla"
+    },
+    "inboxPanel": {
+      "tabs": {
+        "info": "Məlumat",
+        "createOrder": "Sifariş yarat"
+      },
+      "customer": "Müştəri",
+      "products": "Məhsullar",
+      "quantityShort": "Say ({count})",
+      "unitPrice": "Vahid qiyməti",
+      "noProducts": "Hələ məhsul yoxdur. Əlavə etmək üçün axtarın.",
+      "payment": "Ödəniş",
+      "freeShipping": "Pulsuz çatdırılma",
+      "bankTransferPaid": "Bank köçürməsi (ödənilib)",
+      "orderValue": "Sifariş dəyəri",
+      "due": "Qalan ödəniş",
+      "confirmHint": "Təsdiq etdikdə müştəri sifariş təsdiqini alır.",
+      "reset": "Sıfırla",
+      "create": "Sifariş yarat",
+      "created": "Sifariş #{number} yaradıldı",
+      "createError": "Sifariş yaradıla bilmədi",
+      "phoneUsed": "Bu telefon nömrəsinin artıq #{number} sifarişi var, {date} yaradılıb",
+      "removeLine": "Sətri sil",
+      "chooseVariant": "Variant seçin",
+      "searchProducts": "Məhsul axtar",
+      "stock": "Stok: {count}",
+      "productUnavailable": "Stokda yoxdur və ya əlçatan deyil",
+      "ordersTitle": "Sifarişlər ({count})",
+      "noOrders": "Hələ sifariş yoxdur.",
+      "confirm": "Təsdiq et",
+      "confirmed": "Sifariş təsdiqləndi",
+      "markPaid": "Ödənilmiş kimi qeyd et",
+      "paidMarked": "Ödənilmiş kimi qeyd edildi",
+      "paidAndPurchaseSent": "Ödənilmiş kimi qeyd edildi və alış Meta-ya göndərildi",
+      "markPaidError": "Sifariş ödənilmiş kimi qeyd edilə bilmədi",
+      "phoneRequired": "Sifarişdə alıcının telefon nömrəsi yoxdur",
+      "noPhone": "Telefon yoxdur",
+      "edit": "Redaktə et",
+      "editTitle": "Sifariş #{number} redaktəsi",
+      "save": "Yadda saxla",
+      "saved": "Sifariş #{number} yeniləndi",
+      "saveError": "Sifariş yadda saxlanıla bilmədi",
+      "createdAt": "Yaradılıb",
+      "shipTo": "Çatdırılma ünvanı",
+      "viewOrder": "Sifarişi aç",
+      "moreActions": "Digər əməliyyatlar"
     }
   },
   "products": {
