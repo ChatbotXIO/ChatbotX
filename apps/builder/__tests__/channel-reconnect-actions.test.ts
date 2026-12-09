@@ -91,8 +91,13 @@ vi.mock("@chatbotx.io/integration-messenger", () => ({
   generateAuthUrl: mockGenerateMessengerAuthUrl,
 }))
 
-vi.mock("@chatbotx.io/integration-instagram", () => ({
+vi.mock("@chatbotx.io/integration-instagram", async () => ({
   generateAuthUrl: mockGenerateInstagramAuthUrl,
+  resolveInstagramReconnectApp: (
+    await vi.importActual<
+      typeof import("@chatbotx.io/integration-instagram/apis/auth")
+    >("@chatbotx.io/integration-instagram/apis/auth")
+  ).resolveInstagramReconnectApp,
 }))
 
 vi.mock("@chatbotx.io/integration-instagram-facebook", () => ({
@@ -293,6 +298,66 @@ describe("reconnectInstagramAction", () => {
     })
     expect(mockGenerateInstagramFacebookAuthUrl).not.toHaveBeenCalled()
     expect(mockRedirect).toHaveBeenCalledWith("https://instagram.example/auth")
+  })
+
+  test("keeps a direct-login channel on its own Instagram app under a Unified Login credential", async () => {
+    mockResolveForOwner.mockResolvedValueOnce({
+      userId: null,
+      config: {
+        clientId: "meta-app-1",
+        clientSecret: "meta-secret-1",
+        version: "v23.0",
+        unifiedLoginConfigId: "config-1",
+      },
+    })
+    mockFindInstagramIntegration.mockResolvedValue({
+      id: "ig-1",
+      type: "instagram",
+      auth: {
+        clientId: "ig-app-old",
+        clientSecret: "ig-secret-old",
+        metadata: { loginType: "direct" },
+      },
+    })
+
+    await executeInstagramReconnect()
+
+    expect(mockGenerateInstagramAuthUrl).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientId: "ig-app-old",
+        unifiedLoginConfigId: undefined,
+      }),
+    )
+  })
+
+  test("reconnects a Unified Login channel through Unified Login", async () => {
+    mockResolveForOwner.mockResolvedValueOnce({
+      userId: null,
+      config: {
+        clientId: "meta-app-1",
+        clientSecret: "meta-secret-1",
+        version: "v23.0",
+        unifiedLoginConfigId: "config-1",
+      },
+    })
+    mockFindInstagramIntegration.mockResolvedValue({
+      id: "ig-1",
+      type: "instagram",
+      auth: {
+        clientId: "meta-app-1",
+        clientSecret: "meta-secret-1",
+        metadata: { loginType: "unified" },
+      },
+    })
+
+    await executeInstagramReconnect()
+
+    expect(mockGenerateInstagramAuthUrl).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientId: "meta-app-1",
+        unifiedLoginConfigId: "config-1",
+      }),
+    )
   })
 
   test("opens the Facebook dialog for type facebook", async () => {
