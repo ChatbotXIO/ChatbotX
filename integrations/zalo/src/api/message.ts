@@ -9,7 +9,6 @@ import {
   storeIncomingImage,
   toStoredMediaFields,
 } from "@chatbotx.io/utils/store-incoming-image"
-import { fetch } from "cross-fetch"
 import imageSize from "image-size"
 import { ZALO_API_ENDPOINTS } from "../constants"
 import { handleZaloError, ZaloException } from "../lib/exception"
@@ -51,27 +50,57 @@ export const getMessageAttachmentEntity = ({
       throw new ZaloException("No attachment URL found")
     }
 
-    const response = await fetch(attachment.payload.url, {
-      headers: {
-        Authorization: `Bearer ${ctx.auth.tokens.accessToken}`,
-        "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
-      },
-    })
-
-    if (!response.ok) {
-      throw new ZaloException(`Failed to fetch attachment: ${response.status}`)
+    const headers = {
+      Authorization: `Bearer ${ctx.auth.tokens.accessToken}`,
+      "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
     }
 
-    if (!response.body) {
-      throw new ZaloException("No response body received")
+    // The CDN can answer an empty 200 right after the webhook fires, before the
+    // photo is ready: retry a few times and never store an empty file.
+    let bytes: ArrayBuffer | undefined
+    let declaredMimeType = "image/png"
+    let lastError: unknown
+    for (const delayMs of [0, 1000, 2000]) {
+      if (delayMs > 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, delayMs))
+      }
+      try {
+        const response = await fetch(attachment.payload.url, { headers })
+
+        if (!response.ok) {
+          throw new ZaloException(
+            `Failed to fetch attachment: ${response.status}`,
+          )
+        }
+
+        if (!response.body) {
+          throw new ZaloException("No response body received")
+        }
+
+        bytes = await response.arrayBuffer()
+        if (bytes.byteLength > 0) {
+          declaredMimeType =
+            response.headers.get("content-type") ?? declaredMimeType
+          break
+        }
+        bytes = undefined
+        lastError = new ZaloException("Attachment body is empty")
+      } catch (error) {
+        lastError = error
+      }
     }
 
-    const declaredMimeType = response.headers.get("content-type") ?? "image/png"
+    if (!bytes) {
+      throw lastError instanceof Error
+        ? lastError
+        : new ZaloException("Attachment body is empty")
+    }
+
     const isPhotoMessage = attachment.type === "image"
     const stored = await storeIncomingImage({
       uploader: ctx.uploader,
       key: `${getMediaStoragePrefix(ctx)}/${createId()}`,
-      bytes: await response.arrayBuffer(),
+      bytes,
       mimeType: declaredMimeType,
       profile: isPhotoMessage ? "media" : "original",
       acl: "public-read",
