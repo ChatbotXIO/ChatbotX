@@ -145,14 +145,22 @@ export function formatGraphError(error?: GraphErrorFields): string | undefined {
   })
 }
 
-const APP_NOT_INSTALLED_CODE = 100
-const APP_NOT_INSTALLED_MESSAGE = "(#100) App is not installed"
+const NOTHING_TO_UNSUBSCRIBE_CODE = 100
+const NOTHING_TO_UNSUBSCRIBE_MESSAGES = [
+  "(#100) App is not installed",
+  "(#100) App is not subscribed",
+]
 
 /**
- * "(#100) App is not installed: <id>": nothing is left to unsubscribe. Meta
- * gives it no subcode and code 100 covers any invalid parameter, so the
- * sentence is matched too.
+ * "(#100) App is not installed: <id>" or "(#100) App is not subscribed to the
+ * user: <id>": the app holds no subscription on the account, so there is
+ * nothing left to unsubscribe. Meta gives these no subcode and code 100 covers
+ * any invalid parameter, so the sentence is matched too.
  */
-export const isGraphAppNotInstalled = (source: GraphErrorSource): boolean =>
-  Number(source.code) === APP_NOT_INSTALLED_CODE &&
-  Boolean(source.message?.includes(APP_NOT_INSTALLED_MESSAGE))
+export const isGraphNothingToUnsubscribe = (
+  source: GraphErrorSource,
+): boolean =>
+  Number(source.code) === NOTHING_TO_UNSUBSCRIBE_CODE &&
+  NOTHING_TO_UNSUBSCRIBE_MESSAGES.some((message) =>
+    Boolean(source.message?.includes(message)),
+  )

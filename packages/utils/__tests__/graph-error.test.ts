@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   formatGraphErrorMessage,
-  isGraphAppNotInstalled,
+  isGraphNothingToUnsubscribe,
 } from "../src/graph-error"
 
 describe("formatGraphErrorMessage", () => {
@@ -111,18 +111,25 @@ describe("formatGraphErrorMessage", () => {
   })
 })
 
-describe("isGraphAppNotInstalled", () => {
+describe("isGraphNothingToUnsubscribe", () => {
   it("needs both code 100 and Meta's sentence", () => {
     const message = "(#100) App is not installed: 123"
 
-    expect(isGraphAppNotInstalled({ code: 100, message })).toBe(true)
-    expect(isGraphAppNotInstalled({ code: 200, message })).toBe(false)
+    expect(isGraphNothingToUnsubscribe({ code: 100, message })).toBe(true)
+    expect(isGraphNothingToUnsubscribe({ code: 200, message })).toBe(false)
     expect(
-      isGraphAppNotInstalled({
+      isGraphNothingToUnsubscribe({
         code: 100,
         message: "(#100) Invalid parameter",
       }),
     ).toBe(false)
-    expect(isGraphAppNotInstalled({ code: 100 })).toBe(false)
+    expect(isGraphNothingToUnsubscribe({ code: 100 })).toBe(false)
+  })
+
+  it("matches an app that is no longer subscribed to the account", () => {
+    const message = "(#100) App is not subscribed to the user: 123"
+
+    expect(isGraphNothingToUnsubscribe({ code: 100, message })).toBe(true)
+    expect(isGraphNothingToUnsubscribe({ code: 200, message })).toBe(false)
   })
 })
