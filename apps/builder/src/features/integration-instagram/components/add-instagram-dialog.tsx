@@ -12,6 +12,7 @@ import { PlusCircleIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { useInstagramUnifiedLogin } from "./instagram-login-mode"
 
 type AddInstagramDialogProps = {
   canCreate?: boolean
@@ -19,6 +20,12 @@ type AddInstagramDialogProps = {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * The Instagram credential holds a Meta Unified Login configuration: the
+   * first option opens Meta's business login instead of Instagram's. Falls
+   * back to `InstagramUnifiedLoginProvider` when not given.
+   */
+  unifiedLogin?: boolean
 }
 
 function InstagramIcon() {
@@ -70,16 +77,66 @@ function FacebookIcon() {
   )
 }
 
-function DialogBody({ workspaceId }: { workspaceId?: string | null }) {
+function MetaIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-12"
+      fill="none"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="meta-grad" x1="0" x2="1" y1="1" y2="0">
+          <stop offset="0%" stopColor="#0064E0" />
+          <stop offset="100%" stopColor="#0082FB" />
+        </linearGradient>
+      </defs>
+      <rect fill="url(#meta-grad)" height="24" rx="6" width="24" />
+      <path
+        d="M4.5 12c0-2.2 1.3-4 3-4 2.6 0 4.4 8 7 8 1.7 0 3-1.8 3-4s-1.3-4-3-4c-2.6 0-4.4 8-7 8-1.7 0-3-1.8-3-4z"
+        stroke="white"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </svg>
+  )
+}
+
+/** The first option's copy and icon: Meta's business login once the credential holds a Unified Login configuration. */
+const loginOptionFor = (unifiedLogin: boolean) =>
+  unifiedLogin
+    ? ({
+        Icon: MetaIcon,
+        titleKey: "fields.instagram.metaBusinessLoginTitle",
+        descriptionKey: "fields.instagram.metaBusinessLoginDescription",
+        requirementKey: "fields.instagram.metaBusinessLoginRequirement",
+      } as const)
+    : ({
+        Icon: InstagramIcon,
+        titleKey: "fields.instagram.loginTitle",
+        descriptionKey: "fields.instagram.loginDescription",
+        requirementKey: null,
+      } as const)
+
+function DialogBody({
+  unifiedLogin,
+  workspaceId,
+}: {
+  unifiedLogin: boolean
+  workspaceId?: string | null
+}) {
   const t = useTranslations()
+  const loginOption = loginOptionFor(unifiedLogin)
 
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
-        <InstagramIcon />
-        <h3 className="font-semibold">{t("fields.instagram.loginTitle")}</h3>
+        <loginOption.Icon />
+        <h3 className="font-semibold">{t(loginOption.titleKey)}</h3>
         <p className="flex-1 text-muted-foreground text-sm">
-          {t("fields.instagram.loginDescription")}
+          {t(loginOption.descriptionKey)}
         </p>
         <Link
           className={buttonVariants({
@@ -88,8 +145,13 @@ function DialogBody({ workspaceId }: { workspaceId?: string | null }) {
           })}
           href={`/channels/create?channel=instagram-direct${workspaceId ? `&workspaceId=${workspaceId}` : ""}`}
         >
-          {t("fields.instagram.loginTitle")}
+          {t(loginOption.titleKey)}
         </Link>
+        {loginOption.requirementKey ? (
+          <p className="text-muted-foreground text-xs">
+            {t(loginOption.requirementKey)}
+          </p>
+        ) : null}
       </div>
 
       <div className="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
@@ -120,8 +182,11 @@ export function AddInstagramDialog({
   defaultOpen,
   open,
   onOpenChange,
+  unifiedLogin: unifiedLoginProp,
 }: AddInstagramDialogProps) {
   const t = useTranslations()
+  const unifiedLoginFromPage = useInstagramUnifiedLogin()
+  const unifiedLogin = unifiedLoginProp ?? unifiedLoginFromPage
 
   const isControlled = open !== undefined
 
@@ -136,7 +201,7 @@ export function AddInstagramDialog({
               })}
             </DialogTitle>
           </DialogHeader>
-          <DialogBody workspaceId={workspaceId} />
+          <DialogBody unifiedLogin={unifiedLogin} workspaceId={workspaceId} />
         </DialogContent>
       </Dialog>
     )
@@ -166,7 +231,7 @@ export function AddInstagramDialog({
             })}
           </DialogTitle>
         </DialogHeader>
-        <DialogBody workspaceId={workspaceId} />
+        <DialogBody unifiedLogin={unifiedLogin} workspaceId={workspaceId} />
       </DialogContent>
     </Dialog>
   )

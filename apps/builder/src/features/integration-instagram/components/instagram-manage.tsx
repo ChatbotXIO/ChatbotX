@@ -53,7 +53,11 @@ export function InstagramManage({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex justify-end gap-2">
-        <AddInstagramDialog canCreate={canCreate} workspaceId={workspaceId} />
+        <AddInstagramDialog
+          canCreate={canCreate}
+          unifiedLogin={Boolean(publicConfig.unifiedLoginConfigId)}
+          workspaceId={workspaceId}
+        />
       </div>
 
       <div className="overflow-hidden rounded-md border">
