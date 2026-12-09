@@ -3133,6 +3133,9 @@
       "facebookLoginTitle": "Logga in med Facebook",
       "label": "Instagram",
       "loginDescription": "Anslut ditt Instagram Business-konto direkt via Instagram OAuth.",
+      "metaBusinessLoginTitle": "Anslut med Meta Business",
+      "metaBusinessLoginDescription": "Logga in med Instagram eller Facebook, välj din företagsportfölj och sedan de Instagram-konton som ska anslutas.",
+      "metaBusinessLoginRequirement": "Ditt Instagram-konto måste vara ett företags- eller kreatörskonto och vara tillagt i en Meta Business Manager (företagsportfölj) innan du ansluter. (Personliga konton stöds inte)",
       "loginTitle": "Logga in med Instagram",
       "viaFacebookTitle": "Instagram via Facebook"
     },

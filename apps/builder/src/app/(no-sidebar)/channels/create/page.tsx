@@ -204,7 +204,12 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   }
 
   if (selectedChannel === "instagram" && instagram && isVisible("instagram")) {
-    return <InstagramLoginSelect workspaceId={workspaceId} />
+    return (
+      <InstagramLoginSelect
+        unifiedLogin={Boolean(instagram.publicConfig?.unifiedLoginConfigId)}
+        workspaceId={workspaceId}
+      />
+    )
   }
 
   if (

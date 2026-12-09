@@ -5,10 +5,12 @@ import { AddInstagramDialog } from "./add-instagram-dialog"
 
 type InstagramLoginSelectProps = {
   workspaceId?: string | null
+  unifiedLogin: boolean
 }
 
 export function InstagramLoginSelect({
   workspaceId,
+  unifiedLogin,
 }: InstagramLoginSelectProps) {
   const router = useRouter()
 
@@ -20,6 +22,7 @@ export function InstagramLoginSelect({
         }
       }}
       open={true}
+      unifiedLogin={unifiedLogin}
       workspaceId={workspaceId}
     />
   )
