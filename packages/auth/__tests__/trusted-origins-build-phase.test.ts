@@ -59,15 +59,28 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   verificationModel: {},
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/custom-domain", () => ({
   customDomainService: { listActiveDomains },
+}))
+vi.mock("@chatbotx.io/business/invitation", () => ({
+  invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
+}))
+vi.mock("@chatbotx.io/business/platform-credential", () => ({
   platformCredentialService: {
     findDecryptedPlatform: vi.fn(),
     findPlatform: vi.fn(),
   },
-  resolveTenantSettingsByDomain: vi.fn(),
-  invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
 }))
+vi.mock("@chatbotx.io/business/platform/settings", () => ({
+  resolveTenantSettingsByDomain: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
+vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
+vi.mock("@chatbotx.io/business/user-quota", () => ({}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
+vi.mock("@chatbotx.io/business/tenant", () => ({}))
+vi.mock("@chatbotx.io/business/user", () => ({}))
+vi.mock("@chatbotx.io/business/workspace", () => ({}))
 
 // @chatbotx.io/utils sets up a process-global Snowflake ID generator at
 // module scope; re-importing it after `vi.resetModules()` collides on the

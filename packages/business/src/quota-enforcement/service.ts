@@ -36,6 +36,7 @@ const ALL_METRICS: readonly QuotaMetric[] = [
   "workspaces",
   "channels",
   "teamMembers",
+  "subAccounts",
   "contacts",
   "mac",
   "botMessages",
@@ -62,9 +63,9 @@ export type QuotaUsageSummary = Record<
 
 export type WorkspaceQuotaUsageSummary = Omit<
   Record<QuotaMetric, { used: number; limit: number | null }>,
-  "workspaces"
+  "workspaces" | "subAccounts"
 > & {
-  [Metric in Exclude<QuotaMetric, "workspaces">]: {
+  [Metric in Exclude<QuotaMetric, "workspaces" | "subAccounts">]: {
     workspaceUsed: number
     used: number
     limit: number | null
@@ -832,7 +833,7 @@ class QuotaEnforcementService {
     const ctx = await this.resolveContext(userId)
 
     const entries = await Promise.all(
-      ALL_METRICS.map(
+      ALL_METRICS.filter((metric) => metric !== "subAccounts").map(
         async (metric): Promise<[QuotaMetric, boolean]> => [
           metric,
           await this.atLimitForMetric(ctx, userId, metric),
@@ -840,7 +841,11 @@ class QuotaEnforcementService {
       ),
     )
 
-    return Object.fromEntries(entries) as Record<QuotaMetric, boolean>
+    // `subAccounts` is owner-only and read by nobody here; skip its Redis check.
+    return {
+      ...Object.fromEntries(entries),
+      subAccounts: false,
+    } as Record<QuotaMetric, boolean>
   }
 }
 

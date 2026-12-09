@@ -5260,6 +5260,8 @@
       "accessDenied": "O início de sessão foi cancelado.",
       "signUpDisabled": "Esta conta ainda não existe e o registo está desativado. Peça a um administrador para a criar.",
       "invalidInvitation": "Este convite é inválido ou expirou.",
+      "noDefaultPlan": "Este anfitrião ainda não aceita registos. Contacte o administrador.",
+      "subAccountsLimitReached": "Este anfitrião atingiu o limite de contas. Contacte o administrador.",
       "generic": "Falha ao iniciar sessão. Tente novamente."
     }
   },

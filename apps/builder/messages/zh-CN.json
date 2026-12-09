@@ -752,6 +752,8 @@
       "accessDenied": "登录已取消。",
       "signUpDisabled": "此账户尚不存在，且注册已禁用。请让管理员为您创建账户。",
       "invalidInvitation": "此邀请无效或已过期。",
+      "noDefaultPlan": "该站点暂未开放注册，请联系管理员。",
+      "subAccountsLimitReached": "该站点已达到账号上限，请联系管理员。",
       "generic": "登录失败。请重试。"
     }
   },

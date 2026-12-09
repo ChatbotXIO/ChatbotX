@@ -618,6 +618,8 @@
       "accessDenied": "Inloggningen avbröts.",
       "signUpDisabled": "Det här kontot finns inte ännu och registrering är inaktiverad. Be en administratör att skapa det åt dig.",
       "invalidInvitation": "Den här inbjudan är ogiltig eller har löpt ut.",
+      "noDefaultPlan": "Den här värden tar inte emot registreringar än. Kontakta administratören.",
+      "subAccountsLimitReached": "Den här värden har nått sin kontogräns. Kontakta administratören.",
       "generic": "Inloggningen misslyckades. Försök igen."
     }
   },

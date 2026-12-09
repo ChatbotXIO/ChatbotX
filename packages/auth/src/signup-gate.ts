@@ -1,5 +1,10 @@
-import { invitationService } from "@chatbotx.io/business"
+import { invitationService } from "@chatbotx.io/business/invitation"
+import {
+  isTenantSignupPlanReady,
+  reserveSubAccountSlot,
+} from "@chatbotx.io/business/user-quota"
 import type { BetterAuthOptions } from "better-auth"
+import { APIError } from "better-auth/api"
 import { isSignUpDisabled } from "./keys"
 import { getTenantId } from "./tenant-context"
 
@@ -19,6 +24,31 @@ export const INVITATION_COOKIE_MAX_AGE_SECONDS = 10 * 60
 
 /** The OAuth callback error code for a signup rejected by the lockdown. */
 export const SIGNUP_DISABLED_CODE = "signup_disabled"
+export const NO_DEFAULT_PLAN_CODE = "no_default_plan"
+const SUB_ACCOUNTS_LIMIT_CODE = "sub_accounts_limit_reached"
+
+/**
+ * A reseller domain may not create users until its owner has published a
+ * default plan. This covers email and OAuth sign-up; the provisioning action
+ * (`provisioning.ts`) runs the same `isTenantSignupPlanReady` check itself so it
+ * can fail with its own error code.
+ */
+export const isTenantDefaultPlanConfigured = (): Promise<boolean> =>
+  isTenantSignupPlanReady(getTenantId())
+
+/** Atomically reserve one end-customer slot from the reseller owner's pool. */
+export const consumeSubAccountSlot = async (): Promise<void> => {
+  const result = await reserveSubAccountSlot(getTenantId())
+  if (result.ok) {
+    return
+  }
+  throw new APIError("FORBIDDEN", {
+    message:
+      result.reason === "noOwner"
+        ? NO_DEFAULT_PLAN_CODE
+        : SUB_ACCOUNTS_LIMIT_CODE,
+  })
+}
 
 /** `true` when sign-up may proceed: lockdown off, or a live invitation cookie. */
 export const isSignUpAllowed = async (

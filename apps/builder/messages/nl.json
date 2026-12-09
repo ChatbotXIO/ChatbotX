@@ -5260,6 +5260,8 @@
       "accessDenied": "Aanmelden is geannuleerd.",
       "signUpDisabled": "Dit account bestaat nog niet en aanmelden is uitgeschakeld. Vraag een beheerder om het voor je aan te maken.",
       "invalidInvitation": "Deze uitnodiging is ongeldig of verlopen.",
+      "noDefaultPlan": "Deze host accepteert nog geen registraties. Neem contact op met de beheerder.",
+      "subAccountsLimitReached": "Deze host heeft zijn accountlimiet bereikt. Neem contact op met de beheerder.",
       "generic": "Aanmelden mislukt. Probeer het opnieuw."
     }
   },

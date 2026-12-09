@@ -5260,6 +5260,8 @@
       "accessDenied": "Se canceló el inicio de sesión.",
       "signUpDisabled": "Esta cuenta aún no existe y el registro está desactivado. Pide a un administrador que la cree por ti.",
       "invalidInvitation": "Esta invitación no es válida o ha caducado.",
+      "noDefaultPlan": "Este host aún no acepta registros. Contacta con su administrador.",
+      "subAccountsLimitReached": "Este host alcanzó su límite de cuentas. Contacta con su administrador.",
       "generic": "Error al iniciar sesión. Inténtalo de nuevo."
     }
   },

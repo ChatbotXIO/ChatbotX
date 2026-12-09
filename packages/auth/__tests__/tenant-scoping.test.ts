@@ -62,15 +62,28 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 // `@chatbotx.io/business` is fully stubbed so importing the auth modules never
 // pulls the real service graph. Only `customDomainService.findActiveByDomain` is
 // exercised (via `resolveTenantByDomain`).
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/custom-domain", () => ({
   customDomainService: { findActiveByDomain, listActiveDomains },
-  tenantService: { findById: tenantFindById },
+}))
+vi.mock("@chatbotx.io/business/platform-credential", () => ({
   platformCredentialService: {
     findDecryptedPlatform: vi.fn(),
     findPlatform: vi.fn(),
   },
+}))
+vi.mock("@chatbotx.io/business/platform/settings", () => ({
   resolveTenantSettingsByDomain: vi.fn(),
 }))
+vi.mock("@chatbotx.io/business/tenant", () => ({
+  tenantService: { findById: tenantFindById },
+}))
+vi.mock("@chatbotx.io/business/invitation", () => ({}))
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
+vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
+vi.mock("@chatbotx.io/business/user-quota", () => ({}))
+vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
+vi.mock("@chatbotx.io/business/user", () => ({}))
+vi.mock("@chatbotx.io/business/workspace", () => ({}))
 
 import { createTenantScopedAdapter } from "../src/server"
 import {

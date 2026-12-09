@@ -4,17 +4,17 @@ import {
   schemaCheckFor,
 } from "@better-auth/core/db/internal"
 import { mcp } from "@better-auth/mcp"
-import {
-  customDomainService,
-  mobileRefreshTokenService,
-  type PlatformSmtpTransport,
-  platformCredentialService,
-  resolvePlatformSmtpTransport,
-  resolveTenantSettingsByDomain,
-  toSmtpTransport,
-  userService,
-} from "@chatbotx.io/business"
+import { customDomainService } from "@chatbotx.io/business/custom-domain"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { mobileRefreshTokenService } from "@chatbotx.io/business/mobile-auth"
+import { resolveTenantSettingsByDomain } from "@chatbotx.io/business/platform/settings"
+import {
+  type PlatformSmtpTransport,
+  resolvePlatformSmtpTransport,
+  toSmtpTransport,
+} from "@chatbotx.io/business/platform/smtp"
+import { platformCredentialService } from "@chatbotx.io/business/platform-credential"
+import { userService } from "@chatbotx.io/business/user"
 import { db } from "@chatbotx.io/database/client"
 import {
   accountModel,
@@ -73,7 +73,10 @@ import { buildMcpPluginOptions, defaultMcpResource } from "./mcp-config"
 import { mobileAuth } from "./mobile-auth"
 import { GENERIC_OAUTH_PROVIDER_ID } from "./oauth-constants"
 import {
+  consumeSubAccountSlot,
   isSignUpAllowed,
+  isTenantDefaultPlanConfigured,
+  NO_DEFAULT_PLAN_CODE,
   SIGNUP_DISABLED_CODE,
   type SignUpGateContext,
 } from "./signup-gate"
@@ -523,6 +526,9 @@ function buildDatabaseHooks({
         if (user.isAnonymous === true) {
           return
         }
+        if (!(await isTenantDefaultPlanConfigured())) {
+          throw new APIError("FORBIDDEN", { message: NO_DEFAULT_PLAN_CODE })
+        }
         if (!(await isSignUpAllowed(context))) {
           // better-auth turns this exact message into the OAuth redirect's
           // `error` parameter.
@@ -546,6 +552,12 @@ function buildDatabaseHooks({
             throw err
           }
         }
+        // Last gate: reserve the slot only once every other check passed. A
+        // failure after this point (a failed insert, or an OAuth account hook that
+        // throws and rolls the user insert back) has no compensating hook here;
+        // the scheduled `syncUserQuota` → `reconcileOwnerPoolUsage` recounts and
+        // self-heals the counter.
+        await consumeSubAccountSlot()
       },
       ...(onUserCreated && {
         after: async (user: Record<string, unknown>) => {
@@ -651,6 +663,12 @@ const createGuardAuthEntryPoints = (mcpResource: string) =>
     }
     if (ctx.path === "/sign-up/email" && isPlaceholderEmail(body?.email)) {
       throw new APIError("BAD_REQUEST", { message: "Invalid email" })
+    }
+    if (
+      ctx.path === "/sign-up/email" &&
+      !(await isTenantDefaultPlanConfigured())
+    ) {
+      throw new APIError("FORBIDDEN", { message: NO_DEFAULT_PLAN_CODE })
     }
     if (ctx.path === "/sign-up/email" && !(await isSignUpAllowed(ctx))) {
       throw new APIError("FORBIDDEN", { message: "Sign-up is disabled" })

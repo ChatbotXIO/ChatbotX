@@ -1,4 +1,13 @@
-import { and, type DatabaseClient, db, eq, isNotNull, sql } from "../../client"
+import {
+  and,
+  count,
+  type DatabaseClient,
+  db,
+  eq,
+  isNotNull,
+  ne,
+  sql,
+} from "../../client"
 import {
   customDomainModel,
   templateModel,
@@ -20,6 +29,27 @@ class TenantRepository {
       where: { ownerId },
       columns: { id: true, ownerId: true, status: true },
     })
+  }
+
+  /**
+   * Live sub-account count for a tenant: every non-anonymous user other than
+   * the owner. Source of truth for `UserQuota.subAccountsUsed` recounts.
+   */
+  async countSubAccounts(
+    input: { tenantId: string; ownerId: string },
+    client: DatabaseClient = db,
+  ): Promise<number> {
+    const [row] = await client
+      .select({ total: count() })
+      .from(userModel)
+      .where(
+        and(
+          eq(userModel.tenantId, input.tenantId),
+          ne(userModel.id, input.ownerId),
+          eq(userModel.isAnonymous, false),
+        ),
+      )
+    return row?.total ?? 0
   }
 
   /**

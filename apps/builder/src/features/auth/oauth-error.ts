@@ -12,6 +12,8 @@ export type OAuthErrorKey =
   | "accessDenied"
   | "signUpDisabled"
   | "invalidInvitation"
+  | "noDefaultPlan"
+  | "subAccountsLimitReached"
   | "generic"
 
 /** better-auth codes that deserve a specific message; anything else is generic. */
@@ -25,6 +27,8 @@ const OAUTH_ERROR_KEYS_BY_CODE: Record<string, OAuthErrorKey> = {
   access_denied: "accessDenied",
   signup_disabled: "signUpDisabled",
   invalid_invitation: "invalidInvitation",
+  no_default_plan: "noDefaultPlan",
+  sub_accounts_limit_reached: "subAccountsLimitReached",
 }
 
 /** Exhaustive literal map so `t()` never receives a template string. */
@@ -35,6 +39,8 @@ export const OAUTH_ERROR_MESSAGE_KEYS: Record<OAuthErrorKey, string> = {
   accessDenied: "auth.oauthError.accessDenied",
   signUpDisabled: "auth.oauthError.signUpDisabled",
   invalidInvitation: "auth.oauthError.invalidInvitation",
+  noDefaultPlan: "auth.oauthError.noDefaultPlan",
+  subAccountsLimitReached: "auth.oauthError.subAccountsLimitReached",
   generic: "auth.oauthError.generic",
 }
 
@@ -51,6 +57,15 @@ const readNestedError = (
   } catch {
     return null
   }
+}
+
+/** Key for a bare error code (e.g. a sign-up API error message), or `null` when unknown. */
+export function resolveAuthErrorKeyByCode(
+  code: string | undefined,
+): OAuthErrorKey | null {
+  return code && Object.hasOwn(OAUTH_ERROR_KEYS_BY_CODE, code)
+    ? OAUTH_ERROR_KEYS_BY_CODE[code]
+    : null
 }
 
 export function resolveOAuthErrorKey(

@@ -18,6 +18,7 @@ const {
   eval: redisEval,
   tenantFindById,
   tenantFindByOwner,
+  countSubAccounts,
   userQuotaModel,
   countResults,
   sumForTenant,
@@ -29,6 +30,7 @@ const {
     channelsUsed: "channelsUsed-column",
     teamMembersUsed: "teamMembersUsed-column",
     macUsed: "macUsed-column",
+    subAccountsUsed: "subAccountsUsed-column",
     monthlyBotMessagesUsed: "monthlyBotMessagesUsed-column",
     monthlyBotMessagesPeriodStart: "monthlyBotMessagesPeriodStart-column",
   }
@@ -65,6 +67,7 @@ const {
     eval: vi.fn(async () => 1),
     tenantFindById: vi.fn(async () => undefined),
     tenantFindByOwner: vi.fn(async () => undefined),
+    countSubAccounts: vi.fn(async () => 0),
     userQuotaModel,
     countResults,
     sumForTenant: vi.fn(async () => 0),
@@ -137,6 +140,7 @@ vi.mock("@chatbotx.io/database/repositories/tenant", () => ({
   tenantRepository: {
     findById: tenantFindById,
     findByOwner: tenantFindByOwner,
+    countSubAccounts,
   },
 }))
 
@@ -234,6 +238,41 @@ describe("reconcileOwnerPoolUsage", () => {
         },
       ],
     })
+  })
+
+  test("recounts sub-accounts into the row and the live counter", async () => {
+    countSubAccounts.mockResolvedValueOnce(7)
+
+    await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
+
+    expect(countSubAccounts).toHaveBeenCalledWith({
+      tenantId: "tenant-1",
+      ownerId: "owner-1",
+    })
+    const call = dbInsert.mock.results.at(-1)?.value as {
+      values: ReturnType<typeof vi.fn>
+      onConflictDoUpdate: ReturnType<typeof vi.fn>
+    }
+    expect(call.values.mock.calls[0]?.[0]).toMatchObject({
+      userId: "owner-1",
+      subAccountsUsed: 7,
+    })
+    expect(call.onConflictDoUpdate.mock.calls[0]?.[0].set).toMatchObject({
+      subAccountsUsed: 7,
+    })
+    expect(hset).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      "subAccounts",
+      "7",
+    )
   })
 
   test("does not restore MAC after a quota rollover races the reconcile", async () => {

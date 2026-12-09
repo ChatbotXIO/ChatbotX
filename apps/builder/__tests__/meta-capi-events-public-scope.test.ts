@@ -64,6 +64,7 @@ vi.mock("@chatbotx.io/business", async () => ({
 }))
 
 vi.mock("@chatbotx.io/redis", () => ({
+  bloomFilter: {},
   withCache: vi.fn((_key: string, loader: () => unknown) => loader()),
   invalidateCacheByTags: vi.fn(),
 }))

@@ -64,6 +64,9 @@ const BOOTSTRAP_TRIAL_FALLBACK = {
   macLimit: 0,
   channelsLimit: 0,
   teamMembersLimit: 0,
+  // null = unlimited (schema: "null = unlimited for backwards compat"). A 0 would
+  // lock a reseller out of creating sub-accounts until the billing worker syncs.
+  subAccountsLimit: null,
   contactsLimit: 0,
   botMessagesLimit: 0,
   monthlyBotMessagesLimit: 0,
@@ -95,6 +98,7 @@ interface DefaultPlanSnapshot {
   planName: string
   saasMode: boolean
   ssoSaml: boolean
+  subAccountsLimit: number | null
   teamMembersLimit: number | null
   trialDays: number
   whiteLabel: boolean
@@ -109,6 +113,7 @@ type BootstrapPlanSnapshot = Pick<
   | "contactsLimit"
   | "macLimit"
   | "planName"
+  | "subAccountsLimit"
   | "teamMembersLimit"
   | "trialDays"
   | "workspacesLimit"
@@ -142,6 +147,7 @@ class UserQuotaService extends BaseService {
       workspaces: userQuotaModel.workspacesUsed,
       channels: userQuotaModel.channelsUsed,
       teamMembers: userQuotaModel.teamMembersUsed,
+      subAccounts: userQuotaModel.subAccountsUsed,
       contacts: userQuotaModel.contactsUsed,
       mac: userQuotaModel.macUsed,
       botMessages: userQuotaModel.botMessagesUsed,
@@ -170,6 +176,8 @@ class UserQuotaService extends BaseService {
         return quota.channelsUsed
       case "teamMembers":
         return quota.teamMembersUsed
+      case "subAccounts":
+        return quota.subAccountsUsed
       case "mac":
         return quota.macUsed
       case "botMessages":
@@ -255,6 +263,20 @@ class UserQuotaService extends BaseService {
   }
 
   /**
+   * Whether the tenant's owner has published a default plan. Unlike
+   * `readDefaultPlanSnapshot` this does NOT swallow store errors: a Redis outage
+   * must surface as a 5xx, not as a misleading "no default plan" rejection.
+   */
+  async hasTenantDefaultPlan(tenantId: string): Promise<boolean> {
+    const snapshot = await distributedStore.get<DefaultPlanSnapshot>(
+      tenantId === ROOT_TENANT_ID
+        ? DEFAULT_PLAN_ENTITLEMENT_KEY
+        : `${DEFAULT_PLAN_ENTITLEMENT_KEY}:${tenantId}`,
+    )
+    return snapshot !== null && snapshot !== undefined
+  }
+
+  /**
    * Stamp a real cloud sign-up quota row before the private quota-worker runs.
    * Idempotent by `UserQuota.userId`; the worker remains authoritative and may
    * overwrite this bootstrap row on its next `publishEntitlements` sync.
@@ -294,6 +316,11 @@ class UserQuotaService extends BaseService {
         workspacesLimit: snapshot.workspacesLimit,
         channelsLimit: snapshot.channelsLimit,
         teamMembersLimit: snapshot.teamMembersLimit,
+        // Only a tenant owner's row is ever consumed against; customers stay unlimited.
+        subAccountsLimit:
+          tenantId && tenantId !== ROOT_TENANT_ID
+            ? null
+            : (snapshot.subAccountsLimit ?? null),
         macLimit: snapshot.macLimit,
         botMessagesLimit: snapshot.botMessagesLimit,
         // Additive cross-repo field: an older snapshot omits it, which is
@@ -330,9 +357,10 @@ class UserQuotaService extends BaseService {
    * global key directly. Returns null on Redis failure or when nothing is published
    * (pure OSS install) — the caller then leaves the user unconstrained.
    */
-  private async resolveDefaultPlanSnapshot(
-    userId: string,
-  ): Promise<DefaultPlanSnapshot | null> {
+  private async resolveDefaultPlanSnapshot(userId: string): Promise<{
+    snapshot: DefaultPlanSnapshot
+    tenantId: string | null
+  } | null> {
     let tenantId: string | null = null
     try {
       const user = await db.query.userModel.findFirst({
@@ -349,7 +377,8 @@ class UserQuotaService extends BaseService {
     }
 
     // Self-guarded (logs + returns null on its own Redis failure).
-    return this.readDefaultPlanSnapshot(tenantId)
+    const snapshot = await this.readDefaultPlanSnapshot(tenantId)
+    return snapshot ? { snapshot, tenantId } : null
   }
 
   /**
@@ -368,10 +397,12 @@ class UserQuotaService extends BaseService {
       return null
     }
 
-    const snapshot = await this.resolveDefaultPlanSnapshot(userId)
-    if (!snapshot) {
+    const resolved = await this.resolveDefaultPlanSnapshot(userId)
+    if (!resolved) {
       return null
     }
+    const { snapshot, tenantId } = resolved
+    const isCustomerTenant = Boolean(tenantId) && tenantId !== ROOT_TENANT_ID
 
     const now = new Date()
     const base: UserQuotaModel = quota ?? {
@@ -387,6 +418,8 @@ class UserQuotaService extends BaseService {
       channelsUsed: 0,
       teamMembersLimit: null,
       teamMembersUsed: 0,
+      subAccountsLimit: null,
+      subAccountsUsed: 0,
       macLimit: null,
       macUsed: 0,
       botMessagesLimit: null,
@@ -419,6 +452,10 @@ class UserQuotaService extends BaseService {
         snapshot.monthlyBotMessagesLimit ??
         null,
       teamMembersLimit: base.teamMembersLimit ?? snapshot.teamMembersLimit,
+      // Only a tenant owner's row is consumed against; customer rows stay unlimited.
+      subAccountsLimit: isCustomerTenant
+        ? base.subAccountsLimit
+        : (base.subAccountsLimit ?? snapshot.subAccountsLimit ?? null),
       // Monthly-active-contacts cap (`Plan.limits.monthlyActiveContacts`) maps to
       // `macLimit`, NOT `contactsLimit`; without this the free-tier overlay would
       // leave macLimit null (unlimited MAC) even when the default plan caps it.
@@ -875,7 +912,9 @@ class UserQuotaService extends BaseService {
    * `mac` is summed from the `WorkspaceMac` rollup for the CURRENT period only,
    * so it resets naturally at period rollover (mirroring the contacts recount).
    * Only the `*Used` columns are written — limits / plan identity are owned by
-   * the billing layer. Replaces the dropped `tenantQuotaService.reconcileFromDb`.
+   * the billing layer. Not locked against a concurrent sign-up reserve/release:
+   * a racing recount can drift the counter by one until the next tick (same
+   * accepted drift as `channels`). Replaces the dropped `tenantQuotaService.reconcileFromDb`.
    */
   async reconcileOwnerPoolUsage(
     ownerId: string,
@@ -894,10 +933,16 @@ class UserQuotaService extends BaseService {
       { contactsUsed, workspacesUsed, channelsUsed },
       teamMembersUsed,
       macUsed,
+      subAccountsUsed,
     ] = await Promise.all([
       this.countWorkspaceScopedUsage(poolWorkspaceScope(ownerId, tenantId)),
       this.countDistinctTeamMembers({ pool: { ownerId, tenantId } }),
       workspaceMacRepository.sumForTenant(tenantId, ownerId),
+      // Self-heals leaked/released slots and seeds resellers that predate the
+      // sub-accounts limit. The owner's own tenant is root-free here.
+      tenantId === ROOT_TENANT_ID
+        ? Promise.resolve(0)
+        : tenantRepository.countSubAccounts({ tenantId, ownerId }),
     ])
 
     await db
@@ -905,6 +950,7 @@ class UserQuotaService extends BaseService {
       .values({
         userId: ownerId,
         contactsUsed,
+        subAccountsUsed,
         teamMembersUsed,
         workspacesUsed,
         channelsUsed,
@@ -919,6 +965,7 @@ class UserQuotaService extends BaseService {
           teamMembersUsed,
           workspacesUsed,
           channelsUsed,
+          subAccountsUsed,
           macUsed: sql`CASE
             WHEN ${userQuotaModel.periodStart} IS NOT DISTINCT FROM ${periodStart}
             THEN GREATEST(${userQuotaModel.macUsed}, ${macUsed})
@@ -939,6 +986,8 @@ class UserQuotaService extends BaseService {
       String(workspacesUsed),
       "channels",
       String(channelsUsed),
+      "subAccounts",
+      String(subAccountsUsed),
     )
     if (periodStart) {
       await this.raiseLiveMac({
@@ -996,6 +1045,8 @@ class UserQuotaService extends BaseService {
         return { limit: quota.channelsLimit, used: quota.channelsUsed }
       case "teamMembers":
         return { limit: quota.teamMembersLimit, used: quota.teamMembersUsed }
+      case "subAccounts":
+        return { limit: quota.subAccountsLimit, used: quota.subAccountsUsed }
       case "contacts":
         return { limit: quota.contactsLimit, used: quota.contactsUsed }
       case "mac":

@@ -30,6 +30,10 @@ export const userQuotaModel = pgTable(
     channelsUsed: integer().notNull().default(0),
     teamMembersLimit: integer(),
     teamMembersUsed: integer().notNull().default(0),
+    // End-customer users provisioned in a reseller tenant. Null is unlimited
+    // for backwards compatibility with plans created before this field.
+    subAccountsLimit: integer(),
+    subAccountsUsed: integer().notNull().default(0),
     macLimit: integer(),
     macUsed: integer().notNull().default(0),
     botMessagesLimit: integer(),

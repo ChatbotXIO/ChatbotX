@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks"
-import { customDomainService, tenantService } from "@chatbotx.io/business"
+import { customDomainService } from "@chatbotx.io/business/custom-domain"
+import { tenantService } from "@chatbotx.io/business/tenant"
 import { db, eq } from "@chatbotx.io/database/client"
 import { ROOT_TENANT_ID, verificationModel } from "@chatbotx.io/database/schema"
 import { env } from "./keys"
