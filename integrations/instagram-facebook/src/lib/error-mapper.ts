@@ -233,6 +233,25 @@ export function isRevokedTokenError(error: unknown): boolean {
   )
 }
 
+// === Temporary Graph failure detection ===
+/**
+ * A failure that says "try again later" (a rate limit, Meta's own outage),
+ * not "you may not read this". A plain `Error` is not one: it carries no Graph
+ * code to judge by.
+ */
+export function isTemporaryGraphError(error: unknown): boolean {
+  if (!(error instanceof InstagramException)) {
+    return false
+  }
+  const mapped = mapToChannelError(error)
+  return (
+    mapped.category === ChannelErrorCategory.RATE_LIMITED ||
+    mapped.category === ChannelErrorCategory.NETWORK_ERROR ||
+    mapped.reason === ChannelErrorReason.RATE_LIMITED ||
+    Number(mapped.httpStatusCode) >= 500
+  )
+}
+
 // === Disconnect-safe error detection ===
 /** True when retrying the unsubscribe is pointless: the local disconnect proceeds. */
 export function isDisconnectSafeError(error: unknown): boolean {

@@ -1,6 +1,7 @@
 import { fetchAllCursorPages } from "@chatbotx.io/utils"
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
+import { isTemporaryGraphError } from "../lib/error-mapper"
 import { instagramGraphClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
 import { exchangeLongLivedToken } from "./page"
@@ -44,7 +45,8 @@ export const INSTAGRAM_CAPI_SCOPES = [
 export type InstagramAccount = {
   id: string
   name: string
-  username: string
+  /** Absent when the profile could not be read for a temporary reason. */
+  username?: string
   profile_picture_url?: string
   pageId: string
   pageAccessToken: string
@@ -429,6 +431,23 @@ async function getInstagramAccountOfPage(
       pageAccessToken: page.access_token,
     }
   } catch (error) {
+    // The profile only names the account in the picker; connecting needs the
+    // Instagram id and the Page token, both already in hand. With every Page
+    // selected these lookups burst and Meta rate-limits them, which used to
+    // drop every account and end with "no Instagram account". A permission
+    // failure still drops it: such an account could not message either.
+    if (isTemporaryGraphError(error)) {
+      logger.warn(
+        { err: error, pageId: page.id, igId },
+        "Instagram connect: listed an Instagram account without its profile after a temporary failure",
+      )
+      return {
+        id: igId,
+        name: page.name,
+        pageId: page.id,
+        pageAccessToken: page.access_token,
+      }
+    }
     logger.warn(
       { err: error, pageId: page.id, igId },
       "Instagram connect: skipped an Instagram account whose profile could not be read",
