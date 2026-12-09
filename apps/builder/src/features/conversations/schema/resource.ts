@@ -1,4 +1,5 @@
 import {
+  inboxStatuses,
   threadControlEvents,
   threadControlStates,
 } from "@chatbotx.io/database/partials"
@@ -109,6 +110,14 @@ export type MessagingWindowResource = z.infer<typeof messagingWindowResource>
 // without a second request. Nullish tolerates a store persisted before they
 // existed; `null` everywhere means routing was never observed.
 export const conversationContactInboxResource = contactInboxResource.extend({
+  inbox: contactInboxResource.shape.inbox.extend({
+    // Nullish for the same version-skew reason as the fields below.
+    status: inboxStatuses
+      .nullish()
+      .describe(
+        "`disconnected`: the channel of this inbox is no longer connected, so nothing can be sent or synced through it.",
+      ),
+  }),
   adReferral: adReferralResource.nullable(),
   // Nullish for the same version-skew reason as `adReferral.sourceUrl`.
   googleAdsClick: googleAdsClickResource.nullish(),

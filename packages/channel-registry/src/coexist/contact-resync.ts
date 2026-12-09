@@ -29,11 +29,12 @@ import {
   distributedStore,
   isLockAcquisitionError,
 } from "@chatbotx.io/redis"
-import { SdkException } from "@chatbotx.io/sdk"
+import { ChannelError, SdkException } from "@chatbotx.io/sdk"
 import {
   isMessageResyncChannel,
   type MessageResyncChannel,
 } from "@chatbotx.io/utils/channel"
+import { INTEGRATION_AUTH_MISSING_CODE } from "../errors"
 import { isRetryable } from "../http-retry"
 import { logger } from "../logger"
 import { integrationService } from "../registry"
@@ -365,28 +366,46 @@ const toResyncError = (error: unknown, contactInboxId: string): unknown => {
   )
 }
 
+/**
+ * The contact inbox's channel integration, or null when its channel is no
+ * longer connected (the page was disconnected or moved to another inbox).
+ */
+const findResyncIntegration = async (
+  workspaceId: string,
+  contactInbox: ResyncContactInbox,
+): Promise<CoexistIntegrationRow | null> => {
+  try {
+    const integrationRow =
+      await integrationService.getIntegrationFromContactInbox(contactInbox)
+    return await coexistService.findIntegrationForCoexist({
+      workspaceId,
+      integrationId: integrationRow.id,
+      channel: contactInbox.channel,
+    })
+  } catch (error) {
+    if (
+      error instanceof ChannelError &&
+      error.code === INTEGRATION_AUTH_MISSING_CODE
+    ) {
+      return null
+    }
+    throw error
+  }
+}
+
 const resyncContactInbox = async (props: {
   workspaceId: string
   conversationId: string
   contactInbox: ResyncContactInbox
+  integration: CoexistIntegrationRow
   depth: ResyncDepth
   defaultCountry: string | null
   /** Filled as pages are written, so the caller sees them after a failure. */
   progress: ResyncProgress
 }): Promise<void> => {
-  const { workspaceId, contactInbox, progress } = props
+  const { workspaceId, contactInbox, integration, progress } = props
   if (!contactInbox.sourceId) {
     return
-  }
-  const integrationRow =
-    await integrationService.getIntegrationFromContactInbox(contactInbox)
-  const integration = await coexistService.findIntegrationForCoexist({
-    workspaceId,
-    integrationId: integrationRow.id,
-    channel: contactInbox.channel,
-  })
-  if (!integration) {
-    throw notFoundException("Channel not found for this conversation")
   }
   const depth = RESYNC_DEPTH[props.depth]
   try {
@@ -493,6 +512,10 @@ export async function resyncConversationMessages(props: {
     runs.reduce((total, run) => total + run.importedMessages, 0)
   try {
     for (const contactInbox of due) {
+      const integration = await findResyncIntegration(workspaceId, contactInbox)
+      if (!integration) {
+        continue
+      }
       const progress: ResyncProgress = { importedMessages: 0, activities: [] }
       runs.push(progress)
       await withResyncLock(contactInbox.id, () =>
@@ -500,6 +523,7 @@ export async function resyncConversationMessages(props: {
           workspaceId,
           conversationId: conversation.id,
           contactInbox,
+          integration,
           depth,
           defaultCountry: workspace?.targetCountry ?? null,
           progress,
@@ -508,6 +532,11 @@ export async function resyncConversationMessages(props: {
       if (cooldownSeconds) {
         await startResyncCooldown(contactInbox.id, cooldownSeconds)
       }
+    }
+    if (runs.length === 0) {
+      throw notFoundException(
+        "The channel of this conversation is no longer connected",
+      )
     }
   } finally {
     // The importers fill phone/email straight in the repository.

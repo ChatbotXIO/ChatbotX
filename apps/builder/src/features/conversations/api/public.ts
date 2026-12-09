@@ -548,7 +548,7 @@ export const conversationsPublicRouter = {
       path: "/v1/conversations/{id}/sync-messages",
       summary: "Sync conversation messages from channel",
       description:
-        "Reads the conversation's Messenger and Instagram threads back from Meta and stores the messages that are missing (e.g. a webhook the server lost): the last 90 days, and at least the newest 100 messages of each thread. Runs inline and returns when done. Already stored messages are skipped, so calling it again is safe. A phone number or email found in the messages is saved on the contact only when the contact has none yet. Synced messages run no automation. A call within a minute of the last finished sync of the same inbox returns at once with `importedMessages: 0`. A second call while one is still running answers 409 `messageSyncInProgress`; other channels answer 400.",
+        "Reads the conversation's Messenger and Instagram threads back from Meta and stores the messages that are missing (e.g. a webhook the server lost): the last 90 days, and at least the newest 100 messages of each thread. Runs inline and returns when done. Already stored messages are skipped, so calling it again is safe. A phone number or email found in the messages is saved on the contact only when the contact has none yet. Synced messages run no automation. A call within a minute of the last finished sync of the same inbox returns at once with `importedMessages: 0`. A second call while one is still running answers 409 `messageSyncInProgress`. An inbox whose channel is no longer connected is skipped; when none is left the call answers 404. Other channels answer 400.",
       tags: ["Conversations"],
     })
     .input(syncConversationMessagesPublicRequest)

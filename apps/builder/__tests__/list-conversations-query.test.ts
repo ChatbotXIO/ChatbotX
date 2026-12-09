@@ -93,6 +93,7 @@ describe("listConversations / findConversation last-message sinceTime", () => {
       id: "ci-1",
       contactId: "contact-1",
       lastMessageAt: new Date("2026-06-10T00:00:00Z"),
+      inbox: { name: "Page", status: "connected" },
     }
     const olderCommentConversation = {
       id: "conv-comment",
@@ -150,6 +151,7 @@ describe("listConversations / findConversation last-message sinceTime", () => {
           id: "ci-1",
           contactId: "contact-1",
           lastMessageAt: new Date("2026-06-10T00:00:00Z"),
+          inbox: { name: "Page", status: "connected" },
         },
       ],
     }
@@ -394,11 +396,13 @@ describe("listConversations / findConversation attachment count", () => {
           id: "ci-old",
           channel: "messenger",
           lastMessageAt: new Date("2026-01-01T00:00:00Z"),
+          inbox: { name: "Page", status: "connected" },
         },
         {
           id: "ci-new",
           channel: "instagram",
           lastMessageAt: new Date("2026-02-01T00:00:00Z"),
+          inbox: { name: "Page", status: "connected" },
         },
       ],
       contact: { id: "contact-1", avatar: null },
@@ -436,6 +440,7 @@ describe("listConversations / findConversation attachment count", () => {
           id: "ci-1",
           channel: "messenger",
           lastMessageAt: new Date("2026-01-01T00:00:00Z"),
+          inbox: { name: "Page", status: "connected" },
         },
       ],
       contact: { id: "contact-1", avatar: "avatars/contact-1.png" },
@@ -451,6 +456,42 @@ describe("listConversations / findConversation attachment count", () => {
     )
 
     expect(result.data[0]?.contact?.avatar).toBe("avatars/contact-1.png")
+  })
+
+  test("each contact inbox carries its inbox's connection status", async () => {
+    const contactInbox = (id: string, status: string) => ({
+      id,
+      channel: "messenger",
+      lastMessageAt: new Date("2026-01-01T00:00:00Z"),
+      inbox: { name: "Page", status },
+    })
+    mocks.findManyQuery.mockResolvedValue([
+      {
+        id: "conv-1",
+        contactId: "contact-1",
+        lastActivityAt: new Date("2026-01-01T00:00:00Z"),
+        contactInboxes: [
+          contactInbox("ci-1", "connected"),
+          contactInbox("ci-2", "disconnected"),
+          contactInbox("ci-3", "legacy"),
+        ],
+        contact: { id: "contact-1", avatar: "avatars/contact-1.png" },
+        assignedUser: null,
+        assignedInboxTeam: null,
+        conversationParticipants: [],
+      },
+    ])
+
+    const result = await listConversations(
+      { workspaceId: "ws-1" },
+      { includeEmailAndPhone: true },
+    )
+
+    expect(result.data[0]?.contactInboxes.map(({ inbox }) => inbox)).toEqual([
+      { name: "Page", status: "connected" },
+      { name: "Page", status: "disconnected" },
+      { name: "Page", status: null },
+    ])
   })
 
   test("returns null for a WhatsApp contact without an avatar or contact inbox", async () => {
