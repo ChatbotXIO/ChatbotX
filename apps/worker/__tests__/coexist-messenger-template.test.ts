@@ -8,13 +8,16 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // Mock the Graph sync API + break the @chatbotx.io/business pino import chain.
 // ---------------------------------------------------------------------------
 
-const { mockListMessages } = vi.hoisted(() => ({ mockListMessages: vi.fn() }))
+const { mockListMessages, mockExtractContactInfo } = vi.hoisted(() => ({
+  mockListMessages: vi.fn(),
+  mockExtractContactInfo: vi.fn(() => ({})),
+}))
 vi.mock("@chatbotx.io/integration-messenger/apis/sync", () => ({
   listMessages: mockListMessages,
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  extractContactInfo: () => ({}),
+  extractContactInfo: mockExtractContactInfo,
 }))
 
 vi.mock("../src/lib/logger", () => ({
@@ -171,5 +174,55 @@ describe("fetchConvMessages — generic_template (Page button templates)", () =>
     const msg = result.messages[0]
     expect(msg.contentAttributes).toBeUndefined()
     expect(msg.attachments).toHaveLength(1)
+  })
+})
+
+describe("fetchConvMessages — contact details", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  const textMessage = (id: string, fromId: string, message: string) => ({
+    id,
+    message,
+    from: { id: fromId },
+    created_time: "2019-06-05T00:00:00.000Z",
+  })
+
+  test("reads the customer's messages only, never the Page's replies", async () => {
+    mockListMessages.mockResolvedValue({
+      data: [
+        textMessage("m_page", "page-1", "Hotline 0901 234 567"),
+        textMessage("m_user", "psid-1", "my phone 0912 345 678"),
+      ],
+      after: undefined,
+      bucUsage: null,
+    })
+
+    await fetchConvMessages(baseProps)
+
+    expect(mockExtractContactInfo).toHaveBeenCalledOnce()
+    expect(mockExtractContactInfo.mock.calls[0][0]).toBe(
+      "my phone 0912 345 678",
+    )
+  })
+
+  test("a page cap stops the walk, discovery included", async () => {
+    const olderThanCutoff = Array.from({ length: 101 }, (_, index) =>
+      textMessage(`m_${index}`, "psid-1", "hello"),
+    )
+    mockListMessages.mockResolvedValue({
+      data: olderThanCutoff,
+      after: "next",
+      bucUsage: null,
+    })
+
+    await fetchConvMessages({
+      ...baseProps,
+      cutoff: new Date("2026-01-01T00:00:00.000Z"),
+      maxPages: 1,
+    })
+
+    expect(mockListMessages).toHaveBeenCalledOnce()
   })
 })

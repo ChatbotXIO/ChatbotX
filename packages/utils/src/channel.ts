@@ -317,6 +317,22 @@ export const isContactScanChannel = (
   (CONTACT_SCAN_CHANNELS as readonly string[]).includes(channel)
 
 /**
+ * Channels whose conversation thread the inbox can read back from the provider
+ * ("sync messages", and the automatic read-back of an ad's own replies).
+ * Subset of `channelTypes`.
+ */
+export const messageResyncChannels = z.enum(["messenger", "instagram"])
+
+export type MessageResyncChannel = z.infer<typeof messageResyncChannels>
+
+/** Whether a channel string is one the inbox can read back. */
+export const isMessageResyncChannel = (
+  channel: string | null | undefined,
+): channel is MessageResyncChannel =>
+  channel != null &&
+  (messageResyncChannels.options as readonly string[]).includes(channel)
+
+/**
  * Channels whose own posts the Posts menu lists. Subset of `channelTypes`:
  * Instagram covers both its login flavours, which collapse to one channel.
  */

@@ -197,6 +197,10 @@ vi.mock("../src/integration/handlers/received-message", () => ({
   receiveComment: workerState.receiveComment,
 }))
 
+vi.mock("@chatbotx.io/channel-registry/coexist/contact-resync", () => ({
+  resyncConversationMessages: vi.fn(),
+}))
+
 // Zalo personal has its own tests; here only that `low` starts it.
 vi.mock("../src/zalo-personal/start", () => ({
   startZaloPersonal: () => {

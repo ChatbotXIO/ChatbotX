@@ -398,6 +398,7 @@ chatbotx conversations follow add <id>
 chatbotx conversations unfollow add <id>
 chatbotx conversations enable-bot add <id>
 chatbotx conversations disable-bot add <id>
+chatbotx conversations sync-message add <id>       # [--contactInboxId] re-read Messenger/Instagram history (90 days) and store missing messages; 409 while one runs
 
 # Messages
 chatbotx conversations messages list <conversationId>  # [--perPage --cursor]

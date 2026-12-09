@@ -407,6 +407,15 @@ export type ChatActions = {
   ) => void
   loadMoreMessages: (workspaceId: string, perPage: number) => Promise<void>
   loadInitialMessages: (workspaceId: string, perPage: number) => Promise<void>
+  /**
+   * Drops the loaded thread and loads its newest page again (after a sync) —
+   * only while `conversationId` is still the open conversation.
+   */
+  reloadMessages: (
+    workspaceId: string,
+    conversationId: string,
+    perPage: number,
+  ) => Promise<void>
   handleNewMessages: (messages: MessageResourceWithRelations[]) => void
   setReplyToMessage: (
     message: MessageResourceWithRelations | null,
@@ -1642,6 +1651,48 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
           // that request's loading guard.
           if (requestId === latestLoadMoreRequestId) {
             set({ isLoadMoreMessage: false })
+          }
+          throw error
+        }
+      },
+      reloadMessages: async (
+        workspaceId: string,
+        conversationId: string,
+        perPage: number,
+      ) => {
+        const loaded = get()
+        if (loaded.activeConversationId !== conversationId) {
+          return
+        }
+        const { messages, nextCursorMessage, hasNextMessagePage } = loaded
+        set({
+          messages: [],
+          nextCursorMessage: null,
+          isLoadMoreMessage: false,
+          hasNextMessagePage: true,
+          lastPrependedCount: 0,
+          messagesConversationId: null,
+        })
+        try {
+          await get().loadMoreMessages(workspaceId, perPage)
+        } catch (error) {
+          // Keep showing the thread that was loaded rather than an empty one,
+          // plus what realtime delivered while the reload was in flight.
+          if (get().activeConversationId === conversationId) {
+            set((state) => {
+              const loadedIds = new Set(messages.map((message) => message.id))
+              return {
+                messages: [
+                  ...messages,
+                  ...state.messages.filter(
+                    (message) => !loadedIds.has(message.id),
+                  ),
+                ],
+                nextCursorMessage,
+                hasNextMessagePage,
+                messagesConversationId: conversationId,
+              }
+            })
           }
           throw error
         }

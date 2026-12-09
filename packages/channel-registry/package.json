@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./coexist/*": "./src/coexist/*.ts",
+    "./http-retry": "./src/http-retry.ts",
     "./channel-post-refresh": "./src/channel-post-refresh.ts",
     "./errors": "./src/errors.ts",
     "./media-hydration": "./src/media-hydration.ts",
@@ -57,7 +59,8 @@
     "@chatbotx.io/redis": "workspace:*",
     "@chatbotx.io/sdk": "workspace:*",
     "@chatbotx.io/utils": "workspace:*",
-    "@chatbotx.io/worker-config": "workspace:*"
+    "@chatbotx.io/worker-config": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@chatbotx.io/typescript-config": "workspace:*",

@@ -21,6 +21,7 @@ import { refreshPostAuthorAvatar } from "../channel-post-sync/refresh-post-autho
 import { syncChannelPosts } from "../channel-post-sync/sync-channel-posts"
 import { env } from "../env"
 import { captureContactProfileSnapshot } from "../integration/handlers/capture-contact-profile-snapshot"
+import { runAdConversationResync } from "../integration/handlers/coexist/ad-conversation-resync"
 import { coexistAttachmentDownload } from "../integration/handlers/coexist/attachment-download"
 import { updateContactAvatar } from "../integration/handlers/contact/update-avatar"
 import { processContactInfoCapture } from "../integration/handlers/contact-info-capture"
@@ -110,6 +111,10 @@ async function processLowJob(
           }
           case LowJobAction.syncChannelPosts: {
             await syncChannelPosts(jobData.data)
+            return
+          }
+          case LowJobAction.resyncConversationMessages: {
+            await runAdConversationResync(jobData.data)
             return
           }
           case LowJobAction.replayMissedComment: {

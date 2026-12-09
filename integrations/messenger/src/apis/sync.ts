@@ -139,8 +139,16 @@ export const listConversations = (props: {
   accessToken: string
   version?: string
   after?: string
+  /** A PSID: narrows the list to the Page's one thread with that user. */
+  userId?: string
 }): Promise<PaginatedResult<MessengerConversation>> => {
-  const { pageId, accessToken, version = DEFAULT_API_VERSION, after } = props
+  const {
+    pageId,
+    accessToken,
+    version = DEFAULT_API_VERSION,
+    after,
+    userId,
+  } = props
   const endpoint = `${version}/${pageId}/conversations`
 
   return rescue(endpoint, async () => {
@@ -154,6 +162,7 @@ export const listConversations = (props: {
           platform: "MESSENGER",
           limit: String(PAGE_LIMIT),
           ...(after ? { after } : {}),
+          ...(userId ? { user_id: userId } : {}),
         },
       })
 

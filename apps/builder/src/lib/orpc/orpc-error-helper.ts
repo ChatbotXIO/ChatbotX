@@ -327,6 +327,15 @@ export const possibleErrorsOnMutatingResource = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** `conversations.syncMessages`: a second sync of the same inbox is refused while one runs. */
+export const possibleErrorsOnSyncingMessages = {
+  ...possibleErrorsOnMutatingResource,
+  messageSyncInProgress: {
+    message: "The messages of this conversation are already syncing",
+    status: 409,
+  },
+} satisfies ErrorMap
+
 /** A post topic name is unique per workspace: `postTopicService` answers `topicNameTaken`. */
 const topicNameTaken = {
   topicNameTaken: {

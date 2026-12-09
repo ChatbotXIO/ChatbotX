@@ -116,6 +116,9 @@ const {
 // ---------------------------------------------------------------------------
 
 // The gated Google click lookup has its own suite (google-click-lookup.test.ts).
+vi.mock("../src/integration/handlers/coexist/ad-conversation-resync", () => ({
+  scheduleAdConversationResync: vi.fn(),
+}))
 vi.mock("../src/integration/handlers/google-click-lookup", () => ({
   lookupAndPersistGoogleClick: vi.fn(async () => null),
   persistNewContactGoogleClick: vi.fn(async () => undefined),

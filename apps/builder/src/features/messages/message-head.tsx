@@ -18,6 +18,7 @@ import { useChatStore } from "../chat/store/chat-store-provider"
 import { enableBotAction } from "../conversations/actions/enable-bot.action"
 import { ConversationPageStrip } from "../conversations/components/conversation-page-strip"
 import { ConversationParticipants } from "../conversations/components/conversation-participants"
+import { SyncMessagesButton } from "../conversations/components/sync-messages-button"
 import { ThreadControlPassButton } from "../conversations/components/thread-control-pass-button"
 import { ThreadControlReleaseButton } from "../conversations/components/thread-control-release-button"
 import { UpdateConversationAssignee } from "../conversations/components/update-conversation-assignee"
@@ -164,6 +165,7 @@ export default function MessageHead({
                   </Button>
                 )}
                 <ThreadControlPassButton conversation={activeConversation} />
+                <SyncMessagesButton conversation={activeConversation} />
                 <ConversationAction conversation={activeConversation} />
               </div>
             </div>
