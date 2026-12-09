@@ -5233,6 +5233,8 @@
       "accessDenied": "La connexion a été annulée.",
       "signUpDisabled": "Ce compte n’existe pas encore et l’inscription est désactivée. Demandez à un administrateur de le créer pour vous.",
       "invalidInvitation": "Cette invitation est invalide ou a expiré.",
+      "noDefaultPlan": "Cet hôte n'accepte pas encore les inscriptions. Contactez son administrateur.",
+      "subAccountsLimitReached": "Cet hôte a atteint sa limite de comptes. Contactez son administrateur.",
       "generic": "Échec de la connexion. Veuillez réessayer."
     }
   },

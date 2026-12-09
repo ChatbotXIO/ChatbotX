@@ -5233,6 +5233,8 @@
       "accessDenied": "Kirjautuminen peruutettiin.",
       "signUpDisabled": "Tätä tiliä ei vielä ole, ja rekisteröityminen on poistettu käytöstä. Pyydä järjestelmänvalvojaa luomaan se sinulle.",
       "invalidInvitation": "Tämä kutsu on virheellinen tai vanhentunut.",
+      "noDefaultPlan": "Tämä isäntä ei vielä hyväksy rekisteröitymisiä. Ota yhteyttä ylläpitäjään.",
+      "subAccountsLimitReached": "Tämä isäntä on saavuttanut tilirajansa. Ota yhteyttä ylläpitäjään.",
       "generic": "Kirjautuminen epäonnistui. Yritä uudelleen."
     }
   },

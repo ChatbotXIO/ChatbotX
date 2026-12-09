@@ -5279,6 +5279,8 @@
       "accessDenied": "登入已取消。",
       "signUpDisabled": "此帳戶尚不存在，且註冊已停用。請要求管理員為您建立帳戶。",
       "invalidInvitation": "此邀請無效或已過期。",
+      "noDefaultPlan": "此站台尚未開放註冊，請聯絡管理員。",
+      "subAccountsLimitReached": "此站台已達帳號上限，請聯絡管理員。",
       "generic": "登入失敗。請重試。"
     }
   },

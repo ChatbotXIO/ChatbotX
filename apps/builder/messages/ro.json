@@ -5233,6 +5233,8 @@
       "accessDenied": "Autentificarea a fost anulată.",
       "signUpDisabled": "Acest cont nu există încă, iar înregistrarea este dezactivată. Cere unui administrator să îl creeze pentru tine.",
       "invalidInvitation": "Această invitație este invalidă sau a expirat.",
+      "noDefaultPlan": "Această gazdă nu acceptă încă înregistrări. Contactează administratorul.",
+      "subAccountsLimitReached": "Această gazdă a atins limita de conturi. Contactează administratorul.",
       "generic": "Autentificarea a eșuat. Încearcă din nou."
     }
   },

@@ -5233,6 +5233,8 @@
       "accessDenied": "Login blev annulleret.",
       "signUpDisabled": "Denne konto findes ikke endnu, og registrering er deaktiveret. Bed en administrator om at oprette den for dig.",
       "invalidInvitation": "Denne invitation er ugyldig eller udløbet.",
+      "noDefaultPlan": "Denne vært tager ikke imod tilmeldinger endnu. Kontakt administratoren.",
+      "subAccountsLimitReached": "Denne vært har nået sin kontogrænse. Kontakt administratoren.",
       "generic": "Login mislykkedes. Prøv igen."
     }
   },

@@ -5275,6 +5275,8 @@
       "accessDenied": "Bạn đã huỷ đăng nhập.",
       "signUpDisabled": "Tài khoản này chưa tồn tại và đăng ký đã bị vô hiệu hóa. Hãy yêu cầu quản trị viên tạo tài khoản cho bạn.",
       "invalidInvitation": "Lời mời này không hợp lệ hoặc đã hết hạn.",
+      "noDefaultPlan": "Máy chủ này chưa nhận đăng ký. Vui lòng liên hệ quản trị viên.",
+      "subAccountsLimitReached": "Máy chủ này đã đạt giới hạn tài khoản. Vui lòng liên hệ quản trị viên.",
       "generic": "Đăng nhập thất bại. Vui lòng thử lại."
     }
   },

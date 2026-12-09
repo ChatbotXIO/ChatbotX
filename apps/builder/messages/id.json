@@ -5233,6 +5233,8 @@
       "accessDenied": "Login dibatalkan.",
       "signUpDisabled": "Akun ini belum ada dan pendaftaran dinonaktifkan. Minta administrator untuk membuatnya bagi Anda.",
       "invalidInvitation": "Undangan ini tidak valid atau sudah kedaluwarsa.",
+      "noDefaultPlan": "Host ini belum menerima pendaftaran. Hubungi administratornya.",
+      "subAccountsLimitReached": "Host ini telah mencapai batas akun. Hubungi administratornya.",
       "generic": "Login gagal. Silakan coba lagi."
     }
   },

@@ -11,7 +11,9 @@ const {
   sendAccountCredentials,
   reserveSubAccountSlot,
   releaseSubAccountSlot,
+  isTenantSignupPlanReady,
 } = vi.hoisted(() => ({
+  isTenantSignupPlanReady: vi.fn(),
   reserveSubAccountSlot: vi.fn(),
   releaseSubAccountSlot: vi.fn(),
   assertNotTenantOwnerEmail: vi.fn(),
@@ -47,6 +49,7 @@ vi.mock("@chatbotx.io/business/workspace", () => ({
   workspaceService: { resolveTenantForOwner },
 }))
 vi.mock("@chatbotx.io/business/user-quota", () => ({
+  isTenantSignupPlanReady,
   reserveSubAccountSlot,
   releaseSubAccountSlot,
 }))
@@ -88,7 +91,8 @@ beforeEach(() => {
     initialPassword: "TempPass123456AB",
   })
   resolveTenantForOwner.mockResolvedValue("42")
-  reserveSubAccountSlot.mockResolvedValue({ ok: true, ownerId: "owner-1" })
+  isTenantSignupPlanReady.mockResolvedValue(true)
+  reserveSubAccountSlot.mockResolvedValue({ ok: true })
   releaseSubAccountSlot.mockResolvedValue(undefined)
   resolveTenantSettingsByOwner.mockResolvedValue({
     accountCredentialsEmailTemplate: {
@@ -154,6 +158,40 @@ describe("provisionResellerAccount", () => {
     })
     expect(findIdByEmail).not.toHaveBeenCalled()
     expect(insertWithCredential).not.toHaveBeenCalled()
+    expect(sendAccountCredentials).not.toHaveBeenCalled()
+  })
+
+  test("rejects before reserving or emailing when the tenant has no default plan", async () => {
+    findDecryptedForUser.mockResolvedValue({ config: SMTP_CONFIG })
+    findIdByEmail.mockResolvedValue(undefined)
+    isTenantSignupPlanReady.mockResolvedValue(false)
+
+    await expect(
+      provisionResellerAccount({
+        resellerUserId: "owner-1",
+        email: "customer@example.com",
+        name: "Customer",
+      }),
+    ).rejects.toMatchObject({ code: "noDefaultPlan" })
+
+    expect(reserveSubAccountSlot).not.toHaveBeenCalled()
+    expect(sendAccountCredentials).not.toHaveBeenCalled()
+    expect(insertWithCredential).not.toHaveBeenCalled()
+  })
+
+  test("a tenant without an owner maps to tenantOwnerMissing", async () => {
+    findDecryptedForUser.mockResolvedValue({ config: SMTP_CONFIG })
+    findIdByEmail.mockResolvedValue(undefined)
+    reserveSubAccountSlot.mockResolvedValue({ ok: false, reason: "noOwner" })
+
+    await expect(
+      provisionResellerAccount({
+        resellerUserId: "owner-1",
+        email: "customer@example.com",
+        name: "Customer",
+      }),
+    ).rejects.toMatchObject({ code: "tenantOwnerMissing" })
+
     expect(sendAccountCredentials).not.toHaveBeenCalled()
   })
 

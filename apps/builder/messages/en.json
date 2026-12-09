@@ -5966,6 +5966,8 @@
       "accessDenied": "Sign-in was cancelled.",
       "signUpDisabled": "This account does not exist yet and sign-up is disabled. Ask an administrator to create it for you.",
       "invalidInvitation": "This invitation is invalid or has expired.",
+      "noDefaultPlan": "This workspace host is not accepting sign-ups yet. Please contact its administrator.",
+      "subAccountsLimitReached": "This workspace host has reached its account limit. Please contact its administrator.",
       "generic": "Sign-in failed. Please try again."
     }
   },
