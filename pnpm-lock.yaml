@@ -162,6 +162,8 @@ overrides:
   miniflare>zod: ^3.22.3
   google-auth-library: ^10.7.0
   '@codemirror/state': 6.7.0
+  body-parser: ^2.4.0
+  ws: ^8.23.0
 
 patchedDependencies:
   zca-js@2.2.0:
@@ -456,19 +458,19 @@ importers:
         version: 1.15.4(@opentelemetry/api@1.9.1)
       '@orpc/json-schema':
         specifier: ^1.15.4
-        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
+        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
       '@orpc/openapi':
         specifier: ^1.15.4
-        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
+        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
       '@orpc/server':
         specifier: ^1.15.4
-        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
+        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
       '@orpc/tanstack-query':
         specifier: 1.15.4
         version: 1.15.4(@opentelemetry/api@1.9.1)(@orpc/client@1.15.4(@opentelemetry/api@1.9.1))(@tanstack/query-core@5.102.8)
       '@orpc/zod':
         specifier: ^1.15.4
-        version: 1.15.4(@opentelemetry/api@1.9.1)(@orpc/contract@1.15.4(@opentelemetry/api@1.9.1))(@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0))(ws@8.21.0)(zod@4.6.7)
+        version: 1.15.4(@opentelemetry/api@1.9.1)(@orpc/contract@1.15.4(@opentelemetry/api@1.9.1))(@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2))(ws@8.23.2)(zod@4.6.7)
       '@t3-oss/env-nextjs':
         specifier: 'catalog:'
         version: 0.13.11(typescript@5.9.3)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.7)
@@ -814,7 +816,7 @@ importers:
         version: link:../../packages/vitest-config
       '@orpc/zod':
         specifier: ^1.15.4
-        version: 1.15.4(@opentelemetry/api@1.9.1)(@orpc/contract@1.15.4(@opentelemetry/api@1.9.1))(@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0))(ws@8.21.0)(zod@4.6.7)
+        version: 1.15.4(@opentelemetry/api@1.9.1)(@orpc/contract@1.15.4(@opentelemetry/api@1.9.1))(@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2))(ws@8.23.2)(zod@4.6.7)
       '@types/node':
         specifier: 24.x
         version: 24.13.1
@@ -2309,8 +2311,8 @@ importers:
         specifier: 'catalog:'
         version: 2.37.0
       whatsapp-api-js:
-        specifier: ^6.2.1
-        version: 6.2.1
+        specifier: ~6.2.2
+        version: 6.2.2
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -2616,7 +2618,7 @@ importers:
         version: 1.15.4(@opentelemetry/api@1.9.1)
       '@orpc/server':
         specifier: ^1.15.4
-        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
+        version: 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
       '@t3-oss/env-nextjs':
         specifier: 'catalog:'
         version: 0.13.11(typescript@5.9.3)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.7)
@@ -5931,7 +5933,7 @@ packages:
     resolution: {integrity: sha512-Ccs2Pdwql2XRtk7bzkiZohoYuUVNcffydbswhz75rdepCQt0HmKosfVhsqjAqCKDDB7c84ct7Q7c5Z/xQak7pQ==}
     peerDependencies:
       crossws: '>=0.3.4'
-      ws: '>=8.18.1'
+      ws: ^8.23.0
     peerDependenciesMeta:
       crossws:
         optional: true
@@ -7707,8 +7709,8 @@ packages:
   bluebird@3.7.2:
     resolution: {integrity: sha512-XpNj6GDQzdfW+r2Wnn7xiSAd7TM3jzkxGXBGTtWKuSXv1xUV+azxAm8jdWZN06QTQk+2N2XB9jRDkvbmQmcRtg==}
 
-  body-parser@2.3.0:
-    resolution: {integrity: sha512-2cGmJupaNgg+QUwVLAucDuWuoMZ6EX9iHDRswZ5lsNYEmwPaRknMPCLZz07yTzVq/83p4o/wzbDZbBrTvGGTIw==}
+  body-parser@2.4.0:
+    resolution: {integrity: sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==}
     engines: {node: '>=18'}
 
   boolbase@1.0.0:
@@ -11699,8 +11701,8 @@ packages:
     resolution: {integrity: sha512-VwddBukDzu71offAQR975unBIGqfKZpM+8ZX6ySk8nYhVoo5CYaZyzt3YBvYtRtO+aoGlqxPg/B87NGVZ/fu6g==}
     engines: {node: '>=12'}
 
-  whatsapp-api-js@6.2.1:
-    resolution: {integrity: sha512-nK/7ku9Cg1PrQkb5vm7QJqpzZFi1CCMMsW1IDB2rOVOceQlr4KO53GtQ//xT4Z6XasS96arW1b0RxvIMxjvDog==}
+  whatsapp-api-js@6.2.2:
+    resolution: {integrity: sha512-WiE2ukVdNJzQazfPfg56mR7OAgnikFrcExDGlyFGpKuQpdQyHnPQmFYkF9VPwWjzPKp2mkZdfd8anYVys+f0yQ==}
     engines: {node: '>=16'}
 
   whatwg-encoding@3.1.1:
@@ -11762,8 +11764,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.2:
+    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -13596,12 +13598,12 @@ snapshots:
 
   '@orpc/interop@1.15.4': {}
 
-  '@orpc/json-schema@1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)':
+  '@orpc/json-schema@1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)':
     dependencies:
       '@orpc/contract': 1.15.4(@opentelemetry/api@1.9.1)
       '@orpc/interop': 1.15.4
-      '@orpc/openapi': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
-      '@orpc/server': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
+      '@orpc/openapi': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
+      '@orpc/server': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
       '@orpc/shared': 1.15.4(@opentelemetry/api@1.9.1)
       json-schema-typed: 8.0.2
     transitivePeerDependencies:
@@ -13619,13 +13621,13 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/openapi@1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)':
+  '@orpc/openapi@1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)':
     dependencies:
       '@orpc/client': 1.15.4(@opentelemetry/api@1.9.1)
       '@orpc/contract': 1.15.4(@opentelemetry/api@1.9.1)
       '@orpc/interop': 1.15.4
       '@orpc/openapi-client': 1.15.4(@opentelemetry/api@1.9.1)
-      '@orpc/server': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
+      '@orpc/server': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
       '@orpc/shared': 1.15.4(@opentelemetry/api@1.9.1)
       '@orpc/standard-server': 1.15.4(@opentelemetry/api@1.9.1)
       json-schema-typed: 8.0.2
@@ -13636,7 +13638,7 @@ snapshots:
       - fastify
       - ws
 
-  '@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)':
+  '@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)':
     dependencies:
       '@orpc/client': 1.15.4(@opentelemetry/api@1.9.1)
       '@orpc/contract': 1.15.4(@opentelemetry/api@1.9.1)
@@ -13650,7 +13652,7 @@ snapshots:
       '@orpc/standard-server-peer': 1.15.4(@opentelemetry/api@1.9.1)
       cookie: 1.1.1
     optionalDependencies:
-      ws: 8.21.0
+      ws: 8.23.2
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - fastify
@@ -13715,12 +13717,12 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/zod@1.15.4(@opentelemetry/api@1.9.1)(@orpc/contract@1.15.4(@opentelemetry/api@1.9.1))(@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0))(ws@8.21.0)(zod@4.6.7)':
+  '@orpc/zod@1.15.4(@opentelemetry/api@1.9.1)(@orpc/contract@1.15.4(@opentelemetry/api@1.9.1))(@orpc/server@1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2))(ws@8.23.2)(zod@4.6.7)':
     dependencies:
       '@orpc/contract': 1.15.4(@opentelemetry/api@1.9.1)
-      '@orpc/json-schema': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
-      '@orpc/openapi': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
-      '@orpc/server': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.21.0)
+      '@orpc/json-schema': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
+      '@orpc/openapi': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
+      '@orpc/server': 1.15.4(@opentelemetry/api@1.9.1)(ws@8.23.2)
       '@orpc/shared': 1.15.4(@opentelemetry/api@1.9.1)
       escape-string-regexp: 5.0.0
       wildcard-match: 5.1.4
@@ -15101,7 +15103,7 @@ snapshots:
 
   bluebird@3.7.2: {}
 
-  body-parser@2.3.0:
+  body-parser@2.4.0:
     dependencies:
       bytes: 3.1.2
       content-type: 2.1.0
@@ -15992,7 +15994,7 @@ snapshots:
   express@5.3.0:
     dependencies:
       accepts: 2.0.0
-      body-parser: 2.3.0
+      body-parser: 2.4.0
       content-disposition: 2.0.1
       content-type: 2.1.0
       cookie: 0.7.2
@@ -16635,7 +16637,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.21.0
+      ws: 8.23.2
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -19370,7 +19372,7 @@ snapshots:
 
   webidl-conversions@7.0.0: {}
 
-  whatsapp-api-js@6.2.1: {}
+  whatsapp-api-js@6.2.2: {}
 
   whatwg-encoding@3.1.1:
     dependencies:
@@ -19428,7 +19430,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.21.0: {}
+  ws@8.23.2: {}
 
   xlsx@0.18.5:
     dependencies:
@@ -19511,7 +19513,7 @@ snapshots:
       semver: 7.8.5
       spark-md5: 3.0.2
       tough-cookie: 5.1.2
-      ws: 8.21.0
+      ws: 8.23.2
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
