@@ -1,6 +1,8 @@
+import { modelFailureFacts } from "@chatbotx.io/ai"
+import { asProviderFailure } from "@chatbotx.io/ai/post-studio"
 import {
   generatePostText as callWriter,
-  PostWriterProviderError,
+  POST_WRITER_FIRST_COMMENT_MAX_CHARS,
   type PostWriterRequest,
 } from "@chatbotx.io/ai/post-writer"
 import {
@@ -8,21 +10,19 @@ import {
   TranslationIntegrationUnavailableError,
 } from "@chatbotx.io/ai/translation"
 import {
-  inboxTranslationSettingsService,
   languagePromptName,
   normalizeLanguageCode,
   type PostAiFailureCode,
   PostAiProviderFailure,
   type PostAiResult,
+  resolvePostAiModel,
   shortestLimit,
   socialPostAiService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
-import type { AIAgentModelConfig } from "@chatbotx.io/database/partials"
 import { getChildLogger, toLogSafeError } from "@chatbotx.io/logger"
 import type { z } from "zod"
 import { assertWorkspaceNotBlocked } from "@/lib/workspace-quota"
-import { modelConfigFromChoice } from "../model-choice"
 import type { generatePostTextRequest } from "../schema"
 import { defaultWritingToggles, uniqueProviders } from "./writing-defaults"
 
@@ -32,7 +32,9 @@ const logger = getChildLogger("social-posts-ai")
 const PROVIDER_TIMEOUT_MS = 15_000
 type Request = z.output<typeof generatePostTextRequest>
 
-const failureException = (code: PostAiFailureCode): ChatbotXException => {
+export const failureException = (
+  code: PostAiFailureCode,
+): ChatbotXException => {
   switch (code) {
     case "timeout":
       return new ChatbotXException(
@@ -48,7 +50,7 @@ const failureException = (code: PostAiFailureCode): ChatbotXException => {
       )
     case "integrationUnavailable":
       return new ChatbotXException(
-        "The AI integration is missing, disabled or its credentials are invalid.",
+        "The AI integration was refused: it is missing or disabled, its key is invalid, or its account has no credit or reached a spend limit. Check it in Integrations.",
         "aiNeedsReconfiguration",
         409,
       )
@@ -75,37 +77,16 @@ const languageNameOf = (language: string | undefined): string | null => {
 }
 
 /**
- * The model the caller picked (`integrationId` + `model`, both or neither), or
- * else the one chosen for Inbox translation. Neither: the caller must pick one.
- */
-const chosenModelConfig = async (
-  request: Request,
-  workspaceId: string,
-): Promise<AIAgentModelConfig> => {
-  if (request.integrationId && request.model) {
-    return modelConfigFromChoice({
-      integrationId: request.integrationId,
-      model: request.model,
-    })
-  }
-  const settings = await inboxTranslationSettingsService.get(workspaceId)
-  if (!settings?.modelConfig) {
-    throw new ChatbotXException(
-      "Choose an AI integration and model to write with AI.",
-      "aiModelNotChosen",
-      409,
-    )
-  }
-  return settings.modelConfig
-}
-
-/**
- * Loads the model before anything is paid for. `resolveTranslationModel` is the
- * check that the integration is this workspace's own, enabled and usable, for
- * a picked model as for the translation one.
+ * Loads the model before anything is paid for: `resolvePostAiModel` chooses
+ * the AI (the choosing rules live in business), and `resolveTranslationModel`
+ * checks that the integration is this workspace's own, enabled and usable.
  */
 const resolveModel = async (request: Request, workspaceId: string) => {
-  const modelConfig = await chosenModelConfig(request, workspaceId)
+  const modelConfig = await resolvePostAiModel({
+    integrationId: request.integrationId,
+    model: request.model,
+    workspaceId,
+  })
   try {
     return await resolveTranslationModel({ modelConfig, workspaceId })
   } catch (error) {
@@ -130,10 +111,18 @@ export async function generatePostText(props: {
   const { request, workspace } = props
   await assertWorkspaceNotBlocked(workspace.ownerId)
   const destinationIds = [...new Set(request.destinationIds ?? [])].sort()
-  const limits = await socialPostAiService.limitsForDestinations({
+  const destinationLimits = await socialPostAiService.limitsForDestinations({
     destinationIds,
     workspaceId: workspace.id,
   })
+  // A first comment is cut to its own short cap, whatever the network allows.
+  const limits =
+    request.mode === "firstComment"
+      ? destinationLimits.map((item) => ({
+          ...item,
+          limit: Math.min(item.limit, POST_WRITER_FIRST_COMMENT_MAX_CHARS),
+        }))
+      : destinationLimits
   const limit = shortestLimit(limits)
   const providers = uniqueProviders(
     request.providers ?? limits.map((item) => item.provider),
@@ -143,12 +132,20 @@ export async function generatePostText(props: {
     brief: request.brief ?? null,
     callToAction: request.callToAction ?? Boolean(request.callToActionText),
     callToActionText: request.callToActionText ?? null,
+    focus: request.focus ?? null,
     emoji: request.emoji ?? defaults.emoji,
     hashtags: request.hashtags ?? defaults.hashtags,
     languageName: languageNameOf(request.language),
-    limit,
+    limit:
+      request.mode === "firstComment"
+        ? Math.min(
+            limit ?? POST_WRITER_FIRST_COMMENT_MAX_CHARS,
+            POST_WRITER_FIRST_COMMENT_MAX_CHARS,
+          )
+        : limit,
     mode: request.mode,
     perNetwork: request.perNetwork ?? false,
+    previous: request.previous,
     providerLimits: limits,
     providers,
     text: request.text ?? null,
@@ -178,20 +175,14 @@ export async function generatePostText(props: {
         (request.callToActionText?.length ?? 0),
       limits,
       prepare: () => resolveModel(request, workspace.id),
-      produce: async (resolved) => {
-        try {
-          return await callWriter({
+      produce: (resolved) =>
+        asProviderFailure(() =>
+          callWriter({
             model: resolved.model,
             request: writerRequest,
             signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-          })
-        } catch (error) {
-          if (error instanceof PostWriterProviderError) {
-            throw new PostAiProviderFailure(error.code, error)
-          }
-          throw error
-        }
-      },
+          }),
+        ),
       request: { ...decisive, destinationIds },
       workspaceId: workspace.id,
     })
@@ -215,6 +206,7 @@ export async function generatePostText(props: {
         {
           action: "generatePostText",
           err: toLogSafeError(error.cause ?? error),
+          ...modelFailureFacts(error.cause),
           mode: request.mode,
           reason: error.code,
           workspaceId: workspace.id,

@@ -132,6 +132,8 @@ describe("Image heavy steps", () => {
       expect.objectContaining({
         size: "1024x1536",
         aspectRatio: undefined,
+        // A billed call is never repeated by the SDK.
+        maxRetries: 0,
         providerOptions: undefined,
       }),
     )

@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { possibleErrorsOnChangingSocialPostAiStudio } from "@/lib/orpc/orpc-error-helper"
 import {
   workspaceAuthorizedMidddleware,
   workspacePermissionMiddleware,
@@ -26,11 +27,13 @@ import {
   rescheduleSocialPostRequest,
   resolveSocialPostTargetRequest,
   setSocialPostOccurrencesSkippedRequest,
+  socialPostAiStudioResponse,
   socialPostIdRequest,
   socialPostRecurrenceResource,
   socialPostResource,
   socialPostTargetIdRequest,
   unscheduleSocialPostRequest,
+  updateSocialPostAiStudioRequest,
   updateSocialPostRequest,
 } from "../schema"
 
@@ -179,7 +182,31 @@ export const socialPostsAPIs = {
     )
     .handler(async ({ context, input }) => {
       const { workspaceId: _workspaceId, ...changes } = input
-      return await socialPostOperations.update(context.workspace, changes)
+      return await socialPostOperations.update(
+        context.workspace,
+        changes,
+        memberAuthor(context.user.id),
+      )
+    }),
+
+  privateUpdateSocialPostAiStudioAPI: authorizedAPI
+    .route({
+      method: "PATCH",
+      path: `${base}/social-posts/{id}/ai-studio`,
+      summary: "Update post AI studio state",
+      tags,
+    })
+    .input(updateSocialPostAiStudioRequest.extend(inWorkspace))
+    .output(socialPostAiStudioResponse)
+    .errors(possibleErrorsOnChangingSocialPostAiStudio)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(
+      workspacePermissionMiddleware("broadcast"),
+      (input) => input.workspaceId,
+    )
+    .handler(async ({ input }) => {
+      const { workspaceId, ...rest } = input
+      return await socialPostOperations.updateAiStudio(workspaceId, rest)
     }),
 
   privateDeleteSocialPostAPI: authorizedAPI
@@ -245,7 +272,11 @@ export const socialPostsAPIs = {
     )
     .handler(async ({ context, input }) => {
       const { workspaceId: _workspaceId, ...change } = input
-      return await socialPostOperations.reschedule(context.workspace, change)
+      return await socialPostOperations.reschedule(
+        context.workspace,
+        change,
+        memberAuthor(context.user.id),
+      )
     }),
 
   privateUnscheduleSocialPostAPI: authorizedAPI

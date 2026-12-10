@@ -46,6 +46,9 @@ export const ScheduleJobData = {
   scanSocialPostFeeds: "scanSocialPostFeeds",
   pollSmtpInboxes: "pollSmtpInboxes",
   sweepConnectLinks: "sweepConnectLinks",
+  reconcileStaleAiMediaJobs: "reconcileStaleAiMediaJobs",
+  scanAiSeriesRuns: "scanAiSeriesRuns",
+  expireAiSeriesApprovals: "expireAiSeriesApprovals",
   scanAiHandoverBulkRuns: "scanAiHandoverBulkRuns",
   scanContactSyncRuns: "scanContactSyncRuns",
   reconcileMetaCatalogSyncs: "reconcileMetaCatalogSyncs",
@@ -77,6 +80,7 @@ export const ScheduleJobData = {
   unsubscribeExpiredTrials: "unsubscribeExpiredTrials",
   teardownExpiredTrial: "teardownExpiredTrial",
   purgeExpiredContactExports: "purgeExpiredContactExports",
+  requeueStuckMediaNormalize: "requeueStuckMediaNormalize",
   // WhatsApp calling.
   purgeExpiredCallRecordings: "purgeExpiredCallRecordings",
   sweepStaleWhatsappCalls: "sweepStaleWhatsappCalls",
@@ -302,6 +306,30 @@ export type ScheduleJobRefreshSocialAccountTokens = {
 /** Hands the composed-post targets that are due to the `postPublish` queue. */
 export type ScheduleJobEnqueueSocialPostTargets = {
   type: typeof ScheduleJobData.enqueueSocialPostTargets
+  data: Record<string, never>
+}
+
+/** Hourly: enqueues again the library files stuck in `processing` for over an hour (`mediaNormalize` queue). */
+export type ScheduleJobRequeueStuckMediaNormalize = {
+  type: typeof ScheduleJobData.requeueStuckMediaNormalize
+  data: Record<string, never>
+}
+
+/** Re-enqueues or fails AI media jobs whose worker died or never claimed them (`postStudio` queue). */
+export type ScheduleJobReconcileStaleAiMediaJobs = {
+  type: typeof ScheduleJobData.reconcileStaleAiMediaJobs
+  data: Record<string, never>
+}
+
+/** Claims the AI series runs due for preparation and queues one `postStudio` job for each. */
+export type ScheduleJobScanAiSeriesRuns = {
+  type: typeof ScheduleJobData.scanAiSeriesRuns
+  data: Record<string, never>
+}
+
+/** Moves AI series posts whose slot passed without approval to `expired`, in bounded batches. */
+export type ScheduleJobExpireAiSeriesApprovals = {
+  type: typeof ScheduleJobData.expireAiSeriesApprovals
   data: Record<string, never>
 }
 
@@ -596,6 +624,10 @@ export type ScheduleJobData =
   | ScheduleJobRefreshSocialAccountTokens
   | ScheduleJobEnqueueSocialPostTargets
   | ScheduleJobRecoverSocialPostTargets
+  | ScheduleJobReconcileStaleAiMediaJobs
+  | ScheduleJobRequeueStuckMediaNormalize
+  | ScheduleJobScanAiSeriesRuns
+  | ScheduleJobExpireAiSeriesApprovals
   | ScheduleJobMaterializeSocialPostRecurrences
   | ScheduleJobScanSocialPostFeeds
   | ScheduleJobPollSmtpInboxes

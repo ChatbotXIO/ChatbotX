@@ -328,6 +328,95 @@ describe("facebookPublisher video, reel and video story", () => {
     expect(body.get("title")).toBe("T")
   })
 
+  test("a video with an uploaded cover sends it as a multipart thumb", async () => {
+    mockFetch((call) =>
+      call.url.includes("cdn.example.com")
+        ? new Response(new Uint8Array([1, 2, 3]), {
+            headers: { "content-type": "image/jpeg" },
+          })
+        : respond(200, { id: "vid2" }),
+    )
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+        options: { title: "T" },
+        text: "desc",
+      }),
+    )
+    expect(result).toMatchObject({ status: "pending" })
+    const form = calls[1]?.body as unknown as FormData
+    expect(calls[1]?.url).toContain("/page1/videos")
+    expect(form).toBeInstanceOf(FormData)
+    expect(form.get("file_url")).toBe(clip.url)
+    expect(form.get("title")).toBe("T")
+    const thumb = form.get("thumb")
+    expect(thumb).toBeInstanceOf(Blob)
+    expect((thumb as File).name).toBe("cover.jpg")
+  })
+
+  test("a cover over 8 MB is refused while streaming, even without a content-length", async () => {
+    const chunk = new Uint8Array(1024 * 1024)
+    let pulled = 0
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1
+        controller.enqueue(chunk)
+      },
+    })
+    mockFetch(() => new Response(body))
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+      }),
+    )
+    expect(result).toMatchObject({
+      code: "cover_unavailable",
+      provablyNotCreated: true,
+      status: "failed",
+    })
+    expect(calls).toHaveLength(1)
+    expect(pulled).toBeLessThan(12)
+  })
+
+  test("a cover whose content-length is over 8 MB is refused without reading it", async () => {
+    mockFetch(
+      () =>
+        new Response(new Uint8Array([1]), {
+          headers: { "content-length": String(9 * 1024 * 1024) },
+        }),
+    )
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+      }),
+    )
+    expect(result).toMatchObject({ code: "cover_unavailable" })
+    expect(calls).toHaveLength(1)
+  })
+
+  test("a cover that cannot be downloaded fails before anything is sent", async () => {
+    mockFetch(() => new Response("gone", { status: 404 }))
+    const result = await facebookPublisher.publish(
+      request({
+        contentType: "video",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [clip],
+      }),
+    )
+    expect(result).toMatchObject({
+      code: "cover_unavailable",
+      provablyNotCreated: true,
+      status: "failed",
+    })
+    expect(calls).toHaveLength(1)
+  })
+
   test("a reel starts a session, hands over the hosted file and returns the video id", async () => {
     mockFetch((call) =>
       call.url.includes("rupload.facebook.com")

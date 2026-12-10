@@ -1803,6 +1803,21 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ecommerce/settings",
   },
   {
+    "method": "GET",
+    "operationId": "elevenlabs.get",
+    "path": "/v1/integrations/elevenlabs/settings",
+  },
+  {
+    "method": "GET",
+    "operationId": "elevenlabs.listVoices",
+    "path": "/v1/integrations/elevenlabs/voices",
+  },
+  {
+    "method": "PUT",
+    "operationId": "elevenlabs.update",
+    "path": "/v1/integrations/elevenlabs/settings",
+  },
+  {
     "method": "POST",
     "operationId": "emailTopics.create",
     "path": "/v1/email-topics",
@@ -2676,6 +2691,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "mediaLibrary.renameFolder",
     "path": "/v1/media-library/folders/{folderId}",
+  },
+  {
+    "method": "POST",
+    "operationId": "mediaLibrary.retryProcessing",
+    "path": "/v1/media-library/files/{fileId}/retry-processing",
   },
   {
     "method": "PUT",
@@ -4108,6 +4128,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/schemas/flow-spec",
   },
   {
+    "method": "GET",
+    "operationId": "seedance.get",
+    "path": "/v1/integrations/seedance/settings",
+  },
+  {
+    "method": "PUT",
+    "operationId": "seedance.update",
+    "path": "/v1/integrations/seedance/settings",
+  },
+  {
     "method": "POST",
     "operationId": "sequences.create",
     "path": "/v1/sequences",
@@ -4263,6 +4293,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/posts",
   },
   {
+    "method": "POST",
+    "operationId": "socialPosts.createAiSeries",
+    "path": "/v1/posts/ai/series",
+  },
+  {
     "method": "DELETE",
     "operationId": "socialPosts.delete",
     "path": "/v1/posts/{id}",
@@ -4271,6 +4306,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "socialPosts.duplicate",
     "path": "/v1/posts/{id}/duplicate",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "socialPosts.endAiSeries",
+    "path": "/v1/posts/ai/series/{id}",
   },
   {
     "method": "DELETE",
@@ -4284,6 +4324,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "socialPosts.getAiSeries",
+    "path": "/v1/posts/ai/series/{id}",
+  },
+  {
+    "method": "GET",
     "operationId": "socialPosts.getMetrics",
     "path": "/v1/posts/{id}/metrics",
   },
@@ -4294,8 +4339,28 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "socialPosts.listAiSeries",
+    "path": "/v1/posts/ai/series",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.listAiSeriesRuns",
+    "path": "/v1/posts/ai/series/{id}/runs",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.listAwaitingApprovalSocialPosts",
+    "path": "/v1/posts/ai/waiting",
+  },
+  {
+    "method": "GET",
     "operationId": "socialPosts.listOccurrences",
     "path": "/v1/posts/{id}/recurrence/occurrences",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.pauseAiSeries",
+    "path": "/v1/posts/ai/series/{id}/pause",
   },
   {
     "method": "POST",
@@ -4334,6 +4399,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "socialPosts.resumeAiSeries",
+    "path": "/v1/posts/ai/series/{id}/resume",
+  },
+  {
+    "method": "POST",
     "operationId": "socialPosts.resumeRecurrence",
     "path": "/v1/posts/{id}/recurrence/resume",
   },
@@ -4363,14 +4433,164 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/posts/{id}",
   },
   {
+    "method": "PATCH",
+    "operationId": "socialPosts.updateAiSeries",
+    "path": "/v1/posts/ai/series/{id}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "socialPosts.updateAiStudio",
+    "path": "/v1/posts/{id}/ai-studio",
+  },
+  {
     "method": "POST",
     "operationId": "socialPosts.validate",
     "path": "/v1/posts/validate",
   },
   {
     "method": "POST",
+    "operationId": "socialPostsAi.autoDraft",
+    "path": "/v1/posts/ai/auto-draft",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.cancelMedia",
+    "path": "/v1/posts/ai/media/{id}/cancel",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.createDraftPost",
+    "path": "/v1/posts/ai/draft-post",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.createMedia",
+    "path": "/v1/posts/ai/media",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.createPlan",
+    "path": "/v1/posts/ai/plans",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "socialPostsAi.deleteOccasion",
+    "path": "/v1/posts/ai/occasions/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.draftFromIdea",
+    "path": "/v1/posts/ai/draft",
+  },
+  {
+    "method": "POST",
     "operationId": "socialPostsAi.generate",
     "path": "/v1/posts/ai/generate",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.getAiChoices",
+    "path": "/v1/posts/ai/choices",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.getMedia",
+    "path": "/v1/posts/ai/media/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.getPageProfile",
+    "path": "/v1/posts/ai/page-profile",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.getPlan",
+    "path": "/v1/posts/ai/plans/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.getStatus",
+    "path": "/v1/posts/ai/status",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.listOccasions",
+    "path": "/v1/posts/ai/occasions",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.listPlans",
+    "path": "/v1/posts/ai/plans",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.rebuildPageProfile",
+    "path": "/v1/posts/ai/page-profile/rebuild",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.replacePlanItem",
+    "path": "/v1/posts/ai/plans/{id}/items/{itemId}/replace",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.restorePlanItem",
+    "path": "/v1/posts/ai/plans/{id}/items/{itemId}/restore",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.reviewDraft",
+    "path": "/v1/posts/ai/review",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.saveOccasion",
+    "path": "/v1/posts/ai/occasions",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.skipPlanItem",
+    "path": "/v1/posts/ai/plans/{id}/items/{itemId}/skip",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.startPlanDrafts",
+    "path": "/v1/posts/ai/plans/{id}/drafts",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.suggestCarousel",
+    "path": "/v1/posts/ai/carousel",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.suggestIdeas",
+    "path": "/v1/posts/ai/ideas",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.suggestOpenings",
+    "path": "/v1/posts/ai/openings",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPostsAi.suggestTimes",
+    "path": "/v1/posts/ai/time-suggestions",
+  },
+  {
+    "method": "PUT",
+    "operationId": "socialPostsAi.updateAiChoices",
+    "path": "/v1/posts/ai/choices",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "socialPostsAi.updatePageProfile",
+    "path": "/v1/posts/ai/page-profile",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.writeVideoPrompt",
+    "path": "/v1/posts/ai/video-prompt",
   },
   {
     "method": "POST",

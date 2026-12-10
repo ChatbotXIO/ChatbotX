@@ -1,3 +1,4 @@
+import type { SocialPostAiStudio } from "@chatbotx.io/utils/post-ai-studio"
 import { and, eq, sql } from "../../client"
 import type { SocialProvider } from "../../partials/social-account"
 import type {
@@ -26,6 +27,8 @@ export const EDITABLE_POST_STATUSES: readonly SocialPostStatus[] = [
 ]
 
 export type SocialPostInsert = {
+  /** What the Posts AI screens keep about the draft; left out, none. */
+  aiStudio?: SocialPostAiStudio
   createdById: string | null
   createdVia: SocialPostCreatedVia
   id: string
@@ -75,6 +78,8 @@ export type SocialMediaInsert = {
 }
 
 export type SocialPostListFilters = {
+  /** `guided`: only drafts the guided AI flow left half-made. */
+  aiStudio?: "guided"
   /** Only posts in this group (see `socialPostBuckets`). */
   bucket?: SocialPostBucket
   /** Posts with a target on one of these destinations. */
@@ -95,7 +100,13 @@ export type SocialPostListCursor = { createdAt: string; id: string }
 // Column maps are built when a query runs, not when the module loads, so a test
 // that mocks the schema can still import the repositories.
 
+/**
+ * `aiStudio` (up to 64 KB) is not here: a list or calendar row never reads it.
+ * Only the single-post read and the "in progress" list select it.
+ */
 export const postColumns = () => ({
+  approvalSlotAt: socialPostModel.approvalSlotAt,
+  approvalState: socialPostModel.approvalState,
   completedAt: socialPostModel.completedAt,
   createdAt: socialPostModel.createdAt,
   createdAtText: sql<string>`${socialPostModel.createdAt}::text`,

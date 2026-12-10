@@ -438,6 +438,48 @@ export const registerSchedules = async () => {
   )
 
   await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.reconcileStaleAiMediaJobs,
+    {
+      pattern: everyMinuteAtOffset(ScheduleJobData.reconcileStaleAiMediaJobs),
+    },
+    {
+      name: ScheduleJobData.reconcileStaleAiMediaJobs,
+      data: {
+        type: ScheduleJobData.reconcileStaleAiMediaJobs,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.scanAiSeriesRuns,
+    {
+      pattern: everyMinuteAtOffset(ScheduleJobData.scanAiSeriesRuns),
+    },
+    {
+      name: ScheduleJobData.scanAiSeriesRuns,
+      data: {
+        type: ScheduleJobData.scanAiSeriesRuns,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.expireAiSeriesApprovals,
+    {
+      pattern: everyMinuteAtOffset(ScheduleJobData.expireAiSeriesApprovals),
+    },
+    {
+      name: ScheduleJobData.expireAiSeriesApprovals,
+      data: {
+        type: ScheduleJobData.expireAiSeriesApprovals,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.materializeSocialPostRecurrences,
     {
       pattern: everyMinuteAtOffset(
@@ -546,6 +588,20 @@ export const registerSchedules = async () => {
       name: ScheduleJobData.reconcileMetaCatalogSyncs,
       data: {
         type: ScheduleJobData.reconcileMetaCatalogSyncs,
+        data: {},
+      },
+    },
+  )
+
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.requeueStuckMediaNormalize,
+    {
+      pattern: "0 * * * *",
+    },
+    {
+      name: ScheduleJobData.requeueStuckMediaNormalize,
+      data: {
+        type: ScheduleJobData.requeueStuckMediaNormalize,
         data: {},
       },
     },

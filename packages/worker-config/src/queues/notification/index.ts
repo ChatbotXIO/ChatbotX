@@ -14,6 +14,8 @@ export const NotificationJobAction = {
   notifyNewOrder: "notifyNewOrder",
   notifyPostFailed: "notifyPostFailed",
   notifyPostNeedsReview: "notifyPostNeedsReview",
+  notifyPostAwaitingApproval: "notifyPostAwaitingApproval",
+  notifyPostApprovalReminder: "notifyPostApprovalReminder",
   notifyPublishConnection: "notifyPublishConnection",
 } as const
 
@@ -93,6 +95,32 @@ export type NotificationJobPost =
   | NotificationJobNotifyPostNeedsReview
 
 /**
+ * An AI series run finished writing a post that waits for a person
+ * (`notifyPostAwaitingApproval`), and the reminder two hours before its slot
+ * (`notifyPostApprovalReminder`). Both go to the members who turned on "Post
+ * needs review" and may open the Posts page; neither is sent for a post that
+ * is no longer pending when the job runs.
+ */
+type NotificationPostApprovalData = {
+  workspaceId: string
+  socialPostId: string
+}
+
+export type NotificationJobNotifyPostAwaitingApproval = {
+  type: typeof NotificationJobAction.notifyPostAwaitingApproval
+  data: NotificationPostApprovalData
+}
+
+export type NotificationJobNotifyPostApprovalReminder = {
+  type: typeof NotificationJobAction.notifyPostApprovalReminder
+  data: NotificationPostApprovalData
+}
+
+export type NotificationJobPostApproval =
+  | NotificationJobNotifyPostAwaitingApproval
+  | NotificationJobNotifyPostApprovalReminder
+
+/**
  * A publishing connection (an inbox destination, or a TikTok login) just moved
  * into a state that stops publishing. Exactly one of `publishDestinationId` /
  * `socialAccountId` is set. `transitionKey` tells one transition from the next
@@ -120,6 +148,7 @@ export type NotificationJobData =
   | NotificationJobNotifyNewOrder
   | NotificationJobNotifyPublishConnection
   | NotificationJobPost
+  | NotificationJobPostApproval
 
 /** One push per order, however many times placement is retried. */
 export const getNewOrderNotificationJobId = (orderId: string): string =>
@@ -131,6 +160,12 @@ export const getPostNotificationJobId = (
   targetId: string,
   attempt: number,
 ): string => `social-post-${action}-${targetId}-${attempt}`
+
+/** One push of each approval kind per post: the post is prepared once, so the id never repeats. No `:` (BullMQ). */
+export const getPostApprovalNotificationJobId = (
+  action: NotificationJobPostApproval["type"],
+  socialPostId: string,
+): string => `social-post-${action}-${socialPostId}`
 
 /** One push per connection, alert and transition, however many times the failure is recorded. */
 export const getPublishConnectionNotificationJobId = (input: {

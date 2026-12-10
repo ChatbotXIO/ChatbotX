@@ -1,5 +1,8 @@
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
-import type { SocialPostRecurrenceOutcome } from "@chatbotx.io/database/partials"
+import {
+  type SocialPostRecurrenceOutcome,
+  socialPostRecurrenceOutcomes,
+} from "@chatbotx.io/database/partials"
 import {
   type DueSocialPostRecurrence,
   socialPostRecurrenceRepository as repository,
@@ -25,6 +28,8 @@ import {
   notFoundException,
   validationException,
 } from "../errors"
+import { aiSeriesTemplateException } from "./ai-series-template"
+import { assertApprovalAllowsPublishing } from "./approval-transitions"
 import { cloneSocialPostInTx } from "./clone"
 import { toRecurrenceDto } from "./recurrence-dto"
 import { socialPostScheduleService } from "./schedule.service"
@@ -94,6 +99,14 @@ const normaliseRule = (input: RecurrenceRule): RecurrenceRule => {
 const notRecurrable = (message: string) =>
   conflictException(message, SOCIAL_POST_NOT_RECURRABLE_CODE)
 
+/**
+ * Everything below manages copy series. An AI series shares the table (and its
+ * template post), but its rows are none of this service's business: they are
+ * read and changed by `aiSeriesService` only.
+ */
+const copySeriesOnly = <Row extends { mode: string }>(row: Row | null) =>
+  row?.mode === "copy" ? row : null
+
 /** Cursor of the occurrences list: `<occurrenceAt ISO>|<id>`. */
 const encodeCursor = (row: { id: string; occurrenceAt: Date }) => ({
   id: row.id,
@@ -118,7 +131,7 @@ class SocialPostRecurrenceService extends BaseService {
     if (!post) {
       throw notFoundException("Post not found")
     }
-    const recurrence = await repository.lockByPost(key, tx)
+    const recurrence = copySeriesOnly(await repository.lockByPost(key, tx))
     if (!recurrence) {
       throw notFoundException("This post does not repeat")
     }
@@ -148,7 +161,13 @@ class SocialPostRecurrenceService extends BaseService {
         "Only a draft can repeat: a recurring post is a template that is never published itself",
       )
     }
+    // A copy of every run would be an ordinary draft the series schedules itself.
+    assertApprovalAllowsPublishing(post)
     const existing = await repository.findByPost(input, tx)
+    // Ended or not: the template of an AI series stays its template for good.
+    if (existing && existing.mode !== "copy") {
+      throw aiSeriesTemplateException()
+    }
     if (!existing) {
       const row = await socialPostRepository.findForWorkspace(
         { id: input.socialPostId, workspaceId: input.workspaceId },
@@ -209,6 +228,9 @@ class SocialPostRecurrenceService extends BaseService {
   /** A template is never published or scheduled itself: its copies are. */
   async assertNotTemplate(input: SeriesKey): Promise<void> {
     const row = await repository.findByPost(input)
+    if (row && row.mode !== "copy") {
+      throw aiSeriesTemplateException()
+    }
     if (row && !row.endedAt) {
       throw conflictException(
         "A repeating post is a template: end its series before publishing or scheduling it",
@@ -218,7 +240,7 @@ class SocialPostRecurrenceService extends BaseService {
   }
 
   async get(input: SeriesKey): Promise<SocialPostRecurrenceDto> {
-    const row = await repository.findByPost(input)
+    const row = copySeriesOnly(await repository.findByPost(input))
     const dto = toRecurrenceDto(row)
     if (!dto) {
       throw notFoundException("This post does not repeat")
@@ -384,7 +406,7 @@ class SocialPostRecurrenceService extends BaseService {
       limit?: number
     },
   ): Promise<SocialPostOccurrencePage> {
-    const recurrence = await repository.findByPost(input)
+    const recurrence = copySeriesOnly(await repository.findByPost(input))
     if (!recurrence) {
       throw notFoundException("This post does not repeat")
     }
@@ -418,7 +440,7 @@ class SocialPostRecurrenceService extends BaseService {
       id: row.id,
       localSlot: row.localSlot,
       occurrenceAt: row.occurrenceAt,
-      outcome: row.outcome,
+      outcome: socialPostRecurrenceOutcomes.parse(row.outcome),
       postStatus: row.socialPostId
         ? ((statuses.get(row.socialPostId) ??
             null) as SocialPostOccurrenceDto["postStatus"])

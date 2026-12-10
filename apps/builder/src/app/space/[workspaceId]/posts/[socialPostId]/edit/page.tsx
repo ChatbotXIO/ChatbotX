@@ -1,5 +1,6 @@
 import { getIdFromParams, isNumericId } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
+import { getTranslations } from "next-intl/server"
 import { ComposerView } from "@/features/social-posts/components/composer-view"
 import { resolvePostsPageContext } from "@/features/social-posts/lib/posts-page-context"
 
@@ -13,13 +14,19 @@ export default async function EditPostPage(props: {
     return notFound()
   }
 
-  const { readOnly } = await resolvePostsPageContext(workspaceId)
+  const [{ readOnly }, t] = await Promise.all([
+    resolvePostsPageContext(workspaceId),
+    getTranslations(),
+  ])
 
   return (
-    <ComposerView
-      readOnly={readOnly}
-      socialPostId={socialPostId}
-      workspaceId={workspaceId}
-    />
+    <div className="space-y-4">
+      <h1 className="font-semibold text-lg">{t("posts.edit.title")}</h1>
+      <ComposerView
+        readOnly={readOnly}
+        socialPostId={socialPostId}
+        workspaceId={workspaceId}
+      />
+    </div>
   )
 }

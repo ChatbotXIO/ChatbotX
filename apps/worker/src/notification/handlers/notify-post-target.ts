@@ -1,9 +1,4 @@
-import {
-  hasWorkspacePermission,
-  socialPostService,
-  workspaceMemberService,
-  workspaceService,
-} from "@chatbotx.io/business"
+import { socialPostService, workspaceService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { WorkspaceMemberNotificationTypes } from "@chatbotx.io/database/partials"
 import {
@@ -12,6 +7,10 @@ import {
 } from "@chatbotx.io/worker-config"
 import { deliverPushToUsers } from "../lib/deliver-push"
 import { getExpoClient } from "../lib/expo"
+import {
+  resolvePostRecipientUserIds,
+  truncatePostPushBody,
+} from "../lib/post-push"
 import { t } from "../lib/strings"
 
 /** The member setting and the target status each post push is about. */
@@ -32,29 +31,6 @@ const POST_PUSH = {
   }
 >
 
-const MAX_BODY_LENGTH = 140
-
-/**
- * The members who turned the push on AND may open the Posts page (`broadcast`;
- * super admins have every permission). A row stored before the setting existed
- * has no key for it, which counts as off.
- */
-const resolvePostRecipientUserIds = async (
-  workspaceId: string,
-  setting: keyof WorkspaceMemberNotificationTypes,
-): Promise<string[]> => {
-  const members = await workspaceMemberService.listByWorkspaceId({
-    workspaceId,
-  })
-  return members
-    .filter(
-      (member) =>
-        member.notificationTypes?.[setting] === true &&
-        hasWorkspacePermission(member.permissions ?? {}, "broadcast"),
-    )
-    .map((member) => member.userId)
-}
-
 /** A post deleted before its push went out has nothing to announce. */
 const findPost = async (input: { id: string; workspaceId: string }) => {
   try {
@@ -66,11 +42,6 @@ const findPost = async (input: { id: string; workspaceId: string }) => {
     throw error
   }
 }
-
-const truncate = (text: string): string =>
-  text.length > MAX_BODY_LENGTH
-    ? `${text.slice(0, MAX_BODY_LENGTH - 1)}…`
-    : text
 
 /**
  * Pushes "Post failed to publish" / "A post needs your review" to the members
@@ -105,7 +76,7 @@ export const notifyPostTarget = async (
           job.type === NotificationJobAction.notifyPostFailed
             ? strings.postFailed
             : strings.postNeedsReview,
-        body: truncate(
+        body: truncatePostPushBody(
           [target.destination.name, target.errorMessage]
             .filter(Boolean)
             .join(" · "),

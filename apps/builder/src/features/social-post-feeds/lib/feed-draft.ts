@@ -20,8 +20,6 @@ export type Feed = z.infer<typeof postFeedResource>
 /** The form's state: one field per setting, text where an input needs text. */
 export type FeedDraft = {
   aiInstructions: string
-  aiIntegrationId: string | null
-  aiModel: string | null
   aiWrite: boolean
   categoriesAny: string[]
   dailyCap: number
@@ -49,8 +47,6 @@ export type FeedDraft = {
 
 export const EMPTY_FEED_DRAFT: FeedDraft = {
   aiInstructions: "",
-  aiIntegrationId: null,
-  aiModel: null,
   aiWrite: false,
   categoriesAny: [],
   dailyCap: FEED_DEFAULT_DAILY_CAP,
@@ -79,8 +75,6 @@ export const draftOfFeed = (feed: Feed | null): FeedDraft =>
   feed
     ? {
         aiInstructions: feed.aiInstructions ?? "",
-        aiIntegrationId: feed.aiIntegrationId,
-        aiModel: feed.aiModel,
         aiWrite: feed.aiWrite,
         categoriesAny: feed.filters?.categoriesAny ?? [],
         dailyCap: feed.dailyCap,

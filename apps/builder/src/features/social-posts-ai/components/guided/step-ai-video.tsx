@@ -1,0 +1,541 @@
+"use client"
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@chatbotx.io/ui/components/ui/alert-dialog"
+import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
+import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
+import { Switch } from "@chatbotx.io/ui/components/ui/switch"
+import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
+import { cn } from "@chatbotx.io/ui/lib/utils"
+import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { useId, useState } from "react"
+import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
+import {
+  type ComposerMedia,
+  fromLibraryFile,
+} from "@/features/social-posts/lib/composer-state"
+import type { AiVideoPrompt } from "../../hooks/use-ai-video-prompt"
+import {
+  type MediaCreation,
+  READ_FAILED_CODE,
+} from "../../hooks/use-media-creation"
+import { seedanceIntegrationPath } from "../../lib/integrations-path"
+import type { MediaCreationRequest } from "../../lib/media-job-memory"
+import type { getStatusResource } from "../../schema"
+import { AiChip } from "../ai-chip"
+import { AiFailureAlert } from "../ai-failure-alert"
+import { MediaJobProgress } from "../media-job-progress"
+import { NeedsInputNote } from "../needs-input-note"
+import { GroupLabel } from "./guided-screen"
+import { RenderFooter } from "./render-footer"
+
+/** What `getStatus` says about AI video: the connected model and what it allows. */
+export type AiVideoStatus = ReturnType<
+  typeof getStatusResource.parse
+>["ai"]["aiVideo"]
+
+/** The words for why AI video cannot be made now, by the status's `reasonCode` (the model is unknown when there is none). */
+const unavailableKey = {
+  model: "socialPostsAi.aiVideo.unavailableModel",
+  notConnected: "socialPostsAi.aiVideo.unavailableModel",
+  off: "socialPostsAi.aiVideo.off",
+  unavailable: "socialPostsAi.aiVideo.unavailable",
+} as const
+
+const DEFAULT_SECONDS = 5
+const DEFAULT_RATIO = "9:16"
+
+const Chip = ({
+  children,
+  onClick,
+  selected,
+}: {
+  children: React.ReactNode
+  onClick: () => void
+  selected: boolean
+}) => (
+  <button
+    aria-pressed={selected}
+    className={cn(
+      "min-h-11 cursor-pointer rounded-full border px-3.5 font-semibold text-[15px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      selected ? "border-primary bg-primary/10 text-primary" : "bg-card",
+    )}
+    onClick={onClick}
+    type="button"
+  >
+    {children}
+  </button>
+)
+
+/**
+ * The AI-filmed video of step 3 (Seedance, charged to the seller's own
+ * account). The shot description is written by the AI and edited by the seller;
+ * the start picture, the lengths and the frames come from `getStatus`, never
+ * from this file. Nothing is sent until the seller agrees in the confirmation:
+ * only that agreement calls `onCreate`, which carries `confirmedCost: true`.
+ * A failure says whether a charge may have happened, and trying again asks for
+ * the agreement again, because filming again is charged again.
+ */
+export const StepAiVideo = ({
+  aiVideo,
+  creation,
+  onCreate,
+  otherBusy,
+  postText,
+  prompt,
+  startCandidates,
+  workspaceId,
+}: {
+  aiVideo: AiVideoStatus
+  creation: MediaCreation
+  onCreate: (
+    request: Extract<MediaCreationRequest, { kind: "aiVideo" }>,
+  ) => void
+  /** Another paid image or video is being made: one at a time, so this waits. */
+  otherBusy: boolean
+  postText: string
+  /** The shot description, owned by the flow. */
+  prompt: AiVideoPrompt
+  /** The post's pictures, then the product's: a library file is sent by id, a picture known only by address by that address. */
+  startCandidates: readonly ComposerMedia[]
+  workspaceId: string
+}) => {
+  const t = useTranslations()
+  const [confirming, setConfirming] = useState(false)
+  const durationLabelId = useId()
+  // Until the seller chooses, the first picture of the post that can start a video.
+  const [picked, setPicked] = useState<ComposerMedia | null | undefined>()
+  const [pickedSeconds, setPickedSeconds] = useState<number | null>(null)
+  const [pickedRatio, setPickedRatio] = useState<string | null>(null)
+  // A video starts from ONE picture or follows reference images, never both.
+  const [referenceMode, setReferenceMode] = useState(false)
+  const [pickedReferences, setPickedReferences] = useState<
+    ComposerMedia[] | undefined
+  >()
+  const modeLabelId = useId()
+  const [pickedResolution, setPickedResolution] = useState<string | null>(null)
+  const [pickedWatermark, setPickedWatermark] = useState<boolean | null>(null)
+  const resolutionLabelId = useId()
+  const { model } = aiVideo
+  const ready = aiVideo.connected && aiVideo.canMake && model !== null
+  const chosenStart =
+    picked === undefined
+      ? (startCandidates.find((file) => file.kind === "image") ?? null)
+      : picked
+  const start = referenceMode ? null : chosenStart
+  const hasStart = start !== null
+
+  const progress = (
+    <MediaJobProgress
+      creation={creation}
+      kind="aiVideo"
+      // Reading the job again is free; only a new film is paid, and asks first.
+      onRetry={
+        creation.errorCode === READ_FAILED_CODE
+          ? creation.reread
+          : () => setConfirming(true)
+      }
+      workspaceId={workspaceId}
+    />
+  )
+  // A running job stays visible, and can be stopped, whatever the status says now.
+  if (!aiVideo.connected) {
+    return (
+      <>
+        <NeedsInputNote
+          trailing={
+            <Link
+              className={buttonVariants({
+                size: "sm",
+                variant: "outline",
+              })}
+              href={seedanceIntegrationPath(workspaceId)}
+            >
+              {t("socialPostsAi.aiVideo.connectLink")}
+            </Link>
+          }
+        >
+          {t("socialPostsAi.aiVideo.connect")}
+        </NeedsInputNote>
+        {progress}
+      </>
+    )
+  }
+  if (!(ready && model)) {
+    return (
+      <>
+        <NeedsInputNote
+          trailing={
+            <Link
+              className={buttonVariants({
+                size: "sm",
+                variant: "outline",
+              })}
+              href={seedanceIntegrationPath(workspaceId)}
+            >
+              {t("socialPostsAi.aiVideo.changeAi")}
+            </Link>
+          }
+        >
+          {t(
+            unavailableKey[
+              model ? (aiVideo.reasonCode ?? "unavailable") : "model"
+            ],
+          )}
+        </NeedsInputNote>
+        {progress}
+      </>
+    )
+  }
+
+  const choices = model.secondsChoices
+  const defaultSeconds = choices.includes(DEFAULT_SECONDS)
+    ? DEFAULT_SECONDS
+    : (choices[0] ?? model.minSeconds)
+  const seconds =
+    pickedSeconds !== null && choices.includes(pickedSeconds)
+      ? pickedSeconds
+      : defaultSeconds
+  const fallbackRatio = model.ratios.includes(DEFAULT_RATIO)
+    ? DEFAULT_RATIO
+    : (model.ratios[0] ?? DEFAULT_RATIO)
+  const ratio =
+    pickedRatio !== null && model.ratios.includes(pickedRatio)
+      ? pickedRatio
+      : fallbackRatio
+  // Prefilled from the server's defaults; a choice the model does not offer falls back to them.
+  const resolution =
+    model.resolutions.find((choice) => choice === pickedResolution) ??
+    model.defaultResolution
+  const watermark = pickedWatermark ?? model.defaultWatermark
+  // Until the seller chooses, the post's and the product's pictures, as many as the model takes.
+  const references = (
+    pickedReferences ?? startCandidates.filter((file) => file.kind === "image")
+  ).slice(0, model.maxReferenceImages)
+  const busy = creation.isRunning
+  const text = prompt.prompt.trim()
+  const disabled =
+    busy ||
+    otherBusy ||
+    prompt.isPending ||
+    text === "" ||
+    (referenceMode && references.length === 0)
+  const duration = t("socialPostsAi.aiVideo.seconds", { count: seconds })
+  const agree = () => {
+    setConfirming(false)
+    onCreate({
+      aspect: ratio,
+      audio: model.audio,
+      confirmedCost: true,
+      kind: "aiVideo",
+      prompt: text,
+      resolution,
+      seconds,
+      startMediaFileId: start?.id ?? null,
+      watermark,
+      ...(start && !start.id ? { startImageUrl: start.url } : {}),
+      ...(referenceMode && references.length > 0
+        ? {
+            referenceImageUrls: references.flatMap((file) =>
+              file.id ? [] : [file.url],
+            ),
+            referenceMediaFileIds: references.flatMap((file) =>
+              file.id ? [file.id] : [],
+            ),
+          }
+        : {}),
+    })
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex min-h-11 items-center justify-between gap-3 text-[13px]">
+        <span className="text-muted-foreground">
+          {t("socialPostsAi.aiVideo.using")}{" "}
+          <b className="text-foreground">{model.id}</b>
+        </span>
+        <Link
+          className="font-semibold text-primary"
+          href={seedanceIntegrationPath(workspaceId)}
+        >
+          {t("socialPostsAi.aiVideo.changeAi")}
+        </Link>
+      </div>
+      <GroupLabel>{t("socialPostsAi.aiVideo.promptLabel")}</GroupLabel>
+      {prompt.error ? (
+        <AiFailureAlert
+          error={prompt.error}
+          onRetry={() =>
+            prompt.ask({ hasStartImage: hasStart, text: postText })
+          }
+          workspaceId={workspaceId}
+        />
+      ) : null}
+      {prompt.prompt === "" && !prompt.isPending && !prompt.error ? (
+        // Writing it is a paid call: only the seller's press asks.
+        <AiChip
+          disabled={postText.trim() === ""}
+          icon
+          onClick={() =>
+            prompt.ask({ hasStartImage: hasStart, text: postText })
+          }
+        >
+          {t("socialPostsAi.aiVideo.writePrompt")}
+        </AiChip>
+      ) : null}
+      {prompt.isPending ? (
+        <div aria-busy className="space-y-2">
+          <p className="font-semibold text-[13px]" role="status">
+            {t("socialPostsAi.aiVideo.promptWriting")}
+          </p>
+          <Skeleton className="h-24 rounded-xl" />
+        </div>
+      ) : (
+        <Textarea
+          aria-label={t("socialPostsAi.aiVideo.promptAria")}
+          className="min-h-24 rounded-xl bg-card text-[15px] leading-normal"
+          disabled={busy}
+          onChange={(event) => prompt.edit(event.target.value)}
+          value={prompt.prompt}
+        />
+      )}
+      <GroupLabel id={modeLabelId}>
+        {t("socialPostsAi.aiVideo.frameModeLabel")}
+      </GroupLabel>
+      <fieldset
+        aria-labelledby={modeLabelId}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <Chip onClick={() => setReferenceMode(false)} selected={!referenceMode}>
+          {t("socialPostsAi.aiVideo.modeStart")}
+        </Chip>
+        <Chip onClick={() => setReferenceMode(true)} selected={referenceMode}>
+          {t("socialPostsAi.aiVideo.modeReference")}
+        </Chip>
+      </fieldset>
+      {referenceMode ? (
+        <div className="space-y-2 rounded-xl border bg-card px-3.5 py-3">
+          <p className="text-[13px] text-muted-foreground">
+            {t("socialPostsAi.aiVideo.referenceHint")}
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {references.map((file) => (
+              <li className="relative" key={file.id ?? file.url}>
+                {/* biome-ignore lint/performance/noImgElement: a seller's own file at an arbitrary address */}
+                <img
+                  alt=""
+                  className="h-16 w-12 rounded-lg object-cover"
+                  height={64}
+                  src={file.url}
+                  width={48}
+                />
+                <Button
+                  aria-label={t("socialPostsAi.aiVideo.referenceRemove")}
+                  className="absolute -top-2 -right-2 size-6 rounded-full p-0"
+                  disabled={busy}
+                  onClick={() =>
+                    setPickedReferences(
+                      references.filter((other) => other !== file),
+                    )
+                  }
+                  type="button"
+                  variant="secondary"
+                >
+                  ×
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[13px] text-muted-foreground">
+              {t("socialPostsAi.aiVideo.referenceCount", {
+                count: references.length,
+                max: model.maxReferenceImages,
+              })}
+            </span>
+            {references.length < model.maxReferenceImages ? (
+              <MediaLibraryTrigger
+                fileType="image"
+                onSelect={(file) =>
+                  setPickedReferences([...references, fromLibraryFile(file)])
+                }
+                workspaceId={workspaceId}
+              >
+                <Button
+                  className="h-auto min-h-11 p-0 font-semibold text-[13px]"
+                  disabled={busy}
+                  type="button"
+                  variant="link"
+                >
+                  {t("socialPostsAi.aiVideo.referenceAdd")}
+                </Button>
+              </MediaLibraryTrigger>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-3 rounded-xl border bg-card px-3.5 py-3">
+          {start ? (
+            // biome-ignore lint/performance/noImgElement: a seller's own file at an arbitrary address
+            <img
+              alt=""
+              className="h-16 w-12 shrink-0 rounded-lg object-cover"
+              height={64}
+              src={start.url}
+              width={48}
+            />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-[15px] leading-snug">
+              {start
+                ? t("socialPostsAi.aiVideo.startTitle")
+                : t("socialPostsAi.aiVideo.startNone")}
+            </p>
+            <p className="text-[13px] text-muted-foreground">
+              {start
+                ? t("socialPostsAi.aiVideo.startHint")
+                : t("socialPostsAi.aiVideo.startNoneHint")}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col items-end">
+            <MediaLibraryTrigger
+              fileType="image"
+              onSelect={(file) => setPicked(fromLibraryFile(file))}
+              workspaceId={workspaceId}
+            >
+              <Button
+                className="h-auto min-h-11 p-0 font-semibold text-[13px]"
+                disabled={busy}
+                type="button"
+                variant="link"
+              >
+                {start
+                  ? t("socialPostsAi.aiVideo.startChange")
+                  : t("socialPostsAi.aiVideo.startChoose")}
+              </Button>
+            </MediaLibraryTrigger>
+            {start ? (
+              <Button
+                className="h-auto min-h-11 p-0 font-semibold text-[13px] text-muted-foreground"
+                disabled={busy}
+                onClick={() => setPicked(null)}
+                type="button"
+                variant="link"
+              >
+                {t("socialPostsAi.aiVideo.startRemove")}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      )}
+      <GroupLabel id={durationLabelId}>
+        {t("socialPostsAi.aiVideo.durationLabel")}
+      </GroupLabel>
+      <fieldset
+        aria-labelledby={durationLabelId}
+        className="flex flex-wrap items-center gap-2"
+      >
+        {choices.map((choice) => (
+          <Chip
+            key={choice}
+            onClick={() => setPickedSeconds(choice)}
+            selected={choice === seconds}
+          >
+            {t("socialPostsAi.aiVideo.seconds", { count: choice })}
+          </Chip>
+        ))}
+        {start ? (
+          <span className="text-[13px] text-muted-foreground">
+            {t("socialPostsAi.aiVideo.frameFollows")}
+          </span>
+        ) : null}
+      </fieldset>
+      {start ? null : (
+        <fieldset
+          aria-label={t("socialPostsAi.aiVideo.ratioLabel")}
+          className="flex flex-wrap items-center gap-2"
+        >
+          {model.ratios.map((choice) => (
+            <Chip
+              key={choice}
+              onClick={() => setPickedRatio(choice)}
+              selected={choice === ratio}
+            >
+              {choice}
+            </Chip>
+          ))}
+        </fieldset>
+      )}
+      <GroupLabel id={resolutionLabelId}>
+        {t("socialPostsAi.aiVideo.resolutionLabel")}
+      </GroupLabel>
+      <fieldset
+        aria-labelledby={resolutionLabelId}
+        className="flex flex-wrap items-center gap-2"
+      >
+        {model.resolutions.map((choice) => (
+          <Chip
+            key={choice}
+            onClick={() => setPickedResolution(choice)}
+            selected={choice === resolution}
+          >
+            {choice}
+          </Chip>
+        ))}
+      </fieldset>
+      <p className="text-[13px] text-muted-foreground">
+        {t("socialPostsAi.aiVideo.resolutionHint")}
+      </p>
+      <div className="flex min-h-11 items-center justify-between gap-3 text-[15px]">
+        {t("socialPostsAi.aiVideo.watermarkLabel")}
+        <Switch
+          aria-label={t("socialPostsAi.aiVideo.watermarkLabel")}
+          checked={watermark}
+          disabled={busy}
+          onCheckedChange={setPickedWatermark}
+        />
+      </div>
+      <NeedsInputNote>
+        {model.audio
+          ? t("socialPostsAi.aiVideo.costNoteSound")
+          : t("socialPostsAi.aiVideo.costNote")}
+      </NeedsInputNote>
+      {progress}
+      <RenderFooter
+        busy={busy}
+        disabled={disabled}
+        label={t("socialPostsAi.aiVideo.create", { duration })}
+        onClick={() => setConfirming(true)}
+        otherBusy={otherBusy}
+      />
+      <AlertDialog onOpenChange={setConfirming} open={confirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("socialPostsAi.aiVideo.confirmTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("socialPostsAi.aiVideo.confirmBody")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {t("socialPostsAi.aiVideo.confirmKeep")}
+            </AlertDialogCancel>
+            <Button disabled={disabled} onClick={agree} type="button">
+              {t("socialPostsAi.aiVideo.confirmGo")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
+}

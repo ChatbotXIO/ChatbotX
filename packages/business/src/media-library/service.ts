@@ -10,16 +10,24 @@ import type {
 } from "@chatbotx.io/database/types"
 import { uploader } from "@chatbotx.io/filesystem"
 import { createId } from "@chatbotx.io/utils"
+import { enqueueMediaNormalize } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import {
   ChatbotXException,
+  conflictException,
   notFoundException,
   validationException,
 } from "../errors"
 import { fileService } from "../file/service"
 import { logger } from "../logger"
+import {
+  contentMatchesDeclaredType,
+  hasMediaSignature,
+  MEDIA_SIGNATURE_HEAD_BYTES,
+} from "../media/media-signature"
 import { resolveTenantSettings } from "../platform/settings"
 import { getPublicFileUrl } from "../utils"
+import { emitMediaLibraryFileChanged } from "./notify"
 
 type CreateFileInput = {
   workspaceId: string
@@ -28,6 +36,8 @@ type CreateFileInput = {
   path: string
   mimeType: string
   size: number
+  /** Made by an AI model; the label travels with the file (see `AiMediaJob`). */
+  aiGenerated?: boolean
 }
 
 type FolderWithFileCount = MediaLibraryFolderModel & { fileCount: number }
@@ -40,6 +50,33 @@ const READABLE_IMAGE_TYPES: ReadonlySet<string> = new Set([
   "image/webp",
   "image/gif",
 ])
+
+/** Refusal code of a retry of a file that is not `failed`. */
+export const MEDIA_NOT_RETRYABLE_CODE = "mediaNotRetryable"
+
+/** Failure reasons that are the file's own fault: another try ends the same way. */
+const PERMANENT_NORMALIZE_REASONS: ReadonlySet<string> = new Set([
+  "hdrUnsupported",
+  "noVideoStream",
+  "tooLarge",
+  "tooLong",
+  "unreadable",
+])
+
+/** The files normalization looks at: images and videos. Anything else (a PDF, audio) is `ready` at once. */
+const normalizeKindOf = (mimeType: string): "image" | "video" | null => {
+  if (mimeType.startsWith("video/")) {
+    return "video"
+  }
+  return mimeType.startsWith("image/") ? "image" : null
+}
+
+/** What a seller sees when a retry could help: not the file's own fault. */
+export const isRetryableNormalizeFailure = (reason: string | null): boolean =>
+  !(reason && PERMANENT_NORMALIZE_REASONS.has(reason))
+
+const STUCK_AFTER_MS = 60 * 60_000
+const STUCK_SWEEP_LIMIT = 100
 
 class MediaLibraryService extends BaseService {
   /**
@@ -120,23 +157,10 @@ class MediaLibraryService extends BaseService {
     folderId: string
   }): Promise<void> {
     const { workspaceId, folderId } = input
-    const files = await mediaLibraryFileRepository.listByFolder({
-      workspaceId,
-      folderId,
-    })
-
-    await db.transaction(async (tx) => {
-      for (const file of files) {
-        try {
-          await uploader.deleteObject(file.path)
-        } catch (error) {
-          logger.warn(
-            { err: error },
-            `deleteMediaLibraryFolder: S3 delete failed for ${file.path}`,
-          )
-        }
-      }
-      await mediaLibraryFileRepository.deleteByFolder(
+    // The delete returns the paths it removed, so a normalization settling
+    // meanwhile cannot leave a replacement object behind. Objects go after commit.
+    const files = await db.transaction(async (tx) => {
+      const deleted = await mediaLibraryFileRepository.deleteByFolder(
         { workspaceId, folderId },
         tx,
       )
@@ -144,10 +168,24 @@ class MediaLibraryService extends BaseService {
         { folderId, workspaceId },
         tx,
       )
+      return deleted
     })
+    for (const file of files) {
+      await this.deleteObjects(file, "deleteMediaLibraryFolder")
+    }
   }
 
-  async createFile(input: CreateFileInput): Promise<MediaLibraryFileWithUrl> {
+  /**
+   * `verifyContent` is for a file the caller uploaded to a presigned URL: the
+   * object's first bytes must be the image or video type it was declared as
+   * (the `Content-Type` and the extension are the uploader's word), else 422
+   * and the object is removed. A declared type with no known signature (a PDF)
+   * is not judged.
+   */
+  async createFile(
+    input: CreateFileInput,
+    options: { verifyContent?: boolean } = {},
+  ): Promise<MediaLibraryFileWithUrl> {
     // `path` is client-supplied and must be confirmed to live under this
     // workspace's own storage prefix before we persist it — otherwise a
     // workspace member could register another workspace's real S3 object as
@@ -160,8 +198,15 @@ class MediaLibraryService extends BaseService {
     if (!isWorkspaceScopedPath) {
       throw new ChatbotXException("Invalid file path", "invalidPath", 400)
     }
+    if (options.verifyContent) {
+      await this.assertContentMatchesType(input.path, input.mimeType)
+    }
 
+    // Only here does a file start `processing`: the worker checks it against
+    // the networks' limits and may replace the object.
+    const normalizeKind = normalizeKindOf(input.mimeType)
     const file = await mediaLibraryFileRepository.create({
+      status: normalizeKind ? "processing" : "ready",
       id: createId(),
       workspaceId: input.workspaceId,
       folderId: input.folderId ?? null,
@@ -169,13 +214,163 @@ class MediaLibraryService extends BaseService {
       path: input.path,
       mimeType: input.mimeType,
       size: input.size,
+      aiGenerated: input.aiGenerated ?? false,
     })
+
+    if (normalizeKind) {
+      await this.enqueueNormalize({
+        fileId: file.id,
+        kind: normalizeKind,
+        workspaceId: input.workspaceId,
+      })
+    }
 
     const { storageUrl } = await resolveTenantSettings({
       workspaceId: input.workspaceId,
     })
 
     return { ...file, url: getPublicFileUrl(file.path, storageUrl) }
+  }
+
+  /**
+   * Never throws: the row is already `processing`, and the hourly sweep
+   * enqueues it again when this add is lost (Redis down).
+   */
+  private async enqueueNormalize(props: {
+    fileId: string
+    kind: "image" | "video"
+    workspaceId: string
+  }): Promise<void> {
+    try {
+      await enqueueMediaNormalize(props)
+    } catch (error) {
+      logger.warn(
+        { err: error, fileId: props.fileId },
+        "media-library: could not enqueue the normalization; the hourly sweep will",
+      )
+    }
+  }
+
+  /**
+   * The worker's result for a file still `processing`: `ready` (with the new
+   * object when it re-encoded) or `failed`. One conditional update decides, so
+   * a delete, a retry or a second worker that got there first wins and this
+   * returns `false`: the caller then removes the object it just uploaded.
+   */
+  async settleNormalization(input: {
+    fileId: string
+    result: Parameters<
+      typeof mediaLibraryFileRepository.settleProcessing
+    >[0]["result"]
+    workspaceId: string
+  }): Promise<boolean> {
+    const settled = await db.transaction((tx) =>
+      mediaLibraryFileRepository.settleProcessing(
+        {
+          id: input.fileId,
+          result: input.result,
+          workspaceId: input.workspaceId,
+        },
+        tx,
+      ),
+    )
+    if (!settled) {
+      return false
+    }
+    await emitMediaLibraryFileChanged({
+      fileId: input.fileId,
+      status: settled.status,
+      workspaceId: input.workspaceId,
+    })
+    return true
+  }
+
+  /**
+   * A seller (or an agent) asks to try a failed file again. Only a `failed`
+   * file goes back to `processing`; a file already `processing` or `ready` is
+   * returned as it is, so a repeated call is harmless.
+   */
+  async retryProcessing(input: {
+    fileId: string
+    workspaceId: string
+  }): Promise<MediaLibraryFileWithUrl> {
+    const file = await this.findFile(input)
+    if (file.status === "failed") {
+      const kind = normalizeKindOf(file.mimeType)
+      if (!(kind && isRetryableNormalizeFailure(file.statusReason))) {
+        throw conflictException(
+          "This file cannot be made usable; upload another one",
+          MEDIA_NOT_RETRYABLE_CODE,
+        )
+      }
+      const reset = await mediaLibraryFileRepository.resetFailedToProcessing({
+        id: input.fileId,
+        workspaceId: input.workspaceId,
+      })
+      if (reset) {
+        await this.enqueueNormalize({ ...input, kind })
+        return await this.findFile(input)
+      }
+    }
+    return file
+  }
+
+  /**
+   * The hourly sweep: files `processing` for over an hour (a lost job, a worker
+   * that died) are enqueued again. Picking a file stamps it, so a file the
+   * worker skips (a blocked owner) goes to the back instead of filling every sweep.
+   */
+  async requeueStuckProcessing(now: Date = new Date()): Promise<number> {
+    const stuck = await mediaLibraryFileRepository.claimStuckProcessing({
+      limit: STUCK_SWEEP_LIMIT,
+      olderThan: new Date(now.getTime() - STUCK_AFTER_MS),
+    })
+    for (const file of stuck) {
+      const kind = normalizeKindOf(file.mimeType)
+      if (kind) {
+        await this.enqueueNormalize({
+          fileId: file.id,
+          kind,
+          workspaceId: file.workspaceId,
+        })
+      }
+    }
+    return stuck.length
+  }
+
+  private async assertContentMatchesType(
+    path: string,
+    mimeType: string,
+  ): Promise<void> {
+    if (!hasMediaSignature(mimeType)) {
+      return
+    }
+    const head = await uploader
+      .getObjectHead(path, MEDIA_SIGNATURE_HEAD_BYTES)
+      .catch((error: unknown) => {
+        // Nothing was uploaded to the path, or the object is empty.
+        if (
+          error instanceof Error &&
+          (error.name === "NoSuchKey" || error.name === "InvalidRange")
+        ) {
+          return null
+        }
+        throw error
+      })
+    if (head && contentMatchesDeclaredType(mimeType, head)) {
+      return
+    }
+    if (head) {
+      await uploader.deleteObject(path).catch((error: unknown) => {
+        logger.warn({ err: error, path }, "failed to drop a mismatched upload")
+      })
+    }
+    throw validationException(
+      "mimeType",
+      head
+        ? `The file's content is not ${mimeType}`
+        : "The file was not uploaded to this path, or it is empty",
+    )
   }
 
   /**
@@ -210,6 +405,30 @@ class MediaLibraryService extends BaseService {
     })
 
     return { path, uploadUrl, publicUrl }
+  }
+
+  /**
+   * The workspace's files among `ids`, each with its fetchable `url`, in ONE
+   * query. An id that is not this workspace's, or no longer exists, is left out.
+   */
+  async findFiles(input: {
+    workspaceId: string
+    ids: string[]
+  }): Promise<MediaLibraryFileWithUrl[]> {
+    if (input.ids.length === 0) {
+      return []
+    }
+    const [files, { storageUrl }] = await Promise.all([
+      mediaLibraryFileRepository.findByIds({
+        ids: input.ids,
+        workspaceId: input.workspaceId,
+      }),
+      resolveTenantSettings({ workspaceId: input.workspaceId }),
+    ])
+    return files.map((file) => ({
+      ...file,
+      url: getPublicFileUrl(file.path, storageUrl),
+    }))
   }
 
   /**
@@ -286,31 +505,37 @@ class MediaLibraryService extends BaseService {
     }
   }
 
+  /** Removes a file's object and, after a re-encode, the original it replaced. Never throws. */
+  private async deleteObjects(
+    file: { originalPath: string | null; path: string },
+    context: string,
+  ): Promise<void> {
+    for (const path of [file.path, file.originalPath]) {
+      if (!path) {
+        continue
+      }
+      try {
+        await uploader.deleteObject(path)
+      } catch (error) {
+        logger.warn({ err: error }, `${context}: S3 delete failed for ${path}`)
+      }
+    }
+  }
+
   async deleteFile(input: {
     workspaceId: string
     fileId: string
   }): Promise<void> {
-    const file = await mediaLibraryFileRepository.findById({
+    // The delete itself returns the paths it removed: a normalization that
+    // settles in between cannot leave its replacement object behind.
+    const file = await mediaLibraryFileRepository.deleteById({
       id: input.fileId,
       workspaceId: input.workspaceId,
     })
     if (!file) {
       throw notFoundException(`MediaLibraryFile ${input.fileId} not found`)
     }
-
-    try {
-      await uploader.deleteObject(file.path)
-    } catch (error) {
-      logger.warn(
-        { err: error },
-        `deleteMediaLibraryFile: S3 delete failed for ${file.path}`,
-      )
-    }
-
-    await mediaLibraryFileRepository.deleteById({
-      id: input.fileId,
-      workspaceId: input.workspaceId,
-    })
+    await this.deleteObjects(file, "deleteMediaLibraryFile")
   }
 
   /**
@@ -333,14 +558,7 @@ class MediaLibraryService extends BaseService {
       return false
     }
     if (input.shouldDeleteObject?.(result.path)) {
-      try {
-        await uploader.deleteObject(result.path)
-      } catch (error) {
-        logger.warn(
-          { err: error },
-          `deleteFileUnlessUsedByPosts: S3 delete failed for ${result.path}`,
-        )
-      }
+      await this.deleteObjects(result, "deleteFileUnlessUsedByPosts")
     }
     return true
   }

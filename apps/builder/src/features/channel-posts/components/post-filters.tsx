@@ -193,10 +193,10 @@ export const PostFilters = ({
   const inboxOptions = buildInboxOptions(inboxes, filters.channels)
 
   return (
-    <aside className="w-full shrink-0 self-start overflow-hidden rounded-2xl border bg-card lg:w-80">
+    <aside className="w-full shrink-0 self-start overflow-hidden rounded-2xl border bg-card xl:w-80">
       <button
         aria-expanded={open}
-        className="flex w-full items-center justify-between px-5 py-4 font-medium text-sm lg:hidden"
+        className="flex w-full items-center justify-between px-5 py-4 font-medium text-sm xl:hidden"
         onClick={() => setOpen((value) => !value)}
         type="button"
       >
@@ -205,7 +205,7 @@ export const PostFilters = ({
           className={cn("size-4 transition-transform", open && "rotate-180")}
         />
       </button>
-      <div className={cn(open ? "block" : "hidden", "lg:block")}>
+      <div className={cn(open ? "block" : "hidden", "xl:block")}>
         <Section title={t("posts.filters.channel")}>
           <MultiSelect
             defaultValue={filters.channels}
@@ -267,7 +267,7 @@ export const PostFilters = ({
                       >
                         <span
                           className={cn(
-                            "flex size-7 items-center justify-center rounded-md text-white",
+                            "flex size-7 items-center justify-center rounded-md",
                             tone,
                           )}
                         >

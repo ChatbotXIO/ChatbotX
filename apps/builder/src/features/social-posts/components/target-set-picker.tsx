@@ -128,7 +128,13 @@ export const TargetSetPicker = ({
     >
       <PopoverTrigger
         render={
-          <Button disabled={disabled} size="sm" type="button" variant="outline">
+          <Button
+            className="text-muted-foreground"
+            disabled={disabled}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
             <UsersIcon />
             {t("composer.targetSets")}
           </Button>

@@ -25,15 +25,24 @@ import {
   POST_FEED_PAUSE_TOKEN_PATH,
 } from "@/features/social-post-feeds/lib/api-paths"
 import {
+  AI_SERIES_PAUSE_POST_PATH,
+  AI_SERIES_PAUSE_TOKEN_PATH,
   SOCIAL_POST_PREVIEW_POST_PATH,
   SOCIAL_POST_PREVIEW_TOKEN_PATH,
   SOCIAL_POST_RECURRENCE_PAUSE_POST_PATH,
   SOCIAL_POST_RECURRENCE_PAUSE_TOKEN_PATH,
+  SOCIAL_POST_REJECT_POST_PATH,
   SOCIAL_POST_UNSCHEDULE_POST_PATH,
   SOCIAL_POST_UNSCHEDULE_TOKEN_PATH,
   SOCIAL_POST_VALIDATE_POST_PATH,
   SOCIAL_POST_VALIDATE_TOKEN_PATH,
 } from "@/features/social-posts/lib/api-paths"
+import {
+  AI_MEDIA_CANCEL_POST_PATH,
+  AI_MEDIA_CANCEL_TOKEN_PATH,
+  AI_REVIEW_POST_PATH,
+  AI_REVIEW_TOKEN_PATH,
+} from "@/features/social-posts-ai/lib/api-paths"
 
 export type WorkspaceAccessDenialReason = "trialExpired" | "macLimitReached"
 
@@ -143,6 +152,7 @@ const READ_ONLY_TOKEN_ALLOWED_POST_PATHS = new Set<string>([
   SOCIAL_POST_VALIDATE_TOKEN_PATH,
   SOCIAL_POST_PREVIEW_TOKEN_PATH,
   CHANNEL_POST_MERGE_VIEW_TOKEN_PATH,
+  AI_REVIEW_TOKEN_PATH,
 ])
 
 /**
@@ -284,6 +294,10 @@ const READ_ONLY_POST_PATHS = new Set<string>([
   CONTACT_SCAN_CANCEL_TOKEN_PATH,
   CONTACT_SYNC_CANCEL_TOKEN_PATH,
   CONVERSION_EVENT_IMPORT_CANCEL_TOKEN_PATH,
+  AI_MEDIA_CANCEL_TOKEN_PATH,
+  AI_MEDIA_CANCEL_POST_PATH,
+  AI_REVIEW_TOKEN_PATH,
+  AI_REVIEW_POST_PATH,
   BROADCAST_AUDIENCE_PREVIEW_TOKEN_PATH,
   // Dry runs of a composed post and the merged comment view: reads that take
   // a body (see the notes above). The comment export is NOT here: it consumes
@@ -297,9 +311,14 @@ const READ_ONLY_POST_PATHS = new Set<string>([
   // Pausing a repeating post only stops work: open when trial-expired.
   SOCIAL_POST_RECURRENCE_PAUSE_TOKEN_PATH,
   SOCIAL_POST_RECURRENCE_PAUSE_POST_PATH,
+  // Pausing an AI series only stops work: open when trial-expired.
+  AI_SERIES_PAUSE_TOKEN_PATH,
+  AI_SERIES_PAUSE_POST_PATH,
   // Taking a post back to a draft only takes work away: open when trial-expired.
   SOCIAL_POST_UNSCHEDULE_TOKEN_PATH,
   SOCIAL_POST_UNSCHEDULE_POST_PATH,
+  // Rejecting (discarding) an AI-written post only takes work away: open when trial-expired.
+  SOCIAL_POST_REJECT_POST_PATH,
   // Pausing or deleting feeds only stops work: open when trial-expired.
   POST_FEED_BULK_DELETE_TOKEN_PATH,
   POST_FEED_BULK_DELETE_POST_PATH,

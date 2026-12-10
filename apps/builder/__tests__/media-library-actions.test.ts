@@ -147,14 +147,17 @@ describe("createMediaLibraryFileAction", () => {
       },
     })
 
-    expect(mediaLibraryService.createFile).toHaveBeenCalledWith({
-      workspaceId: WS,
-      folderId: null,
-      name: "logo.png",
-      path: "ws/1/logo.png",
-      mimeType: "image/png",
-      size: 1024,
-    })
+    expect(mediaLibraryService.createFile).toHaveBeenCalledWith(
+      {
+        workspaceId: WS,
+        folderId: null,
+        name: "logo.png",
+        path: "ws/1/logo.png",
+        mimeType: "image/png",
+        size: 1024,
+      },
+      { verifyContent: true },
+    )
   })
 })
 

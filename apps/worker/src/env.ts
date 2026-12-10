@@ -1,3 +1,7 @@
+import {
+  postAiLimits,
+  postAiLimitsEnvShape,
+} from "@chatbotx.io/utils/post-ai-limits"
 import { createEnv } from "@t3-oss/env-core"
 import { z } from "zod"
 
@@ -124,6 +128,36 @@ export const env = createEnv({
       .min(1)
       .max(200)
       .default(5),
+    // The Posts AI worker (docs/scaling-messaging.md). `false` keeps it out of
+    // `worker core` / `worker standalone` so a dedicated server (`worker
+    // post-studio`) runs it alone; a lone `worker post-studio` ignores it.
+    POST_STUDIO_IN_CORE: z.stringbool().default(true),
+    // Each job is a model call or an ffmpeg render, so it stays small.
+    POST_STUDIO_WORKER_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(4)
+      .default(1),
+    // The ffmpeg binary video jobs run (the worker image installs it).
+    FFMPEG_PATH: z.string().min(1).default("ffmpeg"),
+    // Its probe (installed with ffmpeg): reads an upload before it is converted.
+    FFPROBE_PATH: z.string().min(1).default("ffprobe"),
+    // The media re-encode worker (docs/scaling-messaging.md). `false` keeps it
+    // out of `worker core` / `worker standalone` so a dedicated server (`worker
+    // media-normalize`) runs it alone; a lone `worker media-normalize` ignores it.
+    MEDIA_NORMALIZE_IN_CORE: z.stringbool().default(true),
+    // Re-encodes of uploaded images and videos: minutes of CPU each, so few at once.
+    MEDIA_NORMALIZE_WORKER_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(4)
+      .default(1),
+    // Posts AI limits (AI calls per minute and day, AI videos per day, video
+    // length, scenes): defaults and bounds are in `@chatbotx.io/utils/post-ai-limits`,
+    // shared with the builder; a value outside its bounds stops the worker at startup.
+    ...postAiLimitsEnvShape,
     HEAVY_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(3).default(1),
     HEAVY_PROVIDER_MIN_INTERVAL_MS: z.coerce
       .number()
@@ -274,3 +308,9 @@ export const env = createEnv({
   runtimeEnv: process.env,
   skipValidation: process.env.SKIP_ENV_CHECK === "true",
 })
+
+// The bounds of each Posts AI limit are checked above; this checks the pair of
+// video limits together (scenes against seconds) and stops the worker if not.
+if (process.env.SKIP_ENV_CHECK !== "true") {
+  postAiLimits()
+}

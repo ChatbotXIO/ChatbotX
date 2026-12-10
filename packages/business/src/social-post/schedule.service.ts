@@ -5,6 +5,7 @@ import type {
 } from "@chatbotx.io/database/partials"
 import {
   type ReschedulableTarget,
+  socialPostApprovalRepository,
   socialPostPaceRepository,
   socialPostPublishRepository,
   socialPostRepository,
@@ -27,6 +28,11 @@ import {
   notFoundException,
   validationException,
 } from "../errors"
+import {
+  API_TOKEN_CALLER,
+  gateCaller,
+  type PostCaller,
+} from "./approval-transitions"
 import { recomputePostInTx } from "./post-state"
 import {
   socialPostIssuesException,
@@ -52,9 +58,9 @@ import type {
   SchedulePlan,
   SocialPostDto,
 } from "./types"
+import { findWorkspaceTimezone } from "./workspace-timezone"
 
 export const MISSED_SCAN_BATCH = 100
-const FALLBACK_TIMEZONE = "UTC"
 
 /** What one target is to become. */
 type TargetWish =
@@ -385,14 +391,6 @@ const settlePostStatus = async (
 }
 
 class SocialPostScheduleService extends BaseService {
-  private async workspaceTimezone(workspaceId: string): Promise<string> {
-    return (
-      (await socialPostSchedulingRepository.findWorkspaceTimezone(
-        workspaceId,
-      )) ?? FALLBACK_TIMEZONE
-    )
-  }
-
   /**
    * Gives every target of a draft (or scheduled) post a time: the post's
    * `scheduledAt`, a target's own time, or a place in the destination's queue.
@@ -401,12 +399,14 @@ class SocialPostScheduleService extends BaseService {
    * transaction. `scheduledAt` and `nextAttemptAt` are written together.
    */
   async schedule(input: {
+    caller?: PostCaller
     id: string
     plan: SchedulePlan
     workspaceId: string
   }): Promise<SocialPostDto> {
     const { id, workspaceId } = input
     const apply = await this.prepare({
+      caller: input.caller,
       plan: input.plan,
       workspaceId,
     })
@@ -425,15 +425,38 @@ class SocialPostScheduleService extends BaseService {
    * draft later goes through `prepare` / `schedule`, which do apply the window.
    */
   async prepareDraftTime(input: {
+    caller?: PostCaller
     plannedAt: Date | null
     timezone?: string
     workspaceId: string
   }): Promise<PostWriteHook> {
     const { plannedAt, workspaceId } = input
+    const caller = input.caller ?? API_TOKEN_CALLER
     const timezone =
-      input.timezone ?? (await this.workspaceTimezone(workspaceId))
+      input.timezone ?? (await findWorkspaceTimezone(workspaceId))
     assertTimezone(timezone)
     return async (tx, id) => {
+      // The planned time of a post waiting for approval is its deadline too:
+      // a token may not move it, and a member moves the slot together with it
+      // (never clears it) so the calendar and the deadline cannot disagree.
+      const post = await socialPostPublishRepository.lockPost(
+        { id, workspaceId },
+        tx,
+      )
+      if (
+        gateCaller(post?.approvalState, caller, "plannedTime") === "moveSlot"
+      ) {
+        if (!plannedAt) {
+          throw validationException(
+            "plannedAt",
+            "A post waiting for approval needs a planned time: approve it, or discard it, instead of clearing it",
+          )
+        }
+        await socialPostApprovalRepository.setSlot(
+          { id, slotAt: plannedAt, workspaceId },
+          tx,
+        )
+      }
       await socialPostSchedulingRepository.setPlannedTime(
         { plannedAt, socialPostId: id, timezone, workspaceId },
         tx,
@@ -449,13 +472,16 @@ class SocialPostScheduleService extends BaseService {
    * that fails the check) rolls the whole write back and leaves no draft.
    */
   async prepare(input: {
+    caller?: PostCaller
+    now?: Date
     plan: SchedulePlan
     workspaceId: string
   }): Promise<PostWriteHook> {
     const { plan, workspaceId } = input
-    const now = new Date()
+    const caller = input.caller ?? API_TOKEN_CALLER
+    const now = input.now ?? new Date()
     assertSchedulePlan(plan, now)
-    const workspaceTimezone = await this.workspaceTimezone(workspaceId)
+    const workspaceTimezone = await findWorkspaceTimezone(workspaceId)
     const timezone = plan.timezone ?? workspaceTimezone
     assertTimezone(timezone)
     return async (tx, id) => {
@@ -467,6 +493,7 @@ class SocialPostScheduleService extends BaseService {
         throw socialPostIssuesException(issues)
       }
       await this.applyPlan(tx, {
+        caller,
         id,
         now,
         plan,
@@ -499,6 +526,7 @@ class SocialPostScheduleService extends BaseService {
       throw socialPostIssuesException(issues)
     }
     await this.applyPlan(tx, {
+      caller: API_TOKEN_CALLER,
       id,
       now: new Date(),
       plan: { scheduledAt: input.at },
@@ -511,6 +539,7 @@ class SocialPostScheduleService extends BaseService {
   private async applyPlan(
     tx: DatabaseClient,
     input: {
+      caller: PostCaller
       id: string
       now: Date
       plan: SchedulePlan
@@ -530,6 +559,7 @@ class SocialPostScheduleService extends BaseService {
     if (post.status !== "draft" && post.status !== "scheduled") {
       throw notSchedulable()
     }
+    gateCaller(post.approvalState, input.caller, "schedule")
     await socialPostSchedulingRepository.lockPostDestinations(
       { socialPostId: id, workspaceId },
       tx,
@@ -589,6 +619,7 @@ class SocialPostScheduleService extends BaseService {
    * conflicting write. Unscheduling returns the targets to a draft state.
    */
   async reschedule(input: {
+    caller?: PostCaller
     change: RescheduleChange
     id: string
     targetId?: string
@@ -614,7 +645,7 @@ class SocialPostScheduleService extends BaseService {
         throw socialPostIssuesException(issues)
       }
     }
-    const workspaceTimezone = await this.workspaceTimezone(workspaceId)
+    const workspaceTimezone = await findWorkspaceTimezone(workspaceId)
 
     await db.transaction(async (tx) => {
       const post = await socialPostPublishRepository.lockPost(
@@ -623,6 +654,16 @@ class SocialPostScheduleService extends BaseService {
       )
       if (!post) {
         throw notFoundException("Post not found")
+      }
+      // Taking a time away is always allowed; giving or moving one is not for
+      // a token on a post that waits for a person or that a person approved;
+      // a member must approve a waiting post first (409 `approvalRequired`).
+      if (change.kind !== "unschedule") {
+        gateCaller(
+          post.approvalState,
+          input.caller ?? API_TOKEN_CALLER,
+          "schedule",
+        )
       }
       await socialPostSchedulingRepository.lockPostDestinations(
         { socialPostId: id, workspaceId },

@@ -23,3 +23,16 @@ import "./notification/worker"
 import "./trigger/worker"
 import "./webhook/worker"
 // Zalo personal runs inside `low/worker` (see `zalo-personal/start.ts`).
+import { env } from "./env"
+import { runWorker } from "./lib/shutdown"
+import { startMediaNormalizeWorker } from "./media-normalize/start"
+import { startPostStudioWorker } from "./post-studio/start"
+
+// A dedicated server runs `worker post-studio` instead (docs/scaling-messaging.md).
+if (env.POST_STUDIO_IN_CORE) {
+  runWorker("post-studio", startPostStudioWorker)
+}
+// A dedicated server runs `worker media-normalize` instead (docs/scaling-messaging.md).
+if (env.MEDIA_NORMALIZE_IN_CORE) {
+  runWorker("media-normalize", startMediaNormalizeWorker)
+}

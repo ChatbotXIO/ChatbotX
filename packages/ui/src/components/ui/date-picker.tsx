@@ -745,6 +745,7 @@ const DateTimePicker = React.forwardRef<Partial<DateTimePickerRef>, DateTimePick
       ref,
       () => ({
         ...buttonRef.current,
+        focus: (options?: FocusOptions) => buttonRef.current?.focus(options),
         value: displayDate,
       }),
       [displayDate],

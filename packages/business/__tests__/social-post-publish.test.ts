@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const quota = vi.hoisted(() => ({ room: true }))
+const cover = vi.hoisted(() => ({ issue: undefined as object | undefined }))
 
 const mocks = vi.hoisted(() => ({
   announceAttention: vi.fn(),
@@ -176,6 +177,9 @@ vi.mock("../src/social-post/notify", () => ({
   announceSettledTarget: mocks.announce,
   emitSocialPostChanged: mocks.emit,
 }))
+vi.mock("../src/social-post/cover", () => ({
+  resolveCoverImage: async () => (cover.issue ? { issue: cover.issue } : {}),
+}))
 vi.mock("../src/social-post/service", () => ({
   socialPostService: { get: mocks.get },
 }))
@@ -192,6 +196,7 @@ const { MISSED_SCHEDULE_WINDOW_MS } = await import(
 
 beforeEach(() => {
   quota.room = true
+  cover.issue = undefined
 })
 
 const WS = "ws-1"
@@ -808,6 +813,27 @@ describe("runTarget", () => {
       )
     })
 
+    test.each([
+      true,
+      false,
+    ])("the publisher gets the file's AI label (%s) from the row the media query returned", async (aiGenerated) => {
+      mocks.findForPublish.mockResolvedValue(target({ contentType: "image" }))
+      mocks.listPostMedia.mockResolvedValue([{ ...photo, aiGenerated }])
+      const fake = publisher()
+      fake.publish.mockResolvedValue(published)
+
+      await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(fake.publish).toHaveBeenCalledWith(
+        expect.objectContaining({
+          media: [expect.objectContaining({ aiGenerated })],
+        }),
+      )
+    })
+
     test("a Facebook link target keeps a structured link and an untouched text", async () => {
       mocks.findForPublish.mockResolvedValue(
         target({ contentType: "link", linkUrl: LINK }),
@@ -1120,6 +1146,91 @@ describe("runTarget", () => {
     expect(mocks.markAttemptStarted).not.toHaveBeenCalled()
     expect(fake.publish).not.toHaveBeenCalled()
     expect(mocks.settle).not.toHaveBeenCalled()
+  })
+
+  describe("a file the server is still optimizing", () => {
+    const fileRow = (fileStatus: string) => ({
+      aiGenerated: false,
+      altText: null,
+      durationMs: 5000,
+      fileStatus,
+      fileStatusReason: null,
+      height: 720,
+      id: "m-1",
+      kind: "video",
+      mediaLibraryFileId: "f-1",
+      mimeType: "video/mp4",
+      path: "public/space/ws-1/media-library/f-1",
+      position: 0,
+      size: 1000,
+      width: 1280,
+    })
+
+    test("waits a minute without spending an attempt and sends nothing", async () => {
+      const fake = publisher()
+      mocks.findForPublish.mockResolvedValue(
+        target({
+          contentType: "image",
+          scheduledAt: new Date(Date.now() - 60_000),
+        }),
+      )
+      mocks.listPostMedia.mockResolvedValue([fileRow("processing")])
+      mocks.releaseClaim.mockResolvedValue(true)
+      const before = Date.now()
+
+      const result = await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(result).toBe("deferred")
+      const release = mocks.releaseClaim.mock.calls[0]?.[0]
+      expect(release.nextAttemptAt.getTime()).toBeGreaterThanOrEqual(
+        before + 60_000,
+      )
+      expect(mocks.markAttemptStarted).not.toHaveBeenCalled()
+      expect(fake.publish).not.toHaveBeenCalled()
+      expect(mocks.settle).not.toHaveBeenCalled()
+    })
+
+    test("fails with mediaNotReady once it waited 2 hours from its time", async () => {
+      const fake = publisher()
+      mocks.findForPublish.mockResolvedValue(
+        target({ scheduledAt: new Date(Date.now() - 2 * 3_600_000 - 1000) }),
+      )
+      mocks.listPostMedia.mockResolvedValue([fileRow("processing")])
+      mocks.settle.mockResolvedValue("p-1")
+
+      const result = await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(result).toBe("settled")
+      expect(outcomeOf()).toMatchObject({
+        error: { code: "mediaNotReady" },
+        kind: "failed",
+      })
+      expect(fake.publish).not.toHaveBeenCalled()
+    })
+
+    test("a failed file fails the target as mediaProcessingFailed", async () => {
+      const fake = publisher()
+      mocks.findForPublish.mockResolvedValue(target())
+      mocks.listPostMedia.mockResolvedValue([fileRow("failed")])
+      mocks.settle.mockResolvedValue("p-1")
+
+      await socialPostPublishService.runTarget(
+        { id: "t-1", workspaceId: WS },
+        { facebook: fake },
+      )
+
+      expect(outcomeOf()).toMatchObject({
+        error: { code: "mediaProcessingFailed" },
+        kind: "failed",
+      })
+      expect(fake.publish).not.toHaveBeenCalled()
+    })
   })
 
   test("the provider slot taken by the gate is given back when the attempt ends", async () => {
@@ -2365,6 +2476,95 @@ describe("publishing and the scan", () => {
       socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
     ).rejects.toMatchObject({ code: "socialPostNotPublishable" })
     expect(mocks.requestPublishNow).toHaveBeenCalledTimes(1)
+  })
+
+  const libraryFileRow = (fileStatus: string) => ({
+    aiGenerated: false,
+    altText: null,
+    durationMs: 5000,
+    fileStatus,
+    fileStatusReason: null,
+    height: 720,
+    id: "m-1",
+    kind: "image",
+    mediaLibraryFileId: "f-1",
+    mimeType: "image/jpeg",
+    path: "p",
+    position: 0,
+    size: 1000,
+    width: 1280,
+  })
+  const imageTarget = {
+    contentType: "image",
+    destinationId: "dest-1",
+    id: "t-1",
+    options: {},
+    overridesMedia: false,
+    provider: "facebook",
+    textOverride: null,
+  }
+
+  test("publish now is refused with 409 mediaProcessing while a file is optimized, and changes nothing", async () => {
+    mocks.listTargets.mockResolvedValue([imageTarget])
+    mocks.listPostMedia.mockResolvedValue([libraryFileRow("processing")])
+
+    await expect(
+      socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
+    ).rejects.toMatchObject({
+      code: "mediaProcessing",
+      data: { fileIds: "f-1" },
+      httpStatusCode: 409,
+    })
+    expect(mocks.requestPublishNow).not.toHaveBeenCalled()
+    expect(mocks.enqueue).not.toHaveBeenCalled()
+  })
+
+  test("a failed file is an issue that blocks publishing", async () => {
+    mocks.listTargets.mockResolvedValue([imageTarget])
+    mocks.listPostMedia.mockResolvedValue([libraryFileRow("failed")])
+
+    await expect(
+      socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
+    ).rejects.toMatchObject({
+      code: "socialPostContentInvalid",
+      data: { issues: expect.stringContaining("mediaProcessingFailed") },
+    })
+    expect(
+      await socialPostPublishService.storedIssues({
+        id: "p-1",
+        workspaceId: WS,
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "mediaProcessingFailed",
+          field: "media",
+        }),
+      ]),
+    )
+    expect(mocks.requestPublishNow).not.toHaveBeenCalled()
+  })
+
+  test("an invalid stored cover is a coverImageInvalid issue that blocks publishing", async () => {
+    mocks.listTargets.mockResolvedValue([imageTarget])
+    mocks.listPostMedia.mockResolvedValue([libraryFileRow("ready")])
+    cover.issue = {
+      code: "coverImageInvalid",
+      field: "options",
+      message: "bad cover",
+    }
+
+    await expect(
+      socialPostPublishService.storedIssues({ id: "p-1", workspaceId: WS }),
+    ).resolves.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "coverImageInvalid" }),
+      ]),
+    )
+    await expect(
+      socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
+    ).rejects.toMatchObject({ code: "socialPostContentInvalid" })
+    expect(mocks.requestPublishNow).not.toHaveBeenCalled()
   })
 
   test("a second publish of the same post is refused and enqueues nothing", async () => {

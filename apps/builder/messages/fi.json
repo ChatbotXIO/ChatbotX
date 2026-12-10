@@ -4655,7 +4655,13 @@
     "title": "Työtilan tunnus"
   },
   "dialog": {
-    "deleteConfirmation": "Oletko aivan varma?\nTätä toimintoa ei voi kumota.\nTämä poistaa kohteen {feature} pysyvästi palvelimiltamme."
+    "deleteConfirmation": "Oletko aivan varma?\nTätä toimintoa ei voi kumota.\nTämä poistaa kohteen {feature} pysyvästi palvelimiltamme.",
+    "leaveGuard": {
+      "title": "Poistutaanko sivulta?",
+      "body": "Juuri tekemiäsi muutoksia ei ole tallennettu.",
+      "stay": "Pysy",
+      "leave": "Poistu sivulta"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -13976,7 +13982,11 @@
       "hideComments": "Piilota kaikki kommentit",
       "hidePhoneComments": "Piilota puhelinnumerolliset kommentit",
       "skipComments": "Ohita kommentit (merkitse luetuiksi)",
-      "unavailable": "Tämä kanava ei vielä tue julkaisukohtaisia kommenttiasetuksia."
+      "unavailable": "Tämä kanava ei vielä tue julkaisukohtaisia kommenttiasetuksia.",
+      "label": "Asetukset",
+      "connected": "Yhdistetyt sivut",
+      "feeds": "Automaattisen julkaisun lähteet (RSS)",
+      "aiInUse": "Käytössä oleva tekoäly"
     },
     "sync": {
       "refresh": "Päivitä julkaisut",
@@ -14045,9 +14055,7 @@
     "tabs": {
       "posts": "Julkaisut",
       "calendar": "Kalenteri",
-      "connect": "Yhdistä",
-      "feeds": "Syötteet",
-      "analytics": "Analytiikka"
+      "analytics": "Tulokset"
     },
     "calendar": {
       "views": {
@@ -14084,7 +14092,8 @@
       "scheduleLabel": "Ajasta ajankohtaan",
       "pickTime": "Valitse päivämäärä ja aika",
       "status": {
-        "draft": "Luonnos"
+        "draft": "Luonnos",
+        "awaitingApproval": "Odottaa hyväksyntääsi"
       },
       "errors": {
         "past": "Valitse aika vähintään 15 minuutin päähän nykyhetkestä.",
@@ -14467,12 +14476,18 @@
     },
     "show": {
       "label": "Näytä",
-      "channels": "Kanavilla"
+      "channels": "Julkaisulista",
+      "awaiting": "Odottaa hyväksyntää"
     },
     "composed": {
       "deleted": "Julkaisu poistettu.",
       "deleteTitle": "Poistetaanko tämä julkaisu?",
-      "deleteDescription": "Luonnos poistetaan pysyvästi. Ajastettu julkaisu peruutetaan, eikä sitä julkaista."
+      "deleteDescription": "Luonnos poistetaan pysyvästi. Ajastettu julkaisu peruutetaan, eikä sitä julkaista.",
+      "primary": {
+        "continue": "Jatka",
+        "approve": "Hyväksy",
+        "viewError": "Näytä virhe"
+      }
     },
     "analytics": {
       "title": "Julkaisuanalytiikka",
@@ -14526,7 +14541,7 @@
         "description": "{metric} kanavittain tai sivuittain",
         "by": {
           "channel": "Kanavat",
-          "inbox": "Sivut ja tilit"
+          "inbox": "Sivut"
         },
         "empty": "Ei tietoja näillä suodattimilla"
       },
@@ -14555,13 +14570,14 @@
         "cellEmpty": "{when}: ei julkaisuja",
         "legendLow": "Matalampi",
         "legendHigh": "Korkeampi",
-        "legendTop": "Parhaat ajankohdat",
-        "scoreHint": "Pistemäärä 1,0 vastaa saman sivun tyypillistä julkaisua.",
+        "legendTop": "Parhaat ajat ({min}+ julkaisua)",
+        "scoreHint": "Väri näyttää jokaisen ajankohdan pisteet, myös sellaisen, jossa on vain yksi julkaisu, joten tummin ruutu voi olla liian vähäisellä aineistolla oleva ajankohta, jota ei voi asettaa paremmuusjärjestykseen. Pistemäärä 1,0 vastaa saman sivun tyypillistä julkaisua. Parhaat ajat järjestetään vain ajankohdista, joissa on vähintään {min} julkaisua.",
         "topHeading": "Vahvimmat ajankohdat",
         "slotDetail": "Pistemäärä {score} · {posts, plural, one {# julkaisu} other {# julkaisua}}",
         "insufficientTitle": "Tietoja ei vielä ole tarpeeksi",
         "insufficientHint": "Parhaat ajat vaativat vähintään {min} julkaisua, jotka on julkaistu 90–3 päivää sitten. Löytyi: {count}.",
-        "capped": "Käytössä oli vain otos tuoreimmista julkaisuista."
+        "capped": "Käytössä oli vain otos tuoreimmista julkaisuista.",
+        "topReason": "Järjestetty mediaanipisteiden mukaan ajankohdista, joissa on vähintään {min} julkaisua. Ensimmäinen ajankohta perustuu {posts} julkaisuun."
       },
       "coverage": {
         "noneTitle": "Ei vielä historiaa",
@@ -14614,6 +14630,29 @@
         "rateLimited": "Kanava pyysi hidastamaan. Yritä uudelleen muutaman minuutin kuluttua.",
         "failed": "Vienti epäonnistui. Yritä uudelleen."
       }
+    },
+    "header": {
+      "plan": "Suunnittele",
+      "create": "Luo julkaisu",
+      "blocked": "Tämän työtilan tilaus tai kokeilujakso on päättynyt, joten julkaisuja ei voi luoda."
+    },
+    "create": {
+      "label": "Miten julkaisu luodaan",
+      "quick": "Nopeasti tekoälyllä",
+      "write": "Kirjoitan itse"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# julkaisu vaatii huomiota} other {# julkaisua vaatii huomiota}}",
+      "view": "Näytä"
+    },
+    "moreActions": "Lisää toimintoja",
+    "start": {
+      "noPageTitle": "Yhdistä sivu aloittaaksesi julkaisemisen",
+      "noPageAction": "Yhdistä sivu",
+      "noPostsTitle": "Ei vielä julkaisuja"
+    },
+    "edit": {
+      "title": "Muokkaa julkaisua"
     }
   },
   "socialAccounts": {
@@ -14664,6 +14703,7 @@
     "draftSaved": "Luonnos tallennettu",
     "noTargets": "Valitse vähintään yksi kohde aloittaaksesi.",
     "preview": "Esikatselu",
+    "previewPage": "Esikatseltava sivu",
     "previewError": "Esikatselua ei voitu päivittää.",
     "issueCount": "Korjattavia ongelmia: {count}",
     "saveDraft": "Tallenna luonnos",
@@ -14714,6 +14754,7 @@
       "mediaTooLong": "Video on liian pitkä.",
       "mediaTooMany": "Liian monta tiedostoa.",
       "mediaTooShort": "Video on liian lyhyt.",
+      "mediaResolutionTooLow": "Videon kuva on pienempi kuin verkosto sallii.",
       "optionsInvalid": "Asetukset eivät kelpaa.",
       "textRequired": "Teksti vaaditaan.",
       "textTooLong": "Teksti on liian pitkä.",
@@ -14722,7 +14763,9 @@
       "tooManyParts": "Osia on enemmän kuin verkosto sallii.",
       "partTextRequired": "Tämä osa tarvitsee tekstiä.",
       "partTextTooLong": "Tämä osa on pidempi kuin verkosto sallii.",
-      "tooManyLinks": "Tekstissä on enemmän linkkejä kuin Threads sallii (enintään 5)."
+      "tooManyLinks": "Tekstissä on enemmän linkkejä kuin Threads sallii (enintään 5).",
+      "mediaProcessingFailed": "Tiedostoa ei voitu optimoida. Korvaa se toisella tiedostolla.",
+      "coverImageInvalid": "Kansikuvaa ei voi käyttää. Valitse toinen kuva (Instagram vaatii enintään 8 Mt:n JPEG-kuvan)."
     },
     "publishStarted": "Julkaisu käynnistetty",
     "publishRefused": "Julkaisua ei voi julkaista tällaisenaan. Korjaa näytetyt ongelmat.",
@@ -14811,21 +14854,6 @@
     "partsRemaining": "{count, plural, one {# osa voidaan vielä lisätä} other {# osaa voidaan vielä lisätä}}",
     "firstCommentTitle": "Ensimmäinen kommentti",
     "firstCommentPlaceholder": "Julkaistaan kommenttina heti julkaisun jälkeen",
-    "aiAssist": "Kirjoita tekoälyllä",
-    "aiPrivacy": "Antamasi teksti lähetetään alla valitsemallesi tekoälypalvelun tarjoajalle. Mitään ei tallenneta tai julkaista, ennen kuin lisäät sen.",
-    "aiIntegration": "Tekoälyintegraatio",
-    "aiNoIntegration": "Tekoälyintegraatiota ei ole vielä yhdistetty.",
-    "aiConnectIntegration": "Yhdistä tekoälyintegraatio",
-    "aiMode": "Mitä tekoälyn pitää tehdä?",
-    "aiModes": {
-      "write": "Kirjoita uusi julkaisu",
-      "rewrite": "Kirjoita uudelleen",
-      "shorten": "Lyhennä",
-      "expand": "Laajenna",
-      "tone": "Vaihda sävyä",
-      "fit": "Sovita kohteen rajaan",
-      "hashtags": "Ehdota aihetunnisteita"
-    },
     "aiTone": "Sävy",
     "aiTones": {
       "friendly": "Ystävällinen",
@@ -14836,38 +14864,17 @@
       "persuasive": "Vakuuttava",
       "inspiring": "Inspiroiva"
     },
-    "aiBrief": "Mistä julkaisu kertoo?",
-    "aiBriefPlaceholder": "Esimerkiksi: ilmoita viikonlopun alennusmyynnistä, 20 % alennus",
-    "aiUsesPostText": "Käyttää yllä olevaa julkaisun tekstiä.",
-    "aiNeedsPostText": "Kirjoita ensin julkaisun teksti.",
-    "aiFitNeedsDestination": "Valitse ensin kohde.",
-    "aiGenerate": "Luo",
-    "aiGenerating": "Kirjoitetaan…",
-    "aiSuggestion": "Ehdotus",
-    "aiCutToLimit": "Leikattu {limit, plural, one {# merkin} other {# merkin}} rajaan.",
-    "aiInsert": "Lisää loppuun",
-    "aiReplace": "Korvaa julkaisun teksti",
-    "aiHashtags": "Aihetunnisteet",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Toimintakehotus",
-    "aiCallToActionText": "Toimintakehotuksen sanamuoto (valinnainen)",
-    "aiCallToActionPlaceholder": "Esimerkiksi: Varaa pöytäsi tänään",
-    "aiVariants": "Vaihtoehdot",
-    "aiPerNetwork": "Kirjoita kanavakohtaisesti",
-    "aiPerNetworkHint": "Yksi versio kunkin verkon tyyliin.",
-    "aiOption": "Vaihtoehto {number}",
-    "aiApplyTo": "Käytä kohteessa {network}",
-    "aiApplyToEach": "Käytä jokaiseen kanavaan",
-    "aiHashtagPick": "Lisää aihetunniste julkaisuun napsauttamalla sitä.",
     "aiErrors": {
-      "modelNotChosen": "Valitse tekoälyintegraatio ja malli kirjoittaaksesi tekoälyllä.",
       "needsReconfiguration": "Valittu tekoälyintegraatio puuttuu, on poistettu käytöstä tai on virheellinen.",
       "rateLimited": "Liian monta tekoälypyyntöä. Yritä hetken kuluttua uudelleen.",
       "timeout": "Tekoälymalli ei vastannut ajoissa. Yritä uudelleen.",
       "provider": "Tekoälypalveluntarjoaja ei pystynyt kirjoittamaan tekstiä. Yritä uudelleen.",
       "inProgress": "Tekoälypyyntö on jo käynnissä.",
       "blocked": "Tämän työtilan tilaus tai kokeilujakso on päättynyt.",
-      "generic": "Tekstiä ei voitu kirjoittaa. Yritä uudelleen."
+      "generic": "Tekstiä ei voitu kirjoittaa. Yritä uudelleen.",
+      "notConnected": "Yhdistä tekoälyintegraatio asetuksissa kirjoittaaksesi tekoälyllä.",
+      "dailyLimit": "Päivän tekoälyraja on täynnä. Yritä huomenna uudelleen."
     },
     "snippets": "Tekstipohjat",
     "snippetsKinds": {
@@ -14953,6 +14960,32 @@
       "excluded": "Ohitettu",
       "missed": "Jäänyt väliin",
       "skipped": "Ei luotu"
+    },
+    "videoCover": {
+      "title": "Kansikuva",
+      "frame": "Kansikuvan esikatselu",
+      "position": "Valitse kansikuva",
+      "at": "Kohdassa {seconds} s",
+      "usedBy": "{used} käyttävät tätä kansikuvaa.",
+      "usedAndIgnored": "{used} käyttävät tätä kansikuvaa; {ignored} valitsevat omansa.",
+      "modeFrame": "Valitse ruutu",
+      "modeImage": "Lataa kansikuva",
+      "chooseImage": "Valitse kuva",
+      "changeImage": "Vaihda kuva",
+      "removeImage": "Poista kuva",
+      "imageAlt": "Kansikuvan esikatselu",
+      "imageUsedBy": "{used} käyttävät tätä kuvaa.",
+      "frameUsedBy": "{used} käyttävät valittua ruutua.",
+      "othersPickOwn": "{ignored} valitsevat oman kansikuvansa.",
+      "imageHint": "Instagram vaatii enintään 8 Mt:n JPEG-kuvan."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Optimoidaan videota…} other {Optimoidaan kuvaa…}}",
+      "failed": "{kind, select, video {Tätä videota ei voi lukea} other {Tätä kuvaa ei voi lukea}}",
+      "retry": "Yritä uudelleen",
+      "uploadAnother": "{kind, select, video {Lataa toinen video} other {Lataa toinen kuva}}",
+      "publishWait": "{kind, select, video {Odota, että video on optimoitu} other {Odota, että kuva on optimoitu}}",
+      "scheduleHint": "{kind, select, video {Julkaisu lähtee, kun video on optimoitu} other {Julkaisu lähtee, kun kuva on optimoitu}}"
     }
   },
   "postCommentVariables": {
@@ -15898,6 +15931,776 @@
     "notes": {
       "some": "{channel}: vain {styles}",
       "none": "{channel} näyttää merkit sellaisinaan"
+    }
+  },
+  "forbidden": {
+    "title": "Tarvitset ylläpitäjän oikeudet",
+    "description": "Tämä osio on vain työtilan ylläpitäjille. Pyydä ylläpitäjää antamaan sinulle oikeudet tai tekemään muutoksen."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Lue videosi ääneen luonnollisilla äänillä omalta ElevenLabs-tililtäsi. ElevenLabs veloittaa tililtäsi jokaisesta luetusta merkistä.",
+      "label": "Selostus (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Äänen tyyli",
+      "modelHint": "Molemmat lukevat vietnamia. ”Luonnollisempi” kuluttaa noin kaksi kertaa enemmän krediittejä merkkiä kohden.",
+      "models": {
+        "eleven_flash_v2_5": "Nopea, edullinen",
+        "eleven_v3": "Luonnollisempi"
+      },
+      "save": "Tallenna",
+      "saved": "Asetukset tallennettu"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Tee lyhyitä videoita tekoälyllä omalta Seedance-tililtäsi. Jokainen video veloitetaan siltä tililtä.",
+      "label": "Tekoälyvideo (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Oletustarkkuus",
+      "resolutionHint": "Käytetään uusissa tekoälyvideoissa, ellei video pyydä toista. Suurempi tarkkuus maksaa enemmän, eikä jokainen malli tee kaikkia tarkkuuksia.",
+      "watermarkLabel": "Lisää “AI Generated” -vesileima oletuksena",
+      "save": "Tallenna",
+      "saved": "Asetukset tallennettu"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Ehdota ideoita",
+    "suggestingIdeas": "Ehdotetaan ideoita…",
+    "stepOf": "Vaihe {step} / {total}",
+    "aiInUse": {
+      "title": "Käytössä oleva tekoäly",
+      "intro": "Järjestelmä valitsi yhdistämistäsi tekoälyistä. Voit vaihtaa milloin tahansa; valinta pätee myös API-kutsuissa.",
+      "change": "Vaihda",
+      "connect": "Yhdistä",
+      "done": "Valmis",
+      "notConnected": "Ei yhdistetty",
+      "connectMore": "Yhdistä lisää tekoälyjä",
+      "onlyConnected": "Vain yhdistämäsi tekoälyt näytetään.",
+      "adminOnly": "Vain työtilan ylläpitäjä voi vaihtaa käytettävän tekoälyn.",
+      "tasks": {
+        "write": "Julkaisujen kirjoittaminen",
+        "image": "Kuvien piirtäminen",
+        "voice": "Videoiden puheääni",
+        "video": "Videon kuvaaminen"
+      },
+      "needs": {
+        "write": "tarvitsee yhdistetyn tekoälyn",
+        "image": "tarvitsee OpenAI:n, Geminin tai Musen",
+        "voice": "vaatii OpenAI:n tai ElevenLabsin",
+        "video": "tarvitsee Seedancen"
+      },
+      "pick": "Valitse tekoäly: {task}",
+      "voiceName": "ääni {voice}",
+      "line": "Käytössä: {name}",
+      "changeAi": "Vaihda tekoäly",
+      "replaced": "Valitsemasi tekoäly ei ole enää käytettävissä. Tilalla käytetään: {name}.",
+      "saveError": "Tekoälyn vaihtaminen epäonnistui. Yritä uudelleen."
+    },
+    "prompt": {
+      "boxLabel": "Mitä haluat julkaista?",
+      "placeholder": "Mitä haluat julkaista? Esimerkiksi: uusi tuote, tarjous, hyödyllinen vinkki",
+      "create": "Luo julkaisu",
+      "preparing": "Julkaisua valmistellaan…",
+      "selectOne": "Valitse vähintään yksi sivu",
+      "noAi": "Yhdistä tekoäly luodaksesi julkaisun yhdestä lauseesta",
+      "connectAi": "Yhdistä tekoäly",
+      "writeMyself": "Kirjoita julkaisu itse",
+      "noDestination": "Et ole yhdistänyt sivua, jolle julkaista",
+      "connectPage": "Yhdistä sivu",
+      "needsTopic": "Sivusta on liian vähän tietoa, jotta tekoäly voisi valita aiheen. Kirjoita, mitä haluat julkaista."
+    },
+    "draft": {
+      "bannerTitle": "Tekoäly kirjoitti tämän lauseestasi",
+      "bannerNoSentence": "Tekoäly valitsi idean sivultasi",
+      "rewrite": "Kirjoita uudelleen",
+      "rewriting": "Kirjoitetaan uudelleen…",
+      "rewritten": "Uusi versio kirjoitettu",
+      "rewriteConfirmTitle": "Korvataanko muutoksesi?",
+      "rewriteConfirmBody": "Olet muokannut tekstiä. Uudelleenkirjoitus korvaa sen uudella versiolla. Voit kumota heti perään.",
+      "mediaPreparing": "Kuvaa valmistellaan…",
+      "mediaDrawnByAi": "Tekoälyn piirtämä",
+      "mediaDrawAnother": "Piirrä toinen kuva",
+      "mediaUseMine": "Käytä omaa kuvaani",
+      "mediaChoose": "Valitse kuva",
+      "mediaFailed": "Julkaisu on kirjoitettu. Kuvaa ei voitu luoda.",
+      "mediaRequiredFor": "Ei voi julkaista ilman kuvaa: {names}.",
+      "missingList": "Täydennettävät tiedot",
+      "missingChip": "Napauta täydentääksesi [{name}]",
+      "missingFooter": "{count, plural, one {# kohta odottaa täydennystäsi} other {# kohtaa odottaa täydennystäsi}}: {names}",
+      "fill": "Täydennä",
+      "fillTitle": "Täydennä {name}",
+      "fillApply": "Käytä",
+      "postingTime": "Julkaisuaika",
+      "pickOwnTime": "Valitsen itse",
+      "scheduleAt": "Ajasta ajalle {time}",
+      "scheduleMissingTitle": "Joitakin tietoja puuttuu vielä",
+      "scheduleMissingBody": "Täydennettävää vielä: {names}. Ajastetaanko silti?",
+      "scheduleAnyway": "Ajasta silti"
+    },
+    "inline": {
+      "shorten": "Lyhennä kohteelle {name}",
+      "useProductImage": "Käytä tuotekuvaa",
+      "shortened": "Teksti lyhennetty kohteelle {name}",
+      "outdated": "Teksti muuttui tekoälyn työskennellessä, joten mitään ei korvattu.",
+      "productImageAdded": "Tuotekuva lisätty",
+      "firstCommentAdded": "Ensimmäinen kommentti lisätty",
+      "useFirstComment": "Käytä ehdotettua kommenttia: {text}",
+      "suggestFirstComment": "Ehdota ensimmäistä kommenttia",
+      "createImage": "Luo kuva tälle julkaisulle",
+      "createVideo": "Luo video tästä julkaisusta"
+    },
+    "review": {
+      "remaining": "{count, plural, one {# asia jäljellä ennen julkaisua} other {# asiaa jäljellä ennen julkaisua}}"
+    },
+    "errors": {
+      "cannotWrite": "Julkaisua ei voitu kirjoittaa. Yritä uudelleen.",
+      "brokenAi": "Tekoäly hylkäsi pyynnön: avain on virheellinen tai tilillä ei ole luottoa tai se on saavuttanut kulutusrajan. Tarkista Integraatioista.",
+      "reconnectAi": "Avaa Integraatiot"
+    },
+    "pageProfile": {
+      "entry": "Mitä tekoäly ymmärtää sivustasi",
+      "title": "Mitä tekoäly ymmärtää sivustasi",
+      "intro": "Tekoäly lukee sivusi ja aiemmat julkaisut. Korjaa virheet, niin tekoäly muistaa ne.",
+      "sells": "Mitä myyt",
+      "voice": "Miten kirjoitat",
+      "contact": "Osoite, aukioloajat, puhelin",
+      "questions": "Mitä asiakkaat kysyvät",
+      "edit": "Muokkaa",
+      "editField": "Muokkaa: {field}",
+      "sourceLine": "Tekoäly luki: {sources}",
+      "sources": {
+        "facts": "sivun tiedot",
+        "posts": "aiemmat julkaisut",
+        "comments": "julkaisujesi kommentit",
+        "products": "tuotteesi"
+      },
+      "editedByYou": "Kirjoitit tämän itse",
+      "empty": "Ei vielä löytynyt mitään",
+      "instructionsTitle": "Mitä olet kertonut tekoälylle",
+      "instructionAdd": "Lisää ohje",
+      "instructionPlaceholder": "Esimerkiksi: ei emojeita",
+      "instructionRemove": "Poista: {text}",
+      "instructionRemoved": "Ohje poistettu",
+      "updated": "Päivitetty {time}",
+      "rebuild": "Lue sivu uudelleen",
+      "rebuilding": "Luetaan sivua…",
+      "notRead": "Tekoäly ei ole vielä lukenut tätä sivua.",
+      "readNow": "Lue sivu",
+      "thinTitle": "Sivulla ei ole vielä tarpeeksi tietoa",
+      "sellsQuestion": "Mitä myyt?",
+      "sellsPlaceholder": "Esimerkiksi: suolattu kahvi ja aamun leivonnaiset",
+      "failedTitle": "Tekoäly ei vielä pystynyt lukemaan sivuasi. Yritä uudelleen.",
+      "pickPage": "Sivu",
+      "rebuildTooSoon": "Voit lukea sivun uudelleen {minutes} minuutin kuluttua edellisestä kerrasta.",
+      "refreshFailed": "Tekoäly ei pystynyt lukemaan sivuasi juuri nyt. Näet aiemman version.",
+      "slow": "Tämä kestää tavallista kauemmin. Sivu päivittyy, kun se on valmis."
+    },
+    "guided": {
+      "rail": {
+        "label": "Julkaisun vaiheet",
+        "1": "Aihe",
+        "2": "Sisältö",
+        "3": "Kuva / video",
+        "4": "Julkaisuaika",
+        "5": "Tarkista"
+      },
+      "entry": "Vaihe vaiheelta tekoälyn kanssa",
+      "skip": "Ohita",
+      "createForMe": "Luo julkaisu puolestani",
+      "noAi": {
+        "title": "Haluatko, että tekoäly kirjoittaa julkaisuja puolestasi?",
+        "body": "Yhdistä tekoäly kerran API-avaimellasi. Voit silti kirjoittaa itse alla."
+      },
+      "source": {
+        "product": "Tuotteesta",
+        "comment": "Asiakkaat kysyvät usein",
+        "occasion": "Tulossa",
+        "pastPost": "Aiemmasta julkaisusta",
+        "pageFit": "Sopii sivullesi"
+      },
+      "step1": {
+        "title": "Mistä haluat julkaista?",
+        "description": "Valitse idea. Tekoäly ehdottaa sivusi, aiempien julkaisujen, tuotteiden ja asiakaskysymysten pohjalta.",
+        "more": "Näytä muita ideoita",
+        "haveOwn": "Onko sinulla jo jotain?",
+        "ownIdea": "Oma ideani",
+        "myImage": "Oma kuvani",
+        "oneProduct": "Tuote",
+        "askNote": "Sinä annat tiedot, tekoäly kirjoittaa",
+        "createForMeHint": "Etkö halua valita? Tekoäly valitsee idean, kirjoittaa julkaisun ja valitsee kuvan ja ajan.",
+        "sellsContinue": "Näytä ideat"
+      },
+      "question": {
+        "title": "Tekoäly tarvitsee sinulta jotain",
+        "description": "Tekoäly ei arvaa hintoja tai tarjouksia. Täytät ne itse, tekoäly kirjoittaa julkaisun.",
+        "extra": "Jotain muuta (valinnainen)",
+        "write": "Kirjoita julkaisu",
+        "ownTitle": "Mistä julkaisu kertoo?",
+        "ownLabel": "Ideasi"
+      },
+      "step2": {
+        "title": "Valitse aloitus",
+        "start": "Kirjoita tekoälyllä",
+        "perPage": "Julkaisu jokaiselle sivulle",
+        "next": "Seuraava: valitse kuva",
+        "rewrite": "Kirjoita uudelleen",
+        "shorter": "Lyhyempi",
+        "funnier": "Hauskempi",
+        "edit": "Muokkaa tekstiä",
+        "doneEditing": "Valmis"
+      },
+      "step3": {
+        "title": "Valitse kuva",
+        "yours": "Kuvasi",
+        "upload": "Lataa kuva",
+        "noImage": "Kuvaa ei tarvita",
+        "next": "Seuraava: valitse aika",
+        "tab": {
+          "image": "Yksi kuva",
+          "video": "Video",
+          "carousel": "Useita kuvia"
+        },
+        "makeVideo": "Tee video",
+        "videoOnly": "{names} hyväksyy vain videon.",
+        "uploadVideo": "Lataa oma videosi"
+      },
+      "step4": {
+        "title": "Milloin julkaistaan?",
+        "next": "Tarkista julkaisu",
+        "now": "Julkaise nyt",
+        "pick": "Valitse aika",
+        "later": "Myöhemmin",
+        "reasonGeneral": "Sivullasi ei ole vielä tarpeeksi julkaisuja parhaan ajan tietämiseen. Tähän aikaan monet ovat verkossa.",
+        "reason": {
+          "bestTime": "Julkaisusi tähän aikaan nähdään yleensä useammin.",
+          "nextFreeSlot": "Seuraava aika, jolloin sivusi yleensä julkaisee.",
+          "emptyDay": "Sinulla ei ole vielä julkaisua tälle päivälle."
+        },
+        "error": "Aikoja ei voitu ladata. Yritä uudelleen."
+      },
+      "step5": {
+        "title": "Tarkista ennen julkaisua",
+        "todo": "{count, plural, one {Vielä # asia ennen julkaisua} other {Vielä # asiaa ennen julkaisua}}",
+        "issue": {
+          "missingFact": "Julkaisusta puuttuu: {name}.",
+          "tooLong": "Julkaisu on liian pitkä kohteelle {name}.",
+          "mediaRequired": "{name} tarvitsee kuvan tai videon.",
+          "channelUnsupported": "{name} ei voi vielä julkaista tätä julkaisua.",
+          "videoRequired": "{name} tarvitsee videon."
+        },
+        "fixText": "Muokkaa",
+        "postTo": "Julkaise kohteessa",
+        "when": "Milloin",
+        "change": "Vaihda",
+        "saveDraft": "Tallenna luonnos",
+        "postNow": "Julkaise nyt",
+        "footerNote": "Julkaisu lähtee vasta, kun painat tätä painiketta. Keskeneräiset julkaisut tallentuvat automaattisesti.",
+        "editMore": "Muokkaa tarkemmin",
+        "done": "Valmis",
+        "makeVideo": "Tee video",
+        "renderVideo": "Kokoa video",
+        "waitsForMedia": "Kuvaasi tai videotasi luodaan vielä. Voit ajastaa tai julkaista sen, kun se on valmis."
+      },
+      "working": {
+        "title": "Tekoäly valmistelee julkaisuasi",
+        "stop": "Pysäytä",
+        "idea": "Valitaan ideaa",
+        "write": "Kirjoitetaan julkaisua",
+        "image": "Valitaan kuvaa",
+        "time": "Valitaan aikaa",
+        "hint": "Teksti näkyy ensin. Tähän menee yleensä alle minuutti."
+      },
+      "inProgress": {
+        "title": "Kesken",
+        "continue": "Jatka",
+        "noText": "Julkaisu ilman tekstiä",
+        "missing": "{count, plural, one {Vielä # asia tarvitaan} other {Vielä # asiaa tarvitaan}}",
+        "delete": "Poista"
+      },
+      "changedElsewhere": "Tätä julkaisua muutettiin muualla, joten avasimme sen editorissa."
+    },
+    "composerIdeas": {
+      "title": "Etkö tiedä, mitä kirjoittaisit?"
+    },
+    "chips": {
+      "better": "Kirjoita paremmin",
+      "opening": "Vaihda aloitus",
+      "perChannel": "Mukauta kanavakohtaisesti"
+    },
+    "sheet": {
+      "titleBetter": "Kirjoita paremmin",
+      "titleOpening": "Vaihda aloitus",
+      "titlePerChannel": "Mukauta kanavakohtaisesti",
+      "description": "Valitse julkaisuusi käytettävä versio.",
+      "youWrote": "Kirjoitit",
+      "again": "Yritä uudelleen",
+      "shorter": "Lyhyempi",
+      "playful": "Leikkisämpi",
+      "hashtags": "Lisää hashtagit",
+      "options": "Asetukset",
+      "toneAuto": "Säilytä sävyni",
+      "keep": "Säilytä oma versioni",
+      "use": "Käytä tätä versiota",
+      "applied": "Julkaisun teksti korvattu",
+      "stale": "Tekstisi muuttui tämän ollessa auki. Sulje ja yritä uudelleen.",
+      "close": "Sulje",
+      "replacesOwn": "Myös yksittäisille sivuille kirjoittamasi teksti korvataan."
+    },
+    "media": {
+      "attachError": "Tiedosto on valmis, mutta sitä ei voitu lisätä. Valitse se kirjastostasi.",
+      "keptInRow": "Tekoälykuva on valmis. Se on kuvarivillä; valintaasi ei muutettu.",
+      "videoKept": "Video on valmis ja tallennettu kirjastoosi. Omia tiedostojasi ei korvattu.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Video tehtiin ilman ääntä: puheen tekoälyä ei ole yhdistetty. Yhdistä OpenAI tai ElevenLabs.",
+        "voiceTextTooLong": "Video tehtiin ilman ääntä: yksi lause on liian pitkä luettavaksi. Lyhennä sitä.",
+        "voiceKeyInvalid": "Video tehtiin ilman ääntä: ElevenLabs hylkäsi avaimesi. Yhdistä ElevenLabs uudelleen.",
+        "voiceQuotaExceeded": "Video tehtiin ilman ääntä: ElevenLabs-krediittisi tai päivärajasi on käytetty.",
+        "voiceNotFound": "Video tehtiin ilman ääntä: valittua ääntä ei enää löydy ElevenLabs-tililtäsi. Valitse toinen ääni.",
+        "voiceRateLimited": "Video tehtiin ilman ääntä: ElevenLabs oli kiireinen. Yritä hetken kuluttua uudelleen.",
+        "voiceFailed": "Video tehtiin ilman ääntä: ääntä ei voitu lukea. Yritä uudelleen."
+      },
+      "aiRowTitle": "Tekoäly piirtää tälle julkaisulle",
+      "drawForPost": "Luo kuva tälle julkaisulle",
+      "noImageAi": "Yhdistä tekoäly, joka osaa piirtää kuvia, niin voit luoda kuvan tässä.",
+      "imageWorking": "Piirretään kuvaa…",
+      "videoWorking": "Tehdään videota…",
+      "imageHint": "Voit jatkaa työskentelyä. Kuva lisätään, kun se on valmis.",
+      "videoHint": "Pystyvideo. Se lisätään, kun se on valmis.",
+      "scene": "kohtaus {done} / {total}",
+      "stop": "Pysäytä",
+      "errors": {
+        "generic": "Luominen ei onnistunut. Julkaisuusi ei lisätty mitään. Yritä uudelleen.",
+        "imageModelUnavailable": "Kuvia piirtävää tekoälyä ei ole yhdistetty. Yhdistä sellainen tai valitse oma kuvasi.",
+        "integrationUnavailable": "Yhdistetty tekoäly ei ole käytettävissä. Tarkista se Integraatiot-kohdasta ja yritä uudelleen.",
+        "mediaJobInProgress": "Toista luodaan jo. Odota, että se valmistuu.",
+        "mediaKindUnavailable": "Tämä palvelin ei osaa tehdä tätä vielä. Valitse sen sijaan oma tiedostosi.",
+        "providerError": "Tekoäly ei onnistunut luomaan sitä tällä kertaa. Yritä uudelleen.",
+        "rateLimited": "Tekoälylle tulee liian monta pyyntöä. Yritä hetken kuluttua uudelleen.",
+        "resultUnknown": "Emme tiedä, luotiinko se. Tarkista kirjastosi ennen kuin yrität uudelleen.",
+        "sceneImageInvalid": "Yhtä kuvaa ei voi käyttää. Vaihda kyseisen kohtauksen kuva ja yritä uudelleen.",
+        "sceneImageMissing": "Yksi kuvista on poistettu kirjastostasi. Vaihda kyseisen kohtauksen kuva.",
+        "timeout": "Se kesti liian kauan. Yritä uudelleen.",
+        "videoRenderFailed": "Videota ei voitu koota. Yritä uudelleen.",
+        "videoTooLong": "Video olisi yli 60 sekuntia pitkä. Lyhennä lauseita tai poista kohtaus.",
+        "videoUnsupportedOnServer": "Tämä palvelin ei osaa vielä tehdä videoita. Lataa sen sijaan oma videosi.",
+        "workerUnavailable": "Mediaa luova palvelu ei ole käynnissä. Yritä uudelleen muutaman minuutin kuluttua.",
+        "readFailed": "Etenemistä ei voitu lukea. Yritä uudelleen.",
+        "contentRejected": "Tekoäly kieltäytyi pyynnöstä turvallisuussyistä. Muuta kuvausta tai kuvaa ja yritä uudelleen."
+      },
+      "cancelError": "Pysäyttäminen ei onnistunut. Yritä uudelleen.",
+      "notVideo": "Valitse videotiedosto.",
+      "aiBadge": "Tekoäly",
+      "waitsForOther": "Toista kuvaa tai videota luodaan jo. Odota, että se valmistuu.",
+      "carouselWorking": "Piirretään dioja…",
+      "slide": "dia {done} / {total}",
+      "carouselHint": "Useita kuvia. Ne lisätään, kun ne ovat valmiita.",
+      "carouselKept": "Diat ovat valmiita ja tallennettu kirjastoosi. Omia tiedostojasi ei korvattu.",
+      "styleLabel": "Tyyli",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Arkielämä",
+        "flatLay": "Flat lay",
+        "minimal": "Minimalistinen",
+        "seasonal": "Vuodenaikaan sopiva"
+      },
+      "promptLabel": "Kirjoita koko kuvaus itse",
+      "directionLabel": "Lisävihjeitä (valinnainen)",
+      "advancedToggle": "Lisäasetukset",
+      "directionExample": "Esimerkiksi: puinen tausta, kirkas valo",
+      "promptNote": "Tekoäly piirtää juuri tämän ja ohittaa yllä olevat vihjeet."
+    },
+    "video": {
+      "scenesTitle": "Kohtaukset: kullakin yksi kuva ja yksi lause",
+      "sceneText": "Kohtauksen {number} teksti",
+      "imageOwn": "Oma kuvasi",
+      "imageAi": "Tekoäly piirtää",
+      "editText": "Muokkaa tekstiä",
+      "changeImage": "Vaihda kuva",
+      "removeScene": "Poista kohtaus {number}",
+      "addScene": "Lisää kohtaus",
+      "needsImageAi": "Kohtaus ilman kuvaa tarvitsee piirtävän tekoälyn. Yhdistä sellainen tai valitse kuvat.",
+      "voice": "Selostus",
+      "voiceHint": "Lukee jokaisen lauseen ääneen",
+      "noVoiceAi": "Puheen tekoälyä ei ole yhdistetty, joten videossa ei ole ääntä. Yhdistä OpenAI tai ElevenLabs lisätäksesi äänen.",
+      "unavailable": "Videoita ei voi vielä tehdä tällä palvelimella. Lataa oma videosi.",
+      "render": "Kokoa video",
+      "drawsMissing": "Tekoäly piirtää kuvan jokaiselle kohtaukselle, jolla ei ole kuvaa.",
+      "dialogTitle": "Luo video tästä julkaisusta",
+      "dialogDescription": "Valitse kohtaukset ja kokoa sitten video.",
+      "voiceName": "Ääni",
+      "voiceNamed": "Ääni: {voice}",
+      "voicePreview": "Kuuntele ääni {voice}",
+      "voiceSaveError": "Ääntä ei voitu tallentaa. Video käyttää silti valitsemaasi ääntä.",
+      "formatLabel": "Videon muoto",
+      "formatVertical": "Pysty 9:16",
+      "formatSquare": "Neliö 1:1",
+      "formatFeed": "Syöte 4:5",
+      "formatHint": "Pysty sopii Reelsiin, TikTokiin ja Storyihin. Neliö ja 4:5 näyttävät parhaimmilta syötteessä.",
+      "customize": "Mukauta",
+      "transitions": "Häivytys kohtausten välillä",
+      "transitionsHint": "Jokainen kohtaus sulautuu pehmeästi seuraavaan.",
+      "captions": "Teksti videolla",
+      "captionsHint": "Näyttää jokaisen lauseen videolla. Selostuksen kanssa se näkyy sitä luettaessa.",
+      "voiceProvider": "Kuka lukee videon",
+      "elevenlabsKeyRejected": "ElevenLabs hylkäsi API-avaimesi.",
+      "elevenlabsLoadError": "ElevenLabs-äänien lataaminen epäonnistui.",
+      "elevenlabsReconnect": "Yhdistä uudelleen",
+      "elevenlabsRetry": "Yritä uudelleen",
+      "elevenlabsLanguageOnly": "{language} äänet",
+      "elevenlabsShowMore": "Näytä {count} lisää",
+      "elevenlabsCost": "ElevenLabs veloittaa luetuista merkeistä ElevenLabs-paketistasi. Tämä video: noin {count} merkkiä."
+    },
+    "carousel": {
+      "intro": "Julkaisu, jota selataan pyyhkäisemällä, yksi idea kuvaa kohden.",
+      "chose": "Tekoäly valitsi tyylin <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Yhdistä tekoäly, joka osaa kirjoittaa, saadaksesi dioille ehdotuksia.",
+      "kindsLabel": "Karusellin tyyli",
+      "writing": "Kirjoitetaan dioja…",
+      "slidesTitle": "{count, plural, one {# kuva} other {# kuvaa}} · pyyhkäise nähdäksesi",
+      "headline": "Dian {number} otsikko",
+      "body": "Dian {number} otsikon alla oleva rivi",
+      "imageOwn": "Oma kuvasi",
+      "imageAi": "Tämän piirtää tekoäly",
+      "editText": "Muokkaa tekstiä",
+      "changeImage": "Vaihda kuva",
+      "removeSlide": "Poista dia {number}",
+      "addSlide": "Lisää dia",
+      "gap": "Diasta {number} puuttuu vielä {name}.",
+      "fillGap": "Täytä",
+      "skipped": "Ei lähetetä kohteisiin {names}: ne eivät ota useita kuvia.",
+      "range": "Sivusi ottavat {min}–{max} diaa.",
+      "create": "Tee kuvat",
+      "needsImageAi": "Dioihin ilman kuvaa tarvitaan piirtävä tekoäly. Yhdistä sellainen tai valitse omia kuvia.",
+      "drawsMissing": "{count, plural, one {# diassa ei ole kuvaa. Tekoäly piirtää sen, mikä on maksullista.} other {# diassa ei ole kuvaa. Tekoäly piirtää ne, mikä on maksullista.}}",
+      "rewriteTitle": "Kirjoitetaanko diat uudelleen?",
+      "rewriteBody": "Muokkasit joitakin dioja itse. Toinen tyyli kirjoittaa ne uudelleen ja korvaa tekstisi.",
+      "rewriteKeep": "Säilytä diani",
+      "rewriteConfirm": "Kirjoita uudelleen",
+      "writeSlides": "Kirjoita diat",
+      "kinds": {
+        "sales": "Myyminen",
+        "salesHint": "Ongelma, ratkaisu, kehotus ostaa",
+        "educational": "Vinkkien jakaminen",
+        "educationalHint": "Yksi vinkki kuvaa kohden",
+        "story": "Tarinan kertominen",
+        "storyHint": "Alku, huipentuma, loppu",
+        "fromPhotos": "Omista kuvistasi",
+        "fromPhotosHint": "Oikeita kuvia tekstillä"
+      },
+      "drawByAi": "Anna tekoälyn piirtää tämä",
+      "videoOnly": "{names} ottavat vain videon.",
+      "textChanged": "Julkaisu on muuttunut. Kirjoitetaanko diat uudelleen?"
+    },
+    "plan": {
+      "entry": "Sisältösuunnitelma",
+      "title": "Julkaisusuunnitelma",
+      "intro": "Tekoäly suunnittelee seuraavat julkaisusi päivä päivältä, vaihtelee julkaisutyyppejä ja huomioi alepäivät.",
+      "range": {
+        "week": "1 viikko",
+        "month": "1 kuukausi"
+      },
+      "perWeek": "{count, plural, one {# julkaisu viikossa} other {# julkaisua viikossa}}",
+      "perWeekLabel": "Julkaisuja viikossa",
+      "daysLabel": "Suunnitelman pituus",
+      "create": "Luo suunnitelma",
+      "creating": "Tekoäly suunnittelee julkaisujasi. Tämä voi kestää minuutin tai pari.",
+      "summary": "{count, plural, one {# julkaisu} other {# julkaisua}} ajalle {from}–{to}.",
+      "week": {
+        "this": "Tämä viikko",
+        "next": "Ensi viikko",
+        "of": "Viikko alkaen {date}"
+      },
+      "format": {
+        "image": "Yksi kuva",
+        "carousel": "Useita kuvia",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Muuta",
+      "changeTitle": "Muuta tätä julkaisua",
+      "anotherIdea": "Toinen idea",
+      "anotherIdeaHint": "Tekoäly ehdottaa toista ideaa samalle päivälle.",
+      "skip": "Ohita tämä julkaisu",
+      "skipHint": "Jätä se suunnitelman ulkopuolelle. Voit palauttaa sen.",
+      "restore": "Palauta",
+      "writing": "Kirjoitetaan",
+      "failed": "Kirjoittaminen ei onnistunut. Muuta sitä yrittääksesi uudelleen.",
+      "openDraft": "Avaa luonnos",
+      "needsInputStrip": "{count, plural, one {# julkaisu tarvitsee sinulta tiedon.} other {# julkaisua tarvitsee sinulta tiedon.}} Tekoäly jättää [...] kohtaan, josta tieto puuttuu.",
+      "more": "{count, plural, one {# julkaisu lisää} other {# julkaisua lisää}}",
+      "seeAll": "Näytä kaikki",
+      "showLess": "Näytä vähemmän",
+      "writeDrafts": "{count, plural, one {Luo # luonnos} other {Luo # luonnosta}}",
+      "writeNote": "Tekoäly kirjoittaa tekstin ja asettaa julkaisut luonnoksina kalenteriin. Valitset edelleen kuvat, videot ja julkaisupainikkeen itse.",
+      "progress": "Kirjoitettu {done} / {total}",
+      "stalledTitle": "Kirjoittaminen pysähtyi.",
+      "stalledBody": "Juuri nyt mitään ei kirjoiteta. Käynnistä uudelleen jatkaaksesi siitä, mihin se jäi.",
+      "startAgain": "Käynnistä uudelleen",
+      "done": "{count, plural, one {# luonnos kirjoitettu.} other {# luonnosta kirjoitettu.}}",
+      "seeCalendar": "Näytä kalenterissa",
+      "newPlan": "Suunnittele uudelleen",
+      "thinTitle": "Tekoälyn on ensin tiedettävä, mitä myyt.",
+      "thinAction": "Kerro tekoälylle sivustasi",
+      "emptyHint": "Valitse kesto ja tahti, niin tekoäly suunnittelee julkaisusi.",
+      "errors": {
+        "planDraftsInProgress": "Toista tämän työtilan suunnitelmaa kirjoitetaan jo. Odota, että se valmistuu.",
+        "planItemNotEditable": "Tätä julkaisua kirjoitetaan tai se on jo kirjoitettu.",
+        "planNothingToDraft": "Mikään tämän suunnitelman julkaisu ei odota luonnosta.",
+        "planNoFreeSlot": "Tällä jaksolla ei ole vapaata julkaisuaikaa. Määritä ensin julkaisuaikasi.",
+        "planStartInPast": "Tämä aloituspäivä on jo mennyt. Valitse tämä päivä tai myöhempi.",
+        "planStartInvalid": "Tätä aloituspäivää ei ole tai se on yli vuoden päässä. Valitse toinen päivä."
+      },
+      "reason": {
+        "stopped": "Kirjoittaminen pysähtyi ennen kuin tämä julkaisu valmistui. Luo luonnokset uudelleen.",
+        "connection": "Tekoälyyhteytesi hylättiin. Tarkista se Integraatioista ja luo luonnokset uudelleen.",
+        "notConnected": "Tekoälyä ei ole yhdistetty. Yhdistä yksi ja luo luonnokset uudelleen.",
+        "busy": "Tekoäly oli liian kiireinen. Luo luonnokset hetken päästä uudelleen.",
+        "dailyLimit": "Päivän tekoälyraja on täynnä. Luo luonnokset huomenna uudelleen.",
+        "retry": "Tällä kertaa kirjoittaminen ei onnistunut. Luo luonnokset uudelleen.",
+        "slow": "Tekoäly vastasi liian hitaasti. Luo luonnokset uudelleen."
+      },
+      "dailyLimitNote": "Päivän tekoälyraja on täynnä. Vielä kirjoittamattomat julkaisut pysyvät suunnitelmassa: luo luonnokset huomenna uudelleen.",
+      "destinationsLabel": "Julkaisut menevät kohteeseen",
+      "startDate": "Alku",
+      "shortfall": "{planned, plural, one {Vain # julkaisu mahtuu} other {Vain # julkaisua mahtuu}} pyydetyistä {requested}. Julkaisuaikasi ja jonossa olevat julkaisut jättävät liian vähän vapaita päiviä.",
+      "shortfallAction": "Aseta julkaisuajat"
+    },
+    "occasions": {
+      "title": "Kaupan omat päivät",
+      "intro": "Tekoäly muistuttaa ja ehdottaa julkaisuja ennen näitä päiviä sisäänrakennettujen juhlapäivien ja alepäivien lisäksi.",
+      "yearly": "joka vuosi",
+      "onceIn": "vain vuonna {year}",
+      "deleted": "Poistettu",
+      "deleteTitle": "Poistetaanko tämä päivä?",
+      "deleteDescription": "Tekoäly ei enää muistuta päivästä {name} eikä ehdota sille julkaisuja.",
+      "nameLabel": "Päivän nimi",
+      "dayLabel": "Päivä",
+      "monthLabel": "Kuukausi",
+      "yearLabel": "Vuosi",
+      "repeats": "Toistuu joka vuosi",
+      "saveError": "Päivää ei voitu tallentaa. Tarkista päivä ja yritä uudelleen.",
+      "addDate": "Lisää päivä",
+      "changeDate": "Muokkaa tätä päivää",
+      "limit": "Voit säilyttää enintään {max} omaa päivää. Poista yksi lisätäksesi uuden.",
+      "dayError": "Tätä päivää ei ole tässä kuussa. Tarkista päivä ja kuukausi."
+    },
+    "aiVideo": {
+      "modeLabel": "Videon tekotapa",
+      "assembleTitle": "Kokoa kuvista",
+      "assembleHint": "Nopea, käyttää oikeita kuviasi",
+      "aiTitle": "Tekoäly kuvaa videon",
+      "aiHint": "Liikkuva kohtaus, maksullinen",
+      "using": "Käytössä:",
+      "changeAi": "Vaihda tekoäly",
+      "promptLabel": "Tekoäly aikoo kuvata tämän kohtauksen · voit muokata sitä",
+      "promptAria": "Kohtauksen kuvaus",
+      "promptWriting": "Kirjoitetaan kohtauksen kuvausta…",
+      "writePrompt": "Kirjoita kohtauksen kuvaus",
+      "startTitle": "Aloita tästä kuvasta",
+      "startHint": "Jotta video näyttää oikealta tuotteelta",
+      "startNone": "Aloita kuvasta (valinnainen)",
+      "startNoneHint": "Ilman kuvaa tekoäly kuvaa pelkän kuvauksen perusteella",
+      "startChange": "Vaihda",
+      "startChoose": "Valitse kuva",
+      "startRemove": "Ei aloituskuvaa",
+      "durationLabel": "Kesto",
+      "seconds": "{count, plural, one {# sekunti} other {# sekuntia}}",
+      "frameFollows": "Kuvasuhde noudattaa kuvaasi.",
+      "costNoteSound": "Mukana ääni. Jokainen kuvaus veloitetaan Seedance-tililtäsi; pidempi video maksaa enemmän, ja uusi kuvaus veloitetaan uudelleen.",
+      "costNote": "Jokainen kuvaus veloitetaan Seedance-tililtäsi; pidempi video maksaa enemmän, ja uusi kuvaus veloitetaan uudelleen.",
+      "create": "Kuvaa video · {duration}",
+      "confirmTitle": "Kuvataanko tämä video?",
+      "confirmBody": "Se veloitetaan omalta Seedance-tililtäsi. Pidempi video maksaa enemmän, ja uusi kuvaus veloitetaan uudelleen.",
+      "confirmKeep": "Ei vielä",
+      "confirmGo": "Kyllä, kuvaa",
+      "connect": "Yhdistä Seedance kohdassa Integraatiot kuvataksesi videoita tekoälyllä. Videot veloitetaan omalta Seedance-tililtäsi. “Kokoa kuvista” toimii ilman sitä.",
+      "connectLink": "Yhdistä Seedance",
+      "unavailable": "Tekoälyvideo ei ole nyt käytettävissä. “Kokoa kuvista” toimii edelleen.",
+      "working": "Tekoäly kuvaa…",
+      "workingHint": "Se kestää yleensä muutaman minuutin. Voit poistua tästä näkymästä; video lisätään julkaisuun, kun se on valmis.",
+      "cancel": "Peruuta video",
+      "errors": {
+        "aiVideoDailyLimit": "Olet saavuttanut tämän päivän tekoälyvideoiden rajan. Yritä huomenna uudelleen tai kokoa video kuvista. Mitään ei veloitettu.",
+        "aiVideoDisabled": "Tekoälyvideo on pois päältä tällä palvelimella. Mitään ei veloitettu.",
+        "aiVideoNotConnected": "Seedancea ei ole yhdistetty. Yhdistä se kohdassa Integraatiot. Mitään ei veloitettu.",
+        "integrationUnavailable": "Seedance ei hyväksynyt avaintasi. Yhdistä uudelleen kohdassa Integraatiot. Jos video oli jo alkanut, tarkista Seedance-tilisi veloituksen varalta.",
+        "rateLimited": "Seedance on kiireinen. Yritä hetken kuluttua uudelleen. Mitään ei veloitettu.",
+        "resultUnknown": "Emme tiedä, vastaanottiko Seedance pyynnön. Se on voitu veloittaa: tarkista Seedance-tilisi ennen uutta yritystä.",
+        "videoDownloadFailed": "Video tehtiin ja veloitettiin, mutta sitä ei voitu tallentaa. Tarkista tiedosto Seedance-tililtäsi.",
+        "videoFailed": "Seedance ei pystynyt tekemään tätä videota. Se on voitu veloittaa: tarkista Seedance-tilisi ennen uutta yritystä.",
+        "videoModelNotOpen": "Tätä Seedance-mallia ei ole otettu käyttöön BytePlus-tililläsi. Ota se käyttöön siellä ja yritä uudelleen. Mitään ei veloitettu.",
+        "videoAccountOverdue": "BytePlus-tililläsi on erääntynyt saldo. Lataa saldoa BytePlusin laskutuskeskuksessa ja yritä uudelleen. Mitään ei veloitettu.",
+        "videoQuotaExceeded": "BytePlus-tilisi on saavuttanut tämän mallin käyttö- tai kokeilukiintiön, tai jonossa on liian monta videota. Tarkista kiintiösi BytePlus-konsolista ja yritä uudelleen. Mitään ei veloitettu.",
+        "videoRealFaceRejected": "Seedance ei hyväksy kuvaa oikeasta henkilöstä. Valitse toinen aloituskuva tai poista kuva ja yritä uudelleen.",
+        "videoContentRejected": "Seedance hylkäsi pyynnön, koska kuvaus, kuva tai tulos voi sisältää arkaluonteista tai tekijänoikeudella suojattua sisältöä. Muuta niitä ja yritä uudelleen.",
+        "videoOptionUnsupported": "Yhdistetty malli ei tee tätä kestoa tai kuvasuhdetta. Valitse jokin toinen. Mitään ei veloitettu.",
+        "videoRejected": "Seedance hylkäsi pyynnön, esimerkiksi koska aloituskuvassa on oikean ihmisen kasvot. Vaihda kuva tai kuvaus ja yritä uudelleen. Mitään ei veloitettu.",
+        "videoStartImageMissing": "Aloituskuva poistettiin kirjastostasi. Valitse toinen. Mitään ei veloitettu.",
+        "videoStartImageInvalid": "Aloituskuva ei täytä Seedancen vaatimuksia: 300–6000 pikseliä joka sivulta, leveyden ja korkeuden suhde 0,4–2,5, alle 30 Mt ja JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- tai HEIF-tiedosto. Valitse toinen kuva. Mitään ei veloitettu.",
+        "videoReferenceImageInvalid": "Viitekuva ei täytä Seedancen vaatimuksia: 300–6000 pikseliä joka sivulta, leveyden ja korkeuden suhde 0,4–2,5, alle 30 Mt ja JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- tai HEIF-tiedosto. Vaihda se ja yritä uudelleen. Mitään ei veloitettu.",
+        "videoReferenceImageMissing": "Viitekuva on poistettu kirjastostasi. Valitse toinen. Mitään ei veloitettu.",
+        "videoTimeout": "Seedance kesti liian kauan ja pyyntö pysäytettiin. Se on voitu veloittaa: tarkista Seedance-tilisi ennen uutta yritystä.",
+        "workerUnavailable": "Videoita tekevä palvelu pysähtyi ennen valmistumista. Jos video oli jo lähetetty Seedancelle, se on voitu veloittaa: tarkista Seedance-tilisi ennen uutta yritystä.",
+        "unknown": "Jokin meni pieleen. Jos video oli jo lähetetty Seedancelle, se on voitu veloittaa: tarkista Seedance-tilisi ennen uutta yritystä."
+      },
+      "cancelTitle": "Lopetetaanko videon tekeminen?",
+      "cancelBody": "Videopalveluntarjoajasi voi silti veloittaa tämän videon.",
+      "cancelKeep": "Jatka",
+      "cancelGo": "Lopeta",
+      "unavailableModel": "Yhdistettyä Seedance-mallia ei tueta. Tarkista se kohdassa Integraatiot.",
+      "ratioLabel": "Videon muoto",
+      "resolutionLabel": "Laatu",
+      "watermarkLabel": "Lisää “AI Generated” -vesileima",
+      "frameModeLabel": "Tee video",
+      "modeStart": "Yhdestä aloituskuvasta",
+      "modeReference": "Viitekuvista",
+      "referenceHint": "Video noudattaa näitä kuvia. Älä käytä kuvia, joissa näkyy oikean ihmisen kasvot: Seedance hylkää ne.",
+      "referenceAdd": "Lisää kuva",
+      "referenceRemove": "Poista tämä kuva",
+      "referenceCount": "{count}/{max} kuvaa",
+      "errorDetailLabel": "Palveluntarjoaja ilmoittaa:",
+      "off": "Tekoälyvideo on pois päältä tällä palvelimella. “Kokoa kuvista” toimii edelleen.",
+      "resolutionHint": "Korkeampi laatu maksaa enemmän Seedancessa."
+    },
+    "series": {
+      "entry": "Toistuvat tekoälyjulkaisut",
+      "title": "Toistuvat tekoälyjulkaisut",
+      "intro": "Aikataulun mukaan tekoäly kirjoittaa uuden julkaisun kuvan kanssa. Hyväksyt sen, ja sitten se julkaistaan.",
+      "publishTo": "Julkaise kohteeseen",
+      "topicLabel": "Mistä kirjoitetaan",
+      "topicPlaceholder": "Esimerkiksi: vinkkejä kahvin valmistukseen kotona",
+      "topicIdeas": {
+        "product": "Esittele yksi tuote",
+        "questions": "Vastaa asiakkaiden usein kysymään kysymykseen",
+        "behindScenes": "Kulissien takaa"
+      },
+      "whenLabel": "Milloin",
+      "kind": {
+        "daily": "Joka päivä",
+        "weekdays": "Viikonpäivät",
+        "dates": "Tietyt päivämäärät"
+      },
+      "weekdaysLabel": "Viikonpäivät",
+      "timeLabel": "Klo",
+      "timeNote": "Aikavyöhykkeellä {timezone}.",
+      "datesPick": "Valitse päivämäärät",
+      "datesCount": "{count} / {max} päivämäärää valittu",
+      "datesRemove": "Poista {date}",
+      "imageTitle": "Kuva jokaiseen julkaisuun",
+      "imageNote": "Tuotekuva, jos sellainen on, muuten tekoäly piirtää kuvan.",
+      "leadNote": "Tekoäly saa kirjoituksen valmiiksi 1 päivää ennen julkaisuaikaa ja ilmoittaa sinulle. Jos et ole hyväksynyt sitä siihen mennessä, julkaisua ei julkaista.",
+      "cost": "Noin {count} tekoälyn kirjoituskutsua ja enintään {count} tekoälyn piirtämää kuvaa kuukaudessa, veloitetaan tekoälytililtäsi.",
+      "costTotal": "Noin {count} tekoälyn kirjoituskutsua ja enintään {count} tekoälyn piirtämää kuvaa yhteensä, veloitetaan tekoälytililtäsi.",
+      "noAi": "Yhdistä tekstiä kirjoittava tekoäly aktivoidaksesi aikataulun.",
+      "turnOn": "Ota tämä aikataulu käyttöön",
+      "reason": {
+        "destination": "Valitse vähintään yksi sivu, jolle julkaistaan.",
+        "topic": "Kerro, mistä kirjoitetaan.",
+        "weekdays": "Valitse vähintään yksi päivä.",
+        "dates": "Valitse vähintään yksi päivämäärä.",
+        "time": "Valitse aika."
+      },
+      "created": "Aikataulu on käytössä. Ensimmäinen julkaisu on päivälle {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Sinulla on jo enimmäismäärä aikatauluja. Lopeta ensin yksi.",
+        "aiSeriesEnded": "Tämä aikataulu on päättynyt."
+      },
+      "list": {
+        "title": "Aikataulusi",
+        "state": {
+          "active": "Käynnissä",
+          "paused": "Tauolla",
+          "ended": "Päättynyt"
+        },
+        "next": "Seuraava julkaisu: {date}",
+        "daily": "Joka päivä klo {time}",
+        "weekdays": "{days} klo {time}",
+        "dates": "{count, plural, one {# päivämäärä} other {# päivämäärää}} klo {time}",
+        "pause": "Keskeytä",
+        "resume": "Jatka",
+        "edit": "Muokkaa",
+        "end": "Lopeta",
+        "endTitle": "Lopetetaanko tämä aikataulu?",
+        "endDescription": "Aikataulu pysähtyy lopullisesti eikä sitä voi avata uudelleen. Jo hyväksyntääsi odottavat julkaisut säilyvät.",
+        "endConfirm": "Lopeta aikataulu"
+      },
+      "editTitle": "Muokkaa aikataulua: {topic}",
+      "saveChanges": "Tallenna muutokset",
+      "cancelEdit": "Peruuta",
+      "saved": "Aikataulu tallennettu. Muutokset koskevat seuraavasta julkaisusta alkaen."
+    },
+    "approval": {
+      "title": "Odottaa hyväksyntääsi",
+      "intro": "Tekoäly on kirjoittanut etukäteen {count}{more, select, yes {+} other {}} {count, plural, one {julkaisun} other {julkaisua}}. Julkaisu julkaistaan vasta, kun olet hyväksynyt sen.",
+      "banner": "{count}{more, select, yes {+} other {}} tekoälyn kirjoittamaa {count, plural, one {julkaisua odottaa} other {julkaisua odottaa}} hyväksyntääsi",
+      "bannerAction": "Näytä",
+      "publishAt": "Julkaistaan {date} · {time}",
+      "hoursLeft": "{count, plural, one {# tunti} other {# tuntia}} jäljellä",
+      "pastTime": "Aika ohi · {date} {time}",
+      "notApproved": "Tätä julkaisua ei julkaistu, koska sitä ei hyväksytty.",
+      "aiPicture": "Tekoälyn piirtämä kuva",
+      "needsMedia": "Tarvitsee kuvan",
+      "viewEdit": "Näytä ja muokkaa",
+      "discard": "Hylkää tämä julkaisu",
+      "discardShort": "Hylkää",
+      "discardTitle": "Hylätäänkö tämä julkaisu?",
+      "discardDescription": "Tätä julkaisua ei julkaista klo {time}. Sisältö pysyy luonnoksissa.",
+      "approve": "Hyväksy",
+      "approveAnyway": "Hyväksy silti",
+      "pickTime": "Valitse toinen aika",
+      "pickTimeTitle": "Valitse toinen aika",
+      "pickTimeConfirm": "Hyväksy tälle ajalle",
+      "facts": {
+        "price": "{name} on muuttunut julkaisun kirjoittamisen jälkeen ({oldPrice} → {newPrice}). Tarkista teksti ja hyväksy sitten uudelleen.",
+        "name": "Tuotteen nimi on muuttunut julkaisun kirjoittamisen jälkeen ({oldName} → {newName}). Tarkista teksti ja hyväksy sitten uudelleen.",
+        "gone": "{name} ei ole enää kaupassa. Tarkista julkaisu ja hyväksy sitten uudelleen."
+      },
+      "approveAll": "Hyväksy {count} {count, plural, one {julkaisu} other {julkaisua}}, jotka ovat vielä ajoissa",
+      "approveAllNote": "Näet listan ja ajat ennen vahvistamista.",
+      "allTitle": "Hyväksytäänkö {count, plural, one {# julkaisu} other {# julkaisua}}?",
+      "allDescription": "Jokainen julkaisu julkaistaan näytettynä aikana.",
+      "allConfirm": "Hyväksy",
+      "allResultTitle": "{ok} / {total} hyväksytty",
+      "allDone": "Valmis",
+      "result": {
+        "approved": "Hyväksytty",
+        "approvalSlotPassed": "Aika on ohi",
+        "factsChanged": "Tuote on muuttunut: avaa tarkistaaksesi",
+        "socialPostChangedMeanwhile": "Muokattu välissä: avaa tarkistaaksesi",
+        "alreadyDecided": "Jo päätetty",
+        "other": "Hyväksyntä ei onnistunut",
+        "notSent": "Ei lähetetty: yritä uudelleen"
+      },
+      "errors": {
+        "slotPassed": "Suunniteltu aika on ohi. Valitse toinen aika.",
+        "changed": "Tämä julkaisu muuttui lukiessasi. Lue se uudelleen ja hyväksy sitten.",
+        "alreadyDecided": "Joku on jo päättänyt tästä julkaisusta."
+      },
+      "loadMore": "Näytä lisää",
+      "composerNote": {
+        "pending": "Tekoäly kirjoitti tämän julkaisun. Se julkaistaan klo {time}, kun hyväksyt sen.",
+        "expired": "Suunniteltu aika on ohi. Valitse uusi aika ja hyväksy sitten.",
+        "rejected": "Hylkäsit tämän julkaisun. Valitse aika ja hyväksy se julkaistaksesi."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} ei hyväksytty ajoissa",
+      "approveAllShown": "Hyväksy {count} näytettyä {count, plural, one {julkaisua} other {julkaisua}}, jotka ovat vielä ajoissa",
+      "leftOutNoPicture": "{count, plural, one {# julkaisusta puuttuu kuva, eikä sitä oteta mukaan.} other {# julkaisusta puuttuu kuva, eikä niitä oteta mukaan.}}",
+      "leftOutNotLoaded": "Mukana ovat vain näytetyt julkaisut. Näytä lisää, jotta loput tulevat mukaan.",
+      "emptyHint": "Mikään julkaisu ei odota vielä hyväksyntää. Julkaisut näkyvät tässä, kun toistuvat tekoälyjulkaisusi saavat yhden valmiiksi."
+    },
+    "language": {
+      "label": "Julkaisun kieli",
+      "byPage": "Sivun kieli",
+      "byPageNamed": "Sivun kieli ({name})",
+      "other": "Muu…",
+      "search": "Hae kieltä",
+      "noMatch": "Kieltä ei löytynyt",
+      "hint": "Tekoäly kirjoittaa julkaisun, diat ja videon tällä kielellä."
     }
   }
 }

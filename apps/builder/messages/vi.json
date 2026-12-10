@@ -1565,7 +1565,13 @@
     "title": "Token workspace"
   },
   "dialog": {
-    "deleteConfirmation": "Bạn có thực sự chắc chắn?\nHành động này không thể hoàn tác.\nĐiều này sẽ xóa vĩnh viễn {feature} khỏi máy chủ của chúng tôi."
+    "deleteConfirmation": "Bạn có thực sự chắc chắn?\nHành động này không thể hoàn tác.\nĐiều này sẽ xóa vĩnh viễn {feature} khỏi máy chủ của chúng tôi.",
+    "leaveGuard": {
+      "title": "Rời trang?",
+      "body": "Nội dung bạn vừa sửa chưa được lưu.",
+      "stay": "Ở lại",
+      "leave": "Rời trang"
+    }
   },
   "fields": {
     "optionalHint": "(không bắt buộc)",
@@ -13976,7 +13982,11 @@
       "hideComments": "Ẩn tất cả bình luận",
       "hidePhoneComments": "Ẩn bình luận có số điện thoại",
       "skipComments": "Bỏ qua bình luận (đánh dấu đã đọc)",
-      "unavailable": "Kênh này chưa hỗ trợ cài đặt bình luận theo từng bài viết."
+      "unavailable": "Kênh này chưa hỗ trợ cài đặt bình luận theo từng bài viết.",
+      "label": "Cài đặt",
+      "connected": "Trang đã kết nối",
+      "feeds": "Nguồn bài tự động (RSS)",
+      "aiInUse": "AI đang dùng"
     },
     "sync": {
       "refresh": "Làm mới bài viết",
@@ -14043,11 +14053,9 @@
       "unknown": "Chưa được báo cáo"
     },
     "tabs": {
-      "posts": "Bài viết",
+      "posts": "Bài đăng",
       "calendar": "Lịch",
-      "connect": "Kết nối",
-      "feeds": "Nguồn cấp dữ liệu",
-      "analytics": "Phân tích"
+      "analytics": "Hiệu quả"
     },
     "calendar": {
       "views": {
@@ -14084,7 +14092,8 @@
       "scheduleLabel": "Lên lịch vào",
       "pickTime": "Chọn ngày và giờ",
       "status": {
-        "draft": "Bản nháp"
+        "draft": "Bản nháp",
+        "awaitingApproval": "Chờ bạn duyệt"
       },
       "errors": {
         "past": "Hãy chọn thời điểm cách bây giờ ít nhất 15 phút.",
@@ -14096,9 +14105,9 @@
         "filters": {
           "all": "Tất cả",
           "drafts": "Bản nháp",
-          "scheduled": "Đã lên lịch",
+          "scheduled": "Sắp đăng",
           "published": "Đã đăng",
-          "needsAttention": "Cần chú ý"
+          "needsAttention": "Cần xử lý"
         },
         "empty": {
           "all": "Không có bài viết",
@@ -14467,12 +14476,18 @@
     },
     "show": {
       "label": "Hiển thị",
-      "channels": "Trên các kênh"
+      "channels": "Danh sách bài đăng",
+      "awaiting": "Chờ duyệt"
     },
     "composed": {
       "deleted": "Đã xóa bài viết.",
       "deleteTitle": "Xóa bài viết này?",
-      "deleteDescription": "Bản nháp sẽ bị xóa vĩnh viễn. Bài viết đã lên lịch sẽ bị hủy và không được đăng."
+      "deleteDescription": "Bản nháp sẽ bị xóa vĩnh viễn. Bài viết đã lên lịch sẽ bị hủy và không được đăng.",
+      "primary": {
+        "continue": "Làm tiếp",
+        "approve": "Duyệt",
+        "viewError": "Xem lỗi"
+      }
     },
     "analytics": {
       "title": "Phân tích bài đăng",
@@ -14526,7 +14541,7 @@
         "description": "{metric} tăng theo kênh hoặc trang",
         "by": {
           "channel": "Kênh",
-          "inbox": "Trang và tài khoản"
+          "inbox": "Trang"
         },
         "empty": "Không có dữ liệu cho các bộ lọc này"
       },
@@ -14555,13 +14570,14 @@
         "cellEmpty": "{when}: không có bài đăng",
         "legendLow": "Thấp hơn",
         "legendHigh": "Cao hơn",
-        "legendTop": "Khung giờ tốt nhất",
-        "scoreHint": "Điểm 1,0 tương ứng với một bài đăng thông thường của cùng trang.",
+        "legendTop": "Khung giờ tốt nhất (từ {min} bài)",
+        "scoreHint": "Màu thể hiện điểm của từng khung giờ, kể cả khung chỉ có một bài, nên ô đậm nhất có thể là khung quá ít bài để xếp hạng. Điểm 1,0 là một bài điển hình của cùng trang. Khung giờ tốt nhất chỉ được xếp hạng từ các khung có ít nhất {min} bài.",
         "topHeading": "Khung giờ mạnh nhất",
         "slotDetail": "Điểm {score} · {posts, plural, one {# bài đăng} other {# bài đăng}}",
         "insufficientTitle": "Chưa đủ dữ liệu",
         "insufficientHint": "Cần ít nhất {min} bài đăng được đăng trong khoảng 90 đến 3 ngày trước để xác định thời điểm tốt nhất. Hiện có {count}.",
-        "capped": "Chỉ sử dụng một mẫu gồm các bài đăng gần đây nhất."
+        "capped": "Chỉ sử dụng một mẫu gồm các bài đăng gần đây nhất.",
+        "topReason": "Xếp theo điểm trung vị trong các khung có ít nhất {min} bài. Khung đầu tiên dựa trên {posts} bài."
       },
       "coverage": {
         "noneTitle": "Chưa có lịch sử",
@@ -14614,6 +14630,29 @@
         "rateLimited": "Kênh yêu cầu giảm tốc độ. Hãy thử lại sau vài phút.",
         "failed": "Xuất thất bại. Hãy thử lại."
       }
+    },
+    "header": {
+      "plan": "Lập kế hoạch",
+      "create": "Tạo bài",
+      "blocked": "Gói hoặc thời gian dùng thử của workspace đã hết hạn nên không thể tạo bài."
+    },
+    "create": {
+      "label": "Cách tạo bài",
+      "quick": "AI viết nhanh",
+      "write": "Tự viết"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# bài cần xử lý} other {# bài cần xử lý}}",
+      "view": "Xem"
+    },
+    "moreActions": "Thêm thao tác",
+    "start": {
+      "noPageTitle": "Kết nối trang để bắt đầu đăng bài",
+      "noPageAction": "Kết nối trang",
+      "noPostsTitle": "Chưa có bài nào"
+    },
+    "edit": {
+      "title": "Sửa bài"
     }
   },
   "socialAccounts": {
@@ -14664,6 +14703,7 @@
     "draftSaved": "Đã lưu bản nháp",
     "noTargets": "Chọn ít nhất một điểm đến để bắt đầu.",
     "preview": "Xem trước",
+    "previewPage": "Trang xem trước",
     "previewError": "Không thể cập nhật bản xem trước.",
     "issueCount": "Vấn đề cần sửa: {count}",
     "saveDraft": "Lưu bản nháp",
@@ -14714,6 +14754,7 @@
       "mediaTooLong": "Có video quá dài.",
       "mediaTooMany": "Quá nhiều tệp.",
       "mediaTooShort": "Có video quá ngắn.",
+      "mediaResolutionTooLow": "Khung hình của video nhỏ hơn mức mạng xã hội cho phép.",
       "optionsInvalid": "Cài đặt không hợp lệ.",
       "textRequired": "Cần có nội dung văn bản.",
       "textTooLong": "Văn bản quá dài.",
@@ -14722,7 +14763,9 @@
       "tooManyParts": "Số phần nhiều hơn mức mạng cho phép.",
       "partTextRequired": "Phần này cần có nội dung.",
       "partTextTooLong": "Phần này dài hơn mức mạng cho phép.",
-      "tooManyLinks": "Nội dung này có nhiều liên kết hơn mức Threads cho phép (tối đa 5)."
+      "tooManyLinks": "Nội dung này có nhiều liên kết hơn mức Threads cho phép (tối đa 5).",
+      "mediaProcessingFailed": "Có tệp không tối ưu được. Hãy thay bằng tệp khác.",
+      "coverImageInvalid": "Không dùng được ảnh bìa này. Hãy chọn ảnh khác (Instagram cần ảnh JPEG, tối đa 8 MB)."
     },
     "publishStarted": "Đã bắt đầu đăng bài",
     "publishRefused": "Không thể đăng bài như hiện tại. Hãy sửa các vấn đề được hiển thị.",
@@ -14811,21 +14854,6 @@
     "partsRemaining": "{count, plural, one {Có thể thêm # phần nữa} other {Có thể thêm # phần nữa}}",
     "firstCommentTitle": "Bình luận đầu tiên",
     "firstCommentPlaceholder": "Được đăng dưới dạng bình luận ngay sau bài đăng",
-    "aiAssist": "Viết bằng AI",
-    "aiPrivacy": "Nội dung bạn nhập được gửi tới nhà cung cấp AI bạn chọn bên dưới. Không có gì được lưu hoặc đăng cho đến khi bạn chèn vào.",
-    "aiIntegration": "Tích hợp AI",
-    "aiNoIntegration": "Chưa có tích hợp AI nào được kết nối.",
-    "aiConnectIntegration": "Kết nối tích hợp AI",
-    "aiMode": "AI nên làm gì?",
-    "aiModes": {
-      "write": "Viết bài mới",
-      "rewrite": "Viết lại",
-      "shorten": "Rút gọn",
-      "expand": "Mở rộng",
-      "tone": "Đổi giọng điệu",
-      "fit": "Vừa với giới hạn của điểm đăng",
-      "hashtags": "Gợi ý hashtag"
-    },
     "aiTone": "Giọng điệu",
     "aiTones": {
       "friendly": "Thân thiện",
@@ -14836,38 +14864,17 @@
       "persuasive": "Thuyết phục",
       "inspiring": "Truyền cảm hứng"
     },
-    "aiBrief": "Bài đăng nói về điều gì?",
-    "aiBriefPlaceholder": "Ví dụ: thông báo khuyến mãi cuối tuần, giảm 20%",
-    "aiUsesPostText": "Dùng nội dung bài đăng ở trên.",
-    "aiNeedsPostText": "Hãy viết nội dung bài đăng trước.",
-    "aiFitNeedsDestination": "Hãy chọn một điểm đăng trước.",
-    "aiGenerate": "Tạo",
-    "aiGenerating": "Đang viết…",
-    "aiSuggestion": "Gợi ý",
-    "aiCutToLimit": "Đã cắt theo giới hạn {limit, plural, one {# ký tự} other {# ký tự}}.",
-    "aiInsert": "Chèn vào cuối",
-    "aiReplace": "Thay nội dung bài đăng",
-    "aiHashtags": "Hashtag",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Lời kêu gọi hành động",
-    "aiCallToActionText": "Nội dung lời kêu gọi (không bắt buộc)",
-    "aiCallToActionPlaceholder": "Ví dụ: Đặt bàn ngay hôm nay",
-    "aiVariants": "Số phương án",
-    "aiPerNetwork": "Viết riêng cho từng kênh",
-    "aiPerNetworkHint": "Mỗi mạng có một phiên bản theo phong cách riêng.",
-    "aiOption": "Phương án {number}",
-    "aiApplyTo": "Áp dụng cho {network}",
-    "aiApplyToEach": "Áp dụng cho từng kênh",
-    "aiHashtagPick": "Nhấp vào hashtag để thêm vào bài đăng.",
     "aiErrors": {
-      "modelNotChosen": "Hãy chọn tích hợp và mô hình AI để viết bằng AI.",
       "needsReconfiguration": "Tích hợp AI đã chọn đã bị xóa, tắt hoặc không hợp lệ.",
       "rateLimited": "Quá nhiều yêu cầu AI. Hãy thử lại sau giây lát.",
       "timeout": "Mô hình AI không phản hồi kịp. Hãy thử lại.",
       "provider": "Nhà cung cấp AI không viết được nội dung. Hãy thử lại.",
       "inProgress": "Một yêu cầu AI đang chạy.",
       "blocked": "Gói hoặc thời gian dùng thử của không gian làm việc này đã hết hạn.",
-      "generic": "Không viết được nội dung. Hãy thử lại."
+      "generic": "Không viết được nội dung. Hãy thử lại.",
+      "notConnected": "Hãy kết nối một tích hợp AI trong Cài đặt để viết bằng AI.",
+      "dailyLimit": "Đã hết lượt dùng AI hôm nay. Hãy thử lại vào ngày mai."
     },
     "snippets": "Mẫu văn bản",
     "snippetsKinds": {
@@ -14953,6 +14960,32 @@
       "excluded": "Đã bỏ qua",
       "missed": "Đã lỡ",
       "skipped": "Không được tạo"
+    },
+    "videoCover": {
+      "title": "Ảnh bìa",
+      "frame": "Xem trước ảnh bìa",
+      "position": "Chọn khung hình làm ảnh bìa",
+      "at": "Tại giây {seconds}",
+      "usedBy": "{used} dùng ảnh bìa này.",
+      "usedAndIgnored": "{used} dùng ảnh bìa này; {ignored} tự chọn ảnh bìa riêng.",
+      "modeFrame": "Chọn khung hình",
+      "modeImage": "Tải ảnh bìa",
+      "chooseImage": "Chọn ảnh",
+      "changeImage": "Đổi ảnh",
+      "removeImage": "Xóa ảnh",
+      "imageAlt": "Xem trước ảnh bìa",
+      "imageUsedBy": "{used} dùng ảnh này.",
+      "frameUsedBy": "{used} dùng khung hình đã chọn.",
+      "othersPickOwn": "{ignored} tự chọn ảnh bìa riêng.",
+      "imageHint": "Instagram cần ảnh JPEG, tối đa 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Đang tối ưu video…} other {Đang tối ưu ảnh…}}",
+      "failed": "{kind, select, video {Không đọc được video này} other {Không đọc được ảnh này}}",
+      "retry": "Thử lại",
+      "uploadAnother": "{kind, select, video {Tải video khác} other {Tải ảnh khác}}",
+      "publishWait": "{kind, select, video {Đợi video tối ưu xong} other {Đợi ảnh tối ưu xong}}",
+      "scheduleHint": "{kind, select, video {Bài sẽ đăng khi video tối ưu xong} other {Bài sẽ đăng khi ảnh tối ưu xong}}"
     }
   },
   "postCommentVariables": {
@@ -15898,6 +15931,776 @@
     "notes": {
       "some": "{channel}: chỉ {styles}",
       "none": "{channel} hiển thị ký hiệu như đã nhập"
+    }
+  },
+  "forbidden": {
+    "title": "Bạn cần quyền quản trị",
+    "description": "Phần này chỉ dành cho quản trị viên của workspace. Hãy nhờ quản trị viên cấp quyền cho bạn hoặc thay đổi giúp."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Đọc video thành tiếng bằng giọng tự nhiên từ tài khoản ElevenLabs của chính bạn. ElevenLabs tính phí vào tài khoản của bạn theo số ký tự được đọc.",
+      "label": "Giọng đọc (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Kiểu giọng",
+      "modelHint": "Cả hai đều đọc được tiếng Việt. “Tự nhiên hơn” tốn khoảng gấp đôi số ký tự trong gói.",
+      "models": {
+        "eleven_flash_v2_5": "Nhanh, tiết kiệm",
+        "eleven_v3": "Tự nhiên hơn"
+      },
+      "save": "Lưu",
+      "saved": "Đã lưu cài đặt"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Tạo video ngắn bằng AI từ tài khoản Seedance của chính bạn. Mỗi video được tính phí vào tài khoản đó.",
+      "label": "Video AI (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Độ phân giải mặc định",
+      "resolutionHint": "Dùng cho các video AI mới, trừ khi video đó chọn độ phân giải khác. Độ phân giải càng cao càng tốn phí, và không phải mô hình nào cũng làm được mọi độ phân giải.",
+      "watermarkLabel": "Mặc định thêm hình mờ “AI Generated”",
+      "save": "Lưu",
+      "saved": "Đã lưu cài đặt"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Gợi ý ý tưởng",
+    "suggestingIdeas": "Đang gợi ý…",
+    "stepOf": "Bước {step} / {total}",
+    "aiInUse": {
+      "title": "AI đang dùng",
+      "intro": "Hệ thống đã chọn sẵn từ các AI bạn kết nối. Đổi lúc nào cũng được; lựa chọn này dùng cho cả khi gọi qua API.",
+      "change": "Đổi",
+      "connect": "Kết nối",
+      "done": "Xong",
+      "notConnected": "Chưa kết nối",
+      "connectMore": "Kết nối thêm AI",
+      "onlyConnected": "Chỉ hiện AI bạn đã kết nối.",
+      "adminOnly": "Chỉ quản trị viên không gian làm việc mới có thể đổi AI đang dùng.",
+      "tasks": {
+        "write": "Viết bài",
+        "image": "Vẽ ảnh",
+        "voice": "Giọng đọc trong video",
+        "video": "Quay video"
+      },
+      "needs": {
+        "write": "cần một AI đã kết nối",
+        "image": "cần OpenAI, Gemini hoặc Muse",
+        "voice": "cần OpenAI hoặc ElevenLabs",
+        "video": "cần Seedance"
+      },
+      "pick": "Chọn AI: {task}",
+      "voiceName": "giọng {voice}",
+      "line": "Đang dùng: {name}",
+      "changeAi": "Đổi AI",
+      "replaced": "AI bạn chọn không còn dùng được, đang dùng {name} thay thế.",
+      "saveError": "Không đổi được AI. Hãy thử lại."
+    },
+    "prompt": {
+      "boxLabel": "Bạn muốn đăng gì?",
+      "placeholder": "Bạn muốn đăng gì? Ví dụ: giới thiệu sản phẩm mới, báo khuyến mãi, chia sẻ một mẹo hữu ích",
+      "create": "Tạo bài",
+      "preparing": "Đang chuẩn bị bài cho bạn…",
+      "selectOne": "Chọn ít nhất một trang",
+      "noAi": "Kết nối AI để tạo bài từ một câu",
+      "connectAi": "Kết nối AI",
+      "writeMyself": "Tự viết bài",
+      "noDestination": "Bạn chưa kết nối trang để đăng bài",
+      "connectPage": "Kết nối trang",
+      "needsTopic": "AI chưa đủ thông tin về trang để tự chọn chủ đề. Hãy gõ điều bạn muốn đăng."
+    },
+    "draft": {
+      "bannerTitle": "AI viết từ câu của bạn",
+      "bannerNoSentence": "AI chọn ý từ trang của bạn",
+      "rewrite": "Viết lại",
+      "rewriting": "Đang viết lại…",
+      "rewritten": "Đã viết bản mới",
+      "rewriteConfirmTitle": "Thay phần bạn đã sửa?",
+      "rewriteConfirmBody": "Bạn đã sửa chữ. Viết lại sẽ thay bằng bản mới. Bạn có thể hoàn tác ngay sau đó.",
+      "mediaPreparing": "Đang chuẩn bị ảnh…",
+      "mediaDrawnByAi": "AI vẽ",
+      "mediaDrawAnother": "Vẽ ảnh khác",
+      "mediaUseMine": "Dùng ảnh của tôi",
+      "mediaChoose": "Chọn ảnh",
+      "mediaFailed": "Bài đã viết xong. Chưa tạo được ảnh.",
+      "mediaRequiredFor": "Chưa đăng được nếu thiếu ảnh: {names}.",
+      "missingList": "Chỗ cần điền",
+      "missingChip": "Chạm để điền [{name}]",
+      "missingFooter": "{count, plural, one {Còn # chỗ cần bạn điền} other {Còn # chỗ cần bạn điền}}: {names}",
+      "fill": "Điền",
+      "fillTitle": "Điền {name}",
+      "fillApply": "Áp dụng",
+      "postingTime": "Giờ đăng",
+      "pickOwnTime": "Tự chọn",
+      "scheduleAt": "Hẹn đăng {time}",
+      "scheduleMissingTitle": "Còn thiếu thông tin",
+      "scheduleMissingBody": "Còn cần điền: {names}. Vẫn hẹn đăng?",
+      "scheduleAnyway": "Vẫn hẹn đăng"
+    },
+    "inline": {
+      "shorten": "Rút gọn cho {name}",
+      "useProductImage": "Lấy ảnh sản phẩm",
+      "shortened": "Đã rút gọn bài cho {name}",
+      "outdated": "Bài đã thay đổi trong lúc AI làm việc nên chưa thay gì cả.",
+      "productImageAdded": "Đã thêm ảnh sản phẩm",
+      "firstCommentAdded": "Đã thêm bình luận đầu tiên",
+      "useFirstComment": "Dùng bình luận gợi ý: {text}",
+      "suggestFirstComment": "Gợi ý bình luận đầu tiên",
+      "createImage": "Tạo ảnh cho bài này",
+      "createVideo": "Tạo video từ bài này"
+    },
+    "review": {
+      "remaining": "{count, plural, one {Còn # việc trước khi đăng} other {Còn # việc trước khi đăng}}"
+    },
+    "errors": {
+      "cannotWrite": "Chưa viết được bài. Hãy thử lại.",
+      "brokenAi": "AI từ chối yêu cầu: khóa không dùng được hoặc tài khoản AI hết tiền/hết hạn mức. Kiểm tra trong Tích hợp.",
+      "reconnectAi": "Mở Tích hợp"
+    },
+    "pageProfile": {
+      "entry": "AI hiểu gì về trang của bạn",
+      "title": "AI đang hiểu gì về trang của bạn",
+      "intro": "AI tự đọc từ trang và bài cũ. Sai chỗ nào bạn sửa chỗ đó, AI sẽ nhớ.",
+      "sells": "Bạn bán gì",
+      "voice": "Cách bạn hay viết",
+      "contact": "Địa chỉ, giờ mở cửa, số điện thoại",
+      "questions": "Khách hay hỏi",
+      "edit": "Sửa",
+      "editField": "Sửa {field}",
+      "sourceLine": "AI đọc từ: {sources}",
+      "sources": {
+        "facts": "thông tin trang",
+        "posts": "bài cũ của trang",
+        "comments": "bình luận trên bài của trang",
+        "products": "sản phẩm của bạn"
+      },
+      "editedByYou": "Bạn đã tự viết mục này",
+      "empty": "Chưa tìm thấy gì",
+      "instructionsTitle": "Bạn đã dặn AI",
+      "instructionAdd": "Dặn thêm",
+      "instructionPlaceholder": "Ví dụ: không dùng emoji",
+      "instructionRemove": "Xóa: {text}",
+      "instructionRemoved": "Đã xóa lời dặn",
+      "updated": "Cập nhật {time}",
+      "rebuild": "Đọc lại trang",
+      "rebuilding": "Đang đọc trang…",
+      "notRead": "AI chưa đọc trang này.",
+      "readNow": "Đọc trang",
+      "thinTitle": "Trang chưa đủ dữ liệu",
+      "sellsQuestion": "Bạn bán gì?",
+      "sellsPlaceholder": "Ví dụ: cà phê muối và bánh ngọt buổi sáng",
+      "failedTitle": "AI chưa đọc được trang của bạn. Hãy thử đọc lại.",
+      "pickPage": "Trang",
+      "rebuildTooSoon": "Bạn có thể đọc lại trang sau {minutes} phút kể từ lần trước.",
+      "refreshFailed": "AI chưa đọc lại được trang của bạn. Bạn đang xem bản trước đó.",
+      "slow": "Việc này lâu hơn bình thường. Trang sẽ tự cập nhật khi xong."
+    },
+    "guided": {
+      "rail": {
+        "label": "Các bước tạo bài",
+        "1": "Chủ đề",
+        "2": "Nội dung",
+        "3": "Hình / video",
+        "4": "Thời gian đăng",
+        "5": "Xem lại"
+      },
+      "entry": "AI dẫn từng bước",
+      "skip": "Bỏ qua",
+      "createForMe": "Tạo bài giúp tôi",
+      "noAi": {
+        "title": "Muốn AI viết bài giúp bạn?",
+        "body": "Kết nối AI một lần bằng API key. Bạn vẫn tự viết bài được ở bên dưới."
+      },
+      "source": {
+        "product": "Từ sản phẩm",
+        "comment": "Khách hay hỏi",
+        "occasion": "Sắp tới",
+        "pastPost": "Từ bài cũ",
+        "pageFit": "Hợp với trang"
+      },
+      "step1": {
+        "title": "Đăng về cái gì?",
+        "description": "Chọn một ý. AI gợi ý từ trang, bài cũ, sản phẩm và câu khách hay hỏi.",
+        "more": "Xem ý khác",
+        "haveOwn": "Bạn đã có sẵn?",
+        "ownIdea": "Ý của tôi",
+        "myImage": "Ảnh của tôi",
+        "oneProduct": "Một sản phẩm",
+        "askNote": "Bạn cho biết chi tiết, AI viết",
+        "createForMeHint": "Không muốn chọn? AI tự chọn ý, viết bài, chọn ảnh và giờ đăng.",
+        "sellsContinue": "Xem ý tưởng"
+      },
+      "question": {
+        "title": "AI cần bạn cho biết một điều",
+        "description": "AI không tự đoán giá hay khuyến mãi. Bạn điền, AI viết bài.",
+        "extra": "Điều gì khác (không bắt buộc)",
+        "write": "Viết bài",
+        "ownTitle": "Bài này nói về gì?",
+        "ownLabel": "Ý của bạn"
+      },
+      "step2": {
+        "title": "Chọn cách mở đầu",
+        "start": "Viết bằng AI",
+        "perPage": "Bài viết cho từng trang",
+        "next": "Tiếp: chọn ảnh",
+        "rewrite": "Viết lại",
+        "shorter": "Ngắn hơn",
+        "funnier": "Vui hơn",
+        "edit": "Tự sửa chữ",
+        "doneEditing": "Sửa xong"
+      },
+      "step3": {
+        "title": "Chọn hình cho bài",
+        "yours": "Ảnh của bạn",
+        "upload": "Tải ảnh lên",
+        "noImage": "Không cần ảnh",
+        "next": "Tiếp: chọn giờ đăng",
+        "tab": {
+          "image": "Một ảnh",
+          "video": "Video",
+          "carousel": "Nhiều ảnh"
+        },
+        "makeVideo": "Làm video",
+        "videoOnly": "{names} chỉ nhận video.",
+        "uploadVideo": "Tải video lên"
+      },
+      "step4": {
+        "title": "Đăng khi nào?",
+        "next": "Xem lại bài",
+        "now": "Đăng ngay",
+        "pick": "Tự chọn giờ",
+        "later": "Để sau",
+        "reasonGeneral": "Trang chưa có đủ bài cũ để biết giờ nào tốt. Đây là giờ nhiều người hay lên mạng.",
+        "reason": {
+          "bestTime": "Bài của bạn đăng giờ này thường được xem nhiều hơn.",
+          "nextFreeSlot": "Giờ đăng quen thuộc tiếp theo của trang.",
+          "emptyDay": "Ngày này bạn chưa có bài nào."
+        },
+        "error": "Chưa tải được giờ đăng. Hãy thử lại."
+      },
+      "step5": {
+        "title": "Xem lại trước khi đăng",
+        "todo": "{count, plural, one {Còn # việc trước khi đăng} other {Còn # việc trước khi đăng}}",
+        "issue": {
+          "missingFact": "Bài còn thiếu: {name}.",
+          "tooLong": "Bài hơi dài cho {name}.",
+          "mediaRequired": "{name} cần có ảnh hoặc video.",
+          "channelUnsupported": "{name} chưa đăng được bài này.",
+          "videoRequired": "{name} cần có video."
+        },
+        "fixText": "Sửa",
+        "postTo": "Đăng lên",
+        "when": "Lúc",
+        "change": "Đổi",
+        "saveDraft": "Lưu nháp",
+        "postNow": "Đăng ngay",
+        "footerNote": "Bài chỉ lên trang khi bạn bấm nút này. Bài đang làm luôn được tự lưu.",
+        "editMore": "Sửa kỹ hơn",
+        "done": "Xong",
+        "makeVideo": "Làm video",
+        "renderVideo": "Dựng video",
+        "waitsForMedia": "Ảnh hoặc video của bạn vẫn đang được làm. Xong rồi bạn mới hẹn đăng hoặc đăng được."
+      },
+      "working": {
+        "title": "AI đang chuẩn bị bài",
+        "stop": "Dừng lại",
+        "idea": "Chọn ý",
+        "write": "Viết bài",
+        "image": "Chọn ảnh",
+        "time": "Chọn giờ",
+        "hint": "Chữ hiện trước. Thường mất chưa tới một phút."
+      },
+      "inProgress": {
+        "title": "Đang làm dở",
+        "continue": "Làm tiếp",
+        "noText": "Bài chưa có chữ",
+        "missing": "{count, plural, one {Còn # việc cần bạn làm} other {Còn # việc cần bạn làm}}",
+        "delete": "Xóa"
+      },
+      "changedElsewhere": "Bài này đã được sửa ở nơi khác, nên chúng tôi mở nó trong trình soạn bài."
+    },
+    "composerIdeas": {
+      "title": "Chưa biết viết gì?"
+    },
+    "chips": {
+      "better": "Viết hay hơn",
+      "opening": "Đổi câu mở đầu",
+      "perChannel": "Chỉnh riêng từng kênh"
+    },
+    "sheet": {
+      "titleBetter": "Viết hay hơn",
+      "titleOpening": "Đổi câu mở đầu",
+      "titlePerChannel": "Chỉnh riêng từng kênh",
+      "description": "Chọn một bản để dùng cho bài đăng.",
+      "youWrote": "Bạn viết",
+      "again": "Thử lại",
+      "shorter": "Ngắn hơn",
+      "playful": "Vui hơn",
+      "hashtags": "Thêm hashtag",
+      "options": "Tùy chọn",
+      "toneAuto": "Giữ giọng hiện tại",
+      "keep": "Giữ bản cũ",
+      "use": "Dùng bản này",
+      "applied": "Đã thay nội dung bài",
+      "stale": "Nội dung đã đổi khi bảng này đang mở. Hãy đóng và thử lại.",
+      "close": "Đóng",
+      "replacesOwn": "Nội dung bạn đã viết riêng cho từng trang cũng sẽ bị thay."
+    },
+    "media": {
+      "attachError": "File đã xong nhưng chưa thêm được vào bài. Hãy chọn nó trong thư viện.",
+      "keptInRow": "Ảnh AI vẽ đã xong. Ảnh nằm trong hàng ảnh, lựa chọn của bạn vẫn giữ nguyên.",
+      "videoKept": "Video đã xong và được lưu trong thư viện. Ảnh hoặc video của bạn không bị thay.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Video chưa có tiếng vì chưa kết nối AI giọng đọc. Hãy kết nối OpenAI hoặc ElevenLabs.",
+        "voiceTextTooLong": "Video chưa có tiếng vì có câu quá dài để đọc. Hãy rút ngắn câu đó.",
+        "voiceKeyInvalid": "Video chưa có tiếng vì ElevenLabs từ chối khóa của bạn. Hãy kết nối lại ElevenLabs.",
+        "voiceQuotaExceeded": "Video chưa có tiếng vì gói ElevenLabs của bạn đã hết ký tự hoặc hết lượt trong ngày.",
+        "voiceNotFound": "Video chưa có tiếng vì giọng đã chọn không còn trong tài khoản ElevenLabs. Hãy chọn giọng khác.",
+        "voiceRateLimited": "Video chưa có tiếng vì ElevenLabs đang bận. Hãy thử lại sau ít phút.",
+        "voiceFailed": "Video chưa có tiếng vì không đọc được. Hãy thử lại."
+      },
+      "aiRowTitle": "AI vẽ cho bài này",
+      "drawForPost": "Tạo ảnh cho bài này",
+      "noImageAi": "Hãy kết nối một AI vẽ được ảnh để tạo ảnh ở đây.",
+      "imageWorking": "Đang vẽ ảnh…",
+      "videoWorking": "Đang dựng video…",
+      "imageHint": "Bạn cứ làm tiếp. Ảnh xong sẽ tự thêm vào.",
+      "videoHint": "Một video dọc. Xong sẽ tự thêm vào bài.",
+      "scene": "cảnh {done} / {total}",
+      "stop": "Dừng",
+      "errors": {
+        "generic": "Chưa làm được. Bài của bạn chưa bị thêm gì. Hãy thử lại.",
+        "imageModelUnavailable": "Chưa có AI vẽ ảnh nào được kết nối. Hãy kết nối một AI hoặc chọn ảnh của bạn.",
+        "integrationUnavailable": "AI đã kết nối đang không dùng được. Hãy kiểm tra trong Tích hợp rồi thử lại.",
+        "mediaJobInProgress": "Đang có một việc khác được làm. Hãy chờ nó xong.",
+        "mediaKindUnavailable": "Máy chủ này chưa làm được việc này. Hãy chọn file của bạn.",
+        "providerError": "Lần này AI chưa làm được. Hãy thử lại.",
+        "rateLimited": "AI đang nhận quá nhiều yêu cầu. Hãy thử lại sau ít phút.",
+        "resultUnknown": "Chưa biết đã làm xong hay chưa. Hãy xem thư viện trước khi thử lại.",
+        "sceneImageInvalid": "Có một ảnh không dùng được. Hãy đổi ảnh của cảnh đó rồi thử lại.",
+        "sceneImageMissing": "Có một ảnh đã bị xóa khỏi thư viện. Hãy đổi ảnh của cảnh đó.",
+        "timeout": "Quá lâu. Hãy thử lại.",
+        "videoRenderFailed": "Chưa ghép được video. Hãy thử lại.",
+        "videoTooLong": "Video sẽ dài hơn 60 giây. Hãy rút ngắn các câu hoặc bớt một cảnh.",
+        "videoUnsupportedOnServer": "Máy chủ này chưa dựng được video. Hãy tải video của bạn lên.",
+        "workerUnavailable": "Dịch vụ tạo ảnh và video đang không chạy. Hãy thử lại sau ít phút.",
+        "readFailed": "Chưa đọc được tiến độ. Hãy thử lại.",
+        "contentRejected": "AI từ chối yêu cầu này vì lý do an toàn. Hãy đổi mô tả hoặc đổi ảnh rồi thử lại."
+      },
+      "cancelError": "Chưa dừng được. Hãy thử lại.",
+      "notVideo": "Hãy chọn một file video.",
+      "aiBadge": "AI vẽ",
+      "waitsForOther": "Đang làm một ảnh hoặc video khác. Hãy chờ nó xong.",
+      "carouselWorking": "Đang vẽ các trang…",
+      "slide": "trang {done} / {total}",
+      "carouselHint": "Nhiều ảnh. Ảnh được thêm vào khi xong.",
+      "carouselKept": "Các trang đã xong và lưu trong thư viện. Ảnh của bạn không bị thay.",
+      "styleLabel": "Phong cách",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Đời thường",
+        "flatLay": "Flat lay (nhìn từ trên xuống)",
+        "minimal": "Tối giản",
+        "seasonal": "Theo mùa"
+      },
+      "promptLabel": "Tự viết toàn bộ mô tả",
+      "directionLabel": "Gợi ý thêm (không bắt buộc)",
+      "advancedToggle": "Nâng cao",
+      "directionExample": "Ví dụ: nền gỗ, ánh sáng sáng rõ",
+      "promptNote": "AI sẽ vẽ đúng theo mô tả này và bỏ qua gợi ý ở trên."
+    },
+    "video": {
+      "scenesTitle": "Các cảnh: mỗi cảnh một ảnh và một câu",
+      "sceneText": "Chữ của cảnh {number}",
+      "imageOwn": "Ảnh của bạn",
+      "imageAi": "AI sẽ vẽ ảnh",
+      "editText": "Sửa chữ",
+      "changeImage": "Đổi ảnh",
+      "removeScene": "Xóa cảnh {number}",
+      "addScene": "Thêm cảnh",
+      "needsImageAi": "Cảnh không có ảnh cần một AI vẽ được ảnh. Hãy kết nối AI hoặc chọn ảnh.",
+      "voice": "Giọng đọc",
+      "voiceHint": "Đọc to từng câu",
+      "noVoiceAi": "Chưa kết nối AI giọng đọc nên video không có tiếng. Hãy kết nối OpenAI hoặc ElevenLabs để có giọng đọc.",
+      "unavailable": "Máy chủ này chưa dựng được video. Hãy tải video của bạn lên.",
+      "render": "Dựng video",
+      "drawsMissing": "AI sẽ vẽ ảnh cho mỗi cảnh chưa có ảnh.",
+      "dialogTitle": "Tạo video từ bài này",
+      "dialogDescription": "Chọn các cảnh rồi dựng video.",
+      "voiceName": "Giọng đọc",
+      "voiceNamed": "Giọng đọc: {voice}",
+      "voicePreview": "Nghe giọng {voice}",
+      "voiceSaveError": "Không lưu được giọng đọc. Video vẫn dùng giọng bạn vừa chọn.",
+      "formatLabel": "Khổ video",
+      "formatVertical": "Dọc 9:16",
+      "formatSquare": "Vuông 1:1",
+      "formatFeed": "Feed 4:5",
+      "formatHint": "Khổ dọc hợp với Reels, TikTok và Story. Khổ vuông và 4:5 hiển thị đẹp trên bảng tin.",
+      "customize": "Tùy chỉnh",
+      "transitions": "Chuyển cảnh mượt",
+      "transitionsHint": "Các cảnh chuyển mượt sang nhau thay vì cắt đột ngột.",
+      "captions": "Chữ trên video",
+      "captionsHint": "Hiện từng câu trên video. Khi có giọng đọc, câu hiện đúng lúc được đọc.",
+      "voiceProvider": "Ai đọc video",
+      "elevenlabsKeyRejected": "ElevenLabs từ chối khóa API của bạn.",
+      "elevenlabsLoadError": "Không tải được danh sách giọng ElevenLabs.",
+      "elevenlabsReconnect": "Kết nối lại",
+      "elevenlabsRetry": "Thử lại",
+      "elevenlabsLanguageOnly": "Giọng {language}",
+      "elevenlabsShowMore": "Xem thêm {count} giọng",
+      "elevenlabsCost": "ElevenLabs tính theo số ký tự được đọc, trừ vào gói ElevenLabs của bạn. Video này: khoảng {count} ký tự."
+    },
+    "carousel": {
+      "intro": "Bài nhiều ảnh lướt ngang, mỗi ảnh một ý.",
+      "chose": "AI đã chọn kiểu <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Hãy kết nối một AI viết được để nhận gợi ý các trang.",
+      "kindsLabel": "Kiểu của bài nhiều ảnh",
+      "writing": "Đang viết các trang…",
+      "slidesTitle": "{count, plural, one {# ảnh} other {# ảnh}} · lướt để xem",
+      "headline": "Tiêu đề của trang {number}",
+      "body": "Dòng dưới tiêu đề của trang {number}",
+      "imageOwn": "Ảnh của bạn",
+      "imageAi": "AI vẽ ảnh này",
+      "editText": "Sửa chữ",
+      "changeImage": "Đổi ảnh",
+      "removeSlide": "Xóa trang {number}",
+      "addSlide": "Thêm một trang",
+      "gap": "Trang {number} còn thiếu {name}.",
+      "fillGap": "Điền",
+      "skipped": "Không gửi tới {names}: kênh này không nhận nhiều ảnh.",
+      "range": "Các trang của bạn nhận từ {min} đến {max} ảnh.",
+      "create": "Tạo ảnh",
+      "needsImageAi": "Trang không có ảnh cần một AI vẽ được ảnh. Hãy kết nối một AI hoặc chọn ảnh của bạn.",
+      "drawsMissing": "{count, plural, one {# trang chưa có ảnh. AI sẽ vẽ, có tính phí.} other {# trang chưa có ảnh. AI sẽ vẽ, có tính phí.}}",
+      "rewriteTitle": "Viết lại các trang?",
+      "rewriteBody": "Bạn đã tự sửa một số trang. Chọn kiểu khác sẽ viết lại và thay chữ của bạn.",
+      "rewriteKeep": "Giữ các trang của tôi",
+      "rewriteConfirm": "Viết lại",
+      "writeSlides": "Viết các trang",
+      "kinds": {
+        "sales": "Bán hàng",
+        "salesHint": "Vấn đề, cách giải quyết, mời mua",
+        "educational": "Chia sẻ mẹo",
+        "educationalHint": "Mỗi ảnh một mẹo",
+        "story": "Kể chuyện",
+        "storyHint": "Mở đầu, cao trào, kết",
+        "fromPhotos": "Từ ảnh của bạn",
+        "fromPhotosHint": "Ảnh thật, thêm chữ"
+      },
+      "drawByAi": "Để AI vẽ trang này",
+      "videoOnly": "{names} chỉ nhận video.",
+      "textChanged": "Bài đã đổi, viết lại các trang?"
+    },
+    "plan": {
+      "entry": "Kế hoạch nội dung",
+      "title": "Kế hoạch đăng bài",
+      "intro": "AI xếp sẵn các bài sắp tới theo ngày, xen kẽ các kiểu bài và tính sẵn ngày sale.",
+      "range": {
+        "week": "1 tuần",
+        "month": "1 tháng"
+      },
+      "perWeek": "{count, plural, one {# bài mỗi tuần} other {# bài mỗi tuần}}",
+      "perWeekLabel": "Số bài mỗi tuần",
+      "daysLabel": "Độ dài kế hoạch",
+      "create": "Tạo kế hoạch",
+      "creating": "AI đang xếp các bài của bạn. Việc này có thể mất một hai phút.",
+      "summary": "{count, plural, one {# bài} other {# bài}} từ {from} đến {to}.",
+      "week": {
+        "this": "Tuần này",
+        "next": "Tuần sau",
+        "of": "Tuần từ {date}"
+      },
+      "format": {
+        "image": "Một ảnh",
+        "carousel": "Nhiều ảnh",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Đổi",
+      "changeTitle": "Đổi bài này",
+      "anotherIdea": "Ý tưởng khác",
+      "anotherIdeaHint": "AI gợi ý ý tưởng khác cho cùng ngày đó.",
+      "skip": "Bỏ bài này",
+      "skipHint": "Bỏ khỏi kế hoạch. Bạn có thể lấy lại.",
+      "restore": "Lấy lại",
+      "writing": "Đang viết",
+      "failed": "Chưa viết được. Đổi bài này để thử lại.",
+      "openDraft": "Mở bản nháp",
+      "needsInputStrip": "{count, plural, one {# bài cần bạn cho biết thông tin.} other {# bài cần bạn cho biết thông tin.}} AI để [...] chỗ còn thiếu.",
+      "more": "{count, plural, one {Còn # bài nữa} other {Còn # bài nữa}}",
+      "seeAll": "Xem hết",
+      "showLess": "Thu gọn",
+      "writeDrafts": "Tạo {count, plural, one {# bản nháp} other {# bản nháp}}",
+      "writeNote": "AI viết phần chữ và xếp các bài lên lịch dạng nháp. Ảnh, video và nút đăng của từng bài vẫn do bạn chọn.",
+      "progress": "Đã viết {done} / {total}",
+      "stalledTitle": "Việc viết đã dừng.",
+      "stalledBody": "Hiện không có bài nào đang được viết. Bấm Bắt đầu lại để viết tiếp từ chỗ đã dừng.",
+      "startAgain": "Bắt đầu lại",
+      "done": "{count, plural, one {Đã viết # bản nháp.} other {Đã viết # bản nháp.}}",
+      "seeCalendar": "Xem trên lịch",
+      "newPlan": "Lập kế hoạch mới",
+      "thinTitle": "AI cần biết bạn bán gì trước.",
+      "thinAction": "Cho AI biết về trang của bạn",
+      "emptyHint": "Chọn kế hoạch dài bao lâu và mấy bài mỗi tuần, AI sẽ xếp bài giúp bạn.",
+      "errors": {
+        "planDraftsInProgress": "Một kế hoạch khác trong không gian làm việc này đang được viết. Hãy chờ nó xong.",
+        "planItemNotEditable": "Bài này đang được viết hoặc đã được viết.",
+        "planNothingToDraft": "Không còn bài nào của kế hoạch này đang chờ bản nháp.",
+        "planNoFreeSlot": "Không còn giờ đăng trống trong khoảng này. Hãy đặt giờ đăng trước.",
+        "planStartInPast": "Ngày bắt đầu đã qua. Chọn hôm nay hoặc một ngày sau đó.",
+        "planStartInvalid": "Ngày bắt đầu không có thật hoặc cách quá một năm. Hãy chọn ngày khác."
+      },
+      "reason": {
+        "stopped": "Việc viết đã dừng trước khi bài này xong. Hãy tạo bản nháp lại.",
+        "connection": "Kết nối AI của bạn bị từ chối. Hãy kiểm tra trong Tích hợp rồi tạo bản nháp lại.",
+        "notConnected": "Chưa kết nối AI nào. Hãy kết nối một AI rồi tạo bản nháp lại.",
+        "busy": "AI đang quá bận. Hãy tạo bản nháp lại sau ít phút.",
+        "dailyLimit": "Đã hết lượt dùng AI hôm nay. Hãy tạo bản nháp lại vào ngày mai.",
+        "retry": "Lần này chưa viết được. Hãy tạo bản nháp lại.",
+        "slow": "AI trả lời quá lâu. Hãy tạo bản nháp lại."
+      },
+      "dailyLimitNote": "Đã hết lượt dùng AI hôm nay. Các bài chưa viết vẫn nằm trong kế hoạch: hãy tạo bản nháp lại vào ngày mai.",
+      "destinationsLabel": "Bài sẽ đăng lên",
+      "startDate": "Bắt đầu",
+      "shortfall": "{planned, plural, one {Chỉ xếp được # bài} other {Chỉ xếp được # bài}} trong {requested} bài bạn muốn. Giờ đăng và các bài đã xếp hàng chỉ còn ít ngày trống.",
+      "shortfallAction": "Đặt giờ đăng"
+    },
+    "occasions": {
+      "title": "Ngày riêng của quán",
+      "intro": "AI sẽ nhắc và gợi ý bài trước những ngày này, cùng với ngày lễ và ngày sale có sẵn.",
+      "yearly": "hằng năm",
+      "onceIn": "chỉ năm {year}",
+      "deleted": "Đã xóa",
+      "deleteTitle": "Xóa ngày này?",
+      "deleteDescription": "AI sẽ không nhắc bạn và không gợi ý bài đăng cho {name} nữa.",
+      "nameLabel": "Tên ngày",
+      "dayLabel": "Ngày",
+      "monthLabel": "Tháng",
+      "yearLabel": "Năm",
+      "repeats": "Lặp lại hằng năm",
+      "saveError": "Không lưu được ngày này. Kiểm tra lại ngày rồi thử lại.",
+      "addDate": "Thêm ngày",
+      "changeDate": "Sửa ngày này",
+      "limit": "Bạn giữ được tối đa {max} ngày riêng. Xóa bớt một ngày để thêm ngày mới.",
+      "dayError": "Ngày này không có trong tháng đó. Kiểm tra lại ngày và tháng."
+    },
+    "aiVideo": {
+      "modeLabel": "Cách làm video",
+      "assembleTitle": "Ghép từ ảnh",
+      "assembleHint": "Nhanh, dùng ảnh thật",
+      "aiTitle": "AI quay video",
+      "aiHint": "Cảnh chuyển động, có phí",
+      "using": "Đang dùng:",
+      "changeAi": "Đổi AI",
+      "promptLabel": "AI định quay cảnh này · sửa được",
+      "promptAria": "Mô tả cảnh quay",
+      "promptWriting": "Đang viết mô tả cảnh quay…",
+      "writePrompt": "Viết mô tả cảnh quay",
+      "startTitle": "Bắt đầu từ ảnh này",
+      "startHint": "Để video giống món thật",
+      "startNone": "Bắt đầu từ một ảnh (không bắt buộc)",
+      "startNoneHint": "Không chọn thì AI quay chỉ theo mô tả",
+      "startChange": "Đổi",
+      "startChoose": "Chọn ảnh",
+      "startRemove": "Không dùng ảnh đầu",
+      "durationLabel": "Dài bao lâu",
+      "seconds": "{count, plural, one {# giây} other {# giây}}",
+      "frameFollows": "Khung hình theo ảnh của bạn.",
+      "costNoteSound": "Có tiếng. Mỗi lần quay tính vào tài khoản Seedance của bạn, video dài hơn tốn hơn, quay lại là tính thêm.",
+      "costNote": "Mỗi lần quay tính vào tài khoản Seedance của bạn, video dài hơn tốn hơn, quay lại là tính thêm.",
+      "create": "Quay video · {duration}",
+      "confirmTitle": "Quay video này?",
+      "confirmBody": "Video được tính vào tài khoản Seedance của chính bạn. Video dài hơn tốn hơn, quay lại là tính thêm.",
+      "confirmKeep": "Chưa",
+      "confirmGo": "Đồng ý, quay",
+      "connect": "Hãy nối Seedance trong Tích hợp để quay video bằng AI. Video được tính vào tài khoản Seedance của chính bạn. “Ghép từ ảnh” vẫn dùng được khi chưa nối.",
+      "connectLink": "Nối Seedance",
+      "unavailable": "Video AI hiện chưa dùng được. “Ghép từ ảnh” vẫn dùng được.",
+      "working": "AI đang quay…",
+      "workingHint": "Thường mất vài phút. Bạn có thể rời màn hình này; xong video sẽ được gắn vào bài.",
+      "cancel": "Hủy tạo",
+      "errors": {
+        "aiVideoDailyLimit": "Bạn đã dùng hết số video AI của hôm nay. Thử lại vào ngày mai, hoặc ghép video từ ảnh. Chưa bị tính phí.",
+        "aiVideoDisabled": "Máy chủ này đã tắt video AI. Chưa bị tính phí.",
+        "aiVideoNotConnected": "Chưa nối Seedance. Hãy nối trong Tích hợp. Chưa bị tính phí.",
+        "integrationUnavailable": "Seedance không nhận khóa của bạn. Hãy nối lại trong Tích hợp. Nếu video đã bắt đầu quay, hãy kiểm tra tài khoản Seedance xem có bị tính phí không.",
+        "rateLimited": "Seedance đang bận. Thử lại sau giây lát. Chưa bị tính phí.",
+        "resultUnknown": "Chưa rõ Seedance có nhận yêu cầu hay không. Có thể đã bị tính phí: hãy kiểm tra tài khoản Seedance trước khi thử lại.",
+        "videoDownloadFailed": "Video đã được quay và tính phí nhưng chưa lưu được. Hãy kiểm tra tài khoản Seedance để lấy tệp.",
+        "videoFailed": "Seedance không quay được video này. Có thể đã bị tính phí: hãy kiểm tra tài khoản Seedance trước khi thử lại.",
+        "videoModelNotOpen": "Mô hình Seedance này chưa được bật trong tài khoản BytePlus của bạn. Hãy bật ở đó rồi thử lại. Chưa bị tính phí.",
+        "videoAccountOverdue": "Tài khoản BytePlus của bạn đang nợ số dư. Hãy nạp tiền trong trung tâm thanh toán của BytePlus rồi thử lại. Chưa bị tính phí.",
+        "videoQuotaExceeded": "Tài khoản BytePlus của bạn đã hết hạn mức sử dụng hoặc dùng thử của mô hình này, hoặc đang có quá nhiều video chờ xử lý. Hãy kiểm tra hạn mức trong bảng điều khiển BytePlus rồi thử lại. Chưa bị tính phí.",
+        "videoRealFaceRejected": "Seedance không nhận ảnh có người thật. Hãy chọn ảnh bắt đầu khác hoặc bỏ ảnh này, rồi thử lại.",
+        "videoContentRejected": "Seedance từ chối yêu cầu này vì mô tả, ảnh hoặc kết quả có thể chứa nội dung nhạy cảm hoặc vi phạm bản quyền. Hãy chỉnh lại rồi thử lại.",
+        "videoOptionUnsupported": "Mô hình đang nối không quay được độ dài hoặc khung hình này. Hãy chọn cái khác. Chưa bị tính phí.",
+        "videoRejected": "Seedance từ chối yêu cầu này, ví dụ ảnh đầu có khuôn mặt người thật. Hãy đổi ảnh hoặc mô tả rồi thử lại. Chưa bị tính phí.",
+        "videoStartImageMissing": "Ảnh đầu đã bị xóa khỏi thư viện. Hãy chọn ảnh khác. Chưa bị tính phí.",
+        "videoStartImageInvalid": "Ảnh bắt đầu không phù hợp với yêu cầu của Seedance: mỗi cạnh từ 300 đến 6000 pixel, tỷ lệ rộng trên cao từ 0,4 đến 2,5, dưới 30 MB và là tệp JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC hoặc HEIF. Hãy chọn ảnh khác. Chưa bị tính phí.",
+        "videoReferenceImageInvalid": "Một ảnh tham chiếu không phù hợp với yêu cầu của Seedance: mỗi cạnh từ 300 đến 6000 pixel, tỷ lệ rộng trên cao từ 0,4 đến 2,5, dưới 30 MB và là tệp JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC hoặc HEIF. Hãy thay ảnh rồi thử lại. Chưa bị tính phí.",
+        "videoReferenceImageMissing": "Một ảnh tham chiếu đã bị xóa khỏi thư viện. Hãy chọn ảnh khác. Chưa bị tính phí.",
+        "videoTimeout": "Seedance quay quá lâu nên yêu cầu đã bị dừng. Có thể đã bị tính phí: hãy kiểm tra tài khoản Seedance trước khi thử lại.",
+        "workerUnavailable": "Dịch vụ tạo video đã dừng trước khi xong. Nếu video đã được gửi tới Seedance thì có thể đã bị tính phí: hãy kiểm tra tài khoản Seedance trước khi thử lại.",
+        "unknown": "Đã xảy ra lỗi. Nếu video đã được gửi tới Seedance thì có thể đã bị tính phí: hãy kiểm tra tài khoản Seedance trước khi thử lại."
+      },
+      "cancelTitle": "Dừng tạo video?",
+      "cancelBody": "Nhà cung cấp có thể vẫn tính phí lần này.",
+      "cancelKeep": "Tiếp tục",
+      "cancelGo": "Dừng",
+      "unavailableModel": "Mô hình Seedance đang nối không được hỗ trợ. Hãy kiểm tra trong Tích hợp.",
+      "ratioLabel": "Khổ video",
+      "resolutionLabel": "Chất lượng",
+      "watermarkLabel": "Thêm hình mờ “AI Generated”",
+      "frameModeLabel": "Tạo video từ",
+      "modeStart": "Một ảnh bắt đầu",
+      "modeReference": "Theo ảnh tham chiếu",
+      "referenceHint": "Video bám theo các ảnh này. Không dùng ảnh có khuôn mặt người thật: Seedance sẽ từ chối.",
+      "referenceAdd": "Thêm ảnh",
+      "referenceRemove": "Bỏ ảnh này",
+      "referenceCount": "{count}/{max} ảnh",
+      "errorDetailLabel": "Nhà cung cấp báo:",
+      "off": "Máy chủ này đã tắt video AI. “Ghép từ ảnh” vẫn dùng được.",
+      "resolutionHint": "Chất lượng cao hơn tốn nhiều tiền hơn ở Seedance."
+    },
+    "series": {
+      "entry": "Tự viết định kỳ",
+      "title": "Bài tự viết định kỳ",
+      "intro": "Tới lịch, AI viết sẵn một bài mới kèm hình. Bạn duyệt thì bài mới đăng.",
+      "publishTo": "Đăng lên",
+      "topicLabel": "Viết về gì",
+      "topicPlaceholder": "Ví dụ: mẹo pha cà phê tại nhà",
+      "topicIdeas": {
+        "product": "Giới thiệu một món",
+        "questions": "Trả lời câu khách hay hỏi",
+        "behindScenes": "Hậu trường quán"
+      },
+      "whenLabel": "Khi nào",
+      "kind": {
+        "daily": "Hằng ngày",
+        "weekdays": "Thứ trong tuần",
+        "dates": "Ngày cụ thể"
+      },
+      "weekdaysLabel": "Thứ trong tuần",
+      "timeLabel": "Lúc",
+      "timeNote": "Theo múi giờ {timezone}.",
+      "datesPick": "Chọn ngày",
+      "datesCount": "Đã chọn {count} trên {max} ngày",
+      "datesRemove": "Bỏ ngày {date}",
+      "imageTitle": "Hình cho mỗi bài",
+      "imageNote": "Có ảnh sản phẩm thì dùng ảnh thật, không thì AI vẽ.",
+      "leadNote": "AI viết xong trước giờ đăng 1 ngày và báo cho bạn. Tới giờ mà chưa duyệt thì bài đó không đăng.",
+      "cost": "Khoảng {count} lần AI viết và tối đa {count} ảnh AI vẽ mỗi tháng, tính vào tài khoản AI của bạn.",
+      "costTotal": "Khoảng {count} lần AI viết và tối đa {count} ảnh AI vẽ tổng cộng, tính vào tài khoản AI của bạn.",
+      "noAi": "Hãy kết nối một AI viết chữ để bật lịch.",
+      "turnOn": "Bật lịch này",
+      "reason": {
+        "destination": "Chọn ít nhất một trang để đăng.",
+        "topic": "Hãy ghi viết về gì.",
+        "weekdays": "Chọn ít nhất một thứ.",
+        "dates": "Chọn ít nhất một ngày.",
+        "time": "Chọn giờ."
+      },
+      "created": "Đã bật lịch. Bài đầu tiên cho {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Bạn đã có số lịch tối đa. Hãy kết thúc một lịch trước.",
+        "aiSeriesEnded": "Lịch này đã kết thúc."
+      },
+      "list": {
+        "title": "Các lịch của bạn",
+        "state": {
+          "active": "Đang chạy",
+          "paused": "Đang tạm dừng",
+          "ended": "Đã kết thúc"
+        },
+        "next": "Bài tiếp theo: {date}",
+        "daily": "Hằng ngày lúc {time}",
+        "weekdays": "{days} lúc {time}",
+        "dates": "{count, plural, one {# ngày} other {# ngày}} lúc {time}",
+        "pause": "Tạm dừng",
+        "resume": "Tiếp tục",
+        "edit": "Sửa",
+        "end": "Kết thúc",
+        "endTitle": "Kết thúc lịch này?",
+        "endDescription": "Lịch sẽ dừng hẳn và không mở lại được. Các bài đang chờ bạn duyệt vẫn được giữ.",
+        "endConfirm": "Kết thúc lịch"
+      },
+      "editTitle": "Sửa lịch: {topic}",
+      "saveChanges": "Lưu thay đổi",
+      "cancelEdit": "Huỷ",
+      "saved": "Đã lưu lịch. Thay đổi áp dụng từ bài tiếp theo."
+    },
+    "approval": {
+      "title": "Chờ bạn duyệt",
+      "intro": "AI đã viết sẵn {count}{more, select, yes {+} other {}} {count, plural, one {bài} other {bài}}. Bài nào bạn duyệt mới đăng.",
+      "banner": "{count}{more, select, yes {+} other {}} {count, plural, one {bài} other {bài}} AI viết sẵn đang chờ bạn duyệt",
+      "bannerAction": "Xem ngay",
+      "publishAt": "Đăng {date} · {time}",
+      "hoursLeft": "còn {count, plural, one {# giờ} other {# giờ}}",
+      "pastTime": "Đã qua giờ · {date} {time}",
+      "notApproved": "Bài này chưa đăng vì chưa được duyệt.",
+      "aiPicture": "ảnh AI vẽ",
+      "needsMedia": "Cần chọn hình",
+      "viewEdit": "Xem và sửa",
+      "discard": "Bỏ bài này",
+      "discardShort": "Bỏ",
+      "discardTitle": "Bỏ bài này?",
+      "discardDescription": "Bài này sẽ không đăng lúc {time}. Nội dung vẫn nằm trong Bản nháp.",
+      "approve": "Duyệt",
+      "approveAnyway": "Vẫn duyệt",
+      "pickTime": "Chọn giờ khác",
+      "pickTimeTitle": "Chọn giờ khác",
+      "pickTimeConfirm": "Duyệt vào giờ này",
+      "facts": {
+        "price": "{name} đã đổi từ lúc viết ({oldPrice} → {newPrice}). Xem lại nội dung rồi duyệt lần nữa.",
+        "name": "Tên món đã đổi từ lúc viết ({oldName} → {newName}). Xem lại nội dung rồi duyệt lần nữa.",
+        "gone": "{name} không còn trong cửa hàng. Xem lại bài rồi duyệt lần nữa."
+      },
+      "approveAll": "Duyệt {count} {count, plural, one {bài} other {bài}} còn hạn",
+      "approveAllNote": "Bạn sẽ thấy danh sách và giờ đăng trước khi xác nhận.",
+      "allTitle": "Duyệt {count, plural, one {# bài} other {# bài}}?",
+      "allDescription": "Mỗi bài sẽ đăng vào giờ ghi bên dưới.",
+      "allConfirm": "Duyệt",
+      "allResultTitle": "Đã duyệt {ok} trên {total} bài",
+      "allDone": "Xong",
+      "result": {
+        "approved": "Đã duyệt",
+        "approvalSlotPassed": "Đã qua giờ",
+        "factsChanged": "Món đã đổi: mở bài để xem lại",
+        "socialPostChangedMeanwhile": "Bài vừa được sửa: mở bài để xem lại",
+        "alreadyDecided": "Đã có người quyết định",
+        "other": "Không duyệt được",
+        "notSent": "Chưa gửi: hãy thử lại"
+      },
+      "errors": {
+        "slotPassed": "Đã qua giờ dự định. Hãy chọn giờ khác.",
+        "changed": "Bài đã thay đổi trong lúc bạn xem. Hãy xem lại rồi duyệt.",
+        "alreadyDecided": "Đã có người quyết định bài này."
+      },
+      "loadMore": "Xem thêm",
+      "bannerExpired": "{count}{more, select, yes {+} other {}} bài chưa duyệt kịp giờ",
+      "approveAllShown": "Duyệt {count} {count, plural, one {bài} other {bài}} đang hiển thị còn hạn",
+      "leftOutNoPicture": "{count, plural, one {# bài chưa có hình nên không nằm trong danh sách duyệt.} other {# bài chưa có hình nên không nằm trong danh sách duyệt.}}",
+      "leftOutNotLoaded": "Chỉ gồm các bài đang hiển thị. Bấm Xem thêm để gồm các bài còn lại.",
+      "composerNote": {
+        "pending": "AI đã viết bài này. Bài sẽ đăng lúc {time} sau khi bạn duyệt.",
+        "expired": "Đã qua giờ dự định. Hãy chọn giờ mới rồi duyệt.",
+        "rejected": "Bạn đã bỏ bài này. Hãy chọn giờ rồi duyệt để đăng."
+      },
+      "emptyHint": "Chưa có bài nào chờ duyệt. Bài sẽ hiện ở đây khi lịch Tự viết định kỳ chuẩn bị xong một bài."
+    },
+    "language": {
+      "label": "Ngôn ngữ bài",
+      "byPage": "Theo trang",
+      "byPageNamed": "Theo trang ({name})",
+      "other": "Khác…",
+      "search": "Tìm ngôn ngữ",
+      "noMatch": "Không thấy ngôn ngữ nào",
+      "hint": "AI viết bài, slide và video bằng ngôn ngữ này."
     }
   }
 }

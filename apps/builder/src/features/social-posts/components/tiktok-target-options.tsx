@@ -40,12 +40,16 @@ export const TikTokTargetOptions = ({
   onChange,
   options,
   privacyField,
+  rawOptions,
   workspaceId,
 }: {
   destinationId: string
   disabled: boolean
   onChange: (options: ComposerOptions) => void
+  /** What is shown (the saved settings with the defaults the rules add). */
   options: ComposerOptions
+  /** What the seller has set: a change saves this plus the change, never the defaults shown. */
+  rawOptions: ComposerOptions
   privacyField: ComposerContentTypeRule["optionFields"][number] | undefined
   workspaceId: string
 }) => {
@@ -73,7 +77,8 @@ export const TikTokTargetOptions = ({
     )
   }
   const creator = settings.data
-  const set = (changes: ComposerOptions) => onChange({ ...options, ...changes })
+  const set = (changes: ComposerOptions) =>
+    onChange({ ...rawOptions, ...changes })
   const privacy =
     typeof options.privacyLevel === "string" ? options.privacyLevel : ""
   const commercial = options.commercialContent === true

@@ -1565,7 +1565,13 @@
     "title": "İş sahəsi tokeni"
   },
   "dialog": {
-    "deleteConfirmation": "Tam əminsiniz?\nBu əməliyyatı geri almaq mümkün deyil.\nBu əməliyyat {feature} elementinizi serverlərimizdən həmişəlik siləcək."
+    "deleteConfirmation": "Tam əminsiniz?\nBu əməliyyatı geri almaq mümkün deyil.\nBu əməliyyat {feature} elementinizi serverlərimizdən həmişəlik siləcək.",
+    "leaveGuard": {
+      "title": "Səhifədən çıxılsın?",
+      "body": "Etdiyiniz dəyişikliklər saxlanmayıb.",
+      "stay": "Qal",
+      "leave": "Səhifədən çıx"
+    }
   },
   "fields": {
     "optionalHint": "(istəyə bağlı)",
@@ -13976,7 +13982,11 @@
       "hideComments": "Bütün şərhləri gizlət",
       "hidePhoneComments": "Telefon nömrəli şərhləri gizlət",
       "skipComments": "Şərhləri keç (oxunmuş kimi işarələ)",
-      "unavailable": "Bu kanal hələ paylaşım üzrə şərh parametrlərini dəstəkləmir."
+      "unavailable": "Bu kanal hələ paylaşım üzrə şərh parametrlərini dəstəkləmir.",
+      "label": "Parametrlər",
+      "connected": "Qoşulmuş səhifələr",
+      "feeds": "Avtomatik paylaşım mənbələri (RSS)",
+      "aiInUse": "İstifadə olunan AI"
     },
     "sync": {
       "refresh": "Paylaşımları yenilə",
@@ -14045,9 +14055,7 @@
     "tabs": {
       "posts": "Paylaşımlar",
       "calendar": "Təqvim",
-      "connect": "Qoş",
-      "feeds": "Lentlər",
-      "analytics": "Analitika"
+      "analytics": "Performans"
     },
     "calendar": {
       "views": {
@@ -14084,7 +14092,8 @@
       "scheduleLabel": "Planlaşdırma vaxtı",
       "pickTime": "Tarix və vaxt seçin",
       "status": {
-        "draft": "Qaralama"
+        "draft": "Qaralama",
+        "awaitingApproval": "Təsdiqinizi gözləyir"
       },
       "errors": {
         "past": "İndidən ən azı 15 dəqiqə sonrası üçün vaxt seçin.",
@@ -14467,12 +14476,18 @@
     },
     "show": {
       "label": "Göstər",
-      "channels": "Kanallarda"
+      "channels": "Paylaşım siyahısı",
+      "awaiting": "Təsdiq gözləyir"
     },
     "composed": {
       "deleted": "Paylaşım silindi.",
       "deleteTitle": "Bu paylaşım silinsin?",
-      "deleteDescription": "Qaralama birdəfəlik silinir. Planlaşdırılmış paylaşım ləğv edilir və dərc olunmayacaq."
+      "deleteDescription": "Qaralama birdəfəlik silinir. Planlaşdırılmış paylaşım ləğv edilir və dərc olunmayacaq.",
+      "primary": {
+        "continue": "Davam et",
+        "approve": "Təsdiq et",
+        "viewError": "Xətaya bax"
+      }
     },
     "analytics": {
       "title": "Paylaşım analitikası",
@@ -14526,7 +14541,7 @@
         "description": "{metric}: kanal və ya səhifə üzrə artım",
         "by": {
           "channel": "Kanallar",
-          "inbox": "Səhifələr və hesablar"
+          "inbox": "Səhifələr"
         },
         "empty": "Bu filtrlər üçün məlumat yoxdur"
       },
@@ -14555,13 +14570,14 @@
         "cellEmpty": "{when}: paylaşım yoxdur",
         "legendLow": "Aşağı",
         "legendHigh": "Yuxarı",
-        "legendTop": "Ən yaxşı vaxt aralıqları",
-        "scoreHint": "1,0 xalı eyni səhifənin tipik paylaşımına bərabərdir.",
+        "legendTop": "Ən yaxşı vaxtlar ({min}+ paylaşım)",
+        "scoreHint": "Rəng hər vaxt aralığının xalını göstərir, hətta yalnız bir paylaşımı olan aralığınkını da, ona görə ən tünd xana sıralanmaq üçün çox az məlumatlı ola bilər. 1,0 xalı eyni səhifənin tipik paylaşımıdır. Ən yaxşı vaxtlar yalnız ən azı {min} paylaşımı olan aralıqlardan sıralanır.",
         "topHeading": "Ən güclü vaxt aralıqları",
         "slotDetail": "Xal {score} · {posts, plural, one {# paylaşım} other {# paylaşım}}",
         "insufficientTitle": "Hələ kifayət qədər məlumat yoxdur",
         "insufficientHint": "Ən yaxşı vaxtlar üçün 90 ilə 3 gün əvvəl arasında dərc edilmiş ən azı {min} paylaşım lazımdır. Tapılan: {count}.",
-        "capped": "Yalnız ən son paylaşımlardan nümunə istifadə edilib."
+        "capped": "Yalnız ən son paylaşımlardan nümunə istifadə edilib.",
+        "topReason": "Ən azı {min} paylaşımı olan aralıqlar arasında median xala görə sıralanıb. Birinci aralıq {posts} paylaşıma əsaslanır."
       },
       "coverage": {
         "noneTitle": "Hələ tarixçə yoxdur",
@@ -14614,6 +14630,29 @@
         "rateLimited": "Kanal sürəti azaltmağı tələb etdi. Bir neçə dəqiqə sonra yenidən cəhd edin.",
         "failed": "İxrac alınmadı. Yenidən cəhd edin."
       }
+    },
+    "header": {
+      "plan": "Planlama",
+      "create": "Paylaşım yarat",
+      "blocked": "Bu iş sahəsinin planı və ya sınaq müddəti bitib, ona görə paylaşım yaratmaq olmur."
+    },
+    "create": {
+      "label": "Paylaşımı necə yaratmaq",
+      "quick": "Sürətli AI",
+      "write": "Özüm yazım"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# paylaşım diqqət tələb edir} other {# paylaşım diqqət tələb edir}}",
+      "view": "Bax"
+    },
+    "moreActions": "Daha çox əməliyyat",
+    "start": {
+      "noPageTitle": "Paylaşmağa başlamaq üçün səhifə qoşun",
+      "noPageAction": "Səhifə qoş",
+      "noPostsTitle": "Hələ paylaşım yoxdur"
+    },
+    "edit": {
+      "title": "Paylaşıma düzəliş"
     }
   },
   "socialAccounts": {
@@ -14664,6 +14703,7 @@
     "draftSaved": "Qaralama saxlanıldı",
     "noTargets": "Başlamaq üçün ən azı bir təyinat seçin.",
     "preview": "Önizləmə",
+    "previewPage": "Önizləmə üçün səhifə",
     "previewError": "Önizləməni yeniləmək mümkün olmadı.",
     "issueCount": "Düzəldiləcək problemlər: {count}",
     "saveDraft": "Qaralamanı saxla",
@@ -14714,6 +14754,7 @@
       "mediaTooLong": "Bir video çox uzundur.",
       "mediaTooMany": "Fayllar çox çoxdur.",
       "mediaTooShort": "Bir video çox qısadır.",
+      "mediaResolutionTooLow": "Videonun görüntü ölçüsü şəbəkənin icazə verdiyindən kiçikdir.",
       "optionsInvalid": "Ayarlar yanlışdır.",
       "textRequired": "Mətn tələb olunur.",
       "textTooLong": "Mətn çox uzundur.",
@@ -14722,7 +14763,9 @@
       "tooManyParts": "Hissələrin sayı şəbəkənin icazə verdiyindən çoxdur.",
       "partTextRequired": "Bu hissə üçün mətn lazımdır.",
       "partTextTooLong": "Bu hissə şəbəkənin icazə verdiyindən uzundur.",
-      "tooManyLinks": "Bu mətndə Threads-in icazə verdiyindən çox keçid var (maksimum 5)."
+      "tooManyLinks": "Bu mətndə Threads-in icazə verdiyindən çox keçid var (maksimum 5).",
+      "mediaProcessingFailed": "Fayl optimallaşdırıla bilmədi. Onu başqa faylla əvəz edin.",
+      "coverImageInvalid": "Üz qabığı şəkli istifadə edilə bilməz. Başqa şəkil seçin (Instagram 8 MB-a qədər JPEG tələb edir)."
     },
     "publishStarted": "Paylaşım başladı",
     "publishRefused": "Paylaşım bu halda dərc edilə bilməz. Göstərilən problemləri düzəldin.",
@@ -14811,21 +14854,6 @@
     "partsRemaining": "{count, plural, one {Daha # hissə əlavə etmək olar} other {Daha # hissə əlavə etmək olar}}",
     "firstCommentTitle": "İlk şərh",
     "firstCommentPlaceholder": "Paylaşımdan dərhal sonra şərh kimi dərc olunur",
-    "aiAssist": "Süni intellektlə yaz",
-    "aiPrivacy": "Verdiyiniz mətn aşağıda seçdiyiniz süni intellekt provayderinə göndərilir. Siz daxil etməyincə heç nə saxlanmır və ya dərc olunmur.",
-    "aiIntegration": "Süni intellekt inteqrasiyası",
-    "aiNoIntegration": "Hələ heç bir süni intellekt inteqrasiyası qoşulmayıb.",
-    "aiConnectIntegration": "Süni intellekt inteqrasiyası qoş",
-    "aiMode": "Süni intellekt nə etməlidir?",
-    "aiModes": {
-      "write": "Yeni paylaşım yaz",
-      "rewrite": "Yenidən yaz",
-      "shorten": "Qısalt",
-      "expand": "Genişləndir",
-      "tone": "Tonu dəyiş",
-      "fit": "Təyinat yerinin limitinə uyğunlaşdır",
-      "hashtags": "Hashtag təklif et"
-    },
     "aiTone": "Ton",
     "aiTones": {
       "friendly": "Səmimi",
@@ -14836,38 +14864,17 @@
       "persuasive": "Əmin edici",
       "inspiring": "İlhamverici"
     },
-    "aiBrief": "Paylaşım nə haqqındadır?",
-    "aiBriefPlaceholder": "Məsələn: həftə sonu endirimini elan et, 20% endirim",
-    "aiUsesPostText": "Yuxarıdakı paylaşım mətnindən istifadə edir.",
-    "aiNeedsPostText": "Əvvəlcə paylaşım mətnini yaz.",
-    "aiFitNeedsDestination": "Əvvəlcə təyinat yeri seç.",
-    "aiGenerate": "Yarat",
-    "aiGenerating": "Yazılır…",
-    "aiSuggestion": "Təklif",
-    "aiCutToLimit": "{limit, plural, one {# simvol} other {# simvol}} limitinə görə kəsildi.",
-    "aiInsert": "Sonuna əlavə et",
-    "aiReplace": "Paylaşım mətnini əvəz et",
-    "aiHashtags": "Hashtaqlar",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Fəaliyyətə çağırış",
-    "aiCallToActionText": "Fəaliyyətə çağırışın mətni (istəyə bağlı)",
-    "aiCallToActionPlaceholder": "Məsələn: Bu gün masanı rezerv et",
-    "aiVariants": "Variantlar",
-    "aiPerNetwork": "Hər kanal üçün ayrıca yaz",
-    "aiPerNetworkHint": "Hər şəbəkənin üslubunda bir versiya.",
-    "aiOption": "Variant {number}",
-    "aiApplyTo": "{network} üçün tətbiq et",
-    "aiApplyToEach": "Hər kanala tətbiq et",
-    "aiHashtagPick": "Paylaşıma əlavə etmək üçün hashtaqa klik edin.",
     "aiErrors": {
-      "modelNotChosen": "Süni intellektlə yazmaq üçün süni intellekt inteqrasiyası və model seçin.",
       "needsReconfiguration": "Seçilmiş süni intellekt inteqrasiyası yoxdur, deaktivdir və ya yanlışdır.",
       "rateLimited": "Süni intellekt sorğuları çoxdur. Bir az sonra yenidən cəhd et.",
       "timeout": "Süni intellekt modeli vaxtında cavab vermədi. Yenidən cəhd et.",
       "provider": "Süni intellekt provayderi mətni yaza bilmədi. Yenidən cəhd et.",
       "inProgress": "Artıq işləyən bir süni intellekt sorğusu var.",
       "blocked": "Bu iş sahəsinin planı və ya sınaq müddəti başa çatıb.",
-      "generic": "Mətn yazıla bilmədi. Yenidən cəhd et."
+      "generic": "Mətn yazıla bilmədi. Yenidən cəhd et.",
+      "notConnected": "Süni intellektlə yazmaq üçün Parametrlərdə süni intellekt inteqrasiyası qoşun.",
+      "dailyLimit": "Bugünkü süni intellekt limiti bitdi. Sabah yenidən cəhd edin."
     },
     "snippets": "Mətn parçaları",
     "snippetsKinds": {
@@ -14953,6 +14960,32 @@
       "excluded": "Keçilib",
       "missed": "Buraxılıb",
       "skipped": "Yaradılmayıb"
+    },
+    "videoCover": {
+      "title": "Üz qabığı",
+      "frame": "Üz qabığı kadrının önbaxışı",
+      "position": "Üz qabığı kadrını seçin",
+      "at": "{seconds} san.-də",
+      "usedBy": "{used} bu üz qabığından istifadə edir.",
+      "usedAndIgnored": "{used} bu üz qabığından istifadə edir; {ignored} özü seçir.",
+      "modeFrame": "Kadr seç",
+      "modeImage": "Üz qabığı yüklə",
+      "chooseImage": "Şəkil seç",
+      "changeImage": "Şəkli dəyiş",
+      "removeImage": "Şəkli sil",
+      "imageAlt": "Üz qabığı şəklinin önizləməsi",
+      "imageUsedBy": "{used} bu şəkli istifadə edir.",
+      "frameUsedBy": "{used} seçilmiş kadrı istifadə edir.",
+      "othersPickOwn": "{ignored} öz üz qabığını seçir.",
+      "imageHint": "Instagram 8 MB-a qədər JPEG şəkil tələb edir."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Video optimallaşdırılır…} other {Şəkil optimallaşdırılır…}}",
+      "failed": "{kind, select, video {Bu videonu oxumaq mümkün olmadı} other {Bu şəkli oxumaq mümkün olmadı}}",
+      "retry": "Yenidən cəhd et",
+      "uploadAnother": "{kind, select, video {Başqa video yüklə} other {Başqa şəkil yüklə}}",
+      "publishWait": "{kind, select, video {Videonun optimallaşdırılmasını gözləyin} other {Şəklin optimallaşdırılmasını gözləyin}}",
+      "scheduleHint": "{kind, select, video {Paylaşım video optimallaşdırıldıqdan sonra dərc olunacaq} other {Paylaşım şəkil optimallaşdırıldıqdan sonra dərc olunacaq}}"
     }
   },
   "postCommentVariables": {
@@ -15898,6 +15931,776 @@
     "notes": {
       "some": "{channel}: yalnız {styles}",
       "none": "{channel} simvolları yazıldığı kimi göstərir"
+    }
+  },
+  "forbidden": {
+    "title": "Admin icazəsi lazımdır",
+    "description": "Bu bölmə yalnız iş sahəsinin adminləri üçündür. Admindən icazə verməsini və ya dəyişikliyi etməsini xahiş edin."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Videolarınızı öz ElevenLabs hesabınızdakı təbii səslərlə səsləndirin. ElevenLabs oxunan hər simvol üçün hesabınızdan ödəniş tutur.",
+      "label": "Səsləndirmə (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Səs tərzi",
+      "modelHint": "Hər ikisi Vyetnam dilində oxuyur. “Daha təbii” hər simvol üçün təxminən iki dəfə çox kredit işlədir.",
+      "models": {
+        "eleven_flash_v2_5": "Sürətli, qənaətli",
+        "eleven_v3": "Daha təbii"
+      },
+      "save": "Yadda saxla",
+      "saved": "Parametrlər yadda saxlanıldı"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Öz Seedance hesabınızdan süni intellektlə qısa videolar yaradın. Hər video həmin hesabdan ödənilir.",
+      "label": "Süni intellekt videosu (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Defolt ayırdetmə",
+      "resolutionHint": "Yeni AI videoları üçün istifadə olunur, video başqasını istəməyibsə. Yüksək ayırdetmə daha baha başa gəlir və hər model hər ayırdetməni dəstəkləmir.",
+      "watermarkLabel": "Defolt olaraq “AI Generated” su nişanı əlavə et",
+      "save": "Yadda saxla",
+      "saved": "Parametrlər yadda saxlanıldı"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "İdeya təklif et",
+    "suggestingIdeas": "İdeyalar təklif olunur…",
+    "stepOf": "Addım {step} / {total}",
+    "aiInUse": {
+      "title": "İstifadə olunan AI",
+      "intro": "Sistem qoşduğunuz AI-lardan birini seçdi. İstədiyiniz vaxt dəyişə bilərsiniz; bu seçim API ilə çağırışlarda da istifadə olunur.",
+      "change": "Dəyiş",
+      "connect": "Qoş",
+      "done": "Hazırdır",
+      "notConnected": "Qoşulmayıb",
+      "connectMore": "Daha çox AI qoş",
+      "onlyConnected": "Yalnız qoşduğunuz AI-lar göstərilir.",
+      "adminOnly": "İstifadə olunan süni intellekti yalnız iş sahəsinin admini dəyişə bilər.",
+      "tasks": {
+        "write": "Yazı yazmaq",
+        "image": "Şəkil çəkmək",
+        "voice": "Videoda səsləndirmə",
+        "video": "Video çəkmək"
+      },
+      "needs": {
+        "write": "qoşulmuş AI tələb olunur",
+        "image": "OpenAI, Gemini və ya Muse tələb olunur",
+        "voice": "OpenAI və ya ElevenLabs tələb edir",
+        "video": "Seedance tələb olunur"
+      },
+      "pick": "AI seçin: {task}",
+      "voiceName": "səs {voice}",
+      "line": "İstifadə olunur: {name}",
+      "changeAi": "AI-ı dəyiş",
+      "replaced": "Seçdiyiniz AI artıq mövcud deyil. Əvəzində {name} istifadə olunur.",
+      "saveError": "AI dəyişdirilə bilmədi. Yenidən cəhd edin."
+    },
+    "prompt": {
+      "boxLabel": "Nə paylaşmaq istəyirsiniz?",
+      "placeholder": "Nə paylaşmaq istəyirsiniz? Məsələn: yeni məhsul, kampaniya, faydalı məsləhət",
+      "create": "Paylaşım yarat",
+      "preparing": "Paylaşımınız hazırlanır…",
+      "selectOne": "Ən azı bir səhifə seçin",
+      "noAi": "Bir cümlədən paylaşım yaratmaq üçün süni intellekt qoşun",
+      "connectAi": "Süni intellekti qoş",
+      "writeMyself": "Paylaşımı özüm yazım",
+      "noDestination": "Paylaşım üçün səhifə qoşmamısınız",
+      "connectPage": "Səhifə qoş",
+      "needsTopic": "Səhifə haqqında süni intellektin mövzu seçməsi üçün kifayət qədər məlumat yoxdur. Nə paylaşmaq istədiyinizi yazın."
+    },
+    "draft": {
+      "bannerTitle": "Süni intellekt bunu cümlənizdən yazdı",
+      "bannerNoSentence": "Süni intellekt səhifənizdən bir ideya seçdi",
+      "rewrite": "Yenidən yaz",
+      "rewriting": "Yenidən yazılır…",
+      "rewritten": "Yeni versiya yazıldı",
+      "rewriteConfirmTitle": "Dəyişikliklərinizi əvəz edək?",
+      "rewriteConfirmBody": "Mətni redaktə etmisiniz. Yenidən yazmaq onu yeni versiya ilə əvəz edir. Dərhal sonra geri ala bilərsiniz.",
+      "mediaPreparing": "Şəkil hazırlanır…",
+      "mediaDrawnByAi": "Süni intellekt çəkdi",
+      "mediaDrawAnother": "Başqa şəkil çək",
+      "mediaUseMine": "Öz şəklimi istifadə et",
+      "mediaChoose": "Şəkil seç",
+      "mediaFailed": "Paylaşım yazıldı. Şəkil yaradıla bilmədi.",
+      "mediaRequiredFor": "Şəkilsiz paylaşıla bilməz: {names}.",
+      "missingList": "Doldurulacaq məlumatlar",
+      "missingChip": "[{name}] doldurmaq üçün toxunun",
+      "missingFooter": "{count, plural, one {# yerin doldurulması lazımdır} other {# yerin doldurulması lazımdır}}: {names}",
+      "fill": "Doldur",
+      "fillTitle": "{name} doldur",
+      "fillApply": "Tətbiq et",
+      "postingTime": "Paylaşım vaxtı",
+      "pickOwnTime": "Özüm seçim",
+      "scheduleAt": "{time} üçün planla",
+      "scheduleMissingTitle": "Bəzi məlumatlar hələ çatışmır",
+      "scheduleMissingBody": "Hələ doldurulmalıdır: {names}. Yenə də planlaşdıraq?",
+      "scheduleAnyway": "Yenə də planla"
+    },
+    "inline": {
+      "shorten": "{name} üçün qısalt",
+      "useProductImage": "Məhsul şəklini istifadə et",
+      "shortened": "Mətn {name} üçün qısaldıldı",
+      "outdated": "AI işləyərkən mətn dəyişdi, ona görə heç nə əvəz edilmədi.",
+      "productImageAdded": "Məhsul şəkli əlavə olundu",
+      "firstCommentAdded": "İlk şərh əlavə olundu",
+      "useFirstComment": "Təklif olunan şərhi istifadə et: {text}",
+      "suggestFirstComment": "İlk şərh təklif et",
+      "createImage": "Bu paylaşım üçün şəkil yarat",
+      "createVideo": "Bu paylaşımdan video yarat"
+    },
+    "review": {
+      "remaining": "{count, plural, one {Paylaşımdan əvvəl # iş qalıb} other {Paylaşımdan əvvəl # iş qalıb}}"
+    },
+    "errors": {
+      "cannotWrite": "Paylaşım yazıla bilmədi. Yenidən cəhd edin.",
+      "brokenAi": "Süni intellekt sorğunu rədd etdi: açar etibarsızdır və ya hesabda kredit qalmayıb, yaxud xərc limitinə çatılıb. İnteqrasiyalarda yoxlayın.",
+      "reconnectAi": "İnteqrasiyaları aç"
+    },
+    "pageProfile": {
+      "entry": "Süni intellektin səhifəniz haqqında başa düşdükləri",
+      "title": "Süni intellektin səhifəniz haqqında başa düşdükləri",
+      "intro": "Süni intellekt səhifənizi və köhnə paylaşımları oxuyur. Yanlış olanı düzəldin, yadda saxlayacaq.",
+      "sells": "Nə satırsınız",
+      "voice": "Necə yazırsınız",
+      "contact": "Ünvan, iş saatları, telefon",
+      "questions": "Müştərilər nə soruşur",
+      "edit": "Redaktə et",
+      "editField": "{field} redaktə et",
+      "sourceLine": "Süni intellekt buradan oxudu: {sources}",
+      "sources": {
+        "facts": "səhifə məlumatları",
+        "posts": "köhnə paylaşımlar",
+        "comments": "paylaşımlarınızdakı şərhlər",
+        "products": "məhsullarınız"
+      },
+      "editedByYou": "Bunu özünüz yazmısınız",
+      "empty": "Hələ heç nə tapılmadı",
+      "instructionsTitle": "Süni intellektə dedikləriniz",
+      "instructionAdd": "Qeyd əlavə et",
+      "instructionPlaceholder": "Məsələn: emoji işlətmə",
+      "instructionRemove": "Sil: {text}",
+      "instructionRemoved": "Qeyd silindi",
+      "updated": "Yeniləndi {time}",
+      "rebuild": "Səhifəni yenidən oxu",
+      "rebuilding": "Səhifə oxunur…",
+      "notRead": "Sİ bu səhifəni hələ oxumayıb.",
+      "readNow": "Səhifəni oxu",
+      "thinTitle": "Səhifədə hələ kifayət qədər məlumat yoxdur",
+      "sellsQuestion": "Nə satırsınız?",
+      "sellsPlaceholder": "Məsələn: duzlu qəhvə və səhər xəmir məmulatları",
+      "failedTitle": "Süni intellekt səhifənizi hələ oxuya bilmədi. Yenidən cəhd edin.",
+      "pickPage": "Səhifə",
+      "rebuildTooSoon": "Səhifəni son oxunmadan {minutes} dəqiqə sonra yenidən oxuda bilərsiniz.",
+      "refreshFailed": "Süni intellekt səhifənizi indi oxuya bilmədi. Göstərilən əvvəlki versiyadır.",
+      "slow": "Bu, adi haldan uzun çəkir. Tamamlananda bu səhifə yenilənəcək."
+    },
+    "guided": {
+      "rail": {
+        "label": "Paylaşımın addımları",
+        "1": "Mövzu",
+        "2": "Məzmun",
+        "3": "Şəkil / video",
+        "4": "Paylaşım vaxtı",
+        "5": "Yoxlama"
+      },
+      "entry": "Süni intellektlə addım-addım",
+      "skip": "Keç",
+      "createForMe": "Mənim üçün post yarat",
+      "noAi": {
+        "title": "Süni intellektin sizin üçün post yazmasını istəyirsiniz?",
+        "body": "API açarınızla süni intellekti bir dəfə qoşun. Aşağıda yenə də özünüz yaza bilərsiniz."
+      },
+      "source": {
+        "product": "Məhsuldan",
+        "comment": "Müştərilər tez-tez soruşur",
+        "occasion": "Tezliklə",
+        "pastPost": "Əvvəlki postdan",
+        "pageFit": "Səhifənizə uyğundur"
+      },
+      "step1": {
+        "title": "Nə haqqında paylaşmaq istəyirsiniz?",
+        "description": "Bir ideya seçin. Süni intellekt səhifənizə, əvvəlki postlara, məhsullara və müştəri suallarına əsasən təklif edir.",
+        "more": "Digər ideyalara bax",
+        "haveOwn": "Artıq bir şeyiniz var?",
+        "ownIdea": "Mənim ideyam",
+        "myImage": "Mənim şəklim",
+        "oneProduct": "Bir məhsul",
+        "askNote": "Siz təfərrüatları verirsiniz, süni intellekt yazır",
+        "createForMeHint": "Seçmək istəmirsiniz? Süni intellekt ideyanı seçir, postu yazır, şəkil və vaxt seçir.",
+        "sellsContinue": "İdeyaları göstər"
+      },
+      "question": {
+        "title": "Süni intellektə sizdən nəsə lazımdır",
+        "description": "Süni intellekt qiymət və ya aksiya təxmin etmir. Siz doldurursunuz, o postu yazır.",
+        "extra": "Başqa bir şey (könüllü)",
+        "write": "Postu yaz",
+        "ownTitle": "Post nə haqqındadır?",
+        "ownLabel": "İdeyanız"
+      },
+      "step2": {
+        "title": "Giriş seçin",
+        "start": "Süni intellektlə yaz",
+        "perPage": "Hər səhifə üçün post",
+        "next": "Növbəti: şəkil seç",
+        "rewrite": "Yenidən yaz",
+        "shorter": "Daha qısa",
+        "funnier": "Daha əyləncəli",
+        "edit": "Mətni redaktə et",
+        "doneEditing": "Hazırdır"
+      },
+      "step3": {
+        "title": "Şəkli seçin",
+        "yours": "Şəkilləriniz",
+        "upload": "Şəkil yüklə",
+        "noImage": "Şəkil lazım deyil",
+        "next": "Növbəti: vaxt seç",
+        "tab": {
+          "image": "Bir şəkil",
+          "video": "Video",
+          "carousel": "Bir neçə şəkil"
+        },
+        "makeVideo": "Video hazırla",
+        "videoOnly": "{names} yalnız video qəbul edir.",
+        "uploadVideo": "Videonuzu yükləyin"
+      },
+      "step4": {
+        "title": "Nə vaxt paylaşılsın?",
+        "next": "Postu yoxla",
+        "now": "İndi paylaş",
+        "pick": "Vaxt seç",
+        "later": "Sonra",
+        "reasonGeneral": "Səhifənizdə ən yaxşı vaxtı bilmək üçün kifayət qədər post yoxdur. Bu vaxt çox adam onlayndır.",
+        "reason": {
+          "bestTime": "Bu vaxtdakı postlarınız adətən daha çox görülür.",
+          "nextFreeSlot": "Səhifənizin adətən paylaşdığı növbəti vaxt.",
+          "emptyDay": "Bu gün üçün hələ postunuz yoxdur."
+        },
+        "error": "Vaxtlar yüklənmədi. Yenidən cəhd edin."
+      },
+      "step5": {
+        "title": "Paylaşmazdan əvvəl",
+        "todo": "{count, plural, one {Paylaşmazdan əvvəl # iş qalıb} other {Paylaşmazdan əvvəl # iş qalıb}}",
+        "issue": {
+          "missingFact": "Postda çatışmır: {name}.",
+          "tooLong": "Post {name} üçün çox uzundur.",
+          "mediaRequired": "{name} üçün şəkil və ya video lazımdır.",
+          "channelUnsupported": "{name} bu postu hələ dərc edə bilmir.",
+          "videoRequired": "{name} üçün video lazımdır."
+        },
+        "fixText": "Redaktə et",
+        "postTo": "Paylaş:",
+        "when": "Nə vaxt",
+        "change": "Dəyiş",
+        "saveDraft": "Qaralamanı saxla",
+        "postNow": "İndi paylaş",
+        "footerNote": "Post yalnız bu düyməni basanda paylaşılır. Davam edən postlar avtomatik saxlanılır.",
+        "editMore": "Ətraflı redaktə et",
+        "done": "Hazırdır",
+        "makeVideo": "Video hazırla",
+        "renderVideo": "Videonu hazırla",
+        "waitsForMedia": "Şəkliniz və ya videonuz hələ hazırlanır. Hazır olanda planlaşdıra və ya paylaşa bilərsiniz."
+      },
+      "working": {
+        "title": "Süni intellekt postunuzu hazırlayır",
+        "stop": "Dayandır",
+        "idea": "İdeya seçilir",
+        "write": "Post yazılır",
+        "image": "Şəkil seçilir",
+        "time": "Vaxt seçilir",
+        "hint": "Mətn əvvəl görünür. Adətən bir dəqiqədən az çəkir."
+      },
+      "inProgress": {
+        "title": "Davam edən",
+        "continue": "Davam et",
+        "noText": "Mətnsiz post",
+        "missing": "{count, plural, one {Hələ # şey lazımdır} other {Hələ # şey lazımdır}}",
+        "delete": "Sil"
+      },
+      "changedElsewhere": "Bu post başqa yerdə dəyişdirilib, ona görə onu redaktorda açdıq."
+    },
+    "composerIdeas": {
+      "title": "Nə yazacağınızı bilmirsiniz?"
+    },
+    "chips": {
+      "better": "Daha yaxşı yaz",
+      "opening": "Giriş cümləsini dəyiş",
+      "perChannel": "Kanala görə tənzimlə"
+    },
+    "sheet": {
+      "titleBetter": "Daha yaxşı yaz",
+      "titleOpening": "Giriş cümləsini dəyiş",
+      "titlePerChannel": "Kanala görə tənzimlə",
+      "description": "Paylaşımın üçün bir versiya seç.",
+      "youWrote": "Sən yazdın",
+      "again": "Yenidən cəhd et",
+      "shorter": "Daha qısa",
+      "playful": "Daha şən",
+      "hashtags": "Heşteq əlavə et",
+      "options": "Seçimlər",
+      "toneAuto": "Tonumu saxla",
+      "keep": "Versiyamı saxla",
+      "use": "Bu versiyadan istifadə et",
+      "applied": "Paylaşımın mətni dəyişdirildi",
+      "stale": "Bu açıq olarkən mətnin dəyişdi. Bağla və yenidən cəhd et.",
+      "close": "Bağla",
+      "replacesOwn": "Ayrı-ayrı səhifələr üçün yazdığın mətn də əvəz olunur."
+    },
+    "media": {
+      "attachError": "Fayl hazırdır, lakin əlavə edilə bilmədi. Onu kitabxanadan seçin.",
+      "keptInRow": "Süni intellekt şəkli hazırdır. O, şəkil sırasındadır; seçiminiz dəyişməyib.",
+      "videoKept": "Video hazırdır və kitabxanada saxlanıldı. Öz fayllarınız əvəz edilmədi.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Video səssiz hazırlandı: qoşulmuş səs süni intellekti yoxdur. OpenAI və ya ElevenLabs qoşun.",
+        "voiceTextTooLong": "Video səssiz hazırlandı: bir cümlə oxunmaq üçün çox uzundur. Onu qısaldın.",
+        "voiceKeyInvalid": "Video səssiz hazırlandı: ElevenLabs açarınızı rədd etdi. ElevenLabs-i yenidən qoşun.",
+        "voiceQuotaExceeded": "Video səssiz hazırlandı: ElevenLabs kreditləriniz və ya gündəlik limitiniz bitib.",
+        "voiceNotFound": "Video səssiz hazırlandı: seçilmiş səs artıq ElevenLabs hesabınızda yoxdur. Başqa səs seçin.",
+        "voiceRateLimited": "Video səssiz hazırlandı: ElevenLabs məşğul idi. Bir azdan yenidən cəhd edin.",
+        "voiceFailed": "Video səssiz hazırlandı: səs oxuna bilmədi. Yenidən cəhd edin."
+      },
+      "aiRowTitle": "Süni intellekt bu paylaşım üçün çəkir",
+      "drawForPost": "Bu paylaşım üçün şəkil yarat",
+      "noImageAi": "Burada şəkil yaratmaq üçün şəkil çəkə bilən süni intellekt qoşun.",
+      "imageWorking": "Şəkil çəkilir…",
+      "videoWorking": "Video hazırlanır…",
+      "imageHint": "İşinizi davam etdirə bilərsiniz. Şəkil hazır olanda əlavə olunur.",
+      "videoHint": "Şaquli video. Hazır olanda əlavə olunur.",
+      "scene": "səhnə {done} / {total}",
+      "stop": "Dayandır",
+      "errors": {
+        "generic": "Yaratmaq alınmadı. Paylaşımınıza heç nə əlavə edilmədi. Yenidən cəhd edin.",
+        "imageModelUnavailable": "Şəkil çəkə bilən süni intellekt qoşulmayıb. Birini qoşun və ya öz şəklinizi seçin.",
+        "integrationUnavailable": "Qoşulmuş süni intellekt əlçatan deyil. İnteqrasiyalarda yoxlayın və yenidən cəhd edin.",
+        "mediaJobInProgress": "Artıq başqa biri hazırlanır. Bitməsini gözləyin.",
+        "mediaKindUnavailable": "Bu server bunu hələ edə bilmir. Əvəzində öz faylınızı seçin.",
+        "providerError": "Süni intellekt bu dəfə yarada bilmədi. Yenidən cəhd edin.",
+        "rateLimited": "Süni intellektə çox sorğu göndərildi. Bir azdan yenidən cəhd edin.",
+        "resultUnknown": "Yaradılıb-yaradılmadığını bilmirik. Yenidən cəhd etməzdən əvvəl kitabxananı yoxlayın.",
+        "sceneImageInvalid": "Şəkillərdən biri istifadə edilə bilmir. O səhnənin şəklini dəyişin və yenidən cəhd edin.",
+        "sceneImageMissing": "Şəkillərdən biri kitabxanadan silinib. O səhnənin şəklini dəyişin.",
+        "timeout": "Çox uzun çəkdi. Yenidən cəhd edin.",
+        "videoRenderFailed": "Video birləşdirilə bilmədi. Yenidən cəhd edin.",
+        "videoTooLong": "Video 60 saniyədən uzun olardı. Cümlələri qısaldın və ya bir səhnəni silin.",
+        "videoUnsupportedOnServer": "Bu server hələ video yarada bilmir. Əvəzində öz videonuzu yükləyin.",
+        "workerUnavailable": "Media yaradan xidmət işləmir. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+        "readFailed": "Gedişat oxuna bilmədi. Yenidən cəhd edin.",
+        "contentRejected": "Süni intellekt təhlükəsizlik səbəbindən bu sorğudan imtina etdi. Təsviri və ya şəkli dəyişib yenidən cəhd edin."
+      },
+      "cancelError": "Dayandırmaq alınmadı. Yenidən cəhd edin.",
+      "notVideo": "Video faylı seçin.",
+      "aiBadge": "Aİ",
+      "waitsForOther": "Artıq başqa şəkil və ya video hazırlanır. Bitməsini gözləyin.",
+      "carouselWorking": "Slaydlar çəkilir…",
+      "slide": "slayd {done} / {total}",
+      "carouselHint": "Bir neçə şəkil. Hazır olanda əlavə olunur.",
+      "carouselKept": "Slaydlar hazırdır və kitabxananızda saxlanıb. Öz fayllarınız dəyişdirilmədi.",
+      "styleLabel": "Üslub",
+      "styles": {
+        "studio": "Studiya",
+        "lifestyle": "Gündəlik həyat",
+        "flatLay": "Yuxarıdan çəkiliş (flat lay)",
+        "minimal": "Minimalist",
+        "seasonal": "Mövsümi"
+      },
+      "promptLabel": "Bütün təsviri özünüz yazın",
+      "directionLabel": "Əlavə qeydlər (istəyə bağlı)",
+      "advancedToggle": "Əlavə",
+      "directionExample": "Məsələn: taxta fon, parlaq işıq",
+      "promptNote": "Süni intellekt məhz bunu çəkəcək və yuxarıdakı qeydləri nəzərə almayacaq."
+    },
+    "video": {
+      "scenesTitle": "Səhnələr: hər birində bir şəkil və bir cümlə",
+      "sceneText": "{number} nömrəli səhnənin mətni",
+      "imageOwn": "Sizin şəkliniz",
+      "imageAi": "Süni intellekt çəkir",
+      "editText": "Mətni redaktə et",
+      "changeImage": "Şəkli dəyiş",
+      "removeScene": "{number} nömrəli səhnəni sil",
+      "addScene": "Səhnə əlavə et",
+      "needsImageAi": "Şəkilsiz səhnə üçün şəkil çəkən süni intellekt lazımdır. Birini qoşun və ya şəkil seçin.",
+      "voice": "Səsləndirmə",
+      "voiceHint": "Hər cümləni ucadan oxuyur",
+      "noVoiceAi": "Qoşulmuş səs süni intellekti yoxdur, buna görə videoda səs yoxdur. Səs əlavə etmək üçün OpenAI və ya ElevenLabs qoşun.",
+      "unavailable": "Bu serverdə hələ video yaratmaq olmur. Öz videonuzu yükləyin.",
+      "render": "Videonu hazırla",
+      "drawsMissing": "Süni intellekt şəkli olmayan hər səhnə üçün şəkil çəkir.",
+      "dialogTitle": "Bu paylaşımdan video yarat",
+      "dialogDescription": "Səhnələri seçin, sonra videonu hazırlayın.",
+      "voiceName": "Səs",
+      "voiceNamed": "Səs: {voice}",
+      "voicePreview": "{voice} səsini dinlə",
+      "voiceSaveError": "Səs saxlanmadı. Video yenə də seçdiyiniz səsi istifadə edəcək.",
+      "formatLabel": "Video forması",
+      "formatVertical": "Şaquli 9:16",
+      "formatSquare": "Kvadrat 1:1",
+      "formatFeed": "Lent 4:5",
+      "formatHint": "Şaquli forma Reels, TikTok və Story üçün uyğundur. Kvadrat və 4:5 lentdə daha yaxşı görünür.",
+      "customize": "Fərdiləşdir",
+      "transitions": "Səhnələr arasında hamar keçid",
+      "transitionsHint": "Hər səhnə növbətiyə yumşaq keçir.",
+      "captions": "Videoda yazı",
+      "captionsHint": "Hər cümləni videoda göstərir. Səs oxunuşu olduqda cümlə oxunduğu anda görünür.",
+      "voiceProvider": "Videonu kim oxusun",
+      "elevenlabsKeyRejected": "ElevenLabs API açarınızı rədd etdi.",
+      "elevenlabsLoadError": "ElevenLabs səsləriniz yüklənmədi.",
+      "elevenlabsReconnect": "Yenidən qoş",
+      "elevenlabsRetry": "Yenidən cəhd et",
+      "elevenlabsLanguageOnly": "{language} səsləri",
+      "elevenlabsShowMore": "Daha {count} göstər",
+      "elevenlabsCost": "ElevenLabs oxunan simvola görə ödəniş tutur və ElevenLabs planınızdan çıxılır. Bu video: təxminən {count} simvol."
+    },
+    "carousel": {
+      "intro": "Sürüşdürülən yazı, hər şəkildə bir fikir.",
+      "chose": "Süni intellekt <b>{kind}</b> üslubunu seçdi. {reason}",
+      "needsWriterAi": "Slayd təklifləri almaq üçün yaza bilən süni intellekt qoşun.",
+      "kindsLabel": "Karusel üslubu",
+      "writing": "Slaydlar yazılır…",
+      "slidesTitle": "{count, plural, one {# şəkil} other {# şəkil}} · baxmaq üçün sürüşdürün",
+      "headline": "{number}-ci slaydın başlığı",
+      "body": "{number}-ci slaydın başlığı altındakı sətir",
+      "imageOwn": "Sizin şəkliniz",
+      "imageAi": "Bunu süni intellekt çəkir",
+      "editText": "Mətni redaktə et",
+      "changeImage": "Şəkli dəyiş",
+      "removeSlide": "{number}-ci slaydı sil",
+      "addSlide": "Slayd əlavə et",
+      "gap": "{number}-ci slayda hələ {name} lazımdır.",
+      "fillGap": "Doldur",
+      "skipped": "{names} üçün göndərilmir: bir neçə şəkil qəbul etmirlər.",
+      "range": "Səhifələriniz {min} ilə {max} arası slayd qəbul edir.",
+      "create": "Şəkilləri yarat",
+      "needsImageAi": "Şəkilsiz slaydlar üçün çəkə bilən süni intellekt lazımdır. Birini qoşun və ya öz şəkillərinizi seçin.",
+      "drawsMissing": "{count, plural, one {# slaydın şəkli yoxdur. Süni intellekt çəkir, bu ödənişlidir.} other {# slaydın şəkli yoxdur. Süni intellekt çəkir, bu ödənişlidir.}}",
+      "rewriteTitle": "Slaydlar yenidən yazılsın?",
+      "rewriteBody": "Bəzi slaydları özünüz dəyişmisiniz. Başqa üslub onları yenidən yazır və mətnlərinizi əvəz edir.",
+      "rewriteKeep": "Slaydlarımı saxla",
+      "rewriteConfirm": "Yenidən yaz",
+      "writeSlides": "Slaydları yaz",
+      "kinds": {
+        "sales": "Satış",
+        "salesHint": "Problem, həll, almağa çağırış",
+        "educational": "Məsləhət paylaş",
+        "educationalHint": "Hər şəkildə bir məsləhət",
+        "story": "Hekayə danış",
+        "storyHint": "Giriş, kulminasiya, sonluq",
+        "fromPhotos": "Fotolarınızdan",
+        "fromPhotosHint": "Mətn əlavə olunmuş real fotolar"
+      },
+      "drawByAi": "Bunu süni intellekt çəksin",
+      "videoOnly": "{names} yalnız video qəbul edir.",
+      "textChanged": "Yazı dəyişib. Slaydlar yenidən yazılsın?"
+    },
+    "plan": {
+      "entry": "Kontent planı",
+      "title": "Paylaşım planı",
+      "intro": "Süni intellekt növbəti paylaşımlarınızı gün-gün planlaşdırır, paylaşım növlərini növbələşdirir və endirim günlərini nəzərə alır.",
+      "range": {
+        "week": "1 həftə",
+        "month": "1 ay"
+      },
+      "perWeek": "{count, plural, one {Həftədə # paylaşım} other {Həftədə # paylaşım}}",
+      "perWeekLabel": "Həftəlik paylaşım sayı",
+      "daysLabel": "Planın müddəti",
+      "create": "Plan yarat",
+      "creating": "Süni intellekt paylaşımlarınızı planlaşdırır. Bir-iki dəqiqə çəkə bilər.",
+      "summary": "{count, plural, one {# paylaşım} other {# paylaşım}}, {from} - {to} arası.",
+      "week": {
+        "this": "Bu həftə",
+        "next": "Gələn həftə",
+        "of": "{date} həftəsi"
+      },
+      "format": {
+        "image": "Bir şəkil",
+        "carousel": "Bir neçə şəkil",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Dəyiş",
+      "changeTitle": "Bu paylaşımı dəyiş",
+      "anotherIdea": "Başqa ideya",
+      "anotherIdeaHint": "Süni intellekt eyni gün üçün başqa ideya təklif edir.",
+      "skip": "Bu paylaşımı keç",
+      "skipHint": "Plandan çıxarın. Geri qaytara bilərsiniz.",
+      "restore": "Geri qaytar",
+      "writing": "Yazılır",
+      "failed": "Yazıla bilmədi. Yenidən cəhd etmək üçün dəyişin.",
+      "openDraft": "Qaralamanı aç",
+      "needsInputStrip": "{count, plural, one {# paylaşım sizdən bir məlumat gözləyir.} other {# paylaşım sizdən bir məlumat gözləyir.}} Süni intellekt çatışmayan yerdə [...] buraxır.",
+      "more": "{count, plural, one {daha # paylaşım} other {daha # paylaşım}}",
+      "seeAll": "Hamısına bax",
+      "showLess": "Daha az göstər",
+      "writeDrafts": "{count, plural, one {# qaralama yarat} other {# qaralama yarat}}",
+      "writeNote": "Süni intellekt mətni yazır və paylaşımları qaralama olaraq təqvimə yerləşdirir. Hər paylaşımın şəkillərini, videolarını və dərc düyməsini yenə siz seçirsiniz.",
+      "progress": "{done} / {total} yazıldı",
+      "stalledTitle": "Yazma dayandı.",
+      "stalledBody": "Hazırda heç nə yazılmır. Dayandığı yerdən davam etmək üçün yenidən başladın.",
+      "startAgain": "Yenidən başlat",
+      "done": "{count, plural, one {# qaralama yazıldı.} other {# qaralama yazıldı.}}",
+      "seeCalendar": "Təqvimdə bax",
+      "newPlan": "Yenidən planlaşdır",
+      "thinTitle": "Süni intellekt əvvəlcə nə satdığınızı bilməlidir.",
+      "thinAction": "Süni intellektə səhifəniz haqqında danışın",
+      "emptyHint": "Müddəti və tezliyi seçin, süni intellekt paylaşımlarınızı planlaşdırsın.",
+      "errors": {
+        "planDraftsInProgress": "Bu iş sahəsinin başqa bir planı artıq yazılır. Bitməsini gözləyin.",
+        "planItemNotEditable": "Bu paylaşım yazılır və ya artıq yazılıb.",
+        "planNothingToDraft": "Bu planın heç bir paylaşımı qaralama gözləmir.",
+        "planNoFreeSlot": "Bu dövrdə boş dərc vaxtı yoxdur. Əvvəlcə dərc vaxtlarınızı təyin edin.",
+        "planStartInPast": "Bu başlanğıc günü keçib. Bu günü və ya sonrakı günü seçin.",
+        "planStartInvalid": "Bu başlanğıc günü yoxdur və ya bir ildən çox irəlidədir. Başqa gün seçin."
+      },
+      "reason": {
+        "stopped": "Yazma bu paylaşım bitməmiş dayandı. Qaralamaları yenidən yaradın.",
+        "connection": "Süni intellekt bağlantınız rədd edildi. İnteqrasiyalarda yoxlayın, sonra qaralamaları yenidən yaradın.",
+        "notConnected": "Heç bir süni intellekt qoşulmayıb. Birini qoşun, sonra qaralamaları yenidən yaradın.",
+        "busy": "Süni intellekt çox məşğul idi. Bir azdan qaralamaları yenidən yaradın.",
+        "dailyLimit": "Bugünkü süni intellekt limiti bitdi. Qaralamaları sabah yenidən yaradın.",
+        "retry": "Bu dəfə yazıla bilmədi. Qaralamaları yenidən yaradın.",
+        "slow": "Süni intellekt çox gec cavab verdi. Qaralamaları yenidən yaradın."
+      },
+      "dailyLimitNote": "Bugünkü süni intellekt limiti bitdi. Hələ yazılmamış paylaşımlar planda qalır: qaralamaları sabah yenidən yaradın.",
+      "destinationsLabel": "Paylaşımlar buraya gedir:",
+      "startDate": "Başlanğıc",
+      "shortfall": "İstədiyiniz {requested} paylaşımdan {planned, plural, one {yalnız # sığır} other {yalnız # sığır}}. Paylaşım saatlarınız və növbədəki paylaşımlar çox az boş gün qoyur.",
+      "shortfallAction": "Paylaşım saatlarını təyin et"
+    },
+    "occasions": {
+      "title": "Mağazanın öz tarixləri",
+      "intro": "Süni intellekt bu günlərdən əvvəl sizə xatırladır və daxili bayram və endirim günlərindən əlavə paylaşım təklif edir.",
+      "yearly": "hər il",
+      "onceIn": "yalnız {year}",
+      "deleted": "Silindi",
+      "deleteTitle": "Bu tarix silinsin?",
+      "deleteDescription": "Süni intellekt artıq {name} üçün xatırlatmayacaq və paylaşım təklif etməyəcək.",
+      "nameLabel": "Tarixin adı",
+      "dayLabel": "Gün",
+      "monthLabel": "Ay",
+      "yearLabel": "İl",
+      "repeats": "Hər il təkrarlanır",
+      "saveError": "Tarix saxlanmadı. Günü yoxlayıb yenidən cəhd edin.",
+      "addDate": "Tarix əlavə et",
+      "changeDate": "Bu tarixi dəyiş",
+      "limit": "Ən çox {max} öz tarixinizi saxlaya bilərsiniz. Yenisini əlavə etmək üçün birini silin.",
+      "dayError": "Bu gün həmin ayda yoxdur. Günü və ayı yoxlayın."
+    },
+    "aiVideo": {
+      "modeLabel": "Videonu necə hazırlamaq olar",
+      "assembleTitle": "Şəkillərdən birləşdir",
+      "assembleHint": "Sürətli, real şəkillərinizdən istifadə edir",
+      "aiTitle": "Süni intellekt video çəkir",
+      "aiHint": "Hərəkətli səhnə, pulludur",
+      "using": "İstifadə olunur:",
+      "changeAi": "Süni intellekti dəyiş",
+      "promptLabel": "Süni intellekt bu səhnəni çəkməyi planlaşdırır · redaktə edə bilərsiniz",
+      "promptAria": "Səhnənin təsviri",
+      "promptWriting": "Səhnənin təsviri yazılır…",
+      "writePrompt": "Səhnənin təsvirini yaz",
+      "startTitle": "Bu şəkillə başla",
+      "startHint": "Video real məhsula bənzəsin deyə",
+      "startNone": "Şəkillə başla (istəyə bağlı)",
+      "startNoneHint": "Şəkil olmasa, süni intellekt yalnız təsvirə görə çəkir",
+      "startChange": "Dəyiş",
+      "startChoose": "Şəkil seç",
+      "startRemove": "Başlanğıc şəkli yoxdur",
+      "durationLabel": "Nə qədər davam etsin",
+      "seconds": "{count, plural, one {# saniyə} other {# saniyə}}",
+      "frameFollows": "Kadr şəklinizi izləyir.",
+      "costNoteSound": "Səsli. Hər çəkiliş Seedance hesabınızdan tutulur; daha uzun video daha bahadır, yenidən çəkiliş isə təkrar tutulur.",
+      "costNote": "Hər çəkiliş Seedance hesabınızdan tutulur; daha uzun video daha bahadır, yenidən çəkiliş isə təkrar tutulur.",
+      "create": "Videonu çək · {duration}",
+      "confirmTitle": "Bu video çəkilsin?",
+      "confirmBody": "Öz Seedance hesabınızdan tutulur. Daha uzun video daha bahadır, yenidən çəkiliş isə təkrar tutulur.",
+      "confirmKeep": "Hələ yox",
+      "confirmGo": "Bəli, çək",
+      "connect": "Süni intellektlə video çəkmək üçün İnteqrasiyalar bölməsində Seedance-i qoşun. Videolar öz Seedance hesabınızdan tutulur. “Şəkillərdən birləşdir” qoşulmadan da işləyir.",
+      "connectLink": "Seedance-i qoş",
+      "unavailable": "Süni intellekt videosu hazırda əlçatan deyil. “Şəkillərdən birləşdir” hələ də işləyir.",
+      "working": "Süni intellekt çəkir…",
+      "workingHint": "Adətən bir neçə dəqiqə çəkir. Bu ekrandan çıxa bilərsiniz; video hazır olanda yazıya əlavə olunur.",
+      "cancel": "Videonu ləğv et",
+      "errors": {
+        "aiVideoDailyLimit": "Bugünkü süni intellekt videosu limitinə çatdınız. Sabah yenidən cəhd edin və ya şəkillərdən video birləşdirin. Heç nə tutulmadı.",
+        "aiVideoDisabled": "Süni intellekt videosu bu serverdə söndürülüb. Heç nə tutulmadı.",
+        "aiVideoNotConnected": "Seedance qoşulmayıb. İnteqrasiyalar bölməsində qoşun. Heç nə tutulmadı.",
+        "integrationUnavailable": "Seedance açarınızı qəbul etmədi. İnteqrasiyalar bölməsində yenidən qoşun. Video artıq başlamışdısa, Seedance hesabınızda ödəniş olub-olmadığını yoxlayın.",
+        "rateLimited": "Seedance məşğuldur. Bir az sonra yenidən cəhd edin. Heç nə tutulmadı.",
+        "resultUnknown": "Seedance sorğunu alıb-almadığını bilmirik. Ödəniş tutulmuş ola bilər: yenidən cəhd etməzdən əvvəl Seedance hesabınızı yoxlayın.",
+        "videoDownloadFailed": "Video hazırlandı və ödəniş tutuldu, lakin saxlanıla bilmədi. Fayl üçün Seedance hesabınızı yoxlayın.",
+        "videoFailed": "Seedance bu videonu hazırlaya bilmədi. Ödəniş tutulmuş ola bilər: yenidən cəhd etməzdən əvvəl Seedance hesabınızı yoxlayın.",
+        "videoModelNotOpen": "Bu Seedance modeli BytePlus hesabınızda aktivləşdirilməyib. Orada aktivləşdirib yenidən cəhd edin. Heç nə tutulmadı.",
+        "videoAccountOverdue": "BytePlus hesabınızda ödənilməmiş borc var. BytePlus ödəniş mərkəzində balansı artırın və yenidən cəhd edin. Heç bir ödəniş tutulmadı.",
+        "videoQuotaExceeded": "BytePlus hesabınız bu model üçün istifadə və ya sınaq limitinə çatıb, ya da gözləyən videoların sayı çoxdur. BytePlus konsolunda limitinizi yoxlayın və yenidən cəhd edin. Heç bir ödəniş tutulmadı.",
+        "videoRealFaceRejected": "Seedance real insanın şəklini qəbul etmir. Başqa başlanğıc şəkli seçin və ya şəkli silin, sonra yenidən cəhd edin.",
+        "videoContentRejected": "Seedance bu sorğunu rədd etdi, çünki təsvir, şəkil və ya nəticə həssas və ya müəllif hüququ ilə qorunan məzmun ola bilər. Onları dəyişdirin və yenidən cəhd edin.",
+        "videoOptionUnsupported": "Qoşulmuş model bu müddəti və ya kadrı dəstəkləmir. Başqasını seçin. Heç nə tutulmadı.",
+        "videoRejected": "Seedance bu sorğunu rədd etdi, məsələn, başlanğıc şəkildə real adamın siması olduğuna görə. Şəkli və ya təsviri dəyişib yenidən cəhd edin. Heç nə tutulmadı.",
+        "videoStartImageMissing": "Başlanğıc şəkli kitabxanadan silinib. Başqasını seçin. Heç nə tutulmadı.",
+        "videoStartImageInvalid": "Başlanğıc şəkli Seedance-in qəbul etdiyi tələblərə uyğun deyil: hər tərəf 300-dən 6000 pikselə qədər, en/hündürlük nisbəti 0,4-dən 2,5-ə qədər, 30 MB-dan az və JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC və ya HEIF faylı olmalıdır. Başqa şəkil seçin. Heç bir ödəniş tutulmadı.",
+        "videoReferenceImageInvalid": "İstinad şəkillərindən biri Seedance-in qəbul etdiyi tələblərə uyğun deyil: hər tərəf 300-dən 6000 pikselə qədər, en/hündürlük nisbəti 0,4-dən 2,5-ə qədər, 30 MB-dan az və JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC və ya HEIF faylı olmalıdır. Onu əvəz edin və yenidən cəhd edin. Heç bir ödəniş tutulmadı.",
+        "videoReferenceImageMissing": "İstinad şəkillərindən biri kitabxanadan silinib. Başqa şəkil seçin. Heç bir ödəniş tutulmadı.",
+        "videoTimeout": "Seedance çox uzun çəkdi və sorğu dayandırıldı. Ödəniş tutulmuş ola bilər: yenidən cəhd etməzdən əvvəl Seedance hesabınızı yoxlayın.",
+        "workerUnavailable": "Videoları hazırlayan xidmət tamamlanmadan dayandı. Video artıq Seedance-ə göndərilmişdisə, ödəniş tutulmuş ola bilər: yenidən cəhd etməzdən əvvəl Seedance hesabınızı yoxlayın.",
+        "unknown": "Xəta baş verdi. Video artıq Seedance-ə göndərilmişdisə, ödəniş tutulmuş ola bilər: yenidən cəhd etməzdən əvvəl Seedance hesabınızı yoxlayın."
+      },
+      "cancelTitle": "Videonun hazırlanması dayandırılsın?",
+      "cancelBody": "Video provayderiniz bu videoya görə yenə də ödəniş tuta bilər.",
+      "cancelKeep": "Davam et",
+      "cancelGo": "Dayandır",
+      "unavailableModel": "Qoşulmuş Seedance modeli dəstəklənmir. İnteqrasiyalar bölməsində yoxlayın.",
+      "ratioLabel": "Video forması",
+      "resolutionLabel": "Keyfiyyət",
+      "watermarkLabel": "“AI Generated” su nişanı əlavə et",
+      "frameModeLabel": "Videonu bundan yarat",
+      "modeStart": "Bir başlanğıc şəkli",
+      "modeReference": "İstinad şəkilləri",
+      "referenceHint": "Video bu şəkilləri izləyir. Real insanın üzünü göstərən şəkillərdən istifadə etməyin: Seedance onları rədd edir.",
+      "referenceAdd": "Şəkil əlavə et",
+      "referenceRemove": "Bu şəkli sil",
+      "referenceCount": "{count}/{max} şəkil",
+      "errorDetailLabel": "Provayder deyir:",
+      "off": "Süni intellekt videosu bu serverdə söndürülüb. “Şəkillərdən birləşdir” hələ də işləyir.",
+      "resolutionHint": "Yüksək keyfiyyət Seedance-də daha baha başa gəlir."
+    },
+    "series": {
+      "entry": "Təkrarlanan AI paylaşımları",
+      "title": "Təkrarlanan AI paylaşımları",
+      "intro": "Vaxtı çatanda AI şəkilli yeni paylaşım yazır. Siz təsdiqləyirsiniz, sonra dərc olunur.",
+      "publishTo": "Dərc et",
+      "topicLabel": "Nə haqqında yazılsın",
+      "topicPlaceholder": "Məsələn: evdə qəhvə dəmləmək üçün məsləhətlər",
+      "topicIdeas": {
+        "product": "Bir məhsulu təqdim et",
+        "questions": "Müştərilərin tez-tez verdiyi sualı cavablandır",
+        "behindScenes": "Pərdəarxası"
+      },
+      "whenLabel": "Nə vaxt",
+      "kind": {
+        "daily": "Hər gün",
+        "weekdays": "Həftənin günləri",
+        "dates": "Konkret tarixlər"
+      },
+      "weekdaysLabel": "Həftənin günləri",
+      "timeLabel": "Saat",
+      "timeNote": "{timezone} saat qurşağında.",
+      "datesPick": "Tarixləri seç",
+      "datesCount": "{max} tarixdən {count} seçildi",
+      "datesRemove": "{date} tarixini sil",
+      "imageTitle": "Hər paylaşım üçün şəkil",
+      "imageNote": "Məhsul şəkli varsa o, yoxdursa AI çəkir.",
+      "leadNote": "AI dərc vaxtından 1 gün əvvəl yazıb bitirir və sizə bildirir. O vaxta qədər təsdiqləməsəniz, paylaşım dərc olunmur.",
+      "cost": "Ayda təxminən {count} süni intellekt yazı çağırışı və ən çox {count} süni intellektin çəkdiyi şəkil; AI hesabınızdan ödənilir.",
+      "costTotal": "Cəmi təxminən {count} süni intellekt yazı çağırışı və ən çox {count} süni intellektin çəkdiyi şəkil; AI hesabınızdan ödənilir.",
+      "noAi": "Cədvəli işə salmaq üçün mətn yazan AI qoşun.",
+      "turnOn": "Bu cədvəli işə sal",
+      "reason": {
+        "destination": "Dərc etmək üçün ən azı bir səhifə seçin.",
+        "topic": "Nə haqqında yazılacağını bildirin.",
+        "weekdays": "Ən azı bir gün seçin.",
+        "dates": "Ən azı bir tarix seçin.",
+        "time": "Saat seçin."
+      },
+      "created": "Cədvəl işləyir. İlk paylaşım {date} üçündür.",
+      "errors": {
+        "aiSeriesLimitReached": "Artıq icazə verilən maksimum cədvəliniz var. Əvvəlcə birini bitirin.",
+        "aiSeriesEnded": "Bu cədvəl bitib."
+      },
+      "list": {
+        "title": "Cədvəlləriniz",
+        "state": {
+          "active": "İşləyir",
+          "paused": "Dayandırılıb",
+          "ended": "Bitib"
+        },
+        "next": "Növbəti paylaşım: {date}",
+        "daily": "Hər gün saat {time}",
+        "weekdays": "{days} saat {time}",
+        "dates": "{count, plural, one {# tarix} other {# tarix}} saat {time}",
+        "pause": "Dayandır",
+        "resume": "Davam et",
+        "edit": "Redaktə et",
+        "end": "Bitir",
+        "endTitle": "Bu cədvəl bitirilsin?",
+        "endDescription": "Cədvəl birdəfəlik dayanır və yenidən açıla bilməz. Təsdiqinizi gözləyən paylaşımlar saxlanılır.",
+        "endConfirm": "Cədvəli bitir"
+      },
+      "editTitle": "Cədvəli redaktə et: {topic}",
+      "saveChanges": "Dəyişiklikləri yadda saxla",
+      "cancelEdit": "Ləğv et",
+      "saved": "Cədvəl yadda saxlanıldı. Dəyişikliklər növbəti paylaşımdan tətbiq olunur."
+    },
+    "approval": {
+      "title": "Təsdiqinizi gözləyir",
+      "intro": "AI əvvəlcədən {count}{more, select, yes {+} other {}} {count, plural, one {paylaşım} other {paylaşım}} yazıb. Paylaşım yalnız siz təsdiqləyəndən sonra dərc olunur.",
+      "banner": "AI-nin yazdığı {count}{more, select, yes {+} other {}} {count, plural, one {paylaşım} other {paylaşım}} təsdiqinizi gözləyir",
+      "bannerAction": "Bax",
+      "publishAt": "Dərc: {date} · {time}",
+      "hoursLeft": "{count, plural, one {# saat} other {# saat}} qalıb",
+      "pastTime": "Vaxt keçib · {date} {time}",
+      "notApproved": "Bu paylaşım təsdiqlənmədiyi üçün dərc olunmadı.",
+      "aiPicture": "AI-nin çəkdiyi şəkil",
+      "needsMedia": "Şəkil lazımdır",
+      "viewEdit": "Bax və redaktə et",
+      "discard": "Bu paylaşımı at",
+      "discardShort": "At",
+      "discardTitle": "Bu paylaşım atılsın?",
+      "discardDescription": "Bu paylaşım saat {time} tarixində dərc olunmayacaq. Məzmun Qaralamalarda qalır.",
+      "approve": "Təsdiqlə",
+      "approveAnyway": "Yenə də təsdiqlə",
+      "pickTime": "Başqa vaxt seç",
+      "pickTimeTitle": "Başqa vaxt seç",
+      "pickTimeConfirm": "Bu vaxta təsdiqlə",
+      "facts": {
+        "price": "Bu paylaşım yazılandan bəri {name} dəyişib ({oldPrice} → {newPrice}). Mətni yoxlayın, sonra yenidən təsdiqləyin.",
+        "name": "Bu paylaşım yazılandan bəri məhsulun adı dəyişib ({oldName} → {newName}). Mətni yoxlayın, sonra yenidən təsdiqləyin.",
+        "gone": "{name} artıq mağazada yoxdur. Paylaşımı yoxlayın, sonra yenidən təsdiqləyin."
+      },
+      "approveAll": "Vaxtı keçməmiş {count} {count, plural, one {paylaşımı} other {paylaşımı}} təsdiqlə",
+      "approveAllNote": "Təsdiqləmədən əvvəl siyahını və vaxtları görəcəksiniz.",
+      "allTitle": "{count, plural, one {# paylaşım} other {# paylaşım}} təsdiqlənsin?",
+      "allDescription": "Hər paylaşım göstərilən vaxtda dərc olunur.",
+      "allConfirm": "Təsdiqlə",
+      "allResultTitle": "{total} paylaşımdan {ok} təsdiqləndi",
+      "allDone": "Hazırdır",
+      "result": {
+        "approved": "Təsdiqləndi",
+        "approvalSlotPassed": "Vaxt keçib",
+        "factsChanged": "Məhsul dəyişib: yoxlamaq üçün açın",
+        "socialPostChangedMeanwhile": "Bu arada redaktə olunub: yoxlamaq üçün açın",
+        "alreadyDecided": "Artıq qərar verilib",
+        "other": "Təsdiqlənə bilmədi",
+        "notSent": "Göndərilmədi: yenidən cəhd edin"
+      },
+      "errors": {
+        "slotPassed": "Planlaşdırılan vaxt keçib. Başqa vaxt seçin.",
+        "changed": "Bu paylaşım siz oxuyarkən dəyişdi. Yenidən oxuyun, sonra təsdiqləyin.",
+        "alreadyDecided": "Kimsə bu paylaşım barədə artıq qərar verib."
+      },
+      "loadMore": "Daha çox göstər",
+      "composerNote": {
+        "pending": "Bu paylaşımı AI yazıb. Təsdiqlədiyiniz zaman saat {time} tarixində dərc olunur.",
+        "expired": "Planlaşdırılan vaxt keçib. Yeni vaxt seçin, sonra təsdiqləyin.",
+        "rejected": "Bu paylaşımı atmısınız. Dərc etmək üçün vaxt seçin və təsdiqləyin."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} vaxtında təsdiqlənmədi",
+      "approveAllShown": "Göstərilən və vaxtı keçməmiş {count} {count, plural, one {paylaşımı} other {paylaşımı}} təsdiqlə",
+      "leftOutNoPicture": "{count, plural, one {# paylaşımın şəkli yoxdur və daxil edilmir.} other {# paylaşımın şəkli yoxdur və daxil edilmir.}}",
+      "leftOutNotLoaded": "Yalnız göstərilən paylaşımlar daxildir. Qalanını daxil etmək üçün daha çox göstərin.",
+      "emptyHint": "Hələ təsdiq gözləyən paylaşım yoxdur. Təkrarlanan AI paylaşımlarınız hazır olduqda paylaşımlar burada görünəcək."
+    },
+    "language": {
+      "label": "Paylaşımın dili",
+      "byPage": "Səhifənin dili",
+      "byPageNamed": "Səhifənin dili ({name})",
+      "other": "Digər…",
+      "search": "Dil axtarın",
+      "noMatch": "Heç bir dil tapılmadı",
+      "hint": "Süni intellekt paylaşımı, slaydları və videonu bu dildə yazır."
     }
   }
 }

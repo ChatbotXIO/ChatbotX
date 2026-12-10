@@ -83,7 +83,7 @@ function createListSelectChain(result: unknown[]) {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.delete.mockReturnValue({ where: mocks.deleteWhere })
-  mocks.deleteWhere.mockResolvedValue(undefined)
+  mocks.deleteWhere.mockReturnValue({ returning: async () => [] })
   mocks.update.mockReturnValue({ set: mocks.updateSet })
   mocks.updateSet.mockReturnValue({ where: mocks.updateWhere })
   mocks.updateWhere.mockResolvedValue(undefined)

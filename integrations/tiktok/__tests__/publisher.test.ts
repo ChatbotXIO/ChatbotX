@@ -126,6 +126,23 @@ describe("tiktok publisher: publish", () => {
     expect(JSON.stringify(result)).not.toContain(TOKEN)
   })
 
+  test("sends the chosen cover frame as video_cover_timestamp_ms", async () => {
+    handler = (call) => {
+      if (call.url.endsWith("creator_info/query/")) {
+        return ok(creator)
+      }
+      if (call.method === "HEAD") {
+        return head(50_000_123)
+      }
+      return ok({ publish_id: "v_pub_file~v2-1.1", upload_url: UPLOAD_URL })
+    }
+    await tiktokPublisher.publish(request({ coverTimestampMs: 2500 }))
+    const init = calls.find((call) => call.url.endsWith("video/init/"))
+    expect(init?.body).toMatchObject({
+      post_info: { video_cover_timestamp_ms: 2500 },
+    })
+  })
+
   test("refuses a privacy level the creator does not offer without calling init", async () => {
     handler = (call) =>
       call.url.endsWith("creator_info/query/") ? ok(creator) : head(10)

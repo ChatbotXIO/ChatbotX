@@ -7,6 +7,7 @@ import { cn } from "@chatbotx.io/ui/lib/utils"
 import { measureText } from "@chatbotx.io/utils/post-publishing"
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 import { useIssueMessages } from "../hooks/use-composer-labels"
 import type {
   ComposerIssue,
@@ -77,16 +78,22 @@ const issuesFor = (
 export const PartsEditor = ({
   disabled,
   firstComment,
+  firstCommentHint,
   issues,
   onChange,
+  onFirstCommentOpen,
   parts,
   provider,
   rule,
 }: {
   disabled: boolean
   firstComment: string
+  /** Shown under the first-comment field (a suggestion). */
+  firstCommentHint?: ReactNode
   issues: readonly ComposerIssue[]
   onChange: (changes: PartsChange) => void
+  /** The seller opened (focused) the first-comment field. */
+  onFirstCommentOpen?: () => void
   parts: readonly string[]
   provider: SocialProvider
   rule: ComposerPartsRule
@@ -204,10 +211,12 @@ export const PartsEditor = ({
             aria-label={t("composer.firstCommentTitle")}
             disabled={disabled}
             onChange={(event) => emit({ firstComment: event.target.value })}
+            onFocus={onFirstCommentOpen}
             placeholder={t("composer.firstCommentPlaceholder")}
             rows={2}
             value={firstComment}
           />
+          {firstCommentHint}
           <div className="flex items-start justify-between gap-2">
             <ul className="space-y-0.5 text-destructive text-xs">
               {issues

@@ -42,6 +42,8 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   EDITABLE_POST_STATUSES: ["draft", "scheduled"],
+  // Update, delete and duplicate refuse an AI series' template; these posts are ordinary.
+  socialPostAiSeriesRepository: { isTemplate: () => Promise.resolve(false) },
   socialPostPartRepository: {
     deleteForTarget: mocks.deleteParts,
     insertMany: mocks.insertParts,
@@ -106,6 +108,9 @@ vi.mock("../src/channel-post/management.service", () => ({
   MAX_TOPICS_PER_POST: 20,
 }))
 vi.mock("@chatbotx.io/redis", () => ({ invalidateCacheByTags: vi.fn() }))
+vi.mock("../src/social-post/cover", () => ({
+  resolveCoverImage: vi.fn(async () => ({})),
+}))
 
 const { socialPostService } = await import("../src/social-post/service")
 

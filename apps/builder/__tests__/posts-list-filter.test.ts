@@ -3,7 +3,6 @@ import { postsSearchParsers } from "@/features/channel-posts/lib/posts-search-pa
 import {
   bucketOfShow,
   composedNarrowingOf,
-  POSTS_SHOW_OPTIONS,
 } from "@/features/channel-posts/lib/posts-show"
 import type { CalendarItem } from "@/features/social-posts/lib/calendar-items"
 import {
@@ -162,28 +161,20 @@ describe("the toast's View action", () => {
 })
 
 describe("the Posts tab's show param", () => {
-  test("channels is the table, every other choice lists one bucket", () => {
+  test("channels is the table and awaiting the waiting list, every other choice lists one bucket", () => {
     expect(bucketOfShow("channels")).toBeUndefined()
+    expect(bucketOfShow("awaiting")).toBeUndefined()
     expect(bucketOfShow("drafts")).toBe("drafts")
     expect(bucketOfShow("scheduled")).toBe("scheduled")
     expect(bucketOfShow("needsAttention")).toBe("needsAttention")
     expect(bucketOfShow("published")).toBe("published")
   })
 
-  test("the bar runs On channels, Drafts, Scheduled, Needs attention, Published", () => {
-    expect([...POSTS_SHOW_OPTIONS]).toEqual([
-      "channels",
-      "drafts",
-      "scheduled",
-      "needsAttention",
-      "published",
-    ])
-  })
-
-  test("the URL param defaults to channels and accepts only the enum", () => {
+  test("the URL param has no default and accepts only the enum", () => {
     const parser = postsSearchParsers.show
-    expect(parser.defaultValue).toBe("channels")
+    expect("defaultValue" in parser).toBe(false)
     expect(parser.parse("drafts")).toBe("drafts")
+    expect(parser.parse("awaiting")).toBe("awaiting")
     expect(parser.parse("nonsense")).toBeNull()
   })
 })

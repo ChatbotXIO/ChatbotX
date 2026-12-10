@@ -2,7 +2,7 @@ import { expect, test } from "vitest"
 import {
   linkDomain,
   previewMediaLayout,
-  previewTabs,
+  previewPages,
   stepSlide,
 } from "@/features/social-posts/lib/preview-media-layout"
 
@@ -49,12 +49,12 @@ test("link domain drops www and rejects non-urls", () => {
   expect(linkDomain("not a url")).toBeNull()
 })
 
-test("two pages of the same network get distinct tab labels", () => {
+test("two pages of the same network get distinct labels", () => {
   const destinations = new Map([
     ["a", { avatar: null, name: "Shop One", provider: "facebook" as const }],
     ["b", { avatar: "x.png", name: "Shop Two", provider: "facebook" as const }],
   ])
-  const tabs = previewTabs(
+  const pages = previewPages(
     [
       { destinationId: "a", provider: "facebook" },
       { destinationId: "b", provider: "facebook" },
@@ -62,15 +62,15 @@ test("two pages of the same network get distinct tab labels", () => {
     destinations,
     () => "Facebook",
   )
-  expect(tabs.map((tab) => tab.label)).toEqual(["Shop One", "Shop Two"])
-  expect(new Set(tabs.map((tab) => tab.destinationId)).size).toBe(2)
+  expect(pages.map((page) => page.label)).toEqual(["Shop One", "Shop Two"])
+  expect(new Set(pages.map((page) => page.destinationId)).size).toBe(2)
 })
 
 test("a missing destination falls back to the network name", () => {
-  const [tab] = previewTabs(
+  const [page] = previewPages(
     [{ destinationId: "z", provider: "tiktok" }],
     new Map(),
     () => "TikTok",
   )
-  expect(tab?.label).toBe("TikTok")
+  expect(page?.label).toBe("TikTok")
 })

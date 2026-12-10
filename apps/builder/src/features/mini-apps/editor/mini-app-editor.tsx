@@ -17,6 +17,7 @@ import {
   LockedContent,
   useIsEditorLocked,
 } from "@/features/templates/components/locked-editor"
+import { useLeaveGuard } from "@/hooks/use-leave-guard"
 import { FlowJsonDialog } from "../components/flow-json-dialog"
 import { PublishWhatsappDialog } from "../components/publish-whatsapp-dialog"
 import { componentIcon } from "../lib/component-icons"
@@ -35,7 +36,6 @@ import { ScreensBar } from "./screens-bar"
 import { useCanvasDnd } from "./use-canvas-dnd"
 import { useEditorShortcuts } from "./use-editor-shortcuts"
 import { useSaveMiniApp } from "./use-save-mini-app"
-import { useUnsavedGuard } from "./use-unsaved-guard"
 
 export type MiniAppEditorProps = {
   workspaceId: string
@@ -96,7 +96,7 @@ function EditorBody({
   }
   const { dragSource, dropTarget, dndContextProps } = useCanvasDnd()
   useEditorShortcuts(save)
-  useUnsavedGuard(dirty)
+  const { dialog: leaveGuardDialog } = useLeaveGuard(dirty)
 
   const validation = useMemo(() => validateMiniApp(definition), [definition])
   const nodesWithErrors = useMemo(
@@ -115,6 +115,7 @@ function EditorBody({
 
   return (
     <div className="flex h-[calc(100vh-8rem)] min-h-[600px] flex-col overflow-hidden rounded-lg border bg-background">
+      {leaveGuardDialog}
       <EditorToolbar
         isSaving={isSaving}
         issues={validation.issues}

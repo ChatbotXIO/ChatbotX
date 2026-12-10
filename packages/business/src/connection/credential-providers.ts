@@ -10,7 +10,9 @@ import {
   type AiKeyProvider,
   verifyAiProviderApiKey,
 } from "../integration-ai-provider/verify"
+import { verifyElevenLabsApiKey } from "../integration-elevenlabs/verify"
 import { validateOpenaiCompatibleBaseUrlForEnvironment } from "../integration-openai-compatible/validate-base-url"
+import { verifySeedanceApiKey } from "../integration-seedance/verify"
 import { logger } from "../logger"
 
 /**
@@ -85,6 +87,92 @@ export const openrouterConnectionProvider = makeAiKeyProvider(
   "openrouter",
   "OpenRouter",
 )
+
+/**
+ * Seedance (AI video) is an API-key credential like the AI providers above,
+ * but its key is checked against its own free probe, not a list-models call.
+ */
+export const seedanceConnectionProvider: ConnectionProvider<
+  SecretTextAuthValue,
+  { apiKey: string }
+> = {
+  kind: "integration",
+  strategy: "api_key",
+  multiAccount: false,
+  configFields: [
+    {
+      name: "apiKey",
+      type: "secret",
+      required: true,
+      labelKey: "integrations.seedance.fields.apiKey",
+    },
+  ],
+  describe: () => ({ sourceId: "workspace", displayName: "Seedance" }),
+  fromCredentials: async ({ apiKey }) => {
+    const validation = await verifySeedanceApiKey(apiKey)
+    if (validation === "invalid") {
+      throw new ConnectionProviderRejectedError("Invalid Seedance API key")
+    }
+    if (validation === "unknown") {
+      throw new Error("Unable to verify Seedance API key")
+    }
+    return secretTextAuth(apiKey)
+  },
+  verify: async ({ auth }) => {
+    const validation = await verifySeedanceApiKey(auth.secretText)
+    if (validation === "valid") {
+      return { ok: true }
+    }
+    if (validation === "invalid") {
+      return { ok: false, revoked: true, error: "Invalid API key" }
+    }
+    return { ok: false, revoked: false, error: "Unable to verify API key" }
+  },
+  isRevokedTokenError: () => false,
+}
+
+/**
+ * ElevenLabs (voice-over) is an API-key credential like Seedance, checked
+ * against its own free voice-search call.
+ */
+export const elevenlabsConnectionProvider: ConnectionProvider<
+  SecretTextAuthValue,
+  { apiKey: string }
+> = {
+  kind: "integration",
+  strategy: "api_key",
+  multiAccount: false,
+  configFields: [
+    {
+      name: "apiKey",
+      type: "secret",
+      required: true,
+      labelKey: "integrations.elevenlabs.fields.apiKey",
+    },
+  ],
+  describe: () => ({ sourceId: "workspace", displayName: "ElevenLabs" }),
+  fromCredentials: async ({ apiKey }) => {
+    const validation = await verifyElevenLabsApiKey(apiKey)
+    if (validation === "invalid") {
+      throw new ConnectionProviderRejectedError("Invalid ElevenLabs API key")
+    }
+    if (validation === "unknown") {
+      throw new Error("Unable to verify ElevenLabs API key")
+    }
+    return secretTextAuth(apiKey)
+  },
+  verify: async ({ auth }) => {
+    const validation = await verifyElevenLabsApiKey(auth.secretText)
+    if (validation === "valid") {
+      return { ok: true }
+    }
+    if (validation === "invalid") {
+      return { ok: false, revoked: true, error: "Invalid API key" }
+    }
+    return { ok: false, revoked: false, error: "Unable to verify API key" }
+  },
+  isRevokedTokenError: () => false,
+}
 
 const OPENAI_COMPATIBLE_VERIFY_TIMEOUT_MS = 10_000
 const TRAILING_SLASH_RE = /\/$/

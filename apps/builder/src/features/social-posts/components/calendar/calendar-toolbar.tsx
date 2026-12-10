@@ -13,6 +13,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@chatbotx.io/ui/components/ui/toggle-group"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { socialProviders } from "@chatbotx.io/utils/social-account"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -21,6 +22,7 @@ import {
   type PostsCalendarView,
 } from "../../lib/calendar-view-state"
 import { PROVIDER_LABELS } from "../../lib/composer-state"
+import { SEGMENT_SELECTED } from "../../lib/segment-styles"
 
 const ALL = "all"
 
@@ -198,7 +200,14 @@ export const CalendarToolbar = ({
           variant="outline"
         >
           {POSTS_CALENDAR_VIEWS.map((value) => (
-            <ToggleGroupItem className="px-3" key={value} value={value}>
+            <ToggleGroupItem
+              className={cn(
+                "w-auto flex-none whitespace-nowrap px-3",
+                SEGMENT_SELECTED,
+              )}
+              key={value}
+              value={value}
+            >
               {viewLabels[value]}
             </ToggleGroupItem>
           ))}

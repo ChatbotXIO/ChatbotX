@@ -308,16 +308,40 @@ describe("settingsAdapter saved reply images", () => {
           name: "a.png",
           mimeType: "image/png",
           size: 10,
+          status: "ready",
+          width: 640,
+          height: 480,
+          durationMs: null,
+        },
+      },
+      {
+        id: "img-2",
+        savedReplyId: "reply-1",
+        mediaLibraryFileId: "f2",
+        position: 1,
+        file: {
+          path: "public/space/1/media-library/still-optimizing",
+          name: "b.png",
+          mimeType: "image/png",
+          size: 10,
+          status: "processing",
+          width: null,
+          height: null,
+          durationMs: null,
         },
       },
     ])
 
     const result = await settingsAdapter.collector?.collect("1", ["reply-1"])
 
+    // A file still being optimized is not copied; the size travels, the original path never does.
     expect(result?.entries[0]).toMatchObject({
       kind: "savedReply",
-      images: [image("public/space/1/media-library/a")],
+      images: [
+        { ...image("public/space/1/media-library/a"), width: 640, height: 480 },
+      ],
     })
+    expect(JSON.stringify(result?.entries[0])).not.toContain("originalPath")
   })
 
   test("copies the images into the installing workspace's media library", async () => {

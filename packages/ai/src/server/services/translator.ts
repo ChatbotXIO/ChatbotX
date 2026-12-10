@@ -1,6 +1,5 @@
 import type { MessageTranslationFailureCode } from "@chatbotx.io/database/partials"
 import {
-  APICallError,
   generateText,
   type LanguageModel,
   NoObjectGeneratedError,
@@ -8,7 +7,11 @@ import {
 } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { z } from "zod"
-import { isInvalidApiKeyError } from "../../core/provider-errors"
+import {
+  isBillingError,
+  isInvalidApiKeyError,
+  isRateLimitError,
+} from "../../core/provider-errors"
 
 type TranslationProviderOptions = NonNullable<
   Parameters<typeof generateText>[0]["providerOptions"]
@@ -166,10 +169,13 @@ export function toTranslationFailureCode(
   ) {
     return "timeout"
   }
-  if (isInvalidApiKeyError(error)) {
+  // A rejected key and an account out of credit both need the owner to act,
+  // so both read as an integration that cannot be used (before the 429 branch).
+  // The checks look through the SDK's `RetryError` (a retried 429) and other wrappers.
+  if (isInvalidApiKeyError(error) || isBillingError(error)) {
     return "integrationUnavailable"
   }
-  if (APICallError.isInstance(error) && error.statusCode === 429) {
+  if (isRateLimitError(error)) {
     return "rateLimited"
   }
 

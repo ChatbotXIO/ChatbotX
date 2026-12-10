@@ -97,6 +97,10 @@ export type IntegrationDeepseekModel =
   typeof schema.integrationDeepseekModel.$inferSelect
 export type IntegrationMuseModel =
   typeof schema.integrationMuseModel.$inferSelect
+export type IntegrationElevenLabsModel =
+  typeof schema.integrationElevenLabsModel.$inferSelect
+export type IntegrationSeedanceModel =
+  typeof schema.integrationSeedanceModel.$inferSelect
 export type IntegrationGeminiModel =
   typeof schema.integrationGeminiModel.$inferSelect
 export type IntegrationOpenrouterModel =
@@ -277,11 +281,18 @@ export type SocialPostRecurrenceModel =
   typeof schema.socialPostRecurrenceModel.$inferSelect
 export type SocialPostRecurrenceOccurrenceModel =
   typeof schema.socialPostRecurrenceOccurrenceModel.$inferSelect
+export type SocialPostAiSettingsModel =
+  typeof schema.socialPostAiSettingsModel.$inferSelect
 export type SocialPostFeedModel = typeof schema.socialPostFeedModel.$inferSelect
 export type SocialPostFeedDestinationModel =
   typeof schema.socialPostFeedDestinationModel.$inferSelect
 export type SocialPostFeedItemModel =
   typeof schema.socialPostFeedItemModel.$inferSelect
+export type SocialPostPlanModel = typeof schema.socialPostPlanModel.$inferSelect
+export type WorkspaceOccasionModel =
+  typeof schema.workspaceOccasionModel.$inferSelect
+export type SocialPostPlanItemModel =
+  typeof schema.socialPostPlanItemModel.$inferSelect
 export type SocialPostSnippetModel =
   typeof schema.socialPostSnippetModel.$inferSelect
 export type SocialPostTargetSetModel =
@@ -293,6 +304,8 @@ export type PublishDestinationModel =
   typeof schema.publishDestinationModel.$inferSelect
 export type PublishDestinationScheduleModel =
   typeof schema.publishDestinationScheduleModel.$inferSelect
+export type PublishDestinationProfileModel =
+  typeof schema.publishDestinationProfileModel.$inferSelect
 export type SocialAccountDestinationModel =
   typeof schema.socialAccountDestinationModel.$inferSelect
 export type ContactInboxOperationalModel = Omit<
@@ -340,6 +353,7 @@ export type ContactSyncMappingModel =
   typeof schema.contactSyncMappingModel.$inferSelect
 export type AiHandoverSettingsModel =
   typeof schema.aiHandoverSettingsModel.$inferSelect
+export type AiMediaJobModel = typeof schema.aiMediaJobModel.$inferSelect
 export type InboxTranslationSettingsModel =
   typeof schema.inboxTranslationSettingsModel.$inferSelect
 export type MessageTranslationModel =

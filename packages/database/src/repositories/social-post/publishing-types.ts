@@ -91,6 +91,8 @@ export type ExpiredSocialTarget = {
 export type SocialTargetForPublish = {
   /** Rate-limit retries already used (their own budget). */
   rateLimitAttempts: number
+  /** The time the person asked for; a file still being optimized is waited for from here. */
+  scheduledAt: Date | null
   /** The TikTok publishing login; `null` for a destination published with an inbox token. */
   accountId: string | null
   accountProvider: SocialProvider

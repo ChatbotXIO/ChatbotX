@@ -1,5 +1,6 @@
 import { socialContentTypes } from "@chatbotx.io/database/partials"
 import { zodBigintIdAsString } from "@chatbotx.io/utils"
+import { socialPostAiStudioPatchSchema } from "@chatbotx.io/utils/post-ai-studio"
 import { MAX_POST_PARTS } from "@chatbotx.io/utils/post-publishing"
 import { postingScheduleSlots } from "@chatbotx.io/utils/posting-slots"
 import { recurrenceRuleSchema } from "@chatbotx.io/utils/recurrence"
@@ -8,7 +9,7 @@ import { z } from "zod"
 
 export const MAX_TEXT_LENGTH = 5000
 const MAX_URL_LENGTH = 2048
-const MAX_MEDIA = 20
+export const MAX_MEDIA = 20
 const MAX_TARGETS = 20
 export const MAX_TOPICS = 20
 const MAX_KEY_LENGTH = 200
@@ -28,7 +29,7 @@ const queueField = socialQueuePositions.describe(
   "`next`: take the destination's next free posting time. `top`: take the first posting time and push the queued posts one time later. Needs the destination's posting schedule (`publishDestinations.updatePostingSlots`).",
 )
 
-const socialMediaInput = z
+export const socialMediaInput = z
   .strictObject({
     altText: z
       .string()
@@ -202,6 +203,12 @@ export const socialPostIdRequest = z.object({
   id: postId.describe("Post id. Get it from `socialPosts.list`."),
 })
 
+/** Strict like the patch it carries: a key that is not part of the state is a 422, not silently dropped. */
+export const updateSocialPostAiStudioRequest = z.strictObject({
+  ...socialPostIdRequest.shape,
+  ...socialPostAiStudioPatchSchema.shape,
+})
+
 const removeFromChannelsField = z
   .boolean()
   .optional()
@@ -265,6 +272,12 @@ export const updateSocialPostRequest = socialPostIdRequest
     timezone: timezoneField.optional(),
     text: socialPostContentInput.shape.text,
     topicIds: socialPostContentInput.shape.topicIds,
+    onlyIfUnchangedSince: z
+      .union([z.date(), isoInstant.transform((value) => new Date(value))])
+      .optional()
+      .describe(
+        "Optional. The post's `updatedAt` as you last read it. The update is refused with 409 `socialPostChangedMeanwhile` when the post was changed since, so you never overwrite someone else's newer edit. Omit to overwrite.",
+      ),
   })
   .strict()
 

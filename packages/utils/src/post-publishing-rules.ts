@@ -42,6 +42,16 @@ import type { PublisherKey } from "./social-publisher"
 const MEGABYTE = 1024 * 1024
 const GIGABYTE = 1024 * MEGABYTE
 
+/**
+ * The smallest picture a network accepts, by side so one rule holds for a
+ * portrait and a landscape file: the short side and the long side each at
+ * least this many pixels.
+ */
+export type MediaMinSize = {
+  longSide: number
+  shortSide: number
+}
+
 /** One kind of media file a content type accepts. */
 export type MediaRule = {
   kind: SocialMediaKind
@@ -51,6 +61,8 @@ export type MediaRule = {
   /** Video length bounds in seconds; `null` = not documented. */
   minDurationSeconds: number | null
   maxDurationSeconds: number | null
+  /** Smallest picture size; `null` = not documented. */
+  minSize: MediaMinSize | null
 }
 
 /** How a setting is edited in the composer. */
@@ -75,6 +87,14 @@ export type PostOptionField = {
 }
 
 export type ContentTypeRule = {
+  /**
+   * The key of this type's setting that discloses AI-made content, when the
+   * network has one the seller sets (TikTok `isAigc`). It is on by default
+   * while a file of the post is AI-made (the file's own label), and the seller
+   * can turn it off. A network that reads the label itself (Instagram, from the
+   * file) declares nothing.
+   */
+  aiDisclosureOption?: string
   /** `false` while the publish path of this type is not verified. */
   enabled: boolean
   /** Media files allowed, by kind; a file of another kind is rejected. */
@@ -144,6 +164,7 @@ const mediaRule = (
   maxDurationSeconds: null,
   mimeTypes: null,
   minDurationSeconds: null,
+  minSize: null,
   ...limits,
 })
 
@@ -173,10 +194,14 @@ const threadsVideo = mediaRule("video", {
   mimeTypes: ["video/mp4", "video/quicktime"],
 })
 // The Reels guide lists `.mp4` as "recommended", not as the only accepted type,
-// so the format is not checked.
+// so the format is not checked. Its resolution is "1080 x 1920 pixels is
+// recommended. Minimum of 540 x 960 pixels" for a 9:16 (vertical) reel; the
+// guide gives only these vertical numbers, so they are applied as short side
+// >= 540 and long side >= 960.
 const facebookReelVideo = mediaRule("video", {
   maxDurationSeconds: 90,
   minDurationSeconds: 3,
+  minSize: { longSide: 960, shortSide: 540 },
 })
 
 const FACEBOOK_PHOTO_MIME_TYPES: readonly string[] = [
@@ -209,6 +234,8 @@ const tiktokVideo = mediaRule("video", {
   // creator info at publish time.
   maxDurationSeconds: 10 * 60,
   mimeTypes: ["video/mp4", "video/quicktime", "video/webm"],
+  // Media transfer guide: "Minimum of 360 pixels for both height and width".
+  minSize: { longSide: 360, shortSide: 360 },
 })
 
 const INSTAGRAM_MAX_CAPTION = 2200
@@ -253,8 +280,12 @@ const optionalText = (maxLength: number | null): ContentTypeRule["text"] => ({
   required: false,
 })
 
+/** An uploaded cover image is a library file's id; empty = none. See `VIDEO_COVER_IMAGE_RULES`. */
+const coverImageOption = z.string().default("")
+
 const instagramReelOptions = z
   .object({
+    coverMediaFileId: coverImageOption,
     shareToFeed: z.boolean().default(true),
     // Documented default 0 = the first frame.
     thumbOffsetMs: z.number().int().min(0).default(0),
@@ -263,6 +294,10 @@ const instagramReelOptions = z
 
 const facebookVideoOptions = z
   .object({ title: z.string().default("") })
+  .strict()
+
+const facebookFeedVideoOptions = z
+  .object({ coverMediaFileId: coverImageOption, title: z.string().default("") })
   .strict()
 
 /** Privacy levels of `post_info.privacy_level`; the creator's own list narrows them at publish time. */
@@ -371,7 +406,7 @@ export const POST_PUBLISHING_RULES: Record<
       video: {
         ...singleMedia([mediaRule("video")], optionalText(null)),
         optionFields: [titleField],
-        optionsSchema: facebookVideoOptions,
+        optionsSchema: facebookFeedVideoOptions,
       },
       reel: {
         ...singleMedia([facebookReelVideo], optionalText(null)),
@@ -466,6 +501,7 @@ export const POST_PUBLISHING_RULES: Record<
       image: DISABLED_TYPE,
       video: {
         ...singleMedia([tiktokVideo], optionalText(TIKTOK_MAX_CAPTION)),
+        aiDisclosureOption: "isAigc",
         optionFields: [
           {
             choices: tiktokPrivacyLevelSchema.options.map((value) => ({
@@ -494,6 +530,57 @@ export const POST_PUBLISHING_RULES: Record<
         optionsSchema: tiktokVideoOptions,
       },
     },
+  },
+}
+
+/**
+ * The setting that picks the cover frame (a position in the video, in
+ * milliseconds) per provider and content type. Only networks whose publish API
+ * documents it appear: Instagram `thumb_offset` (reels) and TikTok
+ * `video_cover_timestamp_ms`. Facebook (a `thumb` image upload only, see
+ * `VIDEO_COVER_IMAGE_RULES`) and Threads (no parameter) have no frame choice.
+ */
+export const VIDEO_COVER_OPTION_KEYS: Partial<
+  Record<SocialProvider, Partial<Record<SocialContentType, string>>>
+> = {
+  instagram: { reel: "thumbOffsetMs" },
+  tiktok: { video: "coverTimestampMs" },
+}
+
+/** The option that holds an uploaded cover image (a Media Library file id). */
+export const COVER_IMAGE_OPTION_KEY = "coverMediaFileId"
+
+/** What a network documents about an uploaded cover image; `null` = not documented, so not checked. */
+export type CoverImageRule = {
+  maxBytes: number | null
+  mimeTypes: readonly string[] | null
+}
+
+const COVER_IMAGE_8_MB = 8 * 1024 * 1024
+
+/**
+ * The networks that take an uploaded cover image, per content type.
+ * - Instagram reel `cover_url` ("The path to an image to use as the cover image
+ *   for the Reels tab. We will cURL the image using the URL that you specify so
+ *   the image must be on a public server. If you specify both `cover_url` and
+ *   `thumb_offset`, we use `cover_url`"), and "the specifications for a Reels
+ *   cover photo": Format JPEG, File size 8MB maximum, sRGB (converted when
+ *   not), aspect ratio recommended 9:16 and cropped to the middle when not (so
+ *   not a rejection). Source:
+ *   https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media
+ * - Facebook page video `thumb` ("The video thumbnail raw data to be uploaded
+ *   and associated with a video.", Page Videos reference,
+ *   https://developers.facebook.com/docs/graph-api/reference/page/videos/).
+ *   The reference documents no format, size or aspect, so none is checked.
+ * TikTok has no upload (only `video_cover_timestamp_ms`); Threads has no cover
+ * parameter.
+ */
+export const VIDEO_COVER_IMAGE_RULES: Partial<
+  Record<SocialProvider, Partial<Record<SocialContentType, CoverImageRule>>>
+> = {
+  facebook: { video: { maxBytes: null, mimeTypes: null } },
+  instagram: {
+    reel: { maxBytes: COVER_IMAGE_8_MB, mimeTypes: ["image/jpeg"] },
   },
 }
 
@@ -527,6 +614,8 @@ export type PostOptionFieldDescription = Omit<PostOptionField, "choices"> & {
 }
 
 export type ContentTypeDescription = {
+  /** See `ContentTypeRule.aiDisclosureOption`: the composer shows the setting on while a file is AI-made. */
+  aiDisclosureOption?: string
   contentType: SocialContentType
   maxMedia: number
   media: MediaRuleDescription[]
@@ -561,11 +650,15 @@ export const describePublishingRules = (): ProviderRulesDescription[] =>
       return rule
         ? [
             {
+              ...(rule.aiDisclosureOption
+                ? { aiDisclosureOption: rule.aiDisclosureOption }
+                : {}),
               contentType,
               maxMedia: rule.maxMedia,
               media: rule.media.map((media) => ({
                 ...media,
                 mimeTypes: media.mimeTypes ? [...media.mimeTypes] : null,
+                minSize: media.minSize ? { ...media.minSize } : null,
               })),
               minMedia: rule.minMedia,
               optionFields: rule.optionFields.map((field) => ({

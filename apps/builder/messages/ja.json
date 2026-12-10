@@ -4632,7 +4632,13 @@
     "title": "ワークスペーストークン"
   },
   "dialog": {
-    "deleteConfirmation": "本当によろしいですか？\nこの操作は元に戻せません。\n{feature}はサーバーから完全に削除されます。"
+    "deleteConfirmation": "本当によろしいですか？\nこの操作は元に戻せません。\n{feature}はサーバーから完全に削除されます。",
+    "leaveGuard": {
+      "title": "ページを離れますか？",
+      "body": "行った変更はまだ保存されていません。",
+      "stay": "とどまる",
+      "leave": "ページを離れる"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -13976,7 +13982,11 @@
       "hideComments": "すべてのコメントを非表示",
       "hidePhoneComments": "電話番号付きのコメントを非表示",
       "skipComments": "コメントをスキップ（既読にする）",
-      "unavailable": "このチャネルは投稿ごとのコメント設定にまだ対応していません。"
+      "unavailable": "このチャネルは投稿ごとのコメント設定にまだ対応していません。",
+      "label": "設定",
+      "connected": "接続済みのページ",
+      "feeds": "自動投稿のソース(RSS)",
+      "aiInUse": "使用中のAI"
     },
     "sync": {
       "refresh": "投稿を更新",
@@ -14045,9 +14055,7 @@
     "tabs": {
       "posts": "投稿",
       "calendar": "カレンダー",
-      "connect": "接続",
-      "feeds": "フィード",
-      "analytics": "分析"
+      "analytics": "パフォーマンス"
     },
     "calendar": {
       "views": {
@@ -14084,7 +14092,8 @@
       "scheduleLabel": "予約日時",
       "pickTime": "日付と時刻を選択",
       "status": {
-        "draft": "下書き"
+        "draft": "下書き",
+        "awaitingApproval": "承認待ち"
       },
       "errors": {
         "past": "現在から15分以上先の時刻を選んでください。",
@@ -14467,12 +14476,18 @@
     },
     "show": {
       "label": "表示",
-      "channels": "チャンネル上"
+      "channels": "投稿一覧",
+      "awaiting": "承認待ち"
     },
     "composed": {
       "deleted": "投稿を削除しました。",
       "deleteTitle": "この投稿を削除しますか？",
-      "deleteDescription": "下書きは完全に削除されます。予約済みの投稿はキャンセルされ、公開されません。"
+      "deleteDescription": "下書きは完全に削除されます。予約済みの投稿はキャンセルされ、公開されません。",
+      "primary": {
+        "continue": "続ける",
+        "approve": "承認",
+        "viewError": "エラーを見る"
+      }
     },
     "analytics": {
       "title": "投稿の分析",
@@ -14526,7 +14541,7 @@
         "description": "チャネル・ページ別の{metric}の増加",
         "by": {
           "channel": "チャネル",
-          "inbox": "ページとアカウント"
+          "inbox": "ページ"
         },
         "empty": "このフィルターに該当するデータはありません"
       },
@@ -14555,13 +14570,14 @@
         "cellEmpty": "{when}: 投稿なし",
         "legendLow": "低",
         "legendHigh": "高",
-        "legendTop": "ベストな時間帯",
-        "scoreHint": "スコア1.0は同じページの標準的な投稿に相当します。",
+        "legendTop": "ベストな時間帯（{min}件以上）",
+        "scoreHint": "色は各時間帯のスコアを表し、投稿が1件だけの時間帯も含まれるため、最も濃いセルはランキングに入れるにはデータが少なすぎる時間帯の場合があります。スコア1.0は同じページの標準的な投稿に相当します。ベストな時間帯は、{min}件以上の投稿がある時間帯からのみ選ばれます。",
         "topHeading": "最も強い時間帯",
         "slotDetail": "スコア {score} · {posts, plural, one {#件の投稿} other {#件の投稿}}",
         "insufficientTitle": "データがまだ足りません",
         "insufficientHint": "最適な時間帯の算出には、90日前から3日前の間に公開された投稿が{min}件以上必要です。現在: {count}件。",
-        "capped": "直近の投稿のサンプルのみを使用しています。"
+        "capped": "直近の投稿のサンプルのみを使用しています。",
+        "topReason": "投稿が{min}件以上ある時間帯の中央値スコアで順位付けしています。1位の時間帯は{posts}件の投稿に基づいています。"
       },
       "coverage": {
         "noneTitle": "まだ履歴がありません",
@@ -14614,6 +14630,29 @@
         "rateLimited": "チャネルから速度を落とすよう求められました。数分後にもう一度お試しください。",
         "failed": "エクスポートに失敗しました。もう一度お試しください。"
       }
+    },
+    "header": {
+      "plan": "計画",
+      "create": "投稿を作成",
+      "blocked": "このワークスペースのプランまたはトライアルの期限が切れているため、投稿を作成できません。"
+    },
+    "create": {
+      "label": "投稿の作り方",
+      "quick": "AIですばやく",
+      "write": "自分で書く"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# 件の投稿に対応が必要です} other {# 件の投稿に対応が必要です}}",
+      "view": "表示"
+    },
+    "moreActions": "その他の操作",
+    "start": {
+      "noPageTitle": "投稿を始めるにはページを接続してください",
+      "noPageAction": "ページを接続",
+      "noPostsTitle": "投稿はまだありません"
+    },
+    "edit": {
+      "title": "投稿を編集"
     }
   },
   "socialAccounts": {
@@ -14664,6 +14703,7 @@
     "draftSaved": "下書きを保存しました",
     "noTargets": "まず公開先を1つ以上選択してください。",
     "preview": "プレビュー",
+    "previewPage": "プレビューするページ",
     "previewError": "プレビューを更新できませんでした。",
     "issueCount": "修正が必要な問題: {count}",
     "saveDraft": "下書きを保存",
@@ -14714,6 +14754,7 @@
       "mediaTooLong": "長すぎる動画があります。",
       "mediaTooMany": "ファイルが多すぎます。",
       "mediaTooShort": "短すぎる動画があります。",
+      "mediaResolutionTooLow": "動画の画面サイズがネットワークの許容より小さいです。",
       "optionsInvalid": "設定が正しくありません。",
       "textRequired": "テキストが必要です。",
       "textTooLong": "テキストが長すぎます。",
@@ -14722,7 +14763,9 @@
       "tooManyParts": "パートの数がネットワークの上限を超えています。",
       "partTextRequired": "このパートにはテキストが必要です。",
       "partTextTooLong": "このパートはネットワークの上限より長くなっています。",
-      "tooManyLinks": "このテキストには、Threadsが許可する数(5件以下)を超えるリンクが含まれています。"
+      "tooManyLinks": "このテキストには、Threadsが許可する数(5件以下)を超えるリンクが含まれています。",
+      "mediaProcessingFailed": "最適化できないファイルがあります。別のファイルに差し替えてください。",
+      "coverImageInvalid": "このカバー画像は使えません。別の画像を選んでください(Instagramは8 MB以下のJPEGが必要です)。"
     },
     "publishStarted": "公開を開始しました",
     "publishRefused": "この内容では投稿を公開できません。表示された問題を修正してください。",
@@ -14811,21 +14854,6 @@
     "partsRemaining": "{count, plural, one {あと # パート追加できます} other {あと # パート追加できます}}",
     "firstCommentTitle": "最初のコメント",
     "firstCommentPlaceholder": "投稿の直後にコメントとして投稿されます",
-    "aiAssist": "AI で書く",
-    "aiPrivacy": "入力したテキストは、下で選択した AI プロバイダーに送信されます。挿入するまで、何も保存・公開されません。",
-    "aiIntegration": "AI 連携",
-    "aiNoIntegration": "AI 連携がまだ接続されていません。",
-    "aiConnectIntegration": "AI 連携を接続する",
-    "aiMode": "AI に何をさせますか？",
-    "aiModes": {
-      "write": "新しい投稿を書く",
-      "rewrite": "書き直す",
-      "shorten": "短くする",
-      "expand": "長くする",
-      "tone": "トーンを変える",
-      "fit": "投稿先の文字数制限に合わせる",
-      "hashtags": "ハッシュタグを提案"
-    },
     "aiTone": "トーン",
     "aiTones": {
       "friendly": "フレンドリー",
@@ -14836,38 +14864,17 @@
       "persuasive": "説得力のある",
       "inspiring": "感動的"
     },
-    "aiBrief": "投稿の内容は何ですか？",
-    "aiBriefPlaceholder": "例：週末セールのお知らせ、20% オフ",
-    "aiUsesPostText": "上の投稿テキストを使用します。",
-    "aiNeedsPostText": "先に投稿テキストを書いてください。",
-    "aiFitNeedsDestination": "先に投稿先を選択してください。",
-    "aiGenerate": "生成",
-    "aiGenerating": "作成中…",
-    "aiSuggestion": "提案",
-    "aiCutToLimit": "{limit, plural, one {# 文字} other {# 文字}}の制限に合わせて切り詰めました。",
-    "aiInsert": "末尾に挿入",
-    "aiReplace": "投稿テキストを置き換え",
-    "aiHashtags": "ハッシュタグ",
     "aiEmoji": "絵文字",
-    "aiCallToAction": "行動喚起",
-    "aiCallToActionText": "行動喚起の文言（任意）",
-    "aiCallToActionPlaceholder": "例：今日のうちにテーブルを予約",
-    "aiVariants": "案の数",
-    "aiPerNetwork": "チャンネルごとに作成",
-    "aiPerNetworkHint": "各ネットワークのスタイルで1つずつ作成します。",
-    "aiOption": "案 {number}",
-    "aiApplyTo": "{network}に適用",
-    "aiApplyToEach": "各チャンネルに適用",
-    "aiHashtagPick": "ハッシュタグをクリックすると投稿に追加されます。",
     "aiErrors": {
-      "modelNotChosen": "AI で文章を作成するには、AI 連携とモデルを選択してください。",
       "needsReconfiguration": "選択した AI 連携が見つからないか、無効になっているか、正しくありません。",
       "rateLimited": "AI へのリクエストが多すぎます。しばらくしてからもう一度お試しください。",
       "timeout": "AI モデルが時間内に応答しませんでした。もう一度お試しください。",
       "provider": "AI プロバイダーがテキストを作成できませんでした。もう一度お試しください。",
       "inProgress": "AI リクエストがすでに実行中です。",
       "blocked": "このワークスペースのプランまたはトライアルは期限切れです。",
-      "generic": "テキストを作成できませんでした。もう一度お試しください。"
+      "generic": "テキストを作成できませんでした。もう一度お試しください。",
+      "notConnected": "AI で文章を作成するには、設定で AI 連携を接続してください。",
+      "dailyLimit": "今日のAIの上限に達しました。明日もう一度お試しください。"
     },
     "snippets": "スニペット",
     "snippetsKinds": {
@@ -14953,6 +14960,32 @@
       "excluded": "スキップ済み",
       "missed": "未実行",
       "skipped": "作成なし"
+    },
+    "videoCover": {
+      "title": "カバー",
+      "frame": "カバー画像のプレビュー",
+      "position": "カバーにするフレームを選択",
+      "at": "{seconds} 秒の位置",
+      "usedBy": "{used} ではこのカバーが使われます。",
+      "usedAndIgnored": "{used} ではこのカバーが使われます。{ignored} では各サービスが自動で選びます。",
+      "modeFrame": "フレームを選ぶ",
+      "modeImage": "カバーをアップロード",
+      "chooseImage": "画像を選ぶ",
+      "changeImage": "画像を変更",
+      "removeImage": "画像を削除",
+      "imageAlt": "カバー画像のプレビュー",
+      "imageUsedBy": "{used}はこの画像を使います。",
+      "frameUsedBy": "{used}は選んだフレームを使います。",
+      "othersPickOwn": "{ignored}は独自のカバーを選びます。",
+      "imageHint": "Instagramは8 MB以下のJPEGが必要です。"
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {動画を最適化しています…} other {画像を最適化しています…}}",
+      "failed": "{kind, select, video {この動画を読み込めません} other {この画像を読み込めません}}",
+      "retry": "もう一度試す",
+      "uploadAnother": "{kind, select, video {別の動画をアップロード} other {別の画像をアップロード}}",
+      "publishWait": "{kind, select, video {動画の最適化が終わるまでお待ちください} other {画像の最適化が終わるまでお待ちください}}",
+      "scheduleHint": "{kind, select, video {動画の最適化が完了したら投稿されます} other {画像の最適化が完了したら投稿されます}}"
     }
   },
   "postCommentVariables": {
@@ -15898,6 +15931,776 @@
     "notes": {
       "some": "{channel}: {styles} のみ",
       "none": "{channel} では記号がそのまま表示されます"
+    }
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "ご自身の ElevenLabs アカウントの自然な声で動画を読み上げます。読み上げた文字数ごとに、ElevenLabs からそのアカウントへ課金されます。",
+      "label": "ナレーション (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "声のスタイル",
+      "modelHint": "どちらもベトナム語に対応しています。「より自然」は1文字あたり約2倍のクレジットを使います。",
+      "models": {
+        "eleven_flash_v2_5": "高速・低コスト",
+        "eleven_v3": "より自然"
+      },
+      "save": "保存",
+      "saved": "設定を保存しました"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "ご自身の Seedance アカウントで AI を使って短い動画を作成します。動画ごとにそのアカウントへ課金されます。",
+      "label": "AI動画 (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "既定の解像度",
+      "resolutionHint": "新しい AI 動画に使われます（動画ごとに別の解像度を指定した場合を除く）。解像度が高いほど料金がかかり、すべてのモデルがすべての解像度に対応するわけではありません。",
+      "watermarkLabel": "既定で「AI Generated」の透かしを追加",
+      "save": "保存",
+      "saved": "設定を保存しました"
+    },
+    "title": "Seedance"
+  },
+  "forbidden": {
+    "title": "管理者権限が必要です",
+    "description": "このセクションはワークスペースの管理者専用です。管理者にアクセス権の付与または変更を依頼してください。"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "アイデアを提案",
+    "suggestingIdeas": "アイデアを提案中…",
+    "stepOf": "ステップ {step} / {total}",
+    "aiInUse": {
+      "title": "使用中のAI",
+      "intro": "接続済みのAIからシステムが自動で選びました。いつでも変更でき、この選択はAPI経由の呼び出しにも使われます。",
+      "change": "変更",
+      "connect": "接続",
+      "done": "完了",
+      "notConnected": "未接続",
+      "connectMore": "AIをさらに接続",
+      "onlyConnected": "接続済みのAIのみ表示されます。",
+      "adminOnly": "使用する AI を変更できるのはワークスペースの管理者だけです。",
+      "tasks": {
+        "write": "投稿の作成",
+        "image": "画像の作成",
+        "voice": "動画のナレーション",
+        "video": "動画の撮影"
+      },
+      "needs": {
+        "write": "接続済みのAIが必要です",
+        "image": "OpenAI、Gemini、Museのいずれかが必要です",
+        "voice": "OpenAI または ElevenLabs が必要です",
+        "video": "Seedanceが必要です"
+      },
+      "pick": "AIを選択：{task}",
+      "voiceName": "音声 {voice}",
+      "line": "使用中：{name}",
+      "changeAi": "AIを変更",
+      "replaced": "選択したAIは使用できなくなりました。代わりに{name}を使用しています。",
+      "saveError": "AIを変更できませんでした。もう一度お試しください。"
+    },
+    "prompt": {
+      "boxLabel": "何を投稿しますか？",
+      "placeholder": "何を投稿しますか？ 例：新商品の紹介、キャンペーンのお知らせ、役立つヒント",
+      "create": "投稿を作成",
+      "preparing": "投稿を準備しています…",
+      "selectOne": "ページを1つ以上選んでください",
+      "noAi": "AIを接続して、一文から投稿を作成しましょう",
+      "connectAi": "AIを接続",
+      "writeMyself": "自分で投稿を書く",
+      "noDestination": "投稿先のページがまだ接続されていません",
+      "connectPage": "ページを接続",
+      "needsTopic": "AIがテーマを選ぶには、このページの情報が足りません。投稿したい内容を入力してください。"
+    },
+    "draft": {
+      "bannerTitle": "あなたの一文からAIが書きました",
+      "bannerNoSentence": "AIがページからアイデアを選びました",
+      "rewrite": "書き直す",
+      "rewriting": "書き直しています…",
+      "rewritten": "新しい案を書きました",
+      "rewriteConfirmTitle": "変更内容を置き換えますか？",
+      "rewriteConfirmBody": "テキストを編集しています。書き直すと新しい案に置き換わります。直後に元に戻せます。",
+      "mediaPreparing": "画像を準備しています…",
+      "mediaDrawnByAi": "AIが描画",
+      "mediaDrawAnother": "別の画像を描く",
+      "mediaUseMine": "自分の写真を使う",
+      "mediaChoose": "画像を選ぶ",
+      "mediaFailed": "投稿は書き終わりました。画像を作成できませんでした。",
+      "mediaRequiredFor": "画像がないと投稿できません：{names}。",
+      "missingList": "入力が必要な項目",
+      "missingChip": "タップして[{name}]を入力",
+      "missingFooter": "{count, plural, one {#か所の入力が必要です} other {#か所の入力が必要です}}：{names}",
+      "fill": "入力",
+      "fillTitle": "{name}を入力",
+      "fillApply": "適用",
+      "postingTime": "投稿時間",
+      "pickOwnTime": "自分で選ぶ",
+      "scheduleAt": "{time}に予約",
+      "scheduleMissingTitle": "まだ足りない情報があります",
+      "scheduleMissingBody": "未入力：{names}。このまま予約しますか？",
+      "scheduleAnyway": "このまま予約"
+    },
+    "inline": {
+      "shorten": "{name}用に短くする",
+      "useProductImage": "商品画像を使う",
+      "shortened": "{name}用にテキストを短くしました",
+      "outdated": "AIの作業中にテキストが変更されたため、何も置き換えていません。",
+      "productImageAdded": "商品画像を追加しました",
+      "firstCommentAdded": "最初のコメントを追加しました",
+      "useFirstComment": "提案されたコメントを使う：{text}",
+      "suggestFirstComment": "最初のコメントを提案",
+      "createImage": "この投稿の画像を作成",
+      "createVideo": "この投稿から動画を作成"
+    },
+    "review": {
+      "remaining": "{count, plural, one {投稿前に残り#件} other {投稿前に残り#件}}"
+    },
+    "errors": {
+      "cannotWrite": "投稿を書けませんでした。もう一度お試しください。",
+      "brokenAi": "AIがリクエストを拒否しました。キーが無効か、アカウントの残高がない、または利用上限に達しています。連携設定で確認してください。",
+      "reconnectAi": "連携設定を開く"
+    },
+    "pageProfile": {
+      "entry": "AIがあなたのページについて理解していること",
+      "title": "AIがあなたのページについて理解していること",
+      "intro": "AIはページと過去の投稿を読み取ります。違う部分を直すと、AIが覚えます。",
+      "sells": "販売しているもの",
+      "voice": "書き方",
+      "contact": "住所・営業時間・電話番号",
+      "questions": "お客様がよく聞くこと",
+      "edit": "編集",
+      "editField": "{field}を編集",
+      "sourceLine": "AIが読み取った元: {sources}",
+      "sources": {
+        "facts": "ページの情報",
+        "posts": "過去の投稿",
+        "comments": "投稿へのコメント",
+        "products": "商品"
+      },
+      "editedByYou": "あなたが書いた内容です",
+      "empty": "まだ見つかっていません",
+      "instructionsTitle": "AIへの指示",
+      "instructionAdd": "指示を追加",
+      "instructionPlaceholder": "例: 絵文字は使わない",
+      "instructionRemove": "削除: {text}",
+      "instructionRemoved": "指示を削除しました",
+      "updated": "{time}に更新",
+      "rebuild": "ページを読み直す",
+      "rebuilding": "ページを読み取り中…",
+      "notRead": "AIはまだこのページを読んでいません。",
+      "readNow": "ページを読む",
+      "thinTitle": "ページのデータがまだ足りません",
+      "sellsQuestion": "何を販売していますか?",
+      "sellsPlaceholder": "例: 塩コーヒーと朝のペストリー",
+      "failedTitle": "AIがまだページを読み取れていません。もう一度お試しください。",
+      "pickPage": "ページ",
+      "rebuildTooSoon": "前回から{minutes}分後にページをもう一度読み取れます。",
+      "refreshFailed": "AIがページを読み取れませんでした。表示されているのは以前の内容です。",
+      "slow": "通常より時間がかかっています。完了するとこのページが更新されます。"
+    },
+    "guided": {
+      "rail": {
+        "label": "投稿のステップ",
+        "1": "テーマ",
+        "2": "内容",
+        "3": "画像 / 動画",
+        "4": "投稿時間",
+        "5": "確認"
+      },
+      "entry": "AIと一緒にステップごとに",
+      "skip": "スキップ",
+      "createForMe": "私の代わりに投稿を作成",
+      "noAi": {
+        "title": "AIに投稿を書いてもらいますか？",
+        "body": "API キーで AI を一度接続します。下から自分で書くこともできます。"
+      },
+      "source": {
+        "product": "商品から",
+        "comment": "お客様からよくある質問",
+        "occasion": "もうすぐ",
+        "pastPost": "過去の投稿から",
+        "pageFit": "ページに合う内容"
+      },
+      "step1": {
+        "title": "何について投稿しますか？",
+        "description": "アイデアを 1 つ選んでください。AI がページ、過去の投稿、商品、お客様の質問から提案します。",
+        "more": "ほかのアイデアを見る",
+        "haveOwn": "すでにお持ちですか？",
+        "ownIdea": "自分のアイデア",
+        "myImage": "自分の画像",
+        "oneProduct": "商品を選ぶ",
+        "askNote": "詳細はあなたが入力し、AI が書きます",
+        "createForMeHint": "選ばない場合は、AI がアイデアを選び、投稿を書き、画像と時間も選びます。",
+        "sellsContinue": "アイデアを表示"
+      },
+      "question": {
+        "title": "AI にはあなたの情報が必要です",
+        "description": "AI は価格やキャンペーンを推測しません。あなたが入力すると、AI が投稿を書きます。",
+        "extra": "ほかにあれば（任意）",
+        "write": "投稿を書く",
+        "ownTitle": "どんな投稿ですか？",
+        "ownLabel": "あなたのアイデア"
+      },
+      "step2": {
+        "title": "書き出しを選ぶ",
+        "start": "AIで書く",
+        "perPage": "各ページ向けの投稿",
+        "next": "次へ：画像を選ぶ",
+        "rewrite": "書き直す",
+        "shorter": "短くする",
+        "funnier": "楽しくする",
+        "edit": "文章を編集",
+        "doneEditing": "完了"
+      },
+      "step3": {
+        "title": "画像を選ぶ",
+        "yours": "あなたの画像",
+        "upload": "画像をアップロード",
+        "noImage": "画像は不要",
+        "next": "次へ：時間を選ぶ",
+        "tab": {
+          "image": "1 枚の画像",
+          "video": "動画",
+          "carousel": "複数の画像"
+        },
+        "makeVideo": "動画を作る",
+        "videoOnly": "{names} は動画のみ受け付けます。",
+        "uploadVideo": "自分の動画をアップロード"
+      },
+      "step4": {
+        "title": "いつ投稿しますか？",
+        "next": "投稿を確認",
+        "now": "今すぐ投稿",
+        "pick": "時間を選ぶ",
+        "later": "あとで",
+        "reasonGeneral": "ページの過去の投稿が少なく、最適な時間がわかりません。この時間は多くの人がオンラインです。",
+        "reason": {
+          "bestTime": "この時間の投稿は、通常より多く見られます。",
+          "nextFreeSlot": "ページがいつも投稿する次の時間です。",
+          "emptyDay": "この日の投稿はまだありません。"
+        },
+        "error": "投稿時間を読み込めませんでした。もう一度お試しください。"
+      },
+      "step5": {
+        "title": "投稿前の確認",
+        "todo": "{count, plural, one {投稿前に # 件の確認が残っています} other {投稿前に # 件の確認が残っています}}",
+        "issue": {
+          "missingFact": "投稿に不足しています：{name}。",
+          "tooLong": "{name} には投稿が長すぎます。",
+          "mediaRequired": "{name} には画像または動画が必要です。",
+          "channelUnsupported": "{name} はまだこの投稿を公開できません。",
+          "videoRequired": "{name} には動画が必要です。"
+        },
+        "fixText": "編集",
+        "postTo": "投稿先",
+        "when": "日時",
+        "change": "変更",
+        "saveDraft": "下書きを保存",
+        "postNow": "今すぐ投稿",
+        "footerNote": "このボタンを押したときだけ投稿されます。作成中の投稿は自動で保存されます。",
+        "editMore": "詳しく編集",
+        "done": "完了",
+        "makeVideo": "動画を作る",
+        "renderVideo": "動画を作成",
+        "waitsForMedia": "画像または動画をまだ作成中です。できあがってから予約または投稿できます。"
+      },
+      "working": {
+        "title": "AI が投稿を準備しています",
+        "stop": "停止",
+        "idea": "アイデアを選択中",
+        "write": "投稿を作成中",
+        "image": "画像を選択中",
+        "time": "時間を選択中",
+        "hint": "文章が先に表示されます。通常は 1 分もかかりません。"
+      },
+      "inProgress": {
+        "title": "作成中",
+        "continue": "続ける",
+        "noText": "文章のない投稿",
+        "missing": "{count, plural, one {あと # 件必要です} other {あと # 件必要です}}",
+        "delete": "削除"
+      },
+      "changedElsewhere": "この投稿は別の場所で変更されたため、エディターで開きました。"
+    },
+    "composerIdeas": {
+      "title": "何を書けばいいか迷っていませんか？"
+    },
+    "chips": {
+      "better": "もっと良く書く",
+      "opening": "書き出しを変える",
+      "perChannel": "チャンネルごとに調整"
+    },
+    "sheet": {
+      "titleBetter": "もっと良く書く",
+      "titleOpening": "書き出しを変える",
+      "titlePerChannel": "チャンネルごとに調整",
+      "description": "投稿に使うバージョンを選んでください。",
+      "youWrote": "あなたの文章",
+      "again": "もう一度試す",
+      "shorter": "もっと短く",
+      "playful": "もっと楽しく",
+      "hashtags": "ハッシュタグを追加",
+      "options": "オプション",
+      "toneAuto": "自分のトーンを維持",
+      "keep": "自分の文章を残す",
+      "use": "このバージョンを使う",
+      "applied": "投稿の文章を置き換えました",
+      "stale": "開いている間に文章が変更されました。閉じてもう一度お試しください。",
+      "close": "閉じる",
+      "replacesOwn": "ページごとに書いた文章も置き換えられます。"
+    },
+    "media": {
+      "attachError": "ファイルは完成しましたが、追加できませんでした。ライブラリから選んでください。",
+      "keptInRow": "AI の画像ができました。画像の列にあります。あなたの選択は変わっていません。",
+      "videoKept": "動画ができ、ライブラリに保存しました。あなたのメディアは置き換えていません。",
+      "voiceSkipped": {
+        "voiceNotConnected": "動画は音声なしで作成されました。音声 AI が連携されていません。OpenAI または ElevenLabs を連携してください。",
+        "voiceTextTooLong": "動画は音声なしで作成されました。読み上げるには長すぎる文があります。短くしてください。",
+        "voiceKeyInvalid": "動画は音声なしで作成されました。ElevenLabs がキーを受け付けませんでした。ElevenLabs を再接続してください。",
+        "voiceQuotaExceeded": "動画は音声なしで作成されました。ElevenLabs のクレジットまたは1日の上限を使い切りました。",
+        "voiceNotFound": "動画は音声なしで作成されました。選んだ声が ElevenLabs アカウントに見つかりません。別の声を選んでください。",
+        "voiceRateLimited": "動画は音声なしで作成されました。ElevenLabs が混み合っていました。しばらくしてからもう一度お試しください。",
+        "voiceFailed": "動画は音声なしで作成されました。読み上げに失敗しました。もう一度お試しください。"
+      },
+      "aiRowTitle": "この投稿のために AI が描く",
+      "drawForPost": "この投稿の画像を作成",
+      "noImageAi": "ここで画像を作るには、画像を描ける AI を連携してください。",
+      "imageWorking": "画像を描いています…",
+      "videoWorking": "動画を作成しています…",
+      "imageHint": "作業を続けられます。画像はできあがると追加されます。",
+      "videoHint": "縦型の動画です。できあがると追加されます。",
+      "scene": "シーン {done} / {total}",
+      "stop": "停止",
+      "errors": {
+        "generic": "作成できませんでした。投稿には何も追加されていません。もう一度お試しください。",
+        "imageModelUnavailable": "画像を描ける AI が連携されていません。連携するか、自分の画像を選んでください。",
+        "integrationUnavailable": "連携中の AI を利用できません。連携設定で確認してから、もう一度お試しください。",
+        "mediaJobInProgress": "すでに別のものを作成中です。完了するまでお待ちください。",
+        "mediaKindUnavailable": "このサーバーではまだ作成できません。代わりに自分のファイルを選んでください。",
+        "providerError": "今回は AI が作成できませんでした。もう一度お試しください。",
+        "rateLimited": "AI へのリクエストが多すぎます。しばらくしてからもう一度お試しください。",
+        "resultUnknown": "作成されたかどうか分かりません。再試行する前にライブラリを確認してください。",
+        "sceneImageInvalid": "使えない画像があります。そのシーンの画像を変更して、もう一度お試しください。",
+        "sceneImageMissing": "画像の 1 つがライブラリから削除されています。そのシーンの画像を変更してください。",
+        "timeout": "時間がかかりすぎました。もう一度お試しください。",
+        "videoRenderFailed": "動画をまとめられませんでした。もう一度お試しください。",
+        "videoTooLong": "動画が 60 秒を超えます。文を短くするか、シーンを減らしてください。",
+        "videoUnsupportedOnServer": "このサーバーではまだ動画を作成できません。代わりに自分の動画をアップロードしてください。",
+        "workerUnavailable": "メディアを作成するサービスが動いていません。数分後にもう一度お試しください。",
+        "readFailed": "進行状況を読み取れませんでした。もう一度お試しください。",
+        "contentRejected": "安全上の理由により、AIはこのリクエストを受け付けませんでした。プロンプトまたは画像を変更して、もう一度お試しください。"
+      },
+      "cancelError": "停止できませんでした。もう一度お試しください。",
+      "notVideo": "動画ファイルを選んでください。",
+      "aiBadge": "AI",
+      "waitsForOther": "別の画像または動画を作成中です。完了するまでお待ちください。",
+      "carouselWorking": "スライドを描いています…",
+      "slide": "スライド {done} / {total}",
+      "carouselHint": "複数の画像です。準備ができたら追加されます。",
+      "carouselKept": "スライドができて、ライブラリに保存されました。ご自身のメディアは置き換えられていません。",
+      "styleLabel": "スタイル",
+      "styles": {
+        "studio": "スタジオ",
+        "lifestyle": "ライフスタイル",
+        "flatLay": "フラットレイ",
+        "minimal": "ミニマル",
+        "seasonal": "季節感"
+      },
+      "promptLabel": "説明文をすべて自分で書く",
+      "directionLabel": "追加のヒント（任意）",
+      "advancedToggle": "詳細設定",
+      "directionExample": "例：木目の背景、明るい光",
+      "promptNote": "AIはこの内容どおりに描き、上のヒントは使いません。"
+    },
+    "video": {
+      "scenesTitle": "シーン: それぞれ画像 1 枚と文 1 つ",
+      "sceneText": "シーン {number} の文",
+      "imageOwn": "あなたの画像",
+      "imageAi": "AI が描く",
+      "editText": "文を編集",
+      "changeImage": "画像を変更",
+      "removeScene": "シーン {number} を削除",
+      "addScene": "シーンを追加",
+      "needsImageAi": "画像のないシーンには、画像を描ける AI が必要です。連携するか、画像を選んでください。",
+      "voice": "ナレーション",
+      "voiceHint": "各文を読み上げます",
+      "noVoiceAi": "音声の AI が連携されていないため、動画には音声が入りません。音声を付けるには OpenAI または ElevenLabs を連携してください。",
+      "unavailable": "このサーバーではまだ動画を作成できません。自分の動画をアップロードしてください。",
+      "render": "動画を作成",
+      "drawsMissing": "画像のないシーンごとに、AI が画像を描きます。",
+      "dialogTitle": "この投稿から動画を作成",
+      "dialogDescription": "シーンを選んで、動画を作成してください。",
+      "voiceName": "音声",
+      "voiceNamed": "音声: {voice}",
+      "voicePreview": "{voice}の声を聞く",
+      "voiceSaveError": "音声を保存できませんでした。動画には選んだ音声が使われます。",
+      "formatLabel": "動画の形",
+      "formatVertical": "縦 9:16",
+      "formatSquare": "正方形 1:1",
+      "formatFeed": "フィード 4:5",
+      "formatHint": "縦型はリール、TikTok、ストーリーズ向きです。正方形と4:5はフィードで映えます。",
+      "customize": "カスタマイズ",
+      "transitions": "シーン間のフェード",
+      "transitionsHint": "各シーンがやわらかく次のシーンに切り替わります。",
+      "captions": "動画上の文字",
+      "captionsHint": "各文を動画に表示します。ナレーションがあるときは、読み上げと同時に表示されます。",
+      "voiceProvider": "動画を読み上げる声",
+      "elevenlabsKeyRejected": "ElevenLabs が API キーを受け付けませんでした。",
+      "elevenlabsLoadError": "ElevenLabs の声を読み込めませんでした。",
+      "elevenlabsReconnect": "再接続",
+      "elevenlabsRetry": "再試行",
+      "elevenlabsLanguageOnly": "{language}の音声",
+      "elevenlabsShowMore": "さらに {count} 件を表示",
+      "elevenlabsCost": "ElevenLabs は読み上げた文字数に応じて、ElevenLabs のプランから差し引かれます。この動画：約 {count} 文字。"
+    },
+    "carousel": {
+      "intro": "スワイプして見る投稿です。1 枚に 1 つのアイデア。",
+      "chose": "AI は <b>{kind}</b> を選びました。{reason}",
+      "needsWriterAi": "スライドの提案を受けるには、文章を書ける AI を接続してください。",
+      "kindsLabel": "カルーセルのスタイル",
+      "writing": "スライドを書いています…",
+      "slidesTitle": "{count, plural, one {# 枚の画像} other {# 枚の画像}} · スワイプして見る",
+      "headline": "スライド {number} の見出し",
+      "body": "スライド {number} の見出しの下の行",
+      "imageOwn": "あなたの画像",
+      "imageAi": "この画像は AI が描きます",
+      "editText": "文字を編集",
+      "changeImage": "画像を変更",
+      "removeSlide": "スライド {number} を削除",
+      "addSlide": "スライドを追加",
+      "gap": "スライド {number} にはまだ {name} が必要です。",
+      "fillGap": "入力",
+      "skipped": "{names} には送信されません。複数の画像に対応していません。",
+      "range": "あなたのページは {min}〜{max} 枚のスライドに対応しています。",
+      "create": "画像を作成",
+      "needsImageAi": "画像のないスライドには、描画できる AI が必要です。接続するか、ご自身の画像を選んでください。",
+      "drawsMissing": "{count, plural, one {# 枚のスライドに画像がありません。AI が描きます（有料）。} other {# 枚のスライドに画像がありません。AI が描きます（有料）。}}",
+      "rewriteTitle": "スライドを書き直しますか？",
+      "rewriteBody": "一部のスライドを自分で変更しています。別のスタイルにすると書き直され、文字が置き換わります。",
+      "rewriteKeep": "自分のスライドを残す",
+      "rewriteConfirm": "書き直す",
+      "writeSlides": "スライドを書く",
+      "kinds": {
+        "sales": "販売",
+        "salesHint": "課題、解決、購入の呼びかけ",
+        "educational": "ヒントを共有",
+        "educationalHint": "1 枚に 1 つのヒント",
+        "story": "ストーリー",
+        "storyHint": "導入、山場、結び",
+        "fromPhotos": "あなたの写真から",
+        "fromPhotosHint": "実際の写真に文字を追加"
+      },
+      "drawByAi": "このスライドは AI に描かせる",
+      "videoOnly": "{names} は動画のみ対応しています。",
+      "textChanged": "投稿が変わりました。スライドを書き直しますか？"
+    },
+    "plan": {
+      "entry": "コンテンツプラン",
+      "title": "投稿プラン",
+      "intro": "AIが次の投稿を日ごとに組み、投稿の種類を織り交ぜ、セール日も数えます。",
+      "range": {
+        "week": "1週間",
+        "month": "1か月"
+      },
+      "perWeek": "{count, plural, one {週に#件} other {週に#件}}",
+      "perWeekLabel": "週あたりの投稿数",
+      "daysLabel": "プランの長さ",
+      "create": "プランを作成",
+      "creating": "AIが投稿を計画しています。1〜2分かかることがあります。",
+      "summary": "{from}〜{to}の{count, plural, one {#件} other {#件}}。",
+      "week": {
+        "this": "今週",
+        "next": "来週",
+        "of": "{date}の週"
+      },
+      "format": {
+        "image": "画像1枚",
+        "carousel": "複数の画像",
+        "video": "動画"
+      },
+      "label": "{format} · {source}",
+      "change": "変更",
+      "changeTitle": "この投稿を変更",
+      "anotherIdea": "別のアイデア",
+      "anotherIdeaHint": "AIが同じ日に別のアイデアを提案します。",
+      "skip": "この投稿をスキップ",
+      "skipHint": "プランから外します。元に戻せます。",
+      "restore": "元に戻す",
+      "writing": "作成中",
+      "failed": "作成できませんでした。変更してやり直してください。",
+      "openDraft": "下書きを開く",
+      "needsInputStrip": "{count, plural, one {#件の投稿にあなたからの情報が必要です。} other {#件の投稿にあなたからの情報が必要です。}} 足りない部分はAIが[...]のままにします。",
+      "more": "{count, plural, one {あと#件} other {あと#件}}",
+      "seeAll": "すべて見る",
+      "showLess": "閉じる",
+      "writeDrafts": "{count, plural, one {下書きを#件作成} other {下書きを#件作成}}",
+      "writeNote": "AIが本文を書き、投稿を下書きとしてカレンダーに並べます。画像・動画・各投稿の公開ボタンは引き続きあなたが選びます。",
+      "progress": "{done} / {total} 作成済み",
+      "stalledTitle": "作成が止まりました。",
+      "stalledBody": "今は何も作成されていません。もう一度開始すると、止まったところから続けます。",
+      "startAgain": "もう一度開始",
+      "done": "{count, plural, one {下書き#件を作成しました。} other {下書き#件を作成しました。}}",
+      "seeCalendar": "カレンダーで見る",
+      "newPlan": "プランを作り直す",
+      "thinTitle": "まずAIに販売しているものを伝える必要があります。",
+      "thinAction": "AIにページについて伝える",
+      "emptyHint": "期間と頻度を選ぶと、AIが投稿を組みます。",
+      "errors": {
+        "planDraftsInProgress": "このワークスペースの別のプランがすでに作成中です。終わるまでお待ちください。",
+        "planItemNotEditable": "この投稿は作成中、またはすでに作成済みです。",
+        "planNothingToDraft": "このプランには下書き待ちの投稿がありません。",
+        "planNoFreeSlot": "この期間に空いている投稿時間がありません。先に投稿時間を設定してください。",
+        "planStartInPast": "その開始日はすでに過ぎています。今日かそれ以降の日を選んでください。",
+        "planStartInvalid": "その開始日は存在しないか、1年以上先です。別の日を選んでください。"
+      },
+      "reason": {
+        "stopped": "この投稿が終わる前に作成が止まりました。下書きをもう一度作成してください。",
+        "connection": "AIの接続が拒否されました。連携で確認してから、下書きをもう一度作成してください。",
+        "notConnected": "AIが接続されていません。接続してから、下書きをもう一度作成してください。",
+        "busy": "AIが混み合っていました。少し後に下書きをもう一度作成してください。",
+        "dailyLimit": "今日のAIの上限に達しました。明日、下書きをもう一度作成してください。",
+        "retry": "今回は作成できませんでした。下書きをもう一度作成してください。",
+        "slow": "AIの応答に時間がかかりすぎました。下書きをもう一度作成してください。"
+      },
+      "dailyLimitNote": "今日のAIの上限に達しました。まだ書かれていない投稿はプランに残ります。明日、下書きをもう一度作成してください。",
+      "destinationsLabel": "投稿先",
+      "startDate": "開始",
+      "shortfall": "希望した{requested}件のうち、{planned, plural, one {入るのは#件だけです} other {入るのは#件だけです}}。投稿時間と待機中の投稿で、空いている日が足りません。",
+      "shortfallAction": "投稿時間を設定"
+    },
+    "occasions": {
+      "title": "お店独自の日付",
+      "intro": "組み込みの祝日やセール日に加えて、これらの日の前にAIがお知らせし、投稿を提案します。",
+      "yearly": "毎年",
+      "onceIn": "{year}年のみ",
+      "deleted": "削除しました",
+      "deleteTitle": "この日付を削除しますか？",
+      "deleteDescription": "AI は {name} のお知らせや投稿の提案をしなくなります。",
+      "nameLabel": "日付の名前",
+      "dayLabel": "日",
+      "monthLabel": "月",
+      "yearLabel": "年",
+      "repeats": "毎年繰り返す",
+      "saveError": "日付を保存できませんでした。日付を確認してもう一度お試しください。",
+      "addDate": "日付を追加",
+      "changeDate": "この日付を変更",
+      "limit": "独自の日付は最大{max}件まで保存できます。新しく追加するには1件削除してください。",
+      "dayError": "その月にその日はありません。日と月を確認してください。"
+    },
+    "aiVideo": {
+      "modeLabel": "動画の作り方",
+      "assembleTitle": "画像から組み立てる",
+      "assembleHint": "速くて、実際の写真を使います",
+      "aiTitle": "AI が動画を撮影",
+      "aiHint": "動きのあるシーン（有料）",
+      "using": "使用中：",
+      "changeAi": "AI を変更",
+      "promptLabel": "AI がこのシーンを撮影する予定です · 編集できます",
+      "promptAria": "シーンの説明",
+      "promptWriting": "シーンの説明を作成中…",
+      "writePrompt": "シーンの説明を書く",
+      "startTitle": "この写真から始める",
+      "startHint": "動画が実物に近くなります",
+      "startNone": "写真から始める（任意）",
+      "startNoneHint": "写真がない場合、AI は説明だけで撮影します",
+      "startChange": "変更",
+      "startChoose": "写真を選ぶ",
+      "startRemove": "開始画像なし",
+      "durationLabel": "長さ",
+      "seconds": "{count, plural, one {#秒} other {#秒}}",
+      "frameFollows": "フレームはあなたの画像に合わせます。",
+      "costNoteSound": "音声あり。撮影ごとにあなたの Seedance アカウントに課金されます。長い動画ほど費用が高く、撮り直すと再度課金されます。",
+      "costNote": "撮影ごとにあなたの Seedance アカウントに課金されます。長い動画ほど費用が高く、撮り直すと再度課金されます。",
+      "create": "動画を撮影 · {duration}",
+      "confirmTitle": "この動画を撮影しますか？",
+      "confirmBody": "あなた自身の Seedance アカウントに課金されます。長い動画ほど費用が高く、撮り直すと再度課金されます。",
+      "confirmKeep": "まだしない",
+      "confirmGo": "はい、撮影する",
+      "connect": "「連携」で Seedance を接続すると、AI で動画を撮影できます。動画はあなた自身の Seedance アカウントに課金されます。「画像から組み立てる」は接続なしでも使えます。",
+      "connectLink": "Seedance を接続",
+      "unavailable": "AI 動画は現在利用できません。「画像から組み立てる」は引き続き使えます。",
+      "working": "AI が撮影中…",
+      "workingHint": "通常は数分かかります。この画面を離れても、完成すると動画が投稿に追加されます。",
+      "cancel": "動画をキャンセル",
+      "errors": {
+        "aiVideoDailyLimit": "本日の AI 動画の上限に達しました。明日もう一度お試しいただくか、画像から動画を組み立ててください。課金はされていません。",
+        "aiVideoDisabled": "このサーバーでは AI 動画がオフになっています。課金はされていません。",
+        "aiVideoNotConnected": "Seedance が接続されていません。「連携」で接続してください。課金はされていません。",
+        "integrationUnavailable": "Seedance がキーを受け付けませんでした。「連携」で再接続してください。動画がすでに開始されていた場合は、Seedance アカウントに課金がないか確認してください。",
+        "rateLimited": "Seedance が混み合っています。しばらくしてからもう一度お試しください。課金はされていません。",
+        "resultUnknown": "Seedance がリクエストを受け取ったか確認できません。課金された可能性があります。再試行する前に Seedance アカウントを確認してください。",
+        "videoDownloadFailed": "動画は作成され課金されましたが、保存できませんでした。Seedance アカウントでファイルを確認してください。",
+        "videoFailed": "Seedance はこの動画を作成できませんでした。課金された可能性があります。再試行する前に Seedance アカウントを確認してください。",
+        "videoModelNotOpen": "この Seedance モデルは BytePlus アカウントで有効になっていません。そちらで有効にしてから、もう一度お試しください。課金はされていません。",
+        "videoAccountOverdue": "BytePlus アカウントに未払い残高があります。BytePlus の請求センターでチャージしてから、もう一度お試しください。料金は請求されていません。",
+        "videoQuotaExceeded": "BytePlus アカウントがこのモデルの利用枠または試用枠に達したか、待機中の動画が多すぎます。BytePlus コンソールで枠を確認して、もう一度お試しください。料金は請求されていません。",
+        "videoRealFaceRejected": "Seedance は実在の人物の写真を受け付けません。別の開始写真を選ぶか写真を外して、もう一度お試しください。",
+        "videoContentRejected": "説明、写真、または結果に機密性の高い内容や著作権で保護された内容が含まれる可能性があるため、Seedance がこのリクエストを拒否しました。内容を変更してもう一度お試しください。",
+        "videoOptionUnsupported": "接続中のモデルはこの長さまたはフレームに対応していません。別のものを選んでください。課金はされていません。",
+        "videoRejected": "Seedance がこのリクエストを拒否しました。たとえば、開始写真に実在の人物の顔が写っている場合です。写真または説明を変更してもう一度お試しください。課金はされていません。",
+        "videoStartImageMissing": "開始画像がライブラリから削除されました。別の画像を選んでください。課金はされていません。",
+        "videoStartImageInvalid": "開始写真が Seedance の条件を満たしていません。各辺 300～6000 ピクセル、幅と高さの比 0.4～2.5、30 MB 未満、JPEG・PNG・WebP・BMP・TIFF・GIF・HEIC・HEIF のいずれかのファイルである必要があります。別の写真を選んでください。料金は請求されていません。",
+        "videoReferenceImageInvalid": "参照画像の 1 枚が Seedance の条件を満たしていません。各辺 300～6000 ピクセル、幅と高さの比 0.4～2.5、30 MB 未満、JPEG・PNG・WebP・BMP・TIFF・GIF・HEIC・HEIF のいずれかのファイルである必要があります。差し替えてもう一度お試しください。料金は請求されていません。",
+        "videoReferenceImageMissing": "参照画像の 1 枚がライブラリから削除されました。別の画像を選んでください。料金は請求されていません。",
+        "videoTimeout": "Seedance の処理に時間がかかりすぎたため、リクエストを停止しました。課金された可能性があります。再試行する前に Seedance アカウントを確認してください。",
+        "workerUnavailable": "動画を作成するサービスが完了前に停止しました。動画がすでに Seedance に送信されていた場合は、課金された可能性があります。再試行する前に Seedance アカウントを確認してください。",
+        "unknown": "問題が発生しました。動画がすでに Seedance に送信されていた場合は、課金された可能性があります。再試行する前に Seedance アカウントを確認してください。"
+      },
+      "cancelTitle": "動画の作成を停止しますか？",
+      "cancelBody": "動画プロバイダーから、この動画の料金が請求される場合があります。",
+      "cancelKeep": "続ける",
+      "cancelGo": "停止する",
+      "unavailableModel": "接続中の Seedance モデルには対応していません。「連携」で確認してください。",
+      "ratioLabel": "動画の形",
+      "resolutionLabel": "画質",
+      "watermarkLabel": "「AI Generated」の透かしを追加",
+      "frameModeLabel": "動画の作り方",
+      "modeStart": "開始写真を 1 枚使う",
+      "modeReference": "参照画像",
+      "referenceHint": "動画はこれらの画像に沿って作られます。実在の人物の顔が写った写真は使えません（Seedance が拒否します）。",
+      "referenceAdd": "画像を追加",
+      "referenceRemove": "この画像を外す",
+      "referenceCount": "{count} / {max} 枚",
+      "errorDetailLabel": "プロバイダーからのメッセージ：",
+      "off": "このサーバーでは AI 動画がオフになっています。「画像から組み立てる」は引き続き使えます。",
+      "resolutionHint": "画質を上げるとSeedanceでの料金が高くなります。"
+    },
+    "series": {
+      "entry": "定期 AI 投稿",
+      "title": "定期 AI 投稿",
+      "intro": "時間になると、AI が画像付きの新しい投稿を書きます。あなたが承認すると投稿されます。",
+      "publishTo": "投稿先",
+      "topicLabel": "何について書くか",
+      "topicPlaceholder": "例：自宅でコーヒーを淹れるコツ",
+      "topicIdeas": {
+        "product": "商品を1つ紹介する",
+        "questions": "お客様からよく聞かれる質問に答える",
+        "behindScenes": "舞台裏"
+      },
+      "whenLabel": "いつ",
+      "kind": {
+        "daily": "毎日",
+        "weekdays": "曜日",
+        "dates": "特定の日付"
+      },
+      "weekdaysLabel": "曜日",
+      "timeLabel": "時刻",
+      "timeNote": "タイムゾーン：{timezone}。",
+      "datesPick": "日付を選ぶ",
+      "datesCount": "{max} 件中 {count} 件の日付を選択",
+      "datesRemove": "{date} を削除",
+      "imageTitle": "各投稿の画像",
+      "imageNote": "商品写真があればそれを使い、なければ AI が描きます。",
+      "leadNote": "AI は投稿時刻の1日前までに書き終え、お知らせします。それまでに承認しないと、その投稿は公開されません。",
+      "cost": "1か月あたり約 {count} 回の AI 作成呼び出しと最大 {count} 枚の AI 描画画像が、お使いの AI アカウントに課金されます。",
+      "costTotal": "合計で約 {count} 回の AI 作成呼び出しと最大 {count} 枚の AI 描画画像が、お使いの AI アカウントに課金されます。",
+      "noAi": "スケジュールをオンにするには、文章を書く AI を接続してください。",
+      "turnOn": "このスケジュールをオンにする",
+      "reason": {
+        "destination": "投稿先のページを1つ以上選んでください。",
+        "topic": "何について書くかを入力してください。",
+        "weekdays": "曜日を1つ以上選んでください。",
+        "dates": "日付を1つ以上選んでください。",
+        "time": "時刻を選んでください。"
+      },
+      "created": "スケジュールをオンにしました。最初の投稿は {date} です。",
+      "errors": {
+        "aiSeriesLimitReached": "スケジュールの上限に達しています。先に1つ終了してください。",
+        "aiSeriesEnded": "このスケジュールは終了しました。"
+      },
+      "list": {
+        "title": "あなたのスケジュール",
+        "state": {
+          "active": "実行中",
+          "paused": "一時停止中",
+          "ended": "終了"
+        },
+        "next": "次の投稿：{date}",
+        "daily": "毎日 {time}",
+        "weekdays": "{days} {time}",
+        "dates": "{count, plural, one {# 件の日付} other {# 件の日付}}、{time}",
+        "pause": "一時停止",
+        "resume": "再開",
+        "edit": "編集",
+        "end": "終了",
+        "endTitle": "このスケジュールを終了しますか？",
+        "endDescription": "スケジュールは完全に停止し、再開できません。すでに承認待ちの投稿は残ります。",
+        "endConfirm": "スケジュールを終了"
+      },
+      "editTitle": "スケジュールを編集: {topic}",
+      "saveChanges": "変更を保存",
+      "cancelEdit": "キャンセル",
+      "saved": "スケジュールを保存しました。変更は次の投稿から適用されます。"
+    },
+    "approval": {
+      "title": "承認待ち",
+      "intro": "AI が {count}{more, select, yes {+} other {}} {count, plural, one {件の投稿} other {件の投稿}}を先に書きました。投稿はあなたが承認してから公開されます。",
+      "banner": "AI が書いた {count}{more, select, yes {+} other {}} {count, plural, one {件の投稿が} other {件の投稿が}}承認待ちです",
+      "bannerAction": "表示",
+      "publishAt": "{date} · {time} に公開",
+      "hoursLeft": "残り {count, plural, one {# 時間} other {# 時間}}",
+      "pastTime": "時間超過 · {date} {time}",
+      "notApproved": "この投稿は承認されなかったため公開されませんでした。",
+      "aiPicture": "AI が描いた画像",
+      "needsMedia": "画像が必要",
+      "viewEdit": "表示して編集",
+      "discard": "この投稿を破棄",
+      "discardShort": "破棄",
+      "discardTitle": "この投稿を破棄しますか？",
+      "discardDescription": "この投稿は {time} に公開されません。内容は下書きに残ります。",
+      "approve": "承認",
+      "approveAnyway": "それでも承認",
+      "pickTime": "別の時刻を選ぶ",
+      "pickTimeTitle": "別の時刻を選ぶ",
+      "pickTimeConfirm": "この時刻で承認",
+      "facts": {
+        "price": "この投稿が書かれてから {name} が変わりました（{oldPrice} → {newPrice}）。文章を確認してから、もう一度承認してください。",
+        "name": "この投稿が書かれてから商品名が変わりました（{oldName} → {newName}）。文章を確認してから、もう一度承認してください。",
+        "gone": "{name} はもうショップにありません。投稿を確認してから、もう一度承認してください。"
+      },
+      "approveAll": "期限内の {count} {count, plural, one {件} other {件}}の投稿を承認",
+      "approveAllNote": "確認の前に、一覧と公開時刻が表示されます。",
+      "allTitle": "{count, plural, one {# 件の投稿} other {# 件の投稿}}を承認しますか？",
+      "allDescription": "各投稿は表示された時刻に公開されます。",
+      "allConfirm": "承認",
+      "allResultTitle": "{total} 件中 {ok} 件を承認しました",
+      "allDone": "完了",
+      "result": {
+        "approved": "承認済み",
+        "approvalSlotPassed": "時刻を過ぎました",
+        "factsChanged": "商品が変わりました：開いて確認してください",
+        "socialPostChangedMeanwhile": "その間に編集されました：開いて確認してください",
+        "alreadyDecided": "すでに決定済み",
+        "other": "承認できませんでした",
+        "notSent": "未送信：もう一度お試しください"
+      },
+      "errors": {
+        "slotPassed": "予定時刻を過ぎました。別の時刻を選んでください。",
+        "changed": "読んでいる間にこの投稿が変更されました。もう一度読んでから承認してください。",
+        "alreadyDecided": "すでに誰かがこの投稿を決定しました。"
+      },
+      "loadMore": "さらに表示",
+      "composerNote": {
+        "pending": "AI がこの投稿を書きました。承認すると {time} に公開されます。",
+        "expired": "予定時刻を過ぎました。新しい時刻を選んでから承認してください。",
+        "rejected": "この投稿を破棄しました。時刻を選んで承認すると公開されます。"
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} 件が期限内に未承認",
+      "approveAllShown": "表示中の {count} {count, plural, one {件} other {件}}の期限内の投稿を承認",
+      "leftOutNoPicture": "{count, plural, one {# 件の投稿は画像がないため含まれません。} other {# 件の投稿は画像がないため含まれません。}}",
+      "leftOutNotLoaded": "表示されている投稿のみ対象です。残りを含めるには「さらに表示」を押してください。",
+      "emptyHint": "承認待ちの投稿はまだありません。定期AI投稿の準備ができると、ここに表示されます。"
+    },
+    "language": {
+      "label": "投稿の言語",
+      "byPage": "ページの言語",
+      "byPageNamed": "ページの言語（{name}）",
+      "other": "その他…",
+      "search": "言語を検索",
+      "noMatch": "言語が見つかりません",
+      "hint": "AI がこの言語で投稿文、スライド、動画を作成します。"
     }
   }
 }

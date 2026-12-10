@@ -34,10 +34,15 @@ type ComposerMediaResource = z.infer<typeof socialPostMediaResource>
 
 /** A file attached to the post. `id` is its Media Library id; `null` for a file only known by URL. */
 export type ComposerMedia = {
+  /** Made by AI: the library file's own label, shown wherever the file is. */
+  aiGenerated?: boolean
   id: string | null
   kind: ComposerMediaResource["kind"]
   mimeType: string
   name: string
+  /** The library file's state while the server converts it for the networks; absent = ready. */
+  status?: ComposerMediaResource["status"]
+  statusReason?: string | null
   url: string
 }
 
@@ -87,6 +92,8 @@ export const fromLibraryFile = (file: LibraryFile): ComposerMedia => ({
   kind: file.mimeType.startsWith("video/") ? "video" : "image",
   mimeType: file.mimeType,
   name: file.name,
+  status: file.status,
+  statusReason: file.statusReason,
   url: file.url,
 })
 
@@ -95,11 +102,16 @@ type MediaInput = NonNullable<ComposerContent["media"]>[number]
 const toMediaInput = (media: ComposerMedia): MediaInput =>
   media.id ? { mediaLibraryFileId: media.id } : { url: media.url }
 
-const fromMediaResource = (media: ComposerMediaResource): ComposerMedia => ({
+export const fromMediaResource = (
+  media: ComposerMediaResource,
+): ComposerMedia => ({
+  aiGenerated: media.aiGenerated,
   id: media.mediaLibraryFileId,
   kind: media.kind,
   mimeType: media.mimeType,
   name: media.url.split("/").pop() ?? media.url,
+  status: media.status,
+  statusReason: media.statusReason,
   url: media.url,
 })
 
@@ -384,3 +396,7 @@ export const resolveComposerLocks = ({
   actionsDisabled: workspaceReadOnly,
   contentReadOnly: workspaceReadOnly || !editable,
 })
+
+/** Files the server is still converting for the networks (Publish now waits for them; scheduling does not). */
+export const isMediaProcessing = (media: readonly ComposerMedia[]): boolean =>
+  media.some((file) => file.status === "processing")

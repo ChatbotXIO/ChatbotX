@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   experimental: {
+    // `forbidden()` and `forbidden.tsx`: a member without the permission a
+    // section needs gets a 403 that says so, instead of a bare 404.
+    authInterrupts: true,
     // Audience uploads allow a 20 MB file (AUDIENCE_MAX_FILE_BYTES); multipart
     // framing adds overhead, so both body caps sit at 21mb or a 20 MB file
     // would be rejected before validation runs. `proxyClientMaxBodySize`

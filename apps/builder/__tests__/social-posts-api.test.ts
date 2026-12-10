@@ -13,6 +13,7 @@ type Captured = {
 const {
   assertNotBlocked,
   authorizedGate,
+  aiStudioService,
   captured,
   creatorIssues,
   permissionGate,
@@ -24,6 +25,7 @@ const {
 } = vi.hoisted(() => {
   const captured: Captured[] = []
   return {
+    aiStudioService: { update: vi.fn() },
     assertNotBlocked: vi.fn(),
     authorizedGate: { kind: "authorized" },
     captured,
@@ -78,6 +80,11 @@ vi.mock("@chatbotx.io/business", () => ({
   socialPostScheduleService: scheduleService,
   socialPostIssuesException: (issues: unknown[]) =>
     new Error(`invalid:${issues.length}`),
+  socialPostAiStudioService: aiStudioService,
+  socialPostApprovalService: {
+    assertCallerMay: vi.fn(),
+    refreshReminder: vi.fn(),
+  },
   socialPostPublishService: publishService,
   socialPostRecurrenceService: recurrenceService,
   socialPostRemoveService: removeService,
@@ -95,6 +102,7 @@ vi.mock("@/middlewares/auth", () => ({
 }))
 vi.mock("@/lib/orpc/orpc-error-helper", () => ({
   possibleErrorsOnChangingSocialPost: {},
+  possibleErrorsOnChangingSocialPostAiStudio: {},
   possibleErrorsOnFindingResource: {},
   possibleErrorsOnListingResource: {},
 }))
@@ -165,7 +173,7 @@ describe("the composed post procedures", () => {
   })
 
   test("every session procedure checks the workspace, then the broadcast permission", () => {
-    expect(privateProcedures).toHaveLength(20)
+    expect(privateProcedures).toHaveLength(21)
     for (const procedure of privateProcedures) {
       expect(procedure.use.map(({ middleware }) => middleware)).toEqual([
         authorizedGate,
@@ -252,6 +260,7 @@ describe("the composed post procedures", () => {
       "get",
       "getMetrics",
       "update",
+      "updateAiStudio",
       "delete",
       "duplicate",
       "publish",
@@ -268,6 +277,27 @@ describe("the composed post procedures", () => {
       "skipOccurrences",
       "restoreOccurrences",
     ])
+  })
+
+  describe("PATCH /v1/posts/{id}/ai-studio", () => {
+    test("changes the post of the token's workspace only, with the post id apart from the patch", async () => {
+      aiStudioService.update.mockResolvedValue({ aiStudio: null })
+
+      await handlerOf(
+        publicProcedures,
+        "PATCH",
+        "/v1/posts/{id}/ai-studio",
+      )({
+        context: { workspace },
+        input: { aiFilled: null, id: "p1", productId: "9" },
+      })
+
+      expect(aiStudioService.update).toHaveBeenCalledWith({
+        id: "p1",
+        patch: { aiFilled: null, productId: "9" },
+        workspaceId: workspace.id,
+      })
+    })
   })
 
   describe("scheduling", () => {
@@ -297,6 +327,7 @@ describe("the composed post procedures", () => {
 
       expect(result).toEqual({ id: "p1", status: "scheduled" })
       expect(scheduleService.prepare).toHaveBeenCalledWith({
+        caller: expect.any(Object),
         plan: {
           queue: undefined,
           scheduledAt: new Date(at),
@@ -360,6 +391,7 @@ describe("the composed post procedures", () => {
 
       expect(result).toEqual({ id: "p1", status: "publishing" })
       expect(publishService.publishNow).toHaveBeenCalledWith({
+        caller: expect.any(Object),
         id: "p1",
         workspaceId: "ws-1",
       })
@@ -405,6 +437,50 @@ describe("the composed post procedures", () => {
         expect.objectContaining({ afterWrite: hook, id: "p1" }),
       )
       expect(scheduleService.schedule).not.toHaveBeenCalled()
+    })
+
+    test("update passes `onlyIfUnchangedSince` on to the post service", async () => {
+      service.get.mockResolvedValue({ id: "p1", targets: [] })
+      service.update.mockResolvedValue({ id: "p1" })
+      const { updateSocialPostRequest } = await import(
+        "../src/features/social-posts/schema"
+      )
+      const input = updateSocialPostRequest.parse({
+        id: "1",
+        onlyIfUnchangedSince: "2026-12-05T09:00:00.000Z",
+        text: "x",
+      })
+
+      await handlerOf(
+        publicProcedures,
+        "PATCH",
+        "/v1/posts/{id}",
+      )({ context: { workspace }, input })
+
+      expect(service.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          onlyIfUnchangedSince: new Date("2026-12-05T09:00:00.000Z"),
+        }),
+      )
+    })
+
+    test("`onlyIfUnchangedSince` accepts an instant or a Date and refuses anything else", async () => {
+      const { updateSocialPostRequest } = await import(
+        "../src/features/social-posts/schema"
+      )
+      const parse = (value: unknown) =>
+        updateSocialPostRequest.safeParse({
+          id: "1",
+          onlyIfUnchangedSince: value,
+        }).success
+
+      expect(parse("2026-12-05T09:00:00.000Z")).toBe(true)
+      expect(parse(new Date())).toBe(true)
+      expect(parse(undefined)).toBe(true)
+      expect(parse(null)).toBe(false)
+      expect(parse(true)).toBe(false)
+      expect(parse(12_345)).toBe(false)
+      expect(parse("yesterday")).toBe(false)
     })
 
     test("a time cannot be combined with publish now or a draft", async () => {
@@ -607,6 +683,7 @@ describe("the composed post procedures", () => {
 
       expect(result).toEqual({ id: "p1", status: "publishing" })
       expect(publishService.publishNow).toHaveBeenCalledWith({
+        caller: expect.any(Object),
         id: "p1",
         workspaceId: "ws-1",
       })
@@ -743,6 +820,7 @@ describe("the composed post procedures", () => {
       })
 
       expect(service.update).toHaveBeenCalledWith({
+        caller: { kind: "apiToken" },
         id: "p1",
         text: "x",
         workspaceId: "ws-1",

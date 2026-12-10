@@ -30,4 +30,16 @@ export const publishDestinationRelations = defineRelationsPart(schema, (r) => ({
       optional: false,
     }),
   },
+  publishDestinationProfileModel: {
+    workspace: r.one.workspaceModel({
+      from: r.publishDestinationProfileModel.workspaceId,
+      to: r.workspaceModel.id,
+      optional: false,
+    }),
+    destination: r.one.publishDestinationModel({
+      from: r.publishDestinationProfileModel.publishDestinationId,
+      to: r.publishDestinationModel.id,
+      optional: false,
+    }),
+  },
 }))

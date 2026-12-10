@@ -1920,7 +1920,13 @@
     "allScopes": "Alla omfång"
   },
   "dialog": {
-    "deleteConfirmation": "Är du helt säker?\nDen här åtgärden kan inte ångras.\nDetta tar permanent bort {feature} från våra servrar."
+    "deleteConfirmation": "Är du helt säker?\nDen här åtgärden kan inte ångras.\nDetta tar permanent bort {feature} från våra servrar.",
+    "leaveGuard": {
+      "title": "Lämna sidan?",
+      "body": "Ändringarna du just gjorde har inte sparats.",
+      "stay": "Stanna",
+      "leave": "Lämna sidan"
+    }
   },
   "drip": {
     "accounts": {
@@ -13976,7 +13982,11 @@
       "hideComments": "Dölj alla kommentarer",
       "hidePhoneComments": "Dölj kommentarer med telefonnummer",
       "skipComments": "Hoppa över kommentarer (markera som lästa)",
-      "unavailable": "Den här kanalen stöder ännu inte kommentarsinställningar per inlägg."
+      "unavailable": "Den här kanalen stöder ännu inte kommentarsinställningar per inlägg.",
+      "label": "Inställningar",
+      "connected": "Anslutna sidor",
+      "feeds": "Källor för automatiska inlägg (RSS)",
+      "aiInUse": "AI som används"
     },
     "sync": {
       "refresh": "Uppdatera inlägg",
@@ -14045,9 +14055,7 @@
     "tabs": {
       "posts": "Inlägg",
       "calendar": "Kalender",
-      "connect": "Anslut",
-      "feeds": "Flöden",
-      "analytics": "Analys"
+      "analytics": "Resultat"
     },
     "calendar": {
       "views": {
@@ -14084,7 +14092,8 @@
       "scheduleLabel": "Schemalägg för",
       "pickTime": "Välj datum och tid",
       "status": {
-        "draft": "Utkast"
+        "draft": "Utkast",
+        "awaitingApproval": "Väntar på ditt godkännande"
       },
       "errors": {
         "past": "Välj en tid minst 15 minuter från nu.",
@@ -14467,12 +14476,18 @@
     },
     "show": {
       "label": "Visa",
-      "channels": "På kanaler"
+      "channels": "Inläggslista",
+      "awaiting": "Väntar på godkännande"
     },
     "composed": {
       "deleted": "Inlägget har tagits bort.",
       "deleteTitle": "Ta bort det här inlägget?",
-      "deleteDescription": "Ett utkast tas bort för gott. Ett schemalagt inlägg avbryts och publiceras inte."
+      "deleteDescription": "Ett utkast tas bort för gott. Ett schemalagt inlägg avbryts och publiceras inte.",
+      "primary": {
+        "continue": "Fortsätt",
+        "approve": "Godkänn",
+        "viewError": "Se felet"
+      }
     },
     "analytics": {
       "title": "Inläggsanalys",
@@ -14526,7 +14541,7 @@
         "description": "{metric} per kanal eller sida",
         "by": {
           "channel": "Kanaler",
-          "inbox": "Sidor och konton"
+          "inbox": "Sidor"
         },
         "empty": "Inga data för dessa filter"
       },
@@ -14555,13 +14570,14 @@
         "cellEmpty": "{when}: inga inlägg",
         "legendLow": "Lägre",
         "legendHigh": "Högre",
-        "legendTop": "Bästa tidsluckorna",
-        "scoreHint": "Poängen 1,0 motsvarar ett typiskt inlägg på samma sida.",
+        "legendTop": "Bästa tider ({min}+ inlägg)",
+        "scoreHint": "Färgen visar poängen för varje tidsfönster, även ett med bara ett inlägg, så den mörkaste cellen kan vara ett fönster med för lite data för att rankas. En poäng på 1,0 motsvarar ett typiskt inlägg från samma sida. De bästa tiderna rankas bara bland fönster med minst {min} inlägg.",
         "topHeading": "Starkaste tidsluckorna",
         "slotDetail": "Poäng {score} · {posts, plural, one {# inlägg} other {# inlägg}}",
         "insufficientTitle": "Inte tillräckligt med data än",
         "insufficientHint": "För de bästa tiderna krävs minst {min} inlägg som publicerats för 90 till 3 dagar sedan. Hittade: {count}.",
-        "capped": "Endast ett urval av de senaste inläggen användes."
+        "capped": "Endast ett urval av de senaste inläggen användes.",
+        "topReason": "Rankade efter medianpoäng bland fönster med minst {min} inlägg. Det första fönstret bygger på {posts} inlägg."
       },
       "coverage": {
         "noneTitle": "Ingen historik än",
@@ -14614,6 +14630,29 @@
         "rateLimited": "Kanalen bad om lägre hastighet. Försök igen om några minuter.",
         "failed": "Exporten misslyckades. Försök igen."
       }
+    },
+    "header": {
+      "plan": "Planera",
+      "create": "Skapa inlägg",
+      "blocked": "Arbetsytans abonnemang eller provperiod har gått ut, så inlägg kan inte skapas."
+    },
+    "create": {
+      "label": "Så skapar du inlägget",
+      "quick": "Snabbt med AI",
+      "write": "Skriv själv"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# inlägg behöver uppmärksamhet} other {# inlägg behöver uppmärksamhet}}",
+      "view": "Visa"
+    },
+    "moreActions": "Fler åtgärder",
+    "start": {
+      "noPageTitle": "Anslut en sida för att börja publicera",
+      "noPageAction": "Anslut en sida",
+      "noPostsTitle": "Inga inlägg ännu"
+    },
+    "edit": {
+      "title": "Redigera inlägg"
     }
   },
   "socialAccounts": {
@@ -14664,6 +14703,7 @@
     "draftSaved": "Utkast sparat",
     "noTargets": "Välj minst ett mål för att börja.",
     "preview": "Förhandsvisning",
+    "previewPage": "Sida att förhandsgranska",
     "previewError": "Förhandsvisningen kunde inte uppdateras.",
     "issueCount": "Problem att åtgärda: {count}",
     "saveDraft": "Spara utkast",
@@ -14714,6 +14754,7 @@
       "mediaTooLong": "En video är för lång.",
       "mediaTooMany": "För många filer.",
       "mediaTooShort": "En video är för kort.",
+      "mediaResolutionTooLow": "En videos bild är mindre än vad nätverket tillåter.",
       "optionsInvalid": "Inställningarna är ogiltiga.",
       "textRequired": "Text krävs.",
       "textTooLong": "Texten är för lång.",
@@ -14722,7 +14763,9 @@
       "tooManyParts": "Det finns fler delar än nätverket tillåter.",
       "partTextRequired": "Den här delen behöver text.",
       "partTextTooLong": "Den här delen är längre än nätverket tillåter.",
-      "tooManyLinks": "Texten har fler länkar än Threads tillåter (högst 5)."
+      "tooManyLinks": "Texten har fler länkar än Threads tillåter (högst 5).",
+      "mediaProcessingFailed": "En fil kunde inte optimeras. Byt ut den mot en annan fil.",
+      "coverImageInvalid": "Omslagsbilden kan inte användas. Välj en annan bild (Instagram kräver en JPEG på högst 8 MB)."
     },
     "publishStarted": "Publiceringen har startat",
     "publishRefused": "Inlägget kan inte publiceras som det är. Åtgärda problemen som visas.",
@@ -14811,21 +14854,6 @@
     "partsRemaining": "{count, plural, one {# del till kan läggas till} other {# delar till kan läggas till}}",
     "firstCommentTitle": "Första kommentaren",
     "firstCommentPlaceholder": "Publiceras som kommentar direkt efter inlägget",
-    "aiAssist": "Skriv med AI",
-    "aiPrivacy": "Texten du anger skickas till den AI-leverantör du väljer nedan. Ingenting sparas eller publiceras förrän du infogar det.",
-    "aiIntegration": "AI-integration",
-    "aiNoIntegration": "Ingen AI-integration är ansluten än.",
-    "aiConnectIntegration": "Anslut en AI-integration",
-    "aiMode": "Vad ska AI:n göra?",
-    "aiModes": {
-      "write": "Skriva ett nytt inlägg",
-      "rewrite": "Skriv om",
-      "shorten": "Förkorta",
-      "expand": "Utöka",
-      "tone": "Ändra tonen",
-      "fit": "Anpassa till destinationens gräns",
-      "hashtags": "Föreslå hashtags"
-    },
     "aiTone": "Ton",
     "aiTones": {
       "friendly": "Vänlig",
@@ -14836,38 +14864,17 @@
       "persuasive": "Övertygande",
       "inspiring": "Inspirerande"
     },
-    "aiBrief": "Vad handlar inlägget om?",
-    "aiBriefPlaceholder": "Till exempel: tillkännage vår helgrea, 20 % rabatt",
-    "aiUsesPostText": "Använder inläggstexten ovan.",
-    "aiNeedsPostText": "Skriv inläggstexten först.",
-    "aiFitNeedsDestination": "Välj en destination först.",
-    "aiGenerate": "Generera",
-    "aiGenerating": "Skriver…",
-    "aiSuggestion": "Förslag",
-    "aiCutToLimit": "Avkortad till gränsen på {limit, plural, one {# tecken} other {# tecken}}.",
-    "aiInsert": "Infoga i slutet",
-    "aiReplace": "Ersätt inläggstexten",
-    "aiHashtags": "Hashtags",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Uppmaning till handling",
-    "aiCallToActionText": "Formulering av uppmaningen (valfritt)",
-    "aiCallToActionPlaceholder": "Till exempel: Boka ditt bord idag",
-    "aiVariants": "Alternativ",
-    "aiPerNetwork": "Skriv per kanal",
-    "aiPerNetworkHint": "En version i varje nätverks stil.",
-    "aiOption": "Alternativ {number}",
-    "aiApplyTo": "Använd på {network}",
-    "aiApplyToEach": "Använd på varje kanal",
-    "aiHashtagPick": "Klicka på en hashtag för att lägga till den i inlägget.",
     "aiErrors": {
-      "modelNotChosen": "Välj en AI-integration och en modell för att skriva med AI.",
       "needsReconfiguration": "Den valda AI-integrationen saknas, är inaktiverad eller ogiltig.",
       "rateLimited": "För många AI-förfrågningar. Försök igen om en stund.",
       "timeout": "AI-modellen svarade inte i tid. Försök igen.",
       "provider": "AI-leverantören kunde inte skriva texten. Försök igen.",
       "inProgress": "En AI-förfrågan pågår redan.",
       "blocked": "Planen eller provperioden för den här arbetsytan har gått ut.",
-      "generic": "Det gick inte att skriva texten. Försök igen."
+      "generic": "Det gick inte att skriva texten. Försök igen.",
+      "notConnected": "Anslut en AI-integration i Inställningar för att skriva med AI.",
+      "dailyLimit": "Dagens AI-gräns är nådd. Försök igen i morgon."
     },
     "snippets": "Textmallar",
     "snippetsKinds": {
@@ -14953,6 +14960,32 @@
       "excluded": "Överhoppad",
       "missed": "Missad",
       "skipped": "Inte skapad"
+    },
+    "videoCover": {
+      "title": "Omslag",
+      "frame": "Förhandsvisning av omslaget",
+      "position": "Välj omslagsbild",
+      "at": "Vid {seconds} s",
+      "usedBy": "{used} använder det här omslaget.",
+      "usedAndIgnored": "{used} använder det här omslaget; {ignored} väljer själva.",
+      "modeFrame": "Välj en bild ur videon",
+      "modeImage": "Ladda upp ett omslag",
+      "chooseImage": "Välj bild",
+      "changeImage": "Byt bild",
+      "removeImage": "Ta bort bild",
+      "imageAlt": "Förhandsvisning av omslagsbilden",
+      "imageUsedBy": "{used} använder den här bilden.",
+      "frameUsedBy": "{used} använder den valda bilden ur videon.",
+      "othersPickOwn": "{ignored} väljer sitt eget omslag.",
+      "imageHint": "Instagram kräver en JPEG på högst 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Optimerar video …} other {Optimerar bild …}}",
+      "failed": "{kind, select, video {Det går inte att läsa den här videon} other {Det går inte att läsa den här bilden}}",
+      "retry": "Försök igen",
+      "uploadAnother": "{kind, select, video {Ladda upp en annan video} other {Ladda upp en annan bild}}",
+      "publishWait": "{kind, select, video {Vänta tills videon har optimerats} other {Vänta tills bilden har optimerats}}",
+      "scheduleHint": "{kind, select, video {Inlägget publiceras när videon är optimerad} other {Inlägget publiceras när bilden är optimerad}}"
     }
   },
   "postCommentVariables": {
@@ -15898,6 +15931,776 @@
     "notes": {
       "some": "{channel}: endast {styles}",
       "none": "{channel} visar symbolerna som de skrivs"
+    }
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Låt dina videor läsas upp med naturliga röster från ditt eget ElevenLabs-konto. ElevenLabs debiterar ditt konto för varje uppläst tecken.",
+      "label": "Berättarröst (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Rösttyp",
+      "modelHint": "Båda läser vietnamesiska. ”Mer naturlig” använder ungefär dubbelt så många krediter per tecken.",
+      "models": {
+        "eleven_flash_v2_5": "Snabb, billig",
+        "eleven_v3": "Mer naturlig"
+      },
+      "save": "Spara",
+      "saved": "Inställningarna har sparats"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Skapa korta videor med AI från ditt eget Seedance-konto. Varje video debiteras på det kontot.",
+      "label": "AI-video (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Standardupplösning",
+      "resolutionHint": "Används för nya AI-videor, om inte en video ber om en annan. En högre upplösning kostar mer, och inte alla modeller kan göra alla upplösningar.",
+      "watermarkLabel": "Lägg till vattenstämpeln “AI Generated” som standard",
+      "save": "Spara",
+      "saved": "Inställningarna har sparats"
+    },
+    "title": "Seedance"
+  },
+  "forbidden": {
+    "title": "Du behöver administratörsbehörighet",
+    "description": "Det här avsnittet är bara för arbetsytans administratörer. Be en administratör ge dig behörighet eller göra ändringen."
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Föreslå idéer",
+    "suggestingIdeas": "Föreslår idéer…",
+    "stepOf": "Steg {step} / {total}",
+    "aiInUse": {
+      "title": "AI som används",
+      "intro": "Systemet valde bland de AI:er du har anslutit. Du kan ändra när du vill; valet gäller även vid anrop via API:et.",
+      "change": "Ändra",
+      "connect": "Anslut",
+      "done": "Klart",
+      "notConnected": "Inte ansluten",
+      "connectMore": "Anslut fler AI:er",
+      "onlyConnected": "Bara de AI:er du har anslutit visas.",
+      "adminOnly": "Endast en administratör för arbetsytan kan ändra vilken AI som används.",
+      "tasks": {
+        "write": "Skriva inlägg",
+        "image": "Rita bilder",
+        "voice": "Berättarröst i videor",
+        "video": "Filma video"
+      },
+      "needs": {
+        "write": "kräver en ansluten AI",
+        "image": "kräver OpenAI, Gemini eller Muse",
+        "voice": "kräver OpenAI eller ElevenLabs",
+        "video": "kräver Seedance"
+      },
+      "pick": "Välj AI: {task}",
+      "voiceName": "röst {voice}",
+      "line": "Används: {name}",
+      "changeAi": "Byt AI",
+      "replaced": "AI:n du valde är inte längre tillgänglig. {name} används i stället.",
+      "saveError": "Det gick inte att byta AI. Försök igen."
+    },
+    "prompt": {
+      "boxLabel": "Vad vill du publicera?",
+      "placeholder": "Vad vill du publicera? Till exempel: en ny produkt, ett erbjudande, ett nyttigt tips",
+      "create": "Skapa inlägg",
+      "preparing": "Ditt inlägg förbereds…",
+      "selectOne": "Välj minst en sida",
+      "noAi": "Anslut en AI för att skapa ett inlägg från en mening",
+      "connectAi": "Anslut AI",
+      "writeMyself": "Skriv ett inlägg själv",
+      "noDestination": "Du har inte anslutit någon sida att publicera på",
+      "connectPage": "Anslut en sida",
+      "needsTopic": "Det finns för lite om sidan för att AI ska kunna välja ett ämne. Skriv vad du vill lägga upp."
+    },
+    "draft": {
+      "bannerTitle": "AI skrev detta utifrån din mening",
+      "bannerNoSentence": "AI valde en idé från din sida",
+      "rewrite": "Skriv om",
+      "rewriting": "Skriver om…",
+      "rewritten": "Ny version skriven",
+      "rewriteConfirmTitle": "Ersätta dina ändringar?",
+      "rewriteConfirmBody": "Du har redigerat texten. Att skriva om ersätter den med en ny version. Du kan ångra direkt efteråt.",
+      "mediaPreparing": "Bilden förbereds…",
+      "mediaDrawnByAi": "Ritad av AI",
+      "mediaDrawAnother": "Rita en annan bild",
+      "mediaUseMine": "Använd mitt foto",
+      "mediaChoose": "Välj en bild",
+      "mediaFailed": "Inlägget är skrivet. Bilden kunde inte skapas.",
+      "mediaRequiredFor": "Kan inte publiceras utan bild: {names}.",
+      "missingList": "Uppgifter att fylla i",
+      "missingChip": "Tryck för att fylla i [{name}]",
+      "missingFooter": "{count, plural, one {# ställe behöver din ifyllnad} other {# ställen behöver din ifyllnad}}: {names}",
+      "fill": "Fyll i",
+      "fillTitle": "Fyll i {name}",
+      "fillApply": "Använd",
+      "postingTime": "Publiceringstid",
+      "pickOwnTime": "Välj själv",
+      "scheduleAt": "Schemalägg till {time}",
+      "scheduleMissingTitle": "Det saknas fortfarande uppgifter",
+      "scheduleMissingBody": "Återstår att fylla i: {names}. Schemalägg ändå?",
+      "scheduleAnyway": "Schemalägg ändå"
+    },
+    "inline": {
+      "shorten": "Förkorta för {name}",
+      "useProductImage": "Använd produktbilden",
+      "shortened": "Texten förkortad för {name}",
+      "outdated": "Texten ändrades medan AI arbetade, så inget ersattes.",
+      "productImageAdded": "Produktbild tillagd",
+      "firstCommentAdded": "Första kommentaren tillagd",
+      "useFirstComment": "Använd den föreslagna kommentaren: {text}",
+      "suggestFirstComment": "Föreslå en första kommentar",
+      "createImage": "Skapa en bild till det här inlägget",
+      "createVideo": "Skapa en video av det här inlägget"
+    },
+    "review": {
+      "remaining": "{count, plural, one {# sak kvar innan publicering} other {# saker kvar innan publicering}}"
+    },
+    "errors": {
+      "cannotWrite": "Inlägget kunde inte skrivas. Försök igen.",
+      "brokenAi": "AI:n avvisade begäran: nyckeln är ogiltig, eller kontot har slut på kredit eller har nått sin utgiftsgräns. Kontrollera under Integrationer.",
+      "reconnectAi": "Öppna Integrationer"
+    },
+    "pageProfile": {
+      "entry": "Vad AI förstår om din sida",
+      "title": "Vad AI förstår om din sida",
+      "intro": "AI läser din sida och tidigare inlägg. Rätta det som är fel så kommer AI ihåg det.",
+      "sells": "Vad du säljer",
+      "voice": "Hur du skriver",
+      "contact": "Adress, öppettider, telefon",
+      "questions": "Vad kunderna frågar",
+      "edit": "Redigera",
+      "editField": "Redigera {field}",
+      "sourceLine": "AI har läst: {sources}",
+      "sources": {
+        "facts": "sidinformation",
+        "posts": "tidigare inlägg",
+        "comments": "kommentarer på dina inlägg",
+        "products": "dina produkter"
+      },
+      "editedByYou": "Det här skrev du själv",
+      "empty": "Inget hittat ännu",
+      "instructionsTitle": "Det här har du sagt till AI",
+      "instructionAdd": "Lägg till en anteckning",
+      "instructionPlaceholder": "Till exempel: inga emojis",
+      "instructionRemove": "Ta bort: {text}",
+      "instructionRemoved": "Anteckningen togs bort",
+      "updated": "Uppdaterad {time}",
+      "rebuild": "Läs sidan igen",
+      "rebuilding": "Läser sidan…",
+      "notRead": "AI har inte läst den här sidan ännu.",
+      "readNow": "Läs sidan",
+      "thinTitle": "Sidan har ännu inte tillräckligt med data",
+      "sellsQuestion": "Vad säljer du?",
+      "sellsPlaceholder": "Till exempel: saltat kaffe och morgonbröd",
+      "failedTitle": "AI kunde inte läsa din sida ännu. Försök igen.",
+      "pickPage": "Sida",
+      "rebuildTooSoon": "Du kan läsa sidan igen {minutes} minuter efter förra gången.",
+      "refreshFailed": "AI kunde inte läsa din sida just nu. Du ser den tidigare versionen.",
+      "slow": "Det tar längre tid än vanligt. Sidan uppdateras när det är klart."
+    },
+    "guided": {
+      "rail": {
+        "label": "Inläggets steg",
+        "1": "Ämne",
+        "2": "Innehåll",
+        "3": "Bild / video",
+        "4": "Publiceringstid",
+        "5": "Granska"
+      },
+      "entry": "Steg för steg med AI",
+      "skip": "Hoppa över",
+      "createForMe": "Skapa ett inlägg åt mig",
+      "noAi": {
+        "title": "Vill du att AI:n skriver inlägg åt dig?",
+        "body": "Anslut en AI en gång med din API-nyckel. Du kan fortfarande skriva själv nedan."
+      },
+      "source": {
+        "product": "Från en produkt",
+        "comment": "Kunder frågar ofta",
+        "occasion": "På väg",
+        "pastPost": "Från ett tidigare inlägg",
+        "pageFit": "Passar din sida"
+      },
+      "step1": {
+        "title": "Vad vill du lägga upp om?",
+        "description": "Välj en idé. AI:n föreslår utifrån din sida, tidigare inlägg, produkter och kundfrågor.",
+        "more": "Se andra idéer",
+        "haveOwn": "Har du redan något?",
+        "ownIdea": "Min idé",
+        "myImage": "Min bild",
+        "oneProduct": "En produkt",
+        "askNote": "Du ger detaljerna, AI:n skriver",
+        "createForMeHint": "Vill du inte välja? AI:n väljer idé, skriver inlägget och väljer bild och tid.",
+        "sellsContinue": "Visa idéer"
+      },
+      "question": {
+        "title": "AI:n behöver något av dig",
+        "description": "AI:n gissar inte priser eller erbjudanden. Du fyller i dem, AI:n skriver inlägget.",
+        "extra": "Något mer (valfritt)",
+        "write": "Skriv inlägget",
+        "ownTitle": "Vad handlar inlägget om?",
+        "ownLabel": "Din idé"
+      },
+      "step2": {
+        "title": "Välj en inledning",
+        "start": "Skriv med AI",
+        "perPage": "Inlägget för varje sida",
+        "next": "Nästa: välj bild",
+        "rewrite": "Skriv om",
+        "shorter": "Kortare",
+        "funnier": "Roligare",
+        "edit": "Redigera texten",
+        "doneEditing": "Klart"
+      },
+      "step3": {
+        "title": "Välj bild",
+        "yours": "Dina bilder",
+        "upload": "Ladda upp en bild",
+        "noImage": "Ingen bild behövs",
+        "next": "Nästa: välj tid",
+        "tab": {
+          "image": "En bild",
+          "video": "Video",
+          "carousel": "Flera bilder"
+        },
+        "makeVideo": "Skapa en video",
+        "videoOnly": "{names} tar bara emot video.",
+        "uploadVideo": "Ladda upp din video"
+      },
+      "step4": {
+        "title": "När ska det läggas upp?",
+        "next": "Granska inlägget",
+        "now": "Lägg upp nu",
+        "pick": "Välj en tid",
+        "later": "Senare",
+        "reasonGeneral": "Din sida har inte tillräckligt många inlägg för att veta bästa tid. Vid den här tiden är många online.",
+        "reason": {
+          "bestTime": "Dina inlägg vid den här tiden ses oftast mer.",
+          "nextFreeSlot": "Nästa tid då din sida brukar lägga upp.",
+          "emptyDay": "Du har inget inlägg den här dagen ännu."
+        },
+        "error": "Det gick inte att läsa in tiderna. Försök igen."
+      },
+      "step5": {
+        "title": "Att göra innan du lägger upp",
+        "todo": "{count, plural, one {# sak kvar innan du lägger upp} other {# saker kvar innan du lägger upp}}",
+        "issue": {
+          "missingFact": "Inlägget saknar: {name}.",
+          "tooLong": "Inlägget är för långt för {name}.",
+          "mediaRequired": "{name} behöver en bild eller video.",
+          "channelUnsupported": "{name} kan inte publicera det här inlägget ännu.",
+          "videoRequired": "{name} behöver en video."
+        },
+        "fixText": "Redigera",
+        "postTo": "Lägg upp på",
+        "when": "När",
+        "change": "Ändra",
+        "saveDraft": "Spara utkast",
+        "postNow": "Lägg upp nu",
+        "footerNote": "Inlägget publiceras först när du trycker på knappen. Pågående inlägg sparas automatiskt.",
+        "editMore": "Redigera mer",
+        "done": "Klart",
+        "makeVideo": "Skapa en video",
+        "renderVideo": "Skapa video",
+        "waitsForMedia": "Din bild eller video skapas fortfarande. Du kan schemalägga eller publicera när den är klar."
+      },
+      "working": {
+        "title": "AI:n förbereder ditt inlägg",
+        "stop": "Stoppa",
+        "idea": "Väljer idé",
+        "write": "Skriver inlägget",
+        "image": "Väljer bild",
+        "time": "Väljer tid",
+        "hint": "Texten visas först. Det tar oftast mindre än en minut."
+      },
+      "inProgress": {
+        "title": "Pågår",
+        "continue": "Fortsätt",
+        "noText": "Inlägg utan text",
+        "missing": "{count, plural, one {# sak behövs fortfarande} other {# saker behövs fortfarande}}",
+        "delete": "Ta bort"
+      },
+      "changedElsewhere": "Det här inlägget ändrades på ett annat ställe, så vi öppnade det i redigeraren."
+    },
+    "composerIdeas": {
+      "title": "Vet du inte vad du ska skriva?"
+    },
+    "chips": {
+      "better": "Skriv bättre",
+      "opening": "Byt inledning",
+      "perChannel": "Anpassa per kanal"
+    },
+    "sheet": {
+      "titleBetter": "Skriv bättre",
+      "titleOpening": "Byt inledning",
+      "titlePerChannel": "Anpassa per kanal",
+      "description": "Välj en version till ditt inlägg.",
+      "youWrote": "Du skrev",
+      "again": "Försök igen",
+      "shorter": "Kortare",
+      "playful": "Lekfullare",
+      "hashtags": "Lägg till hashtags",
+      "options": "Alternativ",
+      "toneAuto": "Behåll min ton",
+      "keep": "Behåll min version",
+      "use": "Använd den här versionen",
+      "applied": "Inläggets text ersatt",
+      "stale": "Din text ändrades medan detta var öppet. Stäng och försök igen.",
+      "close": "Stäng",
+      "replacesOwn": "Texten du skrev för enskilda sidor ersätts också."
+    },
+    "media": {
+      "attachError": "Filen är klar men kunde inte läggas till. Välj den i ditt bibliotek.",
+      "keptInRow": "AI-bilden är klar. Den finns i bildraden; ditt val har inte ändrats.",
+      "videoKept": "Videon är klar och sparad i ditt bibliotek. Dina egna medier har inte ersatts.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Videon skapades utan ljud: ingen tal-AI är ansluten. Anslut OpenAI eller ElevenLabs.",
+        "voiceTextTooLong": "Videon skapades utan ljud: en mening är för lång för att läsas upp. Korta ned den.",
+        "voiceKeyInvalid": "Videon skapades utan ljud: ElevenLabs avvisade din nyckel. Anslut ElevenLabs igen.",
+        "voiceQuotaExceeded": "Videon skapades utan ljud: dina ElevenLabs-krediter eller den dagliga gränsen är slut.",
+        "voiceNotFound": "Videon skapades utan ljud: den valda rösten finns inte längre i ditt ElevenLabs-konto. Välj en annan röst.",
+        "voiceRateLimited": "Videon skapades utan ljud: ElevenLabs var upptaget. Försök igen om en stund.",
+        "voiceFailed": "Videon skapades utan ljud: rösten kunde inte läsas upp. Försök igen."
+      },
+      "aiRowTitle": "AI ritar för det här inlägget",
+      "drawForPost": "Skapa en bild till det här inlägget",
+      "noImageAi": "Anslut en AI som kan rita bilder för att skapa en här.",
+      "imageWorking": "Ritar bilden…",
+      "videoWorking": "Gör videon…",
+      "imageHint": "Du kan fortsätta arbeta. Bilden läggs till när den är klar.",
+      "videoHint": "En stående video. Den läggs till när den är klar.",
+      "scene": "scen {done} / {total}",
+      "stop": "Stoppa",
+      "errors": {
+        "generic": "Det gick inte. Inget lades till i ditt inlägg. Försök igen.",
+        "imageModelUnavailable": "Ingen AI som kan rita bilder är ansluten. Anslut en eller välj din egen bild.",
+        "integrationUnavailable": "Den anslutna AI:n är inte tillgänglig. Kontrollera den under Integrationer och försök igen.",
+        "mediaJobInProgress": "Något annat skapas redan. Vänta tills det är klart.",
+        "mediaKindUnavailable": "Den här servern kan inte göra det än. Välj din egen fil i stället.",
+        "providerError": "AI:n kunde inte skapa det den här gången. Försök igen.",
+        "rateLimited": "För många förfrågningar till AI:n. Försök igen om en stund.",
+        "resultUnknown": "Vi vet inte om det skapades. Kontrollera ditt bibliotek innan du försöker igen.",
+        "sceneImageInvalid": "En av bilderna går inte att använda. Byt bild i den scenen och försök igen.",
+        "sceneImageMissing": "En av bilderna har tagits bort från ditt bibliotek. Byt bild i den scenen.",
+        "timeout": "Det tog för lång tid. Försök igen.",
+        "videoRenderFailed": "Videon kunde inte sättas ihop. Försök igen.",
+        "videoTooLong": "Videon skulle bli längre än 60 sekunder. Korta ner meningarna eller ta bort en scen.",
+        "videoUnsupportedOnServer": "Den här servern kan inte göra videor än. Ladda upp din egen video i stället.",
+        "workerUnavailable": "Tjänsten som skapar medier körs inte. Försök igen om några minuter.",
+        "readFailed": "Vi kunde inte läsa förloppet. Försök igen.",
+        "contentRejected": "AI:n avvisade detta av säkerhetsskäl. Ändra beskrivningen eller bilden och försök igen."
+      },
+      "cancelError": "Det gick inte att stoppa. Försök igen.",
+      "notVideo": "Välj en videofil.",
+      "aiBadge": "AI",
+      "waitsForOther": "En annan bild eller video skapas just nu. Vänta tills den är klar.",
+      "carouselWorking": "Ritar bilderna…",
+      "slide": "bild {done} / {total}",
+      "carouselHint": "Flera bilder. De läggs till när de är klara.",
+      "carouselKept": "Bilderna är klara och sparade i ditt bibliotek. Dina egna mediefiler ersattes inte.",
+      "styleLabel": "Stil",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Vardagsliv",
+        "flatLay": "Flat lay",
+        "minimal": "Minimalistisk",
+        "seasonal": "Säsongsbetonad"
+      },
+      "promptLabel": "Skriv hela beskrivningen själv",
+      "directionLabel": "Extra tips (valfritt)",
+      "advancedToggle": "Avancerat",
+      "directionExample": "Till exempel: träbakgrund, starkt ljus",
+      "promptNote": "AI:n ritar exakt detta och ignorerar tipsen ovan."
+    },
+    "video": {
+      "scenesTitle": "Scener: en bild och en mening vardera",
+      "sceneText": "Text för scen {number}",
+      "imageOwn": "Din bild",
+      "imageAi": "AI ritar den",
+      "editText": "Redigera text",
+      "changeImage": "Byt bild",
+      "removeScene": "Ta bort scen {number}",
+      "addScene": "Lägg till en scen",
+      "needsImageAi": "En scen utan bild behöver en AI som kan rita. Anslut en eller välj bilder.",
+      "voice": "Berättarröst",
+      "voiceHint": "Läser upp varje mening",
+      "noVoiceAi": "Ingen tal-AI är ansluten, så videon har inget ljud. Anslut OpenAI eller ElevenLabs för att lägga till en röst.",
+      "unavailable": "Videor kan inte skapas på den här servern än. Ladda upp din egen video.",
+      "render": "Skapa video",
+      "drawsMissing": "AI:n ritar en bild för varje scen som saknar bild.",
+      "dialogTitle": "Skapa en video av det här inlägget",
+      "dialogDescription": "Välj scenerna och skapa sedan videon.",
+      "voiceName": "Röst",
+      "voiceNamed": "Röst: {voice}",
+      "voicePreview": "Lyssna på rösten {voice}",
+      "voiceSaveError": "Rösten kunde inte sparas. Videon använder ändå den valda rösten.",
+      "formatLabel": "Videoformat",
+      "formatVertical": "Stående 9:16",
+      "formatSquare": "Kvadrat 1:1",
+      "formatFeed": "Flöde 4:5",
+      "formatHint": "Stående passar för Reels, TikTok och Stories. Kvadrat och 4:5 ser bäst ut i flödet.",
+      "customize": "Anpassa",
+      "transitions": "Toning mellan scener",
+      "transitionsHint": "Varje scen tonas mjukt över i nästa.",
+      "captions": "Text i videon",
+      "captionsHint": "Visar varje mening i videon. Med berättarröst visas den medan den läses upp.",
+      "voiceProvider": "Vem läser upp videon",
+      "elevenlabsKeyRejected": "ElevenLabs avvisade din API-nyckel.",
+      "elevenlabsLoadError": "Dina ElevenLabs-röster kunde inte laddas.",
+      "elevenlabsReconnect": "Anslut igen",
+      "elevenlabsRetry": "Försök igen",
+      "elevenlabsLanguageOnly": "Röster på {language}",
+      "elevenlabsShowMore": "Visa {count} till",
+      "elevenlabsCost": "ElevenLabs debiterar per uppläst tecken, från din ElevenLabs-plan. Den här videon: ungefär {count} tecken."
+    },
+    "carousel": {
+      "intro": "Ett inlägg att svepa igenom, en idé per bild.",
+      "chose": "AI:n valde <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Anslut en AI som kan skriva för att få förslag på bilder.",
+      "kindsLabel": "Karusellens stil",
+      "writing": "Skriver bilderna…",
+      "slidesTitle": "{count, plural, one {# bild} other {# bilder}} · svep för att se",
+      "headline": "Rubrik för bild {number}",
+      "body": "Rad under rubriken för bild {number}",
+      "imageOwn": "Din bild",
+      "imageAi": "Den här ritar AI:n",
+      "editText": "Redigera text",
+      "changeImage": "Byt bild",
+      "removeSlide": "Ta bort bild {number}",
+      "addSlide": "Lägg till en bild",
+      "gap": "Bild {number} saknar fortfarande {name}.",
+      "fillGap": "Fyll i",
+      "skipped": "Skickas inte till {names}: de tar inte flera bilder.",
+      "range": "Dina sidor tar {min} till {max} bilder.",
+      "create": "Skapa bilderna",
+      "needsImageAi": "Bilder utan motiv kräver en AI som kan rita. Anslut en eller välj egna bilder.",
+      "drawsMissing": "{count, plural, one {# bild saknar motiv. AI:n ritar den, vilket kostar pengar.} other {# bilder saknar motiv. AI:n ritar dem, vilket kostar pengar.}}",
+      "rewriteTitle": "Skriva bilderna igen?",
+      "rewriteBody": "Du har ändrat några bilder själv. En annan stil skriver dem igen och ersätter dina texter.",
+      "rewriteKeep": "Behåll mina bilder",
+      "rewriteConfirm": "Skriv igen",
+      "writeSlides": "Skriv bilderna",
+      "kinds": {
+        "sales": "Sälja",
+        "salesHint": "Problem, lösning, uppmaning att köpa",
+        "educational": "Dela tips",
+        "educationalHint": "Ett tips per bild",
+        "story": "Berätta en historia",
+        "storyHint": "Inledning, höjdpunkt, slut",
+        "fromPhotos": "Från dina foton",
+        "fromPhotosHint": "Riktiga foton med text"
+      },
+      "drawByAi": "Låt AI:n rita den här",
+      "videoOnly": "{names} tar bara en video.",
+      "textChanged": "Inlägget har ändrats. Skriva bilderna igen?"
+    },
+    "plan": {
+      "entry": "Innehållsplan",
+      "title": "Inläggsplan",
+      "intro": "AI planerar dina nästa inlägg dag för dag, blandar typerna av inlägg och räknar med rea-dagarna.",
+      "range": {
+        "week": "1 vecka",
+        "month": "1 månad"
+      },
+      "perWeek": "{count, plural, one {# inlägg per vecka} other {# inlägg per vecka}}",
+      "perWeekLabel": "Inlägg per vecka",
+      "daysLabel": "Planens längd",
+      "create": "Skapa plan",
+      "creating": "AI planerar dina inlägg. Det kan ta en eller två minuter.",
+      "summary": "{count, plural, one {# inlägg} other {# inlägg}} från {from} till {to}.",
+      "week": {
+        "this": "Den här veckan",
+        "next": "Nästa vecka",
+        "of": "Vecka från {date}"
+      },
+      "format": {
+        "image": "En bild",
+        "carousel": "Flera bilder",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Ändra",
+      "changeTitle": "Ändra det här inlägget",
+      "anotherIdea": "Annan idé",
+      "anotherIdeaHint": "AI föreslår en annan idé för samma dag.",
+      "skip": "Hoppa över det här inlägget",
+      "skipHint": "Lämna det utanför planen. Du kan ta tillbaka det.",
+      "restore": "Ta tillbaka",
+      "writing": "Skriver",
+      "failed": "Kunde inte skrivas. Ändra det för att försöka igen.",
+      "openDraft": "Öppna utkast",
+      "needsInputStrip": "{count, plural, one {# inlägg behöver en uppgift från dig.} other {# inlägg behöver en uppgift från dig.}} AI lämnar [...] där den saknas.",
+      "more": "{count, plural, one {# inlägg till} other {# inlägg till}}",
+      "seeAll": "Visa alla",
+      "showLess": "Visa färre",
+      "writeDrafts": "{count, plural, one {Skapa # utkast} other {Skapa # utkast}}",
+      "writeNote": "AI skriver texten och lägger inläggen som utkast i kalendern. Du väljer fortfarande bilder, videor och publiceringsknappen för varje inlägg.",
+      "progress": "Skrivna {done} / {total}",
+      "stalledTitle": "Skrivandet stoppade.",
+      "stalledBody": "Just nu skrivs inget. Starta om för att fortsätta där det stannade.",
+      "startAgain": "Starta om",
+      "done": "{count, plural, one {# utkast skrivet.} other {# utkast skrivna.}}",
+      "seeCalendar": "Se i kalendern",
+      "newPlan": "Planera igen",
+      "thinTitle": "AI behöver först veta vad du säljer.",
+      "thinAction": "Berätta för AI om din sida",
+      "emptyHint": "Välj hur länge och hur ofta, så planerar AI dina inlägg.",
+      "errors": {
+        "planDraftsInProgress": "En annan plan i den här arbetsytan skrivs redan. Vänta tills den är klar.",
+        "planItemNotEditable": "Det här inlägget skrivs eller är redan skrivet.",
+        "planNothingToDraft": "Inget inlägg i den här planen väntar på ett utkast.",
+        "planNoFreeSlot": "Ingen publiceringstid är ledig under perioden. Ange dina tider först.",
+        "planStartInPast": "Den startdagen har redan passerat. Välj idag eller en senare dag.",
+        "planStartInvalid": "Den startdagen finns inte eller ligger mer än ett år fram. Välj en annan dag."
+      },
+      "reason": {
+        "stopped": "Skrivandet stoppade innan det här inlägget var klart. Skapa utkasten igen.",
+        "connection": "Din AI-anslutning nekades. Kontrollera den under Integrationer och skapa utkasten igen.",
+        "notConnected": "Ingen AI är ansluten. Anslut en och skapa utkasten igen.",
+        "busy": "AI:n var för upptagen. Skapa utkasten igen om en stund.",
+        "dailyLimit": "Dagens AI-gräns är nådd. Skapa utkasten igen i morgon.",
+        "retry": "Det gick inte att skriva den här gången. Skapa utkasten igen.",
+        "slow": "AI:n tog för lång tid. Skapa utkasten igen."
+      },
+      "dailyLimitNote": "Dagens AI-gräns är nådd. Inläggen som inte är skrivna än ligger kvar i planen: skapa utkasten igen i morgon.",
+      "destinationsLabel": "Inlägg går till",
+      "startDate": "Start",
+      "shortfall": "{planned, plural, one {Bara # inlägg får plats} other {Bara # inlägg får plats}} av de {requested} du bad om. Dina publiceringstider och köade inlägg lämnar för få lediga dagar.",
+      "shortfallAction": "Ställ in publiceringstider"
+    },
+    "occasions": {
+      "title": "Butikens egna datum",
+      "intro": "AI påminner dig och föreslår inlägg före dessa dagar, utöver de inbyggda helgdagarna och reapriserna.",
+      "yearly": "varje år",
+      "onceIn": "bara {year}",
+      "deleted": "Raderat",
+      "deleteTitle": "Radera det här datumet?",
+      "deleteDescription": "AI påminner dig inte längre om {name} och föreslår inga inlägg för det.",
+      "nameLabel": "Datumets namn",
+      "dayLabel": "Dag",
+      "monthLabel": "Månad",
+      "yearLabel": "År",
+      "repeats": "Upprepas varje år",
+      "saveError": "Datumet kunde inte sparas. Kontrollera dagen och försök igen.",
+      "addDate": "Lägg till ett datum",
+      "changeDate": "Ändra detta datum",
+      "limit": "Du kan behålla upp till {max} egna datum. Radera ett för att lägga till ett nytt.",
+      "dayError": "Den dagen finns inte i den månaden. Kontrollera dag och månad."
+    },
+    "aiVideo": {
+      "modeLabel": "Så gör du videon",
+      "assembleTitle": "Sätt ihop från bilder",
+      "assembleHint": "Snabbt, med dina riktiga foton",
+      "aiTitle": "AI filmar en video",
+      "aiHint": "Rörlig scen, kostar pengar",
+      "using": "Använder:",
+      "changeAi": "Byt AI",
+      "promptLabel": "AI planerar att filma den här scenen · du kan redigera den",
+      "promptAria": "Scenbeskrivning",
+      "promptWriting": "Skriver scenbeskrivningen…",
+      "writePrompt": "Skriv scenbeskrivningen",
+      "startTitle": "Börja med det här fotot",
+      "startHint": "Så att videon liknar den riktiga varan",
+      "startNone": "Börja med ett foto (valfritt)",
+      "startNoneHint": "Utan foto filmar AI bara utifrån beskrivningen",
+      "startChange": "Byt",
+      "startChoose": "Välj ett foto",
+      "startRemove": "Ingen startbild",
+      "durationLabel": "Hur länge",
+      "seconds": "{count, plural, one {# sekund} other {# sekunder}}",
+      "frameFollows": "Bildformatet följer din bild.",
+      "costNoteSound": "Med ljud. Varje filmning debiteras ditt Seedance-konto; en längre video kostar mer, och att filma igen debiteras igen.",
+      "costNote": "Varje filmning debiteras ditt Seedance-konto; en längre video kostar mer, och att filma igen debiteras igen.",
+      "create": "Filma video · {duration}",
+      "confirmTitle": "Filma den här videon?",
+      "confirmBody": "Den debiteras ditt eget Seedance-konto. En längre video kostar mer, och att filma igen debiteras igen.",
+      "confirmKeep": "Inte än",
+      "confirmGo": "Ja, filma",
+      "connect": "Anslut Seedance under Integrationer för att filma videor med AI. Videor debiteras ditt eget Seedance-konto. “Sätt ihop från bilder” fungerar även utan.",
+      "connectLink": "Anslut Seedance",
+      "unavailable": "AI-video är inte tillgänglig just nu. “Sätt ihop från bilder” fungerar fortfarande.",
+      "working": "AI filmar…",
+      "workingHint": "Det tar oftast några minuter. Du kan lämna den här skärmen; videon läggs till i inlägget när den är klar.",
+      "cancel": "Avbryt video",
+      "errors": {
+        "aiVideoDailyLimit": "Du har nått dagens gräns för AI-videor. Försök igen i morgon eller sätt ihop en video från bilder. Inget har debiterats.",
+        "aiVideoDisabled": "AI-video är avstängt på den här servern. Inget har debiterats.",
+        "aiVideoNotConnected": "Seedance är inte anslutet. Anslut det under Integrationer. Inget har debiterats.",
+        "integrationUnavailable": "Seedance godkände inte din nyckel. Anslut igen under Integrationer. Om videon redan hade startat, kontrollera ditt Seedance-konto efter en debitering.",
+        "rateLimited": "Seedance är upptaget. Försök igen om en stund. Inget har debiterats.",
+        "resultUnknown": "Vi vet inte om Seedance tog emot begäran. Den kan ha debiterats: kontrollera ditt Seedance-konto innan du försöker igen.",
+        "videoDownloadFailed": "Videon skapades och debiterades men kunde inte sparas. Kontrollera filen i ditt Seedance-konto.",
+        "videoFailed": "Seedance kunde inte skapa den här videon. Den kan ha debiterats: kontrollera ditt Seedance-konto innan du försöker igen.",
+        "videoModelNotOpen": "Den här Seedance-modellen är inte aktiverad på ditt BytePlus-konto. Aktivera den där och försök igen. Inget har debiterats.",
+        "videoAccountOverdue": "Ditt BytePlus-konto har ett förfallet saldo. Fyll på saldot i BytePlus faktureringscenter och försök igen. Inget debiterades.",
+        "videoQuotaExceeded": "Ditt BytePlus-konto har nått användnings- eller provkvoten för den här modellen, eller så väntar för många videor. Kontrollera din kvot i BytePlus-konsolen och försök igen. Inget debiterades.",
+        "videoRealFaceRejected": "Seedance godtar inte ett foto på en verklig person. Välj ett annat startfoto eller ta bort det och försök igen.",
+        "videoContentRejected": "Seedance avvisade begäran eftersom beskrivningen, fotot eller resultatet kan innehålla känsligt eller upphovsrättsskyddat innehåll. Ändra dem och försök igen.",
+        "videoOptionUnsupported": "Den anslutna modellen gör inte den här längden eller det här bildformatet. Välj något annat. Inget har debiterats.",
+        "videoRejected": "Seedance avvisade begäran, till exempel på grund av ett startfoto med en riktig persons ansikte. Byt foto eller beskrivning och försök igen. Inget har debiterats.",
+        "videoStartImageMissing": "Startbilden togs bort från ditt bibliotek. Välj en annan. Inget har debiterats.",
+        "videoStartImageInvalid": "Startfotot uppfyller inte Seedances krav: 300 till 6000 pixlar per sida, ett förhållande mellan bredd och höjd på 0,4 till 2,5, under 30 MB och en JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- eller HEIF-fil. Välj ett annat foto. Inget debiterades.",
+        "videoReferenceImageInvalid": "En referensbild uppfyller inte Seedances krav: 300 till 6000 pixlar per sida, ett förhållande mellan bredd och höjd på 0,4 till 2,5, under 30 MB och en JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- eller HEIF-fil. Byt ut den och försök igen. Inget debiterades.",
+        "videoReferenceImageMissing": "En referensbild har tagits bort från ditt bibliotek. Välj en annan. Inget debiterades.",
+        "videoTimeout": "Seedance tog för lång tid och begäran stoppades. Den kan ha debiterats: kontrollera ditt Seedance-konto innan du försöker igen.",
+        "workerUnavailable": "Tjänsten som skapar videor stannade innan den blev klar. Om videon redan hade skickats till Seedance kan den ha debiterats: kontrollera ditt Seedance-konto innan du försöker igen.",
+        "unknown": "Något gick fel. Om videon redan hade skickats till Seedance kan den ha debiterats: kontrollera ditt Seedance-konto innan du försöker igen."
+      },
+      "cancelTitle": "Sluta göra videon?",
+      "cancelBody": "Din videoleverantör kan fortfarande debitera för den här.",
+      "cancelKeep": "Fortsätt",
+      "cancelGo": "Stoppa",
+      "unavailableModel": "Den anslutna Seedance-modellen stöds inte. Kontrollera den under Integrationer.",
+      "ratioLabel": "Videoformat",
+      "resolutionLabel": "Kvalitet",
+      "watermarkLabel": "Lägg till vattenstämpeln “AI Generated”",
+      "frameModeLabel": "Skapa videon från",
+      "modeStart": "Ett startfoto",
+      "modeReference": "Referensbilder",
+      "referenceHint": "Videon följer dessa bilder. Inga foton som visar en verklig persons ansikte: Seedance avvisar dem.",
+      "referenceAdd": "Lägg till en bild",
+      "referenceRemove": "Ta bort den här bilden",
+      "referenceCount": "{count} av {max} bilder",
+      "errorDetailLabel": "Leverantören säger:",
+      "off": "AI-video är avstängt på den här servern. “Sätt ihop från bilder” fungerar fortfarande.",
+      "resolutionHint": "Högre kvalitet kostar mer hos Seedance."
+    },
+    "series": {
+      "entry": "Återkommande AI-inlägg",
+      "title": "Återkommande AI-inlägg",
+      "intro": "När det är dags skriver AI ett nytt inlägg med en bild. Du godkänner det och sedan publiceras det.",
+      "publishTo": "Publicera på",
+      "topicLabel": "Vad ska det handla om",
+      "topicPlaceholder": "Till exempel: tips för att brygga kaffe hemma",
+      "topicIdeas": {
+        "product": "Presentera en produkt",
+        "questions": "Svara på en vanlig kundfråga",
+        "behindScenes": "Bakom kulisserna"
+      },
+      "whenLabel": "När",
+      "kind": {
+        "daily": "Varje dag",
+        "weekdays": "Veckodagar",
+        "dates": "Specifika datum"
+      },
+      "weekdaysLabel": "Veckodagar",
+      "timeLabel": "Kl.",
+      "timeNote": "I tidszonen {timezone}.",
+      "datesPick": "Välj datum",
+      "datesCount": "{count} av {max} datum valda",
+      "datesRemove": "Ta bort {date}",
+      "imageTitle": "Bild till varje inlägg",
+      "imageNote": "Ett produktfoto om det finns, annars ritar AI en.",
+      "leadNote": "AI skriver klart 1 dag före publiceringstiden och meddelar dig. Har du inte godkänt det till dess publiceras inte inlägget.",
+      "cost": "Ungefär {count} AI-skrivanrop och upp till {count} AI-ritade bilder per månad, debiteras ditt AI-konto.",
+      "costTotal": "Ungefär {count} AI-skrivanrop och upp till {count} AI-ritade bilder totalt, debiteras ditt AI-konto.",
+      "noAi": "Anslut en AI som skriver text för att aktivera ett schema.",
+      "turnOn": "Aktivera det här schemat",
+      "reason": {
+        "destination": "Välj minst en sida att publicera på.",
+        "topic": "Ange vad det ska handla om.",
+        "weekdays": "Välj minst en dag.",
+        "dates": "Välj minst ett datum.",
+        "time": "Välj en tid."
+      },
+      "created": "Schemat är aktivt. Det första inlägget är för {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Du har redan högsta tillåtna antal scheman. Avsluta ett först.",
+        "aiSeriesEnded": "Det här schemat har avslutats."
+      },
+      "list": {
+        "title": "Dina scheman",
+        "state": {
+          "active": "Pågår",
+          "paused": "Pausat",
+          "ended": "Avslutat"
+        },
+        "next": "Nästa inlägg: {date}",
+        "daily": "Varje dag kl. {time}",
+        "weekdays": "{days} kl. {time}",
+        "dates": "{count, plural, one {# datum} other {# datum}} kl. {time}",
+        "pause": "Pausa",
+        "resume": "Återuppta",
+        "edit": "Redigera",
+        "end": "Avsluta",
+        "endTitle": "Avsluta det här schemat?",
+        "endDescription": "Schemat stoppas för gott och kan inte öppnas igen. Inlägg som redan väntar på ditt godkännande behålls.",
+        "endConfirm": "Avsluta schema"
+      },
+      "editTitle": "Redigera schema: {topic}",
+      "saveChanges": "Spara ändringar",
+      "cancelEdit": "Avbryt",
+      "saved": "Schemat har sparats. Ändringarna gäller från nästa inlägg."
+    },
+    "approval": {
+      "title": "Väntar på ditt godkännande",
+      "intro": "AI har skrivit {count}{more, select, yes {+} other {}} {count, plural, one {inlägg} other {inlägg}} i förväg. Ett inlägg publiceras först efter att du godkänt det.",
+      "banner": "{count}{more, select, yes {+} other {}} AI-skrivna {count, plural, one {inlägg väntar} other {inlägg väntar}} på ditt godkännande",
+      "bannerAction": "Visa",
+      "publishAt": "Publiceras {date} · {time}",
+      "hoursLeft": "{count, plural, one {# timme} other {# timmar}} kvar",
+      "pastTime": "Tiden har gått · {date} {time}",
+      "notApproved": "Det här inlägget publicerades inte eftersom det inte godkändes.",
+      "aiPicture": "AI-ritad bild",
+      "needsMedia": "Behöver en bild",
+      "viewEdit": "Visa och redigera",
+      "discard": "Kassera det här inlägget",
+      "discardShort": "Kassera",
+      "discardTitle": "Kassera det här inlägget?",
+      "discardDescription": "Det här inlägget publiceras inte kl. {time}. Innehållet ligger kvar i Utkast.",
+      "approve": "Godkänn",
+      "approveAnyway": "Godkänn ändå",
+      "pickTime": "Välj en annan tid",
+      "pickTimeTitle": "Välj en annan tid",
+      "pickTimeConfirm": "Godkänn vid den här tiden",
+      "facts": {
+        "price": "{name} har ändrats sedan inlägget skrevs ({oldPrice} → {newPrice}). Kontrollera texten och godkänn sedan igen.",
+        "name": "Produktnamnet har ändrats sedan inlägget skrevs ({oldName} → {newName}). Kontrollera texten och godkänn sedan igen.",
+        "gone": "{name} finns inte kvar i butiken. Kontrollera inlägget och godkänn sedan igen."
+      },
+      "approveAll": "Godkänn {count} {count, plural, one {inlägg} other {inlägg}} som fortfarande är i tid",
+      "approveAllNote": "Du ser listan och tiderna innan du bekräftar.",
+      "allTitle": "Godkänn {count, plural, one {# inlägg} other {# inlägg}}?",
+      "allDescription": "Varje inlägg publiceras vid den visade tiden.",
+      "allConfirm": "Godkänn",
+      "allResultTitle": "{ok} av {total} godkända",
+      "allDone": "Klart",
+      "result": {
+        "approved": "Godkänt",
+        "approvalSlotPassed": "Tiden har gått",
+        "factsChanged": "Produkten har ändrats: öppna för att kontrollera",
+        "socialPostChangedMeanwhile": "Redigerat under tiden: öppna för att kontrollera",
+        "alreadyDecided": "Redan avgjort",
+        "other": "Kunde inte godkännas",
+        "notSent": "Inte skickat: försök igen"
+      },
+      "errors": {
+        "slotPassed": "Den planerade tiden har gått. Välj en annan tid.",
+        "changed": "Det här inlägget ändrades medan du läste. Läs det igen och godkänn sedan.",
+        "alreadyDecided": "Någon har redan avgjort det här inlägget."
+      },
+      "loadMore": "Visa mer",
+      "composerNote": {
+        "pending": "AI skrev det här inlägget. Det publiceras kl. {time} när du godkänner det.",
+        "expired": "Den planerade tiden har gått. Välj en ny tid och godkänn sedan.",
+        "rejected": "Du kasserade det här inlägget. Välj en tid och godkänn det för att publicera det."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} inte godkända i tid",
+      "approveAllShown": "Godkänn de {count} visade {count, plural, one {inlägg} other {inlägg}} som fortfarande är i tid",
+      "leftOutNoPicture": "{count, plural, one {# inlägg saknar bild och ingår inte.} other {# inlägg saknar bild och ingår inte.}}",
+      "leftOutNotLoaded": "Bara de visade inläggen ingår. Visa mer för att ta med resten.",
+      "emptyHint": "Inga inlägg väntar på godkännande ännu. Inlägg visas här när dina återkommande AI-inlägg har ett klart."
+    },
+    "language": {
+      "label": "Inläggets språk",
+      "byPage": "Sidans språk",
+      "byPageNamed": "Sidans språk ({name})",
+      "other": "Annat…",
+      "search": "Sök efter språk",
+      "noMatch": "Inget språk hittades",
+      "hint": "AI skriver inlägget, bilderna och videon på detta språk."
     }
   }
 }

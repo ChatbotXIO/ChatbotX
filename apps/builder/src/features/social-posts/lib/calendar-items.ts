@@ -1,9 +1,13 @@
-import type { SocialProvider } from "@chatbotx.io/database/partials"
+import type {
+  SocialPostApprovalState,
+  SocialProvider,
+} from "@chatbotx.io/database/partials"
 import {
   zonedDayKey,
   zonedDayTimeToInstant,
   zonedTimeOfDay,
 } from "@/components/calendar/calendar-grid"
+import { isWaitingForApproval } from "./approval"
 import type { ComposerPost } from "./composer-state"
 
 type PostTarget = ComposerPost["targets"][number]
@@ -11,6 +15,8 @@ type CalendarTargetStatus = PostTarget["status"]
 
 /** What a chip stands for: a destination's slot in time, or a draft that has none yet. */
 export type CalendarItem = {
+  /** An AI series post's approval state; absent or `null` for any other post. */
+  approvalState?: SocialPostApprovalState | null
   destinationName: string
   /** When it is, or was, published. `null` for an undated draft. */
   at: Date | null
@@ -77,8 +83,11 @@ const toDraftItem = (post: ComposerPost): CalendarItem | null => {
   return {
     destinationName: post.targets.map((t) => t.destination.name).join(", "),
     at,
+    approvalState: post.approvalState,
     canUnschedule: false,
-    isMovable: at === null,
+    // A post waiting for a person is never dragged: a drop would schedule it,
+    // which only the approve procedure may do.
+    isMovable: at === null && !isWaitingForApproval(post.approvalState),
     permalink: null,
     postId: post.id,
     provider: first.provider,

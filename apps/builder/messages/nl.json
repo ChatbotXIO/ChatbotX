@@ -4655,7 +4655,13 @@
     "title": "Workspacetoken"
   },
   "dialog": {
-    "deleteConfirmation": "Weet je het absoluut zeker?\nDeze actie kan niet ongedaan worden gemaakt.\nHiermee wordt je {feature} permanent van onze servers verwijderd."
+    "deleteConfirmation": "Weet je het absoluut zeker?\nDeze actie kan niet ongedaan worden gemaakt.\nHiermee wordt je {feature} permanent van onze servers verwijderd.",
+    "leaveGuard": {
+      "title": "Pagina verlaten?",
+      "body": "De wijzigingen die je zojuist hebt gemaakt zijn niet opgeslagen.",
+      "stay": "Blijven",
+      "leave": "Pagina verlaten"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -13976,7 +13982,11 @@
       "hideComments": "Alle reacties verbergen",
       "hidePhoneComments": "Reacties met telefoonnummer verbergen",
       "skipComments": "Reacties overslaan (als gelezen markeren)",
-      "unavailable": "Dit kanaal ondersteunt reactie-instellingen per bericht nog niet."
+      "unavailable": "Dit kanaal ondersteunt reactie-instellingen per bericht nog niet.",
+      "label": "Instellingen",
+      "connected": "Verbonden pagina's",
+      "feeds": "Bronnen voor automatisch posten (RSS)",
+      "aiInUse": "AI in gebruik"
     },
     "sync": {
       "refresh": "Berichten vernieuwen",
@@ -14044,10 +14054,8 @@
     },
     "tabs": {
       "posts": "Berichten",
-      "calendar": "Agenda",
-      "connect": "Verbinden",
-      "feeds": "Feeds",
-      "analytics": "Analyses"
+      "calendar": "Kalender",
+      "analytics": "Prestaties"
     },
     "calendar": {
       "views": {
@@ -14084,7 +14092,8 @@
       "scheduleLabel": "Plannen voor",
       "pickTime": "Kies een datum en tijd",
       "status": {
-        "draft": "Concept"
+        "draft": "Concept",
+        "awaitingApproval": "Wacht op je goedkeuring"
       },
       "errors": {
         "past": "Kies een tijd die minstens 15 minuten na nu ligt.",
@@ -14467,12 +14476,18 @@
     },
     "show": {
       "label": "Toon",
-      "channels": "Op kanalen"
+      "channels": "Berichtenlijst",
+      "awaiting": "Wacht op goedkeuring"
     },
     "composed": {
       "deleted": "Bericht verwijderd.",
       "deleteTitle": "Dit bericht verwijderen?",
-      "deleteDescription": "Een concept wordt definitief verwijderd. Een gepland bericht wordt geannuleerd en niet gepubliceerd."
+      "deleteDescription": "Een concept wordt definitief verwijderd. Een gepland bericht wordt geannuleerd en niet gepubliceerd.",
+      "primary": {
+        "continue": "Verder",
+        "approve": "Goedkeuren",
+        "viewError": "Fout bekijken"
+      }
     },
     "analytics": {
       "title": "Berichtanalyses",
@@ -14526,7 +14541,7 @@
         "description": "{metric} erbij per kanaal of pagina",
         "by": {
           "channel": "Kanalen",
-          "inbox": "Pagina's en accounts"
+          "inbox": "Pagina’s"
         },
         "empty": "Geen gegevens voor deze filters"
       },
@@ -14555,13 +14570,14 @@
         "cellEmpty": "{when}: geen berichten",
         "legendLow": "Lager",
         "legendHigh": "Hoger",
-        "legendTop": "Beste tijdsloten",
-        "scoreHint": "Een score van 1,0 is een gemiddeld bericht van dezelfde pagina.",
+        "legendTop": "Beste tijdvakken ({min}+ berichten)",
+        "scoreHint": "De kleur toont de score van elk tijdvak, ook van een tijdvak met één bericht, dus de donkerste cel kan een tijdvak zijn met te weinig gegevens om te rangschikken. Een score van 1,0 is een typisch bericht van dezelfde pagina. De beste tijdvakken worden alleen gerangschikt uit tijdvakken met minstens {min} berichten.",
         "topHeading": "Sterkste tijdsloten",
         "slotDetail": "Score {score} · {posts, plural, one {# bericht} other {# berichten}}",
         "insufficientTitle": "Nog niet genoeg gegevens",
         "insufficientHint": "Voor de beste tijden zijn minstens {min} berichten nodig die 90 tot 3 dagen geleden zijn gepubliceerd. Gevonden: {count}.",
-        "capped": "Er is alleen een steekproef van de meest recente berichten gebruikt."
+        "capped": "Er is alleen een steekproef van de meest recente berichten gebruikt.",
+        "topReason": "Gerangschikt op mediaanscore onder tijdvakken met minstens {min} berichten. Het eerste tijdvak is gebaseerd op {posts} berichten."
       },
       "coverage": {
         "noneTitle": "Nog geen geschiedenis",
@@ -14614,6 +14630,29 @@
         "rateLimited": "Het kanaal vroeg om te vertragen. Probeer het over een paar minuten opnieuw.",
         "failed": "De export is mislukt. Probeer het opnieuw."
       }
+    },
+    "header": {
+      "plan": "Plannen",
+      "create": "Bericht maken",
+      "blocked": "Het abonnement of de proefperiode van deze werkruimte is verlopen, dus er kunnen geen berichten worden gemaakt."
+    },
+    "create": {
+      "label": "Hoe je het bericht maakt",
+      "quick": "Snel met AI",
+      "write": "Zelf schrijven"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# bericht heeft aandacht nodig} other {# berichten hebben aandacht nodig}}",
+      "view": "Bekijken"
+    },
+    "moreActions": "Meer acties",
+    "start": {
+      "noPageTitle": "Verbind een pagina om te beginnen met posten",
+      "noPageAction": "Pagina verbinden",
+      "noPostsTitle": "Nog geen berichten"
+    },
+    "edit": {
+      "title": "Bericht bewerken"
     }
   },
   "socialAccounts": {
@@ -14664,6 +14703,7 @@
     "draftSaved": "Concept opgeslagen",
     "noTargets": "Kies minstens één bestemming om te beginnen.",
     "preview": "Voorbeeld",
+    "previewPage": "Pagina om te bekijken",
     "previewError": "Het voorbeeld kon niet worden bijgewerkt.",
     "issueCount": "Problemen om op te lossen: {count}",
     "saveDraft": "Concept opslaan",
@@ -14714,6 +14754,7 @@
       "mediaTooLong": "Een video is te lang.",
       "mediaTooMany": "Te veel bestanden.",
       "mediaTooShort": "Een video is te kort.",
+      "mediaResolutionTooLow": "Het beeld van een video is kleiner dan het netwerk toestaat.",
       "optionsInvalid": "De instellingen zijn ongeldig.",
       "textRequired": "Tekst is vereist.",
       "textTooLong": "De tekst is te lang.",
@@ -14722,7 +14763,9 @@
       "tooManyParts": "Er zijn meer onderdelen dan het netwerk toestaat.",
       "partTextRequired": "Dit onderdeel heeft tekst nodig.",
       "partTextTooLong": "Dit onderdeel is langer dan het netwerk toestaat.",
-      "tooManyLinks": "Deze tekst bevat meer links dan Threads toestaat (maximaal 5)."
+      "tooManyLinks": "Deze tekst bevat meer links dan Threads toestaat (maximaal 5).",
+      "mediaProcessingFailed": "Een bestand kon niet worden geoptimaliseerd. Vervang het door een ander bestand.",
+      "coverImageInvalid": "De omslagafbeelding kan niet worden gebruikt. Kies een andere afbeelding (Instagram vereist een JPEG van maximaal 8 MB)."
     },
     "publishStarted": "Publicatie gestart",
     "publishRefused": "Het bericht kan niet zo worden gepubliceerd. Los de getoonde problemen op.",
@@ -14811,21 +14854,6 @@
     "partsRemaining": "{count, plural, one {Er kan nog # onderdeel worden toegevoegd} other {Er kunnen nog # onderdelen worden toegevoegd}}",
     "firstCommentTitle": "Eerste reactie",
     "firstCommentPlaceholder": "Wordt direct na het bericht als reactie geplaatst",
-    "aiAssist": "Schrijven met AI",
-    "aiPrivacy": "De tekst die je opgeeft wordt verstuurd naar de AI-provider die je hieronder kiest. Er wordt niets opgeslagen of gepubliceerd totdat je het invoegt.",
-    "aiIntegration": "AI-integratie",
-    "aiNoIntegration": "Er is nog geen AI-integratie gekoppeld.",
-    "aiConnectIntegration": "Een AI-integratie koppelen",
-    "aiMode": "Wat moet de AI doen?",
-    "aiModes": {
-      "write": "Een nieuw bericht schrijven",
-      "rewrite": "Herschrijven",
-      "shorten": "Inkorten",
-      "expand": "Uitbreiden",
-      "tone": "Toon aanpassen",
-      "fit": "Aanpassen aan de limiet van de bestemming",
-      "hashtags": "Hashtags voorstellen"
-    },
     "aiTone": "Toon",
     "aiTones": {
       "friendly": "Vriendelijk",
@@ -14836,38 +14864,17 @@
       "persuasive": "Overtuigend",
       "inspiring": "Inspirerend"
     },
-    "aiBrief": "Waar gaat het bericht over?",
-    "aiBriefPlaceholder": "Bijvoorbeeld: onze weekendactie aankondigen, 20% korting",
-    "aiUsesPostText": "Gebruikt de berichttekst hierboven.",
-    "aiNeedsPostText": "Schrijf eerst de berichttekst.",
-    "aiFitNeedsDestination": "Kies eerst een bestemming.",
-    "aiGenerate": "Genereren",
-    "aiGenerating": "Bezig met schrijven…",
-    "aiSuggestion": "Suggestie",
-    "aiCutToLimit": "Afgekapt op de limiet van {limit, plural, one {# teken} other {# tekens}}.",
-    "aiInsert": "Aan het einde invoegen",
-    "aiReplace": "Berichttekst vervangen",
-    "aiHashtags": "Hashtags",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Oproep tot actie",
-    "aiCallToActionText": "Tekst van de oproep tot actie (optioneel)",
-    "aiCallToActionPlaceholder": "Bijvoorbeeld: Reserveer vandaag nog je tafel",
-    "aiVariants": "Opties",
-    "aiPerNetwork": "Per kanaal schrijven",
-    "aiPerNetworkHint": "Eén versie in de stijl van elk netwerk.",
-    "aiOption": "Optie {number}",
-    "aiApplyTo": "Toepassen op {network}",
-    "aiApplyToEach": "Toepassen op elk kanaal",
-    "aiHashtagPick": "Klik op een hashtag om die aan het bericht toe te voegen.",
     "aiErrors": {
-      "modelNotChosen": "Kies een AI-integratie en een model om met AI te schrijven.",
       "needsReconfiguration": "De gekozen AI-integratie ontbreekt, is uitgeschakeld of is ongeldig.",
       "rateLimited": "Te veel AI-verzoeken. Probeer het zo opnieuw.",
       "timeout": "Het AI-model reageerde niet op tijd. Probeer het opnieuw.",
       "provider": "De AI-provider kon de tekst niet schrijven. Probeer het opnieuw.",
       "inProgress": "Er loopt al een AI-verzoek.",
       "blocked": "Het abonnement of de proefperiode van deze werkruimte is verlopen.",
-      "generic": "De tekst kon niet worden geschreven. Probeer het opnieuw."
+      "generic": "De tekst kon niet worden geschreven. Probeer het opnieuw.",
+      "notConnected": "Verbind een AI-integratie in Instellingen om met AI te schrijven.",
+      "dailyLimit": "De AI-limiet van vandaag is op. Probeer het morgen opnieuw."
     },
     "snippets": "Tekstblokken",
     "snippetsKinds": {
@@ -14953,6 +14960,32 @@
       "excluded": "Overgeslagen",
       "missed": "Gemist",
       "skipped": "Niet aangemaakt"
+    },
+    "videoCover": {
+      "title": "Omslag",
+      "frame": "Voorbeeld van het omslag",
+      "position": "Kies het omslagbeeld",
+      "at": "Op {seconds} s",
+      "usedBy": "{used} gebruiken dit omslag.",
+      "usedAndIgnored": "{used} gebruiken dit omslag; {ignored} kiezen zelf.",
+      "modeFrame": "Kies een beeld uit de video",
+      "modeImage": "Upload een omslag",
+      "chooseImage": "Kies afbeelding",
+      "changeImage": "Wijzig afbeelding",
+      "removeImage": "Verwijder afbeelding",
+      "imageAlt": "Voorbeeld van de omslagafbeelding",
+      "imageUsedBy": "{used} gebruiken deze afbeelding.",
+      "frameUsedBy": "{used} gebruiken het gekozen beeld uit de video.",
+      "othersPickOwn": "{ignored} kiezen hun eigen omslag.",
+      "imageHint": "Instagram vereist een JPEG van maximaal 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Video optimaliseren…} other {Afbeelding optimaliseren…}}",
+      "failed": "{kind, select, video {Deze video kan niet worden gelezen} other {Deze afbeelding kan niet worden gelezen}}",
+      "retry": "Opnieuw proberen",
+      "uploadAnother": "{kind, select, video {Andere video uploaden} other {Andere afbeelding uploaden}}",
+      "publishWait": "{kind, select, video {Wacht tot de video is geoptimaliseerd} other {Wacht tot de afbeelding is geoptimaliseerd}}",
+      "scheduleHint": "{kind, select, video {Het bericht wordt geplaatst zodra de video is geoptimaliseerd} other {Het bericht wordt geplaatst zodra de afbeelding is geoptimaliseerd}}"
     }
   },
   "postCommentVariables": {
@@ -15898,6 +15931,776 @@
     "notes": {
       "some": "{channel}: alleen {styles}",
       "none": "{channel} toont de symbolen zoals getypt"
+    }
+  },
+  "forbidden": {
+    "title": "Je hebt beheerdersrechten nodig",
+    "description": "Dit onderdeel is alleen voor beheerders van de workspace. Vraag een beheerder om je toegang te geven of de wijziging te doen."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Laat je video’s hardop voorlezen met natuurlijke stemmen van je eigen ElevenLabs-account. ElevenLabs rekent elk voorgelezen teken af op je account.",
+      "label": "Voice-over (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Stemstijl",
+      "modelHint": "Beide lezen Vietnamees. “Natuurlijker” gebruikt ongeveer twee keer zoveel tegoed per teken.",
+      "models": {
+        "eleven_flash_v2_5": "Snel, voordelig",
+        "eleven_v3": "Natuurlijker"
+      },
+      "save": "Opslaan",
+      "saved": "Instellingen opgeslagen"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Maak korte video's met AI vanuit je eigen Seedance-account. Elke video wordt op dat account in rekening gebracht.",
+      "label": "AI-video (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Standaardresolutie",
+      "resolutionHint": "Wordt gebruikt voor nieuwe AI-video’s, tenzij een video een andere vraagt. Een hogere resolutie kost meer en niet elk model maakt elke resolutie.",
+      "watermarkLabel": "Watermerk “AI Generated” standaard toevoegen",
+      "save": "Opslaan",
+      "saved": "Instellingen opgeslagen"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Ideeën voorstellen",
+    "suggestingIdeas": "Ideeën voorstellen…",
+    "stepOf": "Stap {step} / {total}",
+    "aiInUse": {
+      "title": "AI in gebruik",
+      "intro": "Het systeem koos uit de AI's die je hebt gekoppeld. Je kunt het altijd wijzigen; deze keuze geldt ook voor aanroepen via de API.",
+      "change": "Wijzigen",
+      "connect": "Koppelen",
+      "done": "Klaar",
+      "notConnected": "Niet gekoppeld",
+      "connectMore": "Meer AI koppelen",
+      "onlyConnected": "Alleen de AI's die je hebt gekoppeld worden getoond.",
+      "adminOnly": "Alleen een beheerder van de workspace kan wijzigen welke AI wordt gebruikt.",
+      "tasks": {
+        "write": "Berichten schrijven",
+        "image": "Afbeeldingen tekenen",
+        "voice": "Voice-over in video's",
+        "video": "Video opnemen"
+      },
+      "needs": {
+        "write": "heeft een gekoppelde AI nodig",
+        "image": "heeft OpenAI, Gemini of Muse nodig",
+        "voice": "heeft OpenAI of ElevenLabs nodig",
+        "video": "heeft Seedance nodig"
+      },
+      "pick": "Kies de AI: {task}",
+      "voiceName": "stem {voice}",
+      "line": "In gebruik: {name}",
+      "changeAi": "AI wijzigen",
+      "replaced": "De AI die je koos is niet meer beschikbaar. In plaats daarvan wordt {name} gebruikt.",
+      "saveError": "De AI kon niet worden gewijzigd. Probeer het opnieuw."
+    },
+    "prompt": {
+      "boxLabel": "Wat wil je posten?",
+      "placeholder": "Wat wil je posten? Bijvoorbeeld: een nieuw product, een aanbieding, een handige tip",
+      "create": "Bericht maken",
+      "preparing": "Je bericht wordt voorbereid…",
+      "selectOne": "Selecteer minstens één pagina",
+      "noAi": "Koppel een AI om een bericht te maken uit één zin",
+      "connectAi": "AI koppelen",
+      "writeMyself": "Zelf een bericht schrijven",
+      "noDestination": "Je hebt nog geen pagina gekoppeld om op te posten",
+      "connectPage": "Pagina koppelen",
+      "needsTopic": "Er is te weinig over deze pagina bekend om AI een onderwerp te laten kiezen. Typ wat je wilt posten."
+    },
+    "draft": {
+      "bannerTitle": "De AI schreef dit op basis van je zin",
+      "bannerNoSentence": "De AI koos een idee van je pagina",
+      "rewrite": "Herschrijven",
+      "rewriting": "Herschrijven…",
+      "rewritten": "Nieuwe versie geschreven",
+      "rewriteConfirmTitle": "Je wijzigingen vervangen?",
+      "rewriteConfirmBody": "Je hebt de tekst bewerkt. Herschrijven vervangt die door een nieuwe versie. Je kunt het meteen ongedaan maken.",
+      "mediaPreparing": "De afbeelding wordt voorbereid…",
+      "mediaDrawnByAi": "Getekend door AI",
+      "mediaDrawAnother": "Andere afbeelding tekenen",
+      "mediaUseMine": "Mijn foto gebruiken",
+      "mediaChoose": "Afbeelding kiezen",
+      "mediaFailed": "Het bericht is geschreven. De afbeelding kon niet worden gemaakt.",
+      "mediaRequiredFor": "Zonder afbeelding niet te publiceren: {names}.",
+      "missingList": "In te vullen gegevens",
+      "missingChip": "Tik om [{name}] in te vullen",
+      "missingFooter": "{count, plural, one {Nog # plek om in te vullen} other {Nog # plekken om in te vullen}}: {names}",
+      "fill": "Invullen",
+      "fillTitle": "{name} invullen",
+      "fillApply": "Toepassen",
+      "postingTime": "Publicatietijd",
+      "pickOwnTime": "Zelf kiezen",
+      "scheduleAt": "Plannen voor {time}",
+      "scheduleMissingTitle": "Er ontbreken nog gegevens",
+      "scheduleMissingBody": "Nog in te vullen: {names}. Toch plannen?",
+      "scheduleAnyway": "Toch plannen"
+    },
+    "inline": {
+      "shorten": "Inkorten voor {name}",
+      "useProductImage": "Productafbeelding gebruiken",
+      "shortened": "Tekst ingekort voor {name}",
+      "outdated": "De tekst veranderde terwijl de AI bezig was, dus er is niets vervangen.",
+      "productImageAdded": "Productafbeelding toegevoegd",
+      "firstCommentAdded": "Eerste reactie toegevoegd",
+      "useFirstComment": "Voorgestelde reactie gebruiken: {text}",
+      "suggestFirstComment": "Eerste reactie voorstellen",
+      "createImage": "Afbeelding maken voor dit bericht",
+      "createVideo": "Video maken van dit bericht"
+    },
+    "review": {
+      "remaining": "{count, plural, one {Nog # ding te doen voor het plaatsen} other {Nog # dingen te doen voor het plaatsen}}"
+    },
+    "errors": {
+      "cannotWrite": "Het bericht kon niet worden geschreven. Probeer het opnieuw.",
+      "brokenAi": "De AI weigerde het verzoek: de sleutel is ongeldig of het account heeft geen tegoed meer of zijn bestedingslimiet bereikt. Controleer het bij Integraties.",
+      "reconnectAi": "Integraties openen"
+    },
+    "pageProfile": {
+      "entry": "Wat de AI van je pagina begrijpt",
+      "title": "Wat de AI van je pagina begrijpt",
+      "intro": "De AI leest je pagina en eerdere berichten. Verbeter wat niet klopt en de AI onthoudt het.",
+      "sells": "Wat je verkoopt",
+      "voice": "Hoe je schrijft",
+      "contact": "Adres, openingstijden, telefoon",
+      "questions": "Wat klanten vragen",
+      "edit": "Bewerken",
+      "editField": "{field} bewerken",
+      "sourceLine": "De AI las: {sources}",
+      "sources": {
+        "facts": "paginagegevens",
+        "posts": "eerdere berichten",
+        "comments": "reacties op je berichten",
+        "products": "je producten"
+      },
+      "editedByYou": "Dit heb je zelf geschreven",
+      "empty": "Nog niets gevonden",
+      "instructionsTitle": "Wat je de AI hebt gezegd",
+      "instructionAdd": "Notitie toevoegen",
+      "instructionPlaceholder": "Bijvoorbeeld: geen emoji",
+      "instructionRemove": "Verwijderen: {text}",
+      "instructionRemoved": "Notitie verwijderd",
+      "updated": "Bijgewerkt {time}",
+      "rebuild": "Pagina opnieuw lezen",
+      "rebuilding": "Pagina wordt gelezen…",
+      "notRead": "De AI heeft deze pagina nog niet gelezen.",
+      "readNow": "Pagina lezen",
+      "thinTitle": "De pagina heeft nog te weinig gegevens",
+      "sellsQuestion": "Wat verkoop je?",
+      "sellsPlaceholder": "Bijvoorbeeld: gezouten koffie en ochtendgebak",
+      "failedTitle": "De AI kon je pagina nog niet lezen. Probeer het opnieuw.",
+      "pickPage": "Pagina",
+      "rebuildTooSoon": "Je kunt de pagina {minutes} minuten na de vorige keer opnieuw laten lezen.",
+      "refreshFailed": "De AI kon je pagina nu niet lezen. Je ziet de eerdere versie.",
+      "slow": "Dit duurt langer dan normaal. Deze pagina wordt bijgewerkt zodra het klaar is."
+    },
+    "guided": {
+      "rail": {
+        "label": "Stappen van het bericht",
+        "1": "Onderwerp",
+        "2": "Inhoud",
+        "3": "Afbeelding / video",
+        "4": "Plaatsingstijd",
+        "5": "Controleren"
+      },
+      "entry": "Stap voor stap met AI",
+      "skip": "Overslaan",
+      "createForMe": "Maak een bericht voor mij",
+      "noAi": {
+        "title": "Wil je dat de AI berichten voor je schrijft?",
+        "body": "Koppel één keer een AI met je API-sleutel. Hieronder kun je nog steeds zelf schrijven."
+      },
+      "source": {
+        "product": "Uit een product",
+        "comment": "Klanten vragen vaak",
+        "occasion": "Binnenkort",
+        "pastPost": "Uit een eerder bericht",
+        "pageFit": "Past bij je pagina"
+      },
+      "step1": {
+        "title": "Waarover wil je posten?",
+        "description": "Kies een idee. De AI stelt voor op basis van je pagina, eerdere berichten, producten en klantvragen.",
+        "more": "Andere ideeën bekijken",
+        "haveOwn": "Heb je al iets?",
+        "ownIdea": "Mijn idee",
+        "myImage": "Mijn afbeelding",
+        "oneProduct": "Een product",
+        "askNote": "Jij geeft de details, de AI schrijft",
+        "createForMeHint": "Niet kiezen? De AI kiest het idee, schrijft het bericht en kiest afbeelding en tijd.",
+        "sellsContinue": "Ideeën tonen"
+      },
+      "question": {
+        "title": "De AI heeft iets van je nodig",
+        "description": "De AI verzint geen prijzen of acties. Jij vult ze in, de AI schrijft het bericht.",
+        "extra": "Nog iets (optioneel)",
+        "write": "Schrijf het bericht",
+        "ownTitle": "Waar gaat het bericht over?",
+        "ownLabel": "Jouw idee"
+      },
+      "step2": {
+        "title": "Kies een opening",
+        "start": "Schrijf met AI",
+        "perPage": "Het bericht voor elke pagina",
+        "next": "Volgende: afbeelding kiezen",
+        "rewrite": "Opnieuw schrijven",
+        "shorter": "Korter",
+        "funnier": "Grappiger",
+        "edit": "Tekst bewerken",
+        "doneEditing": "Klaar"
+      },
+      "step3": {
+        "title": "Kies de afbeelding",
+        "yours": "Je afbeeldingen",
+        "upload": "Afbeelding uploaden",
+        "noImage": "Geen afbeelding nodig",
+        "next": "Volgende: tijd kiezen",
+        "tab": {
+          "image": "Eén afbeelding",
+          "video": "Video",
+          "carousel": "Meerdere afbeeldingen"
+        },
+        "makeVideo": "Video maken",
+        "videoOnly": "{names} accepteert alleen video.",
+        "uploadVideo": "Je video uploaden"
+      },
+      "step4": {
+        "title": "Wanneer posten?",
+        "next": "Bericht controleren",
+        "now": "Nu posten",
+        "pick": "Tijd kiezen",
+        "later": "Later",
+        "reasonGeneral": "Je pagina heeft nog niet genoeg berichten om de beste tijd te kennen. Op dit moment zijn veel mensen online.",
+        "reason": {
+          "bestTime": "Je berichten op dit tijdstip worden meestal vaker bekeken.",
+          "nextFreeSlot": "De volgende tijd waarop je pagina gewoonlijk post.",
+          "emptyDay": "Je hebt op deze dag nog geen bericht."
+        },
+        "error": "De tijden konden niet worden geladen. Probeer het opnieuw."
+      },
+      "step5": {
+        "title": "Controleren voor het posten",
+        "todo": "{count, plural, one {Nog # ding voor het posten} other {Nog # dingen voor het posten}}",
+        "issue": {
+          "missingFact": "In het bericht ontbreekt: {name}.",
+          "tooLong": "Het bericht is te lang voor {name}.",
+          "mediaRequired": "{name} heeft een afbeelding of video nodig.",
+          "channelUnsupported": "{name} kan dit bericht nog niet publiceren.",
+          "videoRequired": "{name} heeft een video nodig."
+        },
+        "fixText": "Bewerken",
+        "postTo": "Posten op",
+        "when": "Wanneer",
+        "change": "Wijzigen",
+        "saveDraft": "Concept opslaan",
+        "postNow": "Nu posten",
+        "footerNote": "Het bericht gaat pas live als je op deze knop drukt. Berichten in uitvoering worden automatisch opgeslagen.",
+        "editMore": "Uitgebreider bewerken",
+        "done": "Klaar",
+        "makeVideo": "Video maken",
+        "renderVideo": "Video maken",
+        "waitsForMedia": "Je afbeelding of video wordt nog gemaakt. Je kunt hem plannen of plaatsen zodra hij klaar is."
+      },
+      "working": {
+        "title": "De AI bereidt je bericht voor",
+        "stop": "Stoppen",
+        "idea": "Een idee kiezen",
+        "write": "Het bericht schrijven",
+        "image": "De afbeelding kiezen",
+        "time": "De tijd kiezen",
+        "hint": "De tekst verschijnt eerst. Dit duurt meestal minder dan een minuut."
+      },
+      "inProgress": {
+        "title": "Bezig",
+        "continue": "Doorgaan",
+        "noText": "Bericht zonder tekst",
+        "missing": "{count, plural, one {Nog # ding nodig} other {Nog # dingen nodig}}",
+        "delete": "Verwijderen"
+      },
+      "changedElsewhere": "Dit bericht is elders gewijzigd, daarom hebben we het in de editor geopend."
+    },
+    "composerIdeas": {
+      "title": "Weet je niet wat je moet schrijven?"
+    },
+    "chips": {
+      "better": "Beter schrijven",
+      "opening": "Opening wijzigen",
+      "perChannel": "Per kanaal aanpassen"
+    },
+    "sheet": {
+      "titleBetter": "Beter schrijven",
+      "titleOpening": "Opening wijzigen",
+      "titlePerChannel": "Per kanaal aanpassen",
+      "description": "Kies een versie voor je bericht.",
+      "youWrote": "Jij schreef",
+      "again": "Opnieuw proberen",
+      "shorter": "Korter",
+      "playful": "Speelser",
+      "hashtags": "Hashtags toevoegen",
+      "options": "Opties",
+      "toneAuto": "Mijn toon behouden",
+      "keep": "Mijn versie behouden",
+      "use": "Deze versie gebruiken",
+      "applied": "Berichttekst vervangen",
+      "stale": "Je tekst is veranderd terwijl dit openstond. Sluit het en probeer opnieuw.",
+      "close": "Sluiten",
+      "replacesOwn": "De tekst die je voor afzonderlijke pagina's schreef, wordt ook vervangen."
+    },
+    "media": {
+      "attachError": "Het bestand is klaar maar kon niet worden toegevoegd. Kies het uit je bibliotheek.",
+      "keptInRow": "De AI-afbeelding is klaar. Ze staat in de rij met afbeeldingen; je keuze is niet gewijzigd.",
+      "videoKept": "De video is klaar en opgeslagen in je bibliotheek. Je eigen media is niet vervangen.",
+      "voiceSkipped": {
+        "voiceNotConnected": "De video is zonder geluid gemaakt: er is geen spraak-AI verbonden. Verbind OpenAI of ElevenLabs.",
+        "voiceTextTooLong": "De video is zonder geluid gemaakt: een zin is te lang om voor te lezen. Kort hem in.",
+        "voiceKeyInvalid": "De video is zonder geluid gemaakt: ElevenLabs heeft je sleutel geweigerd. Verbind ElevenLabs opnieuw.",
+        "voiceQuotaExceeded": "De video is zonder geluid gemaakt: je ElevenLabs-tegoed of daglimiet is op.",
+        "voiceNotFound": "De video is zonder geluid gemaakt: de gekozen stem staat niet meer in je ElevenLabs-account. Kies een andere stem.",
+        "voiceRateLimited": "De video is zonder geluid gemaakt: ElevenLabs was druk bezet. Probeer het zo opnieuw.",
+        "voiceFailed": "De video is zonder geluid gemaakt: de stem kon niet worden voorgelezen. Probeer het opnieuw."
+      },
+      "aiRowTitle": "AI tekent voor dit bericht",
+      "drawForPost": "Afbeelding maken voor dit bericht",
+      "noImageAi": "Koppel een AI die afbeeldingen kan tekenen om er hier een te maken.",
+      "imageWorking": "Afbeelding wordt getekend…",
+      "videoWorking": "Video wordt gemaakt…",
+      "imageHint": "Je kunt doorwerken. De afbeelding wordt toegevoegd zodra ze klaar is.",
+      "videoHint": "Een verticale video. Hij wordt toegevoegd zodra hij klaar is.",
+      "scene": "scène {done} / {total}",
+      "stop": "Stoppen",
+      "errors": {
+        "generic": "Het is niet gelukt. Er is niets aan je bericht toegevoegd. Probeer het opnieuw.",
+        "imageModelUnavailable": "Er is geen AI gekoppeld die afbeeldingen kan tekenen. Koppel er een of kies je eigen afbeelding.",
+        "integrationUnavailable": "De gekoppelde AI is niet beschikbaar. Controleer hem bij Integraties en probeer het opnieuw.",
+        "mediaJobInProgress": "Er wordt al iets anders gemaakt. Wacht tot het klaar is.",
+        "mediaKindUnavailable": "Deze server kan dit nog niet. Kies in plaats daarvan je eigen bestand.",
+        "providerError": "De AI kon het deze keer niet maken. Probeer het opnieuw.",
+        "rateLimited": "Te veel verzoeken aan de AI. Probeer het zo opnieuw.",
+        "resultUnknown": "We weten niet of het gemaakt is. Controleer je bibliotheek voordat je het opnieuw probeert.",
+        "sceneImageInvalid": "Een van de afbeeldingen is onbruikbaar. Wijzig de afbeelding van die scène en probeer het opnieuw.",
+        "sceneImageMissing": "Een van de afbeeldingen is uit je bibliotheek verwijderd. Wijzig de afbeelding van die scène.",
+        "timeout": "Het duurde te lang. Probeer het opnieuw.",
+        "videoRenderFailed": "De video kon niet worden samengesteld. Probeer het opnieuw.",
+        "videoTooLong": "De video zou langer dan 60 seconden worden. Kort de zinnen in of verwijder een scène.",
+        "videoUnsupportedOnServer": "Deze server kan nog geen video's maken. Upload in plaats daarvan je eigen video.",
+        "workerUnavailable": "De dienst die media maakt draait niet. Probeer het over een paar minuten opnieuw.",
+        "readFailed": "We konden de voortgang niet lezen. Probeer het opnieuw.",
+        "contentRejected": "De AI heeft dit om veiligheidsredenen geweigerd. Pas de beschrijving of de afbeelding aan en probeer het opnieuw."
+      },
+      "cancelError": "Het stoppen is niet gelukt. Probeer het opnieuw.",
+      "notVideo": "Kies een videobestand.",
+      "aiBadge": "AI",
+      "waitsForOther": "Er wordt al een andere afbeelding of video gemaakt. Wacht tot die klaar is.",
+      "carouselWorking": "Dia's tekenen…",
+      "slide": "dia {done} / {total}",
+      "carouselHint": "Meerdere afbeeldingen. Ze worden toegevoegd zodra ze klaar zijn.",
+      "carouselKept": "De dia's zijn klaar en opgeslagen in je bibliotheek. Je eigen media zijn niet vervangen.",
+      "styleLabel": "Stijl",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Lifestyle",
+        "flatLay": "Flat lay",
+        "minimal": "Minimalistisch",
+        "seasonal": "Seizoensgebonden"
+      },
+      "promptLabel": "De hele beschrijving zelf schrijven",
+      "directionLabel": "Extra aanwijzingen (optioneel)",
+      "advancedToggle": "Geavanceerd",
+      "directionExample": "Bijvoorbeeld: houten achtergrond, helder licht",
+      "promptNote": "De AI tekent precies dit en negeert de aanwijzingen hierboven."
+    },
+    "video": {
+      "scenesTitle": "Scènes: elk een afbeelding en een zin",
+      "sceneText": "Tekst van scène {number}",
+      "imageOwn": "Je afbeelding",
+      "imageAi": "AI tekent hem",
+      "editText": "Tekst bewerken",
+      "changeImage": "Afbeelding wijzigen",
+      "removeScene": "Scène {number} verwijderen",
+      "addScene": "Scène toevoegen",
+      "needsImageAi": "Een scène zonder afbeelding heeft een AI nodig die kan tekenen. Koppel er een of kies afbeeldingen.",
+      "voice": "Voice-over",
+      "voiceHint": "Leest elke zin hardop voor",
+      "noVoiceAi": "Er is geen spraak-AI verbonden, dus de video heeft geen geluid. Verbind OpenAI of ElevenLabs om een stem toe te voegen.",
+      "unavailable": "Op deze server kunnen nog geen video's worden gemaakt. Upload je eigen video.",
+      "render": "Video maken",
+      "drawsMissing": "De AI tekent een afbeelding voor elke scène zonder afbeelding.",
+      "dialogTitle": "Video maken van dit bericht",
+      "dialogDescription": "Kies de scènes en maak dan de video.",
+      "voiceName": "Stem",
+      "voiceNamed": "Stem: {voice}",
+      "voicePreview": "Luister naar de stem {voice}",
+      "voiceSaveError": "De stem kon niet worden opgeslagen. De video gebruikt toch de gekozen stem.",
+      "formatLabel": "Videoformaat",
+      "formatVertical": "Staand 9:16",
+      "formatSquare": "Vierkant 1:1",
+      "formatFeed": "Feed 4:5",
+      "formatHint": "Staand past bij Reels, TikTok en Stories. Vierkant en 4:5 zien er het best uit in de feed.",
+      "customize": "Aanpassen",
+      "transitions": "Overvloeien tussen scènes",
+      "transitionsHint": "Elke scène vloeit zacht over in de volgende.",
+      "captions": "Tekst op de video",
+      "captionsHint": "Toont elke zin op de video. Met voice-over verschijnt hij terwijl hij wordt uitgesproken.",
+      "voiceProvider": "Wie leest de video voor",
+      "elevenlabsKeyRejected": "ElevenLabs heeft je API-sleutel geweigerd.",
+      "elevenlabsLoadError": "Je ElevenLabs-stemmen konden niet worden geladen.",
+      "elevenlabsReconnect": "Opnieuw verbinden",
+      "elevenlabsRetry": "Opnieuw proberen",
+      "elevenlabsLanguageOnly": "{language} stemmen",
+      "elevenlabsShowMore": "Nog {count} tonen",
+      "elevenlabsCost": "ElevenLabs rekent per voorgelezen teken af, van je ElevenLabs-abonnement. Deze video: ongeveer {count} tekens."
+    },
+    "carousel": {
+      "intro": "Een bericht om doorheen te swipen, één idee per afbeelding.",
+      "chose": "De AI koos <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Koppel een AI die kan schrijven om dia's voorgesteld te krijgen.",
+      "kindsLabel": "Stijl van de carrousel",
+      "writing": "Dia's schrijven…",
+      "slidesTitle": "{count, plural, one {# afbeelding} other {# afbeeldingen}} · swipe om te bekijken",
+      "headline": "Kop van dia {number}",
+      "body": "Regel onder de kop van dia {number}",
+      "imageOwn": "Je afbeelding",
+      "imageAi": "Deze tekent de AI",
+      "editText": "Tekst bewerken",
+      "changeImage": "Afbeelding wijzigen",
+      "removeSlide": "Dia {number} verwijderen",
+      "addSlide": "Een dia toevoegen",
+      "gap": "Dia {number} mist nog {name}.",
+      "fillGap": "Invullen",
+      "skipped": "Niet verstuurd naar {names}: die accepteren geen meerdere afbeeldingen.",
+      "range": "Je pagina's accepteren {min} tot {max} dia's.",
+      "create": "Afbeeldingen maken",
+      "needsImageAi": "Dia's zonder afbeelding hebben een AI nodig die kan tekenen. Koppel er een of kies je eigen afbeeldingen.",
+      "drawsMissing": "{count, plural, one {# dia heeft geen afbeelding. De AI tekent die, dat kost geld.} other {# dia's hebben geen afbeelding. De AI tekent ze, dat kost geld.}}",
+      "rewriteTitle": "Dia's opnieuw schrijven?",
+      "rewriteBody": "Je hebt enkele dia's zelf aangepast. Een andere stijl schrijft ze opnieuw en vervangt je teksten.",
+      "rewriteKeep": "Mijn dia's houden",
+      "rewriteConfirm": "Opnieuw schrijven",
+      "writeSlides": "Dia's schrijven",
+      "kinds": {
+        "sales": "Verkopen",
+        "salesHint": "Probleem, oplossing, oproep tot kopen",
+        "educational": "Tips delen",
+        "educationalHint": "Eén tip per afbeelding",
+        "story": "Een verhaal vertellen",
+        "storyHint": "Opening, climax, einde",
+        "fromPhotos": "Uit je foto's",
+        "fromPhotosHint": "Echte foto's met tekst"
+      },
+      "drawByAi": "Laat de AI deze tekenen",
+      "videoOnly": "{names} accepteren alleen een video.",
+      "textChanged": "Het bericht is gewijzigd. Dia's opnieuw schrijven?"
+    },
+    "plan": {
+      "entry": "Contentplan",
+      "title": "Publicatieplan",
+      "intro": "De AI plant je volgende berichten dag voor dag, wisselt de soorten berichten af en telt de actiedagen mee.",
+      "range": {
+        "week": "1 week",
+        "month": "1 maand"
+      },
+      "perWeek": "{count, plural, one {# bericht per week} other {# berichten per week}}",
+      "perWeekLabel": "Berichten per week",
+      "daysLabel": "Lengte van het plan",
+      "create": "Plan maken",
+      "creating": "De AI plant je berichten. Dit kan een of twee minuten duren.",
+      "summary": "{count, plural, one {# bericht} other {# berichten}} van {from} tot {to}.",
+      "week": {
+        "this": "Deze week",
+        "next": "Volgende week",
+        "of": "Week van {date}"
+      },
+      "format": {
+        "image": "Eén afbeelding",
+        "carousel": "Meerdere afbeeldingen",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Wijzigen",
+      "changeTitle": "Dit bericht wijzigen",
+      "anotherIdea": "Ander idee",
+      "anotherIdeaHint": "De AI stelt een ander idee voor dezelfde dag voor.",
+      "skip": "Dit bericht overslaan",
+      "skipHint": "Laat het buiten het plan. Je kunt het terughalen.",
+      "restore": "Terughalen",
+      "writing": "Wordt geschreven",
+      "failed": "Kon niet worden geschreven. Wijzig het om het opnieuw te proberen.",
+      "openDraft": "Concept openen",
+      "needsInputStrip": "{count, plural, one {# bericht heeft een gegeven van jou nodig.} other {# berichten hebben een gegeven van jou nodig.}} De AI laat [...] staan waar het ontbreekt.",
+      "more": "{count, plural, one {# bericht meer} other {# berichten meer}}",
+      "seeAll": "Alles tonen",
+      "showLess": "Minder tonen",
+      "writeDrafts": "{count, plural, one {# concept maken} other {# concepten maken}}",
+      "writeNote": "De AI schrijft de tekst en zet de berichten als concept in de agenda. Afbeeldingen, video's en de publiceerknop kies je nog steeds zelf.",
+      "progress": "{done} / {total} geschreven",
+      "stalledTitle": "Het schrijven is gestopt.",
+      "stalledBody": "Er wordt nu niets geschreven. Start opnieuw om verder te gaan waar het stopte.",
+      "startAgain": "Opnieuw starten",
+      "done": "{count, plural, one {# concept geschreven.} other {# concepten geschreven.}}",
+      "seeCalendar": "Bekijk in de agenda",
+      "newPlan": "Opnieuw plannen",
+      "thinTitle": "De AI moet eerst weten wat je verkoopt.",
+      "thinAction": "Vertel de AI over je pagina",
+      "emptyHint": "Kies hoe lang en hoe vaak, en de AI plant je berichten.",
+      "errors": {
+        "planDraftsInProgress": "Een ander plan van deze werkruimte wordt al geschreven. Wacht tot het klaar is.",
+        "planItemNotEditable": "Dit bericht wordt geschreven of is al geschreven.",
+        "planNothingToDraft": "Geen enkel bericht van dit plan wacht op een concept.",
+        "planNoFreeSlot": "Er is in deze periode geen publicatietijd vrij. Stel eerst je tijden in.",
+        "planStartInPast": "Die startdag is al voorbij. Kies vandaag of een latere dag.",
+        "planStartInvalid": "Die startdag bestaat niet of ligt meer dan een jaar vooruit. Kies een andere dag."
+      },
+      "reason": {
+        "stopped": "Het schrijven stopte voordat dit bericht klaar was. Maak de concepten opnieuw.",
+        "connection": "Je AI-verbinding is geweigerd. Controleer hem bij Integraties en maak de concepten opnieuw.",
+        "notConnected": "Er is geen AI verbonden. Verbind er een en maak de concepten opnieuw.",
+        "busy": "De AI was te druk. Maak de concepten zo meteen opnieuw.",
+        "dailyLimit": "De AI-limiet van vandaag is op. Maak de concepten morgen opnieuw.",
+        "retry": "Het lukte deze keer niet om te schrijven. Maak de concepten opnieuw.",
+        "slow": "De AI deed er te lang over. Maak de concepten opnieuw."
+      },
+      "dailyLimitNote": "De AI-limiet van vandaag is op. De nog niet geschreven berichten blijven in het plan: maak de concepten morgen opnieuw.",
+      "destinationsLabel": "Berichten gaan naar",
+      "startDate": "Start",
+      "shortfall": "{planned, plural, one {Er past maar # bericht} other {Er passen maar # berichten}} van de {requested} die je vroeg. Je plaatsingstijden en berichten in de wachtrij laten te weinig vrije dagen over.",
+      "shortfallAction": "Plaatsingstijden instellen"
+    },
+    "occasions": {
+      "title": "Eigen data van de winkel",
+      "intro": "De AI herinnert je en stelt berichten voor vóór deze dagen, naast de ingebouwde feest- en actiedagen.",
+      "yearly": "elk jaar",
+      "onceIn": "alleen in {year}",
+      "deleted": "Verwijderd",
+      "deleteTitle": "Deze datum verwijderen?",
+      "deleteDescription": "AI herinnert je niet meer aan {name} en stelt er geen berichten meer voor voor.",
+      "nameLabel": "Naam van de datum",
+      "dayLabel": "Dag",
+      "monthLabel": "Maand",
+      "yearLabel": "Jaar",
+      "repeats": "Herhaalt elk jaar",
+      "saveError": "De datum kon niet worden opgeslagen. Controleer de dag en probeer het opnieuw.",
+      "addDate": "Datum toevoegen",
+      "changeDate": "Deze datum wijzigen",
+      "limit": "Je kunt maximaal {max} eigen data bewaren. Verwijder er een om een nieuwe toe te voegen.",
+      "dayError": "Die dag bestaat niet in die maand. Controleer de dag en de maand."
+    },
+    "aiVideo": {
+      "modeLabel": "Hoe maak je de video",
+      "assembleTitle": "Samenstellen uit afbeeldingen",
+      "assembleHint": "Snel, met je echte foto’s",
+      "aiTitle": "AI filmt een video",
+      "aiHint": "Bewegende scène, tegen betaling",
+      "using": "In gebruik:",
+      "changeAi": "AI wijzigen",
+      "promptLabel": "De AI wil deze scène filmen · je kunt dit aanpassen",
+      "promptAria": "Scènebeschrijving",
+      "promptWriting": "Scènebeschrijving schrijven…",
+      "writePrompt": "Schrijf de scènebeschrijving",
+      "startTitle": "Beginnen met deze foto",
+      "startHint": "Zodat de video op het echte product lijkt",
+      "startNone": "Beginnen met een foto (optioneel)",
+      "startNoneHint": "Zonder foto filmt de AI alleen op basis van de beschrijving",
+      "startChange": "Wijzigen",
+      "startChoose": "Kies een foto",
+      "startRemove": "Geen beginafbeelding",
+      "durationLabel": "Hoe lang",
+      "seconds": "{count, plural, one {# seconde} other {# seconden}}",
+      "frameFollows": "Het beeldformaat volgt je afbeelding.",
+      "costNoteSound": "Met geluid. Elke opname wordt in rekening gebracht op je Seedance-account; een langere video kost meer en opnieuw filmen wordt opnieuw in rekening gebracht.",
+      "costNote": "Elke opname wordt in rekening gebracht op je Seedance-account; een langere video kost meer en opnieuw filmen wordt opnieuw in rekening gebracht.",
+      "create": "Video filmen · {duration}",
+      "confirmTitle": "Deze video filmen?",
+      "confirmBody": "Het wordt in rekening gebracht op je eigen Seedance-account. Een langere video kost meer en opnieuw filmen wordt opnieuw in rekening gebracht.",
+      "confirmKeep": "Nog niet",
+      "confirmGo": "Ja, filmen",
+      "connect": "Koppel Seedance onder Integraties om video’s met AI te filmen. Video’s worden in rekening gebracht op je eigen Seedance-account. “Samenstellen uit afbeeldingen” werkt ook zonder.",
+      "connectLink": "Seedance koppelen",
+      "unavailable": "AI-video is nu niet beschikbaar. “Samenstellen uit afbeeldingen” werkt nog steeds.",
+      "working": "AI is aan het filmen…",
+      "workingHint": "Dit duurt meestal een paar minuten. Je kunt dit scherm verlaten; de video wordt aan het bericht toegevoegd zodra hij klaar is.",
+      "cancel": "Video annuleren",
+      "errors": {
+        "aiVideoDailyLimit": "Je hebt de limiet voor AI-video’s van vandaag bereikt. Probeer het morgen opnieuw of stel een video samen uit afbeeldingen. Er is niets in rekening gebracht.",
+        "aiVideoDisabled": "AI-video is uitgeschakeld op deze server. Er is niets in rekening gebracht.",
+        "aiVideoNotConnected": "Seedance is niet gekoppeld. Koppel het onder Integraties. Er is niets in rekening gebracht.",
+        "integrationUnavailable": "Seedance heeft je sleutel niet geaccepteerd. Koppel opnieuw onder Integraties. Als de video al was gestart, controleer dan je Seedance-account op een afschrijving.",
+        "rateLimited": "Seedance is druk bezig. Probeer het zo opnieuw. Er is niets in rekening gebracht.",
+        "resultUnknown": "We weten niet of Seedance het verzoek heeft ontvangen. Het is mogelijk in rekening gebracht: controleer je Seedance-account voordat je het opnieuw probeert.",
+        "videoDownloadFailed": "De video is gemaakt en in rekening gebracht, maar kon niet worden opgeslagen. Controleer je Seedance-account voor het bestand.",
+        "videoFailed": "Seedance kon deze video niet maken. Het is mogelijk in rekening gebracht: controleer je Seedance-account voordat je het opnieuw probeert.",
+        "videoModelNotOpen": "Dit Seedance-model is niet geactiveerd op je BytePlus-account. Activeer het daar en probeer het opnieuw. Er is niets in rekening gebracht.",
+        "videoAccountOverdue": "Je BytePlus-account heeft een achterstallig saldo. Laad je saldo op in het BytePlus-factureringscentrum en probeer het opnieuw. Er is niets in rekening gebracht.",
+        "videoQuotaExceeded": "Je BytePlus-account heeft het gebruiks- of proefquotum voor dit model bereikt, of er wachten te veel video’s. Controleer je quotum in de BytePlus-console en probeer het opnieuw. Er is niets in rekening gebracht.",
+        "videoRealFaceRejected": "Seedance accepteert geen foto van een echt persoon. Kies een andere startfoto of verwijder de foto en probeer het opnieuw.",
+        "videoContentRejected": "Seedance heeft het verzoek afgewezen omdat de beschrijving, de foto of het resultaat gevoelige of auteursrechtelijk beschermde inhoud kan bevatten. Pas ze aan en probeer het opnieuw.",
+        "videoOptionUnsupported": "Het gekoppelde model maakt deze lengte of dit beeldformaat niet. Kies een andere. Er is niets in rekening gebracht.",
+        "videoRejected": "Seedance heeft dit verzoek geweigerd, bijvoorbeeld door een beginfoto met het gezicht van een echt persoon. Wijzig de foto of de beschrijving en probeer het opnieuw. Er is niets in rekening gebracht.",
+        "videoStartImageMissing": "De beginafbeelding is uit je bibliotheek verwijderd. Kies een andere. Er is niets in rekening gebracht.",
+        "videoStartImageInvalid": "De startfoto voldoet niet aan wat Seedance accepteert: 300 tot 6000 pixels per zijde, een verhouding tussen breedte en hoogte van 0,4 tot 2,5, minder dan 30 MB en een JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- of HEIF-bestand. Kies een andere foto. Er is niets in rekening gebracht.",
+        "videoReferenceImageInvalid": "Een referentiebeeld voldoet niet aan wat Seedance accepteert: 300 tot 6000 pixels per zijde, een verhouding tussen breedte en hoogte van 0,4 tot 2,5, minder dan 30 MB en een JPEG-, PNG-, WebP-, BMP-, TIFF-, GIF-, HEIC- of HEIF-bestand. Vervang het en probeer het opnieuw. Er is niets in rekening gebracht.",
+        "videoReferenceImageMissing": "Een referentiebeeld is uit je bibliotheek verwijderd. Kies een ander. Er is niets in rekening gebracht.",
+        "videoTimeout": "Seedance deed er te lang over en het verzoek is gestopt. Het is mogelijk in rekening gebracht: controleer je Seedance-account voordat je het opnieuw probeert.",
+        "workerUnavailable": "De dienst die video’s maakt, is gestopt voordat hij klaar was. Als de video al naar Seedance was gestuurd, is hij mogelijk in rekening gebracht: controleer je Seedance-account voordat je het opnieuw probeert.",
+        "unknown": "Er is iets misgegaan. Als de video al naar Seedance was gestuurd, is hij mogelijk in rekening gebracht: controleer je Seedance-account voordat je het opnieuw probeert."
+      },
+      "cancelTitle": "Het maken van de video stoppen?",
+      "cancelBody": "Je videoaanbieder kan deze video nog steeds in rekening brengen.",
+      "cancelKeep": "Doorgaan",
+      "cancelGo": "Stoppen",
+      "unavailableModel": "Het gekoppelde Seedance-model wordt niet ondersteund. Controleer het onder Integraties.",
+      "ratioLabel": "Videoformaat",
+      "resolutionLabel": "Kwaliteit",
+      "watermarkLabel": "Watermerk “AI Generated” toevoegen",
+      "frameModeLabel": "Maak de video van",
+      "modeStart": "Eén startfoto",
+      "modeReference": "Referentiebeelden",
+      "referenceHint": "De video volgt deze beelden. Geen foto’s met het gezicht van een echt persoon: Seedance weigert die.",
+      "referenceAdd": "Beeld toevoegen",
+      "referenceRemove": "Dit beeld verwijderen",
+      "referenceCount": "{count} van {max} beelden",
+      "errorDetailLabel": "De aanbieder meldt:",
+      "off": "AI-video is uitgeschakeld op deze server. “Samenstellen uit afbeeldingen” werkt nog steeds.",
+      "resolutionHint": "Hogere kwaliteit kost meer bij Seedance."
+    },
+    "series": {
+      "entry": "Terugkerende AI-berichten",
+      "title": "Terugkerende AI-berichten",
+      "intro": "Op het afgesproken tijdstip schrijft de AI een nieuw bericht met een afbeelding. Jij keurt het goed en dan wordt het gepubliceerd.",
+      "publishTo": "Publiceren op",
+      "topicLabel": "Waarover schrijven",
+      "topicPlaceholder": "Bijvoorbeeld: tips voor koffie zetten thuis",
+      "topicIdeas": {
+        "product": "Een product voorstellen",
+        "questions": "Een veelgestelde klantvraag beantwoorden",
+        "behindScenes": "Achter de schermen"
+      },
+      "whenLabel": "Wanneer",
+      "kind": {
+        "daily": "Elke dag",
+        "weekdays": "Dagen van de week",
+        "dates": "Specifieke datums"
+      },
+      "weekdaysLabel": "Dagen van de week",
+      "timeLabel": "Om",
+      "timeNote": "In de tijdzone {timezone}.",
+      "datesPick": "Datums kiezen",
+      "datesCount": "{count} van {max} datums gekozen",
+      "datesRemove": "{date} verwijderen",
+      "imageTitle": "Afbeelding voor elk bericht",
+      "imageNote": "Een productfoto als die er is, anders tekent de AI er een.",
+      "leadNote": "De AI is 1 dag voor het publicatietijdstip klaar met schrijven en laat het je weten. Heb je het dan niet goedgekeurd, dan wordt het bericht niet gepubliceerd.",
+      "cost": "Ongeveer {count} AI-schrijfaanroepen en tot {count} door AI getekende afbeeldingen per maand, in rekening gebracht op je AI-account.",
+      "costTotal": "Ongeveer {count} AI-schrijfaanroepen en tot {count} door AI getekende afbeeldingen in totaal, in rekening gebracht op je AI-account.",
+      "noAi": "Koppel een AI die tekst schrijft om een schema te activeren.",
+      "turnOn": "Dit schema activeren",
+      "reason": {
+        "destination": "Kies minstens één pagina om op te publiceren.",
+        "topic": "Geef aan waarover geschreven moet worden.",
+        "weekdays": "Kies minstens één dag.",
+        "dates": "Kies minstens één datum.",
+        "time": "Kies een tijd."
+      },
+      "created": "Het schema is actief. Het eerste bericht is voor {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Je hebt al het maximum aantal schema's. Beëindig er eerst een.",
+        "aiSeriesEnded": "Dit schema is beëindigd."
+      },
+      "list": {
+        "title": "Je schema's",
+        "state": {
+          "active": "Actief",
+          "paused": "Gepauzeerd",
+          "ended": "Beëindigd"
+        },
+        "next": "Volgend bericht: {date}",
+        "daily": "Elke dag om {time}",
+        "weekdays": "{days} om {time}",
+        "dates": "{count, plural, one {# datum} other {# datums}} om {time}",
+        "pause": "Pauzeren",
+        "resume": "Hervatten",
+        "edit": "Bewerken",
+        "end": "Beëindigen",
+        "endTitle": "Dit schema beëindigen?",
+        "endDescription": "Het schema stopt definitief en kan niet opnieuw worden geopend. Berichten die al op je goedkeuring wachten blijven behouden.",
+        "endConfirm": "Schema beëindigen"
+      },
+      "editTitle": "Planning bewerken: {topic}",
+      "saveChanges": "Wijzigingen opslaan",
+      "cancelEdit": "Annuleren",
+      "saved": "Planning opgeslagen. Wijzigingen gelden vanaf het volgende bericht."
+    },
+    "approval": {
+      "title": "Wacht op je goedkeuring",
+      "intro": "De AI heeft {count}{more, select, yes {+} other {}} {count, plural, one {bericht} other {berichten}} vooruit geschreven. Een bericht wordt pas gepubliceerd na jouw goedkeuring.",
+      "banner": "{count}{more, select, yes {+} other {}} door AI geschreven {count, plural, one {bericht wacht} other {berichten wachten}} op je goedkeuring",
+      "bannerAction": "Bekijken",
+      "publishAt": "Wordt gepubliceerd {date} · {time}",
+      "hoursLeft": "Nog {count, plural, one {# uur} other {# uur}}",
+      "pastTime": "Tijd verstreken · {date} {time}",
+      "notApproved": "Dit bericht is niet gepubliceerd omdat het niet is goedgekeurd.",
+      "aiPicture": "Door AI getekende afbeelding",
+      "needsMedia": "Afbeelding nodig",
+      "viewEdit": "Bekijken en bewerken",
+      "discard": "Dit bericht verwerpen",
+      "discardShort": "Verwerpen",
+      "discardTitle": "Dit bericht verwerpen?",
+      "discardDescription": "Dit bericht wordt niet om {time} gepubliceerd. De inhoud blijft in Concepten.",
+      "approve": "Goedkeuren",
+      "approveAnyway": "Toch goedkeuren",
+      "pickTime": "Andere tijd kiezen",
+      "pickTimeTitle": "Andere tijd kiezen",
+      "pickTimeConfirm": "Goedkeuren op dit tijdstip",
+      "facts": {
+        "price": "{name} is veranderd sinds dit bericht is geschreven ({oldPrice} → {newPrice}). Controleer de tekst en keur daarna opnieuw goed.",
+        "name": "De productnaam is veranderd sinds dit bericht is geschreven ({oldName} → {newName}). Controleer de tekst en keur daarna opnieuw goed.",
+        "gone": "{name} staat niet meer in de winkel. Controleer het bericht en keur daarna opnieuw goed."
+      },
+      "approveAll": "{count} {count, plural, one {bericht} other {berichten}} goedkeuren die nog op tijd zijn",
+      "approveAllNote": "Je ziet de lijst en de tijden voordat je bevestigt.",
+      "allTitle": "{count, plural, one {# bericht} other {# berichten}} goedkeuren?",
+      "allDescription": "Elk bericht wordt op het getoonde tijdstip gepubliceerd.",
+      "allConfirm": "Goedkeuren",
+      "allResultTitle": "{ok} van {total} goedgekeurd",
+      "allDone": "Klaar",
+      "result": {
+        "approved": "Goedgekeurd",
+        "approvalSlotPassed": "De tijd is verstreken",
+        "factsChanged": "Het product is veranderd: open het om te controleren",
+        "socialPostChangedMeanwhile": "Ondertussen bewerkt: open het om te controleren",
+        "alreadyDecided": "Al beslist",
+        "other": "Kon niet goedkeuren",
+        "notSent": "Niet verzonden: probeer opnieuw"
+      },
+      "errors": {
+        "slotPassed": "De geplande tijd is verstreken. Kies een andere tijd.",
+        "changed": "Dit bericht is veranderd terwijl je las. Lees het opnieuw en keur daarna goed.",
+        "alreadyDecided": "Iemand heeft al over dit bericht beslist."
+      },
+      "loadMore": "Meer tonen",
+      "composerNote": {
+        "pending": "De AI heeft dit bericht geschreven. Het wordt om {time} gepubliceerd zodra je het goedkeurt.",
+        "expired": "De geplande tijd is verstreken. Kies een nieuwe tijd en keur daarna goed.",
+        "rejected": "Je hebt dit bericht verworpen. Kies een tijd en keur het goed om het te publiceren."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} niet op tijd goedgekeurd",
+      "approveAllShown": "De {count} getoonde {count, plural, one {bericht} other {berichten}} goedkeuren die nog op tijd zijn",
+      "leftOutNoPicture": "{count, plural, one {# bericht heeft geen afbeelding en is niet inbegrepen.} other {# berichten hebben geen afbeelding en zijn niet inbegrepen.}}",
+      "leftOutNotLoaded": "Alleen de getoonde berichten zijn inbegrepen. Toon meer om de rest mee te nemen.",
+      "emptyHint": "Er wachten nog geen berichten op goedkeuring. Berichten verschijnen hier zodra je terugkerende AI-berichten er een klaar hebben."
+    },
+    "language": {
+      "label": "Taal van het bericht",
+      "byPage": "Taal van de pagina",
+      "byPageNamed": "Taal van de pagina ({name})",
+      "other": "Andere…",
+      "search": "Zoek een taal",
+      "noMatch": "Geen taal gevonden",
+      "hint": "De AI schrijft het bericht, de slides en de video in deze taal."
     }
   }
 }

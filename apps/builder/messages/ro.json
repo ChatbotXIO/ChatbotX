@@ -4655,7 +4655,13 @@
     "title": "Token spațiu de lucru"
   },
   "dialog": {
-    "deleteConfirmation": "Ești absolut sigur?\nAceastă acțiune nu poate fi anulată.\nAceasta va șterge definitiv {feature} de pe serverele noastre."
+    "deleteConfirmation": "Ești absolut sigur?\nAceastă acțiune nu poate fi anulată.\nAceasta va șterge definitiv {feature} de pe serverele noastre.",
+    "leaveGuard": {
+      "title": "Părăsești pagina?",
+      "body": "Modificările pe care tocmai le-ai făcut nu sunt salvate.",
+      "stay": "Rămân",
+      "leave": "Părăsesc pagina"
+    }
   },
   "messages": {
     "timeAgo": {
@@ -13976,7 +13982,11 @@
       "hideComments": "Ascunde toate comentariile",
       "hidePhoneComments": "Ascunde comentariile cu număr de telefon",
       "skipComments": "Omite comentariile (marchează ca citite)",
-      "unavailable": "Acest canal nu acceptă încă setări de comentarii pe postare."
+      "unavailable": "Acest canal nu acceptă încă setări de comentarii pe postare.",
+      "label": "Setări",
+      "connected": "Pagini conectate",
+      "feeds": "Surse de postare automată (RSS)",
+      "aiInUse": "AI utilizat"
     },
     "sync": {
       "refresh": "Reîmprospătează postările",
@@ -14045,9 +14055,7 @@
     "tabs": {
       "posts": "Postări",
       "calendar": "Calendar",
-      "connect": "Conectează",
-      "feeds": "Fluxuri",
-      "analytics": "Analiză"
+      "analytics": "Performanță"
     },
     "calendar": {
       "views": {
@@ -14084,7 +14092,8 @@
       "scheduleLabel": "Programează pentru",
       "pickTime": "Alege data și ora",
       "status": {
-        "draft": "Ciornă"
+        "draft": "Ciornă",
+        "awaitingApproval": "Așteaptă aprobarea ta"
       },
       "errors": {
         "past": "Alege o oră la cel puțin 15 minute de acum.",
@@ -14467,12 +14476,18 @@
     },
     "show": {
       "label": "Afișează",
-      "channels": "Pe canale"
+      "channels": "Lista de postări",
+      "awaiting": "În așteptarea aprobării"
     },
     "composed": {
       "deleted": "Postarea a fost ștearsă.",
       "deleteTitle": "Ștergi această postare?",
-      "deleteDescription": "O ciornă este ștearsă definitiv. O postare programată este anulată și nu va fi publicată."
+      "deleteDescription": "O ciornă este ștearsă definitiv. O postare programată este anulată și nu va fi publicată.",
+      "primary": {
+        "continue": "Continuă",
+        "approve": "Aprobă",
+        "viewError": "Vezi eroarea"
+      }
     },
     "analytics": {
       "title": "Analiza postărilor",
@@ -14526,7 +14541,7 @@
         "description": "{metric}: creștere pe canal sau pagină",
         "by": {
           "channel": "Canale",
-          "inbox": "Pagini și conturi"
+          "inbox": "Pagini"
         },
         "empty": "Nu există date pentru aceste filtre"
       },
@@ -14555,13 +14570,14 @@
         "cellEmpty": "{when}: nicio postare",
         "legendLow": "Mai mic",
         "legendHigh": "Mai mare",
-        "legendTop": "Cele mai bune intervale",
-        "scoreHint": "Un scor de 1,0 reprezintă o postare obișnuită a aceleiași pagini.",
+        "legendTop": "Cele mai bune intervale ({min}+ postări)",
+        "scoreHint": "Culoarea arată scorul fiecărui interval, chiar și al unuia cu o singură postare, deci cea mai întunecată celulă poate fi un interval cu prea puține date pentru a fi clasat. Un scor de 1,0 reprezintă o postare tipică a aceleiași pagini. Cele mai bune intervale sunt clasate doar dintre cele cu cel puțin {min} postări.",
         "topHeading": "Cele mai puternice intervale",
         "slotDetail": "Scor {score} · {posts, plural, one {# postare} other {# postări}}",
         "insufficientTitle": "Încă nu sunt suficiente date",
         "insufficientHint": "Cele mai bune momente necesită cel puțin {min} postări publicate cu 90 până la 3 zile în urmă. Găsite: {count}.",
-        "capped": "A fost folosit doar un eșantion din cele mai recente postări."
+        "capped": "A fost folosit doar un eșantion din cele mai recente postări.",
+        "topReason": "Clasate după scorul median dintre intervalele cu cel puțin {min} postări. Primul interval se bazează pe {posts} postări."
       },
       "coverage": {
         "noneTitle": "Încă nu există istoric",
@@ -14614,6 +14630,29 @@
         "rateLimited": "Canalul a cerut să încetinești. Încearcă din nou peste câteva minute.",
         "failed": "Exportul a eșuat. Încearcă din nou."
       }
+    },
+    "header": {
+      "plan": "Planifică",
+      "create": "Creează postare",
+      "blocked": "Planul sau perioada de probă a acestui spațiu de lucru a expirat, deci nu se pot crea postări."
+    },
+    "create": {
+      "label": "Cum creezi postarea",
+      "quick": "Rapid cu AI",
+      "write": "O scriu eu"
+    },
+    "alerts": {
+      "needsAttention": "{count, plural, one {# postare necesită atenție} other {# postări necesită atenție}}",
+      "view": "Vezi"
+    },
+    "moreActions": "Mai multe acțiuni",
+    "start": {
+      "noPageTitle": "Conectează o pagină ca să începi să postezi",
+      "noPageAction": "Conectează o pagină",
+      "noPostsTitle": "Încă nu există postări"
+    },
+    "edit": {
+      "title": "Editează postarea"
     }
   },
   "socialAccounts": {
@@ -14664,6 +14703,7 @@
     "draftSaved": "Ciornă salvată",
     "noTargets": "Alege cel puțin o destinație pentru a începe.",
     "preview": "Previzualizare",
+    "previewPage": "Pagina de previzualizat",
     "previewError": "Previzualizarea nu a putut fi actualizată.",
     "issueCount": "Probleme de rezolvat: {count}",
     "saveDraft": "Salvează ciorna",
@@ -14714,6 +14754,7 @@
       "mediaTooLong": "Un videoclip este prea lung.",
       "mediaTooMany": "Prea multe fișiere.",
       "mediaTooShort": "Un videoclip este prea scurt.",
+      "mediaResolutionTooLow": "Imaginea unui videoclip este mai mică decât permite rețeaua.",
       "optionsInvalid": "Setările nu sunt valide.",
       "textRequired": "Textul este obligatoriu.",
       "textTooLong": "Textul este prea lung.",
@@ -14722,7 +14763,9 @@
       "tooManyParts": "Sunt mai multe părți decât permite rețeaua.",
       "partTextRequired": "Această parte are nevoie de text.",
       "partTextTooLong": "Această parte este mai lungă decât permite rețeaua.",
-      "tooManyLinks": "Acest text conține mai multe linkuri decât permite Threads (maximum 5)."
+      "tooManyLinks": "Acest text conține mai multe linkuri decât permite Threads (maximum 5).",
+      "mediaProcessingFailed": "Un fișier nu a putut fi optimizat. Înlocuiește-l cu alt fișier.",
+      "coverImageInvalid": "Imaginea de copertă nu poate fi folosită. Alege altă imagine (Instagram cere un JPEG de cel mult 8 MB)."
     },
     "publishStarted": "Publicarea a început",
     "publishRefused": "Postarea nu poate fi publicată așa cum este. Rezolvă problemele afișate.",
@@ -14811,21 +14854,6 @@
     "partsRemaining": "{count, plural, one {Se mai poate adăuga # parte} other {Se mai pot adăuga # părți}}",
     "firstCommentTitle": "Primul comentariu",
     "firstCommentPlaceholder": "Publicat ca comentariu imediat după postare",
-    "aiAssist": "Scrie cu AI",
-    "aiPrivacy": "Textul pe care îl oferi este trimis furnizorului de IA pe care îl alegi mai jos. Nu se salvează și nu se publică nimic până nu îl inserezi.",
-    "aiIntegration": "Integrare IA",
-    "aiNoIntegration": "Nicio integrare IA nu este conectată încă.",
-    "aiConnectIntegration": "Conectează o integrare IA",
-    "aiMode": "Ce ar trebui să facă AI-ul?",
-    "aiModes": {
-      "write": "Scrie o postare nouă",
-      "rewrite": "Rescrie",
-      "shorten": "Scurtează",
-      "expand": "Extinde",
-      "tone": "Schimbă tonul",
-      "fit": "Adaptează la limita destinației",
-      "hashtags": "Sugerează hashtaguri"
-    },
     "aiTone": "Ton",
     "aiTones": {
       "friendly": "Prietenos",
@@ -14836,38 +14864,17 @@
       "persuasive": "Persuasiv",
       "inspiring": "Inspirațional"
     },
-    "aiBrief": "Despre ce este postarea?",
-    "aiBriefPlaceholder": "De exemplu: anunță oferta de weekend, reducere de 20%",
-    "aiUsesPostText": "Folosește textul postării de mai sus.",
-    "aiNeedsPostText": "Scrie mai întâi textul postării.",
-    "aiFitNeedsDestination": "Alege mai întâi o destinație.",
-    "aiGenerate": "Generează",
-    "aiGenerating": "Se scrie…",
-    "aiSuggestion": "Sugestie",
-    "aiCutToLimit": "Tăiat la limita de {limit, plural, one {# caracter} other {# caractere}}.",
-    "aiInsert": "Inserează la final",
-    "aiReplace": "Înlocuiește textul postării",
-    "aiHashtags": "Hashtaguri",
     "aiEmoji": "Emoji",
-    "aiCallToAction": "Îndemn la acțiune",
-    "aiCallToActionText": "Textul îndemnului la acțiune (opțional)",
-    "aiCallToActionPlaceholder": "De exemplu: Rezervă-ți masa astăzi",
-    "aiVariants": "Opțiuni",
-    "aiPerNetwork": "Scrie pentru fiecare canal",
-    "aiPerNetworkHint": "O versiune în stilul fiecărei rețele.",
-    "aiOption": "Opțiunea {number}",
-    "aiApplyTo": "Aplică la {network}",
-    "aiApplyToEach": "Aplică la fiecare canal",
-    "aiHashtagPick": "Fă clic pe un hashtag pentru a-l adăuga la postare.",
     "aiErrors": {
-      "modelNotChosen": "Alege o integrare IA și un model pentru a scrie cu IA.",
       "needsReconfiguration": "Integrarea IA aleasă lipsește, este dezactivată sau nu este validă.",
       "rateLimited": "Prea multe cereri AI. Încearcă din nou peste puțin timp.",
       "timeout": "Modelul AI nu a răspuns la timp. Încearcă din nou.",
       "provider": "Furnizorul de AI nu a putut scrie textul. Încearcă din nou.",
       "inProgress": "O cerere AI rulează deja.",
       "blocked": "Planul sau perioada de probă a acestui spațiu de lucru a expirat.",
-      "generic": "Textul nu a putut fi scris. Încearcă din nou."
+      "generic": "Textul nu a putut fi scris. Încearcă din nou.",
+      "notConnected": "Conectează o integrare IA în setări pentru a scrie cu IA.",
+      "dailyLimit": "Limita de AI de astăzi a fost atinsă. Încearcă din nou mâine."
     },
     "snippets": "Fragmente",
     "snippetsKinds": {
@@ -14953,6 +14960,32 @@
       "excluded": "Omisă",
       "missed": "Ratată",
       "skipped": "Nu a fost creată"
+    },
+    "videoCover": {
+      "title": "Copertă",
+      "frame": "Previzualizare copertă",
+      "position": "Alege cadrul pentru copertă",
+      "at": "La {seconds} s",
+      "usedBy": "{used} folosesc această copertă.",
+      "usedAndIgnored": "{used} folosesc această copertă; {ignored} o aleg pe a lor.",
+      "modeFrame": "Alege un cadru",
+      "modeImage": "Încarcă o copertă",
+      "chooseImage": "Alege imaginea",
+      "changeImage": "Schimbă imaginea",
+      "removeImage": "Elimină imaginea",
+      "imageAlt": "Previzualizare imagine de copertă",
+      "imageUsedBy": "{used} folosesc această imagine.",
+      "frameUsedBy": "{used} folosesc cadrul ales.",
+      "othersPickOwn": "{ignored} își aleg singure coperta.",
+      "imageHint": "Instagram cere un JPEG de cel mult 8 MB."
+    },
+    "mediaStatus": {
+      "processing": "{kind, select, video {Se optimizează videoclipul…} other {Se optimizează imaginea…}}",
+      "failed": "{kind, select, video {Acest videoclip nu poate fi citit} other {Această imagine nu poate fi citită}}",
+      "retry": "Încearcă din nou",
+      "uploadAnother": "{kind, select, video {Încarcă alt videoclip} other {Încarcă altă imagine}}",
+      "publishWait": "{kind, select, video {Așteaptă finalizarea optimizării videoclipului} other {Așteaptă finalizarea optimizării imaginii}}",
+      "scheduleHint": "{kind, select, video {Postarea va fi publicată după optimizarea videoclipului} other {Postarea va fi publicată după optimizarea imaginii}}"
     }
   },
   "postCommentVariables": {
@@ -15898,6 +15931,776 @@
     "notes": {
       "some": "{channel}: doar {styles}",
       "none": "{channel} afișează simbolurile ca atare"
+    }
+  },
+  "forbidden": {
+    "title": "Ai nevoie de acces de administrator",
+    "description": "Această secțiune este doar pentru administratorii spațiului de lucru. Cere unui administrator să îți dea acces sau să facă modificarea."
+  },
+  "elevenlabs": {
+    "title": "ElevenLabs",
+    "connect": {
+      "description": "Citește videoclipurile cu voce tare, cu voci naturale din propriul cont ElevenLabs. ElevenLabs taxează contul tău pentru fiecare caracter citit.",
+      "label": "Voce off (ElevenLabs)"
+    },
+    "settings": {
+      "modelLabel": "Stilul vocii",
+      "modelHint": "Ambele citesc vietnameza. „Mai naturală” folosește aproximativ dublul creditelor pe caracter.",
+      "models": {
+        "eleven_flash_v2_5": "Rapidă, economică",
+        "eleven_v3": "Mai naturală"
+      },
+      "save": "Salvează",
+      "saved": "Setări salvate"
+    }
+  },
+  "seedance": {
+    "connect": {
+      "description": "Creează videoclipuri scurte cu AI din propriul cont Seedance. Fiecare videoclip se taxează pe acel cont.",
+      "label": "Video AI (Seedance)"
+    },
+    "settings": {
+      "resolutionLabel": "Rezoluție implicită",
+      "resolutionHint": "Folosită pentru videoclipurile AI noi, dacă un videoclip nu cere alta. O rezoluție mai mare costă mai mult, iar nu orice model face orice rezoluție.",
+      "watermarkLabel": "Adaugă implicit filigranul „AI Generated”",
+      "save": "Salvează",
+      "saved": "Setări salvate"
+    },
+    "title": "Seedance"
+  },
+  "socialPostsAi": {
+    "suggestIdeas": "Sugerează idei",
+    "suggestingIdeas": "Se sugerează idei…",
+    "stepOf": "Pasul {step} / {total}",
+    "aiInUse": {
+      "title": "AI în uz",
+      "intro": "Sistemul a ales dintre AI-urile conectate de tine. Poți schimba oricând; alegerea se folosește și la apelurile prin API.",
+      "change": "Schimbă",
+      "connect": "Conectează",
+      "done": "Gata",
+      "notConnected": "Neconectat",
+      "connectMore": "Conectează mai multe AI",
+      "onlyConnected": "Sunt afișate doar AI-urile pe care le-ai conectat.",
+      "adminOnly": "Doar un administrator al spațiului de lucru poate schimba AI-ul folosit.",
+      "tasks": {
+        "write": "Scrierea postărilor",
+        "image": "Desenarea imaginilor",
+        "voice": "Voce în off în videoclipuri",
+        "video": "Filmarea unui videoclip"
+      },
+      "needs": {
+        "write": "necesită un AI conectat",
+        "image": "necesită OpenAI, Gemini sau Muse",
+        "voice": "necesită OpenAI sau ElevenLabs",
+        "video": "necesită Seedance"
+      },
+      "pick": "Alege AI-ul: {task}",
+      "voiceName": "voce {voice}",
+      "line": "În uz: {name}",
+      "changeAi": "Schimbă AI-ul",
+      "replaced": "AI-ul ales nu mai este disponibil. Se folosește {name} în locul lui.",
+      "saveError": "AI-ul nu a putut fi schimbat. Încearcă din nou."
+    },
+    "prompt": {
+      "boxLabel": "Ce vrei să postezi?",
+      "placeholder": "Ce vrei să postezi? De exemplu: un produs nou, o promoție, un sfat util",
+      "create": "Creează postarea",
+      "preparing": "Se pregătește postarea ta…",
+      "selectOne": "Selectează cel puțin o pagină",
+      "noAi": "Conectează o IA pentru a crea o postare dintr-o propoziție",
+      "connectAi": "Conectează IA",
+      "writeMyself": "Scriu eu postarea",
+      "noDestination": "Nu ai conectat încă o pagină pe care să postezi",
+      "connectPage": "Conectează o pagină",
+      "needsTopic": "Sunt prea puține informații despre această pagină ca AI să aleagă un subiect. Scrie ce vrei să postezi."
+    },
+    "draft": {
+      "bannerTitle": "IA a scris asta din propoziția ta",
+      "bannerNoSentence": "IA a ales o idee de pe pagina ta",
+      "rewrite": "Rescrie",
+      "rewriting": "Se rescrie…",
+      "rewritten": "Versiune nouă scrisă",
+      "rewriteConfirmTitle": "Înlocuiești modificările tale?",
+      "rewriteConfirmBody": "Ai editat textul. Rescrierea îl înlocuiește cu o versiune nouă. Poți anula imediat după.",
+      "mediaPreparing": "Se pregătește imaginea…",
+      "mediaDrawnByAi": "Desenată de IA",
+      "mediaDrawAnother": "Desenează altă imagine",
+      "mediaUseMine": "Folosește poza mea",
+      "mediaChoose": "Alege o imagine",
+      "mediaFailed": "Postarea este scrisă. Imaginea nu a putut fi creată.",
+      "mediaRequiredFor": "Nu se poate publica fără imagine: {names}.",
+      "missingList": "Detalii de completat",
+      "missingChip": "Atinge pentru a completa [{name}]",
+      "missingFooter": "{count, plural, one {Mai trebuie completat # loc} other {Mai trebuie completate # de locuri}}: {names}",
+      "fill": "Completează",
+      "fillTitle": "Completează {name}",
+      "fillApply": "Aplică",
+      "postingTime": "Ora postării",
+      "pickOwnTime": "Aleg eu",
+      "scheduleAt": "Programează pentru {time}",
+      "scheduleMissingTitle": "Mai lipsesc unele detalii",
+      "scheduleMissingBody": "Mai ai de completat: {names}. Programezi oricum?",
+      "scheduleAnyway": "Programează oricum"
+    },
+    "inline": {
+      "shorten": "Scurtează pentru {name}",
+      "useProductImage": "Folosește imaginea produsului",
+      "shortened": "Text scurtat pentru {name}",
+      "outdated": "Textul s-a schimbat cât timp lucra AI-ul, așa că nu s-a înlocuit nimic.",
+      "productImageAdded": "Imaginea produsului a fost adăugată",
+      "firstCommentAdded": "Primul comentariu a fost adăugat",
+      "useFirstComment": "Folosește comentariul sugerat: {text}",
+      "suggestFirstComment": "Sugerează un prim comentariu",
+      "createImage": "Creează o imagine pentru această postare",
+      "createVideo": "Creează un videoclip din această postare"
+    },
+    "review": {
+      "remaining": "{count, plural, one {A rămas # lucru înainte de postare} other {Au rămas # lucruri înainte de postare}}"
+    },
+    "errors": {
+      "cannotWrite": "Nu am putut scrie postarea. Încearcă din nou.",
+      "brokenAi": "IA a refuzat cererea: cheia este invalidă sau contul nu mai are credit ori a atins limita de cheltuieli. Verifică în Integrări.",
+      "reconnectAi": "Deschide Integrări"
+    },
+    "pageProfile": {
+      "entry": "Ce înțelege AI despre pagina ta",
+      "title": "Ce înțelege AI despre pagina ta",
+      "intro": "AI citește pagina ta și postările vechi. Corectează ce e greșit și își va aminti.",
+      "sells": "Ce vinzi",
+      "voice": "Cum scrii",
+      "contact": "Adresă, program, telefon",
+      "questions": "Ce întreabă clienții",
+      "edit": "Editează",
+      "editField": "Editează {field}",
+      "sourceLine": "AI a citit: {sources}",
+      "sources": {
+        "facts": "informațiile paginii",
+        "posts": "postările vechi",
+        "comments": "comentariile de la postările tale",
+        "products": "produsele tale"
+      },
+      "editedByYou": "Ai scris tu asta",
+      "empty": "Încă nu s-a găsit nimic",
+      "instructionsTitle": "Ce i-ai spus AI-ului",
+      "instructionAdd": "Adaugă o indicație",
+      "instructionPlaceholder": "De exemplu: fără emoji",
+      "instructionRemove": "Elimină: {text}",
+      "instructionRemoved": "Indicație eliminată",
+      "updated": "Actualizat {time}",
+      "rebuild": "Citește din nou pagina",
+      "rebuilding": "Se citește pagina…",
+      "notRead": "IA nu a citit încă această pagină.",
+      "readNow": "Citește pagina",
+      "thinTitle": "Pagina nu are încă suficiente date",
+      "sellsQuestion": "Ce vinzi?",
+      "sellsPlaceholder": "De exemplu: cafea sărată și produse de patiserie dimineața",
+      "failedTitle": "AI nu a putut citi încă pagina ta. Încearcă din nou.",
+      "pickPage": "Pagină",
+      "rebuildTooSoon": "Poți citi din nou pagina la {minutes} minute după ultima dată.",
+      "refreshFailed": "AI nu a putut citi pagina ta acum. Vezi versiunea anterioară.",
+      "slow": "Durează mai mult decât de obicei. Pagina se va actualiza când se termină."
+    },
+    "guided": {
+      "rail": {
+        "label": "Pașii postării",
+        "1": "Subiect",
+        "2": "Conținut",
+        "3": "Imagine / video",
+        "4": "Ora publicării",
+        "5": "Verificare"
+      },
+      "entry": "Pas cu pas cu AI",
+      "skip": "Omite",
+      "createForMe": "Creează o postare pentru mine",
+      "noAi": {
+        "title": "Vrei ca AI să scrie postări pentru tine?",
+        "body": "Conectează un AI o singură dată cu cheia ta API. Poți în continuare să scrii singur mai jos."
+      },
+      "source": {
+        "product": "Dintr-un produs",
+        "comment": "Clienții întreabă des",
+        "occasion": "În curând",
+        "pastPost": "Dintr-o postare anterioară",
+        "pageFit": "Se potrivește paginii tale"
+      },
+      "step1": {
+        "title": "Despre ce vrei să postezi?",
+        "description": "Alege o idee. AI sugerează pe baza paginii, a postărilor anterioare, a produselor și a întrebărilor clienților.",
+        "more": "Vezi alte idei",
+        "haveOwn": "Ai deja ceva?",
+        "ownIdea": "Ideea mea",
+        "myImage": "Imaginea mea",
+        "oneProduct": "Un produs",
+        "askNote": "Tu dai detaliile, AI scrie",
+        "createForMeHint": "Nu vrei să alegi? AI alege ideea, scrie postarea și alege imaginea și ora.",
+        "sellsContinue": "Arată ideile"
+      },
+      "question": {
+        "title": "AI are nevoie de ceva de la tine",
+        "description": "AI nu ghicește prețuri sau promoții. Le completezi tu, AI scrie postarea.",
+        "extra": "Altceva (opțional)",
+        "write": "Scrie postarea",
+        "ownTitle": "Despre ce este postarea?",
+        "ownLabel": "Ideea ta"
+      },
+      "step2": {
+        "title": "Alege un început",
+        "start": "Scrie cu AI",
+        "perPage": "Postarea pentru fiecare pagină",
+        "next": "Următorul: alege imaginea",
+        "rewrite": "Rescrie",
+        "shorter": "Mai scurt",
+        "funnier": "Mai amuzant",
+        "edit": "Editează textul",
+        "doneEditing": "Gata"
+      },
+      "step3": {
+        "title": "Alege imaginea",
+        "yours": "Imaginile tale",
+        "upload": "Încarcă o imagine",
+        "noImage": "Nu am nevoie de imagine",
+        "next": "Următorul: alege ora",
+        "tab": {
+          "image": "O imagine",
+          "video": "Video",
+          "carousel": "Mai multe imagini"
+        },
+        "makeVideo": "Fă un videoclip",
+        "videoOnly": "{names} acceptă doar video.",
+        "uploadVideo": "Încarcă videoclipul tău"
+      },
+      "step4": {
+        "title": "Când postezi?",
+        "next": "Verifică postarea",
+        "now": "Postează acum",
+        "pick": "Alege o oră",
+        "later": "Mai târziu",
+        "reasonGeneral": "Pagina ta nu are încă destule postări pentru a ști cea mai bună oră. La această oră sunt mulți oameni online.",
+        "reason": {
+          "bestTime": "Postările tale la această oră sunt de obicei văzute mai mult.",
+          "nextFreeSlot": "Următoarea oră la care pagina ta postează de obicei.",
+          "emptyDay": "Nu ai încă nicio postare în această zi."
+        },
+        "error": "Nu am putut încărca orele. Încearcă din nou."
+      },
+      "step5": {
+        "title": "De verificat înainte de postare",
+        "todo": "{count, plural, one {Mai este # lucru înainte de postare} other {Mai sunt # de lucruri înainte de postare}}",
+        "issue": {
+          "missingFact": "Postării îi lipsește: {name}.",
+          "tooLong": "Postarea este prea lungă pentru {name}.",
+          "mediaRequired": "{name} are nevoie de o imagine sau un videoclip.",
+          "channelUnsupported": "{name} nu poate publica încă această postare.",
+          "videoRequired": "{name} are nevoie de un videoclip."
+        },
+        "fixText": "Editează",
+        "postTo": "Postează pe",
+        "when": "Când",
+        "change": "Schimbă",
+        "saveDraft": "Salvează ciorna",
+        "postNow": "Postează acum",
+        "footerNote": "Postarea apare doar când apeși acest buton. Postările în lucru se salvează automat.",
+        "editMore": "Editează în detaliu",
+        "done": "Gata",
+        "makeVideo": "Fă un videoclip",
+        "renderVideo": "Montează videoclipul",
+        "waitsForMedia": "Imaginea sau videoclipul tău se creează încă. Îl poți programa sau posta când este gata."
+      },
+      "working": {
+        "title": "AI pregătește postarea ta",
+        "stop": "Oprește",
+        "idea": "Se alege o idee",
+        "write": "Se scrie postarea",
+        "image": "Se alege imaginea",
+        "time": "Se alege ora",
+        "hint": "Textul apare primul. De obicei durează mai puțin de un minut."
+      },
+      "inProgress": {
+        "title": "În lucru",
+        "continue": "Continuă",
+        "noText": "Postare fără text",
+        "missing": "{count, plural, one {Mai este necesar # lucru} other {Mai sunt necesare # de lucruri}}",
+        "delete": "Șterge"
+      },
+      "changedElsewhere": "Această postare a fost modificată în altă parte, așa că am deschis-o în editor."
+    },
+    "composerIdeas": {
+      "title": "Nu știi ce să scrii?"
+    },
+    "chips": {
+      "better": "Scrie mai bine",
+      "opening": "Schimbă începutul",
+      "perChannel": "Ajustează pe canale"
+    },
+    "sheet": {
+      "titleBetter": "Scrie mai bine",
+      "titleOpening": "Schimbă începutul",
+      "titlePerChannel": "Ajustează pe canale",
+      "description": "Alege o versiune pentru postarea ta.",
+      "youWrote": "Ai scris",
+      "again": "Încearcă din nou",
+      "shorter": "Mai scurt",
+      "playful": "Mai jucăuș",
+      "hashtags": "Adaugă hashtaguri",
+      "options": "Opțiuni",
+      "toneAuto": "Păstrează tonul meu",
+      "keep": "Păstrează versiunea mea",
+      "use": "Folosește această versiune",
+      "applied": "Textul postării a fost înlocuit",
+      "stale": "Textul tău s-a schimbat cât timp era deschis. Închide și încearcă din nou.",
+      "close": "Închide",
+      "replacesOwn": "Textul scris separat pentru anumite pagini este înlocuit și el."
+    },
+    "media": {
+      "attachError": "Fișierul este gata, dar nu a putut fi adăugat. Alege-l din biblioteca ta.",
+      "keptInRow": "Imaginea AI este gata. Se află în rândul de imagini; alegerea ta nu s-a schimbat.",
+      "videoKept": "Videoclipul este gata și salvat în biblioteca ta. Fișierele tale nu au fost înlocuite.",
+      "voiceSkipped": {
+        "voiceNotConnected": "Videoclipul a fost creat fără sunet: nu este conectată nicio IA vocală. Conectează OpenAI sau ElevenLabs.",
+        "voiceTextTooLong": "Videoclipul a fost creat fără sunet: o propoziție este prea lungă pentru a fi citită. Scurteaz-o.",
+        "voiceKeyInvalid": "Videoclipul a fost creat fără sunet: ElevenLabs a respins cheia ta. Reconectează ElevenLabs.",
+        "voiceQuotaExceeded": "Videoclipul a fost creat fără sunet: creditele ElevenLabs sau limita zilnică s-au epuizat.",
+        "voiceNotFound": "Videoclipul a fost creat fără sunet: vocea aleasă nu mai există în contul tău ElevenLabs. Alege altă voce.",
+        "voiceRateLimited": "Videoclipul a fost creat fără sunet: ElevenLabs era ocupat. Încearcă din nou peste puțin timp.",
+        "voiceFailed": "Videoclipul a fost creat fără sunet: vocea nu a putut fi citită. Încearcă din nou."
+      },
+      "aiRowTitle": "AI desenează pentru această postare",
+      "drawForPost": "Creează o imagine pentru această postare",
+      "noImageAi": "Conectează o IA care poate desena imagini ca să creezi una aici.",
+      "imageWorking": "Se desenează imaginea…",
+      "videoWorking": "Se montează videoclipul…",
+      "imageHint": "Poți continua să lucrezi. Imaginea se adaugă când este gata.",
+      "videoHint": "Un videoclip vertical. Se adaugă când este gata.",
+      "scene": "scena {done} / {total}",
+      "stop": "Oprește",
+      "errors": {
+        "generic": "Nu s-a putut crea. Nu s-a adăugat nimic în postare. Încearcă din nou.",
+        "imageModelUnavailable": "Nicio IA care desenează imagini nu este conectată. Conectează una sau alege propria imagine.",
+        "integrationUnavailable": "IA conectată nu este disponibilă. Verific-o în Integrări și încearcă din nou.",
+        "mediaJobInProgress": "Se creează deja altceva. Așteaptă să se termine.",
+        "mediaKindUnavailable": "Acest server nu poate face încă asta. Alege propriul fișier.",
+        "providerError": "De data aceasta IA nu a reușit să creeze. Încearcă din nou.",
+        "rateLimited": "Prea multe cereri către IA. Încearcă din nou peste un moment.",
+        "resultUnknown": "Nu știm dacă a fost creat. Verifică biblioteca înainte să încerci din nou.",
+        "sceneImageInvalid": "Una dintre imagini nu poate fi folosită. Schimbă imaginea scenei respective și încearcă din nou.",
+        "sceneImageMissing": "Una dintre imagini a fost ștearsă din bibliotecă. Schimbă imaginea scenei respective.",
+        "timeout": "A durat prea mult. Încearcă din nou.",
+        "videoRenderFailed": "Videoclipul nu a putut fi asamblat. Încearcă din nou.",
+        "videoTooLong": "Videoclipul ar depăși 60 de secunde. Scurtează propozițiile sau elimină o scenă.",
+        "videoUnsupportedOnServer": "Acest server nu poate crea încă videoclipuri. Încarcă propriul videoclip.",
+        "workerUnavailable": "Serviciul care creează conținut nu rulează. Încearcă din nou peste câteva minute.",
+        "readFailed": "Nu am putut citi cum merge. Încearcă din nou.",
+        "contentRejected": "IA a refuzat această cerere din motive de siguranță. Schimbă descrierea sau imaginea și încearcă din nou."
+      },
+      "cancelError": "Nu s-a putut opri. Încearcă din nou.",
+      "notVideo": "Alege un fișier video.",
+      "aiBadge": "IA",
+      "waitsForOther": "Se creează deja altă imagine sau alt videoclip. Așteaptă să se termine.",
+      "carouselWorking": "Se desenează diapozitivele…",
+      "slide": "diapozitiv {done} / {total}",
+      "carouselHint": "Mai multe imagini. Se adaugă când sunt gata.",
+      "carouselKept": "Diapozitivele sunt gata și salvate în biblioteca ta. Fișierele tale nu au fost înlocuite.",
+      "styleLabel": "Stil",
+      "styles": {
+        "studio": "Studio",
+        "lifestyle": "Stil de viață",
+        "flatLay": "Flat lay",
+        "minimal": "Minimalist",
+        "seasonal": "De sezon"
+      },
+      "promptLabel": "Scrie tu întreaga descriere",
+      "directionLabel": "Indicații suplimentare (opțional)",
+      "advancedToggle": "Avansat",
+      "directionExample": "De exemplu: fundal de lemn, lumină puternică",
+      "promptNote": "IA va desena exact asta și va ignora indicațiile de mai sus."
+    },
+    "video": {
+      "scenesTitle": "Scene: câte o imagine și o propoziție",
+      "sceneText": "Textul scenei {number}",
+      "imageOwn": "Imaginea ta",
+      "imageAi": "O desenează IA",
+      "editText": "Editează textul",
+      "changeImage": "Schimbă imaginea",
+      "removeScene": "Elimină scena {number}",
+      "addScene": "Adaugă o scenă",
+      "needsImageAi": "O scenă fără imagine are nevoie de o IA care desenează. Conectează una sau alege imagini.",
+      "voice": "Voce off",
+      "voiceHint": "Citește fiecare propoziție cu voce tare",
+      "noVoiceAi": "Nu este conectată nicio IA vocală, deci videoclipul nu are sunet. Conectează OpenAI sau ElevenLabs pentru a adăuga o voce.",
+      "unavailable": "Pe acest server nu se pot crea încă videoclipuri. Încarcă propriul videoclip.",
+      "render": "Montează videoclipul",
+      "drawsMissing": "IA desenează o imagine pentru fiecare scenă care nu are una.",
+      "dialogTitle": "Creează un videoclip din această postare",
+      "dialogDescription": "Alege scenele, apoi montează videoclipul.",
+      "voiceName": "Voce",
+      "voiceNamed": "Voce: {voice}",
+      "voicePreview": "Ascultă vocea {voice}",
+      "voiceSaveError": "Vocea nu a putut fi salvată. Videoclipul va folosi totuși vocea aleasă.",
+      "formatLabel": "Formatul videoclipului",
+      "formatVertical": "Vertical 9:16",
+      "formatSquare": "Pătrat 1:1",
+      "formatFeed": "Feed 4:5",
+      "formatHint": "Verticalul se potrivește pentru Reels, TikTok și Stories. Pătratul și 4:5 arată cel mai bine în feed.",
+      "customize": "Personalizează",
+      "transitions": "Tranziție lină între scene",
+      "transitionsHint": "Fiecare scenă se topește ușor în următoarea.",
+      "captions": "Text pe videoclip",
+      "captionsHint": "Afișează fiecare propoziție pe videoclip. Cu voce în off, apare cât timp este rostită.",
+      "voiceProvider": "Cine citește videoclipul",
+      "elevenlabsKeyRejected": "ElevenLabs a respins cheia ta API.",
+      "elevenlabsLoadError": "Nu s-au putut încărca vocile tale ElevenLabs.",
+      "elevenlabsReconnect": "Reconectează",
+      "elevenlabsRetry": "Încearcă din nou",
+      "elevenlabsLanguageOnly": "Voci în {language}",
+      "elevenlabsShowMore": "Arată încă {count}",
+      "elevenlabsCost": "ElevenLabs taxează pe caracter citit, din planul tău ElevenLabs. Acest videoclip: aproximativ {count} caractere."
+    },
+    "carousel": {
+      "intro": "O postare prin care glisezi, o idee pe imagine.",
+      "chose": "AI-ul a ales <b>{kind}</b>. {reason}",
+      "needsWriterAi": "Conectează un AI care știe să scrie pentru a primi sugestii de diapozitive.",
+      "kindsLabel": "Stilul caruselului",
+      "writing": "Se scriu diapozitivele…",
+      "slidesTitle": "{count, plural, one {# imagine} other {# imagini}} · glisează pentru a vedea",
+      "headline": "Titlul diapozitivului {number}",
+      "body": "Rândul de sub titlul diapozitivului {number}",
+      "imageOwn": "Imaginea ta",
+      "imageAi": "Aceasta o desenează AI-ul",
+      "editText": "Editează textul",
+      "changeImage": "Schimbă imaginea",
+      "removeSlide": "Șterge diapozitivul {number}",
+      "addSlide": "Adaugă un diapozitiv",
+      "gap": "Diapozitivului {number} încă îi lipsește {name}.",
+      "fillGap": "Completează",
+      "skipped": "Nu se trimite către {names}: nu acceptă mai multe imagini.",
+      "range": "Paginile tale acceptă de la {min} la {max} diapozitive.",
+      "create": "Creează imaginile",
+      "needsImageAi": "Diapozitivele fără imagine au nevoie de un AI care desenează. Conectează unul sau alege imaginile tale.",
+      "drawsMissing": "{count, plural, one {# diapozitiv nu are imagine. AI-ul îl desenează, ceea ce este cu plată.} other {# diapozitive nu au imagine. AI-ul le desenează, ceea ce este cu plată.}}",
+      "rewriteTitle": "Scrii din nou diapozitivele?",
+      "rewriteBody": "Ai modificat singur unele diapozitive. Alt stil le scrie din nou și îți înlocuiește textele.",
+      "rewriteKeep": "Păstrează diapozitivele mele",
+      "rewriteConfirm": "Scrie din nou",
+      "writeSlides": "Scrie diapozitivele",
+      "kinds": {
+        "sales": "Vânzare",
+        "salesHint": "Problemă, soluție, îndemn la cumpărare",
+        "educational": "Împărtășește sfaturi",
+        "educationalHint": "Un sfat pe imagine",
+        "story": "Spune o poveste",
+        "storyHint": "Început, punct culminant, final",
+        "fromPhotos": "Din pozele tale",
+        "fromPhotosHint": "Poze reale cu text adăugat"
+      },
+      "drawByAi": "Lasă AI-ul să deseneze acest diapozitiv",
+      "videoOnly": "{names} acceptă doar un videoclip.",
+      "textChanged": "Postarea s-a schimbat. Scrii din nou diapozitivele?"
+    },
+    "plan": {
+      "entry": "Plan de conținut",
+      "title": "Plan de postări",
+      "intro": "AI-ul îți planifică următoarele postări zi cu zi, alternează tipurile de postări și ține cont de zilele de reduceri.",
+      "range": {
+        "week": "1 săptămână",
+        "month": "1 lună"
+      },
+      "perWeek": "{count, plural, one {# postare pe săptămână} other {# postări pe săptămână}}",
+      "perWeekLabel": "Postări pe săptămână",
+      "daysLabel": "Durata planului",
+      "create": "Creează planul",
+      "creating": "AI-ul îți planifică postările. Poate dura un minut sau două.",
+      "summary": "{count, plural, one {# postare} other {# postări}} de la {from} până la {to}.",
+      "week": {
+        "this": "Săptămâna aceasta",
+        "next": "Săptămâna viitoare",
+        "of": "Săptămâna din {date}"
+      },
+      "format": {
+        "image": "O imagine",
+        "carousel": "Mai multe imagini",
+        "video": "Video"
+      },
+      "label": "{format} · {source}",
+      "change": "Schimbă",
+      "changeTitle": "Schimbă această postare",
+      "anotherIdea": "Altă idee",
+      "anotherIdeaHint": "AI-ul propune o altă idee pentru aceeași zi.",
+      "skip": "Omite această postare",
+      "skipHint": "Las-o în afara planului. O poți recupera.",
+      "restore": "Recuperează",
+      "writing": "Se scrie",
+      "failed": "Nu a putut fi scrisă. Schimb-o ca să încerci din nou.",
+      "openDraft": "Deschide ciorna",
+      "needsInputStrip": "{count, plural, one {# postare are nevoie de o informație de la tine.} other {# postări au nevoie de o informație de la tine.}} AI-ul lasă [...] unde lipsește.",
+      "more": "{count, plural, one {încă # postare} other {încă # postări}}",
+      "seeAll": "Vezi tot",
+      "showLess": "Arată mai puțin",
+      "writeDrafts": "{count, plural, one {Creează # ciornă} other {Creează # ciorne}}",
+      "writeNote": "AI-ul scrie textul și așază postările ca ciorne în calendar. Imaginile, videoclipurile și butonul de publicare ale fiecărei postări rămân alegerea ta.",
+      "progress": "Scrise {done} / {total}",
+      "stalledTitle": "Scrierea s-a oprit.",
+      "stalledBody": "Acum nu se scrie nimic. Pornește din nou ca să continui de unde s-a oprit.",
+      "startAgain": "Pornește din nou",
+      "done": "{count, plural, one {# ciornă scrisă.} other {# ciorne scrise.}}",
+      "seeCalendar": "Vezi în calendar",
+      "newPlan": "Planifică din nou",
+      "thinTitle": "AI-ul trebuie să știe mai întâi ce vinzi.",
+      "thinAction": "Spune-i AI-ului despre pagina ta",
+      "emptyHint": "Alege cât de mult și cât de des, iar AI-ul îți planifică postările.",
+      "errors": {
+        "planDraftsInProgress": "Un alt plan din acest spațiu de lucru este deja în curs de scriere. Așteaptă să se termine.",
+        "planItemNotEditable": "Această postare este în curs de scriere sau a fost deja scrisă.",
+        "planNothingToDraft": "Nicio postare din acest plan nu așteaptă o ciornă.",
+        "planNoFreeSlot": "Nu mai este liberă nicio oră de publicare în această perioadă. Setează mai întâi orele.",
+        "planStartInPast": "Ziua de început a trecut deja. Alege azi sau o zi ulterioară.",
+        "planStartInvalid": "Ziua de început nu există sau e la mai mult de un an. Alege altă zi."
+      },
+      "reason": {
+        "stopped": "Scrierea s-a oprit înainte să se termine această postare. Creează din nou ciornele.",
+        "connection": "Conexiunea ta AI a fost refuzată. Verific-o în Integrări și creează din nou ciornele.",
+        "notConnected": "Nicio conexiune AI nu este activă. Conectează una și creează din nou ciornele.",
+        "busy": "AI-ul a fost prea ocupat. Creează din nou ciornele peste puțin timp.",
+        "dailyLimit": "Limita de AI de astăzi a fost atinsă. Creează din nou ciornele mâine.",
+        "retry": "De data aceasta nu a putut fi scrisă. Creează din nou ciornele.",
+        "slow": "AI-ul a durat prea mult. Creează din nou ciornele."
+      },
+      "dailyLimitNote": "Limita de AI de astăzi a fost atinsă. Postările încă nescrise rămân în plan: creează din nou ciornele mâine.",
+      "destinationsLabel": "Postările merg la",
+      "startDate": "Început",
+      "shortfall": "{planned, plural, one {Încape doar # postare} other {Încap doar # postări}} din cele {requested} cerute. Orele tale de postare și postările din coadă lasă prea puține zile libere.",
+      "shortfallAction": "Setează orele de postare"
+    },
+    "occasions": {
+      "title": "Datele proprii ale magazinului",
+      "intro": "AI te reamintește și sugerează postări înainte de aceste zile, pe lângă sărbătorile și zilele de reduceri incluse.",
+      "yearly": "în fiecare an",
+      "onceIn": "doar în {year}",
+      "deleted": "Șters",
+      "deleteTitle": "Ștergi această dată?",
+      "deleteDescription": "AI nu îți va mai aminti de {name} și nu va mai sugera postări pentru această dată.",
+      "nameLabel": "Numele datei",
+      "dayLabel": "Ziua",
+      "monthLabel": "Luna",
+      "yearLabel": "Anul",
+      "repeats": "Se repetă în fiecare an",
+      "saveError": "Data nu a putut fi salvată. Verifică ziua și încearcă din nou.",
+      "addDate": "Adaugă o dată",
+      "changeDate": "Modifică această dată",
+      "limit": "Poți păstra cel mult {max} date proprii. Șterge una pentru a adăuga alta.",
+      "dayError": "Ziua aceasta nu există în luna respectivă. Verifică ziua și luna."
+    },
+    "aiVideo": {
+      "modeLabel": "Cum faci videoclipul",
+      "assembleTitle": "Asamblează din imagini",
+      "assembleHint": "Rapid, cu fotografiile tale reale",
+      "aiTitle": "AI filmează un videoclip",
+      "aiHint": "Scenă în mișcare, cu cost",
+      "using": "Folosești:",
+      "changeAi": "Schimbă AI",
+      "promptLabel": "AI plănuiește să filmeze această scenă · o poți edita",
+      "promptAria": "Descrierea scenei",
+      "promptWriting": "Se scrie descrierea scenei…",
+      "writePrompt": "Scrie descrierea scenei",
+      "startTitle": "Începe de la această fotografie",
+      "startHint": "Ca videoclipul să semene cu produsul real",
+      "startNone": "Începe de la o fotografie (opțional)",
+      "startNoneHint": "Fără fotografie, AI filmează doar după descriere",
+      "startChange": "Schimbă",
+      "startChoose": "Alege o fotografie",
+      "startRemove": "Fără imagine de start",
+      "durationLabel": "Cât durează",
+      "seconds": "{count, plural, one {# secundă} other {# secunde}}",
+      "frameFollows": "Cadrul urmează imaginea ta.",
+      "costNoteSound": "Cu sunet. Fiecare filmare este taxată pe contul tău Seedance; un videoclip mai lung costă mai mult, iar o nouă filmare este taxată din nou.",
+      "costNote": "Fiecare filmare este taxată pe contul tău Seedance; un videoclip mai lung costă mai mult, iar o nouă filmare este taxată din nou.",
+      "create": "Filmează videoclipul · {duration}",
+      "confirmTitle": "Filmezi acest videoclip?",
+      "confirmBody": "Este taxat pe propriul tău cont Seedance. Un videoclip mai lung costă mai mult, iar o nouă filmare este taxată din nou.",
+      "confirmKeep": "Încă nu",
+      "confirmGo": "Da, filmează",
+      "connect": "Conectează Seedance în Integrări pentru a filma videoclipuri cu AI. Videoclipurile sunt taxate pe propriul tău cont Seedance. „Asamblează din imagini” funcționează și fără el.",
+      "connectLink": "Conectează Seedance",
+      "unavailable": "Videoclipul AI nu este disponibil acum. „Asamblează din imagini” funcționează în continuare.",
+      "working": "AI filmează…",
+      "workingHint": "De obicei durează câteva minute. Poți părăsi acest ecran; videoclipul se adaugă la postare când este gata.",
+      "cancel": "Anulează videoclipul",
+      "errors": {
+        "aiVideoDailyLimit": "Ai atins limita de videoclipuri AI de azi. Încearcă mâine sau asamblează un videoclip din imagini. Nu s-a taxat nimic.",
+        "aiVideoDisabled": "Videoclipul AI este dezactivat pe acest server. Nu s-a taxat nimic.",
+        "aiVideoNotConnected": "Seedance nu este conectat. Conectează-l în Integrări. Nu s-a taxat nimic.",
+        "integrationUnavailable": "Seedance nu ți-a acceptat cheia. Reconectează-l în Integrări. Dacă videoclipul începuse deja, verifică în contul Seedance dacă s-a făcut o taxare.",
+        "rateLimited": "Seedance este ocupat. Încearcă din nou peste puțin timp. Nu s-a taxat nimic.",
+        "resultUnknown": "Nu știm dacă Seedance a primit cererea. Este posibil să fi fost taxată: verifică contul Seedance înainte de a încerca din nou.",
+        "videoDownloadFailed": "Videoclipul a fost creat și taxat, dar nu a putut fi salvat. Verifică fișierul în contul tău Seedance.",
+        "videoFailed": "Seedance nu a putut crea acest videoclip. Este posibil să fi fost taxat: verifică contul Seedance înainte de a încerca din nou.",
+        "videoModelNotOpen": "Acest model Seedance nu este activat în contul tău BytePlus. Activează-l acolo, apoi încearcă din nou. Nu s-a taxat nimic.",
+        "videoAccountOverdue": "Contul tău BytePlus are un sold restant. Alimentează contul în centrul de facturare BytePlus și încearcă din nou. Nu s-a făcut nicio taxare.",
+        "videoQuotaExceeded": "Contul tău BytePlus a atins cota de utilizare sau de probă pentru acest model, sau sunt prea multe videoclipuri în așteptare. Verifică cota în consola BytePlus și încearcă din nou. Nu s-a făcut nicio taxare.",
+        "videoRealFaceRejected": "Seedance nu acceptă fotografia unei persoane reale. Alege altă fotografie de început sau elimin-o și încearcă din nou.",
+        "videoContentRejected": "Seedance a respins cererea deoarece descrierea, fotografia sau rezultatul pot conține conținut sensibil sau protejat de drepturi de autor. Modifică-le și încearcă din nou.",
+        "videoOptionUnsupported": "Modelul conectat nu face această durată sau acest cadru. Alege altceva. Nu s-a taxat nimic.",
+        "videoRejected": "Seedance a refuzat cererea, de exemplu din cauza unei fotografii de start cu chipul unei persoane reale. Schimbă fotografia sau descrierea și încearcă din nou. Nu s-a taxat nimic.",
+        "videoStartImageMissing": "Imaginea de start a fost ștearsă din biblioteca ta. Alege alta. Nu s-a taxat nimic.",
+        "videoStartImageInvalid": "Fotografia de început nu respectă cerințele Seedance: 300–6000 de pixeli pe fiecare latură, raport lățime/înălțime între 0,4 și 2,5, sub 30 MB și fișier JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC sau HEIF. Alege altă fotografie. Nu s-a făcut nicio taxare.",
+        "videoReferenceImageInvalid": "O imagine de referință nu respectă cerințele Seedance: 300–6000 de pixeli pe fiecare latură, raport lățime/înălțime între 0,4 și 2,5, sub 30 MB și fișier JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC sau HEIF. Înlocuiește-o și încearcă din nou. Nu s-a făcut nicio taxare.",
+        "videoReferenceImageMissing": "O imagine de referință a fost eliminată din bibliotecă. Alege alta. Nu s-a făcut nicio taxare.",
+        "videoTimeout": "Seedance a durat prea mult și cererea a fost oprită. Este posibil să fi fost taxată: verifică contul Seedance înainte de a încerca din nou.",
+        "workerUnavailable": "Serviciul care creează videoclipuri s-a oprit înainte să termine. Dacă videoclipul fusese deja trimis la Seedance, este posibil să fi fost taxat: verifică contul Seedance înainte de a încerca din nou.",
+        "unknown": "Ceva nu a mers bine. Dacă videoclipul fusese deja trimis la Seedance, este posibil să fi fost taxat: verifică contul Seedance înainte de a încerca din nou."
+      },
+      "cancelTitle": "Oprești crearea videoclipului?",
+      "cancelBody": "Furnizorul tău de videoclipuri poate totuși să taxeze acest videoclip.",
+      "cancelKeep": "Continuă",
+      "cancelGo": "Oprește",
+      "unavailableModel": "Modelul Seedance conectat nu este acceptat. Verifică-l în Integrări.",
+      "ratioLabel": "Formatul videoclipului",
+      "resolutionLabel": "Calitate",
+      "watermarkLabel": "Adaugă filigranul „AI Generated”",
+      "frameModeLabel": "Creează videoclipul din",
+      "modeStart": "O fotografie de început",
+      "modeReference": "Imagini de referință",
+      "referenceHint": "Videoclipul urmează aceste imagini. Fără fotografii cu fața unei persoane reale: Seedance le respinge.",
+      "referenceAdd": "Adaugă o imagine",
+      "referenceRemove": "Elimină această imagine",
+      "referenceCount": "{count} din {max} imagini",
+      "errorDetailLabel": "Furnizorul spune:",
+      "off": "Videoclipul AI este dezactivat pe acest server. „Asamblează din imagini” funcționează în continuare.",
+      "resolutionHint": "O calitate mai bună costă mai mult la Seedance."
+    },
+    "series": {
+      "entry": "Postări AI recurente",
+      "title": "Postări AI recurente",
+      "intro": "La ora stabilită, AI-ul scrie o postare nouă cu imagine. Tu o aprobi, apoi se publică.",
+      "publishTo": "Publică pe",
+      "topicLabel": "Despre ce să scrie",
+      "topicPlaceholder": "De exemplu: sfaturi pentru prepararea cafelei acasă",
+      "topicIdeas": {
+        "product": "Prezintă un produs",
+        "questions": "Răspunde la o întrebare frecventă a clienților",
+        "behindScenes": "Din culise"
+      },
+      "whenLabel": "Când",
+      "kind": {
+        "daily": "În fiecare zi",
+        "weekdays": "Zilele săptămânii",
+        "dates": "Date anume"
+      },
+      "weekdaysLabel": "Zilele săptămânii",
+      "timeLabel": "La",
+      "timeNote": "În fusul orar {timezone}.",
+      "datesPick": "Alege datele",
+      "datesCount": "{count} din {max} date alese",
+      "datesRemove": "Elimină {date}",
+      "imageTitle": "Imagine pentru fiecare postare",
+      "imageNote": "O fotografie a produsului, dacă există, altfel AI-ul desenează una.",
+      "leadNote": "AI-ul termină de scris cu 1 zi înainte de ora publicării și te anunță. Dacă nu ai aprobat până atunci, postarea nu se publică.",
+      "cost": "Aproximativ {count} apeluri de scriere AI și până la {count} imagini desenate de AI pe lună, taxate în contul tău AI.",
+      "costTotal": "Aproximativ {count} apeluri de scriere AI și până la {count} imagini desenate de AI în total, taxate în contul tău AI.",
+      "noAi": "Conectează un AI care scrie text pentru a activa un program.",
+      "turnOn": "Activează acest program",
+      "reason": {
+        "destination": "Alege cel puțin o pagină pe care să publici.",
+        "topic": "Spune despre ce să scrie.",
+        "weekdays": "Alege cel puțin o zi.",
+        "dates": "Alege cel puțin o dată.",
+        "time": "Alege o oră."
+      },
+      "created": "Programul este activ. Prima postare este pentru {date}.",
+      "errors": {
+        "aiSeriesLimitReached": "Ai deja numărul maxim de programe. Încheie mai întâi unul.",
+        "aiSeriesEnded": "Acest program s-a încheiat."
+      },
+      "list": {
+        "title": "Programele tale",
+        "state": {
+          "active": "Rulează",
+          "paused": "În pauză",
+          "ended": "Încheiat"
+        },
+        "next": "Următoarea postare: {date}",
+        "daily": "În fiecare zi la {time}",
+        "weekdays": "{days} la {time}",
+        "dates": "{count, plural, one {# dată} other {# date}} la {time}",
+        "pause": "Pune pe pauză",
+        "resume": "Reia",
+        "edit": "Editează",
+        "end": "Încheie",
+        "endTitle": "Încheii acest program?",
+        "endDescription": "Programul se oprește definitiv și nu mai poate fi redeschis. Postările care așteaptă deja aprobarea ta sunt păstrate.",
+        "endConfirm": "Încheie programul"
+      },
+      "editTitle": "Editează programul: {topic}",
+      "saveChanges": "Salvează modificările",
+      "cancelEdit": "Anulează",
+      "saved": "Programul a fost salvat. Modificările se aplică de la următoarea postare."
+    },
+    "approval": {
+      "title": "Așteaptă aprobarea ta",
+      "intro": "AI-ul a scris din timp {count}{more, select, yes {+} other {}} {count, plural, one {postare} other {postări}}. O postare se publică doar după ce o aprobi.",
+      "banner": "{count}{more, select, yes {+} other {}} {count, plural, one {postare scrisă de AI așteaptă} other {postări scrise de AI așteaptă}} aprobarea ta",
+      "bannerAction": "Vezi",
+      "publishAt": "Se publică {date} · {time}",
+      "hoursLeft": "{count, plural, one {# oră} other {# ore}} rămase",
+      "pastTime": "Ora a trecut · {date} {time}",
+      "notApproved": "Această postare nu a fost publicată pentru că nu a fost aprobată.",
+      "aiPicture": "Imagine desenată de AI",
+      "needsMedia": "Are nevoie de o imagine",
+      "viewEdit": "Vezi și editează",
+      "discard": "Renunță la această postare",
+      "discardShort": "Renunță",
+      "discardTitle": "Renunți la această postare?",
+      "discardDescription": "Această postare nu va fi publicată la {time}. Conținutul rămâne în Ciorne.",
+      "approve": "Aprobă",
+      "approveAnyway": "Aprobă oricum",
+      "pickTime": "Alege altă oră",
+      "pickTimeTitle": "Alege altă oră",
+      "pickTimeConfirm": "Aprobă la această oră",
+      "facts": {
+        "price": "{name} s-a schimbat de când a fost scrisă această postare ({oldPrice} → {newPrice}). Verifică textul, apoi aprobă din nou.",
+        "name": "Numele produsului s-a schimbat de când a fost scrisă această postare ({oldName} → {newName}). Verifică textul, apoi aprobă din nou.",
+        "gone": "{name} nu mai este în magazin. Verifică postarea, apoi aprobă din nou."
+      },
+      "approveAll": "Aprobă {count} {count, plural, one {postare} other {postări}} încă la timp",
+      "approveAllNote": "Vei vedea lista și orele înainte de confirmare.",
+      "allTitle": "Aprobi {count, plural, one {# postare} other {# postări}}?",
+      "allDescription": "Fiecare postare se publică la ora afișată.",
+      "allConfirm": "Aprobă",
+      "allResultTitle": "{ok} din {total} aprobate",
+      "allDone": "Gata",
+      "result": {
+        "approved": "Aprobată",
+        "approvalSlotPassed": "Ora a trecut",
+        "factsChanged": "Produsul s-a schimbat: deschide pentru a verifica",
+        "socialPostChangedMeanwhile": "Editată între timp: deschide pentru a verifica",
+        "alreadyDecided": "Deja decisă",
+        "other": "Nu s-a putut aproba",
+        "notSent": "Netrimis: încearcă din nou"
+      },
+      "errors": {
+        "slotPassed": "Ora planificată a trecut. Alege altă oră.",
+        "changed": "Această postare s-a schimbat în timp ce o citeai. Citește-o din nou, apoi aprobă.",
+        "alreadyDecided": "Cineva a decis deja despre această postare."
+      },
+      "loadMore": "Arată mai multe",
+      "composerNote": {
+        "pending": "AI-ul a scris această postare. Se publică la {time} după ce o aprobi.",
+        "expired": "Ora planificată a trecut. Alege o oră nouă, apoi aprobă.",
+        "rejected": "Ai renunțat la această postare. Alege o oră și aprob-o pentru a o publica."
+      },
+      "bannerExpired": "{count}{more, select, yes {+} other {}} neaprobate la timp",
+      "approveAllShown": "Aprobă {count} {count, plural, one {postarea afișată} other {postările afișate}} încă la timp",
+      "leftOutNoPicture": "{count, plural, one {# postare nu are imagine și nu este inclusă.} other {# postări nu au imagine și nu sunt incluse.}}",
+      "leftOutNotLoaded": "Sunt incluse doar postările afișate. Arată mai multe pentru a le include și pe restul.",
+      "emptyHint": "Nicio postare nu așteaptă încă aprobarea. Postările vor apărea aici când postările AI recurente vor avea una pregătită."
+    },
+    "language": {
+      "label": "Limba postării",
+      "byPage": "Limba paginii",
+      "byPageNamed": "Limba paginii ({name})",
+      "other": "Alta…",
+      "search": "Caută o limbă",
+      "noMatch": "Nu s-a găsit nicio limbă",
+      "hint": "AI scrie postarea, slide-urile și videoclipul în această limbă."
     }
   }
 }

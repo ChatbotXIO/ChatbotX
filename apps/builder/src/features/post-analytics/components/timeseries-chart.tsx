@@ -82,6 +82,7 @@ export const DailyGainChart = ({
             tickMargin={8}
           />
           <YAxis
+            allowDecimals={false}
             tickFormatter={(value: number) => formatCount(value, locale)}
             width="auto"
           />

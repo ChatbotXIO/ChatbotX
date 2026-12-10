@@ -1,7 +1,9 @@
 import type { DatabaseClient } from "@chatbotx.io/database/client"
 import type {
+  MediaLibraryFileStatus,
   SocialContentType,
   SocialMediaKind,
+  SocialPostApprovalState,
   SocialPostCreatedVia,
   SocialPostPartKind,
   SocialPostPartStatus,
@@ -11,6 +13,7 @@ import type {
   SocialPostTargetStatus,
   SocialProvider,
 } from "@chatbotx.io/database/partials"
+import type { SocialPostAiStudio } from "@chatbotx.io/utils/post-ai-studio"
 import type {
   PartIssueField,
   PostIssueCode,
@@ -22,6 +25,7 @@ import type {
   UpcomingSlot,
 } from "@chatbotx.io/utils/recurrence"
 import type { SocialQueuePosition } from "@chatbotx.io/utils/social-post"
+import type { PostCaller } from "./approval-transitions"
 
 /** The options of one target (see the registry's option fields). */
 export type SocialPostOptions = Record<string, boolean | string | number>
@@ -101,6 +105,8 @@ export type PostWriteHook = (
 
 export type CreateSocialPostInput = SocialPostContentInput & {
   afterWrite?: PostWriteHook
+  /** What the Posts AI screens keep about the new draft (the sentence it was written from). */
+  aiStudio?: SocialPostAiStudio
   createdById: string | null
   createdVia: SocialPostCreatedVia
   idempotencyKey?: string | null
@@ -109,9 +115,18 @@ export type CreateSocialPostInput = SocialPostContentInput & {
 
 export type UpdateSocialPostInput = {
   afterWrite?: PostWriteHook
+  /** Who asks. Left out, an API token: it may not change a post a person approved (403 `needsHumanApproval`). */
+  caller?: PostCaller
   id: string
   linkUrl?: string | null
   media?: SocialMediaInput[]
+  /**
+   * Refuse (409 `socialPostChangedMeanwhile`) unless the post's `updatedAt`
+   * under its row lock is exactly this: every edit bumps it, so a writer that
+   * read the post earlier (an AI file arriving late) never overwrites what a
+   * person saved since. The public API does not offer it.
+   */
+  onlyIfUnchangedSince?: Date
   targets?: SocialPostTargetInput[]
   text?: string | null
   topicIds?: string[]
@@ -119,6 +134,8 @@ export type UpdateSocialPostInput = {
 }
 
 export type SocialPostMediaDto = {
+  /** The file was made by AI (the library file's own label, so it travels with it). */
+  aiGenerated: boolean
   altText: string | null
   durationMs: number | null
   height: number | null
@@ -128,6 +145,9 @@ export type SocialPostMediaDto = {
   mimeType: string
   position: number
   size: number
+  /** The library file's normalization state: a `processing` file is not published yet. */
+  status: MediaLibraryFileStatus
+  statusReason: string | null
   url: string
   width: number | null
 }
@@ -224,6 +244,12 @@ export type SocialPostOccurrencePage = {
 }
 
 export type SocialPostDto = {
+  /** What the Posts AI screens keep about a draft; `null` for most posts and for every post that is no longer a draft. */
+  aiStudio: SocialPostAiStudio | null
+  /** The time an AI series post waits for approval until; `null` for any other post. Read-only. */
+  approvalSlotAt: Date | null
+  /** `null` for an ordinary post; read-only: only a member decides it. */
+  approvalState: SocialPostApprovalState | null
   completedAt: Date | null
   createdAt: Date
   createdById: string | null

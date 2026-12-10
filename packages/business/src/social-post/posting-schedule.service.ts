@@ -27,10 +27,10 @@ import type {
   PostingScheduleReflow,
   PostingScheduleUpdateResult,
 } from "./types"
+import { findWorkspaceTimezone } from "./workspace-timezone"
 
 export const FREE_SLOTS_DEFAULT = 10
 export const FREE_SLOTS_MAX = 50
-const FALLBACK_TIMEZONE = "UTC"
 
 type StoredSchedule = NonNullable<
   Awaited<ReturnType<typeof socialPostSchedulingRepository.findPostingSchedule>>
@@ -196,14 +196,6 @@ class SocialPostingScheduleService extends BaseService {
     }
   }
 
-  private async defaultTimezone(workspaceId: string): Promise<string> {
-    return (
-      (await socialPostSchedulingRepository.findWorkspaceTimezone(
-        workspaceId,
-      )) ?? FALLBACK_TIMEZONE
-    )
-  }
-
   /** The destination's posting schedule; every day off, in the workspace's zone, until someone sets it. */
   async get(input: {
     destinationId: string
@@ -215,7 +207,11 @@ class SocialPostingScheduleService extends BaseService {
       destinationId,
       workspaceId,
     })
-    return toDto(destinationId, stored, await this.defaultTimezone(workspaceId))
+    return toDto(
+      destinationId,
+      stored,
+      await findWorkspaceTimezone(workspaceId),
+    )
   }
 
   /**
@@ -245,7 +241,7 @@ class SocialPostingScheduleService extends BaseService {
     if (!stored) {
       return {
         items: [],
-        timezone: await this.defaultTimezone(workspaceId),
+        timezone: await findWorkspaceTimezone(workspaceId),
       }
     }
     const occupied = await socialPostSchedulingRepository.listOccupiedSlots(
@@ -288,7 +284,7 @@ class SocialPostingScheduleService extends BaseService {
       const timezone =
         input.timezone ??
         previous?.timezone ??
-        (await this.defaultTimezone(workspaceId))
+        (await findWorkspaceTimezone(workspaceId))
       assertTimezone(timezone)
       await socialPostSchedulingRepository.upsertPostingSchedule(
         {

@@ -15,14 +15,36 @@ import type { PostTypeOption } from "./posts-search-params"
 
 export type PostTypeTile = { icon: LucideIcon; tone: string }
 
-/** The coloured tile beside each entry of the post-type filter. */
+/**
+ * The soft tile beside each entry of the post-type filter and on a post's
+ * thumbnail: a pale ground with the icon in the same hue. The grounds are
+ * opaque, so the badge stays legible over a photo.
+ */
 export const POST_TYPE_TILES: Record<PostTypeOption, PostTypeTile> = {
-  all: { icon: LayersIcon, tone: "bg-violet-500" },
-  liveNow: { icon: RadioIcon, tone: "bg-red-500" },
-  pastLive: { icon: VideoIcon, tone: "bg-slate-500" },
-  photo: { icon: ImageIcon, tone: "bg-blue-500" },
-  post: { icon: FileTextIcon, tone: "bg-amber-500" },
-  video: { icon: ClapperboardIcon, tone: "bg-pink-500" },
+  all: {
+    icon: LayersIcon,
+    tone: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  },
+  liveNow: {
+    icon: RadioIcon,
+    tone: "bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-300",
+  },
+  pastLive: {
+    icon: VideoIcon,
+    tone: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
+  },
+  photo: {
+    icon: ImageIcon,
+    tone: "bg-sky-100 text-sky-600 dark:bg-sky-950 dark:text-sky-300",
+  },
+  post: {
+    icon: FileTextIcon,
+    tone: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  },
+  video: {
+    icon: ClapperboardIcon,
+    tone: "bg-violet-100 text-violet-600 dark:bg-violet-950 dark:text-violet-300",
+  },
 }
 
 /** The small badge on a post's thumbnail. */

@@ -6,7 +6,15 @@ import {
   SiPaypal,
   SiStripe,
 } from "@icons-pack/react-simple-icons"
-import { BotIcon, CodeIcon, MailIcon, PlugIcon, TableIcon } from "lucide-react"
+import {
+  AudioLinesIcon,
+  BotIcon,
+  CodeIcon,
+  MailIcon,
+  PlugIcon,
+  TableIcon,
+  VideoIcon,
+} from "lucide-react"
 import type { ComponentType } from "react"
 
 /**
@@ -41,6 +49,8 @@ export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] 
     { slug: "mcp", titleKey: "chatbotxMcp.title", icon: PlugIcon },
     { slug: "openai", titleKey: "openai.title", icon: BotIcon },
     { slug: "muse", titleKey: "muse.title", icon: SiMeta },
+    { slug: "elevenlabs", titleKey: "elevenlabs.title", icon: AudioLinesIcon },
+    { slug: "seedance", titleKey: "seedance.title", icon: VideoIcon },
     { slug: "gemini", titleKey: "gemini.title", icon: BotIcon },
     { slug: "claude", titleKey: "claude.title", icon: BotIcon },
     { slug: "deepseek", titleKey: "deepseek.title", icon: BotIcon },

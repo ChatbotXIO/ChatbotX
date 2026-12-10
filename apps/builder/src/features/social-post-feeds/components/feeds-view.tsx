@@ -514,12 +514,15 @@ export const FeedsView = ({
 
   return (
     <section aria-labelledby="feeds-heading" className="space-y-4">
-      <header className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-5">
-        <div className="me-auto">
-          <h1 className="font-semibold text-lg" id="feeds-heading">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h1
+            className="font-bold text-[22px] tracking-tight"
+            id="feeds-heading"
+          >
             {t("posts.feeds.title")}
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-[13px] text-muted-foreground">
             {t("posts.feeds.description")}
           </p>
         </div>

@@ -5,6 +5,7 @@ import {
   desc,
   eq,
   gte,
+  inArray,
   lte,
   ne,
   type SQL,
@@ -28,18 +29,25 @@ export type SalesScope = {
   until?: Date
 }
 
+/** The orders a count includes in any currency: this workspace's, not cancelled, optionally within `[since, until]`. */
+const countedOrdersAnyCurrency = (scope: {
+  workspaceId: string
+  since?: Date
+  until?: Date
+}): SQL | undefined =>
+  and(
+    eq(orderModel.workspaceId, scope.workspaceId),
+    ne(orderModel.status, "cancelled"),
+    scope.since ? gte(orderModel.createdAt, scope.since) : undefined,
+    scope.until ? lte(orderModel.createdAt, scope.until) : undefined,
+  )
+
 const countedOrders = (
   scope: SalesScope,
   currencyPredicate: (currency: string) => SQL = (currency) =>
     eq(orderModel.currency, currency),
 ): SQL | undefined =>
-  and(
-    eq(orderModel.workspaceId, scope.workspaceId),
-    ne(orderModel.status, "cancelled"),
-    currencyPredicate(scope.currency),
-    scope.since ? gte(orderModel.createdAt, scope.since) : undefined,
-    scope.until ? lte(orderModel.createdAt, scope.until) : undefined,
-  )
+  and(countedOrdersAnyCurrency(scope), currencyPredicate(scope.currency))
 
 // numeric sums come back as strings; a scope with no order sums to null.
 const toNumber = (value: unknown) => Number(value ?? 0)
@@ -149,6 +157,53 @@ export const orderAnalyticsRepository = {
       quantity: toNumber(row.quantity),
       sales: toNumber(row.sales),
     }))
+  },
+
+  /**
+   * Units sold per product since `since`, for exactly `productIds`: orders not
+   * cancelled, in ANY currency (a quantity does not depend on it). No money
+   * column is read, so nothing here can sum across currencies.
+   */
+  async unitsSoldByProduct(
+    input: { productIds: string[]; since: Date; workspaceId: string },
+    tx: DatabaseClient = db,
+  ) {
+    if (input.productIds.length === 0) {
+      return []
+    }
+    const rows = await tx
+      .select({
+        productId: orderItemModel.productId,
+        quantity: sql<string>`sum(${orderItemModel.quantity})`,
+      })
+      .from(orderItemModel)
+      .innerJoin(orderModel, eq(orderModel.id, orderItemModel.orderId))
+      .where(
+        and(
+          countedOrdersAnyCurrency(input),
+          eq(orderItemModel.workspaceId, input.workspaceId),
+          inArray(orderItemModel.productId, input.productIds),
+        ),
+      )
+      .groupBy(orderItemModel.productId)
+    return rows.flatMap((row) =>
+      row.productId === null
+        ? []
+        : [{ productId: row.productId, quantity: toNumber(row.quantity) }],
+    )
+  },
+
+  /** Whether the workspace has any order, not cancelled, in any currency, since `since`. */
+  async hasCountedOrders(
+    input: { since: Date; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: orderModel.id })
+      .from(orderModel)
+      .where(countedOrdersAnyCurrency(input))
+      .limit(1)
+    return row !== undefined
   },
 
   /** Best-selling vendors by line totals; lines without a vendor are left out. */

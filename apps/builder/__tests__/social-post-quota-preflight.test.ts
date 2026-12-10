@@ -25,6 +25,10 @@ vi.mock("@chatbotx.io/business", () => ({
     ),
   },
   socialPostIssuesException: () => new Error("invalid"),
+  socialPostApprovalService: {
+    assertCallerMay: vi.fn(),
+    refreshReminder: vi.fn(),
+  },
   socialPostPublishService: {
     publishNow: h.publishNow,
     resolveTarget: h.resolveTarget,
@@ -61,6 +65,8 @@ const workspace = { id: "ws-1", ownerId: "owner-1" }
 const author = { createdById: null, createdVia: "api" } as const
 const base = { targets: [{ destinationId: "10" }], text: "Sale today" }
 const QUOTA = new Error("postMessageQuotaExceeded")
+
+const AUTHOR = { createdById: "u-1", createdVia: "ui" } as const
 
 describe("message quota preflight of publishing operations", () => {
   beforeEach(() => {
@@ -120,9 +126,9 @@ describe("message quota preflight of publishing operations", () => {
     h.assertNotBlocked.mockRejectedValue(blocked)
     h.assertRoom.mockRejectedValue(QUOTA)
 
-    await expect(socialPostOperations.publish(workspace, "1")).rejects.toBe(
-      blocked,
-    )
+    await expect(
+      socialPostOperations.publish(workspace, "1", AUTHOR),
+    ).rejects.toBe(blocked)
     expect(h.assertRoom).not.toHaveBeenCalled()
     h.assertNotBlocked.mockResolvedValue(undefined)
   })
@@ -131,14 +137,18 @@ describe("message quota preflight of publishing operations", () => {
     h.assertNotBlocked.mockResolvedValue(undefined)
     h.assertRoom.mockRejectedValue(QUOTA)
 
-    await expect(socialPostOperations.publish(workspace, "1")).rejects.toBe(
-      QUOTA,
-    )
     await expect(
-      socialPostOperations.update(workspace, {
-        id: "1",
-        publish: "now",
-      } as never),
+      socialPostOperations.publish(workspace, "1", AUTHOR),
+    ).rejects.toBe(QUOTA)
+    await expect(
+      socialPostOperations.update(
+        workspace,
+        {
+          id: "1",
+          publish: "now",
+        },
+        { createdById: "u-1", createdVia: "ui" } as never,
+      ),
     ).rejects.toBe(QUOTA)
 
     expect(h.publishNow).not.toHaveBeenCalled()
@@ -178,10 +188,14 @@ describe("message quota preflight of publishing operations", () => {
       targetId: "2",
     } as never)
     await socialPostOperations.create(workspace, author, base as never)
-    await socialPostOperations.update(workspace, {
-      id: "1",
-      text: "Edited",
-    } as never)
+    await socialPostOperations.update(
+      workspace,
+      {
+        id: "1",
+        text: "Edited",
+      },
+      { createdById: "u-1", createdVia: "ui" } as never,
+    )
 
     expect(h.assertRoom).not.toHaveBeenCalled()
   })

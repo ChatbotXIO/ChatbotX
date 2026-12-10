@@ -72,6 +72,14 @@ Every `tools/list` definition also includes a human-readable `title` and explici
 | `token_get` | Get the calling token's workspace id, permission (`read_only`/`full`), and scopes — check before attempting a write. |
 | `schemas_flow_spec` | Get the JSON Schema for the `spec` object `flows_publish`/`flows_update_draft`/`flows_validate` accept — the authoritative reference for every flow step type. |
 
+### Posts AI quick start
+
+Posts AI tools are not in the default set; reach them with `search_tools` (query `posts ai`) and `call_tool`. Three steps for an agent that writes posts for a shop owner:
+
+1. Create a workspace API token with the `posts` scope (Settings > API tokens) and add the MCP server as above.
+2. Call `social_posts_ai_get_status`: it says whether an AI is connected, which pages can publish and why one cannot, and what to do next (`nextSteps`, each with a link or a tool); `aiInUse` names the AI each job uses (`social_posts_ai_get_ai_choices` shows what it can be changed to, `social_posts_ai_update_ai_choices` changes one job for the whole workspace). Nothing is paid for.
+3. Call `social_posts_ai_create_draft_post` with one sentence, for example `{"prompt":"giới thiệu cà phê muối, đăng tối nay"}` (the sentence and every other field are optional). It returns a saved draft with the text per page, a suggested time and `missing`, what the owner still has to do. It never schedules or publishes: schedule with `social_posts_update` (`scheduledAt`) or publish with `social_posts_publish`.
+
 ## Available tools
 
 Tool names are derived from the OpenAPI `operationId` converted to `snake_case` (e.g. `tags.list` → `tags_list`). The current default set has 53 tools:

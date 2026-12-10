@@ -8,6 +8,7 @@ import { env } from "../env"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { runWorker } from "../lib/shutdown"
 import { notifyNewOrder } from "./handlers/notify-new-order"
+import { notifyPostApproval } from "./handlers/notify-post-approval"
 import { notifyPostTarget } from "./handlers/notify-post-target"
 import { notifyPublishConnection } from "./handlers/notify-publish-connection"
 import { sendPushForNotificationJob } from "./handlers/send-push"
@@ -26,6 +27,13 @@ function startNotificationWorker() {
           job.data.type === "notifyPostNeedsReview"
         ) {
           await notifyPostTarget(job.data)
+          return
+        }
+        if (
+          job.data.type === "notifyPostAwaitingApproval" ||
+          job.data.type === "notifyPostApprovalReminder"
+        ) {
+          await notifyPostApproval(job.data)
           return
         }
         if (job.data.type === "notifyPublishConnection") {

@@ -48,12 +48,18 @@ export const HEAVY_WORKSPACE_TABLES = [
   // SET NULL, the series' is CASCADE), before the posts themselves.
   "SocialPostRecurrenceOccurrence",
   "SocialPostRecurrence",
+  // AI content plans: up to 30 lines each and never trimmed. Lines before their
+  // plan (CASCADE), both before the posts (a line's post link is SET NULL), so
+  // the post drain below sets no line to null one by one.
+  "SocialPostPlanItem",
+  "SocialPostPlan",
   // The dependents of a publish destination that cascade from it (feed members,
-  // target-set members, the posting schedule): drained in bounded batches before
+  // target-set members, the posting schedule, the AI profile): drained in bounded batches before
   // the targets and the binding, so the binding's own delete cascades nothing large.
   "SocialPostFeedDestination",
   "SocialPostTargetSetDestination",
   "PublishDestinationSchedule",
+  "PublishDestinationProfile",
   // Target media cascades from its target; targets drain before their
   // destination (RESTRICT) and before the post (CASCADE).
   // Parts cascade from their target too and drain first: a long thread is the
@@ -74,6 +80,8 @@ export const HEAVY_WORKSPACE_TABLES = [
   // high-volume table. Its topic links drain earlier (partitioned stage); the
   // targets that point at it (SET NULL) drained above, so no per-row SET NULL.
   "ChannelPost",
+  // Every AI image or video ever asked for, never trimmed; no table points at it.
+  "AiMediaJob",
   // Child of Conversation (cascade), so it drains before it.
   "MessageTranslation",
   // Child of Conversation (cascade), so it drains before it.

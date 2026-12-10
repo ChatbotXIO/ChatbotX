@@ -1,7 +1,8 @@
+import type { AiSeriesRunFacts } from "@chatbotx.io/utils/ai-series-schedule"
 import type { RecurrenceRule } from "@chatbotx.io/utils/recurrence"
 import { and, asc, desc, eq, inArray, like, sql } from "drizzle-orm"
 import { type DatabaseClient, db } from "../../client"
-import type { SocialPostRecurrenceOutcome } from "../../partials/social-post"
+import type { SocialPostLedgerOutcome } from "../../partials/social-post"
 import {
   socialPostModel,
   socialPostRecurrenceModel,
@@ -21,19 +22,28 @@ export type DueSocialPostRecurrence = {
 }
 
 export type SocialPostLedgerRowInput = {
+  errorCode?: string | null
   localSlot: string
   occurrenceAt: Date
-  outcome: SocialPostRecurrenceOutcome
+  outcome: SocialPostLedgerOutcome
   recurrenceId: string
   socialPostId: string | null
   workspaceId: string
+  writtenFacts?: AiSeriesRunFacts | null
 }
 
 export type SocialPostRecurrencePatch = Partial<
   Pick<
     SocialPostRecurrenceModel,
     | "accountedThroughAt"
+    | "aiMemory"
+    | "aiPrepareFence"
+    | "aiPrepareAttempts"
+    | "aiPrepareLeaseExpiresAt"
+    | "aiSchedule"
+    | "aiTopic"
     | "endedAt"
+    | "language"
     | "nextRunAt"
     | "occurrenceCount"
     | "pausedAt"
@@ -76,6 +86,8 @@ export const socialPostRecurrenceRepository = {
       .from(r)
       .where(
         and(
+          // An AI series is prepared by `socialPostAiSeriesRepository.claimDue`, never cloned.
+          eq(r.mode, "copy"),
           sql`${r.endedAt} IS NULL`,
           sql`${r.pausedAt} IS NULL`,
           sql`${r.nextRunAt} <= now()`,
@@ -110,7 +122,7 @@ export const socialPostRecurrenceRepository = {
     return row ?? null
   },
 
-  /** The series of each post, for a page of posts. */
+  /** The copy series of each post, for a page of posts (an AI series is not a repeat rule to show). */
   async listByPosts(
     input: { postIds: readonly string[]; workspaceId: string },
     tx: DatabaseClient = db,
@@ -125,6 +137,7 @@ export const socialPostRecurrenceRepository = {
         and(
           inArray(r.socialPostId, [...input.postIds]),
           eq(r.workspaceId, input.workspaceId),
+          eq(r.mode, "copy"),
         ),
       )
   },
@@ -205,7 +218,7 @@ export const socialPostRecurrenceRepository = {
   async updateLedgerRow(
     input: {
       id: string
-      outcome: SocialPostRecurrenceOutcome
+      outcome: SocialPostLedgerOutcome
       socialPostId: string | null
     },
     tx: DatabaseClient,

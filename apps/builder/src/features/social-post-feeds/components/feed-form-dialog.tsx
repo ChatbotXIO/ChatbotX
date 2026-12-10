@@ -17,10 +17,9 @@ import { publishDestinationStates } from "@chatbotx.io/utils/publish-destination
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
 import { ProviderNetworkIcon } from "@/features/social-accounts/components/provider-avatar"
-import { AiModelPicker } from "@/features/social-posts/components/ai-model-picker"
 import { DestinationProfileLink } from "@/features/social-posts/components/destination-profile-link"
 import { DestinationStateBadge } from "@/features/social-posts/components/destination-state-badge"
 import { usePublishDestinations } from "@/features/social-posts/hooks/use-publish-destinations"
@@ -29,7 +28,7 @@ import {
   flattenDestinations,
   isDestinationSelectable,
 } from "@/features/social-posts/lib/publish-destination-options"
-import type { AiModelChoice } from "@/features/social-posts-ai/model-choice"
+import { AiInUseLine } from "@/features/social-posts-ai/components/ai-in-use-line"
 import { orpc } from "@/lib/orpc/query"
 import {
   contentSettingsOf,
@@ -154,21 +153,6 @@ export const FeedFormDialog = ({
       (template) => checkTemplate(template).ok,
     ) &&
     !isSaving
-  // The picker reports the chosen model (null while none is chosen: the Inbox translation model is used).
-  // The picker starts from the draft's current choice, so toggling AI writing off and on keeps what was picked.
-  const draftAiChoice: AiModelChoice | null =
-    draft.aiIntegrationId && draft.aiModel
-      ? { integrationId: draft.aiIntegrationId, model: draft.aiModel }
-      : null
-  const setAiChoice = useCallback(
-    (choice: AiModelChoice | null) =>
-      setDraft((current) => ({
-        ...current,
-        aiIntegrationId: choice?.integrationId ?? null,
-        aiModel: choice?.model ?? null,
-      })),
-    [],
-  )
   const toggleDestination = (id: string) =>
     setDraft({
       ...draft,
@@ -182,8 +166,10 @@ export const FeedFormDialog = ({
       aiInstructions: draft.aiWrite
         ? draft.aiInstructions.trim() || null
         : null,
-      aiIntegrationId: draft.aiIntegrationId,
-      aiModel: draft.aiModel,
+      // The AI that writes is the workspace's "AI in use"; the model the
+      // previous feed form saved on existing feeds is cleared.
+      aiIntegrationId: null,
+      aiModel: null,
       aiWrite: draft.aiWrite,
       dailyCap: draft.dailyCap,
       destinationIds: draft.destinationIds,
@@ -438,11 +424,7 @@ export const FeedFormDialog = ({
             </p>
             {draft.aiWrite ? (
               <div className="space-y-2">
-                <AiModelPicker
-                  initialChoice={draftAiChoice}
-                  onChange={setAiChoice}
-                  workspaceId={workspaceId}
-                />
+                <AiInUseLine task="write" workspaceId={workspaceId} />
                 <Label htmlFor="feed-ai-instructions">
                   {t("posts.feeds.form.aiInstructions")}
                 </Label>

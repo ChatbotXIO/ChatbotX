@@ -491,7 +491,13 @@ export const socialPostSchedulingRepository = {
   ): Promise<void> {
     await tx
       .update(socialPostModel)
-      .set({ completedAt: null, status: input.status, updatedAt: new Date() })
+      .set({
+        completedAt: null,
+        status: input.status,
+        updatedAt: new Date(),
+        // The AI screens' state belongs to a draft only.
+        ...(input.status === "draft" ? {} : { aiStudio: null }),
+      })
       .where(
         and(
           eq(socialPostModel.id, input.id),

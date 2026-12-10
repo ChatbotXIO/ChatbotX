@@ -21,7 +21,6 @@ import {
   DownloadIcon,
   ExternalLinkIcon,
   EyeIcon,
-  ImageIcon,
   MessageCircleIcon,
   PhoneIcon,
   RefreshCwIcon,
@@ -32,6 +31,7 @@ import { useFormatter, useTranslations } from "next-intl"
 import type { ReactNode } from "react"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
 import { PostPerformance } from "@/features/post-analytics/components/post-performance"
+import { PostThumbnail } from "@/features/post-analytics/components/post-thumbnail"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { useManagedPostActions } from "../hooks/use-managed-post-actions"
 import { capabilityOfChannel } from "../lib/post-capability"
@@ -142,21 +142,13 @@ const PostDetailBody = ({
       <div className="space-y-6 p-5">
         <div className="space-y-3">
           <div className="relative overflow-hidden rounded-xl bg-muted">
-            {post.thumbnailUrl ? (
-              // biome-ignore lint/performance/noImgElement: external platform thumbnail
-              <img
-                alt=""
-                className="max-h-64 w-full object-cover"
-                height={256}
-                loading="lazy"
-                src={post.thumbnailUrl}
-                width={512}
-              />
-            ) : (
-              <div className="flex h-40 items-center justify-center text-muted-foreground">
-                <ImageIcon className="size-8" />
-              </div>
-            )}
+            <PostThumbnail
+              className="max-h-64 min-h-40 w-full"
+              height={256}
+              iconClassName="size-8"
+              src={post.thumbnailUrl}
+              width={512}
+            />
             <div className="absolute start-3 top-3 flex gap-1.5">
               {display ? (
                 <Badge className="gap-1 border-0 bg-background/90 text-foreground">

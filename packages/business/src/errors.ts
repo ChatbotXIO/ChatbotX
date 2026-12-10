@@ -295,6 +295,34 @@ export class BroadcastRestrictedFilterException extends ChatbotXException {
   }
 }
 
+/** One destination a caller can name: what the error lists so it can choose. */
+export type DestinationChoice = { channel: string; id: string; name: string }
+
+/**
+ * A 422 about which destinations a call is for (an unknown name, a name two
+ * pages share, none ready). The choices are structured, not text: the API
+ * answers `data: { fix, options, url? }` (see `toKnownOrpcError`), so an
+ * agent reads ids and names without parsing a message.
+ */
+export class DestinationChoiceError extends ChatbotXException {
+  readonly fix: string
+  readonly options: DestinationChoice[]
+  readonly url?: string
+
+  constructor(props: {
+    code: string
+    fix: string
+    message: string
+    options: DestinationChoice[]
+    url?: string
+  }) {
+    super(props.message, props.code, 422)
+    this.fix = props.fix
+    this.options = props.options
+    this.url = props.url
+  }
+}
+
 export const notFoundException = (message: string) =>
   new ChatbotXException(message, "notFound", 404)
 

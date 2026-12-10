@@ -1,10 +1,11 @@
 import { formatInTimeZone } from "date-fns-tz"
 import { z } from "zod"
+import { isRealCalendarDate } from "./datetime"
 import { localDateOf, resolveZonedInstant } from "./recurrence"
 
 /** Most posting times one weekday of a posting schedule can hold. */
 export const POSTING_SLOT_MAX_TIMES_PER_DAY = 10
-const DAYS_PER_WEEK = 7
+export const DAYS_PER_WEEK = 7
 /** `listFreeSlots` never looks further ahead than this (the scheduling window is one year). */
 export const POSTING_SLOT_HORIZON_DAYS = 366
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -62,12 +63,12 @@ export const normalisePostingSlots = (
       weekday: day.weekday,
     }))
 
-const weekdayOf = (localDate: string): number => {
+export const weekdayOf = (localDate: string): number => {
   const [year, month, day] = localDate.split("-").map(Number)
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay()
 }
 
-const addDays = (localDate: string, days: number): string => {
+export const addDays = (localDate: string, days: number): string => {
   const [year, month, day] = localDate.split("-").map(Number)
   return new Date(Date.UTC(year, month - 1, day + days))
     .toISOString()
@@ -160,3 +161,143 @@ export const moveWallClockToZone = (
     formatInTimeZone(instant, fromTimezone, "HH:mm"),
     toTimezone,
   )
+
+/** Local hour (11:00, within office hours) used for a day when the destination has no posting schedule. */
+export const GENERAL_POSTING_HOUR = 11
+export const GENERAL_POSTING_TIME = `${String(GENERAL_POSTING_HOUR).padStart(2, "0")}:00`
+
+/** Weekly cadence the content plan accepts, and the lengths it can cover. */
+export const PLAN_DAYS = [7, 30] as const
+export type PlanDays = (typeof PLAN_DAYS)[number]
+export const PLAN_MIN_POSTS_PER_WEEK = 1
+export const PLAN_MAX_POSTS_PER_WEEK = 7
+
+/** One planned post time: a local date and wall-clock time in the destination's zone. */
+export type PlanSlot = { date: string; time: string }
+
+/** How many posts a plan of `days` days at `postsPerWeek` asks for (at least one). */
+export const plannedPostsWanted = (
+  days: number,
+  postsPerWeek: number,
+): number => Math.max(1, Math.round((postsPerWeek * days) / DAYS_PER_WEEK))
+
+/**
+ * Why a plan holds fewer posts than were asked for: the page's posting times
+ * and the posts already queued leave fewer free days than `postsPerWeek`
+ * needs. `null` when the plan holds every post asked for.
+ */
+export const PLAN_SHORTFALL_REASONS = ["fewFreeDays"] as const
+export type PlanShortfallReason = (typeof PLAN_SHORTFALL_REASONS)[number]
+
+export const planShortfallReason = (props: {
+  days: number
+  planned: number
+  postsPerWeek: number
+}): PlanShortfallReason | null =>
+  props.planned < plannedPostsWanted(props.days, props.postsPerWeek)
+    ? "fewFreeDays"
+    : null
+
+/** Furthest ahead a plan may start (the scheduling window is one year). */
+const PLAN_START_MAX_DAYS_AHEAD = 365
+
+/**
+ * Where a plan's search for free times starts: `after` (a time is free only
+ * strictly after it) and `firstDate`, the plan's first local day in `timezone`,
+ * which also fixes its last day. Without `startDate` it starts now (`earliest`,
+ * now plus the lead), so a plan that starts today keeps today's remaining
+ * times. With one, it starts at the beginning of that day (counting that day)
+ * and never before `earliest`. `invalid` is not a real day, `past` is already
+ * over in `timezone`, `tooFar` is more than a year ahead.
+ */
+export const planStart = (props: {
+  earliest: Date
+  startDate: string | null | undefined
+  timezone: string
+}):
+  | { after: Date; firstDate: string }
+  | { error: "invalid" | "past" | "tooFar" } => {
+  const today = localDateOf(props.earliest, props.timezone)
+  if (!props.startDate) {
+    return { after: props.earliest, firstDate: today }
+  }
+  if (!isRealCalendarDate(props.startDate)) {
+    return { error: "invalid" }
+  }
+  if (props.startDate < today) {
+    return { error: "past" }
+  }
+  if (props.startDate > addDays(today, PLAN_START_MAX_DAYS_AHEAD)) {
+    return { error: "tooFar" }
+  }
+  // One millisecond before the day, because a time is free only strictly after the start.
+  const beforeDay = new Date(
+    resolveZonedInstant(props.startDate, "00:00", props.timezone).getTime() - 1,
+  )
+  return {
+    after: beforeDay > props.earliest ? beforeDay : props.earliest,
+    firstDate: props.startDate,
+  }
+}
+
+/**
+ * The times of a content plan: about `postsPerWeek * days / 7` of the `days`
+ * local days from `from`, spread evenly, at most one per day, none at a time
+ * in `occupied`, none at or before `from`. A day takes the first free time of
+ * its weekday in the posting schedule (`listFreeSlots`); a schedule with no
+ * enabled day with times is "not set" and every day uses
+ * {@link GENERAL_POSTING_TIME}. Fewer slots come back when the schedule or the
+ * queue leaves fewer free days than asked for; the caller reports the shortfall.
+ */
+export const planSlots = (props: {
+  days: PlanDays
+  /** The plan's first local day, from `planStart`: it also fixes the last day. */
+  firstDate: string
+  from: Date
+  occupied: readonly Date[]
+  postsPerWeek: number
+  schedule: PostingSchedule
+}): PlanSlot[] => {
+  const { timezone } = props.schedule
+  const isSet = props.schedule.slots.some(
+    (day) => day.enabled && day.times.length > 0,
+  )
+  const schedule: PostingSchedule = isSet
+    ? props.schedule
+    : {
+        slots: emptyPostingSlots().map((day) => ({
+          ...day,
+          enabled: true,
+          times: [GENERAL_POSTING_TIME],
+        })),
+        timezone,
+      }
+  const lastDate = addDays(props.firstDate, props.days - 1)
+  const firstOfDay = new Map<string, PlanSlot>()
+  for (const instant of listFreeSlots({
+    after: props.from,
+    count: props.days * POSTING_SLOT_MAX_TIMES_PER_DAY,
+    occupied: props.occupied,
+    schedule,
+  })) {
+    const date = localDateOf(instant, timezone)
+    if (date > lastDate) {
+      break
+    }
+    if (!firstOfDay.has(date)) {
+      firstOfDay.set(date, {
+        date,
+        time: formatInTimeZone(instant, timezone, "HH:mm"),
+      })
+    }
+  }
+  const candidates = [...firstOfDay.values()]
+  const wanted = plannedPostsWanted(props.days, props.postsPerWeek)
+  if (candidates.length <= wanted) {
+    return candidates
+  }
+  return Array.from(
+    { length: wanted },
+    (_, index) => candidates[Math.floor((index * candidates.length) / wanted)],
+  )
+}

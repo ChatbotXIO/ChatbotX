@@ -845,6 +845,85 @@ describe("pathAndMethodToCommandName — managed channel posts", () => {
     expect(pathAndMethodToCommandName("/v1/posts/ai/generate", "POST")).toBe(
       "social-posts:write-with-ai",
     )
+    for (const [path, method, name] of [
+      ["/v1/posts/ai/ideas", "POST", "social-posts:suggest-ideas"],
+      ["/v1/posts/ai/openings", "POST", "social-posts:suggest-openings"],
+      ["/v1/posts/ai/draft", "POST", "social-posts:draft-from-idea"],
+      ["/v1/posts/ai/time-suggestions", "GET", "social-posts:suggest-times"],
+      ["/v1/posts/ai/review", "POST", "social-posts:review-draft"],
+      ["/v1/posts/ai/auto-draft", "POST", "social-posts:auto-draft"],
+      ["/v1/posts/ai/draft-post", "POST", "social-posts:create-draft-post"],
+      ["/v1/posts/ai/status", "GET", "social-posts:ai-status"],
+      ["/v1/posts/ai/choices", "GET", "social-posts:get-ai-choices"],
+      ["/v1/posts/ai/choices", "PUT", "social-posts:update-ai-choices"],
+      ["/v1/posts/ai/occasions", "GET", "social-posts:list-occasions"],
+      ["/v1/posts/ai/occasions", "POST", "social-posts:save-occasion"],
+      ["/v1/posts/ai/occasions/{id}", "DELETE", "social-posts:delete-occasion"],
+      ["/v1/posts/ai/plans", "POST", "social-posts:create-plan"],
+      ["/v1/posts/ai/plans", "GET", "social-posts:list-plans"],
+      ["/v1/posts/ai/plans/{id}", "GET", "social-posts:get-plan"],
+      [
+        "/v1/posts/ai/plans/{id}/items/{itemId}/skip",
+        "POST",
+        "social-posts:skip-plan-item",
+      ],
+      [
+        "/v1/posts/ai/plans/{id}/items/{itemId}/restore",
+        "POST",
+        "social-posts:restore-plan-item",
+      ],
+      [
+        "/v1/posts/ai/plans/{id}/items/{itemId}/replace",
+        "POST",
+        "social-posts:replace-plan-item",
+      ],
+      [
+        "/v1/posts/ai/plans/{id}/drafts",
+        "POST",
+        "social-posts:start-plan-drafts",
+      ],
+      ["/v1/posts/ai/series", "POST", "social-posts:create-ai-series"],
+      ["/v1/posts/ai/series", "GET", "social-posts:list-ai-series"],
+      ["/v1/posts/ai/series/{id}", "GET", "social-posts:get-ai-series"],
+      ["/v1/posts/ai/series/{id}", "PATCH", "social-posts:update-ai-series"],
+      ["/v1/posts/ai/series/{id}", "DELETE", "social-posts:end-ai-series"],
+      [
+        "/v1/posts/ai/series/{id}/pause",
+        "POST",
+        "social-posts:pause-ai-series",
+      ],
+      [
+        "/v1/posts/ai/series/{id}/resume",
+        "POST",
+        "social-posts:resume-ai-series",
+      ],
+      [
+        "/v1/posts/ai/series/{id}/runs",
+        "GET",
+        "social-posts:list-ai-series-runs",
+      ],
+      ["/v1/posts/ai/waiting", "GET", "social-posts:list-awaiting-approval"],
+    ] as const) {
+      expect(pathAndMethodToCommandName(path, method)).toBe(name)
+    }
+    expect(pathAndMethodToCommandName("/v1/posts/ai/media", "POST")).toBe(
+      "social-posts:create-media",
+    )
+    expect(pathAndMethodToCommandName("/v1/posts/ai/media/{id}", "GET")).toBe(
+      "social-posts:get-media",
+    )
+    expect(
+      pathAndMethodToCommandName("/v1/posts/ai/media/{id}/cancel", "POST"),
+    ).toBe("social-posts:cancel-media")
+    expect(pathAndMethodToCommandName("/v1/posts/ai/page-profile", "GET")).toBe(
+      "social-posts:get-page-profile",
+    )
+    expect(
+      pathAndMethodToCommandName("/v1/posts/ai/page-profile", "PATCH"),
+    ).toBe("social-posts:update-page-profile")
+    expect(
+      pathAndMethodToCommandName("/v1/posts/ai/page-profile/rebuild", "POST"),
+    ).toBe("social-posts:rebuild-page-profile")
     expect(pathAndMethodToCommandName("/v1/posts/counts", "GET")).toBe(
       "social-posts:counts",
     )

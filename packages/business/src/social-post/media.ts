@@ -146,8 +146,8 @@ export class MediaImportSession {
     }
     return {
       altText: input.altText ?? null,
-      durationMs: null,
-      height: null,
+      durationMs: file.durationMs,
+      height: file.height,
       id: createId(),
       kind,
       mediaLibraryFileId: file.id,
@@ -155,7 +155,7 @@ export class MediaImportSession {
       path: file.path,
       position,
       size: file.size,
-      width: null,
+      width: file.width,
       workspaceId: this.workspaceId,
     }
   }
@@ -285,10 +285,13 @@ export const specsOf = async (
         throw unsupportedMedia()
       }
       specs.push({
-        durationMs: null,
+        aiGenerated: file.aiGenerated,
+        durationMs: file.durationMs,
+        height: file.height,
         kind,
         mimeType: file.mimeType,
         size: file.size,
+        width: file.width,
       })
     } else {
       specs.push({
@@ -305,15 +308,21 @@ export const specsOf = async (
 /** The same specs from rows already stored (a duplicate or an update that keeps its media). */
 export const specsOfRows = (
   rows: readonly {
+    aiGenerated?: boolean
     durationMs: number | null
+    height?: number | null
     kind: SocialMediaKind
     mimeType: string
     size: number
+    width?: number | null
   }[],
 ): MediaSpec[] =>
   rows.map((row) => ({
+    aiGenerated: row.aiGenerated,
     durationMs: row.durationMs,
+    height: row.height,
     kind: row.kind,
     mimeType: row.mimeType,
     size: row.size,
+    width: row.width,
   }))

@@ -25,7 +25,7 @@ const h = vi.hoisted(() => {
     assertNotBlocked: vi.fn(),
     callWriter: vi.fn(),
     generate: vi.fn(),
-    getSettings: vi.fn(),
+    resolveConfig: vi.fn(),
     limitsForDestinations: vi.fn(),
     resolveModel: vi.fn(),
   }
@@ -33,7 +33,7 @@ const h = vi.hoisted(() => {
 
 vi.mock("@chatbotx.io/business", () => ({
   PostAiProviderFailure: h.FakeProviderFailure,
-  inboxTranslationSettingsService: { get: h.getSettings },
+  resolvePostAiModel: h.resolveConfig,
   languagePromptName: (code: string) => `lang:${code}`,
   normalizeLanguageCode: (code: string) => code.toLowerCase(),
   socialPostAiService: {
@@ -58,6 +58,18 @@ vi.mock("@chatbotx.io/ai/post-writer", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/ai/post-writer")>()),
   PostWriterProviderError: h.FakeWriterError,
   generatePostText: h.callWriter,
+}))
+vi.mock("@chatbotx.io/ai/post-studio", () => ({
+  asProviderFailure: async <T>(call: () => Promise<T>): Promise<T> => {
+    try {
+      return await call()
+    } catch (error) {
+      if (error instanceof h.FakeWriterError) {
+        throw new h.FakeProviderFailure(error.code)
+      }
+      throw error
+    }
+  },
 }))
 vi.mock("@chatbotx.io/ai/translation", () => ({
   TranslationIntegrationUnavailableError: h.FakeUnavailable,
@@ -107,7 +119,7 @@ describe("generatePostText", () => {
     vi.clearAllMocks()
     h.assertNotBlocked.mockResolvedValue(undefined)
     h.limitsForDestinations.mockResolvedValue([])
-    h.getSettings.mockResolvedValue({ modelConfig: { provider: "openai" } })
+    h.resolveConfig.mockResolvedValue({ model: "m", provider: "openai" })
     h.resolveModel.mockResolvedValue({ model: "m", modelId: "openai/x" })
     h.callWriter.mockResolvedValue("Big sale today")
     h.generate.mockImplementation(runCallbacks)
@@ -125,12 +137,17 @@ describe("generatePostText", () => {
     expect(h.callWriter).not.toHaveBeenCalled()
   })
 
-  test("answers aiModelNotChosen when no model was chosen, without calling the provider", async () => {
-    h.getSettings.mockResolvedValue(null)
+  test("answers aiNotConnected (from resolvePostAiModel) when no AI is connected, without calling the provider", async () => {
+    h.resolveConfig.mockRejectedValue(
+      Object.assign(new Error("none"), {
+        code: "aiNotConnected",
+        httpStatusCode: 409,
+      }),
+    )
 
     await expect(
       generatePostText({ actorId: "u1", request, workspace }),
-    ).rejects.toMatchObject({ code: "aiModelNotChosen", httpStatusCode: 409 })
+    ).rejects.toMatchObject({ code: "aiNotConnected", httpStatusCode: 409 })
     expect(h.callWriter).not.toHaveBeenCalled()
   })
 
@@ -270,33 +287,22 @@ describe("generatePostText", () => {
   })
 
   describe("model choice", () => {
-    test("uses the picked provider and model, not the translation settings", async () => {
+    test("hands the pick to resolvePostAiModel and builds the model it returns (the choosing rules live in business)", async () => {
+      h.resolveConfig.mockResolvedValue({ model: "g-1", provider: "gemini" })
+
       await generatePostText({
         actorId: "u1",
         request: { ...request, integrationId: "gemini", model: "g-1" },
         workspace,
       })
 
-      expect(h.getSettings).not.toHaveBeenCalled()
-      expect(h.resolveModel).toHaveBeenCalledWith({
-        modelConfig: { model: "g-1", provider: "gemini" },
+      expect(h.resolveConfig).toHaveBeenCalledWith({
+        integrationId: "gemini",
+        model: "g-1",
         workspaceId: "ws-1",
       })
-    })
-
-    test("maps an OpenAI-compatible integration id to its model config", async () => {
-      await generatePostText({
-        actorId: "u1",
-        request: { ...request, integrationId: "123", model: "m-1" },
-        workspace,
-      })
-
       expect(h.resolveModel).toHaveBeenCalledWith({
-        modelConfig: {
-          integrationId: "123",
-          kind: "openaiCompatible",
-          model: "m-1",
-        },
+        modelConfig: { model: "g-1", provider: "gemini" },
         workspaceId: "ws-1",
       })
     })
@@ -312,19 +318,6 @@ describe("generatePostText", () => {
         }),
       ).rejects.toMatchObject({ code: "aiNeedsReconfiguration" })
       expect(h.callWriter).not.toHaveBeenCalled()
-    })
-
-    test("falls back to the translation settings model when none is picked", async () => {
-      h.getSettings.mockResolvedValue({
-        modelConfig: { model: "t", provider: "claude" },
-      })
-
-      await generatePostText({ actorId: "u1", request, workspace })
-
-      expect(h.resolveModel).toHaveBeenCalledWith({
-        modelConfig: { model: "t", provider: "claude" },
-        workspaceId: "ws-1",
-      })
     })
 
     test("the picked model is part of the idempotent request", async () => {
@@ -367,6 +360,30 @@ describe("generatePostTextRequest model fields", () => {
 
   test("stays a strict object", () => {
     expect(parse({ extra: 1 }).success).toBe(false)
+  })
+})
+
+describe("generatePostTextRequest focus", () => {
+  const opening = {
+    focus: "opening",
+    idempotencyKey: "k1",
+    mode: "rewrite",
+    text: "Old opening. The rest.",
+  }
+  const parse = (extra: Record<string, unknown>) =>
+    generatePostTextRequest.safeParse({ ...opening, ...extra })
+
+  test("accepts the opening focus on a rewrite", () => {
+    expect(parse({}).success).toBe(true)
+  })
+
+  test.each([
+    ["another mode", { mode: "shorten" }],
+    ["one text per network", { perNetwork: true }],
+    ["a call to action", { callToAction: true }],
+    ["call to action wording", { callToActionText: "Book now" }],
+  ])("rejects it with %s", (_name, extra) => {
+    expect(parse(extra).success).toBe(false)
   })
 })
 

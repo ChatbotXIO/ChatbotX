@@ -2,7 +2,10 @@
 
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { BEST_TIMES_MIN_TOTAL } from "@chatbotx.io/utils/post-best-times"
+import {
+  BEST_TIMES_MIN_PER_SLOT,
+  BEST_TIMES_MIN_TOTAL,
+} from "@chatbotx.io/utils/post-best-times"
 import { useQuery } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 import { useMemo } from "react"
@@ -78,8 +81,9 @@ export const BestTimesCard = ({
     }
     return (
       <div className="space-y-4">
-        <div className="overflow-x-auto">
-          <table className="border-separate border-spacing-0.5 text-xs">
+        {/* `relative` keeps the cells' screen-reader text (absolutely placed) inside the scroller, so the page does not scroll sideways. */}
+        <div className="relative overflow-x-auto">
+          <table className="w-full border-separate border-spacing-0.5 text-xs">
             <caption className="sr-only">{t("caption")}</caption>
             <thead>
               <tr>
@@ -160,14 +164,20 @@ export const BestTimesCard = ({
               aria-hidden="true"
               className="inline-block size-4 rounded-sm ring-2 ring-foreground"
             />
-            {t("legendTop")}
+            {t("legendTop", { min: BEST_TIMES_MIN_PER_SLOT })}
           </span>
-          <span>{t("scoreHint")}</span>
+          <span>{t("scoreHint", { min: BEST_TIMES_MIN_PER_SLOT })}</span>
         </div>
 
         {data.top.length > 0 ? (
           <div>
-            <h3 className="mb-2 font-medium text-sm">{t("topHeading")}</h3>
+            <h3 className="font-medium text-sm">{t("topHeading")}</h3>
+            <p className="mt-1 mb-2 text-muted-foreground text-xs">
+              {t("topReason", {
+                min: BEST_TIMES_MIN_PER_SLOT,
+                posts: data.top[0]?.sampleSize ?? 0,
+              })}
+            </p>
             <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
               {data.top.map((slot, index) => (
                 <li

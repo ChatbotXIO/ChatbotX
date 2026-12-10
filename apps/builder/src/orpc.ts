@@ -1,5 +1,6 @@
 import {
   ChatbotXException,
+  DestinationChoiceError,
   toPublicErrorMessage,
 } from "@chatbotx.io/business/errors"
 import { MetaConversionsRequestError } from "@chatbotx.io/business/meta-conversions/errors"
@@ -67,6 +68,14 @@ function toDisplayMessage(error: ChatbotXException): string {
 function toKnownOrpcError(
   error: unknown,
 ): ORPCError<string, unknown> | undefined {
+  if (error instanceof DestinationChoiceError) {
+    return new ORPCError(error.code, {
+      data: { fix: error.fix, options: error.options, url: error.url },
+      message: error.message,
+      status: error.httpStatusCode,
+    })
+  }
+
   if (error instanceof ChatbotXException) {
     return new ORPCError(error.code, {
       message: toDisplayMessage(error),

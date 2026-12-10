@@ -60,6 +60,11 @@ export const queueGroupByName: Record<QueueName, QueueGroup> = {
   channelPostExport: "bulk",
   // Temporary-file deliveries: long streamed destination calls, rate limited, never latency-critical.
   temporaryFileDelivery: "bulk",
+  // ffmpeg re-encodes of uploaded media: minutes of CPU, never latency-critical.
+  mediaNormalize: "bulk",
+  // AI images, videos and drafts for Posts: model calls and renders that run
+  // for minutes, bursty, never latency-critical.
+  postStudio: "bulk",
 }
 
 function resolveGroupUrl(group: QueueGroup): string {

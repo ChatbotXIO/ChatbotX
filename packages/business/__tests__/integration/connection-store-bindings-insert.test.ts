@@ -40,6 +40,7 @@ import { db } from "@chatbotx.io/database/client"
 import {
   integrationClaudeModel,
   integrationDeepseekModel,
+  integrationElevenLabsModel,
   integrationGeminiModel,
   integrationMuseModel,
   integrationOpenaiCompatibleModel,
@@ -207,6 +208,23 @@ describe.skipIf(!databaseUrl)(
         const row = await loadRow(tx, table, inserted.id)
         expect(row.model).toBe(model)
         expect(row.maxOutputTokens).toBe(maxOutputTokens)
+      })
+    })
+
+    test("elevenlabs: a bare apiKey connect writes the default speech model explicitly", async () => {
+      await withRolledBackTransaction(async (tx) => {
+        const workspaceId = await seedWorkspace(tx)
+        const inserted = await getBinding("elevenlabs").insertRow(
+          {
+            workspaceId,
+            auth: testAuth,
+            descriptor: { sourceId: "workspace", displayName: "ElevenLabs" },
+            config: {},
+          },
+          tx,
+        )
+        const row = await loadRow(tx, integrationElevenLabsModel, inserted.id)
+        expect(row.model).toBe("eleven_flash_v2_5")
       })
     })
 

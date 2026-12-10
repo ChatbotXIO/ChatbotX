@@ -9,7 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@chatbotx.io/ui/components/ui/alert-dialog"
-import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import type { SocialPostBucket } from "@chatbotx.io/utils/social-post"
@@ -28,13 +28,15 @@ import { useStatusLabel } from "../hooks/use-status-label"
 import { STATUS_TONES } from "../lib/calendar-tones"
 import {
   type ComposedPostBadge,
+  type ComposedPrimaryAction,
   composedPostBadge,
   composedPostTime,
+  composedPrimaryAction,
   needsRetry,
 } from "../lib/composed-post-row"
 import type { ComposerPost } from "../lib/composer-state"
 import { invalidateSocialPost } from "../lib/invalidate-social-post"
-import { ComposedPostActions } from "./composed-post-actions"
+import { ComposedPostActions, ComposedPostMenu } from "./composed-post-actions"
 import { RetryReviewConfirmDialog } from "./retry-resolve-actions"
 
 /**
@@ -55,17 +57,31 @@ const BADGE_TONES = {
   scheduled: STATUS_TONES.pending,
 } as const satisfies Record<ComposedPostBadge, string>
 
+const PRIMARY_LABEL_KEYS = {
+  approve: "posts.composed.primary.approve",
+  continue: "posts.composed.primary.continue",
+  view: "actions.view",
+  viewError: "posts.composed.primary.viewError",
+} as const satisfies Record<ComposedPrimaryAction, string>
+
 const SKELETON_ROWS = 5
 const MAX_VISIBLE_PAGES = 3
 
-const Thumbnail = ({ post }: { post: ComposerPost }) => {
+/** The post's first picture as a small square; a video or no file shows a mark instead. */
+export const Thumbnail = ({
+  className = "size-16",
+  post,
+}: {
+  className?: string
+  post: ComposerPost
+}) => {
   const [first] = post.media
   if (first?.kind === "image") {
     return (
       // biome-ignore lint/performance/noImgElement: workspace media thumbnail
       <img
         alt=""
-        className="size-16 shrink-0 rounded-lg object-cover"
+        className={cn("shrink-0 rounded-lg object-cover", className)}
         height={64}
         loading="lazy"
         src={first.url}
@@ -75,7 +91,12 @@ const Thumbnail = ({ post }: { post: ComposerPost }) => {
   }
   const Icon = first ? VideoIcon : ImageIcon
   return (
-    <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground",
+        className,
+      )}
+    >
       <Icon className="size-6" />
     </span>
   )
@@ -152,115 +173,160 @@ const ComposedPostRow = ({
     }
   }
   const pages = post.targets.slice(0, MAX_VISIBLE_PAGES)
+  const badgeLabel =
+    badge === "scheduled"
+      ? t("posts.calendar.list.filters.scheduled")
+      : statusLabel(badge)
+  const primaryLabel = t(PRIMARY_LABEL_KEYS[composedPrimaryAction(post)])
+  const actionHandlers = {
+    busy,
+    canDelete,
+    canRetry: retryTargets.length > 0,
+    duplicating: duplicate.isPending,
+    onDelete: () => setConfirmDelete(true),
+    onDuplicate: () => duplicate.mutate({ id: post.id, workspaceId }),
+    onRetry: () => {
+      if (retryNeedsConfirm) {
+        setConfirmRetry(true)
+      } else {
+        retryAll()
+      }
+    },
+    readOnly,
+  }
+  const pageAvatars = (
+    <>
+      <div className="flex -space-x-2">
+        {pages.map((target) => (
+          <span key={target.id} title={target.destination.name}>
+            <ProviderAvatar
+              avatar={target.destination.avatar}
+              className="size-8 ring-2 ring-card"
+              provider={target.provider}
+            />
+          </span>
+        ))}
+      </div>
+      {post.targets.length > MAX_VISIBLE_PAGES ? (
+        <span className="ms-2 text-muted-foreground text-xs">
+          +{post.targets.length - MAX_VISIBLE_PAGES}
+        </span>
+      ) : null}
+    </>
+  )
 
-  return (
-    <div
+  // The blocks the phone card and the table row share; only their size and wording differ.
+  const thumbnail = (className?: string) => (
+    <Link className="shrink-0 rounded-lg" href={editHref}>
+      <Thumbnail className={className} post={post} />
+    </Link>
+  )
+  const titleLink = (className: string) => (
+    <Link className={className} href={editHref} title={title}>
+      {title}
+    </Link>
+  )
+  const when = (className: string, long: boolean) =>
+    at ? (
+      <p className={className}>
+        {format.dateTime(at, {
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          month: long ? "long" : "short",
+          ...(long ? { year: "numeric" } : {}),
+        })}
+      </p>
+    ) : null
+  const badgeChip = (
+    <span
       className={cn(
-        COMPOSED_POST_GRID,
-        "border-b px-5 py-4 transition-colors last:border-b-0 focus-within:bg-muted/40 hover:bg-muted/40",
+        "rounded px-2 py-0.5 font-medium text-xs",
+        BADGE_TONES[badge],
       )}
     >
-      <div className="flex min-w-0 gap-4">
-        <Link className="shrink-0 rounded-lg" href={editHref}>
-          <Thumbnail post={post} />
-        </Link>
-        <div className="min-w-0 space-y-1">
+      {badgeLabel}
+    </span>
+  )
+
+  return (
+    <>
+      {/* A phone: one card per post with a single action; the table row below shows from md up. */}
+      <div
+        className="mx-3 my-2 flex gap-3 rounded-xl border bg-card p-3 md:hidden"
+        data-card
+      >
+        {thumbnail("size-14")}
+        <div className="min-w-0 flex-1 space-y-1.5">
+          {titleLink("line-clamp-2 font-semibold text-sm hover:text-primary")}
+          <div className="flex flex-wrap items-center gap-2">
+            {pageAvatars}
+            {badgeChip}
+          </div>
+          {when("text-muted-foreground text-xs", false)}
+        </div>
+        <div className="flex flex-col items-end justify-center gap-2">
           <Link
-            className="block max-w-full truncate rounded-sm font-semibold hover:text-primary hover:underline"
+            className={buttonVariants({ size: "sm", variant: "outline" })}
+            data-action
             href={editHref}
-            title={title}
           >
-            {title}
+            {primaryLabel}
           </Link>
-          {at ? (
-            <p className="text-muted-foreground text-sm">
-              {format.dateTime(at, {
-                day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                month: "long",
-                year: "numeric",
-              })}
-            </p>
-          ) : null}
+          <ComposedPostMenu {...actionHandlers} />
         </div>
       </div>
-      <div className="flex items-center md:border-s md:ps-4">
-        <div className="flex -space-x-2">
-          {pages.map((target) => (
-            <span key={target.id} title={target.destination.name}>
-              <ProviderAvatar
-                avatar={target.destination.avatar}
-                className="size-8 ring-2 ring-card"
-                provider={target.provider}
-              />
-            </span>
-          ))}
+      <div
+        className={cn(
+          COMPOSED_POST_GRID,
+          "border-b px-5 py-4 transition-colors last:border-b-0 focus-within:bg-muted/40 hover:bg-muted/40 max-md:hidden",
+        )}
+        data-row
+      >
+        <div className="flex min-w-0 gap-4">
+          {thumbnail()}
+          <div className="min-w-0 space-y-1">
+            {titleLink(
+              "block max-w-full truncate rounded-sm font-semibold hover:text-primary hover:underline",
+            )}
+            {when("text-muted-foreground text-sm", true)}
+          </div>
         </div>
-        {post.targets.length > MAX_VISIBLE_PAGES ? (
-          <span className="ms-2 text-muted-foreground text-xs">
-            +{post.targets.length - MAX_VISIBLE_PAGES}
-          </span>
-        ) : null}
+        <div className="flex items-center md:border-s md:ps-4">
+          {pageAvatars}
+        </div>
+        <div className="md:border-s md:ps-4">{badgeChip}</div>
+        <ComposedPostActions {...actionHandlers} editHref={editHref} />
+        <RetryReviewConfirmDialog
+          busy={busy}
+          onConfirm={retryAll}
+          onOpenChange={setConfirmRetry}
+          open={confirmRetry}
+        />
+        <AlertDialog onOpenChange={setConfirmDelete} open={confirmDelete}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {t("posts.composed.deleteTitle")}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("posts.composed.deleteDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("actions.cancel")}</AlertDialogCancel>
+              <Button
+                disabled={remove.isPending}
+                onClick={() => remove.mutate({ id: post.id, workspaceId })}
+                variant="destructive"
+              >
+                {t("actions.delete")}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
-      <div className="md:border-s md:ps-4">
-        <span
-          className={cn(
-            "rounded px-2 py-0.5 font-medium text-xs",
-            BADGE_TONES[badge],
-          )}
-        >
-          {badge === "scheduled"
-            ? t("posts.calendar.list.filters.scheduled")
-            : statusLabel(badge)}
-        </span>
-      </div>
-      <ComposedPostActions
-        busy={busy}
-        canDelete={canDelete}
-        canRetry={retryTargets.length > 0}
-        duplicating={duplicate.isPending}
-        editHref={editHref}
-        onDelete={() => setConfirmDelete(true)}
-        onDuplicate={() => duplicate.mutate({ id: post.id, workspaceId })}
-        onRetry={() => {
-          if (retryNeedsConfirm) {
-            setConfirmRetry(true)
-          } else {
-            retryAll()
-          }
-        }}
-        readOnly={readOnly}
-      />
-      <RetryReviewConfirmDialog
-        busy={busy}
-        onConfirm={retryAll}
-        onOpenChange={setConfirmRetry}
-        open={confirmRetry}
-      />
-      <AlertDialog onOpenChange={setConfirmDelete} open={confirmDelete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t("posts.composed.deleteTitle")}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("posts.composed.deleteDescription")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("actions.cancel")}</AlertDialogCancel>
-            <Button
-              disabled={remove.isPending}
-              onClick={() => remove.mutate({ id: post.id, workspaceId })}
-              variant="destructive"
-            >
-              {t("actions.delete")}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+    </>
   )
 }
 

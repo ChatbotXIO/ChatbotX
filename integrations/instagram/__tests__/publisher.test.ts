@@ -124,6 +124,21 @@ describe("instagramPublisher.publish", () => {
     expect(body.has("alt_text")).toBe(false)
   })
 
+  test("a reel with an uploaded cover sends cover_url and no thumb_offset", async () => {
+    mockFetch(() => respond(200, { id: "r2" }))
+    await instagramPublisher.publish(
+      request({
+        contentType: "reel",
+        coverUrl: "https://cdn.example.com/cover.jpg",
+        media: [video],
+        options: { shareToFeed: true, thumbOffsetMs: 1500 },
+      }),
+    )
+    const body = new URLSearchParams(calls[0]?.body)
+    expect(body.get("cover_url")).toBe("https://cdn.example.com/cover.jpg")
+    expect(body.has("thumb_offset")).toBe(false)
+  })
+
   test("a story sends STORIES with the right url field and no caption", async () => {
     mockFetch(() => respond(200, { id: "s1" }))
     await instagramPublisher.publish(
