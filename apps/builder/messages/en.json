@@ -14836,7 +14836,7 @@
     "removedFromChannel": "Removed from the network",
     "removalPermissionMissing": "Reconnect this account to allow deleting posts.",
     "removalQueueFailed": "The removal could not be queued. Try again.",
-    "postMessageQuotaExceeded": "The message quota of this account is used up, so this post was not published. Upgrade the plan or wait for the next billing period, then retry.",
+    "postMessageQuotaExceeded": "This account does not have enough messages left to publish (each page needs 50), so this post was not published. Upgrade the plan or wait for the next billing period, then retry.",
     "tiktokLoading": "Loading TikTok account settings…",
     "tiktokUnavailable": "TikTok account settings could not be loaded. Try again.",
     "tiktokCreator": "Posting to TikTok account {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Reconnect",
       "elevenlabsRetry": "Try again",
       "elevenlabsLanguageOnly": "{language} voices",
-      "elevenlabsShowMore": "Show {count} more",
       "elevenlabsCost": "ElevenLabs charges per character read, taken from your ElevenLabs plan. This video: about {count} characters."
     },
     "carousel": {

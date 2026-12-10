@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Fjernet fra netværket",
     "removalPermissionMissing": "Tilslut denne konto igen for at tillade sletning af opslag.",
     "removalQueueFailed": "Fjernelsen kunne ikke sættes i kø. Prøv igen.",
-    "postMessageQuotaExceeded": "Kontoens beskedkvote er brugt op, så dette opslag blev ikke udgivet. Opgrader abonnementet, eller vent til næste faktureringsperiode, og prøv igen.",
+    "postMessageQuotaExceeded": "Denne konto har ikke nok beskeder tilbage til at udgive (hver side kræver 50), så opslaget blev ikke udgivet. Opgrader planen eller vent til næste faktureringsperiode, og prøv igen.",
     "tiktokLoading": "Indlæser indstillinger for TikTok-kontoen…",
     "tiktokUnavailable": "Indstillingerne for TikTok-kontoen kunne ikke indlæses. Prøv igen.",
     "tiktokCreator": "Opslag på TikTok-kontoen {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Opret forbindelse igen",
       "elevenlabsRetry": "Prøv igen",
       "elevenlabsLanguageOnly": "{language} stemmer",
-      "elevenlabsShowMore": "Vis {count} flere",
       "elevenlabsCost": "ElevenLabs afregner pr. oplæst tegn, trukket fra din ElevenLabs-plan. Denne video: cirka {count} tegn."
     },
     "carousel": {

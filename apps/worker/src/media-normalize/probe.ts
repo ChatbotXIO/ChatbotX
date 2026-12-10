@@ -143,12 +143,15 @@ export function runFfprobe(
       { maxBuffer: MAX_PROBE_OUTPUT_BYTES, timeout: PROBE_TIMEOUT_MS },
       (error, stdout) => {
         if (error) {
-          const missingOrKilled =
-            ("code" in error && error.code === "ENOENT") || error.killed
+          // Only ffprobe exiting with its own error code blames the file. A
+          // signal (timeout, out of memory), an output overflow or a spawn
+          // failure is the machine's: it is thrown as is and retried.
+          const exitedOnItsOwn =
+            typeof error.code === "number" && error.signal == null
           reject(
-            missingOrKilled
-              ? error
-              : new UnreadableMediaError("ffprobe could not read the file"),
+            exitedOnItsOwn
+              ? new UnreadableMediaError("ffprobe could not read the file")
+              : error,
           )
           return
         }

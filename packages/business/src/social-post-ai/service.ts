@@ -430,6 +430,26 @@ export type GeneratePostTextRun<Prepared> = Omit<
   produce: (prepared: Prepared) => Promise<PostAiDraft | string>
 }
 
+/**
+ * The destinations with these ids (each id once), or 422 on `field` when one is
+ * not this workspace's.
+ */
+export async function findWorkspaceDestinations(props: {
+  field: string
+  ids: readonly string[]
+  workspaceId: string
+}): Promise<Awaited<ReturnType<typeof socialPostRepository.findDestinations>>> {
+  const ids = [...new Set(props.ids)]
+  const rows = await socialPostRepository.findDestinations({
+    ids,
+    workspaceId: props.workspaceId,
+  })
+  if (rows.length !== ids.length) {
+    throw validationException(props.field, "A destination was not found.")
+  }
+  return rows
+}
+
 class SocialPostAiService {
   /** The text limit of each network the destinations belong to. */
   async limitsForDestinations(input: {
@@ -439,16 +459,11 @@ class SocialPostAiService {
     if (input.destinationIds.length === 0) {
       return []
     }
-    const rows = await socialPostRepository.findDestinations({
+    const rows = await findWorkspaceDestinations({
+      field: "destinationIds",
       ids: input.destinationIds,
       workspaceId: input.workspaceId,
     })
-    if (rows.length !== new Set(input.destinationIds).size) {
-      throw validationException(
-        "destinationIds",
-        "A destination was not found.",
-      )
-    }
     const providers: SocialProvider[] = [
       ...new Set(rows.map((row) => row.provider)),
     ]

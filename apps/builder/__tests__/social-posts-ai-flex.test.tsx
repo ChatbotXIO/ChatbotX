@@ -9,10 +9,47 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import en from "../messages/en.json"
 import vi_ from "../messages/vi.json"
 
+// The dropdown renders each item as a button, so a test picks it by its label.
+vi.mock("@chatbotx.io/ui/components/ui/select", async () => {
+  const { createContext, useContext } = await import("react")
+  type Pick = (value: string) => void
+  const PickContext = createContext<Pick>(() => undefined)
+  return {
+    Select: ({
+      children,
+      onValueChange,
+    }: {
+      children: React.ReactNode
+      onValueChange: Pick
+    }) => (
+      <PickContext.Provider value={onValueChange}>
+        <div data-picker>{children}</div>
+      </PickContext.Provider>
+    ),
+    SelectContent: ({ children }: { children: React.ReactNode }) => children,
+    SelectItem: ({
+      children,
+      value,
+    }: {
+      children: React.ReactNode
+      value: string
+    }) => {
+      const pick = useContext(PickContext)
+      return (
+        <button data-option={value} onClick={() => pick(value)} type="button">
+          {children}
+        </button>
+      )
+    },
+    SelectTrigger: () => null,
+    SelectValue: () => null,
+  }
+})
+
 const { VoicePicker } = await import(
   "../src/features/social-posts-ai/components/voice-picker"
 )
-const { POST_STUDIO_VOICES, VOICE_PREVIEWS_COMMITTED } = await import(
+const { VOICE_PREVIEWS_COMMITTED } = await import(
   "../src/features/social-posts-ai/lib/voice-previews"
 )
 const { createMediaRequest, suggestCarouselFields } = await import(
@@ -83,34 +120,32 @@ describe("carousel catalog", () => {
 })
 
 describe("voice picker", () => {
-  test("lists exactly the text-to-speech voices, with no play button while no preview is committed", () => {
+  const options = () =>
+    Array.from(container.querySelectorAll("[data-option]")).map((option) =>
+      option.getAttribute("data-option"),
+    )
+
+  test("lists exactly the text-to-speech voices", () => {
     renderPicker()
 
-    const names = buttons().map((button) => button.textContent)
-    expect(names).toEqual([...aiTextToSpeechVoiceTypes.options])
+    expect(options()).toEqual([...aiTextToSpeechVoiceTypes.options])
   })
 
-  test("picking a voice reports it and marks it chosen", () => {
+  test("picking a voice reports it", () => {
     const onPick = vi.fn()
     renderPicker({ onPick, value: "nova" })
 
     act(() => buttonNamed("cedar")?.click())
 
     expect(onPick).toHaveBeenCalledWith("cedar")
-    expect(buttonNamed("nova")?.getAttribute("aria-pressed")).toBe("true")
   })
 
-  test("with the previews committed every voice has a play button, without them none", () => {
-    renderPicker({ withPreview: true })
-    const plays = () =>
-      buttons().filter((button) =>
-        button.getAttribute("aria-label")?.startsWith("Hear the"),
-      )
-    expect(plays()).toHaveLength(POST_STUDIO_VOICES.length)
+  test("with the previews committed the chosen voice has a play button, without them none", () => {
+    renderPicker({ value: "alloy", withPreview: true })
     expect(buttonNamed("Hear the alloy voice")).toBeTruthy()
 
-    renderPicker({ withPreview: false })
-    expect(plays()).toHaveLength(0)
+    renderPicker({ value: "alloy", withPreview: false })
+    expect(buttonNamed("Hear the alloy voice")).toBeUndefined()
     expect(buttonNamed("echo")).toBeTruthy()
   })
 })

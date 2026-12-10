@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Poistettu verkosta",
     "removalPermissionMissing": "Yhdistä tili uudelleen, jotta julkaisujen poisto sallitaan.",
     "removalQueueFailed": "Poistoa ei voitu lisätä jonoon. Yritä uudelleen.",
-    "postMessageQuotaExceeded": "Tilin viestikiintiö on käytetty loppuun, joten tätä julkaisua ei julkaistu. Päivitä tilaus tai odota seuraavaa laskutuskautta ja yritä uudelleen.",
+    "postMessageQuotaExceeded": "Tilillä ei ole tarpeeksi viestejä jäljellä julkaisemiseen (jokainen sivu tarvitsee 50), joten julkaisua ei julkaistu. Päivitä paketti tai odota seuraavaa laskutuskautta ja yritä sitten uudelleen.",
     "tiktokLoading": "Ladataan TikTok-tilin asetuksia…",
     "tiktokUnavailable": "TikTok-tilin asetuksia ei voitu ladata. Yritä uudelleen.",
     "tiktokCreator": "Julkaistaan TikTok-tilille {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Yhdistä uudelleen",
       "elevenlabsRetry": "Yritä uudelleen",
       "elevenlabsLanguageOnly": "{language} äänet",
-      "elevenlabsShowMore": "Näytä {count} lisää",
       "elevenlabsCost": "ElevenLabs veloittaa luetuista merkeistä ElevenLabs-paketistasi. Tämä video: noin {count} merkkiä."
     },
     "carousel": {

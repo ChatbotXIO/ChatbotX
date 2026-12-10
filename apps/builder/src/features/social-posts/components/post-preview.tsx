@@ -69,11 +69,14 @@ const PreviewPageLabel = ({ page }: { page: PreviewPage }) => (
  * Which destination the preview shows, as a dropdown: one line however many
  * pages are chosen. Hidden for a single destination (the card names it).
  */
-const PreviewPagePicker = ({
+export const PreviewPagePicker = ({
+  ariaLabel,
   onChoose,
   selectedId,
   pages,
 }: {
+  /** The trigger's name; the preview's "Page to preview" when absent. */
+  ariaLabel?: string
   onChoose: (destinationId: string) => void
   selectedId: string
   pages: PreviewPage[]
@@ -92,7 +95,10 @@ const PreviewPagePicker = ({
       }}
       value={selectedId}
     >
-      <SelectTrigger aria-label={t("composer.previewPage")} className="w-full">
+      <SelectTrigger
+        aria-label={ariaLabel ?? t("composer.previewPage")}
+        className="w-full"
+      >
         <SelectValue>
           <PreviewPageLabel page={selected} />
         </SelectValue>

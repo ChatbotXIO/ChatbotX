@@ -105,10 +105,13 @@ async function submitRefusal(
   )
 }
 
+/** HTTP answers that say "ask again later" (request timeout, too early), whatever the provider. */
+const TRY_AGAIN_STATUSES = new Set([408, 425])
+
 /**
  * A non-5xx error answer to a poll. Waiting is right only for what may pass:
- * a rate limit or overload (429 without a limit/quota code), or the key
- * itself being rejected (it keeps the task, so the job waits up to
+ * a rate limit or overload (429 without a limit/quota code), a request
+ * timeout or "too early" (408, 425), or the key itself being rejected (it keeps the task, so the job waits up to
  * `AI_VIDEO_UNAUTHORIZED_MAX_MS`). Any other documented code, including a
  * 401/403 that is not an authentication code (overdue account, model not
  * activated, no access), ends the job at once with its own code.
@@ -123,7 +126,7 @@ async function pollRefusal(
   if (errorCode) {
     return { errorCode, reason: code ?? "", status: "failed" }
   }
-  if (response.status === 429) {
+  if (response.status === 429 || TRY_AGAIN_STATUSES.has(response.status)) {
     return { status: "pending" }
   }
   if (

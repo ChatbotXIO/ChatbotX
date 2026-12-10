@@ -1,11 +1,12 @@
 "use client"
 
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { errorCodeOf } from "@/features/social-posts/hooks/use-ai-assist-labels"
 import { orpc } from "@/lib/orpc/query"
+import { invalidateAiStatus, useAiStatus } from "../hooks/use-ai-status"
 import type { applyRewrite } from "../lib/prompt-draft"
 import { AiFailureAlert } from "./ai-failure-alert"
 import { IdeaCards } from "./idea-cards"
@@ -41,12 +42,7 @@ export const ComposerEmptyIdeas = ({
   const latestEmpty = useRef(empty)
   latestEmpty.current = empty
   const wanted = empty && destinationIds.length > 0 && !disabled
-  const status = useQuery(
-    orpc.socialPostsAiAPIs.privateGetStatusAPI.queryOptions({
-      enabled: wanted,
-      input: { workspaceId },
-    }),
-  )
+  const status = useAiStatus(workspaceId, { enabled: wanted })
   const canWrite = status.data?.ai.canWrite === true
   const [picked, setPicked] = useState<PostIdea | null>(null)
   const draft = useMutation(
@@ -54,9 +50,7 @@ export const ComposerEmptyIdeas = ({
       onError: async (error) => {
         // The AI was disconnected meanwhile: the status must say so.
         if (errorCodeOf(error) === "aiNotConnected") {
-          await queryClient.invalidateQueries({
-            queryKey: orpc.socialPostsAiAPIs.privateGetStatusAPI.key(),
-          })
+          await invalidateAiStatus(queryClient)
         }
       },
       onSuccess: (result) => {

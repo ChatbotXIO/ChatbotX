@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Ağdan kaldırıldı",
     "removalPermissionMissing": "Gönderilerin silinmesine izin vermek için bu hesabı yeniden bağlayın.",
     "removalQueueFailed": "Kaldırma işlemi kuyruğa alınamadı. Tekrar deneyin.",
-    "postMessageQuotaExceeded": "Bu hesabın mesaj kotası doldu, bu nedenle bu gönderi yayınlanmadı. Planı yükseltin veya bir sonraki fatura dönemini bekleyin, ardından yeniden deneyin.",
+    "postMessageQuotaExceeded": "Bu hesapta yayınlamak için yeterli mesaj kalmadı (her sayfa için 50 gerekir), bu nedenle bu gönderi yayınlanmadı. Planı yükseltin veya bir sonraki fatura dönemini bekleyin, ardından tekrar deneyin.",
     "tiktokLoading": "TikTok hesap ayarları yükleniyor…",
     "tiktokUnavailable": "TikTok hesap ayarları yüklenemedi. Tekrar deneyin.",
     "tiktokCreator": "{nickname} TikTok hesabında paylaşılıyor",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Yeniden bağla",
       "elevenlabsRetry": "Tekrar dene",
       "elevenlabsLanguageOnly": "{language} sesler",
-      "elevenlabsShowMore": "{count} tane daha göster",
       "elevenlabsCost": "ElevenLabs okunan karakter başına ücret alır ve ElevenLabs paketinizden düşer. Bu video: yaklaşık {count} karakter."
     },
     "carousel": {

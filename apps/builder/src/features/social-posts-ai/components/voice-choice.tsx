@@ -1,8 +1,8 @@
 "use client"
 
-import { cn } from "@chatbotx.io/ui/lib/utils"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 import { useCanManageWorkspaceSettings } from "@/features/workspaces/provider/workspace-settings-access-provider"
 import { useAiChoices, useUpdateAiChoice } from "../hooks/use-ai-choices"
 import { ElevenLabsVoicePicker } from "./elevenlabs-voice-picker"
@@ -83,12 +83,7 @@ export const VoiceChoice = ({
           {groups.map((item) => (
             <button
               aria-pressed={item.integrationId === provider}
-              className={cn(
-                "min-h-11 rounded-full border px-3.5 font-medium text-sm outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60",
-                item.integrationId === provider
-                  ? "border-primary bg-primary/10 font-semibold text-primary"
-                  : "bg-card",
-              )}
+              className={optionChipClass(item.integrationId === provider)}
               disabled={disabled}
               key={item.integrationId}
               onClick={() => setProvider(item.integrationId)}

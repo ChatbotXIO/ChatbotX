@@ -49,6 +49,9 @@ vi.mock("@/lib/orpc/query", () => ({
     },
   },
 }))
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+}))
 vi.mock("sonner", () => ({ toast: h.toast }))
 vi.mock("@/features/realtime/use-workspace-realtime-events", () => ({
   useWorkspaceRealtimeEvents: (
@@ -401,6 +404,31 @@ describe("PageProfileView", () => {
 
     expect(document.body.querySelector("textarea")).toBeNull()
     expect(h.update).not.toHaveBeenCalled()
+  })
+
+  test("a link to a page that is gone shows the first page and keeps the page switcher", async () => {
+    h.destinations.mockResolvedValue({
+      items: [
+        {
+          destinations: [
+            { id: "d1", name: "Cafe", provider: "facebook" },
+            { id: "d2", name: "Shop", provider: "facebook" },
+          ],
+          provider: "facebook",
+        },
+      ],
+    })
+
+    await render({ destinationId: "gone" })
+
+    expect(h.profile).toHaveBeenLastCalledWith(
+      expect.objectContaining({ destinationId: "d1" }),
+    )
+    expect(
+      document.body.querySelector(
+        `[aria-label="${messages.socialPostsAi.pageProfile.pickPage}"]`,
+      ),
+    ).not.toBeNull()
   })
 
   test("adding a note sends the whole list", async () => {

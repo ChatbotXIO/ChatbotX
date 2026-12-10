@@ -6,10 +6,9 @@ import {
   type SlideshowVideoAspect,
 } from "@chatbotx.io/utils/post-video-format"
 
-/** How long one scene fades into the next. */
-/** ffmpeg reads only local files: a playlist or concat file cannot pull in a URL or another file. */
-export const LOCAL_FILES_ONLY = ["-protocol_whitelist", "file"]
+import { LOCAL_FILES_ONLY } from "../../shared/ffmpeg"
 
+/** How long one scene fades into the next. */
 export const TRANSITION_SECONDS = 0.4
 const VIDEO_FPS = 30
 const AUDIO_RATE = 44_100

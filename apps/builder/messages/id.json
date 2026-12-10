@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Dihapus dari jaringan",
     "removalPermissionMissing": "Hubungkan ulang akun ini untuk mengizinkan penghapusan postingan.",
     "removalQueueFailed": "Penghapusan tidak dapat dimasukkan ke antrean. Coba lagi.",
-    "postMessageQuotaExceeded": "Kuota pesan akun ini sudah habis, sehingga postingan ini tidak dipublikasikan. Tingkatkan paket atau tunggu periode tagihan berikutnya, lalu coba lagi.",
+    "postMessageQuotaExceeded": "Akun ini tidak memiliki cukup pesan tersisa untuk memublikasikan (setiap halaman membutuhkan 50), sehingga postingan ini tidak dipublikasikan. Tingkatkan paket atau tunggu periode penagihan berikutnya, lalu coba lagi.",
     "tiktokLoading": "Memuat pengaturan akun TikTok…",
     "tiktokUnavailable": "Pengaturan akun TikTok tidak dapat dimuat. Coba lagi.",
     "tiktokCreator": "Memposting ke akun TikTok {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Hubungkan ulang",
       "elevenlabsRetry": "Coba lagi",
       "elevenlabsLanguageOnly": "Suara {language}",
-      "elevenlabsShowMore": "Tampilkan {count} lagi",
       "elevenlabsCost": "ElevenLabs menagih per karakter yang dibacakan, dipotong dari paket ElevenLabs Anda. Video ini: sekitar {count} karakter."
     },
     "carousel": {

@@ -3,13 +3,10 @@
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { useFormatter, useTranslations } from "next-intl"
 import { useEffect, useRef } from "react"
+import { optionChipClass } from "../../social-posts/lib/segment-styles"
 import { useTimeSuggestions } from "../hooks/use-time-suggestions"
 
 const DEFAULT_LIMIT = 3
-const CHIP =
-  "min-h-11 cursor-pointer rounded-full px-3 font-semibold text-[13px] outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
-const CHIP_SELECTED = "border-primary bg-primary/10 text-primary"
-
 /**
  * "Posting time": suggested times for the first destination. Choosing one only
  * sets the composer's time; nothing is scheduled until the seller presses the
@@ -72,13 +69,7 @@ export const TimeSuggestionChips = ({
           return (
             <button
               aria-pressed={isSelected}
-              className={cn(
-                CHIP,
-                "border",
-                isSelected
-                  ? CHIP_SELECTED
-                  : "bg-card text-foreground hover:bg-muted",
-              )}
+              className={optionChipClass(isSelected)}
               data-time-chip
               disabled={disabled}
               key={time.toISOString()}
@@ -93,9 +84,8 @@ export const TimeSuggestionChips = ({
           <button
             aria-pressed={isOwn}
             className={cn(
-              CHIP,
-              "border border-muted-foreground/60 border-dashed hover:bg-muted",
-              isOwn && `border-solid ${CHIP_SELECTED}`,
+              optionChipClass(isOwn),
+              !isOwn && "border-muted-foreground/60 border-dashed",
             )}
             disabled={disabled}
             onClick={onPickOwn}

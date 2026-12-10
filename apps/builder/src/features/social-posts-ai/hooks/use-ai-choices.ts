@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { useCanManageWorkspaceSettings } from "@/features/workspaces/provider/workspace-settings-access-provider"
 import { orpc } from "@/lib/orpc/query"
 import { clearStoredChoice, readStoredChoice } from "../integration-options"
+import { invalidateAiStatus } from "./use-ai-status"
 
 const CHOICES_STALE_TIME_MS = 60 * 1000
 
@@ -40,9 +41,7 @@ export const useUpdateAiChoice = (
           queryClient.invalidateQueries({
             queryKey: orpc.socialPostsAiAPIs.privateGetAiChoicesAPI.key(),
           }),
-          queryClient.invalidateQueries({
-            queryKey: orpc.socialPostsAiAPIs.privateGetStatusAPI.key(),
-          }),
+          invalidateAiStatus(queryClient),
         ]),
     }),
   )

@@ -1,6 +1,7 @@
 import { db } from "@chatbotx.io/database/client"
 import {
   socialPostApprovalRepository,
+  socialPostRepository,
   socialPostSchedulingRepository,
 } from "@chatbotx.io/database/repositories"
 import type { AiSeriesRunFacts } from "@chatbotx.io/utils/ai-series-schedule"
@@ -148,7 +149,7 @@ class SocialPostApprovalService {
       }
     }
     await db.transaction(async (tx) => {
-      const post = await socialPostApprovalRepository.lockForDecision(
+      const post = await socialPostRepository.lockForUpdate(
         { id, workspaceId },
         tx,
       )
@@ -208,7 +209,7 @@ class SocialPostApprovalService {
   ): Promise<SocialPostDto> {
     const { actor, socialPostId: id, workspaceId } = props
     await db.transaction(async (tx) => {
-      const post = await socialPostApprovalRepository.lockForDecision(
+      const post = await socialPostRepository.lockForUpdate(
         { id, workspaceId },
         tx,
       )

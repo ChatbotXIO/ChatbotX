@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  messageUsageService: { assertRoom: vi.fn() },
+  assertRoomToPublish: vi.fn(),
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: mocks.emit,
   publishDestinationService: {

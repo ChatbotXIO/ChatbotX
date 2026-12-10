@@ -84,6 +84,7 @@ vi.mock("../src/ai-media-job/notify", () => ({
 }))
 
 const { aiMediaJobService } = await import("../src/ai-media-job/service")
+const { aiCallsOf } = await import("../src/ai-media-job/resource")
 const redis = await import("@chatbotx.io/redis")
 const { postAiLimits } = await import("@chatbotx.io/utils/post-ai-limits")
 
@@ -567,6 +568,10 @@ describe("aiMediaJobService.create: the AI pictures count against the day's AI c
     await aiMediaJobService.create(video([scene(), scene("f1"), scene()]))
 
     expect(fake().__counterOf(DAY)).toBe(2)
+  })
+
+  test("a voiced video also counts one speech call per scene", () => {
+    expect(aiCallsOf({ ...video([scene(), scene("f1")]), voice: true })).toBe(3)
   })
 
   test("past the day's limit it is 429 aiDailyLimitReached, before any job exists, and takes nothing", async () => {

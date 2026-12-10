@@ -74,11 +74,12 @@ export const totalOf = (props: CreateMediaJobProps): number => {
 }
 
 /**
- * The pictures the AI will draw for the job, each one AI call of the day: an
- * image is one; a scene or slide with no library file and no `url` is one; an
- * AI video draws none (it has its own daily limit).
+ * The paid AI calls the job will make, each one AI call of the day: an image
+ * is one picture; a scene or slide with no library file and no `url` is one
+ * picture; a voiced video adds one speech call per scene; an AI video makes
+ * none here (it has its own daily limit).
  */
-export const aiPicturesOf = (props: CreateMediaJobProps): number => {
+export const aiCallsOf = (props: CreateMediaJobProps): number => {
   const drawn = (
     items: readonly { mediaFileId: string | null; url?: string }[],
   ) => items.filter((item) => !(item.mediaFileId || item.url)).length
@@ -86,7 +87,7 @@ export const aiPicturesOf = (props: CreateMediaJobProps): number => {
     case "image":
       return 1
     case "video":
-      return drawn(props.scenes)
+      return drawn(props.scenes) + (props.voice ? props.scenes.length : 0)
     case "carousel":
       return drawn(props.slides)
     default:

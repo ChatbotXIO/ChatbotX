@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Retiré du réseau",
     "removalPermissionMissing": "Reconnectez ce compte pour autoriser la suppression des publications.",
     "removalQueueFailed": "La suppression n'a pas pu être mise en file d'attente. Réessayez.",
-    "postMessageQuotaExceeded": "Le quota de messages de ce compte est épuisé, cette publication n'a donc pas été publiée. Passez à une offre supérieure ou attendez la prochaine période de facturation, puis réessayez.",
+    "postMessageQuotaExceeded": "Ce compte n'a plus assez de messages pour publier (chaque page en nécessite 50), cette publication n'a donc pas été publiée. Passez à une offre supérieure ou attendez la prochaine période de facturation, puis réessayez.",
     "tiktokLoading": "Chargement des paramètres du compte TikTok…",
     "tiktokUnavailable": "Impossible de charger les paramètres du compte TikTok. Réessayez.",
     "tiktokCreator": "Publication sur le compte TikTok {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Reconnecter",
       "elevenlabsRetry": "Réessayer",
       "elevenlabsLanguageOnly": "Voix en {language}",
-      "elevenlabsShowMore": "Afficher {count} de plus",
       "elevenlabsCost": "ElevenLabs facture par caractère lu, prélevé sur votre forfait ElevenLabs. Cette vidéo : environ {count} caractères."
     },
     "carousel": {

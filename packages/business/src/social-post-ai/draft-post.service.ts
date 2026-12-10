@@ -41,7 +41,7 @@ import {
   MAX_FIT_CALLS,
 } from "./fit-draft"
 import { readProductFacts } from "./page-sources"
-import { runGuardedAiCall } from "./service"
+import { findWorkspaceDestinations, runGuardedAiCall } from "./service"
 import { socialPostStudioService } from "./studio.service"
 import { findStudioProduct } from "./studio-product"
 import {
@@ -366,16 +366,11 @@ class SocialPostDraftService {
       : await requestHash({ destinationIds, key: props.run.idempotencyKey })
     const timezone = await findWorkspaceTimezone(workspaceId)
     const when = props.when ? parseWhen(props.when, timezone, now) : null
-    const destinations = await socialPostRepository.findDestinations({
+    const destinations = await findWorkspaceDestinations({
+      field: "destinations",
       ids: destinationIds,
       workspaceId,
     })
-    if (
-      destinationIds.length === 0 ||
-      destinations.length !== destinationIds.length
-    ) {
-      throw validationException("destinations", "A destination was not found.")
-    }
     const scope = { publishDestinationId: destinationIds[0], workspaceId }
     // Without a sentence the AI chooses the topic the one way it does it
     // everywhere (`draftChosenIdea`), so its ideas are checked the same way.

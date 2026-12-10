@@ -49,7 +49,7 @@ import { targetsFromVariants } from "./variant-targets"
 /** A model call: the run's text, retried once when it repeats an earlier run. */
 const SERIES_RUN_CALLS = 2
 const IMAGE_CALLER = "ai-series"
-/** The day's AI calls an image job uses: it draws one picture (as `aiPicturesOf` counts for `createMedia`). */
+/** The day's AI calls an image job uses: it draws one picture (as `aiCallsOf` counts for `createMedia`). */
 const IMAGE_JOB_PICTURES = 1
 
 /** What one run's text call returns (see `writeSeriesRun` in the AI package). */

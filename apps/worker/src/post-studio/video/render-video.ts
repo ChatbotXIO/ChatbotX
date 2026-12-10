@@ -1,4 +1,3 @@
-import { type ChildProcess, spawn } from "node:child_process"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -7,16 +6,15 @@ import {
   sceneDurationSeconds,
   voiceTempo,
 } from "@chatbotx.io/utils/post-video-timing"
+import { LOCAL_FILES_ONLY, runFfmpeg } from "../../shared/ffmpeg"
 import {
   buildFfmpegArgs,
   type FfmpegScene,
-  LOCAL_FILES_ONLY,
   VideoRenderError,
 } from "./ffmpeg-args"
 
 /** A render that runs longer than this is a stuck process, not a slow one. */
 const RENDER_TIMEOUT_MS = 5 * 60_000
-const STDERR_TAIL_CHARS = 2000
 const CLOCK = /time=(\d+):(\d+):(\d+(?:\.\d+)?)/g
 
 export type RenderScene = {
@@ -31,46 +29,6 @@ export type RenderScene = {
   text: string
   /** The scene's voice-over, or `null` for a silent scene. */
   audio: Buffer | null
-}
-
-export type Finished = {
-  code: number | null
-  stderr: string
-  spawnFailed: boolean
-}
-
-/** Runs `ffmpeg`; the process is killed when `signal` aborts, and the promise settles only after it is gone. */
-export function runFfmpeg(
-  ffmpegPath: string,
-  args: string[],
-  signal: AbortSignal,
-): Promise<Finished> {
-  return new Promise((resolve) => {
-    let stderr = ""
-    let child: ChildProcess
-    try {
-      child = spawn(ffmpegPath, args, { stdio: ["ignore", "ignore", "pipe"] })
-    } catch {
-      resolve({ code: null, stderr, spawnFailed: true })
-      return
-    }
-    const kill = () => child.kill("SIGKILL")
-    signal.addEventListener("abort", kill, { once: true })
-    if (signal.aborted) {
-      kill()
-    }
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderr = (stderr + chunk.toString()).slice(-STDERR_TAIL_CHARS)
-    })
-    child.on("error", () => {
-      signal.removeEventListener("abort", kill)
-      resolve({ code: null, stderr, spawnFailed: true })
-    })
-    child.on("close", (code) => {
-      signal.removeEventListener("abort", kill)
-      resolve({ code, stderr, spawnFailed: false })
-    })
-  })
 }
 
 const unsupported = () =>

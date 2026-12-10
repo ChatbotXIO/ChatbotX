@@ -1,4 +1,4 @@
-import { LOCAL_FILES_ONLY } from "../post-studio/video/ffmpeg-args"
+import { LOCAL_FILES_ONLY } from "../shared/ffmpeg"
 import type { VideoDemuxer } from "./rules"
 
 /** Input options for an untrusted upload: local files only, and only the demuxer its bytes were checked to be. */

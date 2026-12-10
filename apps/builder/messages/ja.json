@@ -14819,7 +14819,7 @@
     "removedFromChannel": "ネットワークから削除済み",
     "removalPermissionMissing": "投稿の削除を許可するには、このアカウントを再接続してください。",
     "removalQueueFailed": "削除をキューに追加できませんでした。もう一度お試しください。",
-    "postMessageQuotaExceeded": "このアカウントのメッセージ上限に達したため、この投稿は公開されませんでした。プランをアップグレードするか、次の請求期間をお待ちのうえ、再試行してください。",
+    "postMessageQuotaExceeded": "このアカウントには投稿に必要なメッセージ数が残っていないため（1ページにつき50件必要）、この投稿は公開されませんでした。プランをアップグレードするか、次の請求期間までお待ちいただき、再度お試しください。",
     "tiktokLoading": "TikTokアカウントの設定を読み込み中…",
     "tiktokUnavailable": "TikTokアカウントの設定を読み込めませんでした。もう一度お試しください。",
     "tiktokCreator": "TikTokアカウント {nickname} に投稿",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "再接続",
       "elevenlabsRetry": "再試行",
       "elevenlabsLanguageOnly": "{language}の音声",
-      "elevenlabsShowMore": "さらに {count} 件を表示",
       "elevenlabsCost": "ElevenLabs は読み上げた文字数に応じて、ElevenLabs のプランから差し引かれます。この動画：約 {count} 文字。"
     },
     "carousel": {

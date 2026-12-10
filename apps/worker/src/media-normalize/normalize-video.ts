@@ -5,7 +5,7 @@ import {
   detectMediaType,
   MEDIA_SIGNATURE_HEAD_BYTES,
 } from "@chatbotx.io/business/media/media-signature"
-import { runFfmpeg } from "../post-studio/video/render-video"
+import { runFfmpeg } from "../shared/ffmpeg"
 import { buildRemuxArgs, buildTranscodeArgs } from "./ffmpeg-args"
 import { probeVideoFile } from "./probe"
 import {

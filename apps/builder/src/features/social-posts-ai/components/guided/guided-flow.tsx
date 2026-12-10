@@ -16,6 +16,7 @@ import type { ComposerMedia } from "@/features/social-posts/lib/composer-state"
 import { flattenDestinations } from "@/features/social-posts/lib/publish-destination-options"
 import { useLeaveGuard } from "@/hooks/use-leave-guard"
 import { orpc } from "@/lib/orpc/query"
+import { useAiStatus } from "../../hooks/use-ai-status"
 import { useAiStudioUpdate } from "../../hooks/use-ai-studio-update"
 import { useDefaultDestinations } from "../../hooks/use-default-destinations"
 import { useGuidedAutoDraft } from "../../hooks/use-guided-auto-draft"
@@ -273,11 +274,7 @@ const GuidedFlowRun = ({
     () => () => forgetMediaJobs(workspaceId, unsavedKey.current),
     [workspaceId],
   )
-  const status = useQuery(
-    orpc.socialPostsAiAPIs.privateGetStatusAPI.queryOptions({
-      input: { workspaceId },
-    }),
-  )
+  const status = useAiStatus(workspaceId)
   const keeper = useGuidedKeep({
     dispatch,
     existingPostId: resume?.socialPostId ?? null,

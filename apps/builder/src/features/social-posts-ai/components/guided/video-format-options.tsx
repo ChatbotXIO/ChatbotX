@@ -9,6 +9,7 @@ import {
 import { ChevronDownIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 
 /** The look of each shape, drawn small next to its name. */
 const SHAPE_CLASS: Record<SlideshowVideoAspect, string> = {
@@ -87,12 +88,7 @@ export const VideoFormatOptions = ({
         {slideshowVideoAspects.map((aspect) => (
           <button
             aria-pressed={value.aspect === aspect}
-            className={cn(
-              "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 font-semibold text-[15px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-              value.aspect === aspect
-                ? "border-primary bg-primary/10 text-primary"
-                : "bg-card",
-            )}
+            className={cn(optionChipClass(value.aspect === aspect), "gap-2")}
             disabled={disabled}
             key={aspect}
             onClick={() => onChange({ ...value, aspect })}

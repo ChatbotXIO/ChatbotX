@@ -426,6 +426,11 @@ describe("seedance poll", () => {
     })
   })
 
+  test("poll: a request timeout (408) or too early (425) keeps waiting", async () => {
+    expect(await pollOf(408, {})).toEqual({ status: "pending" })
+    expect(await pollOf(425, {})).toEqual({ status: "pending" })
+  })
+
   test("poll: a 429 ServerOverloaded keeps waiting, a 401/403 that is not an auth code does not wait 10 minutes", async () => {
     expect(await pollOf(429, { error: { code: "ServerOverloaded" } })).toEqual({
       status: "pending",

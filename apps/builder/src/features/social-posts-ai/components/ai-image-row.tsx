@@ -11,6 +11,7 @@ import { ChevronDownIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 import type { MediaCreation } from "../hooks/use-media-creation"
 import { integrationsPath } from "../lib/integrations-path"
 import type { ImageDrawOptions } from "../lib/media-job-memory"
@@ -76,12 +77,7 @@ export const AiImageRow = ({
             {postImageStyles.map((option) => (
               <button
                 aria-pressed={style === option}
-                className={cn(
-                  "min-h-11 cursor-pointer rounded-full border px-3.5 font-semibold text-[15px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  style === option
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "bg-card",
-                )}
+                className={optionChipClass(style === option)}
                 key={option}
                 onClick={() => setStyle(style === option ? undefined : option)}
                 type="button"

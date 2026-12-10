@@ -27,7 +27,7 @@ import {
   speechOf,
   storedRequestOf,
 } from "./request"
-import { aiPicturesOf, describeJob, requestOf, totalOf } from "./resource"
+import { aiCallsOf, describeJob, requestOf, totalOf } from "./resource"
 import type { AiMediaJobResource, CreateMediaJobProps } from "./types"
 
 const POSTS_ORIGIN = "posts"
@@ -86,8 +86,8 @@ export const aiMediaJobService = {
       since: preflight.since,
     }
     const session = new MediaImportSession(props.workspaceId)
-    const pictures = aiPicturesOf(props)
-    let reservedPictures = 0
+    const aiCalls = aiCallsOf(props)
+    let reservedCalls = 0
     let result: Exclude<
       Awaited<ReturnType<typeof aiMediaJobRepository.createWithinLimit>>,
       { outcome: "notReplayed" }
@@ -112,14 +112,14 @@ export const aiMediaJobService = {
         return { id: prepared.replayId }
       }
       const { stored } = prepared
-      // The day's AI calls for the pictures are taken before the job exists,
+      // The day's AI calls (pictures, speech) are taken before the job exists,
       // and given back when no job is made. A call whose key already names a
       // job takes none: the repository answers it with that job (or 422), so
       // a retry after the day's last call still gets its job, not a 429. That
       // answer is replay-only: if the job stopped being replayable meanwhile,
       // the slots are taken and the job is created as for a new call.
       const repeatsJob =
-        pictures > 0 &&
+        aiCalls > 0 &&
         Boolean(
           await aiMediaJobRepository.findReplayable({
             idempotencyKey,
@@ -150,8 +150,8 @@ export const aiMediaJobService = {
       if (replayed && replayed.outcome !== "notReplayed") {
         result = replayed
       } else {
-        await takePostAiDailySlots(props.workspaceId, pictures)
-        reservedPictures = pictures
+        await takePostAiDailySlots(props.workspaceId, aiCalls)
+        reservedCalls = aiCalls
         const created = await createJob(false)
         if (created.outcome === "notReplayed") {
           // Only a replay-only call answers this.
@@ -160,16 +160,14 @@ export const aiMediaJobService = {
         result = created
       }
     } catch (error) {
-      await givePostAiDailySlotsBack(props.workspaceId, reservedPictures)
+      await givePostAiDailySlotsBack(props.workspaceId, reservedCalls)
       await session.cleanup()
       throw error
     }
     if (result.outcome !== "created") {
       // No new job: what this call imported is not used, nor the slots it took.
-      await givePostAiDailySlotsBack(props.workspaceId, reservedPictures)
+      await givePostAiDailySlotsBack(props.workspaceId, reservedCalls)
       await session.cleanup()
-    }
-    if (result.outcome !== "created") {
       return { id: idOfRefusedOrReplayed(result) }
     }
     await queueCreatedJob({

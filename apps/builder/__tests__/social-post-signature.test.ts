@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  messageUsageService: { assertRoom: vi.fn() },
+  assertRoomToPublish: vi.fn(),
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: vi.fn(),
   socialPostIssuesException: () => new Error("invalid"),

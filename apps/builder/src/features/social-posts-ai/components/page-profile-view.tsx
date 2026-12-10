@@ -1,19 +1,23 @@
 "use client"
 
-import type { SocialProvider } from "@chatbotx.io/database/partials"
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
-import { cn } from "@chatbotx.io/ui/lib/utils"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Fragment, useEffect, useState } from "react"
 import { useWorkspaceRealtimeEvents } from "@/features/realtime/use-workspace-realtime-events"
 import { connectTabPath } from "@/features/social-accounts/lib/connect-route"
 import { PROVIDER_LABELS } from "@/features/social-accounts/lib/connections"
+import { PreviewPagePicker } from "@/features/social-posts/components/post-preview"
 import { errorCodeOf } from "@/features/social-posts/hooks/use-ai-assist-labels"
 import { usePublishDestinations } from "@/features/social-posts/hooks/use-publish-destinations"
-import { flattenDestinations } from "@/features/social-posts/lib/publish-destination-options"
+import { previewPages } from "@/features/social-posts/lib/preview-media-layout"
+import {
+  flattenDestinations,
+  type PublishDestinationOption,
+} from "@/features/social-posts/lib/publish-destination-options"
 import {
   usePageProfile,
   useRebuildPageProfile,
@@ -101,39 +105,46 @@ const ThinCard = ({
   )
 }
 
-/** One chip per destination when the workspace has several; the link keeps the choice in the address. */
+/** A dropdown of the destinations when the workspace has several; the choice is kept in the address. */
 const DestinationSwitcher = ({
   activeId,
   destinations,
   workspaceId,
 }: {
   activeId: string
-  destinations: { id: string; name: string | null; provider: SocialProvider }[]
+  destinations: PublishDestinationOption[]
   workspaceId: string
 }) => {
   const t = useTranslations()
+  const router = useRouter()
+  const pages = previewPages(
+    destinations.map((destination) => ({
+      destinationId: destination.id,
+      provider: destination.provider,
+    })),
+    new Map(
+      destinations.map((destination) => [
+        destination.id,
+        {
+          avatar: destination.avatar,
+          name: destination.name ?? "",
+          provider: destination.provider,
+        },
+      ]),
+    ),
+    (provider) => PROVIDER_LABELS[provider],
+  )
   return (
-    <nav
-      aria-label={t("socialPostsAi.pageProfile.pickPage")}
-      className="flex gap-2 overflow-x-auto"
-    >
-      {destinations.map((destination) => (
-        <Link
-          aria-current={destination.id === activeId ? "page" : undefined}
-          className={cn(
-            "flex min-h-11 shrink-0 items-center rounded-full border px-3 font-medium text-[13px]",
-            destination.id === activeId
-              ? "border-primary bg-primary/10 text-primary"
-              : "bg-card",
-          )}
-          href={`/space/${workspaceId}/posts/ai-profile?destination=${destination.id}`}
-          key={destination.id}
-          replace
-        >
-          {destination.name ?? PROVIDER_LABELS[destination.provider]}
-        </Link>
-      ))}
-    </nav>
+    <PreviewPagePicker
+      ariaLabel={t("socialPostsAi.pageProfile.pickPage")}
+      onChoose={(id) =>
+        router.replace(
+          `/space/${workspaceId}/posts/ai-profile?destination=${id}`,
+        )
+      }
+      pages={pages}
+      selectedId={activeId}
+    />
   )
 }
 
@@ -156,7 +167,12 @@ export const PageProfileView = ({
   const t = useTranslations()
   const destinations = usePublishDestinations(workspaceId)
   const all = flattenDestinations(destinations.data?.items ?? [])
-  const activeId = destinationId ?? all[0]?.id
+  // A page that is gone (an old link) falls back to the first one, so the
+  // switcher still lists the others; while the list loads the address is kept.
+  const isKnown =
+    destinations.isPending ||
+    all.some((destination) => destination.id === destinationId)
+  const activeId = (isKnown ? destinationId : undefined) ?? all[0]?.id
   const profile = usePageProfile(workspaceId, activeId)
   const { refetch } = profile
   const rebuild = useRebuildPageProfile()

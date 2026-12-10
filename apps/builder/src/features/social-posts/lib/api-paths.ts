@@ -22,12 +22,6 @@ export const SOCIAL_POST_RECURRENCE_PAUSE_POST_PATH =
   "/workspaces/{workspaceId}/social-posts/{id}/recurrence/pause"
 
 /**
- * Taking a post back to a draft only takes work away, so it stays possible in
- * a trial-expired workspace (invariant 14). The gate keys on the path, not the
- * body, so it is its own route; `reschedule` (any other change) stays blocked.
- * Gate-only allow-list in `authorize-workspace-access.ts`.
- */
-/**
  * Rejecting an AI-written post is a discard (like deleting a draft or
  * cancelling a schedule): it only takes work away, so it stays possible in a
  * trial-expired workspace (invariant 14). Session-only: no token path exists.
@@ -36,6 +30,12 @@ export const SOCIAL_POST_RECURRENCE_PAUSE_POST_PATH =
 export const SOCIAL_POST_REJECT_POST_PATH =
   "/workspaces/{workspaceId}/social-posts/{id}/reject"
 
+/**
+ * Taking a post back to a draft only takes work away, so it stays possible in
+ * a trial-expired workspace (invariant 14). The gate keys on the path, not the
+ * body, so it is its own route; `reschedule` (any other change) stays blocked.
+ * Gate-only allow-list in `authorize-workspace-access.ts`.
+ */
 export const SOCIAL_POST_UNSCHEDULE_TOKEN_PATH = "/v1/posts/{id}/unschedule"
 export const SOCIAL_POST_UNSCHEDULE_POST_PATH =
   "/workspaces/{workspaceId}/social-posts/{id}/unschedule"

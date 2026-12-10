@@ -74,10 +74,7 @@ export const socialPostsAiSeriesAPIs = {
       workspacePermissionMiddleware("broadcast"),
       (input) => input.workspaceId,
     )
-    .handler(async ({ input }) => {
-      const { workspaceId, ...request } = input
-      return await aiSeriesService.list({ ...request, workspaceId })
-    }),
+    .handler(async ({ input }) => await aiSeriesService.list(input)),
 
   privateGetAiSeriesAPI: authorizedAPI
     .route({
@@ -94,10 +91,7 @@ export const socialPostsAiSeriesAPIs = {
       workspacePermissionMiddleware("broadcast"),
       (input) => input.workspaceId,
     )
-    .handler(async ({ input }) => {
-      const { workspaceId, ...request } = input
-      return await aiSeriesService.get({ ...request, workspaceId })
-    }),
+    .handler(async ({ input }) => await aiSeriesService.get(input)),
 
   privateUpdateAiSeriesAPI: authorizedAPI
     .route({
@@ -138,10 +132,7 @@ export const socialPostsAiSeriesAPIs = {
       workspacePermissionMiddleware("broadcast"),
       (input) => input.workspaceId,
     )
-    .handler(async ({ input }) => {
-      const { workspaceId, ...request } = input
-      return await aiSeriesService.pause({ ...request, workspaceId })
-    }),
+    .handler(async ({ input }) => await aiSeriesService.pause(input)),
 
   privateResumeAiSeriesAPI: authorizedAPI
     .route({
@@ -178,10 +169,7 @@ export const socialPostsAiSeriesAPIs = {
       workspacePermissionMiddleware("broadcast"),
       (input) => input.workspaceId,
     )
-    .handler(async ({ input }) => {
-      const { workspaceId, ...request } = input
-      return await aiSeriesService.end({ ...request, workspaceId })
-    }),
+    .handler(async ({ input }) => await aiSeriesService.end(input)),
 
   privateListAiSeriesRunsAPI: authorizedAPI
     .route({
@@ -198,10 +186,7 @@ export const socialPostsAiSeriesAPIs = {
       workspacePermissionMiddleware("broadcast"),
       (input) => input.workspaceId,
     )
-    .handler(async ({ input }) => {
-      const { workspaceId, ...request } = input
-      return await aiSeriesService.listRuns({ ...request, workspaceId })
-    }),
+    .handler(async ({ input }) => await aiSeriesService.listRuns(input)),
 
   privateListAwaitingApprovalSocialPostsAPI: authorizedAPI
     .route({

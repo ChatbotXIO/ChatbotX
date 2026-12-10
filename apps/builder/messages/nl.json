@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Van het netwerk verwijderd",
     "removalPermissionMissing": "Verbind dit account opnieuw om het verwijderen van berichten toe te staan.",
     "removalQueueFailed": "De verwijdering kon niet in de wachtrij worden gezet. Probeer het opnieuw.",
-    "postMessageQuotaExceeded": "Het berichtenquotum van dit account is op, dus deze post is niet gepubliceerd. Upgrade het abonnement of wacht op de volgende factureringsperiode en probeer het opnieuw.",
+    "postMessageQuotaExceeded": "Dit account heeft niet genoeg berichten meer om te publiceren (elke pagina heeft er 50 nodig), dus dit bericht is niet gepubliceerd. Upgrade het abonnement of wacht op de volgende factureringsperiode en probeer het opnieuw.",
     "tiktokLoading": "TikTok-accountinstellingen laden…",
     "tiktokUnavailable": "De TikTok-accountinstellingen konden niet worden geladen. Probeer het opnieuw.",
     "tiktokCreator": "Posten op TikTok-account {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Opnieuw verbinden",
       "elevenlabsRetry": "Opnieuw proberen",
       "elevenlabsLanguageOnly": "{language} stemmen",
-      "elevenlabsShowMore": "Nog {count} tonen",
       "elevenlabsCost": "ElevenLabs rekent per voorgelezen teken af, van je ElevenLabs-abonnement. Deze video: ongeveer {count} tekens."
     },
     "carousel": {

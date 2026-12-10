@@ -13,7 +13,6 @@ import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { Switch } from "@chatbotx.io/ui/components/ui/switch"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
-import { cn } from "@chatbotx.io/ui/lib/utils"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
@@ -22,6 +21,7 @@ import {
   type ComposerMedia,
   fromLibraryFile,
 } from "@/features/social-posts/lib/composer-state"
+import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 import type { AiVideoPrompt } from "../../hooks/use-ai-video-prompt"
 import {
   type MediaCreation,
@@ -52,28 +52,6 @@ const unavailableKey = {
 
 const DEFAULT_SECONDS = 5
 const DEFAULT_RATIO = "9:16"
-
-const Chip = ({
-  children,
-  onClick,
-  selected,
-}: {
-  children: React.ReactNode
-  onClick: () => void
-  selected: boolean
-}) => (
-  <button
-    aria-pressed={selected}
-    className={cn(
-      "min-h-11 cursor-pointer rounded-full border px-3.5 font-semibold text-[15px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-      selected ? "border-primary bg-primary/10 text-primary" : "bg-card",
-    )}
-    onClick={onClick}
-    type="button"
-  >
-    {children}
-  </button>
-)
 
 /**
  * The AI-filmed video of step 3 (Seedance, charged to the seller's own
@@ -314,12 +292,22 @@ export const StepAiVideo = ({
         aria-labelledby={modeLabelId}
         className="flex flex-wrap items-center gap-2"
       >
-        <Chip onClick={() => setReferenceMode(false)} selected={!referenceMode}>
+        <button
+          aria-pressed={!referenceMode}
+          className={optionChipClass(!referenceMode)}
+          onClick={() => setReferenceMode(false)}
+          type="button"
+        >
           {t("socialPostsAi.aiVideo.modeStart")}
-        </Chip>
-        <Chip onClick={() => setReferenceMode(true)} selected={referenceMode}>
+        </button>
+        <button
+          aria-pressed={referenceMode}
+          className={optionChipClass(referenceMode)}
+          onClick={() => setReferenceMode(true)}
+          type="button"
+        >
           {t("socialPostsAi.aiVideo.modeReference")}
-        </Chip>
+        </button>
       </fieldset>
       {referenceMode ? (
         <div className="space-y-2 rounded-xl border bg-card px-3.5 py-3">
@@ -444,13 +432,15 @@ export const StepAiVideo = ({
         className="flex flex-wrap items-center gap-2"
       >
         {choices.map((choice) => (
-          <Chip
+          <button
+            aria-pressed={choice === seconds}
+            className={optionChipClass(choice === seconds)}
             key={choice}
             onClick={() => setPickedSeconds(choice)}
-            selected={choice === seconds}
+            type="button"
           >
             {t("socialPostsAi.aiVideo.seconds", { count: choice })}
-          </Chip>
+          </button>
         ))}
         {start ? (
           <span className="text-[13px] text-muted-foreground">
@@ -464,13 +454,15 @@ export const StepAiVideo = ({
           className="flex flex-wrap items-center gap-2"
         >
           {model.ratios.map((choice) => (
-            <Chip
+            <button
+              aria-pressed={choice === ratio}
+              className={optionChipClass(choice === ratio)}
               key={choice}
               onClick={() => setPickedRatio(choice)}
-              selected={choice === ratio}
+              type="button"
             >
               {choice}
-            </Chip>
+            </button>
           ))}
         </fieldset>
       )}
@@ -482,13 +474,15 @@ export const StepAiVideo = ({
         className="flex flex-wrap items-center gap-2"
       >
         {model.resolutions.map((choice) => (
-          <Chip
+          <button
+            aria-pressed={choice === resolution}
+            className={optionChipClass(choice === resolution)}
             key={choice}
             onClick={() => setPickedResolution(choice)}
-            selected={choice === resolution}
+            type="button"
           >
             {choice}
-          </Chip>
+          </button>
         ))}
       </fieldset>
       <p className="text-[13px] text-muted-foreground">

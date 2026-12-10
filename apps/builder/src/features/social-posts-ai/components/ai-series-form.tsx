@@ -15,7 +15,6 @@ import {
   AI_SERIES_MAX_DATES,
   AI_SERIES_TOPIC_MAX_LENGTH,
 } from "@chatbotx.io/utils/ai-series-schedule"
-import { useQuery } from "@tanstack/react-query"
 import { CalendarPlusIcon, Loader2Icon, XIcon } from "lucide-react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
@@ -31,10 +30,11 @@ import { todayIn } from "@/components/recurrence/recurrence-defaults"
 import { DestinationPicker } from "@/features/social-posts/components/destination-picker"
 import { errorCodeOf } from "@/features/social-posts/hooks/use-ai-assist-labels"
 import { usePublishDestinations } from "@/features/social-posts/hooks/use-publish-destinations"
+import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 import type { aiSeriesResource } from "@/features/social-posts/schema"
 import { useLeaveGuard } from "@/hooks/use-leave-guard"
-import { orpc } from "@/lib/orpc/query"
 import { useCreateAiSeries, useUpdateAiSeries } from "../hooks/use-ai-series"
+import { useAiStatus } from "../hooks/use-ai-status"
 import { usePostsAiErrorMessage } from "../hooks/use-posts-ai-error-message"
 import {
   type AiSeriesFormProblem,
@@ -78,9 +78,6 @@ const SERIES_ERRORS = {
   aiSeriesLimitReached: "socialPostsAi.series.errors.aiSeriesLimitReached",
 } as const
 
-const chip =
-  "flex h-8 items-center justify-center rounded-md border px-3 font-medium text-sm shadow-xs outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60"
-const chipOn = "border-primary bg-primary/10 text-primary hover:bg-primary/10"
 const groupLabel =
   "mb-1.5 font-semibold text-muted-foreground text-xs uppercase tracking-wider"
 
@@ -115,11 +112,7 @@ export const AiSeriesForm = ({
   const format = useFormatter()
   const errorMessage = usePostsAiErrorMessage()
   const destinations = usePublishDestinations(workspaceId)
-  const status = useQuery(
-    orpc.socialPostsAiAPIs.privateGetStatusAPI.queryOptions({
-      input: { workspaceId },
-    }),
-  )
+  const status = useAiStatus(workspaceId)
   const create = useCreateAiSeries()
   const update = useUpdateAiSeries()
   // One key per submission, kept while the same series is sent again, so an
@@ -279,8 +272,8 @@ export const AiSeriesForm = ({
             <li key={key}>
               <button
                 className={cn(
-                  chip,
-                  "border-dashed bg-card text-muted-foreground hover:text-foreground",
+                  optionChipClass(false),
+                  "border-dashed text-muted-foreground hover:text-foreground",
                 )}
                 disabled={locked}
                 onClick={() => set({ topic: t(key) })}
@@ -299,7 +292,7 @@ export const AiSeriesForm = ({
           {KINDS.map(({ kind, label }) => (
             <button
               aria-pressed={form.kind === kind}
-              className={cn(chip, form.kind === kind ? chipOn : "bg-card")}
+              className={optionChipClass(form.kind === kind)}
               disabled={locked}
               key={kind}
               onClick={() => set({ kind })}
@@ -319,9 +312,8 @@ export const AiSeriesForm = ({
               <button
                 aria-pressed={form.weekdays.includes(day)}
                 className={cn(
-                  chip,
-                  "shrink-0 whitespace-nowrap px-2.5",
-                  form.weekdays.includes(day) ? chipOn : "bg-card",
+                  optionChipClass(form.weekdays.includes(day)),
+                  "shrink-0 whitespace-nowrap",
                 )}
                 disabled={locked}
                 key={day}
@@ -411,7 +403,7 @@ export const AiSeriesForm = ({
         ) : null}
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <label className={cn(chip, "gap-2 bg-card")}>
+          <label className={cn(optionChipClass(false), "gap-2")}>
             <span>{t("socialPostsAi.series.timeLabel")}</span>
             <input
               className="bg-transparent outline-none"

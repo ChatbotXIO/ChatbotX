@@ -23,6 +23,7 @@ import { usePostCounts } from "@/features/social-posts/hooks/use-calendar-posts"
 import { usePublishDestinations } from "@/features/social-posts/hooks/use-publish-destinations"
 import { flattenDestinations } from "@/features/social-posts/lib/publish-destination-options"
 import { AwaitingApprovalBanner } from "@/features/social-posts-ai/components/awaiting-approval-banner"
+import { LoadError } from "@/features/social-posts-ai/components/load-error"
 import { PendingApprovalList } from "@/features/social-posts-ai/components/pending-approval-list"
 import { useAwaitingTotal } from "@/features/social-posts-ai/hooks/use-approval"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
@@ -299,20 +300,12 @@ export const PostsView = ({
         </div>
       ) : null}
       {startState === "error" ? (
-        <p className="flex flex-wrap items-center gap-2 text-destructive text-sm">
-          {t("messages.errorLoadingData")}
-          <Button
-            onClick={() => {
-              counts.refetch()
-              awaiting.refetch()
-            }}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {t("actions.retry")}
-          </Button>
-        </p>
+        <LoadError
+          onRetry={() => {
+            counts.refetch()
+            awaiting.refetch()
+          }}
+        />
       ) : null}
       {startState === "noPage" || startState === "noPosts" ? (
         <PostsStartCard

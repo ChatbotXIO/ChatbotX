@@ -7,7 +7,12 @@ import {
   ffmpegHasZscale,
   normalizeVideoFile,
 } from "../src/media-normalize/normalize-video"
-import { isFastStart, probeVideoFile } from "../src/media-normalize/probe"
+import {
+  isFastStart,
+  probeVideoFile,
+  runFfprobe,
+  UnreadableMediaError,
+} from "../src/media-normalize/probe"
 
 // Real ffmpeg on tiny generated files; skipped where ffmpeg is not installed.
 const FFMPEG = process.env.FFMPEG_PATH ?? "ffmpeg"
@@ -44,6 +49,16 @@ test("an ffmpeg that cannot list its filters is no answer (a throw), not a 'no'"
       AbortSignal.timeout(5000),
     ),
   ).rejects.toThrow("ffmpeg could not list its filters")
+})
+
+test("only ffprobe exiting with its own error blames the file; a program that cannot run is retried", async () => {
+  // `false` exits 1 by itself; a program that cannot start is not the file's fault.
+  await expect(runFfprobe("false", "mov", "/x.mp4")).rejects.toBeInstanceOf(
+    UnreadableMediaError,
+  )
+  await expect(
+    runFfprobe("/no/such/ffprobe", "mov", "/x.mp4"),
+  ).rejects.not.toBeInstanceOf(UnreadableMediaError)
 })
 
 describe.skipIf(!hasTools)("normalizeVideoFile with real ffmpeg", () => {

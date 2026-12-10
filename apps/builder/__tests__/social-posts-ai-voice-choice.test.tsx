@@ -56,6 +56,43 @@ vi.mock("@/lib/orpc/query", () => ({
   },
 }))
 
+// The dropdown renders each item as a button, so a test picks it by its label.
+vi.mock("@chatbotx.io/ui/components/ui/select", async () => {
+  const { createContext, useContext } = await import("react")
+  type Pick = (value: string) => void
+  const PickContext = createContext<Pick>(() => undefined)
+  return {
+    Select: ({
+      children,
+      onValueChange,
+    }: {
+      children: React.ReactNode
+      onValueChange: Pick
+    }) => (
+      <PickContext.Provider value={onValueChange}>
+        <div data-picker>{children}</div>
+      </PickContext.Provider>
+    ),
+    SelectContent: ({ children }: { children: React.ReactNode }) => children,
+    SelectItem: ({
+      children,
+      value,
+    }: {
+      children: React.ReactNode
+      value: string
+    }) => {
+      const pick = useContext(PickContext)
+      return (
+        <button onClick={() => pick(value)} type="button">
+          {children}
+        </button>
+      )
+    },
+    SelectTrigger: () => null,
+    SelectValue: () => null,
+  }
+})
+
 const { VoiceChoice } = await import(
   "../src/features/social-posts-ai/components/voice-choice"
 )
@@ -166,6 +203,9 @@ beforeEach(() => {
       readonly src: string
       constructor(src: string) {
         this.src = src
+      }
+      addEventListener() {
+        return
       }
       pause() {
         return
@@ -355,7 +395,7 @@ describe("VoiceChoice with ElevenLabs", () => {
     expect(byText("Voice en-1")).toBeDefined()
   })
 
-  test("shows 12 voices, then the rest on Show more", async () => {
+  test("lists every voice in one dropdown, with no Show more", async () => {
     h.choices.mockResolvedValue(choices([elevenlabs]))
     h.voices.mockResolvedValue({
       voices: Array.from({ length: 15 }, (_, i) => voice(`v${i}`)),
@@ -363,24 +403,24 @@ describe("VoiceChoice with ElevenLabs", () => {
 
     await render()
     await flush()
-    expect(byText("Voice v11")).toBeDefined()
-    expect(byText("Voice v12")).toBeUndefined()
 
-    await click(byText("Show 3 more"))
-
+    expect(byText("Voice v0")).toBeDefined()
     expect(byText("Voice v14")).toBeDefined()
-    expect(byText("Show 3 more")).toBeUndefined()
+    expect(document.body.textContent).not.toContain("Show")
   })
 
-  test("a voice has a play button only when it has a preview, and it plays that address", async () => {
+  test("the chosen voice has a play button only when it has a preview, and it plays that address", async () => {
     h.choices.mockResolvedValue(choices([elevenlabs]))
     h.voices.mockResolvedValue({
       voices: [voice("a"), voice("b", { previewUrl: null })],
     })
 
-    await render()
+    await render({ value: "b" })
     await flush()
     expect(byLabel("Hear the Voice b voice")).toBeUndefined()
+
+    await render({ value: "a" })
+    await flush()
     await click(byLabel("Hear the Voice a voice"))
 
     expect(h.play).toHaveBeenCalledWith(GOOD)

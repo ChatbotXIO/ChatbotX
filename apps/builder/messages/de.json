@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Aus dem Netzwerk entfernt",
     "removalPermissionMissing": "Verbinde dieses Konto erneut, um das Löschen von Beiträgen zu erlauben.",
     "removalQueueFailed": "Das Entfernen konnte nicht eingereiht werden. Versuche es erneut.",
-    "postMessageQuotaExceeded": "Das Nachrichtenkontingent dieses Kontos ist aufgebraucht, daher wurde dieser Beitrag nicht veröffentlicht. Wechseln Sie auf einen höheren Tarif oder warten Sie auf den nächsten Abrechnungszeitraum und versuchen Sie es dann erneut.",
+    "postMessageQuotaExceeded": "Dieses Konto hat nicht mehr genug Nachrichten zum Veröffentlichen (jede Seite benötigt 50), daher wurde dieser Beitrag nicht veröffentlicht. Führe ein Upgrade des Tarifs durch oder warte auf den nächsten Abrechnungszeitraum und versuche es dann erneut.",
     "tiktokLoading": "TikTok-Kontoeinstellungen werden geladen…",
     "tiktokUnavailable": "Die TikTok-Kontoeinstellungen konnten nicht geladen werden. Versuche es erneut.",
     "tiktokCreator": "Veröffentlichung auf dem TikTok-Konto {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Erneut verbinden",
       "elevenlabsRetry": "Erneut versuchen",
       "elevenlabsLanguageOnly": "{language} Stimmen",
-      "elevenlabsShowMore": "{count} weitere anzeigen",
       "elevenlabsCost": "ElevenLabs rechnet pro gelesenem Zeichen ab, abgezogen von Ihrem ElevenLabs-Tarif. Dieses Video: etwa {count} Zeichen."
     },
     "carousel": {

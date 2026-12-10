@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const h = vi.hoisted(() => ({
+  get: vi.fn(),
   assertNotBlocked: vi.fn(),
   assertRoom: vi.fn(),
   create: vi.fn(),
@@ -17,7 +18,7 @@ const h = vi.hoisted(() => ({
 vi.mock("@chatbotx.io/business", () => ({
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: vi.fn(),
-  messageUsageService: { assertRoom: h.assertRoom },
+  assertRoomToPublish: h.assertRoom,
   publishDestinationService: {
     resolveRefs: vi.fn(
       ({ refs }: { refs: readonly { destinationId?: string }[] }) =>
@@ -43,7 +44,7 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   socialPostService: {
     create: h.create,
-    get: vi.fn().mockResolvedValue({ targets: [] }),
+    get: h.get,
     hasIdempotencyKey: h.hasIdempotencyKey,
     update: h.update,
     validate: vi.fn().mockResolvedValue({ issues: [] }),
@@ -76,6 +77,7 @@ describe("message quota preflight of publishing operations", () => {
     h.publishNow.mockResolvedValue({ id: "1", status: "publishing" })
     h.assertRoom.mockResolvedValue(undefined)
     h.hasIdempotencyKey.mockResolvedValue(false)
+    h.get.mockResolvedValue({ targets: [] })
   })
 
   test("create with publish now answers the quota error before anything is created", async () => {
@@ -90,6 +92,44 @@ describe("message quota preflight of publishing operations", () => {
 
     expect(h.create).not.toHaveBeenCalled()
     expect(h.publishNow).not.toHaveBeenCalled()
+  })
+
+  test("publishing now asks for the messages of every page: two pages, twice one page's cost", async () => {
+    await socialPostOperations.create(workspace, author, {
+      targets: [{ destinationId: "10" }, { destinationId: "11" }],
+      text: "Sale today",
+      publish: "now",
+    } as never)
+    await socialPostOperations.retryTarget(workspace, {
+      id: "1",
+      targetId: "t-1",
+    } as never)
+
+    expect(h.assertRoom.mock.calls).toEqual([
+      ["ws-1", 2],
+      ["ws-1", 1],
+    ])
+  })
+
+  test("publishing a stored post asks only for its pages still pending, reading the post once", async () => {
+    const target = (id: string, status: string) => ({
+      destination: { id },
+      options: {},
+      status,
+    })
+    // A scheduled post one of whose pages already went out at its own time.
+    h.get.mockResolvedValue({
+      targets: [
+        target("10", "published"),
+        target("11", "pending"),
+        target("12", "pending"),
+      ],
+    })
+
+    await socialPostOperations.publish(workspace, "1", AUTHOR)
+
+    expect(h.assertRoom).toHaveBeenCalledWith("ws-1", 2)
+    expect(h.get).toHaveBeenCalledTimes(1)
   })
 
   test("a repeated idempotency key at the limit returns the stored post instead of a 429", async () => {

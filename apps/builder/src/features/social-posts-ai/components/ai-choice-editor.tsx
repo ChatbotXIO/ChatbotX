@@ -1,17 +1,11 @@
 "use client"
 
 import type { PostAiTask } from "@chatbotx.io/database/partials"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@chatbotx.io/ui/components/ui/select"
 import { useTranslations } from "next-intl"
 import { type ReactNode, useState } from "react"
 import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 import type { AiChoices } from "../hooks/use-ai-choices"
+import { ChoiceSelect } from "./choice-select"
 import { ElevenLabsVoicePicker } from "./elevenlabs-voice-picker"
 import { TASK_LABEL_KEYS, voiceLabel } from "./task-labels"
 
@@ -39,42 +33,6 @@ const EditorRow = ({
     <span className="text-muted-foreground text-xs">{label}</span>
     <div className="min-w-0">{children}</div>
   </div>
-)
-
-/** One list of choices (models or voices) as a dropdown: long lists stay one line tall. */
-const ChoiceSelect = ({
-  label,
-  onPick,
-  options,
-  value,
-}: {
-  label: string
-  onPick: (value: string) => void
-  options: readonly { label: string; value: string }[]
-  value: string | null
-}) => (
-  <Select
-    onValueChange={(next) => {
-      // The shown choice may be only the default: picking it saves it.
-      if (typeof next === "string") {
-        onPick(next)
-      }
-    }}
-    value={value}
-  >
-    <SelectTrigger aria-label={label} className="w-full sm:max-w-xs">
-      <SelectValue placeholder={label}>
-        {options.find((option) => option.value === value)?.label}
-      </SelectValue>
-    </SelectTrigger>
-    <SelectContent>
-      {options.map((option) => (
-        <SelectItem key={option.value} value={option.value}>
-          {option.label}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
 )
 
 /**

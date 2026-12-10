@@ -31,37 +31,6 @@ export const publishableByApproval = (postIdRef: SQL): SQL =>
 const run = socialPostRecurrenceOccurrenceModel
 
 export const socialPostApprovalRepository = {
-  /**
-   * Locks the post row of a decision (the same lock `lockPost` takes) and
-   * returns what the decision needs. Two people deciding, or a person and the
-   * expiry job, queue up here.
-   */
-  async lockForDecision(
-    input: { id: string; workspaceId: string },
-    tx: DatabaseClient,
-  ): Promise<{
-    approvalSlotAt: Date | null
-    approvalState: SocialPostApprovalState | null
-    updatedAt: Date
-  } | null> {
-    const [row] = await tx
-      .select({
-        approvalSlotAt: socialPostModel.approvalSlotAt,
-        approvalState: socialPostModel.approvalState,
-        updatedAt: socialPostModel.updatedAt,
-      })
-      .from(socialPostModel)
-      .where(
-        and(
-          eq(socialPostModel.id, input.id),
-          eq(socialPostModel.workspaceId, input.workspaceId),
-        ),
-      )
-      .limit(1)
-      .for("update")
-    return row ?? null
-  },
-
   /** The approval state without a lock, for a check that runs before an edit is saved; the locked check in the write is the one that decides. */
   async findState(
     input: { id: string; workspaceId: string },

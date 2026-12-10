@@ -264,10 +264,10 @@ export const possibleErrorsOnFindingResource = {
   businessError,
 } satisfies ErrorMap
 
-/** Refused when the owner has no message left (a download or a publish consumes one). */
+/** Refused when the owner has fewer messages left than the action costs (a download 1, a publish 50 per page). */
 const postMessageQuotaExceeded = {
   message:
-    "The message quota of this account is used up. Upgrade the plan or wait for the next billing period.",
+    "This account does not have enough messages left for this action. Upgrade the plan or wait for the next billing period.",
   status: 429,
 }
 

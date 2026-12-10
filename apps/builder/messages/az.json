@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Şəbəkədən silindi",
     "removalPermissionMissing": "Yazıların silinməsinə icazə vermək üçün bu hesabı yenidən qoşun.",
     "removalQueueFailed": "Silmə növbəyə qoyula bilmədi. Yenidən cəhd edin.",
-    "postMessageQuotaExceeded": "Bu hesabın mesaj kvotası bitib, ona görə bu yazı dərc edilmədi. Planı yüksəldin və ya növbəti ödəniş dövrünü gözləyin, sonra yenidən cəhd edin.",
+    "postMessageQuotaExceeded": "Bu hesabda paylaşmaq üçün kifayət qədər mesaj qalmayıb (hər səhifəyə 50 lazımdır), ona görə bu paylaşım dərc edilmədi. Planı yüksəldin və ya növbəti ödəniş dövrünü gözləyin, sonra yenidən cəhd edin.",
     "tiktokLoading": "TikTok hesab parametrləri yüklənir…",
     "tiktokUnavailable": "TikTok hesab parametrləri yüklənə bilmədi. Yenidən cəhd edin.",
     "tiktokCreator": "TikTok hesabına paylaşılır: {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Yenidən qoş",
       "elevenlabsRetry": "Yenidən cəhd et",
       "elevenlabsLanguageOnly": "{language} səsləri",
-      "elevenlabsShowMore": "Daha {count} göstər",
       "elevenlabsCost": "ElevenLabs oxunan simvola görə ödəniş tutur və ElevenLabs planınızdan çıxılır. Bu video: təxminən {count} simvol."
     },
     "carousel": {

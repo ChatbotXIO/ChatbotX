@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Borttaget från nätverket",
     "removalPermissionMissing": "Anslut kontot igen för att tillåta radering av inlägg.",
     "removalQueueFailed": "Borttagningen kunde inte köas. Försök igen.",
-    "postMessageQuotaExceeded": "Kontots meddelandekvot är förbrukad, så det här inlägget publicerades inte. Uppgradera planen eller vänta till nästa faktureringsperiod och försök igen.",
+    "postMessageQuotaExceeded": "Det här kontot har inte tillräckligt med meddelanden kvar för att publicera (varje sida behöver 50), så inlägget publicerades inte. Uppgradera planen eller vänta till nästa faktureringsperiod och försök sedan igen.",
     "tiktokLoading": "Laddar inställningar för TikTok-kontot…",
     "tiktokUnavailable": "Det gick inte att ladda inställningarna för TikTok-kontot. Försök igen.",
     "tiktokCreator": "Publicerar på TikTok-kontot {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Anslut igen",
       "elevenlabsRetry": "Försök igen",
       "elevenlabsLanguageOnly": "Röster på {language}",
-      "elevenlabsShowMore": "Visa {count} till",
       "elevenlabsCost": "ElevenLabs debiterar per uppläst tecken, från din ElevenLabs-plan. Den här videon: ungefär {count} tecken."
     },
     "carousel": {

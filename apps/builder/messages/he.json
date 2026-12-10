@@ -14819,7 +14819,7 @@
     "removedFromChannel": "הוסר מהרשת",
     "removalPermissionMissing": "חברו מחדש את החשבון הזה כדי לאפשר מחיקת פוסטים.",
     "removalQueueFailed": "לא ניתן היה להכניס את ההסרה לתור. נסו שוב.",
-    "postMessageQuotaExceeded": "מכסת ההודעות של החשבון הזה נוצלה במלואה, ולכן הפוסט לא פורסם. שדרגו את החבילה או המתינו לתקופת החיוב הבאה ונסו שוב.",
+    "postMessageQuotaExceeded": "לא נותרו בחשבון זה מספיק הודעות לפרסום (כל עמוד צריך 50), ולכן הפוסט לא פורסם. שדרגו את התוכנית או המתינו לתקופת החיוב הבאה, ואז נסו שוב.",
     "tiktokLoading": "טוען את הגדרות חשבון TikTok…",
     "tiktokUnavailable": "לא ניתן לטעון את הגדרות חשבון TikTok. נסו שוב.",
     "tiktokCreator": "פרסום בחשבון TikTok ‏{nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "חיבור מחדש",
       "elevenlabsRetry": "נסו שוב",
       "elevenlabsLanguageOnly": "קולות ב{language}",
-      "elevenlabsShowMore": "הצג עוד {count}",
       "elevenlabsCost": "ElevenLabs מחייבת לפי תו שמוקרא, מתוך החבילה שלכם ב-ElevenLabs. הסרטון הזה: כ-{count} תווים."
     },
     "carousel": {

@@ -6,12 +6,12 @@ const mocks = vi.hoisted(() => ({
   approvalRepo: {
     findPending: vi.fn(),
     findRunFacts: vi.fn(),
-    lockForDecision: vi.fn(),
     lockOverdue: vi.fn(),
     setRunOutcome: vi.fn(),
   },
   emit: vi.fn(),
   findStudioProduct: vi.fn(),
+  lockForUpdate: vi.fn(),
   warn: vi.fn(),
 }))
 
@@ -24,6 +24,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   socialPostApprovalRepository: mocks.approvalRepo,
+  socialPostRepository: { lockForUpdate: mocks.lockForUpdate },
   socialPostSchedulingRepository: { listForSchedule: vi.fn() },
 }))
 vi.mock("../src/social-post-ai/studio-product", () => ({
@@ -218,7 +219,7 @@ describe("replaceApprovalReminder", () => {
 describe("socialPostApprovalService", () => {
   test("approving a post that does not exist, or has no approval, is alreadyDecided", async () => {
     mocks.approvalRepo.findRunFacts.mockResolvedValue([])
-    mocks.approvalRepo.lockForDecision.mockResolvedValue({
+    mocks.lockForUpdate.mockResolvedValue({
       approvalSlotAt: null,
       approvalState: null,
       updatedAt: now,
@@ -237,7 +238,7 @@ describe("socialPostApprovalService", () => {
 
   test("a lost transition (someone decided first) is alreadyDecided and writes no outcome", async () => {
     mocks.approvalRepo.findRunFacts.mockResolvedValue([])
-    mocks.approvalRepo.lockForDecision.mockResolvedValue({
+    mocks.lockForUpdate.mockResolvedValue({
       approvalSlotAt: new Date(now.getTime() + HOUR_MS),
       approvalState: "pending",
       updatedAt: now,

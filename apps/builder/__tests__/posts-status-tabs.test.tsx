@@ -536,7 +536,7 @@ describe("when the counts cannot be read", () => {
     expect(container.textContent).not.toContain("No posts yet")
     expect(tabs()).toHaveLength(0)
     const retry = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Retry",
+      (button) => button.textContent === messages.composer.retry,
     )
     await act(() => retry?.click())
     expect(

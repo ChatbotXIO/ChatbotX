@@ -8,6 +8,7 @@ import { useAction } from "next-safe-action/hooks"
 import { useId, useState } from "react"
 import { toast } from "sonner"
 import { SettingRow } from "@/components/setting-row"
+import { optionChipClass } from "@/features/social-posts/lib/segment-styles"
 import { useWorkspaceId } from "@/hooks/routing"
 import { updateSeedanceSettingsAction } from "./actions/update.action"
 import type { IntegrationSeedanceResource } from "./schema/resource"
@@ -53,16 +54,15 @@ export const SeedanceSettings = ({
             {t("seedance.settings.resolutionLabel")}
           </legend>
           {integration.resolutions.map((choice) => (
-            <Button
+            <button
               aria-pressed={choice === resolution}
+              className={optionChipClass(choice === resolution)}
               key={choice}
               onClick={() => setResolution(choice)}
-              size="sm"
               type="button"
-              variant={choice === resolution ? "default" : "outline"}
             >
               {choice}
-            </Button>
+            </button>
           ))}
         </fieldset>
       </SettingRow>

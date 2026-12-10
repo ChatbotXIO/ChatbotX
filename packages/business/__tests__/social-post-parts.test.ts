@@ -527,7 +527,7 @@ describe("runPart", () => {
       mocks.charge.mockResolvedValue(undefined)
     })
 
-    test("the last published part charges the target one message, not each part", async () => {
+    test("the last published part charges the target its 50 messages once, not each part", async () => {
       const fake = publisher()
       fake.publishPart.mockResolvedValue({
         externalPostId: "r9",
@@ -541,7 +541,7 @@ describe("runPart", () => {
       )
 
       expect(mocks.charge).toHaveBeenCalledTimes(1)
-      expect(mocks.charge).toHaveBeenCalledWith({ count: 1, workspaceId: WS })
+      expect(mocks.charge).toHaveBeenCalledWith({ count: 50, workspaceId: WS })
     })
 
     test("a part that is published with another part still to go is not charged", async () => {

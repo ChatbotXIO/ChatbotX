@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { orpc } from "@/lib/orpc/query"
+import { invalidateAiStatus } from "./use-ai-status"
 
 /**
  * What the AI understands about one destination. Never polls: a build is
@@ -27,9 +28,7 @@ const useInvalidatePageProfile = () => {
       queryClient.invalidateQueries({
         queryKey: orpc.socialPostsAiAPIs.privateGetPageProfileAPI.key(),
       }),
-      queryClient.invalidateQueries({
-        queryKey: orpc.socialPostsAiAPIs.privateGetStatusAPI.key(),
-      }),
+      invalidateAiStatus(queryClient),
     ])
 }
 

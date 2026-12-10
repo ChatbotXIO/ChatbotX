@@ -330,6 +330,7 @@ export const socialPostRepository = {
     input: { id: string; workspaceId: string },
     tx: DatabaseClient,
   ): Promise<{
+    approvalSlotAt: Date | null
     approvalState: SocialPostApprovalState | null
     id: string
     linkUrl: string | null
@@ -338,6 +339,7 @@ export const socialPostRepository = {
   } | null> {
     const [row] = await tx
       .select({
+        approvalSlotAt: socialPostModel.approvalSlotAt,
         approvalState: socialPostModel.approvalState,
         id: socialPostModel.id,
         linkUrl: socialPostModel.linkUrl,

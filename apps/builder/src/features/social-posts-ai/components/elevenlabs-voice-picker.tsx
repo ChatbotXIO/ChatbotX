@@ -11,11 +11,9 @@ import { useState } from "react"
 import { orpc } from "@/lib/orpc/query"
 import { usePageProfile } from "../hooks/use-page-profile"
 import { elevenLabsIntegrationPath } from "../lib/integrations-path"
-import { VoiceOption } from "./voice-option"
+import { VoiceSelect } from "./voice-select"
 
 const CODE_SEPARATOR = "-"
-const VISIBLE_VOICES = 12
-const SKELETON_VOICES = ["a", "b", "c", "d", "e", "f"]
 /** The list is cached 6 hours on the server, so the browser asks once a session. */
 const VOICES_STALE_TIME_MS = 6 * 60 * 60 * 1000
 /** The server answers 409 when ElevenLabs rejected the saved key. */
@@ -52,7 +50,6 @@ export const ElevenLabsVoicePicker = ({
   const t = useTranslations("socialPostsAi.video")
   const locale = useLocale()
   const [onlyPageLanguage, setOnlyPageLanguage] = useState(true)
-  const [showAll, setShowAll] = useState(false)
   const profile = usePageProfile(workspaceId, destinationId)
   // The list names voices by a language's base code (`pt` for `pt-BR`).
   const language =
@@ -78,7 +75,9 @@ export const ElevenLabsVoicePicker = ({
     : []
   const filtering = onlyPageLanguage && inPageLanguage.length > 0
   const shown = filtering ? inPageLanguage : all
-  const visible = showAll ? shown : shown.slice(0, VISIBLE_VOICES)
+  // The voice in use stays listed even when the language filter hides it.
+  const inUse = all.find((voice) => voice.voiceId === value)
+  const listed = inUse && !shown.includes(inUse) ? [inUse, ...shown] : shown
   const keyRejected =
     voices.error instanceof ORPCError &&
     voices.error.status === KEY_REJECTED_STATUS
@@ -87,11 +86,7 @@ export const ElevenLabsVoicePicker = ({
     <fieldset className="min-w-0 space-y-2">
       <legend className="font-semibold text-sm">{t("voiceName")}</legend>
       {voices.isPending ? (
-        <div className="flex flex-wrap gap-2">
-          {SKELETON_VOICES.map((key) => (
-            <Skeleton className="h-11 w-28 rounded-full" key={key} />
-          ))}
-        </div>
+        <Skeleton className="h-9 w-full rounded-md sm:max-w-xs" />
       ) : null}
       {voices.isError ? (
         <p
@@ -139,33 +134,22 @@ export const ElevenLabsVoicePicker = ({
               })}
             </Button>
           ) : null}
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {visible.map((voice) => (
-              <VoiceOption
-                disabled={disabled}
-                key={voice.voiceId}
-                label={voice.name}
-                onPick={() =>
-                  onPick({ name: voice.name, voiceId: voice.voiceId })
-                }
-                previewSrc={voice.previewUrl}
-                selected={voice.voiceId === value}
-              />
-            ))}
-          </ul>
-          {shown.length > visible.length ? (
-            <Button
-              className="min-h-10"
-              onClick={() => setShowAll(true)}
-              size="sm"
-              type="button"
-              variant="outline"
-            >
-              {t("elevenlabsShowMore", {
-                count: shown.length - visible.length,
-              })}
-            </Button>
-          ) : null}
+          <VoiceSelect
+            disabled={disabled}
+            label={t("voiceName")}
+            onPick={(voiceId) => {
+              const voice = all.find((item) => item.voiceId === voiceId)
+              if (voice) {
+                onPick({ name: voice.name, voiceId: voice.voiceId })
+              }
+            }}
+            options={listed.map((voice) => ({
+              label: voice.name,
+              previewSrc: voice.previewUrl,
+              value: voice.voiceId,
+            }))}
+            value={value}
+          />
           {characters ? (
             <p className="text-muted-foreground text-xs">
               {t("elevenlabsCost", { count: characters })}

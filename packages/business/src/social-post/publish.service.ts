@@ -33,7 +33,6 @@ import {
   validationException,
 } from "../errors"
 import { logger } from "../logger"
-import { messageUsageService } from "../message-usage/service"
 import { resolveTenantSettings } from "../platform/settings"
 import {
   loadPublishCredentials,
@@ -88,6 +87,7 @@ import {
 } from "./publish-parts.service"
 import {
   chargePublishedTarget,
+  hasRoomToPublish,
   SOCIAL_POST_QUOTA_ERROR,
   sweepPendingQuotaCharges,
 } from "./publish-quota"
@@ -683,7 +683,7 @@ class SocialPostPublishService extends BaseService {
     // The authoritative message-quota gate, after the claim and before the pace
     // gate (a refused target must not hold the destination's spacing slot) and
     // the marker: nothing was sent, so the attempt is not spent.
-    if (!(await messageUsageService.hasRoom(target.workspaceId))) {
+    if (!(await hasRoomToPublish(target.workspaceId))) {
       return (await this.failForQuota(target, fence)) ? "settled" : "claimLost"
     }
     // The pace gate, before anything is sent and before the marker: a deferral

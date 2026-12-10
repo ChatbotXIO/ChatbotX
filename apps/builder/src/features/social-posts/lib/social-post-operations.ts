@@ -1,7 +1,7 @@
 import {
+  assertRoomToPublish,
   assertSchedulePlan,
   emitSocialPostChanged,
-  messageUsageService,
   type PostCaller,
   type PostWriteHook,
   publishDestinationService,
@@ -294,29 +294,45 @@ const assertPublishable = async (
   }
 }
 
+type CreatorSettingsTargets = Parameters<typeof creatorSettingsIssues>[1]
+
+const assertCreatorSettings = async (
+  workspaceId: string,
+  targets: CreatorSettingsTargets,
+): Promise<void> => {
+  const issues = await creatorSettingsIssues(workspaceId, targets)
+  if (issues.length > 0) {
+    throw socialPostIssuesException(issues)
+  }
+}
+
 /**
  * The creator-settings preflight of the post as it will stand: the new
  * destinations when the caller replaces them, the stored ones otherwise. Run
  * before anything is saved, scheduled or published, so stale TikTok settings
  * are refused here (422) like on create rather than failing later in the worker.
+ * Returns how many destinations publishing now would publish (what it costs):
+ * every new one, or the stored ones still pending (one already published is
+ * not published again).
  */
 const assertStoredCreatorSettings = async (
   workspaceId: string,
   id: string,
-  targets?: Parameters<typeof creatorSettingsIssues>[1],
-): Promise<void> => {
-  const finalTargets =
-    targets ??
-    (await socialPostService.get({ id, workspaceId })).targets.map(
-      (target) => ({
-        destinationId: target.destination.id,
-        options: target.options,
-      }),
-    )
-  const issues = await creatorSettingsIssues(workspaceId, finalTargets)
-  if (issues.length > 0) {
-    throw socialPostIssuesException(issues)
+  targets?: CreatorSettingsTargets,
+): Promise<number> => {
+  if (targets) {
+    await assertCreatorSettings(workspaceId, targets)
+    return targets.length
   }
+  const stored = (await socialPostService.get({ id, workspaceId })).targets
+  await assertCreatorSettings(
+    workspaceId,
+    stored.map((target) => ({
+      destinationId: target.destination.id,
+      options: target.options,
+    })),
+  )
+  return stored.filter((target) => target.status === "pending").length
 }
 
 /**
@@ -470,7 +486,11 @@ export const socialPostOperations = {
       await assertPublishable(workspace.id, content)
     }
     if (publish === "now") {
-      await assertRoomUnlessReplay(workspace.id, rest.idempotencyKey)
+      await assertRoomUnlessReplay(
+        workspace.id,
+        rest.idempotencyKey,
+        content.targets.length,
+      )
     }
     const post = await socialPostService.create({
       ...content,
@@ -573,10 +593,14 @@ export const socialPostOperations = {
       })
     }
     if (plan || publish === "now") {
-      await assertStoredCreatorSettings(workspace.id, id, changes.targets)
-    }
-    if (publish === "now") {
-      await messageUsageService.assertRoom(workspace.id)
+      const toPublish = await assertStoredCreatorSettings(
+        workspace.id,
+        id,
+        changes.targets,
+      )
+      if (publish === "now") {
+        await assertRoomToPublish(workspace.id, toPublish)
+      }
     }
     const post = await socialPostService.update({
       ...changes,
@@ -619,8 +643,8 @@ export const socialPostOperations = {
       socialPostId: id,
       workspaceId: workspace.id,
     })
-    await assertStoredCreatorSettings(workspace.id, id)
-    await messageUsageService.assertRoom(workspace.id)
+    const toPublish = await assertStoredCreatorSettings(workspace.id, id)
+    await assertRoomToPublish(workspace.id, toPublish)
     return await socialPostPublishService.publishNow({
       caller: callerOf(author),
       id,
@@ -688,7 +712,7 @@ export const socialPostOperations = {
 
   retryTarget: async (workspace: SocialPostWorkspace, input: TargetInput) => {
     await assertWorkspaceNotBlocked(workspace.ownerId)
-    await messageUsageService.assertRoom(workspace.id)
+    await assertRoomToPublish(workspace.id, 1)
     return await socialPostPublishService.retryTarget({
       ...input,
       workspaceId: workspace.id,
@@ -702,7 +726,7 @@ export const socialPostOperations = {
     await assertWorkspaceNotBlocked(workspace.ownerId)
     // Resolving "retry" publishes again (advisory; the worker gates for real).
     if (input.outcome === "retry") {
-      await messageUsageService.assertRoom(workspace.id)
+      await assertRoomToPublish(workspace.id, 1)
     }
     return await socialPostPublishService.resolveTarget({
       ...input,
@@ -914,6 +938,7 @@ export const socialPostOperations = {
 async function assertRoomUnlessReplay(
   workspaceId: string,
   idempotencyKey: string | undefined,
+  destinations: number,
 ): Promise<void> {
   if (
     idempotencyKey &&
@@ -921,5 +946,5 @@ async function assertRoomUnlessReplay(
   ) {
     return
   }
-  await messageUsageService.assertRoom(workspaceId)
+  await assertRoomToPublish(workspaceId, destinations)
 }

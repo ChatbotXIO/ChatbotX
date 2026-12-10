@@ -70,7 +70,7 @@ const {
 vi.mock("@chatbotx.io/business", () => ({
   assertSchedulePlan: vi.fn(),
   emitSocialPostChanged: vi.fn(),
-  messageUsageService: { assertRoom: vi.fn().mockResolvedValue(undefined) },
+  assertRoomToPublish: vi.fn().mockResolvedValue(undefined),
   publishDestinationService: {
     resolveRefs: async (input: {
       refs: { destinationId?: string; inboxId?: string }[]

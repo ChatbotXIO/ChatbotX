@@ -14819,7 +14819,7 @@
     "removedFromChannel": "已從網路中刪除",
     "removalPermissionMissing": "請重新連線此帳號以允許刪除貼文。",
     "removalQueueFailed": "無法將刪除作業加入佇列。請再試一次。",
-    "postMessageQuotaExceeded": "此帳號的訊息額度已用完，因此這則貼文未能發佈。請升級方案或等待下一個計費週期後再重試。",
+    "postMessageQuotaExceeded": "此帳戶剩餘的訊息數不足以發佈（每個頁面需要 50 則），因此此貼文未發佈。請升級方案或等待下一個計費週期後再試一次。",
     "tiktokLoading": "正在載入 TikTok 帳號設定…",
     "tiktokUnavailable": "無法載入 TikTok 帳號設定，請再試一次。",
     "tiktokCreator": "發佈到 TikTok 帳號 {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "重新連線",
       "elevenlabsRetry": "重試",
       "elevenlabsLanguageOnly": "{language}語音",
-      "elevenlabsShowMore": "再顯示 {count} 個",
       "elevenlabsCost": "ElevenLabs 依朗讀的字元數計費，從你的 ElevenLabs 方案中扣除。本影片：約 {count} 個字元。"
     },
     "carousel": {

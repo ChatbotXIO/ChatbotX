@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Rimosso dalla rete",
     "removalPermissionMissing": "Ricollega questo account per consentire l'eliminazione dei post.",
     "removalQueueFailed": "Non è stato possibile mettere in coda la rimozione. Riprova.",
-    "postMessageQuotaExceeded": "La quota di messaggi di questo account è esaurita, quindi questo post non è stato pubblicato. Passa a un piano superiore o attendi il prossimo periodo di fatturazione, poi riprova.",
+    "postMessageQuotaExceeded": "A questo account non restano abbastanza messaggi per pubblicare (ogni pagina ne richiede 50), quindi questo post non è stato pubblicato. Effettua l'upgrade del piano o attendi il prossimo periodo di fatturazione, poi riprova.",
     "tiktokLoading": "Caricamento delle impostazioni dell’account TikTok…",
     "tiktokUnavailable": "Impossibile caricare le impostazioni dell’account TikTok. Riprova.",
     "tiktokCreator": "Pubblicazione sull’account TikTok {nickname}",
@@ -16352,7 +16352,6 @@
       "elevenlabsReconnect": "Riconnetti",
       "elevenlabsRetry": "Riprova",
       "elevenlabsLanguageOnly": "Voci in {language}",
-      "elevenlabsShowMore": "Mostra altre {count}",
       "elevenlabsCost": "ElevenLabs addebita per carattere letto, scalato dal tuo piano ElevenLabs. Questo video: circa {count} caratteri."
     },
     "carousel": {

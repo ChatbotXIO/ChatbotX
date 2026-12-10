@@ -7,7 +7,7 @@ import {
   VOICE_PREVIEWS_COMMITTED,
   voicePreviewPath,
 } from "../lib/voice-previews"
-import { VoiceOption } from "./voice-option"
+import { VoiceSelect } from "./voice-select"
 
 /**
  * The OpenAI voices of the text-to-speech step, each with a short preview to
@@ -28,20 +28,21 @@ export const VoicePicker = ({
 }) => {
   const t = useTranslations("socialPostsAi.video")
   return (
-    <fieldset className="min-w-0 space-y-2">
-      <legend className="font-semibold text-sm">{t("voiceName")}</legend>
-      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-        {POST_STUDIO_VOICES.map((voice) => (
-          <VoiceOption
-            disabled={disabled}
-            key={voice}
-            label={voice}
-            onPick={() => onPick(voice)}
-            previewSrc={withPreview ? voicePreviewPath(voice) : null}
-            selected={voice === value}
-          />
-        ))}
-      </ul>
-    </fieldset>
+    <VoiceSelect
+      disabled={disabled}
+      label={t("voiceName")}
+      onPick={(voice) => {
+        const picked = POST_STUDIO_VOICES.find((item) => item === voice)
+        if (picked) {
+          onPick(picked)
+        }
+      }}
+      options={POST_STUDIO_VOICES.map((voice) => ({
+        label: voice,
+        previewSrc: withPreview ? voicePreviewPath(voice) : null,
+        value: voice,
+      }))}
+      value={value}
+    />
   )
 }

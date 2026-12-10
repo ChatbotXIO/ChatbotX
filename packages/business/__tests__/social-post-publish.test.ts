@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-const quota = vi.hoisted(() => ({ room: true }))
+const quota = vi.hoisted(() => ({
+  asked: undefined as number | undefined,
+  room: true,
+}))
 const cover = vi.hoisted(() => ({ issue: undefined as object | undefined }))
 
 const mocks = vi.hoisted(() => ({
@@ -143,7 +146,10 @@ vi.mock("../src/message-usage/service", () => ({
   MESSAGE_QUOTA_EXCEEDED: "postMessageQuotaExceeded",
   messageUsageService: {
     charge: mocks.charge,
-    hasRoom: async () => quota.room,
+    hasRoom: (_workspaceId: string, count?: number) => {
+      quota.asked = count
+      return Promise.resolve(quota.room)
+    },
   },
 }))
 vi.mock("../src/social-post/publish-pace", () => ({
@@ -621,7 +627,7 @@ describe("runTarget", () => {
       mocks.charge.mockResolvedValue(undefined)
     })
 
-    test("a target that settles published is charged once, one message", async () => {
+    test("a target (one page) that settles published is charged once, 50 messages", async () => {
       const fake = publisher()
       fake.publish.mockResolvedValue(published)
 
@@ -635,7 +641,7 @@ describe("runTarget", () => {
         workspaceId: WS,
       })
       expect(mocks.charge).toHaveBeenCalledTimes(1)
-      expect(mocks.charge).toHaveBeenCalledWith({ count: 1, workspaceId: WS })
+      expect(mocks.charge).toHaveBeenCalledWith({ count: 50, workspaceId: WS })
     })
 
     test("a replayed settle whose claim was already taken does not charge again", async () => {
@@ -763,6 +769,8 @@ describe("runTarget", () => {
       )
 
       expect(result).toBe("settled")
+      // A page needs the 50 messages it costs, not just one left.
+      expect(quota.asked).toBe(50)
       expect(fake.publish).not.toHaveBeenCalled()
       expect(mocks.markAttemptStarted).not.toHaveBeenCalled()
       // Refused before the pace gate: no spacing slot is reserved for it.

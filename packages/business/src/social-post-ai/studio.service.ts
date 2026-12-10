@@ -3,10 +3,7 @@ import type {
   CarouselKind,
   CarouselSuggestion,
 } from "@chatbotx.io/database/partials"
-import {
-  socialPostRepository,
-  socialPostSchedulingRepository,
-} from "@chatbotx.io/database/repositories"
+import { socialPostSchedulingRepository } from "@chatbotx.io/database/repositories"
 import { toLogSafeError } from "@chatbotx.io/logger"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import { resolvePostLanguage } from "@chatbotx.io/utils/post-language"
@@ -24,7 +21,6 @@ import {
 } from "@chatbotx.io/utils/posting-slots"
 import { localDateOf, resolveZonedInstant } from "@chatbotx.io/utils/recurrence"
 import type { SocialProvider } from "@chatbotx.io/utils/social-account"
-import { validationException } from "../errors"
 import { logger } from "../logger"
 import { postAnalyticsService } from "../post-analytics/service"
 import { socialPostingScheduleService } from "../social-post/posting-schedule.service"
@@ -35,7 +31,11 @@ import { workspaceOccasionService } from "../workspace-occasion/service"
 import { draftChosenIdea, loadIdeaChainInputs } from "./chosen-idea"
 import { type FitVariant, fitAndCheck, MAX_FIT_CALLS } from "./fit-draft"
 import { collectStudioSources } from "./page-sources"
-import { runGuardedAiCall, socialPostAiService } from "./service"
+import {
+  findWorkspaceDestinations,
+  runGuardedAiCall,
+  socialPostAiService,
+} from "./service"
 import { findStudioProduct } from "./studio-product"
 import {
   claimFactsOf,
@@ -517,17 +517,12 @@ class SocialPostStudioService {
     const destinationIds = [...new Set(props.destinationIds)].sort()
     const [inputs, destinations] = await Promise.all([
       loadIdeaChainInputs(props),
-      socialPostRepository.findDestinations({
+      findWorkspaceDestinations({
+        field: "destinationIds",
         ids: destinationIds,
         workspaceId,
       }),
     ])
-    if (destinations.length !== destinationIds.length) {
-      throw validationException(
-        "destinationIds",
-        "A destination was not found.",
-      )
-    }
     if (!inputs) {
       return { needsBusinessDescription: true }
     }

@@ -6,12 +6,11 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
-import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import type { ComposerMedia } from "@/features/social-posts/lib/composer-state"
-import { orpc } from "@/lib/orpc/query"
+import { useAiStatus } from "../hooks/use-ai-status"
 import { INITIAL_CONTEXT, useMediaCreation } from "../hooks/use-media-creation"
 import { forgetMediaJobs, mediaSignature } from "../lib/media-job-memory"
 import { scenesFromText, type VideoScene } from "../lib/video-scenes"
@@ -77,11 +76,7 @@ export const useComposerMediaMaker = (props: {
 } => {
   const { workspaceId } = props
   const t = useTranslations()
-  const status = useQuery(
-    orpc.socialPostsAiAPIs.privateGetStatusAPI.queryOptions({
-      input: { workspaceId },
-    }),
-  )
+  const status = useAiStatus(workspaceId)
   const latest = useRef(props)
   latest.current = props
   const [open, setOpen] = useState(false)

@@ -4,7 +4,7 @@ import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { ORPCError } from "@orpc/client"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon, SparklesIcon } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -20,6 +20,7 @@ import {
 } from "@/features/social-posts/lib/publish-destination-options"
 import { socialPostListQueryKeys } from "@/features/social-posts/lib/social-post-query-keys"
 import { orpc } from "@/lib/orpc/query"
+import { invalidateAiStatus, useAiStatus } from "../hooks/use-ai-status"
 import { useAutoPickLanguage } from "../hooks/use-auto-pick-language"
 import { useDefaultDestinations } from "../hooks/use-default-destinations"
 import {
@@ -72,11 +73,7 @@ export const PostPromptBox = ({
   const queryClient = useQueryClient()
   const errorMessage = usePostsAiErrorMessage()
   const destinations = usePublishDestinations(workspaceId)
-  const status = useQuery(
-    orpc.socialPostsAiAPIs.privateGetStatusAPI.queryOptions({
-      input: { workspaceId },
-    }),
-  )
+  const status = useAiStatus(workspaceId)
   const [prompt, setPrompt] = useState("")
   // Restored after mount (the server render has no storage): coming back from
   // connecting a page or an AI keeps what was typed.
@@ -121,9 +118,7 @@ export const PostPromptBox = ({
       onError: async (error) => {
         // The AI was disconnected meanwhile: the page must say so, not retry.
         if (error instanceof ORPCError && error.code === "aiNotConnected") {
-          await queryClient.invalidateQueries({
-            queryKey: orpc.socialPostsAiAPIs.privateGetStatusAPI.key(),
-          })
+          await invalidateAiStatus(queryClient)
         }
       },
       onSuccess: async (result) => {
