@@ -8348,6 +8348,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Tự đăng ký",
+    "label": "Cho phép tự đăng ký",
+    "description": "Khi tắt, người lạ không thể tạo tài khoản trên tên miền của bạn bằng bất kỳ cách nào: email, magic link, Google/Facebook, SSO hay link mời. Chỉ có thể thêm sub-account do bạn tạo từ portal. Tài khoản đã có vẫn đăng nhập bình thường."
+  },
   "platformChannels": {
     "title": "Kênh bị ẩn",
     "description": "Chọn kênh để chặn các workspace trong tenant này tạo kênh đó.",

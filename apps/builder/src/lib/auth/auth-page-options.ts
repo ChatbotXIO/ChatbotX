@@ -6,7 +6,7 @@ import {
   warnIfGenericOAuthUnlicensed,
 } from "@chatbotx.io/auth/server"
 import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
-import { hasEnterpriseFeatures } from "@chatbotx.io/business"
+import { hasEnterpriseFeatures, tenantService } from "@chatbotx.io/business"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { env } from "@/env"
 import { resolveInvitationFromCookie } from "@/features/invitations/lib/invitation-cookie"
@@ -54,11 +54,12 @@ export const resolveAuthPageOptions = async (
   // that only knows the platform MCP resource, so on a reseller domain it is
   // hidden for the MCP OAuth flow (email/password and magic link still work).
   const hideSocial = Boolean(options.oauthResume) && tenantId !== ROOT_TENANT_ID
-  const [resolvedProviders, resolvedGenericOAuth, invitation] =
+  const [resolvedProviders, resolvedGenericOAuth, invitation, tenantDisabled] =
     await Promise.all([
       resolveEnabledProvidersForDomain(domain, SOCIAL_PROVIDERS),
       resolveGenericOAuthButton(),
       resolveInvitationFromCookie(tenantId),
+      tenantService.isSignUpDisabled(tenantId),
     ])
 
   const enabledProviders = hideSocial ? [] : resolvedProviders
@@ -67,6 +68,7 @@ export const resolveAuthPageOptions = async (
   return {
     enabledProviders,
     genericOAuth,
-    signUpAllowed: !isSignUpDisabled() || Boolean(invitation),
+    signUpAllowed:
+      !tenantDisabled && (!isSignUpDisabled() || Boolean(invitation)),
   }
 }

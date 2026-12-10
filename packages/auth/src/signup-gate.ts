@@ -1,4 +1,5 @@
 import { invitationService } from "@chatbotx.io/business/invitation"
+import { tenantService } from "@chatbotx.io/business/tenant"
 import {
   isTenantSignupPlanReady,
   reserveSubAccountSlot,
@@ -50,10 +51,18 @@ export const consumeSubAccountSlot = async (): Promise<void> => {
   })
 }
 
-/** `true` when sign-up may proceed: lockdown off, or a live invitation cookie. */
+/**
+ * `true` when sign-up may proceed. A tenant that disabled sign-up blocks
+ * everyone, invitations included; otherwise the env lockdown is off, or a live
+ * invitation cookie is present.
+ */
 export const isSignUpAllowed = async (
   context: SignUpGateContext | null,
 ): Promise<boolean> => {
+  if (await tenantService.isSignUpDisabled(getTenantId())) {
+    return false
+  }
+
   if (!isSignUpDisabled()) {
     return true
   }

@@ -173,3 +173,30 @@ describe("tenantService.reactivate", () => {
     })
   })
 })
+
+describe("tenantService.isSignUpDisabled", () => {
+  test("the root tenant is never disabled, whatever its row says", async () => {
+    const spy = vi
+      .spyOn(tenantService, "findById")
+      .mockResolvedValue({ signupDisabled: true } as never)
+
+    await expect(tenantService.isSignUpDisabled("root-tenant")).resolves.toBe(
+      false,
+    )
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  test("an unknown tenant is not disabled", async () => {
+    vi.spyOn(tenantService, "findById").mockResolvedValue(undefined as never)
+
+    await expect(tenantService.isSignUpDisabled("missing")).resolves.toBe(false)
+  })
+
+  test("reflects the tenant's flag", async () => {
+    const spy = vi.spyOn(tenantService, "findById")
+    spy.mockResolvedValue({ signupDisabled: true } as never)
+    await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(true)
+    spy.mockResolvedValue({ signupDisabled: false } as never)
+    await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(false)
+  })
+})

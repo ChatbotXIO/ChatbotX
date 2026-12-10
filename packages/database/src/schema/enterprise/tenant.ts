@@ -1,6 +1,7 @@
 import type { ChannelType } from "@chatbotx.io/utils/channel"
 import {
   type AnyPgColumn,
+  boolean,
   jsonb,
   pgTable,
   text,
@@ -66,6 +67,11 @@ export const tenantModel = pgTable(
     // channels. See `resolveVisibleChannels` in
     // `packages/business/src/enterprise/tenant/service.ts`.
     hiddenChannels: jsonb().$type<ChannelType[]>(),
+    // Reseller opt-out of self-service sign-up on this tenant's domain. Blocks
+    // every sign-up path (email, magic link, social, SSO) with no invitation
+    // bypass; existing accounts still sign in. Ignored on the root tenant,
+    // which stays controlled by `AUTH_DISABLE_SIGNUP`.
+    signupDisabled: boolean().notNull().default(false),
   },
   (table) => [uniqueIndex("Tenant_ownerId_key").on(table.ownerId)],
 )

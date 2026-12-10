@@ -9040,6 +9040,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Self sign-up",
+    "label": "Allow self sign-up",
+    "description": "When off, strangers cannot create an account on your domain by any method: email, magic link, Google/Facebook, SSO, or an invitation link. Only sub-accounts you create from the portal can be added. Existing accounts keep signing in."
+  },
   "platformChannels": {
     "title": "Hidden Channels",
     "description": "Check a channel to stop workspaces in this tenant from creating it.",

@@ -33,6 +33,7 @@ type TenantBrandingData = {
   logoLightPath?: string | null
   magicLinkEmailTemplate?: EmailTemplate | null
   policyUrl?: string | null
+  signupDisabled?: boolean
   signupEmailTemplate?: EmailTemplate | null
   status?: string
   storageUrl?: string | null
@@ -112,6 +113,17 @@ export const tenantService = {
       (channel) =>
         !(platformHidden.has(channel) || resellerHidden.has(channel)),
     )
+  },
+
+  /**
+   * Whether the reseller owning `tenantId` turned off self-service sign-up.
+   * The root tenant is never disabled this way (it uses `AUTH_DISABLE_SIGNUP`).
+   */
+  async isSignUpDisabled(tenantId: string): Promise<boolean> {
+    if (tenantId === ROOT_TENANT_ID) {
+      return false
+    }
+    return (await this.findById(tenantId))?.signupDisabled === true
   },
 
   findByOwner(ownerId: string) {
