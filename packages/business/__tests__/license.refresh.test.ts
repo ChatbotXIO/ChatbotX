@@ -231,6 +231,28 @@ describe("license refresh", () => {
     expect(repository.upsert).not.toHaveBeenCalled()
   })
 
+  test("returns superseded when the vendor says the chain was replaced", async () => {
+    const envLicense = await signLicense()
+    const storedLicense = await signLicense({
+      issuedAt: Math.floor(Date.now() / 1000),
+    })
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      envToken: envLicense.token,
+      storedToken: storedLicense.token,
+    })
+    mswServer.use(
+      http.post(REFRESH_URL, () =>
+        HttpResponse.json({ error: "superseded" }, { status: 410 }),
+      ),
+    )
+
+    await expect(refreshLicense()).resolves.toEqual({
+      status: "failed",
+      reason: "superseded",
+    })
+    expect(repository.upsert).not.toHaveBeenCalled()
+  })
+
   test("returns badBody when the vendor response is not JSON", async () => {
     const envLicense = await signLicense()
     const { refreshLicense } = await importLicenseRefresh({

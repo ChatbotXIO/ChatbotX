@@ -63,4 +63,35 @@ describe("license schema", () => {
     expect(resolveLicenseLimit(license, "maxSeats")).toBeNull()
     expect(resolveLicenseLimit({ limits: null }, "maxSeats")).toBeNull()
   })
+
+  it("drops unknown features instead of failing the license", () => {
+    const parsed = licensePayloadSchema.safeParse({
+      ...base,
+      features: ["sso", "someFutureFeature"],
+    })
+    expect(parsed.success).toBe(true)
+    expect(parsed.data?.features).toEqual(["sso"])
+  })
+
+  it("drops unknown limit-policy keys instead of failing the license", () => {
+    const parsed = licensePayloadSchema.safeParse({
+      ...base,
+      limitPolicies: {
+        someFutureLimit: { warnAtPercent: 80, hardAtPercent: 100 },
+        maxSeats: { warnAtPercent: 80, hardAtPercent: 110 },
+      },
+    })
+    expect(parsed.success).toBe(true)
+    expect(parsed.data?.limitPolicies).toEqual({
+      maxSeats: { warnAtPercent: 80, hardAtPercent: 110 },
+    })
+  })
+
+  it("still rejects a malformed policy for a known key", () => {
+    const parsed = licensePayloadSchema.safeParse({
+      ...base,
+      limitPolicies: { maxSeats: { warnAtPercent: 80, hardAtPercent: 99 } },
+    })
+    expect(parsed.success).toBe(false)
+  })
 })
