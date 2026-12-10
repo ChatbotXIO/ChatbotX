@@ -104,6 +104,10 @@ describe("resolveOAuthCredential for Instagram", () => {
 
 describe("sessionInstagramLoginType", () => {
   test.each([
+    [
+      "https://business.facebook.com/v22.0/dialog/oauth?client_id=meta-app",
+      "unified",
+    ],
     ["https://www.facebook.com/dialog/oauth?client_id=meta-app", "unified"],
     ["https://www.instagram.com/oauth/authorize?client_id=ig-app", "direct"],
   ])("reads the login back from the stored authorize URL %s", (url, expected) => {

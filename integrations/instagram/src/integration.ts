@@ -57,6 +57,7 @@ const config: IntegrationDefinition<
           configId: config.unifiedLoginConfigId,
           redirectUrl: callbackUrl,
           state,
+          version: config.version,
         })
       }
       const params = new URLSearchParams({
