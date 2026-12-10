@@ -26,7 +26,12 @@ export type LicenseRefreshOutcome =
     }
   | {
       status: "failed"
-      reason: "requestFailed" | `http_${number}` | "badBody" | "rejectedToken"
+      reason:
+        | "requestFailed"
+        | `http_${number}`
+        | "badBody"
+        | "rejectedToken"
+        | "superseded"
     }
   | {
       status: "refreshed" | "unchanged"
@@ -72,6 +77,13 @@ const buildTelemetry = async (): Promise<{
     return {}
   }
 }
+
+/** 410 `superseded`: the chain was replaced, so the operator must paste the new key. */
+const failureReason = (
+  status: number,
+  error: unknown,
+): "superseded" | `http_${number}` =>
+  status === 410 && error === "superseded" ? "superseded" : `http_${status}`
 
 export const refreshLicense = (): Promise<LicenseRefreshOutcome> =>
   withRecordedOutcome(performRefresh)
@@ -140,15 +152,24 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
       { licenseId: current.licenseId, status: response.status },
       "license: refresh returned a non-OK status",
     )
-    try {
-      await response.body?.cancel()
-    } catch (err) {
-      logger.warn(
-        { err, licenseId: current.licenseId, status: response.status },
-        "license: could not cancel the refresh response body",
-      )
+    // Only 410 carries a reason worth reading (`{ error: "superseded" }`).
+    let error: unknown
+    if (response.status === 410) {
+      error = await response
+        .json()
+        .then((json: { error?: unknown } | null) => json?.error)
+        .catch(() => undefined)
+    } else {
+      try {
+        await response.body?.cancel()
+      } catch (err) {
+        logger.warn(
+          { err, licenseId: current.licenseId, status: response.status },
+          "license: could not cancel the refresh response body",
+        )
+      }
     }
-    return { status: "failed", reason: `http_${response.status}` }
+    return { status: "failed", reason: failureReason(response.status, error) }
   }
 
   const parsed = refreshResponseSchema.safeParse(

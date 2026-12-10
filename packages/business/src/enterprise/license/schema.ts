@@ -10,6 +10,19 @@ export const LICENSE_FEATURES = [
 
 export const licenseFeatureSchema = z.enum(LICENSE_FEATURES)
 
+const isKnownFeature = (value: unknown): boolean =>
+  (LICENSE_FEATURES as readonly unknown[]).includes(value)
+
+/**
+ * Forward compatibility: a token signed by a newer vendor may carry a feature
+ * this build does not know. Drop it instead of failing the whole license, so
+ * older deployments keep verifying (they simply do not gain the new feature).
+ */
+const tolerantFeatures = z.preprocess(
+  (value) => (Array.isArray(value) ? value.filter(isKnownFeature) : value),
+  z.array(licenseFeatureSchema),
+)
+
 const optionalLimit = () => z.number().int().positive().nullable().optional()
 
 export const licenseLimitsSchema = z.object({
@@ -42,9 +55,18 @@ export const licenseLimitPolicySchema = z
     message: "warnAtPercent must not exceed hardAtPercent",
   })
 
-export const licenseLimitPoliciesSchema = z.partialRecord(
-  licenseLimitKeySchema,
-  licenseLimitPolicySchema,
+const isKnownLimitKey = (value: string): boolean =>
+  (LICENSE_LIMIT_KEYS as readonly string[]).includes(value)
+
+/** Unknown limit keys (from a newer vendor) are dropped, not fatal. */
+export const licenseLimitPoliciesSchema = z.preprocess(
+  (value) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(
+          Object.entries(value).filter(([key]) => isKnownLimitKey(key)),
+        )
+      : value,
+  z.partialRecord(licenseLimitKeySchema, licenseLimitPolicySchema),
 )
 
 export const licenseDeliverySchema = z.enum(["online", "offline"])
@@ -57,7 +79,7 @@ export const licensePayloadSchema = z.object({
   nbf: z.number().int().positive().optional(),
   customerName: z.string().min(1),
   tier: z.enum(["enterprise", "cloud"]),
-  features: z.array(licenseFeatureSchema),
+  features: tolerantFeatures,
   limits: licenseLimitsSchema,
   licenseId: z.string().min(1),
   limitPolicies: licenseLimitPoliciesSchema.optional(),

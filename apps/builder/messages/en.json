@@ -9023,6 +9023,7 @@
       "tokenExpiry": "Token expires",
       "delivery": "Delivery",
       "lastRefresh": "Last refresh",
+      "superseded": "This license was replaced. Paste the new license key to keep your enterprise features.",
       "never": "Never",
       "installationId": "Installation ID",
       "states": {
