@@ -118,7 +118,8 @@ type LoginOption = {
     | "fields.instagram.metaBusinessLoginDescription"
     | "fields.instagram.loginDescription"
     | "fields.instagram.facebookLoginDescription"
-  requirementKey?: "fields.instagram.metaBusinessLoginRequirement"
+  /** A second title line, centered under the title; the button shows only the title. */
+  titleNoteKey?: "fields.instagram.metaBusinessLoginTitleNote"
   /** The `/channels/create` query that starts this login. */
   query: Record<string, string>
 }
@@ -129,8 +130,8 @@ const INSTAGRAM_LOGIN_OPTIONS: Record<InstagramLoginType, LoginOption> = {
     id: "unified",
     Icon: MetaIcon,
     titleKey: "fields.instagram.metaBusinessLoginTitle",
+    titleNoteKey: "fields.instagram.metaBusinessLoginTitleNote",
     descriptionKey: "fields.instagram.metaBusinessLoginDescription",
-    requirementKey: "fields.instagram.metaBusinessLoginRequirement",
     query: { channel: "instagram-direct", login: "unified" },
   },
   direct: {
@@ -178,20 +179,20 @@ function LoginOptionCard({
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
       <option.Icon />
-      <h3 className="font-semibold">{t(option.titleKey)}</h3>
+      <h3 className="font-semibold">
+        {t(option.titleKey)}
+        {option.titleNoteKey ? (
+          <span className="block">{t(option.titleNoteKey)}</span>
+        ) : null}
+      </h3>
       <p className="text-muted-foreground text-sm">
         {t(option.descriptionKey)}
       </p>
-      {option.requirementKey ? (
-        <p className="rounded-md bg-muted px-3 py-2 text-muted-foreground text-xs">
-          {t(option.requirementKey)}
-        </p>
-      ) : null}
-      {/* mt-auto keeps every card's button on the same line. */}
+      {/* mt-auto keeps every card's button on the same line; a long label wraps inside the button instead of overflowing it. */}
       <Link
         className={buttonVariants({
           variant: "secondary",
-          className: "mt-auto w-full",
+          className: "mt-auto h-auto min-h-9 w-full whitespace-normal py-2",
         })}
         href={optionHref(option, workspaceId)}
       >
