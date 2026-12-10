@@ -113,10 +113,6 @@ export const shouldStopAfterAutomatedResponse = (
 ): boolean =>
   result.status === "handled" || result.status === "takenByAnotherJob"
 
-export const shouldRunGlobalRouterAfterAutomatedResponse = (
-  result: AutomatedResponseProcessResult,
-) => result.status !== "handled"
-
 type GlobalRouterResult =
   | "absent"
   | "contention"

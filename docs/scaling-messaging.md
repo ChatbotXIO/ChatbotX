@@ -596,8 +596,8 @@ welcome-flow sync use). Writers
 push the entry BEFORE adding its job, so a job that runs at once finds it.
 
 Before removing what it read, a job records the OTHER messages of its batch as taken by its
-trigger (`<old key>:taken`, a hash: message id → trigger id, kept 30 minutes; a one-message batch
-writes nothing). A job whose trigger is no longer queued stops before the next steps (router, AI
+trigger (`<old key>:taken`, a hash: message id → trigger id, kept as long as the lists; a
+one-message batch writes nothing). A job whose trigger is no longer queued stops before the next steps (router, AI
 agent, default reply) only when its trigger is on record: another job read it with its batch and
 answered it. With no record (its own earlier attempt took it, a worker of the previous release
 cleared the list, or the record expired) the job goes on as before. It leaves later entries to

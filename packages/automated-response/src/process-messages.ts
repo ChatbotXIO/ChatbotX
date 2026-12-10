@@ -12,7 +12,8 @@ import {
   getKey,
   getRefKey,
   getTakenKey,
-  TAKEN_RECORD_TTL_SECONDS,
+  QUEUE_KEY_MIN_TTL_SECONDS,
+  type QueueKeyProps,
 } from "./constants"
 import { dispatchAutomatedResponseReply } from "./dispatch-reply"
 import { isKeywordMediaFileType } from "./keyword-match"
@@ -29,8 +30,6 @@ export type AutomatedResponseProcessResult =
   | { status: "noMatch" }
   /** Another job read the trigger message with its batch and answered it. */
   | { status: "takenByAnotherJob" }
-
-type QueueKeyProps = { conversationId: string; contactInboxId: string }
 
 export const processPendingMessages = async (props: {
   conversation: ConversationModel
@@ -63,7 +62,7 @@ export const processPendingMessages = async (props: {
     await distributedStore.merge(
       getTakenKey(keyProps),
       Object.fromEntries(otherIds.map((id) => [id, props.triggerMessageId])),
-      TAKEN_RECORD_TTL_SECONDS,
+      QUEUE_KEY_MIN_TTL_SECONDS,
     )
   }
   const result = await processQueuedEntries(props, entries)

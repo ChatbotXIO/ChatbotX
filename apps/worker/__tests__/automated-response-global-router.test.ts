@@ -91,7 +91,6 @@ const {
   isGlobalRouterEligibleMessage,
   runGlobalRouter,
   shouldStopAutomatedResponseAfterGlobalRouter,
-  shouldRunGlobalRouterAfterAutomatedResponse,
   shouldStopAfterAutomatedResponse,
 } = await import("../src/integration/handlers/automated-response/global-router")
 
@@ -129,25 +128,6 @@ describe("Global Router worker boundary", () => {
       isGlobalRouterEligibleMessage({ senderType: "bot", text: "help" }),
     ).toBe(false)
     expect(isGlobalRouterEligibleMessage({ text: "   " })).toBe(false)
-  })
-
-  test("runs after an empty Keyword queue but not after a handled Keyword", () => {
-    expect(
-      shouldRunGlobalRouterAfterAutomatedResponse({
-        status: "noEligibleMessage",
-      }),
-    ).toBe(true)
-    expect(
-      shouldRunGlobalRouterAfterAutomatedResponse({ status: "noMatch" }),
-    ).toBe(true)
-    expect(
-      shouldRunGlobalRouterAfterAutomatedResponse({
-        status: "takenByAnotherJob",
-      }),
-    ).toBe(true)
-    expect(
-      shouldRunGlobalRouterAfterAutomatedResponse({ status: "handled" }),
-    ).toBe(false)
   })
 
   test("stops after a handled Keyword or a trigger another job answered", () => {
