@@ -1,5 +1,6 @@
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
+import { ensureDeploymentPoolUser, getInstallationId } from "./deployment-pool"
 import {
   getLicenseStatus,
   LICENSE_GRACE_PERIOD_DAYS,
@@ -45,7 +46,32 @@ const logLicenseLapsedWarning = ({
   )
 }
 
+/**
+ * Enterprise-only bootstrap: the non-login system user that owns the
+ * deployment pool, and the stable installation id sent with refreshes. Neither
+ * may keep a licensed deployment from starting, so failures are logged only.
+ */
+const ensureEnterpriseDeployment = async (): Promise<void> => {
+  if (!isEnterprise()) {
+    return
+  }
+  try {
+    await ensureDeploymentPoolUser()
+    await getInstallationId()
+  } catch (err) {
+    logger.error(
+      { err },
+      "license: could not prepare the deployment pool; license limits will not be enforced until it exists",
+    )
+  }
+}
+
 export const assertLicenseAtStartup = async (): Promise<void> => {
+  await verifyLicenseAtStartup()
+  await ensureEnterpriseDeployment()
+}
+
+const verifyLicenseAtStartup = async (): Promise<void> => {
   if (!(isEnterprise() || isCloud())) {
     return
   }

@@ -10,6 +10,7 @@ import {
   Building2Icon,
   CircleHelpIcon,
   Grid2x2PlusIcon,
+  KeyRoundIcon,
   LayoutTemplateIcon,
   ListTodoIcon,
   MailIcon,
@@ -25,7 +26,7 @@ import { useTranslations } from "next-intl"
 import { BrandIcon } from "@/components/brand-icon"
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
-import { isCloud } from "@/env"
+import { isCloud, isEnterprise } from "@/env"
 import { authClient } from "@/lib/auth/auth-client"
 
 /**
@@ -94,6 +95,15 @@ export function AdminSidebar({
     ...(isCloud()
       ? []
       : [
+          ...(isEnterprise()
+            ? [
+                {
+                  title: t("platformAdmin.license.title"),
+                  url: "/admin/license",
+                  icon: KeyRoundIcon,
+                },
+              ]
+            : []),
           {
             title: t("platformAdmin.smtp.title"),
             url: "/admin/smtp",

@@ -35,7 +35,11 @@ import {
   releaseParkedChannelPostSync,
   resetChannelPostSyncAfterAuthChange,
 } from "../channel-post/sync-reset"
-import { channelLimitReachedException, notFoundException } from "../errors"
+import {
+  channelLimitReachedException,
+  licenseLimitReachedException,
+  notFoundException,
+} from "../errors"
 import { projectIntegrationSmtp } from "../integration-smtp/resource"
 import { logger } from "../logger"
 import { quotaEnforcementService } from "../quota-enforcement/service"
@@ -547,7 +551,9 @@ class InboxService extends BaseService {
       metric: "channels",
     })
     if (!consumed.ok) {
-      throw channelLimitReachedException()
+      throw consumed.level === "deployment"
+        ? licenseLimitReachedException("channels")
+        : channelLimitReachedException()
     }
   }
 
@@ -642,7 +648,9 @@ class InboxService extends BaseService {
       metric: "channels",
     })
     if (!consumed.ok) {
-      throw channelLimitReachedException()
+      throw consumed.level === "deployment"
+        ? licenseLimitReachedException("channels")
+        : channelLimitReachedException()
     }
 
     try {

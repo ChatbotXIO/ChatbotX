@@ -1,7 +1,9 @@
-import { licenseRepository } from "@chatbotx.io/database/repositories"
+import { licenseRepository } from "@chatbotx.io/database/repositories/license"
 import { z } from "zod"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
+import { getInstallationId } from "./deployment-pool"
+import { getDeploymentUsage, recordLicenseRefresh } from "./deployment-usage"
 import { LICENSE_PUBLIC_KEYS } from "./public-keys"
 import type { LicenseState } from "./service"
 import {
@@ -31,7 +33,50 @@ export type LicenseRefreshOutcome =
       expiresAt: string
     }
 
-export const refreshLicense = async (): Promise<LicenseRefreshOutcome> => {
+/** Remembers the outcome for the admin page; never lets bookkeeping fail a refresh. */
+const withRecordedOutcome = async (
+  run: () => Promise<LicenseRefreshOutcome>,
+): Promise<LicenseRefreshOutcome> => {
+  const outcome = await run()
+  if (isEnterprise() && outcome.status !== "skipped") {
+    const label =
+      outcome.status === "failed"
+        ? `failed:${outcome.reason}`
+        : outcome.status
+    await recordLicenseRefresh(label).catch((err) => {
+      logger.warn({ err }, "license: could not record the refresh outcome")
+    })
+  }
+  return outcome
+}
+
+/**
+ * Identity + usage the vendor needs for true-up. Enterprise only, and best
+ * effort: a failure here must not stop the token from being refreshed.
+ */
+const buildTelemetry = async (): Promise<{
+  installationId?: string
+  usage?: Awaited<ReturnType<typeof getDeploymentUsage>>
+}> => {
+  if (!isEnterprise()) {
+    return {}
+  }
+  try {
+    const [installationId, usage] = await Promise.all([
+      getInstallationId(),
+      getDeploymentUsage(),
+    ])
+    return { installationId, ...(usage ? { usage } : {}) }
+  } catch (err) {
+    logger.warn({ err }, "license: could not collect refresh telemetry")
+    return {}
+  }
+}
+
+export const refreshLicense = (): Promise<LicenseRefreshOutcome> =>
+  withRecordedOutcome(performRefresh)
+
+const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
   if (!(isEnterprise() || isCloud())) {
     return { status: "skipped", reason: "community" }
   }
@@ -67,6 +112,8 @@ export const refreshLicense = async (): Promise<LicenseRefreshOutcome> => {
     )
   }
 
+  const telemetry = await buildTelemetry()
+
   let response: Response
   try {
     response = await fetch(LICENSE_REFRESH_URL, {
@@ -76,6 +123,7 @@ export const refreshLicense = async (): Promise<LicenseRefreshOutcome> => {
         token: LICENSE_KEY.trim(),
         licenseId: current.licenseId,
         edition: NEXT_PUBLIC_EDITION,
+        ...telemetry,
       }),
       signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
     })

@@ -1,5 +1,10 @@
 import { and, type DatabaseClient, db, eq } from "@chatbotx.io/database/client"
 import {
+  DEPLOYMENT_POOL_EMAIL,
+  userRepository,
+} from "@chatbotx.io/database/repositories/user"
+import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
+import {
   userQuotaModel,
   workspaceMemberModel,
 } from "@chatbotx.io/database/schema"
@@ -16,6 +21,7 @@ import {
   calcEndOfDayTtl,
   secondsUntilEndOfHour,
   truncateHourInTimezone,
+  utcMonthStart,
   workspaceMacCacheKey,
 } from "../lib/mac-period"
 import {
@@ -53,6 +59,35 @@ const BLOOM_FILTER_CAPACITY = 1_000_000
 const HOURLY_BLOOM_FILTER_CAPACITY = 100_000
 const BLOOM_FILTER_ERROR_RATE = 0.001
 const MAC_LIVE_FIELD = "mac"
+
+/**
+ * Self-hosted enterprise deployments have no per-user billing period: MAC is
+ * metered per UTC calendar month against the deployment pool (the system user
+ * that owns the license limits). Read from env so this package stays free of
+ * the business package's edition helpers.
+ */
+const isEnterpriseEdition = (): boolean =>
+  process.env.NEXT_PUBLIC_EDITION === "enterprise"
+
+let deploymentPoolUserId: Promise<string | null> | undefined
+const getDeploymentPoolUserId = (): Promise<string | null> => {
+  deploymentPoolUserId ??= userRepository
+    .findSystemUserId({
+      email: DEPLOYMENT_POOL_EMAIL,
+      tenantId: ROOT_TENANT_ID,
+    })
+    .then((id) => {
+      if (id === null) {
+        deploymentPoolUserId = undefined
+      }
+      return id
+    })
+    .catch(() => {
+      deploymentPoolUserId = undefined
+      return null
+    })
+  return deploymentPoolUserId
+}
 
 type QuotaContext = {
   userId: string
@@ -563,7 +598,7 @@ export class MacTrackingService {
             periodStart: userQuotaModel.periodStart,
           })
           .from(workspaceMemberModel)
-          .innerJoin(
+          .leftJoin(
             userQuotaModel,
             eq(userQuotaModel.userId, workspaceMemberModel.userId),
           )
@@ -583,8 +618,19 @@ export class MacTrackingService {
       value: unknown
       ttlInSeconds: number
     }> = []
+    const enterprise = isEnterpriseEdition()
     for (const row of rows) {
-      if (!row?.periodStart) {
+      if (!row) {
+        continue
+      }
+      if (!row.periodStart) {
+        if (enterprise) {
+          // Deliberately not cached: the period flips at the month boundary.
+          result.set(row.workspaceId, {
+            userId: row.userId,
+            periodStart: utcMonthStart(new Date()),
+          })
+        }
         continue
       }
       const context: QuotaContext = {
@@ -769,6 +815,13 @@ export class MacTrackingService {
 
     const ttl = calcEndOfDayTtl()
     const ops: Promise<unknown>[] = []
+    if (isEnterpriseEdition()) {
+      const poolUserId = await getDeploymentPoolUserId()
+      const poolTotal = [...userTotals.values()].reduce((a, b) => a + b, 0)
+      if (poolUserId && poolTotal > 0) {
+        ops.push(this.incrementUserQuotaMac(poolUserId, poolTotal))
+      }
+    }
     for (const [workspaceId, delta] of workspaceTotals) {
       if (delta === 0) {
         continue

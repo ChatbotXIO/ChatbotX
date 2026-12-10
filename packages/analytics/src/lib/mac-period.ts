@@ -98,3 +98,8 @@ export function anchoredPeriod(
 
   return { start, end }
 }
+
+/** First instant (UTC) of the calendar month containing `date`. */
+export function utcMonthStart(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1))
+}

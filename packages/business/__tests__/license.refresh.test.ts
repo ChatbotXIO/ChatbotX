@@ -73,6 +73,17 @@ const importLicenseRefresh = async ({
     LICENSE_PUBLIC_KEYS: { [KID]: publicKeyPem },
   }))
   const repository = mockLicenseRepository(storedToken)
+  // Telemetry collaborators pull in the quota/database stack; stub them.
+  vi.doMock("../src/enterprise/license/deployment-pool", () => ({
+    getInstallationId: async () => "installation-1",
+  }))
+  vi.doMock("../src/enterprise/license/deployment-usage", () => ({
+    getDeploymentUsage: async () => ({
+      periodStart: "2026-12-01T00:00:00.000Z",
+      metrics: { workspaces: 1 },
+    }),
+    recordLicenseRefresh,
+  }))
 
   // These modules read mocked dependencies at import time.
   const { getLicenseStatus } = await import("../src/enterprise/license/service")
@@ -80,6 +91,8 @@ const importLicenseRefresh = async ({
 
   return { getLicenseStatus, refreshLicense, repository }
 }
+
+const recordLicenseRefresh = vi.fn(async () => undefined)
 
 describe("license refresh", () => {
   beforeAll(async () => {
@@ -98,8 +111,10 @@ describe("license refresh", () => {
     delete process.env.NEXT_PUBLIC_EDITION
     mswServer.resetHandlers()
     vi.resetModules()
-    vi.doUnmock("@chatbotx.io/database/repositories")
+    vi.doUnmock("@chatbotx.io/database/repositories/license")
     vi.doUnmock("../src/enterprise/license/public-keys")
+    vi.doUnmock("../src/enterprise/license/deployment-pool")
+    vi.doUnmock("../src/enterprise/license/deployment-usage")
     vi.unstubAllGlobals()
   })
 
@@ -136,8 +151,14 @@ describe("license refresh", () => {
         token: envLicense.token,
         licenseId: LICENSE_ID,
         edition: "enterprise",
+        installationId: "installation-1",
+        usage: {
+          periodStart: "2026-12-01T00:00:00.000Z",
+          metrics: { workspaces: 1 },
+        },
       },
     ])
+    expect(recordLicenseRefresh).toHaveBeenCalledWith("refreshed")
     await expect(getLicenseStatus()).resolves.toMatchObject({
       state: "valid",
       expiresAt: renewedLicense.expiresAt,

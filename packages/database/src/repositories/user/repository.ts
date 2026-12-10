@@ -21,6 +21,9 @@ import { accountModel, userModel } from "../../schema"
 import type { UserModel } from "../../types"
 import { userColumnsWithoutSecrets } from "./columns"
 
+/** Reserved root-tenant address of the enterprise deployment-pool owner (never deliverable). */
+export const DEPLOYMENT_POOL_EMAIL = "license-pool@system.invalid"
+
 class UserRepository {
   /** The user row without the secret columns (see `userColumnsWithoutSecrets`). */
   async findById(
@@ -55,6 +58,48 @@ class UserRepository {
       where: { email: props.email, tenantId: props.tenantId },
       columns: { id: true },
     })
+  }
+
+  /**
+   * Idempotent (`ON CONFLICT DO NOTHING` on the per-tenant email key) so
+   * concurrent boots converge on one non-login `kind = "system"` row, with no
+   * `Account` row and no auth hooks.
+   */
+  async ensureSystemUser(props: {
+    email: string
+    name: string
+    tenantId: string
+  }): Promise<string> {
+    await db
+      .insert(userModel)
+      .values({
+        email: props.email,
+        name: props.name,
+        emailVerified: true,
+        kind: "system",
+        tenantId: props.tenantId,
+      })
+      .onConflictDoNothing({ target: [userModel.email, userModel.tenantId] })
+
+    const found = await db.query.userModel.findFirst({
+      where: { email: props.email, tenantId: props.tenantId, kind: "system" },
+      columns: { id: true },
+    })
+    if (!found) {
+      throw new Error(`System user ${props.email} could not be created`)
+    }
+    return found.id
+  }
+
+  async findSystemUserId(props: {
+    email: string
+    tenantId: string
+  }): Promise<string | null> {
+    const found = await db.query.userModel.findFirst({
+      where: { email: props.email, tenantId: props.tenantId, kind: "system" },
+      columns: { id: true },
+    })
+    return found?.id ?? null
   }
 
   async insertWithCredential(props: {

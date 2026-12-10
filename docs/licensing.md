@@ -36,9 +36,9 @@ systems.
 
 | Edition      | Entitled?                                                             |
 | ------------ | -------------------------------------------------------------------- |
-| `cloud`      | Always (billing-driven; license ignored).                            |
+| `cloud`      | Always (billing-driven; pool limits from the token are not applied).                            |
 | `community`  | Never.                                                               |
-| `enterprise` | **Only with a valid, signature-verified license.** A license still unlocks everything for 7 days after `exp` (a "grace" state); past that it degrades to community. Individual features additionally require their flag in the token's `features[]`. |
+| `enterprise` | **Only with a valid, signature-verified license.** A license still unlocks everything for 14 days after `exp` (a "grace" state); past that it degrades to community. Individual features additionally require their flag in the token's `features[]`. |
 
 The server-side seam is `packages/business/src/user/entitlements.ts`:
 
@@ -102,7 +102,7 @@ Compact JWS, header `{ alg: "EdDSA", kid, typ: "JWT" }`. Payload
 Verification (`service.ts`) rejects non-`EdDSA` algorithms *before* verifying
 (algorithm-confusion guard), rejects unknown `kid`s, enforces `iss`/`exp`/`nbf`
 via `jose`, and validates the payload shape with zod. An **expired** token still
-surfaces its claims — state `"grace"` for the first 7 days past `exp`, then
+surfaces its claims — state `"grace"` for the first 14 days past `exp`, then
 `"expired"` — so operators can see what lapsed.
 
 **Tier must match the running edition.** `NEXT_PUBLIC_EDITION=cloud` deployments
@@ -204,7 +204,7 @@ if (max !== null && currentCount >= max) {
   roll it back. Acceptable for an explicitly offline/air-gapped model — the
   signature makes `features`/`limits`/`exp` unforgeable, so only date
   manipulation is possible (low value). `nbf` guards pre-dating.
-- **7-day grace, not a hard cutoff.** An expired enterprise license keeps full
+- **14-day grace, not a hard cutoff.** An expired enterprise license keeps full
   entitlement for `LICENSE_GRACE_PERIOD_DAYS` (7) past its `exp` (state
   `"grace"`); only after that window does the deployment degrade to the
   community feature set. The window is a source constant, not an env var —
@@ -219,3 +219,28 @@ if (max !== null && currentCount >= max) {
   before its `exp`. If online revocation is ever needed, it would be added in
   `../aha.chat-enterprise` as an optional online check layered on top — the
   offline signature verify remains the floor.
+
+## Resource limits (deployment pool)
+
+Enterprise tokens may carry deployment-wide caps. All fields are optional, so
+older tokens keep verifying and an absent limit means unlimited.
+
+| Claim            | Meaning |
+| ---------------- | ------- |
+| `limits.maxWorkspaces` / `maxChannels` / `maxSeats` | Resource caps, hard at 100 %. |
+| `limits.maxMonthlyActiveContacts` / `maxBotMessages` / `maxMonthlyBotMessages` | Usage caps, warn at 80 %, hard-block at 110 % by default. |
+| `limitPolicies`  | Per-key `{ warnAtPercent, hardAtPercent }` (`0 < warn ≤ 100 ≤ hard ≤ 200`); defaults when absent. |
+| `licenseEndsAt`  | Contract end. `exp` is only the token lifetime. |
+| `delivery`       | `online` (30-day tokens renewed by the hourly refresh) or `offline` (token `exp` = contract end). |
+
+The vendor signs **effective** limits (tier base plus active top-ups/codes);
+there is no grant ledger in the token. Online tokens are short-lived
+(`exp = min(licenseEndsAt, now + 30 days)`), so disabling refresh loses purchased
+capacity within about 30 days plus the 14-day grace. A `licenseId` stays stable
+across renewals, top-ups and redemptions; only `iat` advances.
+
+**Threat model: honest customer + contract + true-up.** Enforcement lives in MIT
+code and can be patched out; it keeps honest customers within what they bought
+and makes overage visible. `installationId` is telemetry for true-up, not DRM.
+An expired license (past grace) falls back to the community feature set with no
+pool limits and no destructive changes.

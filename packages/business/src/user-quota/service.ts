@@ -14,6 +14,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import { tenantRepository } from "@chatbotx.io/database/repositories/tenant"
 import { poolWorkspaceScope } from "@chatbotx.io/database/repositories/workspace"
+import { workspaceBotMessageUsageRepository } from "@chatbotx.io/database/repositories/workspace-bot-message-usage"
 import { workspaceMacRepository } from "@chatbotx.io/database/repositories/workspace-mac"
 import {
   connectionModel,
@@ -27,10 +28,16 @@ import type { UserQuotaModel } from "@chatbotx.io/database/types"
 import { cacheConnections, distributedStore } from "@chatbotx.io/redis"
 import { USER_QUOTA_LABEL } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
+import {
+  DEPLOYMENT_REDIS_ONLY_METRICS,
+  isDeploymentPoolUser,
+  overlayLicenseLimits,
+} from "../enterprise/license/deployment-pool"
 import { isCloud } from "../keys"
 import { logger } from "../logger"
 import {
   LiveCounterStore,
+  parseLiveCount,
   type QuotaMetric,
 } from "../quota-shared/live-counter-store"
 
@@ -51,6 +58,8 @@ export type TeamMemberScope =
   | { ownerId: string }
   | { tenantId: string }
   | { pool: { ownerId: string; tenantId: string } }
+  /** Every workspace on the deployment (enterprise license pool). */
+  | { deployment: true }
 
 // Last-resort fallback used only when the default-plan snapshot is unreadable
 // (cold/flushed Redis). A 1-day `trial` keeps the user signed in but every
@@ -204,7 +213,44 @@ class UserQuotaService extends BaseService {
     await this.store.clearLive(userId)
   }
 
+  /**
+   * Whether `metric` at `userId` is a deployment-pool counter that lives in
+   * Redis only (see `DEPLOYMENT_REDIS_ONLY_METRICS`).
+   */
+  private async isRedisOnly(
+    userId: string,
+    metric: QuotaMetric,
+  ): Promise<boolean> {
+    return (
+      DEPLOYMENT_REDIS_ONLY_METRICS.has(metric) &&
+      (await isDeploymentPoolUser(userId))
+    )
+  }
+
+  /**
+   * The enterprise deployment pool: the stored row holds only usage/period
+   * columns; limits are overlaid from the signed license on every read (gate =
+   * hard ceiling) and the overlaid row is never cached or persisted, so tampering
+   * with limit columns in the DB or Redis cannot raise a limit.
+   */
+  private async getDeploymentPoolQuota(
+    userId: string,
+  ): Promise<UserQuotaModel | null> {
+    const stored =
+      (await this.store.getCachedRow(userId)) ??
+      (await db.query.userQuotaModel.findFirst({ where: { userId } })) ??
+      null
+    if (stored) {
+      await this.store.putCachedRow(userId, stored)
+    }
+    return overlayLicenseLimits(stored, userId)
+  }
+
   async getForUser(userId: string): Promise<UserQuotaModel | null> {
+    if (await isDeploymentPoolUser(userId)) {
+      return this.getDeploymentPoolQuota(userId)
+    }
+
     const cached = await this.store.getCachedRow(userId)
     if (cached) {
       return cached
@@ -673,6 +719,9 @@ class UserQuotaService extends BaseService {
    * on the platform host), since one `UserQuota` row covers both.
    */
   private workspaceScopeWhere(scope: TeamMemberScope): SQL {
+    if ("deployment" in scope) {
+      return sql`true`
+    }
     if ("pool" in scope) {
       return poolWorkspaceScope(scope.pool.ownerId, scope.pool.tenantId)
     }
@@ -687,6 +736,11 @@ class UserQuotaService extends BaseService {
     tenantId: string,
   ): Promise<number> {
     return this.countDistinctTeamMembers({ pool: { ownerId, tenantId } })
+  }
+
+  /** Source-of-truth team-member count across the whole deployment. */
+  countDistinctTeamMembersForDeployment(): Promise<number> {
+    return this.countDistinctTeamMembers({ deployment: true })
   }
 
   /** Source-of-truth team-member count for the per-owner reconcile. */
@@ -766,6 +820,10 @@ class UserQuotaService extends BaseService {
     metric: QuotaMetric,
     count: number,
   ): Promise<void> {
+    if (await this.isRedisOnly(userId, metric)) {
+      await this.store.incrementBy(userId, metric, count)
+      return
+    }
     await this.store.consume(userId, metric, count)
   }
 
@@ -813,11 +871,14 @@ class UserQuotaService extends BaseService {
    * keeps the two stores in lockstep; the scheduled reconcile is only a backstop.
    */
   async consume(userId: string, metric: QuotaMetric): Promise<void> {
-    await this.store.consume(userId, metric, 1)
+    await this.incrementBy(userId, metric, 1)
   }
 
   /** Persist an admitted unit and invalidate the quota row cache. */
   async commitAdmission(userId: string, metric: QuotaMetric): Promise<void> {
+    if (await this.isRedisOnly(userId, metric)) {
+      return
+    }
     await this.store.upsertMetricBy(userId, metric, 1)
     await this.store.invalidate(userId)
   }
@@ -836,6 +897,10 @@ class UserQuotaService extends BaseService {
     metric: QuotaMetric,
     count: number,
   ): Promise<void> {
+    if (await this.isRedisOnly(userId, metric)) {
+      await this.store.decrementBy(userId, metric, count)
+      return
+    }
     await this.store.release(userId, metric, count)
   }
 
@@ -999,6 +1064,107 @@ class UserQuotaService extends BaseService {
 
     await this.store.invalidate(ownerId)
   }
+  /**
+   * Grounds the enterprise deployment pool's usage on the source tables for the
+   * given UTC month. Resource metrics (workspaces, channels, team members) are
+   * assigned; usage metrics (MAC, monthly and lifetime bot messages) only ever
+   * rise within a period (their live counters are Redis-only and can lead the
+   * ledgers), and reset when the stored period differs from `periodStart`.
+   * Only usage/period columns are written — limits come from the license.
+   */
+  async reconcileDeploymentPoolUsage(input: {
+    poolUserId: string
+    periodStart: Date
+    periodEnd: Date
+  }): Promise<{ rolledOver: boolean }> {
+    const { poolUserId, periodStart, periodEnd } = input
+    const everyWorkspace = sql`true`
+    const [
+      counts,
+      teamMembersUsed,
+      macLedger,
+      monthlyLedger,
+      lifetimeLedger,
+      existing,
+    ] = await Promise.all([
+      this.countWorkspaceScopedUsage(everyWorkspace),
+      this.countDistinctTeamMembersForDeployment(),
+      workspaceMacRepository.sumForPeriod(periodStart),
+      workspaceBotMessageUsageRepository.sumForPeriod(periodStart),
+      workspaceBotMessageUsageRepository.sumLifetime(),
+      db.query.userQuotaModel.findFirst({
+        where: { userId: poolUserId },
+        columns: { periodStart: true },
+      }),
+    ])
+    const rolledOver =
+      existing?.periodStart?.getTime() !== periodStart.getTime()
+
+    const client = await cacheConnections.useExisting()
+    const liveKey = this.store.liveKey(poolUserId)
+    const [liveMac, liveMonthly, liveLifetime] = await client.hmget(
+      liveKey,
+      "mac",
+      "monthlyBotMessages",
+      "botMessages",
+    )
+    const rising = (ledger: number, liveRaw: string | null, reset: boolean) =>
+      reset ? ledger : Math.max(ledger, parseLiveCount(liveRaw) ?? 0)
+    const macUsed = rising(macLedger, liveMac, rolledOver)
+    const monthlyBotMessagesUsed = rising(
+      monthlyLedger,
+      liveMonthly,
+      rolledOver,
+    )
+    const botMessagesUsed = rising(lifetimeLedger, liveLifetime, false)
+
+    const usage = {
+      contactsUsed: counts.contactsUsed,
+      workspacesUsed: counts.workspacesUsed,
+      channelsUsed: counts.channelsUsed,
+      teamMembersUsed,
+      macUsed,
+      monthlyBotMessagesUsed,
+      botMessagesUsed,
+      periodStart,
+      periodEnd,
+      monthlyBotMessagesPeriodStart: periodStart,
+    }
+    await db
+      .insert(userQuotaModel)
+      .values({ userId: poolUserId, ...usage, syncedAt: new Date() })
+      .onConflictDoUpdate({
+        target: userQuotaModel.userId,
+        set: {
+          ...usage,
+          syncedAt: new Date(),
+          updatedAt: sql`CURRENT_TIMESTAMP`,
+        },
+      })
+
+    await client.hset(
+      liveKey,
+      "contacts",
+      String(usage.contactsUsed),
+      "workspaces",
+      String(usage.workspacesUsed),
+      "channels",
+      String(usage.channelsUsed),
+      "teamMembers",
+      String(usage.teamMembersUsed),
+      "mac",
+      String(macUsed),
+      "macPeriodStart",
+      periodStart.toISOString(),
+      "monthlyBotMessages",
+      String(monthlyBotMessagesUsed),
+      "botMessages",
+      String(botMessagesUsed),
+    )
+    await this.store.invalidate(poolUserId)
+    return { rolledOver }
+  }
+
   /**
    * Reconciles the quota row that owns a workspace teardown. Active reseller
    * tenants pool usage on their owner; platform users reconcile only their own

@@ -73,6 +73,7 @@ import { ecommerceRelations } from "./ecommerce"
 import { emailTopicRelations } from "./email-topic"
 import { auditLogRelations } from "./enterprise/audit-log"
 import { customDomainRelations } from "./enterprise/custom-domain"
+import { instanceSettingRelations } from "./enterprise/instance-setting"
 import { licenseRelations } from "./enterprise/license"
 import { platformAdminRelations } from "./enterprise/platform-admin"
 import { tenantRelations } from "./enterprise/tenant"
@@ -282,6 +283,7 @@ export const relations = {
   ...messengerWelcomeMessageFlowRelations,
   ...automatedResponseRelations,
   ...customDomainRelations,
+  ...instanceSettingRelations,
   ...licenseRelations,
   ...platformAdminRelations,
   ...tenantRelations,

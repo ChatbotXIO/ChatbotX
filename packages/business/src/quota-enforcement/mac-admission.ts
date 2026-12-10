@@ -16,7 +16,7 @@ import type { MacAdmissionStrategy } from "./keys"
  */
 const MAC_CREATE_STATEMENT_TIMEOUT: StatementTimeout = "30s"
 
-export type ConsumeLevel = "user" | "pool"
+export type ConsumeLevel = "user" | "pool" | "deployment"
 export type { MacAdmissionStrategy } from "./keys"
 
 export type QuotaLevel = {
@@ -29,6 +29,8 @@ export type QuotaContext = {
   tenantId: string
   /** Tenant owner (reseller). `null` for the root tenant (no pool). */
   ownerId: string | null
+  /** Enterprise deployment-pool system user; `null` outside enterprise. */
+  deploymentUserId?: string | null
 }
 
 export type CreateNewContactResult<T> = {
@@ -98,14 +100,39 @@ export const runNewContactTransaction = <T>(
  * Atomic admission is safe only when every quota level has a resetting period.
  * The preference table handles the operational lock rollback switch first.
  */
+const hasPeriod = (quota: QuotaLevel["quota"]): boolean =>
+  quota?.periodStart != null && quota.periodEnd != null
+
+/**
+ * With a deployment level, the pool's UTC-month period governs, and a user
+ * level with no quota row is simply unlimited (self-host users have no plan).
+ */
 const resolveMacAdmissionStrategy = (input: {
   levels: QuotaLevel[]
-}): MacAdmissionStrategy =>
-  input.levels.every(
-    ({ quota }) => quota?.periodStart != null && quota.periodEnd != null,
+}): MacAdmissionStrategy => {
+  const withDeployment = input.levels.some(
+    (level) => level.level === "deployment",
+  )
+  return input.levels.every(({ level, quota }) =>
+    level === "deployment" || !withDeployment
+      ? hasPeriod(quota)
+      : quota === null || hasPeriod(quota),
   )
     ? "atomic"
     : "lock"
+}
+
+/**
+ * The anchor the new-contact ledger row is written under: the owner's own
+ * billing period, else (enterprise) the deployment's UTC-month period.
+ */
+export const ledgerPeriodStart = (
+  levels: QuotaLevel[],
+  ownerId: string,
+): Date | null =>
+  levels.find((level) => level.userId === ownerId)?.quota?.periodStart ??
+  levels.find((level) => level.level === "deployment")?.quota?.periodStart ??
+  null
 
 type MacAdmissionResolution = {
   strategy: MacAdmissionStrategy

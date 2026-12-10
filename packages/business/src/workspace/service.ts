@@ -44,6 +44,7 @@ import {
   notFoundException,
   WorkspacePurgeIncompleteError,
   workspaceDeletionStartedException,
+  licenseLimitReachedException,
   workspaceLimitReachedException,
 } from "../errors"
 import { exportFileService } from "../export-file/service"
@@ -1230,7 +1231,9 @@ class WorkspaceService extends BaseService {
       metric: "workspaces",
     })
     if (!consumed.ok) {
-      throw workspaceLimitReachedException()
+      throw consumed.level === "deployment"
+        ? licenseLimitReachedException("workspaces")
+        : workspaceLimitReachedException()
     }
 
     // Filled by `writeWorkspace` as it goes, so the catch below knows which

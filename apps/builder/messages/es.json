@@ -8083,6 +8083,68 @@
       "errors": {
         "passwordRequired": "Introduce la contraseña de SMTP."
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "Your enterprise license, its resource limits and current usage.",
+      "statusTitle": "License status",
+      "state": "State",
+      "contractEnd": "Contract end",
+      "tokenExpiry": "Token expires",
+      "delivery": "Delivery",
+      "lastRefresh": "Last refresh",
+      "never": "Never",
+      "installationId": "Installation ID",
+      "states": {
+        "valid": "Valid",
+        "grace": "Grace period",
+        "expired": "Expired",
+        "invalid": "Invalid",
+        "missing": "Missing"
+      },
+      "deliveryModes": {
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "usageTitle": "Usage vs. limits",
+      "usageDescription": "Limits apply to this whole deployment. Resources stop at 100%; usage metrics warn at 80% and stop at 110%.",
+      "metrics": {
+        "workspaces": "Workspaces",
+        "channels": "Channels",
+        "teamMembers": "Seats",
+        "mac": "Monthly active contacts",
+        "botMessages": "Bot messages (lifetime)",
+        "monthlyBotMessages": "Bot messages (monthly)"
+      },
+      "health": {
+        "ok": "OK",
+        "warn": "Near limit",
+        "blocked": "Limit reached",
+        "unlimited": "Unlimited"
+      },
+      "manageTitle": "Manage license",
+      "checkUpdate": "Check for license update",
+      "exportUsage": "Export usage",
+      "refreshOutcome": "License refresh: {outcome}",
+      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
+      "pastePlaceholder": "Paste license token",
+      "pasteButton": "Apply token",
+      "pasteStored": "License token applied",
+      "pasteRejected": {
+        "invalid": "This token is invalid or expired.",
+        "different_license": "This token belongs to a different license.",
+        "not_newer": "This token is not newer than the current one.",
+        "no_license_key": "LICENSE_KEY is not configured.",
+        "not_enterprise": "Licenses only apply to the enterprise edition."
+      },
+      "redeemed": "License code redeemed.",
+      "redeemFailed": "Could not redeem the code ({reason}).",
+      "redeemPlaceholder": "License code",
+      "redeemButton": "Redeem code",
+      "buyMore": "Buy more",
+      "buyPack": "Buy",
+      "noPacks": "No capacity packs are available right now.",
+      "buyFailed": "Could not start checkout ({reason})."
     }
   },
   "platformCredentials": {
