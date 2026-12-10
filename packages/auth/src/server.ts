@@ -1116,4 +1116,6 @@ export { GENERIC_OAUTH_PROVIDER_ID } from "./oauth-constants"
 export {
   INVITATION_COOKIE_MAX_AGE_SECONDS,
   INVITATION_COOKIE_NAME,
+  NO_DEFAULT_PLAN_CODE,
+  SUB_ACCOUNTS_LIMIT_CODE,
 } from "./signup-gate"

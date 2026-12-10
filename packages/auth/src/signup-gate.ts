@@ -25,7 +25,7 @@ export const INVITATION_COOKIE_MAX_AGE_SECONDS = 10 * 60
 /** The OAuth callback error code for a signup rejected by the lockdown. */
 export const SIGNUP_DISABLED_CODE = "signup_disabled"
 export const NO_DEFAULT_PLAN_CODE = "no_default_plan"
-const SUB_ACCOUNTS_LIMIT_CODE = "sub_accounts_limit_reached"
+export const SUB_ACCOUNTS_LIMIT_CODE = "sub_accounts_limit_reached"
 
 /**
  * A reseller domain may not create users until its owner has published a

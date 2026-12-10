@@ -293,6 +293,141 @@ describe("userService.requestAccountDeletion", () => {
   })
 })
 
+const spyOnSchedule = () =>
+  vi.spyOn(
+    userService as unknown as {
+      scheduleAccountDeletion: (props: unknown) => Promise<unknown>
+    },
+    "scheduleAccountDeletion",
+  )
+
+describe("userService.requestSubAccountDeletion", () => {
+  test("refuses when the actor targets themselves", async () => {
+    const schedule = spyOnSchedule()
+
+    await expect(
+      userService.requestSubAccountDeletion({
+        actorId: "reseller-1",
+        userId: "reseller-1",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    expect(schedule).not.toHaveBeenCalled()
+  })
+
+  test("refuses an actor that owns no tenant", async () => {
+    vi.spyOn(tenantService, "findByOwner").mockResolvedValue(undefined)
+    const schedule = spyOnSchedule()
+
+    await expect(
+      userService.requestSubAccountDeletion({
+        actorId: "user-2",
+        userId: "sub-1",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    expect(schedule).not.toHaveBeenCalled()
+  })
+
+  test("schedules with the reseller as actor, scoped to its tenant", async () => {
+    const scheduledDeletionAt = new Date("2026-11-13T12:00:00.000Z")
+    vi.spyOn(tenantService, "findByOwner").mockResolvedValue({
+      id: "tenant-1",
+    } as never)
+    const schedule = spyOnSchedule().mockResolvedValue({ scheduledDeletionAt })
+
+    await expect(
+      userService.requestSubAccountDeletion({
+        actorId: "reseller-1",
+        userId: "sub-1",
+      }),
+    ).resolves.toEqual({ scheduledDeletionAt })
+    expect(schedule).toHaveBeenCalledWith({
+      actorId: "reseller-1",
+      tenantId: "tenant-1",
+      userId: "sub-1",
+    })
+  })
+
+  test("404s and changes nothing for a user of another tenant", async () => {
+    stubScheduleSideEffects()
+    vi.spyOn(tenantService, "findByOwner").mockResolvedValue({
+      id: "tenant-1",
+    } as never)
+    const markDeletionRequested = vi.spyOn(
+      userRepository,
+      "markDeletionRequested",
+    )
+    mockTransaction()
+
+    await expect(
+      userService.requestSubAccountDeletion({
+        actorId: "reseller-1",
+        userId: "user-1",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 404 })
+    expect(markDeletionRequested).not.toHaveBeenCalled()
+  })
+})
+
+describe("userService.getSubAccountRemovalOverview", () => {
+  test("maps the owned-workspace sample and total within the tenant", async () => {
+    vi.spyOn(tenantService, "findByOwner").mockResolvedValue({
+      id: "tenant-1",
+    } as never)
+    vi.spyOn(userRepository, "findById").mockResolvedValue({
+      id: "sub-1",
+      tenantId: "tenant-1",
+    } as never)
+    const listOwnedSample = vi
+      .spyOn(workspaceRepository, "listOwnedSample")
+      .mockResolvedValue({ total: 5, workspaces: [{ id: "w1", name: "One" }] })
+
+    await expect(
+      userService.getSubAccountRemovalOverview({
+        actorId: "reseller-1",
+        userId: "sub-1",
+      }),
+    ).resolves.toEqual({
+      totalWorkspaces: 5,
+      workspaces: [{ id: "w1", name: "One" }],
+    })
+    expect(listOwnedSample).toHaveBeenCalledWith({
+      limit: 3,
+      ownerId: "sub-1",
+      tenantId: "tenant-1",
+    })
+  })
+
+  test("404s without reading workspaces for a user of another tenant", async () => {
+    vi.spyOn(tenantService, "findByOwner").mockResolvedValue({
+      id: "tenant-1",
+    } as never)
+    vi.spyOn(userRepository, "findById").mockResolvedValue({
+      id: "other-1",
+      tenantId: "tenant-2",
+    } as never)
+    const listOwnedSample = vi.spyOn(workspaceRepository, "listOwnedSample")
+
+    await expect(
+      userService.getSubAccountRemovalOverview({
+        actorId: "reseller-1",
+        userId: "other-1",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 404 })
+    expect(listOwnedSample).not.toHaveBeenCalled()
+  })
+
+  test("refuses an actor that owns no tenant", async () => {
+    vi.spyOn(tenantService, "findByOwner").mockResolvedValue(undefined)
+
+    await expect(
+      userService.getSubAccountRemovalOverview({
+        actorId: "user-2",
+        userId: "sub-1",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+  })
+})
+
 describe("userService.purgeDeletedUser", () => {
   beforeEach(() => {
     vi.spyOn(tenantRepository, "findByOwner").mockResolvedValue(undefined)
@@ -627,10 +762,12 @@ describe("userService reseller account deletion", () => {
 
     expect(schedule).toHaveBeenNthCalledWith(1, {
       actorId: "owner-1",
+      tenantId: "tenant-1",
       userId: "sub-1",
     })
     expect(schedule).toHaveBeenNthCalledWith(2, {
       actorId: "owner-1",
+      tenantId: "tenant-1",
       userId: "sub-2",
     })
   })
