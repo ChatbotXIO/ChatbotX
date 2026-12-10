@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest"
 import { receiveMessage } from "../src/handlers/message/incoming-message"
 
+// 2025-08-20T13:00:00.750Z
+const TS_MS = 1_755_694_800_750
+
 describe("Instagram receiveMessage", () => {
   test("forwards referral source for contact source taxonomy mapping", async () => {
     const result = await receiveMessage({
@@ -22,7 +25,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   message: { mid: "mid-1", text: "hello" },
                   referral: {
                     ref: "ad-ref",
@@ -40,7 +43,7 @@ describe("Instagram receiveMessage", () => {
     expect(result.ref).toBe("ad-ref")
     expect(result.referralSource).toBe("ADS")
     // The provider time keys a referral-only delivery when its webhook is retried.
-    expect(result.occurredAt).toEqual(new Date(1))
+    expect(result.occurredAt).toEqual(new Date(TS_MS))
   })
 
   test("derives the ad platform from source_url when source_platform is absent", async () => {
@@ -63,7 +66,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   message: { mid: "mid-1", text: "hello" },
                   referral: {
                     ref: "ad-ref",
@@ -104,7 +107,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   referral: {
                     ref: "ad-ref",
                     source: "ADS",
@@ -145,7 +148,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   postback: {
                     mid: "mid-1",
                     title: "Get Started",
@@ -191,7 +194,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   message: { mid: "mid-1", text: "hello" },
                   referral: {
                     ref: "bot-link",
@@ -235,7 +238,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   message: { mid: "mid-1", text: "hello" },
                   referral: {
                     source: "ADS",
@@ -277,7 +280,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   message: {
                     mid: "mid-1",
                     text: "hello",
@@ -328,7 +331,7 @@ describe("Instagram receiveMessage", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   message: { mid: "mid-1", text: "hello" },
                   referral: {
                     source: "ADS",
@@ -366,7 +369,7 @@ describe("Instagram receiveMessage - step input skip payload", () => {
                 {
                   sender: { id: "ig-user-1" },
                   recipient: { id: "ig-1" },
-                  timestamp: 1,
+                  timestamp: TS_MS,
                   ...messaging,
                 },
               ],
@@ -398,5 +401,39 @@ describe("Instagram receiveMessage - step input skip payload", () => {
     })
 
     expect(result.postbackAction).toBe("STEP_INPUT_SKIP|11612473309626368")
+  })
+
+  test("reads a webhook timestamp sent in seconds as the same instant", async () => {
+    const result = await receiveMessage({
+      ctx: { auth: { metadata: { igId: "ig-1" } } } as never,
+      data: {
+        integrationType: "instagram",
+        integrationIdentifier: "inbox-1",
+        payload: {
+          object: "instagram",
+          entry: [
+            {
+              id: "ig-1",
+              time: 1,
+              messaging: [
+                {
+                  sender: { id: "ig-user-1" },
+                  recipient: { id: "ig-1" },
+                  timestamp: Math.floor(TS_MS / 1000),
+                  message: { mid: "mid-1", text: "hello" },
+                  referral: {
+                    ref: "ad-ref",
+                    source: "ADS",
+                    type: "OPEN_THREAD",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    })
+
+    expect(result.occurredAt).toEqual(new Date(Math.floor(TS_MS / 1000) * 1000))
   })
 })
