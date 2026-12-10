@@ -11,6 +11,16 @@ export const getKey = (props: {
 }) =>
   `automated-response:${props.conversationId}-${props.contactInboxId}:messages`
 
+/**
+ * The queue of `{ id, createdAt }` entries. A separate key from `getKey` so a
+ * pod still running the id-only reader never sees an entry it cannot parse
+ * during a rolling deploy; the reader drains both.
+ */
+export const getRefKey = (props: {
+  conversationId: string
+  contactInboxId: string
+}): string => `${getKey(props)}:v2`
+
 export const getFlowActionKey = (props: {
   conversationId: FlowActionKeyEntity
   contactInboxId: FlowActionKeyEntity

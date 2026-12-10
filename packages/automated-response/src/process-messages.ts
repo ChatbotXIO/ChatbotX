@@ -8,10 +8,14 @@ import type {
   ConversationModel,
 } from "@chatbotx.io/database/types"
 import { simpleQueue } from "@chatbotx.io/redis"
-import { getKey } from "./constants"
+import { getKey, getRefKey } from "./constants"
 import { dispatchAutomatedResponseReply } from "./dispatch-reply"
 import { isKeywordMediaFileType } from "./keyword-match"
 import { logger } from "./lib/logger"
+import {
+  parseQueuedMessageEntries,
+  type QueuedMessageEntries,
+} from "./queued-message-ref"
 import { automatedResponseService } from "./utils"
 
 export type AutomatedResponseProcessResult =
@@ -25,46 +29,47 @@ export const processPendingMessages = async (props: {
 }): Promise<AutomatedResponseProcessResult> => {
   const result = await getMessagesFromStoreAndProcess(props)
 
-  // Clear the queue after processing
-  await simpleQueue.clear(
-    getKey({
-      conversationId: props.conversation.id,
-      contactInboxId: props.contactInbox.id,
-    }),
+  // Clear both queues after processing
+  await Promise.all(
+    getQueueKeys(props).map((queueKey) => simpleQueue.clear(queueKey)),
   )
 
   return result
+}
+
+/** The id-only key (still written by pods on the old build) and the ref key. */
+const getQueueKeys = (props: {
+  conversation: ConversationModel
+  contactInbox: ContactInboxModel
+}): [string, string] => {
+  const keyProps = {
+    conversationId: props.conversation.id,
+    contactInboxId: props.contactInbox.id,
+  }
+  return [getKey(keyProps), getRefKey(keyProps)]
 }
 
 const getMessagesFromStoreAndProcess = async (props: {
   conversation: ConversationModel
   contactInbox: ContactInboxModel
 }): Promise<AutomatedResponseProcessResult> => {
-  const key = getKey({
-    conversationId: props.conversation.id,
-    contactInboxId: props.contactInbox.id,
-  })
-
-  const messageIds = await simpleQueue.getAll(key)
-  if (messageIds.length === 0) {
+  // Entries of both keys parse alike (either format is accepted in either
+  // key). The keys cannot be interleaved by arrival time, so the legacy key
+  // comes first.
+  const queued = await Promise.all(
+    getQueueKeys(props).map((queueKey) => simpleQueue.getAll(queueKey)),
+  )
+  const entries = parseQueuedMessageEntries(queued.flat())
+  if (entries.orderedIds.length === 0) {
     logger.debug(props, "Automated response queue is empty")
     return { status: "noEligibleMessage" }
   }
 
   // Text messages, plus image/video/audio-only messages for the attachment
   // keyword conditions.
-  const messageRepository = await createMessageRepository()
-  const messages = await messageRepository
-    .findManyByIds(
-      messageIds,
-      props.contactInbox.id,
-      getSafeSinceTime(
-        props.contactInbox.lastMessageAt,
-        365 * 24 * 60 * 60 * 1000, // 1 year
-      ),
-      props.conversation.workspaceId,
-    )
-    .then((data) => data.filter(isKeywordEligibleMessage))
+  const messages = (await findQueuedMessages(props, entries)).filter(
+    isKeywordEligibleMessage,
+  )
   if (messages.length === 0) {
     logger.debug(props, "No message to process")
     return { status: "noEligibleMessage" }
@@ -74,6 +79,50 @@ const getMessagesFromStoreAndProcess = async (props: {
     conversation: props.conversation,
     contactInbox: props.contactInbox,
     messages,
+  })
+}
+
+/** Loads the queued messages and returns them in Redis list (arrival) order. */
+const findQueuedMessages = async (
+  props: { conversation: ConversationModel; contactInbox: ContactInboxModel },
+  entries: QueuedMessageEntries,
+): Promise<MessageTextWithFileTypes[]> => {
+  const { conversation, contactInbox } = props
+  const messageRepository = await createMessageRepository()
+
+  const [legacyMessages, refMessages] = await Promise.all([
+    entries.legacyIds.length === 0
+      ? []
+      : messageRepository.findManyByIds(
+          entries.legacyIds,
+          contactInbox.id,
+          getSafeSinceTime(
+            contactInbox.lastMessageAt,
+            365 * 24 * 60 * 60 * 1000, // 1 year
+          ),
+          conversation.workspaceId,
+        ),
+    entries.refs.length === 0
+      ? []
+      : messageRepository.findManyByRefs({
+          workspaceId: conversation.workspaceId,
+          conversationId: conversation.id,
+          contactInboxId: contactInbox.id,
+          refs: entries.refs,
+        }),
+  ])
+
+  // Keyed by id alone (ids are globally unique, and findManyByRefs matched
+  // id within the conversation and contact inbox). A message queued in both formats is one entry; the
+  // Set keeps each id at its first position in the list.
+  const messageById = new Map<string, MessageTextWithFileTypes>()
+  for (const message of [...legacyMessages, ...refMessages]) {
+    messageById.set(message.id, message)
+  }
+
+  return [...new Set(entries.orderedIds)].flatMap((id) => {
+    const message = messageById.get(id)
+    return message ? [message] : []
   })
 }
 
