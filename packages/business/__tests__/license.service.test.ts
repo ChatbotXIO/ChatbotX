@@ -87,7 +87,7 @@ describe("enterprise license verification", () => {
     delete process.env.LICENSE_KEY
     vi.useRealTimers()
     vi.resetModules()
-    vi.doUnmock("@chatbotx.io/database/repositories")
+    vi.doUnmock("@chatbotx.io/database/repositories/license")
     vi.doUnmock("../src/enterprise/license/public-keys")
   })
 
@@ -119,7 +119,7 @@ describe("enterprise license verification", () => {
 
   test("surfaces signed claims for an expired license", async () => {
     const token = await signLicense({
-      exp: NOW_SECONDS - 9 * DAY_SECONDS,
+      exp: NOW_SECONDS - 16 * DAY_SECONDS,
     })
 
     const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
@@ -129,12 +129,12 @@ describe("enterprise license verification", () => {
       licenseId: "lic_test_123",
       customerName: "Acme Corp",
       keyId: KID,
-      daysRemaining: -9,
+      daysRemaining: -16,
     })
     expect(status.error).toContain("exp")
   })
 
-  test("resolves to grace state within the 7-day window after expiry", async () => {
+  test("resolves to grace state within the 14-day window after expiry", async () => {
     const token = await signLicense({
       exp: NOW_SECONDS - 3 * DAY_SECONDS,
     })
@@ -146,14 +146,14 @@ describe("enterprise license verification", () => {
       daysRemaining: -3,
       features: ["sso", "customBranding"],
       graceEndsAt: new Date(
-        (NOW_SECONDS + 4 * DAY_SECONDS) * 1000,
+        (NOW_SECONDS + 11 * DAY_SECONDS) * 1000,
       ).toISOString(),
     })
   })
 
-  test("treats exactly 7 days past expiry as expired (boundary)", async () => {
+  test("treats exactly 14 days past expiry as expired (boundary)", async () => {
     const token = await signLicense({
-      exp: NOW_SECONDS - 7 * DAY_SECONDS,
+      exp: NOW_SECONDS - 14 * DAY_SECONDS,
     })
 
     const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
@@ -366,7 +366,7 @@ describe("enterprise license verification", () => {
     vi.useFakeTimers()
     vi.setSystemTime(NOW)
     process.env.LICENSE_KEY = await signLicense({
-      exp: NOW_SECONDS - 9 * DAY_SECONDS,
+      exp: NOW_SECONDS - 16 * DAY_SECONDS,
     })
     vi.resetModules()
     vi.doMock("../src/enterprise/license/public-keys", () => ({
@@ -445,7 +445,7 @@ describe("enterprise license verification", () => {
     vi.useFakeTimers()
     vi.setSystemTime(NOW)
     const envToken = await signLicense({
-      exp: NOW_SECONDS - 9 * DAY_SECONDS,
+      exp: NOW_SECONDS - 16 * DAY_SECONDS,
       iat: NOW_SECONDS - 60,
     })
     const storedToken = await signLicense({

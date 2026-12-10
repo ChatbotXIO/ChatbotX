@@ -10,11 +10,44 @@ export const LICENSE_FEATURES = [
 
 export const licenseFeatureSchema = z.enum(LICENSE_FEATURES)
 
+const optionalLimit = () => z.number().int().positive().nullable().optional()
+
 export const licenseLimitsSchema = z.object({
   maxWorkspaces: z.number().int().positive().nullable(),
   maxSeats: z.number().int().positive().nullable(),
   maxChannels: z.number().int().positive().nullable(),
+  /** Absent or `null` = unlimited. Optional so older tokens still verify. */
+  maxMonthlyActiveContacts: optionalLimit(),
+  maxBotMessages: optionalLimit(),
+  maxMonthlyBotMessages: optionalLimit(),
 })
+
+export const LICENSE_LIMIT_KEYS = [
+  "maxWorkspaces",
+  "maxChannels",
+  "maxSeats",
+  "maxMonthlyActiveContacts",
+  "maxBotMessages",
+  "maxMonthlyBotMessages",
+] as const
+
+export const licenseLimitKeySchema = z.enum(LICENSE_LIMIT_KEYS)
+
+export const licenseLimitPolicySchema = z
+  .object({
+    warnAtPercent: z.number().finite().positive().max(100),
+    hardAtPercent: z.number().finite().min(100).max(200),
+  })
+  .refine((policy) => policy.warnAtPercent <= policy.hardAtPercent, {
+    message: "warnAtPercent must not exceed hardAtPercent",
+  })
+
+export const licenseLimitPoliciesSchema = z.partialRecord(
+  licenseLimitKeySchema,
+  licenseLimitPolicySchema,
+)
+
+export const licenseDeliverySchema = z.enum(["online", "offline"])
 
 export const licensePayloadSchema = z.object({
   sub: z.string().min(1),
@@ -27,9 +60,77 @@ export const licensePayloadSchema = z.object({
   features: z.array(licenseFeatureSchema),
   limits: licenseLimitsSchema,
   licenseId: z.string().min(1),
+  limitPolicies: licenseLimitPoliciesSchema.optional(),
+  /** Contract end (ISO date); `exp` is only the token lifetime. */
+  licenseEndsAt: z.iso.datetime().nullable().optional(),
+  delivery: licenseDeliverySchema.optional(),
 })
 
 export type LicenseFeature = z.infer<typeof licenseFeatureSchema>
 export type LicenseLimits = z.infer<typeof licenseLimitsSchema>
 export type LicensePayload = z.infer<typeof licensePayloadSchema>
-export type LicenseLimitKey = keyof LicenseLimits
+export type LicenseLimitKey = (typeof LICENSE_LIMIT_KEYS)[number]
+export type LicenseLimitPolicy = z.infer<typeof licenseLimitPolicySchema>
+export type LicenseLimitPolicies = z.infer<typeof licenseLimitPoliciesSchema>
+export type LicenseDelivery = z.infer<typeof licenseDeliverySchema>
+
+export type LicenseQuotaMetric =
+  | "workspaces"
+  | "channels"
+  | "teamMembers"
+  | "mac"
+  | "botMessages"
+  | "monthlyBotMessages"
+
+export const LICENSE_LIMIT_TO_QUOTA_METRIC: Record<
+  LicenseLimitKey,
+  LicenseQuotaMetric
+> = {
+  maxWorkspaces: "workspaces",
+  maxChannels: "channels",
+  maxSeats: "teamMembers",
+  maxMonthlyActiveContacts: "mac",
+  maxBotMessages: "botMessages",
+  maxMonthlyBotMessages: "monthlyBotMessages",
+}
+
+/** Resource metrics are hard at 100 %; usage metrics warn at 80 %, block at 110 %. */
+export const DEFAULT_LIMIT_POLICIES: Record<LicenseLimitKey, LicenseLimitPolicy> =
+  {
+    maxWorkspaces: { warnAtPercent: 100, hardAtPercent: 100 },
+    maxChannels: { warnAtPercent: 100, hardAtPercent: 100 },
+    maxSeats: { warnAtPercent: 100, hardAtPercent: 100 },
+    maxMonthlyActiveContacts: { warnAtPercent: 80, hardAtPercent: 110 },
+    maxBotMessages: { warnAtPercent: 80, hardAtPercent: 110 },
+    maxMonthlyBotMessages: { warnAtPercent: 80, hardAtPercent: 110 },
+  }
+
+export interface ResolvedLicenseLimit {
+  /** Value the gate enforces (base limit at `hardAtPercent`, rounded up). */
+  hardCeiling: number
+  /** Displayed limit. */
+  limit: number
+  /** Usage at which a warning is emitted (rounded up). */
+  warnAt: number
+}
+
+/** `null` = unlimited (absent key, `null`, or no license). */
+export const resolveLicenseLimit = (
+  license: {
+    limits: Partial<Record<LicenseLimitKey, number | null | undefined>> | null
+    limitPolicies?: LicenseLimitPolicies | null
+  },
+  key: LicenseLimitKey,
+): ResolvedLicenseLimit | null => {
+  const limit = license.limits?.[key]
+  if (limit === null || limit === undefined) {
+    return null
+  }
+
+  const policy = license.limitPolicies?.[key] ?? DEFAULT_LIMIT_POLICIES[key]
+  return {
+    limit,
+    hardCeiling: Math.ceil((limit * policy.hardAtPercent) / 100),
+    warnAt: Math.ceil((limit * policy.warnAtPercent) / 100),
+  }
+}

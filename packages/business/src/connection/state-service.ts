@@ -23,7 +23,11 @@ import {
   releaseParkedChannelPostSync,
   resetChannelPostSyncAfterAuthChange,
 } from "../channel-post/sync-reset"
-import { ChatbotXException, channelLimitReachedException } from "../errors"
+import {
+  ChatbotXException,
+  channelLimitReachedException,
+  licenseLimitReachedException,
+} from "../errors"
 import { inboxService } from "../inbox/service"
 import { logger } from "../logger"
 import { quotaEnforcementService } from "../quota-enforcement/service"
@@ -726,7 +730,9 @@ class ConnectionStateService extends BaseService {
           metric: "channels",
         })
         if (!consumed.ok) {
-          throw channelLimitReachedException()
+          throw consumed.level === "deployment"
+            ? licenseLimitReachedException("channels")
+            : channelLimitReachedException()
         }
         Object.assign(quotaConsumption, {
           consumed: true,

@@ -28,6 +28,10 @@ export const userModel = pgTable(
     image: text(),
     isAnonymous: boolean().default(false).notNull(),
     mustChangePassword: boolean().default(false).notNull(),
+    // "user" (a person) | "system" (a non-login row owned by the platform, e.g.
+    // the enterprise deployment-pool quota owner). Lists, seat counts, exports
+    // and sign-up hooks only see `user` rows. Pinned in schema-default-parity.
+    kind: text().$type<"user" | "system">().default("user").notNull(),
     deletionRequestedAt: timestamp(timestampConfig),
     scheduledDeletionAt: timestamp(timestampConfig),
     // Set by the enterprise billing worker once every subscription of a user

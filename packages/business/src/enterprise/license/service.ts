@@ -1,11 +1,13 @@
-import { licenseRepository } from "@chatbotx.io/database/repositories"
+import { licenseRepository } from "@chatbotx.io/database/repositories/license"
 import { decodeProtectedHeader, errors, importSPKI, jwtVerify } from "jose"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
 import { LICENSE_ISSUER, LICENSE_PUBLIC_KEYS } from "./public-keys"
 import {
+  type LicenseDelivery,
   type LicenseFeature,
   type LicenseLimitKey,
+  type LicenseLimitPolicies,
   type LicenseLimits,
   type LicensePayload,
   licensePayloadSchema,
@@ -21,7 +23,7 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000
  * env var: this is an MIT codebase, so an operator-tunable grace length would
  * be an unbounded free-enterprise switch.
  */
-export const LICENSE_GRACE_PERIOD_DAYS = 7
+export const LICENSE_GRACE_PERIOD_DAYS = 14
 const LICENSE_GRACE_PERIOD_MS = LICENSE_GRACE_PERIOD_DAYS * DAY_IN_MS
 
 export type LicenseState = "valid" | "grace" | "expired" | "invalid" | "missing"
@@ -33,6 +35,7 @@ export const isLicenseEntitled = (state: LicenseState): boolean =>
 export interface LicenseStatus {
   customerName: string | null
   daysRemaining: number | null
+  delivery: LicenseDelivery | null
   error: string | null
   expiresAt: string | null
   features: LicenseFeature[]
@@ -40,7 +43,10 @@ export interface LicenseStatus {
   graceEndsAt: string | null
   issuedAt: string | null
   keyId: string | null
+  /** Contract end; falls back to `expiresAt` when the token omits it. */
+  licenseEndsAt: string | null
   licenseId: string | null
+  limitPolicies: LicenseLimitPolicies | null
   limits: LicenseLimits | null
   state: LicenseState
   tier: LicensePayload["tier"] | null
@@ -64,6 +70,9 @@ const emptyLimits = (): LicenseLimits => ({
   maxWorkspaces: null,
   maxSeats: null,
   maxChannels: null,
+  maxMonthlyActiveContacts: null,
+  maxBotMessages: null,
+  maxMonthlyBotMessages: null,
 })
 
 const toIsoDate = (seconds: number): string =>
@@ -91,6 +100,9 @@ const missingStatus = (): LicenseStatus => ({
   tier: null,
   features: [],
   limits: null,
+  limitPolicies: null,
+  licenseEndsAt: null,
+  delivery: null,
   issuedAt: null,
   expiresAt: null,
   daysRemaining: null,
@@ -109,6 +121,9 @@ const invalidStatus = (
   tier: null,
   features: [],
   limits: null,
+  limitPolicies: null,
+  licenseEndsAt: null,
+  delivery: null,
   issuedAt: null,
   expiresAt: null,
   daysRemaining: null,
@@ -151,6 +166,9 @@ const statusFromPayload = ({
     tier: parsed.tier,
     features: parsed.features,
     limits: parsed.limits,
+    limitPolicies: parsed.limitPolicies ?? null,
+    licenseEndsAt: parsed.licenseEndsAt ?? toIsoDate(parsed.exp),
+    delivery: parsed.delivery ?? null,
     issuedAt: toIsoDate(parsed.iat),
     expiresAt: toIsoDate(parsed.exp),
     daysRemaining: calculateDaysRemaining(parsed.exp, currentDate),

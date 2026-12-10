@@ -276,6 +276,22 @@ export const registerSchedules = async () => {
     },
   )
 
+  if (env.NEXT_PUBLIC_EDITION === "enterprise") {
+    // Self-hosted licenses are metered against one deployment pool; the cloud
+    // reconcile never runs here, so this is what grounds usage and rolls the
+    // UTC month.
+    await scheduleQueue.upsertJobScheduler(
+      ScheduleJobData.syncDeploymentQuota,
+      { every: env.QUOTA_SYNC_INTERVAL_SECONDS * 1000 },
+      {
+        name: ScheduleJobData.syncDeploymentQuota,
+        data: { type: ScheduleJobData.syncDeploymentQuota, data: {} },
+      },
+    )
+  } else {
+    await scheduleQueue.removeJobScheduler(ScheduleJobData.syncDeploymentQuota)
+  }
+
   if (isCloud) {
     await scheduleQueue.upsertJobScheduler(
       ScheduleJobData.syncUserQuota,

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const findFirstUser = vi.fn(async () => ({ tenantId: "1" }) as unknown)
 const fakeTx = { __tx: true }
@@ -16,6 +16,12 @@ vi.mock("@chatbotx.io/database/client", () => ({
 vi.mock("@chatbotx.io/database/schema", () => ({
   ROOT_TENANT_ID: "1",
   workspaceUsageModel: { workspaceId: "workspaceId-column" },
+}))
+
+// The pool-user lookup is the only enterprise seam; tests flip it directly.
+const deploymentPool = vi.hoisted(() => ({ userId: null as string | null }))
+vi.mock("../src/enterprise/license/deployment-pool", () => ({
+  getDeploymentPoolUserId: async () => deploymentPool.userId,
 }))
 
 const macTrackingService = {
@@ -153,11 +159,87 @@ describe("quotaEnforcementService.tryConsume", () => {
     })
 
     expect(result).toEqual({ ok: true })
-    expect(userQuotaService.tryIncrement).toHaveBeenCalledWith(
+    expect(userQuotaService.hasCapacity).toHaveBeenCalledWith(
       ROOT_USER,
       "workspaces",
     )
-    expect(userQuotaService.consume).not.toHaveBeenCalled()
+    expect(userQuotaService.consume).toHaveBeenCalledTimes(1)
+    expect(userQuotaService.consume).toHaveBeenCalledWith(
+      ROOT_USER,
+      "workspaces",
+    )
+  })
+
+  describe("enterprise deployment pool", () => {
+    const POOL = "pool-user"
+
+    afterEach(() => {
+      deploymentPool.userId = null
+    })
+
+    test("gates root users on the deployment level first and reports it", async () => {
+      asRootUser()
+      deploymentPool.userId = POOL
+      userQuotaService.hasCapacity.mockImplementation(
+        async (userId: string) => userId !== POOL,
+      )
+
+      const result = await quotaEnforcementService.tryConsume({
+        userId: ROOT_USER,
+        metric: "workspaces",
+      })
+
+      expect(result).toEqual({ ok: false, level: "deployment" })
+      expect(userQuotaService.consume).not.toHaveBeenCalled()
+    })
+
+    test("consumes deployment and user levels when both have room", async () => {
+      asRootUser()
+      deploymentPool.userId = POOL
+
+      const result = await quotaEnforcementService.tryConsume({
+        userId: ROOT_USER,
+        metric: "channels",
+      })
+
+      expect(result).toEqual({ ok: true })
+      expect(userQuotaService.consume.mock.calls).toEqual([
+        [POOL, "channels"],
+        [ROOT_USER, "channels"],
+      ])
+    })
+
+    test("blocks a reseller sub-account on the deployment pool despite tenant room", async () => {
+      asCustomer()
+      deploymentPool.userId = POOL
+      userQuotaService.hasCapacity.mockImplementation(
+        async (userId: string) => userId !== POOL,
+      )
+
+      const result = await quotaEnforcementService.tryConsume({
+        userId: CUSTOMER,
+        metric: "workspaces",
+      })
+
+      expect(result).toEqual({ ok: false, level: "deployment" })
+    })
+
+    test("uses one deployment lock key for every context", async () => {
+      deploymentPool.userId = POOL
+      asRootUser()
+      const rootKey = await quotaEnforcementService.resolveQuotaLockKey({
+        userId: ROOT_USER,
+        metric: "workspaces",
+      })
+      asReseller()
+      const resellerKey = await quotaEnforcementService.resolveQuotaLockKey({
+        userId: RESELLER,
+        metric: "workspaces",
+      })
+
+      expect(rootKey).toBe("quota:deployment:workspaces")
+      expect(resellerKey).toBe("quota:deployment:workspaces")
+    })
   })
 
   test("reseller acting directly consumes the owner pool row only", async () => {

@@ -1,0 +1,246 @@
+import { licenseRepository } from "@chatbotx.io/database/repositories/license"
+import { isEnterprise, keys } from "../../keys"
+import { logger } from "../../logger"
+import { getInstallationId } from "./deployment-pool"
+import {
+  type DeploymentLimitRow,
+  getDeploymentLimitRows,
+  getDeploymentUsage,
+  getLastLicenseRefresh,
+  type LastRefresh,
+} from "./deployment-usage"
+import { LICENSE_PUBLIC_KEYS } from "./public-keys"
+import { type LicenseRefreshOutcome, refreshLicense } from "./refresh"
+import {
+  getLicenseStatus,
+  invalidateLicenseCache,
+  isNewerLicense,
+  type LicenseStatus,
+  resolveAllowedTiers,
+  verifyLicenseToken,
+} from "./service"
+
+export interface LicenseOverview {
+  installationId: string | null
+  lastRefresh: LastRefresh | null
+  license: LicenseStatus
+  limits: DeploymentLimitRow[]
+  /** Whether the self-serve (online) actions apply: needs a refresh channel. */
+  online: boolean
+}
+
+export type PasteTokenResult =
+  | { status: "stored"; expiresAt: string }
+  | {
+      status: "rejected"
+      reason:
+        | "invalid"
+        | "different_license"
+        | "not_newer"
+        | "no_license_key"
+        | "not_enterprise"
+    }
+
+export type VendorCallResult<T> =
+  | { status: "ok"; data: T }
+  | {
+      status: "failed"
+      reason: "no_license_key" | "not_online" | "request_failed" | string
+    }
+
+export interface LicensePack {
+  currency: string | null
+  description: string | null
+  durationKind: string
+  id: string
+  limitKey: string
+  name: string
+  quantity: number
+  unitAmountCents: number | null
+}
+
+const VENDOR_TIMEOUT_MS = 10_000
+
+/** `https://host/api/licenses/refresh` → `https://host/api/licenses/<action>`. */
+const vendorEndpoint = (refreshUrl: string, action: string): string =>
+  refreshUrl.replace(/\/refresh\/?$/, `/${action}`)
+
+/**
+ * Everything the platform-admin license page and its actions need. Platform
+ * administration is exempt from the public-API rule; callers (server actions)
+ * enforce the super-admin check.
+ */
+class LicenseAdminService {
+  async getOverview(): Promise<LicenseOverview> {
+    const [license, limits, lastRefresh, installationId] = await Promise.all([
+      getLicenseStatus(),
+      getDeploymentLimitRows(),
+      getLastLicenseRefresh().catch(() => null),
+      getInstallationId().catch(() => null),
+    ])
+    return {
+      license,
+      limits,
+      lastRefresh,
+      installationId,
+      online: license.delivery !== "offline" && keys().LICENSE_REFRESH_ENABLED,
+    }
+  }
+
+  /** "Check for license update": runs the hourly refresh now. */
+  checkForUpdate(): Promise<LicenseRefreshOutcome> {
+    return refreshLicense()
+  }
+
+  /**
+   * Offline delivery: store a token pasted by an admin. It must verify, belong
+   * to the same `licenseId` as `LICENSE_KEY`, and be newer than what is in use,
+   * so a stale or foreign token can never replace the live one.
+   */
+  async pasteToken(token: string): Promise<PasteTokenResult> {
+    if (!isEnterprise()) {
+      return { status: "rejected", reason: "not_enterprise" }
+    }
+    const envToken = keys().LICENSE_KEY?.trim()
+    if (!envToken) {
+      return { status: "rejected", reason: "no_license_key" }
+    }
+
+    const allowedTiers = resolveAllowedTiers()
+    const [anchor, candidate, current] = await Promise.all([
+      verifyLicenseToken(envToken, LICENSE_PUBLIC_KEYS, { allowedTiers }),
+      verifyLicenseToken(token.trim(), LICENSE_PUBLIC_KEYS, { allowedTiers }),
+      getLicenseStatus(),
+    ])
+
+    if (candidate.state !== "valid" || !candidate.expiresAt) {
+      return { status: "rejected", reason: "invalid" }
+    }
+    if (!anchor.licenseId || candidate.licenseId !== anchor.licenseId) {
+      return { status: "rejected", reason: "different_license" }
+    }
+    if (!isNewerLicense(candidate, current)) {
+      return { status: "rejected", reason: "not_newer" }
+    }
+
+    await licenseRepository.upsert({
+      licenseId: candidate.licenseId,
+      token: token.trim(),
+      expiresAt: new Date(candidate.expiresAt),
+    })
+    invalidateLicenseCache()
+    logger.info(
+      { licenseId: candidate.licenseId, expiresAt: candidate.expiresAt },
+      "license: stored a pasted token",
+    )
+    return { status: "stored", expiresAt: candidate.expiresAt }
+  }
+
+  /** Calls a vendor licensing endpoint, authorizing with the license key. */
+  private async callVendor<T>(
+    action: string,
+    body: Record<string, unknown>,
+  ): Promise<VendorCallResult<T>> {
+    const { LICENSE_KEY, LICENSE_REFRESH_ENABLED, LICENSE_REFRESH_URL } = keys()
+    if (!LICENSE_KEY?.trim()) {
+      return { status: "failed", reason: "no_license_key" }
+    }
+    if (!(isEnterprise() && LICENSE_REFRESH_ENABLED)) {
+      return { status: "failed", reason: "not_online" }
+    }
+    let response: Response
+    try {
+      response = await fetch(vendorEndpoint(LICENSE_REFRESH_URL, action), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: LICENSE_KEY.trim(), ...body }),
+        signal: AbortSignal.timeout(VENDOR_TIMEOUT_MS),
+      })
+    } catch (err) {
+      logger.error({ err, action }, "license: vendor request failed")
+      return { status: "failed", reason: "request_failed" }
+    }
+    const json = (await response.json().catch(() => null)) as
+      | (T & { error?: string })
+      | null
+    if (!(response.ok && json)) {
+      return { status: "failed", reason: json?.error ?? `http_${response.status}` }
+    }
+    return { status: "ok", data: json }
+  }
+
+  /** "Buy more": the capacity packs the vendor sells for this license. */
+  async listPacks(): Promise<VendorCallResult<{ packs: LicensePack[] }>> {
+    return await this.callVendor("top-up-session", {})
+  }
+
+  /** "Buy more": a hosted checkout URL for one pack (returns here afterwards). */
+  async startTopUp(input: {
+    packId: string
+    returnUrl: string
+  }): Promise<VendorCallResult<{ url: string }>> {
+    return await this.callVendor("top-up-session", input)
+  }
+
+  /**
+   * "Redeem code": the vendor validates and applies it, answering with the
+   * license's new token, which is stored like a refresh result.
+   */
+  async redeemCode(code: string): Promise<
+    | { status: "redeemed" }
+    | { status: "failed"; reason: string }
+  > {
+    const result = await this.callVendor<{ token: string | null }>("redeem", {
+      code: code.trim(),
+    })
+    if (result.status === "failed") {
+      return result
+    }
+    if (result.data.token) {
+      const stored = await this.storeVendorToken(result.data.token)
+      if (!stored) {
+        return { status: "failed", reason: "rejected_token" }
+      }
+    }
+    return { status: "redeemed" }
+  }
+
+  private async storeVendorToken(token: string): Promise<boolean> {
+    const current = await getLicenseStatus()
+    const next = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
+      allowedTiers: resolveAllowedTiers(),
+    })
+    if (
+      next.state !== "valid" ||
+      !next.expiresAt ||
+      !current.licenseId ||
+      next.licenseId !== current.licenseId
+    ) {
+      return false
+    }
+    await licenseRepository.upsert({
+      licenseId: current.licenseId,
+      token,
+      expiresAt: new Date(next.expiresAt),
+    })
+    invalidateLicenseCache()
+    return true
+  }
+
+  /** Offline true-up: the usage file handed to the vendor at renewal. */
+  async exportUsage() {
+    const [license, installationId, usage] = await Promise.all([
+      getLicenseStatus(),
+      getInstallationId(),
+      getDeploymentUsage(),
+    ])
+    return {
+      exportedAt: new Date().toISOString(),
+      licenseId: license.licenseId,
+      installationId,
+      usage,
+    }
+  }
+}
+
+export const licenseAdminService = new LicenseAdminService()

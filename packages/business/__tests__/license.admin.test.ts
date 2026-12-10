@@ -1,0 +1,127 @@
+import { beforeEach, describe, expect, test, vi } from "vitest"
+
+const mocks = vi.hoisted(() => ({
+  upsert: vi.fn(async () => undefined),
+  invalidate: vi.fn(),
+  verify: vi.fn(),
+  current: { state: "valid", licenseId: "l1", issuedAt: "2026-01-01T00:00:00Z", expiresAt: "2026-02-01T00:00:00Z" },
+  edition: "enterprise" as string,
+  licenseKey: "env-token" as string | undefined,
+}))
+
+vi.mock("@chatbotx.io/database/repositories/license", () => ({
+  licenseRepository: { upsert: mocks.upsert },
+}))
+vi.mock("../src/keys", () => ({
+  isEnterprise: () => mocks.edition === "enterprise",
+  keys: () => ({ LICENSE_KEY: mocks.licenseKey, LICENSE_REFRESH_ENABLED: true }),
+}))
+vi.mock("../src/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn() } }))
+vi.mock("../src/enterprise/license/deployment-pool", () => ({
+  getInstallationId: async () => "inst",
+}))
+vi.mock("../src/enterprise/license/deployment-usage", () => ({
+  getDeploymentLimitRows: async () => [],
+  getDeploymentUsage: async () => null,
+  getLastLicenseRefresh: async () => null,
+}))
+vi.mock("../src/enterprise/license/refresh", () => ({
+  refreshLicense: async () => ({ status: "unchanged", expiresAt: "x" }),
+}))
+vi.mock("../src/enterprise/license/public-keys", () => ({
+  LICENSE_PUBLIC_KEYS: {},
+}))
+vi.mock("../src/enterprise/license/service", () => ({
+  getLicenseStatus: async () => mocks.current,
+  invalidateLicenseCache: mocks.invalidate,
+  isNewerLicense: (a: { issuedAt: string }, b: { issuedAt: string }) =>
+    Date.parse(a.issuedAt) > Date.parse(b.issuedAt),
+  resolveAllowedTiers: () => ["enterprise"],
+  verifyLicenseToken: mocks.verify,
+}))
+
+const { licenseAdminService } = await import(
+  "../src/enterprise/license/admin"
+)
+
+const valid = (over: Record<string, unknown> = {}) => ({
+  state: "valid",
+  licenseId: "l1",
+  issuedAt: "2026-01-15T00:00:00Z",
+  expiresAt: "2026-03-01T00:00:00Z",
+  ...over,
+})
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.edition = "enterprise"
+  mocks.licenseKey = "env-token"
+  // First call = the env anchor, second = the pasted candidate.
+  mocks.verify.mockReset()
+})
+
+describe("licenseAdminService.pasteToken", () => {
+  test("stores a newer token of the same license and drops the cache", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-01-01T00:00:00Z" }))
+      .mockResolvedValueOnce(valid())
+
+    const result = await licenseAdminService.pasteToken(" new-token ")
+
+    expect(result).toEqual({ status: "stored", expiresAt: "2026-03-01T00:00:00Z" })
+    expect(mocks.upsert).toHaveBeenCalledWith({
+      licenseId: "l1",
+      token: "new-token",
+      expiresAt: new Date("2026-03-01T00:00:00Z"),
+    })
+    expect(mocks.invalidate).toHaveBeenCalled()
+  })
+
+  test("rejects a token of a different licenseId", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ licenseId: "other" }))
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "different_license",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("rejects an invalid or expired token", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ state: "expired" }))
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "invalid",
+    })
+  })
+
+  test("rejects a token that is not newer than the live one", async () => {
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-12-01T00:00:00Z" }))
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "not_newer",
+    })
+  })
+
+  test("refuses outside the enterprise edition and without LICENSE_KEY", async () => {
+    mocks.edition = "community"
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "not_enterprise",
+    })
+    mocks.edition = "enterprise"
+    mocks.licenseKey = undefined
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "no_license_key",
+    })
+  })
+})
