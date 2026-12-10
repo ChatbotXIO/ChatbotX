@@ -102,6 +102,7 @@ const message = {
   createdAt: new Date("2026-11-26T10:00:00Z"),
   text: "Incoming call",
 }
+const sessionStartedAt = Date.parse("2026-11-26T10:00:00Z")
 const contactInbox = {
   id: "ci-1",
   inboxId: "inbox-1",
@@ -127,7 +128,10 @@ describe("processVoiceCallStarted", () => {
     mockIntegrationQueueAdd.mockResolvedValue(undefined)
     mockAttachConversation.mockResolvedValue(true)
     mockSettleChallenge.mockResolvedValue(false)
-    mockSessionGet.mockResolvedValue({ hangingUp: false })
+    mockSessionGet.mockResolvedValue({
+      hangingUp: false,
+      startedAt: sessionStartedAt,
+    })
     mockFindBySourceId.mockResolvedValue(message)
     mockRunChannelHandler.mockResolvedValue({ messageIds: [], sentCount: 1 })
     mockResolveIntegrationContext.mockResolvedValue({
@@ -285,6 +289,8 @@ describe("processVoiceCallStarted", () => {
       sourceId: "CA123:start",
       conversationId: "conv-1",
       workspaceId: "ws-1",
+      // The sharded repository requires a window; one hour before the session began.
+      sinceTime: new Date(sessionStartedAt - 60 * 60 * 1000),
     })
     expect(mockIntegrationQueueAdd).toHaveBeenCalledTimes(1)
     const [, job, opts] = mockIntegrationQueueAdd.mock.calls[0]
