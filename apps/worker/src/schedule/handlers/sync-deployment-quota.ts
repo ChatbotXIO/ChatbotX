@@ -2,17 +2,13 @@ import { userQuotaService } from "@chatbotx.io/business"
 import {
   getDeploymentLimitRows,
   getDeploymentPoolUserId,
+  utcMonthBounds,
 } from "@chatbotx.io/business/license/deployment"
 import { cacheConnections } from "@chatbotx.io/redis"
 import { logger } from "../../lib/logger"
 
 /** Long enough to outlive any month, short enough not to leak keys forever. */
 const WARNING_DEDUPE_TTL_SECONDS = 40 * 24 * 60 * 60
-
-export const utcMonthBounds = (now: Date): { start: Date; end: Date } => ({
-  start: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
-  end: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
-})
 
 /**
  * Enterprise-only reconcile of the license deployment pool: re-grounds its

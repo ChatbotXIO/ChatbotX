@@ -13,7 +13,6 @@ vi.mock("../src/enterprise/license/service", () => ({
   isLicenseEntitled: (state: string) => state === "valid" || state === "grace",
 }))
 vi.mock("@chatbotx.io/database/repositories/user", () => ({
-  DEPLOYMENT_POOL_EMAIL: "license-pool@system.invalid",
   userRepository: {},
 }))
 vi.mock("@chatbotx.io/database/repositories/instance-setting", () => ({
@@ -63,6 +62,18 @@ describe("overlayLicenseLimits", () => {
       unknown
     >
     expect(row.channelsLimit).toBe(3)
+  })
+
+  test("a missing row has zero usage, so a fresh install still has capacity", async () => {
+    license.current.limits = { maxWorkspaces: 1 }
+    const row = (await overlayLicenseLimits(null, POOL)) as unknown as {
+      workspacesUsed: number
+      workspacesLimit: number
+      macUsed: number
+    }
+    expect(row.workspacesUsed).toBe(0)
+    expect(row.macUsed).toBe(0)
+    expect(row.workspacesUsed < row.workspacesLimit).toBe(true)
   })
 
   test("derives a UTC calendar-month period", async () => {

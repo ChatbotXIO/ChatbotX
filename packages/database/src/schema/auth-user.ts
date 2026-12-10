@@ -29,8 +29,9 @@ export const userModel = pgTable(
     isAnonymous: boolean().default(false).notNull(),
     mustChangePassword: boolean().default(false).notNull(),
     // "user" (a person) | "system" (a non-login row owned by the platform, e.g.
-    // the enterprise deployment-pool quota owner). Lists, seat counts, exports
-    // and sign-up hooks only see `user` rows. Pinned in schema-default-parity.
+    // the enterprise deployment-pool quota owner). A system row has no Account,
+    // so it cannot sign in, and it lives in the root tenant (null `ownerId`),
+    // so `countSubAccounts` never counts it.
     kind: text().$type<"user" | "system">().default("user").notNull(),
     deletionRequestedAt: timestamp(timestampConfig),
     scheduledDeletionAt: timestamp(timestampConfig),

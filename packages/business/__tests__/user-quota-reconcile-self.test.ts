@@ -305,6 +305,26 @@ describe("reconcileOwnerPoolUsage", () => {
       "17",
     )
   })
+
+  test("a counter raise without a period passes an empty period guard (raise-only, never lowers)", async () => {
+    redisEval.mockResolvedValueOnce(0)
+
+    await userQuotaService.raiseLiveCounter({
+      userId: "pool-1",
+      field: "botMessages",
+      value: 40,
+    })
+
+    expect(redisEval).toHaveBeenCalledWith(
+      expect.stringContaining("nextValue > currentValue"),
+      1,
+      expect.any(String),
+      "",
+      "",
+      "botMessages",
+      "40",
+    )
+  })
 })
 
 describe("reconcileUserSelfUsage", () => {

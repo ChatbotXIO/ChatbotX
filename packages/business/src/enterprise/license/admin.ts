@@ -61,9 +61,11 @@ export interface LicensePack {
 
 const VENDOR_TIMEOUT_MS = 10_000
 
+const REFRESH_SUFFIX = /\/refresh\/?$/
+
 /** `https://host/api/licenses/refresh` → `https://host/api/licenses/<action>`. */
 const vendorEndpoint = (refreshUrl: string, action: string): string =>
-  refreshUrl.replace(/\/refresh\/?$/, `/${action}`)
+  refreshUrl.replace(REFRESH_SUFFIX, `/${action}`)
 
 /**
  * Everything the platform-admin license page and its actions need. Platform
@@ -106,10 +108,23 @@ class LicenseAdminService {
       return { status: "rejected", reason: "no_license_key" }
     }
 
+    return await this.storeVerifiedToken(token.trim(), envToken)
+  }
+
+  /**
+   * Verifies `token`, requires the same `licenseId` as the `LICENSE_KEY`
+   * anchor and a newer expiry than what is in use, then stores it. Shared by
+   * the paste and redeem paths so neither can replace the live token with a
+   * stale or foreign one.
+   */
+  private async storeVerifiedToken(
+    token: string,
+    envToken: string,
+  ): Promise<PasteTokenResult> {
     const allowedTiers = resolveAllowedTiers()
     const [anchor, candidate, current] = await Promise.all([
       verifyLicenseToken(envToken, LICENSE_PUBLIC_KEYS, { allowedTiers }),
-      verifyLicenseToken(token.trim(), LICENSE_PUBLIC_KEYS, { allowedTiers }),
+      verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, { allowedTiers }),
       getLicenseStatus(),
     ])
 
@@ -125,13 +140,13 @@ class LicenseAdminService {
 
     await licenseRepository.upsert({
       licenseId: candidate.licenseId,
-      token: token.trim(),
+      token,
       expiresAt: new Date(candidate.expiresAt),
     })
     invalidateLicenseCache()
     logger.info(
       { licenseId: candidate.licenseId, expiresAt: candidate.expiresAt },
-      "license: stored a pasted token",
+      "license: stored a verified token",
     )
     return { status: "stored", expiresAt: candidate.expiresAt }
   }
@@ -164,7 +179,10 @@ class LicenseAdminService {
       | (T & { error?: string })
       | null
     if (!(response.ok && json)) {
-      return { status: "failed", reason: json?.error ?? `http_${response.status}` }
+      return {
+        status: "failed",
+        reason: json?.error ?? `http_${response.status}`,
+      }
     }
     return { status: "ok", data: json }
   }
@@ -186,10 +204,9 @@ class LicenseAdminService {
    * "Redeem code": the vendor validates and applies it, answering with the
    * license's new token, which is stored like a refresh result.
    */
-  async redeemCode(code: string): Promise<
-    | { status: "redeemed" }
-    | { status: "failed"; reason: string }
-  > {
+  async redeemCode(
+    code: string,
+  ): Promise<{ status: "redeemed" } | { status: "failed"; reason: string }> {
     const result = await this.callVendor<{ token: string | null }>("redeem", {
       code: code.trim(),
     })
@@ -197,34 +214,19 @@ class LicenseAdminService {
       return result
     }
     if (result.data.token) {
-      const stored = await this.storeVendorToken(result.data.token)
-      if (!stored) {
+      const envToken = keys().LICENSE_KEY?.trim()
+      const stored = envToken
+        ? await this.storeVerifiedToken(result.data.token.trim(), envToken)
+        : null
+      // A redeemed code may legitimately return the token already in use.
+      if (
+        !stored ||
+        (stored.status === "rejected" && stored.reason !== "not_newer")
+      ) {
         return { status: "failed", reason: "rejected_token" }
       }
     }
     return { status: "redeemed" }
-  }
-
-  private async storeVendorToken(token: string): Promise<boolean> {
-    const current = await getLicenseStatus()
-    const next = await verifyLicenseToken(token, LICENSE_PUBLIC_KEYS, {
-      allowedTiers: resolveAllowedTiers(),
-    })
-    if (
-      next.state !== "valid" ||
-      !next.expiresAt ||
-      !current.licenseId ||
-      next.licenseId !== current.licenseId
-    ) {
-      return false
-    }
-    await licenseRepository.upsert({
-      licenseId: current.licenseId,
-      token,
-      expiresAt: new Date(next.expiresAt),
-    })
-    invalidateLicenseCache()
-    return true
   }
 
   /** Offline true-up: the usage file handed to the vendor at renewal. */

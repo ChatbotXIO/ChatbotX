@@ -4,7 +4,12 @@ const mocks = vi.hoisted(() => ({
   upsert: vi.fn(async () => undefined),
   invalidate: vi.fn(),
   verify: vi.fn(),
-  current: { state: "valid", licenseId: "l1", issuedAt: "2026-01-01T00:00:00Z", expiresAt: "2026-02-01T00:00:00Z" },
+  current: {
+    state: "valid",
+    licenseId: "l1",
+    issuedAt: "2026-01-01T00:00:00Z",
+    expiresAt: "2026-02-01T00:00:00Z",
+  },
   edition: "enterprise" as string,
   licenseKey: "env-token" as string | undefined,
 }))
@@ -14,7 +19,10 @@ vi.mock("@chatbotx.io/database/repositories/license", () => ({
 }))
 vi.mock("../src/keys", () => ({
   isEnterprise: () => mocks.edition === "enterprise",
-  keys: () => ({ LICENSE_KEY: mocks.licenseKey, LICENSE_REFRESH_ENABLED: true }),
+  keys: () => ({
+    LICENSE_KEY: mocks.licenseKey,
+    LICENSE_REFRESH_ENABLED: true,
+  }),
 }))
 vi.mock("../src/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn() } }))
 vi.mock("../src/enterprise/license/deployment-pool", () => ({
@@ -40,9 +48,7 @@ vi.mock("../src/enterprise/license/service", () => ({
   verifyLicenseToken: mocks.verify,
 }))
 
-const { licenseAdminService } = await import(
-  "../src/enterprise/license/admin"
-)
+const { licenseAdminService } = await import("../src/enterprise/license/admin")
 
 const valid = (over: Record<string, unknown> = {}) => ({
   state: "valid",
@@ -68,7 +74,10 @@ describe("licenseAdminService.pasteToken", () => {
 
     const result = await licenseAdminService.pasteToken(" new-token ")
 
-    expect(result).toEqual({ status: "stored", expiresAt: "2026-03-01T00:00:00Z" })
+    expect(result).toEqual({
+      status: "stored",
+      expiresAt: "2026-03-01T00:00:00Z",
+    })
     expect(mocks.upsert).toHaveBeenCalledWith({
       licenseId: "l1",
       token: "new-token",

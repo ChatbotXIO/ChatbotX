@@ -8144,7 +8144,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "Cette licence a été remplacée. Collez la nouvelle clé de licence pour conserver vos fonctionnalités enterprise."
     }
   },
   "platformCredentials": {

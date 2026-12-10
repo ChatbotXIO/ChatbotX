@@ -58,12 +58,17 @@ const poolMocks = {
   ensureDeploymentPoolUser: vi.fn(async () => "pool"),
   getInstallationId: vi.fn(async () => "installation"),
 }
+const ensureDeploymentPoolRow = vi.fn(async () => undefined)
 
 const importAssertLicenseAtStartup = async () => {
   mockLicenseRepository()
   poolMocks.ensureDeploymentPoolUser.mockClear()
   poolMocks.getInstallationId.mockClear()
+  ensureDeploymentPoolRow.mockClear()
   vi.doMock("../src/enterprise/license/deployment-pool", () => poolMocks)
+  vi.doMock("../src/user-quota/service", () => ({
+    userQuotaService: { ensureDeploymentPoolRow },
+  }))
   const { assertLicenseAtStartup } = await import(
     "../src/enterprise/license/startup"
   )
@@ -266,6 +271,7 @@ describe("assertLicenseAtStartup", () => {
     assertLicenseAtStartup = await importAssertLicenseAtStartup()
     await assertLicenseAtStartup()
     expect(poolMocks.ensureDeploymentPoolUser).toHaveBeenCalledTimes(1)
+    expect(ensureDeploymentPoolRow).toHaveBeenCalledWith("pool")
     expect(poolMocks.getInstallationId).toHaveBeenCalledTimes(1)
   })
 })

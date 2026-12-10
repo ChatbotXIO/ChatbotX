@@ -7748,7 +7748,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات."
     }
   },
   "platformCredentials": {

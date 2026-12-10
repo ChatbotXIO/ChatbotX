@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./events": "./src/events.ts",
+    "./mac-period": "./src/lib/mac-period.ts",
     "./queries": "./src/queries.ts",
     "./schemas": "./src/schemas/index.ts"
   },

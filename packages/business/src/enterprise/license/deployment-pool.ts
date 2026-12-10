@@ -1,22 +1,16 @@
+import { utcMonthBounds } from "@chatbotx.io/analytics/mac-period"
 import { instanceSettingRepository } from "@chatbotx.io/database/repositories/instance-setting"
-import {
-  DEPLOYMENT_POOL_EMAIL,
-  userRepository,
-} from "@chatbotx.io/database/repositories/user"
-import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
+import { userRepository } from "@chatbotx.io/database/repositories/user"
 import type { UserQuotaModel } from "@chatbotx.io/database/types"
 import { isEnterprise } from "../../keys"
 import { logger } from "../../logger"
 import {
   LICENSE_LIMIT_KEYS,
   LICENSE_LIMIT_TO_QUOTA_METRIC,
-  type LicenseLimitKey,
   type LicenseQuotaMetric,
-  type ResolvedLicenseLimit,
   resolveLicenseLimit,
 } from "./schema"
 import { getLicense, isLicenseEntitled } from "./service"
-
 
 /**
  * Metrics whose pool counters live in Redis only: written per message/contact,
@@ -33,11 +27,7 @@ let poolUserId: Promise<string | null> | undefined
 
 /** Creates the pool owner row if needed (enterprise only); idempotent. */
 export const ensureDeploymentPoolUser = (): Promise<string> =>
-  userRepository.ensureSystemUser({
-    email: DEPLOYMENT_POOL_EMAIL,
-    name: "License pool",
-    tenantId: ROOT_TENANT_ID,
-  })
+  userRepository.ensureDeploymentPoolUser()
 
 /**
  * Pool owner id, memoized per process. `null` outside the enterprise edition
@@ -48,10 +38,7 @@ export const getDeploymentPoolUserId = (): Promise<string | null> => {
     return Promise.resolve(null)
   }
   poolUserId ??= userRepository
-    .findSystemUserId({
-      email: DEPLOYMENT_POOL_EMAIL,
-      tenantId: ROOT_TENANT_ID,
-    })
+    .findDeploymentPoolUserId()
     .then((id) => {
       if (id === null) {
         // Do not memoize a miss: another process may create the row later.
@@ -61,18 +48,29 @@ export const getDeploymentPoolUserId = (): Promise<string | null> => {
     })
     .catch((err) => {
       poolUserId = undefined
-      logger.warn({ err }, "license: could not resolve the deployment pool user")
+      logger.warn(
+        { err },
+        "license: could not resolve the deployment pool user",
+      )
       return null
     })
   return poolUserId
 }
 
-export const resetDeploymentPoolUserCache = (): void => {
-  poolUserId = undefined
-}
-
 export const isDeploymentPoolUser = async (userId: string): Promise<boolean> =>
   (await getDeploymentPoolUserId()) === userId
+
+const EMPTY_POOL_USAGE = {
+  contactsUsed: 0,
+  workspacesUsed: 0,
+  channelsUsed: 0,
+  teamMembersUsed: 0,
+  subAccountsUsed: 0,
+  macUsed: 0,
+  botMessagesUsed: 0,
+  monthlyBotMessagesUsed: 0,
+  botMessagesTopUpGranted: 0,
+} as const
 
 const QUOTA_LIMIT_COLUMN: Partial<
   Record<LicenseQuotaMetric, keyof UserQuotaModel>
@@ -85,12 +83,6 @@ const QUOTA_LIMIT_COLUMN: Partial<
   monthlyBotMessages: "monthlyBotMessagesLimit",
 }
 
-/** Per-metric limit as shown to admins (base) vs enforced (hard ceiling). */
-export type DeploymentLimitView = Record<
-  LicenseLimitKey,
-  (ResolvedLicenseLimit & { used: number }) | null
->
-
 /**
  * Overlay license limits onto the pool's stored usage row. The gate value is
  * the hard ceiling; absent/unlimited keys and any non-entitled license state
@@ -102,19 +94,18 @@ export const overlayLicenseLimits = async (
 ): Promise<UserQuotaModel | null> => {
   const license = await getLicense()
   const entitled = isLicenseEntitled(license.state)
-  const base = row ?? ({ userId } as UserQuotaModel)
+  // A pool with no stored row yet (fresh install before the first sync) has
+  // zero usage; leaving the used fields undefined would fail every capacity
+  // check (`undefined < limit` is false) and block creation.
+  const base = row ?? ({ userId, ...EMPTY_POOL_USAGE } as UserQuotaModel)
   const overlaid = { ...base } as Record<string, unknown>
 
   // The deployment meters MAC per UTC calendar month. The period is derived,
   // not stored, so a rollover can never be missed; `syncDeploymentQuota` resets
   // the live counters when it observes the new month.
-  const now = new Date()
-  overlaid.periodStart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
-  )
-  overlaid.periodEnd = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
-  )
+  const { start, end } = utcMonthBounds(new Date())
+  overlaid.periodStart = start
+  overlaid.periodEnd = end
 
   for (const key of LICENSE_LIMIT_KEYS) {
     const column = QUOTA_LIMIT_COLUMN[LICENSE_LIMIT_TO_QUOTA_METRIC[key]]
@@ -127,18 +118,11 @@ export const overlayLicenseLimits = async (
   return overlaid as UserQuotaModel
 }
 
-export const getDeploymentLimit = async (
-  key: LicenseLimitKey,
-): Promise<ResolvedLicenseLimit | null> => {
-  const license = await getLicense()
-  return isLicenseEntitled(license.state)
-    ? resolveLicenseLimit(license, key)
-    : null
-}
-
 /** Stable per-installation id (uuid), generated once and kept across restores. */
 export const getInstallationId = (): Promise<string> =>
   instanceSettingRepository.getOrCreate(
     "license.installationId",
     crypto.randomUUID(),
   )
+
+export { utcMonthBounds } from "@chatbotx.io/analytics/mac-period"

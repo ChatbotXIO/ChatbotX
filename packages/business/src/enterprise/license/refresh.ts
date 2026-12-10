@@ -45,9 +45,7 @@ const withRecordedOutcome = async (
   const outcome = await run()
   if (isEnterprise() && outcome.status !== "skipped") {
     const label =
-      outcome.status === "failed"
-        ? `failed:${outcome.reason}`
-        : outcome.status
+      outcome.status === "failed" ? `failed:${outcome.reason}` : outcome.status
     await recordLicenseRefresh(label).catch((err) => {
       logger.warn({ err }, "license: could not record the refresh outcome")
     })

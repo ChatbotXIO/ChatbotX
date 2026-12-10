@@ -8218,7 +8218,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise."
     }
   },
   "platformBranding": {

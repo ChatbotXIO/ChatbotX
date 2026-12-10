@@ -1,5 +1,6 @@
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
+import { userQuotaService } from "../../user-quota/service"
 import { ensureDeploymentPoolUser, getInstallationId } from "./deployment-pool"
 import {
   getLicenseStatus,
@@ -56,7 +57,9 @@ const ensureEnterpriseDeployment = async (): Promise<void> => {
     return
   }
   try {
-    await ensureDeploymentPoolUser()
+    await userQuotaService.ensureDeploymentPoolRow(
+      await ensureDeploymentPoolUser(),
+    )
     await getInstallationId()
   } catch (err) {
     logger.error(

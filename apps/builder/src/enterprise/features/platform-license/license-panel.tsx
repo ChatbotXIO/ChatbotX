@@ -1,6 +1,9 @@
 "use client"
 
-import type { LicenseOverview } from "@chatbotx.io/business/license/deployment"
+import type {
+  LicenseOverview,
+  LicensePack,
+} from "@chatbotx.io/business/license/deployment"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -10,8 +13,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@chatbotx.io/ui/components/ui/card"
-import { Progress } from "@chatbotx.io/ui/components/ui/progress"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
+import { Progress } from "@chatbotx.io/ui/components/ui/progress"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { Loader2Icon } from "lucide-react"
 import { useRouter } from "next/navigation"
@@ -43,14 +46,7 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
   const router = useRouter()
   const [token, setToken] = useState("")
   const [code, setCode] = useState("")
-  const [packs, setPacks] = useState<
-    {
-      currency: string | null
-      id: string
-      name: string
-      unitAmountCents: number | null
-    }[]
-  >([])
+  const [packs, setPacks] = useState<LicensePack[]>([])
   const { license, limits, lastRefresh, installationId, online } = overview
 
   const { execute: check, isPending: isChecking } = useAction(
@@ -228,9 +224,7 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
                 </span>
               </div>
               {row.limit !== null && (
-                <Progress
-                  value={Math.min(100, (row.used / row.limit) * 100)}
-                />
+                <Progress value={Math.min(100, (row.used / row.limit) * 100)} />
               )}
             </div>
           ))}

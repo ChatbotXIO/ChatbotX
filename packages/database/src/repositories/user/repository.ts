@@ -17,12 +17,12 @@ import type {
   UserConnectionAuthorizations,
 } from "../../partials/connection"
 import type { IntegrationType } from "../../partials/integration"
-import { accountModel, userModel } from "../../schema"
+import { accountModel, ROOT_TENANT_ID, userModel } from "../../schema"
 import type { UserModel } from "../../types"
 import { userColumnsWithoutSecrets } from "./columns"
 
 /** Reserved root-tenant address of the enterprise deployment-pool owner (never deliverable). */
-export const DEPLOYMENT_POOL_EMAIL = "license-pool@system.invalid"
+const DEPLOYMENT_POOL_EMAIL = "license-pool@system.invalid"
 
 class UserRepository {
   /** The user row without the secret columns (see `userColumnsWithoutSecrets`). */
@@ -100,6 +100,23 @@ class UserRepository {
       columns: { id: true },
     })
     return found?.id ?? null
+  }
+
+  /** The enterprise deployment-pool owner, or `null` before it exists. */
+  findDeploymentPoolUserId(): Promise<string | null> {
+    return this.findSystemUserId({
+      email: DEPLOYMENT_POOL_EMAIL,
+      tenantId: ROOT_TENANT_ID,
+    })
+  }
+
+  /** Creates the deployment-pool owner if needed; idempotent. */
+  ensureDeploymentPoolUser(): Promise<string> {
+    return this.ensureSystemUser({
+      email: DEPLOYMENT_POOL_EMAIL,
+      name: "License pool",
+      tenantId: ROOT_TENANT_ID,
+    })
   }
 
   async insertWithCredential(props: {

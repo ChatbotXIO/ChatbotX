@@ -5649,7 +5649,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "הרישיון הזה הוחלף. הדביקו את מפתח הרישיון החדש כדי לשמור על יכולות ה-Enterprise."
     }
   },
   "platformCredentials": {

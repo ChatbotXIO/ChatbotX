@@ -26,7 +26,9 @@ describe("license schema", () => {
     const parsed = licensePayloadSchema.safeParse({
       ...base,
       limits: { ...base.limits, maxMonthlyActiveContacts: 1000 },
-      limitPolicies: { maxMonthlyActiveContacts: { warnAtPercent: 80, hardAtPercent: 110 } },
+      limitPolicies: {
+        maxMonthlyActiveContacts: { warnAtPercent: 80, hardAtPercent: 110 },
+      },
       licenseEndsAt: "2027-01-01T00:00:00.000Z",
       delivery: "online",
     })

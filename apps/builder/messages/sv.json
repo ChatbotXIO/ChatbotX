@@ -6774,7 +6774,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "Den här licensen har ersatts. Klistra in den nya licensnyckeln för att behålla dina enterprise-funktioner."
     }
   },
   "platformBranding": {

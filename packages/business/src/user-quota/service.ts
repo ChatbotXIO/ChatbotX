@@ -37,7 +37,6 @@ import { isCloud } from "../keys"
 import { logger } from "../logger"
 import {
   LiveCounterStore,
-  parseLiveCount,
   type QuotaMetric,
 } from "../quota-shared/live-counter-store"
 
@@ -81,10 +80,18 @@ const BOOTSTRAP_TRIAL_FALLBACK = {
   monthlyBotMessagesLimit: 0,
 } as const
 
-const RAISE_LIVE_MAC_LUA = `
-local storedPeriod = redis.call("HGET", KEYS[1], ARGV[1])
-if storedPeriod ~= ARGV[2] then
-  return 0
+/**
+ * Raises one live counter to `ARGV[4]` only when it is behind. A non-empty
+ * `ARGV[1]` names a period marker field that must equal `ARGV[2]` first, so a
+ * counter that already rolled to another period is never touched. Atomic, so
+ * an `HINCRBY` cannot be lost between a separate HGET and HSET.
+ */
+const RAISE_LIVE_COUNTER_LUA = `
+if ARGV[1] ~= "" then
+  local storedPeriod = redis.call("HGET", KEYS[1], ARGV[1])
+  if storedPeriod ~= ARGV[2] then
+    return 0
+  end
 end
 
 local currentValue = tonumber(redis.call("HGET", KEYS[1], ARGV[3]))
@@ -236,12 +243,13 @@ class UserQuotaService extends BaseService {
   private async getDeploymentPoolQuota(
     userId: string,
   ): Promise<UserQuotaModel | null> {
-    const stored =
-      (await this.store.getCachedRow(userId)) ??
-      (await db.query.userQuotaModel.findFirst({ where: { userId } })) ??
-      null
-    if (stored) {
-      await this.store.putCachedRow(userId, stored)
+    let stored = await this.store.getCachedRow(userId)
+    if (!stored) {
+      stored =
+        (await db.query.userQuotaModel.findFirst({ where: { userId } })) ?? null
+      if (stored) {
+        await this.store.putCachedRow(userId, stored)
+      }
     }
     return overlayLicenseLimits(stored, userId)
   }
@@ -1064,6 +1072,14 @@ class UserQuotaService extends BaseService {
 
     await this.store.invalidate(ownerId)
   }
+  /** Seeds the pool's usage row (all zero); a no-op when it already exists. */
+  async ensureDeploymentPoolRow(poolUserId: string): Promise<void> {
+    await db
+      .insert(userQuotaModel)
+      .values({ userId: poolUserId })
+      .onConflictDoNothing({ target: userQuotaModel.userId })
+  }
+
   /**
    * Grounds the enterprise deployment pool's usage on the source tables for the
    * given UTC month. Resource metrics (workspaces, channels, team members) are
@@ -1100,48 +1116,60 @@ class UserQuotaService extends BaseService {
     const rolledOver =
       existing?.periodStart?.getTime() !== periodStart.getTime()
 
-    const client = await cacheConnections.useExisting()
-    const liveKey = this.store.liveKey(poolUserId)
-    const [liveMac, liveMonthly, liveLifetime] = await client.hmget(
-      liveKey,
-      "mac",
-      "monthlyBotMessages",
-      "botMessages",
-    )
-    const rising = (ledger: number, liveRaw: string | null, reset: boolean) =>
-      reset ? ledger : Math.max(ledger, parseLiveCount(liveRaw) ?? 0)
-    const macUsed = rising(macLedger, liveMac, rolledOver)
-    const monthlyBotMessagesUsed = rising(
-      monthlyLedger,
-      liveMonthly,
-      rolledOver,
-    )
-    const botMessagesUsed = rising(lifetimeLedger, liveLifetime, false)
-
     const usage = {
       contactsUsed: counts.contactsUsed,
       workspacesUsed: counts.workspacesUsed,
       channelsUsed: counts.channelsUsed,
       teamMembersUsed,
-      macUsed,
-      monthlyBotMessagesUsed,
-      botMessagesUsed,
       periodStart,
       periodEnd,
       monthlyBotMessagesPeriodStart: periodStart,
     }
+    // Usage metrics only ever rise within a period: the stored value may be
+    // ahead of the ledger (a concurrent admission), so never lower it. A new
+    // period replaces them outright.
+    const rising = (
+      column:
+        | typeof userQuotaModel.macUsed
+        | typeof userQuotaModel.monthlyBotMessagesUsed
+        | typeof userQuotaModel.botMessagesUsed,
+      ledger: number,
+      reset: boolean,
+    ) => (reset ? ledger : sql`GREATEST(${column}, ${ledger})`)
     await db
       .insert(userQuotaModel)
-      .values({ userId: poolUserId, ...usage, syncedAt: new Date() })
+      .values({
+        userId: poolUserId,
+        ...usage,
+        macUsed: macLedger,
+        monthlyBotMessagesUsed: monthlyLedger,
+        botMessagesUsed: lifetimeLedger,
+        syncedAt: new Date(),
+      })
       .onConflictDoUpdate({
         target: userQuotaModel.userId,
         set: {
           ...usage,
+          macUsed: rising(userQuotaModel.macUsed, macLedger, rolledOver),
+          monthlyBotMessagesUsed: rising(
+            userQuotaModel.monthlyBotMessagesUsed,
+            monthlyLedger,
+            rolledOver,
+          ),
+          botMessagesUsed: rising(
+            userQuotaModel.botMessagesUsed,
+            lifetimeLedger,
+            false,
+          ),
           syncedAt: new Date(),
           updatedAt: sql`CURRENT_TIMESTAMP`,
         },
       })
 
+    const client = await cacheConnections.useExisting()
+    const liveKey = this.store.liveKey(poolUserId)
+    const periodIso = periodStart.toISOString()
+    // Assigned resource metrics: a plain overwrite is correct.
     await client.hset(
       liveKey,
       "contacts",
@@ -1152,15 +1180,43 @@ class UserQuotaService extends BaseService {
       String(usage.channelsUsed),
       "teamMembers",
       String(usage.teamMembersUsed),
-      "mac",
-      String(macUsed),
-      "macPeriodStart",
-      periodStart.toISOString(),
-      "monthlyBotMessages",
-      String(monthlyBotMessagesUsed),
-      "botMessages",
-      String(botMessagesUsed),
     )
+    if (rolledOver) {
+      // New month: marker and reset values land in one MULTI so a reader never
+      // sees the new marker beside last month's count.
+      await client
+        .multi()
+        .hset(
+          liveKey,
+          "mac",
+          String(macLedger),
+          "macPeriodStart",
+          periodIso,
+          "monthlyBotMessages",
+          String(monthlyLedger),
+        )
+        .exec()
+    } else {
+      await Promise.all([
+        this.raiseLiveCounter({
+          userId: poolUserId,
+          field: "mac",
+          value: macLedger,
+          periodField: "macPeriodStart",
+          periodIso,
+        }),
+        this.raiseLiveCounter({
+          userId: poolUserId,
+          field: "monthlyBotMessages",
+          value: monthlyLedger,
+        }),
+      ])
+    }
+    await this.raiseLiveCounter({
+      userId: poolUserId,
+      field: "botMessages",
+      value: lifetimeLedger,
+    })
     await this.store.invalidate(poolUserId)
     return { rolledOver }
   }
@@ -1344,25 +1400,41 @@ class UserQuotaService extends BaseService {
   }
 
   /**
-   * Raises the live MAC counter only when it still belongs to the quota period
-   * read by the caller. Lua keeps the period check and monotonic write atomic,
-   * so an increment cannot be lost between a separate HGET and HSET.
+   * Raises a live counter only when it is behind `value` (see
+   * `RAISE_LIVE_COUNTER_LUA`). With `periodField`/`periodIso` the raise applies
+   * only while the counter still belongs to the period read by the caller.
    */
-  async raiseLiveMac(input: {
+  async raiseLiveCounter(input: {
+    userId: string
+    field: string
+    value: number
+    periodField?: string
+    periodIso?: string
+  }): Promise<void> {
+    const client = await cacheConnections.useExisting()
+    await client.eval(
+      RAISE_LIVE_COUNTER_LUA,
+      1,
+      this.store.liveKey(input.userId),
+      input.periodField ?? "",
+      input.periodIso ?? "",
+      input.field,
+      String(input.value),
+    )
+  }
+
+  raiseLiveMac(input: {
     userId: string
     value: number
     periodIso: string
   }): Promise<void> {
-    const client = await cacheConnections.useExisting()
-    await client.eval(
-      RAISE_LIVE_MAC_LUA,
-      1,
-      this.store.liveKey(input.userId),
-      "macPeriodStart",
-      input.periodIso,
-      "mac",
-      String(input.value),
-    )
+    return this.raiseLiveCounter({
+      userId: input.userId,
+      field: "mac",
+      value: input.value,
+      periodField: "macPeriodStart",
+      periodIso: input.periodIso,
+    })
   }
 
   /**

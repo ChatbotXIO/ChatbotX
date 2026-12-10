@@ -8190,7 +8190,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "此授權已被取代。請貼上新的授權金鑰以繼續使用企業版功能。"
     }
   },
   "platformCredentials": {

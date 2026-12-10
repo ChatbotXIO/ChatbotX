@@ -9074,7 +9074,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "Bu lisenziya əvəz edilib. Müəssisə funksiyalarını saxlamaq üçün yeni lisenziya açarını yapışdırın."
     }
   },
   "platformCredentials": {

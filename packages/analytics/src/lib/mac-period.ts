@@ -103,3 +103,11 @@ export function anchoredPeriod(
 export function utcMonthStart(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1))
 }
+
+/** The UTC calendar month containing `date`: `[start, end)`. */
+export function utcMonthBounds(date: Date): { start: Date; end: Date } {
+  return {
+    start: utcMonthStart(date),
+    end: new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)),
+  }
+}

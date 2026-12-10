@@ -8144,7 +8144,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "このライセンスは置き換えられました。エンタープライズ機能を維持するには、新しいライセンスキーを貼り付けてください。"
     }
   },
   "platformCredentials": {
