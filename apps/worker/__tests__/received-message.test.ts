@@ -1152,6 +1152,7 @@ describe("receiveMessage — message repository branch", () => {
         expect.objectContaining({
           workspaceId: "ws-1",
           contactInboxId: "ci-1",
+          conversationId: fakeCreatedMessage.conversationId,
           before: expect.objectContaining({ id: fakeCreatedMessage.id }),
         }),
       )

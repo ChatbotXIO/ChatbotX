@@ -1381,6 +1381,7 @@ const removeFailedOutgoingMessage = async (input: {
       id: input.messageId,
       workspaceId: input.workspaceId,
       createdAt: input.createdAt,
+      conversationId: input.conversationId,
     })
     if (input.silent) {
       return

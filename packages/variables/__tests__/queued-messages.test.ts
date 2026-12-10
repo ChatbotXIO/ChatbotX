@@ -1,16 +1,20 @@
 import type {
   ContactInboxModel,
   ContactModel,
+  ConversationModel,
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import type { ContactVariableContext } from "../src/schema"
 
-const { mockListIncomingTextsByContactInbox } = vi.hoisted(() => ({
-  mockListIncomingTextsByContactInbox: vi.fn(),
-}))
+const { mockListIncomingTextsByContactInbox, mockListIdsByContactId } =
+  vi.hoisted(() => ({
+    mockListIncomingTextsByContactInbox: vi.fn(),
+    mockListIdsByContactId: vi.fn(),
+  }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  conversationService: { listIdsByContactId: mockListIdsByContactId },
   messageService: {
     listIncomingTextsByContactInbox: mockListIncomingTextsByContactInbox,
   },
@@ -29,10 +33,11 @@ const workspace = {
 
 const createContext = (
   contactInbox: ContactInboxModel | null,
+  conversation: ConversationModel | null = null,
 ): ContactVariableContext => ({
   contact,
   contactInbox,
-  conversation: null,
+  conversation,
   workspace,
 })
 
@@ -50,6 +55,10 @@ const createContactInbox = (
 describe("getQueuedMessages", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockListIdsByContactId.mockResolvedValue([
+      "conversation-1",
+      "conversation-2",
+    ])
   })
 
   test("uses last outbound message time before older fallback anchors", async () => {
@@ -69,33 +78,57 @@ describe("getQueuedMessages", () => {
 
     expect(mockListIncomingTextsByContactInbox).toHaveBeenCalledWith({
       contactInboxId: "contact-inbox-1",
+      conversationIds: [],
       limit: 50,
       sinceTime,
       workspaceId: "workspace-1",
     })
+    expect(mockListIdsByContactId).not.toHaveBeenCalled()
   })
 
-  test("falls back from first interaction time to contact inbox creation time", async () => {
-    const firstInteractionAt = new Date("2026-01-02T00:00:00.000Z")
-    const createdAt = new Date("2026-01-01T00:00:00.000Z")
+  test("with no outgoing message yet, reads from the beginning: first interaction and creation dates are never used as a lower bound", async () => {
     mockListIncomingTextsByContactInbox.mockResolvedValue(["hello"])
 
     await getQueuedMessages(
       createContext(
         createContactInbox({
-          createdAt,
-          firstInteractionAt,
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+          firstInteractionAt: new Date("2026-01-02T00:00:00.000Z"),
         }),
       ),
     )
-    expect(mockListIncomingTextsByContactInbox).toHaveBeenLastCalledWith(
-      expect.objectContaining({ sinceTime: firstInteractionAt }),
-    )
 
-    await getQueuedMessages(createContext(createContactInbox({ createdAt })))
     expect(mockListIncomingTextsByContactInbox).toHaveBeenLastCalledWith(
-      expect.objectContaining({ sinceTime: createdAt }),
+      expect.objectContaining({ sinceTime: undefined }),
     )
+  })
+
+  test("reads the whole contact inbox, in a direct chat and in a comment thread alike", async () => {
+    mockListIncomingTextsByContactInbox.mockResolvedValue(["hello"])
+
+    for (const sourceId of [null, "post-1"]) {
+      await getQueuedMessages(
+        createContext(createContactInbox(), {
+          id: "conversation-1",
+          sourceId,
+        } as ConversationModel),
+      )
+      const [call] = mockListIncomingTextsByContactInbox.mock.lastCall ?? []
+      expect(call).toMatchObject({
+        conversationIds: ["conversation-1", "conversation-2"],
+      })
+    }
+  })
+
+  test("looks up the contact's conversation ids by contact id", async () => {
+    mockListIncomingTextsByContactInbox.mockResolvedValue(["hello"])
+
+    await getQueuedMessages(createContext(createContactInbox()))
+
+    expect(mockListIdsByContactId).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      workspaceId: "workspace-1",
+    })
   })
 
   test("returns null for empty results", async () => {
@@ -110,5 +143,6 @@ describe("getQueuedMessages", () => {
     await expect(getQueuedMessages(createContext(null))).resolves.toBeNull()
 
     expect(mockListIncomingTextsByContactInbox).not.toHaveBeenCalled()
+    expect(mockListIdsByContactId).not.toHaveBeenCalled()
   })
 })

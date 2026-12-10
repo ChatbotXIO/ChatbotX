@@ -36,6 +36,9 @@ import { receiveMessage } from "./received-message"
 const VOICE_CALL_FALLBACK_TEXT =
   "Sorry, this number is not available right now."
 
+/** Margin before the session's start for the "Incoming call" row lookup, covering clock skew between the session's creator and the row's write time. */
+const VOICE_START_LOOKBACK_MS = 60 * 60 * 1000
+
 /**
  * A voice call was answered. Stores the "Incoming call" row (contact,
  * conversation), then runs the workspace's Default Reply flow directly — a
@@ -159,6 +162,7 @@ async function findRedeliveredStartMessage(props: {
     sourceId: voiceCallStartSourceId(callId),
     conversationId: conversation.id,
     workspaceId: conversation.workspaceId,
+    sinceTime: new Date(session.startedAt - VOICE_START_LOOKBACK_MS),
   })
 }
 

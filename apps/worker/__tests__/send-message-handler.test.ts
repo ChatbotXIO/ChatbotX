@@ -1834,6 +1834,7 @@ describe("chat send-message handlers", () => {
     expect(mockHardDelete).toHaveBeenCalledWith({
       id: "msg-bulk-error",
       workspaceId: "ws-1",
+      conversationId: expect.any(String),
       createdAt: new Date("2026-07-09T08:37:21.108Z"),
     })
     expect(mockQueueWorkspaceRealtimeEvent).not.toHaveBeenCalled()
@@ -2491,6 +2492,7 @@ describe("chat send-message handlers", () => {
       expect(mockHardDelete).toHaveBeenCalledWith({
         id: "msg-1",
         workspaceId: "ws-1",
+        conversationId: expect.any(String),
         createdAt: new Date("2026-07-09T08:37:21.108Z"),
       })
       expect(mockQueueWorkspaceRealtimeEvent).toHaveBeenCalledWith("ws-1", {
@@ -2620,6 +2622,7 @@ describe("chat send-message handlers", () => {
       expect(mockHardDelete).toHaveBeenCalledWith({
         id: "msg-9",
         workspaceId: "ws-1",
+        conversationId: expect.any(String),
         createdAt,
       })
       expect(mockQueueWorkspaceRealtimeEvent).toHaveBeenCalledWith("ws-1", {

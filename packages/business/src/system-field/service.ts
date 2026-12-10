@@ -22,10 +22,7 @@ import { normalizeGender } from "@chatbotx.io/sdk"
 import { BaseService } from "../base.service"
 import { contactService } from "../contact/service"
 import { contactCustomFieldService } from "../contact-custom-field/service"
-import {
-  contactInboxService,
-  getContactInboxSinceTime,
-} from "../contact-inbox/service"
+import { contactInboxService } from "../contact-inbox/service"
 import { conversationService } from "../conversation/service"
 import { logger } from "../logger"
 import {
@@ -227,11 +224,20 @@ class SystemFieldService extends BaseService {
       return null
     }
 
-    const messagesPromise = messageService.listIncomingTextsByContactInbox({
-      contactInboxId: context.contactInbox.id,
-      sinceTime: getContactInboxSinceTime(context.contactInbox),
-      workspaceId: context.payload.workspaceId,
-    })
+    // Every conversation of the contact (direct messages and comment threads):
+    // their floors tell the message reads where history starts.
+    const messagesPromise = conversationService
+      .listIdsByContactId({
+        workspaceId: context.payload.workspaceId,
+        contactId: context.payload.contactId,
+      })
+      .then((conversationIds) =>
+        messageService.listIncomingTextsByContactInbox({
+          contactInboxId: context.contactInbox.id,
+          conversationIds,
+          workspaceId: context.payload.workspaceId,
+        }),
+      )
 
     const [messages, settings, workspace] = await Promise.all([
       messagesPromise,
@@ -271,12 +277,13 @@ class SystemFieldService extends BaseService {
       return
     }
 
-    const deleteSinceTime = getContactInboxSinceTime(context.contactInbox)
-
     const { attachmentPaths } =
       await messageService.hardDeleteAllByContactInbox({
         contactInboxId: context.contactInbox.id,
-        sinceTime: deleteSinceTime,
+        conversationIds: await conversationService.listIdsByContactId({
+          workspaceId: context.payload.workspaceId,
+          contactId: context.payload.contactId,
+        }),
         workspaceId: context.payload.workspaceId,
       })
 

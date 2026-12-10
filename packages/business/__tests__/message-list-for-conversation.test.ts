@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => {
     findById: vi.fn(),
     findTriggerMessage: vi.fn(),
     listByConversation: vi.fn(),
+    listByContactInbox: vi.fn(),
   }
   return {
     repo,
@@ -18,9 +19,6 @@ const mocks = vi.hoisted(() => {
       findByUncached: vi.fn().mockResolvedValue(null),
       findManyByIds: vi.fn().mockResolvedValue([]),
       findRecentByContactId: vi.fn().mockResolvedValue(null),
-    },
-    conversationService: {
-      findBy: vi.fn().mockResolvedValue(undefined),
     },
     signMediaToken: vi.fn().mockResolvedValue("signed-media-token"),
     uploader: { getPresignedDownload: vi.fn() },
@@ -49,10 +47,6 @@ vi.mock("../src/contact-inbox/service", () => ({
   contactInboxService: mocks.contactInboxService,
 }))
 
-vi.mock("../src/conversation/service", () => ({
-  conversationService: mocks.conversationService,
-}))
-
 vi.mock("../src/keys", () => ({
   keys: () => ({ NEXT_PUBLIC_BUILDER_URL: "https://app.example.com" }),
 }))
@@ -73,6 +67,10 @@ describe("message list-for-conversation", () => {
     })
     mocks.contactInboxService.findManyByIds.mockResolvedValue([])
     mocks.repo.listByConversation.mockResolvedValue({
+      data: [],
+      nextCursor: null,
+    })
+    mocks.repo.listByContactInbox.mockResolvedValue({
       data: [],
       nextCursor: null,
     })
@@ -100,6 +98,25 @@ describe("message list-for-conversation", () => {
         id: "msg-1",
         createdAt,
         workspaceId: "ws-1",
+        conversationId: undefined,
+      })
+    })
+
+    test("filters the lookup by conversationId, so a twin of another conversation is not returned", async () => {
+      const createdAt = new Date("2026-06-01T00:00:00Z")
+
+      await findByIdWithUrls({
+        id: "msg-1",
+        workspaceId: "ws-1",
+        createdAt,
+        conversationId: "conv-1",
+      })
+
+      expect(mocks.repo.findById).toHaveBeenCalledWith({
+        id: "msg-1",
+        createdAt,
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
       })
     })
 
@@ -117,13 +134,7 @@ describe("message list-for-conversation", () => {
   })
 
   describe("findForContact", () => {
-    test("uses conversation-scoped lookup without requiring createdAt from the caller", async () => {
-      const conversationCreatedAt = new Date("2026-05-01T00:00:00Z")
-      mocks.conversationService.findBy.mockResolvedValue({
-        id: "conv-1",
-        workspaceId: "ws-1",
-        createdAt: conversationCreatedAt,
-      })
+    test("uses conversation-scoped lookup with no guessed lower bound", async () => {
       mocks.repo.findById.mockRejectedValue(new Error("unscoped lookup"))
 
       await findForContact({
@@ -132,26 +143,21 @@ describe("message list-for-conversation", () => {
         workspaceId: "ws-1",
       })
 
-      expect(mocks.conversationService.findBy).toHaveBeenCalledWith({
-        where: { id: "conv-1", workspaceId: "ws-1" },
-      })
       expect(mocks.repo.findTriggerMessage).toHaveBeenCalledWith({
         id: "msg-1",
         conversationId: "conv-1",
         workspaceId: "ws-1",
-        sinceTime: conversationCreatedAt,
-        requireCompleteResults: true,
       })
       expect(mocks.repo.findById).not.toHaveBeenCalled()
     })
 
-    test("throws when the conversation does not exist", async () => {
-      mocks.conversationService.findBy.mockResolvedValue(undefined)
+    test("throws when no message is found", async () => {
+      mocks.repo.findTriggerMessage.mockResolvedValue(null)
 
       await expect(
         findForContact({
-          messageId: "msg-1",
-          conversationId: "missing-conv",
+          messageId: "missing",
+          conversationId: "conv-1",
           workspaceId: "ws-1",
         }),
       ).rejects.toThrow()
@@ -159,57 +165,47 @@ describe("message list-for-conversation", () => {
   })
 
   describe("listForConversation", () => {
-    test("scopes conversation metadata lookup by workspaceId", async () => {
+    test("a conversation page is read by conversation, scoped by workspace, with no default cursor and no time bound", async () => {
       await listForConversation({
         workspaceId: "ws-1",
         conversationId: "conv-1",
         limit: 20,
       })
 
-      expect(mocks.conversationService.findBy).toHaveBeenCalledWith({
-        where: { id: "conv-1", workspaceId: "ws-1" },
+      // A default cursor taken from `ContactInbox.lastMessageAt` could be older
+      // than a stored message and hide it; a time bound taken from the
+      // conversation's `createdAt` would hide imported history older than it.
+      expect(mocks.repo.listByConversation).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        contactInboxId: undefined,
+        pagination: { cursor: undefined, limit: 20 },
       })
+      expect(
+        mocks.contactInboxService.findRecentByContactId,
+      ).not.toHaveBeenCalled()
     })
 
-    test("seeds the cursor from the contact inbox's last message hour when none is given", async () => {
-      const lastMessageAt = new Date("2026-06-10T15:42:00Z")
-      mocks.conversationService.findBy.mockResolvedValue({
-        id: "conv-1",
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        createdAt: new Date("2026-01-01T00:00:00Z"),
-      })
-      mocks.contactInboxService.findRecentByContactId.mockResolvedValue({
-        lastMessageAt,
-      })
+    test("a client cursor is passed through unchanged", async () => {
+      const cursor = {
+        createdAt: new Date("2026-06-10T15:42:00.123Z"),
+        createdAtText: "2026-06-10T15:42:00.123456Z",
+        id: "9",
+      }
 
       await listForConversation({
         workspaceId: "ws-1",
         conversationId: "conv-1",
+        cursor,
         limit: 20,
       })
 
-      const call = mocks.repo.listByConversation.mock.calls[0]?.[0]
-      expect(call.pagination.cursor.id).toBe("")
-      // endOfHour: minutes/seconds pinned to the hour boundary (:59:59.999).
-      expect(call.pagination.cursor.createdAt.getMinutes()).toBe(59)
+      expect(
+        mocks.repo.listByConversation.mock.calls[0]?.[0].pagination.cursor,
+      ).toBe(cursor)
     })
 
-    test("a contactInboxId narrows the repository query and is looked up within the conversation's contact", async () => {
-      mocks.conversationService.findBy.mockResolvedValue({
-        id: "conv-1",
-        workspaceId: "ws-1",
-        contactId: "contact-1",
-        createdAt: new Date("2026-01-01T00:00:00Z"),
-      })
-      mocks.contactInboxService.findByUncached.mockResolvedValue({
-        lastMessageAt: new Date("2026-06-10T15:42:00Z"),
-      })
-      mocks.repo.listByConversation.mockResolvedValue({
-        data: [],
-        nextCursor: null,
-      })
-
+    test("a contactInboxId narrows a conversation query", async () => {
       await listForConversation({
         workspaceId: "ws-1",
         conversationId: "conv-1",
@@ -217,9 +213,6 @@ describe("message list-for-conversation", () => {
         limit: 20,
       })
 
-      expect(mocks.contactInboxService.findByUncached).toHaveBeenCalledWith({
-        where: { contactId: "contact-1", id: "ci-2" },
-      })
       expect(mocks.repo.listByConversation).toHaveBeenCalledWith(
         expect.objectContaining({
           workspaceId: "ws-1",
@@ -229,30 +222,26 @@ describe("message list-for-conversation", () => {
       )
     })
 
-    test("a contactInboxId of another contact still filters the query (empty result)", async () => {
-      mocks.conversationService.findBy.mockResolvedValue({
-        id: "conv-1",
+    test("a contact inbox with no conversation is read across every database", async () => {
+      await listForConversation({
         workspaceId: "ws-1",
-        contactId: "contact-1",
-        createdAt: new Date("2026-01-01T00:00:00Z"),
-      })
-      mocks.contactInboxService.findByUncached.mockResolvedValue(null)
-      mocks.repo.listByConversation.mockResolvedValue({
-        data: [],
-        nextCursor: null,
-      })
-
-      const result = await listForConversation({
-        workspaceId: "ws-1",
-        conversationId: "conv-1",
-        contactInboxId: "ci-foreign",
+        contactInboxId: "ci-2",
         limit: 20,
       })
 
-      expect(mocks.repo.listByConversation).toHaveBeenCalledWith(
-        expect.objectContaining({ contactInboxId: "ci-foreign" }),
-      )
-      expect(result).toEqual({ data: [], nextCursor: null })
+      expect(mocks.repo.listByConversation).not.toHaveBeenCalled()
+      expect(mocks.repo.listByContactInbox).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        contactInboxId: "ci-2",
+        pagination: { cursor: undefined, limit: 20 },
+      })
+    })
+
+    test("rejects a listing with neither a conversation nor a contact inbox", async () => {
+      await expect(
+        listForConversation({ workspaceId: "ws-1", limit: 20 }),
+      ).rejects.toThrow("A conversation or a contact inbox is required")
+      expect(mocks.repo.listByConversation).not.toHaveBeenCalled()
     })
 
     test.each([

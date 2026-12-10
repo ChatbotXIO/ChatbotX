@@ -5,11 +5,18 @@ import { contactResource } from "@/features/contacts/schema/resource"
 import { zodGuestConversationId } from "@/features/integration-webchat/lib/guest-conversation-id"
 import { messageTranslationResource } from "@/features/translation/schema/resource"
 import { userResource } from "@/features/users/schema/resource"
+import { PUBLIC_LIST_MAX_PER_PAGE } from "@/lib/public-api/list"
 import { messageResource } from "./resource"
 
 export const listMessagesRequest = z.object({
   workspaceId: zodBigintAsString(),
-  perPage: z.coerce.number().optional().default(20),
+  perPage: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(PUBLIC_LIST_MAX_PER_PAGE)
+    .optional()
+    .default(20),
   cursor: z.string().optional(),
   conversationId: zodBigintAsString().optional(),
   contactInboxId: zodBigintAsString().optional(),
@@ -43,7 +50,13 @@ export type FindMessageRequest = z.infer<typeof findMessageRequest>
 export const listGuestMessagesRequest = z.object({
   workspaceId: zodBigintAsString(),
   webchatId: zodBigintAsString(),
-  perPage: z.coerce.number().optional().default(20),
+  perPage: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(PUBLIC_LIST_MAX_PER_PAGE)
+    .optional()
+    .default(20),
   cursor: z.string().optional(),
   guestConversationId: zodGuestConversationId(),
   accessToken: z.string().optional(),

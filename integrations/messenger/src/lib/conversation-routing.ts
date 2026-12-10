@@ -6,6 +6,7 @@ import type {
   ThreadControlWebhookEvent,
   ThreadControlWebhookResult,
 } from "@chatbotx.io/sdk"
+import { metaTimestampToDate } from "@chatbotx.io/utils/meta-timestamp"
 import { z } from "zod"
 import {
   messengerAppRolesEventSchema,
@@ -17,9 +18,12 @@ import { readBusinessAiAppId } from "./thread-control-config"
 /**
  * Conversation Routing (Handover Protocol) webhook parsing. Parsers are pure,
  * never throw and return `null` for anything malformed, so one bad item can
- * never fail the webhook. Messenger timestamps are MILLISECONDS; every
- * `occurredAt` is floored to whole seconds (`toThreadControlTimestamp`) so the
- * same-second precedence tie-break in the thread-control model is not bypassed.
+ * never fail the webhook. Every Messenger webhook event timestamp is read by
+ * `messengerTimestampToOccurredAt`, which accepts Unix seconds or milliseconds
+ * (Meta documents milliseconds, some deliveries send seconds). Every
+ * `occurredAt` is floored to whole seconds
+ * (`toThreadControlTimestamp`) so the same-second precedence tie-break in the
+ * thread-control model is not bypassed.
  */
 
 // ---------------------------------------------------------------------------
@@ -65,17 +69,15 @@ export const THREAD_CONTROL_JOB_ID_PREFIX: Record<
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
 
-/** A Meta millisecond timestamp as a whole-second Date; unusable -> the clock. */
+/**
+ * A Meta event timestamp (Unix seconds OR milliseconds, see
+ * `metaTimestampToDate`) as a whole-second Date; unusable -> the clock. The
+ * single normaliser for every Messenger webhook event timestamp.
+ */
 export const messengerTimestampToOccurredAt = (
   value: unknown,
   now: Date = new Date(),
-): Date => {
-  const ms = typeof value === "string" ? Number(value) : value
-  if (typeof ms !== "number" || !Number.isFinite(ms) || ms <= 0) {
-    return toThreadControlTimestamp(now)
-  }
-  return toThreadControlTimestamp(new Date(ms))
-}
+): Date => toThreadControlTimestamp(metaTimestampToDate(value, now))
 
 const timestampSchema = z.union([z.number(), z.string()])
 

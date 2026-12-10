@@ -47,8 +47,9 @@ export const messageCleanupModel = pgTable(
     inboxId: bigintAsString().notNull(),
     sourceId: text().notNull(),
     conversationIds: jsonb().$type<string[]>().notNull(),
-    // Lower bound for shard lookups (firstInteractionAt ?? createdAt of the
-    // deleted contact-inbox).
+    // No longer written or read: it was a guessed lower bound (firstInteractionAt
+    // ?? createdAt) that skipped older messages. Kept only so old rows and the
+    // migration history stay valid; the purge reads the conversations' floors.
     sinceTime: timestamp(timestampConfig),
     // Upper bound: the purge must only touch messages created at or before this
     // moment, so a re-created contact's new history can never be swept up.

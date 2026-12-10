@@ -110,6 +110,7 @@ describe("handleWhatsappCallRecordingReady", () => {
     mocks.releaseRecordingStamp.mockResolvedValue(undefined)
     mocks.findBySourceId.mockResolvedValue({
       id: "msg-1",
+      createdAt: endedAt,
       contentAttributes: {
         type: "whatsapp_call",
         direction: "userInitiated",
@@ -281,6 +282,48 @@ describe("handleWhatsappCallRecordingReady", () => {
     // The rest of the pipeline still runs — only the attach step is skipped.
     expect(mocks.mergeContentAttributesBySourceId).toHaveBeenCalled()
     expect(mocks.emitCallRecorded).toHaveBeenCalled()
+  })
+
+  test("keys the attachment on the message's own createdAt when the call row's endedAt differs", async () => {
+    // Two terminal paths can race: the call row keeps one endedAt, the message
+    // was inserted with the other. The parent key is the message's.
+    const messageCreatedAt = new Date("2026-01-01T00:00:00.250Z")
+    mocks.findBySourceId.mockResolvedValue({
+      id: "msg-1",
+      createdAt: messageCreatedAt,
+      contentAttributes: { type: "whatsapp_call" },
+    })
+
+    await handleWhatsappCallRecordingReady({
+      callId: "call-1",
+      workspaceId: "ws-1",
+      recordingPath: "space/ws-1/calls/call-1.ogg",
+    })
+
+    expect(mocks.hasAttachmentOfType).toHaveBeenCalledWith(
+      expect.objectContaining({ createdAt: messageCreatedAt }),
+    )
+    expect(mocks.bulkCreateAttachments).toHaveBeenCalledWith([
+      expect.objectContaining({ messageId: "msg-1", messageCreatedAt }),
+    ])
+  })
+
+  test("a recording that was not written releases the stamp and rethrows, without enriching or emitting", async () => {
+    mocks.bulkCreateAttachments.mockResolvedValue([])
+
+    await expect(
+      handleWhatsappCallRecordingReady({
+        callId: "call-1",
+        workspaceId: "ws-1",
+        recordingPath: "space/ws-1/calls/call-1.ogg",
+      }),
+    ).rejects.toThrow("attachment-not-written")
+
+    expect(mocks.releaseRecordingStamp).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "call-1" }),
+    )
+    expect(mocks.mergeContentAttributesBySourceId).not.toHaveBeenCalled()
+    expect(mocks.emitCallRecorded).not.toHaveBeenCalled()
   })
 
   test("a failure after the stamp releases it and rethrows, instead of marking the call recorded with nothing attached", async () => {

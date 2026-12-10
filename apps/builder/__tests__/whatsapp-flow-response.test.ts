@@ -457,14 +457,13 @@ describe("getWhatsappFlowResponseView", () => {
     )
   })
 
-  test("404s a message of another conversation", async () => {
-    findByIdWithUrls.mockResolvedValue({
-      ...flowMessage(flowResponseAttributes),
-      conversationId: "conv-other",
-    })
+  test("looks the message up inside the conversation of the path", async () => {
+    findByIdWithUrls.mockResolvedValue(flowMessage(flowResponseAttributes))
 
-    await expect(getWhatsappFlowResponseView(props)).rejects.toThrow(
-      "Message not found",
+    await getWhatsappFlowResponseView(props)
+
+    expect(findByIdWithUrls).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: props.conversationId }),
     )
   })
 

@@ -15,6 +15,8 @@ const PAGE = "page-1"
 // 2025-08-20T13:00:00.000Z plus 750ms: must floor to the whole second.
 const TS_MS = 1_755_694_800_750
 const TS_FLOORED = new Date(1_755_694_800_000)
+// The same instant as Unix seconds (some Meta deliveries send these).
+const TS_SECONDS = 1_755_694_800
 const NOW = new Date("2026-01-01T00:00:00.900Z")
 
 const passItem = (payload: Record<string, unknown> = {}): unknown => ({
@@ -31,6 +33,13 @@ describe("messengerTimestampToOccurredAt", () => {
 
   it("floors a numeric string too", () => {
     expect(messengerTimestampToOccurredAt(String(TS_MS), NOW)).toEqual(
+      TS_FLOORED,
+    )
+  })
+
+  it("reads Unix seconds as the same instant, never as 1970", () => {
+    expect(messengerTimestampToOccurredAt(TS_SECONDS, NOW)).toEqual(TS_FLOORED)
+    expect(messengerTimestampToOccurredAt(String(TS_SECONDS), NOW)).toEqual(
       TS_FLOORED,
     )
   })
@@ -317,5 +326,56 @@ describe("parseStandbyDelivery", () => {
 
   it("returns null for a malformed item", () => {
     expect(parseStandbyDelivery({ message: { mid: "m" } })).toBeNull()
+  })
+})
+
+describe("every routing parser reads seconds and milliseconds as one instant", () => {
+  const withTimestamp = (item: object, timestamp: number): object => ({
+    ...item,
+    timestamp,
+  })
+  const parsers: [string, object, (item: object) => Date | undefined][] = [
+    [
+      "pass_thread_control",
+      { sender: { id: PSID }, pass_thread_control: { new_owner_app_id: "1" } },
+      (item) => parseHandoverEvent(item, NOW)?.occurredAt,
+    ],
+    [
+      "take_thread_control",
+      { sender: { id: PSID }, take_thread_control: { new_owner_app_id: "1" } },
+      (item) => parseHandoverEvent(item, NOW)?.occurredAt,
+    ],
+    [
+      "AI hand-back notice",
+      { sender: { id: PSID }, message: { admin_text: "Handed back from AI" } },
+      (item) => parseHandoverEvent(item, NOW)?.occurredAt,
+    ],
+    [
+      "request_thread_control",
+      {
+        sender: { id: PSID },
+        request_thread_control: { requested_owner_app_id: 7 },
+      },
+      (item) => parseRequestEvent(item, NOW)?.occurredAt,
+    ],
+    [
+      "app_roles",
+      { recipient: { id: PAGE }, app_roles: { "1": ["primary_receiver"] } },
+      (item) => parseAppRolesEvent(item, NOW)?.occurredAt,
+    ],
+    [
+      "standby",
+      {
+        sender: { id: PSID },
+        recipient: { id: PAGE },
+        message: { mid: "m1", text: "hi" },
+      },
+      (item) => parseStandbyDelivery(item, NOW)?.occurredAt,
+    ],
+  ]
+
+  it.each(parsers)("%s", (_name, base, parse) => {
+    expect(parse(withTimestamp(base, TS_MS))).toEqual(TS_FLOORED)
+    expect(parse(withTimestamp(base, TS_SECONDS))).toEqual(TS_FLOORED)
   })
 })

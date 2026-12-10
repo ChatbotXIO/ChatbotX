@@ -385,7 +385,6 @@ async function findAnsweredMessage(
           triggerMessageCreatedAt,
           TRIGGER_MESSAGE_LOOKBACK_MS,
         ) ?? new Date(0),
-      requireCompleteResults: true,
     })
     if (triggerMessage) {
       return triggerMessage

@@ -22,6 +22,7 @@ import {
   voiceSendNotSupported,
 } from "@/lib/orpc/orpc-error-helper"
 import { publicContactIdentifier } from "@/lib/public-api/contact-identifier"
+import { PUBLIC_LIST_MAX_PER_PAGE } from "@/lib/public-api/list"
 import {
   assertMemberMayStartFlow,
   contactIdFor,
@@ -135,6 +136,9 @@ export const contactsMessagesPublicRouter = {
         identifier: publicContactIdentifier,
         perPage: z.coerce
           .number()
+          .int()
+          .min(1)
+          .max(PUBLIC_LIST_MAX_PER_PAGE)
           .optional()
           .default(20)
           .describe("Number of messages per page."),

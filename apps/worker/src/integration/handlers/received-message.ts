@@ -32,10 +32,7 @@ import {
   workspaceService,
 } from "@chatbotx.io/business"
 import { isAdsEligibleChannel } from "@chatbotx.io/business/ads-conversion/channel-fields"
-import {
-  getContactInboxSinceTime,
-  resolveLastUserInputTracking,
-} from "@chatbotx.io/business/contact-inbox"
+import { resolveLastUserInputTracking } from "@chatbotx.io/business/contact-inbox"
 import {
   finalizeContactProfile,
   normalizeLanguage,
@@ -1556,7 +1553,7 @@ const emitMessageReceived = ({
 const recordInboundReplyOccurrence = async (props: {
   inbox: InboxModel
   contactInbox: ContactInboxModel
-  message: Pick<SavedMessage, "id" | "createdAt" | "type">
+  message: Pick<SavedMessage, "id" | "createdAt" | "type" | "conversationId">
 }): Promise<void> => {
   const { inbox, contactInbox, message } = props
   if (!isAdsEligibleChannel(contactInbox.channel)) {
@@ -1577,7 +1574,7 @@ const recordInboundReplyOccurrence = async (props: {
         workspaceId: inbox.workspaceId,
         contactInboxId: contactInbox.id,
         before: message,
-        since: getContactInboxSinceTime(contactInbox),
+        conversationId: message.conversationId,
       })),
   })
 }

@@ -22,6 +22,7 @@ import { normalizeError } from "universal-error-normalizer"
 import { logger } from "../../lib/logger"
 import {
   enrichCallActivityMessage,
+  findCallActivityMessage,
   waitUntilReady,
 } from "./shared/whatsapp-call-finalize"
 
@@ -83,27 +84,44 @@ export const attachRecordingAndNotify = async (props: {
       throw new Error(`whatsapp-call-recording-finalize-not-ready: ${call.id}`)
     }
 
+    // The message's own (id, createdAt) is the attachment's parent key. The call
+    // row's endedAt can differ from it when two terminal paths raced, so read the
+    // message itself.
+    const activityMessage = await findCallActivityMessage(call)
+    if (!activityMessage) {
+      throw new Error(`whatsapp-call-recording-message-not-found: ${call.id}`)
+    }
+
     const repository = await createMessageRepository()
     const alreadyAttached = await repository.hasAttachmentOfType({
       workspaceId: call.workspaceId,
-      messageId: finalized.messageId,
-      messageCreatedAt: finalized.endedAt,
+      conversationId: activityMessage.conversationId,
+      id: activityMessage.id,
+      createdAt: activityMessage.createdAt,
       fileType: "audio",
     })
     if (!alreadyAttached) {
-      await repository.bulkCreateAttachments([
+      const inserted = await repository.bulkCreateAttachments([
         {
           id: createId(),
           workspaceId: call.workspaceId,
-          conversationId: call.conversationId,
+          conversationId: activityMessage.conversationId,
           fileType: "audio",
           mimeType: mimeType ?? DEFAULT_RECORDING_MIME_TYPE,
-          messageId: finalized.messageId,
-          messageCreatedAt: finalized.endedAt,
+          messageId: activityMessage.id,
+          messageCreatedAt: activityMessage.createdAt,
           originPath: recordingPath,
           size: sizeBytes,
         },
       ])
+      if (inserted.length === 0) {
+        // The parent message was not found on any shard, so nothing was written.
+        // Retry (the catch below releases the stamp) rather than announce a
+        // recording the message does not have.
+        throw new Error(
+          `whatsapp-call-recording-attachment-not-written: ${call.id}`,
+        )
+      }
     }
 
     await enrichCallActivityMessage({

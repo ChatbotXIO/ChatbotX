@@ -377,9 +377,8 @@ describe("channelPostCommentsService.list", () => {
       data: [comment()],
       nextCursor: {
         createdAt: new Date("2026-11-22T10:00:00.123Z"),
-        createdAtText: "2026-11-22 10:00:00.123456+00",
-        id: "m1",
-        shardId: "shard-a",
+        createdAtText: "2026-11-22T10:00:00.123456Z",
+        id: "101",
       },
     })
 
@@ -388,9 +387,8 @@ describe("channelPostCommentsService.list", () => {
       postId: "p1",
     })
     expect(page.nextCursor).toEqual({
-      createdAt: "2026-11-22 10:00:00.123456+00",
-      id: "m1",
-      shardId: "shard-a",
+      createdAt: "2026-11-22T10:00:00.123456Z",
+      id: "101",
     })
 
     await channelPostCommentsService.list({
@@ -398,13 +396,42 @@ describe("channelPostCommentsService.list", () => {
       cursor: page.nextCursor,
       postId: "p1",
     })
-    expect(mocks.listComments.mock.calls[1][0].pagination.cursor).toMatchObject(
-      {
-        createdAtText: "2026-11-22 10:00:00.123456+00",
-        id: "m1",
+    expect(mocks.listComments.mock.calls[1][0].pagination.cursor).toEqual({
+      createdAt: new Date("2026-11-22T10:00:00.123Z"),
+      createdAtText: "2026-11-22T10:00:00.123456Z",
+      id: "101",
+    })
+  })
+
+  test("a cursor issued with a shard id is still read, the shard id ignored", async () => {
+    await channelPostCommentsService.list({
+      ...base,
+      cursor: {
+        createdAt: "2026-11-22 10:00:00.123456+00",
+        id: "101",
         shardId: "shard-a",
       },
-    )
+      postId: "p1",
+    })
+
+    expect(
+      mocks.listComments.mock.calls[0][0].pagination.cursor,
+    ).not.toHaveProperty("shardId")
+  })
+
+  test.each([
+    ["not a timestamp", { createdAt: "yesterday", id: "101" }],
+    ["an impossible date", { createdAt: "2026-13-45T10:00:00Z", id: "101" }],
+    [
+      "an id that is not a number",
+      { createdAt: "2026-11-22T10:00:00Z", id: "m1" },
+    ],
+    ["an empty id", { createdAt: "2026-11-22T10:00:00Z", id: "" }],
+  ])("a malformed cursor (%s) is rejected, never read as a failing database", async (_name, cursor) => {
+    await expect(
+      channelPostCommentsService.list({ ...base, cursor, postId: "p1" }),
+    ).rejects.toMatchObject({ code: "validation" })
+    expect(mocks.listComments).not.toHaveBeenCalled()
   })
 
   test("a comment whose contact was deleted still lists, without an author", async () => {

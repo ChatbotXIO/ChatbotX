@@ -44,7 +44,8 @@ import { logger } from "../logger"
 // collision. Keying the disambiguator on contactInboxId too keeps ids
 // idempotent per (contactInboxId, sourceId, createdAt) AND unique across
 // ContactInboxes. Two distinct messages only clash on a rare 14-bit hash
-// collision, resolved by the per-import probe below and the bulkCreate PK retry.
+// collision, resolved by the per-import probe below and `convergePkCollisions`
+// (which re-mints the colliding rows when `bulkCreate` raises a PK violation).
 
 const COEXIST_EPOCH_MS = new Date("2004-02-01").getTime()
 const COEXIST_TS_BITS = 53n
@@ -712,7 +713,7 @@ export const bulkImportMessages = async (props: {
   // A PK `(id, createdAt)` collision (a rare 14-bit id-hash clash with a row
   // already in the DB) is NOT caught by bulkCreate's arbiter onConflictDoNothing
   // on (contactInboxId, sourceId, createdAt), so it surfaces as 23505. It is
-  // resolved by `remintingBulkInsert`, which re-mints ONLY the colliding rows
+  // resolved by `convergePkCollisions`, which re-mints ONLY the colliding rows
   // until they find a free slot; genuine duplicates are still swallowed by the
   // arbiter.
   //
@@ -742,7 +743,7 @@ export const bulkImportMessages = async (props: {
         throw err
       }
       // A PK collision is an anticipated, self-healing condition. Converge by
-      // re-minting only the colliding rows (see remintingBulkInsert) instead of
+      // re-minting only the colliding rows (see convergePkCollisions) instead of
       // reshuffling the whole batch — the latter just traded one collision for
       // another and never converged.
       logger.warn(
