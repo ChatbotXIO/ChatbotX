@@ -86,6 +86,13 @@ describe("instagramLoginTypeFromAuthorizeUrl", () => {
   })
 
   test.each([
+    "https://business.facebook.com/v22.0/dialog/oauth?client_id=meta-app",
+    "https://www.facebook.com/dialog/oauth?client_id=meta-app",
+  ])("%s is Unified Login", (url) => {
+    expect(instagramLoginTypeFromAuthorizeUrl(url)).toBe("unified")
+  })
+
+  test.each([
     "https://evil.example.test/dialog/oauth",
     "not a url",
   ])("%s is neither", (url) => {

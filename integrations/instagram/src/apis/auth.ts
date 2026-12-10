@@ -47,6 +47,7 @@ export {
  */
 export function generateAuthUrl({
   clientId,
+  version,
   redirectUrl,
   stateParams,
   unifiedLoginConfigId,
@@ -66,6 +67,7 @@ export function generateAuthUrl({
       configId: unifiedLoginConfigId,
       redirectUrl,
       state,
+      version,
     })
   }
   const params = new URLSearchParams({
@@ -79,16 +81,29 @@ export function generateAuthUrl({
   return `${INSTAGRAM_OAUTH_AUTHORIZE_URL}?${params.toString()}`
 }
 
+/**
+ * Meta Unified Login, opened on business.facebook.com with Instagram as the
+ * default login, so a client logs in with the Instagram account itself rather
+ * than whichever Facebook account the browser already holds (that account
+ * often has no role on the portfolio owning the Instagram account, and the
+ * asset picker then lists none). Logging in with Instagram also lets Meta
+ * create a business portfolio for an account that has none.
+ * UNVERIFIED: `default_business_login_option` is not in Meta's docs; it is
+ * what other Unified Login integrations send. Without it the dialog still
+ * works, it just defaults to Facebook.
+ */
 export function generateUnifiedAuthUrl({
   clientId,
   configId,
   redirectUrl,
   state,
+  version = DEFAULT_API_VERSION,
 }: {
   clientId: string
   configId: string
   redirectUrl: string
   state: string
+  version?: string
 }): string {
   const params = new URLSearchParams({
     client_id: clientId,
@@ -96,9 +111,11 @@ export function generateUnifiedAuthUrl({
     redirect_uri: redirectUrl,
     response_type: "code",
     override_default_response_type: "true",
+    auth_type: "rerequest",
+    default_business_login_option: "IG",
     state,
   })
-  return `https://www.facebook.com/dialog/oauth?${params.toString()}`
+  return `https://business.facebook.com/${version}/dialog/oauth?${params.toString()}`
 }
 
 export function exchangeUnifiedCodeForToken(

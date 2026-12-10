@@ -4,7 +4,7 @@
  * - `direct`: Instagram Login, the Instagram app (instagram.com/oauth,
  *   graph.instagram.com).
  * - `unified`: Meta Unified Login, the Meta app and its configuration
- *   (facebook.com/dialog/oauth, graph.facebook.com).
+ *   (business.facebook.com/<version>/dialog/oauth, graph.facebook.com).
  *
  * A credential with a Unified Login configuration holds the Meta app in
  * `clientId`/`clientSecret`; it still offers `direct` when it keeps the
@@ -71,7 +71,11 @@ export const instagramCredentialForLogin = <
   }
 }
 
-const UNIFIED_AUTHORIZE_HOSTS = new Set(["www.facebook.com", "facebook.com"])
+const UNIFIED_AUTHORIZE_HOSTS = new Set([
+  "business.facebook.com",
+  "www.facebook.com",
+  "facebook.com",
+])
 const DIRECT_AUTHORIZE_HOSTS = new Set(["www.instagram.com", "instagram.com"])
 
 /**

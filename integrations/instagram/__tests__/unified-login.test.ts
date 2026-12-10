@@ -38,17 +38,20 @@ describe("Instagram Unified Login", () => {
         redirectUrl:
           "https://chatbotx.herochamber.com/integrations/instagram/callback",
         state: "opaque-state",
+        version: "v23.0",
       }),
     )
 
     expect(`${url.origin}${url.pathname}`).toBe(
-      "https://www.facebook.com/dialog/oauth",
+      "https://business.facebook.com/v23.0/dialog/oauth",
     )
     expect(Object.fromEntries(url.searchParams)).toMatchObject({
       client_id: "1466909638750744",
       config_id: "2231093364150040",
       response_type: "code",
       override_default_response_type: "true",
+      auth_type: "rerequest",
+      default_business_login_option: "IG",
       state: "opaque-state",
     })
     expect(url.searchParams.has("scope")).toBe(false)
@@ -65,8 +68,9 @@ describe("Instagram Unified Login", () => {
       }),
     )
     expect(`${unified.origin}${unified.pathname}`).toBe(
-      "https://www.facebook.com/dialog/oauth",
+      "https://business.facebook.com/v22.0/dialog/oauth",
     )
+    expect(unified.searchParams.get("default_business_login_option")).toBe("IG")
     expect(unified.searchParams.get("config_id")).toBe("config-1")
     expect(
       JSON.parse(
