@@ -197,6 +197,11 @@ export function LicensePanel({ overview }: { overview: LicenseOverview }) {
               ? `${new Date(lastRefresh.at).toLocaleString()} (${lastRefresh.outcome})`
               : t("platformAdmin.license.never")}
           </div>
+          {lastRefresh?.outcome === "failed:superseded" && (
+            <div className="text-destructive">
+              {t("platformAdmin.license.superseded")}
+            </div>
+          )}
           <div className="break-all">
             {t("platformAdmin.license.installationId")}: {installationId ?? "—"}
           </div>
