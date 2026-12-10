@@ -12,7 +12,7 @@ import {
   getKey,
   getRefKey,
   getTakenKey,
-  QUEUE_KEY_MIN_TTL_SECONDS,
+  TAKEN_RECORD_TTL_SECONDS,
 } from "./constants"
 import { dispatchAutomatedResponseReply } from "./dispatch-reply"
 import { isKeywordMediaFileType } from "./keyword-match"
@@ -53,15 +53,19 @@ export const processPendingMessages = async (props: {
     return await triggerNotQueued(keyProps, props.triggerMessageId)
   }
 
-  // Recorded before the entries are removed, so a removed entry always has
-  // its owner on record.
-  await distributedStore.merge(
-    getTakenKey(keyProps),
-    Object.fromEntries(
-      entries.orderedIds.map((id) => [id, props.triggerMessageId]),
-    ),
-    QUEUE_KEY_MIN_TTL_SECONDS,
+  // The other messages of the batch may still have a job of their own: record
+  // who answers them, before their entries are removed. A one-message batch
+  // (the common case) writes nothing.
+  const otherIds = entries.orderedIds.filter(
+    (id) => id !== props.triggerMessageId,
   )
+  if (otherIds.length > 0) {
+    await distributedStore.merge(
+      getTakenKey(keyProps),
+      Object.fromEntries(otherIds.map((id) => [id, props.triggerMessageId])),
+      TAKEN_RECORD_TTL_SECONDS,
+    )
+  }
   const result = await processQueuedEntries(props, entries)
   // Remove exactly the entries read. A message queued meanwhile stays for the
   // job BullMQ runs right after this one (`keepLastIfActive`).
@@ -74,11 +78,11 @@ export const processPendingMessages = async (props: {
 }
 
 /**
- * The trigger is gone from the queue. Only a record naming another job proves
- * that job answered it. Without one (removed by a worker of the previous
- * release, or expired after a long backlog), or when this job took it on an
- * earlier attempt, the job goes on as before. Later entries are left to their
- * own jobs.
+ * The trigger is gone from the queue. Only a record proves another job read it
+ * with its batch and answered it. Without one (this job's own earlier attempt
+ * took it, a worker of the previous release cleared the list, or the entry
+ * expired after a long backlog) the job goes on as before. Later entries are
+ * left to their own jobs.
  */
 const triggerNotQueued = async (
   keyProps: QueueKeyProps,
@@ -89,7 +93,7 @@ const triggerNotQueued = async (
       getTakenKey(keyProps),
     )
   )?.[triggerMessageId]
-  if (takenBy && takenBy !== triggerMessageId) {
+  if (takenBy) {
     return { status: "takenByAnotherJob" }
   }
   logger.debug(

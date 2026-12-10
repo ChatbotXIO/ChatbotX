@@ -170,16 +170,7 @@ describe("processPendingMessages", () => {
       expect(lists.get(legacyKey)).toEqual(["102"])
     })
 
-    test("goes on when this job took it on an earlier attempt (a retry)", async () => {
-      taken.set(takenKey, { "100": "100" })
-      seedQueue([])
-
-      await expect(runFor("100")).resolves.toEqual({
-        status: "noEligibleMessage",
-      })
-    })
-
-    test("goes on without a record (removed by an older worker, or expired)", async () => {
+    test("goes on without a record (its own earlier attempt took it, an older worker cleared it, or it expired)", async () => {
       seedQueue([])
 
       await expect(runFor("100")).resolves.toEqual({
@@ -189,13 +180,25 @@ describe("processPendingMessages", () => {
     })
   })
 
-  test("records every message it reads as taken by its trigger before removing them", async () => {
+  test("a one-message batch writes no record", async () => {
+    mockDispatchReply.mockResolvedValue(true)
+
+    await processPendingMessages({
+      contactInbox: contactInbox as never,
+      conversation: conversation as never,
+      triggerMessageId: "101",
+    })
+
+    expect(taken.size).toBe(0)
+  })
+
+  test("records the other messages of the batch, not the trigger, before removing them", async () => {
     seedQueue(["101"], [{ id: "201", createdAt: T }])
     mockFindManyByIds.mockResolvedValue([row("101")])
     mockFindManyByRefs.mockResolvedValue([row("201")])
     mockQueueRemove.mockImplementationOnce(() => {
       // Already on record when the first entry is removed.
-      expect(taken.get(takenKey)).toEqual({ "101": "201", "201": "201" })
+      expect(taken.get(takenKey)).toEqual({ "101": "201" })
       return Promise.resolve()
     })
     mockDispatchReply.mockResolvedValue(true)

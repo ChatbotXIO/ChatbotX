@@ -595,16 +595,16 @@ time, so two jobs never take the same entry (the same option the inbox resync an
 welcome-flow sync use). Writers
 push the entry BEFORE adding its job, so a job that runs at once finds it.
 
-Before removing what it read, a job records each message as taken by its trigger
-(`<old key>:taken`, a hash: message id → trigger id). A job whose trigger is no longer queued
-stops before the next steps (router, AI agent, default reply) only when that record names
-another job: that job read the trigger with its batch and answered it. With no record (a worker
-of the previous release cleared the list, or the entry expired after a long backlog), or a
-record naming itself (a retry after its own first attempt took it), the job goes on as before.
-It leaves later entries to their own jobs.
+Before removing what it read, a job records the OTHER messages of its batch as taken by its
+trigger (`<old key>:taken`, a hash: message id → trigger id, kept 30 minutes; a one-message batch
+writes nothing). A job whose trigger is no longer queued stops before the next steps (router, AI
+agent, default reply) only when its trigger is on record: another job read it with its batch and
+answered it. With no record (its own earlier attempt took it, a worker of the previous release
+cleared the list, or the record expired) the job goes on as before. It leaves later entries to
+their own jobs.
 
 The lists expire after `max(5 × delay, 10800)` seconds, refreshed on every push (the delay is
-at most 180 s); the taken record after 10800 s. An entry is lost only if workers stay down or
+at most 180 s). An entry is lost only if workers stay down or
 backlogged for that long;
 its job then still runs the AI / default reply for its trigger message, without the keyword
 check.

@@ -22,9 +22,9 @@ export const getRefKey = (props: {
 }): string => `${getKey(props)}:v2`
 
 /**
- * Which job read each queued message: message id → the trigger message id of
- * the job that took it. A job whose trigger is gone from the queue stops only
- * when this names ANOTHER job (see `processPendingMessages`).
+ * Messages a job read with its batch besides its own trigger: message id → the
+ * trigger message id of that job. A job whose trigger is gone from the queue
+ * stops only when it is on record here (see `processPendingMessages`).
  */
 export const getTakenKey = (props: {
   conversationId: string
@@ -37,6 +37,13 @@ export const getTakenKey = (props: {
  * entries with the default timing.
  */
 export const QUEUE_KEY_MIN_TTL_SECONDS = 3 * 60 * 60
+
+/**
+ * Long enough for the follow-up job of a recorded message to run (it starts
+ * right after the job that took it, plus its delay of at most 180 s). Once
+ * expired, that job goes on as before: never an unanswered message.
+ */
+export const TAKEN_RECORD_TTL_SECONDS = 30 * 60
 
 export const getFlowActionKey = (props: {
   conversationId: FlowActionKeyEntity
