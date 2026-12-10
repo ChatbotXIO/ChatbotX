@@ -23,7 +23,7 @@ import type { LockedShardClient } from "../conversation-floor/database"
  * is a close estimate and a later redelivery of that event is NOT deduped by
  * `sourceId` (it adds one more row).
  */
-const REPAIR_BEFORE = "1971-01-01T00:00:00Z"
+export const REPAIR_BEFORE = "1971-01-01T00:00:00Z"
 const SOURCE_ID_PATTERN = /^(thread-control(?:-context)?):(\d+):([^:]+):(\d+)$/
 const MAX_FUTURE_MS = 24 * 60 * 60 * 1000
 const SECONDS_WINDOW = 1000
@@ -49,18 +49,22 @@ export interface RepairMessagesResult {
   skippedUnexpectedShape: number
 }
 
-interface CandidateRow {
+export interface CandidateRow {
   contactInboxId: string
+  contentAttributes: string | null
+  contentType: string
   conversationId: string
   createdAt: string
   epochMs: string
   id: string
+  senderId: string | null
   sourceId: string
+  text: string | null
   wholeMs: boolean
   workspaceId: string
 }
 
-interface Plan {
+export interface Plan {
   clamped: boolean
   matchFrom: string
   matchPrefix: string
@@ -70,7 +74,7 @@ interface Plan {
   row: CandidateRow
 }
 
-const planOf = (row: CandidateRow): Plan | null => {
+export const planOf = (row: CandidateRow): Plan | null => {
   const match = SOURCE_ID_PATTERN.exec(row.sourceId)
   if (
     !(match && row.wholeMs) ||
@@ -129,7 +133,7 @@ export const readAffectedContactInboxIds = async (
   return result.rows.map((row) => row.id)
 }
 
-const readCandidates = async (
+export const readCandidates = async (
   client: LockedShardClient,
   after: { createdAt: string; id: string } | null,
   limit: number,
@@ -142,7 +146,11 @@ const readCandidates = async (
            m."workspaceId"::text AS "workspaceId",
            m."conversationId"::text AS "conversationId",
            m."contactInboxId"::text AS "contactInboxId",
-           m."sourceId" AS "sourceId"
+           m."sourceId" AS "sourceId",
+           m."text" AS "text",
+           m."contentType"::text AS "contentType",
+           m."senderId"::text AS "senderId",
+           m."contentAttributes"::text AS "contentAttributes"
     FROM "Message" m
     WHERE ${candidateWhere}
       ${
@@ -196,7 +204,7 @@ const findMatches = async (
 }
 
 /** Pins one 1970 row: the segmentby columns, the id, its time and a constant upper bound. */
-const oldRowWhere = (
+export const oldRowWhere = (
   plan: Plan,
 ) => sql`m."workspaceId" = ${plan.row.workspaceId}::bigint
   AND m."conversationId" = ${plan.row.conversationId}::bigint
