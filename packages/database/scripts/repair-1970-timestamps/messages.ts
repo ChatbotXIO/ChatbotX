@@ -156,41 +156,53 @@ const readCandidates = async (
   return result.rows
 }
 
-const unnestRows = (plans: Plan[]) => sql`
-  unnest(
-    ${sql.param(plans.map((plan) => plan.row.id))}::bigint[],
-    ${sql.param(plans.map((plan) => plan.row.createdAt))}::timestamptz[],
-    ${sql.param(plans.map((plan) => plan.newCreatedAt))}::timestamptz[],
-    ${sql.param(plans.map((plan) => plan.newSourceId))}::text[],
-    ${sql.param(plans.map((plan) => plan.row.contactInboxId))}::bigint[],
-    ${sql.param(plans.map((plan) => plan.matchPrefix))}::text[],
-    ${sql.param(plans.map((plan) => plan.matchFrom))}::timestamptz[],
-    ${sql.param(plans.map((plan) => plan.matchTo))}::timestamptz[]
-  ) AS v(id, old_at, new_at, new_source, contact_inbox_id, match_prefix, match_from, match_to)`
-
 /**
- * The ids of the rows that have another row of the same contact inbox, prefix
- * and event type in the window of possible seconds. Same type close in time is
- * not proof of the same event (two real handovers minutes apart), so such a row
- * is never deleted or copied.
+ * Whether the row has another row of the same contact inbox, prefix and event
+ * type in the window of possible seconds. Same type close in time is not proof
+ * of the same event (two real handovers minutes apart), so such a row is never
+ * deleted or copied. One small query per candidate with scalar parameters, so
+ * TimescaleDB excludes chunks at plan time and filters compressed segments by
+ * the segmentby columns (`workspaceId`, `conversationId`); the corrected event
+ * lands in the same conversation as the 1970 row.
  */
+const hasMatch = async (
+  client: LockedShardClient,
+  plan: Plan,
+): Promise<boolean> => {
+  const result = await client.execute<{ found: number }>(sql`
+    SELECT 1 AS found FROM "Message" t
+    WHERE t."workspaceId" = ${plan.row.workspaceId}::bigint
+      AND t."conversationId" = ${plan.row.conversationId}::bigint
+      AND t."createdAt" >= ${plan.matchFrom}::timestamptz
+      AND t."createdAt" <= ${plan.matchTo}::timestamptz
+      AND starts_with(t."sourceId", ${plan.matchPrefix}::text)
+      AND t."contactInboxId" = ${plan.row.contactInboxId}::bigint
+    LIMIT 1
+  `)
+  return result.rows.length > 0
+}
+
 const findMatches = async (
   client: LockedShardClient,
   plans: Plan[],
 ): Promise<Set<string>> => {
-  if (plans.length === 0) {
-    return new Set()
+  const matched = new Set<string>()
+  for (const plan of plans) {
+    if (await hasMatch(client, plan)) {
+      matched.add(plan.row.id)
+    }
   }
-  const result = await client.execute<{ id: string }>(sql`
-    SELECT v.id::text AS id
-    FROM ${unnestRows(plans)}
-    WHERE EXISTS (SELECT 1 FROM "Message" t
-      WHERE t."contactInboxId" = v.contact_inbox_id
-        AND t."createdAt" >= v.match_from AND t."createdAt" <= v.match_to
-        AND starts_with(t."sourceId", v.match_prefix))
-  `)
-  return new Set(result.rows.map((row) => row.id))
+  return matched
 }
+
+/** Pins one 1970 row: the segmentby columns, the id, its time and a constant upper bound. */
+const oldRowWhere = (
+  plan: Plan,
+) => sql`m."workspaceId" = ${plan.row.workspaceId}::bigint
+  AND m."conversationId" = ${plan.row.conversationId}::bigint
+  AND m.id = ${plan.row.id}::bigint
+  AND m."createdAt" = ${plan.row.createdAt}::timestamptz
+  AND m."createdAt" < ${REPAIR_BEFORE}::timestamptz`
 
 /** Every column that can be copied: not dropped, not generated (read from the catalog). */
 const readCopyColumns = async (
@@ -220,18 +232,20 @@ const moveBatch = async (
   await client.transaction(async (tx) => {
     await setLocalStatementTimeout(tx, BATCH_STATEMENT_TIMEOUT)
     await setLocalLockTimeout(tx, BATCH_LOCK_TIMEOUT)
-    {
-      const target = sql.join(
-        columns.map((column) => sql.identifier(column)),
-        sql`, `,
-      )
+    const target = sql.join(
+      columns.map((column) => sql.identifier(column)),
+      sql`, `,
+    )
+    for (const plan of plans) {
+      // The workspace, conversation, id and a constant upper bound on the old
+      // time keep each statement on the one 1970 chunk and one segment.
       const source = sql.join(
         columns.map((column) => {
           if (column === "createdAt") {
-            return sql`v.new_at`
+            return sql`${plan.newCreatedAt}::timestamptz`
           }
           if (column === "sourceId") {
-            return sql`v.new_source`
+            return sql`${plan.newSourceId}::text`
           }
           return sql`m.${sql.identifier(column)}`
         }),
@@ -240,25 +254,22 @@ const moveBatch = async (
       const inserted = await tx.execute<Record<string, unknown>>(sql`
         INSERT INTO "Message" (${target})
         SELECT ${source}
-        FROM ${unnestRows(plans)}
-        JOIN "Message" m ON m.id = v.id AND m."createdAt" = v.old_at
-        ON CONFLICT DO NOTHING
+        FROM "Message" m
+        WHERE ${oldRowWhere(plan)}
       `)
-      if (inserted.rowCount !== plans.length) {
+      if (inserted.rowCount !== 1) {
         throw new Error(
-          `Copied ${inserted.rowCount} of ${plans.length} rows; the batch was rolled back`,
+          `Copied ${inserted.rowCount} rows of message ${plan.row.id}; the batch was rolled back`,
         )
       }
-    }
-    const removed = await tx.execute<Record<string, unknown>>(sql`
-      DELETE FROM "Message" m
-      USING ${unnestRows(plans)}
-      WHERE m.id = v.id AND m."createdAt" = v.old_at
-    `)
-    if (removed.rowCount !== plans.length) {
-      throw new Error(
-        `Deleted ${removed.rowCount} of ${plans.length} rows; the batch was rolled back`,
-      )
+      const removed = await tx.execute<Record<string, unknown>>(sql`
+        DELETE FROM "Message" m WHERE ${oldRowWhere(plan)}
+      `)
+      if (removed.rowCount !== 1) {
+        throw new Error(
+          `Deleted ${removed.rowCount} rows of message ${plan.row.id}; the batch was rolled back`,
+        )
+      }
     }
   })
 }
