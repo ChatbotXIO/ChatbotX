@@ -8,6 +8,7 @@ import {
   postCommentRepository,
   publishDestinationStateRepository,
 } from "@chatbotx.io/database/repositories"
+import { isBigintId } from "@chatbotx.io/database/utils"
 import {
   RealtimeEventType,
   routeForConversation,
@@ -17,6 +18,7 @@ import {
   POST_CHANNEL_CAPABILITIES,
 } from "@chatbotx.io/utils/channel"
 import { redactPhoneNumbers } from "@chatbotx.io/utils/has-phone-number"
+import { isValidPostgresTimestampWithOffset } from "@chatbotx.io/utils/postgres-timestamp"
 import { ChatJobAction, chatQueue } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import { contactInboxService } from "../contact-inbox/service"
@@ -46,8 +48,8 @@ export const COMMENT_ACTION_UNSUPPORTED_CODE = "commentActionUnsupported"
 
 /**
  * Where a comment page stopped. `createdAt` is the exact PostgreSQL instant
- * (microseconds, with offset) of the last comment returned; `shardId` names
- * the message shard the next page resumes in.
+ * (microseconds, with offset) of the last comment returned. `shardId` is kept
+ * so a cursor issued earlier is still accepted; it is ignored.
  */
 export type PostCommentCursor = {
   createdAt: string
@@ -207,12 +209,30 @@ type PostRef = {
 const postKey = (post: { externalPostId: string; inboxId: string }): string =>
   `${post.externalPostId}:${post.inboxId}`
 
-const toDatabaseCursor = (cursor: PostCommentCursor) => ({
-  createdAt: new Date(cursor.createdAt),
-  createdAtText: cursor.createdAt,
-  id: cursor.id,
-  shardId: cursor.shardId,
-})
+/**
+ * The cursor is the caller's input and the keyset casts it to `timestamptz`:
+ * a malformed one is rejected here, never read as a failing database (which
+ * would come back as an empty partial page). `shardId` of an older cursor is
+ * ignored: every database is read after the same cursor.
+ */
+const toDatabaseCursor = (cursor: PostCommentCursor) => {
+  if (
+    !(
+      isValidPostgresTimestampWithOffset(cursor.createdAt) &&
+      // `T` plus a short offset (`…T10:00:00+07`) passes the pattern but
+      // `new Date()` cannot read it.
+      Number.isFinite(Date.parse(cursor.createdAt)) &&
+      isBigintId(cursor.id)
+    )
+  ) {
+    throw validationException("cursor", "Invalid comment cursor")
+  }
+  return {
+    createdAt: new Date(cursor.createdAt),
+    createdAtText: cursor.createdAt,
+    id: cursor.id,
+  }
+}
 
 const likedAndHidden = (
   comment: ListedComment,
@@ -474,7 +494,6 @@ class ChannelPostCommentsService extends BaseService {
             : {
                 createdAt: next.createdAtText,
                 id: next.id,
-                shardId: next.shardId,
               }
         return {
           items,

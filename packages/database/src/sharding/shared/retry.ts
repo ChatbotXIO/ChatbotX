@@ -1,3 +1,4 @@
+import { isDatabaseError } from "../../client"
 import { ShardUnreachableError } from "./errors"
 
 export interface RetryOptions {
@@ -33,8 +34,19 @@ const RETRYABLE_ERROR_CODES = new Set([
   "EAI_AGAIN",
 ])
 
+// SQLSTATEs after which Postgres guarantees the statement's transaction was
+// rolled back (deadlock victim, serialization failure), so re-running cannot
+// double-apply it. Drizzle wraps the driver error in `.cause`, so these are the
+// only codes read from there: a connection error found in `.cause` may follow a
+// commit the client never saw, and keeps its current behaviour (not retried).
+const ROLLED_BACK_PG_CODES = new Set(["40001", "40P01"])
+
 function isRetryableError(error: unknown): boolean {
   if (error instanceof ShardUnreachableError) {
+    return true
+  }
+
+  if (isDatabaseError(error) && ROLLED_BACK_PG_CODES.has(error.cause.code)) {
     return true
   }
 

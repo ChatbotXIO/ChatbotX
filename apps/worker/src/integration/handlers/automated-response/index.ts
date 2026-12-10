@@ -99,7 +99,6 @@ export async function processAutomatedResponse(
         contactInbox.lastMessageAt ?? contactInbox.createdAt,
         TRIGGER_MESSAGE_LOOKBACK_MS,
       ) ?? new Date(0),
-    requireCompleteResults: true,
   })
   if (!triggerMessage) {
     logger.warn(

@@ -945,6 +945,24 @@ class ConversationService extends BaseService {
     return result as unknown as ConversationWithRelations<W>[]
   }
 
+  /** The ids of every conversation of a contact (direct messages and comment threads). */
+  async listIdsByContactId(props: {
+    workspaceId: string
+    contactId: string
+  }): Promise<string[]> {
+    const { workspaceId, contactId } = props
+    const rows = await db
+      .select({ id: conversationModel.id })
+      .from(conversationModel)
+      .where(
+        and(
+          eq(conversationModel.workspaceId, workspaceId),
+          eq(conversationModel.contactId, contactId),
+        ),
+      )
+    return rows.map((row) => row.id)
+  }
+
   async findManyByContactIds<W extends ConversationWithConfig>(props: {
     workspaceId: string
     contactIds: string[]

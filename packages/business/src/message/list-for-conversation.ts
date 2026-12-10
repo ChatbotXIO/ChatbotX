@@ -1,14 +1,12 @@
 import {
   createMessageRepository,
-  getSafeSinceTime,
   type MessageWithAttachments,
+  type PaginatedMessages,
   type PaginationCursor,
 } from "@chatbotx.io/database/repositories"
 import { uploader } from "@chatbotx.io/filesystem"
-import { endOfHour } from "date-fns"
 import { contactInboxService } from "../contact-inbox/service"
-import { conversationService } from "../conversation/service"
-import { notFoundException } from "../errors"
+import { notFoundException, validationException } from "../errors"
 import { logger } from "../logger"
 import { resolveAttachmentFallbackUrl, resolveMediaUrl } from "../media"
 import { HTTP_URL_RE } from "../utils"
@@ -136,45 +134,32 @@ export type ListForConversationResult = {
 export async function listForConversation(
   input: ListForConversationInput,
 ): Promise<ListForConversationResult> {
-  const [conversation, repository] = await Promise.all([
-    input.conversationId
-      ? conversationService.findBy({
-          where: { id: input.conversationId, workspaceId: input.workspaceId },
-        })
-      : null,
-    createMessageRepository(),
-  ])
-
-  let contactInbox: Awaited<
-    ReturnType<typeof contactInboxService.findByUncached>
-  > | null = null
-  if (conversation) {
-    contactInbox = input.contactInboxId
-      ? await contactInboxService.findByUncached({
-          where: {
-            contactId: conversation.contactId,
-            id: input.contactInboxId,
-          },
-        })
-      : await contactInboxService.findRecentByContactId({
-          workspaceId: input.workspaceId,
-          contactId: conversation.contactId,
-        })
+  const { contactInboxId, conversationId, workspaceId } = input
+  // The first page sends no cursor: any default (such as the contact inbox's
+  // `lastMessageAt`) can be older than a message that is already stored and
+  // would hide it. The repository anchors it at the time of the request.
+  const pagination = { cursor: input.cursor, limit: input.limit }
+  const repository = await createMessageRepository()
+  let result: PaginatedMessages
+  if (conversationId) {
+    result = await repository.listByConversation({
+      contactInboxId,
+      conversationId,
+      pagination,
+      workspaceId,
+    })
+  } else if (contactInboxId) {
+    result = await repository.listByContactInbox({
+      contactInboxId,
+      pagination,
+      workspaceId,
+    })
+  } else {
+    throw validationException(
+      "conversationId",
+      "A conversation or a contact inbox is required",
+    )
   }
-
-  const result = await repository.listByConversation({
-    workspaceId: input.workspaceId,
-    contactInboxId: input.contactInboxId,
-    conversationId: input.conversationId,
-    sinceTime: getSafeSinceTime(conversation?.createdAt),
-    pagination: {
-      limit: input.limit,
-      cursor: input.cursor ?? {
-        createdAt: endOfHour(contactInbox?.lastMessageAt ?? new Date()),
-        id: "",
-      },
-    },
-  })
 
   if (result.data.length === 0) {
     return { data: [], nextCursor: null }
@@ -203,22 +188,13 @@ export async function findForContact(input: {
 }): Promise<MessageWithPresignedAttachments> {
   const { messageId, conversationId, workspaceId } = input
   const repository = await createMessageRepository()
-  const conversation = await conversationService.findBy({
-    where: { id: conversationId, workspaceId },
-  })
-  if (!conversation) {
-    throw notFoundException("Message not found")
-  }
   const message = await repository.findTriggerMessage({
     id: messageId,
     conversationId,
     workspaceId,
-    sinceTime:
-      getSafeSinceTime(conversation.createdAt) ?? conversation.createdAt,
-    requireCompleteResults: true,
   })
 
-  if (!message || message.conversationId !== conversationId) {
+  if (!message) {
     throw notFoundException("Message not found")
   }
   const channelByContactInboxId = await loadContactInboxChannels(
@@ -232,16 +208,22 @@ export async function findForContact(input: {
   })
 }
 
+/**
+ * `conversationId` filters the lookup: two messages of one workspace can share
+ * (id, createdAt) in different conversations, and LIMIT 1 would return either.
+ */
 export async function findByIdWithUrls(input: {
   workspaceId: string
   id: string
   createdAt: Date
+  conversationId?: string
 }): Promise<MessageWithPresignedAttachments> {
   const repository = await createMessageRepository()
   const message = await repository.findById({
     id: input.id,
     createdAt: input.createdAt,
     workspaceId: input.workspaceId,
+    conversationId: input.conversationId,
   })
 
   if (!message) {

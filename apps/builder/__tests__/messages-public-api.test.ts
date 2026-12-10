@@ -214,6 +214,7 @@ describe("GET /v1/conversations/{conversationId}/messages/{messageId}", () => {
       workspaceId: "ws-1",
       id: "msg-1",
       createdAt,
+      conversationId: "conv-1",
     })
     expect(result).toEqual({
       id: "msg-1",
@@ -222,12 +223,12 @@ describe("GET /v1/conversations/{conversationId}/messages/{messageId}", () => {
     })
   })
 
-  test("404s when the message belongs to a different conversation", async () => {
+  test("404s when the conversation has no such message, even if a twin exists in another conversation", async () => {
     const createdAt = new Date("2026-01-01T00:00:00Z")
-    messageService.findByIdWithUrls.mockResolvedValueOnce({
-      id: "msg-1",
-      conversationId: "conv-other",
-    })
+    // The lookup is filtered by conversationId, so the twin is never returned.
+    messageService.findByIdWithUrls.mockRejectedValueOnce(
+      new Error("Message not found"),
+    )
 
     await expect(
       procedure.handler?.({

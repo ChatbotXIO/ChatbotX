@@ -202,6 +202,9 @@ export const NO_FK_WORKSPACE_TABLES = [
   },
   { stage: "hypertable", table: "Message" },
   { stage: "hypertable", table: "Attachment" },
+  // Plain table (one row per conversation) kept by a Message trigger; drained
+  // after the hypertable above so no trigger can recreate a row mid-purge.
+  { stage: "ctid", table: "ConversationMessageFloor" },
   { stage: "retainedBilling", table: "WorkspaceMac" },
   {
     stage: "retainedBilling",

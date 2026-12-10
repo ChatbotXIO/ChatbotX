@@ -391,9 +391,12 @@ describe("messageService.createOutgoing enqueue failure", () => {
 
     expect(mockUpdateSendError).not.toHaveBeenCalled()
     expect(mockHardDeleteById).toHaveBeenCalledWith(
-      "msg-1",
-      "ws-1",
-      expect.any(Date),
+      expect.objectContaining({
+        id: "msg-1",
+        workspaceId: "ws-1",
+        conversationId: expect.any(String),
+        createdAt: expect.any(Date),
+      }),
     )
     expect(mockQueueWorkspaceRealtimeEvent).toHaveBeenCalledWith("ws-1", {
       eventType: "messageRemoved",

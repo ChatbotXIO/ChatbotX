@@ -28,6 +28,7 @@ const deleteWorkspaceRowsBatch = async (
   table:
     | HeavyWorkspaceTable
     | "CoexistSyncRun"
+    | "ConversationMessageFloor"
     | "FlowAnalyticsSession"
     | "MessageCleanup",
   workspaceId: string,

@@ -2,9 +2,19 @@ import { z } from "zod"
 import type { RichResponseContentAttributes } from "../../schema"
 import type { AttachmentModel, MessageModel } from "../../types"
 
+/** The parent message columns an attachment lookup or write needs. */
+export type AttachmentParent = Pick<
+  MessageModel,
+  "id" | "createdAt" | "workspaceId" | "conversationId"
+>
+
 /** A queued message's text plus the file types attached to it (keyword
- * rules match image/video attachments, not just text). */
-export type MessageTextWithFileTypes = Pick<MessageModel, "id" | "text"> & {
+ * rules match image/video attachments, not just text). `createdAt` is the
+ * other half of the message key, so a caller can order or match by it. */
+export type MessageTextWithFileTypes = Pick<
+  MessageModel,
+  "id" | "text" | "createdAt"
+> & {
   attachmentFileTypes: AttachmentModel["fileType"][]
 }
 
@@ -93,12 +103,14 @@ export interface MessageWithAttachments extends MessageModel {
 export interface PaginationCursor {
   createdAt: Date
   /**
-   * `createdAt` as PostgreSQL prints it (microseconds, with offset). A comment
-   * page keeps this so its keyset compares exactly: a `Date` holds milliseconds
-   * and would skip or repeat rows created within the same millisecond.
+   * `createdAt` as exact text with microseconds, cast to `timestamptz` by the
+   * keyset compare. Message and comment pages keep this: a `Date` holds
+   * milliseconds and would skip or repeat rows created within the same
+   * millisecond.
    */
   createdAtText?: string
   id: string
+  /** Accepted from older cursors and ignored: every database is read after the same cursor. */
   shardId?: string
 }
 
@@ -109,15 +121,25 @@ export interface Pagination {
 
 export interface PaginatedMessages {
   data: MessageWithAttachments[]
-  hasPartialResults?: boolean
   nextCursor: PaginationCursor | null
 }
 
-export interface ListMessagesQuery {
+/**
+ * The messages of one conversation, optionally of one of its contact inboxes.
+ * Read with the conversation's floors, so a database with no row of it is
+ * skipped and the others are read from its oldest row.
+ */
+export interface ListConversationMessagesQuery {
   contactInboxId?: string
-  conversationId?: string
+  conversationId: string
   pagination: Pagination
-  sinceTime?: Date
+  workspaceId: string
+}
+
+/** The messages of one contact inbox: every database, unbounded, merged. */
+export interface ListContactInboxMessagesQuery {
+  contactInboxId: string
+  pagination: Pagination
   workspaceId: string
 }
 
@@ -147,7 +169,6 @@ export interface CommentListFilter {
 export interface ListCommentsQuery {
   filter: CommentListFilter
   pagination: Pagination
-  sinceTime?: Date
   workspaceId: string
 }
 
@@ -202,8 +223,12 @@ export interface HasIncomingBeforeParams {
    */
   before: { createdAt: string; id: string }
   contactInboxId: string
-  /** Inclusive lower bound on `createdAt`. */
-  since: Date
+  /**
+   * The conversation the message belongs to (a contact has one direct-message
+   * conversation, which holds every direct message of its contact inboxes).
+   * Its floor bounds the search; there is no guessed lower bound.
+   */
+  conversationId: string
   workspaceId: string
 }
 
@@ -233,8 +258,7 @@ export interface FindAIContextMessagesOptions {
 export interface FindTriggerMessageOptions {
   conversationId: string
   id: string
-  requireCompleteResults?: boolean
-  sinceTime: Date
+  sinceTime?: Date
   workspaceId: string
 }
 
@@ -254,6 +278,13 @@ export interface FindMessageByIdParams {
   conversationId?: string
   createdAt: Date
   id: string
+  workspaceId: string
+}
+
+export interface FindManyByRefsParams {
+  contactInboxId: string
+  conversationId: string
+  refs: MessageRef[]
   workspaceId: string
 }
 
@@ -294,7 +325,17 @@ export type EmailParentRow = Pick<
 
 export interface HardDeleteAllByContactInboxParams {
   contactInboxId: string
-  sinceTime: Date
+  /**
+   * The contact's conversations. They only plan the read: their floors skip a
+   * database that holds none of them and start the others at the oldest floor.
+   * Rows are matched by workspace + contact inbox alone (every message of a
+   * contact inbox lives in one of its contact's conversations). Pass `[]` when they are unknown: every database is then read
+   * from the beginning of time (still window by window, never one statement).
+   * Floors are never deleted here: one left behind is only lower than the rows,
+   * while one removed under a conversation another contact inbox still has rows
+   * in would hide them.
+   */
+  conversationIds: string[]
   workspaceId: string
 }
 
@@ -304,8 +345,14 @@ export interface HardDeleteAllByContactInboxResult {
 
 export interface ListIncomingTextsByContactInboxParams {
   contactInboxId: string
+  /** The contact's conversations: their floors only plan the read (rows match by workspace + contact inbox); `[]` when unknown. */
+  conversationIds: string[]
   limit?: number
-  sinceTime: Date
+  /**
+   * Optional inclusive lower bound that is part of the question (for example
+   * "since the last outgoing message"), never a guess of where history starts.
+   */
+  sinceTime?: Date
   workspaceId: string
 }
 
@@ -457,11 +504,7 @@ export interface IMessageRepository {
     >[],
   ): Promise<MessageWithAttachments>
 
-  deleteAttachmentsByMessageId(
-    messageId: string,
-    workspaceId: string,
-    createdAt: Date,
-  ): Promise<void>
+  deleteAttachmentsByMessageId(parent: AttachmentParent): Promise<void>
 
   deleteById(
     id: string,
@@ -485,13 +528,6 @@ export interface IMessageRepository {
 
   findById(
     params: FindMessageByIdParams,
-  ): Promise<MessageWithAttachments | null>
-
-  findByIdForConversation(
-    id: string,
-    conversationId: string,
-    workspaceId: string,
-    sinceTime: Date,
   ): Promise<MessageWithAttachments | null>
 
   findBySourceId(
@@ -534,11 +570,28 @@ export interface IMessageRepository {
     options: FindManyByConversationOptions,
   ): Promise<MessageModel[]>
 
+  /**
+   * @deprecated Legacy id-only queue entries: with no `createdAt` it has to
+   * scan every chunk back to `sinceTime`. Use `findManyByRefs`; remove once
+   * no legacy entry is left (PR-2c).
+   */
   findManyByIds(
     ids: string[],
     contactInboxId: string,
     sinceTime?: Date,
     workspaceId?: string,
+  ): Promise<MessageTextWithFileTypes[]>
+
+  /**
+   * Reads one contact inbox's messages in a conversation by id, using the refs'
+   * `createdAt` only as a time bound (60 s margin, so clock skew or a truncated
+   * timestamp still finds the row) that limits the chunks touched. Every
+   * readable shard is read.
+   * Missing messages are simply absent; a failing shard throws, so an
+   * unreadable message is never mistaken for a missing one and the job retries.
+   */
+  findManyByRefs(
+    params: FindManyByRefsParams,
   ): Promise<MessageTextWithFileTypes[]>
 
   findManyBySourceIds(
@@ -592,20 +645,15 @@ export interface IMessageRepository {
    * been deleted."). Returns the ids of the message rows removed. Throws when a
    * shard fails, so the caller never reports a delete that did not happen.
    */
-  hardDeleteById(
-    id: string,
-    workspaceId: string,
-    createdAt: Date,
-  ): Promise<{ id: string }[]>
+  hardDeleteById(parent: AttachmentParent): Promise<{ id: string }[]>
 
   /** Whether a message already carries an attachment of this type — lets a
    * retryable pipeline re-run its attach step without duplicating the file. */
-  hasAttachmentOfType(props: {
-    workspaceId: string
-    messageId: string
-    messageCreatedAt: Date
-    fileType: BulkCreateAttachmentInput["fileType"]
-  }): Promise<boolean>
+  hasAttachmentOfType(
+    props: AttachmentParent & {
+      fileType: BulkCreateAttachmentInput["fileType"]
+    },
+  ): Promise<boolean>
 
   /**
    * Whether the contact inbox received a direct (non-comment) message before
@@ -615,7 +663,14 @@ export interface IMessageRepository {
    */
   hasIncomingBefore(params: HasIncomingBeforeParams): Promise<boolean>
 
-  listByConversation(query: ListMessagesQuery): Promise<PaginatedMessages>
+  /** The messages of one contact inbox across every message database (no conversation floors). */
+  listByContactInbox(
+    query: ListContactInboxMessagesQuery,
+  ): Promise<PaginatedMessages>
+
+  listByConversation(
+    query: ListConversationMessagesQuery,
+  ): Promise<PaginatedMessages>
 
   /**
    * One newest-first keyset page of the comments of a set of conversations

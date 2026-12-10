@@ -8,6 +8,7 @@ import {
   isConnectionError,
   type ShardConfig,
   ShardUnreachableError,
+  withShardRetry,
   workspaceShardIndex,
 } from "../shared"
 import {
@@ -34,6 +35,23 @@ interface ActiveShardsCache {
   shards: ShardConfig[]
 }
 
+interface ReadableShardsCache {
+  cachedAt: Date
+  shards: ShardConfig[]
+}
+
+/** A readable message database: its registry record and its primary client. */
+export interface ReadableShard {
+  client: MessageShardDatabaseClient
+  shard: ShardConfig
+}
+
+/** A registered database that could not be reached. */
+export interface UnavailableShard {
+  error: unknown
+  shard: ShardConfig
+}
+
 interface ShardCountCache {
   cachedAt: Date
   count: number
@@ -53,8 +71,11 @@ export class MessageShardConnectionManager {
 
   private readonly pools: Map<string, PoolEntry> = new Map()
   private activeShardsCache: ActiveShardsCache | null = null
+  private readableShardsCache: ReadableShardsCache | null = null
   private shardCountCache: ShardCountCache | null = null
   private lastEvictedAt: Date | null = null
+  /** One creation in flight per shard, so a cold burst builds one pool. */
+  private readonly pendingEntries = new Map<string, Promise<PoolEntry>>()
   private readonly registry: MessageShardRegistry
   private readonly readReplicaRetryTtlMs: number
   private readonly readReplicasEnabled: boolean
@@ -115,6 +136,7 @@ export class MessageShardConnectionManager {
 
   invalidateShardingCache(): void {
     this.activeShardsCache = null
+    this.readableShardsCache = null
     this.shardCountCache = null
   }
 
@@ -165,6 +187,7 @@ export class MessageShardConnectionManager {
 
   invalidateActiveShardCache(): void {
     this.activeShardsCache = null
+    this.readableShardsCache = null
     this.shardCountCache = null
   }
 
@@ -212,6 +235,57 @@ export class MessageShardConnectionManager {
     }
   }
 
+  /** The registry list only: client health is never cached. */
+  private async getRegisteredShardsForRead(): Promise<ShardConfig[]> {
+    if (this.readableShardsCache) {
+      const age = Date.now() - this.readableShardsCache.cachedAt.getTime()
+      if (age < MessageShardConnectionManager.ACTIVE_SHARD_TTL_MS) {
+        return this.readableShardsCache.shards
+      }
+      this.readableShardsCache = null
+    }
+    const records = await this.registry.listAll()
+    const shards: ShardConfig[] =
+      records.length === 0 ? [this.getMainDbShardInfo().shard] : records
+    this.readableShardsCache = { shards, cachedAt: new Date() }
+    return shards
+  }
+
+  /**
+   * Every shard a row can live in: all registered shards (main included), or
+   * the main DB alone while none is registered. One entry per physical
+   * database (a main-DB record and the sentinel share one client), each with
+   * its primary client. A shard that cannot be reached (client creation or
+   * health check fails) is returned in `unavailable`, not skipped: a caller that
+   * must find a row fails on it, one that tolerates a partial answer flags it.
+   */
+  async discoverReadableShards(): Promise<{
+    readable: ReadableShard[]
+    unavailable: UnavailableShard[]
+  }> {
+    const shards = await withShardRetry(() => this.getRegisteredShardsForRead())
+    // Each database is retried on its own: one transient connection failure
+    // must not make a healthy database look unavailable.
+    const settled = await Promise.allSettled(
+      shards.map((shard) => withShardRetry(() => this.getShardClient(shard))),
+    )
+    const readable: ReadableShard[] = []
+    const unavailable: UnavailableShard[] = []
+    const seenClients = new Set<MessageShardDatabaseClient>()
+    for (const [index, shard] of shards.entries()) {
+      const result = settled[index]
+      if (result?.status === "fulfilled") {
+        if (!seenClients.has(result.value)) {
+          seenClients.add(result.value)
+          readable.push({ client: result.value, shard })
+        }
+      } else {
+        unavailable.push({ error: result?.reason, shard })
+      }
+    }
+    return { readable, unavailable }
+  }
+
   async getShardClient(
     shard: ShardConfig,
   ): Promise<MessageShardDatabaseClient> {
@@ -231,7 +305,20 @@ export class MessageShardConnectionManager {
       return existing
     }
 
-    if (this.pools.size >= MessageShardConnectionManager.MAX_POOLS) {
+    const pending = this.pendingEntries.get(shard.id)
+    if (pending) {
+      return await pending
+    }
+    const creation = this.createEntry(shard).finally(() => {
+      this.pendingEntries.delete(shard.id)
+    })
+    this.pendingEntries.set(shard.id, creation)
+    return await creation
+  }
+
+  private async createEntry(shard: ShardConfig): Promise<PoolEntry> {
+    // Creations still in flight count: a cold discovery starts them together.
+    if (this.pools.size + this.pendingEntries.size >= this.poolCapacity()) {
       this.evictLeastRecentlyUsed()
     }
 
@@ -477,6 +564,19 @@ export class MessageShardConnectionManager {
       lastEvictedAt: this.lastEvictedAt,
       pools: poolDetails,
     }
+  }
+
+  /**
+   * At least MAX_POOLS, and never fewer than the registered databases: an
+   * all-shard read must keep every pool, or each read would evict (and `end()`)
+   * a pool another request is still using.
+   */
+  private poolCapacity(): number {
+    return Math.max(
+      MessageShardConnectionManager.MAX_POOLS,
+      this.readableShardsCache?.shards.length ?? 0,
+      this.activeShardsCache?.shards.length ?? 0,
+    )
   }
 
   private evictLeastRecentlyUsed(): void {

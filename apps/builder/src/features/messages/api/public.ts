@@ -3,7 +3,6 @@ import {
   messageService,
   resolveTemplateParams,
 } from "@chatbotx.io/business"
-import { notFoundException } from "@chatbotx.io/business/errors"
 import {
   CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
@@ -212,13 +211,8 @@ export const messagesPublicRouter = {
         workspaceId: context.workspace.id,
         id: input.messageId,
         createdAt: input.createdAt,
+        conversationId: input.conversationId,
       })
-      // `findByIdWithUrls` only scopes by id/createdAt/workspaceId — a
-      // message from any conversation in the workspace would otherwise be
-      // returned under an unrelated conversation's path.
-      if (message.conversationId !== input.conversationId) {
-        throw notFoundException("Message not found")
-      }
       const [withTranslation] = await withMessageTranslations(
         context.workspace.id,
         [message],

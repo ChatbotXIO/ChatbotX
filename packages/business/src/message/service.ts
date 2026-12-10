@@ -1,12 +1,16 @@
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import { type MessageType, messageTypes } from "@chatbotx.io/database/partials"
 import {
+  type AttachmentParent,
   type BulkCreateAttachmentInput,
   type CreateAttachmentInput,
   type CreateMessageInput,
   createMessageRepository,
   type FindMessageByIdParams,
   type FindOutgoingBeforeParams,
+  type HardDeleteAllByContactInboxParams,
+  type HasIncomingBeforeParams,
+  type ListIncomingTextsByContactInboxParams,
   type MessageQuotaMarkerKey,
   type MessageWithAttachments,
   messageTranslationRepository,
@@ -190,15 +194,11 @@ class MessageService extends BaseService {
    * from the Inbox (see `settleFailedOutgoingMessage` in the worker).
    */
   async hardDelete(
-    props: FindMessageByIdParams & { tx?: DatabaseClient },
+    props: AttachmentParent & { tx?: DatabaseClient },
   ): Promise<{ id: string }[]> {
-    const { tx = db } = props
+    const { tx = db, ...parent } = props
     const repo = await createMessageRepository(tx)
-    const deleted = await repo.hardDeleteById(
-      props.id,
-      props.workspaceId,
-      props.createdAt,
-    )
+    const deleted = await repo.hardDeleteById(parent)
     await this.deleteTranslations(props.workspaceId, [
       props.id,
       ...deleted.map((row) => row.id),
@@ -311,7 +311,11 @@ class MessageService extends BaseService {
         throw new ChatbotXException("Message not found")
       }
       if (props.replaceAttachments) {
-        await this.replaceAttachments({ ...props, tx })
+        await this.replaceAttachments({
+          ...props,
+          conversationId: updated.conversationId,
+          tx,
+        })
       }
       return updated
     }
@@ -326,6 +330,7 @@ class MessageService extends BaseService {
       BulkCreateAttachmentInput,
       "messageCreatedAt" | "messageId"
     >[]
+    conversationId: string
     createdAt: Date
     id: string
     workspaceId: string
@@ -333,11 +338,12 @@ class MessageService extends BaseService {
   }): Promise<void> {
     const { tx = db } = props
     const repo = await createMessageRepository(tx)
-    await repo.deleteAttachmentsByMessageId(
-      props.id,
-      props.workspaceId,
-      props.createdAt,
-    )
+    await repo.deleteAttachmentsByMessageId({
+      id: props.id,
+      workspaceId: props.workspaceId,
+      conversationId: props.conversationId,
+      createdAt: props.createdAt,
+    })
     if (props.attachments.length > 0) {
       await repo.bulkCreateAttachments(
         props.attachments.map((attachment) => ({
@@ -596,13 +602,9 @@ class MessageService extends BaseService {
     return await repo.findOutgoingBefore(params)
   }
 
-  async listIncomingTextsByContactInbox(props: {
-    tx?: DatabaseClient
-    contactInboxId: string
-    limit?: number
-    sinceTime: Date
-    workspaceId: string
-  }): Promise<string[]> {
+  async listIncomingTextsByContactInbox(
+    props: ListIncomingTextsByContactInboxParams & { tx?: DatabaseClient },
+  ): Promise<string[]> {
     const { tx = db, ...params } = props
     const repo = await createMessageRepository(tx)
     return await repo.listIncomingTextsByContactInbox(params)
@@ -613,12 +615,11 @@ class MessageService extends BaseService {
    * arrival order `(createdAt, id)`. Read from the primaries: the answer to
    * "is this the first message" must hold on a job retry too.
    */
-  async hasIncomingBefore(props: {
-    contactInboxId: string
-    before: { createdAt: Date; id: string }
-    since: Date
-    workspaceId: string
-  }): Promise<boolean> {
+  async hasIncomingBefore(
+    props: Omit<HasIncomingBeforeParams, "before"> & {
+      before: { createdAt: Date; id: string }
+    },
+  ): Promise<boolean> {
     const { before, ...rest } = props
     const repo = await createMessageRepository()
     return await repo.hasIncomingBefore({
@@ -627,12 +628,9 @@ class MessageService extends BaseService {
     })
   }
 
-  async hardDeleteAllByContactInbox(props: {
-    tx?: DatabaseClient
-    contactInboxId: string
-    sinceTime: Date
-    workspaceId: string
-  }): Promise<{ attachmentPaths: string[] }> {
+  async hardDeleteAllByContactInbox(
+    props: HardDeleteAllByContactInboxParams & { tx?: DatabaseClient },
+  ): Promise<{ attachmentPaths: string[] }> {
     const { tx = db, ...params } = props
     const repo = await createMessageRepository(tx)
     return await repo.hardDeleteAllByContactInbox(params)

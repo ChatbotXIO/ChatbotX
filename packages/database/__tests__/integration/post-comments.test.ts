@@ -682,15 +682,11 @@ describe.skipIf(!databaseUrl)("post comments against a real database", () => {
           },
         ])
         .returning({ id: schema.messageModel.id })
-      const shard = {
-        id: "local",
-        shard: { id: "local" },
-        shardId: "local",
-        startTime: new Date(0),
-        endTime: null,
-      }
       const repository = new ShardedMessageRepository({
-        getShardsForTimeRange: async () => [shard],
+        discoverReadableShards: async () => ({
+          readable: [{ shard: { id: "local" }, client: database }],
+          unavailable: [],
+        }),
         getWriteShardInfo: async () => null,
         withShardClientForRead: (
           _shard: unknown,

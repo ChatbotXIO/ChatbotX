@@ -364,7 +364,7 @@ chatbotx contacts inboxes list <identifier>          # List per-channel contact-
 chatbotx contacts refresh-profile add <identifier> --contactInboxId <contactInboxId>
 
 # Messaging & Automation
-chatbotx contacts messages list <identifier>         # [--perPage --cursor]
+chatbotx contacts messages list <identifier>         # [--perPage --cursor]  perPage default 20, max 50
 chatbotx contacts message get <identifier> <messageId>
 chatbotx contacts message send <identifier>          # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
@@ -401,7 +401,7 @@ chatbotx conversations disable-bot add <id>
 chatbotx conversations sync-message add <id>       # [--contactInboxId] re-read Messenger/Instagram history (90 days) and store missing messages; 409 while one runs
 
 # Messages
-chatbotx conversations messages list <conversationId>  # [--perPage --cursor]
+chatbotx conversations messages list <conversationId>  # [--perPage --cursor]  perPage default 20, max 50
 chatbotx conversations message get <conversationId> <messageId> --createdAt <createdAt>
 chatbotx conversations flow-response get <conversationId> <messageId> --createdAt <createdAt>  # WhatsApp Flow answers, labelled
                                                      # file answers: kind "files", each {status: stored (url, size) | failed (failureReason) | unprocessed (no stored copy)}

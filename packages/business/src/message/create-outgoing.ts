@@ -3,6 +3,7 @@ import {
   SENT_FROM_INBOX_KEY,
 } from "@chatbotx.io/database/partials"
 import {
+  type AttachmentParent,
   createMessageRepository,
   flowRepository,
   mediaLibraryFileRepository,
@@ -10,7 +11,6 @@ import {
 import type {
   ContactInboxModel,
   ConversationModel,
-  MessageModel,
   UserModel,
 } from "@chatbotx.io/database/types"
 import {
@@ -267,7 +267,7 @@ const ENQUEUE_FAILED_SEND_ERROR = "Could not queue the message for delivery"
  */
 const recordEnqueueFailure = async (input: {
   repository: Awaited<ReturnType<typeof createMessageRepository>>
-  message: Pick<MessageModel, "id" | "createdAt" | "workspaceId">
+  message: AttachmentParent
   conversation: ConversationModel
   clientId: string | undefined
   sendFrom: SendFrom
@@ -275,11 +275,7 @@ const recordEnqueueFailure = async (input: {
   const { repository, message, conversation, clientId } = input
   try {
     if (input.sendFrom !== "inbox") {
-      await repository.hardDeleteById(
-        message.id,
-        message.workspaceId,
-        message.createdAt,
-      )
+      await repository.hardDeleteById(message)
       await queueWorkspaceRealtimeEvent(message.workspaceId, {
         eventType: RealtimeEventType.messageRemoved,
         data: { messageIds: [message.id] },

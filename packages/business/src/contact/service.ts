@@ -45,7 +45,6 @@ import { enqueueStoredImageOptimizations } from "@chatbotx.io/worker-config"
 import { dispatchAuditRecord } from "../audit/dispatcher"
 import { BaseService } from "../base.service"
 import { contactActivityService } from "../contact-activity/service"
-import { getContactInboxSinceTime } from "../contact-inbox/service"
 import { contactInboxPostService } from "../contact-inbox-post/service"
 import { ChatbotXException, notFoundException } from "../errors"
 import { logger } from "../logger"
@@ -896,7 +895,6 @@ class ContactService extends BaseService {
           inboxId: contactInbox.inboxId,
           sourceId: contactInbox.sourceId,
           conversationIds: conversationIdsByContact.get(contact.id) ?? [],
-          sinceTime: getContactInboxSinceTime(contactInbox),
         })),
       )
 
