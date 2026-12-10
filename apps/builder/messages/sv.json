@@ -6733,6 +6733,11 @@
     },
     "title": "Plattformens varumärke"
   },
+  "platformSignup": {
+    "title": "Självregistrering",
+    "label": "Tillåt självregistrering",
+    "description": "När det är avstängt kan främlingar inte skapa ett konto på din domän på något sätt: e-post, magic link, Google/Facebook, SSO eller inbjudningslänk. Endast underkonton som du skapar från portalen kan läggas till. Befintliga konton kan fortsätta logga in."
+  },
   "platformChannels": {
     "description": "Markera en kanal för att förhindra att arbetsytor i den här klienten skapar den.",
     "hint": "Lämna alla kanaler omarkerade för att tillåta samtliga kanaler.",

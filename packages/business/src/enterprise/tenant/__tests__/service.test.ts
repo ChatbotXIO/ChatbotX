@@ -200,3 +200,28 @@ describe("tenantService.isSignUpDisabled", () => {
     await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(false)
   })
 })
+
+describe("tenantService.upsertByOwner", () => {
+  beforeEach(() => {
+    mocks.returning.mockReset()
+  })
+
+  test("returns the tenant id and busts the tenant caches", async () => {
+    mocks.returning.mockResolvedValue([{ id: "t1" }])
+
+    await expect(
+      tenantService.upsertByOwner("owner-1", { signupDisabled: true }),
+    ).resolves.toBe("t1")
+    expect(mocks.invalidateCacheByTags).toHaveBeenCalledTimes(1)
+  })
+
+  test("returns null and touches no cache when the owner has no tenant", async () => {
+    mocks.invalidateCacheByTags.mockClear()
+    mocks.returning.mockResolvedValue([])
+
+    await expect(
+      tenantService.upsertByOwner("owner-1", { signupDisabled: true }),
+    ).resolves.toBeNull()
+    expect(mocks.invalidateCacheByTags).not.toHaveBeenCalled()
+  })
+})

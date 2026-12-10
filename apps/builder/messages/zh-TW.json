@@ -8156,6 +8156,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "自助註冊",
+    "label": "允許自助註冊",
+    "description": "關閉後，陌生人無法透過任何方式在您的網域上建立帳號：電子郵件、魔法連結、Google/Facebook、SSO 或邀請連結。只能新增您從入口網站建立的子帳號。現有帳號仍可正常登入。"
+  },
   "platformChannels": {
     "title": "允許頻道",
     "description": "選擇此租使用者中的工作區可以建立哪些頻道類型。",

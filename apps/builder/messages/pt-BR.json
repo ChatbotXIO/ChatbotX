@@ -8110,6 +8110,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Cadastro próprio",
+    "label": "Permitir cadastro próprio",
+    "description": "Quando desativado, estranhos não podem criar uma conta no seu domínio por nenhum método: e-mail, magic link, Google/Facebook, SSO ou link de convite. Só podem ser adicionadas as subcontas que você cria pelo portal. As contas existentes continuam entrando normalmente."
+  },
   "platformChannels": {
     "title": "Canais ocultos",
     "description": "Marque um canal para impedir que os espaços de trabalho deste locatário o criem.",

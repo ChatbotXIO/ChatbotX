@@ -8110,6 +8110,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Selbstregistrierung",
+    "label": "Selbstregistrierung erlauben",
+    "description": "Wenn deaktiviert, können Fremde auf Ihrer Domain auf keine Weise ein Konto erstellen: weder per E-Mail, Magic Link, Google/Facebook, SSO noch über einen Einladungslink. Nur Unterkonten, die Sie im Portal anlegen, können hinzugefügt werden. Bestehende Konten können sich weiterhin anmelden."
+  },
   "platformChannels": {
     "title": "Ausgeblendete Kanäle",
     "description": "Aktivieren Sie einen Kanal, um zu verhindern, dass Arbeitsbereiche dieses Mandanten ihn erstellen.",

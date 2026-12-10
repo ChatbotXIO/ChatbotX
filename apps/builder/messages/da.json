@@ -8110,6 +8110,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Selvtilmelding",
+    "label": "Tillad selvtilmelding",
+    "description": "Når den er slået fra, kan fremmede ikke oprette en konto på dit domæne på nogen måde: e-mail, magic link, Google/Facebook, SSO eller et invitationslink. Kun underkonti, du opretter fra portalen, kan tilføjes. Eksisterende konti kan fortsat logge ind."
+  },
   "platformChannels": {
     "title": "Skjulte kanaler",
     "description": "Markér en kanal for at forhindre arbejdsområder i denne tenant i at oprette den.",

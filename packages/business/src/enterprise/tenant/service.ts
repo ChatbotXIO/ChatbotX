@@ -222,19 +222,24 @@ export const tenantService = {
     }
   },
 
-  /** Update the branding/config of the tenant owned by `ownerId`. */
-  async upsertByOwner(ownerId: string, data: TenantBrandingData) {
+  /** Update the branding/config of the tenant owned by `ownerId`; the tenant id, or `null` when the owner has no tenant row (nothing was updated). */
+  async upsertByOwner(
+    ownerId: string,
+    data: TenantBrandingData,
+  ): Promise<string | null> {
     const [updated] = await db
       .update(tenantModel)
       .set(data)
       .where(eq(tenantModel.ownerId, ownerId))
       .returning({ id: tenantModel.id })
-    if (updated) {
-      await invalidateCacheByTags([
-        idCacheTag(updated.id),
-        ownerCacheTag(ownerId),
-      ])
+    if (!updated) {
+      return null
     }
+    await invalidateCacheByTags([
+      idCacheTag(updated.id),
+      ownerCacheTag(ownerId),
+    ])
+    return updated.id
   },
 
   /** Update the branding/config of a tenant by id, busting tenant cache. */

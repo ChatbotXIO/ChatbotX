@@ -1,6 +1,7 @@
 "use server"
 
 import { assertEnterpriseFeatures, tenantService } from "@chatbotx.io/business"
+import { notFoundException } from "@chatbotx.io/business/errors"
 import type { UserModel } from "@chatbotx.io/database/types"
 import { z } from "zod"
 import { platformAdminActionClient } from "@/lib/safe-action"
@@ -22,8 +23,11 @@ export const updateTenantSignupAction = platformAdminActionClient
       parsedInput: z.infer<typeof updateTenantSignupSchema>
     }) => {
       await assertEnterpriseFeatures()
-      await tenantService.upsertByOwner(ctx.user.id, {
+      const tenantId = await tenantService.upsertByOwner(ctx.user.id, {
         signupDisabled: parsedInput.signupDisabled,
       })
+      if (!tenantId) {
+        throw notFoundException("Tenant not found")
+      }
     },
   )

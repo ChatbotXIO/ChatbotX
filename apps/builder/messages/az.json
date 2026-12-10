@@ -9040,6 +9040,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Özünüqeydiyyat",
+    "label": "Özünüqeydiyyata icazə ver",
+    "description": "Söndürüldükdə, kənar şəxslər domeninizdə heç bir üsulla hesab yarada bilməz: e-poçt, magic link, Google/Facebook, SSO və ya dəvət linki. Yalnız portaldan yaratdığınız alt hesablar əlavə edilə bilər. Mövcud hesablar daxil olmağa davam edir."
+  },
   "platformChannels": {
     "title": "Gizli kanallar",
     "description": "Bu təşkilatdakı iş sahələrinin kanal yaratmasının qarşısını almaq üçün həmin kanalı işarələyin.",
