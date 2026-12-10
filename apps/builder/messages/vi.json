@@ -8379,7 +8379,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "Giấy phép này đã được thay thế. Hãy dán khóa giấy phép mới để tiếp tục dùng các tính năng enterprise."
     }
   },
   "platformCredentials": {

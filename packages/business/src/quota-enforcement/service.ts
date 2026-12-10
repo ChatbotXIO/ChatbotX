@@ -15,6 +15,7 @@ import { quotaEnforcementEnv } from "./keys"
 import {
   type ConsumeLevel,
   type CreateNewContactResult,
+  ledgerPeriodStart,
   type MacAdmissionArgs,
   type MacAdmissionResult,
   type MacAdmissionStrategy,
@@ -23,7 +24,6 @@ import {
   type NewContactTransactionResult,
   type QuotaContext,
   type QuotaLevel,
-  ledgerPeriodStart,
   resolveMacAdmissionPreference,
   runNewContactTransaction,
 } from "./mac-admission"
@@ -239,10 +239,14 @@ class QuotaEnforcementService {
       key: this.lockKeyFor(ctx, userId, metric),
       timeoutInSeconds: LOCK_TIMEOUT_SECONDS,
       fn: async (): Promise<ConsumeResult> => {
-        for (const level of levels) {
-          if (!(await userQuotaService.hasCapacity(level.userId, metric))) {
-            return { ok: false, level: level.level }
-          }
+        const room = await Promise.all(
+          levels.map((level) =>
+            userQuotaService.hasCapacity(level.userId, metric),
+          ),
+        )
+        const full = levels.find((_, index) => !room[index])
+        if (full) {
+          return { ok: false, level: full.level }
         }
         for (const level of levels) {
           await userQuotaService.consume(level.userId, metric)
@@ -390,11 +394,12 @@ class QuotaEnforcementService {
         // It is refreshed inside the lock so a rollover while waiting cannot
         // write the ledger row under the old period.
         const quota = await userQuotaService.getForUser(args.ownerId)
-        const deploymentQuota = args.ctx.deploymentUserId
-          ? await userQuotaService.getForUser(args.ctx.deploymentUserId)
-          : null
-        const periodStart =
-          quota?.periodStart ?? deploymentQuota?.periodStart ?? null
+        let periodStart = quota?.periodStart ?? null
+        if (!periodStart && args.ctx.deploymentUserId) {
+          periodStart =
+            (await userQuotaService.getForUser(args.ctx.deploymentUserId))
+              ?.periodStart ?? null
+        }
         const { value, counted } = await runNewContactTransaction({
           ...args,
           periodStart,

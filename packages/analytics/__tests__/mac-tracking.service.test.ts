@@ -44,6 +44,7 @@ const selectRows: { current: unknown[] } = { current: [] }
 const selectBuilder: Record<string, unknown> = {}
 selectBuilder.from = vi.fn(() => selectBuilder)
 selectBuilder.innerJoin = vi.fn(() => selectBuilder)
+selectBuilder.leftJoin = vi.fn(() => selectBuilder)
 selectBuilder.where = vi.fn(() => selectBuilder)
 selectBuilder.orderBy = vi.fn(() => selectBuilder)
 selectBuilder.limit = vi.fn(async () => selectRows.current)

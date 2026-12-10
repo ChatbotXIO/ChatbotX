@@ -67,6 +67,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     purgeAutomationThrottle: "purgeAutomationThrottle",
     refreshChannelTokens: "refreshChannelTokens",
     refreshLicense: "refreshLicense",
+    syncDeploymentQuota: "syncDeploymentQuota",
     unsubscribeExpiredTrials: "unsubscribeExpiredTrials",
     googleAdsHousekeeping: "googleAdsHousekeeping",
     googleAdsSyncSetups: "googleAdsSyncSetups",
@@ -143,8 +144,9 @@ describe("registerSchedules — edition gating", () => {
     for (const name of CLOUD_ONLY) {
       expect(names).toContain(name)
     }
-    // Only the retired schedulers are removed on cloud.
-    expect(mockRemoveJobScheduler).toHaveBeenCalledTimes(RETIRED.length)
+    // Only the retired schedulers and the enterprise-only pool sync are removed on cloud.
+    expect(mockRemoveJobScheduler).toHaveBeenCalledTimes(RETIRED.length + 1)
+    expect(mockRemoveJobScheduler).toHaveBeenCalledWith("syncDeploymentQuota")
     for (const name of RETIRED) {
       expect(mockRemoveJobScheduler).toHaveBeenCalledWith(name)
     }
@@ -166,8 +168,9 @@ describe("registerSchedules — edition gating", () => {
     }
     expect(names).not.toContain("refreshLicense")
     expect(mockRemoveJobScheduler).toHaveBeenCalledWith("refreshLicense")
+    expect(mockRemoveJobScheduler).toHaveBeenCalledWith("syncDeploymentQuota")
     expect(mockRemoveJobScheduler).toHaveBeenCalledTimes(
-      CLOUD_ONLY.length + 1 + RETIRED.length,
+      CLOUD_ONLY.length + 2 + RETIRED.length,
     )
   })
 
@@ -182,6 +185,7 @@ describe("registerSchedules — edition gating", () => {
       expect(mockRemoveJobScheduler).toHaveBeenCalledWith(name)
     }
     expect(names).toContain("refreshLicense")
+    expect(names).toContain("syncDeploymentQuota")
     expect(upsertedRepeatOptionsFor("refreshLicense")?.pattern).toMatch(
       HOURLY_CRON_PATTERN,
     )

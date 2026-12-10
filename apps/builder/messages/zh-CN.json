@@ -6771,7 +6771,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "此许可证已被替换。请粘贴新的许可证密钥以继续使用企业版功能。"
     }
   },
   "platformBranding": {

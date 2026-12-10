@@ -1,3 +1,4 @@
+import { utcMonthStart } from "@chatbotx.io/analytics/mac-period"
 import { instanceSettingRepository } from "@chatbotx.io/database/repositories/instance-setting"
 import { userQuotaService } from "../../user-quota/service"
 import { getDeploymentPoolUserId } from "./deployment-pool"
@@ -30,9 +31,6 @@ export interface DeploymentUsageSnapshot {
   periodStart: string
 }
 
-const utcMonthStartIso = (now: Date): string =>
-  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString()
-
 /** Pool usage as the vendor receives it for true-up. `null` before the pool exists. */
 export const getDeploymentUsage =
   async (): Promise<DeploymentUsageSnapshot | null> => {
@@ -45,7 +43,7 @@ export const getDeploymentUsage =
       userQuotaService.countDistinctTeamMembersForDeployment(),
     ])
     return {
-      periodStart: utcMonthStartIso(new Date()),
+      periodStart: utcMonthStart(new Date()).toISOString(),
       metrics: {
         workspaces: live.workspaces,
         channels: live.channels,

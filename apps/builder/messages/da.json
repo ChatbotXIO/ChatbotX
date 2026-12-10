@@ -8141,7 +8141,8 @@
       "buyMore": "Buy more",
       "buyPack": "Buy",
       "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason})."
+      "buyFailed": "Could not start checkout ({reason}).",
+      "superseded": "Denne licens er blevet erstattet. Indsæt den nye licensnøgle for at beholde dine enterprise-funktioner."
     }
   },
   "platformCredentials": {

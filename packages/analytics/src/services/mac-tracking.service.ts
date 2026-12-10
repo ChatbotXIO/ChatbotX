@@ -1,9 +1,5 @@
 import { and, type DatabaseClient, db, eq } from "@chatbotx.io/database/client"
-import {
-  DEPLOYMENT_POOL_EMAIL,
-  userRepository,
-} from "@chatbotx.io/database/repositories/user"
-import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
+import { userRepository } from "@chatbotx.io/database/repositories/user"
 import {
   userQuotaModel,
   workspaceMemberModel,
@@ -72,18 +68,19 @@ const isEnterpriseEdition = (): boolean =>
 let deploymentPoolUserId: Promise<string | null> | undefined
 const getDeploymentPoolUserId = (): Promise<string | null> => {
   deploymentPoolUserId ??= userRepository
-    .findSystemUserId({
-      email: DEPLOYMENT_POOL_EMAIL,
-      tenantId: ROOT_TENANT_ID,
-    })
+    .findDeploymentPoolUserId()
     .then((id) => {
       if (id === null) {
         deploymentPoolUserId = undefined
       }
       return id
     })
-    .catch(() => {
+    .catch((err) => {
       deploymentPoolUserId = undefined
+      logger.warn(
+        { err },
+        "[MacTrackingService] could not resolve the deployment pool user",
+      )
       return null
     })
   return deploymentPoolUserId

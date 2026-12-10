@@ -44,7 +44,7 @@ export const LICENSE_LIMIT_KEYS = [
   "maxMonthlyBotMessages",
 ] as const
 
-export const licenseLimitKeySchema = z.enum(LICENSE_LIMIT_KEYS)
+const licenseLimitKeySchema = z.enum(LICENSE_LIMIT_KEYS)
 
 export const licenseLimitPolicySchema = z
   .object({
@@ -69,7 +69,7 @@ export const licenseLimitPoliciesSchema = z.preprocess(
   z.partialRecord(licenseLimitKeySchema, licenseLimitPolicySchema),
 )
 
-export const licenseDeliverySchema = z.enum(["online", "offline"])
+const licenseDeliverySchema = z.enum(["online", "offline"])
 
 export const licensePayloadSchema = z.object({
   sub: z.string().min(1),
@@ -117,15 +117,17 @@ export const LICENSE_LIMIT_TO_QUOTA_METRIC: Record<
 }
 
 /** Resource metrics are hard at 100 %; usage metrics warn at 80 %, block at 110 %. */
-export const DEFAULT_LIMIT_POLICIES: Record<LicenseLimitKey, LicenseLimitPolicy> =
-  {
-    maxWorkspaces: { warnAtPercent: 100, hardAtPercent: 100 },
-    maxChannels: { warnAtPercent: 100, hardAtPercent: 100 },
-    maxSeats: { warnAtPercent: 100, hardAtPercent: 100 },
-    maxMonthlyActiveContacts: { warnAtPercent: 80, hardAtPercent: 110 },
-    maxBotMessages: { warnAtPercent: 80, hardAtPercent: 110 },
-    maxMonthlyBotMessages: { warnAtPercent: 80, hardAtPercent: 110 },
-  }
+export const DEFAULT_LIMIT_POLICIES: Record<
+  LicenseLimitKey,
+  LicenseLimitPolicy
+> = {
+  maxWorkspaces: { warnAtPercent: 100, hardAtPercent: 100 },
+  maxChannels: { warnAtPercent: 100, hardAtPercent: 100 },
+  maxSeats: { warnAtPercent: 100, hardAtPercent: 100 },
+  maxMonthlyActiveContacts: { warnAtPercent: 80, hardAtPercent: 110 },
+  maxBotMessages: { warnAtPercent: 80, hardAtPercent: 110 },
+  maxMonthlyBotMessages: { warnAtPercent: 80, hardAtPercent: 110 },
+}
 
 export interface ResolvedLicenseLimit {
   /** Value the gate enforces (base limit at `hardAtPercent`, rounded up). */
