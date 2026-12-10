@@ -33,6 +33,7 @@ vi.mock("@/lib/workspace/resolve-visible-channels", () => ({
 }))
 vi.mock("@/features/connections/lib/resolve-connect-credential", () => ({
   resolveOAuthCredential: mocks.resolveOAuthCredential,
+  resolveReconnectOAuthCredential: mocks.resolveOAuthCredential,
 }))
 
 const { startConnect, startReconnect } = await import(

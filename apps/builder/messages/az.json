@@ -2826,9 +2826,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "Köhnə Instagram App Secret",
-      "description": "Yalnız Unified Login konfiqurasiyası ilə: əvvəl qoşulmuş kanalların Instagram App Secret-i, webhook-ları işləməyə davam etsin deyə. Saxlanmış dəyəri saxlamaq üçün boş buraxın."
+    "instagramLoginApp": {
+      "title": "Instagram Login tətbiqi (istəyə bağlı)",
+      "description": "“Meta Business ilə qoşulun” yanında “Instagram ilə daxil ol” seçimini saxlayır və bu tətbiq vasitəsilə qoşulmuş kanalların webhook-larını işlək saxlayır.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "Saxlanmış dəyəri saxlamaq üçün boş buraxın."
     },
     "systemUserId": {
       "label": "Sistem istifadəçisinin ID-si"

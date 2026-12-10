@@ -45,7 +45,7 @@ export const createConnectionRequest = z.object({
     .record(z.string(), z.unknown())
     .optional()
     .describe(
-      "Credential-strategy config (e.g. an API key). See `connectionProviders.list`'s `configFields` for the provider's required shape. Ignored for an OAuth-strategy provider.",
+      'Credential-strategy config (e.g. an API key). See `connectionProviders.list`\'s `configFields` for the provider\'s required shape. Ignored for an OAuth-strategy provider, except `instagram`: `{ "loginType": "direct" }` connects through Instagram Login and `{ "loginType": "unified" }` through Meta Unified Login (default: Unified Login once the platform configures it, otherwise Instagram Login). A login the platform does not offer fails with `instagramLoginUnavailable`.',
     ),
   /** Where to send the browser once an OAuth connect session finishes (validated with `sanitizeOptionalReturnUrl`). Ignored for a credential-strategy connect. */
   redirectUrl: z

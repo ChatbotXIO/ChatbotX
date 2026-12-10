@@ -1639,6 +1639,12 @@ const connectionNotOAuth = {
   status: 400,
 }
 
+/** `connections.create` for Instagram asked for a `config.loginType` the platform credential does not offer. */
+const instagramLoginUnavailable = {
+  message: "This Instagram login is not configured",
+  status: 400,
+}
+
 /** The provider's OAuth code exchange or live credential-check failed with a transient upstream/transport error — see `connectionProviderUnavailableException` in `@chatbotx.io/business/errors`, thrown by `packages/connections`'s `credentials.ts` and `connect-session-flow.ts`. The exception itself carries either 502 or 503; this map documents the common 502 case. */
 const connectionProviderUnavailable = {
   message: "The provider is temporarily unavailable. Please try again.",
@@ -1667,6 +1673,7 @@ export const possibleErrorsOnCreatingConnection = {
   connectionCredentialsRejected,
   connectionNotOAuth,
   connectionNotConfigured,
+  instagramLoginUnavailable,
   connectionProviderUnavailable,
   channelHidden,
   ...possibleIdempotencyErrors,

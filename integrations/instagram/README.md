@@ -23,12 +23,31 @@ Channels connected before the switch keep working on the old Instagram app:
   so its existing Meta app needs no change. A Unified Login channel, or a
   direct one with no stored app, reconnects through Unified Login.
 - **Webhooks** of those channels are still signed by the old Instagram app.
-  Enter its secret in the optional **Old Instagram App Secret** field;
-  ChatbotX accepts a webhook signed by either secret. Leaving the field blank
+  Enter its secret in the optional **Instagram Login app** group;
+  ChatbotX accepts a webhook signed by either secret. Leaving the secret blank
   on a later save keeps the stored value; clearing the Unified Login
-  configuration drops it.
-- New connections always go through Unified Login, whose dialog also lets a
-  person sign in with an Instagram account.
+  configuration drops the whole group.
+
+## Offering both logins
+
+With a Unified Login configuration ID set, the optional **Instagram Login app**
+group (`legacyClientId` + `legacyClientSecret`) keeps the old Instagram app
+available for new connections too. When both are filled, the Add Instagram
+dialog offers three options:
+
+| Option | Login | App used |
+| --- | --- | --- |
+| Connect with Meta Business | `unified` (Facebook Login for Business) | Meta App ID / secret |
+| Login with Instagram | `direct` (`instagram.com/oauth`) | Instagram Login app |
+| Instagram via Facebook Page | `instagram-facebook` credential | Page token |
+
+Without the Instagram Login app only Unified Login is offered; without a
+configuration ID only direct Instagram Login is. The chosen login travels as
+`?login=direct|unified` to `/channels/instagram` and as `config.loginType` on
+the public `connections.create`. The OAuth callback recovers it from the
+session's stored authorize URL (`facebook.com` = unified, `instagram.com` =
+direct), so no database column is needed. Asking for a login the platform does
+not offer fails with `instagramLoginUnavailable`.
 
 ## Meta Unified Login setup
 

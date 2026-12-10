@@ -48,7 +48,10 @@ import { notFound, redirect } from "next/navigation"
 import type { NextRequest } from "next/server"
 import { normalizeError } from "universal-error-normalizer"
 import { z } from "zod"
-import { resolveOAuthCredential } from "@/features/connections/lib/resolve-connect-credential"
+import {
+  resolveOAuthCredential,
+  sessionInstagramLoginType,
+} from "@/features/connections/lib/resolve-connect-credential"
 import { exchangeAndVerifyGoogleCalendar } from "@/features/external-calendars/lib/google-calendar-provider"
 import { enableLeadgenForWorkspacePages } from "@/features/facebook-lead-ad-automation/lib/pages"
 import {
@@ -367,6 +370,7 @@ const runConnectSessionCallback = async ({
   const resolved = await resolveOAuthCredential({
     provider: session.provider,
     ownerId: session.platformOwnerId,
+    instagramLoginType: sessionInstagramLoginType(session),
   })
   if (!resolved) {
     logger.error(

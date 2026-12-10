@@ -29,6 +29,7 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useState } from "react"
+import { useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { CredentialFallbackNote } from "../credential-fallback-note"
@@ -206,11 +207,17 @@ export function EditInstagramSettingsForm({
             verifyToken: publicConfig?.verifyToken ?? "",
             clientSecret: "",
             unifiedLoginConfigId: publicConfig?.unifiedLoginConfigId ?? "",
+            legacyClientId: publicConfig?.legacyClientId ?? "",
             legacyClientSecret: "",
           } satisfies InstagramCredentialUpdate,
         },
       },
     )
+
+  // The Instagram Login app is kept only next to a Unified Login (Meta) app.
+  const hasUnifiedLogin = Boolean(
+    useWatch({ control: form.control, name: "unifiedLoginConfigId" }),
+  )
 
   const { execute: executeDelete, isPending: isDeleting } = useAction(
     deleteInstagramSettingsAction.bind(null, scope),
@@ -253,12 +260,26 @@ export function EditInstagramSettingsForm({
           name="unifiedLoginConfigId"
         />
 
-        <InputField
-          description={t("fields.legacyInstagramAppSecret.description")}
-          label={t("fields.legacyInstagramAppSecret.label")}
-          name="legacyClientSecret"
-          type="password"
-        />
+        {hasUnifiedLogin ? (
+          <fieldset className="flex flex-col gap-4 rounded-lg border p-4">
+            <legend className="px-1 font-medium text-sm">
+              {t("fields.instagramLoginApp.title")}
+            </legend>
+            <p className="text-muted-foreground text-sm">
+              {t("fields.instagramLoginApp.description")}
+            </p>
+            <InputField
+              label={t("fields.instagramLoginApp.appIdLabel")}
+              name="legacyClientId"
+            />
+            <InputField
+              description={t("fields.instagramLoginApp.appSecretDescription")}
+              label={t("fields.instagramLoginApp.appSecretLabel")}
+              name="legacyClientSecret"
+              type="password"
+            />
+          </fieldset>
+        ) : null}
 
         <div className="flex items-center justify-between gap-2">
           {publicConfig !== null && (

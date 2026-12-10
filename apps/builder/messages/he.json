@@ -8546,9 +8546,12 @@
     "unifiedLoginConfigId": {
       "label": "Unified Login Configuration ID"
     },
-    "legacyInstagramAppSecret": {
-      "label": "App Secret ישן של Instagram",
-      "description": "רק עם תצורת Unified Login: ה-App Secret של Instagram של ערוצים שחוברו קודם, כדי שה-webhooks שלהם ימשיכו לעבוד. השאירו ריק כדי לשמור את הערך השמור."
+    "instagramLoginApp": {
+      "title": "אפליקציית Instagram Login (אופציונלי)",
+      "description": "שומרת את האפשרות “כניסה באמצעות Instagram” לצד “התחברות דרך Meta Business”, ומשאירה פעילים את ה-webhooks של ערוצים שחוברו דרך אפליקציה זו.",
+      "appIdLabel": "Instagram App ID",
+      "appSecretLabel": "Instagram App Secret",
+      "appSecretDescription": "השאירו ריק כדי לשמור את הערך השמור."
     },
     "systemUserId": {
       "label": "מזהה משתמש מערכת"
