@@ -179,23 +179,24 @@ function LoginOptionCard({
     <div className="flex flex-col items-center gap-3 rounded-lg border p-6 text-center">
       <option.Icon />
       <h3 className="font-semibold">{t(option.titleKey)}</h3>
-      <p className="flex-1 text-muted-foreground text-sm">
+      <p className="text-muted-foreground text-sm">
         {t(option.descriptionKey)}
       </p>
+      {option.requirementKey ? (
+        <p className="rounded-md bg-muted px-3 py-2 text-muted-foreground text-xs">
+          {t(option.requirementKey)}
+        </p>
+      ) : null}
+      {/* mt-auto keeps every card's button on the same line. */}
       <Link
         className={buttonVariants({
           variant: "secondary",
-          className: "w-full",
+          className: "mt-auto w-full",
         })}
         href={optionHref(option, workspaceId)}
       >
         {t(option.titleKey)}
       </Link>
-      {option.requirementKey ? (
-        <p className="text-muted-foreground text-xs">
-          {t(option.requirementKey)}
-        </p>
-      ) : null}
     </div>
   )
 }
