@@ -615,6 +615,8 @@ before this change. Nothing new is lost; the window closes once the rollout fini
 
 ## Cross-references
 
+- `docs/deploy/2026-12-conversation-message-floor-upgrade.md` — the operator upgrade steps
+  (migrate, deploy, 1970 repair, backfill, verify) and their success criteria.
 - `docs/adr/0004-messaging-substrate-scaling-path.md` — the decision, the two tier-2
   swap seams, and the full numeric-trigger list.
 - `docs/request-workflow.md` — how oRPC/server-action requests reach Drizzle; the
