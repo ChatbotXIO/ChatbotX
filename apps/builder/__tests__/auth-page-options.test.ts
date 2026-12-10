@@ -16,8 +16,12 @@ const resolveTenantByDomain = vi.fn()
 vi.mock("@chatbotx.io/auth/tenant", () => ({ resolveTenantByDomain }))
 
 const hasEnterpriseFeatures = vi.fn()
+const tenantSignUpDisabled = vi.fn()
 vi.mock("@chatbotx.io/business", () => ({
   hasEnterpriseFeatures: () => hasEnterpriseFeatures(),
+  tenantService: {
+    isSignUpDisabled: (tenantId: string) => tenantSignUpDisabled(tenantId),
+  },
 }))
 
 vi.mock("@/env", () => ({
@@ -57,6 +61,7 @@ beforeEach(() => {
   resolveEnabledProvidersForDomain.mockResolvedValue(["google"])
   resolveInvitationFromCookie.mockResolvedValue(null)
   isSignUpDisabled.mockReturnValue(false)
+  tenantSignUpDisabled.mockResolvedValue(false)
   resolveGenericOAuthConfig.mockReturnValue(null)
   hasEnterpriseFeatures.mockResolvedValue(true)
 })
@@ -116,6 +121,33 @@ describe("resolveAuthPageOptions — signUpAllowed", () => {
 
     expect(options.signUpAllowed).toBe(true)
     expect(resolveInvitationFromCookie).toHaveBeenCalledWith("tenant-acme")
+  })
+})
+
+describe("resolveAuthPageOptions — tenant sign-up switch", () => {
+  test("a tenant that disabled sign-up blocks it, even with an invitation", async () => {
+    tenantSignUpDisabled.mockResolvedValue(true)
+    isSignUpDisabled.mockReturnValue(false)
+    resolveInvitationFromCookie.mockResolvedValue({ id: "invite" })
+
+    const options = await resolveAuthPageOptions()
+
+    expect(options.signUpAllowed).toBe(false)
+    expect(tenantSignUpDisabled).toHaveBeenCalledWith("tenant-acme")
+  })
+
+  test("an enabled tenant keeps the env and invitation behaviour", async () => {
+    tenantSignUpDisabled.mockResolvedValue(false)
+    isSignUpDisabled.mockReturnValue(true)
+    resolveInvitationFromCookie.mockResolvedValue(null)
+    await expect(resolveAuthPageOptions()).resolves.toMatchObject({
+      signUpAllowed: false,
+    })
+
+    resolveInvitationFromCookie.mockResolvedValue({ id: "invite" })
+    await expect(resolveAuthPageOptions()).resolves.toMatchObject({
+      signUpAllowed: true,
+    })
   })
 })
 

@@ -1,0 +1,48 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "854edf2c-af33-4fe4-9076-d0017220a4e3",
+  "prevIds": [
+    "ce94406c-1301-4bfe-9ba7-de7e2144eb0d",
+    "cafde2c9-040f-4773-b289-720756d15b28"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Tenant",
+        "signupDisabled"
+      ],
+      "writes": [
+        "s|col|public.Tenant.signupDisabled",
+        "n|col|public.Tenant.signupDisabled",
+        "e|col|public.Tenant.signupDisabled"
+      ],
+      "reads": [
+        "n|tbl|public.Tenant",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Tenant",
+        "name": "signupDisabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

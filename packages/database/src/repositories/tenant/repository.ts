@@ -121,6 +121,34 @@ class TenantRepository {
     return updated?.id
   }
 
+  /** Update the tenant owned by `ownerId`; returns its id, or undefined when none exists. */
+  async updateByOwner(
+    ownerId: string,
+    data: Partial<typeof tenantModel.$inferInsert>,
+    client: DatabaseClient = db,
+  ): Promise<string | undefined> {
+    const [updated] = await client
+      .update(tenantModel)
+      .set(data)
+      .where(eq(tenantModel.ownerId, ownerId))
+      .returning({ id: tenantModel.id })
+    return updated?.id
+  }
+
+  /** Update the tenant with `tenantId`; returns its id, or undefined when none exists. */
+  async updateById(
+    tenantId: string,
+    data: Partial<typeof tenantModel.$inferInsert>,
+    client: DatabaseClient = db,
+  ): Promise<string | undefined> {
+    const [updated] = await client
+      .update(tenantModel)
+      .set(data)
+      .where(eq(tenantModel.id, tenantId))
+      .returning({ id: tenantModel.id })
+    return updated?.id
+  }
+
   /**
    * Activate the owner's tenant unless the owner asked to delete their account.
    * The deletion check is part of the UPDATE so it cannot race the request

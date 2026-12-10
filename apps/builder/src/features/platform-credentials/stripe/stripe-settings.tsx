@@ -88,10 +88,9 @@ export function StripeSettings({
   hasConnectWebhook: boolean
 }) {
   const t = useTranslations()
-  const redirectUri = new URL(
-    STRIPE_CONNECT_CALLBACK_PATH,
-    callbackOrigin,
-  ).toString()
+  // Display-only: `callbackOrigin` can be the `<your-domain.com>` placeholder,
+  // which `new URL()` rejects.
+  const redirectUri = `${callbackOrigin}${STRIPE_CONNECT_CALLBACK_PATH}`
 
   return (
     <Card>

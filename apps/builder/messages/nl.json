@@ -8113,6 +8113,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Zelf registreren",
+    "label": "Zelf registreren toestaan",
+    "description": "Als dit uitstaat, kunnen vreemden op geen enkele manier een account op je domein aanmaken: e-mail, magic link, Google/Facebook, SSO of een uitnodigingslink. Alleen subaccounts die je vanuit de portal aanmaakt, kunnen worden toegevoegd. Bestaande accounts blijven gewoon inloggen."
+  },
   "platformChannels": {
     "title": "Verborgen kanalen",
     "description": "Vink een kanaal aan om te voorkomen dat werkruimten in deze tenant het kunnen maken.",

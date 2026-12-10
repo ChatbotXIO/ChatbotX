@@ -8113,6 +8113,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Inscription libre",
+    "label": "Autoriser l'inscription libre",
+    "description": "Si désactivée, les inconnus ne peuvent créer de compte sur votre domaine par aucun moyen : e-mail, magic link, Google/Facebook, SSO ou lien d'invitation. Seuls les sous-comptes que vous créez depuis le portail peuvent être ajoutés. Les comptes existants continuent de se connecter."
+  },
   "platformChannels": {
     "title": "Canaux masqués",
     "description": "Cochez un canal pour empêcher les espaces de travail de ce locataire de le créer.",

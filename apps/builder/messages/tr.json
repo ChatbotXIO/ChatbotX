@@ -8113,6 +8113,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Kendi kendine kayıt",
+    "label": "Kendi kendine kayda izin ver",
+    "description": "Kapalıyken, yabancılar alan adınızda hiçbir yöntemle hesap oluşturamaz: e-posta, magic link, Google/Facebook, SSO veya davet bağlantısı. Yalnızca portaldan oluşturduğunuz alt hesaplar eklenebilir. Mevcut hesaplar giriş yapmaya devam eder."
+  },
   "platformChannels": {
     "title": "Gizlenen Kanallar",
     "description": "Bu kiracıdaki çalışma alanlarının bir kanalı oluşturmasını engellemek için işaretleyin.",

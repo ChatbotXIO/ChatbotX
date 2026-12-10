@@ -8113,6 +8113,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Itserekisteröityminen",
+    "label": "Salli itserekisteröityminen",
+    "description": "Kun asetus on pois päältä, ulkopuoliset eivät voi luoda tiliä verkkotunnuksellesi millään tavalla: sähköpostilla, magic linkillä, Google/Facebookilla, SSO:lla tai kutsulinkillä. Vain portaalista luomasi alatilit voidaan lisätä. Olemassa olevat tilit voivat edelleen kirjautua sisään."
+  },
   "platformChannels": {
     "title": "Piilotetut kanavat",
     "description": "Valitse kanava estääksesi tämän vuokralaisen työtiloja luomasta sitä.",

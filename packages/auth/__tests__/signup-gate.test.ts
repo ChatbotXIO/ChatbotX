@@ -8,7 +8,9 @@ const {
   tryConsumeMock,
   isPlanReadyMock,
   assertOwnerEmailMock,
+  tenantSignUpDisabledMock,
 } = vi.hoisted(() => ({
+  tenantSignUpDisabledMock: vi.fn(),
   isPlanReadyMock: vi.fn(),
   betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
   findActiveByCodeMock: vi.fn(),
@@ -76,7 +78,9 @@ vi.mock("@chatbotx.io/business/user-quota", () => ({
   reserveSubAccountSlot: tryConsumeMock,
 }))
 vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
-vi.mock("@chatbotx.io/business/tenant", () => ({}))
+vi.mock("@chatbotx.io/business/tenant", () => ({
+  tenantService: { isSignUpDisabled: tenantSignUpDisabledMock },
+}))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
 vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
 vi.mock("@chatbotx.io/business/user", () => ({}))
@@ -141,6 +145,7 @@ describe("signup lockdown", () => {
     vi.resetModules()
     betterAuthMock.mockClear()
     findActiveByCodeMock.mockReset()
+    tenantSignUpDisabledMock.mockReset().mockResolvedValue(false)
     tryConsumeMock.mockReset().mockResolvedValue({ ok: true })
     isPlanReadyMock.mockReset().mockResolvedValue(true)
     assertOwnerEmailMock.mockReset().mockResolvedValue(undefined)
@@ -216,6 +221,38 @@ describe("signup lockdown", () => {
       userCreateBefore({ email: "new@example.com" }, null),
     ).rejects.toMatchObject({ body: { message: "no_default_plan" } })
     expect(tryConsumeMock).not.toHaveBeenCalled()
+  })
+
+  test("a tenant that disabled sign-up blocks even when the env allows it", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "false")
+    tenantSignUpDisabledMock.mockResolvedValue(true)
+    const { userCreateBefore } = await getHooks()
+
+    await expect(userCreateBefore({}, null)).rejects.toMatchObject({
+      message: "signup_disabled",
+    })
+    expect(tenantSignUpDisabledMock).toHaveBeenCalledWith("tenant-a")
+  })
+
+  test("a tenant that disabled sign-up ignores a valid invitation cookie", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "true")
+    tenantSignUpDisabledMock.mockResolvedValue(true)
+    findActiveByCodeMock.mockResolvedValue({ id: "inv" })
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({}, { getCookie: () => "valid-invite" }),
+    ).rejects.toMatchObject({ message: "signup_disabled" })
+  })
+
+  test("an enabled tenant keeps the env lockdown behaviour", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "true")
+    findActiveByCodeMock.mockResolvedValue({ id: "inv" })
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({}, { getCookie: () => "valid-invite" }),
+    ).resolves.toBeUndefined()
   })
 
   test("rejects non-anonymous user creation without an active invitation", async () => {

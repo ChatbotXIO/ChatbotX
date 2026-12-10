@@ -87,6 +87,7 @@ vi.mock("@chatbotx.io/business/quota-enforcement", () => ({
 vi.mock("@chatbotx.io/business/tenant", () => ({
   tenantService: {
     findById: vi.fn().mockResolvedValue({ ownerId: "owner-1" }),
+    isSignUpDisabled: vi.fn().mockResolvedValue(false),
   },
 }))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))

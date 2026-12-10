@@ -8113,6 +8113,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Pendaftaran mandiri",
+    "label": "Izinkan pendaftaran mandiri",
+    "description": "Saat dimatikan, orang asing tidak dapat membuat akun di domain Anda dengan cara apa pun: email, magic link, Google/Facebook, SSO, atau tautan undangan. Hanya sub-akun yang Anda buat dari portal yang dapat ditambahkan. Akun yang sudah ada tetap dapat masuk."
+  },
   "platformChannels": {
     "title": "Saluran yang Disembunyikan",
     "description": "Centang saluran untuk mencegah ruang kerja dalam tenant ini membuatnya.",

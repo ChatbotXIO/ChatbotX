@@ -8113,6 +8113,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Registro propio",
+    "label": "Permitir el registro propio",
+    "description": "Si está desactivado, los desconocidos no pueden crear una cuenta en tu dominio por ningún método: correo electrónico, magic link, Google/Facebook, SSO ni enlace de invitación. Solo se pueden añadir las subcuentas que crees desde el portal. Las cuentas existentes siguen iniciando sesión."
+  },
   "platformChannels": {
     "title": "Canales ocultos",
     "description": "Marca un canal para impedir que los espacios de trabajo de este tenant lo creen.",

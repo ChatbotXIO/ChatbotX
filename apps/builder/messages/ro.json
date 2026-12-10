@@ -8180,6 +8180,11 @@
     },
     "title": "Branding platformă"
   },
+  "platformSignup": {
+    "title": "Înregistrare proprie",
+    "label": "Permite înregistrarea proprie",
+    "description": "Când este dezactivată, persoanele străine nu pot crea un cont pe domeniul tău prin nicio metodă: e-mail, magic link, Google/Facebook, SSO sau link de invitație. Pot fi adăugate doar subconturile create de tine din portal. Conturile existente continuă să se autentifice."
+  },
   "platformChannels": {
     "description": "Bifează un canal pentru a împiedica spațiile de lucru din acest tenant să îl creeze.",
     "hint": "Lasă toate canalele nebifate pentru a permite toate canalele.",

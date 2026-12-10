@@ -6736,6 +6736,11 @@
     },
     "title": "平台品牌"
   },
+  "platformSignup": {
+    "title": "自助注册",
+    "label": "允许自助注册",
+    "description": "关闭后，陌生人无法通过任何方式在您的域名上创建账户：邮箱、魔法链接、Google/Facebook、SSO 或邀请链接。只能添加您从门户创建的子账户。现有账户仍可正常登录。"
+  },
   "platformChannels": {
     "description": "选择此租用户中的工作区可以创建哪些频道类型。",
     "hiddenByPlatform": "已由平台管理员隐藏，您无法重新激活此频道。",

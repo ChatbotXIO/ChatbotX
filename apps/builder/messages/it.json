@@ -8113,6 +8113,11 @@
       }
     }
   },
+  "platformSignup": {
+    "title": "Registrazione autonoma",
+    "label": "Consenti la registrazione autonoma",
+    "description": "Se disattivata, gli estranei non possono creare un account sul tuo dominio con nessun metodo: e-mail, magic link, Google/Facebook, SSO o link di invito. Possono essere aggiunti solo i sotto-account che crei dal portale. Gli account esistenti continuano ad accedere."
+  },
   "platformChannels": {
     "title": "Canali nascosti",
     "description": "Seleziona un canale per impedire alle aree di lavoro di questo tenant di crearlo.",

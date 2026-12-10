@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 import { PlatformBrandingSettings } from "@/enterprise/features/platform-branding/platform-branding-settings"
+import { TenantSignupSettings } from "@/enterprise/features/platform-branding/tenant-signup-settings"
 import { getCurrentUserId } from "@/lib/auth/utils"
 
 export default async function ManageBrandingPage() {
@@ -20,6 +21,8 @@ export default async function ManageBrandingPage() {
       <h3 className="font-bold text-lg sm:text-xl">
         {t("platformBranding.title")}
       </h3>
+
+      <TenantSignupSettings signupDisabled={setting?.signupDisabled ?? false} />
 
       <Suspense>
         <PlatformBrandingSettings setting={setting} />

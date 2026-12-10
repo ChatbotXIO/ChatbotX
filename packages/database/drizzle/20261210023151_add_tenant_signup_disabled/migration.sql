@@ -1,0 +1,1 @@
+ALTER TABLE "Tenant" ADD COLUMN "signupDisabled" boolean DEFAULT false NOT NULL;
