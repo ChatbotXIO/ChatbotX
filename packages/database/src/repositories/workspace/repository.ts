@@ -9,10 +9,38 @@ import {
   isNull,
   ne,
   notExists,
+  type SQL,
   sql,
 } from "../../client"
 import { inboxModel, workspaceModel } from "../../schema"
 import type { WorkspaceModel } from "../../types"
+
+type WorkspaceSample = {
+  total: number
+  workspaces: Array<{ id: string; name: string }>
+}
+
+/** First `limit` workspaces matching `where` (by id) plus the total, in one query. */
+async function sampleWorkspacesWithTotal(
+  where: SQL | undefined,
+  limit: number,
+  tx: DatabaseClient,
+): Promise<WorkspaceSample> {
+  const rows = await tx
+    .select({
+      id: workspaceModel.id,
+      name: workspaceModel.name,
+      total: sql<number>`count(*) over()`.mapWith(Number),
+    })
+    .from(workspaceModel)
+    .where(where)
+    .orderBy(asc(workspaceModel.id))
+    .limit(limit)
+  return {
+    total: rows[0]?.total ?? 0,
+    workspaces: rows.map(({ id, name }) => ({ id, name })),
+  }
+}
 
 /** What a workspace deletion request needs from the locked row. */
 export type WorkspaceDeletionRequestState = Pick<
@@ -183,53 +211,30 @@ export const workspaceRepository = {
   async listTenantSubAccountWorkspaces(
     input: { limit: number; resellerId: string; tenantId: string },
     tx: DatabaseClient = db,
-  ): Promise<{
-    total: number
-    workspaces: Array<{ id: string; name: string }>
-  }> {
-    const rows = await tx
-      .select({
-        id: workspaceModel.id,
-        name: workspaceModel.name,
-        total: sql<number>`count(*) over()`.mapWith(Number),
-      })
-      .from(workspaceModel)
-      .where(
-        and(
-          eq(workspaceModel.tenantId, input.tenantId),
-          ne(workspaceModel.ownerId, input.resellerId),
-        ),
-      )
-      .orderBy(asc(workspaceModel.id))
-      .limit(input.limit)
-    return {
-      total: rows[0]?.total ?? 0,
-      workspaces: rows.map(({ id, name }) => ({ id, name })),
-    }
+  ): Promise<WorkspaceSample> {
+    return await sampleWorkspacesWithTotal(
+      and(
+        eq(workspaceModel.tenantId, input.tenantId),
+        ne(workspaceModel.ownerId, input.resellerId),
+      ),
+      input.limit,
+      tx,
+    )
   },
 
-  /** A sample of a user's owned workspaces plus the total, in one query. */
+  /** A sample of one tenant user's owned workspaces plus the total, in one query. */
   async listOwnedSample(
-    input: { limit: number; ownerId: string },
+    input: { limit: number; ownerId: string; tenantId: string },
     tx: DatabaseClient = db,
-  ): Promise<{
-    total: number
-    workspaces: Array<{ id: string; name: string }>
-  }> {
-    const rows = await tx
-      .select({
-        id: workspaceModel.id,
-        name: workspaceModel.name,
-        total: sql<number>`count(*) over()`.mapWith(Number),
-      })
-      .from(workspaceModel)
-      .where(eq(workspaceModel.ownerId, input.ownerId))
-      .orderBy(asc(workspaceModel.id))
-      .limit(input.limit)
-    return {
-      total: rows[0]?.total ?? 0,
-      workspaces: rows.map(({ id, name }) => ({ id, name })),
-    }
+  ): Promise<WorkspaceSample> {
+    return await sampleWorkspacesWithTotal(
+      and(
+        eq(workspaceModel.ownerId, input.ownerId),
+        eq(workspaceModel.tenantId, input.tenantId),
+      ),
+      input.limit,
+      tx,
+    )
   },
 
   /** Owned workspaces, keyset-paged by id (ascending). `after` is the last id of the previous page. */
