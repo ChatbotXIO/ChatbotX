@@ -3136,9 +3136,9 @@
       "facebookLoginTitle": "使用 Facebook 登录",
       "label": "Instagram",
       "loginDescription": "连接您的 Instagram，直接通过 Instagram OAuth 创建商业帐号。",
-      "metaBusinessLoginTitle": "通过 Meta Business 连接",
-      "metaBusinessLoginDescription": "使用 Instagram 或 Facebook 登录，选择你的商务资产组合，然后选择要连接的 Instagram 账号。",
-      "metaBusinessLoginRequirement": "连接前，你的 Instagram 账号必须是商业账号或创作者账号，并已添加到 Meta Business Manager（商务资产组合）中。（不支持个人账号）",
+      "metaBusinessLoginTitle": "直接连接",
+      "metaBusinessLoginTitleNote": "(Unified Onboarding)",
+      "metaBusinessLoginDescription": "直接连接企业的 IG 账号，充分利用 Instagram API 的各项功能",
       "loginTitle": "使用 Instagram 登录",
       "viaFacebookTitle": "Instagram 通过 Facebook"
     },

@@ -67,26 +67,25 @@ describe("AddInstagramDialog login options", () => {
     )
 
     expect(optionTitles()).toEqual([
-      "fields.instagram.metaBusinessLoginTitle",
+      "fields.instagram.metaBusinessLoginTitlefields.instagram.metaBusinessLoginTitleNote",
       "fields.instagram.loginTitle",
       "fields.instagram.facebookLoginTitle",
     ])
     expect(optionHrefs()).toEqual([UNIFIED_HREF, DIRECT_HREF, FACEBOOK_HREF])
   })
 
-  test("only Meta Business carries the business-portfolio requirement", () => {
+  test("the Meta Business button shows the title without its note", () => {
     render(
       <AddInstagramDialog
-        loginTypes={["unified", "direct"]}
+        loginTypes={["unified"]}
         open
         workspaceId={WORKSPACE}
       />,
     )
 
-    const occurrences = (container.textContent ?? "").split(
-      "fields.instagram.metaBusinessLoginRequirement",
+    expect(container.querySelector("a")?.textContent).toBe(
+      "fields.instagram.metaBusinessLoginTitle",
     )
-    expect(occurrences).toHaveLength(2)
   })
 
   test("a Unified Login credential without an Instagram app offers Meta Business and Facebook", () => {
@@ -114,9 +113,6 @@ describe("AddInstagramDialog login options", () => {
       "fields.instagram.loginTitle",
       "fields.instagram.facebookLoginTitle",
     ])
-    expect(container.textContent).not.toContain(
-      "fields.instagram.metaBusinessLoginRequirement",
-    )
   })
 
   test("without the prop the page's provider decides", () => {
