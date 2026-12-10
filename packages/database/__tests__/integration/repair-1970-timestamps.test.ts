@@ -9,6 +9,7 @@
 
 import { minIdAtOrAfter } from "@chatbotx.io/utils"
 import { sql } from "drizzle-orm"
+import { PgDialect } from "drizzle-orm/pg-core"
 import { Pool } from "pg"
 import {
   afterAll,
@@ -19,6 +20,7 @@ import {
   expect,
   test,
 } from "vitest"
+import type { LockedShardClient } from "../../scripts/conversation-floor/database"
 import { repairContactInboxTimestamps } from "../../scripts/repair-1970-timestamps/contact-inbox"
 import {
   readAffectedContactInboxIds,
@@ -36,6 +38,8 @@ import {
   setFailureInjection,
 } from "./scratch-message-database"
 
+const EXPLAINED_STATEMENT = /^\s*(SELECT 1 AS found|DELETE|INSERT)/
+const FIRST_WORD = /\w+/
 const databaseUrl = realDatabaseUrl()
 const W = "9101"
 const ISO_US = (ms: number): string =>
@@ -449,5 +453,184 @@ describe.skipIf(!databaseUrl)("1970 thread-control repair", () => {
         dryRun: false,
       }),
     ).toEqual({ firstInteractionAt: 0, threadControlUpdatedAt: 0 })
+  })
+  describe("compressed chunks with twin rows (production shape)", () => {
+    const dialect = new PgDialect()
+    const CHUNK_NAME = /\b_hyper_\d+_\d+_chunk\b/g
+    const TWIN_ID = "777000111"
+    afterEach(async () => {
+      // Decompressing the twin batches fails on the PK, so a DELETE cannot clean up: drop the chunks.
+      await scratch.pool.query(
+        `SELECT drop_chunks('"Message"', older_than => now() + INTERVAL '1 year')`,
+      )
+    })
+    const compressAll = () =>
+      scratch.client.execute(
+        sql`SELECT compress_chunk(c, if_not_compressed => true) FROM show_chunks('"Message"') c`,
+      )
+    const seedCandidates = (count: number, conversations: number) =>
+      scratch.client.execute(sql`
+        INSERT INTO "Message"
+          ("id","createdAt","conversationId","contactInboxId","workspaceId","messageType",
+           "contentType","senderType","type","sourceId","contentAttributes")
+        SELECT ${idAtSecond(S + 2)}::bigint + g, ${wrongAt}::timestamptz,
+               10000 + g % ${conversations}, 10000 + g % ${conversations}, ${W}::bigint,
+               'activity', 'text', 'system', 'message',
+               'thread-control:' || (10000 + g % ${conversations}) || ':inboundReceived:' || ${K_MS}::text,
+               '{"event":"inboundReceived","type":"threadControl"}'::jsonb
+        FROM generate_series(0, ${count - 1}) g
+        WHERE g < ${conversations}`)
+
+    const seedCandidatesMany = () =>
+      scratch.client.execute(sql`
+        INSERT INTO "Message"
+          ("id","createdAt","conversationId","contactInboxId","workspaceId","messageType",
+           "contentType","senderType","type","sourceId","contentAttributes")
+        SELECT ${idAtSecond(S + 2)}::bigint + g, ${wrongAt}::timestamptz,
+               10000 + g % 1500, 10000 + g % 1500, ${W}::bigint,
+               'activity', 'text', 'system', 'message',
+               CASE WHEN g < 1500 THEN 'thread-control:' ELSE 'thread-control-context:' END
+                 || (10000 + g % 1500) || ':inboundReceived:' || ${K_MS}::text,
+               ('{"event":"inboundReceived","type":"' || CASE WHEN g < 1500 THEN 'threadControl' ELSE 'threadControlContext' END || '"}')::jsonb
+        FROM generate_series(0, 2999) g`)
+    const seedFiller = (rows: number) =>
+      scratch.client.execute(sql`
+        INSERT INTO "Message"
+          ("id","createdAt","conversationId","contactInboxId","workspaceId","messageType",
+           "contentType","senderType","type","sourceId")
+        SELECT 50000000 + g, '2026-05-01'::timestamptz + (g % 40) * interval '17 hours' + g * interval '1 second',
+               1 + g % 2000, 1 + g % 2000, ${W}::bigint, 'incoming', 'text', 'contact', 'message', 'f' || g
+        FROM generate_series(1, ${rows}) g`)
+    const chunkNames = (plan: string): string[] => [
+      ...new Set(plan.match(CHUNK_NAME) ?? []),
+    ]
+
+    /** Runs the repair through a client that EXPLAINs every per-candidate statement (no execution) first. */
+    const explaining = (plans: Map<string, string[]>): LockedShardClient => {
+      const explain = async (query: ReturnType<typeof sql>) => {
+        const { sql: text, params } = dialect.sqlToQuery(query)
+        if (EXPLAINED_STATEMENT.test(text)) {
+          const kind = FIRST_WORD.exec(text)?.[0] ?? ""
+          const rows = await scratch.pool.query(
+            `EXPLAIN (COSTS OFF) ${text}`,
+            params,
+          )
+          const plan = rows.rows.map((r) => r["QUERY PLAN"]).join("\n")
+          plans.set(kind, [...(plans.get(kind) ?? []), plan])
+        }
+      }
+      return {
+        execute: async (query) => {
+          await explain(query)
+          return await scratch.client.execute(query)
+        },
+        transaction: (callback) =>
+          scratch.client.transaction((tx) =>
+            callback({
+              ...tx,
+              execute: async (query: ReturnType<typeof sql>) => {
+                await explain(query)
+                return await tx.execute(query)
+              },
+            } as typeof tx),
+          ),
+      } as LockedShardClient
+    }
+
+    test("twins in a compressed 2026 chunk: every candidate moves once, twins stay, each statement touches one chunk", async () => {
+      await seedCandidates(5, 5)
+      const ids = (
+        await scratch.client.execute<{ id: string }>(
+          sql`SELECT id::text FROM "Message" ORDER BY id`,
+        )
+      ).rows.map((row) => row.id)
+      const target = ISO_US((S + 2) * 1000)
+      // The twin pair: same (id, createdAt) in two conversations, inside a
+      // compressed chunk (the PK is not enforced there). To write it in the
+      // scratch database, the chunk PK indexes are marked non-unique in the
+      // catalog for ONE dedicated connection, then restored before anything
+      // else uses them; a later decompression of the twin batches then fails
+      // on the PK exactly like production.
+      await seedFiller(2000)
+      const twinAt = ISO_US((S + 2 + 2 * 86_400) * 1000) // same chunk, outside the copies' time
+      const setUnique = (unique: boolean) =>
+        `UPDATE pg_index SET indisunique = ${unique}
+         WHERE indisprimary AND indrelid IN (
+           SELECT c FROM show_chunks('"Message"', newer_than => '2026-05-01'::timestamptz, older_than => '2026-07-01'::timestamptz) c)`
+      const twinClient = await scratch.pool.connect()
+      try {
+        await twinClient.query(setUnique(false))
+        await twinClient.query("SELECT pg_sleep(0)")
+      } finally {
+        twinClient.release(true) // new sessions read the catalog fresh
+      }
+      const writer = await scratch.pool.connect()
+      try {
+        for (const conversation of ["90000", "90001"]) {
+          await writer.query(
+            `INSERT INTO "Message" ("id","createdAt","conversationId","contactInboxId","workspaceId",
+               "messageType","contentType","senderType","type","sourceId")
+             VALUES ($1::bigint, $2::timestamptz, $3::bigint, $3::bigint, $4::bigint,
+               'incoming','text','contact','message','twin')`,
+            [TWIN_ID, twinAt, conversation, W],
+          )
+        }
+        await writer.query(
+          `SELECT compress_chunk(c, if_not_compressed => true) FROM show_chunks('"Message"') c`,
+        )
+      } finally {
+        writer.release(true)
+      }
+      await scratch.pool.query(setUnique(true))
+      await compressAll()
+
+      const plans = new Map<string, string[]>()
+      const result = await repairThreadControlMessages(explaining(plans), {
+        ...options,
+        batchSize: 2,
+      })
+      expect(result).toMatchObject({ copied: 5, matched: 5 })
+
+      const old = await scratch.client.execute<{ n: number }>(
+        sql`SELECT count(*)::int AS n FROM "Message" WHERE "createdAt" < '1971-01-01'::timestamptz`,
+      )
+      expect(old.rows[0]?.n).toBe(0)
+      const twins = await scratch.client.execute<{ conv: string }>(
+        sql`SELECT "conversationId"::text AS conv FROM "Message"
+            WHERE id = ${TWIN_ID}::bigint ORDER BY 1`,
+      )
+      expect(twins.rows.map((r) => r.conv)).toEqual(["90000", "90001"])
+      const moved = await scratch.client.execute<{ n: number }>(
+        sql`SELECT count(*)::int AS n FROM "Message"
+            WHERE id = ANY(${sql.param(ids)}::bigint[]) AND "createdAt" = ${target}::timestamptz`,
+      )
+      expect(moved.rows[0]?.n).toBe(5)
+      for (const [kind, statements] of plans) {
+        for (const plan of statements) {
+          expect(chunkNames(plan), `${kind}\n${plan}`).toHaveLength(1)
+        }
+      }
+      expect([...plans.keys()].sort()).toEqual(["DELETE", "INSERT", "SELECT"])
+      process.stdout.write(
+        [...plans].map(([k, v]) => `--- ${k}\n${v[0]}\n`).join(""),
+      )
+    }, 120_000)
+
+    test("timing: 3000 candidates over 1500 conversations and 100k compressed rows", async () => {
+      await seedCandidatesMany()
+      await seedFiller(100_000)
+      await compressAll()
+      const started = Date.now()
+      const result = await repairThreadControlMessages(scratch.client, {
+        batchSize: 200,
+        dryRun: false,
+      })
+      const seconds = (Date.now() - started) / 1000
+      process.stdout.write(
+        `repair wall time: ${seconds}s ${JSON.stringify(result)}\n`,
+      )
+      expect(result).toMatchObject({ copied: 3000 })
+      expect(seconds).toBeLessThan(120)
+    }, 600_000)
   })
 })
