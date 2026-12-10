@@ -9,6 +9,11 @@
  *   pnpm --filter @chatbotx.io/database db:repair-1970-timestamps -- --apply
  *   (--batch-size=<n> default 200; --shard=<id> limits the message repair to one database)
  *
+ * `--delete-duplicates` (instead of the repair; dry run by default, `--apply` deletes) removes the
+ * 1970 rows that have an exact twin at the corrected time. Floors are left alone (still at 1970:
+ * too low is safe), so the marker stays and nothing else needs to run.
+ * See docs/scaling-messaging.md "1970 repair".
+ *
  * Ctrl-C / SIGTERM stop it after the current batch. Run it BEFORE the floor backfill. It leaves the floors alone: a floor that is
  * too low (the 1970 time) only makes a read slower, it never hides a message,
  * and the backfill and verification that follow settle it.
@@ -48,6 +53,7 @@ const main = async (): Promise<void> => {
       await repairShard(client, db, {
         abortSignal,
         batchSize,
+        deleteDuplicates: process.argv.includes("--delete-duplicates"),
         dryRun,
         sharesMainDatabase: client === (db as unknown as typeof client),
         label: `[${shard.name ?? shard.id}]`,

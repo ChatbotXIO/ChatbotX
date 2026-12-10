@@ -509,6 +509,60 @@ nothing, and a concurrent routing event wins. The result can be up to 999 s earl
 writer fix BEFORE this repair (the script reminds you). `lastMessageAt` heals with the next
 message and is not touched.
 
+#### Removing the duplicate 1970 rows
+
+Rows the repair skipped (`skippedMatch`) are mostly the same event written again by the fixed
+writer at the correct time, so the conversation shows the event twice (once in 1970).
+`--delete-duplicates` removes a 1970 row only when everything points to the same event, and
+keeps it at the first doubt:
+
+- exactly ONE row of the same kind exists at the corrected time: same workspace, conversation
+  and contact inbox, `sourceId` prefix `<kind>:<contactInboxId>:<event>:`, `createdAt` in the
+  1000 s window of possible real seconds, and exactly one such 1970 row. None or two or more
+  (`keptAmbiguous`): the 1970 row may stand for a different event of that window, so it is kept;
+- that row is its exact twin (`keptNoExactTwin` otherwise): within 10 s of the corrected second
+  (when the 1970 row was written, from its snowflake id, clamped into the window), not deleted, `messageType` `activity`, `senderType`
+  `system`, same `contentType`, `senderId`, `text` and `contentAttributes` (exact jsonb
+  equality). The writer derives `text` and `contentAttributes` only from the event, owner role,
+  recovery reason, previous owner and handover note (`ROUTING_MESSAGES` and `writeMessage`,
+  packages/business/src/thread-control/service.ts); none is time-derived;
+- the 1970 row has no attachment (`keptAttachments` otherwise).
+
+Each row is deleted by one statement that re-checks every condition (a twin removed or an
+attachment added before that statement keeps the row: `keptChangedMeanwhile`), pinned to the row's segment of
+the 1970 chunk, in its own short transaction. Re-running is safe.
+
+Floors are NOT touched, and the floor marker stays. The affected conversations keep their floor
+at the 1970 time, which is below every remaining row: a floor that is too low only makes a read
+scan further, it never hides a message, and verify accepts it. Raising those floors online is not
+safe: the insert trigger skips a floor already below the new row without taking a lock, so a
+back-dated insert (WhatsApp coexist history import) racing the raise would be hidden.
+
+Steps, per environment, on a DIRECT Postgres connection (a PgBouncer in transaction pooling
+leaves the session advisory lock on a pooled connection, so the next run reports "Another floor
+maintenance run is active"):
+
+```bash
+# 1. dry run: no lock, no pause; counts only
+pnpm --filter @chatbotx.io/database db:repair-1970-timestamps -- --delete-duplicates
+# 2. delete (maintenance lock held, compression paused and resumed)
+pnpm --filter @chatbotx.io/database db:repair-1970-timestamps -- --delete-duplicates --apply
+```
+
+Expected output: `duplicates { candidates, deletable, keptAmbiguous, keptAttachments,
+keptChangedMeanwhile, keptNoExactTwin, keptUnexpectedShape }`. Step 2 deletes
+the `deletable` count of step 1 (or fewer, counted in `keptChangedMeanwhile`). The kept rows stay
+in 1970 and are harmless.
+
+Prod checks (light, single statements; do not aggregate over all of `Message`):
+
+```sql
+-- one chunk only: remaining 1970 rows
+SELECT count(*) FROM "Message" WHERE "createdAt" < '1971-01-01';
+-- marker state (unchanged by this cleanup)
+SELECT "value" FROM "_shard_meta" WHERE "key" = 'conversationMessageFloorVerifiedAt';
+```
+
 ### Stopping the use of floors
 
 The trust marker is the only gate: floors are used exactly when the marker matches the live
@@ -528,12 +582,41 @@ seconds later. The worker reads both the old key (bare message ids) and `<old ke
 (`{ id, createdAt }` entries). It matches by id and scope, using `createdAt` only as a ±60 s
 bound, so a value off by milliseconds or a few seconds of clock skew still finds the row.
 
-Writers still push the bare id to the old key. The reader already accepts `{ id, createdAt }`
-entries on `<key>:v2`; a later release will write them, and that is safe once every worker runs
-this release.
+Every writer pushes to `<old key>:v2`: `{ id, createdAt }` with the stored row's `createdAt` when
+it is known (incoming messages, webchat, handoff re-entry), otherwise the bare id (the rich-button
+fallback in `flow.ts`). That makes one ordered queue. The reader still drains the old key for
+entries left from before the deploy, old key first.
+
+The worker reads both keys, processes exactly those entries, then removes only them (one
+`LREM key 1 <entry>` each). A message pushed meanwhile stays in the list, and its job is not
+dropped: the enqueue uses BullMQ `deduplication.keepLastIfActive`, so an add that arrives while
+the conversation's job runs is kept and run right after it. One job runs per conversation at a
+time, so two jobs never take the same entry (the same option the inbox resync and the
+welcome-flow sync use). Writers
+push the entry BEFORE adding its job, so a job that runs at once finds it.
+
+Before removing what it read, a job records the OTHER messages of its batch as taken by its
+trigger (`<old key>:taken`, a hash: message id → trigger id, kept as long as the lists; a
+one-message batch writes nothing). A job whose trigger is no longer queued stops before the next steps (router, AI
+agent, default reply) only when its trigger is on record: another job read it with its batch and
+answered it. With no record (its own earlier attempt took it, a worker of the previous release
+cleared the list, or the record expired) the job goes on as before. It leaves later entries to
+their own jobs.
+
+The lists expire after `max(5 × delay, 10800)` seconds, refreshed on every push (the delay is
+at most 180 s). An entry is lost only if workers stay down or
+backlogged for that long;
+its job then still runs the AI / default reply for its trigger message, without the keyword
+check.
+
+Deploy note: workers still on the previous release clear BOTH keys after reading, so until every
+worker runs this release a message pushed during an old worker's job can be dropped, exactly as
+before this change. Nothing new is lost; the window closes once the rollout finishes.
 
 ## Cross-references
 
+- `docs/deploy/2026-12-conversation-message-floor-upgrade.md` — the operator upgrade steps
+  (migrate, deploy, 1970 repair, backfill, verify) and their success criteria.
 - `docs/adr/0004-messaging-substrate-scaling-path.md` — the decision, the two tier-2
   swap seams, and the full numeric-trigger list.
 - `docs/request-workflow.md` — how oRPC/server-action requests reach Drizzle; the
