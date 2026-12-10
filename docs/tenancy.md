@@ -352,7 +352,8 @@ sign-up on their own domain, from the portal Branding page.
 - Sub-accounts created from the portal are unaffected:
   `provisionResellerAccount` skips the better-auth hooks, so the gate never runs.
 - Existing users keep signing in.
-- A suspended tenant falls back to root behaviour.
+- A suspended tenant falls back to root behaviour: `isSignUpDisabled` returns
+  `false` unless the tenant is `active`.
 - The gate reads `tenantService.isSignUpDisabled`, which reuses the cached
   `findById`; `upsertByOwner` busts that tag.
 

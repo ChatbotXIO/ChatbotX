@@ -9,7 +9,6 @@ import {
 } from "@chatbotx.io/ui/components/ui/card"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { Switch } from "@chatbotx.io/ui/components/ui/switch"
-import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useState } from "react"
@@ -22,7 +21,6 @@ export function TenantSignupSettings({
   signupDisabled: boolean
 }) {
   const t = useTranslations()
-  const router = useRouter()
   const [allowed, setAllowed] = useState(!signupDisabled)
 
   const { execute, isPending } = useAction(updateTenantSignupAction, {
@@ -30,10 +28,9 @@ export function TenantSignupSettings({
       toast.success(
         t("messages.updatedSuccess", { feature: t("platformSignup.title") }),
       )
-      router.refresh()
     },
-    onError: ({ error }) => {
-      setAllowed(!signupDisabled)
+    onError: ({ error, input }) => {
+      setAllowed(input.signupDisabled)
       if (error.serverError) {
         toast.error(error.serverError)
       }

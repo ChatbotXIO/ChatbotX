@@ -13,16 +13,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/database/client", () => ({
-  db: {
-    update: () => ({
-      set: () => ({
-        where: () => ({
-          returning: mocks.returning,
-        }),
-      }),
-    }),
-  },
-  eq: vi.fn((column: unknown, value: unknown) => ({ column, value })),
+  db: {},
 }))
 
 vi.mock("@chatbotx.io/database/partials", () => ({
@@ -38,6 +29,8 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
   tenantRepository: {
     setStatusByOwner: async () => (await mocks.returning())[0]?.id,
+    updateByOwner: async () => (await mocks.returning())[0]?.id,
+    updateById: async () => (await mocks.returning())[0]?.id,
     activateByOwnerUnlessDeleting: async () => (await mocks.returning())[0]?.id,
   },
 }))
@@ -194,9 +187,18 @@ describe("tenantService.isSignUpDisabled", () => {
 
   test("reflects the tenant's flag", async () => {
     const spy = vi.spyOn(tenantService, "findById")
-    spy.mockResolvedValue({ signupDisabled: true } as never)
+    spy.mockResolvedValue({ status: "active", signupDisabled: true } as never)
     await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(true)
-    spy.mockResolvedValue({ signupDisabled: false } as never)
+    spy.mockResolvedValue({ status: "active", signupDisabled: false } as never)
+    await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(false)
+  })
+
+  test("a suspended tenant's flag is ignored", async () => {
+    vi.spyOn(tenantService, "findById").mockResolvedValue({
+      status: "suspended",
+      signupDisabled: true,
+    } as never)
+
     await expect(tenantService.isSignUpDisabled("t1")).resolves.toBe(false)
   })
 })

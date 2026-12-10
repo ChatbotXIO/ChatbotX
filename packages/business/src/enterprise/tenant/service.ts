@@ -1,4 +1,4 @@
-import { db, eq } from "@chatbotx.io/database/client"
+import { db } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   CREATABLE_CHANNELS,
@@ -123,7 +123,9 @@ export const tenantService = {
     if (tenantId === ROOT_TENANT_ID) {
       return false
     }
-    return (await this.findById(tenantId))?.signupDisabled === true
+    const tenant = await this.findById(tenantId)
+    // A suspended tenant behaves like root, so its flag no longer applies.
+    return tenant?.status === "active" && tenant.signupDisabled
   },
 
   findByOwner(ownerId: string) {
@@ -227,30 +229,19 @@ export const tenantService = {
     ownerId: string,
     data: TenantBrandingData,
   ): Promise<string | null> {
-    const [updated] = await db
-      .update(tenantModel)
-      .set(data)
-      .where(eq(tenantModel.ownerId, ownerId))
-      .returning({ id: tenantModel.id })
-    if (!updated) {
+    const tenantId = await tenantRepository.updateByOwner(ownerId, data)
+    if (!tenantId) {
       return null
     }
-    await invalidateCacheByTags([
-      idCacheTag(updated.id),
-      ownerCacheTag(ownerId),
-    ])
-    return updated.id
+    await invalidateCacheByTags(statusCacheTags(tenantId, ownerId))
+    return tenantId
   },
 
   /** Update the branding/config of a tenant by id, busting tenant cache. */
   async upsertById(tenantId: string, data: TenantBrandingData) {
-    const [updated] = await db
-      .update(tenantModel)
-      .set(data)
-      .where(eq(tenantModel.id, tenantId))
-      .returning({ id: tenantModel.id })
-    if (updated) {
-      await invalidateCacheByTags([idCacheTag(updated.id)])
+    const updatedId = await tenantRepository.updateById(tenantId, data)
+    if (updatedId) {
+      await invalidateCacheByTags([idCacheTag(updatedId)])
     }
   },
 
