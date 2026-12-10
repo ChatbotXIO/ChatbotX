@@ -13,4 +13,5 @@ export const automatedResponseService = {
 }
 
 export { isKeywordMediaFileType } from "./keyword-match"
+export type { AutomatedResponseProcessResult } from "./process-messages"
 export { replyByOutboundAutomatedResponse } from "./process-outbound-message"

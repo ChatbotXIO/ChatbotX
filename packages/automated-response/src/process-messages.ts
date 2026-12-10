@@ -7,8 +7,13 @@ import type {
   ContactInboxModel,
   ConversationModel,
 } from "@chatbotx.io/database/types"
-import { simpleQueue } from "@chatbotx.io/redis"
-import { getKey, getRefKey } from "./constants"
+import { distributedStore, simpleQueue } from "@chatbotx.io/redis"
+import {
+  getKey,
+  getRefKey,
+  getTakenKey,
+  QUEUE_KEY_MIN_TTL_SECONDS,
+} from "./constants"
 import { dispatchAutomatedResponseReply } from "./dispatch-reply"
 import { isKeywordMediaFileType } from "./keyword-match"
 import { logger } from "./lib/logger"
@@ -22,49 +27,82 @@ export type AutomatedResponseProcessResult =
   | { status: "handled" }
   | { status: "noEligibleMessage" }
   | { status: "noMatch" }
+  /** Another job read the trigger message with its batch and answered it. */
+  | { status: "takenByAnotherJob" }
+
+type QueueKeyProps = { conversationId: string; contactInboxId: string }
 
 export const processPendingMessages = async (props: {
   conversation: ConversationModel
   contactInbox: ContactInboxModel
+  /** The message the job was queued for. */
+  triggerMessageId: string
 }): Promise<AutomatedResponseProcessResult> => {
-  const result = await getMessagesFromStoreAndProcess(props)
-
-  // Clear both queues after processing
-  await Promise.all(
-    getQueueKeys(props).map((queueKey) => simpleQueue.clear(queueKey)),
-  )
-
-  return result
-}
-
-/** The id-only key (still written by pods on the old build) and the ref key. */
-const getQueueKeys = (props: {
-  conversation: ConversationModel
-  contactInbox: ContactInboxModel
-}): [string, string] => {
-  const keyProps = {
+  const keyProps: QueueKeyProps = {
     conversationId: props.conversation.id,
     contactInboxId: props.contactInbox.id,
   }
-  return [getKey(keyProps), getRefKey(keyProps)]
-}
-
-const getMessagesFromStoreAndProcess = async (props: {
-  conversation: ConversationModel
-  contactInbox: ContactInboxModel
-}): Promise<AutomatedResponseProcessResult> => {
-  // Entries of both keys parse alike (either format is accepted in either
-  // key). The keys cannot be interleaved by arrival time, so the legacy key
-  // comes first.
-  const queued = await Promise.all(
-    getQueueKeys(props).map((queueKey) => simpleQueue.getAll(queueKey)),
+  // The legacy key (entries left from before writers moved) first: the keys
+  // cannot be interleaved by arrival time.
+  const queueKeys = [getKey(keyProps), getRefKey(keyProps)]
+  const snapshots = await Promise.all(
+    queueKeys.map((queueKey) => simpleQueue.getAll(queueKey)),
   )
-  const entries = parseQueuedMessageEntries(queued.flat())
-  if (entries.orderedIds.length === 0) {
-    logger.debug(props, "Automated response queue is empty")
-    return { status: "noEligibleMessage" }
+  const entries = parseQueuedMessageEntries(snapshots.flat())
+  if (!entries.orderedIds.includes(props.triggerMessageId)) {
+    return await triggerNotQueued(keyProps, props.triggerMessageId)
   }
 
+  // Recorded before the entries are removed, so a removed entry always has
+  // its owner on record.
+  await distributedStore.merge(
+    getTakenKey(keyProps),
+    Object.fromEntries(
+      entries.orderedIds.map((id) => [id, props.triggerMessageId]),
+    ),
+    QUEUE_KEY_MIN_TTL_SECONDS,
+  )
+  const result = await processQueuedEntries(props, entries)
+  // Remove exactly the entries read. A message queued meanwhile stays for the
+  // job BullMQ runs right after this one (`keepLastIfActive`).
+  await Promise.all(
+    queueKeys.map((queueKey, index) =>
+      simpleQueue.remove(queueKey, snapshots[index] ?? []),
+    ),
+  )
+  return result
+}
+
+/**
+ * The trigger is gone from the queue. Only a record naming another job proves
+ * that job answered it. Without one (removed by a worker of the previous
+ * release, or expired after a long backlog), or when this job took it on an
+ * earlier attempt, the job goes on as before. Later entries are left to their
+ * own jobs.
+ */
+const triggerNotQueued = async (
+  keyProps: QueueKeyProps,
+  triggerMessageId: string,
+): Promise<AutomatedResponseProcessResult> => {
+  const takenBy = (
+    await distributedStore.hgetJson<Record<string, string>>(
+      getTakenKey(keyProps),
+    )
+  )?.[triggerMessageId]
+  if (takenBy && takenBy !== triggerMessageId) {
+    return { status: "takenByAnotherJob" }
+  }
+  logger.debug(
+    { ...keyProps, triggerMessageId },
+    "Automated response trigger is no longer queued",
+  )
+  return { status: "noEligibleMessage" }
+}
+
+const processQueuedEntries = async (
+  props: { conversation: ConversationModel; contactInbox: ContactInboxModel },
+  entries: QueuedMessageEntries,
+): Promise<AutomatedResponseProcessResult> => {
   // Text messages, plus image/video/audio-only messages for the attachment
   // keyword conditions.
   const messages = (await findQueuedMessages(props, entries)).filter(

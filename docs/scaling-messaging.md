@@ -528,9 +528,36 @@ seconds later. The worker reads both the old key (bare message ids) and `<old ke
 (`{ id, createdAt }` entries). It matches by id and scope, using `createdAt` only as a ±60 s
 bound, so a value off by milliseconds or a few seconds of clock skew still finds the row.
 
-Writers still push the bare id to the old key. The reader already accepts `{ id, createdAt }`
-entries on `<key>:v2`; a later release will write them, and that is safe once every worker runs
-this release.
+Every writer pushes to `<old key>:v2`: `{ id, createdAt }` with the stored row's `createdAt` when
+it is known (incoming messages, webchat, handoff re-entry), otherwise the bare id (the rich-button
+fallback in `flow.ts`). That makes one ordered queue. The reader still drains the old key for
+entries left from before the deploy, old key first.
+
+The worker reads both keys, processes exactly those entries, then removes only them (one
+`LREM key 1 <entry>` each). A message pushed meanwhile stays in the list, and its job is not
+dropped: the enqueue uses BullMQ `deduplication.keepLastIfActive`, so an add that arrives while
+the conversation's job runs is kept and run right after it. One job runs per conversation at a
+time, so two jobs never take the same entry (the same option the inbox resync and the
+welcome-flow sync use). Writers
+push the entry BEFORE adding its job, so a job that runs at once finds it.
+
+Before removing what it read, a job records each message as taken by its trigger
+(`<old key>:taken`, a hash: message id → trigger id). A job whose trigger is no longer queued
+stops before the next steps (router, AI agent, default reply) only when that record names
+another job: that job read the trigger with its batch and answered it. With no record (a worker
+of the previous release cleared the list, or the entry expired after a long backlog), or a
+record naming itself (a retry after its own first attempt took it), the job goes on as before.
+It leaves later entries to their own jobs.
+
+The lists expire after `max(5 × delay, 10800)` seconds, refreshed on every push (the delay is
+at most 180 s); the taken record after 10800 s. An entry is lost only if workers stay down or
+backlogged for that long;
+its job then still runs the AI / default reply for its trigger message, without the keyword
+check.
+
+Deploy note: workers still on the previous release clear BOTH keys after reading, so until every
+worker runs this release a message pushed during an old worker's job can be dropped, exactly as
+before this change. Nothing new is lost; the window closes once the rollout finishes.
 
 ## Cross-references
 

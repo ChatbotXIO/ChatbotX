@@ -12,14 +12,31 @@ export const getKey = (props: {
   `automated-response:${props.conversationId}-${props.contactInboxId}:messages`
 
 /**
- * The queue of `{ id, createdAt }` entries. A separate key from `getKey` so a
- * pod still running the id-only reader never sees an entry it cannot parse
- * during a rolling deploy; the reader drains both.
+ * The queue every writer pushes to: `{ id, createdAt }` entries, or a bare id
+ * when the message's `createdAt` is unknown. `getKey` is the legacy queue; the
+ * reader still drains it for entries left from before the writers moved.
  */
 export const getRefKey = (props: {
   conversationId: string
   contactInboxId: string
 }): string => `${getKey(props)}:v2`
+
+/**
+ * Which job read each queued message: message id → the trigger message id of
+ * the job that took it. A job whose trigger is gone from the queue stops only
+ * when this names ANOTHER job (see `processPendingMessages`).
+ */
+export const getTakenKey = (props: {
+  conversationId: string
+  contactInboxId: string
+}): string => `${getKey(props)}:taken`
+
+/**
+ * Queue and ownership keys outlive the job delay (at most 180 s), retries and
+ * a backlogged worker; not shorter than the 10,000 s the previous release kept
+ * entries with the default timing.
+ */
+export const QUEUE_KEY_MIN_TTL_SECONDS = 3 * 60 * 60
 
 export const getFlowActionKey = (props: {
   conversationId: FlowActionKeyEntity

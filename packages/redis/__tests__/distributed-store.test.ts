@@ -303,3 +303,44 @@ describe("distributedStoreFactory owner-tagged markers", () => {
     ])
   })
 })
+
+describe("distributedStoreFactory.lremEach", () => {
+  test("removes one stored occurrence of each value in one pipeline", async () => {
+    const lrem = vi.fn()
+    const exec = vi.fn(async () => [
+      [null, 1],
+      [null, 0],
+    ])
+    const pipeline = { exec, lrem }
+    const store = distributedStoreFactory(
+      async () => ({ pipeline: () => pipeline }) as unknown as Redis,
+    )
+
+    await store.lremEach("queue", ["101", { id: "201", createdAt: "t" }])
+
+    expect(lrem).toHaveBeenNthCalledWith(1, "queue", 1, '"101"')
+    expect(lrem).toHaveBeenNthCalledWith(
+      2,
+      "queue",
+      1,
+      '{"id":"201","createdAt":"t"}',
+    )
+    expect(exec).toHaveBeenCalledTimes(1)
+  })
+
+  test("throws when a command of the pipeline failed", async () => {
+    const failure = new Error("READONLY")
+    const pipeline = {
+      exec: vi.fn(async () => [
+        [null, 1],
+        [failure, null],
+      ]),
+      lrem: vi.fn(),
+    }
+    const store = distributedStoreFactory(
+      async () => ({ pipeline: () => pipeline }) as unknown as Redis,
+    )
+
+    await expect(store.lremEach("queue", ["101", "102"])).rejects.toBe(failure)
+  })
+})

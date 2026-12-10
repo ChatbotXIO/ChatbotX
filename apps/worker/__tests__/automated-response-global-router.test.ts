@@ -92,6 +92,7 @@ const {
   runGlobalRouter,
   shouldStopAutomatedResponseAfterGlobalRouter,
   shouldRunGlobalRouterAfterAutomatedResponse,
+  shouldStopAfterAutomatedResponse,
 } = await import("../src/integration/handlers/automated-response/global-router")
 
 const routerInput = {
@@ -140,8 +141,24 @@ describe("Global Router worker boundary", () => {
       shouldRunGlobalRouterAfterAutomatedResponse({ status: "noMatch" }),
     ).toBe(true)
     expect(
+      shouldRunGlobalRouterAfterAutomatedResponse({
+        status: "takenByAnotherJob",
+      }),
+    ).toBe(true)
+    expect(
       shouldRunGlobalRouterAfterAutomatedResponse({ status: "handled" }),
     ).toBe(false)
+  })
+
+  test("stops after a handled Keyword or a trigger another job answered", () => {
+    expect(shouldStopAfterAutomatedResponse({ status: "handled" })).toBe(true)
+    expect(
+      shouldStopAfterAutomatedResponse({ status: "takenByAnotherJob" }),
+    ).toBe(true)
+    expect(
+      shouldStopAfterAutomatedResponse({ status: "noEligibleMessage" }),
+    ).toBe(false)
+    expect(shouldStopAfterAutomatedResponse({ status: "noMatch" })).toBe(false)
   })
 
   test("lets the legacy default path handle an unavailable destination", () => {

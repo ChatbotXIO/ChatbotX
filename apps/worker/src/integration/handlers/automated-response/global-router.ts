@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 import { aiTimeouts } from "@chatbotx.io/ai"
+import type { AutomatedResponseProcessResult } from "@chatbotx.io/automated-response"
 import {
   aiAgentService,
   conversationService,
@@ -103,9 +104,18 @@ export const isGlobalRouterEligibleMessage = (message: {
   message.senderType === "contact" &&
   Boolean(message.text?.trim() && hasTextContent(message.text))
 
-export const shouldRunGlobalRouterAfterAutomatedResponse = (status: {
-  status: "handled" | "noEligibleMessage" | "noMatch"
-}) => status.status !== "handled"
+/**
+ * Keywords answered, or another job read the trigger with its batch and
+ * answered it: a router / AI / default reply now would be a second answer.
+ */
+export const shouldStopAfterAutomatedResponse = (
+  result: AutomatedResponseProcessResult,
+): boolean =>
+  result.status === "handled" || result.status === "takenByAnotherJob"
+
+export const shouldRunGlobalRouterAfterAutomatedResponse = (
+  result: AutomatedResponseProcessResult,
+) => result.status !== "handled"
 
 type GlobalRouterResult =
   | "absent"

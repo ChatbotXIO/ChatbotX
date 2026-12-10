@@ -38,6 +38,7 @@ import { triggerDefaultReplyFlow } from "./default-reply"
 import {
   runGlobalRouter,
   shouldRunGlobalRouterAfterAutomatedResponse,
+  shouldStopAfterAutomatedResponse,
   shouldStopAutomatedResponseAfterGlobalRouter,
 } from "./global-router"
 import { replyWithMatchingProducts } from "./product-search"
@@ -131,8 +132,9 @@ export async function processAutomatedResponse(
   const automatedResponseResult = await automatedResponseService.process({
     conversation,
     contactInbox,
+    triggerMessageId: messageId,
   })
-  if (automatedResponseResult.status === "handled") {
+  if (shouldStopAfterAutomatedResponse(automatedResponseResult)) {
     return
   }
 
