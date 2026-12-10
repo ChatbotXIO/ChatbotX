@@ -51,6 +51,7 @@ describe("Instagram Unified Login", () => {
       response_type: "code",
       override_default_response_type: "true",
       auth_type: "rerequest",
+      prompt: "login",
       default_business_login_option: "IG",
       state: "opaque-state",
     })

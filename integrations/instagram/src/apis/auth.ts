@@ -112,6 +112,10 @@ export function generateUnifiedAuthUrl({
     response_type: "code",
     override_default_response_type: "true",
     auth_type: "rerequest",
+    // Documented: show the login screen even when the browser is already
+    // logged in to Facebook, which otherwise skips straight to the asset
+    // picker as that Facebook account.
+    prompt: "login",
     default_business_login_option: "IG",
     state,
   })
