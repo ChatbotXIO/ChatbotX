@@ -10,16 +10,60 @@ const distributedStore = {
   getAll: vi.fn(async () => ({}) as Record<string, unknown>),
   putMany: vi.fn(async () => undefined),
 }
+/** Redis hashes by key, driven by a model of `INCREMENT_LIVE_MAC_LUA`. */
+const hashes = new Map<string, Map<string, string>>()
+const hashOf = (key: string) => {
+  let h = hashes.get(key)
+  if (!h) {
+    h = new Map()
+    hashes.set(key, h)
+  }
+  return h
+}
 const cacheClient = {
-  hget: vi.fn(async () => null as string | null),
-  hsetnx: vi.fn(async () => 1),
-  hincrby: vi.fn(async () => 1),
+  hsetnx: vi.fn((key: string, field: string, value: string) => {
+    if (hashOf(key).has(field)) {
+      return Promise.resolve(0)
+    }
+    hashOf(key).set(field, value)
+    return Promise.resolve(1)
+  }),
+  eval: vi.fn(
+    (
+      _script: string,
+      _keys: number,
+      key: string,
+      field: string,
+      count: string,
+      periodIso: string,
+    ) => {
+      const h = hashOf(key)
+      const marker = h.get("periodStart")
+      if (periodIso !== "" && marker !== undefined && marker !== periodIso) {
+        h.set("mac", "0")
+        h.set("monthlyBotMessages", "0")
+        h.set("periodStart", periodIso)
+      }
+      const current = h.get(field)
+      if (current === undefined) {
+        return Promise.resolve(null)
+      }
+      const next = Number(current) + Number(count)
+      h.set(field, String(next))
+      return Promise.resolve(next)
+    },
+  ),
 }
 vi.mock("@chatbotx.io/redis", () => ({
   distributedStore,
   bloomFilter: {},
   cacheConnections: { useExisting: vi.fn(async () => cacheClient) },
 }))
+
+function currentMonth(): Date {
+  const now = new Date()
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+}
 
 /** Rows the owner lookup (`workspaceMember` LEFT JOIN `userQuota`) answers. */
 const ownerRows = vi.hoisted(() => ({
@@ -39,7 +83,15 @@ const db = {
   select: vi.fn(() => selectChain),
   query: {
     userQuotaModel: { findFirst: vi.fn(async () => ({ macUsed: 1 })) },
-    deploymentQuotaModel: { findFirst: vi.fn(async () => ({ macUsed: 40 })) },
+    deploymentQuotaModel: {
+      findFirst: vi.fn(
+        async () =>
+          ({ macUsed: 40, periodStart: currentMonth() }) as {
+            macUsed: number
+            periodStart: Date | null
+          },
+      ),
+    },
   },
 }
 vi.mock("@chatbotx.io/database/client", () => ({
@@ -90,6 +142,7 @@ describe("MacTrackingService deployment MAC live counter", () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    hashes.clear()
   })
 
   afterEach(() => {
@@ -103,21 +156,54 @@ describe("MacTrackingService deployment MAC live counter", () => {
 
     expect(db.query.deploymentQuotaModel.findFirst).toHaveBeenCalledWith({
       where: { id: "deployment" },
-      columns: { macUsed: true },
+      columns: { macUsed: true, periodStart: true },
     })
     expect(cacheClient.hsetnx).toHaveBeenCalledWith(DEPLOYMENT_KEY, "mac", "40")
-    expect(cacheClient.hincrby).toHaveBeenCalledWith(DEPLOYMENT_KEY, "mac", 5)
-    // Per-user increments are unchanged.
-    expect(cacheClient.hincrby).toHaveBeenCalledWith(
-      "user-quota-live:user-1",
-      "mac",
-      2,
+    expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("45")
+    // Per-user increments are unchanged (their seed is the user row's 1).
+    expect(hashOf("user-quota-live:user-1").get("mac")).toBe("3")
+    expect(hashOf("user-quota-live:user-2").get("mac")).toBe("4")
+  })
+
+  test("a warm counter increments in one round trip", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    hashOf(DEPLOYMENT_KEY).set("mac", "10")
+    hashOf(DEPLOYMENT_KEY).set("periodStart", currentMonth().toISOString())
+
+    await incrementCaches()
+
+    expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("15")
+    expect(db.query.deploymentQuotaModel.findFirst).not.toHaveBeenCalled()
+  })
+
+  test("a counter still marked last month restarts at 0 for this month", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    const lastMonth = new Date(currentMonth())
+    lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1)
+    hashOf(DEPLOYMENT_KEY).set("mac", "900")
+    hashOf(DEPLOYMENT_KEY).set("monthlyBotMessages", "50")
+    hashOf(DEPLOYMENT_KEY).set("periodStart", lastMonth.toISOString())
+
+    await incrementCaches()
+
+    expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("5")
+    expect(hashOf(DEPLOYMENT_KEY).get("monthlyBotMessages")).toBe("0")
+    expect(hashOf(DEPLOYMENT_KEY).get("periodStart")).toBe(
+      currentMonth().toISOString(),
     )
-    expect(cacheClient.hincrby).toHaveBeenCalledWith(
-      "user-quota-live:user-2",
-      "mac",
-      3,
-    )
+  })
+
+  test("a cold seed from a row still on last month starts at 0", async () => {
+    process.env.NEXT_PUBLIC_EDITION = "enterprise"
+    db.query.deploymentQuotaModel.findFirst.mockResolvedValueOnce({
+      macUsed: 900,
+      periodStart: new Date("2020-01-01T00:00:00.000Z"),
+    })
+
+    await incrementCaches()
+
+    expect(cacheClient.hsetnx).toHaveBeenCalledWith(DEPLOYMENT_KEY, "mac", "0")
+    expect(hashOf(DEPLOYMENT_KEY).get("mac")).toBe("5")
   })
 
   test("outside enterprise the deployment key is never touched", async () => {
@@ -126,11 +212,7 @@ describe("MacTrackingService deployment MAC live counter", () => {
     await incrementCaches()
 
     expect(db.query.deploymentQuotaModel.findFirst).not.toHaveBeenCalled()
-    for (const call of cacheClient.hincrby.mock.calls as unknown as [
-      string,
-    ][]) {
-      expect(call[0]).not.toBe(DEPLOYMENT_KEY)
-    }
+    expect(hashes.has(DEPLOYMENT_KEY)).toBe(false)
   })
 })
 

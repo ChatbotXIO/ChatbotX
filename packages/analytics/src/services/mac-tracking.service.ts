@@ -61,6 +61,25 @@ const BLOOM_FILTER_ERROR_RATE = 0.001
 const MAC_LIVE_FIELD = "mac"
 
 /**
+ * One round trip for a live MAC increment. With a non-empty `ARGV[3]` the
+ * hash is first rolled to that UTC month (as `ROLL_DEPLOYMENT_PERIOD_LUA`
+ * does), so last month's deployment counter is never raised. A missing field
+ * returns `false` (nil) without writing, so the caller cold-seeds it.
+ */
+const INCREMENT_LIVE_MAC_LUA = `
+if ARGV[3] ~= "" then
+  local marker = redis.call("HGET", KEYS[1], "periodStart")
+  if marker and marker ~= ARGV[3] then
+    redis.call("HSET", KEYS[1], "mac", "0", "monthlyBotMessages", "0", "periodStart", ARGV[3])
+  end
+end
+if redis.call("HEXISTS", KEYS[1], ARGV[1]) == 0 then
+  return false
+end
+return redis.call("HINCRBY", KEYS[1], ARGV[1], ARGV[2])
+`
+
+/**
  * Self-hosted enterprise deployments have no per-user billing period: MAC is
  * metered per UTC calendar month against the `DeploymentQuota` row, whose
  * limits come from the signed license. Read from env so this package stays free of
@@ -853,16 +872,21 @@ export class MacTrackingService {
    * syncs), cold-seeded from `DeploymentQuota.macUsed`.
    */
   private incrementDeploymentQuotaMac(count: number): Promise<void> {
+    const periodStart = utcMonthStart(new Date())
     return this.incrementLiveMac({
       key: liveKeyFor(DEPLOYMENT_QUOTA_LABEL, DEPLOYMENT_QUOTA_ID),
       count,
-      seed: async () =>
-        (
-          await db.query.deploymentQuotaModel.findFirst({
-            where: { id: DEPLOYMENT_QUOTA_ID },
-            columns: { macUsed: true },
-          })
-        )?.macUsed ?? 0,
+      // A row still on last month holds last month's MAC: this month starts at 0.
+      seed: async () => {
+        const row = await db.query.deploymentQuotaModel.findFirst({
+          where: { id: DEPLOYMENT_QUOTA_ID },
+          columns: { macUsed: true, periodStart: true },
+        })
+        return row?.periodStart?.getTime() === periodStart.getTime()
+          ? row.macUsed
+          : 0
+      },
+      periodIso: periodStart.toISOString(),
       logContext: { scope: "deployment" },
     })
   }
@@ -871,6 +895,8 @@ export class MacTrackingService {
     key: string
     count: number
     seed: () => Promise<number>
+    /** Deployment only: the UTC month the period counters must belong to. */
+    periodIso?: string
     logContext: Record<string, string>
   }): Promise<void> {
     const { key, count } = input
@@ -879,15 +905,22 @@ export class MacTrackingService {
     }
     try {
       const client = await cacheConnections.useExisting()
-
-      // Cold-seed BEFORE incrementing, using `hsetnx` so a concurrent seed can
-      // never clobber a concurrent increment: whichever of them writes the
-      // field first wins, and the other's `hsetnx` becomes a no-op.
-      if ((await client.hget(key, MAC_LIVE_FIELD)) === null) {
-        await client.hsetnx(key, MAC_LIVE_FIELD, String(await input.seed()))
+      const increment = () =>
+        client.eval(
+          INCREMENT_LIVE_MAC_LUA,
+          1,
+          key,
+          MAC_LIVE_FIELD,
+          String(count),
+          input.periodIso ?? "",
+        )
+      if ((await increment()) !== null) {
+        return
       }
-
-      await client.hincrby(key, MAC_LIVE_FIELD, count)
+      // Cold seed with `hsetnx` so a concurrent seed can never clobber a
+      // concurrent increment: whichever writes the field first wins.
+      await client.hsetnx(key, MAC_LIVE_FIELD, String(await input.seed()))
+      await increment()
     } catch (err) {
       logger.warn(
         { err, ...input.logContext, count },

@@ -30,6 +30,8 @@ const cacheClient = {
   hget: vi.fn(async () => null as string | null),
   hsetnx: vi.fn(async () => 1),
   hincrby: vi.fn(async () => 1),
+  /** The one-round-trip increment script: `null` = field missing (cold). */
+  eval: vi.fn(async (..._args: unknown[]) => 1 as number | null),
 }
 const cacheConnections = {
   useExisting: vi.fn(async () => cacheClient),
@@ -155,6 +157,8 @@ beforeEach(() => {
   cacheClient.hget.mockResolvedValue(null)
   cacheClient.hsetnx.mockResolvedValue(1)
   cacheClient.hincrby.mockResolvedValue(1)
+  cacheClient.eval.mockReset()
+  cacheClient.eval.mockResolvedValue(1)
   db.query.userQuotaModel.findFirst.mockResolvedValue({ macUsed: 0 })
   distributedStore.getAll.mockResolvedValue({})
   bloomFilter.addMany.mockImplementation(async (_k, items) =>
@@ -790,8 +794,17 @@ describe("MacTrackingService user quota MAC live counter", () => {
       }
     ).incrementUserQuotaMac("user-1", count)
 
-  test("cold field seeds from DB via hsetnx before incrementing", async () => {
-    cacheClient.hget.mockResolvedValueOnce(null)
+  const incrementCall = (count: number) => [
+    expect.stringContaining("HINCRBY"),
+    1,
+    "user-quota-live:user-1",
+    "mac",
+    String(count),
+    "",
+  ]
+
+  test("cold field seeds from DB via hsetnx, then increments", async () => {
+    cacheClient.eval.mockResolvedValueOnce(null).mockResolvedValueOnce(7)
     db.query.userQuotaModel.findFirst.mockResolvedValue({ macUsed: 5 })
 
     await incrementUserQuotaMac(2)
@@ -805,34 +818,27 @@ describe("MacTrackingService user quota MAC live counter", () => {
       "mac",
       "5",
     )
-    expect(cacheClient.hincrby).toHaveBeenCalledWith(
-      "user-quota-live:user-1",
-      "mac",
-      2,
-    )
+    expect(cacheClient.eval).toHaveBeenCalledTimes(2)
+    expect(cacheClient.eval).toHaveBeenLastCalledWith(...incrementCall(2))
   })
 
-  test("warm field does not re-seed", async () => {
-    cacheClient.hget.mockResolvedValueOnce("7")
+  test("warm field increments in one round trip without re-seeding", async () => {
+    cacheClient.eval.mockResolvedValueOnce(9)
 
     await incrementUserQuotaMac(2)
 
+    expect(cacheClient.eval).toHaveBeenCalledTimes(1)
+    expect(cacheClient.eval).toHaveBeenCalledWith(...incrementCall(2))
+    expect(cacheClient.hget).not.toHaveBeenCalled()
     expect(cacheClient.hsetnx).not.toHaveBeenCalled()
     expect(db.query.userQuotaModel.findFirst).not.toHaveBeenCalled()
-    expect(cacheClient.hincrby).toHaveBeenCalledTimes(1)
-    expect(cacheClient.hincrby).toHaveBeenCalledWith(
-      "user-quota-live:user-1",
-      "mac",
-      2,
-    )
   })
 
   test("a concurrent seed racer never clobbers the increment (hsetnx no-op)", async () => {
-    cacheClient.hget.mockResolvedValueOnce(null)
+    cacheClient.eval.mockResolvedValueOnce(null).mockResolvedValueOnce(8)
     db.query.userQuotaModel.findFirst.mockResolvedValue({ macUsed: 5 })
-    // A racing call already seeded the field between our hget and hsetnx;
-    // hsetnx is a real no-op in that case, so we just assert we still call it
-    // (safe to call regardless) and proceed to increment.
+    // A racing call already seeded the field: hsetnx is a no-op and the
+    // increment still lands on the racer's value.
     cacheClient.hsetnx.mockResolvedValueOnce(0)
 
     await incrementUserQuotaMac(2)
@@ -842,11 +848,7 @@ describe("MacTrackingService user quota MAC live counter", () => {
       "mac",
       "5",
     )
-    expect(cacheClient.hincrby).toHaveBeenCalledWith(
-      "user-quota-live:user-1",
-      "mac",
-      2,
-    )
+    expect(cacheClient.eval).toHaveBeenLastCalledWith(...incrementCall(2))
   })
 
   test("swallows Redis errors", async () => {
