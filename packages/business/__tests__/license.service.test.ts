@@ -527,6 +527,79 @@ describe("enterprise license verification", () => {
     expect(repository.findTokenByLicenseId).toHaveBeenCalledTimes(2)
   })
 
+  test("reads a null licenseEndsAt claim as a lifetime license", async () => {
+    const token = await signLicense({ claims: { licenseEndsAt: null } })
+
+    const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
+
+    expect(status).toMatchObject({ state: "valid", licenseEndsAt: null })
+  })
+
+  test("falls back to exp when the licenseEndsAt claim is omitted", async () => {
+    const exp = NOW_SECONDS + 31 * DAY_SECONDS
+    const token = await signLicense({ exp })
+
+    const status = await verifyLicenseToken(token, keyMap, { currentDate: NOW })
+
+    expect(status.licenseEndsAt).toBe(new Date(exp * 1000).toISOString())
+  })
+
+  test("keeps the cached status when a later stored-token read fails", async () => {
+    vi.useFakeTimers({ now: NOW })
+    const envToken = await signLicense({
+      exp: NOW_SECONDS - 20 * DAY_SECONDS,
+      iat: NOW_SECONDS - 30 * DAY_SECONDS,
+    })
+    const storedToken = await signLicense({
+      exp: NOW_SECONDS + 31 * DAY_SECONDS,
+    })
+    process.env.LICENSE_KEY = envToken
+    vi.resetModules()
+    vi.doMock("../src/enterprise/license/public-keys", () => ({
+      LICENSE_ISSUER,
+      LICENSE_PUBLIC_KEYS: keyMap,
+    }))
+    const repository = mockLicenseRepository(storedToken)
+    const { getLicenseStatus } = await import(
+      "../src/enterprise/license/service"
+    )
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+
+    repository.findTokenByLicenseId.mockRejectedValue(new Error("db down"))
+    vi.advanceTimersByTime(60_001)
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+    // Not cached: every call retries the read until it succeeds.
+    expect(repository.findTokenByLicenseId).toHaveBeenCalledTimes(3)
+  })
+
+  test("serves the env status uncached when the first stored-token read fails", async () => {
+    vi.useFakeTimers({ now: NOW })
+    process.env.LICENSE_KEY = await signLicense({
+      exp: NOW_SECONDS - 20 * DAY_SECONDS,
+      iat: NOW_SECONDS - 30 * DAY_SECONDS,
+    })
+    const storedToken = await signLicense({
+      exp: NOW_SECONDS + 31 * DAY_SECONDS,
+    })
+    vi.resetModules()
+    vi.doMock("../src/enterprise/license/public-keys", () => ({
+      LICENSE_ISSUER,
+      LICENSE_PUBLIC_KEYS: keyMap,
+    }))
+    const repository = mockLicenseRepository(storedToken)
+    repository.findTokenByLicenseId.mockRejectedValueOnce(new Error("db down"))
+    const { getLicenseStatus } = await import(
+      "../src/enterprise/license/service"
+    )
+
+    await expect(getLicenseStatus()).resolves.toMatchObject({
+      state: "expired",
+    })
+    await expect(getLicenseStatus()).resolves.toMatchObject({ state: "valid" })
+  })
+
   test("reports missing when LICENSE_KEY is unset", async () => {
     delete process.env.LICENSE_KEY
     vi.resetModules()

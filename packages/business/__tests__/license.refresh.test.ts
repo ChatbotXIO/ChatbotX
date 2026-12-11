@@ -359,4 +359,46 @@ describe("license refresh", () => {
       reason: "requestFailed",
     })
   })
+
+  test("returns unchanged when the vendor echoes the current token during grace", async () => {
+    const now = Math.floor(Date.now() / 1000)
+    const envLicense = await signLicense({
+      issuedAt: now - 40 * DAY_SECONDS,
+      expiresAt: now - 3 * DAY_SECONDS,
+    })
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      envToken: envLicense.token,
+    })
+    mswServer.use(
+      http.post(REFRESH_URL, () =>
+        HttpResponse.json({ token: envLicense.token }),
+      ),
+    )
+
+    await expect(refreshLicense()).resolves.toEqual({
+      status: "unchanged",
+      expiresAt: envLicense.expiresAt,
+    })
+    expect(repository.upsert).not.toHaveBeenCalled()
+    expect(recordLicenseRefresh).toHaveBeenLastCalledWith("unchanged")
+  })
+
+  test("records failed:exception and rethrows when the refresh throws", async () => {
+    const envLicense = await signLicense()
+    const renewedLicense = await signLicense({
+      issuedAt: Math.floor(Date.now() / 1000),
+    })
+    const { refreshLicense, repository } = await importLicenseRefresh({
+      envToken: envLicense.token,
+    })
+    repository.upsert.mockRejectedValue(new Error("db down"))
+    mswServer.use(
+      http.post(REFRESH_URL, () =>
+        HttpResponse.json({ token: renewedLicense.token }),
+      ),
+    )
+
+    await expect(refreshLicense()).rejects.toThrow("db down")
+    expect(recordLicenseRefresh).toHaveBeenLastCalledWith("failed:exception")
+  })
 })

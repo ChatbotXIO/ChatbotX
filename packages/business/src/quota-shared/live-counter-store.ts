@@ -37,12 +37,6 @@ const usedColumnKey = (metric: QuotaMetric): `${QuotaMetric}Used` =>
   `${metric}Used`
 
 /**
- * Parse a Redis live-counter field. Fails CLOSED on a corrupt / non-numeric
- * value by returning `null` (treated by callers as "no usable live value, fall
- * back to the DB"), so a bad counter can never silently coerce to `NaN` and
- * disable a hard limit (`NaN >= limit` is always false).
- */
-/**
  * Raises one live counter to `ARGV[4]` only when it is behind. A non-empty
  * `ARGV[1]` names a period marker field that must equal `ARGV[2]` first, so a
  * counter that already rolled to another period is never touched. Atomic, so
@@ -66,12 +60,22 @@ end
 return 0
 `
 
+/**
+ * Parse a Redis live-counter field. Fails CLOSED on a corrupt / non-numeric
+ * value by returning `null` (treated by callers as "no usable live value, fall
+ * back to the DB"), so a bad counter can never silently coerce to `NaN` and
+ * disable a hard limit (`NaN >= limit` is always false).
+ *
+ * A usable value is clamped to a non-negative integer: an over-released
+ * counter can drift below zero, and the counts are reported to the license
+ * vendor, whose schema accepts non-negative integers only.
+ */
 export function parseLiveCount(value: string | null): number | null {
   if (value === null) {
     return null
   }
   const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : null
+  return Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : null
 }
 
 export interface LiveCounterConfig<TRow> {
@@ -307,12 +311,6 @@ export class LiveCounterStore<TRow> {
   }
 
   /**
-   * Increment the live counter (cold-seeding first so it starts from the DB
-   * base). Resolves `true` when Redis took the increment, `false` when the
-   * best-effort write was swallowed — so a caller that later has to undo it
-   * knows whether there is anything to undo.
-   */
-  /**
    * Raises one live field to `value` only when it is behind (see
    * `RAISE_LIVE_COUNTER_LUA`). With `periodField`/`periodIso` the raise applies
    * only while the counter still belongs to the period read by the caller.
@@ -338,6 +336,12 @@ export class LiveCounterStore<TRow> {
     )
   }
 
+  /**
+   * Increment the live counter (cold-seeding first so it starts from the DB
+   * base). Resolves `true` when Redis took the increment, `false` when the
+   * best-effort write was swallowed — so a caller that later has to undo it
+   * knows whether there is anything to undo.
+   */
   async incrementBy(
     id: string,
     metric: QuotaMetric,

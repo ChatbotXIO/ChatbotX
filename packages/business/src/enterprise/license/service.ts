@@ -43,7 +43,10 @@ export interface LicenseStatus {
   graceEndsAt: string | null
   issuedAt: string | null
   keyId: string | null
-  /** Contract end; falls back to `expiresAt` when the token omits it. */
+  /**
+   * Contract end. `null` means a lifetime license (the claim was signed as
+   * `null`); falls back to `expiresAt` only when the token omits the claim.
+   */
   licenseEndsAt: string | null
   licenseId: string | null
   limitPolicies: LicenseLimitPolicies | null
@@ -167,7 +170,10 @@ const statusFromPayload = ({
     features: parsed.features,
     limits: parsed.limits,
     limitPolicies: parsed.limitPolicies ?? null,
-    licenseEndsAt: parsed.licenseEndsAt ?? toIsoDate(parsed.exp),
+    licenseEndsAt:
+      parsed.licenseEndsAt === undefined
+        ? toIsoDate(parsed.exp)
+        : parsed.licenseEndsAt,
     delivery: parsed.delivery ?? null,
     issuedAt: toIsoDate(parsed.iat),
     expiresAt: toIsoDate(parsed.exp),
@@ -280,23 +286,34 @@ export const isNewerLicense = (
   )
 }
 
-const readStoredToken = async (
-  licenseId: string,
-): Promise<string | undefined> => {
+type StoredTokenRead =
+  | { ok: true; token: string | undefined }
+  | { ok: false; error: unknown }
+
+const readStoredToken = async (licenseId: string): Promise<StoredTokenRead> => {
   try {
-    return await licenseRepository.findTokenByLicenseId(licenseId)
-  } catch (err) {
-    // A fresh deployment reaches this before migrations run, and the DB can be
-    // down at boot. Neither may take enterprise features offline.
-    logger.warn({ err }, "license: could not read the stored license token")
-    return
+    return {
+      ok: true,
+      token: await licenseRepository.findTokenByLicenseId(licenseId),
+    }
+  } catch (error) {
+    return { ok: false, error }
   }
 }
 
-const resolveLicense = async (): Promise<LicenseStatus> => {
+interface ResolvedLicense {
+  /**
+   * `false` when the stored token could not be read: the env status may be
+   * worse than the stored one, so it must not replace a cached status.
+   */
+  cacheable: boolean
+  status: LicenseStatus
+}
+
+const resolveLicense = async (): Promise<ResolvedLicense> => {
   const envToken = keys().LICENSE_KEY?.trim()
   if (!envToken) {
-    return missingStatus()
+    return { status: missingStatus(), cacheable: true }
   }
 
   const allowedTiers = resolveAllowedTiers()
@@ -304,12 +321,23 @@ const resolveLicense = async (): Promise<LicenseStatus> => {
     allowedTiers,
   })
   if (!envStatus.licenseId) {
-    return envStatus
+    return { status: envStatus, cacheable: true }
   }
 
-  const storedToken = await readStoredToken(envStatus.licenseId)
+  const stored = await readStoredToken(envStatus.licenseId)
+  if (!stored.ok) {
+    // A fresh deployment reaches this before migrations run, and the DB can be
+    // down at boot. Neither may take enterprise features offline, so the env
+    // status is served uncached and a previously cached status is kept.
+    logger.error(
+      { err: stored.error, licenseId: envStatus.licenseId },
+      "license: could not read the stored license token",
+    )
+    return { status: envStatus, cacheable: false }
+  }
+  const storedToken = stored.token
   if (!storedToken) {
-    return envStatus
+    return { status: envStatus, cacheable: true }
   }
 
   const storedStatus = await verifyLicenseToken(
@@ -329,10 +357,13 @@ const resolveLicense = async (): Promise<LicenseStatus> => {
       },
       "license: ignoring an unusable stored license token",
     )
-    return envStatus
+    return { status: envStatus, cacheable: true }
   }
 
-  return isNewerLicense(storedStatus, envStatus) ? storedStatus : envStatus
+  return {
+    status: isNewerLicense(storedStatus, envStatus) ? storedStatus : envStatus,
+    cacheable: true,
+  }
 }
 
 export const loadLicense = (): Promise<LicenseStatus> => {
@@ -347,10 +378,15 @@ export const loadLicense = (): Promise<LicenseStatus> => {
   const cacheGeneration = generation
   let pending: Promise<LicenseStatus>
   pending = resolveLicense()
-    .then((status) => {
-      if (generation === cacheGeneration) {
-        cached = { status, readAt: Date.now() }
+    .then(({ status, cacheable }) => {
+      if (generation !== cacheGeneration) {
+        return status
       }
+      if (!cacheable) {
+        // Keep serving the last good status; the next call retries the read.
+        return cached?.status ?? status
+      }
+      cached = { status, readAt: Date.now() }
       return status
     })
     .finally(() => {

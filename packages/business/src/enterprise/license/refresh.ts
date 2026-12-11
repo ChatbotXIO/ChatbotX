@@ -32,23 +32,42 @@ export type LicenseRefreshOutcome =
         | "badBody"
         | "rejectedToken"
         | "superseded"
+        | "exception"
     }
   | {
       status: "refreshed" | "unchanged"
       expiresAt: string
     }
 
-/** Remembers the outcome for the admin page; never lets bookkeeping fail a refresh. */
+const recordOutcome = async (label: string): Promise<void> => {
+  if (!isEnterprise()) {
+    return
+  }
+  await recordLicenseRefresh(label).catch((err) => {
+    logger.warn({ err }, "license: could not record the refresh outcome")
+  })
+}
+
+/**
+ * Remembers the outcome for the admin page; never lets bookkeeping fail a
+ * refresh. A thrown refresh is recorded as `failed:exception` and rethrown, so
+ * the admin page does not keep showing the last success.
+ */
 const withRecordedOutcome = async (
   run: () => Promise<LicenseRefreshOutcome>,
 ): Promise<LicenseRefreshOutcome> => {
-  const outcome = await run()
-  if (isEnterprise() && outcome.status !== "skipped") {
-    const label =
-      outcome.status === "failed" ? `failed:${outcome.reason}` : outcome.status
-    await recordLicenseRefresh(label).catch((err) => {
-      logger.warn({ err }, "license: could not record the refresh outcome")
-    })
+  let outcome: LicenseRefreshOutcome
+  try {
+    outcome = await run()
+  } catch (err) {
+    logger.error({ err }, "license: refresh threw")
+    await recordOutcome("failed:exception")
+    throw err
+  }
+  if (outcome.status !== "skipped") {
+    await recordOutcome(
+      outcome.status === "failed" ? `failed:${outcome.reason}` : outcome.status,
+    )
   }
   return outcome
 }
@@ -186,11 +205,7 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
     LICENSE_PUBLIC_KEYS,
     { allowedTiers: resolveAllowedTiers() },
   )
-  if (
-    next.state !== "valid" ||
-    next.licenseId !== current.licenseId ||
-    !next.expiresAt
-  ) {
+  const rejectToken = (): LicenseRefreshOutcome => {
     logger.error(
       { licenseId: current.licenseId, state: next.state },
       "license: refresh returned a token this deployment cannot use",
@@ -198,11 +213,25 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
     return { status: "failed", reason: "rejectedToken" }
   }
 
+  if (
+    next.state === "invalid" ||
+    next.licenseId !== current.licenseId ||
+    !next.expiresAt
+  ) {
+    return rejectToken()
+  }
+
+  // The same chain with no newer token (e.g. the vendor echoes the current
+  // token during grace) is a no-op, whatever its state.
   if (!isNewerLicense(next, current)) {
     return {
       status: "unchanged",
       expiresAt: current.expiresAt ?? next.expiresAt,
     }
+  }
+
+  if (next.state !== "valid") {
+    return rejectToken()
   }
 
   await licenseRepository.upsert({

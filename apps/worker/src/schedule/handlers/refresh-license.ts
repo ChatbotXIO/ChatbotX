@@ -1,4 +1,7 @@
-import { refreshLicense as refreshLicenseToken } from "@chatbotx.io/business"
+import {
+  isCloud,
+  refreshLicense as refreshLicenseToken,
+} from "@chatbotx.io/business"
 import { notifyLicenseNotices } from "@chatbotx.io/business/license/deployment"
 import { getChildLogger } from "@chatbotx.io/logger"
 import {
@@ -12,21 +15,30 @@ const LOCK_TTL_SECONDS = 60
 const log = getChildLogger("refresh-license")
 
 export async function refreshLicense(): Promise<void> {
+  // Cloud licenses are not renewed through the vendor refresh endpoint.
+  if (isCloud()) {
+    return
+  }
+
   try {
     await distributedLock.runExclusive({
       key: LOCK_KEY,
       timeoutInSeconds: LOCK_TTL_SECONDS,
       retryTimeoutInSeconds: 0,
       fn: async () => {
-        await refreshLicenseToken()
-        // Expiry, grace and refresh-failure notices follow the refresh that
-        // may have changed them; limit notices go out with the quota sync.
-        await notifyLicenseNotices([
-          "expiring",
-          "grace",
-          "expired",
-          "refreshFailing",
-        ])
+        try {
+          await refreshLicenseToken()
+        } finally {
+          // Expiry, grace and refresh-failure notices follow the refresh that
+          // may have changed them, and still go out when it throws; limit
+          // notices go out with the quota sync.
+          await notifyLicenseNotices([
+            "expiring",
+            "grace",
+            "expired",
+            "refreshFailing",
+          ])
+        }
       },
     })
   } catch (err) {
