@@ -16,8 +16,9 @@ class WorkspaceBotMessageUsageRepository {
 
   /**
    * Deployment-wide lifetime bot messages: every live workspace's periods plus
-   * the periods preserved in deletion records of workspaces that no longer
-   * exist (so deleting a workspace does not free lifetime capacity).
+   * the totals preserved in deletion records of workspaces that no longer
+   * exist (so deleting a workspace does not free lifetime capacity). The
+   * deleted total is the materialised `botMessagesTotal`, not the JSONB.
    */
   async sumLifetime(client: DatabaseClient = db): Promise<number> {
     const [live, deleted] = await Promise.all([
@@ -25,9 +26,8 @@ class WorkspaceBotMessageUsageRepository {
         .select({ total: sum(workspaceBotMessageUsageModel.count) })
         .from(workspaceBotMessageUsageModel),
       client.execute<{ total: string | null }>(sql`
-        SELECT COALESCE(SUM((period->>'count')::bigint), 0) AS total
-        FROM "WorkspaceDeletionRecord" r,
-          jsonb_array_elements(r."usageSnapshot"->'botMessages') AS period
+        SELECT COALESCE(SUM(r."botMessagesTotal"), 0) AS total
+        FROM "WorkspaceDeletionRecord" r
         WHERE NOT EXISTS (SELECT 1 FROM "Workspace" w WHERE w."id" = r."workspaceId")
       `),
     ])
