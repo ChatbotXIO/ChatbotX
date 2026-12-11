@@ -15992,5 +15992,43 @@
         "requirement": "Necesită permisiunea ZNS pentru aplicația Zalo. Zalo taxează fiecare mesaj."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Raportează comenzile confirmate și plătite din Inbox către un pixel TikTok ca evenimente Purchase, pentru ca reclamele TikTok să optimizeze pentru cumpărători.",
+    "connected": "Conectat",
+    "notConnected": "Neconectat",
+    "pixelCode": "Cod pixel",
+    "accessToken": "Token de acces",
+    "accessTokenSaved": "Salvat — lipește unul nou pentru a-l înlocui",
+    "accessTokenHint": "Events Manager → pixelul tău → Setări → Events API → Generează token de acces.",
+    "testEventCode": "Cod eveniment de test",
+    "testEventCodeHint": "Events Manager → Evenimente de test. Cât timp este setat, fiecare eveniment e trimis ca test; golește-l pentru evenimente reale.",
+    "sendAllOrders": "Raportează și comenzile din alte canale",
+    "matchingNote": "TikTok recunoaște cumpărătorii după telefonul și e-mailul criptate, nu după clicul pe reclamă. Comenzile fără telefon sau e-mail nu sunt trimise.",
+    "connect": "Conectează",
+    "save": "Salvează",
+    "saved": "Salvat",
+    "saveFailed": "Nu s-a putut salva",
+    "disconnect": "Deconectează",
+    "disconnected": "Deconectat",
+    "sendTest": "Trimite eveniment de test",
+    "testSent": "Eveniment de test trimis. Vezi Events Manager → Evenimente de test.",
+    "testRefused": "TikTok a refuzat evenimentul: {message}",
+    "eventsTitle": "Evenimente trimise",
+    "eventsDescription": "Ultimele evenimente trimise la TikTok, o dată per comandă.",
+    "noEvents": "Încă nu există evenimente.",
+    "columns": {
+      "time": "Ora",
+      "event": "Eveniment",
+      "value": "Valoare",
+      "status": "Stare"
+    },
+    "status": {
+      "pending": "În așteptare",
+      "sent": "Trimis",
+      "failed": "Eșuat",
+      "skipped": "Omis"
+    }
   }
 }

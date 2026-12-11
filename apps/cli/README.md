@@ -1171,6 +1171,19 @@ chatbotx google-ads order-settings get                # Inbox order reporting: c
 chatbotx google-ads order-settings update --enabled true --conversionActionId <id>  # Report confirmed, paid Inbox orders to Google Ads
 ```
 
+### `tiktok-events`
+
+Needs the platform switch `tiktokOrderEvents` (otherwise `featureDisabled`).
+
+```bash
+chatbotx tiktok-events connection get                 # Pixel, test event code, sendAllOrders (never the token)
+chatbotx tiktok-events connection create --pixelCode <code> --accessToken <token>  # Connect [--testEventCode --sendAllOrders]
+chatbotx tiktok-events connection update              # [--testEventCode <code|null> --sendAllOrders <bool>]
+chatbotx tiktok-events connection delete              # Disconnect (history stays)
+chatbotx tiktok-events test-event                     # Send a test Purchase [--testEventCode]
+chatbotx tiktok-events events                         # Sent events, newest first [--limit --cursor]
+```
+
 ---
 
 ### `ig-comments`

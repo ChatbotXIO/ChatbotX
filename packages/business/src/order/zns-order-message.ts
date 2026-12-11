@@ -11,7 +11,7 @@ import {
   type ZnsTemplateInfo,
   type ZnsTemplateParam,
 } from "@chatbotx.io/integration-zalo/zns"
-import { tenantService } from "../enterprise/tenant/service"
+import { isPlatformFeatureEnabled } from "../enterprise/tenant/platform-features"
 import { ChatbotXException, validationException } from "../errors"
 import { zaloIntegrationService } from "../integration-zalo/service"
 import { logger } from "../logger"
@@ -35,7 +35,7 @@ export const znsDisabledException = () =>
   )
 
 const assertZnsEnabled = async () => {
-  if (!(await tenantService.isPlatformFeatureEnabled("zaloZnsOrders"))) {
+  if (!(await isPlatformFeatureEnabled("zaloZnsOrders"))) {
     throw znsDisabledException()
   }
 }

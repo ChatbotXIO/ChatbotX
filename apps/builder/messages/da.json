@@ -15992,5 +15992,43 @@
         "requirement": "Kræver ZNS-tilladelse til Zalo-appen. Zalo tager betaling for hver besked."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Rapportér bekræftede, betalte ordrer fra Inbox til en TikTok-pixel som Purchase-hændelser, så TikTok-annoncer kan optimere efter købere.",
+    "connected": "Forbundet",
+    "notConnected": "Ikke forbundet",
+    "pixelCode": "Pixelkode",
+    "accessToken": "Adgangstoken",
+    "accessTokenSaved": "Gemt — indsæt et nyt for at erstatte det",
+    "accessTokenHint": "Events Manager → din pixel → Indstillinger → Events API → Generér adgangstoken.",
+    "testEventCode": "Testhændelseskode",
+    "testEventCodeHint": "Events Manager → Testhændelser. Mens den er sat, sendes alle hændelser som test; ryd den for at sende rigtige hændelser.",
+    "sendAllOrders": "Rapportér også ordrer fra andre kanaler",
+    "matchingNote": "TikTok matcher købere via hashet telefonnummer og e-mail, ikke via annonceklik. Ordrer uden telefon eller e-mail sendes ikke.",
+    "connect": "Forbind",
+    "save": "Gem",
+    "saved": "Gemt",
+    "saveFailed": "Kunne ikke gemme",
+    "disconnect": "Afbryd",
+    "disconnected": "Afbrudt",
+    "sendTest": "Send testhændelse",
+    "testSent": "Testhændelse sendt. Se Events Manager → Testhændelser.",
+    "testRefused": "TikTok afviste hændelsen: {message}",
+    "eventsTitle": "Sendte hændelser",
+    "eventsDescription": "De seneste hændelser sendt til TikTok, én gang pr. ordre.",
+    "noEvents": "Ingen hændelser endnu.",
+    "columns": {
+      "time": "Tid",
+      "event": "Hændelse",
+      "value": "Værdi",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Afventer",
+      "sent": "Sendt",
+      "failed": "Mislykket",
+      "skipped": "Sprunget over"
+    }
   }
 }

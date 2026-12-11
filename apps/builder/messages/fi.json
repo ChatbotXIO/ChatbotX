@@ -15992,5 +15992,43 @@
         "requirement": "Vaatii ZNS-oikeuden Zalo-sovellukselle. Zalo veloittaa jokaisesta viestistä."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Raportoi Inboxin vahvistetut, maksetut tilaukset TikTok-pikselille Purchase-tapahtumina, jotta TikTok-mainokset optimoituvat ostajille.",
+    "connected": "Yhdistetty",
+    "notConnected": "Ei yhdistetty",
+    "pixelCode": "Pikselin koodi",
+    "accessToken": "Käyttöoikeustunnus",
+    "accessTokenSaved": "Tallennettu — liitä uusi korvataksesi sen",
+    "accessTokenHint": "Events Manager → pikselisi → Asetukset → Events API → Luo käyttöoikeustunnus.",
+    "testEventCode": "Testitapahtuman koodi",
+    "testEventCodeHint": "Events Manager → Testitapahtumat. Kun asetettu, kaikki tapahtumat lähetetään testeinä; tyhjennä lähettääksesi oikeita.",
+    "sendAllOrders": "Raportoi myös muiden kanavien tilaukset",
+    "matchingNote": "TikTok tunnistaa ostajat hajautetun puhelinnumeron ja sähköpostin perusteella, ei mainosklikkauksen. Tilauksia ilman puhelinta tai sähköpostia ei lähetetä.",
+    "connect": "Yhdistä",
+    "save": "Tallenna",
+    "saved": "Tallennettu",
+    "saveFailed": "Tallennus epäonnistui",
+    "disconnect": "Katkaise yhteys",
+    "disconnected": "Yhteys katkaistu",
+    "sendTest": "Lähetä testitapahtuma",
+    "testSent": "Testitapahtuma lähetetty. Katso Events Manager → Testitapahtumat.",
+    "testRefused": "TikTok hylkäsi tapahtuman: {message}",
+    "eventsTitle": "Lähetetyt tapahtumat",
+    "eventsDescription": "Viimeisimmät TikTokiin lähetetyt tapahtumat, kerran tilausta kohden.",
+    "noEvents": "Ei vielä tapahtumia.",
+    "columns": {
+      "time": "Aika",
+      "event": "Tapahtuma",
+      "value": "Arvo",
+      "status": "Tila"
+    },
+    "status": {
+      "pending": "Odottaa",
+      "sent": "Lähetetty",
+      "failed": "Epäonnistui",
+      "skipped": "Ohitettu"
+    }
   }
 }

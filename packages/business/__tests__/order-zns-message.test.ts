@@ -7,8 +7,8 @@ const mocks = vi.hoisted(() => ({
   listZnsTemplates: vi.fn(),
 }))
 
-vi.mock("../src/enterprise/tenant/service", () => ({
-  tenantService: { isPlatformFeatureEnabled: mocks.isEnabled },
+vi.mock("../src/enterprise/tenant/platform-features", () => ({
+  isPlatformFeatureEnabled: mocks.isEnabled,
 }))
 vi.mock("../src/integration-zalo/service", () => ({
   zaloIntegrationService: { findByInboxIdForWorkspace: mocks.findIntegration },

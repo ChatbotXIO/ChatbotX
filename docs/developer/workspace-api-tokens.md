@@ -873,7 +873,10 @@ The scope also covers the **Google Ads** operations: three reads
 (`googleAds.getStats`, `googleAds.listEvents`, `googleAds.getConnection`) plus
 the Inbox order setting (`googleAds.getOrderSettings`,
 `googleAds.updateOrderSettings`, a PATCH that a `read_only` token cannot call;
-`apps/builder/src/features/integration-google-ads/api/public.ts`). They are
+`apps/builder/src/features/integration-google-ads/api/public.ts`), and the
+**TikTok Events** operations (`tiktokEvents.*`: connection get/connect/update/
+disconnect, `sendTestEvent`, `listEvents`; behind the platform switch
+`tiktokOrderEvents`, see `docs/ads-conversion-tracking.md`). They are
 GETs, so `read_only` tokens work, and they are hidden MCP tools (reachable
 through `search_tools`/`call_tool`). Other writes (recording a conversion, retry,
 connect, consent) stay UI-only. Two call-outs, following the questionnaires and

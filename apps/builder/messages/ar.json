@@ -15992,5 +15992,43 @@
         "requirement": "يتطلب إذن ZNS لتطبيق Zalo. تفرض Zalo رسومًا على كل رسالة."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "أحداث TikTok",
+    "description": "أرسل الطلبات المؤكدة والمدفوعة من صندوق الوارد إلى بكسل TikTok كأحداث Purchase، لتحسين إعلانات TikTok للمشترين.",
+    "connected": "متصل",
+    "notConnected": "غير متصل",
+    "pixelCode": "رمز البكسل",
+    "accessToken": "رمز الوصول",
+    "accessTokenSaved": "محفوظ — الصق رمزًا جديدًا لاستبداله",
+    "accessTokenHint": "Events Manager ← البكسل ← الإعدادات ← Events API ← إنشاء رمز وصول.",
+    "testEventCode": "رمز الحدث التجريبي",
+    "testEventCodeHint": "Events Manager ← الأحداث التجريبية. أثناء تعيينه تُرسل كل الأحداث كأحداث تجريبية؛ امسحه لإرسال أحداث حقيقية.",
+    "sendAllOrders": "أرسل أيضًا الطلبات من القنوات الأخرى",
+    "matchingNote": "تطابق TikTok المشترين برقم الهاتف والبريد الإلكتروني المشفّرين، لا بالنقر على الإعلان. لا تُرسل الطلبات بدون هاتف أو بريد.",
+    "connect": "اتصال",
+    "save": "حفظ",
+    "saved": "تم الحفظ",
+    "saveFailed": "تعذر الحفظ",
+    "disconnect": "قطع الاتصال",
+    "disconnected": "تم قطع الاتصال",
+    "sendTest": "إرسال حدث تجريبي",
+    "testSent": "تم إرسال الحدث التجريبي. راجع Events Manager ← الأحداث التجريبية.",
+    "testRefused": "رفضت TikTok الحدث: {message}",
+    "eventsTitle": "الأحداث المرسلة",
+    "eventsDescription": "أحدث الأحداث المرسلة إلى TikTok، مرة لكل طلب.",
+    "noEvents": "لا توجد أحداث بعد.",
+    "columns": {
+      "time": "الوقت",
+      "event": "الحدث",
+      "value": "القيمة",
+      "status": "الحالة"
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "sent": "تم الإرسال",
+      "failed": "فشل",
+      "skipped": "تم التخطي"
+    }
   }
 }

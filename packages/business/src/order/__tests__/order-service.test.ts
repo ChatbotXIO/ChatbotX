@@ -122,6 +122,21 @@ vi.mock("../../workspace/service", () => ({
   },
 }))
 
+// The ad signals (Meta, Google, TikTok) and the order confirmation templates
+// (WhatsApp inbox, Zalo ZNS) load channel services whose dependencies (quota,
+// analytics) are not part of these tests.
+vi.mock("../../inbox/service", () => ({ inboxService: {} }))
+vi.mock("../purchase-signal", () => ({
+  sendOrderSignals: async () => ({
+    purchase: { status: "skipped", reason: "notDue" },
+    googleAds: { status: "skipped", reason: "notDue" },
+    tiktok: { status: "skipped", reason: "notDue" },
+  }),
+}))
+vi.mock("../zns-order-message", () => ({
+  buildZnsOrderAttributes: async () => null,
+  assertZnsEntry: async () => undefined,
+}))
 vi.mock("../../conversation/service", () => ({
   conversationService: {
     resolveContactInboxForSend: (...args: unknown[]) =>

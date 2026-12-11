@@ -15992,5 +15992,43 @@
         "requirement": "נדרשת הרשאת ZNS לאפליקציית Zalo. Zalo גובה תשלום על כל הודעה."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "דווח על הזמנות מאושרות ששולמו מתיבת הדואר לפיקסל של TikTok כאירועי Purchase, כדי שמודעות TikTok יתמקדו בקונים.",
+    "connected": "מחובר",
+    "notConnected": "לא מחובר",
+    "pixelCode": "קוד פיקסל",
+    "accessToken": "אסימון גישה",
+    "accessTokenSaved": "נשמר — הדבק חדש כדי להחליף",
+    "accessTokenHint": "Events Manager ← הפיקסל שלך ← הגדרות ← Events API ← יצירת אסימון גישה.",
+    "testEventCode": "קוד אירוע בדיקה",
+    "testEventCodeHint": "Events Manager ← אירועי בדיקה. כשהוא מוגדר, כל אירוע נשלח כבדיקה; נקה אותו כדי לשלוח אירועים אמיתיים.",
+    "sendAllOrders": "דווח גם על הזמנות מערוצים אחרים",
+    "matchingNote": "TikTok מזהה קונים לפי טלפון ואימייל מוצפנים, לא לפי לחיצה על מודעה. הזמנות ללא טלפון או אימייל לא נשלחות.",
+    "connect": "התחבר",
+    "save": "שמור",
+    "saved": "נשמר",
+    "saveFailed": "השמירה נכשלה",
+    "disconnect": "נתק",
+    "disconnected": "נותק",
+    "sendTest": "שלח אירוע בדיקה",
+    "testSent": "אירוע הבדיקה נשלח. בדוק ב-Events Manager ← אירועי בדיקה.",
+    "testRefused": "TikTok דחה את האירוע: {message}",
+    "eventsTitle": "אירועים שנשלחו",
+    "eventsDescription": "האירועים האחרונים שנשלחו ל-TikTok, פעם אחת לכל הזמנה.",
+    "noEvents": "אין עדיין אירועים.",
+    "columns": {
+      "time": "זמן",
+      "event": "אירוע",
+      "value": "ערך",
+      "status": "סטטוס"
+    },
+    "status": {
+      "pending": "ממתין",
+      "sent": "נשלח",
+      "failed": "נכשל",
+      "skipped": "דולג"
+    }
   }
 }

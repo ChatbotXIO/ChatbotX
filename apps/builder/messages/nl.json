@@ -15992,5 +15992,43 @@
         "requirement": "Vereist ZNS-toestemming voor de Zalo-app. Zalo rekent per bericht."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Meld bevestigde, betaalde Inbox-bestellingen als Purchase-events aan een TikTok-pixel, zodat TikTok-advertenties optimaliseren op kopers.",
+    "connected": "Gekoppeld",
+    "notConnected": "Niet gekoppeld",
+    "pixelCode": "Pixelcode",
+    "accessToken": "Toegangstoken",
+    "accessTokenSaved": "Opgeslagen — plak een nieuwe om te vervangen",
+    "accessTokenHint": "Events Manager → je pixel → Instellingen → Events API → Toegangstoken genereren.",
+    "testEventCode": "Testeventcode",
+    "testEventCodeHint": "Events Manager → Testevents. Zolang ingesteld wordt elk event als test verzonden; maak leeg om echte events te sturen.",
+    "sendAllOrders": "Meld ook bestellingen uit andere kanalen",
+    "matchingNote": "TikTok herkent kopers aan gehasht telefoonnummer en e-mail, niet aan een advertentieklik. Bestellingen zonder telefoon of e-mail worden niet verzonden.",
+    "connect": "Koppelen",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "saveFailed": "Opslaan mislukt",
+    "disconnect": "Ontkoppelen",
+    "disconnected": "Ontkoppeld",
+    "sendTest": "Testevent verzenden",
+    "testSent": "Testevent verzonden. Bekijk Events Manager → Testevents.",
+    "testRefused": "TikTok weigerde het event: {message}",
+    "eventsTitle": "Verzonden events",
+    "eventsDescription": "De laatste events naar TikTok, één keer per bestelling.",
+    "noEvents": "Nog geen events.",
+    "columns": {
+      "time": "Tijd",
+      "event": "Event",
+      "value": "Waarde",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "In afwachting",
+      "sent": "Verzonden",
+      "failed": "Mislukt",
+      "skipped": "Overgeslagen"
+    }
   }
 }

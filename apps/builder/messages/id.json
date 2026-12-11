@@ -15992,5 +15992,43 @@
         "requirement": "Memerlukan izin ZNS untuk aplikasi Zalo. Zalo mengenakan biaya untuk setiap pesan."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Laporkan pesanan Inbox yang sudah dikonfirmasi dan dibayar ke pixel TikTok sebagai event Purchase, agar iklan TikTok mengoptimalkan pembeli.",
+    "connected": "Terhubung",
+    "notConnected": "Belum terhubung",
+    "pixelCode": "Kode pixel",
+    "accessToken": "Token akses",
+    "accessTokenSaved": "Tersimpan — tempel yang baru untuk menggantinya",
+    "accessTokenHint": "Events Manager → pixel Anda → Pengaturan → Events API → Buat token akses.",
+    "testEventCode": "Kode event uji",
+    "testEventCodeHint": "Events Manager → Event uji. Selama diisi, setiap event dikirim sebagai uji; kosongkan untuk mengirim event sungguhan.",
+    "sendAllOrders": "Laporkan juga pesanan dari kanal lain",
+    "matchingNote": "TikTok mencocokkan pembeli lewat nomor telepon dan email yang di-hash, bukan klik iklan. Pesanan tanpa telepon atau email tidak dikirim.",
+    "connect": "Hubungkan",
+    "save": "Simpan",
+    "saved": "Tersimpan",
+    "saveFailed": "Gagal menyimpan",
+    "disconnect": "Putuskan",
+    "disconnected": "Terputus",
+    "sendTest": "Kirim event uji",
+    "testSent": "Event uji terkirim. Lihat Events Manager → Event uji.",
+    "testRefused": "TikTok menolak event: {message}",
+    "eventsTitle": "Event terkirim",
+    "eventsDescription": "Event terbaru yang dikirim ke TikTok, sekali per pesanan.",
+    "noEvents": "Belum ada event.",
+    "columns": {
+      "time": "Waktu",
+      "event": "Event",
+      "value": "Nilai",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Menunggu",
+      "sent": "Terkirim",
+      "failed": "Gagal",
+      "skipped": "Dilewati"
+    }
   }
 }

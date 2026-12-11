@@ -15992,5 +15992,43 @@
         "requirement": "需要 Zalo 应用的 ZNS 权限。Zalo 按每条消息收费。"
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "将收件箱中已确认并已付款的订单作为 Purchase 事件上报到 TikTok 像素，让 TikTok 广告针对购买者优化。",
+    "connected": "已连接",
+    "notConnected": "未连接",
+    "pixelCode": "像素代码",
+    "accessToken": "访问令牌",
+    "accessTokenSaved": "已保存 — 粘贴新令牌即可替换",
+    "accessTokenHint": "Events Manager → 你的像素 → 设置 → Events API → 生成访问令牌。",
+    "testEventCode": "测试事件代码",
+    "testEventCodeHint": "Events Manager → 测试事件。设置后所有事件都作为测试事件发送；清空后发送真实事件。",
+    "sendAllOrders": "同时上报其他渠道的订单",
+    "matchingNote": "TikTok 通过哈希后的电话和邮箱匹配购买者，而不是广告点击。没有电话或邮箱的订单不会上报。",
+    "connect": "连接",
+    "save": "保存",
+    "saved": "已保存",
+    "saveFailed": "保存失败",
+    "disconnect": "断开连接",
+    "disconnected": "已断开",
+    "sendTest": "发送测试事件",
+    "testSent": "测试事件已发送。请在 Events Manager → 测试事件中查看。",
+    "testRefused": "TikTok 拒绝了该事件：{message}",
+    "eventsTitle": "已发送的事件",
+    "eventsDescription": "最近发送到 TikTok 的事件，每个订单一次。",
+    "noEvents": "暂无事件。",
+    "columns": {
+      "time": "时间",
+      "event": "事件",
+      "value": "金额",
+      "status": "状态"
+    },
+    "status": {
+      "pending": "等待中",
+      "sent": "已发送",
+      "failed": "失败",
+      "skipped": "已跳过"
+    }
   }
 }

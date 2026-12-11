@@ -15992,5 +15992,43 @@
         "requirement": "Zalo アプリの ZNS 権限が必要です。Zalo はメッセージごとに課金します。"
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "受信トレイで確認・支払い済みの注文を Purchase イベントとして TikTok ピクセルに送信し、TikTok 広告を購入者向けに最適化します。",
+    "connected": "接続済み",
+    "notConnected": "未接続",
+    "pixelCode": "ピクセルコード",
+    "accessToken": "アクセストークン",
+    "accessTokenSaved": "保存済み — 置き換えるには新しいものを貼り付けます",
+    "accessTokenHint": "Events Manager → ピクセル → 設定 → Events API → アクセストークンを生成。",
+    "testEventCode": "テストイベントコード",
+    "testEventCodeHint": "Events Manager → テストイベント。設定中はすべてのイベントがテストとして送信されます。実際のイベントを送るには消去してください。",
+    "sendAllOrders": "他のチャネルの注文も送信",
+    "matchingNote": "TikTok は広告クリックではなく、ハッシュ化した電話番号とメールで購入者を照合します。電話もメールもない注文は送信されません。",
+    "connect": "接続",
+    "save": "保存",
+    "saved": "保存しました",
+    "saveFailed": "保存できませんでした",
+    "disconnect": "接続解除",
+    "disconnected": "接続を解除しました",
+    "sendTest": "テストイベントを送信",
+    "testSent": "テストイベントを送信しました。Events Manager → テストイベントで確認してください。",
+    "testRefused": "TikTok がイベントを拒否しました: {message}",
+    "eventsTitle": "送信済みイベント",
+    "eventsDescription": "TikTok に送信した最新のイベント（注文ごとに 1 回）。",
+    "noEvents": "イベントはまだありません。",
+    "columns": {
+      "time": "時刻",
+      "event": "イベント",
+      "value": "金額",
+      "status": "ステータス"
+    },
+    "status": {
+      "pending": "保留中",
+      "sent": "送信済み",
+      "failed": "失敗",
+      "skipped": "スキップ"
+    }
   }
 }

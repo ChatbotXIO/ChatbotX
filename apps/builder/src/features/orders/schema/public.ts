@@ -403,6 +403,26 @@ export const markOrderPaidPublicResponse = z.object({
     .describe(
       "The conversion reported to Google Ads for an accepted order created in the Inbox, when the customer came from a Google ad; once per order.",
     ),
+  tiktok: z
+    .discriminatedUnion("status", [
+      z.object({
+        status: z.literal("submitted"),
+        eventId: z
+          .string()
+          .describe("The TikTok event (`tiktokEvents.listEvents`)."),
+      }),
+      z.object({
+        status: z.literal("skipped"),
+        reason: z
+          .string()
+          .describe(
+            "Why nothing was sent: `notDue`, `featureDisabled`, `notConnected` (see `tiktokEvents.connect`), `notTiktokOrder`, `noCustomerIdentity` (no phone or email TikTok can match), or `error`.",
+          ),
+      }),
+    ])
+    .describe(
+      "The Purchase reported to the workspace's TikTok pixel for an accepted, paid order created in the Inbox; once per order.",
+    ),
 })
 
 export const updateOrderDetailsPublicRequest = orderIdRequest.extend({

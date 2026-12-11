@@ -187,7 +187,12 @@ conversation).
   the order to the Google Ads conversion action the workspace chose
   (`googleAds.updateOrderSettings`, off by default), only for customers who came
   from a Google ad. See `docs/google-ads-conversion-tracking.md`, "Producers".
-  `orders.markPaid` answers both outcomes (`purchase`, `googleAds`).
+- **Purchase to TikTok.** Also at that moment, while the platform switch
+  `tiktokOrderEvents` is on and the workspace has connected a pixel
+  (`tiktokEvents.connect`), the order goes to TikTok's Events API as a
+  `Purchase`. See `docs/ads-conversion-tracking.md`, "TikTok Events API".
+  `orders.markPaid` answers all three outcomes (`purchase`, `googleAds`,
+  `tiktok`).
 
 Out of scope: combos, carriers and parcel size, weight, partial transfers and
 surcharges, the structured Vietnamese address picker (the address is free text).

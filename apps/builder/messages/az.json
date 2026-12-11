@@ -15992,5 +15992,43 @@
         "requirement": "Zalo tətbiqi üçün ZNS icazəsi tələb olunur. Zalo hər mesaj üçün ödəniş alır."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Inbox-da təsdiqlənmiş və ödənilmiş sifarişləri TikTok pikselinə Purchase hadisəsi kimi göndərin ki, TikTok reklamları alıcılar üçün optimallaşsın.",
+    "connected": "Qoşulub",
+    "notConnected": "Qoşulmayıb",
+    "pixelCode": "Piksel kodu",
+    "accessToken": "Giriş tokeni",
+    "accessTokenSaved": "Saxlanılıb — əvəz etmək üçün yenisini yapışdırın",
+    "accessTokenHint": "Events Manager → pikseliniz → Ayarlar → Events API → Giriş tokeni yaradın.",
+    "testEventCode": "Test hadisə kodu",
+    "testEventCodeHint": "Events Manager → Test hadisələri. Təyin olunduqda hər hadisə test kimi göndərilir; real hadisələr üçün silin.",
+    "sendAllOrders": "Digər kanallardan olan sifarişləri də göndər",
+    "matchingNote": "TikTok alıcıları reklam klikinə görə deyil, şifrələnmiş telefon və e-poçta görə tanıyır. Telefon və ya e-poçtu olmayan sifarişlər göndərilmir.",
+    "connect": "Qoş",
+    "save": "Saxla",
+    "saved": "Saxlanıldı",
+    "saveFailed": "Saxlamaq alınmadı",
+    "disconnect": "Əlaqəni kəs",
+    "disconnected": "Əlaqə kəsildi",
+    "sendTest": "Test hadisəsi göndər",
+    "testSent": "Test hadisəsi göndərildi. Events Manager → Test hadisələrinə baxın.",
+    "testRefused": "TikTok hadisəni rədd etdi: {message}",
+    "eventsTitle": "Göndərilmiş hadisələr",
+    "eventsDescription": "TikTok-a göndərilən son hadisələr, hər sifariş üçün bir dəfə.",
+    "noEvents": "Hələ hadisə yoxdur.",
+    "columns": {
+      "time": "Vaxt",
+      "event": "Hadisə",
+      "value": "Dəyər",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Gözləyir",
+      "sent": "Göndərildi",
+      "failed": "Uğursuz",
+      "skipped": "Ötürüldü"
+    }
   }
 }

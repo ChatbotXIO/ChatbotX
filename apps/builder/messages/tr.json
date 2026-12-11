@@ -15992,5 +15992,43 @@
         "requirement": "Zalo uygulaması için ZNS izni gerekir. Zalo her mesaj için ücret alır."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Gelen Kutusu'ndaki onaylanmış, ödenmiş siparişleri TikTok pikseline Purchase olayı olarak bildirin; TikTok reklamları alıcılara göre optimize olsun.",
+    "connected": "Bağlı",
+    "notConnected": "Bağlı değil",
+    "pixelCode": "Piksel kodu",
+    "accessToken": "Erişim belirteci",
+    "accessTokenSaved": "Kaydedildi — değiştirmek için yenisini yapıştırın",
+    "accessTokenHint": "Events Manager → pikseliniz → Ayarlar → Events API → Erişim belirteci oluştur.",
+    "testEventCode": "Test olay kodu",
+    "testEventCodeHint": "Events Manager → Test olayları. Ayarlıyken her olay test olarak gönderilir; gerçek olaylar için temizleyin.",
+    "sendAllOrders": "Diğer kanallardaki siparişleri de bildir",
+    "matchingNote": "TikTok alıcıları reklam tıklamasıyla değil, karma telefon ve e-postayla eşleştirir. Telefonu veya e-postası olmayan siparişler gönderilmez.",
+    "connect": "Bağlan",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "saveFailed": "Kaydedilemedi",
+    "disconnect": "Bağlantıyı kes",
+    "disconnected": "Bağlantı kesildi",
+    "sendTest": "Test olayı gönder",
+    "testSent": "Test olayı gönderildi. Events Manager → Test olaylarına bakın.",
+    "testRefused": "TikTok olayı reddetti: {message}",
+    "eventsTitle": "Gönderilen olaylar",
+    "eventsDescription": "TikTok'a gönderilen son olaylar, sipariş başına bir kez.",
+    "noEvents": "Henüz olay yok.",
+    "columns": {
+      "time": "Zaman",
+      "event": "Olay",
+      "value": "Değer",
+      "status": "Durum"
+    },
+    "status": {
+      "pending": "Bekliyor",
+      "sent": "Gönderildi",
+      "failed": "Başarısız",
+      "skipped": "Atlandı"
+    }
   }
 }

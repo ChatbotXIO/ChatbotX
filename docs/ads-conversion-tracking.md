@@ -517,6 +517,57 @@ reachable through `search_tools` / `call_tool`):
   reaching Meta. Any refusal (no dataset, not connected, unsupported channel)
   is logged and answered `skipped`; the order change stands.
 
+## TikTok Events API (Inbox orders)
+
+Behind the platform switch `tiktokOrderEvents` (`/admin/platform-features`,
+off by default, because the partner permission for TikTok messaging events is
+not granted yet). With the switch off every `tiktokEvents.*` call is a 403
+`featureDisabled` and the settings row is hidden.
+
+- **Connection.** Settings → Integrations → TikTok Events: a member pastes the
+  pixel code and an access token generated in Events Manager (the TikTok
+  channel's login token cannot call the Events API). One row per workspace in
+  `TiktokEventsConnection`; the token is stored encrypted (`{ accessToken }`
+  through `encryptUtils`, like the manual Meta CAPI token, and like it not
+  covered by `rotate:encryption-key`). An optional test event code sends every
+  event as a test event; `tiktokEvents.sendTestEvent` sends one test
+  `Purchase` to check the pixel and token.
+- **What is sent.** When `sendOrderSignals` runs (a manual order confirmed and
+  paid), `sendOrderTiktokPurchase` reports the order if it came from a TikTok
+  conversation, or any order when `sendAllOrders` is on. The event is a web
+  event (`event_source: web`, the pixel code) named `Purchase`, with the
+  order's total, currency, number and lines, and the buyer as SHA-256 of the
+  E.164 phone (with `+`, the workspace's target country for local numbers),
+  the normalized email and the contact id (`external_id`). A buyer with neither
+  phone nor email is `skipped` (`noCustomerIdentity`).
+- **Matching limit.** TikTok matches the buyer by phone and email only: there is
+  no ad click id on TikTok messages yet. When the messaging-events permission
+  arrives the click id can be added to the same payload.
+- **Once per order.** `event_id` = `order-purchase-<orderId>` and the
+  `(workspaceId, eventId)` unique key of `TiktokConversionEvent` keep one row
+  per order; asking again answers the recorded row.
+- **Delivery.** The row is written `pending`, then the integration job
+  `sendTiktokConversionEvent` (5 attempts, exponential backoff from 30 s)
+  sends it. Rate limits, TikTok server errors and network failures are retried;
+  another refusal, or the last attempt, ends `failed` with TikTok's code and
+  message; a switch turned off or a removed connection ends `skipped`. A `sent`
+  row is never sent again.
+- **History.** `tiktokEvents.listEvents` (newest first, cursor paging) and the
+  settings page. Rows are drained with the workspace (`HEAVY_WORKSPACE_TABLES`);
+  deleting the order or contact keeps the row (SET NULL).
+
+| Operation | Route | CLI |
+| --- | --- | --- |
+| `tiktokEvents.getConnection` | `GET /v1/tiktok-events/connection` | `tiktok-events connection get` |
+| `tiktokEvents.connect` | `POST /v1/tiktok-events/connection` | `tiktok-events connection create` |
+| `tiktokEvents.update` | `PATCH /v1/tiktok-events/connection` | `tiktok-events connection update` |
+| `tiktokEvents.disconnect` | `DELETE /v1/tiktok-events/connection` | `tiktok-events connection delete` |
+| `tiktokEvents.sendTestEvent` | `POST /v1/tiktok-events/test-event` | `tiktok-events test-event` |
+| `tiktokEvents.listEvents` | `GET /v1/tiktok-events/events` | `tiktok-events events` |
+
+All use the `ads` token scope; the builder actions (workspace super admin)
+call the same `tiktokEventsService` methods.
+
 ## Where Ads dashboard metrics come from
 
 **Scope of a per-channel Ads section.** The section's channel is fixed by its route; the

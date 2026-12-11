@@ -345,6 +345,18 @@ export const possibleErrorsOnSettingOrderMessageTemplates = {
   featureDisabled,
 } satisfies ErrorMap
 
+/** TikTok Events reads: the platform's `tiktokOrderEvents` switch must be on. */
+export const possibleErrorsOnReadingTiktokEvents = {
+  ...possibleErrorsOnListingResource,
+  featureDisabled,
+} satisfies ErrorMap
+
+/** TikTok Events writes: the platform's `tiktokOrderEvents` switch must be on. */
+export const possibleErrorsOnMutatingTiktokEvents = {
+  ...possibleErrorsOnMutatingResource,
+  featureDisabled,
+} satisfies ErrorMap
+
 /** `conversations.syncMessages`: a second sync of the same inbox is refused while one runs. */
 export const possibleErrorsOnSyncingMessages = {
   ...possibleErrorsOnMutatingResource,

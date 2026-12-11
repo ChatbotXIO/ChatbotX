@@ -7,6 +7,10 @@ import {
 } from "../google-ads/order-purchase"
 import { logger } from "../logger"
 import { sendManualEvent } from "../meta-conversions/manual-event"
+import {
+  type OrderTiktokSignal,
+  sendOrderTiktokPurchase,
+} from "../tiktok-events/order-purchase"
 import { workspaceService } from "../workspace/service"
 
 /** A manually settled order counts as a sale once it is confirmed and paid. */
@@ -99,11 +103,12 @@ export const sendOrderPurchaseSignal = async (
 export type OrderSignals = {
   purchase: OrderPurchaseSignal
   googleAds: OrderGoogleAdsSignal
+  tiktok: OrderTiktokSignal
 }
 
 /**
  * Tells every ad platform about a confirmed, paid order once: the Meta
- * Purchase and the Google Ads conversion. Each platform is independent and best
+ * Purchase, the Google Ads conversion and the TikTok Purchase. Each platform is independent and best
  * effort: one failing never stops the other, and nothing is thrown.
  */
 export const sendOrderSignals = async (
@@ -111,11 +116,12 @@ export const sendOrderSignals = async (
 ): Promise<OrderSignals> => {
   if (!isOrderPurchaseDue(order)) {
     const notDue = { status: "skipped", reason: "notDue" } as const
-    return { purchase: notDue, googleAds: notDue }
+    return { purchase: notDue, googleAds: notDue, tiktok: notDue }
   }
-  const [purchase, googleAds] = await Promise.all([
+  const [purchase, googleAds, tiktok] = await Promise.all([
     sendOrderPurchaseSignal(order),
     sendOrderGoogleAdsConversion(order),
+    sendOrderTiktokPurchase(order),
   ])
-  return { purchase, googleAds }
+  return { purchase, googleAds, tiktok }
 }

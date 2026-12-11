@@ -6,7 +6,6 @@ import {
   type PlatformFeatureKey,
   type PlatformFeatures,
   ROOT_TENANT_ID,
-  resolvePlatformFeatureFlags,
 } from "@chatbotx.io/database/partials"
 import {
   connectionRepository,
@@ -23,6 +22,12 @@ import { userQuotaService } from "../../user-quota/service"
 import { workspaceLifecycleService } from "../../workspace-lifecycle/service"
 import { customDomainCacheTags } from "../custom-domain/service"
 import { tenantHelpCacheTag } from "../tenant-help-item/service"
+import {
+  findTenantByIdCached,
+  getPlatformFeatureFlags,
+  isPlatformFeatureEnabled,
+  tenantIdCacheTag,
+} from "./platform-features"
 
 type TenantStatus = "active" | "suspended"
 
@@ -49,7 +54,7 @@ type TenantBrandingData = {
 const ownerCacheTag = (ownerId: string) => `tenant:owner:${ownerId}`
 
 /** Tag shared by `findById`'s cache entry and every write that must bust it. */
-const idCacheTag = (tenantId: string) => `tenant:${tenantId}`
+const idCacheTag = tenantIdCacheTag
 
 const statusCacheTags = (tenantId: string, ownerId: string): string[] => [
   idCacheTag(tenantId),
@@ -77,28 +82,19 @@ async function bustTenantCaches(
  */
 export const tenantService = {
   findById(tenantId: string) {
-    return withCache(
-      idCacheTag(tenantId),
-      () =>
-        db.query.tenantModel.findFirst({
-          where: { id: tenantId },
-        }),
-      { tags: [idCacheTag(tenantId)] },
-    )
+    return findTenantByIdCached(tenantId)
   },
 
   /**
    * The platform switches (root tenant), every one resolved to a boolean.
    * Cached with the root tenant row; `updatePlatformFeatures` busts it.
    */
-  async getPlatformFeatureFlags(): Promise<PlatformFeatureFlags> {
-    const root = await this.findById(ROOT_TENANT_ID)
-    return resolvePlatformFeatureFlags(root?.platformFeatures)
+  getPlatformFeatureFlags(): Promise<PlatformFeatureFlags> {
+    return getPlatformFeatureFlags()
   },
 
-  async isPlatformFeatureEnabled(key: PlatformFeatureKey): Promise<boolean> {
-    const flags = await this.getPlatformFeatureFlags()
-    return flags[key]
+  isPlatformFeatureEnabled(key: PlatformFeatureKey): Promise<boolean> {
+    return isPlatformFeatureEnabled(key)
   },
 
   /** Super-admin write: replaces the root tenant's platform switches. */

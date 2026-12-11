@@ -15992,5 +15992,43 @@
         "requirement": "Nécessite l'autorisation ZNS pour l'application Zalo. Zalo facture chaque message."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Envoyez les commandes confirmées et payées de l'Inbox à un pixel TikTok sous forme d'événements Purchase, pour que les publicités TikTok ciblent les acheteurs.",
+    "connected": "Connecté",
+    "notConnected": "Non connecté",
+    "pixelCode": "Code du pixel",
+    "accessToken": "Jeton d'accès",
+    "accessTokenSaved": "Enregistré — collez-en un nouveau pour le remplacer",
+    "accessTokenHint": "Events Manager → votre pixel → Paramètres → Events API → Générer un jeton d'accès.",
+    "testEventCode": "Code d'événement de test",
+    "testEventCodeHint": "Events Manager → Événements de test. Tant qu'il est défini, chaque événement est envoyé en test ; videz-le pour envoyer de vrais événements.",
+    "sendAllOrders": "Envoyer aussi les commandes des autres canaux",
+    "matchingNote": "TikTok reconnaît les acheteurs grâce à leur téléphone et e-mail hachés, pas au clic publicitaire. Les commandes sans téléphone ni e-mail ne sont pas envoyées.",
+    "connect": "Connecter",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "saveFailed": "Échec de l'enregistrement",
+    "disconnect": "Déconnecter",
+    "disconnected": "Déconnecté",
+    "sendTest": "Envoyer un événement de test",
+    "testSent": "Événement de test envoyé. Voir Events Manager → Événements de test.",
+    "testRefused": "TikTok a refusé l'événement : {message}",
+    "eventsTitle": "Événements envoyés",
+    "eventsDescription": "Les derniers événements envoyés à TikTok, une fois par commande.",
+    "noEvents": "Aucun événement pour l'instant.",
+    "columns": {
+      "time": "Heure",
+      "event": "Événement",
+      "value": "Valeur",
+      "status": "Statut"
+    },
+    "status": {
+      "pending": "En attente",
+      "sent": "Envoyé",
+      "failed": "Échec",
+      "skipped": "Ignoré"
+    }
   }
 }

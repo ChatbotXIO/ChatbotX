@@ -15992,5 +15992,43 @@
         "requirement": "Cần quyền ZNS cho app Zalo. Zalo tính phí từng tin."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Gửi các đơn tạo trong Inbox đã xác nhận và đã thanh toán lên pixel TikTok dưới dạng sự kiện Purchase, để quảng cáo TikTok tối ưu theo người mua.",
+    "connected": "Đã kết nối",
+    "notConnected": "Chưa kết nối",
+    "pixelCode": "Mã pixel",
+    "accessToken": "Access token",
+    "accessTokenSaved": "Đã lưu — dán token mới để thay",
+    "accessTokenHint": "Events Manager → pixel của bạn → Cài đặt → Events API → Tạo access token.",
+    "testEventCode": "Mã sự kiện thử",
+    "testEventCodeHint": "Events Manager → Sự kiện thử. Khi có mã này, mọi sự kiện được gửi dưới dạng sự kiện thử; xoá mã để gửi sự kiện thật.",
+    "sendAllOrders": "Gửi cả đơn từ kênh khác",
+    "matchingNote": "TikTok nhận ra người mua bằng số điện thoại và email đã mã hoá, không phải bằng lượt bấm quảng cáo. Đơn không có số điện thoại hoặc email sẽ không được gửi.",
+    "connect": "Kết nối",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "saveFailed": "Không lưu được",
+    "disconnect": "Ngắt kết nối",
+    "disconnected": "Đã ngắt kết nối",
+    "sendTest": "Gửi sự kiện thử",
+    "testSent": "Đã gửi sự kiện thử. Xem trong Events Manager → Sự kiện thử.",
+    "testRefused": "TikTok từ chối sự kiện: {message}",
+    "eventsTitle": "Sự kiện đã gửi",
+    "eventsDescription": "Các sự kiện gần nhất đã gửi lên TikTok, mỗi đơn một lần.",
+    "noEvents": "Chưa có sự kiện nào.",
+    "columns": {
+      "time": "Thời gian",
+      "event": "Sự kiện",
+      "value": "Giá trị",
+      "status": "Trạng thái"
+    },
+    "status": {
+      "pending": "Đang chờ",
+      "sent": "Đã gửi",
+      "failed": "Thất bại",
+      "skipped": "Bỏ qua"
+    }
   }
 }

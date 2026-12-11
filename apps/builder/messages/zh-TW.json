@@ -15992,5 +15992,43 @@
         "requirement": "需要 Zalo 應用程式的 ZNS 權限。Zalo 依每則訊息收費。"
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "將收件匣中已確認且已付款的訂單作為 Purchase 事件回傳到 TikTok 像素，讓 TikTok 廣告針對購買者最佳化。",
+    "connected": "已連結",
+    "notConnected": "未連結",
+    "pixelCode": "像素代碼",
+    "accessToken": "存取權杖",
+    "accessTokenSaved": "已儲存 — 貼上新權杖即可取代",
+    "accessTokenHint": "Events Manager → 你的像素 → 設定 → Events API → 產生存取權杖。",
+    "testEventCode": "測試事件代碼",
+    "testEventCodeHint": "Events Manager → 測試事件。設定後所有事件都以測試事件傳送；清除後傳送真實事件。",
+    "sendAllOrders": "同時回傳其他管道的訂單",
+    "matchingNote": "TikTok 以雜湊後的電話和電子郵件比對購買者，而非廣告點擊。沒有電話或電子郵件的訂單不會傳送。",
+    "connect": "連結",
+    "save": "儲存",
+    "saved": "已儲存",
+    "saveFailed": "儲存失敗",
+    "disconnect": "中斷連結",
+    "disconnected": "已中斷連結",
+    "sendTest": "傳送測試事件",
+    "testSent": "測試事件已傳送。請在 Events Manager → 測試事件中查看。",
+    "testRefused": "TikTok 拒絕了此事件：{message}",
+    "eventsTitle": "已傳送的事件",
+    "eventsDescription": "最近傳送到 TikTok 的事件，每筆訂單一次。",
+    "noEvents": "尚無事件。",
+    "columns": {
+      "time": "時間",
+      "event": "事件",
+      "value": "金額",
+      "status": "狀態"
+    },
+    "status": {
+      "pending": "等待中",
+      "sent": "已傳送",
+      "failed": "失敗",
+      "skipped": "已略過"
+    }
   }
 }

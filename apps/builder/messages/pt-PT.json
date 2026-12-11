@@ -15992,5 +15992,43 @@
         "requirement": "Requer permissão ZNS para a app do Zalo. O Zalo cobra cada mensagem."
       }
     }
+  },
+  "tiktokEvents": {
+    "title": "TikTok Events",
+    "description": "Envie encomendas do Inbox confirmadas e pagas para um pixel do TikTok como eventos Purchase, para que os anúncios do TikTok otimizem para compradores.",
+    "connected": "Ligado",
+    "notConnected": "Não ligado",
+    "pixelCode": "Código do pixel",
+    "accessToken": "Token de acesso",
+    "accessTokenSaved": "Guardado — cole um novo para o substituir",
+    "accessTokenHint": "Events Manager → o seu pixel → Definições → Events API → Gerar token de acesso.",
+    "testEventCode": "Código de evento de teste",
+    "testEventCodeHint": "Events Manager → Eventos de teste. Enquanto definido, todos os eventos são enviados como teste; limpe-o para enviar eventos reais.",
+    "sendAllOrders": "Enviar também encomendas de outros canais",
+    "matchingNote": "O TikTok identifica compradores pelo telefone e e-mail com hash, não pelo clique no anúncio. Encomendas sem telefone ou e-mail não são enviadas.",
+    "connect": "Ligar",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "saveFailed": "Não foi possível guardar",
+    "disconnect": "Desligar",
+    "disconnected": "Desligado",
+    "sendTest": "Enviar evento de teste",
+    "testSent": "Evento de teste enviado. Veja Events Manager → Eventos de teste.",
+    "testRefused": "O TikTok recusou o evento: {message}",
+    "eventsTitle": "Eventos enviados",
+    "eventsDescription": "Os últimos eventos enviados ao TikTok, uma vez por encomenda.",
+    "noEvents": "Ainda não há eventos.",
+    "columns": {
+      "time": "Hora",
+      "event": "Evento",
+      "value": "Valor",
+      "status": "Estado"
+    },
+    "status": {
+      "pending": "Pendente",
+      "sent": "Enviado",
+      "failed": "Falhou",
+      "skipped": "Ignorado"
+    }
   }
 }
