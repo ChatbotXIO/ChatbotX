@@ -40,7 +40,6 @@ import {
   type QuotaMetric,
 } from "../quota-shared/live-counter-store"
 
-export type { TeamMemberScope } from "../quota-shared/level-store"
 export type { QuotaMetric } from "../quota-shared/live-counter-store"
 
 /**
@@ -1012,23 +1011,6 @@ class UserQuotaService extends BaseService {
     }
 
     await this.store.invalidate(ownerId)
-  }
-
-  /**
-   * Source-of-truth resource counts across every workspace on the deployment,
-   * for the enterprise `DeploymentQuota` reconcile.
-   */
-  async countDeploymentUsage(): Promise<{
-    contactsUsed: number
-    workspacesUsed: number
-    channelsUsed: number
-    teamMembersUsed: number
-  }> {
-    const [counts, teamMembersUsed] = await Promise.all([
-      this.countWorkspaceScopedUsage(sql`true`),
-      this.countDistinctTeamMembersForDeployment(),
-    ])
-    return { ...counts, teamMembersUsed }
   }
 
   /**

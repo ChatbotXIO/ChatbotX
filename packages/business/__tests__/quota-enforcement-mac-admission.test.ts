@@ -104,6 +104,7 @@ const deploymentQuotaService = vi.hoisted(() => ({
   isLimitReached: vi.fn(async () => false),
 }))
 vi.mock("../src/enterprise/license/deployment-quota.service", () => ({
+  deploymentQuotaLockKey: (metric: string) => `quota:deployment:${metric}`,
   deploymentQuotaService,
 }))
 

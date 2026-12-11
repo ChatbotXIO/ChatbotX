@@ -27,9 +27,6 @@ vi.mock("../src/enterprise/license/service", () => ({
 vi.mock("../src/enterprise/license/deployment-quota.service", () => ({
   deploymentQuotaService: { getLiveUsage: async () => mocks.live },
 }))
-vi.mock("../src/user-quota/service", () => ({
-  userQuotaService: { countDistinctTeamMembersForDeployment: async () => 3 },
-}))
 vi.mock("@chatbotx.io/database/repositories/deployment-quota", () => ({
   deploymentQuotaRepository: { listPeriods: mocks.listPeriods },
 }))
@@ -61,7 +58,8 @@ beforeEach(() => {
   mocks.live = {
     workspaces: 2,
     channels: 0,
-    teamMembers: 0,
+    // The count the quota sync grounded: no fresh count per read.
+    teamMembers: 3,
     contacts: 0,
     mac: 120,
     botMessages: 0,

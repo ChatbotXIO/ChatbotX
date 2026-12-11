@@ -2,18 +2,18 @@ import { macAnalyticsService, macTrackingService } from "@chatbotx.io/analytics"
 import { db, type Transaction } from "@chatbotx.io/database/client"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { distributedLock, withCache } from "@chatbotx.io/redis"
-import { deploymentQuotaService } from "../enterprise/license/deployment-quota.service"
+import {
+  deploymentQuotaLockKey,
+  deploymentQuotaService,
+} from "../enterprise/license/deployment-quota.service"
 import { tenantService } from "../enterprise/tenant/service"
 import { logger } from "../logger"
 import {
   type QuotaLevelStore,
   readQuotaMetric,
-} from "../quota-shared/level-store"
-import {
-  type QuotaMetric,
   type TeamMemberScope,
-  userQuotaService,
-} from "../user-quota/service"
+} from "../quota-shared/level-store"
+import { type QuotaMetric, userQuotaService } from "../user-quota/service"
 import { workspaceUsageService } from "../workspace-usage/service"
 import { quotaEnforcementEnv } from "./keys"
 import {
@@ -195,8 +195,9 @@ class QuotaEnforcementService {
   private lockKeyFor(ctx: QuotaContext, userId: string, metric: QuotaMetric) {
     // One key for everyone in enterprise, never nested tenant + deployment
     // locks (the deployment pool is the widest scope, so it serializes all).
+    // The deployment quota sync takes the same keys while it counts.
     if (ctx.deploymentEnabled) {
-      return `quota:deployment:${metric}`
+      return deploymentQuotaLockKey(metric)
     }
     return this.isPooled(ctx)
       ? `quota:${ctx.tenantId}:${metric}`
@@ -328,9 +329,12 @@ class QuotaEnforcementService {
       return
     }
 
-    for (const level of this.levelsForCtx(ctx, userId)) {
-      await level.store.incrementBy(metric, count)
-    }
+    // Each level is its own counter: no ordering between them.
+    await Promise.all(
+      this.levelsForCtx(ctx, userId).map((level) =>
+        level.store.incrementBy(metric, count),
+      ),
+    )
   }
 
   /** {@link releaseBy} body for an already-resolved context. */
@@ -344,9 +348,11 @@ class QuotaEnforcementService {
       return
     }
 
-    for (const level of this.levelsForCtx(ctx, userId)) {
-      await level.store.releaseBy(metric, count)
-    }
+    await Promise.all(
+      this.levelsForCtx(ctx, userId).map((level) =>
+        level.store.releaseBy(metric, count),
+      ),
+    )
   }
 
   private async runPostCommitCounters(args: MacPostCommitArgs): Promise<void> {
@@ -390,11 +396,13 @@ class QuotaEnforcementService {
       timeoutInSeconds: LOCK_TIMEOUT_SECONDS,
       retryTimeoutInSeconds: args.lockWaitSeconds,
       fn: async (): Promise<MacAdmissionResult<T>> => {
-        const remaining = await this.dualRemainingSlotsForCtx(
-          args.ctx,
-          args.ownerId,
-          "mac",
-        )
+        // The owner's quota rows are read inside the lock, once, alongside the
+        // remaining slots: a rollover while waiting cannot write the ledger
+        // row under the old period.
+        const [remaining, levels] = await Promise.all([
+          this.dualRemainingSlotsForCtx(args.ctx, args.ownerId, "mac"),
+          this.loadLevels(args.ctx, args.ownerId),
+        ])
         if (remaining === 0) {
           return {
             ok: false,
@@ -406,12 +414,7 @@ class QuotaEnforcementService {
         // record presence against (mirrors the async tracker, which skips
         // period-less owners), but a finite `remaining` still means a configured
         // MAC limit exists and must be consumed via the live quota counter.
-        // It is refreshed inside the lock so a rollover while waiting cannot
-        // write the ledger row under the old period.
-        const periodStart = ledgerPeriodStart(
-          await this.loadLevels(args.ctx, args.ownerId),
-          args.ownerId,
-        )
+        const periodStart = ledgerPeriodStart(levels, args.ownerId)
         const { value, counted } = await runNewContactTransaction({
           ...args,
           periodStart,

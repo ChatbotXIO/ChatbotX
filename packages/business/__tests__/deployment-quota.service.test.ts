@@ -38,6 +38,7 @@ const redisClient = vi.hoisted(() => ({
   del: vi.fn(),
   eval: vi.fn(),
   multi: vi.fn(),
+  pipeline: vi.fn(),
 }))
 const hsetnx = (key: string, field: string, value: string): number => {
   if (hash(key).has(field)) {
@@ -109,13 +110,35 @@ const raise = (
   }
   return 0
 }
+// `ROLL_DEPLOYMENT_PERIOD_LUA`: a marker for another month resets both
+// period counters and moves the marker; no marker is left alone.
+const roll = (key: string, periodIso: string): number => {
+  const marker = hash(key).get("periodStart")
+  if (marker !== undefined && marker !== periodIso) {
+    hset(key, "mac", "0", "monthlyBotMessages", "0", "periodStart", periodIso)
+    return 1
+  }
+  return 0
+}
+const evalScript = (_script: string, _keys: number, ...args: string[]) =>
+  args.length === 2
+    ? roll(args[0] as string, args[1] as string)
+    : raise(...(args as [string, string, string, string, string]))
 redisClient.eval.mockImplementation(
-  (
-    _script: string,
-    _keys: number,
-    ...args: [string, string, string, string, string]
-  ) => Promise.resolve(raise(...args)),
+  (script: string, keys: number, ...args: string[]) =>
+    Promise.resolve(evalScript(script, keys, ...args)),
 )
+redisClient.pipeline.mockImplementation(() => {
+  const ops: (() => unknown)[] = []
+  const pipeline = {
+    eval: (script: string, keys: number, ...args: string[]) => {
+      ops.push(() => evalScript(script, keys, ...args))
+      return pipeline
+    },
+    exec: () => Promise.resolve(ops.map((op) => [null, op()])),
+  }
+  return pipeline
+})
 redisClient.multi.mockImplementation(() => {
   const ops: (() => unknown)[] = []
   const tx = {
@@ -131,12 +154,46 @@ redisClient.multi.mockImplementation(() => {
   }
   return tx
 })
+const locks = vi.hoisted(() => ({ held: [] as string[] }))
+const store = vi.hoisted(() => ({
+  values: new Map<string, unknown>(),
+  failPut: false,
+}))
 vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: { useExisting: async () => redisClient },
+  distributedLock: {
+    runExclusive: async ({
+      key,
+      fn,
+    }: {
+      key: string
+      fn: () => Promise<unknown>
+    }) => {
+      locks.held.push(key)
+      try {
+        return await fn()
+      } finally {
+        locks.held.splice(locks.held.indexOf(key), 1)
+      }
+    },
+  },
   distributedStore: {
-    get: async () => null,
-    put: async () => undefined,
-    delete: async () => undefined,
+    // The row cache is never served in these tests; the pending close is.
+    get: async (key: string) =>
+      key === "deployment-quota:pending-close"
+        ? (store.values.get(key) ?? null)
+        : null,
+    put: (key: string, value: unknown) => {
+      if (store.failPut) {
+        return Promise.reject(new Error("redis down"))
+      }
+      store.values.set(key, JSON.parse(JSON.stringify(value)))
+      return Promise.resolve()
+    },
+    delete: (key: string) => {
+      store.values.delete(key)
+      return Promise.resolve()
+    },
     admitWithinLimit: (...args: [string, string, number | null]) =>
       Promise.resolve(admitWithinLimit(...args)),
     decrementFloor: (...args: [string, string, number]) =>
@@ -173,7 +230,14 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   },
 }))
 
+const counts = (over: Record<string, number> = {}) => ({
+  workspacesUsed: 0,
+  channelsUsed: 0,
+  teamMembersUsed: 0,
+  ...over,
+})
 const repo = vi.hoisted(() => ({
+  countResources: vi.fn(),
   find: vi.fn(async () => null as unknown),
   upsertUsage: vi.fn(async () => undefined),
   recordPeriod: vi.fn(async () => undefined),
@@ -206,12 +270,6 @@ vi.mock(
 )
 
 const userQuotaService = vi.hoisted(() => ({
-  countDeploymentUsage: vi.fn(async () => ({
-    contactsUsed: 0,
-    workspacesUsed: 0,
-    channelsUsed: 0,
-    teamMembersUsed: 0,
-  })),
   countDistinctTeamMembersForDeployment: vi.fn(async () => 0),
 }))
 vi.mock("../src/user-quota/service", () => ({ userQuotaService }))
@@ -249,6 +307,10 @@ beforeEach(() => {
     limitPolicies: null,
   }
   state.hashes.clear()
+  store.values.clear()
+  store.failPut = false
+  locks.held = []
+  repo.countResources.mockResolvedValue(counts())
   ledgers.mac.clear()
   ledgers.monthlyBotMessages.clear()
   ledgers.lifetimeBotMessages = 0
@@ -453,10 +515,12 @@ describe("reconcile", () => {
     )
   })
 
-  test("a failed closing-month record aborts before the row moves on, so the next run retries it", async () => {
+  test("a failed closing-month record is kept pending and the rollover goes on", async () => {
     repo.find.mockResolvedValue(
-      storedRow({ periodStart: OCTOBER, periodEnd: NOVEMBER }),
+      storedRow({ periodStart: OCTOBER, periodEnd: NOVEMBER, macUsed: 40 }),
     )
+    hash(LIVE_KEY).set("mac", "45")
+    ledgers.mac.set(OCTOBER.toISOString(), 40)
     repo.recordPeriod.mockRejectedValueOnce(new Error("db down"))
 
     await expect(
@@ -464,18 +528,84 @@ describe("reconcile", () => {
         periodStart: NOVEMBER,
         periodEnd: DECEMBER,
       }),
-    ).rejects.toThrow("db down")
-    expect(repo.upsertUsage).not.toHaveBeenCalled()
-
-    // The row still names October, so the retry records the closing month.
+    ).resolves.toEqual({ rolledOver: true })
+    // The counters moved on to November ...
+    expect(repo.upsertUsage).toHaveBeenCalledWith(
+      expect.objectContaining({ periodStart: NOVEMBER, macUsed: 0 }),
+    )
+    expect(hash(LIVE_KEY).get("mac")).toBe("0")
+    // ... and the next run records October from the pending copy.
+    repo.find.mockResolvedValue(
+      storedRow({ periodStart: NOVEMBER, periodEnd: DECEMBER }),
+    )
+    repo.recordPeriod.mockClear()
     await deploymentQuotaService.reconcile({
       periodStart: NOVEMBER,
       periodEnd: DECEMBER,
     })
-    expect(repo.recordPeriod).toHaveBeenCalledWith(
-      expect.objectContaining({ periodStart: OCTOBER }),
+    expect(repo.recordPeriod).toHaveBeenCalledWith({
+      licenseId: "lic-1",
+      periodStart: OCTOBER,
+      periodEnd: NOVEMBER,
+      figures: expect.objectContaining({ macUsed: 40 }),
+    })
+    expect(store.values.size).toBe(0)
+  })
+
+  test("when the closing month can be neither recorded nor kept, the row stays on it", async () => {
+    repo.find.mockResolvedValue(
+      storedRow({ periodStart: OCTOBER, periodEnd: NOVEMBER }),
     )
-    expect(repo.upsertUsage).toHaveBeenCalledTimes(1)
+    repo.recordPeriod.mockRejectedValueOnce(new Error("db down"))
+    store.failPut = true
+
+    await expect(
+      deploymentQuotaService.reconcile({
+        periodStart: NOVEMBER,
+        periodEnd: DECEMBER,
+      }),
+    ).rejects.toThrow("redis down")
+    expect(repo.upsertUsage).not.toHaveBeenCalled()
+  })
+
+  test("counts and writes resources under their enforcement locks", async () => {
+    repo.countResources.mockImplementation(() => {
+      expect(locks.held).toEqual([
+        "quota:deployment:workspaces",
+        "quota:deployment:channels",
+        "quota:deployment:teamMembers",
+      ])
+      return Promise.resolve(counts({ workspacesUsed: 3 }))
+    })
+
+    await deploymentQuotaService.reconcile({
+      periodStart: NOVEMBER,
+      periodEnd: DECEMBER,
+    })
+
+    expect(repo.countResources).toHaveBeenCalledTimes(1)
+    expect(hash(LIVE_KEY).get("workspaces")).toBe("3")
+    expect(locks.held).toEqual([])
+  })
+
+  test("contacts are not counted: the row keeps the live counter", async () => {
+    repo.find.mockResolvedValue(
+      storedRow({
+        periodStart: NOVEMBER,
+        periodEnd: DECEMBER,
+        contactsUsed: 4,
+      }),
+    )
+    hash(LIVE_KEY).set("contacts", "9")
+
+    await deploymentQuotaService.reconcile({
+      periodStart: NOVEMBER,
+      periodEnd: DECEMBER,
+    })
+
+    expect(repo.upsertUsage).toHaveBeenCalledWith(
+      expect.objectContaining({ contactsUsed: 9 }),
+    )
   })
 
   test("a repeated run in the same month records no closing month", async () => {
@@ -522,19 +652,9 @@ describe("reconcile", () => {
     repo.find.mockResolvedValue(
       storedRow({ periodStart: NOVEMBER, periodEnd: DECEMBER }),
     )
-    userQuotaService.countDeploymentUsage
-      .mockResolvedValueOnce({
-        contactsUsed: 0,
-        workspacesUsed: 5,
-        channelsUsed: 0,
-        teamMembersUsed: 0,
-      })
-      .mockResolvedValueOnce({
-        contactsUsed: 0,
-        workspacesUsed: 4,
-        channelsUsed: 0,
-        teamMembersUsed: 0,
-      })
+    repo.countResources
+      .mockResolvedValueOnce(counts({ workspacesUsed: 5 }))
+      .mockResolvedValueOnce(counts({ workspacesUsed: 4 }))
 
     await deploymentQuotaService.reconcile({
       periodStart: NOVEMBER,
@@ -615,5 +735,110 @@ describe("reconcile", () => {
 
     expect(repo.upsertUsage).toHaveBeenCalledTimes(1)
     expect(repo.recordPeriod).not.toHaveBeenCalled()
+  })
+})
+
+describe("a live period marker from last month (I2)", () => {
+  const thisMonth = () =>
+    new Date(
+      Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1),
+    ).toISOString()
+  const lastMonth = () =>
+    new Date(
+      Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 1),
+    ).toISOString()
+
+  beforeEach(() => {
+    state.license.limits = { maxMonthlyActiveContacts: 10 }
+    hash(LIVE_KEY).set("mac", "50")
+    hash(LIVE_KEY).set("monthlyBotMessages", "70")
+    hash(LIVE_KEY).set("periodStart", lastMonth())
+  })
+
+  test("limit reads count the period counters from 0 and roll the hash", async () => {
+    await expect(deploymentQuotaService.isLimitReached("mac")).resolves.toBe(
+      false,
+    )
+    await expect(deploymentQuotaService.getRemainingSlots("mac")).resolves.toBe(
+      11,
+    )
+    expect(hash(LIVE_KEY).get("periodStart")).toBe(thisMonth())
+    expect(hash(LIVE_KEY).get("monthlyBotMessages")).toBe("0")
+  })
+
+  test("admission starts the new month at 0", async () => {
+    const quota = await deploymentQuotaService.getQuota()
+
+    await expect(deploymentQuotaService.admit("mac", quota)).resolves.toBe(1)
+  })
+
+  test("an increment lands in the new month", async () => {
+    await deploymentQuotaService.incrementBy("monthlyBotMessages", 2)
+
+    expect(hash(LIVE_KEY).get("monthlyBotMessages")).toBe("2")
+  })
+
+  test("live usage reads them as 0 in the same HMGET, without writing", async () => {
+    const usage = await deploymentQuotaService.getLiveUsage()
+
+    expect(usage).toMatchObject({ mac: 0, monthlyBotMessages: 0 })
+    expect(hash(LIVE_KEY).get("mac")).toBe("50")
+  })
+
+  test("a resource metric is not touched", async () => {
+    state.license.limits = { maxWorkspaces: 2 }
+    hash(LIVE_KEY).set("workspaces", "2")
+
+    await expect(
+      deploymentQuotaService.isLimitReached("workspaces"),
+    ).resolves.toBe(true)
+    expect(hash(LIVE_KEY).get("mac")).toBe("50")
+  })
+
+  test("a stored row still on last month reads its period usage as 0", async () => {
+    repo.find.mockResolvedValue(
+      storedRow({
+        periodStart: new Date(lastMonth()),
+        macUsed: 999,
+        workspacesUsed: 2,
+      }),
+    )
+
+    const quota = await deploymentQuotaService.getQuota()
+
+    expect(quota?.macUsed).toBe(0)
+    expect(quota?.workspacesUsed).toBe(2)
+  })
+})
+
+describe("isTeamMemberLimitReached", () => {
+  test("counts every member on the deployment against the hard ceiling", async () => {
+    state.license.limits = { maxSeats: 5 }
+    userQuotaService.countDistinctTeamMembersForDeployment.mockResolvedValue(4)
+
+    await expect(
+      deploymentQuotaService.isTeamMemberLimitReached({ deployment: true }),
+    ).resolves.toBe(false)
+    await expect(
+      deploymentQuotaService.isTeamMemberLimitReached({ deployment: true }, 2),
+    ).resolves.toBe(true)
+  })
+
+  test("unlimited or unentitled licenses never count", async () => {
+    await expect(
+      deploymentQuotaService.isTeamMemberLimitReached({ deployment: true }),
+    ).resolves.toBe(false)
+    state.license = {
+      state: "expired",
+      licenseId: "lic-1",
+      limits: { maxSeats: 1 },
+      limitPolicies: null,
+    }
+    await expect(
+      deploymentQuotaService.isTeamMemberLimitReached({ deployment: true }, 9),
+    ).resolves.toBe(false)
+    expect(
+      userQuotaService.countDistinctTeamMembersForDeployment,
+    ).not.toHaveBeenCalled()
   })
 })

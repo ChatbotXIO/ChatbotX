@@ -39,6 +39,7 @@ const deploymentQuotaService = vi.hoisted(() => ({
   revokeAdmission: vi.fn(async () => undefined),
 }))
 vi.mock("../src/enterprise/license/deployment-quota.service", () => ({
+  deploymentQuotaLockKey: (metric: string) => `quota:deployment:${metric}`,
   deploymentQuotaService,
 }))
 

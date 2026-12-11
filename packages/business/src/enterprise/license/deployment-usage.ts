@@ -2,7 +2,6 @@ import { utcMonthStart } from "@chatbotx.io/analytics/mac-period"
 import { deploymentQuotaRepository } from "@chatbotx.io/database/repositories/deployment-quota"
 import { instanceSettingRepository } from "@chatbotx.io/database/repositories/instance-setting"
 import { logger } from "../../logger"
-import { userQuotaService } from "../../user-quota/service"
 import { deploymentQuotaService } from "./deployment-quota.service"
 import {
   type LicenseLimitKey,
@@ -65,13 +64,7 @@ const listReportedPeriods = async (
   if (!licenseId) {
     return []
   }
-  const since = new Date(
-    Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth() - (REPORTED_PERIOD_MONTHS - 1),
-      1,
-    ),
-  )
+  const since = utcMonthStart(now, -(REPORTED_PERIOD_MONTHS - 1))
   const rows = await deploymentQuotaRepository.listPeriods(licenseId, since)
   return rows.map((row) => ({
     periodStart: row.periodStart.toISOString(),
@@ -87,7 +80,9 @@ const listReportedPeriods = async (
 }
 
 /**
- * Current deployment usage per license metric, without the recorded months.
+ * Current deployment usage per license metric, without the recorded months:
+ * one HMGET of the live counters and their period marker. `teamMembers` is
+ * the count the quota sync grounded, not a fresh deployment-wide count.
  * `null` outside enterprise.
  */
 const getDeploymentMetrics = async (): Promise<Record<
@@ -98,12 +93,10 @@ const getDeploymentMetrics = async (): Promise<Record<
   if (!live) {
     return null
   }
-  const teamMembers =
-    await userQuotaService.countDistinctTeamMembersForDeployment()
   return {
     workspaces: live.workspaces,
     channels: live.channels,
-    teamMembers,
+    teamMembers: live.teamMembers,
     mac: live.mac,
     botMessages: live.botMessages,
     monthlyBotMessages: live.monthlyBotMessages,

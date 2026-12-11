@@ -78,6 +78,25 @@ export function parseLiveCount(value: string | null): number | null {
   return Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : null
 }
 
+/**
+ * Names the period marker of a live hash and the counters it governs: while
+ * the marker names another period, those counters read as 0.
+ */
+export interface LivePeriodGuard {
+  field: string
+  metrics: readonly QuotaMetric[]
+  periodIso: string
+}
+
+/** One raise of {@link LiveCounterStore.raiseMany}. */
+export interface LiveRaise {
+  field: string
+  /** Raise only while the hash's `periodField` still equals `periodIso`. */
+  periodField?: string
+  periodIso?: string
+  value: number
+}
+
 export interface LiveCounterConfig<TRow> {
   /** Fetch the row for an id from the DB (cold-start seed + reconcile source). */
   fetchRow: (id: string) => Promise<TRow | null>
@@ -173,14 +192,28 @@ export class LiveCounterStore<TRow> {
    * clobbered; in the rare race the display value can trail the live counter by
    * the racing event for one read and self-corrects on the next.
    */
-  async getLiveCounts(id: string): Promise<Record<QuotaMetric, number>> {
+  async getLiveCounts(
+    id: string,
+    periodGuard?: LivePeriodGuard,
+  ): Promise<Record<QuotaMetric, number>> {
     const metrics = Object.keys(this.config.usedColumns) as QuotaMetric[]
     try {
       const client = await cacheConnections.useExisting()
       const key = this.liveKey(id)
 
-      const raw = await client.hmget(key, ...metrics)
-      const live = metrics.map((_, i) => parseLiveCount(raw[i] ?? null))
+      // The period marker rides in the same HMGET as the counters.
+      const fields = periodGuard ? [...metrics, periodGuard.field] : metrics
+      const raw = await client.hmget(key, ...fields)
+      const marker = periodGuard ? (raw[metrics.length] ?? null) : null
+      const stale =
+        periodGuard !== undefined &&
+        marker !== null &&
+        marker !== periodGuard.periodIso
+      const live = metrics.map((metric, i) =>
+        stale && periodGuard?.metrics.includes(metric)
+          ? 0
+          : parseLiveCount(raw[i] ?? null),
+      )
 
       if (live.every((value) => value !== null)) {
         return this.toUsedRecord(metrics, live as number[])
@@ -315,15 +348,7 @@ export class LiveCounterStore<TRow> {
    * `RAISE_LIVE_COUNTER_LUA`). With `periodField`/`periodIso` the raise applies
    * only while the counter still belongs to the period read by the caller.
    */
-  async raise(
-    id: string,
-    input: {
-      field: string
-      value: number
-      periodField?: string
-      periodIso?: string
-    },
-  ): Promise<void> {
+  async raise(id: string, input: LiveRaise): Promise<void> {
     const client = await cacheConnections.useExisting()
     await client.eval(
       RAISE_LIVE_COUNTER_LUA,
@@ -334,6 +359,36 @@ export class LiveCounterStore<TRow> {
       input.field,
       String(input.value),
     )
+  }
+
+  /**
+   * Raises live fields to their values only when behind (see
+   * `RAISE_LIVE_COUNTER_LUA`), in one pipelined round trip. A raise with
+   * `periodField`/`periodIso` applies only while the counter still belongs to
+   * the period read by the caller. Throws when any raise fails.
+   */
+  async raiseMany(id: string, raises: readonly LiveRaise[]): Promise<void> {
+    if (raises.length === 0) {
+      return
+    }
+    const client = await cacheConnections.useExisting()
+    const pipeline = client.pipeline()
+    for (const input of raises) {
+      pipeline.eval(
+        RAISE_LIVE_COUNTER_LUA,
+        1,
+        this.liveKey(id),
+        input.periodField ?? "",
+        input.periodIso ?? "",
+        input.field,
+        String(input.value),
+      )
+    }
+    const results = (await pipeline.exec()) ?? []
+    const failed = results.find(([err]) => err)
+    if (failed) {
+      throw failed[0]
+    }
   }
 
   /**
