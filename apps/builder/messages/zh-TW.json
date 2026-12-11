@@ -323,14 +323,14 @@
       "savePayloadTo": "將回應儲存到自訂欄位",
       "set_value": "設定值",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "使用自訂公式",
+      "set_now": "設為現在",
+      "date_expression": "自由格式日期（含運算）",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "以 value 代表目前數值的數學運算，例如 round(value * 1.1)。函式：abs、ceil、floor、round、min、max、pow、sqrt、log、sin、cos。",
+      "dateExpressionHint": "例如 now + 2 days - 3 hours。單位：min、h、d、w、mo、y。",
       "append": "追加到末尾",
       "prepend": "加入到開頭",
       "increase": "增加",
@@ -347,12 +347,12 @@
       "label": "預設回覆"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "控制同一聯絡人在頻道上可觸發預設回覆流程的頻率。",
+      "label": "預設回覆啟用頻率",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "每 1 小時一次",
+        "oncePerDay": "每 24 小時一次"
       }
     },
     "delayType": {
@@ -426,7 +426,7 @@
       "webchatGuestId": "網頁聊天訪客 ID",
       "externalId": "外部 ID",
       "channelId": "頻道 ID",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE 使用者 ID"
     },
     "channelProfile": {
       "followsBusiness": "已追蹤商家",
@@ -955,7 +955,7 @@
       "placeholders": {
         "instagram": "Instagram 使用者 ID",
         "messenger": "MessengerPSID",
-        "line": "LINE user ID",
+        "line": "LINE 使用者 ID",
         "telegram": "Telegram 聊天 ID",
         "tiktok": "TikTok 使用者 ID",
         "zalo": "Zalo 使用者 ID"
@@ -1247,7 +1247,7 @@
       "label": "應用程式設定 ID"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "統一登入設定 ID"
     },
     "instagramLoginApp": {
       "title": "Instagram Login 應用程式（選填）",
@@ -1400,9 +1400,9 @@
         "step3": "貼上下面的憑證以進行連接。"
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "讓此帳號以私訊回覆高意願的留言。使用私訊回覆的 TikTok 留言自動化需要此功能。",
+      "commentToMessageEligibility": "僅適用於註冊於越南、印尼或泰國、擁有者年滿 18 歲、為已註冊企業或曾投放訊息廣告，且訊息權限設為「請求」的商業帳號。",
+      "commentToMessageUnknown": "尚未向 TikTok 查詢 — 請重新整理以讀取目前設定。",
       "features": "功能",
       "featureMessaging": "訊息",
       "featureMessagingDescription": "接收和傳送私人訊息。TikTok 不向在歐洲經濟區、瑞士或英國註冊的帳號提供訊息功能——請為這些帳號關閉此項。",
@@ -1641,7 +1641,7 @@
       "label": "推薦人姓名"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "轉換 API 設定 ID",
       "description": "連接 Conversions API 時用於請求 whatsapp_business_manage_events 權限的 Embedded Signup 設定 ID。"
     },
     "outboundAutomatedResponse": {
@@ -2277,9 +2277,9 @@
     "remove": "移除",
     "restore": "還原",
     "loadMore": "載入更多",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "儲存為草稿",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "移至草稿",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "查看執行記錄",
@@ -2315,7 +2315,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "目前尚無處理資訊。"
     },
     "chunking": {
       "title": "Chunking",
@@ -2331,19 +2331,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "分塊參數：預設（{chunkSize} 個字元，重疊 {overlapSize}）。",
+      "configCustom": "分塊參數：{chunkSize} 個字元，重疊 {overlapSize}。"
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "此檔案尚無已追蹤的處理執行紀錄。",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "處理似乎已停滯",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "分塊與嵌入排入佇列已完成。當嵌入狀態也完成後，即可搜尋此檔案。",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -2351,100 +2351,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "檔案過大，無法處理。",
+        "tooManyChunks": "檔案產生的分塊過多。",
+        "fileUnreadable": "無法讀取檔案。若為 CSV 檔案，請另存為 CSV UTF-8 後再試一次。",
+        "noExtractableContent": "無法擷取任何內容。請檢查試算表的標題列，或檔案可能是掃描檔或空白檔。",
+        "noEmbeddingProvider": "尚未設定嵌入供應商。",
+        "enqueueFailed": "檔案已儲存，但無法將處理排入佇列。請重新建立索引後再試一次。",
+        "unknown": "處理意外失敗。"
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "要重新建立此檔案的索引嗎？",
+      "confirmDescription": "將使用目前的分塊器處理此檔案。",
+      "downtimeWarning": "重新建立此檔案的索引期間，搜尋功能可能暫時無法使用。",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "此檔案已在處理中。",
+      "rateLimited": "請求次數過多，請稍後再試。",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "分割方式",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "自動（依檔案類型）",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "分塊大小（字元）",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "試算表會保留完整的每一列，因此不使用重疊。",
+      "tabularHeaderRow": "標題列（試算表）",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "自訂分塊大小"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "預估：約 {estimate} 個分塊（目前 {current} 個）",
+      "reembedWarning": "變更參數會使用您工作區的金鑰重新嵌入整個檔案（約 {count} 個分塊），且在完成前無法搜尋此檔案。",
+      "largeChunkWarning": "分塊越大，每次 AI 代理回答需讀取的文字越多，也會消耗更多 token。",
+      "noChangeNote": "參數未變更：已嵌入的分塊會保留，不會重複嵌入。",
+      "conflict": "此檔案正在處理中，因此未套用新參數。請在處理完成後再試一次。"
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "部分分塊尚無位置編號。請重新建立檔案索引以進行編號。"
     },
     "description": "讓您的Agent程式存取 PDF、檔案等",
     "title": "知識",
     "noEmbeddingProvider": "尚未設定嵌入提供者。AI 檔案嵌入需要 OpenAI 或 Gemini 整合；DeepSeek 和 Claude 不支援嵌入模型。",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "選擇檔案並提出問題，查看哪個分塊能回答。僅模擬檢索步驟，不會產生 AI 回答。",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "返回知識庫",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "依名稱篩選檔案",
+      "selectAllReady": "選取所有就緒的檔案",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "此檔案尚無可供搜尋的分塊。",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "預期答案（選填）",
+      "expectedHelp": "請輸入與文件中完全一致的答案，包含重音符號。系統會將其與所選檔案的每個分塊進行比對。",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "此功能僅模擬檢索；AI 代理可能以不同方式提問。每次執行會使用您工作區金鑰的一次嵌入。",
+      "rateLimited": "測試請求次數過多，請稍後再試。",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} 個相符的分塊",
+      "bestRank": "最佳排名 {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "分塊未編號",
+      "aiWillSee": "AI 將會看到",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "包含答案",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "代理預設門檻",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "不同嵌入模型之間的相似度分數無法直接比較。",
+      "answerLocation": "答案位於 {file} · {chunk} · 排名 {rank}",
+      "splitHint": "答案可能被分割在兩個分塊之間。請嘗試較大的分塊大小或重疊，或檢查檔案是否正確讀取。",
+      "previousRun": "上次執行（{time}）：答案排名 {from} → 現在 {to}",
+      "previousRunTop": "上次執行（{time}）：前幾名分塊中有 {changed} / {total} 個已變更",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "AI 將會看到預期的答案。",
+        "foundButLowRank": "答案在文件中，但排名過低，AI 看不到。請嘗試更貼近的問題，或以較小的分塊重新建立索引。",
+        "notInAnyChunk": "所選檔案的分塊中皆不包含此答案。文件可能被錯誤讀取或分割：請檢視分塊，或以其他設定重新建立索引。"
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "已找到相符的分塊。",
+        "noReadyChunks": "目前尚無可供搜尋的分塊。請開啟檔案檢查其處理狀態。",
+        "allBelowThreshold": "已找到分塊，但全都低於門檻。請嘗試調低試用門檻。",
+        "noMatches": "找不到相符的分塊。",
+        "agentHasNoFiles": "此代理沒有知識檔案。"
       }
     },
     "create": {
@@ -2798,19 +2798,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "尚無廣播",
+      "description": "建立您的第一則廣播，觸及您的聯絡人。",
+      "filteredTitle": "沒有符合的廣播",
+      "filteredDescription": "請嘗試其他狀態或清除搜尋。"
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "選擇「{name}」的傳送時間。"
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {刪除廣播} other {刪除廣播}}",
+      "description": "{count, plural, one {「{name}」將被移除，其資料會在背景中刪除。} other {# 則廣播將被移除，其資料會在背景中刪除。}}",
+      "partial": "已刪除 {deleted} / {requested} 則 — 其餘廣播的狀態已變更"
     },
     "calendar": {
       "today": "Today",
@@ -2824,28 +2824,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "這一天沒有廣播",
+      "emptyRange": "此範圍內沒有廣播",
+      "jumpToDate": "跳至日期"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "移至草稿",
+      "description": "「{name}」將取消排程並移回草稿。",
       "templateTitle": "編輯排程",
       "templateDescription": "「{name}」將被暫停並移回草稿，以便您修改排程。"
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "「{name}」的剩餘訊息會在約一分鐘內停止傳送。少數已交給頻道的訊息仍可能送達。您之後可以繼續傳送 — 只有尚未收到的收件者會收到。",
       "templateTitle": "暫停重複廣播",
       "templateDescription": "「{name}」將不再建立新的執行。已在傳送的執行會繼續。您可以稍後恢復；暫停期間的執行會被略過。"
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "「{name}」將繼續傳送給尚未收到的收件者。",
       "templateDescription": "「{name}」將從下一個排定時間起重新重複。暫停期間的執行已被略過。",
       "blocked": {
         "title": "因頻道帳號無法傳送而停止",
@@ -3013,7 +3013,7 @@
       "engine": "判定方式",
       "engines": {
         "aiAgent": "AI 智慧代理",
-        "decision": "AI Router (Jev)"
+        "decision": "AI 路由器 (Jev)"
       },
       "decisionConnection": "AI Router 連線",
       "decisionConnectionDescription": "僅列出已啟用的連線。將使用該連線的 API 金鑰判定每則留言。",
@@ -3357,7 +3357,7 @@
     "duplicated": {
       "generic": "此帳戶已連接到另一個工作區。",
       "instagram": "此 Instagram 帳戶已連接到另一個工作區。",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "此 LINE 頻道已連接到另一個工作區。",
       "messenger": "此Facebook 頁面已連接到另一個工作區。",
       "telegram": "此Telegram 機器人已連接到另一個工作區。",
       "threads": "此Threads帳戶已連接到另一個工作區。",
@@ -3543,7 +3543,7 @@
       "permissionRequired": "您需要是超級管理員才能變更平台支援存取權限。",
       "enabledToast": "已啟用平台支援存取。",
       "disabledToast": "已停用平台支援存取。",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "平台管理員無需此設定即可使用平台支援存取。",
       "toggleError": "發生錯誤，請重試。"
     }
   },
@@ -3731,7 +3731,7 @@
       "importJsonOnly": "僅限 JSON 檔案",
       "whatsappCallButton": "透過 WhatsApp 通話",
       "whatsappLocation": "位置",
-      "metaConversions": "Meta Conversions API",
+      "metaConversions": "Meta 轉換 API",
       "threadControl": "對話控制",
       "sendGoogleAdsConversion": "傳送 Google Ads 轉換",
       "changeGamificationScore": "變更積分",
@@ -4123,7 +4123,7 @@
       "noMatch": "沒有符合搜尋的貼文。"
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "來電者可透過語音或以 # 結尾的按鍵輸入作答。電子郵件和連結常被聽錯。"
     }
   },
   "folders": {
@@ -4990,7 +4990,7 @@
       "notEligible": "此號碼不符合歷史同步條件。",
       "triggerFailed": "無法啟動同步。請稍後重試。",
       "unknown": "無法啟用同步。請稍後重試。",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "此粉絲專頁的聯絡人匯入進行中時，無法開始歷史同步；匯入完成後會自動開始。"
     }
   },
   "messenger": {
@@ -5123,41 +5123,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "新增 AI 路由器連線",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "變更 AI 路由器類型將會捨棄其條件與門檻。",
+    "discardTypeChangeTitle": "要變更 AI 路由器類型嗎？",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "要求最低信心度",
+    "thresholdNoul": "要求最低 TRUE 機率",
+    "thresholdScore": "要求分數門檻",
+    "thresholds": "信心度與門檻",
+    "addProfile": "新增 AI 路由器設定檔",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Global Router 路由和中繼資料對應也會被刪除。",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "此設定檔將成為工作區的全域路由器，並取代先前選取的全域路由器。",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "請選擇未比對到的訊息要轉往何處。",
+    "globalRouterRouteDestinationRequired": "請為此結果選擇目的地。",
+    "globalRouterRoutes": "路由已辨識的結果",
+    "globalRouterUsesFallback": "使用預設目的地",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "將對話指派給管理員"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "必須設定預設目的地。僅在全域路由器可用但評估沒有有效結果或路由時套用；連線或模型無法使用時，會使用工作區的預設 AI/流程。",
+    "globalRouterFalseMaximum": "FALSE 最大機率",
+    "globalRouterMetadataMappings": "選用的結果中繼資料對應",
+    "globalRouterNoulDescription": "介於 FALSE 最大值與 TRUE 最小值之間的值會使用備用目的地。設定檔門檻不影響全域路由器的 Noul 路由。",
+    "globalRouterRuntimeUnsupported": "此模型尚未通過 AI 路由器執行階段的認證。您可以儲存設定，但在通過認證前，全域路由器仍不會啟用。",
+    "globalRouterTrueMinimum": "TRUE 最小機率",
+    "flowStepDescription": "選取一個啟用中的設定檔，並將其具型別的結果對應到聯絡人自訂欄位。",
+    "profile": "AI 路由器設定檔",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5167,41 +5167,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "AI 路由器連線",
+    "connectionUnavailable": "AI 路由器連線無法使用",
+    "charactersRemaining": "剩餘 {count} 個字元",
+    "modelUnavailable": "所選模型已無法使用。請選擇其他模型。",
     "editProfile": "編輯 AI Router 設定檔",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "設定檔結合了 AI 路由器連線、模型與具型別的問題契約。",
+    "profiles": "AI 路由器設定檔",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "設定供應商憑證，以及其可使用的 AI 路由器模型。",
+    "connections": "AI 路由器連線",
+    "connectionsDescription": "此工作區中的 AI 路由器設定檔皆可使用這些連線。",
+    "credentialKeepExisting": "留空即可保留現有憑證。",
+    "credentialRequired": "必須提供供應商憑證。",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "編輯 AI 路由器連線",
+    "empty": "尚無 AI 路由器連線。",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "請使用供應商相容 System One 的 API 端點。",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "每行輸入一個模型 ID，或以逗號分隔多個模型 ID。",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "AI 路由器連線測試失敗。",
+    "testPassed": "AI 路由器連線測試通過。",
+    "toolDescription": "建立可重複使用的設定檔，供 AI 路由器流程步驟使用。",
     "title": "AI Router",
     "contactContext": "聯絡人內容",
     "contextProviderWarning": "所選的聯絡人欄位值會傳送給 AI Router 供應商。"
@@ -5338,7 +5338,7 @@
     "invalidApiKey": "API 金鑰無效",
     "maxMustBeGreaterThanMin": "{maxField} 必須大於或等於 {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "某個動作參照的紀錄已不存在。請在該動作中重新選取後再儲存。",
       "postCommentPostsInvalid": "所選的某篇貼文不存在於此工作區，或不屬於所選的收件匣。請重新選擇貼文後再儲存。"
     },
     "inboundWebhook": {
@@ -5715,7 +5715,7 @@
     "manualAppSecretMissingNotice": "在您新增 Meta 應用程式密鑰之前，webhook 簽章將不會被驗證。",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "讓客戶透過 WhatsApp 致電您的企業，並控制此號碼的通話運作方式。",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5723,29 +5723,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "無法從 Meta 載入通話設定。請檢查此號碼的連線後再試一次。",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "找不到 WhatsApp 整合",
+        "notWhatsappConversation": "此對話不在 WhatsApp 上",
+        "callNotFound": "找不到通話",
+        "callNotReady": "通話尚未準備好接聽 — 請再試一次",
+        "inAppCallingUnavailable": "此伺服器未設定應用程式內通話",
+        "noCallPermission": "聯絡人尚未授予通話權限",
         "permissionRequestLimitReached": "WhatsApp 每 7 天對每位聯絡人最多只允許傳送 2 次通話權限請求。該聯絡人已達上限，請稍後再試。",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "無法連接通話音訊",
         "updateFailed": "Meta 拒絕了通話設定的變更",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta 已儲存變更，但此工作區尚未儲存。請再次儲存以完成。",
         "bicUnavailable": "此國家不支援商家主動發起的通話",
         "callAlreadyInProgress": "與此聯絡人的通話已在進行中",
         "hangupFailed": "無法結束通話",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "此通話已無法接聽",
+        "voipCallEnded": "通話在接聽前已結束",
+        "voipAnswerFailed": "無法接聽 WhatsApp 通話",
         "voipRejectFailed": "無法拒接此 WhatsApp 通話",
         "voipHangupFailed": "無法結束此 WhatsApp 通話",
         "voipNotReservedAgent": "您不是指派給此通話的客服人員",
         "voipCallAccessDenied": "您無權處理此通話",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "通話建立請求過多。請稍候再試一次。",
         "callNoLongerRinging": "該來電已不再響鈴",
         "transcriptionRequiresRecording": "請先開啟通話錄音，再開啟轉錄。",
         "supportSessionCallingBlocked": "平台支援工作階段期間無法使用通話功能。",
@@ -5753,19 +5753,19 @@
         "callArtifactAccessDenied": "您無權檢視此通話。",
         "callHistoryAccessDenied": "您無權存取此工作區的通話記錄。"
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "請求通話權限",
+      "permissionRequestDescription": "請此客戶允許您的企業透過 WhatsApp 致電。Meta 限制每位客戶 24 小時內 1 次、7 天內 2 次請求。",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "我們希望透過 WhatsApp 致電給您，以更快協助您。請問您是否允許我們致電？",
+      "permissionRequestSent": "已傳送通話權限請求",
+      "inAppCallingLabel": "應用程式內通話（測試版）",
+      "inAppCallingHelper": "將此號碼的 WhatsApp 通話轉接到收件匣，讓客服人員可在瀏覽器中接聽。",
       "recordingLabel": "Record calls",
       "recordingHelper": "錄製在收件匣中接聽或撥出的通話，並將錄音加入對話中。",
       "recordingInProgress": "已請求錄音",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "WhatsApp 來電…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "WhatsApp 來電",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5794,18 +5794,18 @@
         "hideTranscript": "隱藏逐字稿"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "您需要取得權限才能致電此聯絡人。請先請求權限。",
+        "permissionCheckFailed": "目前無法檢查您對此聯絡人的通話權限。請稍後再試一次。",
         "businessCallingUnavailable": "WhatsApp 尚未為此號碼啟用商家發起的通話。這取決於所在國家/地區的可用性以及 Meta 的帳戶資格，因此無法在此處開啟。",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "與此聯絡人的通話已在進行中。",
+        "dailyLimitReached": "您目前已達到與此聯絡人的接通通話上限。",
+        "ineligibleNumber": "此號碼不符合企業發起通話的資格。",
+        "recipientUncallable": "目前無法透過 WhatsApp 致電此聯絡人。",
+        "temporarilyDisabled": "由於通話品質問題，此號碼的通話功能已暫時停用。",
+        "rateLimited": "通話嘗試次數過多。請稍候再試一次。",
+        "paymentIssue": "您的 WhatsApp Business 帳號有帳務問題。",
+        "callingNotEnabled": "此 WhatsApp 號碼尚未啟用通話功能。",
+        "callFailed": "無法撥出通話。請再試一次。",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "麥克風存取被拒絕。請在瀏覽器設定中允許麥克風存取，然後重試。",
@@ -5933,8 +5933,8 @@
           "noOpenHours": "請至少為一天新增時段。"
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "接受來電",
+      "inboundHelper": "允許客戶來電。關閉後仍可撥出電話，但收件匣不會響鈴。",
       "page": {
         "title": "通話",
         "subtitle": "此工作區的通話記錄",
@@ -6360,7 +6360,7 @@
       "oaId": "Zalo OA ID",
       "openId": "TikTok 帳號 open id",
       "threadsUserId": "Threads 使用者 ID",
-      "channelId": "LINE Channel ID"
+      "channelId": "LINE 頻道 ID"
     },
     "channelUserIdKinds": {
       "psid": "Messenger PSID",
@@ -6371,7 +6371,7 @@
       "threadsUsername": "Threads 使用者名稱",
       "apiSourceId": "聯絡人來源 ID",
       "whatsappId": "WhatsApp ID (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "LINE 使用者 ID"
     },
     "mappings": {
       "title": "儲存傳入資料",
@@ -6554,7 +6554,7 @@
       "setCustomField": "設定自訂欄位",
       "clearCustomField": "清除自訂欄位",
       "startAnotherFlow": "開始另一個流程",
-      "startExternalStep": "Start External Step",
+      "startExternalStep": "啟動外部步驟",
       "notifyAdmins": "通知管理員",
       "transferConversationToHuman": "將對話轉移給人類",
       "sendMetaCapiEvent": "傳送 Meta CAPI 事件",
@@ -6619,38 +6619,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "從檔案匯入",
+      "automaticScan": "自動掃描客戶"
     },
-    "title": "Automatic Customer Scan",
+    "title": "自動掃描客戶",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "掃描收件匣的起始時間"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "系統將掃描自 {from} 起至現在曾傳訊息給此粉絲專頁的客戶。",
+      "beforeChoose": "掃描後，您必須再等待 24 小時才能再次使用此功能。"
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "此收件匣尚未執行過掃描。請選擇起始日期，執行您的第一次自動掃描客戶。",
+      "running": "系統正在執行自動掃描；預計完成時間為 {eta}。",
+      "nextScan": "下次掃描時間：{at}",
+      "finished": "系統已於 {at} 完成上一次客戶掃描請求。",
+      "total": "已掃描客戶總數：{count}",
+      "waitCooldown": "您必須再等待 24 小時才能再次使用此功能。",
+      "failed": "上一次掃描失敗。冷卻期結束後您可以再試一次。",
+      "partial": "上一次掃描僅部分完成 — 部分對話無法匯入。",
       "cancelled": "上一次掃描在完成前已被取消。"
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "掃描起始時間必須是過去的時間。",
+      "contactScanInboxNotFound": "找不到收件匣。",
+      "contactScanChannelUnsupported": "此頻道不支援自動掃描客戶。",
+      "contactScanIntegrationDisconnected": "此收件匣未連接。",
+      "contactScanCooldown": "此收件匣最近已掃描過。請稍候再重新掃描。",
+      "contactScanAlreadyRunning": "此收件匣已有掃描正在執行。",
+      "contactScanForbidden": "您沒有執行自動掃描客戶的權限。"
     },
     "histories": {
       "title": "Scan History",
@@ -6670,7 +6670,7 @@
         "failed": "Failed",
         "cancelled": "已取消"
       },
-      "empty": "No scans have been run yet."
+      "empty": "尚未執行任何掃描。"
     },
     "cancel": {
       "button": "取消掃描",
@@ -6985,7 +6985,7 @@
     "title": "投票管理器",
     "description": "進行投票或表決。您也可以用它來收集客戶的意見。",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "刪除投票也會一併刪除其候選項目與票數。此操作無法復原。",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6994,36 +6994,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "分享一個連結，開啟聊天並開始投票。",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "目前沒有可開啟此投票的已連接頻道。",
+      "loadError": "無法載入連結。"
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "必須提供圖片。",
       "dateRangeInvalid": "結束日期必須晚於開始日期。",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "候選人或選項",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "使用者投票後傳送的流程",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "刪除候選項目也會一併刪除其票數。"
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "各性別票數",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "尚無投票",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "無法載入分析資料。",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7430,7 +7430,7 @@
       "delayMustBeZero": "所選的時機選項不支援延遲時間，請設為零。",
       "atLeastOneFieldRequired": "請至少填寫一個欄位。",
       "replyTextRequired": "請至少輸入一則回覆訊息。",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "請至少輸入一個關鍵字，才能依關鍵字隱藏留言。",
       "hashtagsRequired": "請至少新增一個主題標籤。"
     },
     "hideCommentsDescription": "只能隱藏您貼文下的頂層回覆。",
@@ -7454,30 +7454,30 @@
     "loadPostsError": "無法載入貼文。你仍可手動輸入 ID。"
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "TikTok 留言自動化",
+    "description": "自動回覆、按讚並隱藏您 TikTok 影片下的留言。",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "尚無 TikTok 留言自動化。",
+    "deliveryDelayNote": "TikTok 會在五分鐘內傳送留言事件，因此回覆並非即時。您設定的任何回覆延遲都會加在這段時間之上。",
+    "trackCommentsOn": "追蹤留言的對象",
+    "publicReply": "公開回覆留言",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. 最多 10 則文字訊息(支援 spintax),每則會以個別回覆發布。",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "回覆 AI 代理",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "要比對的關鍵字",
     "excludeKeywords": "排除包含以下內容的留言",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "輸入後按 Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "指定影片 ID",
+    "postIdPlaceholder": "輸入影片 ID 後按 Enter...",
+    "hideCommentsDescription": "被隱藏的留言僅留言者本人可見。",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "目標與回覆",
+      "filters": "篩選與選項",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -7498,30 +7498,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "X 秒後",
+      "minutes": "X 分鐘後",
+      "hours": "X 小時後",
+      "randomWithin3Minutes": "3 分鐘內隨機",
+      "randomWithin5Minutes": "5 分鐘內隨機",
+      "randomWithin10Minutes": "10 分鐘內隨機",
+      "randomWithin20Minutes": "20 分鐘內隨機",
+      "randomWithin30Minutes": "30 分鐘內隨機",
+      "randomWithin60Minutes": "60 分鐘內隨機"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "僅回覆新聯絡人",
+      "replyOncePerUserPerPost": "每部影片對每位使用者僅回覆一次",
+      "replyToUsersWhoCommentedOnOtherPosts": "回覆曾在其他影片留言的使用者",
+      "ignoreCommentReplies": "不回覆留言的回覆",
+      "likeUserComment": "對使用者的留言按讚"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "隱藏所有留言",
+      "hasPhoneNumber": "隱藏包含電話號碼的留言",
+      "hasLink": "隱藏包含連結的留言",
+      "hasKeywords": "隱藏包含關鍵字的留言",
+      "keywords": "要隱藏的關鍵字",
+      "showCommentsAfter": "在此時間後重新顯示被隱藏的留言"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -7539,22 +7539,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "以所有影片為目標時，影片 ID 必須留空。",
+      "postIdsRequired": "以特定影片為目標時，請至少選擇一個影片 ID。",
+      "keywordsMustBeEmptyForAll": "比對所有留言時，關鍵字必須留空。",
+      "keywordsRequired": "請為所選的比對類型至少輸入一個關鍵字。",
+      "delayMustBePositive": "延遲值必須大於零。",
+      "delayMustBeZero": "所選的時間選項，其延遲值必須為零。",
+      "hideKeywordsRequired": "請至少輸入一個關鍵字，才能依關鍵字隱藏留言。",
+      "atLeastOneFieldRequired": "至少需要填寫一個欄位。",
       "replyTextRequired": "請至少輸入一則回覆訊息。",
       "hashtagsRequired": "請至少新增一個主題標籤。"
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "私訊回覆（留言轉訊息）",
+    "privateReplyDescription": "傳送私訊給留言者。TikTok 僅允許對其標記為高意願的留言執行此操作，因此並非每則符合的留言都會觸發。",
+    "privateReplyMessage": "私訊回覆內容",
+    "privateReplyHighIntentTitle": "由 TikTok 決定哪些留言可傳送訊息",
+    "privateReplyHighIntentNotice": "已連接的 TikTok 帳號必須啟用留言轉訊息，且該帳號必須是註冊於越南、印尼或泰國的商業帳號。TikTok 僅會對其標記為高意願的第一層留言傳送私訊，須在 48 小時內、每則留言一次，且若留言者在過去 24 小時內已傳訊息給您則不會傳送。",
     "postHashtags": {
       "reconnectRequired": "此 TikTok 帳號目前無法讀取影片說明，因此所有留言都會被略過。請在 設定 → 頻道 → TikTok 中重新連結帳號以授權。",
       "someAccountsReconnectRequired": "部分 TikTok 帳號目前無法讀取影片說明，因此它們的留言會被略過。請在 設定 → 頻道 → TikTok 中重新連結。"
@@ -7677,8 +7677,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "開啟預約頁面",
+      "checkAvailability": "開啟可預約時段頁面",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -7932,7 +7932,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram（Facebook 登入）",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -8071,51 +8071,51 @@
       "supportEnabledUntil": "已啟用，至 {time}",
       "supportOff": "已關閉",
       "searchPlaceholder": "依名稱、擁有者電子郵件或 ID 搜尋",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "平台管理員可開啟所有工作區。",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "刪除時的方案",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "已刪除工作區的清除佐證。",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "刪除請求時間",
+      "scheduledDeletionAt": "預定刪除時間",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "為擁有者建立工作區",
+      "createDescription": "為擁有者的電子郵件建立工作區，並加入您列出的成員電子郵件。新的電子郵件會收到以郵件寄送的臨時密碼。",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "每位成員都會獲得下方所選的權限。新的電子郵件會收到以郵件寄送的臨時密碼。",
+      "createdSummary": "已為 {ownerEmail} 建立工作區 — 已新增 {memberCount} 位成員，已寄送臨時密碼給 {newAccountCount} 個新帳號。"
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "管理可存取平台管理主控台的使用者。",
+      "addTitle": "新增平台管理員",
+      "addDescription": "授予根租戶使用者平台管理存取權限。",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "環境引導管理員",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "尚未設定平台管理員。",
+      "added": "已新增平台管理員。",
+      "removed": "已移除平台管理員。",
+      "addError": "無法新增平台管理員。",
+      "removeError": "無法移除平台管理員。"
     },
     "auditLogs": {
       "title": "平台稽核紀錄",
@@ -8132,7 +8132,7 @@
     },
     "license": {
       "title": "License",
-      "description": "Your enterprise license, its resource limits and current usage.",
+      "description": "您的企業授權、其資源限制與目前用量。",
       "statusTitle": "License status",
       "state": "State",
       "contractEnd": "Contract end",
@@ -8152,15 +8152,15 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "usageTitle": "Usage vs. limits",
-      "usageDescription": "Limits apply to this whole deployment. Resources stop at 100%; usage metrics warn at 80% and stop at 110%.",
+      "usageTitle": "用量與限制",
+      "usageDescription": "限制適用於整個部署。資源達 100% 時停止；用量指標在 80% 時警告，達 110% 時停止。",
       "metrics": {
         "workspaces": "Workspaces",
         "channels": "Channels",
         "teamMembers": "Seats",
-        "mac": "Monthly active contacts",
-        "botMessages": "Bot messages (lifetime)",
-        "monthlyBotMessages": "Bot messages (monthly)"
+        "mac": "每月活躍聯絡人",
+        "botMessages": "機器人訊息（累計）",
+        "monthlyBotMessages": "機器人訊息（每月）"
       },
       "health": {
         "ok": "OK",
@@ -8169,28 +8169,28 @@
         "unlimited": "Unlimited"
       },
       "manageTitle": "Manage license",
-      "checkUpdate": "Check for license update",
+      "checkUpdate": "檢查授權更新",
       "exportUsage": "Export usage",
-      "refreshOutcome": "License refresh: {outcome}",
-      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
-      "pastePlaceholder": "Paste license token",
+      "refreshOutcome": "授權更新：{outcome}",
+      "pasteDescription": "離線部署：請貼上您收到的新授權權杖。它必須屬於同一份授權。",
+      "pastePlaceholder": "貼上授權權杖",
       "pasteButton": "Apply token",
-      "pasteStored": "License token applied",
+      "pasteStored": "已套用授權權杖",
       "pasteRejected": {
-        "invalid": "This token is invalid or expired.",
-        "different_license": "This token belongs to a different license.",
-        "not_newer": "This token is not newer than the current one.",
-        "no_license_key": "LICENSE_KEY is not configured.",
-        "not_enterprise": "Licenses only apply to the enterprise edition."
+        "invalid": "此權杖無效或已過期。",
+        "different_license": "此權杖屬於另一份授權。",
+        "not_newer": "此權杖並不比目前的權杖更新。",
+        "no_license_key": "尚未設定 LICENSE_KEY。",
+        "not_enterprise": "授權僅適用於企業版。"
       },
-      "redeemed": "License code redeemed.",
-      "redeemFailed": "Could not redeem the code ({reason}).",
+      "redeemed": "授權碼已兌換。",
+      "redeemFailed": "無法兌換代碼（{reason}）。",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
-      "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason}).",
+      "noPacks": "目前沒有可用的容量包。",
+      "buyFailed": "無法開始結帳（{reason}）。",
       "superseded": "此授權已被取代。請貼上新的授權金鑰以繼續使用企業版功能。"
     }
   },
@@ -8373,26 +8373,26 @@
     "scopeMissingTitle": "缺少權限",
     "scopeMissingDescription": "部分要求的權限未獲核准，請重試並核准全部權限。",
     "tryAgain": "重試",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "此工作區已達頻道上限，因此無法連接帳號。請聯絡傳送此連結給您的人。",
+    "errorDuplicated": "此帳號已連接到該工作區。",
+    "errorUnavailable": "此連結已無法使用。請向傳送連結的人索取新連結。",
+    "errorProviderRejected": "供應商未接受此帳號。請嘗試其他帳號，或索取新連結。",
+    "errorInternal": "我們這邊發生問題。請稍後再試一次。"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "您可以關閉此視窗。發起此連接的應用程式很快就會完成設定。",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "您現在可以關閉此視窗。",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "連接時發生問題。請從發起此連接的應用程式重新嘗試。",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "您可以關閉此視窗。",
+    "expiredTitle": "此連結已過期。",
+    "expiredDescription": "請從發起此連接的應用程式重新開始連接。",
+    "invalidTitle": "此連結已失效。",
+    "invalidDescription": "此連接連結無效或已被使用過。"
   },
   "templatesPublicPage": {
     "invalidTitle": "此連結已不再可用。",
@@ -9942,8 +9942,8 @@
       "confirmationFlowId": "確認流程",
       "cancellationFlowId": "取消流程",
       "externalConnectionId": "外部日曆",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "活動標題範本",
+      "externalEventDescriptionTemplate": "活動說明範本",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "提醒",
       "reminderTimingValue": "數值",
@@ -9951,7 +9951,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "新增預約詳情或變數",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10149,7 +10149,7 @@
       "description": "為 Messenger、Instagram 或 WhatsApp 排入一筆 LeadSubmitted 事件。"
     },
     "status": {
-      "title": "Meta Conversions API",
+      "title": "Meta 轉換 API",
       "ready": "已就緒",
       "unsupported": "不支援",
       "notConnected": "未連接",
@@ -10270,8 +10270,8 @@
       "connect": "連接"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "受限資料使用（美國隱私）",
+      "description": "限制 Meta 對適用美國州別用戶之事件資料的使用。Meta 會從此事件自動偵測用戶位置；ChatbotX 不會傳送任何位置資料。"
     },
     "actionSource": {
       "label": "動作來源",
@@ -10821,12 +10821,12 @@
         "title": "結果占比"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Google Ads 回報",
+        "description": "Google Ads 本身在這些日期記錄的轉換，並與 ChatbotX 傳送且經 Google 確認的數量並列。",
+        "sent": "ChatbotX 已確認",
+        "reported": "Google 回報",
+        "note": "Google 可能需要數小時才會更新報表，且計數依動作本身的設定而定，因此出現小幅差異屬正常現象。",
+        "unavailable": "Google Ads 報表目前無法使用。"
       }
     }
   },
@@ -11196,10 +11196,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "讓 AI 在與客戶對話時自動執行動作。",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "描述 AI 應在何時執行此動作...",
+    "whatShouldAIDo": "AI 應該做什麼？",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11207,17 +11207,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "上移動作",
+    "moveDown": "下移動作",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "僅在 AI 評估動作規則時使用的私人指示。",
+      "placeholder": "新增用於比對動作規則的選用指示...",
+      "open": "設定動作提示詞",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11291,7 +11291,7 @@
       "success": "對話已交還給 AI 助理"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "回覆將從 AI 助理接手此對話。",
       "title": "您處於待命狀態（僅監聽）",
       "description": "第三方合作夥伴正在處理此對話。訊息框已鎖定，以避免重複回覆。",
       "takeOver": "接管",
@@ -12988,7 +12988,7 @@
       "paymentProviderInUse": "仍有未完成的訂單需要此 Stripe 帳戶。請先完成或取消這些訂單。"
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "Connect 用戶端 ID",
       "connectClientIdHint": "來自 Stripe Dashboard → Settings → Connect → Onboarding options → OAuth(以 ca_ 開頭)。商店透過它連接各自的 Stripe 帳戶。",
       "redirectUri": "Redirect URI",
       "webhookReady": "商店可以連接 Stripe,其付款會自動確認。",
@@ -13424,9 +13424,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "此應用程式正在請求存取您的工作區。",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "登入身分",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "無法完成授權。請再試一次。",
@@ -13572,10 +13572,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "供應商正在重新連接此帳號。在完成前，訊息會先被保留。",
+    "accessRemoved": "供應商已移除此帳號的存取權限。請重新連接以恢復。",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "此頻道未啟用。"
   },
   "inbox": {
     "createAppointment": {
@@ -13690,9 +13690,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "您擁有的工作區將隨您的帳號一併刪除。",
+    "resellerDescription": "您的經銷商帳號、您擁有的工作區，以及您經銷商底下的所有子帳號都將被刪除。",
+    "warningReseller": "您經銷商的所有子帳號及其所有資料（工作區、聯絡人、對話、頻道等）都將被永久刪除。您的子帳號使用者將失去存取權限。",
     "workspacesTitle": "將被刪除的工作區",
     "moreWorkspaces": "以及另外 {count} 個",
     "noWorkspaces": "您沒有任何工作區。",
@@ -13702,25 +13702,25 @@
     "signedInAs": "已登入為 {email}",
     "confirmationLabel": "確認",
     "confirmationHint": "輸入 <code>DELETE</code> 以確認。",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "請完整輸入 DELETE 以確認。",
     "submit": "Delete account",
     "cancel": "取消",
     "backToSignIn": "返回登入",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "已收到刪除請求",
+    "receivedDescription": "您的帳號與所擁有的工作區已排定刪除。"
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "管理您的個人資料與帳號設定。",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "更新您的姓名與個人資料圖片。"
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "電子郵件無法變更",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "將刪除您的帳號，以及您擁有的 {count, plural, =0 {0 個工作區} one {# 個工作區} other {# 個工作區}}。",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13728,52 +13728,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "請在 LINE Developers 主控台中找到這兩個值：開啟您的 Messaging API 頻道，前往「Basic settings」。",
+    "webhookNotEnabled": "LINE 尚未傳送訊息。請在 LINE Official Account Manager 中開啟「Use webhook」並關閉「Auto-reply messages」，然後按下 Test webhook。",
+    "webhookReplaced": "先前設定在此 LINE 頻道上的 Webhook URL（{url}）已被取代為 ChatbotX 的 URL。",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "LINE Webhook 運作正常。",
+    "webhookTestFailed": "LINE 的 Webhook 測試失敗：{reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "此工作區無法使用 LINE。",
+      "credentialsRejected": "LINE 頻道 ID 或頻道密鑰無效。",
+      "webhookRejected": "LINE 拒絕了此 Webhook URL。請稍後再試或聯絡支援團隊。",
+      "providerUnavailable": "LINE 暫時無法使用。請稍後再試一次。"
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "與 AhaChat 同步",
+    "title": "與 AhaChat 同步",
+    "description": "快速從 AhaChat 取得您已連接粉絲專頁的聯絡人、標籤與自訂欄位。",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "請先連接 Messenger、Instagram、Zalo 或 Telegram 粉絲專頁。",
+    "noneInAhachat": "您已連接的粉絲專頁都不在 AhaChat 中。",
+    "cooldown": "每 4 小時可同步一次。下次可從 {time} 開始。",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "同步自訂欄位",
+      "overwriteExisting": "覆寫現有資料",
+      "hint": "關閉覆寫時，只會填入缺少的資料。標籤不會被移除，空值也不會清除資料。"
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "依名稱比對",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "此粉絲專頁沒有標籤。",
+      "noFields": "此粉絲專頁沒有自訂欄位。",
+      "typeMismatch": "類型不同：將略過這些值。",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "已建立 {created} · 已更新 {updated} · 已略過 {skipped} · 失敗 {failed}",
       "skippedValues": "已略過 {count} 個自訂欄位值（類型不相容或值無效）",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13782,9 +13782,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "不在 AhaChat 中",
+      "pageAmbiguous": "符合多個 AhaChat 粉絲專頁",
+      "ahachatUnavailable": "AhaChat 無法使用。請再試一次。"
     },
     "status": {
       "pending": "Waiting",
@@ -13796,31 +13796,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "收件匣已中斷連接。",
+      "sourceUnavailable": "AhaChat 回傳了非預期的資料。",
+      "sourceDisconnected": "AhaChat 粉絲專頁已被移除。",
+      "pageLimitReached": "已在每個粉絲專頁的上限處停止。",
+      "maxAttempts": "重複失敗後已停止。",
+      "channelUnsupported": "此頻道的聯絡人已無法再同步。",
+      "pageNotFound": "該粉絲專頁已從 AhaChat 移除。"
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "此工作區已有同步正在執行。",
+      "cooldown": "每 4 小時只能同步一次。",
+      "noSources": "請至少選擇一個粉絲專頁。",
+      "tooManySources": "單次同步的粉絲專頁過多。",
+      "sourceNotEligible": "其中一個粉絲專頁無法同步。",
+      "mappingInvalid": "部分對應無效。",
+      "forbidden": "只有工作區管理員可以從 AhaChat 同步聯絡人。",
+      "generic": "發生錯誤。請再試一次。",
+      "sourceUnavailable": "無法連線到 AhaChat。請稍後再試。",
+      "notConfigured": "此伺服器尚未設定 AhaChat 同步。"
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "AhaChat 同步紀錄",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "尚無同步紀錄。",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13831,19 +13831,19 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "歷史同步：{status}",
+      "pending": "將在此次匯入後同步歷史紀錄",
+      "linked": "歷史同步已開始",
+      "cancelled": "已取消：粉絲專頁已中斷連接",
+      "channelUnavailable": "未開始：粉絲專頁已不再連接",
+      "superseded": "此粉絲專頁較新的匯入將會同步歷史紀錄",
+      "workspaceUnavailable": "未開始：工作區無法使用",
+      "expired": "未開始：等待時間過長",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "歷史同步即將開始"
     },
     "source": {
-      "mapsTo": "{channel} → AhaChat: {page}"
+      "mapsTo": "{channel} → AhaChat：{page}"
     }
   },
   "deleteAccountPage": {
@@ -13863,18 +13863,18 @@
     "retained": "您在他人擁有的工作區中撰寫的備註會保留，但會移除您的姓名。我們會保留一筆刪除已發生的紀錄。帳單和發票紀錄可能會依法律要求的期限保留。"
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "要使用 AhaChat 的資料嗎？",
+    "dialogDescription": "{page} 已在 AhaChat 上。使用其資料可讓聯絡人立即匯入，並加快歷史同步的速度。",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "聯絡人、標籤與自訂欄位來自 AhaChat；歷史紀錄會自行同步。",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "無法開始 AhaChat 匯入。請稍後再試。",
+      "historyNotStarted": "無法開始匯入或歷史同步。請稍後再試。"
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "使用 AhaChat 資料"
     }
   },
   "conversationPages": {

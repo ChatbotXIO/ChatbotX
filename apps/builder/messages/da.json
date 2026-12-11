@@ -155,9 +155,9 @@
     "remove": "Fjern",
     "restore": "Gendan",
     "loadMore": "Indlæs mere",
-    "saveAsDraft": "Save as draft",
+    "saveAsDraft": "Gem som kladde",
     "schedule": "Schedule",
-    "moveToDraft": "Move to draft",
+    "moveToDraft": "Flyt til kladder",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Se kørsler",
@@ -281,7 +281,7 @@
     "detail": {
       "title": "Knowledge details",
       "details": "Details",
-      "noChunkingInfo": "No processing information is available yet."
+      "noChunkingInfo": "Der er endnu ingen behandlingsoplysninger tilgængelige."
     },
     "chunking": {
       "title": "Chunking",
@@ -297,19 +297,19 @@
         "tabular": "Tabular",
         "markdown": "Markdown"
       },
-      "configDefault": "Chunking parameters: defaults ({chunkSize} characters, overlap {overlapSize}).",
-      "configCustom": "Chunking parameters: {chunkSize} characters, overlap {overlapSize}."
+      "configDefault": "Chunking-parametre: standard ({chunkSize} tegn, overlap {overlapSize}).",
+      "configCustom": "Chunking-parametre: {chunkSize} tegn, overlap {overlapSize}."
     },
     "processingRun": {
       "title": "Processing run",
-      "noRun": "No processing run has been tracked for this file yet.",
+      "noRun": "Der er endnu ikke registreret nogen behandlingskørsel for denne fil.",
       "queuedAt": "Queued at",
       "startedAt": "Started at",
       "heartbeatAt": "Last heartbeat",
       "finishedAt": "Finished at",
-      "stale": "Processing appears stalled",
+      "stale": "Behandlingen ser ud til at hænge",
       "failedBadge": "Processing failed",
-      "successNote": "Chunking and embedding enqueueing completed. The file is searchable when embedding status is also complete.",
+      "successNote": "Chunking og kø-indsættelse af embedding er fuldført. Filen kan søges i, når embedding-status også er fuldført.",
       "status": {
         "queued": "Queued",
         "processing": "Processing",
@@ -317,100 +317,100 @@
         "error": "Failed"
       },
       "error": {
-        "fileTooLarge": "The file is too large to process.",
-        "tooManyChunks": "The file produced too many chunks.",
-        "fileUnreadable": "The file could not be read. For CSV files, save as CSV UTF-8 and try again.",
-        "noExtractableContent": "No content could be extracted. Check the spreadsheet header row, or the file may be a scan or empty.",
-        "noEmbeddingProvider": "No embedding provider is configured.",
-        "enqueueFailed": "The file was saved but processing could not be queued. Reindex it to try again.",
-        "unknown": "Processing failed unexpectedly."
+        "fileTooLarge": "Filen er for stor til at blive behandlet.",
+        "tooManyChunks": "Filen gav for mange chunks.",
+        "fileUnreadable": "Filen kunne ikke læses. For CSV-filer: gem som CSV UTF-8, og prøv igen.",
+        "noExtractableContent": "Der kunne ikke udtrækkes noget indhold. Kontrollér regnearkets overskriftsrække, eller filen kan være en scanning eller være tom.",
+        "noEmbeddingProvider": "Der er ikke konfigureret nogen embedding-udbyder.",
+        "enqueueFailed": "Filen blev gemt, men behandlingen kunne ikke sættes i kø. Genindeksér den for at prøve igen.",
+        "unknown": "Behandlingen mislykkedes uventet."
       }
     },
     "reindex": {
       "action": "Reindex",
-      "confirmTitle": "Reindex this file?",
-      "confirmDescription": "The file will be processed with the current chunker.",
-      "downtimeWarning": "Search may be temporarily unavailable while this file is reindexed.",
+      "confirmTitle": "Genindeksér denne fil?",
+      "confirmDescription": "Filen behandles med den nuværende chunker.",
+      "downtimeWarning": "Søgning kan midlertidigt være utilgængelig, mens filen genindekseres.",
       "queued": "Reindex queued",
-      "alreadyRunning": "Processing is already running for this file.",
-      "rateLimited": "Too many requests. Try again shortly.",
+      "alreadyRunning": "Behandlingen kører allerede for denne fil.",
+      "rateLimited": "For mange anmodninger. Prøv igen om lidt.",
       "parameters": "Chunking parameters",
-      "strategyLabel": "How to split",
+      "strategyLabel": "Sådan opdeles",
       "strategy": {
-        "auto": "Automatic (by file type)",
+        "auto": "Automatisk (efter filtype)",
         "prose": "Plain text"
       },
-      "chunkSize": "Chunk size (characters)",
+      "chunkSize": "Chunk-størrelse (tegn)",
       "overlapSize": "Overlap (characters)",
-      "overlapDisabledTabular": "Spreadsheets keep each row whole, so overlap is not used.",
-      "tabularHeaderRow": "Header row (spreadsheets)",
+      "overlapDisabledTabular": "Regneark beholder hver række samlet, så overlap bruges ikke.",
+      "tabularHeaderRow": "Overskriftsrække (regneark)",
       "presets": {
         "small": "Small",
         "medium": "Medium",
         "large": "Large",
-        "custom": "Custom chunk size"
+        "custom": "Brugerdefineret chunk-størrelse"
       },
       "resetDefaults": "Restore defaults",
-      "estimate": "Estimate: about {estimate} chunks (currently {current})",
-      "reembedWarning": "Changing parameters re-embeds the whole file (about {count} chunks) with your workspace key, and the file cannot be searched until it finishes.",
-      "largeChunkWarning": "Larger chunks make every agent answer read more text and cost more tokens.",
-      "noChangeNote": "Parameters are unchanged: chunks that are already embedded are kept and not embedded again.",
-      "conflict": "This file is being processed, so the new parameters were not applied. Try again when processing finishes."
+      "estimate": "Estimat: ca. {estimate} chunks (i øjeblikket {current})",
+      "reembedWarning": "Ændring af parametre embedder hele filen igen (ca. {count} chunks) med din workspace-nøgle, og filen kan ikke søges i, før det er færdigt.",
+      "largeChunkWarning": "Større chunks får hvert agentsvar til at læse mere tekst og koste flere tokens.",
+      "noChangeNote": "Parametrene er uændrede: chunks, der allerede er embeddet, beholdes og embeddes ikke igen.",
+      "conflict": "Denne fil bliver behandlet, så de nye parametre blev ikke anvendt. Prøv igen, når behandlingen er færdig."
     },
     "chunks": {
-      "indexOutdated": "Some chunks have no position yet. Reindex the file to number them."
+      "indexOutdated": "Nogle chunks har endnu ingen position. Genindeksér filen for at nummerere dem."
     },
     "description": "Giv dine agenter adgang til PDF-filer, dokumenter og meget mere",
     "title": "Viden",
     "noEmbeddingProvider": "Der er ikke konfigureret en embedding-udbyder. Embeddings til AI-filer kræver en OpenAI- eller Gemini-integration. DeepSeek og Claude understøtter ikke embedding-modeller.",
     "testQuery": {
       "title": "Test query",
-      "description": "Pick files, ask a question and see which chunk answers it. Only the retrieval step is simulated; no AI answer is generated.",
+      "description": "Vælg filer, stil et spørgsmål, og se, hvilken chunk der besvarer det. Kun hentningstrinnet simuleres; der genereres intet AI-svar.",
       "open": "Test query",
-      "backToKnowledge": "Back to Knowledge",
+      "backToKnowledge": "Tilbage til Viden",
       "run": "Run test",
       "files": "Files",
-      "filterFiles": "Filter files by name",
-      "selectAllReady": "Select all ready files",
+      "filterFiles": "Filtrér filer efter navn",
+      "selectAllReady": "Vælg alle klare filer",
       "selectedCount": "{count}/{max} selected",
-      "fileNotReady": "This file has no chunks ready for search yet.",
+      "fileNotReady": "Denne fil har endnu ingen chunks klar til søgning.",
       "question": "Question",
-      "expected": "Expected answer (optional)",
-      "expectedHelp": "Type the answer exactly as it appears in the document, accents included. It is matched against every chunk of the selected files.",
+      "expected": "Forventet svar (valgfrit)",
+      "expectedHelp": "Skriv svaret nøjagtigt, som det står i dokumentet, inklusive accenter. Det matches mod hver chunk i de valgte filer.",
       "limit": "Result limit",
-      "simulationNote": "This simulates retrieval only; an agent may phrase a question differently. Each run uses one embedding from your workspace key.",
-      "rateLimited": "Too many test requests. Try again shortly.",
+      "simulationNote": "Dette simulerer kun hentning; en agent kan formulere et spørgsmål anderledes. Hver kørsel bruger én embedding fra din workspace-nøgle.",
+      "rateLimited": "For mange testanmodninger. Prøv igen om lidt.",
       "byFile": "By file",
-      "matches": "{count} matching chunks",
-      "bestRank": "best rank {rank}",
+      "matches": "{count} matchende chunks",
+      "bestRank": "bedste placering {rank}",
       "needsReindex": "Needs reindex",
       "openDetail": "Open details",
       "rank": "#{rank}",
       "chunkNumber": "chunk #{index}",
-      "chunkUnnumbered": "chunk not numbered",
-      "aiWillSee": "AI will see",
+      "chunkUnnumbered": "chunk er ikke nummereret",
+      "aiWillSee": "AI'en vil se",
       "belowThreshold": "Below threshold",
-      "containsExpected": "Contains the answer",
+      "containsExpected": "Indeholder svaret",
       "thresholdLine": "Threshold {threshold}",
       "appliedConfig": "Applied configuration",
-      "agentDefaultThreshold": "Agent default threshold",
+      "agentDefaultThreshold": "Agentens standardtærskel",
       "timings": "Search time",
-      "scoreNotComparable": "Similarity scores are not directly comparable across embedding models.",
-      "answerLocation": "Answer is in {file} · {chunk} · rank {rank}",
-      "splitHint": "The answer may be split between two chunks. Try a larger chunk size or overlap, or check the file was read correctly.",
-      "previousRun": "Previous run ({time}): answer rank {from} → now {to}",
-      "previousRunTop": "Previous run ({time}): {changed} of {total} top chunks changed",
+      "scoreNotComparable": "Lighedsscorer kan ikke sammenlignes direkte på tværs af embedding-modeller.",
+      "answerLocation": "Svaret findes i {file} · {chunk} · placering {rank}",
+      "splitHint": "Svaret kan være delt mellem to chunks. Prøv en større chunk-størrelse eller overlap, eller kontrollér, at filen blev læst korrekt.",
+      "previousRun": "Forrige kørsel ({time}): svarplacering {from} → nu {to}",
+      "previousRunTop": "Forrige kørsel ({time}): {changed} af {total} topchunks er ændret",
       "verdict": {
-        "inTopResults": "The AI will see the expected answer.",
-        "foundButLowRank": "The answer is in the documents but ranks too low for the AI to see it. Try a closer question, or reindex with smaller chunks.",
-        "notInAnyChunk": "No chunk of the selected files contains the answer. The document may be read or split wrongly: view the chunks or reindex with other settings."
+        "inTopResults": "AI'en vil se det forventede svar.",
+        "foundButLowRank": "Svaret findes i dokumenterne, men er placeret for lavt til, at AI'en kan se det. Prøv et mere præcist spørgsmål, eller genindeksér med mindre chunks.",
+        "notInAnyChunk": "Ingen chunk i de valgte filer indeholder svaret. Dokumentet kan være læst eller opdelt forkert: se chunks, eller genindeksér med andre indstillinger."
       },
       "diagnosis": {
-        "ok": "Matching chunks found.",
-        "noReadyChunks": "No chunks are ready for search yet. Open the file to check its processing status.",
-        "allBelowThreshold": "Chunks were found but all are below the threshold. Try a lower trial threshold.",
-        "noMatches": "No matching chunks were found.",
-        "agentHasNoFiles": "This agent has no knowledge files."
+        "ok": "Matchende chunks fundet.",
+        "noReadyChunks": "Der er endnu ingen chunks klar til søgning. Åbn filen for at se dens behandlingsstatus.",
+        "allBelowThreshold": "Der blev fundet chunks, men alle ligger under tærsklen. Prøv en lavere prøvetærskel.",
+        "noMatches": "Der blev ikke fundet nogen matchende chunks.",
+        "agentHasNoFiles": "Denne agent har ingen vidensfiler."
       }
     },
     "create": {
@@ -764,19 +764,19 @@
       "expand": "Expand panel"
     },
     "empty": {
-      "title": "No broadcasts yet",
-      "description": "Create your first broadcast to reach your contacts.",
-      "filteredTitle": "No broadcasts match",
-      "filteredDescription": "Try another status or clear the search."
+      "title": "Ingen udsendelser endnu",
+      "description": "Opret din første udsendelse for at nå dine kontakter.",
+      "filteredTitle": "Ingen udsendelser matcher",
+      "filteredDescription": "Prøv en anden status, eller ryd søgningen."
     },
     "scheduleDialog": {
       "title": "Schedule broadcast",
-      "description": "Choose when \"{name}\" should be sent."
+      "description": "Vælg, hvornår \"{name}\" skal sendes."
     },
     "deleteDialog": {
-      "title": "{count, plural, one {Delete broadcast} other {Delete broadcasts}}",
-      "description": "{count, plural, one {\"{name}\" will be removed. Its data is deleted in the background.} other {# broadcasts will be removed. Their data is deleted in the background.}}",
-      "partial": "{deleted} of {requested} deleted — the rest changed status"
+      "title": "{count, plural, one {Slet udsendelse} other {Slet udsendelser}}",
+      "description": "{count, plural, one {\"{name}\" fjernes. Dens data slettes i baggrunden.} other {# udsendelser fjernes. Deres data slettes i baggrunden.}}",
+      "partial": "{deleted} af {requested} slettet — resten har ændret status"
     },
     "calendar": {
       "today": "Today",
@@ -790,28 +790,28 @@
       },
       "previous": "Previous",
       "next": "Next",
-      "emptyDay": "No broadcasts on this day",
-      "emptyRange": "No broadcasts in this range",
-      "jumpToDate": "Jump to date"
+      "emptyDay": "Ingen udsendelser denne dag",
+      "emptyRange": "Ingen udsendelser i dette interval",
+      "jumpToDate": "Gå til dato"
     },
     "fields": {
       "id": "ID"
     },
     "moveToDraftDialog": {
-      "title": "Move to draft",
-      "description": "\"{name}\" will be unscheduled and moved back to drafts.",
+      "title": "Flyt til kladder",
+      "description": "\"{name}\" afplanlægges og flyttes tilbage til kladder.",
       "templateTitle": "Rediger tidsplan",
       "templateDescription": "\"{name}\" sættes på pause og flyttes tilbage til kladder, så du kan ændre tidsplanen."
     },
     "stopDialog": {
       "title": "Stop broadcast",
-      "description": "Remaining messages for \"{name}\" stop within about a minute. A few already handed to the channel may still deliver. You can resume later — only unsent recipients will receive.",
+      "description": "Resterende beskeder for \"{name}\" stopper inden for cirka et minut. Nogle få, der allerede er afleveret til kanalen, kan stadig blive leveret. Du kan genoptage senere — kun modtagere, der ikke har fået den, vil modtage den.",
       "templateTitle": "Sæt gentagende broadcast på pause",
       "templateDescription": "\"{name}\" opretter ikke flere kørsler. En kørsel, der allerede sender, fortsætter. Du kan genoptage senere; kørsler under pausen springes over."
     },
     "resumeDialog": {
       "title": "Resume broadcast",
-      "description": "\"{name}\" will continue sending to recipients who have not received it yet.",
+      "description": "\"{name}\" fortsætter med at sende til modtagere, der endnu ikke har modtaget den.",
       "templateDescription": "\"{name}\" gentages igen fra næste planlagte tidspunkt. Kørsler under pausen blev sprunget over.",
       "blocked": {
         "title": "Stoppet, fordi kanalkontoen ikke kan sende",
@@ -1396,7 +1396,7 @@
       "label": "Ecommerce"
     },
     "entryPointLink": {
-      "label": "Entry Point Link"
+      "label": "Indgangslink"
     },
     "assignedId": {
       "label": "Assign Til"
@@ -1507,7 +1507,7 @@
       "label": "Profile Billede"
     },
     "reflink": {
-      "label": "Entry Point Link"
+      "label": "Indgangslink"
     },
     "qrCode": {
       "label": "QR Kode"
@@ -1628,14 +1628,14 @@
       "savePayloadTo": "Gem svar til Brugerdefineret Felt",
       "set_value": "Set værdi",
       "clear": "Clear value",
-      "formula": "Use custom formula",
-      "set_now": "Set to now",
-      "date_expression": "Free-form date (with math)",
+      "formula": "Brug brugerdefineret formel",
+      "set_now": "Sæt til nu",
+      "date_expression": "Fri datoangivelse (med regning)",
       "add_minutes": "Add minutes",
       "add_hours": "Add hours",
       "add_days": "Add days",
-      "formulaHint": "Math where value is the current number, e.g. round(value * 1.1). Functions: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
-      "dateExpressionHint": "e.g. now + 2 days - 3 hours. Units: min, h, d, w, mo, y.",
+      "formulaHint": "Matematik, hvor value er det nuværende tal, f.eks. round(value * 1.1). Funktioner: abs, ceil, floor, round, min, max, pow, sqrt, log, sin, cos.",
+      "dateExpressionHint": "f.eks. now + 2 days - 3 hours. Enheder: min, h, d, w, mo, y.",
       "append": "Append til den slut",
       "prepend": "Prepend til den beginning",
       "increase": "Increase by",
@@ -1652,12 +1652,12 @@
       "label": "Standard Svar"
     },
     "defaultReplyFrequency": {
-      "description": "Controls how often the Default Reply flow may fire for the same contact on a channel.",
-      "label": "Default Reply activation frequency",
+      "description": "Styrer, hvor ofte Standardsvar-flowet må udløses for den samme kontakt på en kanal.",
+      "label": "Aktiveringsfrekvens for Standardsvar",
       "options": {
         "allTime": "All time",
-        "oncePerHour": "Once per 1h",
-        "oncePerDay": "Once per 24h"
+        "oncePerHour": "Én gang pr. time",
+        "oncePerDay": "Én gang pr. 24 timer"
       }
     },
     "smartResponseDelaySeconds": {
@@ -1737,7 +1737,7 @@
       "webchatGuestId": "Webchat Gæste-ID",
       "externalId": "Eksternt ID",
       "channelId": "Kanal-ID",
-      "lineUserId": "LINE User ID"
+      "lineUserId": "LINE-bruger-ID"
     },
     "channelProfile": {
       "followsBusiness": "Følger virksomheden",
@@ -1847,7 +1847,7 @@
       "label": "Team Members"
     },
     "inboxTeamMember": {
-      "label": "Inbox Team Member"
+      "label": "Inbox-teammedlem"
     },
     "inputCustomField": {
       "label": "Input Brugerdefineret Felt"
@@ -2116,7 +2116,7 @@
       "placeholder": "Indtast brand navn"
     },
     "policyUrl": {
-      "label": "Privacy Policy URL"
+      "label": "URL til privatlivspolitik"
     },
     "termsOfServiceUrl": {
       "label": "Terms af Service URL"
@@ -2137,9 +2137,9 @@
       "label": "Størrelse",
       "options": {
         "auto": "Auto",
-        "square1024": "Square - 1024×1024",
-        "landscape1536x1024": "Landscape - 1536×1024",
-        "portrait1024x1536": "Portrait - 1024×1536",
+        "square1024": "Kvadrat - 1024×1024",
+        "landscape1536x1024": "Liggende - 1536×1024",
+        "portrait1024x1536": "Stående - 1024×1536",
         "dalle2_256": "256×256",
         "dalle2_512": "512×512",
         "dalle3_1792x1024": "1792×1024"
@@ -2274,7 +2274,7 @@
       "placeholders": {
         "instagram": "Instagram bruger Id",
         "messenger": "Messenger PSID",
-        "line": "LINE user ID",
+        "line": "LINE-bruger-ID",
         "telegram": "Telegram chat Id",
         "tiktok": "TikTok bruger Id",
         "zalo": "Zalo bruger Id"
@@ -2394,7 +2394,7 @@
     "schedule": {
       "label": "Schedule",
       "now": "Now",
-      "scheduled": "Schedule for later",
+      "scheduled": "Planlæg til senere",
       "recurring": "Gentag"
     },
     "inputFieldId": {
@@ -2427,7 +2427,7 @@
       "targetThisRow": "Fill denne række fra JSON"
     },
     "jsonSource": {
-      "title": "Pick JSON path",
+      "title": "Vælg JSON-sti",
       "tabs": {
         "testResponse": "Test svar",
         "pasteSample": "Paste sample"
@@ -2452,7 +2452,7 @@
       "label": "Auto Skip Tid"
     },
     "autoSkipFailAttempts": {
-      "label": "Auto Skip Fail Attempts"
+      "label": "Spring automatisk mislykkede forsøg over"
     },
     "showHint": {
       "label": "Vis tip",
@@ -2485,7 +2485,7 @@
       "label": "Current Adgangskode"
     },
     "developerAccessToken": {
-      "label": "API Access Token"
+      "label": "API-adgangstoken"
     },
     "fullName": {
       "label": "Full Navn"
@@ -2557,7 +2557,7 @@
       "isNotSet": "Ingen Client Secret er angivet."
     },
     "verifyToken": {
-      "label": "Webhook Verify Token"
+      "label": "Webhook-verifikationstoken"
     },
     "apiVersion": {
       "label": "API Version"
@@ -2566,7 +2566,7 @@
       "label": "App Config Id"
     },
     "unifiedLoginConfigId": {
-      "label": "Unified Login Configuration ID"
+      "label": "Konfigurations-ID for samlet login"
     },
     "instagramLoginApp": {
       "title": "Instagram Login-app (valgfri)",
@@ -2644,7 +2644,7 @@
       "label": "Version"
     },
     "webhookVerifyToken": {
-      "label": "Webhook Verify Token"
+      "label": "Webhook-verifikationstoken"
     },
     "heading": {
       "label": "Heading",
@@ -2683,15 +2683,15 @@
       "placeholder": "Indtast kode"
     },
     "authCallbackUrl": {
-      "label": "Auth Callback URL",
+      "label": "Auth-callback-URL",
       "hint": "Register denne exact URL som den OAuth redirect URI i din udbyder app. It must brug denne host, ikke din brugerdefineret domæne — den udbyder cannot reach a brugerdefineret domæne."
     },
     "signInCallbackUrl": {
-      "label": "Sign-in Callback URL",
+      "label": "Login-callback-URL",
       "hint": "Tilføj denne til din Google app's autoriseret redirect URIs til aktivér Google sign-in."
     },
     "adsDeveloperToken": {
-      "label": "Google Ads developer token",
+      "label": "Google Ads-udviklertoken",
       "hint": "Valgfrit: Google kræver ikke længere et developer token. Lad feltet stå tomt for at beholde det gemte token.",
       "isSet": "Et developer token er angivet.",
       "isNotSet": "Der er ikke angivet noget developer token.",
@@ -2719,9 +2719,9 @@
         "step3": "Paste den credentials below til forbind."
       },
       "commentToMessage": "Comment-to-Message",
-      "commentToMessageDescription": "Lets this account answer high-intent comments with a direct message. Required for TikTok comment automations that use a private reply.",
-      "commentToMessageEligibility": "Only available to Business Accounts registered in Vietnam, Indonesia or Thailand, owned by someone over 18, that are registered businesses or have run Messaging Ads, with messaging permissions set to \"Requests\".",
-      "commentToMessageUnknown": "Not checked with TikTok yet — refresh to read the current setting.",
+      "commentToMessageDescription": "Lader denne konto besvare kommentarer med høj købsintention via en direkte besked. Påkrævet for TikTok-kommentarautomatiseringer, der bruger et privat svar.",
+      "commentToMessageEligibility": "Kun tilgængelig for Business-konti registreret i Vietnam, Indonesien eller Thailand, ejet af en person over 18 år, som er registrerede virksomheder eller har kørt Messaging Ads, og hvor beskedtilladelser er sat til \"Anmodninger\".",
+      "commentToMessageUnknown": "Endnu ikke kontrolleret hos TikTok — opdater for at læse den aktuelle indstilling.",
       "features": "Funktioner",
       "featureMessaging": "Beskeder",
       "featureMessagingDescription": "Modtag og send direkte beskeder. TikTok tilbyder ikke beskeder til konti registreret i EØS, Schweiz eller Storbritannien — slå det fra for dem.",
@@ -2737,13 +2737,13 @@
     },
     "currentVersion": "Current",
     "consecutiveFailedReply": {
-      "label": "Consecutive Failed Replies"
+      "label": "På hinanden følgende mislykkede svar"
     },
     "currentStep": {
       "label": "Current Trin"
     },
     "fbChatLink": {
-      "label": "Facebook Inbox Link"
+      "label": "Facebook Inbox-link"
     },
     "inboxLink": {
       "label": "Inbox Link"
@@ -2755,7 +2755,7 @@
       "label": "Instagram Followers"
     },
     "instagramFollowsBusiness": {
-      "label": "Instagram Follows Business"
+      "label": "Instagram følger virksomheden"
     },
     "instagramUsername": {
       "label": "Instagram Username"
@@ -2818,7 +2818,7 @@
       "label": "Seneste Trin"
     },
     "me": {
-      "label": "My Data Link"
+      "label": "Mit datalink"
     },
     "phone": {
       "label": "Telefon"
@@ -2848,7 +2848,7 @@
       "label": "Bruger Kilde"
     },
     "webchatParentUrl": {
-      "label": "Webchat Parent URL"
+      "label": "Webchat-overordnet URL"
     },
     "make": {
       "inviteUrl": "Invite Link",
@@ -2960,7 +2960,7 @@
       "label": "Henviserens navn"
     },
     "capiConfigId": {
-      "label": "Conversions API Config ID",
+      "label": "Konfigurations-ID for Conversions API",
       "description": "Embedded Signup-konfigurations-ID, der bruges til at anmode om tilladelsen whatsapp_business_manage_events, når Conversions API tilsluttes."
     },
     "outboundAutomatedResponse": {
@@ -3109,7 +3109,7 @@
       "label": "{name}: Analyze Billede"
     },
     "aiExtractData": {
-      "label": "{name}: Extract Data"
+      "label": "{name}: Udtræk data"
     },
     "openaiCompatible": {
       "empty": "Forbind en OpenAI-compatible udbyder i integration indstillinger before using denne trin.",
@@ -3119,7 +3119,7 @@
       "addContactNotes": "Tilføj Kontakt Notes",
       "addContactTag": "Tilføj Kontakt Tag",
       "aiDeleteMessageHistory": "Slet Besked Historik",
-      "aiExtractData": "AI Extract Data",
+      "aiExtractData": "AI-dataudtræk",
       "aiAnalyzeImage": "AI Analyze Billede",
       "aiSpeechToText": "AI Speech til Tekst",
       "aiGenerateImage": "AI Generér Billede",
@@ -3168,7 +3168,7 @@
       "removeContactTag": "Fjern Kontakt Tag",
       "setMessengerUserPersistentMenu": "Set Bruger Persistent Menu",
       "enableMessengerComposer": "Aktivér Messenger Composer",
-      "disableMessengerComposer": "Disable Messenger Composer",
+      "disableMessengerComposer": "Deaktivér Messenger-composer",
       "voice": "Stemme",
       "voiceHangUp": "Læg på",
       "voiceTransferCall": "Viderestil opkald",
@@ -3177,14 +3177,14 @@
       "updateMessengerContactData": "Opdater Kontakt Data",
       "sendAudio": "Send Lyd",
       "sendCard": "Send Card",
-      "sendExternalFlow": "Start External Flow",
-      "sendExternalNode": "Start External Node",
+      "sendExternalFlow": "Start eksternt flow",
+      "sendExternalNode": "Start eksternt trin",
       "sendFile": "Send Fil",
       "sendGif": "Send Gif",
       "sendImage": "Send Billede",
       "sendMultipleImages": "Flere billeder",
       "sendMessage": "Send besked",
-      "sendNode": "Start Another Node",
+      "sendNode": "Start et andet trin",
       "sendText": "Send Tekst",
       "sendVideo": "Send Video",
       "sendTemplateMessage": "Skabelonbesked",
@@ -3193,10 +3193,10 @@
       "inboxesUnavailable": "Kunne ikke indlæse kanaler",
       "noFlowsAvailable": "Nej flows tilgængelig",
       "setCustomField": "Angiv brugerdefineret felt",
-      "startAnotherNode": "Start Another Node",
+      "startAnotherNode": "Start et andet trin",
       "openMiniApp": "Åbn Mini App",
-      "startExternalFlow": "Start External Flow",
-      "startExternalNode": "Start External Node",
+      "startExternalFlow": "Start eksternt flow",
+      "startExternalNode": "Start eksternt trin",
       "startFlow": "Start Flow",
       "subscribeBroadcast": "Subscribe Broadcast",
       "tools": "Tools",
@@ -3226,7 +3226,7 @@
       "whatsappFlow": "WhatsApp Flow",
       "appointmentScheduling": "Aftaleplanlægning",
       "triggerN8n": "Trigger n8n",
-      "sendMetaCapiEvent": "Send Meta CAPI Event",
+      "sendMetaCapiEvent": "Send Meta CAPI-begivenhed",
       "import": "Importer flow",
       "export": "Eksporter",
       "importStarted": "Flowet importeres. Tjek importhistorikken for resultater.",
@@ -3625,7 +3625,7 @@
       "noMatch": "Ingen opslag matcher din søgning."
     },
     "getUserData": {
-      "voiceHint": "Callers answer by speaking or by keypad ending with #. Email and links are often misheard."
+      "voiceHint": "Opkaldere svarer ved at tale eller via tastatur efterfulgt af #. E-mail og links bliver ofte misforstået."
     }
   },
   "folders": {
@@ -4455,7 +4455,7 @@
     "duplicated": {
       "generic": "Denne konto er allerede forbundet til another arbejdsområde.",
       "instagram": "Denne Instagram konto er allerede forbundet til another arbejdsområde.",
-      "line": "This LINE channel is already connected to another workspace.",
+      "line": "Denne LINE-kanal er allerede forbundet til et andet workspace.",
       "messenger": "Denne Facebook Page er allerede forbundet til another arbejdsområde.",
       "telegram": "Denne Telegram bot er allerede forbundet til another arbejdsområde.",
       "threads": "Denne Threads-konto er allerede forbundet til et andet arbejdsområde.",
@@ -4641,7 +4641,7 @@
       "permissionRequired": "Du skal være superadministrator for at ændre platformssupportadgang.",
       "enabledToast": "Platformssupportadgang aktiveret.",
       "disabledToast": "Platformssupportadgang deaktiveret.",
-      "consentDisabled": "Platform support access is available to platform administrators without this setting.",
+      "consentDisabled": "Platformsupportadgang er tilgængelig for platformadministratorer uden denne indstilling.",
       "toggleError": "Der opstod en fejl. Prøv venligst igen."
     }
   },
@@ -4673,7 +4673,7 @@
     "connectedSuccess": "{feature} forbundet successfully",
     "connectFailed": "Mislykkedes til forbind {feature}",
     "connectSuccess": "Forbundet {feature} successfully",
-    "refreshTokenSuccessfully": "{feature} token refreshed successfully",
+    "refreshTokenSuccessfully": "{feature}-token er opdateret",
     "success": "Succes",
     "failed": "Mislykkedes",
     "copiedToClipboard": "Copied til clipboard",
@@ -4691,12 +4691,12 @@
     "deleteFileComingSoon": "Slet fil functionality coming soon",
     "disconnectFeature": "Afbryd {feature}",
     "disconnectFeatureDescription": "Er du sikker du want til afbryd den {feature}?",
-    "disconnectSuccess": "{feature} disconnected successfully",
+    "disconnectSuccess": "{feature} er afbrudt",
     "reply": "Svar",
     "privateReply": "Privat svar",
     "viewMessage": "Vis besked",
-    "changeLikeState": "Change like state",
-    "changeHideState": "Change hide state",
+    "changeLikeState": "Skift synes godt om-status",
+    "changeHideState": "Skift skjult-status",
     "commentHidden": "Denne kommentar var hidden",
     "commentMediaUnavailable": "Denne kommentar indeholder en GIF, et klistermærke eller et billede, der ikke kan vises",
     "unsupportedContent": "Denne besked (f.eks. en GIF eller talebesked) kan ikke vises her. Åbn appen for at se den.",
@@ -4730,7 +4730,7 @@
     "syncedSuccessfully": "Synced successfully",
     "nameAlreadyExists": "{feature} navn allerede exists",
     "unknownError": "Ukendt fejl",
-    "updatedSuccess": "{feature} updated successfully",
+    "updatedSuccess": "{feature} er opdateret",
     "updateFileComingSoon": "Opdater fil functionality coming soon",
     "videoError": "Video fejl",
     "createdSuccess": "{feature} oprettet successfully",
@@ -4738,7 +4738,7 @@
     "noItemsFound": "Ingen items found",
     "editFeature": "Rediger {feature}",
     "duplicateFeature": "Dupliker {feature}",
-    "duplicatedSuccess": "{feature} duplicated successfully",
+    "duplicatedSuccess": "{feature} er duplikeret",
     "duplicateConfirmation": "Denne vil opret a kopiér af din {feature}.",
     "deleteFeature": "Slet {feature}",
     "resetFeature": "Nulstil {feature}",
@@ -4770,7 +4770,7 @@
     "disableFeatureDescription": "Er du sikker du want til deaktivér den {feature}?",
     "enableFeature": "Aktivér {feature}",
     "enableFeatureDescription": "Er du sikker du want til aktivér den {feature}?",
-    "exportedSuccess": "{feature} exported successfully",
+    "exportedSuccess": "{feature} er eksporteret",
     "createSuccess": "{feature} oprettet successfully",
     "deleteFailed": "Mislykkedes til slet {feature}",
     "deleteSuccess": "{feature} slettet successfully",
@@ -4924,7 +4924,7 @@
     "title": "Synkroniser existing kontakter og chat historik?",
     "descriptionWhatsapp": "Når aktiveret, kontakter og up til 6 months af chat historik vil være importeret fra denne WhatsApp nummer.",
     "descriptionMessenger": "Når aktiveret, existing Messenger kontakter og up til 3 months af samtale historik vil være importeret fra denne Page.",
-    "descriptionInstagram": "When enabled, existing Instagram contacts and up to 3 months of conversation history will be imported from this Instagram account.",
+    "descriptionInstagram": "Når det er aktiveret, importeres eksisterende Instagram-kontakter og op til 3 måneders samtalehistorik fra denne Instagram-konto.",
     "enable": "Aktivér synkroniser",
     "decline": "Don't synkroniser",
     "billingNote": "Large pages may take several timer til complete.",
@@ -4944,7 +4944,7 @@
       "notEligible": "Denne nummer er ikke eligible for historical synkroniser.",
       "triggerFailed": "Could ikke start den synkroniser. Prøv igen senere.",
       "unknown": "Could ikke aktivér synkroniser. Prøv igen senere.",
-      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
+      "contactImportRunning": "Historiksynkronisering kan ikke starte, mens denne sides kontakter importeres; den starter af sig selv bagefter."
     }
   },
   "messenger": {
@@ -4955,7 +4955,7 @@
     "conversationStartersDescription": "Samtale Starters provide a way for brugere til start a samtale med din business med a liste af frequently asked questions.",
     "persistentMenu": "Persistent Menu",
     "persistentMenuDescription": "Den menu kan være configured til hjælp brugere til mere easily discover og access din Bot features. Den menu er always tilgængelig til brugere. Denne menu should contain den top-level handlinger at brugere kan use it på vilkårlig tid. Having a menu easily communicates den basic capabilities af din bot for beginners og returned brugere.",
-    "dynamicPersistentMenu": "Dynamic Persistent Menu",
+    "dynamicPersistentMenu": "Dynamisk fast menu",
     "dynamicPersistentMenuDescription": "Allows du til dynamically change den persistent menu på vilkårlig tid på den bruger level.",
     "botProfile": "Bot Profil",
     "botProfileDescription": "Denne setting allows du til set a different navn og billede for din bot",
@@ -5077,41 +5077,41 @@
     "title": "Muse"
   },
   "decision": {
-    "addConnection": "Add AI Router connection",
+    "addConnection": "Tilføj AI Router-forbindelse",
     "advanced": "Advanced",
     "context": "Context",
-    "discardTypeChangeDescription": "Changing the AI Router type will discard its criteria and threshold.",
-    "discardTypeChangeTitle": "Change AI Router type?",
+    "discardTypeChangeDescription": "Ændring af AI Router-typen forkaster dens kriterier og tærskel.",
+    "discardTypeChangeTitle": "Skift AI Router-type?",
     "output": "Output",
     "outputNoul": "probabilityTrue (0–1)",
     "statement": "Statement",
-    "thresholdChoice": "Require minimum confidence",
-    "thresholdNoul": "Require minimum TRUE probability",
-    "thresholdScore": "Require score threshold",
-    "thresholds": "Confidence & thresholds",
-    "addProfile": "Add AI Router profile",
+    "thresholdChoice": "Kræv mindste konfidens",
+    "thresholdNoul": "Kræv mindste TRUE-sandsynlighed",
+    "thresholdScore": "Kræv scoretærskel",
+    "thresholds": "Konfidens og tærskler",
+    "addProfile": "Tilføj AI Router-profil",
     "globalRouter": "Global Router",
     "globalRouterRoutesDiscarded": "Global Router-ruter og metadata-mappinger fjernes også.",
-    "globalRouterDescription": "This profile becomes the workspace Global Router and replaces any previously selected Global Router.",
+    "globalRouterDescription": "Denne profil bliver workspacets Global Router og erstatter enhver tidligere valgt Global Router.",
     "globalRouterChooseDestination": "Choose destination",
     "globalRouterDefaultDestination": "Default destination",
-    "globalRouterDestinationRequired": "Choose where unmatched messages should go.",
-    "globalRouterRouteDestinationRequired": "Choose a destination for this result.",
-    "globalRouterRoutes": "Route recognized results",
-    "globalRouterUsesFallback": "Uses default destination",
+    "globalRouterDestinationRequired": "Vælg, hvor umatchede beskeder skal gå hen.",
+    "globalRouterRouteDestinationRequired": "Vælg en destination for dette resultat.",
+    "globalRouterRoutes": "Rut genkendte resultater",
+    "globalRouterUsesFallback": "Bruger standarddestination",
     "globalRouterDestinationTypes": {
       "flow": "Flow",
       "aiAgent": "AI Agent",
-      "assignConversation": "Assign Conversation to an Admin"
+      "assignConversation": "Tildel samtale til en admin"
     },
-    "globalRouterFallbackDescription": "A default destination is required. It applies only when the Global Router is usable but evaluation has no valid result or route; unavailable connections or models use the workspace Default AI/Flow.",
-    "globalRouterFalseMaximum": "FALSE maximum probability",
-    "globalRouterMetadataMappings": "Optional result metadata mappings",
-    "globalRouterNoulDescription": "Values between the FALSE maximum and TRUE minimum use the fallback. The profile threshold does not affect Global Router Noul routing.",
-    "globalRouterRuntimeUnsupported": "This model has not been certified for AI Router runtime. You can save the configuration, but the Global Router remains inactive until certification.",
-    "globalRouterTrueMinimum": "TRUE minimum probability",
-    "flowStepDescription": "Select an active profile and map its typed results to contact custom fields.",
-    "profile": "AI Router profile",
+    "globalRouterFallbackDescription": "En standarddestination er påkrævet. Den gælder kun, når Global Router kan bruges, men vurderingen ikke har et gyldigt resultat eller en gyldig rute; utilgængelige forbindelser eller modeller bruger workspacets standard-AI/Flow.",
+    "globalRouterFalseMaximum": "Maksimal FALSE-sandsynlighed",
+    "globalRouterMetadataMappings": "Valgfri mapping af resultatmetadata",
+    "globalRouterNoulDescription": "Værdier mellem FALSE-maksimum og TRUE-minimum bruger fallback. Profilens tærskel påvirker ikke Global Routers Noul-routing.",
+    "globalRouterRuntimeUnsupported": "Denne model er ikke certificeret til AI Router-runtime. Du kan gemme konfigurationen, men Global Router forbliver inaktiv indtil certificering.",
+    "globalRouterTrueMinimum": "Minimal TRUE-sandsynlighed",
+    "flowStepDescription": "Vælg en aktiv profil, og map dens typede resultater til kontaktens brugerdefinerede felter.",
+    "profile": "AI Router-profil",
     "question": "Question",
     "result": "Result",
     "resultValues": {
@@ -5121,41 +5121,41 @@
       "probability": "Probability",
       "score": "Score"
     },
-    "connection": "AI Router connection",
-    "connectionUnavailable": "AI Router connection unavailable",
-    "charactersRemaining": "{count} characters remaining",
-    "modelUnavailable": "Selected model is no longer available. Choose another model.",
+    "connection": "AI Router-forbindelse",
+    "connectionUnavailable": "AI Router-forbindelsen er utilgængelig",
+    "charactersRemaining": "{count} tegn tilbage",
+    "modelUnavailable": "Den valgte model er ikke længere tilgængelig. Vælg en anden model.",
     "editProfile": "Rediger AI Router-profil",
     "evaluateDecision": "AI Router",
     "model": "Model",
-    "profileDescription": "A profile combines an AI Router connection, model and typed question contract.",
-    "profiles": "AI Router profiles",
+    "profileDescription": "En profil kombinerer en AI Router-forbindelse, en model og en typet spørgsmålskontrakt.",
+    "profiles": "AI Router-profiler",
     "status": {
       "active": "Active",
       "inactive": "Inactive",
       "label": "Status"
     },
-    "connectionDescription": "Configure a provider credential and the AI Router models it may use.",
-    "connections": "AI Router connections",
-    "connectionsDescription": "Connections are available to AI Router profiles in this workspace.",
-    "credentialKeepExisting": "Leave blank to keep the existing credential.",
-    "credentialRequired": "A provider credential is required.",
+    "connectionDescription": "Konfigurer en udbyderlegitimation og de AI Router-modeller, den må bruge.",
+    "connections": "AI Router-forbindelser",
+    "connectionsDescription": "Forbindelser er tilgængelige for AI Router-profiler i dette workspace.",
+    "credentialKeepExisting": "Lad feltet stå tomt for at beholde den eksisterende legitimation.",
+    "credentialRequired": "En udbyderlegitimation er påkrævet.",
     "defaultModel": "Default model",
-    "editConnection": "Edit AI Router connection",
-    "empty": "No AI Router connections yet.",
+    "editConnection": "Rediger AI Router-forbindelse",
+    "empty": "Ingen AI Router-forbindelser endnu.",
     "endpoint": "Compatible endpoint",
-    "endpointDescription": "Use the provider's System One-compatible API endpoint.",
+    "endpointDescription": "Brug udbyderens System One-kompatible API-endpoint.",
     "modelCatalog": "Available models",
-    "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
+    "modelCatalogDescription": "Angiv ét model-ID pr. linje, eller adskil model-ID'er med kommaer.",
     "provider": "Provider",
     "providers": {
       "openrouterDecision": "OpenRouter Decision",
       "systemOneCompatible": "System One-compatible",
       "typesafe": "TypeSafe"
     },
-    "testFailed": "AI Router connection test failed.",
-    "testPassed": "AI Router connection test passed.",
-    "toolDescription": "Create reusable profiles for the AI Router flow step.",
+    "testFailed": "Test af AI Router-forbindelsen mislykkedes.",
+    "testPassed": "Test af AI Router-forbindelsen lykkedes.",
+    "toolDescription": "Opret genbrugelige profiler til AI Router-flowtrinnet.",
     "title": "AI Router",
     "contactContext": "Kontaktkontekst",
     "contextProviderWarning": "Valgte kontaktfeltværdier sendes til AI Router-udbyderen."
@@ -5292,7 +5292,7 @@
     "invalidApiKey": "Ugyldig API-nøgle",
     "maxMustBeGreaterThanMin": "{maxField} must være greater than eller equal til {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "actionReferenceNotFound": "En handling henviser til en post, der ikke længere findes. Vælg den igen i handlingen, og gem igen.",
       "postCommentPostsInvalid": "Et valgt opslag findes ikke i dette workspace eller hører ikke til den valgte indbakke. Vælg opslagene igen, og gem igen."
     },
     "inboundWebhook": {
@@ -5369,10 +5369,10 @@
       "title": "Din Whatsapp indbakke er ready!",
       "description": "Configure den webhook URL og verification token i din Meta App. Use den values below.",
       "webhookUrl": "Webhook URL",
-      "verifyToken": "Webhook verification token",
+      "verifyToken": "Webhook-verifikationstoken",
       "qrCodeHint": "Scan den QR kode til åbn den webhook URL",
       "moreSettings": "Flere indstillinger",
-      "goToInbox": "Take me there",
+      "goToInbox": "Tag mig derhen",
       "multipleTitle": "Dine WhatsApp-indbakker er klar!"
     },
     "phoneVerification": {
@@ -5562,7 +5562,7 @@
           "tooltip": "Quality rating based på customer feedback over den seneste 7 dage."
         },
         "messagingLimitTier": {
-          "label": "Messaging limit tier",
+          "label": "Niveau for beskedgrænse",
           "tooltip": "Maksimum nummer af unique customers din business kan besked i a 24-hour rolling window."
         },
         "accountMode": {
@@ -5573,13 +5573,13 @@
           "label": "Marketing Beskeder (MM Lite)",
           "tooltip": "Onboarding status af den WhatsApp Business Konto into Marketing Beskeder Lite API.",
           "status": {
-            "INELIGIBLE_ON_BEHALF_OF_WABA": "Ineligible: OBO model",
+            "INELIGIBLE_ON_BEHALF_OF_WABA": "Ikke kvalificeret: OBO-model",
             "INELIGIBLE_INACTIVE_OR_RESTRICTED": "Ineligible: inactive eller restricted",
             "INELIGIBLE_COUNTRY_NOT_SUPPORTED": "Ineligible: land ikke supported",
-            "INELIGIBLE_USING_WHATSAPP_BUSINESS_APP": "Ineligible: using WhatsApp Business app",
+            "INELIGIBLE_USING_WHATSAPP_BUSINESS_APP": "Ikke kvalificeret: bruger WhatsApp Business-appen",
             "ELIGIBLE": "Eligible",
-            "PENDING_VALID_PAYMENT_METHOD": "Pending valid payment method",
-            "PENDING_INTERNAL_SETUP": "Pending internal setup",
+            "PENDING_VALID_PAYMENT_METHOD": "Afventer gyldig betalingsmetode",
+            "PENDING_INTERNAL_SETUP": "Afventer intern opsætning",
             "ONBOARDED": "Onboarded"
           },
           "description": {
@@ -5596,7 +5596,7 @@
         "webhookConfiguration": {
           "label": "Webhook Configuration",
           "tooltip": "Status af den webhook configured til modtag WhatsApp events.",
-          "configured": "Webhook configured successfully",
+          "configured": "Webhook er konfigureret",
           "notConfigured": "Webhook ikke configured"
         },
         "phoneNumberHealth": {
@@ -5612,12 +5612,12 @@
         }
       },
       "messagingLimitTier": {
-        "TIER_50": "50 customers per 24h",
-        "TIER_250": "250 customers per 24h",
-        "TIER_1K": "1,000 customers per 24h",
-        "TIER_10K": "10,000 customers per 24h",
-        "TIER_100K": "100,000 customers per 24h",
-        "TIER_UNLIMITED": "Unlimited customers per 24h",
+        "TIER_50": "50 kunder pr. 24 timer",
+        "TIER_250": "250 kunder pr. 24 timer",
+        "TIER_1K": "1.000 kunder pr. 24 timer",
+        "TIER_10K": "10.000 kunder pr. 24 timer",
+        "TIER_100K": "100.000 kunder pr. 24 timer",
+        "TIER_UNLIMITED": "Ubegrænset antal kunder pr. 24 timer",
         "UNKNOWN": "Ukendt"
       },
       "displayNameStatus": {
@@ -5669,7 +5669,7 @@
     "manualAppSecretMissingNotice": "Webhook-signaturer bliver ikke verificeret, før du tilføjer din Meta App Secret.",
     "calls": {
       "title": "WhatsApp Calls",
-      "description": "Let customers call your business on WhatsApp and control how calling works for this number.",
+      "description": "Lad kunder ringe til din virksomhed på WhatsApp, og styr, hvordan opkald fungerer for dette nummer.",
       "enableLabel": "Enable calling",
       "enableHelper": "Allow WhatsApp calls to and from this business number.",
       "iconVisibilityLabel": "Show call icon",
@@ -5677,29 +5677,29 @@
       "callbackPermissionLabel": "Callback permission requests",
       "callbackPermissionHelper": "Automatically ask customers for permission to call them back after a missed or completed call.",
       "propagationNote": "Changes are applied by Meta immediately, but the WhatsApp app of your customers can take up to 7 days to reflect them.",
-      "loadFailed": "Failed to load calling settings from Meta. Check the connection of this number and try again.",
+      "loadFailed": "Opkaldsindstillingerne kunne ikke indlæses fra Meta. Kontrollér forbindelsen for dette nummer, og prøv igen.",
       "errors": {
-        "notFound": "WhatsApp integration not found",
-        "notWhatsappConversation": "This conversation is not on WhatsApp",
-        "callNotFound": "Call not found",
-        "callNotReady": "The call is not ready to answer yet — try again",
-        "inAppCallingUnavailable": "In-app calling is not configured on this server",
-        "noCallPermission": "The contact has not granted call permission",
+        "notFound": "WhatsApp-integration blev ikke fundet",
+        "notWhatsappConversation": "Denne samtale er ikke på WhatsApp",
+        "callNotFound": "Opkaldet blev ikke fundet",
+        "callNotReady": "Opkaldet er endnu ikke klar til at blive besvaret — prøv igen",
+        "inAppCallingUnavailable": "Opkald i appen er ikke konfigureret på denne server",
+        "noCallPermission": "Kontakten har ikke givet tilladelse til opkald",
         "permissionRequestLimitReached": "WhatsApp tillader kun 2 anmodninger om opkaldstilladelse pr. kontakt hver 7. dag. Denne kontakt har nået grænsen — prøv igen senere.",
-        "audioConnectFailed": "Could not connect call audio",
+        "audioConnectFailed": "Opkaldslyden kunne ikke forbindes",
         "updateFailed": "Meta afviste ændringen af opkaldsindstillingerne",
-        "savedOnMetaOnly": "Meta saved the change but this workspace did not. Save again to finish.",
+        "savedOnMetaOnly": "Meta gemte ændringen, men dette workspace gjorde ikke. Gem igen for at færdiggøre.",
         "bicUnavailable": "Virksomhedsinitieret opkald er ikke tilgængeligt for dette land",
         "callAlreadyInProgress": "Der er allerede et opkald i gang til denne kontakt",
         "hangupFailed": "Kunne ikke afslutte opkaldet",
-        "voipCannotAnswer": "This call is no longer available to answer",
-        "voipCallEnded": "The call ended before it could be answered",
-        "voipAnswerFailed": "Could not answer the WhatsApp call",
+        "voipCannotAnswer": "Dette opkald kan ikke længere besvares",
+        "voipCallEnded": "Opkaldet sluttede, før det kunne besvares",
+        "voipAnswerFailed": "WhatsApp-opkaldet kunne ikke besvares",
         "voipRejectFailed": "Kunne ikke afvise WhatsApp-opkaldet",
         "voipHangupFailed": "Kunne ikke afslutte WhatsApp-opkaldet",
         "voipNotReservedAgent": "Du er ikke den agent, der er tildelt dette opkald",
         "voipCallAccessDenied": "Du har ikke tilladelse til at håndtere dette opkald",
-        "voipTurnCredentialsRateLimited": "Too many call setup requests. Please wait a moment and try again.",
+        "voipTurnCredentialsRateLimited": "For mange anmodninger om opkaldsopsætning. Vent lidt, og prøv igen.",
         "callNoLongerRinging": "Det opkald ringer ikke længere",
         "transcriptionRequiresRecording": "Slå optagelse af opkald til, før du slår transskription til.",
         "supportSessionCallingBlocked": "Opkald er ikke tilgængeligt under en supportsession for platformen.",
@@ -5707,19 +5707,19 @@
         "callArtifactAccessDenied": "Du har ikke tilladelse til at se dette opkald.",
         "callHistoryAccessDenied": "Du har ikke adgang til opkaldshistorik i denne arbejdsplads."
       },
-      "permissionRequestTitle": "Request call permission",
-      "permissionRequestDescription": "Ask this customer to allow calls from your business on WhatsApp. Meta limits requests to 1 per 24 hours and 2 per 7 days per customer.",
+      "permissionRequestTitle": "Anmod om opkaldstilladelse",
+      "permissionRequestDescription": "Bed denne kunde om at tillade opkald fra din virksomhed på WhatsApp. Meta begrænser anmodninger til 1 pr. 24 timer og 2 pr. 7 dage pr. kunde.",
       "permissionRequestBodyLabel": "Message",
-      "permissionRequestDefaultBody": "We would like to call you on WhatsApp to help you faster. Do you allow us to call you?",
-      "permissionRequestSent": "Call permission request sent",
-      "inAppCallingLabel": "In-app calling (beta)",
-      "inAppCallingHelper": "Route this number's WhatsApp calls to the inbox so agents can answer them in the browser.",
+      "permissionRequestDefaultBody": "Vi vil gerne ringe til dig på WhatsApp for at hjælpe dig hurtigere. Giver du os lov til at ringe til dig?",
+      "permissionRequestSent": "Anmodning om opkaldstilladelse er sendt",
+      "inAppCallingLabel": "Opkald i appen (beta)",
+      "inAppCallingHelper": "Send dette nummers WhatsApp-opkald til indbakken, så agenter kan besvare dem i browseren.",
       "recordingLabel": "Record calls",
       "recordingHelper": "Optag opkald, der besvares eller foretages i indbakken, og føj optagelsen til samtalen.",
       "recordingInProgress": "Optagelse anmodet",
-      "incomingCall": "Incoming WhatsApp call…",
+      "incomingCall": "Indgående WhatsApp-opkald…",
       "unknownCaller": "Unknown caller",
-      "incomingCallBanner": "Incoming WhatsApp call",
+      "incomingCallBanner": "Indgående WhatsApp-opkald",
       "answer": "Answer",
       "reject": "Reject",
       "ringingBadge": "Ringing",
@@ -5748,18 +5748,18 @@
         "hideTranscript": "Skjul transskription"
       },
       "outbound": {
-        "needsPermission": "You need permission to call this contact. Request permission first.",
-        "permissionCheckFailed": "We could not check your call permission for this contact right now. Please try again in a moment.",
+        "needsPermission": "Du skal have tilladelse til at ringe til denne kontakt. Anmod først om tilladelse.",
+        "permissionCheckFailed": "Vi kunne ikke kontrollere din opkaldstilladelse for denne kontakt lige nu. Prøv igen om lidt.",
         "businessCallingUnavailable": "WhatsApp har ikke aktiveret virksomhedsinitierede opkald for dette nummer. Det afhænger af tilgængelighed i landet og kontoberettigelse hos Meta og kan derfor ikke slås til her.",
-        "callAlreadyInProgress": "A call to this contact is already in progress.",
-        "dailyLimitReached": "You have reached the connected-call limit with this contact for now.",
-        "ineligibleNumber": "This number is not eligible for business-initiated calling.",
-        "recipientUncallable": "This contact cannot be called on WhatsApp right now.",
-        "temporarilyDisabled": "Calling is temporarily disabled for this number due to call quality.",
-        "rateLimited": "Too many call attempts. Please wait a moment and try again.",
-        "paymentIssue": "There is a billing issue with your WhatsApp Business account.",
-        "callingNotEnabled": "Calling is not enabled for this WhatsApp number.",
-        "callFailed": "The call could not be placed. Please try again.",
+        "callAlreadyInProgress": "Der er allerede et opkald til denne kontakt i gang.",
+        "dailyLimitReached": "Du har for nu nået grænsen for forbundne opkald med denne kontakt.",
+        "ineligibleNumber": "Dette nummer er ikke berettiget til virksomhedsinitierede opkald.",
+        "recipientUncallable": "Denne kontakt kan ikke ringes op på WhatsApp lige nu.",
+        "temporarilyDisabled": "Opkald er midlertidigt deaktiveret for dette nummer på grund af opkaldskvalitet.",
+        "rateLimited": "For mange opkaldsforsøg. Vent lidt, og prøv igen.",
+        "paymentIssue": "Der er et faktureringsproblem med din WhatsApp Business-konto.",
+        "callingNotEnabled": "Opkald er ikke aktiveret for dette WhatsApp-nummer.",
+        "callFailed": "Opkaldet kunne ikke gennemføres. Prøv igen.",
         "calling": "Calling…",
         "ringback": "Ringing…",
         "micPermissionDenied": "Mikrofonadgang blev nægtet. Tillad mikrofonadgang i browserindstillingerne, og forsøg igen.",
@@ -5887,8 +5887,8 @@
           "noOpenHours": "Tilføj tider til mindst én dag."
         }
       },
-      "inboundLabel": "Accept incoming calls",
-      "inboundHelper": "Let customers call in. Turn off to keep dialling out without the inbox ringing.",
+      "inboundLabel": "Accepter indgående opkald",
+      "inboundHelper": "Lad kunder ringe ind. Slå fra for at fortsætte med at ringe ud uden, at indbakken ringer.",
       "page": {
         "title": "Opkald",
         "subtitle": "Opkaldshistorik for denne arbejdsplads",
@@ -6112,7 +6112,7 @@
     "title": "Webhooks"
   },
   "reflinks": {
-    "title": "Entry Point Links",
+    "title": "Indgangslinks",
     "description": "Keyword links at start flows og capture ref payloads fra kanaler.",
     "chatWidget": {
       "title": "Chatwidget",
@@ -6314,7 +6314,7 @@
       "oaId": "Zalo OA-id",
       "openId": "TikTok-konto-open-id",
       "threadsUserId": "Threads-bruger-id",
-      "channelId": "LINE Channel ID"
+      "channelId": "LINE-kanal-ID"
     },
     "channelUserIdKinds": {
       "psid": "Messenger PSID",
@@ -6325,7 +6325,7 @@
       "threadsUsername": "Threads-brugernavn",
       "apiSourceId": "Kontaktkilde-id",
       "whatsappId": "WhatsApp-ID (wa_id)",
-      "lineUserId": "LINE user id"
+      "lineUserId": "LINE-bruger-ID"
     },
     "mappings": {
       "title": "Gem indgående data",
@@ -6507,11 +6507,11 @@
       "removeTag": "Fjern tag",
       "setCustomField": "Angiv brugerdefineret felt",
       "clearCustomField": "Ryd brugerdefineret felt",
-      "startAnotherFlow": "Start Another Flow",
-      "startExternalStep": "Start External Step",
+      "startAnotherFlow": "Start et andet flow",
+      "startExternalStep": "Start eksternt trin",
       "notifyAdmins": "Notify Administratorer",
       "transferConversationToHuman": "Transfer Samtale til Menneskelig",
-      "sendMetaCapiEvent": "Send Meta CAPI Event",
+      "sendMetaCapiEvent": "Send Meta CAPI-begivenhed",
       "sendGoogleAdsConversion": "Send Google Ads-konvertering"
     },
     "triggerGoesOff": "Udløser goes off",
@@ -6528,7 +6528,7 @@
     "unknownContact": "Ukendt kontakt"
   },
   "developerAccessToken": {
-    "title": "API Access Token",
+    "title": "API-adgangstoken",
     "description": "Generér a token til allow din arbejdsområde til access den public APIs. Keep denne token secret og do ikke share it med anyone.",
     "createDialogTitle": "Opret API-token",
     "namePlaceholder": "f.eks. Zapier-integration",
@@ -6573,38 +6573,38 @@
   },
   "contactScan": {
     "menu": {
-      "importFromFile": "Import from File",
-      "automaticScan": "Automatic Customer Scan"
+      "importFromFile": "Importér fra fil",
+      "automaticScan": "Automatisk kundescanning"
     },
-    "title": "Automatic Customer Scan",
+    "title": "Automatisk kundescanning",
     "submit": "Automatic Scan",
     "fields": {
       "inbox": "Inbox",
-      "scanFrom": "Scan Inbox from Time"
+      "scanFrom": "Scan indbakke fra tidspunkt"
     },
     "hint": {
-      "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "range": "Systemet scanner kunder, der har skrevet til siden fra {from} og til nu.",
+      "beforeChoose": "Efter en scanning skal du vente yderligere 24 timer, før du kan bruge denne funktion igen."
     },
     "status": {
-      "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
-      "running": "The system is performing an automatic scan; estimated completion time is {eta}.",
-      "nextScan": "Next scan time: {at}",
-      "finished": "The system completed the last customer scan request at {at}.",
-      "total": "Total customers scanned: {count}",
-      "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
-      "failed": "The last scan failed. You can try again once the cooldown ends.",
-      "partial": "The last scan finished partially — some conversations could not be imported.",
+      "idle": "Der er endnu ikke kørt nogen scanning for denne indbakke. Vælg en startdato, og kør din første automatiske kundescanning.",
+      "running": "Systemet udfører en automatisk scanning; forventet færdig {eta}.",
+      "nextScan": "Næste scanningstidspunkt: {at}",
+      "finished": "Systemet fuldførte den seneste kundescanning den {at}.",
+      "total": "Kunder scannet i alt: {count}",
+      "waitCooldown": "Du skal vente yderligere 24 timer, før du kan bruge denne funktion igen.",
+      "failed": "Den seneste scanning mislykkedes. Du kan prøve igen, når nedkølingsperioden er slut.",
+      "partial": "Den seneste scanning blev kun delvist gennemført — nogle samtaler kunne ikke importeres.",
       "cancelled": "Den seneste scanning blev annulleret, før den var færdig."
     },
     "errors": {
-      "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
-      "contactScanInboxNotFound": "Inbox not found.",
-      "contactScanChannelUnsupported": "This channel does not support Automatic Customer Scan.",
-      "contactScanIntegrationDisconnected": "This inbox is not connected.",
-      "contactScanCooldown": "This inbox was scanned recently. Please wait before scanning again.",
-      "contactScanAlreadyRunning": "A scan is already running for this inbox.",
-      "contactScanForbidden": "You do not have permission to run an Automatic Customer Scan."
+      "contactScanFromTimeInvalid": "Starttidspunktet for scanningen skal ligge i fortiden.",
+      "contactScanInboxNotFound": "Indbakken blev ikke fundet.",
+      "contactScanChannelUnsupported": "Denne kanal understøtter ikke automatisk kundescanning.",
+      "contactScanIntegrationDisconnected": "Denne indbakke er ikke forbundet.",
+      "contactScanCooldown": "Denne indbakke blev scannet for nylig. Vent, før du scanner igen.",
+      "contactScanAlreadyRunning": "Der kører allerede en scanning for denne indbakke.",
+      "contactScanForbidden": "Du har ikke tilladelse til at køre en automatisk kundescanning."
     },
     "histories": {
       "title": "Scan History",
@@ -6624,7 +6624,7 @@
         "failed": "Failed",
         "cancelled": "Annulleret"
       },
-      "empty": "No scans have been run yet."
+      "empty": "Der er endnu ikke kørt nogen scanninger."
     },
     "cancel": {
       "button": "Annuller scanning",
@@ -6939,7 +6939,7 @@
     "title": "Afstemning Manager",
     "description": "Gennemfør afstemnings- eller stemmesystemer. Du kan også bruge det til at indsamle kundernes meninger.",
     "feature": "Poll",
-    "deleteDescription": "Deleting a poll also deletes its candidates and votes. This cannot be undone.",
+    "deleteDescription": "Sletning af en afstemning sletter også dens kandidater og stemmer. Dette kan ikke fortrydes.",
     "list": {
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -6948,36 +6948,36 @@
     },
     "getLink": {
       "title": "Get Link",
-      "description": "Share a link that opens a chat and starts the poll.",
+      "description": "Del et link, der åbner en chat og starter afstemningen.",
       "omnichannel": "Omnichannel",
-      "noInboxes": "No connected channels can open this poll yet.",
-      "loadError": "Could not load the links."
+      "noInboxes": "Ingen forbundne kanaler kan endnu åbne denne afstemning.",
+      "loadError": "Linkene kunne ikke indlæses."
     },
     "form": {
       "createTitle": "Create poll",
       "editTitle": "Edit poll",
       "votingPeriod": "Voting period",
-      "imageRequired": "An image is required.",
+      "imageRequired": "Et billede er påkrævet.",
       "dateRangeInvalid": "Slutdatoen skal være efter startdatoen.",
-      "candidatesTitle": "Candidates or Options",
+      "candidatesTitle": "Kandidater eller valgmuligheder",
       "candidateNumber": "Candidate {number}",
       "moreOptions": "More Options",
-      "afterVoteFlow": "Flow to be sent after the user votes",
+      "afterVoteFlow": "Flow, der sendes, efter brugeren har stemt",
       "afterVoteFlowNone": "None",
       "removeVotesTitle": "Remove candidates?",
-      "removeVotesDescription": "Deleting candidates also deletes their votes."
+      "removeVotesDescription": "Sletning af kandidater sletter også deres stemmer."
     },
     "analytics": {
       "title": "Analytics",
       "results": "Results",
-      "votesPerGender": "Votes per gender",
+      "votesPerGender": "Stemmer pr. køn",
       "totalVotes": "Total votes",
-      "noVotes": "No votes yet",
+      "noVotes": "Ingen stemmer endnu",
       "other": "Other",
       "male": "Male",
       "female": "Female",
       "unknown": "Unknown",
-      "loadError": "Could not load the analytics.",
+      "loadError": "Analysen kunne ikke indlæses.",
       "columns": {
         "name": "Name",
         "totalVotes": "Total votes",
@@ -7126,7 +7126,7 @@
     },
     "card": {
       "targeting": "Targeting & Svar",
-      "filters": "Filters & Options",
+      "filters": "Filtre og indstillinger",
       "replyTiming": "Svar Timing",
       "hideComments": "Hide Kommentarer"
     },
@@ -7235,7 +7235,7 @@
     },
     "card": {
       "targeting": "Targeting & Svar",
-      "filters": "Filters & Options",
+      "filters": "Filtre og indstillinger",
       "replyTiming": "Svar Timing",
       "hideComments": "Hide Kommentarer"
     },
@@ -7301,7 +7301,7 @@
     "postIdPlaceholder": "Indtast opslag IDs, one per line...",
     "noPostsFound": "Ingen opslag found",
     "connectionType": {
-      "title": "Choose Instagram connection type",
+      "title": "Vælg Instagram-forbindelsestype",
       "instagramTitle": "Instagram Business",
       "instagramDescription": "Instagram Login connection. Supports public svar, private svar, og hiding kommentarer. Liking kommentarer er ikke supported.",
       "instagramFacebookTitle": "Instagram Login med Facebook",
@@ -7316,29 +7316,29 @@
     "liveReplyNote": "Instagram tillader kun et privat svar på en Live-kommentar, og kun mens du er live. Offentlige svar, skjulning og likes er ikke tilgængelige."
   },
   "threadsCommentAutomation": {
-    "title": "Threads Comment Automation",
-    "description": "Automate public Threads comment replies for your contacts.",
+    "title": "Threads-kommentarautomatisering",
+    "description": "Automatisér offentlige svar på Threads-kommentarer til dine kontakter.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No Threads comment automations yet.",
-    "publicOnlyNote": "Threads currently supports public replies only.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Ingen Threads-kommentarautomatiseringer endnu.",
+    "publicOnlyNote": "Threads understøtter i øjeblikket kun offentlige svar.",
+    "trackCommentsOn": "Spor kommentarer på",
+    "publicReply": "Offentligt svar på kommentar",
     "publicReplyDescription": "Send a public reply to matching Threads comments. Op til 10 tekstbeskeder (spintax understøttes), hver sendt som et separat svar.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Svar-AI-agent",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Nøgleord, der skal matche",
     "excludeKeywords": "Udeluk kommentarer der indeholder",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Skriv, og tryk på Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific post IDs",
+    "specificPostIds": "Bestemte opslags-ID'er",
     "postIdPlaceholder": "Indtast numeriske opslags-ID'er og tryk Enter (ikke koden i linket)...",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Målretning og svar",
+      "filters": "Filtre og indstillinger",
       "replyTiming": "Reply Timing",
       "hideComments": "Hide Kommentarer"
     },
@@ -7359,32 +7359,32 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Efter X sekunder",
+      "minutes": "Efter X minutter",
+      "hours": "Efter X timer",
+      "randomWithin3Minutes": "Tilfældigt inden for 3 minutter",
+      "randomWithin5Minutes": "Tilfældigt inden for 5 minutter",
+      "randomWithin10Minutes": "Tilfældigt inden for 10 minutter",
+      "randomWithin20Minutes": "Tilfældigt inden for 20 minutter",
+      "randomWithin30Minutes": "Tilfældigt inden for 30 minutter",
+      "randomWithin60Minutes": "Tilfældigt inden for 60 minutter"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per post",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other posts",
-      "ignoreCommentReplies": "Don't reply to replies to comments"
+      "replyToNewContactsOnly": "Svar kun til nye kontakter",
+      "replyOncePerUserPerPost": "Svar kun én gang til hver bruger pr. opslag",
+      "replyToUsersWhoCommentedOnOtherPosts": "Svar til brugere, der har kommenteret på andre opslag",
+      "ignoreCommentReplies": "Svar ikke på svar til kommentarer"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Post IDs must be empty when targeting all posts.",
-      "postIdsRequired": "Select at least one post ID when targeting specific posts.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Opslags-ID'er skal være tomme, når alle opslag målrettes.",
+      "postIdsRequired": "Vælg mindst ét opslags-ID, når bestemte opslag målrettes.",
+      "keywordsMustBeEmptyForAll": "Nøgleord skal være tomme, når alle kommentarer matches.",
+      "keywordsRequired": "Angiv mindst ét nøgleord for den valgte matchtype.",
+      "delayMustBePositive": "Forsinkelsesværdien skal være større end nul.",
+      "delayMustBeZero": "Forsinkelsesværdien skal være nul for den valgte timingindstilling.",
+      "atLeastOneFieldRequired": "Mindst ét felt er påkrævet.",
       "replyTextRequired": "Angiv mindst én svarbesked.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
+      "hideKeywordsRequired": "Angiv mindst ét nøgleord for at skjule kommentarer efter nøgleord.",
       "hashtagsRequired": "Tilføj mindst ét hashtag."
     },
     "hideCommentsDescription": "Kun svar på øverste niveau til dine opslag kan skjules.",
@@ -7408,30 +7408,30 @@
     "loadPostsError": "Kunne ikke indlæse opslag. Du kan stadig indtaste ID'er manuelt."
   },
   "tiktokCommentAutomation": {
-    "title": "TikTok Comment Automation",
-    "description": "Automate replies, likes and hiding on comments under your TikTok videos.",
+    "title": "TikTok-kommentarautomatisering",
+    "description": "Automatisér svar, likes og skjulning af kommentarer under dine TikTok-videoer.",
     "create": "Create Automation",
     "replies": "Replies",
-    "empty": "No TikTok comment automations yet.",
-    "deliveryDelayNote": "TikTok delivers comment events within five minutes, so replies are not instant. Any reply delay you set is added on top of that.",
-    "trackCommentsOn": "Track comments on",
-    "publicReply": "Public reply to comment",
+    "empty": "Ingen TikTok-kommentarautomatiseringer endnu.",
+    "deliveryDelayNote": "TikTok leverer kommentarbegivenheder inden for fem minutter, så svar er ikke øjeblikkelige. En svarforsinkelse, du angiver, lægges oven i det.",
+    "trackCommentsOn": "Spor kommentarer på",
+    "publicReply": "Offentligt svar på kommentar",
     "publicReplyDescription": "Send a public reply to matching TikTok comments. Op til 10 tekstbeskeder (spintax understøttes), hver sendt som et separat svar.",
     "replyMessage": "Reply message",
     "replyFlow": "Reply flow",
-    "replyAIAgent": "Reply AI Agent",
+    "replyAIAgent": "Svar-AI-agent",
     "includeKeywordsType": "Reply to",
-    "includeKeywords": "Keywords to match",
+    "includeKeywords": "Nøgleord, der skal matche",
     "excludeKeywords": "Udeluk kommentarer der indeholder",
-    "keywordsPlaceholder": "Type and press Enter...",
+    "keywordsPlaceholder": "Skriv, og tryk på Enter...",
     "replyAfter": "Reply after",
     "replyAfterValue": "Value",
-    "specificPostIds": "Specific video IDs",
-    "postIdPlaceholder": "Enter video IDs and press Enter...",
-    "hideCommentsDescription": "Hidden comments stay visible to their author only.",
+    "specificPostIds": "Bestemte video-ID'er",
+    "postIdPlaceholder": "Angiv video-ID'er, og tryk på Enter...",
+    "hideCommentsDescription": "Skjulte kommentarer er kun synlige for deres forfatter.",
     "card": {
-      "targeting": "Targeting & Reply",
-      "filters": "Filters & Options",
+      "targeting": "Målretning og svar",
+      "filters": "Filtre og indstillinger",
       "hideComments": "Hide Comments",
       "replyTiming": "Reply Timing"
     },
@@ -7452,30 +7452,30 @@
     },
     "replyAfterType": {
       "immediately": "Immediately",
-      "seconds": "After X seconds",
-      "minutes": "After X minutes",
-      "hours": "After X hours",
-      "randomWithin3Minutes": "Random within 3 minutes",
-      "randomWithin5Minutes": "Random within 5 minutes",
-      "randomWithin10Minutes": "Random within 10 minutes",
-      "randomWithin20Minutes": "Random within 20 minutes",
-      "randomWithin30Minutes": "Random within 30 minutes",
-      "randomWithin60Minutes": "Random within 60 minutes"
+      "seconds": "Efter X sekunder",
+      "minutes": "Efter X minutter",
+      "hours": "Efter X timer",
+      "randomWithin3Minutes": "Tilfældigt inden for 3 minutter",
+      "randomWithin5Minutes": "Tilfældigt inden for 5 minutter",
+      "randomWithin10Minutes": "Tilfældigt inden for 10 minutter",
+      "randomWithin20Minutes": "Tilfældigt inden for 20 minutter",
+      "randomWithin30Minutes": "Tilfældigt inden for 30 minutter",
+      "randomWithin60Minutes": "Tilfældigt inden for 60 minutter"
     },
     "options": {
-      "replyToNewContactsOnly": "Only reply to new contacts",
-      "replyOncePerUserPerPost": "Reply only once to each user per video",
-      "replyToUsersWhoCommentedOnOtherPosts": "Reply to users who commented on other videos",
-      "ignoreCommentReplies": "Don't reply to replies to comments",
-      "likeUserComment": "Like the user's comment"
+      "replyToNewContactsOnly": "Svar kun til nye kontakter",
+      "replyOncePerUserPerPost": "Svar kun én gang til hver bruger pr. video",
+      "replyToUsersWhoCommentedOnOtherPosts": "Svar til brugere, der har kommenteret på andre videoer",
+      "ignoreCommentReplies": "Svar ikke på svar til kommentarer",
+      "likeUserComment": "Like brugerens kommentar"
     },
     "hide": {
-      "all": "Hide every comment",
-      "hasPhoneNumber": "Hide comments containing a phone number",
-      "hasLink": "Hide comments containing a link",
-      "hasKeywords": "Hide comments containing keywords",
-      "keywords": "Keywords to hide",
-      "showCommentsAfter": "Show hidden comments again after"
+      "all": "Skjul alle kommentarer",
+      "hasPhoneNumber": "Skjul kommentarer, der indeholder et telefonnummer",
+      "hasLink": "Skjul kommentarer, der indeholder et link",
+      "hasKeywords": "Skjul kommentarer, der indeholder nøgleord",
+      "keywords": "Nøgleord, der skal skjules",
+      "showCommentsAfter": "Vis skjulte kommentarer igen efter"
     },
     "showCommentsAfter": {
       "none": "Never",
@@ -7493,22 +7493,22 @@
       "10d": "10 days"
     },
     "validation": {
-      "postIdsMustBeEmptyForAll": "Video IDs must be empty when targeting all videos.",
-      "postIdsRequired": "Select at least one video ID when targeting specific videos.",
-      "keywordsMustBeEmptyForAll": "Keywords must be empty when matching all comments.",
-      "keywordsRequired": "Enter at least one keyword for the selected match type.",
-      "delayMustBePositive": "Delay value must be greater than zero.",
-      "delayMustBeZero": "Delay value must be zero for the selected timing option.",
-      "hideKeywordsRequired": "Enter at least one keyword to hide comments by keyword.",
-      "atLeastOneFieldRequired": "At least one field is required.",
+      "postIdsMustBeEmptyForAll": "Video-ID'er skal være tomme, når alle videoer målrettes.",
+      "postIdsRequired": "Vælg mindst ét video-ID, når bestemte videoer målrettes.",
+      "keywordsMustBeEmptyForAll": "Nøgleord skal være tomme, når alle kommentarer matches.",
+      "keywordsRequired": "Angiv mindst ét nøgleord for den valgte matchtype.",
+      "delayMustBePositive": "Forsinkelsesværdien skal være større end nul.",
+      "delayMustBeZero": "Forsinkelsesværdien skal være nul for den valgte timingindstilling.",
+      "hideKeywordsRequired": "Angiv mindst ét nøgleord for at skjule kommentarer efter nøgleord.",
+      "atLeastOneFieldRequired": "Mindst ét felt er påkrævet.",
       "replyTextRequired": "Angiv mindst én svarbesked.",
       "hashtagsRequired": "Tilføj mindst ét hashtag."
     },
-    "privateReply": "Private reply (Comment-to-Message)",
-    "privateReplyDescription": "Send a direct message to the commenter. TikTok only allows this for comments it flags as high intent, so it will not fire for every matching comment.",
-    "privateReplyMessage": "Private reply message",
-    "privateReplyHighIntentTitle": "TikTok decides which comments can be messaged",
-    "privateReplyHighIntentNotice": "Comment-to-Message must be enabled on the connected TikTok account, and the account must be a Business Account registered in Vietnam, Indonesia or Thailand. TikTok sends the direct message only for first-level comments it flags as high intent, within 48 hours, once per comment, and not if the commenter already messaged you in the past 24 hours.",
+    "privateReply": "Privat svar (Comment-to-Message)",
+    "privateReplyDescription": "Send en direkte besked til kommentatoren. TikTok tillader kun dette for kommentarer, det markerer som havende høj intention, så det udløses ikke for hver matchende kommentar.",
+    "privateReplyMessage": "Besked i privat svar",
+    "privateReplyHighIntentTitle": "TikTok afgør, hvilke kommentarer der kan skrives til",
+    "privateReplyHighIntentNotice": "Comment-to-Message skal være aktiveret på den forbundne TikTok-konto, og kontoen skal være en Business-konto registreret i Vietnam, Indonesien eller Thailand. TikTok sender kun den direkte besked for førsteniveaukommentarer, det markerer som havende høj intention, inden for 48 timer, én gang pr. kommentar, og ikke hvis kommentatoren allerede har skrevet til dig inden for de seneste 24 timer.",
     "postHashtags": {
       "reconnectRequired": "Denne TikTok-konto kan endnu ikke læse videotekster, så alle kommentarer springes over. Forbind kontoen igen under Indstillinger → Kanaler → TikTok for at tillade det.",
       "someAccountsReconnectRequired": "Nogle af dine TikTok-konti kan endnu ikke læse videotekster, så deres kommentarer springes over. Forbind dem igen under Indstillinger → Kanaler → TikTok."
@@ -7631,8 +7631,8 @@
     "flowModes": {
       "bookFromCustomField": "Book appointment",
       "checkAvailabilityFromCustomField": "Check availability",
-      "book": "Open booking page",
-      "checkAvailability": "Open availability page",
+      "book": "Åbn bookingside",
+      "checkAvailability": "Åbn tilgængelighedsside",
       "cancel": "Cancel appointment"
     },
     "fields": {
@@ -7886,7 +7886,7 @@
     "channels": {
       "messenger": "Messenger",
       "instagram": "Instagram",
-      "instagramFacebook": "Instagram (Facebook login)",
+      "instagramFacebook": "Instagram (Facebook-login)",
       "threads": "Threads",
       "tiktok": "TikTok",
       "whatsapp": "WhatsApp",
@@ -8025,51 +8025,51 @@
       "supportEnabledUntil": "Aktiveret indtil {time}",
       "supportOff": "Fra",
       "searchPlaceholder": "Søg efter navn, ejerens e-mail eller id",
-      "descriptionConsentDisabled": "All workspaces can be opened by platform administrators.",
+      "descriptionConsentDisabled": "Alle workspaces kan åbnes af platformadministratorer.",
       "supportAccessible": "Accessible",
       "periodStart": "Period start",
       "periodEnd": "Period end",
       "requestedBy": "Requested by",
       "workspaceId": "Workspace ID",
       "language": "Language",
-      "planSnapshot": "Plan at deletion",
+      "planSnapshot": "Abonnement ved sletning",
       "ownerQuota": "Owner quota",
       "usagePeriods": "Usage periods",
       "deletedTitle": "Deleted workspaces",
-      "deletedDescription": "Purge evidence for deleted workspaces.",
+      "deletedDescription": "Udrensningsbevis for slettede workspaces.",
       "purgedAt": "Purged at",
-      "deletionRequestedAt": "Deletion requested at",
-      "scheduledDeletionAt": "Scheduled deletion at",
+      "deletionRequestedAt": "Sletning anmodet",
+      "scheduledDeletionAt": "Sletning planlagt",
       "evidence": "Evidence",
       "usage": "Usage snapshot",
       "members": "Members",
       "notAvailable": "Not available",
       "createButton": "Create workspace",
-      "createTitle": "Create workspace for an owner",
-      "createDescription": "Creates a workspace for the owner's email, adding any member emails you list. A new email gets a mailed temporary password.",
+      "createTitle": "Opret workspace til en ejer",
+      "createDescription": "Opretter et workspace til ejerens e-mail og tilføjer eventuelle medlems-e-mails, du angiver. En ny e-mail får tilsendt en midlertidig adgangskode.",
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
-      "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "membersHint": "Hvert medlem får de tilladelser, der er valgt nedenfor. Nye e-mails får tilsendt en midlertidig adgangskode.",
+      "createdSummary": "Workspace oprettet til {ownerEmail} — {memberCount} medlem(mer) tilføjet, {newAccountCount} ny(e) konto(er) har fået tilsendt en midlertidig adgangskode."
     },
     "admins": {
       "title": "Platform administrators",
-      "description": "Manage users who can access the platform administration console.",
-      "addTitle": "Add platform administrator",
-      "addDescription": "Grant platform administration access to a root-tenant user.",
+      "description": "Administrer brugere, der har adgang til platformens administrationskonsol.",
+      "addTitle": "Tilføj platformadministrator",
+      "addDescription": "Giv en root-tenant-bruger adgang til platformadministration.",
       "addButton": "Add administrator",
       "role": "Role",
-      "bootstrap": "Environment bootstrap administrator",
+      "bootstrap": "Bootstrap-administrator fra miljøet",
       "roles": {
         "superAdmin": "Super admin",
         "support": "Support"
       },
       "remove": "Remove administrator",
-      "empty": "No platform administrators are configured.",
-      "added": "Platform administrator added.",
-      "removed": "Platform administrator removed.",
-      "addError": "Could not add the platform administrator.",
-      "removeError": "Could not remove the platform administrator."
+      "empty": "Der er ikke konfigureret nogen platformadministratorer.",
+      "added": "Platformadministrator tilføjet.",
+      "removed": "Platformadministrator fjernet.",
+      "addError": "Platformadministratoren kunne ikke tilføjes.",
+      "removeError": "Platformadministratoren kunne ikke fjernes."
     },
     "auditLogs": {
       "title": "Platformens revisionslogge",
@@ -8086,7 +8086,7 @@
     },
     "license": {
       "title": "License",
-      "description": "Your enterprise license, its resource limits and current usage.",
+      "description": "Din enterprise-licens, dens ressourcegrænser og det aktuelle forbrug.",
       "statusTitle": "License status",
       "state": "State",
       "contractEnd": "Contract end",
@@ -8106,15 +8106,15 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "usageTitle": "Usage vs. limits",
-      "usageDescription": "Limits apply to this whole deployment. Resources stop at 100%; usage metrics warn at 80% and stop at 110%.",
+      "usageTitle": "Forbrug vs. grænser",
+      "usageDescription": "Grænserne gælder for hele denne installation. Ressourcer stopper ved 100 %; forbrugsmålinger advarer ved 80 % og stopper ved 110 %.",
       "metrics": {
         "workspaces": "Workspaces",
         "channels": "Channels",
         "teamMembers": "Seats",
-        "mac": "Monthly active contacts",
-        "botMessages": "Bot messages (lifetime)",
-        "monthlyBotMessages": "Bot messages (monthly)"
+        "mac": "Månedlige aktive kontakter",
+        "botMessages": "Botbeskeder (samlet)",
+        "monthlyBotMessages": "Botbeskeder (månedlig)"
       },
       "health": {
         "ok": "OK",
@@ -8123,28 +8123,28 @@
         "unlimited": "Unlimited"
       },
       "manageTitle": "Manage license",
-      "checkUpdate": "Check for license update",
+      "checkUpdate": "Søg efter licensopdatering",
       "exportUsage": "Export usage",
-      "refreshOutcome": "License refresh: {outcome}",
-      "pasteDescription": "Offline deployments: paste the new license token you received. It must belong to the same license.",
-      "pastePlaceholder": "Paste license token",
+      "refreshOutcome": "Licensopdatering: {outcome}",
+      "pasteDescription": "Offline-installationer: indsæt det nye licenstoken, du har modtaget. Det skal tilhøre den samme licens.",
+      "pastePlaceholder": "Indsæt licenstoken",
       "pasteButton": "Apply token",
-      "pasteStored": "License token applied",
+      "pasteStored": "Licenstoken anvendt",
       "pasteRejected": {
-        "invalid": "This token is invalid or expired.",
-        "different_license": "This token belongs to a different license.",
-        "not_newer": "This token is not newer than the current one.",
-        "no_license_key": "LICENSE_KEY is not configured.",
-        "not_enterprise": "Licenses only apply to the enterprise edition."
+        "invalid": "Dette token er ugyldigt eller udløbet.",
+        "different_license": "Dette token tilhører en anden licens.",
+        "not_newer": "Dette token er ikke nyere end det nuværende.",
+        "no_license_key": "LICENSE_KEY er ikke konfigureret.",
+        "not_enterprise": "Licenser gælder kun for enterprise-udgaven."
       },
-      "redeemed": "License code redeemed.",
-      "redeemFailed": "Could not redeem the code ({reason}).",
+      "redeemed": "Licenskode indløst.",
+      "redeemFailed": "Koden kunne ikke indløses ({reason}).",
       "redeemPlaceholder": "License code",
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
-      "noPacks": "No capacity packs are available right now.",
-      "buyFailed": "Could not start checkout ({reason}).",
+      "noPacks": "Der er ingen kapacitetspakker tilgængelige lige nu.",
+      "buyFailed": "Betalingen kunne ikke startes ({reason}).",
       "superseded": "Denne licens er blevet erstattet. Indsæt den nye licensnøgle for at beholde dine enterprise-funktioner."
     }
   },
@@ -8327,26 +8327,26 @@
     "scopeMissingTitle": "Tilladelser mangler",
     "scopeMissingDescription": "Nogle anmodede tilladelser blev ikke godkendt. Prøv igen, og godkend alle.",
     "tryAgain": "Prøv igen",
-    "errorLimitReached": "This workspace has reached its channel limit, so the account could not be connected. Please contact the person who sent you this link.",
-    "errorDuplicated": "This account is already connected to the workspace.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorLimitReached": "Dette workspace har nået sin kanalgrænse, så kontoen kunne ikke forbindes. Kontakt den person, der sendte dig dette link.",
+    "errorDuplicated": "Denne konto er allerede forbundet til workspacet.",
+    "errorUnavailable": "Dette link kan ikke længere bruges. Bed den person, der sendte det, om et nyt.",
+    "errorProviderRejected": "Udbyderen accepterede ikke denne konto. Prøv en anden konto, eller bed om et nyt link.",
+    "errorInternal": "Noget gik galt hos os. Prøv igen om lidt."
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
     "processingTitle": "Finishing up…",
-    "processingDescription": "You can close this window. The application that started this connection will finish setting things up shortly.",
+    "processingDescription": "Du kan lukke dette vindue. Programmet, der startede denne forbindelse, afslutter opsætningen om et øjeblik.",
     "completedTitle": "Connected!",
-    "completedDescription": "You can close this window now.",
+    "completedDescription": "Du kan nu lukke dette vindue.",
     "failedTitle": "Connection failed.",
-    "failedDescription": "Something went wrong while connecting. Please try again from the application that started this.",
+    "failedDescription": "Noget gik galt under forbindelsen. Prøv igen fra det program, der startede den.",
     "cancelledTitle": "Connection cancelled.",
-    "cancelledDescription": "You can close this window.",
-    "expiredTitle": "This link has expired.",
-    "expiredDescription": "Please start the connection again from the application that started this.",
-    "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "cancelledDescription": "Du kan lukke dette vindue.",
+    "expiredTitle": "Dette link er udløbet.",
+    "expiredDescription": "Start forbindelsen igen fra det program, der startede den.",
+    "invalidTitle": "Dette link er ikke længere gyldigt.",
+    "invalidDescription": "Dette forbindelseslink er ugyldigt eller er allerede blevet brugt."
   },
   "templatesPublicPage": {
     "invalidTitle": "Dette link er ikke længere tilgængeligt.",
@@ -8388,7 +8388,7 @@
   "extensionsMe": {
     "actions": {
       "delete": "Slet My Data",
-      "download": "Download My Data"
+      "download": "Download mine data"
     },
     "deleteDialog": {
       "title": "Slet din data?",
@@ -8670,7 +8670,7 @@
       }
     },
     "inventoryPolicy": {
-      "dont_track": "Don't track inventory",
+      "dont_track": "Spor ikke lagerbeholdning",
       "track": "Track inventory"
     },
     "shopify": {
@@ -8894,13 +8894,13 @@
       "productUrl": "Produkt URL",
       "exampleOne": {
         "name": "Classic T-shirt",
-        "description": "Soft cotton T-shirt",
+        "description": "Blød T-shirt i bomuld",
         "category": "Clothing",
         "vendor": "Example Brand"
       },
       "exampleTwo": {
         "name": "Canvas tote",
-        "description": "Reusable canvas tote bag",
+        "description": "Genanvendelig kanvasindkøbspose",
         "category": "Accessories",
         "vendor": "Example Brand"
       }
@@ -9717,7 +9717,7 @@
       "trigger": "Opret a ny katalog",
       "description": "An empty commerce katalog vil være oprettet i din Business Manager og used for denne arbejdsområde.",
       "business": "Business Manager",
-      "businessPlaceholder": "Select a Business Manager",
+      "businessPlaceholder": "Vælg en Business Manager",
       "noBusinesses": "Denne Meta konto does ikke administrer vilkårlig Business Manager, so a katalog kan ikke være oprettet here.",
       "name": "Katalog navn",
       "confirm": "Opret katalog",
@@ -9836,9 +9836,9 @@
       "url": "URL",
       "urlPlaceholder": "https://docs.example.com",
       "icon": "Icon",
-      "iconPlaceholder": "e.g. book-open, star, circle-question-mark",
+      "iconPlaceholder": "f.eks. book-open, star, circle-question-mark",
       "position": "Ordre",
-      "iconSearchLink": "Browse Lucide icons →"
+      "iconSearchLink": "Gennemse Lucide-ikoner →"
     }
   },
   "bookingWebview": {
@@ -10038,8 +10038,8 @@
       "confirmationFlowId": "Bekræftelsesflow",
       "cancellationFlowId": "Annulleringsflow",
       "externalConnectionId": "Ekstern kalender",
-      "externalEventTitleTemplate": "Event title template",
-      "externalEventDescriptionTemplate": "Event description template",
+      "externalEventTitleTemplate": "Skabelon til begivenhedstitel",
+      "externalEventDescriptionTemplate": "Skabelon til begivenhedsbeskrivelse",
       "externalEventAttendeesTemplate": "Attendees template",
       "reminders": "Påmindelser",
       "reminderTimingValue": "Værdi",
@@ -10047,7 +10047,7 @@
     },
     "placeholders": {
       "externalEventTitleTemplate": "Appointment: '{{booking_calendar}}'",
-      "externalEventDescriptionTemplate": "Add appointment details or variables",
+      "externalEventDescriptionTemplate": "Tilføj aftaledetaljer eller variabler",
       "externalEventAttendeesTemplate": "one@example.com, another@example.com"
     },
     "externalEventDisclosure": "Template values and attendees are shared with the connected Google Calendar.",
@@ -10270,8 +10270,8 @@
       "connect": "Forbind"
     },
     "limitedDataUse": {
-      "label": "Limited Data Use (US privacy)",
-      "description": "Restrict Meta's use of event data for users in applicable US states. Meta auto-detects the user's location from this event; no location data is sent by ChatbotX."
+      "label": "Begrænset databrug (amerikansk privatliv)",
+      "description": "Begræns Metas brug af begivenhedsdata for brugere i relevante amerikanske delstater. Meta registrerer automatisk brugerens placering ud fra denne begivenhed; ChatbotX sender ingen lokationsdata."
     },
     "actionSource": {
       "label": "Handlingskilde",
@@ -10821,12 +10821,12 @@
         "title": "Fordeling af resultater"
       },
       "googleReport": {
-        "title": "Reported by Google Ads",
-        "description": "Conversions Google Ads itself recorded for these days, next to what ChatbotX sent and Google confirmed.",
-        "sent": "Confirmed by ChatbotX",
-        "reported": "Reported by Google",
-        "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
-        "unavailable": "Google Ads reporting is not available right now."
+        "title": "Rapporteret af Google Ads",
+        "description": "Konverteringer, som Google Ads selv har registreret for disse dage, ved siden af det, ChatbotX har sendt, og Google har bekræftet.",
+        "sent": "Bekræftet af ChatbotX",
+        "reported": "Rapporteret af Google",
+        "note": "Google kan bruge flere timer på at opdatere sine rapporter, og tallene følger handlingens egne indstillinger, så små forskelle er normale.",
+        "unavailable": "Google Ads-rapportering er ikke tilgængelig lige nu."
       }
     }
   },
@@ -11196,10 +11196,10 @@
   },
   "aiAgentActions": {
     "title": "AI Actions",
-    "description": "Let the AI automatically take actions while talking to customers.",
+    "description": "Lad AI'en automatisk udføre handlinger, mens den taler med kunder.",
     "when": "When",
-    "whenPlaceholder": "Describe when the AI should do this...",
-    "whatShouldAIDo": "What should the AI do?",
+    "whenPlaceholder": "Beskriv, hvornår AI'en skal gøre dette...",
+    "whatShouldAIDo": "Hvad skal AI'en gøre?",
     "action": "Action {number}",
     "actionType": "Action type",
     "addRule": "Add action rule",
@@ -11207,17 +11207,17 @@
     "duplicateRule": "Duplicate rule",
     "removeRule": "Remove rule",
     "removeAction": "Remove action",
-    "moveUp": "Move action up",
-    "moveDown": "Move action down",
+    "moveUp": "Flyt handling op",
+    "moveDown": "Flyt handling ned",
     "flow": "Flow",
     "admin": "Admin",
     "tag": "Tag",
     "customField": "Custom field",
     "actionPrompt": {
       "label": "Action prompt",
-      "description": "Private instructions used only when the AI evaluates action rules.",
-      "placeholder": "Add optional instructions for matching action rules...",
-      "open": "Configure action prompt",
+      "description": "Private instruktioner, der kun bruges, når AI'en vurderer handlingsregler.",
+      "placeholder": "Tilføj valgfri instruktioner til matchning af handlingsregler...",
+      "open": "Konfigurer handlingsprompt",
       "reset": "Reset"
     },
     "actionTypes": {
@@ -11291,7 +11291,7 @@
       "success": "Samtalen er givet tilbage til AI-assistenten"
     },
     "composer": {
-      "aiStandbyHint": "Replying takes over this conversation from the AI assistant.",
+      "aiStandbyHint": "Hvis du svarer, overtager du denne samtale fra AI-assistenten.",
       "title": "Du er i standby (kun lytning)",
       "description": "En tredjepartspartner håndterer denne samtale. Beskedfeltet er låst for at undgå dobbelte svar.",
       "takeOver": "Overtag",
@@ -12988,7 +12988,7 @@
       "paymentProviderInUse": "Åbne ordrer har stadig brug for denne Stripe-konto. Fuldfør eller annuller dem først."
     },
     "platform": {
-      "connectClientId": "Connect client ID",
+      "connectClientId": "Connect-klient-ID",
       "connectClientIdHint": "Fra Stripe Dashboard → Settings → Connect → Onboarding options → OAuth (starter med ca_). Butikker forbinder deres egen Stripe-konto via den.",
       "redirectUri": "Redirect URI",
       "webhookReady": "Butikker kan forbinde Stripe, og deres betalinger bekræftes automatisk.",
@@ -13424,9 +13424,9 @@
   },
   "oauthConsent": {
     "title": "Authorize {clientName}",
-    "description": "This application is requesting access to your workspace.",
+    "description": "Dette program anmoder om adgang til dit workspace.",
     "permissionsTitle": "Requested permissions",
-    "signedInAs": "Signed in as",
+    "signedInAs": "Logget ind som",
     "approve": "Approve",
     "deny": "Deny",
     "failed": "Godkendelsen kunne ikke gennemføres. Prøv igen.",
@@ -13572,10 +13572,10 @@
   },
   "connectionStatus": {
     "column": "Status",
-    "reconnecting": "The provider is reconnecting this account. Messages are held until it finishes.",
-    "accessRemoved": "The provider removed access to this account. Reconnect to resume.",
+    "reconnecting": "Udbyderen genopretter forbindelsen til denne konto. Beskeder holdes tilbage, indtil det er færdigt.",
+    "accessRemoved": "Udbyderen har fjernet adgangen til denne konto. Opret forbindelse igen for at genoptage.",
     "needsReconnect": "Reconnect required.",
-    "inactive": "This channel is inactive."
+    "inactive": "Denne kanal er inaktiv."
   },
   "inbox": {
     "createAppointment": {
@@ -13690,9 +13690,9 @@
   },
   "accountDeletion": {
     "title": "Delete account",
-    "description": "Your owned workspaces will be deleted with your account.",
-    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
-    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
+    "description": "Dine ejede workspaces slettes sammen med din konto.",
+    "resellerDescription": "Din forhandlerkonto, dine ejede workspaces og alle underkonti under din forhandler slettes.",
+    "warningReseller": "Alle underkonti under din forhandler og alle deres data (workspaces, kontakter, samtaler, kanaler og mere) slettes permanent. Dine underkontobrugere mister adgangen.",
     "workspacesTitle": "Arbejdsområder, der bliver slettet",
     "moreWorkspaces": "og {count} mere",
     "noWorkspaces": "Du ejer ingen arbejdsområder.",
@@ -13702,25 +13702,25 @@
     "signedInAs": "Logget ind som {email}",
     "confirmationLabel": "Bekræftelse",
     "confirmationHint": "Skriv <code>DELETE</code> for at bekræfte.",
-    "confirmationError": "Type DELETE exactly to confirm.",
+    "confirmationError": "Skriv DELETE nøjagtigt for at bekræfte.",
     "submit": "Delete account",
     "cancel": "Annuller",
     "backToSignIn": "Tilbage til log ind",
-    "receivedTitle": "Deletion request received",
-    "receivedDescription": "Your account and owned workspaces are scheduled for deletion."
+    "receivedTitle": "Anmodning om sletning modtaget",
+    "receivedDescription": "Din konto og ejede workspaces er planlagt til sletning."
   },
   "account": {
     "title": "Account settings",
-    "description": "Manage your profile and account settings.",
+    "description": "Administrer din profil og dine kontoindstillinger.",
     "backToWorkspaces": "Workspaces",
     "profile": {
       "title": "Profile",
-      "description": "Update your name and profile image."
+      "description": "Opdater dit navn og dit profilbillede."
     },
-    "emailReadOnly": "Email can't be changed",
+    "emailReadOnly": "E-mailadressen kan ikke ændres",
     "dangerZone": {
       "title": "Danger zone",
-      "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "description": "Sletter din konto og de {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}}, du ejer.",
       "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
@@ -13728,52 +13728,52 @@
   "integrationLine": {
     "channelIdLabel": "Channel ID",
     "channelSecretLabel": "Channel secret",
-    "credentialsHelp": "Find both values in the LINE Developers console: open your Messaging API channel and go to Basic settings.",
-    "webhookNotEnabled": "LINE is not delivering messages yet. In LINE Official Account Manager, turn on \"Use webhook\" and turn off \"Auto-reply messages\", then press Test webhook.",
-    "webhookReplaced": "The webhook URL previously set on this LINE channel ({url}) was replaced with ChatbotX's.",
+    "credentialsHelp": "Find begge værdier i LINE Developers-konsollen: åbn din Messaging API-kanal, og gå til Basic settings.",
+    "webhookNotEnabled": "LINE leverer endnu ikke beskeder. Slå \"Use webhook\" til og \"Auto-reply messages\" fra i LINE Official Account Manager, og tryk derefter på Test webhook.",
+    "webhookReplaced": "Den webhook-URL, der tidligere var angivet på denne LINE-kanal ({url}), blev erstattet med ChatbotX's.",
     "testWebhook": "Test webhook",
-    "testWebhookSuccess": "LINE webhook is working.",
-    "webhookTestFailed": "LINE's webhook test failed: {reason}",
+    "testWebhookSuccess": "LINE-webhooken fungerer.",
+    "webhookTestFailed": "LINE's webhook-test mislykkedes: {reason}",
     "continue": "Continue",
     "errors": {
-      "channelHidden": "LINE is not available for this workspace.",
-      "credentialsRejected": "Invalid LINE Channel ID or Channel secret.",
-      "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
-      "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
+      "channelHidden": "LINE er ikke tilgængelig for dette workspace.",
+      "credentialsRejected": "Ugyldigt LINE Channel ID eller Channel secret.",
+      "webhookRejected": "LINE afviste webhook-URL'en. Prøv igen senere, eller kontakt support.",
+      "providerUnavailable": "LINE er midlertidigt utilgængelig. Prøv igen om lidt."
     }
   },
   "contactSync": {
-    "menu": "Sync with AhaChat",
-    "title": "Sync with AhaChat",
-    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "menu": "Synkronisér med AhaChat",
+    "title": "Synkronisér med AhaChat",
+    "description": "Hent hurtigt kontakter, tags og brugerdefinerede felter fra AhaChat for dine forbundne sider, der findes dér.",
     "start": "Start sync",
-    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
-    "noneInAhachat": "None of your connected pages exist in AhaChat.",
-    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "empty": "Forbind først en Messenger-, Instagram-, Zalo- eller Telegram-side.",
+    "noneInAhachat": "Ingen af dine forbundne sider findes i AhaChat.",
+    "cooldown": "Én synkronisering hver 4. time. Næste fra {time}.",
     "options": {
       "syncTags": "Sync tags",
-      "syncCustomFields": "Sync custom fields",
-      "overwriteExisting": "Overwrite existing data",
-      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+      "syncCustomFields": "Synkronisér brugerdefinerede felter",
+      "overwriteExisting": "Overskriv eksisterende data",
+      "hint": "Når overskrivning er slået fra, udfyldes kun manglende data. Tags fjernes aldrig, og tomme værdier rydder aldrig data."
     },
     "advanced": {
       "show": "Edit mappings",
       "hide": "Hide mappings"
     },
     "mapping": {
-      "auto": "Match by name",
+      "auto": "Match på navn",
       "saved": "Mappings saved",
       "tags": "Tags",
       "fields": "Custom fields",
-      "noTags": "This page has no tags.",
-      "noFields": "This page has no custom fields.",
-      "typeMismatch": "Type differs: values are skipped.",
+      "noTags": "Denne side har ingen tags.",
+      "noFields": "Denne side har ingen brugerdefinerede felter.",
+      "typeMismatch": "Typen er forskellig: værdier springes over.",
       "save": "Save mappings"
     },
     "progress": {
       "title": "Sync progress",
       "source": "Source",
-      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "counts": "{created} oprettet · {updated} opdateret · {skipped} sprunget over · {failed} mislykkedes",
       "skippedValues": "{count} værdier i brugerdefinerede felter sprunget over (inkompatibel type eller ugyldig værdi)",
       "cancel": "Cancel sync",
       "done": "Done",
@@ -13782,9 +13782,9 @@
       "finished": "finished {time}"
     },
     "ineligible": {
-      "notInAhachat": "Not in AhaChat",
-      "pageAmbiguous": "Matches several AhaChat pages",
-      "ahachatUnavailable": "AhaChat unavailable. Try again."
+      "notInAhachat": "Ikke i AhaChat",
+      "pageAmbiguous": "Matcher flere AhaChat-sider",
+      "ahachatUnavailable": "AhaChat er utilgængelig. Prøv igen."
     },
     "status": {
       "pending": "Waiting",
@@ -13796,31 +13796,31 @@
       "cancelled": "Cancelled"
     },
     "runErrors": {
-      "inboxUnavailable": "The inbox was disconnected.",
-      "sourceUnavailable": "AhaChat returned unexpected data.",
-      "sourceDisconnected": "The AhaChat page was removed.",
-      "pageLimitReached": "Stopped at the per-page limit.",
-      "maxAttempts": "Stopped after repeated failures.",
-      "channelUnsupported": "Contacts of this channel can no longer be synced.",
-      "pageNotFound": "The page was removed from AhaChat."
+      "inboxUnavailable": "Indbakken blev afbrudt.",
+      "sourceUnavailable": "AhaChat returnerede uventede data.",
+      "sourceDisconnected": "AhaChat-siden blev fjernet.",
+      "pageLimitReached": "Stoppet ved grænsen pr. side.",
+      "maxAttempts": "Stoppet efter gentagne fejl.",
+      "channelUnsupported": "Kontakter fra denne kanal kan ikke længere synkroniseres.",
+      "pageNotFound": "Siden blev fjernet fra AhaChat."
     },
     "errors": {
-      "alreadyRunning": "A sync is already running in this workspace.",
-      "cooldown": "You can sync once every 4 hours.",
-      "noSources": "Choose at least one page.",
-      "tooManySources": "Too many pages in one sync.",
-      "sourceNotEligible": "One of the pages cannot be synced.",
-      "mappingInvalid": "Some mappings are invalid.",
-      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
-      "generic": "Something went wrong. Try again.",
-      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
-      "notConfigured": "The AhaChat sync is not set up on this server."
+      "alreadyRunning": "Der kører allerede en synkronisering i dette workspace.",
+      "cooldown": "Du kan synkronisere én gang hver 4. time.",
+      "noSources": "Vælg mindst én side.",
+      "tooManySources": "For mange sider i én synkronisering.",
+      "sourceNotEligible": "Én af siderne kan ikke synkroniseres.",
+      "mappingInvalid": "Nogle mappings er ugyldige.",
+      "forbidden": "Kun en workspace-admin kan synkronisere kontakter fra AhaChat.",
+      "generic": "Noget gik galt. Prøv igen.",
+      "sourceUnavailable": "AhaChat kunne ikke nås. Prøv igen om lidt.",
+      "notConfigured": "AhaChat-synkroniseringen er ikke sat op på denne server."
     },
     "history": {
       "open": "Sync history",
-      "title": "AhaChat sync history",
+      "title": "Historik for AhaChat-synkronisering",
       "run": "Sync details",
-      "empty": "No syncs yet.",
+      "empty": "Ingen synkroniseringer endnu.",
       "columns": {
         "pages": "Pages",
         "created": "Created",
@@ -13831,16 +13831,16 @@
       }
     },
     "followUp": {
-      "statusLine": "History sync: {status}",
-      "pending": "History syncs after this import",
-      "linked": "History sync started",
-      "cancelled": "Cancelled: the page was disconnected",
-      "channelUnavailable": "Not started: the page is no longer connected",
-      "superseded": "A newer import of this page syncs history",
-      "workspaceUnavailable": "Not started: the workspace is unavailable",
-      "expired": "Not started: it waited too long",
+      "statusLine": "Historiksynkronisering: {status}",
+      "pending": "Historik synkroniseres efter denne import",
+      "linked": "Historiksynkronisering startet",
+      "cancelled": "Annulleret: siden blev afbrudt",
+      "channelUnavailable": "Ikke startet: siden er ikke længere forbundet",
+      "superseded": "En nyere import af denne side synkroniserer historikken",
+      "workspaceUnavailable": "Ikke startet: workspacet er utilgængeligt",
+      "expired": "Ikke startet: den ventede for længe",
       "retry": "Retry",
-      "retried": "History sync starts shortly"
+      "retried": "Historiksynkronisering starter om lidt"
     },
     "source": {
       "mapsTo": "{channel} → AhaChat: {page}"
@@ -13863,18 +13863,18 @@
     "retained": "Noter, du har skrevet i andres workspaces, bliver, uden dit navn. En registrering af, at sletningen har fundet sted, beholdes. Faktureringsdata kan opbevares så længe loven kræver det."
   },
   "ahachatImport": {
-    "dialogTitle": "Use data from AhaChat?",
-    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "dialogTitle": "Brug data fra AhaChat?",
+    "dialogDescription": "{page} findes allerede på AhaChat. Brug dens data, så kontakter ankommer med det samme, og historiksynkroniseringen kører hurtigere.",
     "importFirst": "Use AhaChat",
     "historyOnly": "Skip AhaChat",
-    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "panelDescription": "Kontakter, tags og brugerdefinerede felter kommer fra AhaChat; historikken synkroniseres af sig selv.",
     "errors": {
-      "unknown": "Couldn't start the AhaChat import. Try again later.",
-      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+      "unknown": "Importen fra AhaChat kunne ikke startes. Prøv igen senere.",
+      "historyNotStarted": "Importen eller historiksynkroniseringen kunne ikke startes. Prøv igen senere."
     },
     "badge": {
       "onAhachat": "On AhaChat",
-      "selected": "Uses AhaChat data"
+      "selected": "Bruger AhaChat-data"
     }
   },
   "conversationPages": {
