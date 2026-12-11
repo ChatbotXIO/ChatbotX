@@ -7751,6 +7751,15 @@
       "noPacks": "لا توجد حزم سعة متاحة حاليًا.",
       "buyFailed": "تعذّر بدء الدفع ({reason}).",
       "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {

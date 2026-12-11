@@ -1,3 +1,4 @@
+import type { LicenseFeature } from "../enterprise/license/schema"
 import {
   getLicenseStatus,
   isLicenseEntitled,
@@ -8,7 +9,7 @@ import { isCloud, isEnterprise } from "../keys"
 /**
  * Whether the current edition unlocks branding, email templates, and platform
  * help links. Both cloud and self-hosted enterprise must present a valid
- * license — or one still inside its 7-day post-expiry grace window — setting
+ * license — or one still inside its post-expiry grace window (`LICENSE_GRACE_PERIOD_DAYS`) — setting
  * NEXT_PUBLIC_EDITION alone never unlocks features.
  */
 export const hasEnterpriseFeatures = async (): Promise<boolean> => {
@@ -34,6 +35,32 @@ export const enterpriseFeatureRequiredException = () =>
  */
 export const assertEnterpriseFeatures = async (): Promise<void> => {
   if (!(await hasEnterpriseFeatures())) {
+    throw enterpriseFeatureRequiredException()
+  }
+}
+
+/**
+ * Whether the license unlocks one feature (`sso`, `customBranding`,
+ * `auditLog`, …): an entitled license (`valid`, `grace`) whose signed
+ * `features` claim lists it. Outside cloud / enterprise it is always false.
+ * Never use it for platform-admin access: admins sign in with a password,
+ * which no license gates.
+ */
+export const hasLicenseFeature = async (
+  feature: LicenseFeature,
+): Promise<boolean> => {
+  if (!(isCloud() || isEnterprise())) {
+    return false
+  }
+  const license = await getLicenseStatus()
+  return isLicenseEntitled(license.state) && license.features.includes(feature)
+}
+
+/** {@link hasLicenseFeature} as a guard: throws the same 403 as `assertEnterpriseFeatures`. */
+export const assertLicenseFeature = async (
+  feature: LicenseFeature,
+): Promise<void> => {
+  if (!(await hasLicenseFeature(feature))) {
     throw enterpriseFeatureRequiredException()
   }
 }

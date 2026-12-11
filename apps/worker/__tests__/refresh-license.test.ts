@@ -7,8 +7,13 @@ const runExclusive = vi.fn(async ({ fn }: { fn: () => Promise<unknown> }) =>
 const lockExists = vi.fn()
 const warn = vi.fn()
 
+const notifyLicenseNotices = vi.fn(async () => undefined)
+
 vi.mock("@chatbotx.io/business", () => ({
   refreshLicense: refreshLicenseToken,
+}))
+vi.mock("@chatbotx.io/business/license/deployment", () => ({
+  notifyLicenseNotices,
 }))
 vi.mock("@chatbotx.io/redis", async (importOriginal) => {
   const actual = await importOriginal()
@@ -37,6 +42,21 @@ beforeEach(() => {
   lockExists.mockReset()
   lockExists.mockResolvedValue(false)
   warn.mockReset()
+  notifyLicenseNotices.mockClear()
+})
+
+describe("refreshLicense — notices", () => {
+  test("emails the expiry, grace and refresh notices after refreshing", async () => {
+    await refreshLicense()
+
+    expect(refreshLicenseToken).toHaveBeenCalledTimes(1)
+    expect(notifyLicenseNotices).toHaveBeenCalledWith([
+      "expiring",
+      "grace",
+      "expired",
+      "refreshFailing",
+    ])
+  })
 })
 
 describe("refreshLicense", () => {

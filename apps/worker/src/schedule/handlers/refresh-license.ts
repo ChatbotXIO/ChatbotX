@@ -1,4 +1,5 @@
 import { refreshLicense as refreshLicenseToken } from "@chatbotx.io/business"
+import { notifyLicenseNotices } from "@chatbotx.io/business/license/deployment"
 import { getChildLogger } from "@chatbotx.io/logger"
 import {
   distributedLock,
@@ -18,6 +19,14 @@ export async function refreshLicense(): Promise<void> {
       retryTimeoutInSeconds: 0,
       fn: async () => {
         await refreshLicenseToken()
+        // Expiry, grace and refresh-failure notices follow the refresh that
+        // may have changed them; limit notices go out with the quota sync.
+        await notifyLicenseNotices([
+          "expiring",
+          "grace",
+          "expired",
+          "refreshFailing",
+        ])
       },
     })
   } catch (err) {

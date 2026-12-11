@@ -8147,6 +8147,15 @@
       "noPacks": "Al momento non sono disponibili pacchetti di capacità.",
       "buyFailed": "Impossibile avviare il pagamento ({reason}).",
       "superseded": "Questa licenza è stata sostituita. Incolla la nuova chiave di licenza per mantenere le funzionalità enterprise."
+    },
+    "licenseNotices": {
+      "expiring": "Your license ends on {endsAt}. Renew it before then: enterprise features, including SSO sign-in, stop when the grace period ends on {graceEndsAt}.",
+      "grace": "Your license has expired and is in its grace period. Enterprise features, including SSO sign-in, stop on {graceEndsAt}.",
+      "expired": "Your license has expired. Enterprise features are off and license limits are not enforced.",
+      "refreshFailing": "License refresh has been failing since {since}. Check that this server can reach the license server.",
+      "limitWarn": "{metric}: {used} of {limit} used, close to the license limit.",
+      "limitBlocked": "{metric}: license limit reached ({used} of {limit}). New ones are refused.",
+      "manage": "Manage license"
     }
   },
   "platformCredentials": {

@@ -182,7 +182,32 @@ administrators remains an enterprise/cloud capability.
 effect only after `hasEnterpriseFeatures()` validates the license, so it
 cannot weaken community installations.
 
-To gate an individual capability, add a server-side check at the read/creation
+### Per-feature gates
+
+On top of the base gate, three features are gated on their own flag in the
+token's `features[]`, through `hasLicenseFeature(feature)` /
+`assertLicenseFeature(feature)` (`packages/business/src/user/entitlements.ts`;
+false outside cloud/enterprise and for `expired`, `missing`, `invalid`):
+
+| Feature | What it gates |
+|---|---|
+| `sso` | The generic OAuth (OIDC) sign-in button and its `/api/auth` routes (404 without it). Email/password sign-in is never gated, so platform admins can always sign in. Existing SSO sessions live until they expire. |
+| `customBranding` | Tenant branding (name, logos, favicon, theme, custom JS/CSS) and email templates in `resolveTenantSettings*`; the `/admin/branding` and `/admin/email-templates` pages and their actions. |
+| `auditLog` | Workspace and platform audit-log pages and queries, and the "Admin activity logs" link. |
+
+A page whose feature is missing renders not-found (`requireLicenseFeature` in
+`apps/builder/src/lib/license/`), like the `(enterprise)` route groups; the
+query or action underneath still throws `enterpriseFeatureRequired` (403) when
+called directly. The admin layouts, `/admin/smtp`, platform admins and admin
+workspaces stay on the base gate (SMTP carries password-reset mail and has no
+matching feature).
+
+Before shipping a build with these gates, run
+`pnpm --filter @chatbotx.io/licensing license:feature-audit` on the vendor and
+fix every reported license: a token without `sso` turns SSO off on that
+deployment at the next deploy.
+
+To gate another capability, add a server-side check at the read/creation
 point (all DB access stays in services — never in `apps/`):
 
 ```ts
@@ -266,6 +291,30 @@ customer's production bot, and removing `LICENSE_KEY` would lift the cap
 anyway. `/admin/license` still shows the expired token's limits next to current
 usage, marked "Not enforced: license expired", and the sync job sends no limit
 warnings for them.
+
+### Notices for platform admins
+
+`getLicenseNotices()` (`packages/business/src/enterprise/license/notices.ts`,
+enterprise only) selects what a platform admin should act on:
+
+| Notice | When |
+|---|---|
+| `expiring` | A `valid` license 30, 14 or 7 days (or fewer) before `licenseEndsAt`; the text says SSO sign-in stops when grace ends. |
+| `grace` | State `grace`; the text gives the date enterprise features, SSO included, stop. |
+| `expired` | State `expired`. |
+| `refreshFailing` | An online license whose last refresh failed and whose last success (or, if none, the token's issue time) is 24 h old or more. |
+| `limitWarn` / `limitBlocked` | An enforced limit row with health `warn` / `blocked`. |
+
+They show as a banner at the top of `/admin` (platform admins only; a failure
+to load them shows no banner). Each is also emailed once to every platform
+super-admin: the refresh job sends `expiring`, `grace`, `expired` and
+`refreshFailing`, the deployment-quota sync sends the limit notices. The
+notice's `dedupeKey` (kind, license, threshold or UTC month) plus the recipient
+is claimed with Redis `SET NX` (40 days); a failed send releases it and retries
+on the next run, and a Redis flush repeats at most one email. Mail is skipped
+when neither the platform SMTP override nor an explicit `SMTP_SERVER` is set.
+The last refresh outcome keeps `lastSuccessAt` across failures for the
+`refreshFailing` check.
 
 ### Reported usage
 

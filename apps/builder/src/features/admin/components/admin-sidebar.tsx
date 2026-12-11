@@ -34,8 +34,11 @@ import { authClient } from "@/lib/auth/auth-client"
  * Gated by `isSuperAdmin` in the parent layout; no auth check needed here.
  */
 export function AdminSidebar({
+  licenseFeatures,
   showEnterpriseItems,
 }: {
+  /** Per-feature license flags; a page whose feature is off would 404. */
+  licenseFeatures: { auditLog: boolean; customBranding: boolean }
   showEnterpriseItems: boolean
 }) {
   const t = useTranslations()
@@ -87,11 +90,15 @@ export function AdminSidebar({
       url: "/admin/admins",
       icon: ShieldCheckIcon,
     },
-    {
-      title: t("platformAdmin.auditLogs.title"),
-      url: "/admin/audit-logs",
-      icon: ScrollTextIcon,
-    },
+    ...(licenseFeatures.auditLog
+      ? [
+          {
+            title: t("platformAdmin.auditLogs.title"),
+            url: "/admin/audit-logs",
+            icon: ScrollTextIcon,
+          },
+        ]
+      : []),
     ...(isCloud()
       ? []
       : [
@@ -109,16 +116,20 @@ export function AdminSidebar({
             url: "/admin/smtp",
             icon: SendIcon,
           },
-          {
-            title: t("platformBranding.title"),
-            url: "/admin/branding",
-            icon: PaletteIcon,
-          },
-          {
-            title: t("platformEmailTemplates.title"),
-            url: "/admin/email-templates",
-            icon: MailIcon,
-          },
+          ...(licenseFeatures.customBranding
+            ? [
+                {
+                  title: t("platformBranding.title"),
+                  url: "/admin/branding",
+                  icon: PaletteIcon,
+                },
+                {
+                  title: t("platformEmailTemplates.title"),
+                  url: "/admin/email-templates",
+                  icon: MailIcon,
+                },
+              ]
+            : []),
         ]),
     {
       title: t("platformAdmin.helpItems.title"),

@@ -9,7 +9,7 @@ const RESELLER_HOST = "chat.acme.com"
 
 const {
   defaultHandler,
-  hasEnterpriseFeatures,
+  hasLicenseFeature,
   mockGetMcpAuthForHost,
   mockGetSocialAuthForTenant,
   mockResolveOAuthStateCallbackURL,
@@ -22,7 +22,7 @@ const {
   getGuestClientIp,
 } = vi.hoisted(() => ({
   defaultHandler: vi.fn(() => new Response("default")),
-  hasEnterpriseFeatures: vi.fn(),
+  hasLicenseFeature: vi.fn(),
   mockGetMcpAuthForHost: vi.fn(),
   mockGetSocialAuthForTenant: vi.fn(),
   mockResolveOAuthStateCallbackURL: vi.fn(),
@@ -73,7 +73,7 @@ vi.mock("@chatbotx.io/utils", () => ({
   getPublicUrlFromRequest: (request: Request) => new URL(request.url),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({ hasEnterpriseFeatures }))
+vi.mock("@chatbotx.io/business", () => ({ hasLicenseFeature }))
 
 vi.mock("@/lib/auth/auth", () => ({
   auth: { handler: defaultHandler },
@@ -110,7 +110,7 @@ async function loadRoute() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  hasEnterpriseFeatures.mockResolvedValue(true)
+  hasLicenseFeature.mockResolvedValue(true)
   assertApiNotRateLimited.mockResolvedValue(undefined)
   mockGetSocialAuthForTenant.mockResolvedValue({ handler: socialHandler })
   mockResolveTenantByDomain.mockResolvedValue("1")
@@ -278,8 +278,8 @@ describe("auth route — generic OAuth enterprise gate (real isGenericOAuthPath 
   }
 
   for (const path of genericOAuthPaths) {
-    test(`returns 404 for ${path} when enterprise features are unavailable`, async () => {
-      hasEnterpriseFeatures.mockResolvedValue(false)
+    test(`returns 404 for ${path} when the license does not grant sso`, async () => {
+      hasLicenseFeature.mockResolvedValue(false)
 
       const response = await callGenericOAuthPath(path)
 
@@ -288,8 +288,8 @@ describe("auth route — generic OAuth enterprise gate (real isGenericOAuthPath 
       expect(warnIfGenericOAuthUnlicensed).toHaveBeenCalledWith(false)
     })
 
-    test(`reaches the default handler for ${path} when enterprise features are available`, async () => {
-      hasEnterpriseFeatures.mockResolvedValue(true)
+    test(`reaches the default handler for ${path} when the license grants sso`, async () => {
+      hasLicenseFeature.mockResolvedValue(true)
 
       const response = await callGenericOAuthPath(path)
 
@@ -300,8 +300,24 @@ describe("auth route — generic OAuth enterprise gate (real isGenericOAuthPath 
     })
   }
 
+  test("email/password sign-in is never gated on sso", async () => {
+    hasLicenseFeature.mockResolvedValue(false)
+
+    const response = await POST(
+      new Request(`https://${PLATFORM_HOST}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "admin@example.com", password: "x" }),
+      }),
+    )
+
+    expect(response.status).not.toBe(404)
+    expect(defaultHandler).toHaveBeenCalledTimes(1)
+    expect(hasLicenseFeature).not.toHaveBeenCalled()
+  })
+
   test("a path containing but not matching the generic OAuth segments is never gated", async () => {
-    hasEnterpriseFeatures.mockResolvedValue(false)
+    hasLicenseFeature.mockResolvedValue(false)
 
     const response = await GET(
       new Request(`https://${PLATFORM_HOST}/api/auth/get-session`),

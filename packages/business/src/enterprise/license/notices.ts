@@ -1,0 +1,225 @@
+import { isEnterprise } from "../../keys"
+import {
+  type DeploymentLimitRow,
+  getDeploymentLimitRows,
+  getLastLicenseRefresh,
+  type LastRefresh,
+} from "./deployment-usage"
+import type { LicenseQuotaMetric } from "./schema"
+import {
+  getLicenseStatus,
+  LICENSE_GRACE_PERIOD_DAYS,
+  type LicenseStatus,
+} from "./service"
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Days before `licenseEndsAt` at which `expiring` fires, widest first. */
+export const LICENSE_EXPIRING_THRESHOLDS_DAYS = [30, 14, 7] as const
+
+/** An online license whose refresh has failed this long gets `refreshFailing`. */
+export const LICENSE_REFRESH_FAILING_AFTER_MS = DAY_MS
+
+export type LicenseNoticeKind =
+  | "expiring"
+  | "grace"
+  | "expired"
+  | "refreshFailing"
+  | "limitWarn"
+  | "limitBlocked"
+
+export type LicenseNoticeSeverity = "warning" | "critical"
+
+/**
+ * One thing a platform admin should act on. `dedupeKey` names the notice,
+ * its threshold and its period, so the notice email is sent once per key.
+ */
+export type LicenseNotice = { dedupeKey: string } & (
+  | {
+      kind: "expiring"
+      severity: LicenseNoticeSeverity
+      /** The threshold crossed (30, 14 or 7 days). */
+      thresholdDays: number
+      licenseEndsAt: string
+      /** SSO and other licensed features stop here (contract end + grace). */
+      graceEndsAt: string
+    }
+  | {
+      kind: "grace"
+      severity: "critical"
+      graceEndsAt: string
+    }
+  | {
+      kind: "expired"
+      severity: "critical"
+    }
+  | {
+      kind: "refreshFailing"
+      severity: "warning"
+      /** Last successful refresh, or the token's issue time if none was recorded. */
+      failingSince: string
+    }
+  | {
+      kind: "limitWarn" | "limitBlocked"
+      severity: LicenseNoticeSeverity
+      metric: LicenseQuotaMetric
+      used: number
+      limit: number | null
+    }
+)
+
+export interface LicenseNoticeInput {
+  lastRefresh: LastRefresh | null
+  license: LicenseStatus
+  limitRows: DeploymentLimitRow[]
+  now: Date
+}
+
+const utcMonthKey = (date: Date): string =>
+  `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`
+
+const expiringNotice = (
+  license: LicenseStatus,
+  licenseKey: string,
+  now: Date,
+): LicenseNotice | null => {
+  if (license.state !== "valid" || !license.licenseEndsAt) {
+    return null
+  }
+  const daysLeft = Math.ceil(
+    (Date.parse(license.licenseEndsAt) - now.getTime()) / DAY_MS,
+  )
+  // The narrowest threshold still at or above the days left (10 days → 14).
+  const threshold = [...LICENSE_EXPIRING_THRESHOLDS_DAYS]
+    .reverse()
+    .find((days) => daysLeft <= days)
+  if (threshold === undefined || daysLeft < 0) {
+    return null
+  }
+  // The token stops renewing at the contract end, so grace runs from there.
+  const graceEndsAt = new Date(
+    Date.parse(license.licenseEndsAt) + LICENSE_GRACE_PERIOD_DAYS * DAY_MS,
+  ).toISOString()
+  return {
+    kind: "expiring",
+    severity: threshold <= 7 ? "critical" : "warning",
+    thresholdDays: threshold,
+    licenseEndsAt: license.licenseEndsAt,
+    graceEndsAt,
+    dedupeKey: `expiring:${licenseKey}:${license.licenseEndsAt}:${threshold}`,
+  }
+}
+
+const refreshFailingNotice = (
+  license: LicenseStatus,
+  lastRefresh: LastRefresh | null,
+  licenseKey: string,
+  now: Date,
+): LicenseNotice | null => {
+  if (
+    license.delivery !== "online" ||
+    !(license.state === "valid" || license.state === "grace") ||
+    !lastRefresh?.outcome.startsWith("failed")
+  ) {
+    return null
+  }
+  // Never succeeded on this install: the streak starts at the token's issue.
+  const since = lastRefresh.lastSuccessAt ?? license.issuedAt
+  if (
+    !since ||
+    now.getTime() - Date.parse(since) < LICENSE_REFRESH_FAILING_AFTER_MS
+  ) {
+    return null
+  }
+  return {
+    kind: "refreshFailing",
+    severity: "warning",
+    failingSince: since,
+    dedupeKey: `refreshFailing:${licenseKey}:${since}`,
+  }
+}
+
+const limitNotices = (
+  rows: DeploymentLimitRow[],
+  licenseKey: string,
+  now: Date,
+): LicenseNotice[] => {
+  const period = utcMonthKey(now)
+  return rows.flatMap((row): LicenseNotice[] => {
+    if (!row.enforced || (row.health !== "warn" && row.health !== "blocked")) {
+      return []
+    }
+    const kind = row.health === "blocked" ? "limitBlocked" : "limitWarn"
+    return [
+      {
+        kind,
+        severity: kind === "limitBlocked" ? "critical" : "warning",
+        metric: row.metric,
+        used: row.used,
+        limit: row.limit,
+        dedupeKey: `${kind}:${licenseKey}:${row.metric}:${period}`,
+      },
+    ]
+  })
+}
+
+/**
+ * The notices for one license state, most severe first. Pure, so every state
+ * and threshold is testable without a license, a DB or a clock.
+ */
+export const selectLicenseNotices = ({
+  lastRefresh,
+  license,
+  limitRows,
+  now,
+}: LicenseNoticeInput): LicenseNotice[] => {
+  const licenseKey = license.licenseId ?? "none"
+  const notices: LicenseNotice[] = []
+  if (license.state === "grace" && license.graceEndsAt) {
+    notices.push({
+      kind: "grace",
+      severity: "critical",
+      graceEndsAt: license.graceEndsAt,
+      dedupeKey: `grace:${licenseKey}:${license.graceEndsAt}`,
+    })
+  }
+  if (license.state === "expired") {
+    notices.push({
+      kind: "expired",
+      severity: "critical",
+      dedupeKey: `expired:${licenseKey}`,
+    })
+  }
+  const expiring = expiringNotice(license, licenseKey, now)
+  if (expiring) {
+    notices.push(expiring)
+  }
+  const refreshFailing = refreshFailingNotice(
+    license,
+    lastRefresh,
+    licenseKey,
+    now,
+  )
+  if (refreshFailing) {
+    notices.push(refreshFailing)
+  }
+  notices.push(...limitNotices(limitRows, licenseKey, now))
+  const rank = (notice: LicenseNotice) =>
+    notice.severity === "critical" ? 0 : 1
+  return notices.sort((a, b) => rank(a) - rank(b))
+}
+
+/** Current notices for platform admins. Enterprise (self-host) only. */
+export const getLicenseNotices = async (
+  now = new Date(),
+): Promise<LicenseNotice[]> => {
+  if (!isEnterprise()) {
+    return []
+  }
+  const [license, limitRows, lastRefresh] = await Promise.all([
+    getLicenseStatus(),
+    getDeploymentLimitRows(),
+    getLastLicenseRefresh(),
+  ])
+  return selectLicenseNotices({ lastRefresh, license, limitRows, now })
+}

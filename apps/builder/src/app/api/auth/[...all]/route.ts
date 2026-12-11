@@ -11,7 +11,7 @@ import {
   resolveTenantFromOAuthState,
   withTenant,
 } from "@chatbotx.io/auth/tenant"
-import { hasEnterpriseFeatures } from "@chatbotx.io/business"
+import { hasLicenseFeature } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { getPublicUrlFromRequest } from "@chatbotx.io/utils"
@@ -168,7 +168,7 @@ const handle = async (request: Request): Promise<Response> => {
     : null
 
   if (isGenericOAuthPath(url.pathname, requestedSignInProvider ?? undefined)) {
-    const isLicensed = await hasEnterpriseFeatures()
+    const isLicensed = await hasLicenseFeature("sso")
     warnIfGenericOAuthUnlicensed(isLicensed)
     if (!isLicensed) {
       return new Response(null, { status: 404 })

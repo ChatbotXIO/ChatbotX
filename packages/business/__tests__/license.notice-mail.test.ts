@@ -1,0 +1,175 @@
+import { beforeEach, describe, expect, test, vi } from "vitest"
+import type { LicenseNotice } from "../src/enterprise/license/notices"
+
+const mocks = vi.hoisted(() => ({
+  store: new Map<string, string>(),
+  sendSystemNotice: vi.fn(async () => undefined),
+  isEnvSmtpConfigured: vi.fn(() => true),
+  resolvePlatformSmtpTransport: vi.fn(async () => undefined as unknown),
+  listEmailsByRole: vi.fn(async () => ["root@example.com"]),
+}))
+
+vi.mock("@chatbotx.io/mail", () => ({
+  isEnvSmtpConfigured: mocks.isEnvSmtpConfigured,
+  sendSystemNotice: mocks.sendSystemNotice,
+}))
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  platformAdminRepository: { listEmailsByRole: mocks.listEmailsByRole },
+}))
+vi.mock("@chatbotx.io/redis", () => ({
+  cacheConnections: {
+    useExisting: async () => ({
+      set: (key: string, value: string, ..._args: unknown[]) => {
+        if (mocks.store.has(key)) {
+          return Promise.resolve(null)
+        }
+        mocks.store.set(key, value)
+        return Promise.resolve("OK")
+      },
+      del: async (key: string) => (mocks.store.delete(key) ? 1 : 0),
+    }),
+  },
+}))
+vi.mock("../src/platform/settings", () => ({
+  resolvePlatformSettings: async () => ({
+    name: "Acme",
+    logoLightUrl: "https://app.example.com/logo.svg",
+    appUrl: "https://app.example.com",
+  }),
+}))
+vi.mock("../src/platform/smtp", () => ({
+  resolvePlatformSmtpTransport: mocks.resolvePlatformSmtpTransport,
+}))
+vi.mock("../src/enterprise/license/notices", () => ({
+  getLicenseNotices: vi.fn(async () => []),
+}))
+
+const { licenseNoticeText, sendLicenseNoticeEmails } = await import(
+  "../src/enterprise/license/notice-mail"
+)
+
+const grace: LicenseNotice = {
+  kind: "grace",
+  severity: "critical",
+  graceEndsAt: "2026-12-25T00:00:00.000Z",
+  dedupeKey: "grace:lic-1:2026-12-25T00:00:00.000Z",
+}
+const blocked: LicenseNotice = {
+  kind: "limitBlocked",
+  severity: "critical",
+  metric: "workspaces",
+  used: 12,
+  limit: 10,
+  dedupeKey: "limitBlocked:lic-1:workspaces:2026-12",
+}
+
+beforeEach(() => {
+  mocks.store.clear()
+  mocks.sendSystemNotice.mockReset()
+  mocks.sendSystemNotice.mockResolvedValue(undefined)
+  mocks.isEnvSmtpConfigured.mockReturnValue(true)
+  mocks.resolvePlatformSmtpTransport.mockResolvedValue(undefined)
+  mocks.listEmailsByRole.mockResolvedValue(["root@example.com"])
+})
+
+describe("sendLicenseNoticeEmails", () => {
+  test("two consecutive runs with the same key send one email", async () => {
+    await sendLicenseNoticeEmails([grace], ["grace"])
+    await sendLicenseNoticeEmails([grace], ["grace"])
+
+    expect(mocks.sendSystemNotice).toHaveBeenCalledTimes(1)
+    expect(mocks.sendSystemNotice).toHaveBeenCalledWith(
+      "root@example.com",
+      expect.objectContaining({
+        actionUrl: "https://app.example.com/admin/license",
+        message: expect.stringContaining("SSO sign-in"),
+      }),
+      undefined,
+    )
+  })
+
+  test("a new key (next threshold or period) sends again", async () => {
+    await sendLicenseNoticeEmails([grace], ["grace"])
+    await sendLicenseNoticeEmails(
+      [{ ...grace, dedupeKey: "grace:lic-2:2027-01-10T00:00:00.000Z" }],
+      ["grace"],
+    )
+
+    expect(mocks.sendSystemNotice).toHaveBeenCalledTimes(2)
+  })
+
+  test("only the requested kinds are sent", async () => {
+    await sendLicenseNoticeEmails([grace, blocked], ["limitBlocked"])
+
+    expect(mocks.sendSystemNotice).toHaveBeenCalledTimes(1)
+    expect(mocks.sendSystemNotice).toHaveBeenCalledWith(
+      "root@example.com",
+      expect.objectContaining({
+        subject: "License limit reached: Workspaces",
+      }),
+      undefined,
+    )
+  })
+
+  test("a failed send releases its key so the next run retries", async () => {
+    mocks.sendSystemNotice.mockRejectedValueOnce(new Error("smtp down"))
+
+    await sendLicenseNoticeEmails([grace], ["grace"])
+    await sendLicenseNoticeEmails([grace], ["grace"])
+
+    expect(mocks.sendSystemNotice).toHaveBeenCalledTimes(2)
+  })
+
+  test("each super-admin gets the notice once", async () => {
+    mocks.listEmailsByRole.mockResolvedValue(["a@example.com", "b@example.com"])
+
+    await sendLicenseNoticeEmails([grace], ["grace"])
+    await sendLicenseNoticeEmails([grace], ["grace"])
+
+    expect(mocks.listEmailsByRole).toHaveBeenCalledWith("super-admin")
+    expect(mocks.sendSystemNotice).toHaveBeenCalledTimes(2)
+  })
+
+  test("skipped without SMTP (no platform override, no SMTP_SERVER)", async () => {
+    mocks.isEnvSmtpConfigured.mockReturnValue(false)
+
+    await sendLicenseNoticeEmails([grace], ["grace"])
+
+    expect(mocks.sendSystemNotice).not.toHaveBeenCalled()
+    expect(mocks.store.size).toBe(0)
+  })
+
+  test("the platform SMTP override is used when set", async () => {
+    const transport = {
+      host: "smtp.acme.com",
+      port: 587,
+      fromEmail: "x@acme.com",
+    }
+    mocks.isEnvSmtpConfigured.mockReturnValue(false)
+    mocks.resolvePlatformSmtpTransport.mockResolvedValue(transport)
+
+    await sendLicenseNoticeEmails([grace], ["grace"])
+
+    expect(mocks.sendSystemNotice).toHaveBeenCalledWith(
+      "root@example.com",
+      expect.any(Object),
+      transport,
+    )
+  })
+})
+
+describe("licenseNoticeText", () => {
+  test("expiring and grace texts say SSO sign-in stops at the end of grace", () => {
+    const expiring = licenseNoticeText({
+      kind: "expiring",
+      severity: "warning",
+      thresholdDays: 14,
+      licenseEndsAt: "2026-12-20T00:00:00.000Z",
+      graceEndsAt: "2027-01-03T00:00:00.000Z",
+      dedupeKey: "k",
+    })
+    expect(expiring.message).toContain("SSO sign-in")
+    expect(expiring.message).toContain("2027-01-03")
+    expect(licenseNoticeText(grace).message).toContain("SSO sign-in")
+  })
+})

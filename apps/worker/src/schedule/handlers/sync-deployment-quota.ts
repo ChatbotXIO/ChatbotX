@@ -1,6 +1,7 @@
 import {
   deploymentQuotaService,
   getDeploymentLimitRows,
+  notifyLicenseNotices,
   utcMonthBounds,
 } from "@chatbotx.io/business/license/deployment"
 import { cacheConnections } from "@chatbotx.io/redis"
@@ -13,8 +14,9 @@ const WARNING_DEDUPE_TTL_SECONDS = 40 * 24 * 60 * 60
  * Enterprise-only reconcile of the license deployment pool: re-grounds its
  * usage on the source tables, rolls the UTC month (recording the closing
  * month's reported usage, then zeroing the period metrics and their live
- * counters), records the current month, then warns once per metric per
- * period when a metric crosses its `warnAt`.
+ * counters), records the current month, then warns (log + one email to
+ * platform super-admins) once per metric per period when a metric crosses its
+ * `warnAt` or is blocked.
  */
 export const syncDeploymentQuota = async (): Promise<void> => {
   const { start, end } = utcMonthBounds(new Date())
@@ -33,6 +35,7 @@ export const syncDeploymentQuota = async (): Promise<void> => {
   }
 
   await emitWarnings(start)
+  await notifyLicenseNotices(["limitWarn", "limitBlocked"])
 }
 
 const emitWarnings = async (periodStart: Date): Promise<void> => {

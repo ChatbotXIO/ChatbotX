@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
     monthlyBotMessages: 0,
   } as Record<string, number> | null,
   listPeriods: vi.fn(async () => [] as unknown[]),
+  settings: new Map<string, string>(),
 }))
 
 vi.mock("../src/enterprise/license/service", () => ({
@@ -33,12 +34,21 @@ vi.mock("@chatbotx.io/database/repositories/deployment-quota", () => ({
   deploymentQuotaRepository: { listPeriods: mocks.listPeriods },
 }))
 vi.mock("@chatbotx.io/database/repositories/instance-setting", () => ({
-  instanceSettingRepository: {},
+  instanceSettingRepository: {
+    get: async (key: string) => mocks.settings.get(key) ?? null,
+    set: (key: string, value: string) => {
+      mocks.settings.set(key, value)
+      return Promise.resolve()
+    },
+  },
 }))
 
-const { getDeploymentLimitRows, getDeploymentUsage } = await import(
-  "../src/enterprise/license/deployment-usage"
-)
+const {
+  getDeploymentLimitRows,
+  getDeploymentUsage,
+  getLastLicenseRefresh,
+  recordLicenseRefresh,
+} = await import("../src/enterprise/license/deployment-usage")
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -159,5 +169,28 @@ describe("getDeploymentUsage", () => {
   test("null outside the enterprise edition", async () => {
     mocks.live = null
     await expect(getDeploymentUsage()).resolves.toBeNull()
+  })
+})
+
+describe("recordLicenseRefresh", () => {
+  beforeEach(() => {
+    mocks.settings.clear()
+  })
+
+  test("a failure keeps the last success time; a success moves it", async () => {
+    const t0 = new Date("2026-12-01T00:00:00.000Z")
+    const t1 = new Date("2026-12-02T00:00:00.000Z")
+    const t2 = new Date("2026-12-03T00:00:00.000Z")
+
+    await recordLicenseRefresh("failed:requestFailed", t0)
+    expect(await getLastLicenseRefresh()).toMatchObject({ lastSuccessAt: null })
+
+    await recordLicenseRefresh("unchanged", t1)
+    await recordLicenseRefresh("failed:http_500", t2)
+    expect(await getLastLicenseRefresh()).toEqual({
+      at: t2.toISOString(),
+      outcome: "failed:http_500",
+      lastSuccessAt: t1.toISOString(),
+    })
   })
 })

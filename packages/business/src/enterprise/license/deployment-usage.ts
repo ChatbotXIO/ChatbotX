@@ -164,16 +164,28 @@ const LAST_REFRESH_KEY = "license.lastRefresh"
 
 export interface LastRefresh {
   at: string
+  /** When a refresh last succeeded (`refreshed` / `unchanged`); kept across failures. */
+  lastSuccessAt?: string | null
   outcome: string
 }
+
+const isRefreshSuccess = (outcome: string): boolean =>
+  outcome === "refreshed" || outcome === "unchanged"
 
 export const recordLicenseRefresh = async (
   outcome: string,
   at = new Date(),
 ): Promise<void> => {
+  const lastSuccessAt = isRefreshSuccess(outcome)
+    ? at.toISOString()
+    : ((await getLastLicenseRefresh())?.lastSuccessAt ?? null)
   await instanceSettingRepository.set(
     LAST_REFRESH_KEY,
-    JSON.stringify({ at: at.toISOString(), outcome } satisfies LastRefresh),
+    JSON.stringify({
+      at: at.toISOString(),
+      outcome,
+      lastSuccessAt,
+    } satisfies LastRefresh),
   )
 }
 

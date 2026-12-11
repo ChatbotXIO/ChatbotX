@@ -18,6 +18,10 @@ import {
   buildSignUpVerificationMjml,
   type SignUpVerificationProps,
 } from "./emails/sign-up-verification"
+import {
+  buildSystemNoticeMjml,
+  type SystemNoticeProps,
+} from "./emails/system-notice"
 import { keys } from "./keys"
 import { createSmtpTransporter, type SmtpTransportOptions } from "./transport"
 
@@ -218,3 +222,28 @@ export const sendAccountCredentials = async (
     transport ? { from: formatFrom(transport), transport } : undefined,
   )
 }
+
+export type { SystemNoticeProps } from "./emails/system-notice"
+
+/** An operator notice (license expiry, limits) with one call to action. */
+export const sendSystemNotice = async (
+  email: string,
+  props: SystemNoticeProps,
+  transport?: SmtpTransportOptions & { fromEmail: string; fromName?: string },
+) => {
+  const html = await compileMjml(buildSystemNoticeMjml(props))
+  await sendMail(
+    email,
+    props.subject,
+    html,
+    transport ? { from: formatFrom(transport), transport } : undefined,
+  )
+}
+
+/**
+ * Whether the env transport was configured on purpose (`SMTP_SERVER` set):
+ * its default points at a local catcher, so optional mail (operator notices)
+ * is skipped rather than sent there.
+ */
+export const isEnvSmtpConfigured = (): boolean =>
+  Boolean(process.env.SMTP_SERVER?.trim() && process.env.SMTP_FROM?.trim())
