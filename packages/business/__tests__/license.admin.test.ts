@@ -15,12 +15,17 @@ const mocks = vi.hoisted(() => ({
   usage: null as unknown,
   logError: vi.fn(),
   lastRefresh: vi.fn(async () => null as unknown),
+  /** Whether the locked fresh re-check finds a newer token already stored. */
+  storedNewer: false,
 }))
 
 vi.mock("@chatbotx.io/database/repositories/license", () => ({
   licenseRepository: { upsert: mocks.upsert },
 }))
-vi.mock("../src/keys", () => ({
+vi.mock("../src/keys", async (importOriginal) => ({
+  LICENSE_REFRESH_URL_SUFFIX: (
+    await importOriginal<typeof import("../src/keys")>()
+  ).LICENSE_REFRESH_URL_SUFFIX,
   isEnterprise: () => mocks.edition === "enterprise",
   keys: () => ({
     LICENSE_KEY: mocks.licenseKey,
@@ -51,6 +56,21 @@ vi.mock("../src/enterprise/license/service", () => ({
   isNewerLicense: (a: { issuedAt: string }, b: { issuedAt: string }) =>
     Date.parse(a.issuedAt) > Date.parse(b.issuedAt),
   resolveAllowedTiers: () => ["enterprise"],
+  storeLicenseTokenIfNewer: async (input: {
+    candidate: { licenseId: string; expiresAt: string }
+    token: string
+  }) => {
+    if (mocks.storedNewer) {
+      return { status: "not_newer", current: mocks.current }
+    }
+    await mocks.upsert({
+      licenseId: input.candidate.licenseId,
+      token: input.token,
+      expiresAt: new Date(input.candidate.expiresAt),
+    })
+    mocks.invalidate()
+    return { status: "stored" }
+  },
   verifyLicenseToken: mocks.verify,
 }))
 
@@ -68,6 +88,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.edition = "enterprise"
   mocks.licenseKey = "env-token"
+  mocks.storedNewer = false
   // First call = the env anchor, second = the pasted candidate.
   mocks.verify.mockReset()
 })
@@ -90,6 +111,19 @@ describe("licenseAdminService.pasteToken", () => {
       expiresAt: new Date("2026-03-01T00:00:00Z"),
     })
     expect(mocks.invalidate).toHaveBeenCalled()
+  })
+
+  test("rejects a token once a newer one was stored since the cached read (O1)", async () => {
+    mocks.storedNewer = true
+    mocks.verify
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-01-01T00:00:00Z" }))
+      .mockResolvedValueOnce(valid())
+
+    await expect(licenseAdminService.pasteToken("t")).resolves.toEqual({
+      status: "rejected",
+      reason: "not_newer",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
   })
 
   test("rejects a token of a different licenseId", async () => {
@@ -211,6 +245,49 @@ describe("licenseAdminService vendor calls", () => {
       reason: "bad_body",
     })
     expect(mocks.logError).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  test("a JSON body of the wrong shape is bad_body (I2)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ packs: [{ id: 1 }] })),
+    )
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "failed",
+      reason: "bad_body",
+    })
+    vi.unstubAllGlobals()
+  })
+
+  test("a checkout answer without a URL is bad_body (I2)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ url: 42 })),
+    )
+
+    await expect(
+      licenseAdminService.startTopUp({
+        packId: "1",
+        returnUrl: "https://example.test/admin/license",
+      }),
+    ).resolves.toEqual({ status: "failed", reason: "bad_body" })
+    vi.unstubAllGlobals()
+  })
+
+  test("calls the action beside the refresh endpoint (S4)", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ packs: [] }))
+    vi.stubGlobal("fetch", fetchMock)
+
+    await expect(licenseAdminService.listPacks()).resolves.toEqual({
+      status: "ok",
+      data: { packs: [] },
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://licenses.test/api/licenses/top-up-session",
+      expect.anything(),
+    )
     vi.unstubAllGlobals()
   })
 })

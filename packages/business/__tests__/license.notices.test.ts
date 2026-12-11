@@ -11,10 +11,15 @@ vi.mock("../src/enterprise/license/service", () => ({
   getLicenseStatus: vi.fn(),
   LICENSE_GRACE_PERIOD_DAYS: 14,
 }))
+vi.mock("../src/keys", () => ({ isEnterprise: () => true }))
 
-const { selectLicenseNotices } = await import(
+const { getLicenseNotices, selectLicenseNotices } = await import(
   "../src/enterprise/license/notices"
 )
+const { getLastLicenseRefresh } = await import(
+  "../src/enterprise/license/deployment-usage"
+)
+const { getLicenseStatus } = await import("../src/enterprise/license/service")
 
 const NOW = new Date("2026-12-11T12:00:00.000Z")
 const DAY = 24 * 60 * 60 * 1000
@@ -194,5 +199,38 @@ describe("selectLicenseNotices — limits", () => {
     expect(
       select({ limitRows: [row({ enforced: false, health: "blocked" })] }),
     ).toEqual([])
+  })
+})
+
+describe("getLicenseNotices — last refresh read (R3)", () => {
+  test("an offline license never reads the last refresh", async () => {
+    vi.mocked(getLicenseStatus).mockResolvedValue(
+      license({ delivery: "offline" }),
+    )
+    const lastRefresh = vi.fn(async () => null)
+
+    await getLicenseNotices({ now: NOW, limitRows: [], lastRefresh })
+
+    expect(lastRefresh).not.toHaveBeenCalled()
+    expect(getLastLicenseRefresh).not.toHaveBeenCalled()
+  })
+
+  test("an online license uses the caller's read", async () => {
+    vi.mocked(getLicenseStatus).mockResolvedValue(license())
+    const lastRefresh = vi.fn(async () => ({
+      outcome: "failed:http_500",
+      at: daysFromNow(-2),
+      lastSuccessAt: daysFromNow(-3),
+    }))
+
+    const notices = await getLicenseNotices({
+      now: NOW,
+      limitRows: [],
+      lastRefresh,
+    })
+
+    expect(lastRefresh).toHaveBeenCalledTimes(1)
+    expect(getLastLicenseRefresh).not.toHaveBeenCalled()
+    expect(notices.map((n) => n.kind)).toContain("refreshFailing")
   })
 })

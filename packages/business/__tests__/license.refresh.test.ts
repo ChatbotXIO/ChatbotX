@@ -126,6 +126,7 @@ describe("license refresh", () => {
     mswServer.resetHandlers()
     vi.resetModules()
     vi.doUnmock("@chatbotx.io/database/repositories/license")
+    vi.doUnmock("@chatbotx.io/redis")
     vi.doUnmock("../src/enterprise/license/public-keys")
     vi.doUnmock("../src/enterprise/license/deployment-pool")
     vi.doUnmock("../src/enterprise/license/deployment-usage")

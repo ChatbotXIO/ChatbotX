@@ -64,7 +64,7 @@ destroys data.
 | Env var (server-only) | Holds |
 | --------------------- | ----- |
 | `LICENSE_KEY` | The signed compact JWS token issued by the vendor. It anchors the deployment identity. |
-| `LICENSE_REFRESH_URL` | Vendor renewal endpoint. Defaults to `https://chatbotx.io/api/licenses/refresh`. |
+| `LICENSE_REFRESH_URL` | Vendor renewal endpoint. Defaults to `https://chatbotx.io/api/licenses/refresh`. Must end in `/refresh`: the self-serve actions (`top-up-session`, `redeem`) are its siblings, and any other URL fails env validation. |
 | `LICENSE_REFRESH_ENABLED` | Enables the hourly renewal request. Set to `false` for air-gapped installations. |
 
 The public verification key is **baked into the source**
@@ -126,9 +126,17 @@ the TTL, it verifies `LICENSE_KEY`, reads the stored token for the same
 3. a later `exp` breaks an `iat` tie.
 
 The hourly `refreshLicense` schedule POSTs the configured `LICENSE_KEY`,
-license id, and edition to `LICENSE_REFRESH_URL`. It verifies the returned
-token before storing it, and accepts plan changes that retain the same expiry
-when their issuance time is newer. Failed refreshes keep the last usable token.
+license id, and edition to `LICENSE_REFRESH_URL`, plus, on the enterprise
+edition, the `installationId` and the reported `usage` (see
+[Reported usage](#reported-usage)). It verifies the returned token before
+storing it, and accepts plan changes that retain the same expiry when their
+issuance time is newer. Failed refreshes keep the last usable token.
+
+Every token write (the refresh, a pasted token, a redeemed code) goes through
+`storeLicenseTokenIfNewer`: under the `license:store` Redis lock it re-reads
+the stored token and stores the candidate only when it is newer, so a slow
+writer comparing against the 60-second cache can never replace a newer token
+with an older one.
 Set `LICENSE_REFRESH_ENABLED=false` to disable this request in air-gapped
 installations.
 
@@ -331,3 +339,24 @@ The last 13 months travel to the vendor as `usage.periods` in every hourly
 refresh request and in the offline usage export (`/admin/license` → Export
 usage). This is **reported usage** from the customer's own deployment, not a
 billing ledger.
+
+### Self-serve top-ups and codes
+
+On an online license, `/admin/license` lists the vendor's capacity packs, starts
+a hosted checkout for one, and redeems license codes. The vendor's answers are
+parsed with the schemas in `schema.ts` (`licensePacksResponseSchema`,
+`licenseTopUpSessionResponseSchema`, `licenseRedeemResponseSchema`), which the
+vendor also builds its responses from. After paying, the admin returns to the
+deployment's `/admin/license` page when the deployment is served over https (or
+on localhost). A plain-http deployment is sent to a vendor-hosted page instead,
+which says the pack applies on the next hourly refresh or on "Check for license
+update".
+
+### Known gaps
+
+- **Deployment MAC under non-calendar owner periods.** A new contact is written
+  to the MAC ledger under its owner's own billing period when the owner has a
+  `UserQuota` period, and the deployment sums the ledger by UTC month. An owner
+  whose period does not start on the 1st is therefore under-counted at the
+  deployment level (fail-open). The fix is a UTC-month deployment ledger,
+  tracked as a follow-up.

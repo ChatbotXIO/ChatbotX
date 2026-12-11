@@ -184,3 +184,46 @@ export const resolveLicenseLimitsByMetric = (
     metric: LICENSE_LIMIT_TO_QUOTA_METRIC[key],
     resolved: resolveLicenseLimit(license, key),
   }))
+
+/**
+ * How many UTC months of reported usage a deployment sends with each refresh
+ * (the current month included). The vendor accepts reports this old and its
+ * admin shows them, so all three read this one value.
+ */
+export const REPORTED_PERIOD_MONTHS = 13
+
+/**
+ * One capacity pack as the vendor's `top-up-session` endpoint lists it. The
+ * vendor builds its response with this type; the deployment parses it with
+ * the schema, so the two cannot drift apart silently.
+ */
+export const licensePackSchema = z.object({
+  currency: z.string().nullable(),
+  description: z.string().nullable(),
+  durationKind: z.string(),
+  id: z.string(),
+  limitKey: z.string(),
+  name: z.string(),
+  quantity: z.number().int(),
+  unitAmountCents: z.number().int().nullable(),
+})
+export type LicensePack = z.infer<typeof licensePackSchema>
+
+/** `top-up-session` without a pack: the packs this license can still take. */
+export const licensePacksResponseSchema = z.object({
+  packs: z.array(licensePackSchema),
+})
+export type LicensePacksResponse = z.infer<typeof licensePacksResponseSchema>
+
+/** `top-up-session` with a pack: the hosted checkout to send the admin to. */
+export const licenseTopUpSessionResponseSchema = z.object({ url: z.url() })
+export type LicenseTopUpSessionResponse = z.infer<
+  typeof licenseTopUpSessionResponseSchema
+>
+
+/** `redeem`: the chain's new token (`null` when nothing changed). */
+export const licenseRedeemResponseSchema = z.object({
+  token: z.string().nullable(),
+  alreadyRedeemed: z.boolean().optional(),
+})
+export type LicenseRedeemResponse = z.infer<typeof licenseRedeemResponseSchema>

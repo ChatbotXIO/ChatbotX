@@ -1,5 +1,5 @@
-import { licenseRepository } from "@chatbotx.io/database/repositories/license"
-import { isEnterprise, keys } from "../../keys"
+import type { z } from "zod"
+import { isEnterprise, keys, LICENSE_REFRESH_URL_SUFFIX } from "../../keys"
 import { logger } from "../../logger"
 import { getInstallationId } from "./deployment-pool"
 import {
@@ -12,11 +12,18 @@ import {
 import { LICENSE_PUBLIC_KEYS } from "./public-keys"
 import { type LicenseRefreshOutcome, refreshLicense } from "./refresh"
 import {
+  type LicensePacksResponse,
+  type LicenseTopUpSessionResponse,
+  licensePacksResponseSchema,
+  licenseRedeemResponseSchema,
+  licenseTopUpSessionResponseSchema,
+} from "./schema"
+import {
   getLicenseStatus,
-  invalidateLicenseCache,
   isNewerLicense,
   type LicenseStatus,
   resolveAllowedTiers,
+  storeLicenseTokenIfNewer,
   verifyLicenseToken,
 } from "./service"
 
@@ -58,24 +65,15 @@ type VendorCallFailure = {
 
 type VendorCallResult<T> = { status: "ok"; data: T } | VendorCallFailure
 
-export interface LicensePack {
-  currency: string | null
-  description: string | null
-  durationKind: string
-  id: string
-  limitKey: string
-  name: string
-  quantity: number
-  unitAmountCents: number | null
-}
-
 const VENDOR_TIMEOUT_MS = 10_000
 
-const REFRESH_SUFFIX = /\/refresh\/?$/
-
-/** `https://host/api/licenses/refresh` → `https://host/api/licenses/<action>`. */
+/**
+ * `https://host/api/licenses/refresh` → `https://host/api/licenses/<action>`.
+ * `keys.ts` refuses a refresh URL that does not end in `/refresh`, so an
+ * action is never posted to the refresh endpoint itself.
+ */
 const vendorEndpoint = (refreshUrl: string, action: string): string =>
-  refreshUrl.replace(REFRESH_SUFFIX, `/${action}`)
+  refreshUrl.replace(LICENSE_REFRESH_URL_SUFFIX, `/${action}`)
 
 /**
  * Everything the platform-admin license page and its actions need. Platform
@@ -83,16 +81,21 @@ const vendorEndpoint = (refreshUrl: string, action: string): string =>
  * enforce the super-admin check.
  */
 class LicenseAdminService {
-  /** Pass `limitRows` when the caller already computed them for this request. */
+  /**
+   * Pass `limitRows` / `lastRefresh` when the caller already reads them for
+   * this request.
+   */
   async getOverview({
     limitRows,
+    lastRefresh: readLastRefresh = getLastLicenseRefresh,
   }: {
     limitRows?: DeploymentLimitRow[]
+    lastRefresh?: () => Promise<LastRefresh | null>
   } = {}): Promise<LicenseOverview> {
     const [license, limits, lastRefresh, installationId] = await Promise.all([
       getLicenseStatus(),
       limitRows ?? getDeploymentLimitRows(),
-      getLastLicenseRefresh().catch((err) => {
+      readLastRefresh().catch((err) => {
         logger.error({ err }, "license: could not read the last refresh")
         return null
       }),
@@ -159,12 +162,17 @@ class LicenseAdminService {
       return { status: "rejected", reason: "not_newer" }
     }
 
-    await licenseRepository.upsert({
-      licenseId: candidate.licenseId,
+    const stored = await storeLicenseTokenIfNewer({
+      candidate: {
+        ...candidate,
+        licenseId: anchor.licenseId,
+        expiresAt: candidate.expiresAt,
+      },
       token,
-      expiresAt: new Date(candidate.expiresAt),
     })
-    invalidateLicenseCache()
+    if (stored.status === "not_newer") {
+      return { status: "rejected", reason: "not_newer" }
+    }
     logger.info(
       { licenseId: candidate.licenseId, expiresAt: candidate.expiresAt },
       "license: stored a verified token",
@@ -172,10 +180,14 @@ class LicenseAdminService {
     return { status: "stored", expiresAt: candidate.expiresAt }
   }
 
-  /** Calls a vendor licensing endpoint, authorizing with the license key. */
+  /**
+   * Calls a vendor licensing endpoint, authorizing with the license key, and
+   * parses its answer with `schema` (shared with the vendor).
+   */
   private async callVendor<T>(
     action: string,
     body: Record<string, unknown>,
+    schema: z.ZodType<T>,
   ): Promise<VendorCallResult<T>> {
     const { LICENSE_KEY, LICENSE_REFRESH_ENABLED, LICENSE_REFRESH_URL } = keys()
     if (!LICENSE_KEY?.trim()) {
@@ -196,38 +208,50 @@ class LicenseAdminService {
       logger.error({ err, action }, "license: vendor request failed")
       return { status: "failed", reason: "request_failed" }
     }
-    const json = (await response.json().catch(() => null)) as
-      | (T & { error?: string })
-      | null
+    const json: unknown = await response.json().catch(() => null)
     if (!response.ok) {
-      const detail = json?.error ?? `http_${response.status}`
+      const error =
+        json && typeof json === "object" && "error" in json
+          ? json.error
+          : undefined
+      const detail =
+        typeof error === "string" ? error : `http_${response.status}`
       logger.error(
         { action, status: response.status, detail },
         "license: vendor returned a non-OK status",
       )
       return { status: "failed", reason: "vendor_error", detail }
     }
-    if (!json || typeof json !== "object") {
+    const parsed = schema.safeParse(json)
+    if (!parsed.success) {
       logger.error(
-        { action, status: response.status },
+        { action, status: response.status, issues: parsed.error.issues },
         "license: vendor returned an unreadable body",
       )
       return { status: "failed", reason: "bad_body" }
     }
-    return { status: "ok", data: json }
+    return { status: "ok", data: parsed.data }
   }
 
   /** "Buy more": the capacity packs the vendor sells for this license. */
-  async listPacks(): Promise<VendorCallResult<{ packs: LicensePack[] }>> {
-    return await this.callVendor("top-up-session", {})
+  async listPacks(): Promise<VendorCallResult<LicensePacksResponse>> {
+    return await this.callVendor(
+      "top-up-session",
+      {},
+      licensePacksResponseSchema,
+    )
   }
 
   /** "Buy more": a hosted checkout URL for one pack (returns here afterwards). */
   async startTopUp(input: {
     packId: string
     returnUrl: string
-  }): Promise<VendorCallResult<{ url: string }>> {
-    return await this.callVendor("top-up-session", input)
+  }): Promise<VendorCallResult<LicenseTopUpSessionResponse>> {
+    return await this.callVendor(
+      "top-up-session",
+      input,
+      licenseTopUpSessionResponseSchema,
+    )
   }
 
   /**
@@ -241,9 +265,11 @@ class LicenseAdminService {
     | VendorCallFailure
     | { status: "failed"; reason: "rejected_token" }
   > {
-    const result = await this.callVendor<{ token: string | null }>("redeem", {
-      code: code.trim(),
-    })
+    const result = await this.callVendor(
+      "redeem",
+      { code: code.trim() },
+      licenseRedeemResponseSchema,
+    )
     if (result.status === "failed") {
       return result
     }

@@ -88,6 +88,7 @@ describe("enterprise license verification", () => {
     vi.useRealTimers()
     vi.resetModules()
     vi.doUnmock("@chatbotx.io/database/repositories/license")
+    vi.doUnmock("@chatbotx.io/redis")
     vi.doUnmock("../src/enterprise/license/public-keys")
   })
 
@@ -487,6 +488,55 @@ describe("enterprise license verification", () => {
     await getLicenseStatus()
 
     expect(repository.findTokenByLicenseId).toHaveBeenCalledTimes(1)
+  })
+
+  test("storeLicenseTokenIfNewer re-checks a fresh read, not the cache (O1)", async () => {
+    vi.useFakeTimers({ now: NOW })
+    const envToken = await signLicense({ iat: NOW_SECONDS - 300 })
+    const older = await signLicense({ iat: NOW_SECONDS - 200 })
+    const newer = await signLicense({ iat: NOW_SECONDS - 100 })
+    process.env.LICENSE_KEY = envToken
+    vi.resetModules()
+    vi.doMock("../src/enterprise/license/public-keys", () => ({
+      LICENSE_ISSUER,
+      LICENSE_PUBLIC_KEYS: keyMap,
+    }))
+    const repository = mockLicenseRepository()
+    const { getLicenseStatus, storeLicenseTokenIfNewer, verifyLicenseToken } =
+      await import("../src/enterprise/license/service")
+
+    // The cache still holds the env status when another writer stores `newer`.
+    await getLicenseStatus()
+    repository.findTokenByLicenseId.mockResolvedValue(newer)
+    const candidate = await verifyLicenseToken(older, keyMap)
+
+    const result = await storeLicenseTokenIfNewer({
+      candidate: {
+        ...candidate,
+        licenseId: candidate.licenseId as string,
+        expiresAt: candidate.expiresAt as string,
+      },
+      token: older,
+    })
+
+    expect(result.status).toBe("not_newer")
+    expect(repository.upsert).not.toHaveBeenCalled()
+
+    const newest = await signLicense({ iat: NOW_SECONDS - 10 })
+    const newestStatus = await verifyLicenseToken(newest, keyMap)
+    await expect(
+      storeLicenseTokenIfNewer({
+        candidate: {
+          ...newestStatus,
+          licenseId: newestStatus.licenseId as string,
+          expiresAt: newestStatus.expiresAt as string,
+        },
+        token: newest,
+      }),
+    ).resolves.toEqual({ status: "stored" })
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ token: newest }),
+    )
   })
 
   test("does not cache a stale in-flight read after invalidation", async () => {

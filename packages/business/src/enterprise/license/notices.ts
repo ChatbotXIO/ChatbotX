@@ -109,6 +109,11 @@ const expiringNotice = (
   }
 }
 
+/** Whether a failing refresh can raise `refreshFailing` for this license. */
+const isRefreshWatched = (license: LicenseStatus): boolean =>
+  license.delivery === "online" &&
+  (license.state === "valid" || license.state === "grace")
+
 const refreshFailingNotice = (
   license: LicenseStatus,
   lastRefresh: LastRefresh | null,
@@ -116,9 +121,7 @@ const refreshFailingNotice = (
   now: Date,
 ): LicenseNotice | null => {
   if (
-    license.delivery !== "online" ||
-    !(license.state === "valid" || license.state === "grace") ||
-    !lastRefresh?.outcome.startsWith("failed")
+    !(isRefreshWatched(license) && lastRefresh?.outcome.startsWith("failed"))
   ) {
     return null
   }
@@ -211,22 +214,32 @@ export const selectLicenseNotices = ({
 /**
  * Current notices for platform admins. Enterprise (self-host) only. Pass
  * `limitRows` when the caller already has them (or `[]` when it wants no
- * limit notices) to skip computing them again.
+ * limit notices), and `lastRefresh` likewise, to skip reading them again.
+ * The last refresh is read only for a license whose refresh is watched.
  */
 export const getLicenseNotices = async ({
   now = new Date(),
   limitRows,
+  lastRefresh,
 }: {
   now?: Date
   limitRows?: DeploymentLimitRow[]
+  lastRefresh?: () => Promise<LastRefresh | null>
 } = {}): Promise<LicenseNotice[]> => {
   if (!isEnterprise()) {
     return []
   }
-  const [license, rows, lastRefresh] = await Promise.all([
+  const [license, rows] = await Promise.all([
     getLicenseStatus(),
     limitRows ?? getDeploymentLimitRows(),
-    getLastLicenseRefresh(),
   ])
-  return selectLicenseNotices({ lastRefresh, license, limitRows: rows, now })
+  const refresh = isRefreshWatched(license)
+    ? await (lastRefresh ?? getLastLicenseRefresh)()
+    : null
+  return selectLicenseNotices({
+    lastRefresh: refresh,
+    license,
+    limitRows: rows,
+    now,
+  })
 }

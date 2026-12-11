@@ -1,6 +1,7 @@
 import { isEnterprise } from "@chatbotx.io/business"
 import {
   getDeploymentLimitRows,
+  getLastLicenseRefresh,
   getLicenseNotices,
   type LicenseNotice,
   licenseAdminService,
@@ -15,6 +16,9 @@ import { logger } from "@/lib/log"
  */
 const getLimitRows = cache(() => getDeploymentLimitRows())
 
+/** The last license refresh, read once per request for the same two callers. */
+const getLastRefresh = cache(() => getLastLicenseRefresh())
+
 /**
  * Deliberately NOT behind `assertEnterpriseFeatures`: this page is how an
  * expired or lapsed deployment gets back to a valid license.
@@ -26,6 +30,7 @@ export const getLicenseOverview = cache(async () => {
   }
   return await licenseAdminService.getOverview({
     limitRows: await getLimitRows(),
+    lastRefresh: getLastRefresh,
   })
 })
 
@@ -42,7 +47,10 @@ export const getLicenseNoticesForAdmin = cache(
       return []
     }
     try {
-      return await getLicenseNotices({ limitRows: await getLimitRows() })
+      return await getLicenseNotices({
+        limitRows: await getLimitRows(),
+        lastRefresh: getLastRefresh,
+      })
     } catch (err) {
       logger.warn({ err }, "license: could not load admin notices")
       return []

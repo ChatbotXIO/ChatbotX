@@ -1,4 +1,5 @@
 import { licenseRepository } from "@chatbotx.io/database/repositories/license"
+import { distributedLock } from "@chatbotx.io/redis"
 import { decodeProtectedHeader, errors, importSPKI, jwtVerify } from "jose"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
@@ -407,6 +408,46 @@ export const invalidateLicenseCache = (): void => {
 }
 
 export const getLicense = loadLicense
+
+const LICENSE_STORE_LOCK_KEY = "license:store"
+const LICENSE_STORE_LOCK_SECONDS = 30
+
+export type StoreLicenseTokenResult =
+  | { status: "stored" }
+  | { status: "not_newer"; current: LicenseStatus }
+
+/**
+ * Stores a verified `candidate` token only when it is newer than the token in
+ * use. The refresh cron and the admin paste / redeem paths each compare
+ * against a 60 s process cache, so the decision is made again here, under one
+ * lock, against a fresh read of the stored token: a slow writer can never
+ * overwrite a newer token with an older one. Throws when the stored token
+ * cannot be read, since nothing can then be compared.
+ */
+export const storeLicenseTokenIfNewer = (input: {
+  candidate: LicenseStatus & { expiresAt: string; licenseId: string }
+  token: string
+}): Promise<StoreLicenseTokenResult> =>
+  distributedLock.runExclusive({
+    key: LICENSE_STORE_LOCK_KEY,
+    timeoutInSeconds: LICENSE_STORE_LOCK_SECONDS,
+    fn: async (): Promise<StoreLicenseTokenResult> => {
+      const { status: current, cacheable } = await resolveLicense()
+      if (!cacheable) {
+        throw new Error("license: could not read the stored license token")
+      }
+      if (!isNewerLicense(input.candidate, current)) {
+        return { status: "not_newer", current }
+      }
+      await licenseRepository.upsert({
+        licenseId: input.candidate.licenseId,
+        token: input.token,
+        expiresAt: new Date(input.candidate.expiresAt),
+      })
+      invalidateLicenseCache()
+      return { status: "stored" }
+    },
+  })
 
 export const getLicenseStatus = loadLicense
 

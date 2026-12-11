@@ -1,4 +1,3 @@
-import { licenseRepository } from "@chatbotx.io/database/repositories/license"
 import { z } from "zod"
 import { isCloud, isEnterprise, keys } from "../../keys"
 import { logger } from "../../logger"
@@ -8,9 +7,9 @@ import { LICENSE_PUBLIC_KEYS } from "./public-keys"
 import type { LicenseState } from "./service"
 import {
   getLicenseStatus,
-  invalidateLicenseCache,
   isNewerLicense,
   resolveAllowedTiers,
+  storeLicenseTokenIfNewer,
   verifyLicenseToken,
 } from "./service"
 
@@ -234,12 +233,21 @@ const performRefresh = async (): Promise<LicenseRefreshOutcome> => {
     return rejectToken()
   }
 
-  await licenseRepository.upsert({
-    licenseId: current.licenseId,
+  const stored = await storeLicenseTokenIfNewer({
+    candidate: {
+      ...next,
+      licenseId: current.licenseId,
+      expiresAt: next.expiresAt,
+    },
     token: parsed.data.token,
-    expiresAt: new Date(next.expiresAt),
   })
-  invalidateLicenseCache()
+  if (stored.status === "not_newer") {
+    // Another writer stored a newer token since the cached read above.
+    return {
+      status: "unchanged",
+      expiresAt: stored.current.expiresAt ?? next.expiresAt,
+    }
+  }
   logger.info(
     {
       licenseId: current.licenseId,

@@ -6,6 +6,7 @@ import { deploymentQuotaService } from "./deployment-quota.service"
 import {
   type LicenseLimitKey,
   type LicenseQuotaMetric,
+  REPORTED_PERIOD_MONTHS,
   resolveLicenseLimitsByMetric,
 } from "./schema"
 import { getLicense, isLicenseEntitled } from "./service"
@@ -55,7 +56,6 @@ export interface DeploymentUsageSnapshot {
 }
 
 /** Months of reported usage sent with each refresh and in the usage file. */
-const REPORTED_PERIOD_MONTHS = 13
 
 const listReportedPeriods = async (
   licenseId: string | null,
