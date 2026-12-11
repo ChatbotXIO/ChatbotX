@@ -21,6 +21,25 @@ export const hasEnterpriseFeatures = async (): Promise<boolean> => {
   return isLicenseEntitled(license.state)
 }
 
+/**
+ * {@link hasEnterpriseFeatures} and every {@link hasLicenseFeature} from one
+ * license read, for a caller that needs several flags at once.
+ */
+export const getLicenseEntitlements = async (): Promise<{
+  enterprise: boolean
+  has: (feature: LicenseFeature) => boolean
+}> => {
+  if (!(isCloud() || isEnterprise())) {
+    return { enterprise: false, has: () => false }
+  }
+  const license = await getLicenseStatus()
+  const entitled = isLicenseEntitled(license.state)
+  return {
+    enterprise: entitled,
+    has: (feature) => entitled && license.features.includes(feature),
+  }
+}
+
 export const enterpriseFeatureRequiredException = () =>
   new ChatbotXException(
     "This feature requires an enterprise license",

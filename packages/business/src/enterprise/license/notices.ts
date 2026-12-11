@@ -11,14 +11,13 @@ import {
   LICENSE_GRACE_PERIOD_DAYS,
   type LicenseStatus,
 } from "./service"
-
-const DAY_MS = 24 * 60 * 60 * 1000
+import { MS_PER_DAY } from "./time"
 
 /** Days before `licenseEndsAt` at which `expiring` fires, narrowest first. */
 const LICENSE_EXPIRING_THRESHOLDS_DAYS = [7, 14, 30] as const
 
 /** An online license whose refresh has failed this long gets `refreshFailing`. */
-const LICENSE_REFRESH_FAILING_AFTER_MS = DAY_MS
+const LICENSE_REFRESH_FAILING_AFTER_MS = MS_PER_DAY
 
 export type LicenseNoticeKind =
   | "expiring"
@@ -87,7 +86,7 @@ const expiringNotice = (
     return null
   }
   const daysLeft = Math.ceil(
-    (Date.parse(license.licenseEndsAt) - now.getTime()) / DAY_MS,
+    (Date.parse(license.licenseEndsAt) - now.getTime()) / MS_PER_DAY,
   )
   // The narrowest threshold still at or above the days left (10 days → 14).
   const threshold = LICENSE_EXPIRING_THRESHOLDS_DAYS.find(
@@ -98,7 +97,7 @@ const expiringNotice = (
   }
   // The token stops renewing at the contract end, so grace runs from there.
   const graceEndsAt = new Date(
-    Date.parse(license.licenseEndsAt) + LICENSE_GRACE_PERIOD_DAYS * DAY_MS,
+    Date.parse(license.licenseEndsAt) + LICENSE_GRACE_PERIOD_DAYS * MS_PER_DAY,
   ).toISOString()
   return {
     kind: "expiring",

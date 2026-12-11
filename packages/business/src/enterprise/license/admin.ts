@@ -83,10 +83,15 @@ const vendorEndpoint = (refreshUrl: string, action: string): string =>
  * enforce the super-admin check.
  */
 class LicenseAdminService {
-  async getOverview(): Promise<LicenseOverview> {
+  /** Pass `limitRows` when the caller already computed them for this request. */
+  async getOverview({
+    limitRows,
+  }: {
+    limitRows?: DeploymentLimitRow[]
+  } = {}): Promise<LicenseOverview> {
     const [license, limits, lastRefresh, installationId] = await Promise.all([
       getLicenseStatus(),
-      getDeploymentLimitRows(),
+      limitRows ?? getDeploymentLimitRows(),
       getLastLicenseRefresh().catch((err) => {
         logger.error({ err }, "license: could not read the last refresh")
         return null

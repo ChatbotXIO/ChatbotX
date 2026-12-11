@@ -57,6 +57,7 @@ vi.mock("../src/enterprise/license/notices", () => ({ getLicenseNotices }))
 
 const { licenseNoticeText, notifyLicenseNotices, sendLicenseNoticeEmails } =
   await import("../src/enterprise/license/notice-mail")
+const { logger } = await import("../src/logger")
 
 const grace: LicenseNotice = {
   kind: "grace",
@@ -202,6 +203,35 @@ describe("sendLicenseNoticeEmails — partial failures", () => {
     await sendLicenseNoticeEmails([grace], ["grace"])
 
     expect(mocks.sendSystemNotice).not.toHaveBeenCalled()
+  })
+})
+
+describe("sendLicenseNoticeEmails — limit notice log", () => {
+  test("logs a limit notice once per dedupe key, even without SMTP", async () => {
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined)
+    mocks.isEnvSmtpConfigured.mockReturnValue(false)
+
+    await sendLicenseNoticeEmails([blocked, grace], ["limitBlocked", "grace"])
+    await sendLicenseNoticeEmails([blocked, grace], ["limitBlocked", "grace"])
+
+    const limitLogs = warn.mock.calls.filter(
+      ([, message]) =>
+        message ===
+        "license: deployment pool usage crossed a license threshold; buy more capacity or contact sales",
+    )
+    expect(limitLogs).toHaveLength(1)
+    expect(limitLogs[0]?.[0]).toMatchObject({
+      metric: "workspaces",
+      dedupeKey: blocked.dedupeKey,
+    })
+    expect(mocks.store.has(`license-warn:${blocked.dedupeKey}`)).toBe(true)
+    warn.mockRestore()
+  })
+
+  test("a limit notice not asked for is neither logged nor sent", async () => {
+    await sendLicenseNoticeEmails([blocked], ["grace"])
+
+    expect(mocks.store.size).toBe(0)
   })
 })
 

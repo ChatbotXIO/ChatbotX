@@ -58,12 +58,20 @@ const licenseLimitPolicySchema = z
 const isKnownLimitKey = (value: string): boolean =>
   (LICENSE_LIMIT_KEYS as readonly string[]).includes(value)
 
-/** Unknown limit keys (from a newer vendor) are dropped, not fatal. */
+/**
+ * Unknown limit keys (from a newer vendor) and invalid policies are dropped
+ * one entry at a time, never fatal: a dropped policy falls back to its
+ * default, and the rest of the license still verifies.
+ */
 export const licenseLimitPoliciesSchema = z.preprocess(
   (value) =>
     value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(
-          Object.entries(value).filter(([key]) => isKnownLimitKey(key)),
+          Object.entries(value).filter(
+            ([key, policy]) =>
+              isKnownLimitKey(key) &&
+              licenseLimitPolicySchema.safeParse(policy).success,
+          ),
         )
       : value,
   z.partialRecord(licenseLimitKeySchema, licenseLimitPolicySchema),
@@ -82,10 +90,12 @@ export const licensePayloadSchema = z.object({
   features: tolerantFeatures,
   limits: licenseLimitsSchema,
   licenseId: z.string().min(1),
-  limitPolicies: licenseLimitPoliciesSchema.optional(),
+  /** A malformed policy map is ignored (defaults apply), not fatal. */
+  limitPolicies: licenseLimitPoliciesSchema.optional().catch(undefined),
   /** Contract end (ISO date); `exp` is only the token lifetime. */
   licenseEndsAt: z.iso.datetime().nullable().optional(),
-  delivery: licenseDeliverySchema.optional(),
+  /** An unknown delivery mode (newer vendor) reads as absent, not fatal. */
+  delivery: licenseDeliverySchema.optional().catch(undefined),
 })
 
 export type LicenseFeature = z.infer<typeof licenseFeatureSchema>
@@ -136,7 +146,7 @@ interface ResolvedLicenseLimit {
 }
 
 /** `null` = unlimited (absent key, `null`, or no license). */
-export const resolveLicenseLimit = (
+const resolveLicenseLimit = (
   license: {
     limits: Partial<Record<LicenseLimitKey, number | null | undefined>> | null
     limitPolicies?: LicenseLimitPolicies | null

@@ -12,10 +12,10 @@ import {
   type LicensePayload,
   licensePayloadSchema,
 } from "./schema"
+import { MS_PER_DAY } from "./time"
 
 const LICENSE_ALGORITHM = "EdDSA"
 const LICENSE_TOKEN_TYPE = "JWT"
-const DAY_IN_MS = 24 * 60 * 60 * 1000
 
 /**
  * Days an expired license keeps its entitlements before the deployment falls
@@ -24,7 +24,7 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000
  * be an unbounded free-enterprise switch.
  */
 export const LICENSE_GRACE_PERIOD_DAYS = 14
-const LICENSE_GRACE_PERIOD_MS = LICENSE_GRACE_PERIOD_DAYS * DAY_IN_MS
+const LICENSE_GRACE_PERIOD_MS = LICENSE_GRACE_PERIOD_DAYS * MS_PER_DAY
 
 export type LicenseState = "valid" | "grace" | "expired" | "invalid" | "missing"
 
@@ -82,7 +82,7 @@ const toIsoDate = (seconds: number): string =>
   new Date(seconds * 1000).toISOString()
 
 const calculateDaysRemaining = (expiresAt: number, currentDate: Date): number =>
-  Math.ceil((expiresAt * 1000 - currentDate.getTime()) / DAY_IN_MS)
+  Math.ceil((expiresAt * 1000 - currentDate.getTime()) / MS_PER_DAY)
 
 const errorMessage = (error: unknown): string => {
   if (typeof error === "string") {

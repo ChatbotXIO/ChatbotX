@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   upsert: vi.fn(async () => undefined),
@@ -226,5 +226,95 @@ describe("licenseAdminService.getOverview", () => {
       expect.objectContaining({ err: expect.any(Error) }),
       "license: could not read the last refresh",
     )
+  })
+})
+
+describe("licenseAdminService.getOverview limit rows", () => {
+  test("reuses limit rows the caller already computed", async () => {
+    const limitRows = [{ metric: "workspaces" }] as never
+
+    const overview = await licenseAdminService.getOverview({ limitRows })
+
+    expect(overview.limits).toBe(limitRows)
+  })
+})
+
+describe("licenseAdminService.redeemCode", () => {
+  const vendorAnswers = (body: unknown, status = 200) => {
+    const fetchMock = vi.fn(async () => Response.json(body, { status }))
+    vi.stubGlobal("fetch", fetchMock)
+    return fetchMock
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  test("sends the trimmed code with the license key and stores the new token", async () => {
+    const fetchMock = vendorAnswers({ token: " new-token " })
+    mocks.current = valid()
+    mocks.verify
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-01-01T00:00:00Z" }))
+      .mockResolvedValueOnce(valid({ issuedAt: "2026-02-01T00:00:00Z" }))
+
+    await expect(licenseAdminService.redeemCode("  CODE-1 ")).resolves.toEqual({
+      status: "redeemed",
+    })
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ]
+    expect(url).toBe("https://licenses.test/api/licenses/redeem")
+    expect(JSON.parse(init.body as string)).toEqual({
+      token: "env-token",
+      code: "CODE-1",
+    })
+    expect(mocks.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ token: "new-token" }),
+    )
+  })
+
+  test("a returned token that is already in use still counts as redeemed", async () => {
+    vendorAnswers({ token: "same-token" })
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ issuedAt: "2025-12-01T00:00:00Z" }))
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "redeemed",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("a returned token of another license is refused", async () => {
+    vendorAnswers({ token: "foreign" })
+    mocks.verify
+      .mockResolvedValueOnce(valid())
+      .mockResolvedValueOnce(valid({ licenseId: "other" }))
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "failed",
+      reason: "rejected_token",
+    })
+    expect(mocks.upsert).not.toHaveBeenCalled()
+  })
+
+  test("an answer without a token is redeemed with nothing to store", async () => {
+    vendorAnswers({ token: null })
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "redeemed",
+    })
+    expect(mocks.verify).not.toHaveBeenCalled()
+  })
+
+  test("a vendor refusal passes through", async () => {
+    vendorAnswers({ error: "code_already_used" }, 409)
+
+    await expect(licenseAdminService.redeemCode("CODE")).resolves.toEqual({
+      status: "failed",
+      reason: "vendor_error",
+      detail: "code_already_used",
+    })
   })
 })

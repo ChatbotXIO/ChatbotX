@@ -92,6 +92,9 @@ export const sendLicenseNoticeEmails = async (
   if (due.length === 0) {
     return
   }
+  // Logged whether or not mail goes out: without SMTP the log is the only
+  // trace an operator gets.
+  await logLimitNotices(due)
   try {
     const transport = await resolvePlatformSmtpTransport()
     if (!(transport || isEnvSmtpConfigured())) {
@@ -177,6 +180,39 @@ export const sendLicenseNoticeEmails = async (
     }
   } catch (err) {
     logger.error({ err }, "license: notice emails failed")
+  }
+}
+
+/**
+ * Logs each limit notice once per `dedupeKey` (its metric, threshold and
+ * period; SET NX). Best effort: never throws.
+ */
+const logLimitNotices = async (notices: LicenseNotice[]): Promise<void> => {
+  const limitNotices = notices.filter(
+    (notice) => notice.kind === "limitWarn" || notice.kind === "limitBlocked",
+  )
+  if (limitNotices.length === 0) {
+    return
+  }
+  try {
+    const client = await cacheConnections.useExisting()
+    for (const notice of limitNotices) {
+      const first = await client.set(
+        `license-warn:${notice.dedupeKey}`,
+        "1",
+        "EX",
+        NOTICE_DEDUPE_TTL_SECONDS,
+        "NX",
+      )
+      if (first === "OK") {
+        logger.warn(
+          notice,
+          "license: deployment pool usage crossed a license threshold; buy more capacity or contact sales",
+        )
+      }
+    }
+  } catch (err) {
+    logger.error({ err }, "license: could not log limit notices")
   }
 }
 

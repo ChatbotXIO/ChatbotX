@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   licenseLimitPoliciesSchema,
   licensePayloadSchema,
-  resolveLicenseLimit,
+  resolveLicenseLimitsByMetric,
 } from "../src/enterprise/license/schema"
 
 const base = {
@@ -41,10 +41,15 @@ describe("license schema", () => {
     { warnAtPercent: 80, hardAtPercent: 201 },
     { warnAtPercent: 101, hardAtPercent: 110 },
     { warnAtPercent: Number.NaN, hardAtPercent: 110 },
-  ])("rejects malformed policy %o", (policy) => {
-    expect(
-      licenseLimitPoliciesSchema.safeParse({ maxSeats: policy }).success,
-    ).toBe(false)
+  ])("drops malformed policy %o, keeping the valid ones", (policy) => {
+    const parsed = licenseLimitPoliciesSchema.safeParse({
+      maxSeats: policy,
+      maxChannels: { warnAtPercent: 100, hardAtPercent: 100 },
+    })
+    expect(parsed.success).toBe(true)
+    expect(parsed.data).toEqual({
+      maxChannels: { warnAtPercent: 100, hardAtPercent: 100 },
+    })
   })
 
   it("resolves limits with ceil rounding and treats missing as unlimited", () => {
@@ -52,18 +57,24 @@ describe("license schema", () => {
       limits: { maxWorkspaces: 3, maxMonthlyActiveContacts: 15 },
       limitPolicies: null,
     }
-    expect(resolveLicenseLimit(license, "maxWorkspaces")).toEqual({
+    const resolve = (
+      source: Parameters<typeof resolveLicenseLimitsByMetric>[0],
+      key: string,
+    ) =>
+      resolveLicenseLimitsByMetric(source).find((entry) => entry.key === key)
+        ?.resolved
+    expect(resolve(license, "maxWorkspaces")).toEqual({
       limit: 3,
       hardCeiling: 3,
       warnAt: 3,
     })
-    expect(resolveLicenseLimit(license, "maxMonthlyActiveContacts")).toEqual({
+    expect(resolve(license, "maxMonthlyActiveContacts")).toEqual({
       limit: 15,
       hardCeiling: 17,
       warnAt: 12,
     })
-    expect(resolveLicenseLimit(license, "maxSeats")).toBeNull()
-    expect(resolveLicenseLimit({ limits: null }, "maxSeats")).toBeNull()
+    expect(resolve(license, "maxSeats")).toBeNull()
+    expect(resolve({ limits: null }, "maxSeats")).toBeNull()
   })
 
   it("drops unknown features instead of failing the license", () => {
@@ -89,11 +100,32 @@ describe("license schema", () => {
     })
   })
 
-  it("still rejects a malformed policy for a known key", () => {
+  it("drops a malformed policy for a known key; its default applies", () => {
     const parsed = licensePayloadSchema.safeParse({
       ...base,
-      limitPolicies: { maxSeats: { warnAtPercent: 80, hardAtPercent: 99 } },
+      limitPolicies: {
+        maxSeats: { warnAtPercent: 80, hardAtPercent: 99 },
+        maxChannels: { warnAtPercent: 90, hardAtPercent: 100 },
+      },
     })
-    expect(parsed.success).toBe(false)
+    expect(parsed.success).toBe(true)
+    expect(parsed.data?.limitPolicies).toEqual({
+      maxChannels: { warnAtPercent: 90, hardAtPercent: 100 },
+    })
+  })
+
+  it("reads an unknown delivery mode as absent instead of failing", () => {
+    const parsed = licensePayloadSchema.safeParse({
+      ...base,
+      delivery: "satellite",
+    })
+    expect(parsed.success).toBe(true)
+    expect(parsed.data?.delivery).toBeUndefined()
+  })
+
+  it("keeps the tier strict", () => {
+    expect(
+      licensePayloadSchema.safeParse({ ...base, tier: "platinum" }).success,
+    ).toBe(false)
   })
 })
