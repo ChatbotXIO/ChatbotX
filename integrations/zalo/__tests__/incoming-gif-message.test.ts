@@ -1,6 +1,7 @@
 import { HttpResponse, http, server } from "@chatbotx.io/vitest-config/msw"
 import { describe, expect, test, vi } from "vitest"
 import { receiveMessage } from "../src/handlers/message/incoming-message"
+import { logger } from "../src/lib/logger"
 
 // Channel-scoped storage key the received media must land under.
 const CHANNEL_MEDIA_KEY = /^public\/zalo\/ws-1\/int-1\/2026\/10\/06\//
@@ -77,6 +78,25 @@ describe("zalo incoming GIF messages", () => {
     )
 
     await expect(receive(USER_SEND_GIF_EVENT)).resolves.toBeNull()
+  })
+
+  test("logs an attachment that could not be downloaded", async () => {
+    server.use(
+      http.get(GIF_URL, () => HttpResponse.text("gone", { status: 404 })),
+    )
+    const warn = vi.spyOn(logger, "warn")
+
+    await receive(USER_SEND_GIF_EVENT)
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: expect.anything(),
+        msgId: "0309b0c58bb4ecedb5a2",
+        attachmentType: "gif",
+      }),
+      "Zalo attachment could not be downloaded; leaving it out",
+    )
+    warn.mockRestore()
   })
 })
 
