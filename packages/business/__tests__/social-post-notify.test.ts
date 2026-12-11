@@ -10,6 +10,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   NotificationJobAction: {
     notifyPostFailed: "notifyPostFailed",
     notifyPostNeedsReview: "notifyPostNeedsReview",
+    notifyPostReturnedToDraft: "notifyPostReturnedToDraft",
   },
   getPostNotificationJobId: (action: string, targetId: string, n: number) =>
     `social-post-${action}-${targetId}-${n}`,
@@ -120,6 +121,27 @@ describe("announceSettledTarget", () => {
     await announceSettledTarget(target, { error, kind: "needsReview" })
 
     expect(mocks.add.mock.calls[0]?.[0]).toBe("notifyPostNeedsReview")
+  })
+
+  test("each send-back to draft pushes its own job, though its attempt number repeats", async () => {
+    const sendBack = { error, kind: "returnedToDraft" } as const
+    await announceSettledTarget(
+      { ...target, claimFence: new Date(1000) },
+      sendBack,
+    )
+    await announceSettledTarget(
+      { ...target, claimFence: new Date(2000) },
+      sendBack,
+    )
+
+    expect(mocks.add.mock.calls.map((call) => call[0])).toEqual([
+      "notifyPostReturnedToDraft",
+      "notifyPostReturnedToDraft",
+    ])
+    expect(mocks.add.mock.calls.map((call) => call[2])).toEqual([
+      { jobId: "social-post-notifyPostReturnedToDraft-t-1-1000" },
+      { jobId: "social-post-notifyPostReturnedToDraft-t-1-2000" },
+    ])
   })
 
   test("a failing event and a failing enqueue never throw", async () => {

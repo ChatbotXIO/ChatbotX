@@ -14819,7 +14819,7 @@
     "removedFromChannel": "ネットワークから削除済み",
     "removalPermissionMissing": "投稿の削除を許可するには、このアカウントを再接続してください。",
     "removalQueueFailed": "削除をキューに追加できませんでした。もう一度お試しください。",
-    "postMessageQuotaExceeded": "このアカウントには投稿に必要なメッセージ数が残っていないため（1ページにつき50件必要）、この投稿は公開されませんでした。プランをアップグレードするか、次の請求期間までお待ちいただき、再度お試しください。",
+    "postMessageQuotaExceeded": "このアカウントには投稿に必要なメッセージ数が残っていないため（1ページにつき50件必要）、この投稿は公開されませんでした。プランをアップグレードするか、次の請求期間までお待ちいただき、もう一度公開してください。",
     "tiktokLoading": "TikTokアカウントの設定を読み込み中…",
     "tiktokUnavailable": "TikTokアカウントの設定を読み込めませんでした。もう一度お試しください。",
     "tiktokCreator": "TikTokアカウント {nickname} に投稿",

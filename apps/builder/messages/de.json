@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Aus dem Netzwerk entfernt",
     "removalPermissionMissing": "Verbinde dieses Konto erneut, um das Löschen von Beiträgen zu erlauben.",
     "removalQueueFailed": "Das Entfernen konnte nicht eingereiht werden. Versuche es erneut.",
-    "postMessageQuotaExceeded": "Dieses Konto hat nicht mehr genug Nachrichten zum Veröffentlichen (jede Seite benötigt 50), daher wurde dieser Beitrag nicht veröffentlicht. Führe ein Upgrade des Tarifs durch oder warte auf den nächsten Abrechnungszeitraum und versuche es dann erneut.",
+    "postMessageQuotaExceeded": "Dieses Konto hat nicht mehr genug Nachrichten zum Veröffentlichen (jede Seite benötigt 50), daher wurde dieser Beitrag nicht veröffentlicht. Führe ein Upgrade des Tarifs durch oder warte auf den nächsten Abrechnungszeitraum und veröffentliche ihn dann erneut.",
     "tiktokLoading": "TikTok-Kontoeinstellungen werden geladen…",
     "tiktokUnavailable": "Die TikTok-Kontoeinstellungen konnten nicht geladen werden. Versuche es erneut.",
     "tiktokCreator": "Veröffentlichung auf dem TikTok-Konto {nickname}",

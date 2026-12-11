@@ -24,7 +24,8 @@ function startNotificationWorker() {
         }
         if (
           job.data.type === "notifyPostFailed" ||
-          job.data.type === "notifyPostNeedsReview"
+          job.data.type === "notifyPostNeedsReview" ||
+          job.data.type === "notifyPostReturnedToDraft"
         ) {
           await notifyPostTarget(job.data)
           return

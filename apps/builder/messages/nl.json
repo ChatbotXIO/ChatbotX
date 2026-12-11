@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Van het netwerk verwijderd",
     "removalPermissionMissing": "Verbind dit account opnieuw om het verwijderen van berichten toe te staan.",
     "removalQueueFailed": "De verwijdering kon niet in de wachtrij worden gezet. Probeer het opnieuw.",
-    "postMessageQuotaExceeded": "Dit account heeft niet genoeg berichten meer om te publiceren (elke pagina heeft er 50 nodig), dus dit bericht is niet gepubliceerd. Upgrade het abonnement of wacht op de volgende factureringsperiode en probeer het opnieuw.",
+    "postMessageQuotaExceeded": "Dit account heeft niet genoeg berichten meer om te publiceren (elke pagina heeft er 50 nodig), dus dit bericht is niet gepubliceerd. Upgrade het abonnement of wacht op de volgende factureringsperiode en publiceer het daarna opnieuw.",
     "tiktokLoading": "TikTok-accountinstellingen laden…",
     "tiktokUnavailable": "De TikTok-accountinstellingen konden niet worden geladen. Probeer het opnieuw.",
     "tiktokCreator": "Posten op TikTok-account {nickname}",

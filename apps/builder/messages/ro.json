@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Eliminat din rețea",
     "removalPermissionMissing": "Reconectează acest cont pentru a permite ștergerea postărilor.",
     "removalQueueFailed": "Ștergerea nu a putut fi pusă în coadă. Încearcă din nou.",
-    "postMessageQuotaExceeded": "Acestui cont nu i-au mai rămas suficiente mesaje pentru publicare (fiecare pagină necesită 50), așa că această postare nu a fost publicată. Fă upgrade la plan sau așteaptă următoarea perioadă de facturare, apoi încearcă din nou.",
+    "postMessageQuotaExceeded": "Acestui cont nu i-au mai rămas suficiente mesaje pentru publicare (fiecare pagină necesită 50), așa că această postare nu a fost publicată. Fă upgrade la plan sau așteaptă următoarea perioadă de facturare, apoi public-o din nou.",
     "tiktokLoading": "Se încarcă setările contului TikTok…",
     "tiktokUnavailable": "Setările contului TikTok nu au putut fi încărcate. Încearcă din nou.",
     "tiktokCreator": "Se postează pe contul TikTok {nickname}",

@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Đã gỡ khỏi mạng",
     "removalPermissionMissing": "Hãy kết nối lại tài khoản này để cho phép xóa bài đăng.",
     "removalQueueFailed": "Không thể đưa yêu cầu gỡ bài vào hàng đợi. Hãy thử lại.",
-    "postMessageQuotaExceeded": "Tài khoản không còn đủ tin nhắn để đăng (mỗi trang cần 50 tin) nên bài này chưa được đăng. Hãy nâng cấp gói hoặc chờ kỳ thanh toán tiếp theo rồi thử lại.",
+    "postMessageQuotaExceeded": "Tài khoản không còn đủ tin nhắn để đăng (mỗi trang cần 50 tin) nên bài này chưa được đăng. Hãy nâng cấp gói hoặc chờ kỳ thanh toán tiếp theo rồi đăng lại.",
     "tiktokLoading": "Đang tải cài đặt tài khoản TikTok…",
     "tiktokUnavailable": "Không thể tải cài đặt tài khoản TikTok. Hãy thử lại.",
     "tiktokCreator": "Đăng lên tài khoản TikTok {nickname}",

@@ -146,3 +146,17 @@ export const decodeAwaitingApprovalCursor = (
     return null
   }
 }
+
+/**
+ * A destination not published for lack of messages and sent back to draft:
+ * pending, with no time, still saying why. Giving it a time (a schedule, a
+ * planned time, Publish now, Retry) clears the reason.
+ */
+export const isSentBackToDraft = (target: {
+  errorCode?: string | null
+  scheduledAt: Date | string | null
+  status: SocialPostTargetStatus
+}): boolean =>
+  target.status === "pending" &&
+  !target.scheduledAt &&
+  Boolean(target.errorCode)

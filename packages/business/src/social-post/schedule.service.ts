@@ -367,7 +367,12 @@ const applyEntries = async (
   })
 }
 
-/** After an operation the post is `scheduled` when a target waits for a time, else `draft`. */
+/**
+ * After an operation the post is `scheduled` when a target waits for a time,
+ * else `draft`. A post with a destination that already moved on (published,
+ * failed: a sent-back destination scheduled again or unscheduled) is
+ * recomputed from all its targets instead, so it never becomes a draft.
+ */
 const settlePostStatus = async (
   tx: DatabaseClient,
   input: { postId: string; status: SocialPostStatus; workspaceId: string },
@@ -381,9 +386,11 @@ const settlePostStatus = async (
     { socialPostId: postId, workspaceId },
     tx,
   )
-  const waiting = targets.some(
-    (t) => t.status === "pending" && t.nextAttemptAt !== null,
-  )
+  if (targets.some((t) => t.status !== "pending")) {
+    await recomputePostInTx(tx, postId, workspaceId)
+    return
+  }
+  const waiting = targets.some((t) => t.nextAttemptAt !== null)
   await socialPostSchedulingRepository.setPostScheduleStatus(
     { id: postId, status: waiting ? "scheduled" : "draft", workspaceId },
     tx,

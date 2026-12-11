@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Removido da rede",
     "removalPermissionMissing": "Volte a ligar esta conta para permitir a eliminação de publicações.",
     "removalQueueFailed": "Não foi possível colocar a remoção na fila. Tente novamente.",
-    "postMessageQuotaExceeded": "Esta conta não tem mensagens suficientes restantes para publicar (cada página precisa de 50), por isso esta publicação não foi publicada. Atualize o plano ou aguarde o próximo período de faturação e tente novamente.",
+    "postMessageQuotaExceeded": "Esta conta não tem mensagens suficientes restantes para publicar (cada página precisa de 50), por isso esta publicação não foi publicada. Atualize o plano ou aguarde o próximo período de faturação e publique novamente.",
     "tiktokLoading": "A carregar as definições da conta do TikTok…",
     "tiktokUnavailable": "Não foi possível carregar as definições da conta do TikTok. Tente novamente.",
     "tiktokCreator": "A publicar na conta do TikTok {nickname}",

@@ -35,9 +35,10 @@ import type {
 } from "./publishing-types"
 
 /** What one attempt decided for a part: a target outcome without the head-only kind. */
+/** A part never goes back to draft: its destination's first post is already out. */
 export type SocialPartOutcome = Exclude<
   SocialTargetOutcome,
-  { kind: "headPublished" }
+  { kind: "headPublished" } | { kind: "returnedToDraft" }
 >
 
 export type SocialPartInsert = {

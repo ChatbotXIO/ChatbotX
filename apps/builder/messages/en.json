@@ -14836,7 +14836,7 @@
     "removedFromChannel": "Removed from the network",
     "removalPermissionMissing": "Reconnect this account to allow deleting posts.",
     "removalQueueFailed": "The removal could not be queued. Try again.",
-    "postMessageQuotaExceeded": "This account does not have enough messages left to publish (each page needs 50), so this post was not published. Upgrade the plan or wait for the next billing period, then retry.",
+    "postMessageQuotaExceeded": "This account does not have enough messages left to publish (each page needs 50), so this post was not published. Upgrade the plan or wait for the next billing period, then publish it again.",
     "tiktokLoading": "Loading TikTok account settings…",
     "tiktokUnavailable": "TikTok account settings could not be loaded. Try again.",
     "tiktokCreator": "Posting to TikTok account {nickname}",

@@ -282,6 +282,11 @@ export const socialPostSchedulingRepository = {
     const rows = await tx
       .update(socialPostTargetModel)
       .set({
+        // A destination sent back to draft that gets a time again loses its
+        // reason (taking a time away keeps it).
+        ...(input.values.scheduledAt
+          ? { errorCategory: null, errorCode: null, errorMessage: null }
+          : {}),
         nextAttemptAt: input.values.scheduledAt,
         queueSlotAt: input.values.queueSlotAt,
         scheduleMode: input.values.scheduleMode,
@@ -323,6 +328,11 @@ export const socialPostSchedulingRepository = {
     const rows = await tx
       .update(socialPostTargetModel)
       .set({
+        // A destination sent back to draft that the person plans a time for
+        // was dealt with: its reason goes (forgetting a time keeps it).
+        ...(input.plannedAt
+          ? { errorCategory: null, errorCode: null, errorMessage: null }
+          : {}),
         queueSlotAt: null,
         scheduleMode: "custom",
         scheduledAt: input.plannedAt,
@@ -403,26 +413,6 @@ export const socialPostSchedulingRepository = {
       )
       .returning({ id: socialPostTargetModel.id })
     return rows.length
-  },
-
-  /** Pending targets that wait for a future time nobody tried yet: they keep a post `scheduled`. */
-  async countWaiting(
-    input: { now: Date; socialPostId: string; workspaceId: string },
-    tx: DatabaseClient,
-  ): Promise<number> {
-    const [row] = await tx
-      .select({ count: sql<number>`count(*)::int` })
-      .from(socialPostTargetModel)
-      .where(
-        and(
-          eq(socialPostTargetModel.socialPostId, input.socialPostId),
-          eq(socialPostTargetModel.workspaceId, input.workspaceId),
-          eq(socialPostTargetModel.status, "pending"),
-          eq(socialPostTargetModel.attemptCount, 0),
-          sql`${socialPostTargetModel.nextAttemptAt} > ${input.now.toISOString()}::timestamptz`,
-        ),
-      )
-    return row?.count ?? 0
   },
 
   /** Pending targets whose time passed by more than the late-publish window: given up, not published. */

@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Dihapus dari jaringan",
     "removalPermissionMissing": "Hubungkan ulang akun ini untuk mengizinkan penghapusan postingan.",
     "removalQueueFailed": "Penghapusan tidak dapat dimasukkan ke antrean. Coba lagi.",
-    "postMessageQuotaExceeded": "Akun ini tidak memiliki cukup pesan tersisa untuk memublikasikan (setiap halaman membutuhkan 50), sehingga postingan ini tidak dipublikasikan. Tingkatkan paket atau tunggu periode penagihan berikutnya, lalu coba lagi.",
+    "postMessageQuotaExceeded": "Akun ini tidak memiliki cukup pesan tersisa untuk memublikasikan (setiap halaman membutuhkan 50), sehingga postingan ini tidak dipublikasikan. Tingkatkan paket atau tunggu periode penagihan berikutnya, lalu publikasikan lagi.",
     "tiktokLoading": "Memuat pengaturan akun TikTok…",
     "tiktokUnavailable": "Pengaturan akun TikTok tidak dapat dimuat. Coba lagi.",
     "tiktokCreator": "Memposting ke akun TikTok {nickname}",

@@ -30,6 +30,7 @@ const TARGET_STATUS_OF_OUTCOME: Record<
   processing: "processing",
   published: "published",
   retry: "pending",
+  returnedToDraft: "pending",
 }
 
 /** The outcomes a person is pushed about, and the job that does it. */
@@ -38,6 +39,7 @@ const PUSH_ACTION_OF_OUTCOME: Partial<
 > = {
   failed: NotificationJobAction.notifyPostFailed,
   needsReview: NotificationJobAction.notifyPostNeedsReview,
+  returnedToDraft: NotificationJobAction.notifyPostReturnedToDraft,
 }
 
 /**
@@ -66,14 +68,29 @@ export const emitSocialPostChanged = async (
 
 type SettledTarget = {
   attemptCount: number
+  /** The lease of the claim that stored the result. */
+  claimFence?: Date
   id: string
   socialPostId: string
   workspaceId: string
 }
 
 /**
+ * What makes a push unique for its target: the attempt, so storing the same
+ * result again pushes once. A send-back to draft returns its attempt (the
+ * number repeats on the next one), so each is told apart by its claim.
+ */
+const pushOccurrenceOf = (
+  target: SettledTarget,
+  outcome: SocialTargetOutcome,
+): number =>
+  outcome.kind === "returnedToDraft" && target.claimFence
+    ? target.claimFence.getTime()
+    : target.attemptCount
+
+/**
  * After a target's result was stored: the realtime event for every outcome, and
- * a push for `failed` / `needsReview` (job id per target and attempt, so a
+ * a push for `failed` / `needsReview` / `returnedToDraft` (job id per target and attempt, so a
  * recovery that stores the same result again pushes once). Best effort.
  */
 export const announceSettledTarget = async (
@@ -103,7 +120,11 @@ export const announceSettledTarget = async (
         type: action,
       },
       {
-        jobId: getPostNotificationJobId(action, target.id, target.attemptCount),
+        jobId: getPostNotificationJobId(
+          action,
+          target.id,
+          pushOccurrenceOf(target, outcome),
+        ),
       },
     )
   } catch (err) {

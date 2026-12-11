@@ -14819,7 +14819,7 @@
     "removedFromChannel": "Borttaget från nätverket",
     "removalPermissionMissing": "Anslut kontot igen för att tillåta radering av inlägg.",
     "removalQueueFailed": "Borttagningen kunde inte köas. Försök igen.",
-    "postMessageQuotaExceeded": "Det här kontot har inte tillräckligt med meddelanden kvar för att publicera (varje sida behöver 50), så inlägget publicerades inte. Uppgradera planen eller vänta till nästa faktureringsperiod och försök sedan igen.",
+    "postMessageQuotaExceeded": "Det här kontot har inte tillräckligt med meddelanden kvar för att publicera (varje sida behöver 50), så inlägget publicerades inte. Uppgradera planen eller vänta till nästa faktureringsperiod och publicera det sedan igen.",
     "tiktokLoading": "Laddar inställningar för TikTok-kontot…",
     "tiktokUnavailable": "Det gick inte att ladda inställningarna för TikTok-kontot. Försök igen.",
     "tiktokCreator": "Publicerar på TikTok-kontot {nickname}",

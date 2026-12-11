@@ -68,7 +68,7 @@ import { DestinationPicker } from "./destination-picker"
 import type { ScheduleMode } from "./queue-control"
 import { initialRepeat, isRepeatValid } from "./repeat-control"
 import type { TargetDestination } from "./target-card"
-import { TargetStatusList } from "./target-status"
+import { hasTargetStates, TargetStatusList } from "./target-status"
 import { VideoCoverPicker } from "./video-cover-picker"
 
 const PREVIEW_DEBOUNCE_MS = 500
@@ -247,8 +247,7 @@ const ComposerForm = ({
     scheduleInstant.getTime() < Date.now() + MIN_SCHEDULE_LEAD_MS
   // Every destination has a time of its own, so no shared time is needed.
   const isTimedPerDestination = everyTargetTimed(buildContent(state))
-  const hasProgress =
-    socialPost?.targets.some((target) => target.status !== "pending") ?? false
+  const hasProgress = socialPost ? hasTargetStates(socialPost.targets) : false
   const locked = readOnly || isSaving || approval.isApproving
   const canSave =
     canSaveComposer(state) && linkIsValid && isRepeatValid(repeat) && !locked
@@ -468,6 +467,7 @@ const ComposerForm = ({
               <TargetStatusList
                 disabled={actionsDisabled}
                 post={socialPost}
+                retryLocked={baseline.isDirty || isSaving}
                 workspaceId={workspaceId}
               />
             ) : null}

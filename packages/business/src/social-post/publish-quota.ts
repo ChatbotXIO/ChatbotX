@@ -12,7 +12,7 @@ export const SOCIAL_POST_QUOTA_ERROR = {
   category: "quotaExceeded",
   code: MESSAGE_QUOTA_EXCEEDED,
   message:
-    "This account does not have the 50 messages a page needs to publish. Upgrade the plan or wait for the next billing period, then retry.",
+    "This account does not have the 50 messages a page needs to publish, so it was not published. Upgrade the plan or wait for the next billing period, then publish it again.",
 } as const
 
 /** What one charge attempt did: charged now, nothing owed (another caller won), or failed (claim given back). */

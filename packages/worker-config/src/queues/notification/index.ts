@@ -14,6 +14,7 @@ export const NotificationJobAction = {
   notifyNewOrder: "notifyNewOrder",
   notifyPostFailed: "notifyPostFailed",
   notifyPostNeedsReview: "notifyPostNeedsReview",
+  notifyPostReturnedToDraft: "notifyPostReturnedToDraft",
   notifyPostAwaitingApproval: "notifyPostAwaitingApproval",
   notifyPostApprovalReminder: "notifyPostApprovalReminder",
   notifyPublishConnection: "notifyPublishConnection",
@@ -90,9 +91,16 @@ export type NotificationJobNotifyPostNeedsReview = {
   data: NotificationPostTargetData
 }
 
+/** A destination was not published for lack of messages and is a draft again. Pushed to the members who turned on "Post failed". */
+export type NotificationJobNotifyPostReturnedToDraft = {
+  type: typeof NotificationJobAction.notifyPostReturnedToDraft
+  data: NotificationPostTargetData
+}
+
 export type NotificationJobPost =
   | NotificationJobNotifyPostFailed
   | NotificationJobNotifyPostNeedsReview
+  | NotificationJobNotifyPostReturnedToDraft
 
 /**
  * An AI series run finished writing a post that waits for a person
@@ -154,12 +162,15 @@ export type NotificationJobData =
 export const getNewOrderNotificationJobId = (orderId: string): string =>
   `new-order-${orderId}`
 
-/** One push per target and publish attempt, however many times the result is stored or recovered. */
+/**
+ * One push per target and occurrence (its publish attempt, or the claim of a
+ * send-back to draft), however many times the result is stored or recovered.
+ */
 export const getPostNotificationJobId = (
   action: NotificationJobPost["type"],
   targetId: string,
-  attempt: number,
-): string => `social-post-${action}-${targetId}-${attempt}`
+  occurrence: number,
+): string => `social-post-${action}-${targetId}-${occurrence}`
 
 /** One push of each approval kind per post: the post is prepared once, so the id never repeats. No `:` (BullMQ). */
 export const getPostApprovalNotificationJobId = (

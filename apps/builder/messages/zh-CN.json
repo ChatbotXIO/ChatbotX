@@ -14819,7 +14819,7 @@
     "removedFromChannel": "已从网络中删除",
     "removalPermissionMissing": "请重新连接此账号以允许删除帖子。",
     "removalQueueFailed": "无法将删除任务加入队列。请重试。",
-    "postMessageQuotaExceeded": "此账户剩余的消息数不足以发布（每个页面需要 50 条），因此该帖子未发布。请升级套餐或等待下一个计费周期后重试。",
+    "postMessageQuotaExceeded": "此账户剩余的消息数不足以发布（每个页面需要 50 条），因此该帖子未发布。请升级套餐或等待下一个计费周期后重新发布。",
     "tiktokLoading": "正在加载 TikTok 账号设置…",
     "tiktokUnavailable": "无法加载 TikTok 账号设置，请重试。",
     "tiktokCreator": "发布到 TikTok 账号 {nickname}",

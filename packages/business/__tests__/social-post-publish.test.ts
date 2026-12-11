@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
+/** A target as the post state reads it: no time, never tried. */
+const targetState = (status: string) => ({
+  attemptCount: 0,
+  nextAttemptAt: null,
+  status,
+})
+
 const quota = vi.hoisted(() => ({
   asked: undefined as number | undefined,
   room: true,
@@ -40,7 +47,7 @@ const mocks = vi.hoisted(() => ({
   linkChannelPost: vi.fn(),
   listPostMedia: vi.fn(),
   listTargetMedia: vi.fn(),
-  listTargetStatuses: vi.fn(),
+  listTargetStates: vi.fn(),
   listTargets: vi.fn(),
   listTopics: vi.fn(),
   lockPost: vi.fn(),
@@ -85,7 +92,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     findForPublish: mocks.findForPublish,
     findTargetStatus: mocks.findTargetStatus,
     linkChannelPost: mocks.linkChannelPost,
-    listTargetStatuses: mocks.listTargetStatuses,
+    listTargetStates: mocks.listTargetStates,
     lockPost: mocks.lockPost,
     markAttemptStarted: mocks.markAttemptStarted,
     releaseClaim: mocks.releaseClaim,
@@ -110,9 +117,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     resetForRetry: mocks.partReset,
     startFirst: mocks.partStartFirst,
   },
-  socialPostSchedulingRepository: {
-    countWaiting: async () => 0,
-  },
+  socialPostSchedulingRepository: {},
   socialPostRepository: {
     findDestinations: mocks.findDestinations,
     findForWorkspace: mocks.findForWorkspace,
@@ -274,19 +279,65 @@ const publisher = () => ({
 const outcomeOf = (call = 0) => mocks.settle.mock.calls[call]?.[0].outcome
 
 describe("post status from targets", () => {
+  const TIMELESS = { hasTimedPending: false, hasWaitingSchedule: false }
+  const TIMED = { hasTimedPending: true, hasWaitingSchedule: false }
+  const WAITING = { hasTimedPending: true, hasWaitingSchedule: true }
+
   test.each([
-    [["published", "published"], "draft", "published", true],
-    [["published", "failed"], "publishing", "partiallyPublished", true],
-    [["failed", "failed"], "publishing", "failed", true],
-    [["cancelled", "cancelled"], "publishing", "cancelled", true],
-    [["published", "publishing"], "publishing", "publishing", false],
-    [["published", "needsReview"], "publishing", "publishing", false],
-    [["pending", "pending"], "draft", "draft", false],
-    [["published", "pending"], "publishing", "publishing", false],
-    [["pending", "pending"], "publishing", "publishing", false],
-    [["published", "published"], "publishing", "published", true],
-  ] as const)("%j (was %s) is %s", (statuses, current, status, completed) => {
-    expect(computePostStatus(statuses, current)).toEqual({
+    [["published", "published"], "draft", TIMELESS, "published", true],
+    [
+      ["published", "failed"],
+      "publishing",
+      TIMELESS,
+      "partiallyPublished",
+      true,
+    ],
+    [["failed", "failed"], "publishing", TIMELESS, "failed", true],
+    [["cancelled", "cancelled"], "publishing", TIMELESS, "cancelled", true],
+    [["published", "publishing"], "publishing", TIMELESS, "publishing", false],
+    [["published", "needsReview"], "publishing", TIMELESS, "publishing", false],
+    [["publishing", "pending"], "publishing", TIMELESS, "publishing", false],
+    [["pending", "pending"], "draft", TIMELESS, "draft", false],
+    [["published", "pending"], "publishing", TIMED, "publishing", false],
+    [["pending", "pending"], "publishing", TIMED, "publishing", false],
+    // Part of the post went out; another destination waits for its own time.
+    [["published", "pending"], "publishing", WAITING, "scheduled", false],
+    // A scheduled post keeps its state while a destination is due.
+    [["pending"], "scheduled", TIMED, "scheduled", false],
+    [["pending"], "scheduled", WAITING, "scheduled", false],
+    // Sent back to draft with nothing tried: a draft again.
+    [["pending", "pending"], "publishing", TIMELESS, "draft", false],
+    [["pending"], "scheduled", TIMELESS, "draft", false],
+    // Sent back once another destination settled: final, never a deletable draft.
+    [
+      ["published", "pending"],
+      "publishing",
+      TIMELESS,
+      "partiallyPublished",
+      true,
+    ],
+    [["failed", "pending"], "publishing", TIMELESS, "failed", true],
+    // Retry of a sent-back destination: the draft publishes, or waits for its time.
+    [["pending"], "draft", TIMED, "publishing", false],
+    [["pending"], "draft", WAITING, "scheduled", false],
+    // A sent-back destination scheduled again after another went out.
+    [
+      ["published", "pending"],
+      "partiallyPublished",
+      WAITING,
+      "scheduled",
+      false,
+    ],
+    // Retry reopens a finished post without changing its state.
+    [
+      ["published", "pending"],
+      "partiallyPublished",
+      TIMED,
+      "partiallyPublished",
+      false,
+    ],
+  ] as const)("%j (was %s, pending %j) is %s", (statuses, current, pending, status, completed) => {
+    expect(computePostStatus(statuses, current, pending)).toEqual({
       completed,
       status,
     })
@@ -507,7 +558,7 @@ describe("runTarget", () => {
     mocks.markAttemptStarted.mockResolvedValue("marked")
     mocks.settle.mockResolvedValue("p-1")
     mocks.lockPost.mockResolvedValue({ status: "publishing" })
-    mocks.listTargetStatuses.mockResolvedValue(["published"])
+    mocks.listTargetStates.mockResolvedValue([targetState("published")])
     mocks.findDestinationInboxes.mockResolvedValue([])
     mocks.listTopics.mockResolvedValue([])
   })
@@ -759,7 +810,7 @@ describe("runTarget", () => {
       expect(mocks.charge).toHaveBeenCalledTimes(1)
     })
 
-    test("at the limit the target fails quotaExceeded before the marker and any call, with the attempt given back", async () => {
+    test("without the messages a page costs the target goes back to draft before the marker and any call, saying why", async () => {
       const fake = publisher()
       quota.room = false
 
@@ -780,8 +831,7 @@ describe("runTarget", () => {
           category: "quotaExceeded",
           code: "postMessageQuotaExceeded",
         },
-        giveAttemptBack: true,
-        kind: "failed",
+        kind: "returnedToDraft",
       })
       expect(mocks.charge).not.toHaveBeenCalled()
     })
@@ -1545,7 +1595,10 @@ describe("runTarget", () => {
   })
 
   test("the parent post's status is recomputed under its lock in the same transaction as the result", async () => {
-    mocks.listTargetStatuses.mockResolvedValue(["published", "failed"])
+    mocks.listTargetStates.mockResolvedValue([
+      targetState("published"),
+      targetState("failed"),
+    ])
     const fake = publisher()
     fake.publish.mockResolvedValue({
       externalPostId: "x",
@@ -1791,7 +1844,7 @@ describe("recoverExpired", () => {
     mocks.partListForTargets.mockResolvedValue([])
     mocks.settle.mockResolvedValue("p-1")
     mocks.lockPost.mockResolvedValue({ status: "publishing" })
-    mocks.listTargetStatuses.mockResolvedValue(["pending"])
+    mocks.listTargetStates.mockResolvedValue([targetState("pending")])
     mocks.findDestinationInboxes.mockResolvedValue([])
     mocks.listTopics.mockResolvedValue([])
   })
@@ -2435,7 +2488,7 @@ describe("publishing and the scan", () => {
     ])
     mocks.lockPost.mockResolvedValue({ status: "draft" })
     mocks.requestPublishNow.mockResolvedValue(["t-1"])
-    mocks.listTargetStatuses.mockResolvedValue(["pending"])
+    mocks.listTargetStates.mockResolvedValue([targetState("pending")])
     mocks.get.mockResolvedValue({
       id: "p-1",
       status: "publishing",
@@ -2748,7 +2801,7 @@ describe("publishing and the scan", () => {
       mocks.listPostMedia.mockResolvedValue([])
       mocks.markAttemptStarted.mockResolvedValue("marked")
       mocks.settle.mockResolvedValue("p-1")
-      mocks.listTargetStatuses.mockResolvedValue(["processing"])
+      mocks.listTargetStates.mockResolvedValue([targetState("processing")])
       mocks.partStartFirst.mockResolvedValue("part-1")
       const fake = publisher()
       fake.publish.mockResolvedValue({
@@ -2845,7 +2898,7 @@ describe("publishing and the scan", () => {
       order.length = 0
       mocks.lockPost.mockImplementation(record("lockPost"))
       mocks.settle.mockImplementation(record("settle"))
-      mocks.listTargetStatuses.mockResolvedValue(["published"])
+      mocks.listTargetStates.mockResolvedValue([targetState("published")])
       mocks.listTopics.mockResolvedValue([])
 
       await (
@@ -2887,7 +2940,7 @@ describe("publishing and the scan", () => {
           order.push(name)
           return Promise.resolve("p-1")
         })
-        mocks.listTargetStatuses.mockResolvedValue(["published"])
+        mocks.listTargetStates.mockResolvedValue([targetState("published")])
         mocks.get.mockResolvedValue({
           id: "p-1",
           status: "publishing",
@@ -2922,7 +2975,7 @@ describe("announcing what settled", () => {
     mocks.markAttemptStarted.mockResolvedValue("marked")
     mocks.settle.mockResolvedValue("p-1")
     mocks.lockPost.mockResolvedValue({ status: "publishing" })
-    mocks.listTargetStatuses.mockResolvedValue(["published"])
+    mocks.listTargetStates.mockResolvedValue([targetState("published")])
     mocks.findDestinationInboxes.mockResolvedValue([])
     mocks.listTopics.mockResolvedValue([])
   })

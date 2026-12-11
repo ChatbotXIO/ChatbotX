@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
+/** A target as the post state reads it: no time, never tried. */
+const targetState = (status: string) => ({
+  attemptCount: 0,
+  nextAttemptAt: null,
+  status,
+})
+
 const quota = vi.hoisted(() => ({ room: true }))
 
 const mocks = vi.hoisted(() => ({
@@ -69,9 +76,9 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     resumeForParts: mocks.resumeForParts,
     setPostStatus: vi.fn(),
     settle: mocks.targetSettle,
-    listTargetStatuses: async () => ["processing"],
+    listTargetStates: async () => [targetState("processing")],
   },
-  socialPostSchedulingRepository: { countWaiting: async () => 0 },
+  socialPostSchedulingRepository: {},
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   NEVER_MATCHING_LEASE_MS: 0,

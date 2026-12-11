@@ -14819,7 +14819,7 @@
     "removedFromChannel": "已從網路中刪除",
     "removalPermissionMissing": "請重新連線此帳號以允許刪除貼文。",
     "removalQueueFailed": "無法將刪除作業加入佇列。請再試一次。",
-    "postMessageQuotaExceeded": "此帳戶剩餘的訊息數不足以發佈（每個頁面需要 50 則），因此此貼文未發佈。請升級方案或等待下一個計費週期後再試一次。",
+    "postMessageQuotaExceeded": "此帳戶剩餘的訊息數不足以發佈（每個頁面需要 50 則），因此此貼文未發佈。請升級方案或等待下一個計費週期後重新發佈。",
     "tiktokLoading": "正在載入 TikTok 帳號設定…",
     "tiktokUnavailable": "無法載入 TikTok 帳號設定，請再試一次。",
     "tiktokCreator": "發佈到 TikTok 帳號 {nickname}",

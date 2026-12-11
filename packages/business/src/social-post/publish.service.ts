@@ -352,7 +352,7 @@ class SocialPostPublishService extends BaseService {
     })
     if (!done) {
       throw conflictException(
-        "Only a failed target, or one waiting for review, can be retried",
+        "Only a failed target, one waiting for review, or one sent back to draft can be retried",
         SOCIAL_POST_TARGET_NOT_RETRYABLE_CODE,
       )
     }
@@ -682,9 +682,14 @@ class SocialPostPublishService extends BaseService {
     }
     // The authoritative message-quota gate, after the claim and before the pace
     // gate (a refused target must not hold the destination's spacing slot) and
-    // the marker: nothing was sent, so the attempt is not spent.
+    // the marker: nothing was sent, so the destination goes back to draft
+    // (no time, counters reset) saying why, to publish again after a top-up.
     if (!(await hasRoomToPublish(target.workspaceId))) {
-      return (await this.failForQuota(target, fence)) ? "settled" : "claimLost"
+      const settled = await this.settle(target, fence, {
+        error: SOCIAL_POST_QUOTA_ERROR,
+        kind: "returnedToDraft",
+      })
+      return settled ? "settled" : "claimLost"
     }
     // The pace gate, before anything is sent and before the marker: a deferral
     // gives the claim back, so it spends no attempt.
@@ -731,25 +736,6 @@ class SocialPostPublishService extends BaseService {
     return (await this.applyResult(target, fence, result, credentials))
       ? "settled"
       : "claimLost"
-  }
-
-  /**
-   * Settles the target `failed` (`quotaExceeded`) without a provider call: not a
-   * classified provider failure, no publish marker, the claim's attempt given
-   * back. A person retries it after a top-up.
-   */
-  private async failForQuota(
-    target: Pick<
-      SocialTargetForPublish,
-      "attemptCount" | "id" | "socialPostId" | "workspaceId"
-    >,
-    fence: Date,
-  ): Promise<boolean> {
-    return await this.settle(target, fence, {
-      error: SOCIAL_POST_QUOTA_ERROR,
-      giveAttemptBack: true,
-      kind: "failed",
-    })
   }
 
   /**
@@ -1035,7 +1021,7 @@ class SocialPostPublishService extends BaseService {
     if (outcome.kind === "published") {
       await chargePublishedTarget(target)
     }
-    await announceSettledTarget(target, outcome)
+    await announceSettledTarget({ ...target, claimFence: fence }, outcome)
     if (startedPartId) {
       await socialPostPartPublishService.enqueue(
         startedPartId,

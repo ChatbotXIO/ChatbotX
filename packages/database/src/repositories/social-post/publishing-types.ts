@@ -69,6 +69,12 @@ export type SocialTargetOutcome =
       kind: "failed"
     }
   | { error: SocialTargetError; kind: "needsReview" }
+  | {
+      // Nothing was sent (the owner lacks the messages it costs): the target is
+      // a draft again, with no time and its attempt returned; `error` says why.
+      error: SocialTargetError
+      kind: "returnedToDraft"
+    }
 
 /** A target taken by a worker: the lease is the proof every later write presents. */
 export type ClaimedSocialTarget = {
