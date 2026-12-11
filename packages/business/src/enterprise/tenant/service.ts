@@ -2,7 +2,11 @@ import { db, eq } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   CREATABLE_CHANNELS,
+  type PlatformFeatureFlags,
+  type PlatformFeatureKey,
+  type PlatformFeatures,
   ROOT_TENANT_ID,
+  resolvePlatformFeatureFlags,
 } from "@chatbotx.io/database/partials"
 import {
   connectionRepository,
@@ -29,6 +33,7 @@ type TenantBrandingData = {
   faviconPath?: string | null
   forgotPasswordEmailTemplate?: EmailTemplate | null
   hiddenChannels?: ChannelType[] | null
+  platformFeatures?: PlatformFeatures
   logoDarkPath?: string | null
   logoLightPath?: string | null
   magicLinkEmailTemplate?: EmailTemplate | null
@@ -80,6 +85,25 @@ export const tenantService = {
         }),
       { tags: [idCacheTag(tenantId)] },
     )
+  },
+
+  /**
+   * The platform switches (root tenant), every one resolved to a boolean.
+   * Cached with the root tenant row; `updatePlatformFeatures` busts it.
+   */
+  async getPlatformFeatureFlags(): Promise<PlatformFeatureFlags> {
+    const root = await this.findById(ROOT_TENANT_ID)
+    return resolvePlatformFeatureFlags(root?.platformFeatures)
+  },
+
+  async isPlatformFeatureEnabled(key: PlatformFeatureKey): Promise<boolean> {
+    const flags = await this.getPlatformFeatureFlags()
+    return flags[key]
+  },
+
+  /** Super-admin write: replaces the root tenant's platform switches. */
+  async updatePlatformFeatures(features: PlatformFeatures): Promise<void> {
+    await this.upsertById(ROOT_TENANT_ID, { platformFeatures: features })
   },
 
   /**

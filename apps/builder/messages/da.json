@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-ordrer",
+      "description": "Rapportér bekræftede, betalte ordrer oprettet i Inbox til Google Ads, én gang pr. ordre. Kun kunder, der kom fra en Google-annonce, rapporteres.",
+      "accountNotReady": "Forbind først en Google Ads-konto.",
+      "enabled": "Rapportér Inbox-ordrer",
+      "conversionAction": "Konverteringshandling",
+      "conversionActionPlaceholder": "Vælg en konverteringshandling",
+      "hint": "Ordrens total og valuta sendes som konverteringsværdi.",
+      "save": "Gem",
+      "saved": "Ordreindstillinger gemt",
+      "saveFailed": "Kunne ikke gemme ordreindstillingerne"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: kun {styles}",
       "none": "{channel} viser symbolerne som skrevet"
+    }
+  },
+  "platformFeatures": {
+    "title": "Funktionskontakter",
+    "description": "Slå funktioner til, der kræver en udbyders godkendelse, for alle arbejdsområder. Slået fra som standard.",
+    "saved": "Gemt",
+    "saveFailed": "Kunne ikke gemme",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok-ordrehændelser",
+        "description": "Send bekræftede, betalte Inbox-ordrer til TikTok som Purchase-hændelser.",
+        "requirement": "Kræver adgang til TikTok Events API for beskedannoncer (TikTok-partnergodkendelse)."
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS-ordrebekræftelser",
+        "description": "Bekræft Inbox-ordrer på Zalo med en godkendt ZNS-skabelon.",
+        "requirement": "Kræver ZNS-tilladelse til Zalo-appen. Zalo tager betaling for hver besked."
+      }
     }
   }
 }

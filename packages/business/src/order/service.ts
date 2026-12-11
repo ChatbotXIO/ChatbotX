@@ -108,10 +108,7 @@ import {
   orderShippingTypeUnavailableException,
 } from "./errors"
 import { resolveCustomerMessageLanguage } from "./message-language"
-import {
-  type OrderPurchaseSignal,
-  sendOrderPurchaseSignal,
-} from "./purchase-signal"
+import { type OrderSignals, sendOrderSignals } from "./purchase-signal"
 
 /** Who placed or moved an order, for its timeline. */
 export type OrderActor = {
@@ -1507,12 +1504,14 @@ class OrderService extends BaseService {
    * (the transfer came in, the cash was taken). One guarded update, so of two
    * concurrent marks only one lands. Fires `orderPaid` (triggers, webhooks,
    * Auto send rules) and, for a member's confirmed order, sends the Purchase
-   * to Meta (`sendOrderPurchaseSignal`); `purchase` says what became of it.
+   * to Meta and the conversion to Google Ads (`sendOrderSignals`); `purchase`
+   * and `googleAds` say what became of them.
    */
-  async markPaid(input: { workspaceId: string; orderId: string }): Promise<{
-    order: Awaited<ReturnType<OrderService["getDetail"]>>
-    purchase: OrderPurchaseSignal
-  }> {
+  async markPaid(input: { workspaceId: string; orderId: string }): Promise<
+    {
+      order: Awaited<ReturnType<OrderService["getDetail"]>>
+    } & OrderSignals
+  > {
     const { workspaceId, orderId } = input
     const result = await db.transaction(async (tx) => {
       const current = await orderRepository.findForUpdate(
@@ -1553,8 +1552,8 @@ class OrderService extends BaseService {
     if (result.order.contactId) {
       await this.announceOrderEvents(result.order, "orderPaid")
     }
-    const purchase = await sendOrderPurchaseSignal(result.order)
-    return { order: await this.getDetail({ workspaceId, orderId }), purchase }
+    const signals = await sendOrderSignals(result.order)
+    return { order: await this.getDetail({ workspaceId, orderId }), ...signals }
   }
 
   /**
@@ -1723,9 +1722,9 @@ class OrderService extends BaseService {
         "[order] could not tell the customer about the order",
       )
     }
-    // Confirmed and paid (paid when typed in, or cash taken on delivery): Meta
-    // hears of the sale once.
-    await sendOrderPurchaseSignal(order)
+    // Confirmed and paid (paid when typed in, or cash taken on delivery): the
+    // ad platforms (Meta, Google Ads) hear of the sale once.
+    await sendOrderSignals(order)
   }
 
   /**

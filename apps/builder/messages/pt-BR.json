@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Pedidos do Inbox",
+      "description": "Informe ao Google Ads os pedidos confirmados e pagos criados no Inbox, uma vez por pedido. Só são informados clientes que vieram de um anúncio do Google.",
+      "accountNotReady": "Conecte primeiro uma conta do Google Ads.",
+      "enabled": "Informar pedidos do Inbox",
+      "conversionAction": "Ação de conversão",
+      "conversionActionPlaceholder": "Escolha uma ação de conversão",
+      "hint": "O total e a moeda do pedido são enviados como valor da conversão.",
+      "save": "Salvar",
+      "saved": "Configurações de pedidos salvas",
+      "saveFailed": "Não foi possível salvar as configurações de pedidos"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: somente {styles}",
       "none": "{channel} mostra os símbolos como digitados"
+    }
+  },
+  "platformFeatures": {
+    "title": "Chaves de recursos",
+    "description": "Ative recursos que precisam da aprovação de um provedor, para todos os workspaces. Desativados por padrão.",
+    "saved": "Salvo",
+    "saveFailed": "Não foi possível salvar",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Eventos de pedido do TikTok",
+        "description": "Envie ao TikTok os pedidos confirmados e pagos do Inbox como eventos Purchase.",
+        "requirement": "Requer acesso à TikTok Events API para anúncios de mensagem (aprovação de parceiro do TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "Confirmações de pedido pelo Zalo ZNS",
+        "description": "Confirme pedidos do Inbox no Zalo com um modelo ZNS aprovado.",
+        "requirement": "Requer permissão ZNS para o app do Zalo. O Zalo cobra por mensagem."
+      }
     }
   }
 }

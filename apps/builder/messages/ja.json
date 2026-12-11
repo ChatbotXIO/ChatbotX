@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "受信トレイの注文",
+      "description": "受信トレイで作成された確定済み・支払済みの注文を、注文ごとに 1 回 Google 広告に報告します。Google 広告から来た顧客のみ報告されます。",
+      "accountNotReady": "まず Google 広告アカウントを接続してください。",
+      "enabled": "受信トレイの注文を報告",
+      "conversionAction": "コンバージョン アクション",
+      "conversionActionPlaceholder": "コンバージョン アクションを選択",
+      "hint": "注文の合計と通貨がコンバージョン値として送信されます。",
+      "save": "保存",
+      "saved": "注文設定を保存しました",
+      "saveFailed": "注文設定を保存できませんでした"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: {styles} のみ",
       "none": "{channel} では記号がそのまま表示されます"
+    }
+  },
+  "platformFeatures": {
+    "title": "機能スイッチ",
+    "description": "プロバイダーの承認が必要な機能を、すべてのワークスペースで有効にします。既定ではオフです。",
+    "saved": "保存しました",
+    "saveFailed": "保存できませんでした",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok 注文イベント",
+        "description": "確定済みで支払済みの受信トレイの注文を Purchase イベントとして TikTok に送信します。",
+        "requirement": "メッセージ広告向けの TikTok Events API へのアクセスが必要です（TikTok パートナー承認）。"
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS 注文確認",
+        "description": "承認済みの ZNS テンプレートで Zalo 上の受信トレイの注文を確認します。",
+        "requirement": "Zalo アプリの ZNS 権限が必要です。Zalo はメッセージごとに課金します。"
+      }
     }
   }
 }

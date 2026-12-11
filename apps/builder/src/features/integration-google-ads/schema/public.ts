@@ -52,3 +52,44 @@ export const listGoogleAdsEventsPublicRequest = publicListRequest.extend({
 export const listGoogleAdsEventsPublicResponse = publicListResponse(
   googleAdsEventResource,
 )
+
+export const googleAdsOrderSettingsRequest = z.object({
+  enabled: z
+    .boolean()
+    .describe(
+      "Report confirmed, paid Inbox orders to Google Ads. Turning it on needs `conversionActionId`.",
+    ),
+  conversionActionId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(32)
+    .nullable()
+    .describe(
+      "The conversion action orders are reported to: an `id` from `conversionActions` of `googleAds.getOrderSettings` (enabled, not externally attributed).",
+    ),
+})
+
+export const googleAdsOrderSettingsResponse =
+  googleAdsOrderSettingsRequest.extend({
+    conversionActions: z
+      .array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          category: z.string().nullable(),
+        }),
+      )
+      .describe(
+        "Actions of the connected account that can receive conversions.",
+      ),
+    suggestedConversionActionId: z
+      .string()
+      .nullable()
+      .describe(
+        "The first `PURCHASE` action: a suggestion only, nothing is sent until it is saved.",
+      ),
+    accountReady: z
+      .boolean()
+      .describe("Whether a Google Ads account is connected and ready."),
+  })

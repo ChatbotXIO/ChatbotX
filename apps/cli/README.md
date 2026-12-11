@@ -1161,12 +1161,14 @@ chatbotx folders delete <id>
 
 ### `google-ads`
 
-Read-only (scope `ads`); recording conversions, retrying and connecting stay in the Google Ads settings UI.
+Scope `ads`. Read-only except the Inbox order setting; recording conversions, retrying and connecting stay in the Google Ads settings UI.
 
 ```bash
 chatbotx google-ads stats --from <YYYY-MM-DD> --to <YYYY-MM-DD>  # Conversion statistics [--tz --channel --conversionActionId]
 chatbotx google-ads events                            # List conversion events [--status --channel --conversionActionId --since --until --page --perPage]
 chatbotx google-ads connection                        # Connection status, consent and synced conversion actions
+chatbotx google-ads order-settings get                # Inbox order reporting: chosen conversion action and the usable ones
+chatbotx google-ads order-settings update --enabled true --conversionActionId <id>  # Report confirmed, paid Inbox orders to Google Ads
 ```
 
 ---

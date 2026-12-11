@@ -10495,6 +10495,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "收件箱订单",
+      "description": "将收件箱中创建的已确认且已付款订单报告给 Google Ads，每个订单一次。仅报告来自 Google 广告的客户。",
+      "accountNotReady": "请先连接 Google Ads 账户。",
+      "enabled": "报告收件箱订单",
+      "conversionAction": "转化操作",
+      "conversionActionPlaceholder": "选择转化操作",
+      "hint": "订单总额和币种将作为转化价值发送。",
+      "save": "保存",
+      "saved": "订单设置已保存",
+      "saveFailed": "无法保存订单设置"
     }
   },
   "appointments": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}：仅 {styles}",
       "none": "{channel} 按原样显示符号"
+    }
+  },
+  "platformFeatures": {
+    "title": "功能开关",
+    "description": "为所有工作区开启需要服务商批准的功能。默认关闭。",
+    "saved": "已保存",
+    "saveFailed": "无法保存",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok 订单事件",
+        "description": "将收件箱中已确认且已付款的订单作为 Purchase 事件发送到 TikTok。",
+        "requirement": "需要用于消息广告的 TikTok Events API 权限（TikTok 合作伙伴审批）。"
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS 订单确认",
+        "description": "使用已批准的 ZNS 模板在 Zalo 上确认收件箱订单。",
+        "requirement": "需要 Zalo 应用的 ZNS 权限。Zalo 按每条消息收费。"
+      }
     }
   }
 }

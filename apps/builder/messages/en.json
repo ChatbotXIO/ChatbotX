@@ -3987,6 +3987,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox orders",
+      "description": "Report confirmed, paid orders created in the Inbox to Google Ads, once per order. Only customers who came from a Google ad are reported.",
+      "accountNotReady": "Connect a Google Ads account first.",
+      "enabled": "Report Inbox orders",
+      "conversionAction": "Conversion action",
+      "conversionActionPlaceholder": "Choose a conversion action",
+      "hint": "The order's total and currency are sent as the conversion value.",
+      "save": "Save",
+      "saved": "Order settings saved",
+      "saveFailed": "Could not save the order settings"
     }
   },
   "flows": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: {styles} only",
       "none": "{channel} shows symbols as typed"
+    }
+  },
+  "platformFeatures": {
+    "title": "Feature switches",
+    "description": "Turn on features that need a provider's approval, for every workspace. Off by default.",
+    "saved": "Saved",
+    "saveFailed": "Could not save",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok order events",
+        "description": "Send confirmed, paid Inbox orders to TikTok as Purchase events.",
+        "requirement": "Needs TikTok Events API access for messaging ads (TikTok partner approval)."
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS order confirmations",
+        "description": "Confirm Inbox orders on Zalo with an approved ZNS template.",
+        "requirement": "Needs ZNS permission for the Zalo app. Zalo charges for every message."
+      }
     }
   }
 }

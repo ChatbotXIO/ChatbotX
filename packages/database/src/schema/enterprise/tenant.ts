@@ -1,4 +1,5 @@
 import type { ChannelType } from "@chatbotx.io/utils/channel"
+import { sql } from "drizzle-orm"
 import {
   type AnyPgColumn,
   jsonb,
@@ -6,6 +7,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
+import type { PlatformFeatures } from "../../partials/platform-features"
 import { bigintAsString, sharedColumns } from "../../partials/shared"
 import { userModel } from "../auth-user"
 
@@ -66,6 +68,13 @@ export const tenantModel = pgTable(
     // channels. See `resolveVisibleChannels` in
     // `packages/business/src/enterprise/tenant/service.ts`.
     hiddenChannels: jsonb().$type<ChannelType[]>(),
+    // Platform switches for features awaiting a provider's approval (TikTok
+    // order events, Zalo ZNS). Read only on the root tenant; a missing key is
+    // off. See `tenantService.getPlatformFeatureFlags`.
+    platformFeatures: jsonb()
+      .$type<PlatformFeatures>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
   },
   (table) => [uniqueIndex("Tenant_ownerId_key").on(table.ownerId)],
 )

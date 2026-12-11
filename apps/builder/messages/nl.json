@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-bestellingen",
+      "description": "Meld bevestigde, betaalde bestellingen uit de Inbox aan Google Ads, eenmaal per bestelling. Alleen klanten die via een Google-advertentie kwamen worden gemeld.",
+      "accountNotReady": "Koppel eerst een Google Ads-account.",
+      "enabled": "Inbox-bestellingen melden",
+      "conversionAction": "Conversieactie",
+      "conversionActionPlaceholder": "Kies een conversieactie",
+      "hint": "Het totaal en de valuta van de bestelling worden als conversiewaarde verzonden.",
+      "save": "Opslaan",
+      "saved": "Bestelinstellingen opgeslagen",
+      "saveFailed": "Bestelinstellingen konden niet worden opgeslagen"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: alleen {styles}",
       "none": "{channel} toont de symbolen zoals getypt"
+    }
+  },
+  "platformFeatures": {
+    "title": "Functieschakelaars",
+    "description": "Zet functies aan die goedkeuring van een provider nodig hebben, voor alle workspaces. Standaard uit.",
+    "saved": "Opgeslagen",
+    "saveFailed": "Opslaan mislukt",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok-bestelgebeurtenissen",
+        "description": "Stuur bevestigde, betaalde Inbox-bestellingen als Purchase-gebeurtenissen naar TikTok.",
+        "requirement": "Vereist toegang tot de TikTok Events API voor berichtadvertenties (TikTok-partnergoedkeuring)."
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS-bestelbevestigingen",
+        "description": "Bevestig Inbox-bestellingen op Zalo met een goedgekeurde ZNS-sjabloon.",
+        "requirement": "Vereist ZNS-toestemming voor de Zalo-app. Zalo rekent per bericht."
+      }
     }
   }
 }

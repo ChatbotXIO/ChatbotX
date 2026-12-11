@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Commandes de l'Inbox",
+      "description": "Signaler à Google Ads les commandes confirmées et payées créées dans l'Inbox, une fois par commande. Seuls les clients venus d'une annonce Google sont signalés.",
+      "accountNotReady": "Connectez d'abord un compte Google Ads.",
+      "enabled": "Signaler les commandes de l'Inbox",
+      "conversionAction": "Action de conversion",
+      "conversionActionPlaceholder": "Choisir une action de conversion",
+      "hint": "Le total et la devise de la commande sont envoyés comme valeur de conversion.",
+      "save": "Enregistrer",
+      "saved": "Paramètres des commandes enregistrés",
+      "saveFailed": "Impossible d'enregistrer les paramètres des commandes"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel} : {styles} uniquement",
       "none": "{channel} affiche les symboles tels quels"
+    }
+  },
+  "platformFeatures": {
+    "title": "Interrupteurs de fonctionnalités",
+    "description": "Activez les fonctionnalités qui nécessitent l'approbation d'un fournisseur, pour tous les espaces de travail. Désactivées par défaut.",
+    "saved": "Enregistré",
+    "saveFailed": "Impossible d'enregistrer",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Événements de commande TikTok",
+        "description": "Envoyer à TikTok les commandes confirmées et payées de l'Inbox comme événements Purchase.",
+        "requirement": "Nécessite l'accès à TikTok Events API pour les publicités de messagerie (approbation partenaire TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "Confirmations de commande Zalo ZNS",
+        "description": "Confirmer les commandes de l'Inbox sur Zalo avec un modèle ZNS approuvé.",
+        "requirement": "Nécessite l'autorisation ZNS pour l'application Zalo. Zalo facture chaque message."
+      }
     }
   }
 }

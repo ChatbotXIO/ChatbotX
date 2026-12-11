@@ -134,6 +134,8 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "translation/settings",
   // GET and PATCH would both derive `conversions:settings`.
   "conversions/settings",
+  // GET and PATCH would both derive `google-ads:order-settings`.
+  "google-ads/order-settings",
 ])
 // Collections under a resource that take both a list (GET) and a create (POST)
 // on the same path, which the generic naming would collapse into one command.

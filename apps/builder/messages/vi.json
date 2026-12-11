@@ -10850,6 +10850,18 @@
         "note": "Google có thể mất vài giờ để cập nhật báo cáo và cách đếm theo cài đặt của từng action, nên chênh lệch nhỏ là bình thường.",
         "unavailable": "Hiện chưa lấy được báo cáo từ Google Ads."
       }
+    },
+    "orderPurchase": {
+      "title": "Đơn hàng từ Inbox",
+      "description": "Báo đơn đã xác nhận và đã trả trong Inbox về Google Ads, mỗi đơn một lần. Chỉ báo khách đến từ quảng cáo Google.",
+      "accountNotReady": "Hãy kết nối tài khoản Google Ads trước.",
+      "enabled": "Báo đơn hàng từ Inbox",
+      "conversionAction": "Hành động chuyển đổi",
+      "conversionActionPlaceholder": "Chọn hành động chuyển đổi",
+      "hint": "Tổng tiền và tiền tệ của đơn được gửi làm giá trị chuyển đổi.",
+      "save": "Lưu",
+      "saved": "Đã lưu cài đặt đơn hàng",
+      "saveFailed": "Không lưu được cài đặt đơn hàng"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: chỉ {styles}",
       "none": "{channel} hiển thị ký hiệu như đã nhập"
+    }
+  },
+  "platformFeatures": {
+    "title": "Công tắc tính năng",
+    "description": "Bật các tính năng cần đối tác cấp quyền, cho mọi workspace. Mặc định tắt.",
+    "saved": "Đã lưu",
+    "saveFailed": "Không lưu được",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Gửi đơn hàng lên TikTok",
+        "description": "Gửi đơn đã xác nhận và đã trả trong Inbox lên TikTok dưới dạng sự kiện Purchase.",
+        "requirement": "Cần quyền TikTok Events API cho quảng cáo nhắn tin (TikTok duyệt đối tác)."
+      },
+      "zaloZnsOrders": {
+        "title": "Xác nhận đơn qua Zalo ZNS",
+        "description": "Gửi tin xác nhận đơn trên Zalo bằng mẫu ZNS đã duyệt.",
+        "requirement": "Cần quyền ZNS cho app Zalo. Zalo tính phí từng tin."
+      }
     }
   }
 }

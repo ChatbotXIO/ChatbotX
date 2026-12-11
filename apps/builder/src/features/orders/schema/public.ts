@@ -383,6 +383,26 @@ export const markOrderPaidPublicResponse = z.object({
     .describe(
       "The Purchase sent to the channel's Meta dataset for an accepted order created in the Inbox; sent once per order.",
     ),
+  googleAds: z
+    .discriminatedUnion("status", [
+      z.object({
+        status: z.literal("submitted"),
+        eventId: z
+          .string()
+          .describe("The Google Ads conversion (`googleAds.listEvents`)."),
+      }),
+      z.object({
+        status: z.literal("skipped"),
+        reason: z
+          .string()
+          .describe(
+            "Why nothing was sent: `notDue`, `notConfigured` (see `googleAds.getOrderSettings`), `noClick` (the customer did not come from a Google ad), `noAccount`, or another refusal code.",
+          ),
+      }),
+    ])
+    .describe(
+      "The conversion reported to Google Ads for an accepted order created in the Inbox, when the customer came from a Google ad; once per order.",
+    ),
 })
 
 export const updateOrderDetailsPublicRequest = orderIdRequest.extend({

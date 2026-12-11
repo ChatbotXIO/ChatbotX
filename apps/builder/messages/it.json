@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Ordini dall'Inbox",
+      "description": "Segnala a Google Ads gli ordini confermati e pagati creati nell'Inbox, una volta per ordine. Vengono segnalati solo i clienti arrivati da un annuncio Google.",
+      "accountNotReady": "Collega prima un account Google Ads.",
+      "enabled": "Segnala ordini dall'Inbox",
+      "conversionAction": "Azione di conversione",
+      "conversionActionPlaceholder": "Scegli un'azione di conversione",
+      "hint": "Il totale e la valuta dell'ordine vengono inviati come valore della conversione.",
+      "save": "Salva",
+      "saved": "Impostazioni ordini salvate",
+      "saveFailed": "Impossibile salvare le impostazioni ordini"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: solo {styles}",
       "none": "{channel} mostra i simboli così come digitati"
+    }
+  },
+  "platformFeatures": {
+    "title": "Interruttori funzionalità",
+    "description": "Attiva le funzionalità che richiedono l'approvazione di un fornitore, per tutti i workspace. Disattivate per impostazione predefinita.",
+    "saved": "Salvato",
+    "saveFailed": "Impossibile salvare",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Eventi ordine TikTok",
+        "description": "Invia a TikTok gli ordini confermati e pagati dell'Inbox come eventi Purchase.",
+        "requirement": "Richiede l'accesso a TikTok Events API per gli annunci di messaggistica (approvazione partner TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "Conferme d'ordine Zalo ZNS",
+        "description": "Conferma gli ordini dell'Inbox su Zalo con un modello ZNS approvato.",
+        "requirement": "Richiede il permesso ZNS per l'app Zalo. Zalo addebita ogni messaggio."
+      }
     }
   }
 }

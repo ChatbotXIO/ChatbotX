@@ -475,6 +475,9 @@ export const googleAdsConversionStatus = {
 const googleAdsConversionSource = {
   flowStep: "flow",
   triggerAction: "trigger",
+  // An Inbox order a member confirmed and marked paid; the Meta send of the
+  // same order is recorded as `manual` too.
+  order: "manual",
 } as const satisfies Record<
   (typeof googleAdsEventSourceValues)[number],
   ConversionSource

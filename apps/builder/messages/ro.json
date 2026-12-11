@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Comenzi din Inbox",
+      "description": "Raportează către Google Ads comenzile confirmate și plătite create în Inbox, o dată pe comandă. Sunt raportați doar clienții veniți dintr-o reclamă Google.",
+      "accountNotReady": "Conectează mai întâi un cont Google Ads.",
+      "enabled": "Raportează comenzile din Inbox",
+      "conversionAction": "Acțiune de conversie",
+      "conversionActionPlaceholder": "Alege o acțiune de conversie",
+      "hint": "Totalul și moneda comenzii sunt trimise ca valoare a conversiei.",
+      "save": "Salvează",
+      "saved": "Setările comenzilor au fost salvate",
+      "saveFailed": "Nu s-au putut salva setările comenzilor"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: doar {styles}",
       "none": "{channel} afișează simbolurile ca atare"
+    }
+  },
+  "platformFeatures": {
+    "title": "Comutatoare de funcții",
+    "description": "Activează funcțiile care necesită aprobarea unui furnizor, pentru toate spațiile de lucru. Dezactivate implicit.",
+    "saved": "Salvat",
+    "saveFailed": "Nu s-a putut salva",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Evenimente de comandă TikTok",
+        "description": "Trimite către TikTok comenzile confirmate și plătite din Inbox ca evenimente Purchase.",
+        "requirement": "Necesită acces la TikTok Events API pentru reclamele de mesagerie (aprobare de partener TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "Confirmări de comandă Zalo ZNS",
+        "description": "Confirmă comenzile din Inbox pe Zalo cu un șablon ZNS aprobat.",
+        "requirement": "Necesită permisiunea ZNS pentru aplicația Zalo. Zalo taxează fiecare mesaj."
+      }
     }
   }
 }

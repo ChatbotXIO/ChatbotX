@@ -1,6 +1,10 @@
 import type { OrderModel } from "@chatbotx.io/database/types"
 import { contactInboxService } from "../contact-inbox/service"
 import { ChatbotXException } from "../errors"
+import {
+  type OrderGoogleAdsSignal,
+  sendOrderGoogleAdsConversion,
+} from "../google-ads/order-purchase"
 import { logger } from "../logger"
 import { sendManualEvent } from "../meta-conversions/manual-event"
 import { workspaceService } from "../workspace/service"
@@ -89,4 +93,29 @@ export const sendOrderPurchaseSignal = async (
     )
     return { status: "skipped", reason: "error" }
   }
+}
+
+/** What became of a sale on every ad platform that hears of it. */
+export type OrderSignals = {
+  purchase: OrderPurchaseSignal
+  googleAds: OrderGoogleAdsSignal
+}
+
+/**
+ * Tells every ad platform about a confirmed, paid order once: the Meta
+ * Purchase and the Google Ads conversion. Each platform is independent and best
+ * effort: one failing never stops the other, and nothing is thrown.
+ */
+export const sendOrderSignals = async (
+  order: OrderModel,
+): Promise<OrderSignals> => {
+  if (!isOrderPurchaseDue(order)) {
+    const notDue = { status: "skipped", reason: "notDue" } as const
+    return { purchase: notDue, googleAds: notDue }
+  }
+  const [purchase, googleAds] = await Promise.all([
+    sendOrderPurchaseSignal(order),
+    sendOrderGoogleAdsConversion(order),
+  ])
+  return { purchase, googleAds }
 }

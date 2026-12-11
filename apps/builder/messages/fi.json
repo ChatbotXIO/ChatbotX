@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-tilaukset",
+      "description": "Raportoi Inboxissa luodut vahvistetut, maksetut tilaukset Google Adsiin kerran tilausta kohden. Vain Google-mainoksesta tulleet asiakkaat raportoidaan.",
+      "accountNotReady": "Yhdistä ensin Google Ads -tili.",
+      "enabled": "Raportoi Inbox-tilaukset",
+      "conversionAction": "Konversiotoiminto",
+      "conversionActionPlaceholder": "Valitse konversiotoiminto",
+      "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona.",
+      "save": "Tallenna",
+      "saved": "Tilausasetukset tallennettu",
+      "saveFailed": "Tilausasetuksia ei voitu tallentaa"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: vain {styles}",
       "none": "{channel} näyttää merkit sellaisinaan"
+    }
+  },
+  "platformFeatures": {
+    "title": "Ominaisuuskytkimet",
+    "description": "Ota käyttöön palveluntarjoajan hyväksyntää vaativat ominaisuudet kaikille työtiloille. Oletuksena pois.",
+    "saved": "Tallennettu",
+    "saveFailed": "Tallennus epäonnistui",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTokin tilaustapahtumat",
+        "description": "Lähetä vahvistetut, maksetut Inbox-tilaukset TikTokiin Purchase-tapahtumina.",
+        "requirement": "Vaatii TikTok Events API -pääsyn viestimainoksiin (TikTokin kumppanihyväksyntä)."
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS -tilausvahvistukset",
+        "description": "Vahvista Inbox-tilaukset Zalossa hyväksytyllä ZNS-mallilla.",
+        "requirement": "Vaatii ZNS-oikeuden Zalo-sovellukselle. Zalo veloittaa jokaisesta viestistä."
+      }
     }
   }
 }

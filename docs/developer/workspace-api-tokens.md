@@ -869,11 +869,13 @@ upload). Every handler below calls the same `packages/business` service
 method the corresponding UI action/oRPC procedure calls
 (`.agents/rules/data-access.md`).
 
-The scope also covers three **read-only Google Ads** operations
-(`googleAds.getStats`, `googleAds.listEvents`, `googleAds.getConnection`;
+The scope also covers the **Google Ads** operations: three reads
+(`googleAds.getStats`, `googleAds.listEvents`, `googleAds.getConnection`) plus
+the Inbox order setting (`googleAds.getOrderSettings`,
+`googleAds.updateOrderSettings`, a PATCH that a `read_only` token cannot call;
 `apps/builder/src/features/integration-google-ads/api/public.ts`). They are
 GETs, so `read_only` tokens work, and they are hidden MCP tools (reachable
-through `search_tools`/`call_tool`). Writes (recording a conversion, retry,
+through `search_tools`/`call_tool`). Other writes (recording a conversion, retry,
 connect, consent) stay UI-only. Two call-outs, following the questionnaires and
 minigames precedents:
 

@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "طلبات صندوق الوارد",
+      "description": "أبلغ Google Ads بالطلبات المؤكدة والمدفوعة المنشأة في صندوق الوارد، مرة واحدة لكل طلب. يتم الإبلاغ فقط عن العملاء القادمين من إعلان Google.",
+      "accountNotReady": "اربط حساب Google Ads أولاً.",
+      "enabled": "الإبلاغ عن طلبات صندوق الوارد",
+      "conversionAction": "إجراء التحويل",
+      "conversionActionPlaceholder": "اختر إجراء تحويل",
+      "hint": "يتم إرسال إجمالي الطلب وعملته كقيمة للتحويل.",
+      "save": "حفظ",
+      "saved": "تم حفظ إعدادات الطلبات",
+      "saveFailed": "تعذر حفظ إعدادات الطلبات"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: {styles} فقط",
       "none": "{channel} يعرض الرموز كما كُتبت"
+    }
+  },
+  "platformFeatures": {
+    "title": "مفاتيح الميزات",
+    "description": "فعّل الميزات التي تحتاج إلى موافقة مزود لكل مساحات العمل. معطلة افتراضيًا.",
+    "saved": "تم الحفظ",
+    "saveFailed": "تعذر الحفظ",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "أحداث طلبات TikTok",
+        "description": "إرسال طلبات صندوق الوارد المؤكدة والمدفوعة إلى TikTok كأحداث Purchase.",
+        "requirement": "يتطلب وصول TikTok Events API لإعلانات المراسلة (موافقة شريك TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "تأكيد الطلبات عبر Zalo ZNS",
+        "description": "تأكيد طلبات صندوق الوارد على Zalo بقالب ZNS معتمد.",
+        "requirement": "يتطلب إذن ZNS لتطبيق Zalo. تفرض Zalo رسومًا على كل رسالة."
+      }
     }
   }
 }

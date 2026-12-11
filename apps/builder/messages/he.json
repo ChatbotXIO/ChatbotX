@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "הזמנות מתיבת הדואר",
+      "description": "דיווח ל-Google Ads על הזמנות מאושרות ומשולמות שנוצרו בתיבת הדואר, פעם אחת לכל הזמנה. מדווחים רק לקוחות שהגיעו ממודעת Google.",
+      "accountNotReady": "חבר קודם חשבון Google Ads.",
+      "enabled": "דיווח על הזמנות מתיבת הדואר",
+      "conversionAction": "פעולת המרה",
+      "conversionActionPlaceholder": "בחר פעולת המרה",
+      "hint": "הסכום והמטבע של ההזמנה נשלחים כערך ההמרה.",
+      "save": "שמור",
+      "saved": "הגדרות ההזמנות נשמרו",
+      "saveFailed": "לא ניתן לשמור את הגדרות ההזמנות"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: {styles} בלבד",
       "none": "{channel} מציג את הסמלים כפי שהוקלדו"
+    }
+  },
+  "platformFeatures": {
+    "title": "מתגי תכונות",
+    "description": "הפעל תכונות שדורשות אישור של ספק, לכל סביבות העבודה. כבויות כברירת מחדל.",
+    "saved": "נשמר",
+    "saveFailed": "השמירה נכשלה",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "אירועי הזמנות TikTok",
+        "description": "שליחת הזמנות מאושרות ומשולמות מתיבת הדואר ל-TikTok כאירועי Purchase.",
+        "requirement": "נדרשת גישה ל-TikTok Events API עבור מודעות הודעות (אישור שותף TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "אישורי הזמנה ב-Zalo ZNS",
+        "description": "אישור הזמנות מתיבת הדואר ב-Zalo עם תבנית ZNS מאושרת.",
+        "requirement": "נדרשת הרשאת ZNS לאפליקציית Zalo. Zalo גובה תשלום על כל הודעה."
+      }
     }
   }
 }

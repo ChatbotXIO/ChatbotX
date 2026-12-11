@@ -17,7 +17,11 @@ export {
 } from "@chatbotx.io/utils/google-click"
 /** Largest page the event-history list serves; shared by the repository and the API schema. */
 export const GOOGLE_ADS_EVENTS_MAX_PER_PAGE = 100
-export const googleAdsEventSourceValues = ["flowStep", "triggerAction"] as const
+export const googleAdsEventSourceValues = [
+  "flowStep",
+  "triggerAction",
+  "order",
+] as const
 export const googleAdsClickIdTypeValues = ["gclid", "gbraid"] as const
 export const googleAdsEventStatusValues = [
   "pending",
@@ -154,10 +158,28 @@ export const googleAdsConsentSchema = z.object({
 })
 export type GoogleAdsConsent = z.infer<typeof googleAdsConsentSchema>
 
+/**
+ * Inbox orders: the conversion action a confirmed and paid order is reported
+ * to. Off (or no action) = no order conversions.
+ */
+export const googleAdsOrderPurchaseSchema = z.object({
+  enabled: z.boolean(),
+  conversionActionId: z.string().trim().min(1).max(32).nullable(),
+})
+export type GoogleAdsOrderPurchase = z.infer<
+  typeof googleAdsOrderPurchaseSchema
+>
+
+export const DISABLED_ORDER_PURCHASE = {
+  enabled: false,
+  conversionActionId: null,
+} as const satisfies GoogleAdsOrderPurchase
+
 /** The stored document; future options are new optional keys or a v2. */
 export const googleAdsSettingsV1Schema = z.object({
   version: z.literal(1),
   consent: googleAdsConsentSchema,
+  orderPurchase: googleAdsOrderPurchaseSchema.optional(),
 })
 export const googleAdsSettingsDocumentSchema = z.discriminatedUnion("version", [
   googleAdsSettingsV1Schema,

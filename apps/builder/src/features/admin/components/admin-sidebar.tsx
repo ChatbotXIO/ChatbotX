@@ -19,6 +19,7 @@ import {
   SendIcon,
   ShieldCheckIcon,
   StoreIcon,
+  ToggleRightIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -67,6 +68,11 @@ export function AdminSidebar({
       title: t("channels.title"),
       url: "/admin/platform-channels",
       icon: RadioTowerIcon,
+    },
+    {
+      title: t("platformFeatures.title"),
+      url: "/admin/platform-features",
+      icon: ToggleRightIcon,
     },
     {
       title: t("platformDefaultTemplate.title"),

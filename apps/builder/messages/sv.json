@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox-ordrar",
+      "description": "Rapportera bekräftade, betalda ordrar skapade i Inbox till Google Ads, en gång per order. Endast kunder som kom från en Google-annons rapporteras.",
+      "accountNotReady": "Anslut ett Google Ads-konto först.",
+      "enabled": "Rapportera Inbox-ordrar",
+      "conversionAction": "Konverteringsåtgärd",
+      "conversionActionPlaceholder": "Välj en konverteringsåtgärd",
+      "hint": "Orderns totalsumma och valuta skickas som konverteringsvärde.",
+      "save": "Spara",
+      "saved": "Orderinställningar sparade",
+      "saveFailed": "Kunde inte spara orderinställningarna"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: endast {styles}",
       "none": "{channel} visar symbolerna som de skrivs"
+    }
+  },
+  "platformFeatures": {
+    "title": "Funktionsbrytare",
+    "description": "Slå på funktioner som kräver en leverantörs godkännande, för alla arbetsytor. Avstängda som standard.",
+    "saved": "Sparat",
+    "saveFailed": "Kunde inte spara",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok-orderhändelser",
+        "description": "Skicka bekräftade, betalda Inbox-ordrar till TikTok som Purchase-händelser.",
+        "requirement": "Kräver åtkomst till TikTok Events API för meddelandeannonser (TikTok-partnergodkännande)."
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS-orderbekräftelser",
+        "description": "Bekräfta Inbox-ordrar på Zalo med en godkänd ZNS-mall.",
+        "requirement": "Kräver ZNS-behörighet för Zalo-appen. Zalo tar betalt för varje meddelande."
+      }
     }
   }
 }

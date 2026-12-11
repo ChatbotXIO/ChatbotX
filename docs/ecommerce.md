@@ -157,6 +157,11 @@ conversation).
   order), `sendOrderPurchaseSignal` sends one `Purchase` with the order's value
   through `sendManualEvent` (see `docs/ads-conversion-tracking.md`, "Manual
   signals"). Best effort: a channel without a dataset is logged as skipped.
+- **Conversion to Google Ads.** At the same moment `sendOrderSignals` reports
+  the order to the Google Ads conversion action the workspace chose
+  (`googleAds.updateOrderSettings`, off by default), only for customers who came
+  from a Google ad. See `docs/google-ads-conversion-tracking.md`, "Producers".
+  `orders.markPaid` answers both outcomes (`purchase`, `googleAds`).
 
 Out of scope: combos, carriers and parcel size, weight, partial transfers and
 surcharges, the structured Vietnamese address picker (the address is free text).

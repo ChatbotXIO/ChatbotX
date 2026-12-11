@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Pedidos del Inbox",
+      "description": "Informa a Google Ads de los pedidos confirmados y pagados creados en el Inbox, una vez por pedido. Solo se informan los clientes que llegaron desde un anuncio de Google.",
+      "accountNotReady": "Conecta primero una cuenta de Google Ads.",
+      "enabled": "Informar pedidos del Inbox",
+      "conversionAction": "Acción de conversión",
+      "conversionActionPlaceholder": "Elige una acción de conversión",
+      "hint": "El total y la moneda del pedido se envían como valor de la conversión.",
+      "save": "Guardar",
+      "saved": "Ajustes de pedidos guardados",
+      "saveFailed": "No se pudieron guardar los ajustes de pedidos"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: solo {styles}",
       "none": "{channel} muestra los símbolos tal cual"
+    }
+  },
+  "platformFeatures": {
+    "title": "Interruptores de funciones",
+    "description": "Activa funciones que necesitan la aprobación de un proveedor, para todos los espacios de trabajo. Desactivadas por defecto.",
+    "saved": "Guardado",
+    "saveFailed": "No se pudo guardar",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Eventos de pedidos de TikTok",
+        "description": "Envía a TikTok los pedidos confirmados y pagados del Inbox como eventos Purchase.",
+        "requirement": "Requiere acceso a TikTok Events API para anuncios de mensajería (aprobación de socio de TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "Confirmaciones de pedidos por Zalo ZNS",
+        "description": "Confirma los pedidos del Inbox en Zalo con una plantilla ZNS aprobada.",
+        "requirement": "Requiere permiso ZNS para la app de Zalo. Zalo cobra cada mensaje."
+      }
     }
   }
 }

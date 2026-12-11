@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Pesanan Inbox",
+      "description": "Laporkan pesanan yang dikonfirmasi dan dibayar dari Inbox ke Google Ads, sekali per pesanan. Hanya pelanggan yang datang dari iklan Google yang dilaporkan.",
+      "accountNotReady": "Hubungkan akun Google Ads terlebih dahulu.",
+      "enabled": "Laporkan pesanan Inbox",
+      "conversionAction": "Tindakan konversi",
+      "conversionActionPlaceholder": "Pilih tindakan konversi",
+      "hint": "Total dan mata uang pesanan dikirim sebagai nilai konversi.",
+      "save": "Simpan",
+      "saved": "Pengaturan pesanan tersimpan",
+      "saveFailed": "Gagal menyimpan pengaturan pesanan"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: hanya {styles}",
       "none": "{channel} menampilkan simbol apa adanya"
+    }
+  },
+  "platformFeatures": {
+    "title": "Sakelar fitur",
+    "description": "Aktifkan fitur yang memerlukan persetujuan penyedia, untuk semua workspace. Nonaktif secara default.",
+    "saved": "Tersimpan",
+    "saveFailed": "Gagal menyimpan",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Event pesanan TikTok",
+        "description": "Kirim pesanan Inbox yang dikonfirmasi dan dibayar ke TikTok sebagai event Purchase.",
+        "requirement": "Memerlukan akses TikTok Events API untuk iklan pesan (persetujuan mitra TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "Konfirmasi pesanan Zalo ZNS",
+        "description": "Konfirmasi pesanan Inbox di Zalo dengan template ZNS yang disetujui.",
+        "requirement": "Memerlukan izin ZNS untuk aplikasi Zalo. Zalo mengenakan biaya untuk setiap pesan."
+      }
     }
   }
 }

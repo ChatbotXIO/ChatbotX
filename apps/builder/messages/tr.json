@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Gelen Kutusu siparişleri",
+      "description": "Gelen Kutusu'nda oluşturulan onaylanmış ve ödenmiş siparişleri her sipariş için bir kez Google Ads'e bildirin. Yalnızca Google reklamından gelen müşteriler bildirilir.",
+      "accountNotReady": "Önce bir Google Ads hesabı bağlayın.",
+      "enabled": "Gelen Kutusu siparişlerini bildir",
+      "conversionAction": "Dönüşüm işlemi",
+      "conversionActionPlaceholder": "Dönüşüm işlemi seçin",
+      "hint": "Siparişin toplamı ve para birimi dönüşüm değeri olarak gönderilir.",
+      "save": "Kaydet",
+      "saved": "Sipariş ayarları kaydedildi",
+      "saveFailed": "Sipariş ayarları kaydedilemedi"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: yalnızca {styles}",
       "none": "{channel} simgeleri yazıldığı gibi gösterir"
+    }
+  },
+  "platformFeatures": {
+    "title": "Özellik anahtarları",
+    "description": "Sağlayıcı onayı gerektiren özellikleri tüm çalışma alanları için açın. Varsayılan olarak kapalı.",
+    "saved": "Kaydedildi",
+    "saveFailed": "Kaydedilemedi",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok sipariş etkinlikleri",
+        "description": "Onaylanmış ve ödenmiş Gelen Kutusu siparişlerini TikTok'a Purchase etkinliği olarak gönderin.",
+        "requirement": "Mesajlaşma reklamları için TikTok Events API erişimi gerekir (TikTok iş ortağı onayı)."
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS sipariş onayları",
+        "description": "Gelen Kutusu siparişlerini Zalo'da onaylı bir ZNS şablonuyla onaylayın.",
+        "requirement": "Zalo uygulaması için ZNS izni gerekir. Zalo her mesaj için ücret alır."
+      }
     }
   }
 }

@@ -3987,6 +3987,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Inbox sifarişləri",
+      "description": "Inbox-da yaradılmış təsdiqlənmiş və ödənilmiş sifarişləri Google Ads-ə hər sifariş üçün bir dəfə bildirin. Yalnız Google reklamından gələn müştərilər bildirilir.",
+      "accountNotReady": "Əvvəlcə Google Ads hesabını qoşun.",
+      "enabled": "Inbox sifarişlərini bildir",
+      "conversionAction": "Konversiya hərəkəti",
+      "conversionActionPlaceholder": "Konversiya hərəkəti seçin",
+      "hint": "Sifarişin cəmi və valyutası konversiya dəyəri kimi göndərilir.",
+      "save": "Yadda saxla",
+      "saved": "Sifariş parametrləri yadda saxlanıldı",
+      "saveFailed": "Sifariş parametrlərini yadda saxlamaq mümkün olmadı"
     }
   },
   "flows": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: yalnız {styles}",
       "none": "{channel} simvolları yazıldığı kimi göstərir"
+    }
+  },
+  "platformFeatures": {
+    "title": "Funksiya açarları",
+    "description": "Provayder təsdiqi tələb edən funksiyaları bütün iş sahələri üçün açın. Defolt olaraq bağlıdır.",
+    "saved": "Yadda saxlanıldı",
+    "saveFailed": "Yadda saxlamaq mümkün olmadı",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "TikTok sifariş hadisələri",
+        "description": "Təsdiqlənmiş və ödənilmiş Inbox sifarişlərini TikTok-a Purchase hadisəsi kimi göndərin.",
+        "requirement": "Mesajlaşma reklamları üçün TikTok Events API girişi tələb olunur (TikTok tərəfdaş təsdiqi)."
+      },
+      "zaloZnsOrders": {
+        "title": "Zalo ZNS sifariş təsdiqləri",
+        "description": "Inbox sifarişlərini Zalo-da təsdiqlənmiş ZNS şablonu ilə təsdiqləyin.",
+        "requirement": "Zalo tətbiqi üçün ZNS icazəsi tələb olunur. Zalo hər mesaj üçün ödəniş alır."
+      }
     }
   }
 }

@@ -10792,6 +10792,18 @@
         "note": "Google can take hours to update its reports, and counts follow the action's own settings, so small gaps are normal.",
         "unavailable": "Google Ads reporting is not available right now."
       }
+    },
+    "orderPurchase": {
+      "title": "Encomendas do Inbox",
+      "description": "Comunique ao Google Ads as encomendas confirmadas e pagas criadas no Inbox, uma vez por encomenda. Só são comunicados clientes que vieram de um anúncio do Google.",
+      "accountNotReady": "Ligue primeiro uma conta do Google Ads.",
+      "enabled": "Comunicar encomendas do Inbox",
+      "conversionAction": "Ação de conversão",
+      "conversionActionPlaceholder": "Escolha uma ação de conversão",
+      "hint": "O total e a moeda da encomenda são enviados como valor da conversão.",
+      "save": "Guardar",
+      "saved": "Definições de encomendas guardadas",
+      "saveFailed": "Não foi possível guardar as definições de encomendas"
     }
   },
   "minigames": {
@@ -15930,6 +15942,24 @@
     "notes": {
       "some": "{channel}: apenas {styles}",
       "none": "{channel} mostra os símbolos tal como escritos"
+    }
+  },
+  "platformFeatures": {
+    "title": "Interruptores de funcionalidades",
+    "description": "Ative funcionalidades que precisam da aprovação de um fornecedor, para todos os workspaces. Desativadas por predefinição.",
+    "saved": "Guardado",
+    "saveFailed": "Não foi possível guardar",
+    "items": {
+      "tiktokOrderEvents": {
+        "title": "Eventos de encomenda do TikTok",
+        "description": "Envie ao TikTok as encomendas confirmadas e pagas do Inbox como eventos Purchase.",
+        "requirement": "Requer acesso à TikTok Events API para anúncios de mensagens (aprovação de parceiro do TikTok)."
+      },
+      "zaloZnsOrders": {
+        "title": "Confirmações de encomenda pelo Zalo ZNS",
+        "description": "Confirme encomendas do Inbox no Zalo com um modelo ZNS aprovado.",
+        "requirement": "Requer permissão ZNS para a app do Zalo. O Zalo cobra cada mensagem."
+      }
     }
   }
 }
