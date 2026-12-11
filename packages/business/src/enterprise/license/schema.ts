@@ -35,7 +35,7 @@ export const licenseLimitsSchema = z.object({
   maxMonthlyBotMessages: optionalLimit(),
 })
 
-const LICENSE_LIMIT_KEYS = [
+export const LICENSE_LIMIT_KEYS = [
   "maxWorkspaces",
   "maxChannels",
   "maxSeats",
@@ -114,7 +114,7 @@ export type LicenseQuotaMetric =
   | "botMessages"
   | "monthlyBotMessages"
 
-const LICENSE_LIMIT_TO_QUOTA_METRIC: Record<
+export const LICENSE_LIMIT_TO_QUOTA_METRIC: Record<
   LicenseLimitKey,
   LicenseQuotaMetric
 > = {
@@ -226,3 +226,4 @@ export const licenseRedeemResponseSchema = z.object({
   token: z.string().nullable(),
   alreadyRedeemed: z.boolean().optional(),
 })
+export type LicenseRedeemResponse = z.infer<typeof licenseRedeemResponseSchema>
