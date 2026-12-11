@@ -857,11 +857,7 @@ export const registerSchedules = async () => {
     },
   )
 
-  if (env.NEXT_PUBLIC_EDITION === "community") {
-    // upsertJobScheduler persists in Redis: a scheduler left by an earlier
-    // licensed boot keeps firing after a downgrade until it is removed.
-    await scheduleQueue.removeJobScheduler(ScheduleJobData.refreshLicense)
-  } else {
+  if (env.NEXT_PUBLIC_EDITION === "enterprise") {
     await scheduleQueue.upsertJobScheduler(
       ScheduleJobData.refreshLicense,
       {
@@ -875,6 +871,12 @@ export const registerSchedules = async () => {
         },
       },
     )
+  } else {
+    // Only self-hosted enterprise licenses renew through the vendor (cloud
+    // licenses do not). upsertJobScheduler persists in Redis: a scheduler
+    // left by an earlier enterprise boot keeps firing after a change of
+    // edition until it is removed.
+    await scheduleQueue.removeJobScheduler(ScheduleJobData.refreshLicense)
   }
 
   if (isCloud) {

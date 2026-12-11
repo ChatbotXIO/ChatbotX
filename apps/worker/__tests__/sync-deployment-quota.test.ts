@@ -1,16 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-type Notice = {
-  kind: string
-  metric?: string
-  used?: number
-  limit?: number | null
-}
+class LockError extends Error {}
 
 const mocks = vi.hoisted(() => ({
   reconcile: vi.fn(),
-  notifyLicenseNotices: vi.fn(async () => [] as Notice[]),
-  keys: new Set<string>(),
+  notifyLicenseNotices: vi.fn(async () => []),
+  runExclusive: vi.fn(),
+  lockHeld: vi.fn(async () => false),
   warn: vi.fn(),
   info: vi.fn(),
 }))
@@ -26,18 +22,9 @@ vi.mock("@chatbotx.io/analytics/mac-period", () => ({
   }),
 }))
 vi.mock("@chatbotx.io/redis", () => ({
-  cacheConnections: {
-    useExisting: async () => ({
-      // SET NX: only the first writer of a key gets "OK".
-      set: (key: string) => {
-        if (mocks.keys.has(key)) {
-          return Promise.resolve(null)
-        }
-        mocks.keys.add(key)
-        return Promise.resolve("OK")
-      },
-    }),
-  },
+  distributedLock: { runExclusive: mocks.runExclusive },
+  distributedStore: { exists: mocks.lockHeld },
+  isLockAcquisitionError: (err: unknown) => err instanceof LockError,
 }))
 vi.mock("../src/lib/logger", () => ({
   logger: { warn: mocks.warn, info: mocks.info },
@@ -47,25 +34,45 @@ const { syncDeploymentQuota } = await import(
   "../src/schedule/handlers/sync-deployment-quota"
 )
 
-const notice = (overrides: Partial<Notice> = {}): Notice => ({
-  kind: "limitWarn",
-  metric: "workspaces",
-  used: 9,
-  limit: 10,
-  ...overrides,
-})
-
-const warnedMetrics = () =>
-  mocks.warn.mock.calls.map(([fields]) => (fields as { metric: string }).metric)
-
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.keys.clear()
   mocks.reconcile.mockResolvedValue({ rolledOver: false })
   mocks.notifyLicenseNotices.mockResolvedValue([])
+  mocks.lockHeld.mockResolvedValue(false)
+  mocks.runExclusive.mockImplementation(
+    ({ fn }: { fn: () => Promise<unknown> }) => fn(),
+  )
 })
 
 describe("syncDeploymentQuota", () => {
+  test("runs under the sync lock and never waits for it", async () => {
+    await syncDeploymentQuota()
+
+    expect(mocks.runExclusive).toHaveBeenCalledWith(
+      expect.objectContaining({
+        key: "schedule:sync-deployment-quota",
+        retryTimeoutInSeconds: 0,
+      }),
+    )
+    expect(mocks.reconcile).toHaveBeenCalledTimes(1)
+  })
+
+  test("skips a run while another one holds the lock", async () => {
+    mocks.runExclusive.mockRejectedValue(new LockError("busy"))
+    mocks.lockHeld.mockResolvedValue(true)
+
+    await expect(syncDeploymentQuota()).resolves.toBeUndefined()
+
+    expect(mocks.reconcile).not.toHaveBeenCalled()
+    expect(mocks.warn).toHaveBeenCalledTimes(1)
+  })
+
+  test("rethrows any other failure", async () => {
+    mocks.reconcile.mockRejectedValue(new Error("db down"))
+
+    await expect(syncDeploymentQuota()).rejects.toThrow("db down")
+  })
+
   test("does nothing more when reconcile returns null (not enterprise)", async () => {
     mocks.reconcile.mockResolvedValue(null)
 
@@ -74,31 +81,13 @@ describe("syncDeploymentQuota", () => {
     expect(mocks.notifyLicenseNotices).not.toHaveBeenCalled()
   })
 
-  test("warns once per metric and period (SET NX dedupe)", async () => {
-    mocks.notifyLicenseNotices.mockResolvedValue([
-      notice({ metric: "workspaces", kind: "limitWarn" }),
-      notice({ metric: "channels", kind: "limitBlocked" }),
-    ])
-
-    await syncDeploymentQuota()
+  test("sends the limit notices (mail and log are deduped there)", async () => {
     await syncDeploymentQuota()
 
-    expect(warnedMetrics()).toEqual(["workspaces", "channels"])
     expect(mocks.notifyLicenseNotices).toHaveBeenCalledWith([
       "limitWarn",
       "limitBlocked",
     ])
-  })
-
-  test("logs only limit notices", async () => {
-    mocks.notifyLicenseNotices.mockResolvedValue([
-      { kind: "expired" },
-      { kind: "refreshFailing" },
-    ])
-
-    await syncDeploymentQuota()
-
-    expect(mocks.warn).not.toHaveBeenCalled()
   })
 
   test("logs a rollover", async () => {

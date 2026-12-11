@@ -144,16 +144,16 @@ describe("registerSchedules — edition gating", () => {
     for (const name of CLOUD_ONLY) {
       expect(names).toContain(name)
     }
-    // Only the retired schedulers and the enterprise-only pool sync are removed on cloud.
-    expect(mockRemoveJobScheduler).toHaveBeenCalledTimes(RETIRED.length + 1)
+    // Only the retired schedulers and the enterprise-only pool sync and
+    // license refresh are removed on cloud (cloud licenses are not renewed
+    // through the vendor).
+    expect(mockRemoveJobScheduler).toHaveBeenCalledTimes(RETIRED.length + 2)
     expect(mockRemoveJobScheduler).toHaveBeenCalledWith("syncDeploymentQuota")
+    expect(mockRemoveJobScheduler).toHaveBeenCalledWith("refreshLicense")
     for (const name of RETIRED) {
       expect(mockRemoveJobScheduler).toHaveBeenCalledWith(name)
     }
-    expect(names).toContain("refreshLicense")
-    expect(upsertedRepeatOptionsFor("refreshLicense")?.pattern).toMatch(
-      HOURLY_CRON_PATTERN,
-    )
+    expect(names).not.toContain("refreshLicense")
   })
 
   test("community removes all persisted cloud and license schedulers", async () => {
